@@ -18,6 +18,7 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
 import android.view.Gravity;
@@ -258,7 +259,7 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
     private void updateAudioProgress() {
         AirPlayService s = svc;
         if (s == null || mode != MODE_AUDIO) return;
-        long dur = s.progressDurMs, pos = s.audioPositionMs();
+        long dur = s.progress.durationMs(), pos = s.progress.positionMs(SystemClock.elapsedRealtime());
         if (dur <= 0) {
             audioProgress.setVisibility(View.INVISIBLE);
             time.setVisibility(View.INVISIBLE);

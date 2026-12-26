@@ -1,8 +1,6 @@
 /*
- * AirPlay receiver service: owns the native UxPlay server (libz9xairplay), the mDNS
- * advertisement, the session state shown by MirrorActivity, the "AirPlay video" player,
- * audio focus (AirPlay yields to Google Cast and other media apps), the Wi-Fi/wake locks
- * and the MediaSession for the remote's media keys.
+ * AirPlay receiver service: keeps the native UxPlay server (libz9xairplay) running and advertised, and owns
+ * the state of the session that MirrorActivity shows.
  *
  * Foreground service of type connectedDevice (prerequisite CHANGE_WIFI_MULTICAST_STATE),
  * started at boot (BootReceiver), by the casting page (CastActivity) and by WatchdogJob (which brings it
@@ -21,10 +19,9 @@
  * (GPL-3.0), reduced to what the Z9X needs: video and audio are rendered natively, the
  * Compose UI is replaced by MirrorActivity, Media3 by HlsPlayer (MediaPlayer).
  *
- * Threading: everything here runs on the main thread except the native lifecycle calls
- * (create/start/stop/destroy/disconnectAll), which run on the "airplay-ctl" thread. The native
- * handle is guarded by nlock: main-thread natives take the read lock, swapping the handle
- * takes the write lock.
+ * What it holds has a class each: NativeServer (the server and its thread), NsdPublisher (mDNS), NetworkWatch,
+ * ReceiverLocks, SessionFocus, MirroringPause, PlayerSession (media keys), ScreenRoute (who draws), ReceiverNotice.
+ * Everything here runs on the main thread; the calls of the native server come in on its threads (Cb).
  *
  * Copyright (C) jqssun / android-airplay-server contributors
  * Copyright (C) 2026 Z9X project
@@ -32,55 +29,31 @@
  */
 package org.lumen.airplay;
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.ContentObserver;
-import android.net.Uri;
-import android.provider.Settings;
-import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.media.MediaMetadata;
 import android.media.session.MediaSession;
-import android.media.session.PlaybackState;
 import android.net.ConnectivityManager;
-import android.net.LinkAddress;
-import android.net.LinkProperties;
-import android.net.Network;
-import android.net.NetworkCapabilities;
-import android.net.NetworkRequest;
-import android.net.wifi.WifiManager;
+import android.net.Uri;
 import android.os.Handler;
-import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
-import android.os.PowerManager;
 import android.os.SystemClock;
-import android.system.OsConstants;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.Surface;
 
-import org.lumen.miracast.core.DiscoveryHold;
 import org.lumen.ui.theme.Ui;
 
-import java.io.File;
-import java.net.Inet4Address;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public final class AirPlayService extends Service {
     static final String TAG = "LumenAirPlay";
@@ -88,10 +61,6 @@ public final class AirPlayService extends Service {
     static final String ACTION_START = "org.lumen.airplay.action.START";
     static final String ACTION_RELOAD = "org.lumen.airplay.action.RELOAD";
 
-    private static final String CHANNEL = "airplay";
-    private static final int NOTIFICATION_ID = 1;
-    private static final int FIRST_PORT = 7000, LAST_PORT = 7010;
-    private static final int FPS = 60;
     private static final long NET_SETTLE_MS = 2000;
     private static final long HEALTH_CHECK_MS = 60_000;
     /** Back-off of the start retries: 5 s, 15 s, 60 s, then every 5 min. */
@@ -119,11 +88,6 @@ public final class AirPlayService extends Service {
     }
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private HandlerThread ctlThread;
-    private Handler ctl;
-
-    private final ReentrantReadWriteLock nlock = new ReentrantReadWriteLock();
-    private volatile long handle;           // written under nlock's write lock
     private int gen;                        // main thread: generation of the current server
     private Prefs.Config config;            // config of the running / starting server
     private int startFailures;              // main thread: failed starts since the last success
@@ -142,9 +106,8 @@ public final class AirPlayService extends Service {
     int mirrorW, mirrorH, videoW, videoH;
     Dmap.Track track;
     Bitmap cover;
-    long progressPosMs, progressDurMs, progressAt;
-    boolean audioPlaying;
-    private boolean sessionLocks;
+    final AudioProgress progress = new AudioProgress();
+    private boolean sessionHeld;            // the locks, the audio focus and the quiet of screen mirroring
 
     /** Settings.Global device_name changes (Lumen Setup, Android Settings): re-advertise, debounced. */
     private static final long NAME_DEBOUNCE_MS = 500;
@@ -157,28 +120,17 @@ public final class AirPlayService extends Service {
     private final Set<String> trusted = ConcurrentHashMap.newKeySet();
 
     private SharedPreferences prefs;
+    private NativeServer server;
     private NsdPublisher nsd;
     private HlsPlayer hls;
     private Dacp dacp;
-    private MediaSession mediaSession;
-    private AudioManager audio;
-    private AudioFocusRequest focusRequest;
-    private boolean hasFocus, focusMuted;
-    private WifiManager.MulticastLock multicastLock;
-    private WifiManager.WifiLock wifiLock;
-    private PowerManager.WakeLock wakeLock;
-    private ConnectivityManager connectivity;
-    private ConnectivityManager.NetworkCallback netCallback;
-    private final Map<Network, String> netAddrs = new HashMap<>();
-    private String lastNetSig;
-
-    // surface routing (main thread): who renders into the MirrorActivity SurfaceView
-    private static final int OWNER_NONE = 0, OWNER_NATIVE = 1, OWNER_PLAYER = 2;
-    private Surface surface;
-    private Surface appliedSurface;
-    private long appliedHandle;             // native server the surface was given to
-    private int surfaceOwner = OWNER_NONE;
-    private String notifText;
+    private PlayerSession playerSession;
+    private SessionFocus focus;
+    private ReceiverLocks locks;
+    private MirroringPause mirroringPause;
+    private NetworkWatch networks;
+    private ScreenRoute screen;
+    private ReceiverNotice notice;
 
     // ------------------------------------------------------------------ lifecycle
 
@@ -188,8 +140,11 @@ public final class AirPlayService extends Service {
         sInstance = this;
         prefs = Prefs.get(this);
         trusted.addAll(Prefs.trusted(prefs));
-        audio = getSystemService(AudioManager.class);
-        connectivity = getSystemService(ConnectivityManager.class);
+        server = new NativeServer(main);
+        focus = new SessionFocus(getSystemService(AudioManager.class), main, server::mute, this::userStop);
+        locks = new ReceiverLocks(this);
+        mirroringPause = new MirroringPause(this, main, server::post);
+        networks = new NetworkWatch(getSystemService(ConnectivityManager.class), main, this::onNetworks);
         nsd = new NsdPublisher(this, main, () -> {
             // advertised state changed: "not visible on the network" in the notification / settings
             updateNotification();
@@ -197,11 +152,9 @@ public final class AirPlayService extends Service {
         });
         dacp = new Dacp(this);
         hls = new HlsPlayer(main, playerListener);
-        ctlThread = new HandlerThread("airplay-ctl");
-        ctlThread.start();
-        ctl = new Handler(ctlThread.getLooper());
-        createChannel();
-        setupMediaSession();
+        screen = new ScreenRoute(server, hls);
+        notice = new ReceiverNotice(this);
+        playerSession = new PlayerSession(this, main, mediaKeys);
         watchDeviceName();
         notifyListeners();
     }
@@ -243,7 +196,7 @@ public final class AirPlayService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         // a service started with startForegroundService must call startForeground, even to stop
-        promote();
+        notice.promote(notificationText());
         if (!prefs.getBoolean(Prefs.ENABLED, Prefs.DEF_ENABLED)) {
             Log.i(TAG, "AirPlay is turned off");
             WatchdogJob.cancel(this);
@@ -265,14 +218,14 @@ public final class AirPlayService extends Service {
     @Override
     public void onDestroy() {
         main.removeCallbacks(nameChanged);
-        discoveryHold.hold(false);   // before the control thread quits
+        mirroringPause.hold(false);   // before the thread of the server quits
         if (nameObserver != null) {
             try { getContentResolver().unregisterContentObserver(nameObserver); } catch (Throwable ignored) { }
             nameObserver = null;
         }
         shutdownServer();
-        ctl.post(() -> ctlThread.quitSafely());
-        if (mediaSession != null) mediaSession.release();
+        server.quit();
+        playerSession.release();
         dacp.release();
         if (sInstance == this) sInstance = null;
         notifyListeners();
@@ -296,13 +249,13 @@ public final class AirPlayService extends Service {
             if (serverState != ServerState.ERROR) Log.i(TAG, "settings changed, restarting the receiver");
             endSession(true);
             nsd.unpublish();
-            ctl.post(this::stopNative);
+            server.stop(this::onStopped);
         }
         serverState = ServerState.STARTING;
-        acquireMulticast();
-        startNetworkWatch();
+        locks.holdMulticast();
+        networks.start();
         notifyListeners();
-        ctl.post(() -> startNative(c, g));
+        server.start(this, c, new Cb(this, g), up -> onStarted(g, c, up), why -> onStartFailed(g, why));
     }
 
     private void shutdownServer() {
@@ -315,100 +268,31 @@ public final class AirPlayService extends Service {
         startFailures = 0;
         endSession(true);
         nsd.unpublish();
-        stopNetworkWatch();
-        releaseMulticast();
-        if (wasUp) ctl.post(this::stopNative);
+        main.removeCallbacks(republish);
+        networks.stop();
+        locks.letMulticast();
+        if (wasUp) server.stop(this::onStopped);
         notifyListeners();
     }
 
-    /** ctl thread. Any failure ends in onStartFailed (which schedules a retry), never silently. */
-    private void startNative(Prefs.Config c, int g) {
-        long hd = 0;
-        boolean started = false;
-        try {
-            if (!NativeBridge.load()) {
-                main.post(() -> onStartFailed(g, "native library not loaded"));
-                return;
-            }
-            int w = c.hevc4k ? 3840 : 1920, h = c.hevc4k ? 2160 : 1080;
-            String key = new File(getFilesDir(), "airplay.pem").getAbsolutePath();
-            hd = NativeBridge.create(new Cb(this, g), Prefs.deviceId(this), c.name, key,
-                    c.pinMode, c.fixedPin, c.nohold, c.hevc4k, c.videoUrl, w, h, FPS, c.latencyMs);
-            if (hd == 0) {
-                main.post(() -> onStartFailed(g, "NativeBridge.create failed"));
-                return;
-            }
-            int p = -1;
-            for (int candidate = FIRST_PORT; candidate <= LAST_PORT && p <= 0; candidate++) {
-                p = NativeBridge.start(hd, candidate);
-            }
-            if (p <= 0) {
-                long dead = hd;
-                hd = 0;
-                NativeBridge.destroy(dead);
-                main.post(() -> onStartFailed(g, "no free port in " + FIRST_PORT + ".." + LAST_PORT));
-                return;
-            }
-            started = true;
-            final String[] raopTxt = NativeBridge.txt(hd, NativeBridge.SERVICE_RAOP);
-            final String[] airplayTxt = NativeBridge.txt(hd, NativeBridge.SERVICE_AIRPLAY);
-            final String raopName = NativeBridge.raopServiceName(hd);
-            nlock.writeLock().lock();
-            try {
-                handle = hd;
-            } finally {
-                nlock.writeLock().unlock();
-            }
-            hd = 0;   // owned by `handle` now (stopNative releases it)
-            final int bound = p;
-            main.post(() -> onStarted(g, c, bound, raopName, raopTxt, airplayTxt));
-        } catch (Throwable t) {
-            Log.e(TAG, "native start", t);
-            if (hd != 0) {
-                try {
-                    if (started) NativeBridge.stop(hd);
-                    NativeBridge.destroy(hd);
-                } catch (Throwable t2) {
-                    Log.w(TAG, "native cleanup: " + t2);
-                }
-            }
-            final String why = String.valueOf(t);
-            main.post(() -> onStartFailed(g, why));
-        }
+    private void onStopped(long handle) {
+        screen.gone(handle);
+        routeScreen();
     }
 
-    /** ctl thread: stop and destroy the current native server, if any. */
-    private void stopNative() {
-        long hd;
-        nlock.writeLock().lock();   // waits for main-thread natives in flight
-        try {
-            hd = handle;
-            handle = 0;
-        } finally {
-            nlock.writeLock().unlock();
-        }
-        if (hd == 0) return;
-        NativeBridge.stop(hd);
-        NativeBridge.destroy(hd);   // releases the display surface it held
-        main.post(() -> {
-            if (appliedHandle == hd) appliedHandle = 0;   // that decoder released the window
-            routeSurface();
-        });
-    }
-
-    private void onStarted(int g, Prefs.Config c, int p, String raopName, String[] raopTxt, String[] airplayTxt) {
-        if (g != gen) return;   // superseded; its stopNative is already queued
+    private void onStarted(int g, Prefs.Config c, NativeServer.Up up) {
+        if (g != gen) return;   // superseded; its stop is already queued
         if (startFailures > 0) Log.i(TAG, "AirPlay receiver started after " + startFailures + " failed attempt(s)");
         startFailures = 0;
         main.removeCallbacks(retryStart);
         serverState = ServerState.RUNNING;
-        port = p;
+        port = up.port;
         advertisedName = c.name;
-        String rn = raopName != null && !raopName.isEmpty() ? raopName : c.name;
-        nsd.publish(c.name, rn, p, raopTxt, airplayTxt);
-        Log.i(TAG, "AirPlay receiver '" + c.name + "' on port " + p);
+        String rn = up.raopName != null && !up.raopName.isEmpty() ? up.raopName : c.name;
+        nsd.publish(c.name, rn, port, up.raopTxt, up.airplayTxt);
+        Log.i(TAG, "AirPlay receiver '" + c.name + "' on port " + port);
         updateNotification();
-        routeSurface();
+        routeScreen();
         notifyListeners();
         main.removeCallbacks(healthCheck);
         main.postDelayed(healthCheck, HEALTH_CHECK_MS);
@@ -417,7 +301,7 @@ public final class AirPlayService extends Service {
     private final Runnable healthCheck = this::checkServerHealth;
 
     /**
-     * Main thread: asks the native server (on the ctl thread) whether its RTSP/HTTP thread is
+     * Main thread: asks the native server (on its thread) whether its RTSP/HTTP thread is
      * still serving, and restarts the receiver if it is not: it would otherwise stay
      * advertised and show RUNNING while accepting nothing. Runs every HEALTH_CHECK_MS and on
      * network changes.
@@ -428,21 +312,11 @@ public final class AirPlayService extends Service {
         main.postDelayed(healthCheck, HEALTH_CHECK_MS);
         nsd.check();   // a registration that is missing or never completed: register it again
         final int g = gen;
-        ctl.post(() -> {
-            boolean alive;
-            nlock.readLock().lock();
-            try {
-                alive = handle == 0 || NativeBridge.isRunning(handle);
-            } finally {
-                nlock.readLock().unlock();
-            }
-            if (alive) return;
-            main.post(() -> {
-                if (g != gen || serverState != ServerState.RUNNING) return;
-                Log.w(TAG, "the AirPlay server thread has stopped; restarting the receiver");
-                config = null;   // forces applyConfig to recreate the native server
-                applyConfig();
-            });
+        server.check(() -> {
+            if (g != gen || serverState != ServerState.RUNNING) return;
+            Log.w(TAG, "the AirPlay server thread has stopped; restarting the receiver");
+            config = null;   // forces applyConfig to recreate the native server
+            applyConfig();
         });
     }
 
@@ -474,48 +348,6 @@ public final class AirPlayService extends Service {
         Log.i(TAG, "start retry brought forward: " + why);
         main.removeCallbacks(retryStart);
         main.postDelayed(retryStart, NET_SETTLE_MS);
-    }
-
-    // ------------------------------------------------------------------ native helpers
-
-    private void nativeSetSurface(Surface s) {
-        nlock.readLock().lock();
-        try {
-            long h = handle;
-            if (h != 0) NativeBridge.setSurface(h, s);
-            appliedHandle = s != null ? h : 0;
-        } finally {
-            nlock.readLock().unlock();
-        }
-    }
-
-    private void nativeMute(boolean m) {
-        nlock.readLock().lock();
-        try {
-            if (handle != 0) NativeBridge.setOutputMuted(handle, m);
-        } finally {
-            nlock.readLock().unlock();
-        }
-    }
-
-    private void nativePlaybackInfo(float pos, float dur, float rate, boolean ready) {
-        if (!nlock.readLock().tryLock()) return;   // never block the UI on a restart
-        try {
-            if (handle != 0) NativeBridge.updatePlaybackInfo(handle, pos, dur, rate, ready);
-        } finally {
-            nlock.readLock().unlock();
-        }
-    }
-
-    private void disconnectAllAsync() {
-        ctl.post(() -> {
-            nlock.readLock().lock();
-            try {
-                if (handle != 0) NativeBridge.disconnectAll(handle);
-            } finally {
-                nlock.readLock().unlock();
-            }
-        });
     }
 
     // ------------------------------------------------------------------ native callbacks
@@ -610,7 +442,7 @@ public final class AirPlayService extends Service {
                         ? "the sender stopped responding (no /feedback), disconnecting"
                         : "connection reset (" + a + "), disconnecting");
                 endVideo(true);
-                disconnectAllAsync();
+                server.disconnectAll();
                 break;
             case NativeBridge.EV_MIRROR_ON:
                 pin = null;
@@ -630,7 +462,7 @@ public final class AirPlayService extends Service {
                 pin = null;
                 if (b == 0 && !audioOnly) {   // music / podcast only, not mirroring audio
                     audioOnly = true;
-                    audioPlaying = true;
+                    progress.begins();
                     if (prefs.getBoolean(Prefs.MUSIC_SCREEN, Prefs.DEF_MUSIC_SCREEN)) launchUi();
                 }
                 break;
@@ -690,7 +522,7 @@ public final class AirPlayService extends Service {
 
     private void onTrack(Dmap.Track t) {
         track = t;
-        if (t.durationMs > 0 && progressDurMs <= 0) progressDurMs = t.durationMs;
+        progress.lengthOfTrack(t.durationMs);
         updateMediaSession();
         notifyListeners();
     }
@@ -702,22 +534,9 @@ public final class AirPlayService extends Service {
     }
 
     private void onProgress(long start, long cur, long end) {
-        long pos = ((cur - start) & 0xFFFFFFFFL) * 1000L / 44100L;
-        long dur = ((end - start) & 0xFFFFFFFFL) * 1000L / 44100L;
-        if (dur <= 0 || pos > dur + 5000) return;   // degenerate values around pause/resume
-        progressPosMs = pos;
-        progressDurMs = dur;
-        progressAt = SystemClock.elapsedRealtime();
-        audioPlaying = true;
+        if (!progress.told(start, cur, end, SystemClock.elapsedRealtime())) return;
         updateMediaSession();
         notifyListeners();
-    }
-
-    /** Extrapolated audio position for the progress bar. */
-    long audioPositionMs() {
-        if (progressAt == 0) return 0;
-        long p = progressPosMs + (audioPlaying ? SystemClock.elapsedRealtime() - progressAt : 0);
-        return progressDurMs > 0 ? Math.min(p, progressDurMs) : p;
     }
 
     private void saveTrusted() {
@@ -744,7 +563,7 @@ public final class AirPlayService extends Service {
         videoFailed = false;
         videoW = videoH = 0;
         hls.play(url, startSec);
-        routeSurface();
+        routeScreen();
         launchUi();
         sessionChanged();
     }
@@ -754,14 +573,14 @@ public final class AirPlayService extends Service {
         if (!videoActive) return;
         videoActive = false;
         hls.release();
-        if (reportStopped) nativePlaybackInfo(0f, -1f, 0f, false);
-        routeSurface();
+        if (reportStopped) server.playbackInfo(0f, -1f, 0f, false);
+        routeScreen();
         sessionChanged();
     }
 
     private final HlsPlayer.Listener playerListener = new HlsPlayer.Listener() {
         @Override public void onPlaybackInfo(float pos, float dur, float rate, boolean ready) {
-            nativePlaybackInfo(pos, dur, rate, ready);
+            server.playbackInfo(pos, dur, rate, ready);
             if (videoActive) updateMediaSession();
         }
         @Override public void onVideoSize(int w, int h) {
@@ -773,8 +592,8 @@ public final class AirPlayService extends Service {
             if (!videoActive) return;
             videoActive = false;
             videoFailed = error;
-            nativePlaybackInfo(0f, -1f, 0f, false);
-            routeSurface();
+            server.playbackInfo(0f, -1f, 0f, false);
+            routeScreen();
             sessionChanged();
         }
         @Override public void onStateChanged() {
@@ -797,7 +616,7 @@ public final class AirPlayService extends Service {
         Log.i(TAG, "stopped on the projector");
         if (pin != null) pinDismissedAt = SystemClock.elapsedRealtime();
         endVideo(true);
-        disconnectAllAsync();
+        server.disconnectAll();
         endSession(false);
     }
 
@@ -806,7 +625,7 @@ public final class AirPlayService extends Service {
         if (videoActive) {
             videoActive = false;
             hls.release();
-            if (!serverGoing) nativePlaybackInfo(0f, -1f, 0f, false);
+            if (!serverGoing) server.playbackInfo(0f, -1f, 0f, false);
         }
         mirroring = false;
         firstFrame = false;
@@ -820,30 +639,29 @@ public final class AirPlayService extends Service {
         if (serverGoing) connections = 0;
         clearTrack();
         dacp.reset();
-        routeSurface();
+        routeScreen();
         sessionChanged();
     }
 
     private void clearTrack() {
         track = null;
         cover = null;
-        progressPosMs = progressDurMs = progressAt = 0;
-        audioPlaying = false;
+        progress.clear();
         updateMediaSession();
     }
 
     private void sessionChanged() {
         boolean active = sessionActive();
-        if (active != sessionLocks) {
-            sessionLocks = active;
+        if (active != sessionHeld) {
+            sessionHeld = active;
             if (active) {
-                acquireSessionLocks();
-                requestFocus();
+                locks.holdSession();
+                focus.take();
             } else {
-                releaseSessionLocks();
-                abandonFocus();
+                locks.letSession();
+                focus.give();
             }
-            discoveryHold.hold(active);
+            mirroringPause.hold(active);
         }
         updateMediaSession();
         updateNotification();
@@ -871,12 +689,12 @@ public final class AirPlayService extends Service {
         for (Listener l : new ArrayList<>(sListeners)) l.onAirPlayStateChanged();
     }
 
-    // ------------------------------------------------------------------ surface routing
+    // ------------------------------------------------------------------ the screen
 
     /** MirrorActivity's SurfaceView surface (null when destroyed). Blocks until detached. */
     void setDisplaySurface(Surface s) {
-        surface = s;
-        routeSurface();
+        screen.set(s);
+        routeScreen();
     }
 
     /**
@@ -885,207 +703,12 @@ public final class AirPlayService extends Service {
      * Surface (singleTask can still briefly give two instances when the old one is finishing).
      */
     void releaseDisplaySurface(Surface s) {
-        if (s != null && surface == s) setDisplaySurface(null);
+        if (screen.is(s)) setDisplaySurface(null);
     }
 
-    private void routeSurface() {
-        Surface s = surface != null && surface.isValid() ? surface : null;
-        int target = s == null ? OWNER_NONE : (videoActive ? OWNER_PLAYER : OWNER_NATIVE);
-        if (target == surfaceOwner && s == appliedSurface
-                && (target != OWNER_NATIVE || appliedHandle == handle)) {
-            return;
-        }
-        // detach from the previous owner first: a Surface has a single producer
-        if (surfaceOwner == OWNER_PLAYER) {
-            hls.setSurface(null);
-        } else if (surfaceOwner == OWNER_NATIVE && target != OWNER_NATIVE && appliedHandle != 0) {
-            nativeSetSurface(null);
-        }
-        if (target == OWNER_NATIVE) {
-            if (hls.active()) hls.release();   // MediaPlayer must let go of the Surface first
-            nativeSetSurface(s);
-        } else if (target == OWNER_PLAYER) {
-            hls.setSurface(s);
-        }
-        surfaceOwner = target;
-        appliedSurface = s;
-    }
-
-    // ------------------------------------------------------------------ audio focus
-
-    private void requestFocus() {
-        if (hasFocus) return;
-        if (focusRequest == null) {
-            focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                    .setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_MEDIA)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
-                            .build())
-                    .setWillPauseWhenDucked(false)
-                    .setOnAudioFocusChangeListener(this::onFocusChange, main)
-                    .build();
-        }
-        hasFocus = audio.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
-        if (!hasFocus) Log.w(TAG, "audio focus not granted");
-        setFocusMuted(false);   // a new session always starts audible
-    }
-
-    /** Keeps a focus-loss mute until the next session, so a yielding session goes quiet at once. */
-    private void abandonFocus() {
-        if (focusRequest != null) audio.abandonAudioFocusRequest(focusRequest);
-        hasFocus = false;
-    }
-
-    private void onFocusChange(int change) {
-        switch (change) {
-            case AudioManager.AUDIOFOCUS_LOSS:
-                // another media app (e.g. a Google Cast session) took over: AirPlay yields
-                Log.i(TAG, "audio focus lost, ending the AirPlay session");
-                hasFocus = false;
-                setFocusMuted(true);
-                userStop();
-                break;
-            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
-                setFocusMuted(true);
-                break;
-            case AudioManager.AUDIOFOCUS_GAIN:
-                hasFocus = true;
-                setFocusMuted(false);
-                break;
-            default:
-                break;   // ducking: keep playing at the sender's volume
-        }
-    }
-
-    private void setFocusMuted(boolean m) {
-        if (focusMuted == m) return;
-        focusMuted = m;
-        nativeMute(m);
-    }
-
-    // ------------------------------------------------------------------ locks
-
-    private void acquireMulticast() {
-        if (multicastLock != null) return;
-        try {
-            WifiManager wm = getSystemService(WifiManager.class);
-            multicastLock = wm.createMulticastLock("lumen-airplay-mdns");
-            multicastLock.setReferenceCounted(false);
-            multicastLock.acquire();
-        } catch (Throwable t) {
-            Log.w(TAG, "multicast lock: " + t);
-            multicastLock = null;
-        }
-    }
-
-    private void releaseMulticast() {
-        if (multicastLock != null && multicastLock.isHeld()) multicastLock.release();
-        multicastLock = null;
-    }
-
-    private void acquireSessionLocks() {
-        try {
-            if (wakeLock == null) {
-                wakeLock = getSystemService(PowerManager.class)
-                        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "z9x-airplay:session");
-                wakeLock.setReferenceCounted(false);
-            }
-            wakeLock.acquire(6 * 60 * 60 * 1000L);
-            if (wifiLock == null) {
-                wifiLock = getSystemService(WifiManager.class)
-                        .createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "z9x-airplay:session");
-                wifiLock.setReferenceCounted(false);
-            }
-            wifiLock.acquire();
-        } catch (Throwable t) {
-            Log.w(TAG, "session locks: " + t);
-        }
-    }
-
-    private void releaseSessionLocks() {
-        try {
-            if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
-            if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
-        } catch (Throwable t) {
-            Log.w(TAG, "release locks: " + t);
-        }
-    }
-
-    // ------------------------------------------------------------------ screen mirroring discovery
-
-    /**
-     * The screen mirroring receiver (org.lumen.miracast) stays visible to phones with Wi-Fi Direct peer discovery,
-     * whose scans take the one Wi-Fi radio off the access point's channel every second or so: AirPlay packets then
-     * come in bursts with gaps of several hundred ms (a test RS30 Pro Flagship, 2026-12-07: 66 scans in 81 s of
-     * AirPlay audio). So discovery is held off while a session plays, as the stock firmware stops its mirroring service
-     * while its AirPlay screen is in front. The hold is a lease (DiscoveryHold, the class of the receiver): a crash of
-     * this app leaves the receiver visible again. Without the receiver (no Wi-Fi Direct, other image) the call fails
-     * quietly.
-     */
-    static final String MIRACAST_AUTHORITY = "org.lumen.miracast";
-    static final String HOLD_DISCOVERY = "hold_discovery";
-
-    private final DiscoveryHold.Holder discoveryHold = new DiscoveryHold.Holder(this::holdMiracastDiscovery, new DiscoveryHold.Holder.Timer() {
-        @Override public void start(Runnable r, long ms) { main.postDelayed(r, ms); }
-
-        @Override public void stop(Runnable r) { main.removeCallbacks(r); }
-    });
-
-    /** Off the main thread (a provider call is IPC). */
-    private void holdMiracastDiscovery(String arg) {
-        ctl.post(() -> {
-            try {
-                getContentResolver().call(MIRACAST_AUTHORITY, HOLD_DISCOVERY, arg, null);
-            } catch (Throwable t) {
-                Log.i(TAG, "screen mirroring discovery hold " + arg + " ms: " + t);
-            }
-        });
-    }
+    private void routeScreen() { screen.route(videoActive); }
 
     // ------------------------------------------------------------------ network changes
-
-    private void startNetworkWatch() {
-        if (netCallback != null) return;
-        netCallback = new ConnectivityManager.NetworkCallback() {
-            @Override public void onLinkPropertiesChanged(Network n, LinkProperties lp) {
-                String sig = linkSignature(lp);
-                main.post(() -> {
-                    netAddrs.put(n, sig);
-                    netChanged();
-                });
-            }
-            @Override public void onLost(Network n) {
-                main.post(() -> {
-                    netAddrs.remove(n);
-                    netChanged();
-                });
-            }
-        };
-        NetworkRequest req = new NetworkRequest.Builder()
-                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
-                .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
-                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                .build();   // keeps NOT_VPN: a VPN's addresses are not where senders are
-        try {
-            connectivity.registerNetworkCallback(req, netCallback);
-        } catch (Throwable t) {
-            Log.w(TAG, "network callback: " + t);
-            netCallback = null;
-        }
-    }
-
-    private void stopNetworkWatch() {
-        main.removeCallbacks(republish);
-        if (netCallback != null) {
-            try {
-                connectivity.unregisterNetworkCallback(netCallback);
-            } catch (Throwable ignored) {
-            }
-            netCallback = null;
-        }
-        netAddrs.clear();
-        lastNetSig = null;
-    }
 
     private final Runnable republish = () -> {
         if (serverState != ServerState.RUNNING) return;
@@ -1094,58 +717,35 @@ public final class AirPlayService extends Service {
         checkServerHealth();
     };
 
-    /**
-     * Interface + IPv4 addresses + stable IPv6 addresses. IPv6 temporary (privacy) and
-     * deprecated addresses rotate on their own and NsdManager's advertiser follows them; they
-     * must not make the receiver drop out of the senders' lists for a re-announce.
-     */
-    private static String linkSignature(LinkProperties lp) {
-        TreeSet<String> sorted = new TreeSet<>();
-        int unstable = OsConstants.IFA_F_TEMPORARY | OsConstants.IFA_F_DEPRECATED | OsConstants.IFA_F_TENTATIVE;
-        for (LinkAddress la : lp.getLinkAddresses()) {
-            if (!(la.getAddress() instanceof Inet4Address) && (la.getFlags() & unstable) != 0) continue;
-            sorted.add(la.getAddress().getHostAddress());
-        }
-        StringBuilder sb = new StringBuilder(String.valueOf(lp.getInterfaceName())).append(':');
-        for (String a : sorted) sb.append(a).append(',');
-        return sb.toString();
-    }
-
-    private void netChanged() {
-        TreeSet<String> all = new TreeSet<>(netAddrs.values());
-        String sig = String.join("|", all);
+    private void onNetworks(NetworkAddresses.Change c) {
         // the receiver failed to start: a network that came up / changed is worth a retry now
-        if (serverState == ServerState.ERROR && !netAddrs.isEmpty() && !sig.equals(lastNetSig)) {
-            retryIfFailed("network changed");
-        }
+        if (serverState == ServerState.ERROR && networks.up() && c != NetworkAddresses.Change.SAME) retryIfFailed("network changed");
         // a network is up: retry a registration that failed (or gave up) while it was not
-        if (!netAddrs.isEmpty() && serverState == ServerState.RUNNING) {
+        if (networks.up() && serverState == ServerState.RUNNING) {
             nsd.ensureRegistered();
             checkServerHealth();   // httpd may have died on a network error meanwhile
         }
-        if (lastNetSig == null) {   // first report after start: the initial publish covers it
-            lastNetSig = sig;
-            return;
-        }
-        if (sig.equals(lastNetSig)) return;
-        lastNetSig = sig;
+        if (c != NetworkAddresses.Change.OTHER) return;   // the first report after a start: the initial publish covers it
         main.removeCallbacks(republish);
-        if (!sig.isEmpty()) main.postDelayed(republish, NET_SETTLE_MS);
+        if (networks.up()) main.postDelayed(republish, NET_SETTLE_MS);
     }
 
-    // ------------------------------------------------------------------ MediaSession
+    // ------------------------------------------------------------------ media keys
 
-    private void setupMediaSession() {
-        mediaSession = new MediaSession(this, "LumenAirPlay");
-        mediaSession.setCallback(new MediaSession.Callback() {
-            @Override public void onPlay() { togglePlay(true); }
-            @Override public void onPause() { togglePlay(false); }
-            @Override public void onSkipToNext() { if (audioOnly) dacp.next(); }
-            @Override public void onSkipToPrevious() { if (audioOnly) dacp.previous(); }
-            @Override public void onFastForward() { if (videoActive) hls.seekBy(10_000); }
-            @Override public void onRewind() { if (videoActive) hls.seekBy(-10_000); }
-            @Override public void onStop() { if (sessionActive()) userStop(); }
-        }, main);
+    private final MediaSession.Callback mediaKeys = new MediaSession.Callback() {
+        @Override public void onPlay() { togglePlay(true); }
+        @Override public void onPause() { togglePlay(false); }
+        @Override public void onSkipToNext() { if (audioOnly) dacp.next(); }
+        @Override public void onSkipToPrevious() { if (audioOnly) dacp.previous(); }
+        @Override public void onFastForward() { if (videoActive) hls.seekBy(10_000); }
+        @Override public void onRewind() { if (videoActive) hls.seekBy(-10_000); }
+        @Override public void onStop() { if (sessionActive()) userStop(); }
+    };
+
+    private void updateMediaSession() {
+        if (videoActive) playerSession.video(hls);
+        else if (audioOnly) playerSession.music(track, cover, progress);
+        else playerSession.none();
     }
 
     /** Remote play/pause: local for "AirPlay video", forwarded to the sender for audio. */
@@ -1156,9 +756,7 @@ public final class AirPlayService extends Service {
             if (play == null) dacp.playPause();
             else if (play) dacp.play();
             else dacp.pause();
-            audioPlaying = play == null ? !audioPlaying : play;
-            if (!audioPlaying) progressPosMs = audioPositionMs();
-            progressAt = SystemClock.elapsedRealtime();
+            progress.play(play == null ? !progress.playing() : play, SystemClock.elapsedRealtime());
             updateMediaSession();
             notifyListeners();
         }
@@ -1168,47 +766,7 @@ public final class AirPlayService extends Service {
         return dacp;
     }
 
-    private void updateMediaSession() {
-        if (mediaSession == null) return;
-        boolean active = audioOnly || videoActive;
-        if (!active) {
-            if (mediaSession.isActive()) mediaSession.setActive(false);
-            return;
-        }
-        PlaybackState.Builder pb = new PlaybackState.Builder();
-        if (videoActive) {
-            pb.setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
-                    | PlaybackState.ACTION_STOP | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND);
-            pb.setState(hls.playing() ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
-                    hls.positionMs(), hls.playing() ? 1f : 0f, SystemClock.elapsedRealtime());
-            mediaSession.setMetadata(null);
-        } else {
-            pb.setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
-                    | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP);
-            pb.setState(audioPlaying ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
-                    audioPositionMs(), audioPlaying ? 1f : 0f, SystemClock.elapsedRealtime());
-            MediaMetadata.Builder mb = new MediaMetadata.Builder();
-            if (track != null) {
-                mb.putString(MediaMetadata.METADATA_KEY_TITLE, track.title);
-                mb.putString(MediaMetadata.METADATA_KEY_ARTIST, track.artist);
-                mb.putString(MediaMetadata.METADATA_KEY_ALBUM, track.album);
-            }
-            if (progressDurMs > 0) mb.putLong(MediaMetadata.METADATA_KEY_DURATION, progressDurMs);
-            if (cover != null) mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover);
-            mediaSession.setMetadata(mb.build());
-        }
-        mediaSession.setPlaybackState(pb.build());
-        if (!mediaSession.isActive()) mediaSession.setActive(true);
-    }
-
-    // ------------------------------------------------------------------ notification
-
-    private void createChannel() {
-        NotificationChannel ch = new NotificationChannel(CHANNEL, getString(R.string.notif_channel),
-                NotificationManager.IMPORTANCE_LOW);
-        ch.setShowBadge(false);
-        getSystemService(NotificationManager.class).createNotificationChannel(ch);
-    }
+    // ------------------------------------------------------------------ what it says of itself
 
     private String notificationText() {
         if (serverState == ServerState.ERROR) return getString(R.string.notif_error);
@@ -1223,38 +781,7 @@ public final class AirPlayService extends Service {
         return serverState == ServerState.RUNNING && nsd != null && nsd.notVisible();
     }
 
-    private Notification buildNotification(String text) {
-        PendingIntent pi = PendingIntent.getActivity(this, 0,
-                new Intent(this, CastActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        return new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_airplay)
-                .setContentTitle(getString(R.string.app_name))
-                .setContentText(text)
-                .setContentIntent(pi)
-                .setOngoing(true)
-                .setShowWhen(false)
-                .setCategory(Notification.CATEGORY_SERVICE)
-                .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .build();
-    }
-
-    private void promote() {
-        notifText = notificationText();
-        try {
-            startForeground(NOTIFICATION_ID, buildNotification(notifText),
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-        } catch (Throwable t) {
-            Log.e(TAG, "startForeground: " + t);
-        }
-    }
-
-    /** Re-posts the notification only when its text changed. */
     private void updateNotification() {
-        if (serverState == ServerState.STOPPED) return;
-        String t = notificationText();
-        if (t.equals(notifText)) return;
-        notifText = t;
-        getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification(t));
+        if (serverState != ServerState.STOPPED) notice.update(notificationText());
     }
 }
