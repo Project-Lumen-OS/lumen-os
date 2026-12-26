@@ -156,9 +156,9 @@ final class MiscTest {
         }
     }
 
-    /** same bytes as the installer's pinned erase request (P6_BCB_SHA, reason lumen-install) */
+    /** The bytes that the factory reset of Android writes for the recovery. With this reason a released installer had the same ones. */
     @Test
-    void theWipeRequestIsThatOfTheComputerInstaller() throws Exception {
+    void theWipeRequestIsThatOfAFactoryReset() throws Exception {
         assertWithMessage("sha256").that(Bin.hex(Bin.sha256(Misc.bcbWipe("lumen-install")))).isEqualTo("aa5a031e5dcedc6346b920fd73cc9ccf623ec0a795f31c246f77fd6c26ef16fc");
         byte[] b = Misc.bcbWipe("lumen-dsu-install");
         assertWithMessage("size").that(b.length).isEqualTo(2048);
