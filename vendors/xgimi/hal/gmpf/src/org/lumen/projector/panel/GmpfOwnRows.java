@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.geometry.LevelAngles;
 import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -25,6 +26,9 @@ abstract class GmpfOwnRows extends GmpfRows {
 
     /** Reads the values of the own rows into {@code in}, after the common ones. */
     abstract void read(Snapshot in, GmpfClient g, Gmpf2Client g2);
+
+    /** The level angles of the keystone page, null on a model without them. Main thread. */
+    LevelAngles angles() { return null; }
 
     /** The ids of the user's picture modes. */
     Set<Integer> userModes() { return Collections.emptySet(); }

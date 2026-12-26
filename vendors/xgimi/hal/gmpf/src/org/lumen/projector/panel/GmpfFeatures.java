@@ -10,6 +10,7 @@ import org.lumen.audio.SoundOutput;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
+import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
@@ -33,6 +34,7 @@ import org.lumen.projector.diag.DiagnosticsRow;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
+import org.lumen.projector.geometry.LevelAngles;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
@@ -53,7 +55,7 @@ import java.util.function.Predicate;
  * {@link GmpfStock}), and one way to write. The sections send the calls; what only one family has is its own section
  * ({@link GmpfOwnRows}). The pages of the menu that need the vendor are {@link GmpfMenuPages}.
  */
-public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps {
+public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps, ProjectorFeatures.Live {
     static final String TAG = "LumenFeatures";
     private static final Set<String> LENS_AND_FOCUS = Set.of(FOCUS, ZOOM);
 
@@ -61,7 +63,10 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     final SharedPreferences prefs;
     final GmpfStock stock;
     final GamePending pending = new GamePending();
+    /** The menu of the model: what only some models of a family have is read for a row that is there. */
+    private final MenuProfile rows;
     private final GmpfOwnRows own;
+    private final LevelAngles angles;
     private final GmpfProRows professional;
     private final GmpfRows[] sections;
     private final DiagnosticsRow diagnostics;
@@ -76,7 +81,9 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         app = c.getApplicationContext();
         prefs = app.getSharedPreferences(QuickPanel.PREFS, Context.MODE_PRIVATE);
         this.stock = stock;
+        rows = MenuController.profile(app);
         own = family.apply(this);
+        angles = own.angles();
         professional = new GmpfProRows(this, own);
         sections = new GmpfRows[] {own, new GmpfGeneralRows(this), new GmpfGeometryRows(this, own), new GmpfPictureRows(this, own), professional,
                 new GmpfHdmiRows(this), new GmpfSoundRows(this), new GmpfGameRows(this, own)};
@@ -86,6 +93,9 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     /** What the last read found, null when the vendor did not answer. */
     Snapshot last() { return last; }
+
+    /** The menu of this model has the row. */
+    boolean has(FeatureId f) { return rows.has(f); }
 
     /** The page that follows every read, on the main thread. */
     void onRead(Consumer<Snapshot> page) { this.page = page; }
@@ -124,6 +134,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         Snapshot in = SnapshotReader.read(g, g2);
         in.picture = GmpfRules.pictureNow(in.pictureMode, own.userModes());
         in.hdmiShown = HdmiPorts.showing(app);
+        if (GmpfCorners.pausedForAngles(app)) in.keystoneOnMove = true;
         own.read(in, g, g2);
         in.pathReported = GmpfAudioPath.isActive(g);
         in.path = GmpfAudioPath.confirmedPath();
@@ -336,6 +347,11 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         if (ScreenReturnActivity.androidSettings(app, back)) return true;
         Ui.toast(app, R.string.toast_failed);
         return false;
+    }
+
+    /** The level angles are read while the keystone page is on screen. */
+    @Override public void onScreen(String section, Consumer<MenuState> live) {
+        if (angles != null) angles.onScreen(MenuSpec.KEYSTONE.equals(section) ? live : null);
     }
 
     // ================================================================== lens steps

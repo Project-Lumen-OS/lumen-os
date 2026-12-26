@@ -16,8 +16,7 @@ picture.color_temp:color_temp_2	image_mode_3_color_temp	RS 20 and T10 trees imag
 zoom	zoom_and_move zoom_and_optical_shift optics_zoom_and_tilt_shift digital_shift_only digital_zoom_and_displacement	Z9X tree projection_screen (optical zoom and digital move), RS 20 trees zoom_and_optical_shift (optical zoom and lens shift), T10 tree optics_zoom_and_tilt_shift (optical zoom and lens shift); the digital part of both is on the same screen of Lumen
 sound.enhancement:harman	sound_mode_harman_caton_soundtrack_v5 sound_mode_harman_caton_soundtrack	Z9X tree sound mode page
 keystone.on_move	displacement_autoKeystone_v5	T10 tree correcting_setting_v5
-keystone.angle_h	angle_monitor	RS 20 and T10 trees more_setting
-keystone.angle_v	angle_monitor	the same dialog
+keystone.angle_v	angle_monitor	RS 20 trees projection_screen, T10 tree general_v2; the dialog has keystone.angle_h too, but not on a projector with a pan-tilt head (AngleMonitorDialog, support_pantilt_type), so the node says nothing about that row
 zoom.memory	lens_memory lens_mem_small_title_my lens_memory_list lens_memory_list_item lens_memory_common_back lens_memory_delete lens_memory_rename lens_mem_manager_small_title lens_memory_save screen_memory smart_wall	T10 tree lens_memory; RS 20 trees screen_memory, or smart_wall with a pan-tilt head: the whole screen, which Lumen has no code for
 settings.high_altitude	high_altitude_mode	T10 tree more_setting
 settings.serial	serial_port_control_state	T10 tree serial_port_control_state

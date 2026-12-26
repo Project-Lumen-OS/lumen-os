@@ -40,6 +40,7 @@ final class GmpfGeometryRows extends GmpfRows {
             case KEYSTONE_REALTIME:
             case KEYSTONE_ON_MOVE:                                        // two names of one switch in the stock trees
                 menu.write(f, "keystone after a move " + v, (g, g2) -> {
+                    GmpfCorners.resumeAfterAngles(app, g);
                     g.setMoveAk(on);
                     return GmpfFeatures.SEE;
                 }, in -> in.keystoneOnMove != null && in.keystoneOnMove == on, cb);

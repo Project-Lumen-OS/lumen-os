@@ -123,7 +123,7 @@ final class TitanUxMenuTest {
                     && g.rows.contains(FeatureId.SETTINGS_MENU_DENSITY)) menuGroup = true;
         }
         assertWithMessage(dev + ": General has the menu's side and size in Display and menu").that(menuGroup).isTrue();
-        if (p.has(FeatureId.KEYSTONE_ANGLE_H)) {
+        if (p.has(FeatureId.KEYSTONE_ANGLE_H) && ks.stream().anyMatch(g -> "size_position".equals(g.header))) {      // the page of the T10 has no such title
             boolean sized = false;
             for (MenuSpec.Group g : ks) {
                 if ("size_position".equals(g.header) && g.rows.contains(FeatureId.KEYSTONE_ANGLE_H) && g.rows.contains(FeatureId.KEYSTONE_ANGLE_V)) sized = true;

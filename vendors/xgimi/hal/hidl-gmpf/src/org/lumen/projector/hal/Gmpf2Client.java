@@ -3,7 +3,11 @@ package org.lumen.projector.hal;
 
 import static org.lumen.hal.gmpf.GmpfOp.DO_KEYSTONE_RATIO;
 import static org.lumen.hal.gmpf.GmpfOp.GET_CURRENT_ZOOM_LIMIT_STEP;
+import static org.lumen.hal.gmpf.GmpfOp.GET_HIGH_ALTITUDE_MODE;
+import static org.lumen.hal.gmpf.GmpfOp.GET_MOTION_ATTITUDE;
+import static org.lumen.hal.gmpf.GmpfOp.SET_HIGH_ALTITUDE_MODE;
 import static org.lumen.hal.gmpf.GmpfOp.SET_KST_PREPARE;
+import static org.lumen.hal.gmpf.GmpfOp.SET_MOTION_A_CAL_ENABLE;
 
 import android.os.RemoteException;
 
@@ -11,8 +15,8 @@ import android.os.RemoteException;
  * Gmpf2Client of the Z9X: the shared IGmpf2 client (Gmpf2Base) over the HIDL interface
  *   xgimi.hardware.gmpf@1.0::IGmpf2/default
  * a SEPARATE interface from IGmpf with its own codes (they overlap IGmpf numbers with another meaning: never mix
- * the two clients), and the Z9X calls of its own: the keystone ratio reset, the optical zoom limit position and
- * setKstPrepare of the manual keystone screen. Registered by the same vendor service as IGmpf. Connection:
+ * the two clients), and the calls of its own: the keystone ratio reset, the optical zoom limit position, setKstPrepare of
+ * the manual keystone screen, the level angles and the high altitude mode. Registered by the same vendor service as IGmpf. Connection:
  * on first use (no death recipient); a failed transaction drops the binder so the next call reconnects. NOT here on
  * purpose: 76 cleanAllCalibrationData, 236 / 237 radar, 303 enableAiPq, 203..206 pan-tilt.
  */
@@ -23,6 +27,9 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
     private static final int KST_PREPARE_KEYSTONE = 0;
     /** doKeystoneRatio argument of the stock keystone reset: the ratio back to default. */
     private static final int KEYSTONE_RATIO_RESET = 3;
+    /** stAttitudeInfo: roll and pitch. */
+    private static final int ATTITUDE_FIELDS = 2;
+    private static final float FULL_TURN = 360f;
 
     public Gmpf2Client() {
         super(new HidlWire(IGMPF2, true), OpCodes.GMPF2, HidlRules.RULES);
@@ -56,4 +63,32 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
 
     /** 14 SetOpticalZoomLimitStep(step), as stock ZoomUtils; ZoomGuard.checkLimitStep refuses (nothing sent) otherwise. */
     public int setOpticalZoomLimitStep(int step) throws RemoteException { return writeZoomLimitStep(step); }
+
+    // ------------------------------------------------------------------ level angles
+    /** getMotionAttitude() -> {roll, pitch} in degrees as the vendor has them, 0 to 360; it fails when the vendor has no reading. */
+    public float[] getMotionAttitude() throws RemoteException {
+        wire.ready();
+        return wire.boolFloats(key(GET_MOTION_ATTITUDE), ATTITUDE_FIELDS, v -> {
+            for (float f : v) if (!(Math.abs(f) <= FULL_TURN)) throw new IllegalStateException("angle " + f);
+        });
+    }
+
+    /** setMotionACalEnable(on): the angles are being read, said again every few seconds, and false at the end (stock AngleMonitorDialog). */
+    public boolean setMotionCalibration(boolean on) throws RemoteException {
+        wire.ready();
+        return wire.boolRetBool(key(SET_MOTION_A_CAL_ENABLE), on);
+    }
+
+    // ------------------------------------------------------------------ cooling
+    /** getHighAltitudeMode(): the vendor keeps it itself, over a restart too. */
+    public boolean getHighAltitude() throws RemoteException {
+        wire.ready();
+        return wire.retBool(key(GET_HIGH_ALTITUDE_MODE));
+    }
+
+    /** setHighAltitudeMode(on), faster fans in thin air: the user's switch only, never at a start (stock MoreRepository.setHighAltitudeMode). */
+    public boolean setHighAltitude(boolean on) throws RemoteException {
+        wire.ready();
+        return wire.boolRetBool(key(SET_HIGH_ALTITUDE_MODE), on);
+    }
 }

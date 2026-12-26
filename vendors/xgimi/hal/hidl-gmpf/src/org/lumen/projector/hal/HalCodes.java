@@ -177,10 +177,14 @@ final class HalCodes {
     static final HidlCode GMPF2_GET_POWER_ON_AF_USE_DISTANCE = new HidlCode(90, "getPowerOnAFUseDistance", null);
     static final HidlCode GMPF2_SET_POWER_ON_AF_USE_DISTANCE = new HidlCode(91, "setPowerOnAFUseDistance", null);
     static final HidlCode GMPF2_GET_MACHINE_USAGE_TIME = new HidlCode(108, "getMachineUsageTime", null);
+    static final HidlCode GMPF2_GET_HIGH_ALTITUDE_MODE = new HidlCode(116, "getHighAltitudeMode", null);
+    static final HidlCode GMPF2_SET_HIGH_ALTITUDE_MODE = new HidlCode(117, "setHighAltitudeMode", null);
     static final HidlCode GMPF2_SET_PUSH_PULL_SCREEN_STATE = new HidlCode(194, "setPushPullScreenState", null);
     static final HidlCode GMPF2_GET_SCREEN_ROTATION_INFO = new HidlCode(199, "getScreenRotationInfo", null);
     static final HidlCode GMPF2_SET_PUSH_PULL_SCREEN_ON_OFF = new HidlCode(201, "setPushPullScreenOnOff", null);
     static final HidlCode GMPF2_SET_SCREEN_ROTATION = new HidlCode(207, "setScreenRotation", null);
+    static final HidlCode GMPF2_GET_MOTION_ATTITUDE = new HidlCode(262, "getMotionAttitude", null);
+    static final HidlCode GMPF2_SET_MOTION_A_CAL_ENABLE = new HidlCode(263, "setMotionACalEnable", null);
     static final HidlCode GMPF2_GET_HDR_DY_TONE_MAPPING_STATUS = new HidlCode(269, "GetHDRDyToneMappingStatus", null);
     static final HidlCode GMPF2_TOGGLE_HDR_DY_TONE_MAPPING = new HidlCode(270, "ToggleHDRDyToneMapping", null);
     static final HidlCode GMPF2_GET_AMD_FREE_SYNC_STATE = new HidlCode(271, "getAmdFreeSyncState", null);

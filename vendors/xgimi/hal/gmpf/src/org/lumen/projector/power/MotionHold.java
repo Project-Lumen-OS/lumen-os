@@ -6,6 +6,7 @@ import android.util.Log;
 
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
+import org.lumen.projector.panel.GmpfCorners;
 
 /**
  * The vendor's motion triggers of the user (real-time keystone 586 / 585, autofocus after moving 588 / 587) during a standby:
@@ -41,6 +42,7 @@ public final class MotionHold {
     static void hold() {
         boolean queued = Hal.run((g, g2) -> {
             int off = 0;
+            GmpfCorners.resumeAfterAngles(sApp, g);
             try {
                 if (g.getMoveAk()) {
                     g.setMoveAk(false);

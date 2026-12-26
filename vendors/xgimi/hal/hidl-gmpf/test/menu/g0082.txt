@@ -58,7 +58,7 @@ value sound.enhancement: 'harman'
 value sound.eq: 'eq_preset_flat'
 value sound.leveling: 'on'
 value sound.mode: 'movie'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter, settings.high_altitude]
 format: SDR
 signal: SDR
 notes: game=panel_game_hdmi_only, sound.enhancement=null
@@ -67,7 +67,7 @@ curves: [bt1886, manual]
 label of AI: sound_ai_sub
 instead of a colour temperature: null
 equalizer disabled: false
-rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.rotation, keystone.realtime, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.ai_contrast, picture.super_res, picture.ultra120, picture.pro, picture.pro.reset, picture.reset, picture.reset_all, picture.3d, picture.dble_off_3d, picture.native_fps_off_3d, picture.aspect, hdmi.range, hdmi.edid, sound.enhancement, sound.mode, sound.eq, sound.leveling, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, picture.dynamic_contrast, picture.dynamic_black, power.on_ac, keystone.on_move, settings.diagnostics, lamp.off, picture.gamut, picture.gamma, picture.gamma_index, picture.noise, picture.local_contrast, picture.color_opt, picture.hdr_mapping, picture.keep_contrast, picture.dv_screen, picture.dv_screen.size, picture.dv_screen.gain, picture.wb, picture.wb2, picture.wb2.red_gain, picture.wb2.green_gain, picture.wb2.blue_gain, picture.wb2.red_offset, picture.wb2.green_offset, picture.wb2.blue_offset, picture.wb11, picture.wb11.level, picture.wb11.red, picture.wb11.green, picture.wb11.blue, picture.cc, picture.cc.color, picture.cc.hue, picture.cc.saturation, picture.cc.lightness, picture.auto_switch, picture.style_filter, settings.temperature, picture.dynamic_black_level, picture.black_tuning, picture.native_fps, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
+rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.rotation, keystone.realtime, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.ai_contrast, picture.super_res, picture.ultra120, picture.pro, picture.pro.reset, picture.reset, picture.reset_all, picture.3d, picture.dble_off_3d, picture.native_fps_off_3d, picture.aspect, hdmi.range, hdmi.edid, sound.enhancement, sound.mode, sound.eq, sound.leveling, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, keystone.angle_h, keystone.angle_v, picture.dynamic_contrast, picture.dynamic_black, power.on_ac, keystone.on_move, settings.diagnostics, lamp.off, picture.gamut, picture.gamma, picture.gamma_index, picture.noise, picture.local_contrast, picture.color_opt, picture.hdr_mapping, picture.keep_contrast, picture.dv_screen, picture.dv_screen.size, picture.dv_screen.gain, picture.wb, picture.wb2, picture.wb2.red_gain, picture.wb2.green_gain, picture.wb2.blue_gain, picture.wb2.red_offset, picture.wb2.green_offset, picture.wb2.blue_offset, picture.wb11, picture.wb11.level, picture.wb11.red, picture.wb11.green, picture.wb11.blue, picture.cc, picture.cc.color, picture.cc.hue, picture.cc.saturation, picture.cc.lightness, picture.auto_switch, picture.style_filter, settings.temperature, settings.high_altitude, picture.dynamic_black_level, picture.black_tuning, picture.native_fps, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
 rule page game: row: panel_game_hdmi_only
 rule eye:  asks panel_eye/panel_eye_off_msg/panel_turn_off
 rule eye=on:  asks panel_eye/panel_eye_on_msg/panel_turn_on
@@ -219,6 +219,8 @@ set picture.cc.saturation=55: DONE | g2 324(0, 1) g2 325(0, 1, buffer) g2 324(0,
 set picture.cc.lightness=55: DONE | g2 324(0, 2) g2 325(0, 2, buffer) g2 324(0, 2)
 set picture.auto_switch=on: REFUSED | 666(0) 620() READ
 set picture.auto_switch=off: DONE | g2 280(0, 0) READ
+set settings.high_altitude=on: FAILED | 
+set settings.high_altitude=off: FAILED | 
 set picture.black_tuning=55: FAILED | 
 set picture.native_fps=on: DONE | 157() 192() 193() g2 284(0, 1) 161(6) READ
 set picture.native_fps=off: DONE | g2 284(0, 0) READ
@@ -229,7 +231,7 @@ set picture.pq.sharpness=55: DONE | 689(0, 55) READ
 ==== an app in HDR10 with the user's Boost and dynamic black
 value boost: 'on'
 value picture.dynamic_black: 'on'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.style_filter]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.style_filter, settings.high_altitude]
 format: HDR10
 signal: HDR10
 curves: [bt1886, st2084, manual]
@@ -244,7 +246,7 @@ set picture.hdr_mapping=on: DONE | g2 270(0, 1) g2 55() READ
 set picture.hdr_mapping=off: DONE | g2 270(0, 0) g2 55() READ
 ==== an app in Dolby Vision
 a read: 696() 620() 666(0) 177() 175() 668(0) 692(0) 694(0) 690(0) 688(0) 192() 193() 647() 664() 62() 43() 26() 151() 289() 291() 553() 544() 438() 586() 173() 579() 41() 632() 634() 661() 157() 662() g2 51() g2 287(0) g2 321() g2 283(0) g2 311() g2 90() g2 279(function&auto_switcher) g2 55() g2 289() 622() 621() 111(0, its mode) 651(0) 670(0) 682(0) 680(0) 678(0) 676(0) 674(0) 672(0) g2 326(0) g2 330(0) g2 269(0) g2 328(0) g2 29() g2 324(0, 0) g2 324(0, 1) g2 324(0, 2) g2 281(5)
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.auto_switch, picture.black_tuning, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.auto_switch, picture.black_tuning, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter, settings.high_altitude]
 format: DOLBY_VISION
 signal: DOLBY
 curves: [bt1886, st2084, manual]
@@ -272,7 +274,7 @@ set picture.keep_contrast=on: DONE | 620() 620() 620() 620()
 ==== an app in HLG with a gamma of its own
 value picture.gamma: 'manual'
 value picture.gamma_index: 'g2_1'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.hdr_mapping, picture.style_filter]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.hdr_mapping, picture.style_filter, settings.high_altitude]
 format: HLG
 signal: HDR
 curves: [hlg, manual]
@@ -341,7 +343,7 @@ set picture.3d=sbs: REFUSED three_d_native_fps note @panel_3d: three_d_native_fp
 ==== the picture mode AI
 a read: 696() 620() 666(0) 177() 175() 668(0) 692(0) 694(0) 690(0) 688(0) 192() 193() 647() 664() 62() 43() 26() 151() 289() 291() 553() 544() 438() 586() 173() 579() 41() 632() 634() 661() 157() 662() g2 51() g2 287(0) g2 321() g2 283(0) g2 311() g2 90() g2 279(function&auto_switcher) g2 55() g2 289()
 value picture.mode: 'ai'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.cc, picture.color_opt, picture.dv_screen, picture.dynamic_black, picture.dynamic_black_level, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.style_filter, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.cc, picture.color_opt, picture.dv_screen, picture.dynamic_black, picture.dynamic_black_level, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.style_filter, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset, settings.high_altitude]
 curves: null
 rule picture.pq closed: lumen_m_ps_ai_basic (toast)
 rule picture.pq: lumen_m_ps_ai_basic (toast)
@@ -546,7 +548,7 @@ a read: 696() 620() 666(0) 177() 175() 668(0) 692(0) 694(0) 690(0) 688(0) 192() 
 value boost: 'on'
 value picture.color_temp: ''
 value picture.mode: 'performance'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.cc, picture.color_opt, picture.dv_screen, picture.dynamic_black, picture.dynamic_black_level, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.style_filter, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.cc, picture.color_opt, picture.dv_screen, picture.dynamic_black, picture.dynamic_black_level, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.style_filter, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset, settings.high_altitude]
 curves: null
 rule lamp: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
 rule lamp=1: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
@@ -783,7 +785,7 @@ set picture.keep_contrast=on: DONE | 620() 666(0) g2 287(0) 620() 666(0) 620() 6
 ==== a picture mode of the user
 a read: 696() 620() 666(0) 177() 175() 668(0) 692(0) 694(0) 690(0) 688(0) 192() 193() 647() 664() 62() 43() 26() 151() 289() 291() 553() 544() 438() 586() 173() 579() 41() 632() 634() 661() 157() 662() g2 51() g2 287(0) g2 321() g2 283(0) g2 311() g2 90() g2 279(function&auto_switcher) g2 55() g2 289() 651(0) 670(0) 682(0) 680(0) 678(0) 676(0) 674(0) 672(0) g2 326(0) g2 330(0) g2 269(0) g2 328(0) g2 29() g2 324(0, 0) g2 324(0, 1) g2 324(0, 2) g2 281(5)
 value picture.mode: 'other'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.style_filter]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.style_filter, settings.high_altitude]
 set picture.mode=ai: DONE | 667(0, 10) 620() 666(0) 667(0, 16) READ 111(0, its mode) 651(0) 670(0) 682(0) 680(0) 678(0) 676(0) 674(0) 672(0) g2 326(0) g2 330(0) g2 269(0) g2 328(0) g2 29() g2 324(0, 0) g2 324(0, 1) g2 324(0, 2) g2 281(5)
 set picture.mode=standard: DONE | 667(0, 1) 620() 666(0) READ 111(0, its mode) 651(0) 670(0) 682(0) 680(0) 678(0) 676(0) 674(0) 672(0) g2 326(0) g2 330(0) g2 269(0) g2 328(0) g2 29() g2 324(0, 0) g2 324(0, 1) g2 324(0, 2) g2 281(5)
 set picture.mode=sport: DONE | 667(0, 9) 620() 666(0) READ 111(0, its mode) 651(0) 670(0) 682(0) 680(0) 678(0) 676(0) 674(0) 672(0) g2 326(0) g2 330(0) g2 269(0) g2 328(0) g2 29() g2 324(0, 0) g2 324(0, 1) g2 324(0, 2) g2 281(5)
@@ -796,7 +798,7 @@ value game.mode: 'auto'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
-hidden: [game.speed, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter]
+hidden: [game.speed, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter, settings.high_altitude]
 notes: game=null, sound.enhancement=null
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
 set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) READ
@@ -831,7 +833,7 @@ value game.mode: 'auto'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
-hidden: [game.speed, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter]
+hidden: [game.speed, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter, settings.high_altitude]
 notes: game=null, sound.enhancement=null
 rule picture.mode closed: lumen_m_ps_game (toast)
 rule picture.mode: row: blocked_game
@@ -907,7 +909,7 @@ value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 value picture.mode: 'game'
-hidden: [game.allm, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter]
+hidden: [game.allm, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter, settings.high_altitude]
 notes: game=null, sound.enhancement=null
 rule keystone.rotation: row: rules_not_top_speed
 rule picture.mode closed: lumen_m_ps_game (toast)
@@ -985,7 +987,7 @@ value game.speed: 'basic'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
-hidden: [game.allm, game.speed, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter]
+hidden: [game.allm, game.speed, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter, settings.high_altitude]
 notes: game=null, sound.enhancement=null
 rule picture.ultra120=on: row: panel_ultra120_refused asks panel_ultra120/panel_ultra120_msg/panel_switch
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
@@ -1027,7 +1029,7 @@ value picture.mode: 'other'
 value sound.enhancement: 'dts_vx'
 value sound.eq: 'eq_off_dts'
 value sound.mode: ''
-hidden: [game.allm, game.speed, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.memc, picture.style_filter]
+hidden: [game.allm, game.speed, hdmi.range, picture.aspect, picture.black_tuning, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.memc, picture.style_filter, settings.high_altitude]
 format: HDR
 signal: HDR
 notes: game=null, sound.enhancement=sound_output_not_ready
@@ -1104,7 +1106,7 @@ value power.on_ac: 'off'
 value projection.mode: 'table'
 value sound.earc: 'off'
 value sound.leveling: 'off'
-hidden: [game.allm, game.speed, picture.auto_switch, picture.black_tuning, picture.cc, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter, picture.wb11]
+hidden: [game.allm, game.speed, picture.auto_switch, picture.black_tuning, picture.cc, picture.dv_screen, picture.dynamic_black_level, picture.gamma_index, picture.hdr_mapping, picture.style_filter, picture.wb11, settings.high_altitude]
 notes: game=null, sound.enhancement=null
 set eye=on: FAILED | 152(1) READ
 set eye=off: FAILED | 152(0) READ

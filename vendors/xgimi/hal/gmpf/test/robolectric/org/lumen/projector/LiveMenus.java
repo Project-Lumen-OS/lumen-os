@@ -58,6 +58,7 @@ public abstract class LiveMenus extends MenuSession {
 
     @Test public final void everyRowIsAnsweredAndEveryOptionTaken() {
         MenuCheck check = menu.rows().hides(sisters()).leaves(FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT)       // Android's sound: SoundOutputTest, OutputRowsTest
+                .leaves(FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V)                   // read while their page is open: HidlAnglesTest
                 .shows(FeatureId.PICTURE_STYLE_FILTER, "custom");                                 // set in the stock, here only taken away
         check.in(() -> world.evening(() -> { }));
         check.in(() -> world.evening(() -> world.input(HDMI_1)));

@@ -28,7 +28,10 @@ keystone_pattern_jy	elsewhere	no Lumen row: the T10 line's keystone test pattern
 move_only	row	zoom.move
 picture_screen_rotation	row	keystone.rotation
 lens_memory	row	zoom.memory
-screen_memory	elsewhere	no Lumen row: the RS30 old line's screen memory button, no lens memory calls in its table
+screen_memory	elsewhere	no Lumen row: the screen memory button of the RS30 old line and the RS 20, no lens memory calls in their tables
+smart_wall	elsewhere	no Lumen row: the whole screens that the RS 20 Ultra and Ultra Max keep (NimbleWall calls, open)
+keystone_automatic_wall_positioning	elsewhere	no Lumen row: the pan-tilt head of the RS 20 Ultra and Ultra Max looks for the wall itself (open)
+digital_shift_only	elsewhere	the shift of the picture is the second page of the zoom screen
 reset_keystone	row	keystone.restore
 angle_monitor	row	keystone.angle_h keystone.angle_v
 small_title_keystone	header	-

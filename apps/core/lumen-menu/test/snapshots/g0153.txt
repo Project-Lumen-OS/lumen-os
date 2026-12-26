@@ -166,6 +166,7 @@ page settings.power_on_off
   toggle power.on_ac
 page settings.advanced
   page settings.power_on_off
+  toggle settings.high_altitude
 page picture.settings
   choice picture.custom_base [sport, movie, color_accuracy]
   -- basic

@@ -25,6 +25,7 @@
 //                    GmpfFeatureListTest (gmpf/test/robolectric): whether the light of a model has a step for the Boost
 //                    LentLightTest: the light that Lumen lowers for a screensaver and before the end of the sleep timer, and gives back
 //                    HidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
+//                    HidlAnglesTest: the level angles and the keystone that waits for them, the fans for thin air
 //                    HidlSensorsTest: the sensors; HidlCornersTest, HidlZoomTest, HidlRotationTest: the calls of the four corners, the zoom and the rotation
 plugins {
     id("lumen.host-test")

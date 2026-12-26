@@ -24,6 +24,7 @@ final class HidlStock implements GmpfStock {
             FeatureId.EYE, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_MANUAL,
             FeatureId.ZOOM, FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_MOVE,
             FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE, FeatureId.KEYSTONE_RESTORE,
+            FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V,
             FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_MODE,
             FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_AI_CONTRAST,
             FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER,
@@ -45,7 +46,7 @@ final class HidlStock implements GmpfStock {
             FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC,
             FeatureId.LAMP_OFF, FeatureId.POWER_ON_AC,
             FeatureId.SETTINGS_DIAGNOSTICS,
-            FeatureId.SETTINGS_TEMPERATURE));
+            FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_HIGH_ALTITUDE));
 
     private static final GmpfTables.Table SPEEDS = new GmpfTables.Table(FeatureId.GAME_SPEED,
             "basic", 0, "basic_hfr", 1, "top_speed", 3, "top_speed_hfr", 2);

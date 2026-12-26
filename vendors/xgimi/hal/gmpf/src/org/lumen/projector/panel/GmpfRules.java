@@ -91,6 +91,7 @@ public final class GmpfRules {
         r.on(FeatureId.EYE, in.eye).put(FeatureId.EYE_ELDER_COLOR, in.elderColor)
                 .hideIf(FeatureId.EYE_ELDER_COLOR, !in.failed && in.elderColor == null);
         r.on(FeatureId.POWER_ON_AC, in.powerOnAc).put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(in.temperature));
+        optional(r, FeatureId.SETTINGS_HIGH_ALTITUDE, in.highAltitude, !in.failed);
         geometry(r, in);
         picture(r, stock, in, t);
         professional(r, stock, in, t);

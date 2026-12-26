@@ -17,6 +17,8 @@ section keystone  (stock order: settings_tree_product_xwgnjy projection_screen (
   screen focus.manual
   screen zoom
   action keystone.restore
+  info keystone.angle_h
+  info keystone.angle_v
   choice projection.mode [auto, table, ceiling]
   toggle projection.rear  hint picture rear_projection
 section focus
@@ -166,6 +168,7 @@ page settings.power_on_off
   toggle power.on_ac
 page settings.advanced
   page settings.power_on_off
+  toggle settings.high_altitude
 page picture.pro
   -- colour
   page picture.wb
@@ -195,6 +198,8 @@ popup keystone (rows with a tile of their own left out)
   -- line
   keystone.manual
   keystone.restore
+  keystone.angle_h
+  keystone.angle_v
 popup picture (rows with a tile of their own left out)
   picture.mode
   picture.dv_screen

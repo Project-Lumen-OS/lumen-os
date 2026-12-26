@@ -20,6 +20,7 @@ import org.lumen.projector.display.HidlStereo;
 import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.game.GamePrefs;
 import org.lumen.projector.game.GameSteps;
+import org.lumen.projector.geometry.LevelAngles;
 import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -35,7 +36,8 @@ import java.util.function.IntPredicate;
 
 /**
  * What only the HIDL gmpf projectors (Z9X, RS 20, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, the
- * original frame rate, AI contrast, super resolution, the style filter, the screen of Dolby Vision, the sound enhancement and the volume leveling; and their stock's own calls
+ * original frame rate, AI contrast, super resolution, the style filter, the screen of Dolby Vision, the sound enhancement, the volume leveling, the level
+ * angles and the high altitude mode; and their stock's own calls
  * around Boost, the colour space, the dynamic black and the restore of the picture.
  */
 public final class HidlRows extends GmpfOwnRows {
@@ -65,11 +67,16 @@ public final class HidlRows extends GmpfOwnRows {
     @Override void read(Snapshot in, GmpfClient g, Gmpf2Client g2) {
         in.dbleOff3d = g2.hasDynamicBlack() ? ContrastHold.on3d() : null;
         in.nativeFpsOff3d = g2.hasNativeFrameRate() ? ContrastHold.onFrame3d() : null;
+        if (menu.has(FeatureId.SETTINGS_HIGH_ALTITUDE)) in.highAltitude = read(g2::getHighAltitude);
         String filter = read(g2::getStyleFilter);
         in.styleFilter = filter == null ? null : StyleFilter.token(filter, UnitModel.code());
         if (in.hdr == null || !DolbyScreen.shown(in.hdr)) return;
         in.dolbySize = listed(read(g::dvSize), DolbyScreen::isSize);
         in.dolbyGain = listed(read(g::dvGain), DolbyScreen::isGain);
+    }
+
+    @Override LevelAngles angles() {
+        return menu.has(FeatureId.KEYSTONE_ANGLE_H) || menu.has(FeatureId.KEYSTONE_ANGLE_V) ? HidlAngles.of(app, menu.has(FeatureId.KEYSTONE_ON_MOVE)) : null;
     }
 
     /** A value that the lists of the stock have, else null: the row marks nothing then. */
@@ -109,6 +116,13 @@ public final class HidlRows extends GmpfOwnRows {
                 return true;
             case PICTURE_NATIVE_FPS:
                 menu.write(f, "original frame rate " + v, (g, g2) -> nativeFps(on, g, g2), cb);
+                return true;
+            case SETTINGS_HIGH_ALTITUDE:                                  // the fans: sent for the press alone, the vendor keeps it over a restart
+                if (!menu.has(f)) return false;
+                menu.write(f, "high altitude " + v, (g, g2) -> {
+                    g2.setHighAltitude(on);
+                    return GmpfFeatures.SEE;
+                }, in -> in.highAltitude != null && in.highAltitude == on, cb);
                 return true;
             case SOUND_LEVELING:
                 prefs.edit().putBoolean(SoundProfiles.KEY_VOLUME_LEVELING, on).apply();

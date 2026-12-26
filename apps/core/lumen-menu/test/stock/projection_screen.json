@@ -1,5 +1,5 @@
 {
-  "note": "The stock Keystone page of each model: children of projection_screen in the model's own newsettings tree (node ids, a sub page with its children), read from the stock dumps on 2026-11-14. StockPagesTest derives the Keystone section order of every devices/*/menu.json from it. The RS30 old line trees (athena3pro, athena3promax, athena3ultra, athena3ultramax) come from the release_838_newsettings.apk of the official v1.2.27 FULL OTA (read 2026-11-24, the same reader reproduces the athena35ultramax and athena35ultrahl entries node for node). The MIRA line trees (bollywood, bollywoodpro, oscar) come from the release_838_newsettings.apk of the official v1.3.1 FULL OTA. The T10 tree (xwgnjy) comes from the release_838_newsettings.apk of the official v1.6.3 FULL OTA.",
+  "note": "The stock Keystone page of each model: children of projection_screen in the model's own newsettings tree (node ids, a sub page with its children), read from the stock dumps on 2026-11-14. StockPagesTest derives the Keystone section order of every devices/*/menu.json from it. The RS30 old line trees (athena3pro, athena3promax, athena3ultra, athena3ultramax) come from the release_838_newsettings.apk of the official v1.2.27 FULL OTA (read 2026-11-24, the same reader reproduces the athena35ultramax and athena35ultrahl entries node for node). The MIRA line trees (bollywood, bollywoodpro, oscar) come from the release_838_newsettings.apk of the official v1.3.1 FULL OTA. The T10 tree (xwgnjy) comes from the release_838_newsettings.apk of the official v1.6.3 FULL OTA, the RS 20 trees (athena, athenaultra, athenayouth) from that of the official v1.6.55 FULL OTA: the other six RS 20 trees have the page of athena.",
   "dapeng": {
     "source": "G0082 V6.15.62 release_838_newsettings.apk (sha256 505908cb95166a50...) raw/settings_tree_product_dapeng",
     "projection_screen": [
@@ -529,6 +529,84 @@
       "reset_keystone",
       "setting_common_line",
       "projection_settings_db"
+    ]
+  },
+  "athena": {
+    "source": "G0063 v1.6.55 release_838_newsettings.apk (sha256 5dd6e461620e8d43...) raw/settings_tree_product_athena, the sha256 of the tree is in devices/g0063/stock.tsv",
+    "projection_screen": [
+      "small_title_focus",
+      {"focus_tab": ["setting_common_back", "auto_focus", "manual_focus", "smart_auto_focus", "setting_common_line", "remote_focus_img_guide"]},
+      "setting_common_line",
+      "small_title_keystone",
+      "auto_keystone_ak3",
+      "manual_keystone",
+      {"correcting_setting_v5": ["setting_common_back", "keystone_non_inductive_real_time", "boot_autoKeystone_v5", "setting_common_line", "picture_adjustment_enhancement_title", "projection_area_self_adapt", "curtain_projection_self_adapt"]},
+      "setting_common_line",
+      "title_size_and_location",
+      "zoom_and_optical_shift",
+      "digital_shift_only",
+      "picture_screen_rotation",
+      "setting_common_line",
+      "title_smart",
+      "wall_color_calibration",
+      "screen_memory",
+      "setting_common_line",
+      "brightness_more_title",
+      "reset_keystone",
+      "angle_monitor",
+      {"projection_settings": ["setting_common_back", "projection_settings.autoVerticalTurn_v5", "projection_settings.dress", "projection_settings.hoist", "setting_common_line", "projection_settings.rearProject"]}
+    ]
+  },
+  "athenaultra": {
+    "source": "G0067 v1.6.55 release_838_newsettings.apk (sha256 5dd6e461620e8d43...) raw/settings_tree_product_athenaultra, the sha256 of the tree is in devices/g0067/stock.tsv",
+    "projection_screen": [
+      "small_title_focus",
+      {"focus_tab": ["setting_common_back", "auto_focus", "manual_focus", "smart_auto_focus", "setting_common_line", "remote_focus_img_guide"]},
+      "setting_common_line",
+      "small_title_keystone",
+      "auto_keystone_ak3",
+      "manual_keystone",
+      {"correcting_setting_v5": ["setting_common_back", "keystone_non_inductive_real_time", "boot_autoKeystone_v5", "setting_common_line", "picture_adjustment_enhancement_title", "projection_area_self_adapt", "curtain_projection_self_adapt"]},
+      "setting_common_line",
+      "title_size_and_location",
+      "zoom_and_optical_shift",
+      "digital_shift_only",
+      "picture_screen_rotation",
+      "setting_common_line",
+      "title_smart",
+      "wall_color_calibration",
+      "keystone_automatic_wall_positioning",
+      "smart_wall",
+      "setting_common_line",
+      "brightness_more_title",
+      "reset_keystone",
+      "angle_monitor",
+      {"projection_settings": ["setting_common_back", "projection_settings.autoVerticalTurn_v5", "projection_settings.dress", "projection_settings.hoist", "setting_common_line", "projection_settings.rearProject"]}
+    ]
+  },
+  "athenayouth": {
+    "source": "G0087 v1.6.55 release_838_newsettings.apk (sha256 5dd6e461620e8d43...) raw/settings_tree_product_athenayouth, the sha256 of the tree is in devices/g0087/stock.tsv",
+    "projection_screen": [
+      "small_title_focus",
+      {"focus_tab": ["setting_common_back", "auto_focus", "manual_focus", "smart_auto_focus", "setting_common_line", "remote_focus_img_guide"]},
+      "setting_common_line",
+      "small_title_keystone",
+      "auto_keystone_ak3",
+      "manual_keystone",
+      {"correcting_setting_v5": ["setting_common_back", "keystone_non_inductive_real_time", "boot_autoKeystone_v5", "setting_common_line", "picture_adjustment_enhancement_title", "projection_area_self_adapt", "curtain_projection_self_adapt"]},
+      "setting_common_line",
+      "title_size_and_location",
+      "zoom_and_move",
+      "picture_screen_rotation",
+      "setting_common_line",
+      "title_smart",
+      "wall_color_calibration",
+      "screen_memory",
+      "setting_common_line",
+      "brightness_more_title",
+      "reset_keystone",
+      "angle_monitor",
+      {"projection_settings": ["setting_common_back", "projection_settings.autoVerticalTurn_v5", "projection_settings.dress", "projection_settings.hoist", "setting_common_line", "projection_settings.rearProject"]}
     ]
   }
 }

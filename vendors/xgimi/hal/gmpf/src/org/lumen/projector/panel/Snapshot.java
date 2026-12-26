@@ -50,6 +50,8 @@ final class Snapshot implements Cloneable {
     Integer dolbySize, dolbyGain;
     /** The options of Lumen for 3D where the projector has the calls behind them. */
     Boolean dbleOff3d, nativeFpsOff3d;
+    /** The fans for thin air: where the menu of the model has the row. */
+    Boolean highAltitude;
 
     // ---- what the app keeps
     /** A game mode just set, shown until the vendor answers it. */

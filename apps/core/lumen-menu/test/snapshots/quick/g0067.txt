@@ -50,16 +50,16 @@ catalogue
     keystone.ak_now action wide/small/round
     keystone section wide/small/round
     zoom action wide/small/round
-    keystone.realtime toggle small/wide/round
     keystone.fit_now action wide/small/round
-    keystone.on_power toggle small/wide/round
-    keystone.obstacle toggle small/wide/round
-    keystone.curtain toggle small/wide/round
     keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round
     focus.settings action wide/small/round
     focus.smart toggle small/wide/round
+    keystone.realtime toggle small/wide/round
+    keystone.on_power toggle small/wide/round
+    keystone.obstacle toggle small/wide/round
+    keystone.curtain toggle small/wide/round
     keystone.rotation action wide/small/round
     keystone.restore action wide/small/round
     projection.mode choice wide/small/round

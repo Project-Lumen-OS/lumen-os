@@ -110,6 +110,9 @@ final class StockPagesTest {
     /** Trees whose models got the list of the lens positions of the TITAN: their stock keeps them in an app of its own, with the same calls. */
     private static final Set<String> LENS_POSITIONS = Set.of("athena35ultramax", "athena35profs", "athena35ultrafs");
 
+    /** Trees with the level angles on their general page: in Lumen they are read only while the page of the keystone is open. */
+    private static final Set<String> ANGLES_IN_GENERAL = Set.of("xwgnjy");
+
     private static List<Group> keystone(String tree) {
         List<Group> groups = new ArrayList<>();
         Group now = null;
@@ -153,6 +156,7 @@ final class StockPagesTest {
             from.rows.remove(move[0]);
             insertBehind(groups, move[1], move[0]);
         }
+        if (ANGLES_IN_GENERAL.contains(tree)) for (String angle : List.of("keystone.angle_v", "keystone.angle_h")) insertBehind(groups, "keystone.restore", angle);
         List<Group> out = new ArrayList<>();
         for (Group g : groups) {
             if (!g.rows.isEmpty()) out.add(MenuSpec.LINE.equals(g.header) && out.isEmpty() ? new Group(null, g.rows) : g);     // a line never opens a page
@@ -310,9 +314,10 @@ final class StockPagesTest {
 
     /**
      * Nodes whose row is off without a doubt about the stock: the screen Zoom has the digital zoom of the T10, and the AURA 3 Max hides the
-     * rainbow reduction of its tree (no line in its feature.xml, no calls in its table).
+     * rainbow reduction of its tree (no line in its feature.xml, no calls in its table). The dialog of the level angles has two rows, and on an
+     * RS 20, which has a pan-tilt head, the stock takes the horizontal one out of it.
      */
-    private static final Set<String> HIDDEN_OR_ELSEWHERE = Set.of("digital_zoom_and_displacement", "picture_anti_rbe");
+    private static final Set<String> HIDDEN_OR_ELSEWHERE = Set.of("digital_zoom_and_displacement", "picture_anti_rbe", "angle_monitor");
 
     /** No reason in {@code off} says that the stock does not have a row whose node is in its tree. */
     @ParameterizedTest @MethodSource("xgimi")

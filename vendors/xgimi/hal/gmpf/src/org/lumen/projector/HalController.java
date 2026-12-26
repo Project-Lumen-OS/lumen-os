@@ -12,6 +12,7 @@ import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.ManualFocus;
+import org.lumen.projector.panel.GmpfCorners;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -312,7 +313,7 @@ final class HalController {
                 case POWER_ON_AF: return client.getPowerOnAf();
                 case POWER_ON_AK: return client.getPowerOnAk();
                 case MOVE_AF: return client.getMoveAf();
-                case MOVE_AK: return client.getMoveAk();
+                case MOVE_AK: return GmpfCorners.pausedForAngles(app) || client.getMoveAk();
                 case CURTAIN_FIT: return client.getCurtainFit();
                 case OBSTACLE: return client.getObstacleAvoid();
                 case POWER_ON_MUSIC: return client.getPowerOnMusic();
@@ -333,7 +334,10 @@ final class HalController {
                 client.setMoveAf(on);
                 Ui.main().post(org.lumen.projector.power.MotionHold::userSetFocus);
                 break;
-            case MOVE_AK: client.setMoveAk(on); break;         // on every mount, the ceiling too, as stock
+            case MOVE_AK:                                       // on every mount, the ceiling too, as stock
+                GmpfCorners.resumeAfterAngles(app, client);
+                client.setMoveAk(on);
+                break;
             case CURTAIN_FIT: Hal.setCurtainFitCoupled(client, on); break;      // ON also obstacle ON
             case OBSTACLE: Hal.setObstacleAvoidCoupled(client, on); break;      // OFF also fit OFF
             case POWER_ON_MUSIC: client.setPowerOnMusic(on); break;

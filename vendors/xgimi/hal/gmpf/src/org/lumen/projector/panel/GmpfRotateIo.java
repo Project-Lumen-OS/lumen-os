@@ -24,14 +24,16 @@ import org.lumen.projector.ui.OverlayPanelHost;
 public final class GmpfRotateIo implements RotateIo {
     private static final String TAG = RotatePanel.TAG;
     /** What the card owes: its screen closed (194), real-time keystone resumed (573). */
-    private static final String SCREEN = "rotate_screen", KEYSTONE = "rotate_ak_paused";
+    private static final String SCREEN = "rotate_screen", KEYSTONE = GmpfCorners.BY_ROTATION;
     private static final long RECOVER_DELAY_MS = 6_000;
 
+    private final Context app;
     private final OwedCalls owed;
     private final GmpfClient g;
     private final Gmpf2Client g2;
 
     private GmpfRotateIo(Context app, GmpfClient g, Gmpf2Client g2) {
+        this.app = app;
         this.owed = OwedStore.calls(app);
         this.g = g;
         this.g2 = g2;
@@ -59,7 +61,7 @@ public final class GmpfRotateIo implements RotateIo {
     public boolean open(String who) throws Exception {
         owed.owe(SCREEN);
         Log.i(TAG, "enter: 194(1) -> " + g2.setAdjustScreenOpen(true));
-        if (g.getMoveAk()) {
+        if (GmpfCorners.pausedForAngles(app) || g.getMoveAk()) {
             owed.owe(KEYSTONE);
             Log.i(TAG, "573(2,false) -> " + g.setRealtimeAkTemporarily(false));
         }

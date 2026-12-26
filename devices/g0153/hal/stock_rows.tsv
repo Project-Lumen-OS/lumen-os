@@ -5,6 +5,8 @@
 # Dangbei S9 Ultra Max, Product_optimusprime, known from Lumen Installer reports only.
 # No original_frame: its tree has image_mode_motion_compensation_v4, but nobody has seen the calls behind it on this model.
 G0153	traits	dolby_modes
+# high_altitude_mode is in its tree: SystemManager 226 and 227, in the table of the line (devices/g0155/research/aidl_codes.tsv)
+G0153	rows	settings.high_altitude
 # Rows of the family that are off: not in its tree (level angles, automatic mode switch, style filter; the projection mode opens Dangbei's own
 # app), or not proven before the files of a unit are read (zoom, lens shift, lens memory, the light rows, the four corners, the keystone reset).
 # There is no row "proven": the calls of zoom, lens shift, projection mode, corners and keystone reset are refused on the wire as well (ModelMenu.MOVES).
