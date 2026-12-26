@@ -246,7 +246,17 @@ case "$1 $2" in
 esac
 EOF
 printf '#!/bin/sh\nexit 0\n' > "$W/bin/sleep"
-chmod 755 "$W/bin/"*
+cat > "$W/clock" <<'EOF'
+#!/bin/sh
+# the installer's own clock (LUMEN_TEST_CLOCK). It asks every 0.1 s whether adb or fastboot has ended, and the fake ones end at once: here it asks
+# every 0.01 s, or the test would do nothing but wait. In the cases with a time limit (LUMEN_TIMEOUT_MAX seconds) the limit runs out only once a fake
+# adb or fastboot hangs ($FB/hung, taken here), never because a busy host is slow (CI: the 'fastboot reboot' after the hung flash once took over
+# 2 s). The other waits (the 3 s grace before KILL) are real ones
+[ "$1" != 0.1 ] || exec /bin/sleep 0.01
+[ "$1" = "${LUMEN_TIMEOUT_MAX:-none}" ] || exec /bin/sleep "$1"
+until rm "$FB/hung" 2>/dev/null; do [ -d "$FB" ] || exit 1; /bin/sleep 0.05; done
+EOF
+chmod 755 "$W/bin/"* "$W/clock"
 for f in adb fastboot date df sleep diskutil; do ln -s "$W/bin/$f" "$W/nodbg/$f"; done
 
 PROPS_STOCK="ro.boot.xgimi.modelname=$MODEL
@@ -312,7 +322,7 @@ begin() {
 inst() {  # answers args... -> the installer copy; exit status in RC, output in $C/out
   local ans=$1; shift
   printf '%b' "$ans" | env LUMEN_PLATFORM_TOOLS="$W/bin" PATH="${TPATH:-$W/bin:$PATH}" FB="$FB" FB_SERIAL=$SER LUMEN_STATE_DIR="$C/state" \
-    LUMEN_BACKUP_DIR="$C/backup" LANG="${LANG_CASE:-en_US.UTF-8}" bash "$C/inst/lumen-install.sh" "$@" > "$C/out" 2>&1
+    LUMEN_BACKUP_DIR="$C/backup" LANG="${LANG_CASE:-en_US.UTF-8}" LUMEN_TEST_CLOCK="$W/clock" bash "$C/inst/lumen-install.sh" "$@" > "$C/out" 2>&1
   RC=$?
 }
 fail() { echo "  FAIL [$CASE] $*"; CFAIL=1; }
@@ -1336,20 +1346,11 @@ fake_curl() {  # junk|fail: a curl that writes junk to the -o file, or cannot co
 # adb and fastboot first on PATH, as another program may have put them there: they must never run
 mkdir -p "$W/decoy"
 for f in adb fastboot; do printf '#!/bin/sh\necho "UNEXPECTED %s of PATH: $*" >> "$FB/unexpected"\nexit 1\n' $f > "$W/decoy/$f"; done
-cat > "$W/clock" <<'EOF'
-#!/bin/sh
-# the installer's watchdog clock in the cases with a time limit (LUMEN_TEST_CLOCK): the limit (LUMEN_TIMEOUT_MAX
-# seconds) runs out only once a fake adb or fastboot hangs ($FB/hung, taken here), never because a busy host is slow
-# (CI: the 'fastboot reboot' after the hung flash once took over 2 s); the other waits (the 0.1 s polls, the 3 s
-# grace before KILL) are real ones
-[ "$1" = "${LUMEN_TIMEOUT_MAX:-none}" ] || exec /bin/sleep "$1"
-until rm "$FB/hung" 2>/dev/null; do [ -d "$FB" ] || exit 1; /bin/sleep 0.05; done
-EOF
-chmod 755 "$W/decoy/"* "$W/clock"
+chmod 755 "$W/decoy/"*
 inst_pt() {  # answers args...: like inst, but with the installer's own adb and fastboot, no given folder
   local ans=$1; shift
   printf '%b' "$ans" | env PATH="$C/curl:$W/decoy:$W/bin:$PATH" FB="$FB" FB_SERIAL=$SER LUMEN_STATE_DIR="$C/state" ANDROID_ADB_SERVER_PORT=5037 ADB_SERVER_SOCKET=tcp:9 \
-    LUMEN_BACKUP_DIR="$C/backup" LANG=en_US.UTF-8 ${TMAX:+LUMEN_TIMEOUT_MAX=$TMAX LUMEN_TEST_CLOCK=$W/clock} bash "$C/inst/lumen-install.sh" "$@" > "$C/out" 2>&1
+    LUMEN_BACKUP_DIR="$C/backup" LANG=en_US.UTF-8 LUMEN_TEST_CLOCK="$W/clock" ${TMAX:+LUMEN_TIMEOUT_MAX=$TMAX} bash "$C/inst/lumen-install.sh" "$@" > "$C/out" 2>&1
   RC=$?
 }
 not_downloaded() { [ ! -e "$FB/curl.log" ] || fail "downloaded: $(cat "$FB/curl.log")"; }

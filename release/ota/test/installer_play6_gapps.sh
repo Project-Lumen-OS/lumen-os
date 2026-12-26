@@ -213,6 +213,9 @@ esac
 exit 0
 EOF
 printf '#!/bin/sh\nexit 0\n' > "$W/bin/sleep"
+# the installer asks every 0.1 s whether adb or fastboot has ended, and the fake ones end at once: here it asks every 0.01 s. Its limits are real ones
+printf '#!/bin/sh\n[ "$1" != 0.1 ] || exec /bin/sleep 0.01\nexec /bin/sleep "$1"\n' > "$W/clock"
+chmod 755 "$W/clock"
 printf '#!/bin/sh\nexit 1\n' > "$W/bin/debugfs"   # the image content is not read (the signed SHA256SUMS binds it)
 cat > "$W/bin/date" <<'EOF'
 #!/bin/sh
@@ -270,7 +273,7 @@ EOB
 inst() {  # answers args... -> the installer copy; exit status in RC, output in $C/out
   local ans=$1; shift
   printf '%b' "$ans" | env LUMEN_PLATFORM_TOOLS="$W/bin" PATH="$W/bin:$PATH" FB="$FB" T="$T" DEV="$DEV" STUBS="$W/stubs" ADDR="$ADDR" FB_SERIAL=$SER \
-    LUMEN_STATE_DIR="$C/state" LUMEN_BACKUP_DIR="$C/backup" LANG="${LANG_CASE:-en_US.UTF-8}" LUMEN_TIMEOUT_MAX=120 \
+    LUMEN_STATE_DIR="$C/state" LUMEN_BACKUP_DIR="$C/backup" LANG="${LANG_CASE:-en_US.UTF-8}" LUMEN_TIMEOUT_MAX=120 LUMEN_TEST_CLOCK="$W/clock" \
     bash "$C/inst/lumen-install.sh" "$@" > "$C/out" 2>&1
   RC=$?
 }
