@@ -32,6 +32,7 @@ import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.FakeVendor.Stock;
+import org.lumen.projector.model.FeatureFile;
 import org.lumen.projector.model.RealCinema;
 import org.lumen.projector.panel.CustomPictures;
 import org.lumen.projector.panel.MenuHost;
@@ -326,6 +327,6 @@ public abstract class Mt9681Evening {
         FakeVendor.gone();
         Mt9681Unit.stop();
         PictureHolds.use(null);
-        RealCinema.reader(RealCinema::featureXml);
+        RealCinema.reader(FeatureFile::of);
     }
 }

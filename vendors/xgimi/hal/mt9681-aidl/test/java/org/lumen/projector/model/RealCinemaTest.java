@@ -15,7 +15,7 @@ public final class RealCinemaTest {
     private static final String ON = "<features>\n    <feature key=\"real_cinema_mode\" value=\"1\"/>\n</features>\n";
 
     @AfterEach
-    void theFileOfTheUnit() { RealCinema.reader(RealCinema::featureXml); }
+    void theFileOfTheUnit() { RealCinema.reader(FeatureFile::of); }
 
     @Test
     void onlyTheFirstLineOfTheKeyWithAOneCounts() {

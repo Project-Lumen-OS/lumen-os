@@ -11,7 +11,7 @@ import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.geometry.GeometrySession;
 import org.lumen.projector.geometry.Keystone;
-import org.lumen.projector.model.RealCinema;
+import org.lumen.projector.model.FeatureFile;
 import org.lumen.projector.model.Unit;
 
 /**
@@ -82,7 +82,7 @@ public final class Mt9681Corners implements CornersIo {
 
     @Override public String reset() throws Exception { return "38(0)" + (GeometrySequences.cornerReset(h) ? ", 85(0, 0)" : ""); }
 
-    @Override public KeystoneStep step() { return KeystoneStep.of(RealCinema.featureXml(Unit.model())); }
+    @Override public KeystoneStep step() { return KeystoneStep.of(FeatureFile.of(Unit.model())); }
 
     @Override public boolean startsAnywhere() { return true; }
 

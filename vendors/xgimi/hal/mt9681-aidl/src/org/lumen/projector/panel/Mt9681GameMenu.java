@@ -7,7 +7,7 @@ import org.lumen.hdmi.SwitchBlank;
 import org.lumen.projector.game.GameItem;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.game.Mt9681Game;
-import org.lumen.projector.model.RealCinema;
+import org.lumen.projector.model.FeatureFile;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.picture.PictureSequences;
 
@@ -26,7 +26,7 @@ public final class Mt9681GameMenu implements GameMenuIo.Unit {
      * The key of the boot model's own feature.xml, which the stock reads at run time too (absent: false). The stock files differ by
      * version under one image: the RS30 Ultra Max Flagship says true on v1.1.42 and false from v1.1.66, with the same player and vendor.
      */
-    @Override public Boolean vrrTopSpeed() { return vrrTopSpeed(RealCinema.featureXml(Unit.model())); }
+    @Override public Boolean vrrTopSpeed() { return vrrTopSpeed(FeatureFile.of(Unit.model())); }
 
     static Boolean vrrTopSpeed(String xml) { return xml == null ? null : SwitchBlank.featureOn(xml, VRR_TOP_SPEED, false); }
 

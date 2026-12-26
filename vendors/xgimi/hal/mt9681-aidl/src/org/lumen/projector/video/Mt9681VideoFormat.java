@@ -5,8 +5,8 @@ import android.content.Context;
 
 import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.model.FeatureFile;
 import org.lumen.projector.model.Unit;
-import org.lumen.projector.source.Mt9681SwitchBlank;
 
 /**
  * The MT9681 family's part of the stock video format behaviour (part video-format): the facts come from the unit's
@@ -22,7 +22,7 @@ public final class Mt9681VideoFormat {
     public static void install(Context ctx) {
         Context app = ctx.getApplicationContext();
         HalThread.post("video format", g -> {
-            VideoFormatRules.Model m = VideoFormatRules.Model.parse(Mt9681SwitchBlank.featureXml(Unit.model()));
+            VideoFormatRules.Model m = VideoFormatRules.Model.parse(FeatureFile.of(Unit.model()));
             VideoFormat.install(app, m, r -> HalThread.post("video format", x -> r.run()), hal(g));
         });
     }

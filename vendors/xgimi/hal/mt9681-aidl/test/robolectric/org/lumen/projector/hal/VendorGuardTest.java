@@ -32,6 +32,7 @@ import org.lumen.projector.hal.FakeVendor.Stock;
 import org.lumen.projector.hal.VendorDoors.App;
 import org.lumen.projector.hal.VendorDoors.Door;
 import org.lumen.projector.model.ModelMenu;
+import org.lumen.projector.model.FeatureFile;
 import org.lumen.projector.model.RealCinema;
 import org.lumen.projector.picture.ModelTables;
 import org.lumen.projector.picture.PictureModes;
@@ -69,7 +70,7 @@ public final class VendorGuardTest {
         hal.shutdownNow();
         FakeVendor.gone();
         ModelMenu.use(Map.of());
-        RealCinema.reader(RealCinema::featureXml);
+        RealCinema.reader(FeatureFile::of);
     }
 
     private static int[] concat(int[] a, int... b) {
