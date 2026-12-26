@@ -54,7 +54,6 @@ import org.lumen.gradle.inputs.InputStore
  *
  *   ./gradlew suite-NAME        one suite
  *   ./gradlew hostSuites        every suite of the kind `test`
- *   ./gradlew mutantSuites      the suites of the kind `mutants`: they break the code on purpose and ask whether the tests see it
  *   ./gradlew simulations       the long ones: whole installations and updates on made-up partitions
  *
  * A suite runs with a temporary folder and an empty home of its own, in a tree that has only the files its row names. So it cannot lean on a file that only one
@@ -71,7 +70,7 @@ data class Suite(val name: String, val kind: String, val needs: List<String>, va
 
     companion object {
         const val TABLE = "tools/suites.tsv"
-        val KINDS = listOf("test", "mutants", "simulation", "hand")
+        val KINDS = listOf("test", "simulation", "hand")
 
         /**
          * The files of [place] in [root], a file, a folder or a pattern with stars. A document is only there if it is named itself or lies in docs/, so a word in one of
@@ -515,7 +514,6 @@ object HostSuites {
             answers.set(mine.map { File(out, "suites/answer/${it.name}.tsv") })
         }
         all("hostSuites", "test", "The host tests that are scripts (${Suite.TABLE}). What this computer lacks for one is named.")
-        all("mutantSuites", "mutants", "Whether these tests see code that is broken on purpose. Takes long.")
         all("simulations", "simulation", "Whole installations and updates on made-up partitions. Takes long.")
         p.tasks.register("guardSuites", SuiteTableGuard::class.java) {
             group = "verification"

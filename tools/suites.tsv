@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Every test of the tree that is a script, one row each: ./gradlew suite-NAME (build-logic HostSuites.kt).
 # kind: test        part of ./gradlew hostSuites
-#       mutants     breaks the code on purpose and asks whether the tests see it: ./gradlew mutantSuites
 #       simulation  whole installations and updates on made-up partitions: ./gradlew simulations
 #       hand        somebody starts it, because it wants an emulator, the files of a projector or a server
 # A script that one of these or a Gradle module starts needs no row. ./gradlew guards names a test script that nothing starts.

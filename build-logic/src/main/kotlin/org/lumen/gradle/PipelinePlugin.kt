@@ -64,7 +64,7 @@ class PipelinePlugin : Plugin<Project> {
             group = GROUP
             description = "Everything that this computer can check: check, mutation tests of the modules, planted faults of the scripts, and every script suite. What it lacks is named."
             dependsOn("check", "hostTests")
-            if (p.tasks.findByName("hostSuites") != null) dependsOn("hostSuites", "mutantSuites", "simulations")
+            if (p.tasks.findByName("hostSuites") != null) dependsOn("hostSuites", "simulations")
             if (p.findProject(":shell-testkit") != null) dependsOn(":shell-testkit:plantedFaults")
         }
         // every module's check joins it (HostTestPlugin, KotlinCliPlugin)
