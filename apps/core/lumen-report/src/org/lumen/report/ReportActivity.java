@@ -26,7 +26,7 @@ import java.util.Map;
 
 /**
  * "Send a problem report", the same screen on every projector (All settings > General > Send a problem report), in
- * the shared two-pane page (lumen-ui TwoPane, pick A 2026-11-26): on the left where the user is, what a report
+ * the shared two-pane page (lumen-ui TwoPane): on the left where the user is, what a report
  * does and the last report's code, on the right the actions. Which screen, which actions and where the focus starts
  * is {@link ReportView} (focus starts on Send report). It follows the shared light / dark theme live (ThemeFade). The
  * job lives in the process, so HOME during a report does not lose the code.

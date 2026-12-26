@@ -289,7 +289,7 @@ final class ReportFilesTest {
         Files.write(new File(d, "token").toPath(), "r-5\n".getBytes(StandardCharsets.UTF_8));
         check(RootLogs.fresh(d, "r-5"), "fresh: the files of this request");
 
-        // a tester's report: no answer within 30 s; a manual report waits longer and takes a late answer's files
+        // a busy projector gave no answer within 30 s; a manual report waits longer and takes a late answer's files
         check(RootLogs.timeout(true) >= 3 * RootLogs.timeout(false) && RootLogs.timeout(false) == RootLogs.TIMEOUT_MS,
                 "timeout: a manual report waits longer than an automatic one");
         p = new FakeProps();

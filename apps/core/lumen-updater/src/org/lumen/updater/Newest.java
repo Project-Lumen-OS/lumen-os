@@ -304,7 +304,7 @@ final class Newest {
     }
 
     /**
-     * The user's word binds an install to the package he saw (2026-12-15, promised on AVS: an update installs only
+     * The user's word binds an install to the package he saw (an update installs only
      * after the user confirmed it with its version, what is new and its sha256 in front of him). The install goes on only
      * while the newest downloaded package is that one; a newer build the last check found (beforeInstall), or the full
      * package after a failed delta, waits downloaded for a new confirmation on the update screen.

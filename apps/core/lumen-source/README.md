@@ -1,7 +1,7 @@
 # lumen-source
 
-The Source key of every Lumen projector, built once (2026-11-18: "just show that the source switched,
-automatically"). Stock behaviour per model with evidence: the design notes.
+The Source key of every Lumen projector, built once: it switches the source and
+only shows that it did.
 
 - `SourceKey.onKey(context, event)`: the key receivers call it for `KEYCODE_TV_INPUT`; it acts on the first DOWN
   (stock: `pressBehaver 0`, no long press action). `SourceKey.press(context, why)`: the same step for the Source

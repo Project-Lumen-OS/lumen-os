@@ -26,7 +26,7 @@ import org.lumen.netapi.Router;
 
 /**
  * The network control API on Android in its own app (netapi of lumen-modules, updated by
- * the Store, 2026-12-12): the HTTP server on port 8070 and the mDNS service _lumen._tcp run while the app's menu
+ * the Store): the HTTP server on port 8070 and the mDNS service _lumen._tcp run while the app's menu
  * row "Network control (beta)" is on and the projector is awake (Lumen Core binds the app's service exactly then:
  * {@link #start} when bound, {@link #stop} when unbound). Turning the row off forgets every paired client; a sleep keeps
  * them. The server also hands out its own documentation (http://<projector>:8070/docs, the files of

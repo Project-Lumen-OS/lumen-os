@@ -358,7 +358,7 @@ public final class UpdaterActivity extends Activity {
                             && DeltaRule.refusedFits(m, Ota.buildId(), Ota.currentVersionCode(), st.refusedDeltas())) {
                         page.body(getString(R.string.avail_full_after_delta), Ui.DIM);
                     }
-                    // the file's sha256 before the button (2026-12-15: version, what is new and the hash first)
+                    // the file's sha256 before the button (version, what is new and the hash first)
                     page.body(getString(R.string.avail_sha256, p.sha256), Ui.DIM);
                 }
                 if (s == UpdateState.PAUSED) {
@@ -594,7 +594,7 @@ public final class UpdaterActivity extends Activity {
             page.body(getString(R.string.consent_body), Ui.TEXT);
         }
         LinearLayout row = page.buttons();
-        // the user asked to install a moment ago: the main button first and focused (2026-11-30: the focus on
+        // the user asked to install a moment ago: the main button first and focused (the focus on
         // Not now beside a blue Allow looked like Allow was chosen, and OK said Not now)
         page.addButton(row, R.string.consent_allow, PillButton.Role.PRIMARY, R.drawable.lumen_ic_install, v -> {
             Store st = Store.get(this);

@@ -50,7 +50,7 @@ final class ReportViewTest {
         check(ReportView.progress(ReportState.UPLOADING, 0, 0, 500, 100) == 1f, "sent never beyond full");
         check(ReportView.progress(ReportState.DONE, 3, 9, 1, 1) == 0f, "no bar outside a running report");
         check(ReportView.step(0, 9) == 1 && ReportView.step(12, 9) == 9 && ReportView.step(3, 0) == 1, "shown step 1..n");
-        // G0171 a user report "stuck at step 3": the helper's wait, its system log and the kept starts are own steps
+        // a page that stands at step 3 looks stuck: the helper's wait, its system log and the kept starts are own steps
         check(ReportView.STEP_HELPER < ReportView.STEP_SYSTEM_LOG && ReportView.STEP_SYSTEM_LOG < ReportView.STEP_KEPT_STARTS
                 && ReportView.STEP_KEPT_STARTS < ReportView.STEP_KERNEL && ReportView.STEP_ZIP == ReportView.STEPS,
                 "the log helper, the system log and the kept starts are three steps, in order, the zip the last");

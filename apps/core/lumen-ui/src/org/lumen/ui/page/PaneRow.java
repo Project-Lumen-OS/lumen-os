@@ -118,7 +118,7 @@ public final class PaneRow extends LinearLayout {
         paint(false);
     }
 
-    /** The open digits of {@link PaneStyle#FEATURES} belong to the pages of the mock, a list has the letters of its page. */
+    /** The open digits of {@link PaneStyle#FEATURES} belong to the two-pane pages, a list has the letters of its page. */
     private TextView words(TextStyle s) {
         TextView t = PaneStyle.text(getContext(), s, pal.text1, 0);
         if (kind != Kind.PAGE) t.setFontFeatureSettings(null);

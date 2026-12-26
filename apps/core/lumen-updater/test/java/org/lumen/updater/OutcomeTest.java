@@ -132,7 +132,7 @@ public final class OutcomeTest {
 
     @Test
     void theStateOfAnotherBoot() {
-        // ---- 2026-11-04: state of another boot
+        // ---- state of another boot
         assertWithMessage("ready, same boot").that(Outcome.staleBootState("READY", "b1", "b1")).isFalse();
         assertWithMessage("ready, other boot").that(Outcome.staleBootState("READY", "b0", "b1")).isTrue();
         assertWithMessage("ready, saved by 1.0.7 (no boot)").that(Outcome.staleBootState("READY", "", "b1")).isTrue();

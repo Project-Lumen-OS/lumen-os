@@ -29,7 +29,7 @@ import org.lumen.privacy.OneConnection;
  * One HTTPS POST of the report zip to the report server (ReportUrl). Sends only the zip and five headers: the format
  * version, the random install id of the reports (not the serial, not the statistics id), the Lumen OS version, the
  * model codename and why the report was made. No redirects are followed (a redirect could leave https). The server
- * answers {"code":"a user report", ...}. One upload is cut after deadlineMs: a connection that freezes half way (networks
+ * answers {"code":"LR-1A2B3C", ...}. One upload is cut after deadlineMs: a connection that freezes half way (networks
  * in Russia do that to every Cloudflare address after about 20 KB) then fails in seconds, and uploadAny tries the
  * next address. Plain Java.
  */

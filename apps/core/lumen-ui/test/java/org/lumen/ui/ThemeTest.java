@@ -159,7 +159,7 @@ final class ThemeTest {
     static final int Tokens_ACCENT = 0xFF3B78E7;
 
     /**
-     * The quick menu's filled focus (2026-11-19): on the light menu white text and the value lines (.88 white,
+     * The quick menu's filled focus: on the light menu white text and the value lines (.88 white,
      * Palette.menuValueFocused) on the deeper Lumen blue reach AA; the dark menu keeps #3B78E7.
      */
     @Test void theFilledFocusOfTheMenus() {

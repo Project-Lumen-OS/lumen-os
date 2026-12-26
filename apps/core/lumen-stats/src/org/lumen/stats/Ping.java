@@ -30,7 +30,7 @@ public final class Ping {
     /** 4: "unit" (lumen-privacy UnitId: 16 bits of scrypt of the serial) instead of the serial, and "event". */
     public static final int VERSION = 4;
     /**
-     * The two pings of the Lumen OS Live way (2026-12-15), each sent once and only while the statistics switch is
+     * The two pings of the Lumen OS Live way, each sent once and only while the statistics switch is
      * on: the Live app on the XGIMI system when the user starts Lumen OS Live (before the restart into it), and Lumen
      * OS Live when the user restarts after the permanent install was written. Nothing else is sent from a trial.
      */

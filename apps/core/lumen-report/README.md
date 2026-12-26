@@ -1,13 +1,13 @@
 # lumen-report
 
-Problem reports of every Lumen projector (Z9X, Z9X HB, Play 6, X50 Ultra, X50 Ultra Max, RS30 Ultra Max), built
+Problem reports of every Lumen projector, built
 once: reports on every model, sent automatically to our own server, with an off switch for the user.
 
 ## What the user sees
 
 - **General > Send a problem report**, the shared menu row (lumen-menu `FeatureId.SETTINGS_REPORT`, a module screen:
   the menu opens it itself, no device adapter is involved; every `devices/<c>/menu.json` names `settings.report`).
-- The screen (`ReportActivity`, pick A 2026-11-26) is the shared
+- The screen (`ReportActivity`) is the shared
   two-pane page of lumen-ui (`org.lumen.ui.page.TwoPane`): on the left where the user is, what a report does and the
   code of the last report (manual or automatic, the newer one), a privacy line at the bottom; on the right the actions
   **Send report** (the focus starts here), **Send automatically** (switch, on by default), **What is in a report**
@@ -16,7 +16,7 @@ once: reports on every model, sent automatically to our own server, with an off 
   a connection the report waits in the queue (the offline screen) and its code shows as the last report once it went
   out. BACK goes back to the start from every screen (a running report is stopped), and leaves from the start.
   Which screen, which actions and the first focus are `ReportView` (host tested); the page follows the light / dark
-  theme live (lumen-ui ThemeFade). Icons: Lucide line icons of the mock, `tools/report_icons.py` (ISC).
+  theme live (lumen-ui ThemeFade). Icons: Lucide line icons, `tools/report_icons.py` (ISC).
 - Texts: `res/values*/lumen_strings_report.xml`, 17 languages (+ pt-BR), written per language.
 
 ## Automatic reports
@@ -96,7 +96,7 @@ paired Bluetooth names, the projector's own name, account and user names, phone 
 ## The log helper (always the full system log, never a dialog)
 
 The report app is not the system uid on every model (Z9X: an app uid), and Android 13+ gives such an app only its own
-log lines unless the user answers a log access dialog. Reports never ask (2026-11-26): every image carries the
+log lines unless the user answers a log access dialog. Reports never ask: every image carries the
 root oneshot `image/lumen_report.{rc,sh}` (`/system/etc/init`, `/system/etc/lumen`, asked of every model by
 `./gradlew :image-plan:modelRules`). `RootLogs`
 sets `sys.lumen.report.req` to a fresh token ([0-9a-z-], at most 24), the helper writes `/dev/lumen_report`
@@ -109,7 +109,7 @@ refused: `ro.lumen.report.url=off`; none: no report app), and removes the files 
 `sys.lumen.report.ack` to the token, at the latest after 60 s. The app takes the files only when `token` matches,
 passes the logs through `LogcatFilter` and `Scrubber` as before and the dumps through `HdmiDump` and `PowerDump` (the
 whole audio dump lists the apps that played sound and stays out). Without an answer in 30 s (90 s for a manual report: a
-busy unit can take longer, a tester's report had no system log, kernel log or dump after 30 s) the app runs logcat itself
+busy unit can take longer) the app runs logcat itself
 (often its own lines only; summary.txt says which source it was; a run the time limit stops keeps what it read) and
 hdmi.txt names both parts not readable. When the helper answers while the app read its own log, its files replace the
 app's ("answered late" in summary.txt).
@@ -122,7 +122,7 @@ settings.txt of a manual report (`SettingsDump`): the rows of Settings.Global, S
 CEC, ARC, eARC, sound or volume, the "CEC settings:" block of the helper's dumpsys hdmi_control (every HdmiCecConfig
 value with its default) and the report app's own shared preferences files about CEC, sound, HDMI and power (night
 guard, output choice, one-time steps), as key=value lines. The CEC journal leaves out HdmiCecConfig's read lines
-("Getting CEC setting value", "Reading ... shared preference", most of a user report's journal) and keeps a written value.
+("Getting CEC setting value", "Reading ... shared preference", most of a journal) and keeps a written value.
 
 ## The persistent log of the last starts
 
@@ -164,7 +164,7 @@ built from source; `LUMEN_LOGKEEP_RSS_LINES=2000000` for the long run).
 `ReportUploader.uploadAny` tries them in that order; `persist.lumen.report.url` overrides the list on one unit for
 tests. Lumen Installer's signed catalog list counts only with its names under a Lumen domain (`ReportUrl.ours`).
 
-Networks in Russia freeze every connection to a Cloudflare address after about 20 KB (measured 2026-11-14 on two
+Networks in Russia freeze every connection to a Cloudflare address after about 20 KB (measured on two
 Russian networks and from a projector: 20 KB goes through, 32 KB and more never, plain http too; the server's own
 address took 1 MB in half a second). A report is bigger, which is why the default address reaches the server without
 Cloudflare. One upload is cut after 30 seconds plus 16 KB a second
@@ -204,8 +204,8 @@ comes from the log helper (above), so no app ever shows Android's log access dia
 
 ## Our server or Cloudflare
 
-A Cloudflare Worker + R2 version of the same upload was written once and never deployed (removed 2026-12-02). We send to our
-own server instead: it needs no new account or key, keeps the reports in the same place as the statistics, has no
+We send to our
+own server and not to a Cloudflare Worker with R2: it needs no new account or key, keeps the reports in the same place as the statistics, has no
 public read path at all (reports are read over ssh only), and its limits
 (5 MB per report in one request, 64 MiB in parts, 8 GiB store, 30 days) fit the 82 GB free disk of the VPS. Cloudflare would add global reach without
 the VPS in the path and R2's free 10 GB, but needs an account, a wrangler token and the R2 payment setup, and puts
@@ -217,6 +217,6 @@ system_server prints a CEC message (HdmiLogger `[S]:` / `[R]:`, tag HDMI, `<Name
 commands hidden by the framework) only when `log.tag.HDMI` allows DEBUG, read once when system_server loads the class.
 `image/lumen_report.rc` sets `log.tag.HDMI D` at early-init in every image. The message text is built either way, so
 the cost is the log line: one per message, about 60 a minute with a soundbar that asks the power status every 2 s
-(a tester HB, a user report: 58 messages a minute in the dump). The 250 entries of dumpsys hdmi_control reach back about
+(58 messages a minute in one dump). The 250 entries of dumpsys hdmi_control reach back about
 4 minutes there; the system log buffer (256 KiB compressed, Android 14 logd ignores size props) about 36 minutes with
-these lines added (40 without them). Host replay of that report: the working notes.
+these lines added (40 without them).

@@ -14,7 +14,7 @@ import org.json.JSONException;
 import java.util.List;
 
 /**
- * Install automatically (2026-12-16): a downloaded, verified update installs by itself only in the idle window.
+ * Install automatically: a downloaded, verified update installs by itself only in the idle window.
  * Stock installs its downloaded update when the projector is switched off and holds its update notices while a film
  * plays; here a JobScheduler job runs only while Android counts the projector idle (the screen off or the screensaver
  * for a while: the idle window of background dexopt), and even then only when the launcher is the activity under the

@@ -129,7 +129,7 @@
     <string name="err_signature">The update information is not signed by Lumen OS and was ignored.</string>
     <string name="err_hash">The download was damaged and will be downloaded again.</string>
     <string name="err_install">The update could not be installed (code %1$d). The current version keeps working.</string>
-    <!-- 2026-11-04: an install that ended with no vendor code (bind failed, no callback); no number shown. -->
+    <!-- An install that ended with no vendor code (bind failed, no callback); no number shown. -->
     <string name="err_install_unknown">The update could not be installed. The current version keeps working.</string>
     <string name="err_install_changed">The update was interrupted. The current version keeps working.</string>
     <string name="err_install_changed_body">This can happen when the input or the picture settings change during the install. Try again and do not switch the input or change the picture for a few minutes.</string>

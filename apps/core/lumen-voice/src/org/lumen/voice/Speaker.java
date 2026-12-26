@@ -26,7 +26,7 @@ import java.security.MessageDigest;
 import java.util.Locale;
 
 /**
- * The assistant's voice (2026-10-21: "Gemini only for the voice; commands stay on the projector"). Only the
+ * The assistant's voice: Gemini only speaks, the commands stay on the projector. Only the
  * reply text the projector already chose ("Opening YouTube", "It is 2:20") is spoken:
  * <ul>
  * <li>with the user's Gemini API key (Projector settings > Assistant): Gemini's speech model, a natural voice. The

@@ -61,7 +61,7 @@ public final class KeyActions {
      * One more source of run-time actions (lumen-menu ProKeys: the professional page's rows; AddOnRows: the rows of Store
      * modules), listed by {@link More#rank()} after the table's; a source of the same prefix is replaced. Never drops
      * another source: the projector app of one family registered the modules' rows before the professional page's, and
-     * a "set" there took every Store module's row off the list (2026-12-15, a tester: Full frame to black and
+     * a "set" there took every Store module's row off the list (Full frame to black and
      * Dynamic laser could no longer go on a remote button).
      */
     public static void addMore(More m) {

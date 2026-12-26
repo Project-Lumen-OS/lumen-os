@@ -2,7 +2,7 @@
 package org.lumen.updater;
 
 /**
- * The update modes of the row "Automatic updates" (2026-12-16), plain Java for the host test (AutoModeTest):
+ * The update modes of the row "Automatic updates", plain Java for the host test (AutoModeTest):
  * Notify only (the default), Download automatically, Install automatically. A unit that never chose a mode follows the
  * default, so an update from a build whose default was Download automatically lands on Notify only; a mode the user
  * saved stays, also Off (no check by itself), which an earlier build offered and the row no longer offers.

@@ -31,8 +31,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Lumen voice assistant (1.0.5, 2026-10-21: "the mic button records while held; a beautiful on-screen overlay
- * like Apple's, petals, waves; smart"). Hold the remote's mic key ({@link MicKey}): the Siri-like glass capsule (OrbView) drops over
+ * The voice assistant: it listens while the mic key is held and shows it on the screen.
+ * Hold the remote's mic key ({@link MicKey}): the Siri-like glass capsule (OrbView) drops over
  * whatever is on screen, the words appear as they are recognised ({@link SpeechTurn}); release: the projector carries out the
  * command itself (Commands, AppMatcher: apps, volume, playback, Home, settings pages, focus, keystone, time, search, YouTube),
  * shows what it did and says it (Speaker: Gemini's voice with the user's key, else the device voice). Anything it
@@ -124,7 +124,7 @@ public final class Assistant {
         Log.i(TAG, "mic up after " + held + " ms");
         if (!sTurn.active()) return;                 // over already: its answer is on screen
         if (held < TAP_MS) {
-            // a tap: nothing could be said in it; tell how to talk (2026-10-22: "say: hold the button")
+            // a tap: nothing could be said in it; tell how to talk
             sTurn.cancel();
             reply(text(R.string.lumen_voice_hold_hint), false, 2400);
             return;
@@ -303,7 +303,7 @@ public final class Assistant {
 
     // ================================================================== overlay
     /**
-     * A confirmation ("Opening YouTube"): shown; spoken only with the Gemini voice (2026-10-22: the device
+     * A confirmation ("Opening YouTube"): shown; spoken only with the Gemini voice (the device
      * voice saying every confirmation sounded like Google Assistant), the action itself already answers.
      */
     private static void say(String text, Locale loc) {

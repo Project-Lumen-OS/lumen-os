@@ -276,7 +276,7 @@ final class SpeechTurnTest {
         assertThat(heard()).doesNotContain("pack? ru-RU");
     }
 
-    /** Google's recogniser without the pack: error 13, then "no match" at once online (a Z9X, 2026-10-22). */
+    /** Google's recogniser without the pack: error 13, then "no match" at once online. */
     @Test
     void nothingHeardAtOnceWaitsForTheAnswerAboutThePack() {
         turn.start(RU, true);

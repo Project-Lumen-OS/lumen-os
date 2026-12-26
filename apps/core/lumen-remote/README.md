@@ -1,8 +1,7 @@
 # lumen-remote
 
-The remote pairing of every Lumen projector: Z9X (horse_popular), Z9X HB (goat_elegant), Play 6 (dragon_healthy),
-X50 Ultra (g0111), X50 Ultra Max (g0100), RS30 (g0155). One source module, copied into each projector app by
-image-plan/README-apps.md (recipe line `module    lumen-remote` in `devices/<dev>/app/*.layers`).
+The remote of every Lumen projector: its pairing, its battery, its reminder and what its buttons do. One source module, taken
+into each projector app by a recipe line (image-plan/README-apps.md).
 
 ## Pieces
 
@@ -99,8 +98,7 @@ SettingsActivity, MT9681 projectors `Mt9681MenuPages` remote page).
 - Which bond is the remote (remote-lost prompt, setup state, reconnect): a bond with a table name, an address
   lumen-remote bonded, or a bond whose input device is up with the HID ids of a `ble_remote` row (then remembered, so
   it stays the remote while it sleeps). The prompt waits for any of them: an old bond of a remote that is gone does
-  not hide the one in use (live 2026-11-29: an X50 and an HB showed "Reconnect your remote" while `Xgimi-RC-X50` /
-  `Xgimi-RC-Z9XHB` worked, scenarios S34 to S38).
+  not hide the one in use (scenarios S34 to S38).
 - Unattended windows (first-run setup, no remote bonded, remote lost, the recover window after boot or screen on):
   connectable, not this projector's own name, and either the stock RcPair pairing advert (the HID service plus the
   manufacturer data of company 0x000D starting `38 38 02 00 00`, flags ignored, a table name or no name at all) or a

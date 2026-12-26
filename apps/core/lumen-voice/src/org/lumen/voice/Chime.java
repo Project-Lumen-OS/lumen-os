@@ -7,7 +7,7 @@ import android.media.AudioTrack;
 import android.util.Log;
 
 /**
- * The assistant's two short sounds (2026-10-22: "a pleasant sound"): a soft rising pair of bell-like notes
+ * The assistant's two short sounds: a soft rising pair of bell-like notes
  * when it starts listening and a falling pair when it understood. Synthesised once (sine partials, a quick attack,
  * an exponential tail, quiet), no files, no network.
  */

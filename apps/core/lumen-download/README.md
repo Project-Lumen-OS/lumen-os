@@ -24,15 +24,15 @@ resolved the CDN link stops the ranges too.
 
 ## How it works
 
-Providers in Russia shape GitHub per connection (a Z9X on 5 GHz Wi-Fi, 2026-11-19: the one-connection download ran at
+Providers in Russia shape GitHub per connection (on 5 GHz Wi-Fi the one-connection download ran at
 1.1 MB/s while a second curl beside it got 2.5 MB/s). `ParallelDownload` starts with 4 connections and adds one per
 4 s window while the total speed grows by 10 %, up to 8 (`ConnectionScaler`). A window right after a change, a window
 in which a connection failed and a window without data decide nothing. A connection that runs out of work takes the
 back half of the largest range left (`Segments`), so all of them stay busy to the last byte.
 
 The last ranges are too small to halve (under 4 MB). A connection without work used to end there, so one slow
-connection kept the end of the file alone: an HB beta23 -> beta24 OTA stood at "518 MB of 520 MB, 22 kB/s" for 2-3
-minutes. Bench (real GitHub, beta24 HB OTA, 1.1 MB/s per connection, the third CDN tunnel at 22 KB/s):
+connection kept the end of the file alone: an update stood at "518 MB of 520 MB, 22 kB/s" for 2-3
+minutes. Bench (real GitHub, an update of 520 MB, 1.1 MB/s per connection, the third CDN tunnel at 22 KB/s):
 the old code had 3.8 MB left on that one connection after 79 s and needed 246 s in all, now the whole file takes 77 s,
 same sha256. A connection without work now stays and takes over the whole unread rest of the range that would end
 last, once that range's own connection has had it for 2 s, is less than half as fast and would need more than 2 s

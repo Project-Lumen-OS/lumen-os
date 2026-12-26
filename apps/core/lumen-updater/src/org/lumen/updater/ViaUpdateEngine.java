@@ -64,7 +64,7 @@ final class ViaUpdateEngine implements InstallWay {
     public void install(ServiceHost h, Store st, UpdateManifest m, UpdateManifest.Pkg p) {
         Context c = h.context();
         // update_engine may already be applying it: a second install request (a second start of this service a
-        // few seconds after the first, 2026-10-28) got "Already processing an update" back, showed code -1
+        // few seconds after the first) got "Already processing an update" back, showed code -1
         // and stopped following an install that then finished fine. Follow the running one instead.
         int ue = Engine.get().status();
         if (applying(ue) || ue == Ota.UE_NEED_REBOOT) {
@@ -96,7 +96,7 @@ final class ViaUpdateEngine implements InstallWay {
             else st.setError("blk_engine", "");
             return;
         }
-        // 2026-11-04: under the Checker lock, so a background check cannot write CHECKING (and then the old state)
+        // Under the Checker lock, so a background check cannot write CHECKING (and then the old state)
         // between these lines and end the wait loop below; a stop asked meanwhile (Cancel) is honoured here
         synchronized (Checker.class) {
             if (h.stopRequested() || st.state() != UpdateState.DOWNLOADED) {
@@ -169,7 +169,7 @@ final class ViaUpdateEngine implements InstallWay {
     }
 
     /**
-     * Follow what update_engine does with an INSTALLING state (finding 5): applying or finished = attach (the end
+     * Follow what update_engine does with an INSTALLING state : applying or finished = attach (the end
      * then goes through onComplete: READY, busy off, the result, the wakelock, the foreground service); idle = the
      * install is gone; no answer = asked again 5 s later (3 times) before it counts as failed.
      */

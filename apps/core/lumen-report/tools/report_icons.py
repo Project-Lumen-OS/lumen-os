@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """The icons of the problem report screen (res/drawable/lumen_report_ic_<name>.xml), from the Lucide line icons of
 the approved mock (Lucide, ISC licence, the same family as the quick menu tiles, which
-lumen-menu/tools/qpd_icons.py makes). Stroke 1.75 on the 24 grid as in the mock, white, tinted by the screen.
+lumen-menu/tools/qpd_icons.py makes). Stroke 1.75 on the 24 grid, white, tinted by the screen.
     python3 tools/report_icons.py write | check      (run from apps/core/lumen-report)
 """
 import os

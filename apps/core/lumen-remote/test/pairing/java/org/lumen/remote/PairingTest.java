@@ -431,7 +431,7 @@ final class PairingTest {
                 .putStringSet("bonded_addrs", new java.util.HashSet<>(java.util.Arrays.asList(remembered))).apply();
     }
 
-    /** Which bond is the remote: the live units of 2026-11-29 and the HID identity of a bond. */
+    /** Which bond is the remote: two real units and the HID identity of a bond. */
     static {
         sc("S34", "X50 (live 2026-11-29): an old XGIMI RC bonded and gone, the Xgimi-RC-X50 (000d:3843) in use links at boot,"
                 + " a keyboard bonded too, the remembered addresses hold another projector's remote", s -> {

@@ -41,7 +41,7 @@ public final class Ui {
 
     /**
      * Design px per dp of the screens laid out in Android dp before the stock density: they were drawn on the
-     * 960x540 dp box of the 1080p UI at density 320, 1 dp = 2 px. The UI runs at the stock 240 since 2026-11-30
+     * 960x540 dp box of the 1080p UI at density 320, 1 dp = 2 px. The UI runs at the stock 240
      * (devices/_image/first_start_prop.txt), where an Android dp is 1.5 px, so such a size goes through
      * {@link #boxDp} and keeps its pixels: a Lumen screen sizes by the width, never by the density.
      */

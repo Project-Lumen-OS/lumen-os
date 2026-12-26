@@ -97,7 +97,7 @@ screen only call it.
 
 ## Update modes (AutoMode, IdleInstall)
 
-The row "Automatic updates" (2026-12-16) cycles Notify only, Download automatically and Install automatically
+The row "Automatic updates" cycles Notify only, Download automatically and Install automatically
 (`AutoMode.CYCLE`). Notify only is the default (`AutoMode.DEFAULT`): a unit that never chose follows it, so an update
 from a build whose default was Download automatically lands on Notify only; a saved choice stays, also the Off of
 earlier builds (shown as Off, no check by itself, the next press goes to Notify only).
@@ -119,7 +119,7 @@ earlier builds (shown as Off, no check by itself, the next press goes to Notify 
 
 Tests: `AutoModeTest` (the rule), `AutomaticUpdateTest` of `apps/updater/test` (the jobs, the idle window, the last copy).
 
-## X50 line (active since 2026-11-14 on the X50 Ultra and Ultra Max, since an earlier change on the three TITAN)
+## X50 line
 
 The X50 updater is the neutral recipe (apps/updater/app.layers) and the table `[ota]` of its `model.toml`
 (like the HB): wire id x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062) or titanmax
@@ -135,7 +135,7 @@ an earlier change has no updater in its image, so it is not offered newer builds
 
 The X50 vendor declares compressed snapshots (ro.virtual_ab.compression.enabled, userspace snapshots, io_uring, xor)
 and its boot ramdisk starts snapuserd, so its payloads are VABC lz4. update_engine of the running Lumen wrote such a
-payload on the X50 Ultra (beta4 to beta5, 2026-11-14: VABC partition writer, 984088576 B COW in super), the new slot
+payload on the X50 Ultra (VABC partition writer, 984088576 B COW in super), the new slot
 booted and the merge ended (MergeCompleted in 20 s, no COW in /data). 1.0.10-beta5 and beta6 shipped the HB's storage
 check, which refuses compression: their cloud and USB stick installs stop at "compression on". A unit on them takes
 the fixed updater as an update of the system app (adb install), then updates over the cloud. The updater's
@@ -143,7 +143,7 @@ versionCode (the version line of apps/updater/app.layers) was 2 with that fix, 3
 of the beta tests carries a hand-installed 2) 4 since the parallel download, 5 since the channel by build type, 6 since the deltas, 7 since the TITAN wire ids and is 8 since the RS wire ids (RS30, RS 20, T10): raise it with every later change of the updater, or a copy installed
 that way stays in front of the image's own.
 
-## The last copy (Finish, 2026-12-02)
+## The last copy (Finish)
 
 An image whose `ro.lumen.ota.last_copy` names partitions (the X50 line and the HB: `xgimiconfig`, the vendor's
 read-write config, vendors/xgimi/modules/lumen-fwcopy `FwModel.lastCopy`) keeps them out of `ro.product.ab_ota_partitions`. The

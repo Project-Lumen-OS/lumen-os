@@ -5,7 +5,7 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 
 /**
- * The update's finishing window (2026-12-02): the updater (apps/core/lumen-updater Finish) copies the vendor's
+ * The update's finishing window: the updater (apps/core/lumen-updater Finish) copies the vendor's
  * read-write config partition into the updated half as its last step, a few seconds, and asks that nobody switches an
  * input or changes the picture meanwhile. Its full-screen notice takes every key a window can get; the global keys
  * (Source, gear, the HDMI and picture keys) go to the projector app's KeyReceiver instead, which asks

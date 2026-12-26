@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 
 /**
  * Downloads one file over several HTTP range connections at once, for the updater (OTA packages) and Lumen Installer
- * (trial images, app updates). Russian providers shape GitHub per connection (a projector on 2026-11-19: the updater got
+ * (trial images, app updates). Russian providers shape GitHub per connection (the updater got
  * 1.1 MB/s while a second curl beside it got 2.5 MB/s), so the total speed
  * grows with the connections: {@link Tuning#start} at first, one more per measured window while the total keeps
  * growing, up to {@link Tuning#max}. The missing ranges are saved beside the file ({@code name.part.state}), so a

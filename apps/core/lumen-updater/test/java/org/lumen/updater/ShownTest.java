@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 /**
  * {@link Shown}: while an install job runs, the states it passes through before
  * update_engine starts (the last check, the download's end, an offer a newer build put back) are shown as the install,
- * never as a new offer with its buttons (a tester's X50, 2026-12-01: "Install now / Later" came back for 10 s after the
+ * never as a new offer with its buttons ("Install now / Later" came back for 10 s after the
  * download, then the install started by itself). Without a running job every state shows as it is.
  */
 public final class ShownTest {

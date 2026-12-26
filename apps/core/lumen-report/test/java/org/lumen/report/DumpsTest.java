@@ -72,7 +72,7 @@ final class DumpsTest {
 
     /**
      * The CEC journal (CecJournal): the framework's [R]/[S] lines of the system log in order, the power polls of a
-     * soundbar counted so that a whole evening fits (a tester's report: the bar on 5 asked every 2 s, the dump kept
+     * soundbar counted so that a whole evening fits (in one report the bar on 5 asked every 2 s, the dump kept
      * 4 minutes and lost the box's &lt;Active Source&gt; of 17:43:49), every other message whole.
      */
     @Test void theJournalOfCec() {
@@ -137,7 +137,7 @@ final class DumpsTest {
 
     /**
      * settings.txt (SettingsDump): the Settings rows about HDMI, CEC, ARC, eARC and sound, the CEC settings block of
-     * dumpsys hdmi_control and the app's own switches; a tester's report had none of them.
+     * dumpsys hdmi_control and the app's own switches.
      */
     @Test void settings() {
         List<String[]> rows = new ArrayList<>();
@@ -187,7 +187,7 @@ final class DumpsTest {
         check(SettingsDump.prefs("a_cec.xml", "<map />").endsWith("(empty)\n") && SettingsDump.prefs("a_cec.xml", null)
                 .endsWith("(not readable)\n"), "settings: an empty or unreadable file is named");
 
-        // the journal drops HdmiCecConfig's read lines (a user report: most of its 725 lines), keeps a written value
+        // the journal drops HdmiCecConfig's read lines (most of the 725 lines of one report), keeps a written value
         CecJournal j = new CecJournal();
         j.add("11-27 05:51:08.312  1000   922  1389 D HDMI    : Getting CEC setting value 'hdmi_cec_enabled'.");
         j.add("11-27 05:51:08.312  1000   922  1389 D HDMI    : Reading 'hdmi_cec_enabled' shared preference.");

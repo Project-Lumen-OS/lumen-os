@@ -1,8 +1,8 @@
 # lumen-sensors
 
-The developer overlays of every Lumen projector (Z9X, Z9X HB, Play 6, X50 Ultra, Ultra Max, RS30 Ultra Max, TITAN),
-built once on the signal panel's overlay look (apps/core/lumen-signal: SignalPlace, SignalLook, PanelToggle). It
-replaces the old separate LumenSensors app (2026-11-19: an overlay only, no launcher app).
+The developer overlays of every Lumen projector,
+built once on the signal panel's overlay look (apps/core/lumen-signal: SignalPlace, SignalLook, PanelToggle).
+It has no launcher entry.
 
 ## Sensor card
 
@@ -27,8 +27,8 @@ replaces the old separate LumenSensors app (2026-11-19: an overlay only, no laun
 
 - The DMD temperature is the vendor's own: `getTemperatureFromSensor(n)` returns entry n of the sensor list the vendor
   builds from `tempCtrlCfg/tempCtrlCfg_PID/tempctrl_pid.json` (libxgimi `Msrv_Temperature_Control_Pid::GetTemperatureFromSensor`),
-  and entry 2 is `"DMD"` on every MT9681 model and the Z9X HB (live X50 G0111 2026-11-30: 36 C, the red laser 35 C).
-  The DLP controller itself is never asked (no TI Read DMD Temperature, no I2C): the working notes.
+  and entry 2 is `"DMD"` on every MT9681 model and the Z9X HB (on an X50 36 C, the red laser 35 C).
+  The DLP controller itself is never asked (no TI Read DMD Temperature, no I2C).
 - Nobody reads more than the table of the model has: the card, and Lumen Core's capability `sensors`, both through
   `SensorPanel.items`. Never IGmpf 194, IGmpf 275 or IGmpf2 252 (forbidden in
   `vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv`). Fans are not read: the shared gmpf clients have no fan

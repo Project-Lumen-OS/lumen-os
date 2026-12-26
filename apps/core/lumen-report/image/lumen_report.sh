@@ -3,7 +3,7 @@
 # Lumen problem report logs (/system/etc/lumen/lumen_report.sh 0755, started by lumen_report.rc as a root oneshot).
 # The report app (apps/core/lumen-report RootLogs, inside the projector app) is not the system uid on every model, and
 # Android 13+ hands such an app only its own log lines unless the user answers a dialog. Problem reports must always
-# carry the system log without asking (2026-11-26), so the app sets sys.lumen.report.req to a fresh token and this
+# carry the system log without asking, so the app sets sys.lumen.report.req to a fresh token and this
 # script collects the logs as root, answers in sys.lumen.report.done = "<token> ok|busy|none|refused", waits until the
 # app acknowledged the read (sys.lumen.report.ack = <token>, at most ACK_STEPS) and removes the files again.
 #
@@ -27,7 +27,7 @@
 # report request also hands the app the kept files of the last starts (persist.txt, export folder below).
 # mksh + toybox + awk only. The scrub is awk, never sed or grep: toybox 0.8.9 sed and grep crash (SIGSEGV, now and
 # then) on a bracket expression over a line with non-ASCII text (an emoji, e-acute, Chinese), which cut the log at the
-# first such line (Android 14 emulator, 2026-11-26); /system/bin/awk (one-true-awk) reads the same lines.
+# first such line (Android 14); /system/bin/awk (one-true-awk) reads the same lines.
 # That awk (version 20231124 on Android 14, 20240311 on Android 15) leaks on every regular expression match: its
 # set_gototab() appends a transition instead of inserting it, so the table of a DFA state grows by one entry for
 # nearly every character it reads and the lookups miss (each one recomputes the state). A long-running awk that

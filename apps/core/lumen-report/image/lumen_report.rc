@@ -22,8 +22,8 @@
 # restarts the service whenever it ends; it goes on in the same start's folder. persist.lumen.logkeep=off stops it.
 # oom_score_adjust 800: the keeper and its logcat, dmesg and awk children (they inherit it) are the first thing the
 # low-memory killer and the kernel OOM killer take, before any visible app, Home or a persistent process; init restarts
-# it and it resumes from its last kept line. Without the line init runs it at -1000, which nothing may kill: in
-# a user report its awk held ~3 GB and the kernel killed Bluetooth and the projector app instead.
+# it and it resumes from its last kept line. Without the line init runs it at -1000, which nothing may kill: on
+# one projector its awk held ~3 GB and the kernel killed Bluetooth and the projector app instead.
 # ./gradlew :image-plan:modelRules checks this place of every service of every image.
 
 on early-init

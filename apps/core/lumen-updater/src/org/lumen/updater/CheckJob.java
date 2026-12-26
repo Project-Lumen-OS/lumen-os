@@ -16,7 +16,7 @@ import org.json.JSONException;
 /**
  * A check every 6 hours (any network), plus one 10 minutes after boot. Never installs itself: Download
  * automatically and Install automatically download, Install automatically then leaves the install to the idle
- * window (IdleInstall, its job IdleInstall.JOB here); Notify only tells (AutoMode, 2026-12-16). Every check reads the
+ * window (IdleInstall, its job IdleInstall.JOB here); Notify only tells (AutoMode). Every check reads the
  * manifests fresh and moves the offer to the newest build (Newest), also before a paused download is resumed.
  * JOB_GATE (no network, any update mode): the boot gate's verdict a few minutes after an update's
  * first boot (BootReceiver.gateVerdict), asked again while the gate has not decided.

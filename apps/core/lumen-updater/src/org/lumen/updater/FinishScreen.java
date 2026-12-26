@@ -16,7 +16,7 @@ import org.lumen.ui.theme.Overlays;
 import org.lumen.ui.theme.Theme;
 
 /**
- * The full-screen notice of the last install step (Finish, 2026-12-02): "Finishing the update", do not switch the
+ * The full-screen notice of the last install step (Finish): "Finishing the update", do not switch the
  * input or change the picture, over whatever is on the screen (a film, an HDMI source, Lumen Home), for the seconds the
  * last copy takes and never during the install itself. An app overlay window that takes every key a window can get
  * (the global keys are held by the projector app, apps/core/lumen-remote UpdateHold), so nothing under it moves; the

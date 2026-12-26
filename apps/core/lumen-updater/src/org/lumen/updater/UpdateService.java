@@ -93,7 +93,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                         () -> InstallWay.current().cancel(), e -> Log.w(Ota.TAG, "cancel", e));
                 runWorker(ServiceJob.OTHER, () -> {
                     CancelFlow.await(engineCancel);
-                    // 2026-11-04 (M2): Cancel just as update_engine reached NEED_REBOOT: the cancel above failed
+                    // Cancel just as update_engine reached NEED_REBOOT: the cancel above failed
                     // quietly and the slot switch is staged; undo it, or the next restart installs it unasked
                     try {
                         if (InstallWay.current().status() == Ota.UE_NEED_REBOOT) {
@@ -141,7 +141,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                 runWorker(ServiceJob.OTHER, install::verifyOnly);
                 break;
             default: // WATCH: re-attach to an install that runs in update_engine
-                // 2026-11-04 (M1): the activity sends WATCH at every onResume during an install. A worker that is
+                // The activity sends WATCH at every onResume during an install. A worker that is
                 // already following it must not be stopped (runWorker's join used to end its wait loop, and then
                 // nothing ended the foreground service after READY)
                 if (jobs.busy()) {
@@ -155,7 +155,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
 
     /**
      * Runs {@code r} on a new worker after the previous one ended (asked to stop, joined up to 10 s), and ends the service after it unless
-     * there is more to do. 2026-11-04 (M3): the join runs on the new worker, not on the main thread (the activity shares this process:
+     * there is more to do. The join runs on the new worker, not on the main thread (the activity shares this process:
      * Pause or Cancel froze the UI for up to 10 s).
      */
     private void runWorker(ServiceJob kind, Runnable r) {
@@ -263,6 +263,6 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
     private void installOver() {
         releaseWake();
         notices.cancel(UpdateNotices.PROGRESS);
-        stopIfIdle();                                         // finding 5: the foreground service ends here too
+        stopIfIdle();                                         // the foreground service ends here too
     }
 }

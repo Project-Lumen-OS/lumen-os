@@ -425,7 +425,7 @@ final class KeysTest {
 
     /**
      * Two run-time sources, the professional page's rows and the Store modules' rows: neither takes the other off the
-     * list, in either order of registration (the MT9681 app registers the modules first: a tester could no longer give
+     * list, in either order of registration (the MT9681 app registers the modules first, and nobody could give
      * Full frame to black or Dynamic laser a remote button); the page's rows first (rank), one row offered once.
      */
     static void twoSources(FakeContext c, List<String> table) throws Exception {

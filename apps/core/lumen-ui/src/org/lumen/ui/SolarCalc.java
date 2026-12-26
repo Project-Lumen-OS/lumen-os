@@ -6,7 +6,7 @@ package org.lumen.ui;
  * the host (ThemeTest).
  *
  * Sun: NOAA "General Solar Position Calculations" (fractional year series for the equation of time
- * and the declination), the model of the approved prototype D_Live; within about 1 minute / 0.1
+ * and the declination), the model of the prototype D_Live; within about 1 minute / 0.1
  * degree of the full NOAA spreadsheet at mid latitudes. Elevations are geometric; sunrise and sunset
  * are the crossings of -0.833 degrees (refraction plus the solar radius), as in the prototype.
  *

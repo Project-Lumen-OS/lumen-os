@@ -25,7 +25,7 @@ public final class KeyHook {
     /**
      * Settings.Secure flag, 1 while a hook is set (a developer card is on screen and a held OK opens its full panel):
      * Lumen Home reads it before its own long OK press (the tile menu), so the hold that opens the card does not also
-     * open Home's menu (a tester 2026-11-19: \"Customize home\" came up under the sensor card). Home keeps the same name.
+     * open Home's menu (\"Customize home\" came up under the sensor card). Home keeps the same name.
      */
     public static final String OK_HOLD = "lumen_card_ok_hold";
 
@@ -55,7 +55,7 @@ public final class KeyHook {
     /**
      * A window of this app got or lost the input focus (the shared panel host's windows, every activity of the app,
      * lumen-signal CardHold follows those).
-     * While one has it, a key is that window's: a module hook's card acts on no key (2026-11-21, OK on the
+     * While one has it, a key is that window's: a module hook's card acts on no key (OK on the
      * gear of the quick menu opened over the signal panel switched the panel's option instead of opening the menu).
      */
     public static void windowFocus(Object window, boolean focused) {

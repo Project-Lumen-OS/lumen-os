@@ -28,7 +28,7 @@ final class UpdateSide {
     /** Fills {@code right}. @return the row of the beta updates, null when this projector shows none */
     static View fill(Activity a, LinearLayout right, Store st, Actions actions) {
         LinearLayout set = Ui.card(a);
-        // Notify only, Download automatically, Install automatically (2026-12-16); Off only as an old saved choice
+        // Notify only, Download automatically, Install automatically; Off only as an old saved choice
         int[] autoNames = {R.string.auto_off, R.string.auto_notify, R.string.auto_download, R.string.auto_install};
         int mode = AutoMode.shown(st.autoMode());
         set.addView(Ui.row(a, a.getString(R.string.row_auto), a.getString(autoNames[mode]), v -> {

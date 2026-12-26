@@ -11,7 +11,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * The finishing step (Finish, 2026-12-02): the request to the boot gate's root step (lumen_ota.sh finish), the
+ * The finishing step (Finish): the request to the boot gate's root step (lumen_ota.sh finish), the
  * answer read, the hold of the remote only for that window, and the decision what follows. Plain Java, a fake property
  * store and clock; the root step itself: tools/devices/test/lumen_ota_finish_test.sh.
  */

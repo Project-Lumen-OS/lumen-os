@@ -32,7 +32,7 @@ final class Notice {
     static final int TRIES = 480;
 
     /**
-     * The card is not shown (2026-11-05): statistics are on by default and the only switch is in the projector
+     * The card is not shown: statistics are on by default and the only switch is in the projector
      * settings, Diagnostics. A notice left due by an earlier build is cleared, so nothing waits for it.
      */
     static final boolean SHOWN = false;

@@ -67,7 +67,7 @@ public final class Store implements Newest.Offers {
         boolean moved = s != state();
         SharedPreferences.Editor e = p.edit().putString("state", s.name());
         if (s != UpdateState.INSTALLING) e.remove("finish_due");   // the last step belongs to its install only
-        // 2026-11-04: READY / INSTALLING remember their boot (Outcome.staleBootState)
+        // READY / INSTALLING remember their boot (Outcome.staleBootState)
         if (s == UpdateState.READY || s == UpdateState.INSTALLING) e.putString("state_boot", bootId()); else e.remove("state_boot");
         e.apply();
         changed();
@@ -207,7 +207,7 @@ public final class Store implements Newest.Offers {
     public void setAutoSha(String sha) { p.edit().putString("auto_sha", sha == null ? "" : sha).apply(); }
 
     // ---- settings
-    /** The user's mode, else the default (2026-12-16: Notify only; the old default was never saved). */
+    /** The user's mode, else the default (Notify only; the default of older versions was never saved). */
     public int autoMode() { return p.getInt("auto", AutoMode.DEFAULT); }
     public void setAutoMode(int m) { p.edit().putInt("auto", m).apply(); changed(); }
 

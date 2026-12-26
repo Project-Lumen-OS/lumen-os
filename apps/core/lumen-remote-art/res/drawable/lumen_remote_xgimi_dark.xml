@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The XGIMI Bluetooth remote, neutral layer of the DARK theme: the same paths as lumen_remote_xgimi.xml in a lighter cool
-     grey with a visible rim (the design notes dark tokens), so the drawing stands out on the near-black field, also when it
+     grey with a visible rim, so the drawing stands out on the near-black field, also when it
      is dimmed for "not found". RemoteArt picks it by the theme; the glow, keys and OK layers stay the same. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"

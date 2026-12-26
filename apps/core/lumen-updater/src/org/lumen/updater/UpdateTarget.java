@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * What one projector model gives the shared updater (2026-11-13: one updater for every model, the model is
+ * What one projector model gives the shared updater (one updater for every model, the model is
  * data). Every field is a value; the ways an update is installed (InstallKind, InstallWay), the install checks (InstallChecks),
  * the channel rules (ChannelRule) and the version schemes (VersionScheme) are written once in this module and a
  * model only names them. Each updater recipe supplies one {@code Target.SPEC} (the app's

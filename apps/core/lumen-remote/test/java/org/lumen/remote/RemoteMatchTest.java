@@ -143,7 +143,7 @@ final class RemoteMatchTest {
     }
 
     @Test void theNamesWithTheModelInThem() {
-        // the remotes in use on the X50 and HB families advertise Xgimi-RC-<model> (live 2026-11-29: Xgimi-RC-X50 on
+        // the remotes in use on the X50 and HB families advertise Xgimi-RC-<model> (Xgimi-RC-X50 on
         // the X50, Xgimi-RC-Z9XHB on the HB, both HID 000d:3843): names of the 000d:3843 row
         for (String n : new String[] {"Xgimi-RC-X50", "Xgimi-RC-Z9XHB", "Xgimi-RC-S3R"}) {
             ok(n + " is a remote", RemoteMatch.isRemoteName(n));

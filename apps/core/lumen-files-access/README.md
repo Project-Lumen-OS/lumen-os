@@ -1,7 +1,7 @@
 # lumen-files-access
 
-All files access and drawing over other apps for trusted apps, the same on every Lumen projector (Z9X, Z9X HB,
-Play 6, X50 Ultra, X50 Ultra Max, RS30 Ultra Max, TITAN). Built once, run by each projector app.
+All files access and drawing over other apps for trusted apps, the same on every Lumen projector.
+Built once, run by each projector app.
 
 ## Why
 

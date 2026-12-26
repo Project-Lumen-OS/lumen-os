@@ -12,8 +12,8 @@ import org.lumen.ui.theme.Ui;
 import org.lumen.ui.theme.TextStyle;
 
 /**
- * The measures of the two-pane page ({@link TwoPane}): design px of the 1920x1080 interface, taken from the approved
- * mock (report screen option A, pick 2026-11-26). Type, spacing, radii, shadow and focus come from the theme
+ * The measures of the two-pane page ({@link TwoPane}): design px of the 1920x1080 interface, first drawn for the
+ * problem report. Type, spacing, radii, shadow and focus come from the theme
  * ({@link Theme}); colours from the shared {@link org.lumen.ui.Palette}; what is left here is the page's own geometry.
  */
 public final class PaneStyle {
@@ -35,7 +35,7 @@ public final class PaneStyle {
             FOOT = Theme.Text.CAPTION;
     static final int CRUMB_GAP = Theme.Space.TITLE_GAP, BODY_GAP = Theme.Space.TITLE_GAP_PANE, META_GAP = Theme.Space.TEXT_GAP_PANE_META_GAP,
             META_VALUE_GAP = Theme.Space.TEXT_GAP_PANE_META_VALUE_GAP;
-    /** Line heights of the page (x size, as the mock's CSS line-height). */
+    /** Line heights of the page (x size). */
     static final float TITLE_LH = 1.08f, BODY_LH = 1.42f, FOOT_LH = 1.35f;
 
     // ------------------------------------------------------------------ rows
@@ -57,7 +57,7 @@ public final class PaneStyle {
             BAR_GAP = Theme.Space.SECTION_GAP_PANE_BAR_GAP, PROG_SUB_GAP = Theme.Space.TEXT_GAP;
     static final int CODE_GAP = Theme.Space.SECTION_GAP, CODE_PAD_V = Theme.Space.PAGE_PAD_V, CODE_PAD_H = Theme.Space.PAGE_PAD_H_PANE_CODE_PAD_H,
             CODE_RADIUS = Theme.Radius.CARD_PANE, CODE_BOTTOM = Theme.Space.SECTION_GAP_PANE_CODE_BOTTOM;
-    /** Inter's open digits and single-storey a, as the mock draws every text. */
+    /** Inter's open digits and single-storey a. */
     static final String FEATURES = "'cv11', 'ss01'";
 
     /** A text in a role (Inter at its size and weight, its letter spacing), line height {@code lh} x size (0: the font's own). */

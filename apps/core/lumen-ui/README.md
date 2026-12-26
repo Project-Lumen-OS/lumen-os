@@ -34,10 +34,10 @@ Users: every Lumen app with a screen. With the module an app gets the Inter font
 (`assets/fonts`, read by `Inter`) and the colours that resource XML reads (`res/values/lumen_tokens.xml`: `lumen_light_*`
 and `lumen_night_*`, written by tools/theme/gen_theme.py); no recipe names these files.
 
-## Lumen 2.0 look (2026-11-18)
+## The look
 
 One token set for Home, Setup and the menus: `Palette` (two colour sets, `LumenTheme.LIGHT` the default, the warm
-Sand set Песок the maintainer picked on 2026-11-19 because a white field is full laser power, and `LumenTheme.DARK`; XML reads the light set as `lumen_light_*`), `Theme`
+Sand set Песок, because a white field is full laser power, and `LumenTheme.DARK`; XML reads the light set as `lumen_light_*`), `Theme`
 (type, radii, spacing, focus scales, motion times), `Curves` and `Ui` (design px, the system "remove animations" switch).
 
 The theme switch is ONE mechanism for every app: `LumenTheme` stores the choice in Settings.Secure `lumen_ui_theme`
@@ -46,7 +46,7 @@ The theme switch is ONE mechanism for every app: `LumenTheme` stores the choice 
 `LumenTheme.palette(ctx)` gives the set on screen now, `ThemeWatcher` calls back when it changes (choice, place, clock,
 the next sunrise or sunset). Writing needs WRITE_SECURE_SETTINGS (every platform-signed Lumen app holds it).
 
-Live switch (2026-11-19): every screen that follows the theme does it through `ThemeFade` (Home and Setup with
+Live switch: every screen that follows the theme does it through `ThemeFade` (Home and Setup with
 `ThemeFade.activity` + start/stop in onStart/onStop, the quick menu window, the signal panel and the source card with
 `ThemeFade.follow(root, ...)`). It observes the setting, freezes what is on screen into the root's overlay (a recorded
 Picture turned into a HARDWARE bitmap, so Home's hardware art is captured too), lets the app re-style in place under
@@ -62,11 +62,11 @@ Tests: `./gradlew :lumen-ui:check`.
 
 ## Two-pane page (org.lumen.ui.page)
 
-The settings page shape of Lumen (Android TV settings, pick 2026-11-26 for the problem report): `TwoPane` is the
+The settings page shape of Lumen (as in the settings of Android TV): `TwoPane` is the
 guide on the left (path, title, explanation, one fact, a privacy line) and the pane on the right with `PaneRow`s
 (icon, title, second line, a switch or a mark; focused = the palette's filled pill, 1.03, lifted), list pages
 (`section`, `item`), a `PaneProgress` (title, a gliding bar that keeps a slow pulse, step line) and a `code` box.
-Sizes are design px of the approved mock in `PaneStyle`, colours only from `Palette`, the font from `Inter`.
+Sizes are design px in `PaneStyle`, colours only from `Palette`, the font from `Inter`.
 A theme change builds the page again in the new palette (ThemeFade). Users: lumen-report ReportActivity, the page of screen mirroring (apps/miracast SettingsActivity); a new page of this shape uses these classes, never a copy.
 
 ## Question card (org.lumen.ui.page.Ask)

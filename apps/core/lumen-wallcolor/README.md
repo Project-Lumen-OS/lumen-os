@@ -2,8 +2,7 @@
 
 The stock wall colour adaptation ("Адаптация к цвету стены", stock node `wall_color_calibration`) on every projector
 whose stock has it: Z9X G0082, Z9X HB G0130 / G0148, X50 Ultra G0111, X50 Ultra Max G0100, RS30 Ultra Max G0155,
-TITAN H0062 / H0063 (all with `support_wall_color_adjust=true`; the Play 6 has no such row). Decision 2026-11-19:
-free, exactly like stock.
+TITAN H0062 / H0063 (all with `support_wall_color_adjust=true`; the Play 6 has no such row).
 
 ## How the stock does it
 

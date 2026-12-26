@@ -180,7 +180,7 @@ final class InstallJob {
     }
 
     /**
-     * The last step of an install on an image with a last copy (Finish, 2026-12-02), on the worker that follows
+     * The last step of an install on an image with a last copy (Finish), on the worker that follows
      * the install: the full-screen notice and the hold of the remote for these seconds only, the boot gate's checked
      * copy of the vendor's config into the new half, and only after it the slot switch (its end comes as code 0: READY).
      * Anything else leaves the slot alone and shows the error; the next try installs again.

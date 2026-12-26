@@ -6,7 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Lumen assistant (1.0.5, 2026-10-21): the commands the projector understands by itself, offline and at once,
+ * The voice assistant: the commands the projector understands by itself, offline and at once,
  * in Russian and English. Pure Java (no Android calls). Anything else goes to Lumen Home search.
  */
 public final class Commands {
