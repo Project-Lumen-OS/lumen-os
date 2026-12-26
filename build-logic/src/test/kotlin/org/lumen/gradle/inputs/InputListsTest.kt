@@ -6,7 +6,6 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import org.gradle.api.GradleException
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
@@ -73,11 +72,25 @@ class InputListsTest {
         assertEquals(Health.OK, program("/nowhere/tool", null).health)
         program("$file", "0".repeat(64)).run { assertEquals(Health.WARN to true, health to ("here it is 0.9" in what)) }
         program("/nowhere/tool", "0".repeat(64)).run { assertEquals(Health.MISS to true, health to ("apt install tools" in help!!)) }
-        assertEquals(Health.MISS, Doctor.jdk(Runtime.Version.parse("17.0.1"), dir).health)
-        assertEquals(Health.MISS, Doctor.jdk(Runtime.Version.parse("21.0.1"), dir).health)
+        val pinned = Doctor.pinnedJdk(File(repository, "tools/container/Dockerfile").readText())
+        fun jdk(version: String) = Doctor.jdk(Runtime.Version.parse(version), dir, pinned).health
+        assertEquals(listOf(Health.MISS, Health.MISS), listOf("17.0.1", "$pinned").map(::jdk)) // another one, and one without a compiler
+        dir.put("bin/javac", "a program").apply { setExecutable(true) }
+        assertEquals(listOf(Health.WARN, Health.OK, Health.OK, Health.OK), listOf("21.0.1", "$pinned", "$pinned+2-1-Ubuntu", "21.0.99").map(::jdk))
         assertEquals(Health.MISS, Doctor.system("Mac OS X", "aarch64").health)
         assertEquals(Health.WARN, Doctor.memory(4L shl 30).health)
         assertEquals(Health.MISS, Doctor.disk("a test", File(dir, "not/there/yet"), Long.MAX_VALUE).health)
+    }
+
+    /** A contributor needs no file of ours for his push, only an address that may be public. */
+    @Test
+    fun `doctor says what a push needs`() {
+        val mine = "somebody@example.com"
+        fun push(hooks: String?, address: String?, vararg known: String) = Doctor.push(hooks, address, known.toSet())
+        assertEquals(listOf(Health.OK, Health.OK), push(".githooks", "1+somebody@users.noreply.github.com").map { it.health })
+        assertEquals(listOf(Health.WARN, Health.OK), push(null, mine, mine).map { it.health })
+        push(".githooks", mine).let { assertEquals(Health.WARN to true, it[1].health to ("noreply" in it[1].help!!)); assertTrue(mine !in it.joinToString()) }
+        assertEquals(Health.WARN, push(".githooks", null)[1].health)
     }
 
     @Test
@@ -104,25 +117,67 @@ class InputListsTest {
         assertEquals(File(dir, "android-sdk"), AndroidSdk.place(null, { null }, dir))
     }
 
+    /** A computer needs nothing by hand for LumenAirPlay but the word about the licence, once for all parts of the SDK. */
     @Test
-    fun `doctor names the NDK and the sources that LumenAirPlay lacks`() {
+    fun `doctor says what the build of LumenAirPlay will bring`() {
         val sdk = AndroidSdk(repository)
-        val own = File(dir, sdk.ndk.home)
-        fun ask(place: File = own) = Doctor.airPlay(sdk, place, dir)
-        ask().run {
-            assertEquals(listOf(Health.MISS, Health.MISS), map { it.health })
-            assertTrue("there is none in $own" in this[0].what && "sdk -PwithNdk=true" in this[0].help!!)
-            assertTrue("apps/third_party/UxPlay" in this[1].help!!)
-        }
+        val (lock, store) = InputLock.read(File(repository, InputLock.FILE)) to InputStore(File(dir, "store"))
+        val (home, cache) = File(dir, "sdk") to File(dir, "cache")
         val older = dir.put("older/source.properties", "Pkg.Desc = Android NDK\nPkg.Revision = 27.2.1\n").parentFile
-        // The variable of a computer names an older one. It counts until ./gradlew sdk has brought the right one.
-        fun place() = AndroidSdk.ndkPlace(null, { name -> older.path.takeIf { name == "ANDROID_NDK_HOME" } }, own)
-        assertTrue("is 27.2.1" in ask(place())[0].what)
-        dir.put("${sdk.ndk.home}/source.properties", "Pkg.Revision = ${sdk.ndk.version}\n")
-        for (name in Doctor.SUBMODULES) dir.put("apps/third_party/$name/a file", "")
-        assertEquals(own, place())
-        assertEquals(older, AndroidSdk.ndkPlace(older, { null }, own))
-        assertEquals(listOf(Health.OK, Health.OK), ask(place()).map { it.health })
+        // The variable of a computer names an older one, which counts for nothing.
+        fun place(given: File? = null) = AndroidSdk.ndkPlace(sdk.ndk.version, given, home, cache) { name -> older.path.takeIf { name == "ANDROID_NDK_HOME" } }
+        fun ask(agreed: Boolean, given: File? = null) = Doctor.airPlay(sdk, place(given), agreed, lock, store)
+        assertEquals(File(cache, "android-sdk/${sdk.ndk.home}"), place())
+        ask(false).run {
+            assertEquals(listOf(Health.MISS, Health.OK), map { it.health })
+            assertTrue("sdk -PwithNdk=true" in this[0].help!! && AndroidSdk.LICENCE_PAGE in this[0].help!!)
+            assertTrue("come with the first build" in this[1].what, this[1].what)
+        }
+        assertEquals(listOf(Health.OK, Health.OK), ask(true).map { it.health })
+        ask(true, older).run { assertTrue(this[0].health == Health.MISS && "is 27.2.1" in this[0].what) }
+        // One in the cache of the build, then one in the SDK of the computer, which comes first.
+        for (root in listOf(File(cache, "android-sdk"), home)) {
+            root.resolve("${sdk.ndk.home}/source.properties").apply { parentFile.mkdirs() }.writeText("Pkg.Revision = ${sdk.ndk.version}\n")
+            assertEquals(root.resolve(sdk.ndk.home), place())
+        }
+        assertTrue("$home" in ask(false)[0].what)
+        // It says the right version of itself, and its compiler is no file of Google.
+        val clang = sdk.ndkLacks(place()).single().removeSuffix(" is missing")
+        place().resolve(clang).apply { parentFile.mkdirs() }.writeText("another one")
+        assertEquals(listOf("$clang is another version"), sdk.ndkLacks(place()))
+    }
+
+    @Test
+    fun `the sources of LumenAirPlay come from the four archives and with everything else only if they are named`() {
+        val lock = InputLock.read(File(repository, InputLock.FILE))
+        assertEquals(AirPlaySource.entries.map { it.input }, lock.files.filter { it.forAirPlay }.map { it.name })
+        assertTrue("airplay" !in Doctor.inputs(lock, InputStore(dir)).joinToString("\n"))
+    }
+
+    /** Google gives its archives only to somebody who has accepted the licence. That is asked once, and its own programs and this build read the same answer. */
+    @Test
+    fun `an archive of Google comes only after its licence`() {
+        assumeTrue(File("/usr/bin/unzip").canExecute(), "this computer has no unzip")
+        val sdk = AndroidSdk(repository)
+        val zip = File(dir, "thing.zip").also { file ->
+            ZipOutputStream(file.outputStream()).use { zip -> zip.putNextEntry(ZipEntry("top/a file")); zip.write("a program".toByteArray()) }
+        }
+        val thing = SdkArchive("thing.zip", "1", "android-sdk-license", Fingerprint(zip.length(), InputStore.sha256(zip)), "top", "ndk/1")
+        val store = InputStore(File(dir, "store"), offer = dir)
+        val (one, two, three) = listOf("one", "two", "three").map { File(dir, it) }
+        fun bring(place: File, accepted: String? = null, sdks: List<File> = listOf(place)) = sdk.bring(listOf(thing), place, accepted, store, "sdk", sdks) {}
+        val text = refusal<GradleException> { bring(one) }
+        assertTrue(AndroidSdk.LICENCE_PAGE in text && "./gradlew sdk -PacceptAndroidSdkLicence=android-sdk-license" in text && !one.exists(), text)
+        refusal<GradleException> { bring(one, "another-license") }
+        bring(one, "android-sdk-license")
+        assertEquals("a program", File(one, "ndk/1/a file").readText())
+        assertTrue(AndroidSdk.agreed("android-sdk-license", one) && !AndroidSdk.agreed("another-license", one))
+        // Accepted for the SDK of the computer. That one stays as it is, and so does the word about the place without one.
+        bring(two, sdks = listOf(one, two))
+        assertTrue(File(two, "ndk/1").isDirectory && !AndroidSdk.agreed("android-sdk-license", two))
+        three.resolve("licenses/android-sdk-license").apply { parentFile.mkdirs() }.writeText("0123456789012345678901234567890123456789\n")
+        refusal<GradleException> { bring(three) }
+        assertEquals(emptyList<String>(), File(dir, "store").list().orEmpty().filter { it != ".lock" })
     }
 
     @Test
@@ -139,13 +194,5 @@ class InputListsTest {
         for (text in listOf("first", "second")) sdk.install(archive, zip(text), File(dir, "sdk"))
         assertEquals("first", File(dir, "sdk/platforms/android-34/android.jar").readText())
         assertEquals(listOf("platforms"), File(dir, "sdk").list()!!.toList())
-    }
-
-    @Test
-    fun `a table of a TOML file`() {
-        val text = "[other]\nkey = 'x'\n[mine] # a remark\nkey = 'a b' # why\nlist = [1]\nempty = ''\nsecond = \"c\"\n[last]\nkey = 'y'\n"
-        assertEquals(mapOf("key" to "a b", "empty" to "", "second" to "c"), TomlTable.read(text, "mine"))
-        assertNull(TomlTable.read(text, "none"))
-        assertTrue("key twice" in refusal<GradleException> { TomlTable.read("[a]\nkey = 'x'\nkey = 'y'\n", "a") })
     }
 }

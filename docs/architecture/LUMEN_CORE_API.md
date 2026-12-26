@@ -5,7 +5,7 @@ module is a plain APK that asks Core. The algorithm lives in the module, the har
 in Core, so that future add-ons need no system update. This file says how it works.
 [LUMEN_CORE_API_REF.md](LUMEN_CORE_API_REF.md) lists every name of the protocol and is generated from the code. The
 modules of the Store are in a repository of their own, [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules),
-which has a copy of both files. No image has a module: Lumen Store brings them, and it can bring a newer Lumen Core too.
+which is built with one named commit of this one and has no copy of anything here. No image has a module: Lumen Store brings them, and it can bring a newer Lumen Core too.
 
 A published module relies on what stands here. So a name, a key, a value or an anchor of the menu that is in use only gets
 company: it does not go away and keeps its meaning. What is new gets a new level.
@@ -31,11 +31,17 @@ company: it does not go away and keeps its meaning. What is new gets a new level
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
   `min_core`; an older Core never sees a module that needs more.
+- `min_core` is never typed. `apps/core/lumen-module-api/levels.tsv` has the level of every operation, and the build of
+  lumen-modules looks up what the finished classes of a module ask for. A repair of Core that a module cannot do without
+  gets a level too, and the module says so in its `store/entry.json` with the reason.
 - Core itself updates through the Store: a new level reaches a
   unit as a Core update, not an image. A module whose `min_core` the unit's Core lacks is shown with "Needs a newer
   Lumen Core" and its page offers that Core update first (Store `Access.coreFirst`). When `LumenCore.start` went through,
   Core writes its health line `sys.lumen.core.health` = "PACKAGE VERSION_CODE" (`org.lumen.core.CoreHealth`); the image's
   watchdog takes back a Store update of Core that does not write it in time or keeps crashing.
+- Which images may get it is looked up: `./gradlew :release:storeImages` compares what this Core asks for
+  (`apps/store/core_permissions.tsv`) and needs beside that (`apps/store/core_needs.tsv`) with the tree behind each release
+  tag, and prints the first release of each model that has all of it. The catalog names that one as `min_os`.
 - What a Core update can change: everything inside the APK (this API and its levels, capabilities, HAL call tables and
   codes, family rows, limits, menu, strings). What it cannot: the image's privileged permission grants (an update
   requests no permission its image Core does not, `apps/store/core_permissions.tsv`), `persistent`, `sharedUserId`, the
@@ -57,8 +63,9 @@ company: it does not go away and keeps its meaning. What is new gets a new level
   switch (`clientGone`) returns at once and leaves its vendor calls to a worker; `limits`, a fresh `info` and the
   unit's change listeners never wait for a slow call. Host test: `MainThreadWaits` (lumen-core tests) holds one
   caller inside the slow call and fails when another action waits for it (HdmiAudioCapTest, StereoCapTest,
-  KernelModulesTest). Not yet so: `light` (LightGovernor: HAL calls of a few ms under its monitor) and the frame and
-  DBLE capture of MT9681 ("Frames" below).
+  KernelModulesTest). `light` is the other way round: the monitor of LightGovernor keeps the calls to the vendor in their
+  order, so the main thread never takes it (a sleep, a wake, a new level of the user). Not yet so: the frame and DBLE
+  capture of MT9681 ("Frames" below).
 
 ### Signers per family (who may call)
 
@@ -110,6 +117,28 @@ of this model has).
 | `hdmi_dv` | families whose image ships the EDID bridge; verbs only where an input's stock files carry the Dolby Vision block (MT9681 but MIRA) | info, set, back | level 10: Dolby Vision off per HDMI input in the same EDID copy set as `hdmi_audio` (section below); limits `ports` |
 | `dv_black` | MT9681 models with the DV screen page whose image's EDID bridge answers the dv verbs | info, set, back | level 11: the black floor of the projector's own Dolby Vision target from a RAM layer, and the matching EDID Target Min (section below); limits `tmin`, `value` |
 | `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write a control of the family beside the row) | info, set, auto | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms` |
+
+## When two modules want the same
+
+Core decides, never the modules among themselves. `ModulesTogetherTest` (lumen-core) asks all of it over one Core, and it
+asks for a row here when a capability is new.
+
+| what | who gets it | what the other one hears |
+|---|---|---|
+| `light` | the first one to dim. `off` goes before a dim: a black frame turns the light off although another module dims it | `busy`, until the first one lets go |
+| `dble` | the module that drives the light (`owner=1`) goes before those that only switch the vendor's dynamic black off. These share it: it comes back when the last one lets go | `busy` |
+| `hdmi_audio`, `hdmi_dv`, `dv_black` | the first one, each a layer of its own. Core makes the EDID copies of the inputs out of all three layers | refused `busy` |
+| `colorspace` | the one that says what its Auto stands for (`colorspace.auto`) | `set` and `auto` refused `busy` |
+| `hud.line` | the first one | refused `replaced` |
+| `overlay` | the newest card of a module whose row is on | refused `replaced`, until the panel is free |
+| `stereo` | the last one to set a mode, so the row of the user goes before Auto 3D | `busy` in `stereo.info`, and the event `stereo` |
+| `frames`, `signal`, `sensors`, `cec`, `edid`, `events` | everybody, from one capture and one read of the vendor | |
+| `session`, `settings`, `rows`, `kmod` | each its own | |
+| a row of the menu (`set`) | the last writer, as if the user had written it. A module writes only what the user has asked of it | the event `feature` |
+
+What a module holds comes back when its row goes off, when it is updated or removed, when its process dies (the session
+tells) and, for a hold with a lease, when it falls silent. A client that has no session, such as an older module that
+runs on while Core starts anew, counts as gone after a minute without a call (`CoreSessions.heard`).
 
 ## The signal (signal.info, apps/core/lumen-signal SignalState)
 
@@ -568,14 +597,14 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
   dispcomm.ini `LensDispSupportColorSpace {1, 0}`; absent when the unit does not tell). One fresh read at most
   every `min_ms` (400); a faster ask gets the last read with `limited`; a read with the value is never answered with
   one without it; a write makes the last read stale.
-- `colorspace.set value=<token>`: only a token of `options`, answered with the read-back; refused `value` (not a token)
-  or the menu's / the family's own reason (`rules_not_boost`, `rules_ai_mode`, `rules_office`, ...), `vendor`. Nothing
+- `colorspace.set value=<token>`: only a token of `options`, answered with the read-back; refused `value` (not a token),
+  `busy` (another module steers, see `colorspace.auto`) or the menu's / the family's own reason (`rules_not_boost`, `rules_ai_mode`, `rules_office`, ...), `vendor`. Nothing
   is held: the vendor stores a colour space per input, picture mode and HDR type, a write is the user's own kind of
   change, the module remembers the value it replaced and gives it back.
 - `colorspace.auto value=<token>` (empty or none = clear): the module says which colour space Auto stands for now; the
   signal panel names its Color space row "BT.2020 (Auto)" (and the source's own value in the note when it differs).
   Core keeps it until the module clears it, calls again or goes away (`clientGone`), shows it only while it is a token
-  of `options`; a token that is not one is refused `value`. No vendor call.
+  of `options`; a token that is not one is refused `value`. As long as it stands, no other module can write the colour space. No vendor call.
 - Event `signal` (`EV_SIGNAL`): the vendor's `GmTvManager` events 0 (signal) and 13 (HDR type) as `TYPE:TEXT`,
   through `SignalPanel.addEventListener` (the callback the app already holds). Event 13 is a trigger only: its
   `Hdrtype` number can be wrong (0 during low latency Dolby Vision).
@@ -590,9 +619,10 @@ MenuController.addExtension with the anchors); no protocol level, an older Core 
 (`ModuleRuns`, every family) while that row is on and Android is awake: the module's process lives exactly that long, at
 the projector app's priority, without a notification. Core keeps the row's value; the family only hands over its light
 (`LumenCore.light`, `LumenCore.lightThread` for the sleep, wake and app start restore on its HAL thread) and its source
-switch (`LumenCore.sourceChange`). `ModuleService` (lumen-module-api) opens the session, starts the algorithm, delivers
-events and closes everything on unbind; `ModuleLink` is the module's line to Core and runs the same against Core itself
-in host tests.
+switch (`LumenCore.sourceChange`). `ModuleService` (lumen-module-api) opens the session, starts the algorithm (`begin`, its
+loop with `work`), delivers events and stops everything on unbind. `ModuleLink` is the module's line to Core: nothing goes to
+Core after the session has ended, and it runs the same against Core itself in host tests. `CorePort` has what every module asks for
+itself: `row`, `note`, `setting`.
 
 | module | algorithm in the module | from Core |
 |---|---|---|

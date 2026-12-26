@@ -16,12 +16,13 @@ replaces only the system: the XGIMI firmware, calibration, focus, keystone and l
 ## What you need
 
 - The Z9X HB on its XGIMI system, connected to the internet over Wi-Fi or Ethernet.
-- XGIMI firmware V6.16.24 or V6.17.12 on the G0130, V6.17.12 on the G0148 and the G0118.
+- XGIMI firmware V6.16.24, V6.17.12 or V6.17.18 on the G0130, V6.17.12 or V6.17.18 on the G0148 and the G0118.
 - A USB stick with FAT32 or exFAT. It only carries the Lumen OS Live app to the projector.
 - Free space in the projector's memory. Lumen OS Live tells you how much it needs.
 - The projector plugged in the whole time.
 
-Never put V6.16.24 on a G0148 or a G0118, or on any projector that came with V6.17.12. It is made for other models.
+Never put V6.16.24 on a G0148 or a G0118, or on any projector that came with V6.17.12 or newer. It is made
+for other models.
 
 <a name="install"></a>
 
@@ -80,8 +81,8 @@ installs only after your OK. Your apps, settings and files stay.
 ## Something went wrong
 
 - Lumen OS Live stops with a message. Do what it says. It always tells you when nothing was changed.
-- Your XGIMI firmware is not in the list. To only try Lumen OS on your version, tick
-  **Start Lumen OS Live anyway**. Installing permanently from that version is not possible.
+- Your XGIMI firmware is not in the list. Lumen OS Live says which version Lumen OS needs. How you get it:
+  [Your projector or firmware is not in the list](../en.md#new-model).
 - The download keeps failing. Check that the projector is online and press **Prepare Lumen OS Live** again.
   The download goes on from where it stopped.
 - Lumen OS Live does not work right. Restart the projector. It goes back to the XGIMI system. To free the space,
@@ -114,10 +115,13 @@ Settings > Device Preferences > About > Back to the XGIMI system.
 
    | Your firmware was | File | Size in bytes |
    |---|---|---|
-   | V6.17.12, and the G0148 and G0118 always | [V6.17.12](https://product-library.static.xgimi.com/firmware/release/MTK9660_AOSP/dapeng/MTK9660_AOSP_GEMINI_6.17.12_20260728-200706/XGIMI_GOATELEGANT_XR03D.bin) | 2,178,814,576 |
+   | V6.17.12, on all three models | [V6.17.12](https://product-library.static.xgimi.com/firmware/release/MTK9660_AOSP/dapeng/MTK9660_AOSP_GEMINI_6.17.12_20260728-200706/XGIMI_GOATELEGANT_XR03D.bin) | 2,178,814,576 |
    | V6.16.24, the G0130 only | [V6.16.24](https://product-library.static.xgimi.com/firmware/release/MTK9660_AOSP/dapeng/MTK9660_AOSP_GEMINI_6.16.24_20260428-152516/XGIMI_GOATELEGANT_XR03D.bin) | 2,160,464,496 |
 
    Check that the size matches to the byte. Never use a file for another model.
+
+   **V6.17.18:** we do not know an address of its official file yet. The projector may refuse the older V6.17.12 file,
+   so ask XGIMI support for the V6.17.18 file or a newer one before you install permanently, if a way back matters to you.
 2. Format a USB stick with an MBR partition table and one FAT32 partition. On a Mac: Disk Utility, View, Show
    All Devices, select the stick itself, Erase, format MS-DOS (FAT), scheme Master Boot Record.
 3. Put only two files on the stick: `XGIMI_GOATELEGANT_XR03D.bin` with exactly this name and an empty file

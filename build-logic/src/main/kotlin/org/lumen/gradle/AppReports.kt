@@ -40,7 +40,7 @@ abstract class AppQuestion : DefaultTask() {
     /** The files of the apps but for these. */
     protected fun without(vararg patterns: String) = project.fileTree(project.rootDir) {
         include("apps/**", "devices/**", "keys/public/**", "vendors/**")
-        exclude("apps/sdk/**", "apps/third_party/**", "**/build/**", "**/test/**", "**/*.md", *patterns)
+        exclude("apps/sdk/**", "**/build/**", "**/test/**", "**/*.md", *patterns)
     }
 
     /** The folders of [words] are made new. */
@@ -76,6 +76,10 @@ abstract class AppReports : AppQuestion() {
 
     companion object {
         const val TASK = "appReports"
+        private val places = listOf("apps/", "devices/", "keys/public/", "vendors/")
+
+        /** Whether a change of [path] can change a report. */
+        fun asks(path: String): Boolean = path.startsWith("image-plan/src/main/") || places.any(path::startsWith) && !path.endsWith(".java") && !path.endsWith(".md") && "/test/" !in path
 
         fun register(p: Project, out: File) = p.tasks.register(TASK, AppReports::class.java) {
             models.set(File(out, "app-reports/models"))

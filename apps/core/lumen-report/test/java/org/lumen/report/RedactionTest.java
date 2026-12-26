@@ -72,7 +72,7 @@ final class RedactionTest {
         // accounts and users
         same(s, "Account {name=alex, type=com.google}", "Account {name=<account>, type=com.google}");
         same(s, "UserInfo{0:Alex:c13} started", "UserInfo{0:<user>:c13} started");
-        same(s, "login userName=alex ok", "login userName=<account> ok");
+        same(s, "login userName=alex state=ok", "login userName=<account> state=ok");
         // phone numbers
         same(s, "call +7 (912) 345-67-89 ok", "call <phone> ok");
         same(s, "Displayed org.foo/.Main: +1s234ms", null);
@@ -136,6 +136,92 @@ final class RedactionTest {
         ms = (work.getCurrentThreadCpuTime() - t0) / 1_000_000;
         System.out.println("  50k typical lines: " + ms + " ms on this host");
         check(ms < 20_000, "typical lines scrub fast");
+    }
+
+    /** Half a name is worse than a whole one: no literal finds it any more, and what is left of it still says whose projector this is. */
+    @Test void aNameGoesAsAWhole() {
+        String[] names = {"Anna Karenina Home", "Karenin's room", "Kids' Karenina's room", "\u0414\u043e\u043c Karenin 5G", "Karenina, 2nd floor", "Karenina (guest) net",
+            "The \"Karenin\" net", "Karenina \ud83c\udfe0"};
+        String[][] forms = {
+            {"WifiInfo SSID: \"%s\", BSSID: <mac>, Supplicant state: COMPLETED", "WifiInfo SSID: \"<ssid>\", BSSID: <mac>, Supplicant state: COMPLETED"},
+            {"SSID: %s, BSSID: <mac>, Supplicant state: COMPLETED", "SSID: <ssid>, BSSID: <mac>, Supplicant state: COMPLETED"},
+            {"wlan0: Trying to associate with <mac> (SSID='%s' freq=5180 MHz)", "wlan0: Trying to associate with <mac> (SSID=\"<ssid>\" freq=5180 MHz)"},
+            {"Ignoring { when=-1ms what=147462 obj= ssid: %s bssid: <mac> nid: 0 state: COMPLETED", "Ignoring { when=-1ms what=147462 obj= ssid: <ssid> bssid: <mac> nid: 0 state: COMPLETED"},
+            {"SupplicantState ssid=%s state=COMPLETED", "SupplicantState ssid=<ssid> state=COMPLETED"},
+            {"mWifiSsid=\"%s\" rssi=-60", "mWifiSsid=\"<ssid>\" rssi=-60"},
+            {"{\"ssid\":\"%s\",\"rssi\":-60}", "{\"ssid\":\"<ssid>\",\"rssi\":-60}"},
+            {"{\\\"ssid\\\":\\\"%s\\\",\\\"rssi\\\":-60}", "{\\\"ssid\\\":<ssid>,\\\"rssi\\\":-60}"},
+            {"WifiInfo[ssid=%s]", "WifiInfo[ssid=<ssid>]"},
+            {"[ 12.3] [wlan][1234]mtk_cfg80211_auth:(REQ WARN) SSID len 18, ssid %s\u0001$H, 18", "[ 12.3] [wlan][1234]mtk_cfg80211_auth:(REQ WARN) SSID <ssid>"},
+            {"WifiPickerTracker: updated [StandardWifiEntry][%s][Connected][Level:4][WPA2]", "WifiPickerTracker: updated [StandardWifiEntry][<ssid>][Connected][Level:4][WPA2]"},
+            {"Notification with state=3 was cleared for unregistered network: \"%s\"", "Notification with state=3 was cleared for unregistered network: \"<ssid>\""},
+            {"showNotification tag=1 event=NO_INTERNET transport=Wi-Fi name=%s highPriority=true", "showNotification tag=1 event=NO_INTERNET transport=Wi-Fi name=<ssid> highPriority=true"},
+            {"password: %s", "password: <redacted>"},
+            {"signed in accountName=%s, type=com.google", "signed in accountName=<account>, type=com.google"},
+            {"psk=\"%s\" key_mgmt=WPA-PSK", "psk=<redacted> key_mgmt=WPA-PSK"},
+            // devices: paired, connected, and those of the neighbours
+            {"P2P-DEVICE-FOUND <mac> p2p_dev_addr=<mac> pri_dev_type=10-0050F204-5 name='%s' config_methods=0x188 new=1",
+                "P2P-DEVICE-FOUND <mac> p2p_dev_addr=<mac> pri_dev_type=10-0050F204-5 name=\"<name>\" config_methods=0x188 new=1"},
+            {"wpa_supplicant: device_name='%s'", "wpa_supplicant: device_name=\"<name>\""},
+            {"P2P-GROUP-STARTED p2p0 GO ssid=\"DIRECT-xy-%s\" freq=2437", "P2P-GROUP-STARTED p2p0 GO ssid=\"<ssid>\" freq=2437"},
+            {"CachedBluetoothDevice: connect CachedBluetoothDevice{anonymizedAddress=<mac>, name=%s, groupId=-1, member=[]}",
+                "CachedBluetoothDevice: connect CachedBluetoothDevice{anonymizedAddress=<mac>, name=<name>, groupId=-1, member=[]}"},
+            {"CachedBluetoothDevice: Device name: %s", "CachedBluetoothDevice: Device name: <name>"},
+            {"BluetoothManagerService: storeNameAndAddress: Name=%s, Address=<mac>", "BluetoothManagerService: storeNameAndAddress: Name=<name>, Address=<mac>"},
+            {"BluetoothManagerService: Bluetooth Adapter name changed to %s", "BluetoothManagerService: Bluetooth Adapter name changed to <name>"},
+            {"dev:AudioDeviceAttributes: role:output type:bt_a2dp addr:<mac> name:%s profiles:[] descriptors:[]", "dev:AudioDeviceAttributes: role:output type:bt_a2dp addr:<mac> name:<name> profiles:[] descriptors:[]"},
+            {"MediaRouter: Selecting route: RouteInfo{ name=%s, description=null, status=null }", "MediaRouter: Selecting route: RouteInfo{ name=<name>, description=null, status=null }"},
+            {"LumenRemote: advert <mac> name=%s rssi=-60 hid=true", "LumenRemote: advert <mac> name=<name> rssi=-60 hid=true"},
+            {"[MdnsAdvertiser] Adding service name: 0A1B@%s, type: _raop._tcp, port: 7000", "[MdnsAdvertiser] Adding service name: <name>, type: _raop._tcp, port: 7000"},
+            {"name: %s, type: _googlecast._tcp, hostAddresses: ", "name: <name>, type: _googlecast._tcp, hostAddresses: "},
+            {"Added device to visible list. Name = %s, class = 5", "Added device to visible list. Name = <name>, class = 5"},
+            {"LumenMiracast: session with %s control port 7236 wfd=true", "LumenMiracast: session with <name> wfd=true"},
+            {"Z9xAirPlay: AirPlay receiver '%s' on port 7000", "Z9xAirPlay: AirPlay receiver \"<name>\" on port 7000"},
+            {"LumenAirPlay.Nsd: _raop._tcp registered as '0A1B@%s'", "LumenAirPlay.Nsd: _raop._tcp registered as \"<name>\""},
+            {"vold: /dev/block/vold/public:8,1: LABEL=\"%s\" UUID=\"1234-ABCD\" TYPE=\"vfat\"", "vold: /dev/block/vold/public:8,1: LABEL=\"<name>\" UUID=\"1234-ABCD\" TYPE=\"vfat\""},
+            {"open /storage/1234-ABCD/%s/holiday 2024.mkv: ENOENT", "open /storage/1234-ABCD/<file>.mkv: ENOENT"},
+        };
+        Scrubber s = new Scrubber();
+        for (String[] f : forms) for (String n : names) same(s, f[0].replace("%s", n), f[1]);
+    }
+
+    /** The log helper of an older image has cut the names at their first blank, and such a log is in the reports of the next starts. */
+    @Test void whatAnOlderHelperLeftOfAName() {
+        Scrubber s = new Scrubber();
+        same(s, "SSID: <ssid> Karenina Home, BSSID: <mac>", "SSID: <ssid>, BSSID: <mac>");
+        same(s, "ssid=<ssid> Home rssi=-60", "ssid=<ssid> rssi=-60");
+        same(s, "password: <secret> with blanks", "password: <redacted>");
+        same(s, "Trying to associate with SSID '<ssid>'", null);
+        same(s, "Trying to associate with SSID <ssid>", null);
+    }
+
+    @Test void whatIsNoNameStays() {
+        Scrubber s = new Scrubber();
+        for (String line : new String[] {
+            "SSID: <unknown ssid>, BSSID: <none>, MAC: <mac>, Supplicant state: DISCONNECTED", "setSsid done", "Successfully set SSID", "nl80211: max_scan_ssids=10",
+            "[MdnsAdvertiser] hostname: null, port: 0", "netd: servers: [<ip>], domains: [], tlsName: , tlsServers: []", "lp{{InterfaceName: wlan0 Domains:  MTU: 1500 Routes: [ ]",
+            "CEC: logical_address: 0x04 display_name: LG TV power_status: 0 physical_address: 0x1000", "InputReader: Device added: id=5, name='XGIMI Remote', classes=KEYBOARD",
+            "path: [/storage/1234-ABCD] externallyManaged: [false]", "path: [/storage/emulated/0] externallyManaged: [false]",
+            "[MI_PCM_Open:12]PID:34, Device Name:HW DMA Reader1", "XGIMI: device name = /dev/input/event3", "bluetooth: btm_process_remote_name: btm_process_remote_name for <mac>",
+            "WifiP2pServiceImpl$P2pStateMachine.setAndPersistDeviceName:5012 com.android.server.wifi.p2p.X:1", "Bad service name: com.google.android.gms/.autofill.service.AutofillService", "/storage/emulated/0/Android/data/org.lumen.play/files/x.txt", "hci/remote_name_request.cc:12 - on_x: cancel",
+            "am_proc_start: [0,1,10,org.lumen.airplay,broadcast,{org.lumen.airplay/org.lumen.airplay.BootReceiver}]", "LumenMiracast: discoverPeers ok"}) same(s, line, null);
+        same(s, "lp{{InterfaceName: wlan0 Domains: karenin.box MTU: 1500 Routes: [ ]", "lp{{InterfaceName: wlan0 Domains: <name> MTU: 1500 Routes: [ ]");
+        same(s, "domains: [karenin.box], tlsName: ab12cd.dns.example, tlsServers: []", "domains: <name>, tlsName: <name>, tlsServers: []");
+        same(s, "vidpid 0781:5581 mfg/product/ver/serial SanDisk/Ultra USB 3.0/100/4C53ABC123 hasAudio/HID/Storage: false/false/true",
+                "vidpid 0781:5581 mfg/product/ver/serial SanDisk/Ultra USB 3.0/100/<serial> hasAudio/HID/Storage: false/false/true");
+        same(s, "BluetoothBondStateMachine: Bond: <mac> name: [75, 97, 114, 101], done", "BluetoothBondStateMachine: Bond: <mac> name: <name>");
+        same(s, "buffered [\"Karenina\", <mac>]", "buffered [\"<name>\", <mac>]");
+    }
+
+    /** Android tells the app neither the saved networks nor, with Bluetooth off, a paired device: the log helper reads them for it. */
+    @Test void theNamesThatTheSystemHasStored() {
+        Scrubber s = new Scrubber();
+        KnownNames.feed("wifi &quot;Anna &amp; Karenin&apos;s &#x41;&#66;&quot;\nwifi 416e6e61\nbluetooth Anna's Buds\nbluetooth TV\nother x\n", s);
+        KnownNames.feed(null, s);
+        same(s, "joined Anna & Karenin's AB, playing on Anna's Buds, not on TV", "joined <wifi-1>, playing on <bt-device-1>, not on TV");
+        // a network with a plain name does not eat the words of the log
+        KnownNames.feed("wifi &quot;lumen&quot;\nbluetooth Home\n", s);
+        same(s, "org.lumen.home: lumen, LumenHome and Home. lumen_edid", "org.lumen.home: <wifi-3>, LumenHome and <bt-device-2>. lumen_edid");
     }
 
     @Test void whichLinesOfTheLogGo() {

@@ -44,10 +44,11 @@ class StageTest {
     }
 
     @Test fun `a signature that is missing is no fault, and everything else is one`() {
-        stands = mapOf("g0111" to Queue.Stand(Step.DIGESTS, Unsigned("/srv/neutral/x")))
+        stands = mapOf("g0111" to Queue.Stand(Step.DIGESTS, Unsigned("/srv/neutral/x", mapOf("digests-g0111-0" to "0"))))
         run(Stage.TAKE).let { report ->
             assertThat(report.lines).containsExactly("g0111 1.0.10-beta5: waits for the signature (digests)", "g0109 1.0.10-beta2: done").inOrder()
             assertThat(report.waits to report.done).isEqualTo(true to false)
+            assertThat(report.questions).containsExactly("digests-g0111-0", "0")
         }
         assertThat(said.first()).contains("/srv/neutral/x") // in the log alone
         for (other in listOf(Refused("all is lost in /srv/neutral"), Waits("room on the disk"), java.io.IOException("x"))) {
@@ -58,6 +59,17 @@ class StageTest {
             }
         }
         assertThat(Files.isDirectory(dir.resolve("images"))).isTrue()
+    }
+
+    @Test fun `the work of an old release goes, and nothing else does`() {
+        val now = java.time.Instant.parse("2026-12-26T12:00:00Z")
+        val (old, young) = listOf("9001.${"a".repeat(40)}", "9002.${"b".repeat(40)}")
+        for ((name, days) in listOf(old to 31L, young to 29L, "catalogue" to 99L)) dir.resolve(name).let { folder ->
+            Files.createDirectories(folder.resolve("images/g0111"))
+            Files.setLastModifiedTime(Files.writeString(folder.resolve("models.tsv"), "g0111\t1.0.10-beta5\n"), java.nio.file.attribute.FileTime.from(now.minusSeconds(days * 86_400)))
+        }
+        assertThat(Stages.tidy(dir, now)).containsExactly(old)
+        assertThat(listOf(old, young, "catalogue").map { Files.exists(dir.resolve(it)) }).containsExactly(false, true, true).inOrder()
     }
 
     @Test fun `an image that the table does not give out`() {

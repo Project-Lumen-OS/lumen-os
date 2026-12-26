@@ -33,7 +33,7 @@ import org.lumen.ui.theme.Theme.Motion;
  * {@link #countdownTile} and no sleep timer running, that tile shows the seconds left under its label and
  * {@link #onCountdownEnd} runs one second after 0 if it still has the focus; only the focus leaving that tile stops it
  * for this show (as stock: UP, DOWN and the other keys that keep the focus there do not). The menu
- * closes {@link #AUTO_HIDE_MS} after the last key, as stock, so the count always ends first.
+ * closes {@link Stay#POWER_TILES} after the last key, as stock, so the count always ends first.
  *
  * Animations: the scrim fades in (200 ms), the tiles rise and settle with a 40 ms stagger (PanelTheme.panelInterpolator,
  * 320 ms), the focused tile's disc grows by 8 % (160 ms). Main thread.
@@ -41,8 +41,6 @@ import org.lumen.ui.theme.Theme.Motion;
 public abstract class RoundTilePanel extends Panel {
     /** OK / ENTER is ignored this long after the menu opened. */
     public static final long OK_GUARD_MS = 400;
-    /** Stock PowerDialog MSG_CANCEL_POWER_DIALOG: the menu closes 20 s after the last focus change or key. */
-    public static final long AUTO_HIDE_MS = 20_000;
     /** Enter animation length (scrim 200 ms; tiles 60 + 40 * 2 + 320 ms) plus margin: focus fallback. */
     private static final long READY_FALLBACK_MS = 700;
 
@@ -190,7 +188,7 @@ public abstract class RoundTilePanel extends Panel {
         Log.i(tag(), "countdown stopped: " + why);
     }
 
-    @Override protected long autoHideMs() { return AUTO_HIDE_MS; }
+    @Override protected Stay stay() { return Stay.POWER_TILES; }
 
     @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
         return OverlayHost.params(ViewGroup.LayoutParams.MATCH_PARENT,

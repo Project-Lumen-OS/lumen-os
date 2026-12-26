@@ -13,10 +13,10 @@ xgimi	include	-	-	mt9681	-	-	-	-	-
 *	edit	props-model	product/etc/build.prop	{MPROPF}	-	-	-	-	-
 *	edit	props-vendor	product/etc/build.prop	{VPROPF}	-	-	-	-	-
 *	edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/image/stats_apps_prop.txt	-	-	-	-	-
-xgimi	edit	props-word	product/etc/build.prop	-	NAME={NAME}	-	-	-	-
-xgimi	edit	props-word	product/etc/build.prop	-	PREFIX={PREFIX}	-	-	-	-
-xgimi	edit	props-word	product/etc/build.prop	-	CODENAME={codename}	-	-	-	-
-xgimi	edit	props-word	product/etc/build.prop	-	MODEL={MODEL}	-	-	-	-
+*	edit	props-word	product/etc/build.prop	-	NAME={NAME}	-	-	-	-
+*	edit	props-word	product/etc/build.prop	-	PREFIX={PREFIX}	-	-	-	-
+*	edit	props-word	product/etc/build.prop	-	CODENAME={codename}	-	-	-	-
+*	edit	props-word	product/etc/build.prop	-	MODEL={MODEL}	-	-	-	-
 xgimi	file	-	etc/init/lumen_nui.rc	vendors/xgimi/lines/x50/image/lumen_nui.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/blobs.conf	{BLOBS_CONF}	-	0644	0	0	u:object_r:system_file:s0
 xgimi	file	-	etc/lumen/x50_blobs_allow.txt	vendors/xgimi/lines/x50/image/x50_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
@@ -29,4 +29,4 @@ ota	include	-	-	update_client	-	-	-	-	-
 *	include	-	-	every_image_end	-	-	-	-	-
 *	check	image-asked	.	platform/image/arm64_verify.tsv,devices/_image/kept_apks.tsv	-	-	-	-	-
 xgimi	check	image-asked	.	vendors/xgimi/lines/x50/image/verify.tsv,{VPROPF},vendors/xgimi/lines/x50/image/hal_apps.json	model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
-!xgimi	check	image-asked	.	devices/kd11cn/image/verify.tsv,{VPROPF}	model={MODEL}|prefix={PREFIX}	-	-	-	-
+!xgimi	check	image-asked	.	vendors/jmgo/lines/n5s/image/verify.tsv,{VPROPF}	model={MODEL}|prefix={PREFIX}	-	-	-	-

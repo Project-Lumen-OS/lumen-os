@@ -71,7 +71,7 @@ choose and move the tiles.
 - **Game mode**: HDMI only. Game mode, game speed, auto game mode, consoles.
 - **Eye protection**: the projector blanks the picture when someone stands in front of the lens. The X50 and TITAN can
   darken only the place where the person stands, on the RS 20 the whole picture goes black. Back or OK brings it back.
-  Nobody has tried it on an RS 20 yet. It does not work yet on the T10, MIRA, AURA and JMGO, and their menu does not show
+  Nobody has tried it on an RS 20 or a T10 yet. It does not work yet on the MIRA, AURA and JMGO, and their menu does not show
   it: do not look into the lens.
 - **All settings**: every setting of the projector on one page, General first.
 
@@ -81,9 +81,10 @@ If the picture is bigger than the screen or not straight, you do not have to mov
 
 1. "Keystone > Fit to screen now": the projector finds the screen frame and fits the picture.
 2. "Keystone > Optical zoom": the lens makes the picture smaller or bigger without losing sharpness.
-3. "Keystone > Picture rotation": Left and Right in 0.5° steps when the picture is slightly tilted. The gear
-   returns to the angle you started with.
+3. "Keystone > Picture rotation": Left and Right in 0.5° steps when the picture is slightly tilted.
 4. "Keystone > Manual keystone": each corner on its own.
+
+On all these pages holding the gear resets: the zoom, the corners, or the angle back to the one you started with.
 
 "Restore screen to default" puts the keystone and the rotation back.
 

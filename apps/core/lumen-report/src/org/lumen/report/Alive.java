@@ -13,7 +13,7 @@ import java.util.TimeZone;
  * is on the record says UP with a fresh time (AliveWatch, AliveState); every normal way out (screen off, standby,
  * shutdown, reboot) turns it CLEAN first. A start that finds an UP record of another start and no orderly reboot
  * reason follows an unexpected stop: a freeze and a pulled plug, a hard reset, a kernel panic. That start leaves the
- * record in files/report_stop for one automatic report (AutoReports). Plain Java.
+ * record in files/report_stop for the next scan (AutoReports), and {@link StartEnd} tells a plug that somebody pulled from a fault. Plain Java.
  *
  * Line: {@code v=1 state=up|clean why=<event> time=<wall ms> up=<ms since start> boot=<boot id> app=<component>
  * input=hdmi|app screensaver=0|1}.
@@ -140,23 +140,44 @@ final class Alive {
         return stop;
     }
 
-    /** The incident of a pending stop (bootCheck), with its plain English text, or null. */
-    static Incident incident(String pending, TimeZone tz) {
+    /** Whether a pending stop (bootCheck) is a fault. A panic that the boot reason names is one, whatever became of the memory. */
+    static boolean fault(String pending, StartEnd end) {
+        if (end.fault()) return true;
+        for (String reason : reasons(pending).values()) if (IncidentScan.badReason(reason)) return true;
+        return false;
+    }
+
+    /** The incident of a pending stop, with its plain English text, or null. */
+    static Incident incident(String pending, StartEnd end, TimeZone tz) {
         Alive prev = parse(pending);
         if (prev == null) return null;
+        return new Incident(STOP_TAG, prev.time, ReportKind.BOOT, STOP_TAG, text(prev, end, reasons(pending), tz), prev.boot);
+    }
+
+    /** What bootCheck wrote behind the record: the time and the boot reasons. */
+    private static Map<String, String> reasons(String pending) {
         Map<String, String> kv = new LinkedHashMap<>();
         for (String l : pending.split("\n")) {
             int eq = l.indexOf('=');
             if (eq > 0 && !l.startsWith("v=")) kv.put(l.substring(0, eq), untoken(l.substring(eq + 1)));
         }
-        return new Incident(STOP_TAG, prev.time, ReportKind.BOOT, STOP_TAG, text(prev, kv, tz));
+        return kv;
     }
 
     /** unexpected_stop.txt of the report: plain English, no semicolons or dashes. */
-    static String text(Alive prev, Map<String, String> kv, TimeZone tz) {
+    static String text(Alive prev, StartEnd end, Map<String, String> kv, TimeZone tz) {
         StringBuilder sb = new StringBuilder();
-        sb.append("The projector stopped without shutting down. The last start ended in a freeze, a pulled plug, a hard\n")
-                .append("reset or a kernel panic: its sign of life was still on and no orderly restart or power off followed.\n\n");
+        sb.append("The projector stopped without shutting down. Its sign of life was still on, and no orderly restart or power off followed.\n");
+        switch (end) {
+            case KEPT:
+                sb.append("The log of the kernel is still in memory, so the power was never gone: a freeze, a kernel panic or a hard reset.\n\n");
+                break;
+            case SILENT:
+                sb.append("Android stopped writing its log at least a minute before the kernel did, then the power was gone: a freeze, and then the plug.\n\n");
+                break;
+            default:
+                sb.append("That start ended in a freeze, a pulled plug, a hard reset or a kernel panic: nothing on this projector tells which.\n\n");
+        }
         sb.append("Last sign of life: ").append(when(prev.time, tz)).append(", ").append(duration(prev.up))
                 .append(" after that start\n");
         sb.append("Written because of: ").append(prev.why).append('\n');

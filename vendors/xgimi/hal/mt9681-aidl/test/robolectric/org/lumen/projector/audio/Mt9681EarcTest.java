@@ -106,6 +106,19 @@ public final class Mt9681EarcTest {
         assertWithMessage("its event says it all, and nobody switches eARC").that(FakeVendor.asked()).isEmpty();
     }
 
+    /** The copies of the EDID with multichannel PCM go with the link: without it the receiver gets a sound that it cannot play. */
+    @Test public void whoeverListensHearsTheLinkComeAndGoOnce() {
+        List<Boolean> heard = new ArrayList<>();
+        EarcLink.listen(heard::add);
+        assertThat(heard).isEmpty();
+        for (String event : new String[] {LINKED, LINKED, ENDED, ENDED}) formats(event);
+        assertThat(heard).containsExactly(true, false).inOrder();
+        formats(LINKED);
+        List<Boolean> late = new ArrayList<>();
+        EarcLink.listen(late::add);
+        assertThat(late).containsExactly(true);
+    }
+
     @Test public void anotherEventIsNoneOfTheLink() {
         audio.hal.clear();
         EarcLink.onTvEvent(5, "picturemode:3");

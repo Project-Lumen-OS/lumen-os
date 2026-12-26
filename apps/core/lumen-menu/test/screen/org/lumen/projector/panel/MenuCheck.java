@@ -69,7 +69,7 @@ public final class MenuCheck {
     }
 
     private void row(FeatureId f) {
-        switch (f.kind) {
+        switch (menu.kind(f)) {
             case TOGGLE:
                 change(f, "on", "off");
                 break;

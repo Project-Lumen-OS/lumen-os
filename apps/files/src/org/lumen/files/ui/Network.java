@@ -8,45 +8,63 @@ import org.lumen.files.data.DlnaFinder;
 import org.lumen.files.data.SmbFinder;
 import org.lumen.files.model.Upnp;
 import org.lumen.files.net.NetServers;
+import org.lumen.files.net.Smb2;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
+import java.util.function.Consumer;
 
 /** The servers there are: those that the user has saved, those that announce themselves, and the media servers that answer a search. */
 final class Network {
     private static final int DLNA_MS = 3000;
 
     private final Context mContext;
-    private final Handler mMain;
-    private final ExecutorService mIo;
     private final Runnable mChanged;
+    private final Errand mSearch, mConnect;
     private final SmbFinder mFinder;
     private List<Upnp.Device> mMedia = new ArrayList<>();
-    private boolean mSearching;
 
     /** {@code changed}: a server was found, or the search is over. */
-    Network(Context c, Handler main, ExecutorService io, Runnable changed) {
+    Network(Context c, Handler main, Runnable changed) {
         mContext = c;
-        mMain = main;
-        mIo = io;
         mChanged = changed;
+        mSearch = new Errand(main);
+        mConnect = new Errand(main);
         mFinder = new SmbFinder(c, f -> changed.run());
     }
 
     void find() {
         mFinder.start();
-        if (mSearching) return;
-        mSearching = true;
+        if (mSearch.busy()) return;
         final Context app = mContext.getApplicationContext();
-        mIo.execute(() -> {
-            List<Upnp.Device> d = DlnaFinder.find(app, DLNA_MS);
-            mMain.post(() -> {
-                mSearching = false;
-                mMedia = d;
-                mChanged.run();
-            });
+        mSearch.run(stop -> DlnaFinder.find(app, DLNA_MS), d -> {
+            mMedia = d;
+            mChanged.run();
         });
+    }
+
+    /** Whether {@code s} answers to its login: {@code then} hears what is wrong, null for nothing. {@link #forget} ends it. */
+    void connect(NetServers.Server s, Consumer<IOException> then) {
+        mConnect.run(stop -> {
+            try (Smb2 conn = Smb2.connect(s.host, s.port, s.login, s.password)) {
+                if (!s.share.isEmpty()) conn.treeConnect(s.share);
+                return null;
+            } catch (IOException x) {
+                return x;
+            }
+        }, then);
+    }
+
+    /** The user has gone away from the server that is being asked. */
+    void forget() {
+        mConnect.drop();
+    }
+
+    /** The screen is gone. */
+    void close() {
+        mSearch.drop();
+        mConnect.drop();
     }
 
     void stop() {
@@ -54,7 +72,7 @@ final class Network {
     }
 
     boolean searching() {
-        return mSearching;
+        return mSearch.busy();
     }
 
     List<NetServers.Server> saved() {

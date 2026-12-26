@@ -126,6 +126,8 @@ final class SinkSession implements WfdSession.Listener, MediaPipeline.Output, Vi
             Log.e(TAG, "session failed", t);
             why = "error: " + t;
         } finally {
+            SinkConnection c = conn;
+            if (c != null) c.stop();                     // ended before it ran: the socket that the search has brought is closed too
             if (rx != null) rx.close();
             if (rxThread != null) {
                 try {

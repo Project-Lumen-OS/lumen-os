@@ -103,7 +103,12 @@ public final class InstallerScreensTest {
             a.googleOn = a.statsOn = false;
             a.showIntro();
         });
-        all.put("download failed", a -> a.downloadFailed(false, ""));
+        all.put("download failed", a -> a.downloadFailed(Fetch.NET + ": x"));
+        all.put("no space for the download", a -> a.downloadFailed(Fetch.SPACE + CheckText.needs(800L << 20, 90L << 20)));
+        all.put("does not fit with the Google services", a -> {
+            a.report = new String[] {"2\tsuper\tno plan for slot b: no free region of 8 bytes" + CheckText.needs(1120L << 20, 700L << 20) + CheckText.WITHOUT_GOOGLE};
+            a.showChecked(false);
+        });
         all.put("ready", a -> {
             a.report = READY;
             a.showChecked(true);
@@ -168,6 +173,26 @@ public final class InstallerScreensTest {
             if (a != null) return a;
         }
         return null;
+    }
+
+    /** What is missing is a number on the screen, and the way out is the switch of the Google services, one button away. */
+    @Test
+    public void aRefusalForWantOfSpaceSaysHowMuch() throws Exception {
+        Map<String, String> t = speak("ru");
+        Installer a = open(Installer.class);
+        screens().get("does not fit with the Google services").accept(a);
+        idle();
+        List<String> shown = new ArrayList<>();
+        for (TextView v : Legible.texts(page(a))) shown.add(v.getText().toString());
+        assertThat(shown).containsAtLeast(t.get("chk_super_room"), "Нужно 1120 МБ, свободно 700 МБ.", t.get("chk_super_google"));
+        for (TextView v : Legible.texts(page(a))) if (t.get("btn_back").contentEquals(v.getText())) v.performClick();
+        assertThat(a.screen).isEqualTo("intro");
+        screens().get("no space for the download").accept(a);
+        idle();
+        shown.clear();
+        for (TextView v : Legible.texts(page(a))) shown.add(v.getText().toString());
+        assertThat(shown).containsAtLeast(t.get("chk_data"), "Нужно 800 МБ, свободно 90 МБ.");
+        assertThat(shown).doesNotContain(t.get("dl_failed"));
     }
 
     /** Arabic from right to left: the first button is the one on the right, its edge under that of the title. */

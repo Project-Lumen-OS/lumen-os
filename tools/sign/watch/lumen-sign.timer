@@ -1,0 +1,8 @@
+[Unit]
+Description=Lumen OS: look every minute whether something has to be signed
+[Timer]
+OnStartupSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=5s
+[Install]
+WantedBy=timers.target

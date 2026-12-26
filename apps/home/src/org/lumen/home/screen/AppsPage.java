@@ -196,8 +196,8 @@ public final class AppsPage {
     }
 
     private void styleHead() {
-        Theme.text(mTitle, Text.HEADLINE, Theme.TEXT1);
-        Theme.text(mHint, Text.CAPTION, Theme.TEXT2);
+        Theme.text(mTitle, Text.HEADLINE, Theme.P.text1);
+        Theme.text(mHint, Text.CAPTION, Theme.P.text2);
     }
 
     /** The name of a card in the dump: app:PKG or folder:ID. */

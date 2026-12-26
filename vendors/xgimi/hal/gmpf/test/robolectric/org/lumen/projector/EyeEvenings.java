@@ -28,6 +28,8 @@ public abstract class EyeEvenings extends MenuSession implements Eyes.World {
 
     @Override public final void pass(long ms) { run(ms); }
 
+    @Override public final void die() { family.die(); }
+
     @Override public final List<String> sent() { return order(); }
 
     @Test public final void somebodyIsCoveredUntilEverybodyHasGone() { eyes.somebodyIsCoveredUntilEverybodyHasGone(); }
@@ -43,6 +45,8 @@ public abstract class EyeEvenings extends MenuSession implements Eyes.World {
     @Test public final void whoeverIsThereWhenThePictureComesBackIsCovered() { eyes.whoeverIsThereWhenThePictureComesBackIsCovered(); }
 
     @Test public final void theVendorThatTurnsItsLightDownIsAskedForIt() { eyes.theVendorThatTurnsItsLightDownIsAskedForIt(); }
+
+    @Test public final void theCameraOfTheVendorCanSeeWhoIsThere() { eyes.theCameraOfTheVendorCanSeeWhoIsThere(); }
 
     @Test public final void anImageThatRefusesTheVendorHasNoSwitch() { eyes.anImageThatRefusesTheVendorHasNoSwitch(); }
 }

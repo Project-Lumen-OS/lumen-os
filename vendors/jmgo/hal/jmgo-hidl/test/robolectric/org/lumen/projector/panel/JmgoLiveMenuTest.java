@@ -8,6 +8,7 @@ import android.provider.Settings;
 
 import java.nio.file.Files;
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.Deque;
 
 import org.junit.Before;
@@ -25,25 +26,30 @@ import org.lumen.menu.FeatureStore;
 import org.lumen.menu.Model;
 import org.lumen.projector.light.FirstLight;
 import org.lumen.projector.picture.PictureModes;
-import org.robolectric.RobolectricTestRunner;
+import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * The finished menu of the KD11CN on its adapter, over a light engine and a TV service that keep what they are sent: every row has a value and every option
+ * The finished menu of every model with this adapter, over a light engine and a TV service that keep what they are sent: every row has a value and every option
  * is taken in some picture mode, and nobody is told that a change is done when the vendor refused it, forgot it or was gone.
  */
-@RunWith(RobolectricTestRunner.class)
+@RunWith(ParameterizedRobolectricTestRunner.class)
 @Config(sdk = 34)
 public final class JmgoLiveMenuTest {
     private static final int STANDARD = 7, DOLBY_BRIGHT = 5;
 
     private final Application app = RuntimeEnvironment.getApplication();
-    private final Model model = Model.of("kd11cn");
+    private final Model model;
     private final Engine engine = new Engine();
     private final FakeTv tv = new FakeTv();
     private final Deque<Runnable> thread = new ArrayDeque<>();
     private FeatureStore store;
+
+    @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+    public static Collection<Object[]> models() { return Model.on("vendors/jmgo/hal/jmgo-hidl"); }
+
+    public JmgoLiveMenuTest(String code) { model = Model.of(code); }
 
     private static final class Engine extends FakeShark {
         int mode;
@@ -63,7 +69,7 @@ public final class JmgoLiveMenuTest {
     @Before public void menu() throws Exception {
         PictureModes.load(() -> Files.newInputStream(model.asset(PictureModes.ASSET)));
         MenuOnScreen.install(app, model.json);
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
         LightTable table = LightTable.parse(Files.readString(model.asset("lumen_jmgo/light.tsv")));
         DlpBrightness light = new DlpBrightness(engine, table, new FirstLight(app), ms -> { }, engine.log::add);

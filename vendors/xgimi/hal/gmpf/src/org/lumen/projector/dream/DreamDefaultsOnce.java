@@ -7,22 +7,15 @@ import android.content.SharedPreferences;
 import android.provider.Settings;
 import android.util.Log;
 
-import org.lumen.projector.Family;
 import org.lumen.system.ScreensaverDreams;
 
 /**
  * The defaults that earlier images of the gmpf families (Z9X, RS 20, HB) left behind, replaced once ({@link DreamDefaults}). The other
  * families never had one of the projector app's own: there Lumen Home's Gallery is the default of a new projector by itself.
- *
- * On the HB the stock default of the idle time is Never (def_screen_off_timeout 2147483647): an untouched Lumen default
- * (900000) becomes it once (marker hb_delay_stock_v1, {@link #applyStockDelayOnce}, Family.DREAM_DEFAULT_NEVER).
  */
 public final class DreamDefaultsOnce {
     private static final String TAG = "LumenDream";
     private static final String SCREENSAVER_COMPONENTS = "screensaver_components";
-    /** The Lumen default screen_off_timeout (15 min) an untouched unit still has. */
-    private static final long LUMEN_DEFAULT_DELAY_MS = 900_000L;
-    private static final String K_DELAY_STOCK = "hb_delay_stock_v1";
 
     private static final String K_DEFAULTS = "dream_defaults_v1";
     /** The living sky as the screensaver default, once (also on upgraded projectors). */
@@ -38,7 +31,7 @@ public final class DreamDefaultsOnce {
      * SystemFixes.onBoot (BOOT_COMPLETED), once per data partition (the markers): Lumen Home's Gallery becomes the active screensaver
      * while none is chosen or only a default of an earlier image is ({@link DreamDefaults}). A choice of the user is kept, and the
      * marker keeps every later one. The switch stays as it was: off stays off, and what it brings back becomes the Gallery. An image
-     * without the Gallery gets the clock while none is chosen. Then the idle time of the stock HB. Every decision is logged ("defaults: ...").
+     * without the Gallery gets the clock while none is chosen. Every decision is logged ("defaults: ...").
      */
     public static void apply(Context ctx) {
         final Context app = ctx.getApplicationContext();
@@ -46,40 +39,13 @@ public final class DreamDefaultsOnce {
             try {
                 SharedPreferences p = Screensaver.prefs(app);
                 boolean v1 = p.getBoolean(K_DEFAULTS, false), v3 = p.getBoolean(K_DEFAULTS_V3, false);
-                if (v1 && v3) {
-                    if (Family.DREAM_DEFAULT_NEVER) applyStockDelayOnce(app.getContentResolver(), p);
-                    return;
-                }
-                ContentResolver cr = app.getContentResolver();
+                if (v1 && v3) return;
                 boolean ok = v3 || applyDreamDefault(app, p);
                 if (ok) p.edit().putBoolean(K_DEFAULTS, true).putBoolean(K_DEFAULTS_V2, true).putBoolean(K_DEFAULTS_V3, true).commit();
-                if (Family.DREAM_DEFAULT_NEVER) applyStockDelayOnce(cr, p);
             } catch (Throwable t) {
                 Log.w(TAG, "defaults: " + t + " (retried on the next boot)");
             }
         });
-    }
-
-    /**
-     * Family.DREAM_DEFAULT_NEVER (the HB, lumen-lamp), the last step of {@link #apply} (marker hb_delay_stock_v1): the stock HB default of
-     * "Start after" is Never (def_screen_off_timeout 2147483647). Only the untouched Lumen default 900000 (or an
-     * unset value) is changed; any other value is the user's and is kept. A failed write is tried again next boot.
-     */
-    private static void applyStockDelayOnce(ContentResolver cr, SharedPreferences p) {
-        try {
-            if (p.getBoolean(K_DELAY_STOCK, false)) return;
-            long ms = Settings.System.getLong(cr, Settings.System.SCREEN_OFF_TIMEOUT, LUMEN_DEFAULT_DELAY_MS);
-            boolean ok = true;
-            if (ms == LUMEN_DEFAULT_DELAY_MS) {
-                ok = Settings.System.putLong(cr, Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-                Log.i(TAG, "defaults: screen_off_timeout 900000 -> stock HB Never: " + ok);
-            } else {
-                Log.i(TAG, "defaults: screen_off_timeout " + ms + " kept");
-            }
-            if (ok) p.edit().putBoolean(K_DELAY_STOCK, true).commit();
-        } catch (Throwable t) {
-            Log.w(TAG, "defaults: stock delay: " + t);
-        }
     }
 
     /** lumen-lamp. The first step of {@link #apply}; false = a write failed, tried again next boot. */

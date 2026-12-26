@@ -26,7 +26,7 @@ import java.util.Set;
  * <p>Never above the stock light: the vendor's level 10 at a narrow stop has its own colour point with one laser at its
  * maximum and the others cut, so its level 9 (and at f/7 level 8) can drive MORE green and blue than the stock 10
  * there. The light row therefore offers 1 up to {@link #top}: the highest level c such that every level 1..c is at or
- * below the level 10 entry on red, green and blue ({@link #cap}) in every table this unit's vendor may drive at that
+ * below the level 10 entry on every current of every laser ({@link #cap}) in every table this unit's vendor may drive at that
  * stop: its own pre-generated tables of every zoom segment, lumens mode and table type, read at the app's start
  * ({@link UnitLaserTables}; they come from each unit's factory calibration, so the top differs per unit and per zoom:
  * one X50 Ultra gives f/5.5 5, f/7 7 over all zoom segments). No readable tables: the option is not offered and the
@@ -94,7 +94,7 @@ public final class IrisLight {
 
     /**
      * The highest level c such that every level 1..c is at or below the level 10 entry (the stock light of that stop)
-     * on red, green and blue, in every table (one per lumens mode: [level - 1][R, G, B]); 0 without a table.
+     * on every current, in every table (one per lumens mode: [level - 1][currents]); 0 without a table.
      */
     static int cap(List<int[][]> tables) {
         if (tables == null || tables.isEmpty()) return 0;
@@ -107,11 +107,15 @@ public final class IrisLight {
         int[] stock = t[STOCK - 1];
         int c = 0;
         for (int lv = 1; lv <= STOCK; lv++) {
-            int[] e = t[lv - 1];
-            if (e[0] > stock[0] || e[1] > stock[1] || e[2] > stock[2]) break;
+            if (brighter(t[lv - 1], stock)) break;
             c = lv;
         }
         return c;
+    }
+
+    private static boolean brighter(int[] entry, int[] stock) {
+        for (int i = 0; i < stock.length; i++) if (entry[i] > stock[i]) return true;
+        return false;
     }
 
     /** The top level the light row takes at {@code iris}: its cap at f/5.5 and f/7, 0 at any other iris. */

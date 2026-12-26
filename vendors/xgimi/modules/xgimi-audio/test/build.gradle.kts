@@ -8,13 +8,8 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf(lumen.moduleDir, lumen.core("lumen-audio")).map { it.resolve("src") }
-
-lumen.classes("main", src, *listOf("ChipLevels", "MediaPath", "SinkOrder", "VendorAudioEvents").map { "org/lumen/xgimi/audio/$it.java" }.toTypedArray())
-lumen.androidClasses(src, "org/lumen/xgimi/audio/PathSwitch.java")
-sourceSets["robolectricTest"].java.srcDir(lumen.core("lumen-testkit").resolve("robolectric"))
-
 val models = lumen.models()
+
 tasks.test {
     lumen.fileProperty(this, "lumen.models", models)
     lumen.readsTree(this, "vendors/xgimi/image/bt_volume.rc", "image-plan/layer/plans",

@@ -7,11 +7,11 @@ import android.media.AudioDeviceCallback;
 import android.media.AudioManager;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.projector.R;
 import org.lumen.projector.ui.Notify;
+import org.lumen.system.FirstSetup;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -136,21 +136,13 @@ public final class AudioPorts {
         sProbe.post(new Runnable() {
             @Override public void run() {
                 synchronized (LOCK) { if (sUp) return; }
-                if (!setupDone()) {
+                if (!FirstSetup.done(sApp)) {
                     if (android.os.SystemClock.uptimeMillis() < until) sProbe.postDelayed(this, NOTICE_POLL_MS);
                     return;
                 }
                 showTrialNoticeOnce();
             }
         });
-    }
-
-    private static boolean setupDone() {
-        try {
-            return Settings.Secure.getInt(sApp.getContentResolver(), "user_setup_complete", 0) == 1;
-        } catch (Throwable t) {
-            return false;
-        }
     }
 
     /** Once per build: a new trial build may fix it, so it says it again then. */

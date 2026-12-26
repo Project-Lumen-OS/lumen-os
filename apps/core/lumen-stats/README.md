@@ -33,7 +33,7 @@ The server has the same body as a sample in its own tests, so a new field goes t
 | `unit` | 4 hex digits of a slow hash of the serial, empty for none ([UNIT_ID.md](../../../docs/privacy/UNIT_ID.md)). The serial itself never leaves the projector |
 | `model`, `xgimi_model` | the name that the model has always had in the statistics (`Models`), and the model code of the maker |
 | `version`, `version_code`, `build` | the installed Lumen OS |
-| `channel` | `beta` for a version with `-beta` or `-rc`, else `stable` |
+| `channel` | `beta` for a version with `-beta`, `-rc` or `-trial`, else `stable` |
 | `trial` | whether this is a trial in Lumen OS Live |
 | `prev_version`, `prev_version_code`, `method` | the version before and how the new one came: `ota_full`, `ota_delta`, `usb`, `installer`, or `first` for a new installation. Empty, 0 and empty when nothing has changed |
 | `event` | empty, or `live_prepare` and `live_install`: Lumen OS Live is about to start, and the installation for good is ready |

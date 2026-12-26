@@ -2,7 +2,6 @@
 package org.lumen.projector.power;
 
 import android.content.Context;
-import android.os.PowerManager;
 import android.util.Log;
 
 import org.lumen.projector.R;
@@ -42,11 +41,6 @@ public final class PowerActions {
 
     static SleepPath path() { return sPath; }
 
-    static boolean interactive(Context c) {
-        PowerManager pm = c.getSystemService(PowerManager.class);
-        return pm == null || pm.isInteractive();
-    }
-
     public static boolean isBusy() { return sBusy; }
 
     /** The curtain of a wake or of a power action is over the picture. */
@@ -70,7 +64,7 @@ public final class PowerActions {
             Ui.main().postDelayed(TIMEOUT, HALT_BUSY_MS);
             return;
         }
-        if (!interactive(sApp)) return;                                 // SCREEN_OFF ends it
+        if (ScreenState.now(sApp).isOff()) return;                      // SCREEN_OFF ends it
         Log.w(TAG, "the power action did not end: free again");
         sBusy = false;
         if (!SleepTimer.isEnding()) sPath.lighten();
@@ -95,7 +89,7 @@ public final class PowerActions {
     /** Android was told to sleep: {@code stillAwake} when it did not. */
     static void sleepSent(Runnable stillAwake) {
         Ui.main().postDelayed(() -> {
-            if (!interactive(sApp)) return;
+            if (!ScreenState.now(sApp).isOn()) return;                  // what follows lights the lamp again
             Log.w(TAG, "still awake " + SLEEP_CHECK_MS + " ms after goToSleep");
             sBusy = false;
             stillAwake.run();

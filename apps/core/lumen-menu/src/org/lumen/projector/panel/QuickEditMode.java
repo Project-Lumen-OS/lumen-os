@@ -239,7 +239,7 @@ final class QuickEditMode {
         }
         sheet.label(sheet.top, s(R.string.lumen_qe_show), false);
         QuickEditSheet.Pick find = new QuickEditSheet.Pick(app, QuickEditSheet.Pick.ROW, SEARCH, R.drawable.lumen_ic_search,
-                s(R.string.lumen_qe_search_title), query == null ? s(R.string.lumen_qe_search_sub) : query);
+                s(R.string.lumen_qe_search_title), query);
         find.onOk = this::search;
         sheet.add(sheet.list, find);
         for (String g : ed.catalog().groups()) {           // every setting of the full menu, by category

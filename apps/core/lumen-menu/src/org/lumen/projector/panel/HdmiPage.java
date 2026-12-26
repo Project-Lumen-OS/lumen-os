@@ -81,13 +81,14 @@ final class HdmiPage {
         returnHome.setPending(true);
         backLeaves.setPending(true);
         page.setOnShown(this::shown);
+        page.setOnHidden(this::stopWatch);
     }
 
     private String s(int res) {
         return app.getString(res);
     }
 
-    /** Shown: read now, and again on every port change while the page is up (stopped by the next read off it). */
+    /** Shown: read now, and again on every port change while the page is up. */
     private void shown() {
         if (watch == null) watch = HdmiPorts.watch(app, MAIN, () -> { if (page.rows().get(0).isAttachedToWindow()) reload(); else stopWatch(); });
         reload();

@@ -13,6 +13,7 @@ import org.lumen.projector.ui.BootMark;
 import org.lumen.projector.ui.LampOffHost;
 
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -66,7 +67,7 @@ public final class Mt9681LampOff implements LampOff.Light {
         LampOff.Marker m = sleepMark(c);
         if (!m.thisBoot()) return;
         get(c);
-        sLight.relight(() -> m.mark(false));
+        sLight.relight(() -> ScreenState.now(c).isOn(), () -> m.mark(false));
     }
 
     /**
@@ -134,12 +135,16 @@ public final class Mt9681LampOff implements LampOff.Light {
     }
 
     @Override public void on() {
-        relight(null);
+        relight(() -> true, null);
     }
 
-    /** LightSequences.on on the HAL thread, then {@code ran} (if any) when it did not fail. */
-    private void relight(Runnable ran) {
+    /** LightSequences.on on the HAL thread, if the light {@code may} still come then; {@code ran} (if any) when it did not fail. */
+    private void relight(BooleanSupplier may, Runnable ran) {
         halThread.execute(() -> {
+            if (!may.getAsBoolean()) {
+                Log.i(Unit.TAG, "relight dropped: the display is not on any more");
+                return;
+            }
             try {
                 LightSequences.on(hal);
                 Log.i(Unit.TAG, "turn off screen ends: light on");

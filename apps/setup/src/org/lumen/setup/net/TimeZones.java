@@ -44,6 +44,7 @@ public final class TimeZones {
         try {
             city = TimeZoneNames.getInstance(ULocale.getDefault()).getExemplarLocationName(id);
         } catch (Throwable ignored) {
+            // no name in this language: the id has the city
         }
         if (city == null || city.isEmpty()) {
             int i = id.lastIndexOf('/');
@@ -75,6 +76,7 @@ public final class TimeZones {
                 out.add(id);
             }
         } catch (Throwable ignored) {
+            // no zones here: the page offers the regions of the world
         }
         sort(out);
         return out;
@@ -89,6 +91,7 @@ public final class TimeZones {
                 if (id.startsWith(region + "/")) out.add(id);
             }
         } catch (Throwable ignored) {
+            // an empty region: BACK leads to the others
         }
         sort(out);
         return out;

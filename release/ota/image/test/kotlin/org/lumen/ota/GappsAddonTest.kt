@@ -170,6 +170,13 @@ class GappsAddonTest {
         assertThat(off).isEmpty()
     }
 
+    /** A process for each of them took so long on a slow projector that chance decided over its Google services. */
+    @Test fun oneProgramAsksForAllFiles() {
+        slow("find", 0)
+        assertThat(boot()).isEqualTo("ok")
+        assertThat(unit.calls("find").map { it.replace("${unit.root}", "") }).containsExactly("$MOUNTED -mindepth 1 -printf %M %s %P\\n", "$OWN/log.txt -size +16384c")
+    }
+
     @Test fun aKernelThatWantsNoLabelForErofs() {
         type = "erofs"
         refused = { it.type == "erofs" && "context=" in it.options }
@@ -336,7 +343,7 @@ class GappsAddonTest {
 
     /** Each of these is another partition than the installation has made. */
     private val wrong = mapOf<String, () -> Unit>(
-        "manifest" to { manifest.deleteExisting() },
+        "manifest: no MANIFEST" to { manifest.deleteExisting() },
         "manifest: MANIFEST larger than 16 KiB" to { manifest.appendText("#".repeat(20000)) },
         "manifest: file lines differ" to { manifest.writeText(manifest.readText().trimEnd().substringBeforeLast('\n') + "\n") },
         "manifest: not exactly one zip= line" to { manifest.appendText("zip=$zip $zipName\n") },
@@ -344,18 +351,25 @@ class GappsAddonTest {
         "size: product/priv-app/Tubesky/Tubesky.apk" to { file("product/priv-app/Tubesky/Tubesky.apk").appendText("more") },
         "missing: system/app/GoogleExtShared/GoogleExtShared.apk" to { file("system/app/GoogleExtShared/GoogleExtShared.apk").deleteExisting() },
         "missing: product/app/talkback/talkback.apk" to { file("product/app/talkback/talkback.apk").let { Files.createSymbolicLink(it, it.moveTo(unit.beside.resolve("outside"))) } },
-        "entry" to { file("product/etc/sysconfig/extra.xml").writeText("x") },
+        "entry: ${files.size + 2} files, expected ${files.size + 1}" to { file("product/etc/sysconfig/extra.xml").writeText("x") },
+        "entry: ${files.size + 2} files" to { partition.resolve("lost+found").resolve("extra").writeText("x") },
         "entry: product/sh" to { Files.createSymbolicLink(partition.resolve("product/sh"), Path.of("/system/bin/sh")) },
-        "entry: directories differ" to { partition.resolve("product/framework").createDirectories() })
+        "entry: directories differ from the listed files: product/framework" to { partition.resolve("product/framework").createDirectories() })
 
     private fun file(path: String) = partition.resolve(path)
 
-    @ParameterizedTest @ValueSource(ints = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) fun aPartitionThatIsNotExactlyTheZip(which: Int) {
-        assertThat(wrong).hasSize(11)
+    @ParameterizedTest @ValueSource(ints = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) fun aPartitionThatIsNotExactlyTheZip(which: Int) {
+        assertThat(wrong).hasSize(12)
         val (said, change) = wrong.entries.elementAt(which)
         change()
         assertBad(said.substringBefore(':'), said)
         assertThat(undone).containsExactly(MOUNTED)
+    }
+
+    /** Half a listing has files that are missing, and nobody knows whether they are. */
+    @Test fun aPartitionThatCannotBeListed() {
+        unit.program("find") { words -> if ("-printf" in words) Answer(1, out = "-rw-r--r-- 3 MANIFEST\n") else done }
+        assertBad("entry", "entry: it cannot be listed")
     }
 
     @Test fun oneFolderThatCannotBeLaidOverTakesTheOthersAwayAgain() {
@@ -378,24 +392,52 @@ class GappsAddonTest {
         unit.before = { _, call -> if (call.program == program && (word == null || word in call.args)) uptime += hundredths }
     }
 
-    @Test fun twoSecondsAreEnough() {
-        slow("find", 5)
-        assertThat(boot()).isEqualTo("ok")
+    /** The time stands where a problem report shows it. */
+    private val took get() = this["sys.lumen.gapps_addon.ms"]
+
+    @Test fun aSlowStartStillHasThem() {
+        slow("mount", 199, "erofs")
+        assertThat(boot() to took).isEqualTo("ok" to "3980")
+        assertThat(logcat).contains("(gmsversion 14_test, ext4) (3980 ms)")
+        assertThat(log.single()).endsWith(" files (ext4) (3980 ms)")
         unit.file("/proc/uptime").deleteExisting()
         unit.before = { _, _ -> }
-        assertWithMessage("no clock, no limit").that(again()).isEqualTo("ok")
+        assertWithMessage("no clock, no limit").that(again() to took).isEqualTo("ok" to "?")
     }
 
-    @Test fun afterTwoSecondsItIsLeftAway() {
-        slow("find", 10)   // the first one asks for the size of MANIFEST, and each file has one
-        assertBad("slow", "slow: 2000 ms, at ${files[19]}")
-        assertThat(log.single()).contains(": bad:slow: 2000 ms, at ")
-        slow("mount", 250, "ext4")
-        assertBad("slow", "slow: 2500 ms, at MANIFEST")
+    @Test fun afterFourSecondsNothingMoreBegins() {
+        slow("mount", 200, "erofs")
+        assertBad("slow", "slow: 4000 ms, at mount")
+        assertThat(took).isEqualTo("4000")
+        assertThat(log.single()).endsWith(": bad:slow: 4000 ms, at mount (4000 ms)")
+        assertThat(overlays).isEmpty()
+        slow("mount", 400, "ext4")
+        assertBad("slow", "slow: 4000 ms, at check")
         undone.clear()
+        slow("find", 400)
+        assertBad("slow", "slow: 4000 ms, at overlays")
+        assertThat(undone).containsExactly(MOUNTED)
+        assertWithMessage("a slow start is not kept").that(again().also { unit.before = { _, _ -> } }).isEqualTo("bad:slow")
+        assertThat(again()).isEqualTo("ok")
+    }
+
+    /** To take them away again takes as long as to go on. */
+    @Test fun theFoldersAreLaidOverInOneGo() {
         slow("mount", 100, "overlay")
-        assertBad("slow", "slow: 2000 ms, at overlay ${TARGETS[2]}")
-        assertThat(undone).containsExactly(TARGETS[1], TARGETS[0], MOUNTED).inOrder()
+        assertThat(boot() to took).isEqualTo("ok" to "6000")
+        assertThat(undone).isEmpty()
+    }
+
+    /** PackageManager forgets the apps of Google in such a start, so the rights step (GappsRightsTest) has to ask again. */
+    @Test fun aStartWithoutThemIsNotedForTheirPermissions() {
+        val rights = "/data/lumen/gapps_rights"
+        unit.write(rights, "$BUILD mounted:6\n")
+        boot()
+        assertThat(unit.has(rights)).isTrue()
+        starts(3)
+        assertThat(again()).isEqualTo("off")
+        assertThat(unit.has(rights)).isFalse()
+        assertThat(took).isEqualTo("0")
     }
 
     // ---- `check` of the installer, on a system that runs
@@ -403,7 +445,7 @@ class GappsAddonTest {
     @ParameterizedTest @ValueSource(strings = ["ext4", "erofs"]) fun theInstallerAsksForTheSameChecks(type: String) {
         this.type = type
         unit.write("$OWN/off", "3 _b $BUILD\n")
-        slow("find", 10)   // nobody waits
+        slow("find", 1000)   // nobody waits
         val good = start("check")
         assertThat(good.exit to good.said).isEqualTo(0 to "ok: ${files.size} files of $zipName ($type)\n")
         file("product/overlay/ATVOverlay.apk").appendText("more")
@@ -533,8 +575,8 @@ class GappsAddonTest {
 
     @Test fun noTimeIsLeftForTheRepair() {
         erofs(head("broken"))
-        slow("mount", 100, "erofs")
-        assertBad("slow", "slow: 2000 ms, at repair")
+        slow("mount", 140)
+        assertBad("slow", "slow: 4200 ms, at repair")
         assertThat(writes).isEmpty()
     }
 

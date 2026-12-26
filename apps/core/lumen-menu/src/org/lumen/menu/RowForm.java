@@ -40,7 +40,7 @@ public enum RowForm {
     public static RowForm of(FeatureId f, MenuProfile p) {
         if (f == FeatureId.PICTURE_CUSTOM_NEW || MenuSpec.onOutputPage(f, p)) return NONE;
         if (f == FeatureId.LAMP || f == FeatureId.BOOST) return HINT;
-        switch (f.kind) {
+        switch (p.kind(f)) {
             case TOGGLE: return SWITCH;
             case CHOICE: return choice(f, p.options(f));
             case SLIDER: return f == FeatureId.PICTURE_PQ ? SLIDERS : SLIDER;

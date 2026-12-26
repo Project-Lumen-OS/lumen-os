@@ -36,6 +36,9 @@ import org.lumen.setup.steps.Step;
 import org.lumen.setup.steps.ThemeStep;
 import org.lumen.setup.steps.WelcomeStep;
 import org.lumen.setup.ui.Ui;
+import org.lumen.system.FirstSetup;
+import org.lumen.system.HomeApp;
+import org.lumen.system.HomeChoice;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
@@ -86,6 +89,10 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     private long mStepEnter;
     private boolean mLauncherOnly;
     private boolean mFinishing;
+    /** The end is there and the home screen comes: this process goes. */
+    private boolean mLeaving;
+    /** The wizard has crashed again and again: its end asks nothing and goes on as far as it can. */
+    private boolean mNoQuestions;
     /** Between onResume and onPause: the steps built late (first-start locale switch) start what onResume would. */
     private boolean mResumed;
     /** Follows the shared theme live (lumen-ui ThemeFade): Home, the quick menu and the wizard switch together. */
@@ -123,7 +130,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     };
 
     private final Runnable mKill = () -> {
-        L.i("finish step=8 kill");
+        L.i("finish kill");
         Process.killProcess(Process.myPid());
     };
 
@@ -161,22 +168,24 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             L.w("safe_finish ignored from uid " + uid);
         }
 
+        final int boot = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, 0);
+        installCrashRecorder(boot);
+        int crashes = state.recentCrashes(boot, SystemClock.elapsedRealtime(), CRASH_WINDOW_MS);
+        mNoQuestions = crashes >= CRASH_LIMIT;
+
         String st = state.state();
-        boolean flags = Sys.setupFlagsComplete(this);
         if (SetupState.STATE_FINISHING.equals(st)) {
-            L.i("re-entry: finish was interrupted, running it again");
-            runFinish(Finisher.FULL, "resume");
+            runFinish("it was cut short");
             return;
         }
-        if (flags) {
-            if (state.launcherApplied() || SetupState.STATE_DONE.equals(st)) {
-                L.i("re-entry: flags set, launcher applied -> tail");
-                runFinish(Finisher.TAIL, "tail");
+        if (FirstSetup.done(this)) {
+            if (state.launcherApplied() || SetupState.STATE_DONE.equals(st) || !HomeChoice.read(this).nobody()) {
+                runFinish("the setup is over");
                 return;
             }
             // upgrade over existing data (or a finish interrupted between flags and launcher):
             // a one-time launcher choice, no full setup
-            if (Sys.hasLumenHome(this) && Sys.hasClassic(this)) {
+            if (HomeApp.choice(this)) {
                 L.i("re-entry: flags set, launcher not applied -> launcher step only");
                 mLauncherOnly = true;
                 mSteps.add(new LauncherStep(this));
@@ -184,15 +193,14 @@ public class SetupActivity extends Activity implements NetMon.Listener {
                 next(null);
                 return;
             }
-            runFinish(Finisher.LAUNCHER_ONLY, "single-launcher");
+            runFinish("one home screen, nothing to choose");
             return;
         }
-        if (SetupState.STATE_DONE.equals(st)) state.setState(SetupState.STATE_UI); // flags were reset
-
-        final int boot = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, 0);
-        installCrashRecorder(boot);
-        int crashes = state.recentCrashes(boot, SystemClock.elapsedRealtime(), CRASH_WINDOW_MS);
-        if (crashes >= CRASH_LIMIT) {
+        if (SetupState.STATE_DONE.equals(st)) {              // somebody took the flags back
+            state.setLauncherApplied(false);
+            state.setState(SetupState.STATE_UI);
+        }
+        if (mNoQuestions) {
             L.w("!!! safe-finish crashloop crashes=" + crashes);
             safeFinish("crashloop");
             return;
@@ -265,6 +273,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
                 st.recordCrash(boot, SystemClock.elapsedRealtime());
                 L.e("crash recorded", e);
             } catch (Throwable ignored) {
+                // the process ends now in any case: the crash goes on to Android, only its count is missing
             }
             if (prev != null) prev.uncaughtException(t, e);
         });
@@ -329,6 +338,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             try {
                 unregisterReceiver(mBridgeRcv);
             } catch (RuntimeException ignored) {
+                // Android has taken it away already
             }
             mReceiverOn = false;
         }
@@ -341,14 +351,14 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         if (net != null) net.stop();
         Step s = current();
         if (s != null && !mFinishing) s.onExit();
-        if (!mFinishing) main.removeCallbacksAndMessages(null);   // at the end the process still has to go (mKill)
+        if (!mFinishing) main.removeCallbacksAndMessages(null);   // the end still has to come back, and the process to go (mKill)
         super.onDestroy();
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (mFinishing && !hasFocus) {
+        if (mLeaving && !hasFocus) {
             // HOME is drawing over us: leave no cached process behind
             main.removeCallbacks(mKill);
             main.postDelayed(mKill, 1500);
@@ -481,7 +491,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             state.clearCrashes();
         }
         if (mPath.next(i -> L.i("step=" + mSteps.get(i).id() + " exit result=auto dur=0"))) show(cur, true);
-        else runFinish(mLauncherOnly ? Finisher.LAUNCHER_ONLY : Finisher.FULL, null);
+        else runFinish("the last step");
     }
 
     /** Previous visible step (none on the first one); steps with nothing left to do are passed over. */
@@ -558,9 +568,9 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (mFrame != null) mFrame.poke();
-        if (mFinishing) return true;
         int code = e.getKeyCode();
         Ask asked = mFrame == null ? null : mFrame.asked();
+        if (mFinishing && asked == null) return true;
         if (asked != null) return code == KeyEvent.KEYCODE_BACK ? asked.dispatchKeyEvent(e) : super.dispatchKeyEvent(e);
         Step cur = current();
         if (cur != null && cur.onKey(e)) return true;
@@ -697,46 +707,66 @@ public class SetupActivity extends Activity implements NetMon.Listener {
 
     /** [Start] on the Done screen. */
     public void finishSetup() {
-        runFinish(Finisher.FULL, null);
+        runFinish("Start");
     }
 
     /**
      * Safe finish (crash loop, hidden BACK combo, adb rescue): the same end state with defaults:
-     * the current locale, no Google, the launcher chosen so far, else Lumen Home, else classic.
+     * the current locale, no Google, the home screen chosen so far, else Lumen Home, else the classic one.
      */
     public void safeFinish(String reason) {
         L.w("safe-finish reason=" + reason);
-        if (state.launcher() == null) {
-            String d = Sys.defaultLauncher(this);
-            if (d != null) state.setLauncher(d);
-        }
-        runFinish(Finisher.FULL, "safe-" + reason);
+        runFinish("safe, " + reason);
     }
 
-    private void runFinish(int mode, String reason) {
+    private void runFinish(String why) {
         if (mFinishing) return;
         mFinishing = true;
+        L.i("finish: " + why);
         Step s = current();
         if (s != null) s.onExit();
         if (mFrame != null) mFrame.hideAsk();
         main.removeCallbacks(mRemotePrefetch);
+        end(mNoQuestions);
+    }
+
+    /** The end under its cover, and what comes of it. {@code withoutHome}: the home screen may stay behind. */
+    private void end(boolean withoutHome) {
         showWorking();
         final Context app = getApplicationContext();
         bg.execute(() -> {
+            Finisher.Missing missing;
             try {
-                Finisher.runBackground(app, state, mode, reason);
-            } catch (Throwable t) {
-                L.e("finish failed", t);
+                missing = Finisher.run(app, state, withoutHome);
+            } catch (Throwable e) {
+                L.e("finish failed", e);
+                missing = Finisher.Missing.END;                // the wizard stays on
             }
-            main.post(this::finishTail);
+            final Finisher.Missing m = missing;
+            main.post(() -> {
+                if (m == Finisher.Missing.NOTHING || mNoQuestions) leave();
+                else if (!isDestroyed()) askAboutTheEnd(m, withoutHome);        // else the next instance runs the end again
+            });
         });
     }
 
-    /** Steps 7-8 on the main thread. */
-    private void finishTail() {
-        Finisher.disableSelf(this);
+    /** Something is missing: once more, or on without it, and what that means. BACK is once more. */
+    private void askAboutTheEnd(Finisher.Missing missing, boolean withoutHome) {
+        boolean home = missing == Finisher.Missing.HOME_SCREEN;
+        mFrame.waiting();
+        ask().question(getText(R.string.finish_failed_title), getText(home ? R.string.finish_failed_home : R.string.finish_failed_end),
+                getText(R.string.action_continue), getText(R.string.net_try_again), true, goOn -> {
+                    if (!goOn) end(withoutHome);
+                    else if (home) end(true);
+                    else leave();
+                });
+    }
+
+    /** To the home screen. When the setup could not end, the wizard is still on and goes on at the next start. */
+    private void leave() {
+        mLeaving = true;
         try {
-            startActivity(Finisher.homeIntent());
+            startActivity(Finisher.homeIntent(this, state));
         } catch (RuntimeException e) {
             L.w("start HOME", e);
         }

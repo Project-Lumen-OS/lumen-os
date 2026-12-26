@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen problem report logs (install as /system/etc/init/lumen_report.rc; script /system/etc/lumen/lumen_report.sh
-# 0755). Shipped in every Lumen image (image-plan/layer/parts/every_image.tsv).
+# Lumen problem report logs (install as /system/etc/init/lumen_report.rc; scripts /system/etc/lumen/lumen_report.sh,
+# lumen_logkeep.sh, lumen_halt.sh and what the first two share, lumen_scrub.sh, 0755). Shipped in every Lumen image (image-plan/layer/parts/every_image.tsv).
 #
 # The report app (apps/core/lumen-report RootLogs) sets sys.lumen.report.req to a new token (the request pattern of
 # lumen_hdmirx.rc); this oneshot collects the system log, the crash buffer, the kernel log and three dumpsys summaries,
@@ -16,7 +16,7 @@
 # when system_server loads the class, so it is set here before zygote starts. The message text is built either way;
 # the only cost is the log line (about 60 a minute with a soundbar that asks the power status every 2 s).
 #
-# The persistent log of the last starts (lumen_report.sh keep, the keep section there): from post-fs-data on, as long
+# The persistent log of the last starts (lumen_logkeep.sh): from post-fs-data on, as long
 # as the unit runs, logcat (main, system, events, crash, radio), the kernel log and periodic dumpsys snapshots go into
 # /data/misc/lumen_logs, one folder per start, the newest 6 starts, within a budget of free /data (budget.txt). init
 # restarts the service whenever it ends; it goes on in the same start's folder. persist.lumen.logkeep=off stops it.
@@ -25,6 +25,8 @@
 # it and it resumes from its last kept line. Without the line init runs it at -1000, which nothing may kill: on
 # one projector its awk held ~3 GB and the kernel killed Bluetooth and the projector app instead.
 # ./gradlew :image-plan:modelRules checks this place of every service of every image.
+# priority 10 and ioprio be 7 (its children inherit both): its awk took a third of a core in the first minute of a start, when everything else
+# waits for the processor and the disk. It gets what is left, and not the idle class of the disk: then a busy start would lose its last lines.
 
 on early-init
     setprop log.tag.HDMI D
@@ -52,9 +54,21 @@ service lumen_report /system/bin/sh /system/etc/lumen/lumen_report.sh
     oneshot
     disabled
 
-service lumen_logkeep /system/bin/sh /system/etc/lumen/lumen_report.sh keep
+service lumen_logkeep /system/bin/sh /system/etc/lumen/lumen_logkeep.sh
     user root
     group root system log
     seclabel u:r:su:s0
     oom_score_adjust 800
+    priority 10
+    ioprio be 7
+    disabled
+
+# init starts this one itself when the power goes off or the projector restarts, and ends it last: it writes who still holds /data when init cannot unmount
+# it, and ends those (lumen_halt.sh). Nothing else starts it.
+service lumen_halt /system/bin/sh /system/etc/lumen/lumen_halt.sh
+    user root
+    group root system log readproc
+    seclabel u:r:su:s0
+    shutdown critical
+    oneshot
     disabled

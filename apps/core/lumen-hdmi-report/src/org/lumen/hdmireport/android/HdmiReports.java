@@ -2,6 +2,7 @@
 package org.lumen.hdmireport.android;
 
 import android.content.Context;
+import android.os.SystemClock;
 
 import java.security.SecureRandom;
 import java.util.LinkedHashMap;
@@ -57,6 +58,6 @@ public final class HdmiReports {
     public static WebAccess.Api api(Context c, CorePort core) {
         Context app = c.getApplicationContext() == null ? c : c.getApplicationContext();
         return new ReportApi(() -> take(core), json -> send(app, json), () -> NoContact.on(app), texts(app),
-                TimeZone.getDefault(), System::currentTimeMillis, new SecureRandom());
+                TimeZone.getDefault(), SystemClock::elapsedRealtime, new SecureRandom());
     }
 }

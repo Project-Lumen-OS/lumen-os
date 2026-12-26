@@ -27,6 +27,7 @@ public final class HidlRotationTest extends GmpfSession {
         ShadowProcess.setPid(4321);
         Vendor.second = true;
         Vendor.otherwise = 1;
+        Vendor.ANSWERS.put("193", 0);
         angle(0f);
         startProcess();
         assertThat(hal.isHandshakeDone()).isTrue();
@@ -68,13 +69,23 @@ public final class HidlRotationTest extends GmpfSession {
     @Test public void theRowOpensTheCard() {
         boot();
         assertThat(openRow()).isTrue();
-        assertThat(order()).containsExactly("g2 194(1)", "586()", "573(2, 0)", "g2 199()").inOrder();
+        assertThat(order()).containsExactly("647()", "192()", "193()", "g2 194(1)", "586()", "573(2, 0)", "g2 199()").inOrder();
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         assertThat(order()).containsExactly("g2 199()", "g2 207(5, 0.5)", "g2 199()").inOrder();
         press(KeyEvent.KEYCODE_BACK);
         run(1_000);
         assertThat(order()).containsExactly("158(0)", "g2 194(0)", "573(2, 1)").inOrder();
         assertThat(GeometryOwner.busy()).isFalse();
+        assertThat(led).isEqualTo(1);
+    }
+
+    @Test public void aPictureIn3dIsNotTurned() {
+        boot();
+        Vendor.ANSWERS.put("192", 2);
+        openRow();
+        run(1_000);
+        assertThat(order()).containsNoneOf("g2 194(1)", "573(2, 0)");
+        assertThat(OverlayHost.get(app).current()).isNull();
         assertThat(led).isEqualTo(1);
     }
 

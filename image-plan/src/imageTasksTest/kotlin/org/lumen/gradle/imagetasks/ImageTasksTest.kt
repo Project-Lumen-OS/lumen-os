@@ -36,7 +36,9 @@ private class Lab(source: Path, private val scratch: Path, private val distribut
     /** One build. The packages and the build id are given, unless [change] has another value for them or, with null, none. */
     fun build(vararg arguments: String, change: Map<String, String?> = emptyMap()): Build {
         val given = mapOf("lumenApps" to "${checkout.packages}", "buildId" to BUILD_ID) + change
-        val all = listOf("--offline", "--no-build-cache", "--no-configuration-cache", "--max-workers=1", "--console=plain", "--no-watch-fs") +
+        // Gradle takes this word once. One worker, unless the case is about more.
+        val workers = if (arguments.any { it.startsWith("--max-workers=") }) emptyList() else listOf("--max-workers=1")
+        val all = listOf("--offline", "--no-build-cache", "--no-configuration-cache", "--console=plain", "--no-watch-fs") + workers +
             given.filterValues { it != null }.map { (name, value) -> "-P$name=$value" } + arguments.map { if (it.startsWith("-")) it else ":image-plan:$it" }
         val result = try {
             GradleRunner.create().withProjectDir(checkout.root.toFile()).withGradleInstallation(distribution.toFile()).withTestKitDir(home.toFile()).withArguments(all).run()
@@ -110,6 +112,29 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         build("image", "-Pmodel=g0111", change = mapOf("signedFiles" to "${checkout.root}")).run { requireFailure("imageStage-${MODELS[0]}", "SIGNING g0111: layer/signing.tsv has no row for "); check("IMAGE ${MODELS[0]} is made, because a table, a program, the signed files, the version, the build id or the commit is another one" in output) { output } }
         requireNone(MODELS[0])
         "images=${first.map { it.take(12) }}"
+    },
+    // Two at a time give the same bytes as one after the other, and one that is refused takes nothing from the other one.
+    "together" to {
+        fun wipe() = MODELS.forEach { file(it, "system.img").parent.toFile().deleteRecursively() }
+        val two = arrayOf("-PimagesTogether=2", "--max-workers=4")
+        both().requireOk()
+        val alone = MODELS.map(::requireImage)
+        wipe()
+        both(*two).run { requireOk(); check("IMAGES 2 of 2" in output) { output } }
+        check(MODELS.map(::requireImage) == alone) { "images that were made at the same time are other ones" }
+        wipe()
+        both("--continue", *two, change = mapOf("neutralWrong" to "image-before-check", "neutralModel" to MODELS[0])).requireFailure("imageCheck-${MODELS[0]}", "finished with non-zero exit value 1")
+        requireNone(MODELS[0])
+        check(requireImage(MODELS[1]) == alone[1])
+        // And in a place of their own, such as a tmpfs. There is no other trace of them, and nothing of the way is left there.
+        wipe()
+        val shop = Files.createDirectory(checkout.root.resolveSibling("shop"))
+        both(*two, "-PimagesIn=$shop").requireOk()
+        check(MODELS.map { digest(shop.resolve("$it/system.img")) } == alone && MODELS.none { Files.exists(file(it, "system.img")) }) { "images of another place are other ones" }
+        check(Files.list(shop.resolve("work")).use { it.count() } == 0L)
+        both("-PimagesIn=${shop.resolve("none")}").requireFailure("imageRefused", "is no directory with its full path")
+        both("-PimagesTogether=0").requireFailure("imageRefused", "BLOCKED: -PimagesTogether is a number from 1 to 9")
+        "same=${alone.size}"
     },
     // Whatever stops an image behind the packing, neither it nor the one before it is left. With --continue the other one is made, and the last lines name both.
     "refused" to {

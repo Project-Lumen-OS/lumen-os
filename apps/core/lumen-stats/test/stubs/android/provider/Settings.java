@@ -7,7 +7,7 @@ import java.util.Map;
 
 public class Settings {
     public static class Secure {
-        public static final String USER_SETUP_COMPLETE = "user_setup_complete";
+        public static final String USER_SETUP_COMPLETE = "user_setup_complete", TV_USER_SETUP_COMPLETE = "tv_user_setup_complete";
         /** The values a test sets (the first-run setup's end); else the fallback. */
         public static final Map<String, String> VALUES = java.util.Collections.synchronizedMap(new HashMap<>());
 

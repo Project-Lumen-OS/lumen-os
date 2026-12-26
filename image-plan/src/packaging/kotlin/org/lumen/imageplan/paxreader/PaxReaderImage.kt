@@ -197,7 +197,8 @@ private class PaxReaderParser(private val raw: PaxReaderSource, private val prof
         val names = (0 until 32).filter { it !in LZ4_FEATURES && features shr it and 1L != 0L }.map { FEATURES[it] ?: "feature $it" }
         supported(names.isEmpty(), "incompatible features: ${names.joinToString()}")
         supported(features and 1L != 0L, "image without padded LZ4 compression")
-        supported(!profile.narrow || features and 2L == 0L, "clusters of more than one block")
+        supported(!profile.narrow || profile.clusters > 1 || features and 2L == 0L, "clusters of more than one block")
+        supported(!profile.narrow || profile.clusters == 1 || features and 2L != 0L, "clusters of one block")
         val field = u16(HEAD + 0x54)
         if (features and 2L == 0L) return supported(field == LZ4_DISTANCE, "LZ4 distance $field")
         // One settings record for each algorithm. The one of LZ4 has fourteen bytes and four of them are used.
@@ -207,7 +208,7 @@ private class PaxReaderParser(private val raw: PaxReaderSource, private val prof
         claim(at, 16, "compression settings")
         supported(u16(at) == 14 && u16(at + 2) == LZ4_DISTANCE && zero(at + 6, at + 16), "compression settings")
         largest = u16(at + 4)
-        supported(largest in 2..LARGEST, "clusters of $largest blocks")
+        supported(if (profile.narrow) largest == profile.clusters else largest in 2..LARGEST, "clusters of $largest blocks")
     }
 
     private fun visit(path: String, nid: Long, parent: Long, depth: Int): PaxReaderEntry {

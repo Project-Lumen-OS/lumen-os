@@ -20,6 +20,7 @@ import org.lumen.hal.gmpf.GmpfGate;
 import org.lumen.hal.gmpf.GmpfOp;
 import org.lumen.hal.gmpf.GmpfRules;
 import org.lumen.hal.gmpf.GmpfWire;
+import org.lumen.hal.gmpf.SystemEventSink;
 import org.lumen.hal.gmpf.TvEventSink;
 import org.lumen.hal.gmpf.ZoomGuard;
 import org.lumen.hal.gmpf.utils.ReadBudget;
@@ -108,6 +109,12 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
         super(wire, codes, rules);
     }
 
+    /**
+     * The vendor is there and its interface is one that this Lumen OS does not know: nothing was sent, and no wait changes
+     * that. HIDL has no such question, so there it is false.
+     */
+    public boolean refused() { return false; }
+
     // ------------------------------------------------------------------ NUI fifo reader gate
     /**
      * True when a reader holds the vendor native-UI fifo: the vendor opens it blocking, so without a reader the eye
@@ -167,6 +174,10 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
         wire.audioCallback(key(has(SET_AUDIO_CALLBACK) ? SET_AUDIO_CALLBACK : SET_AUDIO_LISTENER), sink);
     }
 
+    // ------------------------------------------------------------------ system event listener
+    /** IGmpf setSystemListener(pid, callback), as the stock settings hear the serial port. The one callback object, so a second call only moves the sink. */
+    public void setSystemListener(SystemEventSink sink) throws RemoteException { wire.systemCallback(key(SET_SYSTEM_LISTENER), sink); }
+
     // ------------------------------------------------------------------ boot handshake
     /** setSystemUIState(1). A plain store in the vendor; idempotent. */
     public void setSystemUiReady() throws RemoteException { wire.i32(key(SET_SYSTEM_UI_STATE), SYSTEM_UI_STATE_READY); }
@@ -190,10 +201,23 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
     /**
      * goToSleep(0, 0) only: the vendor step of the stock STR sleep (power/StrPrepare, once per Android sleep). The
      * vendor sets its standby stage, runs its shutdown step and releases gmpf_wake_lock, which its wakeUp takes on every
-     * STR resume (GitHub issue 5). The transport refuses every other mode / type (hal/codes.tsv, the values).
+     * STR resume (GitHub issue 5).
      */
     public void strPrepareSleep() throws RemoteException {
         wire.i32I32(key(GO_TO_SLEEP), SLEEP_MODE_STR, SLEEP_TYPE_PREPARE);
+    }
+
+    /** goToSleep's mode before a restart (0 before a power off), and its second type: the vendor stops its parts. */
+    private static final int SLEEP_MODE_RESTART = 1, SLEEP_TYPE_STOP = 1;
+
+    /**
+     * What the stock sends before Android goes down (PowerManagerService.shutdownOrRebootInternal): goToSleep(mode, 0), then goToSleep(mode, 1), with which
+     * the vendor mutes its amplifier and stops the display chain and what moves in it. Without them all of that ran on until the power was cut.
+     */
+    public void haltSleep(boolean restart) throws RemoteException {
+        int mode = restart ? SLEEP_MODE_RESTART : SLEEP_MODE_STR;
+        wire.i32I32(key(GO_TO_SLEEP), mode, SLEEP_TYPE_PREPARE);
+        wire.i32I32(key(GO_TO_SLEEP), mode, SLEEP_TYPE_STOP);
     }
 
     /** Whether this projector's HAL has goToSleep (a row of its code table). */

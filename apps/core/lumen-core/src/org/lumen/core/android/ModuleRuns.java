@@ -61,17 +61,17 @@ final class ModuleRuns {
 
     /** Android sleeps: every run ends, a light a module left off or dimmed stays marked for the wake. */
     void sleep() {
+        LightGovernor l = light();
+        if (l != null) l.sleep();                           // first: what a module says at its end is no light for the standby
         synchronized (this) {
             for (String pkg : new java.util.ArrayList<>(bound.keySet())) stop(pkg, false);
         }
-        LightGovernor l = light();
-        if (l != null) l.sleep();
     }
 
     /** Android woke: the marked light back on the HAL thread (the runs start again from ModuleMenu). */
     void wake() {
         LightGovernor l = light();
-        if (l != null) hal.execute(l::wake);
+        if (l != null) hal.execute(l.waking());
     }
 
     /** A source change: every module's light back now, modules hear it as an event (their rules start over). */

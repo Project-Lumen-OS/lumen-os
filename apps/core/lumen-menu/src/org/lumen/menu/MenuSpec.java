@@ -665,7 +665,7 @@ public final class MenuSpec {
      * {0, options - 1}; null when the profile cannot draw it as a slider (a choice with fewer than two options).
      */
     public int[] sliderRange(FeatureId f) {
-        if (f.kind == FeatureKind.CHOICE) {
+        if (profile.kind(f) == FeatureKind.CHOICE) {
             int n = profile.options(f).size();
             return n < 2 ? null : new int[]{0, n - 1};
         }

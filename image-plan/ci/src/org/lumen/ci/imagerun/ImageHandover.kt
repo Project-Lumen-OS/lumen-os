@@ -24,7 +24,7 @@ internal class Planned(val plan: ImagePlan, val sha256: String) {
 }
 
 private const val COMMON = "imagecommon-v1"
-private const val RESULT = "imageresult-v2"
+private const val RESULT = "imageresult-v3"
 private const val ACCEPTED = "imageaccepted-v1"
 internal const val STAND_IN = "stand-in of a rehearsal, not an image"
 
@@ -73,23 +73,27 @@ private fun requireMade(image: PlannedImage, seen: Map<String, String?>, who: St
     need(other.isEmpty(), "$who another ${other.joinToString(" and another ")} for ${image.model} than the plan")
 }
 
-/** The call that makes [image] from the checkout. Its packages come out of the build cache of the common job or are made again, and are compared behind it. */
-internal fun checkoutImage(planned: Planned, image: PlannedImage, common: Path): List<String> {
-    readCommon(planned, image.abi, common)
-    return listOf(IMAGE_CALL) + words(image)
+/**
+ * One call of Gradle for [images] of one version, out of the checkout, [together] of them at a time, in [place] or on the disk. Each one is recorded and stored as soon as it is made, and one that fails does not stop the others.
+ * Their packages come out of the build cache of the common job or are made again, and are compared behind them.
+ */
+internal fun checkoutImages(images: List<PlannedImage>, together: Int, place: Path?): List<String> =
+    listOf(IMAGES_CALL, RESULTS_CALL, "--continue") + words(images) + "-PimagesTogether=$together" + listOfNotNull(place?.let { "-PimagesIn=$it" })
+
+private fun words(images: List<PlannedImage>) = versionOf(images).let { version -> listOf("-Pmodels=${images.joinToString(",") { it.model }}") + if (Row.checkingVersion(version)) emptyList() else listOf("-PimageVersion=$version") }
+
+/** The one version of [images], which share a call. */
+internal fun versionOf(images: List<PlannedImage>): String = images.map { it.made.getValue("version") }.distinct().single()
+
+/** The call before that one for a trial, a beta or a stable: which of their files need a signature. Null for a check, whose images are unsigned ones. signed.sh starts it. */
+internal fun orderCall(images: List<PlannedImage>, neutral: Boolean): List<String>? = when {
+    Row.checkingVersion(versionOf(images)) -> null
+    neutral -> listOf(":image-plan:imageStandIn", "-PimageModels=${images.joinToString(",") { it.model }}", "-PimageOrder=yes")
+    else -> listOf(ORDER_CALL) + words(images)
 }
 
-private fun words(image: PlannedImage) = image.made.getValue("version").let { version -> listOf("-Pmodel=${image.model}") + if (Row.localVersion(version)) emptyList() else listOf("-PimageVersion=$version") }
-
-/** The call before that one for a beta or a stable: which of its files need a signature. Null for a check, whose image is an unsigned one. signed.sh starts it. */
-internal fun orderCall(image: PlannedImage, neutral: Boolean): List<String>? = when {
-    Row.localVersion(image.made.getValue("version")) -> null
-    neutral -> listOf(":image-plan:imageStandIn", "-PimageModel=${image.model}", "-PimageOrder=yes")
-    else -> listOf(ORDER_CALL) + words(image)
-}
-
-/** Compares the neutral [inputs] of a rehearsal for [image] with the common part, as every computer does with its packages, and gives the call of the stand-in. */
-internal fun standInImage(planned: Planned, image: PlannedImage, inputs: NeutralInputs, common: Path): List<String> {
+/** Compares the neutral [inputs] of a rehearsal for [image] with the common part, as every computer does with its packages. */
+internal fun requireNeutral(planned: Planned, image: PlannedImage, inputs: NeutralInputs, common: Path) {
     val table = readCommon(planned, image.abi, common)
     val name = image.model
     val facts = inputs.models[name] ?: refuse("no inputs of this model")
@@ -107,7 +111,6 @@ internal fun standInImage(planned: Planned, image: PlannedImage, inputs: Neutral
     need(present.keys == listed.keys, "this runner has other layer inputs than the common part")
     for ((item, file) in present) need(look(file).sha256 == listed[item], "layer input $item of this runner has another SHA-256 than the common part")
     requirePackages(table, inputs.packages)
-    return listOf(":image-plan:imageStandIn", "-PimageModel=$name")
 }
 
 private fun summary(file: Path): ImageAnswer = ImageAnswer.read(Files.readString(file)).also { answer ->
@@ -129,7 +132,7 @@ private fun requireAnswer(image: PlannedImage, said: ImageAnswer, revision: Stri
     // Of a checkout the plan knows the name of the base alone. All images of one base are compared with each other later.
     fun later(fact: String, value: String?) = if (value != null && image.made[fact] == LATER) LATER else value
     requireMade(image, mapOf("base" to later("base", said.one(Row.BASE)?.singleOrNull()), "build" to later("build", said.one(Row.BUILD)?.singleOrNull()), "epoch" to epoch, "uuid" to uuid, "layer" to layer, "version" to version), "the answer names")
-    need((layer == "no" || Row.localVersion("$version")) == (said.one(Row.SIGNED) == null), "the answer is about an image ${if (said.one(Row.SIGNED) == null) "without signed files that has the version of a release" else "with signed files that is only a check"}")
+    need((layer == "no" || Row.checkingVersion("$version")) == (said.one(Row.SIGNED) == null), "the answer is about an image ${if (said.one(Row.SIGNED) == null) "without signed files that has the version of a release or a trial" else "with signed files that is only a check"}")
     need((layer == "no" || Row.localVersion("$version")) == (said.one(Row.RELEASE_CANDIDATE) == null), "the answer names a version of a release without its decision, or a decision without such a version")
     need(said.one(Row.LAYER_SOURCE_COMMIT)?.singleOrNull() == if (layer == "no" || Row.localVersion("$version")) null else revision, "the answer names another source commit than the one of these sources, or none for a release")
 }
@@ -142,22 +145,19 @@ internal fun standInAnswer(image: PlannedImage, seen: Seen, revision: String, so
     fun made(row: Row) = row.row(image.made.getValue(row.word).let { if (it == LATER) some[row] ?: it else it })
     return ImageAnswer(listOf(Row.IMAGE_SUMMARY.row(1), Row.NOTE.row(STAND_IN), Row.MODEL.row(image.model), Row.CONTAINER.row(image.container), Row.IMAGE.row(seen.sha256, seen.size),
         if (image.made["layer"] == "yes") Row.LAYER.row("neutral", "0".repeat(64)) else Row.LAYER.row(Row.NONE), Row.LAYER_VERSION.row(image.made.getValue("version"), "202601010000"),
-        made(Row.BASE), made(Row.EPOCH), made(Row.UUID), made(Row.BUILD)) + (if (Row.UUID in some) listOf(Row.UUID_SOURCE.row("neutral")) else emptyList()) + (if (image.made["layer"] != "yes" || Row.localVersion(image.made.getValue("version"))) emptyList() else listOf(Row.LAYER_SOURCE_COMMIT.row(revision), Row.SIGNED.row("0".repeat(64), "0".repeat(64)), Row.RELEASE_CANDIDATE.row("neutral"))) +
+        made(Row.BASE), made(Row.EPOCH), made(Row.UUID), made(Row.BUILD)) + (if (Row.UUID in some) listOf(Row.UUID_SOURCE.row("neutral")) else emptyList()) + image.made.getValue("version").let { version ->
+        val (signed, released) = (image.made["layer"] == "yes" && !Row.checkingVersion(version)) to (image.made["layer"] == "yes" && !Row.localVersion(version))
+        listOfNotNull(Row.LAYER_SOURCE_COMMIT.row(revision).takeIf { released }, Row.SIGNED.row("0".repeat(64), "0".repeat(64)).takeIf { signed }, Row.RELEASE_CANDIDATE.row("neutral").takeIf { released })
+    } +
         listOf(Row.AUTHORIZATION.row(Row.NOT_GRANTED))).text()
 }
 
-/** What the tasks of one image did: made anew, taken from the build cache, or up to date. */
-internal data class TaskCounts(val made: Int, val cached: Int, val current: Int) {
-    override fun toString() = "tasks $made made, $cached from the cache, $current up to date"
-    companion object {
-        /** Lines `made cached current` that ci/shared.init.gradle.kts leaves in [file], one for each call of Gradle in this job. The longest one made the image. */
-        fun read(file: String?): TaskCounts = file?.let(Path::of)?.takeIf(Files::isRegularFile)?.let(Files::readAllLines).orEmpty().map { line -> line.split('\t').map(String::toInt).let { TaskCounts(it[0], it[1], it[2]) } }
-            .maxByOrNull { it.made + it.cached + it.current } ?: TaskCounts(0, 0, 0)
-    }
-}
+/** What the tasks of a job did, from the lines `made cached current` that ci/shared.init.gradle.kts leaves in [file], one for each call of Gradle: made anew, taken from the build cache, or up to date. */
+internal fun taskCounts(file: String?): String = file?.let(Path::of)?.takeIf(Files::isRegularFile)?.let(Files::readAllLines).orEmpty().map { line -> line.split('\t').map(String::toInt) }
+    .let { calls -> "${calls.size} calls of Gradle, tasks ${calls.sumOf { it[0] }} made, ${calls.sumOf { it[1] }} from the cache, ${calls.sumOf { it[2] }} up to date" }
 
 /** Where and how one image was made. Nothing is decided by it, people read it in the report. */
-internal data class MadeOn(val runner: String, val attempt: Int, val seconds: Long, val tasks: TaskCounts, val kept: String)
+internal data class MadeOn(val runner: String, val attempt: Int, val seconds: Long, val kept: String)
 
 /** What `image` leaves in [IMAGES] for a model: the image itself and its answers. */
 internal const val IMAGES = "build/images"
@@ -180,7 +180,7 @@ internal fun takeResult(planned: Planned, image: PlannedImage, rehearsal: Boolea
     Files.createDirectories(place)
     val rows = files.map { (item, file) -> look(Files.copy(file, place.resolve(item))).let { listOf("file", item, it.sha256) } }
     return Table(RESULT, planned.head + listOf(listOf("model", name), listOf("image", seen.sha256, "${seen.size}"), listOf("common", look(common).sha256),
-        listOf("made-by", if (standIn) "STAND-IN" else "image"), listOf("made-on", made.runner, "${made.attempt}", "${made.seconds}", "${made.tasks.made}", "${made.tasks.cached}", "${made.tasks.current}", made.kept)) + rows).also { it.write(place.resolve("result.tsv")) }
+        listOf("made-by", if (standIn) "STAND-IN" else "image"), listOf("made-on", made.runner, "${made.attempt}", "${made.seconds}", made.kept)) + rows).also { it.write(place.resolve("result.tsv")) }
 }
 
 /** Why an image of a beta or a stable is not there yet, although nothing is wrong with it. */
@@ -201,24 +201,36 @@ private fun readResult(planned: Planned, image: PlannedImage, commonSha256: Stri
     need(said.one(Row.IMAGE) == listOf(sha, size), "the record names another image than its answer")
     requireAnswer(image, said, planned.plan.run.revision)
     need(table.one("made-by").let { it == "image" || it == "STAND-IN" && planned.plan.rehearsal }, "made in another way than the plan asks for")
-    val made = table.all("made-on", 7).single().let { MadeOn(it[0], it[1].toInt(), it[2].toLong(), TaskCounts(it[3].toInt(), it[4].toInt(), it[5].toInt()), it[6]) }
+    val made = table.all("made-on", 4).single().let { MadeOn(it[0], it[1].toInt(), it[2].toLong(), it[3]) }
     return ReadResult(listOf(image.model, sha, size), said.one(Row.BASE)!!.single(), made)
 }
 
-/** Every image of the plan with what is known about it. The plan says what has to be there, not the files that happened to arrive. [answers] has the summary of each image. */
-internal class Checked(val outcomes: RunOutcomes, val images: List<List<String>>, val made: Map<String, MadeOn>, val table: Table, val answers: Map<String, Path>, val waits: Set<String>)
+/**
+ * Every image of the plan with what is known about it. The plan says what has to be there, not the files that happened to arrive. [answers] has the summary of each image. [waits] are the ones without
+ * their signed files, and [asked] all questions that this start has ever laid down, answered or not: so the same table comes out as long as nothing new is asked.
+ */
+internal class Checked(val outcomes: RunOutcomes, val images: List<List<String>>, val made: Map<String, MadeOn>, val table: Table, val answers: Map<String, Path>, val waits: Set<String>, val asked: Map<String, String>)
 
-/** Where the result of each image lies. GitHub unpacks several artifacts into folders with their names, but a single one into [results] itself. */
-private fun placesOf(results: Path): Map<String, Path> = when {
-    !Files.isDirectory(results, NOFOLLOW_LINKS) -> emptyMap()
-    Files.isRegularFile(results.resolve("result.tsv"), NOFOLLOW_LINKS) -> mapOf("image-${Table.read(RESULT, results.resolve("result.tsv")).one("model")}" to results)
-    else -> Files.list(results).use { it.toList() }.associateBy { "${it.fileName}" }
+/** The folder image-<model> of each result. A job leaves one artifact with all of its results. GitHub unpacks several artifacts into folders with their names, but a single one into [results] itself. */
+private fun placesOf(results: Path): Map<String, Path> {
+    if (!Files.isDirectory(results, NOFOLLOW_LINKS)) return emptyMap()
+    val all = Files.walk(results, 3).use { every -> every.filter { "${it.fileName}" == "result.tsv" }.map { it.parent }.toList() }
+    return all.associateBy { "${it.fileName}" }.also { need(it.size == all.size, "two results of one image") }
 }
+
+/** The result of [image] that an earlier attempt of the same job has left in [results], if it holds still: about this plan, this common part and an image that is in [store]. */
+internal fun earlierResult(planned: Planned, image: PlannedImage, common: Path, results: Path, store: ImageStore?): Path? = placesOf(results)["image-${image.model}"]?.takeIf { place ->
+    val read = try { readResult(planned, image, look(common).sha256, place) } catch (_: ImageRefused) { return null }
+    val file = store?.file(read.image[1]) ?: return@takeIf read.made.kept == NOT_KEPT
+    Files.isRegularFile(file, NOFOLLOW_LINKS) && "${Files.size(file)}" == read.image[2]
+}
+internal const val NOT_KEPT = "not kept"
 
 /** [waiting] has a file for each image whose job has ended without the signed files, see signed.sh. One that was made since has a result, and that counts. */
 internal fun checkResults(planned: Planned, commons: Path, results: Path, waiting: Path? = null): Checked {
     val plan = planned.plan
-    val waits = waiting?.takeIf { Files.isDirectory(it, NOFOLLOW_LINKS) }?.let { filesOf(it).keys.map { name -> name.substringAfterLast('/') }.toSet() }.orEmpty()
+    val left = waiting?.takeIf { Files.isDirectory(it, NOFOLLOW_LINKS) }?.let(::filesOf).orEmpty()
+    val waits = left.keys.map { name -> name.substringAfterLast('/') }.toSet()
     val expected = plan.images.associateBy { "image-${it.model}" }
     val present = placesOf(results)
     need((present.keys - expected.keys).isEmpty(), "a result that the plan does not have")
@@ -248,7 +260,7 @@ internal fun checkResults(planned: Planned, commons: Path, results: Path, waitin
     }.toMap()
     val outcomes = summarizeOutcomes(plan.images.associate { it.model to mapOf("image" to Stage(setOf("result"), setOf("common-${it.abi}"))) }, facts,
         shared.map { (abi, seen) -> "common-$abi" to (if (seen.isSuccess) Outcome(Status.PASS) else Outcome(Status.FAIL, listOf("${seen.exceptionOrNull()?.message}"))) }.toMap())
-    return Checked(outcomes, images, made, Table(ACCEPTED, planned.head + images.map { listOf("image") + it }), answers, expected.values.filter { "image-${it.model}" !in present && it.model in waits }.map { it.model }.toSet())
+    return Checked(outcomes, images, made, Table(ACCEPTED, planned.head + images.map { listOf("image") + it }), answers, expected.values.filter { "image-${it.model}" !in present && it.model in waits }.map { it.model }.toSet(), Questions.read(left.values))
 }
 
 /** One image that the report has accepted, and the SHA-256 of its summary.tsv, which says what is in it and by whom it is signed. */
@@ -270,13 +282,13 @@ internal fun publicText(text: String): String = text.replace(Regex("\\br_[0-9]+\
 }
 
 /** For people: one row for each model, and what was left out with its reason. An [open] one says nothing about the computers. */
-internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false): String = buildString {
+internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false, /** How the computer with the keys gets to know what is asked. */ asked: String? = null): String = buildString {
     val done = checked?.images.orEmpty().associateBy { it[0] }
     appendLine("### Lumen images: ${plan.kind.name.lowercase()}${if (plan.rehearsal) " (rehearsal)" else ""}")
     if (checked != null) appendLine("${done.size} of ${plan.images.size} built from `${plan.run.revision}`, ${plan.left.size} left out\n")
     // What an image may become is said before the build, and behind it only where somebody goes on from here to a release.
-    val may = checked == null || plan.kind != Kind.CHECK
-    val columns = (if (checked == null) listOf("image") else listOfNotNull("image", "state", "on".takeIf { !open }, "minutes", "tasks made / from cache", "SHA-256", "file".takeIf { !open })) + if (may) listOf("may be a beta", "may be a stable", "ways") else emptyList()
+    val may = checked == null || plan.kind.goesOut
+    val columns = (if (checked == null) listOf("image") else listOfNotNull("image", "state", "on".takeIf { !open }, "minutes", "SHA-256", "file".takeIf { !open })) + if (may) listOf("may be a beta", "may be a stable", "ways") else emptyList()
     fun line(cells: List<String>) = appendLine(cells.joinToString(" | ", "| ", " |"))
     line(columns)
     line(columns.map { "---" })
@@ -286,13 +298,14 @@ internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false): 
             val outcome = it.outcomes.models[name]?.outcome
             val made = it.made[name]
             listOf(outcome?.run { if (status == Status.PASS) "built" else "$status ${reasons.joinToString(", ")}" } ?: "not built") +
-                (made?.run { listOfNotNull(runner.takeIf { !open }, "%.1f".format(java.util.Locale.ROOT, seconds / 60.0), "${tasks.made} / ${tasks.cached}") } ?: listOfNotNull("-".takeIf { !open }, "-", "-")) + listOfNotNull(done[name]?.get(1) ?: "-", (made?.kept ?: "-").takeIf { !open })
+                (made?.run { listOfNotNull(runner.takeIf { !open }, "%.1f".format(java.util.Locale.ROOT, seconds / 60.0)) } ?: listOfNotNull("-".takeIf { !open }, "-")) + listOfNotNull(done[name]?.get(1) ?: "-", (made?.kept ?: "-").takeIf { !open })
         }.orEmpty()
         line(listOf(name) + built + if (may) listOf(image.beta, image.stable, image.ways.joinToString(" ") { it.name.lowercase() }.ifEmpty { "-" }) else emptyList())
     }
-    if (!plan.rehearsal) appendLine(if (plan.kind == Kind.CHECK) "\nEvery image is local and unsigned. Nothing here signs or publishes one." else "\nEvery image is packed with files that the computer with the keys has signed. Nothing here publishes one.")
-    checked?.waits?.takeIf { it.isNotEmpty() }?.let { appendLine("\n${it.size} of them wait for their signature: ${it.sorted().joinToString(" ")}. Start `signer.jar` on the computer with the keys, and then `Re-run failed jobs` here.") }
-    for (image in plan.images) image.made["version"]?.takeIf { it != "-" && !Row.localVersion(it) }?.let { appendLine("* ${image.model} has the version $it inside, as a candidate") }
+    if (!plan.rehearsal) appendLine(if (plan.kind == Kind.CHECK) "\nEvery image is local and unsigned. Nothing here signs or publishes one." else "\nEvery image is packed with files that the computer with the keys has signed. Nothing here publishes one." +
+        if (plan.kind == Kind.TRIAL) " A trial is for our own projectors and never released: `trialUpdate` makes the update for one of them, see docs/RELEASE.md." else "")
+    checked?.waits?.takeIf { it.isNotEmpty() }?.let { appendLine("\n${it.size} of them wait for their signature: ${it.sorted().joinToString(" ")}. ${asked ?: "Start `signer.jar` on the computer with the keys, and then `Re-run failed jobs` here."}") }
+    for (image in plan.images) image.made["version"]?.takeIf { it != "-" && !Row.checkingVersion(it) }?.let { appendLine("* ${image.model} has the version $it inside, as a ${if (Row.localVersion(it)) "trial" else "candidate"}") }
     if (plan.left.isNotEmpty()) appendLine("\nLeft out:")
     for ((model, reason) in plan.left) appendLine("* $model: $reason")
 }

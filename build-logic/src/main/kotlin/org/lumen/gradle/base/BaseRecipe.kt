@@ -4,7 +4,8 @@ package org.lumen.gradle.base
 import java.io.File
 import org.gradle.api.GradleException
 import org.lumen.gradle.inputs.InputStore
-import org.lumen.gradle.inputs.TomlTable
+import org.lumen.models.Toml
+import org.lumen.models.TomlValue
 
 /**
  * A base of Android as data: `lineage/bases/<name>.toml` (docs/BASE.md). It names sets of patches, and [SETS] says which directories of
@@ -58,14 +59,18 @@ class BaseRecipe private constructor(private val root: File, val name: String, p
         fun load(root: File, base: String, modules: List<String>? = null): BaseRecipe {
             if (base !in names(root)) throw GradleException("no base '$base'. -Pbase is one of ${names(root).joinToString(", ")}")
             if (modules != null && modules.isEmpty()) throw GradleException("baseTargets names no module")
-            val own = TomlTable.read(File(root, "$BASES/$base.toml").readText(), "base") ?: throw GradleException("$BASES/$base.toml has no table [base]")
+            val own = table(root, "$BASES/$base.toml", "base")
             val faults = (own.keys - KEYS.keys).map { "unknown key $it" } + KEYS.mapNotNull { (key, form) -> own[key].let { if (it == null) "no $key" else if (!form.matches(it)) "$key='$it' is not valid" else null } }
             if (faults.isNotEmpty()) throw GradleException("[base] of $BASES/$base.toml: ${faults.joinToString(", ")}")
-            val sets = TomlTable.read(File(root, SETS).readText(), "sets") ?: throw GradleException("$SETS has no table [sets]")
+            val sets = table(root, SETS, "sets")
             val directories = own.getValue("sets").split(' ').flatMap { set -> words(sets[set] ?: throw GradleException("$base.toml names the set $set, and $SETS has ${sets.keys.joinToString(", ")}")) }
             directories.groupBy { it }.values.firstOrNull { it.size > 1 }?.let { throw GradleException("$base.toml has the patches of ${it[0]} twice") }
             return BaseRecipe(root, base, own, directories, modules)
         }
+
+        /** The keys of one table of [file] that are a text. */
+        private fun table(root: File, file: String, name: String): Map<String, String> = (Toml.parse(File(root, file).readText(), file).tables[name] ?: throw GradleException("$file has no table [$name]"))
+            .mapValues { (key, value) -> (value as? TomlValue.Str)?.value ?: throw GradleException("[$name] $key of $file is no text") }
 
         private fun words(text: String) = text.split(' ').filter { it.isNotEmpty() }
     }

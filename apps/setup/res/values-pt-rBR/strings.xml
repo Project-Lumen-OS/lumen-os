@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Pular a configuração?</string>
     <string name="skip_setup_text">O projetor vai iniciar com as configurações padrão. Você pode mudar tudo depois nas configurações.</string>
     <string name="skip_setup_confirm">Pular</string>
+    <string name="finish_failed_title">A configuração não terminou</string>
+    <string name="finish_failed_home">O projetor não conseguiu mudar para a tela inicial escolhida. Se você continuar, ele tentará de novo na próxima inicialização.</string>
+    <string name="finish_failed_end">O projetor não conseguiu salvar o fim da configuração. Se você continuar, alguns botões do controle não vão funcionar e a configuração vai abrir de novo na próxima inicialização.</string>
     <string name="tz_all">Todos os fusos horários</string>
     <string name="name_living_room">Sala de estar</string>
     <string name="name_bedroom">Quarto</string>

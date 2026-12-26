@@ -48,6 +48,7 @@ final class CrashGuard {
                 Log.e(TAG, "uncaught exception in thread " + thread.getName(), ex);
                 if (f != null) record(f, boot + " " + SystemClock.elapsedRealtime());
             } catch (Throwable ignored) {
+                // the process ends now in any case: the crash goes on to Android, only its count is missing
             }
             if (prev != null) {
                 prev.uncaughtException(thread, ex);
@@ -115,6 +116,7 @@ final class CrashGuard {
             out.write(sb.toString().getBytes(StandardCharsets.UTF_8));
             out.getFD().sync();
         } catch (Throwable ignored) {
+            // the disk takes nothing: the guard counts one crash less
         }
     }
 
@@ -124,6 +126,7 @@ final class CrashGuard {
             String s = r.readLine();
             if (s != null && !s.trim().isEmpty()) return s.trim();
         } catch (Throwable ignored) {
+            // "unknown", as said above
         }
         return "unknown";
     }

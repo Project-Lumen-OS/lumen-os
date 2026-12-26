@@ -22,6 +22,7 @@ import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 
 import java.util.Locale;
 import org.lumen.ui.theme.Theme.Text;
@@ -29,7 +30,7 @@ import org.lumen.ui.theme.Theme.Text;
 /**
  * "Picture rotation", the stock RotateWind (picture_screen_rotation), one card for every projector: straightens a picture that
  * sits slightly tilted on the screen, because the projector does not stand level, with the keystone engine and without moving
- * anything. The stock frame shows the edge of the picture. RIGHT turns 0.5 degrees clockwise and LEFT against the clock, the gear
+ * anything. The stock frame shows the edge of the picture. RIGHT turns 0.5 degrees clockwise and LEFT against the clock, a held gear
  * goes back to the angle that the card opened with, OK shows the test chart, BACK is done. "Reset keystone" straightens the
  * picture again too.
  *
@@ -45,7 +46,6 @@ public final class RotatePanel extends Panel {
     private static final float TURN_MAX = 10f, SLOW_TURN_MAX = 45f;
     private static final long MIN_STEP_GAP_MS = 150;
     private static final long RESYNC_MS = 1_500;
-    private static final long IDLE_MS = 60_000;
     /** The vendor went away before it was asked, or with the closing calls: nobody waits for it for ever. */
     private static final long START_MS = 6_000, LEAVE_MS = 10_000;
 
@@ -227,15 +227,15 @@ public final class RotatePanel extends Panel {
     // =================================================================== keys and window (main thread)
 
     @Override
-    protected long autoHideMs() { return vendor.closesIdle() ? IDLE_MS : 0; }
+    protected Stay stay() { return vendor.closesIdle() ? Stay.ADJUSTMENT : Stay.OPEN; }
 
-    /**
-     * The remote's gear is this card's MENU: back to the start (stock RotateWind: MENU opens its side menu with the
-     * reset); OK shows or hides the test chart. The shared tool rule (org.lumen.menu.KeyTools) hands a short press to
-     * onKeyEvent as KEYCODE_MENU instead of opening the quick menu over the card.
-     */
+    /** The remote's gear is this card's MENU (org.lumen.menu.KeyTools). */
     @Override
     protected boolean takesMenuKey() { return true; }
+
+    /** Back to the start, with a held gear as on every page that adjusts the picture (stock RotateWind: the reset in its side menu). */
+    @Override
+    protected void onMenuHeld() { turn(null); }
 
     @Override
     protected boolean onKeyEvent(KeyEvent ev) {
@@ -244,29 +244,34 @@ public final class RotatePanel extends Panel {
             if (okPress.feed(ev.getAction(), ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(), ev.isCanceled()) == OkPress.SHORT && frame != null) frame.toggleChart();
             return true;
         }
-        boolean ok = code == KeyEvent.KEYCODE_MENU;                // back to the start
-        boolean left = code == KeyEvent.KEYCODE_DPAD_LEFT, right = code == KeyEvent.KEYCODE_DPAD_RIGHT;
-        if (!ok && !left && !right) return code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN;
-        if (ev.getAction() != KeyEvent.ACTION_DOWN || ev.getRepeatCount() > 0 && ok) return true;
-        if (!slow) {
-            if (state != READY || inFlight || SystemClock.uptimeMillis() - lastStepAt < MIN_STEP_GAP_MS) return true;
-            inFlight = true;
-            final Boolean cw = ok ? null : (Boolean) right;
-            if (!vendor.run(io -> step(io, cw))) inFlight = false;
+        boolean right = code == KeyEvent.KEYCODE_DPAD_RIGHT;
+        if (right || code == KeyEvent.KEYCODE_DPAD_LEFT) {
+            if (ev.getAction() == KeyEvent.ACTION_DOWN) turn(right);
             return true;
         }
-        if (state != READY) return true;
+        return code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_MENU;
+    }
+
+    /** One step, {@code null}: the way back to the angle of the start. */
+    private void turn(Boolean clockwise) {
+        if (state != READY) return;
+        if (!slow) {
+            if (inFlight || SystemClock.uptimeMillis() - lastStepAt < MIN_STEP_GAP_MS) return;
+            inFlight = true;
+            if (!vendor.run(io -> step(io, clockwise))) inFlight = false;
+            return;
+        }
         synchronized (lock) {
-            if (ok) {
+            if (clockwise == null) {
                 undo = true;
                 pending = 0;
             } else {
-                float target = cur + pending + (right ? STEP : -STEP);
+                float by = clockwise ? STEP : -STEP, target = cur + pending + by;
                 if (target > max + 0.01f || target < min - 0.01f) {
                     say(R.string.rot_limit);
-                    return true;
+                    return;
                 }
-                pending += right ? STEP : -STEP;
+                pending += by;
             }
         }
         showTarget();
@@ -274,7 +279,6 @@ public final class RotatePanel extends Panel {
             inFlight = true;
             if (!vendor.run(this::drain)) inFlight = false;
         }
-        return true;
     }
 
     /** {@link #slow}: the angle the queued steps lead to, shown at once (the projector catches up). */

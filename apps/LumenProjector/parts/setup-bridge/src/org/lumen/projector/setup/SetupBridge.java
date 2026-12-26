@@ -16,6 +16,7 @@ import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.projector.home.LauncherSwitcher;
+import org.lumen.system.HomeApp;
 
 /**
  * Lumen OS 1.0 SetupBridge (setup/bridge_api.md): Lumen Setup (org.lumen.setup) and Lumen Home
@@ -99,16 +100,16 @@ public abstract class SetupBridge extends ContentProvider {
                     PackageInfo pi = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
                     b.putString("projectorVersion", pi.versionName);
                     b.putLong("projectorVersionCode", pi.getLongVersionCode());
-                } catch (Throwable ignored) { }
+                } catch (PackageManager.NameNotFoundException e) {
+                    // this app is always installed
+                }
                 return b;
             }
             case "set_device_name":
                 return setDeviceName(app, x.getString("name"));
             case "set_launcher": {
-                String target = x.getString("target");
-                if (!LauncherSwitcher.MODE_LUMEN.equals(target) && !LauncherSwitcher.MODE_CLASSIC.equals(target)) {
-                    return err("denied");
-                }
+                HomeApp target = HomeApp.of(x.getString("target"));
+                if (target == null) return err("denied");
                 return LauncherSwitcher.applySync(app, target, "setup bridge", LAUNCHER_WAIT_MS);
             }
             case "feature": {

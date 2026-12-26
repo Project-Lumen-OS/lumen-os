@@ -13,7 +13,7 @@ The packages are signed before the image is packed, not behind it: `signOrder` s
 | release | the files, the sums and the notes on GitHub, then the channels by which installed systems hear of them, and for a stable its stable channel | works, below |
 | live-catalogue | Lumen OS Live offers the version for the stocks that it may start | works, `liveCatalogue` below |
 
-There are two doors to the same steps: the tasks below on one computer, and the buttons `image` and `release` on GitHub ([CI.md](CI.md)). The second one is not connected yet.
+The way of a release is the button `release` on GitHub ([CI.md](CI.md#a-release)): it builds, asks for the signatures, publishes behind the approval of the owner and looks at what users get. A beta or a stable needs a green `check` on `main` and a green `thorough` for its commit, or the button refuses. The tasks below are the same steps on one computer, for whoever has to look into one of them or repairs something.
 
 ## From the signed images to the publication
 
@@ -27,21 +27,44 @@ One computer takes the signed images of all models that get a beta through these
 ./gradlew releaseGo -Pwork=<dir> -Pmodel=g0111 -Ptag=<tag> -Pcommit=<commit>    # a person lets one model go
 GH_TOKEN=... ./gradlew releasePublish -Pwork=<dir>               # what has its go, and nothing else
 GH_TOKEN=... ./gradlew liveCatalogue -Pwork=<dir> -Phandover=<dir> -Preally=true      # the lists of Lumen OS Live. Without -Preally it only shows
+./gradlew releaseOffersCheck -Pmodels=g0111 -Pwait=20            # what users of this model really get now, red if it is not this release
 ```
 
 `-Pmodels=g0111,g0063` narrows most of them. `releaseAgain` forgets a step, and `releaseWithdraw` takes a bad beta back.
 
 ### What the computer with the keys is asked
 
-It is no part of a build and no runner, and nobody can call it. Whoever needs a signature lays the files into one folder, `-Phandover=<dir>` or `LUMEN_HANDOVER`, and ends. A person starts `signer.jar` on that computer. It opens the connection, shows what is asked, signs it and brings the answers ([tools/sign](../tools/sign/README.md)). The same command as before then goes on, after it has held each signature to the public certificates. There are five questions:
+It is no part of a build and no runner, and nobody can call it. Whoever needs a signature lays the files into one folder, `-Phandover=<dir>` or `LUMEN_HANDOVER`, and ends. For a run of the button that computer finds the question by itself, asks GitHub whether the owner has approved it, and answers ([CI.md](CI.md#signatures)). For everything else a person starts `signer.jar` there. It opens the connection, shows what is asked, signs it and brings the answers ([tools/sign](../tools/sign/README.md)). The same command as before then goes on, after it has held each signature to the public certificates. There are five questions:
 
 | question | who asks | what is signed |
 |---|---|---|
 | files | the image of a beta or a stable, before it is packed | packages and modules, and Lumen Home gets the key of the film database |
-| digests | `releaseRun` | the update package |
-| sums | `releaseRun` | `SHA256SUMS` and the channel files |
+| digests | `releaseRun`, `trialUpdate`, `wayBack` | the update package |
+| sums | `releaseRun`, `trialUpdate`, `wayBack` | `SHA256SUMS` and the channel files, for a stick its one file |
 | stable | `releaseStable` | the file of a stable channel |
 | catalogue | `liveCatalogue` | the three lists |
+
+### What users really get
+
+The releases on GitHub are the one place that says which versions of a model are out. Nobody writes a second table of them. What people are offered follows from them by the rules in the class `Released`, and the lists of Lumen OS Live are made of it:
+
+| a user asks | he gets | who writes it |
+|---|---|---|
+| GitHub | the release with its image and the signed sums | `releasePublish` |
+| the updater of an installed system | what the channel files name: the stable one, and with the switch Beta the newer of both | `releasePublish`, `releaseStable`, `releaseWithdraw` |
+| Lumen OS Live | the version that the channels name, on the stocks that `[release]` of the model opens, and an installation for good where it says `live`. A model without updates gets its newest release. Live is no channel of its own | `liveCatalogue` |
+| the site | the newest stable and beta of GitHub, and the stocks from the lists of Lumen OS Live | the site itself, within a day |
+
+If a publication breaks off between the release and its channel, everybody stays at the version that the channel names, Lumen OS Live too. The same call of `releasePublish` goes on from there. A version that was taken back is offered nowhere. A model whose releases do not fit together keeps its rows in the lists, `liveCatalogue` says `STAYS` with the reason, and the other models do not wait for it.
+
+`releaseOffers` asks all four places as a user does, for every model and for every version of a program that is still in use: the three lists of Lumen OS Live, the updater with and without Beta, the oldest apps, and older systems that ask for their channel at another place (`channels_before` in `[catalog]`). It needs no key and no token, and changes nothing. Without a token GitHub answers sixty questions in an hour to one address, which is enough for five times. `releaseOffersCheck` is the same and red if an answer is another one than the rules give. It is the last step of a release and can be started on any day.
+
+```sh
+./gradlew releaseOffers -Pto=offers.tsv                          # everything as a table
+./gradlew releaseOffersCheck -Pmodels=g0111,g0063 -Psources=ota,live -Pwait=20 -Preport=offers.md
+```
+
+An answer is `right`, `wrong`, or `late`: a stock that came after the release is named by the next one, and the site may take a day.
 
 ### From a beta to a stable
 
@@ -52,7 +75,7 @@ Moving a build from beta to stable is a decision about this model and this build
 GH_TOKEN=... ./gradlew releaseStable -Pmodel=g0111 -PimageVersion=1.0.12-beta3 -Pwork=<dir> -Phandover=<dir> -Preally=<tag>
 ```
 
-The first stable of a model with a table `[ota]` needs one more thing: `devices/<model>/install/OTA_RESULTS.tsv` with a row that somebody took a real update over the air on this projector, test `T7`. A row has five cells with a tab between them: the test, `pass` or `fail`, the day as `2026-11-03`, the build and a note. Without it the stable channel is closed.
+The stable channel of a model with a table `[ota]` opens only after a real update over the air on this projector. Nobody has to write one down: `releaseStable` asks the public numbers of the statistics server, where a projector counts that has come from one version to the next this way, and says what it has found. Who has watched an update himself can add a row to `devices/<model>/install/OTA_RESULTS.tsv`, test `T7`. It has five cells with a tab between them: the test, `pass` or `fail`, the day as `2026-11-03`, the build and a note. The last row comes before the numbers, so a `fail` closes the channel until somebody has seen a good update.
 
 It takes only what the beta channel of the model offers now, and nothing below the stable that is out. The release becomes a normal one, the stable channel gets the file of the beta channel with another word in `channel`, and `liveCatalogue` follows. A version without a mark, `1.0.12`, goes out through `releaseRun` like a beta, and `releasePublish` makes it the stable at the end.
 
@@ -71,11 +94,27 @@ The steps of a release take the two programs from there, unless the variables `D
 ./gradlew otaTools -PbaseOut=/big/ota-tools
 ```
 
-## Checking build, beta, stable
+## The next releases
+
+[wave.tsv](../tools/release/wave.tsv) has a row for each model that gets a release: what is out, what comes next, and the word of the decision about it. Nobody types the versions. This moves each row whose version is out on to the version that comes next, by the same rule that a trial has:
+
+```sh
+./gradlew releaseNext                                              # what is out becomes `last`, the next version waits for a decision
+./gradlew releaseNext -Pdecision=owner-20270102 -Pmodels=g0111     # the owner has decided: the row and the file of the model allow this version. Without -Pmodels for all
+./gradlew :image-plan:modelTables -PmodelTablesWrite=true && ./gradlew releaseCheck guardNotes
+./gradlew :image-plan:reviewedReport                               # the registry has other versions now: look at the report, then copy build/reviewed/Reviewed.kt as it says
+```
+
+The change goes to `main` by a pull request, and then the button takes it. As long as a row says `open`, no beta of this model is built. A model gets its first row by hand, because that is a decision of its own.
+
+Behind a wave the run of the button leaves `after-release.patch`. It is what `./gradlew releaseAfter modelsTable` makes: the table moved on, the files of `changes` that everybody was told in `CHANGELOG-next.md`, without their notes, and the tables of the projectors in the READMEs. If only a part of the models is out, what is new for the others stays.
+
+## Checking build, trial, beta, stable
 
 | | version | who gets it |
 |---|---|---|
 | checking build | 0.0.0 | whoever has built it. It can differ from the reviewed state, and the build says in what |
+| trial | `1.0.12-beta3-trial1` | our own projectors, from a USB stick or with Lumen OS Live, before that beta goes out. Nobody has to decide about it, and it never goes out |
 | beta | `1.0.12-beta3` | people who have chosen Beta |
 | stable | `1.0.12` | everybody. It follows a beta of the same model that was used on projectors |
 
@@ -94,13 +133,30 @@ Two more tables in `image-plan` are about what went out:
 | `ci/stable-admitted.tsv` | the models that may become stable |
 | `published/codes.tsv` | the version code that each package went out with. A lower one is refused, because Android takes none. After Lumen Store has delivered a package an equal one is refused too, see [below](#another-version-of-an-app) |
 
+### A trial
+
+A build for one of our own projectors takes no number of a beta. Its name is that of the version that comes next with `-trial1` behind it, then `-trial2` and so on up to 99. No step of a release knows such a name, and `candidates` can have none. Its image is signed like that of a beta and is asked the same, but for the review: it says in what it is different.
+
+```sh
+./gradlew signOrder -Pmodel=g0082 -PimageVersion=1.1.0-beta21-trial1                         # then signedFiles and image, as for a beta. Or the button release with the kind trial, up to the image
+./gradlew trialUpdate -Pmodel=g0082 -Pimage=image-plan/build/images/g0082/system.img -Pwork=<new dir> -Phandover=<dir>
+./gradlew wayBack -Pmodel=g0082 -PimageVersion=1.1.0-beta21-trial1 -Pwork=<another new dir> -Phandover=<dir>
+./gradlew trialLive -Pmodel=g0171 -Pimage=image-plan/build/images/g0171/system.img -Pwork=<new dir>       # beside the stock, with Lumen OS Live
+```
+
+`trialUpdate` and `wayBack` leave the folder `lumen-os` in their work folder. It goes onto a USB stick as it is, and the update screen has "Install from a USB stick". Each waits twice for the computer with the keys, and the same command goes on. `trialLive` needs no signature. It leaves the image with the script that starts it from a computer, and a restart brings the stock back. A model without updates over the air has only this way.
+
+`wayBack` is made before anybody installs the trial. It takes the image that everybody has of the release before, byte for byte, and only its package is new, because Android refuses one that is older than the running system. Apps and settings stay. So the projector is back on the published version and not on a copy of it.
+
+The number of a trial is the one below the version that it tries, here 1010020, and both sticks offer 1010021. So an updater of any age takes the trial over 1.1.0-beta20, the next trial and the way back over the trial, and 1.1.0-beta21 itself over all of them. `trialUpdate` asks GitHub whether the version is the next one: after a trial of a later one the projector would miss those between them.
+
 ## Version codes
 
 An installed system compares numbers, not names. A version `x.y.z` gives
 
     x*1000000 + y*10000 + z*100 + n        n = 1 to 49 for a beta, 51 to 98 for a release candidate, 99 for the release
 
-So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. `versionCode` in `registry.toml` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
+So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. A trial has the number below that of the version that it tries. `versionCode` in `registry.toml` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
 
 ### Another version of an app
 

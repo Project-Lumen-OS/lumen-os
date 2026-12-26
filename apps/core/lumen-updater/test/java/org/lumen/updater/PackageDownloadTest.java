@@ -58,7 +58,7 @@ public final class PackageDownloadTest {
         final String want;
         final ReleaseServer s;
         final byte[] good;
-        int offline, verifies, offlineChecks;
+        int offline, completes, verifies, offlineChecks;
         /** How often it says that nobody has asked it to stop, and whether the user lets the bytes come. */
         int goesOn = Integer.MAX_VALUE;
         boolean wanted = true;
@@ -81,6 +81,9 @@ public final class PackageDownloadTest {
 
         @Override
         public void offline(long have, long total) { offline++; }
+
+        @Override
+        public void complete() { completes++; }
 
         @Override
         public boolean progress(long bytes, long total, long speed) { return wanted; }
@@ -110,6 +113,7 @@ public final class PackageDownloadTest {
         assertThat(tag).isEqualTo("\"v1\"");
         assertThat(h.slept).containsExactly(5_000L, 5_000L);
         assertWithMessage("the file is the right one").that(same(f, good)).isTrue();
+        assertWithMessage("says each time that all of it is there").that(h.completes).isEqualTo(2);
         assertWithMessage("looks at the whole file").that(h.verifies).isEqualTo(2);
         assertWithMessage("waits for the network").that(h.offline).isEqualTo(2);
     }

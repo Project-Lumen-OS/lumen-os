@@ -11,20 +11,8 @@ plugins {
     id("lumen.pitest")
 }
 
-val src = lumen.moduleDir.resolve("src")
-val api = lumen.core("lumen-module-api").resolve("src")
-val core = lumen.core("lumen-core").resolve("src")
-
-sourceSets.main {
-    java {
-        srcDirs(src, api, core)
-        include(listOf("Matrix", "Transfer", "Scale", "Words", "Feed", "Plot", "Waveform", "Vectorscope", "Fmt", "Card",
-            "Reads", "Brightness", "Scopes", "ScopeLoop").map { "org/lumen/scopes/$it.java" })
-        include("org/lumen/moduleapi/CoreProtocol.java", "org/lumen/moduleapi/CorePort.java")
-        // the feed's reduction on Core's side: the tests' frames go through it, as on a unit
-        include("org/lumen/core/FrameFeed.java")
-    }
-}
+// the feed's reduction on Core's side: the tests' frames go through it, as on a unit
+lumen.file("apps/core/lumen-core/src/org/lumen/core/FrameFeed.java")
 
 pitest {
     targetClasses = setOf("org.lumen.scopes.*")

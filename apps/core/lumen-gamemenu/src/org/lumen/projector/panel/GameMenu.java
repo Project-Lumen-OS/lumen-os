@@ -22,6 +22,7 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
+import org.lumen.projector.ui.Stay;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -171,7 +172,7 @@ public final class GameMenu {
                     Gravity.TOP | Gravity.START);
         }
 
-        @Override protected long autoHideMs() { return GmModel.autoHideMs(ctl.first); }
+        @Override protected Stay stay() { return ctl.first ? Stay.GAME_MENU_FIRST : Stay.GAME_MENU; }
 
         @Override protected boolean onBack() { return ctl.back(); }
 
@@ -382,7 +383,9 @@ public final class GameMenu {
             try {
                 PowerManager pm = app.getSystemService(PowerManager.class);
                 screen = pm == null || pm.isInteractive();
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+                // not known: the menu only skips its work on a dark projector
+            }
             if (!hdmiPort(port) || !screen) {
                 if (running) Log.i(TAG, "game mode left (no HDMI session or screen off)");
                 running = false;

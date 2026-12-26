@@ -76,7 +76,7 @@ final class LightOfTheAppTest {
         g.handBack(app);
         assertThat(g.lower(app, 100)).isFalse();
         assertThat(hal.calls).containsExactly("user", "dim 200").inOrder();
-        g.wake();
+        g.waking().run();
         assertThat(hal.calls).containsExactly("user", "dim 200", "back").inOrder();
     }
 

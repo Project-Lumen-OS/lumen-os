@@ -68,10 +68,10 @@ public enum Placement {
         return new Move(putMode, to, Boolean.FALSE);
     }
 
-    /** What the rear switch changes; {@code endsAuto}: this stock also ends the auto flip. */
-    public static Move rear(int putMode, boolean rear, boolean endsAuto) {
+    /** What the rear switch changes: the put mode alone (stock setRearProjection). */
+    public static Move rear(int putMode, boolean rear) {
         int to = rearPutMode(putMode, rear);
-        return to == putMode ? new Move(putMode, STAYS, null) : new Move(putMode, to, endsAuto ? Boolean.FALSE : null);
+        return new Move(putMode, to == putMode ? STAYS : to, null);
     }
 
     /** What one choice sends, the auto flip before the put mode. */
@@ -90,9 +90,6 @@ public enum Placement {
 
         /** The projector already stands so. */
         public boolean nothing() { return putMode == STAYS && autoFlip == null; }
-
-        /** The picture may turn over: the menu asks first. */
-        public boolean flips() { return putMode != STAYS || Boolean.TRUE.equals(autoFlip); }
 
         /** From the table to the ceiling: the stocks also switch the push-pull screen off. */
         public boolean toCeiling() { return putMode != STAYS && isCeiling(putMode) && !isCeiling(before); }

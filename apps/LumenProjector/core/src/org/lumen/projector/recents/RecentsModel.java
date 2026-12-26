@@ -170,17 +170,23 @@ final class RecentsModel {
                 ApplicationInfo ai = pm.getApplicationInfo(c.pkg, 0);
                 d = cap != 0 ? capped(pm, ai, ai.banner, cap) : null;
                 if (d == null) d = pm.getApplicationBanner(ai);
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+                // no banner of the app: the next way
+            }
         }
         if (d == null) {
             try {
                 Intent li = pm.getLeanbackLaunchIntentForPackage(c.pkg);
                 if (li != null && li.getComponent() != null) d = activityBanner(pm, li.getComponent(), cap);
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+                // no banner at all: the icon
+            }
         }
         c.banner = d;
         if (d == null) {
-            try { c.icon = pm.getApplicationIcon(c.pkg); } catch (Throwable ignored) { }
+            try { c.icon = pm.getApplicationIcon(c.pkg); } catch (Throwable ignored) {
+                // the app is gone: its card has its name only
+            }
         }
     }
 
@@ -230,7 +236,9 @@ final class RecentsModel {
         } finally {
             if (scaled != null && scaled != hw) scaled.recycle();
             if (hw != null) hw.recycle();
-            try { if (snap != null && snap.getHardwareBuffer() != null) snap.getHardwareBuffer().close(); } catch (Throwable ignored) { }
+            try { if (snap != null && snap.getHardwareBuffer() != null) snap.getHardwareBuffer().close(); } catch (Throwable ignored) {
+                // it is closed
+            }
         }
     }
 
@@ -242,10 +250,14 @@ final class RecentsModel {
             try {
                 ActivityInfo ai = pm.getActivityInfo(cn, 0);
                 d = capped(pm, ai.applicationInfo, ai.getBannerResource(), cap);
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+                // the banner in its full size, below
+            }
         }
         if (d == null) {
-            try { d = pm.getActivityBanner(cn); } catch (Throwable ignored) { }
+            try { d = pm.getActivityBanner(cn); } catch (Throwable ignored) {
+                // no banner of this activity
+            }
         }
         return d;
     }

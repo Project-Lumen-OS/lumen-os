@@ -3,6 +3,8 @@ package org.lumen.release.publish
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Duration
+import java.time.Instant
 import org.lumen.release.Refused
 import org.lumen.release.Wave
 import org.lumen.release.need
@@ -31,8 +33,8 @@ enum class Stage(val until: Step?) {
  * nobody. The same stage starts again when the computer with the keys has answered, and does what is left.
  */
 class Stages(private val wave: Wave, private val place: Path, private val commit: String, private val queue: (Path) -> Line, private val say: (String) -> Unit) {
-    /** What everybody may read about a stage, without a path and the name of a computer. [waits] says that only a signature is missing. */
-    class Report(val lines: List<String>, val done: Boolean, val waits: Boolean)
+    /** What everybody may read about a stage, without a path and the name of a computer. [waits] says that only signatures are missing, those of the [questions]. */
+    class Report(val lines: List<String>, val done: Boolean, val waits: Boolean, val questions: Map<String, String>)
 
     fun run(stage: Stage): Report {
         val until = requireNotNull(stage.until)
@@ -49,7 +51,17 @@ class Stages(private val wave: Wave, private val place: Path, private val commit
                 is Unsigned -> "waits for the signature (${stand.step?.word})"
                 else -> "stopped at ${stand.step?.word}, the reason is in the log"
             }
-        }, left.isEmpty(), left.isNotEmpty() && left.all { it is Unsigned })
+        }, left.isEmpty(), left.isNotEmpty() && left.all { it is Unsigned }, left.filterIsInstance<Unsigned>().flatMap { it.questions.entries }.associate { it.key to it.value })
+    }
+
+    companion object {
+        private val KEEP: Duration = Duration.ofDays(30)
+        private val WORD = Regex("[0-9]{1,19}\\.[0-9a-f]{40}")
+
+        /** Takes the work of releases away that nobody has started a stage of for [KEEP]: images that were never let go, and what is left of those that are out. Only folders with the word of images go. */
+        fun tidy(releases: Path, now: Instant = Instant.now()): List<String> = Files.list(releases).use { it.toList() }
+            .filter { WORD.matches("${it.fileName}") && Files.getLastModifiedTime(it.resolve("models.tsv").takeIf(Files::exists) ?: it).toInstant() < now - KEEP }
+            .map { old -> check(old.toFile().deleteRecursively()) { "$old cannot be taken away" }; "${old.fileName}" }
     }
 
     /** The models of these images with their versions. Each has to be the one that the table gives out next: one table decides, not two. */

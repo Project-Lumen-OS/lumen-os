@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -16,8 +15,10 @@ import org.lumen.projector.device.DeviceStateProvider;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.power.ScreenState;
 
 import java.util.Objects;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -199,12 +200,7 @@ public final class Battery {
         if (sApp != null || !Device.hasBattery()) return;
         final Context app = ctx.getApplicationContext();
         sApp = app;
-        try {
-            PowerManager pm = app.getSystemService(PowerManager.class);
-            sScreenOn = pm == null || pm.isInteractive();
-        } catch (Throwable t) {
-            Log.w(TAG, "isInteractive: " + t);
-        }
+        sScreenOn = !ScreenState.now(app).isOff();
         BroadcastReceiver r = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 try {
@@ -332,8 +328,7 @@ public final class Battery {
             if ((what & READ_ECO) != 0) s = s.withEco(readEco(g));
         }
         if ((what & READ_ECO) != 0) {
-            Integer light = null;
-            try { light = g.getLampLevel(); } catch (Throwable ignored) { }                  // 177
+            Integer light = ask(g::getLampLevel);                                            // 177
             Log.i(TAG, "power saving read: eco=" + s.eco + " light=" + (light == null ? "-" : light));
         }
         final State read = s;
@@ -412,17 +407,24 @@ public final class Battery {
         Hal.runDelayed((g, g2) -> poll(nt, g, g2), delayMs);
     }
 
+    /** One read of the vendor, null when it fails: that value is not known until the next read. */
+    private static <T> T ask(Callable<T> read) {
+        try {
+            return read.call();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** p6-hal. Never throws; a failed getter leaves its field unknown. */
     private static State read(Play6Gmpf g, Play6Gmpf2 g2) {
         int raw = readLevel(g);                                  // 240
-        Boolean adapter = null, full = null;
-        try { adapter = g.isAdapterPowered(); } catch (Throwable ignored) { }          // 238
-        try { full = g.isBatteryFull(); } catch (Throwable ignored) { }                // 239
+        Boolean adapter = ask(g::isAdapterPowered), full = ask(g::isBatteryFull);        // 238, 239
         Integer source = null, stand = null;
         if (g2.isIdentityOpen()) {                               // all or nothing
-            try { source = g2.getPowerSourceType(); } catch (Throwable ignored) { }    // IGmpf2 52
+            source = ask(g2::getPowerSourceType);                                      // IGmpf2 52
             if (source != null && source == SRC_STAND && BatteryNotices.isUp()) {
-                try { stand = g2.getStandBatteryLevel(); } catch (Throwable ignored) { } // IGmpf2 51
+                stand = ask(g2::getStandBatteryLevel);                                 // IGmpf2 51
             }
         }
         return new State(plausible(raw), raw, adapter, full, source, stand, readEco(g));

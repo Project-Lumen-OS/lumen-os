@@ -9,7 +9,6 @@ import android.media.AudioManager;
 import android.media.AudioPlaybackConfiguration;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
@@ -20,6 +19,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.hal.AudioPath;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
+import org.lumen.projector.power.ScreenState;
 
 import java.util.List;
 
@@ -127,8 +127,8 @@ public final class AiSoundEngine {
 
     // "lumen-aisound" thread only
     private static String sFgPkg;
-    private static long sFgSince;           // wall clock (UsageEvents timestamps)
-    private static long sLastEventTs;
+    private static long sFgSince;           // elapsedRealtime
+    private static long sLastEventTs;       // wall clock (UsageEvents timestamps)
     private static long sLastSendAt = -MIN_GAP_MS;   // elapsedRealtime
     private static long sBlockedUntil;
     private static boolean sInFlight;
@@ -151,12 +151,7 @@ public final class AiSoundEngine {
             sH = new Handler(t.getLooper());
             sLast = persisted(sApp);
             sConfirmed = false;                                 // vendor boot restore ignores our property
-            try {
-                PowerManager pm = sApp.getSystemService(PowerManager.class);
-                if (pm != null) sScreenOn = pm.isInteractive();
-            } catch (Throwable e) {
-                Log.w(TAG, "isInteractive: " + e);
-            }
+            sScreenOn = !ScreenState.now(sApp).isOff();
             AudioManager am = sApp.getSystemService(AudioManager.class);
             if (am != null) {
                 sH.post(() -> {
@@ -293,6 +288,7 @@ public final class AiSoundEngine {
         UsageStatsManager usm = sApp.getSystemService(UsageStatsManager.class);
         if (usm == null) return;
         long now = System.currentTimeMillis();
+        if (sLastEventTs > now) sLastEventTs = 0;           // the wall clock was set back: Android moved its events too
         long begin = sLastEventTs > 0 ? sLastEventTs - 1 : now - FIRST_LOOKBACK_MS;
         UsageEvents ev = usm.queryEvents(begin, now);
         if (ev == null) return;
@@ -310,7 +306,7 @@ public final class AiSoundEngine {
         }
         if (pkg != null && !pkg.equals(sFgPkg)) {
             sFgPkg = pkg;
-            sFgSince = ts;
+            sFgSince = SystemClock.elapsedRealtime() - Math.max(0, now - ts);
             sLoggedPostpone = null;
             Log.i(TAG, "foreground " + pkg);
         }
@@ -321,8 +317,7 @@ public final class AiSoundEngine {
         if (!sAiMode || !sScreenOn || sInFlight) return;
         String pkg = sFgPkg;
         if (pkg == null) return;
-        long wall = System.currentTimeMillis();
-        if (wall - sFgSince < STABLE_MS) return;
+        if (SystemClock.elapsedRealtime() - sFgSince < STABLE_MS) return;
         SoundEffect cat = sSounds.of(pkg);
         String guardPkg = pkg;
         if (cat == null) {                                  // launcher / unknown: AirPlay audio in the background?
@@ -401,7 +396,7 @@ public final class AiSoundEngine {
         SoundEffect cat = sLast;
         String pkg = sFgPkg;
         try {
-            if (pkg != null && System.currentTimeMillis() - sFgSince >= STABLE_MS) {
+            if (pkg != null && SystemClock.elapsedRealtime() - sFgSince >= STABLE_MS) {
                 SoundEffect fg = sSounds.of(pkg);
                 String guardPkg = pkg;
                 if (fg == null) {
@@ -506,12 +501,8 @@ public final class AiSoundEngine {
     }
 
     private static SoundEffect persisted(Context app) {
-        try {
-            SoundEffect s = SoundEffect.fromWire(prefs(app).getInt(KEY_LAST, -1));
-            if (s == SoundEffect.MOVIE || s == SoundEffect.MUSIC
-                    || s == SoundEffect.SPORTS || s == SoundEffect.KARAOKE) return s;
-        } catch (Throwable ignored) { }
-        return null;
+        SoundEffect s = SoundEffect.fromWire(prefs(app).getInt(KEY_LAST, -1));
+        return s == SoundEffect.MOVIE || s == SoundEffect.MUSIC || s == SoundEffect.SPORTS || s == SoundEffect.KARAOKE ? s : null;
     }
 
     private static SharedPreferences prefs(Context app) {

@@ -102,6 +102,19 @@ class PublicSourceTest {
         assertThat(said[0]).contains("its author is neither")
         assertThat(said.toString()).doesNotContain("stranger")
         assertThat(refusal { push.push(listOf("no line")) }).contains("no line of a push")
+
+        // Without a list of this person: an address that nobody has seen there is refused, and one that has a commit there goes on, whoever sends it.
+        val bare = PublicSource(repo, PublicText.read(emptyList()))
+        fun send(ours: String, theirs: String, to: String = "") = bare.push(listOf("refs/heads/x $ours refs/heads/x $theirs"), to)
+        mail = "person@somewhere" + ".org"
+        val sixth = commit("Six", "f.txt", "x\n")
+        assertThat(send(first, none).filter { "its author is neither" in it }).hasSize(1)
+        assertThat(send(sixth, fifth)).isEmpty()
+        assertThat(send(sixth, none, "fork").toString()).contains("its author is neither")
+        // A new branch: what the remote has is known by its branches here.
+        git("update-ref", "refs/remotes/fork/main", first)
+        assertThat(send(sixth, none, "fork").single { "its author" in it }).contains(fifth.take(12))
+        assertThat(send(sixth, none, "other").count { "its author" in it }).isGreaterThan(1)
     }
     private var mail = "person@somewhere" + ".org"
     private val lists = Files.readAllLines(Checkout.root.resolve("image-plan/policy/device_files.tsv")).filter { it.startsWith("list\t") }.map { it.split('\t')[1] }

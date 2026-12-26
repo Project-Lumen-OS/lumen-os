@@ -61,6 +61,7 @@ android/media/audiopolicy/AudioVolumeGroup
 android/media/tv/TvContract
 android/media/tv/TvInputHardwareInfo
 android/media/tv/TvInputInfo$Builder
+android/media/tv/TvInputInfo$TvInputSettings
 android/media/tv/TvInputInfo
 android/media/tv/TvInputManager$Hardware
 android/media/tv/TvInputManager$HardwareCallback

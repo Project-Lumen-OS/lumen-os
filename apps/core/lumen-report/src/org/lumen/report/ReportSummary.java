@@ -31,13 +31,14 @@ import java.util.TimeZone;
 final class ReportSummary {
     private ReportSummary() {}
 
-    static String text(Context c, ReportDraft r, ReportKind kind, List<Incident> incidents, String bluetooth, long now) {
+    static String text(Context c, ReportDraft r, ReportKind kind, String note, List<Incident> incidents, String bluetooth, long now) {
         StringBuilder sb = new StringBuilder(4096);
         SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
         utc.setTimeZone(TimeZone.getTimeZone("UTC"));
         int off = TimeZone.getDefault().getOffset(now) / 60_000;
         sb.append("Lumen OS problem report (format 2)\n");
         line(sb, "kind", kind.wire);
+        if (!note.isEmpty()) line(sb, "what happened", note.replaceAll("\\s+", " "));
         line(sb, "created", utc.format(new Date(now)) + String.format(Locale.US, " (local time is UTC%s%02d:%02d)",
                 off < 0 ? "-" : "+", Math.abs(off) / 60, Math.abs(off) % 60));
         for (Incident i : incidents) {
@@ -57,6 +58,10 @@ final class ReportSummary {
         line(sb, "uptime", duration(SystemClock.elapsedRealtime()) + " (awake " + duration(SystemClock.uptimeMillis()) + ")");
         line(sb, "boot reason", "sys.boot.reason=" + prop("sys.boot.reason") + " ro.boot.bootreason="
                 + prop("ro.boot.bootreason") + " persist.sys.boot.reason=" + prop("persist.sys.boot.reason"));
+        int[] cuts = ReportPrefs.powerCuts(c);
+        if (cuts[0] + cuts[1] > 0) {
+            line(sb, "power cuts", cuts[0] + " with the picture on, " + cuts[1] + " asleep, the last one " + utc.format(new Date(ReportPrefs.lastPowerCut(c))));
+        }
         line(sb, "lumen apps", lumenApps(c));
         line(sb, "language", Locale.getDefault().toLanguageTag());
         memory(c, sb);

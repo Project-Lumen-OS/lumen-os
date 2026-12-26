@@ -6,10 +6,10 @@ no XGIMI code calls it, no XGIMI code is called from it. Facts and the plan of e
 `devices/kd11cn/README.md` (section "Features of stock").
 
 - `shark/SharkCall`: the allow list, one row per stock call by its client and method name (hippo's `SharkClient`),
-  with the function id and wire of `vendors/jmgo/hal-tables/shark/functions.tsv`; module 0 and an empty key as stock.
+  with the function id and wire of `vendors/jmgo/hal-tables/shark/functions.tsv`; module 0 as stock.
 - `shark/SharkWire`: the HIDL transaction codes Lumen sends (`vendors/jmgo/hal-tables/shark/transactions.tsv`, read
   from the stock proxy library).
-- `shark/Shark`: the interface (`put`, `get`), a call only on its own wire; `shark/SharkHidl` the Android transport
+- `shark/Shark`: the interface (`put`, `get`, `getArray`), a call only on its own wire; `shark/SharkHidl` the Android transport
   (two-way, never on the main thread, one INFO line per call under `LumenJmgoShark`).
 - `power/DlpPower`: the DLP light at Android sleep and wake, call for call as stock 1.1.52.6 (services.jar
   `JmgoPowerManager`, hippo `PowerPolicy` and `DlpDisplayPolicy`): before Android sleeps the kernel wake flag 0, the
@@ -18,6 +18,8 @@ no XGIMI code calls it, no XGIMI code is called from it. Facts and the plan of e
   the stock's "Turn off screen": light, then actuator, while Android goes on.
 - `light/DlpBrightness`: the light level over the table of the model (`LightTable`, `devices/<code>/hal/light.tsv`). It
   never goes above the light of the first look of the boot: the stock's guards against heat do not run under Lumen.
+- `heat/DlpHeat`: the temperatures of the lasers and of the lens over the table of the model (`HeatTable`, `hal/heat.tsv` of its line), read only: the
+  voltage of a thermistor and the stock's formula for it.
 - `picture/DlpFlip`: the projection mode, with the picture frozen while it turns.
 
 Not a source of values of its own: every id, value, delay and retry count is the stock one, named with its stock

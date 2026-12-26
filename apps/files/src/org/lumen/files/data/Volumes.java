@@ -65,7 +65,8 @@ public final class Volumes {
             StatFs s = new StatFs(root.getPath());
             total = s.getTotalBytes();
             free = s.getAvailableBytes();
-        } catch (IllegalArgumentException ignored) {
+        } catch (IllegalArgumentException e) {
+            // pulled out meanwhile: shown without its size
         }
         return new Place(k, label, root.getAbsolutePath(), total, free);
     }

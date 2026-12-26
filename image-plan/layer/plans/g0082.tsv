@@ -1,11 +1,11 @@
 layer-plan	2
 model	g0082
 recipe	z9x
-base	arm64	ead543d71ea27ab82e9ba4e06b12ad5bc50817b9ebc5b9bb38e6356cc7b57670	ab9d44c1b37be08b8743dff84e8e40548aaeb568b382a3efd7e7090e9fa89142
+base	arm64	770a1ff4f03c46318e263a1781db749fe419b9627d4b59e81b228c06a286e113	8aa4ae3e96cfd712412e98147d92680044c6c6f1a10674fdecc1ee7a5f45d5a5
 flag	pub
 word.AB_OTA	boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
 word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
-word.INCREMENTAL	eng.root.20261225.123840.lumen10
+word.INCREMENTAL	eng.root.20261226.154046.lumen10
 word.MANIFEST	{MANIFEST_BASE}/update-public-nogms.json
 word.MANIFEST_BASE	https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x
 word.MODEL	G0082
@@ -16,7 +16,7 @@ mark	# ---- XGIMI Z9X (G0082): devices/g0082/image/z9x_prop.txt (the stock model
 uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 tag	z9x-{v}
 epoch	{bidepoch}
-budget	2500000000
+budget	1460000000
 operation	by	path	source	value	mode	uid	gid	label
 check	model-props	.	devices/g0082/image/lumen_model_props.tsv,devices/g0082/image/z9x_model_prop_dapeng.txt,devices/g0082/image/lumen_model_props.rc	-	-	-	-	-
 remove	-	.	platform/image/debloat.tsv	-	-	-	-	-
@@ -32,6 +32,9 @@ file	-	etc/init/lumen_device_config.rc	platform/image/lumen_device_config.rc	-	0
 file	-	etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_report.rc	apps/core/lumen-report/image/lumen_report.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_report.sh	apps/core/lumen-report/image/lumen_report.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_logkeep.sh	apps/core/lumen-report/image/lumen_logkeep.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_halt.sh	apps/core/lumen-report/image/lumen_halt.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_scrub.sh	apps/core/lumen-report/image/lumen_scrub.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_migrate.rc	platform/image/lumen_migrate.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_migrate.sh	platform/image/lumen_migrate.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/legacy_names.tsv	platform/image/lumen_legacy_names.tsv	-	0644	0	0	u:object_r:system_file:s0
@@ -48,10 +51,12 @@ directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:
 file	-	etc/init/xgimi_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_blobs_stock.sh	release/ota/image/lumen_blobs_stock.sh	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen/gapps	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_gapps_rights.sh	release/ota/image/lumen_gapps_rights.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps_allow.txt	release/ota/image/gapps_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_swappiness.rc	platform/image/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -116,20 +121,21 @@ edit	props-edits	build.prop	devices/g0082/image/z9x_prop.txt	-	-	-	-	-
 edit	props-edits	product/etc/build.prop	devices/g0082/image/z9x_prop.txt	-	-	-	-	-
 edit	props-vendor	product/etc/build.prop	vendors/xgimi/image/vendor_log_prop.txt	-	-	-	-	-
 edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/image/stats_apps_prop.txt	-	-	-	-	-
-edit	props-word	product/etc/build.prop	-	INCREMENTAL=eng.root.20261225.123840.lumen10	-	-	-	-
+edit	props-word	product/etc/build.prop	-	INCREMENTAL=eng.root.20261226.154046.lumen10	-	-	-	-
 edit	props-word	product/etc/build.prop	-	MANIFEST=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json	-	-	-	-
 edit	props-word	product/etc/build.prop	-	AB_OTA=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig	-	-	-	-
 edit	props-word	product/etc/build.prop	-	BUILDID=lumen-{v}-{bid}np	-	-	-	-
 file	-	etc/init/lumen_first_boot.rc	devices/g0082/image/first_boot.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_trapezoid.rc	devices/g0082/image/lumen_trapezoid.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_diag.rc	devices/g0082/image/lumen_diag.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/xgimi/lumen_diag.sh	devices/g0082/image/lumen_diag.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_dsu_install.rc	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_dsu_install.sh	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/security/otacerts.zip	made/devices/g0082/image/otacerts.zip	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_ota_hal.sh	release/ota/image/lumen_ota_hal.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_ota_escape.sh	release/ota/image/lumen_ota_escape.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_ota_finish.sh	release/ota/image/lumen_ota_finish.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/ota_gate.conf	devices/g0082/image/ota_gate.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-updater.xml	release/ota/image/lumen-updater-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0

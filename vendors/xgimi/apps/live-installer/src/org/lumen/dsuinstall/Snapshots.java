@@ -40,6 +40,8 @@ public final class Snapshots {
      */
     static final String[] UPDATE_FILES = updateFiles();
     static final String COW_GROUP = UpdateState.COW_GROUP, COW = UpdateState.COW;
+    /** what a compressed update writes beside its state while it is prepared (CreateUpdateSnapshots, for snapuserd) */
+    static final String OLD_TABLE = DIR + "/old-partition-metadata";
 
     private static String[] updateFiles() {
         String[] r = new String[UpdateState.MARKERS.length + 1];
@@ -65,6 +67,12 @@ public final class Snapshots {
 
         /** an update applied and not finished: reboot pending, merging, merge to finish or retry */
         boolean pending() { return bootIndicator || UpdateState.pending(state) || !busy.isEmpty() || Misc.mergeInUse(hal); }
+
+        /**
+         * An update that was begun and never applied: libsnapshot writes this state before the first byte and leaves it only when the last one
+         * is there. A download that stopped, a projector that was restarted meanwhile. The next update cancels it (TryCancelUpdate).
+         */
+        boolean begun() { return state == UpdateState.INITIATED && !pending(); }
 
         String stateName() { return UpdateState.name(state); }
 
@@ -131,25 +139,19 @@ public final class Snapshots {
      * those partitions named as free (UnmapAndDeleteCowPartition, after unmapping each one) and writes only the target
      * slot's table. The running table keeps naming them, as on stock after any update started.
      *
-     * <p>Returns null when every condition holds, else why not (the install then refuses as before). Conditions: the
-     * state file absent, empty, None or MergeCompleted ({@link UpdateState#finished}); none of the {@link #UPDATE_FILES}; no file in snapshots/; for each COW
+     * <p>Returns null when every condition holds, else why not (the install then refuses as before). Conditions: no
+     * update in use ({@link #doubt}); for each COW
      * partition no snapshot device ({@link UpdateState#SNAPSHOT_DM}); every -cow name in group "cow" and only -cow names there;
      * each one {@code <p><running suffix>-cow} of a {@code <p><running suffix>} of the table with extents; its extents
      * apart from every other partition of the running table; both copies of the running table equal; its mapped
      * device held by nothing and mounted nowhere (the install then removes it like libsnapshot's
      * DeleteDeviceIfExists, and uses its space only if that worked).
      */
-    static String clearable(Device d, Update u, Lp.Metadata running, Lp.Metadata runningBackup, String suffix) throws java.io.IOException {
+    static String clearable(Device d, Update u, Lp.Metadata running, Lp.Metadata runningBackup, String suffix, String target) throws IOException {
         List<Lp.Partition> cow = cowOf(running);
         if (cow.isEmpty()) return "no COW partitions";
-        if (!d.exists(DIR)) return DIR + " is missing, although an update ran";
-        List<String> ota = d.list(DIR);
-        if (!UpdateState.finished(u.state))
-            return "the update state is " + u.stateName() + (u.stateWhy.isEmpty() ? "" : " (" + u.stateWhy + ")") + ", not none or merge-completed";
-        for (String f : UPDATE_FILES)
-            if (d.exists(f) || ota.contains(f.substring(DIR.length() + 1))) return f + " is still there (a stock clean-up did not finish)";
-        List<String> snaps = d.list(SNAPSHOTS);
-        if (!snaps.isEmpty()) return "snapshot status files are still there: " + String.join(", ", snaps);
+        String doubt = doubt(d, u, target);
+        if (doubt != null) return doubt;
         if (runningBackup == null || !running.sha256.equals(runningBackup.sha256)) return "the two copies of the running table differ";
         Lp.Group cg = null;
         for (Lp.Group g : running.groups) if (COW_GROUP.equals(g.name)) cg = g;
@@ -184,9 +186,53 @@ public final class Snapshots {
     }
 
     /**
-     * The COW partitions (group "cow", -cow names) of the target slot's old table, both copies, that no device maps:
-     * leftovers of an earlier update into that slot. Asked only once {@link #clearable} proved that no update is in
-     * use, so none of them is either; a mapped one is left out (its space stays taken).
+     * Whether no update of the stock is in use, by what libsnapshot keeps in /metadata/ota: null = none is, else what speaks against it.
+     * Either the last one is finished or was cancelled (the state file absent, empty, None or MergeCompleted,
+     * {@link UpdateState#finished}, none of the {@link #UPDATE_FILES} and no file in snapshots/), or one was only begun for the slot
+     * {@code target} ({@link Update#begun}). That one has status files of partitions of its slot, none of them on a device, and the
+     * {@link #OLD_TABLE} of a compressed update, which {@link #ending} names.
+     */
+    static String doubt(Device d, Update u, String target) throws IOException {
+        if (!d.exists(DIR)) return DIR + " is missing, although an update ran";
+        List<String> ota = d.list(DIR);
+        if (!u.begun() && !UpdateState.finished(u.state))
+            return "the update state is " + u.stateName() + (u.stateWhy.isEmpty() ? "" : " (" + u.stateWhy + ")") + ", not none or merge-completed";
+        for (String f : UPDATE_FILES)
+            if ((d.exists(f) || ota.contains(f.substring(DIR.length() + 1))) && !(u.begun() && f.equals(OLD_TABLE)))
+                return f + " is still there (a stock clean-up did not finish)";
+        List<String> snaps = d.list(SNAPSHOTS);
+        if (!u.begun()) return snaps.isEmpty() ? null : "snapshot status files are still there: " + String.join(", ", snaps);
+        for (String n : snaps) {
+            if (!n.endsWith(target)) return "the update that was begun has a snapshot of " + n + ", which is not of slot " + target.substring(1);
+            for (String dm : UpdateState.SNAPSHOT_DM) if (d.exists(d.mapper(n + dm))) return d.mapper(n + dm) + " of the update that was begun is there";
+        }
+        return null;
+    }
+
+    /**
+     * The files that end an update that was only begun, in the order of libsnapshot (RemoveAllUpdateState): the status file of each
+     * snapshot, the {@link #OLD_TABLE}, and the state at last, so that a cut leaves an update that is still to be cancelled. Empty without one.
+     */
+    static List<String> ending(Device d, Update u) throws IOException {
+        List<String> r = new ArrayList<>();
+        if (!u.begun()) return r;
+        for (String n : d.list(SNAPSHOTS)) r.add(SNAPSHOTS + n);
+        if (d.exists(OLD_TABLE)) r.add(OLD_TABLE);
+        r.add(STATE);
+        return r;
+    }
+
+    /** Whether {@link #ending} can name this path: the state, the old table, or a status file right in snapshots/. */
+    static boolean endable(String path) {
+        return path.equals(STATE) || path.equals(OLD_TABLE) || path.startsWith(SNAPSHOTS) && path.length() > SNAPSHOTS.length()
+                && path.indexOf('/', SNAPSHOTS.length()) < 0 && !path.endsWith("/..");
+    }
+
+    /**
+     * The COW partitions (group "cow", -cow names) of the target slot's old table, both copies, that no device maps: of an earlier update
+     * into that slot, or of one that was begun and never applied. An update writes this table before its first byte, with every free
+     * byte of super given to them, and neither its end nor its cancel takes them out: Android makes the table of the slot anew from the running one
+     * and never reads this one. Asked only once {@link #doubt} found no update in use; a mapped one is left out (its space stays taken).
      */
     static java.util.Set<String> staleOld(Device d, Lp.Metadata... copies) {
         java.util.Set<String> r = new java.util.TreeSet<>();

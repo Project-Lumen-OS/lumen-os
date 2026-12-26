@@ -9,10 +9,13 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 
+import org.lumen.system.HomeApp;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -70,6 +73,8 @@ public final class Bridge {
         return t;
     });
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** The states that a step asks for once or twice a second, while the projector app still owes the last answer. */
+    private static final Set<String> OWED = ConcurrentHashMap.newKeySet();
 
     private Bridge() {}
 
@@ -122,8 +127,17 @@ public final class Bridge {
         return r;
     }
 
-    /** Async call; the callback runs on the main thread exactly once (result or timeout). */
+    private static boolean polled(String method) { return M_HAL_STATE.equals(method) || M_REMOTE_STATE.equals(method); }
+
+    /**
+     * Async call; the callback runs on the main thread exactly once (result or timeout). A state that is polled is not asked for again while
+     * the last answer is owed ("waits"): each question would hold one more thread here and in a projector app that hangs.
+     */
     public static void call(Context c, String method, String arg, Bundle extras, long timeoutMs, Callback cb) {
+        if (polled(method) && !OWED.add(method)) {
+            MAIN.post(() -> { if (cb != null) cb.onResult(fail("waits")); });
+            return;
+        }
         final long t0 = SystemClock.elapsedRealtime();
         final AtomicBoolean done = new AtomicBoolean();
         final Runnable timeout = () -> {
@@ -136,6 +150,7 @@ public final class Bridge {
         MAIN.postDelayed(timeout, timeoutMs);
         POOL.execute(() -> {
             Bundle r = doCall(c, method, arg, extras);
+            OWED.remove(method);
             MAIN.post(() -> {
                 if (done.compareAndSet(false, true)) {
                     MAIN.removeCallbacks(timeout);
@@ -148,8 +163,7 @@ public final class Bridge {
 
     private static void log(String method, Bundle r, long t0) {
         // the 2 Hz / 1 Hz state polls would flood the log; log them only when they fail
-        boolean poll = M_HAL_STATE.equals(method) || M_REMOTE_STATE.equals(method);
-        if (poll && ok(r)) return;
+        if (polled(method) && ok(r)) return;
         L.i("bridge " + method + " -> " + (ok(r) ? "ok" : err(r)) + " "
                 + (SystemClock.elapsedRealtime() - t0) + "ms");
     }
@@ -204,13 +218,10 @@ public final class Bridge {
         return callSync(c, M_SET_DEVICE_NAME, null, e, TIMEOUT_MS);
     }
 
-    /** target = z9x | classic. Reply: ok, holder. */
-    public static Bundle setLauncherSync(Context c, String target) {
-        if (!SetupState.LAUNCHER_LUMEN.equals(target) && !SetupState.LAUNCHER_CLASSIC.equals(target)) {
-            return fail("denied");
-        }
+    /** Reply: ok, and the holder of Android's HOME role; ok without a holder: the projector app is still at it. */
+    public static Bundle setLauncherSync(Context c, HomeApp target) {
         Bundle e = new Bundle();
-        e.putString("target", target);
+        e.putString("target", target.id);
         return callSync(c, M_SET_LAUNCHER, null, e, LAUNCHER_TIMEOUT_MS);
     }
 }

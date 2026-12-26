@@ -22,7 +22,7 @@ is refused at its load (-ENOENT, the loader rolls back).
 |---|---|---|
 | k192 (arm64 5.15.192) | X50 Ultra, Ultra Max, TITAN, RS30 (all), MIRA, AURA | 17: X50 1.2.54 1.2.64 1.2.66 1.3.38, TITAN 1.2.54 1.2.99 1.3.38 1.3.44, G0155 1.1.42, G0155/G0169/G0171 1.1.66 1.1.78 1.2.11, G0170 1.2.5, RS30 1.1.47 1.2.27, MIRA 1.3.1 1.4.3 |
 | k167 (arm64 5.15.167) | Z9X, RS 20, T10 | 7: Z9X 6.15.19 .58 .62, RS 20 1.6.50 1.6.52 1.6.55, T10 1.6.3 |
-| k189 (arm32 5.15.189) | Z9X HB | 2: 6.16.24, 6.17.12 |
+| k189 (arm32 5.15.189) | Z9X HB | 2: 6.16.24, 6.17.12 (6.17.18 has the kernel of 6.17.12: the same banner, the same 122 modules) |
 | k419 (arm32 4.19.116) | Play 6 | 2: 1.7.116, 1.8.127 |
 JMGO KD11CN (k192 ABI) has no kernel row and gets no hub (that is a decision of its own).
 

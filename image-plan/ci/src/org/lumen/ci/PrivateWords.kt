@@ -76,11 +76,11 @@ internal fun privateWords(text: String, allowed: (String, String) -> Boolean = {
 /** The name of this computer, if nobody would write it by chance. Whoever builds here would otherwise find it in no pattern. */
 private fun ownName(name: String): Regex? = name.trim().takeIf { it.length > 7 && '-' in it && it.any(Char::isDigit) }?.let { Regex("(?<![\\w-])${Regex.escape(it)}(?![\\w-])") }
 
-/** [root] is the whole repository. The sources of other projects below `apps/third_party` are not ours to judge. */
+/** [root] is the whole repository. */
 internal fun privateFiles(root: Path, host: String, known: Set<Known>, guarded: PrivateNames?): List<String> {
     val own = ownName(host)
     val used = ConcurrentHashMap.newKeySet<Known>()
-    val names = sourcesOf(root).filter { it != ".git" && !it.startsWith("apps/third_party/") } // .git: a file in a second work tree, with the place of the first one
+    val names = sourcesOf(root).filter { it != ".git" } // .git: a file in a second work tree, with the place of the first one
     val found = names.parallelStream().flatMap { name ->
         val raw = Files.readAllBytes(root.resolve(name))
         val text = (if (name.endsWith(".gz")) GZIPInputStream(ByteArrayInputStream(raw)).use { it.readBytes() } else raw).toString(Charsets.ISO_8859_1)

@@ -6,4 +6,5 @@
     <string name="launcher_confirm_lumen">Lumen Home wird aktiviert und der klassische Startbildschirm deaktiviert. Hier lässt sich jederzeit zurückwechseln.</string>
     <string name="launcher_switch_failed">Startbildschirm konnte nicht gewechselt werden</string>
     <string name="search_unavailable">Suche ist nicht verfügbar</string>
+    <string name="toast_app_not_started">Die App konnte nicht gestartet werden</string>
 </resources>

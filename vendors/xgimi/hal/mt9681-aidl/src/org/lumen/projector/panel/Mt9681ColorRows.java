@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import org.lumen.aipq.AutoSwitch;
 import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
@@ -77,12 +78,12 @@ final class Mt9681ColorRows extends Mt9681Rows {
             read(b, x -> {
                 x.hideIf(FeatureId.PICTURE_HDR, !ColorSequences.hdrPageShown(c.hdrType()));
                 int mode = page.pictureMode();
-                if (has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) x.options(FeatureId.PICTURE_HDR_SCREEN_SIZE, tokens(ColorSequences.hdrSizes(mode)));
+                if (has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) x.options(FeatureId.PICTURE_HDR_SCREEN_SIZE, tokens(ColorSequences.SCREEN.sizes(mode)));
                 int[] s = c.screen();
                 if (s == null) return;
-                if (has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) x.put(FeatureId.PICTURE_HDR_SCREEN_SIZE, token(ColorSequences.HDR_SIZES, s[1]));
+                if (has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) x.put(FeatureId.PICTURE_HDR_SCREEN_SIZE, ColorSequences.SCREEN.isSize(s[1]) ? String.valueOf(s[1]) : null);
                 if (has(FeatureId.PICTURE_HDR_SCREEN_GAIN)) {
-                    x.put(FeatureId.PICTURE_HDR_SCREEN_GAIN, ColorSequences.hdrGainAllowed(mode) ? gainToken(s[0])
+                    x.put(FeatureId.PICTURE_HDR_SCREEN_GAIN, HdrScreen.gainAllowed(mode) ? gainToken(s[0])
                             : String.valueOf(DolbyScreen.GAIN_DEFAULT));
                 }
             });
@@ -143,17 +144,17 @@ final class Mt9681ColorRows extends Mt9681Rows {
             }
             case PICTURE_HDR_SCREEN_SIZE: {
                 int size = Integer.parseInt(value.trim());
-                if (!ColorSequences.contains(ColorSequences.HDR_SIZES, size)) throw new IllegalArgumentException("screen size " + value);
+                if (!ColorSequences.SCREEN.isSize(size)) throw new IllegalArgumentException("screen size " + value);
                 if (!ColorSequences.hdrPageShown(c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
-                if (!ColorSequences.contains(ColorSequences.hdrSizes(page.pictureMode()), size)) return Result.refused(R_UNAVAILABLE, readNow());
-                return check(ColorSequences.screenSizeSet(c, size) == size);
+                if (!ColorSequences.contains(ColorSequences.SCREEN.sizes(page.pictureMode()), size)) return Result.refused(R_UNAVAILABLE, readNow());
+                return check(ColorSequences.SCREEN.size(c, size) == size);
             }
             case PICTURE_HDR_SCREEN_GAIN: {
                 int gain = Integer.parseInt(value.trim());
                 if (!DolbyScreen.isGain(gain)) throw new IllegalArgumentException("screen gain " + value);
                 if (!ColorSequences.hdrPageShown(c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
-                if (!ColorSequences.hdrGainAllowed(page.pictureMode())) return Result.refused(R_IMAX_GAIN, readNow());
-                return check(ColorSequences.screenGainSet(c, gain) == gain);
+                if (!HdrScreen.gainAllowed(page.pictureMode())) return Result.refused(R_IMAX_GAIN, readNow());
+                return check(ColorSequences.SCREEN.gain(c, gain) == gain);
             }
             case PICTURE_DV_SCREEN_SIZE: {
                 int size = Integer.parseInt(value.trim());
@@ -210,11 +211,6 @@ final class Mt9681ColorRows extends Mt9681Rows {
         int v = Integer.parseInt(value.trim());
         if (!ColorSequences.inRange(v)) throw new IllegalArgumentException("value " + value);
         return v;
-    }
-
-    /** The option token of a read value that is one of {@code list}, else null (the row marks none). */
-    private static String token(int[] list, int v) {
-        return ColorSequences.contains(list, v) ? String.valueOf(v) : null;
     }
 
     private static String gainToken(int v) {

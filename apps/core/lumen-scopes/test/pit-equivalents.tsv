@@ -4,7 +4,7 @@
 # ./gradlew :lumen-scopes:pitCheck: every survivor must
 # be a row here, every row must still be a survivor (a row that a code change moved or a new test killed is stale).
 class	method	line	index	description	reason
-ScopeLoop	event	92	32	changed conditional boundary	eq == 0 cannot happen once the value starts with PACKAGE/: a package name has no '=', so the first '=' lies after the prefix and eq > 0
+ScopeLoop	event	82	32	changed conditional boundary	eq == 0 cannot happen once the value starts with PACKAGE/: a package name has no '=', so the first '=' lies after the prefix and eq > 0
 Brightness	bar	31	6	changed conditional boundary	at nits == LOW (0.1) both return bar 0: log10(0.1) as a double is -1 or one ulp from it, so (log10 + 1) * 20 floors to 0 or -1, clamped to 0
 Brightness	lines	95	177	changed conditional boundary	the lines' priorities are distinct constants, one line each (the frame line is the refusal or the stats, never both), so two entries never tie
 Waveform	luma	70	90	Replaced integer subtraction with addition	the grid line then ends at p.w + 1 instead of p.w - 1: its only extra dot (x = p.w, the dots step by 2 from 0) lies outside the plot and dot() drops it

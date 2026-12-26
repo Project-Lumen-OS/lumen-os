@@ -6,7 +6,8 @@
 # unit refuses it against its own image Core (Access.checkCore), and CoreUpdateTest keeps these rows equal to the
 # finished manifests of the projector apps (one that asks for a new permission turns it red: add the row, and the Core builds
 # that need it name that image as min_os).
-#   family KEY MODEL...           the models whose image carries this recipe's Core
+#   family KEY MODEL...           the models whose image carries this recipe's Core: every one with the vendor interface
+#                                 of the row, written by ./gradlew :image-plan:modelTables -PmodelTablesWrite=true
 #   perm KEY PERMISSION           one uses-permission of that Core
 family	core	g0063	g0067	g0070	g0077	g0078	g0079	g0082	g0086	g0087	g0088	g0089
 perm	core	android.permission.ACCESS_NETWORK_STATE
@@ -144,7 +145,7 @@ perm	g0058	org.lumen.permission.MODULE_HOST
 perm	g0058	org.lumen.projector.permission.SETUP_BRIDGE
 perm	g0058	org.lumen.projector.permission.STANDBY_STATE
 perm	g0058	org.lumen.tvinput.permission.HDMI_STATE
-family	g0130	g0130
+family	g0130	g0130	g0147
 perm	g0130	android.permission.ACCESS_NETWORK_STATE
 perm	g0130	android.permission.ACCESS_WIFI_STATE
 perm	g0130	android.permission.BLUETOOTH

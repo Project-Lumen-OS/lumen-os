@@ -93,8 +93,6 @@ final class MenuLayout {
     static final int SIDE_X = CARD_X + CARD_W + 24, SIDE_W = 600, SIDE_H = SCREEN_H - 2 * MARGIN, SIDE_PAD_H = 32,
             SIDE_PAD_TOP = 30, SIDE_PAD_BOTTOM = 28, SIDE_RADIUS = 44;
     static final long FOCUS_MS = 300;
-    /** Remote brightness bar: hides 2.5 s after the last key. */
-    static final long BAR_HIDE_MS = 2_500;
 
     static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
     static final String OFF = "off";

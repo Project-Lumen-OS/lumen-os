@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.ToLongFunction;
 
 /**
  * The app's download of the Google services package (the MindTheGapps zip named by the image's own allow-list,
@@ -38,9 +39,22 @@ public final class Fetch {
     }
 
     /** results of {@link #get} besides null (= ready) */
-    public static final String CANCELLED = "cancelled", BAD = "bad", NET = "net";
+    public static final String CANCELLED = "cancelled", BAD = "bad", NET = "net", SPACE = "space";
     /** why a download to a Lumen server did not start (the switch "No contact with Lumen servers") */
     static final String NO_CONTACT = "no contact with Lumen servers";
+
+    /** the free bytes beside a file (the tests say how many there are) */
+    static volatile ToLongFunction<File> free = File::getUsableSpace;
+
+    /**
+     * What the user's yes needs in the /data of the trial: the rest of the download and the add-on that the check then makes of it, with something
+     * left over for the check itself. Asked before the first byte, not when the disk is full.
+     */
+    static long needs(Google.Zip z, long have) {
+        long n = z.size - have + (128L << 20);
+        for (Google.Entry f : z.files) n += f.size;
+        return n;
+    }
 
     /** How the download meets the network (the tests take a faster one). */
     static final class Net {
@@ -92,7 +106,7 @@ public final class Fetch {
     static boolean cut(String u) { return !LumenServers.allowed(u, noContact.getAsBoolean()); }
 
     /**
-     * Download (or finish) the zip. null = ready; NET + ": why", BAD (deleted, start again), CANCELLED (kept). One at a time: they write
+     * Download (or finish) the zip. null = ready; NET + ": why", SPACE + what is missing ({@link CheckText#room}), BAD (deleted, start again), CANCELLED (kept). One at a time: they write
      * the same file, so one that begins waits for the end of one that was cancelled.
      */
     public static synchronized String get(Google.Zip z, File filesDir, Progress p) { return get(z, filesDir, p, Net.DEFAULT); }
@@ -108,6 +122,8 @@ public final class Fetch {
         if (f.length() != z.size) f.delete();          // under its own name only a whole file (it is checked below)
         // the .part of the older one-connection download (no ranges file): its bytes go on as one missing range
         if (part.isFile() && !ParallelDownload.state(f).isFile() && !(part.length() < z.size && part.renameTo(f))) part.delete();
+        long need = needs(z, ParallelDownload.have(f, z.size)), there = free.applyAsLong(d);
+        if (there < need) return SPACE + CheckText.needs(need, there);
         ParallelDownload dl = new ParallelDownload(opener(net), r -> {
             Thread t = new Thread(r, "google-download");
             t.setDaemon(true);

@@ -16,14 +16,14 @@ It has no launcher entry.
   one overlay's reads (SensorBudget: 2 calls a second, none while hidden).
 - Rows only where the model reads them (`devices/<c>/sensors.tsv`, in the app as `assets/lumen_sensors/items.tsv`):
 
-| row | Z9X | HB | MT9681 projectors | Play 6 |
-|---|---|---|---|---|
-| temperature inside | IGmpf 438 | TEMPERATURE 6 | TEMPERATURE 6 | IGmpf 438 |
-| light source temperature | 439 sensor 5 | no | TEMPERATURE 7 sensor 5 | no |
-| DMD temperature, full sheet | 439 sensor 2 | no (the vendor has TEMPERATURE 7 and a DMD entry, Lumen's HB client does not offer the call yet) | TEMPERATURE 7 sensor 2 | no |
-| distance to the wall | 279, once a minute, full sheet | waits for the HB MOTION gate | no getter | no |
-| accelerometer, gyroscope | 584, every 10 s, full sheet | waits for the HB MOTION gate | no getter | no |
-| processor temperature, load, memory | kernel files | kernel files | kernel files | kernel files |
+| row | Z9X | HB | MT9681 projectors | Play 6 | JMGO N5S Ultra Max |
+|---|---|---|---|---|---|
+| temperature inside | IGmpf 438 | TEMPERATURE 6 | TEMPERATURE 6 | IGmpf 438 | no |
+| light source temperature | 439 sensor 5 | no | TEMPERATURE 7 sensor 5 | no | IIO 530, the hottest of four thermistors (`hal/heat.tsv`) |
+| DMD temperature, full sheet | 439 sensor 2 | no (the vendor has TEMPERATURE 7 and a DMD entry, Lumen's HB client does not offer the call yet) | TEMPERATURE 7 sensor 2 | no | no (the stock asks the light engine) |
+| distance to the wall | 279, once a minute, full sheet | waits for the HB MOTION gate | no getter | no | no |
+| accelerometer, gyroscope | 584, every 10 s, full sheet | waits for the HB MOTION gate | no getter | no | no |
+| processor temperature, load, memory | kernel files | kernel files | kernel files | kernel files | kernel files |
 
 - The DMD temperature is the vendor's own: `getTemperatureFromSensor(n)` returns entry n of the sensor list the vendor
   builds from `tempCtrlCfg/tempCtrlCfg_PID/tempctrl_pid.json` (libxgimi `Msrv_Temperature_Control_Pid::GetTemperatureFromSensor`),
@@ -51,6 +51,6 @@ again. Opened from the same group (`FeatureId.SETTINGS_DIAGNOSTICS`, the device 
 | `SensorPanel`, `SensorWindow`, `SensorReceiver` | controller, overlay window, the intent |
 | `DiagPanel` | the diagnostics sheet |
 
-Readers: `GmpfSensorReader` of `vendors/xgimi/hal/gmpf-base` (Z9X, RS 20, HB and Play 6) and `Mt9681SensorReader` of
-`vendors/xgimi/hal/mt9681-aidl`. Tests: `./gradlew :lumen-sensors:check` for the module, and what a
-reader sends in the tests of its HAL adapter (`HidlSensorsTest`, `AidlSensorsTest`, `Play6SensorsTest`, `Mt9681SensorsTest`).
+Readers: `GmpfSensorReader` of `vendors/xgimi/hal/gmpf-base` (Z9X, RS 20, HB and Play 6), `Mt9681SensorReader` of
+`vendors/xgimi/hal/mt9681-aidl` and `JmgoSensorReader` of `vendors/jmgo/hal/jmgo-hidl`. Tests: `./gradlew :lumen-sensors:check` for the module, and what a
+reader sends in the tests of its HAL adapter (`HidlSensorsTest`, `AidlSensorsTest`, `Play6SensorsTest`, `Mt9681SensorsTest`, `JmgoSensorsTest`).

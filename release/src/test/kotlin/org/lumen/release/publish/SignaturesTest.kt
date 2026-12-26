@@ -54,6 +54,18 @@ class SignaturesTest {
         assertThat(questions()).hasSize(2)
     }
 
+    @Test fun `a refusal is said once, and then the question is open again`() {
+        val waits = assertThrows<Unsigned> { sums() }.questions
+        val name = questions().single()
+        assertThat(waits).containsExactly(name, sha256(place.resolve(name).resolve("job.tsv")).hex())
+        Files.writeString(place.resolve(name).resolve("refused.tsv"), "lumen-sign-refused\t1\nwhy\tno run asks it\n")
+        refused("the computer with the keys has refused $name: no run asks it") { sums() }
+        assertThrows<Unsigned> { sums() }
+        answer()
+        Files.writeString(place.resolve(name).resolve("refused.tsv"), "lumen-sign-refused\t1\nwhy\ttoo late\n")
+        sums() // whoever has answered since has the last word
+    }
+
     @Test fun `the digests of an update package are signed as they are`() {
         val out = Files.createDirectory(scene.dir.resolve("out"))
         for (name in listOf("payload", "metadata")) Files.write(out.resolve("$name.hash"), sha256(name.encodeToByteArray()))
@@ -105,17 +117,23 @@ class SignaturesTest {
     @Test fun `the signed files of an image`() {
         val objects = listOf("one", "two").associateBy { sha256(it.encodeToByteArray()).hex() }
         for ((sha, text) in objects) scene.write("order/objects/$sha", text)
-        scene.write("order/g0111/order.tsv", "lumen-sign-order\t1\n")
+        val ordered = "lumen-sign-order\t1\n" + objects.entries.joinToString("") { (sha, text) -> "system/$text.apk\tAPK\tplatform\t$sha\t3\n" }
+        scene.write("order/g0111/order.tsv", ordered)
         val (order, to) = scene.dir.resolve("order") to scene.dir.resolve("signed")
-        fun files(there: Path = to) = signedFiles(place, "g0111", "1.0.10-beta5", order, there)
-        assertThrows<Unsigned> { files() }
+        fun files(there: Path = to, vararg models: String = arrayOf("g0111")) = signedFiles(place, models.toList(), "1.0.10-beta5", order, there)
+        assertThat(files().keys).containsExactly("g0111")
+        assertThat(Files.exists(to)).isFalse()
         val table = "lumen-signed\t1\norder\tx\npath\tunsigned\tsigned\tsize\n" + objects.entries.joinToString("") { (sha, text) -> (1..2).joinToString("") { n -> "system/$text$n.apk\t$sha\t${sha256("signed $text".encodeToByteArray()).hex()}\t9\n" } } // each file has two places
         answer { name, bytes -> if (name == "g0111/order.tsv") table.encodeToByteArray() else "signed ".encodeToByteArray() + bytes }
-        files()
+        assertThat(files()).isEmpty()
         assertThat(Files.list(to.resolve("objects")).use { all -> all.map { "${it.fileName}" }.toList() }).containsExactlyElementsIn(objects.values.map { sha256("signed $it".encodeToByteArray()).hex() })
         assertThat(scene.read("signed/g0111/signed.tsv")).isEqualTo(table)
         refused("is there already") { files() }
-        scene.write("order/g0100/order.tsv", "x")
+        // Two models of one order: each is a question of its own, so the answer of the first is good beside the other one, which waits.
+        scene.write("order/g0100/order.tsv", ordered.replace("two", "more"))
         refused("is not the order of g0111 alone") { files(scene.dir.resolve("signed2")) }
+        val both = scene.dir.resolve("signed3")
+        assertThat(files(both, "g0111", "g0100").keys).containsExactly("g0100")
+        assertThat(Files.list(both).use { all -> all.map { "${it.fileName}" }.toList() }).containsExactly("objects", "g0111")
     }
 }

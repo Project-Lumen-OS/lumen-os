@@ -4,7 +4,6 @@ package org.lumen.projector.power;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.PowerManager;
 import android.util.Log;
 
 import org.lumen.projector.R;
@@ -68,8 +67,7 @@ public final class StrNotice {
     private static void show(Context app, StrNoticeKind k, String why) {
         try {
             if (StandbyState.isActive()) return;                      // lamp off: nobody sees it
-            PowerManager pm = app.getSystemService(PowerManager.class);
-            if (pm != null && !pm.isInteractive()) return;
+            if (ScreenState.now(app).isOff()) return;
             Log.i(TAG, why + ": " + k);
             Notify.show(app, app.getString(R.string.hb_str_blocked_title), app.getString(textRes(k)));
         } catch (Throwable t) {

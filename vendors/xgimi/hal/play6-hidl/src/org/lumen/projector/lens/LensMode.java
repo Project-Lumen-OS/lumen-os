@@ -7,7 +7,6 @@ import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
 import android.graphics.Point;
 import android.media.MediaMetadataRetriever;
-import android.os.PowerManager;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -27,15 +26,18 @@ import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.power.LampLevel;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.power.LevelLoan;
+import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Elevation;
 import org.lumen.ui.theme.Theme.Motion;
 import org.lumen.ui.theme.Theme.Space;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.lumen.ui.theme.Theme.Text;
@@ -251,7 +253,7 @@ public final class LensMode extends Panel {
     }
 
     @Override
-    protected long autoHideMs() { return 0; }                             // until BACK, HOME or the lens leaves
+    protected Stay stay() { return Stay.OPEN; }                             // until BACK, HOME or the lens leaves
 
     /** The picture, and above it the caption and the brightness level. */
     @Override
@@ -330,8 +332,7 @@ public final class LensMode extends Panel {
         stage.end();
         sound.end();
         if (!Hal.run((g, g2) -> LOAN.giveBack(prefs(app), Hal.lampLevel(g), "off"))) Log.w(TAG, "brightness restore not queued: left to the connect hook");
-        boolean interactive = true;
-        try { interactive = app.getSystemService(PowerManager.class).isInteractive(); } catch (Throwable ignored) { }
+        boolean interactive = !ScreenState.now(app).isOff();
         boolean standby = StandbyState.isActive();
         Log.i(TAG, "lens mode off (" + (removed ? "lens removed" : !interactive ? "screen off" : standby ? "standby"
                 : "left by the user") + ")");
@@ -423,7 +424,7 @@ public final class LensMode extends Panel {
         } catch (Throwable t) {
             Log.w(TAG, it.video + ": " + t);
         } finally {
-            if (r != null) try { r.release(); } catch (Throwable ignored) { }
+            if (r != null) try { r.release(); } catch (IOException | RuntimeException e) { Log.w(TAG, it.video + " given back: " + e); }
             if (src != null) src.close();
         }
         if (it.audio != null && it.audio.equals(haveAudio)) {
@@ -446,7 +447,7 @@ public final class LensMode extends Panel {
             Log.w(TAG, "item " + i + " (" + it + ") could not be read");
         } else {
             index = i;
-            try { prefs(app).edit().putInt(K_ITEM + lens, i).apply(); } catch (Throwable ignored) { }
+            prefs(app).edit().putInt(K_ITEM + lens, i).apply();
             Log.i(TAG, "lens " + lens + " item " + (i + 1) + "/" + items.size() + ": " + it
                     + (p.still != null ? " (still)" : " (video)"));
             if (p.still != null) stage.show(p.still);

@@ -18,6 +18,12 @@ and the small strip of a picture setting. No class here knows a model. What a mo
 
 After a change a row shows what was read, not what was pressed: a write that the vendor refuses leaves the old value on it.
 
+The answers come later, and in between the user presses again, the input changes or the vendor's service dies. `FeatureStore` puts them in
+order: a read that a change has overtaken is done again, a projector that has gone has no values, and who asks for true values
+(`FeatureStore.fresh`) hears yes only when they were read after the question. Whoever learns of a change that no row wrote says so with
+`stale()` (whoever shows the values reads again) or `outdated()` (the next one who needs them does). An adapter has one duty in this: its
+answers come in the order in which the device was read. A page that reads something itself takes `Newest` of `lumen-ui`.
+
 ## Where is what
 
 | question | class |
@@ -46,7 +52,7 @@ Lumen Core and the network API.
   `QuickLayoutJson` (how it is stored, and repaired when a row is gone).
 - All settings: `AllSettingsOrder` with `FullLayout`, the editor is `FullEditPages`.
 - "Picture on every input": `InputCopy` decides what goes to which input, `PicturePass` reads and writes it one call after the
-  other, `CopiedPictures` is what is remembered.
+  other, `CopiedPictures` is what is remembered. A pass belongs to one picture on one input and ends when another one is on screen.
 
 ## Rows of Store modules
 

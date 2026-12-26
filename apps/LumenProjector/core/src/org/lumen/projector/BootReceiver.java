@@ -8,6 +8,7 @@ import android.util.Log;
 
 import org.lumen.core.android.RollbackWatch;
 import org.lumen.projector.host.ModuleStep;
+import org.lumen.projector.host.PartsStart;
 import org.lumen.projector.host.ProjectorModules;
 
 /** Android's boot broadcasts, for the family's parts ({@link ProjectorModules#bootHeard}, {@link ProjectorModules#bootCompleted}). */
@@ -19,6 +20,8 @@ public final class BootReceiver extends BroadcastReceiver {
         Log.i("LumenProjector", "boot broadcast " + i.getAction());
         ProjectorModules modules = Family.modules();
         ModuleStep.run("boot heard", () -> modules.bootHeard(c));
-        if (completed && modules.ours(c)) ModuleStep.run("boot completed", () -> modules.bootCompleted(c));
+        if (!completed || !modules.ours(c)) return;
+        Context app = c.getApplicationContext();
+        PartsStart.then(() -> ModuleStep.run("boot completed", () -> modules.bootCompleted(app)));
     }
 }

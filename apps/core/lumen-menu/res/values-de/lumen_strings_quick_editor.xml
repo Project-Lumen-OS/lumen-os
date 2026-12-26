@@ -46,7 +46,6 @@
     <string name="lumen_qe_move_keys">Bewegen</string>
     <string name="lumen_qe_move_cancel">Abbrechen, zurücksetzen</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_sub">Nach dem Namen oder einem Teil davon</string>
     <string name="lumen_qe_search_title">Einstellung finden</string>
     <string name="lumen_qe_search_hint">Zum Beispiel MEMC</string>
     <string name="lumen_qe_nothing">Nichts gefunden</string>

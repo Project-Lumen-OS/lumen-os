@@ -227,7 +227,7 @@ public final class MenuOfModelsTest {
         for (Model x : Model.all()) {
             MenuProfile p = x.menu;
             for (FeatureId f : p.features()) {
-                if (f.kind != FeatureKind.CHOICE) {
+                if (p.kind(f) != FeatureKind.CHOICE) {
                     assertWithMessage(p.device() + ": " + f + " is no choice, it neither stops nor goes round").that(!p.ordered(f) && !p.wraps(f)).isTrue();
                     continue;
                 }

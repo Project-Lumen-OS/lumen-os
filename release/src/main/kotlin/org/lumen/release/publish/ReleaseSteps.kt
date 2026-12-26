@@ -6,9 +6,13 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.function.BiFunction
+import org.lumen.imageplan.Registry
+import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
+import org.lumen.models.TrialVersion
 import org.lumen.release.Certificates
+import org.lumen.release.NextRelease
 import org.lumen.release.REPOSITORY
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
@@ -17,6 +21,10 @@ import org.lumen.release.Waits
 import org.lumen.release.Wave
 import org.lumen.release.catalogue.LiveLists
 import org.lumen.release.need
+import org.lumen.release.notes.Changes
+import org.lumen.release.notes.Notes
+import org.lumen.release.offers.OffersStep
+import org.lumen.release.ota.OwnUpdates
 import org.lumen.sign.QuestionKind
 
 /** The properties that somebody has given to a task, `name=value`. */
@@ -39,7 +47,7 @@ class Given(private val task: String, words: List<String>) {
  * names the tag and the commit, and without GH_TOKEN, a token that may write releases.
  */
 class ReleaseSteps : BiFunction<File, List<String>, List<String>> {
-    /** The name of the task and its properties -> why it has stopped. With `waits=<file>` this file is there afterwards if only a signature is missing. */
+    /** The name of the task and its properties -> why it has stopped. With `waits=<file>` this file is there afterwards if only signatures are missing: the name and the SHA-256 of each question. */
     override fun apply(root: File, words: List<String>): List<String> {
         val given = Given(words.first(), words.drop(1))
         val place = root.toPath()
@@ -48,7 +56,7 @@ class ReleaseSteps : BiFunction<File, List<String>, List<String>> {
             Release(place, given, System.getenv(), ::println).run(words.first())
             emptyList()
         } catch (stopped: Exception) {
-            if (stopped is Unsigned) waits?.let { Files.writeString(it, "${stopped.message}\n") }
+            if (stopped is Unsigned) waits?.let { Files.writeString(it, stopped.questions.entries.joinToString("") { (name, sha256) -> "$name\t$sha256\n" }) }
             listOf(when (stopped) {
                 is Unsigned -> "waits for ${stopped.message}. Start signer.jar on the computer with the keys, and then this task again"
                 is Waits -> "waits for ${stopped.message}"
@@ -74,6 +82,12 @@ internal class Release(private val root: Path, private val given: Given, private
     private fun handover(work: Path): Path = (given["handover"] ?: env["LUMEN_HANDOVER"]?.takeIf { it.isNotBlank() })?.let(root::resolve) ?: work.resolve("handover")
 
     private fun works(work: Path, hub: GitHub) = Works(root, models, wave, certificates, hub, Signatures(handover(work), certificates))
+    private fun own(work: Path) = OwnUpdates(root, models, certificates, Signatures(handover(work), certificates), say)
+    /** A trial tries the version that comes next, or the projector would pass over the ones between them. A version that was taken back keeps its number. */
+    private fun follows(model: Model, next: ReleaseVersion) {
+        val last = hub().let { github -> tags.line(model, github.tags() + github.releases().filter { !it.draft }.map { it.tag }) }.firstOrNull()?.version
+        need(WaveCheck.follows(last, next)) { "$next does not follow ${last ?: "nothing"}, the newest version of ${model.id} on GitHub" }
+    }
     private fun queue(work: Path, hub: GitHub = hub()) = Queue(wave, { ReleaseFacts.of(models[it.model], it.next, wave) }, work, works(work, hub), say)
     private fun order(images: Path?, publish: Boolean) = Queue.Order(images, publish, given["until"]?.let(Step::of) ?: Step.entries.last(), ((given["freeGib"]?.toDoubleOrNull() ?: 15.0) * (1L shl 30)).toLong())
     /** Such a step only shows what it would do, until somebody types the tag of the release once more. */
@@ -109,6 +123,18 @@ internal class Release(private val root: Path, private val given: Given, private
             works(place, hub()).stable(facts, place, really, say)
             shown(facts, really)
         }
+        "trialUpdate" -> given.need("model", "image", "work").let { (model, image, work) -> own(root.resolve(work)).trial(models[model], root.resolve(image), root.resolve(work), ::follows) }
+        "trialLive" -> given.need("model", "image", "work").let { (model, image, work) -> own(root.resolve(work)).live(models[model], root.resolve(image), root.resolve(work)) }
+        "wayBack" -> given.need("model", "imageVersion", "work").let { (model, over, work) ->
+            val trial = TrialVersion.read(over) ?: throw Refused("-PimageVersion names the trial that the projector has now, such as 1.0.12-beta3-trial1, not $over")
+            val place = root.resolve(work)
+            val facts = ReleaseFacts.trial(models[model], trial)
+            val from = given["from"]?.let(root::resolve) ?: place.resolve("before").also { folder ->
+                // It is asked for again after each signature, and an image has a gigabyte.
+                if (try { OwnUpdates.published(folder, certificates.of(facts)); false } catch (_: Refused) { true }) offeredBuild(facts, hub(), certificates.of(facts), folder, say)
+            }
+            own(place).back(models[model], trial, from, place)
+        }
         "releaseWithdraw" -> given.need("model", "imageVersion", "before").let { (model, version, before) ->
             val facts = facts(model, version)
             val really = really(facts)
@@ -123,9 +149,18 @@ internal class Release(private val root: Path, private val given: Given, private
             val changed = lists(Files.createDirectories(root.resolve(work)), root.resolve(handover), token(), really)
             say(if (!changed) "The lists say all of it already" else if (really) "DONE" else "Nothing was changed. -Preally=true does it")
         }
+        "releaseOffers", "releaseOffersCheck" -> OffersStep(root, models, given, token() != null, { hub(repository = it) }, say).run(red = task == "releaseOffersCheck")
         "releaseStage" -> stage()
         "releaseKnown" -> known()
-        "signedFiles" -> given.need("model", "imageVersion", "order", "handover", "to").let { (model, version, order, handover, to) -> signedFiles(root.resolve(handover), model, version, root.resolve(order), root.resolve(to)) }
+        "releaseNext" -> next()
+        "releaseAfter" -> after()
+        "releaseReport" -> given.need("kind", "ends", "to").let { (kind, ends, to) -> RunReport(models, wave, Notes.of(root, models, wave)).write(kind, given["word"], given.list("models"), ends, Files.createDirectories(root.resolve(to))) }
+        "signedFiles" -> given.need("imageVersion", "order", "handover", "to").let { (version, order, handover, to) ->
+            val waits = signedFiles(root.resolve(handover), given.list("models").ifEmpty { given.need("model") }, version, root.resolve(order), root.resolve(to))
+            // For signed.sh: one file for each model that waits, with its question.
+            given["waiting"]?.let { folder -> for ((model, question) in waits) Files.writeString(Files.createDirectories(root.resolve(folder)).resolve(model), "${question.first}\t${question.second}\n") }
+            if (waits.isNotEmpty()) throw Unsigned(waits.keys.joinToString(" "))
+        }
         "releasePrune" -> prune()
         else -> throw Refused("there is no step $task")
     }
@@ -155,13 +190,16 @@ internal class Release(private val root: Path, private val given: Given, private
         try {
             val token = if (stage == Stage.TAKE) null else env["LUMEN_PUBLISH_TOKEN_FILE"]?.let(Path::of)?.takeIf { Files.isRegularFile(it) }?.let { Files.readString(it).trim() } ?: throw Refused("this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out")
             val place = root.resolve(releases)
+            if (stage == Stage.TAKE) Stages.tidy(place).forEach { say("the work of $it was old and is gone") }
             if (stage == Stage.LIVE_CATALOGUE) {
                 val changed = try { lists(Files.createDirectories(place.resolve("catalogue")), root.resolve(handover), token, really = true) } catch (unsigned: Unsigned) { lines += "the lists of Lumen OS Live wait for their signature"; throw unsigned }
                 lines += "the lists of Lumen OS Live are ${if (changed) "out" else "right already"}"
+                // The last stage. A `take` that was started again for images that are out has copied them once more.
+                place.resolve(images).resolve("images").toFile().deleteRecursively()
             } else {
                 val said = Stages(wave, place.resolve(images), commit, { work -> queue(work, hub(token)) }, say).run(stage)
                 lines += said.lines
-                if (said.waits) throw Unsigned("some models, they are named above")
+                if (said.waits) throw Unsigned("some models, they are named above", said.questions)
                 need(said.done) { "the stage $word is not done, the reasons are above" }
             }
         } catch (stopped: Exception) {
@@ -177,6 +215,52 @@ internal class Release(private val root: Path, private val given: Given, private
         val table = try { knownReleases(hub(), tags) } catch (failed: HubFailed) { if (token() == null) throw failed; knownReleases(hub(null), tags) }
         Files.writeString(file, table)
         say("${table.lines().size - 2} versions are known")
+    }
+
+    private fun nextWave() = hub().let { hub -> NextWave(wave, models, Registry.load(root.resolve("image-plan/registry.toml")), hub.releases(), hub.tags()) }
+    private fun write(rows: List<NextRelease>) {
+        val file = root.resolve(Wave.FILE)
+        Files.writeString(file, NextWave.text(Files.readString(file), rows))
+        NextWave.changed(wave, rows).ifEmpty { listOf("the table says all of it already") }.forEach(say)
+    }
+
+    private fun next() {
+        val table = nextWave()
+        val rows = table.rows()
+        val decision = given["decision"] ?: return write(rows)
+        val decided = table.decided(rows, decision, given.list("models"))
+        for (row in decided.filter { it.decision == decision }) root.resolve("devices/${row.model}/model.toml").let { file -> Files.writeString(file, NextWave.allowed(Files.readString(file), row)) }
+        write(decided)
+        say("The tables of image-plan follow: ./gradlew :image-plan:modelTables -PmodelTablesWrite=true")
+    }
+
+    /** Only what is out moves on, so after half a wave the other half stays, with what is new for it. */
+    private fun after() {
+        val rows = nextWave().rows()
+        if (rows.zip(wave.rows).all { (new, old) -> new === old }) return say("Nothing of the table is out yet")
+        val changes = Changes(root)
+        val source = root.resolve(Notes.FILE)
+        // What a release has told stands in the notes of its own commit, and not in those of today.
+        val commits = hub().commits()
+        val written = HashMap<String, Set<String>>()
+        val released = rows.filter { it.last != null }.associate { row ->
+            val tag = "${models[row.model].slugs.first()}-${row.last}"
+            val commit = commits[tag] ?: throw Refused("GitHub has no tag $tag")
+            row.model to written.getOrPut(commit) { Notes.ids(before(commit, Notes.FILE)) }
+        }
+        val told = Notes.of(root, models, wave).told(Files.readString(source), changes.names.toSet(), rows, released)
+        changes.fold(told.files)
+        Files.writeString(source, told.source)
+        write(rows)
+        say("${told.files.size} files of ${Changes.FOLDER} are in ${Changes.NEXT} now, ${changes.names.size - told.files.size} stay")
+    }
+
+    /** The file [name] as it was at [commit]. */
+    private fun before(commit: String, name: String): String {
+        val git = ProcessBuilder("git", "show", "$commit:$name").directory(root.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        val said = git.inputStream.use { it.readAllBytes() }.decodeToString()
+        need(git.waitFor() == 0) { "this clone does not have $name of $commit, get the whole history with git fetch --unshallow" }
+        return said
     }
 
     private fun prune() {

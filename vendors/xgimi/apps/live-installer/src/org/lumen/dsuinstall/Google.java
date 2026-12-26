@@ -247,7 +247,8 @@ public final class Google {
             String s = new String(Files.readAllBytes(new File(dir, CHOICE_FILE).toPath()), StandardCharsets.US_ASCII).trim();
             if (s.equals("on")) return Boolean.TRUE;
             if (s.equals("off")) return Boolean.FALSE;
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            // never chosen, or not readable: the default
         }
         return null;
     }

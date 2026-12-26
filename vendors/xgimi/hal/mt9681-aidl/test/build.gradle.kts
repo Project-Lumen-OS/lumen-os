@@ -8,7 +8,7 @@
 //                    parts/lensmemory LensMemoryTest: the stored positions of the lens; LensRestoreTest: the way back to one without the autofocus of the vendor
 //                    parts/irislight  UnitLaserTablesTest: how far a unit may lower its light at f/5.5 and f/7, from its own laser tables (LaserTables);
 //                                     LaserTableCopyTest: the step of the boot that copies them; IrisLightTest: which level goes out at each iris
-//                    parts/uniformity, parts/darkscene, parts/serial   the two editors over the picture, the words of the serial port
+//                    parts/uniformity, parts/darkscene   the two editors over the picture
 //                    geometry         GeometryOwedTest: a page whose process died; GeometrySessionTest: what each page opens and closes; GeometrySequencesTest: the
 //                                     resets, the placement, the level angles; MotorsTakenTest
 //                    eye              EyeSequencesTest: the switch of the eye protection and its two copies
@@ -28,7 +28,7 @@
 //                                     keeps the HDMI mode of its user), Mt9681CecTest
 //                    audio            Mt9681SoundRowsTest (sound, high altitude), Mt9681PeqTest (when the curve of the equalizer goes out), Mt9681EarcTest
 //                    panel            Mt9681ProjectionRowsTest (projection, keystone, angles), Mt9681MenuPagesTest, Mt9681GameMenuTest (its VRR rule), Mt9681SensorsTest
-//                    parts            NarrowLightTest (the light at f/5.5 and f/7), DarkScenePageTest, SerialPageTest, SerialPortTest (what a command writes)
+//                    parts            NarrowLightTest (the light at f/5.5 and f/7), DarkScenePageTest, SerialPageTest, SerialConsoleTest (what a command writes)
 //                    game             Mt9681GameStyleTest: a style of the game menu and a reset in a game on every model; Mt9681ConsolesTest: an input marked as a console
 //                    video            Mt9681FormatMarkTest: the cards of the video formats on the vendor's event, on every model
 //                    power            Mt9681SleepPathTest, VendorSleepTest: how it sleeps; ScreenCallsTest (screen off, the cards of autofocus and auto keystone, the focus)
@@ -43,6 +43,8 @@
 //                    sys              UiRateTest: the 120 Hz of Lumen Home on the images that have it
 //                    Mt9681StartTest: what has to start before what; VendorRestartTest: the whole app over a vendor that starts again; Mt9681KeysTest,
 //                    Mt9681VoiceTest: the keys; ForeignModelTest: a start on another model; Mt9681UpdateTest: what the app of an older image left
+//                    RecentsActivityTest: the long press of Home; ProjectorRemoteHostTest: what of the remote module may lie over the picture, both under the cover for the eyes,
+//                    which is an app of its own here
 //                    Mt9681LiveMenusTest: the menu of every model of the family over the vendor, on each firmware: no row and no option is dead, and
 //                    the picture mode has one name on the card, in its list and on its page
 plugins {
@@ -51,23 +53,7 @@ plugins {
     id("lumen.robolectric")
 }
 
-// the menu reaches into most of the shared modules, so the compiler takes what it needs of the whole app
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }
-    .filter { it.resolve("module.conf").isFile }
-val app = listOf(lumen.moduleDir) + lumen.projector + modules
-val sources = app.map { it.resolve("src") }.filter { it.isDirectory }
-
-lumen.classes("main", sources, "org/lumen/hal/GmpfModel.java", "org/lumen/menu/LensPulse.java", "org/lumen/menu/MenuProfile.java",
-    *listOf("geometry/GeometryOwed", "geometry/GeometrySession", "geometry/ZoomSteps", "eye/EyeSequences", "game/GameWrites", "game/Mt9681GameSteps",
-        "model/ModelRows", "model/RealCinema", "modules/DbleStrength", "modules/ModuleCaps", "modules/VssBuffer", "panel/Mt9681Rules", "picture/ColorSequences", "picture/ProPictureSequences",
-        "parts/darkscene/SubtitleMask", "parts/irislight/IrisLight", "parts/lensmemory/LensRecall", "parts/pantilt/PanTiltShift",
-        "parts/serial/SerialCommand", "parts/serial/SerialId", "parts/uniformity/ColorUniformityEditor", "parts/zoom/Mt9681Zoom")
-        .map { "org/lumen/projector/$it.java" }.toTypedArray())
-
-// the app from its process on. The optional parts are those of a test (parts/), which takes the ones of its model
-lumen.androidClasses(sources + projectDir.resolve("parts"), "org/lumen/projector/App.java", "org/lumen/projector/BootReceiver.java",
-    "org/lumen/projector/home/PanelRequestReceiver.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/setup/Mt9681SetupBridge.java",
-    "org/lumen/projector/parts/*/*Part.java", "org/lumen/x50/projector/KeyReceiver.java", "org/lumen/x50/projector/SourceReceiver.java")
+lumen.app("LumenProjector", "g0111")
 
 // the plain classes that move a motor, limit the light, guard the eyes or keep what the user has set. A setter with its check of the numbers is in VendorGuardTest
 pitest {
@@ -77,27 +63,21 @@ pitest {
     targetTests = setOf("org.lumen.projector.*Test")
 }
 
-val res = app.map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
-lumen.resourceNames("org.lumen.projector", *res)
-lumen.resourceNames("org.lumen.icons")
-lumen.resourceNames("org.lumen.remote.art")
+// the tables of the models, as the tests of the projector app read them
+for (set in listOf("test", "robolectricTest")) lumen.file("apps/LumenProjector/test/java/org/lumen/projector/picture/ModelTables.java", set = set)
 
 // the finished menu of every model, as the packages get it
 val models = lumen.models()
-val tables = lumen.root.resolve("apps/LumenProjector/test/java/org/lumen/projector/picture/ModelTables.java")
-tasks.named<JavaCompile>("compileTestJava") { source(tables) }
 tasks.named<Test>("test") {
     lumen.fileProperty(this, "projector.models", models)
     lumen.readsTree(this, "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl/image")
 }
 
-// the tables of a made-up unit, the sound system of Android, the models with their menus in the window, and the vendor under them as a test plays it
-tasks.named<JavaCompile>("compileRobolectricTestJava") {
-    source(tables, "java/org/lumen/projector/parts/irislight/LaserTables.java",
-        *listOf("gmpf/test/vendor/org/lumen/projector/LiveMenu.java", "gmpf/test/vendor/org/lumen/projector/Vendor.java", "aidl-gmpf/test/services/org/lumen/projector/FakeServices.java")
-            .map { lumen.moduleDir.resolveSibling(it) }.toTypedArray())
-}
-sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") + lumen.core("lumen-system").resolve("test/support"))
+// the tables of a made-up unit, and the vendor under the menu as a test plays it
+lumen.file("vendors/xgimi/hal/mt9681-aidl/test/java/org/lumen/projector/parts/irislight/LaserTables.java", "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/LiveMenu.java",
+    "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/Vendor.java", "vendors/xgimi/hal/aidl-gmpf/test/services/org/lumen/projector/FakeServices.java", set = "robolectricTest")
+// The optional parts are those of a test (parts/), which takes the ones of its model: they stand in front of those of the app.
+sourceSets["robolectricTest"].java.srcDirs(listOf("parts") + listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") + lumen.core("lumen-system").resolve("test/support"))
 tasks.named<Test>("robolectricTest") {
     lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/platforms/mt9681/sensors.tsv", "vendors/xgimi/apps/eyeguard/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal-tables",
         "vendors/xgimi/hal/mt9681-aidl.features")

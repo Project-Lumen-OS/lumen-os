@@ -6,6 +6,7 @@ A new model is data as long as its parts are known here: the chip, the interface
 |---|---|---|
 | belongs to a family that is here: the same chip, the same interface, nearly the same menu | its data | [step 1](#1-ask-the-projector) to [step 4](#4-the-first-image) |
 | is the second one of a maker that has one model here | a family, made of the first model, and its own data | step 1, then [a sister of a model that stands alone](#a-sister-of-a-model-that-stands-alone), then steps 3 and 4 |
+| is not known in all parts yet: no dump, no keys, no answer to a question below | what has been read, and no image | step 1, then [a model in preparation](#a-model-in-preparation) |
 | speaks to its hardware through an interface that nobody has written an adapter for, of a known maker or a new one | an adapter in Java and data | step 1, then [another vendor interface](#another-vendor-interface), then steps 3 and 4 |
 
 What you may do with the image is another question. It is not signed and has the version 0.0.0 ([RELEASE.md](RELEASE.md)). Never copy a file of the original firmware into the repository. Values, names and SHA-256 are fine.
@@ -30,16 +31,45 @@ What you may do with the image is another question. It is not signed and has the
 
 Then find its nearest family in `vendors/<maker>/lines`: the same chip, the same interface, the same menu in the original settings. `./gradlew :image-plan:featureMatrix` shows what the models of a family have.
 
+Write each answer into `devices/<code>/stock.tsv` as you get it, one line with tabs: `fact`, a name, the value, where it was read. A fact with the name of a word about the hardware (`platform`, `hardware`, `abi`, `vendor_sdk`, `kernel`, `image_fs`, `slots`,
+`hal_transport`, `hal_family`, `uffd`) is held against that word, so `modelTables` finds one that the family has and the projector has not: `devices/<code>/stock.tsv: platform is mt5877, and [device] platform is mt5999 (<the file that says it>)`.
+
+## A model in preparation
+
+A family gives a new model every word at once, also those that nobody has looked up on that projector. So a model can stand here before all is known, with `image = 'none'` in `[device]` and without a table `[release]`. It has a name in the statistics and nothing else: no image,
+no start in Lumen OS Live, no release, and `image -Pmodel=<code>` refuses it. `model.toml`, `stock.tsv` and a `README.md` are enough. [devices/kd21cn](../devices/kd21cn/README.md) and [devices/g0092](../devices/g0092/README.md) are two of them.
+
+```sh
+./gradlew :image-plan:modelGaps                    # every model in preparation, or one with -Pmodel=<code>
+```
+
+It says which words of the family nobody has read on this projector and where to look, which files its nearest sister has of its own and this model has not (its keys, its properties, its list of codec files, its menu), and which Android base it needs. For the KD21CN:
+
+```
+JMGO KD21CN (kd21cn), stock 1.1.31.16: in preparation, no image. Its nearest sister is kd11cn
+Read on this projector:
+  platform hardware abi vendor_sdk image_fs slots hal_transport hal_family
+A word of the family that nobody has read on this projector:
+  [device] kernel = 'none' (vendors/jmgo/lines/n5s/n5s.toml): /proc/version, beside image/kprofiles.tsv of the maker
+  [image] uffd = 'unread' (devices/kd21cn/model.toml): CONFIG_USERFAULTFD in its boot image, `kt kmod config`
+Not there yet:
+  [facts] name: the name under which it is sold, not its code
+  [catalog] note.en: words of its own, as in devices/kd11cn/model.toml
+  ...
+```
+
+When the list is short enough, `image = 'none'` goes, `[release]` comes, and steps 3 and 4 follow. Not on the list is what no file can know: whether the calls of the interface have the same numbers on this firmware. The README of the model says that.
+
 ## 2. Write its files
 
 | file | what |
 |---|---|
 | `devices/<code>/model.toml` | `extends`, the four `[facts]`, and only what differs from the family |
-| `devices/<code>/menu.json` | `include` of the family, `device`, `model`, the rows that it has more or less, and in `sections` the `stock` of the pages keystone and picture: the tree of its own settings, as in `devices/g0125/menu.json` |
+| `devices/<code>/menu.json` | `include` of the family, the rows that it has more or less, and in `sections` the `stock` of the pages keystone and picture: the tree of its own settings, as in `devices/g0125/menu.json` |
 | `devices/<code>/image/<code>_model_prop.txt` | the properties that the original firmware sets for this model only |
 | `devices/<code>/certs/ota.x509.pem` and `ota_next.x509.pem` | the public certificates of its updates, the one in use and the spare one. No other model may have the same. Whoever publishes makes the keys ([tools/sign](../tools/sign/README.md#the-keys-of-a-new-model)). For a first image two without a key will do, see below |
 | `devices/<code>/certs/platform.x509.pem` | the public certificate of its packages. Every recipe wants one but `z9x` |
-| `devices/<code>/stock.tsv` | the facts, each with the file of the firmware that it was read from |
+| `devices/<code>/stock.tsv` | the facts of step 1, each with the property or the file of the firmware that it was read from |
 | what its recipe names beside that | [the table below](#what-a-recipe-needs) |
 
 The `model.toml` of a sister of the RS 20 Plus, and certificates for a first image:
@@ -57,8 +87,7 @@ slug = 'rs20x'
 product = 'Product_x'
 
 [catalog]
-restore_file = 'XGIMI_HORSEPOPULAR_XR0990A.bin'
-# ... and restore_files and restore_stock, the way back to the original system
+restore_files = 'v1.6.52:<bytes>:<address of the official file>'   # the way back to the original system
 
 [release]
 decision = 'OPEN'
@@ -86,27 +115,26 @@ cp image-plan/build/layer/plans/*.tsv image-plan/layer/plans/
 git status image-plan/layer/plans                                        # one new file, no changed one
 diff image-plan/layer/plans/g0063.tsv image-plan/layer/plans/g0990.tsv   # only names and own files
 ./gradlew :image-plan:imageForms -PimageFormsWrite=true                  # the list in the workflow of the images
+./gradlew :lumen-menu:test                                               # red: nobody has read the menu of the new model yet
+cp -r build/gradle/lumen-menu/recorded/. apps/core/lumen-menu/test/snapshots/   # its menu as text, read it
 ./gradlew guards check
 ```
 
-`Reviewed.kt` and the plans are written by a task and copied by a person, so that nobody changes another model without seeing it. A changed plan of another model is a mistake in a family. `check` names everything that is missing or wrong with
+`Reviewed.kt`, the plans and the texts of the menu are written by a task and copied by a person, so that nobody changes another model without seeing it. A changed plan of another model is a mistake in a family. `check` names everything that is missing or wrong with
 its table and line, and [the list of messages](../image-plan/README.md#what-a-message-means) says what to do.
 
 These tables are still written by hand, because they are evidence or a decision and follow from nothing:
 
 | where | what |
 |---|---|
-| `vendors/<maker>/remotes/remotes.tsv` | the code in the row of each remote that comes with the projector or works with it |
-| `devices/_menu/stock_*.tsv`, `devices/_image/cec_stock.tsv` | facts of the original menu and of its HDMI-CEC settings |
+| `vendors/<maker>/remotes/remotes.tsv` | the code in the row of each remote that comes with the projector or works with it, if the maker has this table |
+| `devices/_menu/stock_*.tsv`, `devices/_image/cec_stock.tsv` | facts of the original menu and of its HDMI-CEC settings, for a maker whose `vendor.conf` says `stock_tables`. They are about the settings app of XGIMI |
 | `projection_screen.json` and `picture_image.json` in `apps/core/lumen-menu/test/stock` | the nodes of its tree of the original settings, if the tree that its `sections` name is not there yet |
 | `vendors/<maker>/remotes/focus_guide.tsv` | the remote that it comes with, if its menu has the row `focus.guide` |
 | `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the line, on the MT9681 | the light and the picture modes. Add the code only after you have read its own firmware: without a row it has no light level, no iris and no dynamic black, and without its row `proven` no motor, no corner and no placement moves. What the table does not have is `off` in its menu |
 | `SET_CUSTOMIZED_3D_LUT` in `GmpfCall.java` of the MT9681 and its line in `devices/g0111/research/allowed_lumenprojector.tsv` | the path of the model's own colours, `/mnt/vendor/xgimiconfig/<CODE>/HDR/3dlut0.cube`, as the numbers that go to the vendor: its length, then two characters in each number, the first in the low half. Without it the row `picture.style_filter` cannot be taken back |
-| `image-plan/policy/device_files.tsv` | a row, if the model has a list of codec files of its own |
 | `image-plan/published/codes.tsv` | a row with the name of the line, only if a package of this line has another package name than that of the others |
-| `apps/store/core_permissions.tsv` | the model in the row `family` of the recipe that its Projector has |
 | `tools/release/wave.tsv` | a row, once it is a part of the betas |
-| `apps/core/lumen-menu/test/snapshots` | the menu as text: `./gradlew :lumen-menu:test` writes the new texts to `build/gradle/lumen-menu/recorded`. Read them and copy them over the old ones |
 
 ## 4. The first image
 
@@ -125,6 +153,19 @@ cp image-plan/build/review-draft/reviews.tsv image-plan/reviews.tsv      # keep 
 ## Another stock version of a model
 
 The version in `vendor_firmware` of the model or of its family, a line about it in `install` of every model that has it, then step 3 and step 4. If the interface to the hardware has changed with it, it needs its own table in `vendors/<maker>/hal-tables`.
+
+A later build of a stock that is there already can be the same in all that Lumen OS uses: the hash of the interface, the kernel banner and modules, the properties of the model, the originals of the blobs list and the partitions. Compare them with two reports of Lumen OS Live, one of each version. Then nothing new is to be made, and the version goes beside the one it equals:
+
+| where | what | who says that it is missing |
+|---|---|---|
+| `vendor_firmware` | the version | nobody: without it the version is unknown everywhere |
+| `install` and `starts` in `[release]` | a line for each code | `modelTables` for `install`. Without a line in `starts` Lumen OS Live does not offer it |
+| `<code>_model_props.tsv`, if the image has one | a row for each code with the same file | `modelRules` |
+| `GmpfHash.java` | a pair of the version and the hash that it answers, unless that is the first hash of the rule | nobody: the projector app then sends nothing at all on it |
+| `restore_files`, and `restore_stock` if a stock has no file of its own | the official file, never an older one | nobody: About shows only the name for the stick |
+| the guide of the line in `docs/install` | the version | nobody |
+
+The digests of the registry in `Reviewed.kt` change with it, so a second person looks at every new stock.
 
 ## When a value is missing
 
@@ -147,7 +188,8 @@ A word that neither the model nor a family of it says is never guessed. These ar
 | a row in `stock_rows.tsv` for a row of the menu | `./gradlew :mt9681-aidl:check` | `the menu has <row>, which is not proven in its stock_rows.tsv` |
 | the answer to a row of the menu that another model has, `features` or `off` | `modelRules` | `nothing is said about the row <row> on <code>` |
 | the recipe of an app in `apps` | `assembleApps` | `LumenX of devices/<code> has no recipe` |
-| the row in `device_files.tsv` | `imagePolicyTest` | `device_files.tsv has no devices/<code>/image/<code>_blobs_allow.txt, which the image of <code> has` |
+| the list of codec files in `word.ALLOWF`, for a recipe that has none of its own | `imagePolicyTest` | `device_files.tsv has no devices/<code>/image/<code>_blobs_allow.txt, which the image of <code> has` |
+| the permissions of Core for a new vendor interface | `modelTables` | `core_permissions.tsv: no row family has a model with the vendor interface x` |
 | the row in `codes.tsv` | `matrixCheck` | `CODE <code>`, `LumenX is the package A, and it went out as B` |
 | a new text of the menu in `snapshots` | `./gradlew :lumen-menu:check` | the first line that differs |
 | the certificates of a model of Lumen OS Live alone, `live.conf` or `trial.sh.in` of the maker | nobody in step 3 | the catalog of Lumen OS Live has no row that fits the projector, and the kit of a release stops |
@@ -157,49 +199,48 @@ in `starts` gets no beta, and a model without a review gets no release.
 
 ## A sister of a model that stands alone
 
-As an example a second JMGO, the N5S Ultra Max Pro (KD21CN). The N5S Ultra Max (`devices/kd11cn`) is the only model of its maker here, so what both share becomes a family first. **Nobody has studied the stock system of the KD21CN.** This chapter says where an answer
-goes, and not what it is: every word that the family gives is a question to the stock of the second model, and the ones that it answers in another way go into its own `model.toml`.
+The second model of a maker needs a family first: what both share moves out of the folder of the first one. The JMGO projectors are the example in the tree. The N5S Ultra Max (`devices/kd11cn`) stood alone until the KD21CN came, and now both extend `vendors/jmgo/lines/n5s`.
 
-| step | files |
+| step | what was done for the JMGO |
 |---|---|
-| **1. Reused as it is**, by both | `vendors/jmgo/vendor.conf`, `live.conf` and `trial.sh.in` (which property has the model code, how Lumen OS Live gets in), the adapter `vendors/jmgo/hal/jmgo-hidl` with its two bridges in `vendors/jmgo/modules`, the tables of their calls in `vendors/jmgo/hal-tables`, `vendors/jmgo/keylayout_map.tsv`, the recipe `x50` without the flag `xgimi`, the base `arm64`, and all apps. Of the projector app that is [`apps/LumenProjector`](../apps/LumenProjector/README.md) with `core` and the parts that the adapter serves, and nothing of `vendors/xgimi` |
-| **2. Move into it** | `vendors/jmgo/lines/n5s/n5s.toml` gets the tables `[device]`, `[image]`, `[capabilities]`, `[build]` and `[catalog]` of `devices/kd11cn/model.toml`, without `vendor_firmware` and `mark`. Where a text has the name of the model it gets a word in braces: `'{keys}/{codename}'`, `'devices/{codename}/image/{codename}_prop.txt'`, `'{id}-{v}-pub'`. `projector = 'kd11cn'` stays: it is the name of a build of the app, and both models have the same one. The folders `app` and `overlays` and from `image` `keylayout`, `idc`, `blobs.conf` and `verify.tsv` go to the folder of the family too, and `menu.json` becomes `n5s.menu.json` there |
-| **3. Name the new places** | `image-plan/layer/parts/model_steps.tsv`, the last row of `image-plan/layer/recipes/x50.tsv`, the line `patch` in `LumenProjector.layers`, and the path of that patch in `ManifestTest.java` and `build.gradle.kts` of `apps/LumenProjector/test`. The allow list of the codec files in `model_steps.tsv` becomes `devices/{codename}/image/{codename}_blobs_allow.txt`. The rows `kd11cn` of `image-plan/published/codes.tsv` get the name of the line, `n5s`. `guardTexts` names the documents that still have the old place |
-| **4. Left in `devices/kd11cn`** | `extends = 'vendors/jmgo/lines/n5s'`, `[facts]`, `vendor_firmware`, `mark`, `[release]`, its properties, its light levels `hal/light.tsv`, its picture modes `hal/picture_modes.tsv`, its list of codec files, its certificates, and a `menu.json` with `include`, `device` and `model`. Now do step 3 of this page, before there is a second model: the plan of the KD11CN may differ in nothing but the moved paths. This is a pull request of its own |
-| **5. Written for `devices/kd21cn`** | `model.toml`, `image/kd21cn_prop.txt` (names and version), `image/kd21cn_model_prop.txt` (the options that its stock sets), `image/kd21cn_blobs_allow.txt` (names and SHA-256 of its codec and sound files), `platform.x509.pem`, `ota.x509.pem` and `ota_next.x509.pem` in `certs`, `README.md` with the facts and where each was read, `menu.json` with what its options say otherwise, `hal/light.tsv`, and the row in `image-plan/policy/device_files.tsv` |
+| **1. Find out what both share** | The properties of both stocks side by side, their services, the files `*.kl` of their remotes. A maker often builds one system app for several codes and says so in its name: `hippo_KD11CN_KD21CN_K983CN`. Such an app can have a folder of values for each code, so the dump of one model answers questions about its sister ([what was read](../devices/kd21cn/README.md#what-was-read-and-where)) |
+| **2. Make the family** | `vendors/jmgo/lines/n5s/n5s.toml` has the tables `[device]`, `[image]`, `[capabilities]`, `[cast]`, `[build]` and `[catalog]` of the first model without `vendor_firmware`. Where a text has the name of the model it gets a word in braces: `'{keys}/{codename}'`, `'{id}-{v}-pub'`, `'devices/{codename}/image/{codename}_blobs_allow.txt'`. `projector = 'kd11cn'` stays: it is the name of a build of the app, and all models of the line have the same one |
+| **3. Move the files** | with `git mv`: `app`, `overlays`, `keylayout`, `idc`, `blobs.conf`, `verify.tsv`, the tables of the picture modes and the thermistors, `menu.json` as `n5s.menu.json`, and the property edits, in which `@NAME@`, `@MODEL@`, `@CODENAME@` and `@PREFIX@` stand for the model |
+| **4. Name the new places** | the part `image-plan/layer/parts/model_steps.tsv`, the last row of `image-plan/layer/recipes/x50.tsv`, the line `patch` in `LumenProjector.layers`, the rows of `image-plan/published/codes.tsv`, which get the name of the line, the paths in the tests of the adapter. `guardTexts` names the documents that still have the old place |
+| **5. Leave in the first model** | `extends`, `[facts]`, `vendor_firmware`, `[release]`, its own words for the catalog, its properties, its light levels, its list of codec files, its certificates, and a `menu.json` with `include`. Now do step 3 of this page, before there is a second model: the plan of the first one may differ only in the moved paths and in the rows that put the four words in. This is a pull request of its own |
+| **6. Write the second model** | the files of [step 2](#2-write-its-files), or only those of [a model in preparation](#a-model-in-preparation) |
 
-```toml
-extends = 'vendors/jmgo/lines/n5s'
+Nothing of `vendors/jmgo` beside the line has changed for it: `vendor.conf`, `live.conf`, `trial.sh.in`, the adapter `jmgo-hidl` with its two bridges, the tables of their calls, the recipe `x50` without the flag `xgimi`, the base and all apps. The tests of the adapter take every model
+that has it (`Model.on` in the test support of `lumen-menu`).
 
-[facts]
-code = 'KD21CN'
-name = 'JMGO N5S Ultra Max Pro'
-id = 'kd21cn'
-slug = 'jmgo-kd21cn'
+What the stock of a second JMGO has to answer before its first start, because no table can know it:
 
-[device]
-vendor_firmware = '...'          # ro.vendor.build.version.incremental of the stock that you have read
+| question | how it is read | where the answer goes | KD21CN |
+|---|---|---|---|
+| Have the calls of `jmgo-shark` the same numbers there? | the proxy library of the HAL and the class with the ids, as the heads of `transactions.tsv` and `functions.tsv` in `vendors/jmgo/hal-tables/shark` say for the KD11CN | the same: nothing to do. Others: a second table beside `shark`, and the bridge gets its numbers from the table of the model | open: its service has the same name and version, its 1.1.31.16 has not been read |
+| Has the TV service of the chip the same calls and settings? | the client library of the service in the vendor and `libtv_setting_api_impl.so` of hippo, as the heads of `transactions.tsv` and `keys.tsv` in `vendors/jmgo/hal-tables/tvapi` say for the KD11CN | the same: `jmgo-tv` stays as it is. Another: no picture rows before the tables have a second set | open. The service is there, and the numbers of the picture modes are the same in hippo |
+| Is the boot loader unlocked, and does its first stage start a system from memory? | `devices/kd11cn/README.md`, "Stock facts" | `[release]`: a model that cannot start one stays without `starts` | the unit that was read is locked |
+| Which size does its composer work with, and does it know the calls of Android 14? | the same file, "Display" | `word.VPROPF` in `[image]`, the row `vendor_display_size.rc` in `model_steps.tsv` | the same mode and size, its library has not been read |
+| Which currents has each level of its light? | `DISPLAY_BRIGHTNESS_INTERPOLATOR` of its own folder in the assets of hippo, and whether a log of the unit has another `display.brightness_value` at level 1 | `hal/light.tsv`. Without the file the light has no row | read: other ones than on the KD11CN |
+| Which rows has its menu? | `jmgo.option.*`, `jmgo.mode.*` and `jmgo.range.*` in its properties | its `menu.json`, and `image/<code>_model_prop.txt` | open |
+| Which remotes does it have? | the files `Vendor_<vendor>_Product_<product>.kl` in `usr/keylayout` of its vendor partition. `tools/kt/kt key-layouts VENDOR LABELS OUT vendors/jmgo/keylayout_map.tsv` makes ours of them | its own `image/keylayout`, if they are not those of the family | the same 20 names, and the three that were compared are those of the family |
+| Which kernel does it have? | `/proc/version` and the boot image | `kernel` and `uffd`, `none` and `unread` until then | open |
 
-[image]
-mark = '# ---- {name} ({code}): the stock properties of this model'
+### What it costs
 
-[release]
-decision = 'LIVE_ONLY'
-```
+The KD21CN was written by this page twice: as it stands here, in preparation, and once complete, with made-up values in the places that nobody has read, to see what else is asked. Its plan, its packages and its menu were made, and `guards` and
+the checks about the models found nothing. The complete one was not kept, and there was no image of it.
 
-`starts` in `[release]` gets its first line after the first start, as [devices/README.md](../devices/README.md#modeltoml) says. Without it there is no beta.
-
-What its stock has to answer before the first start, because no table can know it:
-
-| question | how it is read | where the answer goes |
+| | in preparation | complete, up to the base |
 |---|---|---|
-| Have the calls of `jmgo-shark` the same numbers there? | the proxy library of the HAL and the class with the ids, as the heads of `transactions.tsv` and `functions.tsv` in `vendors/jmgo/hal-tables/shark` say for the KD11CN | the same: nothing to do. Others: a second table beside `shark`, and the bridge gets its numbers from the table of the model |
-| Has the TV service of the chip the same calls and settings? | the client library of the service in the vendor and `libtv_setting_api_impl.so` of hippo, as the heads of `transactions.tsv` and `keys.tsv` in `vendors/jmgo/hal-tables/tvapi` say for the KD11CN | the same: `jmgo-tv` stays as it is, with a `hal/picture_modes.tsv` of the model. Another: no picture rows before the tables have a second set |
-| Is the boot loader unlocked, and does its first stage start a system from memory? | `devices/kd11cn/README.md`, "Stock facts" | `[release]`: a model that cannot start one stays without `starts` |
-| Which size does its composer work with, and does it know the calls of Android 14? | the same file, "Display" | `word.VPROPF` in `[image]`, the row `vendor_display_size.rc` in `model_steps.tsv` |
-| Which currents has each level of its light? | `DISPLAY_BRIGHTNESS_INTERPOLATOR` of its own folder in the assets of hippo, and whether a log of the unit has another `display.brightness_value` at level 1 | `hal/light.tsv`. Without the file the light has no row |
-| Which remotes does it have? | the files `Vendor_<vendor>_Product_<product>.kl` in `usr/keylayout` of its vendor partition. `tools/kt/kt key-layouts VENDOR LABELS OUT vendors/jmgo/keylayout_map.tsv` makes ours of them | its own `image/keylayout`, if they are not those of the family |
-| Which kernel does it have? | `/proc/version` and the boot image | `kernel` and `uffd`, `none` and `unread` until then |
+| files written by hand | 4 | 10, three of them certificates |
+| lines in them | 96, half of them the page about the projector | 377, with the 162 properties of the stock and 87 lines of certificates |
+| tables with a row by hand | none | none for a JMGO. The other rows of [step 3](#3-make-the-tables-and-look-at-them) are about parts that it has not |
+| lines of code | none | none |
+| written by the tasks, for a person to read | 4 files | 12 files: the tables, its plan, `Reviewed.kt`, the list of the images, three texts of the menu |
+| places to know | the folder `devices/<code>` | that folder and the commands of step 3 |
+
+The family itself was the larger work, once: 33 files moved, two were written, and about 15 that name them or ask for the first model by its name were changed by hand.
 
 ## Another vendor interface
 
@@ -232,7 +273,7 @@ of XGIMI, HIDL and AIDL. With `none` nobody asks but your own test.
 | class | what it answers |
 |---|---|
 | `Family` | what core and the parts ask their projector. A question that it does not answer stops the compiler in `./gradlew app`, with the name of the method |
-| `ProjectorModules` | what starts with the process and in which order, what happens when the screen goes off and on |
+| `ProjectorModules` | what starts with the process and in which order, what happens when the screen goes off and on. Each part starts as a message of its own and must not wait: a question that takes long goes to a thread of the part. Until the last one runs a key waits (`PartsStart`) |
 | `KeyActions` | what the keys of the remote do |
 | `MenuParts` | the rows of the menu, how each is read and written. A row that it does not know is not shown |
 
@@ -259,7 +300,7 @@ speaks. `hal_transport` in `[device]` is `hidl` or `aidl`, and a third way is a 
 - A part of one adapter stays in the folder of that adapter, for example `vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/parts/zoom`. `vendors/xgimi/hal/mt9681-aidl.features` says which files belong to which part, and which row of the menu it is for. Each family there has a file `app/LumenProjector.parts` with its line `feature`, and beside it in `app/parts` a class `Parts` with the same parts for
   the code. `PartsTest` in `./gradlew :LumenProjector:check` compares the two. A family with another list needs a word of its own for `projector`.
 
-**7. Choose the recipe.** Take the one of the nearest chip: `x50` and `rs30` are for 64 and 32 bit on the MT9681. What is XGIMI's in `x50` stands behind the flag `xgimi`. Without this flag two rows mean JMGO, `include model_steps` and the last check, and so does `include jmgo` in
+**7. Choose the recipe.** Take the one of the nearest chip: `x50` and `rs30` are for 64 and 32 bit on the MT9681. What is XGIMI's in `x50` stands behind the flag `xgimi`. Without this flag two rows mean the JMGO line, `include model_steps` and the last check, and so does `include jmgo` in
 `image-plan/app-operations.tsv`: a third maker needs a flag of its own there. A new file system or another way to install is a recipe of its own, or a condition in an existing one ([FORMAT.md](../image-plan/layer/FORMAT.md)).
 
 **8. Describe the model** with steps 1 to 4 of this page. Begin with `decision = 'LIVE_ONLY'`, `install_flow = 'live'`, `ota_engine = 'none'`, `kernel = 'none'`, `hdmi_receiver = 'no'`, `eye_card = 'none'` and `edid_bridge = 'no'`, and change a word when somebody has seen the thing on a unit.
@@ -275,6 +316,7 @@ say so about `PROPF`, `MODEL_PROPS`, `ALLOWF` and `budget`, which two models may
 | recipe | family | keys of `[image]` | files |
 |---|---|---|---|
 | `x50` | `lines/titan` | none | `<code>_model_prop.txt`. The property edits are the one text of the line |
+| `x50` without the flag `xgimi` | `vendors/jmgo/lines/n5s` | none | `<code>_model_prop.txt` and `<code>_blobs_allow.txt`. The property edits are the one text of the line |
 | `rs20` | `lines/rs20`, by the stock version | none | `<code>_model_prop.txt` |
 | `rs30` | `lines/rs30` or one of its lines | `budget` if it is another one, `word.ALLOWF` if another model has the same list | `<code>_model_prop.txt`, and `<code>_blobs_allow.txt` if no other model has it |
 | `rs30` without updates | `lines/mira` | the same. A model of another line takes the words about updates away as `devices/g0153` does | the same |

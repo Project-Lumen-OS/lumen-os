@@ -7,9 +7,11 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `core` | what every projector app does, whoever made the projector: the process and its boot, the keys of the remote, the door to the menu, overlay windows and cards, recent apps, the choice of the home screen, memory |
 | `parts/<part>` | what only some of them do, and more than one adapter serves. Each folder is one part with its classes, texts and manifest entries, and a recipe takes it with `feature <part>` |
 | `app.modules` | what every recipe includes: `core`, the door to `parts`, and the shared modules of `apps/core` |
-| `AndroidManifest.xml` | what belongs to the app `org.lumen.projector` itself. The Z9X HB and the KD11CN patch it, the Play 6 and the MT9681 have their own. Every module, part and adapter brings its components and permissions in `manifest/<name>.xml` |
+| `AndroidManifest.xml` | what belongs to the app `org.lumen.projector` itself. The Z9X HB and the JMGO line patch it, the Play 6 and the MT9681 have their own. Every module, part and adapter brings its components and permissions in `manifest/<name>.xml` |
 | `vendors/<maker>/hal/<interface>` | everything that one interface to the hardware has alone: the clients with their codes, the rows of the menu, its own screens and texts |
 | `vendors/xgimi/app` | the lines that every recipe of an XGIMI projector app includes, and those with the gmpf interface |
+
+How long a panel stays without a key is one table with its reasons, `core` `ui/Stay`.
 
 `core` and `parts` name no maker and no interface. They ask the class `Family` of the adapter, or an interface of their own that the adapter implements, as `ZoomIo` and `AkHost`.
 
@@ -19,10 +21,10 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `activity-host` | the window of an app that adds no overlay windows: its menu is one translucent activity | | |
 | `icon` | icon and banner of `org.lumen.projector` | | |
 | `menu-requests` | the pages and tiles that other apps ask for | | `power-key` |
-| `power-key` | the power key and its menu, sleep, the sleep timer | `SleepPath` | |
+| `power-key` | the power key and its menu, sleep, the sleep timer, whether the display is on (`ScreenState`) | `SleepPath` | |
 | `update-state` | hears that an update is at work | | `power-key` |
 | `deep-sleep` | what the vendor wants to be told before the chip sleeps | `StrPrepare.Vendor` | |
-| `geometry` | who has the motors, held motors, closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `LevelAngles.Vendor` | |
+| `geometry` | who has the motors, held motors and how each one stops, what keeps the picture where it is (a game at top speed, 3D), closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `GeometryLimit.Vendor`, `LevelAngles.Vendor` | `game-mode` |
 | `placement` | how the projector stands: table or ceiling, in front of the screen or behind it | | |
 | `focus` | the card of the manual focus | `FocusCard.Lens` | |
 | `corners` | the card of the four corners | `CornersIo` | `geometry` |
@@ -48,7 +50,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 ## A projector of another maker
 
 The smallest recipe is `include apps/LumenProjector/app.modules`, the adapter of the maker, and `feature overlay-host icon`. It gives an app that starts, takes keys and opens its menu. Then the
-adapter answers one interface after the other, and each answer is one more word behind `feature`. `devices/kd11cn/app/LumenProjector.layers` has gone four steps so far: `power-key`, `menu-requests`, `placement` and `screensaver`. Nothing of `vendors/xgimi` is needed for it.
+adapter answers one interface after the other, and each answer is one more word behind `feature`. `vendors/jmgo/lines/n5s/app/LumenProjector.layers` has gone four steps so far: `power-key`, `menu-requests`, `placement` and `screensaver`. Nothing of `vendors/xgimi` is needed for it.
 
 A part that only one adapter serves stays in the folder of that adapter. It moves here on the day a second one does.
 

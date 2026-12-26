@@ -8,6 +8,7 @@ import org.lumen.models.Beta
 import org.lumen.models.Boundary
 import org.lumen.models.Decision
 import org.lumen.models.ReleaseVersion
+import org.lumen.models.TrialVersion
 import org.lumen.models.Verdict
 import org.lumen.models.VersionCode
 
@@ -29,7 +30,7 @@ internal fun Planner.liveChecks() {
     val hb = owners.getValue("g0130")
     for (member in listOf("g0118", "g0148")) {
         check(owners.getValue(member) == hb)
-        check(policy.review(hb, member, "v6.17.12") == Verdict.LIVE)
+        for (stock in listOf("v6.17.12", "v6.17.18")) check(policy.review(hb, member, stock) == Verdict.LIVE)
         check(policy.review(hb, member, "v6.16.24") == Verdict.REFUSE)
         check(policy.review(owners.getValue("g0082"), member, "v6.17.12") == Verdict.REFUSE)
     }
@@ -359,6 +360,10 @@ private fun Registry.versionCodeChecks() {
     fun said(model: String, name: String) = RecordVersion.uncounted(name, model, profiles.getValue(model).parts.versionCode)
     check(said("g0082", "1.0.10") == "g0082 had the code 10012 for 1.0.10, and an image that is made now has 1001099" && said("g0082", "1.0.11-beta1") != null)
     check(listOf("g0082" to "1.0.11-beta2", "g0111" to "1.0.10", "g0058" to "1.0.10-beta50").all { (model, name) -> said(model, name) == null } && "has no code" in said("g0111", "1.0.10-beta50").orEmpty())
+    // A trial takes no number of a release away, so registry.toml can allow none.
+    check("no version of a release" in said("g0082", "1.1.0-beta21-trial1").orEmpty())
+    fun untried(model: String, name: String) = RecordVersion.untried(checkNotNull(TrialVersion.read(name)) { name }, model, profiles.getValue(model).parts.versionCode)
+    check(listOf("g0082" to "1.1.0-beta21-trial1", "g0111" to "1.0.11-trial1", "g0058" to "1.0.11-beta1-trial3").all { (model, name) -> untried(model, name) == null } && "has no code" in untried("g0111", "1.0.10-beta50-trial1").orEmpty())
     for (wrong in listOf("", "1.0", "1.0.10-test", "1.0.10-beta", "1.0.10-beta0", "1.0.10-beta100", "1000.0.0", "v1.0.10", "1.0.10 ")) check(ReleaseVersion.read(wrong) == null) { wrong }
 }
 
@@ -367,5 +372,5 @@ internal fun versionCodeTable(table: Path) {
     val examples = Files.readAllLines(table).filterNot { it.startsWith("#") }.map { it.split('\t') }
     check(examples.size > 15 && examples.all { it.size == 2 })
     for ((name, code) in examples) for (rule in listOf(VersionCode.ORDERED, VersionCode.ORDERED_LATE))
-        check(ReleaseVersion.read(name)?.let(rule::inside) == code.takeIf { it != "-" }?.toInt()) { "$rule $name" }
+        check(rule.inside(name) == code.takeIf { it != "-" }?.toInt()) { "$rule $name" }
 }

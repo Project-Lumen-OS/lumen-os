@@ -52,6 +52,7 @@ public final class Pairing {
 
     private final Store store;
     private final SecureRandom random;
+    /** Milliseconds that nobody sets, for {@link #LOCK_MS}: the clock of the projector jumps when the network brings the time. */
     private final LongSupplier clock;
     private int wrong;
     private long lockedUntil;
@@ -118,10 +119,11 @@ public final class Pairing {
         byte[] raw = new byte[TOKEN_BYTES];
         random.nextBytes(raw);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
+        String date = Long.toString(System.currentTimeMillis());
         List<String[]> all = clients();
         while (all.size() >= MAX_CLIENTS) all.remove(0);                 // the oldest goes
-        all.add(link ? new String[] {hash(token), name(client), Long.toString(now), LINK}
-                : new String[] {hash(token), name(client), Long.toString(now)});
+        all.add(link ? new String[] {hash(token), name(client), date, LINK}
+                : new String[] {hash(token), name(client), date});
         save(all);
         newPin();
         return new Paired(Paired.Kind.TOKEN, token);

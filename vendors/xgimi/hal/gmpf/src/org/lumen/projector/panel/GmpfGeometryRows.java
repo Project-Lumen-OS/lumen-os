@@ -6,7 +6,6 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
-import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.power.MotionHold;
@@ -15,8 +14,6 @@ import java.util.function.Consumer;
 
 /** Where the picture stands: keystone, autofocus, projection. */
 final class GmpfGeometryRows extends GmpfRows {
-    private static final Result TOP_SPEED = Result.refused("panel_kst_game_mode", null), IN_3D = Result.refused("lumen_m_original_3d", null);
-
     private final GmpfOwnRows own;
     private final PlacementRows placement;
 
@@ -81,26 +78,17 @@ final class GmpfGeometryRows extends GmpfRows {
         }
     }
 
+    /** The start of the keystone asks the rule again, for the keys and the voice; here whoever asked hears the answer. */
     private void keystoneNow(Consumer<Result> cb) {
-        if (!stock.topSpeedHoldsKeystone()) {                             // the start of the keystone itself refuses
-            Hal.requestKeystone(app, false);
-            cb.accept(Result.done(null));
-            return;
-        }
         menu.write(null, "auto keystone", (g, g2) -> {
-            RefusalReason no = KeystoneRule.now(g, g2);
-            if (no != RefusalReason.NONE) return no == RefusalReason.TOP_SPEED ? TOP_SPEED : IN_3D;
-            Ui.main().post(() -> Hal.requestKeystone(app, false));
-            return null;
+            Result no = KeystoneRule.refused(g, g2);
+            if (no == null) Ui.main().post(() -> Hal.requestKeystone(app, false));
+            return no;
         }, cb);
     }
 
     /** HAL thread. */
     private Result restore(GmpfClient g, Gmpf2Client g2) throws Exception {
-        if (stock.topSpeedHoldsKeystone()) {
-            GameModeOption o = g.getGameModeOption();
-            if (o != null && o.isTopSpeed()) return TOP_SPEED;
-        }
         if (GmpfFeatures.keystoneRuns()) return Result.refusedWith(Note.of("toast_kst_busy"), null);
         boolean paused = GmpfCorners.pauseRealtime(app, g, "menu restore");
         try {

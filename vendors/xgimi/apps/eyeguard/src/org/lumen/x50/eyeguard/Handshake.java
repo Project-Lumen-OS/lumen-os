@@ -57,6 +57,8 @@ final class Handshake {
         volatile int unreadable;
         /** a real value of 33 was read at least once in this process */
         volatile boolean seen;
+        /** the services are not the ones this app knows: another firmware is needed, no wait and no retry helps */
+        volatile boolean refused;
         /** the services never came up, or D could not be delivered */
         volatile boolean gaveUp;
     }
@@ -106,6 +108,7 @@ final class Handshake {
         while (!env.connect()) {
             if (env.refused()) {
                 env.log("gmpf services refused by the version/hash guard, giving up");
+                st.refused = true;
                 st.gaveUp = true;
                 return false;
             }

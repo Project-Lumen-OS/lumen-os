@@ -1,0 +1,25 @@
+Lumen OS: the preview of a text size no longer stops Settings when the text is shorter than its place.
+
+FontScalePreviewFragment asked for the end of the last line that has room, also when the text has fewer lines
+(ArrayIndexOutOfBoundsException in StaticLayout.getLineStart, one Z9X). Such a text is whole and stays as it is. Every
+model.
+
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/displaysound/FontScalePreviewFragment.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/displaysound/FontScalePreviewFragment.java
+@@ -83,9 +83,15 @@
+         int sampleTextHeight = sampleText.getHeight();
+         if (sampleTextHeight > 0) {
+             // Set the max amount of lines to prevent horizontal cut on the text
+-            int lines = sampleTextHeight / sampleText.getLineHeight();
++            int lines = Math.max(1, sampleTextHeight / sampleText.getLineHeight());
+             sampleText.setMaxLines(lines);
+ 
++            // Lumen OS: a text with fewer lines than there is room for is whole. getLineEnd throws for a line that
++            // the text does not have.
++            if (sampleText.getLayout() == null || lines > sampleText.getLayout().getLineCount()) {
++                return;
++            }
++
+             // Ellipsize after the max line change
+             int lineEndIndex = sampleText.getLayout().getLineEnd(lines - 1);
+             if (lineEndIndex >= ELLIPSIS.length()) {

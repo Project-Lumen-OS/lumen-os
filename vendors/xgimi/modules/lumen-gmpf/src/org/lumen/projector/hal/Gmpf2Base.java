@@ -8,7 +8,9 @@ import static org.lumen.hal.gmpf.utils.Args.oneOf;
 import android.os.RemoteException;
 
 import org.lumen.aipq.AutoSwitch;
+import org.lumen.aipq.DolbyScreen;
 import org.lumen.aipq.DynamicBlack;
+import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.hal.gmpf.GmpfCaller;
 import org.lumen.hal.gmpf.GmpfCodes;
@@ -23,13 +25,19 @@ import org.lumen.hal.gmpf.ZoomGuard;
  * checked arguments, nothing sent for an absent call or a switched-off feature. The structs are checked inside the
  * reply (a false return, a misread or an implausible value fails the call as a ReplyException).
  */
-public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
+public abstract class Gmpf2Base<K> extends GmpfCaller<K> implements HdrScreen.Port {
     /** Colours of the HSY arrays, in array order (stock ColorCorrection): red, green, blue, cyan, magenta, yellow, skin. */
     public static final int HSY_COLORS = 7;
     /** The 11 points of multi-point white balance (stock image_segmentation): 5, 10, 20 ... 100 (% of white). */
     public static final int[] WB_POINTS = {5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
 
     static final int WINDOW_MAIN = 0;
+
+    /**
+     * IGmTvType::stScreenMeta in 32 bit words, 80 bytes (BpHwGmpf2 writes 0x50 of them, T10 v1.6.3): version, target, gain_value, screen_diag, gain_factor,
+     * screen_scale, then 54 reserved bytes and two of padding.
+     */
+    private static final int META_WORDS = 20, META_GAIN = 2, META_SIZE = 3;
     private static final int ON = 1, OFF = 0;
     private static final int PERCENT_MAX = 100;
     /** setGameModeState: 0 on, 1 off (stock). */
@@ -356,6 +364,21 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
     public boolean setBlackTuning(double value) throws RemoteException {
         if (!DynamicBlack.isVendor(value)) throw new IllegalArgumentException("black tuning " + value);
         return wire.f64RetBool(key(SET_VIBRANT_HDRX_COEFF), value);
+    }
+    /** Whether the stock of this projector gives its HDR screen: only then the two calls are in the table (no vendor call). */
+    public boolean hasScreen() { return has(GET_SCREEN_META_DATA) && has(SET_SCREEN_META_DATA); }
+    /** {gain, size} of GetScreenMetaData: its int says nothing about them, the stock does not read it either. */
+    @Override public int[] screen() throws RemoteException {
+        int[] v = wire.i32Struct(key(GET_SCREEN_META_DATA), META_WORDS);
+        return new int[] {v[1 + META_GAIN], v[1 + META_SIZE]};
+    }
+    /** SetScreenMetaData with everything else 0, as the stock always sends it. */
+    @Override public int screenSet(int gain, int size) throws RemoteException {
+        if (!DolbyScreen.isGain(gain) || !HdrScreen.GMPF.isSize(size)) throw new IllegalArgumentException("HDR screen " + gain + " " + size);
+        int[] meta = new int[META_WORDS];
+        meta[META_GAIN] = gain;
+        meta[META_SIZE] = size;
+        return wire.structRetI32(key(SET_SCREEN_META_DATA), meta);
     }
     /** Whether this projector has both dynamic black switch calls (a table row of the contrast hold; no vendor call). */
     public boolean hasDynamicBlack() { return has(GET_DYNAMIC_BLACK_TYPE) && has(SET_DYNAMIC_BLACK_TYPE); }

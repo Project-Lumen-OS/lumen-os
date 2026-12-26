@@ -12,11 +12,14 @@ import org.lumen.gradle.base.BaseTask
 import org.lumen.gradle.base.BuildBaseTask
 import org.lumen.gradle.base.FrameworkHeadersTask
 import org.lumen.gradle.base.OtaToolsTask
+import org.lumen.gradle.inputs.AirPlaySource
 import org.lumen.gradle.inputs.AndroidSdk
 import org.lumen.gradle.inputs.DoctorTask
 import org.lumen.gradle.inputs.FetchInputsTask
+import org.lumen.gradle.inputs.InputLock
 import org.lumen.gradle.inputs.InputStore
 import org.lumen.gradle.inputs.InputsTask
+import org.lumen.gradle.inputs.OthersSources
 import org.lumen.gradle.inputs.SdkTask
 import org.lumen.gradle.inputs.StoreTask
 
@@ -60,6 +63,18 @@ class InputsPlugin : Plugin<Project> {
             sdk.set(sdkPlace)
             accepted.set(given.gradleProperty(AndroidSdk.PROPERTY))
             withNdk.set(given.gradleProperty("withNdk").map { it == "true" }.orElse(false))
+        }
+        val lock = given.fileContents(p.layout.projectDirectory.file(InputLock.FILE)).asText.map { InputLock.parse(it) }
+        for (source in AirPlaySource.entries) p.tasks.register(source.task, OthersSources::class.java) {
+            description = "unpack what LumenAirPlay is compiled of: ${source.folder}, the input ${source.input} of inputs.lock"
+            input.set(source.input)
+            sha256.set(lock.map { it.select(listOf(source.input)).single().used.sha256 })
+            parts.set(source.parts.toList())
+            this.root.set(root)
+            cache.set(kept)
+            offer.set(directory("lumenInputs"))
+            offline.set(p.gradle.startParameter.isOffline)
+            destination.set(File(out, "others/${source.folder}"))
         }
         p.tasks.register("doctor", DoctorTask::class.java) {
             description = "what this computer lacks for the build, and how to get it. With -Prelease=true also what only a release refuses"

@@ -13,7 +13,9 @@ public enum SharkWire {
     /** putInt(uint32 module, uint32 id, string key, int32 value) generates (int32 ret) */
     PUT_INT("putInt", 5),
     /** getInt(uint32 module, uint32 id, string key) generates (int32 value) */
-    GET_INT("getInt", 6);
+    GET_INT("getInt", 6),
+    /** getIntArray(uint32 module, uint32 id, string key, vec<int32> what) generates (vec<int32> values) */
+    GET_INT_ARRAY("getIntArray", 8);
 
     public final String method;
     public final int code;

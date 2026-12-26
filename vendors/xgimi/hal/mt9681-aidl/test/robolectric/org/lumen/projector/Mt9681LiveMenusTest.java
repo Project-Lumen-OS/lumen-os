@@ -85,7 +85,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
         FakeServices.words = true;
         FakeServices.hash = Mt9681Unit.start(app, model, firmware);
         MenuOnScreen.install(app, model.json);
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
         menu = new LiveMenu(app, model, this);
     }

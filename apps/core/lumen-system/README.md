@@ -27,10 +27,15 @@ The Android settings screens every Lumen app opens, in one place:
 
 - `GeoIp`: the place and the time zone of the network address, asked of three public services one after the other
   (docs/privacy/endpoints.tsv). Home's weather and the time zone step of the first start use it.
-- `FirstSetup.done(context)`: the first setup is over (both flags of Android that Lumen Setup writes at its end). The
-  projector app of every family asks it before a key, a tile or a row opens something over the setup.
+- `FirstSetup.done(context)`: the first setup is over (both flags of Android that Lumen Setup writes at its end; a missing one
+  says no). The only place that reads them: keys, tiles, rows, HDMI switches, the sleep, statistics and reports all ask it, never an
+  adapter of a projector. `SetupWizard` is the other side: is the wizard still on, the one way to end the setup (written and read back) and to turn it off.
+- `HomeApp`: the two home screens, Lumen Home and Android TV's, which of them are installed and which one the user chose. The projector
+  app switches them (`LauncherSwitcher`).
 - `FinalInstall.writes(props)`: the installer of Lumen OS Live writes right now, so Lumen Home and the projector app take no key. The
   installer says it with the same names.
+- `ServingApps.packages(context)`: the keyboards, accessibility services, notification listeners, screensavers, speech services and the assistant that are set now.
+  "Free up memory" of Home and "Close all" of the recent apps never close them.
 - `ProjectorApp`: the requests of the other Lumen apps to the projector app: `show(context, place)` opens the menu at a
   place, `source(context)` is the Source key, `send(context, intent)` any other request, `answers(context, action)` whether
   there is somebody to ask. Android says which app of the image has a receiver for the action, so no app lists models or

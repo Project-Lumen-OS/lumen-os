@@ -17,7 +17,7 @@ import java.util.Set;
  * Lists are stored as '\n'-joined strings so their order survives (StringSet has no order).
  *
  * <p>Home 2.0 keeps the 1.x file and reads on: the app order (favorites), hidden apps and the ones shown again,
- * weather on/off, units and city, renamed inputs, "Continue watching on Home", recent searches, package tracking.
+ * weather on/off, units and city, "Continue watching on Home", recent searches, package tracking.
  * Row order, hidden rows, hero slides and trailers belonged to the 1.x rows and are no longer read (the rows are
  * fixed by the design); their keys stay in the file untouched.
  */
@@ -30,11 +30,9 @@ public final class Prefs {
     public static final String K_WEATHER_ON = "weather_on";
     public static final String K_UNITS = "units";                  // auto | c | f
     public static final String K_CITY = "city";                    // manual city JSON or ""
-    public static final String K_INPUT_LABELS = "input_labels";    // id\tlabel lines
     public static final String K_RECENT_SEARCH = "recent_search";
     public static final String K_INIT_DONE = "init_programs_done";
     public static final String K_KNOWN_PKGS = "known_pkgs";        // pkg\tfirstSeen lines
-    public static final String K_VOICE_FAIL_UNTIL = "voice_fail_until";
     public static final String K_CONTINUE_HOME = "continue_home";  // 1.0.1: hero + "Continue watching" on Home
     public static final String K_UPDATE_HIDDEN = "update_hidden";  // the Lumen OS version whose update chip was hidden
 

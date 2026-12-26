@@ -25,6 +25,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
+import org.lumen.projector.ui.Stay;
 import org.lumen.remote.art.RemoteArt;
 import org.lumen.system.FirstSetup;
 import org.lumen.ui.Inter;
@@ -46,7 +47,7 @@ import org.lumen.ui.theme.TextStyle;
  * pushed on every bond / link change. Once the remote is usable (HID up) the prompt shows "Remote
  * connected" and closes itself {@value #CONNECTED_HOLD_MS} ms later. A key from an XGIMI remote is proof
  * too (and never acts on the button). Closing by the user (button, BACK, HOME, another window, the
- * {@value #AUTO_HIDE_MS} ms auto-hide) snoozes the next prompt; screen off / standby and the app's own blockers do not.
+ * end of {@link Stay#PAIRING}) snoozes the next prompt; screen off / standby and the app's own blockers do not.
  * Never during the first-run setup, in standby, while dreaming or under another overlay. Main thread.
  */
 public final class RemotePrompt extends Panel {
@@ -58,7 +59,6 @@ public final class RemotePrompt extends Panel {
     static final String CLOSED_CONNECTED = "connected", CLOSED_USER = "user", CLOSED_OFF = "off";
 
     private static final long CONNECTED_HOLD_MS = 1_200;
-    private static final long AUTO_HIDE_MS = 120_000;
     private static final long POLL_MS = 1_000;
     /** OK is ignored this long after the prompt opened (a press meant for something else). */
     private static final long OK_GUARD_MS = 400;
@@ -222,7 +222,7 @@ public final class RemotePrompt extends Panel {
     }
 
     @Override
-    protected long autoHideMs() { return AUTO_HIDE_MS; }
+    protected Stay stay() { return Stay.PAIRING; }
 
     @Override
     protected void onShown(View root) {

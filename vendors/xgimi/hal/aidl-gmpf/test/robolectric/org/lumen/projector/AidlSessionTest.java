@@ -2,6 +2,7 @@
 package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
@@ -17,6 +18,7 @@ import org.lumen.hal.AidlTransport;
 import org.lumen.hal.GmpfHash;
 import org.lumen.hal.HashRule;
 import org.lumen.projector.panel.GmpfCorners;
+import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.OverlayHost;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
@@ -90,12 +92,44 @@ public final class AidlSessionTest extends GmpfSession {
 
     @Test public void nothingIsSentToAnInterfaceThatIsNotTheOneOfItsFirmware() {
         assertThat(asked(GmpfHash.HB, "v6.18.3")).isNotEmpty();
-        assertThat(asked(GmpfHash.HB_V61712, "v6.17.12")).isNotEmpty();
-        for (String firmware : new String[] {"v6.16.24", "v6.18.3", "V6.17.12", ""}) assertThat(asked(GmpfHash.HB_V61712, firmware)).isEmpty();
+        for (String firmware : new String[] {"v6.17.12", "v6.17.18"}) assertThat(asked(GmpfHash.HB_V61712, firmware)).isNotEmpty();
+        for (String firmware : new String[] {"v6.16.24", "v6.17.17", "v6.17.19", "v6.18.3", "V6.17.12", ""}) assertThat(asked(GmpfHash.HB_V61712, firmware)).isEmpty();
         for (String other : new String[] {"", "notfrozen", GmpfHash.RS30, GmpfHash.HB.substring(1)}) {
-            assertThat(asked(other, "v6.17.12")).isEmpty();
-            assertThat(hal.isHandshakeDone()).isFalse();
+            for (String firmware : new String[] {"v6.17.12", "v6.17.18"}) {
+                assertThat(asked(other, firmware)).isEmpty();
+                assertThat(hal.isHandshakeDone()).isFalse();
+            }
         }
+    }
+
+    /** Waiting does not help there. So the user reads why, once when the boot is over and again at a press, and a vendor that comes back as a known one starts as usual. */
+    @Test public void aVendorThatNobodyKnowsIsToldToTheUser() {
+        FakeServices.hash = GmpfHash.HB_V61712;
+        prop(HashRule.FIRMWARE_PROP, "v6.18.3");
+        prop("init.svc.bootanim", "stopped");
+        startProcess();
+        run(5_000);
+        assertThat(OverlayHost.get(app).current()).isNull();                       // nobody could read it yet
+        assertThat(diagnostics()).contains("refused");
+        assertThat(told(hal::onBootCompleted)).isTrue();
+        assertThat(told(hal::onBootCompleted)).isFalse();
+        assertThat(told(() -> assertThat(hal.focus().requestAutofocus()).isEqualTo(HalController.REQ_NOT_READY))).isTrue();
+        run(200_000);
+        assertThat(Vendor.CALLS).isEmpty();
+        FakeServices.hash = GmpfHash.HB;
+        FakeServices.die(true);
+        run(1_000);
+        assertThat(hal.isHandshakeDone()).isTrue();
+    }
+
+    /** Whether {@code what} puts the card on the screen; it is read and closed. */
+    private boolean told(Runnable what) {
+        what.run();
+        settle();
+        boolean card = OverlayHost.get(app).current() instanceof DialogPanel;
+        OverlayHost.get(app).dismissAll(false);
+        settle();
+        return card;
     }
 
     @Test public void aLateVendorIsLookedForTwiceASecond() {
@@ -207,25 +241,25 @@ public final class AidlSessionTest extends GmpfSession {
     @Test public void theKeystoneOfTheUserAsksTheStatesAndTheStockRulesFirst() {
         boot();
         TestWindow.open();
-        String[] asks = {"System 37()", "System 33()", "Display 77()", "GmTv 4()", "GmTv 34(0)", "Display 24()"};
+        String[] asks = {"System 37()", "System 33()", "Display 77()", "Display 24()"};
         Vendor.ANSWERS.put("Display 24", 2);
         assertThat(keystone(false)).containsExactlyElementsIn(asks).inOrder();
         Vendor.ANSWERS.put("Display 24", 1);
         assertThat(keystone(false)).containsExactlyElementsIn(with(asks, "ProjectorFocus 27()")).inOrder();
         Vendor.ANSWERS.put("Display 77", 3);
         Vendor.ANSWERS.put("GmTv 4", 1);
-        String[] inAGame = {"System 37()", "System 33()", "Display 77()", "GmTv 4()", "Display 148()", "GmTv 34(0)", "Display 24()"};
+        String[] inAGame = {"System 37()", "System 33()", "Display 77()", "GmTv 4()", "Display 148()"}, chosen = with(inAGame, "GmTv 34(0)", "Display 24()", "ProjectorFocus 27()");
         Vendor.ANSWERS.put("Display 148", 1);
         Vendor.STRUCTS.put("Display 148", new int[] {0, 1, 3});
         assertThat(keystone(false)).containsExactlyElementsIn(inAGame).inOrder();
         Vendor.STRUCTS.put("Display 148", new int[] {1, 1, 3});                    // the speed stays chosen when the game is over
-        assertThat(keystone(false)).containsExactlyElementsIn(with(inAGame, "ProjectorFocus 27()")).inOrder();
+        assertThat(keystone(false)).containsExactlyElementsIn(chosen).inOrder();
         TestWindow.close();
     }
 
-    private static String[] with(String[] calls, String last) {
-        String[] out = Arrays.copyOf(calls, calls.length + 1);
-        out[calls.length] = last;
+    private static String[] with(String[] calls, String... more) {
+        String[] out = Arrays.copyOf(calls, calls.length + more.length);
+        System.arraycopy(more, 0, out, calls.length, more.length);
         return out;
     }
 
@@ -244,6 +278,24 @@ public final class AidlSessionTest extends GmpfSession {
         settle();
         assertThat(order()).containsExactly("Display 77()", "Display 24()").inOrder();
         assertThat(OverlayHost.get(app).current()).isNull();
+    }
+
+    /** The speed keeps its value when the game is over, and the corners can be moved then. */
+    @Test public void topSpeedWithoutAGameLeavesTheCornersOpen() {
+        boot();
+        TestWindow.open();
+        Vendor.ANSWERS.put("Display 24", 1);
+        Vendor.ANSWERS.put("Display 77", 3);
+        Vendor.ANSWERS.put("GmTv 4", 1);
+        Vendor.ANSWERS.put("Display 148", 1);
+        Vendor.STRUCTS.put("Display 148", new int[] {1, 1, 3});
+        GmpfCorners.open(app, null);
+        settle();
+        assertWithMessage("after the rule its session begins").that(order().subList(0, 6))
+                .containsExactly("Display 77()", "GmTv 4()", "Display 148()", "GmTv 34(0)", "Display 24()", "MotionDetection 7()").inOrder();
+        OverlayHost.get(app).dismissAll(false);
+        settle();
+        TestWindow.close();
     }
 
     @Test public void fitToTheScreenNeedsItsSwitch() {

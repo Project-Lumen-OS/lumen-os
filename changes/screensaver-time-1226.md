@@ -1,0 +1,3 @@
+- Every model: the screensaver starts after 5 minutes, where it was 15. A projector whose Start after nobody has ever changed gets the new time once, with the update. A time that somebody has chosen stays, in the Lumen menu or in the settings of Android, 15 minutes too.
+- Z9X HB: a new installation has the 5 minutes as well. Earlier versions wrote Never there by themselves, which looks the same as a choice, so a projector that has Never keeps it.
+- Checked by tests, not yet on a projector.

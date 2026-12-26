@@ -7,8 +7,6 @@ plugins {
     id("lumen.pitest")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/filesaccess/FilesAccessPolicy.java")
-
 pitest {
     targetClasses = setOf("org.lumen.filesaccess.*")
 }

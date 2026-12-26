@@ -45,7 +45,7 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     val planner get() = registry.planner
     val layout: AppLayout = AppLayout.resolve(planner, id)
     private val profile = layout.profile
-    /** What the version of a release is asked more, null for a checking build. */
+    /** What the version of a release or of a trial is asked more, null for a checking build. */
     val release: PackRelease? = PackRelease.of(order, profile)
     private val model: LayerModel = shared.model(profile.id)
     val tables: LayerTables get() = shared.tables
@@ -137,7 +137,7 @@ internal object PackAudit {
     fun image(sources: PackSources, delivery: Path, image: Path, recorded: String): Pair<PackReadCompare.Report, PackImageFacts> {
         var facts: PackImageFacts? = null
         val report = admitted(sources, delivery).run {
-            PackHandoff.checkImage(layout, checked.tree, evidence, recorded, image, PaxReaderProfile.LZ4_NOINLINE_4K) { facts = PackImageFacts(it) }
+            PackHandoff.checkImage(layout, checked.tree, evidence, recorded, image, if (sources.layer.plan.model.clusters) PaxReaderProfile.LZ4_NOINLINE_64K else PaxReaderProfile.LZ4_NOINLINE_4K) { facts = PackImageFacts(it) }
         }
         return report to checkNotNull(facts)
     }

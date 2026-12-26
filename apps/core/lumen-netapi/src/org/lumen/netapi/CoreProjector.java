@@ -98,9 +98,9 @@ public final class CoreProjector implements Projector {
         return outcome(call(CoreProtocol.OP_SET, a));
     }
 
-    @Override public Outcome run(String id) { return outcome(call(CoreProtocol.OP_RUN, one(CoreProtocol.KEY_ID, id))); }
+    @Override public Outcome run(String id) { return outcome(call(CoreProtocol.OP_RUN, CorePort.args(CoreProtocol.KEY_ID, id))); }
 
-    @Override public Outcome open(String id) { return outcome(call(CoreProtocol.OP_OPEN, one(CoreProtocol.KEY_ID, id))); }
+    @Override public Outcome open(String id) { return outcome(call(CoreProtocol.OP_OPEN, CorePort.args(CoreProtocol.KEY_ID, id))); }
 
     @Override public boolean key(String key, String action) {
         return CorePort.ok(control(CoreProtocol.CONTROL_KEY, CoreProtocol.KEY_ID, key, CoreProtocol.KEY_VALUE, action));
@@ -202,7 +202,7 @@ public final class CoreProjector implements Projector {
         String pin = setting(core, Projector.HANDOVER_PIN), clients = setting(core, Projector.HANDOVER_CLIENTS);
         if (pin == null && clients == null) return null;
         for (String k : new String[] {Projector.HANDOVER_PIN, Projector.HANDOVER_CLIENTS}) {
-            core.call(SETTINGS_REMOVE, one(CoreProtocol.KEY_KEY, k));
+            core.setting(k, null);
         }
         return new String[] {pin, clients};
     }
@@ -211,34 +211,11 @@ public final class CoreProjector implements Projector {
      * The app's row (Projector.ROW) as Core keeps it: false only when Core says it is off. The service stops for a
      * sleep too; only the row turned off forgets the paired clients, and a Core that does not answer forgets nothing.
      */
-    public static boolean rowOn(CorePort core) {
-        Map<String, Object> r = core.call(ROWS_VALUE, one(CoreProtocol.KEY_ID, Projector.ROW));
-        return !CorePort.ok(r) || !"off".equals(r.get(CoreProtocol.KEY_VALUE));
-    }
-
-    /**
-     * The live line under the app's row (CoreProtocol.noteKey, Core API 5): {@code text} while the API runs (the
-     * pairing code and the address), null removes it (the row's own summary shows again).
-     */
-    public static void note(CorePort core, String text) {
-        Map<String, Object> a = one(CoreProtocol.KEY_KEY, CoreProtocol.noteKey(Projector.ROW));
-        if (text == null) {
-            core.call(SETTINGS_REMOVE, a);
-            return;
-        }
-        a.put(CoreProtocol.KEY_VALUE, text);
-        core.call(SETTINGS_PUT, a);
-    }
-
-    static final String SETTINGS_GET = CoreProtocol.CAP_SETTINGS + CoreProtocol.CAPABILITY_SEPARATOR + "get";
-    static final String SETTINGS_PUT = CoreProtocol.CAP_SETTINGS + CoreProtocol.CAPABILITY_SEPARATOR + "put";
-    static final String SETTINGS_REMOVE = CoreProtocol.CAP_SETTINGS + CoreProtocol.CAPABILITY_SEPARATOR + "remove";
-    static final String ROWS_VALUE = CoreProtocol.CAP_ROWS + CoreProtocol.CAPABILITY_SEPARATOR + "value";
+    public static boolean rowOn(CorePort core) { return !"off".equals(core.row(Projector.ROW)); }
 
     private static String setting(CorePort core, String key) {
-        Map<String, Object> r = core.call(SETTINGS_GET, one(CoreProtocol.KEY_KEY, key));
-        Object v = CorePort.ok(r) ? r.get(CoreProtocol.KEY_VALUE) : null;
-        return v instanceof String && !((String) v).isEmpty() ? (String) v : null;
+        String v = core.setting(key);
+        return v == null || v.isEmpty() ? null : v;
     }
 
     /** A Core answer as the menu's outcome: ok, refused with its reason, timeout, not ready, else failed. */
@@ -251,12 +228,6 @@ public final class CoreProjector implements Projector {
             case CoreProtocol.ERR_NOT_READY: return Outcome.NOT_READY;
             default: return Outcome.FAILED;
         }
-    }
-
-    private static Map<String, Object> one(String key, Object value) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(key, value);
-        return a;
     }
 
     private static String str(Map<String, Object> r, String key) { return str(r, key, ""); }

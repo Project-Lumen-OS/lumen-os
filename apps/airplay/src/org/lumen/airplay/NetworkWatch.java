@@ -74,10 +74,7 @@ final class NetworkWatch {
 
     void stop() {
         if (callback != null) {
-            try {
-                connectivity.unregisterNetworkCallback(callback);
-            } catch (Throwable ignored) {
-            }
+            connectivity.unregisterNetworkCallback(callback);
             callback = null;
         }
         addresses.clear();

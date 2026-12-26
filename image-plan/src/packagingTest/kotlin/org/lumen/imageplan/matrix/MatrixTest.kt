@@ -260,9 +260,10 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
             listOf(LayerIssue.CONTRACT, "layer/models.tsv", line(desk.models, "\tuuid\t"), "{tag}"),
             // Nothing in the neutral tables takes these two words.
             listOf(LayerIssue.UNUSED, "layer/models.tsv", line(desk.models, "word.NAME"), "word.NAME"), listOf(LayerIssue.UNUSED, "layer/models.tsv", line(desk.models, "word.PRODUCT"), "word.PRODUCT"))
-        val other = desk { facts += "word.MODEL" to "G0100"; facts.replaceAll { (key, value) -> key to if (key == "uuid") "00000000-0000-0000-0000-000000000001" else value } }
+        val other = desk { facts += listOf("word.MODEL" to "G0100", "cluster" to "65536"); facts.replaceAll { (key, value) -> key to if (key == "uuid") "00000000-0000-0000-0000-000000000001" else value } }
         expect(ask(other, listOf(own.copy(recipe = "x50"))), listOf(MatrixIssue.FACT, "layer/models.tsv", line(other.models, "\trecipe\t"), "the registry has x50"), listOf(MatrixIssue.FACT, "layer/models.tsv", line(other.models, "word.MODEL"), "G0100"),
             listOf(MatrixIssue.FACT, "layer/models.tsv", line(other.models, "\tuuid\t"), "with erofs"),
+            listOf(MatrixIssue.FACT, "layer/models.tsv", line(other.models, "\tcluster\t"), "ext4 has no clusters"),
             // What the tables themselves say about such a model, each fact for itself.
             *listOf("hash_seed", "reserve").map { listOf(LayerIssue.CONTRACT, "layer/models.tsv", Files.readAllLines(other.models).size, "word.$it: an ext4 image needs it") }.toTypedArray(), listOf(LayerIssue.UNUSED, "layer/models.tsv", line(other.models, "word.MODEL"), "word.MODEL"))
         // A model without a base cannot be read at all, and neither can one with a base that nobody recorded.
@@ -286,6 +287,9 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         kernel("no").let { sick -> expect(ask(sick), listOf(MatrixIssue.KERNEL, "layer/models.tsv", line(sick.models, "\tbase\t"), "the other garbage collector")) }
         expect(ask(kernel("unread")))
         kernel(null).let { sick -> expect(ask(sick), listOf(MatrixIssue.FACT, "layer/models.tsv", Files.readAllLines(sick.models).size, "no uffd")) }
+        // The size of the clusters has one other value, and a model without the row has those of one block.
+        expect(ask(desk { facts += "cluster" to "65536" }))
+        desk { facts += "cluster" to "4096" }.let { sick -> expect(ask(sick), listOf(LayerIssue.VALUE, "layer/models.tsv", line(sick.models, "\tcluster\t"), "cluster")) }
         // Nobody has reviewed the plan of the new model, and that is said with the file that it lacks.
         check(mixed.any { it[0] == "REVIEWED" && it[1] == "other" && it[2] == "layer/plans/other.tsv" }) { "$mixed" }
         "named"

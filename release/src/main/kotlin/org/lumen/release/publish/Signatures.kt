@@ -12,19 +12,20 @@ import org.lumen.release.ReleaseFacts
 import org.lumen.release.SUMS
 import org.lumen.release.Waits
 import org.lumen.release.need
+import org.lumen.release.ota.OwnUpdates
 import org.lumen.release.sha256
 import org.lumen.sign.Handover
 import org.lumen.sign.QuestionKind
 
-/** The computer with the keys has not answered yet. */
-class Unsigned(folder: String) : Waits("the signature: $folder")
+/** The computer with the keys has not answered yet. [questions] are the ones that it was asked, their digests by their names. */
+class Unsigned(folder: String, val questions: Map<String, String> = emptyMap()) : Waits("the signature: $folder")
 
 /**
  * Asks the computer with the keys, in the folder [place] of [Handover], and takes what it has signed. No key is here. A question that is there already is not asked twice. Without an
  * answer this ends with [Unsigned], and the same call goes on later. With one it holds each signature to the public certificate that has to fit, and to those of all other
  * models, which have to refuse it.
  */
-class Signatures(private val place: Path, private val certificates: Certificates) {
+class Signatures(private val place: Path, private val certificates: Certificates) : OwnUpdates.Sign {
     /** Puts the signature of each of [names] beside it in [source]. Nothing is written there before all of them are right. */
     fun sign(kind: QuestionKind, model: String, version: String, own: Certificate, source: Path, names: List<String>) = answered(Files.createDirectories(place), kind, model, version, own.sha256, source, names) { answer ->
         val others = certificates.others(own)
@@ -39,7 +40,9 @@ class Signatures(private val place: Path, private val certificates: Certificates
     }
 
     /** The two digests of an update package in [folder]. */
-    fun digests(facts: ReleaseFacts, folder: Path) = sign(QuestionKind.DIGESTS, facts.model.id, "${facts.version}", certificates.of(facts), folder, listOf("payload.hash", "metadata.hash"))
+    override fun digests(facts: ReleaseFacts, folder: Path) = sign(QuestionKind.DIGESTS, facts.model.id, facts.name, certificates.of(facts), folder, listOf("payload.hash", "metadata.hash"))
+
+    override fun channel(facts: ReleaseFacts, folder: Path, name: String) = sign(QuestionKind.SUMS, facts.model.id, facts.name, certificates.of(facts), folder, listOf(name))
 
     /** The sums of a [kit] and its channel files. One that is not of this release is not asked for. */
     fun sums(facts: ReleaseFacts, kit: Path) {
@@ -55,33 +58,39 @@ class Signatures(private val place: Path, private val certificates: Certificates
 }
 
 /**
- * The signed files for the image of one [model], out of [order], which the task `signOrder` has made. They lie in the new folder [to] as the build takes them with `-PsignedFiles`:
- * `<model>/signed.tsv`, and `objects/<SHA-256 of the signed file>`. The build that packs them judges them, not this.
+ * The signed files for the images of [models], which have one [version], out of [order], which the task `signOrder` has made. They lie in the new folder [to] as the build takes them with
+ * `-PsignedFiles`: `<model>/signed.tsv`, and `objects/<SHA-256 of the signed file>`. The build that packs them judges them, not this. Each model is a question of its own. Those that are not
+ * answered yet come back with the name of their question and its SHA-256, and the others are there.
  */
-fun signedFiles(place: Path, model: String, version: String, order: Path, to: Path) {
-    val table = "$model/order.tsv"
-    val names = listOf(table) + Files.list(order.resolve("objects")).use { all -> all.map { "objects/${it.fileName}" }.sorted().toList() }
-    val there = Files.walk(order).use { all -> all.filter { Files.isRegularFile(it) }.map { "${order.relativize(it)}" }.toList() }
-    need(there.toSet() == names.toSet()) { "$order is not the order of $model alone" }
-    need(Files.notExists(to)) { "$to is there already" }
-    answered(place, QuestionKind.FILES, model, version, null, order, names, to.toAbsolutePath().parent) { answer ->
-        val draft = answer.resolveSibling("signed")
-        val objects = Files.createDirectories(draft.resolve("objects"))
-        for (line in Files.readAllLines(answer.resolve(table)).drop(3)) {
-            val cells = line.split('\t')
-            need(cells.size == 4 && cells.subList(1, 3).all(Regex("[0-9a-f]{64}")::matches)) { "the table of the signed files has a damaged line" }
-            objects.resolve(cells[2]).let { if (Files.notExists(it)) Files.copy(answer.resolve("objects").resolve(cells[1]), it) }
-        }
-        Files.move(answer.resolve(table), Files.createDirectory(draft.resolve(model)).resolve("signed.tsv"))
-        Files.move(draft, to)
+fun signedFiles(place: Path, models: List<String>, version: String, order: Path, to: Path): Map<String, Pair<String, String>> {
+    val there = Files.walk(order).use { all -> all.filter { Files.isRegularFile(it) }.map { "${order.relativize(it)}" }.toList() }.toSet()
+    val named = models.associateWith { model ->
+        val table = "$model/order.tsv"
+        need(table in there) { "$order has no order of $model" }
+        listOf(table) + Files.readString(order.resolve(table)).split('\t', '\n').map { "objects/$it" }.filter(there::contains).distinct().sorted()
     }
+    need(named.values.flatten().toSet() == there) { "$order is not the order of ${models.joinToString(" ")} alone" }
+    need(Files.notExists(to)) { "$to is there already" }
+    val waits = linkedMapOf<String, Pair<String, String>>()
+    for ((model, names) in named) try {
+        answered(place, QuestionKind.FILES, model, version, null, order, names, to.toAbsolutePath().parent) { answer ->
+            val lines = Files.readAllLines(answer.resolve(names.first())).drop(3).map { it.split('\t') }
+            need(lines.all { cells -> cells.size == 4 && cells.subList(1, 3).all(Regex("[0-9a-f]{64}")::matches) }) { "the table of the signed files of $model has a damaged line" }
+            val objects = Files.createDirectories(to.resolve("objects"))
+            for (cells in lines) objects.resolve(cells[2]).let { if (Files.notExists(it)) Files.copy(answer.resolve("objects").resolve(cells[1]), it) }
+            // Last. Without its table a model has no signed files.
+            Files.move(answer.resolve(names.first()), Files.createDirectory(to.resolve(model)).resolve("signed.tsv"))
+        }
+    } catch (unsigned: Unsigned) { waits[model] = unsigned.questions.entries.single().toPair() }
+    return waits
 }
 
 /** Asks for [names] of [source] and gives [take] the folder with the answer, which is gone afterwards. It lies in [beside], so that its files can be moved from there. */
 private fun answered(place: Path, kind: QuestionKind, model: String, version: String, certificate: String?, source: Path, names: List<String>, beside: Path = source, take: (Path) -> Unit) {
     val handover = Handover(place)
     val question = handover.ask(kind, model, version, certificate, source, names)
-    if (!handover.answered(question)) throw Unsigned("${handover.folder(question)}")
+    handover.refusal(question)?.let { throw Refused("the computer with the keys has refused ${question.name}: $it") }
+    if (!handover.answered(question)) throw Unsigned("${handover.folder(question)}", mapOf(question.name to question.sha256))
     val room = Files.createTempDirectory(beside, ".signatures-")
     try { take(room.resolve("answer").also { handover.take(question, it) }) } finally { room.toFile().deleteRecursively() }
 }

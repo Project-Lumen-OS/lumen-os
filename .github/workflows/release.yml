@@ -1,57 +1,261 @@
 name: release
-# The button for the images of a beta or a stable, which are signed already: take, release, ota, live-catalogue. The owner approves each stage in its environment, and he sees in the title
-# of the run which images they are. Then the job starts that one stage on the computer of the project that publishes, which asks GitHub itself about this approval, see
-# stage.yml. A stage that needs a signature asks for it and ends. It is started again when the computer with the keys has answered.
-run-name: release ${{ inputs.images }}
+# The one button of a release, from the choice of the models to the check of what users get. It is for a beta and a stable, and for a trial, which is built and signed and goes nowhere.
+#   ask       reads the form and names the commit
+#   build     the owner lets it go in lumen-build. The computers of the project make the images, then the update packages, notes and sums, and try the publication. Nothing goes out
+#   publish   the owner has the report of the job before, and lets exactly those images go in lumen-release: the files, the update channels, the lists of Lumen OS Live
+#   offers    asks as a user does what each model is offered now
+#   report    one table of all of it, the drafts of the announcements, and the change of this repository that belongs behind a wave
+# A signature is asked for on the way, and nobody has to do anything for it: the job hangs out the name of its questions, and the computer with the keys, which nobody can call, looks for it here.
+# When a job has failed, `Re-run failed jobs` goes on where it stopped. A new run goes on too, with the word of the images in the field `images`.
+run-name: release ${{ inputs.images || format('{0} {1}, delivery {2}, version {3}, from {4}', inputs.kind, inputs.models || inputs.target, inputs.delivery, inputs.version, inputs.revision) }}
 "on":
   workflow_dispatch:
     inputs:
-      images:
-        description: The word that the report of the images ends with, the number of their run and its digest
-        required: true
-        type: string
-      from:
-        description: The first stage. The stages before it have to be done
+      target:
+        description: One model, a family, a brand or all supported models. Leave it on choose when you fill in the next field
         required: true
         type: choice
-        options: [take, release, ota, live-catalogue]
-        default: take
+        options: [choose, all, brand-dangbei, brand-jmgo, brand-xgimi, family-hb, family-mira, family-n5s, family-rs20, family-rs30, family-rs30-flagship, family-rs30-v1, family-titan, family-x50-ultra, family-z9x, g0058, g0063, g0067, g0070, g0077, g0078, g0079, g0082, g0086, g0087, g0088, g0089, g0100, g0104, g0109, g0110, g0111, g0114, g0115, g0124, g0125, g0130, g0147, g0153, g0155, g0168, g0169, g0170, g0171, h0061, h0062, h0063, kd11cn]
+        default: choose
+      models:
+        description: Or several of them, such as g0111 g0063 family-titan
+        required: false
+        type: string
+        default: ""
+      kind:
+        description: A beta or a stable goes out. A trial is signed for our own projectors alone and goes nowhere
+        required: true
+        type: choice
+        options: [beta, stable, trial]
+        default: beta
+      delivery:
+        description: as_allowed takes every way that is open for the model
+        required: true
+        type: choice
+        options: [as_allowed, live, ota]
+        default: as_allowed
+      version:
+        description: auto, or for a stable its version such as 1.0.10. For a beta three numbers raise its x.y.z. For the second trial of a version trial2
+        required: true
+        type: string
+        default: auto
+      revision:
+        description: A commit or tag on main
+        required: true
+        type: string
+        default: main
+      images:
+        description: Only to go on with images that are made already. The word that their report ends with. Leave the other fields as they are
+        required: false
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
   ask:
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 15
+    outputs:
+      form: ${{ steps.ask.outputs.form }}
+      revision: ${{ steps.commit.outputs.revision }}
     steps:
-      - name: Only main of the project and one whole word
+      - name: Only main of the project and whole words
         shell: bash
         env:
           IMAGES: ${{ inputs.images }}
+          TARGET: ${{ inputs.target }}${{ inputs.models }}
         run: |
           test "$GITHUB_REPOSITORY" = Project-Lumen-OS/lumen-os || { echo "::error::only Project-Lumen-OS/lumen-os releases images"; exit 1; }
-          test "$GITHUB_REF" = refs/heads/main || { echo "::error::a release starts only from main"; exit 1; }
-          [[ $IMAGES =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ ]] || { echo "::error::images is the number of a run, a dot and 40 signs of its digest, as its report has it"; exit 1; }
+          test "$GITHUB_REF" = refs/heads/main || { echo "::error::a release starts only from main, the field revision takes another commit of it"; exit 1; }
+          if [[ -n $IMAGES ]]; then
+            [[ $IMAGES =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ ]] || { echo "::error::images is the number of a run, a dot and 40 signs of its digest, as its report has it"; exit 1; }
+            [[ $TARGET == choose ]] || { echo "::error::images names what is made already: leave target and models as they are"; exit 1; }
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # main goes on while somebody decides. So the commit is named now: the owner approves this one, and this one is built.
+      - name: Name the commit
+        id: commit
+        if: ${{ !inputs.images }}
+        shell: bash
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          [[ $REVISION =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ ]] || { echo "::error::revision is main, a tag or a commit"; exit 1; }
+          if [[ $REVISION == main ]]; then REVISION=$GITHUB_SHA; fi
+          commit=$(git rev-parse --verify --quiet "$REVISION^{commit}") || { echo "::error::there is no commit $REVISION"; exit 1; }
+          git merge-base --is-ancestor "$commit" "$GITHUB_SHA" || { echo "::error::$REVISION is not on main"; exit 1; }
+          echo "revision=$commit" >> "$GITHUB_OUTPUT"
+      # The plan asks the same again. Here it is said before the owner is asked for anything.
+      - name: Only a commit that main has asked everything
+        if: ${{ !inputs.images }}
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ steps.commit.outputs.revision }}
+          ALSO: ${{ inputs.kind != 'trial' && 'thorough' || '' }}
+        run: ./image-plan/ci/checked.sh $ALSO
+      - name: Get a runner of GitHub ready
+        if: ${{ !inputs.images }}
+        shell: bash
+        run: ./image-plan/ci/hosted.sh
+      - name: Check the form
+        id: ask
+        if: ${{ !inputs.images }}
+        shell: bash
+        env:
+          LUMEN_IMAGE_FORM: ${{ toJSON(github.event.inputs) }}
+          LUMEN_COMMIT: ${{ steps.commit.outputs.revision }}
+        run: |
+          ./image-plan/ci/step.sh :image-plan:imageAsk
+          cat image-plan/build/image-run/outputs.txt >> "$GITHUB_OUTPUT"
+      - name: Show what was asked or the refusal
+        if: always()
+        shell: bash
+        run: |
+          if test -f image-plan/build/image-run/summary.md; then cat image-plan/build/image-run/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
 
-  take:
+  build:
+    # The name says what the owner lets go: the commit, or the images that were made from one before. The gate and the computer with the keys read it there.
     needs: [ask]
-    if: inputs.from == 'take'
-    environment: lumen-take
+    name: build ${{ inputs.images || needs.ask.outputs.revision }}
+    environment: lumen-build
     runs-on: ubuntu-26.04
     timeout-minutes: 350
+    outputs:
+      word: ${{ steps.made.outputs.word }}
+      models: ${{ steps.made.outputs.models }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Start the stage on the computers of the project
+      - name: Go on with the stages, round 1
+        id: one
         shell: bash
         env:
           LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          LUMEN_START: ${{ needs.ask.outputs.form }}
           IMAGES: ${{ inputs.images }}
-        run: ./image-plan/ci/lumen.sh stage.yml lumen-take "images=$IMAGES" stage=take "approval=$GITHUB_RUN_ID"
+          STEPS: ${{ inputs.kind == 'trial' && 'images' || 'images take' }}
+        run: ./image-plan/ci/lumen.sh lumen-build $STEPS
+      - name: Say what round 1 asks the computer with the keys
+        if: steps.one.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.one.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Go on with the stages, round 2
+        id: two
+        if: steps.one.outputs.asked
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          LUMEN_START: ${{ needs.ask.outputs.form }}
+          IMAGES: ${{ inputs.images }}
+          STEPS: ${{ inputs.kind == 'trial' && 'images' || 'images take' }}
+        run: ./image-plan/ci/lumen.sh lumen-build $STEPS
+      - name: Say what round 2 asks the computer with the keys
+        if: steps.two.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.two.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Go on with the stages, round 3
+        id: three
+        if: steps.two.outputs.asked
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          LUMEN_START: ${{ needs.ask.outputs.form }}
+          IMAGES: ${{ inputs.images }}
+          STEPS: ${{ inputs.kind == 'trial' && 'images' || 'images take' }}
+        run: ./image-plan/ci/lumen.sh lumen-build $STEPS
+      - name: Say what round 3 asks the computer with the keys
+        if: steps.three.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.three.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Go on with the stages, round 4
+        id: four
+        if: steps.three.outputs.asked
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          LUMEN_START: ${{ needs.ask.outputs.form }}
+          IMAGES: ${{ inputs.images }}
+          STEPS: ${{ inputs.kind == 'trial' && 'images' || 'images take' }}
+        run: ./image-plan/ci/lumen.sh lumen-build $STEPS
+      - name: Say what round 4 asks the computer with the keys
+        if: steps.four.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.four.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Go on with the stages, round 5
+        id: five
+        if: steps.four.outputs.asked
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          LUMEN_START: ${{ needs.ask.outputs.form }}
+          IMAGES: ${{ inputs.images }}
+          STEPS: ${{ inputs.kind == 'trial' && 'images' || 'images take' }}
+        run: ./image-plan/ci/lumen.sh lumen-build $STEPS
+      - name: Say what round 5 asks the computer with the keys
+        if: steps.five.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.five.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Go on with the stages, round 6
+        id: six
+        if: steps.five.outputs.asked
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          LUMEN_START: ${{ needs.ask.outputs.form }}
+          IMAGES: ${{ inputs.images }}
+          STEPS: ${{ inputs.kind == 'trial' && 'images' || 'images take' }}
+        run: ./image-plan/ci/lumen.sh lumen-build $STEPS
+      - name: Say what round 6 asks the computer with the keys
+        if: steps.six.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.six.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Hand on what was made
+        id: made
+        shell: bash
+        run: |
+          test -f "$RUNNER_TEMP/lumen/made" || { echo "::error::it has asked for a signature more often than this job can say. Re-run failed jobs goes on where it stopped"; exit 1; }
+          cat "$RUNNER_TEMP/lumen/made" >> "$GITHUB_OUTPUT"
 
-  release:
-    needs: [ask, take]
-    if: ${{ !cancelled() && needs.ask.result == 'success' && (needs.take.result == 'success' || inputs.from == 'release') }}
+  publish:
+    needs: [build]
+    if: inputs.kind != 'trial'
+    name: publish ${{ needs.build.outputs.word }}
     environment: lumen-release
     runs-on: ubuntu-26.04
     timeout-minutes: 350
@@ -59,43 +263,142 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Start the stage on the computers of the project
+      - name: Go on with the stages, round 1
+        id: one
         shell: bash
         env:
           LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
-          IMAGES: ${{ inputs.images }}
-        run: ./image-plan/ci/lumen.sh stage.yml lumen-release "images=$IMAGES" stage=release "approval=$GITHUB_RUN_ID"
+          IMAGES: ${{ needs.build.outputs.word }}
+        run: ./image-plan/ci/lumen.sh lumen-release release ota live-catalogue
+      - name: Say what round 1 asks the computer with the keys
+        if: steps.one.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.one.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Go on with the stages, round 2
+        id: two
+        if: steps.one.outputs.asked
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          IMAGES: ${{ needs.build.outputs.word }}
+        run: ./image-plan/ci/lumen.sh lumen-release release ota live-catalogue
+      - name: Say what round 2 asks the computer with the keys
+        if: steps.two.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.two.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Go on with the stages, round 3
+        id: three
+        if: steps.two.outputs.asked
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          IMAGES: ${{ needs.build.outputs.word }}
+        run: ./image-plan/ci/lumen.sh lumen-release release ota live-catalogue
+      - name: Say what round 3 asks the computer with the keys
+        if: steps.three.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.three.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Go on with the stages, round 4
+        id: four
+        if: steps.three.outputs.asked
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          IMAGES: ${{ needs.build.outputs.word }}
+        run: ./image-plan/ci/lumen.sh lumen-release release ota live-catalogue
+      - name: Say what round 4 asks the computer with the keys
+        if: steps.four.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.four.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Ask whether all of it is done
+        shell: bash
+        run: |
+          test -f "$RUNNER_TEMP/lumen/made" || { echo "::error::it has asked for a signature more often than this job can say. Re-run failed jobs goes on where it stopped"; exit 1; }
 
-  ota:
-    needs: [ask, release]
-    if: ${{ !cancelled() && needs.ask.result == 'success' && (needs.release.result == 'success' || inputs.from == 'ota') }}
-    environment: lumen-ota
+  offers:
+    needs: [build, publish]
     runs-on: ubuntu-26.04
-    timeout-minutes: 350
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Start the stage on the computers of the project
+      - name: Get a runner of GitHub ready
+        shell: bash
+        run: ./image-plan/ci/hosted.sh
+      - name: Ask as a user does what each model is offered now
         shell: bash
         env:
-          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
-          IMAGES: ${{ inputs.images }}
-        run: ./image-plan/ci/lumen.sh stage.yml lumen-ota "images=$IMAGES" stage=ota "approval=$GITHUB_RUN_ID"
+          MODELS: ${{ needs.build.outputs.models }}
+          TOKEN: ${{ github.token }}
+        run: GH_TOKEN=$TOKEN ./image-plan/ci/step.sh :release:releaseOffersCheck "-Pmodels=$MODELS" -Pwait=20 "-Preport=$RUNNER_TEMP/offers.md"
+      - name: Show the answers
+        if: always()
+        shell: bash
+        run: |
+          if test -f "$RUNNER_TEMP/offers.md"; then { echo "### What users get now"; cat "$RUNNER_TEMP/offers.md"; } >> "$GITHUB_STEP_SUMMARY"; fi
 
-  live-catalogue:
-    needs: [ask, ota]
-    if: ${{ !cancelled() && needs.ask.result == 'success' && (needs.ota.result == 'success' || inputs.from == 'live-catalogue') }}
-    environment: lumen-live-catalogue
+  report:
+    # Also when a job has failed: it says how far each one is and what somebody has to do.
+    needs: [ask, build, publish, offers]
+    if: always()
     runs-on: ubuntu-26.04
-    timeout-minutes: 350
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Start the stage on the computers of the project
+          fetch-depth: 0
+      - name: Get a runner of GitHub ready
+        shell: bash
+        run: ./image-plan/ci/hosted.sh
+      - name: Write the report and the drafts
         shell: bash
         env:
-          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
-          IMAGES: ${{ inputs.images }}
-        run: ./image-plan/ci/lumen.sh stage.yml lumen-live-catalogue "images=$IMAGES" stage=live-catalogue "approval=$GITHUB_RUN_ID"
+          KIND: ${{ inputs.images && 'release' || inputs.kind }}
+          WORD: ${{ needs.build.outputs.word }}
+          MODELS: ${{ needs.build.outputs.models }}
+          ENDS: ask=${{ needs.ask.result }},build=${{ needs.build.result }},publish=${{ needs.publish.result }},offers=${{ needs.offers.result }}
+        run: ./image-plan/ci/step.sh :release:releaseReport "-Pkind=$KIND" "-Pword=$WORD" "-Pmodels=$MODELS" "-Pends=$ENDS" "-Pto=$RUNNER_TEMP/report"
+      - name: Show the report
+        if: always()
+        shell: bash
+        run: |
+          if test -f "$RUNNER_TEMP/report/summary.md"; then cat "$RUNNER_TEMP/report/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      # What a wave changes in this repository: the table of the next releases, the changelog, the tables of the projectors. No workflow here may write, so a person brings it in.
+      - name: Make the change that belongs behind a wave
+        if: needs.publish.result == 'success'
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          if GH_TOKEN=$TOKEN ./image-plan/ci/step.sh :release:releaseAfter && GH_TOKEN=$TOKEN ./image-plan/ci/step.sh :release:modelsTable; then
+            git add --all && git diff --cached --binary > "$RUNNER_TEMP/report/after-release.patch"
+          else echo "::warning::there is no after-release.patch, make it with ./gradlew releaseAfter modelsTable"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: after-release
+          path: ${{ runner.temp }}/report
+          if-no-files-found: ignore
+          retention-days: 90
+          overwrite: true

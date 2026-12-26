@@ -182,6 +182,7 @@ internal class OwnFiles(private val family: Family) : AutoCloseable {
     fun start() = apply {
         unit.write("/system/etc/lumen/blobs.conf", settings)
         unit.write("/system/etc/lumen/$listName", list)
+        unit.write("/system/etc/lumen/lumen_blobs_stock.sh", Tree.text("release/ota/image/lumen_blobs_stock.sh"))
         val end = unit.run(Tree.file("release/ota/image/lumen_blobs.sh"), with = mapOf("Z9X_ROOT" to "${unit.root}"))
         check(end.exit == 0 && end.said.isEmpty()) { "it ended with ${end.exit}: ${end.said}" }
     }

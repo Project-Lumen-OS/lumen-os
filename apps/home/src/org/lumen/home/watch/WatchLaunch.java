@@ -65,7 +65,8 @@ public final class WatchLaunch {
                     try {
                         ApplicationInfo ai = pm.getApplicationInfo(p, 0);
                         if (ai.enabled) return p;
-                    } catch (Throwable ignored) {
+                    } catch (PackageManager.NameNotFoundException e) {
+                        // not installed: the next one
                     }
                 }
                 return null;
@@ -155,7 +156,7 @@ public final class WatchLaunch {
         if (r.open != WatchApps.Open.SEARCH) {
             Intent i = titleIntent(a.getPackageManager(), r, k.watchPkg, tv, tmdb, k.title);
             if (i == null) find(a, k.title);
-            else Launch.start(a, i, "watch " + k.id + " in " + k.watchPkg);
+            else Launch.app(a, k.watchPkg, i, "watch " + k.id + " in " + k.watchPkg);
             return;
         }
         App.get().io().post(() -> Safe.run("watch", () -> {
@@ -171,7 +172,7 @@ public final class WatchLaunch {
                 if (hit != null && Launch.open(a, hit)) return;
                 Intent i = titleIntent(a.getPackageManager(), r, k.watchPkg, tv, tmdb, k.title);
                 if (i == null) find(a, k.title);
-                else Launch.start(a, i, "watch " + k.id + " search in " + k.watchPkg);
+                else Launch.app(a, k.watchPkg, i, "watch " + k.id + " search in " + k.watchPkg);
             });
         }));
     }

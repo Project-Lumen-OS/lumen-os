@@ -65,6 +65,8 @@ public final class Plan {
     public Revisions.Row rev;
     /** what the stock update left in /metadata/ota */
     public Snapshots.Update update;
+    /** the files whose end cancels an update of the stock that was only begun, in this order ({@link Snapshots#ending}) */
+    public final List<String> ending = new ArrayList<>();
 
     public boolean ok() {
         for (Check c : checks) if (c.level == Check.FAIL) return false;
@@ -80,7 +82,9 @@ public final class Plan {
         b.append("\nbcab=").append(Bin.hex(bcab.raw));
         b.append("\nsrc_table=").append(lp.sourceTableSha256).append("\ntgt_table=").append(lp.currentTargetTableSha256);
         b.append("\nnew_table=").append(lp.newTableSha256);
-        if (!lp.cleared.isEmpty()) b.append("\ncleared=").append(String.join(",", lp.cleared)).append("\nold_cow=").append(String.join(",", lp.ignoredOld));
+        if (!lp.cleared.isEmpty()) b.append("\ncleared=").append(String.join(",", lp.cleared));
+        if (!lp.cleared.isEmpty() || !lp.ignoredOld.isEmpty()) b.append("\nold_cow=").append(String.join(",", lp.ignoredOld));
+        if (!ending.isEmpty()) b.append("\nending=").append(String.join(",", ending));
         for (Lp.Placement pl : lp.placed.values()) b.append("\nplace=").append(pl.name).append(':').append(pl.startSector).append(':').append(pl.numSectors);
         b.append("\nsource=").append(sourcePath).append(':').append(sourceBytes).append(':')
                 .append(hashtree == null ? "-" : Bin.hex(hashtree.rootDigest));

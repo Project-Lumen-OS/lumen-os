@@ -283,7 +283,7 @@ public final class Hal {
     static boolean isConnected() { return sConnected; }
 
     /** The application, null before {@link #init}. */
-    static Context app() { return sApp; }
+    public static Context app() { return sApp; }
 
     /** The IGmpf client of this facade, for Play6Focus and for Play6Motor (it runs on its own thread p6-motor). */
     static Play6Gmpf client() {

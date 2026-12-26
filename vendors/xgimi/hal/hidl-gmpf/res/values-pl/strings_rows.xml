@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">3D działa podczas odtwarzania filmu: najpierw go włącz</string>
     <string name="panel_3d_not_now">3D jest teraz niedostępne (film HDR, tryb gry lub 120 Hz)</string>
     <string name="toast_curtain_offer">Obraz się przesunął: Projektor › Korekcja trapezu › „Dopasuj do ekranu teraz”</string>
-    <string name="power_sleep_summary">Przycisk zasilania, wyłącznik czasowy i bezczynność gaszą światło i usypiają projektor. Naciśnij zasilanie, a w kilka sekund wróci dokładnie tam, gdzie skończyłeś.</string>
     <string name="game_blocked_dv">Tryb gry jest niedostępny dla treści Dolby Vision</string>
     <string name="picture_reset_all_msg">Tryb obrazu oraz ustawienia podstawowe i profesjonalne wrócą do domyślnych. Kontynuować?</string>
     <string name="panel_ct_3">Temperatura 3</string>

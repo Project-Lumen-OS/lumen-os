@@ -113,21 +113,28 @@ final class DownloadJob {
         return false;
     }
 
-    /** Parallel range connections over HTTPS, on background threads. */
-    private static ParallelDownload downloader() {
-        return new ParallelDownload(Http.OPENER, r -> new Thread(() -> {
+    private static Thread thread(Runnable r) {
+        return new Thread(() -> {
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
             r.run();
-        }, "lumen-download"), ParallelDownload.Tuning.DEFAULT, m -> Log.i(Ota.TAG, m));
+        }, "lumen-download");
+    }
+
+    /** Parallel range connections over HTTPS, on background threads. */
+    private static ParallelDownload downloader() {
+        return new ParallelDownload(Http.OPENER, DownloadJob::thread, ParallelDownload.Tuning.DEFAULT, m -> Log.i(Ota.TAG, m));
     }
 
     /**
      * The download's view of the job. A download that lasts (a slow line, a network gap, retries) checks the
-     * manifests again (Newest.Recheck) and stops as soon as a newer build replaced its package (Newest.superseded).
+     * manifests again (Newest.Recheck) and stops as soon as a newer build replaced its package (Newest.superseded). The
+     * check has a thread of its own, so Pause and Cancel do not wait for a server that says nothing.
      */
     private PackageDownload.Host watch(Store st, UpdateManifest.Pkg p, String ver) {
         Newest.Recheck recheck = new Newest.Recheck(SystemClock.elapsedRealtime());
         return new PackageDownload.Host() {
+            private Thread check;
+
             @Override
             public boolean online() { return DownloadJob.this.online(); }
 
@@ -156,7 +163,21 @@ final class DownloadJob {
             }
 
             private void recheck() {
-                if (recheck.due(SystemClock.elapsedRealtime(), online())) Checker.check(c);
+                if (check != null && check.isAlive() || !recheck.due(SystemClock.elapsedRealtime(), online())) return;
+                check = thread(() -> {
+                    try {
+                        Checker.check(c);
+                    } catch (RuntimeException e) {
+                        Log.w(Ota.TAG, "check beside the download", e);
+                    }
+                });
+                check.start();
+            }
+
+            /** The check that still runs may know a newer build. */
+            @Override
+            public void complete() {
+                while (check != null && check.isAlive() && !stopRequested()) host.sleep(100);
             }
 
             @Override
@@ -178,7 +199,9 @@ final class DownloadJob {
         for (int i = 0; ; i++) {
             if (host.stopRequested()) return null;
             try {
-                return Http.fetch(url, 8 << 20);
+                return ParallelDownload.whileWanted(DownloadJob::thread, () -> !host.stopRequested(), open -> Http.fetch(url, 8 << 20, open));
+            } catch (ParallelDownload.Stopped e) {
+                return null;
             } catch (HttpError e) {
                 if (e.code == 404 || e.code == 410) throw e;
             } catch (IOException e) {

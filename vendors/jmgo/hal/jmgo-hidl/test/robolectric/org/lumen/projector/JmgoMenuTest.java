@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 
 import android.app.Application;
 
+import java.util.Collection;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -14,16 +15,21 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.Model;
 import org.lumen.projector.panel.JmgoFeatures;
-import org.robolectric.RobolectricTestRunner;
+import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
-/** The menu of the KD11CN and the adapter under it speak of the same rows. */
-@RunWith(RobolectricTestRunner.class)
+/** The menu of every model with this adapter and the adapter under it speak of the same rows. */
+@RunWith(ParameterizedRobolectricTestRunner.class)
 @Config(sdk = 34)
 public final class JmgoMenuTest {
     private final Application app = RuntimeEnvironment.getApplication();
-    private final Model model = Model.of("kd11cn");
+    private final Model model;
+
+    @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+    public static Collection<Object[]> models() { return Model.on("vendors/jmgo/hal/jmgo-hidl"); }
+
+    public JmgoMenuTest(String code) { model = Model.of(code); }
 
     @Test public void theMenuAndTheAdapterNameTheSameRows() {
         Set<FeatureId> named = new TreeSet<>();

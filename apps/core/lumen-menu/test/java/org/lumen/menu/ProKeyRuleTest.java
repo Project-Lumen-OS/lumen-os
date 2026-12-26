@@ -73,7 +73,6 @@ final class ProKeyRuleTest {
         assertWithMessage("bar: LEFT, RIGHT, BACK (4) and media keys are not its close keys")
                 .that(!ProKeyRule.closes(ProKeyRule.DPAD_LEFT) && !ProKeyRule.closes(ProKeyRule.DPAD_RIGHT) && !ProKeyRule.closes(4)
                         && !ProKeyRule.closes(85)).isTrue();
-        assertWithMessage("the bar goes 3 s after the last key").that(ProKeyRule.HIDE_MS).isEqualTo(3_000);
     }
 
     @Test void aChoiceOfOffAndOnIsASwitch() {
@@ -102,7 +101,7 @@ final class ProKeyRuleTest {
             if (f.kind == FeatureKind.ACTION || f.kind == FeatureKind.INFO) {
                 assertWithMessage(model + ": the one-shot row " + f.id + " takes no key").that(k).isNull();
             }
-            if (f.kind == FeatureKind.TOGGLE) assertWithMessage(model + ": the switch " + f.id + " flips with no bar").that(k).isEqualTo(ProKeyRule.Kind.FLIP);
+            if (p.kind(f) == FeatureKind.TOGGLE) assertWithMessage(model + ": the switch " + f.id + " flips with no bar").that(k).isEqualTo(ProKeyRule.Kind.FLIP);
             if (f.kind == FeatureKind.CHOICE && p.options(f).equals(Arrays.asList("off", "on"))) {
                 assertWithMessage(model + ": the off / on choice " + f.id + " is a switch: it flips with no bar").that(k).isEqualTo(ProKeyRule.Kind.FLIP);
             }

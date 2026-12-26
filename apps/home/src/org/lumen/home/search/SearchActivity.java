@@ -5,13 +5,7 @@ import android.app.Activity;
 import android.app.SearchManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -34,10 +28,9 @@ import org.lumen.home.Launch;
 import org.lumen.home.Prefs;
 import org.lumen.home.R;
 import org.lumen.home.Safe;
+import org.lumen.home.data.AppList;
 import org.lumen.home.data.AppSource;
 import org.lumen.home.data.Card;
-import org.lumen.home.data.HomeData;
-import org.lumen.home.data.HomeLoader;
 import org.lumen.home.img.ArtUrl;
 import org.lumen.home.img.ImageLoader;
 import org.lumen.home.ui.FieldView;
@@ -45,15 +38,8 @@ import org.lumen.home.ui.Keys;
 import org.lumen.home.ui.RowView;
 import org.lumen.home.ui.Theme;
 import org.lumen.home.ui.TileView;
-import org.lumen.home.watch.WatchApps;
-import org.lumen.home.watch.WatchLaunch;
-import org.lumen.home.watch.WatchPick;
-import org.lumen.ui.FocusRing;
-import org.lumen.ui.RingPaint;
-import org.lumen.ui.theme.Theme.Alpha;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Elevation;
-import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
 
 import java.util.ArrayList;
@@ -88,19 +74,23 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     private FrameLayout mRoot, mResults;
     private EditText mField;
     private FieldBox mFieldBg;
-    private Mic mMic;
+    private MicView mMic;
     private TextView mStatus;
     private TvKeyboard mKb;
     private VoiceInput mVoice;
     private long mVoiceDown;
     private boolean mVoiceOk = true;
-    private int mZone = Z_FIELD, mSeq;
+    private int mZone = Z_FIELD;
+    /** Counts what was searched for: only the newest is still asked for and shown. */
+    private volatile int mSeq;
     private String mQuery = "";
     private final ArrayList<RowView> mRows = new ArrayList<>();
     private final ArrayList<List<Runnable>> mActs = new ArrayList<>();
     private final ArrayList<Integer> mItem = new ArrayList<>();
+    /** The apps, read once for each time that the search is on screen: meanwhile one may come or go, or child mode begin. */
     private volatile List<Card> mApps;
-    private List<SearchIn> mSearchIn;
+    private volatile List<SearchIn> mSearchIn;
+    private volatile boolean mShown;
     private final Runnable mRun = () -> runSearch(mField.getText().toString());
 
     @Override
@@ -108,7 +98,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         super.onCreate(b);
         Theme.init(this);
         sActive = this;
-        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.BG));
+        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.P.bg));
         build();
         handle(getIntent());
     }
@@ -118,6 +108,20 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         super.onNewIntent(i);
         setIntent(i);
         handle(i);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        mShown = true;
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        mShown = false;
+        mApps = null;
+        mSearchIn = null;
     }
 
     @Override
@@ -139,6 +143,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        mSeq++;
         if (sActive == this) sActive = null;
         if (mVoice != null) mVoice.destroy();
         mRoot.removeCallbacks(mRun);
@@ -195,7 +200,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         fb.setMarginStart(Theme.px(Space.MARGIN));
         fb.topMargin = Theme.px(Space.SECTION_GAP_HOME_C);
         mRoot.addView(mFieldBg, fb);
-        mMic = new Mic(this);
+        mMic = new MicView(this);
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(Theme.px(64), Theme.px(64));
         ml.setMarginStart(Theme.px(Space.MARGIN + Space.ITEM_GAP_HOME_DESIGN_HEIGHT));
         ml.topMargin = Theme.px(Space.SECTION_GAP_HOME_D);
@@ -207,8 +212,8 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mRoot.addView(mMic, ml);
         mField = new EditText(this);
         mField.setBackground(null);
-        Theme.text(mField, Text.BODY, Theme.TEXT1);
-        mField.setHintTextColor(Theme.TEXT3);
+        Theme.text(mField, Text.BODY, Theme.P.text1);
+        mField.setHintTextColor(Theme.P.text3);
         mField.setHint(R.string.search_hint);
         mField.setSingleLine(true);
         mField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -241,7 +246,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mField.setElevation(Theme.pxf(FIELD_Z));
         mRoot.addView(mField, fl);
         mStatus = new TextView(this);
-        Theme.text(mStatus, Text.BODY, Theme.TEXT2);
+        Theme.text(mStatus, Text.BODY, Theme.P.text2);
         mStatus.setSingleLine(true);
         mStatus.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(Theme.px(1728), -2);
@@ -390,18 +395,26 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         final String fq = q;
         final Context c = getApplicationContext();
         App.get().io().post(() -> Safe.run("search", () -> {
-            if (mApps == null) {
-                HomeData d = HomeLoader.load(c, App.get());
-                mApps = d.apps;
+            if (seq != mSeq) return;                          // the user has typed on: the lane is for the newest words
+            List<Card> all = mApps;
+            if (all == null) {
+                all = AppList.load(c, App.get()).shown;
+                if (mShown) mApps = all;
             }
-            List<Card> apps = AppMatcher.match(mApps, fq, null, 12);
-            List<SearchIn> in = searchIn(c);
+            List<Card> apps = AppMatcher.match(all, fq, null, 12);
+            List<SearchIn> in = mSearchIn;
+            if (in == null) {
+                in = SearchIn.all(c);
+                if (mShown) mSearchIn = in;
+            }
+            final List<SearchIn> apart = in;
             runOnUiThread(() -> {
-                if (seq == mSeq) bindResults(fq, apps, new ArrayList<>(), in, false);
+                if (seq == mSeq) bindResults(fq, apps, new ArrayList<>(), apart, false);
             });
+            if (seq != mSeq) return;
             List<Card> sugg = SuggestProviders.query(c, fq);
             runOnUiThread(() -> {
-                if (seq == mSeq) bindResults(fq, apps, sugg, in, true);
+                if (seq == mSeq) bindResults(fq, apps, sugg, apart, true);
             });
         }));
     }
@@ -446,7 +459,10 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
                 v.setTitle(o.label, o.searches ? q : getString(R.string.search_open_app));
                 if (o.icon != null) v.setAppIcon(o.icon);
                 t.add(v);
-                a.add(() -> searchInApp(o, q));
+                a.add(() -> {
+                    remember(q);
+                    o.open(this, q);
+                });
             }
             addRow(getString(R.string.search_in), null, t, a);
         }
@@ -548,64 +564,6 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         p.putList(Prefs.K_RECENT_SEARCH, l);
     }
 
-    /** One "Искать в" tile: the app, its real icon (never tinted), and whether the query goes along. */
-    static final class SearchIn {
-        final String pkg, label;
-        final Drawable icon;
-        final boolean searches;
-
-        SearchIn(String pkg, String label, Drawable icon, boolean searches) {
-            this.pkg = pkg;
-            this.label = label;
-            this.icon = icon;
-            this.searches = searches;
-        }
-    }
-
-    /**
-     * "Искать в": the installed apps of the watch table (catalogue apps, Lampa first, then official services, then video
-     * platforms, {@link WatchPick#searchOrder}), then the other TV apps that declare search (Play Store, Spotify). An app
-     * without a search intent still gets a tile: it opens, the query stays here.
-     */
-    private List<SearchIn> searchIn(Context c) {
-        if (mSearchIn != null) return mSearchIn;
-        PackageManager pm = c.getPackageManager();
-        ArrayList<String> others = new ArrayList<>();
-        for (ResolveInfo ri : pm.queryIntentActivities(new Intent(Intent.ACTION_SEARCH), 0)) {
-            if (ri.activityInfo == null || !ri.activityInfo.exported) continue;
-            String pkg = ri.activityInfo.packageName;
-            if (pkg.equals(c.getPackageName()) || others.contains(pkg)) continue;
-            if (pm.getLeanbackLaunchIntentForPackage(pkg) == null) continue;
-            others.add(pkg);
-        }
-        WatchApps table = WatchLaunch.table(c);
-        ArrayList<SearchIn> out = new ArrayList<>();
-        for (String pkg : WatchPick.searchOrder(table, WatchLaunch.device(c), others)) {
-            String label = pkg;
-            Drawable icon = null;
-            try {
-                label = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
-                icon = pm.getApplicationIcon(pkg);
-            } catch (Throwable ignored) {
-            }
-            WatchApps.Row r = table.of(pkg);
-            if (r != null) label = r.name;
-            boolean launchable = pm.getLeanbackLaunchIntentForPackage(pkg) != null || pm.getLaunchIntentForPackage(pkg) != null;
-            boolean searches = WatchLaunch.searchIn(c, pkg, "x") != null;
-            if (searches || launchable) out.add(new SearchIn(pkg, label, icon, searches));
-        }
-        mSearchIn = out;
-        return out;
-    }
-
-    private void searchInApp(SearchIn o, String q) {
-        if (q.isEmpty()) return;
-        remember(q);
-        Intent i = WatchLaunch.searchIn(this, o.pkg, q);
-        if (i != null) Launch.start(this, i, "search-in " + o.pkg);
-        else Launch.openApp(this, o.pkg);
-    }
-
     /** The icon of the app a result comes from, on the result's tile. */
     private void badge(TileView v, String pkg) {
         if (pkg == null || pkg.isEmpty()) return;
@@ -641,7 +599,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         if (upUptime - mVoiceDown < TAP_MS) {
             mVoice.cancel();
             mMic.setListening(false);
-            mField.setTextColor(Theme.TEXT1);
+            mField.setTextColor(Theme.P.text1);
             showStatus(getString(R.string.voice_hold));
             showIme();
             return;
@@ -662,7 +620,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
 
     @Override
     public void onPartial(String text) {
-        mField.setTextColor(Theme.TEXT2);
+        mField.setTextColor(Theme.P.text2);
         mField.setText(text);
         mField.setSelection(text.length());
     }
@@ -670,7 +628,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     public void onFinal(String text) {
         mMic.setListening(false);
-        mField.setTextColor(Theme.TEXT1);
+        mField.setTextColor(Theme.P.text1);
         mField.setText(text);
         mField.setSelection(text.length());
         remember(text);
@@ -682,7 +640,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     public void onFailed(boolean remembered) {
         mMic.setListening(false);
-        mField.setTextColor(Theme.TEXT1);
+        mField.setTextColor(Theme.P.text1);
         showStatus(getString(R.string.voice_unavailable));
         showIme();
     }
@@ -690,7 +648,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     public void onPack(boolean question) {
         mMic.setListening(false);
-        mField.setTextColor(Theme.TEXT1);
+        mField.setTextColor(Theme.P.text1);
         showStatus(getString(R.string.lumen_voice_downloading));
         if (!question) showIme();
     }
@@ -698,7 +656,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     public void onEnd() {
         mMic.setListening(false);
-        mField.setTextColor(Theme.TEXT1);
+        mField.setTextColor(Theme.P.text1);
         if (mField.length() == 0) showStatus(getString(R.string.voice_nothing_heard));
     }
 
@@ -768,77 +726,6 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         } else {
             int r = mZone - 1;
             mActs.get(r).get(mItem.get(r)).run();
-        }
-    }
-
-    /** The search field's box: the surface, and the Lumen focus ring (accent, gap) like every Home element. */
-    private static final class FieldBox extends View {
-        private final RingPaint mRing = new RingPaint();
-        private boolean mOn;
-
-        FieldBox(Context c) {
-            super(c);
-            GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(Theme.pxf(Radius.FIELD_HOME));
-            g.setColor(Theme.SURFACE);
-            setBackground(g);
-        }
-
-        void setRing(boolean on) {
-            mOn = on;
-            invalidate();
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            super.onDraw(c);
-            mRing.draw(c, Theme.P.focusRing, 0, 0, getWidth(), getHeight(), Theme.pxf(44), Theme.pxf(1f), getScaleX(),
-                    FocusRing.alpha(mOn, 1f));
-        }
-    }
-
-    /** The round mic button: listening grows a soft ring with the voice level. */
-    private static final class Mic extends View {
-        private final Paint mP = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Drawable mIcon;
-        private boolean mFocused, mListening;
-        private float mLevel;
-
-        Mic(Context c) {
-            super(c);
-            mIcon = c.getDrawable(R.drawable.ic_mic).mutate();
-            setClickable(true);
-        }
-
-        void setFocusedState(boolean f) {
-            mFocused = f;
-            invalidate();
-        }
-
-        void setListening(boolean l) {
-            mListening = l;
-            mLevel = 0;
-            invalidate();
-        }
-
-        void setLevel(float rmsDb) {
-            mLevel = Math.max(0f, Math.min(1f, (rmsDb + 2f) / 12f));
-            invalidate();
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            float w = getWidth(), r = w / 2f;
-            if (mListening) {
-                mP.setColor(Theme.alpha(Theme.ACCENT, Alpha.TINT_HOME_B));
-                c.drawCircle(r, r, r * (0.9f + 0.25f * mLevel), mP);
-            }
-            mP.setColor(mFocused || mListening ? Theme.FOCUS : Theme.alpha(Theme.TEXT1, Alpha.TINT_HOME_A));
-            c.drawCircle(r, r, r * 0.86f, mP);
-            int s = Theme.px(34), o = (int) (r - s / 2f);
-            mIcon.setTint(mFocused || mListening ? Theme.ON_FOCUS : Theme.TEXT1);
-            mIcon.setBounds(o, o, o + s, o + s);
-            mIcon.draw(c);
         }
     }
 }

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Traditional Chinese (Taiwan) translation of res/values/strings_kst.xml. -->
 <resources>
-    <string name="kst_reason_game">HDMI 極速遊戲模式下梯形校正已關閉</string>
 </resources>

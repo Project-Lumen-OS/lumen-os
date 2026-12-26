@@ -1,0 +1,68 @@
+Lumen OS: an answer that comes after its page has gone no longer stops Settings.
+
+* MainFragment: the service with the suggestions connects after the page has left its activity, and getLoaderManager of
+  Fragment throws (3 reports from 2 units). It gives null then, as SuggestionControllerHost asks for.
+* AddAccountWithTypeActivity: the answer of the account type showed its message without a window (BadTokenException, one
+  report). A closed screen shows nothing and opens nothing.
+* RemoveAccountDialog: no account has the name any more, and removeAccount throws for null (3 reports). The dialog
+  closes, and the list behind it shows the accounts that are there.
+
+Every model.
+
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/MainFragment.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/MainFragment.java
+@@ -55,7 +55,9 @@
+ import android.view.ViewGroup;
+ 
+ import androidx.annotation.Keep;
++import androidx.annotation.Nullable;
+ import androidx.annotation.VisibleForTesting;
++import androidx.loader.app.LoaderManager;
+ import androidx.preference.Preference;
+ import androidx.preference.PreferenceCategory;
+ 
+@@ -689,6 +691,16 @@
+     @Override
+     public void onSuggestionClosed(Preference preference) {
+       mSuggestionQuickSettingPrefsContainer.onSuggestionClosed(preference);
++    }
++
++    /**
++     * Lumen OS: null when this page has left its activity, as SuggestionControllerHost asks. The one of Fragment throws
++     * then, and the service with the suggestions can answer after the page was closed.
++     */
++    @Override
++    @Nullable
++    public LoaderManager getLoaderManager() {
++        return isAdded() ? super.getLoaderManager() : null;
+     }
+ 
+     @Override
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accounts/AddAccountWithTypeActivity.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accounts/AddAccountWithTypeActivity.java
+@@ -54,6 +54,10 @@
+     private final AccountManagerCallback<Bundle> mCallback = new AccountManagerCallback<Bundle>() {
+         @Override
+         public void run(AccountManagerFuture<Bundle> future) {
++            // Lumen OS: the answer can come after the screen has gone, and a dialog needs its window
++            if (isFinishing() || isDestroyed()) {
++                return;
++            }
+             try {
+                 Intent addAccountIntent = future.getResult()
+                         .getParcelable(AccountManager.KEY_INTENT);
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accounts/RemoveAccountDialog.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accounts/RemoveAccountDialog.java
+@@ -132,6 +132,12 @@
+                         break;
+                     }
+                 }
++                if (account == null) {
++                    // Lumen OS: no account has this name any more. removeAccount throws for null.
++                    Log.w(TAG, "The account to remove is not there");
++                    activity.finish();
++                    return;
++                }
+                 manager.removeAccount(account, activity, activity, new Handler());
+             } else {
+                 activity.finish();

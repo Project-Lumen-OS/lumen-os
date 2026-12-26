@@ -156,10 +156,11 @@ public final class MiracastService extends Service implements P2pController.Call
         if (Build.FINGERPRINT.equals(Prefs.get(this).getString(Prefs.CONNECT_BROKEN, null))) p2p.knownConnectBroken();
         p2p.start(Prefs.name(this));
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
-        registerReceiver(screenOff, f, Context.RECEIVER_NOT_EXPORTED);
+        f.addAction(Intent.ACTION_SCREEN_ON);
+        registerReceiver(screen, f, Context.RECEIVER_NOT_EXPORTED);
         screenReceiverOn = true;
         watchDeviceName();
-        Log.i(TAG, "receiver started as " + Prefs.name(this));
+        Log.i(TAG, "receiver started");
     }
 
     @Override
@@ -179,7 +180,7 @@ public final class MiracastService extends Service implements P2pController.Call
         endSession("service stopped", true);
         if (p2p != null) p2p.stop();
         if (prompt != null) prompt.hide();
-        if (screenReceiverOn) unregisterReceiver(screenOff);
+        if (screenReceiverOn) unregisterReceiver(screen);
         main.removeCallbacks(nameChanged);
         if (nameObserver != null) getContentResolver().unregisterContentObserver(nameObserver);
         DIAG.waiting(Diag.Stage.SERVICE, "stopped (switched off or the system ended it)");
@@ -208,10 +209,12 @@ public final class MiracastService extends Service implements P2pController.Call
         pw.println(lastReport(this));
     }
 
-    private final BroadcastReceiver screenOff = new BroadcastReceiver() {
+    private final BroadcastReceiver screen = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
-            stopMirroring("standby");
+            boolean off = Intent.ACTION_SCREEN_OFF.equals(i.getAction());
+            if (off) stopMirroring("standby");
+            if (p2p != null) p2p.sleeps(off);
         }
     };
 
@@ -239,7 +242,7 @@ public final class MiracastService extends Service implements P2pController.Call
             main.postDelayed(nameChanged, NAME_SESSION_RETRY_MS);
             return;
         }
-        Log.i(TAG, "device name changed, listed as " + Prefs.name(this));
+        Log.i(TAG, "device name changed, listed under the new one");
         p2p.rename(Prefs.name(this));
         notifyUi();
     }
@@ -307,7 +310,7 @@ public final class MiracastService extends Service implements P2pController.Call
         String address = device != null ? device.deviceAddress : null;
         if (session != null) {
             Log.i(TAG, "busy: declining " + who);
-            p2p.answer(address, false, "busy with " + peerName);
+            p2p.answer(address, false, "busy with another device");
             return;
         }
         // the card and later the picture must not sit under the screensaver (a dream task stays on top)
@@ -340,7 +343,7 @@ public final class MiracastService extends Service implements P2pController.Call
         WifiP2pWfdInfo w = peer != null ? peer.getWfdInfo() : null;
         int port = P2pRules.controlPort(w != null ? w.getControlPort() : 0, requestPort);
         requestPort = 0;
-        Log.i(TAG, "session with " + peerName + " control port " + port + " wfd=" + (w != null));
+        Log.i(TAG, "session on control port " + port + " wfd=" + (w != null));
         WfdSession.Config cfg = new WfdSession.Config();
         cfg.friendlyName = Prefs.name(this);
         cfg.model = Build.MODEL;

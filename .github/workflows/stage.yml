@@ -1,9 +1,10 @@
 name: stage
 # One stage of a release on the computers of the project. Only a call starts it: ci/forms/stage.yml of image-plan is the form in the private repository.
-# That form names one full commit of this file, which the owner has looked at, and everything here is taken from that commit: a change of main alone changes no
-# rule of a release. It believes nothing that it is told. It asks GitHub which run made the images, and it asks this public repository whether the run
-# `approval` is release.yml of main for exactly these images, and whether the owner has let this stage go. One approval is good for one stage, once and for a day. A stage that
-# only waits for a signature gives it back. The computer with the keys is no runner and is never one: it takes the questions out of a folder and brings the answers.
+# That form names one full commit of this file, which the owner has looked at, and every program here is taken from that commit: a change of main alone changes no
+# rule of a release. The tables of the models are those of main, of the commit at which the owner has pressed the button.
+# It believes nothing that it is told. It asks GitHub which run made the images, and it asks this public repository whether the run `approval` is release.yml of main, whether its
+# job for exactly these images is at work, and whether the owner has let that go. One approval is good for each stage once. A stage that comes to no end, or only waits for a
+# signature, gives it back, and the button tries again. The computer with the keys is no runner and is never one: it takes the questions out of a folder and brings the answers.
 "on":
   workflow_call:
     inputs:
@@ -40,10 +41,10 @@ jobs:
         shell: bash
         run: |
           test "$GITHUB_REF" = refs/heads/main
-          test "$GITHUB_RUN_ATTEMPT" = 1 || { echo "::error::a stage is not repeated: it needs a new approval, start release again"; exit 1; }
+          test "$GITHUB_RUN_ATTEMPT" = 1 || { echo "::error::this run is not started again: Re-run failed jobs of the run of release makes a new one"; exit 1; }
           [[ $IMAGES =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ && $LUMEN_APPROVAL =~ ^[0-9]{1,19}$ ]]
           echo "run=${IMAGES%%.*}" >> "$GITHUB_OUTPUT"
-      # The rules of this commit judge the images, and not those of the older commit that they were made from.
+      # The programs of this commit judge the images, and not those of the older commit that they were made from.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ${{ job.workflow_repository }}
@@ -96,6 +97,18 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/approval.sh
+      # What a model may do today is written there, and not in the commit of the programs, which is older.
+      - name: Lay the tables of main beside the programs
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ job.workflow_repository }}
+        run: |
+          COMMIT=$LUMEN_TABLES_COMMIT ./image-plan/ci/checked.sh
+          git worktree prune
+          git merge-base --is-ancestor "$LUMEN_TABLES_COMMIT" refs/remotes/origin/main || { echo "::error::$LUMEN_TABLES_COMMIT is not on main"; exit 1; }
+          git worktree add --quiet --detach "$RUNNER_TEMP/tables" "$LUMEN_TABLES_COMMIT"
+          echo "LUMEN_TABLES=$RUNNER_TEMP/tables" >> "$GITHUB_ENV"
       - name: Ask whether the stages before were done
         shell: bash
         env:
@@ -107,6 +120,12 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/known.sh
+      - name: Get the programs of an update package
+        if: inputs.stage != 'live-catalogue'
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: ./image-plan/ci/bases.sh ota-tools
       - name: Let the stage in behind its approval
         shell: bash
         env:
@@ -120,8 +139,8 @@ jobs:
         env:
           LUMEN_REVISION: ${{ steps.take.outputs.revision }}
         run: ./image-plan/ci/release.sh
-      - name: Give the approval back, because only a signature is missing
-        if: always() && steps.do.outputs.waits
+      - name: Give the approval back, because the stage has come to no end
+        if: always() && steps.do.outputs.back
         shell: bash
         env:
           LUMEN_IMAGE_PLAN: ${{ steps.take.outputs.plan }}

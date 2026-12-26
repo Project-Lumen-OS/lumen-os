@@ -13,16 +13,18 @@ import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.StandardOpenOption.TRUNCATE_EXISTING
 import java.nio.file.StandardOpenOption.WRITE
 import java.time.Duration
+import java.time.Instant
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import org.lumen.models.Json
+import org.lumen.release.SUMS
 
 /** GitHub does not answer, or not to what was asked. */
 class HubFailed(message: String) : Exception(message)
 
-/** A release as GitHub knows it. A draft is seen by those alone who may write. */
-class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Boolean, val files: List<HubFile>) {
+/** A release as GitHub knows it. A draft is seen by those alone who may write, and was not [published]. */
+class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Boolean, val files: List<HubFile>, val published: Instant? = null) {
     fun file(name: String): HubFile? = files.singleOrNull { it.name == name }
 }
 
@@ -30,7 +32,7 @@ class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Bo
 class HubFile(val id: Long, val name: String, val size: Long, val whole: Boolean, val sha256: String?, val address: String)
 
 /** Where GitHub is. A test has one of its own. */
-class Sites(val api: String = "https://api.github.com", val uploads: String = "https://uploads.github.com", val web: String = "https://github.com")
+class Sites(val api: String = "https://api.github.com", val uploads: String = "https://uploads.github.com", val web: String = "https://github.com", val sources: String = "https://raw.githubusercontent.com")
 
 /**
  * The releases of one [repository]. Everybody may read. A [token] is sent along if there is one, because GitHub answers more questions to somebody it knows, and shows drafts to
@@ -51,8 +53,18 @@ class GitHub(val repository: String, private val token: String? = null, private 
     fun release(tag: String): HubRelease? = read("releases/tags/$tag")?.let(::releaseOf)
     /** The release that is marked Latest. */
     fun latest(): HubRelease = releaseOf(read("releases/latest") ?: throw HubFailed("$repository has no release that is marked Latest"))
-    fun releases(): List<HubRelease> = every("releases").map(::releaseOf)
+    /**
+     * Every release. The list of GitHub can leave one out for days that everybody sees and downloads, as it did with a beta of 25 December 2026. Nothing in the list says so, and
+     * whoever believes it takes the beta before for the newest. So each tag without a release in the list is asked by itself, first for its sums, because GitHub counts the questions to its
+     * API and not those for files. Most of these tags are of releases that were taken away.
+     */
+    fun releases(): List<HubRelease> = every("releases").map(::releaseOf).let { listed ->
+        val there = listed.mapTo(HashSet()) { it.tag }
+        listed + tags().filter { it !in there && file(it, SUMS) != null }.mapNotNull(::release)
+    }
     fun tags(): List<String> = every("tags").map { it.text("name") }
+    /** The commit of every tag, asked in a few questions for all of them. */
+    fun commits(): Map<String, String> = every("tags").associate { it.text("name") to it.table("commit").text("sha") }
     /** The commit that a tag is on, null without such a tag. */
     fun commitOf(tag: String): String? = read("git/ref/tags/$tag")?.table("object")?.text("sha")
     /** Whether the branch main has this commit. */
@@ -107,6 +119,19 @@ class GitHub(val repository: String, private val token: String? = null, private 
             rest(3 * n)
         }
         throw HubFailed("$tag/$name cannot be read ($why), and nobody writes over what he has not seen")
+    }
+
+    /** The file [path] of the repository as it was at [tag], null if there was none. */
+    fun source(tag: String, path: String): ByteArray? {
+        var why = ""
+        for (n in 1..TRIES) {
+            why = try {
+                val answer = send(HttpRequest.newBuilder(URI("${sites.sources}/$repository/refs/tags/$tag/$path")).GET(), BodyHandlers.ofByteArray(), 1)
+                when (answer.statusCode()) { 200 -> return answer.body(); 404 -> return null; else -> reason(answer) }
+            } catch (broken: IOException) { "$broken" }
+            rest(3 * n)
+        }
+        throw HubFailed("$path of $tag cannot be read ($why)")
     }
 
     /** [count] bytes from [at] on, out of a large file. */
@@ -219,7 +244,7 @@ class GitHub(val repository: String, private val token: String? = null, private 
 
     private fun releaseOf(said: Json.Table) = HubRelease(said.number("id"), said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.row("assets").map { it as Json.Table }.map { file ->
         HubFile(file.number("id"), file.text("name"), file.number("size"), file.text("state") == "uploaded", (file["digest"] as? Json.Text)?.of?.removePrefix("sha256:"), file.text("browser_download_url"))
-    })
+    }, (said["published_at"] as? Json.Text)?.let { Instant.parse(it.of) })
 
     private companion object {
         const val TRIES = 4

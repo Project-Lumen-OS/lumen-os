@@ -39,9 +39,9 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
   - `apps/overlays/framework/`
   - `apps/sdk/testkeys/`
   - `devices/g0058/overlays/`
-  - `devices/kd11cn/image/`
-  - `devices/kd11cn/overlays/`
+  - `lineage/patches/activitymanager/`
   - `lineage/patches/adb/`
+  - `lineage/patches/audio/`
   - `lineage/patches/bt/`
   - `lineage/patches/bt-sbc48k/`
   - `lineage/patches/codec2/`
@@ -58,6 +58,7 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
   - `lineage/patches/tvinput/`
   - `lineage/patches/wifi/`
   - `tools/sign/testcerts/`
+  - `vendors/jmgo/lines/`
   - `vendors/xgimi/image/`
   - `vendors/xgimi/lines/`
   - `vendors/xgimi/platforms/`
@@ -176,6 +177,6 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
 ## Not in this repository, shipped with the system image
 
 - Android Open Source Project and LineageOS 21: Apache-2.0 and the licences listed in the image's /system/etc/NOTICE.xml.gz.
-- Git submodules under apps/third_party, each with its own licence: UxPlay (GPL-3.0), android-airplay-server (GPL-3.0), libplist (LGPL-2.1), Apple ALAC (Apache-2.0), BoringSSL (Apache-2.0). LumenAirPlay is compiled from them, together with the C++ library of the Android NDK (Apache-2.0 WITH LLVM-exception). Their parts with a licence of their own are in apps/airplay/NOTICE.
+- LumenAirPlay of Lumen Store, in no image, is compiled from the archives airplay-* of inputs.lock, each with its own licence: UxPlay (GPL-3.0), libplist (LGPL-2.1), Apple ALAC (Apache-2.0), BoringSSL (Apache-2.0), together with the C++ library of the Android NDK (Apache-2.0 WITH LLVM-exception). Their parts with a licence of their own are in apps/airplay/NOTICE.
 - Lumen Play (the prebuilt player of earlier images, its NOTICE.txt beside the APK): GPL-3.0 as a whole, with libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX Media3 (Apache-2.0).
 - Not shipped at all: Google apps (MindTheGapps), XGIMI and MediaTek files (NOTICE).

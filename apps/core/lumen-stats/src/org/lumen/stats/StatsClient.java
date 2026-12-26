@@ -7,6 +7,7 @@ import android.util.Log;
 
 import org.lumen.privacy.NoContact;
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.system.FirstSetup;
 import org.lumen.system.UnitModel;
 
 import java.nio.charset.StandardCharsets;
@@ -27,7 +28,7 @@ public final class StatsClient {
     /** hold: the host's own rule against a send now (the updater: the one-time notice after an update is due). */
     public static void maybeSend(Context c, StatsState st, Release rel, boolean hold) {
         try {
-            if (!Ping.allowed(Ping.configured(), StatisticsConsent.on(c), Device.setupDone(c), hold, Device.trial(), NoContact.on(c))) return;
+            if (!Ping.allowed(Ping.configured(), StatisticsConsent.on(c), FirstSetup.done(c), hold, Device.trial(), NoContact.on(c))) return;
             long now = System.currentTimeMillis();
             String today = Ping.day(now);
             int vc = rel.versionCode, boot = Device.bootCount(c), lastVc = st.sentVc();

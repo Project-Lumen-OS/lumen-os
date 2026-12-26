@@ -232,6 +232,55 @@ final class ReportFilesTest {
         }
     }
 
+    /** The projector may have started and ended again before anybody looked: the log of the start between says nothing about the fault. */
+    @Test void theStartThatEndedHard() throws Exception {
+        File dir = Files.createTempDirectory("ended").toFile();
+        try {
+            File ex = new File(dir, "export"), out = new File(dir, "out");
+            ex.mkdirs();
+            out.mkdirs();
+            List<String> list = new ArrayList<>();
+            for (int i = 1; i <= 4; i++) {
+                Files.write(new File(ex, "b00000" + i + ".info.txt").toPath(), ("start=" + i + "\nboot_id=boot-" + i + "\n").getBytes(StandardCharsets.UTF_8));
+                list.add("b00000" + i + ".info.txt 20");
+            }
+            // the second start left the record of a panic and the end of logcat, and nothing else is left of it
+            Files.write(new File(ex, "b000002.pstore.dmesg-ramoops-0.txt").toPath(), "Panic#1\n".getBytes(StandardCharsets.UTF_8));
+            Files.write(new File(ex, "b000002.pstore.logcat_pmsg.txt").toPath(), ("12-19 12:16:19.559  1000   665   704 I SurfaceFlinger: ours\n"
+                    + "12-19 12:16:19.560 10123   700   704 I SomeUserApp: theirs\n").getBytes(StandardCharsets.UTF_8));
+            Files.write(new File(ex, "b000003.pstore.console-ramoops-0.txt").toPath(), "reboot: Power down\n".getBytes(StandardCharsets.UTF_8));
+            list.addAll(Arrays.asList("b000002.pstore.dmesg-ramoops-0.txt 8", "b000002.pstore.logcat_pmsg.txt 100", "b000003.pstore.console-ramoops-0.txt 19"));
+            List<BootLogs.Start> starts = BootLogs.parse(list, null);
+            check(ids(BootLogs.ended(ex, starts, "boot-1")).equals("b000004 b000001"), "the start with this id, three back");
+            check(ids(BootLogs.ended(ex, starts, "boot-9")).equals("b000004"), "its log is gone, and no other takes its place");
+            check(ids(BootLogs.ended(ex, starts, "")).equals("b000004 b000002"), "without an id the newest one with a panic");
+            check(ids(BootLogs.ended(ex, starts.subList(0, 2), "")).equals("b000004 b000003"), "else the one before");
+            check(BootLogs.ended(ex, new ArrayList<>(), "").isEmpty(), "nothing is kept");
+
+            java.util.Map<String, File> by = new java.util.HashMap<>();
+            for (BootLogs.Out o : BootLogs.write(ex, BootLogs.ended(ex, starts, "boot-2"), BootLogs.Caps.stop(), () -> {
+                LogcatFilter f = new LogcatFilter(Collections.emptySet(), 10070, false);
+                return f::keep;
+            }, new Scrubber()::scrub, out, () -> false, new ArrayList<>())) by.put(o.zipName, o.file);
+            check(by.containsKey("boots/start-2/pstore/dmesg-ramoops-0.txt"), "what the kernel had in memory goes along, under its true place: " + by.keySet());
+            String pmsg = new String(Files.readAllBytes(by.get("boots/start-2/pstore/logcat_pmsg.txt").toPath()), StandardCharsets.UTF_8);
+            check(pmsg.contains("ours") && !pmsg.contains("theirs"), "no lines of apps of the user");
+
+            BootLogs.Caps both = BootLogs.Caps.stop().and(BootLogs.Caps.crash());
+            int log = BootLogs.stream("log");
+            check(both.starts == 2 && both.tail(log, 0) == BootLogs.Caps.crash().tail(log, 0) && both.tail(log, 1) == BootLogs.Caps.stop().tail(log, 1),
+                    "a report about both takes both");
+        } finally {
+            deleteTree(dir);
+        }
+    }
+
+    private static String ids(List<BootLogs.Start> starts) {
+        StringBuilder sb = new StringBuilder();
+        for (BootLogs.Start s : starts) sb.append(sb.length() > 0 ? " " : "").append(s.id);
+        return sb.toString();
+    }
+
     @Test void theLogHelper() throws Exception {
         Set<String> tokens = new HashSet<>();
         for (int i = 0; i < 200; i++) {

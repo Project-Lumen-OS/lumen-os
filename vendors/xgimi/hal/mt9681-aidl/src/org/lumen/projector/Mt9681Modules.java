@@ -36,6 +36,7 @@ import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.eye.EyeSwitch;
 import org.lumen.projector.game.Mt9681Game;
 import org.lumen.projector.geometry.GeometryOwed;
+import org.lumen.projector.geometry.MotorThread;
 import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.hal.ColorGmpf;
 import org.lumen.projector.hal.FocusEvents;
@@ -129,7 +130,13 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("PictureHolds", () -> PictureHolds.use(new PictureHoldStore(app))));
         // the light under Lumen Core, and the screensaver that lowers it
         s.add(ModuleStep.of("Mt9681Core", () -> Mt9681Core.install(app)));
-        s.add(ModuleStep.of("settle geometry", () -> MenuHost.halThread().execute(() -> settleGeometry(SETTLE_TRIES))));
+        s.add(ModuleStep.of("settle geometry", () -> {
+            MenuHost.halThread().execute(() -> settleGeometry(SETTLE_TRIES));
+            VendorEvents.whenConnected(loaded -> {                                // the vendor was not there yet, or has started again under a held key
+                MotorThread.stopAll("the vendor is there");
+                MenuHost.halThread().execute(() -> settleGeometry(SETTLE_TRIES));
+            });
+        }));
         s.add(ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new ProjectorRemoteHost())));
         // the vendor's focus events (stock SystemUI at its start): the auto keystone screen, the autofocus card, the wall colour
         s.add(ModuleStep.of("FocusEvents", () -> FocusEvents.install(app)));
@@ -206,6 +213,7 @@ public final class Mt9681Modules implements ProjectorModules {
     }
 
     @Override public void screenOff(Context c) {
+        ModuleStep.run("motors", () -> MotorThread.stopAll("screen off"));
         ModuleStep.run("HdmiWake off", HdmiWake::onScreenOff);
         ModuleStep.run("Mt9681Game off", () -> Mt9681Game.screen(false));
         ModuleStep.run("Mt9681LampOff off", () -> Mt9681LampOff.onScreenOff(c));

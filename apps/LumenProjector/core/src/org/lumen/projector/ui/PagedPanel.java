@@ -40,6 +40,7 @@ public class PagedPanel extends Panel {
     private TextView titleView;
     private ScrollView scroll;
     private LinearLayout list;
+    private final ListChanges changes = new ListChanges();
     private Context ctx;
 
     public PagedPanel(Page root) {
@@ -74,7 +75,8 @@ public class PagedPanel extends Panel {
     public void refreshPage() {
         Page cur = stack.peek();
         if (cur == null || list == null) return;
-        cur.setInitialFocus(focusedIndex());
+        int f = focusedIndex();
+        if (f >= 0) cur.setInitialFocus(f);              // none yet, or its list is just being filled: the row that was to get it
         render(false, 0);
     }
 
@@ -147,7 +149,7 @@ public class PagedPanel extends Panel {
     protected void onDismissed() {
         Page cur = stack.peek();
         if (cur != null) cur.hidden();
-        if (list != null) list.removeAllViews();     // rows may be re-attached by a later show
+        if (list != null) changes.run(list::removeAllViews);     // rows may be re-attached by a later show
     }
 
     private int focusedIndex() {
@@ -156,7 +158,9 @@ public class PagedPanel extends Panel {
         return f == null ? -1 : list.indexOfChild(f);
     }
 
-    private void render(boolean animate, int direction) {
+    private void render(boolean animate, int direction) { changes.run(() -> put(animate, direction)); }
+
+    private void put(boolean animate, int direction) {
         final Page page = stack.peek();
         if (page == null) return;
         titleView.setText(page.getTitle());

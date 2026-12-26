@@ -6,15 +6,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.media.AudioAttributes;
-import android.media.AudioFormat;
-import android.media.AudioTrack;
-import android.os.PowerManager;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
+import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.system.FirstSetup;
+import org.lumen.voice.OneTrack;
 
 /**
  * Detection of the magnetic lenses of the XGIMI Play 6 for {@link LensMode}.
@@ -94,12 +93,7 @@ public final class LensWatcher {
     }
 
     private static boolean interactive() {
-        try {
-            PowerManager pm = sApp.getSystemService(PowerManager.class);
-            return pm == null || pm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
+        return !ScreenState.now(sApp).isOff();
     }
 
     /** Main thread: one poll, and the next one scheduled while the screen is on. */
@@ -209,28 +203,14 @@ public final class LensWatcher {
     // ================================================================== lens-in chime
     private static final int RATE = 44_100;
     private static short[] sChime;
-    private static AudioTrack sTrack;
+    private static final OneTrack CHIME = new OneTrack(TAG, AudioAttributes.USAGE_ASSISTANCE_SONIFICATION, AudioAttributes.CONTENT_TYPE_SONIFICATION, RATE);
 
     /** A soft rising three-note chime (sine partials, quick attack, long tail, quiet). No file. */
     private static void chime() {
         new Thread(() -> {
-            try {
-                synchronized (LensWatcher.class) {
-                    if (sChime == null) sChime = makeChime();
-                    if (sTrack != null) { try { sTrack.release(); } catch (Throwable ignored) { } }
-                    AudioTrack tr = new AudioTrack.Builder()
-                            .setAudioAttributes(new AudioAttributes.Builder()
-                                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                            .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                    .setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                            .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(sChime.length * 2).build();
-                    tr.write(sChime, 0, sChime.length);
-                    tr.play();
-                    sTrack = tr;
-                }
-            } catch (Throwable t) {
-                Log.w(TAG, "chime: " + t);
+            synchronized (CHIME) {
+                if (sChime == null) sChime = makeChime();
+                CHIME.play(sChime);
             }
         }, "p6-lens-chime").start();
     }

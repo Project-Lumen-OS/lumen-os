@@ -6,7 +6,22 @@ A computer with Linux amd64, 8 GB of memory and 25 GB of free disk. One command 
 ./gradlew doctor
 ```
 
-`./gradlew check` needs only a JDK 21 and git. Everything below is for the packages and the images.
+`./gradlew check` needs only a JDK 21 and git, and so does a push. The packages and the images need the rest of this page. Nothing here depends on a file of one of the maintainers.
+
+## The JDK
+
+A complete JDK 21 of any vendor. Gradle finds it by itself (`gradle/gradle-daemon-jvm.properties`), also if `JAVA_HOME` or the `java` of your computer is another version: that one only starts the wrapper. Gradle 9.8 runs on Java 17 to 27, and the programs of the Android SDK want 17 or later. We stay with 21, because the packages of a release are compiled with it: with the version that the [container](#the-programs) has. `doctor` says when yours is older than that.
+
+## A push
+
+```sh
+git config core.hooksPath .githooks
+git config user.email <your name on GitHub>@users.noreply.github.com
+```
+
+The first line starts a guard before each push. It looks at everything that the push would bring for keys, firmware and private data. The second one keeps your address out of the commits, which everybody can read. The guard takes this address, and any other one that has a commit in the repository already. `./gradlew doctor` says whether both are right.
+
+A maintainer can have two lists of his own on his computer, `~/.config/lumen/personal_patterns` and `~/.config/lumen/key_hashes`: names and keys that the guard shall find too, and that the repository cannot name without giving them away. Without them the guard works the same.
 
 ## The programs
 
@@ -35,7 +50,7 @@ Some files are too large for Git or come out of an Android build. They are liste
 
 ```sh
 ./gradlew inputs          # which of them are here
-./gradlew fetchInputs     # download everything that is given out, 20 MB
+./gradlew fetchInputs     # download everything that is given out, 20 MB, but for the sources of LumenAirPlay (airplay-*), which its build brings
 ./gradlew fetchInputs -Pinputs=framework-headers     # only this one
 ```
 
@@ -74,13 +89,10 @@ The container does not see an SDK of your computer. Give it one with `-v <direct
 
 The NDK r27c compiles the [sign-in helper](../lineage/gmsprops/README.md) of the images, no package needs it. One that you have elsewhere: `-PimageNdk=<directory>`.
 
-`-PwithNdk=true` adds the NDK r29. Only [LumenAirPlay of the Store](BUILD.md#lumenairplay) needs it. It is 750 MB to download and 2.4 GB on the disk, and the same licence is for it:
+Whoever has accepted the licence for an SDK before, with this command or with `sdkmanager` of Google, is not asked again: both write it down in the directory `licenses` of the SDK.
 
-```sh
-./gradlew sdk -PwithNdk=true -PacceptAndroidSdkLicence=android-sdk-license
-```
-
-An NDK that you have already is taken from the directory `ndk/29.0.14206865` of your SDK, from `-PandroidNdk=<directory>` or from `ANDROID_NDK_HOME`. It has to be this version.
+The NDK r29 is only for [LumenAirPlay of the Store](BUILD.md#lumenairplay), and its build brings it by itself. For a computer that will have no network later, `./gradlew sdk -PwithNdk=true` brings it now, 750 MB to download and 2.4 GB on the disk.
+It is taken from the directory `ndk/29.0.14206865` of the SDK or of `~/.cache/lumen/android-sdk`, from `ANDROID_NDK_HOME` if that is this version, or from `-PandroidNdk=<directory>`.
 
 ## The Android base
 

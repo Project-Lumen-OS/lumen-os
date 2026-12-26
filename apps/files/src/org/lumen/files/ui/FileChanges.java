@@ -124,6 +124,7 @@ final class FileChanges {
         Clip c = mBrowser.clip;
         if (c == null || t == null || !c.fits(t.fs, t.path)) return;
         mBrowser.clip = null;
+        mBrowser.source = c.from;
         boolean move = c.op == TransferOp.MOVE;
         mJobs.run(move ? R.string.files_moving : R.string.files_copying_title, stop -> {
             Transfer tr = new Transfer(c.from, t.fs, c.op, c.items, t.path, stop, mJobs::progress);

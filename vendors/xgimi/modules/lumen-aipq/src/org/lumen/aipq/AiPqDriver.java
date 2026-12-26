@@ -19,8 +19,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * The Android side of the stock AI picture quality (org.lumen.aipq.AiPq) in a projector app: XRMService start at the
  * first HAL connection (a reset at every later one: the vendor restarted), reset at every screen on, the GmTvManager
  * events from the vendor callback, the video types of com.xgimi.ai.NOTIFICATION and the Youku bluray state
- * (AIReceiver), and the 1.5 s video monitor of AIPQ.startVideoPlayMonitor. The monitor starts with the first video
- * type: before one, every pass of it writes nothing (curPic is the default scene), so the vendor sees the same writes.
+ * (AIReceiver), and the 1.5 s video monitor of AIPQ.startVideoPlayMonitor. The monitor starts with a video type and ends
+ * once nothing is left of it ({@link AiPq#atRest}): outside of that every pass of it writes nothing (curPic is the default
+ * scene), so the vendor sees the same writes as from the stock, which never stops asking.
  * Every AiPq call runs through the app's HAL runner (its HAL thread with its vendor) or, for the app's own picture mode
  * write, on the thread that wrote; one lock keeps them in order. This class never blocks a binder or the main thread.
  * The two Android reads of stock AIPQ (multi window, top package) are answered here for every model.
@@ -42,7 +43,8 @@ public final class AiPqDriver {
     private final HalRunner hal;
     private final AiPq aipq;
     private final AtomicBoolean started = new AtomicBoolean();
-    private final AtomicBoolean monitor = new AtomicBoolean();
+    /** The thread of the monitor, null while there is none. Written under the lock of {@link #aipq}. */
+    private volatile Thread monitor;
     private volatile Context ctx;
 
     /**
@@ -120,14 +122,16 @@ public final class AiPqDriver {
         final String t = type, p = pkg != null ? pkg : "";
         Log.i(tag, "video type " + t + " from " + p);
         if (TextUtils.isEmpty(t)) return;
-        post("video type " + t, v -> aipq.onVideoType(v, t, p, v.videoPlaying()));
-        startMonitor();
+        post("video type " + t, v -> {
+            aipq.onVideoType(v, t, p, v.videoPlaying());
+            startMonitor();
+        });
     }
 
     private void startMonitor() {
-        if (!monitor.compareAndSet(false, true)) return;
+        if (monitor != null) return;
         Thread th = new Thread(() -> {
-            while (true) {
+            while (monitor == Thread.currentThread()) {
                 try {
                     Thread.sleep(MONITOR_MS);
                     boolean playing = readPlaying();
@@ -136,13 +140,17 @@ public final class AiPqDriver {
                         playing = readPlaying();
                     }
                     final boolean p = playing;
-                    post("monitor", v -> aipq.monitorStep(v, p));
+                    post("monitor", v -> {
+                        aipq.monitorStep(v, p);
+                        if (aipq.atRest()) monitor = null;
+                    });
                 } catch (InterruptedException e) {
                     return;
                 }
             }
         }, tag + "-aipq-monitor");
         th.setDaemon(true);
+        monitor = th;
         th.start();
     }
 

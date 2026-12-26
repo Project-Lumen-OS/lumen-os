@@ -57,7 +57,7 @@ public final class Play6Sleep extends CurtainSleep {
      * that a standby of a process before this one left muted.
      */
     public static void onGateOpen(Context app) {
-        if (PowerActions.interactive(app)) TimerFade.restoreVolume(app);
+        if (ScreenState.now(app).isOn()) TimerFade.restoreVolume(app);
         Ui.main().post(() -> LampStandby.onGateOpen(app));
     }
 

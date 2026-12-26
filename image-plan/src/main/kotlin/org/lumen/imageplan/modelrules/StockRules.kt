@@ -68,8 +68,11 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         val rows = menus.of(model) ?: return casting(model, null).map { "${model.id}: $it" }
         val menu = Menu(ProjectorMenu.text("devices/${model.id}/menu.json") { files.need(it).encodeToByteArray() })
         val facts = StockFacts(files, model)
-        return (casting(model, rows.on) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + choices(facts, menu) + tree(facts, menu, rows) + features(model, facts, menu)).map { "${model.id}: $it" }
+        return (casting(model, rows.on) + (if (written(model)) rainbow(model, menu) else emptyList()) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + choices(facts, menu) + tree(facts, menu, rows) + features(model, facts, menu)).map { "${model.id}: $it" }
     }
+
+    /** Whether the settings app of the maker is the one that the tables are about. A maker says so in its vendor.conf. The menu alone answers for the models of any other one. */
+    private fun written(model: Model) = files.text("vendors/${model.vendor}/vendor.conf").orEmpty().lines().any { it == "stock_tables=$TABLES" }
 
     /** To be asked behind all models. */
     fun unused(models: List<Model>): List<String> = (rainbow.keys - models.map { it.id }.toSet()).map { "$TABLES/stock_anti_rbe.tsv: there is no model $it" } + (contrast.keys - models.flatMap { it.codes }.toSet()).map { "$TABLES/stock_pq_hold.tsv: no model has the code $it" }
@@ -115,9 +118,11 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
 
     private fun profile(model: Model, facts: StockFacts): List<String> {
         val stocks = model.stocks
-        val remotes = files.rows("vendors/${model.vendor}/remotes/remotes.tsv")
-        val head = remotes.first()
-        val voice = facts.fact("vendor_remotes")?.let(::words).orEmpty().filter { id -> remotes.none { it[head.indexOf("vid_pid")] == id && it[head.indexOf("stock")].split(',').containsAll(model.codes) } }
+        // Only a maker whose remotes somebody has written down has the table.
+        val voice = facts.fact("vendor_remotes")?.let(::words).orEmpty().let { ids ->
+            val remotes = if (ids.isEmpty()) emptyList() else files.rows("vendors/${model.vendor}/remotes/remotes.tsv")
+            ids.filter { id -> remotes.none { it[remotes.first().indexOf("vid_pid")] == id && it[remotes.first().indexOf("stock")].split(',').containsAll(model.codes) } }
+        }
         // The version name comes first in the package of the stock.
         val phone = facts.firmware[stocks.first()]?.get("vcontrol")?.let { words(it).take(2).reversed() }
         val table = model.file("hal/codes.from")?.let(files::rows)?.filter { it[0] == "stock" }?.map { it[2] }?.toSet()
@@ -132,12 +137,11 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
     /** The way back to the stock: one file of the vendor for each version, with the name that this projector takes. */
     private fun restore(model: Model, facts: StockFacts): List<String> {
         val name = facts.fact("update_bin") ?: facts.fact("restore_bin") ?: return emptyList()
-        if (model["catalog", "restore_file"] == null) return emptyList()
         val stocks = model.stocks
-        val offered = words(model["catalog", "restore_files"].orEmpty()).map { it.split(':', limit = 3) }
+        val offered = words(model["catalog", "restore_files"] ?: return emptyList()).map { it.split(':', limit = 3) }
         val wrong = offered.filter { it.size != 3 || it[0] !in stocks || !it[2].endsWith("/$name") || facts.fact("folder")?.let { folder -> folder in it[2] } == false }
-        val ways = words(model["catalog", "restore_stock"].orEmpty()).associate { way -> way.substringBefore(':') to way.substringAfter(':').split(',').associate { it.substringBefore('>') to it.substringAfter('>') } }
-        return same("[catalog] restore_file", model["catalog", "restore_file"], name) + wrong.map { "[catalog] restore_files: ${it.joinToString(":")} is not $name of a stock of this model" } +
+        val ways = words(model.waysBack).associate { way -> way.substringBefore(':') to way.substringAfter(':').split(',').associate { it.substringBefore('>') to it.substringAfter('>') } }
+        return wrong.map { "[catalog] restore_files: ${it.joinToString(":")} is not $name of a stock of this model" } +
             model.codes.flatMap { code -> same("[catalog] restore_stock of $code", ways[code]?.keys?.sorted(), stocks.sorted()) + ways[code].orEmpty().values.filter { to -> offered.none { it[0] == to } }.map { "[catalog] restore_stock of $code goes back to $it, which has no file" } }
     }
 
@@ -162,17 +166,19 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         fun said(key: String) = facts.first("feature", key) ?: "-"
         fun on(key: String) = said(key) in setOf("true", "1")
         val signal = signal(model)
-        val rows = listOf("support_elder_color" to "eye.elder_color", "support_dolby_vision" to "picture.dv_screen.size", "support_optical_zoom" to "zoom", "support_pantilt_type" to "zoom.move").flatMap { (key, row) -> shown("the row $row", row in menu, on(key), key) }
+        val rows = listOf("support_elder_color" to "eye.elder_color", "support_dolby_vision" to "picture.dv_screen.size", "support_optical_zoom" to "zoom").flatMap { (key, row) -> shown("the row $row", row in menu, on(key), key) }
         val options = listOf(Triple("support_dolby_vision", "picture.mode", "dv_bright"), Triple("support_dolby_vision", "picture.mode", "dv_dark"), Triple("support_dts_vx_effect", "sound.enhancement", "dts_vx"))
             .flatMap { (key, row, option) -> shown("$option of $row", option in menu.options(row), on(key), key) }
         val lines = listOf("support_filmmaker" to "filmmaker", "support_imax" to "imax", "support_amd_free_sync_premium" to "freesync", "hgig_mode" to "hgig", "support_dolby_vision" to "dv_mode").flatMap { (key, item) -> shown("$item of the signal panel", item in signal, on(key), key) }
+        // The page that moves the picture belongs to every model with a head. Others have it too.
+        val moves = if (on("support_pantilt_type")) shown("the row zoom.move", "zoom.move" in menu, true, "support_pantilt_type") else emptyList()
         // The dialog of the level angles has the vertical one alone where the projector stands on a pan-tilt head, whatever its type.
         val head = if (said("support_pantilt_type") in setOf("0", "-")) emptyList() else shown("the row keystone.angle_h", "keystone.angle_h" in menu, false, "support_pantilt_type")
         // Each version of the stock can say it in another way, and the menu keeps the strictest for a unit whose own file cannot be read.
         val speed = on(SPEED) || facts.firmware.values.any { it["vrr_top_speed"] in setOf("true", "1") }
         val detector = said("support_human_detect_source_type")
         val eye = if (detector == "0") shown("the row eye", "eye" in menu, false, "support_human_detect_source_type") else if (said("support_human_detect_type") == "1") same("the choice of eye", menu.options("eye"), listOf("off", "on")) else emptyList()
-        return rows + options + lines + head + eye + shown("the original frame of picture.memc", "original" in menu.options("picture.memc"), said("real_cinema_mode") !in setOf("-", "0", "false"), "real_cinema_mode") +
+        return rows + options + lines + moves + head + eye + shown("the original frame of picture.memc", "original" in menu.options("picture.memc"), said("real_cinema_mode") !in setOf("-", "0", "false"), "real_cinema_mode") +
             shown("hfr of the game menu", "hfr" in menu.gameItems, on("support_hfr"), "support_hfr") + same("vrr_top_speed of the game menu", menu.topSpeedOnly, speed) +
             // Lumen has no row for the optical output of the MIRA projectors.
             (if (on("support_spdif")) emptyList() else shown("spdif of sound.output", "spdif" in menu.options("sound.output"), false, "support_spdif")) +

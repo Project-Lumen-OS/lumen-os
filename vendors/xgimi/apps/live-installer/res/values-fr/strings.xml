@@ -47,6 +47,9 @@
     <string name="chk_leftover">Une ancienne mise à jour XGIMI a laissé ses fichiers de travail dans la mémoire du projecteur. D’habitude, Lumen OS les nettoie lui-même pendant l’installation, mais sur ce projecteur ils ont quelque chose d’inhabituel, et Lumen OS n’y touche pas. Restaurer le système XGIMI avec la clé USB de restauration les supprime. Juste après, relancez Lumen OS Live et installez Lumen OS. Le guide de la page du projet explique comment préparer la clé.</string>
     <string name="chk_super">La mémoire du projecteur est organisée d’une façon que Lumen OS ne connaît pas encore. Rien n’a été modifié. Envoyez tout de suite un rapport de problème pour que nous voyions son organisation : Tous les paramètres, Général, Envoyer un rapport de problème.</string>
     <string name="chk_super_room">Lumen OS ne tient pas dans la partie libre de la mémoire du projecteur. Autre chose occupe la place. Rien n’a été modifié. Envoyez tout de suite un rapport de problème pour que nous voyions ce qui l’occupe : Tous les paramètres, Général, Envoyer un rapport de problème.</string>
+    <string name="chk_need">Il faut %1$s Mo, et %2$s Mo sont libres.</string>
+    <string name="chk_super_google">Sans les services Google, il y a assez de place. Revenez en arrière et désactivez-les.</string>
+    <string name="chk_data">Lumen OS Live n’a pas assez d’espace libre pour l’installation. Supprimez des applications ou des fichiers que vous avez ajoutés ici, puis réessayez.</string>
     <string name="chk_stock">Le système XGIMI n’a pas été trouvé là où il devrait être.</string>
     <string name="chk_source">Impossible de lire le Lumen OS en cours d’utilisation.</string>
     <string name="chk_slots">Le firmware du projecteur n’est pas identique aux deux endroits. Lumen OS n’y touche pas.</string>

@@ -16,6 +16,7 @@ import org.lumen.projector.power.LevelLoan;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
+import org.lumen.projector.ui.Stay;
 import org.lumen.ui.theme.Theme;
 
 /**
@@ -161,7 +162,7 @@ public final class AmbientLight extends Panel {
     }
 
     @Override
-    protected long autoHideMs() { return 0; }                            // stays until BACK / HOME
+    protected Stay stay() { return Stay.OPEN; }                            // stays until BACK / HOME
 
     @Override
     protected View onCreateView(Context c) {

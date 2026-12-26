@@ -24,6 +24,11 @@ public final class Play6EyeTest extends Play6Session implements Eyes.World {
 
     @Override public void pass(long ms) { run(ms); }
 
+    @Override public void die() {
+        Vendor.up = false;
+        Vendor.die(true);
+    }
+
     @Override public List<String> sent() { return order(); }
 
     @Override public String calls() { return "1(14|15|47|48|51|52)\\(.*"; }
@@ -47,6 +52,8 @@ public final class Play6EyeTest extends Play6Session implements Eyes.World {
     @Test public void whoeverIsThereWhenThePictureComesBackIsCovered() { eyes.whoeverIsThereWhenThePictureComesBackIsCovered(); }
 
     @Test public void theVendorThatTurnsItsLightDownIsAskedForIt() { eyes.theVendorThatTurnsItsLightDownIsAskedForIt(); }
+
+    @Test public void theCameraOfTheVendorCanSeeWhoIsThere() { eyes.theCameraOfTheVendorCanSeeWhoIsThere(); }
 
     @Test public void anImageThatRefusesTheVendorHasNoSwitch() { eyes.anImageThatRefusesTheVendorHasNoSwitch(); }
 }

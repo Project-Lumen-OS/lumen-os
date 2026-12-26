@@ -23,6 +23,22 @@ data class ReleaseVersion(val major: Int, val minor: Int, val patch: Int, val ma
 }
 
 /**
+ * A build for our own projectors that tries the version [tries] before it goes out: 1.0.12-beta3-trial2 is the second try of 1.0.12-beta3. It takes no number of a release away.
+ * [ReleaseVersion.read] does not know its name, so no step of a release takes one, and whatever goes out after it is newer, see [VersionCode.inside].
+ */
+data class TrialVersion(val tries: ReleaseVersion, val number: Int) {
+    override fun toString(): String = "$tries$MARK$number"
+
+    companion object {
+        private const val MARK = "-trial"
+        private val form = Regex("(.+)$MARK([1-9][0-9]?)")
+
+        /** Null for anything else, a release too. */
+        fun read(text: String): TrialVersion? = form.matchEntire(text)?.destructured?.let { (tries, number) -> ReleaseVersion.read(tries)?.let { TrialVersion(it, number.toInt()) } }
+    }
+}
+
+/**
  * How a version becomes the number that an installed system compares. registry.toml names the rule of a model if it is not the usual one, and the contract
  * of the layer holds it to the texts of its recipe. Null where a rule has no number for a version: a beta goes to 49 and a candidate to 48.
  */
@@ -36,6 +52,12 @@ enum class VersionCode {
 
     /** What an image of [version] that is made now has inside. A release has the number of its image. */
     fun inside(version: ReleaseVersion): Int? = if (this == UNMARKED) plain(version) else ordered(version)
+
+    /** The number below that of the version that it tries: this one is newer then, and the release before is not. All trials of one version have the same. */
+    fun inside(trial: TrialVersion): Int? = inside(trial.tries)?.minus(1)
+
+    /** The same for a name, of a release or of a trial. Null for any other one. */
+    fun inside(name: String): Int? = ReleaseVersion.read(name)?.let(::inside) ?: TrialVersion.read(name)?.let(::inside)
 
     /** The smaller number that [version] went out with, before images had the one of today. Null for every other version. */
     fun before(version: ReleaseVersion): Int? = if (this != ORDERED_LATE) null else plain(version).let { old ->

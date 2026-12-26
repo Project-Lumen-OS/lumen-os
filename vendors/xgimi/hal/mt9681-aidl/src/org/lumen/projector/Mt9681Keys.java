@@ -84,7 +84,7 @@ public final class Mt9681Keys implements KeyActions {
     /** The user's own switch: Android's stays on (dream.IdleOwner). */
     @Override public boolean screensaver(Context c) { return DreamSettings.isEnabled(c); }
 
-    @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep, boolean setupDone) { MicKey.key(c, ev, beganAsleep, setupDone); }
+    @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep) { MicKey.key(c, ev, beganAsleep); }
 
     /** While the manual focus is on screen the key only closes it, as the stock FocusAdjust does. */
     @Override public void focusKey(Context c) {

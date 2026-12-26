@@ -63,12 +63,6 @@ interface GmpfStock {
     /** Reset picture settings takes the professional ones along. */
     default boolean resetsProfessional() { return false; }
 
-    /** A game at top speed holds the keystone, the zoom and the restore of the picture; else their own screens decide. */
-    default boolean topSpeedHoldsKeystone() { return false; }
-
-    /** The line at the end of the page General (a string resource), or null. */
-    default String footer() { return null; }
-
     /**
      * Why {@code f} does not take {@code value} now (null: a step or a page), before anything moves; null when it does.
      * {@code in}: the values shown, null when nothing was read.

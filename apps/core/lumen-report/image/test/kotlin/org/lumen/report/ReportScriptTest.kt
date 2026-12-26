@@ -6,6 +6,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
+import kotlin.io.path.copyTo
 import kotlin.io.path.exists
 import kotlin.io.path.fileSize
 import kotlin.io.path.readLines
@@ -36,6 +37,7 @@ class ReportScriptTest {
         "power" to "Wake Locks: size=1\n  PARTIAL_WAKE_LOCK \"*sync*/com.google/$MAIL\" ACQ=-1s")
 
     init {
+        Tree.file("apps/core/lumen-report/image/lumen_scrub.sh").copyTo(unit.write("/system/etc/lumen/lumen_scrub.sh", ""), overwrite = true)
         unit.properties["ro.lumen.report.url"] = "https://stats.lumen-os.net/lumen/v1/report"
         packages("org.lumen.projector 10057 0 /data/user/0/org.lumen.projector platform:privapp:targetSdkVersion=34 3003")
         unit.folder("/dev")
@@ -106,6 +108,32 @@ class ReportScriptTest {
         for ((file, text) in mapOf("kernel.txt" to "usb 1-1: new device", "hdmi_control.txt" to "osd name \"TV\"", "audio.txt" to "STREAM_MUSIC", "power.txt" to "Wake Locks")) assertThat(seen.single().resolve(file).readText()).contains(text)
     }
 
+    /** Half a name is worse than a whole one: nobody recognises it later, and what is left of it still says whose projector this is. */
+    @Test fun aNameGoesAsAWhole() {
+        val names = listOf("Anna Karenina Home", "Karenin's room", "Kids' Karenina's room", "Дом Карениных 5G", "Karenina, 2nd floor", "Karenina (guest) net", "The \"Karenin\" net")
+        val forms = listOf("SSID: %s, BSSID: x, Supplicant state: COMPLETED", "SSID: \"%s\", BSSID: x", "Trying to associate with SSID '%s'", "ssid=%s rssi=-60 state: COMPLETED",
+            "SupplicantState ssid: %s bssid: x nid: 0 state: COMPLETED", "WifiInfo[ssid=%s]", "{\"ssid\":\"%s\",\"rssi\":-60}", "mWifiSsid=\"%s\" rssi=-60", "password: %s", "psk=\"%s\" key_mgmt=WPA-PSK")
+        log = forms.flatMap { form -> names.map { "11-26 10:00:00.020  1000  1200  1215 I Wifi: " + form.format(it) } }.joinToString("\n") + "\n$NEWEST"
+        ask("w-1")
+        val lines = seen.single().resolve("logcat.txt").readLines()
+        assertThat(lines).hasSize(forms.size * names.size + 1)
+        for (line in lines) for (part in listOf("Karenin", "room", "Home", "guest", "floor", "net", "Карениных", "5G")) assertWithMessage(line).that(line).doesNotContain(part)
+        for ((at, rest) in mapOf(0 to "SSID: <ssid>, BSSID: x, Supplicant state: COMPLETED", 3 to "ssid=<ssid> rssi=-60 state: COMPLETED", 4 to "ssid: <ssid> bssid: x nid: 0 state: COMPLETED",
+            5 to "WifiInfo[ssid=<ssid>]", 6 to "{\"ssid\":<ssid>,\"rssi\":-60}", 7 to "mWifiSsid=<ssid> rssi=-60", 9 to "psk=<secret> key_mgmt=WPA-PSK"))
+            for (line in lines.subList(at * names.size, (at + 1) * names.size)) assertThat(line).endsWith(rest)
+    }
+
+    /** Android tells the app none of them, so that it could not take them out of the other lines. */
+    @Test fun theAppHearsWhichNamesTheSystemKnows() {
+        unit.write("/data/misc/apexdata/com.android.wifi/WifiConfigStore.xml", "<Network>\n<string name=\"ConfigKey\">&quot;$WIFI&quot;WPA_PSK</string>\n<string name=\"SSID\">&quot;$WIFI&quot;</string>\n" +
+            "<string name=\"PreSharedKey\">&quot;hunter2-secret&quot;</string>\n</Network>\n")
+        unit.write("/data/misc/bluedroid/bt_config.conf", "[Adapter]\nName = Our projector\n\n[$MAC]\nName = Anna's Buds\nAliase = Buds of Anna\nLinkKey = 00112233\n")
+        ask("k-1")
+        assertThat(seen.single().resolve("names.txt").readLines()).containsExactly("wifi &quot;$WIFI&quot;", "bluetooth Our projector", "bluetooth Anna's Buds", "bluetooth Buds of Anna")
+        assertThat(modes.single()["names.txt"]).isEqualTo("rw-r-----")
+        assertThat(left).isEmpty()
+    }
+
     /** sed and grep of Android 14 end in the middle of such a log, so the script has awk do it. */
     @Test fun lettersOfOtherLanguagesCutNothingOff() {
         log += "\n11-26 10:00:00.020  1000  1200  1215 I Telecom: PhoneAccount registered TSI.rPA(cap)@AAw\uD83D\uDD12 owner $MAIL" +
@@ -116,9 +144,8 @@ class ReportScriptTest {
         assertThat(lines.last()).isEqualTo(NEWEST)
         assertThat(lines.takeLast(3).first()).endsWith("TSI.rPA(cap)@AAw\uD83D\uDD12 owner <email>")
         assertThat(lines.takeLast(2).first()).endsWith("Сеть SSID=<ssid> psk=<secret>")
-        val script = Tree.text("apps/core/lumen-report/image/lumen_report.sh")
-        assertThat(script.lines()).contains("scrub() { awk \"\$SCRUB_AWK\"; }")
-        assertThat(script).doesNotContainMatch("sed -E|grep -E")
+        assertThat(Tree.text("apps/core/lumen-report/image/lumen_scrub.sh").lines()).contains("scrub() { awk \"\$SCRUB_AWK\"; }")
+        for (script in listOf("scrub", "report", "logkeep")) assertWithMessage(script).that(Tree.text("apps/core/lumen-report/image/lumen_$script.sh")).doesNotContainMatch("sed -E|grep -E")
     }
 
     @Test fun whatCannotBeCleanedIsLeftOut() {

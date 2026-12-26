@@ -93,6 +93,7 @@ public final class Mt9681CardsTest implements InvocationHandler {
     @Before public void aProjector() {
         NamedResources.use(R.class);
         GeometryOwed.install(new OwedCalls(new OwedCalls.Memory(), (key, e) -> { }));
+        ReflectionHelpers.<List<?>>getStaticField(MotorThread.class, "ALL").clear();              // the motors of the process of another test
     }
 
     // ------------------------------------------------------------------ the corners
@@ -166,7 +167,7 @@ public final class Mt9681CardsTest implements InvocationHandler {
         CornerSession s = corners();
         s.start();
         s.close(() -> { });
-        assertThat(sent()).containsExactly("gameOption", "pictureMode", "gameProp").inOrder();
+        assertThat(sent()).containsExactly("gameOption", "gameProp").inOrder();
         assertThat(refused).isEqualTo(R.string.game_fast_keystone);
     }
 
@@ -215,7 +216,7 @@ public final class Mt9681CardsTest implements InvocationHandler {
 
     /** The vendor has no end of its own for a held arrow: a key up that never came is replaced by the timer. */
     @Test public void aLensWhoseKeyUpNeverCameIsStoppedByItsTimer() {
-        Mt9681Zoom zoom = new Mt9681Zoom(vendor(ZoomHal.class), line -> { });
+        Mt9681Zoom zoom = new Mt9681Zoom(vendor(ZoomHal.class), 1, line -> { });
         zoom.timer(Mt9681Card.motor(zoom.motor(), "lens shift", zoom::timeUp)::arm);
         Mt9681Card<ZoomIo> card = new Mt9681Card<>(zoom);
         ShadowLooper thread = shadowOf(((Handler) ReflectionHelpers.getStaticField(Mt9681Card.class, "HAL")).getLooper());
@@ -236,6 +237,25 @@ public final class Mt9681CardsTest implements InvocationHandler {
         assertThat(sent()).containsExactly("shiftMove[5]", "shiftCompensation").inOrder();
         thread.idleFor(Duration.ofMillis(60_000));
         assertThat(sent()).isEmpty();
+    }
+
+    /** The vendor takes no call for an hour: the tries end after two minutes, and the lens gets its stop and its compensation when the vendor is back. */
+    @Test public void aStopThatNobodyTakesWaitsForTheNextReason() {
+        Mt9681Zoom zoom = new Mt9681Zoom(vendor(ZoomHal.class), 1, line -> { });
+        zoom.timer(Mt9681Card.motor(zoom.motor(), "lens shift", zoom::timeUp)::arm);
+        ShadowLooper thread = shadowOf(((Handler) ReflectionHelpers.getStaticField(Mt9681Card.class, "HAL")).getLooper());
+        new Mt9681Card<ZoomIo>(zoom).run(io -> io.shift().press(Way.UP, false));
+        thread.idle();
+        lost.add("shiftMove[5]");
+        thread.idleFor(Duration.ofMinutes(3));
+        sent();
+        thread.idleFor(Duration.ofHours(1));
+        assertThat(sent()).isEmpty();
+        lost.clear();
+        MotorThread.stopAll("the vendor is there");
+        thread.idle();
+        assertThat(sent()).containsExactly("shiftMove[5]", "shiftCompensation").inOrder();
+        assertThat(zoom.motor().running()).isFalse();
     }
 
     @Test public void noPageOpensUnderAnAutoKeystoneOrAMovingLens() {

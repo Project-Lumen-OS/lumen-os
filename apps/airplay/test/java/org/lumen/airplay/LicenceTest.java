@@ -9,22 +9,27 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
 
 /**
- * Lumen AirPlay stands under the GPL, and its source is this repository (assets/licenses/SOURCE.txt). So NOTICE names the commits of the submodules that the app is
- * really made of, and the app carries this NOTICE and the licence.
+ * Lumen AirPlay stands under the GPL, and its source is this repository (assets/licenses/SOURCE.txt) with the archives of others that the build takes. So NOTICE names
+ * exactly those, and the app carries this NOTICE and the licence.
  */
 final class LicenceTest {
-    private static final Path APP = Path.of(System.getProperty("lumen.root"), "apps/airplay");
+    private static final Path ROOT = Path.of(System.getProperty("lumen.root")), APP = ROOT.resolve("apps/airplay");
 
-    @Test void theNoticeNamesTheCommitOfEverySubmodule() throws Exception {
+    @Test void theNoticeNamesEveryArchiveThatTheAppIsMadeOf() throws Exception {
         String notice = Files.readString(APP.resolve("NOTICE"));
-        // "160000 commit <commit>\tapps/third_party/UxPlay", as git ls-tree says it
-        String[] submodules = System.getProperty("airplay.submodules").lines().filter(line -> line.contains(" commit ")).toArray(String[]::new);
-        assertThat(submodules).isNotEmpty();
-        for (String line : submodules) assertWithMessage(line).that(notice).contains("commit " + line.split(" ")[2].substring(0, 8));
+        // name, file, size, sha256, content-size, content-sha256, licence, address, purpose
+        List<String[]> archives = Files.readAllLines(ROOT.resolve("inputs.lock")).stream().filter(line -> line.startsWith("airplay-")).map(line -> line.split("\t")).toList();
+        assertThat(archives).hasSize(4);
+        for (String[] row : archives) {
+            assertWithMessage(row[0]).that(notice).contains("Source archive: " + row[7] + "\n");
+            assertWithMessage(row[0]).that(notice).contains(String.format(Locale.ROOT, "(%,d bytes, sha256 %s)", Long.parseLong(row[2]), row[3]));
+        }
     }
 
     @Test void theAppCarriesTheNoticeAndTheLicence() throws Exception {

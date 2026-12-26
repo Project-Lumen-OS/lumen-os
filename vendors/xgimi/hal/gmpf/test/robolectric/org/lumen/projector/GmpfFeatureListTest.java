@@ -8,7 +8,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
-/** Whether the light of a model has a step for the Boost, as the feature list of the unit says it. */
+/** What the feature list of the unit says: whether the light has a step for the Boost, and whether the stock asks before the ceiling. */
 @RunWith(RobolectricTestRunner.class)
 public final class GmpfFeatureListTest {
     private static String list(String value) { return "<!-- level -->\n        <feature key=\"support_brightness_boost\" value=\"" + value + "\"/>"; }
@@ -27,5 +27,15 @@ public final class GmpfFeatureListTest {
         for (String no : new String[] {null, "<feature key=\"support_3D\" value=\"0\"/>", "<feature key=\"support_brightness_boost_x\" value=\"0\"/>"}) {
             assertWithMessage("" + no).that(GmpfFeatureList.boostStep(no)).isTrue();
         }
+    }
+
+    private static boolean asks(String functions) { return GmpfFeatureList.asksForCeiling("<feature key=\"unsupported_inversion_functions\" value=\"" + functions + "\"/>"); }
+
+    @Test public void theCeilingIsAskedForWhereAFunctionDoesNotWorkThere() {
+        assertWithMessage("the Z9X and the G0130").that(asks("1_1_1_0_1_1")).isTrue();
+        assertThat(asks("0")).isTrue();
+        for (String all : new String[] {"1_1_1_1_1_1", "1", "10_1", ""}) assertWithMessage("'%s'", all).that(asks(all)).isFalse();
+        assertWithMessage("a list without the key").that(GmpfFeatureList.asksForCeiling("<features/>")).isFalse();
+        assertWithMessage("no list to be read").that(GmpfFeatureList.asksForCeiling(null)).isTrue();
     }
 }

@@ -6,12 +6,16 @@ import com.google.common.truth.Truth.assertWithMessage
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
+import kotlin.io.path.createDirectories
+import kotlin.io.path.createSymbolicLinkPointingTo
 import kotlin.io.path.exists
 import kotlin.io.path.readBytes
 import kotlin.io.path.readLines
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
-import org.lumen.shell.Init
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.shell.Rc
 import org.lumen.shell.Tree
 
@@ -63,31 +67,76 @@ class StockFactsTest {
         for (driver in chain) assertWithMessage(driver).that(stock.resolve("lib/modules/$driver.ko").exists()).isTrue()
     }
 
-    // ---- the HB: its Wi-Fi and Bluetooth dongle becomes another USB device after the vendor has looked at it
+    // ---- the HB: its Wi-Fi and Bluetooth module has to stay the same USB device over the deep sleep
 
-    /** The times are those of the reports of users. The vendor writes `persist` for the devices that its wifi.cfg marks, and the dongle loads its firmware and comes back as a new device. */
-    @Test fun theDongleOfTheHbKeepsItsPowerInTheDeepSleep() {
+    /** The USB port 3-1 of a projector with the files that the kernel shows for it, and init with [rc]: `write` and `copy`, which pass over a file that is not there. */
+    private class Usb(private val root: Path, private val rc: Rc) {
+        val log = mutableListOf<String>()
+        private val device = root.resolve("sys/devices/platform/xhci/usb3/3-1")
+        val persist: String get() = device.resolve("power/persist").readText()
+
+        /** The module comes to the bus. It is a new device, and the kernel gives it no persist. */
+        fun comes(driver: String) {
+            root.resolve("sys").toFile().deleteRecursively()
+            device.resolve("3-1:1.0").createDirectories()
+            device.resolve("power").createDirectories().resolve("persist").writeText("0")
+            root.resolve("sys/bus/usb/drivers/$driver").createDirectories().resolve("3-1:1.0").createSymbolicLinkPointingTo(device.resolve("3-1:1.0"))
+        }
+
+        fun set(property: String, value: String) = rc.actions.filter { it.properties[property] == value }.flatMap { it.commands }.forEach { line ->
+            val (command, first, second) = line.split(' ', limit = 3)
+            val text = when (command) {
+                "write" -> second.removeSurrounding("\"")
+                "copy" -> below(first).takeIf { it.exists() }?.readText() ?: return@forEach
+                else -> error("this test does not know $line")
+            }
+            val target = if (command == "write") first else second
+            if (target == "/dev/kmsg") log += text else if (below(target).exists()) below(target).writeText(text)
+        }
+
+        private fun below(path: String) = Path.of("$root$path")   // with its "..", which only the file system can follow through the link
+    }
+
+    private val aicSleep = Rc(Tree.text("vendors/xgimi/image/aic_sleep.rc"))
+
+    @Test fun theModuleOfTheHbKeepsItsPlaceOnTheBusInEverySleep(@TempDir root: Path) {
+        val usb = Usb(root, aicSleep)
+        usb.comes("aic_btusb")
+        usb.set("sys.boot_completed", "1")
+        assertThat(usb.persist).isEqualTo("1")
+        usb.set("debug.tracing.screen_state", "1")
+        assertThat(usb.persist).isEqualTo("1")
+        usb.set("debug.tracing.screen_state", "2")
+
+        usb.comes("aic_btusb")   // it has fallen off the bus while somebody watched a film
+        assertThat(usb.persist).isEqualTo("0")
+        usb.log.clear()
+        usb.set("debug.tracing.screen_state", "1")
+        assertThat(usb.persist).isEqualTo("1")
+        assertWithMessage("a report tells what was in force").that(usb.log.last()).isEqualTo("1")
+    }
+
+    /** The G0130 has the module of another maker on the same port. */
+    @Test fun anotherModuleOnThatPortIsLeftAsItIs(@TempDir root: Path) {
+        val usb = Usb(root, aicSleep)
+        usb.comes("btmtk_usb")
+        usb.set("sys.boot_completed", "1")
+        usb.set("debug.tracing.screen_state", "1")
+        assertThat(usb.persist).isEqualTo("0")
+        assertThat(usb.log).doesNotContain("1")
+    }
+
+    /** The service of the vendor cannot open the file, so nobody waits for it here. */
+    @Test fun rootWritesWhatTheServiceOfTheVendorCannot() {
         val facts = table("vendors/xgimi/image/test/fast_connect_stock.tsv").associate { it[0] to it[1] }
-        val service = facts.getValue("service")
-        assertThat(service).isEqualTo("fast_connect")
-        val marked = facts.getValue("g0148_aic").also { assertThat(it).endsWith(" wlan_fast_connect=1") }.split(' ').dropLast(1)
-        assertThat(marked).containsExactly("368b:8d91", "368b:8d90")
-
-        val persists = mutableMapOf("368b:8d90" to false, "05e3:0610" to true)
-        fun fastConnect() = persists.keys.filter { it in marked }.forEach { persists[it] = true }
-        val rc = Rc(Tree.text("vendors/xgimi/image/vendor_fast_connect.rc"))
-        assertThat(rc.services).isEmpty()
-        assertThat(rc.actions.flatMap { it.commands }).containsExactly("start $service")
-        val init = Init(listOf(rc), mutableMapOf())
-
-        fastConnect()                                                  // 22.6 s
-        persists.remove("368b:8d90"); persists["368b:8d91"] = false    // 25.05 s
-        init.set("sys.boot_completed", "0")
-        assertThat(init.starts).isEmpty()
-        init.set("sys.boot_completed", "1")
-        for (started in init.starts) if (started == service) fastConnect()
-        assertThat(persists).containsExactly("368b:8d91", true, "05e3:0610", true)
-        assertThat(placed("g0130", "vendor_fast_connect.rc")).containsExactly(listOf("vendors/xgimi/image/vendor_fast_connect.rc", "0644"))
+        assertThat(facts.getValue("service_user")).isNotEqualTo(facts.getValue("persist_owner").substringBefore(' '))
+        assertThat(facts.getValue("persist_owner")).endsWith("0644")
+        assertThat(aicSleep.services).isEmpty()
+        assertThat(aicSleep.actions.flatMap { it.commands }.map { it.substringBefore(' ') }.toSet()).containsExactly("write", "copy")
+        for (model in listOf("g0130", "g0147")) {
+            assertThat(placed(model, "lumen_aic_sleep.rc")).containsExactly(listOf("vendors/xgimi/image/aic_sleep.rc", "0644"))
+            assertThat(placed(model, "vendor_fast_connect.rc")).isEmpty()
+        }
     }
 
     // ---- the kernels that take a module of ours

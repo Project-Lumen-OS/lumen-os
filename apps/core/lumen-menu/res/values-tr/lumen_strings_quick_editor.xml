@@ -46,7 +46,6 @@
     <string name="lumen_qe_move_keys">Taşı</string>
     <string name="lumen_qe_move_cancel">İptal, eski yerine koy</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_sub">Adına veya adının bir kısmına göre</string>
     <string name="lumen_qe_search_title">Ayar bul</string>
     <string name="lumen_qe_search_hint">Örneğin MEMC</string>
     <string name="lumen_qe_nothing">Hiçbir şey bulunamadı</string>

@@ -64,7 +64,7 @@ fun AppRules.asks(what: String) {
     runtime.from(layout.buildDirectory.file("classes/plan.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
     tables.from(fileTree("..") {
         for (place in listOf("devices", "vendors")) include("$place/**/*.toml", "$place/**/*.tsv", "$place/**/keylayout/*.kl", "$place/*/certs/platform.x509.pem")
-        include("image-plan/layer/plans/*.tsv", "apps/core/lumen-report/image/lumen_report.sh")
+        include("image-plan/layer/plans/*.tsv", "apps/core/lumen-report/image/lumen_scrub.sh")
         exclude("**/build/**")
     })
 }
@@ -126,20 +126,25 @@ tasks.register<GmsProps>("gmsProps") {
     mustRunAfter(rootProject.tasks.named { it == "sdk" })
 }
 val AIR_PLAY = "LumenAirPlay"
-// The one app with code for the processor. It needs the NDK and four repositories of others. No image has it, so everything else is built without them.
+// The one app with code for the processor. No image has it. It is compiled out of four projects of others, which the root project unpacks out of inputs.lock (AirPlaySource), by
+// the NDK r29, which the task brings itself where it is missing. The build cache keeps the libraries, so a build that has them there needs neither.
 val nativeAirPlay = tasks.register<NativeLibraries>("nativeAirPlay") {
-    description = "Compile the receiver of LumenAirPlay with the NDK, out of the submodules in apps/third_party."
+    description = "Compile the receiver of LumenAirPlay for both processors with the NDK r29, out of the sources of others in inputs.lock."
     app.set(AIR_PLAY)
     jni.set(layout.projectDirectory.dir("../apps/airplay/jni"))
-    submodules.set(layout.projectDirectory.dir("../apps/third_party"))
-    parts.set(listOf("UxPlay/lib", "alac/codec", "boringssl/crypto", "boringssl/gen", "boringssl/include", "boringssl/third_party/fiat", "libplist/include", "libplist/libcnary", "libplist/src"))
-    val version = ndkOf("r29")
-    revision.set(version)
-    // The variables come last: they often name an older one, and ./gradlew sdk could not help then. doctor has the same rule.
-    val own = sdkPlace().resolve("ndk/$version")
-    ndk.set(named("androidNdk") ?: own.takeIf { it.isDirectory } ?: variable("ANDROID_NDK_HOME") ?: variable("ANDROID_NDK_ROOT") ?: own)
+    others.from(rootProject.tasks.named { it.startsWith("airPlaySource-") })
+    revision.set(ndkOf("r29"))
+    root.set(projectDir.parentFile)
+    sdk.set(sdkPlace())
+    cache.set(kept)
+    named("androidNdk")?.let(ndk::set)
+    named("lumenInputs")?.let(offer::set)
+    offline.set(gradle.startParameter.isOffline)
+    licence.set(providers.gradleProperty("acceptAndroidSdkLicence"))
     jobs.set(gradle.startParameter.maxWorkerCount)
     destination.set(out.map { it.dir("native/AirPlay") })
+    // The same build may only be bringing the NDK.
+    mustRunAfter(rootProject.tasks.named { it == "sdk" })
 }
 val made: Map<PackageRow, TaskProvider<AppPackage>> = table.rows.associateWith { row ->
     tasks.register<AppPackage>("package${row.key}") {
@@ -182,7 +187,7 @@ fun index(name: String, what: String, place: Provider<Directory>, rows: List<Pac
 }
 val (ofImages, ofStore) = table.rows.partition { it.inImages }
 index("apps", "Make every package of the images, unsigned, in build/apps/packages with the list apps.tsv. An image takes this directory.", packages, ofImages)
-index("storeApps", "Make the apps of the Store that no image has, unsigned, in build/apps/store with the list apps.tsv. That is LumenAirPlay, which needs the NDK and the submodules.", storePackages, ofStore)
+index("storeApps", "Make the apps of the Store that no image has, unsigned, in build/apps/store with the list apps.tsv. That is LumenAirPlay.", storePackages, ofStore)
 tasks.register<ShowPackages>("app") {
     group = "lumen"
     dependsOn(dexRules)

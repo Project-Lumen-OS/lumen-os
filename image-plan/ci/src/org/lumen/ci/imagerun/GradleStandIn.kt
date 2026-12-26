@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.ci.imagerun
 
+import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.system.exitProcess
 import org.lumen.ci.pool.Demand
@@ -18,12 +19,16 @@ fun main(args: Array<String>) {
     fun job(name: String, options: Map<String, String>) = ImageJob(module, module.resolve("build/image-run"), options, System.getenv(), ::println) { NEUTRAL_HOST }.run(name)
     try {
         when (name) {
-            "matrixCheck" -> println("MATRIX CHECK stands in the build and is no job of this one")
-            "fetchInputs+apps+gmsProps" -> apps(module)
+            // The question about the tables stands in the build and is no job of this one.
+            "matrixCheck+imagePlan" -> job("imagePlan", options)
+            "fetchInputs+apps+gmsProps+imageCommon" -> { apps(module); job("imageCommon", options) }
+            "imageNothing+imageCommon" -> called.forEach { job(it, options) }
             // The one step of the project release that a rehearsal does for real. Its answer comes from the neutral signer.
             "release:signedFiles" -> releaseStep("signedFiles", options)
-            "signOrder" -> job("imageStandIn", mapOf("imageModel" to "${options["model"]}", "imageOrder" to "yes"))
-            "image" -> { apps(module); job("imageStandIn", mapOf("imageModel" to "${options["model"]}")) }
+            // It reads the words for users, which this copy of the checkout does not have.
+            "release:releaseReport" -> Files.writeString(Files.createDirectories(Path.of(options.getValue("to"))).resolve("summary.md"), "neutral report of ${options["models"]}, ${options["ends"]}\n")
+            "signOrder" -> job("imageStandIn", mapOf("imageModels" to "${options["models"]}", "imageOrder" to "yes"))
+            "images+imageResults" -> { apps(module); job("imageStandIn", mapOf("imageModels" to "${options["models"]}")) }
             else -> job(name, options)
         }
     } catch (refused: ImageRefused) {

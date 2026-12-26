@@ -63,6 +63,22 @@ public final class UnitLaserTablesTest {
         assertThat(IrisLight.cap(null)).isEqualTo(0);
     }
 
+    /** The RS30 Pro Flagship has a second set of currents, and nobody may be brighter there either. */
+    @Test
+    void theSecondSetOfLasersCountsToo() {
+        LaserTables.unit(dir, 8, 7);
+        String good = file(table(7)), level3 = "\"s16R\":160,\"s16G\":161,\"s16B\":162,\"s16C\":0,\"s16R_2nd\":0,\"s16G_2nd\":0,\"s16B_2nd\":0,\"s16C_2nd\":0";
+        assertThat(good).contains(level3);
+        LaserTables.write(dir, name("1200", F7), good.replaceAll("\"s16R_2nd\":0", "\"s16R_2nd\":120").replaceAll("\"s16C\":0", "\"s16C\":7"));
+        assertWithMessage("as bright as the stock at each level").that(tops()).isEqualTo(new int[] {8, 7});
+        for (String laser : new String[] {"s16C", "s16R_2nd", "s16G_2nd", "s16B_2nd", "s16C_2nd"}) {
+            LaserTables.write(dir, name("1200", F7), good.replace(level3, level3.replace("\"" + laser + "\":0", "\"" + laser + "\":1")));
+            assertWithMessage(laser).that(tops()).isEqualTo(new int[] {8, 2});
+        }
+        LaserTables.write(dir, name("1200", F7), good.replaceAll(",\"s16C\":0,\"s16R_2nd\":0,\"s16G_2nd\":0,\"s16B_2nd\":0,\"s16C_2nd\":0", ""));
+        assertWithMessage("no other laser").that(tops()).isEqualTo(new int[] {8, 7});
+    }
+
     @Test
     void aFirstLevelAboveTheStockLightLeavesNothing() {
         LaserTables.unit(dir, 8, 7);
@@ -185,8 +201,8 @@ public final class UnitLaserTablesTest {
         bad.put("twelve entries", file(twelve));
         bad.put("no current", good.replaceFirst("\"s16G\":121", "\"s16G\":0"));
         bad.put("a current as a text", good.replaceFirst("\"s16B\":122", "\"s16B\":\"122\""));
-        bad.put("a second red laser", good.replaceAll("\"s16R_2nd\":0", "\"s16R_2nd\":120"));
-        bad.put("a cyan laser", good.replaceAll("\"s16C\":0", "\"s16C\":7"));
+        bad.put("a cyan laser with a text", good.replaceAll("\"s16C\":0", "\"s16C\":\"7\""));
+        bad.put("a current that nobody knows", good.replaceAll("\"s16C\":0", "\"s16Y\":0"));
         bad.put("another map", good.replace("electricTablesMap", "otherMap"));
         bad.put("no JSON", good.substring(0, good.length() / 2));
         bad.put("other modes than the rest", good.replace("\"16\":", "\"17\":"));

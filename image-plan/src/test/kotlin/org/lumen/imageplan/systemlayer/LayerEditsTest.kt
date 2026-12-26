@@ -211,7 +211,7 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
     "version" to {
         val id = "202612312359"
         for ((version, code) in mapOf("0.0.0" to "99", "1.0.10" to "1001099", "1.0.10-beta1" to "1001001", "1.0.10-beta49" to "1001049",
-            "2.11.3-rc1" to "2110351", "12.99.99-rc48" to "12999998")) check(filled("@VC@", version, id) == code) { version }
+            "2.11.3-rc1" to "2110351", "12.99.99-rc48" to "12999998", "1.0.10-beta1-trial1" to "1001000", "1.1.0-beta21-trial2" to "1010020")) check(filled("@VC@", version, id) == code) { version }
         for (version in listOf("1.0", "1.0.0-alpha1", "1.0.100", "1.0.0-beta", "v1.0.0", "1.0.0 ", "")) refuse("no release version") { filled("@VC@", version, id) }
         for (version in listOf("1.0.0-beta0", "1.0.0-beta50", "1.0.0-rc0", "1.0.0-rc49")) refuse("beta 1 to 49 or rc 1 to 48") { filled("@VC@", version, id) }
         // Only a file that asks for the number needs a release version.

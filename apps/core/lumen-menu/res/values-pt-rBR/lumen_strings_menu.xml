@@ -50,6 +50,5 @@
     <string name="lumen_m_iris_lamp_dynamic">Com a abertura dinâmica não é possível alterar o brilho.</string>
     <string name="lumen_m_iris_lamp_held">Com esta configuração de abertura não é possível alterar o brilho.</string>
     <string name="lumen_m_iris_light">Permitir reduzir o brilho em F5.5 e F7</string>
-    <string name="lumen_m_iris_light_note">Nunca acima do brilho de fábrica</string>
     <string name="lumen_m_elder_mode_lock">Indisponível neste modo de imagem</string>
 </resources>

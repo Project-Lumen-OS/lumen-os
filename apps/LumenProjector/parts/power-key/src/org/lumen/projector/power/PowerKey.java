@@ -10,6 +10,7 @@ import org.lumen.menu.PowerPress;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.host.PartsStart;
 import org.lumen.projector.panel.BootPress;
 import org.lumen.projector.panel.PowerKeyPrefs;
 import org.lumen.projector.panel.PowerMenu;
@@ -32,6 +33,8 @@ public final class PowerKey {
     private static Context sApp;
     private static PowerPress sPress;
     private static PowerMenu sMenu;
+    /** When the press of the event that is heard now went down (uptime). */
+    private static long sDown;
     /** The next light check of the last wake, null when none is due. */
     private static Runnable sLightCheck;
 
@@ -49,7 +52,8 @@ public final class PowerKey {
     /** One event of the key; {@code beganAsleep}: its press went down while the projector was asleep. */
     public static void on(Context ctx, KeyEvent ev, boolean beganAsleep) {
         PowerPress p = press(ctx);
-        if (p.isAsleep() && PowerActions.interactive(sApp)) wake();               // its SCREEN_ON is still on the way
+        sDown = ev.getDownTime();
+        if (p.isAsleep() && ScreenState.now(sApp).isOn()) wake();                  // its SCREEN_ON is still on the way
         switch (p.on(ev.getAction() == KeyEvent.ACTION_DOWN, ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(),
                 ev.isCanceled(), beganAsleep)) {
             case MENU: menu(); return;
@@ -60,10 +64,12 @@ public final class PowerKey {
         }
     }
 
-    /** Why the press that goes down now does nothing: the start, the display off, an action that runs, a curtain (which it lifts). */
+    /** Why the press that goes down now does nothing: the start of Android or of this app, the display off, an action that runs, a curtain (which it lifts). */
     private static String refuse() {
         String why = BootPress.refuse(sApp);
-        if (why == null && !PowerActions.interactive(sApp)) why = "the display is off";
+        // it may be heard seconds later, when the parts run: nobody waits for the menu of that press any more, and it counts to a power off
+        if (why == null && PartsStart.during(sDown)) why = "the app was still starting";
+        if (why == null && ScreenState.now(sApp).isOff()) why = "the display is off";
         if (why == null && PowerActions.isBusy()) why = "a power action runs";
         if (why == null) why = PowerActions.path().uncover();
         if (why != null) Log.i(TAG, "press ignored: " + why);

@@ -20,6 +20,7 @@ catalogue
     settings.anim_speed choice wide/small/round
     settings.screensaver toggle small/wide/round
     settings.screensaver_delay choice wide/small/round
+    settings.screensaver_light choice wide/small/round
     settings.screensaver_standby choice wide/small/round
     settings.screensaver_show choice wide/small/round
     settings.screensaver_photos action wide/small/round
@@ -50,6 +51,8 @@ catalogue
   keystone
     keystone.ak_now action wide/small/round
     keystone section wide/small/round
+    zoom action wide/small/round
+    keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round
     focus.settings action wide/small/round
@@ -58,12 +61,18 @@ catalogue
     keystone.realtime toggle small/wide/round
     keystone.obstacle toggle small/wide/round
     keystone.curtain toggle small/wide/round
+    zoom.move action wide/small/round
     keystone.rotation action wide/small/round
     keystone.wall_color action wide/small/round
+    keystone.restore action wide/small/round
+    projection.mode choice wide/small/round
+    projection.rear toggle small/wide/round
   picture
     picture section wide/small/round
     page:picture section wide/small/round
     picture.3d choice wide/small/round
+    lamp slider slider/wide/small/round
+    picture.iris slider slider/wide/small/round
     picture.mode choice wide/small/round
     picture.dv_screen action wide/small/round
     picture.dv_screen.size choice wide/small/round
@@ -109,6 +118,7 @@ catalogue
     picture.local_contrast choice wide/small/round
     picture.dynamic_contrast toggle small/wide/round
     picture.ai_contrast toggle small/wide/round
+    picture.dynamic_black toggle small/wide/round
     picture.noise choice wide/small/round
     picture.super_res toggle small/wide/round
     picture.reset action wide/small/round
@@ -118,6 +128,8 @@ catalogue
     picture.inputs.undo action wide/small/round
     picture.inputs.game action wide/small/round
     picture.custom_delete action wide/small/round
+    picture.dble_off_3d toggle small/wide/round
+    picture.native_fps_off_3d toggle small/wide/round
     picture.anti_rbe_off_3d toggle small/wide/round
     picture.reset_all action wide/small/round
     picture.anti_rbe toggle small/wide/round
@@ -161,12 +173,16 @@ catalogue
     dev.android action wide/small
   focus
     focus section wide/small/round
+  projection
+    projection section wide/small/round
   game
     game section wide/small/round
-default tiles [network round, theme round, edit round, general round, keystone.ak_now wide, keystone small, sound small, picture wide, focus small, bluetooth small, input wide, picture.3d small, mirroring small, game wide, eye small]
+default tiles [network round, theme round, edit round, general round, keystone.ak_now wide, keystone small, zoom small, picture wide, sound small, focus small, input wide, bluetooth small, picture.3d small, game wide, mirroring small, eye small, lamp slider, picture.iris slider]
 top [network round, theme round, edit round, general round]
-148+120 tiles [keystone.ak_now wide, keystone small, sound small]
-284+120 tiles [picture wide, focus small, bluetooth small]
-420+120 tiles [input wide, picture.3d small, mirroring small]
-556+120 tiles [game wide, eye small]
-height 700
+148+120 tiles [keystone.ak_now wide, keystone small, zoom small]
+284+120 tiles [picture wide, sound small, focus small]
+420+120 tiles [input wide, bluetooth small, picture.3d small]
+556+120 tiles [game wide, mirroring small, eye small]
+698+96 slider [lamp slider]
+810+96 slider [picture.iris slider]
+height 948

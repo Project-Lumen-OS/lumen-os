@@ -119,7 +119,7 @@ public final class MotionHold {
         Log.i(TAG, "AF after moving set by the user: standby marker cleared");
     }
 
-    private static boolean inUse() { return !StandbyState.isActive() && PowerActions.interactive(sApp); }
+    private static boolean inUse() { return !StandbyState.isActive() && ScreenState.now(sApp).isOn(); }
 
     private static void mark(final int held) {
         sHeld = held;

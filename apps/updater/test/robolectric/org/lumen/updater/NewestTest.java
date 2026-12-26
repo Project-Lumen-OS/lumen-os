@@ -264,6 +264,34 @@ public final class NewestTest extends OnAProjector {
         assertThat(p.github.asked).hasSize(asked);
     }
 
+    /** The servers take their time, and meanwhile the download ends, or the user says Pause or Cancel: the answer does not bring back what was before. */
+    @Test
+    public void theAnswerMeetsWhatHasHappenedSince() {
+        publish("1.1.0-beta3");
+        look();
+        for (boolean online : new boolean[] {true, false}) {
+            for (UpdateState since : new UpdateState[] {UpdateState.DOWNLOADED, UpdateState.PAUSED, UpdateState.AVAILABLE}) {
+                p.github.offline = false;
+                p.store().setState(UpdateState.DOWNLOADING);
+                p.github.onRead = () -> {
+                    p.store().setState(since);
+                    p.github.offline = !online;
+                };
+                look();
+                assertWithMessage("online " + online).that(p.store().state()).isEqualTo(since);
+            }
+        }
+        p.github.offline = false;
+        // an install has begun: a newer version does not take its files away
+        publish("1.1.0-beta4");
+        p.store().setState(UpdateState.DOWNLOADED);
+        p.github.onRead = () -> p.store().setState(UpdateState.INSTALLING);
+        assertThat(look().outcome).isEqualTo(CheckOutcome.BUSY);
+        assertThat(offered()).isEqualTo("1.1.0-beta3");
+        assertThat(p.store().state()).isEqualTo(UpdateState.INSTALLING);
+        p.store().setState(UpdateState.AVAILABLE);
+    }
+
     // ------------------------------------------------------------------ the rules alone
     @Test
     public void whenADownloadLooksAgain() {

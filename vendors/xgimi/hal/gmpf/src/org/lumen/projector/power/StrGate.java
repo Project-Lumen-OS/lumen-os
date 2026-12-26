@@ -11,6 +11,7 @@ import android.util.Log;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
+import java.io.IOException;
 
 /**
  * May the SoC enter real STR (suspend to RAM) right now?
@@ -141,16 +142,16 @@ public final class StrGate {
 
     /** First /sys/class/udc/<name>/state ("configured", "not attached", ...), or "" if unreadable. */
     private static String udcState() {
-        try {
-            File[] udcs = new File(UDC_DIR).listFiles();
-            if (udcs == null) return "";
-            for (File u : udcs) {
-                try (BufferedReader r = new BufferedReader(new FileReader(new File(u, "state")))) {
-                    String s = r.readLine();
-                    if (s != null && !s.trim().isEmpty()) return s.trim();
-                } catch (Throwable ignored) { }
+        File[] udcs = new File(UDC_DIR).listFiles();
+        if (udcs == null) return "";
+        for (File u : udcs) {
+            try (BufferedReader r = new BufferedReader(new FileReader(new File(u, "state")))) {
+                String s = r.readLine();
+                if (s != null && !s.trim().isEmpty()) return s.trim();
+            } catch (IOException e) {
+                // this one is not readable: the next
             }
-        } catch (Throwable ignored) { }
+        }
         return "";
     }
 

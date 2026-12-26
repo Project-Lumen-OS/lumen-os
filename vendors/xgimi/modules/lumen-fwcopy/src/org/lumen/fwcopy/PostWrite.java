@@ -76,7 +76,9 @@ public final class PostWrite {
     /**
      * The Z9X HB (MT9660). postinst_mtk d57af229 (6020 B, arm32) of G0130 6.16.24 and G0148 6.17.12, the same file in both
      * official packages. Areas = the vendor file outside 0x46000-0x46300 (DRAM training table, 0x46004-0x46252 seen) and
-     * 0x6cc00-0x6d000 (blob, 0x6cc00-0x6cd0b and 0x6cef4-0x6cfff seen): G0130 before and after its update, G0148.
+     * 0x6cc00-0x6d000 (blob, 0x6cc00-0x6cd0b and 0x6cef4-0x6cfff seen): G0130 before and after its update, G0148. 6.17.18:
+     * XGIMI's update log of a G0148 shows a writer with the same words and a vendor file of the same 451840 bytes, not its sha256. Another
+     * writer would stop the check of the install before the first write.
      */
     static final PostWrite HB_FIRST_STAGE = new PostWrite(FIRST_STAGE, FILE, WRITER,
             Collections.singletonList("d57af229c8a351b9f1613a5de5d6fdf64e266e75f56564908c859a74d67ed8ea"), "mmcblk0boot0", "mmcblk0boot1",

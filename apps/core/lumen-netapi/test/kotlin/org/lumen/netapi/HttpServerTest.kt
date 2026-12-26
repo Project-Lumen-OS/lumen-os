@@ -50,6 +50,15 @@ class HttpServerTest {
         }
     }
 
+    /** The row goes off before the thread that opens the port has got to it. */
+    @Test fun aServerThatWasSwitchedOffDoesNotOpenItsPort() {
+        val s = HttpServer(router, 0, { _, _ -> })
+        s.stop()
+        assertThat(s.start()).isFalse()
+        assertThat(s.running()).isFalse()
+        assertThat(s.localPort()).isEqualTo(-1)
+    }
+
     @Test fun answersOverTheSocket() {
         val port = start()
         val r = send(port, "GET /v1/info HTTP/1.1\r\nHost: x\r\n\r\n")

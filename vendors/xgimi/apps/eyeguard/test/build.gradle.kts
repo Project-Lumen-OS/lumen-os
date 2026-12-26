@@ -16,23 +16,20 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = lumen.moduleDir.resolve("src")
-lumen.classes("main", listOf(src, lumen.core("lumen-hal").resolve("src")),
-    *listOf("Armed", "Detector", "Device", "Enforce", "Guard", "Handshake", "LogPace", "NuiState", "PersonCard", "StockSwitch").map { "org/lumen/x50/eyeguard/$it.java" }.toTypedArray())
+lumen.app("LumenEyeGuard", "g0111")
 
 val manifests = lumen.manifests()
+
 tasks.test { lumen.fileProperty(this, "lumen.manifests", manifests) }
-
-pitest {
-    targetClasses = setOf("org.lumen.x50.eyeguard.*")
-}
-
-lumen.androidClasses(listOf(src) + listOf("lumen-ui", "lumen-eye", "lumen-hal").map { lumen.core(it).resolve("src") },
-    "org/lumen/x50/eyeguard/App.java", "org/lumen/x50/eyeguard/BootReceiver.java")
-lumen.resourceNames("org.lumen.x50.eyeguard", lumen.moduleDir.resolve("res"), lumen.core("lumen-eye").resolve("res"))
 
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "eyeguard.manifest", lumen.moduleDir.resolve("AndroidManifest.xml"))
     lumen.fileProperty(this, "eyeguard.res", lumen.moduleDir.resolve("res"))
     lumen.fileProperty(this, "eye.res", lumen.core("lumen-eye").resolve("res"))
+}
+
+pitest {
+    targetClasses = setOf("org.lumen.x50.eyeguard.*")
+    // the windows, and the calls to the vendor, which the Robolectric tests play
+    excludedClasses = listOf("CoverActivity", "CoverState", "PersonActivity", "GmpfCall", "GmpfIface", "HalCodes").map { "org.lumen.x50.eyeguard.$it*" }.toSet()
 }

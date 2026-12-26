@@ -7,6 +7,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import org.junit.jupiter.api.Test;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.aipq.DynamicBlack;
+import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
@@ -16,6 +17,7 @@ import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.picture.ModelTables;
+import org.lumen.xgimi.serial.SerialId;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,6 +46,10 @@ public final class GmpfTablesTest {
         out.put(FeatureId.PICTURE_STYLE_FILTER, List.of(StyleFilter.ORIGINAL, StyleFilter.FILTER));
         out.put(FeatureId.PICTURE_DV_SCREEN_SIZE, numbers(DolbyScreen::isSize));
         out.put(FeatureId.PICTURE_DV_SCREEN_GAIN, numbers(DolbyScreen::isGain));
+        out.put(FeatureId.PICTURE_HDR_SCREEN_SIZE, numbers(HdrScreen.GMPF::isSize));
+        out.put(FeatureId.PICTURE_HDR_SCREEN_GAIN, numbers(DolbyScreen::isGain));
+        out.put(FeatureId.SERIAL_ID_GROUP, List.of(SerialId.groups()));
+        out.put(FeatureId.SERIAL_ID_NUMBER, List.of(SerialId.numbers()));
         out.put(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, List.of(DynamicBlack.token(1), DynamicBlack.token(2), DynamicBlack.token(3)));
         return out;
     }

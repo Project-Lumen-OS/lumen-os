@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vendor that this Lumen OS does not know (UnknownFirmware). -->
+<resources>
+    <string name="firmware_unknown_title">برنامج ثابت غير معروف</string>
+    <string name="firmware_unknown_text">لا يعرف Lumen OS البرنامج الثابت %1$s لجهاز العرض هذا ولا يمكنه التحكم في الصورة والتركيز وحماية العين. أعد تشغيل جهاز العرض للعودة إلى نظامه الأصلي. يوضح تطبيق Lumen OS Live هناك الإصدار المطلوب.</string>
+</resources>

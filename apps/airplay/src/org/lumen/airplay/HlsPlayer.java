@@ -171,7 +171,8 @@ final class HlsPlayer {
             int dur = safeDuration();
             if (dur > 0) pos = Math.min(pos, dur - 1000);
             seek(Math.max(0, pos));
-        } catch (IllegalStateException ignored) {
+        } catch (IllegalStateException e) {
+            // the player failed meanwhile: its error is on the way
         }
         report();
     }
@@ -195,7 +196,8 @@ final class HlsPlayer {
         if (p != null) {
             try {
                 p.reset();
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                // released next, whatever state it is in
             }
             p.release();   // synchronous: the Surface is free for MediaCodec afterwards
         }
@@ -245,7 +247,8 @@ final class HlsPlayer {
                 dur = d > 0 ? d / 1000f : 0f;   // 0 = live / unknown
                 rate = (mp.isPlaying() && !buffering) ? speed : 0f;
             }
-        } catch (IllegalStateException ignored) {
+        } catch (IllegalStateException e) {
+            // the player failed meanwhile: what is known is told
         }
         listener.onPlaybackInfo(pos, dur, rate, prepared);
     }

@@ -196,7 +196,7 @@ public final class BtRole {
             return true;
         } catch (Throwable t) {
             Log.e(TAG, role + ": restart: " + t);
-            try { a.enable(); } catch (Throwable ignored) { }
+            try { a.enable(); } catch (RuntimeException e) { Log.e(TAG, role + ": Bluetooth stays off: " + e); }
             return false;
         }
     }
@@ -221,7 +221,7 @@ public final class BtRole {
             asked = a.getProfileProxy(app, new BluetoothProfile.ServiceListener() {
                 @Override public void onServiceConnected(int p, BluetoothProfile proxy) {
                     synchronized (lock) { got[0] = true; lock.notifyAll(); }
-                    try { a.closeProfileProxy(p, proxy); } catch (Throwable ignored) { }
+                    a.closeProfileProxy(p, proxy);
                 }
                 @Override public void onServiceDisconnected(int p) { }
             }, profile);

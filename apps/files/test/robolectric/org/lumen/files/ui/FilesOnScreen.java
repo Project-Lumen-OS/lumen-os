@@ -83,7 +83,6 @@ final class FilesOnScreen {
     private int files;
     /** The date of what a walk itself makes. */
     private final String today = DateFormat.getMediumDateFormat(app).format(new Date());
-    private final Set<ExecutorService> threads = new LinkedHashSet<>();
     ActivityController<FilesActivity> screen;
 
     FilesOnScreen() throws Exception {
@@ -191,7 +190,6 @@ final class FilesOnScreen {
         screen = Robolectric.buildActivity(FilesActivity.class, i);
         get().setTheme(android.R.style.Theme_Material_NoActionBar_Fullscreen);
         screen.create();
-        threads(get(), threads);
         screen.start().postCreate(null).resume().visible().topActivityResumed(true);
         return happens("start");
     }
@@ -289,7 +287,7 @@ final class FilesOnScreen {
     private void quiet() {
         for (int i = 0; i < 3; i++) {
             shadowOf(Looper.getMainLooper()).idle();
-            for (ExecutorService t : threads) {
+            for (ExecutorService t : threads()) {
                 try {
                     t.submit(() -> { }).get(1, TimeUnit.MINUTES);           // it works in the order in which it was asked
                 } catch (RejectedExecutionException e) {
@@ -302,8 +300,14 @@ final class FilesOnScreen {
         shadowOf(Looper.getMainLooper()).idle();
     }
 
-    /** The threads of the screen: those of the activity and of the parts that it is made of. */
-    private static void threads(Object of, Set<ExecutorService> out) {
+    /** The threads that the screen has now: those of the activity, of the parts that it is made of, and of their errands. */
+    private Set<ExecutorService> threads() {
+        Set<ExecutorService> out = new LinkedHashSet<>();
+        if (screen != null) threads(get(), 0, out);
+        return out;
+    }
+
+    private static void threads(Object of, int depth, Set<ExecutorService> out) {
         for (Field f : of.getClass().getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) continue;
             f.setAccessible(true);
@@ -314,7 +318,7 @@ final class FilesOnScreen {
                 throw new AssertionError(e);
             }
             if (v instanceof ExecutorService) out.add((ExecutorService) v);
-            else if (v != null && of instanceof FilesActivity && v.getClass().getName().startsWith("org.lumen.files.ui.")) threads(v, out);
+            else if (v != null && !(v instanceof FilesActivity) && depth < 2 && v.getClass().getName().startsWith("org.lumen.files.ui.")) threads(v, depth + 1, out);
         }
     }
 

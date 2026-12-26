@@ -93,4 +93,26 @@ class NotesTest {
             assertWithMessage(release.model).that(page).containsMatch("^\\*\\*Бета \\d+ для [A-Z][A-Za-z]+ ")
         }
     }
+
+    @Test fun `behind a wave goes what is new for nobody any more, and nothing else`() {
+        val source = families + "\n[left_out]\n\"untold.md\" = \"a reason\"\n\"later.md\" = \"another\"\n\n" + note("old", more = "from = \"old.md both.md\"") + "\n# a remark\n" + note("young", "2026-12-28", more = "from = \"young.md both.md\"") + note("hb", "2026-12-24", "hb", "from = \"hb.md\"")
+        val before = arrayOf(row("g0111"), row("g0130"))
+        val changed = setOf("old.md", "both.md", "young.md", "hb.md", "untold.md")
+        val (x50, hb) = row("g0111", "2026-12-26") to row("g0130", "2026-12-26")
+        // Only the X50 is out: the HB still waits for its news.
+        val half = notes(source, *before).told(source, changed, listOf(x50, row("g0130")), mapOf("g0111" to setOf("old", "hb")))
+        assertThat(half.files).containsExactly("untold.md")
+        assertThat(half.source).isEqualTo(source.replace("\"untold.md\" = \"a reason\"\n", ""))
+        val all = notes(source, *before).told(source, changed, listOf(x50, hb), mapOf("g0111" to setOf("old", "hb"), "g0130" to setOf("old", "hb")))
+        assertThat(all.files).containsExactly("untold.md", "old.md", "hb.md")
+        assertThat(all.source).contains("# a remark\n[[note]]\nid = \"young\"")
+        for (gone in listOf("id = \"old\"", "id = \"hb\"", "untold.md")) assertThat(all.source).doesNotContain(gone)
+        // The note of the HB came on the day of its release and after its commit. Nobody has read it, so it is for the next one.
+        val late = notes(source, *before).told(source, changed, listOf(x50, hb), mapOf("g0111" to setOf("old"), "g0130" to setOf("old")))
+        assertThat(late.files).containsExactly("untold.md", "old.md")
+        assertThat(late.source).contains("id = \"hb\"\nday = \"2026-12-27\"\n")
+        assertThat(Notes.ids(source)).containsExactly("old", "young", "hb")
+        val left = all.source
+        assertThat(notes(left, *before).problems(changed - all.files).filter { "changes/" in it && "later.md" !in it }).isEmpty()
+    }
 }

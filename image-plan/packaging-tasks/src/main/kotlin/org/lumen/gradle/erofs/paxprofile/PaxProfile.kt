@@ -31,6 +31,8 @@ data class PaxErofsProfile(
     val compression: String, val blockSize: Int, val workers: Int, val epochSeconds: Long, val uuid: String,
     val mkfsVersion: String, val mkfsSha256: String, val fsckVersion: String, val fsckSha256: String,
     val sources: Map<PaxErofsAttribute, PaxErofsSource>,
+    /** The most bytes that are compressed into one piece. [blockSize] is the format of the first kernels with EROFS. */
+    val clusterSize: Int = blockSize,
 ) {
     init {
         require(sources.keys == PaxErofsAttribute.entries.toSet()) { "Every attribute needs an explicit source" }
@@ -51,15 +53,19 @@ data class PaxErofsProfile(
             PaxErofsAttribute.entries.associateWith { PaxErofsSource.ARCHIVE },
         )
 
+        /** The same command with -C65536. */
+        val PAX_LZ4HC_NOINLINE_64K_V1 = PAX_LZ4HC_NOINLINE_V1.copy(clusterSize = 65536)
+
         /** The profile of this name for one declaration, null for a value that packs no archive into EROFS. */
         internal fun of(profile: ErofsProfile, identity: PreparedErofsIdentity): PaxErofsProfile? = when (profile) {
             ErofsProfile.PAX_EXT4_V1 -> null
             ErofsProfile.PAX_LZ4HC_NOINLINE_V1 -> PAX_LZ4HC_NOINLINE_V1.copy(epochSeconds = identity.epochSeconds, uuid = identity.uuid)
+            ErofsProfile.PAX_LZ4HC_NOINLINE_64K_V1 -> PAX_LZ4HC_NOINLINE_64K_V1.copy(epochSeconds = identity.epochSeconds, uuid = identity.uuid)
         }
     }
 
-    /** True for the LZ4 profile with the time and UUID of any build. */
-    internal val local: Boolean get() = this == PAX_LZ4HC_NOINLINE_V1.copy(epochSeconds = epochSeconds, uuid = uuid)
+    /** True for an LZ4 profile with the time and UUID of any build. */
+    internal val local: Boolean get() = listOf(PAX_LZ4HC_NOINLINE_V1, PAX_LZ4HC_NOINLINE_64K_V1).any { this == it.copy(epochSeconds = epochSeconds, uuid = uuid) }
 }
 
 /** One inode as a separate reader returned it. Null means "not read" and is never replaced by the expected value. */

@@ -21,6 +21,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.hal.GmpfHash;
+import org.lumen.hal.HashRule;
 import org.lumen.testkit.AppTexts;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -175,11 +176,12 @@ public final class X50WatchTest {
     @Test
     public void aVendorOfAnotherKindIsToldNothingAndThePictureIsCovered() {
         vendor = Vendor.start(GmpfHash.HB);
+        set(HashRule.FIRMWARE_PROP, "v9.9.9");
         detector("2949");
         start();
         covered(3_000, null);
         stage.run(12_000);
-        assertThat(stage.words()).isEqualTo(because("eye_reason_no_answer"));
+        assertThat(stage.words()).isEqualTo(texts.get("eye_firmware").replace("%1$s", "v9.9.9"));      // a restart alone would not help
         assertThat(vendor.sent()).isEmpty();
     }
 

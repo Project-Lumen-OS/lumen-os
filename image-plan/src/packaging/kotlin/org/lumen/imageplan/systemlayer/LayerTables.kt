@@ -295,7 +295,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             val models = all.mapValues { (model, facts) ->
                 fun need(fact: LayerFact) = facts[fact] ?: throw LayerRefused(VALUE, "$at $model ${fact.key}")
                 LayerModel(model, need(LayerFact.RECIPE), need(LayerFact.BASE).let { bases[it] ?: throw LayerRefused(VALUE, "$at $model base") }, facts.flags, facts.words,
-                    facts[LayerFact.MARK], facts[LayerFact.UUID], facts[LayerFact.TAG], facts[LayerFact.EPOCH], facts[LayerFact.BUDGET]?.toLongOrNull(), facts[LayerFact.LABELS] == "contexts", facts[LayerFact.UFFD])
+                    facts[LayerFact.MARK], facts[LayerFact.UUID], facts[LayerFact.TAG], facts[LayerFact.EPOCH], facts[LayerFact.BUDGET]?.toLongOrNull(), facts[LayerFact.LABELS] == "contexts", facts[LayerFact.UFFD], facts[LayerFact.CLUSTER] != null)
             }
             // Two models of a family that say the same here would be taken for each other.
             val seen = mutableMapOf<Pair<String, String>, String>()

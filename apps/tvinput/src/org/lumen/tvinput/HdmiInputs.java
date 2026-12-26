@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.tvinput;
 
-import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -15,7 +14,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -149,6 +147,7 @@ final class HdmiInputs {
         try {
             if (i != null && i.getParentId() != null) return i.getParentId();
         } catch (Throwable ignored) {
+            // the input stands for itself
         }
         return inputId;
     }
@@ -192,12 +191,14 @@ final class HdmiInputs {
                         ? parent : parent + " · " + l;
             }
         } catch (Throwable ignored) {
+            // the label of the input alone, below
         }
         try {
             CharSequence l = info.loadCustomLabel(c);
             if (TextUtils.isEmpty(l)) l = info.loadLabel(c);
             if (!TextUtils.isEmpty(l)) return l.toString();
         } catch (Throwable ignored) {
+            // the number of the port, below
         }
         int port = portOf(info);
         try {
@@ -324,20 +325,6 @@ final class HdmiInputs {
         } catch (Throwable t) {
             Log.w(TAG, "projector cec_wake: " + t);
             return false;
-        }
-    }
-
-    /**
-     * No auto-switch during the first-run setup. Both flags are checked: SetupWraith writes
-     * user_setup_complete=1 and tv_user_setup_complete=1 when it finishes (the Lineage RRO default
-     * of tv_user_setup_complete is 0). A missing key counts as complete.
-     */
-    static boolean isSetupComplete(Context c) {
-        try {
-            return Settings.Secure.getInt(c.getContentResolver(), "user_setup_complete", 1) != 0
-                    && Settings.Secure.getInt(c.getContentResolver(), "tv_user_setup_complete", 1) != 0;
-        } catch (Throwable t) {
-            return true;
         }
     }
 }

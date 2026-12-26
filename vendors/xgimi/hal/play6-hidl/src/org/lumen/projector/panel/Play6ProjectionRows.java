@@ -6,9 +6,9 @@ import org.lumen.menu.ProjectorFeatures.Result;
 
 import java.util.function.Consumer;
 
-/** Projection mode (Auto, table, ceiling) and the rear switch, which keeps the auto flip (stock setRearProjection). */
+/** Projection mode (Auto, table, ceiling) and the rear switch. Its stock asks nothing: its list has no function that ends under the ceiling. */
 final class Play6ProjectionRows extends Play6Rows {
-    private final PlacementRows rows = new PlacementRows(PlacementRows.Question.FLIP, false, false);
+    private final PlacementRows rows = new PlacementRows(() -> false);
 
     Play6ProjectionRows(Play6Features menu) { super(menu); }
 

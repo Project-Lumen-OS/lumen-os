@@ -48,10 +48,11 @@ public final class ParentalRules {
         return state(s, now);
     }
 
+    /** A rest that would last longer than one can is of a clock that was set back since: over. */
     public static LimitState state(ParentalState s, long now) {
         if (!controlled(s)) return LimitState.FREE;
         if (s.dailyMin > 0 && s.usedToday >= s.dailyMin) return LimitState.DAILY_DONE;
-        if (s.restUntil > now) return LimitState.SESSION_REST;
+        if (s.restUntil > now && s.restUntil - now <= REST_MIN * 60_000L) return LimitState.SESSION_REST;
         return LimitState.FREE;
     }
 

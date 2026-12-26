@@ -86,13 +86,8 @@ class ReleaseFiles internal constructor(private val root: Path, private val mode
         val rules = UpdateRules(root, updates(facts))
         val new = rules.accept(ask(facts, image, say))
         val own = certificates.of(facts)
-        val sums = from.resolve(SUMS)
-        need(own.signed(sums, from.resolve("$SUMS.sig"))) { "$sums is not signed with ${own.file}" }
-        val (wanted, name) = Files.readAllLines(sums).map { it.split("  ", limit = 2) }.singleOrNull { it.last().endsWith("-system.img") } ?: throw Refused("$sums names no image, or more than one")
-        val published = from.resolve(name)
-        val content = Content(Files.size(published), sha256(published).hex())
-        need(content.sha256 == wanted) { "$published is not the file of $SUMS" }
-        val old = rules.accept(published, content, read(published), published = true)
+        val published = OwnUpdates.published(from, own)
+        val old = rules.accept(published, Content(Files.size(published), sha256(published).hex()), read(published), published = true)
 
         val folder = out.resolve("from-${old.version}")
         val pack = UpdatePackage(rules, folder, programs(), say)
@@ -142,7 +137,7 @@ class ReleaseFiles internal constructor(private val root: Path, private val mode
     }
 
     /** The image with the seal that the stock wants of one that it starts: a tree of hashes behind the file system. Nobody asks whose key it is, so one is made here and thrown away. */
-    private fun live(facts: ReleaseFacts, image: FinishedImage, to: Path) {
+    internal fun live(facts: ReleaseFacts, image: FinishedImage, to: Path) {
         Files.copy(image.file, to)
         Files.setPosixFilePermissions(to, PosixFilePermissions.fromString("rw-r--r--"))
         val key = KeyPairGenerator.getInstance("RSA").apply { initialize(4096) }.generateKeyPair().private as RSAPrivateKey
@@ -153,11 +148,11 @@ class ReleaseFiles internal constructor(private val root: Path, private val mode
     }
 
     /** The script that starts it on a projector, out of the one of its vendor. */
-    private fun script(facts: ReleaseFacts, image: FinishedImage, sealed: Path): Path {
+    internal fun script(facts: ReleaseFacts, image: FinishedImage, sealed: Path): Path {
         val model: Model = facts.model
         val size = Files.size(sealed)
         val code = model.codes.first()
-        val words = mapOf("LABEL" to "${model.name} ($code)", "NAME" to model.name.removePrefix("XGIMI "), "MODEL" to code, "VERSION" to "${facts.version}", "SHA256" to sha256(sealed).hex(),
+        val words = mapOf("LABEL" to "${model.name} ($code)", "NAME" to model.name.removePrefix("XGIMI "), "MODEL" to code, "VERSION" to facts.name, "SHA256" to sha256(sealed).hex(),
             "BUILD_ID" to image.property("ro.lumen.build_id").orEmpty(), "SIZE" to "$size", "SIZE_KIB" to "${(size + 1023) / 1024}")
         val form = "vendors/${model.vendor}/trial.sh.in"
         val text = Regex("@([A-Z0-9_]+)@").replace(root.resolve(form).takeIf(Files::isRegularFile)?.let(Files::readString) ?: throw Refused("no $form, the start of Lumen OS Live on the stock of this vendor")) { word ->

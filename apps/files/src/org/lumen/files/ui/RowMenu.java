@@ -2,7 +2,6 @@
 package org.lumen.files.ui;
 
 import android.content.Context;
-import android.os.Handler;
 
 import org.lumen.files.R;
 import org.lumen.files.model.Entry;
@@ -19,7 +18,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 
 /** The panel of a held OK on a file or a folder: everything that can be done with it, and its details. */
 final class RowMenu {
@@ -33,8 +31,7 @@ final class RowMenu {
     }
 
     private final Context mContext;
-    private final Handler mMain;
-    private final ExecutorService mIo;
+    private final Errand mCounts;
     private final Words mWords;
     private final Browser mBrowser;
     private final Sheet mSheet;
@@ -43,10 +40,9 @@ final class RowMenu {
     private final FileChanges mChanges;
     private final Acts mActs;
 
-    RowMenu(Context c, Handler main, ExecutorService io, Words words, Browser b, Sheet sheet, Ask card, OpenFile open, FileChanges changes, Acts acts) {
+    RowMenu(Context c, Errand counts, Words words, Browser b, Sheet sheet, Ask card, OpenFile open, FileChanges changes, Acts acts) {
         mContext = c;
-        mMain = main;
-        mIo = io;
+        mCounts = counts;
         mWords = words;
         mBrowser = b;
         mSheet = sheet;
@@ -109,20 +105,15 @@ final class RowMenu {
         fact(rows, R.string.files_d_installed, mContext.getString(a.installed ? R.string.usb_update : R.string.usb_new));
     }
 
-    /** The size of a folder comes when it is counted. */
+    /** The size of a folder comes when it is counted, which can take minutes. The count ends with its card. */
     private void count(Fs fs, Entry e, int row) {
-        final int seq = mBrowser.seq();
-        mIo.execute(() -> {
-            String size;
+        mCard.whenClosed(mCounts::drop);
+        mCounts.run(stop -> {
             try {
-                size = mWords.size(Transfer.bytes(fs, e));
+                return mWords.size(Transfer.bytes(fs, e, stop));
             } catch (IOException x) {
-                size = "";
+                return "";
             }
-            final String s = size;
-            mMain.post(() -> {
-                if (mBrowser.current(seq) && mCard.shown()) mCard.value(row, s);
-            });
-        });
+        }, s -> mCard.value(row, s));
     }
 }

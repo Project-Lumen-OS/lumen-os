@@ -19,7 +19,6 @@ import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.AidlRows;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfSignalReader;
-import org.lumen.projector.panel.RefusalReason;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.StrNotice;
 
@@ -64,8 +63,8 @@ public final class Family {
     /** power.StandbyActivity: the hold never lasts longer, also with the waking key held down. */
     public static final long WAKE_HOLD_MAX_MS = 1500;
 
-    /** dream.DreamSettings: the stock default is Never (def_screen_off_timeout 2147483647), applied once. */
-    public static final boolean DREAM_DEFAULT_NEVER = true;
+    /** power.VendorHalt: whether the stock tells the vendor before a power off and a restart to stop its parts: nobody has read the shutdown of its stock services.jar, so the exception of unbanned_lumenprojector.tsv stays at (0, 0). */
+    public static final boolean HALT_STEP = false;
 
     /** ManualFocusWindow: none on the HB (its stock wheel path is not read yet). */
     public static final boolean FOCUS_WHEEL = false;
@@ -109,13 +108,8 @@ public final class Family {
     /** panel.GmpfCorners: setKstPrepare(x, 0) is refused (type 0): HW warp only. */
     public static final boolean KST_PREPARE = false;
 
-    /** panel.GmpfCorners, HAL thread, 647 is top speed: the HDMI input alone locks the screen (no 55 / 666 read). */
-    public static boolean kstGameLocked(GmpfClient g, Gmpf2Client g2, int wire647, boolean hdmi, StringBuilder st, String tag) {
-        return hdmi;
-    }
-
     /**
-     * panel.KeystoneRule, panel.GmpfCorners, HAL thread: the 3D of Lumen Core is on (the stock menu has none, its list of rules counts all the
+     * panel.KeystoneRule, HAL thread: the 3D of Lumen Core is on (the stock menu has none, its list of rules counts all the
      * same), and this stock does not correct a 3D picture.
      */
     public static boolean threeD(GmpfClient g) {
@@ -128,9 +122,6 @@ public final class Family {
         }
     }
 
-    /** The same: the note of a refusal. */
-    public static int keystoneNote(RefusalReason w) { return w == RefusalReason.THREE_D ? R.string.lumen_m_original_3d : R.string.panel_kst_game_mode; }
-
     /** panel.GmpfCorners: no screen state call on the HB stock screen. */
     public static void kstScreenOpen(Gmpf2Client g2, boolean open, String tag) {
     }
@@ -138,8 +129,7 @@ public final class Family {
     /**
      * panel.GmpfCorners, HAL thread: the stock "precise correction" reset KeyStoneWind.onKey
      * :1203-1212 -> setIChipReset = 38(0), 84, 85(0,0) only after 84 returned 6 (GmpfClient.resetKeystoneStock), the
-     * corners only. Null with KEYSTONE_RESET off (the full frame path runs alone); refused in top-speed game mode by
-     * resetKeystoneStock itself (it throws: nothing else runs).
+     * corners only. Null with KEYSTONE_RESET off (the full frame path runs alone).
      */
     public static String kstStockReset(GmpfClient g, String tag) throws android.os.RemoteException {
         if (!AidlFeatures.on(AidlFeatures.F.KEYSTONE_RESET)) return null;
@@ -231,11 +221,6 @@ public final class Family {
     /** A move the lens refuses at the last position of an end drops that position from the dial (ZoomScale). */
     public static final boolean ZOOM_END_SHRINK = true;
 
-    /** No rule keeps the zoom shut on the HB stock. */
-    public static int zoomRefusal(GmpfClient g, Gmpf2Client g2, String tag) {
-        return 0;
-    }
-
     /** The start of the session, 185 setKstPrepare(true, 2) and 93 zoomStart(0). */
     public static String zoomEnter(GmpfClient g, Gmpf2Client g2) throws Exception {
         return "185(true,2) -> " + g2.setKstPrepareForZoom(true) + ", 93(0) -> " + g.zoomSessionStart();
@@ -310,7 +295,7 @@ public final class Family {
     // ---- ManualFocusWindow: the HAL state before the window opens and once it is on screen, its focus motor
     /** ManualFocusWindow.open: true (and the notice shown) while the HAL is not connected. */
     static boolean focusOpenRefused(Context ctx) {
-        if (!HalController.get(ctx).isConnected()) { Ui.toast(ctx, R.string.toast_not_ready); return true; }
+        if (!HalController.get(ctx).isConnected()) { HalController.get(ctx).sayNotReady(); return true; }
         return false;
     }
 

@@ -4,7 +4,6 @@ package org.lumen.projector.dream;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -82,12 +81,7 @@ public final class DreamSettings {
 
     public static boolean isEnabled(Context c) {
         if (IdleOwner.isUserOff()) return false;                // our switch, Android's own stays on
-        int def = 1;
-        try {
-            int id = Resources.getSystem().getIdentifier("config_dreamsEnabledByDefault", "bool", "android");
-            if (id != 0) def = Resources.getSystem().getBoolean(id) ? 1 : 0;
-        } catch (Throwable ignored) {
-        }
+        int def = IdleOwner.boolDefault("config_dreamsEnabledByDefault", 1);
         try {
             return Settings.Secure.getInt(c.getContentResolver(), SCREENSAVER_ENABLED, def) != 0;
         } catch (Throwable t) {

@@ -42,7 +42,7 @@ final class RealSenders implements AutoCloseable {
         String base = "https://127.0.0.1:" + server.getLocalPort();
         Ping.URLS[0] = base + "/lumen/v1/ping";
         SystemProperties.VALUES.put("persist.lumen.report.url", base + "/report");
-        Settings.Secure.VALUES.put(Settings.Secure.USER_SETUP_COMPLETE, "1");
+        for (String flag : new String[] {Settings.Secure.USER_SETUP_COMPLETE, Settings.Secure.TV_USER_SETUP_COMPLETE}) Settings.Secure.VALUES.put(flag, "1");
     }
 
     /**

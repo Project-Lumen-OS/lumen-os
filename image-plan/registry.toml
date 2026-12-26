@@ -1,6 +1,6 @@
 # Made of the files model.toml of the models and those of their families by ./gradlew :image-plan:modelTables -PmodelTablesWrite=true. Do not edit it.
 [excluded]
-members = 'g0092'
+members = 'g0092 kd21cn'
 
 [model_g0058]
 brand = 'xgimi'
@@ -478,7 +478,7 @@ transport = 'aidl'
 slots = 'ab-virtual'
 flow = 'live-install'
 engine = 'update_engine'
-stock = 'v6.16.24 v6.17.12'
+stock = 'v6.16.24 v6.17.12 v6.17.18'
 buildApps = 'LumenProjector LumenFrameworkOverlay LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 members = 'g0130 g0148 g0118'
 recipe = 'hb'
@@ -710,6 +710,7 @@ candidates = ['1.0.10-beta27 owner-20261225']
 brand = 'jmgo'
 vendor = 'jmgo'
 platform = 'mt5877'
+line = 'n5s'
 abi = 'arm64'
 fs = 'erofs'
 hal = 'jmgo-hidl'

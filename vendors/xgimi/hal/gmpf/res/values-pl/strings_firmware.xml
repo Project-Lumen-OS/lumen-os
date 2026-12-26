@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vendor that this Lumen OS does not know (UnknownFirmware). -->
+<resources>
+    <string name="firmware_unknown_title">Nieznane oprogramowanie</string>
+    <string name="firmware_unknown_text">Lumen OS nie zna oprogramowania %1$s tego projektora i nie może sterować obrazem, ostrością ani ochroną oczu. Uruchom projektor ponownie, a wróci jego własny system. Aplikacja Lumen OS Live poda tam, która wersja jest potrzebna.</string>
+</resources>

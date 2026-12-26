@@ -27,7 +27,7 @@ tasks.withType<KotlinCompile>().configureEach { friendPaths.from(formats) }
 tasks.compileTestKotlin { friendPaths.from(lab) }
 
 // What the program knows about the models.
-tasks.processResources { from("keys.tsv", rootDir.resolve("image-plan/layer/signing.tsv")) }
+tasks.processResources { from("keys.tsv", rootDir.resolve("image-plan/layer/signing.tsv"), rootDir.resolve("image-plan/registry.toml")) }
 
 tasks.jar {
     archiveFileName = "signer.jar"
@@ -57,6 +57,7 @@ tasks.register<Tar>("signerArchive") {
     dependsOn(pack)
     into("lumen-signer")
     from(tasks.jar)
+    from("watch") { into("watch"); filePermissions { unix("644") } }
     from(parts) { filePermissions { unix("644") }; filesMatching("apex-tools/bin/*") { permissions { unix("755") } } }
     dirPermissions { unix("755") }
     compression = Compression.GZIP

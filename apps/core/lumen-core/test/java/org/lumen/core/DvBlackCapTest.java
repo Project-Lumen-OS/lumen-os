@@ -3,6 +3,8 @@ package org.lumen.core;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadInfo;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -352,9 +354,15 @@ class DvBlackCapTest {
             if (d != null) {
                 other = new Thread(d);
                 other.start();
-                while (other.isAlive() && other.getState() != Thread.State.BLOCKED) Thread.onSpinWait();
+                while (other.isAlive() && !waitsForThisOne()) Thread.onSpinWait();
             }
             return super.rebuild();
+        }
+
+        /** BLOCKED alone is no answer: on a busy computer a thread also waits for a moment for a class that somebody else loads. */
+        private boolean waitsForThisOne() {
+            ThreadInfo info = ManagementFactory.getThreadMXBean().getThreadInfo(other.getId());
+            return info != null && info.getLockOwnerId() == Thread.currentThread().getId();
         }
     }
 

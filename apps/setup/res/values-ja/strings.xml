@@ -92,6 +92,9 @@
     <string name="skip_setup_title">セットアップをスキップしますか？</string>
     <string name="skip_setup_text">プロジェクターはデフォルト設定で起動します。すべて後で設定から変更できます。</string>
     <string name="skip_setup_confirm">スキップ</string>
+    <string name="finish_failed_title">セットアップが完了していません</string>
+    <string name="finish_failed_home">選択したホーム画面に切り替えられませんでした。続行すると、次回の起動時にもう一度試します。</string>
+    <string name="finish_failed_end">セットアップの完了を保存できませんでした。続行すると、リモコンの一部のボタンが使えず、次回の起動時にセットアップがもう一度開きます。</string>
     <string name="tz_all">すべてのタイムゾーン</string>
     <string name="name_living_room">リビング</string>
     <string name="name_bedroom">寝室</string>

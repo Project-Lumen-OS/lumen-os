@@ -108,6 +108,9 @@
     <string name="skip_setup_title">Skip setup?</string>
     <string name="skip_setup_text">The projector will start with default settings. You can change everything later in Settings.</string>
     <string name="skip_setup_confirm">Skip setup</string>
+    <string name="finish_failed_title">Setup is not finished</string>
+    <string name="finish_failed_home">The projector could not switch to the home screen you chose. If you continue, it will try again at the next start.</string>
+    <string name="finish_failed_end">The projector could not save the end of setup. If you continue, some buttons on the remote will not work, and setup will open again at the next start.</string>
     <string name="tz_pick_title">@string/lumen_time_zone</string>
     <string name="tz_all">All time zones</string>
     <string name="name_pick_title">@string/lumen_projector_name</string>

@@ -2,7 +2,6 @@
 package org.lumen.projector.game;
 
 import android.content.Context;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -16,6 +15,7 @@ import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.GamePictureFreePrefs;
 import org.lumen.projector.panel.ProjectorMenu;
+import org.lumen.projector.power.ScreenState;
 import org.lumen.system.FirstSetup;
 
 import java.util.function.IntConsumer;
@@ -57,8 +57,7 @@ public final class Mt9681Game {
         final GameKeep keep = new GameKeep(writes, h -> "held levels: " + levels((GameGmpf) h), h -> "original frame: " + frame(h));
         final GameThread thread = new GameThread();
         final GamePrefs prefs = new GamePrefs(app, false);
-        final PowerManager pm = app.getSystemService(PowerManager.class);
-        final GameHold hold = new GameHold(writes.lane(), thread, prefs, new Consoles(app, keep), pm == null || pm.isInteractive());
+        final GameHold hold = new GameHold(writes.lane(), thread, prefs, new Consoles(app, keep), !ScreenState.now(app).isOff());
         final GameSession session = new GameSession(writes.lane(), thread, new GameSession.Host() {
             @Override public GamePeer peer(int port) { return GamePeers.behind(app, port); }
 

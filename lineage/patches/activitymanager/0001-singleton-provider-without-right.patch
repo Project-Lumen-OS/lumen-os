@@ -1,0 +1,58 @@
+Lumen OS: a content provider that an app may not have for all users no longer takes the system down.
+
+A provider with android:singleUser needs INTERACT_ACROSS_USERS. isSingleton throws a SecurityException without it, and
+two of its callers go through the providers of an app that is only starting or was running before the user was
+unlocked. In installEncryptionUnawareProviders the exception stopped system_server, once more at each start, and in
+generateApplicationProvidersLocked it stopped the app each time it started. It comes with Google Play services whose
+partition is not there: the update of them in /data is then an app without rights (13 problem reports, 12 units: HB,
+Z9X, RS20 and RS30 lines). Both skip such a provider now. It is not published, and whoever asks for it gets the
+SecurityException as before, so nobody gets a right by this. Every model.
+
+--- a/frameworks/base/services/core/java/com/android/server/am/ContentProviderHelper.java
++++ b/frameworks/base/services/core/java/com/android/server/am/ContentProviderHelper.java
+@@ -1250,6 +1250,13 @@
+         for (int i = 0; i < numProviders; i++) {
+             // NOTE: keep logic in sync with installEncryptionUnawareProviders
+             ProviderInfo cpi = providers.get(i);
++            if (isSingletonWithoutRight(cpi)) {
++                // Lumen OS: the app starts without this provider, it does not fail with it.
++                providers.remove(i);
++                numProviders--;
++                i--;
++                continue;
++            }
+             boolean singleton = mService.isSingleton(cpi.processName, cpi.applicationInfo,
+                     cpi.name, cpi.flags);
+             if (isSingletonOrSystemUserOnly(cpi) && app.userId != UserHandle.USER_SYSTEM) {
+@@ -1397,6 +1404,10 @@
+                             final IApplicationThread thread = app.getThread();
+                             if (pkgInfo != null && !ArrayUtils.isEmpty(pkgInfo.providers)) {
+                                 for (ProviderInfo pi : pkgInfo.providers) {
++                                    if (isSingletonWithoutRight(pi)) {
++                                        // Lumen OS: thrown here, it takes the system down
++                                        continue;
++                                    }
+                                     // NOTE: keep in sync with generateApplicationProvidersLocked
+                                     final boolean processMatch =
+                                             Objects.equals(pi.processName, app.processName)
+@@ -1991,6 +2002,20 @@
+     }
+ 
+     /**
++     * Lumen OS: whether an app that may not have one asks for a provider for all users (singleUser without
++     * INTERACT_ACROSS_USERS). isSingleton throws then, and logs which one it is. Nobody gets such a provider: who
++     * opens it still gets the SecurityException from getContentProvider.
++     */
++    private boolean isSingletonWithoutRight(ProviderInfo pi) {
++        try {
++            mService.isSingleton(pi.processName, pi.applicationInfo, pi.name, pi.flags);
++            return false;
++        } catch (SecurityException e) {
++            return true;
++        }
++    }
++
++    /**
+      * Returns true if Provider is either singleUser or systemUserOnly provider.
+      */
+     private boolean isSingletonOrSystemUserOnly(ProviderInfo pi) {

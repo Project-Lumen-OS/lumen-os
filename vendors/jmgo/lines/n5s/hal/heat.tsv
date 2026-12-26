@@ -1,0 +1,11 @@
+# The thermistors of the JMGO line n5s (org.lumen.jmgo.heat.HeatTable). Source: hippo of 1.1.52.6, assets/KD11CN/hippo_configs.xml, and assets/KD21CN has the same: SAR_IIO_DEVICE,
+# TEMPERATURE_L_D1_CHANNEL_MUX to L_D4 (the four laser modules) and TEMPERATURE_LENS_CHANNEL_MUX. Every row of the stock has the switch before the
+# converter at 0, so Lumen never sets it. The stock dims the light at 58 degrees on a laser and switches the projector off at 58.5.
+# Not here: the DMD, which the stock asks of the light engine itself, and the camera.
+converter	1c020a00.saradc
+# sensor	channel	kilohms at 25 degrees	B	kilohms before it
+laser1	2	10	3413	10
+laser2	3	10	3413	10
+laser3	4	10	3413	10
+laser4	5	10	3413	10
+lens	9	10	3435	10

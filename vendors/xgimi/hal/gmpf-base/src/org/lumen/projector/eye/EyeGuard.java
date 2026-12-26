@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
@@ -21,8 +20,13 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.eye.EyeRequest.Cover;
 import org.lumen.projector.panel.MenuController;
+import org.lumen.projector.power.ScreenState;
+import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.ui.Newest;
+
+import java.util.function.Consumer;
 
 /**
  * The eye protection of the gmpf families while the projector runs: the window over the picture when somebody is near the lens,
@@ -30,7 +34,7 @@ import org.lumen.projector.ui.OverlayHost;
  *
  * | event           | meaning                                         | window                               |
  * |-----------------|-------------------------------------------------|--------------------------------------|
- * | 500 until 601   | the vendor dims its light (Z9X, HB, Play 6)     | black, eats keys                     |
+ * | 500 until 601   | the vendor dims its light (Z9X, HB, Play 6, T10)| black, or grey for a camera; eats keys|
  * | 502 until 602   | the vendor wants a silhouette drawn (RS 20)     | the same, over the whole picture     |
  * | 503 until 603   | the vendor switched its light off (its other mode)| transparent, BACK restores         |
  * | 501             | statistics JSON                                 | none, but see EyeRequest             |
@@ -90,6 +94,7 @@ public final class EyeGuard {
     /** The switch as the vendor told it since the reader of its pipe was found dead, null: not told yet. */
     private static Boolean sOn;
     private static boolean sAsking;
+    private static final Newest SWITCH = new Newest();
     /** Masked (or 500) at screen-off and no 601 since: 148(true) at the next lamp-on. */
     private static volatile boolean sRestoreAtLampOn;
     private static long sLastBrightNotice = -BRIGHT_NOTICE_GAP_MS;
@@ -135,6 +140,7 @@ public final class EyeGuard {
                 else {
                     sOn = null;
                     sAsking = false;
+                    SWITCH.drop();
                 }
                 sRequest.look(reader, SystemProperties.get(EyeRequest.HEARD_PROP, ""), sOn);
                 apply("the reader is " + reader);
@@ -148,19 +154,12 @@ public final class EyeGuard {
     /** Nobody hears the vendor: is the eye protection on at all? A read that never goes into its pipe. */
     private static void askSwitch() {
         if (sOn != null || sAsking) return;
-        sAsking = Hal.run((g, g2) -> {
-            Boolean on = null;
-            try {
-                on = g.getEyeProtection();
-            } catch (Exception e) {
-                Log.w(TAG, "151 failed: " + e);
-            }
-            Boolean told = on;
-            Ui.main().post(() -> {
-                sAsking = false;
-                sOn = told;
-            });
+        sAsking = true;
+        Consumer<Boolean> told = SWITCH.only(on -> {                 // null: not read, or the vendor is away too. The next look asks again
+            sAsking = false;
+            sOn = on;
         });
+        Hal.query((g, g2) -> g.getEyeProtection(), told::accept);
     }
 
     /** True while the mask or the key layer is up. Main thread. */
@@ -214,7 +213,7 @@ public final class EyeGuard {
 
     private static void pictureOff(String why) {
         try {
-            if (sShown == Cover.LIGHT_DOWN) sRestoreAtLampOn = true;
+            if (sShown.lightDown()) sRestoreAtLampOn = true;
             sRequest.pictureOff();
             hide(why);
         } catch (Throwable t) {
@@ -222,14 +221,9 @@ public final class EyeGuard {
         }
     }
 
+    /** Somebody may see the picture; a screen that cannot be read counts, or the mask would be missing for eyes near the lens. */
     private static boolean interactive() {
-        if (org.lumen.projector.power.StandbyState.isActive()) return false;
-        try {
-            PowerManager pm = sApp.getSystemService(PowerManager.class);
-            return pm == null || pm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
+        return !StandbyState.isActive() && !ScreenState.now(sApp).isOff();
     }
 
     /**
@@ -243,7 +237,7 @@ public final class EyeGuard {
             try {
                 if (!sRestoreAtLampOn) return;
                 sRestoreAtLampOn = false;
-                if (sShown == Cover.LIGHT_DOWN) {
+                if (sShown.lightDown()) {
                     Log.i(TAG, "lamp on: a new mask is up, no 148 (Back restores)");
                     return;
                 }
@@ -298,7 +292,7 @@ public final class EyeGuard {
         sShown = what;
         KEYS.reset();
         v.requestFocus();
-        Family.eyeWatchdog(what == Cover.LIGHT_DOWN);
+        Family.eyeWatchdog(what.lightDown());
     }
 
     private static void remove(View v) {
@@ -322,7 +316,7 @@ public final class EyeGuard {
      * 152(false) after it and shows "turned off". Main thread.
      */
     private static void restoreByUser(String why, final boolean turnOff) {
-        final boolean light = sShown == Cover.LIGHT_DOWN || sShown == Cover.LIGHT_OFF;
+        final boolean light = sShown.lightDown() || sShown == Cover.LIGHT_OFF;
         sRequest.takeBack();
         hide(why);
         if (!light && !turnOff) return;
@@ -420,7 +414,7 @@ public final class EyeGuard {
             setDefaultFocusHighlightEnabled(false);
             boolean unheard = what == Cover.UNHEARD;                  // the switch cannot be written then
             addView(new EyeMaskView(c, c.getText(R.string.eye_mask_title), c.getText(unheard ? R.string.eye_unavailable : R.string.lumen_eye_person),
-                    unheard ? c.getText(R.string.eye_mask_hint) : hint(c)));
+                    unheard ? c.getText(R.string.eye_mask_hint) : hint(c), what == Cover.LIGHT_DOWN_SEEN));
         }
 
         @Override public boolean dispatchKeyEvent(KeyEvent e) {

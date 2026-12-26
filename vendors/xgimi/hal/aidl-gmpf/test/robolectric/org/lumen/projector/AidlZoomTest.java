@@ -16,6 +16,9 @@ import org.junit.Test;
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.GmpfHash;
 import org.lumen.hal.HashRule;
+import org.lumen.menu.ProjectorFeatures.LensSteps;
+import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.menu.ResultKind;
 import org.lumen.projector.panel.GmpfZoom;
 import org.lumen.projector.ui.OverlayHost;
 import org.robolectric.annotation.Config;
@@ -39,6 +42,7 @@ public final class AidlZoomTest extends GmpfSession {
         run(1_000);
         assertThat(hal.isHandshakeDone()).isTrue();
         Vendor.ANSWERS.put("Display 63", 1);
+        Vendor.ANSWERS.put("Display 24", 1);
         Vendor.STRUCTS.put("Display 97", new int[] {0, 12, 0, 36});
         Vendor.STRUCTS.put("Display 98", step);
         Vendor.STRUCTS.put("Display 190", limit);
@@ -67,13 +71,31 @@ public final class AidlZoomTest extends GmpfSession {
         boot();
         GmpfZoom.open(app, null);
         settle();
-        assertThat(order()).containsExactly("Display 185(1, 2)", "Display 93(0)", "Display 97()", "Display 63(12, 10)", "Display 63(11, 10)", "Display 63(13, 10)",
+        assertThat(order()).containsExactly("Display 77()", "Display 24()", "Display 185(1, 2)", "Display 93(0)", "Display 97()", "Display 63(12, 10)", "Display 63(11, 10)", "Display 63(13, 10)",
                 "Display 98()", "Display 98()", "Display 190()").inOrder();
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         assertThat(order()).containsExactly("Display 98()", "Display 190()", "Display 95(10)", "Display 98()", "Display 190()").inOrder();
         press(KeyEvent.KEYCODE_BACK);
         run(1_000);
         assertThat(order().subList(0, 3)).containsExactly("Display 98()", "Display 94(0)", "Display 185(0, 2)").inOrder();
+    }
+
+    /** The list of the stock: no zoom and shift in 3D (and none in a game at top speed). */
+    @Test public void aPictureIn3dKeepsItShutAlsoForTheNetwork() throws Exception {
+        boot();
+        Vendor.ANSWERS.put("Display 24", 2);
+        GmpfZoom.open(app, null);
+        settle();
+        run(1_000);
+        assertThat(order()).containsExactly("Display 77()", "Display 24()").inOrder();
+        assertThat(OverlayHost.get(app).current()).isNull();
+        Result[] got = {null};
+        Thread caller = new Thread(() -> got[0] = GmpfZoom.step(app, LensSteps.SMALLER, 1));
+        caller.start();
+        while (caller.isAlive()) settle();
+        assertThat(got[0].kind).isEqualTo(ResultKind.REFUSED);
+        assertThat(got[0].reason).isEqualTo("lumen_m_original_3d");
+        assertThat(order()).containsExactly("Display 77()", "Display 24()").inOrder();
     }
 
     /** One unit counted a place that its lens does not reach. Its stock dial shows that place all the same; ours is as long as the lens. */

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+@file:Suppress("UNCHECKED_CAST")
+
 package org.lumen.ci
 
 import java.nio.file.Files
@@ -31,7 +33,9 @@ fun main() {
     check(listOf("g0058", "g0092").none(reg.betaCandidates(Request.ALL, "")::contains))
     done += "beta-candidates"
     val workflows = Path.of("../.github/workflows")
-    checkWorkflow(Files.readString(workflows.resolve("check.yml")))
+    val texts = listOf("check.yml", "thorough.yml").map { Files.readString(workflows.resolve(it)) }
+    checkWorkflow(texts[0])
+    thoroughWorkflow(texts[1], texts[0])
     pinnedActions(workflows)
     done += "form"
     sourceCases()
@@ -46,10 +50,9 @@ fun main() {
 
 /**
  * check.yml asks what a pull request is asked and nothing else. It takes no word from whoever starts it, has no secret, may write nothing and runs on machines of
- * GitHub alone. Only main writes a cache and only a pull request reads one: whatever its code leaves there would come back into a build of main, and an answer that is
- * kept is none for main. A merge waits for the checks [WANTED] by their names, and the last of them answers for every row.
+ * GitHub alone. Only main writes a cache: whatever the code of a pull request left there would come back into a build of main. A pull request leaves out what its change does not touch, main nothing.
+ * A merge waits for the checks [WANTED] by their names, and the last of them answers for every row.
  */
-@Suppress("UNCHECKED_CAST")
 private fun checkWorkflow(text: String) {
     val code = text.lines().filterNot { it.trim().startsWith("#") }.joinToString("\n")
     check("\"on\":\n  pull_request:\n  push:\n    branches: [main]\n" in code && "\npermissions:\n  contents: read\njobs:\n" in code) { "check.yml has another trigger or another permission" }
@@ -57,8 +60,8 @@ private fun checkWorkflow(text: String) {
     check("\nconcurrency:\n  group: check-\${{ github.event_name == 'pull_request' && github.ref || github.sha }}\n  cancel-in-progress: \${{ github.event_name == 'pull_request' }}\n" in code) { "a commit of main could lose its run" }
     // A word of the form is inputs.<name>. The file 'inputs.lock' is none.
     check(listOf("secrets", ": write", "pull_request_target", "self-hosted", "workflow_run").none(code::contains) && !Regex("(?<!')\\binputs\\.").containsMatchIn(code)) { "check.yml takes a value from outside or asks for more than it needs" }
-    val jobs = Yaml.read("jobs:\n" + code.substringAfter("\njobs:\n"))["jobs"] as Map<String, Map<String, Any>>
-    check(jobs.keys == setOf("work", WANTED.last())) { "check.yml has the jobs ${jobs.keys}" }
+    val jobs = jobs(text)
+    check(jobs.keys == setOf("work", "store-modules", WANTED.last())) { "check.yml has the jobs ${jobs.keys}" }
     check(jobs.values.all { "${it["runs-on"]}".matches(Regex("ubuntu-\\d\\d\\.04")) }) { "check.yml runs on ${jobs.values.map { it["runs-on"] }}" }
     val work = jobs.getValue("work")
     val steps = work["steps"] as List<Map<String, Any>>
@@ -66,12 +69,12 @@ private fun checkWorkflow(text: String) {
     fun path(step: Map<String, Any>) = "${(step["with"] as Map<String, Any>)["path"]}"
     check(uses("actions/cache/save").let { saves -> saves.size == 2 && saves.all { "${it["if"]}".startsWith("github.event_name != 'pull_request' && github.ref == 'refs/heads/main'") } }) { "a pull request could write a cache" }
     check(uses("actions/cache").isEmpty()) { "actions/cache writes at the end of a job whoever started it" }
-    check(uses("actions/cache/restore").filter { "build-cache" in path(it) }.let { it.size == 1 && it.single()["if"] == "github.event_name == 'pull_request'" }) { "main could take an answer from a cache" }
+    // The question about the modules of the Store is for a change that is not merged yet. It starts the same wrapper.
+    check(jobs.getValue("store-modules")["if"] == "github.event_name == 'pull_request'" && wrapper(jobs.getValue("store-modules")) == wrapper(work)) { "the modules of the Store are asked in another way" }
     val build = steps.single { "./gradlew" in "${it["run"]}" }
-    check((build["env"] as Map<String, Any>)["ANEW"] == "\${{ github.event_name != 'pull_request' && '--rerun-tasks' || '' }}" && " \$ANEW \$TASKS\n" in "${build["run"]}" && "if" !in build) { "main could take an answer that is kept" }
-    val rows = ((work["strategy"] as Map<String, Any>)["matrix"] as Map<String, Any>)["include"] as List<Map<String, String>>
-    val asked = rows.associate { it.getValue("job") to it.getValue("tasks") }
-    check(work["name"] == "\${{ matrix.job }}" && "if" !in work && asked.size == rows.size && asked == ASKED) { "check.yml asks for $asked" }
+    check((build["env"] as Map<String, Any>)["SINCE"] == "\${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}" && " \"-Psince=\$SINCE\" \$TASKS\n" in "${build["run"]}" && "if" !in build) { "main could leave something out" }
+    val asked = rows(work)
+    check(asked == ASKED) { "check.yml asks for $asked" }
     // Without always() GitHub leaves it out when one of the rows is red, and takes that for a good answer.
     val gate = jobs.getValue(WANTED.last())
     val word = (gate["steps"] as List<Map<String, Any>>).single()
@@ -79,15 +82,40 @@ private fun checkWorkflow(text: String) {
         asked.keys.containsAll(WANTED.dropLast(1))) { "the job ${WANTED.last()} of check.yml does not answer for all rows" }
 }
 
+/** thorough.yml asks everything anew that check.yml asks, and the mutants and planted faults: without a cache of answers, for commits of main alone, and as harmless as the other one. */
+private fun thoroughWorkflow(text: String, check: String) {
+    val code = text.lines().filterNot { it.trim().startsWith("#") }.joinToString("\n")
+    check("\npermissions:\n  contents: read\njobs:\n" in code && listOf("secrets", ": write", "pull_request", "push:", "self-hosted", "workflow_run", "actions/cache", "-Psince").none(code::contains)) { "thorough.yml takes a kept answer, leaves something out, or asks for more than it needs" }
+    check("run-name: thorough \${{ inputs.revision || github.sha }}\n" in code) { "checked.sh finds a run by this title" }
+    val work = jobs(text).also { all -> check(all.keys == setOf("work")) { "thorough.yml has the jobs ${all.keys}" } }.getValue("work")
+    val asked = rows(work)
+    check(asked == ASKED + ANEW) { "thorough.yml asks for $asked" }
+    check(wrapper(work) == wrapper(jobs(check).getValue("work"))) { "thorough.yml starts another wrapper" }
+    val steps = work["steps"] as List<Map<String, Any>>
+    check(steps.none { "\${{" in "${it["run"]}" } && " --no-build-cache " in "${steps.single { "./gradlew" in "${it["run"]}" }["run"]}" && "test \"\$GITHUB_REF\" = refs/heads/main" in "${steps.first()["run"]}") { "thorough.yml runs a word of its form, or takes a kept answer" }
+}
+
+private fun jobs(text: String) = Yaml.read(text)["jobs"] as Map<String, Map<String, Any>>
+private fun wrapper(job: Map<String, Any>) = (job["steps"] as List<Map<String, Any>>).single { it["name"] == "The wrapper is the known one" }
+/** The rows of the matrix of [work]: what each asks, by its name. */
+private fun rows(work: Map<String, Any>): Map<String, String> {
+    val rows = ((work["strategy"] as Map<String, Any>)["matrix"] as Map<String, Any>)["include"] as List<Map<String, String>>
+    check(work["name"] == "\${{ matrix.job }}" && "if" !in work && rows.map { it["job"] }.toSet().size == rows.size) { "a row has no name of its own, or is left out" }
+    return rows.associate { it.getValue("job") to it.getValue("tasks") }
+}
+
 private val WANTED = listOf("tree", "images", "host-tests")
-/** What each row asks. The halves of the mutants are the whole, and a test that does not run is an error. */
-private val ASKED = mapOf("tree" to "guards", "images" to ":image-plan:ciFast", "modules" to "--continue -PtestsComplete=true moduleTests", "mutants-1" to "--continue -Pshard=1/2 mutants", "mutants-2" to "--continue -Pshard=2/2 mutants",
-    "apps" to "--continue fetchInputs -Pinputs=framework-headers apps")
+/** What each row asks. All parts of the modules are there, and a test that does not run is an error. */
+private val ASKED = mapOf("tree" to "guards", "images" to ":image-plan:ciFast", "apps" to "--continue -Pinputs=framework-headers packages") +
+    (1..PARTS).associate { "modules-$it" to "--continue -PtestsComplete=true -Pshard=$it/$PARTS moduleTests" }
+/** What only thorough.yml asks beside it. */
+private val ANEW = (1..PARTS).associate { "mutants-$it" to "--continue -Pshard=$it/$PARTS mutants" } + ("faults" to ":shell-testkit:plantedFaults")
+private const val PARTS = 3
 
 /** Every action of every workflow by its full commit, because a tag can be moved. */
 private fun pinnedActions(place: Path) {
     val files = Files.list(place).use { it.toList() }.sorted()
-    check(files.map { "${it.fileName}" } == listOf("check.yml", "image.yml", "release.yml", "stage.yml")) { "other workflows than check, image, release and stage: $files" }
+    check(files.map { "${it.fileName}" } == listOf("check.yml", "image.yml", "release.yml", "stage.yml", "thorough.yml")) { "other workflows than check, image, release, stage and thorough: $files" }
     for (file in files) for (used in Regex("uses: +(\\S+)").findAll(Files.readString(file)).map { it.groupValues[1] })
         check(used.matches(Regex("actions/[a-z-]+(/[a-z]+)?@[0-9a-f]{40}"))) { "${file.fileName} calls $used, which is not an action of GitHub with its full commit" }
 }

@@ -74,6 +74,7 @@ final class PingTest {
         eq("beta", "beta", Ping.channel("1.0.10-beta9"));
         eq("rc", "beta", Ping.channel("1.0.11-rc2"));
         eq("model prefix beta", "beta", Ping.channel("x50max-1.0.10-beta3"));
+        eq("trial", "beta", Ping.channel("1.0.10-trial1"));
         eq("final", "stable", Ping.channel("1.0.10"));
         eq("prefix final", "stable", Ping.channel("rs30-1.0.10"));
         eq("test build", "stable", Ping.channel("play6-t40"));

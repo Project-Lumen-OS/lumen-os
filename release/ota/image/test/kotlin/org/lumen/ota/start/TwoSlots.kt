@@ -81,7 +81,7 @@ class TwoSlots(val family: Family) : AutoCloseable {
         for (folder in listOf("/metadata/ota", "/metadata/lumen_ota", "/data/system", "/system/bin")) unit.folder(folder)
         unit.write("/proc/uptime", "12.34 5.67\n")
         unit.write(CONF, family.settings)
-        Tree.file("$IMAGE/lumen_ota.sh").copyTo(unit.write("$LUMEN/lumen_ota.sh", ""), overwrite = true)
+        layGate(unit)
         if (family.bootctl) installBootctl()
         unit.standIn("update_verifier").copyTo(unit.file("/system/bin/update_verifier"))
         for (name in listOf("boot_a", "boot_b", "vbmeta_a", "vbmeta_b", "misc", "super")) unit.write("$BLOCK/$name", name)
@@ -223,6 +223,9 @@ class TwoSlots(val family: Family) : AutoCloseable {
 
     companion object {
         const val IMAGE = "release/ota/image"
+        /** The gate and its parts, in their place in the image. */
+        val GATE = listOf("lumen_ota", "lumen_ota_hal", "lumen_ota_escape", "lumen_ota_finish")
+        fun layGate(unit: Projector) = GATE.forEach { Tree.file("$IMAGE/$it.sh").copyTo(unit.write("$LUMEN/$it.sh", ""), overwrite = true) }
         const val LUMEN = "/system/etc/lumen"
         const val CONF = "$LUMEN/ota_gate.conf"
         const val BLOCK = "/dev/block/by-name"

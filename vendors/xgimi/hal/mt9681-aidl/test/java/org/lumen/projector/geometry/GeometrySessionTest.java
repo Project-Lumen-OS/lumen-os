@@ -144,11 +144,11 @@ public final class GeometrySessionTest {
         for (int option = 0; option <= 4; option++) {
             boolean top = option == 2 || option == 3;
             speed = option;
-            for (int mode : new int[] {9, GeometryHal.PICTURE_GAME}) {
+            for (int mode : new int[] {9, GeometryLimit.PICTURE_GAME}) {
                 picture = mode;
                 for (int[] state : new int[][] {{RUNS, 0, option}, {IDLE, 0, option}, null}) {
                     game = state;
-                    boolean plays = mode == GeometryHal.PICTURE_GAME || state != null && state[0] == RUNS;
+                    boolean plays = mode == GeometryLimit.PICTURE_GAME || state != null && state[0] == RUNS;
                     assertWithMessage(option + " " + mode + " " + Arrays.toString(state)).that(GeometrySession.gameFast(vendor)).isEqualTo(top && plays);
                 }
             }

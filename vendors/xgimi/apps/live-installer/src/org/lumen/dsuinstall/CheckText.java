@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The check report on screen in plain words (2026-11-13: no engine words in front of people). The engine writes
@@ -113,6 +115,22 @@ final class CheckText {
         String k = KEYS.get(level + ":" + id);
         if (k != null) return k;
         return "1".equals(level) ? OTHER_WARN : OTHER;
+    }
+
+    /** Behind a refusal for want of space: what is needed and what is there. {@link #room} finds it again for the screen. */
+    static String needs(long bytes, long free) { return "; needs " + mib(bytes) + " MiB, " + (Math.max(free, 0) >> 20) + " MiB free"; }
+
+    /** The end of a refusal for want of space that the same install without Google services does not have. */
+    static final String WITHOUT_GOOGLE = "; it fits without Google services";
+
+    private static final Pattern NEEDS = Pattern.compile("; needs (\\d+) MiB, (\\d+) MiB free");
+
+    private static long mib(long bytes) { return (bytes + (1 << 20) - 1) >> 20; }
+
+    /** The two numbers of {@link #needs} in a line of the report, for the text chk_need; null when it has none. */
+    static String[] room(String text) {
+        Matcher m = NEEDS.matcher(text);
+        return m.find() ? new String[] {m.group(1), m.group(2)} : null;
     }
 
     /** A failed check in plain words: chk_ID of the strings, the Google ones by their cause. */

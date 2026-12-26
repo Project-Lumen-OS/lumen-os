@@ -56,6 +56,9 @@ public final class Preflight {
      * 1.0.10-beta20) never shows the firmware or channel text. Only a newer release has its requirements checked.
      */
     public static Block applicable(UpdateManifest m) {
+        // the stick with the build that runs already: a trial is offered with the number of the version that it tries,
+        // which is above its own (docs/RELEASE.md)
+        if (!m.buildId.isEmpty() && m.buildId.equals(Ota.buildId())) return new Block("uptodate", "");
         return applicable(m.schema, m.device, m.channel, m.vendorIncremental, m.versionCode, m.minVersionCode);
     }
 

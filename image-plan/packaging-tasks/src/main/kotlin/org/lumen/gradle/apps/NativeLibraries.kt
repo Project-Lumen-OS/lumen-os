@@ -7,9 +7,9 @@ import java.nio.ByteOrder.LITTLE_ENDIAN
 import javax.inject.Inject
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileTree
-import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.CacheableTask
@@ -22,10 +22,13 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
+import org.lumen.gradle.inputs.AndroidSdk
+import org.lumen.gradle.inputs.InputStore
 
 /**
- * The code of an app for the processors of the projectors, by its own program `build_native.sh`. It takes the sources of others out of submodules and is
- * compiled by the NDK, so a clone without the submodules and a computer without the NDK can build everything but this. Leaves `<abi>/<name>.so`.
+ * The code of an app for the processors of the projectors, by its own program `build_native.sh`, which is a part of its source: whoever has the sources of others and the
+ * NDK can start it without this build. The sources come out of `inputs.lock`, and where the NDK of `android-sdk.lock` is missing, this task brings it, but only if
+ * it has something to compile. Leaves `<abi>/<name>.so`.
  */
 @CacheableTask
 abstract class NativeLibraries : DefaultTask() {
@@ -37,30 +40,33 @@ abstract class NativeLibraries : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories
     val sources: Provider<FileTree> get() = jni.map { it.asFileTree }
 
-    /** The directory of the submodules, and what is taken from each: `boringssl/crypto`. */
-    @get:Internal abstract val submodules: DirectoryProperty
-    @get:Input abstract val parts: ListProperty<String>
-    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories
-    val others: Provider<FileTree> get() = submodules.zip(parts) { root, names -> root.asFileTree.matching { files -> files.include(names.map { "$it/**" }) } }
-
-    @get:Internal abstract val ndk: DirectoryProperty
+    /** The directories with the sources of others. They lie beside each other, under the names that build_native.sh knows. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories abstract val others: ConfigurableFileCollection
 
     /** The version of android-sdk.lock. The archive of the NDK is checked when it is unpacked, so its version stands for all of it here. */
     @get:Input abstract val revision: Property<String>
+
+    /** The checkout, the SDK of this computer, what the build keeps between its runs, -PandroidNdk, -PlumenInputs, --offline and -PacceptAndroidSdkLicence. */
+    @get:Internal abstract val root: Property<File>
+    @get:Internal abstract val sdk: Property<File>
+    @get:Internal abstract val cache: Property<File>
+    @get:Internal abstract val ndk: Property<File>
+    @get:Internal abstract val offer: Property<File>
+    @get:Internal abstract val offline: Property<Boolean>
+    @get:Internal abstract val licence: Property<String>
     @get:Internal abstract val jobs: Property<Int>
     @get:OutputDirectory abstract val destination: DirectoryProperty
 
     @TaskAction
     fun build() {
         val out = destination.get().asFile.fresh()
-        val lacks = missing()
-        if (lacks.isNotEmpty()) throw GradleException("${app.get()} cannot be built here:\n" + lacks.joinToString("\n") { "  $it" })
+        val compiler = compiler()
         val work = temporaryDir.fresh()
         try {
             processes.exec {
                 it.commandLine("sh", jni.get().file("build_native.sh").asFile)
-                it.environment("ANDROID_NDK", ndk.get().asFile)
-                it.environment("THIRD_PARTY", submodules.get().asFile)
+                it.environment("ANDROID_NDK", compiler)
+                it.environment("THIRD_PARTY", others.files.map { directory -> directory.parentFile }.distinct().single())
                 it.environment("OUT", out)
                 it.environment("WORK", work)
                 it.environment("JOBS", jobs.get())
@@ -68,6 +74,7 @@ abstract class NativeLibraries : DefaultTask() {
             val made = out.sorted()
             val faults = made.mapNotNull { (name, file) -> NativeLibrary.fault(name, file.readBytes())?.let { why -> "$name: $why" } } + NativeLibrary.incomplete(made.map { it.first })
             if (faults.isNotEmpty()) throw GradleException("${app.get()}: ${faults.joinToString("; ")}")
+            for ((name, file) in made) logger.lifecycle("NATIVE ${InputStore.sha256(file)} $name")
         } catch (failure: Exception) {
             out.erase()
             throw failure
@@ -76,16 +83,16 @@ abstract class NativeLibraries : DefaultTask() {
         }
     }
 
-    /** Everything that is not there, and not only the first thing. */
-    private fun missing(): List<String> {
-        val root = submodules.get().asFile
-        val empty = parts.get().map { it.substringBefore('/') }.distinct().filter { name -> parts.get().any { it.startsWith("$name/") && !root.resolve(it).isDirectory } }
-        val place = ndk.get().asFile
-        val found = place.resolve("source.properties").takeIf(File::isFile)?.readLines()?.firstOrNull { it.startsWith("Pkg.Revision") }?.substringAfter('=')?.trim()
-        return listOfNotNull(
-            if (empty.isEmpty()) null else "the submodules ${empty.joinToString(", ")} are empty. This brings them: git submodule update --init --depth 1 " + empty.joinToString(" ") { "${root.parentFile.name}/${root.name}/$it" },
-            if (found == revision.get()) null else (if (found == null) "there is no NDK in $place" else "the NDK in $place is $found") + ". It takes ${revision.get()}, the one of android-sdk.lock: " +
-                "./gradlew sdk -PwithNdk=true fetches it, and -PandroidNdk=<directory> names another place")
+    /** The NDK of android-sdk.lock on this computer. */
+    private fun compiler(): File {
+        val (parts, own) = AndroidSdk(root.get()) to AndroidSdk.own(cache.get())
+        val place = AndroidSdk.ndkPlace(parts.ndk.version, ndk.orNull, sdk.get(), cache.get(), System::getenv)
+        val found = AndroidSdk.ndkVersion(place)
+        if (found == parts.ndk.version) return place.also { parts.ndkLacks(it).let { lacks -> if (lacks.isNotEmpty()) throw GradleException("the NDK in $place is not the one of android-tools.lock: ${lacks.joinToString(", ")}") } }
+        if (ndk.isPresent || found != null) throw GradleException("${app.get()} takes the NDK ${parts.ndk.version} of android-sdk.lock, and ${if (found == null) "there is none in $place" else "the one in $place is $found"}")
+        val store = InputStore(File(cache.get(), "inputs"), offer.orNull, offline.get()) { logger.lifecycle(it) }
+        parts.bring(listOf(parts.ndk), own, licence.orNull, store, "sdk -PwithNdk=true", listOf(sdk.get(), own)) { logger.lifecycle(it) }
+        return place
     }
 }
 

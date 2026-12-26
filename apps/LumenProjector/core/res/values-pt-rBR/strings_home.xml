@@ -6,4 +6,5 @@
     <string name="launcher_confirm_lumen">O Lumen Home será ativado e a tela inicial clássica desativada. É possível voltar aqui a qualquer momento.</string>
     <string name="launcher_switch_failed">Não foi possível trocar a tela inicial</string>
     <string name="search_unavailable">A pesquisa não está disponível</string>
+    <string name="toast_app_not_started">O app não foi iniciado</string>
 </resources>

@@ -54,7 +54,7 @@ public final class SleepTimer {
         // an app before this one wrote no boot: its timer counts only when this process started long after the boot
         boolean ours = boot != null ? !boot.isEmpty() && boot.equals(BootMark.bootId())
                 : left > 0 && "1".equals(SystemProperties.get("sys.boot_completed", ""));
-        if (!ours || left > minutes * 60_000L || !PowerActions.interactive(sApp)) {
+        if (!ours || left > minutes * 60_000L || ScreenState.now(sApp).isOff()) {
             forget();
             return;
         }
@@ -121,7 +121,7 @@ public final class SleepTimer {
     }
 
     private static void notice(TimerStyle.Notice n) {
-        if (!PowerActions.interactive(sApp)) return;
+        if (ScreenState.now(sApp).isOff()) return;
         PanelHost host = PowerActions.path().host(sApp);
         switch (n) {
             case ONE_MINUTE: SleepTimerNotice.oneMinute(sApp, host); return;
@@ -142,7 +142,7 @@ public final class SleepTimer {
      * the sleep, or a key, clears it.
      */
     private static void end() {
-        if (!PowerActions.interactive(sApp)) {
+        if (ScreenState.now(sApp).isOff()) {
             forget();
             return;
         }

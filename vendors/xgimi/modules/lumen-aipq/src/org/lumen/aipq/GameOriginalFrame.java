@@ -27,7 +27,7 @@ package org.lumen.aipq;
  * app's restart and the option going off. Plain Java; every call on the family's HAL thread except {@link #option},
  * {@link #on}, {@link #keeps}, {@link #owes} and {@link #busy}.
  */
-public final class GameOriginalFrame {
+public final class GameOriginalFrame extends LentValue {
     /** The option's key in the store: 1 on, anything else off. */
     public static final String OPTION = "original_frame_game";
     /** Per picture key ({@link #where}): the user's value outside game mode (1 the Original frame rate, 0 another). */
@@ -36,37 +36,12 @@ public final class GameOriginalFrame {
     static final String OWED = "original_frame_game.owed.", LEFT = "original_frame_game.left.";
     /** How many game pictures are owed their own value (no vendor read is needed while 0 and the option is off). */
     static final String DEBTS = "original_frame_game.debts";
-    private static final int ON = 1, NONE = Integer.MIN_VALUE;
-
-    private final PictureHold.Store store;
 
     /** The engine over the family's store (null: the option reads off and takes nothing). */
-    public GameOriginalFrame(PictureHold.Store store) { this.store = store; }
+    public GameOriginalFrame(PictureHold.Store store) { super(store, OPTION); }
 
     /** The picture key a value belongs to: the input on screen and the HDR type (the vendor's key adds the mode). */
     public static String where(int input, int hdrType) { return input + "." + hdrType; }
-
-    private int get(String key) {
-        try {
-            return store == null ? NONE : store.get(key, NONE);
-        } catch (RuntimeException e) {
-            return NONE;
-        }
-    }
-
-    private boolean put(String key, int v) {
-        try {
-            return store != null && store.put(key, v) && store.get(key, NONE) == v;
-        } catch (RuntimeException e) {
-            return false;
-        }
-    }
-
-    /** Whether the option is on (off when nothing is stored). */
-    public boolean on() { return get(OPTION) == ON; }
-
-    /** The option's row: stored and read back (false when the store did not take it). Off keeps what is owed. */
-    public boolean option(boolean on) { return put(OPTION, on ? ON : 0); }
 
     /** Whether the game mode of {@code where} keeps the user's Original frame rate (no vendor call). */
     public boolean keeps(String where) { return on() && get(USER + where) == ON; }
@@ -80,16 +55,6 @@ public final class GameOriginalFrame {
     private void forget(String where) {
         put(OWED + where, NONE);
         put(DEBTS, Math.max(0, get(DEBTS) - 1));
-    }
-
-    private interface Step { int run() throws Exception; }
-
-    private static int safely(Step s) {
-        try {
-            return s.run();
-        } catch (Exception e) {
-            return PictureHold.FAILED;
-        }
     }
 
     /**

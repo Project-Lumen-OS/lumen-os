@@ -2,7 +2,6 @@
 <!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
 <resources>
     <string name="panel_kst_game_mode">Turbo oyun modunda yamuk düzeltme kapalıdır</string>
-    <string name="panel_proj_confirm_flip">Görüntü ters çevrilecek. Devam edilsin mi?</string>
     <string name="panel_proj_confirm_ceiling">Tavan montajına geçilsin mi? Görüntü ters çevrilir. Tavanda bazı işlevler kullanılamaz.</string>
     <string name="panel_pm_performance_msg">Havalandırma deliklerinin kapalı olmadığından ve oda sıcaklığının 25 °C\'yi aşmadığından emin olun. Bu modu uzun süre kullanmayın.</string>
     <string name="panel_game_hdmi_only">Yalnızca bir HDMI girişi gösterilirken kullanılabilir</string>

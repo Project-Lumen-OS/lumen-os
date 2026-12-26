@@ -14,7 +14,7 @@ That is all on a computer that has the Android bases. The project does not give 
 | `-Pmodel` | one image. The names stand in [registry.toml](registry.toml) |
 | `-Pmodels=a,b` `-Pfamily=x50` `-Pbrand=xgimi` `-Pall` | several, for `images`. A family is a recipe, a line or a family of the registry. All words have to fit |
 | `-PbuildId=yyyyMMddHHmm` | the minute in UTC that the image shows as its build. Without it, it is that of the commit, so the same commit gives the same image |
-| `-PimageVersion=1.0.12` | the version of a release, see below. Without it the image is a checking build with the version 0.0.0 |
+| `-PimageVersion=1.0.12` | the version of a release, or of [a trial](../docs/RELEASE.md#a-trial), see below. Without it the image is a checking build with the version 0.0.0 |
 | `-PsignedFiles=<dir>` | what came back from the signing computer for the order of `signOrder`, see below. Without it the image is unsigned |
 | `-PlumenApps=<dir>` | finished packages with their `apps.tsv`, as `./gradlew apps` leaves them in `build/apps/packages`, instead of those that this build would make |
 | `-PlumenInputs=<dir>` | a directory with files of `inputs.lock`, for a computer without a network |
@@ -112,7 +112,7 @@ What comes back is `<model>/signed.tsv` with `lumen-signed 1`, `order <SHA-256 o
 The build itself writes the certificate of the model into `plat_mac_permissions.xml`, by which Android knows the packages of the platform. Every process behind that, from the stage to the check of the image, works out the signed tree again.
 `summary.tsv` says `signed` with the SHA-256 of both tables, `signed-by` with each certificate and `signed-file` with every path that has changed and its file before and after.
 
-A checking build with the version 0.0.0 can be signed in the same way, for the first trial on a projector.
+A checking build with the version 0.0.0 can be signed in the same way. One for a projector of ours has a version of its own, see [a trial](../docs/RELEASE.md#a-trial).
 
 `publishedList -PpublishedImage=<image> -PpublishedModel=<model>` writes down what the last published image has, and `publishedReport -PpublishedModel=<model> -PpublishedList=<model>.tsv` names every file, entry of a package and
 property that the new one lacks. Each of them needs a reason in `published/changes.tsv`, or in a table of your own of the same form with `-PpublishedDecisions=<file>`. The lists name the files of a base, so they stay outside of the repository.
@@ -136,7 +136,7 @@ It needs the Android SDK and `framework-headers.jar`, see [docs/ENVIRONMENT.md](
 | `code<key>` | the classes of an app. The Projectors of models with the same `projector` in `registry.toml` share theirs, and their resources, and differ only in their assets |
 | `package<key>` | the package: resources, assets and classes, aligned |
 | `gmsProps` | the [Google sign-in helper](../lineage/gmsprops/README.md) of the images for both processors, compared with its recorded SHA-256 |
-| `nativeAirPlay` | the library of LumenAirPlay for both processors, out of the submodules in `apps/third_party`, with the NDK r29 of `android-sdk.lock` |
+| `nativeAirPlay` | the library of LumenAirPlay for both processors, out of the rows `airplay-*` of `inputs.lock`, with the NDK r29 of `android-sdk.lock`. It brings the NDK if there is none |
 
 Nobody has to write down what is in a package. Its task holds it to its sources: every asset with its bytes and no other file, no signature, `classes.dex` and fonts uncompressed, SDK 34, a name and a version. An overlay has to be static and without classes. A Projector has to have the classes and resources that it shares. A file in the sources that would not get into the package is refused, and so are native libraries that the build has not made itself. The same sources give the same bytes in every directory and on every computer with the same JDK 21.
 
@@ -168,7 +168,7 @@ The same task refuses a list of global keys that Android would not read, a butto
 
 A new part needs nothing here, and neither does a new model. The task prints model, stock versions, base, image and the size of each optional part (of its sources, before anything is compiled), and writes them to `build/reports/isolation/images.tsv` and `parts.tsv`.
 
-LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it: the submodules with the four sources of others and `./gradlew sdk -PwithNdk=true` come first ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)), and a build without them says so. Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
+LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)). Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
 
 The tests of the modules read about recipes, menus and manifests what `./gradlew appReports` writes with the program behind `assembleApps`.
 
@@ -192,6 +192,9 @@ second time with the tools of that build, because Android keeps no list of owner
 | --- | --- |
 | `missing or unreviewed snapshot: registry.toml`, `PIN` in `matrixCheck` | the tables are not those in `Reviewed.kt`. Run `reviewedReport` |
 | `controlled inventory differs from reference, now ...` in `verifyTreeControls` | the one digest that `reviewedReport` does not write. Put the one that it says to `tree-controls` in `Reviewed.kt` |
+| `NEW is in preparation and has no image yet` in `image` | `[device] image` is `'none'`. `./gradlew :image-plan:modelGaps -Pmodel=NEW` says what the model lacks, see [ADD_A_MODEL.md](../docs/ADD_A_MODEL.md#a-model-in-preparation) |
+| `devices/NEW/stock.tsv: platform is ..., and [device] platform is ...` in `modelTables` | the family says another word than the stock of this model. Give the model a word of its own |
+| `core_permissions.tsv: no row family has a model with the vendor interface ...` in `modelTables` | the first model of a new interface. `apps/store/core_permissions.tsv` needs a row `family` with it, and the permissions of its Projector |
 | `NO_ROW` in `matrixCheck` | the table that it names has no row for this model. |
 | `registry.toml line N has ..., and the models say ...` in `modelTables` | somebody has changed a `model.toml` or a family and not the tables. Run it with `-PmodelTablesWrite=true` and read what has changed |
 | `[release] install: no line for CODE STOCK` | nobody has decided whether this stock may be installed for good. The line can say `refuse` |
@@ -214,7 +217,7 @@ second time with the tools of that build, because Android keeps no list of owner
 | `DUPLICATE models.tsv NEW word.NAME is that of g0125 too` | two models have the same name, certificate, update channel, property file or image name |
 | `not as in the public image` in `planCases`, `are not the flags of its public image` in `matrixCheck` | `flags` in `[image]` or the switches of the apps are those of no model with the same recipe |
 | `REVIEWED plans/NEW.tsv ...` | the tables give another plan than the reviewed one, or nobody has reviewed one. The message has the first line that differs as both have it. Run `layerReport`, look at the difference and copy the file |
-| `POLICY ...` in `matrixStage`, or a list that `imagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector needs a row in `policy/device_files.tsv` |
+| `POLICY ...` in `matrixStage`, or a list that `imagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector has a row in `policy/device_files.tsv`. `modelTables` writes it if the list is the word `ALLOWF` of the model, and the list of a recipe is written there by hand |
 | `questions.tsv line N: the recipe ... has to ask ...`, `asks ..., and questions.tsv does not know it ...` | a recipe has lost a question or has a new one, see [layer/FORMAT.md](layer/FORMAT.md#questionstsv) |
 | `LAYER_RULE` | the directory of a package has another mode, owner or label in the base than every package has it |
 | `ROW` in `matrixCheck` | the row in this line of `revisions.tsv` or `app-operations.tsv` cannot be read, is there twice or does not fit the others. Only the models that take it are left out. A build says the same as `revisions.tsv line N: ...` |

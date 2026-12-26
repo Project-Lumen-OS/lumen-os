@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">3Dは動画の再生中に使えます。先に動画を再生してください</string>
     <string name="panel_3d_not_now">現在3Dは使えません(HDR動画、ゲームモード、120 Hz)</string>
     <string name="toast_curtain_offer">映像がずれました：プロジェクター › 台形補正 › 「今すぐスクリーンに合わせる」</string>
-    <string name="power_sleep_summary">電源ボタン、スリープタイマー、無操作時間で光源が消え、プロジェクターはスリープします。電源ボタンを押すと数秒で、止めたところから再開します。</string>
     <string name="game_blocked_dv">Dolby Vision のコンテンツではゲームモードを使用できません</string>
     <string name="picture_reset_all_msg">映像モード、基本設定、プロ設定が初期値に戻ります。続けますか？</string>
     <string name="panel_ct_3">色温度 3</string>

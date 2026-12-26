@@ -4,6 +4,7 @@ package org.lumen.ci.imagerun
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
 import java.time.Duration
 import java.time.Instant
 import kotlin.system.exitProcess
@@ -14,13 +15,19 @@ import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Target
+import org.lumen.imageplan.approval.Asked
+import org.lumen.imageplan.approval.Button
+import org.lumen.imageplan.digest
+import org.lumen.imageplan.imageanswers.IMAGE_APART_MIB
 import org.lumen.models.Boundary
 
 private const val RESULTS = "imageresults-v1"
 private const val NOTHING = ":image-plan:imageNothing"
-/** What makes the parts that all images share, and what makes one image. Full names: Gradle searches `:apps` in the root alone. The case calls compares them with the tasks that there are. */
-internal val SHARED_CALL = listOf(":fetchInputs", ":image-plan:apps", ":image-plan:gmsProps")
-internal const val IMAGE_CALL = ":image-plan:image"
+/** What makes the parts that all images share and records them, and what makes the images of a job. Full names: Gradle searches `:apps` in the root alone. The case calls compares them with the tasks that there are. */
+internal val SHARED_CALL = listOf(":fetchInputs", ":image-plan:apps", ":image-plan:gmsProps", RECORD_CALL)
+private const val RECORD_CALL = ":image-plan:imageCommon"
+internal const val IMAGES_CALL = ":image-plan:images"
+internal const val RESULTS_CALL = ":image-plan:imageResults"
 /** Writes down which files of an image the computer with the keys has to sign. */
 internal const val ORDER_CALL = ":image-plan:signOrder"
 /** Where that task leaves its order, below image-plan. */
@@ -30,19 +37,25 @@ internal const val APPS = "build/apps/packages"
 
 /**
  * The jobs of .github/workflows/image.yml and stage.yml. A command has the name of its Gradle task. [module] is image-plan of this checkout, [work] the place for what the job
- * leaves, [env] what the runner and the workflow give. What an earlier job left is below LUMEN_IMAGE_HANDOVER.
+ * leaves, [env] what the runner and the workflow give. What an earlier job left is below LUMEN_IMAGE_HANDOVER. A stage of a release runs the programs of the one commit that the owner has put into the
+ * form of the private repository, and reads the tables of main in LUMEN_TABLES beside them: what a model may do today is no part of these programs.
  */
 internal class ImageJob(private val module: Path, private val work: Path, private val options: Map<String, String>, private val env: Map<String, String>,
-                        private val say: (String) -> Unit, /** The reviewed registry. A case may ask with another one. */
-                        private val reviewed: () -> Planner = { Planner.load(module.resolve("registry.toml")) }, private val host: () -> HostNow = { hostNow(module) }) {
+                        private val say: (String) -> Unit, /** Where the tables of the models are. */
+                        private val tables: Path = env["LUMEN_TABLES"]?.takeIf { it.isNotBlank() }?.let { Path.of(it).resolve("image-plan") } ?: module,
+                        /**
+                         * The reviewed registry. A case may ask with another one. The digests of the review are a part of the programs, so tables of another commit have others: `check` has held them to their own
+                         * review on main, and stage.yml asks for that before.
+                         */
+                        private val reviewed: () -> Planner = { tables.resolve("registry.toml").let { if (tables == module) Planner.load(it) else Planner.unreviewed(it) } }, private val host: () -> HostNow = { hostNow(module) }) {
     private val inputs by lazy { ImageInputs.of(env, { rules.planner.registry }, { rules.recipes }) }
     /** Only in a rehearsal with neutral files in the place of the checkout. */
     private val directory get() = inputs as? NeutralInputs
     private val state by lazy { HostState.of(env, inputs) }
     private val rules by lazy {
         val planner = reviewed()
-        Rules(planner, recipesOf(module.resolve("layer")), admittedModels(module.resolve("ci/stable-admitted.tsv"), planner.registry),
-            LiveStarts.load(module.resolve("registry.toml"), planner.registry))
+        Rules(planner, recipesOf(tables.resolve("layer")), admittedModels(tables.resolve("ci/stable-admitted.tsv"), planner.registry),
+            LiveStarts.load(tables.resolve("registry.toml"), planner.registry), waveOf(tables.resolveSibling(WAVE)))
     }
     private val run by lazy { Run.of(env) }
     private val handover by lazy { Path.of(env["LUMEN_IMAGE_HANDOVER"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_IMAGE_HANDOVER is not set")) }
@@ -55,10 +68,14 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     }
 
     private fun option(name: String) = options[name]?.takeIf { it.isNotBlank() } ?: refuse("-P$name is needed")
-    private val image by lazy { option("imageModel").let { model -> planned.plan.images.singleOrNull { it.model == model } ?: refuse("this image is not in the plan") } }
-    private val common by lazy { handover.resolve("common/common-${image.abi}.tsv") }
+    private fun image(model: String) = planned.plan.images.singleOrNull { it.model == model } ?: refuse("this image is not in the plan")
+    /** The images of this job, one row of [ImagePlan.batches]. */
+    private val batch by lazy { option("imageModels").split(' ', ',').map(::image) }
+    private fun commonOf(image: PlannedImage): Path = handover.resolve("common/common-${image.abi}.tsv")
     private val accepted by lazy { handover.resolve("accepted/accepted.tsv") }
-    private val holder by lazy { "${run.id}.${image.model}" }
+    private val holder by lazy { "${run.id}.${option("imageBatch")}" }
+    /** The results of this job, one folder image-<model> for each. */
+    private val results: Path get() = work.resolve("images")
     /** There is one job for what all images of a start share. */
     private val sharedHolder by lazy { "${run.id}.shared" }
     private val runner by lazy {
@@ -76,23 +93,21 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         "imageNothing" -> say("IMAGE NOTHING to do in this step")
         "imageInputs" -> inputs()
         "imageStandIn" -> standIn()
-        "imageResult" -> result()
+        "imageResult" -> image(option("imageModel")).let { result(it, Path.of(option("imageShop")), option("imageBegan").toLong()) }
         "imageRoomBack" -> {
             // The checkout stays on the runner until its next job. Its trees and archives must not, they are most of the space.
             for (large in listOf("images", "tmp", ORDER.removePrefix("build/"))) LocalRunner.wipe(module.resolve("build").resolve(large))
+            host().tmpfs?.let { LocalRunner.wipe(shopIn(it)) }
             HostRoom(PoolPlanner(rules.planner), state, runner).giveBack(holder)
-            say("IMAGE ROOM given back")
+            say("IMAGE ROOM given back after ${taskCounts(env["LUMEN_TASK_COUNTS"])}")
         }
         "imageSharedBack" -> {
             HostRoom(PoolPlanner(rules.planner), state, runner).giveBack(sharedHolder)
             say("IMAGE ROOM of the shared part given back")
         }
         "imageCheck" -> check()
-        "imageStage" -> told(env["LUMEN_STAGE"].orEmpty().takeIf { it in Approval.STAGES } ?: "stage") { stage() }
-        "imageStageBack" -> {
-            Approval(env).back(stageName(), state)
-            say("IMAGE APPROVAL of ${stageName()} given back")
-        }
+        "imageStage" -> told(env["LUMEN_STAGE"].orEmpty().takeIf { it in Button.STAGES } ?: "stage") { stage() }
+        "imageStageBack" -> stageBack()
         else -> refuse("no such job")
     }
 
@@ -120,6 +135,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         // Which images an earlier run has left open is known only there. Any model stands for them, so that the other fields are asked.
         val raw = env["LUMEN_IMAGE_FORM"] ?: refuse("no form in LUMEN_IMAGE_FORM")
         val form = ImageForm.read(raw, registry) { registry.profiles.keys.take(1) }
+        need(form.approval == null, "approval is no field of a button")
         val rows = if (form.repeat != null) emptyList() else form.declared(registry)
         Files.createDirectories(work)
         val commit = env["LUMEN_COMMIT"]?.takeIf { it.matches(Regex("[0-9a-f]{40}")) } ?: refuse("LUMEN_COMMIT is not the full commit that is asked for")
@@ -177,76 +193,112 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     /** The calls that make what all images share. A rehearsal with neutral files has it already. */
     private fun shared() {
         val images = planned.plan.images
-        room(sharedHolder, images.first().model, "what ${images.size} images share", SHARED_DEMAND)
+        room(sharedHolder, images.first().model, "what ${images.size} images share", listOf(SHARED_DEMAND))
         Files.createDirectories(work)
-        Files.write(work.resolve("shared.args"), if (directory == null) SHARED_CALL else listOf(NOTHING))
+        Files.write(work.resolve("shared.args"), if (directory == null) SHARED_CALL else listOf(NOTHING, RECORD_CALL))
         say("IMAGE SHARED images=${images.size}")
     }
 
     /** Where `apps` leaves the packages, or the neutral ones of a rehearsal. */
     private val packages: Path get() = directory?.packages ?: module.resolve(APPS)
 
-    /** Waits for room on this host, at most -PimageRoomMinutes. */
-    private fun room(holder: String, model: String, what: String, demand: Demand) {
+    /** Waits for room on this host, at most -PimageRoomMinutes, and takes the first of [demands] that it has now. The last one is the least that will do. */
+    private fun room(holder: String, model: String, what: String, demands: Collection<Demand>): Demand {
         val room = HostRoom(PoolPlanner(rules.planner), state, runner)
         val end = Instant.now().plus(Duration.ofMinutes(options["imageRoomMinutes"]?.toLongOrNull()?.takeIf { it in 0..60 } ?: 0))
         while (true) {
             val now = host()
-            val reason = room.take(holder, model, Instant.now(), now, demand) ?: break
-            val seen = "$reason. ${now.diskMib} MiB of disk and ${now.memoryMib} MiB of memory are free before what other jobs there hold, ${demand.diskMib} and ${demand.memoryMib} are needed"
+            val reasons = demands.map { demand -> room.take(holder, model, Instant.now(), now, demand) ?: return demand }
+            val least = demands.last()
+            val seen = "${reasons.last()}. ${now.diskMib} MiB of disk and ${now.memoryMib} MiB of memory are free before what other jobs there hold, ${least.diskMib} and ${least.memoryMib} are needed"
             need(Instant.now() < end, "no room for $what on ${runner.id}: $seen. Free some space there or start the failed jobs of this run again")
             say("IMAGE ROOM waits on ${runner.id}: $seen")
             Thread.sleep(20_000)
         }
     }
 
+    /**
+     * The directory of this runner in the memory of its host, for the images that are being made. It is named after the checkout, which only one job at a time has, so what a killed one has left there goes, and the
+     * images of another runner of the same computer stay.
+     */
+    private fun shopIn(tmpfs: Path): Path = tmpfs.resolve("lumen-images-${java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest("${module.toRealPath()}".toByteArray())).take(12)}")
+
+    /**
+     * Compares the inputs of this computer with the plan, takes room, and writes the calls that make the images: `calls/<n>` with image.args, one for each version and file system. For a trial, a beta or a
+     * stable there are order.args and wanted.args instead, out of which signed.sh makes that file. What an earlier attempt of this job has made is not made again.
+     *
+     * An image writes 5.8 GB on its way, and the disks of these computers take that for some images and not for many. So they are made in memory where there is enough of it, several at a time if there is
+     * even more, and else one after the other on the disk. An ext4 image needs twice as much and always stands on the disk.
+     */
     private fun inputs() {
-        room(holder, image.model, image.model, IMAGE_DEMAND)
-        Files.createDirectories(work)
-        // The checkout of a rehearsal has no Git that could say from when its commit is.
-        val call = directory?.let { standInImage(planned, image, it, common) } ?: (checkoutImage(planned, image, common) + if (inputs.rehearsal) listOf("-PbuildId=200001010000") else emptyList())
-        Files.writeString(work.resolve("began"), "${Instant.now().epochSecond}")
-        Files.write(work.resolve("image.args"), call)
-        orderCall(image, directory != null)?.let {
-            Files.write(work.resolve("order.args"), it)
-            Files.writeString(work.resolve("order.version"), image.made.getValue("version"))
+        host().tmpfs?.let { LocalRunner.wipe(shopIn(it)) }
+        val before = batch.associateWith { earlierResult(planned, it, commonOf(it), handover.resolve("made"), ImageStore.of(env)) }
+        for ((image, place) in before) if (place != null) LocalRunner.copy(place, Files.createDirectories(results).resolve(place.fileName))
+        val open = before.filterValues { it == null }.keys
+        for (image in open) directory?.let { requireNeutral(planned, image, it, commonOf(image)) } ?: readCommon(planned, image.abi, commonOf(image))
+        val (large, light) = open.partition { it.container == "ext4" }
+        val now = host()
+        // What went wrong in memory is not tried there again.
+        val places = (minOf(TOGETHER, light.size) downTo 1).filter { run.attempt == 1 && now.tmpfs != null && now.tmpfsMib >= it * IMAGE_APART_MIB }.associateBy { if (large.isEmpty()) inMemory(it) else inMemory(it, IMAGE_DEMAND.diskMib) }
+        val together = if (open.isEmpty()) 0 else places[room(holder, open.first().model, open.joinToString(" ") { it.model }, places.keys + IMAGE_DEMAND)] ?: 0
+        val shop = if (together == 0) null else Files.createDirectory(shopIn(now.tmpfs!!), PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
+        for ((i, images) in open.groupBy { it.made["version"] to (it.container == "ext4") }.values.withIndex()) {
+            val place = shop.takeIf { images.first() !in large }
+            val call = Files.createDirectories(work.resolve("calls/${i + 1}"))
+            Files.writeString(call.resolve("models"), images.joinToString(",") { it.model })
+            Files.writeString(call.resolve("version"), versionOf(images))
+            // The checkout of a rehearsal has no Git that could say from when its commit is.
+            val words = if (directory != null) listOf(":image-plan:imageStandIn", "-PimageModels=${images.joinToString(",") { it.model }}") else checkoutImages(images, if (place == null) 1 else together, place) + if (inputs.rehearsal) listOf("-PbuildId=200001010000") else emptyList()
+            val order = orderCall(images, directory != null)
+            Files.write(call.resolve(if (order == null) "image.args" else "wanted.args"), words)
+            if (order != null) Files.write(call.resolve("order.args"), order)
         }
-        say("IMAGE INPUTS ${image.model} equal to the common part, room on ${runner.id}, ${call[0]}")
+        say("IMAGE INPUTS ${batch.joinToString(" ") { it.model }} equal to the common part, ${batch.size - open.size} made before, ${if (together == 0) "one at a time on the disk" else "$together at a time in memory"} on ${runner.id}")
     }
 
-    private fun result() {
+    /** Records [image], which was [began] at that second in [shop], and lays it into the store. Its place here is free again for the next one. */
+    private fun result(image: PlannedImage, shop: Path, began: Long) {
         val name = image.model
-        val left = module.resolve(IMAGES).resolve(name)
+        val left = shop.resolve(name)
         val seen = look(left.resolve(IMAGE_FILE))
-        if (directory == null) requirePackages(readCommon(planned, image.abi, common), packages, whole = false)
+        if (directory == null) requirePackages(readCommon(planned, image.abi, commonOf(image)), packages, whole = false)
         val store = ImageStore.of(env)
         val kept = store?.put(left.resolve(IMAGE_FILE), seen, planned.plan.kind, name)
         need(kept != false || planned.plan.kind == Kind.CHECK, "the store has no room for the image of a release")
-        val seconds = Files.readString(work.resolve("began")).toLong().let { Instant.now().epochSecond - it }
-        val facts = MadeOn(runner.id, run.attempt, seconds, TaskCounts.read(env["LUMEN_TASK_COUNTS"]), when (kept) { null, false -> "not kept"; true -> "store" })
-        val table = takeResult(planned, image, inputs.rehearsal, common, left, facts, work.resolve("image-$name"))
-        say("IMAGE BUILT $name ${table.all("image", 2).single().joinToString(" ")} by ${table.one("made-by")} on ${runner.id} in $seconds s, ${facts.tasks}, ${facts.kept}")
+        val facts = MadeOn(runner.id, run.attempt, Instant.now().epochSecond - began, if (kept == true) "store" else NOT_KEPT)
+        val table = takeResult(planned, image, inputs.rehearsal, commonOf(image), left, facts, results.resolve("image-$name"))
+        LocalRunner.wipe(left)
+        say("IMAGE BUILT $name ${table.all("image", 2).single().joinToString(" ")} by ${table.one("made-by")} on ${runner.id} in ${facts.seconds} s, ${facts.kept}")
     }
 
-    /** Only for a rehearsal: the files that the task image would leave, about neutral bytes. */
+    /** Only for a rehearsal: what the tasks images and imageResults would leave, about neutral bytes. As with --continue, an image that is refused does not stop the others. */
     private fun standIn() {
         need(inputs.rehearsal, "a stand-in only in a rehearsal")
-        if (options["imageOrder"] != null) return standInOrder()
         if (options["imageStage"] != null) return standInStage()
-        val place = Files.createDirectories(module.resolve(IMAGES).resolve(image.model))
-        val file = place.resolve(IMAGE_FILE)
-        Files.writeString(file, "neutral bytes for ${image.model}\n")
-        Files.writeString(place.resolve("summary.tsv"), standInAnswer(image, look(file), planned.plan.run.revision, if (directory == null) NEUTRAL_FACTS else emptyMap()))
-        Files.writeString(place.resolve("differences.tsv"), "$STAND_IN\n")
+        if (options["imageOrder"] != null) return standInOrder()
+        val refused = batch.mapNotNull { image ->
+            try {
+                val place = Files.createDirectories(module.resolve(IMAGES).resolve(image.model))
+                val file = Files.writeString(place.resolve(IMAGE_FILE), "neutral bytes for ${image.model}\n")
+                Files.writeString(place.resolve("summary.tsv"), standInAnswer(image, look(file), planned.plan.run.revision, if (directory == null) NEUTRAL_FACTS else emptyMap()))
+                Files.writeString(place.resolve("differences.tsv"), "$STAND_IN\n")
+                result(image, module.resolve(IMAGES), Instant.now().epochSecond)
+                null
+            } catch (stopped: ImageRefused) { stopped.also { say("IMAGE FAILED ${image.model}: ${it.message}") } }
+        }
+        refused.firstOrNull()?.let { throw it }
     }
 
     /** The same of the task signOrder: one neutral file for each model. */
     private fun standInOrder() {
-        val (order, file) = module.resolve(ORDER) to "neutral file of ${image.model}\n"
+        val order = module.resolve(ORDER)
         LocalRunner.wipe(order)
-        val draft = Files.writeString(Files.createDirectories(order.resolve("objects")).resolve("draft"), file)
-        Files.move(draft, draft.resolveSibling(look(draft).sha256))
-        Files.writeString(Files.createDirectory(order.resolve(image.model)).resolve("order.tsv"), "neutral order of ${image.model} ${image.made["version"]}\n")
+        for (image in batch) {
+            val draft = Files.writeString(Files.createDirectories(order.resolve("objects")).resolve("draft"), "neutral file of ${image.model}\n")
+            val sha256 = look(draft).sha256
+            Files.move(draft, draft.resolveSibling(sha256))
+            Files.writeString(Files.createDirectory(order.resolve(image.model)).resolve("order.tsv"), "neutral order of ${image.model} ${image.made["version"]}\nfile\tneutral.apk\t$sha256\n")
+        }
     }
 
     /** The same of the task releaseStage: it says what it was started with and publishes nothing. The first start of a stage that the file `waits-<stage>` of the releases names waits for a signature. */
@@ -258,7 +310,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val images = Files.list(place.resolve("images")).use { all -> all.map { "${it.fileName}" }.sorted().toList() }
         say("STAGE $stage ${if (waits) "waits" else "done"}: ${Files.readString(place.resolve(MODELS)).trim().replace(Regex("[\\t\\n]"), " ")}, images ${images.joinToString(" ")}")
         Files.writeString(work.resolve("stage.md"), if (waits) "* waits for the signature\n" else "* done\n")
-        if (waits) { Files.writeString(work.resolve("stage.waits"), "neutral\n"); refuse("this stage waits for a signature") }
+        if (waits) { Files.writeString(work.resolve("stage.waits"), digest("neutral").let { "sums-neutral-${it.take(16)}\t$it\n" }); refuse("this stage waits for a signature") }
         Files.deleteIfExists(work.resolve("stage.waits"))
     }
 
@@ -266,18 +318,20 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val checked = checkResults(planned, handover.resolve("common"), handover.resolve("results"), handover.resolve("waits"))
         Files.createDirectories(work)
         Table(RESULTS, planned.head + checked.outcomes.models.map { (name, seen) -> listOf("result", name, "${seen.outcome.status}", checked.made[name]?.runner ?: LATER) }).write(work.resolve("results/results.tsv"))
-        page(report(planned.plan, checked), report(planned.plan, checked, open = true))
+        // Started by a person here, nobody could prove that these questions are approved, so a person answers them too.
+        val asked = planned.plan.approval?.takeIf { checked.waits.isNotEmpty() }?.let { Questions(env).lay(Asked(it, planned.plan.run.revision, null, Button.IMAGES, checked.asked)) }
+        page(report(planned.plan, checked, asked = asked), report(planned.plan, checked, open = true, asked = asked))
         for ((name, seen) in checked.outcomes.models) say("IMAGE CHECK $name ${seen.outcome.status} ${seen.outcome.reasons.joinToString(", ")}")
         need(checked.waits.size + checked.images.size < planned.plan.images.size || checked.waits.isEmpty(), "${checked.waits.size} of ${planned.plan.images.size} images wait for their signature. The others are done, and nothing goes on before all are")
         need(checked.outcomes.outcome.status == Status.PASS, "not every image of the plan is there and right: ${checked.images.size} of ${planned.plan.images.size}. Nothing goes on from here")
         val file = checked.table.write(work.resolve("accepted/accepted.tsv"))
         for ((name, answer) in checked.answers) Files.copy(answer, file.resolveSibling("$name.tsv"))
-        if (planned.plan.kind != Kind.CHECK) for (page in listOf("summary.md", "public.md"))
-            Files.writeString(work.resolve(page), "\nTo release these images, start `release` in the public repository with the word `${Approval.word(run.id, file)}`.\n", java.nio.file.StandardOpenOption.APPEND)
+        if (planned.plan.kind.goesOut) for (page in listOf("summary.md", "public.md"))
+            Files.writeString(work.resolve(page), "\nThe word of these images is `${Approval.word(run.id, file)}`. The button `release` of the public repository goes on with it.\n", java.nio.file.StandardOpenOption.APPEND)
         say("IMAGE CHECK PASS images=${checked.images.size} published=nothing")
     }
 
-    private fun stageName() = env["LUMEN_STAGE"]?.takeIf { it in Approval.STAGES } ?: refuse("a stage is ${Approval.STAGES.joinToString(", ")}")
+    private fun stageName() = env["LUMEN_STAGE"]?.takeIf { it in Button.STAGES } ?: refuse("a stage is ${Button.STAGES.joinToString(", ")}")
 
     /**
      * The gate of one stage of a release. It asks who has let the stage go, see [Approval], whether these images could go out today, and whether this computer has what the
@@ -285,20 +339,35 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
      */
     private fun stage(): List<String> {
         val stage = stageName()
-        need(planned.plan.kind != Kind.CHECK, "a check build is never released")
-        need(run.attempt == 1, "a stage is not repeated: it needs a new approval, start release again")
+        need(planned.plan.kind.goesOut, "a ${planned.plan.kind.name.lowercase()} build is never released")
+        need(run.attempt == 1, "this run is not started again, the button of the public repository makes a new one for each try")
         val approval = Approval(env)
-        val who = approval.by(stage, planned.plan.run.id, accepted)
+        val who = approval.by(stage, planned.plan, accepted)
         val images = readAccepted(planned, accepted)
         today()
-        need(stage == Approval.TAKE || env["LUMEN_PUBLISH_TOKEN_FILE"]?.takeIf { it.isNotBlank() }?.let { Files.isRegularFile(Path.of(it)) } == true,
+        need(stage == Button.TAKE || env["LUMEN_PUBLISH_TOKEN_FILE"]?.takeIf { it.isNotBlank() }?.let { Files.isRegularFile(Path.of(it)) } == true,
             "publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out")
         val place = Path.of(env["LUMEN_RELEASES"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_RELEASES of this runner is not set")).also { need(it.isAbsolute && Files.isDirectory(it, NOFOLLOW_LINKS), "the folder of the releases is missing or linked") }
             .resolve(Approval.word(planned.plan.run.id, accepted))
-        if (stage == Approval.TAKE) lay(images, place) else need(Files.isRegularFile(place.resolve(MODELS), NOFOLLOW_LINKS), "the stage ${Approval.TAKE} has left nothing about these images on this computer")
+        // The table of the releases says how a model goes out, and whoever has pressed the button may have said it too. Then both have to mean the same, also after the table has changed.
+        for (image in planned.plan.images) rules.wave[image.model]?.let { way -> need(way in image.ways, "${image.model} goes out as ${way.name.lowercase()} by $WAVE, and this run was started for ${image.ways.joinToString(" ") { it.name.lowercase() }}") }
+        if (stage == Button.TAKE) lay(images, place) else need(Files.isRegularFile(place.resolve(MODELS), NOFOLLOW_LINKS), "the stage ${Button.TAKE} has left nothing about these images on this computer")
         approval.use(stage, state)
         say("IMAGE APPROVED $stage by $who")
-        return listOf("approved by $who", "${images.size} images")
+        return listOf("approved by $who", "${images.size} images") + RulesBehind.said(env, module.parent)
+    }
+
+    /** A stage that has come to no end gives its approval back. If only signatures are missing, it says for which questions, see release.sh. */
+    private fun stageBack() {
+        val stage = stageName()
+        val approval = Approval(env)
+        approval.back(stage, state)
+        say("IMAGE APPROVAL of $stage given back")
+        val waits = work.resolve("stage.waits").takeIf { Files.isRegularFile(it, NOFOLLOW_LINKS) } ?: return
+        val asked = Asked(env.getValue("LUMEN_APPROVAL").toLong(), planned.plan.run.revision, Approval.word(planned.plan.run.id, accepted), stage, Questions.read(listOf(waits)))
+        val said = "\n${Questions(env).lay(asked)}\n"
+        for (page in listOf("summary.md", "public.md")) Files.writeString(work.resolve(page), said, java.nio.file.StandardOpenOption.APPEND)
+        say("IMAGE ASKED ${asked.questions.size} questions as ${asked.name}")
     }
 
     /** The accepted images as the queue of a release takes them: images/<model>/system.img with the summary.tsv of each. */
@@ -331,6 +400,8 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private companion object {
         /** Which models these images are of and their versions, for releaseStage. */
         const val MODELS = "models.tsv"
+        /** The most images at a time on one computer, if its memory is enough for them. */
+        const val TOGETHER = 3
     }
 }
 

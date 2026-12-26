@@ -8,13 +8,15 @@ import android.os.Looper;
 import android.os.RemoteException;
 import android.util.Log;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 
 /**
  * The one transact path from Lumen to JMGO's vendor HAL vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager/default
  * (HIDL over hwbinder, the service stock's hippo reaches through libjmgohw_service_client). Two-way calls only, on a
  * worker thread (the main thread is refused), codes from {@link SharkWire}, calls from {@link SharkCall}, module 0
- * and an empty key as stock. Every call gets one INFO line under {@link #TAG}.
+ * and the key of the stock, which is empty for most. Every call gets one INFO line under {@link #TAG}.
  */
 public final class SharkHidl implements Shark {
     public static final String TAG = "LumenJmgoShark";
@@ -57,17 +59,29 @@ public final class SharkHidl implements Shark {
         return read(call, send(SharkWire.GET_STRING, request(call), HwParcel::readString));
     }
 
+    @Override
+    public int[] getArray(SharkCall call, String key, int what) throws SharkException {
+        Shark.require(call, SharkWire.GET_INT_ARRAY);
+        HwParcel q = request(call, key);
+        q.writeInt32Vector(new ArrayList<>(List.of(what)));
+        ArrayList<Integer> got = send(SharkWire.GET_INT_ARRAY, q, HwParcel::readInt32Vector);
+        Log.i(TAG, call.client + "." + call.method + "(" + key + " " + what + ") id " + call.id + " -> " + got);
+        return got.stream().mapToInt(Integer::intValue).toArray();
+    }
+
     private static <T> T read(SharkCall call, T value) {
         Log.i(TAG, call.client + "." + call.method + " id " + call.id + " -> " + value);
         return value;
     }
 
-    private static HwParcel request(SharkCall call) {
+    private static HwParcel request(SharkCall call) { return request(call, ""); }
+
+    private static HwParcel request(SharkCall call, String key) {
         HwParcel q = new HwParcel();
         q.writeInterfaceToken(DESCRIPTOR);
         q.writeInt32(SharkCall.MODULE);
         q.writeInt32(call.id);
-        q.writeString("");
+        q.writeString(key);
         return q;
     }
 

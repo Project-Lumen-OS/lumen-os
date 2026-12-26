@@ -29,6 +29,9 @@ final class PackageDownload {
         /** @return false to stop */
         boolean progress(long bytes, long total, long speed);
 
+        /** Every byte is there: what was begun beside the download ends before the file counts. */
+        default void complete() { }
+
         /** The whole file has the manifest's sha256 (the same check a file on the USB stick gets). */
         boolean verified(File f) throws IOException;
     }
@@ -74,6 +77,7 @@ final class PackageDownload {
                 }
                 host.sleep(Math.min(60000, 5000L * attempt));
             }
+            host.complete();
             if (host.stopRequested()) return null;
             if (host.verified(dst)) return tag;
             ParallelDownload.discard(dst);

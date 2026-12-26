@@ -24,6 +24,7 @@ public final class ZoomSteps {
     private final LensPulse.Sleeper sleep;
     private final Consumer<String> log;
     private volatile boolean open;
+    private volatile int rule;
     /** The step of the lens at the opening, -1 = nobody knows it. */
     private volatile int first = -1;
 
@@ -38,6 +39,9 @@ public final class ZoomSteps {
         if (LensSteps.ZOOM.equals(motor)) return size(dir, steps);
         return LensSteps.SHIFT.equals(motor) ? shift(dir, steps) : Result.failed(null);
     }
+
+    /** After {@link #run}: the text of the rule that kept the lens where it is ({@link CardIo#refusal}), 0 = none. */
+    public int rule() { return rule; }
 
     private Result size(String word, int steps) {
         int dir = LensSteps.BIGGER.equals(word) ? -1 : LensSteps.SMALLER.equals(word) ? 1 : 0;
@@ -108,7 +112,8 @@ public final class ZoomSteps {
     }
 
     private ZoomIo.Size open(ZoomIo io) throws Exception {
-        if (io.refusal() != 0) {
+        rule = io.refusal();
+        if (rule != 0) {
             log.accept("refused by a rule of the stock");
             return null;
         }

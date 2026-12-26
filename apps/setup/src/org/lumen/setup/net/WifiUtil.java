@@ -53,6 +53,7 @@ public final class WifiUtil {
         try {
             types = r.getSecurityTypes();
         } catch (Throwable ignored) {
+            // the capabilities say it below
         }
         boolean open = false, owe = false, psk = false, sae = false, other = false;
         if (types != null && types.length > 0) {
@@ -90,6 +91,7 @@ public final class WifiUtil {
                 try {
                     if (r.getWifiSsid() != null) ssid = unquote(r.getWifiSsid().toString());
                 } catch (Throwable ignored) {
+                    // the older field has the name, below
                 }
                 if (ssid == null) ssid = r.SSID;
                 if (ssid == null || ssid.isEmpty() || ssid.indexOf('\u0000') >= 0) continue;

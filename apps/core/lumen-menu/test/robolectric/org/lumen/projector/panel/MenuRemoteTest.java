@@ -155,6 +155,8 @@ public final class MenuRemoteTest {
         assertThat(told).isEmpty();
         device.ready = false;
         assertThat(call(() -> remote.set("picture.pq.contrast", "30")).kind).isEqualTo(Outcome.Kind.NOT_READY);
+        pass(3_600_000);
+        assertThat(call(() -> remote.set("picture.pq.contrast", "30")).kind).isEqualTo(Outcome.Kind.NOT_READY);
     }
 
     @Test
@@ -203,6 +205,18 @@ public final class MenuRemoteTest {
         set = asks(() -> remote.set("settings.anim_speed", "fast"));   // the app keeps it itself
         pass(2_000);
         assertThat(end(set).kind).isEqualTo(Outcome.Kind.DONE);
+    }
+
+    /** The projector is there, and its vendor says nothing: no rule can be asked, so nothing is written. */
+    @Test
+    public void nothingIsWrittenWithoutValues() throws Exception {
+        TestProjector silent = new TestProjector(FeatureId.PICTURE_MODE) {
+            @Override public void read(java.util.function.Consumer<org.lumen.menu.MenuState> cb) { cb.accept(null); }
+        };
+        MenuRemote r = new MenuRemote(app, AppStore.of(app, silent, new OneThread()), pages::add);
+        assertThat(call(() -> r.set("picture.mode", "movie")).kind).isEqualTo(Outcome.Kind.TIMEOUT);
+        assertThat(silent.sent).isEmpty();
+        assertThat(call(r::read)).isEmpty();
     }
 
     /** With "Same settings on all inputs", a value set from outside goes to the other inputs as one set in the menu does. */

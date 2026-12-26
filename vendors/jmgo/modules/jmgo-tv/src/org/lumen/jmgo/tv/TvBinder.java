@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.jmgo.tv;
 
+import android.os.DeadObjectException;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.Parcel;
@@ -56,8 +57,18 @@ public final class TvBinder implements TvConfig {
 
     private <T> T call(TvWire wire, Words words, Answer<T> answer) throws TvException {
         if (Looper.getMainLooper().isCurrentThread()) throw new TvException(wire + " refused: called on the main thread");
+        IBinder kept = kept();
+        if (kept != null) {
+            try {
+                return send(kept, wire, words, answer);
+            } catch (TvException e) {                                   // of a service that has started again since the last call: the new one gets it
+                if (!(e.getCause() instanceof DeadObjectException)) throw e;
+            }
+        }
         return send(config(), wire, words, answer);
     }
+
+    private synchronized IBinder kept() { return config; }
 
     private synchronized IBinder config() throws TvException {
         if (config != null) return config;

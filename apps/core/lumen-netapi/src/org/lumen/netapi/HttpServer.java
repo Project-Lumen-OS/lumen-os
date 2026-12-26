@@ -47,6 +47,7 @@ public final class HttpServer {
     /** The bound port, null while stopped. */
     volatile ServerSocket socket;
     Thread acceptor;
+    private boolean ended;
 
     public HttpServer(Handler router, int port, Log log) {
         this(router, port, log, LanAddress::isLan, READ_TIMEOUT_MS);
@@ -60,8 +61,12 @@ public final class HttpServer {
         this.lan = lan;
     }
 
-    /** Binds and starts accepting; false when the port is taken (the API then stays off). */
+    /**
+     * Binds and starts accepting; false when the port is taken (the API then stays off), and after {@link #stop}: whoever starts it on another
+     * thread may come too late, and a port that opens then would stay open with the row switched off.
+     */
     public synchronized boolean start() {
+        if (ended) return false;
         if (socket != null) return true;
         try {
             ServerSocket s = new ServerSocket();
@@ -85,6 +90,7 @@ public final class HttpServer {
     public synchronized void stop() {
         ServerSocket s = socket;
         Thread t = acceptor;
+        ended = true;
         socket = null;
         acceptor = null;
         if (s == null) return;

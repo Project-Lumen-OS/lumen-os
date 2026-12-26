@@ -39,16 +39,17 @@ final class ReportRecords {
 
     ReportRecords(Context c, ReportDraft r) { this.c = c; this.r = r; }
 
-    /** The incidents that Android kept, the newest first; {@code stop}: the last start ended without a shutdown. */
-    void dropbox(long now, boolean stop) throws CanceledException {
+    /** The incidents that Android kept, the newest first; {@code restart}: Android or the projector started again; {@code stop}: a start ended without a shutdown. */
+    void dropbox(long now, boolean restart, Incident stop) throws CanceledException {
         DropBoxManager db = c.getSystemService(DropBoxManager.class);
         if (db == null) {
             r.note("dropbox: no service");
             return;
         }
         long since = now - (r.manual ? ReportConfig.HISTORY_MS : ReportConfig.AUTO_HISTORY_MS);
-        final String[] tags = r.manual ? DROPBOX_TAGS : IncidentScan.autoTags(stop);
-        final long bootStart = now - SystemClock.elapsedRealtime();
+        final String[] tags = r.manual ? DROPBOX_TAGS : IncidentScan.autoTags(restart, stop != null);
+        // the records of a start are written by the one behind it, which may have ended before anybody looked
+        final long records = stop == null ? 0 : Math.min(stop.time, now - SystemClock.elapsedRealtime());
         // pass 1: timestamps only (the newest DROPBOX_PER_TAG of every tag), no data read. Entries come
         // oldest first; a crash loop can leave hundreds of one tag, so walk them all (bounded) and keep
         // only the last ones.
@@ -95,10 +96,11 @@ final class ReportRecords {
                 if (e == null || e.getTimeMillis() != f[0]) continue;
                 String text = e.getText((int) ReportConfig.CAP_DROPBOX_ENTRY);
                 if (text == null) continue;                              // binary entry (tombstone proto)
-                // automatic: only the image's own incidents (no record of an app the user installed), after an
-                // unexpected stop also the start records of this start
-                boolean bootRecord = stop && IncidentScan.bootRecord(tag, f[0], bootStart);
-                if (!r.manual && !bootRecord && IncidentScan.of(tag, f[0], text, 0, now) == null) continue;
+                // automatic: only the image's own incidents (no record of an app the user installed), after a restart also the native programs
+                // of the image that crashed, after an unexpected stop also the start records since
+                boolean behind = stop != null && IncidentScan.bootRecord(tag, f[0], records) || IncidentScan.nativeCrash(tag, text);
+                if (!r.manual && !behind && IncidentScan.of(tag, f[0], text, 0, now) == null) continue;
+                text = Tombstone.clean(text);
                 String base = "dropbox/" + fmt.format(new Date(f[0])) + "_" + tag;
                 String name = base + ".txt";
                 for (int k = 2; !names.add(name); k++) name = base + "_" + k + ".txt";

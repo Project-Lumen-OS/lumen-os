@@ -37,11 +37,13 @@ private val profile = """
     airplay = '1'
     miracast = '1'
     [catalog]
-    restore_file = 'ONE.bin'
     restore_files = 'v1.0.1:5:https://example.com/a/ONE.bin v1.0.2:5:https://example.com/b/ONE.bin'
     restore_stock = 'O0001:v1.0.1>v1.0.1,v1.0.2>v1.0.2'
+    [image]
+    budget = '1000000'
     [installer]
     profile = 'o0001'
+    super_room = '30000000'
     [wallcolor]
     type = '3'
     ambient_light = 'false'
@@ -93,6 +95,7 @@ private val sound: Map<String, String> = mapOf(
     second(),
     "devices/_menu/stock_anti_rbe.tsv" to "# model code tree node key state evidence modes\no0001\tO0001\ta\tyes\ttrue\topen\tx\tno\nt0002\tT0002\tb\tyes\t-\topen\tx\tno\n",
     "devices/_menu/stock_pq_hold.tsv" to "O0001\tv1.0.1\tyes\tno\tno\tx\n", "devices/_menu/stock_nodes.tsv" to "picture.mode:ai\timage_ai\tx\nzoom\tzoom_and_move zoom_and_shift\tx\n",
+    "vendors/v/vendor.conf" to "name=V\nstock_tables=devices/_menu\n",
     "vendors/v/remotes/remotes.tsv" to "id\tkind\tvid_pid\tstock\tlumen_kl\nrc\tble_remote\t000d:3841\tO0001,T0002\t1\nir\tir\t3697:0001\tO0001\t1\nold\tble_remote\t-\tO0001\t0\n",
     "$KEYS/Vendor_000d_Product_3841.kl" to "# notes\nkey 113\tSTB_POWER WAKE  # XGIMI: KPPOWER (BT)\nkey 127 TV_MEDIA_CONTEXT_MENU  # XGIMI: MENU = the gear held\nkey 66 SETTINGS  # XGIMI: MOVE_HOME; the gear\nkey 103 DPAD_UP\n",
     "$KEYS/Vendor_3697_Product_0001.kl" to "key 116\tWAKEUP  # XGIMI: POWER, sent by the vendor\nkey 75 STB_POWER WAKE  # XGIMI: DORMANCY\n",
@@ -152,6 +155,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
     "sound" to { named() },
     "files of an image" to {
         named("o0001: apps/log/log.rc names /system/etc/empty_dir, and no row", change = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/other\t-\t-"))
+        val part = "apps/log/log.sh" to "  . \"\$R/system/etc/lumen/log_part.sh\"\n"
+        named("o0001: apps/log/log.sh reads /system/etc/lumen/log_part.sh, and no row", "t0002: apps/log/log.sh reads /system/etc/lumen/log_part.sh, and no row", change = mapOf(part))
+        val placed = "file\t-\tetc/lumen/log_part.sh\tmade/log_part.sh\t-\t-\t0\t0\t-\n${everywhere[1]}"
+        named(change = mapOf(part) + with(PLAN, everywhere[1], placed) + with(LIVE, everywhere[1], placed))
         for (name in installed.dropLast(1)) named("o0001: it can be installed for good and has no $name", change = with(PLAN, "\t$name\t", "\tetc/x\t"))
         named("t0002: the plan has no row \"file - etc/lumen/log.sh apps/log/log.sh\"", "log.rc names /system/etc/lumen/log.sh", change = with(LIVE, everywhere[1], "line\t-\tx\t-\t-"))
         named("o0001: the plan has no row \"file - etc/init/log.rc apps/log/log.rc\"", change = with(PLAN, "apps/log/log.rc", "made/log.rc"))
@@ -160,6 +167,18 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("o0001: it takes compiled files of the framework away: framework/oat/arm/services.odex", change = mapOf("image/away.txt" to "framework/oat/arm/services.odex\n"))
         named("o0001: it takes compiled files of the framework away: framework/oat", change = with(PLAN, "remove\t-\t.", "remove\t-\tframework/oat"))
         named("$PLAN: no plan", change = mapOf(PLAN to "layer-plan\t2\n"))
+    },
+    "space for the installation" to {
+        val profile = "$ONE/model.toml"
+        named("o0001: an image of its budget needs 21979394 bytes of super for the install from Lumen OS Live, and beside its stock there are 21979393", change = with(profile, "30000000", "21979393"))
+        named(change = with(profile, "30000000", "21979394"))
+        named("o0001: an image of its budget needs 30", change = with(profile, "'1000000'", "'9000000'"))
+        named("o0001: [installer] super_room is the space of super", change = with(profile, "super_room = '30000000'\n", ""))
+        named("o0001: [image] budget is a number of bytes", change = with(profile, "budget = '1000000'\n", ""))
+        // The Google services of the largest package in the list, in whole blocks.
+        val list = with(PLAN, "etc/lumen/gapps_allow.txt\tmade/x", "etc/lumen/gapps_allow.txt\t$ONE/image/list.txt") + ("$ONE/image/list.txt" to "# a list\nzip=1 a.zip\n0 4097 a\n0 1 b\nzip=2 b.zip\n0 4096 c\n")
+        named("needs 23040258 bytes", change = list + with(profile, "30000000", "23040257"))
+        named(change = list + with(profile, "30000000", "23040258"))
     },
     "properties of the stock model" to {
         named("a_model_props.rc: not the one that a_model_props.tsv makes", change = with("$ONE/image/a_model_prop_one.txt", "a.b=1", "a.b=2"))
@@ -215,6 +234,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("GmpfFirmware does not offer picture.anti_rbe on O0001 v1.0.1", "GmpfFirmware does not offer picture.anti_rbe on O0001 v1.0.2", firmware = Fake(rainbow = false))
         named("o0001: the row picture.anti_rbe_mode is missing, and its stock has it", change = with(table, "x\tno", "x\tyes"))
         named("o0001: $table has no row for O0001", change = with(table, "O0001", "O0009"))
+        // The tables are about the settings app of one maker. The menu alone answers for the models of another one.
+        named(change = with(table, "O0001", "O0009") + ("vendors/v/vendor.conf" to "name=V\n"))
         named("hal/model_features.tsv hides ANTI_RBE on O0001", change = mapOf("$ONE/hal/model_features.tsv" to "# code\toff\nO0001\tBOOST ANTI_RBE\n"))
         named("$table: there is no model gone", change = with(table, "t0002\t", "gone\tGONE\ta\tno\t-\topen\tx\tno\nt0002\t"))
         val hold = "devices/_menu/stock_pq_hold.tsv"
@@ -229,9 +250,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("[device] phone_remote is [205, v2.5], and the stock says [206, v2.5]", change = with(FACTS, "v2.5 205", "v2.5 206"))
         named("the hash that the app expects on O0001 v1.0.1 is null", firmware = Fake(hash = null))
         named("remotes.tsv does not say that the stock of O0001 has the remote 000d:3842", change = with(FACTS, "000d:3841", "000d:3842"))
-        named("[catalog] restore_file is ONE.bin, and the stock says TWO.bin", "restore_files: v1.0.1:5:https://example.com/a/ONE.bin is not TWO.bin", "restore_files: v1.0.2:5:https://example.com/b/ONE.bin is not TWO.bin", change = with(FACTS, "restore_bin\tONE.bin", "restore_bin\tTWO.bin"))
+        named("restore_files: v1.0.1:5:https://example.com/a/ONE.bin is not TWO.bin", "restore_files: v1.0.2:5:https://example.com/b/ONE.bin is not TWO.bin", change = with(FACTS, "restore_bin\tONE.bin", "restore_bin\tTWO.bin"))
         named("restore_files: v1.0.3:5:https://example.com/b/ONE.bin is not ONE.bin of a stock", "goes back to v1.0.2, which has no file", change = with("$ONE/model.toml", "v1.0.2:5", "v1.0.3:5"))
         named("[catalog] restore_stock of O0001 is [v1.0.1], and the stock says [v1.0.1, v1.0.2]", change = with("$ONE/model.toml", ",v1.0.2>v1.0.2", ""))
+        named(change = with("$ONE/model.toml", "restore_stock = 'O0001:v1.0.1>v1.0.1,v1.0.2>v1.0.2'\n", ""))
         named("$FACTS: \"facts a b c\" is no kind, key, value and evidence", change = with(FACTS, "# what", "facts\ta\tb\tc\n# what"))
     },
     "menu against the stock" to {
@@ -245,9 +267,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("hgig of the signal panel is there", change = mapOf("$ONE/signal.model.tsv" to null))
         named("the ports of the signal panel is 1:2,2:0, and the stock says 1:1,2:0", change = with(FACTS, "1:2,2:0", "1:1,2:0"))
         named("the row eye is there, and its stock has no such thing", change = with(FACTS, "source_type\t4", "source_type\t0"))
-        // The one angle that the stock hides over a pan-tilt head, of either type, and the shift of the screen that comes with the head.
+        // The one angle that the stock hides over a pan-tilt head, of either type, and the shift of the screen that every model with a head has.
         val angles = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"zoom.move\": {}, \"keystone.angle_h\": {}, \"keystone.angle_v\": {}") + second("zoom.move", "keystone.angle_h", "keystone.angle_v")
         named("the row keystone.angle_h is there, and its stock has no such thing (support_pantilt_type)", change = angles + with(FACTS, "feature\tsupport_hfr", "feature\tsupport_pantilt_type\t1\tx\nfeature\tsupport_hfr"))
+        named("the row zoom.move is missing, and its stock has it (support_pantilt_type)", change = with(FACTS, "feature\tsupport_hfr", "feature\tsupport_pantilt_type\t1\tx\nfeature\tsupport_hfr"))
         named("a [device] person_detector is missing", change = with(FACTS, "source_type\t4", "source_type\t2"))
         named("the choice of hdmi.edid is [hdmi_1_4]", change = with("$ONE/menu.json", ", \"hdmi_2_0\"", ""))
         named("Boost is there, and its stock has no such thing", "the row boost on t0002", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"boost\": {}"))

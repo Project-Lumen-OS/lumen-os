@@ -3086,6 +3086,22 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "s" is null
+C haltSleep(boolean)(false) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:1
+  = null
+C haltSleep(boolean)(false) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:1
+  = null
+C haltSleep(boolean)(true) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 i32:1
+  = null
+C haltSleep(boolean)(true) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 i32:1
+  = null
 C hasAiContrast()() s0
   = true
 C hasAiContrast()() s1
@@ -3158,6 +3174,14 @@ C hasNativeFrameRate()() s2
   = true
 C hasNativeFrameRate()() s3
   = true
+C hasScreen()() s0
+  = false
+C hasScreen()() s1
+  = false
+C hasScreen()() s2
+  = false
+C hasScreen()() s3
+  = false
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -3406,6 +3430,14 @@ C nuiReaderReady()() s2
   = false
 C nuiReaderReady()() s3
   = false
+C refused()() s0
+  = false
+C refused()() s1
+  = false
+C refused()() s2
+  = false
+C refused()() s3
+  = false
 C regenerateBootLogo()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 158 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
   = 1
@@ -3568,6 +3600,338 @@ C rotateScreen(boolean,float)(true,-1.0) s0
   ! IllegalArgumentException: rotation step -1.0
 C rotateScreen(boolean,float)(true,-1.0) s2
   ! IllegalArgumentException: rotation step -1.0
+C screen()() s0
+  ! RemoteException: GetScreenMetaData: not on the Z9X, nothing sent
+C screen()() s1
+  ! RemoteException: GetScreenMetaData: not on the Z9X, nothing sent
+C screen()() s2
+  ! RemoteException: GetScreenMetaData: not on the Z9X, nothing sent
+C screen()() s3
+  ! RemoteException: GetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,0) s0
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,0) s2
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,1) s0
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,1) s2
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,2) s0
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,2) s2
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,5) s0
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,5) s2
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,13) s0
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,13) s2
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,50) s0
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,50) s2
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,100) s0
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,100) s2
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,160) s0
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(0,160) s2
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,0) s0
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,0) s2
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,1) s0
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,1) s2
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,2) s0
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,2) s2
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,5) s0
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,5) s2
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,13) s0
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,13) s2
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,50) s0
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,50) s2
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,100) s0
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,100) s2
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,160) s0
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(1,160) s2
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,0) s0
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,0) s2
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,1) s0
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,1) s2
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,2) s0
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,2) s2
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,5) s0
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,5) s2
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,13) s0
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,13) s2
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,50) s0
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,50) s2
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,100) s0
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,100) s2
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,160) s0
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(2,160) s2
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,0) s0
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,0) s2
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,1) s0
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,1) s2
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,2) s0
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,2) s2
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,5) s0
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,5) s2
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,13) s0
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,13) s2
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,50) s0
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,50) s2
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,100) s0
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(5,100) s2
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(5,160) s0
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(5,160) s2
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,0) s0
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,0) s2
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,1) s0
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,1) s2
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,2) s0
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,2) s2
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,5) s0
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,5) s2
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,13) s0
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,13) s2
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,50) s0
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,50) s2
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,100) s0
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(13,100) s2
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(13,160) s0
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(13,160) s2
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,0) s0
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,0) s2
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,1) s0
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,1) s2
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,2) s0
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,2) s2
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,5) s0
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,5) s2
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,13) s0
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,13) s2
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,50) s0
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,50) s2
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,100) s0
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,100) s2
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,160) s0
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(50,160) s2
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,0) s0
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,0) s2
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,1) s0
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,1) s2
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,2) s0
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,2) s2
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,5) s0
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,5) s2
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,13) s0
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,13) s2
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,50) s0
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,50) s2
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,100) s0
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,100) s2
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,160) s0
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(100,160) s2
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,0) s0
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,0) s2
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,1) s0
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,1) s2
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,2) s0
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,2) s2
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,5) s0
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,5) s2
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,13) s0
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,13) s2
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,50) s0
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,50) s2
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,100) s0
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,100) s2
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,160) s0
+  ! IllegalArgumentException: HDR screen 160 160
+C screenSet(int,int)(160,160) s2
+  ! IllegalArgumentException: HDR screen 160 160
 C sendAfCardClosed()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 307 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:5
   TX xgimi.hardware.gmpf@1.0::IGmpf 307 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:3
@@ -3632,6 +3996,642 @@ C sendRemoteAutofocus()() s2
 C sendRemoteAutofocus()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 307 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:44
   = null
+C serialFlag(SerialFlag)(ACK_GROUP) s0
+  ! RemoteException: getConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(ACK_GROUP) s2
+  ! RemoteException: getConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(ACK_ALL) s0
+  ! RemoteException: getConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(ACK_ALL) s2
+  ! RemoteException: getConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(MASTER) s0
+  ! RemoteException: getConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(MASTER) s2
+  ! RemoteException: getConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(null) s0
+  ! RemoteException: getConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(null) s2
+  ! RemoteException: getConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_GROUP,false) s0
+  ! RemoteException: setConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_GROUP,false) s2
+  ! RemoteException: setConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_GROUP,true) s0
+  ! RemoteException: setConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_GROUP,true) s2
+  ! RemoteException: setConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_ALL,false) s0
+  ! RemoteException: setConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_ALL,false) s2
+  ! RemoteException: setConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_ALL,true) s0
+  ! RemoteException: setConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_ALL,true) s2
+  ! RemoteException: setConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(MASTER,false) s0
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(MASTER,false) s2
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(MASTER,true) s0
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(MASTER,true) s2
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(null,false) s0
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(null,false) s2
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(null,true) s0
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(null,true) s2
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialId()() s0
+  ! RemoteException: getConsoleID: not on the Z9X, nothing sent
+C serialId()() s1
+  ! RemoteException: getConsoleID: not on the Z9X, nothing sent
+C serialId()() s2
+  ! RemoteException: getConsoleID: not on the Z9X, nothing sent
+C serialId()() s3
+  ! RemoteException: getConsoleID: not on the Z9X, nothing sent
+C serialIdSet(String,int)(NativeUIWatch,-1) s0
+  ! IllegalArgumentException: console id NativeUIWatch,-1
+C serialIdSet(String,int)(NativeUIWatch,-1) s2
+  ! IllegalArgumentException: console id NativeUIWatch,-1
+C serialIdSet(String,int)(NativeUIWatch,0) s0
+  ! IllegalArgumentException: console id NativeUIWatch,0
+C serialIdSet(String,int)(NativeUIWatch,0) s2
+  ! IllegalArgumentException: console id NativeUIWatch,0
+C serialIdSet(String,int)(NativeUIWatch,1) s0
+  ! IllegalArgumentException: console id NativeUIWatch,1
+C serialIdSet(String,int)(NativeUIWatch,1) s2
+  ! IllegalArgumentException: console id NativeUIWatch,1
+C serialIdSet(String,int)(NativeUIWatch,2) s0
+  ! IllegalArgumentException: console id NativeUIWatch,2
+C serialIdSet(String,int)(NativeUIWatch,2) s2
+  ! IllegalArgumentException: console id NativeUIWatch,2
+C serialIdSet(String,int)(NativeUIWatch,3) s0
+  ! IllegalArgumentException: console id NativeUIWatch,3
+C serialIdSet(String,int)(NativeUIWatch,3) s2
+  ! IllegalArgumentException: console id NativeUIWatch,3
+C serialIdSet(String,int)(NativeUIWatch,5) s0
+  ! IllegalArgumentException: console id NativeUIWatch,5
+C serialIdSet(String,int)(NativeUIWatch,5) s2
+  ! IllegalArgumentException: console id NativeUIWatch,5
+C serialIdSet(String,int)(NativeUIWatch,6) s0
+  ! IllegalArgumentException: console id NativeUIWatch,6
+C serialIdSet(String,int)(NativeUIWatch,6) s2
+  ! IllegalArgumentException: console id NativeUIWatch,6
+C serialIdSet(String,int)(NativeUIWatch,10) s0
+  ! IllegalArgumentException: console id NativeUIWatch,10
+C serialIdSet(String,int)(NativeUIWatch,10) s2
+  ! IllegalArgumentException: console id NativeUIWatch,10
+C serialIdSet(String,int)(NativeUIWatch,12) s0
+  ! IllegalArgumentException: console id NativeUIWatch,12
+C serialIdSet(String,int)(NativeUIWatch,12) s2
+  ! IllegalArgumentException: console id NativeUIWatch,12
+C serialIdSet(String,int)(NativeUIWatch,13) s0
+  ! IllegalArgumentException: console id NativeUIWatch,13
+C serialIdSet(String,int)(NativeUIWatch,13) s2
+  ! IllegalArgumentException: console id NativeUIWatch,13
+C serialIdSet(String,int)(NativeUIWatch,17) s0
+  ! IllegalArgumentException: console id NativeUIWatch,17
+C serialIdSet(String,int)(NativeUIWatch,17) s2
+  ! IllegalArgumentException: console id NativeUIWatch,17
+C serialIdSet(String,int)(NativeUIWatch,44) s0
+  ! IllegalArgumentException: console id NativeUIWatch,44
+C serialIdSet(String,int)(NativeUIWatch,44) s2
+  ! IllegalArgumentException: console id NativeUIWatch,44
+C serialIdSet(String,int)(NativeUIWatch,50) s0
+  ! IllegalArgumentException: console id NativeUIWatch,50
+C serialIdSet(String,int)(NativeUIWatch,50) s2
+  ! IllegalArgumentException: console id NativeUIWatch,50
+C serialIdSet(String,int)(NativeUIWatch,100) s0
+  ! IllegalArgumentException: console id NativeUIWatch,100
+C serialIdSet(String,int)(NativeUIWatch,100) s2
+  ! IllegalArgumentException: console id NativeUIWatch,100
+C serialIdSet(String,int)(NativeUIWatch,101) s0
+  ! IllegalArgumentException: console id NativeUIWatch,101
+C serialIdSet(String,int)(NativeUIWatch,101) s2
+  ! IllegalArgumentException: console id NativeUIWatch,101
+C serialIdSet(String,int)(NativeUIWatch,106) s0
+  ! IllegalArgumentException: console id NativeUIWatch,106
+C serialIdSet(String,int)(NativeUIWatch,106) s2
+  ! IllegalArgumentException: console id NativeUIWatch,106
+C serialIdSet(String,int)(NativeUIWatch,160) s0
+  ! IllegalArgumentException: console id NativeUIWatch,160
+C serialIdSet(String,int)(NativeUIWatch,160) s2
+  ! IllegalArgumentException: console id NativeUIWatch,160
+C serialIdSet(String,int)(NativeUIWatch,192) s0
+  ! IllegalArgumentException: console id NativeUIWatch,192
+C serialIdSet(String,int)(NativeUIWatch,192) s2
+  ! IllegalArgumentException: console id NativeUIWatch,192
+C serialIdSet(String,int)(NativeUIWatch,500) s0
+  ! IllegalArgumentException: console id NativeUIWatch,500
+C serialIdSet(String,int)(NativeUIWatch,500) s2
+  ! IllegalArgumentException: console id NativeUIWatch,500
+C serialIdSet(String,int)(NativeUIWatch,20000) s0
+  ! IllegalArgumentException: console id NativeUIWatch,20000
+C serialIdSet(String,int)(NativeUIWatch,20000) s2
+  ! IllegalArgumentException: console id NativeUIWatch,20000
+C serialIdSet(String,int)(bad name,-1) s0
+  ! IllegalArgumentException: console id bad name,-1
+C serialIdSet(String,int)(bad name,-1) s2
+  ! IllegalArgumentException: console id bad name,-1
+C serialIdSet(String,int)(bad name,0) s0
+  ! IllegalArgumentException: console id bad name,0
+C serialIdSet(String,int)(bad name,0) s2
+  ! IllegalArgumentException: console id bad name,0
+C serialIdSet(String,int)(bad name,1) s0
+  ! IllegalArgumentException: console id bad name,1
+C serialIdSet(String,int)(bad name,1) s2
+  ! IllegalArgumentException: console id bad name,1
+C serialIdSet(String,int)(bad name,2) s0
+  ! IllegalArgumentException: console id bad name,2
+C serialIdSet(String,int)(bad name,2) s2
+  ! IllegalArgumentException: console id bad name,2
+C serialIdSet(String,int)(bad name,3) s0
+  ! IllegalArgumentException: console id bad name,3
+C serialIdSet(String,int)(bad name,3) s2
+  ! IllegalArgumentException: console id bad name,3
+C serialIdSet(String,int)(bad name,5) s0
+  ! IllegalArgumentException: console id bad name,5
+C serialIdSet(String,int)(bad name,5) s2
+  ! IllegalArgumentException: console id bad name,5
+C serialIdSet(String,int)(bad name,6) s0
+  ! IllegalArgumentException: console id bad name,6
+C serialIdSet(String,int)(bad name,6) s2
+  ! IllegalArgumentException: console id bad name,6
+C serialIdSet(String,int)(bad name,10) s0
+  ! IllegalArgumentException: console id bad name,10
+C serialIdSet(String,int)(bad name,10) s2
+  ! IllegalArgumentException: console id bad name,10
+C serialIdSet(String,int)(bad name,12) s0
+  ! IllegalArgumentException: console id bad name,12
+C serialIdSet(String,int)(bad name,12) s2
+  ! IllegalArgumentException: console id bad name,12
+C serialIdSet(String,int)(bad name,13) s0
+  ! IllegalArgumentException: console id bad name,13
+C serialIdSet(String,int)(bad name,13) s2
+  ! IllegalArgumentException: console id bad name,13
+C serialIdSet(String,int)(bad name,17) s0
+  ! IllegalArgumentException: console id bad name,17
+C serialIdSet(String,int)(bad name,17) s2
+  ! IllegalArgumentException: console id bad name,17
+C serialIdSet(String,int)(bad name,44) s0
+  ! IllegalArgumentException: console id bad name,44
+C serialIdSet(String,int)(bad name,44) s2
+  ! IllegalArgumentException: console id bad name,44
+C serialIdSet(String,int)(bad name,50) s0
+  ! IllegalArgumentException: console id bad name,50
+C serialIdSet(String,int)(bad name,50) s2
+  ! IllegalArgumentException: console id bad name,50
+C serialIdSet(String,int)(bad name,100) s0
+  ! IllegalArgumentException: console id bad name,100
+C serialIdSet(String,int)(bad name,100) s2
+  ! IllegalArgumentException: console id bad name,100
+C serialIdSet(String,int)(bad name,101) s0
+  ! IllegalArgumentException: console id bad name,101
+C serialIdSet(String,int)(bad name,101) s2
+  ! IllegalArgumentException: console id bad name,101
+C serialIdSet(String,int)(bad name,106) s0
+  ! IllegalArgumentException: console id bad name,106
+C serialIdSet(String,int)(bad name,106) s2
+  ! IllegalArgumentException: console id bad name,106
+C serialIdSet(String,int)(bad name,160) s0
+  ! IllegalArgumentException: console id bad name,160
+C serialIdSet(String,int)(bad name,160) s2
+  ! IllegalArgumentException: console id bad name,160
+C serialIdSet(String,int)(bad name,192) s0
+  ! IllegalArgumentException: console id bad name,192
+C serialIdSet(String,int)(bad name,192) s2
+  ! IllegalArgumentException: console id bad name,192
+C serialIdSet(String,int)(bad name,500) s0
+  ! IllegalArgumentException: console id bad name,500
+C serialIdSet(String,int)(bad name,500) s2
+  ! IllegalArgumentException: console id bad name,500
+C serialIdSet(String,int)(bad name,20000) s0
+  ! IllegalArgumentException: console id bad name,20000
+C serialIdSet(String,int)(bad name,20000) s2
+  ! IllegalArgumentException: console id bad name,20000
+C serialIdSet(String,int)(null,-1) s0
+  ! IllegalArgumentException: console id null,-1
+C serialIdSet(String,int)(null,-1) s2
+  ! IllegalArgumentException: console id null,-1
+C serialIdSet(String,int)(null,0) s0
+  ! IllegalArgumentException: console id null,0
+C serialIdSet(String,int)(null,0) s2
+  ! IllegalArgumentException: console id null,0
+C serialIdSet(String,int)(null,1) s0
+  ! IllegalArgumentException: console id null,1
+C serialIdSet(String,int)(null,1) s2
+  ! IllegalArgumentException: console id null,1
+C serialIdSet(String,int)(null,2) s0
+  ! IllegalArgumentException: console id null,2
+C serialIdSet(String,int)(null,2) s2
+  ! IllegalArgumentException: console id null,2
+C serialIdSet(String,int)(null,3) s0
+  ! IllegalArgumentException: console id null,3
+C serialIdSet(String,int)(null,3) s2
+  ! IllegalArgumentException: console id null,3
+C serialIdSet(String,int)(null,5) s0
+  ! IllegalArgumentException: console id null,5
+C serialIdSet(String,int)(null,5) s2
+  ! IllegalArgumentException: console id null,5
+C serialIdSet(String,int)(null,6) s0
+  ! IllegalArgumentException: console id null,6
+C serialIdSet(String,int)(null,6) s2
+  ! IllegalArgumentException: console id null,6
+C serialIdSet(String,int)(null,10) s0
+  ! IllegalArgumentException: console id null,10
+C serialIdSet(String,int)(null,10) s2
+  ! IllegalArgumentException: console id null,10
+C serialIdSet(String,int)(null,12) s0
+  ! IllegalArgumentException: console id null,12
+C serialIdSet(String,int)(null,12) s2
+  ! IllegalArgumentException: console id null,12
+C serialIdSet(String,int)(null,13) s0
+  ! IllegalArgumentException: console id null,13
+C serialIdSet(String,int)(null,13) s2
+  ! IllegalArgumentException: console id null,13
+C serialIdSet(String,int)(null,17) s0
+  ! IllegalArgumentException: console id null,17
+C serialIdSet(String,int)(null,17) s2
+  ! IllegalArgumentException: console id null,17
+C serialIdSet(String,int)(null,44) s0
+  ! IllegalArgumentException: console id null,44
+C serialIdSet(String,int)(null,44) s2
+  ! IllegalArgumentException: console id null,44
+C serialIdSet(String,int)(null,50) s0
+  ! IllegalArgumentException: console id null,50
+C serialIdSet(String,int)(null,50) s2
+  ! IllegalArgumentException: console id null,50
+C serialIdSet(String,int)(null,100) s0
+  ! IllegalArgumentException: console id null,100
+C serialIdSet(String,int)(null,100) s2
+  ! IllegalArgumentException: console id null,100
+C serialIdSet(String,int)(null,101) s0
+  ! IllegalArgumentException: console id null,101
+C serialIdSet(String,int)(null,101) s2
+  ! IllegalArgumentException: console id null,101
+C serialIdSet(String,int)(null,106) s0
+  ! IllegalArgumentException: console id null,106
+C serialIdSet(String,int)(null,106) s2
+  ! IllegalArgumentException: console id null,106
+C serialIdSet(String,int)(null,160) s0
+  ! IllegalArgumentException: console id null,160
+C serialIdSet(String,int)(null,160) s2
+  ! IllegalArgumentException: console id null,160
+C serialIdSet(String,int)(null,192) s0
+  ! IllegalArgumentException: console id null,192
+C serialIdSet(String,int)(null,192) s2
+  ! IllegalArgumentException: console id null,192
+C serialIdSet(String,int)(null,500) s0
+  ! IllegalArgumentException: console id null,500
+C serialIdSet(String,int)(null,500) s2
+  ! IllegalArgumentException: console id null,500
+C serialIdSet(String,int)(null,20000) s0
+  ! IllegalArgumentException: console id null,20000
+C serialIdSet(String,int)(null,20000) s2
+  ! IllegalArgumentException: console id null,20000
+C serialOn()() s0
+  ! RemoteException: getConsoleEnable: not on the Z9X, nothing sent
+C serialOn()() s1
+  ! RemoteException: getConsoleEnable: not on the Z9X, nothing sent
+C serialOn()() s2
+  ! RemoteException: getConsoleEnable: not on the Z9X, nothing sent
+C serialOn()() s3
+  ! RemoteException: getConsoleEnable: not on the Z9X, nothing sent
+C serialOnSet(boolean)(false) s0
+  ! RemoteException: setConsoleEnable: not on the Z9X, nothing sent
+C serialOnSet(boolean)(false) s2
+  ! RemoteException: setConsoleEnable: not on the Z9X, nothing sent
+C serialOnSet(boolean)(true) s0
+  ! RemoteException: setConsoleEnable: not on the Z9X, nothing sent
+C serialOnSet(boolean)(true) s2
+  ! RemoteException: setConsoleEnable: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
 C set3DMode(Mode3D)(OFF) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 190 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:1
   = true
@@ -14429,6 +15429,22 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "s" is null
+C haltSleep(boolean)(false) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:1
+  = null
+C haltSleep(boolean)(false) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:1
+  = null
+C haltSleep(boolean)(true) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 i32:1
+  = null
+C haltSleep(boolean)(true) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 241 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 i32:1
+  = null
 C hasAiContrast()() s0
   = true
 C hasAiContrast()() s1
@@ -14501,6 +15517,14 @@ C hasNativeFrameRate()() s2
   = true
 C hasNativeFrameRate()() s3
   = true
+C hasScreen()() s0
+  = false
+C hasScreen()() s1
+  = false
+C hasScreen()() s2
+  = false
+C hasScreen()() s3
+  = false
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -14749,6 +15773,14 @@ C nuiReaderReady()() s2
   = true
 C nuiReaderReady()() s3
   = true
+C refused()() s0
+  = false
+C refused()() s1
+  = false
+C refused()() s2
+  = false
+C refused()() s3
+  = false
 C regenerateBootLogo()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 158 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
   = 1
@@ -14915,6 +15947,338 @@ C rotateScreen(boolean,float)(true,-1.0) s0
   ! IllegalArgumentException: rotation step -1.0
 C rotateScreen(boolean,float)(true,-1.0) s2
   ! IllegalArgumentException: rotation step -1.0
+C screen()() s0
+  ! RemoteException: GetScreenMetaData: not on the Z9X, nothing sent
+C screen()() s1
+  ! RemoteException: GetScreenMetaData: not on the Z9X, nothing sent
+C screen()() s2
+  ! RemoteException: GetScreenMetaData: not on the Z9X, nothing sent
+C screen()() s3
+  ! RemoteException: GetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,0) s0
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,0) s2
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,1) s0
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,1) s2
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,2) s0
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,2) s2
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,5) s0
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,5) s2
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,13) s0
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,13) s2
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,50) s0
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,50) s2
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,100) s0
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,100) s2
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,160) s0
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(0,160) s2
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,0) s0
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,0) s2
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,1) s0
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,1) s2
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,2) s0
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,2) s2
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,5) s0
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,5) s2
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,13) s0
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,13) s2
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,50) s0
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,50) s2
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,100) s0
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,100) s2
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,160) s0
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(1,160) s2
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,0) s0
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,0) s2
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,1) s0
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,1) s2
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,2) s0
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,2) s2
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,5) s0
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,5) s2
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,13) s0
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,13) s2
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,50) s0
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,50) s2
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,100) s0
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,100) s2
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,160) s0
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(2,160) s2
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,0) s0
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,0) s2
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,1) s0
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,1) s2
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,2) s0
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,2) s2
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,5) s0
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,5) s2
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,13) s0
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,13) s2
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,50) s0
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,50) s2
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,100) s0
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(5,100) s2
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(5,160) s0
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(5,160) s2
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,0) s0
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,0) s2
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,1) s0
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,1) s2
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,2) s0
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,2) s2
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,5) s0
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,5) s2
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,13) s0
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,13) s2
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,50) s0
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,50) s2
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,100) s0
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(13,100) s2
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(13,160) s0
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(13,160) s2
+  ! RemoteException: SetScreenMetaData: not on the Z9X, nothing sent
+C screenSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,0) s0
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,0) s2
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,1) s0
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,1) s2
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,2) s0
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,2) s2
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,5) s0
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,5) s2
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,13) s0
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,13) s2
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,50) s0
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,50) s2
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,100) s0
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,100) s2
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,160) s0
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(50,160) s2
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,0) s0
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,0) s2
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,1) s0
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,1) s2
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,2) s0
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,2) s2
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,5) s0
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,5) s2
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,13) s0
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,13) s2
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,50) s0
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,50) s2
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,100) s0
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,100) s2
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,160) s0
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(100,160) s2
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,0) s0
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,0) s2
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,1) s0
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,1) s2
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,2) s0
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,2) s2
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,5) s0
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,5) s2
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,13) s0
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,13) s2
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,50) s0
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,50) s2
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,100) s0
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,100) s2
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,160) s0
+  ! IllegalArgumentException: HDR screen 160 160
+C screenSet(int,int)(160,160) s2
+  ! IllegalArgumentException: HDR screen 160 160
 C sendAfCardClosed()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 307 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:5
   TX xgimi.hardware.gmpf@1.0::IGmpf 307 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:3
@@ -14979,6 +16343,642 @@ C sendRemoteAutofocus()() s2
 C sendRemoteAutofocus()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 307 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:44
   = null
+C serialFlag(SerialFlag)(ACK_GROUP) s0
+  ! RemoteException: getConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(ACK_GROUP) s2
+  ! RemoteException: getConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(ACK_ALL) s0
+  ! RemoteException: getConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(ACK_ALL) s2
+  ! RemoteException: getConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(MASTER) s0
+  ! RemoteException: getConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(MASTER) s2
+  ! RemoteException: getConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(null) s0
+  ! RemoteException: getConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlag(SerialFlag)(null) s2
+  ! RemoteException: getConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_GROUP,false) s0
+  ! RemoteException: setConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_GROUP,false) s2
+  ! RemoteException: setConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_GROUP,true) s0
+  ! RemoteException: setConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_GROUP,true) s2
+  ! RemoteException: setConsoleGroupAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_ALL,false) s0
+  ! RemoteException: setConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_ALL,false) s2
+  ! RemoteException: setConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_ALL,true) s0
+  ! RemoteException: setConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(ACK_ALL,true) s2
+  ! RemoteException: setConsoleAllAckEnable: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(MASTER,false) s0
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(MASTER,false) s2
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(MASTER,true) s0
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(MASTER,true) s2
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(null,false) s0
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(null,false) s2
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(null,true) s0
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialFlagSet(SerialFlag,boolean)(null,true) s2
+  ! RemoteException: setConsoleSeriesHost: not on the Z9X, nothing sent
+C serialId()() s0
+  ! RemoteException: getConsoleID: not on the Z9X, nothing sent
+C serialId()() s1
+  ! RemoteException: getConsoleID: not on the Z9X, nothing sent
+C serialId()() s2
+  ! RemoteException: getConsoleID: not on the Z9X, nothing sent
+C serialId()() s3
+  ! RemoteException: getConsoleID: not on the Z9X, nothing sent
+C serialIdSet(String,int)(NativeUIWatch,-1) s0
+  ! IllegalArgumentException: console id NativeUIWatch,-1
+C serialIdSet(String,int)(NativeUIWatch,-1) s2
+  ! IllegalArgumentException: console id NativeUIWatch,-1
+C serialIdSet(String,int)(NativeUIWatch,0) s0
+  ! IllegalArgumentException: console id NativeUIWatch,0
+C serialIdSet(String,int)(NativeUIWatch,0) s2
+  ! IllegalArgumentException: console id NativeUIWatch,0
+C serialIdSet(String,int)(NativeUIWatch,1) s0
+  ! IllegalArgumentException: console id NativeUIWatch,1
+C serialIdSet(String,int)(NativeUIWatch,1) s2
+  ! IllegalArgumentException: console id NativeUIWatch,1
+C serialIdSet(String,int)(NativeUIWatch,2) s0
+  ! IllegalArgumentException: console id NativeUIWatch,2
+C serialIdSet(String,int)(NativeUIWatch,2) s2
+  ! IllegalArgumentException: console id NativeUIWatch,2
+C serialIdSet(String,int)(NativeUIWatch,3) s0
+  ! IllegalArgumentException: console id NativeUIWatch,3
+C serialIdSet(String,int)(NativeUIWatch,3) s2
+  ! IllegalArgumentException: console id NativeUIWatch,3
+C serialIdSet(String,int)(NativeUIWatch,5) s0
+  ! IllegalArgumentException: console id NativeUIWatch,5
+C serialIdSet(String,int)(NativeUIWatch,5) s2
+  ! IllegalArgumentException: console id NativeUIWatch,5
+C serialIdSet(String,int)(NativeUIWatch,6) s0
+  ! IllegalArgumentException: console id NativeUIWatch,6
+C serialIdSet(String,int)(NativeUIWatch,6) s2
+  ! IllegalArgumentException: console id NativeUIWatch,6
+C serialIdSet(String,int)(NativeUIWatch,10) s0
+  ! IllegalArgumentException: console id NativeUIWatch,10
+C serialIdSet(String,int)(NativeUIWatch,10) s2
+  ! IllegalArgumentException: console id NativeUIWatch,10
+C serialIdSet(String,int)(NativeUIWatch,12) s0
+  ! IllegalArgumentException: console id NativeUIWatch,12
+C serialIdSet(String,int)(NativeUIWatch,12) s2
+  ! IllegalArgumentException: console id NativeUIWatch,12
+C serialIdSet(String,int)(NativeUIWatch,13) s0
+  ! IllegalArgumentException: console id NativeUIWatch,13
+C serialIdSet(String,int)(NativeUIWatch,13) s2
+  ! IllegalArgumentException: console id NativeUIWatch,13
+C serialIdSet(String,int)(NativeUIWatch,17) s0
+  ! IllegalArgumentException: console id NativeUIWatch,17
+C serialIdSet(String,int)(NativeUIWatch,17) s2
+  ! IllegalArgumentException: console id NativeUIWatch,17
+C serialIdSet(String,int)(NativeUIWatch,44) s0
+  ! IllegalArgumentException: console id NativeUIWatch,44
+C serialIdSet(String,int)(NativeUIWatch,44) s2
+  ! IllegalArgumentException: console id NativeUIWatch,44
+C serialIdSet(String,int)(NativeUIWatch,50) s0
+  ! IllegalArgumentException: console id NativeUIWatch,50
+C serialIdSet(String,int)(NativeUIWatch,50) s2
+  ! IllegalArgumentException: console id NativeUIWatch,50
+C serialIdSet(String,int)(NativeUIWatch,100) s0
+  ! IllegalArgumentException: console id NativeUIWatch,100
+C serialIdSet(String,int)(NativeUIWatch,100) s2
+  ! IllegalArgumentException: console id NativeUIWatch,100
+C serialIdSet(String,int)(NativeUIWatch,101) s0
+  ! IllegalArgumentException: console id NativeUIWatch,101
+C serialIdSet(String,int)(NativeUIWatch,101) s2
+  ! IllegalArgumentException: console id NativeUIWatch,101
+C serialIdSet(String,int)(NativeUIWatch,106) s0
+  ! IllegalArgumentException: console id NativeUIWatch,106
+C serialIdSet(String,int)(NativeUIWatch,106) s2
+  ! IllegalArgumentException: console id NativeUIWatch,106
+C serialIdSet(String,int)(NativeUIWatch,160) s0
+  ! IllegalArgumentException: console id NativeUIWatch,160
+C serialIdSet(String,int)(NativeUIWatch,160) s2
+  ! IllegalArgumentException: console id NativeUIWatch,160
+C serialIdSet(String,int)(NativeUIWatch,192) s0
+  ! IllegalArgumentException: console id NativeUIWatch,192
+C serialIdSet(String,int)(NativeUIWatch,192) s2
+  ! IllegalArgumentException: console id NativeUIWatch,192
+C serialIdSet(String,int)(NativeUIWatch,500) s0
+  ! IllegalArgumentException: console id NativeUIWatch,500
+C serialIdSet(String,int)(NativeUIWatch,500) s2
+  ! IllegalArgumentException: console id NativeUIWatch,500
+C serialIdSet(String,int)(NativeUIWatch,20000) s0
+  ! IllegalArgumentException: console id NativeUIWatch,20000
+C serialIdSet(String,int)(NativeUIWatch,20000) s2
+  ! IllegalArgumentException: console id NativeUIWatch,20000
+C serialIdSet(String,int)(bad name,-1) s0
+  ! IllegalArgumentException: console id bad name,-1
+C serialIdSet(String,int)(bad name,-1) s2
+  ! IllegalArgumentException: console id bad name,-1
+C serialIdSet(String,int)(bad name,0) s0
+  ! IllegalArgumentException: console id bad name,0
+C serialIdSet(String,int)(bad name,0) s2
+  ! IllegalArgumentException: console id bad name,0
+C serialIdSet(String,int)(bad name,1) s0
+  ! IllegalArgumentException: console id bad name,1
+C serialIdSet(String,int)(bad name,1) s2
+  ! IllegalArgumentException: console id bad name,1
+C serialIdSet(String,int)(bad name,2) s0
+  ! IllegalArgumentException: console id bad name,2
+C serialIdSet(String,int)(bad name,2) s2
+  ! IllegalArgumentException: console id bad name,2
+C serialIdSet(String,int)(bad name,3) s0
+  ! IllegalArgumentException: console id bad name,3
+C serialIdSet(String,int)(bad name,3) s2
+  ! IllegalArgumentException: console id bad name,3
+C serialIdSet(String,int)(bad name,5) s0
+  ! IllegalArgumentException: console id bad name,5
+C serialIdSet(String,int)(bad name,5) s2
+  ! IllegalArgumentException: console id bad name,5
+C serialIdSet(String,int)(bad name,6) s0
+  ! IllegalArgumentException: console id bad name,6
+C serialIdSet(String,int)(bad name,6) s2
+  ! IllegalArgumentException: console id bad name,6
+C serialIdSet(String,int)(bad name,10) s0
+  ! IllegalArgumentException: console id bad name,10
+C serialIdSet(String,int)(bad name,10) s2
+  ! IllegalArgumentException: console id bad name,10
+C serialIdSet(String,int)(bad name,12) s0
+  ! IllegalArgumentException: console id bad name,12
+C serialIdSet(String,int)(bad name,12) s2
+  ! IllegalArgumentException: console id bad name,12
+C serialIdSet(String,int)(bad name,13) s0
+  ! IllegalArgumentException: console id bad name,13
+C serialIdSet(String,int)(bad name,13) s2
+  ! IllegalArgumentException: console id bad name,13
+C serialIdSet(String,int)(bad name,17) s0
+  ! IllegalArgumentException: console id bad name,17
+C serialIdSet(String,int)(bad name,17) s2
+  ! IllegalArgumentException: console id bad name,17
+C serialIdSet(String,int)(bad name,44) s0
+  ! IllegalArgumentException: console id bad name,44
+C serialIdSet(String,int)(bad name,44) s2
+  ! IllegalArgumentException: console id bad name,44
+C serialIdSet(String,int)(bad name,50) s0
+  ! IllegalArgumentException: console id bad name,50
+C serialIdSet(String,int)(bad name,50) s2
+  ! IllegalArgumentException: console id bad name,50
+C serialIdSet(String,int)(bad name,100) s0
+  ! IllegalArgumentException: console id bad name,100
+C serialIdSet(String,int)(bad name,100) s2
+  ! IllegalArgumentException: console id bad name,100
+C serialIdSet(String,int)(bad name,101) s0
+  ! IllegalArgumentException: console id bad name,101
+C serialIdSet(String,int)(bad name,101) s2
+  ! IllegalArgumentException: console id bad name,101
+C serialIdSet(String,int)(bad name,106) s0
+  ! IllegalArgumentException: console id bad name,106
+C serialIdSet(String,int)(bad name,106) s2
+  ! IllegalArgumentException: console id bad name,106
+C serialIdSet(String,int)(bad name,160) s0
+  ! IllegalArgumentException: console id bad name,160
+C serialIdSet(String,int)(bad name,160) s2
+  ! IllegalArgumentException: console id bad name,160
+C serialIdSet(String,int)(bad name,192) s0
+  ! IllegalArgumentException: console id bad name,192
+C serialIdSet(String,int)(bad name,192) s2
+  ! IllegalArgumentException: console id bad name,192
+C serialIdSet(String,int)(bad name,500) s0
+  ! IllegalArgumentException: console id bad name,500
+C serialIdSet(String,int)(bad name,500) s2
+  ! IllegalArgumentException: console id bad name,500
+C serialIdSet(String,int)(bad name,20000) s0
+  ! IllegalArgumentException: console id bad name,20000
+C serialIdSet(String,int)(bad name,20000) s2
+  ! IllegalArgumentException: console id bad name,20000
+C serialIdSet(String,int)(null,-1) s0
+  ! IllegalArgumentException: console id null,-1
+C serialIdSet(String,int)(null,-1) s2
+  ! IllegalArgumentException: console id null,-1
+C serialIdSet(String,int)(null,0) s0
+  ! IllegalArgumentException: console id null,0
+C serialIdSet(String,int)(null,0) s2
+  ! IllegalArgumentException: console id null,0
+C serialIdSet(String,int)(null,1) s0
+  ! IllegalArgumentException: console id null,1
+C serialIdSet(String,int)(null,1) s2
+  ! IllegalArgumentException: console id null,1
+C serialIdSet(String,int)(null,2) s0
+  ! IllegalArgumentException: console id null,2
+C serialIdSet(String,int)(null,2) s2
+  ! IllegalArgumentException: console id null,2
+C serialIdSet(String,int)(null,3) s0
+  ! IllegalArgumentException: console id null,3
+C serialIdSet(String,int)(null,3) s2
+  ! IllegalArgumentException: console id null,3
+C serialIdSet(String,int)(null,5) s0
+  ! IllegalArgumentException: console id null,5
+C serialIdSet(String,int)(null,5) s2
+  ! IllegalArgumentException: console id null,5
+C serialIdSet(String,int)(null,6) s0
+  ! IllegalArgumentException: console id null,6
+C serialIdSet(String,int)(null,6) s2
+  ! IllegalArgumentException: console id null,6
+C serialIdSet(String,int)(null,10) s0
+  ! IllegalArgumentException: console id null,10
+C serialIdSet(String,int)(null,10) s2
+  ! IllegalArgumentException: console id null,10
+C serialIdSet(String,int)(null,12) s0
+  ! IllegalArgumentException: console id null,12
+C serialIdSet(String,int)(null,12) s2
+  ! IllegalArgumentException: console id null,12
+C serialIdSet(String,int)(null,13) s0
+  ! IllegalArgumentException: console id null,13
+C serialIdSet(String,int)(null,13) s2
+  ! IllegalArgumentException: console id null,13
+C serialIdSet(String,int)(null,17) s0
+  ! IllegalArgumentException: console id null,17
+C serialIdSet(String,int)(null,17) s2
+  ! IllegalArgumentException: console id null,17
+C serialIdSet(String,int)(null,44) s0
+  ! IllegalArgumentException: console id null,44
+C serialIdSet(String,int)(null,44) s2
+  ! IllegalArgumentException: console id null,44
+C serialIdSet(String,int)(null,50) s0
+  ! IllegalArgumentException: console id null,50
+C serialIdSet(String,int)(null,50) s2
+  ! IllegalArgumentException: console id null,50
+C serialIdSet(String,int)(null,100) s0
+  ! IllegalArgumentException: console id null,100
+C serialIdSet(String,int)(null,100) s2
+  ! IllegalArgumentException: console id null,100
+C serialIdSet(String,int)(null,101) s0
+  ! IllegalArgumentException: console id null,101
+C serialIdSet(String,int)(null,101) s2
+  ! IllegalArgumentException: console id null,101
+C serialIdSet(String,int)(null,106) s0
+  ! IllegalArgumentException: console id null,106
+C serialIdSet(String,int)(null,106) s2
+  ! IllegalArgumentException: console id null,106
+C serialIdSet(String,int)(null,160) s0
+  ! IllegalArgumentException: console id null,160
+C serialIdSet(String,int)(null,160) s2
+  ! IllegalArgumentException: console id null,160
+C serialIdSet(String,int)(null,192) s0
+  ! IllegalArgumentException: console id null,192
+C serialIdSet(String,int)(null,192) s2
+  ! IllegalArgumentException: console id null,192
+C serialIdSet(String,int)(null,500) s0
+  ! IllegalArgumentException: console id null,500
+C serialIdSet(String,int)(null,500) s2
+  ! IllegalArgumentException: console id null,500
+C serialIdSet(String,int)(null,20000) s0
+  ! IllegalArgumentException: console id null,20000
+C serialIdSet(String,int)(null,20000) s2
+  ! IllegalArgumentException: console id null,20000
+C serialOn()() s0
+  ! RemoteException: getConsoleEnable: not on the Z9X, nothing sent
+C serialOn()() s1
+  ! RemoteException: getConsoleEnable: not on the Z9X, nothing sent
+C serialOn()() s2
+  ! RemoteException: getConsoleEnable: not on the Z9X, nothing sent
+C serialOn()() s3
+  ! RemoteException: getConsoleEnable: not on the Z9X, nothing sent
+C serialOnSet(boolean)(false) s0
+  ! RemoteException: setConsoleEnable: not on the Z9X, nothing sent
+C serialOnSet(boolean)(false) s2
+  ! RemoteException: setConsoleEnable: not on the Z9X, nothing sent
+C serialOnSet(boolean)(true) s0
+  ! RemoteException: setConsoleEnable: not on the Z9X, nothing sent
+C serialOnSet(boolean)(true) s2
+  ! RemoteException: setConsoleEnable: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(-1,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(0,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(1,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(2,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(5,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(13,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(50,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(100,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,-1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,-1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,0) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,0) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,1) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,1) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,2) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,2) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,5) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,5) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,13) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,13) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,50) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,50) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,100) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,100) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,160) s0
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
+C serialSync(int,int)(160,160) s2
+  ! RemoteException: setConsoleCmd: not on the Z9X, nothing sent
 C set3DMode(Mode3D)(OFF) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 190 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:1
   = true

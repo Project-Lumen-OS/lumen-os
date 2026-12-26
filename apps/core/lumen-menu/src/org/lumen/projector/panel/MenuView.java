@@ -11,6 +11,7 @@ import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RectShape;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -28,6 +29,7 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.PagedPanel;
 import org.lumen.projector.ui.SliderRow;
+import org.lumen.projector.ui.Stay;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.theme.Curves;
@@ -97,6 +99,8 @@ final class MenuView extends PagedPanel {
         }
     }
 
+    /** The first frame of the window says in the log how long it took from here (tools/kt, kt measure). */
+    private final long begun = SystemClock.uptimeMillis();
     private final Host host;
     private final QuickCardView card;
     private final boolean bar;
@@ -273,7 +277,7 @@ final class MenuView extends PagedPanel {
     }
 
     @Override
-    protected long autoHideMs() { return bar ? MenuLayout.BAR_HIDE_MS : DEFAULT_AUTO_HIDE_MS; }
+    protected Stay stay() { return bar ? Stay.KEY_BAR : Stay.MENU; }
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
@@ -347,6 +351,7 @@ final class MenuView extends PagedPanel {
         root.setClipChildren(false);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         fade = ThemeFade.follow(root, host::onTheme);
+        root.getViewTreeObserver().registerFrameCommitCallback(() -> Log.i(TAG, "drawn " + (SystemClock.uptimeMillis() - begun) + " ms after it was begun"));
         if (!bar) {
             // scrim: the video darkens towards the panel (half at its edge to nothing at 60 % of the screen)
             final float scrimW = Ui.pxf(c, MenuLayout.SCRIM_W);
@@ -433,7 +438,7 @@ final class MenuView extends PagedPanel {
         clearAccent();
         Page cur = stack.peek();
         if (cur != null) cur.hidden();
-        if (popup != null) popup.list.removeAllViews();
+        if (popup != null) popup.clear();
         hideSheet();
         if (all != null) all.clear();
         if (held != null) { held.setHeld(false); held = null; }
@@ -815,7 +820,7 @@ final class MenuView extends PagedPanel {
                 .withEndAction(() -> {
                     if (stack.size() <= 1 || isAllMode()) {
                         popup.setVisibility(View.GONE);
-                        popup.list.removeAllViews();
+                        popup.clear();
                     }
                 }).start();
     }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle
 
+import java.io.File
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -61,19 +62,37 @@ class PipelinePlugin : Plugin<Project> {
             description = "Everything that this computer can check: check, mutation tests of the modules, and planted faults of the scripts."
             dependsOn("check", "hostTests", ":shell-testkit:plantedFaults")
         }
-        // every module's check joins it (HostTestPlugin, KotlinCliPlugin)
+        p.tasks.register("storeModules", StoreModules::class.java) {
+            group = GROUP
+            description = "Build and test the modules of Lumen Store (the repository lumen-modules) with this tree, and look up their rows in its menus, if what they go by has changed. " +
+                "-PlumenModules=<checkout> takes a checkout of this computer, -PmodulesBranch=<branch> a branch, if there is one. It needs an Android SDK."
+            root.set(p.rootDir)
+            place.set(File(out, "lumen-modules"))
+            answer.set(File(out, "store-modules.txt"))
+            checkout.set(p.providers.gradleProperty("lumenModules"))
+            branch.set(p.providers.gradleProperty("modulesBranch"))
+        }
+        val affected = p.tasks.register("affected", AffectedReport::class.java) {
+            group = GROUP
+            description = "Which modules and packages the change since the commit -Psince can break. Without it all of them."
+            page.set(File(out, "affected.md"))
+        }
+        fun asked(module: Project) = module.path in Affected.of(p).modules
+        // every module's check joins it (HostTestPlugin, KotlinPlugin)
         p.tasks.register("moduleTests") {
             group = "verification"
-            description = "check of every Gradle module: its JUnit and Robolectric tests"
+            description = "check of every Gradle module: its JUnit and Robolectric tests. -Psince=<commit>: of those that the change since then touches. -Pshard=1/3: the first of three parts"
+            dependsOn(affected, Shards.of(p, Shards.TESTS) { module -> if (module in Affected.modules(p) && asked(module)) module.tasks.named("check") else null })
+        }
+        p.tasks.register("packages") {
+            group = "verification"
+            description = "Every package of every app, for the images and for the Store, or with -Psince=<commit> none of them if the change since then touches no app"
+            dependsOn(affected, p.provider { if (Affected.of(p).apps) listOf("fetchInputs", ":image-plan:apps", ":image-plan:storeApps") else emptyList() })
         }
         p.tasks.register("mutants") {
             group = "verification"
-            description = "PIT and its survivor check of every module that has them. -Pshard=1/2: the first of two halves"
-            dependsOn(p.providers.gradleProperty("shard").orElse("1/1").map { shard ->
-                val (part, of) = requireNotNull(Regex("([1-9])/([1-9])").matchEntire(shard)) { "-Pshard is <part>/<number of parts>, not $shard" }.destructured.let { (a, b) -> a.toInt() to b.toInt() }
-                require(part <= of) { "-Pshard=$shard: there are only $of parts" }
-                p.subprojects.filter { "pitCheck" in it.tasks.names }.sortedBy { it.path }.filterIndexed { place, _ -> place % of == part - 1 }.map { it.tasks.named("pitCheck") }
-            })
+            description = "PIT and its survivor check of every module that has them. -Pshard=1/3: the first of three parts"
+            dependsOn(Shards.of(p, Shards.MUTANTS) { module -> if ("pitCheck" in module.tasks.names) module.tasks.named("pitCheck") else null })
         }
         p.tasks.register("hostTests") {
             group = "verification"

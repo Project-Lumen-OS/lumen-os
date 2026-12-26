@@ -2,40 +2,26 @@
 package org.lumen.home.ui;
 
 import android.content.Context;
-import android.content.res.AssetManager;
-import android.content.res.Resources;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
-import android.util.DisplayMetrics;
-import android.util.Log;
-import android.util.SparseArray;
-import android.util.TypedValue;
 import android.view.View;
 import android.view.animation.Interpolator;
 import android.widget.TextView;
 
-import org.lumen.ui.Inter;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Curves;
-import org.lumen.ui.theme.Theme.Focus;
 import org.lumen.ui.theme.Theme.Motion;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
-import org.lumen.ui.theme.Theme.Stroke;
-import org.lumen.ui.theme.Theme.Type;
-import org.lumen.ui.theme.Theme.Weight;
 import org.lumen.ui.theme.ThemeAlpha;
 import org.lumen.ui.theme.ThemeColor;
-import org.lumen.ui.theme.ThemeDimen;
-import org.lumen.ui.theme.ThemeWeight;
 import org.lumen.ui.theme.Ui;
 import org.lumen.ui.theme.TextStyle;
 
 /**
  * Lumen Home 2.0 look: the shared palette of org.lumen.ui ({@link LumenTheme}: Светлая by default,
  * Тёмная, Авто) and Inter for every text. Every size is in px of the 1920x1080 UI ("design px"), scaled to the real
- * display with {@link #px} ({@link UiScale}). The colour fields are filled by {@link #apply} from the palette on
+ * display with {@link #px} ({@link UiScale}). {@link #P} is the palette on
  * screen, so Files, the panels and search follow the theme with Home. Every value comes from the one Lumen theme
  * ({@link org.lumen.ui.theme.Theme}, tools/theme/tokens.json): the helpers below take its tokens, never a number.
  */
@@ -46,13 +32,9 @@ public final class Theme {
     public static Palette P = LumenTheme.LIGHT;
     /** White and black, the same in both themes (over art, the dark field's focus): the theme's own values. */
     public static final int WHITE = org.lumen.ui.theme.Theme.Color.WHITE, BLACK = org.lumen.ui.theme.Theme.Color.BLACK;
-    public static int BG, BG_GLOW, BG_LOW, SURFACE, SURFACE2, SURFACE3, PANEL, PANEL_LINE, TEXT1, TEXT2, TEXT3,
-            PTEXT1, PTEXT2, PTEXT3, FOCUS, ON_FOCUS, PFOCUS, ON_PFOCUS, RING, RING_GAP, ACCENT, ACCENT_STRONG,
-            PROGRESS, TRACK, OK, SHADOW, SCRIM, BANNER_LINE;
 
     // ------------------------------------------------------------------ geometry (design px)
-    public static final int MARGIN = Space.MARGIN, SAFE = Space.SAFE, GAP = Space.ITEM_GAP_HOME_STATUS_GAP, RADIUS = Radius.CARD;
-    public static final float FOCUS_SCALE = Focus.TILE;
+    public static final int MARGIN = Space.MARGIN, SAFE = Space.SAFE, RADIUS = Radius.CARD;
 
     // ------------------------------------------------------------------ motion
     public static final Interpolator EMPHASIZED = Curves.EMPHASIZED;
@@ -70,16 +52,9 @@ public final class Theme {
         apply(LumenTheme.palette(c));
     }
 
-    /** Fills the colour fields from {@code p}; views read them on their next bind or draw. */
+    /** {@code p} is the palette from now on; views read it on their next bind or draw. */
     public static void apply(Palette p) {
         P = p;
-        BG = p.bg; BG_GLOW = p.bgGlow; BG_LOW = p.bgLow; SURFACE = p.surface; SURFACE2 = p.surface2;
-        SURFACE3 = p.panelLine; PANEL = p.panel; PANEL_LINE = p.panelLine; TEXT1 = p.text1; TEXT2 = p.text2;
-        TEXT3 = p.text3; PTEXT1 = p.ptext1; PTEXT2 = p.ptext2; PTEXT3 = p.ptext3;
-        FOCUS = p.focus; ON_FOCUS = p.onFocus; PFOCUS = p.pfocus; ON_PFOCUS = p.onPfocus; RING = p.ring;
-        RING_GAP = p.ringGap; ACCENT = p.accent; ACCENT_STRONG = p.accent;
-        PROGRESS = p.progress; TRACK = p.track; OK = p.ok; SHADOW = p.shadow;
-        SCRIM = p.scrim; BANNER_LINE = p.bannerLine;
     }
 
     public static boolean dark() {
@@ -91,18 +66,8 @@ public final class Theme {
         return UiScale.px(design, sScale);
     }
 
-    /** Real px per design px: 1 at 1080p, 1.33 at 2K, 2 at 4K. */
-    public static float scale() {
-        return sScale;
-    }
-
     public static float pxf(float design) {
         return design * sScale;
-    }
-
-    /** Focus ring width (design 4 px). */
-    public static float ring() {
-        return pxf(Stroke.RING);
     }
 
     /**

@@ -22,6 +22,8 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
     /** Tags with their commits, beside those of the releases. */
     val tags = linkedMapOf<String, String>()
     val main = mutableSetOf<String>()
+    /** Tags of releases that the list leaves out, though everybody sees them. */
+    val unlisted = mutableSetOf<String>()
     var latest = "z9x-1.0.10"
     val changes = mutableListOf<String>()
     /** Every request, as `GET releases/tags/x`. */
@@ -38,7 +40,7 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
         start()
     }
     private val place = "http://127.0.0.1:${server.address.port}"
-    fun hub(token: String? = "t") = GitHub(repository, token, Sites("$place/api", "$place/uploads", "$place/web"), Duration.ZERO)
+    fun hub(token: String? = "t") = GitHub(repository, token, Sites("$place/api", "$place/uploads", "$place/web", "$place/sources"), Duration.ZERO)
     override fun close() = server.stop(0)
 
     fun release(tag: String, vararg files: Pair<String, String>, draft: Boolean = false, beta: Boolean = true): Entry =
@@ -68,7 +70,7 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
     private fun read(exchange: HttpExchange, path: String, may: Boolean) {
         val said: Json? = when {
             path == "releases/latest" -> Json.table("id" to 1, "tag_name" to latest, "draft" to false, "prerelease" to false, "assets" to releases.singleOrNull { it.tag == latest }?.let(::filesOf).orEmpty())
-            path == "releases" -> page(exchange, releases.filter { may || !it.draft }.map(::json))
+            path == "releases" -> page(exchange, releases.filter { (may || !it.draft) && it.tag !in unlisted }.map(::json))
             path == "tags" -> page(exchange, (tags.keys + releases.map { it.tag }).distinct().map { Json.table("name" to it) })
             path.startsWith("releases/tags/") -> releases.singleOrNull { it.tag == path.substringAfterLast('/') && !it.draft }?.let(::json)
             path.startsWith("git/ref/tags/") -> tags[path.substringAfterLast('/')]?.let { Json.table("object" to Json.table("sha" to it)) }

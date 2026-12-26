@@ -5,17 +5,14 @@ import android.content.Context;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import org.lumen.hdmi.InputWindow;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
-import org.lumen.projector.R;
 import org.lumen.projector.game.GamePrefs;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.CornersIo;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.OwedStore;
-import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.KstPoint;
@@ -24,11 +21,11 @@ import org.lumen.projector.ui.OverlayPanelHost;
 
 /**
  * The four corners of the gmpf projectors, as the stock KeyStoneWind asks for them (the codes are those of the Z9X):
- * 647 and the family's rules, the family's screen state (194), 586 and 573(2, false) while the real-time keystone is on, 186
+ * the rule of every card ({@link KeystoneRule}), the family's screen state (194), 586 and 573(2, false) while the real-time keystone is on, 186
  * the corners, 150 the check, 185 the new corners; after them 18(false, 0) if 18(true, 0) went out, 158(0) for the boot logo,
  * 573(2, true) and 194 again. 573 only arms the vendor's motion sensor again, it starts no keystone.
  *
- * <p>What the family does its own way is in {@link Family}: the lock of a top speed game, the refusal in 3D, 194, 18 and the reset.
+ * <p>What the family does its own way is in {@link Family}: 194, 18 and the reset.
  *
  * <p>The pause of the real-time keystone is also for the two shorter moves of the picture here, the shift of the zoom card and the
  * reset of the menu ({@link #pauseRealtime}), and for the level angles of the keystone page ({@link #pauseForAngles}). What a session
@@ -178,28 +175,7 @@ public final class GmpfCorners implements CornersIo {
 
     // ------------------------------------------------------------------ the card
 
-    /**
-     * The stock's rules: a top speed game on HDMI (isGameKeystoneMutex: the option alone is not enough, as it keeps its last value
-     * on every other source), and 3D.
-     */
-    @Override public int refusal() {
-        GameModeOption o = null;
-        try { o = g.getGameModeOption(); } catch (Exception e) { Log.w(TAG, "game option: " + e); }
-        StringBuilder read = new StringBuilder();
-        int rule = 0;
-        if (o != null && o.isTopSpeed()) {
-            boolean hdmi = InputWindow.get().onHdmi(g::getCurrentInputSource);
-            read.append("option ").append(o).append(" hdmi=").append(hdmi);
-            if (Family.kstGameLocked(g, g2, o.wire, hdmi, read, TAG)) rule = R.string.kst_reason_game;
-        }
-        if (rule == 0) {
-            boolean threeD = Family.threeD(g);
-            read.append(" 3D=").append(threeD);
-            if (threeD) rule = Family.keystoneNote(RefusalReason.THREE_D);
-        }
-        Log.i(TAG, "rules: " + read + (rule == 0 ? "" : ": refused"));
-        return rule;
-    }
+    @Override public int refusal() { return KeystoneRule.refusal(g, g2); }
 
     @Override public boolean open(String who) {
         Family.kstScreenOpen(g2, true, TAG);

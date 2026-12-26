@@ -34,7 +34,8 @@ import java.util.Set;
  * <li>absent: the rows of the family that this stock does not have, or that Lumen cannot drive on it
  * <li>picture.gamut, picture.3d: the options, in the order of the stock tree
  * <li>traits: dolby_modes, the picture mode list has Dolby Vision Bright and Dark while Dolby Vision plays; original_frame, the motion
- *     compensation offers the original frame; af_tips, the projector draws its own autofocus tips (focus event 336);
+ *     compensation offers the original frame; original_timing, its stock sends the timing step with it whatever the unit's feature says;
+ *     pan_tilt, the projector stands on a head that turns it; af_tips, the projector draws its own autofocus tips (focus event 336);
  *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays
  * <li>light, picture.iris, iris_f2_modes, lumens_mode.N: {@link StockLight}
  * <li>proven: what of {@link #MOVES} Lumen may move on this model, because somebody has read the calls in its own stock
@@ -65,7 +66,7 @@ public final class ModelMenu {
             FeatureId.PICTURE_HDR_SCREEN_GAIN, FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE,
             FeatureId.PICTURE_DV_SCREEN_GAIN, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER);
 
-    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "af_tips", "ai_contrast_in_hdr");
+    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr");
 
     /** Without its data nothing is offered, read or sent. */
     private static final ModelMenu NOTHING = new ModelMenu();
@@ -241,8 +242,8 @@ public final class ModelMenu {
 
     /**
      * The motors that the network API steps (ProjectorFeatures.LensSteps), as the app's screens move them: the focus, and with the zoom
-     * row the zoom and the lens shift, the two pages of the stock screen zoom_and_optical_shift. The screen displacement of the
-     * RS30 (zoom.move) stands beside it and moves the picture in the panel and the head, not the lens.
+     * row the zoom and the lens shift, the two pages of the stock screen zoom_and_optical_shift. The screen displacement (zoom.move)
+     * stands beside it and moves the picture in the panel, on an RS30 the head too, not the lens.
      */
     public Set<String> lensMotors() {
         Set<String> out = new LinkedHashSet<>();
@@ -253,7 +254,7 @@ public final class ModelMenu {
 
     /**
      * Has {@code bootModel} no {@code row} of the family? The screens outside the menu ask here: a row that the model does not have
-     * opens nothing and sends nothing (the Dangbei G0153: no corners, no lens, no projection page).
+     * opens nothing and sends nothing (the AURA: no zoom).
      */
     public static boolean lacks(String bootModel, FeatureId row) { return of(bootModel).absent.contains(row); }
 
@@ -295,6 +296,12 @@ public final class ModelMenu {
      * the sequence (RealCinema.timingStep).
      */
     public boolean originalFrame() { return traits.contains("original_frame"); }
+
+    /** Its stock sends the timing step with the original frame, whatever the unit's feature says ({@link RealCinema}). */
+    public boolean originalTiming() { return traits.contains("original_timing"); }
+
+    /** It stands on a pan-tilt head that turns it (stock support_pantilt_type 1). Without the trait nothing is ever sent to a head. */
+    public boolean panTilt() { return traits.contains("pan_tilt"); }
 
     public boolean afTips() { return traits.contains("af_tips"); }
 

@@ -58,6 +58,9 @@ public final class GmpfRotateIo implements RotateIo {
     }
 
     @Override
+    public int refusal() { return KeystoneRule.refusal(g, g2); }
+
+    @Override
     public boolean open(String who) throws Exception {
         owed.owe(SCREEN);
         Log.i(TAG, "enter: 194(1) -> " + g2.setAdjustScreenOpen(true));

@@ -2,6 +2,7 @@
 package org.lumen.files.model;
 
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -172,7 +173,7 @@ public final class ModelTest {
         same(String.join("/", n.crumbs()), "USB/a/b", "crumbs");
         Nav.Loc up = n.up();
         same(up.path + " " + up.focus, "/tmp/a b", "BACK focuses the folder it came from");
-        assertWithMessage("drive in use").that(n.uses(new LocalFs(new File("/tmp"))) && !n.uses(new LocalFs(new File("/other")))).isTrue();
+        assertWithMessage("the store of a step, not another one of the same drive").that(n.holds(fs) && !n.holds(new LocalFs(new File("/tmp")))).isTrue();
     }
 
     static void write(File f, int bytes) throws IOException {
@@ -447,6 +448,8 @@ public final class ModelTest {
         same(dv.name + "|" + dv.udn + "|" + dv.control, "NAS & Films|uuid:4d696e69|http://192.0.2.7:8200/ctl/ContentDir", "description");
         assertWithMessage("no ContentDirectory: no server")
                 .that(Upnp.describe(desc.replace("ContentDirectory", "AVTransport"), "http://192.0.2.7/")).isNull();
+        String bomb = "<?xml version=\"1.0\"?><!DOCTYPE d [<!ENTITY a \"aaaa\">]><root>&a;</root>";
+        assertThrows(IOException.class, () -> Xml.parse(bomb), "a document type of a stranger is refused before the parser sees it");
         assertWithMessage("object id escaped").that(Upnp.browse("64$1 <&>", 0, 200).contains("<ObjectID>64$1 &lt;&amp;&gt;</ObjectID>")).isTrue();
         String didl = "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
                 + "xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\">"

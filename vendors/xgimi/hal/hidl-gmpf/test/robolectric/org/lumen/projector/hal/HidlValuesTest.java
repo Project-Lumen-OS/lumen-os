@@ -27,10 +27,10 @@ public final class HidlValuesTest {
         refused(() -> wire.i32RetI32(HalCodes.GMPF_ZOOM_CONTROL, 5));
     }
 
-    @Test public void theSleepOfTheVendorHasOneForm() {
-        goes(() -> wire.i32I32(HalCodes.GMPF_GO_TO_SLEEP, 0, 0));
-        refused(() -> wire.i32I32(HalCodes.GMPF_GO_TO_SLEEP, 1, 0));
-        refused(() -> wire.i32I32(HalCodes.GMPF_GO_TO_SLEEP, 0, 1));
+    @Test public void theSleepOfTheVendorHasTheFormsOfTheStock() {
+        for (int mode : new int[] {0, 1}) for (int type : new int[] {0, 1}) goes(() -> wire.i32I32(HalCodes.GMPF_GO_TO_SLEEP, mode, type));
+        refused(() -> wire.i32I32(HalCodes.GMPF_GO_TO_SLEEP, 2, 1));
+        refused(() -> wire.i32I32(HalCodes.GMPF_GO_TO_SLEEP, 4, 2));
     }
 
     @Test public void aTextIsNoValueOfATable() {

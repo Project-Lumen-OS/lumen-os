@@ -51,7 +51,9 @@ public final class Transfer {
         for (Entry e : items) if (e.dir() && src.same(dst) && inside(e.path, into)) return Outcome.INTO_ITSELF;
         if (op == TransferOp.MOVE && src.same(dst)) return renames();
         try {
-            for (Entry e : items) total += bytes(src, e);
+            for (Entry e : items) total += bytes(src, e, stop);
+        } catch (Cancelled c) {
+            return Outcome.CANCELLED;
         } catch (IOException x) {
             return Outcome.FAILED;
         }
@@ -100,15 +102,16 @@ public final class Transfer {
         }
     }
 
-    /** Bytes of a file or a whole folder. */
-    public static long bytes(Fs fs, Entry e) throws IOException {
+    /** Bytes of a file or a whole folder. {@code stop} ends the count of a large one with {@link Cancelled}. */
+    public static long bytes(Fs fs, Entry e, BooleanSupplier stop) throws IOException {
         if (!e.dir()) return Math.max(0, e.size);
+        if (stop.getAsBoolean()) throw new Cancelled();
         long n = 0;
-        for (Entry c : fs.list(e.path)) n += bytes(fs, c);
+        for (Entry c : fs.list(e.path)) n += bytes(fs, c, stop);
         return n;
     }
 
-    private static final class Cancelled extends IOException {
+    public static final class Cancelled extends IOException {
         Cancelled() {
             super("cancelled");
         }
@@ -143,7 +146,8 @@ public final class Transfer {
     static void wipe(Fs fs, String path) {
         try {
             removeAll(fs, path);
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            // left behind on a disk that is gone or full; the transfer tells its own error
         }
     }
 

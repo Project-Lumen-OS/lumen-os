@@ -28,7 +28,7 @@ public final class GeometryOwedTest {
     }
 
     private Mt9681Zoom zoom() throws Exception {
-        Mt9681Zoom z = new Mt9681Zoom(vendor.hal, line -> { });
+        Mt9681Zoom z = new Mt9681Zoom(vendor.hal, 1, line -> { });
         z.open("test");
         z.size(null);
         return z;
@@ -71,7 +71,7 @@ public final class GeometryOwedTest {
     /** Without it the keystone after a move stayed off until the next reboot. */
     @Test
     public void aDisplacementPageThatDiedStopsTheHeadAndResumesTheKeystone() throws Exception {
-        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        PanTiltMove page = new PanTiltMove(vendor.head, PanTiltMove.Head.PANS);
         page.open();
         page.down(Way.LEFT);
         restart();
@@ -95,7 +95,7 @@ public final class GeometryOwedTest {
     @Test
     public void theKeystoneAfterAMoveResumesWithTheLastOneThatPausedIt() throws Exception {
         GeometrySequences.AngleWatch angles = new GeometrySequences.AngleWatch(vendor.hal);
-        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        PanTiltMove page = new PanTiltMove(vendor.head, PanTiltMove.Head.PANS);
         angles.start();
         page.open();
         angles.stop();
@@ -115,7 +115,7 @@ public final class GeometryOwedTest {
     @Test
     public void aPauseThatADeadProcessLeftDoesNotKeepTheKeystoneOffAfterTheNextPage() throws Exception {
         GeometrySequences.AngleWatch angles = new GeometrySequences.AngleWatch(vendor.hal);
-        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        PanTiltMove page = new PanTiltMove(vendor.head, PanTiltMove.Head.PANS);
         angles.start();
         vendor.lost.add(RESUME);
         assertThat(restart()).isEqualTo(1);
@@ -141,7 +141,7 @@ public final class GeometryOwedTest {
     @Test
     public void aResumeThatGotLostIsMadeUpForByTheNextPage() throws Exception {
         GeometrySequences.AngleWatch angles = new GeometrySequences.AngleWatch(vendor.hal);
-        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        PanTiltMove page = new PanTiltMove(vendor.head, PanTiltMove.Head.PANS);
         angles.start();
         vendor.lost.add(RESUME);
         assertThrows(IOException.class, angles::stop);
@@ -177,7 +177,7 @@ public final class GeometryOwedTest {
 
     @Test
     public void aHeadWhoseStopGotLostIsStoppedByTheNextProcess() throws Exception {
-        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        PanTiltMove page = new PanTiltMove(vendor.head, PanTiltMove.Head.PANS);
         page.down(Way.UP);
         vendor.lost.add("headMove[" + PanTiltHal.HEAD_STOP_TILT + "]");
         assertThrows(IOException.class, () -> page.up(Way.UP));

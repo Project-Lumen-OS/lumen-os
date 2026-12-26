@@ -13,30 +13,8 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = lumen.moduleDir.resolve("src")
-val ui = lumen.core("lumen-ui").resolve("src")
-
-// the plain classes the tests run against: the same files the old run.sh compiled, no Android SDK
-sourceSets.main {
-    java {
-        srcDirs(src, ui)
-        include(listOf("SignalItem", "SignalValues", "SignalReader", "SignalBudget", "PanelMode", "PanelToggle", "Judder",
-            "SignalFormat", "SignalText", "SignalSheet", "RowTone", "SignalItems", "SignalLook", "ReadSpeed", "SignalPlace",
-            "HdmiRxInfo", "InfoFrames", "PacketLayout", "ReceiverReport", "SignalRefresh", "OkHold", "SteadyRate", "LocalVideo",
-            "Rate", "Need", "Signal", "SignalState")
-            .map { "org/lumen/signal/$it.java" })
-        include("org/lumen/ui/Palette.java", "org/lumen/ui/Grid.java", "org/lumen/ui/theme/Theme*.java",
-            "org/lumen/ui/theme/TextStyle.java")
-    }
-}
-
-// the Android classes of the Robolectric tests, with what they need of the other modules
-lumen.androidClasses(listOf(src, ui) + listOf("lumen-remote", "lumen-icons", "lumen-common-strings").map { lumen.core(it).resolve("src") }.filter { it.isDirectory },
-    "org/lumen/signal/PanelMotion.java", "org/lumen/signal/HomeScreen.java", "org/lumen/signal/PlaybackEvidence.java", "org/lumen/signal/SignalWindow.java",
-    "org/lumen/signal/SignalPanel.java", "org/lumen/signal/CardHold.java")
-val res = listOf("lumen-signal", "lumen-common-strings", "lumen-remote", "lumen-icons", "lumen-ui").map { lumen.core(it).resolve("res") }
-lumen.resourceNames("org.lumen.projector", *res.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
+// its cards are those of the projector app
+lumen.app("LumenProjector", "g0082")
 
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "signal.res", lumen.moduleDir.resolve("res"))
@@ -45,6 +23,7 @@ tasks.named<Test>("robolectricTest") {
 }
 
 val fixtures = layout.projectDirectory.dir("fixtures")
+
 tasks.test {
     lumen.fileProperty(this, "fixture", fixtures.file("z9x_hdmirx_ps5_4k60.txt"))
     lumen.fileProperty(this, "hb.fixture", fixtures.file("hb_hdmirx_yuv420_4k60.txt"))

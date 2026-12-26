@@ -1,7 +1,7 @@
 layer-plan	2
 model	g0130
 recipe	hb
-base	arm32	eab6179966c6ed886e1f379177c71768463d7735ea156d4d4b997b3e34bde5d9	933ccc8e832f393ef98869713c53d428dca1906c24085b2ae63ec076c28f3e98
+base	arm32	8cd29498b3b20e52064081381e795985811b93929d0b2d688fe60bc946c60217	f90dc70c30058f51320cabcf981d52912bd7afd50d51ead348acdd3866f8d5eb
 flag	install
 flag	lumen
 flag	ota
@@ -18,7 +18,7 @@ word.tag	hb-{v}-release
 word.vname	{v}
 uuid	lumen-hb:{tag}:{base_sha256}
 epoch	{bidepoch}
-budget	2021269504
+budget	910000000
 labels	contexts
 operation	by	path	source	value	mode	uid	gid	label
 check	add-on-list	.	release/ota/image/gapps_allow_arm32.txt	-	-	-	-	-
@@ -42,6 +42,9 @@ file	-	etc/init/lumen_device_config.rc	platform/image/lumen_device_config.rc	-	0
 file	-	etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_report.rc	apps/core/lumen-report/image/lumen_report.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_report.sh	apps/core/lumen-report/image/lumen_report.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_logkeep.sh	apps/core/lumen-report/image/lumen_logkeep.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_halt.sh	apps/core/lumen-report/image/lumen_halt.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_scrub.sh	apps/core/lumen-report/image/lumen_scrub.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_migrate.rc	platform/image/lumen_migrate.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_migrate.sh	platform/image/lumen_migrate.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/legacy_names.tsv	platform/image/lumen_legacy_names.tsv	-	0644	0	0	u:object_r:system_file:s0
@@ -80,10 +83,12 @@ file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:o
 file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_blobs_stock.sh	release/ota/image/lumen_blobs_stock.sh	-	0644	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen/gapps	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_gapps_rights.sh	release/ota/image/lumen_gapps_rights.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps_allow.txt	release/ota/image/gapps_allow_arm32.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -95,7 +100,7 @@ file	-	etc/default-permissions/lumen-miracast-default-permissions.xml	platform/i
 file	-	etc/init/lumen_dsu_install.rc	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_dsu_install.sh	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_vendor_services.rc	vendors/xgimi/lines/hb/image/lumen_vendor_services.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/vendor_fast_connect.rc	vendors/xgimi/image/vendor_fast_connect.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_aic_sleep.rc	vendors/xgimi/image/aic_sleep.rc	-	0644	0	0	u:object_r:system_file:s0
 check	model-props	.	devices/g0130/image/lumen_model_props.tsv,devices/g0130/image/hb_model_prop_dapengse.txt,devices/g0130/image/hb_model_prop_dapengfhm.txt,devices/g0130/image/hb_model_prop_dapenghm.txt,devices/g0130/image/lumen_model_props.rc	-	-	-	-	-
 file	-	etc/init/lumen_model_props.rc	devices/g0130/image/lumen_model_props.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs.conf	vendors/xgimi/lines/hb/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
@@ -114,6 +119,9 @@ absent	-	etc/init/lumen_ota.rc	-	-	-	-	-	-
 absent	-	app/LumenUpdater	-	-	-	-	-	-
 check	certificates-base	etc/security/otacerts.zip	made/devices/g0130/image/otacerts.zip	-	-	-	-	-
 file	-	etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_ota_hal.sh	release/ota/image/lumen_ota_hal.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_ota_escape.sh	release/ota/image/lumen_ota_escape.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_ota_finish.sh	release/ota/image/lumen_ota_finish.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/ota_gate.conf	devices/g0130/image/ota_gate.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0

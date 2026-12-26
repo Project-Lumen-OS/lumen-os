@@ -1,5 +1,7 @@
 # The map of the repository
 
+What the parts do and how they hold together is on one page with a scheme, [ARCHITECTURE.md](ARCHITECTURE.md). This one says where they are.
+
 | folder | what is in it |
 |---|---|
 | `apps/` | the apps of Lumen OS, one folder for each: `home`, `setup`, `files`, `store`, `updater`, `tvinput`, `miracast`, `airplay`, `keyboard`, and `LumenProjector`, which has the quick menu and all settings of the projector |
@@ -13,8 +15,8 @@
 | `build-logic/` | the plugins of the root build: tests, guards of the tree, files from outside |
 | `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |
 | `keys/public/` | public certificates. There is no private key here but the test key that Android itself publishes |
-| `tools/` | generators and checks. `tools/models` reads what a model is, for all of them. `tools/container` is the environment of the build, `tools/shell-testkit` the made-up projector for the tests of its scripts |
-| `docs/` | these guides, and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |
+| `tools/` | generators and checks. `tools/models` reads what a model is, for all of them. `tools/kt` is the command line for whoever works on a projector or reads a stock, `tools/container` the environment of the build, `tools/shell-testkit` the made-up projector for the tests of its scripts |
+| `docs/` | these guides, among them [how fast it has to be and how that is measured](PERFORMANCE.md), and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |
 
 The server that counts the projectors and takes their problem reports is not here, because it belongs to no projector and no build. What the apps say to it is described beside them:
 [lumen-stats](../apps/core/lumen-stats/README.md), [lumen-report](../apps/core/lumen-report/README.md), [lumen-hdmi-report](../apps/core/lumen-hdmi-report/README.md). What it keeps is in [docs/privacy](privacy/PAGE_EN.md).
@@ -63,7 +65,16 @@ An example: on the RS 20 the light does not come back after a screensaver.
 
 A module adds something to the menu, such as Dynamic laser or CEC tools. The modules are not here but in [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules), and nothing here knows their names. An image has Lumen Store and Lumen Core. Everything else comes through the Store, and a new version of a module, or of Lumen Core itself, needs no new image.
 
-What a module is built from is here: [what Lumen Core offers](architecture/LUMEN_CORE_API.md), [every name of that protocol](architecture/LUMEN_CORE_API_REF.md), `apps/core/lumen-module-api` and the shared modules that `MIRROR.tsv` of lumen-modules names. It has a copy of them at one commit. A change goes one way: it is merged here, then the task `syncSdk` of lumen-modules takes it over. Once a week lumen-modules builds and tests all modules with the newest state of this repository, so a change that breaks a published one is seen.
+What a module is built from is here: [what Lumen Core offers](architecture/LUMEN_CORE_API.md), [every name of that protocol](architecture/LUMEN_CORE_API_REF.md), `apps/core/lumen-module-api` and the shared modules of `apps/core` that the recipes of lumen-modules name. It has no copy of them: its `gradle.properties` names one commit of this repository (`lumenOsCommit`), and its build fetches that. A change goes one way: it is merged here, then lumen-modules names the newer commit.
+
+Whether the modules still work with a change here says `./gradlew storeModules`: it builds and tests the modules with this tree, and asks the menus and the Store rules, when something that they read has changed. A pull request is asked the same.
+
+**If the modules have to follow a change**, it is made in both repositories, in this order:
+
+1. A branch with the same name in both. `store-modules` in the pull request here takes the branch of that name from lumen-modules itself, not from a fork. Until lumen-os is merged, `lumenOsCommit` there names a commit of the branch here that is on GitHub.
+2. The pull request here is merged first, with a merge commit and never squashed: so every commit that lumen-modules has named stays in `main`.
+3. In lumen-modules `lumenOsCommit` becomes the commit that `main` here has now, and its checks run with it.
+4. Then lumen-modules is merged. Its `main` goes on with the earlier commit until then, so it never waits for this repository.
 
 ## From a source file to an image
 

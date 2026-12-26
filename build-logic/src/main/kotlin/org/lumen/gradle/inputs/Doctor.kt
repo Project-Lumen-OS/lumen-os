@@ -35,22 +35,38 @@ class Finding(val health: Health, val what: String, val help: String? = null) {
 object Doctor {
     /** Free space for one image beside its packages, and for a base from the Android sources. */
     const val IMAGE_GIB = 14L
-    const val BASE_GIB = 400L
+    const val BASE_GIB = 250L
     private const val MEMORY_GIB = 8L
-
-    /** The submodules that nativeAirPlay compiles. The fifth one is only there to be read. */
-    val SUBMODULES = listOf("UxPlay", "libplist", "boringssl", "alac")
-    private const val SUBMODULE_HOME = "apps/third_party"
 
     fun system(os: String, arch: String): Finding =
         if (os == "Linux" && arch == "amd64") Finding(Health.OK, "Linux amd64")
         else Finding(Health.MISS, "$os $arch, the build runs on Linux amd64", "use the container of tools/container on a computer with Linux amd64")
 
-    fun jdk(version: Runtime.Version, home: File): Finding = when {
-        version.feature() != 21 -> Finding(Health.MISS, "JDK ${version.feature()} in $home, 21 is wanted", "sudo apt install openjdk-21-jdk-headless, then set JAVA_HOME")
+    /** [pinned] is the JDK of the container, with which the packages of a release are made. */
+    fun jdk(version: Runtime.Version, home: File, pinned: Runtime.Version): Finding = when {
+        version.feature() != 21 -> Finding(Health.MISS, "JDK ${version.feature()} in $home, 21 is wanted", "sudo apt install openjdk-21-jdk-headless, Gradle finds it by itself")
         !File(home, "bin/javac").canExecute() -> Finding(Health.MISS, "$home is only a runtime, a complete JDK 21 is wanted", "sudo apt install openjdk-21-jdk-headless")
+        older(version, pinned) -> Finding(Health.WARN, "JDK $version in $home, older than the $pinned of the container", "good enough for a change. Bring it up to date: a release is not made with it")
         else -> Finding(Health.OK, "JDK $version in $home")
     }
+
+    private fun older(one: Runtime.Version, other: Runtime.Version): Boolean = (0 until maxOf(one.version().size, other.version().size))
+        .map { at -> (one.version().getOrNull(at) ?: 0).compareTo(other.version().getOrNull(at) ?: 0) }.firstOrNull { it != 0 }.let { it != null && it < 0 }
+
+    /** The JDK that the container has, out of the text of its [dockerfile]. */
+    fun pinnedJdk(dockerfile: String): Runtime.Version = Runtime.Version.parse(Regex("openjdk-21-jdk-headless=([0-9.]+)").find(dockerfile)?.groupValues?.get(1) ?: throw GradleException("the container has no JDK 21"))
+
+    /**
+     * What a push needs, see .githooks/pre-push. [hooks] is core.hooksPath of git and [address] the one of the next commit, null if git has none. [known] are those that have a commit in this repository, which
+     * everybody can read. The address itself is not said: whoever has a question shows this list to others.
+     */
+    fun push(hooks: String?, address: String?, known: Set<String>): List<Finding> = listOf(
+        if (hooks == HOOKS) Finding(Health.OK, "git asks $HOOKS/pre-push before a push")
+        else Finding(Health.WARN, "nothing looks at a push for keys, firmware and private data", "git config core.hooksPath $HOOKS"),
+        if (address != null && (address.endsWith("@users.noreply.github.com") || address in known)) Finding(Health.OK, "the address of your commits may be public")
+        else Finding(Health.WARN, if (address == null) "git has no address for your commits" else "the address of your commits is in no commit here yet, and the push would be refused", "git config user.email <name>@users.noreply.github.com"))
+
+    private const val HOOKS = ".githooks"
 
     fun memory(bytes: Long): Finding = (bytes + (1L shl 29) shr 30).let { gib ->
         if (gib >= MEMORY_GIB) Finding(Health.OK, "$gib GiB memory")
@@ -84,22 +100,28 @@ object Doctor {
         else listOf(Finding(Health.MISS, "Android SDK in $dir: ${lacks.joinToString(", ")}", "./gradlew sdk, after you have read ${AndroidSdk.LICENCE_PAGE}"))
     }
 
-    /** What only LumenAirPlay of the Store needs: the NDK in [place], and the sources of others below [root]. */
-    fun airPlay(sdk: AndroidSdk, place: File, root: File): List<Finding> {
+    /**
+     * What only LumenAirPlay of the Store needs: the NDK in [place], and the sources of others. Its build brings both by itself, the NDK if the licence of Google is
+     * [agreed]. So what is not here yet is an error only where that cannot work.
+     */
+    fun airPlay(sdk: AndroidSdk, place: File, agreed: Boolean, lock: InputLock, store: InputStore): List<Finding> {
         val (wanted, found) = sdk.ndk.version to AndroidSdk.ndkVersion(place)
-        val empty = SUBMODULES.map { "$SUBMODULE_HOME/$it" }.filter { File(root, it).list().isNullOrEmpty() }
+        val size = InputStore.mib(sdk.ndk.fingerprint.size)
+        val lacks = lock.files.filter { it.forAirPlay && store.state(it, quick = true) != InputState.THERE }
         return listOf(
-            if (found == wanted) Finding(Health.OK, "Android NDK $wanted in $place")
-            else Finding(Health.MISS, if (found == null) "Android NDK $wanted, there is none in $place" else "Android NDK $wanted, the one in $place is $found",
-                "./gradlew sdk -PwithNdk=true, ${InputStore.mib(sdk.ndk.fingerprint.size)} to download"),
-            if (empty.isEmpty()) Finding(Health.OK, "the submodules ${SUBMODULES.joinToString(", ")}")
-            else Finding(Health.MISS, "the sources of others in ${empty.joinToString(", ")}", "git submodule update --init --depth 1 ${empty.joinToString(" ")}"),
+            when {
+                found == wanted -> Finding(Health.OK, "Android NDK $wanted in $place")
+                found != null -> Finding(Health.MISS, "Android NDK $wanted, the one in $place is $found", "name another place with -PandroidNdk=<directory>, or none")
+                agreed -> Finding(Health.OK, "Android NDK $wanted comes with the first build, $size to download")
+                else -> Finding(Health.MISS, "Android NDK $wanted, there is none in $place", "./gradlew sdk -PwithNdk=true, $size to download, after you have read ${AndroidSdk.LICENCE_PAGE}")
+            },
+            Finding(Health.OK, if (lacks.isEmpty()) "the sources of others in ${store.dir}" else "the sources of others come with the first build, ${InputStore.mib(lacks.sumOf { it.packed.size })} to download"),
         )
     }
 
     /** A file that the project does not give out is missing on most computers, and no fault of theirs: it is a warning, and an error only for a release. */
     fun inputs(lock: InputLock, store: InputStore): List<Finding> {
-        val (offered, own) = lock.files.filterNot { it.forRelease }.partition { it.address != null }
+        val (offered, own) = lock.files.filterNot { it.forRelease || it.forAirPlay }.partition { it.address != null }
         val lacks = own.filter { store.state(it, quick = true) != InputState.THERE }
         return listOf(offered(offered, store)) + if (own.isEmpty()) emptyList() else listOf(
             if (lacks.isEmpty()) Finding(Health.OK, "${own.size} files of the recorded bases in ${store.dir}")

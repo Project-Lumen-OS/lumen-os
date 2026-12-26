@@ -1,0 +1,12 @@
+# One look of the signer into the folder of the questions, as the person who has the keys and without root. README.md of tools/sign says how it is turned on.
+# It opens every connection itself. What GitHub says decides, see Proof.kt, and nobody can call it.
+[Unit]
+Description=Lumen OS: sign what the owner has approved on GitHub
+[Service]
+Type=oneshot
+Environment=BUILD_TOOLS=%h/tools/build-tools-36.0.0
+ExecStart=%h/tools/jdk-21/bin/java -Xmx4g -XX:TieredStopAtLevel=1 -jar %h/tools/lumen-signer/signer.jar watch lumen-handover:/ --keys %h/.lumen-keys --work %h/.local/state/lumen-signer
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=45min
+Nice=5

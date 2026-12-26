@@ -1,24 +1,31 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The signed files of the image of a beta or a stable, which are packed into it. Makes the order for them, and lays it into LUMEN_HANDOVER, a folder that all computers
-# here share. The computer with the keys is no runner and nobody here can call it: a person starts signer.jar there, and it takes the orders and brings the answers. If
-# the answer is there, the image is made with it, and the build holds each file to the public certificates. If not, the job ends: `Re-run failed jobs` finds the answer to the same
-# order later. So nobody waits on a runner. A check has no order and nothing to do here.
-# usage: signed.sh MODEL, such as g0111
+# The signed files of the images of a trial, a beta or a stable, which are packed into them. Makes the orders for them, and lays each one into LUMEN_HANDOVER, a folder that all computers
+# here share. The computer with the keys is no runner and nobody here can call it: signer.jar runs there, takes the orders and brings the answers. A model whose answer
+# is there gets its call, image.args, and the build holds each file to the public certificates. Another one is noted in waits: `Re-run failed jobs` finds the answer to the same order
+# later. So nobody waits on a runner. A check has no order and nothing to do here.
+# usage: signed.sh
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-model=$1 work=image-plan/build/image-run
-[[ -f $work/order.args ]] || exit 0
-[[ $model =~ ^[a-z0-9]{3,17}$ ]]
-version=$(< "$work/order.version")
-[[ -d ${LUMEN_HANDOVER:-} ]] || { echo "::error::this runner names no LUMEN_HANDOVER, where the computer with the keys finds what it has to sign, see docs/CI.md"; exit 1; }
-./image-plan/ci/step.sh "@$work/order.args"
-signed=${RUNNER_TEMP:?}/signed-files
-rm -rf "$signed" "$signed.waits"
-if ./image-plan/ci/step.sh :release:signedFiles "-Pmodel=$model" "-PimageVersion=$version" -Porder=image-plan/build/sign-order "-Phandover=$LUMEN_HANDOVER" "-Pto=$signed" "-Pwaits=$signed.waits"; then
-  echo "-PsignedFiles=$signed" >> "$work/image.args"
-elif [[ -f $signed.waits ]]; then
-  # The report tells this one from an image that failed.
-  mkdir -p "$work/waits"; echo "$version" > "$work/waits/$model"
-  echo "::error::$model waits for its signature. Start signer.jar on the computer with the keys, and then the failed jobs of this run again"; exit 1
-else echo "::error::the signed files of $model are refused, the reason is above"; exit 1; fi
+work=image-plan/build/image-run
+for call in "$work"/calls/*/; do
+  [[ -f ${call}order.args ]] || continue
+  [[ -d ${LUMEN_HANDOVER:-} ]] || { echo "::error::this runner names no LUMEN_HANDOVER, where the computer with the keys finds what it has to sign, see docs/CI.md"; exit 1; }
+  models=$(< "${call}models") version=$(< "${call}version")
+  ./image-plan/ci/step.sh "@${call}order.args"
+  signed=${RUNNER_TEMP:?}/signed-files-$(basename "$call")
+  rm -rf "$signed" "$signed.waiting"
+  if ! ./image-plan/ci/step.sh :release:signedFiles "-Pmodels=$models" "-PimageVersion=$version" -Porder=image-plan/build/sign-order "-Phandover=$LUMEN_HANDOVER" "-Pto=$signed" "-Pwaiting=$signed.waiting"; then
+    [[ -d $signed.waiting ]] || { echo "::error::the signed files of $models are refused, the reason is above"; exit 1; }
+  fi
+  ready=''
+  for model in ${models//,/ }; do
+    # The question of a model that waits goes to the report.
+    if [[ -f $signed.waiting/$model ]]; then mkdir -p "$work/waits"; cp "$signed.waiting/$model" "$work/waits/$model"; else rm -f "$work/waits/$model"; ready+="${ready:+,}$model"; fi
+  done
+  rm -f "${call}image.args"
+  if [[ -n $ready ]]; then
+    while IFS= read -r word; do if [[ $word == *"=$models" ]]; then word=${word%%=*}=$ready; fi; echo "$word"; done < "${call}wanted.args" > "${call}image.args"
+    echo "-PsignedFiles=$signed" >> "${call}image.args"
+  fi
+done

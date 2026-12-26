@@ -44,6 +44,9 @@ public final class JmgoPictureTest {
             assertThat(said(FeatureId.PICTURE_MEMC, TvKey.MOTION, i)).isEqualTo(levels[i]);
             assertThat(said(FeatureId.PICTURE_NOISE, TvKey.NOISE, i)).isEqualTo(levels[i]);
             assertThat(said(FeatureId.PICTURE_LOCAL_CONTRAST, TvKey.LOCAL_CONTRAST, i)).isEqualTo(levels[i]);
+            assertThat(said(FeatureId.PICTURE_DYNAMIC_CONTRAST, TvKey.DYNAMIC_CONTRAST, i)).isEqualTo(levels[i]);
+            assertThat(said(FeatureId.PICTURE_AI_CONTRAST, TvKey.AI_CONTRAST, i)).isEqualTo(levels[i]);
+            assertThat(said(FeatureId.PICTURE_SUPER_RES, TvKey.SUPER_RES, i)).isEqualTo(i == 2 ? "on" : "off");
         }
         String[] gamma = {"low", "medium", "high"}, tones = {"custom", "cool", "standard", "warm"};
         for (int i = 0; i < gamma.length; i++) assertThat(said(FeatureId.PICTURE_GAMMA_INDEX, TvKey.GAMMA, i + 1)).isEqualTo(gamma[i]);
@@ -76,7 +79,11 @@ public final class JmgoPictureTest {
         assertThat(picture.set(FeatureId.PICTURE_COLOR_TEMP, "warm")).isEqualTo(ResultKind.DONE);
         assertThat(picture.set(FeatureId.PICTURE_HDR_AUTO, "on")).isEqualTo(ResultKind.DONE);
         assertThat(picture.set(FeatureId.PQ_SHARPNESS, "20")).isEqualTo(ResultKind.DONE);
-        assertThat(tv.writes).containsExactly("GAMUT 6", "GAMMA 3", "COLOR_TEMP 3", "HDR 1", "SHARPNESS 20").inOrder();
+        assertThat(picture.set(FeatureId.PICTURE_AI_CONTRAST, "high")).isEqualTo(ResultKind.DONE);
+        assertThat(picture.set(FeatureId.PICTURE_DYNAMIC_CONTRAST, "low")).isEqualTo(ResultKind.DONE);
+        assertThat(picture.set(FeatureId.PICTURE_SUPER_RES, "on")).isEqualTo(ResultKind.DONE);
+        assertThat(picture.set(FeatureId.PICTURE_SUPER_RES, "off")).isEqualTo(ResultKind.DONE);
+        assertThat(tv.writes).containsExactly("GAMUT 6", "GAMMA 3", "COLOR_TEMP 3", "HDR 1", "SHARPNESS 20", "AI_CONTRAST 3", "DYNAMIC_CONTRAST 1", "SUPER_RES 2", "SUPER_RES 0").inOrder();
     }
 
     @Test public void theColourOfThePageDecidesWhereItsTwoSlidersGo() {
@@ -91,9 +98,9 @@ public final class JmgoPictureTest {
         assertThat(picture.read().number(FeatureId.PICTURE_CC_HUE)).isEqualTo(50);
     }
 
-    /** Office shows a computer as it is: the stock closes four of its rows, and a write from elsewhere is refused too. */
-    @Test public void officeHasFourRowsLess() {
-        FeatureId[] closed = {FeatureId.PQ_SHARPNESS, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_MEMC};
+    /** Office shows a computer as it is: the stock closes five of its rows, and a write from elsewhere is refused too. */
+    @Test public void officeHasFiveRowsLess() {
+        FeatureId[] closed = {FeatureId.PQ_SHARPNESS, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_MEMC};
         MenuState now = picture.read();
         for (FeatureId f : closed) assertWithMessage("%s", f).that(now.hidden(f)).isFalse();
         tv.with(TvKey.PICTURE_MODE, OFFICE);
@@ -102,7 +109,7 @@ public final class JmgoPictureTest {
             assertWithMessage("%s", f).that(now.hidden(f)).isTrue();
             assertWithMessage("%s", f).that(picture.set(f, f == FeatureId.PQ_SHARPNESS ? "5" : "low")).isEqualTo(ResultKind.REFUSED);
         }
-        assertThat(now.hidden(FeatureId.PQ_CONTRAST)).isFalse();
+        for (FeatureId f : new FeatureId[] {FeatureId.PQ_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_SUPER_RES}) assertWithMessage("%s", f).that(now.hidden(f)).isFalse();
         assertThat(tv.writes).isEmpty();
     }
 
@@ -118,7 +125,8 @@ public final class JmgoPictureTest {
             now = picture.read();
             assertThat(now.options(FeatureId.PICTURE_MODE)).containsExactly("dv_bright", "dv_dark").inOrder();
             for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_SETTINGS}) assertThat(now.hidden(f)).isFalse();
-            for (FeatureId f : new FeatureId[] {FeatureId.PQ_CONTRAST, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_CC, FeatureId.PICTURE_RESET}) assertThat(now.hidden(f)).isTrue();
+            for (FeatureId f : new FeatureId[] {FeatureId.PQ_CONTRAST, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_CC, FeatureId.PICTURE_RESET,
+                    FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_SUPER_RES}) assertThat(now.hidden(f)).isTrue();
             assertThat(picture.set(FeatureId.PICTURE_MODE, "movie")).isEqualTo(ResultKind.REFUSED);
             assertThat(picture.reset()).isEqualTo(ResultKind.REFUSED);
         }

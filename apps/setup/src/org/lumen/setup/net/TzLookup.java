@@ -29,11 +29,7 @@ public final class TzLookup {
     }
 
     public static Result lookup(Context c) {
-        GeoIp.Result g = null;
-        try {
-            g = GeoIp.lookup(TIMEOUT_MS, UA);
-        } catch (Throwable ignored) {
-        }
+        GeoIp.Result g = GeoIp.lookup(TIMEOUT_MS, UA);                // null when no provider answers, it throws nothing
         if (g != null && valid(g.timezone)) {
             Result r = new Result();
             r.tz = g.timezone;

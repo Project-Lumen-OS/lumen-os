@@ -21,10 +21,13 @@ class Recorded(private val folder: Path = Path.of(checkNotNull(Recorded::class.j
     val images: MutableMap<String, ImageFacts?> = (table("images.json") as Json.Table).of.mapValuesTo(HashMap()) { (_, said) ->
         (said as Json.Table).let { ImageFacts(it.flag("installer"), it.flag("reads_stock"), it.row("models").map { code -> (code as Json.Text).of }) }
     }
+    /** Files of the sources of a release, by `<tag>/<path>`. */
+    val sources = HashMap<String, String>()
     val said = mutableListOf<String>()
 
     override fun releases(): List<HubRelease> = out
     override fun file(tag: String, name: String): ByteArray? = "$tag/$name".let { key -> if (key in files) files[key] else folder.resolve("files/$key").let { if (Files.isRegularFile(it)) Files.readAllBytes(it) else null } }
+    override fun source(tag: String, path: String): ByteArray? = sources["$tag/$path"]?.encodeToByteArray()
     override fun look(tag: String, image: String, size: Long, sha256: String): ImageFacts? = if (sha256 in images) images[sha256] else throw IllegalStateException("nobody has looked into $tag/$image")
 
     /** The release [tag] after [edit]. */

@@ -2,7 +2,6 @@
 package org.lumen.projector.game;
 
 import android.content.Context;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Log;
@@ -17,6 +16,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.system.FirstSetup;
@@ -114,8 +114,7 @@ public final class GmpfGame {
     }
 
     private static boolean awake(Context app) {
-        PowerManager pm = app.getSystemService(PowerManager.class);
-        return pm == null || pm.isInteractive();
+        return !ScreenState.now(app).isOff();
     }
 
     /** {@link GameHold} in the app: who stands behind an input, and what the user is told. */

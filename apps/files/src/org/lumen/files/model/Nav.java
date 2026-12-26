@@ -62,9 +62,9 @@ public final class Nav {
         return out;
     }
 
-    /** True when any step lies on {@code fs} (a drive that was just removed). */
-    public boolean uses(Fs fs) {
-        for (Loc l : stack) if (l.fs != null && l.fs.same(fs)) return true;
+    /** BACK leads to {@code fs}, or it is here. Another store of the same server is another one. */
+    public boolean holds(Fs fs) {
+        for (Loc l : stack) if (l.fs == fs) return true;
         return false;
     }
 }

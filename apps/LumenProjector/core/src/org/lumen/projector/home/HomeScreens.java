@@ -7,6 +7,7 @@ import android.util.Log;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.projector.panel.HomeRows;
 import org.lumen.projector.recents.RecentsActivity;
+import org.lumen.system.HomeApp;
 
 /** The projector app behind the menu's rows of the home screen and the recent apps, on every projector. */
 public final class HomeScreens implements HomeRows.Owner {
@@ -14,17 +15,17 @@ public final class HomeScreens implements HomeRows.Owner {
 
     public HomeScreens(Context c) { app = c.getApplicationContext(); }
 
-    @Override public boolean choice() { return LauncherSwitcher.choiceAvailable(app); }
+    @Override public boolean choice() { return HomeApp.choice(app); }
 
-    @Override public boolean classic() { return LauncherSwitcher.MODE_CLASSIC.equals(LauncherSwitcher.currentMode(app)); }
+    @Override public boolean classic() { return LauncherSwitcher.current(app) == HomeApp.CLASSIC; }
 
     @Override public Confirm question(boolean classic) {
         return new Confirm("launcher_row", classic ? "launcher_confirm_classic" : "launcher_confirm_lumen", "launcher_switch");
     }
 
     @Override public void choose(boolean classic) {
-        String mode = classic ? LauncherSwitcher.MODE_CLASSIC : LauncherSwitcher.MODE_LUMEN;
-        LauncherSwitcher.apply(app, mode, true, "menu", (ok, holder, err) -> Log.i("LumenMenu", "home screen " + mode + " -> " + ok + " " + holder));
+        HomeApp mode = classic ? HomeApp.CLASSIC : HomeApp.LUMEN;
+        LauncherSwitcher.apply(app, mode, true, "menu", (ok, holder, err) -> Log.i("LumenMenu", "home screen " + mode.id + " -> " + ok + " " + holder));
     }
 
     @Override public void openRecents() { RecentsActivity.open(app); }

@@ -13,6 +13,10 @@ import java.util.function.Consumer;
 /**
  * Reads and writes the picture values of the input on screen, one call after the other, with the setters of the adapter: the vendor
  * keeps a value only for what it shows. What is copied, and to whom, is decided by {@link InputCopy}. Main thread, as the adapter's answers.
+ *
+ * <p>That takes its time, and the user or the film goes on. Every answer names the picture mode and the signal type that it is from: with
+ * another one on screen nothing more is read or written, or its values would become those of the first. Only the choice of a level goes
+ * back: it is no value of a picture but the place where the page of the user stands.
  */
 final class PicturePass {
     /** Stands before every answer of the device: a pass that has ended hears nothing more, and one that breaks ends. */
@@ -21,12 +25,34 @@ final class PicturePass {
     private final ProjectorFeatures dev;
     private final MenuProfile profile;
     private final Guard guard;
+    private final Runnable gone;
+    /** The choice of a level that this pass has turned, and where it was; null while every one is where it was. */
+    private FeatureId turned;
+    private String home;
 
-    PicturePass(ProjectorFeatures dev, MenuProfile profile, Guard guard) {
+    /** {@code gone} ends a pass whose picture is not on screen any more. */
+    PicturePass(ProjectorFeatures dev, MenuProfile profile, Guard guard, Runnable gone) {
         this.dev = dev;
         this.profile = profile;
         this.guard = guard;
+        this.gone = gone;
     }
+
+    /** {@code now} is from another picture than {@code st}; what was not read says nothing. The pass has ended then. */
+    private boolean left(MenuState st, MenuState now) {
+        if (now == null || same(st.get(FeatureId.PICTURE_MODE), now.get(FeatureId.PICTURE_MODE)) && same(st.format(), now.format())) return false;
+        if (turned != null) {
+            FeatureId choice = turned;
+            turned = null;
+            dev.set(choice, home, r -> { });
+        }
+        gone.run();
+        return true;
+    }
+
+    private static boolean same(Object a, Object b) { return a == null || b == null || a.equals(b); }
+
+    private boolean left(MenuState st, ProjectorFeatures.Result r) { return r != null && left(st, r.after); }
 
     /** The picture page as it is now: every copied value it shows, the levels read one by one. */
     void capture(MenuState st, Consumer<Map<String, String>> cb) {
@@ -46,25 +72,38 @@ final class PicturePass {
         FeatureId choice = g[0];
         List<String> levels = profile.options(choice);
         if (!inProfile(choice) || !shown(st, choice) || levels.isEmpty()) { sweep(st, group + 1, out, cb); return; }
-        String home = st.get(choice);
-        step(levels, 0, choice, (level, after) -> {
+        leaves(choice, st.get(choice));
+        step(st, levels, 0, choice, (level, after) -> {
             for (int i = 1; i < g.length; i++) {
                 if (inProfile(g[i]) && shown(after, g[i])) out.put(g[i].id + "@" + level, after.get(g[i]).trim());
             }
-        }, () -> dev.set(choice, home, guard.of(r -> sweep(st, group + 1, out, cb))));
+        }, () -> back(() -> sweep(st, group + 1, out, cb)));
+    }
+
+    private void leaves(FeatureId choice, String level) {
+        turned = choice;
+        home = level;
+    }
+
+    /** The choice of the level is where it was, then {@code then}. */
+    private void back(Runnable then) {
+        FeatureId choice = turned;
+        turned = null;
+        dev.set(choice, home, guard.of(r -> then.run()));
     }
 
     private interface AtLevel { void at(String level, MenuState after); }
 
     /** Each level of {@code levels} chosen in turn, {@code at} with its read-back, then {@code end}. */
-    private void step(List<String> levels, int i, FeatureId choice, AtLevel at, Runnable end) {
+    private void step(MenuState st, List<String> levels, int i, FeatureId choice, AtLevel at, Runnable end) {
         if (i >= levels.size()) { end.run(); return; }
         String level = levels.get(i);
         dev.set(choice, level, guard.of(r -> {
+            if (left(st, r)) return;
             if (r != null && r.kind == ResultKind.DONE && r.after != null && level.equals(r.after.get(choice))) {
                 at.at(level, r.after);
             }
-            step(levels, i + 1, choice, at, end);
+            step(st, levels, i + 1, choice, at, end);
         }));
     }
 
@@ -80,15 +119,16 @@ final class PicturePass {
             if (v != null && !v.equals(cur.get(f.id))) singles.add(new String[]{f.id, v});
         }
         int[] n = {0};
-        writeSingles(st, singles, 0, n, () -> writeLevels(st, cur, want, 0, n, () -> again(want, n, done)));
+        writeSingles(st, singles, 0, n, () -> writeLevels(st, cur, want, 0, n, () -> again(st, want, n, done)));
     }
 
     /**
      * One more pass over the single values a vendor link moved after they were written (the colour temperature puts
      * its white balance back, the tone mapping its AI contrast): each is written once more, then left as stock has it.
      */
-    private void again(Map<String, String> want, int[] n, Consumer<Integer> done) {
+    private void again(MenuState before, Map<String, String> want, int[] n, Consumer<Integer> done) {
         dev.read(guard.of(st -> {
+            if (left(before, st)) return;
             List<String[]> todo = new ArrayList<>();
             for (FeatureId f : VALUES) {
                 String v = want.get(f.id);
@@ -105,6 +145,7 @@ final class PicturePass {
         String v = todo.get(i)[1];
         if (!allowed(f, v, st)) { writeSingles(st, todo, i + 1, n, end); return; }
         dev.set(f, v, guard.of(r -> {
+            if (left(st, r)) return;
             if (r != null && r.kind == ResultKind.DONE) n[0]++;
             writeSingles(st, todo, i + 1, n, end);
         }));
@@ -122,18 +163,20 @@ final class PicturePass {
                 if (v != null && !v.equals(cur.get(k))) { levels.add(level); break; }
             }
         }
-        String home = st.get(choice);
-        if (levels.isEmpty() || home == null || !inProfile(choice)) { writeLevels(st, cur, want, group + 1, n, end); return; }
-        writeLevel(g, levels, 0, cur, want, n, () -> dev.set(choice, home, guard.of(r -> writeLevels(st, cur, want, group + 1, n, end))));
+        String level = st.get(choice);
+        if (levels.isEmpty() || level == null || !inProfile(choice)) { writeLevels(st, cur, want, group + 1, n, end); return; }
+        leaves(choice, level);
+        writeLevel(st, g, levels, 0, cur, want, n, () -> back(() -> writeLevels(st, cur, want, group + 1, n, end)));
     }
 
-    private void writeLevel(FeatureId[] g, List<String> levels, int i, Map<String, String> cur, Map<String, String> want,
+    private void writeLevel(MenuState st, FeatureId[] g, List<String> levels, int i, Map<String, String> cur, Map<String, String> want,
                             int[] n, Runnable end) {
         if (i >= levels.size()) { end.run(); return; }
         String level = levels.get(i);
         dev.set(g[0], level, guard.of(r -> {
+            if (left(st, r)) return;
             if (r == null || r.kind != ResultKind.DONE || r.after == null || !level.equals(r.after.get(g[0]))) {
-                writeLevel(g, levels, i + 1, cur, want, n, end);    // the level did not come up: left as it is
+                writeLevel(st, g, levels, i + 1, cur, want, n, end);    // the level did not come up: left as it is
                 return;
             }
             List<String[]> todo = new ArrayList<>();
@@ -141,7 +184,7 @@ final class PicturePass {
                 String k = g[s].id + "@" + level, v = want.get(k);
                 if (v != null && !v.equals(cur.get(k))) todo.add(new String[]{g[s].id, v});
             }
-            writeSingles(r.after, todo, 0, n, () -> writeLevel(g, levels, i + 1, cur, want, n, end));
+            writeSingles(r.after, todo, 0, n, () -> writeLevel(st, g, levels, i + 1, cur, want, n, end));
         }));
     }
 

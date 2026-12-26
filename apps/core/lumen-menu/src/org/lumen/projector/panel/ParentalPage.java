@@ -17,7 +17,6 @@ import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
 
 import java.text.Collator;
@@ -33,8 +32,8 @@ import java.util.function.Consumer;
  * Parental controls (settings.parental, General), the parent page of the stock launcher (家长设置) as a page of the menu
  * on every model that has the row: the state is Lumen Home's (apps/core/lumen-parental ParentalProvider). With the
  * lock on it opens only after the password (PinPage). Rows in the stock order: child lock, control range, time per
- * session, time per day, password at power on, child mode at power on; then child mode, its apps, the password change
- * and the eye protection note. Turning the lock on sets a password first, turning it off asks the stock question.
+ * session, time per day, password at power on, child mode at power on; then child mode, its apps and the password change.
+ * Turning the lock on sets a password first, turning it off asks the stock question.
  */
 final class ParentalPage {
     /** What the page needs from the menu. Main thread. */
@@ -161,7 +160,6 @@ final class ParentalPage {
                     .setValue(app.getString(R.string.lumen_lp_child_apps_count, s.allowed.size())));
             page.add(new NavRow(app, s(R.string.lumen_lp_change_pin), () -> pin(PinPage.CHANGE, host::pop)));
         }
-        page.add(new TextRow(app, s(R.string.lumen_lp_eye_desc)));
     }
 
     private ChoiceRow minutes(int title, int[] options, int now, String key) {

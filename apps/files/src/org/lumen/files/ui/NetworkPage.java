@@ -2,7 +2,6 @@
 package org.lumen.files.ui;
 
 import android.content.Context;
-import android.os.Handler;
 import android.view.View;
 
 import org.lumen.files.R;
@@ -15,10 +14,8 @@ import org.lumen.files.net.NetServers;
 import org.lumen.files.net.Smb2;
 import org.lumen.ui.page.Ask;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 
 /** The page Network: a row for each server and one to add another, the panel of a saved server, and the form with its address and login. */
 final class NetworkPage {
@@ -32,8 +29,6 @@ final class NetworkPage {
     }
 
     private final Context mContext;
-    private final Handler mMain;
-    private final ExecutorService mIo;
     private final Words mWords;
     private final Network mNetwork;
     private final FileRows mRows;
@@ -41,10 +36,8 @@ final class NetworkPage {
     private final Ask mCard;
     private final Go mGo;
 
-    NetworkPage(Context c, Handler main, ExecutorService io, Words words, Network network, FileRows rows, Sheet sheet, Ask card, Go go) {
+    NetworkPage(Context c, Words words, Network network, FileRows rows, Sheet sheet, Ask card, Go go) {
         mContext = c;
-        mMain = main;
-        mIo = io;
         mWords = words;
         mNetwork = network;
         mRows = rows;
@@ -152,25 +145,17 @@ final class NetworkPage {
         return n;
     }
 
-    /** A server is saved when it has answered; until then the form stays, with what is wrong. */
+    /** A server is saved when it has answered; until then the form stays, with what is wrong. Whoever closes the form wants no server any more. */
     private void connect(NetServers.Server s) {
-        mIo.execute(() -> {
-            String err = null;
-            try (Smb2 conn = Smb2.connect(s.host, s.port, s.login, s.password)) {
-                if (!s.share.isEmpty()) conn.treeConnect(s.share);
-            } catch (IOException x) {
-                err = mWords.error(x);
+        mCard.whenClosed(mNetwork::forget);
+        mNetwork.connect(s, wrong -> {
+            if (wrong != null) {
+                mCard.error(mWords.error(wrong));
+                return;
             }
-            final String wrong = err;
-            mMain.post(() -> {
-                if (wrong != null) {
-                    mCard.error(wrong);
-                    return;
-                }
-                NetServers.save(mContext, s);
-                mCard.hide();
-                open(s);
-            });
+            NetServers.save(mContext, s);
+            mCard.hide();
+            open(s);
         });
     }
 }

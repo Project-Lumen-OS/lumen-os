@@ -41,4 +41,7 @@
     <string name="lumen_report_code">رمز التقرير</string>
     <string name="lumen_report_inc_starts">سجلات آخر 5 مرات تشغيل. يصل حجم التقرير إلى نحو 25 ميغابايت.</string>
     <string name="lumen_report_err_no_contact">خيار «عدم الاتصال بخوادم Lumen» مفعّل: لا يُرسل أي شيء إلى خوادمنا. أوقفه في الإعدادات لإرسال التقرير.</string>
+    <string name="lumen_report_note">ماذا حدث؟</string>
+    <string name="lumen_report_note_sub">سطر واحد بكلماتك، اختياري</string>
+    <string name="lumen_report_note_ask">يُضاف النص إلى التقرير. لا تكتب فيه أسماء أو كلمات مرور.</string>
 </resources>

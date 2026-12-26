@@ -32,16 +32,19 @@
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    KeyOrderTest: which key does what on every projector, and what may stop it first; AppTest: the one process of every
 //                    projector app, from its start to the display and the language
-//                    ProjectorRemoteHostTest: what of the remote module may lie over the picture, and who hears of a remote
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    HudSwitchTest: the switch of the module Picture HUD, from its row to the line over the picture
+//                    MotorThreadTest: the motor of a held key on a clock that the test moves: every way it stops, and when a lost stop is given up;
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
+//                    ui/PagedPanelTest: a page that is drawn anew in the middle of its own change
+//                    home/FailedStartTest: apps that crash before their first window
 //                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest, ShiftRangeViewTest: their pictures and words in every language
-//                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows
+//                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows; IdleTimeTest: the
+//                    time until it after an update, and whose choice it was
 //                    StatsJobTest: the statistics go once a day where the updater sends them too
-//                    RecentsActivityTest: the long press of Home; HomeRowsTest: the home screen and the recent apps in the menu; CastOffTest:
+//                    HomeRowsTest: the home screen and the recent apps in the menu; CastOffTest:
 //                    Google's Cast receiver
 // What an adapter alone does has its tests beside the adapter (vendors/<maker>/hal/<interface>/test).
 plugins {
@@ -50,59 +53,24 @@ plugins {
     id("lumen.robolectric")
 }
 
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }
-    .filter { it.resolve("module.conf").isFile }
-val plain = modules.map { it.resolve("src") }.filter { it.isDirectory }
-val app = lumen.projector.map { it.resolve("src") }.filter { it.isDirectory }
-
-lumen.classes("main", app + plain,
-    *listOf("CornerSession", "GeometryOwner", "HeldMotor", "LensSpot", "LevelAngles", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
-    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/panel/ZoomDial.java", "org/lumen/projector/ui/LayerSet.java", "org/lumen/projector/display/StereoRun.java",
-    *listOf("AfAfter", "AfTips", "ak/AkBoards", "ak/AkPatternSpec", "ak/AkRun", "ak/AkSteps", "cec/EarcRules", "power/StrPrepare",
-        "video/VideoFormatRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
-
-tasks.named<Test>("test") {
-    lumen.readsTree(this,
-        "apps/home/AndroidManifest.xml", "apps/tvinput/AndroidManifest.xml", "apps/store/AndroidManifest.xml", "apps/updater/AndroidManifest.xml",
-        "devices/g0058/apps/updater/AndroidManifest.xml")
-}
-
-// the rules of the game mode, and how each family writes it
-lumen.classes("main", app + listOf("gmpf", "gmpf-base", "mt9681-aidl").map { lumen.root.resolve("vendors/xgimi/hal/$it/src") } + plain,
-    *listOf("GameState", "GameHold", "GameKeep", "GameSession", "GameTypeAuto", "GameSwitch", "Mt9681GameSteps", "PictureResets").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
-
-// when a sound setting is written again, and how often an absent audio policy is asked
-lumen.classes("main", app + lumen.root.resolve("vendors/xgimi/hal/hidl-gmpf/src"),
-    *listOf("AudioPortRules", "EqWrite", "WakeReapply").map { "org/lumen/projector/audio/$it.java" }.toTypedArray())
-
-// what has to be over the picture for the eyes of somebody near the lens
-lumen.classes("main", listOf(lumen.root.resolve("vendors/xgimi/hal/gmpf-base/src")), "org/lumen/projector/eye/EyeRequest.java")
-
-// the picture modes and the menu rules of the gmpf families
-lumen.classes("main", app + listOf("gmpf", "gmpf-base", "hidl-gmpf", "aidl-gmpf", "play6-hidl").map { lumen.root.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
-    "org/lumen/projector/ak/StockPattern.java", "org/lumen/projector/panel/HidlStock.java", "org/lumen/projector/panel/AidlStock.java", "org/lumen/projector/panel/Play6MenuGates.java",
-    "org/lumen/menu/ElderColorRule.java", "org/lumen/aipq/DynamicBlack.java")
+lumen.app("LumenProjector", "g0082")
+// the rules of the other families, which are held to the same questions
+lumen.file(*listOf("aidl-gmpf/src/org/lumen/projector/panel/AidlStock", "aidl-gmpf/src/org/lumen/projector/panel/ColorSpaceRule", "mt9681-aidl/src/org/lumen/projector/game/Mt9681GameSteps",
+    "mt9681-aidl/src/org/lumen/projector/picture/PictureHal", "mt9681-aidl/src/org/lumen/projector/picture/PictureHolds", "play6-hidl/src/org/lumen/projector/panel/Play6MenuGates",
+    "play6-hidl/src/org/lumen/projector/power/LampLevel", "play6-hidl/src/org/lumen/projector/power/LevelLoan").map { "vendors/xgimi/hal/$it.java" }.toTypedArray(),
+    "apps/LumenProjector/parts/activity-host/src/org/lumen/projector/ui/LayerSet.java")
 
 val manifests = lumen.manifests()
 
 // the finished menu of every model and its recipe as it reads for it, as the packages get them
 val ofModels = lumen.models()
 tasks.named<Test>("test") {
+    lumen.readsTree(this,
+        "apps/home/AndroidManifest.xml", "apps/tvinput/AndroidManifest.xml", "apps/store/AndroidManifest.xml", "apps/updater/AndroidManifest.xml",
+        "devices/g0058/apps/updater/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/hal/mt9681-aidl/src", "vendors/xgimi/hal/gmpf.features", "vendors/xgimi/hal/gmpf/src")
     lumen.fileProperty(this, "projector.models", ofModels)
     lumen.fileProperty(this, "projector.manifests", manifests)
-    lumen.readsTree(this, "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/hal/mt9681-aidl/src", "vendors/xgimi/hal/gmpf.features", "vendors/xgimi/hal/gmpf/src")
 }
-
-// the cards and the power key reach the menu, and the menu reaches into most of the shared modules. The adapter of the MT9681 stands behind Family here
-val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl", "hidl-gmpf", "play6-hidl").map { lumen.root.resolve("vendors/xgimi/hal/$it") }
-lumen.androidClasses(plain + app + adapters.map { it.resolve("src") } + adapters[0].resolve("test/parts"),
-    *listOf("App", "BootReceiver", "KeyReceiver", "dream/ClockDream", "eye/EyeKeys", "geometry/OwedStore", "home/HomeScreens", "home/PanelRequestReceiver", "panel/CornerPanel", "panel/GameMenuIo", "panel/PlacementRows",
-        "panel/ZoomPanel", "power/LevelLoan", "power/OtaStateReceiver", "power/PowerKey", "power/SleepRule", "sys/AndroidBoot", "sys/CastOff", "video/VideoCards", "video/VideoFormat")
-        .map { "org/lumen/projector/$it.java" }.toTypedArray(),
-    "org/lumen/aipq/StyleTable.java", "org/lumen/core/android/ModuleMenu.java", "org/lumen/stats/StatsJob.java")
-lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector + adapters).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
-lumen.resourceNames("org.lumen.remote.art")
 
 // the models with their finished menus, and the menu in its window
 sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") })
@@ -119,6 +87,7 @@ tasks.named<Test>("robolectricTest") {
 pitest {
     targetClasses = setOf("org.lumen.projector.geometry.*", "org.lumen.projector.power.*", "org.lumen.projector.eye.*", "org.lumen.projector.picture.*", "org.lumen.projector.game.*",
         "org.lumen.projector.display.*", "org.lumen.projector.Af*", "org.lumen.projector.audio.*")
-    // of the MT9681 adapter, here for the calls of its family in GameWritesTest: :mt9681-aidl:pitest asks them
-    excludedClasses = setOf("org.lumen.projector.game.Mt9681GameSteps*", "org.lumen.projector.picture.PictureHolds*")
+    // of the MT9681 adapter, here for the calls of its family in GameWritesTest, and of the gmpf adapters: their own projects ask them
+    excludedClasses = listOf("game.Mt9681GameSteps", "picture.PictureHolds", "picture.Contrast", "audio.GmpfPeq", "audio.PeqProfile", "game.ConsoleRows", "game.GameThread", "game.GmpfPictureValues",
+        "power.GmpfStrVendor", "power.LampRules", "power.RecentCount").map { "org.lumen.projector.$it*" }.toSet()
 }

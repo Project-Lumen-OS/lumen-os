@@ -71,6 +71,7 @@ class FinishedImageTest {
         Fault("gate", "no service lumen_ota_health") { edit("system/etc/init/lumen_ota.rc", "service lumen_ota_health ", "service lumen_ota_wealth ") },
         Fault("gate", "does not wait for the end of the start") { edit("system/etc/init/lumen_ota.rc", "on property:sys.boot_completed=1 &&", "on property:sys.boot_completed=2 &&") },
         Fault("gate", "no /system/etc/lumen/lumen_ota.sh") { files -= "system/etc/lumen/lumen_ota.sh" },
+        Fault("gate", "no /system/etc/lumen/lumen_ota_hal.sh") { files -= "system/etc/lumen/lumen_ota_hal.sh" },
         Fault("gate", "does not go back from a bad one") { edit("system/etc/lumen/lumen_ota.sh", "reboot,lumen-ota-rollback", "reboot") },
         Fault("gate", "ota_gate.conf") { files -= "system/etc/lumen/ota_gate.conf" },
         Fault("gate", "does not say what ends a start") { edit("system/etc/lumen/ota_gate.conf", "last=restart", "last=recovery") },

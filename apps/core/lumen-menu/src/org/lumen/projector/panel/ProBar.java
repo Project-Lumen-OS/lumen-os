@@ -18,6 +18,7 @@ import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
+import org.lumen.projector.ui.Stay;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
@@ -95,7 +96,7 @@ final class ProBar extends Panel {
     }
 
     @Override
-    protected long autoHideMs() { return ProKeyRule.HIDE_MS; }
+    protected Stay stay() { return Stay.PICTURE_BAR; }
 
     /** LEFT / RIGHT step the row (mirrored in a right to left language, as the menu's rows); OK, UP, DOWN close. */
     @Override

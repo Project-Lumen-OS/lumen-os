@@ -47,6 +47,9 @@
     <string name="chk_leftover">Ein früheres XGIMI-Update hat eigene Arbeitsdateien im Speicher des Projektors zurückgelassen. Normalerweise räumt Lumen OS sie bei der Installation selbst weg. Auf diesem Projektor ist an ihnen etwas ungewöhnlich, deshalb rührt Lumen OS sie nicht an. Wenn du das XGIMI-System mit dem Wiederherstellungsstick zurückholst, verschwinden sie. Starte direkt danach Lumen OS Live noch einmal und installiere Lumen OS. Wie du den Stick erstellst, steht in der Anleitung auf der Projektseite.</string>
     <string name="chk_super">Der Speicher des Projektors ist auf eine Weise aufgeteilt, die Lumen OS noch nicht kennt. Es wurde nichts geändert. Sende am besten gleich einen Problembericht, damit wir die Aufteilung sehen: Alle Einstellungen, Allgemein, Problembericht senden.</string>
     <string name="chk_super_room">Lumen OS passt nicht in den freien Teil des Projektorspeichers. Etwas anderes belegt den Platz. Es wurde nichts geändert. Sende am besten gleich einen Problembericht, damit wir sehen, was es ist: Alle Einstellungen, Allgemein, Problembericht senden.</string>
+    <string name="chk_need">Benötigt werden %1$s MB, frei sind %2$s MB.</string>
+    <string name="chk_super_google">Ohne Google-Dienste reicht der Platz. Geh zurück und schalte sie aus.</string>
+    <string name="chk_data">Lumen OS Live hat zu wenig freien Speicherplatz für die Installation. Entferne Apps oder Dateien, die du hier hinzugefügt hast, und versuche es noch einmal.</string>
     <string name="chk_stock">Das XGIMI-System wurde nicht dort gefunden, wo es sein sollte.</string>
     <string name="chk_source">Das laufende Lumen OS konnte nicht gelesen werden.</string>
     <string name="chk_slots">Die eigene Firmware des Projektors ist an den beiden Stellen nicht gleich. Lumen OS rührt sie nicht an.</string>

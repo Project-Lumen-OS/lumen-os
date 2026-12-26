@@ -45,7 +45,7 @@ kernel	k167	Linux version 5.15.167-android14-11-gb8f721c754d7-dirty (build-user@
 # MT9660 (Z9X HB)
 profile	k189	arm32	576	b3701bc2
 hub	k189	1	lumen_port_k189.ko	d36b12d3b90556504edf12c4c733aba9006f42b48dc846afee2c1408edcbb03d
-# Z9X HB v6.17.12
+# Z9X HB v6.17.12 v6.17.18 (one build: the banner and the names and sizes of all modules are the same in a report of v6.17.18)
 kernel	k189	Linux version 5.15.189-android13-8-g1fd17f3f89af-dirty (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Tue Apr 7 12:32:18 CST 2026
 # Z9X HB v6.16.24
 kernel	k189	Linux version 5.15.189-android13-8-g3ee37286e47d-dirty (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Thu Mar 26 20:36:18 CST 2026

@@ -24,12 +24,19 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
+// The recipes of the apps have one reader, that of the program that makes their packages, and it takes the models from tools/models. The tests of an app are compiled of what it says.
+// Compiled here a second time, because no build of this repository waits for a library of another one.
+tasks.compileKotlin {
+    source(listOf("AppModule", "Checkout", "ManifestParts", "ModelFolders", "Recipe").map { "../image-plan/src/main/kotlin/org/lumen/imageplan/appsource/$it.kt" }, fileTree("../tools/models/src/main/kotlin"))
+}
+
 // The checks of the tasks themselves, a part of ./gradlew check of the whole build. They read the lists of the repository too.
 tasks.test {
     useJUnitPlatform()
     val root = rootDir.parentFile
     systemProperty("repository", root.path)
     inputs.files(listOf("inputs.lock", "android-sdk.lock", "android-tools.lock", "image-plan/layer/bases.tsv").map(root::resolve),
+        fileTree(root) { include("apps/**/app.*", "apps/**/module.conf", "devices/*/*.toml", "devices/ALIASES.tsv", "devices/*/app/*", "vendors/**/*.toml", "vendors/**/app/*", "vendors/**/module.conf") },
         fileTree(root.resolve("lineage")), fileTree(root.resolve("tools/container")), root.resolve("platform/kernel/tools/Dockerfile.clang11"),
         fileTree(root.resolve("image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/erofs")))
         .withPropertyName("repositoryFiles").withPathSensitivity(PathSensitivity.RELATIVE)

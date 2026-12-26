@@ -69,6 +69,16 @@ class EyeCardTest {
         assertThat(toldInTheEnd()).isEqualTo("0")
     }
 
+    /** The camera of the T10 (devices/g0070/stock.tsv, eye_detector) waits for an answer to each of its cards, and none of them is a silhouette. */
+    @Test fun aCameraIsAnsweredForBothOfItsCards() {
+        starts("G0070")
+        for ((action, picture) in listOf(1 to "HDNativeUI.bmp", 2 to "HDNativeUI_Light.bmp")) {
+            assertThat(ask("$action;generalGraphics;{\"type\":2,\"config\":{\"textureType\":1,\"path\":\"/mnt/vendor/xgimiconfig/public/HD/$picture\"}}")).isEqualTo("$action;generalGraphics;ok;0")
+        }
+        assertThat(ask("3;generalGraphics; ")).isEqualTo("3;generalGraphics;ok;0")
+        assertThat(toldInTheEnd()).isAnyOf(null, "")
+    }
+
     /** A detector with a silhouette, in the order of its vendor (devices/g0063/stock.tsv, eye_detector). The word is there before the answer, because the light stays on. */
     @Test fun theSilhouetteIsAMaskUntilNobodyIsThere() {
         starts("G0063")
@@ -115,7 +125,7 @@ class EyeCardTest {
     }
 
     @Test fun theProgramOfTheVendorDrawsTheCard() = refuses("G0111", draws = "vendor")
-    @Test fun nobodyDrawsTheCard() = refuses("G0070", draws = "none")
+    @Test fun nobodyDrawsTheCard() = refuses("G0110", draws = "none")
     @Test fun theImageDoesNotSayWho() = refuses("G0082", draws = "")
     @Test fun theImageIsForAnotherModel() = refuses("G0082", models = "G0130")
     @Test fun theCodeIsAPartOfAnotherOne() = refuses("G013", models = "G0130")

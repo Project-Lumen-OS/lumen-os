@@ -46,7 +46,6 @@
     <string name="lumen_qe_move_keys">تحريك</string>
     <string name="lumen_qe_move_cancel">إلغاء وإعادته كما كان</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_sub">بالاسم أو جزء منه</string>
     <string name="lumen_qe_search_title">ابحث عن إعداد</string>
     <string name="lumen_qe_search_hint">مثلا MEMC</string>
     <string name="lumen_qe_nothing">لم يتم العثور على شيء</string>

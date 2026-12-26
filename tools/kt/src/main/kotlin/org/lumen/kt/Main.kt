@@ -8,6 +8,7 @@ import java.io.PrintStream
 import kotlin.system.exitProcess
 import org.lumen.kt.hdr.LumenHdr
 import org.lumen.kt.kmod.Kmod
+import org.lumen.kt.measure.Measure
 import org.lumen.kt.netapi.NetApiClient
 import org.lumen.kt.privacy.NetEndpoints
 import org.lumen.kt.privacy.SensorPermissions
@@ -23,6 +24,7 @@ import org.lumen.kt.video.VideoPlane
  * kt: the Kotlin command line of the repository's own tools (tools/kt), started by tools/kt/kt.
  *
  *   kt netapi HOST[:PORT] COMMAND ...   a client of the network control API of a projector
+ *   kt measure SERIAL OUT SCENARIO   how fast a projector starts, what it needs at rest and how smooth it is, over adb
  *   kt net-endpoints [--root DIR] (check | list)   every network address of Lumen code is a row of the published list
  *                                                   docs/privacy/endpoints.tsv (purpose, payload, switch)
  *   kt sensor-perms [--root DIR] (check | list)   no Lumen app asks for a camera or a microphone unless a reviewed
@@ -60,7 +62,7 @@ class UsageError(val usage: String, message: String) : Exception(message)
 class ToolError(message: String) : Exception(message)
 
 object Kt {
-    const val USAGE = "usage: kt (netapi | net-endpoints | sensor-perms | video-plane | texts | scripts | kmod | hal-codes | key-layouts | stub-ids | lineage-overlay | lumen-hdr) [ARGS]"
+    const val USAGE = "usage: kt (netapi | measure | net-endpoints | sensor-perms | video-plane | texts | scripts | kmod | hal-codes | key-layouts | stub-ids | lineage-overlay | lumen-hdr) [ARGS]"
 
     /** The tree a command works on when no --root is given. */
     fun defaultRoot(): File = File(System.getProperty("lumen.root") ?: ".")
@@ -68,6 +70,7 @@ object Kt {
     fun run(args: List<String>, io: Io): Int = try {
         when (args.firstOrNull()) {
             "netapi" -> NetApiClient.main(args.drop(1), io)
+            "measure" -> Measure.main(args.drop(1), io)
             "lumen-hdr" -> LumenHdr.run(args.drop(1), io.out, io.err)
             "kmod" -> Kmod.main(args.drop(1), io)
             "hal-codes" -> HalCodes().main(args.drop(1), io)

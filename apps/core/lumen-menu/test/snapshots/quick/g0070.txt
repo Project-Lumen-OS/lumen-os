@@ -6,6 +6,7 @@ catalogue
     edit pinned round/footer
     input action wide/small/round
     mirroring action wide/small/round
+    eye choice wide/small/round
     lamp.off action wide/small/round
     settings.language action wide/small/round
     settings.date_time action wide/small/round
@@ -33,6 +34,13 @@ catalogue
     settings.recents action wide/small/round
     settings.casting action wide/small/round
     settings.parental action wide/small/round
+    settings.serial action wide/small/round
+    serial.switch toggle small/wide/round
+    serial.id_group choice wide/small/round
+    serial.id_number choice wide/small/round
+    serial.ack_group toggle small/wide/round
+    serial.ack_all toggle small/wide/round
+    serial.master toggle small/wide/round
     settings.advanced action wide/small/round
     settings.power_on_off action wide/small/round
     power.on_music toggle small/wide/round
@@ -55,6 +63,7 @@ catalogue
     keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round
+    focus.settings action wide/small/round
     keystone.restore action wide/small/round
     projection.mode choice wide/small/round
     projection.rear toggle small/wide/round
@@ -99,7 +108,10 @@ catalogue
     picture.cc.lightness slider slider/wide/small/round
     picture.gamma choice wide/small/round
     picture.gamma_index choice wide/small/round
+    picture.hdr action wide/small/round
     picture.hdr_mapping toggle small/wide/round
+    picture.hdr.screen_size choice wide/small/round
+    picture.hdr.screen_gain choice wide/small/round
     picture.local_contrast choice wide/small/round
     picture.dynamic_contrast toggle small/wide/round
     picture.dynamic_black toggle small/wide/round
@@ -162,11 +174,11 @@ catalogue
     projection section wide/small/round
   game
     game section wide/small/round
-default tiles [network round, theme round, edit round, general round, keystone.ak_now wide, keystone small, zoom small, picture wide, sound small, focus small, input wide, bluetooth small, picture.3d small, game wide, projection small, mirroring small, lamp slider]
+default tiles [network round, theme round, edit round, general round, keystone.ak_now wide, keystone small, zoom small, picture wide, sound small, focus small, input wide, bluetooth small, picture.3d small, game wide, mirroring small, eye small, lamp slider]
 top [network round, theme round, edit round, general round]
 148+120 tiles [keystone.ak_now wide, keystone small, zoom small]
 284+120 tiles [picture wide, sound small, focus small]
 420+120 tiles [input wide, bluetooth small, picture.3d small]
-556+120 tiles [game wide, projection small, mirroring small]
+556+120 tiles [game wide, mirroring small, eye small]
 698+96 slider [lamp slider]
 height 836

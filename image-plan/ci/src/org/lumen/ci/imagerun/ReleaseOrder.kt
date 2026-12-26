@@ -8,6 +8,7 @@ import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.imageanswers.RecordVersion
 import org.lumen.models.Mark
+import org.lumen.models.ReleaseVersion
 
 /**
  * One version of a model as GitHub has it, see Known.kt of the project release. A release is for all stocks of its model. One that is not [out] any more was withdrawn or
@@ -51,10 +52,7 @@ internal fun nextVersion(known: List<KnownRelease>, model: Profile, kind: Kind, 
     /** What a person can do: the x.y.z that registry.toml allows if it is higher than all known ones already, or the one after them and after [tried]. */
     fun raise(tried: StableVersion? = null): String {
         val highest = (betas.map { it.first.within } + listOfNotNull(stable, tried?.takeIf { RecordVersion.release("$it") != null })).maxOrNull()
-        val example = inside?.within?.takeIf { highest == null || it > highest } ?: highest?.run {
-            // A part of a version has two digits, see ReleaseVersion.
-            if (patch < 99) copy(patch = patch + 1) else if (minor < 99) StableVersion(major, minor + 1, 0) else StableVersion(major + 1, 0, 0)
-        }
+        val example = inside?.within?.takeIf { highest == null || it > highest } ?: highest?.next
         return "Name a higher number in the field version of the form${example?.let { ", such as $it" }.orEmpty()}"
     }
 
@@ -78,9 +76,24 @@ internal fun nextVersion(known: List<KnownRelease>, model: Profile, kind: Kind, 
     return name
 }
 
+/**
+ * What a trial of [model] tries: the version that comes next behind the [known] ones, whether somebody has decided about it or not. That is the one that registry.toml has [allowed] if it is not out
+ * yet, else the next beta, and behind a Stable or the last number the first beta of a higher x.y.z.
+ */
+internal fun triedVersion(known: List<KnownRelease>, model: Profile, allowed: String?): ReleaseVersion {
+    val newest = known.filter { it.model == model.id }.maxByOrNull { model.codeOf(it.version) ?: refuse("${it.tag} is out with a version that has no code") }?.version
+    val highest = newest?.let(model::codeOf) ?: 0
+    val last = newest?.let(ReleaseVersion::read)
+    // The Z9X has one number that no image can have any more, and behind it comes the second higher one.
+    val higher = last?.run { StableVersion(major, minor, patch).next }?.let { listOf(it, it.next) }.orEmpty().map { "$it-beta1" }
+    val next = listOfNotNull(allowed, last?.takeIf { it.mark == Mark.BETA }?.let { "${it.copy(number = it.number + 1)}" }, last?.takeIf { it.mark == Mark.RC }?.base) + higher
+    return next.firstOrNull { RecordVersion.uncounted(it, model.id, model.parts.versionCode) == null && (model.codeOf(it) ?: 0) > highest }?.let(ReleaseVersion::read)
+        ?: refuse("nothing of ${model.id} is out, and registry.toml allows no version that a trial could try")
+}
+
 /** What speaks against a release of this [kind] behind the known ones, for the table of the answers. Empty when nothing does. */
 internal fun channelReasons(known: List<KnownRelease>, model: Profile, kind: Kind, asked: StableVersion?, made: String?): List<String> = when {
-    kind == Kind.CHECK -> emptyList()
+    !kind.goesOut -> emptyList()
     // Nobody has said which Stable. So only that is asked which no number could change.
     kind == Kind.STABLE && asked == null -> if (known.any { it.model == model.id && it.out && BetaName.read(it.version) != null }) emptyList() else listOf("no published beta that a Stable could follow")
     else -> try { nextVersion(known, model, kind, asked, made); emptyList() } catch (refused: ImageRefused) { listOf(refused.message.orEmpty().removePrefix("BLOCKED: ")) }

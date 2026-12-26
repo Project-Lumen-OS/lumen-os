@@ -14,6 +14,8 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
+import java.io.IOException;
+
 import org.lumen.projector.Ui;
 import org.lumen.ui.theme.Theme.Motion;
 
@@ -51,7 +53,7 @@ final class LensStage {
             @Override public void surfaceChanged(SurfaceHolder h, int f, int w, int hh) { }
             @Override public void surfaceDestroyed(SurfaceHolder h) {
                 surfaceReady = false;
-                try { if (video != null) video.setDisplay(null); } catch (Throwable ignored) { }
+                if (video != null) withoutDisplay(video);
             }
         });
         root.addView(surface, full());
@@ -173,7 +175,7 @@ final class LensStage {
             });
             mp.setOnErrorListener((m, what, extra) -> {
                 Log.w(TAG, "video error " + what + "/" + extra + " (a hardware decoder may be held by another app)");
-                try { if (m == video) releaseVideo(); } catch (Throwable ignored) { }
+                if (m == video) releaseVideo();
                 return true;
             });
             mp.prepareAsync();
@@ -213,15 +215,27 @@ final class LensStage {
         video = null;
         videoShown = false;
         if (mp == null) return;
-        try { mp.setDisplay(null); } catch (Throwable ignored) { }
-        try { mp.release(); } catch (Throwable t) { Log.w(TAG, "video release: " + t); }
+        withoutDisplay(mp);
+        mp.release();
         if (cover != null && frontBitmap == null) {
             cover.animate().cancel();
             cover.setAlpha(1f);
         }
     }
 
+    private static void withoutDisplay(MediaPlayer mp) {
+        try {
+            mp.setDisplay(null);
+        } catch (IllegalStateException e) {
+            // failed or released: it draws nothing any more
+        }
+    }
+
     static void close(AssetFileDescriptor a) {
-        if (a != null) try { a.close(); } catch (Throwable ignored) { }
+        try {
+            if (a != null) a.close();
+        } catch (IOException e) {
+            // only read from
+        }
     }
 }

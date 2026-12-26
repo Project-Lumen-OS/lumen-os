@@ -2,7 +2,6 @@
 <!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
 <resources>
     <string name="panel_kst_game_mode">«Турбо» ойын режимінде трапецияны түзету өшірулі</string>
-    <string name="panel_proj_confirm_flip">Кескін аударылады. Жалғастыру керек пе?</string>
     <string name="panel_proj_confirm_ceiling">Төбеге орнату режиміне ауысу керек пе? Сурет төңкеріледі. Төбеде кейбір функциялар қолжетімсіз.</string>
     <string name="panel_pm_performance_msg">Желдету саңылаулары жабылмағанына және бөлме температурасы 25 °C-тан аспайтынына көз жеткізіңіз. Бұл режимді ұзақ пайдаланбаңыз.</string>
     <string name="panel_game_hdmi_only">Тек HDMI кірісі көрсетіліп тұрғанда қолжетімді</string>

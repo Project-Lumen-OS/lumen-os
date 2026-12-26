@@ -1,0 +1,5 @@
+# The sensor card rows of the models of this line (apps/core/lumen-sensors README.md), in the app as assets/lumen_sensors/items.tsv.
+# One row per vendor read the card may make here, only while it is on screen. Processor temperature, load and memory come from kernel files.
+# Columns (tab separated): item (SensorItem token), call, note.
+item	call	note
+temp_light	IIO 530 getVoltages	the hottest of the four laser modules (hal/heat.tsv), four short reads every 4 seconds

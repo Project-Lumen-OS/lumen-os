@@ -84,7 +84,7 @@ public final class Play6ZoomTest extends Play6Session {
 
     @Test public void theVolumeKeysChangeTheSizeAndTheArrowsMoveThePicture() {
         open();
-        assertThat(order()).containsExactlyElementsIn(with(LOOK, "g2 125(1)", "586()", "573(2, 0)", "121(0)", "117()", "116()")).inOrder();
+        assertThat(order()).containsExactlyElementsIn(with(LOOK, "647()", "g2 125(1)", "586()", "573(2, 0)", "121(0)", "117()", "116()")).inOrder();
         press(KeyEvent.KEYCODE_VOLUME_DOWN);
         assertThat(order()).containsExactlyElementsIn(with(LOOK, "116()", "118(-4)", "116()")).inOrder();
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
@@ -95,6 +95,16 @@ public final class Play6ZoomTest extends Play6Session {
         settle();
         assertThat(order()).containsExactly("120(0)", "573(2, 1)", "g2 125(0)").inOrder();
         assertThat(GeometryOwner.busy()).isFalse();
+    }
+
+    /** As the corners and the auto keystone, by the list of the stock. */
+    @Test public void aGameAtTopSpeedKeepsItShut() {
+        Vendor.ANSWERS.put("647", 3);
+        Vendor.STRUCTS.put("g2 33", new int[] {0, 1, 3});
+        open();
+        run(1_000);
+        assertThat(order()).containsNoneOf("g2 125(1)", "121(0)");
+        assertThat(OverlayHost.get(app).current()).isNull();
     }
 
     /** It decides where the end is: after a move it goes further than its range said. */

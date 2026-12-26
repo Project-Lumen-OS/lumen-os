@@ -18,6 +18,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
+import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.MenuState;
 import org.lumen.projector.R;
 import org.lumen.projector.panel.SourcePage.PortRow;
@@ -95,6 +96,29 @@ public final class SourcePageTest {
         assertThat(row(1).radioSelected()).isFalse();
         assertThat(row(2).radioSelected()).isTrue();
     }
+
+    /** The user was faster than the ports: the answer comes to a closed page, and the next opening starts on the port on screen all the same. */
+    @Test public void anAnswerAfterTheEndCountsForNothing() throws Exception {
+        picker.reload();
+        picker.page.hidden();
+        read(SourcePage.class);
+        assertThat(painted).isEmpty();
+        reload();
+        assertThat(painted).containsExactly(1);
+    }
+
+    /** Nobody follows the ports for a page that is closed: it would hold the menu that it belongs to. */
+    @Test public void aClosedPageFollowsNoPorts() throws Exception {
+        HdmiPage hdmi = new HdmiPage(app, page -> { });
+        int before = followers();
+        hdmi.page.shown();
+        assertThat(followers()).isEqualTo(before + 1);
+        read(HdmiPage.class);
+        hdmi.page.hidden();
+        assertThat(followers()).isEqualTo(before);
+    }
+
+    private int followers() { return shadowOf(app.getContentResolver()).getContentObservers(HdmiPorts.PORTS_URI).size(); }
 
     @Test public void thePortOnScreenOnlyClosesTheMenu() throws Exception {
         reload();

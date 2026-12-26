@@ -456,6 +456,6 @@ final class HdmiSession extends TvInputService.Session {
     private boolean shouldForward(int keyCode) {
         return CecHelper.isForwardableKey(keyCode)
                 && Prefs.get(mContext, Prefs.CEC_CONTROL)
-                && CecHelper.hasCecSourceOnPort(mContext, mPortId);
+                && CecHelper.sourceKnown(mContext, mPortId);
     }
 }

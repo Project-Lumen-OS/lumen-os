@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.imageanswers
 
+import org.lumen.models.TrialVersion
+
 /**
  * What stands behind the base of an image, in the words of every answer about it. A build stage is the usual one, so the plan, the header and the report of
  * an image are silent about it and name each other one ([said]). [recorded] is false for the base that somebody built for himself: his image is an answer to
@@ -55,9 +57,11 @@ enum class AnswerRow(word: String? = null, /** It may stand more than once. */ v
 
         /** The version of a checking build. */
         const val LOCAL = "0.0.0"
-        private val local = Regex("0\\.0\\.0(-[a-z][a-z0-9]*)?")
-        /** The version of an image that is made for a look. Any other one is that of a release, and every answer about it has a row [RELEASE_CANDIDATE] with the decision. */
-        fun localVersion(version: String) = local.matches(version)
+        private val checking = Regex("0\\.0\\.0(-[a-z][a-z0-9]*)?")
+        /** The version of an image that is made for a look, [LOCAL] with any word behind it. Nobody has to sign it. */
+        fun checkingVersion(version: String) = checking.matches(version)
+        /** The version of an image that never goes out: a checking one, or a trial for our own projectors. Any other one is that of a release, and every answer about it has a row [RELEASE_CANDIDATE] with the decision. */
+        fun localVersion(version: String) = checkingVersion(version) || TrialVersion.read(version) != null
 
         fun of(word: String): AnswerRow? = entries.singleOrNull { it.word == word }
     }

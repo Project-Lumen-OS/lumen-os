@@ -13,7 +13,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The stock screen displacement with its pan-tilt head ({@link PanTiltShift}), plain Java over {@link PanTiltHal}: newsettings
+ * The stock screen displacement (move_only) with its pan-tilt head where there is one ({@link PanTiltShift}), plain Java over {@link PanTiltHal}: newsettings
  * v1.1.42 keystone/view/zoommove/displacement/PtzViewModel (init, onKey, setArrowTint, close) as the RS30 runs it
  * (support_zoom_and_displacement_type 2 = supportPtzDisplace, support_pantilt_type 1). A DPAD key DOWN (and each repeat)
  * first asks translationKst(d, true); when the picture can move it moves one step (translationKst(d, false)); at its
@@ -24,11 +24,21 @@ import java.util.List;
  * close, setImageShift). The tint reads of the arrows are the ways of {@link #spot}.
  * As the stock's OnlyDisplacementView the page sends setKstPrepare(true, 1) before the translationKst of its first key that is not OK or BACK, and
  * setKstPrepare(false, 1) at its end if it did. Without it the picture does not move.
+ * The X50 and the TITAN have the same page without a head (support_pantilt_type 0): the same calls, but nothing for the head. Their stock
+ * sends its turns and stops there too, to nobody.
  */
 public final class PanTiltMove {
+    /** What of the projector turns past the edge of the panel. */
+    public enum Head {
+        NONE,
+        /** Up and down alone (support_pantilt_type 3). */
+        TILTS,
+        /** Left and right too. */
+        PANS
+    }
+
     private final PanTiltHal h;
-    /** The head may pan left / right too (stock: not when support_pantilt_type is 3). */
-    private final boolean pan;
+    private final Head turnable;
     /** Stock mAkStatus: auto keystone after a move was on when the page opened. */
     private boolean ak;
     /** Its ways are the head commands; it moves while no key UP came yet (stock ptzMoving). */
@@ -49,9 +59,9 @@ public final class PanTiltMove {
         }));
     }
 
-    public PanTiltMove(PanTiltHal h, boolean pan) {
+    public PanTiltMove(PanTiltHal h, Head turnable) {
         this.h = h;
-        this.pan = pan;
+        this.turnable = turnable;
         this.head = new HeldMotor(new HeldMotor.Drive() {
             @Override public void start(int command) throws Exception { turns = h.headMove(command); }
 
@@ -73,6 +83,8 @@ public final class PanTiltMove {
 
     /** The head command of a direction (setArrowTint), 0 when the head does not turn that way. */
     int headCommand(int direction) {
+        if (turnable == Head.NONE) return 0;
+        boolean pan = turnable == Head.PANS;
         switch (direction) {
             case PanTiltHal.UP: return PanTiltHal.HEAD_UP;
             case PanTiltHal.DOWN: return PanTiltHal.HEAD_DOWN;
@@ -111,9 +123,8 @@ public final class PanTiltMove {
             if (ak) h.moveAkTriggerSet(false);
             return PanTiltStep.SHIFTED;
         }
-        if (headMoving() || h.translate(d, true) != PanTiltHal.AT_EDGE) return PanTiltStep.EDGE;
         int cmd = headCommand(d);
-        if (cmd == 0) return PanTiltStep.EDGE;
+        if (cmd == 0 || headMoving() || h.translate(d, true) != PanTiltHal.AT_EDGE) return PanTiltStep.EDGE;
         if (ak) h.moveAkTriggerSet(true);
         head.press(cmd);
         return turns ? PanTiltStep.HEAD : PanTiltStep.EDGE;
@@ -124,6 +135,7 @@ public final class PanTiltMove {
      * turns when another arrow started it.
      */
     public void up(Way way) throws Exception {
+        if (turnable == Head.NONE) return;
         int stop = stopCommand(direction(way));
         if (!headMoving()) {
             send(stop);
@@ -140,7 +152,7 @@ public final class PanTiltMove {
 
     /** The window lost the focus or closes: both stops, also when idle. */
     void stopHead() throws Exception {
-        if (!head.stop()) send(BOTH);
+        if (!head.stop() && turnable != Head.NONE) send(BOTH);
     }
 
     public boolean headMoving() { return head.moving(); }

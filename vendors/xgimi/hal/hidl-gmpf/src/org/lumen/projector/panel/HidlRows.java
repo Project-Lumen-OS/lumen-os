@@ -8,6 +8,7 @@ import android.util.Log;
 
 import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
@@ -15,6 +16,7 @@ import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ThreeDMode;
+import org.lumen.projector.GmpfFeatureList;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.audio.GmpfPeq;
@@ -33,6 +35,7 @@ import org.lumen.projector.hal.OutputTimingInfo;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.system.UnitModel;
 
+import java.util.Arrays;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntPredicate;
@@ -40,7 +43,7 @@ import java.util.function.IntPredicate;
 /**
  * What only the HIDL gmpf projectors (Z9X, RS 20, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, the
  * original frame rate, AI contrast, super resolution, the style filter, the picture modes and the screen of Dolby Vision, the sound enhancement, the volume leveling, the level
- * angles and the high altitude mode; and their stock's own calls
+ * angles, the high altitude mode and the serial port; and their stock's own calls
  * around Boost, the colour space, the dynamic black and the restore of the picture.
  */
 public final class HidlRows extends GmpfOwnRows {
@@ -66,16 +69,17 @@ public final class HidlRows extends GmpfOwnRows {
         return threeD(g) ? Result.refusedWith(Note.titledBy("panel_game_mode", "panel_boost_3d"), null) : null;
     }
 
-    /** This stock's rear switch ends the auto flip too, and the way to the ceiling switches the push-pull screen off. */
-    @Override PlacementRows placement() { return new PlacementRows(PlacementRows.Question.FLIP_OR_CEILING, true, true); }
+    @Override PlacementRows placement() { return new PlacementRows(() -> GmpfFeatureList.asksForCeiling(GmpfFeatureList.read(UnitModel.code()))); }
 
     /** The options for 3D have a row where the projector has the calls that they switch; no vendor call for them. */
     @Override void read(Snapshot in, GmpfClient g, Gmpf2Client g2) {
         in.dbleOff3d = g2.hasDynamicBlack() ? ContrastHold.on3d() : null;
         in.nativeFpsOff3d = g2.hasNativeFrameRate() ? ContrastHold.onFrame3d() : null;
         if (menu.has(FeatureId.SETTINGS_HIGH_ALTITUDE)) in.highAltitude = read(g2::getHighAltitude);
+        if (menu.has(FeatureId.SETTINGS_SERIAL)) in.serial = HidlSerial.read(g2);
         String filter = read(g2::getStyleFilter);
         in.styleFilter = filter == null ? null : StyleFilter.token(filter, UnitModel.code());
+        if (menu.has(FeatureId.PICTURE_HDR) && g2.hasScreen() && GmpfRules.hdrScreenShown(in.hdr)) in.hdrScreen = read(g2::screen);
         if (in.hdr == null || !DolbyScreen.shown(in.hdr)) return;
         in.dolbySize = listed(read(g::dvSize), DolbyScreen::isSize);
         in.dolbyGain = listed(read(g::dvGain), DolbyScreen::isGain);
@@ -108,13 +112,28 @@ public final class HidlRows extends GmpfOwnRows {
     /** A value that the lists of the stock have, else null: the row marks nothing then. */
     private static Integer listed(Integer v, IntPredicate list) { return v != null && list.test(v) ? v : null; }
 
+    @Override Consumer<Result> told(FeatureId f, String v, Consumer<Result> cb) {
+        return menu.has(FeatureId.SETTINGS_SERIAL) ? HidlSerial.told(f, v, cb) : cb;
+    }
+
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         switch (f) {
+            case SERIAL_SWITCH:
+            case SERIAL_ID_GROUP:
+            case SERIAL_ID_NUMBER:
+            case SERIAL_ACK_GROUP:
+            case SERIAL_ACK_ALL:
+            case SERIAL_MASTER:
+                if (!menu.has(f)) return false;
+                menu.write(f, f + " " + v, (g, g2) -> HidlSerial.set(f, v, g, g2), cb);
+                return true;
             case PICTURE_MODE: return dolbyMode(f, v, cb);
             case PICTURE_3D: return stereo(f, v, cb);
             case SOUND_ENHANCEMENT: return enhancement(f, v, cb);
             case PICTURE_DV_SCREEN_SIZE: return dolbyScreen(f, v, DolbyScreen::isSize, DolbyScreen::size, cb);
             case PICTURE_DV_SCREEN_GAIN: return dolbyScreen(f, v, DolbyScreen::isGain, DolbyScreen::gain, cb);
+            case PICTURE_HDR_SCREEN_SIZE: return hdrScreen(f, v, HdrScreen.GMPF::isSize, cb);
+            case PICTURE_HDR_SCREEN_GAIN: return hdrScreen(f, v, DolbyScreen::isGain, cb);
             case PICTURE_STYLE_FILTER: return styleFilter(f, v, cb);
             default: break;
         }
@@ -185,6 +204,22 @@ public final class HidlRows extends GmpfOwnRows {
         menu.write(f, "dolby vision screen " + f + " " + n, (g, g2) -> {
             if (!DolbyScreen.shown(g.getHdrType())) return Result.refused(null, null);
             return set.to(g, n) == n ? null : Result.failed(null);
+        }, cb);
+        return true;
+    }
+
+    /** The size or the gain of the HDR screen, done when the vendor has it afterwards. IMAX Enhanced has three sizes and one gain. */
+    private boolean hdrScreen(FeatureId f, String v, IntPredicate list, Consumer<Result> cb) {
+        final Integer n = number(v, 0, Integer.MAX_VALUE);
+        if (!menu.has(f) || n == null || !list.test(n)) return false;
+        final boolean size = f == FeatureId.PICTURE_HDR_SCREEN_SIZE;
+        menu.write(f, "hdr screen " + f + " " + n, (g, g2) -> {
+            if (!g2.hasScreen() || !GmpfRules.hdrScreenShown(g.getHdrType())) return Result.refused(null, null);
+            int mode = g.getPictureModeRaw();
+            if (!size && !HdrScreen.gainAllowed(mode)) return Result.refused("lumen_m_imax_no_gain", null);
+            if (size && Arrays.stream(HdrScreen.GMPF.sizes(mode)).noneMatch(s -> s == n)) return Result.refused(null, null);
+            int now = size ? HdrScreen.GMPF.size(g2, n) : HdrScreen.GMPF.gain(g2, n);
+            return now == n ? null : Result.failed(null);
         }, cb);
         return true;
     }

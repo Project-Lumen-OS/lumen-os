@@ -47,6 +47,9 @@
     <string name="chk_leftover">Wcześniejsza aktualizacja XGIMI zostawiła w pamięci projektora swoje pliki robocze. Zwykle Lumen OS sam je usuwa podczas instalacji, ale na tym projektorze jest w nich coś nietypowego, więc Lumen OS ich nie rusza. Usuwa je przywrócenie systemu XGIMI za pomocą pendrive’a odzyskiwania. Zaraz potem uruchom ponownie Lumen OS Live i zainstaluj Lumen OS. Jak przygotować pendrive, opisuje instrukcja na stronie projektu.</string>
     <string name="chk_super">Pamięć projektora jest podzielona w sposób, którego Lumen OS jeszcze nie zna. Nic nie zostało zmienione. Wyślij od razu raport o problemie, abyśmy mogli zobaczyć ten podział: Wszystkie ustawienia, Ogólne, Wyślij raport o problemie.</string>
     <string name="chk_super_room">Lumen OS nie mieści się w wolnej części pamięci projektora. Miejsce zajmuje coś innego. Nic nie zostało zmienione. Wyślij od razu raport o problemie, abyśmy mogli zobaczyć, co je zajmuje: Wszystkie ustawienia, Ogólne, Wyślij raport o problemie.</string>
+    <string name="chk_need">Potrzeba %1$s MB, wolne jest %2$s MB.</string>
+    <string name="chk_super_google">Bez usług Google miejsca wystarczy. Wróć i wyłącz je.</string>
+    <string name="chk_data">Lumen OS Live ma za mało wolnego miejsca na instalację. Usuń aplikacje lub pliki dodane tutaj i spróbuj ponownie.</string>
     <string name="chk_stock">Systemu XGIMI nie ma tam, gdzie powinien być.</string>
     <string name="chk_source">Nie udało się odczytać działającego Lumen OS.</string>
     <string name="chk_slots">Własne oprogramowanie projektora nie jest takie samo w obu miejscach. Lumen OS go nie rusza.</string>

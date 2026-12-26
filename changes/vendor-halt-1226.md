@@ -1,0 +1,1 @@
+- XGIMI T10, Z9X, D7X Pro and RS 20: before a power off or a restart Lumen tells the projector to stop its picture, sound and mechanics, as the XGIMI system does. A T10 made a grinding noise until the power was cut. Checked by tests, not yet on a projector.

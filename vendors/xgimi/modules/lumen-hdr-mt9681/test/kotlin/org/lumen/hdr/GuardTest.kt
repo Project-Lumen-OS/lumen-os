@@ -8,6 +8,8 @@ import java.util.HexFormat
 import kotlin.io.path.appendText
 import kotlin.io.path.createSymbolicLinkPointingTo
 import kotlin.io.path.deleteExisting
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
 import org.junit.jupiter.api.AutoClose
 import org.junit.jupiter.api.Test
 import org.lumen.shell.Projector
@@ -24,6 +26,11 @@ class GuardTest {
     @AutoClose private val unit = Projector()
     private lateinit var guard: Projector.Running
     private var kernelRefuses = false
+    /** The module does not take this parameter, or does not let itself be unloaded. */
+    private var fixed = ""
+    private var stays = false
+    /** Whether the curve was still on when the module had to go. */
+    private var onAtTheEnd = ""
 
     init {
         for (folder in listOf(FILES, "/sys/fs/cgroup")) unit.folder(folder)
@@ -39,10 +46,16 @@ class GuardTest {
         unit.program("insmod") { args ->
             if (kernelRefuses) return@program refuse()
             for (word in args.filter { '=' in it }) unit.write("$PARAMETERS/${word.substringBefore('=')}", word.substringAfter('=') + "\n")
+            if (fixed.isNotEmpty()) unit.file("$PARAMETERS/$fixed").deleteExisting().also { unit.folder("$PARAMETERS/$fixed") }   // nobody writes into a folder
             unit.write("/sys/kernel/lumen_hdr/stats", "mode 0x00 tmo_bit 0\nenable 0 mode 3 handle 0x36000000 hdr_type 1 hdr10_type 1 dirty 0 paused 0\nluma bits 0 min 0 max 0 avg 0 cust_mode 1 pq_active 1\nmeta mode 1 nits 0\n")
             done
         }
-        unit.program("rmmod") { for (place in listOf("/sys/module/lumen_hdr", "/sys/kernel/lumen_hdr")) unit.file(place).toFile().deleteRecursively(); done }
+        unit.program("rmmod") {
+            onAtTheEnd = parameter("enable")
+            if (stays) return@program refuse()
+            for (place in listOf("/sys/module/lumen_hdr", "/sys/kernel/lumen_hdr")) unit.file(place).toFile().deleteRecursively()
+            done
+        }
     }
 
     private fun sha(path: String) = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(unit.read(path).toByteArray()))
@@ -89,6 +102,7 @@ class GuardTest {
         wants("off")
         assertThat(state).containsAtLeast("token", "t3", "loaded", "0")
         assertThat(loaded).isFalse()
+        assertWithMessage("the curve goes before the module").that(onAtTheEnd).isEqualTo("0")
         wants("200")
         assertThat(state).containsAtLeast("token", "t4", "enable", "1")
         assertThat(loads).hasSize(2)
@@ -108,10 +122,10 @@ class GuardTest {
         assertThat(loaded).isTrue()
         unit.file(APP).toFile().deleteRecursively()
         unit.pass(3.0)
+        assertThat(unit.lines("/dev/kmsg").last()).endsWith("app removed")
         assertThat(guard.ended()).isEqualTo(0)
         assertThat(loaded).isFalse()
         assertThat(unit.has("/dev/lhdr")).isFalse()
-        assertThat(unit.lines("/dev/kmsg").last()).endsWith("app removed")
     }
 
     private fun refuses(why: String, change: () -> Unit) {
@@ -126,6 +140,7 @@ class GuardTest {
     @Test fun anotherKernel() = refuses("other_kernel") { unit.program("uname") { say("5.15.192-other") } }
     @Test fun aModuleThatSomebodyChanged() = refuses("module_changed") { unit.file(MODULE).appendText("changed\n") }
     @Test fun aKernelThatDoesNotNameItsAddresses() = refuses("no_kallsyms") { unit.write("/proc/kallsyms", unit.lines("/proc/kallsyms").filter { "kdrv_xc" !in it }.joinToString("") { it + "\n" }) }
+    @Test fun aKernelThatHidesItsAddresses() = refuses("no_kallsyms") { unit.write("/proc/kallsyms", unit.read("/proc/kallsyms").replace(Regex("(?m)^[0-9a-f]{16}"), "0".repeat(16))) }
     @Test fun aKernelThatTakesNoModulesAnyMore() = refuses("modules_disabled") { unit.write("/proc/sys/kernel/modules_disabled", "1\n") }
 
     @Test fun aKernelThatRefusesTheModule() {
@@ -133,6 +148,23 @@ class GuardTest {
         starts()
         wants("200")
         assertThat(state).containsAtLeast("err", "load_refused", "loaded", "0")
+    }
+
+    /** Half of its parameters would be a picture that nobody has seen. */
+    @Test fun aModuleThatDoesNotTakeAParameterIsTakenAway() {
+        fixed = "target_dnits"
+        starts()
+        wants("200")
+        assertThat(state).containsAtLeast("err", "parameters_refused", "loaded", "0")
+        assertThat(loaded).isFalse()
+    }
+
+    @Test fun aModuleThatDoesNotLeaveIsSwitchedOffAndTold() {
+        starts()
+        wants("200")
+        stays = true
+        wants("off")
+        assertThat(state).containsAtLeast("err", "unload_refused", "loaded", "1", "enable", "0")
     }
 
     @Test fun aGuardThatIsReplacedLeavesThePictureAsItIs() {
@@ -151,10 +183,10 @@ class GuardTest {
         wants("off")
         assertThat(unit.has("$FILES/state")).isFalse()
         assertThat(loaded).isFalse()   // it obeys all the same
-        val elsewhere = unit.beside.resolve("elsewhere")
+        val elsewhere = unit.beside.resolve("elsewhere").apply { writeText("of somebody else") }
         unit.file("$FILES/state").createSymbolicLinkPointingTo(elsewhere)
         wants("200")
-        assertThat(elsewhere.toFile().exists()).isFalse()
+        assertThat(elsewhere.readText()).isEqualTo("of somebody else")
     }
 
     private companion object {

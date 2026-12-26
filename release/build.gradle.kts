@@ -48,7 +48,7 @@ step("releaseNotes", "notes.NoteSteps", listOf("releaseNotes") + listOfNotNull(p
 step("foldChanges", "notes.NoteSteps", listOf("foldChanges"), "After the releases of a wave: move the files of changes/ into CHANGELOG-next.md.")
 step("checkImage", "ota.ImageStep", listOf("model", "image").map { providers.gradleProperty(it).orNull.orEmpty() }, "Ask the signed image -Pimage of -Pmodel, with its receipt beside it, whether it may go out. Every step of a release asks the same.")
 step("guardSource", "source.SourceSteps", listOf("checkout"), "Nothing lies in the repository that may not be public: no key, no program, no file of a manufacturer, nothing about a person. Every file has its licence.") { group = "verification" }
-step("prePush", "source.SourceSteps", listOf("push", providers.gradleProperty("push").orNull.orEmpty()), "What .githooks/pre-push asks: everything that the push -Ppush would bring to GitHub, and the files of the checkout.") { group = "verification" }
+step("prePush", "source.SourceSteps", listOf("push", "pushTo").map { providers.gradleProperty(it).orNull.orEmpty() }.let { (push, to) -> listOf("push", to, push) }, "What .githooks/pre-push asks: everything that the push -Ppush would bring to the remote -PpushTo, and the files of the checkout.") { group = "verification" }
 step("notices", "source.SourceSteps", listOf("notices"), "Write THIRD_PARTY_NOTICES.md out of LICENSES/parts.toml and the files that are there.")
 step("guardAddOns", "gapps.AddOnSteps", listOf("check"), "The lists of the downloads with the services of Google hold together.") {
     group = "verification"
@@ -56,11 +56,15 @@ step("guardAddOns", "gapps.AddOnSteps", listOf("check"), "The lists of the downl
     passed = layout.buildDirectory.file("add-ons.passed")
 }
 step("addOnList", "gapps.AddOnSteps", listOf("block") + listOf("download", "url").map { providers.gradleProperty(it).orNull.orEmpty() }, "Print what the list of the add-ons says about -Pdownload, a file on this computer that everybody gets from -Purl.")
+/** A stage of a release runs the programs of the one commit that the owner has looked at, on the tables of main: -Ptree is the checkout that has them (docs/CI.md). */
+fun ToolTask.onTables() { providers.gradleProperty("tree").orNull?.let { root = file(it) } }
 /** A step of ReleaseSteps.kt. It gets the properties of [takes] that somebody gives, and says itself what it cannot do without. */
 fun release(name: String, takes: String, what: String, more: ToolTask.() -> Unit = {}) =
     step(name, "publish.ReleaseSteps", listOf(name) + takes.split(' ').mapNotNull { property -> providers.gradleProperty(property).orNull?.let { "$property=$it" } }, what, more)
 
 release("releaseCheck", "tags", "Compare tools/release/wave.tsv with the models, and with -Ptags=<file of tag names> with what is out.")
+release("releaseNext", "decision models", "Move every row of tools/release/wave.tsv whose version is out on to the version that comes next. With -Pdecision=<word> the rows of -Pmodels, or all, are decided, and the files of these models allow the version.")
+release("releaseAfter", "", "What belongs into this repository behind a wave: the table of the next releases, and what everybody was told goes from changes/ into CHANGELOG-next.md.")
 release("releaseRun", "work images models freeGib handover until", "Take the signed images of -Pimages through the steps of a release in -Pwork, as far as each model of -Pmodels gets. Publishes nothing.")
 release("releaseStatus", "work models", "Show how far each model of the release in -Pwork is, and what it waits for.")
 release("releaseDelta", "work model from handover", "Add an update that holds only what is new since an older build to the finished package of -Pmodel in -Pwork. That build is the one that the channel offers now, or the one whose published image lies in -Pfrom with its signed sums.")
@@ -69,21 +73,30 @@ release("releasePublish", "work models freeGib handover until", "Publish the mod
 release("releaseAgain", "work model step", "Forget -Pstep of -Pmodel in -Pwork and what came after it, so that releaseRun does it again.")
 release("releaseStable", "model imageVersion work handover really", "Make a release that is out the stable of its model: -Pmodel, -PimageVersion, a new -Pwork for its files and -Phandover for its signature. Only shows what it would do, unless -Preally=<tag> names the release.")
 release("liveCatalogue", "work handover really", "Make the lists of Lumen OS Live of what is out now, in -Pwork, and ask for their signature in -Phandover. Only with -Preally=true they go up.")
+release("trialUpdate", "model image work handover", "Make the update for one of our own projectors out of the signed image -Pimage of a trial of -Pmodel, as the folder lumen-os of a USB stick in the new -Pwork. Nothing of it goes out.")
+release("trialLive", "model image work", "The same trial for Lumen OS Live: system_dsu.img and trial.sh in the new -Pwork. The stock stays, and a restart brings it back. Needs no signature.")
+release("wayBack", "model imageVersion from work handover", "The same way back from the trial -PimageVersion of -Pmodel to the release that everybody has: its published image, which GitHub gives or -Pfrom has with its signed sums.")
 release("releaseWithdraw", "model imageVersion before first really", "Take a bad beta back: -Pmodel, -PimageVersion and -Pbefore=<the live_before of its kit>, or - for one of Lumen OS Live alone. Only shows what it would do, unless -Preally=<tag> names the release.")
 release("releasePrune", "texts but archive addresses", "Show which releases GitHub keeps and which go. -Ptexts are trees whose links keep a release, -Pbut the files there that do not count. Deletes what -Parchive=<INDEX.tsv> proves to be saved. -Paddresses=true only asks whether every address in the live files answers.")
-release("signedFiles", "model imageVersion order handover to waits", "Lay the order of signOrder, -Porder, into -Phandover, and once it is answered the signed files into the new folder -Pto, for image -PsignedFiles.")
+release("signedFiles", "model models imageVersion order handover to waiting", "Lay the order of signOrder for -Pmodel or -Pmodels, -Porder, into -Phandover, and the signed files of each model that is answered into the new folder -Pto, for image -PsignedFiles. The folder -Pwaiting gets a file for each of the others.")
+release("releaseOffers", "models sources to report work", "What a user of each model really gets now from GitHub, the update channels, the lists of Lumen OS Live and the site (-Psources=github,ota,live,site). -Pto=<file> gets it as a table, -Preport=<file> as text. Reads only.")
+release("releaseOffersCheck", "models sources to report work wait", "The same, and red if an answer is not what the releases and the files of the models say. -Pwait=<minutes> asks again until it is right.")
 // Two steps that the workflows start, see image-plan/ci.
-release("releaseKnown", "to", "Write the table of every version that is out or was, as GitHub has it, into -Pto.") { group = "image workflow" }
-release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has approved.") { group = "image workflow" }
+release("releaseKnown", "to", "Write the table of every version that is out or was, as GitHub has it, into -Pto.") { group = "image workflow"; onTables() }
+release("releaseReport", "kind word models ends to", "Write the report of a run of the button release into -Pto, and the drafts of its announcements in both languages. Sends nothing.") { group = "image workflow" }
+release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has approved.") { group = "image workflow"; onTables() }
 
 step("modelsTable", "catalogue.TableStep", providers.gradleProperty("files").orNull.orEmpty().split(',').filter { it.isNotBlank() },
     "Write the table of the projectors in the READMEs and in docs/install, or in -Pfiles=<files>, as the list of Lumen OS Live and the releases are now.")
+
+step("storeImages", "store.StoreImagesStep", listOf(providers.gradleProperty("to").orNull.orEmpty()),
+    "Show from which release on each model can take the Lumen Core of this tree through Lumen Store, out of the release tags. With -Pto=<file> also the table for the catalog, which lumen-modules makes.")
 
 tasks.test {
     jvmArgumentProviders.add(objects.newInstance<TreeArg>().apply {
         key = "lumen.tree"
         tree = rootDir.path
         reads.from(described, fileTree(rootDir) { include("vendors/*/live.conf", "README.md", "README.ru.md", "apps/sdk/testkeys/**", "vendors/*/trial.sh.in", "vendors/xgimi/platforms/mt9681/image/ota_gate.conf", "image-plan/policy/**", "image-plan/ci/private-words.tsv",
-            "image-plan/src/packagingTest/**/*.img.gz", "release/ota/image/**", "tools/lumen/nogms_remove.txt", "tools/sign/testcerts/**", "LICENSE", "LICENSES/**", "NOTICE", "TRADEMARKS.md") })
+            "image-plan/src/packagingTest/**/*.img.gz", "release/ota/image/**", "tools/lumen/nogms_remove.txt", "tools/sign/testcerts/**", "apps/store/*.tsv", "apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java", "LICENSE", "LICENSES/**", "NOTICE", "TRADEMARKS.md") })
     })
 }

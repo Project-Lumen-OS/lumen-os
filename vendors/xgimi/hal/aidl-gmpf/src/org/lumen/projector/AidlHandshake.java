@@ -11,7 +11,8 @@ import org.lumen.projector.hal.ReplyException;
 /**
  * The boot handshake of the Z9X HB (stock analysis, proven on its firmware), once per process, from the start of the
  * persistent direct boot aware process (before unlock):
- *   connect SYSTEM, POWER, FOCUS (checkService every 500 ms, after 120 s less often), version guard of each
+ *   connect SYSTEM, POWER, FOCUS (checkService every 500 ms, after 120 s less often), version guard of each. A vendor
+ *      that the guard refuses is asked no more, and the user reads why (UnknownFirmware)
  *   -> if a dead process owes the stop of the focus motor: manualFocus(2)
  *   R  FOCUS 1 setFocusCallback(cb)                     [Z9X 298 + 306]
  *   A  SYSTEM 32 setBootAnimState(1)  only while init.svc.bootanim is "running" and SYSTEM 33 is not 2
@@ -68,7 +69,8 @@ final class AidlHandshake implements Handshake {
     @Override public boolean done() { return stage == Stage.DONE; }
 
     @Override public void describe(StringBuilder out) {
-        HalController.line(out, "HAL", hc.isConnected() ? "connected (System, Power, Focus)" : "not connected");
+        HalController.line(out, "HAL", hc.isConnected() ? "connected (System, Power, Focus)"
+                : hc.client().refused() ? "refused (an interface that this Lumen OS does not know)" : "not connected");
         HalController.line(out, "Handshake", stage.text);
     }
 
@@ -83,7 +85,10 @@ final class AidlHandshake implements Handshake {
         switch (stage) {
             case CONNECT: {
                 if (!hc.firstConnect()) {
-                    if (now - connectStart > CONNECT_MAX_MS) {
+                    if (hc.client().refused()) {              // the vendor's death asks again, no wait does
+                        Log.e(TAG, "the vendor's interface is not one that this Lumen OS knows: nothing is sent");
+                        hc.vendorRefused();
+                    } else if (now - connectStart > CONNECT_MAX_MS) {
                         Log.e(TAG, "gmpf services not available after " + CONNECT_MAX_MS / 1000 + " s; still trying, slower");
                         hc.again(hc.nextBackoff());
                     } else {

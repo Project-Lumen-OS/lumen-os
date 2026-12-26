@@ -8,6 +8,7 @@ import android.util.Log;
 
 import org.lumen.cec.WakeRules;
 import org.lumen.projector.Ui;
+import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.power.StandbyState;
 
 import java.util.function.Consumer;
@@ -63,7 +64,7 @@ public final class CecPolicy {
         if (app == null || ex == null) return r;
         try {
             if (!standby) {                                        // it ended since tvinput asked for the state
-                r.putBoolean("accepted", app.getSystemService(PowerManager.class).isInteractive());
+                r.putBoolean("accepted", ScreenState.now(app).isOn());
                 return r;
             }
             int la = ex.getInt("la", -1), type = ex.getInt("type", -1);

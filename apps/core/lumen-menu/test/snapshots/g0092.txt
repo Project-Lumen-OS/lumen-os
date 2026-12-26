@@ -4,7 +4,7 @@ card
   row 1: wide keystone.ak_now | small keystone | small zoom
   row 2: wide picture | small sound | small focus
   row 3: wide input | small bluetooth | small picture.3d|network
-  row 4: wide game | small mirroring | small eye
+  row 4: wide game | small projection (yields) | small mirroring | small eye
   slider: lamp 1..10, Boost at 11 (hint: paler)
 section keystone  (stock order: settings_tree_product_mudanpro projection_screen (G0092 V6.9.25, Lumen Installer report LR-UW7YQJ), test/stock/projection_screen.json)
   action keystone.ak_now
@@ -23,6 +23,9 @@ section keystone  (stock order: settings_tree_product_mudanpro projection_screen
   screen keystone.rotation
   screen keystone.wall_color
   action keystone.restore
+  -- line
+  choice projection.mode [auto, table, ceiling]
+  toggle projection.rear  hint picture rear_projection
 section focus
   action focus.af_now
   screen focus.manual
@@ -32,6 +35,7 @@ section lamp
   toggle boost
 section picture  (stock order: the shared order of the models with picture.pro: the rows of the stock basic settings on the page itself, those of image_mode_prof_setting of the Z9X and Z9X HB trees behind it (Color, Contrast, Motion, Clarity, then the reset))
   choice picture.mode [ai, sport, hdr_vivid, color_accuracy, office, performance]  support hdr_vivid for hdr_vivid, color_accuracy for sdr hdr hdr10  hint picture picture_mode
+  toggle picture.auto_switch
   slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
   choice picture.color_temp [d65, color_temp_1]
   choice picture.memc [off, low, medium, high] ordered
@@ -58,6 +62,9 @@ section sound
   output page sound.output [auto, speaker, arc, wired, bt, usb]
     at its bottom sound.format [auto, pcm, passthrough]
   toggle sound.key_tone
+section projection
+  choice projection.mode [auto, table, ceiling]
+  toggle projection.rear  hint picture rear_projection
 section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, basic_hfr, top_speed, top_speed_hfr] ordered
@@ -203,6 +210,7 @@ popup keystone (rows with a tile of their own left out)
   keystone.restore
 popup picture (rows with a tile of their own left out)
   picture.mode
+  picture.auto_switch
   picture.pq
   picture.color_temp
   picture.memc

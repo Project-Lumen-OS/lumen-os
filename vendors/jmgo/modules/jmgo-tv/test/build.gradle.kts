@@ -10,25 +10,15 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = lumen.moduleDir.resolve("src")
 val tables = lumen.moduleDir.resolve("../../hal-tables/tvapi")
-
-sourceSets.main {
-    java {
-        srcDir(src)
-        exclude("org/lumen/jmgo/tv/TvBinder.java")
-    }
-}
 
 // the service as a test plays it, for the adapter too (vendors/jmgo/hal/jmgo-hidl/test)
 sourceSets.test { java.srcDir("vendor") }
 
-lumen.androidClasses(listOf(src), "org/lumen/jmgo/tv/TvBinder.java")
-
 tasks.test {
     lumen.fileProperty(this, "tv.keys", tables.resolve("keys.tsv"))
     lumen.fileProperty(this, "tv.transactions", tables.resolve("transactions.tsv"))
-    lumen.fileProperty(this, "tv.modes", lumen.root.resolve("devices/kd11cn/hal/picture_modes.tsv"))
+    lumen.fileProperty(this, "tv.modes", lumen.root.resolve("vendors/jmgo/lines/n5s/hal/picture_modes.tsv"))
 }
 
 pitest {

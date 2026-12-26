@@ -3,8 +3,10 @@ package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Intent;
+import android.os.PowerManager;
 import android.provider.Settings;
 
 import java.util.ArrayList;
@@ -20,6 +22,7 @@ import org.lumen.projector.speaker.Lid;
 import org.lumen.projector.speaker.SpeakerMode;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.testkit.AppProcess;
+import org.robolectric.shadows.ShadowPowerManager;
 import org.robolectric.util.ReflectionHelpers;
 
 /** The ambient light and the closed projector: the lamp and the brightness come back, also after the end of the app, and a lid that is open again starts nothing. */
@@ -64,6 +67,20 @@ public final class Play6LightModesTest extends Play6Session {
         startApp();
         run(20_000);
         assertWithMessage("nothing is owed any more").that(lamp()).isEmpty();
+    }
+
+    /** Android went to sleep, which ends the page: a lamp that comes on now would shine beside a sleeping projector. The wake lights it. */
+    @Test public void aSleepEndsThePageInTheDark() {
+        withoutAColour();
+        ShadowPowerManager power = shadowOf(app.getSystemService(PowerManager.class));
+        power.turnScreenOn(false);
+        AmbientLight.close();
+        run(5_000);
+        assertThat(lamp()).isEmpty();
+        power.turnScreenOn(true);
+        startApp();
+        run(20_000);
+        assertWithMessage("nothing is owed").that(lamp()).isEmpty();
     }
 
     /** the app died while the lamp was out for it: the next one lights it, or the projector would stay dark */

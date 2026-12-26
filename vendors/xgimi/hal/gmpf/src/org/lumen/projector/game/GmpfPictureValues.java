@@ -2,13 +2,14 @@
 package org.lumen.projector.game;
 
 import org.lumen.aipq.DynamicBlack;
+import org.lumen.aipq.HdrScreen;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HsyType;
 import org.lumen.projector.hal.PqItem;
 import org.lumen.projector.hal.WbItem;
 
-/** {@link PictureValues} over the two clients of the gmpf projectors. Their HDR has no screen. */
+/** {@link PictureValues} over the two clients of the gmpf projectors. */
 final class GmpfPictureValues implements PictureValues {
     private final GmpfClient g;
     private final Gmpf2Client g2;
@@ -46,5 +47,10 @@ final class GmpfPictureValues implements PictureValues {
         boolean on = was[0] == 1;
         if (g2.getDynamicBlack() != on) g2.setDynamicBlack(on);
         if (was.length > 1 && DynamicBlack.isLevel(was[1]) && g2.getDynamicBlackLevel() != was[1]) g2.setDynamicBlackLevel(was[1]);
+    }
+
+    /** Where the stock has the page of the HDR screen, and only while it is there. */
+    @Override public void screenAgain() throws Exception {
+        if (g2.hasScreen() && HdrScreen.shown(g.getHdrType(), false)) HdrScreen.GMPF.again(g2);
     }
 }

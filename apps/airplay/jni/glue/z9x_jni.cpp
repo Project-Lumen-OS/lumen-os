@@ -298,9 +298,9 @@ jlong nCreate(JNIEnv *env, jclass, jobject cb, jbyteArray hwAddr, jstring name, 
     dnssd_set_airplay_features(srv->dnssd, 4, videoUrl ? 1 : 0);  /* VideoHTTPLiveStreams */
     dnssd_set_airplay_features(srv->dnssd, 9, 1);                 /* Audio */
 
-    Z9X_LOGI("created '%s' id %s pin=%d hevc4k=%d videoUrl=%d %dx%d@%d latency %d ms av offset %d ms "
+    Z9X_LOGI("created, id %s pin=%d hevc4k=%d videoUrl=%d %dx%d@%d latency %d ms av offset %d ms "
              "video display delay %d ms langs %s",
-             srv->name.c_str(), deviceId, srv->pinMode, (int) hevc4k, (int) videoUrl, width, height,
+             deviceId, srv->pinMode, (int) hevc4k, (int) videoUrl, width, height,
              fps, latencyMs, avOffsetMs, videoDelay, srv->langSystem.c_str());
     return (jlong) reinterpret_cast<intptr_t>(srv);
 }

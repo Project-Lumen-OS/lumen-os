@@ -35,7 +35,8 @@
 #    4. checked against /system/etc/lumen/gapps_allow.txt: MANIFEST names one allow-listed zip and its file
 #       lines are exactly that zip's lines; each file is there, a regular file of its size (metadata only:
 #       hashing ~450 MB would take seconds while init waits; the install hashed each one); nothing else is
-#       in it (no other file, no link / device / fifo, no directory that holds no listed file);
+#       in it (no other file, no link / device / fifo, no directory that holds no listed file). One find lists
+#       the partition and one awk compares (JUDGE), no process for a single file;
 #    5. read-only overlays (lower layers only): the image's sysconfig layer /system/etc/lumen/gapps/sysconfig
 #       (the Google edition's sysconfig entries for these packages) over /system/etc/sysconfig, then the
 #       partition's product, system_ext/priv-app, system_ext/etc/permissions, system/app and
@@ -44,6 +45,7 @@
 #       matter. One overlay fails -> every overlay of this run and the partition are unmounted again;
 #    6. ro.com.google.gmsversion from the zip's allow-list line (MindTheGapps' gapps.rc sets it at 'on init',
 #       but init parses /product/etc/init long before this mount, so the add-on does not carry that file).
+#   Behind the start lumen_gapps_rights.sh puts right what a start with or without the add-on leaves.
 #   check: steps 3 and 4 only, at /mnt/lumen_gapps_addon_check, on a running system (root;
 #       the host tests of the install call it): prints 'ok: ...' (exit 0) or the problem (exit 1); no repair, no property,
 #       no overlay, no marker, the block device's read-only flag untouched.
@@ -54,6 +56,8 @@
 # lumen_gapps.sh writes the same words), for whatever has to start with Google services: ok =
 # mounted:<overlays>, skip (the Google edition) = builtin, any other result the same word. It is set just before
 # sys.lumen.gapps_addon, so whatever waits for that one already reads the right word here.
+# sys.lumen.gapps_addon.ms = the time that the run took until its result, when there is a partition: a problem report
+# shows it (props.txt), as it does the line in logcat.
 # Log: every boot run that finds the partition adds one line to /metadata/lumen_gapps_addon/log.txt (moved to log.old
 # at 16 KiB): time, uptime, slot, build, start number of the boot rescue counter, update slot (1) or not (0),
 # the result with its reason and the time the run took. The property and logcat are gone after the next
@@ -62,13 +66,17 @@
 # Any failure: the system starts without Google services, never a boot loop. Writes a partition only in the one
 # repair (20 bytes of the add-on's own superblock, an exact match first, read back); the only files it writes are
 # the marker, the log (after the budget's last check, about 3 short processes) and the repair's marker FIX.
-# Bounded (init waits for this exec and the vendor PWM watchdog reboots
-# when early-boot is late, margin ~7 s): it reads only the partition's metadata (about 60 entries, one stat
-# per listed file), the overlay mounts only look up directories: about 60 short processes, roughly 0.2 s.
-# One time budget for the whole boot run, BUDGET (2 s), checked from /proc/uptime (a shell read, no
-# process) before the mount, before every find and before every overlay: over it, bad:slow. With the
-# mount's own 2 s (each try) and each tree listing's 1 s timeout the worst case is about 3 s (a refused type
-# returns at once). 'check' has no budget.
+# Bounded: init waits for this exec, and the vendor's PWM watchdog restarts the projector when early-boot is late.
+# On the Z9X the vendor's service starts at 7 to 9 s and waits 12 s for a driver that comes with early-boot, at about
+# 13 s in a good start: a margin of about 7 s. On the Z9X HB that service starts only behind post-fs-data, so a
+# long run moves both.
+# Until December 2026 the check ran a find for each file, 68 programs in a start: 0.9 s on the arm64 models, and on the
+# Z9X HB 1.9 to 2.15 s with a limit of 2 s, so there it was left to chance whether a start had Google services.
+# Now it is 27 programs. BUDGET is 4 s, asked from /proc/uptime (a shell read, no process) before every step
+# that can take long: each try to mount (2 s at most), the repair, the listing (2 s at most) and the overlays, which
+# go through without a further question, since taking them away again takes as long. So init waits 6 s at most.
+# Over it: bad:slow. Nothing is kept of that, the next start tries again. Later in the same start is too late:
+# PackageManager looks at the folders once, right after zygote-start. 'check' has no budget.
 TAG=lumen_gapps_addon
 R=${Z9X_ROOT:-}        # empty on the projector, a folder of the test in :ota-image
 MODE=${1:-boot}
@@ -79,7 +87,8 @@ LOG=$R/metadata/lumen_gapps_addon/log.txt
 FIX=$R/metadata/lumen_gapps_addon/repair
 LOGON=                 # set once a boot run found the partition: its result goes into LOG
 CTX=u:object_r:system_file:s0
-BUDGET=200             # centiseconds for the whole boot run (see above)
+BUDGET=400             # centiseconds, the last moment at which the boot run begins another step (see above)
+RIGHTS=$R/data/lumen/gapps_rights   # what lumen_gapps_rights.sh has done with this build, it begins anew behind a start without the add-on
 case "$MODE" in
   boot) M=$R/mnt/lumen_gapps_addon ;;
   check) M=$R/mnt/lumen_gapps_addon_check ;;
@@ -96,33 +105,25 @@ undo() {
   ON=
   if [ -n "$MOUNTED" ]; then umount "$M" 2>/dev/null; MOUNTED=; fi
 }
-# parents: file lines on stdin, every directory that holds a listed file (at every level) on stdout
-parents() {
-  while read -r h s p; do
-    d=$p
-    while :; do
-      case "$d" in */*) d=${d%/*}; echo "$d" ;; *) break ;; esac
-    done
-  done
-}
-# result WORD: the boot run's result, the shared signal first (see the header), then this reader's own property
+# result WORD: the boot run's result, the time first, then the shared signal (see the header), then this reader's own property
 result() {
   case "$1" in ok) sv=mounted:$NOV ;; skip) sv=builtin ;; *) sv=$1 ;; esac
+  if [ -n "$LOGON" ]; then took; setprop sys.lumen.gapps_addon.ms "$ms"; fi
   setprop sys.lumen.gapps "$sv"
   setprop sys.lumen.gapps_addon "$1"
 }
 fail() {
   undo
   if [ "$MODE" = check ]; then echo "$1${2:+: $2}"; exit 1; fi
+  if [ -e "$RIGHTS" ]; then rm -f "$RIGHTS"; fi   # PackageManager forgets the Google apps in this start
   result "$1"
-  say "$1${2:+: $2}"
+  say "$1${2:+: $2}${ms:+ ($ms ms)}"
   glog "$1${2:+: $2}"
   exit 0
 }
 # glog TEXT: the boot run's one line in LOG (see the header); never fails the run, never prints
 glog() {
   [ -n "$LOGON" ] || return 0
-  ms=?; now; [ -z "$c" ] || [ -z "$t0" ] || ms=$(( (c - t0) * 10 ))
   up=?; [ -z "$t0" ] || up=$((t0 / 100))
   [ -d "${LOG%/*}" ] || mkdir -p "${LOG%/*}" 2>/dev/null
   [ -z "$(find "$LOG" -size +16384c 2>/dev/null)" ] || mv -f "$LOG" "${LOG%.txt}.old" 2>/dev/null
@@ -142,6 +143,9 @@ now() {
   while :; do case "$c" in 0?*) c=${c#0} ;; *) break ;; esac; done
   case "$c" in *[!0-9]*) c= ;; esac
 }
+# took: ms = the milliseconds of the boot run so far, ? without a clock
+ms=
+took() { ms=?; now; [ -z "$c" ] || [ -z "$t0" ] || ms=$(( (c - t0) * 10 )); }
 # budget STEP: in the boot run, fail (bad:slow) once BUDGET is used up; nothing when the clock is unreadable
 budget() {
   [ -n "$t0" ] || return 0
@@ -196,15 +200,16 @@ fi
 
 mkdir -p "$M" || fail bad:mkdir "$M"
 if [ "$MODE" = boot ]; then blockdev --setro "$dev" 2>/dev/null || say "cannot set $dev read-only"; fi
-budget mount
 MOUNTED=1
 # mnt: erofs (the install from Lumen OS Live), then ext4 (a partition that a computer filled, see the header);
 # 0 = mounted, fs says which
 mnt() {
-  if timeout 2 mount -t erofs -o ro,nosuid,nodev,context=$CTX "$dev" "$M" 2>/dev/null; then fs=erofs
-  elif timeout 2 mount -t erofs -o ro,nosuid,nodev "$dev" "$M" 2>/dev/null; then fs=erofs
-  elif timeout 2 mount -t ext4 -o ro,nosuid,nodev,context=$CTX "$dev" "$M" 2>/dev/null; then fs=ext4
-  else return 1; fi
+  for try in "erofs ,context=$CTX" "erofs " "ext4 ,context=$CTX"; do
+    budget mount
+    fs=${try%% *}
+    timeout 2 mount -t "$fs" -o "ro,nosuid,nodev${try#* }" "$dev" "$M" 2>/dev/null && return 0
+  done
+  return 1
 }
 # The one repair (header, step 3). The install from Lumen OS Live built the add-on between the rename of its erofs
 # volume name to the 17-byte lumen_gapps_addon and the fix: the name ran over the
@@ -272,46 +277,69 @@ sbfix() {
 }
 mnt || { sbfix && mnt; } || fail bad:mount "$dev${REP:+ ($REP)}"
 
-mf=$M/MANIFEST
-[ -f "$mf" ] && [ ! -L "$mf" ] || fail bad:manifest "no MANIFEST"
-budget MANIFEST
-[ -z "$(timeout 1 find "$mf" -size +16384c 2>/dev/null)" ] || fail bad:manifest "MANIFEST larger than 16 KiB"
-[ "$(grep -c '^zip=' "$mf")" = 1 ] || fail bad:manifest "not exactly one zip= line"
-z=$(sed -n 's/^zip=\([0-9a-f]\{64\}\) .*/\1/p' "$mf")
-[ -n "$z" ] || fail bad:manifest "bad zip= line"
-zl=$(grep "^zip=$z " "$ALLOW" | head -n 1)
-[ -n "$zl" ] || fail bad:zip "$(echo "$z" | cut -c1-16)... is not in gapps_allow.txt"
-zn=$(echo "$zl" | cut -d' ' -f2)
-gv=$(echo "$zl" | sed -n 's/.* gmsversion=\([0-9A-Za-z_.-]*\) .*/\1/p')
-want=$(awk -v z="zip=$z" '$1 ~ /^zip=/ { on = ($1 == z); next } on && NF == 3 && $1 !~ /^#/ { print $1, $2, $3 }' "$ALLOW")
-have=$(awk '/^#/ || NF == 0 || $1 ~ /^zip=/ { next } { if (NF == 3) print $1, $2, $3; else print "BAD", NR }' "$mf")
-[ -n "$want" ] && [ "$have" = "$want" ] || fail bad:manifest "file lines differ from gapps_allow.txt"
-
-n=0
-while read -r h s p; do
-  case "$p" in ''|/*|*/|*//*|*..*) fail bad:path "$p" ;; esac
-  case "$p" in
-    product/?*|system_ext/priv-app/?*|system_ext/etc/permissions/?*|system/app/?*|system/etc/permissions/?*) ;;
-    *) fail bad:path "$p" ;;
-  esac
-  case "$s" in ''|*[!0-9]*) fail bad:manifest "size of $p" ;; esac
-  [ -f "$M/$p" ] && [ ! -L "$M/$p" ] || fail bad:missing "$p"
-  budget "$p"
-  [ -n "$(find "$M/$p" -type f -size "${s}c" 2>/dev/null)" ] || fail bad:size "$p"
-  n=$((n + 1))
-done <<EOF
-$want
-EOF
-budget tree
-odd=$(timeout 1 find "$M" ! -type d ! -type f 2>/dev/null | head -n 1)
-[ -z "$odd" ] || fail bad:entry "${odd#"$M"/}"
-budget tree
-nf=$(timeout 1 find "$M" -type f 2>/dev/null | wc -l | tr -d ' ')
-[ "$nf" = $((n + 1)) ] || fail bad:entry "$nf files, expected $((n + 1)) (the listed ones and MANIFEST)"
-dw=$(echo "$want" | parents | sort -u)
-budget tree
-dh=$(timeout 1 find "$M" -mindepth 1 -type d ! -path "$M/lost+found" 2>/dev/null | sed "s|^$M/||" | sort -u)
-[ "$dh" = "$dw" ] || fail bad:entry "directories differ from the listed files"
+# JUDGE: whether the partition is exactly one zip of the allow-list. Its input is the listing, a line "<type and mode>
+# <size> <path>" for each entry and "whole" behind the last one, then the allow-list (part 2), then MANIFEST (part 3).
+# It says "ok <files> <sha256 of the zip> <name of the zip> <gmsversion>" or "bad:<why> <what>". awk alone, for the
+# grep and sed of toybox 0.8 crash now and then.
+JUDGE='
+function bad(why, what) { print "bad:" why, what; done = 1; exit }
+part == 1 && $0 == "whole" { whole = 1; next }
+part == 1 {
+  type = substr($1, 1, 1); size = $2; path = $0
+  sub(/^[^ ]+ +[^ ]+ /, "", path)
+  is[path] = type; long[path] = size
+  if (type == "-") files++
+  else if (type == "d") dirs[path] = 1
+  else if (odd == "") odd = path
+  next
+}
+!asked {   # before MANIFEST is opened
+  asked = 1
+  if (!whole) bad("entry", "it cannot be listed")
+  if (is["MANIFEST"] != "-") bad("manifest", "no MANIFEST")
+  if (long["MANIFEST"] + 0 > 16384) bad("manifest", "MANIFEST larger than 16 KiB")
+}
+part == 2 && $1 ~ /^zip=/ { block = substr($1, 5); if (!(block in head)) head[block] = $0; next }
+part == 2 { if (block != "" && NF == 3 && $1 !~ /^#/) want[block, ++wants[block]] = $1 " " $2 " " $3; next }
+/^zip=/ { zips++; zip = $0; next }
+/^#/ || NF == 0 || $1 ~ /^zip=/ { next }
+{ have[++haves] = NF == 3 ? $1 " " $2 " " $3 : "BAD" }
+END {
+  if (done) exit
+  if (!asked) bad("allow", "it cannot be read")
+  if (zips != 1) bad("manifest", "not exactly one zip= line")
+  split(zip, f, " "); z = substr(f[1], 5)
+  if (length(z) != 64 || z ~ /[^0-9a-f]/ || zip !~ /^zip=[0-9a-f]+ /) bad("manifest", "bad zip= line")
+  if (!(z in head)) bad("zip", substr(z, 1, 16) "... is not in gapps_allow.txt")
+  n = wants[z] + 0
+  same = n > 0 && haves == n
+  for (i = 1; i <= n && same; i++) same = have[i] == want[z, i]
+  if (!same) bad("manifest", "file lines differ from gapps_allow.txt")
+  for (i = 1; i <= n; i++) {
+    split(want[z, i], f, " "); size = f[2]; path = f[3]
+    if (path ~ /^\// || path ~ /\/$/ || path ~ /\/\// || path ~ /\.\./) bad("path", path)
+    if (path !~ /^(product|system_ext\/priv-app|system_ext\/etc\/permissions|system\/app|system\/etc\/permissions)\/./) bad("path", path)
+    if (size ~ /[^0-9]/) bad("manifest", "size of " path)
+    if (is[path] != "-") bad("missing", path)
+    if (long[path] "" != size "") bad("size", path)
+    while (sub(/\/[^\/]*$/, "", path)) holds[path] = 1
+  }
+  if (odd != "") bad("entry", odd)
+  if (files != n + 1) bad("entry", files " files, expected " (n + 1) " (the listed ones and MANIFEST)")
+  for (path in dirs) if (!(path in holds) && path != "lost+found") bad("entry", "directories differ from the listed files: " path)
+  gms = ""
+  if (match(head[z], / gmsversion=[0-9A-Za-z_.-]* /)) gms = substr(head[z], RSTART + 12, RLENGTH - 13)
+  split(head[z], f, " ")
+  print "ok", n, z, f[2], gms
+}'
+budget check
+said=$({ timeout 2 find "$M" -mindepth 1 -printf '%M %s %P\n' 2>/dev/null && echo whole; } |
+  awk "$JUDGE" part=1 - part=2 "$ALLOW" part=3 "$M/MANIFEST" 2>/dev/null)
+case "$said" in
+  "ok "*) set -f; set -- $said; set +f; n=$2 z=$3 zn=$4 gv=$5 ;;
+  bad:*) fail "${said%% *}" "${said#* }" ;;
+  *) fail bad:manifest "it cannot be compared" ;;
+esac
 
 if [ "$MODE" = check ]; then
   undo
@@ -323,11 +351,11 @@ fi
 ov() {
   [ -d "$1" ] || return 0
   [ -d "$R$2" ] || fail bad:overlay "no $2"
-  budget "overlay $2"
   mount -t overlay overlay -o "ro,lowerdir=$1:$R$2" "$R$2" 2>/dev/null || fail bad:overlay "$2"
   ON="$R$2 $ON"
   NOV=$((NOV + 1))
 }
+budget overlays
 ov "$CFG" /system/etc/sysconfig
 ov "$M/product" /system/product
 ov "$M/system_ext/priv-app" /system/system_ext/priv-app
@@ -338,6 +366,6 @@ if [ -n "$gv" ]; then setprop ro.com.google.gmsversion "$gv" 2>/dev/null || say 
 setprop sys.lumen.gapps_addon.zip "$z"
 setprop sys.lumen.gapps_addon.fs "$fs"
 result ok
-say "ok: $n files of $zn (gmsversion $gv, $fs${REP:+, $REP})"
+say "ok: $n files of $zn (gmsversion $gv, $fs${REP:+, $REP}) ($ms ms)"
 glog "ok: $n files ($fs${REP:+, $REP})"
 exit 0

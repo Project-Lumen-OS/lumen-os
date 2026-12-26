@@ -169,7 +169,7 @@ tasks.register<JavaExec>("paxStreamFixture") {
     description = "Write a neutral delivery to build/pax-fixture/<paxStreamFixture>. Refuses an existing one."
     dependsOn("compilePackagingChecks")
     val variant = providers.gradleProperty("paxStreamFixture")
-    outputs.upToDateWhen { false }
+    doNotTrackState("somebody asks for a new sample, and an old one is refused")
     classpath = adapterRuntime
     mainClass.set("paxstream.PaxStreamFixtureKt")
     maxHeapSize = "256m"

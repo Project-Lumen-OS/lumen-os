@@ -57,8 +57,12 @@ class ShellTestPlugin : Plugin<Project> {
 
 /** The `scripts` block of [ShellTestPlugin]. */
 abstract class Scripts @javax.inject.Inject constructor(private val root: File, private val tree: TreeArg) {
+    /** The same by their names, see [Affected]. */
+    internal val named = sortedSetOf<String>()
+
     /** The files and folders of the tree that the tests open. A test that opens another one fails. */
     fun reads(vararg places: String) {
+        named += places
         tree.reads.from(places.map(root::resolve))
     }
 }

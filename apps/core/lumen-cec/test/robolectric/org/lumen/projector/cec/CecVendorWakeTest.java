@@ -6,6 +6,8 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import static org.lumen.projector.cec.CecVendorWake.Writer.PAGE;
 import static org.lumen.projector.cec.CecVendorWake.Writer.SWITCHES;
 import static org.lumen.testkit.FakeCec.CEC;
+import static org.lumen.testkit.FakeCec.STANDBY;
+import static org.lumen.testkit.FakeCec.SWITCH;
 import static org.lumen.testkit.FakeCec.WAKE;
 
 import android.content.Intent;
@@ -126,6 +128,18 @@ public final class CecVendorWakeTest extends CecSession {
         start(SWITCHES);
         assertThat(cec.on(WAKE)).isFalse();
         assertThat(vendor.flag).isFalse();
+    }
+
+    /** The Play 6 starts so: what stands there is the choice of the user, and no step for older images comes before it. */
+    @Test public void aStartOfItsOwnWritesNoSwitch() {
+        for (int on : new int[] {0, 1}) {
+            for (String k : new String[] {CEC, WAKE, STANDBY, SWITCH}) cec.settings.put(k, on);
+            cec.taken();
+            start(SWITCHES);
+            start(SWITCHES);
+            assertThat(cec.taken()).isEmpty();
+            for (String k : new String[] {CEC, WAKE, STANDBY, SWITCH}) assertThat(cec.settings.get(k)).isEqualTo(on);
+        }
     }
 
     /** MT9681 out of the box: the vendor's flag on, both switches of Android off. */

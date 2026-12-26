@@ -11,25 +11,10 @@ plugins {
     id("org.jetbrains.kotlin.jvm")
 }
 
-val src = lumen.moduleDir.resolve("src")
-val control = lumen.core("lumen-control").resolve("src")
-val json = lumen.core("lumen-json").resolve("src")
-val api = lumen.core("lumen-module-api").resolve("src")
-val core = lumen.core("lumen-core").resolve("src")
-
-// the plain classes: the API (no android/), the parts of the command core it uses, the module side of Lumen Core it
-// talks through, and Core's own answer of it (CoreCalls, ControlCap) for the end-to-end test ThroughCoreTest (the API
+// the command core that it speaks to, and Core's own answer for the end-to-end test ThroughCoreTest (the API
 // in its own app, netapi of lumen-modules, answers as the engine itself)
-sourceSets.main {
-    java {
-        srcDirs(src, control, json, api, core)
-        include("org/lumen/netapi/*.java")
-        include("org/lumen/control/KeyAction.java", "org/lumen/control/RemoteKey.java",
-            "org/lumen/control/utils/LanAddress.java", "org/lumen/json/Json.java")
-        include("org/lumen/moduleapi/CoreProtocol.java", "org/lumen/moduleapi/CorePort.java")
-        include("org/lumen/core/CoreCalls.java", "org/lumen/core/ControlCap.java")
-    }
-}
+lumen.with("lumen-control")
+lumen.file("apps/core/lumen-core/src/org/lumen/core/CoreCalls.java", "apps/core/lumen-core/src/org/lumen/core/ControlCap.java")
 
 kotlin {
     sourceSets.named("test") { kotlin.srcDir("kotlin") }

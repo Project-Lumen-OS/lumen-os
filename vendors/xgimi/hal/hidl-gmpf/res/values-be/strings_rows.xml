@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">3D працуе падчас відэа: спачатку ўключыце яго</string>
     <string name="panel_3d_not_now">3D зараз недаступнае (HDR-відэа, гульнявы рэжым або 120 Гц)</string>
     <string name="toast_curtain_offer">Відарыс зрушыўся: Праектар › Трапецыя › «Упісаць у экран зараз»</string>
-    <string name="power_sleep_summary">Кнопка сілкавання, таймер сну і бяздзейнасць гасяць святло і пераводзяць праектар у сон. Націсніце кнопку сілкавання, і ён прачнецца за некалькі секунд там, дзе вы спыніліся.</string>
     <string name="game_blocked_dv">Гульнявы рэжым недаступны для відэа Dolby Vision</string>
     <string name="picture_reset_all_msg">Рэжым відарыса, базавыя і прафесійныя налады вернуцца да прадвызначаных. Працягнуць?</string>
     <string name="panel_ct_3">Тэмпература 3</string>

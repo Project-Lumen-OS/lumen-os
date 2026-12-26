@@ -124,11 +124,13 @@ final class ReportUploader {
             for (Socket s : all) {
                 try {
                     s.setSoLinger(true, 0);
-                } catch (IOException | RuntimeException ignored) {
+                } catch (IOException | RuntimeException e) {
+                    // closed already, or closed politely just below
                 }
                 try {
                     s.close();
-                } catch (IOException | RuntimeException ignored) {
+                } catch (IOException | RuntimeException e) {
+                    // closed already
                 }
             }
         }

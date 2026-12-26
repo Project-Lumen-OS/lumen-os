@@ -45,7 +45,6 @@ class MigrateTest {
     @Test fun eachFolderMovesAndOneThatIsThereAlreadyGetsWhatItLacks() {
         assertThat(folders).isNotEmpty()
         for (name in folders) unit.write("${name.old}/count", "state of ${name.old}")
-        unit.write("/system/etc/init/lumen_diag.rc", "")   // an image with the log of the start keeps it
         val met = folders.first()
         unit.write("${met.new}/count", "new")
         unit.write("${met.old}/off", "off")
@@ -69,7 +68,7 @@ class MigrateTest {
     }
 
     @Test fun whatTheImageHasNoMoreLeavesNoFolderBehind() {
-        for (folder in listOf("/metadata/z9x_uires", "/metadata/lumen_uires", "/metadata/lumen_rescue", "/data/misc/z9x_diag", "/data/misc/other")) unit.folder(folder)
+        for (folder in listOf("/metadata/z9x_uires", "/metadata/lumen_uires", "/metadata/lumen_rescue", "/data/misc/z9x_diag", "/data/misc/lumen_diag", "/data/misc/other")) unit.folder(folder)
         start()
         assertThat(unit.file("/data/misc").toFile().list()).asList().containsExactly("other")
         assertThat(unit.file("/metadata").toFile().list()).asList().containsExactly("lumen_rescue")

@@ -17,12 +17,12 @@ import java.util.regex.Pattern;
  *
  * Two layers:
  *  1. literal values known on the device (saved Wi-Fi names, paired Bluetooth device names, the projector's
- *     own name, serial numbers): every occurrence becomes a stable token (&lt;wifi-1&gt;, &lt;bt-device-2&gt;),
+ *     own name, serial numbers: PersonalValues, KnownNames): every occurrence becomes a stable token (&lt;wifi-1&gt;, &lt;bt-device-2&gt;),
  *     so a log still shows that the same network or device came back;
  *  2. explicit regexes, in this order: credentials in URLs, authorization headers and secret keys, secret
  *     query parameters, e-mail addresses, MAC addresses, IPv6 and IPv4 addresses, Wi-Fi names next to their
- *     keys (and wpa_supplicant's URL-encoded id_str), account and user names, phone numbers, serial numbers
- *     and device ids (also the Google services id: gsf_id, gaia_id), mDNS host names.
+ *     keys (and wpa_supplicant's URL-encoded id_str), names of devices, disks and files of the user, account and user names, phone
+ *     numbers, serial numbers and device ids (also the Google services id: gsf_id, gaia_id), mDNS host names.
  * Kept on purpose: loopback / unspecified addresses (127.x, 0.0.0.0, ::1, ::), netmasks (255.255.255.x),
  * HIDL versions (foo@1.0, foo@7.1-impl.so) and product versions after a name ("Chrome/120.0.6099.230").
  * Best effort by design: free text that is not next to a known key can still slip through, which is why the
@@ -57,11 +57,50 @@ public final class Scrubber {
     static final Pattern IPV4 = Pattern.compile(
             "(?<![\\w.])(?<![A-Za-z]/)((?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})"
             + "(?!\\w|\\.\\d)");
-    private static final String SSID_KEYS = "([\\w.]{0,40}ssid|network[_-]?name|hotspot[_-]?name|ap[_-]?name)";
-    static final Pattern SSID_QUOTED = Pattern.compile(
-            "\\b" + SSID_KEYS + "([\"']?\\s*[:=]?\\s*)(\"[^\"]*\"|'[^']*')", CI);
-    static final Pattern SSID_BARE = Pattern.compile(
-            "\\b" + SSID_KEYS + "(\\s*[:=]\\s*)(?![\"'<])([^\\s,;}\\])]+)", CI);
+    /** Behind the key of a name: : or =, or only blanks before a name in quotes. The quotes of a JSON text in a line have a backslash. */
+    private static final String NAME_SEP = "(?:\\\\?[\"']?\\s*[:=]\\s*|\\s+(?=\\\\?[\"']))";
+    static final Pattern WIFI_NAME = Pattern.compile("\\b(?:[\\w.]{0,40}(?<!b)ssid|network[_-]?name|hotspot[_-]?name|ap[_-]?name)" + NAME_SEP, CI);
+    /** A passphrase may hold blanks as a name does. */
+    static final Pattern PASSPHRASE = Pattern.compile(
+            "\\b[\\w.-]{0,40}?(?:password|passwd|passphrase|psk|pre[_-]?shared[_-]?key|wep[_-]?key\\d?)\\\\?[\"']?\\s*[:=]\\s*", CI);
+    /** wpa_supplicant and the drivers write "ssid MyNet, 5" too. */
+    static final Pattern WIFI_NAME_BARE = Pattern.compile("(?<!\\w)ssid\\s+(?![\"'\\\\])(?=\\S)", CI);
+    /** Android 14 lists networks as [StandardWifiEntry][MyNet][Connected][Level:4], and the warning of a bad one as network: "MyNet" or transport=Wi-Fi name=MyNet. */
+    static final Pattern WIFI_ENTRY = Pattern.compile("(\\[\\w*(?:Wifi|Network)Entry\\]\\[).+?(?=\\]\\[[^\\[\\]]*\\]\\[Level:)");
+    static final Pattern WIFI_NOTICE = Pattern.compile("(?:\\bnetwork:\\s*(?=\")|\\btransport=Wi-Fi name=)", CI);
+    /** A name with the address of its device beside it: ["MyNet", aa:bb:...]. */
+    static final Pattern BESIDE_MAC = Pattern.compile("\"[^\"]+\"(?=, <mac>)");
+    /**
+     * Where Android, the supplicant, the vendor and the receivers of Lumen (also older ones, which the Store has replaced or not) say the name of a
+     * device: one that is paired or connected, and any phone and TV of the neighbours that Wi-Fi Direct finds. The CEC names stay, "LG TV" is a product.
+     */
+    static final Pattern DEVICE_NAME = Pattern.compile("(?:\\bP2P-[A-Z-]+ [^\\n]*?\\bname=(?=')"
+            + "|\\b(?:[\\w.]{0,40}(?:device|remote|peer|friendly|host|client|receiver)[_ ]?name)\\s*[:=]\\s*+(?!HW |Cpu |/dev/|mtk-|btm_|ipsec|\\d+ com\\.)|\\b(?:Session|device)\\b [^\\n]+?\\bname = "
+            + "|\\bname: (?=[^\\n]*?, type: _\\w+\\._(?:tcp|udp))"
+            + "|\\b(?:Cached)?Bluetooth\\w*: (?:[^\\n]*?[ ,{])?name\\s*[:=]\\s*|\\bCachedBluetoothDevice\\{[^\\n]*?\\bname=|\\bAdapter name changed to\\s+"
+            + "|\\btype:(?:bt|ble)_\\w+ [^\\n]*?\\bname:|\\bRouteInfo\\{ ?name=|\\badvert [^\\n]*?\\bname=|\\bWifiP2p\\w*[^\\n]*?\\bDevice:\\s*"
+            + "|\\b\\w*(?:AirPlay|Miracast)\\w*(?:\\.\\w+)?\\s*: [^\\n]*?(?:receiver started as |listed as |session with |busy with |type=-?\\d+ from |registered as "
+            + "|AirPlay receiver (?=')|created (?=')|trusted sender |setDeviceName |stage=NAME [^\\n]*?detail=|stage=REQUEST [^\\n]*?detail="
+            + "))", CI);
+    /** The name that the user gave a disk, the search domain of the network, and the host of a private DNS, which names an account there. */
+    static final Pattern OTHER_NAME = Pattern.compile("\\b(?:(?-i:LABEL=(?=\"))|tlsName: ?|domains: ?)", CI);
+    /** "mfg/product/ver/serial Generic/Mass Storage/1.00/ABC123 hasAudio/..." */
+    static final Pattern USB_SERIAL = Pattern.compile("(mfg/product/ver/serial .*/)[^/]+(?= hasAudio)");
+    /** A file of the user, in his storage or on a disk. What an app keeps for itself below Android/ stays, and so does the kind of the file. */
+    static final Pattern USER_FILE = Pattern.compile("((?:/storage/(?:emulated/\\d+|(?!emulated/)[\\w-]+)|/sdcard|/mnt/(?:media_rw|user/\\d+)/[\\w-]+(?:/\\d+)?|/data/media/\\d+)/)(?!(?:\\d+/)?Android\\b|<)"
+            + "(?:[^\\n]*?(\\.(?:mkv|mp4|m4v|avi|mov|wmv|webm|mpe?g|vob|iso|flv|3gp|m?ts|m2ts|mp3|flac|wav|aac|ogg|opus|m4a|ape|ds[fd]|dff|wma|jpe?g|png|gif|webp|bmp|heic|srt|ass|ssa|sub|vtt"
+            + "|m3u8?|torrent|apk[sm]?|xapk|zip|rar|7z|tar|gz|img|bin|pdf|txt|log|json|xml))(?!\\w)|(?:(?!: | -> )[^\"',;)\\]}\\n])+)", CI);
+    /** Words of Android in the place of a name. */
+    private static final Pattern NO_NAME = Pattern.compile("\\s*|null|\\[\\]|\"\"|''");
+    /** The key of the next value: a word with = behind it or one of these with a colon, and behind a comma any words with either. */
+    private static final Pattern NEXT_KEY = Pattern.compile("\\s*(?:[a-z_][\\w.-]{0,40}\\s*=|(?:bssid|mac|rssi|freq|frequency|security|state|supplicant|nid|id|psk|pass"
+            + "|password|passphrase|flags|level|caps|channel|link|score|linkspeed|hidden|mtu|profiles|description|addr|address|type|port|rssi)\\s*:)", CI);
+    private static final Pattern NEXT_KEY_LOOSE = Pattern.compile("\\s*[a-z_][\\w. -]{0,40}[:=]", CI);
+    private static final Pattern WIFI_TYPE = Pattern.compile("-?(?:wpa|wep|sae|owe|wapi|ieee8021x|none|open|suite_b|dpp|osen|passpoint)", CI);
+    /** What stands there already is a token of this class or of the log helper, or a value of Android ("&lt;unknown ssid&gt;"). */
+    private static final Pattern TOKEN = Pattern.compile("\\\\?[\"'\\[]?<[a-z][a-z0-9 -]{0,30}>\\\\?[\"'\\]]?", CI);
+    private static final Pattern PLAIN_WORD = Pattern.compile("[A-Za-z0-9_]+");
+    private static final String BEHIND_NAME = " \t,;.:)]}\\", BEFORE_NAME = " \t=:([{,<";
     /** WifiConfiguration config keys "MyNet"WPA_PSK and Android 14 network keys "MyNet"wpa2-psk (WifiInfo). */
     static final Pattern SSID_CONFIG_KEY = Pattern.compile(
             "\"[^\"\\n]{1,64}\"(?=(?:wpa|wep|sae|owe|wapi|ieee8021x|none|open|suite_b|dpp|osen|passpoint)(?![a-z]))", CI);
@@ -70,7 +109,7 @@ public final class Scrubber {
     static final Pattern ACCOUNT_OBJ = Pattern.compile("\\b(Account\\s*\\{\\s*name=)[^,}]*", CI);
     static final Pattern USER_INFO = Pattern.compile("\\b(UserInfo\\{\\d+:)[^:}]*");
     static final Pattern ACCOUNT_KEY = Pattern.compile(
-            "\\b([\\w.]{0,40}?(?:account[_-]?name|user[_-]?name|login|owner[_-]?name|nick[_-]?name))" + SEP + VALUE, CI);
+            "\\b[\\w.]{0,40}?(?:account[_-]?name|user[_-]?name|login|owner[_-]?name|nick[_-]?name)[\"']?\\s*[:=]\\s*", CI);
     static final Pattern PHONE_KEY = Pattern.compile(
             "\\b([\\w.]{0,40}?(?:phone[_-]?number|phone|msisdn|line1[_-]?number|mdn))" + SEP + VALUE, CI);
     static final Pattern TEL = Pattern.compile("\\b(tel:)[+\\d][\\d().\\s-]{3,}\\d", CI);
@@ -145,14 +184,15 @@ public final class Scrubber {
         if (line == null || line.isEmpty()) return line;
         String s = line;
         for (String[] l : literals) {
-            if (s.contains(l[0])) {
-                s = s.replace(l[0], l[1]);
-                replaced++;
-            }
+            if (!s.contains(l[0])) continue;
+            String t = without(s, l[0], l[1]);
+            if (!t.equals(s)) replaced++;
+            s = t;
         }
         String lc = s.toLowerCase(Locale.ROOT);
         if (lc.contains("://") && s.indexOf('@') >= 0) s = sub(URL_CRED, s, "$1<redacted>@");
         if (lc.contains("authorization")) s = sub(AUTH, s, "$1<redacted>");
+        if (hasAny(lc, "pass", "psk", "key")) s = names(PASSPHRASE, s, "<redacted>", false);
         if (hasAny(lc, "pass", "psk", "key", "token", "secret", "session", "cookie")) s = sub(SECRET, s, "$1$2<redacted>");
         if ((s.indexOf('?') >= 0 || s.indexOf('&') >= 0 || s.indexOf(';') >= 0) && s.indexOf('=') >= 0) {
             s = sub(QUERY, s, "$1<redacted>");
@@ -164,15 +204,24 @@ public final class Scrubber {
         if (count(s, '.') >= 3) s = ipv4(s);
         lc = s.toLowerCase(Locale.ROOT);
         if (hasAny(lc, "ssid", "network", "hotspot", "ap_name", "apname", "ap-name")) {
-            s = sub(SSID_QUOTED, s, "$1$2\"<ssid>\"");
-            s = sub(SSID_BARE, s, "$1$2<ssid>");
+            s = names(WIFI_NAME, s, "<ssid>", true);
+            if (hasAny(lc, "supplicant", "[wlan]", "80211", "hostapd")) s = names(WIFI_NAME_BARE, s, "<ssid>", false);
+            if (lc.contains("network:")) s = names(WIFI_NOTICE, s, "<ssid>", true);
         }
+        if (lc.contains("transport=wi-fi")) s = names(WIFI_NOTICE, s, "<ssid>", true);
+        if (lc.contains("entry][")) s = sub(WIFI_ENTRY, s, "$1<ssid>");
+        if (s.contains("\", <mac>")) s = sub(BESIDE_MAC, s, "\"<name>\"");
+        if (hasAny(lc, "p2p", "device", "remote", "peer", "friendly", "host", "client", "receiver", "bluetooth", "type:bt_", "type:ble_", "routeinfo", "advert ",
+                "airplay", "miracast", "._tcp", "._udp")) s = names(DEVICE_NAME, s, "<name>", true);
+        if (hasAny(lc, "label=\"", "tlsname:", "domains:")) s = names(OTHER_NAME, s, "<name>", true);
+        if (lc.contains("/ver/serial ")) s = sub(USB_SERIAL, s, "$1<serial>");
+        if (hasAny(lc, "/storage/", "/sdcard/", "/media")) s = sub(USER_FILE, s, "$1<file>$2");
         if (s.indexOf('"') >= 0) s = sub(SSID_CONFIG_KEY, s, "\"<ssid>\"");
         if (lc.contains("id_str=")) s = sub(ID_STR, s, "$1<redacted>");
         if (hasAny(lc, "account", "user", "login", "owner", "nick")) {
             s = sub(ACCOUNT_OBJ, s, "$1<account>");
             s = sub(USER_INFO, s, "$1<user>");
-            s = sub(ACCOUNT_KEY, s, "$1$2<account>");
+            s = names(ACCOUNT_KEY, s, "<account>", false);
         }
         if (hasAny(lc, "phone", "msisdn", "line1", "mdn")) s = sub(PHONE_KEY, s, "$1$2<phone>");
         if (lc.contains("tel:")) s = sub(TEL, s, "$1<phone>");
@@ -182,6 +231,84 @@ public final class Scrubber {
         if (hasAny(lc, "mac", "addr")) s = sub(MAC_KEY, s, "$1$2<mac>");
         if (lc.contains(".local")) s = sub(MDNS, s, "<host>.local");
         return s.equals(line) ? line : s;
+    }
+
+    // ------------------------------------------------------------------ names
+    /**
+     * Every name behind {@code key} goes as a whole: half of one still says whose projector this is, and no literal finds it any more. The log
+     * helper of an older image has cut names at their first blank, so what follows its token goes too.
+     */
+    private String names(Pattern key, String s, String mark, boolean quotes) {
+        Matcher m = key.matcher(s);
+        StringBuilder sb = null;
+        int last = 0, from = 0;
+        while (from <= s.length() && m.find(from)) {
+            int start = m.end(), end = nameEnd(s, start);
+            from = Math.max(end, m.end());
+            if (NO_NAME.matcher(s).region(start, end).matches() || TOKEN.matcher(s).region(start, end).matches()) continue;
+            if (sb == null) sb = new StringBuilder(s.length());
+            boolean quoted = quotes && (s.charAt(start) == '"' || s.charAt(start) == '\'');
+            sb.append(s, last, start).append(quoted ? "\"" + mark + "\"" : mark);
+            last = end;
+            replaced++;
+        }
+        return sb == null ? s : sb.append(s, last, s.length()).toString();
+    }
+
+    /**
+     * Where a name ends that begins at {@code i} (lumen_report.sh name_end does the same). It may hold blanks, commas, quotes and brackets: one in
+     * quotes ends at the quote that closes it, a bare one where the next key begins, at a bracket that was open before it, or with the line.
+     */
+    private static int nameEnd(String s, int i) {
+        int n = s.length(), open = 0;
+        int q = i + 1 < n && s.charAt(i) == '\\' ? i + 1 : i;
+        if (q < n && (s.charAt(q) == '"' || s.charAt(q) == '\'')) {
+            for (int j = q + 1; j < n; j++) if (s.charAt(j) == s.charAt(q) && closes(s, j)) return j + 1;
+            return n;
+        }
+        for (int j = i; j < n; j++) {
+            char c = s.charAt(j);
+            if (c == '(' || c == '[' || c == '{') open++;
+            else if ((c == ')' || c == ']' || c == '}') && --open < 0) return j;
+            else if ((c == ',' || c == ';') && NEXT_KEY_LOOSE.matcher(s).region(j + 1, n).lookingAt()) return j;
+            else if ((c == ' ' || c == '\t' || c == '&') && NEXT_KEY.matcher(s).region(j + 1, n).lookingAt()) return j;
+        }
+        return n;
+    }
+
+    /** The quote at {@code j} closes a name: what follows is no letter of it, and the next quote that is not in a word opens another text. */
+    private static boolean closes(String s, int j) {
+        char q = s.charAt(j);
+        int n = s.length();
+        if (j + 1 < n && BEHIND_NAME.indexOf(s.charAt(j + 1)) < 0 && !(q == '"' && WIFI_TYPE.matcher(s).region(j + 1, n).lookingAt())) return false;
+        for (int k = s.indexOf(q, j + 1); k >= 0; k = s.indexOf(q, k + 1)) {
+            char before = s.charAt(k - 1) == '\\' ? s.charAt(k - 2) : s.charAt(k - 1);
+            if (BEFORE_NAME.indexOf(before) >= 0) return true;
+            if (k + 1 == n || BEHIND_NAME.indexOf(s.charAt(k + 1)) >= 0) return false;
+        }
+        return true;
+    }
+
+    /** {@code s} with the token in place of the name. A name of one plain word stays inside other words: a network "lumen" is not the one in org.lumen.home. */
+    private static String without(String s, String name, String token) {
+        if (!PLAIN_WORD.matcher(name).matches()) return s.replace(name, token);
+        StringBuilder sb = new StringBuilder(s.length());
+        int last = 0;
+        for (int i = s.indexOf(name); i >= 0; i = s.indexOf(name, i + 1)) {
+            int end = i + name.length();
+            if (i < last || letter(s, i - 1) || letter(s, end) || at(s, i - 1) == '.' && letter(s, i - 2) || at(s, end) == '.' && letter(s, end + 1)) continue;
+            sb.append(s, last, i).append(token);
+            last = end;
+        }
+        return sb.append(s, last, s.length()).toString();
+    }
+
+    private static char at(String s, int i) {
+        return i >= 0 && i < s.length() ? s.charAt(i) : ' ';
+    }
+
+    private static boolean letter(String s, int i) {
+        return at(s, i) == '_' || Character.isLetterOrDigit(at(s, i));
     }
 
     // ------------------------------------------------------------------ helpers

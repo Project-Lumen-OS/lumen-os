@@ -102,17 +102,25 @@ public final class NetMon {
             mRegistered = true;
         } catch (RuntimeException e) {
             L.w("netmon register", e);
+            unregister();                                           // the first one may be there without the second
         }
     }
 
     public void stop() {
         if (!mRegistered) return;
-        try {
-            mCm.unregisterNetworkCallback(mDefaultCb);
-            mCm.unregisterNetworkCallback(mWifiCb);
-        } catch (RuntimeException ignored) {
-        }
+        unregister();
         mRegistered = false;
+    }
+
+    /** Each by itself: one that Android does not know must not leave the other one behind. */
+    private void unregister() {
+        for (ConnectivityManager.NetworkCallback cb : new ConnectivityManager.NetworkCallback[] {mDefaultCb, mWifiCb}) {
+            try {
+                mCm.unregisterNetworkCallback(cb);
+            } catch (IllegalArgumentException e) {
+                // it was not registered
+            }
+        }
     }
 
     private void changed() {

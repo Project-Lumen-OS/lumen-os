@@ -168,6 +168,27 @@ final class Updates {
         return head;
     }
 
+    /**
+     * An update of the stock into slot {@code to} as Android has it from its first seconds (libsnapshot BeginUpdate, CreateUpdateSnapshots): the
+     * table of that slot is made anew from the running one, its copies get all the free space of super, each partition has a status
+     * file, and the state is initiated until the last byte is written.
+     */
+    static void begin(Scenario s, String from, String to) throws Exception {
+        int run = from.equals("_a") ? 0 : 1;
+        Lp.Metadata current = withoutCow(Lp.readSlot(s.head, run, false)), target = inPlace(current, from, to);
+        addCows(target, to, current, 1);
+        writeSlot(s.head, Lp.geometry(s.head), 1 - run, target, true, true);
+        try (RandomAccessFile r = new RandomAccessFile(s.d.f(s.d.byName("super")), "rw")) { r.write(s.head); }
+        for (String n : PARTS) s.put("/metadata/ota/snapshots/" + n + to, b(0x0a, 0x01, 0x78));
+        state(s, b(0x08, org.lumen.snapshot.UpdateState.INITIATED));
+    }
+
+    /** the same after its cancel (RemoveAllUpdateState): the state is none, and the table of the slot stays as it was */
+    static void cancel(Scenario s, String to) throws Exception {
+        for (String n : PARTS) Files.delete(s.d.f("/metadata/ota/snapshots/" + n + to).toPath());
+        state(s, new byte[0]);
+    }
+
     static void writeSlot(byte[] head, Lp.Geometry g, int slot, Lp.Metadata m, boolean primary, boolean backup) throws Exception {
         byte[] blob = Lp.serialize(m);
         long[] off = Lp.slotOffsets(g, slot);

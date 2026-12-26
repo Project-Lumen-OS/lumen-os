@@ -205,11 +205,73 @@ final class InputCopyTest {
         List<InputCopy.Done> told = new ArrayList<>();
         for (int i = 0; i < 50; i++) copies.check(told::add);
         slow.drain();
-        assertThat(slow.inputReads - before).isEqualTo(2);
+        assertThat(slow.inputReads - before).isEqualTo(4);       // two looks, and the one that writes asks twice whether it is still that input
         assertThat(told).hasSize(50);
         assertThat(told.get(0).outcome).isEqualTo(InputCopy.Outcome.DONE);
         assertThat(told.get(49).outcome).isEqualTo(InputCopy.Outcome.NONE);
         assertThat(slow.here().get(FeatureId.PQ_BRIGHTNESS.id)).isEqualTo("50");
+    }
+
+    /** Goes to another picture right before one of the calls that it gets. */
+    private static final class Restless extends Fake {
+        int calls, at = Integer.MAX_VALUE;
+        Runnable goes;
+
+        private void call() { if (++calls == at) goes.run(); }
+
+        @Override public void read(Consumer<MenuState> cb) {
+            call();
+            super.read(cb);
+        }
+        @Override public void readInput(Consumer<Integer> cb) {
+            call();
+            super.readInput(cb);
+        }
+        @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
+            call();
+            super.set(f, value, cb);
+        }
+    }
+
+    /**
+     * An input takes its copy, and at any one of the calls the film changes to HDR, or the user goes to the next input. The values are not
+     * those of the picture that has come, and the input that was left does not count as one that has them.
+     */
+    @Test void aPassEndsWithItsPicture() {
+        for (boolean film : new boolean[] {true, false}) {
+            boolean went = true;
+            for (int at = 1; went; at++) {
+                String when = (film ? "HDR" : "the next input") + " at call " + at;
+                Restless d = new Restless();
+                InputCopy c = new InputCopy(d, p, new Mem());
+                Map<String, String> one = d.of(1, "movie", HdrFormat.SDR), two = d.of(2, "movie", HdrFormat.SDR);
+                one.put(FeatureId.PQ_BRIGHTNESS.id, "62");
+                one.put(FeatureId.PICTURE_MEMC.id, "high");
+                one.put(FeatureId.PICTURE_WB11_RED.id + "@50", "44");
+                two.put(FeatureId.PQ_BRIGHTNESS.id, "33");
+                Map<String, String> own = new HashMap<>(two);
+                c.copy(x -> last = x);
+                d.input = 2;
+                d.calls = 0;
+                d.at = at;
+                d.goes = () -> {
+                    if (film) d.format = HdrFormat.HDR10;
+                    else d.input = 3;
+                };
+                c.check(x -> last = x);
+                went = d.calls >= at;
+                assertWithMessage(when + ": the levels where the user left them").that(d.wbLevel + " " + d.ccColor).isEqualTo("5 red");
+                Map<String, String> hdr = d.of(2, "movie", HdrFormat.HDR10), fresh = factory();
+                assertWithMessage(when).that(hdr.keySet().stream().filter(k -> !hdr.get(k).equals(fresh.get(k))).count()).isAtMost(1);
+                d.at = Integer.MAX_VALUE;
+                d.format = HdrFormat.SDR;
+                d.input = 2;
+                c.check(x -> last = x);
+                assertWithMessage(when).that(two).isEqualTo(one);
+                c.undo(x -> last = x);
+                assertWithMessage(when).that(two).isEqualTo(own);
+            }
+        }
     }
 
     @Test void aCopyReachesTheOtherInputOnce() {
@@ -434,7 +496,7 @@ final class InputCopyTest {
         slow.drain();
         assertWithMessage("serial: both done in order")
                 .that(got.size() == 2 && got.get(0).outcome == InputCopy.Outcome.DONE && got.get(1).outcome == InputCopy.Outcome.DONE
-                        && slow.inputReads == 2).isTrue();
+                        && slow.inputReads == 4).isTrue();
     }
 
     @Test void whatElseIsNeverTaken() {

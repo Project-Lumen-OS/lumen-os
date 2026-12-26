@@ -19,7 +19,7 @@ import org.robolectric.shadows.ShadowSystemProperties;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public final class SleepRuleTest {
-    private static final String LIMIT = "persist.xgimi.max_str_cnt", LIVE = "ro.gsid.image_running", SETUP = "user_setup_complete";
+    private static final String LIMIT = "persist.xgimi.max_str_cnt", LIVE = "ro.gsid.image_running";
 
     private final Application app = RuntimeEnvironment.getApplication();
     private final SleepRule.Boot boot = new SleepRule.Boot();
@@ -30,7 +30,7 @@ public final class SleepRuleTest {
         setup(1);
     }
 
-    private void setup(int complete) { Settings.Secure.putInt(app.getContentResolver(), SETUP, complete); }
+    private void setup(int complete) { for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, complete); }
 
     private String asked() { return boot.decide(SleepRule.inputs(app)); }
 

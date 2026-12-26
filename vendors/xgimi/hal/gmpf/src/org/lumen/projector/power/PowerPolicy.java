@@ -3,7 +3,6 @@ package org.lumen.projector.power;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.PowerManager;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
@@ -43,7 +42,8 @@ import java.io.FileReader;
  * panel's "Turn on with an HDMI device", default on through LumenFrameworkOverlay, guarded and mirrored
  * into the PM51 wake source cec0).
  *
- * IGmpf 241 goToSleep only as the stock prepare, (0, 0) once per STR sleep ({@link VendorSleep}, GitHub issue 5).
+ * IGmpf 241 goToSleep only as the stock sends it: (0, 0) once per STR sleep ({@link VendorSleep}, GitHub issue 5), and before a power off or a
+ * restart both of its steps ({@link VendorHalt}).
  * Never: any other 241 / 422 goToShutdown / 229 / 233 / 543, PowerManager.forceSuspend,
  * Wol/Wow/Cec setters, fan control (IGmpf 434 has no physical effect). 148 is only ever sent with true.
  * Read-only diagnostics (230, 639, 196) are logged once after the HAL connected.
@@ -82,7 +82,6 @@ public final class PowerPolicy {
 
     private static Context sApp;
     private static SafeHandler sWorker;
-    private static PowerManager sPm;
 
     /** suspend_stats/success at the last SCREEN_OFF (lumen-power thread), -1 = unknown. */
     private static volatile long sSuccessAtOff = -1;
@@ -97,12 +96,12 @@ public final class PowerPolicy {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
         sWorker = SafeHandler.newThread("lumen-power");
-        sPm = sApp.getSystemService(PowerManager.class);
         loadPrefs(sApp);                                    // synchronous: the deadline needs it
         // the stock order of a sleep Lumen starts: the vendor's sleep step before goToSleep (the stock prepare)
         org.lumen.hdmi.SleepSource.setVendorPrepare(c -> {
             if (!SleepEntry.powerOffInsteadOfSleep("before the sleep")) VendorSleep.beforeSleep(c, SleepEntry.strWouldBeAllowed());
         });
+        try { VendorHalt.install(sApp, SafeHandler.newThread("lumen-vendorhalt")); } catch (Throwable t) { Log.e(TAG, "VendorHalt.install", t); }
         sWorker.post(() -> Log.i(TAG, "installed: STR " + (StrGate.allowStr() ? "on" : "off (allow_str=0, standby window "
                 + sQuickWakeMin + " min)") + ", suspend success=" + readSuspendSuccess()));
         sWorker.postDelayed(() -> logDiagnostics(0), DIAG_POLL_MS);
@@ -135,28 +134,28 @@ public final class PowerPolicy {
 
     /**
      * The process (re)started while the display is off (StandbyStart): the same
-     * as SCREEN_OFF, keeping this boot's deadline (wall clock, -1 = none; allow_str=0 only). Main thread.
+     * as SCREEN_OFF, keeping this boot's deadline (elapsedRealtime, -1 = none; allow_str=0 only). Main thread.
      */
-    static void resumeSleep(Context ctx, long deadlineWall) {
+    static void resumeSleep(Context ctx, long deadline) {
         if (sApp == null) install(ctx);
-        startSleep(false, deadlineWall);
+        startSleep(false, deadline);
     }
 
     /** Main thread: lamp-off for a foreign sleep (not when our standby already did it), then the STR gate. */
-    private static void startSleep(final boolean lampAlreadyOff, final long restoreWall) {
+    private static void startSleep(final boolean lampAlreadyOff, final long restore) {
         if (lampAlreadyOff) {
             Log.i(TAG, "sleep: lamp already off by the standby, nothing sent before the suspend");
         } else {
             if (StrGate.blocker(sApp) == null) StandbyLocks.holdPrep();
-            LampControl.lampOff("screen off", PowerPolicy::screenOff,
+            LampControl.lampOff("screen off", PowerPolicy::notOn,
                     (ok, detail) -> Ui.main().post(() -> onSleepLampOff(ok, detail)));
             // The give-up never waits for a HAL result (it only acts while the CPU is held)
             StandbyController.armSleepGiveUp();
         }
         if (!StrGate.allowStr()) {
             // kill switch: the standby window, then the real power-off
-            if (restoreWall > 0) {
-                StandbyDeadline.restore(restoreWall, "sleep (restored)");
+            if (restore > 0) {
+                StandbyDeadline.restore(restore, "sleep (restored)");
             } else {
                 StandbyDeadline.arm(quickWakeMinutesNow(sApp), "sleep", true);
             }
@@ -167,9 +166,9 @@ public final class PowerPolicy {
     /** Main thread: lamp-off outcome of a foreign sleep. */
     private static void onSleepLampOff(boolean ok, String detail) {
         // the lamp-off ran first; the vendor step follows it, before the sleep-prep hold ends (STR allowed only)
-        if (screenOff()) VendorSleep.maybeSend(sApp, "lamp off " + (ok ? "done" : "not confirmed"), StrGate.blocker(sApp) == null);
+        VendorSleep.maybeSend(sApp, "lamp off " + (ok ? "done" : "not confirmed"), StrGate.blocker(sApp) == null);
         StandbyLocks.letPrep();
-        if (!screenOff()) return;
+        if (on()) return;
         if (!ok) {
             if (StrGate.blocker(sApp) == null) {
                 Log.w(TAG, "sleep: lamp-off not confirmed (" + detail + "); STR powers the lamp down");
@@ -182,21 +181,11 @@ public final class PowerPolicy {
         Log.i(TAG, "sleep: lamp off (" + detail + ")");
     }
 
-    private static boolean screenOff() {
-        try {
-            return sPm != null && !sPm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
-    }
+    /** The light may come on: only for a display that is surely on ({@link ScreenState}). */
+    private static boolean on() { return ScreenState.now(sApp).isOn(); }
 
-    private static boolean screenOn() {
-        try {
-            return sPm == null || sPm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
-    }
+    /** The light has to go: until the display is surely on again. */
+    private static boolean notOn() { return !on(); }
 
     public static void onScreenOn(Context ctx) {
         if (sApp == null) install(ctx);
@@ -216,7 +205,7 @@ public final class PowerPolicy {
             Log.i(TAG, "SCREEN_ON suspend success " + before + " -> " + now
                     + (noStr ? " (no STR)" : " (STR resume or unknown)"));
             return noStr;
-        }, LIGHT_ON_DELAY_MS, PowerPolicy::screenOn);
+        }, LIGHT_ON_DELAY_MS, PowerPolicy::on);
     }
 
     /** Read-only power diagnostics once the HAL is connected: 230, 639, 196. */

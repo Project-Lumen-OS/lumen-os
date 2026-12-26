@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.util.Log;
 import android.view.KeyEvent;
 
+import org.lumen.system.FirstSetup;
+
 /**
  * Receives ACTION_GLOBAL_BUTTON from PhoneWindowManager / GlobalKeyManager for the keys mapped to
  * org.lumen.tvinput/.GlobalKeyReceiver in the framework res/xml/global_keys.xml (static RRO on
@@ -20,7 +22,7 @@ import android.view.KeyEvent;
  * GlobalKeyManager sends every DOWN, repeated DOWN and the UP as separate broadcasts; only a
  * non-canceled UP acts. Runs on the main thread: only cheap binder calls and startActivity.
  *
- * <p>Setup gate: while the first-run setup is not complete (HdmiInputs.isSetupComplete), the keys
+ * <p>Setup gate: while the first-run setup is not complete ({@link FirstSetup}), the keys
  * do nothing but a short hint, so no viewer opens over SetupWraith (the framework
  * itself refuses key-started activities and HOME during setup).
  */
@@ -51,7 +53,7 @@ public class GlobalKeyReceiver extends BroadcastReceiver {
         final Context c = context.getApplicationContext();
         int keyCode = event.getKeyCode();
         Log.i(TAG, "global key " + KeyEvent.keyCodeToString(keyCode));
-        if (!HdmiInputs.isSetupComplete(c)) {
+        if (!FirstSetup.done(c)) {
             Log.i(TAG, "setup not complete: key ignored");
             HdmiInputs.notify(c, c.getString(R.string.toast_setup_running));
             return;
@@ -74,10 +76,7 @@ public class GlobalKeyReceiver extends BroadcastReceiver {
     private static void openPort(Context c, int port) {
         String id = HdmiInputs.findInputIdForPort(c, port);
         if (id == null) {
-            try {
-                HdmiInputs.notify(c, c.getString(R.string.toast_no_input, c.getString(R.string.input_label, port)));
-            } catch (Throwable ignored) {
-            }
+            HdmiInputs.notify(c, c.getString(R.string.toast_no_input, c.getString(R.string.input_label, port)));
             return;
         }
         HdmiInputs.openViewer(c, id, "key");

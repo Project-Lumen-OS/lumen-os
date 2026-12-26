@@ -17,7 +17,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -112,8 +119,37 @@ public final class ParallelDownload {
         }
     }
 
+    /** Something that asks a server. Its connections are in {@code open} while they are open. */
+    public interface Ask<T> {
+        T run(Set<HttpURLConnection> open) throws IOException;
+    }
+
+    /**
+     * Asks on a thread of its own and waits for the answer only as long as it is {@code wanted}: after a stop the connections are cut and
+     * {@link Stopped} comes at once, also while a name server or a server says nothing. An answer that comes later is for nobody.
+     */
+    public static <T> T whileWanted(ThreadFactory threads, BooleanSupplier wanted, Ask<T> ask) throws IOException {
+        Set<HttpURLConnection> open = ConcurrentHashMap.newKeySet();
+        FutureTask<T> answer = new FutureTask<>(() -> ask.run(open));
+        threads.newThread(answer).start();
+        while (true) {
+            try {
+                return answer.get(100, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                if (wanted.getAsBoolean()) continue;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (ExecutionException e) {
+                if (e.getCause() instanceof IOException) throw (IOException) e.getCause();
+                throw new IOException(e.getCause());
+            }
+            for (HttpURLConnection c : open) c.disconnect();
+            throw new Stopped();
+        }
+    }
+
     public interface Progress {
-        /** @return false to stop */
+        /** Twice a second, also while the server is only asked for the file. @return false to stop */
         boolean onProgress(long bytes, long total, long speed);
     }
 
@@ -153,7 +189,7 @@ public final class ParallelDownload {
     private static final double GAIN = 1.10;
     private static final int RESETS = 2;
     private static final int BUF = 256 << 10;
-    private static final long IDLE_MS = 250;
+    private static final long IDLE_MS = 250, TICK_MS = 500;
 
     private final Opener opener;
     private final ThreadFactory threads;
@@ -186,7 +222,8 @@ public final class ParallelDownload {
     }
 
     /**
-     * Download url (total bytes, key = the manifest's sha256 binding the saved ranges to this package) into dst.
+     * Download url (total bytes, key = the manifest's sha256 binding the saved ranges to this package) into dst. A stop waits for no server.
+     * When this has come back, nothing of it writes to dst or the files beside it any more.
      * @return the ETag the server gave ("" if none)
      */
     public String run(String url, File dst, long total, String key, Progress p) throws IOException {
@@ -209,7 +246,13 @@ public final class ParallelDownload {
         }
         boolean ranges = true;
         for (int round = 0; ; round++) {
-            Probe pr = probe(url, null);
+            long had = have(dst, total);
+            long[] told = {now()};
+            Probe pr = whileWanted(threads, () -> {
+                if (now() - told[0] < TICK_MS) return true;
+                told[0] = now();
+                return p.onProgress(had, total, 0);
+            }, open -> probe(url, open));
             if (pr.size != total) throw new IOException("server has " + pr.size + " bytes, the manifest " + total);
             ranges &= pr.ranges;
             Saved saved = ranges ? Saved.read(state, key, total) : null;
@@ -301,6 +344,8 @@ public final class ParallelDownload {
         private final Set<HttpURLConnection> open = ConcurrentHashMap.newKeySet();
         private final List<Thread> workers = new ArrayList<>();
         private final Object urlLock = new Object();
+        /** A connection writes under the first of the two. Under the second one nobody writes. */
+        private final ReadWriteLock files = new ReentrantReadWriteLock();
         private volatile String url;
         private volatile int urlGen;
         private volatile boolean abort, hiccup;
@@ -338,7 +383,7 @@ public final class ParallelDownload {
                     } else if (t - lastMove > tune.stallMs) {
                         throw new IOException("no data for " + tune.stallMs + " ms");
                     }
-                    if (t - lastTick >= 500) {
+                    if (t - lastTick >= TICK_MS) {
                         lastTick = t;
                         speed = rate.add(t, done);
                         if (!p.onProgress(done, segs.total, speed)) throw new Stopped();
@@ -356,9 +401,7 @@ public final class ParallelDownload {
                         if (segs.hasWork()) addWorkers(scaler.onWindow(bps, clean));
                     }
                 }
-                abort = true;           // a connection waiting to try again has nothing left to fetch
-                for (HttpURLConnection c : open) c.disconnect();
-                joinAll();
+                noMoreWrites();         // a connection waiting to try again has nothing left to fetch
                 ch.force(true);
                 p.onProgress(segs.total, segs.total, speed);
                 log.accept("download: complete with " + workers.size() + " connections");
@@ -379,24 +422,20 @@ public final class ParallelDownload {
         }
 
         private IOException stopAll(IOException why) {
-            abort = true;
-            for (HttpURLConnection c : open) c.disconnect();
-            joinAll();
+            noMoreWrites();
             if (ranges && !(why instanceof RangeLost)) save();
             return why;
         }
 
-        /** Waits up to 5 s in all for the connections to end. */
-        private void joinAll() {
-            long end = now() + 5000;
-            for (Thread w : workers) {
-                try {
-                    w.join(Math.max(1, end - now()));
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-            }
+        /**
+         * The connections are cut, and what one of them is writing is written. Their threads are not waited for: one that hangs in a name server
+         * finds the end when it comes back, and writes nothing.
+         */
+        private void noMoreWrites() {
+            abort = true;
+            for (HttpURLConnection c : open) c.disconnect();
+            files.writeLock().lock();
+            files.writeLock().unlock();
         }
 
         /** Data first, then the state file: the saved ranges never claim bytes that are not on disk. */
@@ -475,12 +514,7 @@ public final class ParallelDownload {
                 try (InputStream in = c.getInputStream()) {
                     int n;
                     while (!abort && (n = in.read(buf)) > 0) {
-                        long k = segs.reserve(s, n);
-                        if (k > 0) {
-                            write(buf, (int) k, s.pos);
-                            segs.commit(s, k);
-                        }
-                        if (k < n) return;      // the range is done: it was cut for another connection
+                        if (!keep(s, buf, n)) return;
                     }
                 }
                 if (!abort && segs.left(s) > 0) throw new IOException("closed with " + segs.left(s) + " bytes left");
@@ -490,9 +524,21 @@ public final class ParallelDownload {
             }
         }
 
-        private void write(byte[] b, int n, long at) throws IOException {
-            ByteBuffer bb = ByteBuffer.wrap(b, 0, n);
-            while (bb.hasRemaining()) at += ch.write(bb, at);
+        /** Writes what has come for {@code s}. False: the range is done, it was cut for another connection, or all of it has ended. */
+        private boolean keep(Segments.Seg s, byte[] b, int n) throws IOException {
+            files.readLock().lock();
+            try {
+                if (abort) return false;
+                long k = segs.reserve(s, n);
+                if (k > 0) {
+                    ByteBuffer bb = ByteBuffer.wrap(b, 0, (int) k);
+                    for (long at = s.pos; bb.hasRemaining(); ) at += ch.write(bb, at);
+                    segs.commit(s, k);
+                }
+                return k == n;
+            } finally {
+                files.readLock().unlock();
+            }
         }
 
         /** The signed CDN URL expired or was refused: resolve the stable URL again (once for all connections). */

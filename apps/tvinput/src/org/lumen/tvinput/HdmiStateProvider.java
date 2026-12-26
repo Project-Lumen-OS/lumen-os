@@ -145,9 +145,9 @@ public final class HdmiStateProvider extends ContentProvider {
                 return b;
             }
             boolean v = extras.getBoolean("value");
-            Prefs.set(getContext(), arg, v);
-            Log.i(TAG, "CEC pref " + arg + " = " + v + " (projector panel)");
-            b.putBoolean("ok", true);
+            boolean stored = Prefs.set(getContext(), arg, v);
+            Log.i(TAG, "CEC pref " + arg + " = " + v + " (projector panel) " + stored);
+            b.putBoolean("ok", stored);
             return b;
         }
         int n = 0, ns = 0;
@@ -179,9 +179,9 @@ public final class HdmiStateProvider extends ContentProvider {
         }
         for (String k : HDMI_KEYS) {
             if (!k.equals(key)) continue;
-            Prefs.set(getContext(), k, extras.getBoolean("value"));
+            boolean stored = Prefs.set(getContext(), k, extras.getBoolean("value"));
             Log.i(TAG, "HDMI pref " + k + " = " + Prefs.get(getContext(), k) + " (menu)");
-            return true;
+            return stored;
         }
         return false;
     }

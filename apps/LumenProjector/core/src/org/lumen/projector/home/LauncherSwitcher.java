@@ -14,13 +14,15 @@ import android.content.pm.ServiceInfo;
 import android.os.Bundle;
 import android.os.Process;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Notify;
+import org.lumen.system.FirstSetup;
+import org.lumen.system.HomeApp;
+import org.lumen.system.HomeChoice;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,15 +50,16 @@ import java.util.concurrent.atomic.AtomicReference;
  * </ul>
  * Backdrop is not launcher-linked (0 RAM unless it is the screensaver).
  *
- * <b>Apply</b> (worker "lumen-launcher"): write Secure {@value #SETTING}; enable the target set (DEFAULT);
+ * <b>Apply</b> (worker "lumen-launcher"): read the choice that is there ({@link HomeChoice}; nothing happens when that fails);
+ * write the new one down ({@link HomeApp#choose}); enable the target set (DEFAULT);
  * RoleManager.addRoleHolderAsUser(ROLE_HOME, target); only after the role callback said yes, disable the
  * other set (DISABLED, which also kills it), so HOME never resolves to nothing; optionally start HOME
  * (user-initiated switches outside the first-run setup). A refused role keeps the old state (the setting
  * is put back) and shows a card.
  *
- * <b>ensure()</b> at boot: a no-op while user_setup_complete is 0 or org.lumen.setup/.SetupActivity is
- * still enabled (it must never take HOME from the first-run wizard); a missing setting means "undecided"
- * and nothing happens; otherwise the role holder and the enabled states are repaired silently (a Play
+ * <b>ensure()</b> at boot: a no-op until the first setup is over ({@link FirstSetup}: it must never take HOME from
+ * the wizard); a missing setting means "undecided" and nothing happens, a wizard that is still on may ask then. With
+ * both the wizard has nothing left but to turn itself off ({@link FirstSetupRescue}), and is not waited for; otherwise the role holder and the enabled states are repaired silently (a Play
  * update re-enabling tvlauncher, an image update), never starting HOME.
  *
  * HOME priorities: LumenSetup 10 (priv-app), Lumen Home 3, tvlauncher 2, so the fallback holder is
@@ -65,17 +68,9 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class LauncherSwitcher {
     private static final String TAG = "LumenLauncher";
 
-    public static final String MODE_LUMEN = "z9x";
-    public static final String MODE_CLASSIC = "classic";
-    /** Settings.Secure key of the user's choice (written only by an explicit apply: setup, Customize, panel). */
-    public static final String SETTING = "z9x_launcher";
-
-    public static final String HOME_PKG = "org.lumen.home";
-    public static final String CLASSIC_HOME = "com.google.android.tvlauncher";
+    private static final String HOME_PKG = HomeApp.LUMEN.pkg;
     private static final String[] CLASSIC_PKGS = {
-            CLASSIC_HOME, "com.google.android.tvrecommendations", "org.lineageos.tvcustomizer"};
-    private static final ComponentName SETUP_ACTIVITY =
-            new ComponentName("org.lumen.setup", "org.lumen.setup.SetupActivity");
+            HomeApp.CLASSIC.pkg, "com.google.android.tvrecommendations", "org.lineageos.tvcustomizer"};
     private static final String KEEP_META = "org.lumen.keep_in_classic";
     private static final long ROLE_TIMEOUT_MS = 5_000;
     private static final int MATCH_ALL = PackageManager.MATCH_DISABLED_COMPONENTS
@@ -105,38 +100,11 @@ public final class LauncherSwitcher {
         }
     }
 
-    /** The classic launcher can be chosen (tvlauncher is in the image). */
-    public static boolean classicAvailable(Context ctx) {
-        return installed(ctx, CLASSIC_HOME);
-    }
-
-    /** Lumen Home can be chosen. */
-    public static boolean lumenAvailable(Context ctx) {
-        return installed(ctx, HOME_PKG);
-    }
-
-    /** Both launchers are installed (only then is there anything to choose). */
-    public static boolean choiceAvailable(Context ctx) {
-        return classicAvailable(ctx) && lumenAvailable(ctx);
-    }
-
-    /** The stored choice, or null = undecided. */
-    public static String storedMode(Context ctx) {
-        try {
-            String v = Settings.Secure.getString(ctx.getContentResolver(), SETTING);
-            return MODE_LUMEN.equals(v) || MODE_CLASSIC.equals(v) ? v : null;
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    /** The mode shown in the UI: from the HOME role holder, else the stored choice, else Lumen. */
-    public static String currentMode(Context ctx) {
-        String h = homeHolder(ctx);
-        if (HOME_PKG.equals(h)) return MODE_LUMEN;
-        if (CLASSIC_HOME.equals(h)) return MODE_CLASSIC;
-        String m = storedMode(ctx);
-        return m != null ? m : MODE_LUMEN;
+    /** The home screen in charge: the holder of Android's HOME role, else the choice of the user, else Lumen Home. */
+    public static HomeApp current(Context ctx) {
+        HomeApp h = HomeApp.ofPackage(homeHolder(ctx));
+        if (h == null) h = HomeChoice.read(ctx).app();
+        return h != null ? h : HomeApp.LUMEN;
     }
 
     static String homeHolder(Context ctx) {
@@ -147,28 +115,6 @@ public final class LauncherSwitcher {
         } catch (Throwable t) {
             Log.w(TAG, "role holders: " + t);
             return null;
-        }
-    }
-
-    private static boolean setupComplete(Context ctx) {
-        try {
-            return Settings.Secure.getInt(ctx.getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, 0) == 1;
-        } catch (Throwable t) {
-            return true;
-        }
-    }
-
-    /** Effective enabled state of a component (DEFAULT -> manifest value, app disabled -> false). */
-    static boolean componentEnabled(Context ctx, ComponentName cn) {
-        PackageManager pm = ctx.getPackageManager();
-        try {
-            int st = pm.getComponentEnabledSetting(cn);
-            if (st == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return true;
-            if (st != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) return false;
-            ActivityInfo ai = pm.getActivityInfo(cn, MATCH_ALL);
-            return ai.enabled && ai.applicationInfo != null && ai.applicationInfo.enabled;
-        } catch (Throwable t) {
-            return false;                                   // not installed
         }
     }
 
@@ -192,7 +138,7 @@ public final class LauncherSwitcher {
      * startHome: bring the new home to the front (user switches; never at boot or from the setup, which
      * starts HOME itself after Finish).
      */
-    public static void apply(Context ctx, String mode, boolean startHome, String why, Result cb) {
+    public static void apply(Context ctx, HomeApp mode, boolean startHome, String why, Result cb) {
         final Context app = ctx.getApplicationContext();
         worker().post(() -> {
             Bundle r = applyNow(app, mode, startHome, why);
@@ -212,7 +158,7 @@ public final class LauncherSwitcher {
      * and waits at most {@code waitMs}. On a timeout the switch goes on in the background and the reply is
      * ok=true, pending=true.
      */
-    public static Bundle applySync(Context ctx, String mode, String why, long waitMs) {
+    public static Bundle applySync(Context ctx, HomeApp mode, String why, long waitMs) {
         final Context app = ctx.getApplicationContext();
         final AtomicReference<Bundle> out = new AtomicReference<>();
         final CountDownLatch done = new CountDownLatch(1);
@@ -243,49 +189,54 @@ public final class LauncherSwitcher {
     }
 
     /** Worker thread only. */
-    private static Bundle applyNow(Context app, String mode, boolean startHome, String why) {
+    private static Bundle applyNow(Context app, HomeApp mode, boolean startHome, String why) {
         long t0 = SystemClock.uptimeMillis();
-        if (!MODE_LUMEN.equals(mode) && !MODE_CLASSIC.equals(mode)) return reply(false, null, "unsupported");
-        boolean lumen = MODE_LUMEN.equals(mode);
-        String target = lumen ? HOME_PKG : CLASSIC_HOME;
-        if (!installed(app, target)) {
-            Log.w(TAG, "apply mode=" + mode + " (" + why + "): " + target + " is not installed");
+        boolean lumen = mode == HomeApp.LUMEN;
+        String target = mode.pkg;
+        if (!mode.installed(app)) {
+            Log.w(TAG, "apply mode=" + mode.id + " (" + why + "): " + target + " is not installed");
             return reply(false, homeHolder(app), "unsupported");
         }
         if (!sBusy.compareAndSet(false, true)) return reply(false, homeHolder(app), "busy");
         try {
-            String before = storedMode(app);
-            putSetting(app, mode);
+            // what a refused role puts back. Without it a refusal would take the choice of the user away, so nothing is begun
+            HomeChoice before = HomeChoice.read(app);
+            if (!before.read) {
+                Log.w(TAG, "apply mode=" + mode.id + " (" + why + "): the choice there cannot be read, nothing is changed");
+                Ui.main().post(() -> Notify.show(app, app.getString(R.string.launcher_switch_failed)));
+                return reply(false, homeHolder(app), "not_ready");
+            }
+            write(() -> HomeApp.choose(app, mode));
             // 1. the target set first, so HOME never resolves to nothing
             List<String> enabled = lumen ? setLumenComponents(app, true) : setClassicPackages(app, true);
             // 2. the role
-            boolean role = addHomeRole(app, target);
+            boolean role = addHomeRole(app, target) && target.equals(homeHolder(app));
             if (!role) {
-                Log.w(TAG, "apply mode=" + mode + " (" + why + "): role=refused, old state kept");
-                putSetting(app, before);
+                Log.w(TAG, "apply mode=" + mode.id + " (" + why + "): role=refused, old state kept");
+                write(() -> before.putBack(app));
                 Ui.main().post(() -> Notify.show(app, app.getString(R.string.launcher_switch_failed)));
                 return reply(false, homeHolder(app), "denied");
             }
             // 3. only now the other set goes (DISABLED also kills its process)
             List<String> disabled = lumen ? setClassicPackages(app, false) : setLumenComponents(app, false);
             String holder = homeHolder(app);
-            Log.i(TAG, "apply mode=" + mode + " (" + why + ") role=ok holder=" + holder + " enabled=" + enabled
+            Log.i(TAG, "apply mode=" + mode.id + " (" + why + ") role=ok holder=" + holder + " enabled=" + enabled
                     + " disabled=" + disabled + " ms=" + (SystemClock.uptimeMillis() - t0));
             if (startHome) startHome(app);
             return reply(true, holder, null);
         } catch (Throwable t) {
-            Log.e(TAG, "apply mode=" + mode + " (" + why + ") failed", t);
+            Log.e(TAG, "apply mode=" + mode.id + " (" + why + ") failed", t);
             return reply(false, homeHolder(app), "not_ready");
         } finally {
             sBusy.set(false);
         }
     }
 
-    private static void putSetting(Context app, String mode) {
+    private static void write(Runnable setting) {
         try {
-            Settings.Secure.putString(app.getContentResolver(), SETTING, mode);
-        } catch (Throwable t) {
-            Log.w(TAG, "setting: " + t);
+            setting.run();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "setting: " + e);
         }
     }
 
@@ -425,42 +376,44 @@ public final class LauncherSwitcher {
     }
 
     private static void ensureNow(Context app) {
-        if (!setupComplete(app)) {
-            Log.i(TAG, "ensure: setup not complete, the launcher is the first-run setup's choice");
+        if (!FirstSetup.done(app)) {
+            Log.i(TAG, "ensure: the first setup is not over, the home screen is its choice");
             return;
         }
-        if (componentEnabled(app, SETUP_ACTIVITY)) {
-            Log.i(TAG, "ensure: the first-run setup is still enabled, launcher untouched");
+        HomeChoice choice = HomeChoice.read(app);
+        if (!choice.read) {
+            Log.w(TAG, "ensure: " + HomeApp.SETTING + " cannot be read, untouched until the next start");
             return;
         }
-        String mode = storedMode(app);
+        HomeApp mode = choice.app();
         if (mode == null) {
-            Log.i(TAG, "ensure: launcher undecided (no " + SETTING + "), untouched");
+            Log.i(TAG, "ensure: launcher undecided (no " + HomeApp.SETTING + "), untouched");
             return;
         }
-        if (MODE_CLASSIC.equals(mode) && !classicAvailable(app) && lumenAvailable(app)) mode = MODE_LUMEN;
-        if (MODE_LUMEN.equals(mode) && !lumenAvailable(app) && classicAvailable(app)) mode = MODE_CLASSIC;
+        HomeApp there = HomeApp.first(app);
+        if (!mode.installed(app) && there != null) mode = there;
         String why = consistent(app, mode);
         if (why == null) {
-            Log.i(TAG, "ensure: mode=" + mode + " consistent");
+            Log.i(TAG, "ensure: mode=" + mode.id + " consistent");
             return;
         }
-        Log.i(TAG, "ensure: mode=" + mode + " needs repair (" + why + ")");
+        Log.i(TAG, "ensure: mode=" + mode.id + " needs repair (" + why + ")");
         applyNow(app, mode, false, "boot repair");
     }
 
     /** Null when the role holder and the enabled sets match {@code mode}, else what differs. */
-    private static String consistent(Context app, String mode) {
-        boolean lumen = MODE_LUMEN.equals(mode);
+    private static String consistent(Context app, HomeApp mode) {
+        boolean lumen = mode == HomeApp.LUMEN;
         String holder = homeHolder(app);
-        String target = lumen ? HOME_PKG : CLASSIC_HOME;
-        if (!target.equals(holder)) return "holder " + holder;
+        if (!mode.pkg.equals(holder)) return "holder " + holder;
         PackageManager pm = app.getPackageManager();
         for (ComponentName cn : lumenLauncherComponents(app)) {
             try {
                 boolean off = pm.getComponentEnabledSetting(cn) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
                 if (lumen == off) return cn.getShortClassName() + (off ? " disabled" : " enabled");
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+                // a component that is gone needs no repair
+            }
         }
         for (String p : CLASSIC_PKGS) {
             if (!installed(app, p)) continue;

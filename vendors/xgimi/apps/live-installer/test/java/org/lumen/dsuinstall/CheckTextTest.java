@@ -66,6 +66,17 @@ final class CheckTextTest {
                 "2", "google", "no update channel for Google services", "chk_google_channel", "2", "google", "x", "chk_google");
     }
 
+    /** the numbers of a refusal for want of space, a byte more is a megabyte more */
+    @Test
+    void whatIsMissing() throws Exception {
+        String said = "no plan for slot b: no free region of 5 bytes in super for system (12 MiB free, x)" + CheckText.needs((1000L << 20) + 1, (12L << 20) + 9) + CheckText.WITHOUT_GOOGLE;
+        assertThat(CheckText.room(said)).asList().containsExactly("1001", "12").inOrder();
+        assertThat(CheckText.room(CheckText.needs(1, -1))).asList().containsExactly("1", "0").inOrder();
+        assertThat(CheckText.room("no free region of 5 bytes in super for system (12 MiB free, largest piece 1 MiB of 64 MiB)")).isNull();
+        texts("2", "super", said, "chk_super_room", "2", "data", "too little space" + CheckText.needs(1, 0), "chk_data");
+        assertThat(FreshFolder.texts()).containsAtLeast("chk_need", "chk_data", "chk_super_google");
+    }
+
     /** a line that this app does not know yet is still a sentence, never the words of the engine */
     @Test
     void aLineThatNobodyKnows() throws Exception {

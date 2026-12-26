@@ -30,7 +30,8 @@ class NamesTest {
     }
 
     @Test fun `every model has a name with its maker and a tag that is no bare code and nobody else's`() {
-        for (model in models.all) {
+        // A model without an image can stand there before anybody knows under which name it is sold (modelGaps).
+        for (model in models.built) {
             assertWithMessage(model.id).that(model.name).matches("(XGIMI|JMGO|Dangbei) [A-Za-z0-9 ]+")
             assertWithMessage(model.id).that(model.name.lowercase().split(' ')).containsNoneIn(model.codes.map { it.lowercase() })
             for (slug in model.slugs) assertWithMessage(model.id).that(slug).matches("[a-z0-9]+(-[a-z0-9]+)*")

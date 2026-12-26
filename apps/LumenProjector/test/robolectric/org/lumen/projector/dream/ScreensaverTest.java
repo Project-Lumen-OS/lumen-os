@@ -180,6 +180,17 @@ public final class ScreensaverTest {
         assertThat(IdleOwner.turnOffMs()).isEqualTo(2 * HOUR);
     }
 
+    /** Five minutes from the first start on, and then what the user chose: no later start writes another time (IdleTimeTest has the updates). */
+    @Test public void theTimeUntilTheScreensaverIsTheUsers() {
+        assertThat(Settings.System.getLong(app.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, -7)).isEqualTo(5 * 60_000L);
+        for (long ms : new long[] {15 * 60_000L, 10 * 60_000L, Integer.MAX_VALUE}) {
+            Settings.System.putLong(app.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, ms);
+            start();
+            start();
+            assertThat(Settings.System.getLong(app.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, -7)).isEqualTo(ms);
+        }
+    }
+
     @Test public void theProjectorSleepsByItsOwnWayAfterItsTime() {
         IdleOwner.setTurnOffMs(HOUR);
         screensaver(true);

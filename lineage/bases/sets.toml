@@ -6,10 +6,14 @@
 #   hdmi              eARC, standby and the volume of a soundbar over HDMI-CEC as in the stock system
 #   wifi              Wi-Fi Direct with a supplicant that has the calls of version 2 and says 3 (docs/casting/WIFI_P2P_HAL.md).
 #                     Nothing changes for a supplicant of version 1 and for a HIDL one
-#   bt                a hardware error of the controller restarts Bluetooth, and a device without a name can be paired
+#   activitymanager   a provider that an app may not have for all users is left out and does not stop the system
+#   audio             two changes of the volume behavior of an output at once follow one another
+#   bt                a hardware error of the controller restarts Bluetooth, its start waits for the HAL and the controller, and
+#                     a device without a name can be paired
 #   settings          TvSettings: the row Ads only where a page for it exists, Add account without a picker
 #   settings-fixes    TvSettings: a speaker that is connected already counts as paired, the rows of the projector in About,
-#                     the remote on a disabled first row, the pages for accessibility and battery, switches that show their state
+#                     the remote on a disabled first row, the pages for accessibility and battery, switches that show their state,
+#                     answers that come after their page has gone, a Wi-Fi connection that fails, the preview of a text size
 #   intentresolver    the remote reaches the apps in "Open with" and "Share"
 #   packageinstaller  the install dialog opens for an app whose icon has no size
 #   adb               system_ext asks for the key of a computer, as the stock system does
@@ -25,5 +29,5 @@
 # dsu is in no set: nothing needs it as long as Lumen OS Live starts from the stock system (lineage/patches/dsu/README.md).
 
 [sets]
-every = 'tvinput codec2 hdmi wifi bt settings settings-fixes intentresolver packageinstaller adb inputreader'
+every = 'tvinput codec2 hdmi wifi activitymanager audio bt settings settings-fixes intentresolver packageinstaller adb inputreader'
 play6 = 'kernel-compat sf input bt-sbc48k'

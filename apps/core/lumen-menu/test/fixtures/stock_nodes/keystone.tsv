@@ -56,7 +56,7 @@ keystone_non_inductive_real_time_db	row	keystone.realtime
 projection_area_self_adapt_db	row	keystone.obstacle
 curtain_projection_self_adapt_db	row	keystone.curtain
 correcting_setting_v5_db	subpage	auto_correction
-projection_settings_db	elsewhere	no Lumen row yet: the Dangbei trees' projection settings start Dangbei's own screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB: com.dangbei.lerad.etna), whose vendor calls are not in a Lumen Installer report (open)
-optics_zoom_and_zoom	elsewhere	no Lumen row yet: SystemUI's optics and digital zoom window (newsettings openOpticsZoomAndMove), its vendor calls are not in a Lumen Installer report (open)
-optics_move	elsewhere	no Lumen row yet: SystemUI's lens shift window (openOpticsMove), not in a report (open)
-digital_move	elsewhere	no Lumen row yet: SystemUI's digital move window (openDigitalMove), not in a report (open)
+projection_settings_db	row	projection.mode projection.rear
+optics_zoom_and_zoom	elsewhere	the zoom screen has both, the lens and the shift of the lens
+optics_move	row	zoom
+digital_move	row	zoom.move

@@ -11,6 +11,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.PanelHost;
+import org.lumen.projector.ui.Stay;
 import org.lumen.projector.ui.TextRow;
 
 /**
@@ -21,19 +22,21 @@ import org.lumen.projector.ui.TextRow;
  * Main thread.
  */
 public final class SleepTimerNotice extends DialogPanel {
-    private static final long TICK_MS = 1000, STAY_MS = 10_000;
+    private static final long TICK_MS = 1000;
 
     private final Context app;
+    private final PanelHost windows;
     /** The end the seconds run to (elapsedRealtime), 0 for a notice that stands still. */
     private final long at;
     private final Runnable tick = this::tick;
     private TextRow title;
 
-    private SleepTimerNotice(Context app, CharSequence title, long at, long showMs, Runnable stop) {
+    private SleepTimerNotice(Context app, PanelHost windows, CharSequence title, long at, Runnable stop) {
         super(title, null, app.getString(R.string.lumen_turn_off_timer), null, ok -> { if (ok) stop.run(); });
         this.app = app;
+        this.windows = windows;
         this.at = at;
-        setAutoHideMs(showMs);
+        stays(at > 0 ? Stay.OPEN : Stay.NOTICE);                              // the countdown closes itself at its end
     }
 
     /** A note a minute before the end, with the press of the power key that opens the power menu's timer. */
@@ -45,12 +48,12 @@ public final class SleepTimerNotice extends DialogPanel {
 
     /** The stock notice five minutes before the end; {@code stop} on its button. */
     public static void fiveMinutes(Context app, PanelHost host, Runnable stop) {
-        host.show(new SleepTimerNotice(app, app.getString(R.string.lumen_m_timer_warn_5), 0, STAY_MS, stop));
+        host.show(new SleepTimerNotice(app, host, app.getString(R.string.lumen_m_timer_warn_5), 0, stop));
     }
 
     /** The stock seconds to {@code at} (elapsedRealtime); it stays until the end or until it is closed. */
     public static void countdown(Context app, PanelHost host, long at, Runnable stop) {
-        host.show(new SleepTimerNotice(app, seconds(app, at), at, at - SystemClock.elapsedRealtime() + 2 * TICK_MS, stop));
+        host.show(new SleepTimerNotice(app, host, seconds(app, at), at, stop));
     }
 
     /** Whole seconds left, rounded up as the stock countdown shows them, never below 0. */
@@ -77,7 +80,8 @@ public final class SleepTimerNotice extends DialogPanel {
     private void tick() {
         if (!isShowing() || title == null) return;
         title.setText(seconds(app, at));
-        if (secondsLeft(at, SystemClock.elapsedRealtime()) > 0) Ui.main().postDelayed(tick, TICK_MS);
+        if (SystemClock.elapsedRealtime() < at + TICK_MS) Ui.main().postDelayed(tick, TICK_MS);
+        else windows.dismiss(this);
     }
 
     @Override protected void onDismissed() {

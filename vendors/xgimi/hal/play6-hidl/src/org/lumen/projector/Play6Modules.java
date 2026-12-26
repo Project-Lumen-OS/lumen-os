@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector;
 
-import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.ActivityInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.media.AudioAttributes;
 import android.media.AudioDeviceAttributes;
 import android.media.AudioDeviceInfo;
@@ -20,6 +15,7 @@ import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.audio.SoundOutput;
+import org.lumen.hdmi.TvEvents;
 import org.lumen.play6.VendorStart;
 import org.lumen.projector.ambient.AmbientLight;
 import org.lumen.projector.audio.Play6AudioPath;
@@ -32,6 +28,7 @@ import org.lumen.projector.diag.Probe;
 import org.lumen.projector.dream.LoanedLight;
 import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.eye.EyeGuard;
+import org.lumen.projector.home.FirstSetupRescue;
 import org.lumen.projector.host.CommonSteps;
 import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.host.ProjectorModules;
@@ -79,10 +76,9 @@ import java.util.List;
  * <p>Before the gate only what needs no vendor: the power key, the microphone key, the screensaver, the phone's remote, Lumen Core. Behind it the
  * parts that hook into the connection, then the connection itself (the focus listener 298 / 306 and the power listener 235 / 242
  * first, power/UiReady17 with 307(17) last, so that the events of the autofocus that 17 starts are heard), then what needs
- * Android: the step after a boot, the remote, the end of an interrupted first setup, names and volume, once.
+ * Android: the step after a boot, the remote, names and volume, once.
  *
- * <p>The setup flags are Lumen Setup's: {@link #provisionIfNoSetup} sets them only when no setup app can do it, and
- * {@link #resumeSetupIfNotHome} starts the Setup when they are still 0 and HOME leads elsewhere. The one-shot flags of this class
+ * <p>The flags of the first setup are Lumen Setup's ({@link FirstSetupRescue} for an image without one). The one-shot flags of this class
  * are in device protected preferences ({@link #PREFS}); what keeps its own in the user's storage starts behind the gate.
  */
 public final class Play6Modules implements ProjectorModules {
@@ -99,13 +95,6 @@ public final class Play6Modules implements ProjectorModules {
     private static final String K_SPEAKER_DONE = "spk_init";
     /** STREAM_MUSIC index of 100, see fixSpeakerVolumeOnce. */
     private static final int SPEAKER_INIT_INDEX = 8;
-    /** Lumen Setup's one activity: HOME priority 10, no SETUP_WIZARD category, disabled by itself at its end. */
-    private static final ComponentName LUMEN_SETUP =
-            new ComponentName("org.lumen.setup", "org.lumen.setup.SetupActivity");
-    /** Disabled components too, and direct-boot aware or not, so a locked user's lookup still finds it. */
-    private static final int MATCH_ANY = PackageManager.MATCH_DISABLED_COMPONENTS
-            | PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
-            | PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_DIRECT_BOOT_UNAWARE;
 
     // p6-hal thread state
     private long waitSince = -1;
@@ -125,7 +114,7 @@ public final class Play6Modules implements ProjectorModules {
         Hal.init(app);
         CommonSteps.menuKeys(app).run();
         // wiped data: the setup flags are Lumen Setup's; only without a setup app are they set here
-        Hal.worker().post(() -> ModuleStep.run("provisioning", () -> provisionIfNoSetup(app)));
+        Hal.worker().post(() -> ModuleStep.run("provisioning", () -> FirstSetupRescue.withoutWizard(app)));
         // the power key, the sleep timer, the wake curtain and the display
         Ui.main().post(() -> Play6Sleep.install(app));
         // the idle time is ours, so it needs no vendor; the light waits for the connection
@@ -137,6 +126,9 @@ public final class Play6Modules implements ProjectorModules {
         ModuleStep.run("About", XgimiSystemPage::install);
         CommonSteps.lumenCore(app).run();
     }
+
+    /** The power key and the microphone key are set up in {@link #processStart}. */
+    @Override public boolean keysBeforeParts() { return true; }
 
     @Override public void whenReady(App app, Runnable start) { Hal.worker().post(() -> gateTick(app, start)); }
 
@@ -218,7 +210,11 @@ public final class Play6Modules implements ProjectorModules {
             Hal.addConnectedListener(CecVendorWake::again);
         }));
         s.add(ModuleStep.of("CecPolicy", () -> CecPolicy.install(app, why -> LampStandby.exitForCec(app, why))));
-        // no Picture on all inputs here: the page is off on the Play 6 (menu.json)
+        // the picture values of every input: a stable signal or a picture mode event lets the input on screen take what a copy left for it
+        s.add(ModuleStep.of("ProjectorMenu.installInputs", () -> {
+            ProjectorMenu.installInputs(app);
+            TvEvents.add(ProjectorMenu::onTvEvent);
+        }));
         // connected hooks: the vendor's TV events, then the stock AI picture quality (scene 16 over AI)
         s.add(ModuleStep.of("GmpfTvEvents", GmpfTvEvents::install));
         s.add(ModuleStep.of("menu values", () -> Hal.addConnectedListener(ProjectorMenu::moved)));      // an open page has those of the vendor before
@@ -231,8 +227,6 @@ public final class Play6Modules implements ProjectorModules {
             RemotePairing.install(app, new ProjectorRemoteHost());
             SetupBridgeProvider.remoteStarted();
         })));
-        // flags still 0, Lumen Setup enabled, HOME resolves elsewhere: an interrupted finish, the Setup goes on
-        s.add(ModuleStep.of("setup hand-off", () -> resumeSetupIfNotHome(app)));
         s.add(ModuleStep.of("device name", () -> fixDeviceNameOnce(app)));
         s.add(ModuleStep.of("stock names", () -> fixStockNamesOnce(app)));
         s.add(ModuleStep.of("speaker volume", () -> fixSpeakerVolumeOnce(app)));
@@ -262,98 +256,6 @@ public final class Play6Modules implements ProjectorModules {
     /** The device-protected prefs {@link #PREFS}. */
     public static SharedPreferences prefs(Context app) {
         return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
-
-    /**
-     * The setup flags of wiped data. Lumen Setup (org.lumen.setup)
-     * is the first-run flow of this image; it has no SETUP_WIZARD category (a plain HOME activity, priority
-     * 10) and sets the three flags itself at its end, then disables its activity. While its activity is
-     * installed and enabled the flags are left to it. Otherwise (an image without it, or the activity
-     * disabled by hand with the flags still 0) and with no SETUP_WIZARD activity either (the LineageOS
-     * wizard and TvProvision are removed), nothing would mark the device and the user as set up, and the
-     * framework keeps HOME and the remote's app keys blocked: then the three flags a finished setup sets
-     * are set here. It never clears a flag.
-     */
-    private static void provisionIfNoSetup(Context app) {
-        ContentResolver cr = app.getContentResolver();
-        boolean device = Settings.Global.getInt(cr, Settings.Global.DEVICE_PROVISIONED, 0) == 1;
-        boolean user = Settings.Secure.getInt(cr, "user_setup_complete", 0) == 1;
-        boolean tv = Settings.Secure.getInt(cr, "tv_user_setup_complete", 0) == 1;
-        if (device && user && tv) return;
-        if (componentEnabled(app, LUMEN_SETUP)) {
-            Log.i(TAG, "provisioning: Lumen Setup is installed and enabled, left to it (device " + device
-                    + ", user " + user + ", tv " + tv + ")");
-            return;
-        }
-        Intent setup = new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.SETUP_WIZARD");
-        // enabled ones only, direct-boot aware or not (the user may still be locked here)
-        if (!app.getPackageManager().queryIntentActivities(setup,
-                PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_DIRECT_BOOT_UNAWARE).isEmpty()) {
-            Log.i(TAG, "provisioning: a setup app is installed, left to it");
-            return;
-        }
-        if (!device) Settings.Global.putInt(cr, Settings.Global.DEVICE_PROVISIONED, 1);
-        if (!user) Settings.Secure.putInt(cr, "user_setup_complete", 1);
-        if (!tv) Settings.Secure.putInt(cr, "tv_user_setup_complete", 1);
-        Log.i(TAG, "provisioning: no setup app, marked set up (device " + device + ", user " + user + ", tv " + tv
-                + " before)");
-    }
-
-    /**
-     * The setup hand-off at the start gate, p6-hal, once per boot.
-     * Lumen Setup's finish saves the HOME role (set_launcher, its step 2) before it writes the three flags
-     * (step 3). A power cut or a crash between the two leaves the flags at 0 and the Setup enabled in state
-     * "finishing", while HOME may resolve to Lumen Home: then nothing starts the Setup, its headless re-finish
-     * never runs, and {@link #provisionIfNoSetup} leaves the flags to it, so Lumen Home would stay with the app
-     * keys, Source, the mic and HOME blocked. So when the flags are not all 1, the Setup's activity is enabled
-     * and the HOME intent does not resolve to it, the Setup is started here; its own re-entry rules decide
-     * (state finishing: the finish again, headless; otherwise its UI at the stored step). Nothing happens on
-     * a wiped first boot (HOME is the Setup) or once the flags are 1. The Z9X Setup and its Finisher are
-     * unchanged; this is the Play 6's net only.
-     */
-    private static void resumeSetupIfNotHome(Context app) {
-        ContentResolver cr = app.getContentResolver();
-        boolean device = Settings.Global.getInt(cr, Settings.Global.DEVICE_PROVISIONED, 0) == 1;
-        boolean user = Settings.Secure.getInt(cr, "user_setup_complete", 0) == 1;
-        boolean tv = Settings.Secure.getInt(cr, "tv_user_setup_complete", 0) == 1;
-        if (device && user && tv) return;
-        if (!componentEnabled(app, LUMEN_SETUP)) return;
-        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-        ResolveInfo ri = app.getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
-        ActivityInfo ai = ri == null ? null : ri.activityInfo;
-        if (ai != null && LUMEN_SETUP.getPackageName().equals(ai.packageName)) return;   // HOME starts it itself
-        String resolved = ai == null ? "nothing" : ai.packageName + "/" + ai.name;
-        Log.w(TAG, "setup hand-off: setup flags not all set (device " + device + ", user " + user + ", tv " + tv
-                + "), Lumen Setup enabled, HOME resolves to " + resolved + ": starting Lumen Setup");
-        Ui.main().post(() -> {
-            try {
-                app.startActivity(new Intent(Intent.ACTION_MAIN).setComponent(LUMEN_SETUP)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (Throwable t) {
-                Log.w(TAG, "setup hand-off: start Lumen Setup: " + t);    // disabled meanwhile: its finish ran
-            }
-        });
-    }
-
-    /**
-     * Effective enabled state of an activity: an explicit setting wins, DEFAULT means the manifest value and
-     * the application's; false when it is not installed. A Play 6 copy of the package-private
-     * LauncherSwitcher.componentEnabled (shared file, not edited for one device), plus the two direct-boot
-     * match flags: this runs at process start, possibly before the user is unlocked, and a locked user's
-     * lookup would otherwise not find an activity that is not direct-boot aware (Lumen Setup's is not), which
-     * would read as "not installed" and set the flags under the Setup.
-     */
-    private static boolean componentEnabled(Context app, ComponentName cn) {
-        PackageManager pm = app.getPackageManager();
-        try {
-            int st = pm.getComponentEnabledSetting(cn);
-            if (st == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return true;
-            if (st != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) return false;
-            ActivityInfo ai = pm.getActivityInfo(cn, MATCH_ANY);
-            return ai.enabled && ai.applicationInfo != null && ai.applicationInfo.enabled;
-        } catch (Throwable t) {
-            return false;                                   // not installed
-        }
     }
 
     /**

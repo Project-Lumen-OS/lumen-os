@@ -9,6 +9,7 @@ import android.util.Log;
 
 import org.lumen.privacy.NoContact;
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.system.FirstSetup;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -18,13 +19,12 @@ import java.util.List;
  * Automatic reports: looks at the DropBox entries written since the last look (IncidentScan), at the boot reason of
  * this start and at an unexpected stop of the last start (AliveWatch), and queues ONE report for the incidents
  * AutoPolicy lets through. The first look after an install only remembers the time: old history is never sent. An
- * unexpected stop goes in also when the clock went back (a power cut can reset it). Worker thread (ReportService).
+ * unexpected stop goes in also when the clock went back (a power cut can reset it). A pulled plug is no incident (StartEnd). Worker thread (ReportService).
  */
 final class AutoReports {
     private static final String TAG = ReportConfig.TAG;
-    /** SYSTEM_LAST_KMSG ends with the panic: read all of it (the entry itself is capped by DropBox). */
-    private static final int KMSG_CHARS = 256 * 1024;
-    private static final int HEADER_CHARS = 4096;
+    /** All of an entry (DropBox caps it): the last kernel log ends with the panic, a freeze with its stacks, a crash with the start of the program. */
+    private static final int WHOLE_CHARS = 256 * 1024;
     private static final int SCAN_PER_TAG = 200;
 
     private static final ReportDraft.Progress SILENT = new ReportDraft.Progress() {
@@ -44,7 +44,7 @@ final class AutoReports {
         int boot = bootCount(c);
         // taken on every scan, also while not allowed: turning the switch on later never sends it
         Incident stop = AliveWatch.takeStop(c);
-        boolean allowed = AutoPolicy.allowed(ReportConfig.enabled(), StatisticsConsent.on(c), ReportPrefs.setupDone(c),
+        boolean allowed = AutoPolicy.allowed(ReportConfig.enabled(), StatisticsConsent.on(c), FirstSetup.done(c),
                 NoContact.on(c));
         List<Incident> found = AutoPolicy.dropBoxScan(allowed, since, now) ? find(c, since, now, boot) : new ArrayList<>();
         if (AutoPolicy.withStop(allowed, stop)) found.add(stop);
@@ -58,7 +58,7 @@ final class AutoReports {
             deleteDir(dir);
             if (!dir.mkdirs()) throw new java.io.IOException("no dir " + dir);
             ReportKind kind = pick.get(0).kind;
-            File zip = new ReportCollector(c, dir, SILENT, kind, pick).collect();
+            File zip = new ReportCollector(c, dir, SILENT, kind, pick, "").collect();
             ReportSender.enqueue(c, zip, kind);
             ReportPrefs.setAutoLog(c, AutoPolicy.record(ReportPrefs.autoLog(c), pick, now));
             Log.i(TAG, "automatic " + kind.wire + " report queued for " + pick);
@@ -83,7 +83,7 @@ final class AutoReports {
                         if (e == null) break;
                         try {
                             t = e.getTimeMillis();
-                            String text = e.getText("SYSTEM_LAST_KMSG".equals(tag) ? KMSG_CHARS : HEADER_CHARS);
+                            String text = e.getText(WHOLE_CHARS);
                             Incident i = IncidentScan.of(tag, t, text, since, now);
                             if (i != null) out.add(i);
                         } finally {

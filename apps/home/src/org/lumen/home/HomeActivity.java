@@ -17,6 +17,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.FrameLayout;
 
 import org.lumen.home.data.Card;
@@ -295,7 +296,7 @@ public class HomeActivity extends Activity {
     // ------------------------------------------------------------------ putting it together
 
     private void build(FirstFrame start) {
-        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.BG));
+        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.P.bg));
         mPage = layer();
         mCorner = new StatusView(this);
         mBigClock = new CalmView(this);
@@ -369,10 +370,8 @@ public class HomeActivity extends Activity {
 
     /** Full screen: no system bars over Home. */
     private void hideSystemBars() {
-        try {
-            getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());
-        } catch (Throwable ignored) {
-        }
+        WindowInsetsController bars = getWindow().getInsetsController();
+        if (bars != null) bars.hide(WindowInsets.Type.systemBars());
     }
 
     // ------------------------------------------------------------------ showing data
@@ -429,7 +428,7 @@ public class HomeActivity extends Activity {
     private void restyle(Palette p) {
         if (p == Theme.P) return;
         Theme.apply(p);
-        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.BG));
+        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.P.bg));
         mHero.restyle();
         mCorner.restyle();
         mBigClock.restyle();

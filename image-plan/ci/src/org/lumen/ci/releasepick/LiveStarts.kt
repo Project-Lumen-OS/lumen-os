@@ -13,10 +13,8 @@ import org.lumen.imageplan.Registry
 import org.lumen.imageplan.atRow
 import org.lumen.imageplan.imageanswers.RecordVersion
 import org.lumen.models.Decision
+import org.lumen.models.InstallFlow
 import org.lumen.models.ReleaseVersion
-
-/** A projector with two slots can try Lumen OS and start its stock again. One with a single slot has no trial. */
-internal val Profile.hasTrial get() = capabilities.slots != "single"
 
 /** Who says that a stock may be started with Lumen Live. There are these two forms and no other one, so that a word alone opens nothing. */
 internal sealed interface StartSource {
@@ -62,6 +60,8 @@ class LiveStarts private constructor(private val sources: Map<ModelStock, StartS
     companion object {
         private const val TABLE = "live-starts.tsv"
         internal const val HEAD = "model\tstock\tsource"
+        /** Said by the model itself. How many slots it has decides nothing here: a trial lies in /data and needs no second one, only the installation for good does. */
+        private val CLOSED = InstallFlow.NONE.word
 
         /** The table of the module that has this registry.toml. */
         fun load(registryFile: Path, registry: Registry): LiveStarts = parse(Files.readString(registryFile.resolveSibling("ci/$TABLE")), registry)
@@ -88,7 +88,7 @@ class LiveStarts private constructor(private val sources: Map<ModelStock, StartS
         private fun never(profile: Profile): String? = when (profile.decision) {
             Decision.HOLD -> "the model is on hold"
             Decision.NEVER_PUBLISHED -> "the model is never published"
-            Decision.OPEN, Decision.LIVE_ONLY, Decision.OUTSIDE_WAVE -> if (profile.hasTrial) null else "a projector with a single slot has no Lumen Live"
+            Decision.OPEN, Decision.LIVE_ONLY, Decision.OUTSIDE_WAVE -> if (profile.routes.flow != CLOSED) null else "no way onto this projector is open, install_flow in its model.toml is $CLOSED"
         }
     }
 }

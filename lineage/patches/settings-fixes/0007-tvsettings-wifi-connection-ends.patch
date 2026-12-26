@@ -1,0 +1,107 @@
+Lumen OS: connecting to a Wi-Fi network ends with a page and not with a crash of Settings.
+
+* ConnectState reported RESULT_UNKNOWN_ERROR for a network that could not be saved, for one that is gone and for no
+  address by DHCP. No activity has a transition for it, so StateMachine threw (IllegalArgumentException, Invalid
+  transition 11, 2 reports). It is RESULT_FAILURE with the reason UNKNOWN now: the page "Couldn't connect" with another
+  try. The answer to save comes on a thread of WifiManager and goes to the main thread first.
+* WifiConnectionActivity gets its network through a binder of its own process. When Android opens it again after that
+  process has died, the binder is a proxy (ClassCastException, 2 reports). DataBinder gives null for it, and the screen
+  closes, without the pages of its last state.
+
+Every model.
+
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/connectivity/WifiConnectionActivity.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/connectivity/WifiConnectionActivity.java
+@@ -83,7 +83,16 @@
+ 
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
+-        super.onCreate(savedInstanceState);
++        // Lumen OS: Android opens this screen again after the process has died, and the network that it was opened for
++        // died with it. Then there is nothing to connect to: close, and bring no page of the old screen back.
++        final Bundle extras = getIntent().getExtras();
++        final WifiEntry wifiEntry =
++                extras == null ? null : DataBinder.getData(extras.getBinder(EXTRA_WIFI_ENTRY));
++        super.onCreate(wifiEntry == null ? null : savedInstanceState);
++        if (wifiEntry == null) {
++            finish();
++            return;
++        }
+         NetworkChangeStateManager.getInstance().setIsNetworkStateKnown(false);
+         final UserManager userManager = UserManager.get(this);
+         if (userManager.hasUserRestriction(UserManager.DISALLOW_CONFIG_WIFI)) {
+@@ -166,9 +175,6 @@
+                 mFinishState
+         );
+ 
+-        WifiEntry wifiEntry = DataBinder.getData(
+-                getIntent().getExtras().getBinder(EXTRA_WIFI_ENTRY));
+-
+         AdvancedWifiOptionsFlow.createFlow(
+                 this, false, true, null,
+                 mOptionsOrConnectState, mConnectState, AdvancedWifiOptionsFlow.START_DEFAULT_PAGE);
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/connectivity/setup/ConnectState.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/connectivity/setup/ConnectState.java
+@@ -264,7 +264,7 @@
+                 }
+ 
+                 if (configuration == null) {
+-                    notifyListener(StateMachine.RESULT_UNKNOWN_ERROR);
++                    notifyUnknownError();
+                     return;
+                 }
+ 
+@@ -291,9 +291,6 @@
+                         mUserChoiceInfo.setConnectionFailedStatus(
+                                 UserChoiceInfo.ConnectionFailedStatus.REJECTED);
+                         break;
+-                    case WifiConfiguration.NetworkSelectionStatus.DISABLED_DHCP_FAILURE:
+-                        notifyListener(StateMachine.RESULT_UNKNOWN_ERROR);
+-                        break;
+                     default:
+                         mUserChoiceInfo.setConnectionFailedStatus(
+                                 UserChoiceInfo.ConnectionFailedStatus.UNKNOWN);
+@@ -316,7 +313,8 @@
+ 
+                 @Override
+                 public void onFailure(int status) {
+-                    notifyListener(StateMachine.RESULT_UNKNOWN_ERROR);
++                    // this comes on a thread of WifiManager
++                    mHandler.post(() -> notifyUnknownError());
+                 }
+             });
+         }
+@@ -326,6 +324,16 @@
+             WifiEntry wifiEntry = mUserChoiceInfo.getWifiEntry();
+             return wifiEntry == null || wifiEntry.getWifiConfiguration() == null
+                     || !TextUtils.isEmpty(mUserChoiceInfo.getPageSummary(UserChoiceInfo.PASSWORD));
++        }
++
++        /**
++         * Lumen OS: a failure without a known reason. No activity has a way on from RESULT_UNKNOWN_ERROR, the state
++         * machine threw at it. RESULT_FAILURE opens the page that says so and offers another try.
++         */
++        private void notifyUnknownError() {
++            mUserChoiceInfo.setConnectionFailedStatus(
++                    UserChoiceInfo.ConnectionFailedStatus.UNKNOWN);
++            notifyListener(StateMachine.RESULT_FAILURE);
+         }
+ 
+         private void notifyListener(int result) {
+--- a/packages/apps/TvSettings/SettingsAPI/java/com/android/tv/settings/library/util/DataBinder.java
++++ b/packages/apps/TvSettings/SettingsAPI/java/com/android/tv/settings/library/util/DataBinder.java
+@@ -14,9 +14,13 @@
+         return new DataBinder<>(data);
+     }
+ 
++    /**
++     * Lumen OS: null if the binder is not of this process: the intent of a screen that Android opens again after the
++     * process has died.
++     */
+     @SuppressWarnings("unchecked")
+     public static <T> T getData(IBinder binder) {
+-        return  ((DataBinder<T>) binder).data;
++        return binder instanceof DataBinder ? ((DataBinder<T>) binder).data : null;
+     }
+ 
+     private DataBinder(T data) {

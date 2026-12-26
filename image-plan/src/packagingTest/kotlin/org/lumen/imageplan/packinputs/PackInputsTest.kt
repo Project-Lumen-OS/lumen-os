@@ -87,6 +87,7 @@ private const val CONF = "etc/neutral.conf"
 private const val KEYBOARD = "product/app/LeanbackIME"
 private const val BASE = "neutral"
 private const val RELEASED = "1.0.10-beta4"
+private const val TRIED = "1.0.10-beta5-trial1"
 private val documents = listOf("sources.tsv", "inventory.tsv", "origin.tsv", "capabilities.tsv")
 /** Two values of security.capability as they are stored, with the permitted sets 0x400 and 0xc0. */
 private const val NET = "0100000200040000000000000000000000000000"
@@ -509,6 +510,13 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         coded(desk().also { codes(it, higher) }, 112)
         refusedCode("113 went out with neutral-1") { coded(released(published = higher), 112) }
         refusedCode("apps.tsv has Miracast as org.lumen.miracast with the version code 112") { coded(desk(), 1) }
+        // A trial is installed over a release, so it needs a number and the codes of the packages. It can differ from the review, and neither it nor its answer looks like a release.
+        fun tried(published: String = "Miracast\t*\torg.lumen.miracast\t112\t1.0.12\tneutral-1\timage\t-", change: Desk.() -> Unit = {}) = desk(order = { version = TRIED; commit = COMMIT }).also { codes(it, published); it.change() }
+        val trial = tried { review("delta", digest("another")) }.also(::stage).let(::said)
+        check(trial.any { it.take(2) == listOf("layer-version", TRIED) } && trial.any { it.take(2) == listOf("review", "other") } && trial.none { it[0] in listOf("release-candidate", "layer-source-commit") }) { "$trial" }
+        refused(RELEASE, "a base of your own", tried()) { it.own = it.root }
+        refused(RELEASE, "1.0.10-beta50 has no code", tried()) { it.version = "1.0.10-beta50-trial1" }
+        refusedCode("113 went out with neutral-1") { coded(tried(higher), 112) }
         // matrixStage works out the same tree, or refuses it with the same words. It brings a registry that it has read before.
         check(matrixAnswer(released()) == listOf(TITAN) to emptyList<String>())
         matrixAnswer(released("1.0.10-beta5 10-NEUTRAL")).let { (made, problems) -> check(made.isEmpty() && problems.single().startsWith("RELEASE\t$TITAN\t") && "has no entry for this version" in problems.single()) { "$made $problems" } }

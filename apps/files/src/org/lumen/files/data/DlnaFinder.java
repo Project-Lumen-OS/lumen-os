@@ -3,6 +3,7 @@ package org.lumen.files.data;
 
 import android.content.Context;
 import android.net.wifi.WifiManager;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.files.model.Upnp;
@@ -36,10 +37,10 @@ public final class DlnaFinder {
             s.setSoTimeout(300);
             byte[] q = Upnp.search().getBytes(StandardCharsets.US_ASCII);
             InetAddress group = InetAddress.getByName(Upnp.GROUP);
-            long end = System.currentTimeMillis() + ms;
+            long end = SystemClock.elapsedRealtime() + ms;
             for (int i = 0; i < 2; i++) s.send(new DatagramPacket(q, q.length, group, Upnp.PORT));
             byte[] buf = new byte[4096];
-            while (System.currentTimeMillis() < end) {
+            while (SystemClock.elapsedRealtime() < end) {
                 DatagramPacket p = new DatagramPacket(buf, buf.length);
                 try {
                     s.receive(p);

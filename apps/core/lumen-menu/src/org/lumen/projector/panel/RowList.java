@@ -6,18 +6,27 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
+import org.lumen.projector.ui.ListChanges;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Ui;
 
 import java.util.List;
 import java.util.WeakHashMap;
 
-/** The rows of a page in a list, in the popup and in All settings: one frame per row object, so a refresh keeps each row's focus and switch state. */
+/**
+ * The rows of a page in {@code list}, in the popup and in All settings: one frame per row object, so a refresh keeps each row's focus and switch
+ * state. Nobody else puts something into the list or takes it out.
+ */
 final class RowList {
     private final WeakHashMap<View, MenuRowFrame> map = new WeakHashMap<>();
+    private final LinearLayout list;
     private final MenuRowFrame.Look look;
+    private final ListChanges changes = new ListChanges();
 
-    RowList(MenuRowFrame.Look look) { this.look = look; }
+    RowList(LinearLayout list, MenuRowFrame.Look look) {
+        this.list = list;
+        this.look = look;
+    }
 
     MenuRowFrame of(Context c, View row) {
         MenuRowFrame f = map.get(row);
@@ -31,10 +40,15 @@ final class RowList {
     }
 
     /**
-     * Fills {@code list} with the frames of {@code rows}; a link row right after a radio list gets a divider, and so
+     * Fills the list with the frames of {@code rows}; a link row right after a radio list gets a divider, and so
      * does a line header (the stock line between two groups).
      */
-    void fill(Context c, LinearLayout list, List<View> rows) {
+    void fill(List<View> rows) { changes.run(() -> put(rows)); }
+
+    void clear() { changes.run(list::removeAllViews); }
+
+    private void put(List<View> rows) {
+        Context c = list.getContext();
         list.removeAllViews();
         int prev = -1;
         for (View v : rows) {

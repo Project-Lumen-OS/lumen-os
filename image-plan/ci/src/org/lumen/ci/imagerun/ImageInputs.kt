@@ -13,6 +13,7 @@ import org.lumen.ci.pool.TrustPool
 import org.lumen.ci.releasepick.codeOf
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.Target
+import org.lumen.models.TrialVersion
 
 /** Stands for a value that the recipe of an image gives, or that is known only when the image is made. */
 internal const val LATER = "-"
@@ -33,8 +34,8 @@ internal abstract class ImageInputs(private val env: Map<String, String>) {
     abstract val releasesFile: Path?
     protected open val poolFile: Path? = null
 
-    /** The same inputs, asked for an image of this [kind]. */
-    open fun of(kind: Kind): ImageInputs = this
+    /** The same inputs, asked for an image of this [kind], for a trial the one with this number. */
+    open fun of(kind: Kind, trial: Int = 1): ImageInputs = this
     /** The version that an image of [model] has inside. */
     abstract fun version(model: String): String
     /** What an image is made of beside the sources. The plan holds it, so no computer makes an image of something else. */
@@ -116,7 +117,7 @@ internal abstract class ImageInputs(private val env: Map<String, String>) {
  * The checkout is the input. Records, reviews and the layer are in the repository, `fetchInputs` brings what Git cannot hold and `apps` makes the
  * packages, so the revision of the plan says all of it. Only the known releases come from elsewhere: known.sh asks GitHub and names the file in LUMEN_KNOWN_RELEASES.
  */
-internal class CheckoutInputs(private val env: Map<String, String>, private val registry: Registry, private val recipes: Map<String, Recipe>, private val kind: Kind = Kind.CHECK) : ImageInputs(env) {
+internal class CheckoutInputs(private val env: Map<String, String>, private val registry: Registry, private val recipes: Map<String, Recipe>, private val kind: Kind = Kind.CHECK, private val trial: Int = 1) : ImageInputs(env) {
     override val rehearsal = given("LUMEN_IMAGE_REHEARSAL") != null
     init { need(!rehearsal || "GITHUB_ACTIONS" !in env, "inputs of a rehearsal in GitHub Actions") }
 
@@ -124,8 +125,16 @@ internal class CheckoutInputs(private val env: Map<String, String>, private val 
         registry.profiles.keys.filter { it in recipes }.associateWith { id -> recipes.getValue(id).let { ModelFacts(it.base, LATER, LATER, it.uuid ?: LATER, LATER) } }
     }
     override val releasesFile: Path? get() = given("LUMEN_KNOWN_RELEASES")?.let(Path::of)?.takeIf { Files.exists(it, NOFOLLOW_LINKS) }
-    override fun of(kind: Kind) = CheckoutInputs(env, registry, recipes, kind)
+    override fun of(kind: Kind, trial: Int) = CheckoutInputs(env, registry, recipes, kind, trial)
+    private val known by lazy { releases(registry, kind) }
 
-    /** A check has the version of no release. A release has the newest one that the owner has allowed in registry.toml. */
-    override fun version(model: String): String = if (kind == Kind.CHECK) LOCAL else registry.model(model).candidates.lastOrNull()?.version ?: LOCAL
+    /** A check has the version of no release. A release has the newest one that the owner has allowed in registry.toml, and a trial tries the one that comes next. */
+    override fun version(model: String): String = registry.model(model).let { profile ->
+        val allowed = profile.candidates.lastOrNull()?.version
+        when (kind) {
+            Kind.CHECK -> LOCAL
+            Kind.TRIAL -> "${TrialVersion(triedVersion(known, profile, allowed), trial)}"
+            Kind.BETA, Kind.STABLE -> allowed ?: LOCAL
+        }
+    }
 }

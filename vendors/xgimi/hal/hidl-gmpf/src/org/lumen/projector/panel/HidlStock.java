@@ -30,7 +30,8 @@ final class HidlStock implements GmpfStock {
             FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_MODE,
             FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_AI_CONTRAST,
             FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER,
-            FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE, FeatureId.PICTURE_DV_SCREEN_GAIN, FeatureId.PICTURE_PRO, FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2,
+            FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE, FeatureId.PICTURE_DV_SCREEN_GAIN, FeatureId.PICTURE_HDR,
+            FeatureId.PICTURE_HDR_SCREEN_SIZE, FeatureId.PICTURE_HDR_SCREEN_GAIN, FeatureId.PICTURE_PRO, FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2,
             FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN, FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET,
             FeatureId.PICTURE_WB2_GREEN_OFFSET, FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB11, FeatureId.PICTURE_WB11_LEVEL,
             FeatureId.PICTURE_WB11_RED, FeatureId.PICTURE_WB11_GREEN, FeatureId.PICTURE_WB11_BLUE, FeatureId.PICTURE_GAMUT,
@@ -48,7 +49,9 @@ final class HidlStock implements GmpfStock {
             FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC,
             FeatureId.LAMP_OFF, FeatureId.POWER_ON_AC,
             FeatureId.SETTINGS_DIAGNOSTICS,
-            FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_HIGH_ALTITUDE));
+            FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_HIGH_ALTITUDE,
+            FeatureId.SETTINGS_SERIAL, FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP, FeatureId.SERIAL_ID_NUMBER, FeatureId.SERIAL_ACK_GROUP,
+            FeatureId.SERIAL_ACK_ALL, FeatureId.SERIAL_MASTER));
 
     private static final GmpfTables.Table SPEEDS = new GmpfTables.Table(FeatureId.GAME_SPEED,
             "basic", 0, "basic_hfr", 1, "top_speed", 3, "top_speed_hfr", 2);
@@ -82,8 +85,6 @@ final class HidlStock implements GmpfStock {
 
     @Override public boolean tellsSound() { return true; }
 
-    @Override public String footer() { return "power_sleep_summary"; }
-
     @Override public Note gamePage(Snapshot in) { return in == null ? null : note(PanelRules.gamePage(values(in)), true); }
 
     @Override public Note refusal(FeatureId f, String value, Snapshot in) {
@@ -100,7 +101,6 @@ final class HidlStock implements GmpfStock {
             case GAME_SPEED: return gamePage(in);
             case KEYSTONE_REALTIME:
             case KEYSTONE_ON_MOVE: return note(PanelRules.realtimeKeystone(values(in)), false);
-            case KEYSTONE_ROTATION: return note(PanelRules.keystone(values(in)), false);
             default: return page(f, in);
         }
     }

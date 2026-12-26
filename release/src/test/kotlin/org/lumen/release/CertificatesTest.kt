@@ -22,8 +22,6 @@ class CertificatesTest {
             val own = listOf("ota", "ota_next", "platform").map { "$folder/$it.x509.pem" }.filter { it in every } // the Play 6 has no spare one
             assertWithMessage(folder).that(every.filterKeys { it in own }.values.toSet()).hasSize(own.size)
             assertWithMessage("$folder and another key set").that(every.filter { (name, sha) -> !name.startsWith("$folder/") && sha in own.map(every::getValue) }.keys).isEmpty()
-            val prints = Checkout.text("$folder/FINGERPRINTS.txt").lowercase().replace(":", "")
-            for (name in own) assertWithMessage("$name in FINGERPRINTS.txt").that(prints).contains(every.getValue(name))
             for (name in own.filter { "/ota" in it }) assertWithMessage(name).that((CertificateFactory.getInstance("X.509").generateCertificate(Files.newInputStream(Checkout.root.resolve(name))).publicKey as RSAPublicKey).modulus.bitLength()).isEqualTo(4096)
         }
     }

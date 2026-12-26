@@ -2,9 +2,9 @@
 package org.lumen.projector.parts.pantilt;
 
 /**
- * The RS30 Ultra Max's screen displacement page with its pan-tilt head (stock newsettings move_only:
- * keystone/view/zoommove/onlymove/OnlyDisplacementView over displacement/PtzViewModel): one method per vendor call,
- * the order is PanTiltMove's. Gmpf sends them only where ModelMenu names zoom.move.
+ * The screen displacement page (stock newsettings move_only: keystone/view/zoommove/onlymove/OnlyDisplacementView over
+ * displacement/PtzViewModel) and the pan-tilt head of the RS30: one method per vendor call, the order is PanTiltMove's.
+ * Gmpf sends them only where ModelMenu names zoom.move, and those of the head only on a model that has one.
  */
 public interface PanTiltHal {
     /** DisplayManager 72 translationKst directions (PtzViewModel.onKey: DPAD up 1, down 2, left 3, right 4). */

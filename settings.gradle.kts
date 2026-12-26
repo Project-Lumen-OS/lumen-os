@@ -34,7 +34,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "lumen-os"
 
-require(JavaVersion.current() == JavaVersion.VERSION_21) { "Lumen OS is built with JDK 21, and Gradle runs on ${JavaVersion.current()}. Set JAVA_HOME to a JDK 21." }
+require(JavaVersion.current() == JavaVersion.VERSION_21) { "Lumen OS is built with JDK 21, and Gradle runs on ${JavaVersion.current()}. gradle/gradle-daemon-jvm.properties says which one it takes." }
 
 // The images: registry, recipes, packages and every step from a base to a system image (image-plan/README.md). Its task
 // types are compiled before the scripts that register them. Gradle empties the output folders of a build that it sees for the

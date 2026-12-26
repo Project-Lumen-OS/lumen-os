@@ -290,7 +290,7 @@ public final class LampStandbyTest {
     }
 
     @Test public void theLightGoesOffBeforeTheDeepSleep() {
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         sleepsLeft(15);
         AndroidCalls.calls();
         AndroidCalls.began();
@@ -300,7 +300,7 @@ public final class LampStandbyTest {
     }
 
     @Test public void theLastDeepSleepOfABootIsAPowerOff() {
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         for (Runnable way : new Runnable[] {() -> new Play6Sleep().sleep(app, "power key"), () -> Play6Sleep.onScreenOff(app)}) {
             start();
             sleepsLeft(1);

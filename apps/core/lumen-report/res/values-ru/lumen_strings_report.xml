@@ -41,4 +41,7 @@
     <string name="lumen_report_code">Код отчёта</string>
     <string name="lumen_report_inc_starts">Журналы последних 5 запусков. Отчет весит до 25 МБ.</string>
     <string name="lumen_report_err_no_contact">Включено «Без связи с серверами Lumen»: на наши серверы ничего не отправляется. Чтобы отправить отчёт, выключите его в настройках.</string>
+    <string name="lumen_report_note">Что случилось?</string>
+    <string name="lumen_report_note_sub">Одна строка своими словами, необязательно</string>
+    <string name="lumen_report_note_ask">Текст войдёт в отчёт. Не пишите в нём имена и пароли.</string>
 </resources>

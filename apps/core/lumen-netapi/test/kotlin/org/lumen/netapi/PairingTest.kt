@@ -39,6 +39,12 @@ class PairingTest {
         assertThat(store.m[Pairing.KEY_CLIENTS]).contains(Pairing.hash(got.token))
     }
 
+    /** The clock of the lock counts from the start of the projector, the client is kept with the day of its pairing. */
+    @Test fun aClientIsKeptWithItsDate() {
+        pairing.pair(pairing.pin(), "phone")
+        assertThat(store.m.getValue(Pairing.KEY_CLIENTS).split("\t")[2].toLong()).isGreaterThan(1_700_000_000_000L)
+    }
+
     @Test fun codeChangesAfterAPairing() {
         val first = pairing.pin()
         pairing.pair(first, "a")

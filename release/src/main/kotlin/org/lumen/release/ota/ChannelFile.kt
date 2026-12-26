@@ -16,13 +16,14 @@ import org.lumen.release.publicAddress
  * What a channel offers, the file that installed systems and Lumen OS Live ask for. The updater of every projector reads it, and one that has been out for a year reads the one of tomorrow, so
  * nothing here changes its name or its meaning. The signature over exactly these bytes comes from the computer with the keys.
  */
-class ChannelFile(private val rules: UpdateRules, private val image: UpdateImage, /** The day of the build in seconds, as the package says it. */ private val built: Long, private val news: Json.Table, private val now: Instant = Instant.now()) {
+class ChannelFile(private val rules: UpdateRules, private val image: UpdateImage, /** The day of the build in seconds, as the package says it. */ private val built: Long, private val news: Json.Table, private val now: Instant = Instant.now(),
+    /** The number by which an installed system finds it newer. In a release it is that of the image. */ private val offered: Int = image.code) {
     private val facts = rules.facts
 
-    init { need(image.version == facts.version) { "the image is ${image.version}, and the release ${facts.version}" } }
+    init { need(image.name == facts.name) { "the image is ${image.name}, and the release ${facts.name}" } }
 
     private fun head(channel: Channel, first: Int, codecs: List<String>) = Json.table(
-        "schema" to 1, "device" to facts.wire, "channel" to channel.name, "published_utc" to now.epochSecond, "version" to "${facts.version}", "version_code" to image.code, "build_utc" to built, "build_id" to image.build,
+        "schema" to 1, "device" to facts.wire, "channel" to channel.name, "published_utc" to now.epochSecond, "version" to facts.name, "version_code" to offered, "build_utc" to built, "build_id" to image.build,
         "requires" to Json.table("vendor_incremental" to rules.model.stocks, "min_version_code" to first, "blobs_set" to codecs))
 
     /** For the updater of an installed system: the package, which installs exactly the image. */

@@ -92,6 +92,9 @@
     <string name="skip_setup_title">هل تريد تخطي الإعداد؟</string>
     <string name="skip_setup_text">سيبدأ جهاز العرض بالإعدادات الافتراضية. يمكنك تغيير كل شيء لاحقًا من الإعدادات.</string>
     <string name="skip_setup_confirm">تخطي الإعداد</string>
+    <string name="finish_failed_title">لم يكتمل الإعداد</string>
+    <string name="finish_failed_home">تعذّر على جهاز العرض الانتقال إلى الشاشة الرئيسية التي اخترتها. إذا تابعت، فسيحاول مرة أخرى عند التشغيل التالي.</string>
+    <string name="finish_failed_end">تعذّر على جهاز العرض حفظ انتهاء الإعداد. إذا تابعت، فلن تعمل بعض أزرار جهاز التحكم، وسيُفتح الإعداد مرة أخرى عند التشغيل التالي.</string>
     <string name="tz_all">كل المناطق الزمنية</string>
     <string name="name_living_room">غرفة المعيشة</string>
     <string name="name_bedroom">غرفة النوم</string>

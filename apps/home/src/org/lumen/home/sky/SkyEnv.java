@@ -4,6 +4,7 @@ package org.lumen.home.sky;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.lumen.system.GeoIp;
 import org.lumen.home.weather.Weather;
@@ -37,7 +38,8 @@ public final class SkyEnv {
                     return true;
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (JSONException | RuntimeException e) {
+            // a stored place that cannot be read is none
         }
         return false;
     }

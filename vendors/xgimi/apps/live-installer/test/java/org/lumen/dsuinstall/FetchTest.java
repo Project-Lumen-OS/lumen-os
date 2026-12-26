@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.dsuinstall;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.lumen.dsuinstall.Installs.dir;
 
@@ -615,6 +616,26 @@ final class FetchTest {
     }
 
     /** google download refused: only https (plain http only to 127.0.0.1 in the tests) */
+    @Test
+    void theSpaceIsAskedForFirst() throws Exception {
+        Hub h = new Hub(SMALL);
+        java.util.function.ToLongFunction<File> disk = Fetch.free;
+        try {
+            Google.Zip z = zipOf(SMALL, h.url());
+            z.files.add(new Google.Entry("a".repeat(64), 100L << 20, "product/x"));
+            long need = SMALL.length + (228L << 20);
+            Fetch.free = d -> need - 1;
+            File d = dir();
+            assertThat(Fetch.get(z, d, null)).isEqualTo("space; needs 229 MiB, 228 MiB free");
+            assertWithMessage("asked the server").that(h.stableHits.get()).isEqualTo(0);
+            Fetch.free = x -> need;
+            assertThat(Fetch.get(z, d, null)).isNull();
+        } finally {
+            Fetch.free = disk;
+            h.stop();
+        }
+    }
+
     @Test
     void onlyASecureAddress() throws Exception {
         File d = dir();

@@ -103,7 +103,7 @@ final class RowBinder {
         RowLook l = look(f, st);
         if (form(f) == RowForm.SWITCH) return l.on == null ? null : menu.s(l.on ? R.string.lumen_on : R.string.lumen_off);
         if (f == FeatureId.SOUND_OUTPUT) return text.output(st);
-        if (f.kind != FeatureKind.CHOICE) return l.number != null ? signed(f, l.number) : l.value;
+        if (profile.kind(f) != FeatureKind.CHOICE) return l.number != null ? signed(f, l.number) : l.value;
         Binding b = binding(f);                                  // the user's step first, as the row shows it
         int i = b == null || b.steps == null || !b.steps.open() ? -1 : b.steps.row.getSelected();
         return i >= 0 && i < b.steps.tokens.size() ? text.option(f, b.steps.tokens.get(i), st) : text.now(f, st);
@@ -333,7 +333,7 @@ final class RowBinder {
             return r;
         }
         CardSliderRow r;
-        if (f.kind == FeatureKind.CHOICE) {
+        if (profile.kind(f) == FeatureKind.CHOICE) {
             List<String> tokens = profile.options(f);
             int[] range = menu.spec.sliderRange(f);
             r = new CardSliderRow(app, name, range[0], range[1], commit(step -> {
@@ -350,7 +350,7 @@ final class RowBinder {
             r = new CardSliderRow(app, name, range[0], range[1], slide(f), icon);
         }
         follow(null, f, r, st -> {
-            Integer at = f.kind == FeatureKind.CHOICE ? MenuSpec.sliderStep(profile.options(f), st == null ? null : st.get(f))
+            Integer at = profile.kind(f) == FeatureKind.CHOICE ? MenuSpec.sliderStep(profile.options(f), st == null ? null : st.get(f))
                     : st == null ? null : st.number(f);
             if (!busy(r)) r.setValue(at);
             r.setRowEnabled(at != null && !st.disabled(f));

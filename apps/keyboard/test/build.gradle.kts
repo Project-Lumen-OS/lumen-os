@@ -8,10 +8,4 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/keyboard/KeyGrid.java", "org/lumen/keyboard/KeyboardLanguage.java",
-    "org/lumen/keyboard/LanguagePolicy.java")
 tasks.test { lumen.readsTree(this, "apps/keyboard/res/values/dimens.xml", "apps/keyboard/res/xml") }
-
-val ui = lumen.core("lumen-ui")
-lumen.androidClasses(listOf(lumen.moduleDir, ui).map { it.resolve("src") }, "org/lumen/keyboard/LanguagesActivity.java")
-lumen.resourceNames("com.android.inputmethod.leanback", *listOf("drawable", "values/strings.xml", "values/strings_lumen.xml").map { lumen.moduleDir.resolve("res/$it") }.toTypedArray())

@@ -12,3 +12,15 @@ service lumen_gapps /system/bin/sh /system/etc/xgimi/lumen_gapps.sh
     seclabel u:r:su:s0
     oneshot
     disabled
+
+# Behind the start, as on every model with a Google add-on (release/ota/image/lumen_gapps_rights.sh): its default
+# permissions, which Android gives only once for a build, and the Google apps that a start without it leaves behind.
+on property:sys.boot_completed=1
+    start lumen_gapps_rights
+
+service lumen_gapps_rights /system/bin/sh /system/etc/lumen/lumen_gapps_rights.sh
+    user root
+    group root
+    seclabel u:r:su:s0
+    oneshot
+    disabled

@@ -28,8 +28,8 @@ public interface KeyActions {
     /** The eye protection covers the picture: the key is its own then, and true. */
     default boolean eyeKey(Context c, KeyEvent ev) { return false; }
 
-    /** The microphone key, down and up. */
-    void mic(Context c, KeyEvent ev, boolean beganAsleep, boolean setupDone);
+    /** The microphone key, down and up. No DOWN comes while the first setup runs. */
+    void mic(Context c, KeyEvent ev, boolean beganAsleep);
 
     /** The focus key, pressed shortly. */
     default void focusKey(Context c) { autofocus(c); }

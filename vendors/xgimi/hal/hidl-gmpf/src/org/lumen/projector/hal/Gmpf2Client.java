@@ -2,25 +2,41 @@
 package org.lumen.projector.hal;
 
 import static org.lumen.hal.gmpf.GmpfOp.DO_KEYSTONE_RATIO;
+import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_ALL_ACK_ENABLE;
+import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_ENABLE;
+import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_GROUP_ACK_ENABLE;
+import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_ID;
+import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_SERIES_HOST;
 import static org.lumen.hal.gmpf.GmpfOp.GET_CURRENT_ZOOM_LIMIT_STEP;
 import static org.lumen.hal.gmpf.GmpfOp.GET_HIGH_ALTITUDE_MODE;
 import static org.lumen.hal.gmpf.GmpfOp.GET_MOTION_ATTITUDE;
+import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_ALL_ACK_ENABLE;
+import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_CMD;
+import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_ENABLE;
+import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_GROUP_ACK_ENABLE;
+import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_ID;
+import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_SERIES_HOST;
 import static org.lumen.hal.gmpf.GmpfOp.SET_HIGH_ALTITUDE_MODE;
 import static org.lumen.hal.gmpf.GmpfOp.SET_KST_PREPARE;
 import static org.lumen.hal.gmpf.GmpfOp.SET_MOTION_A_CAL_ENABLE;
 
 import android.os.RemoteException;
 
+import org.lumen.hal.gmpf.GmpfOp;
+import org.lumen.xgimi.serial.SerialFlag;
+import org.lumen.xgimi.serial.SerialHal;
+import org.lumen.xgimi.serial.SerialId;
+
 /**
  * Gmpf2Client of the Z9X: the shared IGmpf2 client (Gmpf2Base) over the HIDL interface
  *   xgimi.hardware.gmpf@1.0::IGmpf2/default
  * a SEPARATE interface from IGmpf with its own codes (they overlap IGmpf numbers with another meaning: never mix
  * the two clients), and the calls of its own: the keystone ratio reset, the optical zoom limit position, setKstPrepare of
- * the manual keystone screen, the level angles and the high altitude mode. Registered by the same vendor service as IGmpf. Connection:
+ * the manual keystone screen, the level angles, the high altitude mode and the serial port of the T10. Registered by the same vendor service as IGmpf. Connection:
  * on first use (no death recipient); a failed transaction drops the binder so the next call reconnects. NOT here on
  * purpose: 76 cleanAllCalibrationData, 236 / 237 radar, 303 enableAiPq, 203..206 pan-tilt.
  */
-public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
+public final class Gmpf2Client extends Gmpf2Base<HidlCode> implements SerialHal {
     public static final String IGMPF2 = "xgimi.hardware.gmpf@1.0::IGmpf2";
 
     /** setKstPrepare type of the manual keystone screen (stock KeyStoneWind). */
@@ -90,5 +106,44 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
     public boolean setHighAltitude(boolean on) throws RemoteException {
         wire.ready();
         return wire.boolRetBool(key(SET_HIGH_ALTITUDE_MODE), on);
+    }
+
+    // ------------------------------------------------------------------ serial port
+    private boolean flag(GmpfOp op) throws RemoteException {
+        wire.ready();
+        return wire.retBool(key(op));
+    }
+
+    private boolean flagSet(GmpfOp op, boolean on) throws RemoteException {
+        wire.ready();
+        return wire.boolRetBool(key(op), on);
+    }
+
+    @Override public boolean serialOn() throws RemoteException { return flag(GET_CONSOLE_ENABLE); }
+
+    @Override public boolean serialOnSet(boolean on) throws RemoteException { return flagSet(SET_CONSOLE_ENABLE, on); }
+
+    @Override public String serialId() throws RemoteException {
+        wire.ready();
+        return wire.retString(key(GET_CONSOLE_ID));
+    }
+
+    @Override public boolean serialIdSet(String group, int number) throws RemoteException {
+        if (!SerialId.valid(group, number)) throw new IllegalArgumentException("console id " + group + "," + number);
+        wire.ready();
+        return wire.strI32RetBool(key(SET_CONSOLE_ID), group, number);
+    }
+
+    @Override public boolean serialFlag(SerialFlag f) throws RemoteException {
+        return flag(f == SerialFlag.ACK_GROUP ? GET_CONSOLE_GROUP_ACK_ENABLE : f == SerialFlag.ACK_ALL ? GET_CONSOLE_ALL_ACK_ENABLE : GET_CONSOLE_SERIES_HOST);
+    }
+
+    @Override public boolean serialFlagSet(SerialFlag f, boolean on) throws RemoteException {
+        return flagSet(f == SerialFlag.ACK_GROUP ? SET_CONSOLE_GROUP_ACK_ENABLE : f == SerialFlag.ACK_ALL ? SET_CONSOLE_ALL_ACK_ENABLE : SET_CONSOLE_SERIES_HOST, on);
+    }
+
+    @Override public boolean serialSync(int cmd, int value) throws RemoteException {
+        wire.ready();
+        return wire.i32I32RetBool(key(SET_CONSOLE_CMD), cmd, value);
     }
 }

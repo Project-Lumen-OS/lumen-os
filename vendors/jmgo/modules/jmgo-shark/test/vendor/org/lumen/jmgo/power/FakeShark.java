@@ -9,7 +9,9 @@ import org.lumen.jmgo.shark.SharkWire;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A recording shark and wake flag: every call as one line ("put 205 0", "get 205", "flag 0"), answers queued. The light currents are kept
@@ -20,6 +22,8 @@ public class FakeShark implements Shark, DlpPower.Flag {
     public final List<String> log = new ArrayList<>();
     public final Deque<Integer> putAnswers = new ArrayDeque<>();
     public final Deque<Integer> getAnswers = new ArrayDeque<>();
+    /** What the converter of the board measures, by its channel. */
+    public final Map<Integer, Integer> volts = new HashMap<>();
     String flagValue = "1";
     public boolean dead;
     public boolean deadGet;
@@ -61,6 +65,15 @@ public class FakeShark implements Shark, DlpPower.Flag {
         Shark.require(call, SharkWire.GET_STRING);
         if (dead || deadGet) throw new SharkException("not running");
         return currents;
+    }
+
+    /** A channel of the converter that nobody measures answers with nothing. */
+    @Override
+    public int[] getArray(SharkCall call, String key, int what) throws SharkException {
+        Shark.require(call, SharkWire.GET_INT_ARRAY);
+        calls.add("array " + call.id + " " + key + " " + what);
+        if (dead || deadGet) throw new SharkException("not running");
+        return volts.containsKey(what) ? new int[] {volts.get(what)} : new int[0];
     }
 
     @Override

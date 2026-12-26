@@ -36,10 +36,38 @@ class CatalogueMakerTest {
     @Test fun `a row says what the files of its model say`() {
         val made = day.make()
         made.row("G0082").let { assertThat(it.stocks).containsExactly(Stock("v6.15.58", true), Stock("v6.15.62", true), Stock("v6.15.19", false)).inOrder(); assertThat(it.product).isEqualTo("Product_dapeng"); assertThat(it.checksSettings).isFalse() }
-        made.row("G0148").let { assertThat(it.name).isEqualTo("XGIMI Z9X HB (G0148)"); assertThat(it.checksSettings).isTrue(); assertThat(it.refused.single().version).isEqualTo("v6.16.24"); assertThat(it.refused.single().en).contains("6.17.12") }
+        made.row("G0148").let { assertThat(it.name).isEqualTo("XGIMI Z9X HB (G0148)"); assertThat(it.checksSettings).isTrue(); assertThat(it.refused.first().version).isEqualTo("v6.16.24"); assertThat(it.refused.first().en).contains("6.17.12") }
         made.row("H0062").let { assertThat(listOf(it.name, it.board, it.platform, it.product, it.controller)).containsExactly("XGIMI TITAN Noir Pro", "mt9681", "mt5877", "Product_dianahypro", "TI DLPC8455").inOrder()
             assertThat(it.certificates).containsExactly(Checkout.text("devices/h0062/certs/ota.x509.pem"), Checkout.text("devices/h0062/certs/ota_next.x509.pem")).inOrder() }
         assertThat(made.rows.associate { it.code to it.controller }.filterValues { it != null }.keys).containsExactly("G0100", "G0111", "H0061", "H0062", "H0063")
+    }
+
+    @Test fun `a stock that was opened after the build is not in the row yet`() {
+        assertThat(Checkout.models["g0111"].stocks).contains("v1.3.38")
+        assertThat(day.make().row("G0111").stocks.map { it.version }).containsExactly("v1.2.64", "v1.2.54")
+        assertThat(day.said).contains("G0111: no build is for v1.3.38 yet")
+    }
+
+    @Test fun `what a build cannot do yet is said by its own sources and not by those of today`() {
+        val file = "devices/g0082/model.toml"
+        fun said(edit: (String) -> String): Map<String, String> = Recorded().also { it.sources["z9x-1.0.11-beta9/$file"] = edit(Checkout.text(file)) }.make().row("G0082").note
+        assertThat(said { it.replace("[catalog]\n", "[catalog]\n'note.ru' = 'Пока без звука.'\n'note.en' = 'No sound yet.'\n") }).containsExactly("en", "No sound yet.", "ru", "Пока без звука.").inOrder()
+        assertThat(said { it }).isEmpty()
+        // A file of the time before the families, which no program reads as a whole any more.
+        assertThat(said { "[facts]   # given by more than one kind\n[device]\ncodename = { fact = 'codename' }\n[catalog]\n'note.en' = \"It's quiet.\"\n" }).containsExactly("en", "It's quiet.")
+        assertThat(refusal { said { "'note.en' = [ 'No' ]\n" } }).isEqualTo("g0082: a note of z9x-1.0.11-beta9 cannot be read: 'note.en' = [ 'No' ]")
+    }
+
+    @Test fun `nobody is offered a start on a stock that nobody here has read, and its owner reads what helps`() {
+        // A newer one than all that is known stands in no file now.
+        val made = CatalogueMaker(Checkout.root, Checkout.with(HB) { it.replace(LEFTOVERS, "$LEFTOVERS\nunread = 'v6.18.3'") }, day) {}.make(1)
+        fun words(code: String, stock: String) = made.row(code).let { row -> assertThat(row.stocks.map { it.version }).doesNotContain(stock); row.refused.single { it.version == stock } }
+        words("G0111", "v1.1.38").let { assertThat(it.en).startsWith("Lumen OS needs XGIMI firmware 1.2.64, and this projector has 1.1.38. Update"); assertThat(it.ru).contains("нужна прошивка XGIMI 1.2.64, а на проекторе стоит 1.1.38") }
+        // 1.3.38 is opened, but the build that is out does not take it yet: nobody is sent there.
+        assertThat(words("G0111", "v1.2.80").en).startsWith("Lumen OS does not know XGIMI firmware 1.2.80 yet.")
+        // No advice to go back to an older one.
+        for (code in listOf("G0130", "G0148")) words(code, "v6.18.3").let { assertThat(it.en).containsMatch("^Lumen OS does not know XGIMI firmware 6.18.3 yet. It works with 6[.]17[.][0-9]+[.] Please do not put an older"); assertThat(it.ru).contains("не знает прошивку XGIMI 6.18.3") }
+        for (row in made.rows) for (one in row.refused) for (text in listOf(one.en, one.ru)) { assertThat(text.length).isAtMost(400); assertThat(text).doesNotContainMatch("[\u2014\u2013;]") }
     }
 
     @Test fun `nobody is offered an installation of a release of Lumen OS Live alone, whatever its image has inside`() {
@@ -55,17 +83,30 @@ class CatalogueMakerTest {
         assertThat(wrong { it.files["z9x-1.0.11-beta9/SHA256SUMS.sig"] = it.file("play6-1.0.10", "SHA256SUMS.sig") }).isEqualTo("z9x-1.0.11-beta9/SHA256SUMS is not there or has no signature of its model")
         assertThat(wrong { it.files["rs30-1.0.10-beta6/SHA256SUMS"] = "${"0".repeat(64)}  system_dsu.img\n".encodeToByteArray() }).startsWith("rs30-1.0.10-beta6/SHA256SUMS")
         assertThat(wrong { for (name in listOf("SHA256SUMS", "SHA256SUMS.sig")) it.files["titannoir-1.0.10-beta15/$name"] = it.file("titanpro-1.0.10-beta16", name) }).startsWith("titannoir-1.0.10-beta15/SHA256SUMS")
-        assertThat(wrong { it.files["x50/update-x50-beta.json"] = null }).startsWith("x50/update-x50-beta.json is not there")
+        assertThat(wrong { it.files["x50/update-x50-beta.json"] = null }).startsWith("g0111: update-x50-beta.json is not there, and x50-1.0.10-beta8 is not the first release with updates")
+        assertThat(wrong { it.files["x50/update-x50-beta.json.sig"] = null }).isEqualTo("x50/update-x50-beta.json has no signature of its model")
     }
 
-    @Test fun `the channel and the newest release have to be one version`() {
+    @Test fun `the lists say what the channels say, and one that offers a release that is not there stops them`() {
+        day.out += day.out.single { it.tag == "z9x-hb-1.0.10-beta16" }.let { HubRelease(0, "z9x-hb-1.0.10-beta17", false, true, it.files.map { file -> Recorded.file(file.name.replace("beta16", "beta17"), file.size) }) }
+        assertThat(day.make().row("G0130").builds.single().tag).isEqualTo("z9x-hb-1.0.10-beta16")
+        assertThat(day.said).contains("g0130: z9x-hb-1.0.10-beta17 is out, and update-hb-test.json still offers 1.0.10-beta16, so the lists stay at what the channels offer")
         day.out.removeIf { it.tag == "z9x-hb-1.0.10-beta16" }
-        assertThat(refusal { day.make() }).isEqualTo("g0130: the channel names 1.0.10-beta16, and the newest release is z9x-hb-1.0.10-beta15. The channel comes first")
+        val why = "g0130: update-hb-test.json offers 1.0.10-beta16, and there is no such release that people can take"
+        assertThat(refusal { day.make() }).isEqualTo(why)
+        // The rows of this one projector stay as they are, and nobody else waits for it.
+        val before = Recorded().make().json(LiveList.THIRD)
+        val made = day.maker().make(2, others = true)
+        assertThat(made.stay).containsExactly("G0130", "G0148", "G0118")
+        assertThat(day.said).contains("STAYS G0130 G0148 G0118: $why")
+        assertThat(ListChanges.of(before, made.json(LiveList.THIRD, before))).isEmpty()
+        assertThat(ListChanges.of(before, made.json(LiveList.THIRD))).containsExactly("G0130: is gone", "G0148: is gone")
     }
 
     @Test fun `a release without its image or a draft is no build, and an image has whole blocks`() {
         for (release in day.out.toList()) if (release.tag.startsWith("rs30-")) day.change(release.tag) { it.with(files = it.files.filter { file -> file.name != "system_dsu.img" }) }
         for (release in day.out.toList()) if (release.tag.startsWith("x50-")) day.change(release.tag) { it.with(draft = true) }
+        day.files["x50/update-x50-beta.json"] = null
         assertThat(codes(day.make())).containsNoneOf("G0155", "G0111")
         assertThat(day.said).contains("g0155: rs30-1.0.10-beta6 has no lumen-os-rs30ultramaxflagship-1.0.10-beta6-nogms-system.img with its signed sums, so it is no build")
         day.change("z9x-1.0.11-beta9") { it.with(files = it.files.map { file -> if (file.name.endsWith(".img")) Recorded.file(file.name, file.size + 512) else file }) }
@@ -103,8 +144,10 @@ class CatalogueMakerTest {
     }
 
     @Test fun `what stands in the files of a model has to be known`() {
-        fun wrong(edit: (String) -> String) = refusal { CatalogueMaker(Checkout.root, Checkout.with("devices/g0130/model.toml", edit), day) {}.make(1) }
+        fun wrong(edit: (String) -> String) = refusal { CatalogueMaker(Checkout.root, Checkout.with(HB, edit), day) {}.make(1) }
         assertThat(wrong { it.replace("[catalog]\n", "[catalog]\nnotes = 'x'\n") }).isEqualTo("devices/g0130/model.toml: [catalog] notes is no key")
+        assertThat(wrong { it.replace(LEFTOVERS, "$LEFTOVERS\nunread = 'v6.17.12'") }).contains("[catalog] unread has v6.17.12, and vendor_firmware has it too")
+        assertThat(wrong { it.replace(LEFTOVERS, "$LEFTOVERS\nunread = 'newest'") }).contains("[catalog] unread has the versions of stocks, not newest")
         assertThat(wrong { it.replace("config_check = 'yes'", "config_check = 'no'") }).contains("config_check is yes or left out, not no")
         assertThat(wrong { it.replace("leftovers_cleared_from = '1.0.10-beta12'", "leftovers_cleared_from = 'beta12'") }).contains("leftovers_cleared_from is a version, not beta12")
         assertThat(wrong { it.replace("[installer]\n", "[installer]\nstatus = 'open'\n") }).contains("status is supported or not_yet, not open")
@@ -120,5 +163,10 @@ class CatalogueMakerTest {
             val text = Checkout.text("${Guides.FOLDER}/$page/en.md").takeIf { WayBack.SERVER in it } ?: continue
             for (file in checkNotNull(row.wayBack).files) assertWithMessage(row.code).that(text).contains(file.url)
         }
+    }
+
+    private companion object {
+        const val HB = "devices/g0130/model.toml"
+        const val LEFTOVERS = "leftovers_cleared_from = '1.0.10-beta12'"
     }
 }

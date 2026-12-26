@@ -25,7 +25,8 @@ flags = 'ota pub'
 tag = '{TAGP}-{v}-pub'
 uuid = 'lumen-{TAGP}:{tag}:{bid}:{base_sha256}'
 epoch = '{bidepoch}'
-budget = '3037900800'
+# the largest image that Lumen OS Live can install beside the system of the projector, with the Google services (super_room in [installer], ./gradlew :image-plan:modelRules)
+budget = '1830000000'
 'word.MODEL' = '{code}'
 'word.NAME' = '{name}'
 'word.TAGP' = '{slug}'
@@ -50,6 +51,9 @@ images_before = 'system_dsu.img'
 
 [installer]
 layout = 'rs30'
+# lpdump of units: the free space of super beside the stock and without the copies of an update, 2260729856 bytes (G0171 v1.2.28), 2261778432
+# (G0171 and G0169 v1.2.11), 2263875584 (G0168 v1.2.5), 2280652800 (G0114 v1.1.44). The smallest one stands for the line
+super_room = '2260729856'
 
 [wallcolor]
 # the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)

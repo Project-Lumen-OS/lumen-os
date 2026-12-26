@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.Gravity;
@@ -18,6 +17,7 @@ import android.widget.FrameLayout;
 
 import org.lumen.menu.KeyTools;
 import org.lumen.menu.Rehost;
+import org.lumen.projector.power.ScreenState;
 
 /**
  * The activity host of the shared menu (PanelHost): the same {@link Panel} views the overlay
@@ -353,14 +353,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
 
     /** Rehost.keep on what is read now: the screen on and the app that was in front at the show still there. */
     private boolean keepOnScreen() {
-        boolean on;
-        try {
-            PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
-            on = pm != null && pm.isInteractive();
-        } catch (Throwable t) {
-            on = false;
-        }
-        return Rehost.keep(on, frontAtShow, front(), app.getPackageName(), home());
+        return Rehost.keep(ScreenState.now(app).isOn(), frontAtShow, front(), app.getPackageName(), home());
     }
 
     private boolean usable() {
@@ -477,7 +470,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
     void resetAutoHide(Panel p) {
         if (p != current || p == aside) return;
         main.removeCallbacks(autoHide);
-        long ms = p.autoHideMs();
+        long ms = p.stay().ms;
         if (ms > 0) main.postDelayed(autoHide, ms);
     }
 

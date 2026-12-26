@@ -38,6 +38,7 @@ internal class PaxErofsBounds(
         fun of(profile: ErofsProfile): PaxErofsBounds? = when (profile) {
             ErofsProfile.PAX_EXT4_V1 -> null
             ErofsProfile.PAX_LZ4HC_NOINLINE_V1 -> PaxErofsBounds(LOCAL_ARCHIVE, LOCAL_IMAGE, LOCAL_PROGRAM, LOCAL_READER, LOCAL_HEAP, "LZ4_NOINLINE_4K")
+            ErofsProfile.PAX_LZ4HC_NOINLINE_64K_V1 -> PaxErofsBounds(LOCAL_ARCHIVE, LOCAL_IMAGE, LOCAL_PROGRAM, LOCAL_READER, LOCAL_HEAP, "LZ4_NOINLINE_64K")
         }
     }
 }
@@ -48,9 +49,11 @@ internal class PaxErofsBounds(
  */
 internal fun PaxErofsProfile.mkfsArguments(image: String, archive: String): List<String> {
     require(compression == "lz4hc") { "No command is known for compression $compression" }
-    return listOf(
+    require(clusterSize == blockSize || clusterSize > blockSize && clusterSize % blockSize == 0) { "No command is known for clusters of $clusterSize bytes" }
+    return listOfNotNull(
         "--workers=$workers", // else one for every processor of the host
         "-b$blockSize", "-z$compression",
+        "-C$clusterSize".takeIf { clusterSize > blockSize },
         "-E", "noinline_data", // file data never lies beside an inode; directories and links still do
         "-T$epochSeconds", "--all-time", // the time of every node and of the image; the default, said aloud
         "-U$uuid", "--tar=f", image, archive,

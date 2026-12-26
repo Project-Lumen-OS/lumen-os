@@ -79,6 +79,17 @@ final class FakeDevice implements Device {
         Files.write(f(path).toPath(), value.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
     }
 
+    /** a file of an update that the disk keeps, as an I/O error does */
+    String keepsUpdateFile;
+
+    @Override public void endUpdateFile(String path) throws IOException {
+        events.add("end " + path);
+        if (!Snapshots.endable(path)) throw new IOException(path + " is no file of an update");
+        if (path.equals(keepsUpdateFile)) throw new IOException(path + ": I/O error");
+        if (path.equals(Snapshots.STATE)) Files.write(f(path).toPath(), new byte[0]);
+        else Files.deleteIfExists(f(path).toPath());
+    }
+
     File f(String abs) { return new File(root, abs.startsWith("/") ? abs.substring(1) : abs); }
 
     @Override public String prop(String key) { return props.getOrDefault(key, ""); }
@@ -298,6 +309,10 @@ final class FakeDevice implements Device {
         w.mkdirs();
         return w.getPath();
     }
+
+    long workFree = 7L << 30;
+
+    @Override public long workFree() { return workFree; }
 
     @Override public Result gsiTool(String... args) {
         gsiCalls.add(String.join(" ", args));

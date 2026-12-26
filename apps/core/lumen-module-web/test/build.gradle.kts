@@ -9,10 +9,6 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf("lumen-module-web", "lumen-netapi", "lumen-control", "lumen-json", "lumen-module-api", "lumen-qr", "lumen-ui").map { lumen.core(it).resolve("src") }
-lumen.classes("main", src,
-    "org/lumen/moduleweb/WebAccess.java", "org/lumen/netapi/HttpServer.java", "org/lumen/netapi/Pairing.java")
+lumen.with("lumen-netapi", "lumen-control")
 
-lumen.androidClasses(src, "org/lumen/moduleweb/android/*.java")
-lumen.resourceNames("org.lumen.ui", lumen.core("lumen-ui").resolve("res"), lumen.moduleDir.resolve("res"))
 tasks.named<Test>("robolectricTest") { lumen.fileProperty(this, "web.res", lumen.moduleDir.resolve("res")) }

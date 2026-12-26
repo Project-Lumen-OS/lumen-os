@@ -7,7 +7,7 @@ import java.util.function.Function;
  * Whether the stock of this unit has the feature real_cinema_mode: the key in the {@link FeatureFile} of the boot model, "1" is on, no key or no file is off as
  * in the stock. It does not decide whether the motion compensation offers the original frame (ModelMenu.originalFrame), only how it is sent (PictureSequences.originalWrite):
  * on, the call toggleFDBoost(0, 1) alone (X50 Ultra and Ultra Max, RS30 Ultra Max, the TITANs from v1.3.38); off, the step setOutputTiming(6) after it
- * ({@link #timingStep}: the TITANs on v1.2.99 and v1.2.54).
+ * ({@link #timingStep}: the TITANs on v1.2.99 and v1.2.54). The settings app of the Dangbei S9 Ultra Max does not know the feature and sends the step always.
  */
 public final class RealCinema {
     static final String FEATURE = "real_cinema_mode";
@@ -26,11 +26,13 @@ public final class RealCinema {
 
     /**
      * The capability "the original frame needs the timing step": the model's stock motion row has the original frame
-     * (ModelMenu.originalFrame) and this unit's feature is off, so stock sends setOutputTiming(6) after toggleFDBoost(0,
+     * (ModelMenu.originalFrame) and this unit's feature is off or unknown to its stock, so stock sends setOutputTiming(6) after toggleFDBoost(0,
      * 1). Gmpf sends DisplayManager 49 only where this is true. No vendor call.
      */
     public static boolean timingStep(String model) {
-        return model != null && ModelMenu.of(model).originalFrame() && !on(model);
+        if (model == null) return false;
+        ModelMenu m = ModelMenu.of(model);
+        return m.originalFrame() && (m.originalTiming() || !on(model));
     }
 
     /** As stock's getFeatureValueCompat(key) == "1": the first line naming the key; another value, a comment, no key = off. */

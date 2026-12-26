@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Kurulum atlansın mı?</string>
     <string name="skip_setup_text">Projektör varsayılan ayarlarla başlayacak. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.</string>
     <string name="skip_setup_confirm">Atla</string>
+    <string name="finish_failed_title">Kurulum tamamlanmadı</string>
+    <string name="finish_failed_home">Projektör seçtiğiniz ana ekrana geçemedi. Devam ederseniz bir sonraki açılışta yeniden dener.</string>
+    <string name="finish_failed_end">Projektör kurulumun bittiğini kaydedemedi. Devam ederseniz kumandanın bazı tuşları çalışmaz ve kurulum bir sonraki açılışta yeniden açılır.</string>
     <string name="tz_all">Tüm saat dilimleri</string>
     <string name="name_living_room">Oturma odası</string>
     <string name="name_bedroom">Yatak odası</string>

@@ -6,4 +6,5 @@
     <string name="launcher_confirm_lumen">将启用 Lumen Home 并停用经典主屏幕。可随时在此处切换回来。</string>
     <string name="launcher_switch_failed">无法切换主屏幕</string>
     <string name="search_unavailable">搜索不可用</string>
+    <string name="toast_app_not_started">应用未能启动</string>
 </resources>

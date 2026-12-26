@@ -14,11 +14,12 @@ import java.util.function.Consumer;
  * the profile (devices/&lt;c&gt;/menu.json, {@code "options"}), a slider is a decimal number. The adapter maps tokens to
  * its own wire values. Threads: {@link #ready()}, {@link #open} and the rule hooks run on the main thread;
  * {@link #read}, {@link #set} and {@link #run} return at once and call back on the main thread when the device
- * answered.
+ * answered. The answers come in the order in which the device was read, so the state that comes last is the newest one; {@link FeatureStore}
+ * keeps it in order with everything else.
  *
  * <p>v3: the stock rules of a device reach the shared menu through the default hooks
- * {@link #blocked}, {@link #blockedPage}, {@link #confirm}, {@link #setConfirmed}, {@link #available}, {@link #setupDone} and
- * {@link #footer}, and through the runtime parts of {@link MenuState} (hidden rows, option subsets, labels, tile
+ * {@link #blocked}, {@link #blockedPage}, {@link #confirm}, {@link #setConfirmed} and {@link #available},
+ * and through the runtime parts of {@link MenuState} (hidden rows, option subsets, labels, tile
  * values, notes). Every hook has a neutral default, so an adapter only implements the rules its stock has.
  */
 public interface ProjectorFeatures {
@@ -120,15 +121,6 @@ public interface ProjectorFeatures {
      * no tile (never a disabled one).
      */
     default boolean available(FeatureId feature) { return true; }
-
-    /**
-     * False while the first-run setup runs: the menu then refuses everything that leaves it for another screen
-     * (Android pages, the input list, recent apps, the home screen choice) with the "setup running" note.
-     */
-    default boolean setupDone() { return true; }
-
-    /** A text line at the end of a section page (a string resource name), or null. */
-    default String footer(String section) { return null; }
 
     /**
      * The signal format on screen now, read alone (one getter, the vendor getHdrType) so the open menu follows a

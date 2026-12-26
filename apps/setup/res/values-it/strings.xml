@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Saltare la configurazione?</string>
     <string name="skip_setup_text">Il proiettore si avvierà con le impostazioni predefinite. Puoi cambiare tutto più tardi nelle impostazioni.</string>
     <string name="skip_setup_confirm">Salta</string>
+    <string name="finish_failed_title">Configurazione non completata</string>
+    <string name="finish_failed_home">Il proiettore non è riuscito a passare alla schermata Home scelta. Se continui, riproverà al prossimo avvio.</string>
+    <string name="finish_failed_end">Il proiettore non è riuscito a salvare la fine della configurazione. Se continui, alcuni tasti del telecomando non funzioneranno e la configurazione si aprirà di nuovo al prossimo avvio.</string>
     <string name="tz_all">Tutti i fusi orari</string>
     <string name="name_living_room">Soggiorno</string>
     <string name="name_bedroom">Camera da letto</string>

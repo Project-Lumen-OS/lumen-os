@@ -47,6 +47,9 @@
     <string name="chk_leftover">先前的 XGIMI 更新在投影機儲存空間中留下了工作檔案。Lumen OS 通常會在安裝時自動清理，但這台投影機上的檔案有些異常，所以 Lumen OS 不會動它們。用復原 USB 隨身碟還原 XGIMI 系統即可清除。之後請立即再次啟動 Lumen OS Live 並安裝 Lumen OS。隨身碟的製作方法請見專案頁面上的指南。</string>
     <string name="chk_super">投影機的儲存配置是 Lumen OS 尚不認識的類型。沒有任何變更。請立即傳送問題報告，以便我們了解其配置：所有設定、一般、傳送問題報告。</string>
     <string name="chk_super_room">投影機儲存空間的可用部分放不下 Lumen OS，空間被其他內容佔用。沒有任何變更。請立即傳送問題報告，以便我們了解是什麼佔用了空間：所有設定、一般、傳送問題報告。</string>
+    <string name="chk_need">需要 %1$s MB，可用空間為 %2$s MB。</string>
+    <string name="chk_super_google">不安裝 Google 服務時空間足夠。請返回並將其關閉。</string>
+    <string name="chk_data">Lumen OS Live 的可用空間不足，無法安裝。請刪除你在這裡加入的應用程式或檔案，然後再試一次。</string>
     <string name="chk_stock">在應有的位置找不到 XGIMI 系統。</string>
     <string name="chk_source">無法讀取正在執行的 Lumen OS。</string>
     <string name="chk_slots">投影機原廠韌體在兩處的內容不一致。Lumen OS 不會動它。</string>

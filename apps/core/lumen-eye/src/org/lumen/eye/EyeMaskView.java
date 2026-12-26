@@ -27,9 +27,12 @@ public final class EyeMaskView extends FrameLayout {
     private static final int DISC = 128, EYE = 64, TEXT_W = 1400, HINT_W = 1600;
 
     /** {@code hint}: what the keys do, null where no key does anything. */
-    public EyeMaskView(Context c, CharSequence title, CharSequence text, CharSequence hint) {
+    public EyeMaskView(Context c, CharSequence title, CharSequence text, CharSequence hint) { this(c, title, text, hint, false); }
+
+    /** {@code seen}: a camera has to see who stands in front of the lens, so the screen is as grey as the stock card for it. */
+    public EyeMaskView(Context c, CharSequence title, CharSequence text, CharSequence hint, boolean seen) {
         super(c);
-        setBackgroundColor(Theme.Color.BLACK);
+        setBackgroundColor(seen ? Theme.Color.EYE_MASK_SEEN : Theme.Color.BLACK);
 
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);

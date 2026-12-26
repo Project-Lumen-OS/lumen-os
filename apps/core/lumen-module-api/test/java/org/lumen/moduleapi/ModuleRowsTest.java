@@ -226,4 +226,14 @@ public final class ModuleRowsTest {
         assertThat(ModuleRows.parse(GOOD, "beside flag a b c d\n").row("flag").beside()).hasSize(ModuleRows.MAX_ANCHORS);
         assertThrows(ModuleRows.Bad.class, () -> ModuleRows.parse("bogus\n", "beside flag picture.hdr\n"));
     }
+
+    @Test
+    public void anEventIsAboutOneRowOfOneModule() {
+        assertThat(ModuleRows.Row.chosen("org.a", "row", CoreProtocol.EV_FEATURE, "org.a/row=on")).isEqualTo("on");
+        assertThat(ModuleRows.Row.chosen("org.a", "row", CoreProtocol.EV_FEATURE, "org.a/row=")).isEmpty();
+        for (String other : new String[] {"org.a/rows=on", "org.ab/row=on", "row=on", "org.a/row", null}) {
+            assertThat(ModuleRows.Row.chosen("org.a", "row", CoreProtocol.EV_FEATURE, other)).isNull();
+        }
+        assertThat(ModuleRows.Row.chosen("org.a", "row", CoreProtocol.EV_SOURCE, "org.a/row=on")).isNull();
+    }
 }

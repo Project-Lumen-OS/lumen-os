@@ -47,6 +47,9 @@
     <string name="chk_leftover">Eski bir XGIMI güncellemesi, projektörün belleğinde kendi çalışma dosyalarını bırakmış. Lumen OS bunları yükleme sırasında genellikle kendisi temizler, ancak bu projektörde dosyalarda olağan dışı bir durum var, bu yüzden Lumen OS onlara dokunmuyor. XGIMI sistemini kurtarma USB belleğiyle geri yüklemek bu dosyaları kaldırır. Hemen ardından Lumen OS Live’ı yeniden başlatın ve Lumen OS’i yükleyin. USB belleğin nasıl hazırlanacağı proje sayfasındaki kılavuzda anlatılır.</string>
     <string name="chk_super">Projektörün belleği, Lumen OS’in henüz bilmediği bir şekilde düzenlenmiş. Hiçbir şey değiştirilmedi. Nasıl düzenlendiğini görebilmemiz için hemen bir sorun raporu gönderin: Tüm ayarlar, Genel, Sorun raporu gönder.</string>
     <string name="chk_super_room">Lumen OS, projektör belleğinin boş kısmına sığmıyor. Yeri başka bir şey kaplıyor. Hiçbir şey değiştirilmedi. Yeri neyin kapladığını görebilmemiz için hemen bir sorun raporu gönderin: Tüm ayarlar, Genel, Sorun raporu gönder.</string>
+    <string name="chk_need">%1$s MB gerekiyor, %2$s MB boş.</string>
+    <string name="chk_super_google">Google hizmetleri olmadan yer yeterli. Geri dönüp kapatın.</string>
+    <string name="chk_data">Lumen OS Live içinde kurulum için yeterli boş alan yok. Buraya eklediğiniz uygulamaları veya dosyaları silip yeniden deneyin.</string>
     <string name="chk_stock">XGIMI sistemi olması gereken yerde bulunamadı.</string>
     <string name="chk_source">Çalışan Lumen OS okunamadı.</string>
     <string name="chk_slots">Projektörün kendi yazılımı iki yerde aynı değil. Lumen OS ona dokunmuyor.</string>

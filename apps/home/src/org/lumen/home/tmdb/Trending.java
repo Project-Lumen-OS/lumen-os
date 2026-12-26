@@ -3,6 +3,7 @@ package org.lumen.home.tmdb;
 
 import android.content.Context;
 import android.content.res.Resources;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -87,21 +88,21 @@ public final class Trending {
         synchronized (Trending.class) {
             cache = read(f);
         }
-        boolean fresh = cache != null && ident.equals(cache.optString("ident"))
-                && System.currentTimeMillis() - cache.optLong("time") < TTL_MS;
+        long age = cache == null ? -1 : System.currentTimeMillis() - cache.optLong("time");
+        boolean fresh = age >= 0 && age < TTL_MS && ident.equals(cache.optString("ident"));      // from the future: the clock was set back since
         String key = TmdbKey.read(c);
         if (fresh || key == null) return false;
-        long t0 = android.os.SystemClock.uptimeMillis();
+        long t0 = SystemClock.uptimeMillis();
         try {
             JSONObject now = fetch(key, lang, region, pids);
             now.put("ident", ident);
             synchronized (Trending.class) {
                 Files.write(f.toPath(), now.toString().getBytes(StandardCharsets.UTF_8));
             }
-            Log.i(App.TAG, "trending fetched ms=" + (android.os.SystemClock.uptimeMillis() - t0));
+            Log.i(App.TAG, "trending fetched ms=" + (SystemClock.uptimeMillis() - t0));
             return true;
         } catch (Throwable t) {
-            Log.w(App.TAG, "trending: " + t.getClass().getSimpleName() + " ms=" + (android.os.SystemClock.uptimeMillis() - t0));
+            Log.w(App.TAG, "trending: " + t.getClass().getSimpleName() + " ms=" + (SystemClock.uptimeMillis() - t0));
             return false;
         }
     }
@@ -139,10 +140,10 @@ public final class Trending {
         JSONArray tr = new JSONObject(TmdbNet.get(API + "trending/all/week" + q, MAX_BYTES)).optJSONArray("results");
         add(cand, tr, null, CANDIDATES, today);
         JSONArray items = new JSONArray();
-        long until = System.currentTimeMillis() + DETAILS_BUDGET_MS;
+        long until = SystemClock.elapsedRealtime() + DETAILS_BUDGET_MS;
         int n = 0;
         for (JSONObject it : cand.values()) {
-            if (n++ < DETAILS && System.currentTimeMillis() < until) details(it, q, region);
+            if (n++ < DETAILS && SystemClock.elapsedRealtime() < until) details(it, q, region);
             items.put(it);
         }
         JSONObject out = new JSONObject();

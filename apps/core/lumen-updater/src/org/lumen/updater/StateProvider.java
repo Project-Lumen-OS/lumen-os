@@ -58,6 +58,7 @@ public final class StateProvider extends ContentProvider {
         try {
             if (!st.manifestJson().isEmpty()) v = new UpdateManifest(st.manifestJson()).version;
         } catch (JSONException ignored) {
+            // no version to name
         }
         b.putString("version", v);
         b.putString("current", Ota.currentVersion());

@@ -5,10 +5,10 @@ user is unlocked, so whatever fails here must never take the page down (`App`, `
 
 | package | what |
 |---|---|
-| `home` | the process (`App`), the start page (`HomeActivity`), how an app is opened (`Launch`, `PlayGate`), the settings that only Home has (`Prefs`) |
+| `home` | the process (`App`), the start page (`HomeActivity`), how an app is opened (`Launch.app` asks the child lock first, `PlayGate`), the settings that only Home has (`Prefs`) |
 | `home.screen` | the parts of the start page, see below |
 | `home.model` | the rules in plain Java: which rows there are, where they go, where the focus goes, the layout of the user and the looks, when the hero turns |
-| `home.data` | where the cards come from: the apps, Continue watching of Android, the inputs, the drives; the stored layout, the last screen, the backup |
+| `home.data` | where the cards come from: the apps (`AppList`, for the pages and the search alike), Continue watching of Android, the inputs, the drives; the stored layout, the last screen, the backup |
 | `home.img`, `home.tmdb`, `home.watch`, `home.weather` | pictures and their cache, films to watch, the app that plays a film, the weather |
 | `home.ui` | the views. They show what they are told and decide nothing |
 | `home.search`, `home.sky`, `home.photos` | the search, the living sky, the photo screensavers and the Gallery |

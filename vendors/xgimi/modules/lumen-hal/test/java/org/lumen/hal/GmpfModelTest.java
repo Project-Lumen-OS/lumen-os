@@ -23,7 +23,7 @@ final class GmpfModelTest {
             RS30_ULTRA = "09e5998d368df12cc6f1662b8a6f3d8a54a5775b", RS30_OLD = "c7654bc598ee91a1e750fbc0bf84697acb1a3690", RS30_OLD_V1147 = "850a1b32c89dc7a084b5513b54d0883a2d1e7107",
             MIRA = "20a6fcc512dc6f26121c70204d9f90ea90988680", HB = "908de964b7da427ad21df846e629b80ffdc183ab";
     private static final Set<String> HASHES = Set.of(X50, X50_V1254, X50_V1338, TITAN_V1299, TITAN_V1344, RS30, RS30_ULTRA, RS30_OLD, RS30_OLD_V1147, MIRA, HB, "");
-    private static final String[] FIRMWARES = {"v1.1.42", "v1.1.47", "v1.2.5", "v1.2.27", "v1.2.54", "v1.2.64", "v1.2.99", "v1.3.1", "v1.3.38", "v1.3.44", "v6.17.12", "", null};
+    private static final String[] FIRMWARES = {"v1.1.42", "v1.1.47", "v1.2.5", "v1.2.27", "v1.2.54", "v1.2.64", "v1.2.99", "v1.3.1", "v1.3.38", "v1.3.44", "v6.17.12", "v6.17.18", "", null};
 
     /** The hash that every firmware may answer, then those of one firmware each. */
     private static final Map<String, List<String>> ANSWERS = new TreeMap<>();

@@ -11,7 +11,10 @@ import java.security.MessageDigest
 import java.util.HexFormat
 
 /** Why a question, an order, a key or a file is not taken. */
-class Refused(message: String) : IllegalArgumentException(message)
+open class Refused(message: String) : IllegalArgumentException(message)
+
+/** The other computer does not answer. That says nothing about what it asks. */
+internal class LineBroken(message: String) : Refused(message)
 
 internal inline fun need(good: Boolean, why: () -> String) { if (!good) throw Refused(why()) }
 

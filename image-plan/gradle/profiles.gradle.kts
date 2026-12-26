@@ -17,6 +17,16 @@ tasks.register<JavaExec>("modelTables") {
     args(projectDir.parentFile, if (providers.gradleProperty("modelTablesWrite").orNull == "true") "write" else "check")
 }
 
+tasks.register<JavaExec>("modelGaps") {
+    group = "lumen"
+    description = "Say what a model without an image still lacks before its first one, or those of -Pmodel: which words of its family nobody has read on that projector, and which files, keys and decisions are not there."
+    dependsOn("compileImagePlan")
+    classpath = profileClasses
+    mainClass.set("org.lumen.imageplan.profile.ModelGapsKt")
+    maxHeapSize = "128m"
+    args(projectDir.parentFile, providers.gradleProperty("model").getOrElse(""))
+}
+
 // The files of ModelFiles.kt in <lumen.out>/model-files, which the tables of the images call made/.
 tasks.register<JavaExec>("modelFiles") {
     group = "planning"

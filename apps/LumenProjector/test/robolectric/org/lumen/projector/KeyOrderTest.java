@@ -23,6 +23,7 @@ import org.lumen.menu.GearPress;
 import org.lumen.menu.LampOff;
 import org.lumen.projector.ak.AkScreen;
 import org.lumen.projector.host.KeyActions;
+import org.lumen.projector.host.PartsStart;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -78,8 +79,8 @@ public final class KeyOrderTest {
             return eyeCovers;
         }
 
-        @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep, boolean setupDone) {
-            did.add("mic " + (ev.getAction() == KeyEvent.ACTION_DOWN ? "down" : "up") + (beganAsleep ? " asleep" : "") + (setupDone ? "" : " in the setup"));
+        @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep) {
+            did.add("mic " + (ev.getAction() == KeyEvent.ACTION_DOWN ? "down" : "up") + (beganAsleep ? " asleep" : ""));
         }
 
         @Override public void autofocus(Context c) { did.add("autofocus"); }
@@ -124,7 +125,7 @@ public final class KeyOrderTest {
 
     private void event(int action, int code, int repeat, int flags) {
         if (action == KeyEvent.ACTION_DOWN && repeat == 0) down = sNow += 10_000;
-        KeyReceiver.key(app, family, gear, new KeyEvent(down, down + repeat * 50L, action, code, repeat, 0, device, 0, flags), asleep);
+        KeyReceiver.heard(app, family, gear, new KeyEvent(down, down + repeat * 50L, action, code, repeat, 0, device, 0, flags), asleep);
     }
 
     /** What a short press did; the stop of a motor at every DOWN is left out, but for a step key. */
@@ -183,6 +184,31 @@ public final class KeyOrderTest {
             assertWithMessage(KeyEvent.keyCodeToString(code)).that(did).isEmpty();
         }
         assertThat(started()).isEmpty();
+    }
+
+    // ------------------------------------------------------------------ the start of the app
+    /** Whoever cannot wait presses again and again: one press is left of that, the last one, with all its events. */
+    @Test public void theLastKeyWaitsForThePartsOfTheApp() {
+        PartsStart.expected();
+        assertThat(press(Keys.AUTOFOCUS)).isEmpty();
+        event(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TV_SATELLITE_CS, 0, 0);
+        event(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_TV_SATELLITE_CS, 0, 0);
+        event(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TV_DATA_SERVICE, 0, 0);     // a weak remote reports itself after each key
+        event(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_TV_DATA_SERVICE, 0, 0);
+        assertThat(did).isEmpty();
+        PartsStart.over();
+        assertThat(did).containsExactly("stop", "app 5").inOrder();
+        assertThat(press(Keys.AUTOFOCUS)).containsExactly("autofocus");
+    }
+
+    /** The parts come up while the key is still down. */
+    @Test public void aKeyHeldOverTheStartEndsAsUsual() {
+        PartsStart.expected();
+        event(KeyEvent.ACTION_DOWN, Keys.FOCUS_STEP_LEFT, 0, 0);
+        event(KeyEvent.ACTION_DOWN, Keys.FOCUS_STEP_LEFT, 1, 0);
+        PartsStart.over();
+        event(KeyEvent.ACTION_UP, Keys.FOCUS_STEP_LEFT, 0, 0);
+        assertThat(did).containsExactly("nearer", "nearer on", "stop").inOrder();
     }
 
     // ------------------------------------------------------------------ what stops them
@@ -265,7 +291,7 @@ public final class KeyOrderTest {
         nothingOf("the first setup", KeyEvent.KEYCODE_TV_TERRESTRIAL_ANALOG, Keys.SOURCE, Keys.AMBIENT, Keys.GEAR_HOLD);
         assertThat(press(Keys.AUTOFOCUS)).containsExactly("autofocus");
         assertThat(press(Keys.MANUAL_FOCUS)).containsExactly("manual focus");
-        assertThat(press(Keys.VOICE)).containsExactly("mic down in the setup", "mic up in the setup").inOrder();
+        assertThat(press(Keys.VOICE)).containsExactly("mic up");
     }
 
     @Test public void aPressThatBeganAsleepIsNoGear() {

@@ -181,8 +181,6 @@ final class AidlStock implements GmpfStock {
 
     @Override public boolean resetsProfessional() { return true; }
 
-    @Override public boolean topSpeedHoldsKeystone() { return true; }
-
     @Override public Note refusal(FeatureId f, String value, Snapshot in) {
         Note eco = in == null ? null : EcoQuestion.refusal(f, value, in.eco);
         return eco != null ? eco : GmpfRules.page(this, f, in);

@@ -38,7 +38,7 @@ abstract class MenuSession extends GmpfSession {
         family.tables(Model.of(model));
         boot();
         prop("sys.lumen.nui_fifo", "ready");
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
         nameUserMode();
         ReflectionHelpers.setStaticField(AiScenePolicy.class, "sDriver", null);

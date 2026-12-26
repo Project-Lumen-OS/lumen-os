@@ -1,0 +1,4 @@
+- Every model: a problem report leaves out the names of Wi-Fi networks and devices as a whole, also those with blanks, quotes or commas, those of networks that Android does not tell the app, and those of devices that were connected once. Before, a part of such a name could stay in a report. Checked by tests, not yet on a projector.
+- Every model: a pulled plug makes no automatic report any more, also when the projector was asleep. The projector counts it, and the next report says how often. A freeze that ended with the plug is still reported, with the log of the start that froze. Checked by tests, not yet on a projector.
+- Every model: the page of the problem report has a line for what happened. It is optional. Checked by tests, not yet on a projector.
+- Every model: keeping the log for reports gets out of the way of everything else while the projector starts. Checked by tests, not yet on a projector.

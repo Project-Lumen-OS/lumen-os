@@ -9,11 +9,12 @@ import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
 import org.lumen.models.Slots
 import org.lumen.models.Verdict
-import org.lumen.models.words
 import org.lumen.release.Certificate
-import org.lumen.release.ReleaseTags
+import org.lumen.release.Refused
 import org.lumen.release.SUMS
 import org.lumen.release.need
+import org.lumen.release.offers.Released
+import org.lumen.release.offers.Whole
 import org.lumen.release.publish.HubRelease
 import org.lumen.release.sha256
 
@@ -25,24 +26,37 @@ interface Published {
     fun releases(): List<HubRelease>
     /** Null if there is no such file. */
     fun file(tag: String, name: String): ByteArray?
+    /** A file of the sources that the release [tag] was made of. Null if there was none. */
+    fun source(tag: String, path: String): ByteArray? = null
     /** Null if nobody can read the image. */
     fun look(tag: String, image: String, size: Long, sha256: String): ImageFacts?
+
+    /** The file of an update channel at its [address], signed by one of [keys]. Null if there is no such file. */
+    fun channel(address: String, keys: List<Certificate>): Json.Table? {
+        val (tag, name) = address.split('/').takeLast(2)
+        val file = file(tag, name) ?: return null
+        val signature = file(tag, "$name.sig")
+        need(signature != null && keys.any { it.signed(sha256(file), signature) }) { "$tag/$name has no signature of its model" }
+        return Json.parse(file) as? Json.Table ?: throw Refused("$tag/$name is no table")
+    }
 }
 
 /**
  * Makes the lists of Lumen OS Live of what is really [published] and of nothing else. The files of the models say where their releases are, which certificates sign them and on which stocks
  * the owner has opened them.
  *
- * A model is offered its newest beta and its newest stable. A release counts only with its image and the signed sums, and the update channel has to name the same version: else a
- * projector would hear two things, and all of this stops. A trial starts from the newest beta, because the apps 1.0.3 to 1.0.5 take the stable one unless their user chooses Beta. So a
- * stable is offered for a trial only on stocks that no beta takes.
+ * A model is offered its stable and a newer beta, see [Released.offered]: the versions that its update channels name, so that a projector never hears two things. A trial starts from the beta,
+ * because the apps 1.0.3 to 1.0.5 take the stable one unless their user chooses Beta. So a stable is offered for a trial only on stocks that no beta takes.
  *
  * What a model says for this in its table `[catalog]`:
  *  - `tag`, and `tags_before` for the names that its releases had once, see [Model.slugs],
  *  - `image`, and `images_before` for the name in its releases of Lumen OS Live alone. Nobody is offered an installation out of such a release,
- *  - `beta_manifest` and `stable_manifest`: the files of the two update channels,
+ *  - `beta_manifest` and `stable_manifest`: the files of the two update channels, and `channels_before`: the tags of the releases where older systems still ask for the same files. `latest` is
+ *    the one that is marked Latest,
  *  - `leftovers_cleared_from`: the first version whose installer takes away what a finished update of the maker has left,
- *  - `restore_file`, `restore_files` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too.
+ *  - `unread`: the stocks that users have and nobody here has read, see [UnreadStocks],
+ *  - `restore_files` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too. A list has those of the
+ *    sources that its build was made of.
  *
  * And in `[installer]`:
  *  - `status`: supported, or not_yet for a model onto which no way is open,
@@ -57,25 +71,40 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
     /** A release and the only stocks that its channel names, null for all. [alone] is one of Lumen OS Live alone. */
     private class Offer(val build: Build, val stocks: List<String>?, val alone: Boolean)
 
-    fun make(serial: Long): Catalogue {
-        val releases = published.releases().filter { !it.draft }
-        val tags = ReleaseTags(models.built)
+    /** A model whose releases do not fit together stops all of this, or with [others] only itself: its rows stay as they are, and every other model gets what is out for it. */
+    fun make(serial: Long, others: Boolean = false): Catalogue {
+        val released = Released.of(models, published.releases())
+        val stay = mutableSetOf<String>()
         // The order of the lists that are out: that of the names which the folders had once.
-        return Catalogue(serial, models.built.filter { it[Model.CATALOG, "tag"] != null }.sortedBy { it.knownAs }.flatMap { model -> rows(model, releases.mapNotNull { release -> tags.of(release.tag)?.takeIf { it.model == model }?.let { it.version to release } }) },
-            systems.values.toList())
+        val rows = models.built.sortedBy { it.knownAs }.mapNotNull { released[it.id] }.flatMap { one ->
+            try { rows(one) } catch (refused: Refused) {
+                if (!others) throw refused
+                say("STAYS ${one.model.codes.joinToString(" ")}: ${refused.message}")
+                stay += one.model.codes
+                emptyList()
+            }
+        }
+        return Catalogue(serial, rows, systems.values.toList(), stay = stay)
     }
 
-    private fun rows(model: Model, releases: List<Pair<ReleaseVersion, HubRelease>>): List<Row> {
+    /** The rows for the codes of one model. */
+    internal fun rows(released: Released): List<Row> {
+        val model = released.model
         for (key in model.keys(Model.CATALOG)) if (key !in keys && !note.matches(key)) model.refuse(Model.CATALOG, key, "is no key")
         val ways = WayBack.of(model)
-        val offers = offers(model, releases)
+        val offers = offers(released)
+        val words = notes(model, offers.lastOrNull()?.build?.tag)
         return model.codes.mapNotNull { code ->
             val row = row(model, code, ways[code]) ?: return@mapNotNull null.also { say("$code: the owner has opened no stock of it") }
             // Nobody could install any of these for good.
             val stocks = if (offers.isNotEmpty() && offers.all { it.alone }) row.stocks.map { it.copy(install = false) } else row.stocks
             val builds = offers.map { offer -> offer.build.copy(stocks = stocks.map { it.version }.filter { offer.stocks == null || it in offer.stocks }) }
                 .filter { build -> build.stocks.isNotEmpty().also { if (!it) say("$code: ${build.tag} fits none of its stocks") } }
-            row.copy(stocks = stocks, builds = trials(code, builds)).takeIf { it.builds.isNotEmpty() } ?: null.also { say("$code: there is no build, so it is not in the lists") }
+            val offered = trials(code, builds)
+            // A stock that the owner has opened after the build is named with the next one. The site shows this list too, and nobody may read that Lumen OS runs where it cannot be started yet.
+            val named = stocks.filter { stock -> offered.any { stock.version in it.stocks }.also { if (!it && offered.isNotEmpty()) say("$code: no build is for ${stock.version} yet") } }
+            if (named.isEmpty()) return@mapNotNull null.also { say("$code: there is no build, so it is not in the lists") }
+            row.copy(stocks = named, refused = row.refused + UnreadStocks.of(model, row.system.maker, named.map { it.version }), note = words, builds = offered)
         }
     }
 
@@ -95,32 +124,39 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
             RefusedStock(line.stock, en, ru)
         }
         val checks = model[Model.INSTALLER, "config_check"].also { if (it != null && it != "yes") model.refuse(Model.INSTALLER, "config_check", "is yes or left out, not $it") } != null
-        val notes = model.keys(Model.CATALOG).mapNotNull { key -> note.matchEntire(key)?.let { it.groupValues[1] to model.need(Model.CATALOG, key) } }.sortedBy { it.first != "en" }
         return Row(code, model.nameOf(code), model.device("hardware"), model.device("platform"),
             if (installs == null) null else model.product(code) ?: model.refuse(Model.DEVICE, "model_products", "has no name for the stock of $code"), checks,
             installs?.filter { it.verdict != Verdict.REFUSE }?.map { Stock(it.stock, it.verdict == Verdict.LIVE) } ?: model.stocks.map { Stock(it, false) }, refused,
             model.certificates.map { Files.readString(root.resolve(it)) }, model[Model.DEVICE, "dlp_controller"], wayBack,
-            systems[model.vendor] ?: throw IllegalArgumentException("vendors/${model.vendor} has no live.conf, and Lumen OS Live has to know the stock of $code"), notes.toMap(), emptyList())
+            systems[model.vendor] ?: throw IllegalArgumentException("vendors/${model.vendor} has no live.conf, and Lumen OS Live has to know the stock of $code"), emptyMap(), emptyList())
     }
 
-    private fun offers(model: Model, releases: List<Pair<ReleaseVersion, HubRelease>>): List<Offer> {
-        val pattern = model.need(Model.CATALOG, "image")
+    /**
+     * The app shows with a projector what its build cannot do yet. So these words are those that the file of the model had when the build [tag] was made, and not what is true for the next
+     * one. Only the lines with the notes are read there: the rest of such a file had other forms once. Without that file the words of today stand in the lists.
+     */
+    private fun notes(model: Model, tag: String?): Map<String, String> {
+        for (key in model.keys(Model.CATALOG)) if (note.matches(key) && model.origin(Model.CATALOG, key) != model.own.file) model.refuse(Model.CATALOG, key, "stands in the file of the model itself, because a build is described by the file that it had")
+        val then = tag?.let { published.source(it, model.own.file) }
+        val words = if (then == null) model.keys(Model.CATALOG).mapNotNull { key -> note.matchEntire(key)?.let { it.groupValues[1] to model.need(Model.CATALOG, key) } }
+            else then.decodeToString().lines().filter { it.trimStart('\'', '"').startsWith("note.") }.map { said -> noted.matchEntire(said.trimEnd())?.destructured?.let { (language, one, other) -> language to one + other } ?: throw Refused("${model.id}: a note of $tag cannot be read: $said") }
+        return words.sortedBy { it.first != "en" }.toMap()
+    }
+
+    private fun offers(released: Released): List<Offer> {
+        val model = released.model
         val keys = model.certificates.map { Certificate(root.resolve(it)) }
-        val whole = releases.mapNotNull { (version, release) ->
-            fun named(name: String) = name.replace("{version}", "$version")
-            // A release from before its model had updates has the image under an older name.
-            val image = (listOf(pattern) + words(model[Model.CATALOG, "images_before"].orEmpty())).map(::named).firstOrNull { release.file(it) != null }
-            if (image == null || release.file(SUMS) == null || release.file("$SUMS.sig") == null) null.also { say("${model.id}: ${release.tag} has no ${named(pattern)} with its signed sums, so it is no build") }
-            else Triple(version, release, image)
-        }
-        val (betas, stables) = whole.partition { it.second.beta }.toList().map { all -> all.maxByOrNull { it.first } }
-        return listOfNotNull(stables, betas?.takeIf { stables == null || it.first > stables.first }).map { (version, release, image) -> offer(model, version, release, image, image != pattern.replace("{version}", "$version"), keys) }
+        val channels = HashMap<String, Json.Table?>()
+        val offered = released.offered { address -> published.channel(address, keys).also { channels[address] = it }?.let { ReleaseVersion.read(it.text("version")) ?: throw Refused("$address offers ${it.text("version")}, which is no version of a release") } }
+        val lacks = released.broken.map { it.second }
+        for (lack in lacks) say("${model.id}: $lack")
+        for (left in offered.halfway - lacks.toSet()) say("${model.id}: $left, so the lists stay at what the channels offer")
+        return listOf(offered.stable to Released.STABLE, offered.beta to Released.BETA).mapNotNull { (whole, key) -> whole?.let { offer(model, it, beta = key == Released.BETA, if (it.alone) null else model[Model.CATALOG, key]?.let(channels::get), keys) } }
     }
 
-    /** With [alone] the release has no channel. A projector on which somebody installed it for good would never see an update, so nobody is offered that, whatever the image has inside. */
-    private fun offer(model: Model, version: ReleaseVersion, release: HubRelease, image: String, alone: Boolean, keys: List<Certificate>): Offer {
-        val channel = if (alone) null else model[Model.CATALOG, if (release.beta) "beta_manifest" else "stable_manifest"]?.let { channel(model, it, keys) }
-        if (channel != null) need(channel.text("version") == "$version") { "${model.id}: the channel names ${channel.text("version")}, and the newest release is ${release.tag}. The channel comes first" }
+    /** A release of Lumen OS Live alone has no channel. A projector on which somebody installed it for good would never see an update, so nobody is offered that, whatever the image has inside. */
+    private fun offer(model: Model, whole: Whole, beta: Boolean, channel: Json.Table?, keys: List<Certificate>): Offer {
+        val (release, image) = whole.release to whole.image
         val sums = signed(release.tag, SUMS, keys)
         val sha256 = sums.decodeToString().lines().mapNotNull(line::matchEntire).filter { it.groupValues[2] == image }.map { it.groupValues[1] }.singleOrNull()
         need(sha256 != null) { "${release.tag}: $SUMS does not name $image once" }
@@ -128,16 +164,12 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         need(size in 1..LARGEST && size % BLOCK == 0L) { "${release.tag}: $image has $size bytes, and an image has whole blocks and at most $LARGEST" }
         (channel?.get("image") as? Json.Table)?.let { need(it.text("name") == image && it.number("size") == size && it.text("sha256") == sha256) { "${model.id}: the image of the channel is not the $image of ${release.tag}" } }
 
-        val delivery = if (model.slots == Slots.SINGLE) Delivery.COMPUTER else Delivery.TRIAL
-        val install = delivery == Delivery.TRIAL && !alone && published.look(release.tag, image, size, sha256!!)?.installer == true
+        // A projector without another half got its releases from an installer on a computer once, which lies among their files. One without it is started by the app.
+        val delivery = if (model.slots == Slots.SINGLE && release.files.any { it.name.endsWith("-installer.zip") }) Delivery.COMPUTER else Delivery.TRIAL
+        val install = delivery == Delivery.TRIAL && !whole.alone && published.look(release.tag, image, size, sha256!!)?.installer == true
         val since = model[Model.CATALOG, "leftovers_cleared_from"]?.let { ReleaseVersion.read(it) ?: model.refuse(Model.CATALOG, "leftovers_cleared_from", "is a version, not $it") }
-        return Offer(Build(version, release.beta, delivery, release.tag, image, size, sha256!!, install, install && since != null && version >= since, emptyList()),
-            channel?.table("requires")?.row("vendor_incremental")?.map { (it as Json.Text).of }, alone)
-    }
-
-    private fun channel(model: Model, address: String, keys: List<Certificate>): Json.Table {
-        val (tag, name) = address.split('/').takeLast(2)
-        return Json.parse(signed(tag, name, keys)) as? Json.Table ?: model.refuse(Model.CATALOG, "tag", "has the channel $address, which is no table")
+        return Offer(Build(whole.version, beta, delivery, release.tag, image, size, sha256!!, install, install && since != null && whole.version >= since, emptyList()),
+            channel?.table("requires")?.row("vendor_incremental")?.map { (it as Json.Text).of }, whole.alone)
     }
 
     /** The file [name] of the release [tag], signed by one of [keys]. */
@@ -166,7 +198,9 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         const val BLOCK = 4096
         const val LARGEST = 4L shl 30
         private val note = Regex("note[.]([a-z]{2}(?:-r[A-Z]{2})?)")
-        private val keys = setOf("tag", "tags_before", "image", "images_before", "certs", "stable_manifest", "beta_manifest", "leftovers_cleared_from", "restore_file", "restore_files", "restore_stock")
+        /** A note as it stands in a TOML file: a text on one line without an escape. */
+        private val noted = Regex("['\"]${note.pattern}['\"] *= *(?:'([^']*)'|\"([^\"\\\\]*)\")")
+        private val keys = setOf("tag", "tags_before", "image", "images_before", "certs", Released.STABLE, Released.BETA, "channels_before", "leftovers_cleared_from", UnreadStocks.KEY, "restore_files", "restore_stock")
         private val dash = Regex("[\u2014\u2013;]")
         private val line = Regex("([0-9a-f]{64}) [ *](\\S+)")
     }

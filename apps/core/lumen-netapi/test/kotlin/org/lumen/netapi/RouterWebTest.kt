@@ -41,8 +41,8 @@ class RouterWebTest {
             val r = call("GET", path)
             assertThat(r.status).isEqualTo(200)
             assertThat(r.type).isEqualTo(type)
-            assertThat(r.body).isEqualTo(files[Router.PAGES[path]])
-            assertThat(r.headers).containsEntry("Content-Security-Policy", Router.PAGE_CSP)
+            assertThat(r.body).isEqualTo(files[DocPages.PAGES[path]])
+            assertThat(r.headers).containsEntry("Content-Security-Policy", DocPages.PAGE_CSP)
             assertThat(r.headers).containsEntry("X-Content-Type-Options", "nosniff")
         }
         assertThat(call("GET", "/docs/").body).isEqualTo(files["docs.html"])
@@ -50,9 +50,9 @@ class RouterWebTest {
     }
 
     @Test fun thePagePolicyAllowsOnlyThisProjector() {
-        assertThat(Router.PAGE_CSP).contains("connect-src 'self';")
-        assertThat(Router.PAGE_CSP).contains("script-src 'self';")
-        assertThat(Router.PAGE_CSP).doesNotContain("unsafe")
+        assertThat(DocPages.PAGE_CSP).contains("connect-src 'self';")
+        assertThat(DocPages.PAGE_CSP).contains("script-src 'self';")
+        assertThat(DocPages.PAGE_CSP).doesNotContain("unsafe")
     }
 
     @Test fun theRootLeadsToTheDocs() {
@@ -70,10 +70,10 @@ class RouterWebTest {
     }
 
     @Test fun typesByName() {
-        assertThat(Router.type("a.html")).isEqualTo("text/html; charset=utf-8")
-        assertThat(Router.type("a.css")).isEqualTo("text/css; charset=utf-8")
-        assertThat(Router.type("a.js")).isEqualTo("text/javascript; charset=utf-8")
-        assertThat(Router.type("a.json")).isEqualTo(Http.JSON)
+        assertThat(DocPages.type("a.html")).isEqualTo("text/html; charset=utf-8")
+        assertThat(DocPages.type("a.css")).isEqualTo("text/css; charset=utf-8")
+        assertThat(DocPages.type("a.js")).isEqualTo("text/javascript; charset=utf-8")
+        assertThat(DocPages.type("a.json")).isEqualTo(Http.JSON)
     }
 
     // ---------------------------------------------------------------- CORS
@@ -138,10 +138,10 @@ class RouterWebTest {
     }
 
     @Test fun pathsMatch() {
-        val exact = Router.Op("GET", "/v1/state", true, { true }) { _, _ -> Router.ok(org.lumen.json.Json.Obj()) }
+        val exact = Router.Op("GET", "/v1/state", true, { true }) { _, _ -> Answers.ok(org.lumen.json.Json.Obj()) }
         assertThat(exact.match("/v1/state")).isEmpty()
         assertThat(exact.match("/v1/states")).isNull()
-        val tpl = Router.Op("GET", "/v1/settings/{id}", true, { true }) { _, _ -> Router.ok(org.lumen.json.Json.Obj()) }
+        val tpl = Router.Op("GET", "/v1/settings/{id}", true, { true }) { _, _ -> Answers.ok(org.lumen.json.Json.Obj()) }
         assertThat(tpl.match("/v1/settings/picture.mode")).isEqualTo("picture.mode")
         assertThat(tpl.match("/v1/settings")).isNull()
         assertThat(tpl.match("/v1/actions/x")).isNull()

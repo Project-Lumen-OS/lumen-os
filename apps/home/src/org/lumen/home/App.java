@@ -69,7 +69,8 @@ public final class App extends Application {
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
             try {
                 recordCrash(e);
-            } catch (Throwable ignored) {
+            } catch (Throwable x) {
+                // the process ends all the same
             }
             if (def != null) def.uncaughtException(t, e);
             else Process.killProcess(Process.myPid());
@@ -102,10 +103,7 @@ public final class App extends Application {
 
     private void unlocked(BroadcastReceiver rx, long t0) {
         if (mGate.unlocked()) return;
-        try {
-            unregisterReceiver(rx);
-        } catch (Throwable ignored) {
-        }
+        unregisterReceiver(rx);
         Log.i(TAG, "boot: user unlocked +" + (SystemClock.uptimeMillis() - t0) + "ms");
         mGate.unlock();
     }

@@ -1,0 +1,37 @@
+Lumen OS: two changes of the volume behavior of an output at the same time no longer stop the system.
+
+dispatchDeviceVolumeBehavior tells the listeners through a RemoteCallbackList, which throws at a second beginBroadcast
+before the first one has finished. HdmiControlService calls it on its thread when a soundbar reports its volume, and
+setDeviceVolumeBehavior on a binder thread. Both at once stopped system_server (IllegalStateException, one X50 Ultra
+right after the start, with a soundbar on HDMI-CEC). The second one waits now. Every model.
+
+--- a/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
++++ b/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
+@@ -11045,15 +11045,20 @@
+     }
+ 
+     private void dispatchDeviceVolumeBehavior(AudioDeviceAttributes device, int volumeBehavior) {
+-        final int dispatchers = mDeviceVolumeBehaviorDispatchers.beginBroadcast();
+-        for (int i = 0; i < dispatchers; i++) {
+-            try {
+-                mDeviceVolumeBehaviorDispatchers.getBroadcastItem(i)
+-                        .dispatchDeviceVolumeBehaviorChanged(device, volumeBehavior);
+-            } catch (RemoteException e) {
++        // Lumen OS: a RemoteCallbackList has one broadcast at a time and throws at a second one. HDMI-CEC and an app
++        // that sets the behavior of an output come here on threads of their own, so the later one waits. The
++        // callbacks are oneway, nobody is held up by a listener.
++        synchronized (mDeviceVolumeBehaviorDispatchers) {
++            final int dispatchers = mDeviceVolumeBehaviorDispatchers.beginBroadcast();
++            for (int i = 0; i < dispatchers; i++) {
++                try {
++                    mDeviceVolumeBehaviorDispatchers.getBroadcastItem(i)
++                            .dispatchDeviceVolumeBehaviorChanged(device, volumeBehavior);
++                } catch (RemoteException e) {
++                }
+             }
++            mDeviceVolumeBehaviorDispatchers.finishBroadcast();
+         }
+-        mDeviceVolumeBehaviorDispatchers.finishBroadcast();
+     }
+ 
+     //==========================================================================================

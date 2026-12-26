@@ -46,12 +46,12 @@ with low latency. The Play 6 (MT5889) shows 1080p, so it has no 4K option.
 ## GPL-3.0 obligations (AirPlay)
 
 The receiver is GPL-3.0 (UxPlay). Its Corresponding Source is this repository at the version of the app: `apps/airplay` with `jni`, its patches and its
-build, the shared modules that the recipe names, the build of the package, and the sources of others as submodules at the commits of `apps/airplay/NOTICE`.
+build, the shared modules that the recipe names, the build of the package, and the source archives of others that `apps/airplay/NOTICE` and `inputs.lock` name.
 So a version of the app goes into the Store only from a commit that is public. The offer stands in the app (Screen casting, Licences: SOURCE.txt,
 GPL-3.0.txt, NOTICE.txt) and on the page Licences of the menu (`LicencesPage`).
 
 ## Tests
 
-- `./gradlew :airplay:check` (what the cards say, the model table, the sound and picture timing of the receiver, the commits of the submodules in NOTICE and, where the
-  submodules are there, the clock of UxPlay with our patches)
+- `./gradlew :airplay:check` (what the cards say, the model table, the sound and picture timing of the receiver, the archives in NOTICE, and the server itself with
+  our patches, compiled for this computer: who may pair, broken requests, lost packets of the sound, playlists, the clock of the sender)
 - `./gradlew :miracast:check` (the protocol of the sink, its page, its question over a picture, its control provider)

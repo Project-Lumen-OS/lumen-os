@@ -44,7 +44,8 @@ public final class AndroidDevice implements Device {
                 try (InputStream in = p.getInputStream()) {
                     byte[] b = new byte[8192];
                     for (int k; (k = in.read(b)) > 0; ) synchronized (o) { if (o.size() < (1 << 20)) o.write(b, 0, k); }
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    // the program ended: what it said until then counts
                 }
             });
             t.start();
@@ -82,6 +83,14 @@ public final class AndroidDevice implements Device {
         if (!path.startsWith("/sys/")) throw new IOException(path + " is no sysfs file");
         try (java.io.FileOutputStream o = new java.io.FileOutputStream(path)) {
             o.write(value.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        }
+    }
+
+    @Override public void endUpdateFile(String path) throws IOException {
+        if (!Snapshots.endable(path)) throw new IOException(path + " is no file of an update");
+        if (!path.equals(Snapshots.STATE)) { Files.deleteIfExists(new File(path).toPath()); return; }
+        try (FileOutputStream o = new FileOutputStream(path)) {
+            o.getFD().sync();
         }
     }
 
@@ -201,6 +210,8 @@ public final class AndroidDevice implements Device {
 
     @Override public String workDir() { return work; }
 
+    @Override public long workFree() { return new File(work).getUsableSpace(); }
+
     @Override public File file(String path) { return new File(path); }
 
     @Override public Result gsiTool(String... args) {
@@ -250,12 +261,15 @@ public final class AndroidDevice implements Device {
     @Override public synchronized void log(String line) {
         try (FileOutputStream o = new FileOutputStream(logFile, true)) {
             o.write((line + "\n").getBytes(StandardCharsets.UTF_8));
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            // the log is for the reader only: the installation goes on without it
         }
         logFile.setReadable(true, false);
     }
 
     static void sleep(long ms) {
-        try { Thread.sleep(ms); } catch (InterruptedException ignored) { }
+        try { Thread.sleep(ms); } catch (InterruptedException e) {
+            // nobody interrupts the installation: it has to come to its end
+        }
     }
 }

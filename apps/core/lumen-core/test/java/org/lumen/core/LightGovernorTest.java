@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,10 +24,10 @@ public final class LightGovernorTest {
     static final CoreCalls.Caller A = new CoreCalls.Caller(true, false, "uid:10077 a", 10077, "org.lumen.module.a");
     static final CoreCalls.Caller B = new CoreCalls.Caller(true, false, "uid:10078 b", 10078, "org.lumen.module.b");
 
-    static final class Hal implements LightGovernor.Hal {
+    static class Hal implements LightGovernor.Hal {
         final List<String> calls = new ArrayList<>();
         int user = 800;
-        boolean userOff, paused, failUser, failDim, failOff;
+        boolean userOff, paused, failUser, failDim, failOff, failOn, failBack, away;
 
         @Override public int user() throws Exception {
             if (failUser) throw new IllegalStateException("no answer");
@@ -39,14 +40,20 @@ public final class LightGovernorTest {
             calls.add("dim " + p);
         }
 
-        @Override public void back() { calls.add("back"); }
+        @Override public void back() throws Exception {
+            if (away || failBack) throw new IllegalStateException("the vendor is away");
+            calls.add("back");
+        }
 
         @Override public void off() throws Exception {
             if (failOff) throw new IllegalStateException("refused");
             calls.add("off");
         }
 
-        @Override public void on() { calls.add("on"); }
+        @Override public void on() throws Exception {
+            if (away || failOn) throw new IllegalStateException("the vendor is away");
+            calls.add("on");
+        }
 
         @Override public boolean userOff() { return userOff; }
 
@@ -55,8 +62,12 @@ public final class LightGovernorTest {
 
     static final class Marks implements LightGovernor.Journal {
         final Map<String, Boolean> m = new HashMap<>();
+        int asked;
 
-        @Override public boolean owed(String kind) { return m.getOrDefault(kind, false); }
+        @Override public boolean owed(String kind) {
+            asked++;
+            return m.getOrDefault(kind, false);
+        }
 
         @Override public void owe(String kind, boolean held) { m.put(kind, held); }
     }
@@ -155,11 +166,11 @@ public final class LightGovernorTest {
 
             @Override public void dim(int p) throws Exception { hal.dim(p); }
 
-            @Override public void back() { hal.back(); }
+            @Override public void back() throws Exception { hal.back(); }
 
             @Override public void off() throws Exception { hal.off(); }
 
-            @Override public void on() { hal.on(); }
+            @Override public void on() throws Exception { hal.on(); }
 
             @Override public boolean userOff() { return hal.userOff(); }
 
@@ -222,6 +233,87 @@ public final class LightGovernorTest {
         assertThat(hal.calls).hasSize(5);                      // twice: nothing more
     }
 
+    /** A module dies while the vendor is away: nobody would switch the light on again, so Core asks until the vendor takes it. */
+    @Test void aLightThatTheVendorDidNotTakeBackIsAskedForAgain() throws Exception {
+        call(A, "dim", 300);
+        call(A, "off", null);
+        hal.away = true;
+        hal.calls.clear();
+        g.clientGone(A);
+        g.tick();
+        assertThat(hal.calls).isEmpty();
+        assertThat(marks.owed(LightGovernor.OFF)).isTrue();
+        hal.away = false;
+        g.tick();
+        assertThat(hal.calls).containsExactly("on", "back").inOrder();
+        assertThat(marks.owed(LightGovernor.OFF) || marks.owed(LightGovernor.DIM)).isFalse();
+        g.tick();
+        assertThat(hal.calls).hasSize(2);                      // once
+    }
+
+    /** The vendor takes the level back and not the light itself: the screen would stay black until the next start. */
+    @Test void aLightThatStaysOffWhileItsLevelCameBackIsAskedForAgain() throws Exception {
+        call(A, "dim", 300);
+        call(A, "off", null);
+        hal.failOn = true;
+        hal.calls.clear();
+        g.clientGone(A);
+        assertThat(hal.calls).containsExactly("back");
+        hal.failOn = false;
+        g.tick();
+        assertThat(hal.calls).containsExactly("back", "on").inOrder();
+        assertThat(marks.owed(LightGovernor.OFF)).isFalse();
+    }
+
+    /** The other way round, and over the light of another module: the picture would stay dark. */
+    @Test void aLevelThatStaysLowWhileTheLightCameOnIsAskedForAgain() throws Exception {
+        call(A, "dim", 300);
+        call(B, "off", null);
+        hal.failBack = true;
+        g.clientGone(A);
+        hal.calls.clear();
+        call(B, "on", null);
+        assertThat(hal.calls).containsExactly("on");
+        hal.failBack = false;
+        g.tick();
+        assertThat(hal.calls).containsExactly("on", "back").inOrder();
+        assertThat(marks.owed(LightGovernor.DIM)).isFalse();
+    }
+
+    /** The marks lie outside of the app, and the watchdog comes some times a second for as long as the projector is on. */
+    @Test void theWatchdogReadsNoMarksWhileNothingIsOwed() throws Exception {
+        call(A, "dim", 300);
+        call(A, "off", null);
+        call(A, "on", null);
+        call(A, "back", null);
+        marks.asked = 0;
+        g.tick();
+        g.tick();
+        assertThat(marks.asked).isEqualTo(0);
+    }
+
+    /** What another module took meanwhile stays its own, and a sleep is no time for the light. */
+    @Test void anOwedLightIsNotTakenFromTheNextHolder() throws Exception {
+        call(A, "dim", 300);
+        hal.away = true;
+        g.clientGone(A);
+        hal.away = false;
+        now[0] += 100;
+        call(B, "dim", 500);
+        hal.calls.clear();
+        g.tick();
+        assertThat(hal.calls).isEmpty();
+        assertThat(g.heldDim()).isTrue();
+        hal.away = true;
+        g.clientGone(B);
+        hal.away = false;
+        g.sleep();
+        g.tick();
+        assertThat(hal.calls).isEmpty();
+        g.waking().run();
+        assertThat(hal.calls).containsExactly("back");
+    }
+
     @Test void aSilentHolderLosesItsLeaseAFrameRenewsIt() throws Exception {
         call(A, "off", null);
         now[0] += 1400;
@@ -246,10 +338,83 @@ public final class LightGovernorTest {
         g.clientGone(A);
         assertThat(hal.calls).containsExactly("off");
         assertThat(marks.owed(LightGovernor.OFF)).isTrue();
-        g.wake();
+        g.waking().run();
         assertThat(hal.calls).containsExactly("off", "on").inOrder();
-        g.wake();
+        g.waking().run();
         assertThat(hal.calls).hasSize(2);
+    }
+
+    /** The projector sleeps on its main thread, while the vendor may take a second for the light of a module. */
+    @Test void theMainThreadWaitsForNoCallToTheVendor() throws Exception {
+        CountDownLatch inside = new CountDownLatch(1), release = new CountDownLatch(1);
+        hal = new Hal() {
+            @Override public void off() throws Exception {
+                inside.countDown();
+                release.await();
+                super.off();
+            }
+        };
+        g = new LightGovernor(hal, LIM, marks, () -> now[0], events);
+        Map<String, Runnable> main = MainThreadWaits.actions();
+        main.put("a wake", () -> g.waking());
+        main.put("a new level of the user", g::userChanged);
+        main.put("whether a module holds the light", () -> { if (g.heldOff() || g.heldDim()) g.full(); });
+        main.put("a sleep", g::sleep);
+        assertThat(MainThreadWaits.check(() -> {
+            try {
+                call(A, "off", null);
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            }
+        }, inside, release, main)).isEmpty();
+        assertThat(hal.calls).containsExactly("off");
+        assertThat(marks.owed(LightGovernor.OFF)).isTrue();    // parked by the sleep that came meanwhile
+        g.waking().run();
+        assertThat(hal.calls).containsExactly("off", "on").inOrder();
+    }
+
+    @Test void aDimWhoseProjectorFallsAsleepWhileItReadsTheLightWritesNothing() throws Exception {
+        hal = new Hal() {
+            @Override public int user() throws Exception {
+                g.sleep();
+                return super.user();
+            }
+        };
+        g = new LightGovernor(hal, LIM, marks, () -> now[0], events);
+        assertThat(call(A, "dim", 300).get(CoreProtocol.KEY_LIMITED)).isEqualTo(true);
+        assertThat(g.lower(B, 200)).isFalse();
+        assertThat(hal.calls).containsExactly("user");
+        assertThat(g.heldDim()).isFalse();
+        assertThat(marks.owed(LightGovernor.DIM)).isFalse();
+    }
+
+    /** The wake waits for the thread of the vendor. When the projector sleeps again before its turn, the light stays with that sleep. */
+    @Test void aWakeThatComesLateEndsNoNewerSleep() throws Exception {
+        call(A, "off", null);
+        g.sleep();
+        Runnable first = g.waking();
+        g.sleep();
+        first.run();
+        assertThat(hal.calls).containsExactly("off");
+        assertThat(call(B, "dim", 300).get(CoreProtocol.KEY_BUSY)).isEqualTo(true);
+        g.waking().run();
+        assertThat(hal.calls).containsExactly("off", "on").inOrder();
+        assertThat(marks.owed(LightGovernor.OFF)).isFalse();
+    }
+
+    /** Android may say twice that it woke, and the second word may come out of the queue in the middle of the next night. */
+    @Test void aSecondWordOfTheSameWakeEndsNoNewerSleep() throws Exception {
+        g.sleep();
+        Runnable first = g.waking(), second = g.waking();
+        first.run();
+        call(A, "off", null);
+        g.sleep();
+        second.run();
+        assertThat(hal.calls).containsExactly("off");
+        g.waking().run();
+        g.waking().run();                                      // awake already, and it stays awake
+        assertThat(hal.calls).containsExactly("off", "on").inOrder();
+        assertThat(call(B, "dim", 300).get(CoreProtocol.KEY_PERMILLE)).isEqualTo(300);
     }
 
     @Test void aSourceChangeTakesEverythingBackAndTellsModules() throws Exception {
@@ -369,7 +534,7 @@ public final class LightGovernorTest {
         now[0] += 80;
         assertThat(call(A, "dim", 200).get(CoreProtocol.KEY_LIMITED)).isEqualTo(true);     // the standby owns the light
         assertThat(hal.calls).containsExactly("user", "dim 300").inOrder();
-        g.wake();
+        g.waking().run();
         assertThat(hal.calls).containsExactly("user", "dim 300", "back").inOrder();
         assertThat(marks.owed(LightGovernor.DIM)).isFalse();
         call(A, "dim", 200);                                   // and the module may act again

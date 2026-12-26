@@ -4,6 +4,7 @@ package org.lumen.report;
 import android.app.Activity;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.format.DateUtils;
@@ -17,6 +18,8 @@ import org.lumen.ui.Inter;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
+import org.lumen.ui.page.Ask;
+import org.lumen.ui.page.AskDialog;
 import org.lumen.ui.page.PaneProgress;
 import org.lumen.ui.page.PaneRow;
 import org.lumen.ui.page.TwoPane;
@@ -180,6 +183,8 @@ public final class ReportActivity extends Activity implements ReportJob.Listener
                 guideStart(crumb);
                 row(ReportView.Action.SEND, R.drawable.lumen_report_ic_send, R.string.lumen_report_send,
                         R.string.lumen_report_send_sub);
+                row(ReportView.Action.NOTE, R.drawable.lumen_report_ic_pencil, R.string.lumen_report_note, 0).secondLines(1);
+                showNote();
                 row(ReportView.Action.DETAILS, R.drawable.lumen_report_ic_shield_check, R.string.lumen_report_what,
                         R.string.lumen_report_what_sub).withMark(icon(R.drawable.lumen_report_ic_chevron));
                 row(ReportView.Action.CLOSE, R.drawable.lumen_report_ic_close, R.string.lumen_report_close, 0);
@@ -227,6 +232,9 @@ public final class ReportActivity extends Activity implements ReportJob.Listener
             case RETRY:
                 job.start(this);
                 break;
+            case NOTE:
+                askNote();
+                break;
             case DETAILS:
                 details = true;
                 render();
@@ -248,6 +256,25 @@ public final class ReportActivity extends Activity implements ReportJob.Listener
                 finish();
                 break;
         }
+    }
+
+    /** What happened, in one line of the user. */
+    private void askNote() {
+        Ask ask = new Ask(this, pal);
+        ask.form(getString(R.string.lumen_report_note), getString(R.string.lumen_report_note_ask), new Ask.Field[] {
+                new Ask.Field(null, job.note(), null).input(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES).max(ReportJob.NOTE_MAX)},
+                getString(R.string.lumen_report_done), getString(R.string.lumen_report_cancel), v -> {
+                    ask.hide();
+                    job.note(v[0]);
+                    showNote();
+                    return null;
+                });
+        AskDialog.show(this, ask);
+    }
+
+    private void showNote() {
+        PaneRow r = rows.get(ReportView.Action.NOTE);
+        if (r != null) r.setSecond(job.note().isEmpty() ? getString(R.string.lumen_report_note_sub) : job.note());
     }
 
     private void updateProgress() {

@@ -96,7 +96,7 @@ public final class HidlZoomTest extends GmpfSession {
     @Test public void aSessionThatMovesTheLens() {
         boot();
         open();
-        assertThat(order()).containsExactlyElementsIn(with(LOOK, "647()", "666(0)", "192()", "193()", "g2 194(1)", "g2 18(1, 2)", "121(0)", "117()", "153(12, 10)",
+        assertThat(order()).containsExactlyElementsIn(with(LOOK, "647()", "192()", "193()", "g2 194(1)", "g2 18(1, 2)", "121(0)", "117()", "153(12, 10)",
                 "153(11, 10)", "153(13, 10)", "116()", "116()", "g2 13()")).inOrder();
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         assertThat(order()).containsExactly("116()", "g2 13()", "119(4)", "116()", "g2 13()").inOrder();

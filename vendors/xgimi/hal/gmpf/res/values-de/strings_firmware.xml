@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vendor that this Lumen OS does not know (UnknownFirmware). -->
+<resources>
+    <string name="firmware_unknown_title">Unbekannte Firmware</string>
+    <string name="firmware_unknown_text">Lumen OS kennt die Firmware %1$s dieses Projektors nicht und kann Bild, Fokus und Augenschutz nicht steuern. Starten Sie den Projektor neu, dann ist sein eigenes System zurück. Die App Lumen OS Live sagt dort, welche Version nötig ist.</string>
+</resources>

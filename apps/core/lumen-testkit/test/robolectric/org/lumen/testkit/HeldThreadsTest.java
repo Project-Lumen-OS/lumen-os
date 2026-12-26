@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -92,6 +93,38 @@ public final class HeldThreadsTest {
         });
         AppProcess.settle();
         assertThat(did).containsExactly("b", "a hears true", "a has the answer", "b again").inOrder();
+    }
+
+    /** The same with every processor busy: the thread that has what it waited for wakes late, and is the next all the same. */
+    @Test public void itIsTheNextAlsoOnABusyComputer() {
+        AtomicBoolean busy = new AtomicBoolean(true);
+        for (int i = 0; i < 3 * Runtime.getRuntime().availableProcessors(); i++) {
+            Thread t = new Thread(() -> { while (busy.get()) Thread.onSpinWait(); }, "busy");
+            t.setDaemon(true);
+            t.start();
+        }
+        try {
+            Handler a = thread("a"), b = thread("b");
+            List<String> order = new ArrayList<>();
+            for (int i = 0; i < 60; i++) {
+                a.post(() -> {
+                    FutureTask<String> answer = new FutureTask<>(() -> "answer");
+                    b.post(answer);
+                    b.post(() -> did.add("b again"));
+                    try {
+                        did.add(answer.get(HANGS_S, TimeUnit.SECONDS));
+                    } catch (Exception e) {
+                        did.add(e.toString());
+                    }
+                });
+                AppProcess.settle();
+                order.add("answer");
+                order.add("b again");
+            }
+            assertThat(did).containsExactlyElementsIn(order).inOrder();
+        } finally {
+            busy.set(false);
+        }
     }
 
     @Test public void theyWorkWhileTheMainThreadWaits() throws Exception {

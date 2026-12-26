@@ -2,7 +2,7 @@
 package org.lumen.imageplan.systemlayer
 
 import org.lumen.imageplan.systemlayer.LayerIssue.WORD
-import org.lumen.models.ReleaseVersion
+import org.lumen.models.TrialVersion
 import org.lumen.models.VersionCode
 
 /** The values that a recipe takes from outside. */
@@ -35,7 +35,10 @@ internal class LayerWords(private val model: LayerModel, private val records: La
         /** The rules by which a term counts the versions, from the one place that the queue of the releases asks too. */
         val codes = mapOf(LayerTerm.VERSION_CODE to VersionCode.ORDERED, LayerTerm.RELEASE_NUMBER to VersionCode.UNMARKED)
 
-        private fun code(term: LayerTerm, version: String) = ReleaseVersion.read(version)?.let(codes.getValue(term)::inside)?.toString() ?: layerRefuse("version $version: no release version, or its mark is not beta 1 to 49 or rc 1 to 48")
+        private fun code(term: LayerTerm, version: String) = codes.getValue(term).inside(version)?.toString() ?: layerRefuse("version $version: no release version, or its mark is not beta 1 to 49 or rc 1 to 48")
+
+        /** Where the mark does not count, the number needs only x.y.z, and a checking image can have any word behind it. The one of a trial is another number than that of the version that it tries. */
+        fun unmarked(version: String) = if (TrialVersion.read(version) == null) version.substringBefore('-') else version
 
         /** What follows from the records alone, null for what does not. There is no "else": a new term says here which of the two it is, or it does not compile. */
         fun recorded(term: LayerTerm, version: String, buildId: String, statsApps: String?): String? = when (term) {
@@ -43,8 +46,7 @@ internal class LayerWords(private val model: LayerModel, private val records: La
             LayerTerm.BUILD -> buildId
             LayerTerm.STATS_APPS -> statsApps
             LayerTerm.VERSION_CODE -> code(term, version)
-            // The mark does not count, and a local image can have any word there.
-            LayerTerm.RELEASE_NUMBER -> code(term, version.substringBefore('-'))
+            LayerTerm.RELEASE_NUMBER -> code(term, unmarked(version))
             LayerTerm.SECONDS -> "${layerSeconds(LayerEditProps.minute(buildId))}"
             LayerTerm.DATE -> LayerEditProps.date(buildId)
             // The UUID of an image can rest on it, and no text of a layer.

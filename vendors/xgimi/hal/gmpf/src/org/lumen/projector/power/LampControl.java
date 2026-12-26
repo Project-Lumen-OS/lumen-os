@@ -173,7 +173,7 @@ final class LampControl {
             return g == null || g.ok();
         } catch (Throwable t) {
             Log.w(TAG, "guard: " + t);
-            return true;
+            return want == WANT_OFF;                          // not known: the lamp may go off, never on
         }
     }
 
@@ -332,10 +332,7 @@ final class LampControl {
     }
 
     private static int strPollTries() {
-        int n = STR_POLL_DEFAULT;
-        try {
-            n = Integer.parseInt(android.os.SystemProperties.get("persist.lumen.str_lamp_polls", "").trim());
-        } catch (Throwable ignored) { }
+        int n = android.os.SystemProperties.getInt("persist.lumen.str_lamp_polls", STR_POLL_DEFAULT);
         return Math.max(1, Math.min(STR_POLL_MAX, n));
     }
 

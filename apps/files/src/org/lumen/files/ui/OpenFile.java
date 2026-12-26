@@ -104,11 +104,14 @@ final class OpenFile {
     private void fetchApp(Fs fs, Entry e) {
         final File out = new File(ApkInstall.cache(mActivity), Names.hidden(e.name) ? "app.apk" : e.name);
         mJobs.run(R.string.files_preparing, stop -> {
-            copy(fs, e, out, stop);
-            if (stop.getAsBoolean()) {
-                out.delete();
-                return new Jobs.End(Outcome.CANCELLED, null, "");
+            boolean whole = false;
+            try {
+                copy(fs, e, out, stop);
+                whole = !stop.getAsBoolean();
+            } finally {
+                if (!whole) out.delete();
             }
+            if (!whole) return new Jobs.End(Outcome.CANCELLED, null, "");
             mActivity.runOnUiThread(() -> {
                 if (!ApkInstall.start(mActivity, out)) failed(e);
             });

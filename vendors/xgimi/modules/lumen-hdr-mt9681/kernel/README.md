@@ -18,7 +18,7 @@ Highlights: `meta_mode=1` reads the stream's static metadata (GetAttr 0x306: Max
 source-peak cap (downward only, the 4000-nit ceiling stays) and as the fallback when histogram reads fail
 (`hist_stale_ms`); `knee_pct` / `knee_min_pct` start the roll-off lower (never below that share of the target, never
 above the BT.2390 knee); `end_slope_pct` keeps a slope up to the source peak and backs off to 0 where the knee meets the
-BT.2390 one. Defaults keep the original engine bit for bit (the meta test's digests, `test/legacy_golden.json`). The Store module loads it
+BT.2390 one. Defaults keep the original engine bit for bit (`CurveTest` has the digests). The Store module loads it
 with `meta_mode=1 knee_pct=200 knee_min_pct=25 end_slope_pct=85`. Histogram and luma statistics are read only on
 HDR10 ticks (with no video every failed read made the vendor driver log four lines).
 

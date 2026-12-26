@@ -196,7 +196,11 @@ public final class ClockDream extends DreamService {
         mH.removeCallbacks(mTick);
         mH.removeCallbacks(mStartLamp);
         if (mReceiver != null) {
-            try { unregisterReceiver(mReceiver); } catch (Throwable ignored) { }
+            try {
+                unregisterReceiver(mReceiver);
+            } catch (IllegalArgumentException e) {
+                // the start ended before it was registered
+            }
             mReceiver = null;
         }
     }

@@ -37,6 +37,7 @@ section picture  (stock order: settings_tree_product_dayao (G0058 V1.7.116): the
   toggle picture.dynamic_contrast
   page picture.pro
   action picture.reset
+  page picture.inputs
   -- hdmi
   choice hdmi.range [auto, full, limited]
   choice hdmi.edid [compat, enhanced] ordered
@@ -136,6 +137,10 @@ page picture.wb
   slider picture.wb2.red_offset 0..100
   slider picture.wb2.green_offset 0..100
   slider picture.wb2.blue_offset 0..100
+page picture.inputs
+  toggle picture.inputs.same
+  action picture.inputs.copy
+  action picture.inputs.undo
 page settings.power_on_off
   toggle power.on_music
 page settings.advanced

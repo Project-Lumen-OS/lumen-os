@@ -3,13 +3,14 @@ package org.lumen.projector.power;
 
 import android.content.Context;
 import android.os.SystemProperties;
-import android.provider.Settings;
+
+import org.lumen.system.FirstSetup;
 
 /**
  * Sleep or power off, the one rule of the XGIMI stock. Stock (PowerManagerService): every sleep
  * of the stock window manager reaches goToSleep with the vendor's own reason 100 (other reasons press the power key,
  * which leads there too), and that goToSleep asks getShutdownMode first. Its portable part powers the projector off
- * instead of the STR sleep while the user setup is not complete (Secure user_setup_complete 0) or once this boot's STR
+ * instead of the STR sleep while the user setup is not complete ({@link FirstSetup}) or once this boot's STR
  * count strSuspendCnt has reached strMaxCount: strSuspendCnt is 1 at boot and grows by one in the STR prepare of every
  * sleep that stays a sleep, strMaxCount is {@link #LIMIT} read once at boot. So with a limit of N the Nth sleep of a boot
  * is a cold power off. Stock's other reasons are not Lumen's to read: an update ready (Lumen's updater restarts instead,
@@ -40,7 +41,7 @@ public final class SleepRule {
         /** {@link #LIMIT}. */
         int limit();
 
-        /** Secure user_setup_complete is not 0. */
+        /** The first setup is over. */
         boolean setupComplete();
     }
 
@@ -116,7 +117,7 @@ public final class SleepRule {
             @Override public int limit() { return SystemProperties.getInt(LIMIT, LIMIT_UNSET); }
 
             @Override public boolean setupComplete() {
-                return c == null || Settings.Secure.getInt(c.getContentResolver(), "user_setup_complete", 0) != 0;
+                return c == null || FirstSetup.done(c);
             }
         };
     }

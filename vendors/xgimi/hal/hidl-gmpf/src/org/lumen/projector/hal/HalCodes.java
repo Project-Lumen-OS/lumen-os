@@ -70,7 +70,7 @@ final class HalCodes {
     static final HidlCode GMPF_CORRECT_KEYSTONE_RESET = new HidlCode(207, "correctKeystoneReset", null);
     static final HidlCode GMPF_GET_BOOT_REASON = new HidlCode(230, "getBootReason", null);
     static final HidlCode GMPF_GO_TO_BOOT_COMPLETED = new HidlCode(237, "goToBootCompleted", null);
-    static final HidlCode GMPF_GO_TO_SLEEP = new HidlCode(241, "goToSleep", "0,0");
+    static final HidlCode GMPF_GO_TO_SLEEP = new HidlCode(241, "goToSleep", "0..1,0..1");
     static final HidlCode GMPF_NEW_AUTO_KST = new HidlCode(272, "newAutoKst", null);
     static final HidlCode GMPF_GET_TOF_DISTANCE = new HidlCode(279, "getTofDistance", null);
     static final HidlCode GMPF_GET_PROJ_CURTAIN_ADP = new HidlCode(289, "getProjCurtainAdp", null);

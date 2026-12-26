@@ -120,7 +120,7 @@ class Planner internal constructor(val registry: Registry, val policy: LivePolic
             return Planner(registry, policy, operations(input.resolveSibling(TABLE)))
         }
 
-        /** The same without asking for their review, for the suites that are about packaging and take the teaching tables. No build asks for it. */
+        /** The same without asking for their review, for the suites that are about packaging and take the teaching tables, and for the stages of a release, whose tables main has reviewed. No build asks for it. */
         internal fun unreviewed(input: Path): Planner {
             fun text(table: String) = Files.readString(input.resolveSibling(table))
             return parse(Files.readString(input), text(LivePolicy.TABLE), text(TABLE))

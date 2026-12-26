@@ -6,6 +6,8 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
@@ -217,6 +219,31 @@ public final class MenuLifeTest {
         press(m, KeyEvent.KEYCODE_BACK);
         assertThat(m.isShowing()).isTrue();
         assertThat(strips(m)).isEqualTo(0);
+    }
+
+    /**
+     * A step on a slider goes out 200 ms later, or when its row leaves the list. The projector refuses this one, and the menu draws its page anew
+     * for that, in the middle of the change that has just taken the row away. Three projectors crashed in the next drawing.
+     */
+    @Test
+    public void aStepThatIsRefusedAsItsRowLeavesLeavesTheListWhole() {
+        MenuController m = menu();
+        m.show(MenuRequest.PAGE + MenuSpec.PICTURE);
+        idle(1_000);
+        SliderRow row = null;
+        for (View v : ((MenuView) m.host().current()).currentPage().rows()) if (v instanceof SliderRow) row = (SliderRow) v;
+        assertThat(row.requestFocus()).isTrue();
+        row.onKeyDown(KeyEvent.KEYCODE_DPAD_RIGHT, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
+        assertThat(row.getValue()).isEqualTo(26);
+        ViewGroup list = (ViewGroup) row.getParent().getParent();
+        device.refusal = Note.of("lumen_m_toast_failed");
+        m.show(MenuRequest.ROW + FeatureId.GAME_MODE.id);
+        assertThat(device.sent).isEmpty();
+        assertThat(row.getValue()).isEqualTo(25);
+        List<View> there = new ArrayList<>();
+        for (int i = 0; i < list.getChildCount(); i++) there.add(((MenuRowFrame) list.getChildAt(i)).row);
+        assertThat(there).containsExactlyElementsIn(((MenuView) m.host().current()).currentPage().rows()).inOrder();
+        m.host().current().rootView().draw(new Canvas(Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)));
     }
 
     private static void press(MenuController m, int key) {

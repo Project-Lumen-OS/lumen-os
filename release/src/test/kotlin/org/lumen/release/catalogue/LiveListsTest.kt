@@ -4,9 +4,6 @@ package org.lumen.release.catalogue
 import com.google.common.truth.Truth.assertThat
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.KeyFactory
-import java.security.Signature
-import java.security.spec.PKCS8EncodedKeySpec
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -14,9 +11,9 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.models.Json
 import org.lumen.release.Certificate
-import org.lumen.release.Checkout
 import org.lumen.release.Waits
 import org.lumen.release.publish.HubFailed
+import org.lumen.release.publish.Neutral
 import org.lumen.release.publish.PlayedGitHub
 import org.lumen.release.refusal
 
@@ -29,9 +26,9 @@ class LiveListsTest {
     private var rows = all.rows.take(3)
     private var answers = true
     private val asked = mutableListOf<Long>()
+    private val said = mutableListOf<String>()
     private val names = listOf("catalog-v3.json", "catalog-v2.json", "catalog.json")
-    private val key = KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(Files.readAllBytes(Checkout.root.resolve("apps/sdk/testkeys/platform.pk8"))))
-    private fun sign(bytes: ByteArray): ByteArray = Signature.getInstance("SHA256withRSA").run { initSign(key); update(bytes); sign() }
+    private fun sign(bytes: ByteArray): ByteArray = Neutral.signature(bytes)
 
     @AfterEach fun close() = played.close()
     @BeforeEach fun out() {
@@ -39,12 +36,12 @@ class LiveListsTest {
         for (list in LiveList.entries) Catalogue(100, rows, all.makers).text(list).encodeToByteArray().let { index.files += mapOf(list.file to it, "${list.file}.sig" to sign(it)) }
     }
 
-    private fun run(now: Long = 1000, really: Boolean = true): Boolean = LiveLists(folder, played.hub(), Certificate(Checkout.root.resolve("apps/sdk/testkeys/platform.x509.pem")), { place, serial, files ->
+    private fun run(now: Long = 1000, really: Boolean = true): Boolean = LiveLists(folder, played.hub(), Certificate(Neutral.certificate), { place, serial, files ->
         assertThat(files).isEqualTo(names)
         asked += serial
         if (!answers) throw Waits("the signature")
         for (name in files) Files.write(place.resolve("$name.sig"), sign(Files.readAllBytes(place.resolve(name))))
-    }, {}).run(now, really) { serial -> Catalogue(serial, rows, all.makers) }
+    }, said::add).run(now, really) { serial -> Catalogue(serial, rows, all.makers) }
 
     private fun serials() = names.map { (Json.parse(played.of("index").files.getValue(it)) as Json.Table).number("serial") }
     private fun uploads() = played.changes.filter { it.startsWith("upload ") }.map { it.removePrefix("upload index/") }
@@ -59,6 +56,7 @@ class LiveListsTest {
         rows = all.rows
         assertThat(run(really = false)).isTrue()
         assertThat(played.changes).isEmpty()
+        assertThat(said).contains("catalog-v3.json: G0130: is new, beta 1.0.10-beta16, starts on v6.16.24 v6.17.12, can be installed for good on v6.16.24 v6.17.12")
         assertThat(run()).isTrue()
         assertThat(uploads()).isEqualTo(names.flatMap { listOf("$it.sig", it) })
         assertThat(serials()).isEqualTo(listOf(1000L, 1000L, 1000L))

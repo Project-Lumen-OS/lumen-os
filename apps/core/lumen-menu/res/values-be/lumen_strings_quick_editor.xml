@@ -46,7 +46,6 @@
     <string name="lumen_qe_move_keys">Рухаць</string>
     <string name="lumen_qe_move_cancel">Адмяніць, вярнуць як было</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_sub">Па назве або яе частцы</string>
     <string name="lumen_qe_search_title">Знайсці наладу</string>
     <string name="lumen_qe_search_hint">Напрыклад, MEMC</string>
     <string name="lumen_qe_nothing">Нічога не знойдзена</string>

@@ -126,7 +126,7 @@ public final class RotatePanelTest {
         assertThat(turns).containsExactly("+2.0");
     }
 
-    @Test public void theGearGoesBackToWhereTheCardOpened() {
+    @Test public void aHeldGearGoesBackToWhereTheCardOpenedAndAShortOneDoesNothing() {
         for (boolean slow : new boolean[] {false, true}) {
             now = 1;
             open(slow);
@@ -137,6 +137,9 @@ public final class RotatePanelTest {
             }
             turns.clear();
             assertThat(KeyTools.menuKey(false)).isTrue();
+            work();
+            assertThat(turns).isEmpty();
+            assertThat(KeyTools.menuKey(true)).isTrue();
             work();
             assertThat(turns).containsExactly("-1.5");
             OverlayHost.get(app).dismissAll(false);

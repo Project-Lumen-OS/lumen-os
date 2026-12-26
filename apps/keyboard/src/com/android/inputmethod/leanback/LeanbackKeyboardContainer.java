@@ -440,6 +440,9 @@ public class LeanbackKeyboardContainer {
     // if voice is on
     private boolean mVoiceOn;
 
+    // Lumen: the recogniser was asked to listen and has not been told to end
+    private boolean mAsksRecogniser;
+
     // Whether to allow escaping north or not
     private boolean mEscapeNorthEnabled;
 
@@ -533,6 +536,7 @@ public class LeanbackKeyboardContainer {
             mVoiceButtonView.showNotListening();
             mSpeechRecognizer.cancel();
             mSpeechRecognizer.setRecognitionListener(null);
+            mAsksRecogniser = false;
             mVoiceOn = false;
         }
 
@@ -634,6 +638,21 @@ public class LeanbackKeyboardContainer {
 
     public void cancelVoiceRecording() {
         mVoiceAnimator.startExitAnimation();
+    }
+
+    /** Lumen: the keyboard goes away. The recogniser stops listening, and what it has heard is typed into no other field. */
+    public void stopVoice() {
+        if (!mAsksRecogniser) return;
+        mAsksRecogniser = false;
+        mVoiceOn = false;
+        mSpeechRecognizer.cancel();
+        mSpeechRecognizer.setRecognitionListener(null);
+    }
+
+    /** Lumen: another keyboard takes the place of this one (a language, a theme, a resolution), or the service ends. */
+    public void release() {
+        stopVoice();
+        mSpeechRecognizer.destroy();
     }
 
     public void resetVoice() {
@@ -1579,6 +1598,7 @@ public class LeanbackKeyboardContainer {
                 cancelVoiceRecording();
             }
         });
+        mAsksRecogniser = true;
         mSpeechRecognizer.startListening(mRecognizerIntent);
     }
 

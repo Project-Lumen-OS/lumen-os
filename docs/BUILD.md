@@ -28,16 +28,20 @@ An emulator of Android TV 14 takes such a package. A projector with Lumen OS doe
 
 ### LumenAirPlay
 
-The AirPlay receiver comes from the Store, no image has it. It is the one app with code for the processor, so it needs the NDK and the sources of four other projects, which are submodules here:
+The AirPlay receiver comes from the Store, no image has it. It is the one app with code for the processor, and it is built like every other app:
 
 ```sh
-git submodule update --init --depth 1 apps/third_party/UxPlay apps/third_party/libplist apps/third_party/boringssl apps/third_party/alac
-./gradlew sdk -PwithNdk=true                          # the licence of Google: ENVIRONMENT.md#the-android-sdk
-./gradlew fetchInputs -Pinputs=framework-headers      # the one file of inputs.lock that an app needs
 ./gradlew app -Papp=LumenAirPlay
 ```
 
-The package is `image-plan/build/apps/store/AirPlay.apk`. `./gradlew doctor` says what of this is missing. `./gradlew storeApps` makes it too.
+The package is `image-plan/build/apps/store/AirPlay.apk`. `./gradlew storeApps` makes it too. The first time the build brings what no other app needs, and compares each file with its SHA-256:
+
+* the sources of the four projects that the receiver is made of, 72 MB from GitHub: the rows `airplay-*` of `inputs.lock`, which `apps/airplay/NOTICE` names too,
+* the NDK r29 of `android-sdk.lock`, 750 MB from Google and 2.4 GB on the disk, into `~/.cache/lumen/android-sdk`. That is under the [licence of the SDK](ENVIRONMENT.md#the-android-sdk), so somebody has to have accepted it on this computer. An NDK of this version that is there already is taken.
+
+After that the libraries are compiled only when their sources change, one minute on four cores, and they come out of the build cache otherwise. The same sources give the same bytes on every computer. `./gradlew doctor` says what will be fetched.
+
+A new version of one of the four projects is a new row in `inputs.lock` and the same address, size and SHA-256 in `apps/airplay/NOTICE` and its copy in `assets/licenses`. `./gradlew :airplay:check` compares them.
 
 ## Images
 
@@ -61,13 +65,13 @@ In `image-plan/build/images/<model>` lie then:
 | `summary.tsv` | what it was made from, with the SHA-256 of every package, and what was asked of it |
 | `differences.tsv` | the paths in which it differs from the state that a person has reviewed |
 
-The first image takes three minutes on 20 cores and 13 GB of free disk while it is made. 3 GB of that stay. The same command without a change ends after ten seconds with `is unchanged`. A failed build leaves no image there, not even an older one.
+The first image takes three minutes on 20 cores and 14 GB of free disk while it is made. 3 GB of that stay. The same command without a change ends after ten seconds with `is unchanged`. A failed build leaves no image there, not even an older one.
 
 **The image is not signed.** No projector starts it, and there is no command here that installs it. How the signatures get into one is in [image-plan/README.md](../image-plan/README.md#signed-files), and what comes after it in [RELEASE.md](RELEASE.md).
 
 ### Checking build and release
 
-Without another word an image has the version 0.0.0. Such a checking build may differ from the reviewed state, and says in what. A release has a version (`-PimageVersion=1.0.12`) and refuses the same thing. It also wants a commit without a changed file, a recorded base, the exact versions of the programs and an entry in the registry. [image-plan/README.md](../image-plan/README.md#what-a-release-asks-more) has the list.
+Without another word an image has the version 0.0.0. Such a checking build may differ from the reviewed state, and says in what. A [trial](RELEASE.md#a-trial) for our own projectors may too, and has the version that it tries with `-trial1` behind it. A release has a version (`-PimageVersion=1.0.12`) and refuses the same thing. It also wants a commit without a changed file, a recorded base, the exact versions of the programs and an entry in the registry. [image-plan/README.md](../image-plan/README.md#what-a-release-asks-more) has the list.
 
 ### The same image twice
 
@@ -79,7 +83,3 @@ diff a/apps.tsv b/apps.tsv                           # the packages alone, from 
 ```
 
 The build time in the image is the time of the commit. `-PbuildId=<yyyyMMddHHmm>` gives another one, to compare the images of two commits.
-
-### An Android base of your own
-
-`./gradlew image -Pmodel=g0082 -Pbase=<directory>`, see [BASE.md](BASE.md) and [SELFBUILD.md](../image-plan/SELFBUILD.md).

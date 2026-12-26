@@ -20,10 +20,12 @@ import org.lumen.projector.geometry.ZoomSteps;
 public final class LensStepsTest {
     private static final String LEFT = "shiftMove[" + ZoomHal.SHIFT_LEFT + "]", STOP = "shiftMove[" + ZoomHal.SHIFT_STOP + "]", SETTLE = "shiftCompensation[]",
             LAST = "pushPullScreenState[0]";
+    private static final int IN_A_GAME = 7;
 
     private final MovingVendor vendor = new MovingVendor();
     private final List<Long> waits = new ArrayList<>();
-    private final Mt9681Zoom zoom = new Mt9681Zoom(vendor.hal, line -> { });
+    private int rule;
+    private final Mt9681Zoom zoom = new Mt9681Zoom(vendor.hal, IN_A_GAME, line -> { });
     private final CardVendor<ZoomIo> thread = new CardVendor<ZoomIo>() {
         @Override public boolean ready() { return true; }
 
@@ -40,10 +42,26 @@ public final class LensStepsTest {
     private Result run(String motor, String dir, int steps) {
         vendor.sent.clear();
         waits.clear();
-        return new ZoomSteps(thread, waits::add, line -> { }).run(motor, dir, steps);
+        ZoomSteps lens = new ZoomSteps(thread, waits::add, line -> { });
+        Result r = lens.run(motor, dir, steps);
+        rule = lens.rule();
+        return r;
     }
 
     private String last() { return vendor.sent.get(vendor.sent.size() - 1); }
+
+    @Test public void aGameAtTopSpeedHoldsTheLensForTheNetworkToo() {
+        vendor.speed = 3;
+        vendor.plays = true;
+        run(LensSteps.ZOOM, LensSteps.SMALLER, 1);
+        assertThat(rule).isEqualTo(IN_A_GAME);
+        run(LensSteps.SHIFT, LensSteps.LEFT, 1);
+        assertThat(rule).isEqualTo(IN_A_GAME);
+        assertThat(vendor.sent).isEmpty();
+        vendor.plays = false;
+        run(LensSteps.ZOOM, LensSteps.SMALLER, 1);
+        assertThat(rule).isEqualTo(0);
+    }
 
     @Test
     public void twoStepsOfTheLensShiftAreTwoShortPresses() {

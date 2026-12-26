@@ -21,12 +21,12 @@ import org.lumen.projector.geometry.ZoomIo.Size;
 
 /** What the zoom screen of an MT9681 projector sends: the stock's calls in the stock's order, the dial past its three parts, and every close. */
 public final class Mt9681ZoomTest {
-    private static final int SMALLER = 1, BIGGER = -1;
+    private static final int SMALLER = 1, BIGGER = -1, IN_A_GAME = 7;
     private static final String SCREEN_OFF = "pushPullScreenState[0]";
 
     private final MovingVendor vendor = new MovingVendor();
     private final List<String> log = new ArrayList<>();
-    private final Mt9681Zoom zoom = new Mt9681Zoom(vendor.hal, log::add);
+    private final Mt9681Zoom zoom = new Mt9681Zoom(vendor.hal, IN_A_GAME, log::add);
     /** What the timer of the motor was set to, each time. */
     private final List<Long> timers = new ArrayList<>();
 
@@ -43,6 +43,15 @@ public final class Mt9681ZoomTest {
         Press p = zoom.press(from, dir);
         assertThat(p.answer).isEqualTo(answer);
         return p.size;
+    }
+
+    @Test public void aGameAtTopSpeedKeepsItShut() {
+        assertThat(zoom.refusal()).isEqualTo(0);
+        vendor.speed = 3;
+        assertThat(zoom.refusal()).isEqualTo(0);                          // chosen, and no game runs
+        vendor.plays = true;
+        assertThat(zoom.refusal()).isEqualTo(IN_A_GAME);
+        assertThat(vendor.sent).isEmpty();
     }
 
     @Test public void theOpeningIsTheOneOfTheStock() throws Exception {

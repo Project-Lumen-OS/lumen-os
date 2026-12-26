@@ -180,7 +180,8 @@ internal fun imageSelectionCase() {
     same(many(family = "x50", brand = "jmgo"), "kd11cn")
     same(all.container("g0002") + all.container("kd11cn"), "erofsext4")
     refused("BLOCKED: say which images") { many() }
-    refused("BLOCKED: the registry has no model g0092. It has g0001, g0002, g0153, kd11cn") { all.one("g0092") }
+    refused("BLOCKED: the registry has no model g0093. It has g0001, g0002, g0153, kd11cn") { all.one("g0093") }
+    refused("BLOCKED: g0092 is in preparation and has no image yet. ./gradlew :image-plan:modelGaps -Pmodel=g0092 says what it lacks") { all.one("g0092") }
     for (held in listOf({ all.one("g0153") }, { many("g0001,g0153") }, { many("g0153") })) refused("BLOCKED: g0153 is on hold, no image is made of it") { held() }
     refused("BLOCKED: the registry has no family rs99, only big, bigger, horse, rs30, x50, z9x") { many(family = "rs99") }
     refused("BLOCKED: the registry has no brand sony") { many(brand = "sony") }
@@ -308,6 +309,11 @@ internal fun imageAnswersCase(scratch: Path) {
     for (row in receipt.lines().filter { it.isNotEmpty() && "a.apk" !in it && "b.apk" !in it }) refused("BLOCKED: stage.tsv is about an unsigned delivery") { answer(allowed.replace("$row\n", ""), seen, order = beta) }
     // A checking image can be signed too, for the first trial on a projector.
     LocalImage.of(MODELS, MODEL, "erofs", "0.0.0", BUILD, BASE, OTHER, signed = true).let { order -> check(receipt in answer(signed(stage), order.report(published(), nodes, header), order = order)) }
+    // A trial goes onto a projector, so it needs the signed files as a release does. It has no decision and no source commit.
+    fun trial(signed: Boolean) = LocalImage.of(MODELS, MODEL, "erofs", "1.0.10-beta4-trial1", BUILD, BASE, OTHER, signed).let { order -> order to order.report(published(), nodes, header.replace(uuid, order.identity.uuid)) }
+    val tried = released.replace("1.0.10-beta4", "1.0.10-beta4-trial1")
+    trial(true).let { (order, about) -> check("build\tlocal-1.0.10-beta4-trial1-$BUILD\n" in answer(signed(tried), about, order = order)); refused("BLOCKED: stage.tsv names a decision for the version 1.0.10-beta4-trial1") { answer(signed(tried) + "release-candidate\tNEUTRAL-1\n", about, order = order) } }
+    trial(false).let { (order, about) -> refused("BLOCKED: an image with the version 1.0.10-beta4-trial1 is only finished with its signed files") { answer(tried, about, order = order) } }
     refused("BLOCKED: stage.tsv names no source commit for a release") { answer(released + "release-candidate\tNEUTRAL-1\n", seen, order = beta) }
     refused("BLOCKED: stage.tsv names no decision for the version 1.0.10-beta4") { answer(released, seen, order = beta) }
     refused("BLOCKED: stage.tsv names a decision for the version 0.0.0") { answer(stage + "release-candidate\tNEUTRAL-1\n", report) }

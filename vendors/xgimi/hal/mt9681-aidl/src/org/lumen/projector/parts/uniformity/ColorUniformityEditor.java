@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.parts.uniformity;
 
+import java.util.concurrent.Callable;
+
 import org.lumen.projector.geometry.Keystone;
 
 /**
@@ -52,10 +54,7 @@ final class ColorUniformityEditor {
     void openPanel() {
         int[] info = info();
         if (info != null) range = ColorUniformity.range(info[5], info[6]);
-        int[] c = null;
-        try {
-            c = hal.uniformityCell(mode, row, col);
-        } catch (Exception ignored) { }
+        int[] c = ask(() -> hal.uniformityCell(mode, row, col), null);
         if (c != null && c[0] == 0) {
             int[] rgb = {c[3], c[4], c[5]};
             if (ColorUniformity.inRange(rgb, range)) values[index()] = rgb;
@@ -68,15 +67,7 @@ final class ColorUniformityEditor {
         if (java.util.Arrays.equals(now, next)) return false;
         values[index()] = next;
         hasUserData = true;
-        boolean saved = false;
-        try {
-            saved = hal.uniformityCellSet(mode, row, col, next);
-        } catch (Exception ignored) { }
-        if (!saved) {
-            try {
-                hal.uniformityGridSet(mode, values);
-            } catch (Exception ignored) { }
-        }
+        if (!ask(() -> hal.uniformityCellSet(mode, row, col, next), false)) ask(() -> hal.uniformityGridSet(mode, values), false);
         return true;
     }
 
@@ -88,9 +79,7 @@ final class ColorUniformityEditor {
     }
 
     void switchMode(int newMode) {
-        try {
-            hal.uniformityMode(newMode);
-        } catch (Exception ignored) { }
+        ask(() -> hal.uniformityMode(newMode), -1);
         mode = newMode;
         col = 0;
         row = 0;
@@ -98,11 +87,7 @@ final class ColorUniformityEditor {
     }
 
     void resetCurrent() {
-        int r = -1;
-        try {
-            r = hal.uniformityReset(mode, ColorUniformity.RESET_CURRENT);
-        } catch (Exception ignored) { }
-        if (r == 0) {
+        if (ask(() -> hal.uniformityReset(mode, ColorUniformity.RESET_CURRENT), -1) == 0) {
             load();
         } else {
             values = defaults(mode, range);
@@ -117,10 +102,7 @@ final class ColorUniformityEditor {
      */
     static boolean keystoneAdjusted(UniformityHal h) {
         try {
-            boolean[] a = null;
-            try {
-                a = h.keystoneAdjusted(Keystone.MODE_FOUR_POINT);
-            } catch (Exception ignored) { }
+            boolean[] a = ask(() -> h.keystoneAdjusted(Keystone.MODE_FOUR_POINT), null);
             if (a != null && a[0]) return a[1];
             Keystone.Grid g = h.keystoneGet();
             int[] size = h.outputSize();
@@ -140,13 +122,19 @@ final class ColorUniformityEditor {
     }
 
     private void load() {
-        ColorUniformity.Grid g = null;
-        try {
-            g = hal.uniformityGrid(mode);
-        } catch (Exception ignored) { }
+        ColorUniformity.Grid g = ask(() -> hal.uniformityGrid(mode), null);
         int[][] v = g == null ? null : g.values(mode, range);
         values = v != null ? v : defaults(mode, range);
         hasUserData = v != null && g.hasUserData;
+    }
+
+    /** As the stock's simpleCatch: a vendor that does not answer is a no, and the page shows what is read next. */
+    private static <T> T ask(Callable<T> call, T no) {
+        try {
+            return call.call();
+        } catch (Exception e) {
+            return no;
+        }
     }
 
     static int[][] defaults(int mode, int[] range) {

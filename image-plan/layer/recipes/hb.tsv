@@ -23,7 +23,7 @@ lumen	file	-	etc/default-permissions/z9x-projector-default-permissions.xml	platf
 lumen	file	-	etc/default-permissions/lumen-miracast-default-permissions.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 install	include	-	-	live_install	-	-	-	-	-
 lumen	file	-	etc/init/lumen_vendor_services.rc	vendors/xgimi/lines/hb/image/lumen_vendor_services.rc	-	0644	0	0	u:object_r:system_file:s0
-lumen	file	-	etc/init/vendor_fast_connect.rc	vendors/xgimi/image/vendor_fast_connect.rc	-	0644	0	0	u:object_r:system_file:s0
+lumen	file	-	etc/init/lumen_aic_sleep.rc	vendors/xgimi/image/aic_sleep.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	check	model-props	.	devices/{codename}/image/lumen_model_props.tsv,{MODEL_PROPS},devices/{codename}/image/lumen_model_props.rc	-	-	-	-	-
 lumen	file	-	etc/init/lumen_model_props.rc	devices/{codename}/image/lumen_model_props.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen,pub	file	-	etc/lumen/blobs.conf	vendors/xgimi/lines/hb/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
@@ -43,6 +43,9 @@ ota	absent	-	app/LumenUpdater	-	-	-	-	-	-
 liveonly	remove	-	etc/security/otacerts.zip	-	-	-	-	-	-
 ota	check	certificates-base	etc/security/otacerts.zip	made/devices/g0130/image/otacerts.zip	-	-	-	-	-
 ota	file	-	etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh	-	script	0	0	u:object_r:system_file:s0
+ota	file	-	etc/lumen/lumen_ota_hal.sh	release/ota/image/lumen_ota_hal.sh	-	script	0	0	u:object_r:system_file:s0
+ota	file	-	etc/lumen/lumen_ota_escape.sh	release/ota/image/lumen_ota_escape.sh	-	script	0	0	u:object_r:system_file:s0
+ota	file	-	etc/lumen/lumen_ota_finish.sh	release/ota/image/lumen_ota_finish.sh	-	script	0	0	u:object_r:system_file:s0
 ota	file	-	etc/lumen/ota_gate.conf	devices/g0130/image/ota_gate.conf	-	0644	0	0	u:object_r:system_file:s0
 ota	file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0
 ota	file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0

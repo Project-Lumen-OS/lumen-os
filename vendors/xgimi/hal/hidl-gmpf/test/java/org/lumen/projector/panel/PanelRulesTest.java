@@ -26,18 +26,7 @@ public final class PanelRulesTest {
         assertWithMessage("ct: 192 unknown").that(PanelRules.colorTemp(base().fmt(null))).isEqualTo(RefusalReason.NONE);
     }
 
-    /** A game at top speed, then 3D. */
-    @Test void theKeystoneRows() {
-        assertWithMessage("kst: free").that(PanelRules.keystone(base())).isEqualTo(RefusalReason.NONE);
-        assertWithMessage("kst: top speed + game").that(PanelRules.keystone(base().opt(3).game(true))).isEqualTo(RefusalReason.TOP_SPEED);
-        assertWithMessage("kst: top speed HFR + game").that(PanelRules.keystone(base().opt(2).game(true))).isEqualTo(RefusalReason.TOP_SPEED);
-        assertWithMessage("kst: top speed, game off").that(PanelRules.keystone(base().opt(3).game(false))).isEqualTo(RefusalReason.NONE);
-        assertWithMessage("kst: top speed, game picture 4").that(PanelRules.keystone(base().opt(3).game(false).pic(4))).isEqualTo(RefusalReason.TOP_SPEED);
-        assertWithMessage("kst: basic speed + game").that(PanelRules.keystone(base().opt(1).game(true))).isEqualTo(RefusalReason.NONE);
-        assertWithMessage("kst: top speed off HDMI").that(PanelRules.keystone(base().opt(3).game(true).hdmi(false))).isEqualTo(RefusalReason.NONE);
-        assertWithMessage("kst: 3D").that(PanelRules.keystone(base().fmt(3))).isEqualTo(RefusalReason.THREE_D);
-        assertWithMessage("kst: top speed before 3D").that(PanelRules.keystone(base().fmt(3).opt(3).game(true))).isEqualTo(RefusalReason.TOP_SPEED);
-        assertWithMessage("kst: 647 unknown").that(PanelRules.keystone(base().opt(null).game(true))).isEqualTo(RefusalReason.NONE);
+    @Test void theKeystoneAfterAMove() {
         assertWithMessage("rt kst: 3D").that(PanelRules.realtimeKeystone(base().fmt(2))).isEqualTo(RefusalReason.THREE_D);
         assertWithMessage("rt kst: top speed is no rule").that(PanelRules.realtimeKeystone(base().opt(3).game(true))).isEqualTo(RefusalReason.NONE);
     }

@@ -45,6 +45,7 @@ final class Armed {
      * elapsedRealtime), "" when not set; pidNow = init.svc_debug_pid.xgimi_middle now.
      */
     static Armed of(long now, String vendorStart, String pidNow, Handshake.Status s) {
+        if (s.refused) return new Armed(ArmState.NOT_ARMED, "the vendor's interface is not one that this app knows", BlankCause.FIRMWARE);
         int state = s.state;
         return of(now, vendorStart, pidNow, s.stoppedAt, s.pidAtStop, state, s.unreadable, s.seen, s.gaveUp);
     }

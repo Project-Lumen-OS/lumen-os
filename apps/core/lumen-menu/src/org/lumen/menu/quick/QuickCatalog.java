@@ -162,9 +162,10 @@ public final class QuickCatalog {
         if (MenuSpec.THEME.equals(id)) return ItemKind.THEME;
         FeatureId f = FeatureId.of(id);
         if (f == null) return ItemKind.SECTION;
-        if (f.kind == FeatureKind.SLIDER || MenuSpec.isSliderTile(id) && spec.sliderRange(f) != null) return ItemKind.SLIDER;
-        if (f.kind == FeatureKind.CHOICE) return ItemKind.CHOICE;
-        if (f.kind == FeatureKind.TOGGLE) return ItemKind.TOGGLE;
+        FeatureKind kind = spec.profile.kind(f);
+        if (kind == FeatureKind.SLIDER || MenuSpec.isSliderTile(id) && spec.sliderRange(f) != null) return ItemKind.SLIDER;
+        if (kind == FeatureKind.CHOICE) return ItemKind.CHOICE;
+        if (kind == FeatureKind.TOGGLE) return ItemKind.TOGGLE;
         return ItemKind.ACTION;
     }
 

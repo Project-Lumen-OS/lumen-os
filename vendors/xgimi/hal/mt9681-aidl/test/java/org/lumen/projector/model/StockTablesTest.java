@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -42,9 +43,11 @@ public final class StockTablesTest {
 
     private static List<String> options(MenuProfile menu, FeatureId f) { return menu.has(f) ? menu.options(f) : List.of(); }
 
-    private static List<String> those(String[] all, Predicate<String> which) {
-        List<String> out = new ArrayList<>();
-        for (String t : all) if (which.test(t)) out.add(t);
+    private static List<String> those(String[] all, Predicate<String> which) { return those(List.of(all), which); }
+
+    private static <T> List<T> those(Collection<T> all, Predicate<T> which) {
+        List<T> out = new ArrayList<>();
+        for (T t : all) if (which.test(t)) out.add(t);
         return out;
     }
 
@@ -87,10 +90,18 @@ public final class StockTablesTest {
         });
     }
 
-    /** Nobody has read the files of the Dangbei: its motors, placement and keystone hear nothing of Lumen. */
+    /** The fit to the screen goes through the SystemUI of the stock, and nobody has read that of the Dangbei. Everything else that moves is proven. */
     @Test
-    void theDangbeiHasNothingProven() {
-        everyModel((model, menu, table, modes) -> { if (model.equals("g0153")) assertThat(table.proven()).isEmpty(); });
+    void theDangbeiDoesNotFitThePictureToTheScreen() {
+        everyModel((model, menu, table, modes) -> {
+            if (model.equals("g0153")) assertThat(table.proven()).containsExactlyElementsIn(those(ModelMenu.MOVES.keySet(), f -> f != FeatureId.KEYSTONE_FIT_NOW));
+        });
+    }
+
+    /** The head that turns an RS30 hides the horizontal angle of the stock, and no other model has one. */
+    @Test
+    void aHeadHidesTheHorizontalAngle() {
+        everyModel((model, menu, table, modes) -> assertWithMessage(model).that(table.panTilt()).isEqualTo(menu.has(FeatureId.ZOOM_MOVE) && !menu.has(FeatureId.KEYSTONE_ANGLE_H)));
     }
 
     @Test

@@ -11,11 +11,13 @@ import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.TextRow;
+import org.lumen.ui.Newest;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 /**
  * The input picker of every projector: what the quick menu's Input tile and All settings, Input source, Sources open
@@ -51,13 +53,18 @@ final class SourcePage {
     private String sig;
     private String painted;
     private HdmiPorts.Watch watch;
+    private final Newest reads = new Newest();
 
     SourcePage(Context c, Host host) {
         app = c.getApplicationContext();
         this.host = host;
         page = new Page(app.getString(R.string.lumen_m_source_list));
         page.setOnShown(this::shown);
-        page.setOnHidden(() -> { painted = null; stopWatch(); });   // the next open places the focus again
+        page.setOnHidden(() -> {
+            reads.drop();                                      // a late one would count as painted
+            painted = null;                                    // the next open places the focus again
+            stopWatch();
+        });
     }
 
     /** Shown: read now, and again on every port change while the page is up (stopped by the next change off it). */
@@ -76,10 +83,11 @@ final class SourcePage {
 
     /** Reads the ports again. */
     void reload() {
+        Consumer<Runnable> newest = reads.only(Runnable::run);
         BG.execute(() -> {
             List<HdmiPort> ports = HdmiPorts.read(app);
             int[] open = HdmiPorts.shown(app);
-            MAIN.post(() -> apply(ports == null ? new ArrayList<>() : ports, open));
+            MAIN.post(() -> newest.accept(() -> apply(ports == null ? new ArrayList<>() : ports, open)));
         });
     }
 

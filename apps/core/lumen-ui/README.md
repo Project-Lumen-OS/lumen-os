@@ -24,6 +24,9 @@ new notice replaces the last, never focusable, a trusted overlay with INTERNAL_S
 app without that right gives the notice its activity; from anywhere else the system shows the words in its own look, so
 none is lost. Tests: NoticeTest and ToastRuleTest of `./gradlew :lumen-ui:check`.
 
+`Newest` is for whatever a screen reads on another thread: only the answer to the last question is heard, and none after the screen has gone.
+Take it instead of a counter of your own.
+
 A source module: an app names it in its recipe with `module lumen-ui`, and the recipe takes `src/` and `res/` into the app
 ([README-apps.md](../../../image-plan/README-apps.md)).
 Modules are closed: an app never shadows or drops a module file. Resources of a module are named `lumen_*`.

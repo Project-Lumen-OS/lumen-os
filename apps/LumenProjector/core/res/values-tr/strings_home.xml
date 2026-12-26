@@ -6,4 +6,5 @@
     <string name="launcher_confirm_lumen">Lumen Home açılacak ve klasik ana ekran kapatılacak. İstediğiniz zaman buradan geri dönebilirsiniz.</string>
     <string name="launcher_switch_failed">Ana ekran değiştirilemedi</string>
     <string name="search_unavailable">Arama kullanılamıyor</string>
+    <string name="toast_app_not_started">Uygulama başlatılamadı</string>
 </resources>

@@ -16,12 +16,11 @@ package org.lumen.aipq;
  * survives the app's restart and the option going off (it is the user's value, Lumen only borrowed it). Plain Java;
  * every call on the family's HAL thread except {@link #option}, {@link #on} and {@link #owes}.
  */
-public final class ThreeDOriginalFrame {
+public final class ThreeDOriginalFrame extends LentValue {
     /** The option's key in the store: 1 on, anything else off. */
     public static final String OPTION = "original_frame_off_3d";
     /** 1 while Lumen owes the Original frame rate back; the row value Lumen left it at. */
     static final String OWED = "original_frame_3d.owed", LEFT = "original_frame_3d.left";
-    private static final int ON = 1, NONE = Integer.MIN_VALUE;
 
     /**
      * A family's Original frame rate row as its stock row reads and writes it: {@code read} the row's value now,
@@ -43,47 +42,13 @@ public final class ThreeDOriginalFrame {
         }
     }
 
-    private final PictureHold.Store store;
-
     /** The engine over the family's store (null: the option reads off and takes nothing). */
-    public ThreeDOriginalFrame(PictureHold.Store store) { this.store = store; }
-
-    private int get(String key) {
-        try {
-            return store == null ? NONE : store.get(key, NONE);
-        } catch (RuntimeException e) {
-            return NONE;
-        }
-    }
-
-    private boolean put(String key, int v) {
-        try {
-            return store != null && store.put(key, v) && store.get(key, NONE) == v;
-        } catch (RuntimeException e) {
-            return false;
-        }
-    }
-
-    /** Whether the option is on (off when nothing is stored). */
-    public boolean on() { return get(OPTION) == ON; }
-
-    /** The option's row: stored and read back (false when the store did not take it). Off keeps what is owed. */
-    public boolean option(boolean on) { return put(OPTION, on ? ON : 0); }
+    public ThreeDOriginalFrame(PictureHold.Store store) { super(store, OPTION); }
 
     /** Whether Lumen owes the Original frame rate back (no vendor call). */
     public boolean owes() { return get(OWED) == ON; }
 
     private void forget() { put(OWED, NONE); }
-
-    private interface Step { int run() throws Exception; }
-
-    private static int safely(Step s) {
-        try {
-            return s.run();
-        } catch (Exception e) {
-            return PictureHold.FAILED;
-        }
-    }
 
     /**
      * HAL thread, a 3D mode other than Off about to be sent, every other stock refusal passed: with the option on and the

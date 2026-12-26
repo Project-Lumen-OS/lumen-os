@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Einrichtung überspringen?</string>
     <string name="skip_setup_text">Der Projektor startet mit Standardeinstellungen. Du kannst alles später in den Einstellungen ändern.</string>
     <string name="skip_setup_confirm">Überspringen</string>
+    <string name="finish_failed_title">Einrichtung nicht abgeschlossen</string>
+    <string name="finish_failed_home">Der Projektor konnte nicht zum gewählten Startbildschirm wechseln. Wenn du fortfährst, versucht er es beim nächsten Start erneut.</string>
+    <string name="finish_failed_end">Der Projektor konnte das Ende der Einrichtung nicht speichern. Wenn du fortfährst, funktionieren einige Tasten der Fernbedienung nicht und die Einrichtung öffnet sich beim nächsten Start wieder.</string>
     <string name="tz_all">Alle Zeitzonen</string>
     <string name="name_living_room">Wohnzimmer</string>
     <string name="name_bedroom">Schlafzimmer</string>

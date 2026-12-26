@@ -9,6 +9,7 @@ import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
+import kotlin.io.path.copyTo
 import kotlin.io.path.exists
 import kotlin.io.path.inputStream
 import kotlin.io.path.outputStream
@@ -25,12 +26,12 @@ import org.lumen.shell.done
 import org.lumen.shell.say
 
 /**
- * A projector froze or lost its power, and the next report has to say what was before: `lumen_report.sh keep` writes the log of this start and of the five before it, clean, within
+ * A projector froze or lost its power, and the next report has to say what was before: `lumen_logkeep.sh` writes the log of this start and of the five before it, clean, within
  * a part of the free space, and a flood of one part of the vendor pushes nothing out.
  */
 class KeptLogTest {
     @AutoClose private val unit = Projector()
-    private val script = Tree.file("apps/core/lumen-report/image/lumen_report.sh")
+    private val script = Tree.file("apps/core/lumen-report/image/lumen_logkeep.sh")
     private var free = 20971520
     /** logcat goes on until somebody closes this pipe, as the log does while a projector runs. */
     private val logcat = pipe("logcat")
@@ -39,6 +40,7 @@ class KeptLogTest {
     private lateinit var says: FileOutputStream
 
     init {
+        Tree.file("apps/core/lumen-report/image/lumen_scrub.sh").copyTo(unit.write("/system/etc/lumen/lumen_scrub.sh", ""), overwrite = true)
         for (folder in listOf("/data/misc", "/dev", "/sys/fs/pstore")) unit.folder(folder)
         unit.write("/proc/uptime", "120.50 100.00\n")
         memory(3906000)
@@ -47,6 +49,7 @@ class KeptLogTest {
         unit.program("logcat") { args -> if ("-d" in args) say("11-28 13:00:00.000  1000  600  600 I SomeTag: helper line") else Answer(file = logcat) }
         unit.program("dmesg") { Answer(out = kernel) }
         unit.program("dumpsys") { args -> say("dumpsys ${args.joinToString(" ")} ok\n  mPsk password=abcd1234secret") }
+        unit.program("ps") { say("600 90000 logd\n1200 310000 org.lumen.projector") }
         unit.program("df") { say("Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/block/dm-9 999999999 0 $free 0% /data") }
     }
 
@@ -60,7 +63,7 @@ class KeptLogTest {
     }
 
     private fun goesOn(vararg lines: String, with: Map<String, String> = emptyMap()) {
-        keeper = unit.start(script, "keep", with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}", "LUMEN_LOGKEEP_SYNC_S" to "1", "LUMEN_LOGKEEP_HOUSE_S" to "1", "LUMEN_LOGKEEP_SNAP_FIRST_S" to "1",
+        keeper = unit.start(script, with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}", "LUMEN_LOGKEEP_SYNC_S" to "1", "LUMEN_LOGKEEP_HOUSE_S" to "1", "LUMEN_LOGKEEP_SNAP_FIRST_S" to "1",
             "LUMEN_LOGKEEP_CHUNK" to "65536", "LUMEN_LOGKEEP_CHUNK_SMALL" to "16384") + with)
         says = FileOutputStream(logcat.toFile())
         if (lines.isNotEmpty()) {
@@ -143,8 +146,9 @@ class KeptLogTest {
         assertThat(important.none { "I Motion_det_ctl" in it || "SomeTag" in it }).isTrue()
         assertThat(text("kernel")).contains("kernel line 3")
         assertThat(text("kernel")).doesNotContain("secretpsk1")
-        unit.until("each service is asked once") { "dumpsys meminfo =====" in text("snap") && text("snap").endsWith("\n\n") }
-        for (service in listOf("hdmi_control", "audio", "power", "input", "meminfo")) assertThat(text("snap")).contains("dumpsys $service =====")
+        unit.until("each service is asked once") { " memory =====" in text("snap") && text("snap").endsWith("\n\n") }
+        for (service in listOf("hdmi_control", "audio", "power", "input")) assertThat(text("snap")).contains("dumpsys $service =====")
+        assertThat(text("snap")).endsWith("memory =====\nMemTotal:        3906000 kB\n1200 310000 org.lumen.projector\n600 90000 logd\n\n")
         assertThat(text("snap")).doesNotContain("abcd1234secret")
     }
 
@@ -179,6 +183,71 @@ class KeptLogTest {
         assertThat(unit.lines("$KEPT/b000006/info.txt")).contains("next_boot_reason=reboot,test")
         assertThat(unit.read("$KEPT/b000007/info.txt")).doesNotContain("next_boot_reason")
         assertThat(text("log", "b000005")).contains("start 5")
+    }
+
+    /** One start after the other, and what the next one says about the end of each. A log of the kernel in memory outlives every warm start, and nothing outlives the plug. */
+    @Test fun eachStartIsKnownToHaveLostItsPowerOrNot() {
+        val console = "/sys/fs/pstore/console-ramoops-0"
+        val whole = "[    0.000000] clk: we have : PM\n".repeat(300)
+        val broken = Random(7).nextBytes(3000) + whole.toByteArray()
+        fun start(number: Int, memory: ByteArray? = null, says: String = "[    9.000000] usb 1-1: new device\n") {
+            if (memory != null) unit.write(console, memory)
+            kernel = says
+            starts("boot-$number", "11-28 11:00:00.000  1000  600  600 I SomeTag: start $number")
+            unit.until("the kernel is kept") { text("kernel", folders.last()).endsWith(says) }
+            unit.pass(2.0)
+            ends()
+            unit.file(console).toFile().delete()
+        }
+        fun ended(number: Int) = unit.lines("$KEPT/ends.txt").single { it.startsWith("boot-$number ") }.substringAfter(' ')
+
+        start(1)
+        start(2)
+        assertThat(ended(1)).isEqualTo("unknown")                       // this projector has not shown yet that it can
+        start(3, whole.toByteArray())
+        assertThat(ended(2)).isEqualTo("kept")
+        start(4, says = "[    9.000000] PM: suspend entry (deep)\n[   12.000000] PM: suspend exit\n")
+        assertThat(ended(3)).isEqualTo("power")
+        start(5, broken, says = "[    9.000000] PM: suspend exit\n[   12.000000] PM: suspend entry (deep)\n[   12.010000] Filesystems sync: 0.003 seconds\n")
+        assertThat(ended(4)).isEqualTo("power")                         // it woke up, and memory without power for a moment is broken
+        start(6)
+        assertThat(ended(5)).isEqualTo("asleep")
+        unit.file("$KEPT/b000006").toFile().listFiles()!!.single { it.name.startsWith("log.") }.let { it.setLastModified(it.lastModified() - 90_000) }
+        start(7)
+        assertThat(ended(6)).isEqualTo("silent")                        // Android froze, and the plug came later
+        assertThat(ended(3)).isEqualTo("power")                         // the older ones are still known
+        assertThat(mode("$KEPT/ends.txt")).isEqualTo("rw-r-----")
+        assertThat(unit.calls("chown")).contains("0:10070 ${unit.root}$KEPT/ends.txt.new")
+        assertThat(unit.lines("$KEPT/b000006/info.txt")).contains("end=silent")
+    }
+
+    @Test fun aPanicBelongsToOneStart() {
+        for (start in 1..4) {
+            if (start == 2) unit.write("/sys/fs/pstore/dmesg-ramoops-0", "Panic#1 Part1\n")   // it stays in memory until the plug is pulled
+            unit.write("/sys/fs/pstore/console-ramoops-0", "[ $start.0] reboot: Power down\n")
+            starts("boot-$start", "11-28 11:00:00.000  1000  600  600 I SomeTag: start $start")
+            ends()
+        }
+        assertThat(unit.has("$KEPT/b000001/pstore/dmesg-ramoops-0.txt")).isTrue()
+        for (later in 2..3) assertThat(unit.file("$KEPT/b00000$later/pstore").toFile().list()!!.toList()).containsExactly("console-ramoops-0.txt")
+    }
+
+    /** Android writes the stacks of system_server beside those of the app only when the projector is on for ten minutes. */
+    @Test fun whenAnAppOfOursHangsSystemServerSaysWhatItDoes() {
+        unit.program("pidof") { say("868") }
+        unit.program("debuggerd") { say("----- pid 868 at 2026-12-18 16:05:16 -----\nCmd line: system_server\n  at com.android.server.audio.AudioService.isStreamMute\n  ssid=Anna's Home 5G") }
+        fun hangs(app: String, number: Int) = "12-18 16:05:16.%03d  1000   868  1000 I am_anr  : [0,7412,$app,952647245,Input dispatching timed out]".format(number)
+        starts("boot", hangs("com.example.player", 1))
+        assertThat(unit.calls("debuggerd")).isEmpty()
+        for (time in 1..5) {
+            says.write((hangs("org.lumen.projector", time + 1) + "\n").toByteArray())
+            unit.until("the stacks are kept") { chunks("b000001", "anr").size >= minOf(time, 3) && !unit.has("$KEPT/b000001/.anr") }
+        }
+        unit.pass(2.0)
+        assertThat(chunks("b000001", "anr").map { it.substringBeforeLast(".txt") }).containsExactly("anr.000001", "anr.000002", "anr.000003")   // a loop of them is no reason to go on
+        assertThat(unit.calls("debuggerd").distinct()).containsExactly("-j 868")
+        assertThat(text("anr")).contains("AudioService.isStreamMute")
+        assertThat(text("anr")).doesNotContain("Home")
     }
 
     @Test fun theyTakeAPartOfTheFreeSpace() {
@@ -245,7 +314,7 @@ class KeptLogTest {
             done
         }
         unit.properties["sys.lumen.report.req"] = "tok-1"
-        unit.start(script, with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}")).ended()
+        unit.start(Tree.file("apps/core/lumen-report/image/lumen_report.sh"), with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}")).ended()
         assertThat(unit.properties["sys.lumen.report.done"]).isEqualTo("tok-1 ok")
         assertThat(given).contains("b000001.log.000000.txt.gz ${packed.readBytes().size}")
         assertThat(given.map { it.substringBefore(' ') }).containsAtLeast("b000001.info.txt", "budget.txt")
@@ -256,7 +325,7 @@ class KeptLogTest {
 
     @Test fun whoeverTurnsItOffKeepsNothing() {
         unit.properties["persist.lumen.logkeep"] = "off"
-        unit.start(script, "keep", with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}"))
+        unit.start(script, with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}"))
         unit.pass(100_000.0)
         assertThat(unit.has(KEPT)).isFalse()
     }
@@ -320,14 +389,15 @@ class KeptLogTest {
         other.destroy()
     }
 
-    @Test fun initKeepsItFromTheFirstMomentAndGivesItsMemoryAwayFirst() {
+    @Test fun initKeepsItFromTheFirstMomentBehindEverythingElse() {
         val rc = Rc(Tree.text("apps/core/lumen-report/image/lumen_report.rc"))
         assertThat(rc.at("post-fs-data")).containsExactly("mkdir /data/misc/lumen_logs 0711 root root", "start lumen_logkeep").inOrder()
         val service = rc.services.getValue("lumen_logkeep")
-        assertThat(service.command).isEqualTo("/system/bin/sh /system/etc/lumen/lumen_report.sh keep")
+        assertThat(service.command).isEqualTo("/system/bin/sh /system/etc/lumen/lumen_logkeep.sh")
         assertThat(service.options).containsAtLeast("user root", "seclabel u:r:su:s0")
         assertThat(service.options).doesNotContain("oneshot")   // init starts it again
         assertThat(service.options.filter { it.startsWith("oom_score") }).containsExactly("oom_score_adjust 800")
+        assertThat(service.options).containsAtLeast("priority 10", "ioprio be 7")   // a start of the projector has the processor and the disk first
     }
 
     private companion object {

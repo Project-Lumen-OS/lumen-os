@@ -1,0 +1,14 @@
+# The manifest of the JMGO line n5s: the one of apps/LumenProjector as the system user, like the app of the stock that calls the shark HAL.
+# After a change of the base make the diff again: diff -u --label a/AndroidManifest.xml --label b/AndroidManifest.xml apps/LumenProjector/AndroidManifest.xml NEW
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -5,7 +5,8 @@
+     the platform key, without a sharedUserId. The platform key brings every signature permission, so no privapp-permissions file is needed.
+     The two runtime ones for Bluetooth are granted by the image and by the app itself. The version comes from the recipe -->
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="org.lumen.projector">
++    package="org.lumen.projector"
++    android:sharedUserId="android.uid.system">
+     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+     <!-- the serial (Build.getSerial) for the hashed id that the phone remote sees -->
+     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />

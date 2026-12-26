@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">3D funktioniert, während ein Video läuft: zuerst das Video starten</string>
     <string name="panel_3d_not_now">3D ist gerade nicht verfügbar (HDR-Video, Spielmodus oder 120 Hz)</string>
     <string name="toast_curtain_offer">Das Bild hat sich verschoben: Projektor › Trapezkorrektur › „Jetzt an Leinwand anpassen“</string>
-    <string name="power_sleep_summary">Ein/Aus-Taste, Sleep-Timer und Inaktivität schalten das Licht aus und versetzen den Projektor in den Ruhemodus. Ein Druck auf Ein/Aus weckt ihn in Sekunden, genau dort, wo er aufgehört hat.</string>
     <string name="game_blocked_dv">Der Spielmodus ist bei Dolby-Vision-Inhalten nicht verfügbar</string>
     <string name="picture_reset_all_msg">Bildmodus, Basis- und Profi-Einstellungen werden auf die Standardwerte zurückgesetzt. Fortfahren?</string>
     <string name="panel_ct_3">Farbtemp. 3</string>

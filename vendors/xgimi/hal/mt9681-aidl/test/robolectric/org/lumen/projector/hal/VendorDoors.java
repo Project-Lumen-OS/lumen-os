@@ -10,7 +10,7 @@ import org.lumen.projector.parts.darkscene.DarkSceneGmpf;
 import org.lumen.projector.parts.lensmemory.LensMemoryGmpf;
 import org.lumen.projector.parts.pantilt.PanTiltGmpf;
 import org.lumen.projector.parts.rotation.RotationGmpf;
-import org.lumen.projector.parts.serial.SerialFlag;
+import org.lumen.xgimi.serial.SerialFlag;
 import org.lumen.projector.parts.serial.SerialGmpf;
 import org.lumen.projector.parts.uniformity.UniformityGmpf;
 import org.lumen.projector.parts.zoom.ZoomGmpf;
@@ -463,7 +463,7 @@ final class VendorDoors {
         door("getTiltShiftMoveStatus", "#", "zoom", (a, v) -> a.zoom.shiftMoving(v[0]), to(0, 1));
         door("translationKst", "#,1", "zoom.move", (a, v) -> a.head.translate(v[0], true), to(1, 4));
         door("translationKst", "#,0", "zoom.move", (a, v) -> a.head.translate(v[0], false), to(1, 4));
-        door("pantiltElectricMove", "#,0", "zoom.move", (a, v) -> a.head.headMove(v[0]), to(3, 8));
+        door("pantiltElectricMove", "#,0", "pan_tilt", (a, v) -> a.head.headMove(v[0]), to(3, 8));
         door("getScreenRotationInfo", "", null, (a, v) -> a.rotation.rotationInfo());
         door("setScreenRotation", "#,1069547520", null, (a, v) -> a.rotation.rotate(v[0], 1.5f), to(5, 6));
         int[] halves = new int[180];

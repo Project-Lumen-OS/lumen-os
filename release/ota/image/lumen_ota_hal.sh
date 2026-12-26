@@ -1,0 +1,247 @@
+#!/system/bin/sh
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The boot HAL of a projector with two system halves, for lumen_ota.sh and lumen_ota_escape.sh (/system/etc/lumen/lumen_ota_hal.sh, never started by
+# itself): the settings of the model out of ota_gate.conf, the two routes to the HAL, and one interface for both.
+# It needs R, CONF, cur, curn and say() of lumen_ota.sh. Nothing here reboots or decides: an answer that is not understood is "unknown" for the caller.
+
+HAL=android.hardware.boot.IBootControl/default
+HAL_TIMEOUT=2          # s per boot HAL / bootctl call
+BOOTCTL=$R/system/bin/bootctl
+NL='
+'
+
+suffix() { case "$1" in 0) echo _a ;; 1) echo _b ;; esac; }
+
+# ---- ota_gate.conf, strict: any doubt is 'invalid' (CONF_WHY says why), never a guess
+num_in() {  # value min max -> 0 when a plain decimal (no sign, no leading zero, at most 4 digits) in range
+  case "$1" in ''|*[!0-9]*|0?*|?????*) return 1 ;; esac
+  [ "$1" -ge "$2" ] && [ "$1" -le "$3" ]
+}
+name_ok() { case "$1" in ''|*[!a-z0-9_.-]*) return 1 ;; esac; [ ${#1} -le 40 ]; }
+load_conf() {  # -> HK HEALTH LAMP MAX_ATTEMPTS DEADLINE HEALTH_DELAY START_MAX; 1 = missing or invalid
+  HK=; HEALTH=; LAMP=; NSV=; MAX_ATTEMPTS=; DEADLINE=; HEALTH_DELAY=; START_MAX=; LAST=; CONF_WHY=; seen=' '; ln=0
+  [ -f "$CONF" ] || { CONF_WHY="missing"; return 1; }
+  while IFS= read -r line || [ -n "$line" ]; do
+    ln=$((ln + 1))
+    case "$line" in ''|'#'*) continue ;; *=*) ;; *) CONF_WHY="line $ln: no key=value"; return 1 ;; esac
+    k=${line%%=*}; v=${line#*=}
+    case "$seen" in *" $k "*) CONF_WHY="line $ln: $k given twice"; return 1 ;; esac
+    seen="$seen$k "
+    case "$k" in
+      hal) case "$v" in bootctl|aidl) HK=$v ;; esac ;;
+      health)
+        set -f; set -- $v; set +f
+        [ $# -ge 1 ] && [ $# -le 8 ] && [ "$*" = "$v" ] || { CONF_WHY="line $ln: health: 1 to 8 names, one space apart"; return 1; }
+        for w in "$@"; do name_ok "$w" || { CONF_WHY="line $ln: health: bad name"; return 1; }; done
+        HEALTH=$v ;;
+      lamp) name_ok "$v" && LAMP=$v ;;
+      ns) [ "$v" = ro.lumen ] && NSV=$v ;;
+      max_attempts) num_in "$v" 1 9 && MAX_ATTEMPTS=$v ;;
+      deadline) num_in "$v" 60 840 && DEADLINE=$v ;;  # below the 900 s limit of lumen_escape.sh
+      health_delay) num_in "$v" 0 600 && HEALTH_DELAY=$v ;;
+      start_count_max) num_in "$v" 2 20 && START_MAX=$v ;;
+      last) case "$v" in fastbootd|restart) LAST=$v ;; esac ;;
+      *) CONF_WHY="line $ln: unknown key"; return 1 ;;
+    esac
+    case "$k" in
+      hal) v2=$HK ;; health) v2=$HEALTH ;; lamp) v2=$LAMP ;; ns) v2=$NSV ;; max_attempts) v2=$MAX_ATTEMPTS ;;
+      deadline) v2=$DEADLINE ;; health_delay) v2=$HEALTH_DELAY ;; last) v2=$LAST ;; *) v2=$START_MAX ;;
+    esac
+    [ -n "$v2" ] || { CONF_WHY="line $ln: $k: bad value"; return 1; }
+  done < "$CONF"
+  for k in hal health ns max_attempts deadline health_delay start_count_max last; do
+    case "$seen" in *" $k "*) ;; *) CONF_WHY="$k missing"; return 1 ;; esac
+  done
+  if [ -n "$LAMP" ]; then
+    case " $HEALTH " in *" $LAMP "*) ;; *) CONF_WHY="lamp is not in health"; return 1 ;; esac
+  fi
+  return 0
+}
+
+# ---- boot HAL, hal=aidl (AIDL android.hardware.boot.IBootControl/default through
+# 'service call', transaction = method order in the AIDL: 1 getActiveBootSlot, 2 getCurrentSlot,
+# 4 getSnapshotMergeStatus, 6 isSlotBootable(i32), 7 isSlotMarkedSuccessful(i32), 8 markBootSuccessful,
+# 9 setActiveBootSlot(i32)). A good reply is exactly one line (measured on a Z9X):
+#   Result: Parcel(<tab>00000000 00000001   '........')    status EX_NONE + one value
+#   Result: Parcel(<tab>00000000    '....')                status EX_NONE, void
+# Anything else is a failure: logged, and the caller treats the answer as unknown. bootctl is used only where
+# a HAL call fails and /system/bin/bootctl exists.
+hal() {  # code [i32 arg] -> HV = the value (one digit) or 'void'; 1 on a failed call
+  hc="$*"
+  if [ $# -gt 1 ]; then out=$(timeout $HAL_TIMEOUT service call $HAL "$1" i32 "$2" 2>&1)
+  else out=$(timeout $HAL_TIMEOUT service call $HAL "$1" 2>&1); fi
+  rc=$? HV=
+  case "$out" in
+    *"$NL"*) ;;
+    "Result: Parcel("*"')")
+      w=${out#"Result: Parcel("}; w=${w%")"}   # quoted: a bare '(' opens a pattern group in ksh
+      set -f; set -- $w; set +f
+      if [ "$rc" = 0 ] && [ "${1-}" = 00000000 ]; then
+        case "$#:${2-}:${3-}" in
+          "2:'....':") HV=void ;;
+          3:0000000[0-9]:"'........'") HV=${2#0000000} ;;
+        esac
+      fi ;;
+  esac
+  [ -n "$HV" ] && return 0
+  say "boot HAL call $hc failed (rc $rc): $(printf '%s\n' "$out" | tr '\t\n' '  ' | cut -c1-160)"
+  return 1
+}
+
+slot_flag() {  # code bootctl-verb slot -> 0 yes, 1 no, 2 unknown
+  if hal "$1" "$3"; then
+    case "$HV" in 1) return 0 ;; 0) return 1 ;; esac
+    say "boot HAL call $1 $3: '$HV' is not a boolean"; return 2
+  fi
+  [ -x "$BOOTCTL" ] || return 2
+  bc_flag "$2" "$3"   # the strict bootctl reply shapes below
+}
+
+set_active_aidl() {  # slot -> 0 when accepted and the active slot does not read back as something else
+  if hal 9 "$1" && [ "$HV" = void ]; then :
+  elif hal 1 && [ "$HV" = "$1" ]; then
+    # a reply of a shape not measured yet, but the switch happened: finish the rollback. Going on would
+    # leave the old slot active behind this one, which vold then marks and update_engine merges.
+    say "setActiveBootSlot($1): reply not understood, but the active slot reads $1"; return 0
+  elif [ -x "$BOOTCTL" ] && timeout $HAL_TIMEOUT "$BOOTCTL" set-active-boot-slot "$1" >/dev/null 2>&1; then :
+  else return 1; fi
+  hal 1 || return 0      # accepted; no read-back available
+  [ "$HV" = "$1" ] && return 0
+  say "active slot reads $HV after setActiveBootSlot($1)"
+  return 1
+}
+
+mark_ok_aidl() {  # markBootSuccessful -> 0 marked (read back), 1 not accepted, 2 accepted but not read back as marked
+  if hal 8 && [ "$HV" = void ]; then :
+  elif [ -x "$BOOTCTL" ] && timeout $HAL_TIMEOUT "$BOOTCTL" mark-boot-successful >/dev/null 2>&1; then :
+  else return 1; fi
+  mark_readback
+}
+
+# ---- boot HAL, hal=bootctl: the pinned AOSP bootctl, every call under 'timeout'. Strict replies (stdout and
+# stderr together):
+#   get-current-slot, get-active-boot-slot   exit 0 and exactly '0' or '1'
+#   is-slot-bootable, is-slot-marked-successful N   exit 0 and exactly '1' = yes; exit 70 (EX_SOFTWARE) and exactly
+#                                            '0' = no; an error is exit 70 with a message or with nothing: unknown
+#   get-snapshot-merge-status                exit 0 and exactly one of none unknown snapshotted merging cancelled
+#   mark-boot-successful, set-active-boot-slot N   exit 0 and nothing = accepted
+# Anything else (another exit status, a timeout = 124, any text, an extra line) is "unknown": logged, never acted on.
+bc() {  # verb [slot] -> BO = what bootctl printed, BRC = its exit status
+  if [ -x "$BOOTCTL" ]; then BO=$(timeout $HAL_TIMEOUT "$BOOTCTL" "$@" 2>&1); BRC=$?
+  else BO="no $BOOTCTL"; BRC=127; fi
+}
+bc_bad() { say "bootctl $* failed (rc $BRC): $(printf '%s\n' "$BO" | tr '\t\n' '  ' | cut -c1-160)"; }
+bc_slot() {  # verb -> HV = 0 or 1; 1 = unknown
+  bc "$1"; HV=
+  [ "$BRC" = 0 ] && case "$BO" in 0|1) HV=$BO ;; esac
+  [ -n "$HV" ] && return 0
+  bc_bad "$1"; return 1
+}
+bc_flag() {  # verb slot -> 0 yes, 1 no, 2 unknown (bootctl.cpp handle_return: printf("%d") of the bool)
+  bc "$1" "$2"
+  case "$BRC:$BO" in
+    0:1) return 0 ;;
+    70:0) return 1 ;;
+  esac
+  bc_bad "$1" "$2"; return 2
+}
+bc_void() {  # verb [slot] -> 0 accepted
+  bc "$@"
+  [ "$BRC" = 0 ] && [ -z "$BO" ] && return 0
+  bc_bad "$@"; return 1
+}
+
+set_active_bc() {  # slot -> 0 when accepted and the active slot does not read back as something else
+  if bc_void set-active-boot-slot "$1"; then
+    if bc_slot get-active-boot-slot; then
+      [ "$HV" = "$1" ] && return 0
+      say "active slot reads $HV after set-active-boot-slot $1"; return 1
+    fi
+    say "set-active-boot-slot $1 accepted, the active slot cannot be read back"; return 0
+  fi
+  if bc_slot get-active-boot-slot && [ "$HV" = "$1" ]; then
+    # the switch happened although the reply is not the expected one: finish the rollback (see set_active_aidl)
+    say "set-active-boot-slot $1: reply not understood, but the active slot reads $1"; return 0
+  fi
+  return 1
+}
+
+mark_ok_bc() {  # mark-boot-successful -> 0 marked (read back), 1 not accepted, 2 accepted but not read back as marked
+  bc_void mark-boot-successful || return 1
+  mark_readback
+}
+
+mark_readback() {  # after an accepted mark: 0 only when the slot reads back as marked (an exit 0 alone proves nothing)
+  is_marked "$curn"
+  case $? in
+    0) return 0 ;;
+    1) say "mark accepted, but slot $cur reads back as not marked" ;;
+    *) say "mark accepted, but whether slot $cur is marked cannot be read back" ;;
+  esac
+  return 2
+}
+
+# ---- one interface for both routes (HK from ota_gate.conf)
+is_marked() {
+  if [ "$HK" = bootctl ]; then bc_flag is-slot-marked-successful "$1"; else slot_flag 7 is-slot-marked-successful "$1"; fi
+}
+is_bootable() {
+  if [ "$HK" = bootctl ]; then bc_flag is-slot-bootable "$1"; else slot_flag 6 is-slot-bootable "$1"; fi
+}
+merge_state() {  # -> MS = none | snapshotted | merging | cancelled | other, or empty when unknown
+  MS=
+  if [ "$HK" = bootctl ]; then
+    bc get-snapshot-merge-status
+    if [ "$BRC" = 0 ]; then
+      case "$BO" in none|snapshotted|merging|cancelled) MS=$BO ;; unknown) MS=other ;; esac
+    fi
+    [ -n "$MS" ] || bc_bad get-snapshot-merge-status
+  elif hal 4; then
+    case "$HV" in 0) MS=none ;; 2) MS=snapshotted ;; 3) MS=merging ;; 4) MS=cancelled ;; *) MS=other ;; esac
+  elif [ -x "$BOOTCTL" ]; then
+    case "$(timeout $HAL_TIMEOUT "$BOOTCTL" get-snapshot-merge-status 2>/dev/null)" in
+      none) MS=none ;; snapshotted) MS=snapshotted ;; merging) MS=merging ;; cancelled) MS=cancelled ;;
+      unknown) MS=other ;;
+    esac
+  fi
+}
+slot_read() {  # active|current -> HV = slot number; 1 = unknown
+  if [ "$HK" = bootctl ]; then
+    if [ "$1" = active ]; then bc_slot get-active-boot-slot; else bc_slot get-current-slot; fi
+    return
+  fi
+  if [ "$1" = active ]; then hal 1; else hal 2; fi || return 1
+  case "$HV" in 0|1) return 0 ;; esac
+  say "boot HAL: $1 slot '$HV' is not a slot"; HV=; return 1
+}
+set_active() { if [ "$HK" = bootctl ]; then set_active_bc "$1"; else set_active_aidl "$1"; fi; }
+mark_ok() { if [ "$HK" = bootctl ]; then mark_ok_bc; else mark_ok_aidl; fi; }
+
+yn() { case "$1" in 0) echo 1 ;; 1) echo 0 ;; *) echo '?' ;; esac; }
+
+probe() {  # read every slot fact once -> M_CUR (0 yes, 1 no, 2 unknown) + the sys.lumen.ota.hal/.marked/.merge/.active props
+  hw=; cs=; as=; b0=2; b1=2; m0=2; m1=2; MS=
+  if [ -z "$curn" ]; then hw="no slot suffix"
+  elif [ "$HK" = bootctl ] && [ ! -x "$BOOTCTL" ]; then hw="no bootctl"
+  else
+    slot_read current && cs=$HV
+    slot_read active && as=$HV
+    is_bootable 0; b0=$?; is_bootable 1; b1=$?
+    is_marked 0; m0=$?; is_marked 1; m1=$?
+    merge_state
+    if [ -z "$cs" ]; then hw="current slot unknown"
+    elif [ "$cs" != "$curn" ]; then hw="current slot $cs, slot suffix $cur"
+    elif [ -z "$as" ]; then hw="active slot unknown"
+    elif [ $b0 = 2 ] || [ $b1 = 2 ]; then hw="bootable unknown"
+    elif [ $m0 = 2 ] || [ $m1 = 2 ]; then hw="marked unknown"
+    elif [ -z "$MS" ]; then hw="merge status unknown"
+    fi
+  fi
+  if [ "$curn" = 1 ]; then M_CUR=$m1; else M_CUR=$m0; fi
+  case $M_CUR in 0) mp=1 ;; 1) mp=0 ;; *) mp= ;; esac
+  setprop sys.lumen.ota.marked "$mp"
+  setprop sys.lumen.ota.merge "$MS"
+  setprop sys.lumen.ota.active "$(suffix "$as")"
+  if [ -n "$hw" ]; then setprop sys.lumen.ota.hal "$(printf 'bad:%.80s' "$hw")"; else setprop sys.lumen.ota.hal ok; fi
+  say "boot HAL ($HK): current ${cs:-?} active ${as:-?} bootable a=$(yn $b0) b=$(yn $b1) marked a=$(yn $m0) b=$(yn $m1) merge ${MS:-?}: ${hw:-ok}"
+}

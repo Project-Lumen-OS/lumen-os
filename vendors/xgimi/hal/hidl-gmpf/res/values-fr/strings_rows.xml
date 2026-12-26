@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">La 3D fonctionne pendant une vidéo : lancez-la d’abord</string>
     <string name="panel_3d_not_now">La 3D n’est pas disponible maintenant (vidéo HDR, mode jeu ou 120 Hz)</string>
     <string name="toast_curtain_offer">L\'image a bougé : Projecteur › Trapèze › « Ajuster à l\'écran maintenant »</string>
-    <string name="power_sleep_summary">Le bouton marche, la minuterie de veille et l\'inactivité éteignent la lumière et mettent le projecteur en veille. Un appui sur marche le réveille en quelques secondes, là où vous en étiez.</string>
     <string name="game_blocked_dv">Le mode jeu n’est pas disponible avec un contenu Dolby Vision</string>
     <string name="picture_reset_all_msg">Le mode d’image et les réglages de base et professionnels reviennent aux valeurs par défaut. Continuer ?</string>
     <string name="panel_ct_3">Temp. couleur 3</string>

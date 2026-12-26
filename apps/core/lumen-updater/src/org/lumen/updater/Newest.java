@@ -113,7 +113,7 @@ final class Newest {
      */
     static CheckResult check(Offers o, String[] urls, Source src, Verifier v, int running, long now) {
         UpdateState before = o.state();
-        if (before == UpdateState.INSTALLING || before == UpdateState.READY) return result(CheckOutcome.BUSY, null, "");
+        if (installs(before)) return result(CheckOutcome.BUSY, null, "");
         dropStale(o, running, "check");
         before = o.state();
         if (before != UpdateState.DOWNLOADING) o.setState(UpdateState.CHECKING);
@@ -131,6 +131,8 @@ final class Newest {
         if (r[0].error instanceof HttpError && ((HttpError) r[0].error).code == 404) {
             // no release published (or the channel file is being replaced): nothing new, a saved offer stays
             synchronized (LOCK) {
+                before = sinceThen(o, before);
+                if (installs(before)) return result(CheckOutcome.BUSY, null, "");
                 o.setLastCheck(now);
                 o.setState(keeps(o, before) ? before : UpdateState.IDLE);
             }
@@ -139,9 +141,22 @@ final class Newest {
         return failed(o, before, "err_network");
     }
 
+    private static boolean installs(UpdateState s) { return s == UpdateState.INSTALLING || s == UpdateState.READY; }
+
+    /**
+     * The state that the answer of a check meets: the one from {@code before} it, or what a job or the user has made of it while the servers
+     * were asked (the download has ended, Pause, Cancel). The check itself leaves CHECKING there.
+     */
+    private static UpdateState sinceThen(Offers o, UpdateState before) {
+        UpdateState s = o.state();
+        return s == UpdateState.CHECKING ? before : s;
+    }
+
     /** A check that found nothing usable never hides a saved offer: its state comes back, else the error shows. */
-    private static CheckResult failed(Offers o, UpdateState before, String res) {
+    private static CheckResult failed(Offers o, UpdateState then, String res) {
         synchronized (LOCK) {
+            UpdateState before = sinceThen(o, then);
+            if (installs(before)) return result(CheckOutcome.BUSY, null, "");
             if (keeps(o, before)) o.setState(before);
             else o.setError(res, "");
         }
@@ -156,11 +171,13 @@ final class Newest {
     /**
      * Records the verified manifest {@code m} against the saved offer: a newer build replaces the offer (its files go),
      * the same package keeps its state, an older one leaves the newer offer as it is.
-     * @param before the state before the check (DOWNLOADING: a worker owns the files and switches itself)
+     * @param then the state before the check (DOWNLOADING: a worker owns the files and switches itself)
      */
-    static CheckResult accept(Offers o, UpdateManifest m, boolean usb, String usbDir, UpdateState before, int running,
+    static CheckResult accept(Offers o, UpdateManifest m, boolean usb, String usbDir, UpdateState then, int running,
             long now) {
         synchronized (LOCK) {
+            UpdateState before = sinceThen(o, then);
+            if (installs(before)) return result(CheckOutcome.BUSY, null, "");
             o.setLastCheck(now);
             UpdateManifest saved = saved(o);
             if (saved != null && m.versionCode < saved.versionCode) {
@@ -241,7 +258,7 @@ final class Newest {
     static boolean dropStale(Offers o, int running, String why) {
         synchronized (LOCK) {
             UpdateState s = o.state();
-            if (s == UpdateState.INSTALLING || s == UpdateState.READY) return false;
+            if (installs(s)) return false;
             UpdateManifest saved = saved(o);
             int code = saved != null ? saved.versionCode : -1;
             boolean channel = saved != null && !Channels.accepts(saved.channel);

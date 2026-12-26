@@ -4,12 +4,12 @@ package org.lumen.projector.audio;
 import android.content.Context;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.power.ScreenState;
 
 import java.io.RandomAccessFile;
 import java.nio.ByteOrder;
@@ -105,12 +105,7 @@ public final class VendorSoundWatch {
             HandlerThread t = new HandlerThread("lumen-sndwatch");
             t.start();
             sH = new Handler(t.getLooper());
-            try {
-                PowerManager pm = ctx.getApplicationContext().getSystemService(PowerManager.class);
-                if (pm != null) sScreenOn = pm.isInteractive();
-            } catch (Throwable e) {
-                Log.w(TAG, "isInteractive: " + e);
-            }
+            sScreenOn = !ScreenState.now(ctx.getApplicationContext()).isOff();
             sH.post(POLL);
             Log.i(TAG, "installed");
         } catch (Throwable t) {

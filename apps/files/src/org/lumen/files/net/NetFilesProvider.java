@@ -156,6 +156,7 @@ public class NetFilesProvider extends ContentProvider {
         private synchronized void open() throws IOException {
             if (mFile != null && mConn != null && !mConn.isClosed()) return;
             drop();
+            if (mReleased) throw new IOException("the player has closed the file");     // the read-ahead comes too late: nobody would close what it opens
             Smb2 c = Smb2.connect(mServer.host, mServer.port, mServer.login, mServer.password);
             try {
                 int tree = c.treeConnect(mShare);
@@ -293,7 +294,8 @@ public class NetFilesProvider extends ContentProvider {
             if (c != null && f != null && !c.isClosed()) {
                 try {
                     c.closeFile(f);
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    // a server that is gone has closed the file
                 }
             }
             drop();

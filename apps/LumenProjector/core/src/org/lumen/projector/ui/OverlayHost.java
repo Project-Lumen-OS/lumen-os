@@ -142,7 +142,7 @@ public final class OverlayHost implements KeyTools.Host {
     private static WindowManager.LayoutParams placed(WindowManager.LayoutParams lp, int gravity) {
         lp.gravity = gravity;
         lp.windowAnimations = 0;                      // we animate the content ourselves
-        try { lp.setFitInsetsTypes(0); } catch (Throwable ignored) { }
+        lp.setFitInsetsTypes(0);
         lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         return lp;
     }
@@ -255,7 +255,7 @@ public final class OverlayHost implements KeyTools.Host {
     void resetAutoHide(Panel p) {
         if (p != current || p == aside) return;
         main.removeCallbacks(autoHide);
-        long ms = p.autoHideMs();
+        long ms = p.stay().ms;
         if (ms > 0) main.postDelayed(autoHide, ms);
     }
 
@@ -401,7 +401,9 @@ public final class OverlayHost implements KeyTools.Host {
             if (lp.getTitle() == null || lp.getTitle().length() == 0) lp.setTitle("LumenOverlay");
             if (v.getParent() != null) {                     // still held by the window manager: take it back first
                 Log.w(TAG, "addStatic: " + lp.getTitle() + " was still added, removing it first");
-                try { wm.removeViewImmediate(v); } catch (Throwable ignored) { }
+                try { wm.removeViewImmediate(v); } catch (Throwable ignored) {
+                    // the window manager has let it go meanwhile; if not, the add below says so
+                }
             }
             wm.addView(v, lp);
             statics.add(v);

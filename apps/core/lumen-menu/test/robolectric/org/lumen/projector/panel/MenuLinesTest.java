@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import org.junit.Test;
 import org.lumen.menu.FeatureId;
 
-/** A row of the menu says what it does in its name. A line under it teaches a key, warns, or is one that the owner has asked for, and nothing else gets one. */
+/** A row of the menu says what it does in its name. A line under it teaches a key, warns, or says what else changes, and nothing else gets one. */
 public final class MenuLinesTest {
     @Test
     public void onlyTheseRowsHaveALineUnderThem() {
@@ -21,6 +21,6 @@ public final class MenuLinesTest {
                 FeatureId.BOOST,                // the text of the stock
                 FeatureId.SIGNAL_REFRESH,       // reading often can cost frames
                 FeatureId.SETTINGS_SCREENSAVER, // off, the projector goes to sleep in its place
-                FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_DBLE_OFF_3D, FeatureId.PICTURE_IRIS_LIGHT));
+                FeatureId.PICTURE_KEEP_CONTRAST)); // it changes four rows on every input
     }
 }

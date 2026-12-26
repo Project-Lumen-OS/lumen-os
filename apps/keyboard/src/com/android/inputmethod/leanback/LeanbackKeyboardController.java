@@ -166,6 +166,16 @@ public class LeanbackKeyboardController implements LeanbackKeyboardContainer.Voi
         mContainer.setDismissListener(this);
     }
 
+    /** Lumen: {@link LeanbackKeyboardContainer#stopVoice}. */
+    public void stopVoice() {
+        mContainer.stopVoice();
+    }
+
+    /** Lumen: {@link LeanbackKeyboardContainer#release}. */
+    public void release() {
+        mContainer.release();
+    }
+
     /**
      * This method is called when we start the input at a NEW input field.
      */

@@ -45,7 +45,7 @@ public final class VendorSleepTest {
     @Before public void anX50() {
         for (String[] p : new String[][] {{LIMIT, "15"}, {LIVE, "0"}, {HOT, "false"}, {OTA, "0"}}) ShadowSystemProperties.override(p[0], p[1]);
         ShadowSystemProperties.override("ro.boot.xgimi.modelname", "G0111");
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         FakeVendor.start(Stock.X50_V1338);
         FakeVendor.answers("getScreenOnOff", 1);
         cec = new FakeCec(app);

@@ -11,6 +11,9 @@ import java.util.regex.Pattern;
  *
  * A detector is one of two kinds (HumanDetect.ini SOURCE_MODE):
  * - 4: the vendor turns its light down by itself, 500 until 601. The window only says why it is dark.
+ *   Where its camera has seen the person (the event names it), the same camera looks whether somebody is still there, 15 pictures
+ *   in a row without anybody and the light is back. In the dark it sees nobody, so the stock has a second card, grey instead of
+ *   black (NATIVEUI_LIGHT_PATH). Here the window of a camera is grey from the start.
  * - 5 and 6: the light stays on, and the vendor asks its own program for a black silhouette, again with every move. First goes
  *   the command, then 502, then 501 with the number of people, and at the end an empty command, then 602. It does not look whether
  *   anything was drawn, so here the window is the protection: each of the two ways brings it, and so does a reader that is dead.
@@ -20,6 +23,8 @@ final class EyeRequest {
     static final String HEARD_PROP = "sys.lumen.eyecard", SOMEBODY = "mask", NOBODY = "clear";
     /** The state of the reader (Family.NUI_READY_PROP): init found it dead, or this image draws nothing for the vendor. */
     static final String DEAD = "down", REFUSES = "refused";
+    /** The camera in the text of 500: the vendor names the function that turned the light down (setHumanDetectScreenOnOffCamera, ResultByCamera). */
+    private static final String CAMERA = "Camera";
 
     private static final Pattern PEOPLE = Pattern.compile("\"detect_num_ppl\"\\s*,\\s*\"value\"\\s*:\\s*\"?(\\d+)");
 
@@ -27,12 +32,17 @@ final class EyeRequest {
         NONE,
         /** The vendor holds its light down. The user's key asks it for the light. */
         LIGHT_DOWN,
+        /** The same, and a camera of the vendor has to see whether somebody is still there. */
+        LIGHT_DOWN_SEEN,
         /** The light is on and the vendor wants a silhouette: the whole picture is covered. The user's key only takes the cover away. */
         SILHOUETTE,
         /** The vendor has switched the light off by itself (the other mode of the same detectors): only the keys are taken. */
         LIGHT_OFF,
         /** The vendor may be asking for a silhouette, and its reader is dead. */
-        UNHEARD
+        UNHEARD;
+
+        /** The vendor holds its light down, and only the vendor can give it back. */
+        boolean lightDown() { return this == LIGHT_DOWN || this == LIGHT_DOWN_SEEN; }
     }
 
     private Cover asked = Cover.NONE;
@@ -52,10 +62,10 @@ final class EyeRequest {
     /** A focus event of the vendor. */
     void event(int type, String value) {
         switch (type) {
-            case 500: ask(Cover.LIGHT_DOWN); break;
+            case 500: ask(value != null && value.contains(CAMERA) ? Cover.LIGHT_DOWN_SEEN : Cover.LIGHT_DOWN); break;
             case 502: ask(Cover.SILHOUETTE); break;
             case 503: ask(Cover.LIGHT_OFF); break;
-            case 601: end(Cover.LIGHT_DOWN); break;
+            case 601: endLightDown(); break;
             case 602:
                 end(Cover.SILHOUETTE);
                 end(Cover.LIGHT_OFF);
@@ -80,6 +90,8 @@ final class EyeRequest {
     }
 
     private void end(Cover what) { if (asked == what) asked = Cover.NONE; }
+
+    private void endLightDown() { if (asked.lightDown()) asked = Cover.NONE; }
 
     /**
      * One look per second at what the reader says ({@code reader}: its state, {@code heard}: {@link #HEARD_PROP}); {@code on}: the
@@ -114,7 +126,7 @@ final class EyeRequest {
      */
     void pictureOff() {
         takenBack = false;
-        end(Cover.LIGHT_DOWN);
+        endLightDown();
         end(Cover.LIGHT_OFF);
     }
 }

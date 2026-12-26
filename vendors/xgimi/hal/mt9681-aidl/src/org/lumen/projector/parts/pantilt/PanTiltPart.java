@@ -23,15 +23,21 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** The screen shift with the pan-tilt head: the zoom screen without a size. The gear stops the head, and no menu opens over a projector that may turn. */
+/**
+ * The screen shift: the zoom screen without a size. On an RS30 the pan-tilt head turns the projector past the edge of the panel, the gear stops
+ * the head, and no menu opens over a projector that may turn.
+ */
 public final class PanTiltPart implements Mt9681Part {
+    private static boolean head() { return ModelMenu.of(Unit.model()).panTilt(); }
+
     /** Made when the screen first opens. */
-    private static final class Head {
+    private static final class Mover {
         static final CardVendor<ZoomIo> VENDOR;
 
         static {
             PanTiltGmpf g = new PanTiltGmpf();
-            PanTiltShift move = new PanTiltShift(g, g, true, line -> Log.i(Unit.TAG, "screen shift: " + line));
+            PanTiltShift move = new PanTiltShift(g, g, head() ? PanTiltMove.Head.PANS : PanTiltMove.Head.NONE, R.string.game_fast_zoom,
+                    line -> Log.i(Unit.TAG, "screen shift: " + line));
             move.timer(Mt9681Card.motor(move.motor(), "pan-tilt head", move.motor()::timeUp)::arm);
             VENDOR = new Mt9681Card<>(move);
         }
@@ -40,7 +46,7 @@ public final class PanTiltPart implements Mt9681Part {
     private static final ZoomKind KIND = new ZoomKind() {
         @Override public boolean sizes() { return false; }
 
-        @Override public ShiftIo.Kind shift() { return ShiftIo.Kind.HEAD; }
+        @Override public ShiftIo.Kind shift() { return head() ? ShiftIo.Kind.HEAD : ShiftIo.Kind.DIGITAL; }
 
         @Override public Gear gear() { return Gear.STOPS; }
 
@@ -48,7 +54,7 @@ public final class PanTiltPart implements Mt9681Part {
 
         @Override public int shiftTitle() { return R.string.lumen_m_zoom_move; }
 
-        @Override public int shiftLine(boolean fine) { return R.string.lumen_m_move_hint; }
+        @Override public int shiftLine(boolean fine) { return head() ? R.string.lumen_m_move_hint : 0; }
 
         @Override public int text(ShiftIo.Says says) { return says == ShiftIo.Says.TURNS ? R.string.move_head : 0; }
     };
@@ -57,8 +63,8 @@ public final class PanTiltPart implements Mt9681Part {
 
     @Override public boolean open(Context app, FeatureId screen, Runnable back) {
         if (!ModelMenu.of(Unit.model()).has(FeatureId.ZOOM_MOVE) || !EyeCover.allows(app, "screen shift")) return false;
-        return ZoomPanel.open(app, MenuHost.host(app), Head.VENDOR, KIND, back);
+        return ZoomPanel.open(app, MenuHost.host(app), Mover.VENDOR, KIND, back);
     }
 
-    @Override public List<OwedCalls.Close> owed() { return PanTiltMove.owed(new PanTiltGmpf()); }
+    @Override public List<OwedCalls.Close> owed() { return head() ? PanTiltMove.owed(new PanTiltGmpf()) : List.of(); }
 }

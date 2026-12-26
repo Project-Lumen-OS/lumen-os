@@ -123,8 +123,7 @@ val planJUnit = tasks.register<Test>("planJUnit") {
     reports.junitXml.required.set(true)
     reports.junitXml.outputLocation.set(planXml)
     reports.html.required.set(false)
-    outputs.upToDateWhen { false }
-    outputs.doNotCacheIf("requires current execution events") { true }
+    doNotTrackState("planTest counts the methods of this very run")
     addTestListener(planEvents.value)
 }
 

@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">W ustawieniach ochrony oczu wybrano tryb Śledzenie, ale %1$s. Obraz został wyłączony, aby chronić oczy.</string>
     <string name="eye_ok">OK</string>
     <string name="eye_foreign">Ta wersja Lumen OS jest przeznaczona dla innego modelu projektora. Ochrona oczu nie może tu działać, dlatego obraz pozostaje wyłączony.</string>
+    <string name="eye_firmware">Lumen OS nie zna oprogramowania %1$s tego projektora. Ochrona oczu nie może tu działać, dlatego obraz pozostaje wyłączony. Uruchom projektor ponownie, a wróci jego własny system. Aplikacja Lumen OS Live poda tam, która wersja jest potrzebna.</string>
 </resources>

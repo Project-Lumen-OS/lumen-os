@@ -6,14 +6,15 @@
 > and the signed list of Lumen OS Live is made of the same ones. Every write of every model passes `WriteGuard`
 > (section 4.3). On every model the stock vbmeta gets flags 3 after the verified switch, because updates go to the
 > stock slot. A model without a profile (MIRA, AURA, the Play 6) is refused by its code. The dates in this document are those of
-> the first installs, its lists of versions are not kept up: the file of the model has them.
+> the first installs, its lists of versions are not kept up: the file of the model has them. The "computer install" that it names is an
+> installer that the project had until December 2026. It is gone, and the systems that it has made are still in use.
 
 Labels: **PROVEN** = live on a unit (date), or a host test against real stock bytes / the real image scripts.
 **LIKELY** = follows from proven facts and AOSP source. **UNPROVEN** = no unit has shown it yet (section 6).
 
 ## 1. What it does
 
-Lumen OS runs as a DSU try on top of stock (`ro.gsid.image_running=1`; how it got there: LumenFlasher TRY, or adb
+Lumen OS runs as a DSU try on top of stock (`ro.gsid.image_running=1`; how it got there: the app Lumen OS Live, or adb
 with `gsi_tool`, PROVEN on a test Z9X 2026-11-08 with the stock gsid). The Setup welcome screen and the
 Updater then offer **Install Lumen OS on this projector**. The app (`org.lumen.dsuinstall`) shows the read-only
 check, asks twice (the second time: erase everything), and the root side writes Lumen OS into the **inactive** A/B
@@ -44,8 +45,9 @@ or with verity_corrupted even when it is marked successful), no stock update pen
 or `state` Unverified..MergeFailed: refusal `ota`, the user waits on stock), no `-cow` in the running table (an update
 still using them, by `snapshots/<name>` or a `<name>-base|-src|-cow-img|-user-cow*` device: `ota`, otherwise the
 leftovers of a finished update, which libsnapshot drops only when the next update starts: refusal `leftover`, waiting
-never helps, only a stick restore or the computer install clears them, `Snapshots.java`, tests
-`UpdateTest` and `CowClearTest`), the plan of the new table fits,
+never helps, only a stick restore clears them, `Snapshots.java`, tests
+`UpdateTest` and `CowClearTest`), an update that was only begun for slot t (section 2c), the plan of the new table fits, the /data of
+the trial has the space for the add-on image and the backups (`data`, a line only when it has not),
 static slot partitions (must-be-same equal; copy-list noted), vbmeta, every allow-listed codec/audio file found
 with the right sha256, boot HAL client kind, gsid. Info lines: keep plugged in (battery n/a), restore stick, erase.
 The **plan id** = sha256 over everything the install will do (tables, extents, slot hashes, vbmeta, blobs image,
@@ -58,6 +60,7 @@ written, host test).
 2. **unbootable**: boot HAL `setSlotAsUnbootable(t)`, read back by tries (AOSP libboot_control sets tries 0 and
    successful 0 and KEEPS the priority; AOSP and MBOOT judge a slot by its tries, never by the priority): MBOOT never
    tries a half-written t.
+2a. **an update of the stock that was only begun** ends here (section 2c), before its space is written.
 3. **backup**: LP metadata area, misc head, `vbmeta_t`, every slot-t partition about to change, to `/data/lumen_dsu`
    (the DSU's own /data; for a retry, lost with the wipe).
 4. **slots**: per-model partitions that differ are copied s -> t and read back (HB: optee, armfw, xgimiconfig;
@@ -229,6 +232,25 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
   before Install still fades the picture out when it runs down (the install goes on under the wake lock), and a
   pulled plug still cuts the power.
 
+## 2c. The space, and an XGIMI update that was only begun
+
+Since 26 December 2026. The projectors load a new firmware by themselves. From its first second such an update has the whole free space of super: libsnapshot
+makes the table of slot t anew from the running one, gives the copies (`<name>_t-cow`, group `cow`) every free byte, writes a status file for each partition into
+`/metadata/ota/snapshots` and leaves the state at `initiated` until the last byte is written. PROVEN on a G0148 (the log of update_engine in its dump, full update 6.17.12 to
+6.17.18): 1331363840 bytes free before, 0 after, the table of slot 1 written nine seconds after the start. A cancel empties the state and the folder, and the table
+stays as it is. When Lumen OS Live starts in between, an image that needs half of this space was refused with "no free region" (LIKELY the report of a Z9X HB
+with 1.0.10-beta41 of that day: the image is 70 MB smaller than the one before, so it was not the image).
+
+So, as Android does it before the next update (`TryCancelUpdate`, `CreateUpdateSnapshots`): the table of slot t is replaced anyway and its copies count as free
+when no update is in use (`Snapshots.doubt`: state none, merge-completed or initiated, no boot indicator, no marker, no snapshot device, status files of slot t
+only). What was begun is ended after slot t is closed and before the first write: status files, `old-partition-metadata`, the state at last (`Plan.ending`,
+`WriteGuard.allowEnding`). It has to go: in the recovery `HandleImminentDataWipe` maps every partition with its snapshot first, and a status file without its copy
+in the new table would make it refuse the wipe. Every doubt refuses as before. An update that is applied and waits for its restart is not touched (`ota`).
+Tests: `BegunUpdateTest`, with the numbers of that G0148.
+
+A refusal for want of space says how much is needed and how much is free, and when only the Google services do not fit, it says so and leads back to
+their switch. What an image may weigh is `budget` in the file of its line, held against `super_room` by `./gradlew :image-plan:modelRules`.
+
 ## 3. Why not update_engine during the DSU
 
 Not used by design, even if it accepted the payload: under Virtual A/B its COW images would live in the DSU's own
@@ -255,8 +277,7 @@ slots and was already verified byte for byte against liblp on the HB and X50 sup
 | offer | Setup welcome row + Updater (HB layers) + home-screen entry `.Offer` | home-screen entry `.Offer` (OfferReceiver) | home-screen entry `.Offer` (OfferReceiver) |
 
 ### 4.2 HB: model code x stock version
-The Z9X HB (goat_elegant, MT9660) ships under three model codes, **G0130, G0118, G0148**, on stock **6.16.24** and
-**6.17.12**. The HB profile (partition layout, HAL, blobs size) is shared; what each code may do on a stock version is a line
+The Z9X HB (goat_elegant, MT9660) ships under three model codes, **G0130, G0118, G0148**. The HB profile (partition layout, HAL, blobs size) is shared; what each code may do on a stock version is a line
 of `[release]` in `devices/g0130/model.toml`. `Profile.of` maps every model code of the rows to the HB profile; a goat_elegant code
 without rows (e.g. G0101) is "not supported". The stock version is `ro.vendor.build.version.incremental` of the
 running vendor (`v6.16.24`; in a DSU try `/vendor` is the stock vendor), fallback: the `v<x.y.z>:` segment of
@@ -274,7 +295,7 @@ The words of a line:
 - The app shows its own localized text from `sys.lumen.dsu.model` / `.stock` / `.gate` (`gate_dry`, `gate_refuse`
   in `res/values{,-ru}`: "Модель G0148 с прошивкой 6.17.12 пока не допущена к установке из пробы ...").
 - A change goes into `[release]` of the model, then `modelTables` writes the row. `RevisionInstallTest` plays every model code
-  x {6.16.24, 6.17.12, other, unknown} through with the verdict of its row, `InstallTest` installs on each open one. The rules of the
+  x {6.16.24, 6.17.12, 6.17.18, other, unknown} through with the verdict of its row, `InstallTest` installs on each open one. The rules of the
   lookup are in `RevisionsTest`.
 
 ### 4.1 X50 (G0111): facts from the full dump

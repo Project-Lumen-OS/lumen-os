@@ -3,15 +3,15 @@ package org.lumen.projector.geometry;
 
 import org.lumen.projector.game.GameState;
 
+import java.util.concurrent.Callable;
+
 /**
  * What the stock manual geometry windows of the MT9681 family send around their keys, plain Java over {@link GeometryHal}
  * (host-tested, GeometrySessionTest), one instance per page on screen, its HAL thread only.
  * <ul>
- * <li>{@link #gameFast}: the stock check before the auto keystone, the corners, the zoom page, the screen displacement
- * and the rotation (assets/platform/common.json mutex lists autoKeystone, manualKeystone, pictureZoom,
- * zoomDisplacement, screenRotation, item gameModeFast = DisplayHelper.isGameKeystoneMutex: 77 reads top speed (2 or 3)
- * and the picture is a game one (34 reads 4) or the game mode runs (148 state 0)); the page is refused with the stock
- * toast. The other items of those lists never apply on these models: 3D (support_Trapezoid_3D 3 = keystone and 3D
+ * <li>{@link #gameFast}: the common rule ({@link GeometryLimit}: 77 the speed, 148 the game mode, 34 the picture) before the auto
+ * keystone, the corners, the zoom page, the screen displacement and the rotation; the page is refused with the stock
+ * toast. The other items of the stock's lists never apply on these models: 3D (support_Trapezoid_3D 3 = keystone and 3D
  * together), auto keystone when ceiling mounted (unsupported_inversion_functions has no seventh item, so allowed),
  * giant screen and expert calibration (no such mode in their stock trees).</li>
  * <li>{@link #open} / {@link #key} / {@link #close}: KeyStoneWind and RotateWind show: 147(1), 7 read and 15(2, false)
@@ -37,19 +37,17 @@ public final class GeometrySession {
     }
 
     /** DisplayHelper.isGameKeystoneMutex: top speed, and a game picture or the game mode on. */
-    public static boolean gameFast(GeometryHal h) throws Exception {
-        return gameFast(h.gameOption(), h::pictureMode, h::gameProp);
-    }
+    public static boolean gameFast(GeometryHal h) { return gameFast(h::gameOption, h::pictureMode, h::gameProp); }
 
-    public interface IntRead { int get() throws Exception; }
+    /** The same over other clients. What the vendor does not answer refuses nothing. */
+    public static boolean gameFast(Callable<Integer> speed, Callable<Integer> picture, Callable<int[]> game) {
+        return GeometryLimit.now(new GeometryLimit.Vendor() {
+            @Override public Integer speed() { return GeometryLimit.read(speed); }
 
-    public interface PropRead { int[] get() throws Exception; }
+            @Override public Boolean game(int at) { return GameState.running(GeometryLimit.read(game)); }
 
-    /** The same check from the 77 option already read; 34 and 148 are read only at top speed, in that order. */
-    public static boolean gameFast(int option, IntRead pictureMode, PropRead prop) throws Exception {
-        if (!GameState.topSpeed(option)) return false;
-        if (pictureMode.get() == GeometryHal.PICTURE_GAME) return true;
-        return GameState.running(prop.get());
+            @Override public Integer picture() { return GeometryLimit.read(picture); }
+        }) != GeometryLimit.NONE;
     }
 
     /** The window shows (KeyStoneWind showKstWind / RotateWind showWind): 147(1), the move auto keystone paused. */

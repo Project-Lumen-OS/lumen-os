@@ -61,7 +61,8 @@ public class PhotoActivity extends Activity {
     /** Network photos (then mPhotos stays empty). */
     private List<Uri> mUris;
     private int mIndex = -1;
-    private int mSeq;
+    /** Counts the photos that were asked for. One that the user has already passed is not read any more. */
+    private volatile int mSeq;
     private final Runnable mHideCaption = () -> mCaption.animate().alpha(0f).setDuration(Theme.Motion.MS250).start();
 
     @Override
@@ -124,6 +125,7 @@ public class PhotoActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        mSeq++;
         mMain.removeCallbacksAndMessages(null);
         mIo.shutdownNow();
     }
@@ -172,7 +174,8 @@ public class PhotoActivity extends Activity {
         final int h = getResources().getDisplayMetrics().heightPixels;
         caption();
         mIo.execute(() -> {
-            Bitmap bm = f != null ? decode(f, w, h) : decode(read(u), w, h);
+            if (seq != mSeq) return;
+            Bitmap bm = f != null ? decode(f, w, h) : decode(read(u, seq), w, h);
             mMain.post(() -> {
                 if (seq != mSeq || isFinishing() || isDestroyed()) {
                     if (bm != null) bm.recycle();
@@ -197,8 +200,8 @@ public class PhotoActivity extends Activity {
         mMain.postDelayed(mHideCaption, CAPTION_MS);
     }
 
-    /** Worker thread: a network photo's bytes (null when unreadable or too big). */
-    private byte[] read(Uri u) {
+    /** Worker thread: a network photo's bytes (null when unreadable, too big, or passed meanwhile). */
+    private byte[] read(Uri u, int seq) {
         try (InputStream in = Opener.open(this, u)) {
             if (in == null) return null;
             ByteArrayOutputStream out = new ByteArrayOutputStream(1 << 20);
@@ -206,7 +209,7 @@ public class PhotoActivity extends Activity {
             for (int n; (n = in.read(buf)) > 0; ) {
                 out.write(buf, 0, n);
                 if (out.size() > MAX_NET_BYTES) return null;
-                if (Thread.currentThread().isInterrupted()) return null;
+                if (seq != mSeq || Thread.currentThread().isInterrupted()) return null;
             }
             return out.toByteArray();
         } catch (IOException | RuntimeException e) {
@@ -264,7 +267,8 @@ public class PhotoActivity extends Activity {
                         ExifInterface.ORIENTATION_NORMAL);
                 rot = or == ExifInterface.ORIENTATION_ROTATE_90 ? 90 : or == ExifInterface.ORIENTATION_ROTATE_180 ? 180
                         : or == ExifInterface.ORIENTATION_ROTATE_270 ? 270 : 0;
-            } catch (Throwable ignored) {
+            } catch (IOException | RuntimeException e) {
+                // no EXIF or a broken one: shown as it is
             }
             int sw = rot % 180 == 0 ? o.outWidth : o.outHeight;
             int sh = rot % 180 == 0 ? o.outHeight : o.outWidth;

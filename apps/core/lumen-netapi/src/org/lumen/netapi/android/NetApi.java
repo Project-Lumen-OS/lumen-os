@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
+import android.os.SystemClock;
 import android.util.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -189,7 +190,7 @@ public final class NetApi {
                     Consumer<String> code = sCode;
                     if (code != null && Projector.OLD_PIN.equals(key)) code.accept(value);   // a new code: the line too
                 }
-            }, new SecureRandom(), System::currentTimeMillis);
+            }, new SecureRandom(), SystemClock::elapsedRealtime);
         }
         return sPairing;
     }

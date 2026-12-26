@@ -11,12 +11,18 @@ import java.util.function.Consumer;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.ui.Newest;
 
 /**
  * The values of every feature of the projector and the one way to change them, one per process. The menu, the game menu, a
  * remote key, the serial port, the network and the Store modules all read {@link #now} and write through {@link #set} and
  * {@link #run}, so a rule, a question, "Same settings on all inputs" and the event for modules hold for each of them. It has no
  * views. Main thread only; the callbacks come there too.
+ *
+ * <p>The answers come later, and meanwhile the user, the vendor or another caller goes on. So every read, every write and every change that
+ * the vendor tells has a number ({@link #moment}), and values count only for what was before they were asked for: a read that something has
+ * overtaken is done again, a projector that has gone has no values until it is back, and who needs true values ({@link #fresh}) hears yes only
+ * for those that were read after his question. FeatureStoreOrdersTest plays every order in which the answers can come.
  */
 public final class FeatureStore {
     /** Who asks for a change. */
@@ -35,7 +41,7 @@ public final class FeatureStore {
         void changed(MenuState now);
     }
 
-    /** The main thread, one worker thread for the settings of Android, and a clock. */
+    /** What the store needs of Android: the main thread, one worker thread for the settings, a clock, and whether the first setup is over. */
     public interface Threads {
         void main(Runnable r);
 
@@ -45,6 +51,9 @@ public final class FeatureStore {
         void work(Runnable r);
 
         long now();
+
+        /** False while the first setup runs: nothing that leaves the menu for another screen opens over it ({@link Trait#SETUP_GATED}). */
+        boolean setupDone();
     }
 
     /** A read that has not come by then is given up: the next one starts, and a key that waited goes on without it. */
@@ -57,15 +66,34 @@ public final class FeatureStore {
     private final BiConsumer<String, String> written;
     private final Map<FeatureId, ValueSource> owners = new EnumMap<>(FeatureId.class);
     private final List<Listener> listeners = new ArrayList<>();
-    private final List<Runnable> waiting = new ArrayList<>();
+    private final List<Waiter> waiting = new ArrayList<>();
 
     private MenuState now;
     /** When the values were read last; below 0: not yet, or something changed since. */
     private long readAt = -1;
-    /** The read on its way: its number, when it began, and whether a newer one is wanted. */
-    private int reading, reads;
-    private long readingSince;
-    private boolean again;
+
+    /** Goes up with every question to the device and with every change: which of two was first. */
+    private long moment;
+    /** The one read on its way, from the question to the device until its values are {@link #now}: its moment, 0 for none, and the time. */
+    private final Newest answers = new Newest();
+    private long reading, readingSince;
+    /** When somebody wanted newer values last, or was told that they have changed: a read from before that is done again. */
+    private long wanted;
+    /** When the device was found gone last: what it was asked before that is no news of the one that comes back. */
+    private long gone;
+    /** The features with a write on its way, until {@link #now} has the values read back; once for each write. */
+    private final List<FeatureId> writing = new ArrayList<>();
+
+    /** Who waits for values that were asked for after {@code since}. */
+    private static final class Waiter {
+        final long since;
+        final Consumer<Boolean> then;
+
+        Waiter(long since, Consumer<Boolean> then) {
+            this.since = since;
+            this.then = then;
+        }
+    }
 
     /** {@code own}: the sources of the app beside the device's own ({@link ProjectorFeatures#sources}); {@code written}: feature and value of every write that was taken. */
     public FeatureStore(ProjectorFeatures dev, MenuProfile profile, List<ValueSource> own, Threads threads, BiConsumer<String, String> written) {
@@ -113,17 +141,38 @@ public final class FeatureStore {
 
     /** Reads every value again and tells the listeners once. Asked for again on the way, it reads once more and shows that answer. */
     public void refresh() {
-        if (!dev.ready()) { publish(null); return; }
-        if (reading != 0 && threads.now() - readingSince < LOST_MS) { again = true; return; }
-        again = false;
-        final int mine = reading = ++reads;
+        wanted = ++moment;
+        if (reading == 0 || !dev.ready() || threads.now() - readingSince >= LOST_MS) ask();
+    }
+
+    private void ask() {
+        if (!dev.ready()) { lost(); return; }
+        reading = ++moment;
         readingSince = threads.now();
-        dev.read(st -> {
-            if (mine != reading) return;                      // given up long ago
-            reading = 0;
-            if (again) refresh();
-            else complete(st, null);
-        });
+        dev.read(answers.only(device -> {
+            if (overtaken()) return;
+            withOwn(device, answers.only(all -> {
+                if (overtaken()) return;
+                long asked = reading;
+                reading = 0;
+                publish(all, asked);
+            }));
+        }));
+    }
+
+    /** Nobody wants the values that the read on its way has brought: the device has gone since, or they may have changed. Then the next one begins. */
+    private boolean overtaken() {
+        if (wanted < reading && dev.ready()) return false;
+        ask();
+        return true;
+    }
+
+    /** The device does not answer. It has no values, and none that it was asked for before come after this. */
+    private void lost() {
+        answers.drop();
+        reading = 0;
+        gone = ++moment;
+        publish(null, gone);
     }
 
     /**
@@ -132,28 +181,27 @@ public final class FeatureStore {
      */
     public void fresh(long maxAgeMs, Runnable then) { fresh(maxAgeMs, WAIT_MS, read -> then.run()); }
 
-    /** The same for a caller that needs the true values: it waits {@code waitMs} and hears whether {@link #now} is not older than that. */
+    /**
+     * The same for a caller that needs the true values: it waits {@code waitMs} and hears whether {@link #now} is there and not older than
+     * that. No, and at once, from a device that is not there.
+     */
     public void fresh(long maxAgeMs, long waitMs, Consumer<Boolean> then) {
         if (readAt >= 0 && threads.now() - readAt <= maxAgeMs) { then.accept(true); return; }
-        Runnable read = () -> then.accept(true);
-        waiting.add(read);
+        Waiter w = new Waiter(++moment, then);
+        waiting.add(w);
         refresh();
-        threads.later(() -> { if (waiting.remove(read)) then.accept(false); }, waitMs);
+        threads.later(() -> { if (waiting.remove(w)) then.accept(false); }, waitMs);
     }
 
     /** Values that change by themselves while a page is open ({@link ProjectorFeatures.Live}): kept, nobody is told. */
-    public void live(MenuState part) { if (part != null) now = now == null ? part : now.with(part); }
+    public void live(MenuState part) { if (part != null && now != null) now = now.with(part); }
 
     /** The vendor changed the input, the signal or the picture mode, or a menu opened on them: the sources follow. */
     public void moved() { for (ValueSource s : sources) s.moved(); }
 
-    /** The device's state with the values of every source on it, then the listeners, then {@code then}. */
-    private void complete(MenuState device, Runnable then) {
-        if (device == null) {
-            publish(null);
-            if (then != null) then.run();
-            return;
-        }
+    /** {@code device} with the values of every source on it, null for a device that said nothing. */
+    private void withOwn(MenuState device, Consumer<MenuState> cb) {
+        if (device == null) { cb.accept(null); return; }
         threads.work(() -> {
             MenuState all = device;
             for (ValueSource s : sources) {
@@ -166,20 +214,19 @@ public final class FeatureStore {
                 all = all.with(b.build());
             }
             final MenuState done = all;
-            threads.main(() -> {
-                publish(done);
-                if (then != null) then.run();
-            });
+            threads.main(() -> cb.accept(done));
         });
     }
 
-    private void publish(MenuState st) {
+    /** {@code st} was asked for at the moment {@code asked}: old already for whoever wanted newer values since. */
+    private void publish(MenuState st, long asked) {
         now = st;
-        readAt = st == null ? -1 : threads.now();
+        readAt = st == null || asked < wanted ? -1 : threads.now();
         for (Listener l : new ArrayList<>(listeners)) l.changed(st);
-        List<Runnable> go = new ArrayList<>(waiting);
-        waiting.clear();
-        for (Runnable r : go) r.run();
+        List<Waiter> go = new ArrayList<>(waiting);
+        go.removeIf(w -> st != null && w.since > asked);
+        waiting.removeAll(go);
+        for (Waiter w : go) w.then.accept(st != null);
     }
 
     // ================================================================== writing
@@ -201,10 +248,10 @@ public final class FeatureStore {
         if (!offers(f, who)) return Answer.refused(f, value, who, null, Answer.NOT_OFFERED);
         ValueSource own = owners.get(f.row());
         if (own == null && !dev.ready()) return Answer.of(ResultKind.NOT_READY, f, value, who);
-        if (value != null && f.is(Trait.SKIP_SAME) && now != null && value.equals(now.get(f))) return Answer.same(f, value, who);
+        if (value != null && f.is(Trait.SKIP_SAME) && holds(f, value)) return Answer.same(f, value, who);
         if (value != null && SignalRule.greyed(profile, f, now).contains(value)) return Answer.refused(f, value, who, null, Answer.NOT_NOW);
         if (now != null && now.disabled(f)) return Answer.refused(f, value, who, null, Answer.NOT_NOW);
-        if (f.is(Trait.SETUP_GATED) && !dev.setupDone()) {
+        if (f.is(Trait.SETUP_GATED) && !threads.setupDone()) {
             return Answer.refused(f, value, who, Note.toast("lumen_m_toast_setup_running"), Answer.SETUP);
         }
         Note n = refusal(f, value);
@@ -213,7 +260,13 @@ public final class FeatureStore {
         return c == null ? null : Answer.ask(f, value, who, c);
     }
 
-    /** {@link #check}, then the write. {@code cb} hears what became of it, once {@link #now} holds the values read back. */
+    /** The device has {@code value} already. Not when that was read before the last change, or while it takes another one. */
+    private boolean holds(FeatureId f, String value) { return readAt >= 0 && !writing.contains(f) && value.equals(now.get(f)); }
+
+    /**
+     * {@link #check}, then the write. {@code cb} hears what became of it: where the device read its values after the write, once
+     * {@link #now} holds them, else at once, and a read follows.
+     */
     public void set(FeatureId f, String value, Origin who, Consumer<Answer> cb) { start(f, value, who, cb); }
 
     /** Runs an action the same way. */
@@ -230,8 +283,17 @@ public final class FeatureStore {
 
     /** Values have moved without a write of their rows: whoever shows them reads them again now, everybody else the next time. */
     public void stale() {
-        readAt = -1;
+        outdated();
         if (!listeners.isEmpty()) refresh();
+    }
+
+    /**
+     * The vendor told of another input, signal or picture mode: what was read before, and what is being read now, is that of the one before.
+     * Who needs a value reads it again.
+     */
+    public void outdated() {
+        wanted = ++moment;
+        readAt = -1;
     }
 
     private void start(FeatureId f, String value, Origin who, Consumer<Answer> cb) {
@@ -244,7 +306,9 @@ public final class FeatureStore {
     private void send(FeatureId f, String value, Origin who, boolean confirmed, Consumer<Answer> cb) {
         ValueSource own = owners.get(f.row());
         if (own == null && !dev.ready()) { cb.accept(Answer.of(ResultKind.NOT_READY, f, value, who)); return; }
-        Consumer<Result> back = r -> after(f, value, who, r == null ? Result.failed(null) : r, cb);
+        final long sent = ++moment;
+        if (value != null) writing.add(f);
+        Consumer<Result> back = r -> after(f, value, who, sent, r == null ? Result.failed(null) : r, cb);
         if (own != null) {
             if (value == null) own.run(f, back);
             else own.set(f, value, back);
@@ -257,13 +321,27 @@ public final class FeatureStore {
         }
     }
 
-    private void after(FeatureId f, String value, Origin who, Result r, Consumer<Answer> cb) {
+    /** The answer to what was sent at the moment {@code sent}. */
+    private void after(FeatureId f, String value, Origin who, long sent, Result r, Consumer<Answer> cb) {
         Answer a = Answer.of(f, value, who, r);
         if (a.done()) taken(f, value, r.after);
-        if (r.after != null) { complete(r.after, () -> cb.accept(a)); return; }
-        readAt = -1;
-        refresh();
-        cb.accept(a);
+        if (r.after == null) {
+            writing.remove(f);
+            outdated();
+            refresh();
+            cb.accept(a);
+            return;
+        }
+        if (reading != 0 && wanted < sent) {                  // that read is from before the write, and nobody has asked since
+            answers.drop();
+            reading = 0;
+        }
+        withOwn(r.after, all -> {
+            writing.remove(f);
+            if (!dev.ready()) lost();
+            else if (gone < sent) publish(all, sent);
+            cb.accept(a);
+        });
     }
 
     private void taken(FeatureId f, String value, MenuState after) {
@@ -271,8 +349,12 @@ public final class FeatureStore {
         for (ValueSource s : sources) s.wrote(f, value, after);
     }
 
+    /** The first setup is over: the same answer for the menu, for a caller from outside and for the pages of every adapter. */
+    public boolean setupDone() { return threads.setupDone(); }
+
     /** Opens the screen {@code f}, {@code back} brings the menu back on BACK. False when it cannot open now. */
     public boolean open(FeatureId f, Runnable back) {
+        if (f.is(Trait.SETUP_GATED) && !setupDone()) return false;
         ValueSource own = owners.get(f.row());
         return own != null ? own.open(f, back) : dev.open(f, back);
     }

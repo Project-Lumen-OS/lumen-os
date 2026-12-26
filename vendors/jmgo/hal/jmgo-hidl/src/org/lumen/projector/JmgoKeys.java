@@ -26,8 +26,8 @@ final class JmgoKeys implements KeyActions {
     }
 
     /** No voice assistant (the way of this remote's microphone is not known): Lumen Home's search, which listens while the key is held where it can. */
-    @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep, boolean setupDone) {
-        if (!setupDone || ev.getRepeatCount() > 0) return;
+    @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep) {
+        if (ev.getRepeatCount() > 0) return;
         if (ev.getAction() == KeyEvent.ACTION_DOWN) HomeSearch.open(c, !beganAsleep, "mic down");
         else HomeSearch.micUp(c);
     }

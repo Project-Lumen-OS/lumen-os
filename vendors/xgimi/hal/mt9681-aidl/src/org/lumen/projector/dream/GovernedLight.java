@@ -2,11 +2,11 @@
 package org.lumen.projector.dream;
 
 import android.content.Context;
-import android.os.PowerManager;
 import android.util.Log;
 
 import org.lumen.core.LightGovernor;
 import org.lumen.projector.Ui;
+import org.lumen.projector.power.ScreenState;
 
 import java.util.concurrent.Executor;
 
@@ -54,8 +54,7 @@ public final class GovernedLight implements ScreensaverLight {
     }
 
     @Override public void giveBack() {
-        PowerManager pm = app.getSystemService(PowerManager.class);
-        if (pm != null && !pm.isInteractive()) return;                      // the wake does it
+        if (!ScreenState.now(app).isOn()) return;                           // the wake does it
         vendor.execute(() -> {
             try {
                 light.handBack(this);

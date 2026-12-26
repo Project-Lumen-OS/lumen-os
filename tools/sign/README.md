@@ -16,7 +16,7 @@ java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR
 
 `HANDOVER` is a folder of a build computer. Whoever needs a signature lays a question into it: an order, the digests of an update package, the sums and channel files of a release,
 the lists of Lumen OS Live. [Handover.kt](src/main/kotlin/org/lumen/sign/Handover.kt) has the form, and both sides use it. **This computer is no runner and no build computer can call it.** The program opens the
-connection when a person starts it, shows every question, signs with the key whose certificate the question names, and brings the answers. A question gets no key of another kind: the key of an
+connection when a person or its own [watch](#the-watch) starts it, shows every question, signs with the key whose certificate the question names, and brings the answers. A question gets no key of another kind: the key of an
 update signs no package, and the key of a package no update. The answer is proven over there with the public certificates.
 
 `BUILD_TOOLS` names the build-tools, without it they are in `~/tools/build-tools-36.0.0`. A new archive takes the place of the folder `lumen-signer` of the old one. Nothing else is kept in it.
@@ -40,7 +40,47 @@ file in this one package. An order for a release without that key is refused.
 
 An order with the certificate of another key ends before the first signature. So does one with a file that it does not name. The payload of a module is first rebuilt as it is, and has to come out byte for
 byte as the base has it, before a signed package goes into it. At the end every signed file is held to the unsigned one by the same class that the build asks, [SignProof.kt](../../image-plan/src/packaging/kotlin/org/lumen/imageplan/packsign/SignProof.kt).
-The program keeps what it has signed in `~/.cache/lumen/signer`, so the same order again takes some seconds. The folder may be deleted at any time.
+The program keeps what it has signed in `~/.cache/lumen/signer`, so the same order again takes some seconds. What nobody has asked for 60 days goes, and the folder may be deleted at any time.
+
+## The watch
+
+`signer.jar watch` is one look without a person. It signs only what the owner has approved on GitHub, in a run of the button `release` that waits for exactly these files. [Proof.kt](src/main/kotlin/org/lumen/sign/Proof.kt)
+says what it asks there, without a token. A wrong question gets the reason in the place of an answer. One that no approved run asks is left for a person. The units in [watch](watch) start a look every minute, as the
+person who has the keys and without root. The archive has them too.
+
+Once, on this computer. It gets a key of its own for the build computer, which can do nothing there but copy files of the one folder:
+
+```sh
+ssh-keygen -t ed25519 -N '' -C lumen-signer -f ~/.ssh/lumen_handover      # prints nothing secret. The line of ~/.ssh/lumen_handover.pub goes to the build computer
+cat >> ~/.ssh/config <<'END'
+Host lumen-handover
+    HostName <the build computer with the folder>
+    User <the person there whose group the folder has>
+    IdentityFile ~/.ssh/lumen_handover
+    IdentitiesOnly yes
+    BatchMode yes
+    ConnectTimeout 20
+END
+```
+
+On the build computer, in `~/.ssh/authorized_keys` of that person, one line. `rrsync` comes with rsync:
+
+```
+restrict,command="/usr/bin/rrsync /srv/lumen/handover" ssh-ed25519 AAAA... lumen-signer
+```
+
+Then, on this computer again, a look by hand, and the watch:
+
+```sh
+~/tools/jdk-21/bin/java -jar ~/tools/lumen-signer/signer.jar watch lumen-handover:/ --keys ~/.lumen-keys --work ~/.local/state/lumen-signer && echo good
+systemctl --user link ~/tools/lumen-signer/watch/lumen-sign.service && systemctl --user enable --now ~/tools/lumen-signer/watch/lumen-sign.timer && loginctl enable-linger
+```
+
+`journalctl --user -u lumen-sign` has what it has signed and refused. A minute without news writes nothing. `systemctl --user disable --now lumen-sign.timer` turns it off. The service names the places of the
+JDK, the build-tools, the archive and the keys. Whoever has them elsewhere changes them with `systemctl --user edit lumen-sign`.
+
+It works on questions of one folder at a time, and so does a person: whoever starts signer.jar with the same `--work` while a look is going is told to come back in a minute. A new version of the jar takes the place of the old
+one while nothing is signed. The jar has the tables of the models inside, and the name of whoever may approve. So a new model needs a new jar, and a change on GitHub alone gives nobody a signature.
 
 ## The keys of a new model
 

@@ -9,6 +9,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
+import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.exists
@@ -30,7 +31,7 @@ import org.lumen.shell.Tree
  */
 class AwkMemoryTest {
     @TempDir lateinit var place: Path
-    private val script = Tree.file("apps/core/lumen-report/image/lumen_report.sh")
+    private val script = Tree.file("apps/core/lumen-report/image/lumen_logkeep.sh")
     private fun number(name: String) = Regex("(?m)^$name=(?:\\$\\{[A-Z_]*:-)?(\\d+)}?$").find(script.readText())!!.groupValues[1].toInt()
     private val limit = number("RSS_K_LOWRAM")
     private val rotate = number("ROTATE_LINES")
@@ -41,6 +42,7 @@ class AwkMemoryTest {
     private fun run(awk: Path, count: Int, rotate: Int): Run {
         val home = place.resolve("$rotate")
         val chunks = home.resolve("root/data/misc/lumen_logs/b000001").createDirectories()
+        Tree.file("apps/core/lumen-report/image/lumen_scrub.sh").copyTo(home.resolve("root/system/etc/lumen/lumen_scrub.sh").createParentDirectories())
         val writers = home.resolve("writers").also { it.writeText("") }
         val bin = home.resolve("bin").createDirectories()
         bin.resolve("awk").let { it.writeText("#!/bin/sh\necho \$\$ >> '$writers'\nexec '$awk' \"\$@\"\n"); it.toFile().setExecutable(true) }
@@ -63,7 +65,7 @@ class AwkMemoryTest {
     /** The most memory that a process ever had, in kB. */
     private fun peak(process: Long): Int = runCatching { Files.readAllLines(Path.of("/proc/$process/status")).first { it.startsWith("VmHWM:") }.filter(Char::isDigit).toInt() }.getOrDefault(0)
 
-    /** Lines as logcat writes them, with fifty thousand tags. A third has something that the scrub takes out, and each one ends with its number. */
+    /** Lines as logcat writes them, with fifty thousand tags. A third has something that the scrub takes out, and each one ends with its number (behind a key: a password goes up to the next one). */
     private fun lines(count: Int, take: (String) -> Unit) {
         val dice = Random(7)
         val words = "frame state ssid token key password auth session cookie account id_str= mac psk level value update Motion GM_DISP été 中文 \uD83D\uDE00".split(' ')
@@ -80,7 +82,7 @@ class AwkMemoryTest {
             }
             val process = dice.nextInt(100, 32_000)
             take("11-28 %02d:%02d:%02d.%03d %5d %5d %5d %c Tag%05d: ".format(10 + minute / 60 % 14, minute % 60, at / 200 % 60, at % 1000, dice.nextInt(1000, 11_000), process, process + 1, "VDIWEF"[dice.nextInt(6)], dice.nextInt(50_000)) +
-                List(dice.nextInt(2, 9)) { words[dice.nextInt(words.size)] }.joinToString(" ") + "$personal n$at\n")
+                List(dice.nextInt(2, 9)) { words[dice.nextInt(words.size)] }.joinToString(" ") + "$personal n=$at\n")
         }
     }
 
@@ -98,7 +100,7 @@ class AwkMemoryTest {
         val personal = Regex("password=pw|@example|token=[0-9a-f]|\"net\\d+\"")
         var cleaned = 0
         for (chunk in run.log) chunk.forEachLine { line ->
-            assertThat(line).endsWith(" n${at++}")
+            assertThat(line).endsWith(" n=${at++}")
             assertWithMessage(line).that(personal.containsMatchIn(line)).isFalse()
             if ("password=<secret>" in line) cleaned++
         }

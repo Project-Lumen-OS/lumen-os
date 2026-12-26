@@ -105,7 +105,8 @@ public final class AppSource {
                     PackageInfo pi = pm.getPackageInfo(pick.pkg, 0);
                     t[0] = pi.lastUpdateTime;
                     t[1] = pi.firstInstallTime;
-                } catch (PackageManager.NameNotFoundException ignored) {
+                } catch (PackageManager.NameNotFoundException e) {
+                    // gone meanwhile: without its dates
                 }
                 times.put(pick.pkg, t);
             }

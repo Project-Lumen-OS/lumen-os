@@ -23,5 +23,10 @@ apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome
 # DlpType 13 is the vendor's EN_DLP_TI8445 driver, the same value on the AURA 3 with its two DLPC8555.
 dlp_controller = 'TI DLPC8455'
 
+[catalog]
+# reports of a G0111 on v1.1.38 (an early firmware: ro.boot.hardware mt9952, another kernel and other settings) and of a
+# G0100 on v1.2.80 (kernel, modules and VINTF as v1.3.38). The gmpf interface of both is unread
+unread = 'v1.1.38 v1.2.80'
+
 [image]
 epoch = '1230768000'

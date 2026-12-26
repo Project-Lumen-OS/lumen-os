@@ -162,7 +162,9 @@ public final class MemoryGuard {
             while ((l = r.readLine()) != null) {
                 if (l.startsWith("MemAvailable:")) return Long.parseLong(l.replaceAll("[^0-9]", ""));
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            // -1, not known
+        }
         return -1;
     }
 

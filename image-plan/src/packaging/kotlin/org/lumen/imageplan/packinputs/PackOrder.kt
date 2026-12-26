@@ -20,7 +20,7 @@ internal class PackPlaces(val records: Path, val image: Path, val list: Path, va
  * What one build is asked for, and where everything lies that it does not find in the checkout. The Gradle script writes it once into a file, and every process of
  * every image reads that file:
  *
- *     version    0.0.0 for a checking build, or the version of a release, see [PackRelease]
+ *     version    0.0.0 for a checking build, or the version of a release or of a trial, see [PackRelease]
  *     build-id   the minute that the image shows as its build, yyyyMMddHHmm in UTC
  *     commit     the commit of the checkout, "-" if nobody knows it or files are changed in it
  *     packages   the directory of the finished packages, see [PackPackages]
@@ -37,7 +37,7 @@ internal class PackOrder(val module: Path, val version: String, val buildId: Str
         demand(commit == null || commits.matches(commit), VALUE, "commit $commit")
     }
 
-    /** Whether the images are only made for a look. */
+    /** Whether the images never go out: they are made for a look, or for our own projectors. */
     val local get() = AnswerRow.localVersion(version)
     /** The base in [own], null if the recorded ones are meant. */
     val self: SelfBase? by lazy { own?.let(SelfBase::load) }

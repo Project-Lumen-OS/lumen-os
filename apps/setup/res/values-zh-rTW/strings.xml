@@ -92,6 +92,9 @@
     <string name="skip_setup_title">要略過設定嗎？</string>
     <string name="skip_setup_text">投影機將以預設設定啟動。之後可在設定中變更所有內容。</string>
     <string name="skip_setup_confirm">略過</string>
+    <string name="finish_failed_title">設定未完成</string>
+    <string name="finish_failed_home">投影機無法切換到您選擇的主畫面。如果繼續，下次啟動時會再試一次。</string>
+    <string name="finish_failed_end">投影機無法儲存設定已完成的狀態。如果繼續，遙控器的部分按鍵將無法使用，下次啟動時會再次開啟設定。</string>
     <string name="tz_all">所有時區</string>
     <string name="name_living_room">客廳</string>
     <string name="name_bedroom">臥室</string>

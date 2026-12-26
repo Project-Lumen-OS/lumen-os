@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vendor that this Lumen OS does not know (UnknownFirmware). -->
+<resources>
+    <string name="firmware_unknown_title">Невядомая прашыўка</string>
+    <string name="firmware_unknown_text">Lumen OS не ведае прашыўку %1$s гэтага праектара і не можа кіраваць выявай, фокусам і аховай вачэй. Перазапусціце праектар, і вернецца яго ўласная сістэма. Праграма Lumen OS Live там падкажа, якая версія патрэбная.</string>
+</resources>

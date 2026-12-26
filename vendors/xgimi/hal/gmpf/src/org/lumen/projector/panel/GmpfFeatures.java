@@ -39,9 +39,7 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
 import org.lumen.projector.picture.ContrastHold;
-import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.ScreenReturnActivity;
-import org.lumen.system.FirstSetup;
 
 import java.util.Collections;
 import java.util.List;
@@ -114,10 +112,6 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         return f != FeatureId.BOOST || Family.boostStep();
     }
 
-    @Override public boolean setupDone() { return FirstSetup.done(app); }
-
-    @Override public String footer(String section) { return MenuSpec.GENERAL.equals(section) ? stock.footer() : null; }
-
     String text(String name, Object... args) {
         int id = app.getResources().getIdentifier(name, "string", app.getPackageName());
         if (id == 0) { Log.w(TAG, "no string " + name); return ""; }
@@ -166,7 +160,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         }
         MenuState.Builder b = MenuState.builder();
         OutputRows.put(b, SoundOutput.state());
-        return GmpfRules.state(stock, in, this::text).with(b.build());
+        return GmpfRules.state(stock, in, this::text).with(b.build()).with(in.serial);
     }
 
     // ================================================================== rules
@@ -293,7 +287,8 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     @Override public void setConfirmed(FeatureId f, String v, Consumer<Result> cb) { set(f, v, true, cb); }
 
     private void set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
-        if (ProjectorFeatures.offers(implemented(), f)) for (GmpfRows s : sections) if (s.set(f, v, confirmed, cb)) return;
+        Consumer<Result> told = own.told(f, v, cb);
+        if (ProjectorFeatures.offers(implemented(), f)) for (GmpfRows s : sections) if (s.set(f, v, confirmed, told)) return;
         Log.w(TAG, "set " + f + "=" + v + ": no row or no value of this projector");
         cb.accept(Result.failed(null));
     }
@@ -310,11 +305,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         if (!implemented().contains(s)) return false;
         switch (s) {
             case KEYSTONE_MANUAL: GmpfCorners.open(app, back); return true;
-            case ZOOM:
-                if (refusedByTopSpeed()) return false;
-                GmpfZoom.open(app, back);
-                return true;
-            case KEYSTONE_ROTATION: return !refusedByTopSpeed() && openPart(s, back);
+            case ZOOM: GmpfZoom.open(app, back); return true;
             case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
             case SETTINGS_SYSTEM: return androidSettings(back);
             default: return openPart(s, back);
@@ -329,23 +320,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         return false;
     }
 
-    /** The stock moves no picture while a game runs at top speed. */
-    private boolean topSpeedHolds() {
-        Snapshot in = last;
-        return stock.topSpeedHoldsKeystone() && in != null && in.topSpeedRuns();
-    }
-
-    /** A screen that moves the picture does not open then, and the user is told why. */
-    private boolean refusedByTopSpeed() {
-        if (topSpeedHolds()) Notify.show(app, app.getString(R.string.panel_kst_game_mode));
-        return topSpeedHolds();
-    }
-
     private boolean androidSettings(Runnable back) {
-        if (!setupDone()) {
-            Ui.toast(app, R.string.toast_setup_running);
-            return false;
-        }
         Ui.wakeFromDream(app);
         if (ScreenReturnActivity.androidSettings(app, back)) return true;
         Ui.toast(app, R.string.toast_failed);
@@ -364,7 +339,6 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     @Override public String lensBusy() { return MotorSteps.busy(); }
 
     @Override public Result lensStep(String motor, String dir, int steps) {
-        if (!ZOOM.equals(motor)) return MotorSteps.step(app, motor, dir, steps);
-        return topSpeedHolds() ? Result.refused("panel_kst_game_mode", null) : GmpfZoom.step(app, dir, steps);
+        return ZOOM.equals(motor) ? GmpfZoom.step(app, dir, steps) : MotorSteps.step(app, motor, dir, steps);
     }
 }

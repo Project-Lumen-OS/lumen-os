@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureNow;
 
 /**
@@ -48,10 +49,14 @@ final class Snapshot implements Cloneable {
     /** The option of the style filter, and the screen of Dolby Vision, read only while that plays. */
     String styleFilter;
     Integer dolbySize, dolbyGain;
+    /** The screen of the other HDR formats, {gain, size}, read only while one of them plays; null without the calls. */
+    int[] hdrScreen;
     /** The options of Lumen for 3D where the projector has the calls behind them. */
     Boolean dbleOff3d, nativeFpsOff3d;
     /** The fans for thin air, and power saving: where the menu of the model has the row. */
     Boolean highAltitude, eco;
+    /** The page of the serial port, where the menu of the model has it. */
+    MenuState serial;
 
     // ---- what the app keeps
     /** A game mode just set, shown until the vendor answers it. */

@@ -107,14 +107,14 @@ public class ListPanel extends ViewGroup {
         super(c);
         mPad = Theme.px(Space.LIST_PAD_HOME);
         mPadEdge = Theme.px(Theme.SAFE + Space.EDGE_HOME_LIST_PANEL); // the panel sits at the screen's end edge
-        setBackgroundColor(Theme.alpha(Theme.SURFACE, Alpha.SURFACE));
+        setBackgroundColor(Theme.alpha(Theme.P.surface, Alpha.SURFACE));
         mTitle = new TextView(c);
-        Theme.text(mTitle, Text.TITLE, Theme.TEXT1);
+        Theme.text(mTitle, Text.TITLE, Theme.P.text1);
         mTitle.setMaxLines(2);
         mTitle.setEllipsize(TextUtils.TruncateAt.END);
         addView(mTitle);
         mSub = new TextView(c);
-        Theme.text(mSub, Text.BODY, Theme.TEXT2);
+        Theme.text(mSub, Text.BODY, Theme.P.text2);
         // up to 6 lines: a setting's explanation (4 lines in most languages in the safe
         // area's 536 px, 6 at font scale 1.3) must not lose its last sentence
         mSub.setMaxLines(6);
@@ -184,7 +184,7 @@ public class ListPanel extends ViewGroup {
         int bg = getBackground() instanceof android.graphics.drawable.ColorDrawable
                 ? ((android.graphics.drawable.ColorDrawable) getBackground()).getColor() : 0;
         w.println("lumen.panel.page title=" + mTitle.getText() + " focus=" + mFocus + " items=" + mItems.size()
-                + " bg=" + Integer.toHexString(bg) + " surface=" + Integer.toHexString((Theme.SURFACE & 0x00FFFFFF) | 0xFA000000)
+                + " bg=" + Integer.toHexString(bg) + " surface=" + Integer.toHexString((Theme.P.surface & 0x00FFFFFF) | 0xFA000000)
                 + " titleBottom=" + mTitle.getBottom() + " clipTop=" + clipTop() + " left=" + screenLeft());
         for (int i = 0; i < mItems.size(); i++) {
             Item it = mItems.get(i);
@@ -222,9 +222,9 @@ public class ListPanel extends ViewGroup {
 
     /** The theme changed while the panel is shown: its surface, texts and icons take the new palette. */
     public void restyle() {
-        setBackgroundColor(Theme.alpha(Theme.SURFACE, Alpha.SURFACE));
-        mTitle.setTextColor(Theme.TEXT1);
-        mSub.setTextColor(Theme.TEXT2);
+        setBackgroundColor(Theme.alpha(Theme.P.surface, Alpha.SURFACE));
+        mTitle.setTextColor(Theme.P.text1);
+        mSub.setTextColor(Theme.P.text2);
         for (ItemView v : mViews) v.restyle();
     }
 
@@ -416,8 +416,8 @@ public class ListPanel extends ViewGroup {
         /** The palette's mark (check); bind() tints the item's own icon. */
         private void tint() {
             Context c = getContext();
-            mCheck = Theme.icon(c, org.lumen.home.R.drawable.ic_check, Theme.ACCENT);
-            mCheckF = Theme.icon(c, org.lumen.home.R.drawable.ic_check, Theme.ON_FOCUS);
+            mCheck = Theme.icon(c, org.lumen.home.R.drawable.ic_check, Theme.P.accent);
+            mCheckF = Theme.icon(c, org.lumen.home.R.drawable.ic_check, Theme.P.onFocus);
         }
 
         void restyle() {
@@ -427,8 +427,8 @@ public class ListPanel extends ViewGroup {
 
         void bind(Item it) {
             mIt = it;
-            mIcon = it.icon != 0 ? Theme.icon(getContext(), it.icon, Theme.TEXT1) : null;
-            mIconF = it.icon != 0 ? Theme.icon(getContext(), it.icon, Theme.ON_FOCUS) : null;
+            mIcon = it.icon != 0 ? Theme.icon(getContext(), it.icon, Theme.P.text1) : null;
+            mIconF = it.icon != 0 ? Theme.icon(getContext(), it.icon, Theme.P.onFocus) : null;
             mText.setTypeface(Ui.font(getContext(), role(it)));
             mL1 = null;
             setContentDescription(it.text + (it.value.length() > 0 ? ", " + it.value : ""));
@@ -479,11 +479,11 @@ public class ListPanel extends ViewGroup {
             boolean rtl = Theme.rtl(this);
             if (mFocused) {
                 mR.set(0, 0, w, h);
-                mFill.setColor(Theme.FOCUS);
+                mFill.setColor(Theme.P.focus);
                 c.drawRoundRect(mR, Theme.pxf(Radius.CARD_HOME), Theme.pxf(Radius.CARD_HOME), mFill);
             }
             boolean f = mFocused;
-            int tc = f ? Theme.ON_FOCUS : (takesFocus(mIt) ? Theme.TEXT1 : Theme.TEXT2);
+            int tc = f ? Theme.P.onFocus : (takesFocus(mIt) ? Theme.P.text1 : Theme.P.text2);
             Drawable ic = f ? mIconF : mIcon;
             int left = Theme.px(28);
             if (ic != null) {
@@ -502,7 +502,7 @@ public class ListPanel extends ViewGroup {
             mL1.draw(c);
             c.restore();
             if (mIt.value.length() > 0) {
-                mValue.setColor(f ? Theme.alpha(Theme.ON_FOCUS, Alpha.MUTED) : Theme.TEXT2);
+                mValue.setColor(f ? Theme.alpha(Theme.P.onFocus, Alpha.MUTED) : Theme.P.text2);
                 CharSequence v = TextUtils.ellipsize(mIt.value, mValue, textWidth(w), TextUtils.TruncateAt.END);
                 float vx = rtl ? w - left - mValue.measureText(v, 0, v.length()) : left;
                 c.drawText(v, 0, v.length(), vx, ty + mL1.getHeight() + Theme.px(26), mValue);
@@ -523,15 +523,15 @@ public class ListPanel extends ViewGroup {
             float x1 = rtl ? rx + tw : rx, x0 = x1 - tw;
             mR.set(x0, cy - th / 2, x1, cy + th / 2);
             // off: a quiet ink track and thumb from the palette (the focused row is filled with FOCUS, ink ON_FOCUS)
-            int track = mIt.on ? Theme.ACCENT_STRONG
-                    : focused ? Theme.alpha(Theme.ON_FOCUS, Alpha.TRACK_HOME_TRACK) : Theme.alpha(Theme.TEXT1, Theme.dark() ? Alpha.TRACK : Alpha.TRACK_HOME_SWITCH);
+            int track = mIt.on ? Theme.P.accent
+                    : focused ? Theme.alpha(Theme.P.onFocus, Alpha.TRACK_HOME_TRACK) : Theme.alpha(Theme.P.text1, Theme.dark() ? Alpha.TRACK : Alpha.TRACK_HOME_SWITCH);
             mFill.setColor(track);
             c.drawRoundRect(mR, th / 2, th / 2, mFill);
             float r = th / 2 - Theme.pxf(4);
             boolean right = mIt.on != rtl;
             float cx = right ? x1 - th / 2 : x0 + th / 2;
-            mFill.setColor(mIt.on ? Theme.WHITE : focused ? org.lumen.ui.Palette.mix(Theme.FOCUS, Theme.ON_FOCUS, Alpha.TRACK_HOME_SWITCH_A)
-                    : Theme.dark() ? org.lumen.ui.Palette.mix(Theme.SURFACE, Theme.TEXT1, Alpha.TRACK_HOME_SWITCH_B) : Theme.TEXT3);
+            mFill.setColor(mIt.on ? Theme.WHITE : focused ? org.lumen.ui.Palette.mix(Theme.P.focus, Theme.P.onFocus, Alpha.TRACK_HOME_SWITCH_A)
+                    : Theme.dark() ? org.lumen.ui.Palette.mix(Theme.P.surface, Theme.P.text1, Alpha.TRACK_HOME_SWITCH_B) : Theme.P.text3);
             c.drawCircle(cx, cy, r, mFill);
         }
     }

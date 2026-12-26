@@ -53,7 +53,9 @@ final class Bluetooth {
         for (int p : AUDIO) {
             try {
                 if (a.getProfileConnectionState(p) == BluetoothProfile.STATE_CONNECTED) return true;
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+                // a profile that does not answer has no connection
+            }
         }
         return false;
     }

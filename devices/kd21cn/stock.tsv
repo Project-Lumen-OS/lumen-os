@@ -1,0 +1,12 @@
+# devices/kd21cn/stock.tsv: what the stock of a JMGO KD21CN says, read on one unit that ran 1.1.31.16 on 2026-12-20 (adb shell, nothing was changed). Columns: kind, key, value, evidence.
+# A fact with the name of a key of [device] is held against that key by ./gradlew :image-plan:modelTables, so a word of the family that this model does not share is found.
+fact	code	KD21CN	getprop ro.boot.jmgo.device, and ro.product.model and ro.product.device say the same
+fact	firmware	1.1.31.16	getprop ro.vendor.build.version.incremental and ro.build.version.incremental
+fact	platform	mt5877	getprop ro.board.platform (ro.jmgo.platform mt9681)
+fact	hardware	mt9952	getprop ro.boot.hardware and ro.hardware
+fact	abi	arm64	getprop ro.product.cpu.abi arm64-v8a, ro.zygote zygote64_32: 32 bit programs run too
+fact	vendor_sdk	34	getprop ro.vndk.version (ro.vendor.vndk.version 34.1.0)
+fact	image_fs	erofs	/proc/mounts: /, /vendor, /product and /system_ext are erofs, and so are their lines in /vendor/etc/fstab.mt9952
+fact	slots	ab-virtual	getprop ro.build.ab_update, ro.virtual_ab.enabled and ro.virtual_ab.compression.enabled true, ro.boot.slot_suffix _a
+fact	hal_transport	hidl	/vendor/etc/vintf/manifest.xml: vendor.hardware.jmgohwmanager over hwbinder
+fact	hal_family	jmgo-hidl	/vendor/etc/vintf/manifest.xml: vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager/default, and its service in /vendor/bin/hw

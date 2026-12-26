@@ -115,11 +115,7 @@ final class Prefs {
      * Wi-Fi changes and reinstalls with the same signing key.
      */
     static byte[] deviceId(Context c) {
-        String aid = null;
-        try {
-            aid = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ANDROID_ID);
-        } catch (Throwable ignored) {
-        }
+        String aid = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ANDROID_ID);
         if (aid == null || aid.isEmpty()) aid = "z9x-fallback";
         byte[] id = new byte[6];
         try {

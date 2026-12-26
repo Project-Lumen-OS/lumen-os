@@ -39,6 +39,7 @@ public class NamedResources extends ShadowResources {
         PICTURES.clear();
         try {
             for (Class<?> type : r.getClasses()) {
+                if (type.getSimpleName().equals("styleable")) continue;     // places in a list, and no ids
                 for (Field f : type.getFields()) {
                     NAMES.put(f.getInt(null), f.getName());
                     IDS.put(type.getSimpleName() + "/" + f.getName(), f.getInt(null));

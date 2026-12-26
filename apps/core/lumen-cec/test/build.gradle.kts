@@ -11,18 +11,10 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/cec/CecDefaults.java", "org/lumen/cec/CecWakeFlag.java",
-    "org/lumen/cec/WakeRules.java")
+// the page is one of the menu of the projector app
+lumen.app("LumenProjector", "g0082")
 
 tasks.test {
     lumen.fileProperty(this, "fixtures", file("fixtures"))
     lumen.readsTree(this, "devices/_image/cec_defaults.tsv")
 }
-
-// the page is one of the menu, and the menu reaches into most of the shared modules, as in every projector app
-val modules = lumen.root.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
-lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory },
-    *listOf("CecPage", "CecStockDefaults", "CecSwitches", "HdmiWake", "StandbyToDevices").map { "org/lumen/projector/cec/$it.java" }.toTypedArray())
-lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
-lumen.resourceNames("org.lumen.remote.art")

@@ -24,6 +24,7 @@ import org.lumen.imageplan.imageanswers.BaseOrigin
 import org.lumen.imageplan.imageanswers.ImageAnswer
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
+import org.lumen.imageplan.systemlayer.LayerModel
 import org.lumen.imageplan.systemlayer.LayerStamps
 import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.imageplan.systemlayer.layerImageUuid
@@ -37,14 +38,14 @@ fun imageNote(signed: Boolean) = if (signed) "local, with signed packages, no pe
 /**
  * What the recipe of a model fixes about one image beside its files: the time and the UUID, and for ext4 the start value of its directory hashes and its free room. Nobody chooses any of
  * them. They follow from layer/models.tsv, the version, the build id and the base, so the same order has the same image. [madeOf] is the text behind the UUID, null for ext4, whose UUID
- * the table has as it is. [budget] is the most bytes that the image may have.
+ * the table has as it is. [budget] is the most bytes that the image may have, and [clusters] says that it is packed in clusters of 64 KiB.
  */
 class LocalImage private constructor(val model: String, val container: String, val version: String, val build: String, val base: String, /** The SHA-256 of the file that is read as the base, see LayerGround. */ val baseFile: String, /** Whether the files that came back from the signing computer are in it. */ val signed: Boolean, val identity: PreparedErofsIdentity, val madeOf: String?,
-    private val seed: String?, private val room: Long?, val budget: Long?) {
+    private val seed: String?, private val room: Long?, val budget: Long?, private val clusters: Boolean) {
     val ext4 get() = container == "ext4"
     val hashSeed: String get() = checkNotNull(seed) { "BLOCKED: only an ext4 image has a hash seed" }
     val reserve: Long get() = checkNotNull(room) { "BLOCKED: only an ext4 image has a reserve" }
-    val profile get() = if (ext4) ErofsProfile.PAX_EXT4_V1 else ErofsProfile.PAX_LZ4HC_NOINLINE_V1
+    val profile get() = if (ext4) ErofsProfile.PAX_EXT4_V1 else if (clusters) ErofsProfile.PAX_LZ4HC_NOINLINE_64K_V1 else ErofsProfile.PAX_LZ4HC_NOINLINE_V1
     /** The program that makes the image and the one that checks it, for the gates before the packer. */
     val makers: Pair<String, String> get() = if (ext4) MKE2FS.sha to E2FSCK.sha else PaxErofsProfile.PAX_LZ4HC_NOINLINE_V1.run { mkfsSha256 to fsckSha256 }
 
@@ -69,7 +70,7 @@ class LocalImage private constructor(val model: String, val container: String, v
             val seed = if (ext4) requireNotNull(stamps.hashSeed) { "BLOCKED: layer/models.tsv has no hash_seed for $model" } else null
             // The packer would refuse the same order, but only behind the stage and the archive.
             if (ext4) try { Ext4Order(seconds, uuid, seed!!, room!!) } catch (refusal: IllegalArgumentException) { throw IllegalArgumentException("BLOCKED: the order of the ext4 image: ${refusal.message}", refusal) }
-            return LocalImage(model, container, version, build, base, baseFile, signed, identity, madeOf, seed, room, bytes("budget", facts[LayerFact.BUDGET]))
+            return LocalImage(model, container, version, build, base, baseFile, signed, identity, madeOf, seed, room, bytes("budget", facts[LayerFact.BUDGET]), facts[LayerFact.CLUSTER] == LayerModel.CLUSTER)
         }
 
         /** What the table says about [model], null if it has no row of it. It is read by the class that the planner reads it with, and the stage checks all of it. */
@@ -206,7 +207,7 @@ internal class StageAnswer(image: LocalImage, nodes: Int, sha256: String, staged
         // An unsigned image says what it lacks, and a signed one which order was answered, by whose keys and in which files.
         check((answer.one(Row.SIGNED) != null) == image.signed && answer.all(Row.SIGNED_BY).isNotEmpty() == image.signed && answer.all(Row.SIGNED_FILE).isNotEmpty() == image.signed && (!image.signed || answer.all(Row.UNSIGNED).isEmpty())) {
             "BLOCKED: stage.tsv is about ${if (image.signed) "an unsigned delivery, and the image was ordered with signed files" else "signed files, and the image was ordered without any"}" }
-        check(image.signed || Row.localVersion(image.version)) { "BLOCKED: an image with the version ${image.version} is only finished with its signed files, -PsignedFiles=<directory>" }
+        check(image.signed || Row.checkingVersion(image.version)) { "BLOCKED: an image with the version ${image.version} is only finished with its signed files, -PsignedFiles=<directory>" }
         head = listOf(Row.IMAGE_SUMMARY.row(1), Row.NOTE.row(imageNote(image.signed)), Row.MODEL.row(image.model), Row.BASE.row(image.base), Row.BASE_FILE.row(image.baseFile), Row.STAGE.row(staged), Row.ORIGIN.row(origin.single(), list.single())) +
             answer.of(listOf(Row.COMMIT, Row.REVIEW, Row.PACKAGE))
         tail = answer.of(listOf(Row.UNSIGNED)) + answer.of(listOf(Row.SIGNED, Row.SIGNED_BY, Row.SIGNED_FILE)) + listOf(Row.BUILD.row(image.identity.buildId)) + answer.of(listOf(Row.RELEASE_CANDIDATE)) + listOf(Row.AUTHORIZATION.row(Row.NOT_GRANTED))

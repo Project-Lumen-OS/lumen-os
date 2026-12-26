@@ -11,6 +11,7 @@ import java.security.MessageDigest
 import java.time.Duration
 import java.time.Instant
 import java.util.HexFormat
+import org.lumen.imageplan.approval.Asked
 
 /** What the computer with the keys can be asked for, and what its answer has under the name of each file. */
 enum class QuestionKind {
@@ -84,6 +85,9 @@ class Question(val kind: QuestionKind, val model: String, val version: String, v
  *                               ask/          the files of the question
  *                               answer/       one file for each of them, under the same name
  *                               answer.tsv    written last: the answer is there
+ *                               refused.tsv   in its place: why there is none
+ *     asked-<sha256>.tsv        what one run of the button asks, see [Asked]
+ *     signer-seen               when the computer with the keys has looked here by itself, see [Watch]
  *
  *     job.tsv      lumen-sign-job  1
  *                  kind         files, digests, sums, stable or catalogue
@@ -93,6 +97,8 @@ class Question(val kind: QuestionKind, val model: String, val version: String, v
  *     answer.tsv   lumen-sign-answer  1
  *                  job          sha256 of job.tsv
  *                  file, END    as above
+ *     refused.tsv  lumen-sign-refused  1
+ *                  why          one line
  *
  * The computer with the keys is never connected to a build. It opens the connection itself, takes the questions and brings the answers ([Answers]). Nobody waits for it: whoever asks looks whether the
  * answer is there, and goes on later. Nothing here believes the folder: each file is compared with its digest, and whoever asked holds the answer to the public certificates.
@@ -102,6 +108,21 @@ class Handover(private val place: Path) {
     /** Whether the answer is there. Whether it is right is asked by [take]. */
     fun answered(question: Question): Boolean = answered(question.name)
     internal fun answered(name: String) = Files.isRegularFile(place.resolve(name).resolve(ANSWER))
+    internal fun refused(name: String) = Files.isRegularFile(place.resolve(name).resolve(REFUSED))
+
+    /** Why the computer with the keys gives no answer to [question], null if it has not refused it. It is said once: whoever asks again after that asks for another look. */
+    fun refusal(question: Question): String? {
+        val file = folder(question).resolve(REFUSED)
+        if (answered(question) || !Files.isRegularFile(file, NOFOLLOW_LINKS) || Files.size(file) > 4096) return null
+        val why = Files.readAllLines(file).singleOrNull { it.startsWith("why\t") }?.substringAfter('\t')
+        Files.delete(file)
+        return why ?: "without a reason"
+    }
+
+    internal fun refuse(name: String, why: String) = place.resolve(name).resolve(REFUSED).writeWhole(table(listOf(listOf(REFUSES, "1"), listOf("why", why.replace(Regex("\\s+"), " ").take(400)))))
+    /** The tables of the runs that ask, without those that are not what their names say. */
+    internal fun asked(): List<Asked> = place.entries().filter(Asked.FILE::matches).mapNotNull { name -> place.resolve(name).let { file -> try { if (Files.size(file) > 1L shl 20) null else Asked.read(name, Files.readString(file)) } catch (_: Exception) { null } } }
+    internal fun seen() { Files.writeString(place.resolve(SEEN), "") }
     internal fun questions(): List<String> = place.entries().filter { Files.isRegularFile(place.resolve(it).resolve(JOB)) }
 
     internal fun read(name: String): Question {
@@ -137,6 +158,8 @@ class Handover(private val place: Path) {
     private fun tidy() {
         val old = Instant.now() - KEEP
         for (name in place.entries().filter(NAME::matches)) place.resolve(name).let { if (Files.isRegularFile(it.resolve(JOB)) && Files.getLastModifiedTime(it.resolve(JOB)).toInstant() < old) it.wipe() }
+        // The table may be of another account of the build computer, which then takes it away itself.
+        for (name in place.entries().filter(Asked.FILE::matches)) place.resolve(name).let { if (Files.getLastModifiedTime(it).toInstant() < old) try { Files.delete(it) } catch (_: FileSystemException) { } }
     }
 
     /** That exactly the files of the question lie there, each with its digest. */
@@ -172,6 +195,10 @@ class Handover(private val place: Path) {
     internal companion object {
         const val JOB = "job.tsv"
         const val ANSWER = "answer.tsv"
+        const val REFUSED = "refused.tsv"
+        /** The builds look at its time, see Questions.kt of image-plan. */
+        const val SEEN = "signer-seen"
+        private const val REFUSES = "lumen-sign-refused"
         private const val ANSWERED = "lumen-sign-answer"
         private val NAME = Regex("(${QuestionKind.entries.joinToString("|") { it.word }})-[A-Za-z0-9.-]+-[0-9a-f]{16}")
         private val KEEP = Duration.ofDays(30)

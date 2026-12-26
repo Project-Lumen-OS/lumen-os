@@ -9,6 +9,11 @@ module    lumen-ui
 module    lumen-icons
 # the picture of the remote on the remote step
 module    lumen-remote-art
+# which remotes there are (vendors/<vendor>/remotes/remotes.tsv) and how one is told by its ids: Setup has none of the pairing
+file      apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java src/org/lumen/remote/RemoteCatalog.java
+file      apps/core/lumen-remote/src/org/lumen/remote/RemoteKind.java src/org/lumen/remote/RemoteKind.java
+file      apps/core/lumen-remote/src/org/lumen/remote/RemoteMatch.java src/org/lumen/remote/RemoteMatch.java
+file      apps/core/lumen-remote/src/org/lumen/remote/RemoteAdvert.java src/org/lumen/remote/RemoteAdvert.java
 # the one QR code of every Lumen app: Alice and the Google help page
 module    lumen-qr
 top       apps/setup

@@ -13,6 +13,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -35,20 +36,21 @@ public final class DlpLight {
     private final Handler worker;
     private final PowerManager.WakeLock hold;
     private final Runnable light;
+    /** the display is surely on (worker thread), given with the last wake */
+    private BooleanSupplier on;
     /** a LIGHT wake whose delayed light has not run yet (worker thread) */
     private boolean pending;
 
-    private DlpLight(Context app) {
+    private DlpLight(Context app) { this(app, new DlpPower(new SharkHidl(), new KernelFlag(), m -> Log.i(TAG, m), false)); }
+
+    DlpLight(Context app, DlpPower power) {
         HandlerThread t = new HandlerThread("jmgo-light");
         t.start();
         worker = new Handler(t.getLooper());
-        power = new DlpPower(new SharkHidl(), new KernelFlag(), m -> Log.i(TAG, m), false);
+        this.power = power;
         hold = app.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
         hold.setReferenceCounted(false);
-        light = () -> {
-            pending = false;
-            power.lightOn();
-        };
+        light = this::lightOn;
     }
 
     public static synchronized DlpLight get(Context c) {
@@ -76,9 +78,20 @@ public final class DlpLight {
         });
     }
 
-    /** SCREEN_ON (main thread): the light back after the stock delay. */
-    public void onScreenOn() {
+    /** The delayed light of a wake. A display that went off again, or that cannot be read, gets none: asked again until it is on or SCREEN_OFF ends the wait. */
+    private void lightOn() {
+        if (!on.getAsBoolean()) {
+            worker.postDelayed(light, DlpPower.WAKE_DELAY_MS);
+            return;
+        }
+        pending = false;
+        power.lightOn();
+    }
+
+    /** SCREEN_ON (main thread): the light back after the stock delay, while {@code displayOn}. */
+    public void onScreenOn(BooleanSupplier displayOn) {
         worker.post(() -> {
+            on = displayOn;
             try {
                 if (power.wake() == DlpWake.LIGHT) {
                     pending = true;

@@ -122,7 +122,14 @@ final class SleepEntry {
      * stock would ({@link #powerOffInsteadOfSleep}).
      */
     static void onSleepGate(String why) {
-        if (sApp == null || StandbyController.interactive()) return;
+        if (sApp == null) return;
+        ScreenState screen = ScreenState.now(sApp);
+        if (screen.isOn()) return;
+        if (!screen.isOff()) {                              // not known: nothing is let go or powered off on a guess
+            StandbyLocks.holdCpu();
+            recheckIn(GATE_RECHECK_MS);
+            return;
+        }
         String b = StrGate.blocker(sApp);
         if (b != null) StandbyLocks.holdCpu();
         if (dropsUsb(b, "sleep: ")) return;
@@ -153,8 +160,12 @@ final class SleepEntry {
         if (StandbyState.phase() == StandbyState.Phase.HELD) {
             fromStandby(why);
         } else if (!StandbyState.entered()) {
-            if (StandbyController.interactive()) clearBlocked();
-            else onSleepGate(why);
+            if (ScreenState.now(sApp).isOn()) {
+                clearBlocked();
+                StandbyLocks.letCpu();
+            } else {
+                onSleepGate(why);
+            }
         }
     }
 
@@ -203,7 +214,7 @@ final class SleepEntry {
             return;
         }
         if (!StandbyState.entered() || sRequested || PowerOff.going()) return;   // a power-off (boot-dark) wins
-        if (!StandbyController.interactive()) return;       // already asleep: SCREEN_OFF does the rest
+        if (ScreenState.now(sApp).isOff()) return;          // already asleep: SCREEN_OFF does the rest
         if (powerOffInsteadOfSleep("standby")) return;      // the stock choice comes before the vendor's prepare
         sRequested = true;
         String reason = StandbyController.reason();
@@ -223,7 +234,7 @@ final class SleepEntry {
 
     /** Still awake a while after our goToSleep: lamp-only standby, retried. */
     private static void onSleepCheck() {
-        if (!sRequested || !StandbyState.entered() || !StandbyController.interactive()) return;
+        if (!sRequested || !StandbyState.entered() || ScreenState.now(sApp).isOff()) return;
         Log.w(TAG, "still awake " + SLEEP_CHECK_MS / 1000 + " s after goToSleep: lamp-only standby, STR retried");
         notAsleep("Android did not go to sleep");
         if (StandbyState.phase() == StandbyState.Phase.HELD) StandbyController.staysAwake();

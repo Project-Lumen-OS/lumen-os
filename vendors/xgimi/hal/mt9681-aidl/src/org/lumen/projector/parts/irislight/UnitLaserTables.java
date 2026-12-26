@@ -21,9 +21,13 @@ import java.util.regex.Pattern;
  * brightness at F5.5 and F7", IrisLight). The vendor drives the lasers from tables it pre-generated from the unit's
  * factory calibration and keeps in /mnt/vendor/xgimisps/whitebalance (0700 root): one file per lens mode, zoom segment
  * and iris position, wbElecsEN_LENS_THREE_SEG_iris0LvL&lt;zoom&gt;_iris1LvL&lt;a&gt;[_iris2LvL&lt;b&gt;].json, holding per
- * lumens mode and table type the red, green and blue current of levels 0..10 (vendor log on the X50 V1.3.38:
+ * lumens mode and table type the currents of levels 0..10 (vendor log on the X50 V1.3.38:
  * "getWBInsKey ratio:1498 1200, userIrisLvl:400 key:EN_LENS_THREE_SEG_iris0LvL1200_iris1LvL4_iris2LvL25", then "Get
  * pre-generated white balance table"; the levels it drove in the live run of 2026-11-30 equal that file entry for entry).
+ * The RS30 Flagships do the same with a stop named by its per mille value (vendor log of a G0171 V1.1.66 on f/7: "LoadWpCFromDb load
+ * wb elec json file:.../wbElecsEN_LENS_THREE_SEG_iris0LvL1350_iris1LvL200.json to key", "getWBInsKey ratio:1407 1350, userIrisLvl:200
+ * key:EN_LENS_THREE_SEG_iris0LvL1350_iris1LvL200", "Get pre-generated white balance table"), and their tables have a second set of
+ * currents beside the first.
  * The root helper lumen_wbtable (image of this adapter) copies them read-only at boot into {@link #DIR}, with the
  * model's aperture.ini and its WbOtaElectric.json if any; nothing here reads the vendor directory itself.
  *
@@ -31,14 +35,12 @@ import java.util.regex.Pattern;
  * (aperture.ini apertureOnZoomRatio_N, the segment start in per mille) and the two iris steps of the stop in that
  * segment (apertureStepIris1/2CurveZoomSeg_N at the stop's place in aperturePerMillCurve). The tables of a stop are
  * those of every zoom segment, every lumens mode and every table type: the cap that holds for all of them holds
- * wherever the zoom and the vendor's table choice go, with no read of either. Tables named another way (the RS30 Ultra
- * Max V1.1.42 names a stop by its per mille value, a key no live vendor log has shown) are not read.
+ * wherever the zoom and the vendor's table choice go, with no read of either.
  *
  * <p>Refused (null, the option stays hidden as stock): no complete copy, an aperture.ini without the curves, a stop
- * without a file in some zoom segment, a table that is not 11 levels of three currents above 0, a level that drives
- * another laser too (s16C or a second set, s16R_2nd..s16C_2nd, other than 0: the cap covers red, green and blue only), a
- * stop whose lumens modes differ between segments, or an OTA current (WbOtaElectric.json) for the THREE_SEG lens, which
- * would replace a table entry.
+ * without a file in some zoom segment, a table that is not 11 levels with red, green and blue above 0, a current that this class
+ * does not know, a stop whose lumens modes differ between segments, or an OTA current (WbOtaElectric.json) for the THREE_SEG lens,
+ * which would replace a table entry.
  */
 final class UnitLaserTables {
     /** Where lumen_wbtable puts the copies (tmpfs, made again at every boot). */
@@ -55,8 +57,12 @@ final class UnitLaserTables {
     private static final int ENTRIES = 11;
     /** No vendor file is near this; a bigger one is not read. */
     private static final long MAX_FILE = 1 << 20;
-    /** The other currents of an entry: 0 in every table of the X50 and RS30 units read (one laser set, no cyan). */
-    private static final String[] OTHER = {"s16C", "s16R_2nd", "s16G_2nd", "s16B_2nd", "s16C_2nd"};
+    /**
+     * The currents of an entry, the first three always there. The others are 0 or absent in the tables of the X50 and G0155 units read, and
+     * the second set is in use on the G0171. The cap counts all of them.
+     */
+    private static final List<String> CURRENTS = List.of("s16R", "s16G", "s16B", "s16C", "s16R_2nd", "s16G_2nd", "s16B_2nd", "s16C_2nd");
+    private static final int ALWAYS = 3;
 
     private final List<int[][]> f55, f70;
     private final Set<Integer> modes;
@@ -67,7 +73,7 @@ final class UnitLaserTables {
         this.modes = Collections.unmodifiableSet(modes);
     }
 
-    /** The tables at {@code iris} (f/5.5 or f/7): [level - 1][R, G, B], one per zoom segment, lumens mode, type. */
+    /** The tables at {@code iris} (f/5.5 or f/7): [level - 1][{@link #CURRENTS}], one per zoom segment, lumens mode, type. */
     List<int[][]> at(int iris) {
         return iris == IrisLight.F5_5 ? f55 : iris == IrisLight.F7 ? f70 : Collections.<int[][]>emptyList();
     }
@@ -138,10 +144,7 @@ final class UnitLaserTables {
         return true;
     }
 
-    /**
-     * Levels 1..10 of one table ([level - 1][R, G, B]), or null unless 11 entries with R, G and B above 0 and every
-     * other current 0 or absent.
-     */
+    /** Levels 1..10 of one table ([level - 1][{@link #CURRENTS}]), or null for any other shape. */
     @SuppressWarnings("unchecked")
     private static int[][] levels(Object list) {
         if (!(list instanceof List) || ((List<?>) list).size() != ENTRIES) return null;
@@ -150,12 +153,15 @@ final class UnitLaserTables {
             Object e = ((List<Object>) list).get(lv);
             if (!(e instanceof Map)) return null;
             Object el = ((Map<String, Object>) e).get("electric");
-            if (!(el instanceof Map)) return null;
+            if (!(el instanceof Map) || !CURRENTS.containsAll(((Map<String, Object>) el).keySet())) return null;
             Map<String, Object> m = (Map<String, Object>) el;
-            int r = current(m.get("s16R")), g = current(m.get("s16G")), b = current(m.get("s16B"));
-            if (r <= 0 || g <= 0 || b <= 0) return null;
-            for (String k : OTHER) if (m.containsKey(k) && current(m.get(k)) != 0) return null;
-            t[lv - 1] = new int[]{r, g, b};
+            int[] all = new int[CURRENTS.size()];
+            for (int i = 0; i < all.length; i++) {
+                String k = CURRENTS.get(i);
+                if (i < ALWAYS || m.containsKey(k)) all[i] = current(m.get(k));
+                if (all[i] < (i < ALWAYS ? 1 : 0)) return null;
+            }
+            t[lv - 1] = all;
         }
         return t;
     }
@@ -201,12 +207,10 @@ final class UnitLaserTables {
 
             /**
              * the name the RS30 Flagship line's units give the same table, keyed by the stop's per
-             * mille instead of its two iris steps (a G0155 unit, v1.1.42, and a G0171 unit's report,
+             * mille instead of its two iris steps (a G0155 unit, v1.1.42, and G0171 units, v1.1.66 and
              * v1.2.11: wbElecsEN_LENS_THREE_SEG_iris0LvL&lt;0|1350&gt;_iris1LvL&lt;1000..200|66&gt;.json,
              * zoom segments = aperture.ini apertureOnZoomRatio_1 / _2 = 0 / 1.35). Read only where the step name is
-             * absent. Whether the vendor of that line really drives these files is NOT proven yet (no live
-             * getWBInsKey line from it): the option stays off there by its model data (no lumens_mode rows in
-             * vendors/xgimi/lines/rs30-flagship/hal/stock_rows.tsv) until a live log shows the key.
+             * absent.
              */
             String perMilleName(int perMille) {
                 return "wbElecs" + LENS + "_iris0LvL" + zoom + "_iris1LvL" + perMille + ".json";

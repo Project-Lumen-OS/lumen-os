@@ -36,11 +36,11 @@ public final class LampLoan {
         Lamp.off(page, on -> Log.i(tag, "lamp off -> 196 reads " + on));
     }
 
-    /** Lit again, if the page has put it out; a standby that has begun keeps it out and lights it itself. */
+    /** Lit again, if the page has put it out; a standby or a sleep that has begun keeps it out and lights it at its own end. */
     public void giveBack(SharedPreferences file, String why) {
         if (!out) return;
         out = false;
-        if (StandbyState.isActive()) { mark(file, false); return; }
+        if (StandbyState.isActive() || ScreenState.now(Hal.app()).isOff()) { mark(file, false); return; }
         Lamp.on(page + " " + why, on -> {
             Log.i(tag, "lamp on (" + why + ") -> 196 reads " + on);
             if (Boolean.TRUE.equals(on) && !out) mark(file, false);

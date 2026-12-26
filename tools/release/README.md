@@ -56,7 +56,7 @@ A beta never writes a stable channel, and nothing here moves the mark Latest.
 
 `next` is the next beta of the same x.y.z, the first beta of a higher one, or the x.y.z itself: a stable with a build of its own. That one goes the way of a beta, so whoever follows the betas gets it first, and the step `stable` at the end makes it the stable.
 
-After the wave its versions become `last`, and what was told goes out of `changes` ([its README](../../changes/README.md)).
+Nobody types the versions: `./gradlew releaseNext` moves the table on, and behind a wave `releaseAfter` does it together with `changes` ([docs/RELEASE.md](../../docs/RELEASE.md#the-next-releases)).
 
 ## A bad beta
 
@@ -112,4 +112,4 @@ A new slug is the name of the model in lowercase letters and digits, never its b
 
 Save what goes first: every file and the release.json, and INDEX.tsv with `repo tag asset size sha256`. The same with `GH_TOKEN` and `-Parchive=INDEX.tsv` deletes a release with its tag, and only one whose files INDEX.tsv has with the size and the digest of GitHub.
 
-After a release `./gradlew modelsTable` writes the tables of the projectors in the READMEs and in the guides. `./gradlew :release:releaseKnown -Pto=FILE` writes every version that is out or was. The plan of the images counts by it.
+After a release `./gradlew releaseOffersCheck` asks what users really get ([docs/RELEASE.md](../../docs/RELEASE.md#what-users-really-get)), and `./gradlew modelsTable` writes the tables of the projectors in the READMEs and in the guides. `./gradlew :release:releaseKnown -Pto=FILE` writes every version that is out or was. The plan of the images counts by it.

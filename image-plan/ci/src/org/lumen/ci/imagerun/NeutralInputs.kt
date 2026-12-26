@@ -12,6 +12,11 @@ import org.lumen.imageplan.imageanswers.IMAGE_DISK_MIB
 /** What one image needs beside the sources: the disk that its first step asks for, and the heap of the packer. */
 internal val IMAGE_DEMAND = Demand(memoryMib = 3072, diskMib = IMAGE_DISK_MIB)
 
+/**
+ * What [count] images need that are made at the same time in a tmpfs. Each has 5.8 GB there and up to 2 GB of programs, Gradle takes the rest. The disk has the trees of the bases, 1.7 GB each, and the packages.
+ */
+internal fun inMemory(count: Int, diskMib: Long = 8192): Demand = Demand(4096 + count * 8192L, diskMib)
+
 /** What the job needs that makes the packages of all images: Gradle with its compilers, the inputs of inputs.lock and what it leaves. */
 internal val SHARED_DEMAND = Demand(memoryMib = 3072, diskMib = 6144)
 

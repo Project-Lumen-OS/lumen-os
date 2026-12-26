@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.icons.StateIcon;
+import org.lumen.remote.RemoteMatch;
 import org.lumen.remote.art.RemoteArt;
 import org.lumen.setup.Bridge;
 import org.lumen.setup.L;
@@ -42,8 +43,6 @@ import org.lumen.ui.theme.Theme;
 public class RemoteStep extends Step {
     public static final String ID = "remote";
     private static final long POLL_MS = 1000;
-    /** HID vendor ids of the XGIMI BLE remotes (overlay keylayouts: 000d_38xx, 1d5a_c081, 26e3_af02). */
-    private static final int[] REMOTE_VENDOR_IDS = {0x000d, 0x1d5a, 0x26e3};
 
     private RemoteArt mArt;
     private TextView mStatus;
@@ -328,12 +327,9 @@ public class RemoteStep extends Step {
                 || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
     }
 
-    /** A key from an XGIMI BLE remote (not the projector's keypad, the IR receiver or a keyboard). */
+    /** A key from a remote of the table of remotes (not the projector's keypad, the IR receiver or a keyboard). */
     private static boolean fromRemote(KeyEvent e) {
         InputDevice d = e.getDevice();
-        if (d == null || !d.isExternal()) return false;
-        int vid = d.getVendorId();
-        for (int v : REMOTE_VENDOR_IDS) if (v == vid) return true;
-        return false;
+        return d != null && d.isExternal() && RemoteMatch.isRemoteVendor(d.getVendorId());
     }
 }

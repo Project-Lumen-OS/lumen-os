@@ -67,9 +67,7 @@ certs = 'devices/g0058/certs/ota.x509.pem'
 # The way back (Settings > About > Back to the XGIMI system, vendors/xgimi/modules/lumen-about): the file name the XGIMI recovery
 # USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per
 # model the stock versions with the official version each goes back with (docs/install/play6/en.md, Back to the XGIMI system).
-restore_file = 'XGIMI_DRAGONHEALTHY_XN03C.bin'
 restore_files = 'v1.7.116:2051543712:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03C.bin v1.8.127:2115834528:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.8.127_20260410-175145/XGIMI_DRAGONHEALTHY_XN03C.bin'
-restore_stock = 'G0058:v1.7.116>v1.7.116,v1.8.127>v1.8.127'
 
 [installer]
 # no way onto the projector is open now

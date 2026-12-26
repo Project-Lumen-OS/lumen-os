@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Пропустити налаштування?</string>
     <string name="skip_setup_text">Проєктор запуститься з налаштуваннями за замовчуванням. Усе можна змінити пізніше в налаштуваннях.</string>
     <string name="skip_setup_confirm">Пропустити</string>
+    <string name="finish_failed_title">Налаштування не завершено</string>
+    <string name="finish_failed_home">Проєктор не зміг перемкнутися на вибраний головний екран. Якщо продовжити, він спробує ще раз під час наступного запуску.</string>
+    <string name="finish_failed_end">Проєктор не зміг зберегти завершення налаштування. Якщо продовжити, деякі кнопки пульта не працюватимуть, а налаштування відкриється знову під час наступного запуску.</string>
     <string name="tz_all">Усі часові пояси</string>
     <string name="name_living_room">Вітальня</string>
     <string name="name_bedroom">Спальня</string>

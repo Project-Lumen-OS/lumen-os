@@ -248,7 +248,7 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
     },
     "logs for a report" to {
         val report = "P1:src/org/lumen/report/ReportActivity.java" to java("src/org/lumen/report/X", "class ReportActivity {}")
-        val helper = "apps/core/lumen-report/image/lumen_report.sh"
+        val helper = "apps/core/lumen-report/image/lumen_scrub.sh"
         named(change = listOf(report, helper to "HOSTS=\"org.lumen.other org.lumen.one\"\n"))
         named("$helper does not serve org.lumen.one", report, helper to "HOSTS=\"org.lumen.other\"\n")
         named("$helper: no line HOSTS=", report, helper to "")

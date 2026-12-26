@@ -3,6 +3,7 @@ package org.lumen.tvinput;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 /** User settings of the HDMI app (credential-encrypted prefs; the app is not directBootAware). */
 final class Prefs {
@@ -33,10 +34,14 @@ final class Prefs {
         }
     }
 
-    static void set(Context c, String key, boolean value) {
+    /** False: it is not stored, and whoever asked for it hears that. */
+    static boolean set(Context c, String key, boolean value) {
         try {
             sp(c).edit().putBoolean(key, value).apply();
-        } catch (RuntimeException ignored) {
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(HdmiInputs.TAG, key + " is not stored: " + e);
+            return false;
         }
     }
 
@@ -66,7 +71,8 @@ final class Prefs {
     static void setString(Context c, String key, String value) {
         try {
             sp(c).edit().putString(key, value).apply();
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException e) {
+            Log.w(HdmiInputs.TAG, key + " is not stored: " + e);
         }
     }
 }

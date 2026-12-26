@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Set;
 
 /**
  * HTTPS only. Every request starts at the stable GitHub URL, which redirects to a short-lived CDN URL
@@ -69,8 +70,9 @@ public final class Http {
         return c;
     }
 
-    public static byte[] fetch(String url, int maxBytes) throws IOException {
-        return read(ParallelDownload.request(OPENER, url, c -> { }, null), url, maxBytes);
+    /** The file at {@code url}. Its connection is in {@code open} while it is open, so that a stop can cut it. */
+    static byte[] fetch(String url, int maxBytes, Set<HttpURLConnection> open) throws IOException {
+        return read(ParallelDownload.request(OPENER, url, c -> { }, open), url, maxBytes);
     }
 
     /**

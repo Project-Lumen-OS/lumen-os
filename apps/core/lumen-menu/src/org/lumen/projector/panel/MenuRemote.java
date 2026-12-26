@@ -96,7 +96,7 @@ public final class MenuRemote implements Projector {
     private List<Feature> offered() {
         List<Feature> out = new ArrayList<>();
         for (FeatureId f : profile.features()) {
-            String kind = kind(f);
+            String kind = kind(profile.kind(f));
             if (kind == null) continue;
             if (f != FeatureId.PICTURE_PQ) {
                 if (offers(f)) out.add(feature(f, kind));
@@ -113,7 +113,7 @@ public final class MenuRemote implements Projector {
     private boolean offers(FeatureId f) { return store.offers(f, Origin.API); }
 
     private Feature feature(FeatureId f, String kind) {
-        List<String> options = f.kind == FeatureKind.CHOICE ? profile.options(f) : Collections.emptyList();
+        List<String> options = CHOICE.equals(kind) ? profile.options(f) : Collections.emptyList();
         int min = 0, max = 0;
         if (SLIDER.equals(kind)) {
             boolean lamp = f == FeatureId.LAMP;                  // the menu's light range defaults (MenuController)
@@ -124,8 +124,8 @@ public final class MenuRemote implements Projector {
     }
 
     /** The API kind of a menu kind; null for tiles and pages (they hold rows, nothing to set). */
-    static String kind(FeatureId f) {
-        switch (f.kind) {
+    static String kind(FeatureKind of) {
+        switch (of) {
             case TOGGLE: return TOGGLE;
             case CHOICE: return CHOICE;
             case SLIDER: return SLIDER;
@@ -173,11 +173,12 @@ public final class MenuRemote implements Projector {
 
     /**
      * The values that the rules of {@code f} ask are read. False: the projector has not answered within {@link #WAIT_MS}, and nothing
-     * is decided by what it said some time ago. A row that the app keeps itself goes on without it.
+     * is decided by what it said some time ago. A row that the app keeps itself goes on without it, and to a projector that is not
+     * there the store itself says no.
      */
     private boolean current(FeatureId f) {
         if (store.own(f)) return answer(done -> store.fresh(FRESH_MS, () -> done.accept(true))) != null;
-        return Boolean.TRUE.equals(this.<Boolean>answer(done -> store.fresh(FRESH_MS, WAIT_MS, done)));
+        return Boolean.TRUE.equals(this.<Boolean>answer(done -> store.fresh(FRESH_MS, WAIT_MS, read -> done.accept(read || !store.device().ready()))));
     }
 
     /** A screen of this row: the projector's own, else its page in the menu. */

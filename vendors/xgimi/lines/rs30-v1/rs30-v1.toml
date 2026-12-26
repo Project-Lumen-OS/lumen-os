@@ -12,9 +12,10 @@ gmpf_hash = 'rs30-old'
 phone_remote = '20500408 v2.5.4.8'
 
 [image]
-budget = '3072716800'
 'word.ALLOWF' = 'vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt'
 
 [catalog]
 # the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it
 tags_before = '{codename}-{version}'
+# reports of a G0114 (December 2026): another kernel build than v1.1.47, its gmpf interface unread
+unread = 'v1.1.44'

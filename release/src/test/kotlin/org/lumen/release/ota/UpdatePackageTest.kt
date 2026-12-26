@@ -131,7 +131,7 @@ class UpdatePackageTest {
         assertThat(said.of.keys).containsExactly("schema", "device", "channel", "published_utc", "version", "version_code", "build_utc", "build_id", "requires", "changelog", "packages").inOrder()
         assertThat(listOf(said.text("device"), said.text("channel"), said.text("version"))).containsExactly("hb", "hb-test", "1.0.10-beta41").inOrder()
         assertThat(said.number("version_code")).isEqualTo(1001041)
-        assertThat(said.table("requires")).isEqualTo(Json.table("vendor_incremental" to listOf("v6.16.24", "v6.17.12"), "min_version_code" to 1000000, "blobs_set" to listOf("neutral-a")))
+        assertThat(said.table("requires")).isEqualTo(Json.table("vendor_incremental" to listOf("v6.16.24", "v6.17.12", "v6.17.18"), "min_version_code" to 1000000, "blobs_set" to listOf("neutral-a")))
         val row = said.row("packages").single() as Json.Table
         assertThat(row.text("url")).isEqualTo("https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb-1.0.10-beta41/lumen-os-hb-1.0.10-beta41-nogms-full-ota.zip")
         assertThat(row.text("sha256")).isEqualTo(sha256(whole.file).hex())
@@ -158,6 +158,13 @@ class UpdatePackageTest {
             refused(word) { stable() }
         }
         lab.rules.requireOpen("hb-test")
+        // Nobody has to write anything down once the projectors of users have taken updates. A failure that somebody has written down comes before that.
+        lab.checkout.write(table, "# nothing\n")
+        fun asked(field: String?) = lab.rules.requireOpen("hb-nogms") { model -> field.takeIf { model.id == "g0130" } }
+        assertThat(asked("28 updates over the air")).isEqualTo("28 updates over the air")
+        refused("the statistics know no update over the air") { asked(null) }
+        lab.checkout.write(table, "T7\tfail\t2026-11-04\tb3\tno merge\n")
+        refused("it failed on b3") { asked("28 updates over the air") }
         // Whoever has an image that reads the channel for tests is no one from the other.
         lab.checkout.write(table, "T7\tpass\t2026-11-03\tb2\t\n")
         val tests = lab.image("1.0.10-beta41") { properties["ro.lumen.ota.manifest_url"] = properties.getValue("ro.lumen.ota.manifest_url").replace("hb-nogms", "hb-test") }

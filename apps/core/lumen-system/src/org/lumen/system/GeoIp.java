@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.system;
 
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -34,6 +35,7 @@ public final class GeoIp {
     private static final String[] ORDER = {SRC_IPWHO, SRC_IPAPI, SRC_IPAPICOM};
     private static final long BACKOFF_MS = 6L * 3600_000L;
     private static final int MAX_BYTES = 64 * 1024;
+    /** By SystemClock.elapsedRealtime: the first network sets the clock of the wall. */
     private static final long[] sBackoffUntil = new long[ORDER.length];
 
     /** One lookup result. Strings are never null (empty when unknown). */
@@ -69,6 +71,7 @@ public final class GeoIp {
                 o.put("src", source).put("city", city).put("region", region).put("cc", countryCode)
                         .put("tz", timezone).put("lat", lat).put("lon", lon).put("t", time);
             } catch (Exception ignored) {
+                // a place that is no number: what stands before it is kept
             }
             return o;
         }
@@ -88,7 +91,7 @@ public final class GeoIp {
 
     /** Tries the providers in order; null if every one failed. */
     public static Result lookup(int timeoutMs, String userAgent) {
-        long now = System.currentTimeMillis();
+        long now = SystemClock.elapsedRealtime();                       // the wait goes on while the projector sleeps
         for (int i = 0; i < ORDER.length; i++) {
             synchronized (sBackoffUntil) {
                 if (sBackoffUntil[i] > now) continue;
@@ -152,7 +155,7 @@ public final class GeoIp {
             if (code == 429 || code == 403) {
                 if (idx >= 0) {
                     synchronized (sBackoffUntil) {
-                        sBackoffUntil[idx] = System.currentTimeMillis() + BACKOFF_MS;
+                        sBackoffUntil[idx] = SystemClock.elapsedRealtime() + BACKOFF_MS;
                     }
                 }
                 Log.w(TAG, "http " + code + " " + host(url) + ", backing off");

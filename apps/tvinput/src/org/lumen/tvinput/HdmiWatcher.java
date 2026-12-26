@@ -18,6 +18,8 @@ import android.os.SystemClock;
 import android.util.ArrayMap;
 import android.util.Log;
 
+import org.lumen.system.FirstSetup;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -58,8 +60,8 @@ import java.util.Map;
  * Unplug handling (return to home) is done by {@link PassthroughActivity}.
  *
  * <p>Threading: everything runs on the main thread (callbacks are registered with a main-thread
- * Handler; the CEC listener, which arrives on a binder thread, posts to it). Every entry point is
- * crash-shielded.
+ * Handler; the CEC listener, which arrives on a binder thread, posts to it), but for the questions to HDMI-CEC
+ * ({@link PortState#ask}). Every entry point is crash-shielded.
  */
 final class HdmiWatcher {
     private static final String TAG = "LumenHdmiWatcher";
@@ -264,8 +266,10 @@ final class HdmiWatcher {
 
     private void registerCec() {
         if (mCecRegistered) return;
-        mCecRegistered = CecHelper.setInputChangeListener(mContext, mCecListener);
-        Log.i(TAG, "CEC input change listener registered=" + mCecRegistered);
+        PortState.ask(() -> CecHelper.setInputChangeListener(mContext, mCecListener), done -> {
+            mCecRegistered = done;
+            Log.i(TAG, "CEC input change listener registered=" + done);
+        });
     }
 
     // ------------------------------------------------------------------ plug
@@ -337,11 +341,26 @@ final class HdmiWatcher {
         if (screenOnGrace && mScreenOnAt != 0 && now - mScreenOnAt < SCREEN_ON_GRACE_MS) {
             return "within 10 s after screen on";
         }
-        if (!HdmiInputs.isSetupComplete(mContext)) return "setup not complete";
+        if (!FirstSetup.done(mContext)) return "setup not complete";
         return null;
     }
 
+    /** Every rule again, then the viewer. A plug first asks what is on the port, for a soundbar is no source. */
     private void tryOpen(String inputId, String reason) {
+        if (!isPlug(reason)) {
+            open(inputId, reason);
+            return;
+        }
+        PortState.ask(() -> {
+            int port = HdmiInputs.portOf(HdmiInputs.info(mContext, inputId));
+            return port > 0 && CecHelper.isAudioSystemOnlyPort(mContext, port);
+        }, soundbar -> {
+            if (soundbar) Log.i(TAG, "skip plug of " + inputId + ": only a CEC audio system (soundbar/AVR) on its port");
+            else open(inputId, reason);
+        });
+    }
+
+    private void open(String inputId, String reason) {
         int state = HdmiInputs.stateOf(mContext, HdmiInputs.stateInputId(mContext, inputId));
         if (REASON_CEC.equals(reason) || REASON_CEC_WAKE.equals(reason)) {
             // A source that just sent <Active Source> is on; accept STANDBY (HPD-less sources).
@@ -359,13 +378,6 @@ final class HdmiWatcher {
         if (skip != null) {
             Log.i(TAG, "skip " + reason + " " + inputId + ": " + skip);
             return;
-        }
-        if (isPlug(reason)) {
-            int port = HdmiInputs.portOf(HdmiInputs.info(mContext, inputId));
-            if (port > 0 && CecHelper.isAudioSystemOnlyPort(mContext, port)) {
-                Log.i(TAG, "skip plug: only a CEC audio system (soundbar/AVR) on port " + port);
-                return;
-            }
         }
         String showing = PassthroughActivity.sShowingInputId;
         if (isPlug(reason)) {
@@ -420,7 +432,7 @@ final class HdmiWatcher {
             Log.i(TAG, "ignore CEC input change: caused by our own routing " + since + " ms ago");
             return;
         }
-        boolean setup = HdmiInputs.isSetupComplete(mContext);
+        boolean setup = FirstSetup.done(mContext);
         boolean source = info.isCecDevice() && HdmiInputService.isSourceType(info.getDeviceType())
                 && info.getLogicalAddress() > 0 && info.getLogicalAddress() < 15;
         String portInput = HdmiInputs.findInputIdForPort(mContext, port);

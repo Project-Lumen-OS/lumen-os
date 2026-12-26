@@ -269,7 +269,8 @@ public final class Smb2 implements Closeable {
             } finally {
                 try {
                     closeLocked(h);
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    // the listing is there, or its own error is on the way
                 }
             }
             return out;
@@ -367,13 +368,15 @@ public final class Smb2 implements Closeable {
             } finally {
                 try {
                     closeLocked(pipe);
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    // the answer is there, or its own error is on the way
                 }
             }
         } finally {
             try {
                 treeDisconnectLocked(tree);
-            } catch (IOException ignored) {
+            } catch (IOException e) {
+                // a server that is gone has forgotten the share
             }
             mLock.unlock();
         }

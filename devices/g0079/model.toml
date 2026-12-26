@@ -11,9 +11,7 @@ slug = 'rs20plushighbrightness'
 product = 'Product_athenasupreme'
 
 [catalog]
-restore_file = 'XGIMI_HORSEPOPULAR_XR03A3.bin'
 restore_files = 'v1.6.52:2632061744:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR03A3.bin'
-restore_stock = 'G0079:v1.6.52>v1.6.52'
 
 [release]
 decision = 'OPEN'

@@ -11,7 +11,7 @@ import org.lumen.models.Json
  * and takes it away with its hint if a layer below gives it. The names of several rows with a space between them share one reason, and it holds for every
  * layer above that does not give the row or say another one. `hints`, `keys` and `game_menu` are merged key by key, and null takes a key away. In `sections` a layer may
  * give the stock order of two sections. Any other key is replaced. A layer that only repeats what it inherits is refused: a copy
- * stops following the layer below it.
+ * stops following the layer below it. `model` is the code of the model and `device` its folder, unless the layer of the model gives the name that its stock has.
  *
  * A `note` is for the reader of a layer: where the facts were found out. It may stand at the top, in a row and in `game_menu`, and none goes into the package.
  */
@@ -99,7 +99,8 @@ internal object ProjectorMenu {
 
     /** The profile, and in [missing] the reason for each row that it does not have. */
     private fun merge(layers: List<Layer>, missing: MutableMap<String, Reason> = linkedMapOf()): Map<String, Json> {
-        val single = mutableMapOf<String, Json>()
+        val folder = layers.last().name.substringBeforeLast('/').substringAfterLast('/')
+        val single = mutableMapOf<String, Json>("device" to Json.Text(folder), "model" to Json.Text(folder.uppercase()))
         val tables = mutableMapOf<String, LinkedHashMap<String, Json>>()
         val sections = linkedMapOf<String, LinkedHashMap<String, Json>>()
         for ((index, layer) in layers.withIndex()) for ((key, value) in layer.of) {

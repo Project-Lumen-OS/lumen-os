@@ -4,7 +4,7 @@ Bugs and wishes go to the [issues](https://github.com/Project-Lumen-OS/lumen-os/
 
 1. Fork the repository and make a branch from `main`.
 2. Prepare the computer: `./gradlew doctor` says what it lacks ([docs/ENVIRONMENT.md](docs/ENVIRONMENT.md)). For the checks a JDK 21 and Git are enough. [docs/STRUCTURE.md](docs/STRUCTURE.md) shows where things are.
-3. Change it, with a test ([docs/TESTING.md](docs/TESTING.md)). A repaired bug gets a test that fails without the repair.
+3. Change it, with a test ([docs/TESTING.md](docs/TESTING.md)). A repaired bug gets a test that fails without the repair. What users notice gets a file in [changes](changes/README.md), and a page of `docs` that says something else now is corrected in the same commit.
 4. Run `./gradlew check`. It takes up to ten minutes the first time on a fast computer, and then as long as your change needs.
 5. Send a pull request.
 
@@ -12,14 +12,17 @@ Bugs and wishes go to the [issues](https://github.com/Project-Lumen-OS/lumen-os/
 
 One change for one reason. Write what is different for the user or the developer, how you have tested it, and on which projector if you have one. Say it too if you could not test something. A screenshot helps for everything that can be seen.
 
-GitHub asks every pull request the same as your `./gradlew check`, and the mutation tests of the modules ([docs/CI.md](docs/CI.md)). It has no access to a key, to our computers or to a release. What it asks:
+GitHub asks every pull request what your `./gradlew check` asks, as far as your change touches it, and two things more: the packages and the modules of Lumen Store ([docs/CI.md](docs/CI.md#what-a-pull-request-runs)). It has no access to a key, to our computers or to a release. The names there:
 
-| check | what for |
+| check | what it asks |
 |---|---|
-| guards of the tree | one theme, one menu, no model name in shared code, every network address listed in `docs/privacy/endpoints.tsv`, no new permission for a camera or a microphone without its row |
-| tables of the models | every model can still be planned. A changed plan in `image-plan/layer/plans` shows the reviewer which image gets what |
-| private words | no key, password, private address or home directory in a file |
-| host tests | the tests, and whether they notice code that is broken on purpose |
+| `tree` | `./gradlew guards`: no key, private address or file of a manufacturer, a licence for each file, one theme, every text in every language, every network address listed in `docs/privacy/endpoints.tsv`, no new permission for a camera or a microphone without its row, no dead path in a document |
+| `images` | every model can still be planned. A changed plan in `image-plan/layer/plans` shows the reviewer which image gets what |
+| `modules` | the tests of the modules that the change touches. Whether they notice code that is broken on purpose is asked every night (`./gradlew mutants`, `./gradlew plantedFaults`) |
+| `apps` | every package can be built, if the change touches an app |
+| `store-modules` | the modules of Lumen Store work with the change, if it touches something that they read. A merge does not wait for it. If they have to follow, the change is made [in both repositories](docs/STRUCTURE.md#the-modules-of-the-store) |
+
+What no program asks is for the reviewer: shared code names no model and no maker ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#rules-that-hold-it-together)).
 
 A change of the content of an image is not merged before somebody has seen it on a projector.
 
@@ -33,7 +36,7 @@ A guard on your computer looks at each push for keys, firmware and private data 
 git config core.hooksPath .githooks
 ```
 
-It takes only a `users.noreply.github.com` address as the author of a commit.
+It takes a `users.noreply.github.com` address as the author of a commit, or one that has a commit here already ([docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#a-push)).
 
 ## Texts
 

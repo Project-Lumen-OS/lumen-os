@@ -11,11 +11,7 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), *listOf("ArgSpec", "GmpfFirmware", "GmpfModel", "HalLog", "HashRule", "ParcelWords").map { "org/lumen/hal/$it.java" }.toTypedArray())
-
 pitest {
     targetClasses = setOf("ArgSpec", "GmpfFirmware", "GmpfModel", "HalLog", "HashRule", "ParcelWords").map { "org.lumen.hal.$it" }.toSet()
     targetTests = setOf("org.lumen.hal.*")
 }
-
-lumen.androidClasses(listOf(lumen.moduleDir.resolve("src")), "org/lumen/hal/AidlTransport.java")

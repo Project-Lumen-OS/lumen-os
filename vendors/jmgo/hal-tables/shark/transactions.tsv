@@ -9,8 +9,10 @@
 # Request of getString: interface token, uint32 module, uint32 id, hidl_string key; reply: status, hidl_string.
 # Request of putInt: interface token, uint32 module, uint32 id, hidl_string key, int32 value; reply: status, int32.
 # Request of getInt: interface token, uint32 module, uint32 id, hidl_string key; reply: status, int32.
+# Request of getIntArray: interface token, uint32 module, uint32 id, hidl_string key, hidl_vec<int32> what; reply: status, hidl_vec<int32>.
 # method	code
 putString	3
 getString	4
 putInt	5
 getInt	6
+getIntArray	8

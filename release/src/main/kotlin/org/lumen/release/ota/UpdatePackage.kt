@@ -45,7 +45,7 @@ class UpdatePackage(private val rules: UpdateRules, private val folder: Path, pr
 
     /** Makes the payload for [new]. [time] is the oldest build over which it may be installed, in seconds. */
     fun prepare(new: UpdateImage, old: UpdateImage? = null, time: Long = new.built, threads: Int = THREADS) {
-        need(new.version == facts.version) { "the image is ${new.version}, and the release ${facts.version}" }
+        need(new.name == facts.name) { "the image is ${new.name}, and the release ${facts.name}" }
         if (old != null) {
             need(old.channel == new.channel) { "a package never leads from the channel ${old.channel} to ${new.channel}" }
             need(old.code < new.code) { "${old.version} is not older than ${new.version}" }
@@ -57,7 +57,7 @@ class UpdatePackage(private val rules: UpdateRules, private val folder: Path, pr
         val said = programs.digests(unsigned, SIGNATURE)
         need(made.payload.contentEquals(said.payload) && made.metadata.contentEquals(said.metadata)) { "delta_generator wants a signature over other digests than those of the payload" }
         for ((name, digest) in digests(made)) Files.write(folder.resolve("$name.hash"), digest)
-        Files.writeString(state, Json.table("version" to "${new.version}", "build_id" to new.build, "timestamp" to time, "new_sha256" to new.content.sha256, "from" to old?.let { said(Build(it)) }).pretty(2) + "\n")
+        Files.writeString(state, Json.table("version" to new.name, "build_id" to new.build, "timestamp" to time, "new_sha256" to new.content.sha256, "from" to old?.let { said(Build(it)) }).pretty(2) + "\n")
         say("ok   the payload of ${name(old?.version)} makes ${new.content.sha256}, ${new.content.size} bytes")
     }
 
@@ -67,7 +67,7 @@ class UpdatePackage(private val rules: UpdateRules, private val folder: Path, pr
 
     /** What [prepare] has written about the package, for the step behind the signature. */
     private inner class State {
-        private val said = (if (Files.isRegularFile(state)) Json.parse(Files.readAllBytes(state)) as Json.Table else throw Refused("$folder has no package that waits for a signature")).also { need(it.text("version") == "${facts.version}") { "$folder has the package of ${it.text("version")}" } }
+        private val said = (if (Files.isRegularFile(state)) Json.parse(Files.readAllBytes(state)) as Json.Table else throw Refused("$folder has no package that waits for a signature")).also { need(it.text("version") == facts.name) { "$folder has the package of ${it.text("version")}" } }
         val time = said.number("timestamp")
         val new = said.text("new_sha256")
         val from = (said["from"] as? Json.Table)?.let { Build(ReleaseVersion.read(it.text("version")) ?: throw Refused("$state is damaged"), it.number("version_code").toInt(), it.text("build_id"), it.text("sha256")) }

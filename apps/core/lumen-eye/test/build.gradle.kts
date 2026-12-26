@@ -6,10 +6,6 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.androidClasses(listOf(lumen.moduleDir.resolve("src"), lumen.core("lumen-ui").resolve("src")), "org/lumen/eye/EyeMaskView.java")
-// NamedResources and AppTexts of lumen-testkit come with it
-lumen.resourceNames("org.lumen.eye", lumen.moduleDir.resolve("res"))
-
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "eye.res", lumen.moduleDir.resolve("res"))
     lumen.fileProperty(this, "projector.res", lumen.root.resolve("vendors/xgimi/hal/gmpf-base/res"))

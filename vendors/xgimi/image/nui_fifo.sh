@@ -29,6 +29,8 @@
 #   1      its card is up: somebody is near the lens, and the vendor turns its light down by itself
 #          "1;generalGraphics;...HDNativeUI_MultTof.bmp..." of the multi-point ToF (HumanDetect.ini SOURCE_MODE 4)
 #   0      its card is down again: "3;generalGraphics; "
+#   A camera asks for its card with the picture HDNativeUI.bmp, and for a grey one (HDNativeUI_Light.bmp, "2;generalGraphics;...") when it
+#          is too dark to see whether somebody is still there. Both are only answered: the app has grey from the start (EyeRequest)
 #   mask   it wants the silhouette of somebody: "2;protectEyesGraphics;{...,"Points":[{"x":..,"y":..,"w":..,"h":..},...]}", again with
 #          each move. The light stays on, so nobody protects the eyes but the app that covers the picture (SOURCE_MODE 5 and 6)
 #   clear  nobody is there: the same with "Points":[], or "0;protectEyesGraphics;..." at the start of the detector and before the
@@ -42,7 +44,7 @@
 # The Projector app shows its window by the vendor's focus events and by "mask" (eye/EyeRequest); on the MT9681 family LumenEyeGuard
 # shows it by this property alone. That holds only on a model whose window Lumen draws, in the system language:
 # ro.lumen.cap.eye_card is "lumen" ([capabilities] in its model.toml or its family). On any
-# other model (the MT9681 projectors draw their mask with the stock nativeui, nobody has read yet what a T10 asks for), and on a projector that
+# other model (the MT9681 projectors draw their mask with the stock nativeui), and on a projector that
 # the image is not for (ro.lumen.models), the fifos are still held and drained, so the vendor never blocks, but every command is
 # refused and sys.lumen.nui_fifo never reads ready: the vendor is never told that a mask nobody draws is up.
 # Never touches a vendor service or property; the fifo directory belongs to the vendor (it is never

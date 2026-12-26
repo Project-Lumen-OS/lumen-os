@@ -89,18 +89,15 @@ public final class Checker {
             for (int k; (k = Channels.pick(codes)) >= 0; codes[k] = Channels.MISSING) {
                 try {
                     UpdateManifest m = new UpdateManifest(new String(json[k], StandardCharsets.UTF_8));
+                    // asked first: a manifest without its package takes nothing away that is found or downloaded already
+                    UpdateManifest.Pkg p = DeltaRule.choose(m, Ota.buildId(), Ota.currentVersionCode(), true, st.refusedDeltas());
+                    if (p != null && !new File(dir, p.fileName()).isFile() && Preflight.applicable(m) == null) {
+                        Log.w(Ota.TAG, "USB: " + p.fileName() + " not next to " + files[k]);
+                        continue;
+                    }
                     CheckResult r = Newest.accept(st, m, true, dir.getAbsolutePath(), before, Ota.currentVersionCode(),
                             System.currentTimeMillis());
-                    if (r.kept) return r;   // a newer offer than this stick's build is saved already: it stays
-                    if (r.outcome == CheckOutcome.OFFER) {
-                        UpdateManifest.Pkg p = UpdateManifest.Pkg.parse(st.packageJson());
-                        if (new File(dir, p.fileName()).isFile()) return r;
-                        Log.w(Ota.TAG, "USB: " + p.fileName() + " not next to " + files[k]);
-                        st.clearOffer();
-                        st.setState(before == UpdateState.CHECKING ? UpdateState.IDLE : before);
-                    } else if (r.outcome != CheckOutcome.ERROR) {
-                        return r;
-                    }
+                    if (r.outcome != CheckOutcome.ERROR) return r;   // also a newer offer than this stick's build that is saved already: it stays
                 } catch (JSONException e) {
                     Log.w(Ota.TAG, "USB " + files[k] + ": " + e);
                 }

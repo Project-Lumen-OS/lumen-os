@@ -66,9 +66,10 @@ final class ViaUpdateEngine implements InstallWay {
         // update_engine may already be applying it: a second install request (a second start of this service a
         // few seconds after the first) got "Already processing an update" back, showed code -1
         // and stopped following an install that then finished fine. Follow the running one instead.
+        int life = Engine.get().life();
         int ue = Engine.get().status();
         if (applying(ue) || ue == Ota.UE_NEED_REBOOT) {
-            attach(h, st, m, ue);
+            attach(h, st, m, ue, life);
             return;
         }
         File src = Ota.payload(c, st, p), meta = Ota.metadata(c, p);
@@ -109,18 +110,20 @@ final class ViaUpdateEngine implements InstallWay {
         }
         Ota.setBusy(c, true, "installing");
         h.acquireWake();
+        life = Engine.get().life();
         try {
             boolean last = Ota.lastCopy();
             Engine.get().apply(src, p, last);
             Log.i(Ota.TAG, "applyPayload started: " + p.fileName() + " -> slot " + Ota.otherSlot()
                     + (last ? ", the slot switch after the last copy" : ""));
             // wait here (worker thread) until update_engine reports completion
-            follow(h, st);
+            follow(h, st, life);
         } catch (IOException e) {
             Log.w(Ota.TAG, "apply failed", e);
+            life = Engine.get().life();
             int now = Engine.get().status();
             if (applying(now) || now == Ota.UE_NEED_REBOOT) {   // it is running (or done) after all
-                attach(h, st, m, now);
+                attach(h, st, m, now, life);
                 return;
             }
             st.clearPending();
@@ -143,7 +146,7 @@ final class ViaUpdateEngine implements InstallWay {
      * Follow an install update_engine already runs, as if this request had started it: INSTALLING with the
      * progress from onStatus and the end from onComplete. A finished one (UE_NEED_REBOOT) goes straight to READY.
      */
-    private static void attach(ServiceHost h, Store st, UpdateManifest m, int ue) {
+    private void attach(ServiceHost h, Store st, UpdateManifest m, int ue, int life) {
         Log.i(Ota.TAG, "install: update_engine already has it (status " + ue + "), following it");
         st.setPending(m.buildId, m.version, Ota.buildId(), Ota.currentVersion());
         st.setState(UpdateState.INSTALLING);
@@ -153,16 +156,20 @@ final class ViaUpdateEngine implements InstallWay {
         }
         Ota.setBusy(h.context(), true, "installing");
         h.acquireWake();
-        follow(h, st);
+        follow(h, st, life);
     }
 
     /**
      * The worker waits while the install runs; when update_engine has written the other half without the slot switch,
      * the last step runs here, on this worker (InstallJob.finish: the last copy, then the switch). The end comes
-     * through onComplete either way.
+     * through onComplete either way, and never from an update_engine that died: the new one is asked what there is ({@link #watch}).
      */
-    private static void follow(ServiceHost h, Store st) {
+    private void follow(ServiceHost h, Store st, int life) {
         while (st.state() == UpdateState.INSTALLING && !h.stopRequested()) {
+            if (Engine.get().life() != life) {
+                watch(h, st);
+                return;
+            }
             if (st.finishDue()) h.finish();
             h.sleep(1000);
         }
@@ -175,6 +182,7 @@ final class ViaUpdateEngine implements InstallWay {
      */
     @Override
     public void watch(ServiceHost h, Store st) {
+        int life = Engine.get().life();
         int s = Engine.get().status();
         for (int i = 0; s < 0 && i < 3 && !h.stopRequested() && st.state() == UpdateState.INSTALLING; i++) {
             Log.i(Ota.TAG, "watch: update_engine status unknown, asking again in 5 s");
@@ -188,11 +196,13 @@ final class ViaUpdateEngine implements InstallWay {
                 Log.i(Ota.TAG, "watch: the last step of the install is due (update_engine " + s + ")");
                 Ota.setBusy(h.context(), true, "installing");
                 h.acquireWake();
-                follow(h, st);
+                follow(h, st, life);
             } else if (applying(s) || s == Ota.UE_NEED_REBOOT) {
                 UpdateManifest m = null;
-                try { m = new UpdateManifest(st.manifestJson()); } catch (JSONException ignored) { }
-                if (m != null) attach(h, st, m, s);
+                try { m = new UpdateManifest(st.manifestJson()); } catch (JSONException ignored) {
+                    // not our update: nothing to follow
+                }
+                if (m != null) attach(h, st, m, s, life);
                 else if (s == Ota.UE_NEED_REBOOT) h.complete(Ota.ERR_SUCCESS);
             } else {
                 Log.w(Ota.TAG, "watch: INSTALLING but update_engine reports " + s);

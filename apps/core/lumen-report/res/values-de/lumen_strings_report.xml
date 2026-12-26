@@ -41,4 +41,7 @@
     <string name="lumen_report_code">Berichtscode</string>
     <string name="lumen_report_inc_starts">Protokolle der letzten 5 Starts. Ein Bericht ist bis zu etwa 25 MB groß.</string>
     <string name="lumen_report_err_no_contact">„Kein Kontakt zu Lumen-Servern“ ist an: Es wird nichts an unsere Server gesendet. Schalte es in den Einstellungen aus, um den Bericht zu senden.</string>
+    <string name="lumen_report_note">Was ist passiert?</string>
+    <string name="lumen_report_note_sub">Eine Zeile in eigenen Worten, freiwillig</string>
+    <string name="lumen_report_note_ask">Der Text kommt in den Bericht. Bitte keine Namen und Passwörter.</string>
 </resources>

@@ -108,7 +108,7 @@ final class Play6Focus {
                 Ui.toast(app, R.string.toast_wait_boot);
                 return;
             }
-            int no = Play6PanelIo.gameRefusal(g, g2);
+            int no = Play6PanelIo.refusal(g, g2);
             if (no != 0) {
                 Log.i(HAL_TAG, "keystone refused: a game at top speed");
                 Notify.show(app, app.getString(R.string.lumen_auto_keystone_now), app.getString(no));

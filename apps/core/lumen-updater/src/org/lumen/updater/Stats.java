@@ -4,7 +4,6 @@ package org.lumen.updater;
 import android.content.Context;
 import android.util.Log;
 
-import org.lumen.stats.Device;
 import org.lumen.stats.Ping;
 import org.lumen.stats.Release;
 import org.lumen.stats.StatsClient;
@@ -37,8 +36,6 @@ public final class Stats {
             Log.i(Ota.TAG, "stats: " + t);
         }
     }
-
-    static boolean setupDone(Context c) { return Device.setupDone(c); }
 
     static String newId() { return Ping.newId(); }
 

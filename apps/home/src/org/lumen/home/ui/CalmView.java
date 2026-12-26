@@ -44,7 +44,7 @@ public class CalmView extends LinearLayout {
 
             @Override
             protected void onDraw(Canvas cv) {
-                mP.setColor(Theme.TEXT3);
+                mP.setColor(Theme.P.text3);
                 cv.drawCircle(getWidth() / 2f, getHeight() / 2f, getWidth() / 2f, mP);
             }
         };
@@ -65,13 +65,13 @@ public class CalmView extends LinearLayout {
     }
 
     public void restyle() {
-        Theme.text(mGreet, Text.BODY, Theme.TEXT2);
-        Theme.text(mClock, Text.CLOCK, Theme.TEXT1);
+        Theme.text(mGreet, Text.BODY, Theme.P.text2);
+        Theme.text(mClock, Text.CLOCK, Theme.P.text1);
         mClock.setFontFeatureSettings("tnum");
         mClock.setLineHeight(Theme.px(Text.CLOCK.size));
-        Theme.text(mDay, Text.CAPTION, Theme.TEXT2);
-        Theme.text(mWx, Text.CAPTION, Theme.TEXT2);
-        mWxIcon.setColorFilter(Theme.TEXT2);
+        Theme.text(mDay, Text.CAPTION, Theme.P.text2);
+        Theme.text(mWx, Text.CAPTION, Theme.P.text2);
+        mWxIcon.setColorFilter(Theme.P.text2);
         mDot.invalidate();
     }
 

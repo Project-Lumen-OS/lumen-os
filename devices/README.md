@@ -11,7 +11,9 @@ apps and on the server is made of it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.
 | `certs/` | the public certificates of its keys: `platform`, `ota`, and `apex/` if its modules have keys of their own. There is no private key in this repository |
 | `hal/` `signal.tsv` `source.tsv` `sensors.tsv` | tables of its app: picture modes, rows of the original menu, the signal panel, the inputs, the sensors. Most models take those of their family |
 | `app/` | a recipe or an optional part of an app that only this model has |
-| `stock.tsv` `research/` | the evidence: facts of the original firmware, each with the file that it was read from. Never a file of the firmware itself |
+| `stock.tsv` `research/` | the evidence: facts of the original firmware, each with the file that it was read from. A fact with the name of a word about the hardware, such as `platform`, is held against that word. Never a file of the firmware itself |
+
+A model with `image = 'none'` in `[device]` is in preparation: it is described, has no table `[release]` and gets no image, no start and no release. `./gradlew :image-plan:modelGaps` says what it still lacks.
 
 A code that is sold with the image of another one has no folder: `models` of that model names it, as `g0130` does with G0148 and G0118. `_menu` and `_image` have what is the same for all, and `ALIASES.tsv` the names that folders had before.
 
@@ -36,10 +38,10 @@ devices/g0111  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  -
 | `[facts]` | who the model is: `code`, `name` (what users see), `id` (its name in downloads and updates, never changed once it was shipped), `slug` (the short name in tags and files) |
 | `[device]` | the projector: chip, interface to the hardware, file system, slots, stock versions (`vendor_firmware`), the one list of its `apps`. [DeviceKey.kt](../tools/models/src/main/kotlin/org/lumen/models/DeviceKey.kt) has every key |
 | `[capabilities]` | what a script of the image has to know and cannot see on the projector, see below |
-| `[image]` | what its image is made of: `recipe`, `base`, `uffd`, `projector`, `flags`, `budget` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv) |
+| `[image]` | what its image is made of: `recipe`, `base`, `uffd`, `projector`, `flags`, `budget`, `cluster` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv) |
 | `[release]` | the decisions of the owner. No family can have it, because nothing follows from a sister |
 | `[build]` | `tag`, what the names of its releases begin with |
-| `[catalog]` `[installer]` `[ota]` | where its builds and updates are. They follow from `[facts]`. Of the model itself is only the way back to the original system: `restore_file`, `restore_files`, `restore_stock`. `layout` in `[installer]` is a word of the family: the rules for its partitions, in `Profile.java` of the installer and in `FwModel.java`. |
+| `[catalog]` `[installer]` `[ota]` | where its builds and updates are. They follow from `[facts]`. Of the model itself is only the way back to the original system: `restore_files`, and `restore_stock` where a stock has no file of its own. `layout` in `[installer]` is a word of the family: the rules for its partitions, in `Profile.java` of the installer and in `FwModel.java`. `super_room` there is the free space of super beside the stock, from an lpdump of a unit; `modelRules` holds `budget` in `[image]` against it, so an image that could no longer be installed from Lumen OS Live stops its own build. |
 | `[cast]` `[wallcolor]` | screen mirroring and the wall colour |
 
 **`[release]`**
@@ -75,6 +77,9 @@ What projectors of several makers have in common, such as `no_game_menu.menu.jso
 
 A list of one row can differ between models that have the same code table: the RS 20 with Dolby Vision have two picture modes more. Then the family has a second layer with the row (`rs20-dolby.menu.json`), `codes.from` makes a
 layer of the code table on each of the two (its `menu` lines), and `menu.json` includes the one that fits.
+
+A row that is a switch on most projectors can have strengths on one: with `options` (`off`, `low`, `medium`, `high`) and `ordered` in its `features` it is a choice there, as AI contrast on the JMGO N5S Ultra Max. Its adapter
+speaks the words of the options.
 
 Every model answers for every row that any menu has: it shows the row, or says in `off` why not. A reason stands once, in the widest layer where it is true, and counts until a nearer layer gives the row or a reason of its own. Rows that
 share a reason stand in one line, with a space between them. `./gradlew :image-plan:modelRules` names the rows and models about which nothing is said.
@@ -116,6 +121,7 @@ out of the files above.
 | `GmpfModels.java` | the apps for the stable AIDL interface of XGIMI: which hashes a firmware may answer with |
 | `Models.java` `VcontrolModels.java` `cast/models.tsv` `dlp_parts.tsv` | statistics, the phone remote, screen mirroring, the page About |
 | `lumen_model_props.rc` beside `lumen_model_props.tsv` | an image that serves several codes or stock versions: the properties that the stock sets for each |
+| the rows `family` of `apps/store/core_permissions.tsv` and the lists of the models in `image-plan/policy/device_files.tsv` | the Store, which asks what the Core of an image may do, and the policy of the images. The other rows of both are written by hand |
 | `models.tsv` in this folder | whoever meets a projector from outside of this repository: each model code with its name for users, its name in the statistics and the tags of its releases. The server of the statistics has a copy |
 
 They are committed, so a change of a family is read there model by model. Nobody edits them, and `guards` refuses one that says something else. Two files are only made for an image, by `modelFiles`:

@@ -7,7 +7,6 @@ import android.speech.RecognizerIntent;
 import android.util.Log;
 
 import org.lumen.home.App;
-import org.lumen.home.Prefs;
 import org.lumen.voice.SpeechTurn;
 import org.lumen.voice.SystemRecognizer;
 
@@ -56,8 +55,11 @@ final class VoiceInput implements SpeechTurn.Listener {
         return SystemRecognizer.available(c);
     }
 
+    /** Until then (elapsedRealtime) a press of the mic goes to the search without voice. */
+    private static volatile long sOffUntil;
+
     static boolean recentlyFailed() {
-        return System.currentTimeMillis() < App.get().prefs().lng(Prefs.K_VOICE_FAIL_UNTIL, 0);
+        return SystemClock.elapsedRealtime() < sOffUntil;
     }
 
     boolean active() {
@@ -94,7 +96,7 @@ final class VoiceInput implements SpeechTurn.Listener {
     /** @param memoryMs how long the next mic presses skip voice (0 = this press only) */
     private void fail(String why, long memoryMs) {
         Log.w(App.TAG, "voice failed: " + why + (memoryMs > 0 ? " (voice off for " + memoryMs / 60_000 + " min)" : " (this press only)"));
-        if (memoryMs > 0) App.get().prefs().putLong(Prefs.K_VOICE_FAIL_UNTIL, System.currentTimeMillis() + memoryMs);
+        if (memoryMs > 0) sOffUntil = SystemClock.elapsedRealtime() + memoryMs;
         mL.onFailed(memoryMs > 0);
     }
 
@@ -117,7 +119,7 @@ final class VoiceInput implements SpeechTurn.Listener {
 
     @Override
     public void onText(String text) {
-        App.get().prefs().putLong(Prefs.K_VOICE_FAIL_UNTIL, 0);
+        sOffUntil = 0;
         mL.onFinal(text);
     }
 

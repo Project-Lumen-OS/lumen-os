@@ -9,32 +9,32 @@ import org.lumen.release.publicAddress
 
 /**
  * What the app Lumen OS Live offers. A projector can take Lumen OS from the app when, and only when, there is a [Row] with a build for its model code. [makers] name a projector
- * that no row fits yet, and [reports] are the addresses of the server that takes the report of a stock system.
+ * that no row fits yet, and [reports] are the addresses of the server that takes the report of a stock system. About the codes in [stay] nobody can say anything now, so their rows stay as
+ * they are in the list that is out.
  */
-class Catalogue(val serial: Long, val rows: List<Row>, val makers: List<StockSystem>, val reports: List<String> = listOf("https://stats.lumen-os.net/lumen/v1/report")) {
+class Catalogue(val serial: Long, val rows: List<Row>, val makers: List<StockSystem>, val reports: List<String> = listOf("https://stats.lumen-os.net/lumen/v1/report"), val stay: Set<String> = emptySet()) {
     /** The rows that the apps of [list] can take. */
     fun rows(list: LiveList): List<Row> = rows.filter(list::takes)
 
-    fun json(list: LiveList): Json.Table = Json.table("schema" to 1, "kind" to "lumen-installer-catalog", "serial" to serial, "releases" to "https://github.com/$REPOSITORY/releases",
-        "guide" to "https://github.com/$REPOSITORY/blob/main/docs/install/en.md", "models" to rows(list).map { it.json(list) }, "reports" to reports).let {
+    /** [out] is the list that everybody gets now. */
+    fun json(list: LiveList, out: Json.Table? = null): Json.Table = Json.table("schema" to 1, "kind" to "lumen-installer-catalog", "serial" to serial, "releases" to "https://github.com/$REPOSITORY/releases",
+        "guide" to "https://github.com/$REPOSITORY/blob/main/docs/install/en.md", "models" to rows(list).map { it.json(list) } + out?.let(ListChanges::rows).orEmpty().filterKeys { it in stay }.values, "reports" to reports).let {
         if (list == LiveList.THIRD) it.with("makers", makers.map(StockSystem::json)) else it
     }
 
     /** The file, byte for byte as it is signed. */
-    fun text(list: LiveList): String = json(list).pretty(1) + "\n"
+    fun text(list: LiveList, out: Json.Table? = null): String = json(list, out).pretty(1) + "\n"
 }
 
 /**
  * The files of the release `index` of Lumen OS Live, all made at once. An old app refuses its whole file for one row that it does not understand, so each file has only the rows that all
  * of its apps can take. [code] and [stock] are what they accept.
  */
-enum class LiveList(val file: String, val code: Regex, val stock: Regex) {
-    /** Lumen OS Live 1.0.3. */
-    FIRST("catalog.json", Regex("G[0-9]{4}"), Regex("[vV][0-9]{1,4}([.][0-9]{1,4}){1,4}")),
-    /** 1.0.4 to 1.0.14. */
-    SECOND("catalog-v2.json", Regex("[A-Z][0-9]{4}"), FIRST.stock),
-    /** 1.0.15 and later. These know no model and no maker, so each row says how to recognise its projector and how to work with its stock. */
-    THIRD("catalog-v3.json", Regex("[A-Z][A-Z0-9]{3,11}"), Regex("[vV]?[0-9]{1,4}([.][0-9]{1,4}){1,4}"));
+enum class LiveList(val file: String, /** The versions of the app that read it. */ val apps: String, val code: Regex, val stock: Regex) {
+    FIRST("catalog.json", "1.0.3", Regex("G[0-9]{4}"), Regex("[vV][0-9]{1,4}([.][0-9]{1,4}){1,4}")),
+    SECOND("catalog-v2.json", "1.0.4 to 1.0.14", Regex("[A-Z][0-9]{4}"), FIRST.stock),
+    /** These apps know no model and no maker, so each row says how to recognise its projector and how to work with its stock. */
+    THIRD("catalog-v3.json", "1.0.15 and later", Regex("[A-Z][A-Z0-9]{3,11}"), Regex("[vV]?[0-9]{1,4}([.][0-9]{1,4}){1,4}"));
 
     /** The older apps have the stock system of XGIMI in their code, and no note. */
     fun takes(row: Row): Boolean = code.matches(row.code) && row.stocks.all { stock.matches(it.version) } && (this == THIRD || row.system == StockSystem.BUILT_IN && row.note.isEmpty())

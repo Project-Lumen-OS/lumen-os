@@ -227,7 +227,7 @@ class OwnFilesTest {
 
     /** With a made-up root it makes no memory of its own, so what it mounts there is asked of its text. */
     @Test fun itsOwnMemoryIsSmallAndForNobodyElse() {
-        val mounts = Tree.text("release/ota/image/lumen_blobs.sh").lines().map { it.trim() }.filter { !it.startsWith("#") }.flatMap { line -> Regex("(?<![\\w.$-])mount +-[^;&|)]*").findAll(line).map { it.value.replace(Regex(" *2>/dev/null.*"), "").trim() } }.toSet()
+        val mounts = listOf("lumen_blobs", "lumen_blobs_stock").flatMap { Tree.text("release/ota/image/$it.sh").lines() }.map { it.trim() }.filter { !it.startsWith("#") }.flatMap { line -> Regex("(?<![\\w.$-])mount +-[^;&|)]*").findAll(line).map { it.value.replace(Regex(" *2>/dev/null.*"), "").trim() } }.toSet()
         assertThat(mounts).containsExactly("mount --bind \"\$f\" \"\$R\$dst\"", "mount --bind \"\$f\" \"\$dst\"", "mount -o remount,ro \$M", "mount -t erofs -o \"\$_o\" \"\$1\" \"\$2\"", "mount -t ext4 -o \"\$_o,noload\" \"\$1\" \"\$2\"",
             "mount -t tmpfs -o mode=0700,uid=0,gid=0,size=64m,nosuid,nodev,noexec tmpfs \"\$_s\"", "mount -t tmpfs -o mode=0750,uid=0,gid=0,size=\$TMPFS,nosuid,nodev tmpfs \$M")
         assertThat(Tree.text("release/ota/image/lumen_blobs.sh").lines().any { it.startsWith("[ -n \"\$R\" ] || mount -t tmpfs ") && it.endsWith("|| fail bad:tmpfs") }).isTrue()
@@ -238,7 +238,7 @@ class OwnFilesTest {
         val rc = Rc(Tree.text("release/ota/image/lumen_blobs.rc"))
         assertThat(rc.actions.map { it.trigger to it.commands }).containsExactly("post-fs-data" to listOf("exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_blobs.sh"))
         assertThat(rc.services).isEmpty()
-        assertThat(Tree.text("release/ota/image/lumen_blobs.sh").lines().filter { !it.trim().startsWith("#") && it.contains(Regex("[GH]0[0-9]{3}")) }).isEmpty()
+        assertThat(listOf("lumen_blobs", "lumen_blobs_stock").flatMap { Tree.text("release/ota/image/$it.sh").lines() }.filter { !it.trim().startsWith("#") && it.contains(Regex("[GH]0[0-9]{3}")) }).isEmpty()
     }
 
     private companion object {

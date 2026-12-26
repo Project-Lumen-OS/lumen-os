@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # kt COMMAND [ARGS]: the Kotlin command line of the repository's own tools (tools/kt).
 #   kt netapi ...        a client of the network control API of a projector
+#   kt measure ...       how fast a projector starts, what it needs at rest and how smooth it is
 #   kt net-endpoints ... every network address of Lumen code is a row of docs/privacy/endpoints.tsv
 #   kt scripts ...       no Python, and shell only where it is at home
 #   kt sensor-perms ...  no Lumen app asks for a camera or a microphone without its reviewed row

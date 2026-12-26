@@ -28,6 +28,8 @@ import java.util.List;
  */
 final class ReportJob {
     private static final String TAG = ReportConfig.TAG;
+    /** Letters of the user's own words. */
+    static final int NOTE_MAX = 200;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     interface Listener {
@@ -56,6 +58,8 @@ final class ReportJob {
     private int step, steps = ReportView.STEPS;
     private long sent, total;
     private String code;
+    /** What happened, in the words of the user; empty without any. It goes with the next report. */
+    private String note = "";
     private ReportFailure failure;
     /** The zip of a refused upload: "Try again" sends it again instead of collecting anew. */
     private File zip;
@@ -74,6 +78,8 @@ final class ReportJob {
     long sent() { return sent; }
     long total() { return total; }
     String code() { return code; }
+    String note() { return note; }
+    void note(String words) { note = words.trim(); }
     ReportFailure failure() { return failure; }
     boolean busy() { return state == ReportState.COLLECTING || state == ReportState.UPLOADING; }
 
@@ -91,6 +97,7 @@ final class ReportJob {
             return;
         }
         final File retry = zip != null && zip.isFile() ? zip : null;
+        final String words = note;
         final int gen = ++generation;
         final Run r = new Run(gen, retry != null ? retry.getParentFile() : new File(root(app), "run" + gen));
         current = r;
@@ -102,7 +109,7 @@ final class ReportJob {
         notifyListeners();
         r.worker = new HandlerThread("lumen-report");
         r.worker.start();
-        new Handler(r.worker.getLooper()).post(() -> run(app, urls, r, retry));
+        new Handler(r.worker.getLooper()).post(() -> run(app, urls, r, retry, words));
     }
 
     /** Back / Cancel while busy. Main thread. The run stops at its next check and deletes its files. */
@@ -128,6 +135,7 @@ final class ReportJob {
         if (z != null) AutoReports.deleteDir(z.getParentFile());   // a refused run's zip kept for "Try again"
         state = ReportState.IDLE;
         code = null;
+        note = "";
         failure = null;
         notifyListeners();
     }
@@ -137,7 +145,7 @@ final class ReportJob {
         return new File(app.getCacheDir(), "report");
     }
 
-    private void run(Context app, List<String> urls, Run r, File retry) {
+    private void run(Context app, List<String> urls, Run r, File retry, String words) {
         File z = retry;
         try {
             if (z == null) {
@@ -150,7 +158,7 @@ final class ReportJob {
                     @Override public void onStep(int s, int n) { post(r, () -> { step = s; steps = n; notifyListeners(); }); }
                     @Override public boolean isCanceled() { return r.canceled; }
                     @Override public void setProcess(Process p) { r.process = p; }
-                }, ReportKind.MANUAL, null);
+                }, ReportKind.MANUAL, null, words);
                 z = col.collect();
             }
             final File done = z;
@@ -190,6 +198,7 @@ final class ReportJob {
             AutoReports.deleteDir(r.dir);
             post(r, () -> {
                 code = c;
+                note = "";
                 zip = null;
                 state = ReportState.DONE;
                 current = null;
@@ -209,6 +218,7 @@ final class ReportJob {
                 AutoReports.deleteDir(r.dir);
                 post(r, () -> {
                     zip = null;
+                    note = "";
                     current = null;
                     state = ReportState.QUEUED;
                     notifyListeners();

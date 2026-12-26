@@ -6,6 +6,8 @@ import static com.google.common.truth.Truth.assertThat;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.lumen.system.HomeApp;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -52,14 +54,14 @@ public final class SetupStateTest {
         assertThat(s.state()).isEqualTo(SetupState.STATE_UI);
         assertThat(stored().edit().putString("other", "kept").commit()).isTrue();
         s.setStep("google");
-        s.setLauncher(SetupState.LAUNCHER_LUMEN);
+        s.setLauncher(HomeApp.LUMEN);
         s.setOffline(true);
         s.setState(SetupState.STATE_FINISHING);
 
         s = restart();
         assertThat(s.state()).isEqualTo(SetupState.STATE_FINISHING);      // the finish goes on, not the wizard
         assertThat(s.step()).isEqualTo("google");
-        assertThat(s.launcher()).isEqualTo(SetupState.LAUNCHER_LUMEN);
+        assertThat(s.launcher()).isEqualTo(HomeApp.LUMEN);
         assertThat(s.offline()).isTrue();
         assertThat(s.launcherApplied()).isFalse();
         s.setLauncherApplied(true);

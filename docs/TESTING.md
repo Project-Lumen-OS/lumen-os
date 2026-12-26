@@ -7,16 +7,20 @@ Everything here runs on a computer, without a projector and without an emulator.
 | `./gradlew check` | the guards of the tree, the JUnit and Robolectric tests of the modules, and the fast checks of [image-plan](../image-plan/README.md). It needs JDK 21, Git and, for the first run, the network. The tests of the scripts and of our C programs take a C compiler, bison and erofs-utils too, where they are there |
 | `./gradlew checkAll` | all of it, with the mutation tests, the planted faults of the scripts and the checks of image-plan that need inputs |
 
+The modules of Lumen Store have their tests in lumen-modules. `./gradlew storeModules` builds and tests the modules with this tree, and asks the menus and the Store rules, when something that they read has changed. It is no part of `check` and needs an Android SDK. It takes `main` of lumen-modules from GitHub, `-PmodulesBranch=<branch>` a branch if there is one, and `-PlumenModules=<checkout>` the last commit of your own checkout.
+
 On 12 cores `check` takes up to ten minutes the first time, `mutants` twenty, and `plantedFaults` longer. After that each of them does again only what a change touches:
 half a minute for a word in a document, a few minutes for a class that many apps have.
 
 What this computer lacks for a test is named in a line that begins with `SKIP`, and that test is left out. The container has
 everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, never into a source folder.
 
+How fast a projector starts, what it needs at rest and how smooth it is cannot be tested on a computer. [PERFORMANCE.md](PERFORMANCE.md) has the tool that measures it and compares two images.
+
 ## What the tests are for
 
 A test is there for a fault that somebody would meet. These eight are asked on every interface to the hardware, over a vendor that the test plays and by the calls that the stock sends. `LiveMenu` is one set
-of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20), `AidlLiveMenusTest` (Z9X HB), `Play6LiveMenuTest` and `Mt9681LiveMenusTest` put them.
+of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20, T10), `AidlLiveMenusTest` (Z9X HB), `Play6LiveMenuTest` and `Mt9681LiveMenusTest` put them.
 
 | fault | on every adapter | beside it |
 |---|---|---|
@@ -51,8 +55,9 @@ class, repeats a table, or holds a number that goes up with every model or app.
 ./gradlew :lumen-signal:pitest         # its mutation test, the report is in build/gradle/lumen-signal/reports/pitest
 ./gradlew :lumen-signal:pitCheck       # every survivor is killed or has its proof
 ./gradlew moduleTests                  # the tests of every module
-./gradlew mutants                      # the mutation tests of every module, -Pshard=1/2 for one half
+./gradlew mutants                      # the mutation tests of every module. -Pshard=1/3 is a third of the modules, here and for moduleTests
 ./gradlew hostTests                    # both
+./gradlew affected -Psince=origin/main # which modules a change touches. With the same word moduleTests asks only those
 ```
 
 The folder of a test says its task: `java` is `test`, `robolectric` is `robolectricTest`, and a [set with stand-ins](#threads-and-time) such as `wire` has a task of its name. With the wrong one Gradle answers
@@ -64,17 +69,19 @@ A module joins by having `test/build.gradle.kts` (`apps/core/<module>/test`, `ap
 
 ## Android classes without an Android SDK
 
-`lumen.robolectric` compiles the Android classes of a module against Robolectric's `android-all` jar. Two things of the
-`lumen` block help with a class that is not alone (`apps/core/lumen-menu/test/build.gradle.kts` tests the whole menu):
+The tests of a module are compiled with the whole module and everything that it is made of, against Robolectric's `android-all` jar. What that is stands in the `module.conf` of the module or in the recipe of the
+app ([image-plan/README-apps.md](../image-plan/README-apps.md)), and the reader is the one that makes the packages. So most build scripts of tests say nothing about sources. The words of the `lumen` block for the others:
 
-- `lumen.androidClasses(sources, "org/lumen/…/Engine.java")` names the classes under test and the source folders; the
-  compiler takes the other classes they need from there, the same files the app is built from. `lumen.classes("main", …)`
-  does the same for plain classes.
-- `lumen.resourceNames("org.lumen.store", res…)` makes the class `R` out of the names in the `res` folders. No resource
-  stands behind an id, because that takes `aapt2` of the SDK: `NamedResources` (`apps/core/lumen-testkit/robolectric`)
-  answers with the name of the text and with an empty picture. A test names it in
-  `@Config(shadows = NamedResources.class)` and calls `NamedResources.use(R.class)` before each test. A test that opens a
-  window adds `NoVirtualDevices.class`.
+- `lumen.app("LumenProjector", "g0082")`: the module is only a part of this app, and is compiled with all of it, as this model gets it.
+- `lumen.with("lumen-report")`: one more module with what it depends on, or a folder such as an optional part.
+- `lumen.file("apps/core/lumen-core/src/org/lumen/core/FrameFeed.java")`: a single source, also for another set (`set = "robolectricTest"`).
+- `lumen.androidAtRuntime()`: Android 14 for the tests in `test/java` too, whose rules read `org.json`. Without it a rule that calls Android is red there. Stand-ins for a few classes of Android lie in `test/stubs`.
+
+The class `R` is made of the names in the `res` folders of all that, for each package whose `R` somebody names. No resource stands behind an id, because that takes `aapt2` of the SDK: `NamedResources`
+(`apps/core/lumen-testkit/robolectric`) answers with the name of the text and with an empty picture. A test names it in `@Config(shadows = NamedResources.class)` and calls `NamedResources.use(R.class)` before
+each test. A test that opens a window adds `NoVirtualDevices.class`.
+
+The mutation test leaves out every class that calls Android. What else belongs to another project stands in `excludedClasses` with its reason.
 
 A test class runs on Android 14 without saying so (`robolectric.properties` of the testkit). A class that ran no test at all is an error.
 
@@ -90,6 +97,9 @@ A test must give the same answer on a computer that is slow or busy.
 - A test over real downloads or sockets calls `AppProcess.threadsRun()` first, and its threads run by themselves.
 - A thread without a looper (`new Thread`, an executor) always runs by itself. Wait for its end, or for a task of your own
   behind its last one, never for some milliseconds.
+- A class that asks something and gets the answer later is wrong in one order of ten, and a test that answers at once never meets that
+  one. `Orders` of the testkit plays a scene once for every order in which its threads can go on, and names the one that breaks
+  the rule. The class takes its threads from outside for that (`FeatureStore.Threads`, `FeatureStoreOrdersTest`).
 - Real time is only a limit that ends a hang: a minute, not a second. Ask whether something has happened, not how fast. A budget
   counts the work of the thread (`ThreadMXBean.getCurrentThreadCpuTime`), not the time on the clock.
 - A test that hangs ends after five minutes. JUnit 5 ends it alone. For Robolectric `Hangs` of the testkit ends the JVM, and its
@@ -99,7 +109,7 @@ A test stands in only for what is outside of the app: the device, a server, Andr
 a copy of the app's code.
 
 Tests that need hand-made stand-ins for classes of Android, because they play a whole world on virtual time or draw into a picture, get a set of
-their own: `lumen.stubs("pairing", "pairing", sources, files…)` takes the stand-ins out of `test/pairing/stubs`, the JUnit 5 tests out of
+their own: `lumen.stubs("pairing", "pairing", files…)` takes the stand-ins out of `test/pairing/stubs`, the JUnit 5 tests out of
 `test/pairing/java`, and makes the task `pairingTest`, a part of `check`. The other tests of the module do not see them
 (`apps/core/lumen-remote/test/build.gradle.kts`).
 
@@ -123,6 +133,9 @@ ends. The scripts run with `mksh`, the shell of Android, if this computer has it
 ```
 
 `tools/shell-testkit/faults.txt` has the planted faults, each with the text that goes and the one that comes in its place. A rule that must not get lost has its fault there.
+
+The AirPlay server is C and C++ of others with our patches. `NativeServerTest` of `:airplay` compiles it for this computer out of the sources that the app is made of, which the build brings by itself, and
+the programs in `apps/airplay/test/native` talk to it as a sender in the network does. The address sanitizer is on, so a read behind the end of a request is a failure.
 
 ## Scripts
 
@@ -175,7 +188,4 @@ Gradle. Every file is checked against `gradle/verification-metadata.xml`, and th
 
 ## On GitHub
 
-[check.yml](../.github/workflows/check.yml) asks every pull request and every commit of `main` for the guards of the tree, the
-checks of image-plan that need no input, `moduleTests`, `mutants` and `apps`, on runners of GitHub. A pull request runs only what its change touches
-([CI.md](CI.md#what-a-pull-request-runs)).
-There a test that lacks a program of the computer is an error (`-PtestsComplete=true`). The reports of the tests are attached to the run.
+[CI.md](CI.md#what-a-pull-request-runs) says what a pull request and `main` are asked. There a test that lacks a program of the computer is an error (`-PtestsComplete=true`). The reports of the tests are attached to the run.

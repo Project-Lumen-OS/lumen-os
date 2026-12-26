@@ -5,7 +5,7 @@ Files	*	org.lumen.files	1	1.0	x50-1.0.10-beta35	image	-
 FrameworkOverlay	*	org.lumen.overlay.framework	108	1.0.8	rs20-1.0.10-beta16	image	-
 FrameworkOverlay	g0058	org.lumen.overlay.play6	1	play6-t18	play6-1.0.10	image	-
 FrameworkOverlay	hb	org.lumen.overlay.hb	1	hb-t5	z9x-hb-1.0.10-beta40	image	-
-FrameworkOverlay	kd11cn	org.lumen.overlay.jmgo	1	1.0	jmgo-kd11cn-1.0.10-beta5	image	-
+FrameworkOverlay	n5s	org.lumen.overlay.jmgo	1	1.0	jmgo-kd11cn-1.0.10-beta5	image	-
 Home	*	org.lumen.home	110	1.0.10	x50-1.0.10-beta35	image	-
 Keyboard	*	com.android.inputmethod.leanback	200	2.0-lumen	x50-1.0.10-beta35	image	-
 Keyboard	g0058	com.android.inputmethod.leanback	100	1.00-aosp	play6-1.0.10	image	-
@@ -18,7 +18,7 @@ PowerOverlay	*	org.lumen.x50.overlay.power	1	0.1	x50-1.0.10-beta35	image	-
 Projector	*	org.lumen.x50.projector	4	0.4	lumen-store-102	store	-
 Projector	g0058	org.lumen.projector	600019	play6-t19	play6-1.0.10	source	-
 Projector	hb	org.lumen.projector	3	1.2	lumen-store-102	store	-
-Projector	kd11cn	org.lumen.projector	1	1.0	jmgo-kd11cn-1.0.10-beta5	source	-
+Projector	n5s	org.lumen.projector	1	1.0	jmgo-kd11cn-1.0.10-beta5	source	-
 Projector	rs20	org.lumen.projector	3	1.2	lumen-store-102	store	-
 Projector	z9x	org.lumen.projector	110	1.0.10	z9x-1.1.0-beta19	image	-
 Setup	*	org.lumen.setup	109	1.0.9	x50-1.0.10-beta35	image	-
@@ -27,7 +27,7 @@ SystemUIOverlay	*	org.lumen.overlay.systemui	111	1.0.11	x50-1.0.10-beta35	image	
 TvInput	*	org.lumen.tvinput	109	1.0.8	x50-1.0.10-beta35	image	-
 TvInput	g0058	org.lumen.tvinput	108	1.0.8	play6-1.0.10	image	-
 TvInput	hb	org.lumen.tvinput	111	1.0.8	z9x-hb-1.0.10-beta40	image	-
-TvInput	kd11cn	org.lumen.tvinput	1	1.0	jmgo-kd11cn-1.0.10-beta5	image	-
+TvInput	n5s	org.lumen.tvinput	1	1.0	jmgo-kd11cn-1.0.10-beta5	image	-
 TvInput	rs20	org.lumen.tvinput	1	1.0	rs20-1.0.10-beta16	image	-
 TvInput	z9x	org.lumen.tvinput	108	1.0.8	z9x-1.1.0-beta19	image	-
 TvSettingsOverlay	*	org.lumen.overlay.tvsettings.hdr	62	6.2	x50-1.0.10-beta35	image	-

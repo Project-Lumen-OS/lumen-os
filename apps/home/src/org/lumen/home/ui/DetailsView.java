@@ -85,7 +85,7 @@ public class DetailsView extends FrameLayout {
 
     /** {@code rating} and {@code where} are whole lines ("" = none), {@code watchLabel} the button (null = Смотреть). */
     public void open(String title, String meta, String body, String rating, String where, String watchLabel, Runnable watch) {
-        setBackgroundColor(Theme.alpha(Theme.SCRIM, Alpha.SCRIM_HOME_VEIL_PAINT));
+        setBackgroundColor(Theme.alpha(Theme.P.scrim, Alpha.SCRIM_HOME_VEIL_PAINT));
         Theme.text(mTitle, Text.HEADLINE, Theme.WHITE);
         mTitle.setMaxLines(2);
         mTitle.setEllipsize(TextUtils.TruncateAt.END);

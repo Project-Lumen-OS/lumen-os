@@ -265,7 +265,8 @@ public final class CoreApiTest {
     @Test void referenceIsCurrent() throws Exception {
         java.nio.file.Path gsi = java.nio.file.Paths.get(System.getProperty("lumen.root"));
         java.nio.file.Path ref = gsi.resolve("docs/architecture/LUMEN_CORE_API_REF.md"), fresh = gsi.resolve("build/gradle/lumen-core/LUMEN_CORE_API_REF.md");
-        String want = CoreApiReference.render(core.call(A, CoreProtocol.OP_CAPS, new HashMap<>()));
+        String want = CoreApiReference.render(core.call(A, CoreProtocol.OP_CAPS, new HashMap<>()),
+                java.nio.file.Files.readAllLines(gsi.resolve("apps/core/lumen-module-api/levels.tsv")));
         String have = java.nio.file.Files.exists(ref) ? java.nio.file.Files.readString(ref) : "";
         if (have.equals(want)) return;
         java.nio.file.Files.createDirectories(fresh.getParent());

@@ -14,7 +14,7 @@
 # sys.lumen.nui_fifo (not persistent, empty on every boot): "ready" from the script; init sets "down" while
 # lumen_nui_fifo is restarting or stopped. The Projector app sends IGmpf 148/152/114/115 only on "ready".
 #
-# Domain u:r:su:s0 exists only on userdebug/eng and is permissive there (like lumen_diag.rc). On a
+# Domain u:r:su:s0 exists only on userdebug/eng and is permissive there (like every root helper of these images). On a
 # user build the services fail to start, sys.lumen.nui_fifo stays empty and the app sends none of those
 # calls (eye protection then shows its mask but cannot give the vendor's light back).
 

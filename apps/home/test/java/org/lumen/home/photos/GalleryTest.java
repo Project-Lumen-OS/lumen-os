@@ -81,7 +81,7 @@ public final class GalleryTest {
 
     @Test
     void unsplashParse() {
-        String json = "[" + photo("a1", 6000, 4000, "{\"name\":\"Lake Bled, Slovenia\",\"city\":null}", "")
+        String json = "[" + photo("a1", 6000, 4000, "{\"name\":\"Lake Bled, Slovenia\",\"city\":null,\"position\":{\"latitude\":46.36,\"longitude\":14.09}}", "")
                 + "," + photo("p1", 6000, 4000, null, ",\"premium\":true")
                 + "," + photo("p2", 6000, 4000, null, ",\"plus\":true")
                 + "," + photo("tall", 4000, 6000, null, "")

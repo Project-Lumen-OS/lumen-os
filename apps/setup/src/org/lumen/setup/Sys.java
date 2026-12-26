@@ -6,21 +6,15 @@ import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.SystemProperties;
-import android.provider.Settings;
 
-/** Small system helpers: package presence, the setup flags, image props. */
+/** Small system helpers: package presence, image props. */
 public final class Sys {
-    public static final String PKG_HOME = "org.lumen.home";
-    public static final String PKG_TVLAUNCHER = "com.google.android.tvlauncher";
     public static final String PKG_GMS = "com.google.android.gms";
     public static final String PKG_SETUPWRAITH = "com.google.android.tungsten.setupwraith";
     public static final String PKG_TVSETTINGS = "com.android.tv.settings";
 
     public static final ComponentName SETUPWRAITH_MAIN =
             new ComponentName(PKG_SETUPWRAITH, "com.google.android.tungsten.setupwraith.MainActivity");
-
-    /** Settings.Secure key of the launcher mode (owned by LumenProjector LauncherSwitcher, C1/C2). */
-    public static final String KEY_LAUNCHER = "z9x_launcher";
 
     private Sys() {}
 
@@ -45,11 +39,6 @@ public final class Sys {
         }
     }
 
-    public static boolean setupFlagsComplete(Context c) {
-        return Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, 0) == 1
-                && Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.TV_USER_SETUP_COMPLETE, 0) == 1;
-    }
-
     public static String prop(String key, String def) {
         try {
             String v = SystemProperties.get(key, def);
@@ -65,23 +54,6 @@ public final class Sys {
                 || "userdebug".equals(android.os.Build.TYPE) || "eng".equals(android.os.Build.TYPE);
     }
 
-    /**
-     * Lumen OS version for the footer (image prop names stay ro.lumen.* in v1); the Lumen version prop when
-     * the old one is unset (an image that sets both gives the same value).
-     */
-    public static String osVersion() {
-        return prop("ro.lumen.version", prop("ro.lumen.version", "1.0"));
-    }
-
-    /** Which launchers can be chosen. Lumen Home first. */
-    public static boolean hasLumenHome(Context c) { return installed(c, PKG_HOME); }
-
-    public static boolean hasClassic(Context c) { return installed(c, PKG_TVLAUNCHER); }
-
-    /** The safe-finish / single-launcher default: Lumen Home if installed, else classic, else null. */
-    public static String defaultLauncher(Context c) {
-        if (hasLumenHome(c)) return SetupState.LAUNCHER_LUMEN;
-        if (hasClassic(c)) return SetupState.LAUNCHER_CLASSIC;
-        return null;
-    }
+    /** Lumen OS version for the footer. */
+    public static String osVersion() { return prop("ro.lumen.version", "1.0"); }
 }

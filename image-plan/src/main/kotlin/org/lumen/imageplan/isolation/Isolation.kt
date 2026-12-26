@@ -78,7 +78,7 @@ internal class Isolation(private val images: List<ModelImage>, private val sides
             val models = Models(Models.folders(root), read)
             val images = models.all.mapNotNull { model -> models.plan(model)?.let { ModelImage(model, packages.filter { tree -> model.id in tree.models }, it) } }
             if (images.isEmpty()) throw IllegalArgumentException("no model has a plan")
-            val parts = AppParts(Checkout(root, listOf("apps", "devices", "vendors"), listOf("apps/sdk", "apps/third_party")), images)
+            val parts = AppParts(Checkout(root, listOf("apps", "devices", "vendors"), listOf("apps/sdk")), images)
             return Isolation(images, listOf(parts, Sisters(parts, images), SystemParts(read, list, images), VendorParts(list, images), Packages(), BaseParts(read), Leftovers(packages)))
         }
     }

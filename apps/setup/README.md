@@ -12,7 +12,7 @@ projector. When it is done it turns itself off, and Lumen Home or the Android TV
 | `SetupFrame`, `ui/*` | what stands around the steps, and the views. They decide nothing |
 | `net/NetMon`, `net/WifiAttempt`, `net/WifiUtil`, `net/ListState` | the networks: what is connected, one try to join, the list. The rules are plain Java |
 | `Bridge` | the only way to the hardware: named calls to the projector app, which looks for the remote and drives autofocus and keystone |
-| `Finisher` | the end, step by step. A power cut in the middle is made good at the next start |
+| `Finisher` | the end, step by step: the home screen, then the flags that the setup is over, both read back. While one of them is missing the wizard stays on and asks: once more, or on without it. A power cut in the middle is made good at the next start, by the projector app when HOME leads elsewhere already (`FirstSetupRescue`) |
 
 The setup asks the projector app for everything that moves or shines, so no limit and no motor rule is here.
 

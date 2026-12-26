@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.suite
 
-import java.io.File
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.FileCollection
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
+import org.gradle.api.provider.Property
 import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
@@ -22,6 +24,12 @@ import org.gradle.workers.WorkerExecutor
 @DisableCachingByDefault(because = "Each registration says for itself what may be reused")
 abstract class WorkerExec : JavaExec() {
     @get:Inject protected abstract val workers: WorkerExecutor
+    @get:Inject protected abstract val storage: FileSystemOperations
+
+    /** Deletes these places, for an action that must not ask the project. A link goes itself, and not what is behind it. */
+    fun clear(vararg places: Any) {
+        storage.delete { it.delete(*places) }
+    }
 
     @TaskAction
     override fun exec() {
@@ -37,13 +45,23 @@ abstract class WorkerExec : JavaExec() {
     }
 }
 
-/** The same for one JVM of a task that has another type. */
-fun WorkerExecutor.startJava(classpath: FileCollection, main: String, options: List<String>, arguments: List<Any>, place: File) =
-    noIsolation().submit(WorkerProcess::class.java) {
-        it.command.set(listOf("${System.getProperty("java.home")}/bin/java") + options + listOf("-cp", classpath.asPath, main) + arguments.map { word -> "$word" })
-        it.environment.set(System.getenv())
-        it.directory.set(place)
-    }
+/**
+ * Gives the [work] of a task to a worker of this process, as its last word in an action. Gradle waits for it behind the action and has the lock of the project back meanwhile, so tasks of one
+ * project that take long go at the same time. WorkQueue.await would keep that lock. For a task whose work needs the task itself, which no worker of another process could have.
+ */
+fun WorkerExecutor.handOver(work: () -> Unit) {
+    val id = "${UUID.randomUUID()}"
+    handed[id] = work
+    noIsolation().submit(HandedWork::class.java) { it.id.set(id) }
+}
+
+private val handed = ConcurrentHashMap<String, () -> Unit>()
+
+internal interface HandedId : WorkParameters { val id: Property<String> }
+
+internal abstract class HandedWork : WorkAction<HandedId> {
+    override fun execute() = checkNotNull(handed.remove(parameters.id.get())) { "BLOCKED: the work of a task is gone" }()
+}
 
 internal interface WorkerCommand : WorkParameters {
     val command: ListProperty<String>

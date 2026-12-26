@@ -193,8 +193,8 @@ class LensMemoryTest {
     }
 
     @Test fun theDefaultWaitCoversAQuickMove() {
-        assertThat(Router.LENS_WAIT_MS).isAtLeast(1_000L)
-        assertThat(Router.LENS_WAIT_MS).isLessThan(3_000L)          // HTWebRemote gives up on an HTTP command after 3 s
+        assertThat(LensPaths.WAIT_MS).isAtLeast(1_000L)
+        assertThat(LensPaths.WAIT_MS).isLessThan(3_000L)          // HTWebRemote gives up on an HTTP command after 3 s
     }
 
     @Test fun aMoveWithinTheWaitAnswers200() {
@@ -219,20 +219,20 @@ class LensMemoryTest {
     }
 
     @Test fun anIdInsideAPathIsOneSegment() {
-        val op = Router.Op("POST", "/v1/a/{id}/b", true, { true }, { _, _ -> Router.ok(obj()) })
+        val op = Router.Op("POST", "/v1/a/{id}/b", true, { true }, { _, _ -> Answers.ok(obj()) })
         assertThat(op.match("/v1/a/7/b")).isEqualTo("7")
         assertThat(op.match("/v1/a/7/8/b")).isNull()
         assertThat(op.match("/v1/a//b")).isNull()
         assertThat(op.match("/v1/a//7/b")).isNull()
-        assertThat(Router.Op("GET", "{id}/b", true, { true }, { _, _ -> Router.ok(obj()) }).match("7/b")).isEqualTo("7")
+        assertThat(Router.Op("GET", "{id}/b", true, { true }, { _, _ -> Answers.ok(obj()) }).match("7/b")).isEqualTo("7")
         assertThat(op.match("/v1/a/b")).isNull()
         assertThat(op.match("/v1/a/7/bc")).isNull()
         assertThat(op.match("/v2/a/7/b")).isNull()
-        val tail = Router.Op("GET", "/v1/s/{id}", true, { true }, { _, _ -> Router.ok(obj()) })
+        val tail = Router.Op("GET", "/v1/s/{id}", true, { true }, { _, _ -> Answers.ok(obj()) })
         assertThat(tail.match("/v1/s/a.b")).isEqualTo("a.b")
         assertThat(tail.match("/v1/s/a/b")).isEqualTo("a/b")
         assertThat(tail.match("/v1/s")).isNull()
-        val exact = Router.Op("GET", "/v1/info", false, { true }, { _, _ -> Router.ok(obj()) })
+        val exact = Router.Op("GET", "/v1/info", false, { true }, { _, _ -> Answers.ok(obj()) })
         assertThat(exact.match("/v1/info")).isEqualTo("")
         assertThat(exact.match("/v1/info2")).isNull()
     }
@@ -242,7 +242,7 @@ class LensMemoryTest {
     /** Whoever is told to stop while the lens moves gets no answer, and the lens goes on. */
     @Test fun aWaitThatIsInterruptedLeavesTheMoveRunning() {
         val release = CountDownLatch(1)
-        val moves = Router.LensMoves(p)
+        val moves = LensMoves(p)
         Thread.currentThread().interrupt()
         val answer = moves.step({ release.await(60, TimeUnit.SECONDS); Projector.Outcome.DONE }, 60_000)
         assertThat(Thread.interrupted()).isTrue()
@@ -253,7 +253,7 @@ class LensMemoryTest {
 
     @Test fun noMoveKeepsTheProcess() {
         var daemon = false
-        val caller = Thread { Router.LensMoves(p).step({ daemon = Thread.currentThread().isDaemon; Projector.Outcome.DONE }, 60_000) }
+        val caller = Thread { LensMoves(p).step({ daemon = Thread.currentThread().isDaemon; Projector.Outcome.DONE }, 60_000) }
         caller.apply { isDaemon = false; start(); join() }
         assertThat(daemon).isTrue()
     }
