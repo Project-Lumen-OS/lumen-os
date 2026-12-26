@@ -8,8 +8,8 @@ Everything here runs on a computer, without a projector and, but for the suites 
 | `./gradlew hostSuites` | the tests that are scripts, but for the long ones |
 | `./gradlew checkAll` | all of it, with the mutation tests, the long suites and the checks of image-plan that need inputs |
 
-On 14 cores `check` takes two minutes the first time and one minute when nothing has changed, `hostSuites` five, `hostTests` four,
-`simulations` ten. The mutation tests of the scripts take hours.
+On 12 cores `check` takes five minutes the first time, `hostSuites` three, `simulations` five, `hostTests` ten. After that each of them does again only what a change touches:
+half a minute for a word in a document, a few minutes for a class that many apps have. The mutation tests of the scripts take hours.
 
 What this computer lacks for a test is named at the end with the way to get it, and that test is left out. The container has
 everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, never into a source folder.
