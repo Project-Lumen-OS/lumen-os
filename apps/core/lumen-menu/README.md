@@ -1,0 +1,76 @@
+# lumen-menu: the projector menu
+
+The menu of every Lumen projector: the quick menu that the gear key opens, All settings behind it, the power menu, the light bar
+and the small strip of a picture setting. No class here knows a model. What a model has stands in its `menu.json`
+([docs/ADD_A_MODEL.md](../../../docs/ADD_A_MODEL.md)), and what its hardware does is behind one interface, `ProjectorFeatures`.
+
+`org.lumen.menu` is plain Java: values, rules and what the menu consists of. `org.lumen.projector.panel` and
+`org.lumen.projector.ui` are the Android side: pages, windows and drawing.
+
+## One change, from the key to the hardware
+
+    a row, a tile, a remote key, Lumen Core, the network API
+      -> FeatureStore.set        may it be changed now, is there a question first
+      -> ProjectorFeatures.set   the adapter of the family makes the vendor call
+         or ValueSource.set      the app keeps this feature itself
+      -> FeatureStore reads again and tells its listeners
+      -> MenuController shows the new MenuState on the rows and tiles
+
+After a change a row shows what was read, not what was pressed: a write that the vendor refuses leaves the old value on it.
+
+## Where is what
+
+| question | class |
+|---|---|
+| Which features are there, and what holds for a feature on every model? | `FeatureId`, with its `FeatureKind` and its `Trait`s |
+| What does this model have? | `MenuProfile`, its `menu.json` read strictly: with a mistake in it the menu stays empty |
+| Which page, group and tile has a feature? | `MenuSpec`, made from the profile |
+| Who holds the values? | `FeatureStore`, one per process, `now()` is a `MenuState`. `AppStore` makes it on Android |
+| Who talks to the hardware? | the `ProjectorFeatures` of the family, in `vendors/<maker>/hal/<interface>`. Nothing in this module makes a vendor call |
+| Who keeps a feature that is no vendor call? | a `ValueSource`: `ModuleScreens` (settings of Android and of the shared modules), `CustomPictures`, `InputPictures`, `HomeRows`, and what a part of the app adds with `AppStore.add` |
+| Who refuses, asks or hides? | the family, with the rules of the stock that are the same everywhere: `PictureSettingsRule`, `SignalRule`, `IrisRule` |
+| Who builds the pages? | `MenuPages` from the `MenuSpec`, `OwnPages` for those with rows of their own (inputs, HDMI, Bluetooth, sound output, sleep timer) |
+| Who makes a row and gives it its value? | `RowBinder`. `RowForm` says what kind of row it is, `RowLook` what it shows, `ValueText` has the words |
+| Who decides what a key does? | `MenuWindow` while the menu is open. `GearPress`, `PowerPress`, `LightKeys`, `KeyEntry` and `ProKeyRule` are the rules of single keys |
+| Who opens the menu from outside? | `MenuRequest` names the places, `MenuController.show` opens one, `KeyPlaces` has the buttons of the remote |
+| Who draws? | `MenuView` with `QuickCardView`, `PopupCard` and `AllSettingsView`; `MenuRowFrame` one row, `CardTile` one tile. `MenuLayout` has the measures, `MenuStyle` the colours |
+| Which window is it in? | a `PanelHost`: overlay windows (`OverlayPanelHost`), or the one activity of an app that adds none |
+
+`MenuController` ties these together and is what the app calls. Without a screen the same store answers through `MenuRemote`, for
+Lumen Core and the network API.
+
+## What the user arranges
+
+- The quick menu: `QuickCard` shows it, `QuickEditMode` and `QuickEditSheet` are the editor behind the pencil. The rules are in
+  `org.lumen.menu.quick`: `QuickCatalog` (what can be put in), `QuickEditor` (one step), `QuickPacker` (how it is laid out),
+  `QuickLayoutJson` (how it is stored, and repaired when a row is gone).
+- All settings: `AllSettingsOrder` with `FullLayout`, the editor is `FullEditPages`.
+- "Picture on every input": `InputCopy` decides what goes to which input, `PicturePass` reads and writes it one call after the
+  other, `CopiedPictures` is what is remembered.
+
+## Rows of Store modules
+
+A module names a page and the rows it wants to stand beside. `Beside` finds the place, `GuestRows` puts the rows there and lets them
+go with the menu, and `AddOnRows` offers them to the quick menu and the remote keys.
+
+## What is stored
+
+| where | what |
+|---|---|
+| `Settings.Secure` `lumen_quick_menu`, `lumen_full_menu` | the user's order, per Android user |
+| `Settings.System` `customize_data_key` | the names of the user's picture modes, as the stock keeps them |
+| preferences `lumen_panel` | the last tile, the last eye protection mode |
+| preferences `lumen_menu_look`, `lumen_gear_key`, `lumen_power_key` | side and size of the menu, the short press of the two keys |
+| preferences `lumen_input_pictures` | the copies between the inputs |
+
+Users have these: a name stays as it is. A feature that got another id is in `FormerIds`, so a stored menu and a client of the API
+still find it.
+
+## A new row
+
+1. An id in `FeatureId`, its page in `MenuSpec`, its texts in all 18 languages under `res`, its label in `MenuLabels`.
+2. The model's `menu.json` names it.
+3. The adapter reads it into the `MenuState` and writes it in `set`. A feature without a vendor call goes into a `ValueSource`.
+4. `./gradlew :lumen-menu:check`. It writes the menu of every model as text; compare it with `test/snapshots` and copy what you meant.
+
+The icons are generated: `python3 tools/qpd_icons.py` in this folder.
