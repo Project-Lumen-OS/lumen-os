@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""ota_conf.py: the OTA data of a device, devices/<codename>/ota.conf, and what every tool of release/ota
+"""ota_conf.py: the OTA data of a device, the table [ota] of its model.toml, and what every tool of release/ota
 shares (tools/release/README.md). As a program:
 
-  ota_conf.py [--root DIR] CODENAME            print the parsed ota.conf, the channels (open or closed) and the
+  ota_conf.py [--root DIR] CODENAME            print the table, the channels (open or closed) and the
                                                keys folder
   ota_conf.py [--root DIR] CODENAME KEY        one value
   ota_conf.py version-code VERSION             the version code of x.y.z, x.y.z-betaN or x.y.z-rcN
   ota_conf.py tool NAME                        the path of a program, as every tool of release/ota finds it
 
-Format: data only, never sourced. One key=value per line, '#' starts a comment line, empty lines allowed; a key
-appears at most once, unknown keys are an error; a list is space-separated. Keys (all required unless marked):
+The table is read through its families (tools/devices/layered.py), and is named devices/<codename>/ota.conf here, like a file of its own. An unknown key
+is an error, a list is space-separated. Keys (all required unless marked):
   wire_id            the device id in OTA metadata and manifests: pre-device=, "device"; equal to the registry's
                      installer_id, and to its ota_wire_id once ota_engine is update_engine
   super_group        NAME=SIZE: system's super group without slot suffix and its maximum size in bytes (lpdump)
@@ -27,21 +27,21 @@ appears at most once, unknown keys are an error; a list is space-separated. Keys
                      --model CODENAME IMAGE --dump DUMP_EROFS (exit 0 = it may go out). Without one no package is made
   stage_channel      optional: a channel that may also list the packages of another channel of this device
                      (staged rollout: test units first; the device itself only checks its own channel)
-The channels themselves are the registry's 'channel' list (devices/<codename>/device.conf); each starts with
+The channels themselves are the registry's 'channel' list ([device]); each starts with
 wire_id followed by '-', none is a Z9X channel. The private OTA key lies in <keys_dir>/ota of the registry on the signing
 computer, and no tool here reads it; its certificate is devices/<codename>/certs/ota.x509.pem.
 
 Public channels: every channel except stage_channel stays closed until devices/<codename>/install/OTA_RESULTS.tsv
-records the device tests of PUBLIC_TESTS as passed (OTA_CLIENT.md, section 6 and R2). The stage channel is always
-open. Format of that file: '#' starts a comment line, empty lines allowed; each row is 5 tab-separated fields:
-  test     T1..T9 (OTA_CLIENT.md, section 6)
+records the tests on a projector of PUBLIC_TESTS as passed: T7, an update from one version to the next over the air. The
+stage channel is always open. Format of that file: '#' starts a comment line, empty lines allowed; each row is 5 tab-separated fields:
+  test     T1..T9, only those of PUBLIC_TESTS decide
   result   pass or fail
   date     YYYY-MM-DD
   build    the ro.lumen.build_id the test ran on
   note     free text without tabs (may be empty)
 Rows are only appended. The last row of a test decides, so a later fail closes the channels again.
 
-Version code (decision O1, 2026-11-04): x*1000000 + y*10000 + z*100 + n, y and z below 100, n = the beta
+Version code (docs/RELEASE.md): x*1000000 + y*10000 + z*100 + n, y and z below 100, n = the beta
 number (1..49), 50 + the rc number (rc1..rc48) or 99 for the final release: 1.0.8-beta1 = 1000801,
 1.0.8-rc1 = 1000851, 1.0.8 = 1000899.
 """
@@ -71,8 +71,8 @@ KEYS = ("wire_id", "super_group", "vabc", "sig_size", "manifest_tag", "package_t
 OPTIONAL = ("scanner", "stage_channel", "last_copy")
 LISTS = ("ab_ota_partitions", "last_copy")
 # never in ab_ota_partitions: the AVB root (an update never writes vbmeta) and the dynamic partitions (in super, not
-# copied as static ones). mboot is the model's data in vendors/xgimi/modules/lumen-fwcopy (2026-11-15: the XGIMI set is
-# copied like XGIMI's own update; the HB keeps it out by decision O3), checked by device() through fwset.py
+# copied as static ones). mboot is the model's data in vendors/xgimi/modules/lumen-fwcopy (the XGIMI set is
+# copied like XGIMI's own update, and the HB keeps it out), checked by device() through fwset.py
 NEVER_STATIC = ("vbmeta", "system", "vendor", "product", "system_ext", "odm", "vendor_dlkm", "odm_dlkm",
                 "system_dlkm", "super", "userdata", "metadata", "misc")
 # the channels of the Z9X, today's (release/ota/make_manifest.py CHANNELS) and former ones: never a channel of another device
@@ -84,9 +84,8 @@ DPI_ON = ("virtual_ab=true\nvirtual_ab_compression=true\nvirtual_ab_compression_
           "super_partition_groups={g}\n{g}_size={size}\n{g}_partition_list=system\n")
 
 
-# the device tests that must pass before any channel other than stage_channel takes a manifest: T7 a real OTA a to b.
-# Until 2026-11-04 also T5 (the MBOOT fallback drill, R2) and T6 (the rollback drills, R1); the user dropped those
-# drills on 2026-11-04 ("Собери уже релиз ... и выложи", after the real OTAs beta3 -> beta4 -> beta5 on the HB).
+# the tests on a projector that must pass before any channel other than stage_channel takes a manifest: T7, a real update
+# from one version to the next over the air
 PUBLIC_TESTS = ("T7",)
 RESULTS = "install/OTA_RESULTS.tsv"
 
@@ -103,7 +102,7 @@ def temp_dir(prefix="lumen-ota-"):
 
 
 def version_code(v):
-    """The version code of a version string (O1), or OtaError."""
+    """The version code of a version string, or OtaError."""
     m = VERSION_RE.fullmatch(v or "")
     if not m:
         raise OtaError("version %r: expected x.y.z, x.y.z-betaN or x.y.z-rcN (y, z below 100)" % v)
@@ -201,7 +200,7 @@ def device(root, codename, publish=False):
     if d is None:
         raise OtaError("unknown device %r (devices.py list)" % codename)
     if d.get("ota_conf") != "yes" and d["ota_engine"] == "update_engine":
-        raise OtaError("%s: no ota_conf=yes in its device.conf: its updates are made without --device (the Z9X "
+        raise OtaError("%s: no ota_conf = 'yes' in its model.toml: its updates are made without --device (the Z9X "
                        "rules of %s), never from an ota.conf" % (d["name"], FOLDER))
     if d["ota_engine"] not in ("update_engine", "none"):
         raise OtaError("%s: ota_engine %s, these tools are for update_engine only" % (d["name"], d["ota_engine"]))
@@ -223,7 +222,7 @@ def device(root, codename, publish=False):
         raise OtaError("%s: wire_id %s is not the installer_id %s" % (rel, c["wire_id"], d["installer_id"]))
     if d["ota_engine"] == "none":
         if publish:
-            raise OtaError("%s: the registry says ota_engine=none (devices/%s/device.conf is switched last): "
+            raise OtaError("%s: the registry says ota_engine=none in devices/%s/model.toml: "
                            "nothing is published" % (d["name"], codename))
     elif d["ota_wire_id"] != c["wire_id"]:
         raise OtaError("%s: wire_id %s, the registry's ota_wire_id is %s" % (rel, c["wire_id"], d["ota_wire_id"]))
@@ -454,7 +453,7 @@ def check_image(dev, img, dump=None, scan=True):
     source of a delta that is a published release, see published()), then
     ro.lumen.ota.device = wire_id, ro.lumen.ota.gate=1, ro.product.ab_ota_partitions = ota.conf (a published source
     may also list ota.conf's last copy after it), the manifest URL on the manifest tag and a registry channel, a
-    version with its O1 code. -> (props, channel)."""
+    version with its version code. -> (props, channel)."""
     c, root = dev["ota"], dev["root"]
     if not os.path.isfile(img):
         raise OtaError("no %s" % img)

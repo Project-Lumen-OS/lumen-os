@@ -13,7 +13,7 @@ create" only after this prints OK). Fails closed (exit 1) on:
     read with dump.erofs (read only; works on a case-insensitive file system) and hashed against
     image-plan/policy/device_files.tsv, plus the places there that no image has and those that must be 0-byte
     placeholders -- the same list as image_policy.py;
-  * anything of the Google edition (decision 2026-10-09: only "Lumen OS без Google" is ever
+  * anything of the Google edition (only "Lumen OS без Google" is ever
     published): an image must be the no-Google edition by its name (-nogms-) AND its
     product build.prop (ro.lumen.gms=0, ro.lumen.ota.manifest_url = the channel tag z9x's update-public-nogms.json,
     never releases/latest), carry no file
@@ -184,7 +184,7 @@ def image_edition(img, dump, errs):
                     "says the other")
         ok = False
     if not (by_name or by_prop):
-        errs.append(f"{n}: the Google edition is never published (decision 2026-10-09): only "
+        errs.append(f"{n}: the Google edition is never published: only "
                     "lumen-os-<ver>-nogms-system.img (the public no-Google image)")
         ok = False
     url = p.get("ro.lumen.ota.manifest_url", "")

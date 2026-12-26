@@ -1,8 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # ota_tools_test.sh: host test of release/ota (make_ota, check_payload, make_manifest, verify_manifest,
-# make_otacerts, ota_conf) and of the separation from the Z9X tools (the design notes,
-# step S6):
+# make_otacerts, ota_conf) and of the separation from the rules of the Z9X:
 #
 #   bash tools/devices/test/ota_tools_test.sh                 every case, a stub delta_generator
 #   DELTA_GENERATOR=$(python3 -B release/ota/ota_conf.py tool delta_generator) bash tools/devices/test/ota_tools_test.sh
@@ -369,7 +368,7 @@ if want conf_; then
   expect 0 "ota_conf reads the real devices/$DEV/ota.conf" py "$OTA/ota_conf.py" $DEV
   has "$OUT" "vabc=no" "the real ota.conf says vabc=no (legacy snapshots, as the vendor declares)"
   has "$OUT" "ab_ota_partitions=armfw boot bootdata dtbo optee tvconfig tvservice vbmeta_system" \
-    "the O3 list (no mboot, no vbmeta) without the last copy"
+    "the list of the HB (no mboot, no vbmeta) without the last copy"
   has "$OUT" "last_copy=xgimiconfig" "the last copy: the vendor's read-write xgimiconfig, copied by the updater"
   for vc in 1.0.8-beta1:1000801 1.0.8-rc1:1000851 1.0.8:1000899 1.0.10-beta49:1001049 2.3.4-rc48:2030498; do
     r=$(py "$OTA/ota_conf.py" version-code "${vc%%:*}" 2>&1)
@@ -532,7 +531,7 @@ assert m['requires']['blobs_set'] == ['hb-v61624-a'], m['requires']
 base = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb-1.0.8-beta1/'
 assert all(p['url'].startswith(base) and p['metadata_url'].startswith(base) for p in m['packages'])
 assert [p['type'] for p in m['packages']] == ['delta', 'full']
-" > "$OUT" 2>&1 && ok "the manifest: device hb, O1 code, v6.16.24 and v6.17.12 (the registry), blobs set, URLs on z9x-hb-1.0.8-beta1" || bad "manifest content"
+" > "$OUT" 2>&1 && ok "the manifest: device hb, its version code, v6.16.24 and v6.17.12 (the registry), blobs set, URLs on z9x-hb-1.0.8-beta1" || bad "manifest content"
   expect 0 "verify_manifest round trip (signature, schema, URLs)" vf --root "$FX" "$M/update-hb-nogms.json"
   expect 0 "verify_manifest round trip with --zips" vf --root "$FX" "$M/update-hb-nogms.json" --zips "$WORK/zips"
   mkdir -p "$WORK/tm"; sed 's/"test build"/"test buiLd"/' "$M/update-hb-nogms.json" > "$WORK/tm/update-hb-nogms.json"
@@ -563,11 +562,10 @@ assert [p['type'] for p in m['packages']] == ['delta', 'full']
 fi
 
 if want gate_; then
-  # the real tree's results file parses; since 2026-11-04 (T7 passed on the HB, owner: T5 / T6 dropped) it opens
-  # hb-nogms, and hb-test stays open
-  R=$WORK/gate_real; mktree "$R"; cp "$G/devices/$DEV/install/OTA_RESULTS.tsv" "$R/devices/$DEV/install/OTA_RESULTS.tsv"
-  expect 0 "ota_conf reads the tree's install/OTA_RESULTS.tsv" py "$OTA/ota_conf.py" --root "$R" $DEV
-  has "$OUT" "# channel hb-nogms: open" "ota_conf: hb-nogms open by the tree's results file (T7 passed)"
+  # the results file of the made-up tree has a pass of T7: it opens hb-nogms, and hb-test is open in any case
+  R=$WORK/gate_open; mktree "$R"
+  expect 0 "ota_conf reads install/OTA_RESULTS.tsv" py "$OTA/ota_conf.py" --root "$R" $DEV
+  has "$OUT" "# channel hb-nogms: open" "ota_conf: hb-nogms open by a pass of T7"
   has "$OUT" "# channel hb-test: open" "ota_conf: the stage channel hb-test open"
   # a tree whose results file has no T7 yet keeps hb-nogms closed and writes nothing for it
   R=$WORK/gate_closed; mktree "$R"; printf '# no runs yet\n' > "$R/devices/$DEV/install/OTA_RESULTS.tsv"

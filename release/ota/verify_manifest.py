@@ -18,7 +18,7 @@ META-INF/com/android/metadata. With --zips every package's lumen-edition (make_o
 (nogms for a channel ending in -nogms, and for the no-Google edition's beta channel public-beta, whose package URLs
 must be on the pre-release z9x-<version>, version x.y.z or x.y.z-betaN; a -betaN version only in public-beta).
 A --device model: certificate devices/<codename>/certs/ota.x509.pem; device = the ota.conf wire_id, channel = a
-registry channel of the device, the version code of the version (O1), every package and side-car URL https on the
+registry channel of the device, the version code of the version, every package and side-car URL https on the
 device's version tag (https://github.com/<repo>/releases/download/<package_tag>/), package names
 lumen-os-<wire id>-<version>-nogms-...; with --zips also the size and META-INF/com/android/metadata with
 pre-device=<wire id>, lumen-edition=nogms and lumen-device=<wire id>.

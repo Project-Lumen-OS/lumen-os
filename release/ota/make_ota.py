@@ -20,7 +20,7 @@ Payload (both): --partition_names=system --is_partial_update, major 2, minor 9 (
 PAYLOAD_MINOR_VERSION; a partial payload needs >= 7 even when full), the projector's super group with exactly system
 in it (libsnapshot's SnapshotMetadataUpdater resizes system_<target> to new_partition_info.size ONLY for a partition
 listed in a group of the payload; without the group a bigger system image does not fit the target partition and the
-install fails at verification, checked in Lineage 21 libsnapshot, 2026-10-08). --max_timestamp and
+install fails at verification, checked in Lineage 21 libsnapshot). --max_timestamp and
 --partition_timestamps=system:<ts> = the new build's ro.build.date.utc: a partial update must carry a version for every
 partition whose ro.<partition>.build.date.utc is set on the device, else update_engine fails with
 kDownloadManifestParseError (delta_performer.cc CheckTimestampError); an older version is refused as a downgrade, an
@@ -37,7 +37,7 @@ Z9X
 Dynamic partition info: virtual_ab=true, virtual_ab_compression=true, method lz4 (kCowVersionManifest default = COW
 v2, what the Android 14 snapuserd in XGIMI's ramdisk reads); --super-group NAME=SIZE without slot suffix, size = the
 group's maximum size from lpdump. The signature size is 512 (RSA-4096 'ota' key); --xor adds VABC XOR ops to a delta.
-Proprietary-blob gate (review 2026-10-07, fails closed): every --new / --old image is extracted (fsck.erofs
+Proprietary-blob gate (fails closed): every --new / --old image is extracted (fsck.erofs
 --extract, read only) and scanned by the list of image-plan/policy (device_files.tsv: its digests over EVERY regular file, the empty places
 must be 0-byte placeholders, the never-public paths absent). An image that carries a MediaTek / XGIMI file is refused.
 Editions: a delta between images that differ in ro.lumen.variant, ro.lumen.gms or the file
@@ -54,7 +54,7 @@ contains -nogms- if and only if the edition is nogms (default name lumen-os-<ver
            -payload_metadata.bin side-car, the payload verified with devices/<codename>/certs/ota.x509.pem
 Every image (--new and --old) first passes the device's public-image check on the build host too
 (ota_conf.check_image: the scanner of ota.conf, then ro.lumen.ota.device = wire_id, ro.lumen.ota.gate=1,
-ro.product.ab_ota_partitions = ota.conf, the manifest URL on the manifest tag, ro.lumen.version with its O1 version
+ro.product.ab_ota_partitions = ota.conf, the manifest URL on the manifest tag, ro.lumen.version with its version
 code); --old-published SHA256SUMS accepts an --old this tree's scanner refuses when that release's signed list holds
 it. Only the public no-Google edition exists for these devices: no private variant, no Google edition. A delta needs
 both images on the same channel; the version must be newer than --old's version code. The timestamp is the new

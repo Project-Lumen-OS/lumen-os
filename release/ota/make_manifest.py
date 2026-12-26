@@ -41,14 +41,14 @@ ota_conf.version_code, so a unit on a beta is offered the next beta and the fina
 A --device model: the registry must say ota_engine=update_engine and list the channel. The whole file is checked again by
 verify_manifest.check (round trip). The manifest goes on the fixed pre-release tag of ota.conf (manifest_tag;
 publish.sh and stable.py put it there), never on releases/latest. --image passes the device's public-image check here (ota_conf.check_image) and gives the
-defaults: --version (ro.lumen.version), --version-code (ro.lumen.version_code, which must be the O1 code of the
+defaults: --version (ro.lumen.version), --version-code (ro.lumen.version_code, which must be the code of the
 version), --build-id (ro.lumen.build_id), --build-utc (ro.build.date.utc); given values must equal the image's. Every
 package's payload installs exactly --image (new_partition_info SHA-256), updates exactly system with the dynamic
 partition metadata of ota.conf, and its zip says pre-device=<wire id>, lumen-edition=nogms, lumen-device=<wire id>.
 Channel: the image's own channel (basename of ro.lumen.ota.manifest_url), or the ota.conf stage_channel. A channel
 other than stage_channel is public: it is refused until devices/<codename>/install/OTA_RESULTS.tsv records T7 as
 passed (ota_conf.channel_open). requires: vendor_incremental (default: the registry's vendor_firmware),
-min_version_code (default 1000000: the first code of the O1 formula), blobs_set (the set= lines of the image's
+min_version_code (default 1000000: the first code of the formula), blobs_set (the set= lines of the image's
 /system/etc/lumen/blobs_allow.txt). Package URLs: https://github.com/<repo>/releases/download/<package_tag>/<name>.
 """
 import argparse
