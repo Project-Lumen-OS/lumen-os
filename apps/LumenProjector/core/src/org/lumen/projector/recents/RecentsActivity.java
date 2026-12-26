@@ -38,8 +38,8 @@ import java.util.List;
  *
  * <b>Process</b>: the persistent projector app, so no process start: first frame target &lt; 300 ms
  * after the long-press threshold (log {@code open type=5 tasks=N firstFrameMs=...}). The views and
- * drawables are released in onDestroy; only the thumbnail LruCache (&lt;= 2 MB) stays (
- * projector PSS &lt;= v6.5 + 5 MB after Recents was opened and closed).
+ * drawables are released in onDestroy; only the thumbnail LruCache (&lt;= 2 MB)
+ * stays.
  *
  * <b>Behaviour</b>: initial focus on the second card when the first is the app just left (still
  * visible under this translucent activity), so "long-press HOME, OK" flips back like Alt-Tab; from the

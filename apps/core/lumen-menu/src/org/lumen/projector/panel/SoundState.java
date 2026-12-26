@@ -6,10 +6,9 @@ package org.lumen.projector.panel;
  *
  * Stock (settings SoundHelper.getDtsModeV5 over GmAudioManager.getSoundProcessTypeFusion): 43 on reads as 100 (the
  * old DTS switch, no row of the list), 26 == 5 is DTS Virtual:X, every other process is Harman Kardon; the row
- * shows what is STORED, whether or not it plays yet. Lumen showed DTS only once the output path was reported (59) and
- * Harman otherwise. On the maintainer's trial (no audio at all, so never reported) he chose DTS: the row went back to
- * "Harman Kardon" while the equalizer said "Off (DTS)", and choosing Harman Kardon was no change of the row, so
- * nothing was sent and he could not get out. Now the row follows stock: DTS stays DTS, Harman is a real choice, and a
+ * shows what is STORED, whether or not it plays yet. A row that waited for the output path (59) would say
+ * "Harman Kardon" beside an equalizer that says "Off (DTS)" as long as nothing plays, and choosing Harman Kardon would
+ * be no change of the row: nothing would be sent, and there would be no way out of DTS. So DTS stays DTS, Harman is a real choice, and a
  * hint line says when DTS is stored but not running (output not reported yet, or not the speaker).
  *
  * Lumen keeps one difference on purpose: a process that is neither 2 nor 5 (or 43 on, or a failed read) shows no
@@ -60,8 +59,8 @@ public final class SoundState {
     /**
      * A read-back keeps the equalizer rows as they are: the same sound mode is shown and the user is changing it (a
      * band being adjusted, or a preset step waiting for its commit). Otherwise the read would put the saved preset
-     * back before the step is committed, and the commit would then send the old preset (the maintainer's "blinks and
-     * cannot be changed"); the shared choice rows keep a step the same way (RowBinder.showSteps).
+     * back before the step is committed, and the commit would then send the old preset: the row
+     * would blink and not change. The shared choice rows keep a step the same way (RowBinder.showSteps).
      */
     static boolean eqKeepRows(int mode, int shownMode, boolean bandsBusy, boolean presetPending) {
         return mode == shownMode && (bandsBusy || presetPending);

@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Packages that "Close" in Recent apps never force-stops (speed spec 7, computed live): Lumen apps
+ * Packages that "Close" in Recent apps never force-stops (computed live): Lumen apps
  * (org.lumen.*), the current HOME, the default keyboard, enabled accessibility services, notification
  * listeners, the screensaver, the speech services, the owner of an active VPN (ByeDPI) and any app with a
  * running VpnService, persistent apps, and the Google platform pieces (GMS, GSF, Play Store, Chromecast

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Smart unloading (speed spec 7): RAM is freed only where the user's intent is clear; otherwise the
+ * Smart unloading: RAM is freed only where the user's intent is clear; otherwise the
  * kernel (zram) and the tuned lmkd do the work. No periodic killer.
  *
  * <ul>
