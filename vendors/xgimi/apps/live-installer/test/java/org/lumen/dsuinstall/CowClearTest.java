@@ -113,12 +113,17 @@ final class CowClearTest {
         assertWithMessage("cleared " + p.lp.cleared).that(p.lp.cleared.isEmpty() && p.lp.freeBytesKept == p.lp.freeBytesBefore).isTrue();
     }
 
-    /** an update being prepared (initiated) keeps the refusal */
+    /** an update was begun since (initiated): Android ends it and clears them, and so does the install */
     @Test
-    void aPreparedUpdateKeepsThem() throws Exception {
+    void aBegunUpdateClearsThem() throws Exception {
         Scenario s = stale();
         s.put("/metadata/ota/state", Updates.b(0x08, UpdateState.INITIATED));
-        keepsRefusal(s, "update state is initiated, not none");
+        Plan p = plan(s);
+        assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
+        assertThat(p.lp.cleared).containsExactly("system_a-cow", "vendor_a-cow");
+        assertThat(p.ending).containsExactly("/metadata/ota/state");
+        s.put("/metadata/ota/snapshots/odm_a", new byte[1]);
+        keepsRefusal(s, "has a snapshot of odm_a, which is not of slot b");
     }
 
     /** state cancelled or undecodable keeps the refusal */

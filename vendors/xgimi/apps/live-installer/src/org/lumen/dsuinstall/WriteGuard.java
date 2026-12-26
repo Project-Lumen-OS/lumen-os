@@ -18,7 +18,8 @@ import org.lumen.privacy.Choice;
  * _gapps over exactly their planned extents in free space (the space of stale COW partitions the plan clears counts
  * as free), vbmeta_s only after slot t read back active (the image's updates go to the stock slot); the boot HAL
  * may mark only slot t unbootable; the only
- * device-mapper device of stock that may be unmapped is a stale COW partition the plan clears (allowUnmap).
+ * device-mapper device of stock that may be unmapped is a stale COW partition the plan clears (allowUnmap); in /metadata/ota
+ * only the files of an update that was begun for slot t and never applied (allowEnding).
  * Anything of the stock slot s, boot / vendor / recovery / mboot / GPT / uenv / calibration / project_id: refused.
  */
 final class WriteGuard {
@@ -120,6 +121,13 @@ final class WriteGuard {
             }
         }
         if (why != null) throw new Engine.Failure("guard", "refused to unmap " + why, true);
+    }
+
+    /** /metadata/ota: only the files that end the begun update of this plan ({@link Plan#ending}), of slot t and before the switch */
+    void allowEnding(String path) throws Engine.Failure {
+        String why = switched ? "the switch is done" : p.update == null || !p.update.begun() || !p.ending.contains(path) ? "is not of an update that this plan ends"
+                : !Snapshots.endable(path) ? "is no file of an update" : path.startsWith(Snapshots.SNAPSHOTS) && !path.endsWith(p.t) ? "is not of slot " + p.t.substring(1) : null;
+        if (why != null) throw new Engine.Failure("guard", "refused to end " + path + ": " + why, !switched);
     }
 
     /**

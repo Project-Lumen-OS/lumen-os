@@ -247,6 +247,7 @@ final class UpdateTest {
         assertWithMessage("plan").that(failing(p)).isNull();
         assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Check.WARN);
         assertThat(line(p, "ota").text).contains("initiated");
+        assertWithMessage("what the install ends").that(p.ending).containsExactly("/metadata/ota/state");
     }
 
     /** a state file that cannot be decoded warns and plans (judged by the boot indicator and the snapshots) */

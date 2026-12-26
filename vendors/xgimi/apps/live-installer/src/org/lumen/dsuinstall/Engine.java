@@ -9,6 +9,7 @@ import org.lumen.fwcopy.FwPlan;
 import org.lumen.fwcopy.FwResult;
 import org.lumen.fwcopy.Mode;
 import org.lumen.privacy.Choice;
+import org.lumen.snapshot.UpdateState;
 
 /**
  * Install Lumen OS from a DSU try into the INACTIVE A/B slot, without a computer. Lumen runs as the DSU on top of
@@ -19,6 +20,7 @@ import org.lumen.privacy.Choice;
  * all on the target slot t, each read back:
  * <ol>
  * <li>slot t is marked unbootable through the boot HAL (a half-written t is never tried by MBOOT),</li>
+ * <li>an update of the stock that was begun for slot t and never applied is ended, as Android does it before the next one,</li>
  * <li>backups of what is overwritten go to the DSU's own /data (for a retry; they are lost with the wipe),</li>
  * <li>the XGIMI set (vendors/xgimi/modules/lumen-fwcopy: what XGIMI's own update writes into the other slot) is copied s -> t
  *     where it differs, unchanged, after the user allowed it (2026-11-15; each source read twice, read back),</li>
@@ -171,6 +173,7 @@ public final class Engine {
             // ---- slot t unbootable first: MBOOT never tries a half-written slot
             l.step("unbootable", ++n, total);
             closeNewSlot(w, p, misc);
+            endBegunUpdate(w, p);
 
             // ---- backups (DSU /data): for a retry after a failure; the wipe deletes them
             l.step("backup", ++n, total);
@@ -320,6 +323,27 @@ public final class Engine {
             }
             say("unmapped " + c + " (left by a finished XGIMI update; the stock table still names it and is not written)");
         }
+    }
+
+    /**
+     * An update of the stock that was begun for slot t and never applied ends here, before its space is written, the way libsnapshot cancels it
+     * when the next one begins (TryCancelUpdate, RemoveAllUpdateState). Left alone, its status files would name copies that the new table does
+     * not have, and the recovery, which maps every snapshot before it wipes the data, would refuse the wipe (HandleImminentDataWipe). When the install stops
+     * after this, the stock starts as before and begins its update anew.
+     */
+    private void endBegunUpdate(Writer w, Plan p) throws IOException, Failure {
+        for (String f : p.ending) {
+            w.g.allowEnding(f);
+            if (w.real) d.endUpdateFile(f);
+        }
+        if (p.ending.isEmpty()) return;
+        String what = "the XGIMI update that was begun for slot " + p.t.substring(1) + " (" + String.join(", ", p.ending) + ")";
+        if (!w.real) { say("WOULD: end " + what); return; }
+        d.sync();
+        Snapshots.Update now = Snapshots.read(d, p.vab.status(p.si));
+        String doubt = now.state != UpdateState.NONE ? "its state is still " + now.stateName() : Snapshots.doubt(d, now, p.t);
+        if (doubt != null) throw new Failure("leftover", what + " did not end: " + doubt, true);
+        say("ended " + what);
     }
 
     /** Slot t is marked unbootable through the boot HAL, judged by the A/B block read back; the stock slot stays as it was. */

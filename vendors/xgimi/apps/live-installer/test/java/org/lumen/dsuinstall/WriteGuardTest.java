@@ -341,6 +341,29 @@ final class WriteGuardTest {
         assertThat(early(() -> g.allowUnmap("system_a-cow"))).contains("is not a leftover this plan clears");
     }
 
+    /** of an update that was begun, only its own files, and only while the stock slot still starts */
+    @Test
+    void whatIsEnded() throws Exception {
+        Scenario begun = hb();
+        Updates.begin(begun, "_a", "_b");
+        on(begun);
+        String snapshots = "/metadata/ota/snapshots/", state = "/metadata/ota/state";
+        for (String own : new String[] {snapshots + "system_b", snapshots + "vendor_b", state}) g.allowEnding(own);
+        for (String other : new String[] {snapshots + "system_a", snapshots + "odm_b", "/metadata/ota/snapshot-boot", "/metadata/gsi/dsu/active"})
+            assertThat(early(() -> g.allowEnding(other))).isEqualTo("refused to end " + other + ": is not of an update that this plan ends");
+        // a plan that names what it must not
+        p.ending.addAll(Arrays.asList(snapshots + "system_a", "/metadata/ota/snapshot-boot"));
+        assertThat(early(() -> g.allowEnding(snapshots + "system_a"))).contains("is not of slot b");
+        assertThat(early(() -> g.allowEnding("/metadata/ota/snapshot-boot"))).contains("is no file of an update");
+        g.switched = true;
+        assertThat(assertThrows(Engine.Failure.class, () -> g.allowEnding(state)).stockSafe).isFalse();
+        g.switched = false;
+        p.update.state = org.lumen.snapshot.UpdateState.UNVERIFIED;
+        assertThat(early(() -> g.allowEnding(state))).contains("is not of an update that this plan ends");
+        p.update = null;
+        assertThat(early(() -> g.allowEnding(state))).contains("is not of an update that this plan ends");
+    }
+
     // ------------------------------------------------------------------------------------------------ the boot HAL and the writer
 
     @Test

@@ -35,6 +35,8 @@ final class Planner {
     private Lp.Metadata table;
     /** what a finished stock update left in the two tables of super, counted as free */
     private final Set<String> staleCow = new TreeSet<>(), staleOld = new TreeSet<>();
+    /** why the copies of an update in the old table of slot t stay taken, "" when none do */
+    private String oldTaken = "";
 
     Planner(Device d, Engine.Listener l, boolean probe) { this.d = d; this.l = l; this.probe = probe; }
 
@@ -195,7 +197,7 @@ final class Planner {
             }
             String why;
             try {
-                why = Snapshots.clearable(d, p.update, table, Lp.readSlot(p.head, p.si, true), p.s);
+                why = Snapshots.clearable(d, p.update, table, Lp.readSlot(p.head, p.si, true), p.s, p.t);
             } catch (Lp.LpException e) {
                 why = "the backup copy of the running table does not parse: " + e.getMessage();
             } catch (IOException e) {
@@ -207,14 +209,39 @@ final class Planner {
                 return false;
             }
             staleCow.addAll(names);
-            staleOld.addAll(Snapshots.staleOld(d, slotOrNull(p.head, p.ti, false), slotOrNull(p.head, p.ti, true)));
+            staleOld.addAll(oldCopies());
             add("leftover", Check.INFO, "an earlier XGIMI update left " + String.join(", ", names) + " (" + Bin.mib(cowBytes) + " MiB of super), finished and unused ("
                     + p.update + "): the install leaves them out of slot " + p.t.substring(1) + "'s new table and uses their space, as Android does when"
                     + " the next update starts; the stock table stays as it is"
                     + (staleOld.isEmpty() ? "" : "; slot " + p.t.substring(1) + "'s old table holds " + String.join(", ", staleOld) + " of an earlier update, its space counts as free too"));
-        } else add("leftover", Check.OK, "no leftovers of an earlier XGIMI update in the stock table");
+        } else if (!oldTable()) return false;
+        p.ending.addAll(Snapshots.ending(d, p.update));
         return true;
     }
+
+    /**
+     * An update of the stock for slot t that was begun and never applied, or was cancelled. Before its first byte Android gives its copies all
+     * the free space of super in the table of slot t (a G0148 on 6.17.12, the full update to 6.17.18: 1331 of 1331 MB), and they stay there until
+     * the next update makes that table anew. The running table names none of it. No update in use ({@link Snapshots#doubt}): this space is free, as it
+     * is for the next update, and what was begun is ended by the install ({@link Plan#ending}).
+     */
+    private boolean oldTable() throws IOException {
+        Set<String> old = oldCopies();
+        boolean begun = p.update.begun();
+        String doubt = begun || !old.isEmpty() ? Snapshots.doubt(d, p.update, p.t) : null;
+        if (doubt != null && begun) {
+            add("leftover", Check.FAIL, "an XGIMI update for slot " + p.t.substring(1) + " was begun (" + p.update + "), but it cannot be ended safely: " + doubt);
+            return false;
+        }
+        if (doubt != null) oldTaken = "; the space of " + String.join(", ", old) + " in slot " + p.t.substring(1) + "'s old table stays taken: " + doubt;
+        else staleOld.addAll(old);
+        if (staleOld.isEmpty()) add("leftover", Check.OK, "no leftovers of an earlier XGIMI update in the stock table");
+        else add("leftover", Check.INFO, "an XGIMI update for slot " + p.t.substring(1) + " that never started left " + String.join(", ", staleOld) + " in that slot's old table ("
+                + p.update + "): the install replaces that table and uses their space, as Android does when the next update starts");
+        return true;
+    }
+
+    private Set<String> oldCopies() { return Snapshots.staleOld(d, slotOrNull(p.head, p.ti, false), slotOrNull(p.head, p.ti, true)); }
 
     /** the running image: the dm device under / (DSU: system_gsi, maybe below a -verity device) */
     private boolean runningImage() throws IOException {
@@ -280,7 +307,8 @@ final class Planner {
             p.lp = Lp.planInactive(p.head, spec);
             Lp.Placement sy = p.lp.placed.get("system" + p.t);
             add("super", Check.OK, "room in super: " + Bin.mib(p.lp.freeBytesBefore) + " MiB free"
-                    + (p.lp.cleared.isEmpty() ? "" : " (" + Bin.mib(p.lp.freeBytesKept) + " MiB without the space of " + String.join(", ", p.lp.cleared) + ")")
+                    + (p.lp.cleared.isEmpty() && p.lp.ignoredOld.isEmpty() ? "" : " (" + Bin.mib(p.lp.freeBytesKept) + " MiB without the space of "
+                            + String.join(", ", p.lp.cleared.isEmpty() ? p.lp.ignoredOld : p.lp.cleared) + ")")
                     + ", Lumen OS takes " + Bin.mib(sy.bytes() + p.profile.blobsSize + gappsBytes)
                     + " MiB" + (gappsBytes > 0 ? " with Google services (" + Bin.mib(gappsBytes) + " MiB)" : "")
                     + (p.lp.reusedOld.isEmpty() ? "" : ", in the space of slot " + p.t.substring(1) + "'s old " + String.join(", ", p.lp.reusedOld)
@@ -291,7 +319,8 @@ final class Planner {
                     + Bin.mib(p.sourceBytes) + " MiB + " + Profile.BLOBS + " " + Bin.mib(p.profile.blobsSize) + " MiB"
                     + (gappsBytes > 0 ? " + Google services " + Bin.mib(gappsBytes) + " MiB" : "")
                     + (staleCow.isEmpty() ? "" : ", the space of " + String.join(", ", staleCow) + " counted as free")
-                    + (staleOld.isEmpty() ? "" : " and of slot " + p.t.substring(1) + "'s old " + String.join(", ", staleOld)));
+                    + (staleOld.isEmpty() ? "" : (staleCow.isEmpty() ? ", the space" : " and") + " of slot " + p.t.substring(1) + "'s old " + String.join(", ", staleOld)
+                            + (staleCow.isEmpty() ? " counted as free" : "")) + oldTaken);
             return false;
         }
         return true;

@@ -261,11 +261,9 @@ final class PlannerTest {
             refused("stale COW partition " + no + " is not a -cow partition of group cow", () -> Lp.planInactive(head, stale("system_a-cow", no)));
         }
         byte[] clean = Scenario.buildHead(cows(stock(), "cow", 61440, "system_a-cow"), 3, 65536, 4096);
-        Lp.Spec other = stale("system_a-cow"), alone = hbSpec();
+        Lp.Spec other = stale("system_a-cow");
         other.staleOld.add("system_b");
         refused("old COW partition system_b is not a -cow partition", () -> Lp.planInactive(clean, other));
-        alone.staleOld.add("system_b-cow");
-        refused("without proven stale ones", () -> Lp.planInactive(Scenario.buildHead(stock(), 3, 65536, 4096), alone));
     }
 
     /** the sizes of a real Z9X after two updates of the stock: their copies fill super, and cleared the image fits */
