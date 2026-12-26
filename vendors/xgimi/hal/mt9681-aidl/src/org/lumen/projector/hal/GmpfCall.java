@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * GmpfCall: the allow list (every transaction the app can produce) of LumenProjector (Gmpf.java), a top-level type since the HAL codes became HalCodes constants
- * (devices/g0111/hal/codes.tsv). Each code is a HalCodes constant; the rules of the packages (./gradlew :image-plan:appRules) prove that it is the stock method named here.
- */
 package org.lumen.projector.hal;
 
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.GmpfFirmware;
 
-/** Every transaction this app can produce (= research/allowed_lumenprojector.tsv). */
+/**
+ * The allow list: every call that this app can send to the vendor, whichever client asks. A member is the interface, the code by its name in {@link HalCodes}
+ * (devices/g0111/hal/codes.tsv), the stock's method, the arguments that it may carry (org.lumen.hal.ArgSpec) and the firmwares that have it, if not all do. The
+ * transport takes nothing else and refuses other arguments. ./gradlew :image-plan:appRules holds it to research/allowed_lumenprojector.tsv of the models, row by
+ * row, and to the code table of every firmware.
+ */
 public enum GmpfCall implements AidlTransport.Method {
     GET_INTERFACE_VERSION(null, HalCodes.META_GET_INTERFACE_VERSION, "getInterfaceVersion"),
     GET_INTERFACE_HASH(null, HalCodes.META_GET_INTERFACE_HASH, "getInterfaceHash"),
@@ -55,12 +56,12 @@ public enum GmpfCall implements AidlTransport.Method {
     GET_POWER_ON_MODE(GmpfIface.FACTORY, HalCodes.FM_GET_POWER_ON_MODE, "getPowerOnMode"),
     SAVE_POWER_ON_AK_FLAG(GmpfIface.FACTORY, HalCodes.FM_SAVE_POWER_ON_AK_FLAG, "savePowerOnAKFlag"),
     GET_POWER_ON_AK_FLAG(GmpfIface.FACTORY, HalCodes.FM_GET_POWER_ON_AK_FLAG, "getPowerOnAKFlag"),
-    // x50-hdmi: HDMI picture, sound path, EDID, range, eARC (HdmiHal), ALLM, game mode (core GameHal)
+    // HDMI picture, sound path, EDID, range, eARC (HdmiHal), ALLM, game mode (core GameHal)
     SWITCH_INPUT_SOURCE(GmpfIface.TV, HalCodes.TV_SWITCH_INPUT_SOURCE, "switchInputSource"),
     GET_CURRENT_INPUT_SOURCE(GmpfIface.TV, HalCodes.TV_GET_CURRENT_INPUT_SOURCE, "getCurrentInputSource"),
     GET_EDID_VERSION(GmpfIface.TV, HalCodes.TV_GET_EDID_VERSION, "getEdidVersion"),
     SET_EDID_VERSION(GmpfIface.TV, HalCodes.TV_SET_EDID_VERSION, "setEdidVersion"),
-    // x50-parity-core: the HDMI relink (lumen-hdmi HdmiRelink, Mt9681RelinkHost), read only
+    // the HDMI relink (lumen-hdmi HdmiRelink, Mt9681RelinkHost), read only
     GET_SIGNAL_STATUS(GmpfIface.TV, HalCodes.TV_GET_SIGNAL_STATUS, "getSignalStatus", "-"),
     SET_HDMI_RANGE(GmpfIface.TV, HalCodes.TV_SET_HDMI_RANGE, "setHdmiRange"),
     GET_HDMI_RANGE(GmpfIface.TV, HalCodes.TV_GET_HDMI_RANGE, "getHdmiRange"),
@@ -76,17 +77,17 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_GAME_MODE_STATE(GmpfIface.DISPLAY, HalCodes.DM_SET_GAME_MODE_STATE, "setGameModeState"),
     SET_GAME_MODE_TYPE(GmpfIface.DISPLAY, HalCodes.DM_SET_GAME_MODE_TYPE, "setGameModeType"),
     GET_GAME_MODE_PROP(GmpfIface.DISPLAY, HalCodes.DM_GET_GAME_MODE_PROP, "getGameModeProp"),
-    // t14 picture page (stock analysis) and the level-angle heartbeat of AngleMonitorDialog
+    // the picture page and the level-angle heartbeat of AngleMonitorDialog
     SET_DYNAMIC_BLACK_TYPE(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_TYPE, "setDynamicBlackType"),
     GET_DYNAMIC_BLACK_TYPE(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_TYPE, "getDynamicBlackType"),
-    // x50-1338-menu: the dynamic black page of XGIMI v1.3.38 (stock analysis): the level low 1 / high 3, the subtitle masks (region 0 top,
+    // the dynamic black page of XGIMI v1.3.38: the level low 1 / high 3, the subtitle masks (region 0 top,
     // 1 bottom, two points in 1920 x 1080: the typed array words N 2, then per point 1, size 12, x, y) and their reset
     SET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_LEVEL, "setDynamicBlackLevel", "1|3", GmpfFirmware.DYNAMIC_BLACK_LEVEL),
     GET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_LEVEL, "getDynamicBlackLevel", "-", GmpfFirmware.DYNAMIC_BLACK_LEVEL),
     SET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_SUBTITLE_REGION, "setDynamicBlackSubtitleRegion", "0|1,2,1,12,0..1920,0..1080,1,12,0..1920,0..1080", GmpfFirmware.SUBTITLE_MASK),
     GET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_SUBTITLE_REGION, "getDynamicBlackSubtitleRegion", "0|1,2", GmpfFirmware.SUBTITLE_MASK),
     RESET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_RESET_DYNAMIC_BLACK_SUBTITLE_REGION, "resetDynamicBlackSubtitleRegion", "-", GmpfFirmware.SUBTITLE_MASK),
-    // x50-1338-menu2: the colour uniformity adjustment of the keystone page (ColorUniformity): mode 0 basic / 1 professional, cells in the 9 x 12 vendor grid, gains 0..1023 (the editor
+    // the colour uniformity adjustment of the keystone page (ColorUniformity): mode 0 basic / 1 professional, cells in the 9 x 12 vendor grid, gains 0..1023 (the editor
     // keeps them within the vendor's range), reset scope 0 = the current mode; the grid write is the stock fallback of
     // a failed cell write (108 typed gains, its range is the editor's clamp)
     GET_USER_COLOR_UNIFORMITY_INFO(GmpfIface.DISPLAY, HalCodes.DM_GET_USER_COLOR_UNIFORMITY_INFO, "getUserColorUniformityInfo", "-", GmpfFirmware.COLOR_UNIFORMITY),
@@ -117,16 +118,14 @@ public enum GmpfCall implements AidlTransport.Method {
     GET_TV_DYNAMIC_CONTRAST_ENABLE(GmpfIface.TV, HalCodes.TV_GET_TV_DYNAMIC_CONTRAST_ENABLE, "getTvDynamicContrastEnable"),
     TEMPORARY_SWITCH_TRIGGER(GmpfIface.MOTION, HalCodes.MD_TEMPORARY_SWITCH_TRIGGER, "temporarySwitchTrigger"),
     SET_MOTION_A_CAL_ENABLE(GmpfIface.MOTION, HalCodes.MD_SET_MOTION_A_CAL_ENABLE, "setMotionACalEnable"),
-    // t20 decision (2026-11-10): the whole stock keystone reset, the light source level, the zoom and lens shift
-    // screen. Every t20 call carries its argument range (org.lumen.hal.ArgSpec = the allow list's args column,
-    // HalCalls of the rules): the shared transport refuses any other argument before the transact. 11, 88 and 3 are
-    // BANNED rows, unbanned for this app only (devices/g0111/research/unbanned_lumenprojector.tsv).
+    // the whole stock keystone reset, the light source level, the zoom and lens shift screen. 11, 88 and 3 are banned for
+    // every other app and allowed here with these arguments only (devices/g0111/research/unbanned_lumenprojector.tsv)
     CORRECT_KEYSTONE(GmpfIface.DISPLAY, HalCodes.DM_CORRECT_KEYSTONE, "correctKeystone", "50"),
     ZOOM_CONTROL(GmpfIface.DISPLAY, HalCodes.DM_ZOOM_CONTROL, "zoomControl", "5,10;11,10;12,10;13,10;18,1"),
     // 18..21 the fine press of the shift page (the counted twin of 1..4, SHIFT_FINE_STEPS motor steps), 9 / 10 the
     // lens memory recall without autofocus (the hall aims of the vendor's own recall, NimbleOpt_Process)
     SET_TILT_SHIFT_MOVE(GmpfIface.FOCUS, HalCodes.PF_SET_TILT_SHIFT_MOVE, "setTiltShiftMove", "1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20"),
-    // x50-picture-stock: 11 only as the Boost step of stock BrightnessCell (setLedLevel(11) after setLensDispMode(1))
+    // 11 only as the Boost step of stock BrightnessCell (setLedLevel(11) after setLensDispMode(1))
     SET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DLP_LUMENS_LEVEL, "setDlpLumensLevel", "1..11"),
     GET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_LUMENS_LEVEL, "getDlpLumensLevel", "-"),
     // Dynamic laser (beta): the light at n/1000 (SysSettingLevel -1) or back at the user's
@@ -134,7 +133,7 @@ public enum GmpfCall implements AidlTransport.Method {
     // power kept, the current lumens mode (DM 5); UserLumensLvlCfg_st words (GmpfParcels.userLight)
     SET_USER_LUMENS_MODE_AND_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_USER_LUMENS_MODE_AND_LEVEL, "setUserLumensModeAndLevel", "0..31,1,80,1,52,-1,0..1000,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0;0..31,1,80,1,52,0..10,0,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0"),
     GET_LENS_DISP_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_LENS_DISP_MODE, "getLensDispMode", "-"),
-    // x50-picture-stock: the stock Boost (BrightnessCell.startBoostMode / exitBoostMode, support_brightness_boost 2:
+    // the stock Boost (BrightnessCell.startBoostMode / exitBoostMode, support_brightness_boost 2:
     // GmDisplayManager.setLensDispMode 1 / 0) and its IMAX refusal (GmDisplayManager.isImaxVideoPlaying = GmTvManager
     // 127), on the models whose stock has the Boost (StockLight)
     SET_LENS_DISP_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_LENS_DISP_MODE, "setLensDispMode", "0..1"),
@@ -142,7 +141,7 @@ public enum GmpfCall implements AidlTransport.Method {
     // the answer of stock SystemUI IMaxHelper.handleEvent to the vendor's TV event 18 IMAX_LOGO_ON /
     // IMAX_LOGO_OFF (GmDisplayManager.switchDisplayImax(true)); true only, the vendor closes IMAX itself
     SWITCH_DISPLAY_IMAX(GmpfIface.TV, HalCodes.TV_SWITCH_DISPLAY_IMAX, "switchDisplayImax", "1"),
-    // x50-picture-stock: the stock dynamic black level tuning (image_mode_vibrant_correct, VibrantCorrectDialog:
+    // the stock dynamic black level tuning (image_mode_vibrant_correct, VibrantCorrectDialog:
     // GmDisplayManager.get / setVibrantHDRXCoeff, -0.02..0.02 in steps of 1/2000)
     GET_VIBRANT_HDRX_COEFF(GmpfIface.DISPLAY, HalCodes.DM_GET_VIBRANT_HDRX_COEFF, "getVibrantHDRXCoeff", "-"),
     SET_VIBRANT_HDRX_COEFF(GmpfIface.DISPLAY, HalCodes.DM_SET_VIBRANT_HDRX_COEFF, "setVibrantHDRXCoeff", "d:-0.02..0.02"),
@@ -163,9 +162,8 @@ public enum GmpfCall implements AidlTransport.Method {
     /** the same flag on the RS30 Ultra v1.2.5 table (GmpfFirmware.SHIFT_PAGE_107) */
     GET_UITILT_SHIFT_SWITH_STATUS_V125(GmpfIface.FOCUS, HalCodes.PF_GET_UITILT_SHIFT_SWITH_STATUS_V125, "getUitiltShiftSwithStatus", "0..1", GmpfFirmware.SHIFT_PAGE_107),
     SET_PUSH_PULL_SCREEN_STATE(GmpfIface.SYSTEM, HalCodes.SM_SET_PUSH_PULL_SCREEN_STATE, "setPushPullScreenState", "0..1"),
-    // core-menu-x50game: the stock X50 game menu (xhplayer GameModeApi / OtherViewModel / FpsCell, core GameHal), each
-    // with its argument range; stock call sites in stock analysis Gated in
-    // core GameWrites: no setter before its getter answered in range this boot, every write read back.
+    // the stock X50 game menu (xhplayer GameModeApi / OtherViewModel / FpsCell, core GameHal), 
+    // gated in core GameWrites: no setter before its getter answered in range this boot, every write read back.
     SET_VRR_MODE_ENABLE(GmpfIface.TV, HalCodes.TV_SET_VRR_MODE_ENABLE, "setVRRModeEnable", "0..1,1..3"),
     GET_VRR_ENABLE_STATE(GmpfIface.TV, HalCodes.TV_GET_VRR_ENABLE_STATE, "getVRREnableState", "1..3"),
     SET_GAME_PICTURE_MODE(GmpfIface.TV, HalCodes.TV_SET_GAME_PICTURE_MODE, "setGamePictureMode", "0..4,1..3"),
@@ -178,7 +176,7 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_GAMING_SOUND_EFFECT_MODE(GmpfIface.AUDIO, HalCodes.AM_SET_GAMING_SOUND_EFFECT_MODE, "setGamingSoundEffectMode", "190..194"),
     GET_GAMING_SOUND_EFFECT_MODE(GmpfIface.AUDIO, HalCodes.AM_GET_GAMING_SOUND_EFFECT_MODE, "getGamingSoundEffectMode", "-"),
     GET_DISP_OUTPUT_FPS(GmpfIface.DISPLAY, HalCodes.DM_GET_DISP_OUTPUT_FPS, "getDispOutputFps", "-"),
-    // rs30-power: the light of the stock "Turn off screen" (com.xgimi.shutdown PowerUtils.shutScreen) and of the power key
+    // the light of the stock "Turn off screen" (com.xgimi.shutdown PowerUtils.shutScreen) and of the power key
     // that gives it back (services.jar kPPowerPress), LightHal through LightSequences; 66 only ever with true
     SET_SCREEN_ON_OFF_WITH_ACTION(GmpfIface.DISPLAY, HalCodes.DM_SET_SCREEN_ON_OFF_WITH_ACTION, "setScreenOnOffWithAction", "0,1;0..1,4"),
     SET_SCREEN_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_SET_SCREEN_ON_OFF, "setScreenOnOff", "0..1"),
@@ -210,7 +208,7 @@ public enum GmpfCall implements AidlTransport.Method {
     GET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_RAINBOW_REDUCTION_LEVEL, "getRainbowReductionLevel", "-", GmpfFirmware.RAINBOW_REDUCTION),
     SWITCH_DISP_COLOR_SPACE(GmpfIface.DISPLAY, HalCodes.DM_SWITCH_DISP_COLOR_SPACE, "switchDispColorSpace", "1..4;7"),
     GET_DISP_COLOR_SPACE(GmpfIface.DISPLAY, HalCodes.DM_GET_DISP_COLOR_SPACE, "getDispColorSpace", "0..3,0..41"),
-    // rs30-parity-picture: the X50 family's stock picture rows (ProPictureHal; stock analysis)
+    // the family's stock picture rows (ProPictureHal)
     SET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_DLP_LUMENS_MODE, "setDlpLumensMode", "0;16..17;24"),
     GET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_LUMENS_MODE, "getDlpLumensMode", "-"),
     // the Dolby Vision start of the stock system UI (part video-format, Mt9681VideoFormat)
@@ -231,7 +229,7 @@ public enum GmpfCall implements AidlTransport.Method {
     GET_ELDER_COLOR_TONE(GmpfIface.TV, HalCodes.TV_GET_ELDER_COLOR_TONE, "getElderColorTone", "-"),
     SET_ELDER_COLOR_LEVEL(GmpfIface.TV, HalCodes.TV_SET_ELDER_COLOR_LEVEL, "setElderColorLevel", "0..2"),
     GET_ELDER_COLOR_LEVEL(GmpfIface.TV, HalCodes.TV_GET_ELDER_COLOR_LEVEL, "getElderColorLevel", "-"),
-    // rs30-parity-picture2: the family's colour and screen pages (ColorHal) and the original frame's mutex reads
+    // the family's colour and screen pages (ColorHal) and the original frame's mutex reads
     SET_COLOR_TEMP_RED_GAIN(GmpfIface.TV, HalCodes.TV_SET_COLOR_TEMP_RED_GAIN, "setColorTempRedGain", "0,0..100"),
     GET_COLOR_TEMP_RED_GAIN(GmpfIface.TV, HalCodes.TV_GET_COLOR_TEMP_RED_GAIN, "getColorTempRedGain", "0"),
     SET_COLOR_TEMP_GREEN_GAIN(GmpfIface.TV, HalCodes.TV_SET_COLOR_TEMP_GREEN_GAIN, "setColorTempGreenGain", "0,0..100"),
@@ -274,11 +272,11 @@ public enum GmpfCall implements AidlTransport.Method {
     GET_CUSTOMIZED_3D_LUT(GmpfIface.TV, HalCodes.TV_GET_CUSTOMIZED_3D_LUT, "getCustomized3DLut", "-"),
     TRANSLATION_KST(GmpfIface.DISPLAY, HalCodes.DM_TRANSLATION_KST, "translationKst", "1..4,0..1"),
     PANTILT_ELECTRIC_MOVE(GmpfIface.SYSTEM, HalCodes.SM_PANTILT_ELECTRIC_MOVE, "pantiltElectricMove", "3..8,f:0"),
-    // x50-iris: the stock iris row (newsettings MiddleWareApi.setIrisRing / getIrisRingValue = GmDisplayManager
+    // the stock iris row (newsettings MiddleWareApi.setIrisRing / getIrisRingValue = GmDisplayManager
     // SetIrisLevel / GetIrisLevel = GmTvManager 199 / 200), the six stock values only
     SET_IRIS_LEVEL(GmpfIface.TV, HalCodes.TV_SET_IRIS_LEVEL, "SetIrisLevel", "0;20;30;35;40;50;55;70"),
     GET_IRIS_LEVEL(GmpfIface.TV, HalCodes.TV_GET_IRIS_LEVEL, "GetIrisLevel", "-"),
-    // quick-3d-x50: the stock 3D of the X50 family (newsettings PictureRepository.setImage3D / get3dModeToResult, the
+    // the stock 3D of the MT9681 family (newsettings PictureRepository.setImage3D / get3dModeToResult, the
     // same code on the X50 1.2.64, TITAN 1.2.99 and RS30 1.1.42 trees; ThreeDHal, Mt9681Stereo). Formats as the stock tree
     // nodes send them: 1 off, 2 side by side, 3 top and bottom, 4 frame packing; 3D to 2D only 2 and 3.
     ENABLE_3D(GmpfIface.DISPLAY, HalCodes.DM_ENABLE_3D, "enable3D", "1..4"),
@@ -289,10 +287,10 @@ public enum GmpfCall implements AidlTransport.Method {
     IS_3D_FORMAT_SUPPORTED(GmpfIface.DISPLAY, HalCodes.DM_IS_3D_FORMAT_SUPPORTED, "is3DFormatSupported", "0"),
     GET_OUTPUT_TIMING_INFO(GmpfIface.DISPLAY, HalCodes.DM_GET_OUTPUT_TIMING_INFO, "getOutputTimingInfo", "-"),
     GET_HDR_TYPE(GmpfIface.TV, HalCodes.TV_GET_HDR_TYPE, "getHdrType", "-"),
-    // x50-1338-menu: the signal panel's colour space line on XGIMI v1.3.38 (stock signal info OSD), HDMI 1..3
+    // the signal panel's colour space line on XGIMI v1.3.38 (stock signal info OSD), HDMI 1..3
     GET_HDMI_COLOR_SPACE_INFO(GmpfIface.TV, HalCodes.TV_GET_HDMI_COLOR_SPACE_INFO, "getHdmiColorSpaceInfo", "1..3", GmpfFirmware.HDMI_COLOR_SPACE),
     GET_HDMI_INFO(GmpfIface.TV, HalCodes.TV_GET_HDMI_INFO, "getHdmiInfo", "-"),
-    // rs30-parity-system: the stock sound page's strong effect (Harman Kardon / DTS Virtual:X) and volume balance (SoundHal)
+    // the stock sound page's strong effect (Harman Kardon / DTS Virtual:X) and volume balance (SoundHal)
     GET_DTS_EFFECTS_ENABLE(GmpfIface.AUDIO, HalCodes.AM_GET_DTS_EFFECTS_ENABLE, "getDtsEffectsEnable", "-"),
     SET_DTS_EFFECTS_ENABLE(GmpfIface.AUDIO, HalCodes.AM_SET_DTS_EFFECTS_ENABLE, "setDtsEffectsEnable", "0"),
     GET_SOUND_PROCESS_TYPE(GmpfIface.AUDIO, HalCodes.AM_GET_SOUND_PROCESS_TYPE, "getSoundProcessType", "-"),
@@ -301,11 +299,11 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_VOLUME_BALANCE_ENABLE(GmpfIface.AUDIO, HalCodes.AM_SET_VOLUME_BALANCE_ENABLE, "setVolumeBalanceEnable", "0..1"),
     GET_SYSTEM_TEMPERATURE(GmpfIface.TEMPERATURE, HalCodes.TM_GET_SYSTEM_TEMPERATURE, "getSystemTemperature", "-"),
     GET_TEMPERATURE_FROM_SENSOR(GmpfIface.TEMPERATURE, HalCodes.TM_GET_TEMPERATURE_FROM_SENSOR, "getTemperatureFromSensor", "2|5"),
-    // cec-core: the stock HDMI-CEC page's wake by HDMI devices (CecHal, CecSequences)
+    // the stock HDMI-CEC page's wake by HDMI devices (CecHal, CecSequences)
     GET_CEC_WAKE_UP_STATE(GmpfIface.TV, HalCodes.TV_GET_CEC_WAKE_UP_STATE, "getCecWakeUpState", "-"),
     SET_CEC_WAKE_UP(GmpfIface.TV, HalCodes.TV_SET_CEC_WAKE_UP, "setCecWakeUp", "0..1"),
     GET_WAKE_UP_SOURCE(GmpfIface.TV, HalCodes.TV_GET_WAKE_UP_SOURCE, "getWakeUpSource", "-"),
-    // rs30-parity-projection: the stock picture rotation page (RotateWind: 142 read, 134 clockwise 5 / counter 6 by
+    // the stock picture rotation page (RotateWind: 142 read, 134 clockwise 5 / counter 6 by
     // 0.5 degree, the reset by the session's angle) on all three models, and the stock lens memory of the X50 Ultra and
     // Ultra Max (DataRepository: 111 / 121 reads, 109 save, 108 rename / save again, 110 delete, 107 go there), refused
     // on a gmpf hash whose firmware has not the calls (GmpfFirmware.LENS_MEMORY); 107-110 unbanned for this app only
@@ -340,7 +338,7 @@ public enum GmpfCall implements AidlTransport.Method {
     UPDATE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_UPDATE_NIMBLE_OPTICAL_POS, "updateNimbleOpticalPos", "1..999,s:512", GmpfFirmware.LENS_MEMORY),
     DELETE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_DELETE_NIMBLE_OPTICAL_POS, "deleteNimbleOpticalPos", "1..999", GmpfFirmware.LENS_MEMORY),
     EXECUTE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_EXECUTE_NIMBLE_OPTICAL_POS, "executeNimbleOpticalPos", "1..999", GmpfFirmware.LENS_MEMORY),
-    // x50-feedback1: where the lens shift stands, the range picture of the shift page (stock DisplacementCell, LensSpot)
+    // where the lens shift stands, the range picture of the shift page (stock DisplacementCell, LensSpot)
     GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, "getTiltShiftMovePositionPercentage", "0..1"),
     // whether an axis of the lens shift moves now, for the same picture: it follows a lens that coasts or goes home (LensFollow)
     GET_TILT_SHIFT_MOVE_STATUS(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_STATUS, "getTiltShiftMoveStatus", "0..1"),

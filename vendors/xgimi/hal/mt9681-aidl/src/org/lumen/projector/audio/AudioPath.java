@@ -13,11 +13,9 @@ import org.lumen.audio.VendorOutput;
 import org.lumen.projector.hal.HalThread;
 
 /**
- * The X50 family side of the shared vendor audio path switch and volume split (apps/core/lumen-audio PathSwitch,
- * StockVolume; the model data is devices/&lt;code&gt;/audio/chip_volume.tsv of each X50 family model). Only how this
- * model reaches its vendor: AIDL IGmAudioManager 2 setAudioOutput / 3 getAudioOutput on the "lumen-hal" thread
- * (HalThread). Stock X50 (system/lib64/libxgimiaudiopolicy.so) sends the same switch as the Z9X and the HB; Lumen's AOSP
- * audio server none.
+ * How the shared switch of the vendor's audio path and the split of the volume (apps/core/lumen-audio PathSwitch, StockVolume) reach this vendor: IGmAudioManager 2
+ * setAudioOutput and 3 getAudioOutput on "lumen-hal". The volume steps of a model are its audio/chip_volume.tsv. The stock's libxgimiaudiopolicy.so sends the same
+ * switch, the audio server of AOSP none.
  */
 public final class AudioPath implements VendorAudio {
     private static final AudioPath VENDOR = new AudioPath();

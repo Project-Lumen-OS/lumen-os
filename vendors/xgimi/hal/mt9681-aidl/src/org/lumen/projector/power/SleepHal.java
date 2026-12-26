@@ -2,7 +2,7 @@
 package org.lumen.projector.power;
 
 /**
- * The vendor half of the stock sleep on the X50 family (implemented by {@code Gmpf}, faked by the host tests; plain
+ * The vendor half of the stock sleep on the MT9681 family (plain
  * Java). Stock services.jar PowerManagerService.goToSleep(100) -> xgimiPrepareSleep (G0111 1.3.38, also G0082 and
  * G0148): XgimiSmsController.gotoSleep(0, 0), then setScreenOnOff(false) when getScreenOnOff reads true. In the vendor
  * (xgimi.hardware.gmpf-service PowerManagerImpl.goToSleep, type 0): standby stage 1 (vendor.xgimi.standby.stage), the

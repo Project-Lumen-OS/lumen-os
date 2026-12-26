@@ -12,7 +12,7 @@ import static org.lumen.menu.utils.MenuValues.read;
 
 /**
  * Power On Auto Boot (stock 通电自动开机, General, Advanced, Power on/off): GmFactoryManager 37 read with the menu, 36
- * written only when the user flips the row (stock newsettings HideRepository.setElectrify, 2026-11-19).
+ * written only when the user flips the row (stock newsettings HideRepository.setElectrify).
  */
 final class Mt9681PowerRows extends Mt9681Rows {
     Mt9681PowerRows(RowsEnv env) { super(env); }

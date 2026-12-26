@@ -17,7 +17,7 @@ import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.projector.panel.MenuTokens.*;
 
 /**
- * The X50 family's stock colour and screen pages (ModelMenu rows, rs30-parity-picture2): the 2-point and 11-point white
+ * The family's stock colour and screen pages: the 2-point and 11-point white
  * balance, the colour correction, the HDR enhancement page's screen size and gain, the Dolby Vision screen, the auto
  * mode switch and the style filter's way back to the original cube. The grey level and the colour the sliders edit are
  * this adapter's own state, as in stock's page (the level starts at 5 %, the colour at red; a reset brings both back).

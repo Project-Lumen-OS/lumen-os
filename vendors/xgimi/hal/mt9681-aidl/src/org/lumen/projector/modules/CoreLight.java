@@ -7,7 +7,7 @@ import org.lumen.projector.hal.PictureGmpf;
 /**
  * The MT9681 family's light under Lumen Core (lumen-core LightGovernor): the stock
  * calls the family already makes, nothing new. Dim: DisplayManager 116 setUserLumensModeAndLevel with bSave 0 (runtime
- * only; RuntimeLight.Light, the design notes), the user's own level (DM 7) as the ceiling, back with the same
+ * only; RuntimeLight.Light), the user's own level (DM 7) as the ceiling, back with the same
  * call at that level. Off and on: picture mute DisplayManager 27 setScreenOnOff (Mt9681LampOff.blackFrameLight), never the
  * eye-protection blank, never while the user's own Turn off screen holds the light. Pause: HDR, 3D, game mode, the light
  * off, the vendor's own dynamic black on (RuntimeLight.Light.paused).

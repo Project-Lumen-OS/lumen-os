@@ -21,7 +21,7 @@ import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.projector.panel.MenuTokens.*;
 
 /**
- * The X50 family's stock picture rows beyond the X50 tree's first page (ModelMenu rows): colour temperature, colour
+ * The family's stock picture rows beyond the X50 tree's first page (ModelMenu rows): colour temperature, colour
  * optimisation, gamma and its manual value, HDR tone mapping, local contrast, noise reduction, the senior colour row
  * of the general page and the two resets, with the stock rules that refuse or hide them in a mode or for a content.
  */
@@ -64,7 +64,7 @@ final class Mt9681ProRows extends Mt9681Rows {
     }
 
     /**
-     * Runs the game mode switch keeping the HDR dynamic tone mapping as it was (TITAN testers: the vendor drops it on
+     * Runs the game mode switch keeping the HDR dynamic tone mapping as it was (the vendor drops it on
      * every game mode change): only where the row is there and the content lets it be written (HDR10, not IMAX), the
      * stock 174 / 175 pair, read back. Elsewhere the switch runs alone, and so it does once the user picked an HDR
      * setting in a game (core GameHdr): the game mode then gets that pick back after the vendor's start (core GameKeep)
@@ -165,7 +165,7 @@ final class Mt9681ProRows extends Mt9681Rows {
     }
 
     /**
-     * The X50 family settings trees (dianapro, dianamax, dianahy, athena35ultramax): one image_mode_setting page, the
+     * The settings trees of the family (dianapro, dianamax, dianahy, athena35ultramax): one image_mode_setting page, the
      * same bytecode in the X50 v1.2.64, the RS30 v1.1.42 and the Titan v1.2.99 newsettings. The vendor runs its own Game
      * picture in game mode.
      */

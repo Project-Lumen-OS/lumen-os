@@ -21,8 +21,7 @@ import org.lumen.wallcolor.WallColor;
  * every other type to the autofocus card (core AfCardOverlay: 4 / 8 / 10 / 333 / 334 / 335 open it, 5 / 7 / 2 close it).
  * Registered at the app's start and after every new start of the vendor process, polled until it answers, and at SCREEN_ON
  * when it is not there yet; the wall colour start registers the same sink.
- * Before 2026-12-09 the callback came only with the first wall colour start, so the vendor's autofocus never saw
- * its card and ended its camera passes after "wait ui open time out" (RS30 Ultra Max tester: close but never sharp).
+ * Without it the vendor's autofocus never sees its card and ends its camera passes after "wait ui open time out".
  */
 public final class FocusEvents {
     private static final String TAG = "LumenFocus";

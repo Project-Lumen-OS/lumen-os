@@ -2,7 +2,7 @@
 package org.lumen.projector.power;
 
 /**
- * The stock light sequences of the shared "Turn off screen" on the X50 family (org.lumen.menu.LampOff, through
+ * The stock light sequences of the shared "Turn off screen" on the MT9681 family (org.lumen.menu.LampOff, through
  * {@link Mt9681LampOff}). Plain Java, HAL thread, host-tested (ScreenCallsTest).
  */
 final class LightSequences {

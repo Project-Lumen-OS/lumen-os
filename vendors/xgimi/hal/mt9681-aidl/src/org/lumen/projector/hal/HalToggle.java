@@ -2,9 +2,8 @@
 package org.lumen.projector.hal;
 
 /**
- * The stock on/off settings of the X50 focus and keystone pages (settings tree k0.json), each a getter / setter pair
- * of one interface. t17: no power-on AF (ProjectorFocusManager 4 / 5) and no separate "AF when moved"
- * (MotionDetectionManager 4 / 5) switch: the X50 tree focus_tab has only smart_auto_focus, which writes both.
+ * The switches of the focus and the keystone pages and of the start with the mains, each a getter and a setter of one interface. The stock of the family has no
+ * switch for an autofocus at power on (ProjectorFocusManager 4 / 5) and none of its own for the autofocus after a move: smart_auto_focus writes both.
  */
 public enum HalToggle {
     /**
@@ -22,7 +21,7 @@ public enum HalToggle {
     SCREEN_ALIGN,
     /**
      * GmFactoryManager 37 / 36: Power On Auto Boot, newsettings HideRepository.setElectrify -> setPowerOnMode(on ? 1 : 0),
-     * read getPowerOnMode() == 1 (2026-11-19: written only when the user flips the row).
+     * read getPowerOnMode() == 1. Written only when the user flips the row.
      */
     POWER_ON_AC
 }

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The X50 family's table of the user's option Same contrast and DBLE everywhere (PictureHolds, engine org.lumen.aipq.PictureHold):
+ * The family's table of the user's option Same contrast and DBLE everywhere (PictureHolds, engine org.lumen.aipq.PictureHold):
  * one field per held setting whose row this model offers, over the stock calls of that row and the values it writes
  * (the list is in PictureHolds). The dynamic black is also the one of the option Turn off DBLE in 3D (engine
  * org.lumen.aipq.ThreeDBlack, {@link #look}); the hold leaves it alone while 3D is on or Lumen owes it back. The same
@@ -73,7 +73,7 @@ public final class PictureHoldTable {
     /**
      * The rainbow reduction switch as Lumen's row writes it (PictureSequences.antiRbeSet: 205, then 203 read), with the
      * colour temperature kept where the model has its row and the picture mode lets it be written (the vendor puts it
-     * back to standard, TITAN testers 2026-11-19). True when the switch reads {@code on} after.
+     * back to standard). True when the switch reads {@code on} after.
      */
     public static boolean antiRbeWrite(PicturePageHal h, PictureHal p, ProPictureHal pro, boolean on) throws Exception {
         boolean[] now = {false};

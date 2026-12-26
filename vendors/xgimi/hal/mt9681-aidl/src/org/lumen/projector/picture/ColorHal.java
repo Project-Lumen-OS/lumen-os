@@ -2,11 +2,10 @@
 package org.lumen.projector.picture;
 
 /**
- * The X50 family's stock colour and screen pages (rs30-parity-picture2, newsettings v1.1.42 PictureViewModel,
- * the working notes): the 2-point and 11-point white balance, the colour correction, the HDR
- * and Dolby Vision screen, the auto mode switch and the style filter's original cube. One method per vendor call; the
- * values, their order and the stock rules are ColorSequences', the parcel layouts GmpfParcels'. Gmpf sends them only
- * where ModelMenu names the row. Every GmTvManager call that takes a window gets 0, as stock sends it.
+ * The colour and screen pages of the stock (newsettings v1.1.42 PictureViewModel): the white balance with 2 and with 11 points, the colour correction, the HDR and
+ * the Dolby Vision screen, the auto mode switch and the original cube of the style filter. One method for one call. The values, their order and the rules of the stock
+ * are in ColorSequences, the layouts of the parcels in GmpfParcels, and the client sends a call only where ModelMenu names its row. Every GmTvManager call that takes a
+ * window gets 0, as from the stock.
  */
 public interface ColorHal {
     /** The window argument of the GmTvManager calls here (stock eWindow 0). */

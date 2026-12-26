@@ -4,7 +4,7 @@ package org.lumen.projector.picture;
 import org.lumen.aipq.ThreeDOriginalFrame;
 
 /**
- * The X50 family's motion compensation, colour gamut, AI contrast, super resolution and rainbow reduction rows (first
+ * The family's motion compensation, colour gamut, AI contrast, super resolution and rainbow reduction rows (first
  * ported for the RS30 Ultra Max, the same nodes, calls and code in the X50 and Titan newsettings), the stock sequences
  * over {@link PictureHal} (plain Java, host-tested): each write as stock PictureViewModel.postAction sends it, then the
  * stock read for the row. The menu tokens of each row (devices/&lt;c&gt;/menu.json) map to the stock values here and
@@ -105,7 +105,7 @@ public final class PictureSequences {
 
     /**
      * Stock MOTION_COMPENSATION_ACTION_V4 for 4 once the mutex passed (newsettings PictureViewModel postArrowAbout, the
-     * same on v1.2.99 and v1.3.38; the working notes P3): toggleFDBoost(0, 1) first (the
+     * same on v1.2.99 and v1.3.38): toggleFDBoost(0, 1) first (the
      * originalFrameMode mutex runs it at once on the caller's thread), then, only where the unit's original frame needs
      * the timing step (PictureHal.originalTimingStep: feature real_cinema_mode off, the TITAN v1.2.99),
      * setOutputTiming(6). No delay and no other call; on G0111, G0100, G0155 and the TITAN v1.3.38 (real_cinema_mode 1)

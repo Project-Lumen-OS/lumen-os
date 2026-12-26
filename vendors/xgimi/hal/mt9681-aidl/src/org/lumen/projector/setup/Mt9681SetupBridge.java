@@ -21,15 +21,9 @@ import org.lumen.projector.model.Unit;
 import org.lumen.remote.RemotePairing;
 
 /**
- * The Lumen Setup bridge on the X50: the X50 family's hardware methods of the shared protocol (part setup-bridge
- * SetupBridge, apps/setup Bridge.java): authority org.lumen.projector.setupbridge (the X50 image has no
- * org.lumen.projector, so the authority is free), permission SETUP_BRIDGE (signature, defined by this app). With it Setup's Picture step (auto focus, auto
- * keystone, manual corners, manual focus, the move AK switch) and the remote step's remote_state work. No POWER_ON_AF
- * toggle (t17): the stock X50 has no power-on AF setting (its tree has only smart auto focus, which also turns on the
- * AF when moved, so Setup's "auto focus at power on" label would not describe it); toggles_get leaves the name out,
- * so Setup (unchanged, shared with Z9X / HB) hides that row, and toggle_set refuses it.
- * Only the menu's own stock sequences are reachable (Sequences / Gmpf), no generic call. Not offered: kst_fit
- * ("unsupported": Setup hides the row).
+ * What Lumen Setup may ask of the hardware (core SetupBridge, apps/setup Bridge.java): autofocus, auto keystone, the corners, the manual focus and the switch of the auto
+ * keystone after a move, all with the calls of the menu and no generic one. The stock of this family has no autofocus at power on, so the bridge does not name that toggle
+ * and Setup hides its row. kst_fit answers "unsupported".
  */
 public final class Mt9681SetupBridge extends SetupBridge {
     public Mt9681SetupBridge() {

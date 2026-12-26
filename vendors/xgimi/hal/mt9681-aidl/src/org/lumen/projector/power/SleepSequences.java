@@ -4,7 +4,7 @@ package org.lumen.projector.power;
 import java.util.function.BooleanSupplier;
 
 /**
- * The stock sleep's vendor sequence on the X50 family ({@link SleepHal}). Plain Java, HAL thread, host-tested
+ * The stock sleep's vendor sequence on the MT9681 family ({@link SleepHal}). Plain Java, HAL thread, host-tested
  * (VendorSleepTest).
  */
 final class SleepSequences {

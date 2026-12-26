@@ -9,16 +9,12 @@ import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 
 /**
- * The X50 family side of Dynamic laser (beta), a Lumen Store module
- * (org.lumen.module.dynamiclight, 2026-12-12: installed from the Store, its own row, installed = on): the light
- * ({@link Light}, DisplayManager 116 setUserLumensModeAndLevel with bSave 0, runtime only, the design notes; the
- * user's own level, DM 7, as the full light, back with the same call at that level) that Lumen Core's LightGovernor
- * holds for the module, and the vendor's dynamic black off at runtime with its RAM mark ({@link #dbleOff},
- * {@link #dbleBack}, the family's {@link DbleSwitch}: the dble lease the module holds while its rule is active, this
- * family's module capabilities). HDR, 3D, game mode, the light off and a DBLE the user turned on against the lease pause
- * the rule (and a paused rule gives its DBLE hold back: the user's DBLE works in HDR); a DBLE the vendor re-applied by
- * itself under the lease (a signal or picture mode change) goes off again and the rule goes on. No row and no stored
- * choice here: the module declares its row.
+ * The light that a module may dim, and the vendor's dynamic black that it may hold off, both only at runtime: neither is stored, and the user's own values never change.
+ * The light ({@link Light}) is DisplayManager 116 setUserLumensModeAndLevel with bSave 0, with the user's level (7) as the full light and the same call at that level as
+ * the way back. The dynamic black goes off with a mark in RAM ({@link #dbleOff}, {@link #dbleBack}, {@link DbleSwitch}) while a module has the lease ({@link DbleLease}).
+ *
+ * <p>HDR, 3D, the game mode, the light off and a dynamic black that the user turned on against the lease pause the rule of the module. One that the vendor turned on by
+ * itself after a new signal or picture mode goes off again.
  */
 final class RuntimeLight {
     private RuntimeLight() {}

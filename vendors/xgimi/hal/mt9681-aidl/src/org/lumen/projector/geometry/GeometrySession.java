@@ -4,7 +4,7 @@ package org.lumen.projector.geometry;
 import org.lumen.projector.game.GameState;
 
 /**
- * What the stock manual geometry windows of the X50 family send around their keys, plain Java over {@link GeometryHal}
+ * What the stock manual geometry windows of the MT9681 family send around their keys, plain Java over {@link GeometryHal}
  * (host-tested, GeometrySessionTest), one instance per page on screen, its HAL thread only.
  * <ul>
  * <li>{@link #gameFast}: the stock check before the auto keystone, the corners, the zoom page, the screen displacement
@@ -20,7 +20,7 @@ import org.lumen.projector.game.GameState;
  * Each opening call is written down first ({@link GeometryOwed}), so a process that dies with the window open has its
  * closes sent at the next start.
  * Not sent, as on every other Lumen page: the closing generateLogoByTrapezoid(0) (DisplayManager 56, the boot logo
- * the vendor redraws by itself; README.md).</li>
+ * the vendor redraws by itself).</li>
  * </ul>
  */
 public final class GeometrySession {

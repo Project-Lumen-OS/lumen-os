@@ -2,7 +2,7 @@
 package org.lumen.projector.cec;
 
 /**
- * The vendor HDMI-CEC wake calls of the X50 family (implemented by {@code Gmpf}, tested by Mt9681CecTest). Plain Java,
+ * The vendor HDMI-CEC wake calls of the MT9681 family (implemented by {@code Gmpf}, tested by Mt9681CecTest). Plain Java,
  * no Android type. Stock caller of the flag: newsettings signal/SignalRepository (setCEC, setDeviceAutoStart, isDeviceAutoStart)
  * through gmuiapi GmDeviceManager.setCecWakeUp / getCecWakeUpState = GmTvManager.
  */

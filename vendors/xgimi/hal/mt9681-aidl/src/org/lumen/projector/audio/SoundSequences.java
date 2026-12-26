@@ -3,7 +3,7 @@ package org.lumen.projector.audio;
 
 /**
  * The stock strong effect sequences over {@link SoundHal}: gmuiapi GmAudioManager.getSoundProcessTypeFusion and
- * setSoundProcessTypeFusion as newsettings SoundHelper.setDtsModeV5 sends them for the two v5 choices of the X50 family
+ * setSoundProcessTypeFusion as newsettings SoundHelper.setDtsModeV5 sends them for the two v5 choices of the MT9681 family
  * trees. Plain Java, host-tested.
  */
 public final class SoundSequences {

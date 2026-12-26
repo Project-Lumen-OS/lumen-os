@@ -41,8 +41,8 @@ public final class PicturePageSequences {
      * Stock PictureRepository.setImageMode for the mode picked in the list: the mode read (GmDisplayManager.getPictureMode
      * = 34(0)), nothing sent when it is already that one (or a mode this menu does not offer), else choiceLedMode =
      * GmDisplayManager.setPictureMode -> XgimiService MtkVideo setPictureMode = 33(0, id), then 34 read back until it
-     * reports the new mode (at most PICTURE_READ_TRIES reads, PICTURE_READ_GAP_MS apart): t14 live showed the old
-     * mode once right after a change (29 twice in a row), so one read is not the truth; into or out of IMAX Enhanced
+     * reports the new mode (at most PICTURE_READ_TRIES reads, PICTURE_READ_GAP_MS apart): right after a change a projector
+     * still answers the old mode once, so one read is not the truth; into or out of IMAX Enhanced
      * {@link #IMAX_READ_TRIES} reads (the vendor's IMAX thread). Returns the last read.
      */
     public static int pictureModeChoose(PicturePageHal h, ModelMenu m, int id, LongConsumer pause) throws Exception {
@@ -76,8 +76,8 @@ public final class PicturePageSequences {
 
     /**
      * Stock PictureViewModel switch case PICTURE_IMAGE_DYNAMIC_BLACK_BIT_ENHANCEMENT: setDynamicBlackType(on ? 1 : 0)
-     * (DisplayManager 172; the vendor keeps it per input source and picture mode: t14 live, after 10 -> 9 the vendor
-     * reported m_bEnable:0 for the new mode) and the switch from 174 read back. Stock never stores or re-applies the
+     * (DisplayManager 172; the vendor keeps it per input source and picture mode: after 10 -> 9 it reported
+     * m_bEnable:0 for the new mode) and the switch from 174 read back. Stock never stores or re-applies the
      * user's choice per mode itself: after a mode change PictureRepository only re-reads 174 (refreshBlackEnhance), the
      * vendor restores the state of the new mode (libxgimi "currPicMode=%d, targetPicMode=%d; check and %s
      * dynamicblack state"); so this menu re-reads it too and sends nothing. No level (173): the X50 dynamicBlack.ini
@@ -212,8 +212,7 @@ public final class PicturePageSequences {
      * Why the iris row is closed as a whole in {@code pictureMode}, or null: stock SettingMutexManager.mutex refuses
      * every iris value in the office and the performance picture mode, and the model's vendor rule
      * (StockLight.irisOnlyF2, the RS30 bright mode 40) holds the iris at f/2.0. In each case the row (the page row and
-     * the quick menu slider) is drawn closed and each press answers that toast (2026-11-18: greyed on the RS30
-     * in the bright mode, never a step that snaps back).
+     * the quick menu slider) is drawn closed and each press answers that toast.
      */
     public static String irisLock(int pictureMode, StockLight light) {
         return irisRefusal(pictureMode, ANY_IRIS, light);

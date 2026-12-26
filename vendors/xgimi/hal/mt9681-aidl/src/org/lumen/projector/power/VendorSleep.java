@@ -16,7 +16,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 
 /**
- * The vendor half of every Android sleep of the X50 family (SCREEN_OFF, whatever put Android to sleep: the power
+ * The vendor half of every Android sleep of the MT9681 family (SCREEN_OFF, whatever put Android to sleep: the power
  * key, the timer, CEC, the idle timeout), in the stock mode the vendor flags choose ({@link SleepSequences#sleep}).
  * <p>STR (the normal case): as stock xgimiPrepareSleep inside goToSleep. A sleep Lumen starts (the power key path,
  * Mt9681SleepPath, and every org.lumen.hdmi.SleepSource sleep) sends it BEFORE the system power key / goToSleep

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.concurrent.Executor;
 
 /**
- * The stock 3D of the X50 family (picture.3d of the shared menu: the 3D tile, its popup and the last Picture row) over
+ * The stock 3D of the MT9681 family (picture.3d of the shared menu: the 3D tile, its popup and the last Picture row) over
  * {@link ThreeDHal}, run by {@link StereoRun}. Plain Java, host-tested by Mt9681StereoTest.
  *
  * Stock path (newsettings PictureRepository$setImage3D$1, the same bytecode in the X50 1.2.64, TITAN 1.2.99 and RS30

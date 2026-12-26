@@ -16,7 +16,7 @@ import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 /**
- * The X50 family light of the shared "Turn off screen" ({@link LampOff}): the stock sequences of {@link LightSequences}
+ * The family's light of the shared "Turn off screen" ({@link LampOff}): the stock sequences of {@link LightSequences}
  * on the menu's HAL thread, the off result on the main thread. The one LampOff of the app: the menu row
  * (Mt9681Features), the power key (KeyReceiver, PowerPress) and the sleep path (SCREEN_OFF) all use
  * {@link #get}.

@@ -23,11 +23,11 @@ public final class ModelRows {
             FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.KEYSTONE_COLOR_UNIFORMITY};
 
     /**
-     * Every feature of the X50 family profiles except the light level, the iris and the dynamic black (those where the
+     * Every feature of the profiles of the family except the light level, the iris and the dynamic black (those where the
      * model's stock has them, {@link StockLight}) and screen mirroring (only where {@link ModelMenu#mirroring}); the
      * lens memory only where the firmware has its calls (FirmwareRows: GmpfFirmware.LENS_MEMORY), shown where the
-     * model's menu layer names zoom.memory (the x50 line, the RS30 Flagships: 2026-12-04). settings.cec is the shared
-     * HDMI-CEC page with the stock rows of every X50 family tree (Mt9681Cec).
+     * model's menu layer names zoom.memory (the x50 line, the RS30 Flagships). settings.cec is the shared
+     * HDMI-CEC page with the stock rows of every tree of the family (Mt9681Cec).
      */
     static final FeatureId[] BASE = {FeatureId.EYE, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM,
             FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE,

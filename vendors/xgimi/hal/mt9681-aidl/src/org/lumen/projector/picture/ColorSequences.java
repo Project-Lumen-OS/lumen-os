@@ -4,7 +4,7 @@ package org.lumen.projector.picture;
 import org.lumen.menu.FeatureId;
 
 /**
- * The X50 family's stock colour and screen pages over {@link ColorHal} (plain Java, host-tested by ColorPagesTest): each write
+ * The family's stock colour and screen pages over {@link ColorHal} (plain Java, host-tested by ColorPagesTest): each write
  * as stock PictureViewModel sends it, then the stock read for the row, and the stock rules that hide, grey or refuse a
  * row for a content or a picture mode. The menu tokens of each row (devices/&lt;c&gt;/menu.json) map to the stock values
  * here and nowhere else.
@@ -245,7 +245,7 @@ public final class ColorSequences {
 
     /**
      * The picture modes the stock auto mode switch belongs to: the tree node image_set_mode_auto_switch has the support
-     * list IMAX, HdrVivid, Filmmaker (every X50 family tree), so stock shows the row only while one of these modes is
+     * list IMAX, HdrVivid, Filmmaker (every tree of the family), so stock shows the row only while one of these modes is
      * the current one (IMAX Enhanced 2, HDR Vivid 26, Filmmaker 27).
      */
     static final int[] AUTO_SWITCH_MODES = {ProPictureSequences.MODE_IMAX, 26, 27};

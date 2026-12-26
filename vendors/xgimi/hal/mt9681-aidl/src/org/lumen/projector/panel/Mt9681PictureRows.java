@@ -385,7 +385,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
     }
 
     /**
-     * The sharpness sent again after a picture mode or style filter change (TITAN testers: some modes come up with heavy
+     * The sharpness sent again after a picture mode or style filter change (some modes come up with heavy
      * sharpening while the row still reads the stored value): the stored value, read back. False when not sent.
      */
     boolean resendSharpness() throws Exception {

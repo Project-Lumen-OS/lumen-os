@@ -37,54 +37,12 @@ import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.projector.panel.MenuTokens.*;
 
 /**
- * The X50 adapter of the shared projector menu (apps/core/lumen-menu): the features of
- * devices/g0111/menu.json (X50 Ultra), devices/g0100/menu.json (X50 Ultra Max), devices/g0155/menu.json (RS30 Ultra
- * Max, its own picture modes and eye switch: ModelMenu) and devices/h0062, h0063 (TITAN Noir Pro and Max), each mapped
- * onto the X50 stock
- * sequences this app already sends ({@link Sequences}, {@link HdmiSequences}) through its own allow-listed transport
- * ({@code Gmpf}, research/allowed_lumenprojector.tsv). Plain Java (host-tested by the X50*Test classes): the Android side
- * (screens, Android pages, the audio output path) is the {@link Host}.
+ * The shared menu on the MT9681 projectors: it puts the sections together ({@link Mt9681Rows}, one for a page), reads them in the order of the stock, sends a write to the
+ * section that has the row, and asks first where the stock does. A section has the rules of its rows, {@link MenuTokens} their words and numbers, {@link Mt9681Rules} what is
+ * refused or asked, {@link ModelRows} which rows this model has. The Android side (screens, the sound output, timers) is the {@link Host}.
  *
- * Built by composition: one section per menu area reads and writes its rows ({@link Mt9681Rows}: Mt9681EyeRows,
- * Mt9681KeystoneRows, Mt9681PictureRows, Mt9681SoundRows, Mt9681ProjectionRows, Mt9681HdmiRows), the tokens and their wire values
- * are {@link MenuTokens}; this class holds the model's features, the threads, the stock confirmations and the
- * Android side.
- *
- * Rules kept in the sections, not in the menu:
- * - The light source level (DisplayManager 6 / 7, the Boost read 152), the dynamic black (172 / 174) and the iris
- *   (GmTvManager 199 / 200) exist where this model's stock has them ({@link StockLight}, one row per model of the
- *   family table, the iris options in its tree order). A model without a row has none: not implemented, not read and
- *   refused (Gmpf.stockGuard refuses the calls as well). While the iris reads dynamic, f5.5 or f7 the light level is
- *   refused (IrisRule), the iris is refused in the office and performance picture modes and where the vendor takes only
- *   f/2.0 (PicturePageSequences.irisRefusal). The Boost step where the model's stock has it (StockLight: support_brightness_boost
- *   2): two RIGHT presses at 10 send the stock setLensDispMode(1) and the level 11, two LEFT presses on Boost
- *   setLensDispMode(0) and 10 (BoostRows), refused in 3D and, switching on, during an IMAX video; a model
- *   without the Boost never reads or sends 151 / 152. The dynamic black level tuning (192 / 193) only under the dynamic
- *   black of the models whose stock tree has it, gone while the dynamic black is off. The dynamic black
- *   sends nothing in a picture mode where the vendor refuses it (PC, office, HDR Vivid): refused with the old row's
- *   reason (MenuTokens.dynamicBlackBlocked).
- * - Level angles (MotionDetectionManager 25, read only): only while the keystone page is on screen
- *   ({@link ProjectorFeatures.Live}), inside the stock AngleMonitorDialog calls of {@link GeometrySequences.AngleWatch} (move AK
- *   paused, 24 heartbeat every 5 s, both undone when the page goes), read again every 500 ms as the stock dialog.
- * - Strong effect (Harman Kardon / DTS Virtual:X) and volume balance: the stock sound page calls (SoundHal, SoundSequences),
- *   on every X50 family model (the node is on each tree). The key sounds, colour vision and the focus picture are
- *   the shared menu's own rows ({@link FeatureId#own}). The temperature row reads
- *   TemperatureManager 6 (read only, the stock About page row) on every X50 family tree.
- * - Sleep timer and remote pairing send no vendor call: pages of the shared menu (lumen-menu SleepTimerPage, RemotePairing of apps/core/lumen-remote).
- * - Eye protection: only the stock user-row calls (DisplayManager 61 + persist.sys.humandetect.enable, 126; reads 62,
- *   127); 126 / 127 only where the eye row of the model's menu profile offers the modes (MenuTokens.eyeModes: the
- *   x50 and rs30 line layers; the RS30 old line keeps the switch). The safety cover is LumenEyeGuard's and is not part
- *   of this interface.
- * - HDMI rows send nothing off HDMI ({@link HdmiSequences#needHdmi}); ALLM only while the game mode reads Auto; the
- *   aspect ratio not in the game picture mode or while the game mode is on (stock checkImageRatioMutex).
- * - The rows of the stock picture settings page refuse every write while the game mode is on and in the AI or performance
- *   picture mode unless Dolby Vision plays (shared PictureSettingsRule, Mt9681ProRows.pageRule), as the stock page refuses
- *   to open.
- * - 3D ({@link Mt9681Stereo}): the modes of this model's stock tree, the stock refusal list before any mode but Off, the
- *   read-back after the vendor's black frame, and while 3D is on a watch that turns it off once no video plays.
- * - Values whose stock menu asks first (eye protection, top game speed, ceiling, the performance picture mode): {@link #set}
- *   answers with the question ({@link Mt9681Rules#question}, Result.ask) and sends nothing, {@link #setConfirmed} writes. Whoever has
- *   no screen for a question (the network, a Store module, the serial port) comes through setConfirmed at once.
+ * <p>A value whose stock menu asks first (eye protection, top game speed, ceiling, the performance picture mode): {@link #set} answers with the question and sends nothing,
+ * {@link #setConfirmed} writes. Whoever has no screen for a question, as the network, a Store module and the serial port, comes through setConfirmed at once.
  */
 public final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live, ProjectorFeatures.LensPositions,
         ProjectorFeatures.LensSteps {
@@ -432,7 +390,7 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     }
 
     /**
-     * After a picture mode or style filter change the stored sharpness goes out again (TITAN testers: some modes come
+     * After a picture mode or style filter change the stored sharpness goes out again (some modes come
      * up with heavy sharpening), only where the picture settings page lets the sharpness be written now. A failed
      * resend leaves the change itself done; the next read shows the row.
      */

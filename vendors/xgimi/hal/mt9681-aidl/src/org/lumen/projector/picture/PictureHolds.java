@@ -12,7 +12,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * The X50 family side of the user's option "Same contrast and DBLE everywhere" (picture.keep_contrast, off = stock; engine
+ * The side of the MT9681 family of the user's option "Same contrast and DBLE everywhere" (picture.keep_contrast, off = stock; engine
  * org.lumen.aipq.PictureHold): one value per setting, with its level, for every picture mode, SDR and HDR10 and every
  * input; the user's last change on a setting's own row becomes that value. This class holds the engine, the store and
  * the rows the model offers; PictureHoldTable is the table. The settings, each only where this model offers its row,

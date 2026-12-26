@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 
 /**
- * The X50 family driver of the shared HDMI-CEC page (apps/core/lumen-cec): the three rows of the stock page
+ * The family's driver of the shared HDMI-CEC page (apps/core/lumen-cec): the three rows of the stock page
  * signal_setting_control_cec (dianapro, dianamax, athena35ultramax) with their stock tips as notes, in stock order:
  * <ul>
  *   <li>CEC control (signal_control_cec): {@link CecSequences#master}, read = HdmiControlManager getHdmiCecEnabled.</li>

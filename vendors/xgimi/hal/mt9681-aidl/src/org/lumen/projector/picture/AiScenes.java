@@ -16,7 +16,7 @@ import org.lumen.projector.video.Mt9681VideoFormat;
 
 /**
  * The stock AI picture quality of XRMService (org.lumen.aipq.AiPq, the same core as the gmpf projectors'
- * AiScenePolicy) on the X50 family (X50 Ultra, Ultra Max, RS30, Titan: one app, one vendor table): the menu writes
+ * AiScenePolicy) on the MT9681 family (X50 Ultra, Ultra Max, RS30, Titan: one app, one vendor table): the menu writes
  * picture mode AI (10) only, the vendor answers every picture mode change with the TV event 5 "picturemode:N"
  * (lumen-hdmi TvEvents) and AiPq turns AI 10 into the default scene (ro.xgimi.default.aipq film = 16), also when the
  * vendor itself reloads AI (source switch, HDR change, boot). Start once the vendor answers and after a restart of it

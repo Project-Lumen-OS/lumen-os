@@ -149,8 +149,8 @@ final class VssFrames implements FrameHub.Capture {
 
     /**
      * The point of the analysis feed: VSS 8, the video before the OSD blend (stock vendor/bin/Cap of the TITAN / X50
-     * 1.3.38 dump: MI 7 VOP2 without the OSD; the VSS service maps 9 VIDEO_WITH_UI to MI 7 + OSD and 8 to MI 7 alone,
-     * an earlier change RE), so a waveform never measures Lumen's own card or a menu. The light modules keep the
+     * 1.3.38 dump: MI 7 VOP2 without the OSD; the VSS service maps 9 VIDEO_WITH_UI to MI 7 + OSD and 8 to MI 7 alone),
+     * so a waveform never measures Lumen's own card or a menu. The light modules keep the
      * tuning's point ({@code t.point}, 9: the picture as shown, UI included). A unit that refuses 8 while 9 answers
      * gives the feed at 9 (and says so: {@link #feedOsd}). Not live-checked yet: the first feed probe line proves it.
      */

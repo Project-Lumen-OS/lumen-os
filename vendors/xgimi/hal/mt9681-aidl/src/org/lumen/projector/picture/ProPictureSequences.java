@@ -11,7 +11,7 @@ import org.lumen.projector.model.ModelMenu;
 import static org.lumen.menu.utils.MenuValues.indexOf;
 
 /**
- * The X50 family's stock picture rows over {@link ProPictureHal} (plain Java, host-tested): each write as stock sends
+ * The family's stock picture rows over {@link ProPictureHal} (plain Java, host-tested): each write as stock sends
  * it, then the stock read for the row, and the stock rules that refuse a row in a mode or for a content. The menu
  * tokens of each row (devices/&lt;c&gt;/menu.json) map to the stock values here and nowhere else.
  */

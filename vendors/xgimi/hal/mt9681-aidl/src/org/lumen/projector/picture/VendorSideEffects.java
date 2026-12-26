@@ -2,10 +2,9 @@
 package org.lumen.projector.picture;
 
 /**
- * Picture values the vendor moves as a side effect of another write (TITAN testers 2026-11-19): the anti rainbow switch
- * puts the colour temperature back to standard, a picture mode or style filter change leaves the vendor's heavy
- * sharpening on while the row still reads the stored value, the game mode switch drops the HDR dynamic tone mapping.
- * Only calls the menu already sends for those rows, every write read back. Plain Java, HAL thread.
+ * Values of the picture that the vendor moves when another one is written: the rainbow reduction puts the colour temperature back to standard, a new picture mode or style
+ * filter leaves its heavy sharpening on while the row still reads the stored value, and the game mode drops the dynamic tone mapping of HDR. Here only the calls that the
+ * menu sends for these rows, each write read back. Plain Java, HAL thread.
  */
 public final class VendorSideEffects {
     private VendorSideEffects() {}
@@ -37,7 +36,7 @@ public final class VendorSideEffects {
     }
 
     /**
-     * The stored value sent again (the tester's own cure: move the slider and back): a neighbour first, then the value,
+     * The stored value sent again, as if somebody moved the slider and back: a neighbour first, then the value,
      * so a vendor that skips an equal value still applies it. {@code min} / {@code max}: the slider range. True when
      * the read-back equals the stored value; a stored value outside the range is left alone (false).
      */

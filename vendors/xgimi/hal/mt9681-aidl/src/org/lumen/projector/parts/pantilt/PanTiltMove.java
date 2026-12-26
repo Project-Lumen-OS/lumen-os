@@ -22,10 +22,8 @@ import java.util.List;
  * is a {@link HeldMotor} (watchdog, a lost stop sent again, a mark for the next process); the watchdog, the focus loss and
  * the close send both stops. Not sent: the reads stock makes only for its data reporter (getCorrectKeystone 12 at open and
  * close, setImageShift). The tint reads of the arrows are the ways of {@link #spot}.
- * 2026-12-09 (RS30 Ultra Max tester: the shift page moves nothing): stock OnlyDisplacementView.dealDispatchKeyEvent sends
- * setKstPrepare(true, 1) at the page's first key DOWN that is not OK / BACK, before that key's translationKst, and
- * close() setKstPrepare(false, 1) after PtzViewModel.close when it was sent (newsettings v1.2.27); the lens shift
- * page (LensHold) already did, this page did not.
+ * As the stock's OnlyDisplacementView the page sends setKstPrepare(true, 1) before the translationKst of its first key that is not OK or BACK, and
+ * setKstPrepare(false, 1) at its end if it did. Without it the picture does not move.
  */
 public final class PanTiltMove {
     private final PanTiltHal h;

@@ -3,7 +3,7 @@ package org.lumen.projector.power;
 
 /**
  * The light calls of the stock "Turn off screen" and of the power key that gives the light back (implemented by
- * {@code Gmpf}, faked by the host tests; plain Java). Stock X50 family: com.xgimi.shutdown PowerUtils.shutScreen ->
+ * {@code Gmpf}, faked by the host tests; plain Java). Stock: com.xgimi.shutdown PowerUtils.shutScreen ->
  * GmDisplayManager.setScreenOnOffWithAction(false, 1), which falls back to setScreenOnOff(false) when the vendor says
  * no; services.jar XgimiWindowManagerDomestic.kPPowerPress with the light off: getHumanDetectScreenOnOff() false ->
  * setHumanDetectScreenOnOff(true), then setScreenOnOff(true). Every method is one call with stock values only

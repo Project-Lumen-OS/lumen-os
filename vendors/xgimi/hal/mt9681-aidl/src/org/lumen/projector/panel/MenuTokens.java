@@ -96,7 +96,7 @@ public final class MenuTokens {
     public static final String R_GAME = "blocked_game", R_NOT_BOOST = "rules_not_boost";
     /** The stock Boost refusals (newsettings three_d_not_image_mode, imax_enhanced_dont_support), this app's strings. */
     public static final String R_BOOST_3D = "boost_not_3d", R_BOOST_IMAX = "boost_not_imax";
-    /** Refusal notes of the colour and screen pages and the original frame (rs30-parity-picture2), the shared menu's texts. */
+    /** Refusal notes of the colour and screen pages and the original frame, the shared menu's texts. */
     public static final String R_ORIGINAL_120 = "lumen_m_original_120", R_ORIGINAL_3D = "lumen_m_original_3d",
             R_IMAX_GAIN = "lumen_m_imax_no_gain", R_IMAX_FILTER = "lumen_m_imax_no_filter";
     /**

@@ -40,7 +40,7 @@ import org.lumen.ui.theme.Ui;
  * The stock lens memory page of the X50 Ultra and Ultra Max (newsettings lens_memory, DataViewModel), from the menu's
  * zoom.memory row: the first row saves where the lens is now under a typed name, every stored position is one row. OK
  * on a position asks what to do (move the lens there, rename, save the current position there, delete), as the stock
- * item menu (2026-12-04: the RS30 Flagships too, whose stock AgileWall app sends the same calls). Every vendor
+ * item menu (the RS30 Flagships too, whose stock AgileWall app sends the same calls). Every vendor
  * call runs on the page's HAL thread through {@link LensMemory}; LensMemoryGmpf refuses them on a gmpf hash whose firmware has not
  * the calls, and the page finishes at once on a model whose menu layer has no zoom.memory row or whose firmware has not.
  */

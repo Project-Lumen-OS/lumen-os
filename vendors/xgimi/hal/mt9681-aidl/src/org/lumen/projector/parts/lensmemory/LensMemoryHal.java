@@ -2,13 +2,10 @@
 package org.lumen.projector.parts.lensmemory;
 
 /**
- * The vendor calls of the stock lens memory of the X50 Ultra and Ultra Max (newsettings data/DataRepository: the
- * lens_memory list of settings_tree_product_dianapro; 2026-12-04: the RS30 Flagships too, whose AgileWall app sends
- * the same calls), each one ProjectorFocusManager call that Gmpf sends only on a gmpf hash whose firmware has it
- * (GmpfFirmware.LENS_MEMORY). 107-110 are BANNED rows of the design notes
- * (R-nimble), unbanned for this app only with their argument ranges (devices/g0111/research/unbanned_lumenprojector.tsv,
- * stock analysis: the vendor keeps the positions in two keys of its own Env store and moves the
- * lens with its own motor control, no calibration and no partition is written). Plain Java so LensMemory is host-tested.
+ * The vendor calls of the stock's lens memory (newsettings data/DataRepository on the X50 Ultra and Ultra Max, the app AgileWall on the RS30 Flagships), each one of
+ * ProjectorFocusManager and sent only on a firmware that has it (GmpfFirmware.LENS_MEMORY). 107 to 110 are banned for every other app and allowed here with these
+ * arguments (devices/g0111/research/unbanned_lumenprojector.tsv): the vendor keeps the positions in two keys of its own Env store and moves the lens with its own motor
+ * control, and no calibration and no partition is written. Plain Java.
  */
 public interface LensMemoryHal {
     /** The id range Lumen sends (stock ids are the largest id + 1, starting at 1). */

@@ -14,7 +14,7 @@ import org.lumen.projector.hal.HdmiGmpf;
 import java.util.function.Consumer;
 
 /**
- * The X50 family's side of the shared HDMI relink (apps/core/lumen-hdmi HdmiRelink): GmTvManager 106 getSignalStatus
+ * The family's side of the shared HDMI relink (apps/core/lumen-hdmi HdmiRelink): GmTvManager 106 getSignalStatus
  * and 39 / 40 get / setEdidVersion with the two stock HDMI mode values (HdmiHal.EDID: Compatible 0, Enhanced 1), on
  * the "lumen-hal" thread. The vendor binder is fetched per call (lumen-hal AidlTransport), so there is no connect event:
  * what a dead process owed is looked at once at the process start. Data and plumbing only.

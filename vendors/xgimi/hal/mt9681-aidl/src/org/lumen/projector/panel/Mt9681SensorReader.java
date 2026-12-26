@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The sensor card's reader of the X50 family (X50 Ultra, Ultra Max, RS30 Ultra Max, TITAN) over the app's own gmpf
+ * The sensor card's reader of the MT9681 family (X50 Ultra, Ultra Max, RS30 Ultra Max, TITAN) over the app's own gmpf
  * client: TemperatureManager 6 inside and 7 the red laser sensor (the reads the signal panel makes) and the DMD sensor.
  */
 public final class Mt9681SensorReader implements SensorReader {

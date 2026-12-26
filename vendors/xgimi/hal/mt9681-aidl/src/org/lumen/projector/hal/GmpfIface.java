@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * GmpfIface: the vendor interfaces of LumenProjector (Gmpf.java), a top-level type since the HAL codes became HalCodes constants
- * (devices/g0111/hal/codes.tsv). The transport keeps the binder and guard state it always had.
- */
 package org.lumen.projector.hal;
 
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.HashRule;
 
+/** The services of the vendor that the calls of {@link GmpfCall} belong to. MediaTek's frame capture has a guard of its own. */
 public enum GmpfIface implements AidlTransport.Service {
     DISPLAY("xgimi.hardware.gmpf.IDisplayManager"),
     FOCUS("xgimi.hardware.gmpf.IProjectorFocusManager"),

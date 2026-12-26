@@ -5,12 +5,9 @@ import org.lumen.hal.ParcelWords;
 import org.lumen.projector.picture.ColorHal;
 
 /**
- * The int32 words of the gmpf calls that carry a parcelable, a byte array or a string, laid out as the stock AIDL Java
- * proxies write them (stable AIDL, VINTF parcelables; the working notes "Wire format"),
- * and the words of their replies read back. Plain Java, host-tested word for word (ColorPagesTest); Gmpf writes these words
- * with writeInt one at a time, so the bytes equal the stock ones (the parcel keeps int32 little endian, as it packs a
- * byte[]). An {@code in} parcelable is the non-null marker 1, then SIZE (counting itself) and the fields in declaration
- * order; an {@code out} one comes back as the return value, the marker, then SIZE and the fields.
+ * The words of the calls that carry a parcelable, an array of bytes or a text, laid out as the stable AIDL proxies of the stock write them, and the words of their answers read
+ * back. An {@code in} parcelable is the marker 1, its size with the size itself, and the fields in the order of their declaration. An {@code out} one comes back as the return
+ * value, the marker, the size and the fields. The client writes the words one by one. Plain Java, held word for word by ColorPagesTest.
  */
 public final class GmpfParcels {
     private GmpfParcels() {}

@@ -48,8 +48,7 @@ public final class EyeSequences {
     /**
      * What persist.sys.humandetect.enable must be set to so that it follows the vendor's switch (62, Env
      * HumanDetect_OnOff, shared by every system on the unit), or null when it already does or 62 is unknown. The
-     * property lives in each system's own /data and goes stale (t13 live: switched on again in stock, the DSU trial
-     * still said false); the stock SystemUI HumanDetectUtils reads it with default "true".
+     * property lives in each system's own /data and goes stale (switched on again in the stock, the other system still said false); the stock SystemUI HumanDetectUtils reads it with default "true".
      */
     static String eyePropFix(Boolean sw, String prop) {
         if (sw == null) return null;

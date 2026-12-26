@@ -2,7 +2,7 @@
 package org.lumen.projector.audio;
 
 /**
- * The X50 family's stock sound page rows next to the sound mode (newsettings v1.1.42 SoundRepository / SoundHelper over
+ * The family's stock sound page rows next to the sound mode (newsettings v1.1.42 SoundRepository / SoundHelper over
  * gmuiapi GmAudioManager): the strong effect (node sound_strong_effect, its v5 choices Harman Kardon and DTS Virtual:X)
  * and the volume balance (sound_volume_balance), the same nodes on the X50 Ultra, Ultra Max and RS30 Ultra Max trees.
  * One method per vendor call; the values are the stock DtsSoundEnum ones.

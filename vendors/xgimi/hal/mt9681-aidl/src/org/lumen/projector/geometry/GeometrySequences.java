@@ -43,9 +43,8 @@ public final class GeometrySequences {
 
     /**
      * Auto keystone now: stock newsettings KeyStoneManager.autoKeystone (settings caller, ACTION_AUTO_KEYSTONE) =
-     * GmDisplayManager.autoKst(), nothing before or after it. The auto focus the tester saw is the vendor's own: its AK
-     * runs an auto focus inside (HB: same stock caller, same call, vendor AF events inside the AK), so stock focuses
-     * too.
+     * GmDisplayManager.autoKst(), nothing before or after it. The vendor's auto keystone runs an auto focus of its
+     * own inside.
      */
     public static int autoKeystone(GeometryHal h) throws Exception {
         return h.autoKeystone();
@@ -95,8 +94,7 @@ public final class GeometrySequences {
      * setTiltShiftMove(13, 0f) (ProjectorFocusManager 88, the lens shift home): stock sends it when
      * getShiftProfessionalMode() reads 1 and otherwise when the unit is not commercial and support_tiltshift_type is
      * 1 / 2 / 3 (X50: 2, consumer), so on the X50 always; the professional-mode read changes nothing and is not sent.
-     * DisplayManager 11 and ProjectorFocusManager 88 are unbanned for LumenProjector only (2026-11-10,
-     * devices/g0111/research/unbanned_lumenprojector.tsv). The return value is the switch back of the chip half.
+     * DisplayManager 11 and ProjectorFocusManager 88 are allowed for LumenProjector only (devices/g0111/research/unbanned_lumenprojector.tsv). The return value is the switch back of the chip half.
      */
     public static boolean keystoneReset(GeometryHal h) throws Exception {
         boolean back = iChipReset(h);
@@ -211,7 +209,7 @@ public final class GeometrySequences {
     public static final long ANGLE_HEARTBEAT_MS = 5_000;
 
     /**
-     * The calls stock newsettings AngleMonitorDialog sends around its level angles (approved for t14), one watch per
+     * The calls stock newsettings AngleMonitorDialog sends around its level angles, one watch per
      * menu: {@link #start} when the angle rows come on screen = show(): getAccTriggerAK() (MotionDetectionManager 7)
      * and, when it reads on, temporarySwitchTrigger(2, false) (the move-triggered auto keystone paused), then
      * setMotionACalEnable(true); {@link #beat} every ANGLE_HEARTBEAT_MS = keepHeartBeat: setMotionACalEnable(true);

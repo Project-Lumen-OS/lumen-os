@@ -5,7 +5,7 @@ import org.lumen.cec.CecWakeFlag;
 
 /**
  * The stock X50 HDMI-CEC switches (plain Java, host-tested by Mt9681CecTest), exactly as stock newsettings
- * signal/SignalRepository sends them on every X50 family tree (dianapro, dianamax, athena35ultramax: node
+ * signal/SignalRepository sends them on every tree of the family (dianapro, dianamax, athena35ultramax: node
  * signal_setting_control_cec). Its framework calls go through XgimiService GimiCommonService to HdmiControlManager; Lumen
  * makes the same HdmiControlManager calls itself ({@link Framework}). Worker thread only. A step that fails does not stop
  * the next one (stock simpleCatch); the result is false then, and the page reads every value back.
@@ -53,8 +53,7 @@ final class CecSequences {
 
     /**
      * The switch's state as stock shows it (SignalRepository.isDeviceAutoStart = TV 53 getCecWakeUpState); null = no
-     * answer. Stock never writes the framework halves outside the two setters, not at a start either (an earlier change:
-     * the old start sync rewrote tv_send_standby_on_sleep to 1 at every start after the maintainer's one-time stock 0).
+     * answer. Stock never writes the framework halves outside the two setters, not at a start either.
      */
     static Boolean wakeRead(CecHal h) {
         try {

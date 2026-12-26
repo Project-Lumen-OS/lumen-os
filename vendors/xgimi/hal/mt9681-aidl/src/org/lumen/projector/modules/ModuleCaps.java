@@ -10,8 +10,7 @@ import java.util.function.Supplier;
 import org.lumen.aipq.FrameStats;
 
 /**
- * What the MT9681 family gives Lumen Store modules beyond the menu (lumen-core CoreCalls.Capability,
- * the design notes): "frames", numbers of the frame on screen from ONE capture thread for every
+ * What the MT9681 family gives Lumen Store modules beyond the menu (lumen-core CoreCalls.Capability): "frames", numbers of the frame on screen from ONE capture thread for every
  * module ({@link FrameHub} over MediaTek's stock VSS service through the family's one HAL client, its Capture =
  * VssFrames), never the frame itself; and "dble", the vendor's dynamic black off at runtime as a lease per module
  * ({@link DbleLease}: RuntimeLight's RAM mark, the stored DBLE choice never changes; no new HAL call), with the user's

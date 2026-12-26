@@ -2,9 +2,8 @@
 package org.lumen.projector.picture;
 
 /**
- * The X50 family's motion compensation, colour gamut, AI contrast, super resolution and rainbow reduction rows (stock
- * newsettings PictureViewModel / PictureRepository / PictureUtils of the X50 v1.2.64 and the RS30 v1.1.42,
- * stock analysis): one method per vendor call, the values and their order are
+ * The family's motion compensation, colour gamut, AI contrast, super resolution and rainbow reduction rows (stock
+ * newsettings PictureViewModel / PictureRepository / PictureUtils of the X50 v1.2.64 and the RS30 v1.1.42): one method per vendor call, the values and their order are
  * PictureSequences'. Gmpf sends them only where ModelMenu names the row (ModelMenu.extras) and refuses them elsewhere.
  */
 public interface PictureHal {
@@ -111,6 +110,6 @@ public interface PictureHal {
     /** GmTvManager 120 setAisrType(on ? 1 : 0). */
     boolean aisrSet(boolean on) throws Exception;
 
-    /** GmTvManager 34 getPictureMode(0) (Hal.pictureMode, the argument of 103 and the office mode rule). */
+    /** GmTvManager 34 getPictureMode(0) (the argument of 103 and the office mode rule). */
     int pictureMode() throws Exception;
 }
