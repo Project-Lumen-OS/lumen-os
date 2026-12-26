@@ -480,7 +480,7 @@ final class KeysTest {
             FakeContext c = apps(ctx(""));
             c.assets.files.put(KeyFeatures.PROFILE, text);
             java.util.Set<String> f = KeyFeatures.of(c);
-            ok(menu.getName() + "/menu.json: the profile's features are read", f.contains("picture.mode") && f.size() > 10
+            ok(menu.getName() + "/menu.json: the profile's features are read", f.contains("settings.remote_keys") && f.size() > 10
                     && !f.contains("gear_short") && !f.contains("options"));
             ok(menu.getName() + ": 3D offered exactly when its profile has picture.3d",
                     ids(KeyActions.available(c)).contains("do:3d") == f.contains("picture.3d"));

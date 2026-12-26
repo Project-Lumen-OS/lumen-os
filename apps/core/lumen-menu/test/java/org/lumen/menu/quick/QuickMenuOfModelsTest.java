@@ -56,17 +56,20 @@ final class QuickMenuOfModelsTest {
         int sliders = 0;
         for (MenuSpec.Tile t : spec.sliders) if (usable.test(t.id)) { want.add(Collections.singletonList(t.id)); sliders++; }
         assertWithMessage(dev + ": the default menu packs to today's card " + c.keyRows() + " vs " + want).that(c.keyRows()).isEqualTo(want);
-        int h = 24 + 124 + rows * 120 + (rows - 1) * 16 + (sliders > 0 ? 16 + 120 + (sliders - 1) * 112 : 0) + 24;
-        assertWithMessage(dev + ": the default card is today's height " + h + " (" + c.height + ")").that(c.height == h).isTrue();
         assertWithMessage(dev + ": the default card fits").that(c.fits()).isTrue();
-        int y = 24 + 124;
-        for (QuickPacker.Line l : c.lines) {
-            if (l.kind == LineKind.TILES) {
-                assertWithMessage(dev + ": tile row at today's place " + l.top).that(l.top == y && l.height == 120).isTrue();
-                y += 136;
+        // the rows of that card had a wide tile each; four small ones make a row of 124 px (QuickEditorTest)
+        if (!wides.isEmpty()) {
+            int h = 24 + 124 + rows * 120 + (rows - 1) * 16 + (sliders > 0 ? 16 + 120 + (sliders - 1) * 112 : 0) + 24;
+            assertWithMessage(dev + ": the default card is today's height " + h + " (" + c.height + ")").that(c.height == h).isTrue();
+            int y = 24 + 124;
+            for (QuickPacker.Line l : c.lines) {
+                if (l.kind == LineKind.TILES) {
+                    assertWithMessage(dev + ": tile row at today's place " + l.top).that(l.top == y && l.height == 120).isTrue();
+                    y += 136;
+                }
             }
+            if (sliders > 0) assertWithMessage(dev + ": the first slider at today's place").that(c.lines.get(rows).top == y + 6).isTrue();
         }
-        if (sliders > 0) assertWithMessage(dev + ": the first slider at today's place").that(c.lines.get(rows).top == y + 6).isTrue();
         assertWithMessage(dev + ": nothing stored, the default shows").that(QuickLayoutJson.reconcile(null, QuickCatalog.of(spec, usable), d) == d).isTrue();
     }
 

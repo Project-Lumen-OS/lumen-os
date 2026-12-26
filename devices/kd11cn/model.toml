@@ -48,7 +48,8 @@ hal_calls = 'none'
 [image]
 recipe = 'x50'
 base = 'arm64'
-uffd = 'unread'
+# CONFIG_USERFAULTFD=y of the kernel 5.15.192 in its boot image
+uffd = 'yes'
 projector = 'kd11cn'
 flags = 'liveonly pub'
 tag = 'kd11cn-{v}-pub'

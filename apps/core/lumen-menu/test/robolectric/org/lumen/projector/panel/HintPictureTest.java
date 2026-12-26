@@ -97,7 +97,10 @@ public final class HintPictureTest {
             if (!p.has(FeatureId.PROJECTION_REAR)) continue;
             n++;
             assertWithMessage("%s", x).that(p.hint(FeatureId.PROJECTION_REAR)).isEqualTo(ProjectionSetup.HINT);
-            assertWithMessage("%s", x).that(p.options(FeatureId.PROJECTION_MODE)).containsExactly("auto", "table", "ceiling").inOrder();
+            assertWithMessage("%s", x).that(p.options(FeatureId.PROJECTION_MODE)).containsAtLeast("table", "ceiling").inOrder();
+        }
+        for (Model x : Model.by("xgimi")) {                      // the auto flip is a call of that vendor
+            if (x.menu.has(FeatureId.PROJECTION_REAR)) assertWithMessage("%s", x).that(x.menu.options(FeatureId.PROJECTION_MODE)).containsExactly("auto", "table", "ceiling").inOrder();
         }
         assertThat(n).isAtLeast(6);
     }

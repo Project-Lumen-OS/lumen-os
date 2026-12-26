@@ -121,13 +121,14 @@ final class SourceTest {
         }
     }
 
-    /** The table in the projector app of every model with a menu of its own. */
+    /** The table in the projector app of every model whose menu has the inputs. */
     @Test void everyModelHasItsTable() throws IOException {
         Set<String> models = new TreeSet<>();
         Map<String, SourceRule> rules = new TreeMap<>();
         for (String line : Files.readAllLines(Path.of(System.getProperty("lumen.models"), "recipes.tsv"))) {
             String[] row = line.split("[\\t ]+");      // MODEL, APP, and the words of a line of its recipe
-            if (row[1].equals("LumenProjector") && row[2].equals("menu")) models.add(row[0]);
+            if (row[1].equals("LumenProjector") && row[2].equals("menu")
+                    && Files.readString(Path.of(System.getProperty("lumen.models"), row[0], "menu.json")).contains("\"input\"")) models.add(row[0]);
             if (row.length == 5 && row[4].equals("assets/lumen_source/source.tsv")) {
                 rules.put(row[0], SourceRule.parse(Files.readString(Path.of(System.getProperty("lumen.gsi"), row[3]))));
             }

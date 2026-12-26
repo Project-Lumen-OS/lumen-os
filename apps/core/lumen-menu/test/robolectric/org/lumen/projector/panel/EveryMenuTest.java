@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.Assume.assumeTrue;
 
 import android.app.Application;
 import android.content.Context;
@@ -112,7 +113,8 @@ public final class EveryMenuTest {
             tiles.add(t.key);
             assertWithMessage(t.key + ": its title").that(t.title().toString()).isNotEmpty();
         }
-        assertThat(tiles).containsAtLeast(MenuSpec.GENERAL, MenuSpec.THEME, MenuSpec.PICTURE);
+        assertThat(tiles).containsAtLeast(MenuSpec.GENERAL, MenuSpec.THEME);
+        assertThat(tiles.contains(MenuSpec.PICTURE)).isEqualTo(model.spec.hasSection(MenuSpec.PICTURE));
         for (String key : tiles) {
             if (!screen.menu.isShowing()) screen.show(null);
             CardTile t = screen.tile(key);
@@ -196,6 +198,7 @@ public final class EveryMenuTest {
     /** "Back closes the entire menu from second-level pages if the settings button is set to go directly to Picture." Each page behind a row. */
     @Test
     public void backLeadsFromEveryPageBehindPictureToPicture() {
+        assumeTrue(model.spec.hasSection(MenuSpec.PICTURE));              // else the settings button has no such choice
         assertThat(GearKeyPrefs.set(RuntimeEnvironment.getApplication(), "picture")).isTrue();
         settingsButton();
         assertThat(where()).isEqualTo("picture 2 list");
@@ -220,6 +223,7 @@ public final class EveryMenuTest {
     /** The same for the list of every section that the user goes to from there. */
     @Test
     public void backLeadsFromTheListOfEverySectionToTheRail() {
+        assumeTrue(model.spec.hasSection(MenuSpec.PICTURE));              // else the settings button has no such choice
         assertThat(GearKeyPrefs.set(RuntimeEnvironment.getApplication(), "picture")).isTrue();
         settingsButton();
         for (int i = 0; i < 30 && where().endsWith("list"); i++) {               // LEFT is a step on a choice, so from another row
