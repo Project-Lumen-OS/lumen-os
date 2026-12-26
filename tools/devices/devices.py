@@ -20,11 +20,6 @@ Identity: a projector is (family, model) = (ro.product.device, ro.boot.xgimi.mod
 models from one product image, so one family can hold several entries; each (family, model) pair belongs to one
 entry only. The folder name (codename) is the Lumen name of the entry; family defaults to it.
 
-Model folders: devices/<code>/model.conf names a model code that XGIMI sells on the product image of another entry
-(model=CODE, line=the folder of the line of that entry, image=that entry's codename; the HB: devices/g0148 and
-devices/g0118 of the image devices/g0130, line vendors/xgimi/lines/hb). It is no entry: load(), list
-and get never return it; validate checks it (model_folders()).
-
 Status: supported entries are the devices the tools work with. An entry with status=research only names a projector that is
 not supported (no image, no install, no OTA): load(), list and every tool on top of them never return it, get refuses it
 by name, load_all shows it.
@@ -264,40 +259,6 @@ def vendor_conf(path):
     return out
 
 
-MODEL_KEYS = ("model", "line", "image")
-
-
-def model_folders(root=ROOT):
-    """[(folder, path, {key: value}, [problem])] of every devices/<folder>/model.conf: a model code sold on the image of
-    another entry (model= the code, folder = the code in lower case; line= the folder of the line of that entry; image=
-    that entry's codename). No device.conf next to it, no other key."""
-    out = []
-    d = os.path.join(root, "devices")
-    for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-        p = os.path.join(d, n, "model.conf")
-        if not os.path.isfile(p):
-            continue
-        vals, problems = {}, []
-        for i, line in enumerate(open(p, encoding="utf-8"), 1):
-            line = line.rstrip("\n")
-            if not line.strip() or line.startswith("#"):
-                continue
-            k, eq, v = line.partition("=")
-            if not eq or k not in MODEL_KEYS or k in vals or not re.match(r"^[A-Za-z0-9._/-]+$", v):
-                problems.append("line %d: %r is not one of %s=VALUE (each once)" % (i, line, "|".join(MODEL_KEYS)))
-            else:
-                vals[k] = v
-        problems += ["no %s=" % k for k in MODEL_KEYS if k not in vals and not problems]
-        if not problems and vals["model"].lower() != n:
-            problems.append("model %s, but the folder is %s (the model code in lower case)" % (vals["model"], n))
-        if not problems and not os.path.isdir(os.path.join(root, vals["line"])):
-            problems.append("line %s does not exist" % vals["line"])
-        if layered.exists(os.path.join(d, n, "device.conf")):
-            problems.append("a model folder holds no device.conf (devices/%s is a registry entry)" % n)
-        out.append((n, p, vals, problems))
-    return out
-
-
 def validate(root):
     """-> (errors, notes) over every device.conf."""
     errs, notes, seen, fams = [], [], {}, {}
@@ -418,30 +379,6 @@ def validate(root):
             errs.append("%s: %s -> %s, but devices/%s is no registry entry" % (layered.ALIASES, old, code, code))
         if os.path.exists(os.path.join(root, "devices", old)):
             errs.append("%s: %s is an old name, yet devices/%s exists" % (layered.ALIASES, old, old))
-    # devices/<code>/model.conf: a model folder of a line whose one image is another entry's (the HB: g0148 and g0118 of
-    # the image g0130); it names the line of that entry and holds no registry entry of its own
-    for code, path, vals, problems in model_folders(root):
-        rel = os.path.relpath(path, root)
-        errs.extend("%s: %s" % (rel, p) for p in problems)
-        if problems:
-            continue
-        img = vals["image"]
-        conf = os.path.join(root, "devices", img, "device.conf")
-        if img not in entries:
-            errs.append("%s: image %s is no registry entry" % (rel, img))
-            continue
-        try:
-            d = _device(layered.effective(conf))
-            lines = [os.path.relpath(p, root) for p in layered.dirs(conf)[1:]]
-        except (layered.LayerError, KeyError) as e:
-            errs.append("%s: image %s does not load: %s" % (rel, img, e))
-            continue
-        if vals["model"] not in d.get("models", []):
-            errs.append("%s: model %s is not one of the models of %s (%s)" % (rel, vals["model"], img, " ".join(d.get("models", []))))
-        elif vals["model"] == d["models"][0]:
-            errs.append("%s: model %s is the first model of %s: that folder is its own" % (rel, vals["model"], img))
-        if vals["line"] not in lines:
-            errs.append("%s: line %s is no family of devices/%s" % (rel, vals["line"], img))
     # a codename names its own family or a family nobody else uses: the family horse_popular is what the Z9X G0082,
     # the X50 line and the RS30 report, so each of those entries has its own folder name and says family=horse_popular
     for rel, (code, fam) in sorted(fams.items()):

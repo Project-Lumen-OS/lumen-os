@@ -231,33 +231,5 @@ expect alias_twice 1 py --root "$R" validate
 good "$R"; printf 'old_one\tmid_one\nmid_one\talpha_one\n' > "$R/devices/ALIASES.tsv"
 expect alias_chain 1 py --root "$R" validate
 
-# ---- devices/<code>/model.conf: a model code sold on another entry's image, named by its code, sharing the line file
-line() { # dir: alpha_one sold as Tta and Ttm on one image, of the line vendors/t/lines/tl, devices/ttm a model folder
-  good "$1"; mkdir -p "$1/vendors/t/lines/tl" "$1/devices/ttm"
-  printf "[device]\nplatform = 'tp1'\n" > "$1/vendors/t/lines/tl/tl.toml"
-  echo "extends = 'vendors/t/lines/tl'" > "$1/devices/alpha_one/model.toml"
-  sed -i.bak 's/^models=Tta$/models=Tta Ttm/' "$1/devices/alpha_one/device.conf"
-  printf '# test model\nmodel=Ttm\nline=vendors/t/lines/tl\nimage=alpha_one\n' > "$1/devices/ttm/model.conf"
-}
-line "$R"
-expect model_folder_valid 0 py --root "$R" validate
-expect model_folder_no_entry 0 test "$(py --root "$R" list | grep -c '^ttm')" = 0
-line "$R"; sed -i.bak 's/^image=.*/image=beta_two/' "$R/devices/ttm/model.conf"
-expect model_folder_not_a_model_of_its_image 1 py --root "$R" validate
-line "$R"; sed -i.bak 's/^image=.*/image=gone_one/' "$R/devices/ttm/model.conf"
-expect model_folder_image_no_entry 1 py --root "$R" validate
-line "$R"; sed -i.bak 's/^model=.*/model=Ttn/' "$R/devices/ttm/model.conf"
-expect model_folder_not_its_code 1 py --root "$R" validate
-line "$R"; sed -i.bak 's#^line=.*#line=vendors/t/lines/none#' "$R/devices/ttm/model.conf"
-expect model_folder_line_missing 1 py --root "$R" validate
-line "$R"; rm "$R/devices/alpha_one/model.toml"
-expect model_folder_line_not_included 1 py --root "$R" validate
-line "$R"; echo 'name=x' >> "$R/devices/ttm/model.conf"
-expect model_folder_other_key 1 py --root "$R" validate
-line "$R"; mkdir -p "$R/devices/tta"; printf 'model=Tta\nline=vendors/t/lines/tl\nimage=alpha_one\n' > "$R/devices/tta/model.conf"
-expect model_folder_first_model 1 py --root "$R" validate
-line "$R"; cp "$R/devices/alpha_one/device.conf" "$R/devices/ttm/device.conf"
-expect model_folder_with_device_conf 1 py --root "$R" validate
-
 echo "devices_test: $PASS passed, $FAIL failed"
 [ $FAIL = 0 ]
