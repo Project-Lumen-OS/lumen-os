@@ -487,11 +487,11 @@ public class PassthroughActivity extends Activity {
         refreshState();
     }
 
-    /** Main thread: the port input of a CEC child input, else mInputId itself (cached per input). */
+    /** Main thread: the port input of a CEC child input, else mInputId itself. Kept for the input once the framework names its port. */
     private String stateId() {
         String id = mInputId;
         if (id == null) return null;
-        if (!id.equals(mStateFor)) {
+        if (!id.equals(mStateFor) || mStatePort <= 0) {
             mStateFor = id;
             mStateId = HdmiInputs.stateInputId(this, id);
             mStatePort = HdmiInputs.portOf(HdmiInputs.info(this, mStateId));
