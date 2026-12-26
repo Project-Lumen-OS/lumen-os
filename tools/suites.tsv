@@ -13,5 +13,3 @@
 # A document (.md) is only there if it is named itself, as in changes/*.md, or lies in docs/. By hand a suite runs in the checkout.
 # name	kind	needs	reads	command from the root of the tree
 @models	devices,vendors/*/*.toml,vendors/*/firmware,vendors/*/hal-tables,vendors/*/lines,vendors/*/platforms
-devices-devices	test	-	@models	tools/devices/test/devices_test.sh
-devices-family	test	-	devices,vendors	tools/devices/test/family_test.py

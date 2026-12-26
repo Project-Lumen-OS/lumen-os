@@ -17,14 +17,14 @@ class ScriptsTest {
 
     @Test fun `a script may be where nothing else can be`() {
         for (file in listOf("platform/image/a.sh", "vendors/v/lines/l/image/a.sh", "devices/d/image/a.sh", "release/x/image/a.sh", "apps/core/m/image/a.sh", "vendors/v/modules/m/assets/m/a.sh",
-            "image-plan/ci/a.sh", "platform/kernel/tools/a.sh", "vendors/v/kernel/hub/build.sh", "vendors/v/modules/m/kernel/tools/a.sh", "lineage/container.sh", "lineage/patches/wifi/a.sh", "apps/airplay/jni/a.sh", "tools/stats/server/a.py"))
+            "image-plan/ci/a.sh", "platform/kernel/tools/a.sh", "vendors/v/kernel/hub/build.sh", "vendors/v/modules/m/kernel/tools/a.sh", "lineage/container.sh", "lineage/patches/wifi/a.sh", "apps/airplay/jni/a.sh"))
             assertWithMessage(file).that(Scripts.misplaced(file)).isNull()
     }
 
     @Test fun `any other script is refused, and the answer says what to do`() {
         for (file in listOf("tools/a.sh", "apps/home/test/a.sh", "platform/image/test/a.sh", "platform/kernel/hub/test/a.sh", "vendors/v/modules/m/kernel/test/a.sh", "lineage/patches/wifi/test/a.sh", "image-plan/ci/deep/a.sh", "a.sh"))
             assertWithMessage(file).that(Scripts.misplaced(file)).contains("$file: a shell script that has no home here. One stays shell only if it runs on the projector")
-        for (file in listOf("tools/a.py", "platform/image/a.py", "platform/kernel/tools/a.py", "image-plan/ci/a.py")) assertWithMessage(file).that(Scripts.misplaced(file)).contains("$file: Python. Write it in Kotlin")
+        for (file in listOf("tools/a.py", "platform/image/a.py", "platform/kernel/tools/a.py", "image-plan/ci/a.py", "tools/devices/a.py", "tools/stats/server/a.py")) assertWithMessage(file).that(Scripts.misplaced(file)).contains("$file: Python. Write it in Kotlin")
     }
 
     @Test fun `a star behind a temporary folder that nobody has looked at is named`() {

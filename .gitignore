@@ -63,8 +63,7 @@ audio_policy_configuration.xml
 # the kernel hub modules, an input that ./gradlew fetchInputs brings
 vendors/xgimi/kernel/lumen_port/prebuilt/*.ko
 *.sig
-# small made-up files that the tests read, and the start animation (own work, apps/core/lumen-audio/README.md)
-!tools/devices/test/privapp/*.bin
+# the start animation (own work, apps/core/lumen-audio/README.md)
 !platform/image/bootanimation.zip
 out/
 build/

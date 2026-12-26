@@ -10,7 +10,7 @@ import org.lumen.kt.UsageError
 /**
  * kt scripts [--root DIR] check: Lumen OS is built, checked and released by Gradle and Kotlin, and a script is only where nothing else can be (part of ./gradlew guards).
  *
- * 1. No Python, but for the server of the statistics, which is a program of its own.
+ * 1. No Python.
  * 2. Shell only in the [places] where it is at home.
  * 3. A script that makes a temporary folder looks whether it has got one before it names files in it with a star: `X=$(mktemp -d)` that failed leaves X empty, and all of $X/bin is all of /bin then.
  *    It is asked with `||` in the same line, with `set -e` above it, or with : "${X:?}" in the next line.
@@ -33,15 +33,10 @@ object Scripts {
         "runs before Gradle does" to Regex("image-plan/ci/[^/]+\\.sh|tools/container/[^/]+\\.sh"),
         "calls make, clang or the build of Android" to Regex("(platform|vendors/[^/]+|vendors/.*/modules/[^/]+)/kernel/(?!.*test/).*\\.sh|lineage/[^/]+\\.sh|lineage/patches/(?!.*test/).*\\.sh|apps/airplay/jni/[^/]+\\.sh"),
     )
-    private val python = Regex("tools/stats/.*\\.py")
-
-    /** Folders with scripts of the time before. Each one goes with its last script, and no new folder comes here. */
-    private val left = listOf("lineage/gmsprops/test/", "release/ota/", "tools/devices/", "tools/lumen/", "tools/release/", "vendors/xgimi/lines/x50/test/")
 
     /** Why the script [file] may not be where it is, null if it may. */
     fun misplaced(file: String): String? = when {
-        left.any(file::startsWith) -> null
-        file.endsWith(".py") -> if (python.matches(file)) null else "$file: Python. Write it in Kotlin, as a task of Gradle or a command of tools/kt (docs/TESTING.md)"
+        file.endsWith(".py") -> "$file: Python. Write it in Kotlin, as a task of Gradle or a command of tools/kt (docs/TESTING.md)"
         places.any { (_, place) -> place.matches(file) } -> null
         else -> "$file: a shell script that has no home here. One stays shell only if it ${places.joinToString(", or ") { it.first }}. Write any other in Kotlin, as a task of Gradle or a command of tools/kt (docs/TESTING.md)"
     }
