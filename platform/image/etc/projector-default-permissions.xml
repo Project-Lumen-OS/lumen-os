@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Z9X v6.1: /system/product/etc/default-permissions/z9x-projector.xml
+<!-- /system/product/etc/default-permissions/z9x-projector.xml
      Runtime permissions of org.lumen.projector (/system/app, platform-signed, not priv-app) for the
      BLE remote auto-pairing (module remote). Read by DefaultPermissionGrantPolicy
      (getDefaultPermissionFiles reads /system, /vendor, /odm, /product, /system_ext and /oem

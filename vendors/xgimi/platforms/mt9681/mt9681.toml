@@ -29,7 +29,7 @@ fastboot_product = 'mt5877'
 # the two apps of the image that talk to the projector HAL, each with the list of its calls: the projector app, and the fail-safe of the
 # eye protection LumenEyeGuard, which also sends the stock boot handshake. It reads the switch and the
 # mode (DisplayManager 127 and 62) and has no setter of the eye protection. The rules of the packages hold both to these lists
-# (./gradlew :image-plan:appRules on the sources, dexRules on the classes), and image/verify.tsv the image
+# (./gradlew :image-plan:appRules on the sources, dexRules on the classes), and the image checks of the line the image
 hal_calls = 'LumenProjector:devices/g0111/research/allowed_lumenprojector.tsv LumenEyeGuard:devices/g0111/research/allowed_x50eyeguard.tsv'
 # these projectors have the HB's AIDL codes at the same places, so the HB's table of banned and review calls holds here too
 hal_banned = 'devices/g0130/research/banned.tsv'

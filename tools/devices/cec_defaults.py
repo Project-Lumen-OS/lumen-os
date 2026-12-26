@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """cec_defaults.py: the HDMI-CEC defaults of every Lumen image are the stock XGIMI ones, one table for all models
-(2026-11-15: do it the way stock does it; stock sends no <Standby> to the HDMI devices when it sleeps).
+(stock sends no <Standby> to the HDMI devices when it sleeps).
 
   cec_defaults.py [--root DIR] check        exit 0 when everything below holds, 1 with every reason otherwise
   cec_defaults.py [--root DIR] write        (re)writes the one lumen_cec.xml of the framework RROs
@@ -21,13 +21,13 @@ check:
     setting the app can write
   - every stock dump column (and only those columns) agrees with the table for every covered resource, every
     supported device has a dump of its own stock firmware
-  - every supported device's image has exactly one framework RRO (an app of its build.conf whose overlay targets
+  - every supported device's image has exactly one framework RRO (an app of its model.toml whose overlay targets
     "android"), built from the one RRO apps/overlays/framework with vendors/xgimi/overlays/framework as a base; the
     res/values/lumen_cec.xml in there equals the rendered table, which is the same for every device; no other resource
     file under apps/, devices/ or vendors/ sets a config_cec* value (no device keeps its own copy)
   - every device recipe with the lumen-cec module ships the table as assets/lumen_cec/defaults.tsv
-The RRO states every _default bool of every covered setting (not only those that differ from LineageOS): an older
-overlay of lower priority in the same image (the Z9X 1.0.9 base of the X50 images) cannot leave a value of its own.
+The RRO states every _default bool of every covered setting (not only those that differ from LineageOS), so no other
+overlay of the image can leave a value of its own.
 """
 import hashlib
 import os

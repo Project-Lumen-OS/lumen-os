@@ -17,7 +17,7 @@
 #  hdmi     shown only when the projector has at least this many HDMI inputs (TvInputManager), 0 = always
 #  icon     its Lumen icon on the screen: res/drawable/lumen_ic_<icon> of apps/core/lumen-icons (Material Symbols,
 #           tools/icons/icons.tsv), one per action, the HDMI actions share the HDMI port
-#  stock    stock function codes it stands for (_i.json functionCode: title)
+#  stock    stock function codes it stands for (functionCode: title of the stock settings)
 #  note     why
 id	keycode	intent	feature	name	hdmi	icon	stock	note
 source	TV_INPUT	-	-	source	1	input	-	the input chooser (the stock Source key 2115): nothing to choose without an HDMI input

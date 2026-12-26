@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lumen OS RS30 Ultra Max (g0155): /system/etc/sysconfig/rs30.xml, next to the shared z9x.xml
-     (overlay/v1/z9x-sysconfig-nogms.xml: Lumen Home, tvinput, AirPlay, screen mirroring, LineageOS stats off).
+<!-- The images on the RS30 recipe: /system/etc/sysconfig/rs30.xml, next to the shared z9x.xml
+     (platform/image/etc/sysconfig-nogms.xml: Lumen Home, tvinput, AirPlay, screen mirroring, LineageOS stats off).
      The base sets config_stopSystemPackagesByDefault=true: a system package with an exported launcher activity starts
      in the stopped state and gets no BOOT_COMPLETED until it is opened once. The MT9681 projectors' apps of this image must
      run from the first boot (the projector app: menu, remote keys, statistics; the eye-protection fail-safe). -->

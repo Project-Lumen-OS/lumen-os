@@ -3,13 +3,13 @@
 # version and what every model has, and what adb may do is written by the policy (image-plan/policy).
 ro.lumen.device=play6
 ro.lumen.models=G0058
-# GPU driver name (t5 USB log: surfaceflinger and zygote aborted 232 times with "couldn't find an OpenGL ES
-# implementation"). The vendor ships /vendor/lib/egl/libGLES_mali.so; stock Android 11's loader found it
+# GPU driver name, without which surfaceflinger and zygote abort with "couldn't find an OpenGL ES
+# implementation". The vendor ships /vendor/lib/egl/libGLES_mali.so; stock Android 11's loader found it
 # with a libGLES_*.so wildcard, Android 14 only tries libGLES_<ro.hardware.egl> and libGLES_<board>
 # (mt5889), so the name has to be set.
 ro.hardware.egl=mali
 
-# ---- identity. t10 showed the base's "AOSP TV on ARM"
+# ---- identity. Without it the base shows its "AOSP TV on ARM"
 # (ro.product.model is derived from ro.product.product.model when nobody sets it) and stock showed
 # "XGIMI TV"; the pinned Lumen apps fall back to Z9X names when nothing better is there. org.lumen.projector
 # copies this model into Settings.Global device_name once (empty or a Z9X name only).
@@ -21,7 +21,7 @@ bluetooth.device.class_of_device=44,4,60
 # The base product build.prop says "emulator" (stock: tv). Check on the device that `wm density` stays 320.
 ro.build.characteristics=tv
 # First-boot language and time zone: devices/_image/first_start_prop.txt, the one setting of every model, appended
-# after these lines by the recipe (image-plan/layer/recipes/play6.tsv). It replaced the Play 6 line of t19 and the vendor's Asia/Shanghai (2026-11-13: no fixed zone).
+# after these lines by the recipe (image-plan/layer/recipes/play6.tsv).
 
 # ---- performance. The vendor
 # build.prop already sets ro.config.low_ram=true, the dalvik heap (8m/192m/512m, 0.75, 512k/2m), dex2oat
@@ -29,11 +29,11 @@ ro.build.characteristics=tv
 # background dexopt (idle + AC): one thread on the vendor's background CPU (cpuset background = 3)
 dalvik.vm.background-dex2oat-threads=1
 dalvik.vm.background-dex2oat-cpu-set=3
-# vendor debug logging below INFO (gmpf_main about 50 lines/s on t10): the one list of every XGIMI image,
+# vendor debug logging below INFO (gmpf_main writes about 50 lines a second): the one list of every XGIMI image,
 # vendors/xgimi/image/vendor_log_prop.txt, appended after this file by props.tsv. MCU_BUS, IOT_CTRL and FACTORY_ENV
 # stay at their default: they are the only vendor traces of the power state.
 
-# Lumen OS 1.0.6: this base carries lineage/patches/input (PhoneWindowManager hands the volume keys to the
+# This base carries lineage/patches/input (PhoneWindowManager hands the volume keys to the
 # focused window while sys.lumen.volkeys_until is in the future). The zoom and shift screen then uses stock's keys
 # (arrows move, VOLUME UP / DOWN size); without this mark it has the two pages of the other projectors.
 ro.lumen.volkeys=1

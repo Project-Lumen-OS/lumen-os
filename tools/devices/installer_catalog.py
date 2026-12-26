@@ -40,7 +40,7 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
            picks Beta, so a stable trial build keeps only the stock versions no beta trial build of the model takes
            and is left out when none is left (the app then reads the beta without a choice). Every trial build that
            stays must carry the reader that gives a trial the projector's own vendor files (release/ota/image/
-           lumen_blobs.sh with its blobs.conf, or the X50 line's older blobs_stock_dsu.sh: sound path, codecs, secure
+           lumen_blobs.sh with its blobs.conf, or the blobs_stock_dsu.sh of the older releases: sound path, codecs, secure
            video): erofs lookup over HTTP ranges, cached by sha256 in readers.json next to the --cache file. A trial
            build without it, or an image that cannot be read, stops the build
   models   a trial build is offered to a model only when its image is for that model: ro.lumen.models of its build.prop

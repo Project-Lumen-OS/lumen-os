@@ -1,10 +1,7 @@
-# Property edits of the Z9X image on the arm64 LineageOS base this tree builds (image-plan/layer/recipes/z9x.tsv).
-# The format is described in vendors/xgimi/lines/x50/image/x50_prop.txt. Base: arm64 of image-plan/layer/models.tsv. The rows are the ones the Z9X 1.1.0-beta18 image (on the published 1.0.9 base)
-# carries over its base's build.prop files, row for row (vendors/xgimi/lines/z9x/base-parity.md lists each); the
-# language/time zone rows come from devices/_image/first_start_prop.txt and the vendor log rows from
+# Property edits of the Z9X image (image-plan/layer/recipes/z9x.tsv). The format is described in vendors/xgimi/lines/x50/image/x50_prop.txt. The rows
+# about the language and the time zone come from devices/_image/first_start_prop.txt and those of the vendor log from
 # vendors/xgimi/image/vendor_log_prop.txt, as on every model.
-# Words: VC (the Z9X version code of V), INCREMENTAL (var.INCREMENTAL: this base's stamp + .lumen10, the OTA line's
-# incremental), MANIFEST (var.MANIFEST), AB_OTA (var.AB_OTA), BUILDID (the build's build_id).
+# Words beside those: @INCREMENTAL@, @MANIFEST@ and @AB_OTA@ of the table [image] in model.toml, and @BUILDID@, the whole build id.
 [system]
 ro.product.system.model=XGIMI Z9X
 ro.build.display.id=Lumen OS @V@ (AP2A.240905.003, @BID@)
@@ -38,7 +35,7 @@ bluetooth.device.class_of_device=44,4,60
 # SurfaceFlinger may compose up to the 3840x2160 of the panel (the vendor says 1920x1080)
 +ro.surface_flinger.max_graphics_width=3840
 +ro.surface_flinger.max_graphics_height=2160
-# the partitions an OTA of the Z9X updates (release/ota/image/ota_props.txt, var.AB_OTA)
+# the partitions an OTA of the Z9X updates (release/ota/image/ota_props.txt)
 +ro.product.ab_ota_partitions=@AB_OTA@
 # the identity the apps read: the Z9X, the platform set on release keys, the public no-Google edition
 +ro.lumen.keys=release

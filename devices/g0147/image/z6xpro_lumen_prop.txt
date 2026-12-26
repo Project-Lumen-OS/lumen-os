@@ -14,38 +14,33 @@ bluetooth.device.default_name=XGIMI Z6X Pro Flagship
 bluetooth.device.class_of_device=44,4,60
 # Language, time zone and the language lists of the first start: devices/_image/first_start_prop.txt, the one
 # setting of every model, which the recipe appends after this file (2026-11-13: English, not Russian).
-# t7: sleep = STR, as stock HB (stock POWER -> XgimiWindowManagerDomestic.reallyGoToSleep
+# Sleep = STR, as stock HB (stock POWER -> XgimiWindowManagerDomestic.reallyGoToSleep
 # -> PowerManager.goToSleep, ro.vendor.mstar.str.enable=user_mode, the projector suspends to RAM, it never shuts
-# down). t5b / t6 had the StrGate kill switch 0: lamp-only standby, then a real power-off after 30 min, so every wake
-# was a 40-60 s cold boot. The wake sources are armed by the kernel itself (hb-t6 read only, /sys/mtk_pm/wakeup_source:
-# bt-gpio, ir0, keypad0, cec0, voice, wifi-gpio, mute-gpio = 1, the dtbo "mediatek,pm" table); a BLE remote / wake.sh
-# wake from power-off is proven (wake source 44 = bt-gpio), from STR it is a manual test. 1 = StrGate
-# default: lamp off, then Android sleep and STR at once; no power-off window. A USB host on the cable still blocks STR
-# (then lamp-only standby, CPU awake, no power-off), so the builder's adb cable keeps the HB reachable.
+# down). With 0 (StrGate) only the lamp goes off, and after 30 min the projector, so that a wake is a cold start of 40 to 60 s.
+# The wake sources are armed by the kernel itself (/sys/mtk_pm/wakeup_source: bt-gpio, ir0, keypad0, cec0, voice, wifi-gpio,
+# mute-gpio = 1, the dtbo "mediatek,pm" table). A USB host on the cable blocks STR: then only the lamp is off and the CPU awake.
 persist.lumen.allow_str=1
-# t7: no boot-dark power-off on the HB. StandbyController powers a projector off again when it rebooted by itself while
-# dark (a Z9X PM51 reset, boot_reason 0xF1 / 0xD1, wake source "(null)"); stock HB has no such path, and the hb-t6
-# boot after flashing (an ordinary reboot) already read 0xD1 and "(null)", so those Z9X markers do not mean a reset
-# here. An STR that ends in a reset boots normally, as stock.
+# No boot-dark power-off on the HB. StandbyController powers a projector off again when it rebooted by itself while
+# dark (a Z9X PM51 reset, boot_reason 0xF1 / 0xD1, wake source "(null)"); stock HB has no such path, and an
+# ordinary reboot reads 0xD1 and "(null)" here, so those Z9X markers do not mean a reset. An STR that ends in a reset boots normally, as stock.
 persist.lumen.bootdark=0
-# t7: the stock value of the digital audio format marker (stock getprop: pcm, set at boot by XgimiService
+# The stock value of the digital audio format marker (stock getprop: pcm, set at boot by XgimiService
 # MtkAudio.init when spdif_mode is empty). No HB vendor file reads it (only the stock system libxgimiaudiopolicy.so,
 # not in Lumen); the HAL mode itself follows setParameters("digital_output_format=..."), which Lumen's projector app
 # sends. Kept for getprop parity with stock.
 vendor.xgimi.system.audio.digital_output_format=pcm
-# t8: LE privacy off, as the Z9X line images set it.
-# Bluetooth log of hb-t7b, 2026-10-30: after a reboot the stack sent 49 LE Extended Create
-# Connection (0x2043) to the bonded remote <mac> with own_address_type=1 (random, a private address), each
-# CONNECTION_FAILED_ESTABLISHMENT after about 330 ms; the XGIMI BLE remote only answers the HB's public address
-# <mac>, so it had to be paired again by hand. With this line the stack uses own_address_type=0 (public).
+# LE privacy off, as the images with 64 bit set it (vendors/xgimi/image/always_on.rc).
+# With privacy on, the stack calls the paired remote after a reboot with own_address_type=1 (random, a private address), and
+# each LE Extended Create Connection (0x2043) ends in CONNECTION_FAILED_ESTABLISHMENT: the XGIMI BLE remote only answers the
+# public address of the HB, so it would have to be paired again by hand. With this line the stack uses own_address_type=0 (public).
 # Only the build.prop line, no rc setprop: this file is loaded by init before any rc trigger, and Bluetooth reads the flag
 # when system_server enables the adapter, long after that. Stock HB sets nothing (its libbluetooth_jni.so reads the same
 # property with the AOSP default, privacy on); why the stock remote still reconnected is not traced.
 bluetooth.core.gap.le.privacy.enabled=false
-# t8d: Lumen OS without Google, the Z9X mark (a Google edition has none).
+# Lumen OS without Google (a Google edition has no such line).
 # The Google services add-on reads it: /system/etc/lumen/lumen_gapps_addon.sh acts only with ro.lumen.gms=0 (else
 # sys.lumen.gapps_addon=skip), and the install for good offers the add-on only with it (vendors/xgimi/apps/live-installer, Google.java).
 ro.lumen.gms=0
-# the HDMI input app's one-time "BACK controls the device, HOME leaves" hint stays on: tested on the HB 2026-11-03; stock
+# the HDMI input app's one-time "BACK controls the device, HOME leaves" hint stays on; stock
 # gates it with ro.vendor.xgimi.system.isatv (the HB value is not read yet)
 ro.lumen.tvinput.back_hint=true

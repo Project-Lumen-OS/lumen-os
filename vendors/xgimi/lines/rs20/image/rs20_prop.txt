@@ -1,9 +1,8 @@
-# Property edits of every RS 20 trial image (image-plan/layer/recipes/rs20.tsv). The format is described in
+# Property edits of every image of the RS 20 line and the T10 (image-plan/layer/recipes/rs20.tsv). The format is described in
 # vendors/xgimi/lines/x50/image/x50_prop.txt. Base: arm64 of image-plan/layer/models.tsv. One file for every model of the
 # line: @NAME@, @TAGP@, @CODENAME@ and @MODEL@ are words of the model there. Every build has its own identity:
 # Android re-runs the default permission grants and rescans packages only when the fingerprint differs from the one
-# stored in /data. The + rows are the Lumen rows the published Z9X 1.0.9 image brought along in its build.prop files,
-# now written from this file.
+# stored in /data.
 [system]
 ro.product.system.model=@NAME@
 ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@)
@@ -35,8 +34,6 @@ bluetooth.device.class_of_device=44,4,60
 # what adb may do is written by the policy of every image (image-plan/policy)
 # problem reports off (no server URL)
 +ro.lumen.report.url=
-# Bluetooth absolute volume on (the vendor build.prop turns it off)
-+persist.bluetooth.disableabsvol=false
 # SurfaceFlinger may compose up to the 3840x2160 of the panel (the vendor says 1920x1080)
 +ro.surface_flinger.max_graphics_width=3840
 +ro.surface_flinger.max_graphics_height=2160
@@ -45,7 +42,7 @@ bluetooth.device.class_of_device=44,4,60
 +ro.lumen.variant=public
 +ro.lumen.gms=0
 +ro.lumen.keys=release
-# the release name the shared updater compares by its O1 code (Setup and Settings > About show it); the O1 version code,
+# the release name the shared updater compares by its code (Setup and Settings > About show it); the version code,
 # which the updater and Lumen Core (the Store's min_os_code) read; the update props of every RS 20 image are
 # those of vendors/xgimi/image/update_client_prop.txt
 +ro.lumen.version=@V@

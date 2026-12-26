@@ -7,8 +7,8 @@ ro.lumen.device=goat_elegant
 # checks that): in a trial run the blobs reader takes the codec and audio files from the stock slot only on one of them
 ro.lumen.models=G0147
 # GPU driver name: the vendor ships only /vendor/lib/egl/libGLES_mali.so and sets no ro.hardware.egl; Android 14
-# tries libGLES_<ro.hardware.egl> and libGLES_<ro.board.platform> (mt5873) only (Play 6 t5: surfaceflinger aborted
-# with "couldn't find an OpenGL ES implementation" until this line)
+# tries libGLES_<ro.hardware.egl> and libGLES_<ro.board.platform> (mt5873) only, and surfaceflinger aborts
+# with "couldn't find an OpenGL ES implementation" without this line
 ro.hardware.egl=mali
 # the base product build.prop says "emulator"; stock and every Lumen image say tv
 ro.build.characteristics=tv

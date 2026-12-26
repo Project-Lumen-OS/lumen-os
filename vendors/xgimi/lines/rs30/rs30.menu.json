@@ -10,7 +10,7 @@
     "picture.iris": {"options": ["f2", "f3_5", "f5", "dynamic"], "ordered": true}
   },
   "off": {
-    "boost": "the RS30 light has no Boost step (StockLight, kept off as before)"
+    "boost": "no Boost step in the light of the RS30: support_brightness_boost is 0 in its feature.xml"
   },
   "game_menu": {"vrr_top_speed": true, "cs": ["native", "bt2020", "adobe", "p3", "bt709"]},
   "sections": {

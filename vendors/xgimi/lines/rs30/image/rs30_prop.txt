@@ -29,7 +29,7 @@ ro.build.characteristics=tv
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=horse_popular
 +ro.lumen.build_id=lumen-@TAGP@-@V@-@BID@
-# the O1 version code of the release, which Lumen Core hands to the Store (a module build needs min_os_code at most
+# the version code of the release, which Lumen Core hands to the Store (a module build needs min_os_code at most
 # this; without the row Core works it out of ro.lumen.version)
 +ro.lumen.version_code=@VC@
 +ro.lumen.base_build_id=lineage-21-gsi_tv_arm-933ccc8e832f

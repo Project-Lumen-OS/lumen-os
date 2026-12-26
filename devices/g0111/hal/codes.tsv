@@ -22,14 +22,14 @@ variant	V125	devices/g0170/research/aidl_codes_v125.tsv
 # MediaTek's frame capture service beside gmpf (Full frame to black, beta): its own stock table, one for every MT9681 firmware
 stock	MtkVssCapture	vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv
 # interface	NAME	code	method	args	kind	apps	source
--	META_GET_INTERFACE_HASH	0x00FFFFFE	getInterfaceHash	String()	meta	LumenProjector,LumenEyeGuard	AIDL meta transaction (android.os.IBinder); client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_x50eyeguard.tsv, allowed_lumenprojector.tsv
--	META_GET_INTERFACE_VERSION	0x00FFFFFF	getInterfaceVersion	int()	meta	LumenProjector,LumenEyeGuard	AIDL meta transaction (android.os.IBinder); client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_x50eyeguard.tsv, allowed_lumenprojector.tsv
+-	META_GET_INTERFACE_HASH	0x00FFFFFE	getInterfaceHash	String()	meta	LumenProjector,LumenEyeGuard	AIDL meta transaction (android.os.IBinder); client Gmpf, X50Gmpf; allow allowed_x50eyeguard.tsv, allowed_lumenprojector.tsv
+-	META_GET_INTERFACE_VERSION	0x00FFFFFF	getInterfaceVersion	int()	meta	LumenProjector,LumenEyeGuard	AIDL meta transaction (android.os.IBinder); client Gmpf, X50Gmpf; allow allowed_x50eyeguard.tsv, allowed_lumenprojector.tsv
 DisplayManager	DM_SET_PROJECTOR_PUT_MODE	2	setProjectorPutMode	void(byte)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_GET_PROJECTOR_PUT_MODE	3	getProjectorPutMode	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_DLP_LUMENS_MODE	4	setDlpLumensMode	void(byte)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
-DisplayManager	DM_GET_DLP_LUMENS_MODE	5	getDlpLumensMode	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client X50Gmpf, Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+DisplayManager	DM_GET_DLP_LUMENS_MODE	5	getDlpLumensMode	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client X50Gmpf, Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_DLP_LUMENS_LEVEL	6	setDlpLumensLevel	void(byte)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
-DisplayManager	DM_GET_DLP_LUMENS_LEVEL	7	getDlpLumensLevel	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+DisplayManager	DM_GET_DLP_LUMENS_LEVEL	7	getDlpLumensLevel	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_USER_LUMENS_MODE_AND_LEVEL	116	setUserLumensModeAndLevel	boolean(int, UserLumensLvlCfg_st)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf (Dynamic laser, beta: RAM only, bSave 0); allow allowed_lumenprojector.tsv
 DisplayManager	DM_IS_VIDEO_PLAYING	10	isVideoPlaying	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_CORRECT_KEYSTONE	11	correctKeystone	int(byte)	call	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
@@ -40,14 +40,14 @@ DisplayManager	DM_ENABLE_3D_TO_2D	23	enable3DTo2D	boolean(byte)	set	LumenProject
 DisplayManager	DM_GET_CURRENT_3D_FORMAT	24	getCurrent3DFormat	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_IS_3D_TO_2D_ENABLED	25	is3DTo2DEnabled	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_SCREEN_ON_OFF	27	setScreenOnOff	void(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; GmDisplayManager.setScreenOnOffWithAction fallback (false) and kPPowerPress light on (true); client Gmpf; allow allowed_lumenprojector.tsv
-DisplayManager	DM_GET_SCREEN_ON_OFF	28	getScreenOnOff	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+DisplayManager	DM_GET_SCREEN_ON_OFF	28	getScreenOnOff	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_GET_DLP_IMAGE_VERSION	37	getDlpImageVersion	String()	get	LumenProjector,LumenInstaller	stock devices/g0111/research/aidl_codes.tsv (the same code in vendors/xgimi/hal-tables/gmpf-aidl/base.tsv, every AIDL model); the light engine line of the XGIMI config, CRISubType:255,ext-fpga version:1.3.5.8 flash version:9.4.128 on the X50 Ultra G0111 v1.3.38 (read 2026-11-21); client AndroidHost.dlpImageVersion (read only on stock), UnitGmpf.dlpImageVersion (the About FPGA row of lumen-about, AboutHost); allow allowed_lumenprojector.tsv
 DisplayManager	DM_GET_LIGHT_USAGE_INFO	176	getLightUsageInfo	String()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv (the same code in vendors/xgimi/hal-tables/gmpf-aidl/base.tsv); the light source hours of Settings > About: JSON {"current_light":0,"error_code":0,"light_list":[{"light_id":0,"usage_time":<seconds>},...]}, stock newsettings SysInfoRepository.getLightUsedTime takes light_id 0 as seconds; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_CORRECT_KEYSTONE_RESET	38	correctKeystoneReset	void(byte)	call	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_UI_AK_DISPLAY	68	uiAkDisplay	void(int)	call	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_IS_3D_FORMAT_SUPPORTED	48	is3DFormatSupported	boolean(byte)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_OUTPUT_TIMING	49	setOutputTiming	boolean(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
-DisplayManager	DM_GET_OUTPUT_TIMING_INFO	57	getOutputTimingInfo	boolean(OutputTimingInfo)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+DisplayManager	DM_GET_OUTPUT_TIMING_INFO	57	getOutputTimingInfo	boolean(OutputTimingInfo)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_HUMAN_DETECT_ON_OFF	61	setHumanDetectOnOff	boolean(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_GET_HUMAN_DETECT_ON_OFF	62	getHumanDetectOnOff	boolean()	get	LumenProjector,LumenEyeGuard	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50eyeguard.tsv, allowed_lumenprojector.tsv
 DisplayManager	DM_ZOOM_CONTROL	63	zoomControl	int(int, int)	call	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
@@ -79,7 +79,7 @@ DisplayManager	DM_SET_GAME_MODE_STATE	146	setGameModeState	boolean(int)	set	Lume
 DisplayManager	DM_SET_GAME_MODE_TYPE	147	setGameModeType	boolean(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_GET_GAME_MODE_PROP	148	getGameModeProp	boolean(GameModeProp_st)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_LENS_DISP_MODE	151	setLensDispMode	boolean(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
-DisplayManager	DM_GET_LENS_DISP_MODE	152	getLensDispMode	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+DisplayManager	DM_GET_LENS_DISP_MODE	152	getLensDispMode	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_SCREEN_ON_OFF_WITH_ACTION	168	setScreenOnOffWithAction	boolean(boolean, int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; com.xgimi.shutdown PowerUtils.shutScreen -> GmDisplayManager.setScreenOnOffWithAction; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_DYNAMIC_BLACK_TYPE	172	setDynamicBlackType	boolean(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_GET_DYNAMIC_BLACK_TYPE	174	getDynamicBlackType	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
@@ -96,7 +96,7 @@ DisplayManager	DM_GET_USER_COLOR_UNIFORMITY_GRID	220	getUserColorUniformityGrid	
 DisplayManager	DM_SET_USER_COLOR_UNIFORMITY_GRID	221	setUserColorUniformityGrid	int(int, GMHAL_COLOR_UNIF_GRID_st)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv (X50 v1.2.64, v1.3.38, TITAN v1.2.99, GmpfFirmware.COLOR_UNIFORMITY); client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SWITCH_USER_COLOR_UNIFORMITY_MODE	222	switchUserColorUniformityMode	int(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv (X50 v1.2.64, v1.3.38, TITAN v1.2.99, GmpfFirmware.COLOR_UNIFORMITY); client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_RESET_USER_COLOR_UNIFORMITY	223	resetUserColorUniformity	int(int, int)	call	LumenProjector	stock devices/g0111/research/aidl_codes.tsv (X50 v1.2.64, v1.3.38, TITAN v1.2.99, GmpfFirmware.COLOR_UNIFORMITY); client Gmpf; allow allowed_lumenprojector.tsv
-DisplayManager	DM_GET_DISP_OUTPUT_FPS	179	getDispOutputFps	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+DisplayManager	DM_GET_DISP_OUTPUT_FPS	179	getDispOutputFps	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_KST_PREPARE	185	setKstPrepare	boolean(boolean, int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_SET_OPTICAL_ZOOM_LIMIT_STEP	189	SetOpticalZoomLimitStep	int(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 DisplayManager	DM_GET_CURRENT_ZOOM_LIMIT_STEP	190	GetCurrentZoomLimitStep	int(st_ZoomStep)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
@@ -128,7 +128,7 @@ GmFactoryManager	FM_GET_POWER_ON_AK_FLAG	46	getPowerOnAKFlag	boolean()	get	Lumen
 ProjectorFocusManager	PF_SET_FOCUS_CALLBACK	1	setFocusCallback	void(IProjectorFocusCallback)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv; 2026-11-19: wall colour adaptation as stock, the focus events (wall colour 11001)
 GmTvManager	TV_SET_GM_TV_CALLBACK	1	setGmTvCallback	void(IGmTvCallback)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_SWITCH_INPUT_SOURCE	3	switchInputSource	boolean(int)	call	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
-GmTvManager	TV_GET_CURRENT_INPUT_SOURCE	4	getCurrentInputSource	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+GmTvManager	TV_GET_CURRENT_INPUT_SOURCE	4	getCurrentInputSource	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_SET_CONTRAST	5	setContrast	boolean(int, int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_GET_CONTRAST	6	getContrast	int(int)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_SET_BRIGHTNESS	7	setBrightness	boolean(int, int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
@@ -160,7 +160,7 @@ GmTvManager	TV_GET_ASPECT_RATIO	36	getAspectRatio	int()	get	LumenProjector	stock
 GmTvManager	TV_SET_DISPLAY_AREA	41	setDisplayArea	boolean(int, int, int, int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_GET_DISPLAY_AREA	151	getDisplayArea	boolean(stDisplayArea)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_RESTORE_WIN_BY_ASP_RATIO	171	restoreWinByAspRatio	boolean(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
-GmTvManager	TV_GET_HDMI_INFO	38	getHdmiInfo	stHdmiInfo()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+GmTvManager	TV_GET_HDMI_INFO	38	getHdmiInfo	stHdmiInfo()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_GET_EDID_VERSION	39	getEdidVersion	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_SET_EDID_VERSION	40	setEdidVersion	boolean(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_SET_UCD_LEVEL	45	setUcdLevel	boolean(int, int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
@@ -177,7 +177,7 @@ GmTvManager	TV_SET_DOLBY_VISION_PIC_MODE	74	setDolbyVisionPicMode	boolean(int)	s
 GmTvManager	TV_GET_DOLBY_VISION_PIC_MODE	75	getDolbyVisionPicMode	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_GET_DOLBY_VISION_TMAX_SIZE	76	getDolbyVisionTmaxSize	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_GET_DOLBY_VISION_TMAX_GAIN	77	getDolbyVisionTmaxGain	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
-GmTvManager	TV_GET_HDR_TYPE	78	getHdrType	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+GmTvManager	TV_GET_HDR_TYPE	78	getHdrType	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_GET_HDMI_COLOR_SPACE_INFO	204	getHdmiColorSpaceInfo	int(int)	get	LumenProjector	stock devices/g0111/research/aidl_codes_v1338.tsv (XGIMI v1.3.38 only, GmpfFirmware); client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_GET_EARC_STATUS	79	getEARCStatus	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_GET_SIGNAL_STATUS	106	getSignalStatus	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
@@ -191,7 +191,7 @@ GmTvManager	TV_GET_HSY_COLOR_MODEL	118	getHsyColorModel	boolean(int, int, byte[]
 GmTvManager	TV_SET_HSY_PICTURE_MODE_ENABLE	119	setHsyPictureModeEnable	boolean(int, boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_SET_AISR_TYPE	120	setAisrType	boolean(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_GET_AISR_TYPE	121	getAisrType	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
-GmTvManager	TV_GET_VIDEO_INFO	122	getVideoInfo	boolean(stVideoInfo)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
+GmTvManager	TV_GET_VIDEO_INFO	122	getVideoInfo	boolean(stVideoInfo)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_SWITCH_DISPLAY_IMAX	124	switchDisplayImax	boolean(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; SystemUI IMaxHelper.handleEvent (TV event 18 IMAX_LOGO_ON / IMAX_LOGO_OFF: switchDisplayImax(true)); client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_IS_IMAX_VIDEO_PLAYING	127	isImaxVideoPlaying	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmTvManager	TV_SET_ALLM_ENABLE	129	setAllmEnable	boolean(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
@@ -297,8 +297,8 @@ SystemManager	SM_GET_PJLINK_ENABLE	225	getPJlinkEnable	boolean()	get	LumenProjec
 SystemManager	SM_GET_CONSOLE_TYPE	248	getConsoleType	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; services.jar XgimiWindowManagerDomestic.needGotoSleep (G0111 1.3.38); client Gmpf; allow allowed_lumenprojector.tsv
 SystemManager	SM_SET_CONSOLE_CMD	230	setConsoleCmd	boolean(int, int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 SystemManager	SM_SET_PUSH_PULL_SCREEN_STATE	147	setPushPullScreenState	boolean(int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
-TemperatureManager	TM_GET_SYSTEM_TEMPERATURE	6	getSystemTemperature	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_lumenprojector.tsv
-TemperatureManager	TM_GET_TEMPERATURE_FROM_SENSOR	7	getTemperatureFromSensor	byte(byte)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv, allowed_lumensensors.tsv
+TemperatureManager	TM_GET_SYSTEM_TEMPERATURE	6	getSystemTemperature	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
+TemperatureManager	TM_GET_TEMPERATURE_FROM_SENSOR	7	getTemperatureFromSensor	byte(byte)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumenprojector.tsv
 MtkVssCapture	VSS_VSS_INIT	1	vssInit	int()	call	LumenProjector	stock vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv; client Gmpf (CaptureHal, VssFrames); allow allowed_lumenprojector.tsv
 MtkVssCapture	VSS_PREPARE	2	prepare	PrepareRet()	call	LumenProjector	stock vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv; client Gmpf (CaptureHal, VssFrames); allow allowed_lumenprojector.tsv
 MtkVssCapture	VSS_CAPTURE_ONE_SYNC	6	captureOneSync	CaptureRet(int, CaptureInfo)	call	LumenProjector	stock vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv; client Gmpf (CaptureHal, VssFrames); allow allowed_lumenprojector.tsv

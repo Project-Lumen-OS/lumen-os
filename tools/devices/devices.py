@@ -113,7 +113,7 @@ REQUIRED = ("codename name models platform hardware abi vendor_sdk vendor_firmwa
             "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir channel "
             "installer_id fastboot_product hal_calls").split()
 OPTIONAL = ("kernel", "vendor", "hal_family", "apps", "ota_conf", "family", "status", "hal_banned", "hal_codes", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "phone_remote", "model_names", "model_products", "brand", "product", "gmpf_hash", "person_detector")
-# a stock analysis entry: only who the projector is, nothing to build or install
+# status research: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
 LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_calls", "hal_unbanned", "hal_codes_also", "hal_codes_iface")
 ENUMS = {

@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Z9X v6.5: started once by lumen_bootinfo.rc at 'on boot'. Copies the PM boot reason, the wake source
+# Started once by lumen_bootinfo.rc at 'on boot'. Copies the PM boot reason, the wake source
 # and the PM watchdog reset flag (read-only sysfs, each read bounded by 'timeout 1') into
 # sys.lumen.wake_name / sys.lumen.wdt_reset_chk / sys.lumen.boot_reason for org.lumen.projector (boot-dark
 # power-off after an unattended reset). Never writes anything else.

@@ -5,9 +5,9 @@
 # Only the lines a Lumen Z9X image reads (lines = read): /vendor/app and /vendor/priv-app are hidden at boot
 # (xgimi_compat.rc), the stock system is replaced, so a line read only by an XGIMI app, the stock XRMService,
 # libbootanimation or services.jar does nothing here. The seven '##trapezoid' lines are set by
-# devices/g0082/image/lumen_trapezoid.rc since 1.0.8 (model only, any firmware) and are not repeated here. The file has no
+# devices/g0082/image/lumen_trapezoid.rc (model only, any firmware) and are not repeated here. The file has no
 # ro.xgimi.mem.policy, and nothing in the Z9X vendor reads persist.vendor.xgimi.hd_server (the vendor starts
-# hd_server1..3 by service name), so neither is set. the design notes list every line.
+# hd_server1..3 by service name), so neither is set.
 ## The Z9X G0082 file on v6.15.19, v6.15.58 and v6.15.62: the lines a Lumen image reads, each with its reader in
 ## devices/g0082/image/z9x_model_prop_dapeng.txt. The trapezoid lines are in lumen_trapezoid.rc.
 # model	firmware	prop file	stock sha256	dump	lines

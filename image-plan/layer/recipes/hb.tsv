@@ -22,7 +22,6 @@ lumen	file	-	etc/default-permissions/z9x-home-default-permissions.xml	platform/i
 lumen	file	-	etc/default-permissions/z9x-projector-default-permissions.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/default-permissions/lumen-miracast-default-permissions.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 install	include	-	-	live_install	-	-	-	-	-
-lumen	file	-	etc/init/lumen_audio.rc	vendors/xgimi/lines/hb/image/lumen_audio.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/init/lumen_vendor_services.rc	vendors/xgimi/lines/hb/image/lumen_vendor_services.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/init/vendor_fast_connect.rc	vendors/xgimi/image/vendor_fast_connect.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	check	model-props	.	devices/{codename}/image/lumen_model_props.tsv,{MODEL_PROPS},devices/{codename}/image/lumen_model_props.rc	-	-	-	-	-

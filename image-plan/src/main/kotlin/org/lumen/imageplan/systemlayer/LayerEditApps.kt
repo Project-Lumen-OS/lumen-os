@@ -40,10 +40,9 @@ internal object LayerEditApps {
     private val appPlace = Regex("(?:system/)?(?:(product|system_ext)/)?priv-app/[^/]+/[^/]+\\.apk")
     private val listPlace = Regex("(?:system/)?(?:(product|system_ext)/)?etc/(sysconfig|permissions)/[^/]+\\.xml")
 
-    // The head names the old tool. It is part of the image, so it stays as it was.
     private const val HEAD = """<?xml version="1.0" encoding="utf-8"?>
 <!-- Lumen OS: /system/etc/permissions/privapp-permissions-lumen.xml (0644, root:root, system_file), made
-     by tools/build/check_privapp.py gen: every privileged permission (framework-res) that the manifest of
+     by LayerEditApps of image-plan: every privileged permission (framework-res) that the manifest of
      this tree's own app in /system/priv-app requests. The image build writes it: do not edit. -->
 <permissions>
 """

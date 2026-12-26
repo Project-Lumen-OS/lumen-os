@@ -2,8 +2,7 @@
 # org.lumen.overlay.tvsettings.hdr): the shared TvSettings RRO
 # (apps/overlays/tvsettings) with the data on top ({device}/overlays/tvsettings: a model's own folder, else
 # vendors/xgimi/overlays/tvsettings with the manifest and the HDR format list without Dolby Vision). A model takes it by
-# its apps= list: the Z9X, and the X50 Ultra, Ultra Max, TITAN and RS 20 images, which had this RRO from their Z9X 1.0.9 image base
-# and keep its values.
+# its list `apps`: the Z9X, the X50 Ultra, Ultra Max, TITAN and the RS 20 line.
 app       LumenTvSettingsOverlay
 include   apps/overlays/tvsettings.layers
 top       {device}/overlays/tvsettings

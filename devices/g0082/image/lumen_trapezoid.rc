@@ -1,21 +1,19 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS 1.0.8 GPU keystone path of the Z9X (install as /system/etc/init/lumen_trapezoid.rc).
+# The software keystone of the Z9X as on stock (image path /system/etc/init/lumen_trapezoid.rc).
 #
 # Stock: the XGIMI system init reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop (the
 # string is in the stock system/bin/init). The '##trapezoid' block of the G0082 file sets the 7 properties
 # below; the vendor HWC (mtkhwcomposer, HWComposerGLComposite::drawTrapezoid) reads them when it starts and
 # only then draws the software keystone at 3840x2160 on two GOPs, with the XGIMI anti-alias pass and the
-# protected (TEE Keystone) path for DRM video. The LineageOS init does not read that file, so on Lumen 1.0.x
-# none of the 7 was set: the software keystone ran in the 2K geometry, without anti-alias, and DRM video
-# under the real-time keystone showed green and red garbage. Values copied 1:1 from the stock file
-# (z9x-firmware-dump/analysis/vendor/etc/xgimimodelname/G0082/build.prop, lines 79-90).
+# protected (TEE Keystone) path for DRM video. The LineageOS init does not read that file. Without the 7
+# the software keystone runs in the 2K geometry, without anti-alias, and DRM video under the real-time keystone
+# shows green and red garbage. The values are those of lines 79 to 90 of the stock file.
 #
 # Only the G0082 (Z9X): the action runs only when ro.boot.xgimi.modelname is G0082 (kernel command line, set
 # before early-init). Any other model, the Play 6 included, never runs it.
 # At early-init: before the vendor's hwcomposer (class hal) starts. Only init builtins (setprop): no exec, no
 # wait, nothing that can delay the early boot (PWM watchdog). The vendor and its files are not changed.
-# Rollback without a reflash: none needed for a test, persist.lumen.kst_prepare=0 sends the manual keystone to
-# the DLPC8445 hardware warp only again; removing this file restores the 1.0.7 display path.
+# persist.lumen.kst_prepare=0 sends the manual keystone to the hardware warp of the DLPC8445 alone, for a test.
 on early-init && property:ro.boot.xgimi.modelname=G0082
     setprop vendor.xgimi.hwc.aa true
     setprop vendor.mstar.trapezoid.secure.enable 1

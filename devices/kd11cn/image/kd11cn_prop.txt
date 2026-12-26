@@ -6,8 +6,7 @@
 ro.product.system.model=JMGO N5S Ultra Max
 ro.build.display.id=Lumen OS kd11cn-@V@ (AP2A.240905.003, @BID@)
 +ro.lumen.version=@V@
-# the remote's click curve and no deprecated-ABI
-# warning (the Google services add-on's setup app is 32-bit only): rows the 1.0.9 image carried, now this file's
+# the remote's click curve, and no warning about the old ABI (the setup app of the Google services add-on is 32-bit only)
 +ro.lumen.clickcurve=1
 +debug.wm.disable_deprecated_abi_dialog=true
 # every build has its own identity (a reused Live /data re-runs the default grants only on a new fingerprint)
@@ -26,7 +25,7 @@ ro.system.build.date.utc=@UTC@
 ro.product.product.model=JMGO N5S Ultra Max
 +bluetooth.device.default_name=JMGO N5S Ultra Max
 # the release name stands plain in ro.lumen.version, as in every public image: the Store and the updater compare it
-# no OTA: no partition list, no manifest, no Z9X build id; the O1 version code of the release, which Lumen Core
+# no OTA: no partition list, no manifest, no Z9X build id; the version code of the release, which Lumen Core
 # hands to the Store (a module build needs min_os_code at most this: 0 would keep every module from the unit)
 +ro.lumen.image_family=kd11cn
 +ro.lumen.build_id=lumen-kd11cn-@V@-@BID@
@@ -41,9 +40,7 @@ ro.product.product.model=JMGO N5S Ultra Max
 +ro.lumen.family=kd11cn
 +ro.lumen.vendor=jmgo
 +ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-ab9d44c1b37b
-# the Lumen rows the published Z9X 1.0.9 image carried in its build.prop files, now written from this file on the arm64
-# base this tree builds (vendors/xgimi/lines/x50/base-parity.md): TV characteristics, the Bluetooth class, the memory
-# killer, the dex2oat threads, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
+# what every image on the base arm64 says: a TV, the Bluetooth class, the memory killer, the dex2oat threads, the edition
 ro.build.characteristics=tv
 bluetooth.device.class_of_device=44,4,60
 +ro.lmk.swap_free_low_percentage=10
@@ -54,7 +51,6 @@ bluetooth.device.class_of_device=44,4,60
 +dalvik.vm.background-dex2oat-threads=2
 +dalvik.vm.background-dex2oat-cpu-set=2,3
 +ro.lumen.report.url=
-+persist.bluetooth.disableabsvol=false
 +ro.lumen.variant=public
 +ro.lumen.gms=0
 +ro.lumen.keys=release

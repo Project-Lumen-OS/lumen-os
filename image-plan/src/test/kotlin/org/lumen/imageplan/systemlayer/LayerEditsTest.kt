@@ -349,7 +349,7 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         val text = LayerEditApps.list(apps, known, mapOf("app.b" to setOf("p.OLD"), "app.d" to setOf("p.OLD"), "app.a" to setOf("p.OLD"))).decodeToString()
         check(text == """<?xml version="1.0" encoding="utf-8"?>
 <!-- Lumen OS: /system/etc/permissions/privapp-permissions-lumen.xml (0644, root:root, system_file), made
-     by tools/build/check_privapp.py gen: every privileged permission (framework-res) that the manifest of
+     by LayerEditApps of image-plan: every privileged permission (framework-res) that the manifest of
      this tree's own app in /system/priv-app requests. The image build writes it: do not edit. -->
 <permissions>
     <privapp-permissions package="app.a">

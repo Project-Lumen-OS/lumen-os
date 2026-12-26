@@ -13,7 +13,6 @@ apps/home/test/java/org/lumen/home/watch/WatchTest.java	an address of a host	://
 apps/miracast/test/java/org/lumen/miracast/core/CoreTest.java	an address of a host	://1.2.3.4	a made-up address
 apps/miracast/test/java/org/lumen/miracast/core/CoreTest.java	an address of a host	://x	a made-up address
 apps/sdk/testkeys/platform.pk8	a key file	platform.pk8	the public test key of Android, published by AOSP
-devices/g0082/image/lumen_power.rc	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes
 release/ota/check_release_assets.py	a home directory	/home/u	a made-up path that the test or the text takes as an example
 tools/devices/test/installer_catalog_test.py	an address of a host	://u	a made-up address
 tools/devices/test/ota_tools_test.sh	an address of a host	://x	a made-up address

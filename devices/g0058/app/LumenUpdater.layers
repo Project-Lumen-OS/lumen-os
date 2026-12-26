@@ -1,5 +1,4 @@
-# Recipe of the Play 6 updater (decision 2026-11-10 Q1, one updater 2026-11-13)
-# : the one updater app apps/updater (README.md) with the Play 6 data of
+# Recipe of the Play 6 updater: the one updater app apps/updater (README.md) with the Play 6 data of
 # devices/g0058/apps/updater: its target spec (the play6 channel, the recovery install on /cache) and its
 # AndroidManifest.xml (system uid and RECOVERY for /cache and the BCB, as AOSP's own non-A/B updaters run).
 app       LumenUpdater

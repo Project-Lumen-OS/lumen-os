@@ -1,4 +1,4 @@
-# JMGO KD11CN (N5S Ultra Max): Lumen OS Live test images
+# JMGO KD11CN (N5S Ultra Max)
 
 The first projector of another vendor (docs/ADD_A_MODEL.md tells how a second one is added): vendor `vendors/jmgo`
 (vendor.conf and the dump reader `vendors/jmgo/tools/dump_reader.py`; with one model the vendor's and the family's keys stay in
@@ -101,7 +101,7 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   (`setForceUseForMedia`), which Lumen does not have.
 - Fan and temperature: hippo drives the fans (`GeneralFanPolicy`: a PID over the laser NTC temperatures, `FAN_CURVE`,
   duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until a unit shows what the fan does
-  without hippo (the working notes 4). This is why Lumen never makes the light brighter than it was at the start.
+  without hippo. This is why Lumen never makes the light brighter than it was at the start.
 - The one projector app on this model: `app/LumenProjector.layers` (what the app of every maker has,
   `apps/LumenProjector` with seven of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
   `app/LumenProjector.manifest.diff`: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with

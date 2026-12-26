@@ -2,8 +2,7 @@
 # The properties of the HB line: the block behind the lines of the base in /system/product/etc/build.prop, which init reads last. WHEN<TAB>OPERATION<TAB>ARGUMENTS, see
 # image-plan/layer/FORMAT.md, "Blocks of properties". What adb may do is no row here: the policy writes it for every model (image-plan/policy).
 *	line
-# this line ships in the image and stays as it was released
-*	line	# ---- Lumen OS HB release ({tag}), devices/goat_elegant/image/compose_hb.sh
+*	line	# ---- Lumen OS HB release ({tag})
 *	rows	{PROPF}
 *	line	ro.lumen.version={vname}
 *	line	ro.lumen.build_id={build_id}

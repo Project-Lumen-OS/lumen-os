@@ -72,5 +72,7 @@ gone-path	kd11cn	system/product/usr/idc/Vendor_*	-	-	The remotes of XGIMI. The i
 gone-path	z9x	system/etc/init/lumen_ota_v1.rc	-	system/etc/init/lumen_ota.rc	The boot gate of all other models, which takes over what this one kept in /metadata
 gone-path	z9x	system/etc/lumen/lumen_ota_v1.sh	-	system/etc/lumen/lumen_ota.sh	The boot gate of all other models, which takes over what this one kept in /metadata
 gone-path	hb	system/etc/xgimi/lumen_escape.sh	-	system/etc/lumen/lumen_escape.sh	Beside the boot gate that it calls, on every model
+gone-path	hb	system/etc/init/lumen_audio.rc	-	-	It waited for a property that no image sets. The reader of the codec files puts the audio policy in its place
 gone-path	hb	system/lib/hb_bt/libbluetooth_jni.so	-	-	A copy of the Bluetooth library that took back a patch for the Play 6. The base has no such patch any more
+gone-line	x50,x50-ultra,titan,rs20,kd11cn	system/product/etc/build.prop	persist.bluetooth.disableabsvol	-	lumen_always_on.rc sets it at every start, whatever this file said
 gone-line	hb,rs30,rs30-flagship,rs30-v1,mira,g0058	system/system_ext/etc/build.prop	persist.sys.usb.config	-	The base has this line no more. The product file has it, and it is read last

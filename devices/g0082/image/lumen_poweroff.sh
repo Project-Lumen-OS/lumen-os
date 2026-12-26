@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Z9X v6.2: called by init 'on shutdown' (root). Power-off only.
+# Called by init 'on shutdown' (root). Power-off only.
 # init runs this as a blocking 'exec' with no time limit, and its shutdown_done (DoReboot, which
 # starts init's shutdown watchdog) waits behind it. So only the watchdog stop runs synchronously;
 # the diagnostics run in a detached background job and the script exits at once. toybox 'timeout'
@@ -26,8 +26,7 @@ elif [ -c /dev/watchdog0 ]; then
     log -t Z9xPowerOff "watchdog0 stop FAILED"; R="wdt stop failed"
   fi
 fi
-# Evidence for the power-off tests (UNVERIFIED side effects of reading /sys/mtk_pm/*): in the
-# background, at most 3 s in total, each read at most 1 s. Best effort: DoReboot may end it first.
+# What the next look at a power-off needs: in the background, at most 3 s in total, each read at most 1 s. Best effort: DoReboot may end it first.
 ( timeout 3 /system/bin/sh -c '
   {
     echo "$(date +%Y%m%d-%H%M%S) up=$(cut -d" " -f1 /proc/uptime) powerctl=$1 wdtstop=$2 -> $3"

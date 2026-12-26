@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Z9X v6.5 boot reason for the Projector app (install as /system/etc/init/lumen_bootinfo.rc;
+# The boot reason for the projector app (image path /system/etc/init/lumen_bootinfo.rc;
 # script /system/etc/xgimi/lumen_bootinfo.sh 0755 root:root).
 #
 # The app cannot read /sys/mtk_pm or the watchdog's sysfs itself, so this oneshot copies three

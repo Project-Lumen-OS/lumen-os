@@ -21,14 +21,11 @@ ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.2
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
-# Bluetooth as stock (x50-parity-core): the stock vendor build.prop sets persist.bluetooth.disableabsvol=true (X50 G0111
-# line 184), the Z9X base's product build.prop false; true again here, so the HAL applies the index (xgimi-audio StockVolume)
-+persist.bluetooth.disableabsvol=true
 ro.product.product.model=@NAME@
 +bluetooth.device.default_name=@NAME@
-# the release name the shared updater compares by its O1 code (ro.lumen.version_code below); Setup shows ro.lumen.version
+# the release name the shared updater compares by its code (ro.lumen.version_code below); Setup shows ro.lumen.version
 +ro.lumen.version=@V@
-# updates (2026-11-14): update_engine copies these static partitions from the running slot into the other one
+# updates: update_engine copies these static partitions from the running slot into the other one
 # (the XGIMI set of vendors/xgimi/modules/lumen-fwcopy without its last copy, which is ab_ota_partitions in the ota.conf of the model, never
 # vbmeta)
 +ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system
@@ -45,8 +42,8 @@ ro.product.product.model=@NAME@
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=horse_popular
 +ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-ab9d44c1b37b
-# install from Lumen OS Live (vendors/xgimi/apps/live-installer): on, 0 switches it off. No image sets the maintainer switch for a real
-# write, ro.lumen.dsu_install.stock_write
+# install from Lumen OS Live (vendors/xgimi/apps/live-installer): on, 0 switches it off. No image sets the switch for a real write on the stock,
+# ro.lumen.dsu_install.stock_write
 +ro.lumen.dsu_install=1
 # updates: the updater org.lumen.updater (apps/core/lumen-updater) reads these. The version code of this release, the
 # gate at the start, the name of the device in the manifest and in the payload, and the beta channel on the tag x50 (never
