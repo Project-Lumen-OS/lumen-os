@@ -95,7 +95,7 @@ file	-	etc/default-permissions/lumen-miracast-default-permissions.xml	platform/i
 file	-	etc/init/lumen_dsu_install.rc	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_dsu_install.sh	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_vendor_services.rc	vendors/xgimi/lines/hb/image/lumen_vendor_services.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/vendor_fast_connect.rc	vendors/xgimi/image/vendor_fast_connect.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_aic_sleep.rc	vendors/xgimi/image/aic_sleep.rc	-	0644	0	0	u:object_r:system_file:s0
 check	model-props	.	devices/g0130/image/lumen_model_props.tsv,devices/g0130/image/hb_model_prop_dapengse.txt,devices/g0130/image/hb_model_prop_dapengfhm.txt,devices/g0130/image/hb_model_prop_dapenghm.txt,devices/g0130/image/lumen_model_props.rc	-	-	-	-	-
 file	-	etc/init/lumen_model_props.rc	devices/g0130/image/lumen_model_props.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs.conf	vendors/xgimi/lines/hb/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0

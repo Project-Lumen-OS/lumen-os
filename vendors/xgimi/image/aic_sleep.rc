@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The Wi-Fi and Bluetooth module AIC8800D80X2 (USB 368b:8d91) stays the same USB device over the deep sleep
+# (XGIMI vendor layer, /system/etc/init/lumen_aic_sleep.rc, staged by the HB line: image-plan/layer/recipes/hb.tsv).
+# Facts with their sources: vendors/xgimi/image/test/fast_connect_stock.tsv.
+#
+# The fault: after a sleep of minutes the port of the module is closed. The kernel opens it again with a reset for a
+# device with power/persist 1, as it does for the USB hub of these projectors. This module has 0, so it is taken off the
+# bus and found again as a new device: Wi-Fi and Bluetooth start anew, and the vendor's Bluetooth driver can bring the
+# kernel down in its disconnect, so the projector restarts instead of waking.
+#
+# The vendor wants the 1 (wlan_fast_connect=1 for this module in its wifi.cfg), but its service fast_connect runs as the
+# user wifi, and power/persist belongs to root, mode 0644: it cannot open the file and says nothing. This file once
+# started that service again after the boot. That changed nothing.
+#
+# So init, which is root, writes the 1: after the boot, and before every sleep, because the kernel gives 0 to every new
+# device, also to one that has fallen off the bus in between. Android itself sets debug.tracing.screen_state to 1 when
+# the screen goes off, whatever the reason of the sleep is.
+#
+# The path goes by the driver that holds the module, not by the port: a projector of this line with a MediaTek module
+# has that one on the same port 3-1. There the path does not exist, init logs the refused write, and nothing changes.
+#
+# The value that counts for this sleep goes into the kernel log, which a problem report carries, also after a panic.
+# "1" there and "usb 3-1: USB disconnect" at the wake together mean that persist is not enough. That Wi-Fi and Bluetooth
+# answer after such a reset has not been seen on a projector yet.
+on property:sys.boot_completed=1
+    write /sys/bus/usb/drivers/aic_btusb/3-1:1.0/../power/persist 1
+
+on property:debug.tracing.screen_state=1
+    write /sys/bus/usb/drivers/aic_btusb/3-1:1.0/../power/persist 1
+    write /dev/kmsg "lumen: the screen is off, power/persist of the AIC module:"
+    copy /sys/bus/usb/drivers/aic_btusb/3-1:1.0/../power/persist /dev/kmsg

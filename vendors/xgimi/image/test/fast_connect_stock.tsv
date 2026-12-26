@@ -1,14 +1,16 @@
-# vendors/xgimi/image/test/fast_connect_stock.tsv: stock facts behind vendors/xgimi/image/vendor_fast_connect.rc
-# (read from the stock G0148 v6.17.12 and G0130 v6.16.24 file systems and
-# g0130_mt9660, and from Lumen OS HB problem reports; facts only, no vendor file). Columns: key<TAB>value<TAB>source.
-service	fast_connect	G0148 vendor/etc/init/hw/init.common.rc:159 "service fast_connect /vendor/bin/fast_connect", class main, oneshot, user wifi
-driver_loader	wlan_dongle_detect	G0148 vendor/etc/init/init.insmod.rc:276, class main, oneshot: insmods the dongle modules listed in /vendor/lib/firmware/dongle.cfg
-fast_connect_cfg	/vendor/etc/wifi/wifi.cfg	read by fast_connect (string table of /vendor/bin/fast_connect)
-fast_connect_write	power/persist	fast_connect writes one byte to /sys/bus/usb/devices/<port>/power/persist when the dongle block has wlan_fast_connect=1 (code at 0x25fa-0x280e), then sets mstar.wlan.driver
-fast_connect_exit	device present at start	main: a dongle already present -> "System boot up Wifi device added, driver load done!!!" and exit; none -> inotify on /dev/bus/usb until one is added
-g0148_aic	368b:8d91 368b:8d90 wlan_fast_connect=1	G0148 wifi.cfg block AIC8800X2, order 12
-g0130_aic	none	G0130 wifi.cfg has no AIC8800X2 block
-kernel_persist	hub 1, other 0	Lumen HB kernel logs: "usb 1-2: class 9 -> persist_enabled [1]", "usb 3-1: class 239 -> persist_enabled [0]"
-order	fast_connect 22.6 s, firmware load 23.05 s, 8d90 gone 24.09 s, 8d91 25.05 s persist 0	LR-UEBAC5 start-0 (G0148 beta31) log.txt + kernel.txt
-resume	usb 3-1 disconnect after every STR resume, Hardware Error 0xfa	LR-UR2323 (G0148 beta35) kernel.txt:1669, log.txt:2173
-reset_resume	aic_btusb "reset resume supported", aic8800_fdrv aicwf_usb_reset_resume	strings of the stock G0148 vendor modules
+# vendors/xgimi/image/test/fast_connect_stock.tsv: the facts behind vendors/xgimi/image/aic_sleep.rc, read from the stock
+# G0148 v6.17.12 and G0130 v6.16.24, from logs of stock projectors and from problem reports of Lumen OS on the HB line
+# (facts only, no vendor file). Columns: key<TAB>value<TAB>source.
+service	fast_connect	G0148 vendor/etc/init/hw/init.common.rc:159 "service fast_connect /vendor/bin/fast_connect", class main, oneshot
+service_user	wifi	the same place: user wifi, group wifi net_raw net_admin, no capabilities
+persist_owner	root 0644	Linux drivers/usb/core/sysfs.c, DEVICE_ATTR_RW(persist); no .rc and no ueventd.rc of the stock gives it to anybody else
+fast_connect_write	power/persist	fast_connect writes one byte to power/persist of a module that wifi.cfg marks with wlan_fast_connect=1; a file that it cannot open is passed over without a word
+g0148_aic	368b:8d91 368b:8d90 wlan_fast_connect=1	G0148 vendor/etc/wifi/wifi.cfg, block AIC8800X2
+g0130_aic	none	G0130 wifi.cfg has no such block
+port_aic	3-1	kernel logs of 58 projectors G0148 and one G0118: 368b:8d91 is always usb 3-1, driver aic_btusb on 3-1:1.0
+port_mediatek	3-1	kernel logs of 10 projectors G0130: 0e8d:7961 is usb 3-1 too
+kernel_persist	hub 1, other 0	kernel logs: "usb 1-2: class 9 -> persist_enabled [1]", "usb 3-1: class 239 -> persist_enabled [0]", also after each time that the module comes back
+second_start	no effect	with fast_connect started again after the boot (beta38 to beta41) the module still left the bus right after the wake, without the reset that persist brings
+sleep_long	15 of 15 lost	every sleep of 365 s and longer in the kernel logs of the reports: "usb 3-1: USB disconnect" 0.66 to 0.81 s after its controller resumed
+sleep_short	4 of 4 kept	every sleep of 2.5 to 9 s: the module resumed 0.07 s after its controller. The one sleep of a stock projector in the reports was as short, and went the same way
+reset_resume	both drivers have it	aic_btusb and aic8800_fdrv of the stock name a reset_resume, and it does what their resume does
