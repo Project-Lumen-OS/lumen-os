@@ -17,6 +17,10 @@ import org.lumen.ci.releasepick.StartSource
 import org.lumen.ci.sourcesOf
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
+import org.lumen.imageplan.approval.Approver
+import org.lumen.imageplan.approval.Asked
+import org.lumen.imageplan.approval.Button
+import org.lumen.imageplan.digest
 import org.lumen.models.Boundary
 import org.lumen.models.Decision
 import org.lumen.models.Mark
@@ -98,15 +102,16 @@ private fun formIsOne() {
     val pinned = ImageCaller.forms(source, registry, REVISION).getValue("stage.yml")
     same(ImageCaller.pin(forms.getValue("stage.yml")) to ImageCaller.pin(pinned), null to REVISION)
     for (loose in listOf("main", "v1", REVISION.take(12))) refused("something else than $STAGE of one full commit") { ImageCaller(pinned.replace(REVISION, loose)).fits(Workflow(stageText), STAGE) }
-    // The button of the public repository has the same fields and words, and its list is the one of the registry.
-    check(ImageCaller.button(source, registry) == workflowText) { "the list of the models in image.yml is another one, write it with :image-plan:imageForms -PimageFormsWrite=true" }
-    val button = images.fields
-    same(button.keys.toList(), ImageForm.defaults.keys.toList())
-    for (name in ImageForm.defaults.keys) same(button.getValue(name)["options"] to button.getValue(name)["default"], caller.fields.getValue(name)["options"] to caller.fields.getValue(name)["default"])
+    // The buttons of the public repository have the same fields and words, and their list is the one of the registry. One is for a check alone, the other for all that is signed.
+    for (name in ImageCaller.BUTTONS) check(ImageCaller.button(source, registry, name) == Files.readString(source.resolve(name))) { "the list of the models in $name is another one, write it with :image-plan:imageForms -PimageFormsWrite=true" }
     val release = Workflow(releaseText, setOf("workflow_dispatch"))
-    same(release.fields.getValue("from")["options"] to stages.fields.getValue("stage")["options"], Approval.STAGES to Approval.STAGES)
-    // The fields and their words are those that the plan reads.
-    same(caller.defaults, ImageForm.defaults)
+    same(images.fields.keys.toList(), listOf("target", "models", "revision", "repeat"))
+    same(release.fields.keys.toList(), ImageForm.defaults.keys.toList() - "repeat" + Button.IMAGES)
+    for (button in listOf(images, release)) for ((name, field) in button.fields) if (name !in setOf("kind", Button.IMAGES)) same(field["options"] to field["default"], caller.fields.getValue(name)["options"] to caller.fields.getValue(name)["default"])
+    same(release.fields.getValue("kind").let { it["options"] to it["default"] }, listOf("beta", "stable", "trial") to "beta")
+    same(stages.fields.getValue("stage")["options"], Button.STAGES)
+    // The fields and their words are those that the plan reads. The last one is written by a button, and no button has it.
+    same(caller.defaults, ImageForm.defaults + (ImageForm.APPROVAL to ""))
     fun words(name: String) = caller.fields.getValue(name)["options"]
     same(words("target"), Choice.words(registry))
     same(words("kind"), listOf("check", "trial", "beta", "stable"))
@@ -121,6 +126,12 @@ private fun formIsOne() {
         same(read(handed), read(asked))
         check("\"target\":\"choose\"" in handed && "\"revision\":\"$REVISION\"" in handed && '\n' !in handed) { handed } // the commit, not the word main
     }
+    // The number of the run that has started it, and nothing else in its place.
+    same(read(form("g0111").dropLast(1) + ""","approval":"9700001"}""").approval, 9_700_001L)
+    refused("approval is the number of a run") { read(form("g0111").dropLast(1) + ""","approval":"g0111"}""") }
+    // Images that are there already have no form.
+    same(read(form("g0111").dropLast(1) + ""","images":""}"""), read(form("g0111")))
+    refused("nothing is left to make") { read(form("g0111").dropLast(1) + ""","images":"9001.${"0".repeat(40)}"}""") }
     // Several of them at a time, each one built once.
     same(read(form("choose", models = "g0111, g0063 family-titan")).choice, Choice.Several(listOf(Choice.Model("g0111"), Choice.Model("g0063"), Choice.Family("titan"))))
     val several = read(form("choose", models = "h0063 family-titan")).declared(registry).map { it.id }
@@ -598,8 +609,10 @@ private fun handover() {
     Handed("handed-waits").run {
         val waits = Files.createDirectories(root.resolve("waits"))
         fun seen() = checkResults(planned, commons, results, waits)
-        Files.writeString(waits.resolve("g0111"), "1.0.10-beta1\n")
-        seen().let { all -> same(all.outcomes.outcome.status to all.waits, Status.PASS to emptySet<String>()) }
+        val question = digest("neutral").let { "files-g0111-${it.take(16)}" to it }
+        Files.writeString(waits.resolve("g0111"), "${question.first}\t${question.second}\n")
+        // Its question stays among those of this start, so the table of all of them stays the same one.
+        seen().let { all -> same(Triple(all.outcomes.outcome.status, all.waits, all.asked), Triple(Status.PASS, emptySet<String>(), mapOf(question))) }
         LocalRunner.wipe(root.resolve(one))
         seen().let { left ->
             check(left.outcomes.models.getValue("g0111").outcome.reasons.single().endsWith(WAITS) && left.waits == setOf("g0111")) { "${left.outcomes.models}" }
@@ -772,9 +785,9 @@ private fun workflowFile() {
     // The computer with the keys is no runner and never becomes one. No label of a job names another kind of computer than these.
     same(stage.inputs.keys, setOf("images", "stage", "approval", "publish_runner"))
     check("signing" !in workflowText + stageText + releaseText + formText + Files.readString(source.resolve(STAGE_FORM))) { "a workflow names a computer that signs" }
-    same(release.jobs.map { it.name }, listOf("ask") + Approval.STAGES)
+    same(release.jobs.map { it.name }, listOf("ask", "build", "publish", "offers", "report"))
     same(Files.readAllLines(module.resolve("ci/stable-admitted.tsv")), listOf("model\tdecision")) // no Stable is admitted
-    val behind = listOf("lumen") + Approval.STAGES // an environment and its secret
+    val behind = listOf("lumen", "build", "publish") // an environment and its secret
     for ((text, workflow) in listOf(workflowText to image, stageText to stage, releaseText to release)) {
         same(workflow.top["permissions"], mapOf("contents" to "read") + if (workflow == release) emptyMap() else mapOf("actions" to "read"))
         // Nothing written, no pull request that would bring its own code to a runner of somebody.
@@ -787,7 +800,6 @@ private fun workflowFile() {
             check(job.minutes in 1..350)
             val checkout = job.steps.singleOrNull { "${it["uses"]}".startsWith("actions/checkout@") }?.get("with") as Map<*, *>?
             if (checkout == null) {
-                if (workflow != image) { same(workflow to job.name, release to "ask"); continue }
                 // On the computers of the project one job asks GitHub for the history of main, and the others take the commit that it has named, out of the file that it has kept.
                 val own = job.steps.filter { it["name"] in listOf("Only a commit of main", "Get the sources") }.map { it["name"] to (it["env"] as Map<*, *>)["REVISION"] }
                 same(own, listOf(if (job.name == "plan") "Only a commit of main" to "\${{ fromJSON(inputs.form).revision }}" else "Get the sources" to "\${{ needs.plan.outputs.revision }}"))
@@ -797,20 +809,32 @@ private fun workflowFile() {
             // The buttons take their own commit, a called workflow never the repository of its caller.
             val from = checkout["repository"] to checkout["ref"]
             same(from, when (job.name) {
-                "ask", in behind -> null to null
+                "ask", "offers", "report", in behind -> null to null
                 else -> "\${{ job.workflow_repository }}" to "\${{ job.workflow_sha }}"
             })
         }
-        // One secret, and only in a job behind an environment, which starts one script and nothing of Gradle.
+        // One secret, and only in a job behind an environment. The steps that have it start one script and nothing of Gradle, and beside them the job only hangs out what that script gives it.
         for (job in workflow.jobs) {
             val mine = job.steps.filter { "secrets." in "$it" }
-            same(mine.size to (job.environment != null), if (job.name in behind) 1 to true else 0 to false)
+            same(mine.isNotEmpty() to (job.environment != null), (job.name in behind).let { it to it })
             if (job.name !in behind) continue
-            same((mine.single()["env"] as Map<*, *>)["LUMEN_INFRA_TOKEN"], "\${{ secrets.LUMEN_INFRA_TOKEN }}")
-            same(job.steps.size to job.steps.last(), 2 to mine.single())
-            val file = if (job.name == "lumen") "image.yml" else "stage.yml"
-            check("${mine.single()["run"]}".trim().let { it.startsWith("./image-plan/ci/lumen.sh $file ${job.environment}") && it.lines().size == 1 }) { "${job.name} does something else with the token" }
-            same(job.environment, if (job.name == "lumen") "lumen-build" else Approval.environment(job.name))
+            same(job.environment, if (job.name == "publish") "lumen-release" else "lumen-build")
+            val steps = when (job.name) { "lumen" -> "images"; "build" -> "\$STEPS"; else -> "release ota live-catalogue" }
+            for (step in mine) {
+                same((step["env"] as Map<*, *>)["LUMEN_INFRA_TOKEN"], "\${{ secrets.LUMEN_INFRA_TOKEN }}")
+                same("${step["run"]}".trim(), "./image-plan/ci/lumen.sh ${job.environment} $steps")
+            }
+            if (job.name == "lumen") { same(job.steps.size to job.steps.last(), 2 to mine.single()); continue }
+            // Round after round: the script goes on, and what it has to ask is hung out before it goes on again.
+            val rounds = job.steps.drop(1).dropLast(1).chunked(2)
+            check(rounds.size >= 4) { "${job.name} has too few rounds" }
+            rounds.forEachIndexed { i, (go, tell) ->
+                same(go in mine, true)
+                same(go["if"], if (i == 0) null else "steps.${rounds[i - 1][0]["id"]}.outputs.asked")
+                same(tell["if"], "steps.${go["id"]}.outputs.asked")
+                same((tell["with"] as Map<*, *>).let { it["name"] to it["path"] }, "\${{ steps.${go["id"]}.outputs.asked }}" to "\${{ runner.temp }}/lumen/asked.md")
+            }
+            check("lumen/made" in "${job.steps.last()["run"]}") { "${job.name} could end before its last step is done" }
         }
     }
     same(Regex("secrets\\.(\\w+)").findAll(workflowText + stageText + releaseText + formText).map { it.groupValues[1] }.toSet(), setOf("LUMEN_INFRA_TOKEN"))
@@ -825,7 +849,7 @@ private fun workflowFile() {
     // A stage asks for its approval before its one task, and an old commit brings no old rules with it.
     stage.jobs.single().steps.let { steps ->
         val names = steps.map { it["name"] }
-        val order = listOf("Only the main form, and only once", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository about the approval", "Ask whether the stages before were done", "Let the stage in behind its approval", "Do the stage", "Give the approval back, because only a signature is missing").map(names::indexOf)
+        val order = listOf("Only the main form, and only once", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository about the approval", "Lay the tables of main beside the programs", "Ask whether the stages before were done", "Let the stage in behind its approval", "Do the stage", "Give the approval back, because the stage has come to no end").map(names::indexOf)
         check(-1 !in order && order == order.sorted()) { "$order" }
         same(steps.mapNotNull { it["run"] as? String }.filter { "step.sh" in it || "release.sh" in it }.map { it.trim() }, listOf("./image-plan/ci/step.sh :image-plan:imageStage", "./image-plan/ci/release.sh", "./image-plan/ci/step.sh :image-plan:imageStageBack"))
         // The programs run behind the gate alone: without a condition of its own a step is left out when one before it has failed.
@@ -835,9 +859,11 @@ private fun workflowFile() {
     image.jobs.single { it.name == "image" }.steps.mapNotNull { it["run"] as? String }.let { runs ->
         check(runs.indexOfFirst { "bases.sh" in it } < runs.indexOfFirst { "signed.sh" in it } && runs.indexOfFirst { "signed.sh" in it } in 0 until runs.indexOfFirst { "image.args" in it }) { "$runs" }
     }
-    // The owner reads in the title what he approves, and in the name of the job from which commit.
-    val title = workflowText.lines().single { it.startsWith("run-name: ") }
-    check(image.fields.keys.all { "inputs.$it" in title } && "name: lumen \${{ needs.ask.outputs.revision }}" in workflowText) { title }
+    // The owner reads in the title what he approves, and in the name of the job from which commit or which images. The gate and the computer with the keys read the same names, see Button.
+    for ((text, button) in listOf(workflowText to image, releaseText to release)) text.lines().single { it.startsWith("run-name: ") }.let { title -> check(button.fields.keys.all { "inputs.$it" in title }) { title } }
+    same((image.jobs + release.jobs).filter { it.name in behind }.map { it.title }, listOf("lumen \${{ needs.ask.outputs.revision }}", "build \${{ inputs.images || needs.ask.outputs.revision }}", "publish \${{ needs.build.outputs.word }}"))
+    // Whoever looks for his run over there finds it by the end of its title, see lumen.sh.
+    check("format(' for {0}', inputs.approval)" in formText.lines().single { it.startsWith("run-name: ") })
     // Labels come from a call alone. A button is on a runner of GitHub, whatever somebody types, and there no image is made and none is handed out.
     fun on(label: String) = "\${{ fromJSON(format('[\"self-hosted\",\"{0}\"]', inputs.$label)) }}"
     same(image.jobs.associate { it.name to it.condition }.filterKeys { it in listOf("ask", "plan") }, mapOf("ask" to "\${{ !inputs.form }}", "plan" to "inputs.form"))
@@ -853,7 +879,8 @@ private fun workflowFile() {
     check(writers.all { it.env["LUMEN_SHARED_CACHE_PUSH"] == "yes" }) { "a job keeps only a part of what it compiles" }
     same(image.jobs.filter { it.runsOn == "ubuntu-26.04" }.map { it.name } to release.jobs.map { it.runsOn }.toSet(), listOf("ask", "lumen") to setOf("ubuntu-26.04"))
     fun before(workflow: Workflow, name: String): Set<String> = workflow.jobs.single { it.name == name }.needs.let { needs -> needs.toSet() + needs.flatMap { before(workflow, it) } }
-    check(Approval.TAKE in before(release, "release") && "release" in before(release, "ota") && "ota" in before(release, "live-catalogue") && Approval.STAGES.all { "ask" in before(release, it) } && "ask" in before(image, "lumen"))
+    check("build" in before(release, "publish") && "publish" in before(release, "offers") && listOf("build", "publish").all { "ask" in before(release, it) } && "ask" in before(image, "lumen"))
+    same(release.jobs.associate { it.name to it.condition }.filterValues { it != null }, mapOf("publish" to "inputs.kind != 'trial'", "report" to "always()")) // a trial goes nowhere
     check("image" in before(image, "report") && "common" in before(image, "image"))
     same(Regex("-Pimage(\\w+)Minutes").findAll(workflowText).map { it.groupValues[1] }.toList(), listOf("Room", "Room")) // the common part and the images
     // Every task that a step names is registered, and every job of the script is used by a step or made for a person or a rehearsal.
@@ -1052,71 +1079,115 @@ private fun graphRefused() {
     refused("target is not one of the words of the form") { graph("graph-word", LocalStart(mapOf("target" to "family-rs20,family-rs30"), 1)) }
 }
 
-/** The button of the public repository: the form is asked first, the owner lets it go, and the form of the private repository gets the same fields. */
+/** The button of the public repository for a check: the form is asked first, the owner lets it go, and the form of the private repository gets the same fields. */
 private fun graphButton() {
     val root = place("graph-button")
-    val host = hosts(root, LocalRunner.neutralInputs(place("graph-button-inputs"), small))
-    val asked = mapOf("models" to "g0082", "kind" to "beta")
-    val ran = host.start(LocalStart(asked, 1, button = true), REVISION)
+    // A check has the version of no release, so it asks nobody for a signature.
+    val given = LocalRunner.neutralInputs(place("graph-button-inputs"), small)
+    given.resolve("models.tsv").let { Files.writeString(it, Files.readString(it).replace("1.0.10-beta1", LOCAL)) }
+    val host = hosts(root, given)
+    val ran = host.start(LocalStart(mapOf("models" to "g0082"), 1, button = true), REVISION)
     ran.states("ask" to "success", "lumen" to "success")
     same(ran.results.filterValues { it == "skipped" }.keys, setOf("plan", "common", "image", "report")) // nothing is built on a runner of GitHub
-    for (said in listOf("IMAGE PLAN kind=beta images=", "IMAGE ASK beta ")) ran.said("${said}1")
+    for (said in listOf("IMAGE PLAN kind=check images=", "IMAGE ASK check ")) ran.said("${said}1")
     // What comes back to the public page names no computer, and the private one does.
     val page = Files.readString(root.resolve("artifacts-2/public/public.md"))
-    check("| g0082 | built |" in page && "start `release` in the public repository with the word `9002." in page && "r_1" !in page) { page }
+    check("| g0082 | built |" in page && "word" !in page && "r_1" !in page) { page }
     check(Regex("\\| r_[123] \\|").containsMatchIn(Files.readString(root.resolve(ran.hosts.getValue("ask")).resolveSibling("r_1/summary-2.md"))))
-    // A form that cannot be done asks nobody for an approval. One that only our computers can refuse comes back with its reason.
+    // A form that cannot be done asks nobody for an approval.
     val wrong = host.start(LocalStart(mapOf("models" to "g9999"), 3, button = true), REVISION)
     wrong.states("ask" to "failure")
-    val shut = host.start(LocalStart(mapOf("target" to "g0058", "kind" to "beta"), 4, button = true), REVISION)
-    shut.states("ask" to "success", "lumen" to "failure")
-    check("no way of delivery" in Files.readString(root.resolve("artifacts-5/public/public.md")))
-    // What an earlier run has not finished is known there alone, and so is whether it left something open.
-    val again = host.start(LocalStart(mapOf("repeat" to "9002"), 6, button = true), REVISION)
+    // What an earlier run has not finished is known there alone, and so is whether it left something open. The answer comes back.
+    val again = host.start(LocalStart(mapOf("repeat" to "9002"), 4, button = true), REVISION)
     again.states("ask" to "success", "lumen" to "failure")
-    check("the earlier run has made every image of its plan" in Files.readString(root.resolve("artifacts-7/public/public.md")))
+    check("the earlier run has made every image of its plan" in Files.readString(root.resolve("artifacts-5/public/public.md")))
 }
 
+private val WAY = arrayOf("ask" to "success", "build" to "success", "publish" to "success", "offers" to "success", "report" to "success")
+
+/** The one button of a release, from the choice of the models to the report. The owner is asked twice, and nobody does anything else. */
 private fun graphRelease() {
     val root = place("graph-release")
     val host = hosts(root, LocalRunner.neutralInputs(place("graph-release-inputs"), small))
-    val beta = mapOf("target" to "g0082", "kind" to "beta")
-    fun images(number: Long, form: Map<String, String> = beta) = host.start(LocalStart(form, number), REVISION).also { it.states("plan" to "success", "common" to "success", "image" to "success", "report" to "success") }
-    images(1)
-    // Nobody lets it go, or only the first stage. Nothing starts on the computers of the project, and nothing is laid down there.
-    host.start(LocalRelease(1, emptyList()), REVISION).run { states("ask" to "success", "take" to "failure"); said("waits for the approval of lumen-take") }
-    check(Files.notExists(root.resolve("lumen-infra-publish")) && Files.list(root.resolve("releases")).use { it.count() } == 0L)
-    host.start(LocalRelease(1, listOf("take")), REVISION).run { states("ask" to "success", "take" to "success", "release" to "failure"); said("waits for the approval of lumen-release") }
-    // It goes on later where it stood still, and a stage before the first one has to be done for the same images.
-    host.start(LocalRelease(1, from = "ota"), REVISION).run { states("ask" to "success", "ota" to "failure"); said("the stage release was not done for these images") }
-    val out = host.start(LocalRelease(1, from = "release"), REVISION)
-    out.states("ask" to "success", "release" to "success", "ota" to "success", "live-catalogue" to "success")
-    out.said("IMAGE APPROVED ota by ${LocalRunner.OWNER.login}")
-    // The release has the image that the report has accepted. Only what publishes gets the token.
-    val first = "g0082"
-    for (stage in Approval.STAGES) out.said("STAGE $stage done: g0082 1.0.10-beta1, images $first")
-    val laid = Files.list(root.resolve("releases")).use { it.toList() }.single().resolve("images/$first")
-    val accepted = root.resolve("artifacts-1/accepted")
-    same(filesOf(laid).mapValues { look(it.value).sha256 }, Table.read("imageaccepted-v1", accepted.resolve("accepted.tsv")).all("image", 4).first { it[0] == first }.let { mapOf("summary.tsv" to it[3], IMAGE_FILE to it[1]) })
-    // The one gate behind the approval asks again, whoever has started it and whatever he says.
+    val beta = mapOf("models" to "g0082 g0155", "kind" to "beta")
+    // Nobody lets it go. Nothing starts on the computers of the project.
+    host.start(LocalRelease(beta, emptyList()), REVISION).run { states("ask" to "success", "build" to "failure", "report" to "success"); said("waits for the approval of lumen-build") }
+    check(Files.list(root.resolve("store")).use { it.count() } == 0L && Files.list(root.resolve("releases")).use { it.count() } == 0L)
+    // The owner lets only the build go. The images are made, signed and prepared, and nothing is published.
+    val half = host.release(LocalRelease(beta, listOf("lumen-build")), REVISION)
+    half.upTo(null).run {
+        states("ask" to "success", "build" to "success", "publish" to "failure", "report" to "success")
+        said("JOB build asks for lumen-build: build $REVISION")
+        said("IMAGE APPROVED take by ${LocalRunner.OWNER.login}")
+        said("STAGE take done: g0082 1.0.10-beta1 g0155 1.0.10-beta1, images g0082 g0155")
+        check(log.none { "STAGE release" in it })
+    }
+    val word = half.reached
+    val first = root.resolve("releases").let { all -> Files.list(all).use { it.toList() }.single() }
+    same("${first.fileName}", word)
+    // The release has the images that the report has accepted.
+    val accepted = Files.list(root).use { all -> all.filter { "${it.fileName}".matches(Regex("artifacts-[0-9]+")) }.toList() }.single().resolve("accepted")
+    same(filesOf(first.resolve("images")).mapValues { look(it.value).sha256 }, Table.read("imageaccepted-v1", accepted.resolve("accepted.tsv")).all("image", 4).flatMap { listOf("${it[0]}/$IMAGE_FILE" to it[1], "${it[0]}/summary.tsv" to it[3]) }.toMap().toSortedMap())
+    // The next day he lets the rest go, for exactly these images.
+    host.start(LocalRelease(mapOf("images" to word)), REVISION).run {
+        states(*WAY)
+        said("JOB build asks for lumen-build: build $word")
+        said("JOB publish asks for lumen-release: publish $word")
+        for (stage in Button.STAGES) said("STAGE $stage done: g0082 1.0.10-beta1")
+        check(log.count { "IMAGE PLAN kind=" in it } == 1) { "the images were made twice" }
+    }
+    // All of it in one go.
+    host.start(LocalRelease(mapOf("target" to "g0111")), REVISION).run { states(*WAY); said("STAGE live-catalogue done: g0111 1.0.10-beta1") }
+    // A trial is signed and goes no further, and nobody is asked about a publication.
+    host.start(LocalRelease(mapOf("target" to "g0111", "kind" to "trial")), REVISION).run {
+        states("ask" to "success", "build" to "success", "report" to "success")
+        said("IMAGE PLAN kind=trial images=1")
+    }
+    // One that only our computers can refuse comes back with its reason, and is not tried again.
+    host.start(LocalRelease(mapOf("target" to "g0058")), REVISION).run {
+        states("ask" to "success", "build" to "failure", "report" to "success")
+        same(log.takeLastWhile { "JOB ask" !in it }.count { "JOB plan" in it && "failure" in it }, 1)
+    }
+}
+
+/** The one gate behind the approval asks again, whoever has started a stage and whatever he says. */
+private fun graphStages() {
+    val root = place("graph-stages")
+    val host = hosts(root, LocalRunner.neutralInputs(place("graph-stages-inputs"), small))
+    for (number in 1L..2) host.start(LocalStart(mapOf("target" to "g0082", "kind" to "beta"), number), REVISION).states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
     fun stage(asked: LocalStage) = host.start(asked, REVISION).also { it.states("stage" to "failure") }
-    images(2)
-    stage(LocalStage(2, "take", 1, approved = false)).said("nobody has approved lumen-take")
-    host.start(LocalStage(2, "take", 2), REVISION).states("stage" to "success")
-    stage(LocalStage(2, "take", 2)).said("this approval of lumen-take was used already")
-    stage(LocalStage(2, "take", 3, attempt = 2)).said("a stage is not repeated: it needs a new approval, start release again")
-    stage(LocalStage(2, "take", 4, word = "9002.${"0".repeat(40)}")).said("the approval is for other images")
+    stage(LocalStage(1, "ota", 1)).said("the stage take was not done for these images")
+    stage(LocalStage(1, "take", 1, approved = false)).said("is not at work: waiting")
+    host.start(LocalStage(1, "take", 2), REVISION).states("stage" to "success")
+    stage(LocalStage(1, "take", 2)).said("this approval of lumen-build was used already for the stage take")
+    host.start(LocalStage(1, "take", 2, again = 2), REVISION).states("stage" to "success") // the owner was asked again
+    stage(LocalStage(1, "take", 3, attempt = 2)).said("this run is not started again")
+    stage(LocalStage(1, "take", 4, word = "9001.${"0".repeat(40)}")).said("it has no job \"build 9001.")
+    stage(LocalStage(1, "release", 5, job = "publish ${host.word(2)}")).said("so the approval is for something else")
+    // The commit is enough only for the run that has made the images itself.
+    stage(LocalStage(1, "take", 6, job = "build $REVISION")).said("so the approval is for something else")
     // The image of the one model with ext4 has another name. No way of delivery is open for it, so its image is only checked.
     val ext4 = hosts(place("graph-ext4"), LocalRunner.neutralInputs(place("graph-ext4-inputs"), mapOf("g0058" to "arm32-legacy")))
     ext4.start(LocalStart(mapOf("target" to "g0058"), 1), REVISION).states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
 }
 
-/** Nobody has started the computer with the keys yet. The run ends instead of waiting on a runner, says who waits, and goes on where it stopped. */
+/** A computer goes off in the middle of its job. Its images go to the others, and nobody presses anything. */
+private fun graphAway() {
+    val given = LocalRunner.neutralInputs(place("graph-away-inputs"), small)
+    val ran = LocalRunner(source, place("graph-away"), stub, given, 3, away = { it == "r_2" }).start(LocalRelease(mapOf("target" to "all")), REVISION)
+    ran.states(*WAY)
+    ran.said("the runner has lost its contact with GitHub")
+    check(ran.log.filter { " on r_2 " in it }.all { "failure" in it }) { "a computer that is off has made something" }
+    same(ran.log.count { "IMAGE PLAN kind=" in it }, 1) // only what has failed is made again
+}
+
+/** The computer with the keys is off, or refuses. The run ends instead of waiting on a runner, says who waits, and goes on where it stopped. */
 private fun graphWaits() {
     val root = place("graph-waits")
     val given = LocalRunner.neutralInputs(place("graph-waits-inputs"), small)
     var signs = false
     val host = hosts(root, given, signs = { signs })
+    // Started by a person over there: nobody could prove an approval, so a person answers.
     val run = host.images(LocalStart(mapOf("models" to "g0082 g0155", "kind" to "beta"), 1), REVISION)
     val first = run.upTo(null)
     first.states("plan" to "success", "common" to "success", "image" to "failure", "report" to "failure")
@@ -1133,17 +1204,28 @@ private fun graphWaits() {
     run.again().states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
     same(asked(), before)
 
-    // A stage that waits gives its approval back, goes on with the same one, and has used it up when it is done.
+    // Started by the button: the questions become one table, whose name the public run hangs out. Without an answer it stops, and its own button goes on with the same images.
+    val button = place("graph-waits-button")
+    val waiting = hosts(button, given, signs = { signs }).release(LocalRelease(mapOf("models" to "g0082 g0155")), REVISION)
+    val stopped = waiting.upTo(null)
+    stopped.states("ask" to "success", "build" to "failure", "report" to "success")
+    stopped.said("the computer with the keys does not answer asked-")
+    val name = Files.list(stopped.artifacts).use { all -> all.map { "${it.fileName}" }.filter { it.startsWith("asked-") }.toList() }.single()
+    val table = button.resolve("handover/$name.tsv").let { Asked.read("${it.fileName}", Files.readString(it)) }
+    same(listOf(table.commit, table.images, table.stage, table.questions.size), listOf(REVISION, null, "images", 2))
+    for ((question, sha256) in table.questions) same(look(button.resolve("handover/$question/job.tsv")).sha256, sha256)
+    check("The computer with the keys is asked for it as `$name`" in Files.readString(stopped.artifacts.resolve("$name/asked.md")) && "It has never looked here by itself" in Files.readString(stopped.artifacts.resolve("$name/asked.md")))
+    LocalRunner.neutralSigner(button.resolve("handover"), table.questions.keys)
     signs = true
-    val waits = Files.createFile(root.resolve("releases/waits-take"))
-    val stopped = host.start(LocalStage(1, "take", 5), REVISION)
-    stopped.states("stage" to "failure")
-    stopped.said("STAGE take waits")
-    stopped.said("IMAGE APPROVAL of take given back")
-    check("* waits for the signature" in Files.readString(root.resolve("artifacts-stage-1/public/public.md")) && Files.notExists(waits))
-    host.start(LocalStage(1, "release", 5), REVISION).said("the stage take was not done for these images")
-    host.start(LocalStage(1, "take", 5), REVISION).states("stage" to "success")
-    host.start(LocalStage(1, "take", 5), REVISION).said("this approval of lumen-take was used already")
+    // Two stages wait for a signature too. Each gives its approval back, and the same one is good again.
+    for (stage in listOf("take", "live-catalogue")) Files.createFile(button.resolve("releases/waits-$stage"))
+    waiting.again().run {
+        states(*WAY)
+        for (stage in listOf("take", "live-catalogue")) { said("STAGE $stage waits"); said("IMAGE APPROVAL of $stage given back"); said("STAGE $stage done") }
+        said("IMAGE ASKED 1 questions as asked-")
+        same(log.count { "IMAGE PLAN kind=" in it }, 1)
+    }
+
     // An answer that somebody has changed is found by whoever takes it.
     val spoiled = place("graph-waits-spoiled")
     signs = false
@@ -1172,50 +1254,87 @@ private fun graphRaised() {
 private fun approvals() {
     val accepted = Files.writeString(work.resolve("approved.tsv"), "neutral\n")
     val word = Approval.word("9001", accepted)
-    check(word.matches(Regex("9001\\.[0-9a-f]{40}")) && "release $word".length < 70) { "GitHub may cut the title: $word" }
+    check(word.matches(Button.word) && "release $word".length < 70) { "GitHub may cut the title: $word" }
+    val people = listOf(LocalRunner.OWNER, Approver("Second", 2))
+    fun plan(approval: Long?) = ImagePlan(run, Kind.BETA, "auto", true, 1, "0".repeat(64), emptyList(), emptyMap(), approval)
     var number = 0
-    fun by(env: Map<String, String> = emptyMap(), stage: String = "take", approved: Boolean = true, now: Instant = Instant.now(), damage: (Path) -> Unit = {}, change: (com.google.gson.JsonObject) -> Unit = {}): String {
-        val answers = LocalRunner.answers(place("approval-${number++}"), LocalStage(1, "take", 7, approved), REVISION, word, change).also(damage)
-        return Approval(mapOf("LUMEN_APPROVAL" to "7", "LUMEN_APPROVAL_PLACE" to "$answers") + env, listOf(LocalRunner.OWNER, Approver("Second", 2))) { now }.by(stage, "9001", accepted)
+    fun by(env: Map<String, String> = emptyMap(), stage: String = "take", approved: Boolean = true, now: Instant = Instant.now(), job: String? = null, by: Long? = null, damage: (Path) -> Unit = {}, change: (com.google.gson.JsonObject) -> Unit = {}): String {
+        val answers = LocalRunner.answers(place("approval-${number++}"), LocalStage(1, stage, 7, approved, job = job), REVISION, word, change).also(damage)
+        return Approval(mapOf("LUMEN_APPROVAL" to "7", "LUMEN_APPROVAL_PLACE" to "$answers") + env, people) { now }.by(stage, plan(by), accepted)
     }
     fun set(name: String, value: Any) = { run: com.google.gson.JsonObject -> run.add(name, com.google.gson.Gson().toJsonTree(value)) }
     fun answer(name: String, text: String) = { place: Path -> Files.writeString(place.resolve(name), text); Unit }
-    fun review(login: String, state: String = "approved", place: String = "lumen-take", id: Long = if (login == LocalRunner.OWNER.login) LocalRunner.OWNER.id else 2) = """{"state":"$state","environments":[{"name":"$place"}],"user":{"login":"$login","id":$id}}"""
-    same(by(), LocalRunner.OWNER.login)
-    same(by(change = set("conclusion", "failure")), LocalRunner.OWNER.login) // the job that let it go may have no token, and then a person starts the stage
+    fun replaced(name: String, old: String, new: String) = { place: Path -> place.resolve(name).let { file -> Files.readString(file).let { check(old in it) { it }; Files.writeString(file, it.replace(old, new)) } }; Unit }
+    fun review(login: String, state: String = "approved", place: String = "lumen-build", id: Long = if (login == LocalRunner.OWNER.login) LocalRunner.OWNER.id else 2) = """{"state":"$state","environments":[{"name":"$place"}],"user":{"login":"$login","id":$id}}"""
+    same(Button.STAGES.map { by(stage = it) }.toSet(), setOf(LocalRunner.OWNER.login))
     same(by(damage = answer("reviews.json", "[${review("SECOND")}]")), "Second")
+    // The run that has made the images is known by them. Any other one has to name them, and for a publication every one has to.
+    same(by(job = "build $REVISION", by = 7), LocalRunner.OWNER.login)
+    for ((made, stage) in listOf(8L to "take", null to "take", 7L to "release")) refused("so the approval is for something else") { by(stage = stage, job = if (stage == "take") "build $REVISION" else "publish $REVISION", by = made) }
     refused("GitHub has answered about another run") { by(mapOf("LUMEN_APPROVAL" to "8")) }
     refused("nobody has asked GitHub") { by(mapOf("LUMEN_APPROVAL_PLACE" to "")) }
-    refused("nobody has approved lumen-ota") { by(stage = "ota") }
-    refused("nobody has approved lumen-take") { by(approved = false) }
+    refused("is not at work: waiting") { by(approved = false) }
     val fork = mapOf("full_name" to "somebody/lumen-os")
     for ((name, value, reason) in listOf<Triple<String, Any, String>>(Triple("repository", fork, "from another repository"), Triple("head_repository", fork, "from another repository"),
-        Triple("path", ".github/workflows/image.yml", "of another workflow"), Triple("event", "push", "no start of release by hand on main"), Triple("head_branch", "other", "no start of release by hand on main"),
-        Triple("run_attempt", 2, "a repeated run"), Triple("conclusion", "cancelled", "has ended with cancelled"), Triple("conclusion", "success", "has ended with success"),
-        Triple("display_title", "release 9001.${"0".repeat(40)}", "for other images"), Triple("display_title", "release 9002.${word.substringAfter('.')}", "for other images"),
-        Triple("display_title", "release $word and more", "for other images"), Triple("run_started_at", "soon", "does not say when"))) refused(reason) { by(change = set(name, value)) }
-    refused("older than 24 hours") { by(now = Instant.now().plus(Duration.ofHours(25))) }
-    refused("older than 24 hours") { by(now = Instant.now().minus(Duration.ofHours(1))) } // a clock that is far behind
+        Triple("path", ".github/workflows/image.yml", "of another workflow"), Triple("event", "push", "not started by hand on main"), Triple("head_branch", "other", "not started by hand on main"),
+        Triple("run_attempt", 0, "which attempt"), Triple("conclusion", "cancelled", "has ended with cancelled"), Triple("conclusion", "success", "has ended with success"), Triple("conclusion", "failure", "has ended with failure"),
+        Triple("head_sha", "main", "names no commit"))) refused(reason) { by(change = set(name, value)) }
+    // The job that was let go has these very images in its name and is at work.
+    for ((old, new, reason) in listOf(Triple("build $word", "build 9001.${"0".repeat(40)}", "something else"), Triple("build $word", "build $word and more", "something else"), Triple("build $word", "publish $word", "something else"),
+        Triple("in_progress", "completed", "is not at work: completed"), Triple("in_progress", "queued", "is not at work: queued"))) refused(reason) { by(damage = replaced("jobs.json", old, new)) }
+    refused("began more than 24 hours ago") { by(now = Instant.now().plus(Duration.ofHours(25))) }
+    refused("began more than 24 hours ago") { by(now = Instant.now().minus(Duration.ofHours(1))) } // a clock that is far behind
+    refused("does not say when its job began") { by(damage = replaced("jobs.json", "\"started_at\"", "\"begun\"")) }
     for (text in listOf("""{"status":"diverged","merge_base_commit":{"sha":"$REVISION"}}""", """{"status":"ahead","merge_base_commit":{"sha":"${REVISION.reversed()}"}}""", """{"message":"Not Found"}""", "[]"))
-        refused("the commit of the approval is not on main") { by(damage = answer("main.json", text)) }
-    for (reviews in listOf("[]", "[${review(LocalRunner.OWNER.login, place = "lumen-build")}]", """{"message":"Not Found"}""")) refused("nobody has approved lumen-take") { by(damage = answer("reviews.json", reviews)) }
-    refused("lumen-take was refused") { by(damage = answer("reviews.json", "[${review(LocalRunner.OWNER.login)},${review(LocalRunner.OWNER.login, "rejected")}]")) }
+        refused("its commit is not on main") { by(damage = answer("main.json", text)) }
+    for (reviews in listOf("[]", "[${review(LocalRunner.OWNER.login, place = "lumen-release")}]", """{"message":"Not Found"}""")) refused("nobody has approved lumen-build") { by(damage = answer("reviews.json", reviews)) }
+    refused("nobody has approved lumen-release") { by(stage = "ota", damage = answer("reviews.json", "[${review(LocalRunner.OWNER.login)}]")) } // the build alone publishes nothing
+    refused("lumen-build was refused") { by(damage = answer("reviews.json", "[${review(LocalRunner.OWNER.login)},${review(LocalRunner.OWNER.login, "rejected")}]")) }
     for (other in listOf(review("somebody", id = 9), review(LocalRunner.OWNER.login, id = 9), review("somebody", id = LocalRunner.OWNER.id))) refused("approved by nobody who may do that") { by(damage = answer("reviews.json", "[$other]")) }
     refused("cannot be read: run.json") { by(damage = answer("run.json", "<html>")) }
-    refused("cannot be read: reviews.json") { by(damage = { Files.delete(it.resolve("reviews.json")) }) }
-    // Once for a stage. Another stage of the same run has an approval of its own.
+    for (name in listOf("reviews.json", "jobs.json", "main.json")) refused("cannot be read: $name") { by(damage = { Files.delete(it.resolve(name)) }) }
+    // Once for each stage, and once more when the owner was asked again. Another stage of the same run has an approval of its own.
     val state = HostState(place("approval-state").also { Files.createFile(it.resolve(NeutralInputs.MARK)) }, inputs("approval-inputs", mapOf("g0111" to "arm64")))
-    fun of(run: String) = Approval(mapOf("LUMEN_APPROVAL" to run))
-    of("7").use("take", state); of("7").use("release", state); of("8").use("take", state)
-    refused("this approval of lumen-take was used already") { of("7").use("take", state) }
+    fun of(run: String, again: Int = 1) = Approval(mapOf("LUMEN_APPROVAL" to run, "LUMEN_APPROVAL_PLACE" to "${LocalRunner.answers(place("approval-${number++}"), LocalStage(1, "take", run.toLongOrNull() ?: 0, again = again), REVISION, word)}"))
+    of("7").use("take", state); of("7").use("release", state); of("8").use("take", state); of("7", 2).use("take", state)
+    refused("this approval of lumen-build was used already for the stage take") { of("7").use("take", state) }
     refused("LUMEN_APPROVAL is the number of a run") { of("../7").use("take", state) }
     // Given back it is good once more, and nobody gives back what was not taken.
     of("7").back("take", state)
     of("7").use("take", state)
-    refused("this approval of lumen-ota was not in use") { of("7").back("ota", state) }
+    refused("this approval of lumen-release was not in use for the stage ota") { of("7").back("ota", state) }
     // What may stand on a public page.
     same(publicText("made on r_12, for ur_1\n"), "made on a computer, for ur_1\n")
     for (secret in listOf("see /home" + "/me/x", "at 192.168" + ".8.1")) check(publicText("one\n$secret\n").let { secret !in it && "It is in the private run" in it })
+}
+
+/** The table of all questions of one run: its name is its digest, so whoever changes one of them has another table. And what the builds see of the computer that answers. */
+private fun questions() {
+    val sha256 = listOf("one", "two").map { digest(it) }
+    val asked = sha256.associateBy { "files-g0111-${it.take(16)}" }
+    val table = Asked(7, REVISION, null, Button.IMAGES, asked)
+    same(Asked.read("${table.name}.tsv", table.text).run { listOf(approval, commit, images, stage, questions) }, listOf(7L, REVISION, null, "images", asked.toSortedMap()))
+    val word = "9001.${"ab".repeat(20)}"
+    same(Asked.read(Asked(7, REVISION, word, "take", asked).name + ".tsv", Asked(7, REVISION, word, "take", asked).text).images, word)
+    fun wrong(block: () -> Any?) = check(runCatching(block).exceptionOrNull() is IllegalArgumentException) { "accepted" }
+    for ((old, new) in listOf("approval\t7" to "approval\t8", sha256[0] to sha256[1], "END\t2" to "END\t1", "stage\timages" to "stage\ttake", "lumen-asked\t1" to "lumen-asked\t2")) wrong { Asked.read("${table.name}.tsv", table.text.replace(old, new).also { check(it != table.text) }) }
+    for (short in listOf(table.text.dropLast(1), "", table.text.lines().take(4).joinToString("\n"))) wrong { Asked.read("${table.name}.tsv", short) }
+    for (made in listOf({ Asked(0, REVISION, null, "images", asked) }, { Asked(7, "main", null, "images", asked) }, { Asked(7, REVISION, null, "take", asked) }, { Asked(7, REVISION, word, "images", asked) }, { Asked(7, REVISION, word, "sign", asked) },
+        { Asked(7, REVISION, null, "images", emptyMap()) }, { Asked(7, REVISION, null, "images", mapOf("files-g0111-${"0".repeat(16)}" to sha256[0])) })) wrong(made)
+
+    val folder = place("questions")
+    val now = Instant.now()
+    val questions = Questions(mapOf("LUMEN_HANDOVER" to "$folder")) { now }
+    check(questions.lay(table).let { "as `${table.name}`" in it && "It has never looked here by itself" in it })
+    same(Files.readString(folder.resolve("${table.name}.tsv")), table.text)
+    val seen = Files.createFile(folder.resolve(Questions.SEEN))
+    fun after(minutes: Long): String { Files.setLastModifiedTime(seen, java.nio.file.attribute.FileTime.from(now.minus(Duration.ofMinutes(minutes)))); return questions.lay(table).substringAfter("answered. ") }
+    same(listOf(1L, 40, 300).map(::after), listOf("It is at work and looks every minute.", "It has not looked here for 40 minutes: is it on?", "It has not looked here for 5 hours: is it on?"))
+    same(Files.list(folder).use { it.count() }, 2L) // laid down once, and no draft is left
+    for (env in listOf(emptyMap(), mapOf("LUMEN_HANDOVER" to "${folder.resolve("nothing")}"))) refused("this runner names no LUMEN_HANDOVER") { Questions(env) }
+    val waits = Files.writeString(work.resolve("waits-g0111"), asked.entries.joinToString("") { "${it.key}\t${it.value}\n" })
+    same(Questions.read(listOf(waits)), asked)
+    refused("a file about the questions is damaged") { Questions.read(listOf(Files.writeString(waits, "1.0.10-beta1\n"))) }
 }
 
 /** A program in the place of curl that answers as GitHub does out of the files in FAKE, and writes down there what it was asked. */
@@ -1231,13 +1350,17 @@ private fun fakeCurl(root: Path): Path {
           */runs/1/approvals|*/runs/7/approvals*) answer reviews ;;
           */actions/runs/9001) answer made ;;
           */actions/runs/7) answer run ;;
+          */actions/runs/7/jobs*) answer jobs ;;
+          */workflows/*.yml/runs\?event=workflow_dispatch*) if [[ -e ${'$'}FAKE/found ]]; then cat "${'$'}FAKE/found"; else echo '{"workflow_runs":[]}'; fi ;;
           */compare/*...main*) answer main ;;
           */workflows/stage.yml/runs*) answer stages ;;
           */workflows/check.yml/runs*) answer checks ;;
-          */dispatches) if [[ -e ${'$'}FAKE/refuse ]]; then echo '{"message":"Bad credentials"}'; exit 22; fi; echo '{"workflow_run_id":42,"run_url":"x","html_url":"y"}' ;;
-          */runs/42) if [[ -e ${'$'}FAKE/once ]]; then printf '{"status":"completed","conclusion":"%s"}' "${'$'}(cat "${'$'}FAKE/end")"; else touch "${'$'}FAKE/once"; echo '{"status":"in_progress","conclusion":null}'; fi ;;
+          */dispatches) if [[ -e ${'$'}FAKE/refuse ]]; then echo '{"message":"Bad credentials"}'; exit 22; fi; touch "${'$'}FAKE/next"; echo '{"workflow_run_id":42,"run_url":"x","html_url":"y"}' ;;
+          */runs/42/rerun-failed-jobs) touch "${'$'}FAKE/next" ;;
+          */runs/42) if [[ -e ${'$'}FAKE/next ]]; then rm "${'$'}FAKE/next"; echo x >> "${'$'}FAKE/tries"; echo '{"run_attempt":1,"status":"in_progress","conclusion":null}'
+            else n=${'$'}(wc -l < "${'$'}FAKE/tries"); printf '{"run_attempt":%s,"status":"completed","conclusion":"%s"}' "${'$'}n" "${'$'}(sed -n "${'$'}{n}p" "${'$'}FAKE/ends")"; fi ;;
           */runs/42/artifacts*) echo '{"artifacts":[{"id":5}]}' ;;
-          */artifacts/5/zip) cp "${'$'}FAKE/zip" "${'$'}out" ;;
+          */artifacts/5/zip) cp "${'$'}FAKE/zip-${'$'}(wc -l < "${'$'}FAKE/tries" | tr -d ' ')" "${'$'}out" ;;
           *) exit 22 ;;
         esac
     """.trimIndent().trim() + "\n")
@@ -1279,10 +1402,10 @@ private fun scripts() {
         check(exit == 1 && reason in text) { "$name $value: $exit $text" }
     }
     // The approval is asked in the public repository, whatever repository this one is.
-    val answers = mapOf("run" to json(mapOf("id" to 7, "head_sha" to REVISION)), "reviews" to "[]", "main" to "{}")
+    val answers = mapOf("run" to json(mapOf("id" to 7, "head_sha" to REVISION)), "reviews" to "[]", "jobs" to "{}", "main" to "{}")
     ask(answers, mapOf("LUMEN_APPROVAL" to "7"), "approval.sh").let { (exit, text, here) ->
-        check(exit == 0 && Files.readString(here.resolve("env")).trim() == "LUMEN_APPROVAL_PLACE=${here.resolve("approval")}") { text }
-        same(filesOf(here.resolve("approval")).keys, setOf("run.json", "reviews.json", "main.json"))
+        check(exit == 0 && Files.readAllLines(here.resolve("env")) == listOf("LUMEN_APPROVAL_PLACE=${here.resolve("approval")}", "LUMEN_TABLES_COMMIT=$REVISION")) { text }
+        same(filesOf(here.resolve("approval")).keys, setOf("run.json", "reviews.json", "jobs.json", "main.json"))
         check(Files.readAllLines(here.resolve("asked")).all { it.startsWith("https://api.github.com/repos/${ImageCaller.PUBLIC}/") })
     }
     check(ask(answers + ("run" to """{"id":7,"head_sha":"x...y"}"""), mapOf("LUMEN_APPROVAL" to "7"), "approval.sh").first != 0)
@@ -1293,7 +1416,7 @@ private fun scripts() {
     fun run(id: Int, title: String) = mapOf<String, Any>("id" to id, "display_title" to title)
     val done = stages(run(5, "take $word"), run(4, "release $word"), run(3, "take $word"))
     fun output(files: Map<String, String>, stage: String, commit: String = REVISION) = ask(files, mapOf("LUMEN_STAGE" to stage, "COMMIT" to commit), "before.sh").second
-    same(Approval.STAGES.map { output(done, it) }, listOf("", "take was done in run 5\n", "take was done in run 5\nrelease was done in run 4\n", "take was done in run 5\nrelease was done in run 4\n"))
+    same(Button.STAGES.map { output(done, it) }, listOf("", "take was done in run 5\n", "take was done in run 5\nrelease was done in run 4\n", "take was done in run 5\nrelease was done in run 4\n"))
     // The title alone is no stage: whatever else GitHub says about that run has to be right too, and the same commit has judged there.
     val take = run(5, "take $word")
     for (other in listOf(null, run(5, "take ${word}c"), run(5, "take 9001.${"cd".repeat(20)}"), take + ("conclusion" to "failure"), take + ("status" to "in_progress"), take + ("run_attempt" to 2), take + ("event" to "push"), take + ("head_branch" to "other"),
@@ -1336,39 +1459,76 @@ private fun scripts() {
     Files.createDirectory(root.resolve("empty")).let { empty -> seed("give", empty, kept("scripts-").max().removePrefix("scripts-").removeSuffix(".tar")); same(filesOf(empty).keys, emptySet<String>()) }
 }
 
-/** The script that has the token. */
+/** The script that has the token: it starts, waits, starts again what a person would start again, and says what the computer with the keys has to know. */
 private fun token() {
     val root = place("token")
     val fake = fakeCurl(root)
     val neutral = "neutral-token"
     var number = 0
-    class Said(val exit: Int, val text: String, val page: String, val asked: String, val data: String, val header: String)
-    fun ask(reviews: String, end: String = "success", refuse: Boolean = false, token: String = neutral, vararg words: String): Said {
-        val here = Files.createDirectory(root.resolve("run-${number++}"))
-        fun file(name: String) = here.resolve(name)
-        Files.writeString(file("reviews"), reviews)
-        Files.writeString(file("end"), end)
-        if (refuse) Files.createFile(file("refuse"))
-        java.util.zip.ZipOutputStream(Files.newOutputStream(file("zip"))).use { it.putNextEntry(java.util.zip.ZipEntry("public.md")); it.write("| neutral |\n".toByteArray()); it.closeEntry() }
-        val (exit, text) = script(fake, here, mapOf("GITHUB_REPOSITORY" to ImageCaller.PUBLIC, "GITHUB_RUN_ID" to "1", "GITHUB_STEP_SUMMARY" to "${file("page")}", "LUMEN_INFRA_TOKEN" to token, "LUMEN_START" to """{"models":"g0111"}""", "LUMEN_POLL" to "0"), "lumen.sh", *words)
+    val (asked, word) = "asked-${"ab".repeat(32)}" to "42.${"cd".repeat(20)}"
+    /** One job on a runner of GitHub, whose script is called as often as it has something to say. [tries] has the end and the report of each run over there. */
+    class Job(private val tries: List<Pair<String, String>>, private val environment: String = "lumen-build", private val token: String = neutral, private val reviewed: String = environment, private val images: String = "", found: String? = null, refuse: Boolean = false) {
+        private val here = Files.createDirectory(root.resolve("run-${number++}"))
+        fun file(name: String): Path = here.resolve(name)
         fun read(name: String) = file(name).let { if (Files.exists(it)) Files.readString(it) else "" }
-        return Said(exit, text, read("page"), read("asked"), read("data"), read("header"))
+        var text = ""
+        init {
+            Files.writeString(file("reviews"), if (reviewed.isEmpty()) "[]" else """[{"state":"approved","environments":[{"name":"$reviewed"}],"user":{"login":"owner"}}]""")
+            Files.writeString(file("ends"), tries.joinToString("") { "${it.first}\n" })
+            tries.forEachIndexed { i, (_, page) -> java.util.zip.ZipOutputStream(Files.newOutputStream(file("zip-${i + 1}"))).use { it.putNextEntry(java.util.zip.ZipEntry("public.md")); it.write("$page\n".toByteArray()); it.closeEntry() } }
+            found?.let { Files.writeString(file("found"), it) }
+            if (refuse) Files.createFile(file("refuse"))
+        }
+        fun go(vararg steps: String): Int {
+            Files.deleteIfExists(file("output"))
+            val (exit, said) = script(fake, here, mapOf("GITHUB_REPOSITORY" to ImageCaller.PUBLIC, "GITHUB_RUN_ID" to "1", "GITHUB_STEP_SUMMARY" to "${file("page")}", "GITHUB_OUTPUT" to "${file("output")}", "LUMEN_INFRA_TOKEN" to token,
+                "LUMEN_START" to """{"models":"g0111"}""", "IMAGES" to images, "LUMEN_POLL" to "0"), "lumen.sh", environment, *steps)
+            check(listOf(said, read("page"), read("asked"), read("data"), read("lumen/made")).none { neutral in it }) { "the token is in a command line or on a page" }
+            text = said
+            return exit
+        }
+        fun count(address: String) = read("asked").lines().count { address in it }
     }
-    val yes = """[{"state":"approved","environments":[{"name":"lumen-build"}],"user":{"login":"owner"}}]"""
-    val good = ask(yes, words = arrayOf("image.yml", "lumen-build"))
-    check(good.exit == 0 && "| neutral |" in good.page && "actions/runs/42" in good.page) { good.text + good.asked }
-    same(good.data.trim(), """{"ref":"main","inputs":{"models":"g0111"}}""")
-    same(good.header.trim(), "Authorization: Bearer $neutral")
-    check("workflows/image.yml/dispatches" in good.asked && good.asked.lines().count { "dispatches" in it } == 1 && "/lumen-infra/" in good.asked)
-    val stage = ask(yes.replace("lumen-build", "lumen-take"), "failure", words = arrayOf("stage.yml", "lumen-take", "images=9001.ab", "stage=take", "approval=1"))
-    check(stage.exit == 1 && "run 42 ended with failure" in stage.text && "| neutral |" in stage.page) { stage.text }
-    same(stage.data.trim(), """{"ref":"main","inputs":{"images":"9001.ab","stage":"take","approval":"1"}}""")
+    // From the images to the last thing that the build has to leave.
+    val good = Job(listOf("success" to "| neutral |\nThe word of these images is `$word`.", "success" to "* g0111 1.0.10-beta4: done\n* g0063 1.0.10-beta2: done"))
+    check(good.go("images", "take") == 0) { good.text }
+    same(good.read("data").lines().filter { it.isNotEmpty() }, listOf("""{"ref":"main","inputs":{"models":"g0111","approval":"1"}}""", """{"ref":"main","inputs":{"images":"$word","stage":"take","approval":"1"}}"""))
+    same(good.read("header").trim(), "Authorization: Bearer $neutral")
+    check(listOf("workflows/image.yml/dispatches", "workflows/stage.yml/dispatches").all { good.count(it) == 1 } && "/lumen-infra/" in good.read("asked") && listOf("| neutral |", "actions/runs/42").all { it in good.read("page") }) { good.text }
+    same(good.read("lumen/made"), "word=$word\nmodels=g0111,g0063\n")
+    same(good.read("output"), "")
+    // It ends to say what is asked. The next call starts the same run again, and what is asked already is not said twice.
+    val waits = Job(listOf("failure" to "waits, asked as `$asked`", "failure" to "waits, asked as `$asked`", "success" to "`$word`", "failure" to "a line broke", "success" to "* g0111 1.0.10: done"))
+    check(waits.go("images", "take") == 0) { waits.text }
+    same(waits.read("output"), "asked=$asked\n")
+    check("$asked" in waits.read("lumen/asked.md") && !Files.exists(waits.file("lumen/made")))
+    Files.writeString(waits.file("found"), """{"workflow_runs":[{"id":42,"run_attempt":1,"status":"completed","conclusion":"failure","display_title":"beta g0111 for 1"},{"id":41,"run_attempt":1,"status":"completed","conclusion":"success","display_title":"beta g0111 for 11"}]}""")
+    check(waits.go("images", "take") == 0) { waits.text }
+    same(listOf("rerun-failed-jobs", "image.yml/dispatches", "stage.yml/dispatches").map(waits::count), listOf(2, 1, 2))
+    same(waits.read("output") to waits.read("lumen/made"), "" to "word=$word\nmodels=g0111\n")
+    // A run that an attempt before has started is found by the end of its title, and only one of this very number.
+    fun title(title: String, end: String = "success") = """{"workflow_runs":[{"id":42,"run_attempt":1,"status":"completed","conclusion":"$end","display_title":"$title"}]}"""
+    Job(listOf("success" to "`$word`"), found = title("beta g0111 for 1")).let { found ->
+        Files.writeString(found.file("tries"), "x\n")
+        check(found.go("images") == 0 && found.count("dispatches") == 0) { found.text }
+        same(found.read("lumen/made"), "word=$word\nmodels=\n")
+    }
+    Job(listOf("success" to "`$word`"), found = title("beta g0111 for 11")).let { other -> check(other.go("images") == 0 && other.count("dispatches") == 1) { other.text } }
+    // Images that somebody names are not made.
+    Job(listOf("success" to "* g0111 1.0.10-beta4: done"), images = word).let { named -> check(named.go("images", "take") == 0 && named.count("image.yml") == 0 && named.count("stage.yml/dispatches") == 1) { named.text } }
+    // A stage that fails is tried three times. A refusal gets the same answer each time, so it is asked once.
+    val lost = Job(List(3) { "failure" to "| neutral |" }, "lumen-release", images = word)
+    check(lost.go("release", "ota") == 1 && lost.count("stage.yml/dispatches") == 3 && "run 42 ended with failure" in lost.text && "Re-run failed jobs of this run goes on" in lost.text && "| neutral |" in lost.read("page")) { lost.text }
+    val refused = Job(List(3) { "failure" to "### Lumen images: release refused\nBLOCKED: neutral" }, "lumen-release", images = word)
+    check(refused.go("release", "ota") == 1 && refused.count("dispatches") == 1 && "BLOCKED: neutral" in refused.read("page")) { refused.text }
     // Without the secret, without a review, with a review of another environment and with a token that is over nothing starts, and one line says why.
-    for ((said, reason) in listOf(ask(yes, token = "", words = arrayOf("image.yml", "lumen-build")) to "has no secret LUMEN_INFRA_TOKEN", ask("[]", words = arrayOf("image.yml", "lumen-build")) to "nobody has approved the environment lumen-build",
-        ask(yes, words = arrayOf("stage.yml", "lumen-take", "stage=take")) to "nobody has approved the environment lumen-take", ask(yes, refuse = true, words = arrayOf("image.yml", "lumen-build")) to "Bad credentials")) {
-        check(said.exit == 1 && said.text.trim().lines().size == 1 && reason in said.text && "runs/42" !in said.asked) { "$reason: ${said.text}" }
+    for ((job, reason) in listOf(Job(emptyList(), token = "") to "has no secret LUMEN_INFRA_TOKEN", Job(emptyList(), reviewed = "") to "nobody has approved the environment lumen-build",
+        Job(emptyList(), "lumen-release", reviewed = "lumen-build", images = word) to "nobody has approved the environment lumen-release", Job(emptyList(), refuse = true) to "Bad credentials", Job(emptyList(), "lumen-release") to "there are no images for the stage release")) {
+        val exit = job.go(if (job.read("reviews").contains("lumen-build") || "LUMEN_INFRA" in reason) "images" else "release")
+        check(exit == 1 && job.text.trim().lines().size == 1 && reason in job.text && "runs/42" !in job.read("asked")) { "$reason: ${job.text}" }
     }
-    for (said in listOf(good, stage)) check(listOf(said.text, said.page, said.asked, said.data).none { neutral in it }) { "the token is in a command line or on a page" }
+    // It knows how long GitHub lets a job run, and leaves what it has started at work.
+    Job(listOf("success" to "")).let { late -> Files.createDirectories(late.file("lumen")); Files.writeString(late.file("lumen/began"), "${Instant.now().epochSecond - 21_000}\n"); check(late.go("images") == 1 && "at the end of its time" in late.text && late.count("cancel") == 0) { late.text } }
 }
 
 /** The images of all hosts under their digests, on a clock and with a limit of the case. */
@@ -1453,20 +1613,21 @@ private class OneHost(name: String, var real: Boolean, val target: String = "g01
         return files.first() to look(files.first())
     }
     val releases: Path = Files.createDirectory(root.resolve("releases"))
+    val handover: Path = Files.createDirectory(root.resolve("questions"))
     /** Where somebody has put the token that may publish. Nobody has. */
     var token: Path? = null
 
     fun job(command: String, vararg options: Pair<String, String>, form: String = "", number: Int = 1, more: Map<String, String> = emptyMap()) {
         val env = more + own + mapOf("LUMEN_IMAGE_STORE" to "$images", "LUMEN_IMAGE_STATE" to "$state", "LUMEN_IMAGE_RUNNER" to "r_1", "LUMEN_IMAGE_HANDOVER" to "$hand", "LUMEN_IMAGE_FORM" to form, "LUMEN_IMAGE_PLAN" to plan,
             "GITHUB_RUN_ID" to "77", "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "1", "LUMEN_REVISION" to REVISION)
-        ImageJob(module, root.resolve("work"), options.toMap(), env, { said += it }, { planner ?: allowing(target) }, { free }).run(command)
+        ImageJob(module, root.resolve("work"), options.toMap(), env, { said += it }, reviewed = { planner ?: allowing(target) }, host = { free }).run(command)
     }
 
     /** One stage with a new approval of the owner, the one of this [approval], or none. */
-    fun stage(stage: String, approval: Int = this.approval + 1, approved: Boolean = true, word: String = Approval.word("77", hand.resolve("accepted/accepted.tsv"))) {
+    fun stage(stage: String, approval: Int = this.approval + 1, approved: Boolean = true, word: String = Approval.word("77", hand.resolve("accepted/accepted.tsv")), command: String = "imageStage") {
         this.approval = approval
         val answers = LocalRunner.answers(Files.createDirectories(root.resolve("approval")), LocalStage(1, stage, approval.toLong(), approved), REVISION, word)
-        job("imageStage", more = mapOf("LUMEN_STAGE" to stage, "LUMEN_APPROVAL" to "$approval", "LUMEN_APPROVAL_PLACE" to "$answers", "LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "${token ?: ""}"))
+        job(command, more = mapOf("LUMEN_STAGE" to stage, "LUMEN_HANDOVER" to "$handover", "LUMEN_APPROVAL" to "$approval", "LUMEN_APPROVAL_PLACE" to "$answers", "LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "${token ?: ""}"))
     }
 
     /** From here on the registry of this host allows its [version]. Until then it allows none, whatever the reviewed one allows today. */
@@ -1496,7 +1657,7 @@ private fun gates() {
     refused("missing or linked file accepted.tsv") { host.stage("take", word = "9.${"0".repeat(40)}") }
     val (file, image) = host.accept()
     // Without an approval nobody even learns whether the images are right.
-    for (stage in Approval.STAGES) refused("nobody has approved lumen-$stage") { host.stage(stage, approved = false) }
+    for (stage in Button.STAGES) refused("is not at work: waiting") { host.stage(stage, approved = false) }
     // Images may be older than their release. What the registry allows today counts.
     refused("g0111 may not go out by the rules of today: registry.toml gives its image the version") { host.stage("take") }
     host.allow()
@@ -1505,11 +1666,21 @@ private fun gates() {
     val refused = host.approval
     host.stage("take", approval = refused) // whatever was refused has not used the approval up
     same(host.said.takeLast(2), listOf("IMAGE STAGE 1 images are the accepted ones", "IMAGE APPROVED take by ${LocalRunner.OWNER.login}"))
-    refused("this approval of lumen-take was used already") { host.stage("take", approval = refused) }
+    refused("this approval of lumen-build was used already") { host.stage("take", approval = refused) }
+    // Its programs miss a signature. The approval is good once more, and what they ask is on the page with its name.
+    val question = digest("neutral").let { "sums-g0111-${it.take(16)}\t$it" }
+    Files.writeString(host.root.resolve("work/stage.waits"), "$question\n")
+    host.stage("take", approval = refused, command = "imageStageBack")
+    val asked = Files.list(host.handover).use { it.toList() }.single().let { Asked.read("${it.fileName}", Files.readString(it)) }
+    same(listOf(asked.approval, asked.commit, asked.images, asked.stage, asked.questions.entries.single().toPair()), listOf(refused.toLong(), REVISION, Approval.word("77", host.hand.resolve("accepted/accepted.tsv")), "take", question.split('\t').let { it[0] to it[1] }))
+    check(listOf("summary.md", "public.md").all { asked.name in Files.readString(host.root.resolve("work/$it")) })
+    Files.delete(host.root.resolve("work/stage.waits"))
+    host.stage("take", approval = refused)
+    refused("was not in use for the stage release") { host.stage("release", command = "imageStageBack") }
     val laid = host.releases.resolve(Approval.word("77", host.hand.resolve("accepted/accepted.tsv")))
     same(filesOf(laid).mapValues { Files.readString(it.value) }, mapOf("images/g0111/summary.tsv" to "neutral answer of g0111\n", "images/g0111/$IMAGE_FILE" to "x", "models.tsv" to "g0111\t1.0.10-beta1\n"))
     // Nothing goes out from a computer that nobody has connected, however good the approval is, and the approval stays unused.
-    for (stage in Approval.STAGES.drop(1)) refused("publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out") { host.stage(stage) }
+    for (stage in Button.STAGES.drop(1)) refused("publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out") { host.stage(stage) }
     check("### Lumen images: live-catalogue refused\nBLOCKED: publication is not connected" in Files.readString(host.root.resolve("work/public.md")))
     host.token = Files.writeString(host.root.resolve("token"), "neutral\n")
     host.stage("release", approval = host.approval)
@@ -1581,14 +1752,15 @@ private fun graphSpoiled() {
     graph("", beta, given, root).states(*before, "image" to "success", "report" to "success")
     val image = Files.list(root.resolve("store")).use { all -> all.filter { "$it".endsWith(".img") }.toList() }.single()
     Files.writeString(image, "neutral bytes for g0112\n")
-    val bytes = hosts(root, given).start(LocalRelease(1), REVISION)
-    bytes.states("ask" to "success", "take" to "failure")
+    val again = hosts(root, given)
+    val bytes = again.start(LocalRelease(mapOf("images" to again.word(1))), REVISION)
+    bytes.states("ask" to "success", "build" to "failure", "report" to "success")
     bytes.said("another SHA-256 than the accepted one")
 }
 
 private val cases: Map<String, () -> Unit> = linkedMapOf("form" to ::formIsOne, "form-refusals" to ::formRefuses, "answers" to ::answers, "live-starts" to ::liveStarts, "channels" to ::channels,
-    "numbers" to ::numbers, "room" to ::room, "handover" to ::handover, "real-answers" to ::realAnswers, "gates" to ::gates, "approvals" to ::approvals, "scripts" to ::scripts, "token" to ::token, "store" to ::store, "hosts" to ::hostsNow, "workflow-file" to ::workflowFile, "calls" to ::calls, "graph-check" to ::graphCheck, "graph-checkout" to ::graphCheckout, "graph-repeat" to ::graphRepeat, "graph-button" to ::graphButton, "graph-refused" to ::graphRefused,
-    "graph-release" to ::graphRelease, "graph-waits" to ::graphWaits, "graph-raised" to ::graphRaised, "batches" to ::batches, "sources" to ::sources, "graph-spoiled" to ::graphSpoiled)
+    "numbers" to ::numbers, "room" to ::room, "handover" to ::handover, "real-answers" to ::realAnswers, "gates" to ::gates, "approvals" to ::approvals, "questions" to ::questions, "scripts" to ::scripts, "token" to ::token, "store" to ::store, "hosts" to ::hostsNow, "workflow-file" to ::workflowFile, "calls" to ::calls, "graph-check" to ::graphCheck, "graph-checkout" to ::graphCheckout, "graph-repeat" to ::graphRepeat, "graph-button" to ::graphButton, "graph-refused" to ::graphRefused,
+    "graph-release" to ::graphRelease, "graph-stages" to ::graphStages, "graph-away" to ::graphAway, "graph-waits" to ::graphWaits, "graph-raised" to ::graphRaised, "batches" to ::batches, "sources" to ::sources, "graph-spoiled" to ::graphSpoiled)
 
 /** CHECKOUT WORK, the cases to run or all, and the tasks of this build. */
 fun main(args: Array<String>) {

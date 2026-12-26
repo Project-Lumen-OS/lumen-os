@@ -1,12 +1,12 @@
 name: image
 # Builds images from one commit: the plan, the parts that all images share, the images in some jobs that run at the same time, one report. The image of a trial, a beta or a stable is packed with signed files,
 # which the computer with the keys gives. That one is no runner, and no job waits for it, see signed.sh of image-plan. There are two ways to start this workflow.
-# By hand, only in the repository of the project: on its computers. The owner approves it in the environment lumen-build, and then the job lumen starts the form
-# of the private repository that has these computers, waits and shows its report.
+# By hand, only in the repository of the project, for a check: on its computers. The owner approves it in the environment lumen-build, and then the job lumen starts the form
+# of the private repository that has these computers, waits and shows its report. A trial, a beta and a stable have a button of their own, release.yml, which starts the same form.
 # By a call from a repository with runners of its own: ci/forms/image.yml of image-plan is the form that does it. Never add a runner of your own to a
 # public repository: a pull request could start its code there.
 # No image is made on a runner of GitHub: everybody could take it, and the Android base in it, from the page of the run. The bases are not public, see docs/BASE.md.
-run-name: ${{ inputs.form && 'images' || format('{0} {1}, delivery {2}, version {3}, from {4}', inputs.kind, inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target, inputs.delivery, inputs.version, inputs.revision) }}
+run-name: ${{ inputs.form && 'images' || format('check {0}, from {1}', inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target, inputs.revision) }}
 "on":
   workflow_dispatch:
     inputs:
@@ -21,23 +21,6 @@ run-name: ${{ inputs.form && 'images' || format('{0} {1}, delivery {2}, version 
         required: false
         type: string
         default: ""
-      kind:
-        description: A check is built and goes nowhere. A trial is signed, for our own projectors alone. A beta or a stable has its version inside and waits for release
-        required: true
-        type: choice
-        options: [check, trial, beta, stable]
-        default: check
-      delivery:
-        description: Only for a beta or a stable. as_allowed takes every way that is open for the model
-        required: true
-        type: choice
-        options: [as_allowed, live, ota]
-        default: as_allowed
-      version:
-        description: auto, or for a stable its version such as 1.0.10. For a beta three numbers raise its x.y.z. For the second trial of a version trial2
-        required: true
-        type: string
-        default: auto
       revision:
         description: A commit or tag on main
         required: true
@@ -131,7 +114,7 @@ jobs:
         env:
           LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
           LUMEN_START: ${{ needs.ask.outputs.form }}
-        run: ./image-plan/ci/lumen.sh image.yml lumen-build
+        run: ./image-plan/ci/lumen.sh lumen-build images
 
   plan:
     # Beside `common` the only job that asks GitHub for sources and that writes what the later ones take: the sources, the downloads and the compiled programs of the build. Both have the

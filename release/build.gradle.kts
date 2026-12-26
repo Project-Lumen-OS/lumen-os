@@ -56,6 +56,8 @@ step("guardAddOns", "gapps.AddOnSteps", listOf("check"), "The lists of the downl
     passed = layout.buildDirectory.file("add-ons.passed")
 }
 step("addOnList", "gapps.AddOnSteps", listOf("block") + listOf("download", "url").map { providers.gradleProperty(it).orNull.orEmpty() }, "Print what the list of the add-ons says about -Pdownload, a file on this computer that everybody gets from -Purl.")
+/** A stage of a release runs the programs of the one commit that the owner has looked at, on the tables of main: -Ptree is the checkout that has them (docs/CI.md). */
+fun ToolTask.onTables() { providers.gradleProperty("tree").orNull?.let { root = file(it) } }
 /** A step of ReleaseSteps.kt. It gets the properties of [takes] that somebody gives, and says itself what it cannot do without. */
 fun release(name: String, takes: String, what: String, more: ToolTask.() -> Unit = {}) =
     step(name, "publish.ReleaseSteps", listOf(name) + takes.split(' ').mapNotNull { property -> providers.gradleProperty(property).orNull?.let { "$property=$it" } }, what, more)
@@ -78,8 +80,8 @@ release("signedFiles", "model models imageVersion order handover to waiting", "L
 release("releaseOffers", "models sources to report work", "What a user of each model really gets now from GitHub, the update channels, the lists of Lumen OS Live and the site (-Psources=github,ota,live,site). -Pto=<file> gets it as a table, -Preport=<file> as text. Reads only.")
 release("releaseOffersCheck", "models sources to report work wait", "The same, and red if an answer is not what the releases and the files of the models say. -Pwait=<minutes> asks again until it is right.")
 // Two steps that the workflows start, see image-plan/ci.
-release("releaseKnown", "to", "Write the table of every version that is out or was, as GitHub has it, into -Pto.") { group = "image workflow" }
-release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has approved.") { group = "image workflow" }
+release("releaseKnown", "to", "Write the table of every version that is out or was, as GitHub has it, into -Pto.") { group = "image workflow"; onTables() }
+release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has approved.") { group = "image workflow"; onTables() }
 
 step("modelsTable", "catalogue.TableStep", providers.gradleProperty("files").orNull.orEmpty().split(',').filter { it.isNotBlank() },
     "Write the table of the projectors in the READMEs and in docs/install, or in -Pfiles=<files>, as the list of Lumen OS Live and the releases are now.")

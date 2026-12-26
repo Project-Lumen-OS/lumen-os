@@ -1,7 +1,7 @@
 name: Lumen images
-# It belongs into .github/workflows on main of a private repository that has the runners. The button image in the public repository starts it, and
+# It belongs into .github/workflows on main of a private repository that has the runners. The buttons image and release in the public repository start it, and
 # it is a button of its own too. The jobs, the tables and every check are in the public repository, on its main. `./gradlew :image-plan:imageForms -PimageForms=DIRECTORY -PimageFormsWrite=true` writes this file there again when a model has come in.
-run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target }}
+run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target }}${{ inputs.approval && format(' for {0}', inputs.approval) }}
 "on":
   workflow_dispatch:
     inputs:
@@ -40,6 +40,11 @@ run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.re
         default: main
       repeat:
         description: The number in the address of an earlier run, to make only the images that it did not finish. Leave the first two fields as they are
+        required: false
+        type: string
+        default: ""
+      approval:
+        description: Leave it empty. A button of the public repository writes the number of its run here, and finds this run by it
         required: false
         type: string
         default: ""

@@ -31,8 +31,8 @@ enum class Stage(val until: Step?) {
  * nobody. The same stage starts again when the computer with the keys has answered, and does what is left.
  */
 class Stages(private val wave: Wave, private val place: Path, private val commit: String, private val queue: (Path) -> Line, private val say: (String) -> Unit) {
-    /** What everybody may read about a stage, without a path and the name of a computer. [waits] says that only a signature is missing. */
-    class Report(val lines: List<String>, val done: Boolean, val waits: Boolean)
+    /** What everybody may read about a stage, without a path and the name of a computer. [waits] says that only signatures are missing, those of the [questions]. */
+    class Report(val lines: List<String>, val done: Boolean, val waits: Boolean, val questions: Map<String, String>)
 
     fun run(stage: Stage): Report {
         val until = requireNotNull(stage.until)
@@ -49,7 +49,7 @@ class Stages(private val wave: Wave, private val place: Path, private val commit
                 is Unsigned -> "waits for the signature (${stand.step?.word})"
                 else -> "stopped at ${stand.step?.word}, the reason is in the log"
             }
-        }, left.isEmpty(), left.isNotEmpty() && left.all { it is Unsigned })
+        }, left.isEmpty(), left.isNotEmpty() && left.all { it is Unsigned }, left.filterIsInstance<Unsigned>().flatMap { it.questions.entries }.associate { it.key to it.value })
     }
 
     /** The models of these images with their versions. Each has to be the one that the table gives out next: one table decides, not two. */

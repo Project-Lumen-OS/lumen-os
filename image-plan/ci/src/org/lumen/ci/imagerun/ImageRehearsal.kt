@@ -10,8 +10,8 @@ import org.lumen.ci.form.FlatJson
 internal val NEUTRAL_MODELS = mapOf("g0111" to "arm64", "g0082" to "arm64", "g0155" to "arm32", "g0171" to "arm32", "g0130" to "arm32", "g0058" to "arm32-legacy", "kd11cn" to "arm64")
 
 /**
- * CHECKOUT PLACE GRADLE FORM REAL RELEASE REVISION: one start of image.yml on this machine, with a Gradle process for every step. With RELEASE = yes every
- * stage of a release of its images follows, but for its programs. With REAL = yes the tasks of the checkout make everything, else the inputs are neutral. A real beta ends
+ * CHECKOUT PLACE GRADLE FORM REAL RELEASE REVISION: one start of image.yml on this machine, with a Gradle process for every step. With RELEASE = yes the form goes to the button of a
+ * release, whose jobs go through all stages, but for their programs. With REAL = yes the tasks of the checkout make everything, else the inputs are neutral. A real beta ends
  * where it needs its signature.
  */
 fun main(args: Array<String>) {
@@ -29,8 +29,7 @@ fun main(args: Array<String>) {
             System.getenv().filterKeys { it in setOf("LUMEN_GRADLE_USER_HOME", "LUMEN_BUILD_CACHE", "LUMEN_SHARED_CACHE", "LUMEN_OFFLINE", "LUMEN_WORKERS", "LUMEN_IMAGE_POOL", "LUMEN_CACHE", "ANDROID_HOME") }
         val fields = FlatJson(form).parse().mapValues { "${it.value}" }
         val local = LocalRunner(Path.of(source).toRealPath(), root, Path.of(gradle), inputs, 1, shared, ::println)
-        val runs = mutableListOf(local.start(LocalStart(fields, 1), revision))
-        if (release == "yes") runs += local.start(LocalRelease(1), revision)
+        val runs = listOf(if (release == "yes") local.start(LocalRelease(fields), revision) else local.start(LocalStart(fields, 1), revision))
         println("IMAGE REHEARSAL ${runs.flatMap { ran -> ran.results.map { "${it.key}=${it.value}" } }.joinToString(" ")} neutral=${real != "yes"} sent=nothing")
         if (runs.any { ran -> ran.results.values.any { it == "failure" } }) exitProcess(1)
     } catch (refused: ImageRefused) {

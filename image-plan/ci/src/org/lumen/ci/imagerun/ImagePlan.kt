@@ -129,12 +129,12 @@ internal data class PlannedImage(val model: String, val abi: String, val base: S
 
 /**
  * The plan of one start. Every later job reads this file and compares its SHA-256 with the output of the plan job, so all of them
- * work for the same form, sources and models. [releases] is the SHA-256 of the list of known releases that the answers rest on.
+ * work for the same form, sources and models. [releases] is the SHA-256 of the list of known releases that the answers rest on. [approval] is the run of the public button that has started this one.
  */
-internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val rehearsal: Boolean, val slots: Int, val releases: String, val images: List<PlannedImage>, val left: Map<String, String>) {
+internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val rehearsal: Boolean, val slots: Int, val releases: String, val images: List<PlannedImage>, val left: Map<String, String>, val approval: Long? = null) {
     val abis get() = images.map { it.abi }.distinct().sorted()
 
-    val table: Table get() = Table(KIND, run.rows + listOf(listOf("kind", kind.name), listOf("version", version),
+    val table: Table get() = Table(KIND, run.rows + listOf(listOf("approval", approval?.toString() ?: LATER), listOf("kind", kind.name), listOf("version", version),
         listOf("origin", if (rehearsal) NeutralInputs.MARK else "RUNNER"), listOf("slots", "$slots"), listOf("releases", releases)) +
         images.map { listOf("image", it.model, it.abi, it.base, it.container, it.ways.sorted().joinToString(",").ifEmpty { "-" }, it.beta, it.stable) } +
         images.flatMap { image -> image.made.map { (name, value) -> listOf("made", image.model, name, value) } } +
@@ -160,7 +160,7 @@ internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val 
     }
 
     companion object {
-        const val KIND = "imageplan-v2"
+        const val KIND = "imageplan-v3"
         /** With four of them a job is over in some minutes also on a computer that makes one image after the other on its disk. */
         const val MOST = 4
         private val WORD = Regex("[a-z0-9]{1,20}")
@@ -177,7 +177,7 @@ internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val 
                     need(v[0].matches(MODEL) && v[1].matches(WORD) && v[2].matches(NeutralInputs.BASE) && v[3] in setOf("erofs", "ext4"), "the plan has a damaged image")
                     PlannedImage(v[0], v[1], v[2], v[3], if (v[4] == "-") emptySet() else v[4].split(',').map(Way::valueOf).toSet(), v[5], v[6],
                         made[v[0]]?.toMap() ?: refuse("the plan does not say what ${v[0]} is made of"))
-                }, table.all("left", 2).associate { it[0] to it[1] })
+                }, table.all("left", 2).associate { it[0] to it[1] }, table.one("approval").takeIf { it != LATER }?.let { it.toLongOrNull() ?: refuse("the plan has a damaged row approval") })
         }
     }
 }
@@ -204,5 +204,5 @@ internal fun planImages(rules: Rules, form: ImageForm, given: ImageInputs, run: 
     return ImagePlan(run, form.kind, form.version?.toString() ?: if (form.kind == Kind.TRIAL) "trial${form.trial}" else "auto", inputs.rehearsal, maxOf(1, inputs.slots), inputs.releasesSha256, open.map {
         PlannedImage(it.model.id, it.model.capabilities.abi.system, inputs.models.getValue(it.model.id).base, it.model.capabilities.fs, if (form.kind.goesOut) it.ways else emptySet(),
             said(it, Kind.BETA), said(it, Kind.STABLE), inputs.made(it.model.id))
-    }, closed.associate { it.model.id to it.against(form.kind).distinct().joinToString(", ") })
+    }, closed.associate { it.model.id to it.against(form.kind).distinct().joinToString(", ") }, form.approval)
 }

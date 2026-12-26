@@ -205,8 +205,11 @@ private fun readResult(planned: Planned, image: PlannedImage, commonSha256: Stri
     return ReadResult(listOf(image.model, sha, size), said.one(Row.BASE)!!.single(), made)
 }
 
-/** Every image of the plan with what is known about it. The plan says what has to be there, not the files that happened to arrive. [answers] has the summary of each image. */
-internal class Checked(val outcomes: RunOutcomes, val images: List<List<String>>, val made: Map<String, MadeOn>, val table: Table, val answers: Map<String, Path>, val waits: Set<String>)
+/**
+ * Every image of the plan with what is known about it. The plan says what has to be there, not the files that happened to arrive. [answers] has the summary of each image. [waits] are the ones without
+ * their signed files, and [asked] all questions that this start has ever laid down, answered or not: so the same table comes out as long as nothing new is asked.
+ */
+internal class Checked(val outcomes: RunOutcomes, val images: List<List<String>>, val made: Map<String, MadeOn>, val table: Table, val answers: Map<String, Path>, val waits: Set<String>, val asked: Map<String, String>)
 
 /** The folder image-<model> of each result. A job leaves one artifact with all of its results. GitHub unpacks several artifacts into folders with their names, but a single one into [results] itself. */
 private fun placesOf(results: Path): Map<String, Path> {
@@ -226,7 +229,8 @@ internal const val NOT_KEPT = "not kept"
 /** [waiting] has a file for each image whose job has ended without the signed files, see signed.sh. One that was made since has a result, and that counts. */
 internal fun checkResults(planned: Planned, commons: Path, results: Path, waiting: Path? = null): Checked {
     val plan = planned.plan
-    val waits = waiting?.takeIf { Files.isDirectory(it, NOFOLLOW_LINKS) }?.let { filesOf(it).keys.map { name -> name.substringAfterLast('/') }.toSet() }.orEmpty()
+    val left = waiting?.takeIf { Files.isDirectory(it, NOFOLLOW_LINKS) }?.let(::filesOf).orEmpty()
+    val waits = left.keys.map { name -> name.substringAfterLast('/') }.toSet()
     val expected = plan.images.associateBy { "image-${it.model}" }
     val present = placesOf(results)
     need((present.keys - expected.keys).isEmpty(), "a result that the plan does not have")
@@ -256,7 +260,7 @@ internal fun checkResults(planned: Planned, commons: Path, results: Path, waitin
     }.toMap()
     val outcomes = summarizeOutcomes(plan.images.associate { it.model to mapOf("image" to Stage(setOf("result"), setOf("common-${it.abi}"))) }, facts,
         shared.map { (abi, seen) -> "common-$abi" to (if (seen.isSuccess) Outcome(Status.PASS) else Outcome(Status.FAIL, listOf("${seen.exceptionOrNull()?.message}"))) }.toMap())
-    return Checked(outcomes, images, made, Table(ACCEPTED, planned.head + images.map { listOf("image") + it }), answers, expected.values.filter { "image-${it.model}" !in present && it.model in waits }.map { it.model }.toSet())
+    return Checked(outcomes, images, made, Table(ACCEPTED, planned.head + images.map { listOf("image") + it }), answers, expected.values.filter { "image-${it.model}" !in present && it.model in waits }.map { it.model }.toSet(), Questions.read(left.values))
 }
 
 /** One image that the report has accepted, and the SHA-256 of its summary.tsv, which says what is in it and by whom it is signed. */
@@ -278,7 +282,7 @@ internal fun publicText(text: String): String = text.replace(Regex("\\br_[0-9]+\
 }
 
 /** For people: one row for each model, and what was left out with its reason. An [open] one says nothing about the computers. */
-internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false): String = buildString {
+internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false, /** How the computer with the keys gets to know what is asked. */ asked: String? = null): String = buildString {
     val done = checked?.images.orEmpty().associateBy { it[0] }
     appendLine("### Lumen images: ${plan.kind.name.lowercase()}${if (plan.rehearsal) " (rehearsal)" else ""}")
     if (checked != null) appendLine("${done.size} of ${plan.images.size} built from `${plan.run.revision}`, ${plan.left.size} left out\n")
@@ -300,7 +304,7 @@ internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false): 
     }
     if (!plan.rehearsal) appendLine(if (plan.kind == Kind.CHECK) "\nEvery image is local and unsigned. Nothing here signs or publishes one." else "\nEvery image is packed with files that the computer with the keys has signed. Nothing here publishes one." +
         if (plan.kind == Kind.TRIAL) " A trial is for our own projectors and never released: `trialUpdate` makes the update for one of them, see docs/RELEASE.md." else "")
-    checked?.waits?.takeIf { it.isNotEmpty() }?.let { appendLine("\n${it.size} of them wait for their signature: ${it.sorted().joinToString(" ")}. Start `signer.jar` on the computer with the keys, and then `Re-run failed jobs` here.") }
+    checked?.waits?.takeIf { it.isNotEmpty() }?.let { appendLine("\n${it.size} of them wait for their signature: ${it.sorted().joinToString(" ")}. ${asked ?: "Start `signer.jar` on the computer with the keys, and then `Re-run failed jobs` here."}") }
     for (image in plan.images) image.made["version"]?.takeIf { it != "-" && !Row.checkingVersion(it) }?.let { appendLine("* ${image.model} has the version $it inside, as a ${if (Row.localVersion(it)) "trial" else "candidate"}") }
     if (plan.left.isNotEmpty()) appendLine("\nLeft out:")
     for ((model, reason) in plan.left) appendLine("* $model: $reason")

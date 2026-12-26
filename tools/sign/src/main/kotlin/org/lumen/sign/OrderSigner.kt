@@ -6,6 +6,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import java.nio.file.attribute.FileTime
+import java.time.Duration
+import java.time.Instant
 import java.util.HexFormat
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
@@ -42,10 +45,17 @@ internal class Finished(private val folder: Path) {
         }
     }
 
+    /** Takes away what no order has asked for [KEEP]. */
+    fun tidy(now: Instant = Instant.now()) { for (name in folder.entries()) folder.resolve(name).let { if (Files.getLastModifiedTime(it).toInstant() < now - KEEP) it.wipe() } }
+
     private fun find(place: Path): Path? {
         val file = (if (Files.isDirectory(place)) place.entries().singleOrNull() else null)?.let(place::resolve) ?: return null
-        return file.takeIf { FileFact.of(it).sha256 == "${it.fileName}" } ?: null.also { place.wipe() }
+        if (FileFact.of(file).sha256 != "${file.fileName}") return null.also { place.wipe() }
+        Files.setLastModifiedTime(place, FileTime.from(Instant.now()))
+        return file
     }
+
+    private companion object { val KEEP: Duration = Duration.ofDays(60) }
 }
 
 /**

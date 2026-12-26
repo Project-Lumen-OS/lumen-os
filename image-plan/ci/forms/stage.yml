@@ -1,7 +1,6 @@
 name: Lumen stage
-# One stage of a release: take, release, ota or live-catalogue. The button is release in the public repository, which starts this after the approval of its owner.
-# By hand it does the same, for as long as that button has no token: the approval is the number in the address of the run of release, and no other word opens a
-# stage. A stage that waits for a signature is started again with the same approval, which is good for a day.
+# One stage of a release: take, release, ota or live-catalogue. The button `release` of the public repository starts it behind the approval of its owner, one run for each try, and nobody else has a
+# reason to: the approval is the number of that run, and only as long as its approved job is at work.
 run-name: ${{ inputs.stage }} ${{ inputs.images }}
 "on":
   workflow_dispatch:
@@ -24,7 +23,8 @@ permissions:
   actions: read
 jobs:
   stage:
-    # The one commit whose rules judge a release. The owner looks at it, and `imageForms` writes it here. Forty zeros start nothing.
+    # The one commit whose programs judge and make a release. The owner looks at it, and `imageForms -PimageFormsCommit=main` writes it here. Forty zeros start nothing.
+    # The tables of the models come from the commit of main at which the button was pressed, so the next beta needs no change here.
     uses: Project-Lumen-OS/lumen-os/.github/workflows/stage.yml@0000000000000000000000000000000000000000
     with:
       images: ${{ inputs.images }}

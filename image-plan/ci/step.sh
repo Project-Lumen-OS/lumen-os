@@ -26,11 +26,12 @@ if [[ -n ${LUMEN_STAGE:-} || ${call[0]} == :image-plan:imageStage* ]]; then
   # So Gradle comes from its address and is compared with distributionSha256Sum, the libraries are compared one by one, and everything is compiled anew.
   unset LUMEN_SEED LUMEN_SHARED_CACHE LUMEN_SHARED_CACHE_PUSH LUMEN_BUILD_CACHE LUMEN_GRADLE_USER_HOME
   if [[ -n ${GITHUB_ACTIONS:-} ]]; then unset LUMEN_GRADLE_HOME; fi
-  GRADLE_USER_HOME=$(mktemp -d "$RUNNER_TEMP/stage-gradle-XXXXXX")
+  # The steps of one stage share it: only the programs of its one commit write there, and the runner takes it away with the job.
+  GRADLE_USER_HOME=$RUNNER_TEMP/stage-gradle-${GITHUB_RUN_ID:-0}
 fi
 mkdir -p -- "$HOME" "$GRADLE_USER_HOME"
 ./image-plan/ci/seed.sh give
-[[ ${call[0]} =~ ^:(image-plan:[A-Za-z]+|release:(releaseKnown|releaseStage|signedFiles)|fetchInputs|doctor)$ ]] || { printf 'BLOCKED: not a task of the workflows\n' >&2; exit 2; }
+[[ ${call[0]} =~ ^:(image-plan:[A-Za-z]+|release:(releaseKnown|releaseStage|signedFiles|releaseOffersCheck|releaseReport)|fetchInputs|doctor)$ ]] || { printf 'BLOCKED: not a task of the workflows\n' >&2; exit 2; }
 options=(--no-daemon --no-configuration-cache --console=plain "--max-workers=${LUMEN_WORKERS:-2}")
 if [[ -n ${LUMEN_BUILD_CACHE:-}${LUMEN_SHARED_CACHE:-} ]]; then options+=(--build-cache); else options+=(--no-build-cache); fi
 if [[ ${LUMEN_OFFLINE:-} == yes ]]; then options+=(--offline); fi

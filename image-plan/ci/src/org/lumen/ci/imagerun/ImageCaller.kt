@@ -6,6 +6,7 @@ import java.nio.file.Path
 import kotlin.system.exitProcess
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Registry
+import org.lumen.imageplan.approval.Button
 
 /** A form of the repository that has the runners: its fields, and what it gives to the called workflow. It has no step of its own. */
 internal class ImageCaller(private val text: String) {
@@ -36,7 +37,7 @@ internal class ImageCaller(private val text: String) {
     }
 
     companion object {
-        const val PUBLIC = "Project-Lumen-OS/lumen-os"
+        const val PUBLIC = Button.PUBLIC
         private val COMMIT = Regex("[0-9a-f]{40}")
         private val LABEL = Regex("lumen-[a-z0-9-]+")
         private const val TARGETS = "[TARGETS]"
@@ -53,17 +54,30 @@ internal class ImageCaller(private val text: String) {
         /** The commit that the form of a stage in [text] names, null for none. */
         fun pin(text: String): String? = Regex("/stage\\.yml@([0-9a-f]{40})\\n").find(text)?.groupValues?.get(1)?.takeIf { it != NO_COMMIT }
 
-        /** image.yml of the public repository with the words of the [registry] in its button. */
-        fun button(checkout: Path, registry: Registry): String = Files.readString(checkout.resolve(JOBS)).let { text ->
-            need(LIST.findAll(text).count() == 1, "image.yml has not the one list of the models")
+        /** The workflow [file] of the public repository with the words of the [registry] in its button. */
+        fun button(checkout: Path, registry: Registry, file: String): String = Files.readString(checkout.resolve(file)).let { text ->
+            need(LIST.findAll(text).count() == 1, "$file has not the one list of the models")
             LIST.replace(text) { "options: ${list(registry)}" }
+        }
+        /** The two buttons that have it. */
+        val BUTTONS = listOf(JOBS, RELEASE)
+
+        /** The full commit that somebody means by [said], a name or a commit. It has to be on main, and `check` has asked it everything there: no other one may judge a release. */
+        fun proven(checkout: Path, said: String): String {
+            val commit = RulesBehind.commit(checkout, if (said == "main") "origin/main" else said) ?: refuse("this clone has no commit $said, get it with git fetch origin")
+            need(RulesBehind.onMain(checkout, commit), "$commit is not on origin/main of this clone")
+            val asked = ProcessBuilder("bash", "${checkout.resolve("image-plan/ci/checked.sh")}").inheritIO()
+            asked.environment().putAll(mapOf("GITHUB_API_URL" to "https://api.github.com", "REPOSITORY" to PUBLIC, "COMMIT" to commit))
+            need(asked.start().waitFor() == 0, "nobody has asked $commit everything on main, so it judges no release")
+            return commit
         }
     }
 }
 
 /**
- * CHECKOUT DIRECTORY WRITE COMMIT: compares image.yml of this checkout, and the forms in .github/workflows of the repository with the runners if a directory is given, with
- * these sources, or writes them. The form of a stage keeps the commit that it names, unless COMMIT is another one. A list that is behind does no harm, because the field models takes every word and the plan refuses what these sources do not have.
+ * CHECKOUT DIRECTORY WRITE COMMIT: compares the buttons of this checkout, and the forms in .github/workflows of the repository with the runners if a directory is given, with
+ * these sources, or writes them. The form of a stage keeps the commit that it names, unless COMMIT is another one, such as main. A list that is behind does no harm, because the field models takes every
+ * word and the plan refuses what these sources do not have. How far the commit of a stage is behind main is said each time.
  */
 fun main(args: Array<String>) {
     val checkout = Path.of(args[0])
@@ -71,16 +85,24 @@ fun main(args: Array<String>) {
     try {
         val registry = Planner.load(checkout.resolve("image-plan/registry.toml")).registry
         val place = args[1].takeIf { it.isNotEmpty() }?.let(Path::of)?.also { need(Files.isDirectory(it), "the directory with the forms is not there") }
-        val commit = args[3].takeIf { it.isNotEmpty() }?.also { need(it.matches(Regex("[0-9a-f]{40}")), "-PimageFormsCommit is one full commit of main") }
-            ?: place?.resolve(STAGE_FORM.substringAfterLast('/'))?.takeIf(Files::exists)?.let { ImageCaller.pin(Files.readString(it)) }
-        val files = mapOf(checkout.resolve(JOBS) to ImageCaller.button(checkout, registry)) + place?.let { ImageCaller.forms(checkout, registry, commit).mapKeys { (name, _) -> it.resolve(name) } }.orEmpty()
+        val before = place?.resolve(STAGE_FORM.substringAfterLast('/'))?.takeIf(Files::exists)?.let { ImageCaller.pin(Files.readString(it)) }
+        val commit = args[3].takeIf { it.isNotEmpty() }?.let { if (it == before) it else ImageCaller.proven(checkout, it) } ?: before
+        val files = ImageCaller.BUTTONS.associate { checkout.resolve(it) to ImageCaller.button(checkout, registry, it) } + place?.let { ImageCaller.forms(checkout, registry, commit).mapKeys { (name, _) -> it.resolve(name) } }.orEmpty()
         for ((file, text) in files) {
             val same = Files.exists(file) && Files.readString(file) == text
             if (!same && write) Files.writeString(file, text)
             need(same || write, "$file is another one than in these sources, write it again with -PimageFormsWrite=true")
             println("IMAGE FORM ${file.fileName} ${if (same) "is the one of these sources" else "written"}")
         }
-        if (place != null) println("IMAGE FORM the rules of a release are those of ${commit ?: "no commit yet, so no stage starts: give -PimageFormsCommit"}")
+        if (place == null) return
+        println("IMAGE FORM the programs of a release are those of ${commit ?: "no commit yet, so no stage starts: give -PimageFormsCommit=main"}")
+        if (commit == null) return
+        if (before != null && before != commit) println("IMAGE FORM what is new in them: ${RulesBehind.difference(before, commit)}")
+        when (val behind = RulesBehind.count(checkout, commit)) {
+            null -> println("IMAGE FORM this clone does not know how far they are behind main: git fetch origin")
+            0 -> println("IMAGE FORM main has no newer ones")
+            else -> println("IMAGE FORM main has $behind newer changes of them. -PimageFormsWrite=true -PimageFormsCommit=main takes them over: ${RulesBehind.difference(commit, "main")}")
+        }
     } catch (refused: ImageRefused) {
         System.err.println(refused.message)
         exitProcess(2)

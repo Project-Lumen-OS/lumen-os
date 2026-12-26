@@ -5,5 +5,6 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 table=${RUNNER_TEMP:?}/known.tsv
-GH_TOKEN=${TOKEN:-} ./image-plan/ci/step.sh :release:releaseKnown "-Pto=$table"
+# A stage of a release has the models of main beside it.
+GH_TOKEN=${TOKEN:-} ./image-plan/ci/step.sh :release:releaseKnown "-Pto=$table" ${LUMEN_TABLES:+"-Ptree=$LUMEN_TABLES"}
 echo "LUMEN_KNOWN_RELEASES=$table" >> "${GITHUB_ENV:?}"

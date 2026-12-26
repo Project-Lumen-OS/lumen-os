@@ -17,8 +17,8 @@ import org.lumen.release.sha256
 import org.lumen.sign.Handover
 import org.lumen.sign.QuestionKind
 
-/** The computer with the keys has not answered yet. [question] is the name of the question and its SHA-256, null where several of them are open. */
-class Unsigned(folder: String, val question: Pair<String, String>? = null) : Waits("the signature: $folder")
+/** The computer with the keys has not answered yet. [questions] are the ones that it was asked, their digests by their names. */
+class Unsigned(folder: String, val questions: Map<String, String> = emptyMap()) : Waits("the signature: $folder")
 
 /**
  * Asks the computer with the keys, in the folder [place] of [Handover], and takes what it has signed. No key is here. A question that is there already is not asked twice. Without an
@@ -81,7 +81,7 @@ fun signedFiles(place: Path, models: List<String>, version: String, order: Path,
             // Last. Without its table a model has no signed files.
             Files.move(answer.resolve(names.first()), Files.createDirectory(to.resolve(model)).resolve("signed.tsv"))
         }
-    } catch (unsigned: Unsigned) { waits[model] = checkNotNull(unsigned.question) }
+    } catch (unsigned: Unsigned) { waits[model] = unsigned.questions.entries.single().toPair() }
     return waits
 }
 
@@ -89,7 +89,8 @@ fun signedFiles(place: Path, models: List<String>, version: String, order: Path,
 private fun answered(place: Path, kind: QuestionKind, model: String, version: String, certificate: String?, source: Path, names: List<String>, beside: Path = source, take: (Path) -> Unit) {
     val handover = Handover(place)
     val question = handover.ask(kind, model, version, certificate, source, names)
-    if (!handover.answered(question)) throw Unsigned("${handover.folder(question)}", question.name to question.sha256)
+    handover.refusal(question)?.let { throw Refused("the computer with the keys has refused ${question.name}: $it") }
+    if (!handover.answered(question)) throw Unsigned("${handover.folder(question)}", mapOf(question.name to question.sha256))
     val room = Files.createTempDirectory(beside, ".signatures-")
     try { take(room.resolve("answer").also { handover.take(question, it) }) } finally { room.toFile().deleteRecursively() }
 }

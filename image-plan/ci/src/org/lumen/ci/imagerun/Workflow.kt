@@ -162,6 +162,8 @@ internal class WorkflowJob(val name: String, private val body: Map<String, Any>)
     val needs = body["needs"] as? List<String> ?: emptyList()
     val condition = text("if")
     val environment = text("environment")
+    /** What GitHub calls it, null for its [name]. */
+    val title = text("name")
     @Suppress("UNCHECKED_CAST")
     val runsOn = text("runs-on")!!
     val minutes = text("timeout-minutes")!!.toInt()

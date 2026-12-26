@@ -21,31 +21,42 @@ private enum class Allowed(val kind: QuestionKind, files: String, vararg val key
 
 /**
  * Answers the questions of [place]. It shows each one that has no answer yet and signs it, with the key whose certificate the question names. A wrong question stops itself and none of the others. The
- * files of an order are signed by [orders], every other one here.
+ * files of an order are signed by [orders], every other one here. Without a person [approved] holds each question to what the owner has let go, and [refused] gets the reasons.
  */
-internal class Answers(private val place: Handover, private val root: Path, private val keys: Path, private val orders: (folder: Path, model: String, check: Boolean) -> Pair<Map<SignOrderRow, Path>, String>?, private val out: PrintStream = System.out) {
+internal class Answers(private val place: Handover, private val root: Path, private val keys: Path, private val orders: (folder: Path, model: String, check: Boolean) -> Pair<Map<SignOrderRow, Path>, String>?, private val out: PrintStream = System.out,
+    private val approved: (Question, Path) -> Unit = { _, _ -> }, private val refused: (name: String, why: String) -> Unit = { _, _ -> }) {
     /** Answers the questions with these [names], or all. With [check] it stops before the first signature. [far] brings what lies on another computer. True if nothing was refused. */
     fun answer(names: List<String>, check: Boolean, far: FarPlace? = null): Boolean {
         val there = far?.questions() ?: place.questions()
         (names - there.toSet()).let { need(it.isEmpty()) { "there is no question ${it.joinToString(" ")}" } }
-        var (answered, refused) = 0 to 0
-        fun attempt(name: String, block: () -> Unit) = try { block() } catch (failure: Exception) { refused++; out.println("REFUSED  $name: ${failure.message ?: failure}") }
+        var (answered, wrong) = 0 to 0
+        fun attempt(name: String, block: () -> Unit) { try { block() } catch (failure: Exception) {
+            wrong++
+            out.println("REFUSED  $name: ${failure.message ?: failure}")
+            // A line that breaks or a disk that is full says nothing about the question.
+            if (failure is IllegalArgumentException && failure !is LineBroken) refused(name, "${failure.message}")
+        } }
         val asked = mutableListOf<Question>()
         for (name in names.ifEmpty { there }.filterNot(place::answered)) attempt(name) { asked += place.read(name).also { out.println("ASKED    $name: $it") } }
-        if (asked.isNotEmpty()) far?.fetch(asked)?.let { out.println("$it files taken") }
-        for (question in asked) attempt(question.name) {
+        val ready = if (far == null) asked else mutableListOf<Question>().also { whole ->
+            var taken = 0
+            for (question in asked) attempt(question.name) { taken += far.fetch(question); whole += question }
+            if (asked.isNotEmpty()) out.println("$taken files taken")
+        }
+        for (question in ready) attempt(question.name) {
             answer(question, check)
             if (!check) far?.bring(question)
             out.println("${if (check) "CHECKED " else "SIGNED  "} ${question.name}")
             answered++
         }
-        out.println("SIGN_JOBS_${if (refused > 0) "RED" else "OK"} ${if (check) "checked" else "signed"}=$answered refused=$refused")
-        return refused == 0
+        out.println("SIGN_JOBS_${if (wrong > 0) "RED" else "OK"} ${if (check) "checked" else "signed"}=$answered refused=$wrong")
+        return wrong == 0
     }
 
     private fun answer(question: Question, check: Boolean) {
         requireRight(question)
         val asked = place.folder(question).resolve("ask")
+        approved(question, asked)
         val key = if (question.kind == QuestionKind.FILES) null else key(question)
         root.scratch { work ->
             val made = Files.createDirectory(work.resolve("answer"))

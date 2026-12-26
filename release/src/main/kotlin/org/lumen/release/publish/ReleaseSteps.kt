@@ -43,7 +43,7 @@ class Given(private val task: String, words: List<String>) {
  * names the tag and the commit, and without GH_TOKEN, a token that may write releases.
  */
 class ReleaseSteps : BiFunction<File, List<String>, List<String>> {
-    /** The name of the task and its properties -> why it has stopped. With `waits=<file>` this file is there afterwards if only a signature is missing. */
+    /** The name of the task and its properties -> why it has stopped. With `waits=<file>` this file is there afterwards if only signatures are missing: the name and the SHA-256 of each question. */
     override fun apply(root: File, words: List<String>): List<String> {
         val given = Given(words.first(), words.drop(1))
         val place = root.toPath()
@@ -52,7 +52,7 @@ class ReleaseSteps : BiFunction<File, List<String>, List<String>> {
             Release(place, given, System.getenv(), ::println).run(words.first())
             emptyList()
         } catch (stopped: Exception) {
-            if (stopped is Unsigned) waits?.let { Files.writeString(it, "${stopped.message}\n") }
+            if (stopped is Unsigned) waits?.let { Files.writeString(it, stopped.questions.entries.joinToString("") { (name, sha256) -> "$name\t$sha256\n" }) }
             listOf(when (stopped) {
                 is Unsigned -> "waits for ${stopped.message}. Start signer.jar on the computer with the keys, and then this task again"
                 is Waits -> "waits for ${stopped.message}"
@@ -189,7 +189,7 @@ internal class Release(private val root: Path, private val given: Given, private
             } else {
                 val said = Stages(wave, place.resolve(images), commit, { work -> queue(work, hub(token)) }, say).run(stage)
                 lines += said.lines
-                if (said.waits) throw Unsigned("some models, they are named above")
+                if (said.waits) throw Unsigned("some models, they are named above", said.questions)
                 need(said.done) { "the stage $word is not done, the reasons are above" }
             }
         } catch (stopped: Exception) {
