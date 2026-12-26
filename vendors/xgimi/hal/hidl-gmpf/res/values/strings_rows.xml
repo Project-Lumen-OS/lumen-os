@@ -19,7 +19,6 @@
     <string name="panel_3d_need_video">3D works while a video plays: start the video first</string>
     <string name="panel_3d_not_now">3D is not available now (HDR video, game mode or 120 Hz)</string>
     <string name="toast_curtain_offer">The picture moved: Projector › Keystone › “Fit to screen now”</string>
-    <string name="power_sleep_summary">The power key, the sleep timer and the idle time turn the light off and put the projector to sleep. Press power to wake it within seconds, right where you left off.</string>
     <string name="game_blocked_dv">Game mode is not available with Dolby Vision content</string>
     <string name="picture_reset_all">@string/lumen_reset_all_picture_settings</string>
     <string name="picture_reset_all_msg">Picture mode, basic and professional settings go back to their defaults. Continue?</string>

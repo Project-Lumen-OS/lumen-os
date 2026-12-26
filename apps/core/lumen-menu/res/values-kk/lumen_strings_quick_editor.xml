@@ -46,7 +46,6 @@
     <string name="lumen_qe_move_keys">Жылжыту</string>
     <string name="lumen_qe_move_cancel">Болдырмау, бұрынғыдай қайтару</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_sub">Атауы немесе оның бөлігі бойынша</string>
     <string name="lumen_qe_search_title">Баптауды табу</string>
     <string name="lumen_qe_search_hint">Мысалы, MEMC</string>
     <string name="lumen_qe_nothing">Ештеңе табылмады</string>

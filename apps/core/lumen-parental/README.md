@@ -15,7 +15,7 @@ for Lumen, one module for every model that has the row:
 | 开机需要密码验证 password at power on | `bootPin` |
 | 开机后自动进入儿童模式 child mode at power on | `bootChild` |
 | child tab of XGIMI Home (cloud kids channel) | child mode: Home shows only the apps the parent picked |
-| 护眼 rows (eye mode, anti eye shot, timed rest) | hint to the projector's own eye protection (stock: "can be changed in Settings") |
+| 护眼 rows (eye mode, anti eye shot, timed rest) | none: the eye protection of the projector is a page of the same menu (the stock page stands in its launcher and points to Settings) |
 | 宝贝资料, 个性化推荐, 禁看内容 (cloud) | not offered |
 
 Single session choices are the stock list (`SettingActivity.timeList`: off, 20, 30, 40, 50, 60 min). The daily list of

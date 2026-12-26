@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">3D bir video oynarken çalışır: önce videoyu başlatın</string>
     <string name="panel_3d_not_now">3D şu anda kullanılamıyor (HDR video, oyun modu veya 120 Hz)</string>
     <string name="toast_curtain_offer">Görüntü kaydı: Projektör › Yamuk düzeltme › “Şimdi ekrana sığdır”</string>
-    <string name="power_sleep_summary">Güç tuşu, uyku zamanlayıcısı ve hareketsizlik ışığı kapatır ve projektörü uyku moduna alır. Güç tuşuna basın, saniyeler içinde kaldığınız yerden devam eder.</string>
     <string name="game_blocked_dv">Dolby Vision içerikte oyun modu kullanılamaz</string>
     <string name="picture_reset_all_msg">Görüntü modu, temel ve profesyonel ayarlar varsayılan değerlere döner. Devam edilsin mi?</string>
     <string name="panel_ct_3">Renk sıcaklığı 3</string>

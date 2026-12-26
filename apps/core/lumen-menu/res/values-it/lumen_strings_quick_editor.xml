@@ -46,7 +46,6 @@
     <string name="lumen_qe_move_keys">Spostare</string>
     <string name="lumen_qe_move_cancel">Annulla, rimetti com\'era</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_sub">Per nome o parte del nome</string>
     <string name="lumen_qe_search_title">Trova un\'impostazione</string>
     <string name="lumen_qe_search_hint">Per esempio MEMC</string>
     <string name="lumen_qe_nothing">Nessun risultato</string>

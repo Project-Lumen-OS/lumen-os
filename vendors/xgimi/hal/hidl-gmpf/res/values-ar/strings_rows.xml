@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">يعمل 3D أثناء تشغيل فيديو: شغّله أولًا</string>
     <string name="panel_3d_not_now">3D غير متاح الآن (فيديو HDR أو وضع الألعاب أو 120 هرتز)</string>
     <string name="toast_curtain_offer">تحرّكت الصورة: جهاز العرض › تصحيح شبه المنحرف › «ملاءمة الشاشة الآن»</string>
-    <string name="power_sleep_summary">زر التشغيل ومؤقت النوم وفترة الخمول تطفئ الضوء وتضع جهاز العرض في وضع السكون. اضغط زر التشغيل ليستيقظ خلال ثوانٍ من حيث توقفت.</string>
     <string name="game_blocked_dv">وضع اللعب غير متاح مع محتوى Dolby Vision</string>
     <string name="picture_reset_all_msg">سيعود وضع الصورة والإعدادات الأساسية والاحترافية إلى القيم الافتراضية. هل تريد المتابعة؟</string>
     <string name="panel_ct_3">درجة الحرارة 3</string>

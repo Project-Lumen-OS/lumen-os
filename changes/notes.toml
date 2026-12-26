@@ -37,6 +37,7 @@ jmgo = "kd11cn"
 "core-older-images-1224.md" = "it is about the Core of the Store on systems that are older than this one"
 "dv-black-1216.md" = "a module of the Store, its page there tells it"
 "dv-edid-1216.md" = "a module of the Store, its page there tells it"
+"fewer-lines-1226.md" = "some lines of text less, nothing works in another way"
 "hdmi-report-1216.md" = "a module of the Store, its page there tells it"
 "hide-bases-1224.md" = "for people who build Lumen OS"
 "late-answers-1226.md" = "moments of less than a second, or after the vendor's own service has died, and nobody has reported one"
@@ -698,6 +699,14 @@ for = "all"
 from = "home-files-1226.md"
 en = "In Files the focus stays in the list when you press Copy, Move or another button of the bottom line. Before, it jumped to Search."
 ru = "В «Файлах» фокус остаётся в списке, когда вы нажимаете «Копировать», «Переместить» и другие кнопки нижней строки. Раньше он прыгал на поиск."
+
+[[note]]
+id = "input-names"
+day = "2026-12-26"
+for = "z9x hb x50"
+from = "input-names-1226.md"
+en = "If you named an HDMI input in Lumen Home before 18 November, the name is now everywhere: in Lumen Home, in the menu and on the card of the Source button. You can change it in the TV settings of Android."
+ru = "Если до 18 ноября вы назвали вход HDMI в Lumen Home, это имя теперь видно везде: на главном экране, в меню и на карточке кнопки «Источник». Изменить его можно в настройках Android, в разделе входов."
 
 [[note]]
 id = "home-hero"

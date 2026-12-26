@@ -187,8 +187,6 @@ final class MenuPages {
             }
             above.addAll(present);
         }
-        String foot = menu.dev.footer(sec);
-        if (foot != null) p.add(new TextRow(app, menu.named(foot)));
         if (MenuSpec.PICTURE.equals(sec)) {
             // the title that names the signal format on its right (stock image_title_v4, SubTitleWithStateCellView)
             HeaderRow h = picture != null ? picture : firstTitle(p);

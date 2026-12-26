@@ -46,7 +46,6 @@
     <string name="lumen_qe_move_keys">Двигать</string>
     <string name="lumen_qe_move_cancel">Отменить, вернуть как было</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_sub">По названию или его части</string>
     <string name="lumen_qe_search_title">Найти настройку</string>
     <string name="lumen_qe_search_hint">Например, MEMC</string>
     <string name="lumen_qe_nothing">Ничего не найдено</string>

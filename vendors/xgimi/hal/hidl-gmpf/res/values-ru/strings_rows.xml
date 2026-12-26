@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">3D работает во время видео: сначала включите его</string>
     <string name="panel_3d_not_now">3D сейчас недоступно (HDR-видео, игровой режим или 120 Гц)</string>
     <string name="toast_curtain_offer">Изображение сдвинулось: Проектор › Трапеция › «Вписать в экран сейчас»</string>
-    <string name="power_sleep_summary">Кнопка питания, таймер сна и бездействие гасят свет и переводят проектор в сон. Нажмите кнопку питания, и он проснётся за несколько секунд там же, где вы остановились.</string>
     <string name="game_blocked_dv">Игровой режим недоступен для видео Dolby Vision</string>
     <string name="picture_reset_all_msg">Режим изображения, базовые и профессиональные настройки вернутся к значениям по умолчанию. Продолжить?</string>
     <string name="panel_ct_3">Температура 3</string>

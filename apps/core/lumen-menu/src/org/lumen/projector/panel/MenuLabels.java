@@ -231,8 +231,6 @@ final class MenuLabels {
             case "lamp": return R.string.lumen_m_panel_lamp_hint;
             case "signal.refresh": return R.string.lumen_m_signal_refresh_note;
             case "picture.keep_contrast": return R.string.lumen_m_keep_contrast_note;
-            case "picture.dble_off_3d": return R.string.lumen_m_dble_off_3d_note;
-            case "picture.iris_light": return R.string.lumen_m_iris_light_note;
             case "settings.screensaver": return R.string.lumen_m_dream_note;
             default: return 0;
         }

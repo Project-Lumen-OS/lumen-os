@@ -50,6 +50,5 @@
     <string name="lumen_m_iris_lamp_dynamic">Przy dynamicznej przysłonie nie można zmienić jasności.</string>
     <string name="lumen_m_iris_lamp_held">Przy tym ustawieniu przysłony nie można zmienić jasności.</string>
     <string name="lumen_m_iris_light">Zezwalaj na zmniejszanie jasności przy F5.5 i F7</string>
-    <string name="lumen_m_iris_light_note">Nigdy jaśniej niż fabrycznie</string>
     <string name="lumen_m_elder_mode_lock">Niedostępne w tym trybie obrazu</string>
 </resources>

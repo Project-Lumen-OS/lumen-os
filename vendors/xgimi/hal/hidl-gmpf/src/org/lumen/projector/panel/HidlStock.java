@@ -82,8 +82,6 @@ final class HidlStock implements GmpfStock {
 
     @Override public boolean tellsSound() { return true; }
 
-    @Override public String footer() { return "power_sleep_summary"; }
-
     @Override public Note gamePage(Snapshot in) { return in == null ? null : note(PanelRules.gamePage(values(in)), true); }
 
     @Override public Note refusal(FeatureId f, String value, Snapshot in) {

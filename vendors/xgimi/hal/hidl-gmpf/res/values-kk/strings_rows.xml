@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">3D бейне ойнап тұрғанда жұмыс істейді: алдымен оны қосыңыз</string>
     <string name="panel_3d_not_now">3D қазір қолжетімсіз (HDR бейне, ойын режимі немесе 120 Гц)</string>
     <string name="toast_curtain_offer">Кескін жылжып кетті: Проектор › Трапеция › «Қазір экранға сыйғызу»</string>
-    <string name="power_sleep_summary">Қуат түймесі, ұйқы таймері және әрекетсіздік жарықты сөндіріп, проекторды ұйқы режиміне ауыстырады. Қуат түймесін басыңыз: ол бірнеше секундта тоқтаған жерден жалғастырады.</string>
     <string name="game_blocked_dv">Dolby Vision бейнесінде ойын режимі қолжетімсіз</string>
     <string name="picture_reset_all_msg">Кескін режимі, негізгі және кәсіби параметрлер әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
     <string name="panel_ct_3">Температура 3</string>

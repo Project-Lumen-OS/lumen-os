@@ -46,7 +46,6 @@
     <string name="lumen_qe_move_keys">移动</string>
     <string name="lumen_qe_move_cancel">取消，恢复原样</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_sub">按名称或名称的一部分</string>
     <string name="lumen_qe_search_title">查找设置</string>
     <string name="lumen_qe_search_hint">例如 MEMC</string>
     <string name="lumen_qe_nothing">未找到</string>

@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">3D需在播放影片時使用，請先播放影片</string>
     <string name="panel_3d_not_now">目前無法使用3D（HDR影片、遊戲模式或120 Hz）</string>
     <string name="toast_curtain_offer">畫面已移動：投影機 › 梯形校正 › 「立即對齊布幕」</string>
-    <string name="power_sleep_summary">電源鍵、睡眠定時器和閒置時間會關閉光源並讓投影機進入睡眠。按下電源鍵，幾秒內就能從上次停下的地方繼續。</string>
     <string name="game_blocked_dv">播放杜比視界內容時無法使用遊戲模式</string>
     <string name="picture_reset_all_msg">影像模式、基本設定和專業設定將恢復預設值。要繼續嗎？</string>
     <string name="panel_ct_3">色溫 3</string>

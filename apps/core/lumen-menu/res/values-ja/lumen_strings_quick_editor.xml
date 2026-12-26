@@ -46,7 +46,6 @@
     <string name="lumen_qe_move_keys">動かす</string>
     <string name="lumen_qe_move_cancel">キャンセルして元に戻す</string>
     <!-- the All settings list of the editor (any setting as a tile) -->
-    <string name="lumen_qe_search_sub">名前またはその一部で</string>
     <string name="lumen_qe_search_title">設定を探す</string>
     <string name="lumen_qe_search_hint">例: MEMC</string>
     <string name="lumen_qe_nothing">見つかりませんでした</string>

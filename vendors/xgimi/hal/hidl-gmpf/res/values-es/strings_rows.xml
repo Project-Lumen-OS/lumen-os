@@ -12,7 +12,6 @@
     <string name="panel_3d_need_video">El 3D funciona mientras se reproduce un vídeo: inícialo primero</string>
     <string name="panel_3d_not_now">El 3D no está disponible ahora (vídeo HDR, modo juego o 120 Hz)</string>
     <string name="toast_curtain_offer">La imagen se ha movido: Proyector › Corrección trapezoidal › «Ajustar a la pantalla ahora»</string>
-    <string name="power_sleep_summary">El botón de encendido, el temporizador y la inactividad apagan la luz y ponen el proyector en reposo. Pulsa encendido y vuelve en segundos, justo donde lo dejaste.</string>
     <string name="game_blocked_dv">El modo de juego no está disponible con contenido Dolby Vision</string>
     <string name="picture_reset_all_msg">El modo de imagen y los ajustes básicos y profesionales vuelven a sus valores predeterminados. ¿Continuar?</string>
     <string name="panel_ct_3">Temp. color 3</string>

@@ -116,8 +116,6 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     @Override public boolean setupDone() { return FirstSetup.done(app); }
 
-    @Override public String footer(String section) { return MenuSpec.GENERAL.equals(section) ? stock.footer() : null; }
-
     String text(String name, Object... args) {
         int id = app.getResources().getIdentifier(name, "string", app.getPackageName());
         if (id == 0) { Log.w(TAG, "no string " + name); return ""; }

@@ -50,6 +50,5 @@
     <string name="lumen_m_iris_lamp_dynamic">За динамічного IRIS яскравість не змінюється.</string>
     <string name="lumen_m_iris_lamp_held">За цього значення IRIS яскравість не змінюється.</string>
     <string name="lumen_m_iris_light">Дозволити зменшувати яскравість на F5.5 і F7</string>
-    <string name="lumen_m_iris_light_note">Ніколи не яскравіше за заводську яскравість</string>
     <string name="lumen_m_elder_mode_lock">Недоступно в цьому режимі зображення</string>
 </resources>
