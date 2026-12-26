@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.lensmemory;
+package org.lumen.projector.geometry;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
@@ -13,14 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.LensList;
 import org.lumen.menu.ResultKind;
-import org.lumen.projector.parts.zoom.WalkingLens;
 
 /** The stored positions of the lens: the list as each firmware writes it, the names, the six places, and one move at a time. */
 public final class LensMemoryTest {
     private static final String SAVE = "lensCreate[", OPTION = LensMemory.NO_AF, COPY = LensMemory.SNAP;
 
     private final WalkingLens vendor = new WalkingLens();
-    private final LensMemory memory = new LensMemory(vendor.memory);
+    private final Kept store = new Kept();
+    private final LensMemory memory = new LensMemory(vendor.memory, null, store);
     private final List<String> sent = vendor.sent;
 
     private static String entry(Object id, String name) { return "{\"id\":" + id + ",\"name\":\"" + name + "\"}"; }
@@ -35,12 +35,24 @@ public final class LensMemoryTest {
             vendor.list = text;
             assertThat(memory.list().toString()).isEqualTo("[1:Sofa, 3:Bed]");
         }
-        for (String none : new String[] {"", "{", "[1]", "not json", "{\"count\":0}", "{\"count\":\"0\",\"memories\":[]}"}) {
+        for (String none : new String[] {"", null, "{\"count\":0}", "{\"count\":\"0\",\"memories\":[]}"}) {
             vendor.list = none;
             assertWithMessage(none).that(memory.list()).isEmpty();
         }
         vendor.list = list(entry(0, "zero"), entry(1000, "far"), "{\"name\":\"nobody\"}", "5", entry("\"x\"", "text"), entry("\"\"", "empty"), "{\"id\":2}");
         assertWithMessage("what could not be sent back").that(memory.list().toString()).isEqualTo("[2:]");
+    }
+
+    /** Else the next position would get the number of one that is there, and the vendor keeps both. */
+    @Test
+    void anAnswerThatIsNoListIsNotAnEmptyOne() {
+        for (String broken : new String[] {"{", "[1]", "not json", "{\"count\":2}", "{\"error\":1}"}) {
+            vendor.list = broken;
+            assertThrows(IllegalStateException.class, memory::list);
+            assertThrows(IllegalStateException.class, () -> memory.create("Sofa"));
+            assertWithMessage(broken).that(new LensRecall(memory).lensList()).isNull();
+        }
+        assertThat(sent).isEmpty();
     }
 
     /** 1.3.38 writes its yes as a raw byte. */
@@ -125,7 +137,7 @@ public final class LensMemoryTest {
     /** Whoever moves it: the page, or the network API. */
     @Test
     void aSecondMoveWaitsForTheFirst() throws Exception {
-        LensRecall network = new LensRecall(new LensMemory(new WalkingLens().memory));
+        LensRecall network = new LensRecall(new LensMemory(new WalkingLens().memory, null, new Kept()));
         List<Object> meanwhile = new ArrayList<>();
         vendor.list = list(entry(1, "Sofa"));
         vendor.during = () -> {
@@ -165,8 +177,7 @@ public final class LensMemoryTest {
     }
 
     // ------------------------------------------------------------------ Lumen's own copy of a position
-    private final LensMemory.MemoryStore store = new LensMemory.MemoryStore();
-    private final LensMemory copies = LensMemory.withCopies(vendor.lens, vendor.page, store);
+    private final LensMemory copies = new LensMemory(vendor.memory, vendor.lens, store);
 
     @Test
     void aCopyComesWithASaveAndGoesWithThePosition() throws Exception {
@@ -212,7 +223,7 @@ public final class LensMemoryTest {
     void whatCannotBeReadIsNotInTheCopy() throws Exception {
         LensMemory.Entry bed = new LensMemory.Entry(3, "Bed");
         vendor.optical = 9;
-        vendor.lost.addAll(List.of("zoomLimitStep", "irisLevel", "lightLevel", "keystoneGet"));
+        vendor.lost.addAll(List.of("zoomLimitStep", "irisLevel", "lightLevel", "corners"));
         copies.update(bed);
         assertThat(store.get(COPY + 3)).isEqualTo("s1;9;0;-;0;0;-;-;-");
         assertThat(copies.kept(3)).isTrue();

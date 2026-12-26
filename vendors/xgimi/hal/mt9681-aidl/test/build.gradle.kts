@@ -5,7 +5,7 @@
 //                    parts/zoom       Mt9681ZoomTest (the zoom screen), LensShiftTest (held arrows, counted steps, the ends), LensFollowTest (what the
 //                                     picture of the lens shows), LensStepsTest and LensPulseTest (the network API)
 //                    parts/pantilt    PanTiltMoveTest: the head
-//                    parts/lensmemory LensMemoryTest: the stored positions of the lens; LensRestoreTest: the way back to one without the autofocus of the vendor
+//                    parts/lensmemory Mt9681LensTest: what the vendor gets when Lumen puts a stored position of the lens back
 //                    parts/irislight  UnitLaserTablesTest: how far a unit may lower its light at f/5.5 and f/7, from its own laser tables (LaserTables);
 //                                     LaserTableCopyTest: the step of the boot that copies them; IrisLightTest: which level goes out at each iris
 //                    parts/uniformity, parts/darkscene   the two editors over the picture

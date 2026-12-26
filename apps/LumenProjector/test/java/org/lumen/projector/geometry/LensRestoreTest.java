@@ -1,12 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.lensmemory;
+package org.lumen.projector.geometry;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
-
-import org.lumen.projector.geometry.GeometryOwed;
-import org.lumen.projector.parts.zoom.WalkingLens;
-import org.lumen.projector.parts.zoom.ZoomHal;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,12 +17,12 @@ import org.junit.jupiter.api.Test;
  */
 public final class LensRestoreTest {
     private static final int ID = 3, IRIS = 40, LIGHT = 5, CORNER = 20;
-    private static final String VENDORS = "lensApply[3]", CHECK = "keystoneCheck", CORNERS = "keystoneApply";
+    private static final String VENDORS = "lensApply[3]", CORNERS = "cornersBack[" + CORNER + ", 0, 0, 0, 0, 0, 0, 0]";
 
     private final WalkingLens vendor = new WalkingLens();
     private final List<String> sent = vendor.sent;
-    private final LensMemory.MemoryStore store = new LensMemory.MemoryStore();
-    private final LensMemory memory = new LensMemory(vendor.memory, vendor.lens, vendor.page, store);
+    private final Kept store = new Kept();
+    private final LensMemory memory = new LensMemory(vendor.memory, vendor.lens, store);
 
     @BeforeEach
     void aVendorAsItIs() {
@@ -42,20 +38,20 @@ public final class LensRestoreTest {
 
     private static String limit(int step) { return "zoomLimit[" + step + "]"; }
 
-    private static String aim(int axis, int hall) { return "shiftAim[" + axis + ", " + hall + "]"; }
+    private static String aim(LensSnapshot.Axis axis, int hall) { return "shiftAim[" + axis + ", " + hall + "]"; }
 
     /** Saves the position with the option on. The recall of the vendor brings all of it, and focuses. */
     private void saved(int optical, int digital, int hallH, int hallV) throws Exception {
         vendor.iris = IRIS;
         vendor.light = LIGHT;
-        vendor.corners.x[0] = CORNER;
+        vendor.corners[0] = CORNER;
         vendor.stands(optical, digital, hallH, hallV);
         memory.update(new LensMemory.Entry(ID, "Bed"));
         memory.noAutofocus(ID, true);
         vendor.during = () -> {
             vendor.iris = IRIS;
             vendor.light = LIGHT;
-            vendor.corners.x[0] = CORNER;
+            vendor.corners[0] = CORNER;
             vendor.stands(optical, digital, hallH, hallV);
         };
         sent.clear();
@@ -69,7 +65,7 @@ public final class LensRestoreTest {
         assertWithMessage(what).that((double) vendor.hallV).isWithin(LensSnapshot.HALL_NEAR).of(hallV);
         assertWithMessage(what).that(vendor.iris).isEqualTo(IRIS);
         assertWithMessage(what).that(vendor.light).isEqualTo(LIGHT);
-        assertWithMessage(what).that(vendor.corners.x[0]).isEqualTo(CORNER);
+        assertWithMessage(what).that(vendor.corners[0]).isEqualTo(CORNER);
     }
 
     private long count(String call) { return sent.stream().filter(call::equals).count(); }
@@ -82,13 +78,13 @@ public final class LensRestoreTest {
         vendor.iris = 20;
         vendor.light = 8;
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
-        assertThat(sent).containsExactly("zoomStart[]", optical(3), optical(4), optical(5), optical(6), digital(1), "zoomFinish[]", aim(ZoomHal.SHIFT_AIM_H, -300),
-                aim(ZoomHal.SHIFT_AIM_V, 1200), "irisLevelSet[40]", "lightLevelSet[5]", CHECK, CORNERS).inOrder();
+        assertThat(sent).containsExactly("zoomStart[]", optical(3), optical(4), optical(5), optical(6), digital(1), "zoomFinish[]", aim(LensSnapshot.Axis.H, -300),
+                aim(LensSnapshot.Axis.V, 1200), "irisLevelSet[40]", "lightLevelSet[5]", CORNERS).inOrder();
         isAt("", 6, 1, -300, 1200);
         assertWithMessage("it waited for the shift").that(vendor.sleeps).isGreaterThan(5);
         sent.clear();
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
-        assertWithMessage("where it stands already").that(sent).containsExactly("zoomStart[]", "zoomFinish[]").inOrder();
+        assertWithMessage("where it stands already").that(sent).containsExactly("zoomStart[]", "zoomFinish[]", CORNERS).inOrder();
     }
 
     @Test
@@ -126,32 +122,10 @@ public final class LensRestoreTest {
     private LensSnapshot.Outcome to(int optical, int digital, int limit) throws Exception {
         sent.clear();
         vendor.now = 0;
-        return new LensSnapshot(optical, digital, limit, 0, 0, LensSnapshot.NONE, LensSnapshot.NONE, null).restore(LensMemory.lens(vendor.lens, vendor.page), vendor);
+        return new LensSnapshot(optical, digital, limit, 0, 0, LensSnapshot.NONE, LensSnapshot.NONE, null).restore(vendor.lens, vendor);
     }
 
     private void inOrder(String... calls) { assertThat(sent).containsAtLeastElementsIn(calls).inOrder(); }
-
-    /** What a dead process has left open is closed by the next one, so the zoom session is written down for as long as it is open. */
-    @Test
-    void theSessionOfTheZoomIsOwedWhileTheLensWalks() throws Exception {
-        saved(6, 1, 0, 0);
-        vendor.stands(2, 0, 0, 0);
-        vendor.zoomStands = true;
-        List<Boolean> owed = new ArrayList<>();
-        memory.clock(new LensSnapshot.Clock() {
-            @Override public long now() { return vendor.now; }
-
-            @Override public void sleep(long ms) {
-                owed.add(GeometryOwed.owed(GeometryOwed.ZOOM));
-                vendor.zoomStands = false;
-                vendor.optical = 3;
-                vendor.sleep(ms);
-            }
-        });
-        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
-        assertThat(owed).containsExactly(true);
-        assertThat(GeometryOwed.owed(GeometryOwed.ZOOM)).isFalse();
-    }
 
     /** The digital steps stand behind the last optical one, and the zone of the limit before the first. */
     @Test
@@ -170,7 +144,7 @@ public final class LensRestoreTest {
         vendor.stands(5, 0, 900, 0);
         assertThat(to(1, 0, 0)).isEqualTo(LensSnapshot.Outcome.DONE);
         assertThat(count(optical(2))).isEqualTo(2);
-        inOrder(optical(2), aim(ZoomHal.SHIFT_AIM_H, 0), optical(2), optical(1));
+        inOrder(optical(2), aim(LensSnapshot.Axis.H, 0), optical(2), optical(1));
     }
 
     @Test
@@ -287,7 +261,7 @@ public final class LensRestoreTest {
     void aLensThatDoesNotArriveIsBroughtByTheVendorOnce() throws Exception {
         saved(6, 1, -300, 1200);
         vendor.stands(6, 1, 900, -40);
-        vendor.refused.add(aim(ZoomHal.SHIFT_AIM_H, -300));
+        vendor.refused.add(aim(LensSnapshot.Axis.H, -300));
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
         assertWithMessage("a refused aim is not waited for").that(vendor.sleeps).isEqualTo(0);
         assertThat(count(VENDORS)).isEqualTo(1);
@@ -352,7 +326,7 @@ public final class LensRestoreTest {
         sent.clear();
         vendor.stands(6, 1, -300 + LensSnapshot.HALL_NEAR, 1200 - LensSnapshot.HALL_NEAR);
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
-        assertThat(sent).containsExactly("zoomStart[]", "zoomFinish[]").inOrder();
+        assertThat(sent).containsExactly("zoomStart[]", "zoomFinish[]", CORNERS).inOrder();
     }
 
     /** The lowest and the highest level of the light are levels. Anything else in the store is none and changes nothing. */
@@ -362,7 +336,7 @@ public final class LensRestoreTest {
             vendor.light = 5;
             sent.clear();
             LensSnapshot s = new LensSnapshot(vendor.optical, vendor.digital, vendor.limit, 0, 0, LensSnapshot.NONE, level, null);
-            assertThat(s.restore(LensMemory.lens(vendor.lens, vendor.page), vendor)).isEqualTo(LensSnapshot.Outcome.DONE);
+            assertThat(s.restore(vendor.lens, vendor)).isEqualTo(LensSnapshot.Outcome.DONE);
             assertWithMessage("" + level).that(vendor.light).isEqualTo(level < 1 || level > 10 ? 5 : level);
         }
     }
@@ -371,44 +345,14 @@ public final class LensRestoreTest {
     void cornersThatAreNotTakenDoNotMoveTheLensAgain() throws Exception {
         saved(6, 1, -300, 1200);
         vendor.stands(2, 0, 0, 0);
-        vendor.cornersStand = true;
+        vendor.refused.add(CORNERS);
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
         assertThat(vendor.optical).isEqualTo(6);
         assertThat(sent).doesNotContain(VENDORS);
-        vendor.cornersStand = false;
-        vendor.refused.add(CHECK);
-        sent.clear();
-        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
-        assertWithMessage("corners that the vendor's check refuses").that(sent).doesNotContain(CORNERS);
         vendor.refused.clear();
-        vendor.lost.add(CHECK);
-        assertWithMessage("a check without an answer").that(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
-    }
-
-    /** The four corners mean nothing in the vendor's other kinds of keystone: they are not written there, and the user hears that the picture is another. */
-    @Test
-    void cornersAreNotForAnotherKindOfKeystone() throws Exception {
-        saved(6, 1, -300, 1200);
-        vendor.warped = true;
-        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
-        assertThat(sent).doesNotContain(CORNERS);
-        vendor.warped = false;
-        vendor.corners.x[0] = CORNER + 100;
-        vendor.warpsNext = true;
-        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
-        assertThat(sent).contains(CORNERS);
-    }
-
-    @Test
-    void theOtherCornersOfTheGridStayAsTheyAre() throws Exception {
-        saved(6, 1, -300, 1200);
-        vendor.corners.x[0] = CORNER + 100;
-        vendor.corners.x[40] = 1920;
-        vendor.corners.y[40] = 1080;
-        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
-        assertThat(vendor.corners.x[0]).isEqualTo(CORNER);
-        assertThat(vendor.corners.x[40]).isEqualTo(1920);
-        assertThat(vendor.corners.y[40]).isEqualTo(1080);
+        vendor.lost.add("cornersBack");
+        assertWithMessage("a call without an answer").that(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
+        assertThat(sent).doesNotContain(VENDORS);
     }
 
     /** The clock of the app, which every other test here replaces. */

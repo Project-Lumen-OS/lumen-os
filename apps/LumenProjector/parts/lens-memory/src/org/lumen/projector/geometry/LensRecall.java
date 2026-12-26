@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.lensmemory;
+package org.lumen.projector.geometry;
 
 import org.lumen.menu.ProjectorFeatures.LensList;
 import org.lumen.menu.ProjectorFeatures.LensPositions;
@@ -9,12 +9,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The stored lens positions for the menu's callers without a screen (the network API): what the list page reads and does. */
-final class LensRecall implements LensPositions {
+public final class LensRecall implements LensPositions {
     private final LensMemory lens;
 
-    LensRecall(LensMemory lens) { this.lens = lens; }
+    public LensRecall(LensMemory lens) { this.lens = lens; }
 
-    /** The two reads of the list page when it opens (LensMemoryActivity.refresh: 111, then 121); null when unread. */
+    /** The two reads of the list page when it opens; null when unread. */
     @Override public LensList lensList() {
         try {
             List<Integer> ids = new ArrayList<>();
@@ -29,11 +29,11 @@ final class LensRecall implements LensPositions {
         }
     }
 
-    /** Who else holds the motors is known to the adapter alone (Mt9681Features.lensBusy). */
+    /** Who else holds the motors is known to the adapter alone. */
     @Override public String lensBusy() { return null; }
 
     /**
-     * OK on that position's row of the list page: its one 107 (LensMemory.recall), or Lumen's own restore where the
+     * OK on that position's row of the list page ({@link LensMemory#recall}): the vendor's own, or Lumen's restore where the
      * position's option "restore without autofocus" is on; one move at a time. Done also when the vendor's recall had to
      * bring the lens there with its autofocus.
      */

@@ -31,6 +31,9 @@ public final class Mt9681Card<I extends CardIo> implements CardVendor<I> {
     /** The timer of a motor that a held key of a card runs. */
     public static MotorThread motor(HeldMotor motor, String name, MotorThread.Job timeUp) { return new MotorThread(HAL, motor, Unit.TAG, name, timeUp); }
 
+    /** A step of a page that is no card, on the same thread. It catches what it throws. */
+    public static void post(Runnable step) { HAL.post(step); }
+
     /** Main thread, for what is no card: something without a page has the motors, an auto keystone or a moving lens. The note says so. */
     public static boolean refused(Context c) {
         GeometryOwner.Refusal why = GeometryOwner.refusal();

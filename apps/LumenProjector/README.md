@@ -31,6 +31,7 @@ How long a panel stays without a key is one table with its reasons, `core` `ui/S
 | `rotation` | the card of the picture rotation | `RotateIo` | `geometry` |
 | `zoom` | the screen of the zoom, the lens shift and the screen shift | `ZoomIo`, `ShiftIo` | `geometry` |
 | `zoom-steps` | the steps of a motor zoom without a screen, for the network API | | `zoom` |
+| `lens-memory` | the stored positions of a motor lens: the list, its page, the way back to one without the autofocus of the vendor, the recall of the network API | `LensMemoryHal`, `LensSnapshot.Lens`, `LensMemoryHost` | `geometry` |
 | `autofocus-card` | the card and the tips of an autofocus | `AfCardHost` | |
 | `auto-keystone` | the pattern and the steps of the auto keystone | `AkHost` | |
 | `game-mode` | the game mode that goes on and off by itself, and what a console gets | `GameHal`, `GameSession.Host`, `GameHold.Host` | |

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.lensmemory;
+package org.lumen.projector.geometry;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -7,14 +7,14 @@ import java.util.regex.Pattern;
 /**
  * A stored lens position as Lumen keeps it beside the vendor's, for the per-position option "restore without autofocus"
  * (the recall focuses even when only the shift changed). The vendor's recall
- * (ProjectorFocusManager 107, libxgimi v1.3.44 NimbleOpt_Process::executeNimbleOpticalPos) always ends in an autofocus
+ * (libxgimi v1.3.44 NimbleOpt_Process::executeNimbleOpticalPos) always ends in an autofocus
  * (Request_Xlab_Trigger_AF = AF2_Process::startAutoFocusBlocking, no flag skips it), and the values it stored cannot be
- * read back (111 lists ids and names only). So Lumen reads the same values with the stock pages' own reads whenever a
+ * read back (its list has ids and names only). So Lumen reads the same values with the stock pages' own reads whenever a
  * position is saved on the page, and puts them back in the vendor's order (runToNimbleOpticalPosByMemory): the zoom, the
- * lens shift (9 then 10 to the stored hall values, then the wait for the stop), the iris, the light level, the four
+ * lens shift (one axis, then the other, to the stored hall values, then the wait for the stop), the iris, the light level, the four
  * keystone corners; no autofocus. An iris, light level or corners the unit could not read are left as they are; a copy
  * without the zoom or the shift is not {@link #whole} and moves nothing, for a picture put back in part is worse than one
- * more autofocus. The family gives the lens through {@link Lens} (its HAL calls, the MT9681 adapter's LensMemory.lens);
+ * more autofocus. The adapter gives the lens through {@link Lens} (its calls to the vendor);
  * plain Java, host-tested (LensRestoreTest, LensMemoryTest).
  *
  * The vendor's own recall zooms in one smooth run, but it leaves the focus where it is, so the picture is sharp only

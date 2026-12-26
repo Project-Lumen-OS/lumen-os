@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.lensmemory;
+package org.lumen.projector.panel;
 
+import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.HandlerThread;
 import android.os.Looper;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -23,91 +24,59 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import java.util.List;
-import org.lumen.hal.HashRule;
-import org.lumen.menu.FeatureId;
 import org.lumen.projector.R;
-import org.lumen.projector.eye.EyeCover;
-import org.lumen.projector.geometry.Mt9681Card;
-import org.lumen.projector.hal.PictureGmpf;
-import org.lumen.projector.model.ModelRows;
-import org.lumen.projector.model.Unit;
-import org.lumen.projector.panel.MenuController;
-import org.lumen.ui.Inter;
+import org.lumen.projector.geometry.LensMemory;
+import org.lumen.projector.geometry.LensMemoryHal;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
-/**
- * The stock lens memory page of the X50 Ultra and Ultra Max (newsettings lens_memory, DataViewModel), from the menu's
- * zoom.memory row: the first row saves where the lens is now under a typed name, every stored position is one row. OK
- * on a position asks what to do (move the lens there, rename, save the current position there, delete), as the stock
- * item menu (the RS30 Flagships too, whose stock AgileWall app sends the same calls). Every vendor
- * call runs on the page's HAL thread through {@link LensMemory}; LensMemoryGmpf refuses them on a gmpf hash whose firmware has not
- * the calls, and the page finishes at once on a model whose menu layer has no zoom.memory row or whose firmware has not.
- */
-public final class LensMemoryActivity extends android.app.Activity {
-    /** The menu's row to go back to (MenuHost.AndroidSide.open), run once when the page closes with BACK. */
-    static Runnable sBack;
+import java.util.Collections;
+import java.util.List;
 
+/**
+ * The page of the stored lens positions, as lens_memory of the stock's settings: the first row saves where the lens is now under a typed name,
+ * every stored position is one row. OK on a position asks what to do (move the lens there, rename, save the current position there, delete), as
+ * the menu of the stock. Every call to the vendor goes through {@link LensMemory} on the thread of the {@link LensMemoryHost}. A window of its
+ * own on every projector, because a name is typed into it.
+ */
+public final class LensMemoryActivity extends Activity {
+    private static final String TAG = "LumenLensMemory";
     /** Width of the list. */
     private static final int LIST_DP = 400;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static final Handler H;
 
-    static {
-        HandlerThread t = new HandlerThread("lumen-lensmem-hal");
-        t.start();
-        H = new Handler(t.getLooper());
+    private static LensMemoryHost sHost;
+    /** The menu's row to go back to, run once when the page closes with BACK. */
+    private static Runnable sBack;
+
+    /** Main thread. {@code back} brings the menu back, null when the page was not opened from the menu. False: it could not be started. */
+    public static boolean open(Context app, LensMemoryHost host, Runnable back) {
+        sHost = host;
+        sBack = back;
+        try {
+            app.startActivity(new Intent(app, LensMemoryActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "not opened: " + e);
+            return false;
+        }
     }
 
-    private static LensMemory sMem;
-
-    /** The page's list over the app's HAL client with the app's store of Lumen's own copies, one per process. */
-    private static synchronized LensMemory mem(android.content.Context c) {
-        if (sMem == null) sMem = LensMemory.withCopies(new LensMemoryGmpf(), new PictureGmpf(), store(c));
-        return sMem;
-    }
-
-    /** The preferences file of Lumen's own copies of the stored positions. */
-    static final String STORE = "lumen_lens_memory";
-
-    /**
-     * LensMemory's own copies of the stored positions and their option "restore without autofocus" in one
-     * preferences file of the app, the same for this page and the network API's recall (the menu's Android side). The
-     * vendor's list stays the vendor's: only Lumen's values live here.
-     */
-    static LensMemory.Store store(android.content.Context c) {
-        final android.content.SharedPreferences p = c.getApplicationContext()
-                .getSharedPreferences(STORE, android.content.Context.MODE_PRIVATE);
-        return new LensMemory.Store() {
-            @Override public String get(String key) {
-                return p.getString(key, null);
-            }
-
-            @Override public void put(String key, String value) {
-                if (value == null) p.edit().remove(key).apply();
-                else p.edit().putString(key, value).apply();
-            }
-        };
-    }
-
+    private LensMemoryHost host;
     private LensMemory mem;
     private LinearLayout list;
     private TextView status;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        mem = mem(this);
-        // the model's menu layer names the row and its firmware has the calls (ModelRows.of: LENS_MEMORY)
-        if (!Unit.known() || !MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
-                || !ModelRows.of(Unit.model(), android.os.SystemProperties.get(HashRule.FIRMWARE_PROP, ""))
-                        .contains(FeatureId.ZOOM_MEMORY)
-                || !EyeCover.allows(this, "lens memory") || Mt9681Card.refused(this)) {
+        host = sHost;
+        if (host == null || !host.mayOpen(this)) {                  // null: Android started the page again after the process died
             finish();
             return;
         }
+        mem = host.memory();
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         FrameLayout root = new FrameLayout(this);
         LinearLayout card = new LinearLayout(this);
@@ -160,18 +129,16 @@ public final class LensMemoryActivity extends android.app.Activity {
 
     // ------------------------------------------------------------------ the list
 
-    /** Reads the list and the current position (HAL thread), then draws it with row {@code focus} focused. */
+    /** Reads the list and the current position (the vendor's thread), then draws it with row {@code focus} focused. */
     private void refresh(int focus) {
-        H.post(() -> {
-            List<LensMemory.Entry> l;
-            int cur;
+        host.run(() -> {
+            List<LensMemory.Entry> l = null;
+            int cur = -1;
             try {
                 l = mem.list();
                 cur = mem.current();
             } catch (Exception e) {
-                Log.w(Unit.TAG, "lens memory read: " + e);
-                l = java.util.Collections.emptyList();
-                cur = -1;
+                Log.w(TAG, "read: " + e);
             }
             final List<LensMemory.Entry> got = l;
             final int at = cur;
@@ -179,8 +146,9 @@ public final class LensMemoryActivity extends android.app.Activity {
         });
     }
 
-    private void draw(List<LensMemory.Entry> l, int current, int focus) {
-        if (list == null) return;
+    /** {@code got} null: the vendor has not answered. A save asks it again first. */
+    private void draw(List<LensMemory.Entry> got, int current, int focus) {
+        List<LensMemory.Entry> l = got == null ? Collections.emptyList() : got;
         list.removeAllViews();
         list.addView(row(getString(R.string.lm_save), false, v -> {
             if (LensMemory.full(l)) TvFocus.toast(this, R.string.lm_full, false);   // no name asked for a refused save
@@ -191,7 +159,7 @@ public final class LensMemoryActivity extends android.app.Activity {
             r.setTag(e);
             list.addView(r);
         }
-        status.setText(l.isEmpty() ? getString(R.string.lm_empty) : "");
+        status.setText(got == null ? getString(R.string.lumen_the_projector_is_not_ready) : l.isEmpty() ? getString(R.string.lm_empty) : "");
         status.setVisibility(l.isEmpty() ? View.VISIBLE : View.GONE);
         View f = list.getChildAt(Math.max(0, Math.min(focus, list.getChildCount() - 1)));
         if (f != null) f.requestFocus();
@@ -229,12 +197,12 @@ public final class LensMemoryActivity extends android.app.Activity {
         });
     }
 
-    /** The move to a position (HAL thread) and what the page says after it; the log names what Lumen's copy knew. */
+    /** The move to a position (the vendor's thread) and what the page says after it; the log names what Lumen's copy knew. */
     private int go(LensMemory.Entry e) throws Exception {
         LensMemory.Recall r = mem.recall(e.id);
-        Log.i(Unit.TAG, "lens memory " + e + ": " + r + ", copy " + mem.copyText(e.id));
+        Log.i(TAG, e + ": " + r + ", copy " + mem.copyText(e.id));
         switch (r) {
-            case DONE: return R.string.lm_moving;
+            case DONE: return R.string.lumen_the_lens_is_moving;
             case WITH_AUTOFOCUS: return R.string.lm_with_autofocus;
             default: return R.string.lm_failed;
         }
@@ -245,12 +213,12 @@ public final class LensMemoryActivity extends android.app.Activity {
 
     private void run(LensMemory.Entry e, Call c) {
         final int at = indexOf(e);
-        H.post(() -> {
+        host.run(() -> {
             int text;
             try {
                 text = c.go();
             } catch (Exception ex) {
-                Log.w(Unit.TAG, "lens memory " + e + ": " + ex);
+                Log.w(TAG, e + ": " + ex);
                 text = R.string.lm_failed;
             }
             final int say = text;
@@ -286,12 +254,12 @@ public final class LensMemoryActivity extends android.app.Activity {
 
     private void save(LensMemory.Entry e, String name) {
         final int at = e == null ? Integer.MAX_VALUE : indexOf(e);
-        H.post(() -> {
+        host.run(() -> {
             LensMemory.Save s;
             try {
                 s = e == null ? mem.create(name) : mem.rename(e, name);
             } catch (Exception ex) {
-                Log.w(Unit.TAG, "lens memory save: " + ex);
+                Log.w(TAG, "save: " + ex);
                 s = LensMemory.Save.REFUSED;
             }
             final int text = s == LensMemory.Save.DONE ? R.string.lm_saved : s == LensMemory.Save.EMPTY_NAME
@@ -327,7 +295,6 @@ public final class LensMemoryActivity extends android.app.Activity {
         t.setOnClickListener(click);
         return t;
     }
-
 
     private int dp(int v) {
         return Ui.boxDp(this, v); // laid out in the 960x540 dp box: keeps its pixels at the stock density 240

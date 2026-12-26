@@ -2,7 +2,8 @@
 // Host tests of the projector app on Gradle (docs/TESTING.md): ./gradlew :LumenProjector:check
 //   test             JUnit 5 + Truth: geometry (parts geometry, corners, zoom): the rules of keystone, zoom and motors; CornerSessionTest: the four corners against
 //                    a projector that refuses, loses or changes them; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
-//                    its screen; AcceptedLineTest: the corners that a vendor took; ZoomDialTest, LensSpotTest: the numbers on the ring of
+//                    its screen; LensMemoryTest: the stored positions of the lens; LensRestoreTest: the way back to one without the autofocus of the
+//                    vendor; AcceptedLineTest: the corners that a vendor took; ZoomDialTest, LensSpotTest: the numbers on the ring of
 //                    the zoom, and where the picture stands; LevelAnglesTest: when the level angles are read
 //                    StereoRunTest: 3D from the pick to the end of its video
 //                    AkPatternSpecTest: the unit of the corners that the vendor reports for the auto keystone pattern; AkStepsTest, AkBoardsTest:
@@ -59,6 +60,8 @@ lumen.file(*listOf("aidl-gmpf/src/org/lumen/projector/panel/AidlStock", "aidl-gm
     "mt9681-aidl/src/org/lumen/projector/picture/PictureHal", "mt9681-aidl/src/org/lumen/projector/picture/PictureHolds", "play6-hidl/src/org/lumen/projector/panel/Play6MenuGates",
     "play6-hidl/src/org/lumen/projector/power/LampLevel", "play6-hidl/src/org/lumen/projector/power/LevelLoan").map { "vendors/xgimi/hal/$it.java" }.toTypedArray(),
     "apps/LumenProjector/parts/activity-host/src/org/lumen/projector/ui/LayerSet.java")
+// the plain classes of a part that this model has not
+lumen.file(*listOf("LensMemory", "LensMemoryHal", "LensRecall", "LensSnapshot").map { "apps/LumenProjector/parts/lens-memory/src/org/lumen/projector/geometry/$it.java" }.toTypedArray())
 
 val manifests = lumen.manifests()
 

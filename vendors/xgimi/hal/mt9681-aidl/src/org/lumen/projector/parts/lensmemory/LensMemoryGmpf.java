@@ -4,16 +4,17 @@ package org.lumen.projector.parts.lensmemory;
 import android.os.Parcel;
 import android.os.RemoteException;
 
+import org.lumen.projector.geometry.LensMemoryHal;
 import org.lumen.projector.hal.GmpfCall;
 import org.lumen.projector.parts.zoom.ZoomGmpf;
 
 /**
- * The stock lens memory, only on a gmpf hash whose firmware has the calls (GmpfFirmware.LENS_MEMORY: the X50, TITAN and RS30 Flagship
- * tables, not the RS30 Ultra v1.2.5, the RS30 old line or the MIRA ones); where the row shows is the menu layer's.
+ * The vendor's list of stored lens positions, ProjectorFocusManager 107 to 111 and 121, only on a gmpf hash whose firmware has the calls
+ * (GmpfFirmware.LENS_MEMORY: the X50, TITAN and RS30 Flagship tables, not the RS30 Ultra v1.2.5, the RS30 old line or the MIRA ones); where the row
+ * shows is the menu layer's. 107 to 110 are banned for every other app and allowed here with these arguments
+ * (devices/g0111/research/unbanned_lumenprojector.tsv).
  */
 public final class LensMemoryGmpf extends ZoomGmpf implements LensMemoryHal {
-    // only on a gmpf hash whose firmware has the calls (GmpfFirmware.LENS_MEMORY: the X50, TITAN and RS30 Flagship
-    // tables, not the RS30 Ultra v1.2.5, the RS30 old line or the MIRA ones); where the row shows is the menu layer's
     private static void lensId(String what, int id) {
         if (id < LensMemoryHal.ID_MIN || id > LensMemoryHal.ID_MAX) throw new IllegalArgumentException(what + " id " + id);
     }
