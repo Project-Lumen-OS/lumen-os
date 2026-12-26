@@ -5,8 +5,21 @@
 # See lumen_gapps_addon.sh: the user's own Google services add-on in lumen_gapps_addon<slot>, checked and overlaid.
 # exec at post-fs-data, like lumen_blobs.rc (default mount namespace): before zygote-start, so PackageManager
 # and SystemConfig see the add-on at their first scan. Without the partition: three getprops and a test
-# (sys.lumen.gapps_addon=none). With it: one read-only mount (erofs, else ext4), ~25 metadata-only finds, six overlay mounts:
-# about 60 short processes, roughly 0.2 s. One 2 s budget for the whole run (bad:slow when used up), so at
-# most about 3 s with the mount's own timeout (the PWM watchdog margin is ~7 s).
+# (sys.lumen.gapps_addon=none). With it: one read-only mount (erofs, else ext4), one listing, one comparison and six
+# overlay mounts, 27 short programs in all. No step begins after 4 s (bad:slow), and none lasts longer than 2 s, so init
+# waits 6 s at most (the PWM watchdog margin is ~7 s). sys.lumen.gapps_addon.ms says how long it was.
 on post-fs-data
     exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh
+
+# Behind the start, nobody waits: the default permissions of the Google apps, which Android gives only once for a build,
+# and the Google apps that a start without the add-on leaves behind ("rights" in the script). devices/g0058/image/lumen_gapps.rc
+# has the same service for the Play 6.
+on property:sys.boot_completed=1
+    start lumen_gapps_rights
+
+service lumen_gapps_rights /system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh rights
+    user root
+    group root
+    seclabel u:r:su:s0
+    oneshot
+    disabled

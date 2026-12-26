@@ -27,6 +27,7 @@ short	lumen_bootinfo	-	copies three boot values once
 short	lumen_diag	-	the base boot logger: ends 15 min after the start once healthy, 60 min at most
 short	lumen_escape	-	ends at boot_completed or after 15 min awake (back to stock, or the last step of the model)
 short	lumen_gapps	-	Play 6 one-time step
+short	lumen_gapps_rights	-	after each boot: the missing default permissions of the Google add-on, or the Google apps that cannot run without it (some calls of PackageManager, 40 s at most), then it exits
 command	/system/bin/sh /system/etc/xgimi/lumen_poweroff.sh	-	exec at a real power-off: init waits for it
 command	/system/bin/sh /system/etc/lumen/lumen_ota.sh count	-	exec at post-fs-data: counts the boot try, init waits
 command	/system/bin/sh /system/etc/lumen/lumen_carry.sh load	-	exec at post-fs-data: puts the carried XGIMI picture store in place once (well under 1 MiB) before the vendor opens it, init waits

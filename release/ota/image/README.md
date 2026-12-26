@@ -99,14 +99,16 @@ Google services for good). Each boot run with the partition adds one line to `/m
 `blockdev --setro`, erofs (or ext4, on a projector that a computer once filled) mounted read-only at `/mnt/lumen_gapps_addon` with `context=u:object_r:system_file:s0`
 (MindTheGapps' own installer labels every file system_file; the Z9X runs SELinux permissive anyway), nosuid,
 nodev; `MANIFEST` must name an allow-listed zip and repeat exactly its file lines; every file present with its
-size, nothing else (metadata only: no hashing of ~450 MB while init waits, no unzip at boot); then read-only,
+size, nothing else (metadata only: no hashing of ~450 MB while init waits, no unzip at boot; one `find` lists the
+partition and one `awk` compares); then read-only,
 lower-only overlays: the image's sysconfig layer over `/system/etc/sysconfig` (SetupWraith's wizard and boot
 receiver off, GMS's update screen off, the 4 packages not stopped: the Google entries of the Google edition's
 z9x.xml), the partition's `product`, `system_ext/priv-app`, `system_ext/etc/permissions`, `system/app`,
 `system/etc/permissions` over the same `/system` paths (no `lumen_blobs` target is under any of them). One
 overlay fails: all are unmounted again. Finally `ro.com.google.gmsversion` (MindTheGapps' `gapps.rc` value; the
 add-on leaves that file out because init parses `/product/etc/init` before the mount). Result
-`sys.lumen.gapps_addon` = `ok` | `none` | `skip` | `off` | `bad:<why>`, `sys.lumen.gapps_addon.zip` = the zip's sha256.
+`sys.lumen.gapps_addon` = `ok` | `none` | `skip` | `off` | `bad:<why>`, `sys.lumen.gapps_addon.zip` = the zip's sha256,
+`sys.lumen.gapps_addon.ms` = how long init has waited; a problem report has all of them (`props.txt`).
 The one repair (boot run only, when every mount failed): the install from Lumen OS Live between the rename of the
 add-on's erofs volume name and the fix wrote the 17-byte `lumen_gapps_addon` into the 16-byte
 volume_name, so its last byte (0x6e) sits in feature_incompat and every stock kernel refuses the partition. When the
@@ -118,8 +120,16 @@ write (`conv=fsync`), read-only again, buffers flushed, read back, then the moun
 with it, never again. Anything else is refused without a write; the log line says `repair:refused <why>`,
 `repair:failed <why>` or `repair:done`. The heads it goes by: `release/ota/image/test/gapps_heads` (`GappsAddonTest` repairs
 broken.hex into fixed.hex; the Lumen OS Live writer's own host test holds both to the writer and to the stock kernels).
-Bounded: one 2 s budget for the whole run (`bad:slow` when used up), the ext4 mount 2 s, each tree listing
-1 s: at most about 3 s while init waits (the PWM watchdog margin is ~7 s).
+Bounded: no step begins once 4 s are over (`bad:slow`), and a try to mount or the listing ends after 2 s, so init waits
+6 s at most (the PWM watchdog margin is ~7 s). A slow start is not kept, the next one tries again. The Z9X HB took
+1.9 to 2.15 s with a process for each file, and the limit was 2 s: that is why the listing is one process now.
+Behind the start the service `lumen_gapps_rights` (the same script with `rights`, on the Play 6 too) puts right what is left:
+Android gives the add-on's `default-permissions` only at the first start with a new `ro.build.fingerprint`, so apps that were
+away in that start, or in any later one, are without them; the script gives what nobody has decided, once for each build and
+after each start without the add-on (`/data/lumen/gapps_rights`). In a start without it, Google Play services and the remote
+service of Android TV that are left in /data cannot run without their rights and crash at every start; they are switched off until
+the add-on is back (`/data/lumen/gapps_parked`), and an app that the user switches on again stays on. Result
+`sys.lumen.gapps_addon.rights` = `same` | `given:<n>` | `parked:<n>` | `failed`.
 Any failure: the system starts without Google services. The partition is not in /data (kept by factory
 resets) and is kept by Lumen OS updates because every payload is PARTIAL. The add-on's files are
 byte for byte the Google edition's MindTheGapps members minus the five it already dropped (Katniss,
@@ -128,7 +138,7 @@ helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOver
 
 Gates: the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the files byte for byte with their modes and labels) and
 `./gradlew guardAddOns` for the lists. `./gradlew addOnList -Pdownload=<zip> -Purl=<address>` prints the block of a new download. Its tests:
-`GappsAddonTest` of `./gradlew :ota-image:check`.
+`GappsAddonTest` and `GappsRightsTest` of `./gradlew :ota-image:check`.
 
 ## 3. Properties and broadcasts the projector app may use
 

@@ -2379,6 +2379,160 @@ repair: no done marker
 -  echo "done $cur $bid" 2>/dev/null > "$FIX"
 -
 
+limit: two seconds as before
+-BUDGET=400
++BUDGET=200
+
+limit: longer than the watchdog waits
+-BUDGET=400
++BUDGET=900
+
+limit: not asked before each try to mount
+-    budget mount
+-
+
+limit: not asked before the listing
+-budget check
+-
+
+limit: not asked before the overlays
+-budget overlays
+-
+
+limit: the time is not told
+-setprop sys.lumen.gapps_addon.ms "$ms"
++:
+
+limit: the time not in the log of Android
+-$REP}) ($ms ms)"
++$REP})"
+
+check: half a listing is enough
+-2>/dev/null && echo whole;
++2>/dev/null; echo whole;
+
+check: a link as MANIFEST or none
+-  if (is["MANIFEST"] != "-") bad("manifest", "no MANIFEST")
+-
+
+check: a MANIFEST of any length
+-  if (long["MANIFEST"] + 0 > 16384) bad("manifest", "MANIFEST larger than 16 KiB")
+-
+
+check: two zips
+-  if (zips != 1) bad("manifest", "not exactly one zip= line")
+-
+
+check: any zip
+-  if (!(z in head)) bad("zip", substr(z, 1, 16) "... is not in gapps_allow.txt")
+-
+
+check: the lines of MANIFEST not compared
+-  if (!same) bad("manifest", "file lines differ from gapps_allow.txt")
+-
+
+check: a link for a file
+-    if (is[path] != "-") bad("missing", path)
+-
+
+check: any size
+-    if (long[path] "" != size "") bad("size", path)
+-
+
+check: links and devices beside the files
+-  if (odd != "") bad("entry", odd)
+-
+
+check: more files than listed
+-  if (files != n + 1) bad(
++  if (0) bad(
+
+check: more folders than listed
+-  for (path in dirs) if (!(path in holds) && path != "lost+found") bad("entry", "directories differ from the listed files: " path)
+-
+
+check: no lost+found
+- && path != "lost+found") bad(
++) bad(
+
+rights: not noted that a start had no add-on
+-  if [ -e "$RIGHTS" ]; then rm -f "$RIGHTS"; fi   # PackageManager forgets
++  : # PackageManager forgets
+
+rights: the Play 6 does not note it
+-      rm -f "$RIGHTS"   # the reader
++      : # the reader
+
+rights: asked at every start
+-      elif [ "$was" != "$this" ]; then if give
++      else if give
+
+rights: a failure counts as done
+-  case "$did" in given:*)
++  case "$did" in given:*|failed)
+
+rights: Google of the image asked too
+-  case "$word" in ''|builtin) exit 0 ;; esac
++
+
+rights: a no of the user is overruled
+-/USER_SET|USER_FIXED|POLICY_FIXED|SYSTEM_FIXED/
++/USER_FIXED|POLICY_FIXED|SYSTEM_FIXED/
+
+rights: a no for good is overruled
+-/USER_SET|USER_FIXED|POLICY_FIXED|SYSTEM_FIXED/
++/USER_SET|POLICY_FIXED/
+
+rights: given again
+-if (/granted=true/ || 
++if (
+
+rights: given to an app that does not ask
+-if ((w[i] in asked) && !(w[i] in decided))
++if (!(w[i] in decided))
+
+rights: a remark counts
+-/<!--/ { remark = 1 }
++
+
+rights: no answer is no failure
+-  if (!NR) print "!"
+-
+
+rights: the list of the Play 6 forgotten
+-    "$R"/mnt/lumen_gapps/product/etc/default-permissions/*.xml; do
++    ; do
+
+rights: every app under that name switched off
+-/SingletonComponentRouterProvider/ { found = 1 }
++{ found = 1 }
+
+rights: the remote service goes on crashing
+-for p in com.google.android.gms com.google.android.tv.remote.service; do
++for p in com.google.android.gms; do
+
+rights: switched off against the user
+-      named "$p" && continue
+-
+
+rights: noted before it holds
+-      has "$off" "$p" || { again=1; continue; }
+-
+
+rights: not switched on again
+-  while read -r p; do has "$off" "$p" && pk default-state --user 0 "$p" > /dev/null; done < "$PARKED"
+-
+
+rights: forgotten while it is still off
+-  while read -r p; do has "$off" "$p" && return 1; done < "$PARKED"
+-
+
+rights: told once only
+-  for try in 1 2 3; do
+-    todo=
++  for try in 1; do
++    todo=
+
 repair: no fail marker
 -    echo "fail $cur $bid $why" 2>/dev/null > "$FIX"
 -

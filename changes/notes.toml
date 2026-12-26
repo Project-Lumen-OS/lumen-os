@@ -128,6 +128,25 @@ ru = "HDR10 от приставки по HDMI больше не превраща
 short = ["HDR10 over HDMI stays HDR10.", "HDR10 по HDMI не теряется."]
 
 [[note]]
+id = "google-every-start"
+day = "2026-12-26"
+for = "hb"
+way = "ota"
+from = "google-services-1226.md"
+en = "Google services are there at every start. Their check sometimes took too long, the projector started without them, and Google apps crashed over and over."
+ru = "Сервисы Google теперь работают после каждого запуска. Раньше их проверка иногда не успевала, проектор запускался без них, и приложения Google постоянно падали."
+short = ["Google services at every start.", "Сервисы Google после каждого запуска."]
+
+[[note]]
+id = "google-phone-remote"
+day = "2026-12-26"
+for = "x50 titan rs20 t10 rs30 hb z9x"
+way = "ota"
+from = "google-services-1226.md"
+en = "The remote in the Google TV app on a phone works again if it had stopped: the projector gives Google apps their usual permissions again. What you have refused yourself stays refused."
+ru = "Пульт в приложении Google TV на телефоне снова работает, если перестал: проектор заново выдаёт приложениям Google их обычные разрешения. То, что вы запретили сами, остаётся запрещённым."
+
+[[note]]
 id = "keystone-after-move"
 day = "2026-12-26"
 for = "mira aura t10"
