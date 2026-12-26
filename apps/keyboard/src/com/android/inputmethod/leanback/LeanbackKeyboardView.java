@@ -91,7 +91,7 @@ public class LeanbackKeyboardView extends FrameLayout {
     public static final int KEYCODE_CAPS_LOCK = -6;
     public static final int KEYCODE_VOICE = -7;
     public static final int KEYCODE_DISMISS_MINI_KEYBOARD = -8;
-    // Lumen: the language key of every page (tools/gen_layouts.py)
+    // Lumen: the language key of every page (KeyboardTest)
     public static final int KEYCODE_LANGUAGE = -9;
 
     private int mBaseMiniKbIndex = -1;

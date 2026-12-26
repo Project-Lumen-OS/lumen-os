@@ -1,8 +1,8 @@
 # devices/g0111/hal/codes.tsv: every HAL code the Lumen apps of the X50 Ultra (G0111), X50 Ultra Max (G0100) and RS30
 # Ultra Max (G0155) send (devices/g0100 and devices/g0155 use this table), MT9681:
 # stable AIDL xgimi.hardware.gmpf V1; every row is proven against the X50 and the RS30 stock tables.
-# One row = one named constant. vendors/xgimi/tools/hal/gen_codes.py --write writes the HalCodes class of each app on a java line from
-# the rows naming that app; --check fails when a class differs. The rules of the packages (./gradlew
+# One row = one named constant. ./gradlew generateHalCodes writes the HalCodes class of each app on a java line from
+# the rows naming that app; ./gradlew guardGenerated fails when a class differs. The rules of the packages (./gradlew
 # :image-plan:appRules) hold every call of an app to the code table of each firmware. NAME = interface prefix + "_" + the stock method in capitals (underscores only
 # for reading): if a call does not work, the row of its constant is the place to look. A new call = a new row here.
 #   java<TAB>APP<TAB>PATH[<TAB>public]          the generated class (package from PATH, class name from the file name)

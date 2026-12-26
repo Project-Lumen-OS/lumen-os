@@ -6,7 +6,7 @@ format aidl): `AidlTransport` and the paced call log `HalLog`.
 - An app subclasses `AidlTransport<GmpfCall>` once (its `Gmpf`). Two top-level enums of the app go with it:
   `GmpfIface implements AidlTransport.Service` names the interfaces, `GmpfCall implements AidlTransport.Method` is its
   allow list (= `devices/<c>/research/allowed_<app>.tsv`) and the only type `call()` accepts. Every code in it is a
-  constant of the app's generated `HalCodes` (`vendors/xgimi/tools/hal/gen_codes.py` from `devices/<c>/hal/codes.tsv`, named by the
+  constant of the app's generated `HalCodes` (`./gradlew generateHalCodes` from `devices/<c>/hal/codes.tsv`, named by the
   interface and the stock method, held to the code table of every firmware by the rules of the packages), never a number.
   Every value a setter may carry is fixed in the subclass.
 - Guard: getInterfaceVersion and getInterfaceHash must be the app's before the first call on an interface; a mismatch

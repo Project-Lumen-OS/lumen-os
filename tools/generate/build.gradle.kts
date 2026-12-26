@@ -9,6 +9,9 @@ plugins {
     id("lumen.kotlin")
 }
 
+// The menu of a model has one reader, and it lies with the program that makes the packages.
+tasks.compileKotlin { source(listOf("Json", "ProjectorMenu").map { rootDir.resolve("image-plan/src/main/kotlin/org/lumen/imageplan/$it.kt") }) }
+
 fun ToolTask.generates(vararg said: String) {
     root = rootDir
     program.from(sourceSets.main.get().runtimeClasspath)
@@ -33,5 +36,8 @@ fun subject(task: String, name: String, what: String, vararg files: String) {
     compare.configure { reads.from(fileTree(rootDir) { include(*files) }) }
 }
 
+subject("generateHalCodes", "halCodes", "the classes with the codes of the vendor HALs, and the tables of the firmwares that number the same calls in another way",
+    "devices/*/hal/*", "vendors/xgimi/hal/**", "vendors/xgimi/hal-tables/**", "vendors/xgimi/apps/eyeguard/src/**/HalCodes.java", "devices/_menu/*.json", "vendors/**/*.menu.json")
+subject("generateKeyboard", "keyboard", "the Cyrillic and Arabic pages of Lumen Keyboard", "apps/keyboard/res/xml/lumen_*.xml")
 subject("generateRemotes", "remotes", "the catalog of the remotes and the table of their keys in lumen-remote",
     "vendors/xgimi/remotes/*.tsv", "apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java", "apps/core/lumen-remote/src/org/lumen/remote/keys/KeyTable.java")

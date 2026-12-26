@@ -1,6 +1,6 @@
 # devices/g0058/hal/codes.tsv: every HAL code the Lumen apps of the Play 6 (G0058, MT5889): HIDL xgimi.hardware.gmpf@1.0 IGmpf / IGmpf2 of stock v1.7.116 and android.hidl.base@1.0 IBase send.
-# One row = one named constant. vendors/xgimi/tools/hal/gen_codes.py --write writes the HalCodes class of each app on a java line from
-# the rows naming that app; --check fails when a class differs. The rules of the packages (./gradlew :image-plan:appRules) hold
+# One row = one named constant. ./gradlew generateHalCodes writes the HalCodes class of each app on a java line from
+# the rows naming that app; ./gradlew guardGenerated fails when a class differs. The rules of the packages (./gradlew :image-plan:appRules) hold
 # every row to its stock table (same interface, code and method) and to the list of the calls that nobody may send. NAME = interface prefix + "_" + the stock method in capitals (underscores only
 # for reading): if a call does not work, the row of its constant is the place to look. A new call = a new row here.
 #   java<TAB>APP<TAB>PATH[<TAB>public]          the generated class (package from PATH, class name from the file name)

@@ -651,7 +651,7 @@ public class LeanbackKeyboardContainer {
     }
 
     /**
-     * The pages of a keyboard language (Lumen): its own letter page from tools/gen_layouts.py, the Latin page of
+     * The pages of a keyboard language (Lumen): its own letter page from ./gradlew generateKeyboard, the Latin page of
      * AOSP for the Latin language (picked by the system language as before), the US symbols for the others.
      */
     private void initKeyboards(KeyboardLanguage lang) {

@@ -104,8 +104,6 @@ class PipelinePlugin : Plugin<Project> {
         /** The programs that make files which are committed, with the word that only compares. Each one says how it writes them. The tables about the models are a task of image-plan. */
         private val generated = linkedMapOf(
             "Theme" to listOf("tools/theme/gen_theme.py", "--check"),
-            "HalCodes" to listOf("vendors/xgimi/tools/hal/gen_codes.py", "--check"),
-            "Keyboard" to listOf("apps/keyboard/tools/gen_layouts.py", "check"),
             "Cec" to listOf("tools/devices/cec_defaults.py", "check"),
         )
 
