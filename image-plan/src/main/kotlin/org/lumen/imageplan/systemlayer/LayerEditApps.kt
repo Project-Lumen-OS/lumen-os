@@ -167,9 +167,12 @@ internal object LayerManifest {
     /** The oldest Android that a package is for, out of its [manifest]. Null if it does not say so, which means the first one. */
     fun least(manifest: ByteArray): Int? {
         var found: Int? = null
-        try { parse(manifest) { tag -> if (tag.name == "uses-sdk") found = tag.number(LEAST, "minSdkVersion") } } catch (_: IndexOutOfBoundsException) { layerRefuse("damaged manifest") }
+        read(manifest) { tag -> if (tag.name == "uses-sdk") found = tag.number(LEAST, "minSdkVersion") }
         return found
     }
+
+    /** Every tag of a [manifest] that was taken out of its package already. */
+    fun read(manifest: ByteArray, visit: (Tag) -> Unit) = try { parse(manifest, visit) } catch (_: IndexOutOfBoundsException) { layerRefuse("damaged manifest") }
 
     fun read(apk: Path, visit: (Tag) -> Unit) = try {
         parse(entry(apk), visit)

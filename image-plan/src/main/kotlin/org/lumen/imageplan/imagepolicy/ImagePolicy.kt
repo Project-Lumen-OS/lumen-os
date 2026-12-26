@@ -26,12 +26,12 @@ internal interface PolicyTree {
     fun owner(path: String): String?
 }
 
-/** One thing that a tree may not be. [what] names the place, the rule and its line, the same as release/ota/image_policy.py says it about a finished image. */
+/** One thing that a tree may not be. [what] names the place, the rule and its line, about the tree of a build as about a finished image. */
 internal data class PolicyProblem(val rule: String, val what: String)
 
 /** Everything that is wrong with a tree. [excused] are the lines of exceptions.tsv without which there would be more, and [version] is the one that the tree says. */
 internal class PolicyAnswer(val problems: List<PolicyProblem>, val excused: Set<Int>, private val version: String?) {
-    /** A line for each problem, as both programs write it. */
+    /** A line for each problem. */
     fun lines(model: String): List<String> = problems.map { "${it.rule} $model ${version ?: "-"} ${it.what}" }
 }
 
@@ -59,7 +59,7 @@ private class DeviceFiles(val digests: Map<String, String>, val places: Map<Stri
 
 /**
  * What no image may be, for every recipe alike: the tables in policy/ of the module. Which file an image has, with its owner, mode and label, is said by the plan of a model and its review, and not
- * here. The class knows no recipe and no model. A finished image is asked the same by release/ota/image_policy.py, which reads the tables for itself.
+ * here. The class knows no recipe and no model. The release asks a finished image the same, by its own bytes (FinishedImage.kt).
  */
 internal class ImagePolicy private constructor(private val rules: List<Rule>, private val excuses: List<Excuse>, /** What no package may be called, by the table that says so. */ private val foreign: Map<String, List<Regex>>, private val device: Map<String, DeviceFiles>, /** Every file that the policy was read from, with its SHA-256. */ val sources: Map<String, String>) {
     private val shapes = rules.filter { it.kind in patterns }.associate { it.name to Regex(it.subject) }
@@ -161,6 +161,9 @@ internal class ImagePolicy private constructor(private val rules: List<Rule>, pr
     fun idle(scopes: Collection<PolicyScope>, used: Set<Int>): List<String> = excuses.mapNotNull { row ->
         if (scopes.none(row::holds)) "$EXCEPTIONS line ${row.line}: no model has ${row.scope}" else if (row.line !in used) "$EXCEPTIONS line ${row.line}: no image needs it" else null
     }
+
+    /** What the file with this digest is, if it is one of a manufacturer. Not only an image may have none of them, the repository has none either. */
+    fun device(sha256: String): String? = device.values.firstNotNullOfOrNull { it.digests[sha256] }
 
     /** The lists of digests that the policy knows, by their place in the checkout. */
     fun knows(list: String) = list in sources

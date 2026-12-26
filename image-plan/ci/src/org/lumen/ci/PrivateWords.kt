@@ -17,7 +17,7 @@ private val shapes = linkedMapOf(
     "a private address" to Regex("""(?<![\w.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])|169\.254|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))(?:\.\d{1,3}){2}(?!\w|\.\d)|(?<![\w:])f[cd][0-9a-f]{2}:[0-9a-f:]*:[0-9a-f]+"""),
     "a private host" to Regex("""(?<![\w.-])[A-Za-z0-9-]+\.(?:lan|localdomain|home\.arpa|[a-z0-9-]+\.ts\.net)(?![\w-])|\b(?:ssh|scp|sftp|rsync)\s[^\n]*?[\w.-]+@[\w.-]+"""),
     "an address of a host" to Regex("""://(?!127\.0\.0\.1\b|0\.0\.0\.0\b)(?:\d{1,3}(?:\.\d{1,3}){3}\b|(?!localhost\b)[a-z0-9-]+(?:\.local|\.internal)?(?=[:/]))"""),
-    "a home directory" to Regex("""(?<![\w.])/(?:home|Users)/\w"""),
+    "a home directory" to Regex("""(?<![\w.])/(?:(?:home|Users)/\w|private/tmp/[\w-]+/)"""),
     "a computer that only one person has" to Regex("""\b[Tt]he Mac\b"""),
     "a private key" to Regex("""-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY|MC4CAQ[A]wBQYDK2Vw|BADANBgkqhkiG9w0BAQEFAAS[A-Za-z0-9+/]{16}"""),
     "a secret" to Regex("""\bgh[opsru]_[A-Za-z0-9]{30}|\bgithub_pat_\w{40}|\bglpat-[\w-]{20}|\bAKIA[0-9A-Z]{16}\b|\bAIza[\w-]{35}|\bxox[abprs]-[\w-]{20}|\btskey-[a-z]+-\w{10}|\b\d{8,10}:AA[\w-]{33}""" +
@@ -101,7 +101,7 @@ internal fun privateWordCases(root: Path) {
         "a private address" to listOf("10.1" + ".2.3", "see 192.168" + ".8.1.", "(172.20" + ".0.5)", "100.64" + ".0.4:22", "fd7a:" + "115c:a1e0::1"),
         "a private host" to listOf("builder" + ".lan", "nas.home" + ".arpa", "a.tail1234" + ".ts.net", "ssh" + " -p 22 me@somewhere"),
         "an address of a host" to listOf("http://8.8" + ".4.4/x", "https:/" + "/builder:8080", "http:/" + "/tv.local/"),
-        "a home directory" to listOf("cd /home" + "/me/x", "\"/Users" + "/me\""),
+        "a home directory" to listOf("cd /home" + "/me/x", "\"/Users" + "/me\"", "at /private" + "/tmp/a-1/x"),
         "a computer that only one person has" to listOf("signed on the " + "Mac.", "The " + "Mac signs"),
         "a private key" to listOf(key + "PRIVATE KEY-----", key + "OPENSSH PRIVATE KEY-----", key + "PGP PRIVATE KEY BLOCK-----", "MC4CAQ" + "AwBQYDK2VwBCIE"),
         "a secret" to listOf("ghp" + "_" + "a1".repeat(18), "AKIA" + "ABCDEFGH01234567", "12345678:" + "AA" + "b".repeat(33), "password" + " = \"correct-horse\"", "'api_key'" + ": 'abcdefgh12'"))
