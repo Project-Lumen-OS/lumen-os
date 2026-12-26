@@ -5,7 +5,7 @@
 //            APK check), Entitlement (format 4 access: the signed per-unit token, entitled entries hidden and not
 //            installed without one, no kernel part in an entitled APK), CoreUpdate (Lumen Core through the Store: kind
 //            core, Core first, permissions, the image table
-//            against the tree's Core manifests, the names the image's watchdog shares), the showcase (Shelf, ShelfFocus,
+//            against the tree's Core manifests, a run of the image's watchdog), the showcase (Shelf, ShelfFocus,
 //            Steps, Actions: tabs, cards, the remote's arrows, install steps), the module's look (ArtRowsTest: a build's art
 //            and rows, RowPreview: the row preview's control and pin places, ArtFit: how tall the art is drawn, the
 //            tree's module art against the Store's check)
@@ -25,12 +25,14 @@ val control = lumen.core("lumen-control").resolve("src")
 
 sourceSets.main {
     java {
-        srcDirs(src, api, control)
+        srcDirs(src, api, control, lumen.core("lumen-core").resolve("src"))
         include("org/lumen/store/Catalog.java", "org/lumen/store/CatalogSig.java", "org/lumen/store/Access.java",
             "org/lumen/store/StoreView.java", "org/lumen/store/CoreUpdate.java", "org/lumen/store/Shelf.java",
             "org/lumen/store/ShelfFocus.java", "org/lumen/store/Steps.java", "org/lumen/store/Actions.java",
             "org/lumen/store/RowPreview.java", "org/lumen/store/ArtFit.java", "org/lumen/store/Entitlement.java")
         include("org/lumen/moduleapi/Signers.java", "org/lumen/moduleapi/ModuleRows.java", "org/lumen/control/vcontrol/Json.java")
+        // what Core and the watchdog of the image say to each other
+        include("org/lumen/core/CoreHealth.java")
     }
 }
 
@@ -44,11 +46,9 @@ val manifests = lumen.manifests()
 tasks.test {
     lumen.fileProperty(this, "lumen.manifests", manifests)
     lumen.readsTree(this, "keys/public/lumen-module.x509.pem", "keys/public/FINGERPRINTS.txt",
-        // CoreUpdateTest: the image Core table, and what the watchdog shares
-        "apps/store/core_permissions.tsv",
-        "platform/image/lumen_core_watch.sh", "platform/image/lumen_core_watch.rc",
-        "apps/core/lumen-core/src/org/lumen/core/CoreHealth.java", "platform/image/etc/sysconfig-nogms.xml",
-        "apps/store/AndroidManifest.xml", "apps/store/assets/lumen_store/catalog_url.txt",
+        // CoreUpdateTest: the image Core table, the watchdog of the image and what Android asks of the image
+        "apps/store/core_permissions.tsv", "apps/store/AndroidManifest.xml",
+        "platform/image/lumen_core_watch.sh", "platform/image/lumen_core_watch.rc", "platform/image/etc/sysconfig-nogms.xml",
         // ArtRowsTest: the picture of the app of the Store that is in this tree, against the Store's own check
         "apps/airplay/store/art.png", "apps/airplay/store/art.svg")
 }

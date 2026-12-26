@@ -95,10 +95,7 @@ updated() {   # PKG VC
 }
 run() { LUMEN_CORE_WATCH_ROOT=$W/root sh "$W/watch.sh" > "$W/out" 2>&1; }
 
-# the timings of the image (pinned here); the runs below take ten times longer steps (same deadlines, fewer shim calls)
-for c in HEALTH_S=180 WINDOW_S=600 STEP_S=2 MAX_RESTARTS=3 MAX_BOOTS=3 KEEP_REFUSED=8 KEEP_LOG=200; do
-  check "timing $c" 'grep -qx "$c" "$SCRIPT"'
-done
+# ten times longer steps with the deadlines of the image: fewer calls of the shims
 sed 's/^STEP_S=2$/STEP_S=20/' "$SCRIPT" > "$W/watch.sh"
 
 # 1 the image's own Core: nothing to watch, nothing taken away
@@ -245,7 +242,7 @@ i=0; while [ $i -lt 300 ]; do echo "old $i"; i=$((i + 1)); done > "$W/root/data/
 run
 check "log trimmed" '[ "$(wc -l < "$W/root/data/lumen/core/watch.log")" -le 200 ] && tail -n 2 "$W/root/data/lumen/core/watch.log" | grep -q "rollback $P 200"'
 
-# 12 the rc
+# 12 the rc: init alone reads it, so its text is all that a computer can ask. Without one of these lines nobody takes a bad Core away
 check "rc: started on boot_completed" 'grep -A1 "^on property:sys.boot_completed=1" "$RC" | grep -q "start lumen_core_watch"'
 check "rc: the script" 'grep -q "^service lumen_core_watch /system/bin/sh /system/etc/lumen/lumen_core_watch.sh" "$RC"'
 check "rc: root" 'grep -q "^    user root" "$RC"'

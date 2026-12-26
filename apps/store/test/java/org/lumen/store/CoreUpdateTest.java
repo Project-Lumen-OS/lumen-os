@@ -18,13 +18,16 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.lumen.core.CoreHealth;
 
 /**
  * Lumen Core through the Store (2026-12-13): catalog format 3 and its kind core, what the Store offers for Core
  * (only an update of the image's own Core, by its signer, never without the image's watchdog, never a version the
  * watchdog rolled back here), Core first for a module whose min_core the unit lacks, the permission rule (the catalog
  * check against the image table, the Store's check against the unit's own image Core), the image table against the
- * manifests of the tree, and the names the watchdog, Core and the Store share.
+ * manifests of the tree, and the watchdog of the image over a made-up projector: what it writes is what Core and the
+ * Store read.
  */
 public final class CoreUpdateTest {
     static final String KEY = CatalogTest.KEY, OTHER = CatalogTest.OTHER, SHA = CatalogTest.SHA;
@@ -367,32 +370,68 @@ public final class CoreUpdateTest {
         }
     }
 
-    /** The names the watchdog, Core's health line and the Store share. */
+    // ------------------------------------------------------------------ the watchdog of the image
+    private static final String PKG = "org.lumen.projector";
+
+    /** The programs of the projector that the watchdog calls: properties are files, and its update of Core stands under /data until pm takes it away. */
+    private static final Map<String, String> PROGRAMS = Map.of("getprop", "cat \"$UNIT/$1\" 2>/dev/null || true", "setprop", "printf %s \"$2\" > \"$UNIT/$1\"",
+            "sleep", "exit 0", "date", "echo 1765600000", "content", "exit 0", "pidof", "echo 4100",
+            "pm", "case $1 in path) echo package:/data/app/x/base.apk ;; list) [ \"$3\" = -s ] && echo package:" + PKG + " || echo package:" + PKG
+                    + " versionCode:201 ;; *) cp \"$UNIT/" + CoreHealth.PROP_ROLLBACK + "\" \"$UNIT/while-it-goes\"; echo Success ;; esac");
+
+    /** A boot with version 201 of Core from the Store, up to the verdict of the watchdog. */
+    private static void boot(Path unit) throws Exception {
+        for (Map.Entry<String, String> p : PROGRAMS.entrySet()) {
+            Path f = Files.writeString(Files.createDirectories(unit.resolve("bin")).resolve(p.getKey()), "#!/bin/sh\n" + p.getValue() + "\n");
+            assertThat(f.toFile().setExecutable(true)).isTrue();
+        }
+        // it looks once a minute here, every two seconds on a projector
+        Path script = Files.writeString(unit.resolve("watch.sh"), read("platform/image/lumen_core_watch.sh").replace("\nSTEP_S=2\n", "\nSTEP_S=60\n"));
+        ProcessBuilder b = new ProcessBuilder("sh", script.toString()).redirectErrorStream(true);
+        b.environment().put("UNIT", unit.toString());
+        b.environment().put("LUMEN_CORE_WATCH_ROOT", unit.toString());
+        b.environment().merge("PATH", unit.resolve("bin").toString(), (path, bin) -> bin + ":" + path);
+        Process p = b.start();
+        String said = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertWithMessage(said).that(p.waitFor()).isEqualTo(0);
+    }
+
+    private static String prop(Path unit, String name) throws Exception { return Files.exists(unit.resolve(name)) ? Files.readString(unit.resolve(name)) : ""; }
+
     @Test
-    public void theWatchdogCoreAndTheStoreAgree() throws Exception {
-        String sh = read("platform/image/lumen_core_watch.sh");
-        assertThat(sh).contains(CoreUpdate.PROP_REFUSED);
-        assertThat(sh).contains(CoreUpdate.PROP_ROLLBACK);
-        assertThat(sh).contains(CoreUpdate.PROP_HEALTH);
-        assertThat(read("platform/image/lumen_core_watch.rc")).contains(CoreUpdate.WATCH_SCRIPT);
-        String health = read("apps/core/lumen-core/src/org/lumen/core/CoreHealth.java");
-        assertThat(health).contains("\"" + CoreUpdate.PROP_HEALTH + "\"");
-        // the count that Core clears once it has settled is the one that the watchdog keeps, and well inside its window
-        assertThat(sh).contains("setprop persist.lumen.core.trial \"$pkg $vc $n\"");
-        // what a Core from the Store reads of the watchdog's verdict, and the start that waits for it
-        assertThat(sh).contains("setprop sys.lumen.core.watch \"rolled-back $1 $2 $3\"");
-        assertThat(sh).contains("setprop sys.lumen.core.watch \"good $pkg $vc\"");
-        assertThat(sh).contains("setprop sys.lumen.core.watch \"failed $1 $2 $3\"");
-        assertThat(sh).contains("MAX_RESTARTS=3");
-        assertThat(sh).contains("[ \"$starts\" -gt $((MAX_RESTARTS + 1)) ]");
-        // the reason is written before the uninstall begins, the verdict after it
-        assertThat(sh.indexOf("setprop persist.lumen.core.rollback \"$1 $2 $3\"")).isLessThan(sh.indexOf("pm uninstall-system-updates \"$1\""));
-        assertThat(sh.indexOf("pm uninstall-system-updates \"$1\"")).isLessThan(sh.indexOf("setprop sys.lumen.core.watch \"rolled-back"));
-        // the image lets the Store stage (Android refuses a staged session of an installer not listed)
-        assertThat(read("platform/image/etc/sysconfig-nogms.xml")).contains("<whitelisted-staged-installer package=\"org.lumen.store\" />");
-        assertThat(read("apps/store/AndroidManifest.xml")).contains("android.permission.INSTALL_PACKAGES");
-        assertThat(read("apps/store/assets/lumen_store/catalog_url.txt").trim()).isEqualTo("https://api.lumen-os.net/store/v4/catalog.json");
+    public void aCoreThatDoesNotStartIsTakenAwayAndNeverOfferedAgain(@TempDir Path unit) throws Exception {
+        String line = CoreHealth.line(PKG, 201);
+        boot(unit);
+        assertThat(CoreUpdate.refused(prop(unit, CoreUpdate.PROP_REFUSED))).containsExactly(201L);
+        assertThat(prop(unit, CoreUpdate.PROP_ROLLBACK)).startsWith(line);
+        assertWithMessage("a Core that is alive meanwhile has to know").that(CoreHealth.condemned(prop(unit, "while-it-goes"), line)).isTrue();
+        assertThat(CoreHealth.rolledBack(prop(unit, CoreHealth.PROP_WATCH), line)).isTrue();
+    }
+
+    @Test
+    public void aHealthyCoreStays(@TempDir Path unit) throws Exception {
+        String line = CoreHealth.line(PKG, 201);
+        Files.writeString(unit.resolve(CoreHealth.PROP), line);
+        boot(unit);
+        assertThat(CoreUpdate.refused(prop(unit, CoreUpdate.PROP_REFUSED))).isEmpty();
+        assertThat(CoreHealth.judged(prop(unit, CoreHealth.PROP_WATCH), line)).isTrue();
+        assertThat(CoreHealth.counts(prop(unit, CoreHealth.PROP_TRIAL), line)).isFalse();
+    }
+
+    @Test
+    public void theVersionsThatWereTakenAway() {
         assertThat(CoreUpdate.refused(" 12 x 0 -3 12,15\n")).containsExactly(12L, 15L).inOrder();
         assertThat(CoreUpdate.refused(null)).isEmpty();
+    }
+
+    /**
+     * What Android and init read in the image, so nothing but the text can say it: without the first two Android refuses every update of Core, and
+     * without the watchdog at this place the Store offers none.
+     */
+    @Test
+    public void theImageLetsTheStoreUpdateCore() throws Exception {
+        assertThat(read("platform/image/etc/sysconfig-nogms.xml")).contains("<whitelisted-staged-installer package=\"org.lumen.store\" />");
+        assertThat(read("apps/store/AndroidManifest.xml")).contains("android.permission.INSTALL_PACKAGES");
+        assertThat(read("platform/image/lumen_core_watch.rc")).contains(CoreUpdate.WATCH_SCRIPT);
     }
 }

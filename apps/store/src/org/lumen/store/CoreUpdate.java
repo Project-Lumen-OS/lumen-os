@@ -34,8 +34,6 @@ public final class CoreUpdate {
     public static final String PROP_REFUSED = "persist.lumen.core.refused";
     /** The last rollback: "PACKAGE VERSION_CODE REASON". */
     public static final String PROP_ROLLBACK = "persist.lumen.core.rollback";
-    /** Core's health after its start: "PACKAGE VERSION_CODE" (LumenCore.start, read by the watchdog). */
-    public static final String PROP_HEALTH = "sys.lumen.core.health";
     /** The watchdog script of the image: without it no Core update is offered (nothing would roll it back). */
     public static final String WATCH_SCRIPT = "/system/etc/lumen/lumen_core_watch.sh";
 
