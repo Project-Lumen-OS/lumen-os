@@ -14,7 +14,7 @@ HdmiRxInfo	hdmiVic	381	11	changed conditional boundary	VS byte 5 == 0 cannot mak
 HdmiRxInfo	hdmiVic	381	15	changed conditional boundary	VS byte 6 == 0 cannot make OUI 000C03 (middle byte 0C): false either way
 HdmiRxInfo	hdmiVic	381	23	changed conditional boundary	VS byte 8 == 0 is HDMI_Video_Format 0, not the extended resolution format 1: false either way
 InfoFrames	drmFields	98	14	changed conditional boundary	PB1 == 7 already fails (PB1 & 7) > EOTF_MAX (7 > 3)
-OkHold	shown	64	35	replaced return value with null for org/lumen/signal/OkHold::shown	unreachable: every visible PanelMode other than DETAIL is a card (POPUP, COMPACT)
+OkHold	shown	63	35	replaced return value with null for org/lumen/signal/OkHold::shown	unreachable: every visible PanelMode other than DETAIL is a card (POPUP, COMPACT)
 SignalFormat	aspectOf	47	4	changed conditional boundary	w == 0 gives r == 0 (or NaN rounded to 0 when h == 0 too): no RATIOS row, null either way
 SignalFormat	aspectOf	47	6	changed conditional boundary	h == 0 gives w * 1000.0 / 0 == +Infinity, Math.round to Long.MAX_VALUE, cast to int -1: no RATIOS row, null either way
 SignalFormat	hdrKey	74	39	changed conditional boundary	type 0 is the HDR_SDR case above and never reaches default
