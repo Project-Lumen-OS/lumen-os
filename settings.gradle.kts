@@ -2,7 +2,7 @@
 // The build of Lumen OS. `./gradlew tasks --group lumen` shows its commands.
 //
 //   image-plan   packages, layers, bases and images: the registry of all models and every step from the sources to an image
-//   build-logic  the plugins of this root build: the host tests of the modules, the script suites, the guards of the tree
+//   build-logic  the plugins of this root build: the host tests of the modules, the guards of the tree
 //
 // A module joins the host tests by having test/build.gradle.kts (apps/core/<module>/test, apps/<app>/test,
 // vendors/<vendor>/modules/<module>/test, vendors/<vendor>/hal/<adapter>/test, vendors/<vendor>/apps/<app>/test). The project is named after the folder of the

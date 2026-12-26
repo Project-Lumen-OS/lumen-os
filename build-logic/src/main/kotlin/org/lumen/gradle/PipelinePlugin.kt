@@ -19,7 +19,7 @@ class PipelinePlugin : Plugin<Project> {
         // the tree guards: every check that reads the tree, not classes, and runs without private inputs
         val allGuards = p.tasks.register("guards") {
             group = "verification"
-            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, what may be public and its licences, the table of the suites, the places of the scripts, " +
+            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, what may be public and its licences, the places of the scripts, " +
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
             // A copy of a part of the tree for the test of one module has none of these projects.
             if (p.findProject(":generate") != null) dependsOn(
@@ -52,8 +52,7 @@ class PipelinePlugin : Plugin<Project> {
                 ":image-plan:modelRules")
         }
         AppReports.register(p, out)
-        HostSuites.register(p, out)
-        allGuards.configure { if (p.tasks.findByName("guardSuites") != null) dependsOn("guardSuites") }
+        Computer.register(p)
         // `check` and `checkAll` of image-plan have the same names, and Gradle runs a name in every project that has it.
         p.tasks.named("check").configure {
             group = GROUP
@@ -62,9 +61,8 @@ class PipelinePlugin : Plugin<Project> {
         }
         p.tasks.register("checkAll") {
             group = GROUP
-            description = "Everything that this computer can check: check, mutation tests of the modules, planted faults of the scripts, and every script suite. What it lacks is named."
+            description = "Everything that this computer can check: check, mutation tests of the modules, and planted faults of the scripts."
             dependsOn("check", "hostTests")
-            if (p.tasks.findByName("hostSuites") != null) dependsOn("hostSuites", "simulations")
             if (p.findProject(":shell-testkit") != null) dependsOn(":shell-testkit:plantedFaults")
         }
         // every module's check joins it (HostTestPlugin, KotlinCliPlugin)

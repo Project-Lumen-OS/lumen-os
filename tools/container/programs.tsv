@@ -1,8 +1,8 @@
 # The programs and libraries of the computer that the build starts, for ./gradlew doctor and for the Dockerfile beside this
 # file, which installs exactly these versions of Ubuntu 26.04. Where a SHA-256 stands, the file decides bytes of an image: a
 # checking build takes another one, a release does not.
-# use: image, inputs (fetchInputs), sdk (./gradlew sdk), check (./gradlew check), airplay (only LumenAirPlay of the Store), tests (./gradlew
-# hostSuites, docs/TESTING.md), release (docs/RELEASE.md), base (only a base of your own). More than one have commas between them. What is for release or base alone is not in the container.
+# use: image, inputs (fetchInputs), sdk (./gradlew sdk), check (./gradlew check), airplay (only LumenAirPlay of the Store), tests (those of
+# the scripts of a projector and of our C programs, docs/TESTING.md), release (docs/RELEASE.md), base (only a base of your own). More than one have commas between them. What is for release or base alone is not in the container.
 path	package	version	sha256	use	purpose
 /usr/bin/mkfs.erofs	erofs-utils	1.9.1-1	d770f4cf4d3579da63584972ee1ad6b8da0c008947874dc469ebb1ef6648867d	image	packs an image
 /usr/bin/fsck.erofs	erofs-utils	1.9.1-1	8bc2596495e8d832cd94008aed4b301b1ec3fe512e430b39e608d5122a609d20	image	checks a packed image

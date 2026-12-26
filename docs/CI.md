@@ -2,7 +2,7 @@
 
 | workflow | who starts it | where | what it does |
 |---|---|---|---|
-| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests with their mutants, every package of every app, the tests that are scripts, and the simulations of installations and updates |
+| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests with their mutants, every package of every app |
 | [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, one job for each image, report |
 | [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each stage on the computer of the project that publishes | take, release, ota, live-catalogue, each behind an approval of the owner. **Not connected yet**: the form of the private repository names no commit, and no computer has the token that publishes |
 | [stage](../.github/workflows/stage.yml) | only a call from the private repository of the project | the computers of the project | one stage of a release, after it has asked GitHub about the approval itself |
@@ -26,7 +26,7 @@ Every row of `check` runs for every pull request, and Gradle decides what there 
 
 An Android base is never built there, and no image. The guards and a few checks look at the whole tree or at the computer itself and keep no answer. They take some seconds each.
 
-For this a task must not read what it has not declared. The tests that are scripts and the suites of image-plan get a copy with the declared files alone, so a file that nobody has declared is not there ([TESTING.md](TESTING.md#tests-that-are-scripts)).
+For this a task must not read what it has not declared. The suites of image-plan get a copy with the declared files alone, so a file that nobody has declared is not there. The build script of a module names every file that its tests open.
 
 **`main` believes no kept answer.** It restores no results of tasks, and its Gradle gets `--rerun-tasks`. So whatever is pushed to `main` is asked everything, also when the next push comes while its run is still going, and an answer that was kept by mistake is seen there at the latest. Only `main` writes the caches. `ciContracts` holds the workflow to all of this. The images of a beta or a stable are only made of a commit whose `check` on `main` has ended well.
 

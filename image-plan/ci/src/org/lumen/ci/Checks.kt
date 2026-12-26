@@ -80,9 +80,9 @@ private fun checkWorkflow(text: String) {
 }
 
 private val WANTED = listOf("tree", "images", "host-tests")
-/** What each row asks. The halves of the mutants are the whole, and a suite that does not run is an error. */
-private val ASKED = mapOf("tree" to "guards", "images" to ":image-plan:ciFast", "modules" to "--continue -PsuitesComplete=true moduleTests", "mutants-1" to "--continue -Pshard=1/2 mutants", "mutants-2" to "--continue -Pshard=2/2 mutants",
-    "apps" to "--continue fetchInputs -Pinputs=framework-headers apps", "suites" to "--continue -PsuitesComplete=true hostSuites", "simulations" to "--continue -PsuitesComplete=true simulations")
+/** What each row asks. The halves of the mutants are the whole, and a test that does not run is an error. */
+private val ASKED = mapOf("tree" to "guards", "images" to ":image-plan:ciFast", "modules" to "--continue -PtestsComplete=true moduleTests", "mutants-1" to "--continue -Pshard=1/2 mutants", "mutants-2" to "--continue -Pshard=2/2 mutants",
+    "apps" to "--continue fetchInputs -Pinputs=framework-headers apps")
 
 /** Every action of every workflow by its full commit, because a tag can be moved. */
 private fun pinnedActions(place: Path) {

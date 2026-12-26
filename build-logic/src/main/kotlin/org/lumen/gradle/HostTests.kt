@@ -30,7 +30,7 @@ import org.gradle.process.CommandLineArgumentProvider
  *    under test are picked from the module's src/ (and the shared modules it compiles with) by the module's build script;
  *  - JUnit 5 (Jupiter) + Truth, no other assertion library;
  *  - outputs in the folder of the module below [outputs], never in a source folder;
- *  - a failed test prints one `FAIL Class.method: message` line, which the script suites look for ([RunSuite]).
+ *  - a failed test prints one `FAIL Class.method: message` line ([FailLines]).
  */
 class HostTestPlugin : Plugin<Project> {
     override fun apply(p: Project) {

@@ -140,7 +140,7 @@ abstract class DoctorTask : StoreTask() {
         logger.quiet(findings.joinToString("\n"))
         logger.quiet("\nOnly for LumenAirPlay of the Store, ./gradlew app -Papp=LumenAirPlay (docs/BUILD.md):")
         logger.quiet((Doctor.airPlay(parts, AndroidSdk.ndkPlace(ndk.orNull, System::getenv, File(sdk.get(), parts.ndk.home)), root.get()) + ask { AIRPLAY in it }).joinToString("\n"))
-        logger.quiet("\nOnly for the tests that are scripts, ./gradlew hostSuites (docs/TESTING.md):")
+        logger.quiet("\nOnly for the tests of the scripts of a projector and of our C programs (docs/TESTING.md):")
         logger.quiet(ask { TESTS in it }.joinToString("\n"))
         logger.quiet("\nOnly for a release, ./gradlew tasks --group release (docs/RELEASE.md):")
         logger.quiet(published.joinToString("\n"))

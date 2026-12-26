@@ -25,5 +25,6 @@ tasks.test {
         "apps/third_party/UxPlay/lib", "apps/third_party/libplist/include")
     val submodules = providers.exec { commandLine("git", "-C", rootDir.path, "ls-tree", "HEAD", "apps/third_party/") }.standardOutput.asText
     inputs.property("submodules", submodules)
+    inputs.property("computer", rootProject.extra["computer"]).optional(true) // the compilers of NativeServerTest
     jvmArgumentProviders.add { listOf("-Dairplay.submodules=${submodules.get()}") }
 }

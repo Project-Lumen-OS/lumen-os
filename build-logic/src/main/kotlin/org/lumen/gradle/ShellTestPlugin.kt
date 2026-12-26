@@ -36,7 +36,7 @@ class ShellTestPlugin : Plugin<Project> {
         }
         val workers = p.gradle.startParameter.maxWorkerCount
         val room = HostRoom.of(p)
-        val shell = Needs.program("mksh", System.getenv("PATH").orEmpty())?.path
+        val shell = Computer.program("mksh")?.path
         p.tasks.withType(Test::class.java).configureEach {
             jvmArgumentProviders.add(tree)
             // The tests wait for the programs that they start, so some of them run beside each other.
@@ -48,7 +48,7 @@ class ShellTestPlugin : Plugin<Project> {
             inputs.property("shell", shell).optional(true)
             doFirst { println("the scripts run with ${shell ?: "sh, because this computer has no mksh, the shell of Android"}") }
             @Suppress("UNCHECKED_CAST") inputs.property("computer", p.rootProject.extensions.extraProperties["computer"] as Provider<String>).optional(true)
-            systemProperty("lumen.complete", p.providers.gradleProperty("suitesComplete").getOrElse("false"))
+            systemProperty("lumen.complete", p.providers.gradleProperty("testsComplete").getOrElse("false"))
             environment("LANG", "C.UTF-8")
             usesService(room)
         }

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 class DocumentsTest {
     private val tree = mapOf(
         "apps/home/README.md" to "", "apps/home/src/Home.java" to "", "apps/home/tools/icons.py" to "", "apps/clock/build.gradle.kts" to "tasks.register(\"clockFaces\")\n",
-        "devices/g1/model.toml" to "", "devices/g2/model.toml" to "", "devices/g2/menu.json" to "", "patches/hdmi/0002-standby.patch" to "", "tools/suites.tsv" to "# name\tkind\nforks\ttest\t-\tx\n",
+        "devices/g1/model.toml" to "", "devices/g2/model.toml" to "", "devices/g2/menu.json" to "", "patches/hdmi/0002-standby.patch" to "", "tools/models.tsv" to "",
         "build-logic/src/main/kotlin/Guards.kt" to "register(\"guards\")\n",
     )
 
@@ -52,11 +52,11 @@ class DocumentsTest {
 
     @Test
     fun aTaskIsThere() {
-        good("`./gradlew guards clockFaces -Papp=x --info`, `./gradlew :clock:check`, `./gradlew suite-forks`, `./gradlew suite-<name>` and `./gradlew suite-NAME`")
+        good("`./gradlew guards clockFaces -Papp=x --info`, `./gradlew :clock:check`, `./gradlew clock-<name>` and `./gradlew clock-NAME`")
         good("Then ./gradlew guards asks for it.")
         good("`./gradlew guards -Pfrom=<a folder of yours>`")
         bad("  ./gradlew guards gone", "task gone")
-        for ((text, task) in listOf("`./gradlew guards gone`" to "gone", "`./gradlew :radio:check`" to ":radio:check", "`./gradlew suite-gone`" to "suite-gone")) bad(text, "task $task")
+        for ((text, task) in listOf("`./gradlew guards gone`" to "gone", "`./gradlew :radio:check`" to ":radio:check")) bad(text, "task $task")
     }
 
     @Test

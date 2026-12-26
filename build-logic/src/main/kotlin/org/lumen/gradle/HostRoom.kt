@@ -9,17 +9,17 @@ import org.gradle.api.services.BuildServiceParameters
 
 /**
  * How many tasks may start programs of their own at a time. Gradle counts such a task as one worker, whatever it starts:
- * a script that runs javac, d8 or another Gradle, or a mutation test with its own test processes. Without a limit
+ * the tests of a script that start some hundred programs, or a mutation test with its own test processes. Without a limit
  * they take several times the computer.
  */
 abstract class HostRoom : BuildService<BuildServiceParameters.None> {
     companion object {
-        private const val SUITE_BYTES = 2L shl 30
+        private const val TEST_BYTES = 2L shl 30
 
         /** A place takes two workers and 2 GiB of memory. */
-        fun places(workers: Int, memory: Long): Int = minOf(workers / 2, (memory / SUITE_BYTES).toInt()).coerceAtLeast(1)
+        fun places(workers: Int, memory: Long): Int = minOf(workers / 2, (memory / TEST_BYTES).toInt()).coerceAtLeast(1)
 
-        /** For the suites of tools/suites.tsv. */
+        /** For the tests that start programs ([ShellTestPlugin]). */
         fun of(p: Project): Provider<HostRoom> = p.gradle.sharedServices.registerIfAbsent("lumenHostRoom", HostRoom::class.java) {
             val memory = (ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean).totalMemorySize
             maxParallelUsages.set(places(p.gradle.startParameter.maxWorkerCount, memory))

@@ -32,7 +32,7 @@ jobs:
             tasks: :image-plan:ciFast
           # The JUnit and Robolectric tests of the modules, and those of the scripts and C programs of a projector.
           - job: modules
-            tasks: --continue -PsuitesComplete=true moduleTests
+            tasks: --continue -PtestsComplete=true moduleTests
             programs: image tests
             reports: build/gradle/*/reports/tests
           # Whether these tests see broken code (PIT), each half of the modules on a machine of its own.
@@ -45,16 +45,6 @@ jobs:
           # Every package of every app that goes into an image. The Android SDK is that of the runner, whose licence GitHub has accepted. The build compares its files with android-tools.lock.
           - job: apps
             tasks: --continue fetchInputs -Pinputs=framework-headers apps
-          # The tests that are scripts: those of the updater, the installer, the tools of a release and more. One that does not run here is an error, unless it wants something that nobody gives out.
-          - job: suites
-            tasks: --continue -PsuitesComplete=true hostSuites
-            programs: image sdk tests
-            reports: build/gradle/suites/log
-          # Whole installations and updates on made-up partitions: the boot gate, the installer of Lumen OS Live, the update packages.
-          - job: simulations
-            tasks: --continue -PsuitesComplete=true simulations
-            programs: image sdk tests
-            reports: build/gradle/suites/log
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

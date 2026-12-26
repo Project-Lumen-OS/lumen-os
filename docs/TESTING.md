@@ -1,17 +1,16 @@
 # Tests
 
-Everything here runs on a computer, without a projector and, but for the suites of the kind `hand`, without an emulator.
+Everything here runs on a computer, without a projector and without an emulator.
 
 | command | what it runs |
 |---|---|
 | `./gradlew check` | the guards of the tree, the JUnit and Robolectric tests of the modules, and the fast checks of [image-plan](../image-plan/README.md). It needs JDK 21, Python 3, Git and, for the first run, the network |
-| `./gradlew hostSuites` | the tests that are scripts, but for the long ones |
-| `./gradlew checkAll` | all of it, with the mutation tests, the long suites and the checks of image-plan that need inputs |
+| `./gradlew checkAll` | all of it, with the mutation tests, the planted faults of the scripts and the checks of image-plan that need inputs |
 
-On 12 cores `check` takes up to ten minutes the first time, `hostSuites` four, `simulations` five, `mutants` twenty. After that each of them does again only what a change touches:
-half a minute for a word in a document, a few minutes for a class that many apps have. The mutation tests of the scripts take hours.
+On 12 cores `check` takes up to ten minutes the first time, `mutants` twenty, and `plantedFaults` longer. After that each of them does again only what a change touches:
+half a minute for a word in a document, a few minutes for a class that many apps have.
 
-What this computer lacks for a test is named at the end with the way to get it, and that test is left out. The container has
+What this computer lacks for a test is named in a line that begins with `SKIP`, and that test is left out. The container has
 everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, never into a source folder.
 
 ## What the tests are for
@@ -125,30 +124,6 @@ ends. The scripts run with `mksh`, the shell of Android, if this computer has it
 
 `tools/shell-testkit/faults.txt` has the planted faults, each with the text that goes and the one that comes in its place. A rule that must not get lost has its fault there.
 
-## Tests that are scripts
-
-`tools/suites.tsv` has one row for each of them: its name, its kind, what it needs, what it reads, and the command. Each is a task:
-
-```sh
-./gradlew simulations                  # whole installations and updates on made-up partitions
-```
-
-A suite runs with a temporary folder and an empty home of its own. They are below `TMPDIR` or `/tmp`,
-and the simulations write some GB there. Its whole answer is in
-`build/gradle/suites/log/<name>.log`. Exit 0 is good, anything else is an error. Suites start compilers and builds of their own, so only half as many run at a time as Gradle has workers.
-`--max-workers=4` makes it fewer.
-
-**A suite sees only the files of its row**: the folder of its script, or the one above its `test` folder, and what the column `reads` names. They are laid down
-in a copy of the tree, where it may write as it likes. So `No such file` in the answer of a new suite means that its row lacks a word. In return a good answer is kept until one of
-these files changes, or a program of the computer, or the plugin that runs the suites. `./gradlew suite-<name> --rerun` asks again. The column `needs` names everything else: a program, a module of Python, the network,
-and with `tool:kt` a program that this build makes. An answer about a private file or about Git is never kept.
-
-Suites of the kind `hand` are started by somebody who has what they want: an emulator, the files of a projector, a server. They run in the checkout, and exit 77 means that something is missing.
-
-A test script that nothing starts is refused by `./gradlew guards`. It needs its row, or a script with a row or a module that starts it.
-
-A new test for plain Java or Kotlin is a JUnit test of a module.
-
 ## Scripts
 
 Lumen OS is built, checked and released with Gradle and Kotlin. A script is only where nothing else can be: what runs on the projector (the folders `image`), what runs before Gradle does (`image-plan/ci`, `tools/container`), and what calls
@@ -201,7 +176,6 @@ Gradle. Every file is checked against `gradle/verification-metadata.xml`, and th
 ## On GitHub
 
 [check.yml](../.github/workflows/check.yml) asks every pull request and every commit of `main` for the guards of the tree, the
-checks of image-plan that need no input, `moduleTests`, `mutants`, `apps`, `hostSuites` and `simulations`, on runners of GitHub. A pull request runs only what its change touches
+checks of image-plan that need no input, `moduleTests`, `mutants` and `apps`, on runners of GitHub. A pull request runs only what its change touches
 ([CI.md](CI.md#what-a-pull-request-runs)).
-There a suite that does not run is an error (`-PsuitesComplete=true`), unless it needs something that nobody gives out. The reports of
-the tests and the answers of the suites are attached to the run.
+There a test that lacks a program of the computer is an error (`-PtestsComplete=true`). The reports of the tests are attached to the run.

@@ -71,20 +71,22 @@ fun tmpDirArgs(): List<String> = System.getenv("TMPDIR")?.takeIf { it.isNotEmpty
     ?.let { listOf("-Djava.io.tmpdir=$it") } ?: emptyList()
 
 /**
- * The report lines of the tests, which the script suites read as well (the runner of the suites takes a suite's last line, the
- * mutators the FAIL lines): `FAIL Class.method: message` per failed test, then one line per test task,
+ * The report lines of the tests: `FAIL Class.method: message` per failed test, `SKIP 3 tests: message` for those that this computer lacks something for, then one line per test task,
  * `ok   :module:test 52 tests` or `FAIL :module:test 1 of 52 tests failed`.
  * A class that was started and ran no test at all is an error: JUnit calls it a good one, and nothing else would say it.
  * So is a JVM that has ended before its tests (`Hangs` of lumen-testkit): Gradle calls the test that it was in a skipped one.
  */
 class FailLines(private val task: String) : TestListener, Serializable {
     private val empty = mutableListOf<String>()
+    /** The tests that did not run, by the reason that they give. */
+    private val skipped = sortedMapOf<String, Int>()
 
     override fun beforeSuite(suite: TestDescriptor) {}
 
     override fun afterSuite(suite: TestDescriptor, r: TestResult) {
         if (suite.parent != null) return
         if (empty.isNotEmpty()) throw GradleException("FAIL $task no test ran in ${empty.joinToString(", ")}")
+        for ((why, tests) in skipped) println("SKIP $tests ${if (tests == 1) "test" else "tests"}: $why")
         val n = r.testCount
         val bad = r.failedTestCount
         println(when {
@@ -99,6 +101,7 @@ class FailLines(private val task: String) : TestListener, Serializable {
     override fun afterTest(test: TestDescriptor, r: TestResult) {
         // no test of a class: the class itself, as a leaf. A test with parameters stands under its class with a group between them.
         if (generateSequence(test.parent) { it.parent }.none { it.className != null }) empty += test.name
+        r.assumptionFailure?.details?.message?.let { skipped.merge(it.removePrefix("Assumption failed: ").substringBefore('\n'), 1, Int::plus) }
         if (r.resultType != TestResult.ResultType.FAILURE) return
         val e = r.exception
         val why = if (e == null) "" else e.message.toString().split("\n", limit = 2)[0]

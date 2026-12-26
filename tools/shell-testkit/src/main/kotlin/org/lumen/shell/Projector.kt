@@ -250,7 +250,7 @@ class Projector(shell: String = "sh") : AutoCloseable {
         /** A shell as on the projector, mksh, if this computer has one. Else [other]. */
         fun found(other: String): String = if (program("mksh") != null) "mksh" else other
 
-        /** A test that wants these programs of this computer does not run without them. Where every test has to run (-PsuitesComplete=true) that is an error. */
+        /** A test that wants these programs of this computer does not run without them. Where every test has to run (-PtestsComplete=true) that is an error. */
         fun needs(vararg names: String) = names.filter { program(it) == null }.let { missing ->
             check(missing.isEmpty() || !java.lang.Boolean.getBoolean("lumen.complete")) { "this computer has no $missing" }
             org.junit.jupiter.api.Assumptions.assumeTrue(missing.isEmpty(), "this computer has no $missing")

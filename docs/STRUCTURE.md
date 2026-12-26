@@ -13,7 +13,7 @@
 | `build-logic/` | the plugins of the root build: tests, guards of the tree, files from outside |
 | `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |
 | `keys/public/` | public certificates. There is no private key here but the test key that Android itself publishes |
-| `tools/` | generators and checks. `tools/models` reads what a model is, for all of them. `tools/container` is the environment of the build, `tools/suites.tsv` the list of all tests that are scripts |
+| `tools/` | generators and checks. `tools/models` reads what a model is, for all of them. `tools/container` is the environment of the build, `tools/shell-testkit` the made-up projector for the tests of its scripts |
 | `docs/` | these guides, and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |
 
 The server that counts the projectors and takes their problem reports is not here, because it belongs to no projector and no build. What the apps say to it is described beside them:

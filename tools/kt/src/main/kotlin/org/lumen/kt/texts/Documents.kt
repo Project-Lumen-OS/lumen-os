@@ -22,8 +22,7 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
     /** A file as a program names it: with its ending, whole, and maybe behind the variable that holds the checkout. */
     private val called = Regex("(?<![\\w./<>{}$*@+:=~%-])(?:\\$\\{?(?:G|GSI|REPO|ROOT|TREE)\\}?/|\\./)?((?:${tops.joinToString("|") { Regex.escape(it) }})/[\\w./+-]+\\.(?:conf|jar|java|json|kt|kts|md|ps1|py|rc|sh|toml|tsv|txt|xml))(?![\\w/<>{}$*%+-])")
     private val tasks: Set<String> by lazy {
-        files.filter { builds.matches(it) }.flatMap { file -> quoted.findAll(read(file)).map { it.groupValues[1] } }.toSet() + OWN +
-            (if (SUITES in files) read(SUITES).lines().filter { it.isNotEmpty() && it[0] != '#' }.map { "suite-" + it.substringBefore('\t') } else emptyList())
+        files.filter { builds.matches(it) }.flatMap { file -> quoted.findAll(read(file)).map { it.groupValues[1] } }.toSet() + OWN
     }
 
     fun faults(): List<String> {
@@ -87,7 +86,6 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
 
     companion object {
         private const val RECORD = "A record of "
-        private const val SUITES = "tools/suites.tsv"
         /** Tasks that Gradle and its plugins bring along. */
         private val OWN = setOf("assemble", "build", "check", "clean", "dependencies", "help", "installDist", "jar", "projects", "tasks", "test")
         private val apart = Regex("(^|/)(CHANGELOG[^/]*$|changes/|research/|LICENSES/|tests?/|fixtures/|\\w*Tests?/|contracts/)")
