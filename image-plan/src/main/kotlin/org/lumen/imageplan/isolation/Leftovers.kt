@@ -8,7 +8,7 @@ import org.lumen.imageplan.appsource.ModuleResources
  * The texts and pictures that no app names, which is what a screen leaves behind when it goes. A text that one app of several with the same folder needs is none of them: it is named somewhere.
  *
  * A name counts where the app uses it: `R.string.x` in a class, `@string/x` in a resource or a manifest, any word in a table of the assets, and `"x"` in a class of any app, for one app can ask
- * for a text of another one. A text in quotes that ends with `_` names all that begin so, and one that begins with `_` all that end so.
+ * for a text of another one. `"@x"` is the same: a note of the menu names a text so that stands in its title or in another text. A text in quotes that ends with `_` names all that begin so, and one that begins with `_` all that end so.
  */
 internal class Leftovers(packages: List<AppTree>) : Side {
     /** What a file names: resources with their type, and words that could be the name of one. */
@@ -54,7 +54,7 @@ internal class Leftovers(packages: List<AppTree>) : Side {
         val readable = setOf("java", "xml", "json", "tsv", "txt", "conf", "js", "html")
         val used = Regex("(?<!android\\.)\\bR\\.([a-z]+)\\.(\\w+)")
         val asked = Regex("@\\+?(?:(?!android:)[\\w.]+:)?([a-z]+)/(\\w+)")
-        val literal = Regex("\"(\\w+)\"")
+        val literal = Regex("\"@?(\\w+)\"")
         val word = Regex("\\w+")
     }
 }

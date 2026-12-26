@@ -192,7 +192,8 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
         val both = mapOf(texts to words("note", "old_note"), "$CORE/res/drawable/dot.xml" to "<vector/>", app to "R.string.note android.R.string.old_note")
         named(old, foreign("m1", "the resource drawable/dot (named by nobody)", "$CORE/res/drawable/dot.xml in P-m1"), more = both)
         // Every way to name one: an own text that stands for it, the whole name in quotes in another app, its beginning, its end, a table.
-        for (how in listOf("$CORE/res/layout/page.xml" to "<a b=\"@string/old_note\" c=\"@drawable/dot\"/>", "vendors/v/hal/b/src/org/lumen/h/B.java" to "text(\"old_note\")", "vendors/v/hal/a/src/org/lumen/h/A.java" to "text(\"old_\" + what)",
+        for (how in listOf("$CORE/res/layout/page.xml" to "<a b=\"@string/old_note\" c=\"@drawable/dot\"/>", "vendors/v/hal/b/src/org/lumen/h/B.java" to "text(\"old_note\")", "vendors/v/hal/b/src/org/lumen/h/B.java" to "note(\"@old_note\")",
+            "vendors/v/hal/a/src/org/lumen/h/A.java" to "text(\"old_\" + what)",
             "vendors/v/hal/a/src/org/lumen/h/A.java" to "text(what + \"_note\")", "$CORE/assets/rows.tsv" to "row\told_note\n")) named(more = mapOf(texts to words("note", "old_note"), app to "R.string.note R.layout.page R.drawable.dot", "$CORE/res/drawable/dot.xml" to "<vector/>", how))
     },
     "package" to {

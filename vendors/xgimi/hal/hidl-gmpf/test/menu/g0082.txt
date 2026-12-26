@@ -763,12 +763,12 @@ value boost: 'on'
 value picture.color_temp: ''
 value picture.mode: 'office'
 instead of a colour temperature: panel_ct_3
-rule lamp: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
-rule lamp=1: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
-rule lamp=10: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
-rule boost: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
-rule boost=on: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
-rule boost=off: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
+rule lamp: @panel_lamp: panel_lamp_mode_locked[@lumen_m_panel_pm_office]
+rule lamp=1: @panel_lamp: panel_lamp_mode_locked[@lumen_m_panel_pm_office]
+rule lamp=10: @panel_lamp: panel_lamp_mode_locked[@lumen_m_panel_pm_office]
+rule boost: @panel_lamp: panel_lamp_mode_locked[@lumen_m_panel_pm_office]
+rule boost=on: @panel_lamp: panel_lamp_mode_locked[@lumen_m_panel_pm_office]
+rule boost=off: @panel_lamp: panel_lamp_mode_locked[@lumen_m_panel_pm_office]
 rule picture.color_temp: row: rules_not_office
 rule picture.color_temp=d65: row: rules_not_office
 rule picture.color_temp=color_temp_1: row: rules_not_office

@@ -145,7 +145,7 @@ final class HidlStock implements GmpfStock {
             case PanelRules.LAMP_3D:
             case PanelRules.LAMP_FREE: return Note.titledBy("panel_lamp", "panel_boost_3d");
             case 0: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@rules_custom");
-            case 1: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@panel_pm_office");
+            case 1: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@lumen_m_panel_pm_office");
             default: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@panel_pm_performance");
         }
     }

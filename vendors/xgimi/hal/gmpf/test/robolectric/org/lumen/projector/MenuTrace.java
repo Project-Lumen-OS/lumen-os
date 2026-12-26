@@ -221,9 +221,21 @@ public abstract class MenuTrace extends MenuSession {
         if (no != null || question != null) now.put("rule " + what, (no == null ? "" : text(no)) + (question == null ? "" : " asks " + question));
     }
 
-    private static String text(Note n) {
+    /** The note as it is recorded. A name that is no text of the app would leave a hole in the sentence, or say nothing at all. */
+    private String text(Note n) {
+        exists(n.res);
+        if (!Note.ROW_TITLE.equals(n.title)) named(n.title);
+        for (Object a : n.args) if (a instanceof String s) named(s);
         return (n.title == null ? "" : n.title.replace("\u0000", "") + ": ") + (n.text != null ? "'" + n.text + "'" : n.res) + (n.args.length == 0 ? "" : Arrays.toString(n.args))
                 + (n.toast ? " (toast)" : "");
+    }
+
+    private void named(String s) {
+        if (s != null && s.startsWith("@")) exists(s.substring(1));
+    }
+
+    private void exists(String text) {
+        if (text != null) assertWithMessage("the text " + text).that(app.getResources().getIdentifier(text, "string", app.getPackageName())).isNotEqualTo(0);
     }
 
     private void writes() {
