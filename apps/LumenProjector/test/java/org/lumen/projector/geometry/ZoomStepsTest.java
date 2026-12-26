@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.lumen.menu.LensPulse;
-import org.lumen.menu.LensSpot;
 import org.lumen.menu.ProjectorFeatures.LensSteps;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;

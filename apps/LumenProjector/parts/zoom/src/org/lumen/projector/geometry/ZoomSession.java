@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.geometry;
 
-import org.lumen.menu.LensSpot;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.geometry.ShiftIo.Kind;
 import org.lumen.projector.geometry.ShiftIo.Place;

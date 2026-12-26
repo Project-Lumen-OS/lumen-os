@@ -9,7 +9,6 @@ import org.lumen.menu.LensPulse;
 import org.lumen.menu.ProjectorFeatures.LensPositions;
 import org.lumen.menu.ProjectorFeatures.LensSteps;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.menu.ZoomDial;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;

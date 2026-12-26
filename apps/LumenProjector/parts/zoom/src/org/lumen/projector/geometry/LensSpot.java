@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.menu;
+package org.lumen.projector.geometry;
 
 /**
  * Where the lens shift stands, which way it can still go and whether it moves: only what the vendor answered. The

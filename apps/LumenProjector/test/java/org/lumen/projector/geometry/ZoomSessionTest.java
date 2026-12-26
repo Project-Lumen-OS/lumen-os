@@ -12,7 +12,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.lumen.menu.LensSpot;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.geometry.ShiftIo.Kind;
 import org.lumen.projector.geometry.ShiftIo.Says;

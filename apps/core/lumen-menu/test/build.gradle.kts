@@ -13,7 +13,7 @@
 //                    MenuReadsTest, MenuRowsTest, MenuBackTest, MenuLifeTest, MenuPlacesTest, LightRowTest, MirroredMenuTest, QuickEditModeTest
 //                    WindowHostsTest: which window has the keys, over windows of Android; MenuRemoteTest: the caller without a screen
 //                    PairingPageTest: headphones that ask to be paired while the menu is open
-//                    HintPictureTest, AdjustStripTest, ShiftRangeViewTest, IconBoundsTest: what is drawn, in real pixels
+//                    HintPictureTest, AdjustStripTest, IconBoundsTest: what is drawn, in real pixels
 //                    SourcePageTest: the HDMI ports in the input picker, on the page HDMI and on the tile
 //                    ScreenReturnTest: BACK from another app's screen; PowerMenuTest: the power menu and the sleep timer
 // A menu that is recorded and has changed: the new text lies in build/gradle/lumen-menu/recorded, see Recorded of lumen-testkit.
@@ -33,8 +33,7 @@ val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("
 lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/panel/MenuController.java",
     "org/lumen/projector/panel/AppStore.java", "org/lumen/projector/panel/KeyPlaces.java", "org/lumen/projector/panel/MenuRemote.java",
     "org/lumen/projector/panel/PowerMenu.java", "org/lumen/projector/panel/SleepTimerNotice.java", "org/lumen/projector/ui/ToolWindow.java",
-    "org/lumen/projector/ui/ToolActivity.java", "org/lumen/projector/ui/PanelActivity.java", "org/lumen/projector/panel/ShiftRangeView.java",
-    "org/lumen/voice/Commands.java")
+    "org/lumen/projector/ui/ToolActivity.java", "org/lumen/projector/ui/PanelActivity.java", "org/lumen/voice/Commands.java")
 lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")

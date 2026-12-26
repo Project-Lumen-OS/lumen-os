@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.geometry;
 
-import org.lumen.menu.LensSpot;
 import org.lumen.menu.PictureSpot;
 
 /** Where the picture stands on one kind of projector, and the arrows that move it. On the vendor's thread, a page of {@link ZoomIo}. */

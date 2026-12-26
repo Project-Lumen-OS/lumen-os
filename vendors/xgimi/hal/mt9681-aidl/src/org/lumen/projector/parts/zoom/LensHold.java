@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.parts.zoom;
 
-import org.lumen.menu.LensSpot;
 import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.HeldMotor;
+import org.lumen.projector.geometry.LensSpot;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;

@@ -8,13 +8,13 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 
-import org.lumen.menu.LensSpot;
 import org.lumen.menu.OkPress;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.LensSpot;
 import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.geometry.ZoomIo;

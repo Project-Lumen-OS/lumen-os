@@ -106,7 +106,7 @@ public interface ZoomHal extends GeometryHal {
 
     /**
      * ProjectorFocusManager 98 getTiltShiftMovePositionPercentage(0 horizontal | 1 vertical): where the lens shift
-     * stands, "a,b" (stock DisplacementUtils.getPercentOffsetList, read by org.lumen.menu.LensSpot).
+     * stands, "a,b" (stock DisplacementUtils.getPercentOffsetList, read by org.lumen.projector.geometry.LensSpot).
      */
     String shiftPosition(int orientation) throws Exception;
 

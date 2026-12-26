@@ -2,7 +2,8 @@
 // Host tests of the projector app on Gradle (docs/TESTING.md): ./gradlew :LumenProjector:check
 //   test             JUnit 5 + Truth: geometry (parts geometry, corners, zoom): the rules of keystone, zoom and motors; CornerSessionTest: the four corners against
 //                    a projector that refuses, loses or changes them; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
-//                    its screen; AcceptedLineTest: the corners that a vendor took
+//                    its screen; AcceptedLineTest: the corners that a vendor took; ZoomDialTest, LensSpotTest: the numbers on the ring of
+//                    the zoom, and where the picture stands
 //                    StereoRunTest: 3D from the pick to the end of its video
 //                    AkPatternSpecTest: the unit of the corners that the vendor reports for the auto keystone pattern; AkStepsTest, AkBoardsTest:
 //                    its steps and its boards; AfAfterTest, AfTipsTest: what follows the autofocus, and the tip of a slow one
@@ -36,7 +37,7 @@
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
-//                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest: their pictures and words in every language
+//                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest, ShiftRangeViewTest: their pictures and words in every language
 //                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows
 //                    StatsJobTest: the statistics go once a day where the updater sends them too
 //                    RecentsActivityTest: the long press of Home; HomeRowsTest: the home screen and the recent apps in the menu; CastOffTest:
@@ -54,8 +55,8 @@ val plain = modules.map { it.resolve("src") }.filter { it.isDirectory }
 val app = lumen.projector.map { it.resolve("src") }.filter { it.isDirectory }
 
 lumen.classes("main", app + plain,
-    *listOf("CornerSession", "GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
-    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/display/StereoRun.java",
+    *listOf("CornerSession", "GeometryOwner", "HeldMotor", "LensSpot", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
+    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/panel/ZoomDial.java", "org/lumen/projector/display/StereoRun.java",
     *listOf("AfAfter", "AfTips", "ak/AkBoards", "ak/AkPatternSpec", "ak/AkRun", "ak/AkSteps", "cec/EarcRules", "power/StrPrepare",
         "video/VideoFormatRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
 

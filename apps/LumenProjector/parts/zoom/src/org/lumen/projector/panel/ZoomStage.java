@@ -13,9 +13,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.menu.EdgeFrame;
-import org.lumen.menu.LensSpot;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.R;
+import org.lumen.projector.geometry.LensSpot;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme.Color;

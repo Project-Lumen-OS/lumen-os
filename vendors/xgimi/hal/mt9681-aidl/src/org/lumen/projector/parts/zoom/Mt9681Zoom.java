@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.parts.zoom;
 
-import org.lumen.menu.LensSpot;
-import org.lumen.menu.ZoomDial;
 import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.geometry.HeldMotor;
+import org.lumen.projector.geometry.LensSpot;
 import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.geometry.ZoomIo;
 import org.lumen.projector.geometry.ZoomScale;
+import org.lumen.projector.panel.ZoomDial;
 
 import java.util.Arrays;
 import java.util.List;

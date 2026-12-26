@@ -7,13 +7,12 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.view.View;
 
-import org.lumen.menu.ZoomDial;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Ui;
 
 /**
- * The zoom dial of the zoom and shift screen, drawn as the stock CompositeDialView (numbers in org.lumen.menu.ZoomDial):
+ * The zoom dial of the zoom and shift screen, drawn as the stock CompositeDialView (numbers in {@link ZoomDial}):
  * the white ring fading out at the bottom, the red needle at 12 o'clock, the bright scale turning under it with the
  * stock easing as the picture gets smaller (fine ticks and the zoom ratios along the lossless part, a tick per step
  * along the digital part), the rest of the circle grey. Our own drawing, no stock asset. Kept left to right in every

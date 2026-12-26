@@ -10,8 +10,8 @@ import android.graphics.RectF;
 import android.os.SystemClock;
 import android.view.View;
 
-import org.lumen.menu.LensSpot;
 import org.lumen.menu.PictureSpot;
+import org.lumen.projector.geometry.LensSpot;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;

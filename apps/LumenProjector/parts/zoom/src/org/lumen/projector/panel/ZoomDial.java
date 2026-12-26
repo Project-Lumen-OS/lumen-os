@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.menu;
+package org.lumen.projector.panel;
 
 import java.util.ArrayList;
 import java.util.List;

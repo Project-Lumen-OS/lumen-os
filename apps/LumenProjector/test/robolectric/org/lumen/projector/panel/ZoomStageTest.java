@@ -15,9 +15,9 @@ import java.util.List;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.lumen.menu.LensSpot;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.R;
+import org.lumen.projector.geometry.LensSpot;
 import org.lumen.testkit.AppTexts;
 import org.lumen.testkit.Legible;
 import org.lumen.testkit.NamedResources;

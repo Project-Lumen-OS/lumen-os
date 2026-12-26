@@ -15,7 +15,7 @@ GamePicture$Latency	read	75	14	changed conditional boundary	an answer of exactly
 GameSession	lambda$shown$1	75	12	Replaced integer addition with subtraction	the number is only compared with an older one: counted down it is another one just as well
 ZoomScale	<init>	62	37	changed conditional boundary	a limit of 0 gives 0 either way
 ZoomScale	<init>	64	59	changed conditional boundary	a count of 0 gives 0 either way
-ZoomSession	press	319	31	changed conditional boundary	a press is +1 or -1, never 0
-ZoomSession	press	323	76	changed conditional boundary	a press is +1 or -1, never 0
+ZoomSession	press	318	31	changed conditional boundary	a press is +1 or -1, never 0
+ZoomSession	press	322	76	changed conditional boundary	a press is +1 or -1, never 0
 ZoomSteps$1	lambda$start$0	84	8	replaced return value with null for org/lumen/projector/geometry/ZoomSteps$1::lambda$start$0	start() throws the place away: the shift of the network API looks once before and once after its steps
 ZoomSteps$1	lambda$stop$1	86	7	replaced return value with null for org/lumen/projector/geometry/ZoomSteps$1::lambda$stop$1	stop() throws the place away: the shift of the network API looks once before and once after its steps

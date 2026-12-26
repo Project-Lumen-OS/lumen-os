@@ -5,8 +5,8 @@ import static com.google.common.truth.Truth.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lumen.menu.LensSpot;
-import org.lumen.menu.LensSpot.Motion;
+import org.lumen.projector.geometry.LensSpot;
+import org.lumen.projector.geometry.LensSpot.Motion;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.parts.zoom.LensFollow.State;
 

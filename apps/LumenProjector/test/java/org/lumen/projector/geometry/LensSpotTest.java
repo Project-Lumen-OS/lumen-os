@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.menu;
+package org.lumen.projector.geometry;
 
 import static com.google.common.truth.Truth.assertThat;
 
 import org.junit.jupiter.api.Test;
-import org.lumen.menu.LensSpot.Motion;
+import org.lumen.projector.geometry.LensSpot.Motion;
 
 /** The position of the lens as the stock shift page reads it, and an answer that makes no sense is no position. */
 public final class LensSpotTest {
@@ -33,12 +33,16 @@ public final class LensSpotTest {
         assertThat(at("0,0.98", "0,0", DESK).atEnd()).isFalse();
         assertThat(at("0,1.6", "0,0", DESK).x).isEqualTo(1f);
         assertThat(at("0,0", "0,0", DESK).atEnd()).isFalse();
+        assertThat(at("0,0.99", "0,0", DESK).atRight()).isTrue();
+        assertThat(at("0.99,0", "0,0", DESK).atLeft()).isTrue();
+        assertThat(at("0,0", "0.99,0", DESK).atTop()).isTrue();
+        assertThat(at("0,0", "0,0.99", DESK).atBottom()).isTrue();
     }
 
     /** Taken for the centre, or a percent for the end, it would show a lens where it is not. */
     @Test
     public void anAnswerThatIsNoPositionIsUnknown() {
-        for (String bad : new String[] {null, "", "1", "a,b", "1,2,3", "NaN,0", "Infinity,0", " , ", "0,37", "100,0"}) {
+        for (String bad : new String[] {null, "", "1", "a,b", "1,2,3", "NaN,0", "Infinity,0", " , ", "0,2", "0,37", "100,0"}) {
             for (LensSpot s : new LensSpot[] {at(bad, "0,0", DESK), at("0,0", bad, DESK)}) {
                 assertThat(s.known()).isFalse();
                 assertThat(s.atEnd()).isFalse();
@@ -54,6 +58,9 @@ public final class LensSpotTest {
         assertThat(LensSpot.motion(null, true)).isEqualTo(Motion.MOVES);
         assertThat(LensSpot.motion(false, false)).isEqualTo(Motion.RESTS);
         assertThat(LensSpot.motion(false, null)).isEqualTo(Motion.UNKNOWN);
+        assertThat(at("0,0", "0,0", DESK).moves()).isFalse();
+        assertThat(LensSpot.UNKNOWN.moves()).isFalse();
+        assertThat(LensSpot.UNKNOWN.with(Motion.MOVES).moves()).isTrue();
     }
 
     @Test
