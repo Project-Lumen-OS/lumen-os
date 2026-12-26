@@ -968,6 +968,76 @@ suspend no pause
 unload no restore
 -		mt_restore("unload");
 
+== vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_hdr/lumen_hdr_guard.sh
+
+# where it may load
+any module
+-    [ "$(sha $KO)" = "$KSHA" ] || { why=module_changed; return 1; }
+modules off ignored
+-    [ "$(cat $R/proc/sys/kernel/modules_disabled 2>/dev/null)" = 0 ] || { why=modules_disabled; return 1; }
+any kernel
+-    [ "$(uname -r)" = "$KREL" ] || { why=other_kernel; return 1; }
+any driver
+-    [ "$(sha $m/kdrv_xc.ko),$(sha $m/utpa2k.ko),$(sha $m/mik.ko)" = "$DRV" ] || { why=other_driver; return 1; }
+one driver of three
+-[ "$(sha $m/kdrv_xc.ko),$(sha $m/utpa2k.ko),$(sha $m/mik.ko)" = "$DRV" ]
++[ "$(sha $m/mik.ko)" = "${DRV##*,}" ]
+load without addresses
+-    [ -n "$t" ] && [ -n "$v" ] && [ "$t" != 0000000000000000 ] && [ "$v" != 0000000000000000 ] ||
+-        { why=no_kallsyms; return 1; }
+hidden addresses taken
+- && [ "$t" != 0000000000000000 ] && [ "$v" != 0000000000000000 ]
+addresses stay open
+-    echo "$kr" > $R/proc/sys/kernel/kptr_restrict
+
+# on, the level and off
+begins switched on
+-insmod $KO enable=0 mode=3
++insmod $KO enable=1 mode=3
+load refused not told
+-    [ -d $P ] || { why=load_refused; return 1; }
+one level
+-case $1 in 200) n=2000 ;; *) n=3405 ;; esac
++n=3405
+parameter refused ignored
+-{ why=parameters_refused; return 1; }
++:
+half set left on
+-            apply $lv || off
++            apply $lv
+off keeps the curve
+-        echo 0 > $P/enable 2>/dev/null
+unload refused not told
+-|| { why=unload_refused; log "unload refused"; return 1; }
+unknown word is on
+-    case $lv in 200|340) ;; *) lv=off ;; esac
+every look is a request
+-    if [ "$lv $tk" != "$applied" ]; then
++    if true; then
+
+# without the app, and what it is told
+app removed ignored
+-    if [ ! -d "$A" ]; then
++    if false; then
+app removed keeps the curve
+-    if [ ! -d "$A" ]; then
+-        off
++    if [ ! -d "$A" ]; then
+data cleared ignored
+-    lv=${1:-off}
++    lv=${1:-$lv}
+replaced takes the curve away
+-log "replaced"
++off
+stays in the group of adbd
+-echo $$ > $R/sys/fs/cgroup/cgroup.procs 2>/dev/null
+writes through a link
+-    [ -f "$F/state" ] && [ ! -L "$F/state" ] || return 0
++    [ -f "$F/state" ] || return 0
+makes the file of the answer
+-    [ -f "$F/state" ] && [ ! -L "$F/state" ] || return 0
++    [ ! -L "$F/state" ] || return 0
+
 == vendors/xgimi/modules/lumen-hdr-mt9681/kernel/lumen_hdr_main.c
 
 # when the vendor curve stays
