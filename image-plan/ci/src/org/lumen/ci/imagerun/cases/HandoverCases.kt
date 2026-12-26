@@ -3,12 +3,13 @@ package org.lumen.ci.imagerun.cases
 
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.concurrent.thread
 import org.lumen.ci.imagerun.*
 import org.lumen.ci.outcomes.Status
 import org.lumen.imageplan.digest
 
 /** What one job hands to the next: the common part, the results, the answers about an image. */
-internal fun Ground.handoverCases(): Map<String, () -> Unit> = linkedMapOf("handover" to this::handover, "real-answers" to this::realAnswers)
+internal fun Ground.handoverCases(): Map<String, () -> Unit> = linkedMapOf("handover" to this::handover, "real-answers" to this::realAnswers, "one-signer" to this::oneSigner)
 
 private val MADE = MadeOn("r_1", 1, 90, "store")
 
@@ -248,4 +249,24 @@ private fun Ground.realAnswers() {
     refused("the answer names a version of a release without its decision") { taken("answer-undecided", model, base, answer.replace("release-candidate|neutral\n", "")) }
     refused("without signed files that has the version of a release") { taken("answer-unsigned", model, base, answer.replace("signed|{sha}|{sha}\n", "unsigned|neutral\n")) }
     refused("the answer has a row that nobody knows") { taken("answer-unknown", model, base, answer + "neutral-note|neutral\n") }
+}
+
+/** The jobs of a rehearsal ask at the same time, and each goes on with the answer as soon as it is back: then the answer is whole and nobody writes it any more. */
+private fun Ground.oneSigner() {
+    for (round in 1..25) {
+        val place = place("one-signer-$round")
+        val ask = Files.createDirectories(place.resolve("asked/ask/g0111"))
+        for (n in 1..20) Files.writeString(ask.resolve("p$n.apk"), "package $n\n".repeat(200))
+        Files.writeString(ask.resolve("order.tsv"), "order\n")
+        Files.writeString(place.resolve("asked/job.tsv"), "job\n")
+        val wrong = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val jobs = List(4) { thread {
+            LocalRunner.neutralSigner(place)
+            val answer = Files.readAllLines(place.resolve("asked/answer.tsv")).map { it.split('\t') }
+            if (answer.last() != listOf("END", "21")) wrong += "the end is ${answer.last()}"
+            for ((_, name, sha256) in answer.filter { it[0] == "file" }) if (look(place.resolve("asked/answer").resolve(name)).sha256 != sha256) wrong += name
+        } }
+        jobs.forEach(Thread::join)
+        check(wrong.isEmpty()) { "round $round: $wrong" }
+    }
 }

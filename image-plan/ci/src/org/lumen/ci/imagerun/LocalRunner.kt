@@ -7,6 +7,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
+import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption.APPEND
 import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.attribute.BasicFileAttributes
@@ -371,7 +372,11 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         private const val STAGES = 9_500_000L
         private val SHOWN = listOf("IMAGE ", "MATRIX STAGE ", "STAGE ", "SIGNATURE_")
 
-        /** Answers every question in [place], or those with these [names], with neutral bytes, in the form of the class Handover of tools/sign. The computer with the keys would sign them. */
+        /**
+         * Answers every question in [place], or those with these [names], with neutral bytes, in the form of the class Handover of tools/sign. The computer with the keys would sign them. The jobs of a
+         * rehearsal run at the same time and there is one such computer, so one answers after the other, and an answer is there as a whole or not at all.
+         */
+        @Synchronized
         fun neutralSigner(place: Path, names: Set<String>? = null) {
             for (folder in Files.list(place).use { it.toList() }.filter { Files.exists(it.resolve("job.tsv")) && Files.notExists(it.resolve("answer.tsv")) && (names == null || "${it.fileName}" in names) }) {
                 val order = filesOf(folder.resolve("ask")).keys.single { it.endsWith("/order.tsv") }
@@ -384,7 +389,8 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 Files.writeString(Files.createDirectories(folder.resolve("answer").resolve(order).parent).resolve("order.tsv"), table.joinToString("") { it.joinToString("\t", postfix = "\n") })
                 val files = filesOf(folder.resolve("answer")).map { (name, file) -> look(file).let { listOf("file", name, it.sha256, "${it.size}") } }
                 val answer = listOf(listOf("lumen-sign-answer", "1"), listOf("job", look(folder.resolve("job.tsv")).sha256)) + files + listOf(listOf("END", "${files.size}"))
-                Files.writeString(folder.resolve("answer.tsv"), answer.joinToString("") { it.joinToString("\t", postfix = "\n") })
+                val ready = Files.writeString(folder.resolve(".answer.tsv"), answer.joinToString("") { it.joinToString("\t", postfix = "\n") })
+                Files.move(ready, folder.resolve("answer.tsv"), StandardCopyOption.ATOMIC_MOVE)
             }
         }
 
