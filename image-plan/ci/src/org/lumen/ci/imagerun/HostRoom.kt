@@ -48,7 +48,9 @@ internal fun hostNow(place: Path): HostNow {
     // A service has a limit of its own, and what lies in a tmpfs counts there.
     val free = minOf(memory.getValue("MemAvailable"), memoryLimit() ?: total, total)
     val shared = Path.of("/tmp").takeIf { Files.isDirectory(it) && Files.isWritable(it) }?.let { it to Files.getFileStore(it) }?.takeIf { (_, there) -> there.type() == "tmpfs" }
-    return HostNow(Demand(total, store.totalSpace shr 20), free, minOf(store.usableSpace, store.totalSpace) shr 20, shared?.first, shared?.second?.usableSpace?.shr(20) ?: 0)
+    // systemd gives each user 80 % of a tmpfs. Nobody can ask for that number, and the free space says nothing of it: a program that comes there is killed.
+    val inShared = shared?.second?.run { totalSpace / 10 * 8 - (totalSpace - usableSpace) }?.coerceAtLeast(0) ?: 0
+    return HostNow(Demand(total, store.totalSpace shr 20), free, minOf(store.usableSpace, store.totalSpace) shr 20, shared?.first, inShared shr 20)
 }
 
 /** The least memory.max of the control group of this process and of those above it in MiB, null without one. */

@@ -228,7 +228,8 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         for (image in open) directory?.let { requireNeutral(planned, image, it, commonOf(image)) } ?: readCommon(planned, image.abi, commonOf(image))
         val (large, light) = open.partition { it.container == "ext4" }
         val now = host()
-        val places = (minOf(TOGETHER, light.size) downTo 1).filter { now.tmpfs != null && now.tmpfsMib >= it * IMAGE_APART_MIB }.associateBy { if (large.isEmpty()) inMemory(it) else inMemory(it, IMAGE_DEMAND.diskMib) }
+        // What went wrong in memory is not tried there again.
+        val places = (minOf(TOGETHER, light.size) downTo 1).filter { run.attempt == 1 && now.tmpfs != null && now.tmpfsMib >= it * IMAGE_APART_MIB }.associateBy { if (large.isEmpty()) inMemory(it) else inMemory(it, IMAGE_DEMAND.diskMib) }
         val together = if (open.isEmpty()) 0 else places[room(holder, open.first().model, open.joinToString(" ") { it.model }, places.keys + IMAGE_DEMAND)] ?: 0
         val shop = if (together == 0) null else Files.createDirectory(shopIn(now.tmpfs!!), PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
         for ((i, images) in open.groupBy { it.made["version"] to (it.container == "ext4") }.values.withIndex()) {
