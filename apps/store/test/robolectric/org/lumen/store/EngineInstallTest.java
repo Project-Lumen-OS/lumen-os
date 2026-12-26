@@ -42,6 +42,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -341,6 +343,27 @@ public final class EngineInstallTest {
         start();
         check(Engine.Phase.OFFLINE);
         shows(StoreView.Line.INSTALLED, "1.8");
+    }
+
+    /** While the Store still works on something else the page says that the install is on its way, so nobody asks for it twice. */
+    @Test
+    public void anInstallThatWaitsIsNotAskedForTwice() throws Exception {
+        offer(1, apk(1));
+        CountDownLatch busy = new CountDownLatch(1);
+        engine.entitle("no token", () -> {
+            try {
+                busy.await(60, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        press();
+        assertThat(item().line).isEqualTo(StoreView.Line.DOWNLOADING);
+        assertThat(StoreView.actions(item())).doesNotContain(StoreView.Action.INSTALL);
+        busy.countDown();
+        until("the session is committed", () -> HeldSession.answer != null);
+        answer(1, PackageInstaller.STATUS_SUCCESS);
+        shows(StoreView.Line.INSTALLED, "1.1");
     }
 
     /** A file that is not the one of the signed catalog never reaches Android, and is not kept. */

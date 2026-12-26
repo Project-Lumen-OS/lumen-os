@@ -7,25 +7,17 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.security.MessageDigest;
-import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -44,11 +36,9 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
 
 /**
- * Lumen Store's work: the unit's facts from Lumen Core, the catalog and its
- * signature from the Lumen server (accepted only when the signature is the Lumen module key's and its serial is not
- * older than the last accepted one; a copy is kept for offline use and checked again when read), the offers
- * (Access.decide over what is installed), downloads checked against their row (Access.check) and the PackageInstaller
- * sessions. One worker thread; listeners on the main thread.
+ * Lumen Store's work: the unit's facts from Lumen Core, the catalog ({@link SignedCatalog}), the offers (Access.decide over what is
+ * installed), downloads checked against their row (Access.check) and the PackageInstaller sessions. The state that the screens show is
+ * here. One worker thread; listeners on the main thread. Requests go out through {@link StoreNet}, pictures are {@link StoreArt}'s.
  */
 final class Engine implements PassportView.Extras {
     static final String TAG = Installer.TAG;
@@ -87,27 +77,15 @@ final class Engine implements PassportView.Extras {
     /** The info key of the unit's UnitId (Lumen Core OP_INFO). */
     static final String CORE_UNIT = "unit";
     private volatile boolean coreRows;
-    /** Art pictures (catalog format 3) by sha256: fetched on their own thread so an APK download never holds them. */
-    private final ExecutorService artWork = Executors.newSingleThreadExecutor(r -> new Thread(r, "store-art"));
-    private final Map<String, Bitmap> artPictures = new ConcurrentHashMap<>();
-    private final Set<String> artAsked = ConcurrentHashMap.newKeySet();
-    private String moduleKey;
-    private List<X509Certificate> certs = Collections.emptyList();
-
-    /** the app context the network gate reads the switch "No contact with Lumen servers" from (NoContact) */
-    private static volatile Context sNet;
+    private final StoreArt art;
+    private final SignedCatalog signed;
 
     private Engine(Context app) {
         this.app = app;
-        sNet = app;
+        StoreNet.init(app);
         this.prefs = app.getSharedPreferences("store", Context.MODE_PRIVATE);
-        try (InputStream in = app.getAssets().open("lumen_store/module.x509.pem")) {
-            X509Certificate c = CatalogSig.cert(read(in, 64 * 1024));
-            certs = Collections.singletonList(c);
-            moduleKey = Signers.sha256Hex(c.getEncoded());
-        } catch (Exception e) {
-            Log.e(TAG, "no module certificate: nothing can be trusted", e);
-        }
+        this.art = new StoreArt(app, this::changed);
+        this.signed = new SignedCatalog(app, prefs);
     }
 
     void addListener(Listener l) { listeners.add(l); }
@@ -131,65 +109,18 @@ final class Engine implements PassportView.Extras {
     @Override
     public boolean coreRows() { return coreRows; }
 
-    /**
-     * The checked picture of {@code a}: from memory, else fetched once in the background (kept in files/art by sha256)
-     * and the screens redraw when it arrives; null meanwhile, when none is named, or when it failed its check.
-     */
     @Override
-    public Bitmap art(Catalog.Art a) {
-        if (a == null) return null;
-        Bitmap b = artPictures.get(a.sha256);
-        if (b == null && artAsked.add(a.sha256)) artWork.execute(() -> loadArt(a));
-        return b;
-    }
-
-    private File artFile(String sha256) {
-        return new File(new File(app.getFilesDir(), "art"), sha256 + ".png");
-    }
-
-    private void loadArt(Catalog.Art a) {
-        File f = artFile(a.sha256);
-        try {
-            byte[] data = f.isFile() ? Files.readAllBytes(f.toPath()) : null;
-            if (data == null || a.problem(data) != null) {    // not kept yet (or the copy went bad): from the server
-                data = fetchArt(a);
-                String why = a.problem(data);
-                if (why != null) {
-                    Log.w(TAG, "art " + a.url + " refused: " + why);
-                    return;
-                }
-                Files.createDirectories(f.getParentFile().toPath());
-                Files.write(f.toPath(), data);
-            }
-            Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length);
-            if (b == null) {
-                Log.w(TAG, "art " + a.url + ": not a picture");
-                return;
-            }
-            artPictures.put(a.sha256, b);
-            changed();
-        } catch (IOException e) {
-            Log.w(TAG, "art " + a.url + ": " + e);
-            artAsked.remove(a.sha256);                        // offline now: asked again when a screen shows it
-        }
-    }
-
-    private static byte[] fetchArt(Catalog.Art a) throws IOException {
-        return fetch(a.url, (int) a.size);
-    }
-
-    /** Drops the kept art files the catalog no longer names. */
-    private void pruneArt(Catalog c) {
-        Set<String> named = new HashSet<>();
-        for (Catalog.Module m : c.modules) for (Catalog.Build b : m.builds) if (b.art != null) named.add(b.art.sha256 + ".png");
-        File[] kept = new File(app.getFilesDir(), "art").listFiles();
-        if (kept == null) return;
-        for (File f : kept) if (!named.contains(f.getName()) && !f.delete()) Log.w(TAG, "art copy " + f + " stays");
-    }
+    public Bitmap art(Catalog.Art a) { return art.get(a); }
 
     void refresh() { work.execute(this::load); }
 
-    void install(Access.Offer o) { work.execute(() -> installNow(o)); }
+    /** The page says so at once: an install that waits for the one before it is not pressed a second time. */
+    void install(Access.Offer o) {
+        if (o.build == null) return;
+        ops.put(o.module.pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 0));
+        changed();
+        work.execute(() -> installNow(o));
+    }
 
     /**
      * The offer whose page confirms what {@code pressed} asks for (Access.confirmPage): a module that needs a newer Lumen
@@ -292,7 +223,6 @@ final class Engine implements PassportView.Extras {
         // the facts the catalog rows are matched against, for a tester: adb logcat -d -s LumenStore
         Log.i(TAG, "unit: model " + unit.model + ", Lumen code " + unit.lumenCode + ", Core API " + unit.coreApi
                 + ", unit " + (unitId.isEmpty() ? "unknown" : unitId));
-        String url = catalogUrl();
         Catalog fresh = null;
         boolean online = true, bad = false;
         if (NoContact.on(app)) {
@@ -300,74 +230,23 @@ final class Engine implements PassportView.Extras {
             online = false;
             Log.i(TAG, "catalog: no contact with Lumen servers, the kept copy only");
         } else try {
-            byte[] json = fetch(url, 2 * 1024 * 1024);
-            byte[] sig = fetch(url + ".sig", 4096);
-            fresh = accept(json, sig, true);
+            fresh = signed.fetch();
             bad = fresh == null;
         } catch (IOException e) {
             online = false;
             Log.w(TAG, "catalog: " + e);
         }
-        Catalog c = fresh != null ? fresh : cached();
+        Catalog c = fresh != null ? fresh : signed.kept();
         if (c != null) {
             catalog = c;
             offers = decide(c);
         }
         if (fresh != null) {
-            pruneArt(fresh);
+            art.prune(fresh);
             prefs.edit().putLong("last_check", System.currentTimeMillis()).apply();
         }
         phase = !online ? Phase.OFFLINE : bad ? Phase.BAD : Phase.READY;
         changed();
-    }
-
-    /** The catalog of these bytes when its signature and serial hold (kept as the offline copy if {@code keep}), else null. */
-    private Catalog accept(byte[] json, byte[] sig, boolean keep) {
-        if (moduleKey == null || !CatalogSig.verify(json, sig, certs)) {
-            Log.w(TAG, "catalog signature refused");
-            return null;
-        }
-        Catalog c;
-        try {
-            c = Catalog.parse(new String(json, StandardCharsets.UTF_8), moduleKey);
-        } catch (Catalog.Bad e) {
-            Log.w(TAG, "catalog refused: " + e.getMessage());
-            return null;
-        }
-        long last = prefs.getLong("serial", 0);
-        if (c.serial < last) {
-            Log.w(TAG, "catalog serial " + c.serial + " older than " + last + ": refused");
-            return null;
-        }
-        Log.i(TAG, "catalog serial " + c.serial + ", " + c.modules.size() + " entries" + (keep ? "" : " (the kept copy)"));
-        if (keep) {
-            try {
-                Files.write(new File(app.getFilesDir(), "catalog.json").toPath(), json);
-                Files.write(new File(app.getFilesDir(), "catalog.json.sig").toPath(), sig);
-                prefs.edit().putLong("serial", c.serial).apply();
-            } catch (IOException e) {
-                Log.w(TAG, "catalog copy: " + e);
-            }
-        }
-        return c;
-    }
-
-    private Catalog cached() {
-        try {
-            byte[] json = Files.readAllBytes(new File(app.getFilesDir(), "catalog.json").toPath());
-            byte[] sig = Files.readAllBytes(new File(app.getFilesDir(), "catalog.json.sig").toPath());
-            return accept(json, sig, false);
-        } catch (IOException e) {
-            return null;
-        }
-    }
-
-    private String catalogUrl() {
-        try (InputStream in = app.getAssets().open("lumen_store/catalog_url.txt")) {
-            return new String(read(in, 4096), StandardCharsets.UTF_8).trim();
-        } catch (IOException e) {
-            return "";
-        }
     }
 
     /**
@@ -434,7 +313,7 @@ final class Engine implements PassportView.Extras {
             } catch (PackageManager.NameNotFoundException e) {
                 // not installed
             }
-            out.add(Access.decide(Entitlement.gate(m, entitlement(m) != null), unit, in, moduleKey));
+            out.add(Access.decide(Entitlement.gate(m, entitlement(m) != null), unit, in, signed.key()));
         }
         installedNames = names;
         return Access.coreFirst(out, unit, stagedCore());
@@ -461,7 +340,7 @@ final class Engine implements PassportView.Extras {
         File f = new File(entitlements(), item + ".token");
         if (!f.isFile()) return out;
         try (InputStream in = new FileInputStream(f)) {
-            out.add(new String(read(in, Entitlement.MAX_TOKEN), StandardCharsets.UTF_8));
+            out.add(new String(StoreNet.read(in, Entitlement.MAX_TOKEN), StandardCharsets.UTF_8));
         } catch (IOException e) {
             Log.w(TAG, "entitlement " + f.getName() + ": " + e);
         }
@@ -471,7 +350,7 @@ final class Engine implements PassportView.Extras {
     /** The token that lets this unit have entitled entry {@code m} now, null when none does (or {@code m} is free). */
     private String entitlement(Catalog.Module m) {
         if (m.access != Catalog.Terms.ENTITLED) return null;
-        return Entitlement.best(tokens(m.id), m.id, unitId, unit.model, System.currentTimeMillis() / 1000, certs);
+        return Entitlement.best(tokens(m.id), m.id, unitId, unit.model, System.currentTimeMillis() / 1000, signed.certs());
     }
 
     /**
@@ -487,7 +366,7 @@ final class Engine implements PassportView.Extras {
                     about();
                 }
                 long now = System.currentTimeMillis() / 1000;
-                Entitlement e = Entitlement.read(token, certs);
+                Entitlement e = Entitlement.read(token, signed.certs());
                 if (!e.holds(e.item, unitId, unit.model, now)) {
                     Log.w(TAG, "entitlement for " + e.item + " refused: not for this unit, or expired");
                     return;
@@ -495,7 +374,7 @@ final class Engine implements PassportView.Extras {
                 File f = new File(entitlements(), e.item + ".token");
                 List<String> both = tokens(e.item);
                 both.add(token);
-                String keep = Entitlement.best(both, e.item, unitId, unit.model, now, certs);
+                String keep = Entitlement.best(both, e.item, unitId, unit.model, now, signed.certs());
                 Files.createDirectories(f.getParentFile().toPath());
                 Files.write(f.toPath(), keep.getBytes(StandardCharsets.UTF_8));
                 Log.i(TAG, "entitlement for " + e.item + " kept, until " + e.expires);
@@ -515,7 +394,6 @@ final class Engine implements PassportView.Extras {
     // ------------------------------------------------------------------ install
     private void installNow(Access.Offer o) {
         Catalog.Build b = o.build;
-        if (b == null) return;
         String pkg = o.module.pkg;
         File apk = new File(app.getCacheDir(), pkg + "-" + b.versionCode + ".apk");
         StoreView.Op.Why stage = StoreView.Op.Why.DOWNLOAD;     // where a failure stops (the page says why)
@@ -526,9 +404,10 @@ final class Engine implements PassportView.Extras {
                 stage = StoreView.Op.Why.CHECK;
                 throw new IOException("no entitlement for " + o.module.id + " on this unit");
             }
-            ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 0));
-            changed();
-            String sha = download(b.url, apk, b.size, pkg, token);
+            String sha = StoreNet.download(b.url, apk, b.size, token, pct -> {
+                ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, pct));
+                changed();
+            });
             stage = StoreView.Op.Why.CHECK;
             int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_PERMISSIONS;
             PackageInfo pi = app.getPackageManager().getPackageArchiveInfo(apk.getPath(), flags);
@@ -576,96 +455,6 @@ final class Engine implements PassportView.Extras {
         } catch (PackageManager.NameNotFoundException e) {
             return null;
         }
-    }
-
-    /**
-     * Downloads at most {@code size} bytes to {@code to}; returns the sha256 of what arrived. {@code token}: the unit's
-     * entitlement for an entitled build (the endpoint serves it only against a token that holds), else null.
-     */
-    private String download(String url, File to, long size, String pkg, String token) throws IOException {
-        HttpURLConnection c = open(url, token, MAX_REDIRECTS);
-        try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(to)) {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] buf = new byte[65536];
-            long got = 0;
-            int shown = -1;
-            for (int n; (n = in.read(buf)) > 0; ) {
-                got += n;
-                if (got > size) throw new IOException("larger than the catalog says");
-                md.update(buf, 0, n);
-                out.write(buf, 0, n);
-                int pct = (int) (got * 100 / size);
-                if (pct != shown) {
-                    shown = pct;
-                    ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, pct));
-                    changed();
-                }
-            }
-            StringBuilder h = new StringBuilder();
-            for (byte x : md.digest()) h.append(String.format("%02x", x & 0xff));
-            return h.toString();
-        } catch (java.security.NoSuchAlgorithmException e) {
-            throw new IOException(e);
-        } finally {
-            c.disconnect();
-        }
-    }
-
-    private static byte[] fetch(String url, int max) throws IOException {
-        HttpURLConnection c = open(url, null, 0);
-        try (InputStream in = c.getInputStream()) {
-            return read(in, max);
-        } finally {
-            c.disconnect();
-        }
-    }
-
-    /**
-     * How many https redirects an APK download follows: an app's file may live on its developer's release page (Lumen
-     * Play on GitHub releases answers with a redirect to its file host). The catalog and art never follow one, and the
-     * file still has to match the signed catalog's sha256, size, package, version and signer (Access.check).
-     */
-    static final int MAX_REDIRECTS = 5;
-
-    /**
-     * A GET of {@code url} that answered 200, after at most {@code redirects} https redirects; {@code token}: an
-     * entitlement sent in its header (Entitlement.HEADER) to {@code url} only, never on to where it redirects.
-     */
-    private static HttpURLConnection open(String url, String token, int redirects) throws IOException {
-        if (!url.startsWith("https://")) throw new IOException("not https: " + url);
-        // the catalog, its pictures and every build: none while "No contact with Lumen servers" is on
-        Context net = sNet;
-        if (net == null || !NoContact.allows(net, url)) throw new IOException("no contact with Lumen servers: " + url);
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        if (token != null) c.setRequestProperty(Entitlement.HEADER, token);
-        c.setConnectTimeout(15_000);
-        c.setReadTimeout(30_000);
-        c.setInstanceFollowRedirects(false);
-        int code = c.getResponseCode();
-        String to = c.getHeaderField("Location");
-        if (redirects > 0 && redirect(code) && to != null) {
-            c.disconnect();
-            return open(new URL(new URL(url), to).toString(), null, redirects - 1);   // https only (checked above)
-        }
-        if (code != 200) {
-            c.disconnect();
-            throw new IOException("HTTP " + code + " " + url);
-        }
-        return c;
-    }
-
-    private static boolean redirect(int code) {
-        return code == 301 || code == 302 || code == 303 || code == 307 || code == 308;
-    }
-
-    private static byte[] read(InputStream in, int max) throws IOException {
-        ByteArrayOutputStream b = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
-        for (int n; (n = in.read(buf)) > 0; ) {
-            b.write(buf, 0, n);
-            if (b.size() > max) throw new IOException("larger than " + max);
-        }
-        return b.toByteArray();
     }
 
     private void changed() {
