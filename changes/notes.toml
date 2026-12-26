@@ -561,6 +561,14 @@ en = "Lumen HDR from Lumen Store comes on without a long wait, and a new level w
 ru = "Lumen HDR из Lumen Store включается без долгого ожидания, и новый уровень действует почти сразу. Раньше это могло занять несколько минут."
 short = ["Lumen HDR comes on without a long wait.", "Lumen HDR включается без долгого ожидания."]
 
+[[note]]
+id = "smaller-system"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10 jmgo"
+from = "smaller-system-1226.md"
+en = "The system is smaller: libraries for other projectors and apps that nothing used are gone."
+ru = "Система стала меньше: из неё убраны библиотеки для других проекторов и приложения, которыми ничего не пользовалось."
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"
