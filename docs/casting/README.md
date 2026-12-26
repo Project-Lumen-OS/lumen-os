@@ -37,23 +37,11 @@ declares `android.hardware.wifi.direct` and starts the wpa_supplicant of the ven
 mirror without it, and protected content (some streaming apps) stays black on the sender's choice. On a projector without Wi-Fi Direct it hides its tile and
 card (`ControlGate` of LumenMiracast).
 
-## AirPlay: version, iOS, decoders
+## AirPlay
 
-- Native: UxPlay 1.74 at 3dbf7cee (apps/airplay/NOTICE) with our 6 patches. That commit already contains the upstream
-  security fixes of 2026-08 and 2026-09 (NAL length bound, AES-CTR re-key reset, memcpy/strstr fixes) and the
-  TEARDOWN 110 fix for iOS 27 beta. Upstream master has 36 newer commits (to 48f5ce47, 2026-11-17): memory leak fixes,
-  SRP6a PIN pairing leak and a pairing fix for a dropped leading zero, NTP fixes, FairPlay v2 (macOS Music). Worth a
-  native rebuild (jni/build_native.sh, NDK r29) after the live checks below.
-- iOS 17, 18 and 26: mirroring, video URL (YouTube, Safari) and audio go through the same UxPlay protocol code the Z9X
-  1.0.10 release ships, live-checked only on the Z9X so far. Each model needs the live list below with one device per
-  iOS line the testers have. Code on screen (PIN) uses the SRP6a pairing path: test it explicitly.
-- Decoders: the app uses MediaCodec by MIME type, so the vendor Codec2 decoders serve it. Stock media_codecs.xml of
-  every MT9952/MT9681/MT9660 dump lists `c2.mtk.avc.decoder` and `c2.mtk.hevc.decoder` up to 4096x2304 with
-  `low-latency`, `adaptive-playback` and `tunneled-playback`. The Play 6 (MT5889) is 1080p, so no 4K option there.
-  Check on each unit with `dumpsys media.player` / logcat which codec instance the receiver opened (READ-ONLY list).
-- Latency plan: (1) glass to glass: a phone stopwatch at 1/100 s mirrored, film the phone and the wall in one shot,
-  10 samples, median. (2) logcat timestamps of the receiver (first frame, frame render) for jitter. Same Wi-Fi AP, 5 GHz,
-  one meter, mirror quality 1080p then 4K where offered. Record per model in the test report.
+The receiver is UxPlay at the commit that `apps/airplay/NOTICE` names, with the patches of `apps/airplay/jni/patches`. It has been used on a Z9X only. The app takes the
+decoders of the vendor by the type of the stream: every MT9952, MT9681 and MT9660 stock names `c2.mtk.avc.decoder` and `c2.mtk.hevc.decoder` up to 4096x2304
+with low latency. The Play 6 (MT5889) shows 1080p, so it has no 4K option.
 
 ## GPL-3.0 obligations (AirPlay)
 

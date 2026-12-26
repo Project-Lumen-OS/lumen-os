@@ -82,8 +82,7 @@ asks the chip (TI `Read Flash Version`, 48h) and writes its answer after `flash 
 `DlpFlashImageInfo.ini`, which is only the image the vendor would flash: on the Z9X HB G0130 the file says 6.9.4 while
 the chip runs 6.13.7 (`CRISubType:-1,ext-fpga version:NULL flash version:6.13.7`, read 2026-11-30). So the line is
 asked for every model whose config names a TI controller or an FPGA (DisplayManager 37 is `getDlpImageVersion` in every
-AIDL table: X50, RS30, MIRA, HB); the Z9X has no AIDL display service and keeps the file's version. The About page of Lumen OS shows it too (tester ask 2026-11-23: About
-showed 160T without the version the Installer shows): the projector app that carries this module answers
+AIDL table: X50, RS30, MIRA, HB); the Z9X has no AIDL display service and keeps the file's version. The About page of Lumen OS shows it too: the projector app that carries this module answers
 `AboutHost.dlpImageLine` from its own HAL transport (`Gmpf.dlpImageVersion`, allowed in
 `allowed_lumenprojector.tsv`), the provider waits at most 1.5 s, and an app whose `AboutHost` has no such line (the gmpf adapters) keeps the FPGA type alone and the file's controller firmware. Models whose config names an FPGA: X50 Ultra G0111, Ultra Max G0100, G0112, TITAN
 H0061 to H0063 (160T), RS30 Ultra Max G0155 (PH1A400). The firmware is read live on G0111 and (the controller only) on the Z9X HB G0130.

@@ -29,10 +29,6 @@ recipe names the parts of `framework.features` beside it that its models have:
 | `lumen_assistant.xml` | the projector app in the place of the Google Assistant | `assistant` | the Z9X, the RS 20 line, the Play 6 |
 | `lumen_panel_4k.xml` | 10 cached processes, the width cap of 3840 | `panel-4k` | the Z9X, the RS 20 line, the X50 and TITAN lines |
 
-The manifest is model data, not a shared template: aapt2 keeps the line number of every element in the binary
-manifest, so one shared manifest with one comment would change the APK of every model. A template with
-`package`/`priority` from the model data comes with the next round that changes these APKs anyway.
-
 ## Recipes
 
 Each model's recipe is five lines (the APK name is the model's):

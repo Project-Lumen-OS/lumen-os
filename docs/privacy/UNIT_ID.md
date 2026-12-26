@@ -1,8 +1,7 @@
 # The unit: what of a projector's serial leaves it
 
 Lumen OS counts projectors, not installs: a reset, a reinstall and every Lumen OS Live trial make a new random
-install id on the same projector, so the install id alone overcounts. Rule is "count projectors by a hash
-of the serial; no IP, no city". This file says which hash, why it is so short, and what it costs in counting.
+install id on the same projector, so the install id alone overcounts. So it counts by a hash of the serial, without an IP address and without a city. This file says which hash, why it is so short, and what it costs in counting.
 
 ## The construction
 
@@ -41,7 +40,7 @@ assumes up to about 10^8 to 10^9 candidates per model.
 - A plain hash (SHA-256 of a salt and the serial, salt public because it is in the open source): a GPU tries about
   10^10 SHA-256 a second, so the whole candidate set of a model takes seconds. A hash of 48 bits or more is then the
   serial itself, only written differently.
-- scrypt with N = 2^15 costs 32 MiB and 66 ms per guess on one core of a Core i7-12700K (measured on a build host),
+- scrypt with N = 2^15 costs 32 MiB and 66 ms per guess on one core of a desktop processor of 2021,
   longer on a projector. 10^8 guesses cost about 6.6 * 10^6 core seconds, 76 core days: slow, but within reach of
   rented machines. Slowness alone is not enough.
 - 16 bits make enumeration useless: 65,536 buckets per model, so even after trying every candidate a bucket still
@@ -65,10 +64,10 @@ Two projectors of the same model with the same unit count as one. With n project
 Counts are per model, so the whole fleet can be far larger than one row. Up to a few thousand projectors per model the
 loss is a few percent at most, and the statistics only need trends (versions, updates, models), not an exact census.
 
-## Why not 48 bits (the AVS suggestion)
+## Why not 48 bits
 
-A reviewer proposed SHA-256 with a constant salt, truncated to about 48 bits, for under 0.1 % collisions at 100,000
-units. That fixes counting and breaks privacy: 48 bits are unique per serial, the salt and the method are public, and
+SHA-256 with a constant salt, cut to about 48 bits, would have under 0.1 % collisions at 100,000 units.
+That fixes counting and breaks privacy: 48 bits are unique per serial, the salt and the method are public, and
 the serial space is small, so the value is turned back into the serial by trying all candidates (seconds with
 SHA-256, days with scrypt). We chose a value that cannot identify a projector even after a full enumeration and accept
 the counting loss in the table above. If the fleet ever grows past several thousand projectors of one model, the fix

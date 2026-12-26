@@ -19,7 +19,7 @@ for Lumen, one module for every model that has the row:
 | 宝贝资料, 个性化推荐, 禁看内容 (cloud) | not offered |
 
 Single session choices are the stock list (`SettingActivity.timeList`: off, 20, 30, 40, 50, 60 min). The daily list of
-stock comes from its cloud, so this one is ours: 1, 1.5, 2, 3, 4 h, marked for review.
+stock comes from its cloud, so this one is ours: 1, 1.5, 2, 3, 4 h.
 
 Two halves: this module is what Lumen Home and the projector menu share (the state, the rules, the password
 letters, the questions, `ParentalClient` with the provider contract); the Home side (`ParentalProvider`, `Parental`,

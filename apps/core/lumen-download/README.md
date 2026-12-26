@@ -30,13 +30,10 @@ Providers in Russia shape GitHub per connection (on 5 GHz Wi-Fi the one-connecti
 in which a connection failed and a window without data decide nothing. A connection that runs out of work takes the
 back half of the largest range left (`Segments`), so all of them stay busy to the last byte.
 
-The last ranges are too small to halve (under 4 MB). A connection without work used to end there, so one slow
-connection kept the end of the file alone: an update stood at "518 MB of 520 MB, 22 kB/s" for 2-3
-minutes. Bench (real GitHub, an update of 520 MB, 1.1 MB/s per connection, the third CDN tunnel at 22 KB/s):
-the old code had 3.8 MB left on that one connection after 79 s and needed 246 s in all, now the whole file takes 77 s,
-same sha256. A connection without work now stays and takes over the whole unread rest of the range that would end
-last, once that range's own connection has had it for 2 s, is less than half as fast and would need more than 2 s
-more. The slow one ends at its last written byte, so nothing is fetched twice.
+The last ranges are too small to halve (under 4 MB). A connection without work takes over the whole unread rest of the
+range that would end last, once that range's own connection has had it for 2 s, is less than half as fast and would need
+more than 2 s more. So one slow connection cannot keep the end of the file alone, which costs minutes. The slow one ends at
+its last written byte, and nothing is fetched twice.
 
 The data goes to `<file>.part`, the missing ranges to `<file>.part.state` (the caller's key, the sha256 of the file it
 expects, the size, the ETag, one `pos end` line per range), written after an fsync of the data every 2 s and at every

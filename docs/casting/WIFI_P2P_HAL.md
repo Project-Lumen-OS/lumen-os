@@ -46,13 +46,3 @@ Logcat `SupplicantP2pIfaceHalAidlImpl: Supplicant P2P interface: V3 hash 4652398
 no "is unimplemented", no "ISupplicantP2pIface is null", `dumpsys wifip2p` without DISABLE after the first discovery,
 the Miracast card "ready", `/apex/com.android.wifi/javalib/service-wifi.jar` = the patched jar. A phone connecting
 needs a person at the unit.
-
-## Proofs before the merge (2026-11-23, nothing live yet)
-
-- STA untouched: every class of the base `service-wifi.jar` (d7118f07...) compared with the patched one (5be60c45...) on the normalised `dexdump -d`
-  (names, flags, signatures, every instruction with its operands, try/catch, line tables, the head of each payload).
-  3947 classes, 3944 identical. Different: `SupplicantP2pIfaceHalAidlImpl` (the patch), the new
-  `SupplicantP2pV3Calls`, and `ISupplicantP2pIface` with its `Stub$Proxy`, which only gain `getInterfaceHash()` (R8
-  keeps it now that the P2P HAL calls it; no line of the old code changes). Every STA, scan, SoftAP, Aware and
-  ClientModeImpl class and every other supplicant interface is identical. The jar differs from the base only in
-  `classes.dex`, and the signed capex differs from the reproduced 1.0.9 one only in that jar.
