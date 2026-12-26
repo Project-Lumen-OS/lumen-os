@@ -8,6 +8,7 @@ import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
 
 import android.app.Application;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.graphics.Rect;
 import android.os.Looper;
 import android.view.KeyEvent;
@@ -34,6 +35,8 @@ import org.lumen.setup.steps.NetworkStep;
 import org.lumen.setup.steps.RemoteStep;
 import org.lumen.setup.steps.ThemeStep;
 import org.lumen.setup.steps.WelcomeStep;
+import org.lumen.system.FirstSetup;
+import org.lumen.system.HomeApp;
 import org.lumen.testkit.AppTexts;
 import org.lumen.testkit.Legible;
 import org.lumen.testkit.NamedResources;
@@ -144,6 +147,11 @@ public final class SetupScreensTest {
             row(page(a), t.get("done_name")).performClick();
             idle(300);
             look(faults, language + " names", ask(page(a)));
+            for (String missing : new String[] {"finish_failed_home", "finish_failed_end"}) {
+                a.ask().question(t.get("finish_failed_title"), t.get(missing), t.get("action_continue"), t.get("net_try_again"), true, goOn -> { });
+                idle(300);
+                look(faults, language + " " + missing, ask(page(a)));
+            }
         }
         assertWithMessage(String.join("\n", faults)).that(faults).isEmpty();
     }
@@ -174,6 +182,35 @@ public final class SetupScreensTest {
         a.back();
         idle(600);
         assertThat(a.current().id()).isEqualTo(way.get(way.size() - 2));
+    }
+
+    /** The home screen does not switch, for there is no projector app: the setup asks, BACK tries again, and it ends only when the user goes on without it. */
+    @Test
+    public void anEndWithAGapAsks() throws Exception {
+        Map<String, String> t = speak("");
+        PackageInfo home = new PackageInfo();
+        home.packageName = HomeApp.LUMEN.pkg;
+        home.applicationInfo = new ApplicationInfo();
+        home.applicationInfo.packageName = home.packageName;
+        home.applicationInfo.flags = ApplicationInfo.FLAG_INSTALLED | ApplicationInfo.FLAG_SYSTEM;
+        shadowOf(app.getPackageManager()).installPackage(home);
+        SetupActivity a = open();
+        a.goTo(DoneStep.ID);
+        idle(600);
+        a.finishSetup();
+        for (int i = 0; i < 2; i++) {
+            until(() -> ask(page(a)).shown());
+            assertThat(Legible.texts(ask(page(a))).stream().map(v -> v.getText().toString())).contains(t.get("finish_failed_home"));
+            assertThat(focus(a)).isEqualTo(t.get("net_try_again"));
+            assertThat(FirstSetup.done(app)).isFalse();
+            if (i > 0) break;
+            press(a, BACK, true);
+            press(a, BACK, false);
+        }
+        press(ask(page(a)), t.get("action_continue"));
+        until(a::isFinishing);
+        assertThat(FirstSetup.done(app)).isTrue();
+        assertThat(HomeApp.chosen(app)).isEqualTo(HomeApp.LUMEN);
     }
 
     /** The way out for somebody who holds BACK for 8 s: letting go of it is no answer, and nothing is skipped by a double OK. */

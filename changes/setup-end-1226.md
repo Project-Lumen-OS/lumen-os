@@ -1,0 +1,3 @@
+- Every projector: the first setup ends only when its result is saved. If the home screen cannot be switched, it says so and offers to try again or to go on. Checked by tests, not yet on a projector.
+- Every projector: a power cut at the very end of the first setup no longer leaves the remote half working. The setup goes on at the next start. Checked by tests, not yet on a projector.
+- X50 Ultra, TITAN and RS 30: the menu no longer opens other screens over the first setup, as on the other projectors. Checked by tests, not yet on a projector.

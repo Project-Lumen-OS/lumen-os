@@ -64,6 +64,15 @@ jmgo = "kd11cn"
 
 # ---------------------------------------------------------------- since the betas of 25 December
 [[note]]
+id = "setup-end"
+day = "2026-12-26"
+for = "all"
+from = "setup-end-1226.md"
+en = "The first setup ends only when everything is saved. If something fails, it says what and offers to try again, and after a power cut it goes on where it was."
+ru = "Первая настройка завершается, только когда всё сохранено. Если что-то не удалось, она скажет об этом и предложит повторить, а после отключения питания продолжится с того же места."
+short = ["The first setup says when something was not saved.", "Первая настройка сообщает, если что-то не сохранилось."]
+
+[[note]]
 id = "no-hangs"
 day = "2026-12-26"
 for = "all"

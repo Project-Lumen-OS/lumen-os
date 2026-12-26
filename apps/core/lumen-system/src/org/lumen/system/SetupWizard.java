@@ -53,8 +53,8 @@ public final class SetupWizard {
      * the first flag, {@link FirstSetup} waits for the other two. False: it is not over, and nothing may go on as if it were.
      */
     public static boolean end(Context c) {
-        ContentResolver cr = c.getContentResolver();
         try {
+            ContentResolver cr = c.getContentResolver();
             if (!device(cr)) Settings.Global.putInt(cr, Settings.Global.DEVICE_PROVISIONED, 1);
             for (String flag : new String[] {Settings.Secure.TV_USER_SETUP_COMPLETE, Settings.Secure.USER_SETUP_COMPLETE}) {
                 if (Settings.Secure.getInt(cr, flag, 0) != 1) Settings.Secure.putInt(cr, flag, 1);
