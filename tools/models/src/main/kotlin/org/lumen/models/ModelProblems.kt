@@ -46,12 +46,10 @@ internal class ModelProblems(private val models: Models, private val read: (Stri
         val (engine, id) = model.engine to model.installerId
         if (!Regex("[a-z0-9]+").matches(id)) model.refuse(Model.DEVICE, "installer_id", "has small letters and digits, not $id")
         if (model.flow == InstallFlow.LIVE_INSTALL && model.slots == Slots.SINGLE) model.refuse(Model.DEVICE, "install_flow", "is ${model.flow.word}, which needs a second half, and slots is ${model.slots.word}")
-        val wire = if (engine == OtaEngine.NONE) Model.NONE else id
-        if (model.device("ota_wire_id") != wire) model.refuse(Model.DEVICE, "ota_wire_id", "is $wire, because a projector has one name in downloads and updates, and none without updates")
-        model[Model.OTA, "wire_id"]?.let { if (engine != OtaEngine.NONE && it != id) model.refuse(Model.OTA, "wire_id", "is $it, and [${Model.DEVICE}] installer_id is $id") }
-        model[Model.DEVICE, "ota_conf"]?.let { if (it != "yes" || engine != OtaEngine.UPDATE_ENGINE) model.refuse(Model.DEVICE, "ota_conf", "is yes or left out, and only for ota_engine ${OtaEngine.UPDATE_ENGINE.word}") }
-        if (model[Model.DEVICE, "ota_conf"] == "yes" && model[Model.OTA, "wire_id"] == null) model.refuse(Model.DEVICE, "ota_conf", "is yes, and [${Model.OTA}] has no wire_id")
-        if (model.device("codename") != model.id) model.refuse(Model.DEVICE, "codename", "is the name of the folder")
+        val named = model[Model.OTA, "wire_id"]
+        if (named != null && engine != OtaEngine.UPDATE_ENGINE) model.refuse(Model.OTA, "wire_id", "is $named, and [${Model.DEVICE}] ota_engine is ${engine.word}")
+        if (named != null && named != id) model.refuse(Model.OTA, "wire_id", "is $named, and [${Model.DEVICE}] installer_id is $id. A projector has one name in downloads and updates")
+        if (named == null && model.table(Model.OTA).isNotEmpty()) throw ModelRefused(model.own.file, "[${Model.OTA}] has no wire_id")
         return emptyList()
     }
 

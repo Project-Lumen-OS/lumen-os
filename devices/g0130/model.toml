@@ -24,7 +24,6 @@ keys_dir = '{keys}/goat_elegant'
 phone_remote = '20500406 v2.5.4.6 G0148:20500502:v2.5.5.2 G0118:20500502:v2.5.5.2'
 # hb-nogms is the public channel, hb-test the staging one. Both manifests are on the fixed tag z9x-hb, never releases/latest
 channel = 'hb-nogms hb-test'
-ota_conf = 'yes'
 
 [image]
 flags = 'install lumen ota pub'

@@ -17,7 +17,6 @@ class ModelProblemsTest {
         assertThat(problems(edit(ONE, "'{code} ONE002" to "'ONE002 {code}"))).containsExactly("$ONE: the folder of a model has the name of its first code in small letters", "$ONE: [facts] code is the first one of [device] models")
         assertThat(problems(edit(TWO, "slug = 'second'\n" to ""))).contains("$TWO: [facts] has no slug")
         named(edit(LINE, "[device]" to "[facts]\nid = 'near'\n[device]"), problem = "$LINE: [facts] in a family. It says who one model is")
-        named(said("codename = 'one002'"), problem = "$ONE: [device] codename is the name of the folder")
         named(said("family = 'Neutral-One'"), problem = "$ONE: [device] family has small letters, digits and _, not Neutral-One")
     }
 
@@ -50,12 +49,9 @@ class ModelProblemsTest {
         named(said("slots = 'single'"), problem = "$LINE: [device] install_flow is live-install, which needs a second half, and slots is single")
         named(edit(ONE, "id = 'one'" to "id = 'One-1'"), problem = "$VENDOR: [device] installer_id has small letters and digits, not One-1")
         // A projector has one name in downloads and updates.
-        named(said("ota_wire_id = 'other'"), problem = "$ONE: [device] ota_wire_id is one, because a projector has one name in downloads and updates, and none without updates")
-        named(edit(LIVE, "ota_wire_id = 'none'" to "ota_wire_id = 'x'"), problem = "$LIVE: [device] ota_wire_id is none, because a projector has one name in downloads and updates, and none without updates")
-        named(edit(ONE, "[image]" to "[ota]\nwire_id = 'other'\n[image]"), problem = "$ONE: [ota] wire_id is other, and [device] installer_id is one")
-        named(said("ota_conf = 'no'"), problem = "$ONE: [device] ota_conf is yes or left out, and only for ota_engine update_engine")
-        named(edit(LIVE, "[device]" to "[device]\nota_conf = 'yes'"), problem = "$LIVE: [device] ota_conf is yes or left out, and only for ota_engine update_engine")
-        named(edit(ONE, "[image]" to "[ota]\nwire_id = ''\n[image]"), problem = "$LINE: [device] ota_conf is yes, and [ota] has no wire_id")
+        named(edit(ONE, "[image]" to "[ota]\nwire_id = 'other'\n[image]"), problem = "$ONE: [ota] wire_id is other, and [device] installer_id is one. A projector has one name in downloads and updates")
+        named(edit(LIVE, "[release]" to "[ota]\nwire_id = 'live'\n[release]"), problem = "$LIVE: [ota] wire_id is live, and [device] ota_engine is none")
+        named(edit(ONE, "[image]" to "[ota]\nwire_id = ''\ntag = 'x'\n[image]"), problem = "$ONE: [ota] has no wire_id")
     }
 
     @Test fun `what only one model has`() {
@@ -88,7 +84,7 @@ class ModelProblemsTest {
         named(edit(TWO, "'word.OTADEV' = ''" to "'word.OTADEV' = ''\n'word.TAGP' = 'second'"), problem = "$TWO: [image] word.TAGP says what $LINE says")
         named(edit(LINE, "family = 'neutral_family'" to "family = 'neutral_family'\nvendor = 'v'"), problem = "$LINE: [device] vendor says what $VENDOR says")
         val none = "devices/none001/model.toml" to sound.getValue("devices/none001/model.toml") + "keys_dir = '{keys}/x/none001'\n"
-        assertThat(problems(said("keys_dir = '{keys}/x/one001'"), edit(TWO, "ota_conf = ''" to "ota_conf = ''\nkeys_dir = '{keys}/x/two001'"), none))
+        assertThat(problems(said("keys_dir = '{keys}/x/one001'"), edit(TWO, "channel = 'none'" to "channel = 'none'\nkeys_dir = '{keys}/x/two001'"), none))
             .containsExactly("vendors/v/lines/near: every model of it says [device] keys_dir with the same text, so the family says it", "vendors/v/hal-tables/bare: every model of it says [device] keys_dir with the same text, so the family says it")
     }
 }

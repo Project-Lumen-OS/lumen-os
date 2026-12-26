@@ -34,8 +34,6 @@ install_flow = 'live'
 fastboot_product = 'none'
 channel = 'none'
 ota_engine = 'none'
-ota_wire_id = 'none'
-ota_conf = ''
 # nobody has read whether its stock has the phone remote of XGIMI
 phone_remote = ''
 

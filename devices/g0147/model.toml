@@ -27,7 +27,6 @@ phone_remote = '20500501 v2.5.5.1'
 apps = 'LumenProjector LumenFrameworkOverlay LumenTvInput LumenSetup LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 install_flow = 'live'
 ota_engine = 'none'
-ota_wire_id = 'none'
 channel = 'none'
 # its own platform and OTA keys (tools/sign, only where the keys are), never the HB release set
 keys_dir = '{keys}/{codename}'

@@ -6,8 +6,6 @@ without = 'catalog installer ota'
 # the RS30 line's apps without the installer and the updater
 apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 ota_engine = 'none'
-ota_conf = ''
-ota_wire_id = 'none'
 channel = 'none'
 # MIRA 4K G0109, MIRA 4K Pro G0110 and AURA 3 Max G0104 (vendors/xgimi/lines/mira/README.md). One XGIMI build serves them, the model is
 # chosen at boot from ro.boot.xgimi.modelname. Facts from the official FULL OTAs, no dump: research/stock_v*.tsv

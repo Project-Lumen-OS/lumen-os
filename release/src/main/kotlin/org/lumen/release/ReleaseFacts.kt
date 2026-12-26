@@ -40,9 +40,9 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion) {
     /** The image and the package of the update. Installed systems hear of it by the files of its [channels]. */
     class Updates internal constructor(model: Model, version: ReleaseVersion) : ReleaseFacts(model, version) {
         /** What the model is called in its updates. */
-        val wire = model.device("ota_wire_id")
+        val wire = model.installerId
         /** Whether its updates are made by a table of its own, `[ota]`. The Z9X, which had updates before there was one, takes the [group] of its partitions from `[build]`. */
-        val hasTable = model[Model.DEVICE, "ota_conf"] == "yes"
+        val hasTable = model.table(Model.OTA).isNotEmpty()
         val group: String? = if (hasTable) null else model.need(Model.BUILD, "var.SUPER_GROUP").also { if (!Regex("[A-Za-z0-9_]+=[0-9]+").matches(it)) model.refuse(Model.BUILD, "var.SUPER_GROUP", "is NAME=SIZE, not $it") }
         override val image = model.need(Model.CATALOG, "image").also { if (!it.endsWith(IMAGE) || "{version}" !in it) model.refuse(Model.CATALOG, "image", "is lumen-os-...{version}$IMAGE, not $it") }.replace("{version}", "$version")
         val fullPackage = if (hasTable) "lumen-os-$wire-$version-nogms-full-ota.zip" else image.removeSuffix("-system.img") + "-full-ota.zip"

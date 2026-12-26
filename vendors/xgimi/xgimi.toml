@@ -4,11 +4,9 @@
 
 [device]
 vendor = 'xgimi'
-codename = '{codename}'
 name = '{name}'
 models = '{code}'
 installer_id = '{id}'
-ota_wire_id = '{id}'
 
 [capabilities]
 # what a program has to know about the model and cannot see, see Capability.kt in image-plan. Every model has a word for each

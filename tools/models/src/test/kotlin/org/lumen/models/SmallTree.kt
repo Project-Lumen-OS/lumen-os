@@ -40,7 +40,7 @@ internal val sound: Map<String, String> = mapOf(
     """,
     TWO to """
         extends = 'vendors/v/lines/near'
-        without = 'installer'
+        without = 'installer ota'
         [facts]
         code = 'TWO001'
         name = 'Neutral Two'
@@ -50,9 +50,7 @@ internal val sound: Map<String, String> = mapOf(
         brand = 'other'
         vendor_firmware = 'v2.0.0'
         ota_engine = 'none'
-        ota_wire_id = 'none'
         channel = 'none'
-        ota_conf = ''
         [image]
         'word.OTADEV' = ''
         [catalog]
@@ -75,7 +73,6 @@ internal val sound: Map<String, String> = mapOf(
         hal_transport = 'aidl'
         install_flow = 'live'
         ota_engine = 'none'
-        ota_wire_id = 'none'
         channel = 'none'
         vendor_firmware = '1.1.1.1'
         [release]
@@ -93,7 +90,6 @@ internal val sound: Map<String, String> = mapOf(
         hal_transport = 'hidl'
         install_flow = 'live-install'
         ota_engine = 'update_engine'
-        ota_conf = 'yes'
         channel = '{id}-nogms {id}-test'
         vendor_firmware = 'v1.0.1 v1.0.2'
         [installer]
@@ -116,7 +112,6 @@ internal val sound: Map<String, String> = mapOf(
     VENDOR to """
         [device]
         vendor = 'v'
-        codename = '{codename}'
         name = '{name}'
         models = '{code}'
         platform = 'soc1'
@@ -128,7 +123,6 @@ internal val sound: Map<String, String> = mapOf(
         prop_namespace = 'ro.neutral'
         keys_dir = '{keys}/{codename}'
         installer_id = '{id}'
-        ota_wire_id = '{id}'
         fastboot_product = 'board1'
         apps = 'LumenProjector LumenHome'
         [catalog]

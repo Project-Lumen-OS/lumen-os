@@ -61,7 +61,7 @@ enum class DeviceKey(val required: Boolean = true) {
     KEYS_DIR,
     /** The update channels, a list, or `none`. */
     CHANNEL,
-    /** The name in downloads and updates, small letters and digits. */
+    /** The one name in downloads and updates, small letters and digits. */
     INSTALLER_ID,
     /** `getvar product` of fastbootd. */
     FASTBOOT_PRODUCT,
@@ -72,10 +72,7 @@ enum class DeviceKey(val required: Boolean = true) {
     /** The DLP controller as its maker names it (TI DLPC8455), only from a published fact about the model: DlpType of the vendor names its driver, one for several chips. */
     DLP_CONTROLLER(false),
     /** `VERSIONCODE VERSIONNAME` of the phone remote of the stock (com.xgimi.vcontrol), which Lumen hides and answers for, then `CODE:VERSIONCODE:VERSIONNAME` for a code with another one. */
-    PHONE_REMOTE(false),
-
-    // These follow from others and go away with the last program that asks for them.
-    CODENAME, OTA_WIRE_ID, OTA_CONF(false);
+    PHONE_REMOTE(false);
 
     val key = name.lowercase()
 

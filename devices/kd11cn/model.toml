@@ -7,7 +7,6 @@ id = 'kd11cn'
 slug = 'jmgo-kd11cn'
 
 [device]
-codename = '{codename}'
 name = '{name}'
 models = '{code}'
 vendor_firmware = '1.1.52.6'
@@ -35,7 +34,6 @@ slots = 'ab-virtual'
 # Lumen OS Live only (a DSU start from /data, nothing written to the stock partitions); no install path yet
 install_flow = 'live'
 ota_engine = 'none'
-ota_wire_id = 'none'
 prop_namespace = 'ro.lumen'
 keys_dir = '{keys}/kd11cn'
 channel = 'none'
