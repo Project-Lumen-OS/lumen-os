@@ -102,8 +102,8 @@ public final class GameMenu {
         default int hdmiPorts() { return 2; }
 
         /**
-         * Screen shift (stock SCREEN_OFFSET, ScreenOffsetDialog): {@code op} GmShift.READ, SHIFT_MOVE to panel line
-         * {@code top}, SHIFT_RESET; cb on the main thread with {left, top, width, height, panel lines} after it, null when
+         * Screen shift (stock SCREEN_OFFSET, ScreenOffsetDialog): {@code op} GmShift.READ, MOVE to panel line
+         * {@code top}, RESET; cb on the main thread with {left, top, width, height, panel lines} after it, null when
          * refused or unanswered (a device without the item: always null).
          */
         default void shift(int op, int port, int top, Consumer<int[]> cb) { cb.accept(null); }

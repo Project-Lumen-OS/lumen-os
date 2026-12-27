@@ -199,7 +199,7 @@ public final class Assistant {
                     AudioManager am = c.getSystemService(AudioManager.class);
                     am.adjustStreamVolume(AudioManager.STREAM_MUSIC, cmd.kind == CommandKind.MUTE
                             ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, AudioManager.FLAG_SHOW_UI);
-                    show(text(am.isStreamMute(AudioManager.STREAM_MUSIC) ? R.string.lumen_voice_muted : R.string.lumen_voice_unmuted));
+                    show(text(cmd.kind == CommandKind.MUTE ? R.string.lumen_voice_muted : R.string.lumen_voice_unmuted));
                     break;
                 }
                 case PAUSE: media(c, KeyEvent.KEYCODE_MEDIA_PAUSE); show(text(R.string.lumen_voice_paused)); break;
