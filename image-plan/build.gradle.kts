@@ -26,13 +26,7 @@ apply(from = "gradle/apps.gradle.kts")
 apply(from = "ci/local.gradle.kts")
 
 // The tests are a project of their own, :image-plan-test in the folder test. These are the questions to the tables and the apps of the checkout.
-val questions = listOf("planRegistry", "modelTables", "modelRules", "appRules", "isolation", "matrixCheck")
 tasks.named("check") {
     description = "What the tables of every model and the sources of the apps have to hold. No input from outside, no base and no image. The tests of the programs are in :image-plan-test."
-    dependsOn(questions)
-}
-tasks.register("ciFast") {
-    group = "verification"
-    description = "What GitHub asks of image-plan: `check`."
-    dependsOn(questions)
+    dependsOn("planRegistry", "modelTables", "modelRules", "appRules", "isolation", "matrixCheck")
 }

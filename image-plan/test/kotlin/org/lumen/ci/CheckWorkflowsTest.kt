@@ -63,16 +63,18 @@ class CheckWorkflowsTest {
         val group = check.top["concurrency"] as Map<String, Any>
         check(group == mapOf("group" to "check-\${{ github.event_name == 'pull_request' && github.ref || github.sha }}", "cancel-in-progress" to "\${{ github.event_name == 'pull_request' }}")) { "a commit of main could lose its run: $group" }
         check((check.build["env"] as Map<String, Any>)["SINCE"] == "\${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}" && "if" !in check.build) { "main could leave something out" }
-        for (task in listOf("guards", "moduleTests", "packages")) check(check.asks(task)) { "check.yml does not ask for all of $task: ${check.rows}" }
-        check(check.rows.values.any { ":image-plan:" in it }) { "check.yml does not ask image-plan" }
-        for ((row, tasks) in check.rows) if ("moduleTests" in tasks) check("-PtestsComplete=true" in tasks) { "in $row a test that cannot run would be taken for a good one" }
+        for (task in listOf("guards", ":image-plan:check", ":image-plan-test:check", "moduleTests", "packages")) check(check.asks(task)) { "check.yml does not ask for all of $task: ${check.rows}" }
+        for ((row, tasks) in check.rows) if ("moduleTests" in tasks || "-test:" in tasks) check("-PtestsComplete=true" in tasks) { "in $row a test that cannot run would be taken for a good one" }
     }
 
     /** thorough.yml asks what check.yml asks, all of it anew, and whether the tests see broken code. */
     @Test fun nothingKeptIsTakenForAnAnswer() {
         check(thorough.rows.entries.containsAll(check.rows.entries)) { "thorough.yml leaves out ${check.rows - thorough.rows.keys}" }
         for (task in listOf("mutants", ":shell-testkit:plantedFaults")) check(thorough.asks(task)) { "thorough.yml does not ask for all of $task" }
-        check(" --no-build-cache " in "${thorough.build["run"]}" && thorough.steps.none { "${it["uses"]}".startsWith("actions/cache") } && thorough.words.none { "-Psince" in it }) { "thorough.yml takes a kept answer, or leaves something out" }
+        check(" --no-build-cache " in "${thorough.build["run"]}" && thorough.words.none { "-Psince" in it }) { "thorough.yml takes a kept answer, or leaves something out" }
+        // The build compares every library with its digest. Nothing else that a cache holds is looked at again, and what thorough.yml leaves would be a kept answer for the next one.
+        for (cache in thorough.steps.filter { "${it["uses"]}".startsWith("actions/cache") })
+            check("${cache["uses"]}".startsWith("actions/cache/restore@") && (cache["with"] as Map<String, Any>)["path"] == "~/.gradle/caches/modules-2") { "thorough.yml takes more than libraries out of a cache, or leaves something in one: $cache" }
         check(thorough.top["run-name"] == "thorough \${{ inputs.revision || github.sha }}") { "checked.sh finds a run by this title" }
         check("test \"\$GITHUB_REF\" = refs/heads/main" in "${thorough.steps.first()["run"]}") { "thorough.yml takes a commit that is not on main" }
     }

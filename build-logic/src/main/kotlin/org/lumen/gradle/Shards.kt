@@ -36,7 +36,7 @@ internal object Shards {
 
     /** What the compilation and the tests of the long modules take in seconds, everything anew. Measured on 26 December 2026 with six workers. */
     val TESTS = mapOf(":mt9681-aidl" to 323, ":live-installer" to 127, ":lumen-menu" to 98, ":release" to 93, ":hidl-gmpf" to 84, ":lumen-report-image" to 74, ":ota-image" to 54, ":aidl-gmpf" to 52, ":updater" to 50,
-        ":LumenProjector" to 46, ":image-plan-test" to 240, ":lumen-signal" to 40, ":lumen-remote" to 35, ":eyeguard" to 32, ":play6-hidl" to 31, ":setup" to 30, ":signer" to 30, ":files" to 30, ":lumen-download" to 28, ":lumen-sensors" to 28,
+        ":LumenProjector" to 46, ":lumen-signal" to 40, ":lumen-remote" to 35, ":eyeguard" to 32, ":play6-hidl" to 31, ":setup" to 30, ":signer" to 30, ":files" to 30, ":lumen-download" to 28, ":lumen-sensors" to 28,
         ":lumen-gmpf" to 27, ":home" to 27, ":gmsprops" to 26, ":kt" to 22, ":lumen-stats" to 17, ":miracast" to 17, ":lumen-ui" to 17, ":shell-testkit" to 17)
 
     /** The same for their mutants. */

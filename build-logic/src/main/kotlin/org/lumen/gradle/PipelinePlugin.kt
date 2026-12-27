@@ -83,7 +83,7 @@ class PipelinePlugin : Plugin<Project> {
         // every module's check joins it (HostTestPlugin, KotlinPlugin)
         p.tasks.register("moduleTests") {
             group = "verification"
-            description = "check of every Gradle module: its JUnit and Robolectric tests. -Psince=<commit>: of those that the change since then touches. -Pshard=1/3: the first of three parts"
+            description = "check of every Gradle module: its JUnit and Robolectric tests. Those of the images are :image-plan-test:check. -Psince=<commit>: of those that the change since then touches. -Pshard=1/3: the first of three parts"
             dependsOn(affected, Shards.of(p, Shards.TESTS) { module -> if (module in Affected.modules(p) && asked(module)) module.tasks.named("check") else null })
         }
         p.tasks.register("packages") {
