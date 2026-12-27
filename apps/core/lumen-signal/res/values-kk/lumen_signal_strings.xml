@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">Кадр жиілігі</string>
     <string name="lumen_signal_cadence_smooth">секірусіз</string>
     <string name="lumen_signal_cadence_judder">секіру мүмкін</string>
-    <string name="lumen_signal_verdict_smooth">Жиілік көздегідей, секірусіз</string>
     <string name="lumen_signal_verdict_judder">Проектор %1$s Гц көрсетеді, сигнал %2$s Гц. Бірқалыпты көріністерде секіру болуы мүмкін. Ойнатқышта кадр жиілігін сәйкестендіруді қосыңыз.</string>
     <string name="lumen_signal_r_dv_mode">Dolby Vision режимі</string>
     <string name="lumen_signal_dv_dark">Күңгірт</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">проектор динамиктері</string>
     <string name="lumen_signal_out_wired">құлаққап немесе желілік шығыс</string>
     <string name="lumen_signal_out_other">басқа құрылғы</string>
-    <string name="lumen_signal_sound_line">Дыбыс: %1$s</string>
     <string name="lumen_signal_popup_row">Сигнал өзгергенде көрсету</string>
     <string name="lumen_signal_hint_hold">Басып тұрыңыз</string>
     <string name="lumen_signal_hint_more">толығырақ</string>

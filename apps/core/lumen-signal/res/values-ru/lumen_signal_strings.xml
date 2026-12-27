@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">Кадровая частота</string>
     <string name="lumen_signal_cadence_smooth">без рывков</string>
     <string name="lumen_signal_cadence_judder">возможны рывки</string>
-    <string name="lumen_signal_verdict_smooth">Частота как у источника, без рывков</string>
     <string name="lumen_signal_verdict_judder">Проектор показывает %1$s Гц, сигнал %2$s Гц. В плавных сценах возможны рывки. Включите на приставке подстройку частоты кадров.</string>
     <string name="lumen_signal_r_dv_mode">Режим Dolby Vision</string>
     <string name="lumen_signal_dv_dark">Тёмный</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">динамики проектора</string>
     <string name="lumen_signal_out_wired">наушники или линейный выход</string>
     <string name="lumen_signal_out_other">другое устройство</string>
-    <string name="lumen_signal_sound_line">Звук: %1$s</string>
     <string name="lumen_signal_popup_row">Показывать при смене сигнала</string>
     <string name="lumen_signal_hint_hold">Удерживайте</string>
     <string name="lumen_signal_hint_more">подробнее</string>

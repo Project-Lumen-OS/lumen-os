@@ -2,8 +2,11 @@
 package org.lumen.signal;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -113,20 +116,18 @@ public final class HdmiRxInfo {
      */
     public int colorSpaceLabel() {
         if (colorimetry == null || colorimetryDefault) return LABEL_NONE;
-        switch (colorimetry) {
-            case BT2020:
-            case BT2020_CL: return LABEL_BT2020;
-            case P3: return LABEL_P3;
-            case BT709: return LABEL_BT709;
-            default: return LABEL_NONE;
-        }
+        return switch (colorimetry) {
+            case BT2020, BT2020_CL -> LABEL_BT2020;
+            case P3 -> LABEL_P3;
+            case BT709 -> LABEL_BT709;
+            default -> LABEL_NONE;
+        };
     }
 
     /** True when this answer belongs to the signal {@code w} x {@code h} the vendor HAL reports (no stale or foreign data). */
     public boolean sameSize(int w, int h) {
-        if (w <= 0 || h <= 0 || width <= 0 || height <= 0) return false;
         boolean wide = width == w || (YUV420.equals(format) && width * 2 == w);
-        return wide && (height == h || height * 2 == h);
+        return width > 0 && height > 0 && wide && (height == h || height * 2 == h);
     }
 
     @Override public String toString() {
@@ -145,77 +146,72 @@ public final class HdmiRxInfo {
     private static final Pattern PORT = Pattern.compile("Mstar HDMI port(\\d) Info");
     private static final Pattern END = Pattern.compile("eARC Start|Mstar HDMI Rx help");
     private static final Pattern ACTIVE = Pattern.compile("^Active HDMI Port (\\d)");
-    private static final Pattern SOURCE = Pattern.compile("^ucHDMIInfoSource\\s+(\\d)");
-    private static final Pattern HDE = Pattern.compile("^HDE:\\s*(\\d+)\\s*$");
-    private static final Pattern VDE = Pattern.compile("^VDE:\\s*(\\d+)\\s*$");
-    private static final Pattern SPACE = Pattern.compile("^Color space (RGB|YUV|YCBCR)[ _]?(444|422|420)?\\s*$",
-            Pattern.CASE_INSENSITIVE);
-    private static final Pattern CEC = Pattern.compile("^Color space u8C10Value:(\\d+),\\s*u8EC210Value:(\\d+)");
-    private static final Pattern DEPTH = Pattern.compile("^Color depth (\\d+)\\s*bit", Pattern.CASE_INSENSITIVE);
-    private static final Pattern PACKET = Pattern.compile("^(AVI|VS|GC|HDR|SPD) packet Byte (\\d+): 0x([0-9a-fA-F]{1,2})\\s*$");
-    /** the receiver's link state, "u8FRLRate      4   is   FRL_8G_4L" (LEGACY, LEGACY_14, LEGACY_20 = TMDS) */
-    private static final Pattern FRL = Pattern.compile("^u8FRLRate\\s+\\d+\\s+is\\s+(FRL_(\\d+)G_(\\d)L|LEGACY(?:_14|_20)?)\\s*$");
-    private static final Pattern YUV420_FLAG = Pattern.compile("^bYUV420Flag\\s+(\\d)");
-    private static final Pattern RX_DEPTH = Pattern.compile("^u8Colordepth\\s+(\\d+)-bit");
-    private static final Pattern INTERLACE = Pattern.compile("^Interlace mode:\\s*(\\d)");
     /** a size line of a port section, "HDE: 3840  VDE: 2160" */
     private static final Pattern PORT_SIZE = Pattern.compile("^HDE:\\s*(\\d+)\\s+VDE:\\s*(\\d+)\\s*$");
     /** a port section size of 1 x 1 is the receiver's "no picture" */
     private static final int NO_PICTURE = 1;
 
+    /** A line of a receiver's block and what it tells. */
+    private record Line(Pattern pattern, BiConsumer<Block, Matcher> take) {
+        Line(String regex, BiConsumer<Block, Matcher> take) { this(Pattern.compile(regex), take); }
+    }
+
+    /** The first one that fits a line reads it. */
+    private static final List<Line> LINES = List.of(
+            new Line("^Signal invalid$", (b, m) -> b.invalid = true),
+            new Line("^HDE:\\s*(\\d+)\\s*$", (b, m) -> { if (b.hde == 0) b.hde = number(m, 1); }),
+            new Line("^VDE:\\s*(\\d+)\\s*$", (b, m) -> { if (b.vde == 0) b.vde = number(m, 1); }),
+            new Line("(?i)^Color space (RGB|YUV|YCBCR)[ _]?(444|422|420)?\\s*$", (b, m) -> b.space = format(m.group(1), m.group(2))),
+            new Line("^Color space u8C10Value:(\\d+),\\s*u8EC210Value:(\\d+)", (b, m) -> {
+                b.c = number(m, 1);
+                b.ec = number(m, 2);
+            }),
+            new Line("(?i)^Color depth (\\d+)\\s*bit", (b, m) -> b.depth = number(m, 1)),
+            new Line("^ucHDMIInfoSource\\s+(\\d)", (b, m) -> b.source = number(m, 1)),
+            new Line("^bYUV420Flag\\s+(\\d)", (b, m) -> b.yuv420 = number(m, 1) == 1),
+            new Line("^Interlace mode:\\s*(\\d)", (b, m) -> b.interlaced = number(m, 1) == 1),
+            new Line("^u8Colordepth\\s+(\\d+)-bit", (b, m) -> b.rxDepth = number(m, 1)),
+            // the receiver's link state, "u8FRLRate      4   is   FRL_8G_4L" (LEGACY, LEGACY_14, LEGACY_20 = TMDS)
+            new Line("^u8FRLRate\\s+\\d+\\s+is\\s+FRL_(\\d+)G_(\\d)L\\s*$", (b, m) -> {
+                b.link = LINK_FRL;
+                b.frlGbps = number(m, 1);
+                b.frlLanes = number(m, 2);
+            }),
+            new Line("^u8FRLRate\\s+\\d+\\s+is\\s+LEGACY(_14|_20)?\\s*$", (b, m) -> b.link = "_20".equals(m.group(1)) ? LINK_TMDS20 : LINK_TMDS),
+            new Line("^(AVI|VS|GC|HDR|SPD) packet Byte (\\d+): 0x([0-9a-fA-F]{1,2})\\s*$", (b, m) -> {
+                int[] to = b.packets.get(m.group(1));
+                int k = number(m, 2);
+                if (k < to.length) to[k] = Integer.parseInt(m.group(3), 16);
+            }));
+
+    private static int number(Matcher m, int group) { return Integer.parseInt(m.group(group)); }
+
     /** One receiver block of the dump. */
     private static final class Block {
         final int ip;
-        boolean invalid;
-        int hde, vde, source = -1, c = -1, ec = -1, depth, rxDepth, yuv420 = -1, interlace = -1;
+        boolean invalid, yuv420, interlaced;
+        int hde, vde, source = -1, c = -1, ec = -1, depth, rxDepth;
         String space, link;
         int frlGbps, frlLanes;
-        final int[] avi = filled(AVI_BYTES), vs = filled(VS_BYTES), gc = filled(GC_BYTES), hdr = filled(HDR_BYTES),
-                spd = filled(SPD_BYTES);
+        /** the printed bytes of each packet, -1 = not printed */
+        final Map<String, int[]> packets = Map.of("AVI", filled(AVI_BYTES), "VS", filled(VS_BYTES), "GC", filled(GC_BYTES),
+                "HDR", filled(HDR_BYTES), "SPD", filled(SPD_BYTES));
 
         Block(int ip) { this.ip = ip; }
 
         void line(String s) {
-            Matcher m;
-            if (s.equals("Signal invalid")) invalid = true;
-            else if (hde == 0 && (m = HDE.matcher(s)).find()) hde = Integer.parseInt(m.group(1));
-            else if (vde == 0 && (m = VDE.matcher(s)).find()) vde = Integer.parseInt(m.group(1));
-            else if ((m = SPACE.matcher(s)).find()) space = format(m.group(1), m.group(2));
-            else if ((m = CEC.matcher(s)).find()) { c = Integer.parseInt(m.group(1)); ec = Integer.parseInt(m.group(2)); }
-            else if ((m = DEPTH.matcher(s)).find()) depth = Integer.parseInt(m.group(1));
-            else if ((m = SOURCE.matcher(s)).find()) source = Integer.parseInt(m.group(1));
-            else if ((m = YUV420_FLAG.matcher(s)).find()) yuv420 = Integer.parseInt(m.group(1));
-            else if ((m = INTERLACE.matcher(s)).find()) interlace = Integer.parseInt(m.group(1));
-            else if ((m = RX_DEPTH.matcher(s)).find()) rxDepth = Integer.parseInt(m.group(1));
-            else if ((m = FRL.matcher(s)).find()) frl(m);
-            else if ((m = PACKET.matcher(s)).find()) {
-                int[] to = packet(m.group(1));
-                int k = Integer.parseInt(m.group(2));
-                if (k < to.length) to[k] = Integer.parseInt(m.group(3), 16);
+            for (Line l : LINES) {
+                Matcher m = l.pattern.matcher(s);
+                if (!m.find()) continue;
+                l.take.accept(this, m);
+                return;
             }
         }
 
         boolean active() { return !invalid && hde > 0 && vde > 0; }
 
-        private int[] packet(String kind) {
-            switch (kind) {
-                case "AVI": return avi;
-                case "VS": return vs;
-                case "HDR": return hdr;
-                case "SPD": return spd;
-                default: return gc;
-            }
-        }
-
-        private void frl(Matcher m) {
-            if (m.group(2) != null) {
-                link = LINK_FRL;
-                frlGbps = Integer.parseInt(m.group(2));
-                frlLanes = Integer.parseInt(m.group(3));
-            } else {
-                link = m.group(1).endsWith("_20") ? LINK_TMDS20 : LINK_TMDS;
-            }
-        }
+        /** the MStar port it shows */
+        int port() { return source >= 0 ? source : ip; }
     }
 
     /**
@@ -233,11 +229,11 @@ public final class HdmiRxInfo {
             String s = STAMP.matcher(raw).replaceFirst("").trim();
             Matcher m;
             if ((m = IP.matcher(s)).find()) {
-                cur = new Block(Integer.parseInt(m.group(1)));
+                cur = new Block(number(m, 1));
                 blocks.put(cur.ip, cur);
                 section = -1;
             } else if ((m = PORT.matcher(s)).find()) {
-                section = Integer.parseInt(m.group(1));
+                section = number(m, 1);
                 if (section == 0) { blocks.clear(); portSizes.clear(); active = -1; }   // a new dump starts
                 cur = null;
             } else if (END.matcher(s).find()) {
@@ -246,63 +242,63 @@ public final class HdmiRxInfo {
             } else if (cur != null) {
                 cur.line(s);
             } else if ((m = ACTIVE.matcher(s)).find()) {
-                active = Integer.parseInt(m.group(1));
+                active = number(m, 1);
             } else if (section >= 0 && (m = PORT_SIZE.matcher(s)).find()) {
-                portSizes.put(section, new int[] {Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))});
+                portSizes.put(section, new int[] {number(m, 1), number(m, 2)});
             }
         }
-        Block b = pick(blocks, active);
-        return b == null ? null : decode(b, portSizes.get(b.source >= 0 ? b.source : b.ip));
+        Block b = pick(blocks.values(), active);
+        return b == null ? null : decode(b, portSizes.get(b.port()));
     }
 
     /** The block of the port on screen: the one whose source is the active port, else the only one with a signal. */
-    private static Block pick(Map<Integer, Block> blocks, int active) {
-        Block only = null;
-        int live = 0;
-        for (Block b : blocks.values()) {
-            if (!b.active()) continue;
-            live++;
-            only = b;
-            if (active >= 0 && (b.source == active || (b.source < 0 && b.ip == active))) return b;
-        }
-        return active < 0 && live == 1 ? only : null;
+    private static Block pick(Collection<Block> blocks, int active) {
+        List<Block> live = blocks.stream().filter(Block::active).toList();
+        if (active < 0) return live.size() == 1 ? live.get(0) : null;
+        return live.stream().filter(b -> b.port() == active).findFirst().orElse(null);
     }
 
     /** {@code portSize}: the last size line of the active port's section, null = none. */
     private static HdmiRxInfo decode(Block b, int[] portSize) {
         HdmiRxInfo i = new HdmiRxInfo();
-        i.port = b.source >= 0 ? b.source : b.ip;
+        i.port = b.port();
         boolean scaler = portSize != null && portSize[0] > NO_PICTURE && portSize[1] > NO_PICTURE;
         i.width = scaler ? portSize[0] : b.hde;
         i.height = scaler ? portSize[1] : b.vde;
-        int[] a = b.avi;
-        boolean avi = a[0] >= 0 && a[1] >= 0 && a[2] >= 0 && a[3] >= 0 && a[4] >= 0;
-        i.format = b.space;
-        if (i.format == null && avi) i.format = formatOfY((a[0] >> 5) & 7);
-        if (i.format == null && b.yuv420 == 1) i.format = YUV420;
-        // the GC packet's deep colour field when it names a depth, else the receiver's own polling state (class doc)
-        i.depth = bits(b.depth);
-        if (i.depth == 0 && b.gc[1] >= 0) i.depth = gcDepth(b.gc[1] & 0xF);
-        if (i.depth == 0) i.depth = bits(b.rxDepth);
-        // HDMI carries YCbCr 4:2:2 in 12 bits per colour whatever the source's own depth (sources leave the deep
-        // colour field of the GC packet empty for it), as every TV that shows "YCbCr 4:2:2 12 bit" does
-        if (YUV422.equals(i.format) && i.depth <= 8) i.depth = 12;
+        int[] a = b.packets.get("AVI"), vs = b.packets.get("VS");
+        boolean avi = Arrays.stream(a, 0, 5).allMatch(x -> x >= 0);
+        i.format = b.space != null ? b.space : avi ? formatOfY((a[0] >> 5) & 7) : null;
+        if (i.format == null && b.yuv420) i.format = YUV420;
+        i.depth = depth(b, i.format);
         if (avi) {
-            i.vic = a[3] & 0xFF;
-            int m = (a[1] >> 4) & 3;
-            i.aspect = m == 1 ? SignalFormat.ASPECT_4_3 : m == 2 ? SignalFormat.ASPECT_16_9 : null;
+            i.vic = a[3];
+            i.aspect = switch ((a[1] >> 4) & 3) {
+                case 1 -> SignalFormat.ASPECT_4_3;
+                case 2 -> SignalFormat.ASPECT_16_9;
+                default -> null;
+            };
         }
         int c = avi ? (a[1] >> 6) & 3 : b.c, ec = avi ? (a[2] >> 4) & 7 : b.ec;
         if (c >= 0) colorimetry(i, c, ec, a[13]);
-        if (avi && i.format != null) i.quant = quant(i, a, b.vs);
-        InfoFrames.hdr(b.hdr, i);
-        InfoFrames.spd(b.spd, i);
+        if (avi && i.format != null) i.quant = quant(i, a, vs);
+        InfoFrames.hdr(b.packets.get("HDR"), i);
+        InfoFrames.spd(b.packets.get("SPD"), i);
         i.link = b.link;
         i.frlGbps = b.frlGbps;
         i.frlLanes = b.frlLanes;
-        i.interlaced = b.interlace == 1;
-        i.structure = structureOf(b.vs);
+        i.interlaced = b.interlaced;
+        i.structure = structureOf(vs);
         return i;
+    }
+
+    /** The GC packet's deep colour field when it names a depth, else the receiver's own polling state (class doc). */
+    private static int depth(Block b, String format) {
+        int depth = bits(b.depth);
+        if (depth == 0) depth = gcDepth(b.packets.get("GC")[1] & 0xF);
+        if (depth == 0) depth = bits(b.rxDepth);
+        // HDMI carries YCbCr 4:2:2 in 12 bits per colour whatever the source's own depth (sources leave the deep
+        // colour field of the GC packet empty for it), as every TV that shows "YCbCr 4:2:2 12 bit" does
+        return YUV422.equals(format) && depth <= 8 ? 12 : depth;
     }
 
     /** HDMI 1.4b VSIF (OUI 0x000C03): HDMI_Video_Format 2 = 3D; HDMI Forum VSIF (OUI 0xC45DD8): 3D_Valid. */
@@ -342,20 +338,23 @@ public final class HdmiRxInfo {
         return (sum & 0xFF) == 0;
     }
 
+    /** The extended colorimetries of CTA-861, by EC. */
+    private static final List<String> EXTENDED = List.of(XVYCC601, XVYCC709, SYCC601, OPYCC601, OPRGB, BT2020_CL, BT2020);
+
     private static void colorimetry(HdmiRxInfo i, int c, int ec, int pb14) {
         switch (c) {
-            case 0:
+            case 0 -> {
                 // no data: RGB is sRGB / BT.709 primaries, YCbCr follows the format (SD BT.601, else BT.709)
                 if (i.format == null) return;
-                i.colorimetry = !RGB.equals(i.format) && i.height > 0 && i.height <= 576 ? BT601 : BT709;
+                i.colorimetry = !RGB.equals(i.format) && i.height <= 576 ? BT601 : BT709;
                 i.colorimetryDefault = true;
-                return;
-            case 1: i.colorimetry = BT601; return;
-            case 2: i.colorimetry = BT709; return;
-            default:
-                String[] ext = {XVYCC601, XVYCC709, SYCC601, OPYCC601, OPRGB, BT2020_CL, BT2020};
-                if (ec >= 0 && ec < ext.length) i.colorimetry = ext[ec];
+            }
+            case 1 -> i.colorimetry = BT601;
+            case 2 -> i.colorimetry = BT709;
+            default -> {
+                if (ec >= 0 && ec < EXTENDED.size()) i.colorimetry = EXTENDED.get(ec);
                 else if (ec == 7 && pb14 >= 0 && ((pb14 >> 4) & 0xF) <= 1) i.colorimetry = P3;   // ACE 0 D65, 1 theater
+            }
         }
     }
 
@@ -376,21 +375,21 @@ public final class HdmiRxInfo {
         return yq == 1 ? FULL : yq == 0 ? LIMITED : null;
     }
 
-    /** True when an HDMI 1.4 VSIF names an extended resolution (4K sent with VIC 0 and an HDMI_VIC). */
+    /** True when an HDMI 1.4 VSIF names an extended resolution (4K sent with VIC 0 and an HDMI_VIC); a byte not printed (-1) fits neither. */
     private static boolean hdmiVic(int[] vs) {
-        if (vs[0] != 0x81 || vs[5] < 0 || vs[6] < 0 || vs[7] < 0 || vs[8] < 0) return false;
         int oui = vs[5] | (vs[6] << 8) | (vs[7] << 16);
-        return oui == OUI_HDMI14 && ((vs[8] >> 5) & 7) == HDMI_VIDEO_EXT;
+        return vs[0] == VS_TYPE && oui == OUI_HDMI14 && ((vs[8] >> 5) & 7) == HDMI_VIDEO_EXT;
     }
 
+    /** The colour format of the AVI InfoFrame's Y. */
     private static String formatOfY(int y) {
-        switch (y) {
-            case 0: return RGB;
-            case 1: return YUV422;
-            case 2: return YUV444;
-            case 3: return YUV420;
-            default: return null;
-        }
+        return switch (y) {
+            case 0 -> RGB;
+            case 1 -> YUV422;
+            case 2 -> YUV444;
+            case 3 -> YUV420;
+            default -> null;
+        };
     }
 
     private static String format(String kind, String sampling) {

@@ -148,7 +148,7 @@ public final class SignalLanguagesTest {
         for (String language : languages) {
             speak(language);
             for (Signal signal : new Signal[] {console(), film()}) {
-                SignalSheet s = SignalSheet.build(signal, signal.port > 0 ? "lumen_gamut" : null, EnumSet.allOf(SignalItem.class), SignalPanel.words(app));
+                SignalSheet s = new SignalSheet(signal, signal.port > 0 ? "lumen_gamut" : null, EnumSet.allOf(SignalItem.class), SignalPanel.words(app));
                 assertThat(s.cardRows.size()).isAtLeast(4);
                 for (PanelMode mode : new PanelMode[] {PanelMode.COMPACT, PanelMode.DETAIL}) {
                     show(mode, s, root -> {
@@ -168,7 +168,7 @@ public final class SignalLanguagesTest {
     @Test
     public void arabicReadsFromTheRight() throws Exception {
         Map<String, String> t = speak("ar");
-        SignalSheet s = SignalSheet.build(console(), null, EnumSet.allOf(SignalItem.class), SignalPanel.words(app));
+        SignalSheet s = new SignalSheet(console(), null, EnumSet.allOf(SignalItem.class), SignalPanel.words(app));
         assertThat(s.big).isEqualTo("3840\u00d72160 @ 23.976 Hz");
         show(PanelMode.COMPACT, s, root -> {
             assertThat(root.getLayoutDirection()).isEqualTo(View.LAYOUT_DIRECTION_RTL);

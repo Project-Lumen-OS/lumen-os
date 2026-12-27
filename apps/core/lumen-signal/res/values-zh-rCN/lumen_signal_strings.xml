@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">帧率</string>
     <string name="lumen_signal_cadence_smooth">无卡顿</string>
     <string name="lumen_signal_cadence_judder">可能卡顿</string>
-    <string name="lumen_signal_verdict_smooth">与信号源帧率相同，无卡顿</string>
     <string name="lumen_signal_verdict_judder">投影仪显示 %1$s Hz，信号为 %2$s Hz。平缓的画面可能会卡顿。请在播放器上开启帧率匹配。</string>
     <string name="lumen_signal_r_dv_mode">Dolby Vision 模式</string>
     <string name="lumen_signal_dv_dark">暗</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">投影仪扬声器</string>
     <string name="lumen_signal_out_wired">耳机或线路输出</string>
     <string name="lumen_signal_out_other">其他设备</string>
-    <string name="lumen_signal_sound_line">声音：%1$s</string>
     <string name="lumen_signal_popup_row">信号变化时显示</string>
     <string name="lumen_signal_hint_hold">长按</string>
     <string name="lumen_signal_hint_more">详情</string>

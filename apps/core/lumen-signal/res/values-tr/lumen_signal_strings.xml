@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">Kare hızı</string>
     <string name="lumen_signal_cadence_smooth">takılma yok</string>
     <string name="lumen_signal_cadence_judder">takılma olabilir</string>
-    <string name="lumen_signal_verdict_smooth">Kaynakla aynı hız, takılma yok</string>
     <string name="lumen_signal_verdict_judder">Projektör %1$s Hz gösteriyor, sinyal %2$s Hz. Akıcı sahnelerde takılma olabilir. Oynatıcıda kare hızı eşleştirmeyi açın.</string>
     <string name="lumen_signal_r_dv_mode">Dolby Vision modu</string>
     <string name="lumen_signal_dv_dark">Koyu</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">projektör hoparlörleri</string>
     <string name="lumen_signal_out_wired">kulaklık veya hat çıkışı</string>
     <string name="lumen_signal_out_other">başka bir cihaz</string>
-    <string name="lumen_signal_sound_line">Ses: %1$s</string>
     <string name="lumen_signal_popup_row">Sinyal değişince göster</string>
     <string name="lumen_signal_hint_hold">Basılı tut</string>
     <string name="lumen_signal_hint_more">ayrıntılar</string>

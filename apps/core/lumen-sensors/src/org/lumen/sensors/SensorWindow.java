@@ -29,9 +29,7 @@ import org.lumen.ui.theme.TextStyle;
  * scroll), or a text sheet (diagnostics). Same places, type and Lumen 2.0 colours as the signal panel.
  */
 final class SensorWindow {
-    private static final TextStyle CARD_TITLE = Theme.Text.MENU_CAPTION,
-            CARD_LABEL = Theme.Text.MENU_CAPTION, CARD_VALUE = Theme.Text.MENU_VALUE,
-            MONO = Theme.Text.MENU_CAPTION;
+    private static final TextStyle CARD_TITLE = Theme.Text.MENU_CAPTION, MONO = Theme.Text.MENU_CAPTION;
     private static final int CARD_ROW_H = 28;
 
     private final Context c;
@@ -70,7 +68,7 @@ final class SensorWindow {
      */
     void show(PanelMode mode, SensorSheet s, boolean held) {
         w.show(mode, () -> {
-            SensorSheet.Words t = SensorPanel.words(c);
+            SignalText.Words t = SensorPanel.words(c);
             SignalLook look = w.look();
             if (mode != PanelMode.DETAIL) return card(s, look, t);
             return sheet(t.get("title"), rows(s, look), look, held ? null : t.get("hint_hide"),
@@ -89,18 +87,18 @@ final class SensorWindow {
                 t.setPadding(0, w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_TEXT), 0, w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_TEXT));
                 list.addView(t);
             }
-            SensorSheet.Words words = SensorPanel.words(c);
+            SignalText.Words words = SensorPanel.words(c);
             return sheet(title, list, look, words.get("hint_refresh"), words.get("hint_close"));
         }, () -> showText(title, text));
     }
 
-    private View card(SensorSheet s, SignalLook look, SensorSheet.Words t) {
+    private View card(SensorSheet s, SignalLook look, SignalText.Words t) {
         LinearLayout box = w.column(look);
         box.setPadding(w.d(Theme.Space.MENU_CARD_PAD_H), w.d(Theme.Space.MENU_CARD_PAD_V), w.d(Theme.Space.MENU_CARD_PAD_H), w.d(Theme.Space.MENU_CARD_PAD_V));
         box.addView(w.iconLine(R.drawable.lumen_ic_info, t.get("title"), CARD_TITLE, look.mute, look.mute),
                 w.margins(0, 0, 0, 10));
-        for (SensorSheet.Row r : s.cardRows) box.addView(row(r, look, CARD_LABEL, CARD_VALUE, CARD_ROW_H, false));
-        if (s.cardRows.isEmpty()) box.addView(w.text(t.get("none"), CARD_LABEL, look.mute));
+        for (SensorSheet.Row r : s.cardRows) box.addView(row(r, look, CARD_ROW_H));
+        if (s.cardRows.isEmpty()) box.addView(w.text(t.get("none"), LABEL, look.mute));
         box.addView(w.cardHint(look), w.margins(0, 14, 0, 0));
         return box;
     }
@@ -109,12 +107,12 @@ final class SensorWindow {
         LinearLayout list = new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
         for (SensorSheet.Row r : s.rows) {
-            if (r.section) {
-                TextView t = w.text(r.label.toUpperCase(c.getResources().getConfiguration().getLocales().get(0)), SECTION,
+            if (r.section()) {
+                TextView t = w.text(r.label().toUpperCase(c.getResources().getConfiguration().getLocales().get(0)), SECTION,
                         look.mute);
                 list.addView(t, w.margins(0, 14, 0, 4));
             } else {
-                list.addView(row(r, look, LABEL, VALUE, ROW_H, true));
+                list.addView(w.lined(row(r, look, ROW_H), look));
             }
         }
         if (s.rows.isEmpty()) list.addView(w.text(SensorPanel.words(c).get("none"), LABEL, look.mute));
@@ -133,11 +131,11 @@ final class SensorWindow {
         return box;
     }
 
-    private View row(SensorSheet.Row r, SignalLook look, TextStyle label, TextStyle value, int h, boolean line) {
+    private View row(SensorSheet.Row r, SignalLook look, int h) {
         LinearLayout l = w.line(h);
-        l.addView(w.text(r.label, label, look.mute), new LinearLayout.LayoutParams(0,
+        l.addView(w.text(r.label(), LABEL, look.mute), new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        l.addView(w.text(r.value, value, look.ink));
-        return line ? w.lined(l, look) : l;
+        l.addView(w.text(r.value(), VALUE, look.ink));
+        return l;
     }
 }

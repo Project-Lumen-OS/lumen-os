@@ -41,7 +41,7 @@ class SignalStateTest {
     private Signal now() { return sim.state.now(); }
 
     private String card() {
-        return SignalSheet.build(now(), null, sim.state.items(), SignalTest.WORDS).big;
+        return new SignalSheet(now(), null, sim.state.items(), SignalTest.WORDS).big;
     }
 
     /** A film plays in an app. */
@@ -635,7 +635,7 @@ class SignalStateTest {
         }
         assertThat(now().vrrMoving).isTrue();
         assertThat(card()).isEqualTo("3840\u00d72160 @ VRR");
-        SignalSheet s = SignalSheet.build(now(), null, sim.state.items(), SignalTest.WORDS);
+        SignalSheet s = new SignalSheet(now(), null, sim.state.items(), SignalTest.WORDS);
         assertThat(s.chips.toString()).contains("VRR");
     }
 

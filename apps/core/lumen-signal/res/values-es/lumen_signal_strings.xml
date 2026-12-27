@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">Fotogramas</string>
     <string name="lumen_signal_cadence_smooth">sin tirones</string>
     <string name="lumen_signal_cadence_judder">posibles tirones</string>
-    <string name="lumen_signal_verdict_smooth">Misma frecuencia que la fuente, sin tirones</string>
     <string name="lumen_signal_verdict_judder">El proyector muestra %1$s Hz y la señal es de %2$s Hz. Puede haber tirones en las escenas suaves. Activa en el reproductor el ajuste de la frecuencia de imagen.</string>
     <string name="lumen_signal_r_dv_mode">Modo Dolby Vision</string>
     <string name="lumen_signal_dv_dark">Oscuro</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">altavoces del proyector</string>
     <string name="lumen_signal_out_wired">auriculares o salida de línea</string>
     <string name="lumen_signal_out_other">otro dispositivo</string>
-    <string name="lumen_signal_sound_line">Sonido: %1$s</string>
     <string name="lumen_signal_popup_row">Mostrar cuando cambie la señal</string>
     <string name="lumen_signal_hint_hold">Mantén</string>
     <string name="lumen_signal_hint_more">detalles</string>

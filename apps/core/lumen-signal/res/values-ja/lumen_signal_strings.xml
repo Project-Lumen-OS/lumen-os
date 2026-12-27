@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">フレームレート</string>
     <string name="lumen_signal_cadence_smooth">カクつきなし</string>
     <string name="lumen_signal_cadence_judder">カクつく可能性あり</string>
-    <string name="lumen_signal_verdict_smooth">ソースと同じレート、カクつきなし</string>
     <string name="lumen_signal_verdict_judder">プロジェクターは %1$s Hz、信号は %2$s Hz です。なめらかな場面でカクつくことがあります。プレーヤー側でフレームレートの自動調整をオンにしてください。</string>
     <string name="lumen_signal_r_dv_mode">Dolby Vision モード</string>
     <string name="lumen_signal_dv_dark">暗い</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">プロジェクターのスピーカー</string>
     <string name="lumen_signal_out_wired">ヘッドホンまたはライン出力</string>
     <string name="lumen_signal_out_other">別の機器</string>
-    <string name="lumen_signal_sound_line">音声：%1$s</string>
     <string name="lumen_signal_popup_row">信号が変わったら表示</string>
     <string name="lumen_signal_hint_hold">長押し</string>
     <string name="lumen_signal_hint_more">詳細</string>

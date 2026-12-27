@@ -16,5 +16,5 @@ final class Shown extends SignalValues {
         return new Signal(1, this, rate, vrrMoving, videoRate, panelRate, rx, EnumSet.allOf(SignalItem.class));
     }
 
-    SignalSheet sheet(Set<SignalItem> items, SignalText.Words w) { return SignalSheet.build(signal(), auto, items, w); }
+    SignalSheet sheet(Set<SignalItem> items, SignalText.Words w) { return new SignalSheet(signal(), auto, items, w); }
 }

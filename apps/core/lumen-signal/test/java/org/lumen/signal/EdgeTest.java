@@ -43,7 +43,7 @@ class EdgeTest {
 
     @Test
     void budgetWindowFreesExactlyAfterOneSecond() {
-        SignalBudget b = new SignalBudget();
+        SignalBudget<SignalItem> b = new SignalBudget<>(SignalItem.HAL);
         java.util.Set<SignalItem> all = EnumSet.allOf(SignalItem.class);
         assertThat(SignalTest.due(b, all, 0, PanelMode.DETAIL, true)).hasSize(SignalBudget.MAX_PER_SECOND);
         assertThat(SignalTest.due(b, all, SignalBudget.WINDOW_MS - 1, PanelMode.DETAIL, true)).isEmpty();
@@ -232,10 +232,10 @@ class EdgeTest {
         assertThat(SignalFormat.dvKey(SignalFormat.DV_DARK)).isEqualTo(SignalText.DV_DARK);
         assertThat(SignalFormat.dvKey(7)).isNull();
         String[] range = {SignalText.RANGE_AUTO, SignalText.RANGE_FULL, SignalText.RANGE_LIMITED};
-        for (int v = 0; v < range.length; v++) assertThat(SignalFormat.rangeKey(SignalFormat.rangeToken(v)))
+        for (int v = 0; v < range.length; v++) assertThat(SignalFormat.rangeKey(SignalFormat.rangeToken(v), null))
                 .isEqualTo(range[v]);
         assertThat(SignalFormat.rangeToken(3)).isNull();
-        assertThat(SignalFormat.rangeKey("x")).isNull();
+        assertThat(SignalFormat.rangeKey("x", null)).isNull();
         String[] sound = {SignalText.FMT_AUTO, SignalText.FMT_PCM, SignalText.FMT_PASS, SignalText.FMT_MANUAL};
         for (int v = 0; v < sound.length; v++) assertThat(SignalFormat.soundFormatKey(SignalFormat.soundFormatToken(v)))
                 .isEqualTo(sound[v]);
@@ -383,7 +383,7 @@ class EdgeTest {
     }
     private static SignalSheet.Row row(Shown v, String key) {
         for (SignalSheet.Row r : v.sheet(SignalTest.allItems(), SignalTest.WORDS).rows) {
-            if (key.equals(r.key)) return r;
+            if (key.equals(r.key())) return r;
         }
         return null;
     }
@@ -431,7 +431,7 @@ class EdgeTest {
             rx.maxCll = light[k][0];
             rx.maxFall = light[k][1];
             SignalSheet.Row r = row(withRx(rx), SignalText.R_LIGHT);
-            assertWithMessage("light %s", k).that(r == null ? null : r.value).isEqualTo(text[k]);
+            assertWithMessage("light %s", k).that(r == null ? null : r.value()).isEqualTo(text[k]);
         }
         HdmiRxInfo rx = new HdmiRxInfo();
         rx.eotf = InfoFrames.EOTF_PQ;

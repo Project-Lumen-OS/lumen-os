@@ -91,7 +91,7 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
 
     static String rows(Set<SignalItem> items, String receiver) {
         StringBuilder b = new StringBuilder();
-        for (SignalItem i : items) if (i.hal || i.bridge) b.append(i.token).append('\t').append(i.bridge ? receiver : "x").append("\tn\n");
+        for (SignalItem i : items) if (i.by != SignalItem.By.ANDROID) b.append(i.token).append('\t').append(i.by == SignalItem.By.BRIDGE ? receiver : "x").append("\tn\n");
         return b.toString();
     }
 
@@ -184,7 +184,7 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
 
     @Override public Set<SignalItem> items() {
         Set<SignalItem> all = EnumSet.noneOf(SignalItem.class);
-        for (SignalItem i : SignalItem.values()) if (i.hal) all.add(i);        // no reader has the receiver: it is the image's
+        for (SignalItem i : SignalItem.values()) if (i.by == SignalItem.By.HAL) all.add(i);        // no reader has the receiver: it is the image's
         return all;
     }
 

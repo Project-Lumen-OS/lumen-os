@@ -49,7 +49,7 @@ final class ReadingCaps {
             if (s == null) return m;
             m.put("min_ms", String.valueOf(MIN_MS));
             List<String> items = new ArrayList<>();
-            for (SignalItem i : s.items()) if (i.hal || i.bridge) items.add(i.token);
+            for (SignalItem i : s.items()) if (i.by != SignalItem.By.ANDROID) items.add(i.token);
             m.put("items", String.join(",", items));
             return m;
         }

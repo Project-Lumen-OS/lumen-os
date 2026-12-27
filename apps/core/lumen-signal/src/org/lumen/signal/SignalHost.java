@@ -51,13 +51,11 @@ final class SignalHost implements SignalState.Host {
         for (SignalItem i : items) {
             try {
                 switch (i) {
-                    case SCREEN: screen(to); break;
-                    case AUDIO_OUT: audio(to); break;
-                    case SOUND_FORMAT:
-                        to.soundFormat = SignalFormat.soundFormatToken(Settings.Global.getInt(app.getContentResolver(),
-                                ENCODED_SURROUND, 0));
-                        break;
-                    default: break;
+                    case SCREEN -> screen(to);
+                    case AUDIO_OUT -> audio(to);
+                    case SOUND_FORMAT -> to.soundFormat = SignalFormat.soundFormatToken(
+                            Settings.Global.getInt(app.getContentResolver(), ENCODED_SURROUND, 0));
+                    default -> { }
                 }
             } catch (Throwable t) {
                 to.failed(i);
@@ -82,23 +80,17 @@ final class SignalHost implements SignalState.Host {
     }
 
     static String token(int type) {
-        switch (type) {
-            case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER: return SignalFormat.OUT_SPEAKER;
-            case AudioDeviceInfo.TYPE_HDMI_ARC: return SignalFormat.OUT_ARC;
-            case AudioDeviceInfo.TYPE_HDMI_EARC: return SignalFormat.OUT_EARC;
-            case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP:
-            case AudioDeviceInfo.TYPE_BLE_HEADSET:
-            case AudioDeviceInfo.TYPE_BLE_SPEAKER:
-            case AudioDeviceInfo.TYPE_BLE_BROADCAST: return SignalFormat.OUT_BT;
-            case AudioDeviceInfo.TYPE_USB_DEVICE:
-            case AudioDeviceInfo.TYPE_USB_HEADSET:
-            case AudioDeviceInfo.TYPE_USB_ACCESSORY: return SignalFormat.OUT_USB;
-            case AudioDeviceInfo.TYPE_WIRED_HEADPHONES:
-            case AudioDeviceInfo.TYPE_WIRED_HEADSET:
-            case AudioDeviceInfo.TYPE_LINE_ANALOG:
-            case AudioDeviceInfo.TYPE_AUX_LINE: return SignalFormat.OUT_WIRED;
-            case AudioDeviceInfo.TYPE_HDMI: return SignalFormat.OUT_HDMI;
-            default: return SignalFormat.OUT_OTHER;
-        }
+        return switch (type) {
+            case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> SignalFormat.OUT_SPEAKER;
+            case AudioDeviceInfo.TYPE_HDMI_ARC -> SignalFormat.OUT_ARC;
+            case AudioDeviceInfo.TYPE_HDMI_EARC -> SignalFormat.OUT_EARC;
+            case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLE_SPEAKER,
+                    AudioDeviceInfo.TYPE_BLE_BROADCAST -> SignalFormat.OUT_BT;
+            case AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_ACCESSORY -> SignalFormat.OUT_USB;
+            case AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_LINE_ANALOG,
+                    AudioDeviceInfo.TYPE_AUX_LINE -> SignalFormat.OUT_WIRED;
+            case AudioDeviceInfo.TYPE_HDMI -> SignalFormat.OUT_HDMI;
+            default -> SignalFormat.OUT_OTHER;
+        };
     }
 }

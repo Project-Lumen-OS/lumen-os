@@ -65,8 +65,8 @@ public final class SensorLanguagesTest {
             NamedResources.use(R.class);
             NamedResources.texts(AppTexts.shown(language, new File(System.getProperty("shared.res")), new File(System.getProperty("signal.res")), RES));
             for (SensorValues v : new SensorValues[] {everything(), new SensorValues()}) {
-                SensorSheet s = SensorSheet.build(v, EnumSet.allOf(SensorItem.class), SensorPanel.words(app));
-                for (SensorSheet.Row r : s.rows) if (r.label.equals(r.key)) faults.add(language + ": no text for " + r.key);
+                SensorSheet s = new SensorSheet(v, EnumSet.allOf(SensorItem.class), SensorPanel.words(app));
+                for (SensorSheet.Row r : s.rows) if (r.label().equals(r.key())) faults.add(language + ": no text for " + r.key());
                 for (PanelMode mode : new PanelMode[] {PanelMode.COMPACT, PanelMode.DETAIL}) {
                     SensorWindow w = new SensorWindow(app, () -> {}, () -> {});
                     w.show(mode, s, false);

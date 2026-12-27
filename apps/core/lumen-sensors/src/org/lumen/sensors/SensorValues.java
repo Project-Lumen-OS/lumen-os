@@ -11,19 +11,7 @@ public final class SensorValues {
 
     /** Takes the fields of {@code items} from {@code fresh} (an item asked and not answered is cleared). */
     public void merge(SensorValues fresh, Iterable<SensorItem> items) {
-        for (SensorItem i : items) {
-            switch (i) {
-                case TEMP_SYSTEM: tempSystem = fresh.tempSystem; break;
-                case TEMP_LIGHT: tempLight = fresh.tempLight; break;
-                case TEMP_DMD: tempDmd = fresh.tempDmd; break;
-                case TOF: tofMm = fresh.tofMm; break;
-                case MOTION: accel = fresh.accel; gyro = fresh.gyro; break;
-                case TEMP_SOC: tempSoc = fresh.tempSoc; break;
-                case CPU: cpuPercent = fresh.cpuPercent; break;
-                case RAM: ramPercent = fresh.ramPercent; break;
-                default: break;
-            }
-        }
+        for (SensorItem i : items) i.copy.accept(this, fresh);
     }
 
     /** A plausible temperature in degrees C or null (0 is the vendor's "no sensor"). */

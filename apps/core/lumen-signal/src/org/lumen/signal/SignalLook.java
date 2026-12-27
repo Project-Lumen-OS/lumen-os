@@ -11,7 +11,7 @@ import org.lumen.ui.theme.Theme;
  */
 public final class SignalLook {
     public final boolean dark;
-    public final int card, ink, mute, line, chip, chipInk, accent, onAccent, ok, warn, okBg, warnBg, key;
+    public final int card, ink, mute, line, chip, chipInk, accent, onAccent, ok, warn, warnBg, key;
 
     private SignalLook(Palette p) {
         dark = p.dark;
@@ -25,7 +25,6 @@ public final class SignalLook {
         onAccent = p.onPfocus;
         ok = p.okPanel;
         warn = p.warn;
-        okBg = Palette.alpha(ok, Theme.Alpha.TINT);
         warnBg = Palette.alpha(warn, Theme.Alpha.TINT);
         key = chip;
     }

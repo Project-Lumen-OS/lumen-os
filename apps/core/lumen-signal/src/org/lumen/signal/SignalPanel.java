@@ -11,8 +11,10 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 /**
  * The signal panel of every Lumen projector (README.md): what {@link SignalState} knows, drawn as a small card or the full
@@ -26,8 +28,6 @@ public final class SignalPanel {
     public static final String ACTION = "org.lumen.projector.action.SIGNAL_PANEL";
     private static final String PREFS = "lumen_signal", POPUP = "popup", PIN = "pin", REFRESH = "refresh";
     private static final long PIN_MS = 1_000L;
-    /** stock TvHandler: event 0 "status:3" = the HDMI signal is stable (a new input, a new format) */
-    private static final String STABLE = "status:3";
     /** The panel as a client of the state. */
     private static final Object CLIENT = "signal panel";
 
@@ -68,13 +68,13 @@ public final class SignalPanel {
 
     private SignalPanel() {}
 
-    private static volatile java.util.function.Supplier<String> sAutoSpace = () -> null;
+    private static volatile Supplier<String> sAutoSpace = () -> null;
 
     /**
      * Lumen Core hands over what Auto colour space stands for now (a menu token of the colour space row, null = nothing):
      * the panel names it "BT.2020 (Auto)" in its Color space row, like Auto range. Read on the main thread at every draw.
      */
-    public static void setAutoSpace(java.util.function.Supplier<String> s) { sAutoSpace = s == null ? () -> null : s; }
+    public static void setAutoSpace(Supplier<String> s) { sAutoSpace = s == null ? () -> null : s; }
 
     /**
      * App start, once: the model's reader (null = no panel on this model) and the menu's words for the rows the panel
@@ -173,8 +173,7 @@ public final class SignalPanel {
     /** Hears every GmTvManager event of type 0 or 13 on the vendor's thread (Lumen Core's EV_SIGNAL); must only post. */
     public interface EventListener { void onEvent(int type, String msg); }
 
-    private static final java.util.concurrent.CopyOnWriteArrayList<EventListener> LISTENERS =
-            new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final CopyOnWriteArrayList<EventListener> LISTENERS = new CopyOnWriteArrayList<>();
 
     public static void addEventListener(EventListener l) { LISTENERS.addIfAbsent(l); }
 
@@ -186,7 +185,7 @@ public final class SignalPanel {
         if (msg == null || (type != SignalState.EVENT_SIGNAL && type != SignalState.EVENT_HDR)) return;
         MAIN.post(() -> { if (sState != null) sState.event(type, msg); });
         for (EventListener l : LISTENERS) l.onEvent(type, msg);
-        if (type != SignalState.EVENT_SIGNAL || !msg.trim().startsWith(STABLE)) return;
+        if (type != SignalState.EVENT_SIGNAL || !msg.trim().startsWith(SignalState.STABLE)) return;
         MAIN.post(() -> {
             Context c = sApp;
             if (c == null || !available(c) || TOGGLE.mode() != PanelMode.HIDDEN) return;
@@ -251,10 +250,9 @@ public final class SignalPanel {
         } catch (RuntimeException e) {
             Log.d(TAG, "auto colour space: " + e);              // Core's mark is never worth a failed draw
         }
-        SignalSheet s = SignalSheet.build(sState.now(), auto, sState.items(), words(sApp));
+        SignalSheet s = new SignalSheet(sState.now(), auto, sState.items(), words(sApp));
         boolean pinned = TOGGLE.pinned(), held = TOGGLE.held();
-        String key = mode + "|" + popupOn(sApp) + "|" + pinned + held + "|" + s.port + s.big + s.chips + s.verdict + s.sound
-                + s.cardRows + s.rows;
+        String key = mode + "|" + popupOn(sApp) + "|" + pinned + held + "|" + s.port + s.big + s.chips + s.verdict + s.cardRows + s.rows;
         if (!force && key.equals(sDrawn)) return;
         sDrawn = key;
         sWindow.show(mode, s, popupOn(sApp), pinned, held);
@@ -262,12 +260,11 @@ public final class SignalPanel {
 
     /** The texts of the current language: string resources lumen_signal_*, and the menu's own words for its rows. */
     static SignalText.Words words(Context c) {
+        SignalText.Words own = words(c, "lumen_signal_");
         return new SignalText.Words() {
-            @Override public String get(String key, Object... args) {
-                int id = c.getResources().getIdentifier("lumen_signal_" + key, "string", c.getPackageName());
-                if (id == 0) return key;
-                return args.length == 0 ? c.getString(id) : c.getString(id, args);
-            }
+            @Override public String get(String key, Object... args) { return own.get(key, args); }
+
+            @Override public char decimal() { return own.decimal(); }
 
             @Override public String menuTitle(String feature) {
                 return sMenu == null ? null : sMenu.title(c, feature);
@@ -276,17 +273,26 @@ public final class SignalPanel {
             @Override public String menuOption(String feature, String token) {
                 return sMenu == null ? null : sMenu.option(c, feature, token);
             }
+        };
+    }
+
+    /** The texts of a developer card in the current language: the string resources whose names start with {@code prefix}. */
+    public static SignalText.Words words(Context c, String prefix) {
+        return new SignalText.Words() {
+            @Override public String get(String key, Object... args) {
+                int id = c.getResources().getIdentifier(prefix + key, "string", c.getPackageName());
+                if (id == 0) return key;
+                return args.length == 0 ? c.getString(id) : c.getString(id, args);
+            }
 
             @Override public char decimal() { return SignalText.decimal(c.getResources().getConfiguration().getLocales().get(0)); }
         };
     }
 
-    private static String asset(Context c, String name) {
+    /** The text of an asset of the app, null without it. */
+    public static String asset(Context c, String name) {
         try (InputStream in = c.getAssets().open(name)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-            return out.toString("UTF-8");
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (Throwable t) {
             Log.i(TAG, "no " + name + ": " + t);
             return null;

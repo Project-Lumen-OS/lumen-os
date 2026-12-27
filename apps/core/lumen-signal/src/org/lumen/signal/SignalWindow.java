@@ -32,8 +32,7 @@ import org.lumen.ui.theme.TextStyle;
 final class SignalWindow {
     /** Type of the small card (design px): small and calm. */
     private static final TextStyle CARD_PORT = Theme.Text.MENU_CAPTION, CARD_BIG = Theme.Text.TITLE,
-            CHIP = Theme.Text.MENU_CHIP, CARD_LINE = Theme.Text.MENU_VALUE,
-            CARD_LABEL = Theme.Text.MENU_CAPTION;
+            CHIP = Theme.Text.MENU_CHIP;
     private static final int CHIP_H = 30, CARD_ROW_H = 28;
 
     private final Context c;
@@ -79,8 +78,8 @@ final class SignalWindow {
             big.setSingleLine(true);
             box.addView(big, w.margins(0, 10, 0, 12));
         }
-        for (SignalSheet.Row r : s.cardRows) box.addView(cardRow(r, look), w.fill(0, 0));
-        if (s.judder == Judder.JUDDER) box.addView(status(s, look), w.fill(12, 0));
+        for (SignalSheet.Row r : s.cardRows) box.addView(line(r, CARD_ROW_H, 10, look), w.fill(0, 0));
+        if (s.verdict != null) box.addView(warning(s, look), w.fill(12, 0));
         box.addView(w.cardHint(look), w.margins(0, 14, 0, 0));
         return box;
     }
@@ -96,8 +95,8 @@ final class SignalWindow {
         if (!s.chips.isEmpty()) box.addView(chips(s, look), w.fill(12, 0));
         LinearLayout list = new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
-        for (SignalSheet.Row r : s.rows) list.addView(r.section ? section(r, look) : row(r, look),
-                r.section ? w.fill(14, 2) : w.fill(0, 0));
+        for (SignalSheet.Row r : s.rows) list.addView(r.section() ? section(r, look) : row(r, look),
+                r.section() ? w.fill(14, 2) : w.fill(0, 0));
         box.addView(w.scroll(list), OverlayWindow.rest());
         box.addView(popupRow(t, look, popupOn), w.fill(12, 10));
         box.addView(held ? w.hints(look, new int[] {R.drawable.lumen_ic_arrow_back}, new String[] {t.get(SignalText.HINT_FOLD)})
@@ -107,49 +106,30 @@ final class SignalWindow {
     }
 
     private View section(SignalSheet.Row r, SignalLook look) {
-        int icon = SignalText.SEC_INPUT.equals(r.key) ? R.drawable.lumen_ic_input
-                : SignalText.SEC_SOUND.equals(r.key) ? R.drawable.lumen_ic_volume : R.drawable.lumen_ic_keystone;
-        LinearLayout l = w.iconLine(icon, r.label.toUpperCase(c.getResources().getConfiguration().getLocales().get(0)),
+        int icon = SignalText.SEC_INPUT.equals(r.key()) ? R.drawable.lumen_ic_input
+                : SignalText.SEC_SOUND.equals(r.key()) ? R.drawable.lumen_ic_volume : R.drawable.lumen_ic_keystone;
+        return w.iconLine(icon, r.label().toUpperCase(c.getResources().getConfiguration().getLocales().get(0)),
                 SECTION, look.mute, look.mute);
-        return l;
     }
 
     private View row(SignalSheet.Row r, SignalLook look) {
-        LinearLayout l = new LinearLayout(c);
-        l.setOrientation(LinearLayout.HORIZONTAL);
-        l.setGravity(Gravity.CENTER_VERTICAL);
-        l.setMinimumHeight(w.d(ROW_H));
+        LinearLayout l = line(r, ROW_H, 8, look);
         l.setPadding(0, w.d(Theme.Space.MENU_ROW_PAD_V), 0, w.d(Theme.Space.MENU_ROW_PAD_V));
-        l.addView(w.text(r.label, LABEL, look.mute), new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (r.small != null) l.addView(w.text(r.small, SMALL, look.mute), w.margins(8, 0, 8, 0));
-        l.addView(w.text(r.value, VALUE, look.tone(r.tone)));
-        LinearLayout wrap = new LinearLayout(c);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.addView(l);
-        View line = new View(c);
-        line.setBackgroundColor(look.line);
-        wrap.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, w.d(1))));
-        return wrap;
+        return w.lined(l, look);
     }
 
-    /** One line of the small card: the label left, quiet; the value right (the setting small before it). */
-    private View cardRow(SignalSheet.Row r, SignalLook look) {
-        LinearLayout l = new LinearLayout(c);
-        l.setOrientation(LinearLayout.HORIZONTAL);
-        l.setGravity(Gravity.CENTER_VERTICAL);
-        l.setMinimumHeight(w.d(CARD_ROW_H));
-        l.addView(w.text(r.label, CARD_LABEL, look.mute), new LinearLayout.LayoutParams(0,
+    /** The label left, quiet; the value right (its note small before it, {@code gap} apart). */
+    private LinearLayout line(SignalSheet.Row r, int height, int gap, SignalLook look) {
+        LinearLayout l = w.line(height);
+        l.addView(w.text(r.label(), LABEL, look.mute), new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (r.small != null) l.addView(w.text(r.small, CARD_LABEL, look.mute), w.margins(8, 0, 10, 0));
-        l.addView(w.text(r.value, CARD_LINE, look.tone(r.tone)));
+        if (r.small() != null) l.addView(w.text(r.small(), SMALL, look.mute), w.margins(8, 0, gap, 0));
+        l.addView(w.text(r.value(), VALUE, look.tone(r.tone())));
         return l;
     }
 
     private View popupRow(SignalText.Words t, SignalLook look, boolean on) {
-        LinearLayout l = new LinearLayout(c);
-        l.setOrientation(LinearLayout.HORIZONTAL);
-        l.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout l = w.line(0);
         l.setPaddingRelative(w.d(Theme.Space.MENU_ROW_PAD_H_OVERLAY_POPUP_ROW_START), w.d(Theme.Space.MENU_ROW_PAD_V_OVERLAY), w.d(Theme.Space.MENU_ROW_PAD_H_OVERLAY_POPUP_ROW), w.d(Theme.Space.MENU_ROW_PAD_V_OVERLAY));
         l.setBackground(w.round(look.chip, 14));
         l.addView(w.text(t.get(SignalText.POPUP_ROW), OverlayWindow.LABEL, look.ink),
@@ -170,23 +150,21 @@ final class SignalWindow {
     private View chips(SignalSheet s, SignalLook look) {
         Flow l = new Flow(c, w.d(Theme.Space.MENU_ITEM_GAP_OVERLAY_CHIPS));
         for (SignalSheet.Chip ch : s.chips) {
-            TextView t = w.text(ch.text, CHIP, ch.accent ? look.onAccent : look.chipInk);
+            TextView t = w.text(ch.text(), CHIP, ch.accent() ? look.onAccent : look.chipInk);
             t.setGravity(Gravity.CENTER);
             t.setSingleLine(true);
             t.setPadding(w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_CHIPS), 0, w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_CHIPS), 0);
-            t.setBackground(w.round(ch.accent ? look.accent : look.chip, CHIP_H / 2));
+            t.setBackground(w.round(ch.accent() ? look.accent : look.chip, CHIP_H / 2));
             l.addView(t, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, w.d(CHIP_H)));
         }
         return l;
     }
 
-    private View status(SignalSheet s, SignalLook look) {
-        boolean ok = s.judder == Judder.SMOOTH;
-        LinearLayout l = w.iconLine(ok ? R.drawable.lumen_ic_check_circle : R.drawable.lumen_ic_warning, s.verdict, CARD_LINE,
-                look.ink, ok ? look.ok : look.warn);
-        l.setGravity(ok ? Gravity.CENTER_VERTICAL : Gravity.TOP);
+    private View warning(SignalSheet s, SignalLook look) {
+        LinearLayout l = w.iconLine(R.drawable.lumen_ic_warning, s.verdict, VALUE, look.ink, look.warn);
+        l.setGravity(Gravity.TOP);
         l.setPadding(w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_CHIPS), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_STATUS), w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_CHIPS), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_STATUS));
-        l.setBackground(w.round(ok ? look.okBg : look.warnBg, 12));
+        l.setBackground(w.round(look.warnBg, 12));
         return l;
     }
 

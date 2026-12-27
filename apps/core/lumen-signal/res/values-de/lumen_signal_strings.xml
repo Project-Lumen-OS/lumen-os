@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">Bildrate</string>
     <string name="lumen_signal_cadence_smooth">kein Ruckeln</string>
     <string name="lumen_signal_cadence_judder">Ruckeln möglich</string>
-    <string name="lumen_signal_verdict_smooth">Gleiche Rate wie die Quelle, kein Ruckeln</string>
     <string name="lumen_signal_verdict_judder">Der Projektor zeigt %1$s Hz, das Signal hat %2$s Hz. Gleichmäßige Bewegungen können ruckeln. Schalte am Zuspieler die Anpassung der Bildrate ein.</string>
     <string name="lumen_signal_r_dv_mode">Dolby-Vision-Modus</string>
     <string name="lumen_signal_dv_dark">Dunkel</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">Projektorlautsprecher</string>
     <string name="lumen_signal_out_wired">Kopfhörer oder Line-Ausgang</string>
     <string name="lumen_signal_out_other">anderes Gerät</string>
-    <string name="lumen_signal_sound_line">Ton: %1$s</string>
     <string name="lumen_signal_popup_row">Bei Signalwechsel anzeigen</string>
     <string name="lumen_signal_hint_hold">Halten</string>
     <string name="lumen_signal_hint_more">Details</string>

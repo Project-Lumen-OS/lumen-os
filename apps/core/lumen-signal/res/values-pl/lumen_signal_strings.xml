@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">Liczba klatek</string>
     <string name="lumen_signal_cadence_smooth">bez szarpania</string>
     <string name="lumen_signal_cadence_judder">możliwe szarpanie</string>
-    <string name="lumen_signal_verdict_smooth">Częstotliwość jak w źródle, bez szarpania</string>
     <string name="lumen_signal_verdict_judder">Projektor pokazuje %1$s Hz, a sygnał ma %2$s Hz. Płynne ujęcia mogą szarpać. Włącz w odtwarzaczu dopasowanie liczby klatek.</string>
     <string name="lumen_signal_r_dv_mode">Tryb Dolby Vision</string>
     <string name="lumen_signal_dv_dark">Ciemny</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">głośniki projektora</string>
     <string name="lumen_signal_out_wired">słuchawki lub wyjście liniowe</string>
     <string name="lumen_signal_out_other">inne urządzenie</string>
-    <string name="lumen_signal_sound_line">Dźwięk: %1$s</string>
     <string name="lumen_signal_popup_row">Pokazuj przy zmianie sygnału</string>
     <string name="lumen_signal_hint_hold">Przytrzymaj</string>
     <string name="lumen_signal_hint_more">szczegóły</string>

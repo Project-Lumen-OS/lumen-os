@@ -737,7 +737,7 @@ public final class HdmiRxTest {
         assertWithMessage("not shown where the model lacks it")
                 .that(!SignalItems.shown(EnumSet.of(SignalItem.HDMI_INFO),
                 EnumSet.allOf(SignalItem.class)).contains(SignalItem.HDMI_FORMAT)).isTrue();
-        assertWithMessage("never counted by the HAL budget").that(SignalTest.due(new SignalBudget(),
+        assertWithMessage("never counted by the HAL budget").that(SignalTest.due(new SignalBudget<>(SignalItem.HAL),
                 EnumSet.of(SignalItem.HDMI_FORMAT), 0, PanelMode.DETAIL, true)).isEmpty();
         assertWithMessage("an ordinary receiver").that(SignalItems.costly(tsv)).isFalse();
         assertWithMessage("a receiver whose report stalls the picture").that(SignalItems.costly(

@@ -14,11 +14,10 @@ import android.util.Log;
 import org.lumen.signal.CardHold;
 import org.lumen.signal.PanelMode;
 import org.lumen.signal.PanelToggle;
+import org.lumen.signal.SignalBudget;
 import org.lumen.signal.SignalPanel;
 import org.lumen.signal.SignalText;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
@@ -28,7 +27,7 @@ import java.util.Set;
  * The sensor card of every Lumen projector (README.md), a developer overlay like the signal panel: first press the
  * small card top left, second press the full sheet on the right side, third press hides it. The projector app installs
  * its {@link SensorReader} at start; the menu row and the remote action call {@link #press}. Vendor reads run only while
- * it is on screen, at most SensorBudget.MAX_PER_SECOND a second; the signal panel and this card never show together.
+ * it is on screen, at most SignalBudget.MAX_PER_SECOND a second; the signal panel and this card never show together.
  * Holding OK on the card opens the full sheet, holding it again or BACK folds it back; a held BACK hides the card, over
  * the home screen any BACK does (lumen-signal CardHold).
  */
@@ -46,7 +45,7 @@ public final class SensorPanel {
     private static SensorReader sReader;
     private static Set<SensorItem> sRead = EnumSet.noneOf(SensorItem.class);
     private static Set<SensorItem> sItems = EnumSet.noneOf(SensorItem.class);
-    private static SensorBudget sBudget;
+    private static SignalBudget<SensorItem> sBudget;
     private static SensorWindow sWindow;
     private static SensorValues sValues = new SensorValues();
     private static String sDrawn;
@@ -88,10 +87,10 @@ public final class SensorPanel {
     public static void install(Context c, SensorReader reader) {
         sApp = c.getApplicationContext();
         sReader = reader;
-        Set<SensorItem> model = SensorItems.parse(asset(sApp, SensorItems.ASSET));
+        Set<SensorItem> model = SensorItems.parse(SignalPanel.asset(sApp, SensorItems.ASSET));
         sRead = SensorItems.read(model, reader == null ? EnumSet.noneOf(SensorItem.class) : reader.items());
         sItems = SensorItems.shown(sRead);
-        sBudget = new SensorBudget(sRead);
+        sBudget = new SignalBudget<>(sRead);
         Log.i(TAG, "items " + sItems);
         SignalPanel.onOpen(SensorPanel::hide);
         try {
@@ -135,7 +134,7 @@ public final class SensorPanel {
         }
         if (!sWindow.shown()) {
             sValues = new SensorValues();
-            sBudget.reset();
+            SensorItems.again(sRead, sBudget);
             sSystemAt = 0;
             sAskedAt = 0;
         }
@@ -161,11 +160,11 @@ public final class SensorPanel {
                 });
             }
             boolean waits = sAskedAt != 0 && now - sAskedAt < LOST_MS;
-            List<SensorItem> due = waits || sReader == null ? null : sBudget.due(now, true, mode == PanelMode.DETAIL);
-            if (due != null && !due.isEmpty()) {
+            List<SensorItem> asked = waits || sReader == null ? List.of() : sBudget.due(now, i -> i.every(mode == PanelMode.DETAIL), i -> 1);
+            if (!asked.isEmpty()) {
+                for (SensorItem i : asked) sBudget.book(i, 1, now);
                 sAskedAt = now;
                 final int mine = ++sQuestion;
-                final List<SensorItem> asked = due;
                 sReader.read(asked, fresh -> {
                     if (mine != sQuestion) return;
                     sAskedAt = 0;
@@ -190,7 +189,7 @@ public final class SensorPanel {
 
     private static void draw(boolean force) {
         PanelMode mode = TOGGLE.mode();
-        SensorSheet s = SensorSheet.build(sValues, sItems, words(sApp));
+        SensorSheet s = new SensorSheet(sValues, sItems, words(sApp));
         boolean held = TOGGLE.held();
         String key = mode + "|" + held + "|" + s.rows;
         if (!force && key.equals(sDrawn)) return;
@@ -199,27 +198,5 @@ public final class SensorPanel {
     }
 
     /** The texts of the current language (string resources lumen_sensors_*). */
-    static SensorSheet.Words words(Context c) {
-        return new SensorSheet.Words() {
-            @Override public String get(String key, Object... args) {
-                int id = c.getResources().getIdentifier("lumen_sensors_" + key, "string", c.getPackageName());
-                if (id == 0) return key;
-                return args.length == 0 ? c.getString(id) : c.getString(id, args);
-            }
-
-            @Override public char decimal() { return SignalText.decimal(c.getResources().getConfiguration().getLocales().get(0)); }
-        };
-    }
-
-    private static String asset(Context c, String name) {
-        try (InputStream in = c.getAssets().open(name)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-            return out.toString("UTF-8");
-        } catch (Throwable t) {
-            Log.i(TAG, "no " + name + ": " + t);
-            return null;
-        }
-    }
+    static SignalText.Words words(Context c) { return SignalPanel.words(c, "lumen_sensors_"); }
 }

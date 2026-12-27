@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">影格率</string>
     <string name="lumen_signal_cadence_smooth">無頓挫</string>
     <string name="lumen_signal_cadence_judder">可能頓挫</string>
-    <string name="lumen_signal_verdict_smooth">與訊號來源影格率相同，無頓挫</string>
     <string name="lumen_signal_verdict_judder">投影機顯示 %1$s Hz，訊號為 %2$s Hz。平緩的畫面可能會頓挫。請在播放器上開啟影格率配對。</string>
     <string name="lumen_signal_r_dv_mode">Dolby Vision 模式</string>
     <string name="lumen_signal_dv_dark">暗</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">投影機喇叭</string>
     <string name="lumen_signal_out_wired">耳機或線路輸出</string>
     <string name="lumen_signal_out_other">其他裝置</string>
-    <string name="lumen_signal_sound_line">聲音：%1$s</string>
     <string name="lumen_signal_popup_row">訊號變化時顯示</string>
     <string name="lumen_signal_hint_hold">長按</string>
     <string name="lumen_signal_hint_more">詳細資料</string>
