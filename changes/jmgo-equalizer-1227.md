@@ -1,0 +1,2 @@
+- JMGO N5S Ultra Max: an equalizer for the built-in speaker, on the page Sound: Flat, Bass, Voice, Night and a curve of your own. It is an effect of Android, and nothing gets louder than without it. Checked by tests, not yet on a projector.
+- JMGO N5S Ultra Max and Play 6: when the projector stops answering for a moment, a row of the menu stays in its place without a value. Before, it vanished, on the JMGO with the whole picture page. Checked by tests, not yet on a projector.

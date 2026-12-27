@@ -9,7 +9,7 @@ import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.BootMark;
-import org.lumen.projector.panel.JmgoFeatures;
+import org.lumen.projector.panel.JmgoMenu;
 
 /**
  * What the JMGO HIDL family (the shark HAL vendor.hardware.jmgohwmanager@1.0, KD11CN) answers where a class of the core or of
@@ -21,7 +21,7 @@ public final class Family {
 
     private static final ProjectorModules MODULES = new JmgoModules();
     private static final KeyActions KEYS = new JmgoKeys();
-    private static final MenuParts MENU = JmgoFeatures::new;
+    private static final MenuParts MENU = new JmgoMenu();
 
     /** The parts of the app in their start order. */
     public static ProjectorModules modules() { return MODULES; }
@@ -29,7 +29,7 @@ public final class Family {
     /** What the keys of the remote do. */
     public static KeyActions keys() { return KEYS; }
 
-    /** What the shared menu has here: the projector under it, no page of its own, and no screen of the four corners. */
+    /** What the shared menu has here: the projector under it, the page of the equalizer, and no screen of the four corners. */
     public static MenuParts menu() { return MENU; }
 
     /** The prefix of the core classes' log tags. */

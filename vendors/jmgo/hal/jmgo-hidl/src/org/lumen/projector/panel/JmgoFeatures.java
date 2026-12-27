@@ -19,6 +19,9 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.audio.JmgoPeq;
+import org.lumen.projector.audio.PeqEngine;
+import org.lumen.projector.audio.PeqProfile;
 import org.lumen.projector.diag.DiagnosticsRow;
 import org.lumen.projector.diag.JmgoDiagnostics;
 import org.lumen.projector.geometry.Placement;
@@ -47,7 +50,7 @@ public final class JmgoFeatures implements ProjectorFeatures {
     private static final Set<FeatureId> ROWS;
     static {
         EnumSet<FeatureId> rows = EnumSet.of(FeatureId.LAMP, FeatureId.LAMP_OFF, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.BLUETOOTH,
-                FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_DIAGNOSTICS);
+                FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.SOUND_EQ, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_DIAGNOSTICS);
         rows.addAll(JmgoPicture.ROWS);
         ROWS = Collections.unmodifiableSet(rows);
     }
@@ -104,6 +107,9 @@ public final class JmgoFeatures implements ProjectorFeatures {
         if (there) b.number(FeatureId.LAMP, level.now).top(FeatureId.LAMP, level.top);
         else b.hideIf(FeatureId.LAMP, level != null || !lit);
         lit |= there;
+        PeqEngine eq = JmgoPeq.usable() ? PeqEngine.get() : null;
+        if (eq == null) b.hide(FeatureId.SOUND_EQ);
+        else b.put(FeatureId.SOUND_EQ, PeqPage.text(app, PeqPage.name(eq.setting(PeqProfile.ANY_MODE).preset)));
         Integer mode = flip.read(), put = mode == null ? null : (Integer) swap(mode);
         return b.put(FeatureId.PROJECTION_MODE, Placement.token(put, false)).on(FeatureId.PROJECTION_REAR, Placement.rearShown(put)).build();
     }

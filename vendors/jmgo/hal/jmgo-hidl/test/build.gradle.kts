@@ -5,7 +5,7 @@
 //                    over the TV service of the chip; JmgoLiveMenuTest: the finished menu over both, no row and no option is dead, and nothing is
 //                    said to be done that is not; FirstLightTest: the limit of the
 //                    light over a restart of the app; JmgoDreamLightTest: what a screensaver borrows of it; JmgoSensorsTest: the sensor card and the diagnostics;
-//                    JmgoStartTest: the parts of the app, the display that goes off and on, the power key
+//                    JmgoStartTest: the parts of the app, the display that goes off and on, the power key; JmgoPeqTest: the equalizer over Android's effect
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")

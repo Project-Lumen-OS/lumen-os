@@ -101,7 +101,7 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until a unit shows what the fan does
   without hippo. This is why Lumen never makes the light brighter than it was at the start.
 - The one projector app on this model: `vendors/jmgo/lines/n5s/app/LumenProjector.layers` (what the app of every maker has,
-  `apps/LumenProjector` with eight of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
+  `apps/LumenProjector` with nine of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
   `LumenProjector.manifest.diff` beside it: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
   the sleep timer, the screensaver, the pairing of the remote and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
   a wake lock, on 1000 ms after screen on; no real wake check, Lumen has no JMGO step that sends Android back to sleep).
@@ -121,6 +121,7 @@ property of the stock that says it. What goes to the hardware, all of it untried
 | Reset of the picture mode | hippo `set(1283)`: the settings of this mode, the screen of Dolby Vision, then the mode once more | `TvPicture.reset`, asked before |
 | Dolby Vision settings | `ScreenSizeCfg`, `ScreenGainCfg`: size and gain of the screen, always both | `TvPicture.screen`, there while Dolby Vision plays |
 | Turn off screen | the stock's power menu, `shut_light` -> hippo `set(120, 1)` -> `DlpDevicePolicy.setDlpPowerImpl`: light 205, actuator 208 | `DlpPower.dark` and `relight` |
+| Equalizer of the speaker | none for the user. The vendor has Android's own effect for it, `dynamics_processing` in its `audio_effects.xml` | `JmgoPeq`: the shared equalizer over that effect, on the mix of all apps, lowered first by what the curve lifts, so nothing is louder than without it. Away while the sound goes to Bluetooth, and with a flat curve. No row on a unit whose sound service does not list the effect |
 | Sensor card, Diagnostics | `TemperaturePolicy`: the voltages of the thermistors at the lasers and at the lens, call 530 | `DlpHeat` with the table `hal/heat.tsv` of the line: the hottest laser on the card, all of them in the diagnostics. Lumen only looks: it dims nothing and writes no fan |
 
 Off for want of a proven limit or call, in short:

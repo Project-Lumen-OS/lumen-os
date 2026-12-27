@@ -165,7 +165,7 @@ final class PeqPage {
         if (bands != null) bands.setValues(s == null ? null : s.curve());
     }
 
-    private static String text(Context c, String name) {
+    static String text(Context c, String name) {
         return c.getString(c.getResources().getIdentifier(name, "string", c.getPackageName()));
     }
 }

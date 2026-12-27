@@ -5,6 +5,7 @@ import android.content.Context;
 
 import org.lumen.jmgo.power.DlpLight;
 import org.lumen.jmgo.shark.SharkHidl;
+import org.lumen.projector.audio.JmgoPeq;
 import org.lumen.projector.dream.JmgoDreamLight;
 import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.host.CommonSteps;
@@ -42,6 +43,7 @@ final class JmgoModules implements ProjectorModules {
                 ModuleStep.of("picture modes", () -> PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET))),
                 CommonSteps.menuKeys(app),
                 CommonSteps.bootSound(app),
+                ModuleStep.of("JmgoPeq", () -> JmgoPeq.install(app)),
                 ModuleStep.of("DlpLight", () -> DlpLight.get(app)),
                 // a light that Turn off screen has off stays the user's over a restart of the app
                 ModuleStep.of("JmgoLampOff", () -> JmgoLampOff.get(app)),

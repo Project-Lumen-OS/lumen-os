@@ -1302,6 +1302,15 @@ ru = "Настройки изображения в меню: режим, ярк�
 short = ["Picture settings.", "Настройки изображения."]
 
 [[note]]
+id = "jmgo-equalizer"
+day = "2026-12-27"
+for = "jmgo"
+from = "jmgo-equalizer-1227.md"
+en = "An equalizer for the built-in speaker: Flat, Bass, Voice, Night or a curve of your own. Nothing gets louder than without it. Nobody has tried it on a projector yet."
+ru = "Эквалайзер встроенного динамика: ровный звук, басы, голос, ночь или своя кривая. Громче, чем без него, звук не станет. На проекторе это ещё никто не пробовал."
+short = ["Equalizer.", "Эквалайзер."]
+
+[[note]]
 id = "hdmi-names"
 day = "2026-12-26"
 for = "x50 titan rs30 mira aura dangbei hb rs20 t10 z9x"

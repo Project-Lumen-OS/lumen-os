@@ -8,7 +8,7 @@ module    jmgo-shark
 module    jmgo-tv
 base      vendors/jmgo/hal/jmgo-hidl
 file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
-feature   overlay-host icon menu-requests placement power-key screensaver picture-modes diagnostics
+feature   overlay-host icon menu-requests placement power-key screensaver picture-modes diagnostics equalizer
 # the data of the model: its menu, its picture modes, the currents of its light levels, its thermistors and the rows of the sensor card
 menu      {device}/menu.json assets/lumen_menu/menu.json
 file      {device}/hal/light.tsv assets/lumen_jmgo/light.tsv
