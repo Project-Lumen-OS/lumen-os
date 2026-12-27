@@ -285,11 +285,12 @@ public final class Engine {
                     : "DRY RUN DONE: nothing was written");
             return p;
         } catch (Failure f) {
-            undo(p, w, misc, sup, miscHead, bcbWritten && !keep, tableWritten && !keep);
-            throw f;
+            boolean undone = undo(p, w, misc, sup, miscHead, bcbWritten && !keep, tableWritten && !keep);
+            if (undone || !f.stockSafe) throw f;
+            throw new Failure(f.step, f.getMessage() + "; the wipe request may still be there", false);
         } catch (IOException | RuntimeException e) {
-            undo(p, w, misc, sup, miscHead, bcbWritten && !keep, tableWritten && !keep);
-            throw new Failure("io", e.getClass().getSimpleName() + ": " + e.getMessage(), !keep);
+            boolean undone = undo(p, w, misc, sup, miscHead, bcbWritten && !keep, tableWritten && !keep);
+            throw new Failure("io", e.getClass().getSimpleName() + ": " + e.getMessage(), !keep && undone);
         } finally {
             d.unmountAll();
             d.dmDelete("lumen_dsu_system");
@@ -398,22 +399,34 @@ public final class Engine {
         }
     }
 
-    /** After a failure: take the wipe request back, put the old slot-t table back. Slot t stays unbootable. */
-    private void undo(Plan p, Writer w, String misc, String sup, byte[] miscHead, boolean bcb, boolean table) {
-        if (!w.real) return;
-        if (bcb) {
-            try { w.put(misc, 0, miscHead, "misc: wipe request taken back"); } catch (Exception e) { say("UNDO misc failed: " + e.getMessage()); }
+    /**
+     * After a failure: take the wipe request back, put the old slot-t table back. Slot t stays unbootable. False when the wipe request may
+     * still be there: the next start would then erase the data of the stock system, so nobody may call it safe.
+     */
+    private boolean undo(Plan p, Writer w, String misc, String sup, byte[] miscHead, boolean bcb, boolean table) {
+        if (!w.real) return true;
+        boolean undone = !bcb;
+        for (int i = 0; !undone && i < UNDO_TRIES; i++) {
+            try {
+                w.put(misc, 0, miscHead, "misc: wipe request taken back");
+                undone = true;
+            } catch (Exception e) {
+                say("UNDO misc failed: " + e.getMessage());
+            }
         }
         if (table) {
             try {
                 w.put(sup, p.lp.primaryOffset, Bin.slice(p.head, (int) p.lp.primaryOffset, p.lp.metadataMaxSize), "LP slot " + p.lp.targetSlot + " primary restored");
                 w.put(sup, p.lp.backupOffset, Bin.slice(p.head, (int) p.lp.backupOffset, p.lp.metadataMaxSize), "LP slot " + p.lp.targetSlot + " backup restored");
             } catch (Exception e) {
-                say("UNDO table failed: " + e.getMessage());
+                say("UNDO table failed: " + e.getMessage());                  // of the slot that does not start: the stock has its own
             }
         }
         d.sync();
+        return undone;
     }
+
+    private static final int UNDO_TRIES = 3;
 
     /** the A/B block of misc as it is now */
     static Misc.Bcab bootRecord(Device d, String misc) throws IOException {

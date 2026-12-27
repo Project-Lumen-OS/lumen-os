@@ -102,12 +102,16 @@ public final class DlpPower {
         log.accept("sleep before the light came back: nothing sent");
     }
 
-    /** {@link #WAKE_DELAY_MS} after a {@link DlpWake#LIGHT} wake (stock PowerPolicy.onWakeUp, light part). */
-    public synchronized void lightOn() {
-        put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1);
+    /**
+     * {@link #WAKE_DELAY_MS} after a {@link DlpWake#LIGHT} wake (stock PowerPolicy.onWakeUp, light part). False when the vendor did not take
+     * a call: the host then asks again with {@link #relight}.
+     */
+    public synchronized boolean lightOn() {
+        boolean taken = put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1) >= 0;
         enableRef++;
-        if (enableRef == 1) put(SharkCall.DISPLAY_SET_ENABLE, 1);
-        log.accept("wake: actuator on, light " + (enableRef == 1 ? "on" : "kept (ref " + enableRef + ")"));
+        if (enableRef == 1) taken &= put(SharkCall.DISPLAY_SET_ENABLE, 1) >= 0;
+        log.accept(taken ? "wake: actuator on, light " + (enableRef == 1 ? "on" : "kept (ref " + enableRef + ")") : "wake: the light was not taken");
+        return taken;
     }
 
     /**
@@ -121,12 +125,15 @@ public final class DlpPower {
         return off;
     }
 
-    /** The end of {@link #dark}: light on (205 = 1), then the actuator (208 = 1). Nothing while the projector sleeps, its wake lights it. */
-    public synchronized void relight() {
-        if (asleep) return;
-        put(SharkCall.DISPLAY_SET_ENABLE, 1);
-        put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1);
-        log.accept("turn off screen ends: light on");
+    /**
+     * The end of {@link #dark}: light on (205 = 1), then the actuator (208 = 1). Nothing while the projector sleeps, its wake lights it.
+     * False when the vendor did not take a call.
+     */
+    public synchronized boolean relight() {
+        if (asleep) return true;
+        boolean taken = put(SharkCall.DISPLAY_SET_ENABLE, 1) >= 0 & put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1) >= 0;
+        log.accept(taken ? "light on" : "the light was not taken");
+        return taken;
     }
 
     /** The light reads on now; null when it cannot be read. */

@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.app.Application;
+import android.media.AudioManager;
 import android.os.HandlerThread;
 import android.os.PowerManager;
 import android.provider.Settings;
@@ -237,5 +238,45 @@ public final class VendorSleepTest {
         FakeVendor.answers("getHumanDetectScreenOnOff", 1);
         VendorSleep.onScreenOn(app);
         assertThat(asked()).contains("setScreenOnOff 1");
+    }
+
+    /** Its process starts again just then: the projector stayed awake in the dark, and without a sound after the sleep with the light alone. */
+    @Test public void aVendorThatDoesNotAnswerAtTheWakeIsAskedAgain() throws Exception {
+        AudioManager sound = app.getSystemService(AudioManager.class);
+        for (int lightAlone = 0; lightAlone < 2; lightAlone++) {
+            boot();
+            FakeVendor.answers("getPJlinkEnable", lightAlone);
+            FakeVendor.answers("getScreenOnOff", 1);
+            VendorSleep.onScreenOff(app);
+            asked();
+            assertThat(sound.isStreamMute(AudioManager.STREAM_MUSIC)).isEqualTo(lightAlone == 1);
+            FakeVendor.answers("getScreenOnOff", 0);
+            FakeVendor.answers("getHumanDetectScreenOnOff", 1);
+            for (String call : new String[] {"wakeUp", "getScreenOnOff"}) FakeVendor.loses(call, true);
+            VendorSleep.onScreenOn(app);
+            AppProcess.run(3_000, 500);
+            assertThat(asked()).doesNotContain("setScreenOnOff 1");
+            assertThat(sound.isStreamMute(AudioManager.STREAM_MUSIC)).isFalse();
+            for (String call : new String[] {"wakeUp", "getScreenOnOff"}) FakeVendor.loses(call, false);
+            AppProcess.run(3_000, 500);
+            List<String> got = asked();
+            assertThat(got).contains("setScreenOnOff 1");
+            assertThat(got.contains("wakeUp 2")).isEqualTo(lightAlone == 1);
+            AppProcess.run(5_000, 500);
+            assertWithMessage("once").that(asked()).isEmpty();
+        }
+    }
+
+    @Test public void theNextSleepEndsTheTries() throws Exception {
+        VendorSleep.onScreenOff(app);
+        asked();
+        FakeVendor.answers("getScreenOnOff", 0);
+        FakeVendor.loses("getScreenOnOff", true);
+        VendorSleep.onScreenOn(app);
+        asked();
+        VendorSleep.onScreenOff(app);
+        FakeVendor.loses("getScreenOnOff", false);
+        AppProcess.run(5_000, 500);
+        assertThat(asked()).doesNotContain("setScreenOnOff 1");
     }
 }

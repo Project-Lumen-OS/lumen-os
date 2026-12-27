@@ -157,11 +157,14 @@ public final class SubtitleMaskActivity extends ToolActivity {
     }
 
     private void send(int[] r) {
+        String fault = "not saved";
         try {
-            if (!HAL.subtitleMaskSet(region, r)) Log.w(Unit.TAG, "subtitle mask " + region + ": not saved");
+            if (HAL.subtitleMaskSet(region, r)) return;
         } catch (Exception e) {
-            Log.w(Unit.TAG, "subtitle mask save: " + e);
+            fault = e.toString();
         }
+        Log.w(Unit.TAG, "subtitle mask " + region + ": " + fault);
+        MAIN.post(() -> TvFocus.toast(this, R.string.unavailable, false));
     }
 
     // ------------------------------------------------------------------ UI

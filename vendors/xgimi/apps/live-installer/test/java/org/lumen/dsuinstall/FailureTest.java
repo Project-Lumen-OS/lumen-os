@@ -243,6 +243,25 @@ final class FailureTest {
             }
     }
 
+    /** The switch is refused and the storage takes the wipe request, but not its end: the next start would erase the stock's data. */
+    @Test
+    void aStockThatTheNextStartWouldEraseIsNotCalledSafe() throws Exception {
+        for (int fails : new int[] {1, 99}) {
+            Scenario s = hb();
+            String id = checkOk(s);
+            s.d.failSetActive = true;
+            int[] n = {0};
+            s.d.storage = (path, off, data) -> {
+                if (path.endsWith("/misc") && off == 0 && n[0]++ > 0 && n[0] <= 1 + fails) throw new IOException("I/O error");
+                return data;
+            };
+            assertThat(run(s, "install", id)).isEqualTo(1);
+            boolean left = Misc.isWipeRequest(Arrays.copyOf(s.read("misc"), 2048));
+            assertWithMessage(fails + " writes that fail").that(left).isEqualTo(fails > 1);
+            assertWithMessage(fails + " writes that fail").that(s.d.prop("sys.lumen.dsu.state")).isEqualTo(left ? "failed" : "failed_stock_safe");
+        }
+    }
+
     /** back to the stock counts only when the stock can be tried and slot b cannot, by what is read */
     @Test
     void whatCountsAsTheWayBack() throws Exception {

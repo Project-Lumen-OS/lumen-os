@@ -30,12 +30,16 @@ public final class DlpLight {
     static final String TAG = "LumenJmgoLight";
     /** the longest the sleep calls may hold the suspend (three tries of two calls) */
     static final long HOLD_MS = 5_000L;
+    /** A vendor that did not take the light is asked again a second later, this often: a projector that is awake and dark helps nobody. */
+    static final int LIGHT_TRIES = 60;
     private static DlpLight sInstance;
 
     private final DlpPower power;
     private final Handler worker;
     private final PowerManager.WakeLock hold;
-    private final Runnable light;
+    private final Runnable light, again;
+    /** the tries that {@link #again} has left (worker thread) */
+    private int left;
     /** the display is surely on (worker thread), given with the last wake */
     private BooleanSupplier on;
     /** a LIGHT wake whose delayed light has not run yet (worker thread) */
@@ -51,6 +55,7 @@ public final class DlpLight {
         hold = app.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
         hold.setReferenceCounted(false);
         light = this::lightOn;
+        again = this::again;
     }
 
     public static synchronized DlpLight get(Context c) {
@@ -62,6 +67,7 @@ public final class DlpLight {
     public void onScreenOff() {
         hold.acquire(HOLD_MS);
         worker.post(() -> {
+            worker.removeCallbacks(again);
             try {
                 if (pending) {
                     worker.removeCallbacks(light);
@@ -85,7 +91,13 @@ public final class DlpLight {
             return;
         }
         pending = false;
-        power.lightOn();
+        left = LIGHT_TRIES;
+        if (!power.lightOn()) worker.postDelayed(again, DlpPower.WAKE_DELAY_MS);
+    }
+
+    /** Until the vendor has taken it, or the next word about the light. */
+    private void again() {
+        if (!power.relight() && --left > 0) worker.postDelayed(again, DlpPower.WAKE_DELAY_MS);
     }
 
     /** SCREEN_ON (main thread): the light back after the stock delay, while {@code displayOn}. */
@@ -107,10 +119,21 @@ public final class DlpLight {
     public Executor thread() { return worker::post; }
 
     /** "Turn off screen" ({@link DlpPower#dark}); {@code done} on the worker thread: the light reads off. */
-    public void turnOff(Consumer<Boolean> done) { worker.post(() -> done.accept(power.dark())); }
+    public void turnOff(Consumer<Boolean> done) {
+        worker.post(() -> {
+            worker.removeCallbacks(again);
+            done.accept(power.dark());
+        });
+    }
 
     /** Its end ({@link DlpPower#relight}). */
-    public void turnOn() { worker.post(power::relight); }
+    public void turnOn() {
+        worker.post(() -> {
+            worker.removeCallbacks(again);
+            left = LIGHT_TRIES;
+            again();
+        });
+    }
 
     /** One read of the light, the answer on the worker thread; a failed one counts as not on. */
     public void read(Consumer<Boolean> on) { worker.post(() -> on.accept(Boolean.TRUE.equals(power.lit()))); }

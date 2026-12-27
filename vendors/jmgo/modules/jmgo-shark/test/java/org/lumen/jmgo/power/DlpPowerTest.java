@@ -188,9 +188,11 @@ class DlpPowerTest {
         hal.flagValue = "1";
         power.wake();
         hal.log.clear();
-        power.lightOn();
+        assertThat(power.lightOn()).isFalse();
         assertThat(hal.log).containsExactly("DISPLAY_SET_ACTUATOR_ENABLE 1: not running",
-            "DISPLAY_SET_ENABLE 1: not running", "wake: actuator on, light on").inOrder();
+            "DISPLAY_SET_ENABLE 1: not running", "wake: the light was not taken").inOrder();
+        hal.dead = false;
+        assertThat(power.relight()).isTrue();
     }
 
     @Test
@@ -206,9 +208,9 @@ class DlpPowerTest {
         assertThat(hal.calls).containsExactly("put 205 0", "get 205", "put 208 0").inOrder();
         assertThat(hal.log).containsExactly("turn off screen: light off");
         hal.calls.clear();
-        power.relight();
+        assertThat(power.relight()).isTrue();
         assertThat(hal.calls).containsExactly("put 205 1", "put 208 1").inOrder();
-        assertThat(hal.log).contains("turn off screen ends: light on");
+        assertThat(hal.log).contains("light on");
     }
 
     @Test

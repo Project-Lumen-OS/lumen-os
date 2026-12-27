@@ -91,6 +91,20 @@ public final class Mt9681InputTest extends Mt9681Evening {
         assertWithMessage("with the signal").that(sentOf("setScreenOnOffWithAction")).containsExactly("setScreenOnOffWithAction " + SHOWN + "," + SwitchBlank.ACTION_SWITCH_SOURCE);
     }
 
+    /** The vendor's process starts again in between: nothing else lights the screen. */
+    @Test public void aScreenThatDidNotComeBackIsAskedForAgain() {
+        projector("g0111");
+        blanks(true);
+        shows(2);
+        String on = "setScreenOnOffWithAction " + SHOWN + "," + SwitchBlank.ACTION_SWITCH_SOURCE;
+        FakeVendor.loses("setScreenOnOffWithAction", true);
+        pass(SwitchBlank.NO_SIGNAL_ON_MS + 1_000);
+        FakeVendor.loses("setScreenOnOffWithAction", false);
+        FakeVendor.asked();
+        pass(5_000);
+        assertThat(sentOf("setScreenOnOffWithAction")).containsExactly(on);
+    }
+
     /** The vendor switches its sound in two steps, and then says where it goes. */
     @Test public void theSoundGoesThroughTheSwitchToItsPath() {
         on("h0063");

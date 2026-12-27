@@ -8,6 +8,7 @@ import android.os.PowerManager;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.Halt;
@@ -48,6 +49,10 @@ public final class VendorSleep {
     private static String sSuspendsAtSleep;
     /** Held for the whole light standby (no STR), released at the wake. HAL thread. */
     private static PowerManager.WakeLock sLight;
+    /** A vendor that does not answer at a wake is asked again for this long, or until the next sleep. */
+    private static final long WAKE_MAX_MS = 60_000L;
+    /** The sleeps so far. HAL thread. */
+    private static int sSleeps;
     /** The STR prepare of this sleep went out before the sleep ({@link #beforeSleep}). HAL thread. */
     private static boolean sPrepared;
     /** This sleep became the stock power off ({@link #stockPowerOff}). */
@@ -67,6 +72,7 @@ public final class VendorSleep {
         boolean otaOnBoot = SystemProperties.getInt("xgimi.ota.update.onboot", 0) == 2;
         java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
         HalThread.post("vendor sleep before the sleep", g -> {
+            sSleeps++;
             try {
                 if (sPrepared || SleepSequences.lightStandby(g.power, temperatureErr, otaOnBoot) != null) return;
                 if (stockPowerOff(c, "before the sleep")) return;   // getShutdownMode comes before the prepare
@@ -95,6 +101,7 @@ public final class VendorSleep {
         boolean temperatureErr = SystemProperties.getBoolean("sys.xgimi.xrm.temperature_err", false);
         boolean otaOnBoot = SystemProperties.getInt("xgimi.ota.update.onboot", 0) == 2;
         HalThread.post("vendor sleep", g -> {
+            sSleeps++;
             try {
                 if (sPrepared) {
                     sPrepared = false;
@@ -131,22 +138,28 @@ public final class VendorSleep {
             sPrepared = false;
             String before = sSuspendsAtSleep;
             sSuspendsAtSleep = null;
-            if (prefs(c).getBoolean(LIGHT, false)) {
-                prefs(c).edit().putBoolean(LIGHT, false).commit();
-                try {
-                    g.power.lightWake();
-                    music(c, AudioManager.ADJUST_UNMUTE);
-                    light(c, g.power);
-                    Log.i(Unit.TAG, "wake: light standby ended, vendor wakeUp(2) sent (stock SleepThread)");
-                } finally {
-                    if (sLight != null) sLight.release();
-                }
-                return;
+            boolean light = prefs(c).getBoolean(LIGHT, false);
+            if (!light && (before == null || !before.equals(now))) return;   // an STR ran: the power HAL resumed the vendor
+            if (light) prefs(c).edit().putBoolean(LIGHT, false).commit();
+            try {
+                wake(c, g, light);
+            } catch (Exception e) {
+                Log.w(Unit.TAG, "wake: the vendor does not answer: " + e);
+                int sleeps = sSleeps;
+                HalThread.until("vendor wake", WAKE_MAX_MS, v -> { if (sleeps == sSleeps) wake(c, v, light); });
+            } finally {
+                if (light) music(c, AudioManager.ADJUST_UNMUTE);
+                if (light && sLight != null) sLight.release();
             }
-            if (before == null || !before.equals(now)) return;   // an STR ran: the power HAL resumed the vendor
-            Log.i(Unit.TAG, "wake without STR: the light back (the vendor was not resumed)");
-            light(c, g.power);
         });
+    }
+
+    /** What the vendor needs at a wake that nothing resumed it for: the end of its light standby, and the light. HAL thread. */
+    private static void wake(Context c, Clients g, boolean light) throws Exception {
+        if (light) g.power.lightWake();
+        light(c, g.power);
+        Log.i(Unit.TAG, light ? "wake: light standby ended, vendor wakeUp(2) sent (stock SleepThread)"
+                : "wake without STR: the light back (the vendor was not resumed)");
     }
 
     /** The stop of the stock before a power off or a restart ({@link VendorHalt.Vendor}), behind what the HAL thread still does. */

@@ -77,6 +77,30 @@ public final class ScreenCallsTest extends Mt9681Evening {
         assertThat(sent()).containsExactly("setHumanDetectScreenOnOff 1", "setScreenOnOff 1").inOrder();
     }
 
+    /** The vendor's process starts again just then: the picture stayed dark until the next sleep. */
+    @Test public void aVendorThatDoesNotAnswerIsAskedForTheLightAgain() {
+        FakeVendor.answers("getScreenOnOff", 0);
+        FakeVendor.loses("getScreenOnOff", true);
+        lamp.on();
+        pass(5_000);
+        assertThat(sent()).isEmpty();
+        FakeVendor.loses("getScreenOnOff", false);
+        pass(3_000);
+        assertThat(sent()).contains("setScreenOnOff 1");
+        pass(10_000);
+        assertWithMessage("once").that(sent()).isEmpty();
+        FakeVendor.answers("getScreenOnOff", 0);
+        FakeVendor.loses("getScreenOnOff", true);
+        lamp.on();
+        pass(1_000);
+        lamp.off(off -> { });
+        settle();
+        FakeVendor.loses("getScreenOnOff", false);
+        sent();
+        pass(10_000);
+        assertWithMessage("turned off again meanwhile").that(sent()).isEmpty();
+    }
+
     /** The screen was off by the user when the projector went to sleep. A wake that is over before its light came leaves it for the next one. */
     @Test public void aWakeThatIsOverLightsNothing() {
         ShadowPowerManager power = shadowOf(app.getSystemService(PowerManager.class));

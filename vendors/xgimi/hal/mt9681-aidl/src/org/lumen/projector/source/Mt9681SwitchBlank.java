@@ -21,6 +21,10 @@ public final class Mt9681SwitchBlank {
 
     private static volatile SwitchBlank sRule = new SwitchBlank(false);
     private static volatile boolean sRead;
+    /** A black picture has to end: a vendor that does not take the light on is asked again for this long. */
+    private static final long LIGHT_MAX_MS = 30_000;
+    /** The calls so far: a later one ends the tries of the one before it. HAL thread. */
+    private static int sCalls;
 
     private Mt9681SwitchBlank() {}
 
@@ -41,10 +45,12 @@ public final class Mt9681SwitchBlank {
         return new SwitchBlank.Out() {
             @Override public void screen(boolean on) {
                 String head = "DM 168 setScreenOnOffWithAction(" + on + ", " + SwitchBlank.ACTION_SWITCH_SOURCE + ")";
+                int mine = ++sCalls;
                 try {
                     Log.i(TAG, head + " -> " + g.power.switchScreen(on));
                 } catch (Throwable t) {
                     Log.w(TAG, head + " -> not delivered: " + t);
+                    if (on) HalThread.until(head, LIGHT_MAX_MS, x -> { if (mine == sCalls) x.power.switchScreen(true); });
                 }
             }
 

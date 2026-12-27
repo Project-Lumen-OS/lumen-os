@@ -5,6 +5,7 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.menu.LampOff;
+import org.lumen.projector.Ui;
 import org.lumen.projector.hal.PowerGmpf;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.CoreLight;
@@ -13,6 +14,7 @@ import org.lumen.projector.panel.BootMark;
 import org.lumen.projector.panel.LampOffHost;
 
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -27,6 +29,11 @@ public final class Mt9681LampOff implements LampOff.Light {
 
     private final LightHal hal;
     private final Executor halThread, main;
+
+    /** The light has to come back: a vendor that does not answer is asked again for this long. */
+    private static final long LIGHT_MAX_MS = 60_000, LIGHT_AGAIN_MS = 2_000;
+    /** The last word about the light: a later off or a sleep ends the tries of the on before it. */
+    private final AtomicInteger word = new AtomicInteger();
 
     Mt9681LampOff(LightHal hal, Executor halThread, Executor main) {
         this.hal = hal;
@@ -56,6 +63,7 @@ public final class Mt9681LampOff implements LampOff.Light {
     public static void onScreenOff(Context c) {
         LampOff l = get(c);
         if (l.isOff()) sleepMark(c).mark(true);
+        sLight.word.incrementAndGet();
         l.onSleep();
     }
 
@@ -121,6 +129,7 @@ public final class Mt9681LampOff implements LampOff.Light {
     }
 
     @Override public void off(Consumer<Boolean> done) {
+        word.incrementAndGet();
         halThread.execute(() -> {
             boolean off = false;
             try {
@@ -139,8 +148,11 @@ public final class Mt9681LampOff implements LampOff.Light {
     }
 
     /** LightSequences.on on the HAL thread, if the light {@code may} still come then; {@code ran} (if any) when it did not fail. */
-    private void relight(BooleanSupplier may, Runnable ran) {
+    private void relight(BooleanSupplier may, Runnable ran) { relight(may, ran, word.incrementAndGet(), LIGHT_MAX_MS); }
+
+    private void relight(BooleanSupplier may, Runnable ran, int mine, long left) {
         halThread.execute(() -> {
+            if (mine != word.get()) return;
             if (!may.getAsBoolean()) {
                 Log.i(Unit.TAG, "relight dropped: the display is not on any more");
                 return;
@@ -150,7 +162,8 @@ public final class Mt9681LampOff implements LampOff.Light {
                 Log.i(Unit.TAG, "turn off screen ends: light on");
                 if (ran != null) ran.run();
             } catch (Exception e) {
-                Log.w(Unit.TAG, "turn off screen ends: " + e);
+                if (left == LIGHT_MAX_MS || left <= 0) Log.w(Unit.TAG, "turn off screen ends: " + (left > 0 ? "waits for the vendor: " : "given up: ") + e);
+                if (left > 0) Ui.main().postDelayed(() -> relight(may, ran, mine, left - LIGHT_AGAIN_MS), LIGHT_AGAIN_MS);
             }
         });
     }

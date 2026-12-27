@@ -18,6 +18,7 @@ import org.lumen.projector.ambient.AmbientChoice;
 import org.lumen.projector.ambient.AmbientLight;
 import org.lumen.projector.dream.LoanedLight;
 import org.lumen.projector.dream.Screensaver;
+import org.lumen.projector.power.Lamp;
 import org.lumen.projector.speaker.Lid;
 import org.lumen.projector.speaker.SpeakerMode;
 import org.lumen.projector.ui.OverlayHost;
@@ -95,6 +96,36 @@ public final class Play6LightModesTest extends Play6Session {
         assertThat(lamp()).isEmpty();
     }
 
+    /** The vendor's process ends while the projector wakes: it stayed awake and dark. */
+    @Test public void aLampThatTheVendorDidNotLightIsLitWhenItIsBack() {
+        Vendor.ANSWERS.put("196", 0);
+        Vendor.lose("195(1)", 9);
+        Lamp.on("standby exit", null);
+        run(5_000);
+        lamp();
+        Vendor.lose("195(1)", 0);
+        Vendor.die(false);
+        run(3_000);
+        assertThat(lamp()).contains("195(1)");
+        Vendor.die(false);
+        run(3_000);
+        assertWithMessage("it is lit").that(lamp()).isEmpty();
+    }
+
+    @Test public void aLampThatTheUserPutOutStaysDarkThen() {
+        Vendor.ANSWERS.put("196", 0);
+        Vendor.lose("195(1)", 9);
+        Lamp.on("standby exit", null);
+        run(5_000);
+        Vendor.lose("195(1)", 0);
+        Lamp.off("screen off", null);
+        run(1_000);
+        lamp();
+        Vendor.die(false);
+        run(5_000);
+        assertThat(lamp()).isEmpty();
+    }
+
     /** The key of the remote, not only UP and DOWN: with the lamp out nobody would see the colour. */
     @Test public void theNextColourLightsTheLamp() {
         withoutAColour();
@@ -117,6 +148,25 @@ public final class Play6LightModesTest extends Play6Session {
         lid(1);
         run(1_000);
         assertThat(Vendor.answer("177")).isEqualTo(5);
+        lid(0);
+        run(5_000);
+        assertThat(Vendor.answer("177")).isEqualTo(8);
+    }
+
+    /** Opened and closed again before the vendor had it back: the level that it had lowered was that of the user from then on. */
+    @Test public void aLidThatIsClosedAgainKeepsTheBrightnessForTheNextTime() {
+        theSetupIsOver();
+        Vendor.keeps(176, 177);
+        Vendor.ANSWERS.put("177", 8);
+        Vendor.ANSWERS.put("238", 1);                                                     // on the adapter
+        Vendor.ANSWERS.put("327", 0);                                                     // without power saving
+        lid(1);
+        run(1_000);
+        Vendor.ANSWERS.put("177", 3);
+        lid(0);
+        run(1_000);
+        lid(1);
+        run(5_000);
         lid(0);
         run(5_000);
         assertThat(Vendor.answer("177")).isEqualTo(8);
