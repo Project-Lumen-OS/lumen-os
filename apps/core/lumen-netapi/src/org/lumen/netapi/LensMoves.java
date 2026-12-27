@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.netapi;
 
+import static org.lumen.netapi.Http.fields;
+
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.lumen.control.Projector;
-import org.lumen.json.Json;
 
 /**
  * The lens moves of this API: one at a time, each on its own thread, so a call answers when the lens stopped or,
@@ -33,8 +35,8 @@ final class LensMoves {
     synchronized boolean running() { return MOVING.equals(state); }
 
     /** The last recall as {slot, state}, null before the first one. */
-    synchronized Json.Obj last() {
-        return lastState == null ? null : new Json.Obj().put("slot", lastSlot).put("state", lastState);
+    synchronized Map<String, Object> last() {
+        return lastState == null ? null : fields("slot", lastSlot, "state", lastState);
     }
 
     /**

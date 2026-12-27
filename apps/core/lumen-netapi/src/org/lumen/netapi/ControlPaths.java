@@ -19,16 +19,14 @@ import static org.lumen.netapi.Answers.ok;
 import static org.lumen.netapi.Answers.outcome;
 import static org.lumen.netapi.Answers.text;
 import static org.lumen.netapi.Answers.unknown;
+import static org.lumen.netapi.Http.fields;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.lumen.control.KeyAction;
 import org.lumen.control.Projector;
 import org.lumen.control.RemoteKey;
-import org.lumen.json.Json;
 
 /** The keys of a remote: power, picture off, input, volume, and any key. Each with its value in the body, and as one call with the value in the address. */
 final class ControlPaths {
@@ -46,16 +44,16 @@ final class ControlPaths {
 
     Http.Response power(Map<String, Object> body) throws Http.Bad {
         String want = text(need(body, "power"));
-        if (ON.equals(want)) return ok(new Json.Obj().put("power", ON));       // it answers, so it is on
+        if (ON.equals(want)) return ok(fields("power", ON));       // it answers, so it is on
         if (!"standby".equals(want)) throw badValue("power", "on, standby");
-        return outcome(projector.standby(), new Json.Obj().put("power", "standby"));
+        return outcome(projector.standby(), fields("power", "standby"));
     }
 
     /** POST power/{id}: on (answers while awake, as PUT), standby (the remote's power key sleep). */
     Http.Response powerTo(String id) throws Http.Bad {
-        if (ON.equals(id)) return ok(new Json.Obj().put("power", ON));
+        if (ON.equals(id)) return ok(fields("power", ON));
         if (!STANDBY.equals(id)) throw unknown("power", ON + ", " + STANDBY);
-        return outcome(projector.standby(), new Json.Obj().put("power", STANDBY));
+        return outcome(projector.standby(), fields("power", STANDBY));
     }
 
     boolean pictureOff() throws Http.Bad {
@@ -67,42 +65,39 @@ final class ControlPaths {
     Http.Response pictureMute(Map<String, Object> body) throws Http.Bad {
         boolean off = pictureOff();
         boolean want = bool(need(body, "mute"), "mute");
-        if (want == off) return ok(new Json.Obj().put("mute", want));
-        return outcome(projector.pictureOff(want), new Json.Obj().put("mute", want));
+        if (want == off) return ok(fields("mute", want));
+        return outcome(projector.pictureOff(want), fields("mute", want));
     }
 
     /** POST picture/mute/{id}: on = the picture off (Turn off screen), off = back. */
     Http.Response pictureMuteTo(String id) throws Http.Bad {
         if (!ON.equals(id) && !OFF.equals(id)) throw unknown("picture mute", ON + ", " + OFF);
-        Map<String, Object> b = new LinkedHashMap<>();
-        b.put("mute", ON.equals(id));
-        return pictureMute(b);
+        return pictureMute(fields("mute", ON.equals(id)));
     }
 
-    Json.Obj input() {
-        return new Json.Obj().put("input", projector.input()).put("inputs", new ArrayList<Object>(projector.inputs()));
+    Map<String, Object> input() {
+        return fields("input", projector.input(), "inputs", projector.inputs());
     }
 
     Http.Response input(Map<String, Object> body) throws Http.Bad {
         List<String> inputs = projector.inputs();
         String want = text(need(body, "input"));
         if (!inputs.contains(want)) throw badValue("input", String.join(", ", inputs));
-        return outcome(projector.input(want), new Json.Obj().put("input", want));
+        return outcome(projector.input(want), fields("input", want));
     }
 
     /** POST input/{id}: one of the unit's inputs. */
     Http.Response inputTo(String id) throws Http.Bad {
         List<String> inputs = projector.inputs();
         if (!inputs.contains(id)) throw unknown("input", String.join(", ", inputs));
-        return outcome(projector.input(id), new Json.Obj().put("input", id));
+        return outcome(projector.input(id), fields("input", id));
     }
 
     /** The level and its top, left out while they are not known: no silence is made of them. */
-    Json.Obj volume() {
+    Map<String, Object> volume() {
         int[] v = projector.volume();
-        Json.Obj o = new Json.Obj();
-        if (v[0] > 0) o.put("volume", v[1]).put("max", v[0]);
-        return o.put("mute", projector.muted());
+        boolean known = v[0] > 0;
+        return fields("volume", known ? v[1] : null, "max", known ? v[0] : null, "mute", projector.muted());
     }
 
     Http.Response volume(Map<String, Object> body) throws Http.Bad {
@@ -129,12 +124,10 @@ final class ControlPaths {
 
     /** POST volume/{id}: up, down (one step), mute, unmute, or a level 0..max. */
     Http.Response volumeTo(String id) throws Http.Bad {
-        Map<String, Object> b = new LinkedHashMap<>();
-        if (UP.equals(id) || DOWN.equals(id)) b.put("step", UP.equals(id) ? 1 : -1);
-        else if (MUTE.equals(id) || UNMUTE.equals(id)) b.put("mute", MUTE.equals(id));
-        else if (id.matches("\\d{1,3}")) b.put("volume", id);
-        else throw unknown("volume", "up, down, mute, unmute, 0.." + projector.volume()[0]);
-        return volume(b);
+        if (UP.equals(id) || DOWN.equals(id)) return volume(fields("step", UP.equals(id) ? 1 : -1));
+        if (MUTE.equals(id) || UNMUTE.equals(id)) return volume(fields("mute", MUTE.equals(id)));
+        if (id.matches("\\d{1,3}")) return volume(fields("volume", id));
+        throw unknown("volume", "up, down, mute, unmute, 0.." + projector.volume()[0]);
     }
 
     Http.Response key(Map<String, Object> body, String after) throws Http.Bad {
@@ -143,7 +136,7 @@ final class ControlPaths {
         if (!keyName(k)) throw badValue("key", "a remote key of /v1/capabilities");
         if (!actionName(a)) throw badValue("action", "click, down, up");
         if (!projector.key(k, a)) throw failed();
-        return ok(new Json.Obj().put("key", k).put("action", a).put("screen", after));
+        return ok(fields("key", k, "action", a, "screen", after));
     }
 
     static boolean keyName(String k) {

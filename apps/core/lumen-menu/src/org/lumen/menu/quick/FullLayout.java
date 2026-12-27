@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
-import org.lumen.json.Json;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FormerIds;
 
@@ -117,14 +116,13 @@ public final class FullLayout {
      */
     public static FullLayout parse(String json) {
         Map<?, ?> m = QuickLayoutJson.object(json);
-        long v = Json.num(m, "v", 0);
-        if (v < 1 || v > VERSION) return null;
+        if (m == null || !(m.get("v") instanceof Long v) || v < 1 || v > VERSION) return null;
         Map<String, List<String>> order = new LinkedHashMap<>();
-        if (m.get("order") instanceof Map) {
-            for (Map.Entry<?, ?> e : ((Map<?, ?>) m.get("order")).entrySet()) {
-                if (!(e.getValue() instanceof List)) continue;
+        if (m.get("order") instanceof Map<?, ?> sections) {
+            for (Map.Entry<?, ?> e : sections.entrySet()) {
+                if (!(e.getValue() instanceof List<?> rows)) continue;
                 List<String> ids = new ArrayList<>();
-                for (Object x : (List<?>) e.getValue()) {
+                for (Object x : rows) {
                     String id = x instanceof String ? FormerIds.now((String) x) : null;
                     if (FeatureId.known(id) != null && !ids.contains(id) && ids.size() < MAX_ROWS) ids.add(id);
                 }
@@ -145,6 +143,10 @@ public final class FullLayout {
     }
 
     public String write() {
-        return new Json.Obj().put("v", VERSION).put("order", order).put("hidden", new ArrayList<>(hidden)).toString();
+        Map<String, Object> all = new LinkedHashMap<>();
+        all.put("v", VERSION);
+        all.put("order", order);
+        all.put("hidden", hidden);
+        return QuickLayoutJson.GSON.toJson(all);
     }
 }

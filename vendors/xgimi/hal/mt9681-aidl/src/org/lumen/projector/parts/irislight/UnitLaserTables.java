@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.parts.irislight;
 
-import org.lumen.json.Json;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.ToNumberPolicy;
 
 import java.io.File;
 import java.io.IOException;
@@ -64,6 +66,8 @@ final class UnitLaserTables {
     private static final List<String> CURRENTS = List.of("s16R", "s16G", "s16B", "s16C", "s16R_2nd", "s16G_2nd", "s16B_2nd", "s16C_2nd");
     private static final int ALWAYS = 3;
 
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
+
     private final List<int[][]> f55, f70;
     private final Set<Integer> modes;
 
@@ -106,7 +110,7 @@ final class UnitLaserTables {
                 }
             }
             return new UnitLaserTables(f55, f70, modes);
-        } catch (IOException | RuntimeException | Json.BadJson e) {
+        } catch (IOException | RuntimeException e) {
             return null;
         }
     }
@@ -120,20 +124,16 @@ final class UnitLaserTables {
      * Adds every table of one wbElecs file to {@code out} and its lumens modes to {@code modes}: electricTablesMap ->
      * dual mode -> page -> lumens mode -> table type -> 11 entries. False on any other shape.
      */
-    @SuppressWarnings("unchecked")
-    private static boolean tables(String json, List<int[][]> out, Set<Integer> modes) throws Json.BadJson {
-        Object root = Json.parse(json);
-        if (!(root instanceof Map)) return false;
-        Object map = ((Map<String, Object>) root).get("electricTablesMap");
-        if (!(map instanceof Map) || ((Map<?, ?>) map).isEmpty()) return false;
-        for (Object dual : ((Map<String, Object>) map).values()) {
-            if (!(dual instanceof Map)) return false;
-            for (Object page : ((Map<String, Object>) dual).values()) {
-                if (!(page instanceof Map)) return false;
-                for (Map.Entry<String, Object> mode : ((Map<String, Object>) page).entrySet()) {
-                    if (!(mode.getValue() instanceof Map) || ((Map<?, ?>) mode.getValue()).isEmpty()) return false;
-                    modes.add(Integer.parseInt(mode.getKey()));
-                    for (Object type : ((Map<String, Object>) mode.getValue()).values()) {
+    private static boolean tables(String json, List<int[][]> out, Set<Integer> modes) {
+        if (!(GSON.fromJson(json, Object.class) instanceof Map<?, ?> root) || !(root.get("electricTablesMap") instanceof Map<?, ?> map) || map.isEmpty()) return false;
+        for (Object dual : map.values()) {
+            if (!(dual instanceof Map<?, ?> pages)) return false;
+            for (Object page : pages.values()) {
+                if (!(page instanceof Map<?, ?> byMode)) return false;
+                for (Map.Entry<?, ?> mode : byMode.entrySet()) {
+                    if (!(mode.getValue() instanceof Map<?, ?> types) || types.isEmpty()) return false;
+                    modes.add(Integer.parseInt((String) mode.getKey()));
+                    for (Object type : types.values()) {
                         int[][] t = levels(type);
                         if (t == null) return false;
                         out.add(t);
@@ -145,16 +145,11 @@ final class UnitLaserTables {
     }
 
     /** Levels 1..10 of one table ([level - 1][{@link #CURRENTS}]), or null for any other shape. */
-    @SuppressWarnings("unchecked")
-    private static int[][] levels(Object list) {
-        if (!(list instanceof List) || ((List<?>) list).size() != ENTRIES) return null;
+    private static int[][] levels(Object table) {
+        if (!(table instanceof List<?> list) || list.size() != ENTRIES) return null;
         int[][] t = new int[ENTRIES - 1][];
         for (int lv = 1; lv < ENTRIES; lv++) {
-            Object e = ((List<Object>) list).get(lv);
-            if (!(e instanceof Map)) return null;
-            Object el = ((Map<String, Object>) e).get("electric");
-            if (!(el instanceof Map) || !CURRENTS.containsAll(((Map<String, Object>) el).keySet())) return null;
-            Map<String, Object> m = (Map<String, Object>) el;
+            if (!(list.get(lv) instanceof Map<?, ?> entry) || !(entry.get("electric") instanceof Map<?, ?> m) || !CURRENTS.containsAll(m.keySet())) return null;
             int[] all = new int[CURRENTS.size()];
             for (int i = 0; i < all.length; i++) {
                 String k = CURRENTS.get(i);
@@ -166,8 +161,9 @@ final class UnitLaserTables {
         return t;
     }
 
+    /** A current of an entry. -1, which refuses the table, for what is no whole number. */
     private static int current(Object v) {
-        return v instanceof Json.Num ? Integer.parseInt(((Json.Num) v).text) : -1;
+        return v instanceof Long n ? Math.toIntExact(n) : -1;
     }
 
     /** The iris curves of aperture.ini (the model's xgimiconfig, the vendor's own data). */

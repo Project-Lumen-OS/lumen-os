@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.xgimi.phone;
 
-import org.lumen.json.Json;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** One message being answered: what came in, from whom, and the TCP port while it listens (stock Params). */
 final class Exchange {
@@ -23,12 +24,13 @@ final class Exchange {
     }
 
     /** Stock Params in Gson order: agreementType, isTcp, msgId, phoneIp, port (port only while TCP listens). */
-    Json.Obj agreement() {
-        return new Json.Obj()
-                .put("agreementType", peer.tcp ? AgreementType.TCP : AgreementType.UDP)
-                .put("isTcp", tcpPort != null)
-                .put("msgId", msgid())
-                .put("phoneIp", peer.address)
-                .put("port", tcpPort);
+    Map<String, Object> agreement() {
+        Map<String, Object> a = new LinkedHashMap<>();
+        a.put("agreementType", peer.tcp ? AgreementType.TCP : AgreementType.UDP);
+        a.put("isTcp", tcpPort != null);
+        a.put("msgId", msgid());
+        a.put("phoneIp", peer.address);
+        a.put("port", tcpPort);
+        return a;
     }
 }

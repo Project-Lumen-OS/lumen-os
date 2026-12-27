@@ -3,7 +3,6 @@ package org.lumen.kt.kmod
 
 import java.io.File
 import java.security.MessageDigest
-import org.lumen.json.Json
 import org.lumen.kt.hdr.Py
 
 /**
@@ -115,8 +114,7 @@ object HubGate {
         for (dir in (stockRoot.listFiles() ?: emptyArray()).sortedBy { it.name }) {
             val pj = File(dir, "profile.json")
             if (!pj.isFile || !File(dir, "ref.ko").isFile) continue
-            @Suppress("UNCHECKED_CAST")
-            val prof = Json.parse(pj.readText()) as Map<String, Any?>
+            val prof = readRecord(pj)
             val banner = (prof["banner"] as? String)?.trim() ?: continue
             if (banner !in banners) continue
             val s = Accept.stock(dir, cmdline, vendorOf(dir), emptyList())
@@ -152,7 +150,6 @@ object HubGate {
     // ---- the check (CI)
 
     private fun num(v: Any?): Long? = when (v) {
-        is Json.Num -> v.text.toLong()
         is Number -> v.toLong()
         else -> null
     }
@@ -201,7 +198,6 @@ object HubGate {
 
     /** The record's checks in the same text form as a fresh run's (numbers as their text). */
     private fun norm(v: Any?): Any? = when (v) {
-        is Json.Num -> v.text
         is Number -> v.toString()
         is List<*> -> v.map { norm(it) }
         is Map<*, *> -> v.entries.associate { it.key.toString() to norm(it.value) }
@@ -232,7 +228,7 @@ object HubGate {
     }
 
     private fun summary(hdir: File, row: List<String>): String {
-        val rec = map(Json.parse(File(hdir, "prebuilt/${row[3]}.gate.json").readText()))
+        val rec = readRecord(File(hdir, "prebuilt/${row[3]}.gate.json"))
         return "${norm(rec["accepted"])}/${norm(rec["stock_builds"])} stock builds of ${norm(rec["kernel_rows"])} kernel rows"
     }
 
@@ -249,7 +245,7 @@ object HubGate {
         val sha = sha256(data)
         if (sha != row[4]) bad.add("kprofiles sha256 ${row[4]} is not the file's $sha")
         if (row[2] != api.toString()) bad.add("hub API ${row[2]} is not lumen_port.h's $api")
-        val rec = map(Json.parse(gj.readText()))
+        val rec = readRecord(gj)
         if (rec["sha256"] != sha) bad.add("record sha256 ${rec["sha256"]} is not the file's $sha")
         if (rec["profile"] != profile || rec["file"] != file || norm(rec["api"]) != api.toString()) bad.add("record names another profile, file or API")
         val src = sources(root, hdir, profile)

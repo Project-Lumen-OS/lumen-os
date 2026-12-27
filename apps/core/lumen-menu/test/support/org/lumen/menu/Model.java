@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import com.google.gson.Gson;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -16,8 +17,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import org.lumen.json.Json;
 
 /** A model of the tree with the finished menu that its packages get (the task `models`). */
 public final class Model {
@@ -147,13 +146,7 @@ public final class Model {
     public static String file(String path) { return read(TREE.resolve(path)); }
 
     /** The object that {@code text} is. */
-    static Map<?, ?> json(String text) {
-        try {
-            return (Map<?, ?>) Json.parse(text);
-        } catch (Json.BadJson e) {
-            throw new AssertionError(e);
-        }
-    }
+    static Map<?, ?> json(String text) { return new Gson().fromJson(text, Map.class); }
 
     static String read(Path file) {
         try {

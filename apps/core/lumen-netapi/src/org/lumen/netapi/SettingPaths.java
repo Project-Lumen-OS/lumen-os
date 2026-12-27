@@ -17,13 +17,12 @@ import static org.lumen.netapi.Answers.ok;
 import static org.lumen.netapi.Answers.outcome;
 import static org.lumen.netapi.Answers.text;
 import static org.lumen.netapi.Answers.unknown;
+import static org.lumen.netapi.Http.fields;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import org.lumen.control.Projector;
-import org.lumen.json.Json;
 
 /** The rows of the menu: settings, actions and screens, by the name of an address or by their id. */
 final class SettingPaths {
@@ -49,10 +48,10 @@ final class SettingPaths {
         return f;
     }
 
-    static Json.Obj feature(Projector.Feature f) {
-        Json.Obj o = new Json.Obj().put("id", f.id).put("kind", f.kind);
-        if (Projector.CHOICE.equals(f.kind)) o.put("options", new ArrayList<Object>(f.options));
-        if (Projector.SLIDER.equals(f.kind)) o.put("min", f.min).put("max", f.max);
+    static Map<String, Object> feature(Projector.Feature f) {
+        Map<String, Object> o = fields("id", f.id, "kind", f.kind);
+        if (Projector.CHOICE.equals(f.kind)) o.put("options", f.options);
+        if (Projector.SLIDER.equals(f.kind)) o.putAll(fields("min", f.min, "max", f.max));
         return o;
     }
 
@@ -73,11 +72,11 @@ final class SettingPaths {
         }
     }
 
-    Json.Obj all() { return values(projector.reading()); }
+    Map<String, Object> all() { return values(projector.reading()); }
 
-    private Json.Obj values(Projector.Reading now) {
+    private Map<String, Object> values(Projector.Reading now) {
         Map<String, Projector.Feature> fs = features();
-        Json.Obj o = new Json.Obj();
+        Map<String, Object> o = fields();
         for (Map.Entry<String, String> e : now.values.entrySet()) {
             Projector.Feature f = fs.get(e.getKey());
             if (f != null && f.readable()) o.put(e.getKey(), e.getValue());
@@ -86,16 +85,19 @@ final class SettingPaths {
     }
 
     /** Every value into {@code state}, and beside them the names of those that the projector has and did not say. */
-    Json.Obj into(Json.Obj state) {
+    Map<String, Object> into(Map<String, Object> state) {
         Projector.Reading now = projector.reading();
         state.put("settings", values(now));
-        return now.unread.isEmpty() ? state : state.put("unread", new ArrayList<Object>(now.unread));
+        if (!now.unread.isEmpty()) state.put("unread", now.unread);
+        return state;
     }
 
     /** GET of a setting: the feature and its value now. */
     Http.Response setting(String id) throws Http.Bad {
         Projector.Feature f = feature(id);
-        return ok(feature(f).put("value", projector.read().get(id)));
+        Map<String, Object> o = feature(f);
+        o.put("value", projector.read().get(id));
+        return ok(o);
     }
 
     /** PUT of a setting: a toggle, choice or slider, its value checked against the feature. */
@@ -108,8 +110,7 @@ final class SettingPaths {
     /** The value in the answer is the one that the projector reads after the write. {@code confirmed} says whether it is the one asked for. */
     private Http.Response write(String id, String v) throws Http.Bad {
         Projector.Outcome o = projector.set(id, v);
-        Json.Obj done = new Json.Obj().put("id", id).put("value", o.now != null ? o.now : v);
-        return outcome(o, o.now == null ? done : done.put("confirmed", v.equals(o.now)));
+        return outcome(o, fields("id", id, "value", o.now != null ? o.now : v, "confirmed", o.now == null ? null : v.equals(o.now)));
     }
 
     /**
@@ -132,7 +133,7 @@ final class SettingPaths {
                 throw notReady(f);
             }
             int want = Math.max(feat.min, Math.min(feat.max, now + (UP.equals(id) ? 1 : -1)));
-            if (want == now) return ok(new Json.Obj().put("id", f).put("value", Integer.toString(now)));
+            if (want == now) return ok(fields("id", f, "value", Integer.toString(now)));
             v = Integer.toString(want);
         } else if (Projector.CHOICE.equals(feat.kind) && !feat.options.contains(id)) {
             throw unknown(f, NEXT + ", " + PREVIOUS + ", " + String.join(", ", feat.options));
@@ -147,13 +148,13 @@ final class SettingPaths {
     Http.Response action(String id) throws Http.Bad {
         Projector.Feature f = feature(id);
         if (!Projector.ACTION.equals(f.kind)) throw notAllowed();
-        return outcome(projector.run(id), new Json.Obj().put("id", id).put("done", true));
+        return outcome(projector.run(id), fields("id", id, "done", true));
     }
 
     /** The unit's autofocus row: else 501. */
     Http.Response autofocus() throws Http.Bad {
         feature("focus.af_now");
-        return outcome(projector.autofocus(), new Json.Obj().put("autofocus", true));
+        return outcome(projector.autofocus(), fields("autofocus", true));
     }
 
     Http.Response screen(String id, Map<String, Object> body) throws Http.Bad {
@@ -165,7 +166,7 @@ final class SettingPaths {
         }
         Projector.Outcome o = projector.open(id);
         if (o.kind != Projector.Outcome.Kind.DONE || !body.containsKey("key")) {
-            return outcome(o, new Json.Obj().put("screen", id));
+            return outcome(o, fields("screen", id));
         }
         return control.key(body, id);
     }

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.geometry;
 
-import org.lumen.json.Json;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,6 +56,8 @@ public final class LensMemory {
         void put(String key, String value);
     }
 
+    /** For the texts of the vendor. It reads a whole number as a Long. */
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
     static final String SNAP = "snap.", NO_AF = "noaf.";
     static final String RENAME_ONLY = "rename_only", UPDATE_ALL = "update_all";
 
@@ -88,10 +94,7 @@ public final class LensMemory {
      */
     public int current() throws Exception {
         String t = h.lensStatus();
-        Object o = parse(t == null ? null : t.replace("\u0001", "true").replace("\u0000", "false"));
-        if (!(o instanceof Map)) return -1;
-        Map<?, ?> m = (Map<?, ?>) o;
-        return Boolean.TRUE.equals(m.get("isAtPosition")) ? idOf(m.get("curID")) : -1;
+        return parse(t == null ? null : t.replace("\u0001", "true").replace("\u0000", "false")) instanceof Map<?, ?> m && Boolean.TRUE.equals(m.get("isAtPosition")) ? idOf(m.get("curID")) : -1;
     }
 
     /** Stores the lens position under a new name (stock: the next id). */
@@ -238,15 +241,14 @@ public final class LensMemory {
 
     /** An id as a JSON number or a string of digits, else -1. */
     static int idOf(Object o) {
-        String n = o instanceof Json.Num ? ((Json.Num) o).text : o instanceof String ? (String) o : "";
+        String n = String.valueOf(o);
         return n.matches("-?[0-9]{1,9}") ? Integer.parseInt(n) : -1;
     }
 
     private static Object parse(String text) {
-        if (text == null || text.trim().isEmpty()) return null;
         try {
-            return Json.parse(text);
-        } catch (Json.BadJson e) {
+            return GSON.fromJson(text, Object.class);
+        } catch (JsonParseException e) {
             return null;
         }
     }
@@ -280,24 +282,12 @@ public final class LensMemory {
         return s.length() > LensMemoryHal.NAME_MAX ? s.substring(0, LensMemoryHal.NAME_MAX).trim() : s;
     }
 
-    /** The stock MemoriesDTO as Gson writes it: {"id":1,"name":"...","option":"..."}, option left out when null. */
+    /** The stock MemoriesDTO: {"id":1,"name":"...","option":"..."}, option left out when null. An older firmware keeps the name as it stands here, so HTML characters are not escaped. */
     static String json(int id, String name, String option) {
-        StringBuilder b = new StringBuilder("{\"id\":").append(id).append(",\"name\":");
-        quote(b, name);
-        if (option != null) {
-            b.append(",\"option\":");
-            quote(b, option);
-        }
-        return b.append('}').toString();
-    }
-
-    private static void quote(StringBuilder b, String s) {
-        b.append('"');
-        for (char c : s.toCharArray()) {
-            if (c == '"' || c == '\\') b.append('\\').append(c);
-            else if (c < ' ') b.append(String.format("\\u%04x", (int) c));
-            else b.append(c);
-        }
-        b.append('"');
+        JsonObject o = new JsonObject();
+        o.addProperty("id", id);
+        o.addProperty("name", name);
+        if (option != null) o.addProperty("option", option);
+        return o.toString();
     }
 }

@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
-import org.lumen.json.Json;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import org.lumen.menu.FormerIds;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,33 +24,32 @@ public final class QuickLayoutJson {
     /** The Settings.Secure key (per Android user). */
     public static final String KEY = "lumen_quick_menu";
 
+    /** For what the menus store. It reads a whole number as a Long. */
+    static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
+
     private QuickLayoutJson() {}
 
     /** The stored value, rows under their ids of today; null when there is none, it cannot be read or it is of a newer version. */
     public static QuickLayout parse(String json) {
         Map<?, ?> m = object(json);
-        long v = Json.num(m, "v", 0);
-        if (v < 1 || v > QuickLayout.VERSION) return null;
-        Density d = Density.of(Json.str(m, "density", ""));
-        if (d == null || !(m.get("items") instanceof List)) return null;
+        if (m == null || !(m.get("v") instanceof Long v) || v < 1 || v > QuickLayout.VERSION) return null;
+        Density d = Density.of(m.get("density") instanceof String name ? name : "");
+        if (d == null || !(m.get("items") instanceof List<?> stored)) return null;
         List<Placement> items = new ArrayList<>();
-        for (Object e : (List<?>) m.get("items")) {
-            Map<?, ?> item = e instanceof Map ? (Map<?, ?>) e : null;
-            String id = Json.str(item, "id", "");
-            if (id.isEmpty()) return null;
-            items.add(new Placement(FormerIds.now(id), Presentation.of(Json.str(item, "as", ""))));
+        for (Object e : stored) {
+            if (!(e instanceof Map<?, ?> item) || !(item.get("id") instanceof String id) || id.isEmpty()) return null;
+            items.add(new Placement(FormerIds.now(id), Presentation.of(item.get("as") instanceof String as ? as : "")));
         }
         List<String> seen = new ArrayList<>();
-        for (String s : Json.strings(m, "seen")) seen.add(FormerIds.now(s));
-        return upgrade(new QuickLayout((int) v, d, items, seen));
+        if (m.get("seen") instanceof List<?> ids) for (Object id : ids) if (id instanceof String s) seen.add(FormerIds.now(s));
+        return upgrade(new QuickLayout(v.intValue(), d, items, seen));
     }
 
     /** The object that a setting of the menu holds; null when there is none or it cannot be read. */
     static Map<?, ?> object(String json) {
         try {
-            Object o = json == null || json.trim().isEmpty() ? null : Json.parse(json);
-            return o instanceof Map ? (Map<?, ?>) o : null;
-        } catch (Json.BadJson e) {
+            return GSON.fromJson(json, Object.class) instanceof Map<?, ?> m ? m : null;
+        } catch (JsonParseException e) {
             return null;
         }
     }
@@ -58,8 +61,18 @@ public final class QuickLayoutJson {
 
     public static String write(QuickLayout l) {
         List<Object> items = new ArrayList<>();
-        for (Placement p : l.items) items.add(new Json.Obj().put("id", p.id).put("as", p.as == null ? "" : p.as.token));
-        return new Json.Obj().put("v", QuickLayout.VERSION).put("density", l.density.token).put("items", items).put("seen", l.seen).toString();
+        for (Placement p : l.items) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", p.id);
+            item.put("as", p.as == null ? "" : p.as.token);
+            items.add(item);
+        }
+        Map<String, Object> all = new LinkedHashMap<>();
+        all.put("v", QuickLayout.VERSION);
+        all.put("density", l.density.token);
+        all.put("items", items);
+        all.put("seen", l.seen);
+        return GSON.toJson(all);
     }
 
     /**

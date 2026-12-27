@@ -28,7 +28,7 @@ class StoreNeedsTest {
     @Test
     fun `the rest asks nothing`() {
         assertEquals("", asked())
-        assertEquals("", asked("docs/BUILD.md", "apps/core/lumen-json/README.md", "apps/core/lumen-json/test/java/org/lumen/json/JsonTest.java", "apps/files/src/org/lumen/files/Main.java", ".github/workflows/check.yml",
+        assertEquals("", asked("docs/BUILD.md", "apps/core/lumen-qr/README.md", "apps/core/lumen-qr/test/java/org/lumen/qr/QrTest.java", "apps/files/src/org/lumen/files/Main.java", ".github/workflows/check.yml",
             "vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/Gmpf.java", "release/src/main/kotlin/org/lumen/release/Main.kt", "image-plan/ci/wave.tsv"))
     }
 

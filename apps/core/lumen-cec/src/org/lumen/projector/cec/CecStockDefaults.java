@@ -9,7 +9,7 @@ import android.util.Log;
 import org.lumen.cec.CecDefaults;
 import org.lumen.cec.CecRow;
 import org.lumen.cec.CecSetting;
-import org.lumen.json.Json;
+import org.lumen.projector.panel.MenuController;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -17,7 +17,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Once per unit, after the update that brought the stock HDMI-CEC defaults (vendors/xgimi/cec_defaults.tsv): a
@@ -29,8 +28,6 @@ import java.util.Map;
 public final class CecStockDefaults {
     private static final String TAG = "LumenCec";
     static final String K_DONE = "cec_stock_defaults";
-    /** The menu profile of the app (lumen-menu MenuController.PROFILE_ASSET): its "device" picks the table lines. */
-    static final String MENU_ASSET = "lumen_menu/menu.json";
 
     private CecStockDefaults() {}
 
@@ -39,7 +36,8 @@ public final class CecStockDefaults {
         String device = null;
         try {
             table = CecDefaults.parse(asset(c, CecDefaults.ASSET));
-            device = device(c);
+            String said = MenuController.profile(c).device();
+            if (!said.isEmpty()) device = said;
         } catch (Throwable t) {
             Log.w(TAG, "stock defaults: " + t);
         }
@@ -146,18 +144,6 @@ public final class CecStockDefaults {
         @Override public boolean done() { return CecSettings.prefs(c).getBoolean(K_ALL_ON, false); }
 
         @Override public void markDone() { CecSettings.prefs(c).edit().putBoolean(K_ALL_ON, true).commit(); }
-    }
-
-    /** The device codename of the app's menu profile (devices/&lt;c&gt;/menu.json "device"). */
-    private static String device(Context c) throws IOException {
-        try {
-            Object j = Json.parse(asset(c, MENU_ASSET));
-            String d = Json.str(j instanceof Map ? (Map<?, ?>) j : null, "device", null);
-            if (d == null) throw new IOException("no device in " + MENU_ASSET);
-            return d;
-        } catch (Json.BadJson e) {
-            throw new IOException(MENU_ASSET + ": " + e.getMessage(), e);
-        }
     }
 
     private static String asset(Context c, String name) throws IOException {

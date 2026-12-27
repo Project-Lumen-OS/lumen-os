@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.model;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.lumen.json.Json;
 
 /**
  * The settings backup file (whoever goes back to stock and installs again wants the menus and Home
@@ -22,6 +25,9 @@ public final class BackupFile {
     /** The quick menu (lumen-menu QuickLayoutJson), All settings (lumen-menu FullLayout), Home ({@link HomeLayout}). */
     public static final List<String> KEYS = Collections.unmodifiableList(Arrays.asList(
             "lumen_quick_menu", "lumen_full_menu", HomeLayout.KEY));
+
+    /** The file names each part, also one without a value. */
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).serializeNulls().create();
 
     private BackupFile() {}
 
@@ -45,7 +51,12 @@ public final class BackupFile {
             String v = values.get(k);
             parts.put(k, v == null || v.length() > MAX_PART ? null : v);
         }
-        return new Json.Obj().put("lumen_backup", VERSION).put("made", made).put("model", model == null ? "" : model).put("parts", parts).toString();
+        Map<String, Object> o = new LinkedHashMap<>();
+        o.put("lumen_backup", VERSION);
+        o.put("made", made);
+        o.put("model", model == null ? "" : model);
+        o.put("parts", parts);
+        return GSON.toJson(o);
     }
 
     /** The backup in {@code text}, or null when it is not a Lumen settings backup this Home can read. */
@@ -53,17 +64,13 @@ public final class BackupFile {
         if (text == null || text.length() > MAX_BYTES) return null;
         Object o;
         try {
-            o = Json.parse(text);
-        } catch (Json.BadJson e) {
+            o = GSON.fromJson(text, Object.class);
+        } catch (JsonParseException e) {
             return null;
         }
-        if (!(o instanceof Map)) return null;
-        Map<?, ?> m = (Map<?, ?>) o;
-        long v = Json.num(m, "lumen_backup", -1);
-        if (v < 1 || v > VERSION || !(m.get("parts") instanceof Map)) return null;
-        Map<?, ?> pm = (Map<?, ?>) m.get("parts");
+        if (!(o instanceof Map<?, ?> m) || !(m.get("lumen_backup") instanceof Long v) || v < 1 || v > VERSION || !(m.get("parts") instanceof Map<?, ?> stored)) return null;
         Map<String, String> parts = new LinkedHashMap<>();
-        for (Map.Entry<?, ?> e : pm.entrySet()) {
+        for (Map.Entry<?, ?> e : stored.entrySet()) {
             String k = String.valueOf(e.getKey());
             Object val = e.getValue();
             if (!KEYS.contains(k)) continue;                      // never a key we do not own
@@ -72,6 +79,6 @@ public final class BackupFile {
             parts.put(k, (String) val);
         }
         if (parts.isEmpty()) return null;
-        return new Backup(Math.max(0, Json.num(m, "made", 0)), Json.str(m, "model", ""), parts);
+        return new Backup(m.get("made") instanceof Long made ? Math.max(0, made) : 0, m.get("model") instanceof String model ? model : "", parts);
     }
 }

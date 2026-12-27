@@ -1,10 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.kt.kmod
 
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonParseException
+import com.google.gson.ToNumberPolicy
+import com.google.gson.reflect.TypeToken
 import java.io.File
 import org.lumen.kt.Io
 import org.lumen.kt.Kt
 import org.lumen.kt.UsageError
+
+private val gson: Gson = GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create()
+
+/** The record of a gate, or the profile of a stock kernel. */
+internal fun readRecord(file: File): Map<String, Any?> = gson.fromJson(file.readText(), object : TypeToken<Map<String, Any?>>() {}) ?: emptyMap()
 
 /**
  * kt kmod: the offline checks of Lumen kernel modules against the STOCK kernels they load into (no device).
@@ -71,7 +81,7 @@ object Kmod {
         } catch (e: java.io.IOException) {
             io.err.println("kt kmod: ERROR ${e.message}")
             1
-        } catch (e: org.lumen.json.Json.BadJson) {
+        } catch (e: JsonParseException) {
             io.err.println("kt kmod: ERROR a gate record is no JSON: ${e.message}")
             1
         }

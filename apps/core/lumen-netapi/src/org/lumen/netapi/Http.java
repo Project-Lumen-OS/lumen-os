@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.netapi;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.EOFException;
@@ -17,7 +21,32 @@ public final class Http {
     public static final int MAX_HEAD = 8 * 1024, MAX_BODY = 4 * 1024;
     public static final String JSON = "application/json; charset=utf-8";
 
+    /**
+     * It reads as its clients need it: also single quotes and bare words, for the open Home Assistant client sends Python's str(dict). A text that is nested more than 255 deep is refused, for a host of the
+     * LAN could otherwise end the process with one. It writes HTML characters as &#92;u00XX and leaves out what has no value.
+     */
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
+
     private Http() {}
+
+    /** The fields of a JSON object, each a name and its value, in the order that the client gets them. */
+    public static Map<String, Object> fields(Object... namesAndValues) {
+        Map<String, Object> all = new LinkedHashMap<>();
+        for (int i = 0; i < namesAndValues.length; i += 2) all.put((String) namesAndValues[i], namesAndValues[i + 1]);
+        return all;
+    }
+
+    /** An answer in JSON. A map in it is an object, a list or an array a list, and a field without a value is left out. */
+    public static Response json(int status, Object body) { return new Response(status, GSON.toJson(body)); }
+
+    /** What a JSON text says: a Map, a List, a String, a Long, a Double, a Boolean, or null. */
+    public static Object parse(String text) throws Bad {
+        try {
+            return GSON.fromJson(text, Object.class);
+        } catch (JsonParseException e) {
+            throw new Bad(400, "bad_request", "the body is not JSON");
+        }
+    }
 
     /**
      * One request: method, path (without the query), the query's fields (decoded, the first of a repeated name), headers

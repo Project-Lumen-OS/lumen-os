@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import org.lumen.json.Json;
 
 /**
  * The user picture modes as the stock menu keeps them (newsettings CustomizeDataManager): a list of name and vendor id in Settings.System {@link #SETTING} as
@@ -25,6 +28,8 @@ public final class CustomModes {
     public static final int NAME_MAX = 24;
     /** picture.mode token of a user mode: the prefix and its vendor id. */
     public static final String TOKEN = "custom_";
+
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
 
     public static final CustomModes NONE = new CustomModes(Collections.<CustomMode>emptyList());
 
@@ -116,16 +121,12 @@ public final class CustomModes {
         CustomModes out = NONE;
         if (json == null || json.trim().isEmpty()) return out;
         try {
-            Object all = Json.parse(json);
-            if (!(all instanceof List)) return NONE;
-            for (Object o : (List<?>) all) {
-                Map<?, ?> m = o instanceof Map ? (Map<?, ?>) o : null;
-                String name = Json.str(m, "pictureName", null);
-                long value = Json.num(m, "value", -1);
-                if (name != null && value >= 0 && value <= Integer.MAX_VALUE) out = out.plus(new CustomMode(name, (int) value));
+            if (!(GSON.fromJson(json, Object.class) instanceof List<?> all)) return NONE;
+            for (Object o : all) {
+                if (o instanceof Map<?, ?> m && m.get("pictureName") instanceof String name && m.get("value") instanceof Long value && value >= 0 && value <= Integer.MAX_VALUE) out = out.plus(new CustomMode(name, value.intValue()));
             }
             return out;
-        } catch (Json.BadJson e) {
+        } catch (JsonParseException e) {
             return NONE;
         }
     }
@@ -155,8 +156,13 @@ public final class CustomModes {
     /** The setting's value, as the stock writes it with Gson. */
     public String json() {
         List<Object> all = new ArrayList<>();
-        for (CustomMode m : modes) all.add(new Json.Obj().put("pictureName", m.name).put("value", m.value));
-        return Json.text(all);
+        for (CustomMode m : modes) {
+            Map<String, Object> mode = new LinkedHashMap<>();
+            mode.put("pictureName", m.name);
+            mode.put("value", m.value);
+            all.add(mode);
+        }
+        return GSON.toJson(all);
     }
 
     @Override public boolean equals(Object o) { return o instanceof CustomModes && ((CustomModes) o).modes.equals(modes); }

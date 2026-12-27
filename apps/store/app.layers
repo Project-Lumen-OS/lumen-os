@@ -1,6 +1,6 @@
 # Recipe of Lumen Store (apps/store): the shared
-# look (apps/core/lumen-ui), icons and texts, the module API it shares with Lumen Core and the modules, the JSON
-# reader and the Lumen module key's certificate (the catalog's signer), then the app. One APK for
+# look (apps/core/lumen-ui), icons and texts, the module API it shares with Lumen Core and the modules, the reader of
+# JSON and the Lumen module key's certificate (the catalog's signer), then the app. One APK for
 # every model (no per-model part), signed with the model's platform key by each image recipe.
 app       LumenStore
 file      keys/public/lumen-module.x509.pem assets/lumen_store/module.x509.pem
@@ -10,7 +10,7 @@ module    lumen-common-strings
 # the child lock, for the app that Open starts (apps/core/lumen-parental)
 module    lumen-parental
 module    lumen-module-api
-module    lumen-json
+library   gson
 # the projector app that opens the menu's places (ProjectorApp)
 module    lumen-system
 # the switch "No contact with Lumen servers" in front of every catalog and build download (apps/core/lumen-privacy)

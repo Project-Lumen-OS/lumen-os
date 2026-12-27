@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.hdmireport;
 
+import static org.lumen.netapi.Http.fields;
+
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -12,7 +14,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
-import org.lumen.json.Json;
 import org.lumen.moduleweb.WebAccess;
 import org.lumen.netapi.Http;
 
@@ -81,8 +82,7 @@ public final class ReportApi implements WebAccess.Api {
         switch (path) {
             case TEXT:
                 if (!"GET".equals(r.method)) return WebAccess.error(405, "method_not_allowed", "GET");
-                return new Http.Response(200, new Json.Obj().put("no_contact", noContact.getAsBoolean()).put("text", texts())
-                        .toString());
+                return Http.json(200, fields("no_contact", noContact.getAsBoolean(), "text", texts()));
             case PREVIEW:
                 if (!"GET".equals(r.method)) return WebAccess.error(405, "method_not_allowed", "GET");
                 return preview();
@@ -100,26 +100,25 @@ public final class ReportApi implements WebAccess.Api {
         }
     }
 
-    private Json.Obj texts() {
-        Json.Obj text = new Json.Obj();
+    private Map<String, Object> texts() {
+        Map<String, Object> text = new LinkedHashMap<>();
         for (String k : Texts.ALL) text.put(k, texts.get(k));
         return text;
     }
 
     private Http.Response preview() {
-        Json.Obj text = texts();
+        Map<String, Object> text = texts();
         if (noContact.getAsBoolean()) {
-            return new Http.Response(200, new Json.Obj().put("no_contact", true).put("reason", texts.get(Texts.NO_CONTACT))
-                    .put("text", text).toString());
+            return Http.json(200, fields("no_contact", true, "reason", texts.get(Texts.NO_CONTACT), "text", text));
         }
         HdmiReport report = take.get();
         String id = keep(report);
         List<Object> lines = new ArrayList<>();
         for (HdmiReport.Line l : report.lines(zone)) {
-            lines.add(new Json.Obj().put("raw", Texts.RAW.equals(l.key)).put("text", Texts.render(texts, l)));
+            lines.add(fields("raw", Texts.RAW.equals(l.key), "text", Texts.render(texts, l)));
         }
-        return new Http.Response(200, new Json.Obj().put("no_contact", false).put("id", id).put("sendable", report.sendable())
-                .put("lines", lines).put("body", report.json()).put("text", text).toString());
+        return Http.json(200, fields("no_contact", false, "id", id, "sendable", report.sendable(),
+                "lines", lines, "body", report.json(), "text", text));
     }
 
     private Http.Response send(String id, String note) {
@@ -133,8 +132,7 @@ public final class ReportApi implements WebAccess.Api {
         if (!s.report.sendable()) return WebAccess.error(409, "nothing", texts.get(Texts.NOTHING));
         try {
             Upload.Result res = sender.send(s.report.withNote(note).json());
-            return new Http.Response(200, new Json.Obj().put("code", res.code).put("link", res.link)
-                    .put("text", texts.get(Texts.SENT, res.code)).toString());
+            return Http.json(200, fields("code", res.code, "link", res.link, "text", texts.get(Texts.SENT, res.code)));
         } catch (Upload.Failure f) {
             synchronized (snaps) {
                 snaps.put(id, s);                                    // it did not go: the page may try again

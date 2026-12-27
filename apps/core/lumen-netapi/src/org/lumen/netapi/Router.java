@@ -7,6 +7,7 @@ import static org.lumen.netapi.Answers.notAllowed;
 import static org.lumen.netapi.Answers.notFound;
 import static org.lumen.netapi.Answers.ok;
 import static org.lumen.netapi.Answers.unauthorized;
+import static org.lumen.netapi.Http.fields;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -14,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import org.lumen.control.Projector;
-import org.lumen.json.Json;
 
 /**
  * The endpoints of the API: one table of operations ({@link #operations}), the only
@@ -135,7 +135,7 @@ public final class Router implements HttpServer.Handler {
         add("GET", V + "state", true, always, (r, id) -> ok(state.state()));
         add("GET", V + "status", true, always, (r, id) -> ok(state.status()));
         add("GET", V + "signal", true, () -> projector.signal() != null, (r, id) -> ok(state.signal()));
-        add("GET", V + "power", true, always, (r, id) -> ok(new Json.Obj().put("power", control.power())));
+        add("GET", V + "power", true, always, (r, id) -> ok(fields("power", control.power())));
         add("PUT", V + "power", true, always, (r, id) -> control.power(body(r)));
         add("GET", V + "input", true, always, (r, id) -> ok(control.input()));
         add("PUT", V + "input", true, always, (r, id) -> control.input(body(r)));
@@ -144,7 +144,7 @@ public final class Router implements HttpServer.Handler {
         add("POST", V + "key", true, always, (r, id) -> control.key(body(r), null));
         add("GET", V + "settings", true, always, (r, id) -> ok(settings.all()));
         BooleanSupplier picture = () -> projector.pictureOff() != null;
-        add("GET", V + "picture/mute", true, picture, (r, id) -> ok(new Json.Obj().put("mute", control.pictureOff())));
+        add("GET", V + "picture/mute", true, picture, (r, id) -> ok(fields("mute", control.pictureOff())));
         add("PUT", V + "picture/mute", true, picture, (r, id) -> control.pictureMute(body(r)));
         add("POST", V + "focus/auto", true, () -> settings.has("focus.af_now"), (r, id) -> settings.autofocus());
         for (Map.Entry<String, String> e : SETTINGS.entrySet()) {

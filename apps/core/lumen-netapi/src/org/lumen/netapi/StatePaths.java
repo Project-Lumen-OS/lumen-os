@@ -12,6 +12,7 @@ import static org.lumen.netapi.Answers.UNMUTE;
 import static org.lumen.netapi.Answers.UP;
 import static org.lumen.netapi.Answers.notReady;
 import static org.lumen.netapi.Answers.notSupported;
+import static org.lumen.netapi.Http.fields;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 import org.lumen.control.Projector;
 import org.lumen.control.RemoteKey;
-import org.lumen.json.Json;
 
 /** What the projector has and how it stands: its capabilities, the state, the signal. */
 final class StatePaths {
@@ -35,16 +35,15 @@ final class StatePaths {
     }
 
     /** A projector that does not answer now has not nothing: that it is not ready is the answer then. */
-    Json.Obj capabilities(List<String> addresses) throws Http.Bad {
+    Map<String, Object> capabilities(List<String> addresses) throws Http.Bad {
         if (!projector.ready()) throw notReady("the projector");
         List<Object> features = new ArrayList<>();
         for (Projector.Feature f : projector.features()) features.add(SettingPaths.feature(f));
-        List<Object> endpoints = new ArrayList<>(addresses);
         List<Object> keys = new ArrayList<>();
         for (RemoteKey k : RemoteKey.values()) keys.add(k.name().toLowerCase(Locale.ROOT));
-        return new Json.Obj().put("features", features).put("endpoints", endpoints).put("keys", keys)
-                .put("inputs", new ArrayList<Object>(projector.inputs())).put("commands", new ArrayList<Object>(commands()))
-                .put("motors", new ArrayList<Object>(motors()));
+        return fields("features", features, "endpoints", addresses, "keys", keys,
+                "inputs", projector.inputs(), "commands", commands(),
+                "motors", motors());
     }
 
     /** The lens motors this unit steps by command, in {@link Router#MOVES} order. */
@@ -95,19 +94,15 @@ final class StatePaths {
         return out;
     }
 
-    Json.Obj state() throws Http.Bad { return settings.into(status()); }
+    Map<String, Object> state() throws Http.Bad { return settings.into(status()); }
 
     /**
      * The quick part of the state for a client that asks often (Home Assistant every few seconds): power, picture
      * off, input and volume, each one cheap Core call; no device read of every menu setting (that is
      * {@code GET /v1/state}, as the menu reads when it opens).
      */
-    Json.Obj status() throws Http.Bad {
-        Json.Obj o = new Json.Obj().put("power", control.power());
-        Boolean off = projector.pictureOff();
-        if (off != null) o.put("picture_mute", off);
-        o.put("input", projector.input());
-        return o.put("volume", control.volume());
+    Map<String, Object> status() throws Http.Bad {
+        return fields("power", control.power(), "picture_mute", projector.pictureOff(), "input", projector.input(), "volume", control.volume());
     }
 
     /** The prefix of lumen-signal's HDR tokens (hdr_sdr ...): the API names the kind without it (sdr, hdr10 ...). */
@@ -118,12 +113,12 @@ final class StatePaths {
      * picture), the input, the resolution, its nominal refresh rate in Hz (23.976, 59.94) and the HDR kind; 501 where the unit has no signal
      * reader.
      */
-    Json.Obj signal() throws Http.Bad {
+    Map<String, Object> signal() throws Http.Bad {
         Map<String, Object> s = projector.signal();
         if (s == null) throw notSupported("the signal");
         int port = num(s.get("port")), width = num(s.get("width")), height = num(s.get("height"));
-        Json.Obj o = new Json.Obj().put("active", port > 0 && width > 0 && height > 0).put("input", projector.input());
-        if (width > 0 && height > 0) o.put("width", width).put("height", height);
+        Map<String, Object> o = fields("active", port > 0 && width > 0 && height > 0, "input", projector.input());
+        if (width > 0 && height > 0) o.putAll(fields("width", width, "height", height));
         int milli = num(s.get("rate_milli")), centi = num(s.get("rate_centi"));     // a Core below 14 has 1/100 Hz only
         if (milli > 0) o.put("refresh", milli / 1000.0);
         else if (centi > 0) o.put("refresh", centi / 100.0);

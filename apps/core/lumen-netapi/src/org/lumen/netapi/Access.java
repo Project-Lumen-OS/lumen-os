@@ -5,10 +5,10 @@ import static org.lumen.netapi.Answers.bool;
 import static org.lumen.netapi.Answers.ok;
 import static org.lumen.netapi.Answers.text;
 import static org.lumen.netapi.Answers.unauthorized;
+import static org.lumen.netapi.Http.fields;
 
 import java.util.Map;
 import org.lumen.control.Projector;
-import org.lumen.json.Json;
 
 /** Who may ask: what the projector says of itself to everybody, the pairing, and the token of a request. */
 final class Access {
@@ -23,17 +23,18 @@ final class Access {
         this.pairing = pairing;
     }
 
-    Json.Obj info() {
-        Json.Obj o = new Json.Obj().put("api", Router.API);
-        for (Map.Entry<String, String> e : projector.info().entrySet()) o.put(e.getKey(), e.getValue());
-        return o.put("id", pairing.id()).put("auth", "bearer").put("pairing", "pin");
+    Map<String, Object> info() {
+        Map<String, Object> o = fields("api", Router.API);
+        o.putAll(projector.info());
+        o.putAll(fields("id", pairing.id(), "auth", "bearer", "pairing", "pin"));
+        return o;
     }
 
     Http.Response pair(Map<String, Object> body) throws Http.Bad {
         Object pin = body.get("pin");
         if (pin == null) {
             projector.notice(Projector.NOTICE_PAIR_CODE, pairing.pin());
-            return ok(new Json.Obj().put("code_shown", true));
+            return ok(fields("code_shown", true));
         }
         String client = text(body.get("client"));
         boolean link = body.containsKey("link") && bool(body.get("link"), "link");
@@ -41,14 +42,13 @@ final class Access {
         if (got.kind == Pairing.Paired.Kind.LOCKED) throw new Http.Bad(429, "too_many_attempts", "wait a minute, then pair again");
         if (got.kind == Pairing.Paired.Kind.WRONG) throw new Http.Bad(401, "wrong_code", "the code is not the one on the projector");
         projector.notice(link ? Projector.NOTICE_PAIRED_LINK : Projector.NOTICE_PAIRED, Pairing.name(client));
-        Json.Obj o = new Json.Obj().put("token", got.token);
-        return ok(link ? o.put("link", true) : o);
+        return ok(fields("token", got.token, "link", link ? true : null));
     }
 
     Http.Response forget(Http.Request r) throws Http.Bad {
         String t = client(r);
         if (t == null || !pairing.forget(t)) throw unauthorized();
-        return ok(new Json.Obj().put("forgotten", true));
+        return ok(fields("forgotten", true));
     }
 
     /**

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.hdmireport;
 
+import static org.lumen.netapi.Http.fields;
+
+import com.google.gson.Gson;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -8,7 +11,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.lumen.json.Json;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -188,18 +190,18 @@ public final class HdmiReport {
     /** The body as it goes to the server: {@link #KEYS} in order, nothing else. */
     public String json() {
         List<Object> e = new ArrayList<>();
-        for (Edid x : edid) e.add(new Json.Obj().put("port", x.port).put("name", x.name).put("hex", x.hex));
+        for (Edid x : edid) e.add(fields("port", x.port, "name", x.name, "hex", x.hex));
         List<Object> ds = new ArrayList<>();
         for (Device x : devices) {
-            ds.add(new Json.Obj().put("logical", x.logical).put("physical", x.physical).put("port", x.port)
-                    .put("type", x.type).put("vendor", x.vendor).put("power", x.power).put("name", x.name));
+            ds.add(fields("logical", x.logical, "physical", x.physical, "port", x.port,
+                    "type", x.type, "vendor", x.vendor, "power", x.power, "name", x.name));
         }
         List<Object> ms = new ArrayList<>();
-        for (Message x : messages) ms.add(new Json.Obj().put("t", x.t).put("d", x.d).put("f", x.f));
-        return new Json.Obj().put("v", VERSION).put("model", model).put("lumen", lumen).put("stock", stock)
-                .put("unit", unit).put("edid", e)
-                .put("cec", new Json.Obj().put("timed", timed).put("devices", ds).put("messages", ms))
-                .put("note", note).toString();
+        for (Message x : messages) ms.add(fields("t", x.t, "d", x.d, "f", x.f));
+        return new Gson().toJson(fields("v", VERSION, "model", model, "lumen", lumen, "stock", stock,
+                "unit", unit, "edid", e,
+                "cec", fields("timed", timed, "devices", ds, "messages", ms),
+                "note", note));
     }
 
     /** One line of the what-is-sent screen: a text key of {@link Texts} and its values. */

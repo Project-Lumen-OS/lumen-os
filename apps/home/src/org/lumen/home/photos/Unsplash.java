@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.photos;
 
-import org.lumen.json.Json;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +32,7 @@ final class Unsplash {
     /** Wider than this (height over width) is no landscape for a 16:9 screen. */
     static final float MIN_RATIO = 1.2f;
     private static final String CDN = "https://images.unsplash.com/";
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
 
     /** GET photos/random: {@code count} landscape photos of {@code topics}, the strict content filter. */
     static String randomUrl(String api, String topics, int count) {
@@ -49,9 +53,9 @@ final class Unsplash {
 
     /** Where the photo was taken as the photographer wrote it: the name, else city and country; empty when unknown. */
     static String place(Map<?, ?> location) {
-        String name = trim(Json.str(location, "name", null));
+        String name = trim(text(location, "name"));
         if (!name.isEmpty()) return name;
-        String city = trim(Json.str(location, "city", null)), country = trim(Json.str(location, "country", null));
+        String city = trim(text(location, "city")), country = trim(text(location, "country"));
         if (city.isEmpty()) return country;
         return country.isEmpty() ? city : city + ", " + country;
     }
@@ -70,28 +74,30 @@ final class Unsplash {
         for (Object x : (List<?>) o) {
             if (!(x instanceof Map)) continue;
             Map<?, ?> p = (Map<?, ?>) x;
-            if (Json.bool(p, "premium", false) || Json.bool(p, "plus", false)) continue;   // Unsplash+: not free
-            String id = Json.str(p, "id", null), raw = Json.str(map(p, "urls"), "raw", null);
-            String name = trim(Json.str(map(p, "user"), "name", null));
-            int w = (int) Json.num(p, "width", 0), h = (int) Json.num(p, "height", 0);
+            if (Boolean.TRUE.equals(p.get("premium")) || Boolean.TRUE.equals(p.get("plus"))) continue;   // Unsplash+: not free
+            String id = text(p, "id"), raw = text(map(p, "urls"), "raw");
+            String name = trim(text(map(p, "user"), "name"));
+            int w = whole(p, "width"), h = whole(p, "height");
             if (id == null || raw == null || !raw.startsWith(CDN) || name.isEmpty()) continue;
             if (w <= 0 || h <= 0 || w < h * MIN_RATIO) continue;
             int[] sz = PhotoSize.cover(w, h, scrW, scrH, KenBurns.ZOOM);
             out.add(new GalleryArt(SOURCE, id, imageUrl(raw, sz[0]), place(map(p, "location")), name, "",
-                    track(Json.str(map(p, "links"), "download_location", null), api)));
+                    track(text(map(p, "links"), "download_location"), api)));
         }
         return out;
     }
 
-    static Map<?, ?> map(Map<?, ?> m, String key) {
-        Object v = m == null ? null : m.get(key);
-        return v instanceof Map ? (Map<?, ?>) v : null;
-    }
+    static Map<?, ?> map(Map<?, ?> m, String key) { return m != null && m.get(key) instanceof Map<?, ?> v ? v : null; }
+
+    static String text(Map<?, ?> m, String key) { return m != null && m.get(key) instanceof String v ? v : null; }
+
+    /** 0 for what is no whole number. */
+    static int whole(Map<?, ?> m, String key) { return m.get(key) instanceof Long v ? v.intValue() : 0; }
 
     static Object parseJson(String json) {
         try {
-            return json == null ? null : Json.parse(json);
-        } catch (Json.BadJson e) {
+            return GSON.fromJson(json, Object.class);
+        } catch (JsonParseException e) {
             return null;
         }
     }
@@ -100,11 +106,5 @@ final class Unsplash {
         return s == null ? "" : s.replaceAll("\\s+", " ").trim();
     }
 
-    static String enc(String s) {
-        try {
-            return URLEncoder.encode(s == null ? "" : s, "UTF-8");
-        } catch (UnsupportedEncodingException e) {
-            throw new IllegalStateException(e);
-        }
-    }
+    static String enc(String s) { return URLEncoder.encode(s == null ? "" : s, StandardCharsets.UTF_8); }
 }

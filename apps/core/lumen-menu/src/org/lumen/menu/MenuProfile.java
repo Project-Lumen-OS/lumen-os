@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -10,8 +14,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import org.lumen.json.Json;
 
 /**
  * One device's menu profile, devices/&lt;codename&gt;/menu.json. It says which features the
@@ -54,6 +56,7 @@ public final class MenuProfile {
     public static final Set<String> GAME_THEMES = set("ps", "xbox", "switch", "pad", "apple", "windows", "computer");
     public static final Set<String> PQ_ITEMS = set("brightness", "contrast", "saturation", "sharpness");
 
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
     private static final Set<String> TOP = set("schema", "device", "model", "features", "hints", "keys",
             "game_menu", "sections", "pending");
     /**
@@ -96,7 +99,7 @@ public final class MenuProfile {
 
     private MenuProfile(Map<String, Object> j) {
         for (String k : j.keySet()) if (!TOP.contains(k)) problem("unknown key \"" + k + "\"");
-        if (Json.num(j, "schema", -1) != SCHEMA) problem("schema must be " + SCHEMA);
+        if (!Long.valueOf(SCHEMA).equals(j.get("schema"))) problem("schema must be " + SCHEMA);
         device = str(j.get("device"), "device");
         model = str(j.get("model"), "model");
         readFeatures(j.get("features"));
@@ -118,8 +121,8 @@ public final class MenuProfile {
     public static MenuProfile parse(String json) {
         Object v;
         try {
-            v = Json.parse(json);
-        } catch (Json.BadJson e) {
+            v = GSON.fromJson(json, Object.class);
+        } catch (JsonParseException e) {
             MenuProfile p = new MenuProfile(new LinkedHashMap<>());
             p.problems.clear();
             p.problem(e.getMessage());
@@ -466,13 +469,7 @@ public final class MenuProfile {
     }
 
     /** A whole number of the profile, null for anything else. */
-    private static Long whole(Object o) {
-        try {
-            return o instanceof Json.Num ? Long.valueOf(((Json.Num) o).text) : null;
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
+    private static Long whole(Object o) { return o instanceof Long ? (Long) o : null; }
 
     private List<Object> list(Object o, String what) {
         if (o instanceof List) {
@@ -574,8 +571,7 @@ public final class MenuProfile {
     }
 
     public int number(FeatureId feature, String key, int fallback) {
-        if (!has(feature)) return fallback;
-        return (int) Json.num(features.get(feature), key, fallback);
+        return has(feature) && features.get(feature).get(key) instanceof Long n ? n.intValue() : fallback;
     }
 
     /** The end of the slider {@code f}: that of its row, for the sharpness its own where the profile has one. */

@@ -8,7 +8,6 @@ import java.util.concurrent.TimeUnit
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.lumen.control.Projector
-import org.lumen.json.Json
 
 /**
  * The one-call commands for home theater controllers: a POST with no body and the value in
@@ -383,12 +382,25 @@ class CommandsTest {
         assertThat(body).contains("\"motors\":[]")
     }
 
+    /** The reader goes down with each bracket, and any host of the LAN may send some thousands of them. */
+    @Test fun aBodyThatIsNestedTooDeepIsRefused() {
+        p.motors = setOf(Projector.FOCUS)
+        val field = "{\"steps\":1,\"x\":"
+        for (deep in listOf("[".repeat(4000), "[".repeat(2000) + "]".repeat(2000), "$field${"[".repeat(1900)}${"]".repeat(1900)}}", "{\"a\":".repeat(600) + "1" + "}".repeat(600))) {
+            val r = call("POST", "/v1/focus/near", body = deep)
+            assertThat(r.status).isEqualTo(400)
+            assertThat(r.body).isEqualTo("{\"error\":{\"code\":\"bad_request\",\"message\":\"the body is not JSON\"}}")
+        }
+        assertThat(p.calls).isEmpty()
+        assertThat(call("POST", "/v1/focus/near", body = "$field${"[1],".repeat(500).let { "[${it}1]" }}}").status).isEqualTo(200)
+    }
+
     @Test fun everyCommandOfTheListIsTaken() {
         p.motors = setOf(Projector.FOCUS, Projector.ZOOM, Projector.SHIFT)
         p.feats.add(Projector.Feature("zoom.memory", Projector.SCREEN, emptyList(), 0, 0))
         p.lens = Projector.LensMemory(listOf(Projector.LensSlot(2, "Wide")), 2, false)
         val r = Router(p, pairing)
-        val commands = (Json.parse(call("GET", "/v1/capabilities", r = r).body) as Map<*, *>)["commands"] as List<*>
+        val commands = (Http.parse(call("GET", "/v1/capabilities", r = r).body) as Map<*, *>)["commands"] as List<*>
         assertThat(commands).contains("lens/memory/{id}/recall")
         for (c in commands) {
             val res = call("POST", "/v1/" + c.toString().replace("{id}", "2"), r = r)

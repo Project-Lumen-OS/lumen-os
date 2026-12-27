@@ -2,7 +2,6 @@
 package org.lumen.kt.kmod
 
 import java.io.File
-import org.lumen.json.Json
 import org.lumen.kt.hdr.Py
 
 /**
@@ -122,11 +121,9 @@ object ClientGate {
             for (dir in (stockRoot.listFiles() ?: emptyArray()).sortedBy { it.name }) {
                 val pj = File(dir, "profile.json")
                 if (!pj.isFile || !File(dir, "ref.ko").isFile) continue
-                @Suppress("UNCHECKED_CAST")
-                val banner = ((Json.parse(pj.readText()) as Map<String, Any?>)["banner"] as? String)?.trim() ?: continue
+                val prof = readRecord(pj)
+                val banner = (prof["banner"] as? String)?.trim() ?: continue
                 if (banner !in banners) continue
-                @Suppress("UNCHECKED_CAST")
-                val prof = Json.parse(pj.readText()) as Map<String, Any?>
                 val s = Accept.stock(dir, cmdline, listOf(hubFile), modsyms)
                 val r = Accept.check(s, listOf(ko)).single()
                 lines.add(r.line(dir.name))
@@ -169,7 +166,6 @@ object ClientGate {
     private fun list(v: Any?): List<Any?> = v as? List<Any?> ?: emptyList()
 
     private fun norm(v: Any?): Any? = when (v) {
-        is Json.Num -> v.text
         is Number -> v.toString()
         is List<*> -> v.map { norm(it) }
         is Map<*, *> -> v.entries.associate { it.key.toString() to norm(it.value) }
@@ -203,7 +199,7 @@ object ClientGate {
     }
 
     private fun summary(mod: File, row: Row): String {
-        val rec = map(Json.parse(recordFile(mod, row).readText()))
+        val rec = readRecord(recordFile(mod, row))
         return "${norm(rec["accepted"])}/${norm(rec["stock_builds"])} stock builds of ${norm(rec["kernel_rows"])} kernel rows, hub ${row.profile} loaded first"
     }
 
@@ -216,7 +212,7 @@ object ClientGate {
         val data = f.readBytes()
         val sha = HubGate.sha256(data)
         if (sha != row.sha) bad.add("kmod.rows sha256 ${row.sha} is not the file's $sha")
-        val rec = map(Json.parse(rf.readText()))
+        val rec = readRecord(rf)
         if (rec["sha256"] != sha) bad.add("record sha256 ${rec["sha256"]} is not the file's $sha")
         if (rec["client"] != row.name || rec["profile"] != row.profile || norm(rec["api"]) != row.api.toString()) {
             bad.add("record names another module, profile or API")

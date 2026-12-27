@@ -241,7 +241,7 @@ class LensMemoryTest {
         assertThat(exact.match("/v1/info2")).isNull()
     }
 
-    private fun obj() = org.lumen.json.Json.Obj()
+    private fun obj() = Http.fields()
 
     /** Whoever is told to stop while the lens moves gets no answer, and the lens goes on. */
     @Test fun aWaitThatIsInterruptedLeavesTheMoveRunning() {

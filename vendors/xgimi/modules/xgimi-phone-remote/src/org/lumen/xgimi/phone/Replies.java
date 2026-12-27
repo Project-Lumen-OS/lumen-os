@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.xgimi.phone;
 
-import org.lumen.json.Json;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * The answers of stock vcontrol (xgimi.com.mobileinteraction.callback.CallBackCenter). DeviceInfo fields go in Gson
@@ -18,33 +19,33 @@ final class Replies {
 
     /** findDevice (9998) -> 9999. */
     static String deviceInfo(Exchange x, Facts f, VcontrolModels m) {
-        Json.Obj d = new Json.Obj()
-                .put("bluetoothMacAddress", f.bluetoothMac())
-                .put("currentVolume", 0)
-                .put("device", m.device)
-                .put("deviceip", f.ip())
-                .put("devicename", f.name())
-                .put("devicetype", DEVICE_TYPE)
-                .put("maxVolume", 0)
-                .put("pid", f.pid())
-                .put("productName", f.productName())
-                .put("versioncode", 0);
+        Map<String, Object> d = new LinkedHashMap<>();
+        d.put("bluetoothMacAddress", f.bluetoothMac());
+        d.put("currentVolume", 0);
+        d.put("device", m.device);
+        d.put("deviceip", f.ip());
+        d.put("devicename", f.name());
+        d.put("devicetype", DEVICE_TYPE);
+        d.put("maxVolume", 0);
+        d.put("pid", f.pid());
+        d.put("productName", f.productName());
+        d.put("versioncode", 0);
         return new Feedback(Action.DEVICE_INFO, x.msgid(), x.agreement()).deviceInfo(d).json();
     }
 
     /** requestConnect (10000) -> 10001; ipaddress is the phone's own address (stock ConnectInfo(remoteIp)). */
     static String connectInfo(Exchange x, Facts f, VcontrolModels m, int[] volume) {
-        Json.Obj d = new Json.Obj()
-                .put("bluetoothMacAddress", f.bluetoothMac())
-                .put("currentVolume", volume[1])
-                .put("device", m.device)
-                .put("devicetype", DEVICE_TYPE)
-                .put("ipaddress", x.peer.address)
-                .put("mac", f.mac())
-                .put("maxVolume", volume[0])
-                .put("pid", f.pid())
-                .put("productName", f.productName())
-                .put("versioncode", m.versionCode);
+        Map<String, Object> d = new LinkedHashMap<>();
+        d.put("bluetoothMacAddress", f.bluetoothMac());
+        d.put("currentVolume", volume[1]);
+        d.put("device", m.device);
+        d.put("devicetype", DEVICE_TYPE);
+        d.put("ipaddress", x.peer.address);
+        d.put("mac", f.mac());
+        d.put("maxVolume", volume[0]);
+        d.put("pid", f.pid());
+        d.put("productName", f.productName());
+        d.put("versioncode", m.versionCode);
         return new Feedback(Action.CONNECT_INFO, x.msgid(), x.agreement()).deviceInfo(d).json();
     }
 

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.store;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -11,7 +15,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import org.lumen.json.Json;
 import org.lumen.moduleapi.ModuleRows;
 import org.lumen.moduleapi.Signers;
 
@@ -30,6 +33,8 @@ public final class Catalog {
      * stays readable (the catalog older Stores fetch, store/v1).
      */
     public static final int FORMAT = 4;
+    /** It reads a whole number as a Long. */
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
 
     /**
      * Format 4, one schema with two parts. Apps: Lumen Store distributes apps and the image is bare
@@ -406,8 +411,8 @@ public final class Catalog {
     public static Catalog parse(String json, String moduleKey) throws Bad {
         Object root;
         try {
-            root = Json.parse(json);
-        } catch (Json.BadJson e) {
+            root = GSON.fromJson(json, Object.class);
+        } catch (JsonParseException e) {
             throw new Bad("catalog", "not JSON: " + e.getMessage());
         }
         Map<String, Object> top = obj(root, "catalog", TOP);
@@ -633,8 +638,8 @@ public final class Catalog {
 
     private static long num(Map<String, Object> m, String k, String at, boolean required) throws Bad {
         Object v = m.get(k);
-        if (!(v instanceof Json.Num) || !((Json.Num) v).text.matches("-?[0-9]{1,15}")) throw new Bad(at, k);
-        return Long.parseLong(((Json.Num) v).text);
+        if (!(v instanceof Long n) || Math.abs(n) >= 1_000_000_000_000_000L) throw new Bad(at, k);
+        return n;
     }
 
     private static boolean bool(Map<String, Object> m, String k, String at) throws Bad {

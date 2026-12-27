@@ -194,7 +194,7 @@ final class WebAccessTest {
         core.put("c", new String[] {"x\"y"});
         core.put("d", 7L);
         core.put("skip", new Object());
-        check("core json", WebAccess.json(core).toString().equals("{\"a\":[1,2],\"b\":true,\"c\":[\"x\\\"y\"],\"d\":7}"));
+        check("core json", Http.json(200, WebAccess.values(core)).body.equals("{\"a\":[1,2],\"b\":true,\"c\":[\"x\\\"y\"],\"d\":7}"));
     }
 
     /** Through a real socket: a refused request gets the same headers. */

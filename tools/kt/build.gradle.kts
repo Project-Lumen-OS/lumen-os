@@ -20,16 +20,18 @@ application {
 }
 
 // kt net-endpoints asks LumenServers of lumen-privacy what the switch "No contact with Lumen servers" cuts, the same
-// class that every Lumen client asks, and kt kmod reads its records with lumen-json.
+// class that every Lumen client asks.
 sourceSets.main {
     java {
-        srcDir("../../apps/core/lumen-json/src")
         srcDir("../../apps/core/lumen-privacy/src")
-        include("org/lumen/json/Json.java", "org/lumen/privacy/LumenServers.java")
+        include("org/lumen/privacy/LumenServers.java")
     }
 }
 
-dependencies { implementation(project(":models")) }
+dependencies {
+    implementation(project(":models"))
+    implementation(libs.gson)
+}
 
 /** A guard runs on the classpath of the program and never through its launcher, which would start a second Gradle. */
 fun guard(name: String, what: String, vararg command: String) = tasks.register<JavaExec>(name) {

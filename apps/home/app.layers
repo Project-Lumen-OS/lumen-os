@@ -5,8 +5,8 @@ app       LumenHome
 module    lumen-common-strings
 module    lumen-icons
 module    lumen-ui
-# the layout, the settings backup and the answers of the photo sources (apps/core/lumen-json)
-module    lumen-json
+# the layout, the settings backup and the answers of the photo sources
+library   gson
 # the place of the weather (GeoIp) and the projector app that answers the tiles (ProjectorApp)
 module    lumen-system
 # the one HDMI port state of the Inputs chips (org.lumen.tvinput PortState through apps/core/lumen-hdmiports)

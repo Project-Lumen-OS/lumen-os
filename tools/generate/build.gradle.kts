@@ -12,15 +12,18 @@ plugins {
 
 // The classes with the calls to a vendor have one maker, and it lies with the program that makes the packages.
 tasks.compileKotlin { source(rootDir.resolve("image-plan/src/main/kotlin/org/lumen/imageplan/appsource/HalClasses.kt")) }
-// The app reads the table of HDMI-CEC with the same classes. tokens.json has fractions, which the reader of the menus refuses, and that of the apps does not.
+// The app reads the table of HDMI-CEC with the same classes.
 sourceSets.main {
     java {
-        srcDirs(listOf("lumen-cec", "lumen-json").map { rootDir.resolve("apps/core/$it/src") })
-        include("org/lumen/cec/CecDefaults.java", "org/lumen/cec/CecRow.java", "org/lumen/cec/CecSetting.java", "org/lumen/json/Json.java")
+        srcDir(rootDir.resolve("apps/core/lumen-cec/src"))
+        include("org/lumen/cec/CecDefaults.java", "org/lumen/cec/CecRow.java", "org/lumen/cec/CecSetting.java")
     }
 }
 
-dependencies { implementation(project(":models")) }
+dependencies {
+    implementation(project(":models"))
+    implementation(libs.gson)
+}
 
 fun ToolTask.generates(vararg said: String) {
     root = rootDir

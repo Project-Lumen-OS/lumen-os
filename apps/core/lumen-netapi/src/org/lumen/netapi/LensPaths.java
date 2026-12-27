@@ -6,11 +6,12 @@ import static org.lumen.netapi.Answers.body;
 import static org.lumen.netapi.Answers.notSupported;
 import static org.lumen.netapi.Answers.number;
 import static org.lumen.netapi.Answers.outcome;
+import static org.lumen.netapi.Http.fields;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.lumen.control.Projector;
-import org.lumen.json.Json;
 
 /** The lens: its stored positions and the steps of its motors. One move at a time ({@link LensMoves}). */
 final class LensPaths {
@@ -42,15 +43,11 @@ final class LensPaths {
     }
 
     /** GET lens/memory: the slots, where the lens stands, whether it moves, this API's last move. */
-    Json.Obj memory() throws Http.Bad {
+    Map<String, Object> memory() throws Http.Bad {
         Projector.LensMemory m = stored();
         List<Object> slots = new ArrayList<>();
-        for (Projector.LensSlot s : m.slots) slots.add(new Json.Obj().put("id", s.id).put("name", s.name));
-        Json.Obj o = new Json.Obj().put("slots", slots);
-        if (m.current >= 0) o.put("current", m.current);
-        o.put("moving", m.moving || moves.running());
-        Json.Obj last = moves.last();
-        return last == null ? o : o.put("recall", last);
+        for (Projector.LensSlot s : m.slots) slots.add(fields("id", s.id, "name", s.name));
+        return fields("slots", slots, "current", m.current >= 0 ? m.current : null, "moving", m.moving || moves.running(), "recall", moves.last());
     }
 
     /**
@@ -67,8 +64,8 @@ final class LensPaths {
         String busy = projector.lensBusy();
         if (busy != null) return outcome(Projector.Outcome.refused(busy), null);
         Projector.Outcome o = moves.move(id, waitMs);
-        if (o == null) return new Http.Response(202, new Json.Obj().put("slot", id).put("moving", true).toString());
-        return outcome(o, new Json.Obj().put("slot", id).put("done", true));
+        if (o == null) return Http.json(202, fields("slot", id, "moving", true));
+        return outcome(o, fields("slot", id, "done", true));
     }
 
     /**
@@ -82,9 +79,9 @@ final class LensPaths {
         String busy = projector.lensBusy();
         if (busy != null) return outcome(Projector.Outcome.refused(busy), null);
         Projector.Outcome o = moves.step(() -> projector.lensStep(motor, dir, n), waitMs);
-        Json.Obj what = new Json.Obj().put("motor", motor).put("direction", dir).put("steps", n);
-        if (o == null) return new Http.Response(202, what.put("moving", true).toString());
-        return outcome(o, what.put("done", true));
+        Map<String, Object> what = fields("motor", motor, "direction", dir, "steps", n);
+        what.put(o == null ? "moving" : "done", true);
+        return o == null ? Http.json(202, what) : outcome(o, what);
     }
 
     /** The steps of a lens step call: the query's, else the body's, else 1; 1 to {@link #MAX_STEPS}. */
