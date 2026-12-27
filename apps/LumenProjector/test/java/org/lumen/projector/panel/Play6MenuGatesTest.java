@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.lumen.control.Words;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.Known;
@@ -58,9 +59,9 @@ public final class Play6MenuGatesTest {
                 {Play6MenuGates.GAMMA, "g1_8", 0, "g1_9", 1, "g2_0", 2, "g2_1", 3, "g2_2", 4, "g2_3", 5, "g2_4", 6, "g2_5", 7, "g2_6", 8},
                 {Play6MenuGates.STYLE, "standard", 0, "movie", 16, "office", 12, "custom", 6}};
         for (Object[] w : want) {
-            Play6MenuGates.Table t = (Play6MenuGates.Table) w[0];
-            check(t.tokens.length == (w.length - 1) / 2, "options " + Arrays.toString(t.tokens));
-            for (int i = 1; i < w.length; i += 2) check(w[i + 1].equals(t.wire((String) w[i])), w[i] + " = " + t.wire((String) w[i]));
+            Words t = (Words) w[0];
+            check(t.all().size() == (w.length - 1) / 2, "options " + t.all());
+            for (int i = 1; i < w.length; i += 2) check(w[i + 1].equals(t.number((String) w[i])), w[i] + " = " + t.number((String) w[i]));
         }
         check(PictureModes.model().wire(FeatureId.PICTURE_COLOR_TEMP, "custom") == Play6MenuGates.CT_CUSTOM, "colour temperature custom wire");
         check(Play6MenuGates.custom(PictureModes.model().wire(FeatureId.PICTURE_MODE, "custom")), "picture custom wire");
@@ -68,7 +69,7 @@ public final class Play6MenuGatesTest {
 
     // ------------------------------------------------------------------ tokens
 
-    private static Play6MenuGates.Table table(FeatureId feature) {
+    private static Words table(FeatureId feature) {
         switch (feature) {
             case PICTURE_MEMC: return Play6MenuGates.MEMC;
             case HDMI_RANGE: return Play6MenuGates.HDMI_RANGE;
@@ -86,8 +87,8 @@ public final class Play6MenuGatesTest {
 
     /** True when the adapter can write {@code token} of {@code feature}. */
     private static boolean writable(FeatureId feature, String token) {
-        Play6MenuGates.Table t = table(feature);
-        if (t != null) return t.wire(token) != null;
+        Words t = table(feature);
+        if (t != null) return t.number(token) != null;
         switch (feature) {
             case PICTURE_MODE:
             case PICTURE_COLOR_TEMP: return PictureModes.model().wire(feature, token) != null;
@@ -113,18 +114,16 @@ public final class Play6MenuGatesTest {
             FeatureId pf = FeatureId.of(pend.substring(0, c));
             check(pf != null && writable(pf, pend.substring(c + 1)), "pending " + pend + ": no wire");
         }
-        for (Play6MenuGates.Table t : new Play6MenuGates.Table[] {Play6MenuGates.MEMC, Play6MenuGates.HDMI_RANGE, Play6MenuGates.EDID, Play6MenuGates.ASPECT,
+        for (Words t : new Words[] {Play6MenuGates.MEMC, Play6MenuGates.HDMI_RANGE, Play6MenuGates.EDID, Play6MenuGates.ASPECT,
                 Play6MenuGates.SOUND_MODE, Play6MenuGates.GAME_MODE, Play6MenuGates.NOISE, Play6MenuGates.LOCAL_CONTRAST, Play6MenuGates.GAMMA,
                 Play6MenuGates.STYLE}) {
-            check(new LinkedHashSet<>(Arrays.asList(t.tokens)).size() == t.tokens.length, "table tokens unique " + Arrays.toString(t.tokens));
             Set<Integer> w = new LinkedHashSet<>();
-            for (int x : t.wires) w.add(x);
-            check(w.size() == t.wires.length, "table wires unique " + Arrays.toString(t.wires));
-            for (int i = 0; i < t.tokens.length; i++) {
-                check(t.token(t.wires[i]).equals(t.tokens[i]), "table round trip " + t.tokens[i]);
+            for (String word : t.all()) {
+                w.add(t.number(word));
+                check(word.equals(t.word(t.number(word))), "table round trip " + word);
             }
-            check(t.wire("nope") == null && t.token(-77) == null && t.token(null) == null && t.wire(null) == null,
-                    "table refuses unknown " + Arrays.toString(t.tokens));
+            check(w.size() == t.all().size(), "table wires unique " + t.all());
+            check(t.number("nope") == null && t.word(-77) == null && t.word(null) == null && t.number(null) == null, "table refuses unknown " + t.all());
         }
         // aspect: Original only where it changes the picture
         Play6MenuGates.Read r = read(1, 1, true, 0);

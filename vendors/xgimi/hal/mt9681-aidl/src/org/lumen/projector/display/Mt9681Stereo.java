@@ -5,8 +5,6 @@ import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.panel.Mt9681Features;
 import org.lumen.projector.source.HdmiRules;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.concurrent.Executor;
 
 /**

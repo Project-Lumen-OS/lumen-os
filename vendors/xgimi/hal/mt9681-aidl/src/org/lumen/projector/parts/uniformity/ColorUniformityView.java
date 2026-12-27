@@ -9,7 +9,6 @@ import android.graphics.RectF;
 import android.view.View;
 
 import org.lumen.projector.R;
-import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 

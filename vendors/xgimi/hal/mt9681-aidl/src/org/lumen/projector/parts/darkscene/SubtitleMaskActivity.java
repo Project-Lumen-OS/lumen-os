@@ -21,7 +21,6 @@ import org.lumen.projector.R;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.ui.ToolActivity;
-import org.lumen.ui.Inter;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;

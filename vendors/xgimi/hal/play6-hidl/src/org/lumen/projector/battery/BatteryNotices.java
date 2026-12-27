@@ -19,7 +19,6 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.ui.Stay;
-import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Battery cards and low-battery warnings of the Play 6. Cards and notices only: Lumen never

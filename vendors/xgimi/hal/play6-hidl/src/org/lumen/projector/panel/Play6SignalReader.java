@@ -73,7 +73,7 @@ public final class Play6SignalReader implements SignalReader {
                         v.pictureMode = Play6MenuGates.pictureNow(raw).token;
                         break;
                     }
-                    case MEMC: if (Play6MenuGates.memcMode(sPictureMode)) v.memc = Play6MenuGates.MEMC.token(g.getMemcLevel()); break;
+                    case MEMC: if (Play6MenuGates.memcMode(sPictureMode)) v.memc = Play6MenuGates.MEMC.word(g.getMemcLevel()); break;
                     default: break;
                 }
             } catch (Throwable t) {

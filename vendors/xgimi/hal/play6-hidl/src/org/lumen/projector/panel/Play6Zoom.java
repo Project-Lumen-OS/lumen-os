@@ -4,8 +4,6 @@ package org.lumen.projector.panel;
 import android.content.Context;
 import android.util.Log;
 
-import org.lumen.projector.Hal;
-import org.lumen.projector.R;
 import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.ShiftIo;
@@ -40,9 +38,6 @@ public final class Play6Zoom implements ZoomIo, ShiftIo {
     private static final ZoomScale.Bounds DIAL = new ZoomScale.Bounds(0, 0, MOST);
     private static final long RESTS_MS = 200, AFTER_RESET_MS = 500;
 
-    /** 117 or 116 made no sense in this process: the row stays hidden. */
-    private static volatile boolean sUnsupported;
-
     private final Context app;
     private Play6Gmpf g;
     private Play6Gmpf2 g2;
@@ -54,13 +49,6 @@ public final class Play6Zoom implements ZoomIo, ShiftIo {
         this.g = g;
         this.g2 = g2;
         return this;
-    }
-
-    static boolean isUnsupported() { return sUnsupported; }
-
-    static void markUnsupported(String why) {
-        if (!sUnsupported) Log.w(TAG, "zoom and shift hidden for this process: " + why);
-        sUnsupported = true;
     }
 
     /** Main thread. */
@@ -101,7 +89,7 @@ public final class Play6Zoom implements ZoomIo, ShiftIo {
             int[] r = range("zoom");
             return r == null ? null : new Size(new ZoomScale(DIAL, 0, 0, r[0], r[1]), r[2] - r[0], -1, 0, 0);
         } catch (ReplyException e) {
-            markUnsupported("117 / 116: " + e.getMessage());
+            Log.w(TAG, "117 / 116 make no sense: " + e.getMessage());
             throw e;
         }
     }
