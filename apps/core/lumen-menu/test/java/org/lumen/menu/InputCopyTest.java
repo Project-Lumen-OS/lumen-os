@@ -264,7 +264,10 @@ final class InputCopyTest {
                 assertWithMessage(when + ": the levels where the user left them").that(d.wbLevel + " " + d.ccColor).isEqualTo("5 red");
                 // the one value that was on its way while the picture changed
                 assertWithMessage(when).that(changed(d.of(2, "movie", HdrFormat.HDR10))).isAtMost(1);
-                assertWithMessage(when).that(changed(d.of(3, "movie", HdrFormat.SDR))).isAtMost(1);
+                Map<String, String> three = d.of(3, "movie", HdrFormat.SDR);
+                // at the first call nothing has begun yet, so the copy is that input's own then
+                if (film || at > 1) assertWithMessage(when).that(changed(three)).isAtMost(1);
+                else assertWithMessage(when).that(three).isEqualTo(one);
                 d.at = Integer.MAX_VALUE;
                 d.format = HdrFormat.SDR;
                 d.input = 2;

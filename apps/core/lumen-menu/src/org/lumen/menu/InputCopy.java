@@ -404,8 +404,12 @@ public final class InputCopy {
     /** {@code go} while the input of {@code h} is on screen, else the pass is over: what it read, or wrote, was perhaps the next one's. */
     private void still(Here h, Runnable go) {
         source.read(guarded(input -> {
-            if (input != null && input == h.input) go.run();
-            else end(Outcome.FAILED, null, null, 0);
+            if (input != null && input == h.input) {
+                go.run();
+                return;
+            }
+            page.homeAgain();
+            end(Outcome.FAILED, null, null, 0);
         }));
     }
 

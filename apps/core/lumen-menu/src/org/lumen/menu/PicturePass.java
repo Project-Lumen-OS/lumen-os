@@ -44,13 +44,17 @@ final class PicturePass {
     /** {@code now} is from another picture than {@code st}; what was not read says nothing. The pass has ended then. */
     private boolean left(MenuState st, MenuState now) {
         if (now == null || same(st.get(FeatureId.PICTURE_MODE), now.get(FeatureId.PICTURE_MODE)) && same(st.format(), now.format())) return false;
-        if (turned != null) {
-            FeatureId choice = turned;
-            turned = null;
-            dev.set(choice, home, r -> { });
-        }
+        homeAgain();
         gone.run();
         return true;
+    }
+
+    /** The pass ends in the middle of the levels: their choice goes back to where the user left it. */
+    void homeAgain() {
+        if (turned == null) return;
+        FeatureId choice = turned;
+        turned = null;
+        dev.set(choice, home, r -> { });
     }
 
     private static boolean same(Object a, Object b) { return a == null || b == null || a.equals(b); }

@@ -59,9 +59,8 @@ final class ValueText {
 
     /** The sound output that is chosen; none stored is the automatic choice. */
     CharSequence output(MenuState st) {
-        if (st == null) return null;
-        String v = st.get(FeatureId.SOUND_OUTPUT);
-        return option(FeatureId.SOUND_OUTPUT, v == null || v.isEmpty() ? SoundOutputs.AUTO : v, st);
+        String v = st == null ? null : st.get(FeatureId.SOUND_OUTPUT);
+        return v == null ? null : option(FeatureId.SOUND_OUTPUT, v.isEmpty() ? SoundOutputs.AUTO : v, st);
     }
 
     /** The label of the option {@code token}. */

@@ -15,7 +15,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
 import android.database.Cursor;
 import android.net.Uri;
@@ -309,11 +308,7 @@ public final class AssistantTest {
         IntentFilter f = new IntentFilter(Intent.ACTION_MAIN);
         f.addCategory(Intent.CATEGORY_LAUNCHER);
         f.addCategory(Intent.CATEGORY_DEFAULT);
-        try {
-            pm.addIntentFilterForActivity(new ComponentName(FILMS, a.name), f);
-        } catch (PackageManager.NameNotFoundException e) {
-            throw new AssertionError(e);
-        }
+        pm.addIntentFilterForActivity(new ComponentName(FILMS, a.name), f);
     }
 
     private void home(boolean answers, boolean asks) {

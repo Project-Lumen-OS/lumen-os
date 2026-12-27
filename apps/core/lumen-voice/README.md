@@ -9,7 +9,8 @@ The voice of Lumen, once for everything that listens.
   is installed, never Google's Assistant app. It asks for the microphone permission and writes no spoken words into the log.
 - `MicKey`: the mic key of the remote, one rule for every projector app. A key receiver calls `MicKey.key` through its family.
 - `Assistant`: the capsule over the picture (`OrbView`), what the projector does by itself (`Commands`, `AppMatcher`) and the
-  answers (`Speaker`, `Chime`). Anything that it does not know becomes a search in Lumen Home.
+  answers (`Speaker`, `Chime`). Anything that it does not know becomes a search in Lumen Home. An app is opened through the child lock
+  (`ParentalClient.door` of lumen-parental), as its tile in Lumen Home is.
 - `VoiceHost`: what a projector app gives. Autofocus, keystone, the menu, the layer for the capsule and Lumen Home's search.
   `covered` says that the picture belongs to the eye protection or to an auto keystone: then the key does nothing, and what
   was said before is not carried out.

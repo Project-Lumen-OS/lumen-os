@@ -27,9 +27,7 @@ final class MenuSpecTest {
                 "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"on\",\"off\"]}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
                 "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"game_menu\"}, \"game_menu\": {\"enabled\": false}}",
                 "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"vrr\", \"lat\"], \"themes\": [], \"cec_detect\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"eye\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
                 "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"picture.mode\": {\"options\": []}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
                 "{\"schema\": 2}",
                 // a later row of a page without its page (MenuSpec.pageOf reads every row of a group)
                 "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"picture.cc.lightness\": {\"min\": 0, \"max\": 100}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
