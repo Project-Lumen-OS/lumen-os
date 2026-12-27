@@ -16,6 +16,6 @@ final class PersonCard {
 
     /** {@code off}: the user switched eye protection off, then the window never stays, whatever the stub last said. */
     static boolean wanted(NuiState s, String prop, boolean off) {
-        return !off && s != null && s.kind == NuiKind.CARD && (CARD.equals(prop) || MASK.equals(prop));
+        return !off && s != null && s.kind() == NuiKind.CARD && (CARD.equals(prop) || MASK.equals(prop));
     }
 }

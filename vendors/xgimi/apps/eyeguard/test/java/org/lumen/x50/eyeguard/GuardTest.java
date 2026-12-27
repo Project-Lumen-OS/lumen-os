@@ -14,6 +14,7 @@ import static org.lumen.x50.eyeguard.Given.pending;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
 
@@ -61,15 +62,15 @@ final class GuardTest {
     };
 
     private void note(Guard.Step st) {
-        if (st.notice != null) {
-            assertThat(st.reason).isNotNull();
-            seen.add(now + " " + st.notice + " " + (st.cause != BlankCause.NONE ? st.cause : st.reason.kind));
+        if (st.notice() != null) {
+            assertThat(st.reason()).isNotNull();
+            seen.add(now + " " + st.notice() + " " + (st.cause() != BlankCause.NONE ? st.cause() : st.reason().kind()));
         } else {
-            assertThat(st.reason).isNull();
-            assertThat(st.cause).isEqualTo(BlankCause.NONE);
+            assertThat(st.reason()).isNull();
+            assertThat(st.cause()).isEqualTo(BlankCause.NONE);
         }
-        if (st.dismiss) seen.add(now + " over");
-        assertThat(st.check || st.notice != null || st.dismiss || st == Guard.Step.NONE).isTrue();
+        if (st.dismiss()) seen.add(now + " over");
+        assertThat(st.action() != Action.NONE || st.notice() != null || st.dismiss() || st == Guard.Step.NONE).isTrue();
     }
 
     /** Looks every second, until before this one. */
@@ -77,10 +78,9 @@ final class GuardTest {
         for (; now < second; now++) {
             Guard.Step st = guard.tick(drawer, state, booted, now * 1_000L);
             note(st);
-            assertThat(st.check || !st.blank && !st.restore).isTrue();
-            if (!st.check) continue;
-            seen.add(now + (st.restore ? " uncover" : st.blank ? " cover" : " mode?"));
-            Enforce.Outcome o = st.restore ? Enforce.restore(screen) : Enforce.run(screen, st.blank);
+            if (st.action() == Action.NONE) continue;
+            seen.add(now + (st.action() == Action.MODE ? " mode?" : " " + st.action().name().toLowerCase(Locale.ROOT)));
+            Enforce.Outcome o = Enforce.run(screen, st.action());
             if (hangs) late = o;
             else note(guard.done(o, now * 1_000L));
         }

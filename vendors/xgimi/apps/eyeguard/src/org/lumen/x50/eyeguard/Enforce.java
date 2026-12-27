@@ -11,11 +11,11 @@ package org.lumen.x50.eyeguard;
  * with the drawer down, mode 1 needs nothing ({@link EnforceResult#ALREADY_SAFE}), any other value is eye follow without a
  * mask ({@link EnforceResult#EYE_FOLLOW}) and {@link Guard} blanks the picture instead.
  *
- * Blank: the picture is covered by this app's own full-screen black window ({@link Cover}): {@link Hal#coverPicture},
+ * Blank ({@link Action#COVER}): the picture is covered by this app's own full-screen black window ({@link Cover}): {@link Hal#coverPicture},
  * then {@link Hal#pictureShown}, which must read covered. The cover is no vendor state: it lives in this process and is
  * gone after a reboot. The mode is read for the log only.
  *
- * Restore ({@link #restore}): only to undo this app's own blank, once {@link Guard} has seen detection armed again
+ * Restore ({@link Action#UNCOVER}): only to undo this app's own blank, once {@link Guard} has seen detection armed again
  * with the drawer running: {@link Hal#uncoverPicture}, then {@link Hal#pictureShown}, which must read shown.
  *
  * Both say what is wanted each time, whatever is on screen at that moment: a window that Android starts late obeys what
@@ -38,7 +38,7 @@ final class Enforce {
         /** Put this app's full-screen black cover on screen. */
         boolean coverPicture() throws Exception;
 
-        /** Take this app's cover away (only {@link #restore}). */
+        /** Take this app's cover away (only {@link Action#UNCOVER}). */
         boolean uncoverPicture() throws Exception;
     }
 
@@ -52,6 +52,9 @@ final class Enforce {
             this.detail = detail;
         }
 
+        /** the picture is as it was asked for, or the user has chosen a mode that needs nothing */
+        boolean safe() { return result == EnforceResult.ALREADY_SAFE || result == EnforceResult.SWITCHED; }
+
         @Override public String toString() {
             return result + " (" + detail + ")";
         }
@@ -59,20 +62,12 @@ final class Enforce {
 
     private Enforce() {}
 
-    /** blank: cover the picture (the mode only read for the log); otherwise read the mode. */
-    static Outcome run(Hal hal, boolean blank) {
-        if (!blank) return mode(hal);
-        Outcome l = cover(hal);
-        return new Outcome(l.result, "cover: " + l.detail + "; mode: " + modeLog(hal));
-    }
-
-    /** Undo the blank. SWITCHED = the cover is gone and the picture reads shown, ALREADY_SAFE = it was shown before. */
-    static Outcome restore(Hal hal) {
-        return turn(hal, true);
-    }
-
-    private static Outcome cover(Hal hal) {
-        return turn(hal, false);
+    /** COVER also reads the mode, for the log alone. SWITCHED = the picture was changed and reads so, ALREADY_SAFE = it was like that before. */
+    static Outcome run(Hal hal, Action action) {
+        if (action == Action.MODE) return mode(hal);
+        if (action == Action.UNCOVER) return turn(hal, true);
+        Outcome cover = turn(hal, false);
+        return new Outcome(cover.result, "cover: " + cover.detail + "; mode: " + modeLog(hal));
     }
 
     /** Show or cover the picture and read back. */

@@ -24,7 +24,7 @@ import java.util.concurrent.Executors;
  * on the RS30) and the user's eye-protection
  * switch, read with 62 on thread "lumen-switch", {@link StockSwitch}; persist.sys.humandetect.enable is no input, a
  * change of it only wakes that reader); not armed = the blank episode of {@link Guard}: this app's own cover
- * ({@link Cover}), which ends ({@link Enforce#restore}) once detection is armed again with the drawer running (after
+ * ({@link Cover}), which ends ({@link Action#UNCOVER}) once detection is armed again with the drawer running (after
  * the switch is turned on: hd_server2 started by the vendor and steady for Detector.STABLE_MS), or once the user
  * switched protection off (stock: no detection and the picture stays on). On the models of the fifo stub it also tells
  * the cover when somebody is near the lens ({@link PersonCard}, every {@link #CARD_MS}). No vendor setting is written here.
@@ -79,7 +79,7 @@ final class Watch {
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             tick(null);
-            if (last != null && last.kind == NuiKind.CARD) {
+            if (last != null && last.kind() == NuiKind.CARD) {
                 for (long at = CARD_MS; at < POLL_MS; at += CARD_MS) h.postDelayed(Watch.this::person, at);
             }
             h.postDelayed(this, POLL_MS);
@@ -198,19 +198,9 @@ final class Watch {
             Armed d = Armed.withSwitch(Armed.withDetector(Armed.of(now, vendorStart,
                     SystemProperties.get("init.svc_debug_pid.xgimi_middle", ""), boot), now, vendorStart, swEdge.onAt,
                     detector), prop, swNow, sw.unreadable, now, vendorStart);
-            if (logPace.should(LogPace.key(d.kind, d.why), now)) {
-                if (d.notArmed()) Log.w(TAG, "human detection NOT armed: " + d.why + ": the picture is covered");
-                else if (d.off()) Log.i(TAG, d.why + ": nothing to guard, the picture stays on (stock)");
-                else if (d.armed() && guard.blanked()) Log.i(TAG, "human detection " + d + " while the light is off: "
-                        + "restored after " + Guard.RESTORE_AFTER + " checks with the drawer ok");
-                else Log.i(TAG, "human detection " + d);
-            }
-            if (!s.equals(last) || why != null) {
-                String msg = (why != null ? why + ": " : "") + "drawer " + s;
-                if (s.unsafe()) Log.w(TAG, msg + ": no mask can be drawn, eye follow refused");
-                else Log.i(TAG, msg);
-                last = s;
-            }
+            if (logPace.should(LogPace.key(d.kind, d.why), now)) log(d);
+            if (!s.equals(last) || why != null) log((why != null ? why + ": " : "") + "drawer ", s);
+            last = s;
             apply(guard.tick(s, d, booted, now));
             off = d.off();
             person();
@@ -218,6 +208,20 @@ final class Watch {
         } catch (Throwable t) {
             Log.e(TAG, "tick", t);
         }
+    }
+
+    private void log(Armed d) {
+        switch (d.kind) {
+            case NOT_ARMED -> Log.w(TAG, "human detection NOT armed: " + d.why + ": the picture is covered");
+            case OFF -> Log.i(TAG, d.why + ": nothing to guard, the picture stays on (stock)");
+            default -> Log.i(TAG, "human detection " + d + (d.armed() && guard.blanked()
+                    ? " while the light is off: restored after " + Guard.RESTORE_AFTER + " checks with the drawer ok" : ""));
+        }
+    }
+
+    private static void log(String what, NuiState s) {
+        if (s.unsafe()) Log.w(TAG, what + s + ": no mask can be drawn, eye follow refused");
+        else Log.i(TAG, what + s);
     }
 
     /** The window for somebody near the lens follows the vendor (PersonCard); a blank stays over it (Cover). */
@@ -230,43 +234,30 @@ final class Watch {
     }
 
     private void apply(Guard.Step st) {
-        if (st.check && st.restore) {
-            Log.i(TAG, "human detection armed and drawer ok for " + Guard.RESTORE_AFTER + " checks: removing the cover");
+        if (st.action() != Action.NONE) {
+            if (st.action() == Action.UNCOVER) Log.i(TAG, "human detection armed and drawer ok for " + Guard.RESTORE_AFTER + " checks: removing the cover");
             hal.execute(() -> {
-                final Enforce.Outcome o = Enforce.restore(screen);
+                Enforce.Outcome o = Enforce.run(screen, st.action());
                 h.post(() -> {
-                    switch (o.result) {
-                        case SWITCHED: Log.w(TAG, "picture back after the blank: " + o.detail); break;
-                        case ALREADY_SAFE: Log.i(TAG, "blank ended, nothing to remove: " + o.detail); break;
-                        default: Log.e(TAG, "removing the cover failed, blanking again: " + o); break;
-                    }
-                    apply(guard.done(o, SystemClock.elapsedRealtime()));
-                });
-            });
-        } else if (st.check) {
-            hal.execute(() -> {
-                final Enforce.Outcome o = Enforce.run(screen, st.blank);
-                h.post(() -> {
-                    switch (o.result) {
-                        case SWITCHED: Log.w(TAG, "picture covered: " + o.detail); break;
-                        case ALREADY_SAFE: Log.i(TAG, (st.blank ? "picture already covered: " : "full-screen mode chosen: ")
-                                + o.detail); break;
-                        case EYE_FOLLOW: Log.w(TAG, "eye follow without a mask, the picture will be covered: " + o.detail); break;
-                        default: Log.e(TAG, (st.blank ? "cover failed: " : "mode read failed, covering: ") + o); break;
-                    }
+                    log(st.action(), o);
                     apply(guard.done(o, SystemClock.elapsedRealtime()));
                 });
             });
         }
-        if (st.dismiss) {
+        if (st.dismiss()) {
             Log.i(TAG, "blank over: the picture is back, a later NOT_ARMED blanks again");
             main.post(Notice::dismissBlanked);
         }
-        if (st.notice != null) {
-            final GuardNotice n = st.notice;
-            final NuiState why = st.reason;
-            final BlankCause cause = st.cause;
-            main.post(() -> Notice.show(app, n, why, cause));
+        if (st.notice() != null) main.post(() -> Notice.show(app, st.notice(), st.reason(), st.cause()));
+    }
+
+    private static void log(Action a, Enforce.Outcome o) {
+        boolean back = a == Action.UNCOVER, cover = a == Action.COVER;
+        switch (o.result) {
+            case SWITCHED -> Log.w(TAG, (back ? "picture back after the blank: " : "picture covered: ") + o.detail);
+            case ALREADY_SAFE -> Log.i(TAG, (back ? "blank ended, nothing to remove: " : cover ? "picture already covered: " : "full-screen mode chosen: ") + o.detail);
+            case EYE_FOLLOW -> Log.w(TAG, "eye follow without a mask, the picture will be covered: " + o.detail);
+            default -> Log.e(TAG, (back ? "removing the cover failed, blanking again: " : cover ? "cover failed: " : "mode read failed, covering: ") + o);
         }
     }
 }

@@ -14,7 +14,7 @@ package org.lumen.x50.eyeguard;
  * episode ends.
  *
  * Human detection not armed ({@link Armed#notArmed}, also with a running drawer) starts an episode as well, or turns
- * the running one into a blank episode: every check from then on is {@link Enforce#run} with blank (the cover on), a
+ * the running one into a blank episode: every check from then on is {@link Action#COVER}, a
  * check started before that does not count, and the user is told once that the picture was turned off
  * ({@link GuardNotice#BLANKED}). A blank check that fails {@link #FAIL_NOTICE_AFTER} times in a row or sticks is
  * told as {@link GuardNotice#FAILED}; it is retried after {@link #RETRY_MS}. Notices wait until {@link #NOTICE_DELAY_MS}
@@ -27,7 +27,7 @@ package org.lumen.x50.eyeguard;
  * asks to switch protection on again: that is the user's choice in the menu.
  *
  * Restore: a blank episode ends only when human detection is ARMED and the drawer OK, or protection is off, on
- * {@link #RESTORE_AFTER} consecutive ticks; then one restore check ({@link Enforce#restore}) runs
+ * {@link #RESTORE_AFTER} consecutive ticks; then one restore check ({@link Action#UNCOVER}) runs
  * instead of the blank check. When it succeeds and that still holds, the blank is over: a blank notice not shown yet
  * is dropped, a shown one is dismissed ({@link Step#dismiss}), the episode ends, and a later NOT_ARMED blanks again
  * (and tells again). When it fails, or detection was lost while it ran, the blank check runs at once and the next
@@ -46,196 +46,179 @@ final class Guard {
     /** consecutive ticks with detection ARMED and the drawer OK (or protection off) before a blank is undone */
     static final int RESTORE_AFTER = 2;
 
-    /** What the watch thread does now: start a check, show a notice (with the state that caused it). */
-    static final class Step {
-        static final Step NONE = new Step(false, false, false, null, null, BlankCause.NONE, false);
-
-        final boolean check;
-        /** the check must also turn the light off (Enforce.run with blank) */
-        final boolean blank;
-        /** the check is the restore (Enforce.restore) */
-        final boolean restore;
-        final GuardNotice notice;
-        final NuiState reason;
-        /** a BLANKED notice: why detection is not armed (the latest reason), NONE with every other step */
-        final BlankCause cause;
-        /** the blank is over: close a BLANKED notice that is still on screen */
-        final boolean dismiss;
-
-        Step(boolean check, boolean blank, boolean restore, GuardNotice notice, NuiState reason, BlankCause cause,
-             boolean dismiss) {
-            this.check = check;
-            this.blank = blank;
-            this.restore = restore;
-            this.notice = notice;
-            this.reason = reason;
-            this.cause = cause;
-            this.dismiss = dismiss;
-        }
+    /**
+     * What the watch thread does now: start this action, show a notice (with the state that caused it, and for BLANKED the latest reason why detection
+     * is not armed, NONE otherwise). dismiss: the blank is over, close a notice that is still on screen.
+     */
+    record Step(Action action, GuardNotice notice, NuiState reason, BlankCause cause, boolean dismiss) {
+        static final Step NONE = new Step(Action.NONE, null, null, BlankCause.NONE, false);
     }
 
-    private boolean episode;
-    private boolean inFlight;
-    private long inFlightSince;
+    /**
+     * What is guarded against now. From each state the ways out are:
+     * <pre>
+     * NONE    -> DRAWER  the drawer is missing                             tick
+     * NONE    -> BLANK   nobody looks for people                           tick
+     * DRAWER  -> NONE    the drawer is back, or protection switched off    tick
+     * DRAWER  -> BLANK   nobody looks for people                           tick
+     *                    the mode that the user has chosen needs a drawer  done(MODE)
+     * BLANK   -> NONE    all is well again and the cover is gone           done(UNCOVER)
+     * </pre>
+     */
+    private enum Episode { NONE, DRAWER, BLANK }
+
+    private Episode episode = Episode.NONE;
+    /** the action that has been started and has not ended yet, and since when */
+    private Action running = Action.NONE;
+    private long runningSince;
     private long nextCheckAt;
     private int failures;
+    /** the last check found the picture safe */
     private boolean confirmedSafe;
     private boolean failedTold;
     private GuardNotice pending;
     private NuiState pendingReason;
     private NuiState current;
     private long bootSeenAt = -1;
-    private boolean blank;
-    private boolean inFlightBlank;
-    private boolean blankTold;
-    private int armedStreak;
-    /** the blank notice of this episode (BLANKED or BLANKED_MASK) */
+    /** the blank notice of this episode (BLANKED or BLANKED_MASK), and whether it was told */
     private GuardNotice blankWhy = GuardNotice.BLANKED;
-    private boolean inFlightRestore;
+    private boolean blankTold;
+    /** ticks in a row on which the blank could end */
+    private int goodTicks;
     private long restoreNotBefore;
     /** the reason of the latest NOT_ARMED tick: what a BLANKED notice names */
     private BlankCause cause = BlankCause.NONE;
     /** the reason the shown BLANKED card names (NONE: none shown in this blank) */
     private BlankCause toldCause = BlankCause.NONE;
     /** the latest tick saw eye protection switched off (a drawer check finishing then blanks nothing) */
-    private boolean offNow;
+    private boolean off;
 
     Step tick(NuiState s, Armed d, boolean bootCompleted, long now) {
         current = s;
+        off = d.off();
         if (bootCompleted && bootSeenAt < 0) bootSeenAt = now;
-        boolean check = false;
-        boolean off = d.off();
-        boolean needBlank = d.notArmed();
-        if (needBlank) cause = d.cause;
-        // the card promised the picture back by itself (one detector restart) and the reason changed since: tell again
-        if (needBlank && blank && blankTold && pending == null && toldCause == BlankCause.DETECTOR_RESTARTED
-                && cause != toldCause) {
-            pending = GuardNotice.BLANKED;
-            pendingReason = s;
+        if (d.notArmed()) {
+            cause = d.cause;
+            takeBackPromise();
         }
-        if (blank) armedStreak = off || d.armed() && s.ready() ? armedStreak + 1 : 0;
-        if (!off && (s.unsafe() || needBlank) || blank) {
-            if (!episode) {
-                episode = true;
-                failures = 0;
-                confirmedSafe = false;
-                failedTold = false;
-                nextCheckAt = now;
-            }
-            if (needBlank && !blank) startBlank(GuardNotice.BLANKED, now);
-            if (inFlight) {
-                if (now - inFlightSince >= STUCK_MS) failed();
-            } else if (blank && armedStreak >= RESTORE_AFTER && now >= restoreNotBefore) {
-                inFlight = true;
-                inFlightSince = now;
-                inFlightBlank = false;
-                inFlightRestore = true;
-                check = true;
-            } else if (now >= nextCheckAt) {
-                inFlight = true;
-                inFlightSince = now;
-                inFlightBlank = blank;
-                inFlightRestore = false;
-                check = true;
-            }
-        } else if ((off || s.ready()) && episode) {
-            episode = false;
+        if (blanked()) goodTicks = off || d.armed() && s.ready() ? goodTicks + 1 : 0;
+
+        if (d.notArmed() && !blanked()) startBlank(GuardNotice.BLANKED, now);
+        else if (episode == Episode.NONE && s.unsafe() && !off) begin(Episode.DRAWER, now);
+        else if (episode == Episode.DRAWER && (off || s.ready())) {
+            episode = Episode.NONE;
             if (pending == GuardNotice.FAILED) pending = null;
         }
-        offNow = off;
-        return step(check, now, false);
+        return step(episode == Episode.NONE || episode == Episode.DRAWER && !s.unsafe() ? Action.NONE : next(now), now, false);
+    }
+
+    /** the action that is due now; one that sticks is told, and not started a second time */
+    private Action next(long now) {
+        if (running != Action.NONE) {
+            if (now - runningSince >= STUCK_MS) failed();
+            return Action.NONE;
+        }
+        if (blanked() && goodTicks >= RESTORE_AFTER && now >= restoreNotBefore) running = Action.UNCOVER;
+        else if (now >= nextCheckAt) running = blanked() ? Action.COVER : Action.MODE;
+        runningSince = now;
+        return running;
     }
 
     Step done(Enforce.Outcome o, long now) {
-        inFlight = false;
-        boolean ok = o.result == EnforceResult.ALREADY_SAFE || o.result == EnforceResult.SWITCHED;
-        if (inFlightRestore) {
-            inFlightRestore = false;
-            if (ok && blank && armedStreak >= RESTORE_AFTER) {
-                blank = false;
-                blankTold = false;
-                armedStreak = 0;
-                episode = false;
-                if (pending != null) {
-                    pending = null;
-                    pendingReason = null;
-                }
-                return step(false, now, true);
-            }
-            // failed, or detection lost while it ran: back to the blank at once, the next restore a minute later
-            if (!ok) restoreNotBefore = now + RECHECK_MS;
-            nextCheckAt = now;
-            return step(false, now, false);
+        Action ended = running;
+        running = Action.NONE;
+        switch (ended) {
+            case UNCOVER -> { if (uncovered(o, now)) return step(Action.NONE, now, true); }
+            case COVER -> covered(o, now);
+            default -> modeRead(o, now);
         }
-        if (blank && !inFlightBlank) {
-            // a check without the blank finished after the blank became necessary: run the blank one at once
-            nextCheckAt = now;
-            return step(false, now, false);
+        return step(Action.NONE, now, false);
+    }
+
+    /** true: the blank is over */
+    private boolean uncovered(Enforce.Outcome o, long now) {
+        if (o.safe() && goodTicks >= RESTORE_AFTER) {
+            episode = Episode.NONE;
+            blankTold = false;
+            goodTicks = 0;
+            pending = null;
+            pendingReason = null;
+            return true;
         }
-        if (ok && blank) {
-            failures = 0;
-            confirmedSafe = true;
-            nextCheckAt = now + RECHECK_MS;
-            if (!blankTold) {
-                blankTold = true;
-                pending = blankWhy;
-                pendingReason = current;
-            }
-            return step(false, now, false);
+        // failed, or detection lost while it ran: back to the blank at once, the next restore a minute later
+        if (!o.safe()) restoreNotBefore = now + RECHECK_MS;
+        nextCheckAt = now;
+        return false;
+    }
+
+    private void covered(Enforce.Outcome o, long now) {
+        if (o.safe()) {
+            confirmed(now);
+            if (blankTold) return;
+            blankTold = true;
+            tell(blankWhy);
+            return;
         }
-        if (!inFlightBlank && !blank) {
-            if (o.result == EnforceResult.ALREADY_SAFE) {
-                // the full-screen mode is the user's choice: no drawer needed
-                failures = 0;
-                confirmedSafe = true;
-                nextCheckAt = now + RECHECK_MS;
-            } else if (!offNow) {
-                // eye follow (or no answer) while no mask can be drawn: cover the picture, fail closed
-                startBlank(GuardNotice.BLANKED_MASK, now);
-            }
-            return step(false, now, false);
-        }
-        // a blank check that did not confirm the cover
         if (o.result == EnforceResult.NOT_ACCEPTED) confirmedSafe = false;
         failures++;
         nextCheckAt = now + RETRY_MS[Math.min(failures, RETRY_MS.length) - 1];
         if (failures >= FAIL_NOTICE_AFTER) failed();
-        return step(false, now, false);
     }
 
-    private void startBlank(GuardNotice why, long now) {
-        blank = true;
-        blankWhy = why;
+    private void modeRead(Enforce.Outcome o, long now) {
+        if (blanked()) nextCheckAt = now;                              // the blank became necessary meanwhile: cover at once
+        else if (o.result == EnforceResult.ALREADY_SAFE) confirmed(now);   // the full-screen mode is the user's choice: no drawer needed
+        else if (!off) startBlank(GuardNotice.BLANKED_MASK, now);      // eye follow (or no answer) while no mask can be drawn: fail closed
+    }
+
+    private void confirmed(long now) {
+        failures = 0;
+        confirmedSafe = true;
+        nextCheckAt = now + RECHECK_MS;
+    }
+
+    private void begin(Episode e, long now) {
+        episode = e;
         failures = 0;
         confirmedSafe = false;
         failedTold = false;
         nextCheckAt = now;
-        armedStreak = 0;
+    }
+
+    private void startBlank(GuardNotice why, long now) {
+        begin(Episode.BLANK, now);
+        blankWhy = why;
+        goodTicks = 0;
     }
 
     /**
      * True while the cover must be kept on screen (the watch puts it back when another window hid it): a blank episode
      * whose cover was confirmed, except while its restore runs.
      */
-    boolean coverWanted() {
-        return blank && confirmedSafe && !(inFlight && inFlightRestore);
-    }
+    boolean coverWanted() { return blanked() && confirmedSafe && running != Action.UNCOVER; }
 
     /** True while the picture is to be kept off (a blank episode). */
-    boolean blanked() {
-        return blank;
+    boolean blanked() { return episode == Episode.BLANK; }
+
+    // ---- what the user is told
+
+    private void tell(GuardNotice n) {
+        pending = n;
+        pendingReason = current;
+    }
+
+    /** the card promised the picture back by itself (one detector restart) and the reason changed since: tell again */
+    private void takeBackPromise() {
+        if (blanked() && blankTold && pending == null && toldCause == BlankCause.DETECTOR_RESTARTED && cause != toldCause) tell(GuardNotice.BLANKED);
     }
 
     private void failed() {
-        if (!episode || confirmedSafe || failedTold) return;
+        if (confirmedSafe || failedTold) return;
         failedTold = true;
-        if (pending == null) {
-            pending = GuardNotice.FAILED;
-            pendingReason = current;
-        }
+        if (pending == null) tell(GuardNotice.FAILED);
     }
 
-    private Step step(boolean check, long now, boolean dismiss) {
+    private Step step(Action action, long now, boolean dismiss) {
         GuardNotice n = null;
         NuiState why = null;
         if (pending != null && bootSeenAt >= 0 && now - bootSeenAt >= NOTICE_DELAY_MS) {
@@ -245,8 +228,7 @@ final class Guard {
             pendingReason = null;
         }
         if (n == GuardNotice.BLANKED) toldCause = cause;
-        if (!check && n == null && !dismiss) return Step.NONE;
-        return new Step(check, check && inFlightBlank, check && inFlightRestore, n, why,
-                n == GuardNotice.BLANKED ? cause : BlankCause.NONE, dismiss);
+        if (action == Action.NONE && n == null && !dismiss) return Step.NONE;
+        return new Step(action, n, why, n == GuardNotice.BLANKED ? cause : BlankCause.NONE, dismiss);
     }
 }
