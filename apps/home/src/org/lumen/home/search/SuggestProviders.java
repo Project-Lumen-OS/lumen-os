@@ -13,7 +13,6 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.home.App;
-import org.lumen.home.R;
 import org.lumen.home.data.Card;
 import org.lumen.home.data.TvpSource;
 
@@ -127,10 +126,7 @@ public final class SuggestProviders {
         List<String> meta = new ArrayList<>(List.of(label));
         long year = number(cu, SearchManager.SUGGEST_COLUMN_PRODUCTION_YEAR), ms = number(cu, SearchManager.SUGGEST_COLUMN_DURATION);
         if (year > 0) meta.add(String.valueOf(year));
-        if (ms > 0) {
-            int min = (int) Math.max(1, Math.round(ms / 60_000.0));
-            meta.add(min >= 60 ? c.getString(R.string.dur_h_min, min / 60, min % 60) : c.getString(R.string.dur_min, min));
-        }
+        if (ms > 0) meta.add(TvpSource.duration(c.getResources(), ms));
         String second = text(cu, SearchManager.SUGGEST_COLUMN_TEXT_2);
         if (meta.size() == 1 && second != null) meta.add(second);
         return String.join(" · ", meta);
