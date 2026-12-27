@@ -331,11 +331,6 @@ final class SmbSession {
         if (r.status != 0) throw new SmbException(what, r.status);
     }
 
-    static void log(String s) {
-        Smb2.Log l = Smb2.sLog;
-        if (l != null) l.log(s);
-    }
-
     // ------------------------------------------------------------------ negotiate and log in
 
     private void negotiate() throws IOException {
@@ -393,9 +388,6 @@ final class SmbSession {
         mMaxRead = (int) Math.min(Integer.MAX_VALUE, r.u32(32));
         mSigningRequired = (sec & SEC_SIGNING_REQUIRED) != 0;
         mMultiCredit = mDialect != D202 && (caps & CAP_LARGE_MTU) != 0;
-        log("negotiate " + dialect() + " signing " + (mSigningRequired ? "required" : "optional")
-                + (mDialect >= D300 ? " sign alg " + mSignAlg + " cipher " + mCipher : "")
-                + " maxRead " + mMaxRead + " multiCredit " + mMultiCredit);
     }
 
     private static void putContext(ByteArrayOutputStream o, int type, byte[] data) {
@@ -487,8 +479,6 @@ final class SmbSession {
             mEncrypt = true;
         }
         mSign = mSigningRequired && !mGuest;
-        log("session " + (a.anonymous ? "anonymous" : (flags & SESSION_IS_GUEST) != 0 ? "guest" : "user")
-                + (mSign ? ", signed" : "") + (mEncrypt ? ", encrypted" : ""));
     }
 
     private static byte[] preauth(byte[] h, byte[] m) {

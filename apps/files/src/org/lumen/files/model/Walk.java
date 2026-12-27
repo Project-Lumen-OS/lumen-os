@@ -20,38 +20,33 @@ public final class Walk {
 
     private Walk() {}
 
-    public static Found run(Fs fs, String root, String label, Predicate<Entry> want, int limit, BooleanSupplier stop) {
-        Found f = new Found();
-        into(fs, root, label, want, limit, stop, f);
-        return f;
-    }
+    /** A folder that is still to be read; {@code where}: the way to it as the user reads it. */
+    private record Folder(String path, int depth, String where) {}
 
     /** Adds to {@code f} (several stores share one result and its limit). */
     public static void into(Fs fs, String root, String label, Predicate<Entry> want, int limit, BooleanSupplier stop, Found f) {
-        ArrayDeque<Object[]> todo = new ArrayDeque<>();
-        todo.push(new Object[]{root, 0, label});
+        ArrayDeque<Folder> todo = new ArrayDeque<>();
+        todo.push(new Folder(root, 0, label));
         int folders = 0;
         while (!todo.isEmpty() && !f.more) {
             if (stop.getAsBoolean() || ++folders > MAX_FOLDERS) return;
-            Object[] t = todo.pop();
-            String dir = (String) t[0], where = (String) t[2];
-            int depth = (Integer) t[1];
+            Folder at = todo.pop();
             List<Entry> l;
             try {
-                l = fs.list(dir);
+                l = fs.list(at.path);
             } catch (IOException e) {
                 continue;
             }
             for (Entry e : l) {
-                if (e.dir() && depth < MAX_DEPTH && !(depth == 0 && "Android".equals(e.name))) {
-                    todo.push(new Object[]{e.path, depth + 1, where + " / " + e.name});
+                if (e.dir() && at.depth < MAX_DEPTH && !(at.depth == 0 && "Android".equals(e.name))) {
+                    todo.push(new Folder(e.path, at.depth + 1, at.where + " / " + e.name));
                 }
                 if (!want.test(e)) continue;
                 if (f.entries.size() >= limit) {
                     f.more = true;
                     return;
                 }
-                e.where = where;
+                e.where = at.where;
                 f.entries.add(e);
             }
         }

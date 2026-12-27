@@ -5,7 +5,6 @@ import org.lumen.files.model.Entry;
 import org.lumen.files.model.Fs;
 import org.lumen.files.model.Upnp;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -19,27 +18,13 @@ import java.util.Map;
 
 /** A DLNA media server (ContentDirectory Browse over HTTP): folders by object id, items by their http address. */
 public final class DlnaFs implements Fs {
-    static final int PAGE = 200, MAX_ROWS = 2000, CONNECT_MS = 4000, READ_MS = 15000;
+    static final int PAGE = 200, MAX_ROWS = 2000, CONNECT_MS = 4000, READ_MS = 15000, MAX_ANSWER = 8 << 20;
     private final Upnp.Device dev;
     private final Map<String, Entry> seen = new HashMap<>();
     private final Map<String, String> parents = new HashMap<>();
 
     public DlnaFs(Upnp.Device dev) {
         this.dev = dev;
-    }
-
-    public Upnp.Device device() {
-        return dev;
-    }
-
-    @Override
-    public String id() {
-        return "dlna:" + dev.udn;
-    }
-
-    @Override
-    public boolean writable() {
-        return false;
     }
 
     @Override
@@ -64,11 +49,16 @@ public final class DlnaFs implements Fs {
         return out;
     }
 
-    static String post(String url, String body) throws IOException {
+    private static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(CONNECT_MS);
+        c.setReadTimeout(READ_MS);
+        return c;
+    }
+
+    static String post(String url, String body) throws IOException {
+        HttpURLConnection c = open(url);
         try {
-            c.setConnectTimeout(CONNECT_MS);
-            c.setReadTimeout(READ_MS);
             c.setDoOutput(true);
             c.setRequestMethod("POST");
             c.setRequestProperty("Content-Type", "text/xml; charset=\"utf-8\"");
@@ -86,10 +76,8 @@ public final class DlnaFs implements Fs {
     }
 
     static String get(String url) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        HttpURLConnection c = open(url);
         try {
-            c.setConnectTimeout(CONNECT_MS);
-            c.setReadTimeout(READ_MS);
             return text(c.getInputStream());
         } finally {
             c.disconnect();
@@ -98,13 +86,9 @@ public final class DlnaFs implements Fs {
 
     static String text(InputStream in) throws IOException {
         try (InputStream i = in) {
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            byte[] b = new byte[8192];
-            for (int n; (n = i.read(b)) > 0; ) {
-                o.write(b, 0, n);
-                if (o.size() > (8 << 20)) throw new IOException("answer too large");
-            }
-            return o.toString("UTF-8");
+            byte[] all = i.readNBytes(MAX_ANSWER + 1);
+            if (all.length > MAX_ANSWER) throw new IOException("answer too large");
+            return new String(all, StandardCharsets.UTF_8);
         }
     }
 
@@ -117,35 +101,7 @@ public final class DlnaFs implements Fs {
     public InputStream read(String path) throws IOException {
         Entry e = stat(path);
         if (e == null || e.url.isEmpty()) throw new IOException("unknown item " + path);
-        HttpURLConnection c = (HttpURLConnection) new URL(e.url).openConnection();
-        c.setConnectTimeout(CONNECT_MS);
-        c.setReadTimeout(READ_MS);
-        return c.getInputStream();
-    }
-
-    @Override
-    public OutputStream create(String path) throws IOException {
-        throw new IOException("read only");
-    }
-
-    @Override
-    public void mkdir(String path) throws IOException {
-        throw new IOException("read only");
-    }
-
-    @Override
-    public void remove(String path) throws IOException {
-        throw new IOException("read only");
-    }
-
-    @Override
-    public boolean rename(String from, String to) {
-        return false;
-    }
-
-    @Override
-    public long free(String dir) {
-        return -1;
+        return open(e.url).getInputStream();
     }
 
     @Override

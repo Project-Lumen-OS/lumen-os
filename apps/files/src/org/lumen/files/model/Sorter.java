@@ -9,13 +9,13 @@ public final class Sorter {
     private Sorter() {}
 
     public static void sort(List<Entry> l, Sort by, Comparator<String> names) {
-        l.sort((a, b) -> {
-            if (a.dir() != b.dir()) return a.dir() ? -1 : 1;
-            int c = 0;
-            if (by == Sort.DATE) c = Long.compare(b.modified, a.modified);
-            else if (by == Sort.SIZE && !a.dir()) c = Long.compare(b.size, a.size);
-            return c != 0 ? c : names.compare(a.name, b.name);
-        });
+        Comparator<Entry> name = Comparator.comparing(e -> e.name, names), folders = Comparator.comparing(e -> !e.dir());
+        Comparator<Entry> order = switch (by) {
+            case NAME -> name;
+            case DATE -> Comparator.comparingLong((Entry e) -> e.modified).reversed().thenComparing(name);
+            case SIZE -> Comparator.comparingLong((Entry e) -> e.dir() ? 0 : e.size).reversed().thenComparing(name);
+        };
+        l.sort(folders.thenComparing(order));
     }
 
     /** Keeps the first {@code max} rows (each one is a view); returns how many were cut. */

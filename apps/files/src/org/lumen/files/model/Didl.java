@@ -19,33 +19,36 @@ public final class Didl {
             if (!folder && !tag.equals("item")) continue;
             String id = el.getAttribute("id"), title = Xml.text(el, "title"), cls = Xml.text(el, "class");
             if (id.isEmpty()) continue;
-            String url = "", mime = "";
-            long size = -1;
-            for (Element r : Xml.children(el)) {
-                if (!Xml.local(r).equals("res")) continue;
-                String info = r.getAttribute("protocolInfo");
-                if (!url.isEmpty() && !info.startsWith("http-get")) continue;
-                url = r.getTextContent().trim();
-                String[] p = info.split(":");
-                mime = p.length > 2 ? p[2] : "";
-                try {
-                    size = Long.parseLong(r.getAttribute("size").trim());
-                } catch (NumberFormatException e) {
-                    size = -1;
-                }
-                if (info.startsWith("http-get")) break;
-            }
-            if (!folder && url.isEmpty()) continue;
+            Resource res = resource(el);
+            if (!folder && res.url.isEmpty()) continue;
             Kind k = folder ? Kind.FOLDER : cls.contains(".videoItem") ? Kind.VIDEO : cls.contains(".audioItem") ? Kind.MUSIC
-                    : cls.contains(".imageItem") ? Kind.PHOTO : Kinds.ofMime(mime);
+                    : cls.contains(".imageItem") ? Kind.PHOTO : Kinds.ofMime(res.mime);
             if (k == Kind.OTHER) k = Kinds.of(title);
             String name = title.isEmpty() ? id : title;
-            if (!folder && Kinds.ext(name).isEmpty() && Kinds.extOf(mime) != null) name = name + "." + Kinds.extOf(mime);
-            Entry e = new Entry(name, id, k, folder ? 0 : Math.max(0, size), 0);
-            e.url = url;
-            e.mime = mime;
+            if (!folder && Kinds.ext(name).isEmpty() && Kinds.extOf(res.mime) != null) name += "." + Kinds.extOf(res.mime);
+            Entry e = new Entry(name, id, k, folder ? 0 : Math.max(0, res.size), 0);
+            e.url = res.url;
+            e.mime = res.mime;
             out.add(e);
         }
         return out;
+    }
+
+    /** Where the bytes of an item are; {@code size} -1 when the server does not say it. */
+    private record Resource(String url, String mime, long size) {}
+
+    /** The first address over HTTP, else the first of another kind; an empty one without any. */
+    private static Resource resource(Element item) {
+        Resource any = new Resource("", "", -1);
+        for (Element r : Xml.children(item)) {
+            if (!Xml.local(r).equals("res")) continue;
+            String protocol = r.getAttribute("protocolInfo");
+            String[] info = protocol.split(":");
+            String size = r.getAttribute("size").trim();
+            Resource it = new Resource(r.getTextContent().trim(), info.length > 2 ? info[2] : "", size.matches("\\d{1,18}") ? Long.parseLong(size) : -1);
+            if (protocol.startsWith("http-get")) return it;
+            if (any.url.isEmpty()) any = it;
+        }
+        return any;
     }
 }

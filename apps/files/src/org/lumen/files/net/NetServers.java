@@ -25,6 +25,7 @@ import java.security.KeyStore;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -107,9 +108,7 @@ public final class NetServers {
         Server s = new Server();
         byte[] r = new byte[6];
         new SecureRandom().nextBytes(r);
-        StringBuilder id = new StringBuilder();
-        for (byte b : r) id.append(String.format("%02x", b & 0xff));
-        s.id = id.toString();
+        s.id = HexFormat.of().formatHex(r);
         return s;
     }
 

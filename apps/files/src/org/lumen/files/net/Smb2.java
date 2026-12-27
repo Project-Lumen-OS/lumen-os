@@ -71,13 +71,6 @@ public final class Smb2 implements Closeable {
     static final int ONE_CREDIT = 65536;
     static final int MAX_READ = 1 << 20;
 
-    /** Optional log sink (Android: Log.i with the network folders' tag); never sees passwords. */
-    public interface Log {
-        void log(String s);
-    }
-
-    public static volatile Log sLog;
-
     /** One row of QUERY_DIRECTORY (FileDirectoryInformation). */
     public static final class Entry {
         public String name;
@@ -131,10 +124,6 @@ public final class Smb2 implements Closeable {
         }
     }
 
-    public String host() {
-        return mHost;
-    }
-
     public boolean guest() {
         return mSession.guest();
     }
@@ -172,15 +161,6 @@ public final class Smb2 implements Closeable {
                 throw new SmbException("TREE_CONNECT: the share requires encryption", SmbException.ENCRYPTION, null);
             }
             return tree;
-        } finally {
-            mLock.unlock();
-        }
-    }
-
-    public void treeDisconnect(int tree) throws IOException {
-        mLock.lock();
-        try {
-            treeDisconnectLocked(tree);
         } finally {
             mLock.unlock();
         }
@@ -363,7 +343,6 @@ public final class Smb2 implements Closeable {
                 Srvsvc.checkBindAck(ack);
                 byte[] resp = rpc(pipe, Srvsvc.shareEnumRequest(2, mHost));
                 List<String> shares = Srvsvc.diskShares(Srvsvc.parseShareEnum(Srvsvc.responseStub(resp, resp.length)));
-                SmbSession.log("shares: " + shares.size());
                 return shares;
             } finally {
                 try {
