@@ -15,6 +15,7 @@ section picture  (stock order: jmgo.option.video and the page of the picture mod
   page picture.dv_screen
   page picture.settings
 section sound
+  screen sound.eq
   toggle sound.key_tone
 section projection
   choice projection.mode [table, ceiling]
@@ -26,6 +27,7 @@ section general
   -- language_time
   screen settings.language
   screen settings.date_time
+  choice voice.language [system, ru, en, uk, kk, de, fr, es, it, pt, pl, tr, zh, ja, ko, ar]
   -- power
   choice settings.power_key [power_menu, sleep]
   screen settings.sleep_timer
@@ -47,6 +49,8 @@ section general
   screen settings.remote_keys
   toggle settings.remote_reminder
   choice settings.gear_key [quick_menu, picture]
+  toggle voice.speak
+  screen voice.key
   -- apps_devices
   choice settings.launcher [lumen, classic]
   screen settings.recents

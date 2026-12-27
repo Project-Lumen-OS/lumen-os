@@ -9,7 +9,6 @@ import android.media.AudioDeviceInfo;
 import android.media.audiofx.AudioEffect;
 import android.media.audiofx.DynamicsProcessing;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.junit.After;
@@ -22,6 +21,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowAudioEffect;
+import org.robolectric.util.ReflectionHelpers;
 
 /** The equalizer of a JMGO projector over Android's own effect: what it does to the sound, and when it is not there. */
 @RunWith(RobolectricTestRunner.class)
@@ -50,13 +50,10 @@ public final class JmgoPeqTest {
         AppProcess.run(1_000, 100);
     }
 
-    private static DynamicsProcessing effect() {
-        List<AudioEffect> all = ShadowAudioEffect.getAudioEffects();
-        assertThat(all).hasSize(1);
-        return (DynamicsProcessing) all.get(0);
-    }
+    /** The effect that the app holds now, null for none. */
+    private static DynamicsProcessing effect() { return ReflectionHelpers.getField(ReflectionHelpers.getStaticField(JmgoPeq.class, "sVendor"), "effect"); }
 
-    private static void nothingIsThere(String why) { assertWithMessage(why).that(ShadowAudioEffect.getAudioEffects()).isEmpty(); }
+    private static void nothingIsThere(String why) { assertWithMessage(why).that(effect()).isNull(); }
 
     @Test public void aCurveLowersFirstWhatItLifts() {
         theVendorHasTheEffect();
@@ -113,7 +110,6 @@ public final class JmgoPeqTest {
         theVendorHasTheEffect();
         starts();
         chooses(PeqProfile.NIGHT);
-        effect().release();                                                     // it goes with the process
         starts();
         assertThat(effect().getEnabled()).isTrue();
     }

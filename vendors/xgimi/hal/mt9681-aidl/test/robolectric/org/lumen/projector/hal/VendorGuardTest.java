@@ -102,7 +102,7 @@ public final class VendorGuardTest {
         if ("lamp".equals(missing)) light.remove("boost");                         // a Boost without a light level is no table
         if ("picture.dynamic_black".equals(missing)) light.remove("picture.black_tuning");
         String t = MODEL + "\trows\t" + String.join(" ", rows) + "\n" + MODEL + "\tlight\t" + String.join(" ", light) + "\n"
-                + MODEL + "\ttraits\toriginal_frame" + TRAITS.stream().filter(t -> !t.equals(missing)).map(t -> " " + t).collect(Collectors.joining()) + "\n"
+                + MODEL + "\ttraits\toriginal_frame" + TRAITS.stream().filter(trait -> !trait.equals(missing)).map(trait -> " " + trait).collect(Collectors.joining()) + "\n"
                 + MODEL + "\tproven\t" + String.join(" ", proven) + "\n";
         if (light.contains("picture.iris")) t += MODEL + "\tpicture.iris\tf2 dynamic\n";
         ModelMenu.use(ModelMenu.parse(t, PictureModes.parse(MODES)));

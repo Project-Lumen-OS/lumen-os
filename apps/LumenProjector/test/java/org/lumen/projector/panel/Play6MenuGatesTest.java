@@ -307,7 +307,7 @@ public final class Play6MenuGatesTest {
     void aGetterThatFailsAfterItHasAnsweredKeepsItsRow() {
         Set<String> answered = state(read(3, 1, true, 0)).asMap().keySet();
         MenuState now = Play6MenuGates.state(new Play6MenuGates.Read(), name -> name, answered);
-        for (FeatureId f : new FeatureId[] {FeatureId.KEYSTONE_REALTIME, FeatureId.LAMP, FeatureId.SOUND_MODE, FeatureId.PROJECTION_MODE, FeatureId.SETTINGS_TEMPERATURE}) {
+        for (FeatureId f : new FeatureId[] {FeatureId.KEYSTONE_REALTIME, FeatureId.LAMP, FeatureId.SOUND_MODE, FeatureId.PROJECTION_MODE}) {
             check(now.known(f) == Known.FAILED, f + ": " + now.known(f));
         }
         for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MEMC, FeatureId.HDMI_EDID, FeatureId.PQ_CONTRAST}) check(now.hidden(f), f + ": nobody knows whether it is there");

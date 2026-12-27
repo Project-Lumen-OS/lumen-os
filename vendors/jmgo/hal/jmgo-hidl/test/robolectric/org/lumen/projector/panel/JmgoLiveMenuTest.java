@@ -11,7 +11,6 @@ import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Deque;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,13 +24,8 @@ import org.lumen.jmgo.tv.TvKey;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.Model;
-import org.lumen.projector.audio.JmgoPeq;
-import org.lumen.projector.audio.JmgoPeqTest;
-import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.light.FirstLight;
 import org.lumen.projector.picture.PictureModes;
-import org.lumen.testkit.AppProcess;
-import org.lumen.testkit.FakeAudio;
 import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -41,9 +35,8 @@ import org.robolectric.annotation.Config;
  * is taken in some picture mode, and nobody is told that a change is done when the vendor refused it, forgot it or was gone.
  */
 @RunWith(ParameterizedRobolectricTestRunner.class)
-@Config(sdk = 34, shadows = FakeAudio.class)
+@Config(sdk = 34)
 public final class JmgoLiveMenuTest {
-    private static final AppProcess PROCESS = new AppProcess(JmgoPeq.class, PeqEngine.class);
     private static final int STANDARD = 7, DOLBY_BRIGHT = 5;
 
     private final Application app = RuntimeEnvironment.getApplication();
@@ -80,12 +73,8 @@ public final class JmgoLiveMenuTest {
         Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
         LightTable table = LightTable.parse(Files.readString(model.asset("lumen_jmgo/light.tsv")));
         DlpBrightness light = new DlpBrightness(engine, table, new FirstLight(app), ms -> { }, engine.log::add);
-        JmgoPeqTest.theVendorHasTheEffect();
-        JmgoPeq.install(app);
         store = MenuOnScreen.store(app, new JmgoFeatures(app, engine, light, tv.picture(), thread::add, thread::add, Runnable::run));
     }
-
-    @After public void over() { PROCESS.end(); }
 
     private MenuCheck rows() {
         return new MenuCheck(model.menu, store, new MenuCheck.Projector() {
