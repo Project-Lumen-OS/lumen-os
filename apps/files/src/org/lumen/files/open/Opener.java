@@ -10,8 +10,13 @@ import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.util.Log;
 
+import org.lumen.files.R;
 import org.lumen.files.model.OpenWith;
 import org.lumen.files.net.NetFilesProvider;
+import org.lumen.parental.Door;
+import org.lumen.parental.ParentalClient;
+import org.lumen.parental.ParentalRules;
+import org.lumen.ui.TvFocus;
 
 import java.io.File;
 import java.io.IOException;
@@ -20,16 +25,21 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
  * Where a file opens: videos and music in Lumen Play when it is installed, else in the built-in player; photos in
  * the Lumen viewer; anything else in the app the user picks from Files' own list (the system chooser takes no remote
  * focus). An app picked with "Always" opens its group first. Files hand out read-only content addresses (local and
- * SMB) or the server's own http address (DLNA).
+ * SMB) or the server's own http address (DLNA). Another app starts through the child lock (lumen-parental), as its tile in Lumen Home does; the
+ * player and the viewer are Files itself, which was let in already.
  */
 public final class Opener {
     public static final String LUMEN_PLAY = OpenWith.LUMEN_PLAY;
     private static final String TAG = "LumenFiles";
+    /** Lumen Home answers for the child lock, so the main thread does not wait for it. */
+    static Executor door = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-files-door"));
 
     private Opener() {}
 
@@ -63,7 +73,7 @@ public final class Opener {
     public static boolean play(Activity a, Uri u, String mime, File local) {
         Intent v = new Intent(Intent.ACTION_VIEW).setDataAndType(u, mime)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK).setPackage(LUMEN_PLAY);
-        if (a.getPackageManager().resolveActivity(v, 0) != null && start(a, v)) return true;
+        if (a.getPackageManager().resolveActivity(v, 0) != null && app(a, LUMEN_PLAY, u, v)) return true;
         Intent p = new Intent(a, PlayerActivity.class);
         if (local != null) p.putExtra(PlayerActivity.EXTRA_PATH, local.getAbsolutePath());
         else p.setData(u);
@@ -97,7 +107,28 @@ public final class Opener {
     /** The file in the app the user picked, with a one-off read grant for its content address. */
     public static boolean withApp(Activity a, Uri u, String mime, OpenWith.App app) {
         Intent v = view(u, mime).setClassName(app.pkg, app.cls).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        return start(a, v);
+        return app(a, app.pkg, u, v);
+    }
+
+    /**
+     * Starts {@code i}, the file {@code u} in the app {@code pkg}, once the child lock lets it. False when it cannot be started; while the lock is asked
+     * it is not known yet, and what goes wrong then is said on the screen.
+     */
+    private static boolean app(Activity a, String pkg, Uri u, Intent i) {
+        if (ParentalClient.open(a, pkg)) return start(a, i);
+        // the password screen starts it in the place of Files, and can only hand on what it may read itself
+        try {
+            if ("content".equals(u.getScheme())) a.grantUriPermission(ParentalRules.HOME, u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "the password screen cannot open the file: " + e);
+        }
+        door.execute(() -> {
+            Door answer = ParentalClient.door(a, pkg, new Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Log.i(TAG, "the child lock says " + answer + " to " + pkg);
+            if (answer == Door.UNKNOWN) TvFocus.toast(a, R.string.lumen_try_again, true);
+            else if (answer == Door.OPEN) a.runOnUiThread(() -> start(a, i));
+        });
+        return true;
     }
 
     static boolean start(Activity a, Intent i) {

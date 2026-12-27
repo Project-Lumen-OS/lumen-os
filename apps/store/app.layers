@@ -7,6 +7,8 @@ file      keys/public/lumen-module.x509.pem assets/lumen_store/module.x509.pem
 module    lumen-icons
 module    lumen-ui
 module    lumen-common-strings
+# the child lock, for the app that Open starts (apps/core/lumen-parental)
+module    lumen-parental
 module    lumen-module-api
 module    lumen-json
 # the projector app that opens the menu's places (ProjectorApp)

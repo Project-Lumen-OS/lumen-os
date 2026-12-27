@@ -110,6 +110,12 @@ final class ModulePackage {
         return launch(c, pkg);
     }
 
+    /** {@link #open} leads into an app of its own, as its tile on Lumen Home does, and not to the screen of a row of the menu. */
+    boolean isApp() {
+        ModuleRows.Row r = row();
+        return r == null || r.kind != ModuleRows.Kind.SCREEN;
+    }
+
     private static Intent launch(Context c, String pkg) {
         PackageManager pm = c.getPackageManager();
         Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);

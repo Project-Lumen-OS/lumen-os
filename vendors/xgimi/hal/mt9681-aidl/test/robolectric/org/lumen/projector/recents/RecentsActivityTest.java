@@ -8,6 +8,7 @@ import android.app.ActivityManager;
 import android.app.Application;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.os.Looper;
 import android.provider.Settings;
 
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.projector.R;
 import org.lumen.projector.home.HomeSearch;
+import org.lumen.testkit.FakeLock;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
@@ -76,6 +78,29 @@ public final class RecentsActivityTest {
         under("org.lumen.x50.eyeguard");
         assertThat(assist(RecentsActivity.TYPE_HOME_LONG_PRESS).isFinishing()).isTrue();
         assertThat(assist(0).isFinishing()).isTrue();
+        assertThat(shadowOf(app).getNextStartedActivity()).isNull();
+    }
+
+    /** An app that a parent had opened with the password is no open door for the child. */
+    @Test
+    public void anAppComesBackThroughTheChildLock() throws Exception {
+        String films = "org.example.films";
+        RecentsModel.Card card = new RecentsModel.Card(films, new ComponentName(films, films + ".Main"));
+        FakeLock.install(app, FakeLock.OFF, FakeLock.Says.NOTHING);
+        RecentsActivity a = assist(RecentsActivity.TYPE_HOME_LONG_PRESS);
+        a.onOpen(card);
+        assertThat(a.isFinishing()).isTrue();
+        assertThat(FakeLock.CALLS).isEmpty();
+        FakeLock.install(app, FakeLock.ACTS, FakeLock.Says.ASKED);
+        a = assist(RecentsActivity.TYPE_HOME_LONG_PRESS);
+        a.onOpen(card);
+        assertThat(a.isFinishing()).isFalse();
+        while (!a.isFinishing()) {
+            Thread.sleep(1);
+            shadowOf(Looper.getMainLooper()).idle();
+        }
+        assertThat(FakeLock.CALLS).containsExactly("start " + films);
+        assertThat(FakeLock.then.getComponent().getPackageName()).isEqualTo(films);
         assertThat(shadowOf(app).getNextStartedActivity()).isNull();
     }
 

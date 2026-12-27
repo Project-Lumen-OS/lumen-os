@@ -7,5 +7,7 @@ module    lumen-icons
 module    lumen-ui
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once
 module    lumen-common-strings
+# the child lock, for the app that a file is opened with (apps/core/lumen-parental)
+module    lumen-parental
 top       apps/files
 skip      build/ test/ tools/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store app.layers
