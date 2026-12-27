@@ -62,7 +62,7 @@ final class Mt9681GameRows extends Mt9681Rows {
         /** The user's own original frame first, then the switch, which would drop the tone mapping of HDR10. */
         @Override protected boolean mode(int level, GameHal h) throws Exception {
             final boolean[] ok = {false};
-            if (has(FeatureId.GAME_NATIVE_FPS)) GameFrameRate.look(env.hdmi, picture, env.features);
+            if (env.features.contains(FeatureId.GAME_NATIVE_FPS)) GameFrameRate.look(env.hdmi, picture, env.features);    // has is that of GameRows here
             pro.keepHdrMapping(() -> ok[0] = GameSwitch.set(h, level) && level(h) == level);
             if (ok[0]) host.gameChosen(level);
             return ok[0];
