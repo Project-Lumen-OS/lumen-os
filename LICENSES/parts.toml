@@ -30,7 +30,6 @@ paths = [
 said = ['(?:^|/)res/drawable[^/]*/[^/]+\.xml$', 'Lucide']
 inside = [
     'apps/core/lumen-menu/src/org/lumen/projector/panel/PinRow.java',
-    'apps/core/lumen-menu/src/org/lumen/projector/panel/MenuLabels.java',
     'apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRowFrame.java',
 ]
 

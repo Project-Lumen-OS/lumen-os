@@ -11,9 +11,10 @@ opens a menu that is not there.
 |---|---|
 | `GameMenu` | the way in, the window, the watcher of the game mode |
 | `GameMenu.Io` | what the menu reads and writes on the projector. The projector app has one for every family, `GameMenuIo`: it turns the menu's numbers into the vendor's, and `game/GameWrites` sends them |
-| `GmModel` | the items, what this unit has of them, their values and rules, the presets. With it, plain Java too: `GmFocus` where a key leads, `GmTheme` which picture stands for the device, `GmShift` the lines of the screen shift |
+| `GmItem` | the items: one entry each with its group, its name, its icon, its values and the text over them. A new item is one entry here and its token in `GameProfile.ITEMS` of `lumen-menu` |
+| `GmModel` | what this unit has of the items, the vendor's values and the menu's, what refuses what (`GmRefusal`) and the writes of a preset (`GmPreset`). With it, plain Java too: `GmFocus` where a key leads, `GmTheme` which picture stands for the device, `GmShift` the lines of the screen shift |
 | `GmController` | the state and the keys of an open menu |
-| `GmView` | its drawing, in parts: `GmStatusCard` the device, `GmDock` the tiles and the presets, `GmPopup` the values of a tile, `GmNotes` the question, the notes and the screen shift; `GmPart` is what they share. `GmMotion` says how far each thing has moved, plain Java, `GmTexts` what an item and its values are called, `GmIcons` has the icons |
+| `GmView` | its drawing, in parts: `GmStatusCard` the device, `GmDock` the tiles and the presets, `GmPopup` the values of a tile, `GmNotes` the question, the notes and the screen shift; `GmPart` is what they share. `GmMotion` says how far each thing has moved, plain Java, `GmTexts` what is said of the values of now, `GmIcons` has the icons (`GmSpot`: an item, a preset or a `GmSign`) |
 | `GmOverlays` | the layers over the game: crosshair and frame counter |
 | `Gm3d*` | the turning controller on the GPU. Without it `GmPicture` leaves the still picture in `assets/gamemenu` on the card |
 

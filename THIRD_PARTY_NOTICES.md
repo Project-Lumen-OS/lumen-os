@@ -177,7 +177,7 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
 
 ## Inside own files
 
-- Something of Lucide icons (ISC, LICENSES/ISC-Lucide.txt) is written out in these own files and stays under its licence: `apps/core/lumen-menu/src/org/lumen/projector/panel/PinRow.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/MenuLabels.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRowFrame.java`.
+- Something of Lucide icons (ISC, LICENSES/ISC-Lucide.txt) is written out in these own files and stays under its licence: `apps/core/lumen-menu/src/org/lumen/projector/panel/PinRow.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRowFrame.java`.
 
 ## Not in this repository, shipped with the system image
 

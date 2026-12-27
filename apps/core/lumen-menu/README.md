@@ -17,7 +17,7 @@ drawing. The windows that they stand in and the rows that they are made of are [
       -> MenuController shows the new MenuState on the rows and tiles
 
 After a change a row shows what was read, not what was pressed: a write that the vendor refuses leaves the old value on it. That it took
-the command (`Answer.done`) and that it has the value (`Answer.confirmed`) are two things.
+the command (`Answer.done`) and that it has the value (`Answer.now`) are two things.
 
 What is known of a value is one of four answers, `Known`, from the adapter to the last consumer: read, not read yet (the dots on a row), not
 said by the projector (the dash), not there (no row). No likely value stands for one of the last three. [docs/STATE.md](../../../docs/STATE.md) names
@@ -33,12 +33,12 @@ answers come in the order in which the device was read. A page that reads someth
 
 | question | class |
 |---|---|
-| Which features are there, and what holds for a feature on every model? | `FeatureId`, with its `FeatureKind` and its `Trait`s |
-| What does this model have? | `MenuProfile`, its `menu.json` read strictly: with a mistake in it the menu stays empty |
-| Which page, group and tile has a feature? | `MenuSpec`, made from the profile |
+| Which features are there, and what holds for a feature on every model? | `FeatureId`: one line each, with the kind, the name, the icon, the line under it, the `Trait`s and the list of its options, which `Choices` has with their words |
+| What does this model have? | `MenuProfile`, its `menu.json` read strictly: with a mistake in it the menu stays empty. `GameProfile` is its game menu |
+| Which page, group and tile has a feature? | `MenuSpec`: the tables at its top for every model, and the menu of this one made from them and the profile. `Section` has the name and the icon of a page |
 | Who holds the values? | `FeatureStore`, one per process, `now()` is a `MenuState`. `AppStore` makes it on Android |
 | Who talks to the hardware? | the `ProjectorFeatures` of the family, in `vendors/<maker>/hal/<interface>`. Nothing in this module makes a vendor call |
-| Who keeps a feature that is no vendor call? | a `ValueSource`: `ModuleScreens` (settings of Android and of the shared modules), `CustomPictures`, `InputPictures`, `HomeRows`, and what a part of the app adds with `AppStore.add` |
+| Who keeps a feature that is no vendor call? | a `ValueSource`: `ModuleScreens` (settings of Android and of the shared modules, one line of its table each), `CustomPictures`, `InputPictures`, `HomeRows`, and what a part of the app adds with `AppStore.add` |
 | Who refuses, asks or hides? | the family, with the rules of the stock that are the same everywhere: `PictureSettingsRule`, `SignalRule`, `IrisRule` |
 | What becomes of a change that the user makes? | `MenuChanges`: the refusal or the question before it, the write, and what he is told |
 | Who builds the pages? | `MenuPages` from the `MenuSpec`, `OwnPages` for those with rows of their own (inputs, HDMI, Bluetooth, sound output, sleep timer) |
@@ -82,11 +82,12 @@ still find it.
 
 ## A new row
 
-1. An id in `FeatureId` with its kind, its page in `MenuSpec`, its label in `MenuLabels`, its text in all 18 languages under `res`.
+1. One line in `FeatureId`: the id, the kind, the name, its icon as a tile, and for a choice its list in `Choices` (an option and its words). Its place in the
+   tables of `MenuSpec`. Its texts in all 18 languages under `res`. The rows, the tiles, the editor, the voice and Lumen Core take everything from there.
 2. `off` in `devices/_menu/base.menu.json` says why a projector does not have it, and `features` in the menu of each family that has it takes it back ([the menu](../../../devices/README.md#the-menu)). `./gradlew :image-plan:modelRules` names a
    model about which nothing is said.
 3. Each adapter whose models have it reads it into the `MenuState` and writes it in `set`. [vendors/xgimi/hal](../../../vendors/xgimi/hal/README.md#a-new-call-to-the-vendor) has the way of a new vendor call. A feature that is the same without
-   one everywhere goes into a `ValueSource`.
+   one everywhere goes into a `ValueSource`: a setting of Android or of the app is one line in `ModuleScreens`.
 4. `./gradlew :lumen-menu:check` writes each menu that has changed as text. Compare, and copy what you meant: `cp -R build/gradle/lumen-menu/recorded/. apps/core/lumen-menu/test/snapshots/`.
 5. The checks of the adapters. `LiveMenu` presses every option of every model over a made-up vendor. `dead rows and options` names what is not answered: the adapter, or the vendor of the test, which has to keep the new value
    (`keepsAll` in `HidlFamily`, `VendorDoors` of the MT9681).
