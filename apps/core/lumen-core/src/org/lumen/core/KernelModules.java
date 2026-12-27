@@ -47,7 +47,9 @@ import org.lumen.moduleapi.CoreProtocol;
  * two boots until Core is updated. Core loads a module's kernel modules again after every boot while the module wants
  * them ({@link #bootLoad}: after the boot completed, "mode auto"), sets its parameters again, and unloads them when the
  * module asks or is removed ({@link #removed}); a module's process dying changes nothing (the kernel module is not the
- * app). Plain Java; the Android side is {@link Unit}.
+ * app). What a package has in the kernel is noted before the loader is asked and until the loader has said that it is out: a refused or
+ * unanswered unload of what nobody wants any more is asked again ({@link Debt}), also by the next Core ({@link #bootLoad}).
+ * Plain Java; the Android side is {@link Unit}.
  */
 public final class KernelModules implements CoreCalls.Capability {
     /** The Android side: files, the module package, the root loader. */
@@ -95,7 +97,8 @@ public final class KernelModules implements CoreCalls.Capability {
         /** Core's own small store for the wishes of the modules (kept over reboots). */
         String get(String key);
 
-        void put(String key, String value);
+        /** True when it is on the disk. */
+        boolean put(String key, String value);
 
         void remove(String key);
 
@@ -105,7 +108,10 @@ public final class KernelModules implements CoreCalls.Capability {
     public static final String HUB_NAME = "lumen_port", HUB_NAMESPACE = "LUMEN_PORT", HUB_SYMBOL_PREFIX = "lumen_port_";
     /** States in KEY_STATES. */
     public static final String LOADED = "loaded", OFF = "off", FAILED = "failed", BLOCKED = "blocked";
-    /** HAS: the kernel modules that a package has in the kernel, in the order of their load. Its own rows are gone when it is removed. */
+    /**
+     * HAS: the kernel modules that a package has or may have in the kernel, in the order of their load. Its own rows are gone when it is
+     * removed, so this is the only word of them.
+     */
     static final String WANT = "want.", PARAM = "param.", HAS = "has.";
     static final Pattern VALUE = Pattern.compile("[A-Za-z0-9_.,:-]{0,64}");
     /** The loader's longest transaction (a few insmods, a 1 s settle, the copies staged), how often Core looks for the answer
@@ -125,9 +131,20 @@ public final class KernelModules implements CoreCalls.Capability {
     private boolean told;
     /** volatile: read without the monitor ({@link #last}) while a transaction holds it */
     private volatile String last = "";
+    /** The packages whose build of now has nothing for this kernel: they want kernel modules, but not those that are in. */
+    private final Set<String> outdated = new LinkedHashSet<>();
+    /** Kernel modules that nobody wants any more are still in ({@link #owed}). */
+    private final Debt debt;
 
+    /** What the loader refuses is not asked again (the host tests). */
     public KernelModules(Unit unit) {
+        this(unit, Debt.ONCE);
+    }
+
+    /** {@code worker}: where an unload is asked again, a thread that may wait for the loader. */
+    public KernelModules(Unit unit, Debt.Worker worker) {
         this.unit = unit;
+        debt = new Debt(worker, this::again);
     }
 
     @Override public String[] verbs() {
@@ -287,6 +304,12 @@ public final class KernelModules implements CoreCalls.Capability {
                 if (v != null && VALUE.matcher(v).matches()) lines.add("param " + row.name + " " + key + " " + v);
             }
         }
+        List<String> names = new ArrayList<>(), old = has(pkg);
+        for (KmodRows.Row row : rows) names.add(row.name);
+        old.removeAll(names);                           // of the build before this one, which had more of them
+        List<String> all = new ArrayList<>(old);
+        all.addAll(names);
+        if (!unit.put(HAS + pkg, String.join(" ", all))) return refusal(pkg, CoreProtocol.KMOD_LOADER);      // before one is in: Core may die in between
         Map<String, Object> r = ask(CoreProtocol.KMOD_LOAD, e.profile.name, auto ? "auto" : "user", lines, files);
         boolean ok = !r.containsKey(CoreProtocol.KEY_REFUSED);
         for (KmodRows.Row row : rows) {
@@ -295,16 +318,51 @@ public final class KernelModules implements CoreCalls.Capability {
         }
         if (ok) {
             unit.put(WANT + pkg, "1");
-            List<String> names = new ArrayList<>();
-            for (KmodRows.Row row : rows) names.add(row.name);
-            List<String> old = has(pkg);
-            old.removeAll(names);                       // of the build before this one, which had more of them
-            unit.put(HAS + pkg, String.join(" ", names));
+            outdated.remove(pkg);
             List<String> left = out(old);
             if (!left.isEmpty()) ask(CoreProtocol.KMOD_UNLOAD, e.profile.name, "auto", left, Collections.emptyMap());
         }
+        note(pkg, all);
+        if (owed(pkg)) debt.owe(Debt.FIRST_MS);         // no answer: they may be in, and the module has heard that they are not
         r.putAll(info(pkg));
         return r;
+    }
+
+    /** The loader has answered: {@code pkg} has those of {@code names} that are in. Without an answer all of them may be, and stay noted. */
+    private void note(String pkg, List<String> names) {
+        if (!told) return;
+        List<String> in = new ArrayList<>(names);
+        in.retainAll(loaded.keySet());
+        if (in.isEmpty()) unit.remove(HAS + pkg);
+        else unit.put(HAS + pkg, String.join(" ", in));
+    }
+
+    /** {@code pkg} has kernel modules in, or may have, that nobody wants: it is gone or switched off, or its build of now has none for this kernel. */
+    private boolean owed(String pkg) {
+        return !has(pkg).isEmpty() && (outdated.contains(pkg) || !"1".equals(unit.get(WANT + pkg)) || !unit.installed(pkg));
+    }
+
+    /** The packages of {@link #owed}. */
+    private List<String> owed() {
+        List<String> out = new ArrayList<>();
+        for (String k : unit.keys(HAS)) if (owed(k.substring(HAS.length()))) out.add(k.substring(HAS.length()));
+        return out;
+    }
+
+    /**
+     * The time of the next try has come. Each one starts the root loader, so the tries end when their pause has grown to the longest: the
+     * next start of Core asks once more, and a restart of the projector leaves none in.
+     */
+    private synchronized void again(long next) {
+        for (String pkg : owed()) {
+            try {
+                out(pkg);
+            } catch (Exception x) {
+                last = pkg + ": unload again " + x;
+            }
+        }
+        if (owed().isEmpty() || next >= Debt.MAX_MS) debt.paid();
+        else debt.owe(next);
     }
 
     private List<String> has(String pkg) {
@@ -367,10 +425,20 @@ public final class KernelModules implements CoreCalls.Capability {
 
     /** The package's kernel modules out (newest first), the hub too when no other loaded module needs it. */
     synchronized Map<String, Object> unload(String pkg, boolean forget) throws Exception {
-        Env e = env();
         if (forget) unit.remove(WANT + pkg);
-        if (e.profile == null) return refusal(pkg, e.reason);
+        Map<String, Object> r = out(pkg);
+        if (owed(pkg)) debt.owe(Debt.FIRST_MS);
+        return r;
+    }
+
+    private Map<String, Object> out(String pkg) throws Exception {
+        Env e = env();
+        if (e.profile == null) {
+            if (owed(pkg)) unit.remove(HAS + pkg);     // a note from another system: this kernel takes none
+            return refusal(pkg, e.reason);
+        }
         refresh(e.profile.name);
+        if (!told) return refusal(pkg, CoreProtocol.KMOD_LOADER);      // nobody knows what is in, so nothing counts as out
         List<String> mine = has(pkg);                  // the package may be gone, and its rows with it
         for (KmodRows.Row row : rowsOf(pkg, e.profile.name)) if (!mine.contains(row.name)) mine.add(row.name);
         List<String> lines = out(mine);
@@ -379,7 +447,7 @@ public final class KernelModules implements CoreCalls.Capability {
         if (loaded.containsKey(HUB_NAME) && !others) lines.add("unload " + HUB_NAME);
         Map<String, Object> r = lines.isEmpty() ? new LinkedHashMap<>()
                 : ask(CoreProtocol.KMOD_UNLOAD, e.profile.name, "user", lines, Collections.emptyMap());
-        if (!r.containsKey(CoreProtocol.KEY_REFUSED)) unit.remove(HAS + pkg);
+        note(pkg, mine);
         r.putAll(info(pkg));
         return r;
     }
@@ -423,14 +491,18 @@ public final class KernelModules implements CoreCalls.Capability {
         return r;
     }
 
-    /** The package was removed (not replaced): its kernel modules out, its wishes and parameters forgotten. */
+    /** The package was removed (not replaced): its kernel modules out, its wishes and parameters forgotten. What is still in stays noted. */
     public synchronized void removed(String pkg) {
         try {
             unload(pkg, true);
         } catch (Exception x) {
             last = pkg + ": unload after removal " + x;
         }
-        unit.remove(HAS + pkg);
+        forget(pkg);
+    }
+
+    private void forget(String pkg) {
+        unit.remove(WANT + pkg);
         for (String k : unit.keys(PARAM + pkg + ".")) unit.remove(k);
     }
 
@@ -445,17 +517,18 @@ public final class KernelModules implements CoreCalls.Capability {
         Collections.sort(pkgs, (a, b) -> Integer.compare(unit.installOrder(a), unit.installOrder(b)));
         for (String pkg : pkgs) {
             if (!unit.installed(pkg)) {                       // removed while no Core was there to hear it
-                removed(pkg);
+                forget(pkg);
                 continue;
             }
             if (!unit.trusted(pkg)) continue;
             try {
-                Map<String, Object> r = load(pkg, true);
+                Map<String, Object> r = bring(pkg);
                 done.add(pkg + " " + (r.containsKey(CoreProtocol.KEY_REFUSED) ? "refused " + r.get(CoreProtocol.KEY_REASON) : "ok"));
             } catch (Exception x) {
                 done.add(pkg + " failed " + x);
             }
         }
+        if (!owed().isEmpty()) again(Debt.FIRST_MS);          // theirs, and what the Core before this one did not get out
         return done;
     }
 
@@ -463,12 +536,20 @@ public final class KernelModules implements CoreCalls.Capability {
     public synchronized void updated(String pkg) {
         if (!"1".equals(unit.get(WANT + pkg))) return;
         try {
-            Map<String, Object> r = load(pkg, true);
-            // the new build has nothing for this kernel: what the one before it has loaded belongs to nobody
-            if (CoreProtocol.KMOD_NO_BUILD.equals(r.get(CoreProtocol.KEY_REASON))) unload(pkg, false);
+            bring(pkg);
         } catch (Exception x) {
             last = pkg + ": load after update " + x;
         }
+    }
+
+    /** The build of now in. When it has nothing for this kernel, what the one before it has loaded belongs to nobody. */
+    private Map<String, Object> bring(String pkg) throws Exception {
+        Map<String, Object> r = load(pkg, true);
+        if (CoreProtocol.KMOD_NO_BUILD.equals(r.get(CoreProtocol.KEY_REASON)) && !has(pkg).isEmpty()) {
+            outdated.add(pkg);
+            unload(pkg, false);
+        }
+        return r;
     }
 
     // ---- the root loader

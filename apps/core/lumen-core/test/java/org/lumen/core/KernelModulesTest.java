@@ -44,6 +44,12 @@ class KernelModulesTest {
         final List<String> blocked = new ArrayList<>();
         /** the next load answers this status ("failed oops") with a failed line for its last module */
         String failNext;
+        /** every unload answers "refused busy" and takes nothing out */
+        boolean unloadRefused;
+        /** nothing is kept any more */
+        boolean diskFull;
+        /** what Core had noted as loaded for {@link #PKG} when each request came */
+        final List<String> noted = new ArrayList<>();
         long core = 100;
         /** set: ask counts {@code askInside} down and waits for {@code askRelease} */
         volatile java.util.concurrent.CountDownLatch askInside, askRelease;
@@ -60,7 +66,12 @@ class KernelModulesTest {
         @Override public int installOrder(String pkg) { return order.getOrDefault(pkg, 0); }
         @Override public long coreVersion() { return core; }
         @Override public String get(String key) { return store.get(key); }
-        @Override public void put(String key, String value) { store.put(key, value); }
+
+        @Override public boolean put(String key, String value) {
+            if (!diskFull) store.put(key, value);
+            return !diskFull;
+        }
+
         @Override public void remove(String key) { store.remove(key); }
 
         @Override public List<String> keys(String prefix) {
@@ -79,6 +90,7 @@ class KernelModulesTest {
                     throw new IllegalStateException(e);
                 }
             }
+            noted.add(store.get("has." + PKG));
             reqs.add(req);
             requests.add(request.replace(req, "REQ"));
             if (!answer) return null;
@@ -102,6 +114,8 @@ class KernelModulesTest {
                 failNext = null;
             } else if ("load".equals(verb) && status.equals("ok")) {
                 for (String[] w : kos) loaded.put(w[1], w[2]);
+            } else if ("unload".equals(verb) && unloadRefused) {
+                status = "refused busy";
             } else if ("unload".equals(verb)) {
                 for (String l : request.split("\n")) if (l.startsWith("unload ")) loaded.remove(l.substring(7));
             }
@@ -781,13 +795,97 @@ class KernelModulesTest {
         assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode auto\n");      // only the state asked
     }
 
-    /** The loader does not answer when the package goes. A module of the same name that is installed later has nothing in the kernel. */
-    @Test void removalForgetsTheModuleAlsoWithoutAnAnswer() throws Exception {
-        call("load", MODULE);
-        assertThat(unit.store).containsKey("has." + PKG);
+    final DvBlackCapTest.Later later = new DvBlackCapTest.Later();
+
+    /** The package goes as Android tells it: its files are gone too. */
+    private void removed(KernelModules c) {
         unit.rows.remove(PKG);
+        unit.gone.add(PKG);
+        c.removed(PKG);
+    }
+
+    private Object load(KernelModules c) throws Exception { return reason(c.call("load", new LinkedHashMap<>(), MODULE)); }
+
+    /** The loader does not answer when the package goes: its wishes are forgotten, and what may still be in the kernel is not. */
+    @Test void aRemovalWithoutAnAnswerIsAskedAgain() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        unit.store.put("param." + PKG + ".lumen_test.mode", "200");
+        load(c);
         unit.answer = false;
-        cap.removed(PKG);
+        removed(c);
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test");
+        assertThat(unit.loaded).containsKey("lumen_test");
+        assertThat(later.pass(6_000)).containsExactly(5L);
+        unit.answer = true;
+        assertThat(later.pass(100_000)).containsExactly(15L);
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).isEmpty();
+        assertThat(later.jobs).isEmpty();
+    }
+
+    /** A loader that refuses for good is not started for ever. The next Core asks once more. */
+    @Test void aRefusedUnloadIsAskedAgainForFiveMinutesAndByTheNextCore() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        load(c);
+        unit.unloadRefused = true;
+        assertThat(reason(c.call("unload", new LinkedHashMap<>(), MODULE))).isEqualTo("busy");
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test");
+        assertThat(later.pass(1_000_000)).containsExactly(5L, 15L, 35L, 75L, 155L, 315L).inOrder();
+        assertThat(later.jobs).isEmpty();
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test");
+        unit.unloadRefused = false;
+        assertThat(new KernelModules(unit).bootLoad()).isEmpty();
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).isEmpty();
+    }
+
+    /** The user puts the module back before the next try: what it has loaded now is its own. */
+    @Test void aModuleThatIsBackKeepsWhatItLoads() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        load(c);
+        unit.unloadRefused = true;
+        String rows = unit.rows.get(PKG);
+        removed(c);
+        unit.unloadRefused = false;
+        unit.rows.put(PKG, rows);
+        unit.gone.clear();
+        assertThat(load(c)).isEqualTo("ok");
+        int asked = unit.requests.size();
+        later.pass(1_000_000);
+        assertThat(unit.loaded).containsKey("lumen_test");
+        assertThat(unit.requests).hasSize(asked);
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test", "want." + PKG, "1");
+    }
+
+    /** Core may die while the loader works, and then only this note tells what is in. */
+    @Test void whatIsLoadedIsNotedBefore() throws Exception {
+        call("load", MODULE);
+        assertThat(unit.noted).containsExactly("lumen_test");
+        call("unload", MODULE);
+        assertThat(unit.noted).containsExactly("lumen_test", "lumen_test");
+        assertThat(unit.store).isEmpty();
+        unit.diskFull = true;
+        unit.requests.clear();
+        assertThat(reason(call("load", MODULE))).isEqualTo("loader");
+        assertThat(unit.requests).isEmpty();
+    }
+
+    @Test void aLoadThatTheLoaderRefusesLeavesNoNote() throws Exception {
+        unit.failNext = "failed oops";
+        call("load", MODULE);
+        assertThat(unit.store).isEmpty();
+    }
+
+    /** The module has heard that nothing is loaded, and the loader did it all the same. */
+    @Test void aLoadWithoutAnAnswerIsTakenBack() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        unit.answer = false;
+        assertThat(load(c)).isEqualTo("loader");
+        unit.loaded.put("lumen_port", hubSha);
+        unit.loaded.put("lumen_test", KernelModules.sha256(client));
+        unit.answer = true;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        assertThat(unit.loaded).isEmpty();
         assertThat(unit.store).isEmpty();
     }
 
@@ -821,6 +919,33 @@ class KernelModulesTest {
         cap.updated(PKG);
         assertThat(unit.loaded).isEmpty();
         assertThat(unit.store).containsExactly("want." + PKG, "1");      // the wish stays for the build after that
+    }
+
+    @Test void theOldOneOfSuchAnUpdateIsAskedAgainToo() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        load(c);
+        unit.rows.put(PKG, "");
+        unit.unloadRefused = true;
+        c.updated(PKG);
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test", "want." + PKG, "1");
+        unit.unloadRefused = false;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).containsExactly("want." + PKG, "1");
+    }
+
+    /** The build before had one more, and it does not go: it stays noted, and goes with the next load. */
+    @Test void whatTheNewBuildNoLongerHasStaysNotedUntilItIsOut() throws Exception {
+        call("load", MODULE);
+        unit.store.put("has." + PKG, "lumen_old lumen_test");
+        unit.loaded.put("lumen_old", "0");
+        unit.unloadRefused = true;
+        assertThat(reason(call("load", MODULE))).isEqualTo("ok");
+        assertThat(unit.store).containsEntry("has." + PKG, "lumen_old lumen_test");
+        unit.unloadRefused = false;
+        call("load", MODULE);
+        assertThat(unit.store).containsEntry("has." + PKG, "lumen_test");
+        assertThat(unit.loaded).doesNotContainKey("lumen_old");
     }
 
     @Test void afterTheBootTheWantedModulesLoadAutomaticallyInInstallOrder() throws Exception {

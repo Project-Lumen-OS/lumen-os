@@ -8,6 +8,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
@@ -51,7 +53,8 @@ final class KernelModulesCaps {
 
     static synchronized void install(Context app) {
         if (sCap != null) return;
-        KernelModules cap = new KernelModules(new AndroidUnit(app));
+        Handler main = new Handler(Looper.getMainLooper());                 // only its clock: the job itself has a thread of its own
+        KernelModules cap = new KernelModules(new AndroidUnit(app), (job, afterMs) -> main.postDelayed(() -> background(job), afterMs));
         sCap = cap;
         CoreHolder.capability(CoreProtocol.CAP_KMOD, cap);
         IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_REMOVED);
@@ -236,9 +239,7 @@ final class KernelModulesCaps {
             return prefs.getString(key, null);
         }
 
-        @Override public void put(String key, String value) {
-            prefs.edit().putString(key, value).commit();
-        }
+        @Override public boolean put(String key, String value) { return prefs.edit().putString(key, value).commit(); }
 
         @Override public void remove(String key) {
             prefs.edit().remove(key).commit();
