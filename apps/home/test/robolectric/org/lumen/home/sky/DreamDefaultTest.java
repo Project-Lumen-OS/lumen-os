@@ -10,6 +10,8 @@ import java.util.function.Predicate;
 
 import org.junit.Test;
 
+import org.lumen.system.ScreensaverShow;
+
 /**
  * The screensaver one-shot (sky/DreamDefault): which Settings.Secure values get the Gallery (the
  * default) and which stay (an installed dream the user may have picked is never replaced; the
@@ -61,7 +63,7 @@ public final class DreamDefaultTest {
         assertWithMessage("active deskclock default -> gallery")
                 .that(DreamDefault.newActive("com.google.android.deskclock/com.android.deskclock.Screensaver", all)).isTrue();
 
-        assertWithMessage("normalize short class").that(DreamDefault.normalize("a.b/.C")).isEqualTo("a.b/a.b.C");
+        assertWithMessage("normalize short class").that(ScreensaverShow.normalize("a.b/.C")).isEqualTo("a.b/a.b.C");
 
         // the Gallery is what DreamManager starts: the first entry, else the default while the list names nothing
         assertWithMessage("active list = the Gallery: running").that(DreamDefault.galleryActive(GALLERY, null)).isTrue();
@@ -72,8 +74,8 @@ public final class DreamDefaultTest {
                 .that(DreamDefault.galleryActive("  ", "org.lumen.home/.photos.GalleryDreamService")).isTrue();
         assertWithMessage("empty list, another default: not the Gallery").that(DreamDefault.galleryActive(null, COLORS)).isFalse();
         assertWithMessage("nothing at all: not the Gallery").that(DreamDefault.galleryActive(null, null)).isFalse();
-        assertWithMessage("normalize trims").that(DreamDefault.normalize(" a.b/x.Y ")).isEqualTo("a.b/x.Y");
-        assertWithMessage("normalize no package").that(DreamDefault.normalize("/x.Y")).isNull();
-        assertWithMessage("normalize no class").that(DreamDefault.normalize("a.b/")).isNull();
+        assertWithMessage("normalize trims").that(ScreensaverShow.normalize(" a.b/x.Y ")).isEqualTo("a.b/x.Y");
+        assertWithMessage("normalize no package").that(ScreensaverShow.normalize("/x.Y")).isNull();
+        assertWithMessage("normalize no class").that(ScreensaverShow.normalize("a.b/")).isNull();
     }
 }

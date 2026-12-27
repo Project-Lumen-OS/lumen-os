@@ -401,15 +401,18 @@ public class TileView extends FrameLayout {
                     c.drawText(mTagText.toString(), x + px, bottom - py - Theme.pxf(5), t);
                 }
             }
-            if (kind == BANNER) {
-                Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
-                line.setStyle(Paint.Style.STROKE);
-                line.setStrokeWidth(Math.max(1f, Theme.pxf(1)));
-                line.setColor(Theme.P.bannerLine);
-                float r = Theme.pxf(mRadius), i = line.getStrokeWidth() / 2;
-                mRr.set(i, i, w - i, h - i);
-                c.drawRoundRect(mRr, r, r, line);
-            }
+            if (kind == BANNER) hairline(c, w, h);
+        }
+
+        /** The thin line round a tile whose picture may be as dark as the page. */
+        private void hairline(Canvas c, float w, float h) {
+            Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+            line.setStyle(Paint.Style.STROKE);
+            line.setStrokeWidth(Math.max(1f, Theme.pxf(1)));
+            line.setColor(Theme.P.bannerLine);
+            float r = Theme.pxf(mRadius), i = line.getStrokeWidth() / 2;
+            mRr.set(i, i, w - i, h - i);
+            c.drawRoundRect(mRr, r, r, line);
         }
 
         /** The app's icon in the top left corner (a Continue card, a search result: where it comes from). */
@@ -537,15 +540,7 @@ public class TileView extends FrameLayout {
             float block = Theme.pxf(two ? 28 + 4 + 24 : 28), top = (h - block) / 2f;
             Ink.fitLine(c, mTitle, x, top + Theme.pxf(21), maxW, t);
             if (two) Ink.fitLine(c, mSub, x, top + Theme.pxf(28 + 4 + 18), maxW, sub);
-            if (Theme.dark()) {
-                Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
-                line.setStyle(Paint.Style.STROKE);
-                line.setStrokeWidth(Math.max(1f, Theme.pxf(1)));
-                line.setColor(Theme.P.bannerLine);
-                float r = Theme.pxf(mRadius), i = line.getStrokeWidth() / 2;
-                mRr.set(i, i, w - i, h - i);
-                c.drawRoundRect(mRr, r, r, line);
-            }
+            if (Theme.dark()) hairline(c, w, h);
         }
     }
 }

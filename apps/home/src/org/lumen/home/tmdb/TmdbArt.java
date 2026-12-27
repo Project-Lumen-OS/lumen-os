@@ -11,9 +11,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.lumen.home.App;
 import org.lumen.home.data.Card;
+import org.lumen.system.WholeFile;
 
 import java.io.File;
-import java.io.FileOutputStream;
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -46,7 +47,12 @@ public final class TmdbArt {
     private final App mApp;
     private final String mKey;
     private final File mFile;
-    private final HashMap<String, String[]> mCache = new HashMap<>(); // key -> {path or "", time}
+    /** What TMDB has for a title since {@code at}; the path is empty for nothing. */
+    private record Found(String path, long at) {
+        boolean fresh(long now) { return now - at < (path.isEmpty() ? MISS_MS : HIT_MS); }
+    }
+
+    private final Map<String, Found> mCache = new HashMap<>();
     private final HashMap<String, Long> mFailed = new HashMap<>();       // key -> elapsedRealtime
     private final HashSet<String> mPending = new HashSet<>();
     private Handler mWorker;
@@ -97,17 +103,13 @@ public final class TmdbArt {
         for (Card k : cards) {
             if (!wants(k)) continue;
             String key = cacheKey(k);
-            String[] e;
+            Found e;
             synchronized (this) {
                 e = mCache.get(key);
             }
-            if (e != null) {
-                long age = now - Long.parseLong(e[1]);
-                if (!e[0].isEmpty() && age < HIT_MS) {
-                    use(k, e[0]);
-                    continue;
-                }
-                if (e[0].isEmpty() && age < MISS_MS) continue;
+            if (e != null && e.fresh(now)) {
+                if (!e.path.isEmpty()) use(k, e.path);
+                continue;
             }
             queue(key, k.title, k.episodic);
         }
@@ -157,7 +159,7 @@ public final class TmdbArt {
                 mFailed.put(key, SystemClock.elapsedRealtime());
                 return;
             }
-            mCache.put(key, new String[]{path, Long.toString(System.currentTimeMillis())});
+            mCache.put(key, new Found(path, System.currentTimeMillis()));
             save();
         }
         if (!path.isEmpty()) mApp.homeChanged();
@@ -204,9 +206,9 @@ public final class TmdbArt {
             if (!mFile.exists()) return;
             for (String line : new String(Files.readAllBytes(mFile.toPath()), StandardCharsets.UTF_8).split("\n")) {
                 String[] p = line.split("\t", -1);
-                if (p.length != 3 || !p[2].matches("\\d+")) continue;
+                if (p.length != 3 || !p[2].matches("\\d{1,18}")) continue;
                 if (!p[1].isEmpty() && !p[1].matches("/[A-Za-z0-9_.-]+")) continue;
-                mCache.put(p[0], new String[]{p[1], p[2]});
+                mCache.put(p[0], new Found(p[1], Long.parseLong(p[2])));
             }
         } catch (Throwable t) {
             Log.w(App.TAG, "tmdb cache: " + t);
@@ -217,19 +219,15 @@ public final class TmdbArt {
         long now = System.currentTimeMillis();
         StringBuilder sb = new StringBuilder();
         int n = 0;
-        for (Map.Entry<String, String[]> e : mCache.entrySet()) {
-            String[] v = e.getValue();
-            long age = now - Long.parseLong(v[1]);
-            if (age > (v[0].isEmpty() ? MISS_MS : HIT_MS) || ++n > MAX_ENTRIES) continue;
-            sb.append(e.getKey().replace('\t', ' ').replace('\n', ' ')).append('\t').append(v[0]).append('\t').append(v[1]).append('\n');
+        for (Map.Entry<String, Found> e : mCache.entrySet()) {
+            Found f = e.getValue();
+            if (!f.fresh(now) || ++n > MAX_ENTRIES) continue;
+            sb.append(e.getKey().replace('\t', ' ').replace('\n', ' ')).append('\t').append(f.path).append('\t').append(f.at).append('\n');
         }
-        File tmp = new File(mFile.getPath() + ".tmp");
-        try (FileOutputStream o = new FileOutputStream(tmp)) {
-            o.write(sb.toString().getBytes(StandardCharsets.UTF_8));
-        } catch (Throwable t) {
-            Log.w(App.TAG, "tmdb cache save: " + t);
-            return;
+        try {
+            WholeFile.write(mFile, sb.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            Log.w(App.TAG, "tmdb cache save: " + e);
         }
-        if (!tmp.renameTo(mFile)) tmp.delete();
     }
 }

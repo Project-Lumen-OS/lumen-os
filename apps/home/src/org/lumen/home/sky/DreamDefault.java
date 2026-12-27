@@ -16,6 +16,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import org.lumen.system.ScreensaverShow;
+
 /**
  * The Gallery (random photos: landscapes from the internet, the saved Photos and a plugged-in USB stick, nothing to
  * choose) as the screensaver default, once per data partition (marker v2; v1 made the living sky the
@@ -109,7 +111,7 @@ public final class DreamDefault {
     /** True if every entry of the comma-separated list is a known Android default or not an installed dream. */
     private static boolean replaceable(String list, Predicate<String> installedDream) {
         for (String e : list.split(",")) {
-            String n = normalize(e);
+            String n = ScreensaverShow.normalize(e);
             if (n == null || ANDROID_DEFAULTS.contains(n)) continue; // unreadable: no usable dream either
             if (installedDream.test(n)) return false;
         }
@@ -123,19 +125,8 @@ public final class DreamDefault {
      * (GalleryJob) must run then too.
      */
     public static boolean galleryActive(String components, String defaultComponent) {
-        String first = components == null ? null : normalize(components.split(",")[0]);
-        return GALLERY.equals(first != null ? first : normalize(defaultComponent));
-    }
-
-    /** "pkg/cls" as ComponentName.unflattenFromString reads it ("pkg/.Cls" = "pkg/pkg.Cls"); null if none. */
-    static String normalize(String flat) {
-        if (flat == null) return null;
-        String s = flat.trim();
-        int i = s.indexOf('/');
-        if (i <= 0 || i == s.length() - 1) return null;
-        String pkg = s.substring(0, i), cls = s.substring(i + 1);
-        if (cls.startsWith(".")) cls = pkg + cls;
-        return pkg + "/" + cls;
+        String first = components == null ? null : ScreensaverShow.normalize(components.split(",")[0]);
+        return GALLERY.equals(first != null ? first : ScreensaverShow.normalize(defaultComponent));
     }
 
     /** An enabled service that the system may bind as a dream (DreamManagerService validates the same). */
