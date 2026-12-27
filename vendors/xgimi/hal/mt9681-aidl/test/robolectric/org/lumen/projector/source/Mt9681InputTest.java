@@ -105,6 +105,25 @@ public final class Mt9681InputTest extends Mt9681Evening {
         assertThat(sentOf("setScreenOnOffWithAction")).containsExactly(on);
     }
 
+    /** The app dies in the middle of a switch: the next one lights the screen, once, and an ordinary start sends nothing. */
+    @Test public void aScreenThatADeadAppHasLeftDarkComesBack() {
+        projector("g0111");
+        blanks(true);
+        shows(2);
+        FakeVendor.asked();
+        blanks(false);                                                  // the new process has not read the rule yet
+        Mt9681SwitchBlank.onStart(app);
+        settle();
+        pass(1_000);
+        assertThat(sentOf("setScreenOnOffWithAction")).contains("setScreenOnOffWithAction " + SHOWN + "," + SwitchBlank.ACTION_SWITCH_SOURCE);
+        pass(SwitchBlank.NO_SIGNAL_ON_MS);
+        FakeVendor.asked();
+        Mt9681SwitchBlank.onStart(app);
+        settle();
+        pass(1_000);
+        assertThat(sentOf("setScreenOnOffWithAction")).isEmpty();
+    }
+
     /** The vendor switches its sound in two steps, and then says where it goes. */
     @Test public void theSoundGoesThroughTheSwitchToItsPath() {
         on("h0063");

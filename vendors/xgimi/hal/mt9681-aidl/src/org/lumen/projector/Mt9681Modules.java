@@ -189,6 +189,7 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("Mt9681Game", () -> Mt9681Game.install(app)));
         s.add(ModuleStep.of("menu values", () -> VendorEvents.whenConnected(loaded -> ProjectorMenu.moved())));     // an open page has those of the vendor before
         s.add(ModuleStep.of("TvEvents", Mt9681Modules::tvEvents));
+        s.add(ModuleStep.of("Mt9681SwitchBlank", () -> Mt9681SwitchBlank.onStart(app)));
         // the picture values of every input (an option)
         s.add(ModuleStep.of("ProjectorMenu.installInputs", () -> ProjectorMenu.installInputs(app)));
         // the held gear in the game mode on HDMI. Its watcher looks every 3 s and asks the vendor and CEC only while an HDMI
