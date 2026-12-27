@@ -652,7 +652,6 @@ for = "x50 titan rs30 mira aura dangbei"
 from = "eye-first-start-1227.md"
 en = "A first start of Lumen OS switches the eye protection on if it was off in the projector, and says so. You can turn it off in the quick menu. An update leaves your choice as it is."
 ru = "При первом запуске Lumen OS включает защиту глаз, если она была выключена в проекторе, и сообщает об этом. Выключить её можно в быстром меню. Обновление ваш выбор не меняет."
-short = ["Eye protection on at first start.", "Защита глаз с первого запуска."]
 
 [[note]]
 id = "dangbei-fit"
