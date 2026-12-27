@@ -153,8 +153,8 @@ class KmodTest {
             }
             val (lines, ok) = HubGate.record(t, "xgimi", p, stocks, null, "${(said["build"] as Map<*, *>)["commit"]}")
             assertWithMessage(lines.joinToString("\n")).that(ok).isTrue()
-            // the stock module of a build has the version of its own kernel in front
-            fun plain(text: String) = text.replace(Regex("\"vermagic\": \"[^\"]*\""), "")
+            // what the real stock module says about itself: the version of its own kernel in front, and no cleanup_module
+            fun plain(text: String) = text.replace(Regex("\"vermagic\": \"[^\"]*\"|\"init_exit\": \\{[^}]*\\}"), "")
             assertThat(plain(record.readText())).isEqualTo(plain(before))
         }
         t.deleteRecursively()
