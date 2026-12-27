@@ -3,7 +3,7 @@ package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
-import org.lumen.projector.source.HdmiHal;
+import org.lumen.projector.hal.HdmiGmpf;
 import org.lumen.projector.source.HdmiRules;
 import org.lumen.projector.source.HdmiSequences;
 
@@ -11,7 +11,7 @@ import static org.lumen.projector.panel.MenuTokens.*;
 
 /** eARC, and the rows of the HDMI input on the window: range, HDMI mode and aspect ratio, which the vendor keeps for that input, so they are read and written only there. */
 final class Mt9681HdmiRows extends Mt9681Rows {
-    private final HdmiHal hdmi;
+    private final HdmiGmpf hdmi;
     /** The last read found an HDMI input on the window (TV 4). */
     private boolean onHdmi;
 
@@ -32,9 +32,9 @@ final class Mt9681HdmiRows extends Mt9681Rows {
                     return hdmi.hdmiRange();
                 });
         choice(FeatureId.HDMI_EDID, EDID)
-                .reads(() -> onHdmi ? EDID.word(HdmiHal.EDID.row(hdmi.edidVersion())) : null)
+                .reads(() -> onHdmi ? EDID.word(HdmiGmpf.EDID.row(hdmi.edidVersion())) : null)
                 .refuses(row -> noHdmi())
-                .sends(row -> HdmiSequences.edidSet(hdmi, row) == HdmiHal.EDID.wire(row));
+                .sends(row -> HdmiSequences.edidSet(hdmi, row) == HdmiGmpf.EDID.wire(row));
         choice(FeatureId.PICTURE_ASPECT, ASPECT)
                 .reads(() -> onHdmi ? word(ASPECT.word(hdmi.aspect())) : null)
                 .refuses(ratio -> HdmiSequences.aspectGameRefused(picture.pictureMode(), hdmi.gameProp()) ? R_GAME : noHdmi())

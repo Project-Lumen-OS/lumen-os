@@ -4,8 +4,9 @@ package org.lumen.projector.picture;
 import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.menu.PictureNow;
+import org.lumen.projector.hal.ColorGmpf;
+import org.lumen.projector.hal.HdmiGmpf;
 import org.lumen.projector.model.ModelMenu;
-import org.lumen.projector.source.HdmiHal;
 import org.lumen.projector.source.HdmiSequences;
 
 import java.util.Set;
@@ -30,7 +31,7 @@ public final class Mt9681PictureNow {
     }
 
     /** HAL thread: for a surface without a read pass of its own (the signal card, the menu over the eye cover). */
-    public static PictureNow read(PictureHal hal, HdmiHal hdmi, ColorHal color, ModelMenu menu, Set<Integer> userIds) throws Exception {
+    public static PictureNow read(PictureHal hal, HdmiGmpf hdmi, ColorGmpf color, ModelMenu menu, Set<Integer> userIds) throws Exception {
         int mode = hal.pictureMode();
         boolean game;
         try {
@@ -45,7 +46,7 @@ public final class Mt9681PictureNow {
      * HAL thread: Dolby Vision plays and the picture mode list is its Bright and Dark (stock PictureFactory.handleDolbyVideo:
      * the picture mode shown is the getDolbyVisionPicMode one, the normal modes are closed). One 78 read, false when it fails.
      */
-    public static boolean dolbyPlays(ModelMenu menu, ColorHal color) {
+    public static boolean dolbyPlays(ModelMenu menu, ColorGmpf color) {
         try {
             return menu.dolbyModes && color != null && DolbyScreen.shown(color.hdrType());
         } catch (Exception e) {
@@ -54,7 +55,7 @@ public final class Mt9681PictureNow {
     }
 
     /** HAL thread: the Dolby Vision mode while it plays (75), null while it does not. */
-    public static String dolby(ModelMenu menu, ColorHal color) throws Exception {
+    public static String dolby(ModelMenu menu, ColorGmpf color) throws Exception {
         if (!dolbyPlays(menu, color)) return null;
         String token = DolbyMode.token(color.dvMode());
         return token != null ? token : PictureNow.OTHER;

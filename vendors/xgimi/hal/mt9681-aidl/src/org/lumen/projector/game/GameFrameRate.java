@@ -4,11 +4,11 @@ package org.lumen.projector.game;
 import org.lumen.aipq.GameOriginalFrame;
 import org.lumen.aipq.PictureHold;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.hal.HdmiGmpf;
 import org.lumen.projector.model.ModelRows;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHolds;
 import org.lumen.projector.picture.PictureSequences;
-import org.lumen.projector.source.HdmiHal;
 import org.lumen.projector.source.HdmiRules;
 
 import java.util.Set;
@@ -40,7 +40,7 @@ public final class GameFrameRate {
     }
 
     /** The picture key on screen: the HDMI port (TV 4) and the HDR type (TV 78); null when no HDMI port is on screen. */
-    private static String where(HdmiHal hdmi, PictureHal pic) throws Exception {
+    private static String where(HdmiGmpf hdmi, PictureHal pic) throws Exception {
         int src = hdmi.currentInputSource();                                                       // TV 4
         if (!HdmiRules.isHdmi(src)) return null;
         return GameOriginalFrame.where(src, pic.hdrType());         // TV 78
@@ -50,7 +50,7 @@ public final class GameFrameRate {
      * One look at the picture on screen ({@code rows}: this unit's rows). Nothing read without the row, or while the
      * option is off and no game picture is owed its own value. Returns the log line.
      */
-    public static String look(HdmiHal hdmi, PictureHal pic, Set<FeatureId> rows) {
+    public static String look(HdmiGmpf hdmi, PictureHal pic, Set<FeatureId> rows) {
         if (!rows.contains(FeatureId.GAME_NATIVE_FPS)) return "kept: no row";
         GameOriginalFrame e = PictureHolds.frameGame();
         if (!e.busy()) return "kept: option off";

@@ -2,7 +2,7 @@
 package org.lumen.projector.game;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.picture.ColorHal;
+import org.lumen.projector.hal.ColorGmpf;
 import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PicturePageSequences;
@@ -12,11 +12,11 @@ import java.util.Set;
 /** {@link PictureValues} over the calls of the MT9681 projectors: the picture page, the colour pages, the dynamic black page, the HDR screen. */
 public final class Mt9681PictureValues implements PictureValues {
     private final PictureHal hal;
-    private final ColorHal color;
+    private final ColorGmpf color;
     private final Set<FeatureId> rows;
 
     /** {@code rows}: what this unit's menu has. */
-    public Mt9681PictureValues(PictureHal hal, ColorHal color, Set<FeatureId> rows) {
+    public Mt9681PictureValues(PictureHal hal, ColorGmpf color, Set<FeatureId> rows) {
         this.hal = hal;
         this.color = color;
         this.rows = rows;

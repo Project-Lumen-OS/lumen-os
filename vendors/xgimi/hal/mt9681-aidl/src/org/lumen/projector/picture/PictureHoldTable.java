@@ -5,7 +5,7 @@ import org.lumen.aipq.PictureHold;
 import org.lumen.aipq.ThreeDBlack;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ThreeDMode;
-import org.lumen.projector.display.ThreeDHal;
+import org.lumen.projector.hal.StereoGmpf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,10 +66,10 @@ public final class PictureHoldTable {
      * key the vendor keeps it under (GmTvManager 4 input, 34 picture mode, 78 video type); null on a model without the
      * dynamic black or the 3D row.
      */
-    static ThreeDBlack.Setting dble3d(PictureHal p, ThreeDHal td) {
+    static ThreeDBlack.Setting dble3d(PictureHal p, StereoGmpf td) {
         PictureHold.Field f = dble(p);
         if (f == null || !PictureHolds.rows().contains(FeatureId.PICTURE_3D)) return null;
-        return new ThreeDBlack.Setting(f, () -> td.format3d() != ThreeDHal.FORMAT_OFF, td::currentInputSource, p::pictureMode,
+        return new ThreeDBlack.Setting(f, () -> td.format3d() != StereoGmpf.FORMAT_OFF, td::currentInputSource, p::pictureMode,
                 p::hdrType);
     }
 
@@ -116,7 +116,7 @@ public final class PictureHoldTable {
      * not 1: any 3D), no key (xgimipq.db keeps rainbow_reduction_status outside settings_field_info: one value for every
      * input, picture mode and video type); null on a model without the rainbow reduction or the 3D row.
      */
-    public static ThreeDBlack.Setting rbe3d(PictureHal p, ThreeDHal td) {
+    public static ThreeDBlack.Setting rbe3d(PictureHal p, StereoGmpf td) {
         Set<FeatureId> rows = PictureHolds.rows();
         if (!rows.contains(FeatureId.PICTURE_ANTI_RBE) || !rows.contains(FeatureId.PICTURE_3D)) return null;
         PictureHold.Part sw = new PictureHold.Part(p::antiRbe, v -> antiRbeBorrow(p, v == PictureHal.ON), 0, PictureHal.ON);
@@ -124,26 +124,26 @@ public final class PictureHoldTable {
                 ? new PictureHold.Field(RBE, () -> true, sw)
                 : new PictureHold.Field(RBE, () -> true, sw, new PictureHold.Part(p::antiRbeMode, p::antiRbeModeSet,
                         PictureHal.RBE_STANDARD, PictureHal.RBE_ENHANCED));
-        return new ThreeDBlack.Setting(f, () -> td.format3d() != ThreeDHal.FORMAT_OFF);
+        return new ThreeDBlack.Setting(f, () -> td.format3d() != StereoGmpf.FORMAT_OFF);
     }
 
     /** The name of the rainbow reduction in the engine (not a held setting of Same contrast and DBLE everywhere). */
     static final String RBE = "rainbow_reduction";
 
     /** HAL thread: the 3D read now ({@code m}, null when unread) for Turn off rainbow reduction in 3D; the engine's answer. */
-    public static int lookRbe(ThreeDMode m, PictureHal p, ThreeDHal td) {
+    public static int lookRbe(ThreeDMode m, PictureHal p, StereoGmpf td) {
         ThreeDBlack.Setting r = rbe3d(p, td);
         return m == null || r == null ? PictureHold.SKIPPED : PictureHolds.rbe3d().look(m.glasses(), r);
     }
 
     /** The dynamic black of Same contrast and DBLE everywhere: never written while 3D is on or Lumen owes it back. */
-    public static PictureHold.Field black(PictureHal p, ThreeDHal td) {
+    public static PictureHold.Field black(PictureHal p, StereoGmpf td) {
         ThreeDBlack.Setting d = dble3d(p, td);
         return d != null ? PictureHolds.threeD().held(d) : dble(p);
     }
 
     /** HAL thread: the 3D read now ({@code m}, null when unread) for Turn off DBLE in 3D; the engine's answer. */
-    public static int look(ThreeDMode m, PictureHal p, ThreeDHal td) {
+    public static int look(ThreeDMode m, PictureHal p, StereoGmpf td) {
         ThreeDBlack.Setting d = dble3d(p, td);
         return m == null || d == null ? PictureHold.SKIPPED : PictureHolds.threeD().look(m.glasses(), d);
     }
@@ -173,7 +173,7 @@ public final class PictureHoldTable {
     }
 
     /** This model's table: one field per held setting whose row it offers, none of them written over IMAX Enhanced. */
-    public static PictureHold.Field[] table(PictureHal p, ThreeDHal td) {
+    public static PictureHold.Field[] table(PictureHal p, StereoGmpf td) {
         Set<FeatureId> rows = PictureHolds.rows();
         List<PictureHold.Field> t = new ArrayList<>();
         if (rows.contains(FeatureId.PICTURE_AI_CONTRAST)) t.add(ai(p));

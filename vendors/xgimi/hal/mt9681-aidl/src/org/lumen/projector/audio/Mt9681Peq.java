@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.SoundGmpf;
 import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.panel.SoundState;
 import org.lumen.xgimi.audio.MediaPath;
@@ -70,7 +71,7 @@ public final class Mt9681Peq implements PeqEngine.Vendor {
 
     @Override public long[] afterWake() { return WakeReapply.screenOn(false); }
 
-    private static PeqEngine.Calls calls(SoundHal g) {
+    private static PeqEngine.Calls calls(SoundGmpf g) {
         return new PeqEngine.Calls() {
             @Override public int band(int band, int gainTenthDb, int hz, int qTenth) throws Exception { return g.peqBand(band, gainTenthDb, hz, qTenth); }
 

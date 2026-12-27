@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.audio;
 
+import org.lumen.projector.hal.SoundGmpf;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
@@ -36,7 +37,7 @@ public final class Mt9681SoundRowsTest extends Mt9681Evening {
     @Test public void theStrongEffectTurnsDtsOffFirst() {
         everyModelWith(FeatureId.SOUND_ENHANCEMENT, m -> {
             Result r = choose(FeatureId.SOUND_ENHANCEMENT, "dts_vx");
-            assertWithMessage(m).that(FakeVendor.between("setSoundProcessType 5", "getSoundProcessType")).isAtLeast(SoundHal.READ_BACK_MS);
+            assertWithMessage(m).that(FakeVendor.between("setSoundProcessType 5", "getSoundProcessType")).isAtLeast(SoundGmpf.READ_BACK_MS);
             done(m, r, "setDtsEffectsEnable 0", "setSoundProcessType 5");
             done(m, choose(FeatureId.SOUND_ENHANCEMENT, "dts_vx"));
             done(m, choose(FeatureId.SOUND_ENHANCEMENT, "harman"), "setDtsEffectsEnable 0", "setSoundProcessType 2");

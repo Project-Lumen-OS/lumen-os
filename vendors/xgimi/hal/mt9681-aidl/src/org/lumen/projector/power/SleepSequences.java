@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.power;
 
+import org.lumen.projector.hal.PowerGmpf;
+
 import java.util.function.BooleanSupplier;
 
 /**
- * The stock sleep's vendor sequence on the MT9681 family ({@link SleepHal}). Plain Java, HAL thread, host-tested
+ * The stock sleep's vendor sequence on the MT9681 family ({@link PowerGmpf}). Plain Java, HAL thread, host-tested
  * (VendorSleepTest).
  */
 public final class SleepSequences {
@@ -17,13 +19,13 @@ public final class SleepSequences {
      * at boot (xgimi.ota.update.onboot 2). Stock reads every flag first, in this order. Its fourth case, the power key
      * defined as fake suspend (power_key_definition 4), has no Lumen setting, so it never holds here.
      */
-    public static String lightStandby(SleepHal h, boolean temperatureErr, boolean otaOnBoot) throws Exception {
+    public static String lightStandby(PowerGmpf h, boolean temperatureErr, boolean otaOnBoot) throws Exception {
         boolean pjlink = h.pjlinkOn();
         boolean console = h.consoleOn();
         int boot = h.bootMode();
         int type = h.consoleType();
         if (temperatureErr || otaOnBoot) return null;
-        boolean light = pjlink || (console && type == SleepHal.CONSOLE_USB_SERIAL) || boot > 0;
+        boolean light = pjlink || (console && type == PowerGmpf.CONSOLE_USB_SERIAL) || boot > 0;
         return light ? "pjlink=" + pjlink + " console=" + console + " type=" + type + " boot=" + boot : null;
     }
 
@@ -34,7 +36,7 @@ public final class SleepSequences {
      * sleep is a power off, then nothing is sent) and the STR prepare. {@code before} runs right before the light standby.
      * Returns the light standby's why, or null.
      */
-    static String sleep(SleepHal h, boolean temperatureErr, boolean otaOnBoot, BooleanSupplier powerOff, Runnable before) throws Exception {
+    static String sleep(PowerGmpf h, boolean temperatureErr, boolean otaOnBoot, BooleanSupplier powerOff, Runnable before) throws Exception {
         String light = lightStandby(h, temperatureErr, otaOnBoot);
         if (light != null) {
             before.run();
@@ -49,13 +51,13 @@ public final class SleepSequences {
      * What the stock sends before Android goes down, for a power off or a restart: gotoSleep(mode, 0), then gotoSleep(mode, 1), mode 1 before a
      * restart (services.jar PowerManagerService.shutdownOrRebootInternal, read in G0111 1.2.54, one package with the G0100).
      */
-    static void halt(SleepHal h, boolean restart) throws Exception {
+    static void halt(PowerGmpf h, boolean restart) throws Exception {
         h.haltStep(restart, false);
         h.haltStep(restart, true);
     }
 
     /** As stock xgimiPrepareSleep: gotoSleep(0, 0), then the light off when it still reads on (one rule, StrPrepare). */
-    static void prepare(SleepHal h) throws Exception {
+    static void prepare(PowerGmpf h) throws Exception {
         StrPrepare.prepare(h);
     }
 }

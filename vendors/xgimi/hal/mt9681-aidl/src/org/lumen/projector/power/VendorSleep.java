@@ -13,6 +13,7 @@ import android.view.KeyEvent;
 import org.lumen.projector.Marks;
 import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.PowerGmpf;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.BootMark;
 import org.lumen.projector.panel.Halt;
@@ -269,7 +270,7 @@ public final class VendorSleep {
     }
 
     /** The light back, on the HAL thread: not when the projector sleeps again meanwhile, the next wake brings it. */
-    private static void light(Context c, LightHal h) throws Exception {
+    private static void light(Context c, PowerGmpf h) throws Exception {
         if (ScreenState.now(c).isOn()) LightSequences.on(h);
         else Log.i(Unit.TAG, "wake over before its light: the display is not on any more");
     }

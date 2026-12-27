@@ -153,11 +153,11 @@ public interface PictureHal extends ElderColorRule.Port {
 
     /**
      * DisplayManager 57 getOutputTimingInfo: user_timing_idx (PictureSequences.TIMING_120 = Ultra 120 Hz), read as stock
-     * isHighFrameRateOn reads it, whatever the boolean says; Gmpf has one read for this and ThreeDHal.userTiming.
+     * isHighFrameRateOn reads it, whatever the boolean says; one read, Gmpf.userTiming, for this and for 3D.
      */
     int userTiming() throws Exception;
 
-    /** DisplayManager 24 getCurrent3DFormat(): PictureSequences.FORMAT_2D outside 3D; one Gmpf read with ThreeDHal.format3d. */
+    /** DisplayManager 24 getCurrent3DFormat(): PictureSequences.FORMAT_2D outside 3D; one read, Gmpf.format3d, for this and for 3D. */
     int format3d() throws Exception;
 
     /** GmTvManager 157 getAIContrastStatus(0). */

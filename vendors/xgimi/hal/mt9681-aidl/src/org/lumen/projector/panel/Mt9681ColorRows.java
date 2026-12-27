@@ -8,7 +8,7 @@ import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.projector.game.PictureResets;
-import org.lumen.projector.picture.ColorHal;
+import org.lumen.projector.hal.ColorGmpf;
 import org.lumen.projector.picture.ColorSequences;
 
 import java.util.Arrays;
@@ -22,7 +22,7 @@ import static org.lumen.projector.panel.MenuTokens.*;
  * state, as in stock's page (the level starts at 5 %, the colour at red; a reset brings both back).
  */
 final class Mt9681ColorRows extends Mt9681Rows {
-    private final ColorHal hal;
+    private final ColorGmpf hal;
     private int level = ColorSequences.WB_LEVELS[0];
     private int color;
 

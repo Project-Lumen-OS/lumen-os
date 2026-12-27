@@ -6,7 +6,6 @@ import android.os.RemoteException;
 
 import org.lumen.hdmi.HdmiLink;
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.display.ThreeDHal;
 import org.lumen.projector.game.GameHal;
 import org.lumen.projector.game.GameLink;
 import org.lumen.projector.game.GameState;
@@ -15,7 +14,6 @@ import org.lumen.projector.game.Mt9681PictureValues;
 import org.lumen.projector.game.PictureValues;
 import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometrySequences;
-import org.lumen.projector.picture.ColorHal;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHolds;
 
@@ -26,9 +24,9 @@ public final class GameGmpf extends PictureGmpf implements GameHal {
     private final GeometryHal geometry;
     /** The input on screen, which the game mode asks and whose window the menu moves. */
     public final HdmiGmpf hdmi;
-    private final ColorHal color;
+    private final ColorGmpf color;
 
-    GameGmpf(GeometryHal geometry, HdmiGmpf hdmi, ColorHal color) {
+    GameGmpf(GeometryHal geometry, HdmiGmpf hdmi, ColorGmpf color) {
         this.geometry = geometry;
         this.hdmi = hdmi;
         this.color = color;
@@ -48,7 +46,7 @@ public final class GameGmpf extends PictureGmpf implements GameHal {
     }
 
     /** 24. */
-    @Override public boolean stereo() throws RemoteException { return call(GmpfCall.GET_CURRENT_3D_FORMAT, null, Parcel::readByte) != ThreeDHal.FORMAT_OFF; }
+    @Override public boolean stereo() throws RemoteException { return call(GmpfCall.GET_CURRENT_3D_FORMAT, null, Parcel::readByte) != StereoGmpf.FORMAT_OFF; }
 
     @Override public boolean allm() throws RemoteException {
         return call(GmpfCall.GET_ALLM_ENABLE_STATE, null, Parcel::readBoolean);

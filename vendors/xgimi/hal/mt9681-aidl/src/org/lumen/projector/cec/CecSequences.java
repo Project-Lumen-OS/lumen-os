@@ -2,6 +2,7 @@
 package org.lumen.projector.cec;
 
 import org.lumen.cec.CecWakeFlag;
+import org.lumen.projector.hal.HdmiGmpf;
 
 /**
  * The stock HDMI-CEC switches (plain Java, host-tested by Mt9681CecTest), exactly as stock newsettings
@@ -29,7 +30,7 @@ final class CecSequences {
      * Node signal_control_cec, stock setCEC(z): HDMI-CEC z; off also turns the wake by HDMI devices off: TV 52
      * setCecWakeUp(false), then setHdmiAutoDeviceOffEnabled(false) = send standby off, wake on play off.
      */
-    static boolean master(CecHal h, Framework f, boolean on) {
+    static boolean master(HdmiGmpf h, Framework f, boolean on) {
         boolean ok = f.cecSet(on);
         if (!on) {
             ok &= wakeUpSet(h, false);
@@ -43,7 +44,7 @@ final class CecSequences {
      * Node signal_auto_startup, stock setDeviceAutoStart(z): TV 52 setCecWakeUp(z), setHdmiAutoDeviceOffEnabled(z) =
      * send standby z and wake on play z, then on also HDMI-CEC on.
      */
-    static boolean wake(CecHal h, Framework f, boolean on) {
+    static boolean wake(HdmiGmpf h, Framework f, boolean on) {
         boolean ok = wakeUpSet(h, on);
         ok &= f.sendStandbySet(on);
         ok &= f.wakeOnPlaySet(on);
@@ -55,7 +56,7 @@ final class CecSequences {
      * The switch's state as stock shows it (SignalRepository.isDeviceAutoStart = TV 53 getCecWakeUpState); null = no
      * answer. Stock never writes the framework halves outside the two setters, not at a start either.
      */
-    static Boolean wakeRead(CecHal h) {
+    static Boolean wakeRead(HdmiGmpf h) {
         try {
             return h.cecWakeUp();
         } catch (Exception e) {
@@ -67,7 +68,7 @@ final class CecSequences {
      * The same flag for lumen-cec's power-off hold (CecVendorWake.Writer.PAGE; stock has no such step): read =
      * TV 53, write = TV 52, nothing else, and TV 58 for who woke the projector. A failed call throws (the start step retries).
      */
-    static CecWakeFlag.Vendor vendor(CecHal h) {
+    static CecWakeFlag.Vendor vendor(HdmiGmpf h) {
         return new CecWakeFlag.Vendor() {
             @Override public boolean read() throws Exception { return h.cecWakeUp(); }
             @Override public void write(boolean on) throws Exception { h.cecWakeUpSet(on); }
@@ -76,7 +77,7 @@ final class CecSequences {
     }
 
     /** TV 52; its boolean is not a result (stock ignores it, the page reads 53 back): only a failed call counts. */
-    private static boolean wakeUpSet(CecHal h, boolean on) {
+    private static boolean wakeUpSet(HdmiGmpf h, boolean on) {
         try {
             h.cecWakeUpSet(on);
             return true;

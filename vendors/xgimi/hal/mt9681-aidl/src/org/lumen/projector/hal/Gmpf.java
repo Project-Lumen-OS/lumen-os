@@ -166,7 +166,7 @@ public abstract class Gmpf extends AidlTransport<GmpfCall> {
     }
 
     /**
-     * The one place that sends 57 (PictureHal and ThreeDHal share it through {@link #userTiming}; the signal panel's
+     * The one place that sends 57 (PictureHal and StereoGmpf share it through {@link #userTiming}; the signal panel's
      * Panel timing line reads further, {@link #panelTimingHz}): {boolean, the first {@code ints} ints of the out parcelable}.
      * A parcel shorter than {@code ints} fails that caller only, so the mutex read stays at 3.
      */
@@ -175,7 +175,7 @@ public abstract class Gmpf extends AidlTransport<GmpfCall> {
     }
 
     /**
-     * One read for ThreeDHal (the 3D HDR refusal) and PictureHal (the gamma curves and the HDR10 tone mapping rule of
+     * One read for StereoGmpf (the 3D HDR refusal) and PictureHal (the gamma curves and the HDR10 tone mapping rule of
      * the family picture rows): a read only, unguarded, as every family model has both.
      */
     public int hdrType() throws RemoteException {

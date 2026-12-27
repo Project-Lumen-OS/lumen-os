@@ -2,6 +2,7 @@
 package org.lumen.projector.display;
 
 import org.lumen.menu.ThreeDMode;
+import org.lumen.projector.hal.StereoGmpf;
 import org.lumen.projector.panel.Mt9681Features;
 import org.lumen.projector.source.HdmiRules;
 
@@ -9,7 +10,7 @@ import java.util.concurrent.Executor;
 
 /**
  * The stock 3D of the MT9681 family (picture.3d of the shared menu: the 3D tile, its popup and the last Picture row) over
- * {@link ThreeDHal}, run by {@link StereoRun}. Plain Java, host-tested by Mt9681StereoTest.
+ * {@link StereoGmpf}, run by {@link StereoRun}. Plain Java, host-tested by Mt9681StereoTest.
  *
  * Stock path (newsettings PictureRepository$setImage3D$1, the same bytecode in the X50 1.2.64, TITAN 1.2.99 and RS30
  * 1.1.42 builds; calls and evidence in vendors/xgimi/hal/mt9681-aidl/calls.tsv):
@@ -46,10 +47,10 @@ public final class Mt9681Stereo implements StereoRun.Unit {
         if (is(in.pictureMode, PICTURE_MODE_NO_3D) || is(in.gameState, GAME_RUNNING)) return R_GAME;
         if (Boolean.FALSE.equals(in.videoPlaying)) return R_NO_VIDEO;
         if (Boolean.FALSE.equals(in.support4k)) return R_4K;
-        if (in.hdrType != null && in.hdrType != ThreeDHal.HDR_SDR) return R_HDR;
-        if (is(in.userTiming, ThreeDHal.TIMING_HIGH_FPS)) return R_HIGH_FPS;
+        if (in.hdrType != null && in.hdrType != StereoGmpf.HDR_SDR) return R_HDR;
+        if (is(in.userTiming, StereoGmpf.TIMING_HIGH_FPS)) return R_HIGH_FPS;
         if (in.source != null && HdmiRules.isHdmi(in.source) && in.hdmiFrameRate != null
-                && in.hdmiFrameRate > ThreeDHal.HDMI_120_CENTI) return R_HDMI_120;
+                && in.hdmiFrameRate > StereoGmpf.HDMI_120_CENTI) return R_HDMI_120;
         return null;
     }
 
@@ -66,7 +67,7 @@ public final class Mt9681Stereo implements StereoRun.Unit {
     }
 
     /** The refusal list's reads in stock order (HAL thread); the HDMI frame rate only on an HDMI input. */
-    static In readIn(ThreeDHal h) {
+    static In readIn(StereoGmpf h) {
         In in = new In();
         in.pictureMode = tryRead(h::pictureMode);
         int[] game = tryRead(h::gameProp);
@@ -81,7 +82,7 @@ public final class Mt9681Stereo implements StereoRun.Unit {
     }
 
     /** The mode read back now (HAL thread), null when either read fails. */
-    public static ThreeDMode read(ThreeDHal h) {
+    public static ThreeDMode read(StereoGmpf h) {
         return ThreeDMode.read(tryRead(h::format3d), tryRead(h::to2d));
     }
 
@@ -98,12 +99,12 @@ public final class Mt9681Stereo implements StereoRun.Unit {
         void look(ThreeDMode now);
     }
 
-    private final ThreeDHal hal;
+    private final StereoGmpf hal;
     private final Executor halThread;
     private final Mt9681Features.Host host;
     private final Rows rows;
 
-    public Mt9681Stereo(ThreeDHal hal, Executor halThread, Mt9681Features.Host host, Rows rows) {
+    public Mt9681Stereo(StereoGmpf hal, Executor halThread, Mt9681Features.Host host, Rows rows) {
         this.hal = hal;
         this.halThread = halThread;
         this.host = host;

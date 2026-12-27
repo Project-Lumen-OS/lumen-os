@@ -7,9 +7,10 @@ import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.control.Words;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.hal.ColorGmpf;
 
 /**
- * The family's stock colour and screen pages over {@link ColorHal} (plain Java, host-tested by ColorPagesTest): each write
+ * The family's stock colour and screen pages over {@link ColorGmpf} (plain Java, host-tested by ColorPagesTest): each write
  * as stock PictureViewModel sends it, then the stock read for the row, and the stock rules that hide, grey or refuse a
  * row for a content or a picture mode. The menu tokens of each row (devices/&lt;c&gt;/menu.json) map to the stock values
  * here and nowhere else.
@@ -51,7 +52,7 @@ public final class ColorSequences {
     // ------------------------------------------------------------------ 2-point white balance
 
     /** Stock MtkVideo.setWb*Gain / setColorTemp*Offset: the setter of the item, then its getter. */
-    public static int wb2Set(ColorHal h, int item, int value) throws Exception {
+    public static int wb2Set(ColorGmpf h, int item, int value) throws Exception {
         if (item < 0 || item >= WB2_ROWS.length || !inRange(value)) throw new IllegalArgumentException("white balance " + item + " " + value);
         h.wb2Set(item, value);
         return h.wb2(item);
@@ -64,7 +65,7 @@ public final class ColorSequences {
      * level as per_gain and one colour changed, then 166 again. -1 when the level reads nothing or a value out of
      * range (nothing sent).
      */
-    public static int wbPointSet(ColorHal h, int level, int color, int value) throws Exception {
+    public static int wbPointSet(ColorGmpf h, int level, int color, int value) throws Exception {
         if (!contains(WB_LEVELS, level) || color < 0 || color >= WB11_ROWS.length || !inRange(value)) {
             throw new IllegalArgumentException("11-point " + level + " " + color + " " + value);
         }
@@ -83,7 +84,7 @@ public final class ColorSequences {
      * Stock colour correction step: the whole 7-byte array of that type with one byte changed (117), after reading it
      * (118), then 118 again. -1 when the array reads nothing or a value out of range (nothing sent).
      */
-    public static int hsySet(ColorHal h, int type, int color, int value) throws Exception {
+    public static int hsySet(ColorGmpf h, int type, int color, int value) throws Exception {
         if (type < 0 || type >= CC_ROWS.length || color < 0 || color >= COLORS || !inRange(value)) {
             throw new IllegalArgumentException("colour correction " + type + " " + color + " " + value);
         }
@@ -108,7 +109,7 @@ public final class ColorSequences {
     // ------------------------------------------------------------------ Dolby Vision screen (picture_dolby_curtain)
 
     /** Another size of the Dolby Vision screen, and Lumen Core hears of it. */
-    public static int dvSizeSet(ColorHal h, int size) throws Exception {
+    public static int dvSizeSet(ColorGmpf h, int size) throws Exception {
         try {
             return DolbyScreen.size(h, size);
         } finally {
@@ -117,7 +118,7 @@ public final class ColorSequences {
     }
 
     /** Another gain of it. */
-    public static int dvGainSet(ColorHal h, int gain) throws Exception {
+    public static int dvGainSet(ColorGmpf h, int gain) throws Exception {
         try {
             return DolbyScreen.gain(h, gain);
         } finally {
@@ -139,13 +140,13 @@ public final class ColorSequences {
     // ------------------------------------------------------------------ auto mode switch, style filter
 
     /** Stock image_set_mode_auto_switch: toggleAutoMode(0, on), then what the vendor has. */
-    public static boolean autoSwitchSet(ColorHal h, boolean on) throws Exception {
+    public static boolean autoSwitchSet(ColorGmpf h, boolean on) throws Exception {
         h.autoSwitchSet(on);
         return h.autoSwitch() == AutoSwitch.ON;
     }
 
     /** Back to the original cube: 154 with the model's original path, then the read. */
-    public static String lutOriginalSet(ColorHal h, String model) throws Exception {
+    public static String lutOriginalSet(ColorGmpf h, String model) throws Exception {
         h.lutOriginalSet();
         return StyleFilter.token(h.lut(), model);
     }

@@ -10,6 +10,7 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.hal.ColorGmpf;
 import org.lumen.projector.picture.Mt9681PictureNow;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHoldTable;
@@ -23,7 +24,7 @@ import static org.lumen.projector.panel.MenuTokens.*;
 /**
  * Light level, iris, picture mode, dynamic contrast and dynamic black. The iris holds the light level as in the stock ({@link IrisRule}, DisplayMutexManager.setDlpLumenLevel)
  * unless the user's option frees it at f/5.5 and f/7 ({@code IrisLight}), and a picture mode may refuse the iris and the dynamic black. While Dolby Vision plays the picture
- * mode is its Bright or Dark (ColorHal 74 / 75) and the normal modes are refused, as the stock closes them.
+ * mode is its Bright or Dark (ColorGmpf 74 / 75) and the normal modes are refused, as the stock closes them.
  */
 final class Mt9681LightRows extends Mt9681Rows {
     private final Mt9681CustomRows custom;

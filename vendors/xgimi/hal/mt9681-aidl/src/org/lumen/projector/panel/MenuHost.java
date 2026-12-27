@@ -10,18 +10,18 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
+
 import org.lumen.audio.OutputState;
 import org.lumen.audio.SoundOutput;
 import org.lumen.hal.HashRule;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.Mt9681Keys;
 import org.lumen.projector.Mt9681Parts;
-import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.audio.Mt9681Peq;
-import org.lumen.projector.audio.SoundHal;
+import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.game.GameWrites;
 import org.lumen.projector.game.Mt9681Game;
@@ -31,6 +31,7 @@ import org.lumen.projector.geometry.Focuser;
 import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.hal.Clients;
+import org.lumen.projector.hal.SoundGmpf;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.picture.NarrowLight;
@@ -43,10 +44,10 @@ import org.lumen.ui.TvFocus;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 /**
  * The MT9681 side of the shared menu (apps/core/lumen-menu, {@code Mt9681Menu}): the adapter Mt9681Features over Gmpf on a HAL
@@ -159,7 +160,7 @@ public final class MenuHost {
 
         @Override public boolean chooseFormat(String format) { return SoundOutput.chooseFormat(format); }
 
-        @Override public String equalizer(int mode, int process) { return PeqPage.value(app, mode, process, process == SoundHal.PROCESS_DTS); }
+        @Override public String equalizer(int mode, int process) { return PeqPage.value(app, mode, process, process == SoundGmpf.PROCESS_DTS); }
 
         @Override public void soundChanged(String why) { Mt9681Peq.afterRow(why); }
 

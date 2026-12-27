@@ -36,7 +36,8 @@ panel/Mt9681PictureRows  ->  picture/PictureSequences  ->  picture/PictureHal  -
 the row and its words        the stock's order of calls        one method, one call        values checked       guards         the only place that sends
 ```
 
-- **A sequence is what the stock does**, call by call, and its comment names the place in the stock. Interfaces and sequences are plain Java, so tests run without a projector.
+- **A sequence is what the stock does**, call by call, and its comment names the place in the stock. It takes the client itself. An interface (`PictureHal`, `GeometryHal`,
+  `ZoomHal`, `EyeHal`) is there only where a test plays that part of the vendor alone. All other tests answer below the clients, at the parcel (`FakeVendor`).
 - **Only what is in `GmpfCall` can go out.** The list is one for all clients, made of `calls.tsv` by `./gradlew generateHalCodes`. `./gradlew :image-plan:appRules` compares it with that list and with the
   calls of every firmware (`vendors/xgimi/hal-tables/gmpf-aidl`), and `dexRules` asks the finished package again.
 - **Fail closed.** An interface with an unknown hash gets nothing, a call that this firmware does not have is not sent, and neither is one whose row the stock of the model

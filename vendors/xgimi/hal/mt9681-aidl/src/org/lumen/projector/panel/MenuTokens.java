@@ -3,9 +3,9 @@ package org.lumen.projector.panel;
 
 import org.lumen.control.Words;
 import org.lumen.hdmi.EdidModes;
-import org.lumen.projector.audio.SoundHal;
+import org.lumen.projector.hal.HdmiGmpf;
+import org.lumen.projector.hal.SoundGmpf;
 import org.lumen.projector.picture.PicturePageSequences;
-import org.lumen.projector.source.HdmiHal;
 
 /** The tokens of the rows as the menu profiles name them, and their stock wire values: plain data and pure mappings. */
 public final class MenuTokens {
@@ -15,16 +15,16 @@ public final class MenuTokens {
     public static final String EYE_OFF = "off", EYE_ON = "on", EYE_FOLLOW = "follow", EYE_REST = "rest";
 
     /** The strong effects in the stock sound_strong_effect order (Harman Kardon v5, DTS Virtual:X) by their process types. */
-    static final Words ENHANCEMENT = Words.of("harman", SoundHal.PROCESS_HARMAN, "dts_vx", SoundHal.PROCESS_DTS_VX);
+    static final Words ENHANCEMENT = Words.of("harman", SoundGmpf.PROCESS_HARMAN, "dts_vx", SoundGmpf.PROCESS_DTS_VX);
 
     /**
      * The token of a read process type as stock SoundHelper.getDtsModeV5 names it: DTS Virtual:X for 5, nothing marked for
      * DTS (100), Dolby (3) or Histen (7), which these trees do not offer, Harman Kardon for every other value.
      */
     static String enhancementToken(int type) {
-        if (type == SoundHal.PROCESS_DTS_VX) return ENHANCEMENT.word(type);
-        if (type == SoundHal.PROCESS_DTS || type == STOCK_PROCESS_DOLBY || type == STOCK_PROCESS_HISTEN) return "";
-        return ENHANCEMENT.word(SoundHal.PROCESS_HARMAN);
+        if (type == SoundGmpf.PROCESS_DTS_VX) return ENHANCEMENT.word(type);
+        if (type == SoundGmpf.PROCESS_DTS || type == STOCK_PROCESS_DOLBY || type == STOCK_PROCESS_HISTEN) return "";
+        return ENHANCEMENT.word(SoundGmpf.PROCESS_HARMAN);
     }
 
     /** Stock DtsSoundEnum types that have no node on these trees. */
@@ -45,7 +45,7 @@ public final class MenuTokens {
      * 36 values stock sends for them (GmDisplayManager.getVideoRatioFromCommonVal on GMPF2: auto 3 -> 2, 4:3 2 -> 0,
      * 16:9 1 -> 1, original 5 -> 4).
      */
-    public static final Words ASPECT = Words.of("auto", HdmiHal.ASPECT_AUTO, "r4_3", HdmiHal.ASPECT_4_3, "r16_9", HdmiHal.ASPECT_16_9, "original", HdmiHal.ASPECT_ORIGINAL);
+    public static final Words ASPECT = Words.of("auto", HdmiGmpf.ASPECT_AUTO, "r4_3", HdmiGmpf.ASPECT_4_3, "r16_9", HdmiGmpf.ASPECT_16_9, "original", HdmiGmpf.ASPECT_ORIGINAL);
 
     /**
      * The stock iris values (picture.json map of the iris tree nodes picture_iris_ring_adjustment_diana and _athena3ultramax,

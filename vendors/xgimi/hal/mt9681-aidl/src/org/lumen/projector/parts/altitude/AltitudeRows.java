@@ -10,7 +10,7 @@ import org.lumen.projector.panel.RowsEnv;
  * MoreRepository.setHighAltitudeMode: SystemManager 226, nothing else, then the read 227).
  */
 final class AltitudeRows extends Mt9681Rows {
-    AltitudeRows(RowsEnv env, AltitudeHal hal) {
+    AltitudeRows(RowsEnv env, AltitudeGmpf hal) {
         super(env);
         toggle(FeatureId.SETTINGS_HIGH_ALTITUDE).reads(hal::highAltitude).sets(want -> {
             hal.highAltitudeSet(want);

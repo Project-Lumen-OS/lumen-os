@@ -9,9 +9,9 @@ import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.hal.PowerGmpf;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.CoreLight;
-import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.panel.BootMark;
 import org.lumen.projector.panel.LampOffHost;
+import org.lumen.projector.panel.MenuHost;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -27,7 +27,7 @@ import java.util.function.Consumer;
 public final class Mt9681LampOff implements LampOff.Light {
     private static Mt9681LampOff sLight;
 
-    private final LightHal hal;
+    private final PowerGmpf hal;
     private final Executor halThread, main;
 
     /** The light has to come back: a vendor that does not answer is asked again for this long. */
@@ -35,7 +35,7 @@ public final class Mt9681LampOff implements LampOff.Light {
     /** The last word about the light: a later off or a sleep ends the tries of the on before it. */
     private final AtomicInteger word = new AtomicInteger();
 
-    Mt9681LampOff(LightHal hal, Executor halThread, Executor main) {
+    Mt9681LampOff(PowerGmpf hal, Executor halThread, Executor main) {
         this.hal = hal;
         this.halThread = halThread;
         this.main = main;
@@ -122,7 +122,7 @@ public final class Mt9681LampOff implements LampOff.Light {
      */
     public static CoreLight.Off blackFrameLight(Context c) {
         LampOff user = get(c);
-        LightHal hal = sLight.hal;
+        PowerGmpf hal = sLight.hal;
         return new CoreLight.Off() {
             @Override public void off() throws Exception { hal.setScreen(false); }
 

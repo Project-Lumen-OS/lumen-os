@@ -33,7 +33,7 @@ public final class Mt9681Cec implements CecDriver {
             CecRow.SWITCH);
 
     private final Executor worker;
-    private final CecHal hal = new HdmiGmpf();
+    private final HdmiGmpf hal = new HdmiGmpf();
 
     public Mt9681Cec(Executor worker) {
         this.worker = worker;

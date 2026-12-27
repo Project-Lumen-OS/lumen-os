@@ -21,7 +21,7 @@ import static org.lumen.projector.panel.MenuTokens.R_DB_OFF;
 final class DynamicBlackRows extends Mt9681Rows {
     static final String LOW = "low", HIGH = "high";
 
-    DynamicBlackRows(RowsEnv env, SubtitleMaskHal masks) {
+    DynamicBlackRows(RowsEnv env, DarkSceneGmpf masks) {
         super(env);
         toggle(FeatureId.PICTURE_DB_SWITCH)                            // the picture settings row's rules
                 .readsInto(b -> {

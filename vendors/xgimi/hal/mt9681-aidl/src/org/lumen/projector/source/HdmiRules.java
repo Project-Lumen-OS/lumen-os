@@ -2,6 +2,7 @@
 package org.lumen.projector.source;
 
 import org.lumen.projector.game.GameState;
+import org.lumen.projector.hal.HdmiGmpf;
 
 /**
  * The HDMI input and game mode decisions of the MT9681 projectors with their stock values. Plain Java, no HAL access.
@@ -11,12 +12,12 @@ public final class HdmiRules {
 
     /** tvinput port (TV input hardware hdmi_port 1..3) -> vendor source of TV 3 / 4; -1 for a port that no model has. */
     static int sourceOfPort(int port) {
-        return port >= HdmiHal.SOURCE_HDMI1 && port <= HdmiHal.SOURCE_HDMI3 ? port : -1;
+        return port >= HdmiGmpf.SOURCE_HDMI1 && port <= HdmiGmpf.SOURCE_HDMI3 ? port : -1;
     }
 
     /** TV 4 reads an HDMI input (1..3): the HDMI-only rows (EDID, range, game mode) may act. */
     public static boolean isHdmi(int source) {
-        return source >= HdmiHal.SOURCE_HDMI1 && source <= HdmiHal.SOURCE_HDMI3;
+        return source >= HdmiGmpf.SOURCE_HDMI1 && source <= HdmiGmpf.SOURCE_HDMI3;
     }
 
     /**

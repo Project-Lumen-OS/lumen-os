@@ -19,9 +19,9 @@ import java.util.function.LongConsumer;
  * on is read with the light level (Mt9681LightRows: one 152 read for both rows).
  */
 final class BoostRows extends Mt9681Rows {
-    private final BoostHal boost;
+    private final BoostGmpf boost;
 
-    BoostRows(RowsEnv env, BoostHal boost) {
+    BoostRows(RowsEnv env, BoostGmpf boost) {
         super(env);
         this.boost = boost;
         toggle(FeatureId.BOOST).refuses(this::refusal).sets(want -> send(boost, picture, want, host::pause));
@@ -48,7 +48,7 @@ final class BoostRows extends Mt9681Rows {
      * 0 off), then setLedLevel(11 / 10) = 200 ms later (jobDelay, {@link PicturePageSequences#LIGHT_SEND_DELAY_MS}) BrightnessManager.setLedLight =
      * DisplayManager 6. Read back by 152; true = the Boost is on now. Not sent, as for the level: MiddlewareManager.syncBrightness (the RS232 mirror).
      */
-    static boolean send(BoostHal h, PictureHal picture, boolean on, LongConsumer pause) throws Exception {
+    static boolean send(BoostGmpf h, PictureHal picture, boolean on, LongConsumer pause) throws Exception {
         h.lensDispModeSet(on ? PictureHal.LENS_DISP_BOOST : PictureHal.LENS_DISP_NORMAL);
         pause.accept(PicturePageSequences.LIGHT_SEND_DELAY_MS);
         picture.lightLevelSet(on ? PictureHal.LIGHT_BOOST : PictureHal.LIGHT_MAX);

@@ -2,6 +2,7 @@
 package org.lumen.projector.source;
 
 import org.lumen.projector.game.GameState;
+import org.lumen.projector.hal.HdmiGmpf;
 
 /**
  * The stock HDMI call sequences of the menu (plain Java, host-tested by Mt9681HdmiRowsTest). Worker thread only
@@ -16,13 +17,13 @@ public final class HdmiSequences {
      * HDMI mode, stock SignalManager.setHdmiVersion through gmuiapi (lumen-hdmi EdidModes): TV 40 with the row's value
      * (Compatible 0, Enhanced 1) unless TV 39 reads it already, then TV 39 again. Returns the TV 39 read after.
      */
-    public static int edidSet(HdmiHal h, int row) throws Exception {
-        if (HdmiHal.EDID.needsWrite(h.edidVersion(), row)) h.edidVersionSet(HdmiHal.EDID.wire(row));
+    public static int edidSet(HdmiGmpf h, int row) throws Exception {
+        if (HdmiGmpf.EDID.needsWrite(h.edidVersion(), row)) h.edidVersionSet(HdmiGmpf.EDID.wire(row));
         return h.edidVersion();
     }
 
     /** eARC, stock VoiceRepository.setEarcSound: TV 65 setEARCEnable(z), read back TV 66. */
-    public static boolean earcSet(HdmiHal h, boolean on) throws Exception {
+    public static boolean earcSet(HdmiGmpf h, boolean on) throws Exception {
         h.earcSet(on);
         return h.earc();
     }
@@ -42,14 +43,14 @@ public final class HdmiSequences {
      * The game mode is on and an HDMI input is on screen (148, then 4). It can be switched only there, so a state that the
      * vendor would keep beyond the input must not close the picture rows: nothing could open them again.
      */
-    public static boolean gameHere(HdmiHal h) throws Exception {
+    public static boolean gameHere(HdmiGmpf h) throws Exception {
         return GameState.running(h.gameProp()) && HdmiRules.isHdmi(h.currentInputSource());
     }
 
     /**
      * HDMI aspect ratio, stock PictureRepository.setImageRatio: nothing sent when 36 already reads the value, else 35(value); then the read.
      */
-    public static int aspectSet(HdmiHal h, int value) throws Exception {
+    public static int aspectSet(HdmiGmpf h, int value) throws Exception {
         if (h.aspect() != value) h.aspectSet(value);
         return h.aspect();
     }

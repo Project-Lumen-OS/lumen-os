@@ -19,7 +19,7 @@ import java.nio.channels.FileChannel;
 /**
  * The one frame capture of the MT9681 lines for Lumen Core's "frames" (ModuleCaps: Turn off light on black frames,
  * Dynamic laser, ClipGuard, each a Store module that gets numbers, never the frame):
- * MediaTek's stock frame capture service (VSS V1) through the family's one HAL client ({@link CaptureHal} = Gmpf, its
+ * MediaTek's stock frame capture service (VSS V1) through the family's one HAL client ({@link CaptureGmpf}, its
  * own guard: version 1 and the stock hash), with the calls of its stock client in its order: vssInit, prepare,
  * captureOneSync per frame, clear. The service writes each frame by DMA into a buffer the client hands over (a
  * NativeHandle with one dma-buf descriptor): ours is a HardwareBuffer the size of the capture, read through a read-only
@@ -43,7 +43,7 @@ final class VssFrames implements FrameHub.Capture {
 
     private final BlackFrame.Tuning t;
     private final int allow;
-    private final CaptureHal hal;
+    private final CaptureGmpf hal;
     private boolean session;
     private int handle, size, lastRet = Integer.MIN_VALUE, lastNamed = Integer.MIN_VALUE;
     private long probeAt = -1;
@@ -58,7 +58,7 @@ final class VssFrames implements FrameHub.Capture {
         this(t, new CaptureGmpf());
     }
 
-    VssFrames(BlackFrame.Tuning t, CaptureHal hal) {
+    VssFrames(BlackFrame.Tuning t, CaptureGmpf hal) {
         this.t = t;
         this.allow = t.allowance();
         this.hal = hal;

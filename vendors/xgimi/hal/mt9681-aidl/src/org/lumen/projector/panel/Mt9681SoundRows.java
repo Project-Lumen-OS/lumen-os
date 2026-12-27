@@ -2,8 +2,8 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.audio.SoundHal;
 import org.lumen.projector.audio.SoundSequences;
+import org.lumen.projector.hal.SoundGmpf;
 
 import static org.lumen.projector.panel.MenuTokens.*;
 
@@ -14,7 +14,7 @@ import static org.lumen.projector.panel.MenuTokens.*;
 final class Mt9681SoundRows extends Mt9681Rows {
     Mt9681SoundRows(RowsEnv env) {
         super(env);
-        SoundHal sound = env.sound;
+        SoundGmpf sound = env.sound;
         choice(FeatureId.SOUND_MODE, SoundSequences.MODES)
                 .reads(() -> word(SoundSequences.MODES.word(sound.soundEffect())))
                 .sets(mode -> {
@@ -28,7 +28,7 @@ final class Mt9681SoundRows extends Mt9681Rows {
             b.put(FeatureId.SOUND_EQ, host.equalizer(sound.soundEffect(), process));
         }, FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_EQ);
         choice(FeatureId.SOUND_ENHANCEMENT, ENHANCEMENT).sends(type -> {
-            boolean took = SoundSequences.processSet(sound, type, () -> host.pause(SoundHal.READ_BACK_MS));
+            boolean took = SoundSequences.processSet(sound, type, () -> host.pause(SoundGmpf.READ_BACK_MS));
             host.soundChanged("sound process " + type);
             return took;
         });
