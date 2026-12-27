@@ -88,7 +88,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
                 is Part.Made -> {
                     val made = atLine(part.from) {
                         when (part.by) {
-                            Recipes.UPDATER_TARGET -> UpdaterTargetRenderer.renderAdmitted(checkout.text(part.from), snapshots())
+                            Recipes.UPDATER_TARGET -> UpdaterTargetRenderer.render(checkout.text(part.from), snapshots())
                             Recipes.HAL_CODES -> HalClasses.hidl(Table.read(part.from, checkout.text(part.from)), folders.hal(checkNotNull(model)) ?: refuse("$model has no hal_tables"))
                             else -> refuse("no generator ${part.by}. There is ${Recipes.UPDATER_TARGET} and ${Recipes.HAL_CODES}")
                         }

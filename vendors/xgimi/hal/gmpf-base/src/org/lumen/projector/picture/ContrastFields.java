@@ -17,7 +17,7 @@ import java.util.List;
  * gmpf projector: the Z9X, the RS 20 line, the Z9X HB and the Play 6. One row per held setting: the stock calls of its
  * row by method name (each projector's code table gives the number; a projector without both calls has no such row),
  * the values that row writes (the level is the value) and the setting's name in the hold's store. Stock facts
- * (devices/_menu/stock_pq_hold.tsv, the parity report rows 24-27):
+ * (vendors/xgimi/stock-settings/pq_hold.tsv, the parity report rows 24-27):
  *   AI contrast       getAIContrastStatus / toggleAIContrast (Z9X IGmpf2 287 / 288): 0, 1. Not on the HB or Play 6.
  *   dynamic black     getDynamicBlackType / setDynamicBlackType (Z9X IGmpf2 29 / 31, HB DisplayManager 174 / 172):
  *                     0, 1; on the T10, whose stock has levels, with getDynamicBlackLevel / setDynamicBlackLevel: 1 to 3.

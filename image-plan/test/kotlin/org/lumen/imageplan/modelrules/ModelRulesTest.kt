@@ -94,9 +94,8 @@ private val sound: Map<String, String> = mapOf(
     "$ONE/signal.tsv" to "item\tcall\nhdmi_format\tbridge ports=1:2,2:0\nimax\tx\ndv_mode\tx\nhgig\tx\n", "$ONE/signal.model.tsv" to "-hgig\tx\n",
     "$TWO/model.toml" to "[device]\nmodels = 'T0002'\nvendor = 'v'\nvendor_firmware = 'v2.0.1'\ninstall_flow = 'live'\napps = 'LumenMiracast LumenWifiP2pOverlay'\n[cast]\nairplay = '1'\nmiracast = '1'\n[release]\ndecision = 'LIVE'\n",
     second(),
-    "devices/_menu/stock_anti_rbe.tsv" to "# model code tree node key state evidence modes\no0001\tO0001\ta\tyes\ttrue\topen\tx\tno\nt0002\tT0002\tb\tyes\t-\topen\tx\tno\n",
-    "devices/_menu/stock_pq_hold.tsv" to "O0001\tv1.0.1\tyes\tno\tno\tx\n", "devices/_menu/stock_nodes.tsv" to "picture.mode:ai\timage_ai\tx\nzoom\tzoom_and_move zoom_and_shift\tx\n",
-    "vendors/v/vendor.conf" to "name=V\nstock_tables=devices/_menu\n",
+    "vendors/v/stock-settings/anti_rbe.tsv" to "# model code tree node key state evidence modes\no0001\tO0001\ta\tyes\ttrue\topen\tx\tno\nt0002\tT0002\tb\tyes\t-\topen\tx\tno\n",
+    "vendors/v/stock-settings/pq_hold.tsv" to "O0001\tv1.0.1\tyes\tno\tno\tx\n", "vendors/v/stock-settings/nodes.tsv" to "picture.mode:ai\timage_ai\tx\nzoom\tzoom_and_move zoom_and_shift\tx\n",
     "vendors/v/remotes/remotes.tsv" to "id\tkind\tvid_pid\tstock\tlumen_kl\nrc\tble_remote\t000d:3841\tO0001,T0002\t1\nir\tir\t3697:0001\tO0001\t1\nold\tble_remote\t-\tO0001\t0\n",
     "$KEYS/Vendor_000d_Product_3841.kl" to "# notes\nkey 113\tSTB_POWER WAKE  # XGIMI: KPPOWER (BT)\nkey 127 TV_MEDIA_CONTEXT_MENU  # XGIMI: MENU = the gear held\nkey 66 SETTINGS  # XGIMI: MOVE_HOME; the gear\nkey 103 DPAD_UP\n",
     "$KEYS/Vendor_3697_Product_0001.kl" to "key 116\tWAKEUP  # XGIMI: POWER, sent by the vendor\nkey 75 STB_POWER WAKE  # XGIMI: DORMANCY\n",
@@ -237,20 +236,20 @@ class ModelRulesTest {
     }
 
     @Test fun tablesOfTheStock() {
-        val table = "devices/_menu/stock_anti_rbe.tsv"
+        val table = "vendors/v/stock-settings/anti_rbe.tsv"
         named("o0001: the row picture.anti_rbe is there, and its stock has no such thing", "GmpfFirmware offers picture.anti_rbe on O0001 v1.0.1", "GmpfFirmware offers picture.anti_rbe on O0001 v1.0.2", change = with(table, "yes\ttrue", "no\t-"))
         named("GmpfFirmware does not offer picture.anti_rbe on O0001 v1.0.1", "GmpfFirmware does not offer picture.anti_rbe on O0001 v1.0.2", firmware = Fake(rainbow = false))
         named("o0001: the row picture.anti_rbe_mode is missing, and its stock has it", change = with(table, "x\tno", "x\tyes"))
         named("o0001: $table has no row for O0001", change = with(table, "O0001", "O0009"))
         // The tables are about the settings app of one maker. The menu alone answers for the models of another one.
-        named(change = with(table, "O0001", "O0009") + ("vendors/v/vendor.conf" to "name=V\n"))
+        named(change = listOf("anti_rbe", "pq_hold", "nodes").associate { "vendors/v/stock-settings/$it.tsv" to null })
         named("hal/model_features.tsv hides ANTI_RBE on O0001", change = mapOf("$ONE/hal/model_features.tsv" to "# code\toff\nO0001\tBOOST ANTI_RBE\n"))
         named("$table: there is no model gone", change = with(table, "t0002\t", "gone\tGONE\ta\tno\t-\topen\tx\tno\nt0002\t"))
-        val hold = "devices/_menu/stock_pq_hold.tsv"
-        named("the row picture.keep_contrast is there, and its stock has no such thing (stock_pq_hold.tsv)", change = with(hold, "\tyes\t", "\tunread\t"))
+        val hold = "vendors/v/stock-settings/pq_hold.tsv"
+        named("the row picture.keep_contrast is there, and its stock has no such thing ($hold)", change = with(hold, "\tyes\t", "\tunread\t"))
         named("t0002: the row picture.keep_contrast is there, and the menu has none of picture.ai_contrast", change = mapOf(second("picture.keep_contrast")))
         named(change = mapOf(second("picture.dynamic_contrast", "picture.keep_contrast")))
-        named("stock_pq_hold.tsv has no row for O0001", "stock_pq_hold.tsv: no model has the code O0009", change = with(hold, "O0001", "O0009"))
+        named("$hold has no row for O0001", "$hold: no model has the code O0009", change = with(hold, "O0001", "O0009"))
     }
 
     @Test fun profileAgainstTheStock() {
@@ -302,7 +301,7 @@ class ModelRulesTest {
         // A reason alone names a row too, and then the other models have to say something about it.
         fun off(reason: String) = with("$ONE/menu.json", "\"game_menu\"", "\"off\": {\"picture.hdr\": $reason}, \"game_menu\"") + with("$TWO/menu.json", "zoom", "zoom picture.hdr")
         named("nothing is said about the row picture.hdr on t0002", change = off("\"no page\"") - "$TWO/menu.json")
-        val stock = with(FACTS, "tree\tabsent", "diff\thdr_page\tstock only\tx\ntree\tabsent") + with("devices/_menu/stock_nodes.tsv", "zoom\t", "picture.hdr\thdr_sheet hdr_page\tx\nzoom\t")
+        val stock = with(FACTS, "tree\tabsent", "diff\thdr_page\tstock only\tx\ntree\tabsent") + with("vendors/v/stock-settings/nodes.tsv", "zoom\t", "picture.hdr\thdr_sheet hdr_page\tx\nzoom\t")
         named("o0001: picture.hdr is off as something that its stock does not have, and the settings of its stock have hdr_page", change = off("\"no page\"") + stock)
         named(change = off("{\"state\": \"adapter\", \"why\": \"no code\"}") + stock)
     }

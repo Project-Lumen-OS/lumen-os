@@ -35,7 +35,7 @@ The Flagship line layer with the stock order of its own Keystone and Picture pag
 `image_mode_custom_base_dapao`, `image_mode_4_color_temp_db_optimusprime`. Picture modes in stock order: AI 10, movie 1,
 sport 9, colour accuracy 29, bright 40, performance 5, Dolby Vision bright and dark; no IMAX Enhanced (feature off,
 `apps/core/lumen-menu/test/stock/picture_modes.json`), no HDR Vivid; Dangbei's picture master 37 has no Lumen row. The
-iris has no dynamic step (f/2.0 to f/7.0). Rainbow reduction: node and feature on (`devices/_menu/stock_anti_rbe.tsv`).
+iris has no dynamic step (f/2.0 to f/7.0). Rainbow reduction: node and feature on (`vendors/xgimi/stock-settings/anti_rbe.tsv`).
 
 Its settings app came with the reports of its users. It is a build of XGIMI's own: compared class by class with the app of the G0171,
 the keystone, the four corners, the zoom, the shift of the lens and of the picture, the light level, the iris, the dynamic black, the projection mode
@@ -63,7 +63,7 @@ its rows for updates and for an installation, as MIRA and AURA have it. What it 
   hash is refused alone (no partial bind of the eye protection pair): then there is no hardware codec plugin store.
 - Vendor calls: the interface hash of the projector decides when the image runs. The G0171 hash opens the G0171 table. Any
   other hash refuses every call, and LumenEyeGuard, whose handshake starts the vendor's human detection, covers the picture.
-- HDMI-CEC defaults: those of the MT9681 platform, because its own framework-res is unread (`devices/_image/cec_stock.tsv`).
+- HDMI-CEC defaults: those of the MT9681 platform, because its own framework-res is unread (`vendors/xgimi/stock-settings/cec.tsv`).
 
 Lumen OS Live writes only to `/data/gsi` and `/metadata/gsi` through the stock gsid. A restart goes back to Dangbei.
 

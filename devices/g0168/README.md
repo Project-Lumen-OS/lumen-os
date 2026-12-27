@@ -36,7 +36,7 @@ newsettings APK 6.03.06.03 (497c931f). So this model is the G0170's data with it
   but f/2.0 in picture modes 5, 25 and 40) as on the G0170, so the same light rows (`vendors/xgimi/lines/rs30/hal/stock_rows.tsv`).
   It lacks the G0170 row 7 (a picture mode 5, 25 or 40 refused while the iris is not f/2.0), which Lumen reads on no
   model, and its lumens_mode / lens_mode links differ (rows 91, 92, 210, 220, 221): the vendor's own light mode.
-  Rainbow reduction and picture hold rows: `devices/_menu/stock_anti_rbe.tsv`, `stock_pq_hold.tsv`.
+  Rainbow reduction and picture hold rows: `vendors/xgimi/stock-settings/anti_rbe.tsv`, `pq_hold.tsv`.
 
 Needs a live check on a unit (not provable from the package): the iris values on the wall, the zoom, shift and
 pan-tilt rows with its own motor ranges, the B872C remote, the wall colour camera.

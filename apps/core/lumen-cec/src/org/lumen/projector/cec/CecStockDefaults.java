@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Once per unit, after the update that brought the stock HDMI-CEC defaults (devices/_image/cec_defaults.tsv): a
+ * Once per unit, after the update that brought the stock HDMI-CEC defaults (vendors/xgimi/cec_defaults.tsv): a
  * switch the device's reset lines name gets its stock value back unless the user switched its row in the Lumen menu
  * (CecSettings.userChose, recorded since this version). The table is the app asset {@link CecDefaults#ASSET}, the
  * device its menu profile names. A value nobody stored needs nothing: the image's framework RRO has the stock

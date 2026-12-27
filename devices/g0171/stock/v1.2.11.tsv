@@ -16,7 +16,7 @@ fact	boot_sha256	b71d4bb4f799a4556793b216187683145ea5ffb5e012dc045637fc73114c649
 fact	vendor_sha256	71d97a1860a01c221d18b6c6b9e5c95d0b28eeda35a3f1fa6598401b7431db3a	vendor.img of the FULL OTA
 fact	vbmeta_sha256	18f53c9f87a6bfd0f68fddebd33f0c1040088b61e1984dcd6f75285fa61f81a5	vbmeta.img of the FULL OTA
 fact	gmpf_hash	3a8aa5e6c42eb994e5922a154ac5a0bae146628f	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so
-fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69	system/framework/framework-res.apk (devices/_image/cec_stock.tsv G0171-v1.2.11, the G0155 v1.1.42 bytes)
+fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69	system/framework/framework-res.apk (vendors/xgimi/stock-settings/cec.tsv G0171-v1.2.11, the G0155 v1.1.42 bytes)
 fact	newsettings	6.03.06.03 497c931fc13842da18c53ac33dcb8886194e842b6083657cc8bb16f5dd32864f	system/priv-app/release_838_newsettings (the G0170 v1.2.5 and X50 v1.3.38 APK)
 fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838
 fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop ro.product.ab_ota_partitions = getprop

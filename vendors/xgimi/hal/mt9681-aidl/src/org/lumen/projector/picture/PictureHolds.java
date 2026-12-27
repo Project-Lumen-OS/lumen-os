@@ -22,7 +22,7 @@ import java.util.Set;
  *                     173: low 1, high 3 (read as stock shows it: 3 high, anything else low)
  *   local contrast    GmTvManager 49 / 45: 0 off, 1 low, 2 medium, 3 high (the level is the value)
  *   dynamic contrast  GmTvManager 114 / 113: 0, 1 (no level exists: xgimipq.db has only dy_contrast_sw)
- * Every MT9681 xgimipq.db read keeps all of them per window-input-mode-videotype key (devices/_menu/stock_pq_hold.tsv),
+ * Every MT9681 xgimipq.db read keeps all of them per window-input-mode-videotype key (vendors/xgimi/stock-settings/pq_hold.tsv),
  * which is why the vendor loads another value on a picture mode, signal or input change. The gate: SDR or HDR10 on
  * screen (78 reads 0 or 1; Dolby Vision, HLG and the other kinds stay as stock) and, for the dynamic black, a picture
  * mode the vendor takes it in (PicturePageSequences.dynamicBlackAllowed). Plain Java, the calls on the caller's HAL thread.
@@ -84,7 +84,7 @@ public final class PictureHolds {
     /**
      * {@code rows} with the option rows: Same contrast and DBLE everywhere where one held setting's row is among them,
      * Turn off DBLE in 3D where the 3D row and a dynamic black switch are, Turn off rainbow reduction in 3D where the 3D
-     * row and the rainbow reduction row are (devices/_menu/stock_anti_rbe.tsv).
+     * row and the rainbow reduction row are (vendors/xgimi/stock-settings/anti_rbe.tsv).
      */
     public static Set<FeatureId> withOption(Set<FeatureId> rows) {
         Set<FeatureId> s = new java.util.LinkedHashSet<>(rows);

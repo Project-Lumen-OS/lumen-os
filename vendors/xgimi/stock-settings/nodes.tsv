@@ -1,4 +1,4 @@
-# devices/_menu/stock_nodes.tsv: the stock settings-tree nodes (XGIMI newsettings settings_tree_product_*) behind a menu
+# vendors/xgimi/stock-settings/nodes.tsv: the stock settings-tree nodes (XGIMI newsettings settings_tree_product_*) behind a menu
 # row or option of the Z9X app, so ./gradlew :image-plan:modelRules can hold a model's menu against its own stock tree:
 # a row or option the model shows needs one of its nodes in that tree (never a row the stock does not have), and a row
 # whose node is there cannot be off as something that the stock does not have. The nodes are the Z9X tree's

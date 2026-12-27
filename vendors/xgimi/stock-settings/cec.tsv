@@ -1,4 +1,4 @@
-# The stock HDMI-CEC defaults behind devices/_image/cec_defaults.tsv, read from the stock dumps with
+# The stock HDMI-CEC defaults behind vendors/xgimi/cec_defaults.tsv, read from the stock dumps with
 # `aapt2 dump resources framework-res.apk`, the bools config_cec*. ./gradlew guardGenerated holds every column and every set
 # line against the table: a model whose stock differs needs a device line there.
 #

@@ -53,29 +53,39 @@ internal class StockFacts(files: RuleFiles, model: Model) {
 
 /**
  * A menu shows what the stock of the model has, and says of everything else why it is off. Every rule ties a piece of the profile to a fact, so a row that the stock does not have and
- * one that got lost are both found. A model without facts of its own is asked by the tables in devices/_menu alone.
+ * one that got lost are both found. A model without facts of its own is asked by the tables of its maker alone.
  */
 internal class StockRules(private val files: RuleFiles, private val menus: ModelMenus, private val firmware: AppFirmware) {
     private class Line(val row: List<String>) { operator fun get(at: Int) = row.getOrElse(at) { "" } }
 
-    /** The rainbow reduction by model and code, whether the stock keeps its contrast for each input and picture mode by code, and the nodes of the settings app behind a row. */
-    private val rainbow by lazy { files.rows("$TABLES/stock_anti_rbe.tsv").map(::Line).groupBy { it[0] } }
-    private val contrast by lazy { files.rows("$TABLES/stock_pq_hold.tsv").associate { it[0] to it[2] } }
-    private val nodes by lazy { files.rows("$TABLES/stock_nodes.tsv").map { it[0] to words(it[1]) } }
+    /** What somebody has written down about the settings app of a maker, in [folder]. */
+    private inner class Settings(folder: String) {
+        /** The rainbow reduction by model and code. */
+        val rainbows = "$folder/anti_rbe.tsv"
+        val rainbow = files.rows(rainbows).map(::Line).groupBy { it[0] }
+        /** Whether the stock keeps its contrast for each input and picture mode, by code. */
+        val holds = "$folder/pq_hold.tsv"
+        val contrast = files.rows(holds).associate { it[0] to it[2] }
+        /** The nodes behind a row of the menu. */
+        val nodes = files.rows("$folder/nodes.tsv").map { it[0] to words(it[1]) }
+    }
+    private val known = HashMap<String, Settings?>()
+
+    /** Null for a maker without these tables. The menu alone answers for its models. */
+    private fun settings(model: Model): Settings? = "vendors/${model.vendor}/$SETTINGS".let { folder -> known.getOrPut(folder) { if (files.text("$folder/anti_rbe.tsv") == null) null else Settings(folder) } }
 
     fun faults(model: Model): List<String> {
         // Without a menu nobody has read the stock of the model yet.
         val rows = menus.of(model) ?: return casting(model, null).map { "${model.id}: $it" }
         val menu = Menu(ProjectorMenu.text("devices/${model.id}/menu.json") { files.need(it).encodeToByteArray() })
         val facts = StockFacts(files, model)
-        return (casting(model, rows.on) + (if (written(model)) rainbow(model, menu) else emptyList()) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + choices(facts, menu) + tree(facts, menu, rows) + features(model, facts, menu)).map { "${model.id}: $it" }
+        return (casting(model, rows.on) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + choices(facts, menu) + tree(facts, menu, rows, settings(model)?.nodes.orEmpty()) + features(model, facts, menu)).map { "${model.id}: $it" }
     }
 
-    /** Whether the settings app of the maker is the one that the tables are about. A maker says so in its vendor.conf. The menu alone answers for the models of any other one. */
-    private fun written(model: Model) = files.text("vendors/${model.vendor}/vendor.conf").orEmpty().lines().any { it == "stock_tables=$TABLES" }
-
     /** To be asked behind all models. */
-    fun unused(models: List<Model>): List<String> = (rainbow.keys - models.map { it.id }.toSet()).map { "$TABLES/stock_anti_rbe.tsv: there is no model $it" } + (contrast.keys - models.flatMap { it.codes }.toSet()).map { "$TABLES/stock_pq_hold.tsv: no model has the code $it" }
+    fun unused(models: List<Model>): List<String> = models.mapNotNull(::settings).distinct().flatMap { tables ->
+        (tables.rainbow.keys - models.map { it.id }.toSet()).map { "${tables.rainbows}: there is no model $it" } + (tables.contrast.keys - models.flatMap { it.codes }.toSet()).map { "${tables.holds}: no model has the code $it" }
+    }
 
     /** Every model says of each row that any of them names whether it has it, or why not. To be asked behind all models. */
     fun unanswered(models: List<Model>): List<String> {
@@ -94,24 +104,26 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         (if (rows == null) emptyList() else listOf("airplay", "miracast").filter { model["cast", it] != "1" }.map { "[cast] $it is not '1'" } + listOf("mirroring", "settings.casting").filter { it !in rows }.map { "the menu has no row $it" })
 
     private fun rainbow(model: Model, menu: Menu): List<String> {
-        val rows = rainbow[model.id].orEmpty()
-        val lost = model.codes.filter { code -> rows.none { it[1] == code } }.map { "$TABLES/stock_anti_rbe.tsv has no row for $it" }
+        val table = settings(model) ?: return emptyList()
+        val rows = table.rainbow[model.id].orEmpty()
+        val lost = model.codes.filter { code -> rows.none { it[1] == code } }.map { "${table.rainbows} has no row for $it" }
         // Stock shows the switch only with both: the node in the tree of its settings and the line in its feature.xml.
         val has = rows.associate { it[1] to (it[3] == "yes" && it[4] == "true") }
         val modes = rows.any { it[7] == "yes" }
         val own = files.text("devices/${model.id}/hal/model_features.tsv")?.let { files.rows("devices/${model.id}/hal/model_features.tsv") }?.associate { it[0] to words(it.getOrElse(1) { "" }) }
         val hidden = own?.let { table -> has.filter { (code, stock) -> (ANTI in table[code].orEmpty()) == stock }.map { (code, stock) -> "hal/model_features.tsv ${if (stock) "hides" else "does not hide"} $ANTI on $code" } }.orEmpty()
         val calls = if (!AppTables.asksFirmware(model)) emptyList() else has.filterKeys { it in model.codes }.flatMap { (code, stock) -> model.stocks.filter { firmware.offered(RAINBOW, code, it) != stock }.map { "GmpfFirmware ${if (stock) "does not offer" else "offers"} $RAINBOW on $code $it" } }
-        return lost + shown("the row $RAINBOW", RAINBOW in menu, has.values.any { it }, "stock_anti_rbe.tsv") + shown("the row ${RAINBOW}_mode", "${RAINBOW}_mode" in menu, modes, "stock_anti_rbe.tsv") + hidden + calls
+        return lost + shown("the row $RAINBOW", RAINBOW in menu, has.values.any { it }, table.rainbows) + shown("the row ${RAINBOW}_mode", "${RAINBOW}_mode" in menu, modes, table.rainbows) + hidden + calls
     }
 
     /** Lumen offers one value for all inputs and picture modes where the model has a setting that it can hold, and on the MT9681 only if its stock keeps a value for each of them. */
     private fun contrast(model: Model, menu: Menu): List<String> {
         val holds = held.any { it in menu }
         if (!AppTables.asksFirmware(model)) return if (CONTRAST in menu && !holds) listOf("the row $CONTRAST is there, and the menu has none of ${held.joinToString(", ")}") else emptyList()
+        val table = settings(model) ?: return emptyList()
         return model.codes.flatMap { code ->
-            val stock = contrast[code] ?: return@flatMap listOf("$TABLES/stock_pq_hold.tsv has no row for $code")
-            shown("the row $CONTRAST", CONTRAST in menu, stock == "yes" && holds, "stock_pq_hold.tsv")
+            val stock = table.contrast[code] ?: return@flatMap listOf("${table.holds} has no row for $code")
+            shown("the row $CONTRAST", CONTRAST in menu, stock == "yes" && holds, table.holds)
         }
     }
 
@@ -148,8 +160,8 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         facts.choices(tree)?.let { stock -> same("the choice of $row", menu.options(row).filter { it != "dv_bright" && it != "dv_dark" }, stock) }.orEmpty()
     } + facts.values("tree", "absent").filter { it in menu }.map { "the row $it is there, and the settings of its stock have no such node" }
 
-    /** Against the settings of the Z9X, whose nodes are in stock_nodes.tsv. */
-    private fun tree(facts: StockFacts, menu: Menu, rows: ProjectorMenu.Rows): List<String> {
+    /** Against the settings of the Z9X, whose [nodes] are in nodes.tsv. */
+    private fun tree(facts: StockFacts, menu: Menu, rows: ProjectorMenu.Rows, nodes: List<Pair<String, List<String>>>): List<String> {
         val (more, less) = facts.keys("diff", "stock only") to facts.keys("diff", "Z9X only")
         if (more.isEmpty() && less.isEmpty()) return emptyList()
         val shown = nodes.filter { (what, _) -> what.substringBefore(':') in menu && (':' !in what || what.substringAfter(':') in menu.options(what.substringBefore(':'))) }
@@ -195,7 +207,7 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         .fold(emptyMap()) { rows, row -> if (row[0].startsWith("-")) rows - row[0].drop(1) else rows + (row[0] to row.getOrElse(1) { "" }) }
 
     private companion object {
-        const val TABLES = "devices/_menu"
+        const val SETTINGS = "stock-settings"
         const val RAINBOW = "picture.anti_rbe"
         const val ANTI = "ANTI_RBE"
         const val CONTRAST = "picture.keep_contrast"

@@ -128,7 +128,7 @@ These tables are still written by hand, because they are evidence or a decision 
 | where | what |
 |---|---|
 | `vendors/<maker>/remotes/remotes.tsv` | the code in the row of each remote that comes with the projector or works with it, if the maker has this table |
-| `devices/_menu/stock_*.tsv`, `devices/_image/cec_stock.tsv` | facts of the original menu and of its HDMI-CEC settings, for a maker whose `vendor.conf` says `stock_tables`. They are about the settings app of XGIMI |
+| `vendors/<maker>/stock-settings/*.tsv` | facts of the original menu and of its HDMI-CEC settings, if the maker has this folder |
 | `projection_screen.json` and `picture_image.json` in `apps/core/lumen-menu/test/stock` | the nodes of its tree of the original settings, if the tree that its `sections` name is not there yet |
 | `vendors/<maker>/remotes/own_remotes.tsv` | the remote that it comes with, if its menu has the row `focus.guide`. Where units come with different ones there is no row, and the hint in its menu is `focus_guide_remote` |
 | `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the line, on the MT9681 | the light and the picture modes. Add the code only after you have read its own firmware: without a row it has no light level, no iris and no dynamic black, and without its row `proven` no motor, no corner and no placement moves. What the table does not have is `off` in its menu |

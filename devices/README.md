@@ -96,7 +96,7 @@ The reason is a text if the projector has no such thing, or has it in another pl
 ```
 
 `adapter` means that code or a look at a unit is missing, `unread` that nobody has read the files of the stock that would say it. A new model inherits reasons as well, so read them against
-its stock. The rules help with that: where a node of the original settings is known to belong to a row (`stock_nodes.tsv` in `_menu`) and the facts of the model have it, a plain text is refused.
+its stock. The rules help with that: where a node of the original settings is known to belong to a row (`stock-settings/nodes.tsv` of its maker) and the facts of the model have it, a plain text is refused.
 
 ## What each model has
 

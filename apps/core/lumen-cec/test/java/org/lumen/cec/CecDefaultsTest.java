@@ -19,7 +19,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-/** The HDMI-CEC defaults of every image (devices/_image/cec_defaults.tsv) and the steps that a unit runs once after an update. */
+/** The HDMI-CEC defaults of every image (vendors/xgimi/cec_defaults.tsv) and the steps that a unit runs once after an update. */
 final class CecDefaultsTest {
     private static final CecSetting WAKE = TV_WAKE_ON_ONE_TOUCH_PLAY, STANDBY = TV_SEND_STANDBY_ON_SLEEP;
     private static final String HB = "goat_elegant", Z9X = "horse_popular", PLAY6 = "dragon_healthy";
@@ -28,7 +28,7 @@ final class CecDefaultsTest {
     private final List<String> log = new ArrayList<>();
 
     private static CecDefaults shipped() throws IOException {
-        return CecDefaults.parse(Files.readString(Path.of(System.getProperty("lumen.root"), "devices/_image/cec_defaults.tsv")));
+        return CecDefaults.parse(Files.readString(Path.of(System.getProperty("lumen.root"), "vendors/xgimi/cec_defaults.tsv")));
     }
 
     /** A table with every default and nothing else. */

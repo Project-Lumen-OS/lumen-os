@@ -26,7 +26,7 @@ fact	boot_sha256	a25deb12139993c1755729f9efaecd0a68135ae771889ff3efcda4ff7765a81
 fact	vendor_sha256	3dd01397226d1f1cd51502a8bfd1e3a7ddceb621692373ae5a773df500983d66	vendor.img of the FULL OTA (1419034624 B)
 fact	vbmeta_sha256	4c7c791ce8ff242e8f5fb94abaabea79e594233798c7110c0010087c2a11abf4	vbmeta.img of the FULL OTA
 fact	gmpf_hash	3a8aa5e6c42eb994e5922a154ac5a0bae146628f	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so
-fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69	system/framework/framework-res.apk (devices/_image/cec_stock.tsv G0171-v1.1.78, the v1.1.66 and v1.2.11 bytes)
+fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69	system/framework/framework-res.apk (vendors/xgimi/stock-settings/cec.tsv G0171-v1.1.78, the v1.1.66 and v1.2.11 bytes)
 fact	newsettings	6.03.04.28 9a7baa650ceedf34cb966a0c84376cda64224c1fe5cb842b80d286011fd23f75	system/priv-app/release_838_newsettings: the v1.1.66 APK (settings_tree_product_athena35profs and picture.json byte-equal to v1.2.11)
 fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (the v1.1.66 and v1.2.11 APK, sha256 350d0640)
 fact	slot	_a	getprop ro.boot.slot_suffix of the unit, ro.boot.dynamic_partitions true
@@ -44,4 +44,4 @@ fact	size_system_ext	24244224	system_ext.img of the FULL OTA
 fact	restore_bin	XGIMI_HORSEPOPULAR_XR05C.bin	xgimiconfig/G0171/system.ini UpdateBinName (the v1.1.78 file); 2360873728 B, ETag 9c641376ef8aea51c918299ed90d77b2
 fact	model_prop_sha256	5cc8162fdece6f31b1f8b561fd1f8426db2ec07222df0468b9aa78be9b399fc6	vendor/etc/xgimimodelname/G0171/build.prop (the v1.1.66 and v1.2.11 file)
 fact	feature_sha256	541e464361e2b6e379c29e36159cd63efa359b3ddfd5253c70a8cc7a78b2dc4d	xgimiconfig/G0171/feature/feature.xml (the v1.1.66 and v1.2.11 file)
-fact	pq_db_sha256	8af18c46e179d209ea2718df159e7b0869cab74bce5ea9b97cc25832a81583c2	xgimiconfig/G0171/pq/xgimipq.db, a link to the G0155 file (the v1.1.66 bytes; devices/_menu/stock_pq_hold.tsv G0171 V1.1.78)
+fact	pq_db_sha256	8af18c46e179d209ea2718df159e7b0869cab74bce5ea9b97cc25832a81583c2	xgimiconfig/G0171/pq/xgimipq.db, a link to the G0155 file (the v1.1.66 bytes; vendors/xgimi/stock-settings/pq_hold.tsv G0171 V1.1.78)

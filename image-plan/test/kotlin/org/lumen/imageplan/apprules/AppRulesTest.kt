@@ -297,10 +297,10 @@ class AppRulesTest {
 
     @Test fun hdmiCec(): Unit = lab.run {
         val said = "<resources><bool name=\"config_cecSetMenuLanguageEnabled_default\">true</bool></resources>"
-        val xgimi = table("vendors/v/lines/one/one.toml", "vendor = 'v'", "vendor = 'xgimi'")
-        named(change = listOf(xgimi, "FW:$CEC" to said))
-        named("m1: 0 packages have", "m2: 0 packages have", change = listOf(xgimi))
-        named("m1: 2 packages have", change = listOf(xgimi, "FW:$CEC" to said), more = mapOf("FW2" to Triple("LumenOther", "m1", mapOf(CEC to said, MANIFEST to manifest("org.lumen.other")))))
+        val written = "vendors/v/cec_defaults.tsv" to "default hdmi_cec_enabled 1\n"
+        named(change = listOf(written, "FW:$CEC" to said))
+        named("m1: 0 packages have", "m2: 0 packages have", change = listOf(written))
+        named("m1: 2 packages have", change = listOf(written, "FW:$CEC" to said), more = mapOf("FW2" to Triple("LumenOther", "m1", mapOf(CEC to said, MANIFEST to manifest("org.lumen.other")))))
         named("FW: apps/x/res/values/config.xml says something about HDMI-CEC", "FW:res/values/config.xml" to said)
         named("P1: it has the page of HDMI-CEC, and assets/lumen_cec/defaults.tsv is missing", "P1:src/org/lumen/projector/cec/CecStockDefaults.java" to java("src/org/lumen/projector/cec/X", "final class CecStockDefaults {}"))
     }

@@ -349,7 +349,7 @@ public enum FeatureId {
      * the user's option "Same contrast and DBLE everywhere" (org.lumen.aipq.PictureHold): on, AI contrast,
      * dynamic black and its level, local contrast and dynamic contrast keep the user's values in every picture mode,
      * for SDR and HDR10, on every input (the vendor stores them per key and moves them through the links of its picture database,
-     * devices/_menu/stock_pq_hold.tsv), and the AI contrast and local contrast rows stay with HDR10 content; off = stock
+     * vendors/xgimi/stock-settings/pq_hold.tsv), and the AI contrast and local contrast rows stay with HDR10 content; off = stock
      */
     PICTURE_KEEP_CONTRAST("picture.keep_contrast", FeatureKind.TOGGLE),
     /** the HDR enhancement page (stock picture_hdr_enhancement: tone mapping, screen size and gain), HDR content only */

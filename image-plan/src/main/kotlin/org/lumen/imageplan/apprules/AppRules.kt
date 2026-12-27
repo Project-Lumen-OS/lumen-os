@@ -33,7 +33,7 @@ internal class AppRules(private val root: Path, private val trees: List<AppTree>
     private fun model(id: String) = models.model(id)
 
     /** Everything that is wrong, one line for each problem. */
-    fun faults(): List<String> = listOf<() -> List<String>>({ HalCalls(trees, ::model, ::text).faults() }, ::keys, { Components(trees).faults() }, { trees.flatMap { ModuleTables(it).faults() } }, { PowerMenu(trees).faults(every) }, { CecDefaults(trees) { model(it).vendor }.faults(every) }, { ImageHelpers(trees, ::model, ::text).faults() }).flatMap { question ->
+    fun faults(): List<String> = listOf<() -> List<String>>({ HalCalls(trees, ::model, ::text).faults() }, ::keys, { Components(trees).faults() }, { trees.flatMap { ModuleTables(it).faults() } }, { PowerMenu(trees).faults(every) }, { CecDefaults(trees) { text("vendors/${model(it).vendor}/cec_defaults.tsv") != null }.faults(every) }, { ImageHelpers(trees, ::model, ::text).faults() }).flatMap { question ->
         try { question() } catch (wrong: IllegalArgumentException) { listOf(wrong.message ?: "$wrong") }
     }.distinct()
 
@@ -161,19 +161,21 @@ internal class PowerMenu(private val trees: List<AppTree>) {
     }
 }
 
-/** What HDMI-CEC does before the user says something: one file of resources for all projectors of XGIMI, and the table behind it for the page of the projector app. ./gradlew generateCec makes the one of the other. */
-internal class CecDefaults(private val trees: List<AppTree>, private val vendor: (String) -> String) {
+/** What HDMI-CEC does before the user says something: one file of resources for all projectors of a maker, and the table behind it for the page of the projector app. ./gradlew generateCec makes the one of the other. */
+internal class CecDefaults(private val trees: List<AppTree>, private val written: (String) -> Boolean) {
     fun faults(every: Boolean): List<String> {
         val with = trees.associateWith { tree -> tree.origins.keys.filter { it.startsWith("res/values") && "\"config_cec" in tree.text(it) } }.filterValues { it.isNotEmpty() }
-        val problems = with.flatMap { (tree, files) -> files.map(tree.origins::getValue).filter { it != MADE }.map { "${tree.key}: $it says something about HDMI-CEC, and that belongs into $TABLE" } } +
-            trees.filter { it.has(PAGE) && it.origins[ASSET] != TABLE }.map { "${it.key}: it has the page of HDMI-CEC, and $ASSET is ${it.origins[ASSET] ?: "missing"} in place of $TABLE" }
+        val problems = with.flatMap { (tree, files) -> files.map(tree.origins::getValue).filterNot(made::matches).map { "${tree.key}: $it says something about HDMI-CEC, and that belongs into $TABLE of its maker" } } +
+            trees.filter { it.has(PAGE) && it.origins[ASSET]?.let(table::matches) != true }.map { "${it.key}: it has the page of HDMI-CEC, and $ASSET is ${it.origins[ASSET] ?: "missing"} in place of $TABLE of its maker" }
         if (!every) return problems
-        return problems + trees.flatMap { it.models }.distinct().sorted().filter { vendor(it) == "xgimi" }.associateWith { model -> with.keys.count { model in it.models } }.filterValues { it != 1 }.map { (model, count) -> "$model: $count packages have $MADE, and it has to be one" }
+        return problems + trees.flatMap { it.models }.distinct().sorted().filter(written).associateWith { model -> with.keys.count { model in it.models } }.filterValues { it != 1 }.map { (model, count) -> "$model: $count packages have $MADE of its maker, and it has to be one" }
     }
 
     private companion object {
-        const val TABLE = "devices/_image/cec_defaults.tsv"
-        const val MADE = "vendors/xgimi/overlays/framework/res/values/lumen_cec.xml"
+        const val TABLE = "cec_defaults.tsv"
+        const val MADE = "overlays/framework/res/values/lumen_cec.xml"
+        val table = Regex("vendors/[^/]+/$TABLE")
+        val made = Regex("vendors/[^/]+/$MADE")
         const val ASSET = "assets/lumen_cec/defaults.tsv"
         const val PAGE = "src/org/lumen/projector/cec/CecStockDefaults.java"
     }

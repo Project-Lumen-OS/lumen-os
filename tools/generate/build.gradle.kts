@@ -46,8 +46,8 @@ fun subject(task: String, name: String, what: String, vararg files: String) {
     compare.configure { reads.from(fileTree(rootDir) { include(*files) }) }
 }
 
-subject("generateCec", "cec", "the HDMI-CEC defaults of the projectors of XGIMI as resources of Android",
-    "devices/_image/cec_*.tsv", "vendors/xgimi/overlays/framework/res/values/lumen_cec.xml", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml")
+subject("generateCec", "cec", "the HDMI-CEC defaults of the projectors of each maker as resources of Android",
+    "vendors/*/cec_defaults.tsv", "vendors/*/stock-settings/cec.tsv", "vendors/*/overlays/framework/res/values/lumen_cec.xml", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml")
 subject("generateHalCodes", "halCodes", "the classes with the calls to the vendor HALs",
     "vendors/**/calls.tsv", "vendors/*/hal-tables/**", "vendors/**/hal/GmpfCall.java", "vendors/**/hal/HalCodes.java", "vendors/**/eyeguard/GmpfCall.java", "vendors/**/GmpfIface.java", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml")
 subject("generateKeyboard", "keyboard", "the Cyrillic and Arabic pages of Lumen Keyboard", "apps/keyboard/res/xml/lumen_*.xml")

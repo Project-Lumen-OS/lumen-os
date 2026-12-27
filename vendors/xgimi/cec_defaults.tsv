@@ -1,5 +1,5 @@
 # The HDMI-CEC defaults of every Lumen image: the stock XGIMI values (2026-11-15: do it the way stock does it).
-# One table for all models, a model differs only where its own stock does (evidence: devices/_image/cec_stock.tsv).
+# One table for all models, a model differs only where its own stock does (evidence: vendors/xgimi/stock-settings/cec.tsv).
 # ./gradlew generateCec writes the values into the framework RRO of each image (res/values/lumen_cec.xml,
 # read by system_server's HdmiCecConfig: a value the user stored wins). Every projector app with the HDMI-CEC page
 # ships this file as the asset lumen_cec/defaults.tsv (apps/core/lumen-cec CecDefaults).
@@ -50,7 +50,7 @@ reset    goat_elegant    tv_wake_on_one_touch_play
 
 # 2026-11-26: every HDMI-CEC switch is ON by default on every family ("users who do not want it switch it
 # off"). Stock: send standby on sleep 0 and wake on <Image View On> 0 on every Android 13/14 XGIMI system (Play 6 A11:
-# wake 1), see the columns of cec_stock.tsv. Units that ran an older table get every switch ON once
+# wake 1), see the columns of stock-settings/cec.tsv. Units that ran an older table get every switch ON once
 # (CecDefaults.allOnOnce, flag cec_defaults_v1_applied), after that the user's choice is never touched again.
 owner    tv_send_standby_on_sleep                  1
 owner    tv_wake_on_one_touch_play                 1
