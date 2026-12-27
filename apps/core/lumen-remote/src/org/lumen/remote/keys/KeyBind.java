@@ -113,6 +113,7 @@ public final class KeyBind {
     private static String appOf(Context c, int code) {
         KeyBinds binds = KeyBinds.of(c);
         String app = binds.app(code);
+        if (KeyTargets.off(c, app)) return null;                       // its binding stays for when the module is on again
         if (app == null || KeyTargets.usable(c, app)) return app;
         gone(c, code);
         return null;

@@ -49,6 +49,9 @@ public final class KeyActions {
         /** Runs one of its values (the key's short press). */
         void run(Context c, String value);
 
+        /** A value of it that is kept and does not act for now, a row of a module that is switched off: the key works as before. */
+        default boolean off(Context c, String value) { return false; }
+
         /** Where its actions come in the list: lower first (the professional page's rows 0, the Store modules' rows 1). */
         default int rank() { return 0; }
     }
@@ -90,6 +93,11 @@ public final class KeyActions {
     }
 
     /** A saved action of the table or of the app's run-time actions. */
+    static boolean off(Context c, String value) {
+        More m = index(value) < 0 ? moreOf(value) : null;
+        return m != null && m.off(c, value);
+    }
+
     static boolean known(String value) {
         return index(value) >= 0 || moreOf(value) != null;
     }

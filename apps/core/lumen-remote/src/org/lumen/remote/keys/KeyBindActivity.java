@@ -142,7 +142,8 @@ public final class KeyBindActivity extends Activity implements KeyScreen.Env {
 
     @Override
     public String appOf(int code) {
-        return binds.app(code);
+        String app = binds.app(code);
+        return KeyTargets.off(this, app) ? null : app;
     }
 
     @Override

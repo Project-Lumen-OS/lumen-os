@@ -191,6 +191,12 @@ public final class AddOnRows {
             return ProKeys.offers(keyOf(value)) ? "palette" : "tiles";   // on the professional page: its icon
         }
 
+        @Override public boolean off(Context c, String value) {
+            Source s = source;
+            String key = keyOf(value);
+            return s != null && key != null && s.title(key) == null;
+        }
+
         @Override public void run(Context c, String value) {
             Source s = source;
             String key = keyOf(value);
