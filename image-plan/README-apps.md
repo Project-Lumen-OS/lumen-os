@@ -38,6 +38,7 @@ One word with its arguments on a line. `#` begins a note. Names are relative to 
 | `app NAME` | the name of the package, once |
 | `base DIR [LIST]` | every file of the folder, or only those that the file LIST names |
 | `module NAME` | a shared module of `apps/core` or `vendors/*/modules`, or one by its path |
+| `library NAME` | a library of others, by its name in the bundle `apps` of [libs.versions.toml](../gradle/libs.versions.toml). The package gets it as a whole |
 | `parts DIR` | a folder of optional parts: each folder in it is one, with `src/`, `res/`, `assets/` and `manifest/` of its own, and stays out without its line `feature` |
 | `file SRC DEST` | one file. `{device}/wallcolor.conf` gives the words of the table `[wallcolor]` of the model with its families, one `key=value` a line |
 | `menu SRC DEST` | the merged menu of the model, from its layer `menu.json` and those below it |
@@ -86,7 +87,7 @@ package=org.lumen.qr
 depends=lumen-ui
 ```
 
-`src/` has only classes of that package (`packages=` names more of them). Every resource, and every file below `res/` that is not in `values`, begins with `lumen_`, so that no two modules meet. `README*.md`, `test/`, `tools/`, `image/`, `share/` and tables outside of `assets/` stay out of the apps.
+`src/` has only classes of that package (`packages=` names more of them). A module whose classes call a library of others says `libraries=gson`, and every app that takes the module gets it. Every resource, and every file below `res/` that is not in `values`, begins with `lumen_`, so that no two modules meet. `README*.md`, `test/`, `tools/`, `image/`, `share/` and tables outside of `assets/` stay out of the apps.
 
 A module has the texts and the pictures of everybody who takes it, and an app gets the ones that something in it names: `R.string.lumen_x` in a class, `@string/lumen_x` in a resource or a manifest, `lumen_x` in a table of its assets. If a name is put
 together while the app runs, write its beginning as one text in quotes, `"lumen_signal_" + key`: that names all of them. The classes and the assets of a module come as a whole.

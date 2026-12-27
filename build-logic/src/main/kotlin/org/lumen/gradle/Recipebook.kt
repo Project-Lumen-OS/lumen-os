@@ -10,8 +10,8 @@ import org.lumen.imageplan.appsource.Part
 import org.lumen.imageplan.appsource.Recipe
 import org.lumen.imageplan.appsource.Recipes
 
-/** What an app or a module is made of, by names of the checkout: [folders] with `src` and `res`, single [files], and [said], the files that say so. [made] has a source that a generator writes. */
-internal class Ingredients(val folders: List<String>, val files: List<String>, val said: List<String>, val made: Boolean = false)
+/** What an app or a module is made of, by names of the checkout: [folders] with `src` and `res`, single [files], the [libraries] of others, and [said], the files that say so. [made] has a source that a generator writes. */
+internal class Ingredients(val folders: List<String>, val files: List<String>, val libraries: List<String>, val said: List<String>, val made: Boolean = false)
 
 /**
  * The recipes of the apps and the module.conf of the shared modules (image-plan/README-apps.md), for the tests. It is the reader that makes the packages, so a test is compiled of what its app is made of, and nobody
@@ -33,7 +33,7 @@ internal class Recipebook(root: File) {
     /** What lies in [folder]: an app with its app.layers, or a module with everything that it depends on. Null for a folder that has neither. */
     fun beside(folder: String): Ingredients? = when {
         checkout.isFile("$folder/app.layers") -> of(recipes.read("$folder/app.layers", null))
-        checkout.isFile("$folder/module.conf") -> closure(folder).let { all -> Ingredients(all, emptyList(), all.map { "$it/module.conf" }) }
+        checkout.isFile("$folder/module.conf") -> closure(folder).let { all -> Ingredients(all, emptyList(), librariesOf(all), all.map { "$it/module.conf" }) }
         else -> null
     }
 
@@ -48,6 +48,8 @@ internal class Recipebook(root: File) {
         return found.toList()
     }
 
+    private fun librariesOf(modules: List<String>) = modules.flatMap { AppModule.read(checkout, it).libraries }
+
     private fun of(recipe: Recipe, families: List<String> = emptyList()): Ingredients {
         val folders = recipe.parts.flatMap { part ->
             when (part) {
@@ -58,9 +60,10 @@ internal class Recipebook(root: File) {
             }
         } + listOfNotNull(recipe.top?.text)
         val files = recipe.parts.filterIsInstance<Part.Single>().map { it.from }.filter { it.endsWith(".java") }
+        val libraries = recipe.parts.filterIsInstance<Part.Library>().map { it.name } + librariesOf(recipe.parts.filterIsInstance<Part.Module>().map { it.from })
         // a line of a recipe knows its place, FILE:LINE, so this has the fragments too
         val said = listOf(recipe.path) + recipe.parts.map { it.at.substringBeforeLast(':') } + families
-        return Ingredients(folders.distinct(), files, said.distinct(), recipe.parts.any { it is Part.Made && it.to.endsWith(".java") })
+        return Ingredients(folders.distinct(), files, libraries.distinct(), said.distinct(), recipe.parts.any { it is Part.Made && it.to.endsWith(".java") })
     }
 
     companion object {

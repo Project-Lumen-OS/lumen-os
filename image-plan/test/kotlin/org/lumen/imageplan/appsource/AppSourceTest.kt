@@ -131,6 +131,14 @@ class AppSourceTest {
         check("res/drawable/icon.xml" in own.names && "src/org/lumen/x/deep/D.java" in own.names)
     }
 
+    // The compiler of the package takes them by these names.
+    @Test fun libraries(): Unit = lab.run {
+        val module = "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\nlibraries=two one\n"
+        check("LIBRARIES" !in small("module lumen-x\n").names)
+        check(small("library three\nlibrary one\nmodule lumen-x\n", module).text("LIBRARIES") == "one\nthree\ntwo\n")
+        refused("$AT: cannot read \"library one two\"") { small("library one two\n") }
+    }
+
     @Test fun textsOfAModule(): Unit = lab.run {
         fun strings(vararg names: String) = names.joinToString("", "<resources>\n", "</resources>\n") { "    <string name=\"$it\">$it</string>\n" }
         val texts = arrayOf("$X/res/values/more.xml" to "<!-- all -->\n" + strings("lumen_a", "lumen_b", "lumen_key_one", "lumen_key_two"), "$X/res/values-ru/more.xml" to strings("lumen_a", "lumen_b"), "$X/res/values-ru/late.xml" to strings("lumen_b"),

@@ -72,6 +72,10 @@ val appRules = tasks.register<AppRules>("appRules") {
     answer.set(out.map { it.file("rules.txt") })
 }
 
+// The libraries of others that a recipe or a module.conf may name. Each comes alone, so what one of them needs while it runs has to be named too.
+val appLibraries = configurations.create("appLibraries") { isCanBeConsumed = false; isTransitive = false }
+the<VersionCatalogsExtension>().named("libs").findBundle("apps").get().get().forEach { dependencies.add(appLibraries.name, it) }
+
 // Any package of a code will do, for each one is held to the sources of its code.
 val treeOfCode = table.rows.groupBy { it.code }.mapValues { (code, rows) ->
     trees.zip(asked.map { all -> all.firstOrNull { it.code == code } ?: rows.first() }.orElse(rows.first())) { all, row -> all.dir(row.key) }
@@ -94,6 +98,7 @@ val codes = treeOfCode.mapValues { (code, tree) ->
         key.set(code)
         this.tree.set(tree)
         generated.set(resourceTasks.getValue(code).flatMap { it.generated })
+        libraries.from(appLibraries)
         platform.set(androidPlatform.flatMap { it.destination })
         sdk.set(androidPlatform.flatMap { it.sdk })
         destination.set(out.map { it.dir("code/$code") })

@@ -39,6 +39,8 @@ projects, unmodified unless a patch in lineage/patches says otherwise):
   - The Android Open Source Project, Apache License 2.0 and the licenses listed in the image's
     /system/etc/NOTICE.xml.gz.
   - LineageOS 21, Apache License 2.0 (and the licenses of its components).
+  - Gson (Copyright 2008 Google LLC), Apache License 2.0 (LICENSES/Apache-2.0.txt), inside the apps
+    of Lumen OS that read or write JSON for others.
   - The font Inter (Copyright 2016 The Inter Project Authors), SIL Open Font License 1.1, inside the
     apps of Lumen OS, with its OFL text beside it. The boot animation (platform/image/bootanimation.zip) is drawn from geometry and
     uses no font.

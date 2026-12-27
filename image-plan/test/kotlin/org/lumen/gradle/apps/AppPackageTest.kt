@@ -98,13 +98,13 @@ class AppPackageTest {
 
     // Whatever would be missing in the package without a word is refused, and so are sources that are not there.
     @Test fun sources() {
-        val sources = AppTree("Home", tree("BUILD_VERSION" to "7 0.7\n", "R_EXTRA_PACKAGES" to "org.lumen.icons # shared\n\n", "test/T.kt" to "t", "README.md" to "r", "core.tsv" to "t", "image/x.xml" to "i"))
+        val sources = AppTree("Home", tree("BUILD_VERSION" to "7 0.7\n", "R_EXTRA_PACKAGES" to "org.lumen.icons # shared\n\n", "LIBRARIES" to "gson\n", "test/T.kt" to "t", "README.md" to "r", "core.tsv" to "t", "image/x.xml" to "i"))
         same(sources.sources.map { it.name }, "A.java", "B.java")
         same(sources.assets.map { it.first }, "f.ttf", "x/one.tsv")
-        check(sources.version == "7" to "0.7" && sources.resourcePackages == listOf("org.lumen.icons") && AppTree("Home", tree()).version == "1" to "1.0")
+        check(sources.version == "7" to "0.7" && sources.resourcePackages == listOf("org.lumen.icons") && sources.libraries == listOf("gson") && AppTree("Home", tree()).version == "1" to "1.0")
         same(sources.resources().keys.toList(), "AndroidManifest.xml", "R_EXTRA_PACKAGES", "res/values/s.xml")
-        same(sources.code().keys.toList(), "src/a/A.java", "src/a/B.java")
-        val parts = "would not get into the package. It is made of AndroidManifest.xml, R_EXTRA_PACKAGES, BUILD_VERSION, res, assets, src, stub, and in src are only Java sources"
+        same(sources.code().keys.toList(), "LIBRARIES", "src/a/A.java", "src/a/B.java")
+        val parts = "would not get into the package. It is made of AndroidManifest.xml, R_EXTRA_PACKAGES, LIBRARIES, BUILD_VERSION, res, assets, src, stub, and in src are only Java sources"
         refused("Home: lib $parts") { AppTree("Home", tree("lib/arm64-v8a/x.so" to "x")) }
         refused("Home: sound.wav, src/a/C.kt $parts") { AppTree("Home", tree("sound.wav" to "x", "src/a/C.kt" to "x")) }
         refused("Home: BUILD_VERSION is a number and a name") { AppTree("Home", tree("BUILD_VERSION" to "0.7")) }

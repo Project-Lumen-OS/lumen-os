@@ -181,7 +181,8 @@ Shared code knows no app and no maker, an adapter knows no other adapter, and a 
 They come from Maven Central, androidx.test from the Maven repository of Google, and one plugin from the plugin portal of
 Gradle. Every file is checked against `gradle/verification-metadata.xml`, and the Gradle distribution against
 `gradle/wrapper/gradle-wrapper.properties`. Versions are in `gradle/libs.versions.toml`. After a change renew the digests with
-`./gradlew --write-verification-metadata sha256 check pitest` and look at the difference. Without network see
+`./gradlew --write-verification-metadata sha256 check pitest` and look at the difference. What an app may take stands in the bundle
+`apps` there, see [README-apps.md](../image-plan/README-apps.md#the-words-of-a-recipe). Without network see
 [ENVIRONMENT.md](ENVIRONMENT.md#without-network).
 
 ## On GitHub

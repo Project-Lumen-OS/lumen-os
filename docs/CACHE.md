@@ -7,7 +7,7 @@ A build does again only what a change touches. Nobody has to switch this on or t
 | results in this checkout | `build/`, `image-plan/build/` | a task whose inputs are the same does not run again |
 | the build cache of Gradle | `~/.gradle/caches/build-cache-1` | the same results in another checkout or on another branch |
 | the configuration | `.gradle/configuration-cache` | the planning, some seconds at each start. For the same tasks with the last four choices of `-Pmodel`, `-Papp` and so on |
-| libraries of the tests, Gradle itself | `~/.gradle/caches/modules-2`, `~/.gradle/wrapper` | the download |
+| libraries of the apps and of the tests, Gradle itself | `~/.gradle/caches/modules-2`, `~/.gradle/wrapper` | the download |
 | the files of `inputs.lock`, the Android SDK | `~/.cache/lumen`, or `LUMEN_CACHE` | the download |
 
 In the container all of them lie in the directory that is mounted as `/cache`.

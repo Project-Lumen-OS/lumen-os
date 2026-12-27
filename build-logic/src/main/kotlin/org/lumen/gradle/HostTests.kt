@@ -125,6 +125,8 @@ class RobolectricPlugin : Plugin<Project> {
             resources.setSrcDirs(listOf(testkit))
             resources.include("robolectric.properties", "META-INF/services/*")
         }
+        // the libraries that the module names
+        p.configurations.named(rt.implementationConfigurationName).configure { extendsFrom(p.configurations.getByName(main.implementationConfigurationName)) }
         val d = p.dependencies
         val androidAll = p.configurations.create("robolectricAndroidAll") {
             isCanBeConsumed = false

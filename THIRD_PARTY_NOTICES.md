@@ -183,4 +183,5 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
 - Android Open Source Project and LineageOS 21: Apache-2.0 and the licences listed in the image's /system/etc/NOTICE.xml.gz.
 - LumenAirPlay of Lumen Store, in no image, is compiled from the archives airplay-* of inputs.lock, each with its own licence: UxPlay (GPL-3.0), libplist (LGPL-2.1), Apple ALAC (Apache-2.0), BoringSSL (Apache-2.0), together with the C++ library of the Android NDK (Apache-2.0 WITH LLVM-exception). Their parts with a licence of their own are in apps/airplay/NOTICE.
 - Lumen Play (the prebuilt player of earlier images, its NOTICE.txt beside the APK): GPL-3.0 as a whole, with libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX Media3 (Apache-2.0).
+- Gson (https://github.com/google/gson, Copyright 2008 Google LLC): Apache-2.0 (LICENSES/Apache-2.0.txt), unchanged from Maven Central, inside the apps that read or write JSON for others (`library gson` in a recipe, `libraries=gson` in a module.conf).
 - Not shipped at all: Google apps (MindTheGapps), XGIMI and MediaTek files (NOTICE).

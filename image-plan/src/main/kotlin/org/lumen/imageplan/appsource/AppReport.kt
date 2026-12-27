@@ -41,6 +41,7 @@ internal class AppReport(root: Path) {
                 is Part.Folder -> line("base", part.from, part.list)
                 is Part.Optional -> line("parts", part.from)
                 is Part.Module -> line("module", part.from)
+                is Part.Library -> line("library", part.name)
                 is Part.Single -> line("file", part.from, part.to)
                 is Part.Menu -> line("menu", part.from, part.to)
                 is Part.Made -> line("gen", part.by, part.from, part.to)
