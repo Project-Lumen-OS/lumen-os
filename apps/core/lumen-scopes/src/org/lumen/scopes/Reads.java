@@ -61,14 +61,12 @@ public final class Reads {
 
     /** An int of the signal answer, -1 when absent. */
     public int signalInt(String key) {
-        Object v = signal.get(key);
-        return v instanceof Integer ? (Integer) v : v instanceof Long ? (int) (long) (Long) v : -1;
+        return CorePort.i(signal, key, -1);
     }
 
     /** A token of the signal answer, null when absent or empty. */
     public String signalText(String key) {
-        Object v = signal.get(key);
-        return v instanceof String && !((String) v).isEmpty() ? (String) v : null;
+        return signal.get(key) instanceof String s && !s.isEmpty() ? s : null;
     }
 
     /** For host tests: the values as Core would have answered them. */
