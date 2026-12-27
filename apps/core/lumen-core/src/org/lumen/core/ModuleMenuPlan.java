@@ -42,12 +42,14 @@ public final class ModuleMenuPlan {
         }
     }
 
-    /** One update: builds to register now, packages gone since the last one. */
+    /** One update: builds to register now, packages gone since the last one, and whether other rows show than before it. */
     public static final class Result {
         public final List<Entry> added;
         public final Set<String> removed;
+        public final boolean changed;
 
-        Result(List<Entry> added, Set<String> removed) {
+        Result(List<Entry> added, Set<String> removed, boolean changed) {
+            this.changed = changed;
             this.added = Collections.unmodifiableList(added);
             this.removed = Collections.unmodifiableSet(removed);
         }
@@ -87,9 +89,10 @@ public final class ModuleMenuPlan {
         for (String p : known) if (!there.contains(p)) removed.add(p);
         known.clear();
         known.addAll(there);
+        boolean changed = !now.equals(live);
         live = Collections.unmodifiableSet(now);
         entries = Collections.unmodifiableMap(byPkg);
-        return new Result(added, removed);
+        return new Result(added, removed, changed);
     }
 
     /** True while this build is installed and on (its rows show). */

@@ -205,7 +205,7 @@ final class ModuleMenu {
             Log.i(TAG, "module removed: " + pkg + ", its rows, places and settings gone");
         }
         applyRuns();
-        if (r.added.isEmpty()) return;
+        if (!r.changed) return;
         MAIN.post(() -> {
             MenuController built = LumenCore.builtMenu();
             for (ModuleMenuPlan.Entry e : r.added) {
@@ -215,7 +215,8 @@ final class ModuleMenu {
                 }
                 Log.i(TAG, "module rows of " + e.build);
             }
-            if (built != null) built.moduleRowsAdded();
+            for (Rows rows : SHOWN) rows.onPageShown();                // a page that is open now: the rows of a module that went off go at once
+            if (built != null) built.moduleRowsReplaced();
         });
     }
 
@@ -395,6 +396,7 @@ final class ModuleMenu {
 
         private void write(ModuleRows.Row r, String value) {
             WORK.execute(() -> {
+                if (!sPlan.live(module.build)) return;            // pressed while the module went off: what the user had set stays
                 if (sValues == null || !sValues.set(module.pkg, r, value)) Log.w(TAG, r.key(module.pkg) + " refused " + value);
                 changed(r.key(module.pkg));
             });

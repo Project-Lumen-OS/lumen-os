@@ -825,6 +825,10 @@ class KernelModulesTest {
         c.off(PKG);
         assertThat(unit.loaded).doesNotContainKey("lumen_test");
         assertThat(c.bootLoad()).isEmpty();
+        c.updated(PKG);                                             // an update of its package while it is off
+        assertThat(unit.loaded).doesNotContainKey("lumen_test");
+        assertThat(load(c)).isEqualTo("caller");                    // and a last call of the module itself
+        assertThat(unit.loaded).doesNotContainKey("lumen_test");
         unit.off.remove(PKG);
         assertThat(c.bootLoad()).containsExactly(PKG + " ok");
         assertThat(unit.loaded).containsKey("lumen_test");

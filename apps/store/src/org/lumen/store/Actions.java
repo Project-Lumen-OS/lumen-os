@@ -41,6 +41,9 @@ final class Actions {
 
     private Actions() {}
 
+    /** Install and Update say "try again": one of them is what has failed, and not the removal or the switch. */
+    static boolean again(Card card) { return card.state == Card.State.FAILED && Steps.failedAt(card.why) != null; }
+
     /** The buttons of {@code card}'s page, the first one has the focus; {@code facts} of the installed package (NONE when not installed). */
     static List<Action> of(Card card, Facts facts) {
         List<Action> out = new ArrayList<>();

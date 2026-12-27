@@ -189,7 +189,7 @@ final class DetailView extends FrameLayout {
     }
 
     static String label(Context c, Actions.Action a, Card card) {
-        boolean again = card.state == Card.State.FAILED;
+        boolean again = Actions.again(card);
         switch (a) {
             case INSTALL: return c.getString(again ? R.string.store_action_retry : R.string.store_action_install);
             case UPDATE: return again ? c.getString(R.string.store_action_retry)

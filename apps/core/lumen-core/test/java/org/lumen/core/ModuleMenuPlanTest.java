@@ -50,9 +50,12 @@ public final class ModuleMenuPlanTest {
         ModuleMenuPlan p = new ModuleMenuPlan(null);
         ModuleMenuPlan.Entry on = e("org.lumen.module.b", 1, FFTB), off = new ModuleMenuPlan.Entry(on.pkg, 1, on.rows, false);
         String key = ModuleRows.Row.key(on.pkg, "black_frame");
-        p.update(List.of(on));
+        assertThat(p.update(List.of(on)).changed).isTrue();
         assertThat(p.row(key)).isNotNull();
-        assertThat(p.update(List.of(off)).removed).isEmpty();
+        assertThat(p.update(List.of(on)).changed).isFalse();
+        ModuleMenuPlan.Result went = p.update(List.of(off));
+        assertThat(went.removed).isEmpty();
+        assertThat(went.changed).isTrue();                              // nothing to register, and the menu has to be told all the same
         assertThat(p.live(on.build)).isFalse();
         assertThat(p.row(key)).isNull();
         assertThat(p.entries()).isEmpty();
@@ -60,6 +63,7 @@ public final class ModuleMenuPlanTest {
         assertThat(p.known()).containsExactly(on.pkg);
         ModuleMenuPlan.Result again = p.update(List.of(on));
         assertThat(again.added).isEmpty();                              // its rows stand in the menu already
+        assertThat(again.changed).isTrue();
         assertThat(p.live(on.build)).isTrue();
         p.update(List.of(off));
         assertThat(p.update(List.of()).removed).containsExactly(on.pkg);

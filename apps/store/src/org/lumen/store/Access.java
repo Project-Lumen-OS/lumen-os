@@ -274,10 +274,10 @@ public final class Access {
         // the user removes what the Store installed (never a copy of the image, never what the catalog requires here)
         boolean removable = m.installable() && !in.system && m.level != Catalog.Level.REQUIRED;
         Kept kept = removable ? Kept.NONE : kept(m, in);
-        Offer o = b != null && b.versionCode > in.versionCode ? new Offer(m, State.UPDATE, b, removable, kept) : new Offer(m, State.INSTALLED, null, removable, kept);
+        boolean update = b != null && b.versionCode > in.versionCode;
         // every module that the unit does not need, the ones of the image too; an app has its own switch in Android
         boolean switchable = m.kind == Catalog.Kind.MODULE && m.level != Catalog.Level.REQUIRED;
-        return switchable ? new Offer(m, o.state, o.build, removable, kept, true, !in.enabled) : o;
+        return new Offer(m, update ? State.UPDATE : State.INSTALLED, update ? b : null, removable, kept, switchable, switchable && !in.enabled);
     }
 
     /**

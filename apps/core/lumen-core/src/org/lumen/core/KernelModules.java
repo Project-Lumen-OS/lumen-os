@@ -243,7 +243,8 @@ public final class KernelModules implements CoreCalls.Capability {
         }
     }
 
-    private boolean wanted(String pkg) { return "1".equals(unit.get(WANT + pkg)); }
+    /** The module wants its kernel modules after every boot, and it is switched on: off, the wish is kept and counts for nothing. */
+    private boolean wanted(String pkg) { return unit.enabled(pkg) && "1".equals(unit.get(WANT + pkg)); }
 
     // ---- load
 
@@ -253,7 +254,7 @@ public final class KernelModules implements CoreCalls.Capability {
      */
     synchronized Map<String, Object> load(String pkg, boolean auto) throws Exception {
         try {
-            if (!unit.trusted(pkg)) throw new Refused(CoreProtocol.KMOD_CALLER);
+            if (!unit.enabled(pkg) || !unit.trusted(pkg)) throw new Refused(CoreProtocol.KMOD_CALLER);      // the one door to the loader: also for an update of a module that is off
             Kernel kernel = kernel();
             if (unit.modulesDisabled()) throw new Refused(CoreProtocol.KMOD_MODULES_DISABLED);
             List<KmodRows.Row> rows = rowsOf(pkg, kernel);
@@ -356,7 +357,7 @@ public final class KernelModules implements CoreCalls.Capability {
 
     /** {@code pkg} has kernel modules in, or may have, that nobody wants: it is gone or switched off, or its build of now has none for this kernel. */
     private boolean owed(String pkg) {
-        return !has(pkg).isEmpty() && (outdated.contains(pkg) || !wanted(pkg) || !unit.installed(pkg) || !unit.enabled(pkg));
+        return !has(pkg).isEmpty() && (outdated.contains(pkg) || !wanted(pkg) || !unit.installed(pkg));
     }
 
     /** The packages of {@link #owed}. */
@@ -548,7 +549,7 @@ public final class KernelModules implements CoreCalls.Capability {
                 forget(pkg);
                 continue;
             }
-            if (!unit.enabled(pkg) || !unit.trusted(pkg)) continue;
+            if (!wanted(pkg) || !unit.trusted(pkg)) continue;
             try {
                 Map<String, Object> r = bring(pkg);
                 done.add(pkg + " " + (r.containsKey(CoreProtocol.KEY_REFUSED) ? "refused " + r.get(CoreProtocol.KEY_REASON) : "ok"));
