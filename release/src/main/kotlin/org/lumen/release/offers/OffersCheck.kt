@@ -131,29 +131,15 @@ class OffersCheck(private val root: Path, private val models: Models, private va
 
     private fun ota(one: Released): List<Answer> {
         val model = one.model
+        val facts = updates(one) ?: return listOf(withoutUpdates(model))
         val keys = model.certificates.map { Certificate(root.resolve(it)) }
-        val facts = updates(one)
-        if (facts == null) {
-            val open = listOf(Released.BETA, Released.STABLE).mapNotNull { model[Model.CATALOG, it] }.filter { outside.file(it.split('/').takeLast(2).first(), it.substringAfterLast('/')) != null }
-            return listOf(if (open.isEmpty()) answer(Source.OTA, model, "updater", NEWEST, null, null, State.RIGHT, if (model.engine == OtaEngine.UPDATE_ENGINE) "it has no release with updates yet" else "it takes no updates over the air")
-                else answer(Source.OTA, model, "updater", NEWEST, UNKNOWN, null, State.WRONG, "${open.joinToString(" ") { it.substringAfterLast('/') }} is out, and no release of this model has updates"))
-        }
         fun read(tag: String, file: String) = outside.channel(publicAddress(tag, file), keys)
         val updates = one.whole.filter { !it.alone }
         val (newest, stable) = updates.first().version to updates.firstOrNull { !it.release.beta }?.version
 
         val everybody = read(facts.channelTag, facts.stable.file)
         val offers = facts.channels.associateWith { read(facts.channelTag, it.file) }
-        fun offer(asker: String, choice: String, channel: Channel, said: JsonObject?, should: ReleaseVersion?): Answer {
-            val gets = said?.text("version")
-            val faults = if (said == null) emptyList() else faults(one, facts, channel, said)
-            val behind = if (gets == should?.toString()) null else if (should == null) "${channel.file} offers $gets, and no such release is a stable" else "${one.whole.first { it.version == should }.release.tag} is out, and ${channel.file} ${if (gets == null) "is not there" else "offers $gets"}"
-            // A stock that came after the release is no fault of it.
-            val new = said?.let { model.stocks - stocks(it).toSet() }.orEmpty()
-            val wrong = listOfNotNull(behind) + faults
-            return answer(Source.OTA, model, asker, choice, gets, should, if (wrong.isNotEmpty()) State.WRONG else if (new.isNotEmpty()) State.LATE else State.RIGHT,
-                (wrong + listOfNotNull("${new.joinToString(" ")} came after this release, and the next one names it".takeIf { new.isNotEmpty() })).joinToString(". "), said?.let(::stocks).orEmpty())
-        }
+        fun offer(asker: String, choice: String, channel: Channel, said: JsonObject?, should: ReleaseVersion?) = offer(one, facts, asker, choice, channel, said, should)
         val updater = facts.channels.single { it.packages }
         // The updater of a system with the switch Beta reads both files and takes the higher code.
         val higher = listOf(updater to offers[updater], facts.stable to everybody).filter { it.second != null }.maxByOrNull { it.second!!.number("version_code") } ?: (updater to null)
@@ -167,6 +153,28 @@ class OffersCheck(private val root: Path, private val models: Models, private va
                 if (leads) "" else "${PublicOutside.FORMER} does not lead to this repository any more. Nobody may make a new one of this name", stocks(everybody))
         }
         return answers
+    }
+
+    /** A model whose systems update themselves in no way, or not yet. No channel may say something else. */
+    private fun withoutUpdates(model: Model): Answer {
+        val open = listOf(Released.BETA, Released.STABLE).mapNotNull { model[Model.CATALOG, it] }.filter { outside.file(it.split('/').takeLast(2).first(), it.substringAfterLast('/')) != null }
+        if (open.isNotEmpty()) return answer(Source.OTA, model, "updater", NEWEST, UNKNOWN, null, State.WRONG, "${open.joinToString(" ") { it.substringAfterLast('/') }} is out, and no release of this model has updates")
+        return answer(Source.OTA, model, "updater", NEWEST, null, null, State.RIGHT, if (model.engine == OtaEngine.UPDATE_ENGINE) "it has no release with updates yet" else "it takes no updates over the air")
+    }
+
+    /** What [asker] gets of a [channel], whose file says [said], and whether that is the version that he [should] get. */
+    private fun offer(one: Released, facts: ReleaseFacts.Updates, asker: String, choice: String, channel: Channel, said: JsonObject?, should: ReleaseVersion?): Answer {
+        val gets = said?.text("version")
+        val behind = when {
+            gets == should?.toString() -> null
+            should == null -> "${channel.file} offers $gets, and no such release is a stable"
+            else -> "${one.whole.first { it.version == should }.release.tag} is out, and ${channel.file} ${if (gets == null) "is not there" else "offers $gets"}"
+        }
+        val wrong = listOfNotNull(behind) + said?.let { faults(one, facts, channel, it) }.orEmpty()
+        // A stock that came after the release is no fault of it.
+        val new = said?.let { one.model.stocks - stocks(it).toSet() }.orEmpty()
+        return answer(Source.OTA, one.model, asker, choice, gets, should, if (wrong.isNotEmpty()) State.WRONG else if (new.isNotEmpty()) State.LATE else State.RIGHT,
+            (wrong + listOfNotNull("${new.joinToString(" ")} came after this release, and the next one names it".takeIf { new.isNotEmpty() })).joinToString(". "), said?.let(::stocks).orEmpty())
     }
 
     /** Older systems ask for the stable channel at another [place]. What they get there has a system inside that asks at the right one, so it may be an earlier version, but it has to be there. */

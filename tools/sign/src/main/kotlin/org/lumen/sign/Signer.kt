@@ -28,40 +28,71 @@ internal object Signer {
     private val user = Path.of(System.getProperty("user.home"))
     private const val USAGE = "usage: signer.jar ([HOST:]HANDOVER --keys DIR [--work DIR] [--check] [NAME ...] | watch [HOST:]HANDOVER --keys DIR --work DIR | new-keys MODEL --keys DIR --certs DIR [MODULE ...])"
 
-    /** True if nothing was refused. */
-    fun run(args: List<String>): Boolean {
-        val (given, words) = mutableMapOf<String, String>() to mutableListOf<String>()
-        val rest = args.iterator()
-        for (word in rest) if (word == "--check") given[word] = "" else if (word in setOf("--keys", "--work", "--certs") && rest.hasNext()) given[word] = rest.next() else { need(!word.startsWith("-")) { USAGE }; words += word }
-        fun folder(name: String) = Path.of((given[name] ?: throw Refused("$name is missing. $USAGE")).replaceFirst(Regex("^~(?=/|$)"), "$user")).toAbsolutePath().normalize()
-        need(words.isNotEmpty()) { USAGE }
-        if (words.first() == "new-keys") {
-            need(words.size > 1) { USAGE }
-            val (new, certificates) = NewKeys(folder("--keys")) to folder("--certs")
-            (if (words.size == 2) new.model(words[1], certificates) else new.modules(words[1], words.drop(2), certificates)).forEach(::println)
-            return true
+    /** What stands behind the name of the program: folders by their options, --check, and the other words. */
+    private class Call(args: List<String>) {
+        private val folders = mutableMapOf<String, String>()
+        val check = "--check" in args
+        val words: List<String>
+
+        init {
+            val rest = (args - "--check").iterator()
+            words = buildList { for (word in rest) if (word in setOf("--keys", "--work", "--certs") && rest.hasNext()) folders[word] = rest.next() else add(word) }
+            need(words.isNotEmpty() && words.none { it.startsWith("-") }) { USAGE }
         }
-        val watch = words.first() == "watch"
-        if (watch) words.removeFirst()
-        need(words.isNotEmpty() && (!watch || words.size == 1 && "--check" !in given)) { USAGE }
-        val keys = folder("--keys")
-        val orders by lazy {
+
+        fun folder(option: String): Path = Path.of((folders[option] ?: throw Refused("$option is missing. $USAGE")).replaceFirst(Regex("^~(?=/|$)"), "$user")).toAbsolutePath().normalize()
+    }
+
+    /** True if nothing was refused. */
+    fun run(args: List<String>): Boolean = Call(args).let { call -> when (call.words.first()) { "new-keys" -> newKeys(call, call.words.drop(1)); "watch" -> watch(call, call.words.drop(1)); else -> answer(call, call.words) } }
+
+    private fun newKeys(call: Call, words: List<String>): Boolean {
+        need(words.isNotEmpty()) { USAGE }
+        val (new, certificates) = NewKeys(call.folder("--keys")) to call.folder("--certs")
+        (if (words.size == 1) new.model(words[0], certificates) else new.modules(words[0], words.drop(1), certificates)).forEach(::println)
+        return true
+    }
+
+    /** A person answers all questions of the folder, or those with the names behind it. */
+    private fun answer(call: Call, words: List<String>): Boolean {
+        val work = if (isFar(words.first())) work(call) else null
+        return alone(work, watch = false) { Desk(call, words.first(), work).run { answers().answer(words.drop(1), call.check, far) } }
+    }
+
+    /** A timer lets the program look once, see [Watch]. */
+    private fun watch(call: Call, words: List<String>): Boolean {
+        need(words.size == 1 && !call.check) { USAGE }
+        val work = work(call)
+        return alone(work, watch = true) {
+            val desk = Desk(call, words.single(), work)
+            val pages = HashMap<String, JsonElement?>()
+            quiet(work.resolve("line-broken")) {
+                Watch(desk.place, Proof({ path -> pages.getOrPut(path) { publicPage(path) } }), work.resolve("notes")).look(desk.far) { names, approved, refused -> desk.answers(approved, refused).answer(names, false, desk.far) }
+            }
+        }
+    }
+
+    private fun isFar(handover: String) = ':' in handover
+    /** Nobody else may look into this folder. */
+    private fun work(call: Call): Path = Files.createDirectories(call.folder("--work"), PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
+
+    /** The questions in [handover], here or on another computer, with the keys and the programs that answer them. */
+    private class Desk(call: Call, handover: String, work: Path?) {
+        private val keys = call.folder("--keys")
+        val far = if (isFar(handover)) FarPlace(handover, work!!) else null
+        private val root = far?.here ?: Path.of(handover).toAbsolutePath().normalize()
+        val place: Handover
+        private val orders by lazy {
             val tools = Tools(System.getenv("BUILD_TOOLS")?.let(Path::of) ?: user.resolve("tools/build-tools-36.0.0"), home.resolve("apex-tools"))
             OrderSigner(keys, tools, home.resolve("module-keys"), Finished(Files.createDirectories(user.resolve(".cache/lumen/signer"))).also { it.tidy() })
         }
-        val sign = { folder: Path, model: String, check: Boolean -> orders.sign(folder, model, check) }
-        val work = if (watch || ':' in words.first()) Files.createDirectories(folder("--work"), PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"))) else null
-        return alone(work, watch) {
-            val far = if (':' in words.first()) FarPlace(words.first(), work!!) else null
-            val root = far?.here ?: Path.of(words.first()).toAbsolutePath().normalize()
+
+        init {
             need(Files.isDirectory(root)) { "there is no folder $root" }
-            val place = Handover(root)
-            if (!watch) return@alone Answers(place, root, keys, sign).answer(words.drop(1), "--check" in given, far)
-            val pages = HashMap<String, JsonElement?>()
-            quiet(work!!.resolve("line-broken")) {
-                Watch(place, Proof({ path -> pages.getOrPut(path) { publicPage(path) } }), work.resolve("notes")).look(far) { names, approved, refused -> Answers(place, root, keys, sign, System.out, approved, refused).answer(names, false, far) }
-            }
+            place = Handover(root)
         }
+
+        fun answers(approved: (Question, Path) -> Unit = { _, _ -> }, refused: (String, String) -> Unit = { _, _ -> }) = Answers(place, root, keys, { folder, model, check -> orders.sign(folder, model, check) }, System.out, approved, refused)
     }
 
     /** One of these programs works in the folder [work] at a time. A look that comes meanwhile is left out, the next one is a minute away. */

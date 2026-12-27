@@ -66,7 +66,7 @@ They are kept in `~/.cache/lumen/inputs`, each under its SHA-256. The variable `
 ./gradlew fetchInputs -PlumenInputs=/path/to/the/files
 ```
 
-**Everything else** that the build downloads is Gradle itself (services.gradle.org) and the libraries of the apps and of the tests (Maven Central, the Maven repositories of Google and Gradle). Both stay in `~/.gradle`, in the container in `/cache/gradle`. After one run with network `--offline` is enough:
+**Everything else** that the build downloads is Gradle itself (services.gradle.org) and the libraries of the apps, of the programs of the build and of the tests (Maven Central, the Maven repositories of Google and Gradle). Both stay in `~/.gradle`, in the container in `/cache/gradle`. After one run with network `--offline` is enough:
 
 ```sh
 ./gradlew check --offline

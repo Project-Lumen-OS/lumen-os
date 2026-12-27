@@ -185,6 +185,9 @@ Gradle. Every file is checked against `gradle/verification-metadata.xml`, and th
 `apps` there, see [README-apps.md](../image-plan/README-apps.md#the-words-of-a-recipe). Without network see
 [ENVIRONMENT.md](ENVIRONMENT.md#without-network).
 
+The programs of the build read JSON with Gson and TOML with tomlj, also those that make an image. `readJson` in [JsonText.kt](../image-plan/src/main/kotlin/org/lumen/imageplan/JsonText.kt) and `readToml` in
+[ReadToml.kt](../tools/models/src/main/kotlin/org/lumen/models/ReadToml.kt) are the way in: by themselves Gson takes the last one of two same keys, and tomlj reads on behind a fault.
+
 ## On GitHub
 
 [CI.md](CI.md#what-a-pull-request-runs) says what a pull request and `main` are asked. There a test that lacks a program of the computer is an error (`-PtestsComplete=true`). The reports of the tests are attached to the run.
