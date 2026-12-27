@@ -210,6 +210,21 @@ public final class HidlZoomTest extends GmpfSession {
 
     private SharedPreferences file(String name) { return app.createDeviceProtectedStorageContext().getSharedPreferences(name, Context.MODE_PRIVATE); }
 
+    /** The vendor would think for ever that somebody adjusts the picture. */
+    @Test public void aCloseThatLosesItsLastCallIsMadeAgain() {
+        file("lumen_zoom").edit().putBoolean("session_open", true).commit();
+        ReflectionHelpers.setStaticField(OwedStore.class, "sCalls", null);
+        GmpfZoom.install(app);
+        Vendor.lose("g2 194(0)", 1);
+        boot();
+        run(6_100);
+        assertThat(OwedStore.calls(app).owed("zoom_session")).isTrue();
+        startProcess();
+        run(10_000);
+        assertThat(order()).contains("g2 194(0)");
+        assertThat(OwedStore.calls(app).owed("zoom_session")).isFalse();
+    }
+
     @Test public void aSessionOfAnOldVersionIsClosedOnce() {
         file("lumen_zoom").edit().putBoolean("session_open", true).commit();
         ReflectionHelpers.setStaticField(OwedStore.class, "sCalls", null);

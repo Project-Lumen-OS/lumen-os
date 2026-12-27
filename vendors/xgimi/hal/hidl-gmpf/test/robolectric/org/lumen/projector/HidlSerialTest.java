@@ -99,8 +99,9 @@ public final class HidlSerialTest extends MenuSession {
         assertThat(sent(LISTENS)).isEmpty();
         Vendor.ANSWERS.put("g2 122", 1);
         Family.start(app);
+        HalController.get(app).runLateConnectHooks();                // as every start of the app does behind its parts
         settled();
-        assertThat(sent(LISTENS)).isNotEmpty();
+        assertThat(sent(LISTENS)).hasSize(1);
     }
 
     @Test public void aChangeInTheMenuIsToldToThePort() throws Exception {

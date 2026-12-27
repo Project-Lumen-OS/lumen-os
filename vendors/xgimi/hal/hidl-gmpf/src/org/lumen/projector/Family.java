@@ -226,12 +226,12 @@ public final class Family {
         return g2.setOpticalZoomLimitStep(step);
     }
 
-    /** 120(0), 18(false, 2), 194(0); false when one of the first two failed. */
+    /** 120(0), 18(false, 2), 194(0); false when one of them failed: all are sent again after the next connection. */
     public static boolean zoomClose(GmpfClient g, Gmpf2Client g2, String tag) {
         boolean ok = true;
         try { Log.i(tag, "120(0) -> " + g.zoomSessionFinish()); } catch (Throwable t) { ok = false; Log.w(tag, "120: " + t); }
         try { Log.i(tag, "18(false,2) -> " + g2.setKstPrepareForZoom(false)); } catch (Throwable t) { ok = false; Log.w(tag, "18(false,2): " + t); }
-        try { Log.i(tag, "194(0) -> " + g2.setAdjustScreenOpen(false)); } catch (Throwable t) { Log.w(tag, "194: " + t); }
+        try { Log.i(tag, "194(0) -> " + g2.setAdjustScreenOpen(false)); } catch (Throwable t) { ok = false; Log.w(tag, "194: " + t); }
         return ok;
     }
 
