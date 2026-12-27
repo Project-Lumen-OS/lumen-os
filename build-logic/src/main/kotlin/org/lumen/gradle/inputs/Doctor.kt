@@ -101,22 +101,23 @@ object Doctor {
     }
 
     /**
-     * What only LumenAirPlay of the Store needs: the NDK in [place], and the sources of others. Its build brings both by itself, the NDK if the licence of Google is
-     * [agreed]. So what is not here yet is an error only where that cannot work.
+     * The [ndk] of `android-sdk.lock` in [place], which -P[property] can name. The first build that compiles with it brings it by itself if the licence of Google is [agreed]. So one that is not here yet is an
+     * error only where that cannot work.
      */
-    fun airPlay(sdk: AndroidSdk, place: File, agreed: Boolean, lock: InputLock, store: InputStore): List<Finding> {
-        val (wanted, found) = sdk.ndk.version to AndroidSdk.ndkVersion(place)
-        val size = InputStore.mib(sdk.ndk.fingerprint.size)
-        val lacks = lock.files.filter { it.forAirPlay && store.state(it, quick = true) != InputState.THERE }
-        return listOf(
-            when {
-                found == wanted -> Finding(Health.OK, "Android NDK $wanted in $place")
-                found != null -> Finding(Health.MISS, "Android NDK $wanted, the one in $place is $found", "name another place with -PandroidNdk=<directory>, or none")
-                agreed -> Finding(Health.OK, "Android NDK $wanted comes with the first build, $size to download")
-                else -> Finding(Health.MISS, "Android NDK $wanted, there is none in $place", "./gradlew sdk -PwithNdk=true, $size to download, after you have read ${AndroidSdk.LICENCE_PAGE}")
-            },
-            Finding(Health.OK, if (lacks.isEmpty()) "the sources of others in ${store.dir}" else "the sources of others come with the first build, ${InputStore.mib(lacks.sumOf { it.packed.size })} to download"),
-        )
+    fun ndk(ndk: SdkArchive, place: File, agreed: Boolean, property: String): Finding {
+        val (wanted, found) = ndk.version to AndroidSdk.ndkVersion(place)
+        val size = InputStore.mib(ndk.fingerprint.size)
+        return when {
+            found == wanted -> Finding(Health.OK, "Android NDK $wanted in $place")
+            found != null -> Finding(Health.MISS, "Android NDK $wanted, the one in $place is $found", "name another place with -P$property=<directory>, or none")
+            agreed -> Finding(Health.OK, "Android NDK $wanted comes with the first build, $size to download")
+            else -> Finding(Health.MISS, "Android NDK $wanted, there is none in $place", "./gradlew sdk -PwithNdk=true, $size to download, after you have read ${AndroidSdk.LICENCE_PAGE}")
+        }
+    }
+
+    /** The sources of others that only LumenAirPlay of the Store needs. Its build brings them by itself. */
+    fun airPlay(lock: InputLock, store: InputStore): Finding = lock.files.filter { it.forAirPlay && store.state(it, quick = true) != InputState.THERE }.let { lacks ->
+        Finding(Health.OK, if (lacks.isEmpty()) "the sources of others in ${store.dir}" else "the sources of others come with the first build, ${InputStore.mib(lacks.sumOf { it.packed.size })} to download")
     }
 
     /** A file that the project does not give out is missing on most computers, and no fault of theirs: it is a warning, and an error only for a release. */

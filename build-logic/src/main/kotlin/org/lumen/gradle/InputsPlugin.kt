@@ -79,6 +79,7 @@ class InputsPlugin : Plugin<Project> {
         p.tasks.register("doctor", DoctorTask::class.java) {
             description = "what this computer lacks for the build, and how to get it. With -Prelease=true also what only a release refuses"
             sdk.set(sdkPlace)
+            imageNdk.set(directory("imageNdk"))
             ndk.set(directory("androidNdk"))
             release.set(given.gradleProperty("release").map { it == "true" }.orElse(false))
         }

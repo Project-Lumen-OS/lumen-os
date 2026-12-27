@@ -4,8 +4,6 @@ package org.lumen.gradle.apps
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
-import javax.inject.Inject
-import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
@@ -21,18 +19,14 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
-import org.gradle.process.ExecOperations
-import org.lumen.gradle.inputs.AndroidSdk
 import org.lumen.gradle.inputs.InputStore
 
 /**
  * The code of an app for the processors of the projectors, by its own program `build_native.sh`, which is a part of its source: whoever has the sources of others and the
- * NDK can start it without this build. The sources come out of `inputs.lock`, and where the NDK of `android-sdk.lock` is missing, this task brings it, but only if
- * it has something to compile. Leaves `<abi>/<name>.so`.
+ * NDK can start it without this build. The sources come out of `inputs.lock`. Leaves `<abi>/<name>.so`.
  */
 @CacheableTask
-abstract class NativeLibraries : DefaultTask() {
-    @get:Inject protected abstract val processes: ExecOperations
+abstract class NativeLibraries : NdkTask() {
     @get:Input abstract val app: Property<String>
 
     /** The directory with build_native.sh, its patches and our own sources. */
@@ -43,17 +37,6 @@ abstract class NativeLibraries : DefaultTask() {
     /** The directories with the sources of others. They lie beside each other, under the names that build_native.sh knows. */
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories abstract val others: ConfigurableFileCollection
 
-    /** The version of android-sdk.lock. The archive of the NDK is checked when it is unpacked, so its version stands for all of it here. */
-    @get:Input abstract val revision: Property<String>
-
-    /** The checkout, the SDK of this computer, what the build keeps between its runs, -PandroidNdk, -PlumenInputs, --offline and -PacceptAndroidSdkLicence. */
-    @get:Internal abstract val root: Property<File>
-    @get:Internal abstract val sdk: Property<File>
-    @get:Internal abstract val cache: Property<File>
-    @get:Internal abstract val ndk: Property<File>
-    @get:Internal abstract val offer: Property<File>
-    @get:Internal abstract val offline: Property<Boolean>
-    @get:Internal abstract val licence: Property<String>
     @get:Internal abstract val jobs: Property<Int>
     @get:OutputDirectory abstract val destination: DirectoryProperty
 
@@ -81,18 +64,6 @@ abstract class NativeLibraries : DefaultTask() {
         } finally {
             work.erase()
         }
-    }
-
-    /** The NDK of android-sdk.lock on this computer. */
-    private fun compiler(): File {
-        val (parts, own) = AndroidSdk(root.get()) to AndroidSdk.own(cache.get())
-        val place = AndroidSdk.ndkPlace(parts.ndk.version, ndk.orNull, sdk.get(), cache.get(), System::getenv)
-        val found = AndroidSdk.ndkVersion(place)
-        if (found == parts.ndk.version) return place.also { parts.ndkLacks(it).let { lacks -> if (lacks.isNotEmpty()) throw GradleException("the NDK in $place is not the one of android-tools.lock: ${lacks.joinToString(", ")}") } }
-        if (ndk.isPresent || found != null) throw GradleException("${app.get()} takes the NDK ${parts.ndk.version} of android-sdk.lock, and ${if (found == null) "there is none in $place" else "the one in $place is $found"}")
-        val store = InputStore(File(cache.get(), "inputs"), offer.orNull, offline.get()) { logger.lifecycle(it) }
-        parts.bring(listOf(parts.ndk), own, licence.orNull, store, "sdk -PwithNdk=true", listOf(sdk.get(), own)) { logger.lifecycle(it) }
-        return place
     }
 }
 

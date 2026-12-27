@@ -8,6 +8,7 @@ import org.lumen.gradle.apps.AppRules
 import org.lumen.gradle.apps.AssembleApps
 import org.lumen.gradle.apps.GmsProps
 import org.lumen.gradle.apps.NativeLibraries
+import org.lumen.gradle.apps.NdkTask
 import org.lumen.gradle.apps.PackageRow
 import org.lumen.gradle.apps.PackageTable
 import org.lumen.gradle.apps.ShowPackages
@@ -96,39 +97,37 @@ val codes = treeOfCode.mapValues { (code, tree) ->
         destination.set(out.map { it.dir("code/$code") })
     }
 }
-/** The version of the NDK [name] in android-sdk.lock. */
-fun ndkOf(name: String): String = providers.fileContents(layout.projectDirectory.file("../android-sdk.lock")).asText.get().lines().single { it.startsWith("android-ndk-$name-") }.split('\t')[1]
-// Two files for each processor, which the rows made/gmsprops/ of the layer put into every image. The build cache keeps them, so of several computers only the first one needs the NDK.
+// What is compiled for the processor, each with its NDK of android-sdk.lock. The build cache keeps what comes out, so of several computers only the first one needs the NDK. That one brings it by itself.
+fun NdkTask.takes(name: String, property: String) {
+    release.set(name)
+    named(property)?.let(ndk::set)
+    root.set(projectDir.parentFile)
+    sdk.set(sdkPlace())
+    cache.set(kept)
+    named("lumenInputs")?.let(offer::set)
+    offline.set(gradle.startParameter.isOffline)
+    licence.set(providers.gradleProperty("acceptAndroidSdkLicence"))
+    // The same build may only be bringing it.
+    mustRunAfter(rootProject.tasks.named { it == "sdk" })
+}
+// Two files for each processor, which the rows made/gmsprops/ of the layer put into every image.
 tasks.register<GmsProps>("gmsProps") {
     description = "Compile the Google sign-in helper of the images with the NDK r27c, and compare it with its recorded SHA-256."
     sources.set(layout.projectDirectory.dir("../lineage/gmsprops/src"))
     digests.set(layout.projectDirectory.file("../devices/_image/gmsprops/gmsprops.sha256"))
-    val version = ndkOf("r27c")
-    revision.set(version)
-    ndk.set(named("imageNdk") ?: sdkPlace().resolve("ndk/$version"))
+    takes("r27c", "imageNdk")
     destination.set(layout.buildDirectory.dir("images/made/gmsprops"))
-    mustRunAfter(rootProject.tasks.named { it == "sdk" })
 }
 val AIR_PLAY = "LumenAirPlay"
-// The one app with code for the processor. No image has it. It is compiled out of four projects of others, which the root project unpacks out of inputs.lock (AirPlaySource), by
-// the NDK r29, which the task brings itself where it is missing. The build cache keeps the libraries, so a build that has them there needs neither.
+// The one app with code for the processor. No image has it. It is compiled out of four projects of others, which the root project unpacks out of inputs.lock (AirPlaySource).
 val nativeAirPlay = tasks.register<NativeLibraries>("nativeAirPlay") {
     description = "Compile the receiver of LumenAirPlay for both processors with the NDK r29, out of the sources of others in inputs.lock."
     app.set(AIR_PLAY)
     jni.set(layout.projectDirectory.dir("../apps/airplay/jni"))
     others.from(rootProject.tasks.named { it.startsWith("airPlaySource-") })
-    revision.set(ndkOf("r29"))
-    root.set(projectDir.parentFile)
-    sdk.set(sdkPlace())
-    cache.set(kept)
-    named("androidNdk")?.let(ndk::set)
-    named("lumenInputs")?.let(offer::set)
-    offline.set(gradle.startParameter.isOffline)
-    licence.set(providers.gradleProperty("acceptAndroidSdkLicence"))
+    takes("r29", "androidNdk")
     jobs.set(gradle.startParameter.maxWorkerCount)
     destination.set(out.map { it.dir("native/AirPlay") })
-    // The same build may only be bringing the NDK.
-    mustRunAfter(rootProject.tasks.named { it == "sdk" })
 }
 val made: Map<PackageRow, TaskProvider<AppPackage>> = table.rows.associateWith { row ->
     tasks.register<AppPackage>("package${row.key}") {

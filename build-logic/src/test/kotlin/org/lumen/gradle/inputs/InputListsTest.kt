@@ -50,8 +50,8 @@ class InputListsTest {
         assertEquals(8, kept.size)
         assertTrue(files.all { it.packed.size < 2L shl 30 }, "GitHub takes no file of 2 GB")
         val sdk = AndroidSdk(repository)
-        assertEquals(listOf("platforms/android-34", "build-tools/36.0.0", "ndk/27.2.12479018"), sdk.archives.map { it.home })
-        assertEquals(listOf("ndk/29.0.14206865"), AndroidSdk(repository, withNdk = true).archives.map { it.home } - sdk.archives.map { it.home }.toSet())
+        assertEquals(listOf("platforms/android-34", "build-tools/36.0.0"), sdk.archives.map { it.home })
+        assertEquals(listOf("r27c", "r29").map { sdk.ndk(it).home }, AndroidSdk(repository, withNdk = true).archives.map { it.home } - sdk.archives.map { it.home }.toSet())
         assertTrue(sdk.files.map { it.path }.containsAll(listOf("platforms/android-34/android.jar", "build-tools/36.0.0/aapt2")))
     }
 
@@ -117,34 +117,32 @@ class InputListsTest {
         assertEquals(File(dir, "android-sdk"), AndroidSdk.place(null, { null }, dir))
     }
 
-    /** A computer needs nothing by hand for LumenAirPlay but the word about the licence, once for all parts of the SDK. */
+    /** A computer needs nothing by hand for the code of the images and of LumenAirPlay but the word about the licence, once for all parts of the SDK. */
     @Test
-    fun `doctor says what the build of LumenAirPlay will bring`() {
+    fun `doctor says which NDK the build will bring`() {
         val sdk = AndroidSdk(repository)
-        val (lock, store) = InputLock.read(File(repository, InputLock.FILE)) to InputStore(File(dir, "store"))
-        val (home, cache) = File(dir, "sdk") to File(dir, "cache")
         val older = dir.put("older/source.properties", "Pkg.Desc = Android NDK\nPkg.Revision = 27.2.1\n").parentFile
-        // The variable of a computer names an older one, which counts for nothing.
-        fun place(given: File? = null) = AndroidSdk.ndkPlace(sdk.ndk.version, given, home, cache) { name -> older.path.takeIf { name == "ANDROID_NDK_HOME" } }
-        fun ask(agreed: Boolean, given: File? = null) = Doctor.airPlay(sdk, place(given), agreed, lock, store)
-        assertEquals(File(cache, "android-sdk/${sdk.ndk.home}"), place())
-        ask(false).run {
-            assertEquals(listOf(Health.MISS, Health.OK), map { it.health })
-            assertTrue("sdk -PwithNdk=true" in this[0].help!! && AndroidSdk.LICENCE_PAGE in this[0].help!!)
-            assertTrue("come with the first build" in this[1].what, this[1].what)
+        for (release in listOf("r27c", "r29")) {
+            val ndk = sdk.ndk(release)
+            val (home, cache) = File(dir, "$release/sdk") to File(dir, "$release/cache")
+            // The variable of a computer names an older one, which counts for nothing.
+            fun place(given: File? = null) = AndroidSdk.ndkPlace(ndk.version, given, home, cache) { name -> older.path.takeIf { name == "ANDROID_NDK_HOME" } }
+            fun ask(agreed: Boolean, given: File? = null) = Doctor.ndk(ndk, place(given), agreed, "someNdk")
+            assertEquals(File(cache, "android-sdk/${ndk.home}"), place())
+            ask(false).run { assertTrue(health == Health.MISS && "sdk -PwithNdk=true" in help!! && AndroidSdk.LICENCE_PAGE in help!!, "$this") }
+            ask(true).run { assertTrue(health == Health.OK && "comes with the first build" in what, "$this") }
+            ask(true, older).run { assertTrue(health == Health.MISS && "is 27.2.1" in what && "-PsomeNdk=" in help!!, "$this") }
+            // One in the cache of the build, then one in the SDK of the computer, which comes first.
+            for (root in listOf(File(cache, "android-sdk"), home)) {
+                root.resolve("${ndk.home}/source.properties").apply { parentFile.mkdirs() }.writeText("Pkg.Revision = ${ndk.version}\n")
+                assertEquals(root.resolve(ndk.home), place())
+            }
+            assertTrue("$home" in ask(false).what)
+            // It says the right version of itself, and its compiler is no file of Google.
+            val clang = sdk.ndkLacks(ndk, place()).single().removeSuffix(" is missing")
+            place().resolve(clang).apply { parentFile.mkdirs() }.writeText("another one")
+            assertEquals(listOf("$clang is another version"), sdk.ndkLacks(ndk, place()))
         }
-        assertEquals(listOf(Health.OK, Health.OK), ask(true).map { it.health })
-        ask(true, older).run { assertTrue(this[0].health == Health.MISS && "is 27.2.1" in this[0].what) }
-        // One in the cache of the build, then one in the SDK of the computer, which comes first.
-        for (root in listOf(File(cache, "android-sdk"), home)) {
-            root.resolve("${sdk.ndk.home}/source.properties").apply { parentFile.mkdirs() }.writeText("Pkg.Revision = ${sdk.ndk.version}\n")
-            assertEquals(root.resolve(sdk.ndk.home), place())
-        }
-        assertTrue("$home" in ask(false)[0].what)
-        // It says the right version of itself, and its compiler is no file of Google.
-        val clang = sdk.ndkLacks(place()).single().removeSuffix(" is missing")
-        place().resolve(clang).apply { parentFile.mkdirs() }.writeText("another one")
-        assertEquals(listOf("$clang is another version"), sdk.ndkLacks(place()))
     }
 
     @Test
@@ -152,6 +150,7 @@ class InputListsTest {
         val lock = InputLock.read(File(repository, InputLock.FILE))
         assertEquals(AirPlaySource.entries.map { it.input }, lock.files.filter { it.forAirPlay }.map { it.name })
         assertTrue("airplay" !in Doctor.inputs(lock, InputStore(dir)).joinToString("\n"))
+        Doctor.airPlay(lock, InputStore(File(dir, "store"))).run { assertTrue(health == Health.OK && "come with the first build" in what, "$this") }
     }
 
     /** Google gives its archives only to somebody who has accepted the licence. That is asked once, and its own programs and this build read the same answer. */
