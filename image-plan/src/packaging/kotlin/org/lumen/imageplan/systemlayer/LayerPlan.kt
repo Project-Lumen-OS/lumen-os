@@ -13,12 +13,14 @@ import org.lumen.imageplan.systemlayer.LayerIssue.*
  * What a row does. All of them speak about one path below the system directory, or about all of it.
  * From PRESENT on they change nothing. They only ask, and CHECK is a question that needs a function of its own.
  */
-internal enum class LayerOperation {
-    DIRECTORY, FILE, EMPTY, REMOVE, APPEND, EDIT,
-    PRESENT, ABSENT, LINK, LINE, LINE_START, NO_LINE, NO_NAME, CHECK;
+internal enum class LayerOperation(/** It gives a node its owner, mode and label. */ val placed: Boolean = false, /** It takes a file. */ val sourced: Boolean = false, /** It needs a value. */ val valued: Boolean = false) {
+    DIRECTORY(placed = true), FILE(placed = true, sourced = true), EMPTY(placed = true), REMOVE, APPEND(sourced = true), EDIT,
+    PRESENT, ABSENT, LINK(valued = true), LINE(valued = true), LINE_START(valued = true), NO_LINE(valued = true), NO_NAME(valued = true), CHECK;
 
     val word = name.lowercase().replace('_', '-')
     val changes get() = this < PRESENT
+    /** A function of its own does the work, see [LayerEditors], and says what its row needs. */
+    val edits get() = this == EDIT || this == CHECK
 }
 
 /** The tree that a condition speaks about: as the rows before it left it, the one of the base, or the finished one with the packages. */

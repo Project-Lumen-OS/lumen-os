@@ -62,10 +62,10 @@ internal fun matrixModule(module: Path, models: List<Profile>, plans: Collection
         for (other in asked - known) say(LayerIssue.CONTRACT, "layer/recipes", "an operation of ${kind.word} $other, which no function knows")
     }
     val written = tables.files().filter { it.startsWith("recipes/") || it.startsWith("parts/") }.flatMap { file -> Files.readAllLines(layer.resolve(file)).map { it.split('\t') }.dropWhile { it != LayerTables.header }.drop(1).map { it[1] } }
-    idle("layer/recipes", "an operation", LayerOperation.entries.map { it.word } + "include" + LayerTable.FOLDER, written)
+    idle("layer/recipes", "an operation", LayerOperation.entries.map { it.word } + LayerTable.INCLUDE + LayerTable.FOLDER, written)
 
     // The guide names everything that a person can write into a table.
     val guide = Files.readString(layer.resolve(GUIDE))
-    for (name in (LayerOperation.entries.map { it.word } + "include" + LayerTable.FOLDER + LayerState.entries.map { it.word } + LayerText.entries.map { it.word } + LayerFact.entries.map { it.key }).distinct())
+    for (name in (LayerOperation.entries.map { it.word } + LayerTable.INCLUDE + LayerTable.FOLDER + LayerState.entries.map { it.word } + LayerText.entries.map { it.word } + LayerFact.entries.map { it.key }).distinct())
         if ("`$name`" !in guide) say(LayerIssue.UNUSED, "layer/$GUIDE", "the guide does not name `$name`")
 }

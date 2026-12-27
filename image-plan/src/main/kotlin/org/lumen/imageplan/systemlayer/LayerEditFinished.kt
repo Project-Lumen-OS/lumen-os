@@ -24,52 +24,56 @@ internal object LayerEditFinished {
      * scripts by their place below the system directory, [overlays] the overlay packages.
      */
     fun start(settings: ByteArray, texts: Map<String, ByteArray>, overlays: Map<String, Path>): List<String> {
-        val problems = mutableListOf<String>()
         val block = lines(settings).dropLastWhile { it.isEmpty() }
         val wanted = mutableMapOf<String, String>().also { load(it, block) }
         layerDemand(wanted.isNotEmpty()) { "first start: no setting" }
         val keys = (wanted.keys + legacy).toList()
         val product = lines(texts[PRODUCT] ?: layerRefuse("first start: no $PRODUCT")).let { if (it.last().isEmpty()) it.dropLast(1) else it }
-        val places = (0..product.size - block.size).filter { product.subList(it, it + block.size) == block }
-        val at = places.singleOrNull()
-        if (at == null) problems += "$PRODUCT: the settings are there ${places.size} times as one block"
-        for ((index, line) in product.withIndex()) {
-            val said = PropertyFile.line(index + 1, line) ?: continue
-            if (said.value != null && said.key in keys && (at == null || index !in at until at + block.size)) problems += "$PRODUCT:${index + 1} sets ${said.key} outside of the block"
-            if (said.import != null && index > (at ?: -1)) problems += "$PRODUCT:${index + 1} imports another file after the block"
-        }
+        return beside(product, block, keys) + inForce(texts, product, wanted, keys) + scripts(texts, wanted, keys) + clocks(overlays)
+    }
 
-        fun resolved(device: Map<String, String>): Map<String, String> {
-            val all = mutableMapOf<String, String>()
+    /** The [block] stands in the lines of the [product] file once, no other line there sets one of the [keys], and no import comes behind it. */
+    private fun beside(product: List<String>, block: List<String>, keys: List<String>): List<String> {
+        val places = (0..product.size - block.size).filter { product.subList(it, it + block.size) == block }
+        val own = places.singleOrNull()?.let { it until it + block.size }
+        return (if (own == null) listOf("$PRODUCT: the settings are there ${places.size} times as one block") else emptyList()) + product.withIndex().flatMap { (index, line) ->
+            val said = PropertyFile.line(index + 1, line)
+            listOfNotNull("$PRODUCT:${index + 1} sets ${said?.key} outside of the block".takeIf { said?.value != null && said.key in keys && (own == null || index !in own) },
+                "$PRODUCT:${index + 1} imports another file after the block".takeIf { said?.import != null && index > (own?.first ?: -1) })
+        }
+    }
+
+    /** What the property files leave in force between those of any device, and the locale that the system starts with then. */
+    private fun inForce(texts: Map<String, ByteArray>, product: List<String>, wanted: Map<String, String>, keys: List<String>): List<String> {
+        fun resolved(device: Map<String, String>): Map<String, String> = mutableMapOf<String, String>().also { all ->
             for (path in before) texts[path]?.let { load(all, lines(it)) }
-            return all.also { it += device; load(it, product) }
+            all += device
+            load(all, product)
         }
         val worst = resolved(keys.associateWith { stock[it] ?: "vendor-value" })
-        for ((key, value) in wanted) if (worst[key] != value) problems += "$key becomes ${worst[key]}, not $value"
-        for (all in listOf(resolved(stock), worst)) locale(all).let { if (it != wanted[LOCALE]) problems += "the system starts with the locale $it, not ${wanted[LOCALE]}" }
+        return wanted.filter { (key, value) -> worst[key] != value }.map { (key, value) -> "$key becomes ${worst[key]}, not $value" } +
+            listOf(resolved(stock), worst).map(::locale).filter { it != wanted[LOCALE] }.map { "the system starts with the locale $it, not ${wanted[LOCALE]}" }
+    }
 
+    /** No init file and no script sets one of the [keys] or the automatic time. */
+    private fun scripts(texts: Map<String, ByteArray>, wanted: Map<String, String>, keys: List<String>): List<String> {
         val setting = Regex("\\bsetprop\\s+(${keys.joinToString("|") { Regex.escape(it) }})(?=\\s|\\z)\\s*(\\S*)")
-        for ((path, bytes) in texts.toSortedMap()) if (path.endsWith(".rc") || path.endsWith(".sh")) for ((index, raw) in lines(bytes).withIndex()) {
-            val line = raw.trim()
-            if (line.startsWith("#")) continue
-            for (found in setting.findAll(line)) {
-                val (key, value) = found.destructured
-                // An empty value clears it. A ro. key of the block is set before any script runs, and nobody can set it twice.
-                if (value != "\"\"" && value != "''" && !(key in wanted && key.startsWith("ro."))) problems += "$path:${index + 1} sets $key"
+        // An empty value clears it. A ro. key of the block is set before any script runs, and nobody can set it twice.
+        fun harmless(key: String, value: String) = value == "\"\"" || value == "''" || key in wanted && key.startsWith("ro.")
+        return texts.toSortedMap().filterKeys { it.endsWith(".rc") || it.endsWith(".sh") }.flatMap { (path, bytes) ->
+            lines(bytes).withIndex().filterNot { it.value.trim().startsWith("#") }.flatMap { (index, line) ->
+                setting.findAll(line).map { it.destructured }.filterNot { (key, value) -> harmless(key, value) }.map { (key) -> "$path:${index + 1} sets $key" }.toList() +
+                    listOfNotNull("$path:${index + 1} writes the automatic time settings".takeIf { clock.containsMatchIn(line) })
             }
-            if (clock.containsMatchIn(line)) problems += "$path:${index + 1} writes the automatic time settings"
         }
-        for ((path, file) in overlays.toSortedMap()) {
-            val resources = try {
-                ZipFile(file.toFile()).use { zip -> zip.getEntry("resources.arsc")?.let { entry -> zip.getInputStream(entry).use { it.readAllBytes() } } }
-            } catch (_: IOException) {
-                problems += "$path: not a readable package"
-                continue
-            }
-            val names = resources?.toString(Charsets.ISO_8859_1).orEmpty()
-            if (clockDefaults.any { it in names }) problems += "$path: changes the default of the automatic time"
-        }
-        return problems
+    }
+
+    /** No overlay package changes the default of the automatic time. */
+    private fun clocks(overlays: Map<String, Path>): List<String> = overlays.toSortedMap().mapNotNull { (path, file) ->
+        try {
+            val names = ZipFile(file.toFile()).use { zip -> zip.getEntry("resources.arsc")?.let { entry -> zip.getInputStream(entry).use { String(it.readAllBytes(), Charsets.ISO_8859_1) } } }.orEmpty()
+            "$path: changes the default of the automatic time".takeIf { clockDefaults.any { it in names } }
+        } catch (_: IOException) { "$path: not a readable package" }
     }
 
     private fun lines(file: ByteArray): List<String> = file.decodeToString().split('\n')
