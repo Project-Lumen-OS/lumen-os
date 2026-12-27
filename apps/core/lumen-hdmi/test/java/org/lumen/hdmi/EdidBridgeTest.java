@@ -97,6 +97,22 @@ public final class EdidBridgeTest {
         assertThat(Log.LINES).containsExactly("I no EDID bridge in this image (/system/etc/init/lumen_edid.rc)");   // once
     }
 
+    /** Whether a copy can still lie over a file of the vendor: the caller asks again until it cannot. */
+    @Test
+    void aReleaseSaysWhetherTheCopiesAreGone() {
+        bridge(0, 0, "ok");
+        check(EdidBridge.release(), "the bridge has taken them away");
+        reset();
+        bridge(0, 0, "failed");
+        check(!EdidBridge.release(), "the bridge could not");
+        reset();
+        check(!EdidBridge.release(), "the bridge does not answer");
+        reset();
+        new File(root, RC).delete();
+        check(EdidBridge.release(), "an image without the bridge has no copies");
+        check(SystemClock.now == 0, "and nobody waits for it");
+    }
+
     @Test
     void imageWithTheBridge() {
         check(EdidBridge.present(), "the image's lumen_edid.rc: present");

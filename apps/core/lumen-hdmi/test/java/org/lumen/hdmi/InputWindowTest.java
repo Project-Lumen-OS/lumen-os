@@ -124,6 +124,22 @@ public final class InputWindowTest {
         assertThat(window.port()).isEqualTo(1);
     }
 
+    /** Only a refusal is a reason to decide once more: a port without a source, and one that is on the window already, are not. */
+    @Test void whatIsDecidedIsNotAskedAgain() {
+        p.asked = 0;
+        open(p.ports + 1, p.ports + 1);
+        p.to(10_000);
+        assertThat(p.asked).isEqualTo(1);
+        assertThat(p.log).hasSize(1);
+        open(1, 1);
+        p.to(20_000);
+        p.asked = 0;
+        window.onSession(1, true);
+        p.to(30_000);
+        assertThat(p.asked).isEqualTo(1);
+        assertThat(p.switches()).hasSize(1);
+    }
+
     private void open(int port, int... shown) {
         p.shown = shown;
         window.onSession(port, true);
