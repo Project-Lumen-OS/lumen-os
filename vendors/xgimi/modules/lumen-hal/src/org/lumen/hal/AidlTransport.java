@@ -12,6 +12,7 @@ import android.os.SystemProperties;
 import android.os.SystemClock;
 import android.util.Log;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -103,11 +104,21 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
     /** Binder and guard state of one interface, for the whole process (as the old static enum fields). */
     private static final class State {
         IBinder binder;
-        boolean verified, refused;
+        Guarded guarded = Guarded.NOT_ASKED;
         String hash = "";
         /** The callback descriptors registered on this binder (empty again once the binder is replaced). */
         final Set<String> callbacks = new HashSet<>();
+
+        /** The binder is gone, and whoever answers next is asked who it is. A closed interface stays closed. */
+        void forget() {
+            binder = null;
+            if (guarded == Guarded.PASSED) guarded = Guarded.NOT_ASKED;
+            callbacks.clear();
+        }
     }
+
+    /** What the guard says of an interface: closed, it gets nothing until the vendor has died. */
+    private enum Guarded { NOT_ASKED, PASSED, CLOSED }
 
     private static final Map<String, State> STATES = new HashMap<>();
     /** The vendor generation: a death notice of an older one is stale. */
@@ -173,25 +184,21 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
     protected final boolean connected(Service s) {
         synchronized (AidlTransport.class) {
             State st = state(s);
-            return st.binder != null && st.verified && st.binder.isBinderAlive();
+            return st.binder != null && st.guarded == Guarded.PASSED && st.binder.isBinderAlive();
         }
     }
 
     /** The guard has closed the interface: the vendor's version or hash is another one, and nothing is sent to it (no vendor call). */
     protected final boolean closed(Service s) {
         synchronized (AidlTransport.class) {
-            return state(s).refused;
+            return state(s).guarded == Guarded.CLOSED;
         }
     }
 
     /** Forget every binder (no vendor call): the guards run again at the next call, closed interfaces stay closed. */
     protected final void forgetAll() {
         synchronized (AidlTransport.class) {
-            for (State st : STATES.values()) {
-                st.binder = null;
-                st.verified = false;
-                st.callbacks.clear();
-            }
+            STATES.values().forEach(State::forget);
         }
     }
 
@@ -266,11 +273,7 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
 
     /** The process's one callback object of the descriptor, its sink, version and accepted hash set (lock held). */
     private EventCallback callback(C c, String descriptor, EventSink sink) {
-        EventCallback x = CALLBACKS.get(descriptor);
-        if (x == null) {
-            x = new EventCallback(tag, descriptor);
-            CALLBACKS.put(descriptor, x);
-        }
+        EventCallback x = CALLBACKS.computeIfAbsent(descriptor, d -> new EventCallback(tag, d));
         x.sink = sink;
         x.version = version;
         x.hash = state(c.iface()).hash;
@@ -280,8 +283,8 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
     /** The result as the call log shows it (null = done; arrays element by element). */
     protected String show(Object v) {
         if (v == null) return "done";
-        if (v instanceof float[]) return java.util.Arrays.toString((float[]) v);
-        if (v instanceof int[]) return java.util.Arrays.toString((int[]) v);
+        if (v instanceof float[] f) return Arrays.toString(f);
+        if (v instanceof int[] i) return Arrays.toString(i);
         return String.valueOf(v);
     }
 
@@ -413,58 +416,58 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
 
     // ---------------------------------------------------------------- transport
     private static State state(Service s) {
-        State st = STATES.get(s.descriptor());
-        if (st == null) {
-            st = new State();
-            STATES.put(s.descriptor(), st);
-        }
-        return st;
+        return STATES.computeIfAbsent(s.descriptor(), d -> new State());
     }
 
+    /** The live binder of the interface, once it has passed the guard. */
     private IBinder need(Service i) throws RemoteException {
         synchronized (AidlTransport.class) {
             State st = state(i);
-            String instance = i.descriptor() + "/default";
-            if (st.refused) throw replyError(i.descriptor() + " closed by the version guard");
+            if (st.guarded == Guarded.CLOSED) throw replyError(i.descriptor() + " closed by the version guard");
             if (st.binder == null || !st.binder.isBinderAlive()) {
-                st.binder = null;
-                st.verified = false;
-                st.callbacks.clear();
-                IBinder b;
-                try {
-                    b = ServiceManager.checkService(instance);
-                    if (b != null && i.guard() == null && watchesDeath()) b.linkToDeath(new Death(this, sGeneration), 0);
-                } catch (Throwable t) {
-                    throw new RemoteException(instance + ": " + t);
-                }
-                if (b == null) throw new RemoteException(instance + " not available");
-                st.binder = b;
+                st.forget();
+                st.binder = lookUp(i);
             }
-            if (!st.verified) {
-                int v;
-                String h;
-                try {
-                    v = deliver(st.binder, i, getVersion, null, Parcel::readInt);
-                    h = deliver(st.binder, i, getHash, null, Parcel::readString);
-                } catch (RemoteException e) {
-                    st.binder = null;
-                    if (closesOnFailedGuard(e)) st.refused = true;
-                    throw e;
-                }
-                String fw = SystemProperties.get(HashRule.FIRMWARE_PROP, "");
-                Guard own = i.guard();
-                if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {
-                    st.refused = true;
-                    st.binder = null;
-                    Log.e(tag, "guard: " + i.descriptor() + " version " + v + " hash " + h + " on firmware " + fw
-                            + ": closed, nothing sent");
-                    throw replyError(i.descriptor() + " version/hash mismatch");
-                }
-                st.verified = true;
-                st.hash = h;
-            }
+            if (st.guarded == Guarded.NOT_ASKED) guard(i, st);
             return st.binder;
         }
+    }
+
+    private IBinder lookUp(Service i) throws RemoteException {
+        String instance = i.descriptor() + "/default";
+        IBinder b;
+        try {
+            b = ServiceManager.checkService(instance);
+            if (b != null && i.guard() == null && watchesDeath()) b.linkToDeath(new Death(this, sGeneration), 0);
+        } catch (Throwable t) {
+            throw new RemoteException(instance + ": " + t);
+        }
+        if (b == null) throw new RemoteException(instance + " not available");
+        return b;
+    }
+
+    /** Asks the new binder for its version and its hash, and closes the interface when they are not the ones that the app was written for. */
+    private void guard(Service i, State st) throws RemoteException {
+        int v;
+        String h;
+        try {
+            v = deliver(st.binder, i, getVersion, null, Parcel::readInt);
+            h = deliver(st.binder, i, getHash, null, Parcel::readString);
+        } catch (RemoteException e) {
+            st.binder = null;
+            if (closesOnFailedGuard(e)) st.guarded = Guarded.CLOSED;
+            throw e;
+        }
+        String fw = SystemProperties.get(HashRule.FIRMWARE_PROP, "");
+        Guard own = i.guard();
+        if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {
+            st.guarded = Guarded.CLOSED;
+            st.binder = null;
+            Log.e(tag, "guard: " + i.descriptor() + " version " + v + " hash " + h + " on firmware " + fw + ": closed, nothing sent");
+            throw replyError(i.descriptor() + " version/hash mismatch");
+        }
+        st.guarded = Guarded.PASSED;
+        st.hash = h;
     }
 
     private <T> T deliver(IBinder b, Service i, C c, Args a, Ret<T> r) throws RemoteException {
@@ -527,13 +530,8 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
 
     /** The argument words of a call (written after the interface token), at most HalLog.MAX_ARGS of them. */
     private static String argWords(Parcel p, int start) {
-        int end = p.dataPosition();
-        if ((end - start) % 4 != 0 || (end - start) / 4 > HalLog.MAX_ARGS) return HalLog.args(null);
-        int[] w = new int[(end - start) / 4];
-        p.setDataPosition(start);
-        for (int k = 0; k < w.length; k++) w[k] = p.readInt();
-        p.setDataPosition(end);
-        return HalLog.args(w);
+        int[] w = words(p, start);
+        return HalLog.args(w != null && w.length > HalLog.MAX_ARGS ? null : w);
     }
 
     /** Every argument word written after the interface token (null when the bytes are not whole int32 words). */
@@ -563,10 +561,8 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
             if (generation != sGeneration) return;
             sGeneration++;
             for (State st : STATES.values()) {
-                st.binder = null;
-                st.verified = false;
-                st.refused = false;
-                st.callbacks.clear();
+                st.forget();
+                st.guarded = Guarded.NOT_ASKED;
             }
         }
         Log.w(tag, "vendor service died: every interface dropped");
@@ -576,11 +572,7 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
     private static void drop(Service i, IBinder b) {
         synchronized (AidlTransport.class) {
             State st = state(i);
-            if (st.binder == b) {
-                st.binder = null;
-                st.verified = false;
-                st.callbacks.clear();
-            }
+            if (st.binder == b) st.forget();
         }
     }
 
