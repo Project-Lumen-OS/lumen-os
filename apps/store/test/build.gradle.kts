@@ -22,16 +22,20 @@ plugins {
 // what Core and the watchdog of the image say to each other
 lumen.file("apps/core/lumen-core/src/org/lumen/core/CoreHealth.java")
 
+// CoreUpdateTest: which models have an image
+dependencies { testImplementation(project(":models")) }
+
 val manifests = lumen.manifests()
 
 tasks.test {
     lumen.fileProperty(this, "lumen.manifests", manifests)
     lumen.readsTree(this, "keys/public/lumen-module.x509.pem", "keys/public/FINGERPRINTS.txt",
         // CoreUpdateTest: the image Core table, the watchdog of the image and what Android asks of the image
-        "apps/store/core_permissions.tsv", "apps/store/AndroidManifest.xml", "devices",
+        "apps/store/core_permissions.tsv", "apps/store/AndroidManifest.xml",
         "platform/image/lumen_core_watch.sh", "platform/image/lumen_core_watch.rc", "platform/image/etc/sysconfig-nogms.xml",
         // ArtRowsTest: the picture of the app of the Store that is in this tree, against the Store's own check
-        "apps/airplay/store/art.png", "apps/airplay/store/art.svg")
+        "apps/airplay/store/art.png", "apps/airplay/store/art.svg",
+        *fileTree(lumen.root) { include("devices/ALIASES.tsv", "devices/*/*.toml", "vendors/*/*.toml", "vendors/*/*/*/*.toml") }.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray())
 }
 
 pitest {

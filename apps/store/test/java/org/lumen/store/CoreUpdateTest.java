@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.models.Models;
 import org.junit.jupiter.api.io.TempDir;
 import org.lumen.core.CoreHealth;
 
@@ -324,12 +325,13 @@ public final class CoreUpdateTest {
             if (f[0].equals("perm")) asks.computeIfAbsent(f[1], k -> new TreeSet<>()).add(f[2]);
         }
         Set<String> models = new TreeSet<>();
+        Models described = Models.Companion.of(root());
         try (Stream<Path> all = Files.list(Paths.get(System.getProperty("lumen.manifests")))) {
             for (Path model : (Iterable<Path>) all.sorted()::iterator) {
                 Path core = model.resolve("LumenProjector.xml");
                 if (!Files.isRegularFile(core)) continue;
                 String name = model.getFileName().toString();
-                if (read("devices/" + name + "/model.toml").contains("\nimage = 'none'")) continue;      // only described: no projector of it has a Core
+                if (!described.model(name).getHasImage()) continue;                        // only described: no projector of it has a Core
                 models.add(name);
                 Set<String> requested = new TreeSet<>();
                 for (Matcher m = USES.matcher(Files.readString(core)); m.find(); ) requested.add(m.group(1));
