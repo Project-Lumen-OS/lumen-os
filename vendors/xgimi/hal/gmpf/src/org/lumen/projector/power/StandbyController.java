@@ -321,23 +321,26 @@ public final class StandbyController {
                     + (events > 0 ? "; vendor AK/AF events during standby: " + events : ""));
         }
         StandbyState.to(NONE);
-        SleepRule.woke();                                   // this standby ended awake: the next sleep asks again
-        SleepSource.standbyEnds();
-        PowerOff.bootDark(false);                           // a wake is user activity
-        PowerOff.woke();
-        SleepEntry.woke();
-        StandbyDeadline.cancel();
-        letGo();
-        StrGate.restoreUsb("standby exit");
-        try { PowerUi.onStandbyExit(); } catch (Throwable t) { Log.w(TAG, "PowerUi.onStandbyExit: " + t); }
-        LampControl.lampOn("standby exit", () -> true, 0, () -> !StandbyState.entered());
-        StandbyActivity.finishIfShown();
-        QuietSession.end("standby exit");
-        MotionHold.giveBack("standby exit");
-        PowerMarks.state(PowerMarks.ACTIVE, -1, why);
-        StandbyLocks.letCpu();
-        userActivity();
-        StandbyLocks.letScreen();
+        try {
+            SleepRule.woke();                               // this standby ended awake: the next sleep asks again
+            SleepSource.standbyEnds();
+            PowerOff.bootDark(false);                       // a wake is user activity
+            PowerOff.woke();
+            SleepEntry.woke();
+            StandbyDeadline.cancel();
+            letGo();
+            StrGate.restoreUsb("standby exit");
+            try { PowerUi.onStandbyExit(); } catch (Throwable t) { Log.w(TAG, "PowerUi.onStandbyExit: " + t); }
+            LampControl.lampOn("standby exit", () -> true, 0, () -> !StandbyState.entered());
+            StandbyActivity.finishIfShown();
+            QuietSession.end("standby exit");
+            MotionHold.giveBack("standby exit");
+            PowerMarks.state(PowerMarks.ACTIVE, -1, why);
+        } finally {                                         // whatever failed above: a lock that stays would keep the projector awake for good
+            StandbyLocks.letCpu();
+            userActivity();
+            StandbyLocks.letScreen();
+        }
         tell();
         CecPolicy.onStandbyExit(sApp, why);                 // soundbar back on (CEC)
         InputWindow.get().onStandbyEnd();                   // a switch to HDMI that waited during the standby
@@ -368,10 +371,13 @@ public final class StandbyController {
         Log.i(TAG, "display off " + (ours ? "for STR" : "during standby") + " (" + sReason + ")"
                 + (lampOff ? ", lamp already off" : ", lamp-off not confirmed yet: the sleep path takes over"));
         StandbyState.to(NONE);
-        letGo();                                            // PowerPolicy asks the gate again for the sleep
-        StandbyActivity.finishIfShown();
-        QuietSession.letGo();
-        StandbyLocks.letScreen();
+        try {
+            letGo();                                        // PowerPolicy asks the gate again for the sleep
+            StandbyActivity.finishIfShown();
+            QuietSession.letGo();
+        } finally {
+            StandbyLocks.letScreen();
+        }
         tell();
         // the motion triggers stay off while the display is off (a bump must not run AK / AF on a dark
         // projector); they are restored at SCREEN_ON (onScreenOn)
@@ -380,16 +386,19 @@ public final class StandbyController {
 
     /** SCREEN_ON (main thread): any deadline ends, the wakelocks go, a dropped USB gadget comes back. */
     static void onScreenOn() {
-        SleepRule.woke();                                   // the next sleep gets its own stock answer
-        PowerOff.woke();
-        SleepEntry.woke();
-        StandbyDeadline.cancel();
-        Ui.main().removeCallbacks(sSleepGiveUpRun);
-        StandbyLocks.letPrep();
-        StrGate.restoreUsb("screen on");
+        try {
+            SleepRule.woke();                               // the next sleep gets its own stock answer
+            PowerOff.woke();
+            SleepEntry.woke();
+            StandbyDeadline.cancel();
+            Ui.main().removeCallbacks(sSleepGiveUpRun);
+            StandbyLocks.letPrep();
+            StrGate.restoreUsb("screen on");
+            if (!StandbyState.entered()) SleepEntry.clearBlocked();
+        } finally {
+            if (!StandbyState.entered()) StandbyLocks.letCpu();
+        }
         if (!StandbyState.entered()) {
-            SleepEntry.clearBlocked();
-            StandbyLocks.letCpu();
             PowerMarks.state(PowerMarks.ACTIVE, -1, "screen on");
             QuietSession.unmute("screen on");               // muted by the standby before the sleep
             MotionHold.giveBack("screen on");               // switched off by that standby

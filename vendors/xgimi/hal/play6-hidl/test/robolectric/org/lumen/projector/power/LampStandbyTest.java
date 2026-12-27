@@ -34,6 +34,7 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.testkit.AndroidCalls;
 import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.Disk;
 import org.lumen.testkit.FakeCec;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -71,6 +72,7 @@ public final class LampStandbyTest {
         @Implementation protected static void awaitOn(String why, Lamp.Done done) { on(why, done); }
     }
 
+    private Disk disk;
     private Context app;
 
     @Before public void projector() {
@@ -79,7 +81,8 @@ public final class LampStandbyTest {
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(FRAME_MS));
         NamedResources.use(R.class);
         AndroidCalls.reset();
-        app = new AndroidCalls.App(RuntimeEnvironment.getApplication());
+        disk = new Disk(RuntimeEnvironment.getApplication());
+        app = new AndroidCalls.App(disk);
         ((ShadowPowerManager) shadowOf(app.getSystemService(android.os.PowerManager.class))).turnScreenOn(true);
         shadowOf(app.getSystemService(AudioManager.class)).setIsMusicActive(true);
         start();
@@ -115,8 +118,8 @@ public final class LampStandbyTest {
 
     @Test public void theLightGoesOffAndAndroidStaysAwake() {
         standby();
-        assertThat(AndroidCalls.calls()).containsExactly("0 hold p6:standby for 7800000", "0 media key 127", "0 mute", "0 focus", "0 light off: standby",
-                "0 broadcast STANDBY_CHANGED standby=true").inOrder();
+        assertThat(AndroidCalls.calls()).containsExactly("0 hold p6:standby for 7800000", "0 media key 127", "0 focus", "0 light off: standby",
+                "0 broadcast STANDBY_CHANGED standby=true", "0 mute").inOrder();
     }
 
     @Test public void anyKeyBringsThePictureBackAndDoesNoMore() {
@@ -176,6 +179,72 @@ public final class LampStandbyTest {
         Play6Sleep.onGateOpen(app);
         AppProcess.settle();
         assertThat(app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC)).isFalse();
+    }
+
+    // ------------------------------------------------------------------ the mark of the mute and its disk
+    private boolean muted() { return app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC); }
+
+    private boolean marked() { return app.getSharedPreferences("lumen_power", Context.MODE_PRIVATE).getBoolean("pw_music_muted", false); }
+
+    @Test public void withoutItsMarkTheSoundIsNotMuted() {
+        disk.full(true);
+        standby();
+        assertThat(AndroidCalls.calls()).containsExactly("0 hold p6:standby for 7800000", "0 media key 127", "0 focus", "0 light off: standby",
+                "0 broadcast STANDBY_CHANGED standby=true").inOrder();
+        assertThat(marked()).isFalse();
+        key(PowerKey.KEYCODE, KeyEvent.ACTION_DOWN);
+        run(5 * FRAME_MS);
+        assertThat(String.join("\n", AndroidCalls.calls())).doesNotContain("mute");
+    }
+
+    /** The power goes between the mark and the mute: the sound of the user is given back all the same, which changes nothing. */
+    @Test public void aPowerCutBetweenTheMarkAndTheMute() {
+        LampStandby.enter(app, "power key");
+        shadowOf(PowerMarks.worker().getLooper()).idle();
+        assertThat(marked()).isTrue();
+        assertThat(muted()).isFalse();
+        disk.powerCut();
+        start();
+        assertThat(marked()).isTrue();
+        AndroidCalls.calls();
+        Play6Sleep.onGateOpen(app);
+        AppProcess.settle();
+        assertThat(String.join("\n", AndroidCalls.calls())).contains(" unmute");
+        assertThat(muted()).isFalse();
+        disk.powerCut();
+        assertThat(marked()).isFalse();
+    }
+
+    /** A key that comes before the answer of the disk ends the standby, and nothing is muted after it. */
+    @Test public void aStandbyThatIsOverBeforeItsMarkMutesNothing() {
+        LampStandby.enter(app, "power key");
+        LampStandby.exit(app, "key");
+        run(5 * FRAME_MS);
+        assertThat(String.join("\n", AndroidCalls.calls())).doesNotContain(" mute");
+        assertThat(muted()).isFalse();
+        assertThat(marked()).isFalse();
+        LampStandby.enter(app, "power key");
+        run(5 * FRAME_MS);
+        assertThat(muted()).isTrue();
+        assertThat(marked()).isTrue();
+    }
+
+    @Test public void aSoundThatDoesNotComeBackHoldsNoLockAndStaysOwed() {
+        standby();
+        AndroidCalls.soundFails = true;
+        AndroidCalls.calls();
+        key(PowerKey.KEYCODE, KeyEvent.ACTION_DOWN);
+        run(5 * FRAME_MS);
+        String calls = String.join("\n", AndroidCalls.calls());
+        assertThat(calls).contains("unmute refused");
+        assertThat(calls).contains("let go p6:standby");
+        assertThat(marked()).isTrue();
+        AndroidCalls.soundFails = false;
+        start();
+        Play6Sleep.onGateOpen(app);
+        AppProcess.settle();
+        assertThat(muted()).isFalse();
+        assertThat(marked()).isFalse();
     }
 
     // ------------------------------------------------------------------ HDMI-CEC: a console and a soundbar
