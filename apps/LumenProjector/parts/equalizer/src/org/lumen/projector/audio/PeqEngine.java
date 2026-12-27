@@ -179,7 +179,7 @@ public final class PeqEngine {
         userQueued = true;
         Ui.main().postDelayed(() -> {
             userQueued = false;
-            vendor.post(c -> apply(c, "user", EqWrite.Reason.USER), 0);
+            vendor.post(c -> tried(c, "user", EqWrite.Reason.USER, 0), 0);
         }, USER_MS);
     }
 
@@ -200,9 +200,13 @@ public final class PeqEngine {
                 Log.i(TAG, why + ": the vendor's start is not over, skipped");
                 return;
             }
-            int outcome = apply(c, why, EqWrite.Reason.AGAIN);
-            if (WakeReapply.retry(outcome, attempt)) again(why + " (once more, the vendor refused)", WakeReapply.RETRY_MS, attempt + 1);
+            tried(c, why, EqWrite.Reason.AGAIN, attempt);
         }, ms);
+    }
+
+    /** Thread of the vendor's calls. */
+    private void tried(Calls c, String why, EqWrite.Reason reason, int attempt) {
+        if (WakeReapply.retry(apply(c, why, reason), attempt)) again(why + " (once more, the vendor refused)", WakeReapply.RETRY_MS, attempt + 1);
     }
 
     // ------------------------------------------------------------------ thread of the vendor's calls

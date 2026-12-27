@@ -2,3 +2,4 @@
 - Play 6: a projector that is opened and closed again within seconds keeps the brightness of the user for the next time it is opened. Checked by tests, not yet on a projector.
 - X50 line, TITAN, RS30, MIRA, AURA, S9 and Play 6: a setting whose value is none of the choices of its list keeps the list open and says Other, so another one can be chosen. Before, the row was closed, and 3D in a mode that the menu does not have could not be switched off. Checked by tests, not yet on a projector.
 - Lumen OS Live: when an install stops and the request to erase the projector cannot be taken back, the screen says not to restart and to ask for help. Before, it said that the XGIMI system starts as usual. Checked by tests, not yet on a projector.
+- Every projector with the equalizer: a choice that the sound of the projector refuses is sent once more after three seconds. Before, the page said Bass and nothing changed until the next wake. Checked by tests, not yet on a projector.

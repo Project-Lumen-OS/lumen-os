@@ -126,6 +126,20 @@ public final class Mt9681PeqTest extends Mt9681Evening {
         assertThat(written()).isEqualTo(curve(BASS));
     }
 
+    /** What the user picks is tried once more, as the curve after a wake: the page said Bass, and nobody heard it. */
+    @Test public void aChoiceThatTheVendorRefusesIsTriedOnceMore() {
+        starts("g0111");
+        pass(6_000);
+        written();
+        FakeVendor.answers("SetPEQ", 0);
+        eq.choose(STANDARD, PeqProfile.BASS);
+        pass(1_000);
+        assertThat(written()).containsExactly(curve(BASS).get(0));
+        FakeVendor.answers("SetPEQ", 1);
+        pass(4_000);
+        assertThat(written()).isEqualTo(curve(BASS));
+    }
+
     @Test public void everySoundModeHasItsOwn() {
         starts("g0111");
         chosen(STANDARD, PeqProfile.BASS);
