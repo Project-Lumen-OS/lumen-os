@@ -11,7 +11,8 @@ real texts of a `res` folder for it, in the language of the test and with its al
 lets a window open on Android 14, `RealFocus` lets an activity say which view has the focus, `AndroidCalls` writes down what an app asks of Android's power and sound, `AppProcess` lets an
 app that keeps its state in static fields end and start again in virtual time, `HeldThreads`, which every Robolectric test has, holds the threads of
 the app until the test lets them work (docs/TESTING.md, "Threads and time"), `Hangs` ends the JVM of a test that hangs and says where, `FakeCore` is Lumen Core as a Store module reaches it, `FakeAudio` the sound system of Android 14, `FakeCec` the HDMI-CEC service and `FakePorts` the HDMI app with its ports as every app reaches
-them, `WordParcel` a parcel whose floats and texts can be read as the 32-bit words of a call. A module has them with
+them, `PrefsDisk` the disk under the preferences of an app, which can refuse and of which a power cut leaves what lies on it, `FakeKeystore` an
+AndroidKeyStore that can refuse too, `WordParcel` a parcel whose floats and texts can be read as the 32-bit words of a call. A module has them with
 the plugin `lumen.robolectric`.
 
 Test code only: no recipe may name it (`module lumen-testkit` would put test code into an APK).

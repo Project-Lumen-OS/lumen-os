@@ -94,6 +94,8 @@ A test must give the same answer on a computer that is slow or busy.
   due now, `AppProcess.run(ms, step)` lets time go by, and while the main thread waits for one of them they work too. So after
   `post` nothing has happened yet, and after `settle` everything has. Nothing is needed for that: `HeldThreads` of the testkit
   is in every Robolectric test. `shadowOf(looper).idle()` lets one of them work alone. Do not call Robolectric's `pause()` for them.
+- What an app has stored is asked for after `PrefsDisk.powerCut()`: then only what lies on the disk is left, and an `apply()` is not there yet. `new PrefsDisk(context).refuses()` is a disk
+  that takes nothing, `FakeKeystore` a key service that can refuse.
 - A test over real downloads or sockets calls `AppProcess.threadsRun()` first, and its threads run by themselves.
 - A thread without a looper (`new Thread`, an executor) always runs by itself. Wait for its end, or for a task of your own
   behind its last one, never for some milliseconds.
