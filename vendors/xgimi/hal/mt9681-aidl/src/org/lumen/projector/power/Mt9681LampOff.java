@@ -5,7 +5,7 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.menu.LampOff;
-import org.lumen.projector.Ui;
+import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.hal.PowerGmpf;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.CoreLight;
@@ -31,7 +31,7 @@ public final class Mt9681LampOff implements LampOff.Light {
     private final Executor halThread, main;
 
     /** The light has to come back: a vendor that does not answer is asked again for this long. */
-    private static final long LIGHT_MAX_MS = 60_000, LIGHT_AGAIN_MS = 2_000;
+    private static final long LIGHT_MAX_MS = 60_000;
     /** The last word about the light: a later off or a sleep ends the tries of the on before it. */
     private final AtomicInteger word = new AtomicInteger();
 
@@ -133,7 +133,7 @@ public final class Mt9681LampOff implements LampOff.Light {
         halThread.execute(() -> {
             boolean off = false;
             try {
-                off = LightSequences.off(hal);
+                synchronized (hal) { off = LightSequences.off(hal); }
                 Log.i(Unit.TAG, "turn off screen: reads off " + off);
             } catch (Exception e) {
                 Log.w(Unit.TAG, "turn off screen: " + e);
@@ -147,24 +147,30 @@ public final class Mt9681LampOff implements LampOff.Light {
         relight(() -> true, null);
     }
 
-    /** LightSequences.on on the HAL thread, if the light {@code may} still come then; {@code ran} (if any) when it did not fail. */
-    private void relight(BooleanSupplier may, Runnable ran) { relight(may, ran, word.incrementAndGet(), LIGHT_MAX_MS); }
-
-    private void relight(BooleanSupplier may, Runnable ran, int mine, long left) {
+    /** On the HAL thread, and again behind the other calls to the vendor while it does not answer. */
+    private void relight(BooleanSupplier may, Runnable ran) {
+        int mine = word.incrementAndGet();
         halThread.execute(() -> {
+            try {
+                light(mine, may, ran);
+            } catch (Exception e) {
+                Log.w(Unit.TAG, "turn off screen ends: waits for the vendor: " + e);
+                HalThread.until("turn off screen ends", LIGHT_MAX_MS, g -> light(mine, may, ran));
+            }
+        });
+    }
+
+    /** LightSequences.on, if the light {@code may} still come and nobody has said another word about it; {@code ran} (if any) when it did not fail. */
+    private void light(int mine, BooleanSupplier may, Runnable ran) throws Exception {
+        synchronized (hal) {                                          // an off of now comes behind it, and ends the tries
             if (mine != word.get()) return;
             if (!may.getAsBoolean()) {
                 Log.i(Unit.TAG, "relight dropped: the display is not on any more");
                 return;
             }
-            try {
-                LightSequences.on(hal);
-                Log.i(Unit.TAG, "turn off screen ends: light on");
-                if (ran != null) ran.run();
-            } catch (Exception e) {
-                if (left == LIGHT_MAX_MS || left <= 0) Log.w(Unit.TAG, "turn off screen ends: " + (left > 0 ? "waits for the vendor: " : "given up: ") + e);
-                if (left > 0) Ui.main().postDelayed(() -> relight(may, ran, mine, left - LIGHT_AGAIN_MS), LIGHT_AGAIN_MS);
-            }
-        });
+            LightSequences.on(hal);
+        }
+        Log.i(Unit.TAG, "turn off screen ends: light on");
+        if (ran != null) ran.run();
     }
 }
