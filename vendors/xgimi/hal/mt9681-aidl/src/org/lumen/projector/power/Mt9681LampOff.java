@@ -49,6 +49,8 @@ public final class Mt9681LampOff implements LampOff.Light {
 
     private static final String SLEEP_PREFS = "lumen_lamp_off_sleep";
     private static LampOff.Marker sSleepMark;
+    /** The same for this process, which needs no disk to remember it. Main thread and the thread of the vendor. */
+    private static volatile boolean sOffAtSleep;
 
     /** "The light was off by Turn off screen when Android went to sleep", kept over a restart of the app in the sleep. */
     private static synchronized LampOff.Marker sleepMark(Context c) {
@@ -58,11 +60,16 @@ public final class Mt9681LampOff implements LampOff.Light {
 
     /**
      * Android goes to sleep (SCREEN_OFF): the standby owns the light from here (LampOff.onSleep), so the power key
-     * is the system's again; the wake gives a light that is still off back ({@link #onScreenOn}).
+     * is the system's again; the wake gives a light that is still off back ({@link #onScreenOn}). The light is off already, so nothing waits
+     * for the mark here. Without it an app that starts again in the sleep leaves the light to the vendor's own wake.
      */
     public static void onScreenOff(Context c) {
         LampOff l = get(c);
-        if (l.isOff()) sleepMark(c).mark(true);
+        if (l.isOff()) {
+            sOffAtSleep = true;
+            LampOff.Marker m = sleepMark(c);
+            m.keep(kept -> { if (kept && !sOffAtSleep) m.clear(); });          // awake and lit before the disk has answered
+        }
         sLight.word.incrementAndGet();
         l.onSleep();
     }
@@ -73,9 +80,12 @@ public final class Mt9681LampOff implements LampOff.Light {
      */
     public static void onScreenOn(Context c) {
         LampOff.Marker m = sleepMark(c);
-        if (!m.thisBoot()) return;
+        if (!sOffAtSleep && !m.thisBoot()) return;
         get(c);
-        sLight.relight(() -> ScreenState.now(c).isOn(), () -> m.mark(false));
+        sLight.relight(() -> ScreenState.now(c).isOn(), () -> {
+            sOffAtSleep = false;
+            m.clear();
+        });
     }
 
     /**
@@ -143,8 +153,8 @@ public final class Mt9681LampOff implements LampOff.Light {
         });
     }
 
-    @Override public void on() {
-        relight(() -> true, null);
+    @Override public void on(Runnable lit) {
+        relight(() -> true, lit);
     }
 
     /** On the HAL thread, and again behind the other calls to the vendor while it does not answer. */

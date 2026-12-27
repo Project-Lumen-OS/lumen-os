@@ -21,5 +21,5 @@ public final class JmgoLampOff implements LampOff.Light {
 
     @Override public void off(Consumer<Boolean> done) { light.turnOff(off -> Ui.main().post(() -> done.accept(off))); }
 
-    @Override public void on() { light.turnOn(); }
+    @Override public void on(Runnable lit) { light.turnOn(lit); }
 }

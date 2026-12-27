@@ -66,17 +66,17 @@ public final class ScreenCallsTest extends Mt9681Evening {
     /** The eye protection may have turned it off too, and holds it until it is told. */
     @Test public void theLightComesBackAlsoFromTheEyeProtection() {
         FakeVendor.answers("getScreenOnOff", 1);
-        lamp.on();
+        lamp.on(() -> { });
         settle();
         assertWithMessage("it is on").that(FakeVendor.asked()).containsExactly("getScreenOnOff");
         FakeVendor.answers("getScreenOnOff", 0);
         FakeVendor.answers("getHumanDetectScreenOnOff", 1);
-        lamp.on();
+        lamp.on(() -> { });
         settle();
         assertThat(FakeVendor.asked()).containsExactly("getScreenOnOff", "getHumanDetectScreenOnOff", "setScreenOnOff 1").inOrder();
         FakeVendor.answers("getScreenOnOff", 0);
         FakeVendor.answers("getHumanDetectScreenOnOff", 0);
-        lamp.on();
+        lamp.on(() -> { });
         settle();
         assertThat(sent()).containsExactly("setHumanDetectScreenOnOff 1", "setScreenOnOff 1").inOrder();
     }
@@ -85,7 +85,7 @@ public final class ScreenCallsTest extends Mt9681Evening {
     @Test public void aVendorThatDoesNotAnswerIsAskedForTheLightAgain() {
         FakeVendor.answers("getScreenOnOff", 0);
         FakeVendor.loses("getScreenOnOff", true);
-        lamp.on();
+        lamp.on(() -> { });
         pass(5_000);
         assertThat(sent()).isEmpty();
         FakeVendor.loses("getScreenOnOff", false);
@@ -95,7 +95,7 @@ public final class ScreenCallsTest extends Mt9681Evening {
         assertWithMessage("once").that(sent()).isEmpty();
         FakeVendor.answers("getScreenOnOff", 0);
         FakeVendor.loses("getScreenOnOff", true);
-        lamp.on();
+        lamp.on(() -> { });
         pass(1_000);
         lamp.off(off -> { });
         settle();

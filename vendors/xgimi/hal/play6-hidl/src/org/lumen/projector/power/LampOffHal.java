@@ -25,7 +25,7 @@ public final class LampOffHal implements LampOff.Light {
         Lamp.off("screen off", on -> done.accept(Boolean.FALSE.equals(on)));
     }
 
-    @Override public void on() {
-        Lamp.on("screen off ends", on -> { });
+    @Override public void on(Runnable lit) {
+        Lamp.on("screen off ends", on -> { if (Boolean.TRUE.equals(on)) lit.run(); });
     }
 }

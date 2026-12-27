@@ -345,6 +345,7 @@ final class LampControl {
     /** The lamp is confirmed on: the curtain opens, what dimmed or blanked the light is given back. */
     private static void lit() {
         try { WakeCurtain.onLampOn(); } catch (Throwable t) { Log.w(TAG, "WakeCurtain.onLampOn: " + t); }
+        try { LampOffHal.onLampOn(); } catch (Throwable t) { Log.w(TAG, "LampOffHal.onLampOn: " + t); }
         try { TimerLamp.onLampOn(); } catch (Throwable t) { Log.w(TAG, "TimerLamp.onLampOn: " + t); }
         try { org.lumen.projector.dream.DreamLamp.onLampOn(); } catch (Throwable t) { Log.w(TAG, "DreamLamp.onLampOn: " + t); }
         // masked at the screen-off: one gated 148(true) (EyeGuard decides; posts, never blocks)

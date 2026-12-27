@@ -36,14 +36,21 @@ final class PowerPressTest {
     private static final class Light implements LampOff.Light {
         final List<String> calls = new ArrayList<>();
         @Override public void off(Consumer<Boolean> done) { calls.add("off"); done.accept(true); }
-        @Override public void on() { calls.add("on"); }
+        @Override public void on(Runnable lit) {
+            calls.add("on");
+            lit.run();
+        }
     }
 
     private static final class Mark implements LampOff.Marker {
         private boolean set;
         @Override public boolean thisBoot() { return set; }
         @Override public boolean earlierBoot() { return false; }
-        @Override public void mark(boolean off) { set = off; }
+        @Override public void keep(Consumer<Boolean> kept) {
+            set = true;
+            kept.accept(true);
+        }
+        @Override public void clear() { set = false; }
     }
 
     /** A press that goes down at {@code down} and is let go after {@code heldMs}; what it did, in order. */

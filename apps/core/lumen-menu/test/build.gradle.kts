@@ -17,6 +17,7 @@
 //                    SourcePageTest: the HDMI ports in the input picker, on the page HDMI and on the tile
 //                    OutputPagesTest: the page of the sound outputs while its scan is on its way; ModuleRowsTest: the settings that the app keeps itself
 //                    ScreenReturnTest: BACK from another app's screen; PowerMenuTest: the power menu and the sleep timer
+//                    BootMarkTest: the mark of Turn off screen and its disk
 // A menu that is recorded and has changed: the new text lies in build/gradle/lumen-menu/recorded, see Recorded of lumen-testkit.
 plugins {
     id("lumen.host-test")

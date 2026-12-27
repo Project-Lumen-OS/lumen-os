@@ -40,6 +40,8 @@ public final class DlpLight {
     private final Runnable light, again;
     /** the tries that {@link #again} has left (worker thread) */
     private int left;
+    /** who waits for the light of {@link #turnOn} (worker thread), null = nobody */
+    private Runnable lit;
     /** the display is surely on (worker thread), given with the last wake */
     private BooleanSupplier on;
     /** a LIGHT wake whose delayed light has not run yet (worker thread) */
@@ -97,7 +99,13 @@ public final class DlpLight {
 
     /** Until the vendor has taken it, or the next word about the light. */
     private void again() {
-        if (!power.relight() && --left > 0) worker.postDelayed(again, DlpPower.WAKE_DELAY_MS);
+        if (power.relight()) {
+            Runnable heard = lit;
+            lit = null;
+            if (heard != null) heard.run();
+        } else if (--left > 0) {
+            worker.postDelayed(again, DlpPower.WAKE_DELAY_MS);
+        }
     }
 
     /** SCREEN_ON (main thread): the light back after the stock delay, while {@code displayOn}. */
@@ -122,14 +130,16 @@ public final class DlpLight {
     public void turnOff(Consumer<Boolean> done) {
         worker.post(() -> {
             worker.removeCallbacks(again);
+            lit = null;
             done.accept(power.dark());
         });
     }
 
-    /** Its end ({@link DlpPower#relight}). */
-    public void turnOn() {
+    /** Its end ({@link DlpPower#relight}); {@code lit} on the worker thread once the vendor has taken it. */
+    public void turnOn(Runnable lit) {
         worker.post(() -> {
             worker.removeCallbacks(again);
+            this.lit = lit;
             left = LIGHT_TRIES;
             again();
         });

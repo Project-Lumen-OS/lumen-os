@@ -5,17 +5,19 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.lumen.menu.LampOff;
+import org.lumen.projector.Marks;
 
 import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
 
 /**
  * A {@link LampOff.Marker} in the app's device-protected preferences, keyed by the kernel boot id: it outlives a
- * restart of the app process and tells this boot from an earlier one.
+ * restart of the app process and tells this boot from an earlier one. It is on the disk before the light goes off ({@link Marks}).
  */
 public final class BootMark implements LampOff.Marker {
     private static final String BOOT_ID = "/proc/sys/kernel/random/boot_id";
-    private static final String KEY = "boot";
+    private static final String KEY = "boot", NO_NAME = "unknown";
 
     private final SharedPreferences prefs;
     private final String boot;
@@ -29,10 +31,12 @@ public final class BootMark implements LampOff.Marker {
 
     @Override public boolean earlierBoot() { return !saved().isEmpty() && !boot.equals(saved()); }
 
-    @Override public void mark(boolean off) {
-        if (off && !boot.isEmpty()) prefs.edit().putString(KEY, boot).apply();
-        else prefs.edit().remove(KEY).apply();
+    /** A boot without a name is another one for the next start, which then gives the light back. */
+    @Override public void keep(Consumer<Boolean> kept) {
+        Marks.keepThen(prefs, e -> e.putString(KEY, boot.isEmpty() ? NO_NAME : boot), kept, KEY);
     }
+
+    @Override public void clear() { Marks.paid(prefs, e -> e.remove(KEY)); }
 
     private String saved() { return prefs.getString(KEY, ""); }
 

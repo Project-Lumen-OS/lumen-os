@@ -19,8 +19,11 @@ public final class LampOff {
         /** Light off, {@code done} gets true when the device reads it back off (main thread). */
         void off(Consumer<Boolean> done);
 
-        /** Light on the stock way (eye-protection light first where it blanked it), read back before it sends. */
-        void on();
+        /**
+         * Light on the stock way (eye-protection light first where it blanked it), read back before it sends. {@code lit}, on any thread, once the
+         * device has taken it, and never when it has not.
+         */
+        void on(Runnable lit);
     }
 
     /** The light-off mark: set in this boot, cleared, or left over from an earlier boot. */
@@ -29,12 +32,19 @@ public final class LampOff {
 
         boolean earlierBoot();
 
-        void mark(boolean off);
+        /** Marks this boot; {@code kept} hears on the main thread whether that is on the disk. If not, the mark is as it was. */
+        void keep(Consumer<Boolean> kept);
+
+        void clear();
     }
 
     private final Light light;
     private final Marker marker;
     private boolean off;
+    /** Counts the sleeps and the ways back: the answer of a disk or a device to an off from before one of them comes too late. */
+    private int ended;
+    /** Counts every word about the light: only the last way back may clear the mark. */
+    private int word;
     /** downTime of the last power press that gave the light back (its repeats and its UP are eaten too), -1 none. */
     private long relitPress = -1;
 
@@ -48,24 +58,41 @@ public final class LampOff {
         if (marker.thisBoot()) {
             off = true;
         } else if (marker.earlierBoot()) {
-            marker.mark(false);
-            light.on();
+            lightOn();
         }
     }
 
     public synchronized boolean isOff() { return off; }
 
-    /** The menu row: light off, {@code done} gets the read-back (true = off). */
+    /**
+     * The menu row: light off, {@code done} gets the read-back (true = off). The mark is on the disk first, for without it an app that starts
+     * again would not know that the power key has to give the light back, and the projector would stay dark. If the disk refuses it the light
+     * stays on, and {@code done} hears false.
+     */
     public void turnOff(Consumer<Boolean> done) {
-        light.off(ok -> {
-            synchronized (this) {
-                if (ok) {
-                    off = true;
-                    marker.mark(true);
-                }
-            }
-            done.accept(ok);
+        final int mine;
+        synchronized (this) {
+            mine = ended;
+            word++;
+        }
+        marker.keep(kept -> {
+            if (kept && !still(mine)) kept = false;
+            if (kept) light.off(ok -> done.accept(went(ok, mine)));
+            else done.accept(false);
         });
+    }
+
+    /** Nobody has slept or lit since; else the mark goes, for the light is not off by us. */
+    private synchronized boolean still(int mine) {
+        if (mine == ended) return true;
+        if (!off) marker.clear();
+        return false;
+    }
+
+    private synchronized boolean went(boolean ok, int mine) {
+        if (ok && mine == ended) off = true;
+        else if (!off) marker.clear();
+        return ok;
     }
 
     /** The menu action lamp.off of every adapter (ProjectorFeatures.run): done once the light reads off, else failed. */
@@ -91,17 +118,24 @@ public final class LampOff {
 
     /**
      * Android goes to sleep or the device's own standby starts: their path owns the light from here, and its wake
-     * lights it, so the power key is the device's again.
+     * lights it, so the power key is the device's again. So the mark goes now: with it an app that starts again in the
+     * sleep would take the press that wakes the projector for one that gives the light back.
      */
     public synchronized void onSleep() {
+        ended++;
+        word++;
         if (!off) return;
         off = false;
-        marker.mark(false);
+        marker.clear();
     }
 
+    /** The mark stays until the light is back: an app that dies before that still has the power key for it. */
     private void lightOn() {
         off = false;
-        marker.mark(false);
-        light.on();
+        ended++;
+        final int mine = ++word;
+        light.on(() -> lit(mine));
     }
+
+    private synchronized void lit(int mine) { if (mine == word) marker.clear(); }
 }

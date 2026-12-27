@@ -28,6 +28,16 @@ public final class LampOffHal implements LampOff.Light {
     /** The app's LampOff. The first call restores the state of this boot (PowerPolicy.install). */
     public static LampOff get(Context c) { return LampOffHost.get(c, LIGHT); }
 
+    /** Who waits for the light, null = nobody. */
+    private static volatile Runnable sLit;
+
+    /** The lamp is confirmed on ({@link LampControl}), whoever asked for it. */
+    static void onLampOn() {
+        Runnable lit = sLit;
+        sLit = null;
+        if (lit != null) lit.run();
+    }
+
     @Override public void off(Consumer<Boolean> done) {
         boolean queued = Hal.runDelayed((g, g2) -> {
             boolean off = false;
@@ -55,7 +65,8 @@ public final class LampOffHal implements LampOff.Light {
         }
     }
 
-    @Override public void on() {
+    @Override public void on(Runnable lit) {
+        sLit = lit;
         LampControl.lampOn("screen off ends", () -> true, 0, null);
     }
 }
