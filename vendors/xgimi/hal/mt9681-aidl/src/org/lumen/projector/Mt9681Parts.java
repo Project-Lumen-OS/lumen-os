@@ -35,13 +35,13 @@ public final class Mt9681Parts {
         return false;
     }
 
-    public static Mt9681Rows[] rows(RowsEnv env) {
+    public static List<Mt9681Rows> rows(RowsEnv env) {
         List<Mt9681Rows> all = new ArrayList<>();
         for (Mt9681Part p : Parts.ALL) {
             Mt9681Rows r = p.rows(env);
             if (r != null) all.add(r);
         }
-        return all.toArray(new Mt9681Rows[0]);
+        return all;
     }
 
     public static void start(Context app) {

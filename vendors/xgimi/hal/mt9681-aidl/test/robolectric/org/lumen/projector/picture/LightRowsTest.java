@@ -54,7 +54,7 @@ public final class LightRowsTest extends Mt9681Evening {
     @Test public void theIrisHoldsTheLightLevel() {
         everyModelWith(FeatureId.PICTURE_IRIS, m -> {
             for (String stop : StockLight.of(code(m)).irisTokens()) {
-                iris(MenuTokens.irisValue(stop));
+                iris(MenuTokens.IRIS.number(stop));
                 Result r = choose(FeatureId.LAMP, "4");
                 switch (stop) {
                     case "dynamic": refused(m + stop, r, "lumen_m_iris_lamp_dynamic"); break;
@@ -125,7 +125,7 @@ public final class LightRowsTest extends Mt9681Evening {
             for (String stop : StockLight.of(code(m)).irisTokens()) {
                 iris(stop.equals("f2") ? DYNAMIC : F2);
                 Result r = choose(FeatureId.PICTURE_IRIS, stop);
-                done(m + stop, r, "SetIrisLevel " + MenuTokens.irisValue(stop));
+                done(m + stop, r, "SetIrisLevel " + MenuTokens.IRIS.number(stop));
                 assertWithMessage(m).that(r.after.get(FeatureId.PICTURE_IRIS)).isEqualTo(stop);
             }
             iris(ODD);
@@ -136,7 +136,7 @@ public final class LightRowsTest extends Mt9681Evening {
     @Test public void theStopsAreThoseOfTheOwnIris() {
         int[] numbers = {0, 20, 30, 40, 55, 70, 35, 50};
         String[] stops = {"dynamic", "f2", "f3", "f4", "f5_5", "f7", "f3_5", "f5"};
-        for (int i = 0; i < stops.length; i++) assertThat(MenuTokens.irisValue(stops[i])).isEqualTo(numbers[i]);
+        for (int i = 0; i < stops.length; i++) assertThat(MenuTokens.IRIS.number(stops[i])).isEqualTo(numbers[i]);
         on("g0111");
         failed("f5", choose(FeatureId.PICTURE_IRIS, "f5"));
         on("g0170");

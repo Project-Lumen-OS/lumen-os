@@ -108,12 +108,12 @@ public final class Mt9681Game {
     /** Nothing is read without a held level. */
     private static String levels(GameGmpf g) throws Exception {
         if (!GamePicture.busy()) return "nothing held";
-        return GamePicture.restore(g, g::pictureMode, Mt9681GamePicture.latency(g, g, ModelRows.of(Unit.model())));
+        return GamePicture.restore(g, g::pictureMode, Mt9681GamePicture.latency(g, ModelRows.of(Unit.model())));
     }
 
     private static String frame(GameHal h) {
         GameGmpf g = (GameGmpf) h;
-        return GameFrameRate.look(g.hdmi, g, g, GameFrameRate.rows(Unit.model()));
+        return GameFrameRate.look(g.hdmi, g, GameFrameRate.rows(Unit.model()));
     }
 
     /** {@link GameHold} in the app. A start is shown by the menu alone: this app has no card over a game. */

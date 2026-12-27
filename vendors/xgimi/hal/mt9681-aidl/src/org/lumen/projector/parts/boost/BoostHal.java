@@ -3,7 +3,7 @@ package org.lumen.projector.parts.boost;
 
 /**
  * The switch of the stock Boost and its IMAX rule (DisplayManager 151, 127), of the part boost. Whether the Boost is on
- * ({@code PicturePageHal.lensDispMode}) is a read that the light level, the gamut and the rainbow reduction make too.
+ * ({@code PictureHal.lensDispMode}) is a read that the light level, the gamut and the rainbow reduction make too.
  */
 public interface BoostHal {
     /** DisplayManager 151 setLensDispMode(mode): LENS_DISP_BOOST or LENS_DISP_NORMAL only (anything else throws). */

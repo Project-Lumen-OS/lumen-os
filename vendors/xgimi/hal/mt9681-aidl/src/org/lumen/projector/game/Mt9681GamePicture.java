@@ -4,7 +4,6 @@ package org.lumen.projector.game;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureSequences;
-import org.lumen.projector.picture.ProPictureHal;
 import org.lumen.projector.picture.ProPictureSequences;
 
 import java.util.ArrayList;
@@ -21,16 +20,16 @@ final class Mt9681GamePicture {
     private Mt9681GamePicture() {}
 
     /** {@code features}: the model's rows (ModelRows.of). */
-    static List<GamePicture.Latency> latency(PictureHal pic, ProPictureHal pro, Set<FeatureId> features) {
+    static List<GamePicture.Latency> latency(PictureHal pic, Set<FeatureId> features) {
         List<GamePicture.Latency> out = new ArrayList<>();
         if (features.contains(FeatureId.PICTURE_MEMC)) {            // 4: the original frame, FD boost on
             out.add(new GamePicture.Latency("memc", PictureHal.MEMC_OFF, PictureSequences.MEMC_ORIGINAL + 1, () -> PictureSequences.memcRead(pic),
                     v -> (v == PictureSequences.MEMC_ORIGINAL ? PictureSequences.originalSet(pic) : PictureSequences.memcSet(pic, v)) == v));
         }
         if (features.contains(FeatureId.PICTURE_NOISE)) {           // 0 off .. 4 auto
-            out.add(new GamePicture.Latency("nr", 0, ProPictureSequences.NOISE_TOKENS.length, pro::noise, v -> {
-                pro.noiseSet(v);
-                return pro.noise() == v;
+            out.add(new GamePicture.Latency("nr", 0, ProPictureSequences.NOISE.all().size(), pic::noise, v -> {
+                pic.noiseSet(v);
+                return pic.noise() == v;
             }));
         }
         return out;

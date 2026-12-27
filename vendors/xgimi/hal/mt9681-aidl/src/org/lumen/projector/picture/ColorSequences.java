@@ -5,6 +5,7 @@ import org.lumen.aipq.AutoSwitch;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
+import org.lumen.control.Words;
 import org.lumen.menu.FeatureId;
 
 /**
@@ -28,8 +29,9 @@ public final class ColorSequences {
     /** The grey levels in percent (image_segmentation map); the page opens at the first one. */
     public static final int[] WB_LEVELS = {5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
 
-    /** picture.cc.color tokens, index = the byte of each HSY array (ColorCorrection RED .. SKIN). */
-    public static final String[] CC_COLORS = {"red", "green", "blue", "cyan", "magenta", "yellow", "skin"};
+    /** The colours by the byte of each HSY array (ColorCorrection RED .. SKIN). */
+    public static final Words CC_COLORS = Words.counted("red", "green", "blue", "cyan", "magenta", "yellow", "skin");
+    private static final int COLORS = 7;
     /** The colour correction rows, index = the HSY model type (E_XGIMI_HSY_MODEL hue 0, saturation 1, lightness 2). */
     public static final FeatureId[] CC_ROWS = {FeatureId.PICTURE_CC_HUE, FeatureId.PICTURE_CC_SATURATION, FeatureId.PICTURE_CC_LIGHTNESS};
 
@@ -82,17 +84,17 @@ public final class ColorSequences {
      * (118), then 118 again. -1 when the array reads nothing or a value out of range (nothing sent).
      */
     public static int hsySet(ColorHal h, int type, int color, int value) throws Exception {
-        if (type < 0 || type >= CC_ROWS.length || color < 0 || color >= CC_COLORS.length || !inRange(value)) {
+        if (type < 0 || type >= CC_ROWS.length || color < 0 || color >= COLORS || !inRange(value)) {
             throw new IllegalArgumentException("colour correction " + type + " " + color + " " + value);
         }
         byte[] now = h.hsy(type);
-        if (now == null || now.length != CC_COLORS.length) return -1;
+        if (now == null || now.length != COLORS) return -1;
         for (byte b : now) if (!inRange(b)) return -1;
         byte[] next = now.clone();
         next[color] = (byte) value;
         h.hsySet(type, next);
         byte[] back = h.hsy(type);
-        return back == null || back.length != CC_COLORS.length ? -1 : back[color];
+        return back == null || back.length != COLORS ? -1 : back[color];
     }
 
     // ------------------------------------------------------------------ HDR screen (picture_hdr_enhancement)

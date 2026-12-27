@@ -67,7 +67,7 @@ public final class SerialPageTest extends Mt9681Evening {
             assertWithMessage(m).that(reported()).containsExactly("setConsoleCmd 5,6", "setConsoleCmd 4,2").inOrder();
             ModelMenu table = ModelMenu.of(code(m));
             choose(FeatureId.PICTURE_MODE, table.pictureTokens().get(0));
-            assertWithMessage(m).that(reported()).containsExactly("setConsoleCmd 3," + table.pictureModes()[0]);
+            assertWithMessage(m).that(reported()).containsExactly("setConsoleCmd 3," + table.pictureId(table.pictureTokens().get(0)));
             FakeVendor.stubborn("setDlpLumensLevel", true);
             choose(FeatureId.LAMP, "3");
             assertWithMessage(m + ": nothing changed").that(reported()).isEmpty();

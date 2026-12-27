@@ -7,6 +7,8 @@ import static org.lumen.menu.utils.MenuValues.read;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 
+import java.util.List;
+
 /**
  * The stock serial port control page (serial_port_control_state) over the vendor console, which owns the USB to RS-232 adapter and
  * runs the command frames itself: the switch, the ID group and number, the group and all replies and master mode, every write read
@@ -14,6 +16,10 @@ import org.lumen.menu.MenuState;
  * MiddlewareManager does (setConsoleCmd). Everything on the HAL thread.
  */
 public final class SerialPage {
+    /** The rows of the page. */
+    public static final List<FeatureId> ROWS = List.of(FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP, FeatureId.SERIAL_ID_NUMBER, FeatureId.SERIAL_ACK_GROUP,
+            FeatureId.SERIAL_ACK_ALL, FeatureId.SERIAL_MASTER);
+
     private final SerialHal hal;
     private final SerialNames names;
 
@@ -33,8 +39,8 @@ public final class SerialPage {
         for (SerialFlag flag : SerialFlag.values()) read(b, x -> x.on(flag.feature, hal.serialFlag(flag)));
     }
 
-    /** Whether the vendor has the value now, null for a row of another page. */
-    public Boolean set(FeatureId feature, String value) throws Exception {
+    /** Writes one of {@link #ROWS}. Whether the vendor has the value now. */
+    public boolean set(FeatureId feature, String value) throws Exception {
         if (feature == FeatureId.SERIAL_SWITCH) {
             boolean want = onOff(value);
             hal.serialOnSet(want);
@@ -46,7 +52,7 @@ public final class SerialPage {
             hal.serialFlagSet(flag, want);
             return hal.serialFlag(flag) == want;
         }
-        return feature == FeatureId.SERIAL_ID_GROUP || feature == FeatureId.SERIAL_ID_NUMBER ? setId(feature, value) : null;
+        return setId(feature, value);
     }
 
     private boolean setId(FeatureId feature, String value) throws Exception {

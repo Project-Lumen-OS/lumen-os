@@ -25,7 +25,7 @@ import java.util.function.Consumer;
  * had time to end. The timers are for a change that came before anybody heard the events.
  */
 public final class Mt9681Peq implements PeqEngine.Vendor {
-    static final PeqProfile PROFILE = PeqProfile.drawn("lumen_eq", SoundSequences.SOUND_MODES);
+    static final PeqProfile PROFILE = PeqProfile.drawn("lumen_eq", SoundSequences.MODES.all().stream().mapToInt(SoundSequences.MODES::number).toArray());
 
     private static final long SETTLE_MS = 1_000, ECHO_MS = 300, AFTER_OUTPUT_MS = 600, AFTER_ROW_MS = 2_500;
     private static final long[] AFTER_START_MS = {5_000, 30_000, 130_000}, AFTER_RECONNECT_MS = {3_000};

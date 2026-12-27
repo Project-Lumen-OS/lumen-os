@@ -5,7 +5,7 @@ import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.Keystone;
 import org.lumen.projector.geometry.LensSnapshot;
 import org.lumen.projector.parts.zoom.ZoomHal;
-import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PictureHal;
 
 import java.util.Arrays;
 
@@ -15,9 +15,9 @@ final class Mt9681Lens implements LensSnapshot.Lens {
     private static final int CORNER_NEAR = 3;
 
     private final ZoomHal h;
-    private final PicturePageHal page;
+    private final PictureHal page;
 
-    Mt9681Lens(ZoomHal h, PicturePageHal page) {
+    Mt9681Lens(ZoomHal h, PictureHal page) {
         this.h = h;
         this.page = page;
     }
@@ -54,7 +54,7 @@ final class Mt9681Lens implements LensSnapshot.Lens {
 
     @Override public int lightLevel() throws Exception { return page.lightLevel(); }
 
-    @Override public boolean lightTakes(int level) { return level >= PicturePageHal.LIGHT_MIN && level <= PicturePageHal.LIGHT_MAX; }
+    @Override public boolean lightTakes(int level) { return level >= PictureHal.LIGHT_MIN && level <= PictureHal.LIGHT_MAX; }
 
     @Override public void lightLevelSet(int level) throws Exception { page.lightLevelSet(level); }
 

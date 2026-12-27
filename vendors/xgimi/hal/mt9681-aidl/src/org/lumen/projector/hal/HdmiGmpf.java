@@ -6,7 +6,7 @@ import android.os.RemoteException;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.cec.CecHal;
-import org.lumen.projector.panel.Mt9681HdmiRows;
+import org.lumen.projector.panel.MenuTokens;
 import org.lumen.projector.source.HdmiHal;
 
 /** The input on screen: its source, EDID, range, window and eARC, what the vendor says of its signal, and the wake over HDMI-CEC. */
@@ -95,7 +95,7 @@ public final class HdmiGmpf extends Gmpf implements HdmiHal, CecHal {
 
     /** GmTvManager 35 setAspectRatio(value): only the four values the stock HDMI aspect ratio row sends. */
     @Override public boolean aspectSet(int value) throws RemoteException {
-        if (Mt9681HdmiRows.aspectToken(value) == null) throw new IllegalArgumentException("setAspectRatio " + value);
+        if (MenuTokens.ASPECT.word(value) == null) throw new IllegalArgumentException("setAspectRatio " + value);
         return aspectSend(value, "aspectSet");
     }
 

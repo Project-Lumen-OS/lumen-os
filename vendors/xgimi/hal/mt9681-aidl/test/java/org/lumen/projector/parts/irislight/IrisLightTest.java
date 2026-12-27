@@ -23,7 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.lumen.aipq.PictureHold;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.picture.PictureChecks;
-import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PictureHal;
 
 /**
  * The rule of the light at f/5.5 and f/7 alone, call by call: which level goes out, which one is kept, and that none is above the light that the
@@ -57,12 +57,12 @@ public final class IrisLightTest {
     private final List<String> sent = new ArrayList<>();
     private int iris = F4, stored = 4, runs = 4, picture = MOVIE;
     private boolean stubborn;
-    private final PicturePageHal vendor = (PicturePageHal) Proxy.newProxyInstance(PicturePageHal.class.getClassLoader(), new Class<?>[] {PicturePageHal.class}, (proxy, m, args) -> {
+    private final PictureHal vendor = (PictureHal) Proxy.newProxyInstance(PictureHal.class.getClassLoader(), new Class<?>[] {PictureHal.class}, (proxy, m, args) -> {
         switch (m.getName()) {
             case "irisLevel": return iris;
             case "lightLevel": return stored;
             case "pictureMode": return picture;
-            case "lensDispMode": return PicturePageHal.LENS_DISP_NORMAL;
+            case "lensDispMode": return PictureHal.LENS_DISP_NORMAL;
             case "irisLevelSet":
                 sent.add("iris " + args[0]);
                 iris = (int) args[0];

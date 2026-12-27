@@ -4,29 +4,28 @@ package org.lumen.projector.game;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.picture.ColorHal;
 import org.lumen.projector.picture.ColorSequences;
-import org.lumen.projector.picture.PictureItem;
-import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PicturePageSequences;
 
 import java.util.Set;
 
 /** {@link PictureValues} over the calls of the MT9681 projectors: the picture page, the colour pages, the dynamic black page, the HDR screen. */
 public final class Mt9681PictureValues implements PictureValues {
-    private final PicturePageHal hal;
+    private final PictureHal hal;
     private final ColorHal color;
     private final Set<FeatureId> rows;
 
     /** {@code rows}: what this unit's menu has. */
-    public Mt9681PictureValues(PicturePageHal hal, ColorHal color, Set<FeatureId> rows) {
+    public Mt9681PictureValues(PictureHal hal, ColorHal color, Set<FeatureId> rows) {
         this.hal = hal;
         this.color = color;
         this.rows = rows;
     }
 
-    @Override public int single(int item) throws Exception { return item < WHITE ? hal.pictureGet(PictureItem.values()[item]) : color.wb2(item - WHITE); }
+    @Override public int single(int item) throws Exception { return item < WHITE ? hal.pictureGet(PictureHal.Item.values()[item]) : color.wb2(item - WHITE); }
 
     @Override public void setSingle(int item, int value) throws Exception {
-        if (item < WHITE) hal.pictureSet(PictureItem.values()[item], value);
+        if (item < WHITE) hal.pictureSet(PictureHal.Item.values()[item], value);
         else color.wb2Set(item - WHITE, value);
     }
 
@@ -60,7 +59,7 @@ public final class Mt9681PictureValues implements PictureValues {
     @Override public void setBlack(int[] was) throws Exception {
         boolean on = PicturePageSequences.dynamicBlackOn(was[0]);
         if (PicturePageSequences.dynamicBlackOn(hal.dynamicBlack()) != on) PicturePageSequences.dynamicBlackUserSet(hal, on);
-        if (was.length > 1 && was[1] >= PicturePageHal.DYNAMIC_BLACK_LOW && hal.dynamicBlackLevel() != was[1]) hal.dynamicBlackLevelSet(was[1]);
+        if (was.length > 1 && was[1] >= PictureHal.DYNAMIC_BLACK_LOW && hal.dynamicBlackLevel() != was[1]) hal.dynamicBlackLevelSet(was[1]);
     }
 
     /** Only while the page of the HDR screen is there (78). */

@@ -115,7 +115,7 @@ public final class MenuHost {
             this.app = app;
         }
 
-        @Override public Mt9681Rows[] sections(RowsEnv env) { return Mt9681Parts.rows(env); }
+        @Override public List<Mt9681Rows> sections(RowsEnv env) { return Mt9681Parts.rows(env); }
 
         @Override public Set<FeatureId> screens() {
             Set<FeatureId> all = Mt9681Parts.screens();

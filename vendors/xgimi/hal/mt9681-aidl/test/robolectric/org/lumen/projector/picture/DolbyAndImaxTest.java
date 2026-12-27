@@ -60,7 +60,7 @@ public final class DolbyAndImaxTest extends Mt9681Evening {
             assertWithMessage(m).that(shows(MODE)).isEqualTo(PictureNow.OTHER);
             for (int other : new int[] {HDR10, HLG, 5, SDR}) {
                 content(other);
-                pictureMode(table.pictureModes()[1]);
+                pictureMode(table.pictureId(table.pictureTokens().get(1)));
                 FakeVendor.asked();
                 assertWithMessage(m + other).that(shows(MODE)).isEqualTo(normal);
                 assertWithMessage(m + other).that(sentOf("getDolbyVisionPicMode")).isEmpty();

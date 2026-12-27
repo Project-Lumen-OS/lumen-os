@@ -113,10 +113,10 @@ public final class AiScenes {
      */
     private static void holdCheck(long ms) {
         HalThread.postDelayed("picture holds", g -> {
-            if (PictureHolds.threeD().active()) PictureHoldTable.look(Mt9681Stereo.read(g.stereo), g.picture, g.picture, g.stereo);
-            if (PictureHolds.rbe3d().active()) logHold("rainbow reduction in 3d", () -> PictureHoldTable.lookRbe(Mt9681Stereo.read(g.stereo), g.picture, g.picture, g.picture, g.stereo));
+            if (PictureHolds.threeD().active()) PictureHoldTable.look(Mt9681Stereo.read(g.stereo), g.picture, g.stereo);
+            if (PictureHolds.rbe3d().active()) logHold("rainbow reduction in 3d", () -> PictureHoldTable.lookRbe(Mt9681Stereo.read(g.stereo), g.picture, g.stereo));
             if (PictureHolds.frame3d().owes()) logHold("original frame in 3d", () -> PictureHoldTable.lookFrame(Mt9681Stereo.read(g.stereo), g.picture));
-            logHold("contrast hold", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g.picture, g.picture, g.picture, g.stereo)));
+            logHold("contrast hold", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g.picture, g.stereo)));
             logHold("iris light hold", () -> PictureChecks.narrow(g.picture, StockLight.boost(Unit.model())));
         }, ms);
     }

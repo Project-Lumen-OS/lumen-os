@@ -2,6 +2,7 @@
 package org.lumen.projector.picture;
 
 import org.lumen.aipq.ThreeDOriginalFrame;
+import org.lumen.control.Words;
 
 /**
  * The family's motion compensation, colour gamut, AI contrast, super resolution and rainbow reduction rows (first
@@ -13,8 +14,8 @@ import org.lumen.aipq.ThreeDOriginalFrame;
 public final class PictureSequences {
     private PictureSequences() {}
 
-    /** picture.memc tokens in the stock list order, index = level (image_mode_motion_compensation_v4 0..4). */
-    static final String[] MEMC_TOKENS = {"off", "low", "medium", "high", "original"};
+    /** The levels in the stock list order (image_mode_motion_compensation_v4 0..4). */
+    public static final Words MEMC = Words.counted("off", "low", "medium", "high", "original");
     /** Motion compensation 4: the original frame (toggleFDBoost on, no setMemcLevel). */
     public static final int MEMC_ORIGINAL = 4;
     /** DisplayManager 57 user_timing_idx of Ultra 120 Hz (gmuiapi isHighFrameRateOn), DisplayManager 24 outside 3D. */
@@ -28,38 +29,17 @@ public final class PictureSequences {
     static final int IMAX_NOTE = 0;
 
     /**
-     * picture.gamut tokens in the stock list order (picture_gamut_athenaultra map order) and their values; the X50 and
-     * Titan picture_gamut_diana map is the same list without Adobe RGB (ModelMenu gamuts).
+     * The gamuts in the stock list order (picture_gamut_athenaultra); the X50 and Titan picture_gamut_diana map is the same list without Adobe RGB
+     * (ModelMenu gamuts).
      */
-    public static final String[] GAMUT_TOKENS = {"native", "bt2020", "adobe", "p3", "bt709"};
-    public static final int[] GAMUT_VALUES = {PictureHal.GAMUT_NATIVE, PictureHal.GAMUT_BT2020, PictureHal.GAMUT_ADOBE,
-            PictureHal.GAMUT_P3, PictureHal.GAMUT_BT709};
+    public static final Words GAMUT = Words.of("native", PictureHal.GAMUT_NATIVE, "bt2020", PictureHal.GAMUT_BT2020, "adobe", PictureHal.GAMUT_ADOBE,
+            "p3", PictureHal.GAMUT_P3, "bt709", PictureHal.GAMUT_BT709);
+
+    /** The modes of the rainbow reduction. */
+    public static final Words RAINBOW_MODES = Words.of("standard", PictureHal.RBE_STANDARD, "enhanced", PictureHal.RBE_ENHANCED);
 
     /** The office picture mode: stock SettingMutexManager refuses the gamut there (office_mode_dont_support_color_space). */
     static final int OFFICE_MODE = 25;
-
-    /** The token of a value, null when the value is none of {@code values}. */
-    public static String token(String[] tokens, int[] values, int value) {
-        for (int i = 0; i < values.length; i++) if (values[i] == value) return tokens[i];
-        return null;
-    }
-
-    /** The value of a token, -1 when the token is none of {@code tokens}. */
-    public static int value(String[] tokens, int[] values, String token) {
-        for (int i = 0; i < tokens.length; i++) if (tokens[i].equals(token)) return values[i];
-        return -1;
-    }
-
-    /** The motion compensation token of a level, null outside 0..4. */
-    public static String memcToken(int level) {
-        return level >= PictureHal.MEMC_OFF && level < MEMC_TOKENS.length ? MEMC_TOKENS[level] : null;
-    }
-
-    /** The level of a motion compensation token, -1 when unknown. */
-    public static int memcLevel(String token) {
-        for (int i = 0; i < MEMC_TOKENS.length; i++) if (MEMC_TOKENS[i].equals(token)) return i;
-        return -1;
-    }
 
     /**
      * Stock PictureUtils.getMfcLevel: 4 (the original frame) while 161 reads the FD boost on, else 32. -1 = none of
@@ -168,10 +148,6 @@ public final class PictureSequences {
         return h.antiRbe() == PictureHal.ON;
     }
 
-    /** The mode tokens of the rainbow reduction (PictureHal.RBE_STANDARD, RBE_ENHANCED). */
-    public static final String[] RBE_TOKENS = {"standard", "enhanced"};
-    public static final int[] RBE_VALUES = {PictureHal.RBE_STANDARD, PictureHal.RBE_ENHANCED};
-
     /**
      * Stock PictureRepository.setAntiRbeMode (TITAN 1.2.99 and 1.3.38 newsettings): setRainbowReductionLevel(mode),
      * then the mode read back (getAntiRbeMode: 204, 0 when the read fails).
@@ -185,10 +161,10 @@ public final class PictureSequences {
      * Stock PictureRepository.isColorSegment3 (PictureViewModel antiRbeModeEnhancedEnabled): the enhanced mode is open
      * only on a model with the Boost brightness (FeatureUtils.getSupportBrightnessBoost) while Boost is off
      * (PictureManager.isBoostMode: DisplayManager 152 reads 1). The tree's note: in the five segment colour wheel
-     * (Boost) the enhanced option is greyed. {@code lensDispMode}: the 152 read.
+     * (Boost) the enhanced option is greyed. {@code lensDispMode}: the 152 read, on a model with the Boost.
      */
-    public static boolean antiRbeEnhancedOpen(boolean boostModel, int lensDispMode) {
-        return boostModel && lensDispMode != PicturePageHal.LENS_DISP_BOOST;
+    public static boolean antiRbeEnhancedOpen(int lensDispMode) {
+        return lensDispMode != PictureHal.LENS_DISP_BOOST;
     }
 
     /**
@@ -238,10 +214,10 @@ public final class PictureSequences {
      * Stock SettingMutexManager picture_gamut_diana / _athenaultra after the office rule: refused while Boost is on
      * (BrightnessManager.isBoostMode, DisplayManager 152 reads 1) unless the feature support_colorspace_boost is true.
      * That key is true on the RS30 (which has no Boost either) and absent on the X50 and Titan, so the rule is read only
-     * on a model with the Boost step that may send 152 (Mt9681PictureRows.boostRead). {@code lensDispMode}: the 152 read.
+     * on a model with the Boost step that may send 152 (RowsEnv.boost). {@code lensDispMode}: the 152 read.
      */
     public static boolean gamutBoostRefused(int lensDispMode) {
-        return lensDispMode == PicturePageHal.LENS_DISP_BOOST;
+        return lensDispMode == PictureHal.LENS_DISP_BOOST;
     }
 
     /**
@@ -249,7 +225,6 @@ public final class PictureSequences {
      * values, then the row reads 103 again. Returns the read-back value.
      */
     public static int gamutSet(PictureHal h, int value, int hdmiPort) throws Exception {
-        if (token(GAMUT_TOKENS, GAMUT_VALUES, value) == null) throw new IllegalArgumentException("gamut " + value);
         h.gamutSet(value);
         return gamutRead(h, hdmiPort);
     }

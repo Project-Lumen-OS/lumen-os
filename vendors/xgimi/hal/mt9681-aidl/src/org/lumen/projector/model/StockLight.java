@@ -45,7 +45,7 @@ public final class StockLight {
         this.boost = has(FeatureId.BOOST);
         if (boost && !has(FeatureId.LAMP)) throw facts.wrong("Boost without the light level");
         if (has(FeatureId.PICTURE_BLACK_TUNING) && !has(FeatureId.PICTURE_DYNAMIC_BLACK)) throw facts.wrong("black level tuning without the dynamic black");
-        this.iris = facts.words("picture.iris", Arrays.asList(MenuTokens.IRIS_TOKENS));
+        this.iris = facts.words("picture.iris", MenuTokens.IRIS.all());
         if (has(FeatureId.PICTURE_IRIS) == iris.isEmpty()) throw facts.wrong("iris options without the iris row or the other way round");
         this.irisF2Modes = new HashSet<>(facts.numbers("iris_f2_modes"));
         for (int lumens : facts.numbered("lumens_mode.")) {
@@ -88,7 +88,7 @@ public final class StockLight {
     public List<String> irisTokens() { return iris; }
 
     /** The iris has f/5.5 and f/7, the stops at which the vendor forces the light level 10. */
-    private boolean narrowIris() { return iris.contains(MenuTokens.irisToken(PicturePageSequences.IRIS_F5_5)) && iris.contains(MenuTokens.irisToken(PicturePageSequences.IRIS_F7)); }
+    private boolean narrowIris() { return iris.contains(MenuTokens.IRIS.word(PicturePageSequences.IRIS_F5_5)) && iris.contains(MenuTokens.IRIS.word(PicturePageSequences.IRIS_F7)); }
 
     /** Whether the light level at f/5.5 and f/7 can be given back to the user, on a unit whose laser tables can be read. */
     public boolean narrowLight() { return !lumensModes.isEmpty(); }

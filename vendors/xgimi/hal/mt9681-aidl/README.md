@@ -17,7 +17,7 @@ All of it is in `src/org/lumen/projector`, with the folders that the other adapt
 | (top) | `Family` answers the core. `Mt9681Modules` starts the parts of the app in their order, `Mt9681Keys` and `Mt9681Menu` are its keys and its menu. `Mt9681Part` is an optional part, `Mt9681Parts` asks those that this app has |
 | `model` | which projector this is and what its stock has: `Unit`, `ModelMenu` and `StockLight` (the tables of the model), `ModelRows` (its rows of the menu), `FirmwareRows`, `RealCinema` |
 | `hal` | the way to the vendor: `Gmpf` with the guards, a client for each subject (`GeometryGmpf`, `PictureGmpf`, `HdmiGmpf`, ...), `Clients` with all of them, the allow list `GmpfCall`, the thread "lumen-hal", the events |
-| `panel` | the menu: `Mt9681Features` puts it together, each `Mt9681...Rows` reads and writes the rows of one page, `Mt9681Rules` has what is refused or asked first, `MenuTokens` the words of the rows and their numbers at the vendor, `MenuHost` the window |
+| `panel` | the menu: `Mt9681Features` puts it together, each `Mt9681...Rows` is a page, a list of rows (`Mt9681Row`: what the row takes, how it is read, what the stock asks and refuses, what is sent), `Mt9681Rules` has what the stock refuses for several rows at once, `MenuTokens` the words of the rows and their numbers at the vendor, `MenuHost` the window |
 | `picture`, `display`, `video` | picture modes, light level, iris, colours, the values that Lumen holds against the vendor's resets; 3D; the cards of the video formats and IMAX |
 | `geometry` | focus, keystone, placement, and what an open page owes the vendor (`GeometryOwed`) |
 | `game`, `audio`, `source`, `cec` | the game mode, the sound, its equalizer and the path of its output, the HDMI input on screen, HDMI-CEC |
@@ -32,7 +32,7 @@ A class called `Mt9681...` answers something that every projector app has, so it
 ## How a row reaches the vendor
 
 ```
-panel/Mt9681PictureRows  ->  picture/PicturePageSequences  ->  picture/PicturePageHal  ->  hal/PictureGmpf  ->  hal/Gmpf  ->  org.lumen.hal.AidlTransport
+panel/Mt9681PictureRows  ->  picture/PictureSequences  ->  picture/PictureHal  ->  hal/PictureGmpf  ->  hal/Gmpf  ->  org.lumen.hal.AidlTransport
 the row and its words        the stock's order of calls        one method, one call        values checked       guards         the only place that sends
 ```
 

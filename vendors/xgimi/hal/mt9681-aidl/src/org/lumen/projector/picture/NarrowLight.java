@@ -13,20 +13,20 @@ public interface NarrowLight {
     boolean on();
 
     /** The level may be another one than the stock's while the iris stands at {@code iris}. */
-    boolean free(PicturePageHal h, int iris) throws Exception;
+    boolean free(PictureHal h, int iris) throws Exception;
 
     /** The level that the light has at {@code iris}, and the highest one that the user may take there. */
     int shown(int iris);
     int top(int iris);
 
-    int lightSend(PicturePageHal h, int level, boolean boost) throws Exception;
-    int irisSend(PicturePageHal h, int iris, boolean boost) throws Exception;
-    boolean optionSet(PicturePageHal h, boolean want, boolean boost) throws Exception;
+    int lightSend(PictureHal h, int level, boolean boost) throws Exception;
+    int irisSend(PictureHal h, int iris, boolean boost) throws Exception;
+    boolean optionSet(PictureHal h, boolean want, boolean boost) throws Exception;
 
     /** It holds a level of the user, and {@code iris} is a stop where the vendor would force its own. */
     boolean holding();
     boolean narrow(int iris);
 
     /** Puts the level back that the vendor may have forced (org.lumen.aipq.PictureHold: WRITTEN, FAILED or nothing to do). */
-    int check(PicturePageHal h, boolean boost) throws Exception;
+    int check(PictureHal h, boolean boost) throws Exception;
 }

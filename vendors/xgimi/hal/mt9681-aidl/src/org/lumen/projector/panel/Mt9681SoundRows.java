@@ -2,75 +2,40 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.MenuState;
-import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.audio.SoundHal;
 import org.lumen.projector.audio.SoundSequences;
-import org.lumen.projector.source.HdmiSequences;
 
-import static org.lumen.menu.utils.MenuValues.onOff;
-import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.projector.panel.MenuTokens.*;
 
 /**
- * Sound mode, strong effect, volume balance, what the equalizer has now and eARC (the key sound switch is the Android side's,
+ * Sound mode, strong effect, volume balance and what the equalizer has now (the key sound switch is the Android side's,
  * Mt9681Features.Host). A row that makes the vendor change its sound tells the equalizer, whose filters it turns off then.
  */
 final class Mt9681SoundRows extends Mt9681Rows {
-    private final SoundHal sound;
-
     Mt9681SoundRows(RowsEnv env) {
         super(env);
-        this.sound = env.sound;
-    }
-
-    void readMode(MenuState.Builder b) {
-        read(b, x -> x.put(FeatureId.SOUND_MODE, word(soundToken(sound.soundEffect()))));
-    }
-
-    /** Strong effect and volume balance, after the sound mode as the stock page lists them. */
-    void readEffects(MenuState.Builder b) {
-        read(b, x -> {
+        SoundHal sound = env.sound;
+        choice(FeatureId.SOUND_MODE, SoundSequences.MODES)
+                .reads(() -> word(SoundSequences.MODES.word(sound.soundEffect())))
+                .sets(mode -> {
+                    sound.soundEffectSet(mode);
+                    host.soundChanged("sound mode " + mode);
+                    return sound.soundEffect();
+                });
+        reads(b -> {
             int process = SoundSequences.process(sound);
-            x.put(FeatureId.SOUND_ENHANCEMENT, enhancementToken(process));
-            x.put(FeatureId.SOUND_EQ, host.equalizer(sound.soundEffect(), process));
+            b.put(FeatureId.SOUND_ENHANCEMENT, enhancementToken(process));
+            b.put(FeatureId.SOUND_EQ, host.equalizer(sound.soundEffect(), process));
+        }, FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_EQ);
+        choice(FeatureId.SOUND_ENHANCEMENT, ENHANCEMENT).sends(type -> {
+            boolean took = SoundSequences.processSet(sound, type, () -> host.pause(SoundHal.READ_BACK_MS));
+            host.soundChanged("sound process " + type);
+            return took;
         });
-        read(b, x -> x.on(FeatureId.SOUND_LEVELING, sound.volumeBalance()));
-    }
-
-    void readEarc(MenuState.Builder b) {
-        read(b, x -> x.on(FeatureId.SOUND_EARC, hdmi.earc()));
-    }
-
-    @Override public Result set(FeatureId feature, String value) throws Exception {
-        switch (feature) {
-            case SOUND_MODE: {
-                int m = soundValue(value);
-                if (m < 0 || !SoundSequences.isStockSoundMode(m)) throw new IllegalArgumentException("sound mode " + value);
-                sound.soundEffectSet(m);
-                host.soundChanged("sound mode " + m);
-                return check(sound.soundEffect() == m);
-            }
-            case SOUND_ENHANCEMENT: {
-                int type = enhancementType(value);
-                if (type < 0) throw new IllegalArgumentException("sound enhancement " + value);
-                boolean set = SoundSequences.processSet(sound, type, () -> host.pause(SoundHal.READ_BACK_MS));
-                host.soundChanged("sound process " + type);
-                return check(set);
-            }
-            case SOUND_LEVELING: {
-                boolean on = onOff(value);
-                sound.volumeBalanceSet(on);
-                host.soundChanged("volume balance " + on);
-                return check(sound.volumeBalance() == on);
-            }
-            case SOUND_EARC: {
-                boolean on = HdmiSequences.earcSet(hdmi, onOff(value));
-                env.main.execute(() -> host.earcChanged(on));
-                return check(on == onOff(value));
-            }
-            default:
-                return null;
-        }
+        toggle(FeatureId.SOUND_LEVELING).reads(sound::volumeBalance).sets(want -> {
+            sound.volumeBalanceSet(want);
+            host.soundChanged("volume balance " + want);
+            return sound.volumeBalance();
+        });
     }
 }

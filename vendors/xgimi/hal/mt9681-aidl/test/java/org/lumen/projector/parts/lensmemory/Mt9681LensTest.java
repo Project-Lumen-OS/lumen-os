@@ -19,7 +19,7 @@ import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.Keystone;
 import org.lumen.projector.geometry.LensSnapshot;
 import org.lumen.projector.parts.zoom.ZoomHal;
-import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PictureHal;
 
 /** What the vendor of an MT9681 projector gets when Lumen puts a stored lens position back. The order of the steps is the shared part's (LensRestoreTest). */
 public final class Mt9681LensTest {
@@ -50,7 +50,7 @@ public final class Mt9681LensTest {
         }
         return answers.getOrDefault(m.getName(), m.getReturnType() == int.class ? (Object) 0 : null);
     };
-    private final Mt9681Lens lens = new Mt9681Lens(as(ZoomHal.class), as(PicturePageHal.class));
+    private final Mt9681Lens lens = new Mt9681Lens(as(ZoomHal.class), as(PictureHal.class));
 
     private <T> T as(Class<T> hal) { return hal.cast(Proxy.newProxyInstance(hal.getClassLoader(), new Class<?>[] {hal}, vendor)); }
 

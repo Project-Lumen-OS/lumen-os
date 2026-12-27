@@ -5,7 +5,7 @@ import org.lumen.aipq.PictureHold;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.picture.NarrowLight;
 import org.lumen.projector.picture.PictureChecks;
-import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PicturePageSequences;
 
 import java.io.File;
@@ -57,7 +57,7 @@ public final class IrisLight {
     /** The fixed iris values that leave the light level free in stock: f/2.0, f/3.0, f/3.5 (single iris), f/4.0. */
     private static final int[] OPEN_IRIS = {20, 30, 35, 40};
     /** The stock default the vendor forces at a narrow stop: level 10, the last row of a table. */
-    private static final int STOCK = PicturePageHal.LIGHT_MAX;
+    private static final int STOCK = PictureHal.LIGHT_MAX;
 
     /** Where the option and the levels are kept (the app's preferences, a map in the tests); null: off, nothing kept. */
     private static volatile PictureHold.Store sStore;
@@ -130,9 +130,9 @@ public final class IrisLight {
      * with tables on this unit (no other table is known to stay at or below the stock light). An offered unit always has
      * a top level of at least 1 at both stops ({@link #offer}).
      */
-    public static boolean free(PicturePageHal h, int iris) throws Exception { return narrow(iris) && tabled(h); }
+    public static boolean free(PictureHal h, int iris) throws Exception { return narrow(iris) && tabled(h); }
 
-    private static boolean tabled(PicturePageHal h) throws Exception {
+    private static boolean tabled(PictureHal h) throws Exception {
         int picture = h.pictureMode();
         StockLight l = StockLight.of(sModel);
         return l != null && sModes.contains(l.lumensMode(picture));
@@ -162,7 +162,7 @@ public final class IrisLight {
         }
     }
 
-    private static boolean level(int v) { return v >= PicturePageHal.LIGHT_MIN && v <= PicturePageHal.LIGHT_MAX; }
+    private static boolean level(int v) { return v >= PictureHal.LIGHT_MIN && v <= PictureHal.LIGHT_MAX; }
 
     public static boolean on() { return get(OPTION) == 1; }
 
@@ -197,7 +197,7 @@ public final class IrisLight {
      * The light row at f/5.5 or f/7 with the option on: {@code level} (the row lowered it to {@link #top}) sent with the
      * stock setter, read back and kept for the narrow stops.
      */
-    public static int lightSend(PicturePageHal h, int level, boolean boost) throws Exception {
+    public static int lightSend(PictureHal h, int level, boolean boost) throws Exception {
         keepOpen(h, false);
         int back = PicturePageSequences.lightSend(h, level, boost);
         if (back == level) put(NARROW, level);
@@ -205,7 +205,7 @@ public final class IrisLight {
     }
 
     /** The iris row: the stock send, with the option on also the narrow level after it or the open level put back. */
-    public static int irisSend(PicturePageHal h, int level, boolean boost) throws Exception {
+    public static int irisSend(PictureHal h, int level, boolean boost) throws Exception {
         if (!on()) return PicturePageSequences.irisSend(h, level);
         int before = h.irisLevel();
         if (narrow(level) && !narrow(before)) keepOpen(h, open(before));   // still the user's open level
@@ -227,7 +227,7 @@ public final class IrisLight {
      * whatever 7 reads (7 keeps showing the stored level while the vendor drives its 10), else nothing. WRITTEN when the
      * stock setter took it (read back by 7).
      */
-    public static int check(PicturePageHal h, boolean boost) throws Exception {
+    public static int check(PictureHal h, boolean boost) throws Exception {
         if (!holding() || h == null) return PictureHold.SKIPPED;
         int n = narrowLevel(h.irisLevel());
         if (n == 0 || !tabled(h)) return PictureHold.SKIPPED;
@@ -240,7 +240,7 @@ public final class IrisLight {
      * user's open level back in the vendor's store and, at f/5.5 or f/7 (or wherever that level was sent), the iris sent
      * again, so the vendor runs its own chain (10 at f/5.5 and f/7) as stock. False when the option was not kept.
      */
-    public static boolean optionSet(PicturePageHal h, boolean want, boolean boost) throws Exception {
+    public static boolean optionSet(PictureHal h, boolean want, boolean boost) throws Exception {
         boolean held = holding();
         if (!put(OPTION, want ? 1 : 0)) return false;
         if (want) {
@@ -261,7 +261,7 @@ public final class IrisLight {
      * The user's open level kept from the vendor's stored level (DisplayManager 7), which is still that level until a
      * narrow one is sent: {@code fresh} (coming from an open iris) replaces a kept one, else only when none is kept.
      */
-    private static void keepOpen(PicturePageHal h, boolean fresh) throws Exception {
+    private static void keepOpen(PictureHal h, boolean fresh) throws Exception {
         if (!fresh && level(get(OPEN))) return;
         int stored = h.lightLevel();
         if (level(stored)) put(OPEN, stored);
@@ -277,7 +277,7 @@ public final class IrisLight {
      * This order only moves the light down at the narrow stop and then up to the open level: no step above either.
      * The user's narrow level stays kept (the stock setter, not {@link #lightSend}).
      */
-    private static void dimBeforeOpening(PicturePageHal h, int before, boolean boost) throws Exception {
+    private static void dimBeforeOpening(PictureHal h, int before, boolean boost) throws Exception {
         if (!narrow(before) || !holding() || !tabled(h)) return;
         int open = get(OPEN), n = narrowLevel(before);
         if (!level(open) || n == 0 || open >= n) return;
@@ -288,7 +288,7 @@ public final class IrisLight {
      * The kept open level back in the vendor's store when another level took its place (sent with the stock setter,
      * read back), then forgotten. True when it was sent.
      */
-    private static boolean putOpenBack(PicturePageHal h, boolean boost) throws Exception {
+    private static boolean putOpenBack(PictureHal h, boolean boost) throws Exception {
         int open = get(OPEN);
         if (!level(open)) return false;
         if (h.lightLevel() == open) {
@@ -303,14 +303,14 @@ public final class IrisLight {
     static final NarrowLight LIGHT = new NarrowLight() {
         @Override public boolean offer(String bootModel) { return IrisLight.offer(bootModel); }
         @Override public boolean on() { return IrisLight.on(); }
-        @Override public boolean free(PicturePageHal h, int iris) throws Exception { return IrisLight.free(h, iris); }
+        @Override public boolean free(PictureHal h, int iris) throws Exception { return IrisLight.free(h, iris); }
         @Override public int shown(int iris) { return IrisLight.shown(iris); }
         @Override public int top(int iris) { return IrisLight.top(iris); }
-        @Override public int lightSend(PicturePageHal h, int level, boolean boost) throws Exception { return IrisLight.lightSend(h, level, boost); }
-        @Override public int irisSend(PicturePageHal h, int iris, boolean boost) throws Exception { return IrisLight.irisSend(h, iris, boost); }
-        @Override public boolean optionSet(PicturePageHal h, boolean want, boolean boost) throws Exception { return IrisLight.optionSet(h, want, boost); }
+        @Override public int lightSend(PictureHal h, int level, boolean boost) throws Exception { return IrisLight.lightSend(h, level, boost); }
+        @Override public int irisSend(PictureHal h, int iris, boolean boost) throws Exception { return IrisLight.irisSend(h, iris, boost); }
+        @Override public boolean optionSet(PictureHal h, boolean want, boolean boost) throws Exception { return IrisLight.optionSet(h, want, boost); }
         @Override public boolean holding() { return IrisLight.holding(); }
         @Override public boolean narrow(int iris) { return IrisLight.narrow(iris); }
-        @Override public int check(PicturePageHal h, boolean boost) throws Exception { return IrisLight.check(h, boost); }
+        @Override public int check(PictureHal h, boolean boost) throws Exception { return IrisLight.check(h, boost); }
     };
 }

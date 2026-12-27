@@ -46,7 +46,7 @@ public final class PicturePageSequences {
      * still answers the old mode once, so one read is not the truth; into or out of IMAX Enhanced
      * {@link #IMAX_READ_TRIES} reads (the vendor's IMAX thread). Returns the last read.
      */
-    public static int pictureModeChoose(PicturePageHal h, ModelMenu m, int id, LongConsumer pause) throws Exception {
+    public static int pictureModeChoose(PictureHal h, ModelMenu m, int id, LongConsumer pause) throws Exception {
         int cur = h.pictureMode();
         if (cur == id || !m.offered(id)) return cur;
         h.pictureModeSet(id);
@@ -75,6 +75,13 @@ public final class PicturePageSequences {
         return true;
     }
 
+    /** The note for a picture mode that refuses the dynamic black, null where it is allowed: the office and PC modes have their own, HDR Vivid just "not available". */
+    public static String dynamicBlackRefusal(int pictureMode) {
+        if (dynamicBlackAllowed(pictureMode)) return null;
+        for (int m : OFFICE_MODES) if (m == pictureMode) return MenuTokens.R_NOT_OFFICE;
+        return MenuTokens.R_UNAVAILABLE;
+    }
+
     /**
      * Stock PictureViewModel switch case PICTURE_IMAGE_DYNAMIC_BLACK_BIT_ENHANCEMENT: setDynamicBlackType(on ? 1 : 0)
      * (DisplayManager 172; the vendor keeps it per input source and picture mode: after 10 -> 9 it reported
@@ -84,7 +91,7 @@ public final class PicturePageSequences {
      * dynamicblack state"); so this menu re-reads it too and sends nothing. No level (173): the X50 dynamicBlack.ini
      * forces level 1 and the stock switch never writes it. Returns the read-back state.
      */
-    public static boolean dynamicBlackSet(PicturePageHal h, boolean on) throws Exception {
+    public static boolean dynamicBlackSet(PictureHal h, boolean on) throws Exception {
         h.dynamicBlackSet(on);
         return dynamicBlackOn(h.dynamicBlack());
     }
@@ -95,7 +102,7 @@ public final class PicturePageSequences {
      * his choice is the one given back. The vendor's own re-applies and Lumen's picture holds write DBLE without this.
      * Returns the read-back state.
      */
-    public static boolean dynamicBlackUserSet(PicturePageHal h, boolean on) throws Exception {
+    public static boolean dynamicBlackUserSet(PictureHal h, boolean on) throws Exception {
         boolean now = dynamicBlackSet(h, on);           // the one 172 site outside the adapter
         DbleSwitch.SHARED.user(now);
         return now;
@@ -105,7 +112,7 @@ public final class PicturePageSequences {
      * Stock PictureViewModel case PICTURE_IMAGE_MODE_DYNAMIC_CONTRAST: setTvDynamicContrastEnable(0, isCheck)
      * (GmTvManager 113), then getTvDynamicContrastEnable(0) (114) for the switch.
      */
-    public static boolean dynamicContrastSet(PicturePageHal h, boolean on) throws Exception {
+    public static boolean dynamicContrastSet(PictureHal h, boolean on) throws Exception {
         h.dynamicContrastSet(on);
         return h.dynamicContrast();
     }
@@ -118,10 +125,10 @@ public final class PicturePageSequences {
      * support_brightness_boost 0) never reads 152, as stock BrightnessCell. -1 = unknown (a value outside 1..10): the
      * row then changes nothing.
      */
-    public static int lightRead(PicturePageHal h, boolean boost) throws Exception {
-        if (boost && h.lensDispMode() == PicturePageHal.LENS_DISP_BOOST) return PicturePageHal.LIGHT_BOOST;
+    public static int lightRead(PictureHal h, boolean boost) throws Exception {
+        if (boost && h.lensDispMode() == PictureHal.LENS_DISP_BOOST) return PictureHal.LIGHT_BOOST;
         int v = h.lightLevel();
-        return v >= PicturePageHal.LIGHT_MIN && v <= PicturePageHal.LIGHT_MAX ? v : -1;
+        return PictureHal.isLight(v) ? v : -1;
     }
 
     /** Stock jobDelay (BrightnessRepository C05252): the level is sent 200 ms after the last LEFT / RIGHT. */
@@ -135,42 +142,29 @@ public final class PicturePageSequences {
      * RS232 sync) and setBrightnessAdapt(false) (the ambient light switch DisplayManager 59, banned; the owner keeps
      * the ambient light out).
      */
-    public static int lightSend(PicturePageHal h, int level, boolean boost) throws Exception {
-        if (level < PicturePageHal.LIGHT_MIN || level > PicturePageHal.LIGHT_MAX) return lightRead(h, boost);
-        if (boost && h.lensDispMode() == PicturePageHal.LENS_DISP_BOOST) return PicturePageHal.LIGHT_BOOST;
+    public static int lightSend(PictureHal h, int level, boolean boost) throws Exception {
+        if (!PictureHal.isLight(level)) return lightRead(h, boost);
+        if (boost && h.lensDispMode() == PictureHal.LENS_DISP_BOOST) return PictureHal.LIGHT_BOOST;
         h.lightLevelSet(level);
         return lightRead(h, boost);
     }
 
     /** One step of the tuning slider sent as stock does on each LEFT / RIGHT (VibrantCorrectDialog), then read back. */
-    public static Integer blackTuningSend(PicturePageHal h, int step) throws Exception {
+    public static Integer blackTuningSend(PictureHal h, int step) throws Exception {
         if (DynamicBlack.isTuning(step)) h.blackTuningSet(DynamicBlack.vendor(step));
         return DynamicBlack.tuning(h.blackTuning());
     }
 
-    /**
-     * The stock iris values (picture.json map of the iris tree nodes picture_iris_ring_adjustment_diana and _athena3ultramax,
-     * the same keys, StockLight holds each model's order): 0 dynamic, f/2.0, f/3.0, f/4.0, f/5.5, f/7.0, then the
-     * single iris of picture_iris_ring_adjustment_athena3 (f/2.0, f/3.5, f/5.0, dynamic): f/3.5, f/5.0. The vendor
-     * keeps one value for every picture mode but performance and office
-     * (pq database settings_sto_mapping aperture_f_num_general, settings_field_info), factory default 0.
-     */
-    public static final int[] IRIS_LEVELS = {0, 20, 30, 40, 55, 70, 35, 50};
     /** f/2.0, the iris every picture mode takes. */
     public static final int IRIS_F2 = 20, IRIS_F5_5 = 55, IRIS_F7 = 70;
-
-    public static boolean isIrisLevel(int v) {
-        for (int l : IRIS_LEVELS) if (l == v) return true;
-        return false;
-    }
 
     /**
      * A pick on the iris row, stock PictureViewModel ACTION_PICTURE_IRIS_RING_ADJUSTMENT_CHILD: PictureRepository
      * .setIrisRing(value) = GmTvManager 199 SetIrisLevel(value), then getIrisRing posts GetIrisLevel (200) for the row.
      * Only a stock value is sent.
      */
-    public static int irisSend(PicturePageHal h, int level) throws Exception {
-        if (!isIrisLevel(level)) return h.irisLevel();
+    public static int irisSend(PictureHal h, int level) throws Exception {
+        if (MenuTokens.IRIS.word(level) == null) return h.irisLevel();
         h.irisLevelSet(level);
         return h.irisLevel();
     }

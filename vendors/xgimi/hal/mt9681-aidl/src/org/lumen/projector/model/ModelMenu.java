@@ -104,7 +104,7 @@ public final class ModelMenu {
         this.absent = facts.features("absent");
         this.proven = Set.copyOf(facts.features("proven"));
         if (!MOVES.keySet().containsAll(proven)) throw facts.wrong("proven " + proven);
-        this.gamuts = facts.words("picture.gamut", Arrays.asList(PictureSequences.GAMUT_TOKENS));
+        this.gamuts = facts.words("picture.gamut", PictureSequences.GAMUT.all());
         List<String> known = new ArrayList<>();
         for (ThreeDMode m : ThreeDMode.values()) known.add(m.token);
         this.threeD = facts.words("picture.3d", known);
@@ -323,9 +323,7 @@ public final class ModelMenu {
     /** Is {@code f} one of this model's rows (Gmpf refuses their calls everywhere else)? */
     public boolean has(FeatureId f) { return extras.contains(f); }
 
-    /** The vendor ids of the picture modes, in the stock order. */
-    public int[] pictureModes() { return modes.wires(FeatureId.PICTURE_MODE); }
-
+    /** The picture modes in the stock order. */
     public List<String> pictureTokens() { return modes.tokens(FeatureId.PICTURE_MODE); }
 
     public boolean offered(int id) { return pictureToken(id) != null; }

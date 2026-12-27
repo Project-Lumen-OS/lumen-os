@@ -32,9 +32,9 @@ public final class Mt9681GameMenu implements GameMenuIo.Unit {
     @Override public String option(GameItem i, int value) {
         switch (i) {
             case SPEED: return GameState.topSpeed(value) ? MenuTokens.SPEED_TOP : MenuTokens.SPEED_BASIC;
-            case ASPECT: return Mt9681HdmiRows.aspectToken(value);
+            case ASPECT: return MenuTokens.ASPECT.word(value);
             case SUPER_RESOLUTION: return value == 1 ? "on" : "off";
-            case COLOR_SPACE: return PictureSequences.token(PictureSequences.GAMUT_TOKENS, PictureSequences.GAMUT_VALUES, value);
+            case COLOR_SPACE: return PictureSequences.GAMUT.word(value);
             default: return null;
         }
     }

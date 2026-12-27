@@ -10,7 +10,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
-import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.source.HdmiInfo;
 import org.lumen.projector.source.HdmiRules;
 
@@ -88,7 +88,7 @@ public abstract class Gmpf extends AidlTransport<GmpfCall> {
     }
 
     public int pictureMode() throws RemoteException {
-        return call(GmpfCall.GET_PICTURE_MODE, p -> p.writeInt(PicturePageHal.PICTURE_SOURCE), Parcel::readInt);
+        return call(GmpfCall.GET_PICTURE_MODE, p -> p.writeInt(PictureHal.PICTURE_SOURCE), Parcel::readInt);
     }
 
     public int currentInputSource() throws RemoteException {
@@ -175,7 +175,7 @@ public abstract class Gmpf extends AidlTransport<GmpfCall> {
     }
 
     /**
-     * One read for ThreeDHal (the 3D HDR refusal) and ProPictureHal (the gamma curves and the HDR10 tone mapping rule of
+     * One read for ThreeDHal (the 3D HDR refusal) and PictureHal (the gamma curves and the HDR10 tone mapping rule of
      * the family picture rows): a read only, unguarded, as every family model has both.
      */
     public int hdrType() throws RemoteException {

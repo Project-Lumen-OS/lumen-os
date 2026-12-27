@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.audio;
 
+import org.lumen.control.Words;
 import org.lumen.xgimi.audio.MediaPath;
 
 /**
@@ -42,12 +43,7 @@ public final class SoundSequences {
      * setSoundEffect((byte) mode) = GmAudioManager 6 setSoundeffect). The other SoundEnum values (news 5, vocal 21,
      * game 22) have no node and are never sent: the vendor keeps the mode in the store stock shares.
      */
-    public static final int[] SOUND_MODES = {3, 2, 1, 4, 12, 20};
-
-    public static boolean isStockSoundMode(int m) {
-        for (int s : SOUND_MODES) if (s == m) return true;
-        return false;
-    }
+    public static final Words MODES = Words.of("ai", 3, "music", 2, "movie", 1, "karaoke", 4, "sports", 12, "standard", 20);
 
     /** The values AUDIO 2 setAudioOutput may carry (Gmpf refuses every other byte). */
     public static boolean isStockPath(int p) {

@@ -63,12 +63,12 @@ public final class Mt9681HdmiRowsTest extends Mt9681Evening {
 
     @Test public void theRangeOfTheSignal() {
         onHdmi("g0155");
-        for (int i = 0; i < MenuTokens.RANGE_TOKENS.length; i++) {
-            Result r = choose(FeatureId.HDMI_RANGE, MenuTokens.RANGE_TOKENS[i]);
-            assertThat(r.after.get(FeatureId.HDMI_RANGE)).isEqualTo(MenuTokens.RANGE_TOKENS[i]);
+        for (int i = 0; i < MenuTokens.RANGE.all().size(); i++) {
+            Result r = choose(FeatureId.HDMI_RANGE, MenuTokens.RANGE.all().get(i));
+            assertThat(r.after.get(FeatureId.HDMI_RANGE)).isEqualTo(MenuTokens.RANGE.all().get(i));
             done("" + i, r, "setHdmiRange " + i);
         }
-        assertThat(MenuTokens.RANGE_TOKENS).asList().containsExactly("auto", "full", "limited").inOrder();
+        assertThat(MenuTokens.RANGE.all()).containsExactly("auto", "full", "limited").inOrder();
         FakeVendor.answers("getHdmiRange", 3);
         assertThat(shows(FeatureId.HDMI_RANGE)).isEmpty();
     }

@@ -177,7 +177,7 @@ public final class Mt9681SignalReader implements SignalReader {
                     case PICTURE_MODE:
                         v.pictureMode = Mt9681PictureNow.read(g.picture, g.hdmi, g.color, ModelMenu.of(Unit.model()), userIds.get()).token;
                         break;
-                    case MEMC: v.memc = PictureSequences.memcToken(PictureSequences.memcRead(g.picture)); break;
+                    case MEMC: v.memc = PictureSequences.MEMC.word(PictureSequences.memcRead(g.picture)); break;
                     case COLOR_SPACE:
                         if (port >= HdmiHal.SOURCE_HDMI1 && port <= HdmiHal.SOURCE_HDMI3) {
                             int code = g.hdmi.hdmiColorSpace(port);

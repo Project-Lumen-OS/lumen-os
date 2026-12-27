@@ -128,7 +128,7 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
             Map<String, int[]> holds = new HashMap<>(Map.of("getScreenOnOff", new int[] {0}));
             if (stock.has(FeatureId.BOOST)) holds.put("getLensDispMode", new int[] {1});
             if (stock.has(FeatureId.PICTURE_DYNAMIC_BLACK)) holds.put("getDynamicBlackType", new int[] {1});
-            if (stock.has(FeatureId.PICTURE_IRIS)) holds.put("GetIrisLevel", stock.irisTokens().stream().mapToInt(MenuTokens::irisValue).filter(v -> v == 0 || v >= 50).toArray());
+            if (stock.has(FeatureId.PICTURE_IRIS)) holds.put("GetIrisLevel", stock.irisTokens().stream().mapToInt(MenuTokens.IRIS::number).filter(v -> v == 0 || v >= 50).toArray());
             for (Map.Entry<String, int[]> h : holds.entrySet()) {
                 for (int value : h.getValue()) {
                     lit();

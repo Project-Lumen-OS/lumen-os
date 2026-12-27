@@ -14,11 +14,10 @@ import org.lumen.projector.model.FirmwareRows;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.picture.ColorHal;
-import org.lumen.projector.picture.CustomPictureHal;
 import org.lumen.projector.picture.NarrowLight;
 import org.lumen.projector.picture.PictureHal;
-import org.lumen.projector.picture.PicturePageHal;
-import org.lumen.projector.picture.ProPictureHal;
+import org.lumen.projector.picture.PictureHoldTable;
+import org.lumen.projector.picture.PictureHolds;
 import org.lumen.projector.source.HdmiHal;
 
 import java.util.List;
@@ -30,10 +29,7 @@ import java.util.function.Supplier;
 public final class RowsEnv {
     final EyeHal eye;
     public final GeometryHal geometry;
-    public final PicturePageHal page;
     public final PictureHal picture;
-    public final ProPictureHal pro;
-    final CustomPictureHal custom;
     final ColorHal color;
     public final ThreeDHal threeD;
     public final HdmiHal hdmi;
@@ -41,15 +37,18 @@ public final class RowsEnv {
     final SoundHal sound;
     final EyeSequences.Props props;
     final String bootModel;
-    public final Executor halThread, main;
+    final Executor halThread, main;
     final Mt9681Features.Host host;
+    /** The rows of this projector: what its model, its firmware and this app have. */
     final Set<FeatureId> features;
     /** What the stock menu of this model has: its picture modes, colour rows and own rows. */
     public final ModelMenu menu;
     /** The eye row of this model's menu offers the modes of the vendor (MenuTokens.eyeModes), else it is a switch. */
     final boolean eyeModes;
     /** The light rows of this model's stock (light level, iris, dynamic black), null for a model without them. */
-    public final StockLight light;
+    final StockLight light;
+    /** The stock has the Boost step, so it reads 152 before the light level. No other model is asked for it. */
+    final boolean boost;
     /** The stock menu keeps the AI contrast switch while HDR plays (FirmwareRows.aiContrastInHdr). */
     final boolean aiContrastInHdr;
     /** The user's light level at the narrow stops of the iris, null in an app without that part. */
@@ -62,10 +61,7 @@ public final class RowsEnv {
             Mt9681Features.Host host, Set<FeatureId> features, Supplier<MenuState> now, List<String> eyeOptions) {
         this.eye = vendor.eye;
         this.geometry = vendor.geometry;
-        this.page = vendor.picture;
         this.picture = vendor.picture;
-        this.pro = vendor.picture;
-        this.custom = vendor.picture;
         this.color = vendor.color;
         this.threeD = vendor.stereo;
         this.hdmi = vendor.hdmi;
@@ -79,9 +75,13 @@ public final class RowsEnv {
         this.features = features;
         this.menu = ModelMenu.of(bootModel);
         this.light = StockLight.of(bootModel);
+        this.boost = StockLight.boost(bootModel);
         this.aiContrastInHdr = FirmwareRows.aiContrastInHdr(bootModel, firmware);
         this.eyeModes = MenuTokens.eyeModes(eyeOptions);
         this.narrow = host == null ? null : host.narrowLight();
         this.now = now;
     }
+
+    /** The user has set the dynamic black: with Same contrast and DBLE everywhere on it is the one held from now on. */
+    public void choseBlack() { PictureHolds.chose(PictureHoldTable.black(picture, threeD)); }
 }
