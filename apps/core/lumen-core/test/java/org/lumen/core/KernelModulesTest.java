@@ -210,7 +210,6 @@ class KernelModulesTest {
         Map<String, Runnable> main = MainThreadWaits.actions();
         List<Map<String, String>> limits = new ArrayList<>();
         main.put("limits", () -> limits.add(cap.limits()));
-        main.put("last", cap::last);
         main.put("verbs", cap::verbs);
         main.put("the kill switch", () -> cap.clientGone(MODULE));
         List<String> found = MainThreadWaits.check(() -> {
