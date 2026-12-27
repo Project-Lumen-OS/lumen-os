@@ -6,6 +6,7 @@ import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
+import java.util.Collections;
 import java.util.Comparator;
 
 /** Control inputs answer the local network only: loopback, link-local, private IPv4 and IPv6 unique local. */
@@ -21,7 +22,7 @@ public final class LanAddress {
     /** The projector's own IPv4 address on the home network, a private one before a link-local one; "" without a network. */
     public static String own() {
         try {
-            return NetworkInterface.networkInterfaces().filter(LanAddress::up).flatMap(NetworkInterface::inetAddresses)
+            return Collections.list(NetworkInterface.getNetworkInterfaces()).stream().filter(LanAddress::up).flatMap(n -> Collections.list(n.getInetAddresses()).stream())
                     .filter(a -> a instanceof Inet4Address && isLan(a) && !a.isLoopbackAddress())
                     .min(Comparator.comparing(InetAddress::isLinkLocalAddress)).map(InetAddress::getHostAddress).orElse("");
         } catch (SocketException | RuntimeException e) {

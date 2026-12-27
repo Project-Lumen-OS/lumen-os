@@ -191,7 +191,7 @@ public final class DvBlackCap implements CoreCalls.Capability {
     }
 
     /** What the layer holds now, CORRECTED, STOCK, null when there is none (the tests). */
-    synchronized String applied() {
+    public synchronized String applied() {
         return applied;
     }
 

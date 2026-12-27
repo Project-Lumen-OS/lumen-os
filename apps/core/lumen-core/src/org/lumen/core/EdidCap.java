@@ -92,7 +92,7 @@ public final class EdidCap implements CoreCalls.Capability {
     }
 
     /** The input of a stock file name (1..4), -1 for any other name. */
-    static int port(String name) {
+    public static int port(String name) {
         Matcher m = NAME.matcher(name == null ? "" : name);
         return m.matches() ? Integer.parseInt(m.group(1)) : -1;
     }
