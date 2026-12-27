@@ -35,6 +35,7 @@ import org.lumen.miracast.core.Diag;
 import org.lumen.miracast.core.P2pCapability;
 import org.lumen.miracast.core.P2pHealth;
 import org.lumen.miracast.core.P2pRules;
+import org.lumen.miracast.core.P2pState;
 import org.lumen.miracast.core.P2pVerdict;
 import org.lumen.miracast.core.WfdSession;
 import org.lumen.ui.TvFocus;
@@ -273,10 +274,6 @@ public final class MiracastService extends Service implements P2pController.Call
 
     P2pState p2pState() {
         return p2p != null ? p2p.state() : P2pState.STOPPED;
-    }
-
-    String lastError() {
-        return p2p != null ? p2p.lastError() : null;
     }
 
     P2pHealth.Fault fault() {

@@ -24,6 +24,7 @@ import org.lumen.miracast.core.DiscoveryHold;
 import org.lumen.miracast.core.P2pCapability;
 import org.lumen.miracast.core.P2pHealth;
 import org.lumen.miracast.core.P2pRules;
+import org.lumen.miracast.core.P2pState;
 import org.lumen.miracast.core.P2pVerdict;
 
 import java.util.Locale;
@@ -89,6 +90,7 @@ final class P2pController {
     private boolean receiverOn, p2pEnabled, groupFormed, running, approverAttached, removingApprover;
     private String name;
     private P2pState state = P2pState.STOPPED;
+    /** For the dump. */
     private String lastError;
     private final P2pCapability cap = new P2pCapability();
     private final P2pHealth health = new P2pHealth();
@@ -108,10 +110,6 @@ final class P2pController {
 
     P2pState state() {
         return state;
-    }
-
-    String lastError() {
-        return lastError;
     }
 
     /** What the status line names beyond the state (P2pHealth). */
@@ -532,93 +530,71 @@ final class P2pController {
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
-            String a = i.getAction();
-            if (a == null) return;
-            switch (a) {
-                case WifiManager.WIFI_STATE_CHANGED_ACTION: {
-                    boolean on = i.getIntExtra(WifiManager.EXTRA_WIFI_STATE, WifiManager.WIFI_STATE_UNKNOWN)
-                            == WifiManager.WIFI_STATE_ENABLED;
-                    if (on != wifiOn) Log.i(TAG, "wifi " + (on ? "on" : "off"));
-                    if (!on) health.wifiOff();
-                    onWifi(on);
-                    break;
-                }
-                case WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION: {
-                    boolean on = i.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE, WifiP2pManager.WIFI_P2P_STATE_DISABLED)
-                            == WifiP2pManager.WIFI_P2P_STATE_ENABLED;
-                    Log.i(TAG, "p2p " + (on ? "enabled" : "disabled"));
-                    p2pEnabled = on;
-                    if (on) {
-                        diag.ok(Diag.Stage.P2P, "enabled");
-                        configure();
-                    } else if (cap.verdict() == P2pVerdict.NO) {
-                        setState(P2pState.UNSUPPORTED);
-                    } else if (wifiOn) {
-                        // Wi-Fi is on: the framework sets the Wi-Fi Direct interface up for our channel (or cannot)
-                        diag.waiting(Diag.Stage.P2P, "disabled while Wi-Fi is on, waiting for the Wi-Fi Direct interface");
-                        setState(P2pState.STARTING);
-                    } else {
-                        diag.fail(Diag.Stage.P2P, "disabled (Wi-Fi is off)");
-                        setState(P2pState.WIFI_OFF);
-                    }
-                    break;
-                }
-                case WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION: {
-                    WifiP2pInfo info = i.getParcelableExtra(WifiP2pManager.EXTRA_WIFI_P2P_INFO, WifiP2pInfo.class);
-                    WifiP2pGroup group = i.getParcelableExtra(WifiP2pManager.EXTRA_WIFI_P2P_GROUP, WifiP2pGroup.class);
-                    boolean formed = info != null && info.groupFormed;
-                    if (formed && !groupFormed) {
-                        groupFormed = true;
-                        String g = "go=" + info.isGroupOwner + " goAddr=" + info.groupOwnerAddress
-                                + " iface=" + (group != null ? group.getInterface() : null)
-                                + " freq=" + (group != null ? group.getFrequency() : 0)
-                                + " clients=" + (group != null ? group.getClientList().size() : 0);
-                        Log.i(TAG, "group formed: " + g);
-                        diag.ok(Diag.Stage.GROUP, g);
-                        setState(P2pState.CONNECTED);
-                        cb.onGroupFormed(info, group);
-                    } else if (!formed && groupFormed) {
-                        groupFormed = false;
-                        Log.i(TAG, "group gone");
-                        cb.onGroupGone();
-                        setState(P2pState.STARTING);
-                        visibleIn(1000);
-                    }
-                    break;
-                }
-                case WifiP2pManager.WIFI_P2P_DISCOVERY_CHANGED_ACTION: {
-                    int st = i.getIntExtra(WifiP2pManager.EXTRA_DISCOVERY_STATE, WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED);
-                    if (st == WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED && running && !groupFormed) {
-                        visibleIn(DISCOVER_RETRY_MS);
-                    } else if (st == WifiP2pManager.WIFI_P2P_DISCOVERY_STARTED) {
-                        setState(P2pState.VISIBLE);
-                    }
-                    break;
-                }
-                default:
-                    break;
+            switch (String.valueOf(i.getAction())) {
+                case WifiManager.WIFI_STATE_CHANGED_ACTION ->
+                        wifiSaid(i.getIntExtra(WifiManager.EXTRA_WIFI_STATE, WifiManager.WIFI_STATE_UNKNOWN) == WifiManager.WIFI_STATE_ENABLED);
+                case WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION -> p2pSaid(i.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE,
+                        WifiP2pManager.WIFI_P2P_STATE_DISABLED) == WifiP2pManager.WIFI_P2P_STATE_ENABLED);
+                case WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION -> groupSaid(i.getParcelableExtra(WifiP2pManager.EXTRA_WIFI_P2P_INFO, WifiP2pInfo.class),
+                        i.getParcelableExtra(WifiP2pManager.EXTRA_WIFI_P2P_GROUP, WifiP2pGroup.class));
+                case WifiP2pManager.WIFI_P2P_DISCOVERY_CHANGED_ACTION ->
+                        discoverySaid(i.getIntExtra(WifiP2pManager.EXTRA_DISCOVERY_STATE, WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED));
+                default -> { }
             }
         }
     };
 
-    private WifiP2pManager.ActionListener listener(String what) {
-        return new WifiP2pManager.ActionListener() {
-            @Override
-            public void onSuccess() {
-                Log.i(TAG, what + " ok");
-                decide(cap.proven(what + " ok"));
-                healthOk();
-            }
-
-            @Override
-            public void onFailure(int reason) {
-                lastError = what + " failed (" + reasonName(reason) + ")";
-                Log.w(TAG, lastError);
-                decide(cap.callFailed(reason, what));
-                healthFailed(reason, what);
-            }
-        };
+    private void wifiSaid(boolean on) {
+        if (on != wifiOn) Log.i(TAG, "wifi " + (on ? "on" : "off"));
+        if (!on) health.wifiOff();
+        onWifi(on);
     }
+
+    private void p2pSaid(boolean on) {
+        Log.i(TAG, "p2p " + (on ? "enabled" : "disabled"));
+        p2pEnabled = on;
+        if (on) {
+            diag.ok(Diag.Stage.P2P, "enabled");
+            configure();
+        } else if (cap.verdict() == P2pVerdict.NO) {
+            setState(P2pState.UNSUPPORTED);
+        } else if (wifiOn) {
+            // Wi-Fi is on: the framework sets the Wi-Fi Direct interface up for our channel (or cannot)
+            diag.waiting(Diag.Stage.P2P, "disabled while Wi-Fi is on, waiting for the Wi-Fi Direct interface");
+            setState(P2pState.STARTING);
+        } else {
+            diag.fail(Diag.Stage.P2P, "disabled (Wi-Fi is off)");
+            setState(P2pState.WIFI_OFF);
+        }
+    }
+
+    private void groupSaid(WifiP2pInfo info, WifiP2pGroup group) {
+        boolean formed = info != null && info.groupFormed;
+        if (formed == groupFormed) return;
+        groupFormed = formed;
+        if (formed) {
+            String g = "go=" + info.isGroupOwner + " goAddr=" + info.groupOwnerAddress
+                    + " iface=" + (group != null ? group.getInterface() : null)
+                    + " freq=" + (group != null ? group.getFrequency() : 0)
+                    + " clients=" + (group != null ? group.getClientList().size() : 0);
+            Log.i(TAG, "group formed: " + g);
+            diag.ok(Diag.Stage.GROUP, g);
+            setState(P2pState.CONNECTED);
+            cb.onGroupFormed(info, group);
+        } else {
+            Log.i(TAG, "group gone");
+            cb.onGroupGone();
+            setState(P2pState.STARTING);
+            visibleIn(1000);
+        }
+    }
+
+    private void discoverySaid(int state) {
+        if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED && running && !groupFormed) visibleIn(DISCOVER_RETRY_MS);
+        else if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STARTED) setState(P2pState.VISIBLE);
+    }
+
+    private WifiP2pManager.ActionListener listener(String what) { return stageListener(what, null, null); }
 
     /** As {@link #listener}, and the result goes to one diagnostics stage. */
     private WifiP2pManager.ActionListener stageListener(String what, Diag.Stage stage, String okDetail) {
@@ -626,7 +602,7 @@ final class P2pController {
             @Override
             public void onSuccess() {
                 Log.i(TAG, what + " ok");
-                diag.ok(stage, okDetail);
+                if (stage != null) diag.ok(stage, okDetail);
                 decide(cap.proven(what + " ok"));
                 healthOk();
                 if (stage == Diag.Stage.VISIBLE) setState(P2pState.VISIBLE);
@@ -636,7 +612,7 @@ final class P2pController {
             public void onFailure(int reason) {
                 lastError = what + " failed (" + reasonName(reason) + ")";
                 Log.w(TAG, lastError);
-                diag.fail(stage, lastError);
+                if (stage != null) diag.fail(stage, lastError);
                 decide(cap.callFailed(reason, what));
                 healthFailed(reason, what);
             }

@@ -74,17 +74,16 @@ public final class HealthTest {
         eq("and reported as such", true, h.connectBroken());
 
         // the status the settings screen, the quick menu and the casting screen show
-        eq("ready", ReceiverStatus.READY, Control.status(true, true, false, "VISIBLE", "NONE"));
-        eq("restarting reads as starting", ReceiverStatus.STARTING, Control.status(true, true, false, "STARTING", "RESTARTING"));
+        eq("ready", ReceiverStatus.READY, Control.status(true, true, false, P2pState.VISIBLE, P2pHealth.Fault.NONE));
+        eq("restarting reads as starting", ReceiverStatus.STARTING, Control.status(true, true, false, P2pState.STARTING, P2pHealth.Fault.RESTARTING));
         eq("waiting for Wi-Fi reads as starting", ReceiverStatus.STARTING,
-                Control.status(true, true, false, "STARTING", "WAITING_WIFI"));
-        eq("not answering is a fault", ReceiverStatus.FAULT, Control.status(true, true, false, "STARTING", "NOT_ANSWERING"));
+                Control.status(true, true, false, P2pState.STARTING, P2pHealth.Fault.WAITING_WIFI));
+        eq("not answering is a fault", ReceiverStatus.FAULT, Control.status(true, true, false, P2pState.STARTING, P2pHealth.Fault.NOT_ANSWERING));
         eq("a broken connection is a fault while visible", ReceiverStatus.FAULT,
-                Control.status(true, true, false, "VISIBLE", "CONNECT_BROKEN"));
-        eq("off wins over a fault", ReceiverStatus.OFF, Control.status(false, true, false, "STARTING", "NOT_ANSWERING"));
+                Control.status(true, true, false, P2pState.VISIBLE, P2pHealth.Fault.CONNECT_BROKEN));
+        eq("off wins over a fault", ReceiverStatus.OFF, Control.status(false, true, false, P2pState.STARTING, P2pHealth.Fault.NOT_ANSWERING));
         eq("a running session wins over a fault", ReceiverStatus.IN_USE,
-                Control.status(true, true, true, "CONNECTED", "CONNECT_BROKEN"));
-        eq("Wi-Fi off wins over a fault", ReceiverStatus.NO_WIFI, Control.status(true, true, false, "WIFI_OFF", "NOT_ANSWERING"));
-        eq("no fault given = the old rule", ReceiverStatus.READY, Control.status(true, true, false, "VISIBLE", null));
+                Control.status(true, true, true, P2pState.CONNECTED, P2pHealth.Fault.CONNECT_BROKEN));
+        eq("Wi-Fi off wins over a fault", ReceiverStatus.NO_WIFI, Control.status(true, true, false, P2pState.WIFI_OFF, P2pHealth.Fault.NOT_ANSWERING));
     }
 }

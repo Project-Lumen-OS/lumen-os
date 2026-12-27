@@ -5,7 +5,9 @@ import android.content.Context;
 
 import org.lumen.miracast.core.Control;
 import org.lumen.miracast.core.P2pHealth;
+import org.lumen.miracast.core.P2pState;
 import org.lumen.miracast.core.ReceiverStatus;
+import org.lumen.miracast.core.WfdQuality;
 
 /** The status line of screen mirroring, the same on its page, on the casting screen and in the projector's quick menu. */
 final class StatusText {
@@ -13,15 +15,13 @@ final class StatusText {
 
     static ReceiverStatus status(Context c) {
         MiracastService s = MiracastService.instance();
-        if (s == null && MiracastService.noWifiDirect()) {
-            return Control.status(Prefs.enabled(c), true, false, P2pState.UNSUPPORTED.name());
-        }
-        return Control.status(Prefs.enabled(c), s != null, s != null && s.mirroring(),
-                s == null ? null : s.p2pState().name(), s == null ? null : s.fault().name());
+        boolean never = s == null && MiracastService.noWifiDirect();
+        return Control.status(Prefs.enabled(c), s != null || never, s != null && s.mirroring(),
+                s != null ? s.p2pState() : never ? P2pState.UNSUPPORTED : P2pState.STOPPED, s == null ? P2pHealth.Fault.NONE : s.fault());
     }
 
     /** The picture quality as a row shows it. */
-    static String quality(Context c, org.lumen.miracast.core.WfdQuality q) {
+    static String quality(Context c, WfdQuality q) {
         switch (q) {
             case P1080_30: return c.getString(R.string.quality_1080_30);
             case P720_60: return c.getString(R.string.quality_720);
@@ -55,13 +55,9 @@ final class StatusText {
             case UNSUPPORTED: return c.getString(R.string.status_unsupported);
             case NO_WIFI: return c.getString(R.string.status_no_wifi);
             case READY: return c.getString(R.string.status_ready, Prefs.name(c));
-            case FAULT: {
-                String d = s != null ? detail(c, s.fault()) : null;
-                return d != null ? d : c.getString(R.string.status_no_answer);
-            }
             default: {
-                String d = s != null ? detail(c, s.fault()) : null;
-                return d != null ? d : c.getString(R.string.status_starting);
+                String why = s != null ? detail(c, s.fault()) : null;
+                return why != null ? why : c.getString(st == ReceiverStatus.FAULT ? R.string.status_no_answer : R.string.status_starting);
             }
         }
     }

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast.core;
 
-import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -142,11 +141,5 @@ public final class RtspParser {
     /** Unparsed bytes held (tests). */
     public int pending() {
         return len;
-    }
-
-    static byte[] concat(byte[]... parts) {
-        ByteArrayOutputStream o = new ByteArrayOutputStream();
-        for (byte[] p : parts) o.write(p, 0, p.length);
-        return o.toByteArray();
     }
 }

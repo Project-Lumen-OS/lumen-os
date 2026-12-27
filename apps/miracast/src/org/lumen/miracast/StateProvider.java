@@ -36,31 +36,30 @@ public final class StateProvider extends CallProvider {
     public Bundle call(String method, String arg, Bundle extras) {
         Context c = getContext();
         c.enforceCallingOrSelfPermission(PERM_CONTROL, "screen mirroring control");
-        String key = Control.settingOf(method);
-        if (key != null) {
-            Boolean on = Control.parseSwitch(arg);
-            if (on == null) return null;
-            if (Control.ENABLED.equals(key)) Prefs.setEnabled(c, on);
-            else Prefs.setAsk(c, on);
-        } else if (Control.SET_QUALITY.equals(method)) {
-            Prefs.stepQuality(c, "-1".equals(arg) ? -1 : 1);
-        } else if (Control.FOLLOW_NAME.equals(method)) {
-            Prefs.followName(c);
-        } else if (Control.HOLD_DISCOVERY.equals(method)) {
-            Long ms = DiscoveryHold.parse(arg);
-            if (ms == null) return null;
-            Log.i(MiracastService.TAG, "hold discovery " + ms + " ms by uid " + Binder.getCallingUid());
-            MiracastService s = MiracastService.instance();
-            if (s != null) s.holdDiscovery(ms);
-        } else if (DIAG.equals(method)) {
-            // the stage report (hidden status page, support): no switch changes
-            Bundle d = new Bundle();
-            d.putString("verdict", MiracastService.diag().verdict());
-            d.putString("report", MiracastService.diag().report());
-            d.putString("last", MiracastService.lastReport(c));
-            return d;
-        } else if (!Control.STATE.equals(method)) {
-            return null;
+        if (method == null) return null;
+        switch (method) {
+            case Control.STATE -> { }
+            case Control.SET_ENABLED, Control.SET_ASK -> {
+                Boolean on = Control.parseSwitch(arg);
+                if (on == null) return null;
+                if (method.equals(Control.SET_ENABLED)) Prefs.setEnabled(c, on);
+                else Prefs.setAsk(c, on);
+            }
+            case Control.SET_QUALITY -> Prefs.stepQuality(c, "-1".equals(arg) ? -1 : 1);
+            case Control.FOLLOW_NAME -> Prefs.followName(c);
+            case Control.HOLD_DISCOVERY -> {
+                Long ms = DiscoveryHold.parse(arg);
+                if (ms == null) return null;
+                Log.i(MiracastService.TAG, "hold discovery " + ms + " ms by uid " + Binder.getCallingUid());
+                MiracastService s = MiracastService.instance();
+                if (s != null) s.holdDiscovery(ms);
+            }
+            case DIAG -> {
+                return diag(c);
+            }
+            default -> {
+                return null;
+            }
         }
         ReceiverStatus st = StatusText.status(c);
         MiracastService s = MiracastService.instance();
@@ -75,5 +74,14 @@ public final class StateProvider extends CallProvider {
         b.putBoolean("mirroring", s != null && s.mirroring());
         b.putString("quality", StatusText.quality(c, Prefs.quality(c)));
         return b;
+    }
+
+    /** The report of the stages (hidden status page, support): no switch changes. */
+    private static Bundle diag(Context c) {
+        Bundle d = new Bundle();
+        d.putString("verdict", MiracastService.diag().verdict());
+        d.putString("report", MiracastService.diag().report());
+        d.putString("last", MiracastService.lastReport(c));
+        return d;
     }
 }

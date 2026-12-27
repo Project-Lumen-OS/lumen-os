@@ -138,58 +138,14 @@ public final class WfdSession {
                 }
                 return;
             }
-            case "GET_PARAMETER": {   // M3 or M16 keep-alive
+            case "GET_PARAMETER":
                 List<String> names = WfdParams.names(m.bodyText());
-                if (names.isEmpty()) {
-                    send(m, 200, "OK");
-                    if (!keepAliveSeen && state == WfdState.PLAYING) {
-                        keepAliveSeen = true;
-                        step("M16 keep-alive answered");
-                    }
-                    return;
-                }
-                Map<String, String> values = new LinkedHashMap<>();
-                List<String> skipped = new ArrayList<>();
-                for (String n : names) {
-                    String v = value(n);
-                    if (v != null) values.put(n, v);
-                    else skipped.add(n);
-                }
-                RtspMessage r = reply(m, 200, "OK");
-                r.setTextBody("text/parameters", WfdParams.format(values));
-                out.send(r);
-                String what = "M3 answered " + values.size() + " of " + names.size()
-                        + (skipped.isEmpty() ? "" : ", not supported: " + String.join(" ", skipped));
-                log(what);
-                step(what);
+                if (names.isEmpty()) keepAlive(m);
+                else capabilities(m, names);
                 return;
-            }
-            case "SET_PARAMETER": {
-                Map<String, String> p = WfdParams.parse(m.bodyText());
-                boolean formats = false;
-                if (p.containsKey("wfd_video_formats")) {
-                    video = WfdFormats.parseVideo(p.get("wfd_video_formats"));
-                    formats = true;
-                }
-                if (p.containsKey("wfd_audio_codecs")) {
-                    audio = WfdFormats.parseAudio(p.get("wfd_audio_codecs"));
-                    formats = true;
-                }
-                String url = p.get("wfd_presentation_URL");
-                if (url != null) {
-                    String first = url.trim().split("\\s+")[0];
-                    if (first.startsWith("rtsp://")) presentationUrl = first;
-                }
-                send(m, 200, "OK");
-                if (formats) {
-                    log("M4 video=" + video + " audio=" + audio + " url=" + presentationUrl());
-                    step("M4 video=" + video + " audio=" + audio);
-                    listener.onFormats(video, audio);
-                }
-                String trigger = p.get("wfd_trigger_method");
-                if (trigger != null) onTrigger(trigger.trim().toUpperCase(Locale.ROOT));
+            case "SET_PARAMETER":
+                formats(m, WfdParams.parse(m.bodyText()));
                 return;
-            }
             case "TEARDOWN":
                 send(m, 200, "OK");
                 close("source teardown");
@@ -201,6 +157,51 @@ public final class WfdSession {
             default:
                 send(m, 501, "Not Implemented");
         }
+    }
+
+    /** M16. */
+    private void keepAlive(RtspMessage m) {
+        send(m, 200, "OK");
+        if (keepAliveSeen || state != WfdState.PLAYING) return;
+        keepAliveSeen = true;
+        step("M16 keep-alive answered");
+    }
+
+    /** M3: the values of the names that we know; the others are left out of the answer ({@link #value}). */
+    private void capabilities(RtspMessage m, List<String> names) {
+        Map<String, String> values = new LinkedHashMap<>();
+        List<String> skipped = new ArrayList<>();
+        for (String n : names) {
+            String v = value(n);
+            if (v != null) values.put(n, v);
+            else skipped.add(n);
+        }
+        RtspMessage r = reply(m, 200, "OK");
+        r.setTextBody("text/parameters", WfdParams.format(values));
+        out.send(r);
+        String what = "M3 answered " + values.size() + " of " + names.size()
+                + (skipped.isEmpty() ? "" : ", not supported: " + String.join(" ", skipped));
+        log(what);
+        step(what);
+    }
+
+    /** M4 (the formats and the address that the source has chosen) and M5 (what to do next). */
+    private void formats(RtspMessage m, Map<String, String> p) {
+        String v = p.get("wfd_video_formats"), a = p.get("wfd_audio_codecs"), url = p.get("wfd_presentation_URL");
+        if (v != null) video = WfdFormats.parseVideo(v);
+        if (a != null) audio = WfdFormats.parseAudio(a);
+        if (url != null) {
+            String first = url.trim().split("\\s+")[0];
+            if (first.startsWith("rtsp://")) presentationUrl = first;
+        }
+        send(m, 200, "OK");
+        if (v != null || a != null) {
+            log("M4 video=" + video + " audio=" + audio + " url=" + presentationUrl());
+            step("M4 video=" + video + " audio=" + audio);
+            listener.onFormats(video, audio);
+        }
+        String trigger = p.get("wfd_trigger_method");
+        if (trigger != null) onTrigger(trigger.trim().toUpperCase(Locale.ROOT));
     }
 
     private void onTrigger(String t) {
