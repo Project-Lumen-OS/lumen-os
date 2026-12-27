@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.display;
 
-import android.content.Context;
 import android.util.Log;
 
 import org.lumen.aipq.PictureHold;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.Hal;
-import org.lumen.projector.R;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -18,7 +16,6 @@ import org.lumen.projector.hal.OutputTimingInfo;
 import org.lumen.projector.panel.PanelRules;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.RefusalReason;
-import org.lumen.projector.panel.RuleNotes;
 import org.lumen.projector.picture.ContrastHold;
 
 /**
@@ -37,32 +34,24 @@ import org.lumen.projector.picture.ContrastHold;
 public final class HidlStereo implements StereoRun.Unit {
     private static final String TAG = "Lumen3D";
 
-    private final Context app;
-
-    public HidlStereo(Context app) {
-        this.app = app;
-    }
-
-    private String name(int note) { return app.getResources().getResourceEntryName(note); }
-
     @Override public String ready(ThreeDMode want) throws Exception {
-        if (want == ThreeDMode.FRAME_PACKING) return name(R.string.panel_3d_not_now);        // no mode of this stock
+        if (want == ThreeDMode.FRAME_PACKING) return "panel_3d_not_now";        // no mode of this stock
         return Hal.readNow((g, g2) -> {
             boolean givesWay = ContrastHold.frameGivesWay(g, g2);
-            int no = refusal(g, g2, givesWay);
-            if (no != 0) return name(no);
-            return givesWay && ContrastHold.frameOff(g, g2) == PictureHold.FAILED ? name(R.string.three_d_native_fps) : null;
+            RefusalReason no = refusal(g, g2, givesWay);
+            if (no == RefusalReason.NONE && givesWay && ContrastHold.frameOff(g, g2) == PictureHold.FAILED) no = RefusalReason.NATIVE_FPS;
+            return no == RefusalReason.NATIVE_FPS ? "three_d_native_fps" : no.text(true);
         });
     }
 
     /**
      * Stock image_3d_info, then the common.json list (S 0x0684-0x06c3, CJ:196), in the order of PanelRules.threeDOn: Ultra
      * 120 (157), original frame rate (IGmpf2 283), game (55 / 666 == 4), top speed, Performance (175 == 15), no video (180:
-     * the hardware video path), HDR (620; stock's 194 isPlayingHDRVideo is not used here), HDMI 120 Hz (662). 0 = allowed. A
+     * the hardware video path), HDR (620; stock's 194 isPlayingHDRVideo is not used here), HDMI 120 Hz (662). A
      * read that fails skips its rule, but nothing is sent without knowing the video, its HDR kind and the picture mode. The
      * original frame rate is not read when {@code givesWay}.
      */
-    private static int refusal(GmpfClient g, Gmpf2Client g2, boolean givesWay) {
+    private static RefusalReason refusal(GmpfClient g, Gmpf2Client g2, boolean givesWay) {
         PanelRules.In in = new PanelRules.In();
         try {
             OutputTimingInfo t = g.getOutputTimingInfo();
@@ -95,12 +84,12 @@ public final class HidlStereo implements StereoRun.Unit {
         RefusalReason w = PanelRules.threeDOn(in);
         if (w == RefusalReason.NONE) {
             if (in.videoPlaying == null || in.hdr620 == null || in.pic666 == null) throw new IllegalStateException("180, 620 or 666 not read");
-            return 0;
+            return w;
         }
         Log.i(TAG, "3D refused (stock rule " + w + "): 157=" + in.ultra120 + " 283=" + in.nativeFps283 + " 647="
                 + in.opt647 + " 55=" + in.game55 + " 666=" + in.pic666 + " 175=" + in.lumens175 + " 180="
                 + in.videoPlaying + " 620=" + in.hdr620 + " 662=" + in.hdmiFpsCenti);
-        return w == RefusalReason.NATIVE_FPS ? R.string.three_d_native_fps : RuleNotes.note(w, true);
+        return w;
     }
 
     @Override public boolean send(ThreeDMode m) throws Exception {

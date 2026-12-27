@@ -14,6 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.source.GmpfTvEvents;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.testkit.AppProcess;
@@ -139,6 +140,17 @@ public final class HidlSessionTest extends GmpfSession {
         run(5_000);
         assertThat(Vendor.calls()).containsExactly("0 298(pid, callback)", "0 306(pid, callback)", "0 391(1) lost", "1000 391(1)",
                 "1000 237(0) lost", "2000 237(0) lost", "2000 395(2)", "2000 237(1)", "2000 307(17)").inOrder();
+    }
+
+    /** Without them no part of the app would hear of a signal, a picture mode or the sound until the next connection. */
+    @Test public void theEventsOfTheVendorAreAskedForUntilItTakesTheCallback() {
+        GmpfTvEvents.install();
+        Vendor.lose("702(pid, callback)", 2);
+        boot();
+        run(10_000);
+        assertThat(order().stream().filter(c -> c.startsWith("702")).toList()).containsExactly("702(pid, callback) lost", "702(pid, callback)");
+        run(60_000);
+        assertThat(order()).isEmpty();
     }
 
     @Test public void aOneShotCallWithABadAnswerIsNotSentAgain() {

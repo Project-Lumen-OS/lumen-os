@@ -53,7 +53,7 @@ public final class HidlRows extends GmpfOwnRows {
 
     private HidlRows(GmpfFeatures menu) {
         super(menu);
-        stereo = new StereoRun(new HidlStereo(app));
+        stereo = new StereoRun(new HidlStereo());
         dolbyModes = menu.has(FeatureId.PICTURE_MODE, DolbyMode.token(DolbyMode.BRIGHT));
     }
 

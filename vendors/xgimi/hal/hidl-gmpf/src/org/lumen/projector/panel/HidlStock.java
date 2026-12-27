@@ -149,10 +149,9 @@ final class HidlStock implements GmpfStock {
 
     /** No change of the light in 3D or while a picture mode holds the light (common.json dlpLumensLevel). */
     private static Note light(Snapshot in) {
-        if (!Lamp3d.blocks(in.format3d, in.to2d) && !Lamp3d.modeLocks(in.lumensMode)) return null;
         switch (PanelRules.brightness(values(in))) {
-            case PanelRules.LAMP_3D:
-            case PanelRules.LAMP_FREE: return Note.titledBy("panel_lamp", "panel_boost_3d");
+            case PanelRules.LAMP_FREE: return null;
+            case PanelRules.LAMP_3D: return Note.titledBy("panel_lamp", "panel_boost_3d");
             case 0: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@rules_custom");
             case 1: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@lumen_m_panel_pm_office");
             default: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@panel_pm_performance");
@@ -173,28 +172,8 @@ final class HidlStock implements GmpfStock {
 
     /** The note under the title of the row, null when the rule allows it. */
     static Note note(RefusalReason why, boolean turnOff3d) {
-        String text = text(why, turnOff3d);
+        String text = why.text(turnOff3d);
         return text == null ? null : Note.titled(text);
-    }
-
-    private static String text(RefusalReason why, boolean turnOff3d) {
-        switch (why) {
-            case GAME: return "blocked_game";
-            case TOP_SPEED: return "rules_not_top_speed";
-            case PERFORMANCE: return "rules_not_performance";
-            case OFFICE: return "rules_not_office";
-            case THREE_D: return turnOff3d ? "panel_boost_3d" : "panel_ultra120_3d";
-            case BOOST: return "rules_not_boost";
-            case NATIVE_FPS: return "rules_not_native_fps";
-            case ULTRA_120: return "rules_not_ultra120";
-            case DOLBY_VISION: return "rules_dv_active";
-            case HDR: return "rules_not_hdr";
-            case NO_VIDEO: return "panel_3d_need_video";
-            case HIGH_FRAME_RATE: return "rules_not_hfr";
-            case CLOSE_HFR: return "rules_close_hfr";
-            case NOT_HDMI: return "panel_game_hdmi_only";
-            default: return null;
-        }
     }
 
     @Override public Confirm question(FeatureId f, String value) {

@@ -38,7 +38,7 @@ public final class HidlStereoTest extends GmpfSession {
     private void plays() {
         boot();
         for (String yes : new String[] {VIDEO, FORMAT, ENABLE, ENABLE_TO_2D}) Vendor.ANSWERS.put(yes, 1);
-        run = new StereoRun(new HidlStereo(app));
+        run = new StereoRun(new HidlStereo());
     }
 
     private List<String> set(ThreeDMode mode) {
