@@ -181,12 +181,21 @@ final class GmView extends View implements Gm3dView.Listener {
         if (ctl.overlays != null) ctl.overlays.drawUnderMenu(c);   // the game layers under the menu, as stock
         if (!ctl.theme.equals(pictureTheme)) startPicture(ctl.theme);
         if (gate.timedOut(now)) toPicture("no first frame in " + Gm3dGate.READY_MS + " ms");
-        if (ctl.shifting) {
-            notes.drawShift(c);
-            if (ctl.toast != null && now < ctl.toastUntil) notes.drawToast(c);
-            c.restore();
-            return;
-        }
+        if (ctl.shifting) notes.drawShift(c);
+        else drawMenu(c, now);
+        boolean toast = ctl.toast != null && now < ctl.toastUntil;
+        if (toast) notes.drawToast(c);
+        c.restore();
+        if (ctl.shifting) return;
+        if (motion.running(now)) postInvalidateOnAnimation();
+        else if (toast) postInvalidateDelayed(ctl.toastUntil - now + 10);
+        if (allmLive()) postInvalidateDelayed(140);
+        // the model draws itself, only the wait for its first frame is checked here
+        if (gate.pending()) postInvalidateDelayed(50);
+        placeModel(k, motion.toEnter(now));
+    }
+
+    private void drawMenu(Canvas c, long now) {
         dock.place();
         drawShade(c);
         float rise = motion.toEnter(now);
@@ -202,14 +211,6 @@ final class GmView extends View implements Gm3dView.Listener {
         if (ctl.popup != null) popup.draw(c, now);
         if (ctl.first && ctl.popup == null) notes.drawHint(c);
         if (ctl.confirmOk != null) notes.drawConfirm(c);
-        if (ctl.toast != null && now < ctl.toastUntil) notes.drawToast(c);
-        c.restore();
-        if (motion.running(now)) postInvalidateOnAnimation();
-        else if (ctl.toast != null && now < ctl.toastUntil) postInvalidateDelayed(ctl.toastUntil - now + 10);
-        if (allmLive()) postInvalidateDelayed(140);
-        // the model draws itself, only the wait for its first frame is checked here
-        if (gate.pending()) postInvalidateDelayed(50);
-        placeModel(k, rise);
     }
 
     /** The model moves with the card (its rise on entry) and darkens under the question's shade. */

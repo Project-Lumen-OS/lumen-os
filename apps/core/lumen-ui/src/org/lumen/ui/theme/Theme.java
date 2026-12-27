@@ -1137,8 +1137,6 @@ public final class Theme {
         @ThemeDimen public static final int PANEL_TV_DIALOG = 32;
         /** Variant of PANEL: TvFocus. */
         @ThemeDimen public static final int PANEL_TV_NOTICE = 48;
-        /** Variant of PANEL: TvFocus. */
-        @ThemeDimen public static final int PANEL_TV_PANEL = 20;
         /** Variant of PANEL: WallColorWindows. */
         @ThemeDimen public static final int PANEL_WALL = 86;
         /** Variant of PANEL: ColorUniformityView. */

@@ -37,7 +37,6 @@ import java.util.List;
  * rear projection). MenuView owns the page stack and the keys; this view only shows them.
  */
 final class AllSettingsView extends ViewGroup {
-    private static final String TAG = "LumenPanel";
 
     private final MenuView panel;
     private final LinearLayout railCard;

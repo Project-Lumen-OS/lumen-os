@@ -6,6 +6,7 @@ import android.content.Context;
 import android.view.KeyEvent;
 import android.view.View;
 
+import org.lumen.menu.Arrow;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
@@ -61,32 +62,33 @@ final class AdjustMode {
      */
     boolean onKey(KeyEvent ev, View focused) {
         int k = ev.getKeyCode();
-        boolean down = ev.getAction() == KeyEvent.ACTION_DOWN;
-        boolean ok = KeySound.isOk(k);
-        if (!active()) {
-            if (!ok || !adjustable.test(focused)) return false;
-            if (down) {
-                if (ev.getRepeatCount() == 0) okDown = ev.getDownTime();
-                return true;
-            }
-            boolean ours = okDown == ev.getDownTime() && !ev.isCanceled();
-            okDown = -1;
-            if (ours) start(focused);
-            return true;
-        }
+        boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, ok = KeySound.isOk(k);
+        if (!active()) return ok && adjustable.test(focused) && enters(ev, down, focused);
         if (ok || k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
             if (!down && !ev.isCanceled()) stop();
             return true;
         }
-        if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
-            if (down) move(k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+        Arrow arrow = Arrow.of(k);
+        if (arrow == Arrow.UP || arrow == Arrow.DOWN) {
+            if (down) move(arrow == Arrow.UP ? -1 : 1);
             return true;
         }
         strip.post(this::sync);                              // LEFT / RIGHT change the row: redraw after it
-        if (walk == null) return false;
-        boolean step = k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT;
-        if (step) row.dispatchKeyEvent(ev);                  // the focus is on the tile: the row gets its step itself
-        return step;
+        if (walk == null || arrow == null) return false;
+        row.dispatchKeyEvent(ev);                            // the focus is on the tile: the row gets its step itself
+        return true;
+    }
+
+    /** OK on a row that can be adjusted: the release of a press that began here opens the strip. */
+    private boolean enters(KeyEvent ev, boolean down, View focused) {
+        if (down) {
+            if (ev.getRepeatCount() == 0) okDown = ev.getDownTime();
+            return true;
+        }
+        boolean ours = okDown == ev.getDownTime() && !ev.isCanceled();
+        okDown = -1;
+        if (ours) start(focused);
+        return true;
     }
 
     /**
