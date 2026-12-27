@@ -105,7 +105,7 @@ for = "all"
 from = "keys-child-lock-1227.md"
 en = "A button of the remote that opens an app asks for the password of the child lock too."
 ru = "Кнопка пульта, которая открывает приложение, тоже спрашивает пароль детского режима."
-short = ["Buttons of the remote ask for the password of the child lock.", "Кнопки пульта спрашивают пароль детского режима."]
+short = ["Remote buttons ask for the child lock password.", "Кнопки пульта спрашивают детский пароль."]
 
 [[note]]
 id = "inputs-steady"
