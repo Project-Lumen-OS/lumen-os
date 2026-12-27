@@ -279,7 +279,7 @@ public final class HidlSessionTest extends GmpfSession {
         prop("init.svc.gmpf_main", "running");
         prop("init.svc.gmpfHw", "running");
         assertThat(diagnostics()).isEqualTo("ro.lumen.version: 1.0\nvendor.xgimi.ledOn: true\ngmpf_main: running\ngmpfHw: running\n"
-                + "HAL: connected\nIGmpf2: not connected (lazy)\nTable of calls: /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD\nHandshake: done\nsystemUIState / bootAnimState: 1 / 2\n"
+                + "HAL: connected\nTable of calls: /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD\nIGmpf2: not connected (lazy)\nHandshake: done\nsystemUIState / bootAnimState: 1 / 2\n"
                 + "Focus motor: idle\nRecent focus events: none");
     }
 

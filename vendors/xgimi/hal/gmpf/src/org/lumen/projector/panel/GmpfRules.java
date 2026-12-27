@@ -210,7 +210,7 @@ public final class GmpfRules {
         MenuState read = r.b.build();
         for (FeatureId f : ROWS) {
             boolean own = f == FeatureId.PICTURE_GAMMA_INDEX ? MANUAL.equals(curve) : f != FeatureId.PICTURE_KEEP_CONTRAST || p.holds;
-            shown(r, f, open && own && fits(stock, f, in), read.has(f), ok);
+            shown(r, f, (open || read.has(f)) && own && fits(stock, f, in), read.has(f), ok);
         }
     }
 

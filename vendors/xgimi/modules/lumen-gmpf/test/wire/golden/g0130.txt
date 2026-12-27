@@ -3754,9 +3754,9 @@ C resetPicture(PictureReset)(COLOR_CORRECTION) s2
   TX xgimi.hardware.gmpf.IGmTvManager 164 f0 0 0 851968
   = true
 C resetPicture(PictureReset)(null) s0
-  ! NullPointerException: Cannot read field "a" because "r" is null
+  ! IllegalArgumentException: picture reset null
 C resetPicture(PictureReset)(null) s2
-  ! NullPointerException: Cannot read field "a" because "r" is null
+  ! IllegalArgumentException: picture reset null
 C resetRealtimeAkTemporary()() s0
   TX xgimi.hardware.gmpf.IMotionDetectionManager 15 f0 0 0
   = true
@@ -4512,9 +4512,9 @@ C setAspectRatio(AspectRatio)(R32_9) s2
   TX xgimi.hardware.gmpf.IGmTvManager 35 f0 6
   = true
 C setAspectRatio(AspectRatio)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "a" is null
+  ! IllegalArgumentException: aspect ratio null
 C setAspectRatio(AspectRatio)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "a" is null
+  ! IllegalArgumentException: aspect ratio null
 C setAudioOutput(AudioPath)(SPEAKER) s0
   TX xgimi.hardware.gmpf.IGmAudioManager 2 f0 0
   = null
@@ -16121,9 +16121,9 @@ C resetPicture(PictureReset)(COLOR_CORRECTION) s2
   TX xgimi.hardware.gmpf.IGmTvManager 164 f0 0 0 851968
   = true
 C resetPicture(PictureReset)(null) s0
-  ! NullPointerException: Cannot read field "a" because "r" is null
+  ! IllegalArgumentException: picture reset null
 C resetPicture(PictureReset)(null) s2
-  ! NullPointerException: Cannot read field "a" because "r" is null
+  ! IllegalArgumentException: picture reset null
 C resetRealtimeAkTemporary()() s0
   TX xgimi.hardware.gmpf.IMotionDetectionManager 15 f0 0 0
   = true
@@ -16883,9 +16883,9 @@ C setAspectRatio(AspectRatio)(R32_9) s2
   TX xgimi.hardware.gmpf.IGmTvManager 35 f0 6
   = true
 C setAspectRatio(AspectRatio)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "a" is null
+  ! IllegalArgumentException: aspect ratio null
 C setAspectRatio(AspectRatio)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "a" is null
+  ! IllegalArgumentException: aspect ratio null
 C setAudioOutput(AudioPath)(SPEAKER) s0
   TX xgimi.hardware.gmpf.IGmAudioManager 2 f0 0
   = null
@@ -28372,9 +28372,9 @@ C resetPicture(PictureReset)(COLOR_CORRECTION) s2
   TX xgimi.hardware.gmpf.IGmTvManager 164 f0 0 0 851968
   = true
 C resetPicture(PictureReset)(null) s0
-  ! NullPointerException: Cannot read field "a" because "r" is null
+  ! IllegalArgumentException: picture reset null
 C resetPicture(PictureReset)(null) s2
-  ! NullPointerException: Cannot read field "a" because "r" is null
+  ! IllegalArgumentException: picture reset null
 C resetRealtimeAkTemporary()() s0
   TX xgimi.hardware.gmpf.IMotionDetectionManager 15 f0 0 0
   = true
@@ -29126,9 +29126,9 @@ C setAspectRatio(AspectRatio)(R32_9) s2
   TX xgimi.hardware.gmpf.IGmTvManager 35 f0 6
   = true
 C setAspectRatio(AspectRatio)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "a" is null
+  ! IllegalArgumentException: aspect ratio null
 C setAspectRatio(AspectRatio)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "a" is null
+  ! IllegalArgumentException: aspect ratio null
 C setAudioOutput(AudioPath)(SPEAKER) s0
   TX xgimi.hardware.gmpf.IGmAudioManager 2 f0 0
   = null

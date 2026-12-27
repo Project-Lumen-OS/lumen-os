@@ -3342,6 +3342,670 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 180 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
+C lensPosition()() s0
+  ! RemoteException: getCurNimbleOpticalStatus: not on the Z9X, nothing sent
+C lensPosition()() s1
+  ! RemoteException: getCurNimbleOpticalStatus: not on the Z9X, nothing sent
+C lensPosition()() s2
+  ! RemoteException: getCurNimbleOpticalStatus: not on the Z9X, nothing sent
+C lensPosition()() s3
+  ! RemoteException: getCurNimbleOpticalStatus: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(-1,NativeUIWatch) s0
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,NativeUIWatch) s2
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,bad name) s0
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,bad name) s2
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(0,NativeUIWatch) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,NativeUIWatch) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,bad name) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,bad name) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(1,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(1,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(1,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(1,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(1,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 1
+C lensPositionCreate(int,String)(1,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 1
+C lensPositionCreate(int,String)(2,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(2,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(2,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(2,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(2,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 2
+C lensPositionCreate(int,String)(2,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 2
+C lensPositionCreate(int,String)(3,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(3,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(3,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(3,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(3,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 3
+C lensPositionCreate(int,String)(3,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 3
+C lensPositionCreate(int,String)(5,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(5,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(5,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(5,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(5,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 5
+C lensPositionCreate(int,String)(5,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 5
+C lensPositionCreate(int,String)(6,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(6,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(6,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(6,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(6,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 6
+C lensPositionCreate(int,String)(6,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 6
+C lensPositionCreate(int,String)(10,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(10,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(10,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(10,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(10,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 10
+C lensPositionCreate(int,String)(10,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 10
+C lensPositionCreate(int,String)(12,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(12,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(12,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(12,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(12,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 12
+C lensPositionCreate(int,String)(12,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 12
+C lensPositionCreate(int,String)(13,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(13,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(13,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(13,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(13,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 13
+C lensPositionCreate(int,String)(13,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 13
+C lensPositionCreate(int,String)(17,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(17,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(17,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(17,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(17,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 17
+C lensPositionCreate(int,String)(17,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 17
+C lensPositionCreate(int,String)(44,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(44,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(44,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(44,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(44,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 44
+C lensPositionCreate(int,String)(44,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 44
+C lensPositionCreate(int,String)(50,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(50,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(50,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(50,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(50,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 50
+C lensPositionCreate(int,String)(50,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 50
+C lensPositionCreate(int,String)(100,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(100,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(100,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(100,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(100,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 100
+C lensPositionCreate(int,String)(100,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 100
+C lensPositionCreate(int,String)(101,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(101,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(101,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(101,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(101,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 101
+C lensPositionCreate(int,String)(101,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 101
+C lensPositionCreate(int,String)(106,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(106,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(106,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(106,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(106,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 106
+C lensPositionCreate(int,String)(106,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 106
+C lensPositionCreate(int,String)(160,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(160,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(160,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(160,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(160,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 160
+C lensPositionCreate(int,String)(160,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 160
+C lensPositionCreate(int,String)(192,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(192,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(192,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(192,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(192,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 192
+C lensPositionCreate(int,String)(192,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 192
+C lensPositionCreate(int,String)(500,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(500,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(500,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(500,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(500,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 500
+C lensPositionCreate(int,String)(500,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 500
+C lensPositionCreate(int,String)(20000,NativeUIWatch) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,NativeUIWatch) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,bad name) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,bad name) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionDelete(int)(-1) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(-1) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(0) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(0) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(1) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(1) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(2) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(2) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(3) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(3) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(5) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(5) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(6) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(6) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(10) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(10) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(12) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(12) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(13) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(13) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(17) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(17) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(44) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(44) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(50) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(50) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(100) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(100) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(101) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(101) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(106) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(106) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(160) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(160) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(192) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(192) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(500) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(500) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(20000) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(20000) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(-1) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(-1) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(0) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(0) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(1) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(1) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(2) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(2) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(3) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(3) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(5) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(5) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(6) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(6) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(10) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(10) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(12) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(12) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(13) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(13) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(17) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(17) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(44) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(44) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(50) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(50) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(100) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(100) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(101) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(101) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(106) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(106) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(160) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(160) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(192) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(192) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(500) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(500) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(20000) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(20000) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(-1,NativeUIWatch) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,NativeUIWatch) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,bad name) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,bad name) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(0,NativeUIWatch) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,NativeUIWatch) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,bad name) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,bad name) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(1,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(1,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(1,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(1,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(1,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 1
+C lensPositionUpdate(int,String)(1,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 1
+C lensPositionUpdate(int,String)(2,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(2,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(2,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(2,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(2,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 2
+C lensPositionUpdate(int,String)(2,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 2
+C lensPositionUpdate(int,String)(3,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(3,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(3,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(3,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(3,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 3
+C lensPositionUpdate(int,String)(3,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 3
+C lensPositionUpdate(int,String)(5,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(5,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(5,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(5,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(5,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 5
+C lensPositionUpdate(int,String)(5,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 5
+C lensPositionUpdate(int,String)(6,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(6,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(6,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(6,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(6,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 6
+C lensPositionUpdate(int,String)(6,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 6
+C lensPositionUpdate(int,String)(10,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(10,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(10,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(10,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(10,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 10
+C lensPositionUpdate(int,String)(10,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 10
+C lensPositionUpdate(int,String)(12,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(12,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(12,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(12,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(12,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 12
+C lensPositionUpdate(int,String)(12,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 12
+C lensPositionUpdate(int,String)(13,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(13,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(13,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(13,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(13,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 13
+C lensPositionUpdate(int,String)(13,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 13
+C lensPositionUpdate(int,String)(17,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(17,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(17,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(17,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(17,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 17
+C lensPositionUpdate(int,String)(17,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 17
+C lensPositionUpdate(int,String)(44,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(44,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(44,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(44,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(44,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 44
+C lensPositionUpdate(int,String)(44,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 44
+C lensPositionUpdate(int,String)(50,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(50,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(50,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(50,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(50,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 50
+C lensPositionUpdate(int,String)(50,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 50
+C lensPositionUpdate(int,String)(100,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(100,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(100,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(100,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(100,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 100
+C lensPositionUpdate(int,String)(100,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 100
+C lensPositionUpdate(int,String)(101,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(101,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(101,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(101,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(101,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 101
+C lensPositionUpdate(int,String)(101,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 101
+C lensPositionUpdate(int,String)(106,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(106,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(106,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(106,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(106,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 106
+C lensPositionUpdate(int,String)(106,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 106
+C lensPositionUpdate(int,String)(160,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(160,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(160,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(160,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(160,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 160
+C lensPositionUpdate(int,String)(160,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 160
+C lensPositionUpdate(int,String)(192,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(192,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(192,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(192,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(192,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 192
+C lensPositionUpdate(int,String)(192,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 192
+C lensPositionUpdate(int,String)(500,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(500,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(500,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(500,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(500,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 500
+C lensPositionUpdate(int,String)(500,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 500
+C lensPositionUpdate(int,String)(20000,NativeUIWatch) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,NativeUIWatch) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,bad name) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,bad name) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositions()() s0
+  ! RemoteException: getNimbleOpticalPosList: not on the Z9X, nothing sent
+C lensPositions()() s1
+  ! RemoteException: getNimbleOpticalPosList: not on the Z9X, nothing sent
+C lensPositions()() s2
+  ! RemoteException: getNimbleOpticalPosList: not on the Z9X, nothing sent
+C lensPositions()() s3
+  ! RemoteException: getNimbleOpticalPosList: not on the Z9X, nothing sent
+C library()() s0
+  = /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD
+C library()() s1
+  = /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD
+C library()() s2
+  = /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD
+C library()() s3
+  = /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD
 C lightUsageInfo()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = 1
@@ -3528,6 +4192,18 @@ C resetPicture(PictureReset)(ALL) s0
 C resetPicture(PictureReset)(ALL) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 278 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:-8 i32:0
   = true
+C resetPicture(PictureReset)(WB_2_POINT) s0
+  ! IllegalArgumentException: picture reset WB_2_POINT
+C resetPicture(PictureReset)(WB_2_POINT) s2
+  ! IllegalArgumentException: picture reset WB_2_POINT
+C resetPicture(PictureReset)(WB_11_POINT) s0
+  ! IllegalArgumentException: picture reset WB_11_POINT
+C resetPicture(PictureReset)(WB_11_POINT) s2
+  ! IllegalArgumentException: picture reset WB_11_POINT
+C resetPicture(PictureReset)(COLOR_CORRECTION) s0
+  ! IllegalArgumentException: picture reset COLOR_CORRECTION
+C resetPicture(PictureReset)(COLOR_CORRECTION) s2
+  ! IllegalArgumentException: picture reset COLOR_CORRECTION
 C resetPicture(PictureReset)(null) s0
   ! NullPointerException: Cannot read field "a" because "r" is null
 C resetPicture(PictureReset)(null) s2
@@ -4814,6 +5490,14 @@ C setAspectRatio(AspectRatio)(ORIGINAL) s0
 C setAspectRatio(AspectRatio)(ORIGINAL) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 665 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4
   = true
+C setAspectRatio(AspectRatio)(R21_9) s0
+  ! IllegalArgumentException: aspect ratio R21_9
+C setAspectRatio(AspectRatio)(R21_9) s2
+  ! IllegalArgumentException: aspect ratio R21_9
+C setAspectRatio(AspectRatio)(R32_9) s0
+  ! IllegalArgumentException: aspect ratio R32_9
+C setAspectRatio(AspectRatio)(R32_9) s2
+  ! IllegalArgumentException: aspect ratio R32_9
 C setAspectRatio(AspectRatio)(null) s0
   ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAspectRatio(AspectRatio)(null) s2
@@ -15685,6 +16369,670 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 180 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
+C lensPosition()() s0
+  ! RemoteException: getCurNimbleOpticalStatus: not on the Z9X, nothing sent
+C lensPosition()() s1
+  ! RemoteException: getCurNimbleOpticalStatus: not on the Z9X, nothing sent
+C lensPosition()() s2
+  ! RemoteException: getCurNimbleOpticalStatus: not on the Z9X, nothing sent
+C lensPosition()() s3
+  ! RemoteException: getCurNimbleOpticalStatus: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(-1,NativeUIWatch) s0
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,NativeUIWatch) s2
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,bad name) s0
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,bad name) s2
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(-1,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos -1
+C lensPositionCreate(int,String)(0,NativeUIWatch) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,NativeUIWatch) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,bad name) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,bad name) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(0,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 0
+C lensPositionCreate(int,String)(1,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(1,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(1,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(1,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(1,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 1
+C lensPositionCreate(int,String)(1,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 1
+C lensPositionCreate(int,String)(2,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(2,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(2,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(2,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(2,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 2
+C lensPositionCreate(int,String)(2,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 2
+C lensPositionCreate(int,String)(3,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(3,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(3,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(3,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(3,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 3
+C lensPositionCreate(int,String)(3,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 3
+C lensPositionCreate(int,String)(5,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(5,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(5,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(5,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(5,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 5
+C lensPositionCreate(int,String)(5,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 5
+C lensPositionCreate(int,String)(6,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(6,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(6,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(6,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(6,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 6
+C lensPositionCreate(int,String)(6,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 6
+C lensPositionCreate(int,String)(10,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(10,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(10,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(10,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(10,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 10
+C lensPositionCreate(int,String)(10,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 10
+C lensPositionCreate(int,String)(12,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(12,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(12,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(12,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(12,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 12
+C lensPositionCreate(int,String)(12,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 12
+C lensPositionCreate(int,String)(13,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(13,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(13,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(13,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(13,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 13
+C lensPositionCreate(int,String)(13,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 13
+C lensPositionCreate(int,String)(17,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(17,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(17,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(17,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(17,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 17
+C lensPositionCreate(int,String)(17,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 17
+C lensPositionCreate(int,String)(44,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(44,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(44,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(44,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(44,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 44
+C lensPositionCreate(int,String)(44,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 44
+C lensPositionCreate(int,String)(50,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(50,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(50,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(50,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(50,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 50
+C lensPositionCreate(int,String)(50,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 50
+C lensPositionCreate(int,String)(100,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(100,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(100,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(100,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(100,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 100
+C lensPositionCreate(int,String)(100,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 100
+C lensPositionCreate(int,String)(101,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(101,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(101,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(101,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(101,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 101
+C lensPositionCreate(int,String)(101,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 101
+C lensPositionCreate(int,String)(106,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(106,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(106,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(106,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(106,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 106
+C lensPositionCreate(int,String)(106,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 106
+C lensPositionCreate(int,String)(160,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(160,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(160,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(160,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(160,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 160
+C lensPositionCreate(int,String)(160,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 160
+C lensPositionCreate(int,String)(192,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(192,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(192,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(192,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(192,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 192
+C lensPositionCreate(int,String)(192,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 192
+C lensPositionCreate(int,String)(500,NativeUIWatch) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(500,NativeUIWatch) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(500,bad name) s0
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(500,bad name) s2
+  ! RemoteException: createNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionCreate(int,String)(500,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 500
+C lensPositionCreate(int,String)(500,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 500
+C lensPositionCreate(int,String)(20000,NativeUIWatch) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,NativeUIWatch) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,bad name) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,bad name) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,null) s0
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionCreate(int,String)(20000,null) s2
+  ! IllegalArgumentException: createNimbleOpticalPos 20000
+C lensPositionDelete(int)(-1) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(-1) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(0) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(0) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(1) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(1) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(2) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(2) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(3) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(3) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(5) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(5) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(6) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(6) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(10) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(10) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(12) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(12) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(13) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(13) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(17) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(17) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(44) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(44) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(50) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(50) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(100) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(100) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(101) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(101) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(106) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(106) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(160) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(160) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(192) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(192) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(500) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(500) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(20000) s0
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionDelete(int)(20000) s2
+  ! RemoteException: deleteNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(-1) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(-1) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(0) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(0) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(1) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(1) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(2) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(2) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(3) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(3) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(5) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(5) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(6) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(6) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(10) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(10) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(12) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(12) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(13) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(13) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(17) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(17) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(44) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(44) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(50) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(50) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(100) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(100) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(101) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(101) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(106) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(106) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(160) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(160) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(192) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(192) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(500) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(500) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(20000) s0
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionGo(int)(20000) s2
+  ! RemoteException: executeNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(-1,NativeUIWatch) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,NativeUIWatch) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,bad name) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,bad name) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(-1,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos -1
+C lensPositionUpdate(int,String)(0,NativeUIWatch) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,NativeUIWatch) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,bad name) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,bad name) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(0,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 0
+C lensPositionUpdate(int,String)(1,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(1,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(1,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(1,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(1,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 1
+C lensPositionUpdate(int,String)(1,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 1
+C lensPositionUpdate(int,String)(2,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(2,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(2,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(2,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(2,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 2
+C lensPositionUpdate(int,String)(2,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 2
+C lensPositionUpdate(int,String)(3,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(3,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(3,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(3,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(3,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 3
+C lensPositionUpdate(int,String)(3,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 3
+C lensPositionUpdate(int,String)(5,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(5,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(5,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(5,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(5,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 5
+C lensPositionUpdate(int,String)(5,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 5
+C lensPositionUpdate(int,String)(6,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(6,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(6,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(6,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(6,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 6
+C lensPositionUpdate(int,String)(6,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 6
+C lensPositionUpdate(int,String)(10,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(10,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(10,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(10,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(10,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 10
+C lensPositionUpdate(int,String)(10,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 10
+C lensPositionUpdate(int,String)(12,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(12,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(12,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(12,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(12,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 12
+C lensPositionUpdate(int,String)(12,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 12
+C lensPositionUpdate(int,String)(13,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(13,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(13,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(13,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(13,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 13
+C lensPositionUpdate(int,String)(13,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 13
+C lensPositionUpdate(int,String)(17,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(17,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(17,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(17,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(17,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 17
+C lensPositionUpdate(int,String)(17,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 17
+C lensPositionUpdate(int,String)(44,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(44,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(44,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(44,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(44,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 44
+C lensPositionUpdate(int,String)(44,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 44
+C lensPositionUpdate(int,String)(50,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(50,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(50,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(50,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(50,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 50
+C lensPositionUpdate(int,String)(50,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 50
+C lensPositionUpdate(int,String)(100,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(100,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(100,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(100,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(100,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 100
+C lensPositionUpdate(int,String)(100,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 100
+C lensPositionUpdate(int,String)(101,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(101,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(101,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(101,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(101,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 101
+C lensPositionUpdate(int,String)(101,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 101
+C lensPositionUpdate(int,String)(106,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(106,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(106,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(106,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(106,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 106
+C lensPositionUpdate(int,String)(106,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 106
+C lensPositionUpdate(int,String)(160,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(160,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(160,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(160,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(160,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 160
+C lensPositionUpdate(int,String)(160,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 160
+C lensPositionUpdate(int,String)(192,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(192,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(192,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(192,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(192,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 192
+C lensPositionUpdate(int,String)(192,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 192
+C lensPositionUpdate(int,String)(500,NativeUIWatch) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(500,NativeUIWatch) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(500,bad name) s0
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(500,bad name) s2
+  ! RemoteException: updateNimbleOpticalPos: not on the Z9X, nothing sent
+C lensPositionUpdate(int,String)(500,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 500
+C lensPositionUpdate(int,String)(500,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 500
+C lensPositionUpdate(int,String)(20000,NativeUIWatch) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,NativeUIWatch) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,bad name) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,bad name) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,null) s0
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositionUpdate(int,String)(20000,null) s2
+  ! IllegalArgumentException: updateNimbleOpticalPos 20000
+C lensPositions()() s0
+  ! RemoteException: getNimbleOpticalPosList: not on the Z9X, nothing sent
+C lensPositions()() s1
+  ! RemoteException: getNimbleOpticalPosList: not on the Z9X, nothing sent
+C lensPositions()() s2
+  ! RemoteException: getNimbleOpticalPosList: not on the Z9X, nothing sent
+C lensPositions()() s3
+  ! RemoteException: getNimbleOpticalPosList: not on the Z9X, nothing sent
+C library()() s0
+  = /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD
+C library()() s1
+  = /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD
+C library()() s2
+  = /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD
+C library()() s3
+  = /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD
 C lightUsageInfo()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = 1
@@ -15871,6 +17219,18 @@ C resetPicture(PictureReset)(ALL) s0
 C resetPicture(PictureReset)(ALL) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 278 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:-8 i32:0
   = true
+C resetPicture(PictureReset)(WB_2_POINT) s0
+  ! IllegalArgumentException: picture reset WB_2_POINT
+C resetPicture(PictureReset)(WB_2_POINT) s2
+  ! IllegalArgumentException: picture reset WB_2_POINT
+C resetPicture(PictureReset)(WB_11_POINT) s0
+  ! IllegalArgumentException: picture reset WB_11_POINT
+C resetPicture(PictureReset)(WB_11_POINT) s2
+  ! IllegalArgumentException: picture reset WB_11_POINT
+C resetPicture(PictureReset)(COLOR_CORRECTION) s0
+  ! IllegalArgumentException: picture reset COLOR_CORRECTION
+C resetPicture(PictureReset)(COLOR_CORRECTION) s2
+  ! IllegalArgumentException: picture reset COLOR_CORRECTION
 C resetPicture(PictureReset)(null) s0
   ! NullPointerException: Cannot read field "a" because "r" is null
 C resetPicture(PictureReset)(null) s2
@@ -17161,6 +18521,14 @@ C setAspectRatio(AspectRatio)(ORIGINAL) s0
 C setAspectRatio(AspectRatio)(ORIGINAL) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 665 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4
   = true
+C setAspectRatio(AspectRatio)(R21_9) s0
+  ! IllegalArgumentException: aspect ratio R21_9
+C setAspectRatio(AspectRatio)(R21_9) s2
+  ! IllegalArgumentException: aspect ratio R21_9
+C setAspectRatio(AspectRatio)(R32_9) s0
+  ! IllegalArgumentException: aspect ratio R32_9
+C setAspectRatio(AspectRatio)(R32_9) s2
+  ! IllegalArgumentException: aspect ratio R32_9
 C setAspectRatio(AspectRatio)(null) s0
   ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAspectRatio(AspectRatio)(null) s2

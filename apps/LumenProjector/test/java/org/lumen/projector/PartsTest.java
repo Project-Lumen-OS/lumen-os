@@ -30,7 +30,7 @@ public final class PartsTest {
     /** The adapters with optional parts, and what each calls one. */
     private static final Map<String, String> ADAPTERS = Map.of("mt9681-aidl", "Mt9681Part", "gmpf", "GmpfPart");
 
-    /** The class of each part in the table of the features: the one *Part.java among its files. */
+    /** The class of each part of the adapter: the one *Part.java among its files. */
     private static Map<String, String> classes(String name) throws IOException {
         Path adapter = TREE.resolve("vendors/xgimi/hal/" + name);
         List<String> parts;
@@ -45,6 +45,10 @@ public final class PartsTest {
                 if (Arrays.stream(words).skip(1).noneMatch(w -> file.matches(w.replace(".", "\\.").replace("*", ".*")))) continue;
                 assertWithMessage(words[0]).that(of.put(words[0], file.replaceAll(".*/|\\.java", ""))).isNull();
             }
+        }
+        Path own = adapter.resolveSibling(name + "-parts");                  // a part with a folder of its own
+        if (Files.isDirectory(own)) try (Stream<Path> files = Files.walk(own)) {
+            files.filter(f -> f.toString().endsWith("Part.java")).forEach(f -> of.put(own.relativize(f).getName(0).toString(), f.getFileName().toString().replace(".java", "")));
         }
         return of;
     }

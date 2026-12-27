@@ -105,6 +105,7 @@ public final class HidlLensMemoryTest extends MenuSession {
             meanwhile.add(hal.focus().requestAutofocus());
             meanwhile.add(hal.focus().requestKeystone(false));
             hal.motor().start(1);
+            hal.motor().stopAndWait(1_000);                       // the thread of the motor has had its turn, still during the move
         });
         assertThat(asked(() -> menu.lensRecall(1)).kind).isEqualTo(ResultKind.DONE);
         assertThat(meanwhile).containsExactly(HalController.REQ_BUSY, HalController.REQ_BUSY);

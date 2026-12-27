@@ -4,6 +4,7 @@
 | --- | --- |
 | `gmpf-base` | every projector with the gmpf interface: Z9X, RS 20, T10, Z9X HB, Play 6. The eye protection, the focus motor, the setup, the vendor side of the equalizer, all over the clients of `../modules/lumen-gmpf` |
 | `gmpf` | Z9X, RS 20, T10 and Z9X HB: one menu, one session with the vendor, one standby |
+| `gmpf-parts` | what single models of `gmpf` have over one of the shared parts of the app: the stored lens positions |
 | `hidl` | the HIDL transport of the Z9X, the RS 20, the T10 and the Play 6, and what their clients send alike |
 | `hidl-gmpf` | Z9X, RS 20 and T10: clients, codes, what only their stock has |
 | `aidl-gmpf` | Z9X HB: the same over AIDL |
@@ -11,8 +12,8 @@
 | `mt9681-aidl` | every projector with the MT9681 chip: X50, TITAN, RS30, MIRA, AURA, Dangbei S9 ([README](mt9681-aidl/README.md)). It takes nothing of gmpf |
 
 What only some models of `gmpf` have, such as the rotation of the picture, is a feature of `gmpf.features` and a `GmpfPart`. The model or its family takes it in `app/LumenProjector.parts` and names it in the class
-`Parts` beside that file; the shared code asks `Parts.ALL`. A menu with the row and an app without the part, or the other way round, is refused. A part whose
-screen other adapters share, such as the stored lens positions, has it in `apps/LumenProjector/parts`, and the feature of the same name here is its adapter.
+`Parts` beside that file; the shared code asks `Parts.ALL`. A menu with the row and an app without the part, or the other way round, is refused. A part that
+needs one of `apps/LumenProjector/parts`, such as the stored lens positions, is a folder in `gmpf-parts`, which the recipe takes with the same word `feature`.
 
 ## A new call to the vendor
 

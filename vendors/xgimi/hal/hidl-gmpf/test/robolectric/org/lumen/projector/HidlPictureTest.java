@@ -16,6 +16,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.Model;
 import org.lumen.menu.ProjectorFeatures.Result;
@@ -444,7 +445,7 @@ public final class HidlPictureTest extends GmpfSession {
         assertThat(set(TUNING, "41")).isEqualTo(ResultKind.FAILED);
         assertThat(sent("g2 15")).isEmpty();
         Vendor.OTHERS.put("g2 16", 0.5);
-        assertThat(now().hidden(TUNING)).isTrue();
+        assertWithMessage("a number that the slider does not have").that(now().known(TUNING)).isEqualTo(Known.FAILED);
     }
 
     /** The vendor has a level of its own for each picture. With the option on the user's comes along, not only that it is on. */

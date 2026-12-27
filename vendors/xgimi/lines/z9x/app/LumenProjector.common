@@ -10,6 +10,7 @@ file      vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java src/org
 base      vendors/xgimi/hal/gmpf
 base      vendors/xgimi/hal/hidl
 base      vendors/xgimi/hal/hidl-gmpf
+parts     vendors/xgimi/hal/gmpf-parts
 file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
 feature   icon
 feature   autofocus-card auto-keystone video-format game-items quick-3d earc hdmi-core-caps deep-sleep update-state

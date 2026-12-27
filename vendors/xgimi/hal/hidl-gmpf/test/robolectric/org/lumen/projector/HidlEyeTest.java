@@ -39,5 +39,8 @@ public final class HidlEyeTest extends EyeEvenings {
         Vendor.up = true;
         run(2_000);
         assertThat(order()).contains("115(NativeUIWatch, 1, 3000)");
+        event(601, "");
+        run(500);
+        assertThat(order()).contains("115(NativeUIWatch, 0, 3000)");
     }
 }
