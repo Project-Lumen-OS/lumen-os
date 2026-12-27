@@ -26,6 +26,7 @@ import org.lumen.home.FilesLink;
 import org.lumen.home.Launch;
 import org.lumen.home.Prefs;
 import org.lumen.home.R;
+import org.lumen.home.data.AppSource;
 import org.lumen.home.data.Card;
 import org.lumen.home.img.ArtUrl;
 import org.lumen.home.img.ImageLoader;
@@ -474,14 +475,14 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
 
     private void openKeyboardApp() {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + KEYBOARD_APP))
-                .setPackage("com.android.vending").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                .setPackage(AppSource.PKG_PLAY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (getPackageManager().resolveActivity(i, 0) == null) {
             String hint = getString(R.string.kb_no_store);
             showStatus(hint);
-            Launch.start(this, FilesLink.apps(), "files apps (keyboard)");
+            Launch.app(this, FilesLink.PKG, FilesLink.apps(), "files apps (keyboard)");
             return;
         }
-        Launch.start(this, i, "keyboard app");
+        Launch.app(this, AppSource.PKG_PLAY, i, "keyboard app");
     }
 
     // ------------------------------------------------------------------ voice

@@ -24,10 +24,13 @@ import java.util.Random;
  * password OK opens the forgotten password question (stock 找回密码 / 答题解锁), whose right answer sets a new one.
  */
 public final class PinActivity extends Activity {
-    static final String EXTRA_MODE = "mode", EXTRA_THEN = "then";
+    static final String EXTRA_MODE = "mode", EXTRA_THEN = "then", EXTRA_KEY = "key";
     static final int VERIFY = 0, SET = 1, CHANGE = 2, BOOT = 3;
     /** Stock MAX_ERROR_COUNT: after three wrong tries the screen points at the question. */
     static final int MAX_ERRORS = 3;
+
+    /** The screen that waits for the parent now. */
+    private static volatile PinActivity up;
 
     private int mode, stage, errors;
     private String keys = "", first;
@@ -36,12 +39,23 @@ public final class PinActivity extends Activity {
     private Quiz quiz;
     private final Random random = new Random();
 
-    static void verifyThen(Context c, Intent then) {
-        c.startActivity(new Intent(c, PinActivity.class).putExtra(EXTRA_MODE, VERIFY).putExtra(EXTRA_THEN, then)
+    /**
+     * The password on the way to {@code key}: the right one opens {@code then}. A source that calls again and again finds the screen that is up, and
+     * whatever comes to the one of the power on waits behind that one password. Any thread.
+     */
+    static void ask(Context c, int mode, String key, Intent then) {
+        PinActivity p = up;
+        if (p != null && !p.isFinishing() && p.mode == mode && (mode == BOOT || key.equals(p.getIntent().getStringExtra(EXTRA_KEY)))) {
+            p.runOnUiThread(() -> p.getIntent().putExtra(EXTRA_KEY, key).putExtra(EXTRA_THEN, then));
+            return;
+        }
+        c.startActivity(new Intent(c, PinActivity.class).putExtra(EXTRA_MODE, mode).putExtra(EXTRA_KEY, key).putExtra(EXTRA_THEN, then)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     static void boot(Activity a) {
+        PinActivity p = up;
+        if (p != null && !p.isFinishing() && p.mode == BOOT) return;             // a source asked before Home was in front
         a.startActivity(new Intent(a, PinActivity.class).putExtra(EXTRA_MODE, BOOT));
     }
 
@@ -67,6 +81,19 @@ public final class PinActivity extends Activity {
         root.addView(hint, new LinearLayout.LayoutParams(-2, -2));
         setContentView(root);
         show();
+    }
+
+    /** One screen waits at a time: the newer question ends the older one, which would else come back from under the app that was opened. */
+    @Override protected void onStart() {
+        super.onStart();
+        PinActivity before = up;
+        up = this;
+        if (before != null && before != this && before.mode == VERIFY) before.finish();
+    }
+
+    @Override protected void onStop() {
+        if (up == this) up = null;
+        super.onStop();
     }
 
     private void show() {
@@ -160,6 +187,8 @@ public final class PinActivity extends Activity {
 
     private void done(ParentalState s) {
         if (mode == BOOT) Parental.bootUnlocked(this);
+        String key = getIntent().getStringExtra(EXTRA_KEY);
+        if (key != null) Parental.unlocked(this, key);
         Intent then = getIntent().getParcelableExtra(EXTRA_THEN);
         setResult(RESULT_OK);
         finish();

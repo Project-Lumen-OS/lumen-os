@@ -14,6 +14,8 @@ import org.lumen.home.data.Card;
 import org.lumen.home.data.InputSource;
 import org.lumen.home.data.IntentGuard;
 import org.lumen.home.proj.ProjectorBridge;
+import org.lumen.parental.Parental;
+import org.lumen.parental.ParentalRules;
 import org.lumen.ui.TvFocus;
 
 /** Opens what a card stands for. Untrusted program intents always go through IntentGuard. */
@@ -42,8 +44,7 @@ public final class Launch {
                 case Card.INPUT: {
                     Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(k.intent)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     if (InputSource.TVINPUT_PKG.equals(k.pkg)) i.setPackage(InputSource.TVINPUT_PKG);
-                    if (org.lumen.parental.Parental.guard(c, org.lumen.parental.ParentalRules.INPUT_PREFIX + k.id, i)) return true;
-                    start(c, i, "input " + k.id);
+                    if (!Parental.guard(c, ParentalRules.INPUT_PREFIX + k.id, i)) start(c, i, "input " + k.id);
                     return true;
                 }
                 case Card.TILE:
@@ -52,15 +53,15 @@ public final class Launch {
                     return true;
                 case Card.MORE_APPS: {
                     if ("usb".equals(k.intent)) {
-                        start(c, FilesLink.apps(), "files apps");
+                        app(c, FilesLink.PKG, FilesLink.apps(), "files apps");
                         return true;
                     }
                     if (k.intent != null && k.intent.startsWith(FilesLink.FILES)) {
-                        start(c, FilesLink.open(FilesLink.path(k.intent)), "files");
+                        app(c, FilesLink.PKG, FilesLink.open(FilesLink.path(k.intent)), "files");
                         return true;
                     }
                     Intent i = IntentGuard.appLaunch(c, AppSource.PKG_PLAY);
-                    if (i != null) start(c, i, "play store");
+                    if (i != null) app(c, AppSource.PKG_PLAY, i, "play store");
                     return true;
                 }
                 default:
@@ -78,9 +79,13 @@ public final class Launch {
         if (i != null) app(c, pkg, i, "app " + pkg);
     }
 
-    /** Starts {@code i} of the app {@code pkg}, whatever led to it (a tile, a film, the search): the child lock is asked first and starts it after the password. */
+    /**
+     * Starts {@code i} of the app {@code pkg}, whatever led to it (a tile, a film, the search, a drive): the child lock is asked first and starts it
+     * after the password.
+     */
     public static void app(Context c, String pkg, Intent i, String what) {
-        if (!org.lumen.parental.Parental.guard(c, pkg, i)) start(c, i, what);
+        Intent signIn = PlayGate.signInInstead(c, i);                          // the password screen starts what it was given, and knows no Google
+        if (!Parental.guard(c, pkg, signIn != null ? signIn : i)) start(c, i, what);
     }
 
     /** Android's page of an app. */

@@ -67,7 +67,7 @@ final class SafeModeView extends ScrollView {
         for (AppSource.Entry a : l) {
             if (!a.leanback || c.getPackageName().equals(a.cn.getPackageName())) continue;
             final Intent i = new Intent(Intent.ACTION_MAIN).setComponent(a.cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            button(c, col, a.label, v -> Launch.start(c, i, "safe-mode app"));
+            button(c, col, a.label, v -> Launch.app(c, a.cn.getPackageName(), i, "safe-mode app"));
         }
         first.requestFocus();
     }

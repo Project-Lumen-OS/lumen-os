@@ -16,8 +16,9 @@ import java.util.function.Predicate;
  * same on every model: content://org.lumen.parental, permission org.lumen.parental.permission.SETTINGS (signature).
  * Methods: "state" (the state without the password, {@link ParentalSettings#shown}, and "has_pin"), "set" (arg a
  * {@link ParentalSettings} key, extra "value"), "check_pin" and "set_pin" (arg the arrow keys, PinCode letters;
- * set_pin also turns the lock on), and "start" (arg the key of an app, extra "then" what starts it: the way of the voice, a key or
- * the network to an app, {@link ParentalClient#door}). Every answer carries "ok".
+ * set_pin also turns the lock on), "start" (arg the key of an app or an input, extra "then" what starts it: the way of the voice, a key or
+ * the network, {@link ParentalClient#door}), "enter" (the same, asked by the HDMI viewer right before it shows the input) and "left" (arg the key: that
+ * viewer is gone). Every answer carries "ok". A write says ok when it is on the disk and every app knows it.
  */
 public final class ParentalProvider extends ContentProvider {
 
@@ -49,22 +50,25 @@ public final class ParentalProvider extends ContentProvider {
                     s.lockOn = true;
                     return true;
                 });
-            case ParentalClient.START: {
+            case ParentalClient.START:
+            case ParentalClient.ENTER: {
                 Intent then = extras == null ? null : extras.getParcelable(ParentalClient.THEN, Intent.class);
                 if (arg == null || then == null) return false;
-                out.putBoolean(ParentalClient.ASKED, Parental.guard(c, arg, then));
+                out.putBoolean(ParentalClient.ASKED, Parental.guard(c, arg, then, ParentalClient.ENTER.equals(method)));
                 return true;
             }
+            case ParentalClient.LEFT:
+                Parental.OPENING.end(arg);
+                return true;
             default:
                 return false;
         }
     }
 
     private boolean changed(Predicate<ParentalState> how) {
-        boolean[] kept = {false};
-        ParentalState s = Parental.change(getContext(), now -> kept[0] = how.test(now));
-        if (kept[0] && ParentalRules.controlled(s)) UsageService.start(getContext());          // refused now: Home starts it when it is in front
-        return kept[0];
+        if (!Parental.write(getContext(), how)) return false;
+        if (ParentalRules.controlled(Parental.load(getContext()))) UsageService.start(getContext());          // refused now: Home starts it when it is in front
+        return true;
     }
 
     @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
