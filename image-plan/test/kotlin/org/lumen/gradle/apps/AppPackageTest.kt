@@ -90,9 +90,9 @@ class AppPackageTest {
         val end = ". The apps are LumenHome, LumenProjector, LumenUp. One of several packages of an app has its own key in apps/packages.tsv."
         refused("There is no app LumenHom$end") { table.asked("LumenHom,Up") }
         refused("Name an app with -Papp=$end") { table.asked(" ,") }
-        refused("apps/packages.tsv:1: the columns are key, app and model") { PackageTable(ROWS.replace("model\n", "line\n"), MODELS) }
-        refused("apps/packages.tsv:3: a row is a key, an app and a model") { PackageTable(ROWS.replace("Up\tLumenUp\tm1", "Up\tLumenUp"), MODELS) }
-        refused("apps/packages.tsv:4: the key Up is there twice") { PackageTable(ROWS.replace("UpOld", "Up"), MODELS) }
+        refused("apps/packages.tsv:1: the first line has the names of the columns: key app model, with a tab between them") { PackageTable(ROWS.replace("model\n", "line\n"), MODELS) }
+        refused("apps/packages.tsv:3: 2 cells, and the table has 3 columns: key app model. An empty cell is -") { PackageTable(ROWS.replace("Up\tLumenUp\tm1", "Up\tLumenUp"), MODELS) }
+        refused("apps/packages.tsv:4: key Up is there already, see apps/packages.tsv:3") { PackageTable(ROWS.replace("UpOld", "Up"), MODELS) }
         refused("apps/packages.tsv:7: m4 has no projector in [image]") { PackageTable(ROWS.replace("m3", "m4"), MODELS) }
     }
 

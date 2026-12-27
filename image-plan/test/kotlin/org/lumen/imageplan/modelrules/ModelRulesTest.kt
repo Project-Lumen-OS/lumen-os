@@ -126,7 +126,7 @@ private val sound: Map<String, String> = mapOf(
             oneshot
         service verifier /system/bin/verifier
     """.trimIndent() + "\n",
-    TABLE to "init-services\t1\nkind\tname\tplace\twhy\nlasting\tlog\t800\tthe log\nstock\tdrawer\t-\tof the vendor\nshort\tonce\t-\tends\nawaited\tverifier\t-\tof Android\ncommand\t/system/bin/sh /system/etc/lumen/log.sh count\t-\tends\n",
+    TABLE to "kind\tname\tplace\twhy\nlasting\tlog\t800\tthe log\nstock\tdrawer\t-\tof the vendor\nshort\tonce\t-\tends\nawaited\tverifier\t-\tof Android\ncommand\t/system/bin/sh /system/etc/lumen/log.sh count\t-\tends\n",
 ).let { all ->
     // The init file is made by the program that the rule asks.
     val made = org.lumen.imageplan.systemlayer.LayerModelProps.rc("a_model_props.tsv", all.getValue("$ONE/image/a_model_props.tsv").encodeToByteArray(), mapOf("a_model_prop_one.txt" to all.getValue("$ONE/image/a_model_prop_one.txt").encodeToByteArray()))
@@ -207,8 +207,8 @@ class ModelRulesTest {
         named("the service more has no row in $TABLE", change = with(rc, "service drawer", "service more /system/bin/more\nservice drawer"))
         named("runs \"/system/bin/sh /system/etc/lumen/log.sh watch\", which has no row", "no image has /system/bin/sh /system/etc/lumen/log.sh count any more", change = with(rc, "log.sh count", "log.sh watch"))
         named("$TABLE: no image has gone any more", change = with(TABLE, "short\tonce", "short\tgone\t-\tends\nshort\tonce"))
-        named("$TABLE: once is there twice", change = with(TABLE, "short\tonce", "short\tonce\t-\tends\nshort\tonce"))
-        named("$TABLE: not a table of the format 1", change = with(TABLE, "lasting\tlog\t800", "lasting\tlog\t-"))
+        named("$TABLE:5: name once is there already", change = with(TABLE, "short\tonce", "short\tonce\t-\tends\nshort\tonce"))
+        named("$TABLE:2: a place in the memory order is for a service that is lasting", change = with(TABLE, "lasting\tlog\t800", "lasting\tlog\t-"))
     }
 
     @Test fun buttons() {

@@ -47,8 +47,13 @@ internal class RuleFiles(private val read: (String) -> String?, private val list
     /** The files of the folder [name] below [folder]. */
     fun all(folder: String, name: String): List<String> = list("$folder/$name").sorted().map { "$folder/$name/$it" }
 
-    /** The rows of a table without its notes. */
-    fun rows(name: String): List<List<String>> = need(name).lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+    /** The rows of a table without its notes. Whoever asks one that is too short for a cell is told its line. */
+    fun rows(name: String): List<List<String>> = need(name).lines().withIndex().filter { (_, line) -> line.isNotBlank() && !line.startsWith("#") }.map { (index, line) -> Cells("$name:${index + 1}", line.split('\t')) }
+
+    private class Cells(private val at: String, private val of: List<String>) : AbstractList<String>() {
+        override val size: Int get() = of.size
+        override fun get(index: Int): String = of.getOrNull(index) ?: throw RuleBroken("$at: the row has ${of.size} cells, and the cell ${index + 1} is needed")
+    }
 }
 
 /** What the class of the app that knows the firmwares of the AIDL interface says about a model code on a stock version. */

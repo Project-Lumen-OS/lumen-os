@@ -2,6 +2,7 @@
 package org.lumen.imageplan.modelrules
 
 import org.lumen.models.PlanFile
+import org.lumen.models.Table
 
 /** An init file by its sections, without comments and with the lines that go on in the next one put together. */
 internal class InitFile(val name: String, text: String) {
@@ -82,10 +83,12 @@ internal class ServiceRules(private val files: RuleFiles) {
     private class Decision(val kind: String, val place: String)
 
     private val table: Map<String, Decision> by lazy {
-        val rows = files.need(TABLE).lines().filter { it.isNotBlank() }.map { it.split('\t') }
-        if (rows[0] != listOf("init-services", "1") || rows[1] != listOf("kind", "name", "place", "why") || rows.drop(2).any { it.size != 4 || it[0] !in kinds || it[3].isBlank() || (it[0] == LASTING) != (it[2] != "-") }) throw RuleBroken("$TABLE: not a table of the format 1")
-        rows.drop(2).map { it[1] }.groupBy { it }.values.firstOrNull { it.size > 1 }?.let { throw RuleBroken("$TABLE: ${it[0]} is there twice") }
-        rows.drop(2).associate { it[1] to Decision(it[0], it[2]) }
+        Table.read(TABLE, files.need(TABLE), "kind", "name", "place", "why").by("name").mapValues { (_, row) ->
+            if (row["kind"] !in kinds) row.refuse("the kind is one of ${kinds.joinToString(" ")}")
+            if ((row["kind"] == LASTING) != (row.said("place") != null)) row.refuse("a place in the memory order is for a service that is $LASTING, and it needs one")
+            if (row.said("why") == null) row.refuse("say why")
+            Decision(row["kind"], row["place"])
+        }
     }
     private val used = HashSet<String>()
 
