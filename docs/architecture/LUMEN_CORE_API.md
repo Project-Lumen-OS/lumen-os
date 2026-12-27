@@ -108,7 +108,7 @@ of this model has).
 | `rows` | Core, every model | value, set | the value of one of the caller's own menu rows (ModuleRows): the user's choice or the row's default; kept in the module's settings store (`row.ID`), each change an event `feature` `PACKAGE/ID=VALUE` (level 4). Level 6: `set ID VALUE` writes one of the caller's own rows (a value the row has; the menu and the module's run follow, an event `feature` as for the user's write). Level 5: a module that runs may write `settings.put note.ID TEXT`; while the row is on the menu shows TEXT under it instead of the row's summary (the network API app: pairing code and address), and removes it when it stops |
 | `control` | Core, every model | key, volume, volume_set, awake, standby, picture_off, picture_off_set, inputs, input, input_set, autofocus, notice, lens_memory, lens_busy, lens_motors, lens_step, lens_recall | level 5, only for apps signed with this image's platform key (a module-key caller is denied): the remote's and Lumen Home's requests besides the menu rows, each one method of the menu engine (lumen-menu MenuRemote, no HAL call of its own); the network API app (`netapi`) answers its HTTP clients with these and the menu operations (`apps/core/lumen-netapi`); `info` also answers `name` and `device` |
 | `light` | family light + Core limits | info, user, dim, back, off, on, state | LightGovernor (below); MT9681 today |
-| `stereo` | Core, every model whose hardware shows 3D (StereoCap, `LumenCore` StereoCaps) | info, set, back, receiver | level 6: the projector's 3D mode for the 3D Store modules (`modes3d`, `auto3d`). `info`: the modes this unit takes (`options`) and the mode now (`value`, read at most once per the unit's limit); `set VALUE`: a mode or `off`, the stock refusals pass through (`refused`, `reason`: `no_video`, `hdr`, `uhd`, `vendor` or the menu's own text), the last module to set holds the mode; `back`: the holder's mode goes off, only while it still shows (a mode the user or the vendor changed is never touched); the holder's stop, death or removal does the same (the kill switch). `receiver` (where `lumen_hdmirx` ships, at most once per `receiver_ms`): the HDMI receiver's active size, interlace and the 3D_Structure the source announces in a whole, checked VS packet (-1 none). The 3D path is data: the menu's stock `picture.3d` row on every family that has one (the menu engine's refusals and read-back, no vendor call of Core), a family's own runtime path where the stock menu hides 3D while the hardware shows it (`LumenCore.stereo`, aidl-gmpf `display/RuntimeStereo`: DisplayManager 22/24, its conditions checked first, the light level given back, the end of the video watched). Limits: `modes`, `read_ms`, `receiver_ms`, `receiver_periodic` |
+| `stereo` | Core, every model whose hardware shows 3D (StereoCap, `LumenCore` StereoCaps) | info, set, back, receiver | level 6: the projector's 3D mode for the 3D Store modules (`modes3d`, `auto3d`). `info`: the modes this unit takes (`options`) and the mode now (`value`, read at most once per the unit's limit); `set VALUE`: a mode or `off`, the stock refusals pass through (`refused`, `reason`: `no_video`, `hdr`, `uhd`, `vendor` or the menu's own text), the last module to set holds the mode; `back`: the holder's mode goes off, only while it still shows (a mode the user or the vendor changed is never touched); the holder's stop, death or removal does the same (the kill switch). An off that the projector refuses is sent again (below). `receiver` (where `lumen_hdmirx` ships, at most once per `receiver_ms`): the HDMI receiver's active size, interlace and the 3D_Structure the source announces in a whole, checked VS packet (-1 none). The 3D path is data: the menu's stock `picture.3d` row on every family that has one (the menu engine's refusals and read-back, no vendor call of Core), a family's own runtime path where the stock menu hides 3D while the hardware shows it (`LumenCore.stereo`, aidl-gmpf `display/RuntimeStereo`: DisplayManager 22/24, its conditions checked first, the light level given back, the end of the video watched). Limits: `modes`, `read_ms`, `receiver_ms`, `receiver_periodic` |
 | `frames` | family capture | info, lit, stats, level, close, feed | MT9681: one capture thread for all modules, numbers only; level 9 `feed`: per-frame stats and a 160 x 90 thumbnail at 4 a second, reduced once for every subscriber (section "Level 9") |
 | `dble` | family | off, back | vendor dynamic black off, held per module (stored choice untouched), busy while an owner holds it |
 | `signal` | every model with a signal panel | info | what the signal panel shows, from the projector's one signal state (section "The signal" below): port, size, rates, HDR type, VRR/ALLM/game, range, DV mode, chip timing, the receiver's report; ask once a second at most |
@@ -145,18 +145,37 @@ What a module holds comes back when its row goes off, when it is updated or remo
 tells) and, for a hold with a lease, when it falls silent. A client that has no session, such as an older module that
 runs on while Core starts anew, counts as gone after a minute without a call (`CoreSessions.heard`).
 
+**What is owed.** A module that lets go is out at once, whatever the vendor says, and the next one can take the thing. The record of the loan stays until the way
+back is confirmed: taken by the vendor and, where it can be read, read again. A refusal, an exception or no answer leaves it owed, and Core asks again after 5 s and
+then after twice as long each time, at most 5 minutes (`Debt` in lumen-core, one for all). The debt ends when it is paid, when the user or the vendor has changed the
+thing (it is his then), or when a new holder has taken it (his end pays). A record that outlives Core is written before the vendor is asked to change anything.
+
+| loan | the record, and where | goes away when | tried again |
+|---|---|---|---|
+| `light` | a mark each for off and dimmed, RAM property | the vendor has taken the call that gives it back | with the watchdog of the lease, about 3 times a second, not during a sleep; at the wake |
+| `dble` | the user's own state, RAM property | the vendor has taken it back | 5 s, twice as long each time |
+| `stereo` | the modes that modules have sent, RAM property | the screen shows another mode | 5 s, twice as long each time; a Core that has just started 2 s |
+| `hdmi_audio`, `hdmi_dv` | the binds themselves: the bridge knows them | the bridge has taken them away, and the input on screen has read its EDID again | 5 s, twice as long each time, and with each input that comes on screen |
+| `dv_black` | the layer itself: Core reads it at its start | the layer, the vendor's rebuild and the EDID copies have the stock floor | 5 s, twice as long each time |
+| `kmod` | the kernel modules of each package, on the disk | the loader says that they are out | 5 s, twice as long each time, for 5 minutes, since each try starts the root loader; then by the next Core |
+| `overlay`, `hud` | none, it is Core's own window | at once | |
+| `frames` | none, the capture ends with Core | its last client has gone | |
+| `colorspace.auto` | none, a word for the signal panel | at once. The colour space itself is the vendor's value of that input: the module remembers what it replaced and gives it back | |
+| the line under a row (`note.ID`) | the module's own settings | the module removes it. It shows only while the row is on, and a module that starts writes it anew | |
+
 When Core itself ends (a crash, its own update) or the power goes, nobody is left to give anything back, so the next Core does it at its start:
 
 | what | after the end of Core | after a restart or a power cut |
 |---|---|---|
 | light off or dimmed | the RAM marks tell it, and the light of the user comes back | the vendor's stored light |
-| 3D mode | the RAM mark `sys.lumen.stereo` tells it: the mode goes off if it still shows and no module has set one again | nothing is left of it |
-| EDID copies (`hdmi_audio`, `hdmi_dv`) | the binds go, and an input that had one reads the vendor's file when it is on screen. A bridge that did not answer is asked again with the next input | the binds were in RAM |
-| `dv_black` | the stock floor goes into the layer, unless the module asks again within a minute | the vendor's own files |
-| kernel modules | they stay, for they are the wish of the module and not of its process | Core loads them again after the boot, unless one took the kernel down |
+| dynamic black (`dble`) | the RAM mark `sys.lumen.dynamic_light.dble` tells it, and it comes back as the user had it | the vendor's stored choice |
+| 3D mode | the RAM mark `sys.lumen.stereo` tells it, also when the Core before this one tried and was refused: the mode goes off if it still shows and no module has set one again | nothing is left of it. The light level from before 3D, where the vendor keeps the one of 3D, is on the disk |
+| EDID copies (`hdmi_audio`, `hdmi_dv`) | the binds go, and an input that had one reads the vendor's file when it is on screen. A bridge that does not answer yet is asked again | the binds were in RAM |
+| `dv_black` | the stock floor goes into the layer, unless the module asks again within a minute. The same when the layer cannot be read | the vendor's own files |
+| kernel modules | they stay, for they are the wish of the module and not of its process. Those that nobody wants any more go | Core loads them again after the boot, unless one took the kernel down |
 | cards, the line of the HUD | gone with the app | gone |
 
-A module that is removed has no files any more, so Core remembers itself which kernel modules it had loaded.
+A module that is removed has no files any more, so Core remembers itself which kernel modules it may have loaded: from before the load until the loader says that they are out.
 
 ## The signal (signal.info, apps/core/lumen-signal SignalState)
 
@@ -235,7 +254,8 @@ behind a capture there.
 
 DBLE: `dble.off` holds the vendor's dynamic black off for this module (renew within 3 s), `dble.back` ends this
 module's hold; DBLE comes back only when the LAST holder lets go (`DbleLease`), and Core ends a module's hold by itself
-when its session dies, closes or its lease runs out (kill switch, ModuleDbleTest). `owner=1` on off: the module
+when its session dies, closes or its lease runs out (kill switch, ModuleDbleTest). A back that the vendor refuses is sent
+again while nobody holds DBLE. `owner=1` on off: the module
 drives the laser (Dynamic laser) and owns DBLE while it holds it; the others' off answers `busy` and holds nothing, an
 owner arriving takes over from the switchers (ClipGuard), who learn `busy` at their next call; one owner at a time.
 Dynamic laser holds DBLE only while its rule acts (`DynamicLightRun.active`): paused for HDR, 3D, game, Full frame to
@@ -277,7 +297,7 @@ with the eARC capabilities or the soundbar's CEC answer) never touches LPCM or t
 - Safety in Core: refused (`refused`, `reason` = no_earc) unless the sound output is HDMI eARC with the link up (plain
   ARC carries two PCM channels); taken back the moment eARC goes; one holder (`busy`); `back`, the session's death, its
   close or the package's removal give the stock files back (each input reloaded when on screen); binds an earlier run
-  of the projector app left are taken away at its start; a reboot drops them. While the bridge binds or unbinds (seconds),
+  of the projector app left are taken away at its start; what the bridge does not do is asked again; a reboot drops them. While the bridge binds or unbinds (seconds),
   a second `pcm` answers `refused`/`busy` at once instead of waiting, and Core's other callers (info, the kill switch)
   never wait for the bridge.
 - `route` (limits and info) names the path the received PCM takes: `dsp` = the vendor's own sound path. The chip's HDMI

@@ -33,10 +33,8 @@ final class StereoCaps {
     /** The menu's read is a full read of the unit: at most every 5 s (between reads Core answers what it saw). */
     static final long MENU_READ_MS = 5_000;
 
-    /** The mode that a module holds, until the next boot. */
+    /** The modes that modules have on the screen, until the next boot. */
     private static final String HELD = "sys.lumen.stereo";
-    private static final int LEFT_TRIES = 15;
-    private static final long LEFT_MS = 2_000;
 
     private static volatile StereoCap.Unit sFamily;
     private static volatile StereoCap sCap;
@@ -58,7 +56,8 @@ final class StereoCaps {
         if (sCap != null) return;
         StereoCap.Unit unit = sFamily != null ? sFamily : new MenuStereo();
         StereoCap cap = new StereoCap(unit, new StereoReceiver(SignalState::running), CoreHolder.EVENTS, SystemClock::uptimeMillis,
-                ONE,                               // a gone holder's mode goes off here, never on Core's gone (HAL) thread
+                // a gone holder's mode goes off here, never on Core's gone (HAL) thread
+                (job, afterMs) -> ONE.schedule(job, afterMs, TimeUnit.MILLISECONDS),
                 new StereoCap.Mark() {
                     @Override public String get() { return SystemProperties.get(HELD, ""); }
 
@@ -66,19 +65,14 @@ final class StereoCaps {
                 });
         sCap = cap;
         LumenCore.capability(CoreProtocol.CAP_STEREO, cap);
-        ONE.execute(() -> left(cap, LEFT_TRIES));
+        ONE.execute(cap::left);                    // asked again until the vendor and the menu have started
         Log.i(TAG, "stereo: " + (sFamily != null ? "the family's own 3D path" : "the menu's 3D row"));
     }
 
-    /** Asked until the vendor and the menu have started. */
-    private static void left(StereoCap cap, int tries) {
-        if (!cap.left() && tries > 1) ONE.schedule(() -> left(cap, tries - 1), LEFT_MS, TimeUnit.MILLISECONDS);
-    }
-
-    /** The user wrote the menu's 3D row (FeatureWatch, any thread). */
+    /** The menu's 3D row was written (FeatureWatch, any thread), by the user unless it is Core's own write that comes back. */
     static void menuChanged(String value) {
         StereoCap c = sCap;
-        if (c != null && value != null) ONE.execute(() -> c.changed(value));
+        if (c != null && value != null && !c.own(value)) ONE.execute(() -> c.changed(value));
     }
 
     /** The menu's stock 3D row: Projector features / read / set of {@link #FEATURE}. */
@@ -118,7 +112,8 @@ final class StereoCaps {
             Projector p = engine();
             if (p == null) return CoreProtocol.STEREO_VENDOR;
             Projector.Outcome o = p.set(FEATURE, mode);
-            if (o.kind == Projector.Outcome.Kind.DONE) return null;
+            // taken, unless the read behind it says that the projector shows something else
+            if (o.kind == Projector.Outcome.Kind.DONE) return o.now == null || o.now.equals(mode) ? null : CoreProtocol.STEREO_VENDOR;
             return o.kind == Projector.Outcome.Kind.REFUSED && o.reason != null ? o.reason : CoreProtocol.STEREO_VENDOR;
         }
 

@@ -83,8 +83,13 @@ public final class RuntimeStereoHal implements RuntimeStereo.Vendor {
 
     @Override public int keptLight() { return prefs.getInt(LIGHT, RuntimeStereo.NO_LIGHT); }
 
-    @Override public void keepLight(int level) {
-        if (!prefs.edit().putInt(LIGHT, level).commit()) Log.w(TAG, "the light level from before 3D is not on disk");
+    @Override public boolean keepLight(int level) {
+        boolean kept = prefs.edit().putInt(LIGHT, level).commit();
+        if (!kept) {
+            Log.w(TAG, "the light level from before 3D is not on disk");
+            if (level != RuntimeStereo.NO_LIGHT) prefs.edit().remove(LIGHT).commit();      // or the next try takes the one in memory for kept
+        }
+        return kept;
     }
 
     @Override public void sleep(long ms) {

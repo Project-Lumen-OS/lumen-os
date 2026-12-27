@@ -1,0 +1,2 @@
+- Modules of the Store: 3D that a module has switched on no longer stays on over a flat picture when the projector refuses to switch it off at that moment. Lumen Core asks again until it is off, also after a restart of the projector app. What you choose yourself meanwhile stays. Checked by tests, not yet on a projector.
+- Z9X HB: 3D starts only when the brightness from before it is safely stored, since the projector keeps the brightness of 3D over a power cut. Checked by tests, not yet on a projector.

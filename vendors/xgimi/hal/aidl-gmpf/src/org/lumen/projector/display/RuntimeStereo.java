@@ -56,8 +56,8 @@ public final class RuntimeStereo implements StereoCap.Unit {
         /** The light level from before 3D that {@link #keepLight} was given last, also by an app that died since; {@link #NO_LIGHT}: none. */
         int keptLight();
 
-        /** On disk when it returns. */
-        void keepLight(int level);
+        /** True when it is on disk. */
+        boolean keepLight(int level);
 
         /** The vendor composer's 3D layout of the graphics plane: {@link #OSD_FLAT}, {@link #OSD_SBS}, {@link #OSD_TB}. */
         void osdLayout(int layout) throws Exception;
@@ -151,7 +151,9 @@ public final class RuntimeStereo implements StereoCap.Unit {
             if (!v.videoPlaying()) return CoreProtocol.STEREO_NO_VIDEO;
             if (v.hdrType() != SDR) return CoreProtocol.STEREO_HDR;
             if (v.hdmiHeight() > MAX_HEIGHT) return CoreProtocol.STEREO_UHD;
-            if (v.keptLight() == NO_LIGHT && !mode().on()) v.keepLight(v.lightLevel());
+            if (v.keptLight() == NO_LIGHT && !mode().on() && !v.keepLight(v.lightLevel())) {
+                throw new IllegalStateException("the light level from before 3D is not on disk");       // no 3D then: a power cut would leave the other light
+            }
             return null;
         }
 

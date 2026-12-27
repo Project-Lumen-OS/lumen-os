@@ -96,7 +96,7 @@ final class ModulesTogetherTest {
         caps.put(CoreProtocol.CAP_HDMI_AUDIO, copies);
         caps.put(CoreProtocol.CAP_HDMI_DV, copies.dolby());
         caps.put(CoreProtocol.CAP_DV_BLACK, black);
-        caps.put(CoreProtocol.CAP_STEREO, new StereoCap(video, null, new CoreEvents(), () -> now[0], Runnable::run));
+        caps.put(CoreProtocol.CAP_STEREO, new StereoCap(video, null, new CoreEvents(), () -> now[0]));
         caps.put(CoreProtocol.CAP_OVERLAY, new OverlayCap(() -> now[0], c -> true, drawn));
         caps.put(CoreProtocol.CAP_HUD, hud);
         caps.put(CoreProtocol.CAP_COLOR_SPACE, colours);

@@ -24,7 +24,7 @@ final class RuntimeStereoTest {
 
     private static final class Vendor implements RuntimeStereo.Vendor {
         int format = 1, hdr, height = 1080, level = 6, osd, kept = RuntimeStereo.NO_LIGHT;
-        boolean video = true, refuses, stays, silent, osdRefused;
+        boolean video = true, refuses, stays, silent, osdRefused, diskFull;
         final List<String> calls = new ArrayList<>();
         private final List<Runnable> steps = new ArrayList<>();
         /** How long the last step waits. */
@@ -57,7 +57,10 @@ final class RuntimeStereoTest {
 
         @Override public int keptLight() { return kept; }
 
-        @Override public void keepLight(int l) { kept = l; }
+        @Override public boolean keepLight(int l) {
+            if (!diskFull) kept = l;
+            return !diskFull;
+        }
 
         @Override public void osdLayout(int layout) {
             calls.add("osd(" + layout + ")");
@@ -101,6 +104,18 @@ final class RuntimeStereoTest {
         assertThat(write("off", null)).containsExactly("24", "22(1)", "sleep 1500", "24", "osd(0)", "7", "6(6)").inOrder();
         assertThat(vendor.level).isEqualTo(6);
         assertThat(write("off", null)).containsExactly("24");               // nothing to end
+    }
+
+    /** The vendor keeps the light of 3D over a power cut, so 3D begins only when the level from before it is on disk. */
+    @Test
+    void without3dWhenTheLightCannotBeKept() throws Exception {
+        vendor.diskFull = true;
+        assertThat(write("sbs", CoreProtocol.STEREO_VENDOR)).doesNotContain("22(2)");
+        assertThat(vendor.level).isEqualTo(6);
+        assertThat(vendor.format).isEqualTo(1);
+        vendor.diskFull = false;
+        write("sbs", null);
+        assertThat(vendor.kept).isEqualTo(6);
     }
 
     /** Every level that the light has, the lowest and the full one too. */
@@ -243,5 +258,25 @@ final class RuntimeStereoTest {
         assertThat(vendor.format).isEqualTo(1);
         assertThat(vendor.level).isEqualTo(6);
         assertThat(events.seq()).isAtLeast(2);
+    }
+
+    /** The module dies while the vendor does not answer: the 3D stays its own debt, and goes off with the next try, the light with it. */
+    @Test
+    void whatAModuleLeavesGoesOffWhenTheVendorAnswersAgain() throws Exception {
+        List<Runnable> tries = new ArrayList<>();
+        StereoCap cap = new StereoCap(stereo, null, new CoreEvents(), () -> 0, (job, afterMs) -> {
+            if (afterMs == 0) job.run();
+            else tries.add(job);
+        });
+        cap.call(CoreProtocol.STEREO_SET, Map.of(CoreProtocol.KEY_VALUE, "tb"), "module");
+        vendor.silent = true;
+        cap.clientGone("module");
+        assertThat(vendor.format).isEqualTo(3);
+        vendor.silent = false;
+        assertThat(tries).hasSize(1);
+        tries.remove(0).run();
+        assertThat(vendor.format).isEqualTo(1);
+        assertThat(vendor.level).isEqualTo(6);
+        assertThat(tries).isEmpty();
     }
 }
