@@ -35,6 +35,10 @@ public final class CardTest {
         Card off = new Card(Access.decide(m, StoreAppsTest.U64, new Access.Installed(true, 3, Set.of(CatalogTest.KEY), false, false), CatalogTest.KEY), "1.0.2", null);
         assertThat(off.state).isEqualTo(Card.State.OFF);
         assertThat(Actions.of(off, all)).containsExactly(Actions.Action.ENABLE, Actions.Action.REMOVE).inOrder();
+        Card refused = new Card(off.offer, "1.0.2", Card.Op.notSwitched());
+        assertThat(refused.state).isEqualTo(Card.State.FAILED);
+        assertThat(refused.why).isEqualTo(Card.Why.SWITCH);
+        assertThat(Steps.now(refused)).isNull();
         Card ofTheImage = new Card(Access.decide(m, StoreAppsTest.U64, new Access.Installed(true, 3, Set.of(CatalogTest.KEY), true), CatalogTest.KEY), "1.0.2", null);
         assertThat(buttons(ofTheImage)).containsExactly(Actions.Action.DISABLE);      // it cannot be removed, and it can be switched off
     }

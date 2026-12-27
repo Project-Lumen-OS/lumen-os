@@ -74,7 +74,7 @@ public final class KernelModules implements CoreCalls.Capability {
         /** The package is there, whoever signed it. */
         boolean installed(String pkg);
         /** An installed package that Android has switched on. */
-        default boolean enabled(String pkg) { return true; }
+        boolean enabled(String pkg);
 
         /** The package's kmod.rows text, null when it has none. */
         String rows(String pkg);
