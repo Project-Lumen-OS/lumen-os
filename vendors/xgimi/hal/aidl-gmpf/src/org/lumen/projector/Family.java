@@ -234,3 +234,4 @@ public final class Family extends FamilyBase {
     /** No vendor UI watchdog on the HB: its calls (DisplayManager 99 / 100) are not reviewed yet (vendors/xgimi/hal-tables/gmpf-aidl/banned.tsv). */
     public static void eyeWatchdog(boolean on) {
     }
+}

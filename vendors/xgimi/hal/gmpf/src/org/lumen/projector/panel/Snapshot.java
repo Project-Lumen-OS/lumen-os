@@ -87,6 +87,7 @@ final class Snapshot implements Cloneable {
             case SOUND_MODE -> soundEffect;
             case SOUND_ENHANCEMENT -> soundProcess;
             case GAME_SPEED -> gameOption;
+            case KEYSTONE_REALTIME -> values.get(FeatureId.KEYSTONE_ON_MOVE);      // two names of one switch in the stock trees
             default -> values.get(row);
         };
     }

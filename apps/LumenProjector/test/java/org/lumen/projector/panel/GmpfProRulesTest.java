@@ -163,7 +163,7 @@ public final class GmpfProRulesTest {
     @Test
     void withoutAReadThereIsNoValue() {
         Snapshot closed = in(SDR), dead = new Snapshot();
-        closed.professional = false;
+        closed.professional = closed.canHoldContrast = false;
         closed.values().clear();
         dead.failed = true;
         for (FeatureId f : MenuSpec.of(ModelTables.menu("g0130")).pageRowsOf(FeatureId.PICTURE_PRO)) {

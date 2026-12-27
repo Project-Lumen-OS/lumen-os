@@ -54,9 +54,9 @@ public interface GmpfWire<K> {
     /** A byte reply as 0..255. */
     int retU8(K k) throws RemoteException;
     byte retI8(K k) throws RemoteException;
+    int i32x4RetI32(K k, int a, int b, int c, int d) throws RemoteException;
 
-    /** Four int32 arguments (SetPEQ), and the watchdog of the vendor's screen (uiHeartBeatSet, uiHeartBeatDo): on HIDL only. */
-    default int i32x4RetI32(K k, int a, int b, int c, int d) throws RemoteException { throw new UnsupportedOperationException(name(k) + ": not on this transport"); }
+    /** The watchdog of the vendor's screen (uiHeartBeatSet, uiHeartBeatDo): on HIDL only. */
     default byte strI32I32RetI8(K k, String s, int a, int b) throws RemoteException { throw new UnsupportedOperationException(name(k) + ": not on this transport"); }
     default byte strRetI8(K k, String s) throws RemoteException { throw new UnsupportedOperationException(name(k) + ": not on this transport"); }
 
