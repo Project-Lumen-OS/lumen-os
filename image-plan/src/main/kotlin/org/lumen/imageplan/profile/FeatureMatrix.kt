@@ -136,7 +136,7 @@ internal class FeatureMatrix(private val models: List<Model>, private val menus:
         /** The table of the firmwares is the one of the app, GmpfFirmware.java of lumen-hal, which the task has compiled. A model on another interface has none. */
         fun firmware(models: List<Model>): (String, String, String) -> Boolean {
             val ask = Class.forName("org.lumen.hal.GmpfFirmware").getMethod("offered", String::class.java, String::class.java, String::class.java)
-            val codes = models.filter { it[Model.DEVICE, AppTables.GMPF_HASH] != null }.flatMap { it.codes }.toSet()
+            val codes = models.filter { AppTables.asksFirmware(it) }.flatMap { it.codes }.toSet()
             return { row, code, stock -> code !in codes || ask.invoke(null, row, code, stock) as Boolean }
         }
     }
