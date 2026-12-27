@@ -27,10 +27,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ArgSpec {
     /** What one word of a spec allows: how many of the argument words it takes from {@code at} on, 0 when they are none of it. */
-    private interface Word { int takes(int[] words, int at); }
+    interface Word { int takes(int[] words, int at); }
 
     /** The specs that this process has met, by their text: they are asked before every call. A malformed one has no alternative, so it matches nothing. */
-    private static final Map<String, Word[][]> READ = new ConcurrentHashMap<>();
+    static final Map<String, Word[][]> READ = new ConcurrentHashMap<>();
 
     private ArgSpec() {}
 
