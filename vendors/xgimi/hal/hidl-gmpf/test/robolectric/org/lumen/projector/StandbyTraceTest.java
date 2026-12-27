@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -93,6 +94,8 @@ public final class StandbyTraceTest {
         }
         return out.toArray(new Class<?>[0]);
     }
+
+    @After public void theProcessEnds() { PROCESS.end(); }
 
     @Before public void projector() {
         PROCESS.end();
