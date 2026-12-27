@@ -3,9 +3,8 @@
 The Source key of every Lumen projector, built once: it switches the source and
 only shows that it did.
 
-- `SourceKey.onKey(context, event)`: the key receivers call it for `KEYCODE_TV_INPUT`; it acts on the first DOWN
-  (stock: `pressBehaver 0`, no long press action). `SourceKey.press(context, why)`: the same step for the Source
-  request receivers. The quick menu's Input tile opens the menu's input picker instead (lumen-menu SourcePage, the
+- `SourceKey.press(context, why)`: one step. The key receivers call it for the first DOWN of `KEYCODE_TV_INPUT`
+  (stock: `pressBehaver 0`, no long press action), the Source request receivers for each request. The quick menu's Input tile opens the menu's input picker instead (lumen-menu SourcePage, the
   stock Input source list), which opens the picked port with `SourceKey.openPort`.
 - `SourceCycle` (pure): the stock `XrmShortcutEvent.jumpToHdmi` rules. `SourcePress` (pure): a press while the card is
   up goes on from the last step. `OsdText` (pure): "HDMI 1 · PlayStation 5".

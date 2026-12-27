@@ -4,11 +4,15 @@ package org.lumen.projector.cec;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.hardware.hdmi.HdmiControlManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 
 import org.lumen.cec.CecRow;
+import org.lumen.hdmiports.CecBus;
+import org.lumen.hdmiports.HdmiPorts;
+
+import java.util.function.ObjIntConsumer;
+import java.util.function.ToIntFunction;
 
 /**
  * MODULE "cec" (Lumen OS 1.0, cec spec 3.2 CecSettings, adapted to real STR): every HDMI-CEC setting
@@ -40,64 +44,82 @@ public final class CecSettings {
     /** + a CecRow name: the user switched that row of the page (CecStockDefaults keeps the value then). */
     static final String K_USER_ROW = "cec_user_";
 
-    /** org.lumen.tvinput's HdmiStateProvider. */
-    static final Uri TVINPUT_URI = Uri.parse("content://org.lumen.tvinput.hdmistate");
+    /** The switches of org.lumen.tvinput. */
     static final String TV_OTP = "cec_one_touch_play";
     static final String TV_CONTROL = "cec_control";
     static final String TV_INTERNAL_ON_EXIT = "cec_internal_on_exit";
 
     private CecSettings() {}
 
-    static HdmiControlManager hm(Context c) {
-        try {
-            return c.getApplicationContext().getSystemService(HdmiControlManager.class);
-        } catch (Throwable t) {
-            return null;
-        }
-    }
+    static HdmiControlManager hm(Context c) { return CecBus.service(c.getApplicationContext()); }
 
     // =================================================================== framework values
 
-    /** HDMI-CEC master switch, null = unknown / no CEC service. */
-    public static Boolean masterOn(Context c) {
+    private static final int ON = 1, OFF = 0;
+
+    /** The switches of the framework with their words in the log. Every one of them says {@value #ON} for on and {@value #OFF} for off. */
+    private enum Switch {
+        MASTER("HDMI-CEC", HdmiControlManager::getHdmiCecEnabled, HdmiControlManager::setHdmiCecEnabled),
+        WAKE("turn on with an HDMI device", HdmiControlManager::getTvWakeOnOneTouchPlay, HdmiControlManager::setTvWakeOnOneTouchPlay),
+        SEND_STANDBY("turn off devices with the projector", HdmiControlManager::getTvSendStandbyOnSleep, HdmiControlManager::setTvSendStandbyOnSleep),
+        SOUNDBAR("soundbar / AV receiver", HdmiControlManager::getSystemAudioControl, HdmiControlManager::setSystemAudioControl),
+        SOUNDBAR_VOLUME("volume keys to the soundbar", HdmiControlManager::getHdmiCecVolumeControlEnabled, HdmiControlManager::setHdmiCecVolumeControlEnabled);
+
+        final String words;
+        final ToIntFunction<HdmiControlManager> get;
+        final ObjIntConsumer<HdmiControlManager> set;
+
+        Switch(String words, ToIntFunction<HdmiControlManager> get, ObjIntConsumer<HdmiControlManager> set) {
+            this.words = words;
+            this.get = get;
+            this.set = set;
+        }
+    }
+
+    /** Null = unknown, or no CEC service. */
+    private static Boolean read(Context c, Switch s) {
         HdmiControlManager m = hm(c);
         if (m == null) return null;
         try {
-            return m.getHdmiCecEnabled() == HdmiControlManager.HDMI_CEC_CONTROL_ENABLED;
+            return s.get.applyAsInt(m) == ON;
         } catch (Throwable t) {
-            Log.w(TAG, "getHdmiCecEnabled: " + t);
+            Log.w(TAG, s.words + " not read: " + t);
             return null;
         }
     }
 
-    public static boolean setMaster(Context c, boolean on) {
+    private static boolean write(Context c, Switch s, boolean on) {
         HdmiControlManager m = hm(c);
         if (m == null) return false;
         try {
-            synchronized (CecVendorWake.CHANGE) {                  // the listener of the switch waits for the write
-                m.setHdmiCecEnabled(on ? HdmiControlManager.HDMI_CEC_CONTROL_ENABLED
-                        : HdmiControlManager.HDMI_CEC_CONTROL_DISABLED);
-                Log.i(TAG, "setting: HDMI-CEC " + (on ? "on" : "off"));
-                CecVendorWake.follow(c, "HDMI-CEC " + (on ? "on" : "off"));
-            }
+            s.set.accept(m, on ? ON : OFF);
+            Log.i(TAG, "setting: " + s.words + (on ? " on" : " off"));
             return true;
         } catch (Throwable t) {
-            Log.w(TAG, "setHdmiCecEnabled: " + t);
+            // IllegalArgumentException "prohibited" = an image without the Lumen OS 1.0 RRO value
+            Log.w(TAG, s.words + " not set: " + t);
             return false;
         }
     }
 
-    /** "Turn on with an HDMI device" (framework tv_wake_on_one_touch_play). */
-    public static Boolean wakeOn(Context c) {
-        HdmiControlManager m = hm(c);
-        if (m == null) return null;
-        try {
-            return m.getTvWakeOnOneTouchPlay() == HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_ENABLED;
-        } catch (Throwable t) {
-            Log.w(TAG, "getTvWakeOnOneTouchPlay: " + t);
-            return null;
+    /** A power switch: the vendor's own flag follows it. */
+    private static boolean writePower(Context c, Switch s, boolean on) {
+        if (!write(c, s, on)) return false;
+        CecVendorWake.follow(c, s.words + (on ? " on" : " off"));
+        return true;
+    }
+
+    /** HDMI-CEC master switch, null = unknown / no CEC service. */
+    public static Boolean masterOn(Context c) { return read(c, Switch.MASTER); }
+
+    public static boolean setMaster(Context c, boolean on) {
+        synchronized (CecVendorWake.CHANGE) {                      // the listener of the switch waits for the write
+            return writePower(c, Switch.MASTER, on);
         }
     }
+
+    /** "Turn on with an HDMI device" (framework tv_wake_on_one_touch_play). */
+    public static Boolean wakeOn(Context c) { return read(c, Switch.WAKE); }
 
     public static boolean setWake(Context c, boolean on) {
         if (!writeWake(c, on)) return false;
@@ -106,78 +128,20 @@ public final class CecSettings {
     }
 
     /** The write alone: a power off that switches it off for a while keeps its mark. */
-    static boolean writeWake(Context c, boolean on) {
-        HdmiControlManager m = hm(c);
-        if (m == null) return false;
-        try {
-            m.setTvWakeOnOneTouchPlay(on ? HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_ENABLED
-                    : HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_DISABLED);
-            Log.i(TAG, "setting: turn on with an HDMI device " + (on ? "on" : "off"));
-            CecVendorWake.follow(c, "turn on with an HDMI device " + (on ? "on" : "off"));
-            return true;
-        } catch (Throwable t) {
-            // IllegalArgumentException "prohibited" = an image without the Lumen OS 1.0 RRO value
-            Log.w(TAG, "setTvWakeOnOneTouchPlay: " + t);
-            return false;
-        }
-    }
+    static boolean writeWake(Context c, boolean on) { return writePower(c, Switch.WAKE, on); }
 
     /** "Turn off HDMI devices with the projector" (framework tv_send_standby_on_sleep). */
-    public static Boolean sendStandbyOn(Context c) {
-        HdmiControlManager m = hm(c);
-        if (m == null) return null;
-        try {
-            return m.getTvSendStandbyOnSleep() == HdmiControlManager.TV_SEND_STANDBY_ON_SLEEP_ENABLED;
-        } catch (Throwable t) {
-            Log.w(TAG, "getTvSendStandbyOnSleep: " + t);
-            return null;
-        }
-    }
+    public static Boolean sendStandbyOn(Context c) { return read(c, Switch.SEND_STANDBY); }
 
-    public static boolean setSendStandby(Context c, boolean on) {
-        HdmiControlManager m = hm(c);
-        if (m == null) return false;
-        try {
-            m.setTvSendStandbyOnSleep(on ? HdmiControlManager.TV_SEND_STANDBY_ON_SLEEP_ENABLED
-                    : HdmiControlManager.TV_SEND_STANDBY_ON_SLEEP_DISABLED);
-            Log.i(TAG, "setting: turn off devices with the projector " + (on ? "on" : "off"));
-            return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "setTvSendStandbyOnSleep: " + t);
-            return false;
-        }
-    }
+    public static boolean setSendStandby(Context c, boolean on) { return write(c, Switch.SEND_STANDBY, on); }
 
     /** Soundbar / AV receiver: System Audio Control (sound over ARC + volume keys over CEC). */
-    static Boolean soundbarOn(Context c) {
-        HdmiControlManager m = hm(c);
-        if (m == null) return null;
-        try {
-            return m.getSystemAudioControl() == HdmiControlManager.SYSTEM_AUDIO_CONTROL_ENABLED;
-        } catch (Throwable t) {
-            Log.w(TAG, "getSystemAudioControl: " + t);
-            return null;
-        }
-    }
+    static Boolean soundbarOn(Context c) { return read(c, Switch.SOUNDBAR); }
 
     static boolean setSoundbar(Context c, boolean on) {
-        HdmiControlManager m = hm(c);
-        if (m == null) return false;
-        try {
-            m.setSystemAudioControl(on ? HdmiControlManager.SYSTEM_AUDIO_CONTROL_ENABLED
-                    : HdmiControlManager.SYSTEM_AUDIO_CONTROL_DISABLED);
-            try {
-                m.setHdmiCecVolumeControlEnabled(on ? HdmiControlManager.VOLUME_CONTROL_ENABLED
-                        : HdmiControlManager.VOLUME_CONTROL_DISABLED);
-            } catch (Throwable t) {
-                Log.w(TAG, "setHdmiCecVolumeControlEnabled: " + t);
-            }
-            Log.i(TAG, "setting: soundbar / AV receiver " + (on ? "on" : "off"));
-            return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "setSystemAudioControl: " + t);
-            return false;
-        }
+        if (!write(c, Switch.SOUNDBAR, on)) return false;
+        write(c, Switch.SOUNDBAR_VOLUME, on);
+        return true;
     }
 
     // =================================================================== our values
@@ -234,27 +198,11 @@ public final class CecSettings {
     // =================================================================== org.lumen.tvinput prefs
 
     /** {cec_one_touch_play, cec_control, cec_internal_on_exit} from tvinput, null = not available. */
-    static Bundle tvinputPrefs(Context c) {
-        try {
-            if (c.getPackageManager().resolveContentProvider(TVINPUT_URI.getAuthority(), 0) == null) return null;
-            return c.getContentResolver().call(TVINPUT_URI, "get_cec_prefs", null, null);
-        } catch (Throwable t) {
-            Log.w(TAG, "tvinput get_cec_prefs: " + t);
-            return null;
-        }
-    }
+    static Bundle tvinputPrefs(Context c) { return HdmiPorts.cecPrefs(c); }
 
     static boolean setTvinputPref(Context c, String key, boolean value) {
-        try {
-            Bundle b = new Bundle();
-            b.putBoolean("value", value);
-            Bundle r = c.getContentResolver().call(TVINPUT_URI, "set_cec_pref", key, b);
-            boolean ok = r != null && r.getBoolean("ok", false);
-            Log.i(TAG, "setting: tvinput " + key + " = " + value + (ok ? "" : " FAILED"));
-            return ok;
-        } catch (Throwable t) {
-            Log.w(TAG, "tvinput set_cec_pref " + key + ": " + t);
-            return false;
-        }
+        boolean ok = HdmiPorts.setCecPref(c, key, value);
+        Log.i(TAG, "setting: tvinput " + key + " = " + value + (ok ? "" : " FAILED"));
+        return ok;
     }
 }

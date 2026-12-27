@@ -193,7 +193,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 | `SignalState`, `Signal` | the one owner of the values and what everybody sees of them, see above |
 | `Need` | what a client wants and how fresh; the panel's: card items every 2 s, the rest every 10 s or once per signal (`ReadSpeed`) |
 | `ReceiverReport`, `HdmiRxBridge` | when the HDMI receiver is asked and which answer counts; the one caller of the image's bridge |
-| `SignalBudget` | at most 2 vendor calls per second for all clients together |
+| `SignalBudget` | at most 2 vendor calls per second for all clients together (the sensor card has one of its own) |
 | `Rate` | one rate in mHz with the step of its read, whatever unit the vendor speaks: the nominal rate, its text |
 | `SignalItem` | the reads: HAL items and Android items (display mode, media output), which source each belongs to |
 | `SignalReader`, `SignalValues` | the only per-model part: the projector app's adapter over its own HAL client, and what one read told |

@@ -11,7 +11,8 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
-import java.util.List;
+import org.lumen.hdmiports.CecBus;
+import org.lumen.hdmiports.GameDevice;
 
 /**
  * The projector sleeps when the HDMI device being watched turns off (SourceOff decides). The port on screen comes from
@@ -108,17 +109,8 @@ public final class SourceFollow {
 
     /** Worker: the cached CEC power status of every source behind {@code port} (not us, no audio system). */
     private static int[] powers(int port) {
-        HdmiControlManager m = sApp.getSystemService(HdmiControlManager.class);
-        List<HdmiDeviceInfo> list = m == null ? null : m.getConnectedDevices();
-        if (list == null) return new int[0];
-        int[] out = new int[list.size()];
-        int n = 0;
-        for (HdmiDeviceInfo d : list) {
-            if (d == null || !d.isCecDevice() || d.getPortId() != port || d.getLogicalAddress() == 0) continue;
-            if (!SourceOff.source(d.getDeviceType())) continue;
-            out[n++] = d.getDevicePowerStatus();
-        }
-        return java.util.Arrays.copyOf(out, n);
+        return CecBus.devices(sApp).stream().filter(d -> d.getPortId() == port && GameDevice.plays(d.getDeviceType()))
+                .mapToInt(HdmiDeviceInfo::getDevicePowerStatus).toArray();
     }
 
     /** Worker: the stock switch, tv_send_standby_on_sleep (HdmiCecConfig), from the cache when it is still valid. */

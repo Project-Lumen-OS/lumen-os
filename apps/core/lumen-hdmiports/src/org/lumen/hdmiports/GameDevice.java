@@ -46,6 +46,9 @@ public final class GameDevice {
         return n.isEmpty() || PLACEHOLDER.matcher(n).matches() ? null : n;
     }
 
+    /** The device types of HDMI-CEC that play something: recorder 1, tuner 3, playback 4 (HdmiDeviceInfo). */
+    public static boolean plays(int type) { return type == 1 || type == 3 || type == 4; }
+
     /** The console family of a CEC device; null when it is no console. {@code playback}: its CEC device type. */
     public static Brand brand(String cecName, int vendorId, boolean playback) {
         String name = realName(cecName);

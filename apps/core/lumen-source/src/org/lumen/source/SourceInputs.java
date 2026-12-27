@@ -2,9 +2,11 @@
 package org.lumen.source;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
+import android.os.Bundle;
 import android.util.Log;
 
 import org.lumen.projector.R;
@@ -42,53 +44,50 @@ final class SourceInputs {
             TvInputManager tim = c.getSystemService(TvInputManager.class);
             List<TvInputInfo> all = tim == null ? null : tim.getTvInputList();
             if (all == null) return s;
-            Map<String, Integer> portOf = new HashMap<>();
             for (TvInputInfo i : all) {
                 int port = port(i);
-                if (port <= 0 || i.getParentId() != null || i.getType() != TvInputInfo.TYPE_HDMI) continue;
-                s.ids.put(port, i.getId());
-                portOf.put(i.getId(), port);
+                if (port > 0 && i.getParentId() == null && i.getType() == TvInputInfo.TYPE_HDMI) s.ids.put(port, i.getId());
             }
-            // the one port state (lumen-hdmiports, org.lumen.tvinput PortState): +5V as the stock "signal in", the names
             List<HdmiPort> ports = HdmiPorts.read(c);
-            if (ports != null) {
-                for (HdmiPort p : ports) {
-                    if (p.plugged()) s.connected.add(p.port);
-                    s.labels.put(p.port, p.label);
-                    if (p.title != null) s.devices.put(p.port, p.title);
-                }
-                return s;
-            }
-            for (TvInputInfo i : all) {                 // an older HDMI app without port states
-                CharSequence custom = portOf.containsKey(i.getId()) ? i.loadCustomLabel(c) : null;
-                if (custom != null && custom.toString().trim().length() > 0) s.labels.put(portOf.get(i.getId()), custom.toString().trim());
-                if (portOf.containsKey(i.getId()) && tim.getInputState(i.getId()) == TvInputManager.INPUT_STATE_CONNECTED) {
-                    s.connected.add(portOf.get(i.getId()));
-                }
-            }
-            for (TvInputInfo i : all) {
-                Integer port = i.getParentId() == null ? null : portOf.get(i.getParentId());
-                if (port == null || s.devices.containsKey(port)) continue;
-                HdmiDeviceInfo d = i.getHdmiDeviceInfo();
-                CharSequence n = d != null ? d.getDisplayName() : i.loadLabel(c);
-                if (n != null && n.length() > 0) s.devices.put(port, n.toString());
-            }
+            if (ports != null) s.told(ports);
+            else s.framework(c, tim, all);
         } catch (Throwable t) {
             Log.w(SourceKey.TAG, "inputs: " + t);
         }
         return s;
     }
 
-    int[] ports() {
-        int[] out = new int[ids.size()];
-        int k = 0;
-        for (int p : ids.keySet()) out[k++] = p;
-        return out;
+    /** The one port state (lumen-hdmiports, org.lumen.tvinput PortState): +5V as the stock "signal in", the names. */
+    private void told(List<HdmiPort> ports) {
+        for (HdmiPort p : ports) {
+            if (p.plugged()) connected.add(p.port);
+            labels.put(p.port, p.label);
+            if (p.title != null) devices.put(p.port, p.title);
+        }
     }
 
+    /** An older HDMI app tells no port states: what the framework knows of the ports and of the devices on them. */
+    private void framework(Context c, TvInputManager tim, List<TvInputInfo> all) {
+        Map<String, Integer> portOf = new HashMap<>();
+        ids.forEach((port, id) -> portOf.put(id, port));
+        for (TvInputInfo i : all) {
+            Integer port = portOf.get(i.getId()), parent = portOf.get(i.getParentId());
+            if (port != null) {
+                CharSequence custom = i.loadCustomLabel(c);
+                if (custom != null && !custom.toString().isBlank()) labels.put(port, custom.toString().trim());
+                if (tim.getInputState(i.getId()) == TvInputManager.INPUT_STATE_CONNECTED) connected.add(port);
+            } else if (parent != null) {
+                HdmiDeviceInfo d = i.getHdmiDeviceInfo();
+                CharSequence n = d != null ? d.getDisplayName() : i.loadLabel(c);
+                if (n != null && n.length() > 0) devices.putIfAbsent(parent, n.toString());
+            }
+        }
+    }
+
+    int[] ports() { return ids.keySet().stream().mapToInt(p -> p).toArray(); }
+
     String name(Context c, int port) {
-        String l = labels.get(port);
-        return l != null ? l : c.getString(R.string.lumen_source_hdmi, port);
+        return labels.containsKey(port) ? labels.get(port) : c.getString(R.string.lumen_source_hdmi, port);
     }
 
     String device(int port) { return devices.get(port); }
@@ -106,8 +105,7 @@ final class SourceInputs {
      */
     static boolean viewerQuiet(Context c) {
         try {
-            android.os.Bundle m = c.getPackageManager().getApplicationInfo(TVINPUT_PKG,
-                    android.content.pm.PackageManager.GET_META_DATA).metaData;
+            Bundle m = c.getPackageManager().getApplicationInfo(TVINPUT_PKG, PackageManager.GET_META_DATA).metaData;
             return m != null && m.getBoolean(QUIET_MARK, false);
         } catch (Throwable t) {
             return false;

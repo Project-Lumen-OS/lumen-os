@@ -7,6 +7,9 @@ import android.hardware.hdmi.HdmiTvClient;
 import android.os.Handler;
 import android.util.Log;
 
+import org.lumen.hdmiports.CecBus;
+
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -46,7 +49,7 @@ final class SoundbarLink {
         volume(kind, "choice");
         run("choice " + kind, m -> {
             boolean cecOn = m.getHdmiCecEnabled() == HdmiControlManager.HDMI_CEC_CONTROL_ENABLED;
-            boolean switchOn = switchOn(m), known = OutputScan.audioSystem(app) != null, modeOn = m.getSystemAudioMode();
+            boolean switchOn = switchOn(m), known = CecBus.audioSystem(app) != null, modeOn = m.getSystemAudioMode();
             if (!SoundbarMode.requestOnChoice(kind, cecOn, switchOn, known, modeOn)) {
                 Log.i(TAG, "choice " + kind + ": system audio stays " + (modeOn ? "on" : "off") + " (cec " + cecOn + ", switch "
                         + switchOn + ", audio system " + known + ")");
@@ -75,13 +78,11 @@ final class SoundbarLink {
         return m.getSystemAudioControl() == HdmiControlManager.SYSTEM_AUDIO_CONTROL_ENABLED;
     }
 
-    private interface Call { void on(HdmiControlManager m); }
-
     /** No CEC service, or one that throws: the output choice goes on without it. */
-    private void run(String why, Call c) {
+    private void run(String why, Consumer<HdmiControlManager> c) {
         try {
-            HdmiControlManager m = app.getSystemService(HdmiControlManager.class);
-            if (m != null) c.on(m);
+            HdmiControlManager m = CecBus.service(app);
+            if (m != null) c.accept(m);
         } catch (Throwable t) {
             Log.w(TAG, why + ": " + t);
         }

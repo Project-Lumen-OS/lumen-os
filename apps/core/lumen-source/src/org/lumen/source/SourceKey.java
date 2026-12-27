@@ -10,7 +10,6 @@ import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
-import android.view.KeyEvent;
 
 import org.lumen.parental.Door;
 import org.lumen.parental.ParentalClient;
@@ -18,15 +17,14 @@ import org.lumen.parental.ParentalRules;
 import org.lumen.projector.R;
 import org.lumen.ui.TvFocus;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
 /**
  * The remote's Source key on every Lumen projector (stock analysis): each press goes straight to
- * the next input of the stock cycle and the small card names what is on screen now. The key receivers call
- * {@link #onKey}, the Source request receivers call {@link #press} (the menu's input picker opens a port itself). The
+ * the next input of the stock cycle and the small card names what is on screen now. The key receivers and the
+ * Source request receivers call {@link #press} (the menu's input picker opens a port itself). The
  * inputs and the screen are read on one worker thread, so presses are handled one after the other in order; the card
  * and the switch run on the main thread. {@link #openPort} and {@link #goHome} are the one way the projector app opens
  * an input. The child lock is asked before (lumen-parental): the HDMI viewer has the last word on it, but the card, the list and the network must
@@ -43,6 +41,7 @@ public final class SourceKey {
     /** A device's CEC name often arrives a moment after the switch: the card reads it again this late. */
     static final long NAME_AGAIN_MS = 1500;
 
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final SourcePress PRESS = new SourcePress();
     private static Handler work;
     private static SourceRule rule;
@@ -51,12 +50,7 @@ public final class SourceKey {
 
     private SourceKey() {}
 
-    /** KEYCODE_TV_INPUT: the step on the first DOWN, like stock (no long press action). Main thread. */
-    public static void onKey(Context c, KeyEvent e) {
-        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) press(c, "key");
-    }
-
-    /** One press of the Source key. Any thread. */
+    /** One press of the Source key: the step comes on the first DOWN, like stock (no long press action). Any thread. */
     public static void press(Context c, String why) {
         final Context app = c.getApplicationContext();
         final long now = SystemClock.uptimeMillis();
@@ -159,7 +153,7 @@ public final class SourceKey {
         if (s.go > 0 && !ParentalClient.open(app, ParentalRules.INPUT_PREFIX + in.ids.get(s.go))) {
             // the card would name an input that is not open: the lock is asked, and the next press starts from what is on screen
             PRESS.over();
-            new Handler(Looper.getMainLooper()).post(() -> osd(app).hideNow());
+            MAIN.post(() -> osd(app).hideNow());
             openPort(app, s.go, REASON_ASKED);
             return;
         }
@@ -168,7 +162,7 @@ public final class SourceKey {
         final int icon = s.shown > 0 ? R.drawable.lumen_ic_hdmi : R.drawable.lumen_ic_home;
         // an HDMI step under a viewer that shows its own banner in the card's place: that banner names the input
         final boolean card = s.shown <= 0 || SourceInputs.viewerQuiet(app);
-        new Handler(Looper.getMainLooper()).post(() -> {
+        MAIN.post(() -> {
             if (card) osd(app).show(icon, line, name, r.osdMs);
             else osd(app).hideNow();
             if (s.go > 0) openPort(app, s.go, REASON_KEY);
@@ -184,7 +178,7 @@ public final class SourceKey {
         String name = in.name(app, port);
         String line = OsdText.line(name, in.device(port));
         if (line.equals(shownLine)) return;
-        new Handler(Looper.getMainLooper()).post(() -> {
+        MAIN.post(() -> {
             if (lastPress == at) osd(app).update(line, name);
         });
     }
@@ -207,10 +201,7 @@ public final class SourceKey {
     private static SourceRule rule(Context app) {
         if (rule != null) return rule;
         try (InputStream in = app.getAssets().open(SourceRule.ASSET)) {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[1024];
-            for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
-            rule = SourceRule.parse(new String(b.toByteArray(), StandardCharsets.UTF_8));
+            rule = SourceRule.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         } catch (Throwable t) {
             Log.w(TAG, SourceRule.ASSET + ": " + t + ", stock rule");
             rule = SourceRule.STOCK;

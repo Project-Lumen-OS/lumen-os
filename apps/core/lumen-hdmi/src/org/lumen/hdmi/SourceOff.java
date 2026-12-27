@@ -37,10 +37,8 @@ public final class SourceOff {
     private int offReads;
     private boolean done;
 
-    /** HdmiDeviceInfo device types that are sources: recorder 1, tuner 3, playback 4. */
-    public static boolean source(int type) {
-        return type == 1 || type == 3 || type == 4;
-    }
+    /** On, or turning on. */
+    static boolean on(int power) { return power == ON || power == TO_ON; }
 
     /** A new viewing of the port (shown again, another port). */
     public void reset() {
@@ -63,8 +61,8 @@ public final class SourceOff {
         }
         boolean on = false, off = false;
         for (int p : powers) {
-            if (p == ON || p == TO_ON) on = true;
-            else if (p == STANDBY || p == TO_STANDBY) off = true;
+            on |= on(p);
+            off |= p == STANDBY || p == TO_STANDBY;
         }
         if (on) {
             seenOn = true;

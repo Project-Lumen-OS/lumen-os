@@ -243,11 +243,11 @@ final class CecDefaultsTest {
     @Test void everySwitchGoesOnOnceAndThenTheUserDecides() {
         Rows r = new Rows();
         r.on.put(CecRow.MASTER, true);
-        assertThat(CecDefaults.allOnOnce(r, log)).isTrue();
+        assertThat(CecDefaults.allOnOnce(r, CecDefaults.ALL_ON, log)).isTrue();
         assertThat(r.on.values()).doesNotContain(false);
         assertThat(r.writes).isEqualTo(CecDefaults.ALL_ON.size() - 1);
         r.on.put(CecRow.WAKE, false);
-        assertThat(CecDefaults.allOnOnce(r, log)).isFalse();
+        assertThat(CecDefaults.allOnOnce(r, CecDefaults.ALL_ON, log)).isFalse();
         assertThat(r.on.get(CecRow.WAKE)).isFalse();
     }
 
@@ -255,16 +255,16 @@ final class CecDefaultsTest {
         Rows r = new Rows();
         r.on.put(CecRow.WAKE, null);
         r.absent.add(CecRow.REMOTE);
-        CecDefaults.allOnOnce(r, log);
+        CecDefaults.allOnOnce(r, CecDefaults.ALL_ON, log);
         assertThat(r.done).isFalse();
         r.on.put(CecRow.WAKE, false);
-        CecDefaults.allOnOnce(r, log);
+        CecDefaults.allOnOnce(r, CecDefaults.ALL_ON, log);
         assertThat(r.done).isTrue();
         assertThat(r.on.get(CecRow.WAKE)).isTrue();
         assertThat(r.on.get(CecRow.REMOTE)).isFalse();
         Rows refuses = new Rows();
         refuses.refuses = true;
-        CecDefaults.allOnOnce(refuses, log);
+        CecDefaults.allOnOnce(refuses, CecDefaults.ALL_ON, log);
         assertThat(refuses.done).isFalse();
     }
 }

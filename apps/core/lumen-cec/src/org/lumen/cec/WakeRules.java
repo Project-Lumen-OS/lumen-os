@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.cec;
 
+import org.lumen.hdmiports.GameDevice;
+
 /** Whether an HDMI device may turn the projector on, and whether one did. Plain Java. */
 public final class WakeRules {
     private WakeRules() {}
-
-    /** The device types of HDMI-CEC that play something: recorder 1, tuner 3, playback 4 (HdmiDeviceInfo). */
-    public static boolean isSource(int type) {
-        return type == 1 || type == 3 || type == 4;
-    }
 
     /**
      * Why the device at logical address {@code la} may not end a standby now, null when it may. Stock decides by its two switches
@@ -16,7 +13,7 @@ public final class WakeRules {
      * could not be read.
      */
     public static String refusal(int type, int la, Boolean master, Boolean wake, boolean poweringOff) {
-        if (!isSource(type) || la <= 0 || la >= 15) return "not a source device";
+        if (!GameDevice.plays(type) || la <= 0 || la >= 15) return "not a source device";
         if (!Boolean.TRUE.equals(master)) return master == null ? "HDMI-CEC not available" : "HDMI-CEC off";
         if (!Boolean.TRUE.equals(wake)) return "turn on with an HDMI device is off";
         return poweringOff ? "power-off in progress" : null;

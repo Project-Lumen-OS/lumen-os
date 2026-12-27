@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 /**
  * The HDMI-CEC defaults of every Lumen image (vendors/xgimi/cec_defaults.tsv, shipped as the app asset
@@ -33,85 +34,57 @@ public final class CecDefaults {
     public static final int VERSION = 1;
     public static final String ASSET = "lumen_cec/defaults.tsv";
 
-    private final Map<CecSetting, String> defaults;
-    private final Map<String, Map<CecSetting, String>> devices;
-    private final Map<String, List<CecSetting>> resets;
-    private final Map<CecSetting, String> owner;
-    private final Map<CecSetting, Boolean> stockAgain;
+    private final Map<CecSetting, String> defaults = new EnumMap<>(CecSetting.class), owner = new EnumMap<>(CecSetting.class),
+            stockAgain = new EnumMap<>(CecSetting.class);
+    private final Map<String, Map<CecSetting, String>> devices = new HashMap<>();
+    private final Map<String, List<CecSetting>> resets = new HashMap<>();
 
-    private CecDefaults(Map<CecSetting, String> defaults, Map<String, Map<CecSetting, String>> devices,
-                        Map<String, List<CecSetting>> resets, Map<CecSetting, String> owner,
-                        Map<CecSetting, Boolean> stockAgain) {
-        this.defaults = defaults;
-        this.devices = devices;
-        this.resets = resets;
-        this.owner = owner;
-        this.stockAgain = stockAgain;
-    }
+    /** One kind of line: how many fields it has, its name with them, and what it says. */
+    private record Directive(int fields, BiConsumer<CecDefaults, String[]> take) { }
+
+    private static final Map<String, Directive> DIRECTIVES = Map.of(
+            "default", new Directive(3, (t, f) -> put(t.defaults, setting(f[1]), f[2])),
+            "device", new Directive(4, (t, f) -> put(t.devices.computeIfAbsent(f[1], k -> new EnumMap<>(CecSetting.class)), setting(f[2]), f[3])),
+            "owner", new Directive(3, (t, f) -> put(t.owner, setting(f[1]), f[2])),
+            "stock_again", new Directive(3, (t, f) -> {
+                CecSetting s = setting(f[1]);
+                if (!s.writable() || s.row == null) throw new IllegalArgumentException(s.key + " is no switch of the page");
+                put(t.stockAgain, s, f[2]);
+            }),
+            "reset", new Directive(3, (t, f) -> {
+                CecSetting s = setting(f[2]);
+                if (!s.writable()) throw new IllegalArgumentException(s.key + " is no switch of the app");
+                List<CecSetting> l = t.resets.computeIfAbsent(f[1], k -> new ArrayList<>());
+                if (l.contains(s)) throw new IllegalArgumentException("reset " + f[1] + " " + s.key + " twice");
+                l.add(s);
+            }));
+
+    private CecDefaults() {}
 
     /** Parses the table text. Throws IllegalArgumentException naming the bad line. */
     public static CecDefaults parse(String text) {
-        Map<CecSetting, String> defaults = new EnumMap<>(CecSetting.class);
-        Map<String, Map<CecSetting, String>> devices = new HashMap<>();
-        Map<String, List<CecSetting>> resets = new HashMap<>();
-        Map<CecSetting, String> owner = new EnumMap<>(CecSetting.class);
-        Map<CecSetting, Boolean> stockAgain = new EnumMap<>(CecSetting.class);
+        CecDefaults t = new CecDefaults();
         String[] lines = text == null ? new String[0] : text.split("\n");
         for (int i = 0; i < lines.length; i++) {
-            String line = lines[i];
-            int hash = line.indexOf('#');
-            if (hash >= 0) line = line.substring(0, hash);
-            line = line.trim();
+            String line = lines[i].replaceFirst("#.*", "").trim();
             if (line.isEmpty()) continue;
             String[] f = line.split("\\s+");
+            Directive d = DIRECTIVES.get(f[0]);
             try {
-                switch (f[0]) {
-                    case "default":
-                        need(f, 3);
-                        put(defaults, setting(f[1]), f[2]);
-                        break;
-                    case "device":
-                        need(f, 4);
-                        put(devices.computeIfAbsent(f[1], k -> new EnumMap<>(CecSetting.class)), setting(f[2]), f[3]);
-                        break;
-                    case "owner":
-                        need(f, 3);
-                        put(owner, setting(f[1]), f[2]);
-                        break;
-                    case "stock_again": {
-                        need(f, 3);
-                        CecSetting s = setting(f[1]);
-                        if (!s.writable() || s.row == null) throw new IllegalArgumentException(s.key + " is no switch of the page");
-                        if (!"0".equals(f[2]) && !"1".equals(f[2])) throw new IllegalArgumentException("stock_again is 0 or 1");
-                        if (stockAgain.put(s, "1".equals(f[2])) != null) throw new IllegalArgumentException(s.key + " given twice");
-                        break;
-                    }
-                    case "reset":
-                        need(f, 3);
-                        CecSetting s = setting(f[2]);
-                        if (!s.writable()) throw new IllegalArgumentException(s.key + " is no switch of the app");
-                        List<CecSetting> l = resets.computeIfAbsent(f[1], k -> new ArrayList<>());
-                        if (l.contains(s)) throw new IllegalArgumentException("reset " + f[1] + " " + s.key + " twice");
-                        l.add(s);
-                        break;
-                    default:
-                        throw new IllegalArgumentException("unknown directive " + f[0]);
-                }
+                if (d == null) throw new IllegalArgumentException("unknown directive " + f[0]);
+                if (f.length != d.fields) throw new IllegalArgumentException(d.fields + " fields expected");
+                d.take.accept(t, f);
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException("defaults line " + (i + 1) + ": " + e.getMessage() + ": " + lines[i]);
             }
         }
         for (CecSetting s : CecSetting.values()) {
-            if (!defaults.containsKey(s)) throw new IllegalArgumentException("no default for " + s.key);
+            if (!t.defaults.containsKey(s)) throw new IllegalArgumentException("no default for " + s.key);
         }
-        for (CecSetting s : stockAgain.keySet()) {
-            if (!owner.containsKey(s)) throw new IllegalArgumentException("stock_again " + s.key + " without an owner line");
+        for (CecSetting s : t.stockAgain.keySet()) {
+            if (!t.owner.containsKey(s)) throw new IllegalArgumentException("stock_again " + s.key + " without an owner line");
         }
-        return new CecDefaults(defaults, devices, resets, owner, stockAgain);
-    }
-
-    private static void need(String[] f, int n) {
-        if (f.length != n) throw new IllegalArgumentException(n + " fields expected");
+        return t;
     }
 
     private static CecSetting setting(String key) {
@@ -127,31 +100,20 @@ public final class CecDefaults {
 
     /** The stock value of a setting on a device (an HdmiCecConfig value: "0" / "1" for a switch). */
     public String stock(String device, CecSetting s) {
-        Map<CecSetting, String> d = devices.get(device);
-        String v = d == null ? null : d.get(s);
-        return v != null ? v : defaults.get(s);
+        return devices.getOrDefault(device, Map.of()).getOrDefault(s, defaults.get(s));
     }
 
     /** The value the image of a device ships: the line "owner", else the stock one. */
     public String value(String device, CecSetting s) {
-        String v = stockAgain(s) ? null : owner.get(s);
-        return v != null ? v : stock(device, s);
+        return owner.containsKey(s) && !stockAgain(s) ? owner.get(s) : stock(device, s);
     }
 
     /** Lumen's own value of s goes back to stock (a stock_again line with 1). */
-    public boolean stockAgain(CecSetting s) {
-        return Boolean.TRUE.equals(stockAgain.get(s));
-    }
+    public boolean stockAgain(CecSetting s) { return "1".equals(stockAgain.get(s)); }
 
     /** The rows of {@link #ALL_ON} the all-on step still turns on (a stock_again row is left alone). */
     public List<CecRow> allOn() {
-        List<CecRow> l = new ArrayList<>();
-        for (CecRow r : ALL_ON) {
-            boolean back = false;
-            for (CecSetting s : CecSetting.values()) if (s.row == r && stockAgain(s)) back = true;
-            if (!back) l.add(r);
-        }
-        return Collections.unmodifiableList(l);
+        return ALL_ON.stream().filter(r -> Arrays.stream(CecSetting.values()).noneMatch(s -> s.row == r && stockAgain(s))).toList();
     }
 
     /**
@@ -170,10 +132,7 @@ public final class CecDefaults {
     }
 
     /** The switches the device puts back to stock once, in table order. */
-    public List<CecSetting> resets(String device) {
-        List<CecSetting> l = resets.get(device);
-        return l == null ? Collections.emptyList() : Collections.unmodifiableList(l);
-    }
+    public List<CecSetting> resets(String device) { return Collections.unmodifiableList(resets.getOrDefault(device, List.of())); }
 
     /** What the one-time step reads and writes on the unit (lumen-cec CecStockDefaults, a fake in the tests). */
     public interface Unit {
@@ -240,8 +199,8 @@ public final class CecDefaults {
      * device, turn off devices with the projector (and the projector follows the device), switch to a device when it
      * turns on, remote controls the device, soundbar sound (System Audio / ARC) and soundbar on with the projector.
      */
-    public static final List<CecRow> ALL_ON = Collections.unmodifiableList(Arrays.asList(CecRow.MASTER, CecRow.WAKE,
-            CecRow.SEND_STANDBY, CecRow.SWITCH, CecRow.REMOTE, CecRow.SOUNDBAR, CecRow.SOUNDBAR_ON));
+    public static final List<CecRow> ALL_ON = List.of(CecRow.MASTER, CecRow.WAKE,
+            CecRow.SEND_STANDBY, CecRow.SWITCH, CecRow.REMOTE, CecRow.SOUNDBAR, CecRow.SOUNDBAR_ON);
 
     /** The switches of the page (lumen-cec CecStockDefaults over CecSettings, a fake in the tests). */
     public interface Rows {
@@ -261,15 +220,10 @@ public final class CecDefaults {
 
     /**
      * Once per unit, on the first start of the build that brought the decision: every switch of
-     * {@link #ALL_ON} goes ON, also one the user had switched off before; the flag is set only when every present
+     * {@code rows} ({@link #allOn} of a table) goes ON, also one the user had switched off before; the flag is set only when every present
      * switch is ON, so an unknown or refused one is tried again at the next start. After that it never runs again: a
      * switch the user turns off stays off. True when it changed something.
      */
-    public static boolean allOnOnce(Rows u, List<String> log) {
-        return allOnOnce(u, ALL_ON, log);
-    }
-
-    /** {@link #allOnOnce(Rows, List)} over the rows of a table ({@link #allOn}). */
     public static boolean allOnOnce(Rows u, List<CecRow> rows, List<String> log) {
         if (u.done()) return false;
         boolean complete = true, changed = false;
