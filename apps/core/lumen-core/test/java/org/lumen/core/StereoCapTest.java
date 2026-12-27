@@ -408,7 +408,8 @@ final class StereoCapTest {
         StereoCap c = core();
         c.call("set", tb(), A);
         unit.readBreaks = true;
-        c.call("back", null, A);
+        assertThat(c.call("back", null, A)).containsEntry(CoreProtocol.KEY_VALUE, "off");      // what the vendor took is what Core knows
+        assertThat(events()).containsExactly("tb", "off").inOrder();
         assertThat(unit.sent).containsExactly("tb", "off").inOrder();
         assertThat(kept.mode).isEqualTo("tb");
         later.pass(20_000);
@@ -600,6 +601,73 @@ final class StereoCapTest {
         assertThat(c.own("off")).isFalse();
         assertThat(c.own("sbs")).isTrue();
         assertThat(c.own("sbs")).isFalse();
+    }
+
+    /** A module switches its own mode off, and the vendor takes that without doing it: it is owed as after any other end. */
+    @Test void anOffOfAModuleThatDoesNothingIsSentAgain() throws Exception {
+        StereoCap c = core();
+        c.call("set", tb(), A);
+        unit.offIgnored = true;
+        c.call("set", mode("off"), A);
+        assertThat(c.held()).isNull();
+        assertThat(kept.mode).isEqualTo("tb");
+        unit.offIgnored = false;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        assertThat(unit.mode).isEqualTo("off");
+        assertThat(kept.mode).isEmpty();
+    }
+
+    /** The vendor refuses the second module and shows its mode in place of the one of the first: nobody holds that one, and it goes off. */
+    @Test void aRefusedModeThatTookThePlaceOfAnotherGoesOff() throws Exception {
+        StereoCap c = core();
+        c.call("set", tb(), A);
+        unit.onWrite = () -> {
+            unit.onWrite = () -> { };
+            unit.mode = "sbs";
+            throw new IllegalStateException("vendor");
+        };
+        assertThat(c.call("set", mode("sbs"), B)).containsEntry(CoreProtocol.KEY_REFUSED, true);
+        assertThat(c.held()).isNull();
+        assertThat(unit.mode).isEqualTo("off");
+        assertThat(kept.mode).isEmpty();
+    }
+
+    /** Core looks at the screen now and then: a mode that still shows is still held, and one that does not leaves nothing to try. */
+    @Test void aLookLeavesTheHolderWhatShows() throws Exception {
+        StereoCap c = core();
+        c.call("set", tb(), A);
+        now += unit.readMs();
+        assertThat(c.call("info", null, A)).containsEntry(CoreProtocol.KEY_HELD, true);
+        assertThat(kept.mode).isEqualTo("tb");
+        unit.mode = "sbs";                                                     // the user's, and nobody told Core
+        c.call("back", null, A);
+        assertThat(unit.mode).isEqualTo("sbs");
+        assertThat(kept.mode).isEmpty();
+        assertThat(later.jobs).isEmpty();
+    }
+
+    /** One debt has ended by itself. A later one that only a look finds, a mode whose fate the vendor did not tell, is paid as well. */
+    @Test void aDebtAfterAnEndedOneIsPaidToo() throws Exception {
+        StereoCap c = core();
+        c.call("set", tb(), A);
+        unit.offRefused = CoreProtocol.STEREO_VENDOR;
+        c.clientGone(A);
+        later.pass(0);
+        unit.offRefused = null;
+        unit.mode = "off";                                                     // the end of the video
+        c.changed("off");
+        later.pass(5_000);
+        assertThat(later.jobs).isEmpty();
+        c.call("set", tb(), A);
+        unit.writeBreaks = unit.readBreaks = true;
+        c.call("set", mode("sbs"), B);
+        unit.writeBreaks = unit.readBreaks = false;
+        unit.mode = "sbs";
+        now += unit.readMs();
+        assertThat(c.call("info", null, A)).containsEntry(CoreProtocol.KEY_HELD, false);
+        later.pass(5_000);
+        assertThat(unit.mode).isEqualTo("off");
+        assertThat(kept.mode).isEmpty();
     }
 
     /** Somebody only looks at a mode that a dead Core has left, before this one has come to it: it is owed from then on. */

@@ -236,23 +236,8 @@ class HdmiAudioCapTest {
 
     /** The app starts again, and the bridge is not there yet: whether copies of the run before it lie there is asked until it says so. */
     @Test void whatAnEarlierRunLeftGoesAsSoonAsTheBridgeAnswers() {
-        List<Boolean> left = new ArrayList<>(Arrays.asList(null, null, true));
         DvBlackCapTest.Later later = new DvBlackCapTest.Later();
-        HdmiAudioCap c = new HdmiAudioCap(new HdmiAudioCap.Unit() {
-            @Override public boolean earcLinked() { return true; }
-            @Override public Map<String, byte[]> stock() throws Exception { return u.stock(); }
-            @Override public boolean bind(Map<String, byte[]> files) throws Exception { return u.bind(files); }
-            @Override public boolean unbind() throws Exception { return u.unbind(); }
-
-            @Override public Boolean unbindLeft() {
-                u.trace.add("left");
-                return left.remove(0);
-            }
-
-            @Override public int shownPort() { return u.shown; }
-            @Override public boolean reload(int port, String why) { return u.reload(port, why); }
-            @Override public String route() { return u.route(); }
-        }, later);
+        HdmiAudioCap c = new HdmiAudioCap(over(null, null, true), later);
         u.stockGone = true;
         u.shown = 2;
         c.startup();
@@ -267,6 +252,63 @@ class HdmiAudioCapTest {
         assertThat(later.jobs).isEmpty();
         c.onPort(3);
         assertThat(c.held()).containsExactly(1, 4);
+    }
+
+    /** The unit, whose bridge answers so, one after the other, when it is asked at the start what an earlier run has left. */
+    private HdmiAudioCap.Unit over(Boolean... answers) {
+        List<Boolean> left = new ArrayList<>(Arrays.asList(answers));
+        return new HdmiAudioCap.Unit() {
+            @Override public boolean earcLinked() { return true; }
+            @Override public Map<String, byte[]> stock() throws Exception { return u.stock(); }
+            @Override public boolean bind(Map<String, byte[]> files) throws Exception { return u.bind(files); }
+            @Override public boolean unbind() throws Exception { return u.unbind(); }
+
+            @Override public Boolean unbindLeft() {
+                u.trace.add("left");
+                return left.remove(0);
+            }
+
+            @Override public int shownPort() { return u.shown; }
+            @Override public boolean reload(int port, String why) { return u.reload(port, why); }
+            @Override public String route() { return u.route(); }
+        };
+    }
+
+    /** A module binds before the bridge has said what an earlier run left: an input that the module does not change may have read an old copy, and reads its file again. */
+    @Test void aBindBeforeThatAnswerLeavesNoInputWithAnOldCopy() throws Exception {
+        u.stock.replaceAll((name, stock) -> EdidDolbyTest.dvLike());
+        HdmiAudioCap c = new HdmiAudioCap(over((Boolean) null));
+        c.startup();
+        c.dolby().call(CoreProtocol.HDMI_DV_SET, new LinkedHashMap<>(Map.of(CoreProtocol.KEY_OFF, new int[] {2})), MOD);
+        u.trace.clear();
+        c.onPort(1);
+        c.onPort(1);
+        assertThat(u.trace).containsExactly("reload 1 stock EDID");
+    }
+
+    /** The bridge cannot take anything away at the start: it is asked until it can. */
+    @Test void aBridgeThatFailsAtTheStartIsAskedAgain() {
+        DvBlackCapTest.Later later = new DvBlackCapTest.Later();
+        u.unbindOk = false;
+        new HdmiAudioCap(u, later).startup();
+        u.unbindOk = true;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        assertThat(u.trace).containsExactly("unbind", "stock", "unbind").inOrder();
+    }
+
+    /** An input comes on the screen and does not take the relink. The user stays on it, so only the time brings the next try. */
+    @Test void anInputThatComesOnScreenAndDoesNotReadIsAskedAgain() throws Exception {
+        DvBlackCapTest.Later later = new DvBlackCapTest.Later();
+        HdmiAudioCap c = new HdmiAudioCap(u, later);
+        c.call(HdmiAudioCap.VERB_PCM, new LinkedHashMap<>(Map.of("channels", 6)), MOD);
+        u.trace.clear();
+        u.reloadOk = false;
+        u.shown = 2;
+        c.onPort(2);
+        u.reloadOk = true;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        assertThat(u.trace).containsExactly("reload 2 multichannel PCM EDID", "reload 2 multichannel PCM EDID").inOrder();
+        assertThat(c.held()).containsExactly(2);
     }
 
     /** Nothing was left: no input reads its EDID again, for the picture goes away for a second then. */

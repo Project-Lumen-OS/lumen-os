@@ -107,7 +107,7 @@ public final class StereoCap implements CoreCalls.Capability {
     /** Where a gone holder's mode goes off. */
     private final Debt.Worker worker;
     private final Mark mark;
-    /** A mode of a module is on the screen, or may be, and nobody holds it. */
+    /** The next try to switch off what is {@link #owed}. */
     private final Debt debt;
     /** Held across the unit's reads and writes, one at a time; never together with a wait for this object's monitor. */
     private final Object io = new Object();
@@ -212,7 +212,6 @@ public final class StereoCap implements CoreCalls.Capability {
                 held = null;
                 ours.clear();
                 keep();                                       // a mode on its way right now stays in it
-                debt.paid();
             }
         }
         events.post(CoreProtocol.EV_STEREO, now);
@@ -312,7 +311,6 @@ public final class StereoCap implements CoreCalls.Capability {
                 ours.clear();
                 ours.add(want);
                 keep();
-                debt.paid();
             }
         }
         if (on) {
@@ -320,8 +318,7 @@ public final class StereoCap implements CoreCalls.Capability {
             return;
         }
         blind = false;
-        if (confirmed()) debt.paid();
-        else debt.owe(Debt.FIRST_MS);
+        if (!confirmed()) debt.owe(Debt.FIRST_MS);
     }
 
     /** Under {@link #io}: the module hears a refusal. If the vendor shows the mode all the same, or does not say, it is owed. */
@@ -360,17 +357,17 @@ public final class StereoCap implements CoreCalls.Capability {
         }
     }
 
-    /** The time of the next try has come. */
+    /** The time of the next try has come. When the mode is off, somebody else's or a new holder's by now, there is nothing to do. */
     private void again(long next) {
         synchronized (io) {
+            debt.paid();                                      // no other try is on its way
             if (owed()) giveBack(next);
         }
     }
 
     /** Under {@link #io}: what is owed goes off, or is tried again in {@code next} ms. */
     private void giveBack(long next) {
-        if (goesOff()) debt.paid();
-        else debt.owe(next);
+        if (!goesOff()) debt.owe(next);
     }
 
     /** Under {@link #io}: true when no mode of a module is on the screen any more. */
@@ -418,7 +415,6 @@ public final class StereoCap implements CoreCalls.Capability {
             }
             ours.retainAll(Collections.singleton(now));
             keep();
-            if (ours.isEmpty()) debt.paid();
         }
         told(now);
     }

@@ -823,6 +823,14 @@ class KernelModulesTest {
         assertThat(later.jobs).isEmpty();
     }
 
+    /** Off without an answer is not off: the module hears so each time, and the note stays. */
+    @Test void anUnloadWithoutAnAnswerIsNoSuccess() throws Exception {
+        call("load", MODULE);
+        unit.answer = false;
+        for (int k = 0; k < 2; k++) assertThat(reason(call("unload", MODULE))).isEqualTo("loader");
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test");
+    }
+
     /** A loader that refuses for good is not started for ever. The next Core asks once more. */
     @Test void aRefusedUnloadIsAskedAgainForFiveMinutesAndByTheNextCore() throws Exception {
         KernelModules c = new KernelModules(unit, later);

@@ -361,8 +361,7 @@ public final class KernelModules implements CoreCalls.Capability {
                 last = pkg + ": unload again " + x;
             }
         }
-        if (owed().isEmpty() || next >= Debt.MAX_MS) debt.paid();
-        else debt.owe(next);
+        if (!owed().isEmpty() && next < Debt.MAX_MS) debt.owe(next);
     }
 
     private List<String> has(String pkg) {
@@ -433,10 +432,7 @@ public final class KernelModules implements CoreCalls.Capability {
 
     private Map<String, Object> out(String pkg) throws Exception {
         Env e = env();
-        if (e.profile == null) {
-            if (owed(pkg)) unit.remove(HAS + pkg);     // a note from another system: this kernel takes none
-            return refusal(pkg, e.reason);
-        }
+        if (e.profile == null) return refusal(pkg, e.reason);
         refresh(e.profile.name);
         if (!told) return refusal(pkg, CoreProtocol.KMOD_LOADER);      // nobody knows what is in, so nothing counts as out
         List<String> mine = has(pkg);                  // the package may be gone, and its rows with it

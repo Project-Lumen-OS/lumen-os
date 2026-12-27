@@ -198,7 +198,6 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     /** Under {@link #io}: what the bridge or the input {@code port} on screen did not do is asked again in {@code next} ms. */
     private void settle(int port, long next) {
         if (stuck || due(port)) debt.owe(next);
-        else debt.paid();
     }
 
     /** {@code port} has read other files than those of now. */
@@ -208,10 +207,10 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     public void onEarc(boolean linked) {
         if (linked) return;
         synchronized (io) {
-            if (stuck && unbindQuietly()) syncShown();
-        }
-        synchronized (this) {
-            if (holder == null && steps == 0) return;
+            if (stuck) {
+                unbindQuietly();
+                syncShown();
+            }
         }
         release("eARC gone", null);
     }
@@ -423,8 +422,8 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         syncShown();
     }
 
-    /** True when no copy is left. Else it is asked again (Debt, the next input on screen), the next bind replaces them, a reboot drops them. */
-    private boolean unbindQuietly() {
+    /** {@link #stuck} says whether a copy is left. If so it is asked again (Debt, the next input on screen), the next bind replaces them, a reboot drops them. */
+    private void unbindQuietly() {
         try {
             if (unknown) {
                 Boolean left = unit.unbindLeft();
@@ -437,7 +436,6 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         } catch (Exception e) {
             stuck = true;
         }
-        return !stuck;
     }
 
     /** Under {@link #io}: copies of an earlier run lay over the files, and any input may have read one. */

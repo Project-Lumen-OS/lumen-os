@@ -3,8 +3,8 @@ package org.lumen.core;
 
 /**
  * What Core has lent to a module and did not get back: the vendor refused, threw or said nothing. The holder is out all the same, and the
- * way back is tried again, less and less often, until the capability says {@link #paid}: it is confirmed, the user has chosen otherwise, or
- * a new holder has it now. One for every capability whose way back can fail (3D, the EDID copies, the black of Dolby Vision, kernel
+ * way back is tried again, less and less often, until it is confirmed, the user has chosen otherwise, or a new holder has it now. A try
+ * asks the capability what is owed at that moment, and one that finds nothing is the last; {@link #paid} calls the next one off. One for every capability whose way back can fail (3D, the EDID copies, the black of Dolby Vision, kernel
  * modules). The light has its own watchdog, since the lease of its holders needs one anyway ({@link LightGovernor#tick}).
  *
  * <p>This is only the memory of the Core that runs. What has to outlive it (a mark in a property, a file, the layer itself) belongs to the

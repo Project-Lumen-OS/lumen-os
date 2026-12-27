@@ -4,10 +4,4 @@
 # ./gradlew :lumen-core:pitCheck: every survivor must be a row here, and every row must still be a survivor.
 class	method	line	index	description	reason
 CoreCalls$Caller	hashCode	98	5	replaced int return with 0 for org/lumen/core/CoreCalls$Caller::hashCode	a hash only has to be the same for equal callers: 0 for all is a right one, and equals tells them apart
-HdmiAudioCap	onEarc	187	53	negated conditional	without a holder the release behind it finds nobody and changes nothing, and a bind that ran has ended before this line: it waits for the same lock
-HdmiAudioCap	unbindQuietly	388	41	replaced boolean return with true for org/lumen/core/HdmiAudioCap::unbindQuietly	the only reader goes on to syncShown then, and that does nothing while a copy is left
-StereoCap	left	205	39	replaced boolean return with true for org/lumen/core/StereoCap::left	this return gives true already
-StereoCap	left	209	82	replaced boolean return with false for org/lumen/core/StereoCap::left	this return gives false already
-StereoCap	left	212	112	replaced boolean return with false for org/lumen/core/StereoCap::left	this return gives false already
-StereoCap	left	215	126	replaced boolean return with true for org/lumen/core/StereoCap::left	this return gives true already
 ModuleMenuPlan$Place	hashCode	143	6	replaced int return with 0 for org/lumen/core/ModuleMenuPlan$Place::hashCode	a hash only has to be the same for equal places: 0 for all is a right one, and equals tells them apart

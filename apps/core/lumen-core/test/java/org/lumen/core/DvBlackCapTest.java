@@ -542,6 +542,17 @@ class DvBlackCapTest {
         assertThat(later.jobs).isEmpty();
     }
 
+    /** A start without a layer has the stock files, so nothing is owed, also when the vendor does not answer then. */
+    @Test void aStartWithoutALayerOwesNothing() {
+        Fake silent = new Fake() {
+            @Override public boolean rebuild() { throw new IllegalStateException("no answer"); }
+        };
+        silent.staleFlag = true;
+        new DvBlackCap(silent, later).startup();
+        assertThat(silent.staleFlag).isTrue();
+        assertThat(later.jobs).isEmpty();
+    }
+
     /** The app starts again over a layer that nobody can read now: it may be the corrected one, so the stock floor goes in. */
     @Test void aLayerThatCannotBeReadAtTheStartGetsTheStockFloor() {
         set(DvBlackCap.CORRECTED, A);
