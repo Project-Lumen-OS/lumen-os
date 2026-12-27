@@ -3,11 +3,15 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 import org.lumen.menu.FeatureId;
@@ -55,26 +59,47 @@ final class InputPictures implements ValueSource {
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
-    private static InputCopy.Store store(Context c) {
+    /** One for the process: what is saved later lands later. */
+    private static final ExecutorService DISK = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-input-pictures"));
+
+    static InputCopy.Store store(Context c) {
         return new InputCopy.Store() {
             @Override public String load() {
                 try {
                     return prefs(c).getString(KEY, "");
                 } catch (RuntimeException e) {
                     Log.w(TAG, "read " + e);
-                    return "";
+                    return null;
                 }
             }
 
-            @Override public void save(String text) {
-                if (text == null || text.isEmpty()) prefs(c).edit().remove(KEY).apply();
-                else prefs(c).edit().putString(KEY, text).apply();
+            @Override public void save(String text, Consumer<Boolean> kept) {
+                DISK.execute(() -> {
+                    boolean ok = write(c, text);
+                    new Handler(Looper.getMainLooper()).post(() -> kept.accept(ok));
+                });
             }
         };
     }
 
+    private static boolean write(Context c, String text) {
+        try {
+            SharedPreferences.Editor e = prefs(c).edit();
+            if (text.isEmpty()) e.remove(KEY);
+            else e.putString(KEY, text);
+            if (e.commit()) return true;
+            Log.w(TAG, "the disk did not take the copies");
+        } catch (RuntimeException e) {
+            Log.w(TAG, "write " + e);
+        }
+        return false;
+    }
+
     /** A copy or the switch is stored (cheap, no device): only then do the vendor events lead to a read. */
-    static boolean stored(Context c) { return !store(c).load().isEmpty(); }
+    static boolean stored(Context c) {
+        String text = store(c).load();
+        return text != null && !text.isEmpty();
+    }
 
     @Override public Set<FeatureId> features() { return ROWS; }
 

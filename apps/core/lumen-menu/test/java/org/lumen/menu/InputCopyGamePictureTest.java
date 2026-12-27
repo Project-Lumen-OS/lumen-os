@@ -4,6 +4,8 @@ package org.lumen.menu;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import java.util.function.Consumer;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -23,7 +25,10 @@ public final class InputCopyGamePictureTest {
         return new InputCopy(null, p, onMain -> onMain.accept(1), new InputCopy.Store() {
             @Override public String load() { return stored; }
 
-            @Override public void save(String text) { stored = text; }
+            @Override public void save(String text, Consumer<Boolean> kept) {
+                stored = text;
+                kept.accept(true);
+            }
         });
     }
 

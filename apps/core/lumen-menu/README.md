@@ -59,6 +59,8 @@ Lumen Core and the network API.
 - All settings: `AllSettingsOrder` with `FullLayout`, the editor is `FullEditPages`.
 - "Picture on every input": `InputCopy` decides what goes to which input, `PicturePass` reads and writes it one call after the
   other, `CopiedPictures` is what is remembered. A pass belongs to one picture on one input and ends when another one is on screen.
+  Nothing is written to the projector before the disk has said that it has the values from before (`InputCopy.keep`), so Undo knows them after a
+  power cut at any moment. A disk that refuses lets the copy not begin.
 
 ## Rows of Store modules
 

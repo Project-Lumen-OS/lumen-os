@@ -259,7 +259,7 @@ public final class MenuRemoteTest {
         device.input = 2;                                      // another input with its own values
         device.holds.put(FeatureId.PQ_CONTRAST, "10");
         store.moved();
-        assertThat(device.holds.get(FeatureId.PQ_CONTRAST)).isEqualTo("40");
+        while (!"40".equals(device.holds.get(FeatureId.PQ_CONTRAST))) work();     // once the disk has what this input had
     }
 
     /** The stored lens positions are there with the row of the menu alone, and nothing moves while a screen holds the motors. */

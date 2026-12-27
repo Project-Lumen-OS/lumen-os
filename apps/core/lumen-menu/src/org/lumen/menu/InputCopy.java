@@ -35,8 +35,8 @@ import java.util.function.Consumer;
  *
  * <p>What is stored is {@link CopiedPictures}, the reads and writes of the page are {@link PicturePass}; here is what is copied when. A pass
  * of many calls belongs to one picture on one input. When another one is on screen before its end it stops, nothing of it is stored as done
- * ({@link #still}), and the news of that other one begins the next look. What the input had is stored before the first write, so a pass may be
- * cut anywhere, by the power too.
+ * ({@link #still}), and the news of that other one begins the next look. What the input had is on the disk before the first write
+ * ({@link #keep}), so a pass may be cut anywhere, by the power too. A disk that does not take it lets nothing begin.
  *
  * <p>Three user actions: {@link #copy} (this input's values of the mode and signal type on screen go to every other
  * input, with a question in the menu), {@link #undo} (every input that took the copy gets back the values it had
@@ -62,9 +62,11 @@ public final class InputCopy {
 
     /** Where the copies live (the app's own preferences): one text, empty when nothing is stored. */
     public interface Store {
+        /** Null: it cannot be read now, and nothing may be written over it. */
         String load();
 
-        void save(String text);
+        /** Off the main thread, in the order of the calls. {@code kept} hears on the main thread whether the disk has it. */
+        void save(String text, Consumer<Boolean> kept);
     }
 
     /** What an action did. */
@@ -216,9 +218,17 @@ public final class InputCopy {
     /** Same settings on all inputs: on = a copy now ({@link #copy}), then every change is shared; off = stock again. */
     public void setSame(boolean on, Consumer<Done> done) {
         if (!on) {
+            boolean was = stored().same;
+            if (stored == null) { done.accept(new Done(Outcome.FAILED, null, null, null, 0)); return; }
             stored().same = false;
-            save();
-            done.accept(new Done(Outcome.DONE, null, null, null, 0));
+            shown = new Shown(stored());
+            store.save(stored().text(), kept -> {
+                if (!kept && was) {                            // it would be on again after the next start
+                    stored().same = true;
+                    save();
+                }
+                done.accept(new Done(kept ? Outcome.DONE : Outcome.FAILED, null, null, null, 0));
+            });
             return;
         }
         serial(done, () -> doCopy(true));
@@ -287,21 +297,22 @@ public final class InputCopy {
             ProjectorFeatures.Note lock = page.lockOf(h.st);
             if (lock != null) { end(Outcome.LOCKED, h, lock, 0); return; }   // later, when the page is open
             page.capture(h.st, cur -> still(h, () -> {
-                if (back == null && e.undo > 0) {                          // what Undo gives back: each value as it was before it was taken first
-                    Map<String, String> before = e.before.computeIfAbsent(h.input, i -> new LinkedHashMap<>());
-                    for (String k : need.keySet()) if (cur.containsKey(k)) before.putIfAbsent(k, cur.get(k));
-                    save();                                                // now: after a power cut in the middle of the writes nobody knows them any more
-                }
                 Map<String, String> want = new LinkedHashMap<>();
                 if (back != null) want.putAll(back);
                 want.putAll(need);
-                page.write(h.st, cur, want, go -> still(h, go), n -> still(h, () -> {
+                Runnable write = () -> page.write(h.st, cur, want, go -> still(h, go), n -> still(h, () -> {
                     e.back.remove(h.input);
                     if (!e.vals.isEmpty()) e.taken.put(h.input, e.ver);
                     if (e.empty()) stored().entries.remove(h.key);
-                    save();
+                    save();                                                // not kept: the input takes the same values once more after a start
                     end(Outcome.DONE, h, null, n);
                 }));
+                if (back != null || e.undo == 0) { write.run(); return; }
+                // what Undo gives back: each value as it was before it was taken first. After a power cut in the middle of the writes nobody else knows them
+                keep(h, () -> {
+                    Map<String, String> before = e.before.computeIfAbsent(h.input, i -> new LinkedHashMap<>());
+                    for (String k : need.keySet()) if (cur.containsKey(k)) before.putIfAbsent(k, cur.get(k));
+                }, () -> sameAgain(h, write));
             }));
         });
     }
@@ -313,19 +324,19 @@ public final class InputCopy {
             if (lock != null) { end(Outcome.LOCKED, h, lock, 0); return; }
             page.capture(h.st, vals -> still(h, () -> {
                 if (vals.isEmpty()) { end(Outcome.FAILED, h, null, 0); return; }
-                CopiedPictures.Entry old = stored().entries.get(h.key);
-                CopiedPictures.Entry e = new CopiedPictures.Entry();
-                e.ver = (old == null ? 0 : old.ver) + 1;
-                for (Map.Entry<String, String> v : vals.entrySet()) e.put(v.getKey(), v.getValue());
-                e.taken.put(h.input, e.ver);
-                e.undo = e.ver;
-                stored().entries.put(h.key, e);
-                if (turnOn) {
-                    stored().same = true;
-                    stored().asked = rows(EnumSet.allOf(FeatureId.class));
-                }
-                save();
-                end(Outcome.DONE, h, null, vals.size());
+                keep(h, () -> {
+                    CopiedPictures.Entry old = stored().entries.get(h.key);
+                    CopiedPictures.Entry e = new CopiedPictures.Entry();
+                    e.ver = (old == null ? 0 : old.ver) + 1;
+                    for (Map.Entry<String, String> v : vals.entrySet()) e.put(v.getKey(), v.getValue());
+                    e.taken.put(h.input, e.ver);
+                    e.undo = e.ver;
+                    stored().entries.put(h.key, e);
+                    if (turnOn) {
+                        stored().same = true;
+                        stored().asked = rows(EnumSet.allOf(FeatureId.class));
+                    }
+                }, () -> end(Outcome.DONE, h, null, vals.size()));
             }));
         });
     }
@@ -339,15 +350,15 @@ public final class InputCopy {
             page.capture(h.st, vals -> still(h, () -> {
                 vals.keySet().removeIf(k -> NOT_INTO_GAME.contains(FeatureId.of(k.split("@", 2)[0])));
                 if (vals.isEmpty()) { end(Outcome.FAILED, h, null, 0); return; }
-                String key = PictureNow.GAME + "|" + h.st.format().name();
-                CopiedPictures.Entry old = stored().entries.get(key);
-                CopiedPictures.Entry e = new CopiedPictures.Entry();
-                e.ver = (old == null ? 0 : old.ver) + 1;
-                for (Map.Entry<String, String> v : vals.entrySet()) e.put(v.getKey(), v.getValue());
-                e.undo = e.ver;                              // no game picture has it yet, this input's neither
-                stored().entries.put(key, e);
-                save();
-                end(Outcome.DONE, h, null, vals.size());
+                keep(h, () -> {
+                    String key = PictureNow.GAME + "|" + h.st.format().name();
+                    CopiedPictures.Entry old = stored().entries.get(key);
+                    CopiedPictures.Entry e = new CopiedPictures.Entry();
+                    e.ver = (old == null ? 0 : old.ver) + 1;
+                    for (Map.Entry<String, String> v : vals.entrySet()) e.put(v.getKey(), v.getValue());
+                    e.undo = e.ver;                          // no game picture has it yet, this input's neither
+                    stored().entries.put(key, e);
+                }, () -> end(Outcome.DONE, h, null, vals.size()));
             }));
         });
     }
@@ -361,18 +372,20 @@ public final class InputCopy {
             back.ver = e.ver;
             back.back.putAll(e.before);
             for (Map.Entry<Integer, Map<String, String>> b : e.back.entrySet()) back.back.putIfAbsent(b.getKey(), b.getValue());
-            if (back.empty()) stored().entries.remove(h.key);
-            else stored().entries.put(h.key, back);
-            stored().same = false;                           // the switch would share the copy again
-            save();
             Map<String, String> mine = back.back.get(h.input);
-            if (mine == null) { end(Outcome.DONE, h, null, 0); return; }
-            page.capture(h.st, cur -> still(h, () -> page.write(h.st, cur, mine, go -> still(h, go), n -> still(h, () -> {     // the input on screen gets its values back now
-                back.back.remove(h.input);
+            keep(h, () -> {
                 if (back.empty()) stored().entries.remove(h.key);
-                save();
-                end(Outcome.DONE, h, null, n);
-            }))));
+                else stored().entries.put(h.key, back);
+                stored().same = false;                       // the switch would share the copy again
+            }, () -> {
+                if (mine == null) { end(Outcome.DONE, h, null, 0); return; }
+                page.capture(h.st, cur -> still(h, () -> page.write(h.st, cur, mine, go -> still(h, go), n -> still(h, () -> {     // the input on screen gets its values back now
+                    back.back.remove(h.input);
+                    if (back.empty()) stored().entries.remove(h.key);
+                    save();
+                    end(Outcome.DONE, h, null, n);
+                }))));
+            });
         });
     }
 
@@ -411,6 +424,14 @@ public final class InputCopy {
             page.homeAgain();
             end(Outcome.FAILED, null, null, 0);
         }));
+    }
+
+    /** {@code go} while the picture of {@code h} is still the one on screen: the disk took its time, and the film may have changed meanwhile. */
+    private void sameAgain(Here h, Runnable go) {
+        readHere(now -> {
+            if (now != null && now.input == h.input && now.key.equals(h.key)) go.run();
+            else end(Outcome.FAILED, null, null, 0);
+        });
     }
 
     private Here here(Integer input, MenuState st) {
@@ -481,13 +502,18 @@ public final class InputCopy {
         if (next != null) next.run();
     }
 
+    /** What is stored. While it cannot be read this is nothing, and {@link #stored} stays null. */
     private CopiedPictures stored() {
-        if (stored == null) {
-            CopiedPictures s = CopiedPictures.parse(store.load());
-            if (s.asked == null) s.asked = rows(s.knowsProfessional() ? EnumSet.allOf(FeatureId.class) : CopiedPictures.FROM_THE_START);
-            stored = s;
-        }
-        return stored;
+        if (stored != null) return stored;
+        String text = store.load();
+        if (text != null) stored = read(text);
+        return text != null ? stored : read("");
+    }
+
+    private CopiedPictures read(String text) {
+        CopiedPictures s = CopiedPictures.parse(text);
+        if (s.asked == null) s.asked = rows(s.knowsProfessional() ? EnumSet.allOf(FeatureId.class) : CopiedPictures.FROM_THE_START);
+        return s;
     }
 
     /** The rows of the menu that a copy takes, those of {@code of}. */
@@ -498,9 +524,33 @@ public final class InputCopy {
         return out;
     }
 
+    /**
+     * {@code change} of what is stored, and {@code then} once the disk has it: nothing goes to the device, and nothing is said to be done, on the
+     * strength of values that a power cut would take. A disk that refuses leaves everything as it was, and the action has failed.
+     */
+    private void keep(Here h, Runnable change, Runnable then) {
+        String was = stored().text();
+        if (stored == null) { end(Outcome.FAILED, h, null, 0); return; }     // unread: it may be the user's copies
+        change.run();
+        boolean same = stored().same;
+        store.save(stored().text(), guarded(kept -> {
+            if (kept) {
+                shown = new Shown(stored());
+                then.run();
+                return;
+            }
+            boolean off = same && !stored().same;                            // the user has switched it off meanwhile
+            stored = read(was);
+            if (off) stored.same = false;
+            save();                                                          // whoever keeps the text in memory forgets the refused one too
+            end(Outcome.FAILED, h, null, 0);
+        }));
+    }
+
+    /** What the device has done already, or what costs nothing when it is lost: nobody waits for the disk. */
     private void save() {
         shown = new Shown(stored());
-        store.save(stored().text());
+        store.save(stored().text(), kept -> { });
     }
 
     /** What the menu shows of the stored copies. It is read on another thread than the one that changes them. */
@@ -518,7 +568,10 @@ public final class InputCopy {
 
     private Shown shown() {
         Shown s = shown;
-        if (s == null) shown = s = new Shown(CopiedPictures.parse(store.load()));
+        if (s != null) return s;
+        String text = store.load();
+        s = new Shown(CopiedPictures.parse(text));
+        if (text != null) shown = s;
         return s;
     }
 
