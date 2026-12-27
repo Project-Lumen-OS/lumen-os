@@ -161,7 +161,7 @@ class LinkGatesTest {
         check(lost().isEmpty() && lost(PaxErofsAttribute.UID to PaxErofsSource.FORCED) == setOf(PackWireAttribute.OWNER) && lost(PaxErofsAttribute.GID to PaxErofsSource.FORCED) == setOf(PackWireAttribute.OWNER))
         check(lost(PaxErofsAttribute.MODE to PaxErofsSource.FORCED, PaxErofsAttribute.LABEL to PaxErofsSource.DROPPED) == setOf(PackWireAttribute.MODE, PackWireAttribute.LABEL))
         wire(deliver()).requireNoLoss()
-        refused("Refused before packaging: PAX_LZ4HC_NOINLINE_V1 would lose Android metadata {LABEL=3}") { PackWireBinding(emptyMap(), ErofsProfile.PAX_LZ4HC_NOINLINE_V1, mapOf(PackWireAttribute.LABEL to 3)).requireNoLoss() }
+        refused("Refused before packaging: PAX_LZ4HC_NOINLINE_V1 would lose Android metadata {LABEL=3}") { PackWireBinding(emptyMap(), ErofsProfile.PAX_LZ4HC_NOINLINE_V1, mapOf(PackWireAttribute.LABEL to 3), "").requireNoLoss() }
     }
 
     @Test fun wireStale(): Unit = lab.run {

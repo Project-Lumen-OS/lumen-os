@@ -412,7 +412,7 @@ class CapabilityGatesTest {
         fun lost(mask: ULong) = dropping.losses(PackWireEntry(FILE, 'F', "0 0", "0644", mask))
         check(lost(0uL) == setOf(PackWireAttribute.LABEL) && lost(USUAL) == setOf(PackWireAttribute.LABEL, PackWireAttribute.CAPABILITY))
         wire(d).requireNoLoss()
-        fun record(vararg losses: Pair<PackWireAttribute, Int>) = PackWireBinding(emptyMap(), ErofsProfile.PAX_LZ4HC_NOINLINE_V1, mapOf(*losses)).render()
+        fun record(vararg losses: Pair<PackWireAttribute, Int>) = PackWireBinding(emptyMap(), ErofsProfile.PAX_LZ4HC_NOINLINE_V1, mapOf(*losses), "").render()
         check("lost.CAPABILITY=2" in record(PackWireAttribute.CAPABILITY to 2).lines() && "CAPABILITY" !in record() && "CAPABILITY" !in wire(d).render())
     }
 }

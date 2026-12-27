@@ -8,7 +8,7 @@ plugins {
 // the checks of build-logic itself (build-logic/src/test)
 tasks.named("check") { dependsOn(gradle.includedBuild("build-logic").task(":test")) }
 
-// What `./gradlew wrapper` writes into gradle/wrapper/gradle-wrapper.properties beside another version: a download that fails is tried again after 1, 2, 4 seconds and so on, as for the
+// What the task `wrapper` of Gradle writes into gradle/wrapper/gradle-wrapper.properties beside another version: a download that fails is tried again after 1, 2, 4 seconds and so on, as for the
 // libraries (gradle.properties).
 tasks.wrapper {
     retries = 5
