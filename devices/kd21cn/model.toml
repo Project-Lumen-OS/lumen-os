@@ -1,19 +1,16 @@
-# JMGO KD21CN, in preparation (devices/kd21cn/README.md): described and not supported. No image, no start, no release.
+# JMGO N5S Ultra (KD21CN), in preparation (devices/kd21cn/README.md): its stock has been read, and nothing of Lumen has run on one. No image, no start, no release.
 # What it lacks before its first image: ./gradlew :image-plan:modelGaps -Pmodel=kd21cn
 extends = 'vendors/jmgo/lines/n5s'
 
 [facts]
 code = 'KD21CN'
-# the name under which it is sold is not known: its stock says the code everywhere
-name = 'JMGO KD21CN'
+# ro.device.alias of its stock
+name = 'JMGO N5S Ultra'
 id = 'kd21cn'
 slug = 'jmgo-kd21cn'
 
 [device]
-vendor_firmware = '1.1.31.16'
-# described only. The line goes when the rest is there, and the table [release] comes in its place
+# 1.1.31.16 was read on a unit, 1.1.31.18 in its official package: the same in all that Lumen uses (stock/)
+vendor_firmware = '1.1.31.16 1.1.31.18'
+# described only. The line goes when it has keys and somebody decides about a first start, and the table [release] comes in its place
 image = 'none'
-
-[image]
-# only the number of its kernel has been read (5.15.192), not its configuration
-uffd = 'unread'
