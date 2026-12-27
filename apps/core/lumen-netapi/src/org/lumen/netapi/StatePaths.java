@@ -37,7 +37,7 @@ final class StatePaths {
         List<Object> keys = new ArrayList<>();
         for (RemoteKey k : RemoteKey.values()) keys.add(k.name().toLowerCase(Locale.ROOT));
         return fields("features", features, "endpoints", addresses, "keys", keys,
-                "inputs", projector.inputs(), "commands", commands(),
+                "inputs", projector.inputs(), "commands", commands.get(),
                 "motors", motors());
     }
 
@@ -47,7 +47,6 @@ final class StatePaths {
         return Router.MOVES.values().stream().map(Router.Move::motor).distinct().filter(here::contains).toList();
     }
 
-    private List<String> commands() { return commands.get(); }
 
     Map<String, Object> state() throws Http.Bad { return settings.into(status()); }
 
