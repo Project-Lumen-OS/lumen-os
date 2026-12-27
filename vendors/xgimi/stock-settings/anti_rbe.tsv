@@ -24,7 +24,7 @@ g0170	G0170	athena35ultrahl	yes	true	open	RS30 Ultra v1.2.5	no
 g0168	G0168	athena35pro	yes	true	open	RS30 Pro Highlight v1.2.5 (report LR-UVPX3C: its tree and xgimiconfig G0168/feature/feature.xml)	no
 g0171	G0171	athena35profs	yes	true	open	RS30 Pro Flagship v1.2.11 (official FULL OTA)	no
 g0169	G0169	athena35ultrafs	yes	true	open	RS30 Ultra Flagship v1.1.66 (official FULL OTA: xgimiconfig G0169/feature/feature.xml is a link to the G0155 file, the tree is the athena35ultramax file)	no
-g0153	G0153	optimusprime	yes	true	open	Dangbei S9 Ultra Max v6.9.26 (Lumen Installer report LR-UF81FW: its own tree has picture_anti_rbe, xgimiconfig G0153 feature.xml supported_rainbow_reduction true)	no
+g0153	G0153	optimusprime	yes	true	open	Dangbei S9 Ultra Max v6.9.26 (Lumen Installer report LR-UF81FW: its own tree has picture_anti_rbe, xgimiconfig G0153 feature.xml supported_rainbow_reduction true; the same in a full dump)	no
 g0147	G0147	mengqinpro	no	-	open	Z6X Pro Flagship v3.2.1 (official FULL package: no picture_anti_rbe node in its own tree, xgimiconfig G0147 feature.xml has no supported_rainbow_reduction key)	no
 g0092	G0092	mudanpro	no	-	open	Dangbei D7X Pro v6.9.25 (Lumen Installer report LR-UW7YQJ: no node in its own tree, feature.xml = the G0082 file, no key)	no
 g0114	G0114	athena3ultra	no	-	open	RS30 old line v1.2.27	no

@@ -1,0 +1,5 @@
+{
+  "include": "vendors/xgimi/lines/rs30-flagship/rs30-flagship.menu.json",
+  "note": "The models of the Flagship line whose every read stock allows VRR at any game speed (feature.xml support_vrr_only_at_top_speed false): the G0171 and the Dangbei S9 Ultra Max G0153. The first firmware of the G0155 has true there, so the line itself keeps the strict value.",
+  "game_menu": {"vrr_top_speed": false}
+}

@@ -637,6 +637,23 @@ en = "The sleep timer goes on when Lumen Core is updated or starts again. Before
 ru = "Таймер сна продолжает идти, когда Lumen Core обновляется или запускается заново. Раньше он сбрасывался, и проектор оставался включённым."
 
 [[note]]
+id = "dangbei-start"
+day = "2026-12-27"
+for = "dangbei"
+from = "dangbei-start-1227.md"
+en = "The projector starts with a picture. The first beta did not know its firmware v6.9.26, so the eye protection could not work and kept the picture off."
+ru = "Проектор запускается с картинкой. Первая бета не знала его прошивку v6.9.26, поэтому защита глаз не могла работать и держала картинку выключенной."
+short = ["The picture comes up, eye protection works.", "Картинка появляется, защита глаз работает."]
+
+[[note]]
+id = "dangbei-fit"
+day = "2026-12-27"
+for = "dangbei"
+from = "dangbei-start-1227.md"
+en = "New in the menu: Fit to screen, a lower light at F5.5 and F7, the same contrast for every input and picture mode. VRR works at any game speed."
+ru = "Новое в меню: «Вписать в экран», меньшая яркость на F5.5 и F7, одинаковый контраст для всех входов и режимов изображения. VRR работает при любой скорости игры."
+
+[[note]]
 id = "dangbei-rows"
 day = "2026-12-26"
 for = "dangbei"
