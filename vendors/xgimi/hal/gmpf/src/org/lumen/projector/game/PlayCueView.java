@@ -57,7 +57,7 @@ final class PlayCueView extends View {
     private static final float CAP_H = 120, CAP_MIN_W = 520, CAP_MAX_W = 1040, PAD_L = Space.MENU_CARD_PAD_H, PAD_R = Space.MENU_CARD_PAD_H_CUE_PAD_R;
     private static final float ICON = 72, ICON_GAP = Space.MENU_ICON_GAP_CUE, RING_W = Stroke.W4, BOTTOM_GAP = Space.MENU_EDGE_CUE,
             MARGIN = Space.MENU_EDGE;
-    private static final float TITLE_SIZE = Text.MENU_TITLE.size, CHIP_SIZE = Text.CHIP.size, CHIP_H = 34, CHIP_PAD = Space.MENU_CHIP_PAD_H_CUE,
+    private static final float CHIP_H = 34, CHIP_PAD = Space.MENU_CHIP_PAD_H_CUE,
             CHIP_GAP = Space.MENU_ITEM_GAP_CUE;
 
     private static final long TOTAL_MS = 1500, REDUCED_MS = 1200;

@@ -37,8 +37,6 @@ final class CurtainAlignOverlay {
 
     private CurtainAlignOverlay() {}
 
-    static boolean isShown() { return sShown; }
-
     /**
      * MAIN thread, from HalController.dispatchEvent of each family with the window: shows it for the event that asks for
      * it (ak/AkSteps.fitGuide). True when the event was the window's.

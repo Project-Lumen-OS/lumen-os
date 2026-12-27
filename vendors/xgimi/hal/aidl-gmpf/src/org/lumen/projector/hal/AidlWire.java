@@ -129,9 +129,6 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
     @Override public int i32BoolRetI32(GmpfCall k, int a, boolean b) throws RemoteException { return proxyCall(k, o -> { o.i32(a); o.bool(b); }, RET_I32); }
     @Override public boolean i32F32RetBool(GmpfCall k, int a, float b) throws RemoteException { return proxyCall(k, o -> { o.i32(a); o.f32(b); }, RET_BOOL); }
     @Override public boolean i32x3RetBool(GmpfCall k, int a, int b, int c) throws RemoteException { return proxyCall(k, o -> { o.i32(a); o.i32(b); o.i32(c); }, RET_BOOL); }
-    @Override public int i32x4RetI32(GmpfCall k, int a, int b, int c, int d) throws RemoteException {
-        return proxyCall(k, o -> { o.i32(a); o.i32(b); o.i32(c); o.i32(d); }, RET_I32);
-    }
     @Override public void bool(GmpfCall k, boolean v) throws RemoteException { proxyCall(k, o -> o.bool(v), RET_VOID); }
     @Override public boolean boolRetBool(GmpfCall k, boolean v) throws RemoteException { return proxyCall(k, o -> o.bool(v), RET_BOOL); }
     @Override public int boolRetI32(GmpfCall k, boolean v) throws RemoteException { return proxyCall(k, o -> o.bool(v), RET_I32); }
@@ -143,12 +140,6 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
     @Override public int retI32(GmpfCall k) throws RemoteException { return proxyCall(k, null, RET_I32); }
     @Override public int retU8(GmpfCall k) throws RemoteException { return proxyCall(k, null, RET_U8); }
     @Override public byte retI8(GmpfCall k) throws RemoteException { return proxyCall(k, null, RET_I8); }
-
-    @Override public byte strI32I32RetI8(GmpfCall k, String s, int a, int b) throws RemoteException {
-        return proxyCall(k, o -> { o.str(s); o.i32(a); o.i32(b); }, RET_I8);
-    }
-
-    @Override public byte strRetI8(GmpfCall k, String s) throws RemoteException { return proxyCall(k, o -> o.str(s), RET_I8); }
 
     /** int(String): GmTvManager 163 getExtDecInfo. */
     @Override public int strRetI32(GmpfCall k, String s) throws RemoteException { return proxyCall(k, o -> o.str(s), RET_I32); }

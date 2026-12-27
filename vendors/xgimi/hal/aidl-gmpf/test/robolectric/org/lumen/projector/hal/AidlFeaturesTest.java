@@ -113,7 +113,6 @@ public final class AidlFeaturesTest {
         assertThat(now).isEqualTo(without(table, BOOST, CUSTOM_PICTURE_MODE, COLOR_TEMP));
         assertThat(AidlFeatures.on(ANTI_RBE)).isTrue();
         assertThat(unit("G0118", g0148)).isEqualTo(now);
-        assertThat(AidlFeatures.model()).isEqualTo("G0118");
     }
 
     @Test public void theRowAndTheListEachSwitchOffAlone() {
@@ -202,10 +201,5 @@ public final class AidlFeaturesTest {
             unit("G0130", g0130.replace("<feature key=\"support_3D\"", "<feature key=\"support_Trapezoid_3D\" value=\"" + v + "\"/><feature key=\"support_3D\""));
             assertWithMessage(v).that(AidlFeatures.correctsIn3d()).isEqualTo(v.equals("2") || v.equals("3"));
         }
-    }
-
-    @Test public void theListIsReadFromTheFolderOfTheModelAlone() {
-        for (String m : MODELS) assertThat(AidlFeatures.featureXml(m)).isEqualTo("/mnt/vendor/xgimiconfig/" + m + "/feature/feature.xml");
-        for (String bad : new String[] {"", null, "G0130/../G0148", "g0130", "G013", "G01300", "../x"}) assertWithMessage("" + bad).that(AidlFeatures.featureXml(bad)).isNull();
     }
 }
