@@ -256,11 +256,15 @@ final class Projector implements AutoCloseable {
         handler.post(() -> c.onPayloadApplicationComplete(code));
     }
 
-    /** It dies in the middle of its work. Init starts another one, which knows nothing of it. */
+    /** It dies in the middle of its work, and what it said last is heard after that. Init starts another one, which knows nothing of it. */
     void engineDies() {
+        UpdateEngineCallback last = callback;
         status = Ota.UE_IDLE;
         callback = null;
-        Engine.get().died();
+        synchronized (Engine.get()) {                       // nobody asks the new one before the last word of the old one is there
+            Engine.get().died();
+            last.onStatusUpdate(Ota.UE_DOWNLOADING, 0.5f);
+        }
     }
 
     /** What it has said so far has reached the updater. */
