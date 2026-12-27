@@ -75,7 +75,7 @@ public final class ModuleServiceTest {
     @Test public void aModuleWithNothingToDoStops() throws Exception {
         ServiceController<Idle> c = Robolectric.buildService(Idle.class).create();
         Idle s = c.get();
-        while (s.worker == null) Thread.sleep(1);
+        AppProcess.settle();
         s.worker.join(TimeUnit.MINUTES.toMillis(1));
         assertThat(s.worker.isAlive()).isFalse();
         assertThat(s.steps.get()).isEqualTo(1);
