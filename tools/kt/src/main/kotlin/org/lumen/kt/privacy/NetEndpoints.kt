@@ -4,10 +4,9 @@ package org.lumen.kt.privacy
 import java.io.File
 import java.nio.file.Files
 import org.lumen.kt.Io
-import org.lumen.kt.Kt
 import org.lumen.kt.ToolError
 import org.lumen.kt.Tree
-import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 import org.lumen.privacy.LumenServers
 
 /**
@@ -54,20 +53,10 @@ object NetEndpoints {
                    val switch: String, val purpose: String, val payload: String, val where: String)
 
     fun main(args: List<String>, io: Io): Int {
-        var root = Kt.defaultRoot()
-        val rest = ArrayList<String>()
-        var i = 0
-        while (i < args.size) {
-            if (args[i] == "--root") {
-                root = File(args.getOrNull(i + 1) ?: throw UsageError(USAGE, "--root needs a folder"))
-                i += 2
-            } else {
-                rest.add(args[i++])
-            }
-        }
-        if (rest.size != 1) throw UsageError(USAGE, "one command: check or list")
+        val words = Words(USAGE, args)
+        val (root, command) = words.root to words.command("check", "list")
         val found = scan(root, files(root))
-        return when (rest[0]) {
+        return when (command) {
             "check" -> {
                 val errors = ArrayList<String>()
                 val rows = rows(File(root, TABLE).readText(), errors)
@@ -80,11 +69,10 @@ object NetEndpoints {
                 }
                 if (errors.isEmpty()) 0 else 1
             }
-            "list" -> {
+            else -> {
                 for ((h, fs) in found.toSortedMap()) io.out.println("$h\t${fs.sorted().joinToString(" ")}")
                 0
             }
-            else -> throw UsageError(USAGE, "unknown net-endpoints command ${rest[0]}")
         }
     }
 

@@ -3,10 +3,9 @@ package org.lumen.kt.architecture
 
 import java.io.File
 import org.lumen.kt.Io
-import org.lumen.kt.Kt
 import org.lumen.kt.ToolError
 import org.lumen.kt.Tree
-import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 import org.lumen.models.readToml
 import org.lumen.models.rows
 import org.lumen.models.text
@@ -27,21 +26,17 @@ object Architecture {
     internal const val RULES = "tools/kt/architecture.toml"
 
     fun main(args: List<String>, io: Io): Int {
-        val root = when {
-            args.size == 1 -> Kt.defaultRoot()
-            args.size == 3 && args[0] == "--root" -> File(args[1])
-            else -> throw UsageError(USAGE, "one command")
-        }.canonicalFile
+        val words = Words(USAGE, args)
+        val (root, command) = words.root to words.command("check", "list")
         val code = Code.of(root, Rules.read(File(root, RULES)))
-        return when (args.last()) {
+        return when (command) {
             "check" -> {
                 val faults = code.faults()
                 faults.forEach(io.out::println)
                 io.out.println("architecture: ${code.sources.size} classes in ${code.parts.size} parts, ${if (faults.isEmpty()) "each knows only what it may" else "${faults.size} findings, the rules are in $RULES"}")
                 if (faults.isEmpty()) 0 else 1
             }
-            "list" -> 0.also { for ((part, known) in code.knows.toSortedMap()) io.out.println("$part  ->  ${known.sorted().joinToString(" ").ifEmpty { "-" }}") }
-            else -> throw UsageError(USAGE, "unknown command ${args.last()}")
+            else -> 0.also { for ((part, known) in code.knows.toSortedMap()) io.out.println("$part  ->  ${known.sorted().joinToString(" ").ifEmpty { "-" }}") }
         }
     }
 }

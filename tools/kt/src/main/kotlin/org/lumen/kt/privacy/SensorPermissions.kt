@@ -3,9 +3,8 @@ package org.lumen.kt.privacy
 
 import java.io.File
 import org.lumen.kt.Io
-import org.lumen.kt.Kt
 import org.lumen.kt.Tree
-import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 
 /**
  * kt sensor-perms: no Lumen app may open a camera or a microphone, or capture what other apps play or hear, unless the
@@ -89,20 +88,10 @@ object SensorPermissions {
     fun glob(path: String): Regex = Regex(path.split('*').joinToString("[^/]*") { Regex.escape(it) })
 
     fun main(args: List<String>, io: Io): Int {
-        var root = Kt.defaultRoot()
-        val rest = ArrayList<String>()
-        var i = 0
-        while (i < args.size) {
-            if (args[i] == "--root") {
-                root = File(args.getOrNull(i + 1) ?: throw UsageError(USAGE, "--root needs a folder"))
-                i += 2
-            } else {
-                rest.add(args[i++])
-            }
-        }
-        if (rest.size != 1) throw UsageError(USAGE, "one of check, list")
+        val words = Words(USAGE, args)
+        val (root, command) = words.root to words.command("check", "list")
         val tracked = Tree.tracked(root)
-        return when (rest[0]) {
+        return when (command) {
             "check" -> {
                 val problems = check(root, tracked)
                 problems.forEach { io.out.println("FAIL $it") }
@@ -110,7 +99,7 @@ object SensorPermissions {
                 io.out.println("sensor-perms: ${uses(root, tracked).size} listening calls in code ($USES)")
                 if (problems.isEmpty()) 0 else 1
             }
-            "list" -> {
+            else -> {
                 val rows = rows(root)
                 for (h in hits(root, tracked)) {
                     val r = rows.firstOrNull { it.names(h) }
@@ -123,7 +112,6 @@ object SensorPermissions {
                 }
                 0
             }
-            else -> throw UsageError(USAGE, "unknown ${rest[0]}")
         }
     }
 

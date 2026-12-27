@@ -4,10 +4,9 @@ package org.lumen.kt.texts
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.lumen.kt.Io
-import org.lumen.kt.Kt
 import org.lumen.kt.ToolError
 import org.lumen.kt.Tree
-import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 import org.w3c.dom.Element
 import org.xml.sax.SAXException
 
@@ -28,12 +27,9 @@ object AppTexts {
     const val USAGE = "usage: kt texts [--root DIR] (check | list)"
 
     fun main(args: List<String>, io: Io): Int {
-        val root = when {
-            args.size == 1 -> Kt.defaultRoot()
-            args.size == 3 && args[0] == "--root" -> File(args[1])
-            else -> throw UsageError(USAGE, "one command")
-        }
-        return when (args.last()) {
+        val words = Words(USAGE, args)
+        val root = words.root
+        return when (words.command("check", "list")) {
             "check" -> {
                 val (inApps, count) = check(root)
                 val found = inApps + Documents.of(root, TextRules.read(root)).faults()
@@ -41,8 +37,7 @@ object AppTexts {
                 io.out.println("texts: $count English texts, ${if (found.isEmpty()) "every language complete, and what the documents name is there" else "${found.size} findings"}")
                 if (found.isEmpty()) 0 else 1
             }
-            "list" -> 0.also { Copies(TextTree.read(root), TextRules.read(root)).others().forEach(io.out::println) }
-            else -> throw UsageError(USAGE, "unknown command ${args.last()}")
+            else -> 0.also { Copies(TextTree.read(root), TextRules.read(root)).others().forEach(io.out::println) }
         }
     }
 

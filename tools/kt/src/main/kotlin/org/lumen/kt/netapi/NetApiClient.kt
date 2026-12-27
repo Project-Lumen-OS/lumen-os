@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.kt.netapi
 
+import com.google.gson.GsonBuilder
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -8,7 +9,7 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import org.lumen.kt.Io
 import org.lumen.kt.ToolError
-import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 
 /**
  * kt netapi: a small client of the projector's network control API, for tests by
@@ -33,35 +34,28 @@ object NetApiClient {
 
     /** The call of a command line; the token from --token, else {@code env["LUMEN_TOKEN"]}. */
     fun plan(args: List<String>, env: Map<String, String>): Call {
-        val rest = args.toMutableList()
-        val token = option(rest, "--token") ?: env["LUMEN_TOKEN"]?.takeIf { it.isNotBlank() }
-        val client = option(rest, "--client") ?: "kt netapi"
-        if (rest.size < 2) throw UsageError(USAGE, "need HOST and a command")
-        val host = rest[0]
+        val words = Words(USAGE, args, setOf("--token", "--client"))
+        val token = words.one("--token") ?: env["LUMEN_TOKEN"]?.takeIf { it.isNotBlank() }
+        if (words.rest.size < 2) words.wrong("need HOST and a command")
+        val (host, command) = words.rest
         val base = "http://" + (if (host.contains(':')) host else "$host:$PORT") + "/v1/"
-        val cmd = rest[1]
-        val a = rest.drop(2)
-        fun path(i: Int) = a.getOrNull(i)?.trimStart('/')?.removePrefix("v1/") ?: throw UsageError(USAGE, "$cmd needs PATH")
-        fun none(n: Int) { if (a.size > n) throw UsageError(USAGE, "too many arguments for $cmd") }
-        return when (cmd) {
-            "info", "capabilities", "state" -> { none(0); Call("GET", base + cmd, null, token) }
-            "pair" -> {
-                none(1)
-                val body = a.getOrNull(0)?.let { "{\"pin\":\"${esc(it)}\",\"client\":\"${esc(client)}\"}" } ?: "{}"
-                Call("POST", base + "pair", body, null)
-            }
-            "get" -> { none(1); Call("GET", base + path(0), null, token) }
-            "delete" -> { none(1); Call("DELETE", base + path(0), null, token) }
-            "put" -> { none(2); Call("PUT", base + path(0), a.getOrNull(1) ?: throw UsageError(USAGE, "put needs JSON"), token) }
-            "post" -> { none(2); Call("POST", base + path(0), a.getOrNull(1) ?: "{}", token) }
-            "key" -> {
-                none(2)
-                val name = a.getOrNull(0) ?: throw UsageError(USAGE, "key needs NAME")
-                Call("POST", base + "key", "{\"key\":\"${esc(name)}\",\"action\":\"${esc(a.getOrNull(1) ?: "click")}\"}", token)
-            }
-            else -> throw UsageError(USAGE, "unknown netapi command $cmd")
+        val more = words.rest.drop(2)
+        if (more.size > (wants[command] ?: words.wrong("unknown netapi command $command"))) words.wrong("too many arguments for $command")
+        fun need(index: Int, what: String) = more.getOrNull(index) ?: words.wrong("$command needs $what")
+        fun path() = base + need(0, "PATH").trimStart('/').removePrefix("v1/")
+        fun json(vararg said: Pair<String, String>) = GsonBuilder().disableHtmlEscaping().create().toJson(mapOf(*said))
+        return when (command) {
+            "pair" -> Call("POST", base + command, more.firstOrNull()?.let { json("pin" to it, "client" to (words.one("--client") ?: "kt netapi")) } ?: "{}", null)
+            "get", "delete" -> Call(command.uppercase(), path(), null, token)
+            "put" -> Call("PUT", path(), need(1, "JSON"), token)
+            "post" -> Call("POST", path(), more.getOrElse(1) { "{}" }, token)
+            "key" -> Call("POST", base + command, json("key" to need(0, "NAME"), "action" to more.getOrElse(1) { "click" }), token)
+            else -> Call("GET", base + command, null, token)
         }
     }
+
+    /** The commands, each with the most words that it takes. */
+    private val wants = mapOf("info" to 0, "capabilities" to 0, "state" to 0, "pair" to 1, "get" to 1, "delete" to 1, "put" to 2, "post" to 2, "key" to 2)
 
     fun main(args: List<String>, io: Io, env: Map<String, String> = System.getenv()): Int {
         val call = plan(args, env)
@@ -78,16 +72,4 @@ object NetApiClient {
         io.out.println(r.body())
         return if (r.statusCode() in 200..299) 0 else 1
     }
-
-    private fun option(args: MutableList<String>, name: String): String? {
-        val i = args.indexOf(name)
-        if (i < 0) return null
-        if (i + 1 >= args.size) throw UsageError(USAGE, "$name needs a value")
-        val v = args[i + 1]
-        args.removeAt(i + 1)
-        args.removeAt(i)
-        return v
-    }
-
-    private fun esc(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"")
 }

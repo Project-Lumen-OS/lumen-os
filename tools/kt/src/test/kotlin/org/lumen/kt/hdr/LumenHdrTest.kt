@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * kt lumen-hdr: the tables header, the kernel export table that kt kmod reads, and the Python text forms that the gate records keep.
+ * kt lumen-hdr: the tables header, and the kernel export table that kt kmod reads.
  */
 class LumenHdrTest {
     @Test
@@ -36,30 +36,6 @@ class LumenHdrTest {
         assertThat(LumenHdr.pyRound(2.5)).isEqualTo(2L)
         assertThat(LumenHdr.pyRound(3.5)).isEqualTo(4L)
         assertThat(LumenHdr.pyRound(-0.5)).isEqualTo(0L)
-        assertThat(Py.f(0.125, 2)).isEqualTo("0.12")
-        assertThat(Py.f(1.005, 2)).isEqualTo("1.00")   // the exact binary value is below 1.005
-        assertThat(Py.f(-0.001, 2)).isEqualTo("-0.00")
-        assertThat(Py.f(100.5, 0)).isEqualTo("100")
-        assertThat(Py.f(4.0, 1)).isEqualTo("4.0")
-    }
-
-    @Test
-    fun pythonTextForms() {
-        assertThat(Py.repr(linkedMapOf("init_module" to 328L, "cleanup_module" to 872L))).isEqualTo("{'init_module': 328, 'cleanup_module': 872}")
-        assertThat(Py.repr(null)).isEqualTo("None")
-        assertThat(Py.repr(listOf("a", null, true))).isEqualTo("['a', None, True]")
-        assertThat(Py.repr(linkedMapOf<String?, Int>("vmlinux" to 40, null to 1))).isEqualTo("{'vmlinux': 40, None: 1}")
-        assertThat(Py.repr("it's")).isEqualTo("\"it's\"")
-        assertThat(Py.repr("a'b\"c")).isEqualTo("'a\\'b\"c'")
-        assertThat(Py.str("x")).isEqualTo("x")
-        assertThat(Py.floatRepr(1.0)).isEqualTo("1.0")
-        assertThat(Py.floatRepr(0.1)).isEqualTo("0.1")
-        assertThat(Py.floatRepr(1e-05)).isEqualTo("1e-05")
-        assertThat(Py.json(linkedMapOf("ko" to "a/b.ko", "checks" to listOf(linkedMapOf("ok" to true, "detail" to emptyList<String>())),
-            "n" to 47L, "x" to null, "u" to "é"), 1)).isEqualTo(
-            "{\n \"ko\": \"a/b.ko\",\n \"checks\": [\n  {\n   \"ok\": true,\n   \"detail\": []\n  }\n ],\n \"n\": 47,\n \"x\": null,\n \"u\": \"\\u00e9\"\n}")
-        assertThat(Py.json(linkedMapOf("b" to "2", "a" to "1"), 1, sortKeys = true)).isEqualTo("{\n \"a\": \"1\",\n \"b\": \"2\"\n}")
-        assertThat(Py.left("ab", 4) + "|").isEqualTo("ab  |")
     }
 
     /** A kernel blob with a ksymtab of [names] (std first, then gpl after one sort reset) and their CRCs. */

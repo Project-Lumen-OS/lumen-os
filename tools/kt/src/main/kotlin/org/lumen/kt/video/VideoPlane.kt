@@ -3,10 +3,9 @@ package org.lumen.kt.video
 
 import java.io.File
 import org.lumen.kt.Io
-import org.lumen.kt.Kt
 import org.lumen.kt.ToolError
 import org.lumen.kt.Tree
-import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 
 /**
  * kt video-plane: a decoded or HDMI video stays on its own hardware plane while a window of Lumen is up.
@@ -67,13 +66,7 @@ object VideoPlane {
     private val outside = setOf("test", "tests", "build", "out", ".git", "third_party")
 
     fun main(args: List<String>, io: Io): Int {
-        val root = when {
-            args.size == 1 -> Kt.defaultRoot()
-            args.size == 3 && args[0] == "--root" -> File(args[1])
-            else -> throw UsageError(USAGE, "check is the one command")
-        }
-        if (args.last() != "check") throw UsageError(USAGE, "unknown command ${args.last()}")
-        val hits = check(root)
+        val hits = check(Words(USAGE, args).also { it.command("check") }.root)
         hits.forEach(io.out::println)
         io.out.println("video plane: ${if (hits.isEmpty()) "every window leaves the video alone" else "${hits.size} places take the video off its plane"}")
         return if (hits.isEmpty()) 0 else 1
