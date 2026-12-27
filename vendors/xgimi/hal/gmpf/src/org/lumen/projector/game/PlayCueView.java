@@ -21,13 +21,10 @@ import android.view.animation.Interpolator;
 
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.PanelTheme;
-import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Stroke;
-import org.lumen.ui.theme.Theme.Type;
-import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.List;
 import org.lumen.ui.theme.Theme.Text;
