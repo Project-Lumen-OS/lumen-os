@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.gradle.put
 import org.lumen.gradle.refusal
+import org.lumen.models.TableRefused
 import org.lumen.gradle.repository
 
 /** The lists of the repository and how they are read: inputs.lock, the SDK, the programs of the computer. */
@@ -33,11 +34,11 @@ class InputListsTest {
     @Test
     fun `a row that is not complete is refused`() {
         for ((row, cause) in listOf(row("One") to "name 'One'", row("one", size = "0") to "size '0'", row("one", 'x') to "sha256 'xxx", row("one", address = "ftp://a") to "address",
-            row("one").substringBeforeLast('\t') to "8 columns", "${row("one")}\n${row("one", 'b')}" to "name one twice", "${row("one")}\n${row("two")}" to "content aaa")) {
-            val text = refusal<GradleException> { InputLock.parse("$head\n$row\n") }
+            row("one").substringBeforeLast('\t') to "8 cells", "${row("one")}\n${row("one", 'b')}" to "name one is there already", "${row("one")}\n${row("two")}" to "one and two have the same content aaa")) {
+            val text = refusal<RuntimeException> { InputLock.parse("$head\n$row\n") }
             assertTrue(cause in text, "$cause: $text")
         }
-        assertTrue("the columns are" in refusal<GradleException> { InputLock.parse(row("one")) })
+        assertTrue("the names of the columns" in refusal<TableRefused> { InputLock.parse(row("one")) })
     }
 
     @Test

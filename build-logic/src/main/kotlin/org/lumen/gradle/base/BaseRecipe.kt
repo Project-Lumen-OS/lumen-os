@@ -4,6 +4,7 @@ package org.lumen.gradle.base
 import java.io.File
 import org.gradle.api.GradleException
 import org.lumen.gradle.inputs.InputStore
+import org.lumen.models.Table
 import org.lumen.models.readToml
 import org.lumen.models.text
 import org.lumen.models.words
@@ -82,12 +83,6 @@ class BaseRecipe private constructor(private val root: File, val name: String, p
  */
 class RecordedBase(val name: String, val recorded: String, val key: String) {
     companion object {
-        private val COLUMNS = listOf("base", "recorded-key", "key")
-
-        fun read(file: File): List<RecordedBase> {
-            val rows = file.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-            if (rows.firstOrNull() != COLUMNS || rows.any { it.size != COLUMNS.size }) throw GradleException("${file.name} is not a table of ${COLUMNS.joinToString(" ")}")
-            return rows.drop(1).map { (name, recorded, key) -> RecordedBase(name, recorded, key) }
-        }
+        fun read(file: File): List<RecordedBase> = Table.read(file.name, file.readText(), "base", "recorded-key", "key").rows.map { RecordedBase(it["base"], it["recorded-key"], it["key"]) }
     }
 }

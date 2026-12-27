@@ -3,6 +3,7 @@ package org.lumen.gradle.base
 
 import java.io.File
 import org.gradle.api.GradleException
+import org.lumen.models.Table
 
 /**
  * The manifest of the Android sources with every project at one commit. `lumen-lineage-21.xml` names some large projects of
@@ -19,9 +20,7 @@ object SourceManifest {
     fun pinned(root: File): String = pinned(File(root, BaseRecipe.MANIFEST).readText(), File(root, TAGS).readText())
 
     fun pinned(manifest: String, tags: String): String {
-        val rows = tags.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-        if (rows.firstOrNull() != listOf("project", "tag", "commit") || rows.any { it.size != 3 }) throw GradleException("$TAGS is not a table of project, tag and commit")
-        val open = rows.drop(1).associate { (project, tag, commit) -> project to (tag to commit) }.toMutableMap()
+        val open = Table.read(TAGS, tags, "project", "tag", "commit").rows.associate { it["project"] to (it["tag"] to it["commit"]) }.toMutableMap()
         val text = PROJECT.replace(manifest) { found ->
             val project = found.value
             val name = NAME.find(project)?.groupValues?.get(1)

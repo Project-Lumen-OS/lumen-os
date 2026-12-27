@@ -38,65 +38,62 @@ class SourcePatch private constructor(val files: List<FilePatch>) {
 
     class Hunk(val oldStart: Int, val newStart: Int, val old: List<String>, val new: List<String>)
 
-    companion object {
-        private val HUNK = Regex("@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@.*\\n?")
+    /** Reads a patch line by line. */
+    private class Reader(bytes: ByteArray) {
+        private val text = lines(String(bytes, Charsets.ISO_8859_1))
+        private var at = 0
 
         /** Text before, between and after the changes is a remark, as in a mail of git. */
-        fun parse(bytes: ByteArray): SourcePatch {
-            val text = lines(String(bytes, Charsets.ISO_8859_1))
-            val files = ArrayList<FilePatch>()
-            var at = 0
+        fun files(): List<FilePatch> = buildList {
             while (at < text.size) {
-                if (!(text[at].startsWith("--- ") && text.getOrNull(at + 1)?.startsWith("+++ ") == true)) {
-                    if (HUNK.matches(text[at])) throw PatchRefused("line ${at + 1}: a change without the name of its file")
-                    at++
-                    continue
-                }
-                val path = text[at + 1].removePrefix("+++ ").trimEnd('\n').substringBefore('\t').trimEnd()
-                if (!path.startsWith("b/") || ".." in path.split('/')) throw PatchRefused("line ${at + 2}: '$path' is no path below b/")
-                at += 2
-                val hunks = ArrayList<Hunk>()
-                while (at < text.size) {
-                    val (oldStart, oldSize, newStart, newSize) = HUNK.matchEntire(text[at])?.destructured ?: break
-                    at++
-                    val wanted = listOf(oldSize, newSize).map { it.ifEmpty { "1" }.toInt() }
-                    val (old, new) = List(2) { ArrayList<String>() }
-                    while (old.size < wanted[0] || new.size < wanted[1] || text.getOrNull(at)?.startsWith("\\") == true) {
-                        val line = text.getOrNull(at) ?: throw PatchRefused("$path: the patch ends within a change")
-                        val content = line.drop(1)
-                        when (line[0]) {
-                            ' ' -> { old += content; new += content }
-                            '-' -> old += content
-                            '+' -> new += content
-                            '\n' -> { old += line; new += line } // some editors take the only blank of an empty line away
-                            '\\' -> { // the line before has no end
-                                val sign = text[at - 1][0]
-                                if (sign != '+') old[old.lastIndex] = old.last().removeSuffix("\n")
-                                if (sign != '-') new[new.lastIndex] = new.last().removeSuffix("\n")
-                            }
-                            else -> throw PatchRefused("$path: line ${at + 1} of the patch is no part of a change")
-                        }
-                        at++
-                    }
-                    if (old.size != wanted[0] || new.size != wanted[1]) throw PatchRefused("$path: a change has another length than it says")
-                    hunks += Hunk(oldStart.toInt(), newStart.toInt(), old, new)
-                }
-                if (hunks.isEmpty()) throw PatchRefused("$path: no change")
-                files += FilePatch(path.removePrefix("b/"), hunks.first().run { oldStart == 0 && old.isEmpty() }, hunks)
+                if (text[at].startsWith("--- ") && text.getOrNull(at + 1)?.startsWith("+++ ") == true) add(file())
+                else if (HUNK.matches(text[at])) throw PatchRefused("line ${at + 1}: a change without the name of its file")
+                else at++
             }
-            if (files.isEmpty()) throw PatchRefused("no change in this patch")
-            return SourcePatch(files)
+            if (isEmpty()) throw PatchRefused("no change in this patch")
         }
 
-        private fun lines(text: String): List<String> {
-            val lines = ArrayList<String>()
-            var start = 0
-            while (start < text.length) {
-                val end = text.indexOf('\n', start).let { if (it < 0) text.length else it + 1 }
-                lines += text.substring(start, end)
-                start = end
-            }
-            return lines
+        private fun file(): FilePatch {
+            val path = text[at + 1].removePrefix("+++ ").trimEnd('\n').substringBefore('\t').trimEnd()
+            if (!path.startsWith("b/") || ".." in path.split('/')) throw PatchRefused("line ${at + 2}: '$path' is no path below b/")
+            at += 2
+            val hunks = generateSequence { text.getOrNull(at)?.let(HUNK::matchEntire)?.let { hunk(path, it.destructured) } }.toList()
+            if (hunks.isEmpty()) throw PatchRefused("$path: no change")
+            return FilePatch(path.removePrefix("b/"), hunks.first().run { oldStart == 0 && old.isEmpty() }, hunks)
         }
+
+        private fun hunk(path: String, head: MatchResult.Destructured): Hunk {
+            val (oldStart, oldSize, newStart, newSize) = head
+            val (oldLines, newLines) = listOf(oldSize, newSize).map { it.ifEmpty { "1" }.toInt() }
+            val (old, new) = List(2) { mutableListOf<String>() }
+            at++
+            while (old.size < oldLines || new.size < newLines || text.getOrNull(at)?.startsWith("\\") == true) {
+                val line = text.getOrNull(at) ?: throw PatchRefused("$path: the patch ends within a change")
+                val content = if (line == "\n") line else line.drop(1) // some editors take the only blank of an empty line away
+                when (line[0]) {
+                    ' ', '\n' -> { old += content; new += content }
+                    '-' -> old += content
+                    '+' -> new += content
+                    '\\' -> { // the line before has no end
+                        val sign = text[at - 1][0]
+                        if (sign != '+') old[old.lastIndex] = old.last().removeSuffix("\n")
+                        if (sign != '-') new[new.lastIndex] = new.last().removeSuffix("\n")
+                    }
+                    else -> throw PatchRefused("$path: line ${at + 1} of the patch is no part of a change")
+                }
+                at++
+            }
+            if (old.size != oldLines || new.size != newLines) throw PatchRefused("$path: a change has another length than it says")
+            return Hunk(oldStart.toInt(), newStart.toInt(), old, new)
+        }
+    }
+
+    companion object {
+        private val HUNK = Regex("@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@.*\\n?")
+        private val LINE = Regex("[^\n]*\n|[^\n]+")
+
+        fun parse(bytes: ByteArray): SourcePatch = SourcePatch(Reader(bytes).files())
+        /** Each with its end. */
+        private fun lines(text: String): List<String> = LINE.findAll(text).map { it.value }.toList()
     }
 }

@@ -3,11 +3,6 @@ package org.lumen.release.publish
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
-import java.io.IOException
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse.BodyHandlers
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Duration
@@ -19,6 +14,7 @@ import org.lumen.imageplan.textOrNull
 import org.lumen.imageplan.texts
 import org.lumen.release.Certificate
 import org.lumen.release.Refused
+import org.lumen.release.Web
 import org.lumen.release.sha256
 
 /**
@@ -31,7 +27,9 @@ import org.lumen.release.sha256
  * A catalog counts only with the signature that the Store itself asks for.
  */
 class StoreGate(private val root: Path, private val store: String = "https://api.lumen-os.net/store", private val certificate: Certificate = Certificate(root.resolve("keys/public/lumen-module.x509.pem")),
-                private val second: Duration = Duration.ofSeconds(1)) {
+                second: Duration = Duration.ofSeconds(1)) {
+    private val web = Web(second)
+
     private class App(val id: String, val name: String, val least: Long)
 
     private val apps: List<App> = Files.readAllLines(root.resolve(TABLE)).filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
@@ -71,18 +69,9 @@ class StoreGate(private val root: Path, private val store: String = "https://api
 
     /** The bytes at [address], null for a 404. Any other answer says nothing about the catalog. The server counts the questions of a client, so there is a pause before each. */
     private fun fetch(address: String): ByteArray? {
-        var why = ""
-        for (n in 1..4) {
-            Thread.sleep(second.multipliedBy(n.toLong()).toMillis())
-            why = try {
-                val answer = client.send(HttpRequest.newBuilder(URI("$address?t=${System.nanoTime()}")).timeout(Duration.ofMinutes(1)).build(), BodyHandlers.ofByteArray())
-                when (answer.statusCode()) { 200 -> return answer.body(); 404 -> return null; else -> "it says ${answer.statusCode()}" }
-            } catch (broken: IOException) { "$broken" }
-        }
-        throw Refused("$address cannot be read, so nothing is known about the Store: $why")
+        web.rest(1)
+        return web.again(4, { it }, { Refused("$address cannot be read, so nothing is known about the Store: $it") }) { web.get("$address?t=${System.nanoTime()}") }
     }
-
-    private val client by lazy { HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(30)).build() }
 
     private enum class Catalog(val format: Int, val preinstalled: Boolean) {
         V3(3, true), V4(4, false);

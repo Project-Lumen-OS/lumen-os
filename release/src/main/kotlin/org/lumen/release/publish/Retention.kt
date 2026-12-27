@@ -5,12 +5,9 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse.BodyHandlers
-import java.nio.file.Files
 import java.nio.file.Path
-import java.time.Duration
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import org.lumen.imageplan.line
@@ -18,6 +15,7 @@ import org.lumen.imageplan.readJson
 import org.lumen.imageplan.textOrNull
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseTags
+import org.lumen.release.Web
 import org.lumen.release.need
 
 /** What of a repository stays: of each line so many stables and so many betas. */
@@ -185,8 +183,8 @@ class Prune(private val hubs: Map<Shelf, GitHub>, private val retention: Retenti
         need(dead.isEmpty()) { "${dead.size} addresses in the live files do not answer" }
     }
 
-    private val client by lazy { HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(30)).build() }
-    private fun answer(address: String): Int = runCatching { client.send(HttpRequest.newBuilder(URI(address)).timeout(Duration.ofMinutes(1)).HEAD().build(), BodyHandlers.discarding()).statusCode() }.getOrDefault(0)
+    private val web by lazy(::Web)
+    private fun answer(address: String): Int = runCatching { web.send(HttpRequest.newBuilder(URI(address)).HEAD(), BodyHandlers.discarding()).statusCode() }.getOrDefault(0)
 
     private companion object { val ADDRESS = Regex("https://github[.]com/[^\\s\"'<>]+") }
 }

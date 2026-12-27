@@ -2,18 +2,15 @@
 package org.lumen.release.ota
 
 import java.io.IOException
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse.BodyHandlers
-import java.time.Duration
 import org.lumen.imageplan.number
 import org.lumen.imageplan.readJsonObject
 import org.lumen.imageplan.tables
 import org.lumen.imageplan.text
 import org.lumen.models.Model
 import org.lumen.models.ReleaseVersion
+import org.lumen.release.NoAnswer
 import org.lumen.release.Refused
+import org.lumen.release.Web
 
 /**
  * The updates over the air that the projectors of users have taken. Nobody writes them down: after an update has started, and its first setup is behind it, the system says once from which version it came
@@ -34,8 +31,6 @@ class FieldUpdates(private val sums: () -> ByteArray = ::fromServer) {
         const val SERVER = "https://stats.lumen-os.net/lumen/v1/stats"
         val OVER_THE_AIR = setOf("ota_full", "ota_delta")
 
-        fun fromServer(): ByteArray = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build()
-            .send(HttpRequest.newBuilder(URI(SERVER)).timeout(Duration.ofMinutes(1)).build(), BodyHandlers.ofByteArray())
-            .let { if (it.statusCode() == 200) it.body() else throw IOException("it says ${it.statusCode()}") }
+        fun fromServer(): ByteArray = Web().get(SERVER) ?: throw NoAnswer("it says 404")
     }
 }
