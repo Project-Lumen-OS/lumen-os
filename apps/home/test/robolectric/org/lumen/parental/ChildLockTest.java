@@ -244,8 +244,17 @@ public final class ChildLockTest {
 
     /** The projector was off: what Home keeps and what it has told are of the start before this one. */
     private void anotherStart() {
-        kept().edit().putString("boot_mark", "the start before").commit();
+        kept().edit().putString("boot_id", "the start before").commit();
         Settings.Global.putString(app.getContentResolver(), LockSign.SETTING, sign().replace(ParentalClient.bootMark(app), "the start before"));
+    }
+
+    /** What Lumen 1.0.10-beta41 left behind: the mark of its start was a number. */
+    @Test
+    public void theFirstStartAfterAnUpdateReadsWhatTheOldHomeKept() {
+        childMode();
+        kept().edit().remove("boot_id").putLong("boot_mark", 1798378412L).commit();
+        assertThat(ask(HDMI1)).isEqualTo(Door.ASKED);
+        assertThat(Parental.load(app).childMode).isTrue();
     }
 
     /** The source of the power on can be there before Home was in front. */

@@ -22,7 +22,8 @@ import java.util.function.Predicate;
  */
 public final class Parental {
     static final String TAG = "LumenParental";
-    private static final String PREFS = "lumen_parental", K_STATE = "state", K_BOOT = "boot_mark", K_UNLOCKED = "boot_unlocked";
+    /** {@code boot_mark} is taken: Lumen up to 1.0.10 kept a number there at every start. */
+    private static final String PREFS = "lumen_parental", K_STATE = "state", K_BOOT = "boot_id", K_UNLOCKED = "boot_unlocked";
     /** What the password has let in. It lives as long as this process. */
     static final Opening OPENING = new Opening();
 
