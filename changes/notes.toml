@@ -112,7 +112,6 @@ for = "all"
 from = "keys-child-lock-1227.md"
 en = "A button of the remote that opens an app asks for the password of the child lock too."
 ru = "Кнопка пульта, которая открывает приложение, тоже спрашивает пароль детского режима."
-short = ["Remote buttons ask for the child lock password.", "Кнопки пульта спрашивают детский пароль."]
 
 [[note]]
 id = "child-lock-door"
@@ -121,7 +120,7 @@ for = "all"
 from = "child-lock-door-1227.md"
 en = "The child lock now asks for the password before HDMI too, whatever opens it: the Source button, a console that wakes, the source at power on. The HDMI ports that stay free are picked under Apps in child mode."
 ru = "Детский режим теперь спрашивает пароль и перед HDMI, как бы вход ни открывали: кнопкой источника, включением приставки или источником при включении. Порты HDMI, которые останутся свободными, отмечаются в «Приложениях детского режима»."
-short = ["The child lock covers HDMI.", "Детский режим закрывает и HDMI."]
+short = ["The child lock covers HDMI and remote buttons.", "Детский режим закрывает HDMI и кнопки пульта."]
 
 [[note]]
 id = "voice-child-lock"
