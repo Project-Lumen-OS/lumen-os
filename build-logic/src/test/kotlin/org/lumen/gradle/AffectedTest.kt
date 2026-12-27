@@ -41,7 +41,7 @@ class AffectedTest {
     @Test
     fun `a test of the images makes no package`() {
         of("image-plan/test/kotlin/A.kt").run { assertEquals(emptySet<String>() to false, modules to apps); assertEquals(null, whole) }
-        assertTrue(of("image-plan/layer/models.tsv").apps)
+        assertTrue(of("image-plan/layer/bases.tsv").apps)
     }
 
     @Test
