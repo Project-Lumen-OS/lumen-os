@@ -5,6 +5,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.appsource.HalClasses
+import org.lumen.models.Models
+import org.lumen.models.Table
 
 // Two projectors with a vendor HAL and their apps, all made up: m1 and m2 have an AIDL one, m3 a HIDL one. Every case plants one fault into sound sources and wants it named.
 
@@ -23,39 +26,46 @@ private val transport = "$AIDL/AidlTransport.java" to java("$AIDL/X", "public ab
 private const val CALLS = "src/org/lumen/one/GmpfCall.java"
 private val aidl = mapOf(
     transport,
-    "$AIDL/GmpfHash.java" to java("$AIDL/X", "final class GmpfHash {\n    public static final String OLD = \"$OLD\";\n    public static final String NEW = \"$NEW\";\n    public static final String NEW_FIRMWARE = \"v2\";\n    public static final HashRule RULE = new HashRule(OLD, NEW_FIRMWARE, NEW);\n}"),
-    "$AIDL/GmpfModels.java" to java("$AIDL/X", "final class GmpfModels {\n    static List<GmpfModel> rows() {\n        return Arrays.asList(\n                new GmpfModel(\"m1\", \"M1\", GmpfHash.RULE, \"\"),\n                new GmpfModel(\"m2\", \"M2\", GmpfHash.RULE, \"\")\n        );\n    }\n}"),
+    "$AIDL/GmpfHash.java" to java("$AIDL/X", "final class GmpfHash {\n    public static final String OLD = \"$OLD\";\n    public static final String NEW = \"$NEW\";\n    public static final HashRule RULE = new HashRule(OLD, \"v2.0\", NEW);\n}"),
+    "$AIDL/GmpfModels.java" to java("$AIDL/X", "final class GmpfModels {\n    static List<GmpfModel> rows() {\n        return Arrays.asList(\n                new GmpfModel(\"m1\", \"M1\", new HashRule(\"$OLD\", \"v2.0\", \"$NEW\"), \"\"),\n                new GmpfModel(\"m2\", \"M2\", new HashRule(\"$OLD\", \"v2.0\", \"$NEW\"), \"\")\n        );\n    }\n}"),
     "$AIDL/GmpfFirmware.java" to java("$AIDL/X", "enum GmpfFirmware {\n    PAGE(\"zoom.page\", GmpfHash.OLD),\n    LENS(\"\", GmpfHash.NEW);\n}"),
     "src/org/lumen/one/GmpfIface.java" to java("src/org/lumen/one/X", "enum GmpfIface implements AidlTransport.Service {\n    LAMP(\"vendor.hal.ILampManager\"), LENS(\"vendor.hal.ILensManager\");\n}"),
-    "src/org/lumen/one/HalCodes.java" to java("src/org/lumen/one/X", "final class HalCodes {\n    static final int META = 0x00FFFFFF;\n    static final int LAMP_SET = 5;\n    static final int LAMP_GET = 6;\n    static final int LENS_7 = 7;\n}"),
-    CALLS to java("src/org/lumen/one/X", "enum GmpfCall implements AidlTransport.Method {\n    VERSION(null, HalCodes.META, \"getInterfaceVersion\"),\n    SET(GmpfIface.LAMP, HalCodes.LAMP_SET, \"setLamp\", \"1..10\"),   // the light, not (1, 2)\n    GET(GmpfIface.LAMP, HalCodes.LAMP_GET, \"getLamp\"),\n" +
-        "    PAGE(GmpfIface.LENS, HalCodes.LENS_7, \"openPage\", \"0..1\", GmpfFirmware.PAGE),\n    APPLY(GmpfIface.LENS, HalCodes.LENS_7, \"moveLens\", null, GmpfFirmware.LENS);\n}"),
+    CALLS to java("src/org/lumen/one/X", "enum GmpfCall implements AidlTransport.Method {\n    VERSION(null, 0x00FFFFFF, \"getInterfaceVersion\", null, null),\n    SET(GmpfIface.LAMP, 5, \"setLamp\", \"1..10\", null),   // the light, not (1, 2)\n    GET(GmpfIface.LAMP, 6, \"getLamp\", null, null),\n" +
+        "    PAGE(GmpfIface.LENS, 7, \"openPage\", \"0..1\", GmpfFirmware.PAGE),\n    APPLY(GmpfIface.LENS, 7, \"moveLens\", null, GmpfFirmware.LENS);\n}"),
     "src/org/lumen/one/Gmpf.java" to java("src/org/lumen/one/X", "final class Gmpf extends AidlTransport<GmpfCall> { int get() { return call(GmpfCall.GET, null, Parcel::readInt); } }"),
     "src/org/lumen/one/App.java" to java("src/org/lumen/one/X", "public final class App {}"),
     MANIFEST to manifest("org.lumen.one", "<activity android:name=\".App\"/>"),
 )
 private const val CODES = "src/org/lumen/projector/hal/HalCodes.java"
-private val hidl = mapOf(
-    "$HIDL/HidlCaller.java" to java("$HIDL/X", "abstract class HidlCaller { void call(HidlCode c) { b.transact(c.code, q, r, 0); } }"),
-    CODES to java("$HIDL/X", "final class HalCodes {\n    static final HidlCode GMPF_SET_LAMP = new HidlCode(3, \"setLamp\", \"1..10\");\n    static final HidlCode GMPF2_GET_LENS = new HidlCode(8, \"getLens\", null);\n    static final HidlCode GMPF2_GET_LENS_V1 = new HidlCode(7, \"getLens\", null);\n}"),
-    MANIFEST to manifest("org.lumen.two"),
-)
 private const val CEC = "res/values/lumen_cec.xml"
-private val codesOrigin = "vendors/v/hal/two/$CODES"
+private val codesOrigin = "vendors/w/hal/two/$CODES"
+
+private const val ALLOWED = "apps/x/calls.tsv"
+private const val LIST = "vendors/w/hal/two/calls.tsv"
+private const val LAMPS = "vendors/v/hal-tables/one"
+private const val LENSES = "vendors/w/hal-tables/two"
 
 private val plain = mapOf(
     "devices/m1/model.toml" to "extends = 'vendors/v/lines/one'\n[device]\nmodels = 'M1'\n", "devices/m2/model.toml" to "extends = 'vendors/v/lines/one'\n[device]\nmodels = 'M2 M2X'\n",
-    "devices/m3/model.toml" to "[device]\nmodels = 'M3'\nvendor = 'w'\nhal_calls = 'LumenProjector:devices/m3/hal/codes.tsv'\nhal_banned = 'devices/m3/hal/banned.tsv'\n",
-    "vendors/v/lines/one/one.toml" to "[device]\nvendor = 'v'\nhal_calls = 'LumenProjector:vendors/v/allowed.tsv'\nhal_banned = 'vendors/v/banned.tsv'\nhal_unbanned = 'LumenProjector:vendors/v/unbanned.tsv'\nhal_codes = 'vendors/v/old.tsv'\nhal_codes_also = 'vendors/v/new.tsv'\n[capabilities]\nhdmi_receiver = 'yes'\n",
-    "vendors/v/old.tsv" to "# the first firmware, hash $OLD\nLampManager\t5\tsetLamp\tint(int)\t-\tjava\nLampManager\t6\tgetLamp\tint()\t-\tjava\nLensManager\t7\topenPage\tvoid(boolean)\t-\tjava\n",
-    "vendors/v/new.tsv" to "# the second firmware, hash $NEW\nLampManager\t5\tsetLamp\tint(int)\t-\tjava\nLampManager\t6\tgetLamp\tint()\t-\tjava\nLensManager\t7\tmoveLens\tvoid(int)\t-\tjava\nLensManager\t8\topenPage\tvoid(boolean)\t-\tjava\n",
-    "vendors/v/allowed.tsv" to "# reviewed\n-\t0x00FFFFFF\tgetInterfaceVersion\tint()\tthe guard\nLampManager\t5\tsetLamp\tint(int)\targs:1..10\tthe light\nLampManager\t6\tgetLamp\tint()\tthe light\nLensManager\t7\topenPage\tvoid(boolean)\targs:0..1\tfw:PAGE\tthe page\nLensManager\t7\tmoveLens\tvoid(int)\tfw:LENS\tthe lens\n",
-    "vendors/v/banned.tsv" to "LampManager\t9\tresetLamp\tvoid()\tBANNED\tR\tit resets the unit\nLampManager\t5\tsetLamp\tint(int)\tBANNED\tR\tthe light\nLensManager\t7\tmoveLens\tvoid(int)\tEXCEPTION\tR\treviewed\n",
-    "vendors/v/unbanned.tsv" to "LumenProjector\tLampManager\t5\tsetLamp\targs:1..10\tthe row of the light\n",
-    "devices/m3/hal/codes.tsv" to "java\tLumenProjector\t$codesOrigin\nstock\tIGmpf\tvendors/w/new.tsv\tBpHwGmpf\nstock\tIGmpf2\tvendors/w/new.tsv\tBpHwGmpf2\nvariant\tV1\tvendors/w/old.tsv\tBpHwGmpf2\n# interface\n" +
-        "IGmpf\tGMPF_SET_LAMP\t3\tsetLamp\tW\tset\tLumenProjector\twhy\t1..10\nIGmpf2\tGMPF2_GET_LENS\t8\tgetLens\tR\tget\tLumenProjector\twhy\nIGmpf2\tGMPF2_GET_LENS_V1\t7\tgetLens\tR\tget\tLumenProjector\twhy\n",
-    "devices/m3/hal/banned.tsv" to "IGmpf\tresetLamp\ta reset\nIGmpf2\t*Factory*\tfactory mode\n",
-    "vendors/w/new.tsv" to "BpHwGmpf\t3\t_hidl_setLamp(int)\nBpHwGmpf\t4\t_hidl_resetLamp()\nBpHwGmpf2\t8\t_hidl_getLens()\nBpHwGmpf2\t9\t_hidl_openFactoryPage()\n", "vendors/w/old.tsv" to "BpHwGmpf2\t7\t_hidl_getLens()\n",
+    "devices/m3/model.toml" to "[device]\nmodels = 'M3'\nvendor = 'w'\nhal_tables = '$LENSES'\nhal_firmwares = 'two-v2.0 two-v1.0'\n",
+    "vendors/v/lines/one/one.toml" to "[device]\nvendor = 'v'\nhal_tables = '$LAMPS'\nhal_firmwares = 'one-v1.0 one-v2.0'\n[capabilities]\nhdmi_receiver = 'yes'\n",
+    "$LAMPS/codes.tsv" to "service\tmethod\tsignature\told\tnew\nLampManager\tgetLamp\tint()\t6\t6\nLampManager\tsetLamp\tint(int)\t5\t5\nLensManager\tmoveLens\tvoid(int)\t-\t7\nLensManager\topenPage\tvoid(boolean)\t7\t8\n",
+    "$LAMPS/firmwares.tsv" to "firmware\tinterface\tanswer\tread\none-v1.0\told\t$OLD\tx\none-v2.0\tnew\t$NEW\tx\n",
+    "$LAMPS/banned.tsv" to "service\tcode\tmethod\tstate\twhy\nLampManager\t9\tresetLamp\tBANNED\tit resets the unit\nLampManager\t5\tsetLamp\tBANNED\tthe light\nLensManager\t7\tmoveLens\tEXCEPTION\treviewed\n",
+    ALLOWED to "# reviewed\nservice\tname\tcode\tmethod\tvalues\tfirmware\tban\twhy\n-\tVERSION\t0x00FFFFFF\tgetInterfaceVersion\tclient\t-\t-\tthe guard\nLampManager\tSET\t5\tsetLamp\t1..10\t-\tthe row of the light\tthe light\n" +
+        "LampManager\tGET\t6\tgetLamp\tclient\t-\t-\tthe light\nLensManager\tPAGE\t7\topenPage\t0..1\tPAGE\t-\tthe page\nLensManager\tAPPLY\t7\tmoveLens\tclient\tLENS\t-\tthe lens\n",
+    LIST to "service\tname\tmethod\tsignature\tanswer\tvalues\tfirmwares\twhy\nIGmpf\tGMPF_SET_LAMP\tsetLamp\tint\treadBool\t1..10\t-\tx\nIGmpf2\tGMPF2_GET_LENS\tgetLens\t-\treadInt32\tclient\t-\tx\n",
+    "$LENSES/codes.tsv" to "service\tmethod\tsignature\tnew\told\nIGmpf\tresetLamp\t-\t4\t4\nIGmpf\tsetLamp\tint\t3\t3\nIGmpf2\tgetLens\t-\t8\t7\nIGmpf2\topenFactoryPage\t-\t9\t-\n",
+    "$LENSES/firmwares.tsv" to "firmware\tinterface\tanswer\tread\ntwo-v1.0\told\taaaa\tx\ntwo-v2.0\tnew\tbbbb\tx\n",
+    "$LENSES/banned.tsv" to "service\tmethod\tinterfaces\twhy\nIGmpf\tresetLamp\t-\ta reset\nIGmpf2\t*Factory*\tnew\tfactory mode\nIGmpf2\tgetLens\tother\tnot for these projectors\n",
+)
+
+/** The class that the generator makes of the list, with these files changed. */
+private fun codes(vararg change: Pair<String, String>): String = (plain + change).let { all -> HalClasses.hidl(Table.read(LIST, all.getValue(LIST)), Models(listOf("m3"), all::get)["m3"].hal!!) }
+private val hidl = mapOf(
+    "$HIDL/HidlCaller.java" to java("$HIDL/X", "abstract class HidlCaller { void call(HidlCode c) { b.transact(c.code, q, r, 0); } }"),
+    CODES to codes(),
+    MANIFEST to manifest("org.lumen.two"),
 )
 
 private class RuleLab(private val scratch: Path) {
@@ -89,7 +99,7 @@ private val overlay = mapOf(
     MANIFEST to manifest("org.lumen.overlay"),
 )
 private fun String.with(old: String, new: String) = also { check(old in it) { "no $old" } }.replaceFirst(old, new)
-/** A file of the app with an AIDL HAL, or the list of the calls of the one with a HIDL HAL, changed. */
+/** A file of the app with an AIDL HAL, or the class with the calls of the one with a HIDL HAL, changed. */
 private fun one(name: String, old: String, new: String) = "P1:$name" to aidl.getValue(name).with(old, new)
 private fun two(old: String, new: String) = "P3:$CODES" to hidl.getValue(CODES).with(old, new)
 private fun table(name: String, old: String, new: String) = name to plain.getValue(name).with(old, new)
@@ -103,8 +113,6 @@ private val television = listOf("DVR", "GUIDE", "TV").joinToString("") { KEY.for
 private fun keys(more: String = "", of: String = television) = "FW:$KEYS" to "<global_keys version=\"1\">$of$more</global_keys>"
 
 private const val ONE = "vendors/v/lines/one/one.toml"
-private const val ALLOWED = "vendors/v/allowed.tsv"
-private const val LIST = "devices/m3/hal/codes.tsv"
 
 class AppRulesTest {
     @TempDir lateinit var scratch: Path
@@ -114,53 +122,57 @@ class AppRulesTest {
 
     // The number of a call is nothing without the firmware: there it is this call, another one, or none.
     @Test fun numbersOfAnAIDLHAL(): Unit = lab.run {
-        named("SET, LampManager 5 setLamp, is dimLamp in vendors/v/new.tsv", table("vendors/v/new.tsv", "setLamp", "dimLamp"))
-        named("GET, LampManager 6 getLamp, is no call in vendors/v/new.tsv", table("vendors/v/new.tsv", "LampManager\t6", "LampManager\t60"))
-        named("GET, LampManager 6 getLamp, is not the same in vendors/v/old.tsv:3 and vendors/v/new.tsv:3, so it may not be sent", table("vendors/v/new.tsv", "getLamp\tint()", "getLamp\tlong()"))
-        named("GET has the code 6, and that is no constant of HalCodes", one(CALLS, "HalCodes.LAMP_GET", "6"))
-        named("VERSION, - 5 getInterfaceVersion, has no interface", "is not in $ALLOWED", "the app has no call - 0x00FFFFFF", change = listOf(one("src/org/lumen/one/HalCodes.java", "META = 0x00FFFFFF", "META = 5")))
+        named("SET, LampManager 5 setLamp, is dimLamp on one-v1.0", "SET, LampManager 5 setLamp, is dimLamp on one-v2.0", change = listOf(table("$LAMPS/codes.tsv", "setLamp", "dimLamp")))
+        named("GET, LampManager 6 getLamp, is no call on one-v2.0", table("$LAMPS/codes.tsv", "\t6\t6", "\t6\t60"))
+        named("GET, LampManager 6 getLamp, is not the same in $LAMPS/codes.tsv:2 and $LAMPS/codes.tsv:3, so it may not be sent", table("$LAMPS/codes.tsv", "getLamp\tint()\t6\t6", "getLamp\tint()\t6\t-\nLampManager\tgetLamp\tlong()\t-\t6"))
+        named("GET has the code SIX, and that is no number", one(CALLS, "GmpfIface.LAMP, 6", "GmpfIface.LAMP, SIX"))
+        named("VERSION, - 5 getInterfaceVersion, has no interface", "is not in $ALLOWED", "the app has no call - 0x00FFFFFF", change = listOf(one(CALLS, "0x00FFFFFF", "5")))
+        named("$LAMPS/codes.tsv:5: LensManager 7 of new is moveLens already", table("$LAMPS/codes.tsv", "\t7\t8", "\t7\t7"))
     }
 
     @Test fun firmwaresOfACall(): Unit = lab.run {
         // 7 opens a page on the old firmware and moves the lens on the new one.
-        named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", "is for every firmware, and $ALLOWED:5 says PAGE", change = listOf(one(CALLS, ", GmpfFirmware.PAGE", "")))
-        named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", one(CALLS, "GmpfFirmware.PAGE", "GmpfFirmware.LENS"), table(ALLOWED, "fw:PAGE", "fw:LENS"))
-        named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", one("$AIDL/GmpfFirmware.java", "GmpfHash.OLD)", "GmpfHash.OLD, GmpfHash.NEW)"))
-        named("names no firmwares of GmpfFirmware: NONE", one(CALLS, "GmpfFirmware.PAGE", "GmpfFirmware.NONE"), table(ALLOWED, "fw:PAGE", "fw:NONE"))
-        named("vendors/v/new.tsv: it says no hash of its interface", table("vendors/v/new.tsv", ", hash $NEW", ""))
-        named("the app opens on [$OLD, $NEW], and the code tables of the model are of [$OLD]", table(ONE, "hal_codes_also = 'vendors/v/new.tsv'\n", ""))
-        named("the app opens on [$OLD], and the code tables of the model are of [$OLD, $NEW]", one("$AIDL/GmpfHash.java", "new HashRule(OLD, NEW_FIRMWARE, NEW)", "new HashRule(OLD)"))
+        named("PAGE, LensManager 7 openPage, is moveLens on one-v2.0", "is for every firmware, and $ALLOWED:6 says PAGE", change = listOf(one(CALLS, "GmpfFirmware.PAGE", "null")))
+        named("PAGE, LensManager 7 openPage, is moveLens on one-v2.0", one(CALLS, "GmpfFirmware.PAGE", "GmpfFirmware.LENS"), table(ALLOWED, "0..1\tPAGE", "0..1\tLENS"))
+        named("PAGE, LensManager 7 openPage, is moveLens on one-v2.0", one("$AIDL/GmpfFirmware.java", "GmpfHash.OLD)", "GmpfHash.OLD, GmpfHash.NEW)"))
+        named("names no firmwares of GmpfFirmware: NONE", one(CALLS, "GmpfFirmware.PAGE", "GmpfFirmware.NONE"), table(ALLOWED, "0..1\tPAGE", "0..1\tNONE"))
+        // The guard of the app opens for the answers of these firmwares, whether a table of the app says so for each model or its transport names a rule.
+        named("the app opens for the answers [$OLD, $NEW], and those of the firmwares of the model are [$OLD]", table(ONE, "one-v1.0 one-v2.0", "one-v1.0"))
+        named("m1: the app opens for the answers [$OLD], and those of the firmwares of the model are [$OLD, $NEW]", one("$AIDL/GmpfModels.java", "\"$OLD\", \"v2.0\", \"$NEW\"", "\"$OLD\""))
+        val transport = one("src/org/lumen/one/Gmpf.java", "int get()", "Gmpf() { super(GmpfHash.RULE); } int get()")
+        check(faults("P1:$AIDL/GmpfModels.java" to null, transport).isEmpty())
+        named("the app opens for the answers [], and those of the firmwares of the model are", "P1:$AIDL/GmpfModels.java" to null)
     }
 
     @Test fun reviewedCalls(): Unit = lab.run {
-        named("GET, LampManager 6 getLamp, is not in $ALLOWED, so nobody has allowed it", table(ALLOWED, "LampManager\t6\tgetLamp\tint()\tthe light\n", ""))
-        named("$ALLOWED:7: the app has no call LampManager 9 resetLamp", ALLOWED to plain.getValue(ALLOWED) + "LampManager\t9\tresetLamp\tvoid()\tnobody sends it\n")
-        named("PAGE, LensManager 7 openPage, may have the values 0..2, and $ALLOWED:5 allows 0..1", one(CALLS, "\"0..1\"", "\"0..2\""))
-        named("GET, LampManager 6 getLamp, may have any values, and $ALLOWED:4 allows 1", table(ALLOWED, "getLamp\tint()\t", "getLamp\tint()\targs:1\t"))
-        for (values in listOf("1..0", "1,,2", "x", "f:1..0", "b5:0..1", "s:0", "99999999999", "d:1")) named("\" in \"$values\" is no value of an argument", one(CALLS, "\"0..1\"", "\"$values\""), table(ALLOWED, "args:0..1", "args:$values"))
-        for (values in listOf("-", "1|2|5", "-5..5,f:0", "f:-1.5..2;7", "d:-0.02..0.02", "1..9,s:512", "7,b4:0..100,b3:0..100")) check(faults(one(CALLS, "\"0..1\"", "\"$values\""), table(ALLOWED, "args:0..1", "args:$values")).isEmpty()) { values }
+        named("GET, LampManager 6 getLamp, is not in $ALLOWED, so nobody has allowed it", table(ALLOWED, "LampManager\tGET\t6\tgetLamp\tclient\t-\t-\tthe light\n", ""))
+        named("$ALLOWED:8: the app has no call LampManager 9 resetLamp", ALLOWED to plain.getValue(ALLOWED) + "LampManager\tRESET\t9\tresetLamp\tnone\t-\t-\tnobody sends it\n")
+        named("PAGE, LensManager 7 openPage, may have the values 0..2, and $ALLOWED:6 allows 0..1", one(CALLS, "\"0..1\"", "\"0..2\""))
+        named("GET, LampManager 6 getLamp, may have any values, and $ALLOWED:5 allows 1", table(ALLOWED, "getLamp\tclient", "getLamp\t1"))
+        fun values(said: String) = arrayOf(one(CALLS, "\"0..1\"", "\"$said\""), table(ALLOWED, "openPage\t0..1", "openPage\t${if (said == "-") "none" else said}"))
+        for (said in listOf("1..0", "1,,2", "x", "f:1..0", "b5:0..1", "s:0", "99999999999", "d:1")) named("\" in \"$said\" is no value of an argument", *values(said))
+        for (said in listOf("-", "1|2|5", "-5..5,f:0", "f:-1.5..2;7", "d:-0.02..0.02", "1..9,s:512", "7,b4:0..100,b3:0..100")) check(faults(*values(said)).isEmpty()) { said }
     }
 
     @Test fun bannedCalls(): Unit = lab.run {
-        named("SET, LampManager 5 setLamp, is banned, see vendors/v/banned.tsv:2", "vendors/v/unbanned.tsv" to "")
-        named("is banned, see vendors/v/banned.tsv:2", "vendors/v/unbanned.tsv:1: the app has no such call with these values", change = listOf(table("vendors/v/unbanned.tsv", "1..10", "1..20")))
-        named("is banned, see vendors/v/banned.tsv:2", "is for LumenOther, and this is the list of LumenProjector", change = listOf(table("vendors/v/unbanned.tsv", "LumenProjector", "LumenOther")))
-        named("GET, LampManager 6 getLamp, is not reviewed yet, see vendors/v/banned.tsv:4", "vendors/v/banned.tsv" to plain.getValue("vendors/v/banned.tsv") + "LampManager\t6\tgetLamp\tint()\tREVIEW\tR\tlater\n")
+        val banned = "$LAMPS/banned.tsv"
+        named("SET, LampManager 5 setLamp, is banned, see $banned:3", table(ALLOWED, "1..10\t-\tthe row of the light", "1..10\t-\t-"))
+        // An exception is for the values that stand beside it, and one that nobody needs is a mistake.
+        named("SET, LampManager 5 setLamp, is banned, see $banned:3", "$ALLOWED:4: SET lifts a ban, and there is none that needs it, or its values are not written down", change = listOf(one(CALLS, "\"1..10\"", "null"), table(ALLOWED, "1..10", "client")))
+        named("$ALLOWED:5: GET lifts a ban, and there is none that needs it", table(ALLOWED, "getLamp\tclient\t-\t-", "getLamp\tclient\t-\tbecause"))
+        named("GET, LampManager 6 getLamp, is not reviewed yet, see $banned:5", banned to plain.getValue(banned) + "LampManager\t6\tgetLamp\tREVIEW\tlater\n")
         // By its name too: another firmware may have it at another number.
-        named("GET, LampManager 6 getLamp, is banned, see vendors/v/banned.tsv:4", "vendors/v/banned.tsv" to plain.getValue("vendors/v/banned.tsv") + "LampManager\t66\tgetLamp\tint()\tBANNED\tR\tx\n")
+        named("GET, LampManager 6 getLamp, is banned, see $banned:5", banned to plain.getValue(banned) + "LampManager\t66\tgetLamp\tBANNED\tx\n")
         // The ban of the lens at 7 is not about the page that the old firmware has there.
-        named("APPLY, LensManager 7 moveLens, is banned", table("vendors/v/banned.tsv", "EXCEPTION", "BANNED"))
-        named("is not banned in vendors/v/banned.tsv", "the app has no such call", change = listOf("vendors/v/unbanned.tsv" to plain.getValue("vendors/v/unbanned.tsv") + "LumenProjector\tLampManager\t9\tdimLamp\targs:1\tx\n"))
-        named("the model says no hal_banned", table(ONE, "hal_banned = 'vendors/v/banned.tsv'\n", ""))
+        named("APPLY, LensManager 7 moveLens, is banned", table(banned, "EXCEPTION", "BANNED"))
+        named("nobody has said which calls no app may send: $LAMPS has no banned.tsv", banned to null)
     }
 
     @Test fun nobodyForgetsAnApp(): Unit = lab.run {
-        named("P1 of m1 m2: LumenProjector talks to the vendor HAL, and hal_calls of the model names no list of its calls", table(ONE, "hal_calls = 'LumenProjector:$ALLOWED'\n", ""))
-        named("hal_calls names LumenGuard, and no such app of its image talks to a HAL", table(ONE, "LumenProjector:$ALLOWED", "LumenProjector:$ALLOWED LumenGuard:$ALLOWED"))
-        named("hal_calls has allowed.tsv, and it takes APP:LIST", table(ONE, "LumenProjector:$ALLOWED", "allowed.tsv"))
-        named("vendors/v/none.tsv: no such file", table(ONE, "vendors/v/old.tsv", "vendors/v/none.tsv"))
-        // With only some packages at hand the others are not missed.
-        check(faults(table(ONE, "LumenProjector:$ALLOWED", "LumenProjector:$ALLOWED LumenGuard:$ALLOWED"), keys = setOf("P1")).isEmpty())
+        named("P1 of m1 m2: LumenProjector talks to the vendor HAL, and nothing is known of it: the model names no hal_tables", table(ONE, "hal_tables = '$LAMPS'\n", ""))
+        named("$ONE: [device] hal_firmwares has one-v3.0, and $LAMPS knows one-v1.0 one-v2.0", table(ONE, "one-v1.0 one-v2.0", "one-v3.0"))
+        named("P1: apps/x/$CALLS has the calls of the app, and there is no list $ALLOWED beside its sources", ALLOWED to null)
+        named("P3: it talks to a vendor HAL and has no class HalCodes.java with its calls", "P3:$CODES" to null)
         check(runCatching { faults(keys = setOf("P1", "P9")) }.exceptionOrNull().let { it is RuleRefused && it.message!!.startsWith("no sources of P9 in ") })
     }
 
@@ -187,16 +199,20 @@ class AppRulesTest {
     }
 
     @Test fun callsOfAHIDLHAL(): Unit = lab.run {
-        named("$codesOrigin: GMPF_SET_LAMP is not the one of $LIST", two("\"1..10\"", "\"1..11\""))
-        named("$codesOrigin: GMPF_SET_LAMP is not the one of $LIST", two("HidlCode(3,", "HidlCode(4,"))
-        named("GMPF_SET_LAMP, IGmpf 4 setLamp, is resetLamp in vendors/w/new.tsv", two("HidlCode(3,", "HidlCode(4,"), table(LIST, "LAMP\t3", "LAMP\t4"))
-        named("GMPF2_GET_LENS_V1, IGmpf2 6 getLens, is no call in vendors/w/old.tsv", two("HidlCode(7,", "HidlCode(6,"), table(LIST, "V1\t7", "V1\t6"))
-        fun more(service: String, name: String, number: Int, method: String) = arrayOf(two("{\n", "{\n    static final HidlCode $name = new HidlCode($number, \"$method\", null);\n"), LIST to plain.getValue(LIST) + "$service\t$name\t$number\t$method\tR\tset\tLumenProjector\twhy\n")
-        named("GMPF_RESET_LAMP, IGmpf 4 resetLamp, is banned, see devices/m3/hal/banned.tsv:1: a reset", *more("IGmpf", "GMPF_RESET_LAMP", 4, "resetLamp"))
-        named("IGmpf2 9 openFactoryPage, is banned, see devices/m3/hal/banned.tsv:2: factory mode", *more("IGmpf2", "GMPF2_OPEN_FACTORY_PAGE", 9, "openFactoryPage"))
-        named("GMPF2_GET_LENS, IGmpf2 8 getLens, has no number of the firmware V1", two("    static final HidlCode GMPF2_GET_LENS_V1 = new HidlCode(7, \"getLens\", null);\n", ""), table(LIST, "IGmpf2\tGMPF2_GET_LENS_V1\t7\tgetLens\tR\tget\tLumenProjector\twhy\n", ""))
-        named("\"1..\" in \"1..\" is no value of an argument", two("\"1..10\"", "\"1..\""), table(LIST, "1..10", "1.."))
-        named("its HalCodes is $codesOrigin, and $LIST makes another class", table(LIST, codesOrigin, "vendors/v/hal/three/$CODES"))
+        val other = "$codesOrigin is not the class that $LIST makes for two-v2.0 two-v1.0"
+        named(other, two("\"1..10\"", "\"1..11\""))
+        named(other, two("HidlCode(3,", "HidlCode(4,"))
+        // The numbers of the second firmware too, which counts one of the two services in another way.
+        named(other, two("GMPF2_GET_LENS_V10 = new HidlCode(7,", "GMPF2_GET_LENS_V10 = new HidlCode(8,"))
+        named(other, "$LENSES/codes.tsv" to plain.getValue("$LENSES/codes.tsv").with("\t8\t7", "\t10\t7"))
+        /** The class and the list with one call more. */
+        fun more(row: String) = (LIST to plain.getValue(LIST) + row).let { arrayOf("P3:$CODES" to codes(it), it) }
+        named("GMPF_RESET_LAMP, IGmpf resetLamp, is banned, see $LENSES/banned.tsv:2: a reset", *more("IGmpf\tGMPF_RESET_LAMP\tresetLamp\t-\t-\tnone\t-\tx\n"))
+        named("GMPF2_PAGE, IGmpf2 openFactoryPage, is banned, see $LENSES/banned.tsv:3: factory mode", *more("IGmpf2\tGMPF2_PAGE\topenFactoryPage\t-\t-\tnone\t-\tx\n"))
+        named("$LIST:4: IGmpf2 of two-v2.0 has no turnLens(int). If the projectors can do without it", LIST to plain.getValue(LIST) + "IGmpf2\tGMPF2_TURN\tturnLens\tint\t-\t1\t-\tx\n")
+        val wrong = table(LIST, "1..10", "1..")
+        named("\"1..\" in \"1..\" is no value of an argument", "P3:$CODES" to codes(wrong), wrong)
+        named("nobody has said which calls no app may send: $LENSES has no banned.tsv", "$LENSES/banned.tsv" to null)
     }
 
     @Test fun globalKeys(): Unit = lab.run {

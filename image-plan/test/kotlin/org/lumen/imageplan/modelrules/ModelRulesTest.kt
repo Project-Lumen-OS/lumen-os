@@ -13,7 +13,7 @@ private const val KEYS = "vendors/v/keylayout"
 private const val TABLE = "image-plan/policy/services.tsv"
 private const val PLAN = "image-plan/layer/plans/o0001.tsv"
 private const val LIVE = "image-plan/layer/plans/t0002.tsv"
-private const val FACTS = "$ONE/research/stock_v101.tsv"
+private const val FACTS = "$ONE/stock/v1.0.1.tsv"
 private const val HASH = "1111111111111111111111111111111111111111"
 
 private val installed = listOf("etc/init/lumen_gapps_addon.rc", "etc/lumen/lumen_gapps_addon.sh", "etc/lumen/gapps_allow.txt", "etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml", "etc/init/lumen_escape.rc", "etc/lumen/lumen_escape.sh",
@@ -33,7 +33,7 @@ private val profile = """
     apps = 'LumenHome LumenMiracast LumenWifiP2pOverlay'
     product = 'Product_one'
     phone_remote = '205 v2.5'
-    gmpf_hash = 'one'
+    hal_family = 'mt9681-aidl'
     [cast]
     airplay = '1'
     miracast = '1'
@@ -90,7 +90,7 @@ private val facts = """
 
 private val sound: Map<String, String> = mapOf(
     "$ONE/model.toml" to profile, "$ONE/menu.json" to menu, FACTS to facts,
-    "$ONE/research/stock_v102.tsv" to "fact\tfingerprint\tV/Product_one/one:14/X/v1.0.2:user/keys\tgetprop\n",
+    "$ONE/stock/v1.0.2.tsv" to "fact\tfingerprint\tV/Product_one/one:14/X/v1.0.2:user/keys\tgetprop\n",
     "$ONE/signal.tsv" to "item\tcall\nhdmi_format\tbridge ports=1:2,2:0\nimax\tx\ndv_mode\tx\nhgig\tx\n", "$ONE/signal.model.tsv" to "-hgig\tx\n",
     "$TWO/model.toml" to "[device]\nmodels = 'T0002'\nvendor = 'v'\nvendor_firmware = 'v2.0.1'\ninstall_flow = 'live'\napps = 'LumenMiracast LumenWifiP2pOverlay'\n[cast]\nairplay = '1'\nmiracast = '1'\n[release]\ndecision = 'LIVE'\n",
     second(),
@@ -254,7 +254,7 @@ class ModelRulesTest {
     }
 
     @Test fun profileAgainstTheStock() {
-        named("[device] vendor_firmware is [v1.0.1, v1.0.2], and the stock says [v1.0.1]", change = mapOf("$ONE/research/stock_v102.tsv" to null))
+        named("[device] vendor_firmware is [v1.0.1, v1.0.2], and the stock says [v1.0.1]", change = mapOf("$ONE/stock/v1.0.2.tsv" to null))
         named("[device] product is Product_one, and the stock says Product_two", change = with(FACTS, "product\tProduct_one", "product\tProduct_two"))
         named("[device] phone_remote is [205, v2.5], and the stock says [206, v2.5]", change = with(FACTS, "v2.5 205", "v2.5 206"))
         named("the hash that the app expects on O0001 v1.0.1 is null", firmware = Fake(hash = null))
@@ -307,11 +307,11 @@ class ModelRulesTest {
         named(change = off("{\"state\": \"adapter\", \"why\": \"no code\"}") + stock)
     }
 
-    @Test fun tablesOfAHIDLInterface() {
-        val stock = "vendors/v/tables/one.tsv"
-        fun said(table: String, hash: String) = with(FACTS, "tree\tabsent", "fact\thal_table\t$table\tx\nfact\tgmpf_lib64\tabc\tx\ntree\tabsent") + mapOf("$ONE/hal/codes.from" to "calls\tx\nstock\tIGmpf\t$stock\tBp\n", stock to "# sha256 $hash\n")
-        named(change = said(stock, "abc"))
-        named("$stock was not read from the library of its stock", change = said(stock, "abd"))
-        named("the tables of hal/codes.from is [$stock], and the stock says [other.tsv]", change = said("other.tsv", "abc"))
+    @Test fun libraryOfAHIDLInterface() {
+        val tables = "vendors/v/hal-tables/one"
+        fun said(library: String) = with(FACTS, "tree\tabsent", "fact\tgmpf_lib64\t$library\tx\ntree\tabsent") + with("$ONE/model.toml", "hal_family", "hal_tables = '$tables'\nhal_firmwares = 'one-v1.0.1'\nhal_family") +
+            mapOf("$tables/codes.tsv" to "service\tmethod\tsignature\ta\nIGmpf\tget\t-\t1\n", "$tables/firmwares.tsv" to "firmware\tinterface\tanswer\tread\none-v1.0.1\ta\tabc\tx\n")
+        named(change = said("abc"))
+        named("the library of one-v1.0.1 in hal_firmwares is abc, and the stock says abd", change = said("abd"))
     }
 }

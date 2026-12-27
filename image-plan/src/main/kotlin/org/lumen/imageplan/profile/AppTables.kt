@@ -149,7 +149,7 @@ internal class AppTables(private val models: List<Model>, private val menus: Mod
         /** The service of the vendor that looks for a person in front of the projector, if it has one of its own. */
         private const val DETECTOR = "person_detector"
         /** Whether the firmware of a projector of [model] decides what its menu shows. */
-        fun asksFirmware(model: Model): Boolean = model.device("hal_family") == BY_FIRMWARE
+        fun asksFirmware(model: Model): Boolean = model[Model.DEVICE, "hal_family"] == BY_FIRMWARE
         const val PUBLISHED = "devices/models.tsv"
         const val NOTE = "Made of the files model.toml by ${ModelTables.WRITER}. Do not edit it."
     }
