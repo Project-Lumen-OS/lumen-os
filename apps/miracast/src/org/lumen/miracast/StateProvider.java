@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast;
 
-import android.content.ContentProvider;
-import android.content.ContentValues;
 import android.content.Context;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Binder;
 import android.os.Bundle;
 import android.util.Log;
@@ -13,6 +9,7 @@ import android.util.Log;
 import org.lumen.miracast.core.Control;
 import org.lumen.miracast.core.DiscoveryHold;
 import org.lumen.miracast.core.ReceiverStatus;
+import org.lumen.system.CallProvider;
 
 /**
  * content://org.lumen.miracast, the screen mirroring switches for other Lumen apps (the projector's quick menu tile).
@@ -30,15 +27,10 @@ import org.lumen.miracast.core.ReceiverStatus;
  * returns null. The quick menu and the casting screen of Lumen AirPlay show and change these; the page of the receiver
  * itself is SettingsActivity.
  */
-public final class StateProvider extends ContentProvider {
+public final class StateProvider extends CallProvider {
     static final String PERM_CONTROL = "org.lumen.miracast.permission.CONTROL";
     /** call("diag"): verdict, report and the last finished attempt of the stage diagnostics. */
     static final String DIAG = "diag";
-
-    @Override
-    public boolean onCreate() {
-        return true;
-    }
 
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
@@ -83,30 +75,5 @@ public final class StateProvider extends ContentProvider {
         b.putBoolean("mirroring", s != null && s.mirroring());
         b.putString("quality", StatusText.quality(c, Prefs.quality(c)));
         return b;
-    }
-
-    @Override
-    public Cursor query(Uri u, String[] p, String s, String[] a, String o) {
-        return null;
-    }
-
-    @Override
-    public String getType(Uri u) {
-        return null;
-    }
-
-    @Override
-    public Uri insert(Uri u, ContentValues v) {
-        return null;
-    }
-
-    @Override
-    public int delete(Uri u, String s, String[] a) {
-        return 0;
-    }
-
-    @Override
-    public int update(Uri u, ContentValues v, String s, String[] a) {
-        return 0;
     }
 }

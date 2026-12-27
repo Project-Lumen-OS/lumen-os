@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.data;
 
-import android.content.ContentProvider;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
 import android.util.Log;
@@ -26,6 +22,8 @@ import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
+import org.lumen.system.CallProvider;
+
 /**
  * The SMB servers a user saved in Home's old Files panel (1.0.6 to 1.0.10) move to the Files app once: Files calls
  * "take", gets them with their passwords (only Home can read its keystore key), stores them under its own key and calls
@@ -34,7 +32,7 @@ import javax.crypto.spec.GCMParameterSpec;
  * keystore does not open is {@link #LOCKED}. An answer without a list means that none could be read, an empty list that there is none.
  * Only org.lumen.files signed with Home's own key may call. Remove this class with its manifest entry once every published build has Files.
  */
-public final class ServersHandOff extends ContentProvider {
+public final class ServersHandOff extends CallProvider {
     static final String FILES = "org.lumen.files", TAKE = "take", TAKEN = "taken";
     static final String PREFS = "net_servers", LIST = "servers", KEY_ALIAS = "lumen_home_net_pw";
     /** boolean[]: Home has a password for this server and cannot read it. */
@@ -44,11 +42,6 @@ public final class ServersHandOff extends ContentProvider {
     /** boolean, the answer to "taken": Home has forgotten the list and its key. */
     static final String OK = "ok";
     private static final String TAG = "LumenHome";
-
-    @Override
-    public boolean onCreate() {
-        return true;
-    }
 
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
@@ -162,30 +155,5 @@ public final class ServersHandOff extends ContentProvider {
             Log.w(TAG, "keystore: password unreadable: " + e);
             return null;
         }
-    }
-
-    @Override
-    public Cursor query(Uri u, String[] p, String s, String[] a, String o) {
-        return null;
-    }
-
-    @Override
-    public String getType(Uri u) {
-        return null;
-    }
-
-    @Override
-    public Uri insert(Uri u, ContentValues v) {
-        return null;
-    }
-
-    @Override
-    public int delete(Uri u, String s, String[] a) {
-        return 0;
-    }
-
-    @Override
-    public int update(Uri u, ContentValues v, String s, String[] a) {
-        return 0;
     }
 }

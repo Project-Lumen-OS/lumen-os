@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.updater;
 
-import android.content.ContentProvider;
-import android.content.ContentValues;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Bundle;
 
 import org.json.JSONException;
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.system.CallProvider;
 
 /**
  * content://org.lumen.updater, call("state") -> Bundle for the Lumen Home update chip
@@ -19,10 +16,7 @@ import org.lumen.privacy.StatisticsConsent;
  * Compatibility calls for older projector settings: call("stats") -> {on, available}, and
  * call("stats_set", "1" | "0") -> the same after writing the shared setting.
  */
-public final class StateProvider extends ContentProvider {
-    @Override
-    public boolean onCreate() { return true; }
-
+public final class StateProvider extends CallProvider {
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
         getContext().enforceCallingOrSelfPermission(Ota.PERM_STATE, "OTA state");
@@ -66,19 +60,4 @@ public final class StateProvider extends ContentProvider {
         b.putFloat("progress", pr);
         return b;
     }
-
-    @Override
-    public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
-
-    @Override
-    public String getType(Uri u) { return null; }
-
-    @Override
-    public Uri insert(Uri u, ContentValues v) { return null; }
-
-    @Override
-    public int delete(Uri u, String s, String[] a) { return 0; }
-
-    @Override
-    public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
 }

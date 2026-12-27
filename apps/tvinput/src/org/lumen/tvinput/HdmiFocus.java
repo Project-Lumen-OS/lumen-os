@@ -32,8 +32,4 @@ final class HdmiFocus {
         held = false;
         return ABANDON;
     }
-
-    boolean held() {
-        return held;
-    }
 }

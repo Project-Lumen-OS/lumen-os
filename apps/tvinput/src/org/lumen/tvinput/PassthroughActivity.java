@@ -228,7 +228,7 @@ public class PassthroughActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        String id = null;
+        String id;
         mDoor = new HdmiDoor(this);
         try {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -555,49 +555,49 @@ public class PassthroughActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         try {
-            switch (event.getKeyCode()) {
-                case KeyEvent.KEYCODE_BACK:
-                    if (backGoesToSource()) {
-                        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                            mBack.down(event.getDownTime(), event.getRepeatCount());
-                        }
-                        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && !mBackHintShown
-                                && SystemProperties.getBoolean(PROP_BACK_HINT, false)) {
-                            mBackHintShown = true;
-                            TvFocus.toast(this, R.string.back_key_guide, true);
-                        }
-                        break;  // to TvView -> HdmiSession; not taken there -> onUnhandledInput (BackKey)
-                    }
-                    // falls through: no CEC source on screen, BACK is the viewer's (BackKey)
-                case KeyEvent.KEYCODE_ESCAPE:
-                    back(event);
-                    return true;
-                case KeyEvent.KEYCODE_MENU:
-                case KeyEvent.KEYCODE_TV_INPUT:
-                    if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
-                        // the same Source card as the Source key (the projector app's lumen-source)
-                        ProjectorApp.source(this);
-                    }
-                    return true;
-                case KeyEvent.KEYCODE_INFO:
-                    if (event.getAction() == KeyEvent.ACTION_UP) showBanner();
-                    return true;
-                case KeyEvent.KEYCODE_DPAD_CENTER:
-                case KeyEvent.KEYCODE_ENTER:
-                case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                    // the state card says "Press OK to turn it on": OK is ours, not the session's
-                    if (!mVideoAvailable && mError == 0 && canWake() && mInput.last().state == PortState.ASLEEP) {
-                        if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) wake();
-                        return true;
-                    }
-                    break;
-                default:
-                    break;
-            }
+            if (ownKey(event)) return true;
         } catch (Throwable t) {
             Log.w(TAG, "dispatchKeyEvent failed: " + t);
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    /** True for a key of the viewer itself; every other one goes to the session. */
+    private boolean ownKey(KeyEvent event) {
+        boolean up = event.getAction() == KeyEvent.ACTION_UP, released = up && !event.isCanceled();
+        switch (event.getKeyCode()) {
+            case KeyEvent.KEYCODE_BACK -> {
+                if (backGoesToSource()) {                      // to TvView -> HdmiSession; not taken there -> onUnhandledInput (BackKey)
+                    if (event.getAction() == KeyEvent.ACTION_DOWN) backToSource(event);
+                    return false;
+                }
+                back(event);
+            }
+            case KeyEvent.KEYCODE_ESCAPE -> back(event);
+            case KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_TV_INPUT -> {
+                if (released) ProjectorApp.source(this);       // the same Source card as the Source key (the projector app's lumen-source)
+            }
+            case KeyEvent.KEYCODE_INFO -> {
+                if (up) showBanner();
+            }
+            case KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                // the state card says "Press OK to turn it on": OK is ours, not the session's
+                if (mVideoAvailable || mError != 0 || !canWake() || mInput.last().state != PortState.ASLEEP) return false;
+                if (released) wake();
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** BACK goes down for the source: noted, and the first time said how to leave, where the projector asks for that. */
+    private void backToSource(KeyEvent down) {
+        mBack.down(down.getDownTime(), down.getRepeatCount());
+        if (down.getRepeatCount() != 0 || mBackHintShown || !SystemProperties.getBoolean(PROP_BACK_HINT, false)) return;
+        mBackHintShown = true;
+        TvFocus.toast(this, R.string.back_key_guide, true);
     }
 
     /**
@@ -649,20 +649,14 @@ public class PassthroughActivity extends Activity {
         String id = null;
         if (uri != null) {
             try {
-                if (TvContract.isChannelUriForPassthroughInput(uri)) {
-                    List<String> seg = uri.getPathSegments();
-                    if (seg != null && seg.size() >= 2) id = seg.get(1);
-                }
+                List<String> seg = TvContract.isChannelUriForPassthroughInput(uri) ? uri.getPathSegments() : null;
+                if (seg != null && seg.size() >= 2) id = seg.get(1);
             } catch (Throwable ignored) {
                 // an address of another form names no input of ours
             }
         }
         if (TextUtils.isEmpty(id)) return null;
-        if (!HdmiInputs.isOurPortInput(this, id)) {
-            // Accept any passthrough input the framework knows (e.g. a future CEC child input);
-            // reject garbage so we never tune an unknown id.
-            if (HdmiInputs.info(this, id) == null) return null;
-        }
-        return id;
+        // any passthrough input the framework knows (also a CEC child input), never an unknown id
+        return HdmiInputs.isOurPortInput(this, id) || HdmiInputs.info(this, id) != null ? id : null;
     }
 }

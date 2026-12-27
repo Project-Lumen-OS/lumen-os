@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.parental;
 
-import android.content.ContentProvider;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Bundle;
 
 import java.util.function.Predicate;
+
+import org.lumen.system.CallProvider;
 
 /**
  * The parental controls of Lumen Home for the projector menu's Parental controls page (lumen-menu ParentalPage), the
@@ -20,9 +18,7 @@ import java.util.function.Predicate;
  * the network, {@link ParentalClient#door}), "enter" (the same, asked by the HDMI viewer right before it shows the input) and "left" (arg the key: that
  * viewer is gone). Every answer carries "ok". A write says ok when it is on the disk and every app knows it.
  */
-public final class ParentalProvider extends ContentProvider {
-
-    @Override public boolean onCreate() { return true; }
+public final class ParentalProvider extends CallProvider {
 
     @Override public Bundle call(String method, String arg, Bundle extras) {
         Bundle out = new Bundle();
@@ -70,14 +66,4 @@ public final class ParentalProvider extends ContentProvider {
         if (ParentalRules.controlled(Parental.load(getContext()))) UsageService.start(getContext());          // refused now: Home starts it when it is in front
         return true;
     }
-
-    @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
-
-    @Override public String getType(Uri u) { return null; }
-
-    @Override public Uri insert(Uri u, ContentValues v) { return null; }
-
-    @Override public int delete(Uri u, String s, String[] a) { return 0; }
-
-    @Override public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
 }

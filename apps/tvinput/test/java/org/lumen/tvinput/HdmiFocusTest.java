@@ -21,10 +21,8 @@ public final class HdmiFocusTest {
         HdmiFocus f = new HdmiFocus();
         assertWithMessage("stop before any resume").that(f.onStop()).isEqualTo(HdmiFocus.NONE);
         assertWithMessage("first resume requests").that(f.onResume()).isEqualTo(HdmiFocus.REQUEST);
-        assertWithMessage("held after the request").that(f.held()).isTrue();
         assertWithMessage("a second resume requests again (stock asks on every resume)").that(f.onResume()).isEqualTo(HdmiFocus.REQUEST);
         assertWithMessage("stop abandons").that(f.onStop()).isEqualTo(HdmiFocus.ABANDON);
-        assertWithMessage("not held after the stop").that(f.held()).isFalse();
         assertWithMessage("a second stop does nothing").that(f.onStop()).isEqualTo(HdmiFocus.NONE);
         // the viewer comes back (HOME, then the input again): resume, stop, resume
         assertWithMessage("back to the front requests again").that(f.onResume()).isEqualTo(HdmiFocus.REQUEST);
