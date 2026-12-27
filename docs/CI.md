@@ -2,7 +2,7 @@
 
 | workflow | who starts it | where | what it does |
 |---|---|---|---|
-| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests, every package of every app |
+| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper, the guards of the tree, the tables of every model, the tests, every package of every app |
 | [thorough](../.github/workflows/thorough.yml) | every night, or a person with write access here | runners of GitHub | the same anew, without a kept answer, and the mutants and planted faults |
 | [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, some jobs with about four images each, report. The button here makes checks alone |
 | [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each step on the computers of the project | the one button for a trial, a beta and a stable: build, signature, publication, a look at what users get, report. [Below](#a-release) |
@@ -29,6 +29,17 @@ that nobody has named, a file that is gone, and a change of the build itself ask
 
 An Android base is never built there, and no image. The guards and a few checks look at the whole tree or at the computer itself and keep no answer. They take some seconds each.
 
+No row asks what another one asks:
+
+| row | |
+|---|---|
+| `tree` | the guards of the tree, and what the tables of every model and the sources of the apps have to hold (`guards :image-plan:check`) |
+| `images` | the tests of the programs that plan, pack and check an image, and of the workflows that start them (`:image-plan-test:check`) |
+| `modules-1` to `modules-3` | the tests of the modules, a third each (`moduleTests -Pshard=1/3`) |
+| `apps` | the packages |
+
+A machine of GitHub begins with nothing. So a row that takes every answer out of the cache still needs a minute: for the caches, the programs of Ubuntu and the plugins of the build.
+
 Beside the rows a pull request has the job `store-modules`: it builds and tests the modules of Lumen Store, and asks the menus and the Store rules, when something that they read has changed (`./gradlew storeModules`). A merge does not wait for it, because lumen-modules follows such a change afterwards, [in this order](STRUCTURE.md#the-modules-of-the-store).
 
 For this a task must not read what it has not declared. The build script of a module names every file that its tests open.
@@ -36,9 +47,12 @@ For this a task must not read what it has not declared. The build script of a mo
 **`main` leaves nothing out**, because the run of the commit before may have been red or may still go on. It takes kept answers for the same inputs, and those are its own: only `main` writes the caches, and a pull request
 cannot. `CheckWorkflowsTest` holds the workflow to all of this.
 
-**[thorough](../.github/workflows/thorough.yml) believes no kept answer.** Every night it asks the newest commit of `main` everything anew without a cache, and beside it what takes long: the mutants of the modules and the
-planted faults of the scripts. An answer that was kept by mistake is seen there at the latest. The images of a beta or a stable are only made of a commit for which `check` on `main` and `thorough` have ended well. For a commit
+**[thorough](../.github/workflows/thorough.yml) believes no kept answer.** Every night it asks the newest commit of `main` everything anew without the cache of the build, and beside it what takes long: the mutants of the modules and the
+planted faults of the scripts. Out of the caches of `check` it takes the libraries of others and nothing else, because the build compares each file of them with `gradle/verification-metadata.xml`. An answer that was kept by mistake is seen there at the latest. The images of a beta or a stable are only made of a commit for which `check` on `main` and `thorough` have ended well. For a commit
 of today: Actions, thorough, Run workflow, with the commit in the field `revision`, and then the button of the release. Without that the button refuses in its first job and names the commit. A trial goes nowhere and needs `check` alone.
+
+**Libraries.** Maven Central refuses an address that asks for much with HTTP 429, and the machines of GitHub share theirs with others. So each group of libraries is asked for only where it is at home (`settings.gradle.kts`): those of Android at
+Google, one plugin at the plugin portal of Gradle, all others in Google's copy of Maven Central and then there. A place that is busy is asked again for two minutes (`gradle.properties`), and what `main` has brought lies in the cache of both workflows.
 
 ## On the computers of the project
 

@@ -6,13 +6,13 @@ A build does again only what a change touches. Nobody has to switch this on or t
 |---|---|---|
 | results in this checkout | `build/`, `image-plan/build/` | a task whose inputs are the same does not run again |
 | the build cache of Gradle | `~/.gradle/caches/build-cache-1` | the same results in another checkout or on another branch |
-| the configuration | `.gradle/configuration-cache` | the planning, some seconds at each start |
+| the configuration | `.gradle/configuration-cache` | the planning, some seconds at each start. For the same tasks with the last four choices of `-Pmodel`, `-Papp` and so on |
 | libraries of the tests, Gradle itself | `~/.gradle/caches/modules-2`, `~/.gradle/wrapper` | the download |
 | the files of `inputs.lock`, the Android SDK | `~/.cache/lumen`, or `LUMEN_CACHE` | the download |
 
 In the container all of them lie in the directory that is mounted as `/cache`.
 
-A result is found by the SHA-256 of everything that went into it: sources, tools, options. So an old result cannot come back for a changed file, and a computer of somebody else would find the same key. The answers of tests are kept in the same way ([tests of the scripts of a projector](TESTING.md#scripts-of-a-projector-and-our-c-programs)). On GitHub only `main` writes a cache, and the workflow `thorough` and the gate of a release take nothing from one ([CI.md](CI.md#what-a-pull-request-runs)).
+A result is found by the SHA-256 of everything that went into it: sources, tools, options. So an old result cannot come back for a changed file, and a computer of somebody else would find the same key. The answers of tests are kept in the same way ([tests of the scripts of a projector](TESTING.md#scripts-of-a-projector-and-our-c-programs)). On GitHub only `main` writes a cache. The workflow `thorough` takes only libraries from one, whose digests the build compares, and the gate of a release nothing ([CI.md](CI.md#what-a-pull-request-runs)).
 
 ## See that it works
 

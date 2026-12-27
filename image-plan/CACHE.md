@@ -14,13 +14,32 @@ The programs of image-plan outside of `packaging-tasks` are compiled by its type
 
 ## The task check
 
-`:image-plan:check` asks the tables of the checkout: `planRegistry`, `modelTables`, `modelRules`, `appRules`, `isolation` and `matrixCheck`. It needs no input from outside and makes no image. Each of them keeps its answer.
+`:image-plan:check` asks the tables of the checkout: `planRegistry`, `modelTables`, `modelRules`, `appRules`, `isolation` and `matrixCheck`. It needs no input from outside and makes no image. `planRegistry`, `appRules` and `matrixCheck` name every file that they read and keep their answer. The other three go through the whole checkout after the words of the models, so nobody could name their files, and they are asked each time, for a second or two.
+
+## Tasks that always run
+
+A task whose answer could be wrong the next time says so with its reason (`doNotTrackState`, `@UntrackedTask`), and Gradle keeps nothing of it. There are three kinds: it reads what lies outside of the checkout (a base, a published image, a finished Android build), it speaks to a person who asks for the tables as they are now, or it is a step of an image, whose order has the commit, the minute and the places of this computer in it.
+
+## What became of a step of an image
+
+What goes to a projector must not be an older file that happens to lie in the right place. No step asks Gradle what became of another one: a task that keeps a hold of another task cannot be written into the configuration cache, and Gradle tells everybody else about the end of a task only some time later. So each step leaves its own words at the build service [BuildWitness](packaging-tasks/src/main/kotlin/org/lumen/gradle/suite/BuildWitness.kt), the last of them as its last action, with the SHA-256 of every file that it hands on. They end with the build. The next step asks for them, and compares the bytes that it has read with those digests:
+
+| what became of the step | what it has left | the next one |
+|---|---|---|
+| it ran | that it has begun and ended, and its files | goes on, with these bytes and no others |
+| it failed | that it has begun, or all of its words if only an action behind the last of them failed | Gradle does not start it, also with `--continue` |
+| Gradle has kept its earlier result, because it is up to date or in the build cache | only that Gradle has asked for its key | refuses: nobody has looked at these files in this build |
+| it was left out with `-x`, is switched off or was passed over | nothing | refuses, and names it |
+
+`witnessed(files)` as the last line of a registration gives a task these words, and `goesBy(step)` lets another one ask for them. `BuildWitnessTest` lets Gradle end a task in each of these ways, with a new and with a kept configuration, `ImageTasksTest` leaves out every step of an image once.
 
 ## Configuration cache
 
-The root build has it on. It works for `check`, for the packages, for `reviewDraft`, `matrixStage` and `signOrder` and for every task of the type `KotlinJar`, and saves the configuration of the second and later runs (`planRegistry matrixCheck`: 7 s, then 3 s). `gradle/configuration-cache.gradle.kts` has the names. None of them has a reference to a script or to the project. Every other task says that it cannot: then Gradle keeps no configuration of that build and goes on. Where a guarantee is about one build, as that a producer dropped with `-x` never allows reuse, the tasks ask the build service `BuildWitness` and not the state of each other. The steps of an image leave what the next ones need in the build service `ImageNotes`, also that they came to a good end. The workflows switch it off, because every job begins with a clean checkout. What stops the others:
+The root build has it on, and every task here works with it, those of an image too. It saves the planning of the second and later runs, some four seconds each time. The workflows switch it off, because every job begins with a clean checkout.
 
-* `packwire`, `paxreceipt` and `paxhandover` ask other tasks whether they ran in this build or were only up to date, and which files they declare. These are guarantees about one build. They would need build services instead of tasks as their witnesses. No action of a task hears from a build service that another one was up to date or came from the cache, so another witness would also change what is asked. With them no `image` and no `images` keeps its configuration: 14 problems for each model, all of them here.
+Gradle writes a task down with everything that its actions hold, and a build with a problem there fails. So an action here takes its values out of local ones: with a function or a value of its script it would hold the whole script, and with the project or another task what cannot be written down. A program is started by a `WorkerExec`, whose `clear` deletes without the project. What the steps of an image tell each other beside their files is in the build service `ImageNotes`.
+
+A value that was worked out while the build was configured is kept with it. So what a task reads from the disk is asked when Gradle works out its key, by a getter and not by a provider in a field, see `treeShape` in `pax-stream.gradle.kts`. What Git says about the checkout is a `ValueSource` (`CheckoutCommit`): the configuration is good until another commit is there, or the first file of it was changed.
 
 ## The caches of the workflows
 
