@@ -181,6 +181,103 @@ class HdmiAudioCapTest {
         assertThat(u.bound).isNull();
     }
 
+    /** No input changes, so nothing but the time brings the next try: the source must not go on sending what nobody plays. */
+    @Test void copiesThatTheBridgeDidNotTakeAwayGoWithoutAnotherInput() throws Exception {
+        DvBlackCapTest.Later later = new DvBlackCapTest.Later();
+        HdmiAudioCap c = new HdmiAudioCap(u, later);
+        u.shown = 2;
+        c.call(HdmiAudioCap.VERB_PCM, new LinkedHashMap<>(Map.of("channels", 6)), MOD);
+        assertThat(later.jobs).isEmpty();
+        u.trace.clear();
+        u.unbindOk = false;
+        c.clientGone(MOD);
+        assertThat(later.pass(20_000)).containsExactly(0L, 5L, 15L).inOrder();
+        assertThat(u.trace).containsExactly("unbind", "unbind", "unbind").inOrder();
+        u.unbindOk = true;
+        assertThat(later.pass(100_000)).containsExactly(35L);
+        assertThat(u.trace).containsExactly("unbind", "unbind", "unbind", "unbind", "reload 2 stock EDID").inOrder();
+        assertThat(u.bound).isNull();
+        assertThat(c.held()).isEmpty();
+        assertThat(later.jobs).isEmpty();
+    }
+
+    /** The next module has the inputs before the bridge is asked again: its copies stay. */
+    @Test void theNextTryLeavesTheCopiesOfANewHolderAlone() throws Exception {
+        DvBlackCapTest.Later later = new DvBlackCapTest.Later();
+        HdmiAudioCap c = new HdmiAudioCap(u, later);
+        Map<String, Object> six = new LinkedHashMap<>(Map.of("channels", 6));
+        c.call(HdmiAudioCap.VERB_PCM, six, MOD);
+        u.unbindOk = false;
+        c.clientGone(MOD);
+        later.pass(0);
+        u.unbindOk = true;
+        assertThat(c.call(HdmiAudioCap.VERB_PCM, six, OTHER)).containsEntry("held", true);
+        u.trace.clear();
+        later.pass(1_000_000);
+        assertThat(u.trace).isEmpty();
+        assertThat(u.bound).isNotNull();
+    }
+
+    /** The files are stock again, and the input on screen did not take the relink: it still says what the copy said. */
+    @Test void anInputOnScreenThatDidNotReadItsFilesIsAskedAgain() throws Exception {
+        DvBlackCapTest.Later later = new DvBlackCapTest.Later();
+        HdmiAudioCap c = new HdmiAudioCap(u, later);
+        u.shown = 1;
+        c.call(HdmiAudioCap.VERB_PCM, new LinkedHashMap<>(Map.of("channels", 6)), MOD);
+        u.trace.clear();
+        u.reloadOk = false;
+        c.clientGone(MOD);
+        later.pass(0);
+        u.reloadOk = true;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        assertThat(u.trace).containsExactly("unbind", "reload 1 stock EDID", "reload 1 stock EDID").inOrder();
+        assertThat(later.jobs).isEmpty();
+    }
+
+    /** The app starts again, and the bridge is not there yet: whether copies of the run before it lie there is asked until it says so. */
+    @Test void whatAnEarlierRunLeftGoesAsSoonAsTheBridgeAnswers() {
+        List<Boolean> left = new ArrayList<>(Arrays.asList(null, null, true));
+        DvBlackCapTest.Later later = new DvBlackCapTest.Later();
+        HdmiAudioCap c = new HdmiAudioCap(new HdmiAudioCap.Unit() {
+            @Override public boolean earcLinked() { return true; }
+            @Override public Map<String, byte[]> stock() throws Exception { return u.stock(); }
+            @Override public boolean bind(Map<String, byte[]> files) throws Exception { return u.bind(files); }
+            @Override public boolean unbind() throws Exception { return u.unbind(); }
+
+            @Override public Boolean unbindLeft() {
+                u.trace.add("left");
+                return left.remove(0);
+            }
+
+            @Override public int shownPort() { return u.shown; }
+            @Override public boolean reload(int port, String why) { return u.reload(port, why); }
+            @Override public String route() { return u.route(); }
+        }, later);
+        u.stockGone = true;
+        u.shown = 2;
+        c.startup();
+        assertThat(u.trace).containsExactly("left", "stock").inOrder();
+        assertThat(c.held()).isEmpty();
+        later.pass(5_000);
+        u.stockGone = false;
+        u.trace.clear();
+        later.pass(100_000);
+        assertThat(u.trace).containsExactly("left", "reload 2 stock EDID", "stock").inOrder();
+        assertThat(c.held()).containsExactly(1, 3, 4);                      // each of them reads it when it comes on the screen
+        assertThat(later.jobs).isEmpty();
+        c.onPort(3);
+        assertThat(c.held()).containsExactly(1, 4);
+    }
+
+    /** Nothing was left: no input reads its EDID again, for the picture goes away for a second then. */
+    @Test void aStartWithNothingLeftDisturbsNoInput() {
+        u.shown = 2;
+        cap.startup();
+        cap.onPort(2);
+        assertThat(u.trace).containsExactly("unbind", "stock").inOrder();
+        assertThat(cap.held()).isEmpty();
+    }
+
     /** eARC goes at the same moment, and another module takes the inputs: its copies lie in the place of the old ones, and nothing is owed any more. */
     @Test void newCopiesTakeThePlaceOfThoseThatWereLeft() {
         pcm(MOD, 6);
@@ -336,7 +433,7 @@ class HdmiAudioCapTest {
         u.bindInside = new CountDownLatch(1);
         u.bindRelease = new CountDownLatch(1);
         List<Runnable> worker = Collections.synchronizedList(new ArrayList<>());
-        HdmiAudioCap c = new HdmiAudioCap(u, worker::add);
+        HdmiAudioCap c = new HdmiAudioCap(u, (job, afterMs) -> worker.add(job));
         CoreCalls k = new CoreCalls(() -> null, () -> "", () -> 0L, new LinkedHashMap<>(Map.of(CoreProtocol.CAP_HDMI_AUDIO, c)));
         Map<String, Object> six = new LinkedHashMap<>(Map.of("channels", 6));
         List<Map<String, Object>> answers = Collections.synchronizedList(new ArrayList<>());
@@ -367,7 +464,7 @@ class HdmiAudioCapTest {
 
     @Test void aGoneHolderIsReleasedOnTheWorkerNeverOnTheReportingThread() throws Exception {
         List<Runnable> worker = new ArrayList<>();
-        HdmiAudioCap c = new HdmiAudioCap(u, worker::add);
+        HdmiAudioCap c = new HdmiAudioCap(u, (job, afterMs) -> worker.add(job));
         u.shown = 1;
         c.call(HdmiAudioCap.VERB_PCM, new LinkedHashMap<>(Map.of("channels", 8)), MOD);
         u.trace.clear();

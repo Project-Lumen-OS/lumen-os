@@ -185,7 +185,7 @@ final class ModuleRestartTest {
     // ------------------------------------------------------------------ what the source and Dolby Vision get
 
     final HdmiAudioCapTest.FakeUnit edid = new HdmiAudioCapTest.FakeUnit();
-    final HdmiAudioCap copies = new HdmiAudioCap(edid, bridge::add);
+    final HdmiAudioCap copies = new HdmiAudioCap(edid, (job, afterMs) -> bridge.add(job));
 
     @Test void theMultichannelPcmOfTheNewProcessStays() {
         unit(CoreProtocol.CAP_HDMI_AUDIO, copies);
@@ -259,7 +259,7 @@ final class ModuleRestartTest {
 
     @Test void the3dOfTheNewProcessStays() {
         StereoCapTest.Unit video = new StereoCapTest.Unit();
-        unit(CoreProtocol.CAP_STEREO, new StereoCap(video, null, new CoreEvents(), () -> now[0], bridge::add));
+        unit(CoreProtocol.CAP_STEREO, new StereoCap(video, null, new CoreEvents(), () -> now[0], (job, afterMs) -> bridge.add(job)));
         ask(A, "stereo.set", CoreProtocol.KEY_VALUE, "sbs");
         restart();
         assertThat(ask(A, "stereo.info", null, null)).containsAtLeast(CoreProtocol.KEY_HELD, false, CoreProtocol.KEY_BUSY, false);

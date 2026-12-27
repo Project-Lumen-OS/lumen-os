@@ -21,7 +21,8 @@ import org.lumen.projector.cec.EarcLink;
  * Dolby Vision layers, the rules and the safety) over this projector's eARC link (EarcLink), the bridge (EdidBridge)
  * and the relink (HdmiRelink: the input on screen reads its EDID again). {@link Watch} tells the capability when eARC goes (the PCM
  * copies go at once) and which input is on screen once it stayed there {@value #SETTLE_MS} ms (a due reload). At install, binds an
- * earlier run of the app left are taken away, then the stock files are read once (which inputs carry Dolby Vision).
+ * earlier run of the app left are taken away, then the stock files are read once (which inputs carry Dolby Vision). What the bridge does not
+ * do is asked again on its thread (lumen-core Debt).
  */
 public final class EarcPcm {
     public static final String TAG = "LumenEarcPcm";
@@ -52,12 +53,14 @@ public final class EarcPcm {
 
             @Override public boolean unbind() { return EdidBridge.release(); }
 
+            @Override public Boolean unbindLeft() { return EdidBridge.unbind(); }
+
             @Override public int shownPort() { return InputWindow.get().session(); }
 
             @Override public boolean reload(int port, String why) { return HdmiRelink.reloadShown(port, why); }
 
             @Override public String route() { return route; }
-        }, h::post);
+        }, h::postDelayed);
         sCap = cap;
         LumenCore.capability(CoreProtocol.CAP_HDMI_AUDIO, cap);
         // Dolby Vision off per input (Core API 10): the second layer of the same copy set, no verb where no input's
@@ -65,8 +68,7 @@ public final class EarcPcm {
         LumenCore.capability(CoreProtocol.CAP_HDMI_DV, cap.dolby());
         h.post(() -> {
             try {
-                if (EdidBridge.unbind()) cap.leftover(1, 2, 3, 4);
-                cap.learn();
+                cap.startup();
             } catch (Throwable x) {
                 Log.w(TAG, "leftover binds: " + x);
             }

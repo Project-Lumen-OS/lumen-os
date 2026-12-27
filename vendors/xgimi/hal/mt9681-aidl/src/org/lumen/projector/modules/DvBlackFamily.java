@@ -29,6 +29,9 @@ public final class DvBlackFamily {
     public static final String TAG = "LumenDvBlack";
     /** In the app's own files: a DV screen size the vendor wrote only into the layer (DvBlackCap.Unit#stale). */
     static final String STALE = "dv_black_stale";
+    /** A bridge that does not answer yet is asked again: an image without the dv verbs says no each time, a slow start does not. */
+    private static final int TRIES = 4;
+    private static final long AGAIN_MS = 30_000L;
     private static DvBlackCap sCap;
 
     /** What the family's HAL side gives (Mt9681Modules wires it). */
@@ -90,19 +93,23 @@ public final class DvBlackFamily {
             }
         }, h::postDelayed);
         sCap = cap;
-        h.post(() -> {
-            try {
-                if (EdidBridge.dvState() == null) {
-                    Log.i(TAG, "the image's EDID bridge has no dv verbs: no dv_black");
-                    return;
-                }
-                cap.startup();
-                LumenCore.capability(CoreProtocol.CAP_DV_BLACK, cap);
-                v.onScreen(cap::onScreen);
-                Log.i(TAG, "dv_black ready: " + cap.last());
-            } catch (Throwable x) {
-                Log.w(TAG, "install: " + x);
+        h.post(() -> begin(h, cap, v, TRIES));
+    }
+
+    /** The bridge's thread. A corrected floor that an earlier run has left goes only through the capability, so one missed answer is not the end. */
+    private static void begin(Handler h, DvBlackCap cap, Vendor v, int tries) {
+        try {
+            if (EdidBridge.dvState() == null) {
+                Log.i(TAG, "the image's EDID bridge has no dv verbs, or does not answer: no dv_black");
+                if (tries > 1) h.postDelayed(() -> begin(h, cap, v, tries - 1), AGAIN_MS);
+                return;
             }
-        });
+            cap.startup();
+            LumenCore.capability(CoreProtocol.CAP_DV_BLACK, cap);
+            v.onScreen(cap::onScreen);
+            Log.i(TAG, "dv_black ready: " + cap.last());
+        } catch (Throwable x) {
+            Log.w(TAG, "install: " + x);
+        }
     }
 }

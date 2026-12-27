@@ -108,6 +108,8 @@ public final class EdidBridgeTest {
         reset();
         check(!EdidBridge.release(), "the bridge does not answer");
         reset();
+        check(EdidBridge.unbind() == null, "and nobody knows whether an earlier run has left a copy");
+        reset();
         new File(root, RC).delete();
         check(EdidBridge.release(), "an image without the bridge has no copies");
         check(SystemClock.now == 0, "and nobody waits for it");
@@ -310,7 +312,7 @@ public final class EdidBridgeTest {
         // the main thread: refused at once, nothing asked
         bridge(0, 0, "ok was");
         Looper.main = Thread.currentThread();
-        check(!EdidBridge.unbind() && EdidBridge.stock().isEmpty() && !EdidBridge.bind(one) && !EdidBridge.dvSeal(one),
+        check(EdidBridge.unbind() == null && EdidBridge.stock().isEmpty() && !EdidBridge.bind(one) && !EdidBridge.dvSeal(one),
                 "on the main thread: every call says no");
         check(EdidBridge.ask("stock") == null, "on the main thread: no answer");
         check(new File(root, "dev/lumen_edid/new").list().length == 0, "on the main thread: nothing written to the inbox");
