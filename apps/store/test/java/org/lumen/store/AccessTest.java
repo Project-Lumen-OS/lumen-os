@@ -238,6 +238,23 @@ public final class AccessTest {
         assertThat(Access.decide(m, X50, new Access.Installed(false, 0, set(), false), KEY).state).isEqualTo(Access.State.HIDDEN);
     }
 
+    /** Signed with the key of the model, it is an app for the catalog. It is a module all the same, and the user switches it off and on like any other. */
+    @Test
+    public void aModuleWithTheKeyOfItsModelIsSwitchedLikeAnyOther() throws Exception {
+        String own = "{\"id\": \"netapi\", \"package\": \"org.lumen.module.netapi\", \"kind\": \"app\", \"level\": \"optional\","
+                + " \"name\": {\"en\": \"Network control (beta)\"}, \"builds\": [" + b(3, "").replace("\"signer\": \"" + KEY + "\"", "\"signer\": \"" + OTHER + "\"") + "]}";
+        Catalog.Module m = Catalog.parse(CatalogTest.catalog(own), KEY).modules.get(0);
+        for (boolean enabled : new boolean[] {true, false}) {
+            Access.Offer o = Access.decide(m, X50, new Access.Installed(true, 3, set(OTHER), false, enabled), KEY);
+            assertThat(o.switchable).isTrue();
+            assertThat(o.off).isEqualTo(!enabled);
+        }
+        Catalog.Module needed = Catalog.parse(CatalogTest.catalog(own.replace("optional", "required")), KEY).modules.get(0);
+        assertThat(Access.decide(needed, X50, new Access.Installed(true, 3, set(OTHER), false), KEY).switchable).isFalse();
+        Catalog.Module app = Catalog.parse(CatalogTest.catalog(CatalogTest.AIRPLAY.replace("required", "optional")), KEY).modules.get(0);
+        assertThat(Access.decide(app, X50, new Access.Installed(true, 19, set(KEY), false), KEY).switchable).isFalse();      // Android has a switch for it
+    }
+
     @Test
     public void unitNormalizes() {
         assertThat(new Access.Unit(null, 0, 1).model).isEmpty();

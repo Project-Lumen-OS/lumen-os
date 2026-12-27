@@ -275,8 +275,10 @@ public final class Access {
         boolean removable = m.installable() && !in.system && m.level != Catalog.Level.REQUIRED;
         Kept kept = removable ? Kept.NONE : kept(m, in);
         boolean update = b != null && b.versionCode > in.versionCode;
-        // every module that the unit does not need, the ones of the image too; an app has its own switch in Android
-        boolean switchable = m.kind == Catalog.Kind.MODULE && m.level != Catalog.Level.REQUIRED;
+        // every module that the unit does not need, the ones of the image too; an app has its own switch in Android. A module that is signed with the
+        // key of the model (the network control) is an app for the catalog only: Core takes it by its name (ModuleTrust), and so does this
+        boolean module = m.kind == Catalog.Kind.MODULE || m.pkg.startsWith(ADD_ON);
+        boolean switchable = module && m.level != Catalog.Level.REQUIRED;
         return new Offer(m, update ? State.UPDATE : State.INSTALLED, update ? b : null, removable, kept, switchable, switchable && !in.enabled);
     }
 
