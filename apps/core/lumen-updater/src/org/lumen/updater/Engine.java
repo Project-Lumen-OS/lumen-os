@@ -73,7 +73,9 @@ public final class Engine {
 
                 @Override
                 public void onPayloadApplicationComplete(int code) {
-                    Log.i(Ota.TAG, "update_engine complete: " + code);
+                    boolean late = mine != life;
+                    Log.i(Ota.TAG, "update_engine complete: " + code + (late ? ", said before its death: not counted" : ""));
+                    if (late) return;
                     for (Listener l : listeners) l.onComplete(code);
                 }
             }, handler);
@@ -89,7 +91,7 @@ public final class Engine {
         }
     }
 
-    /** Whether {@code s} is from the update_engine that runs. What the one before it said last can come after its death, and it is not true of the new one. */
+    /** Whether {@code s} is from the update_engine that runs. What the one before it said last can come after its death, and it is not true of the new one: also not that an install has ended. */
     private synchronized boolean says(int itsLife, int s) {
         if (itsLife != life) return false;
         status = s;
