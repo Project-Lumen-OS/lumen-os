@@ -8,6 +8,7 @@ import com.google.gson.ToNumberPolicy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -39,21 +40,8 @@ public final class MenuProfile {
      * picture back (the default), restore_off = also turn eye protection off.
      */
     public static final Set<String> EYE_GEAR_SHORT = set("restore", "restore_off");
-    /** Game menu dock items in their fixed order (lumen-gamemenu GmModel.ORDER) and controller themes (GmModel.TH_*). */
-    public static final List<String> GAME_ITEMS = Collections.unmodifiableList(Arrays.asList(
-            "lat", "vrr", "hfr", "fs", "pic", "cs", "dark", "sr", "ar", "so", "hdr", "snd", "aim", "fps", "theme"));
-    /** Game menu colour spaces in menu order (lumen-gamemenu GmModel.CS_TOKENS); a profile's game_menu.cs is a subset in this order. */
-    public static final List<String> GAME_CS = Collections.unmodifiableList(Arrays.asList(
-            "native", "bt2020", "adobe", "p3", "bt709"));
     /** Boost hint texts a profile can name (features.boost.summary): what Boost means on that model's stock. */
     public static final Set<String> BOOST_SUMMARIES = set("paler", "brighter");
-    /**
-     * Stock game sound values in menu order (wire 190 + index); a profile's game_menu.sound is a prefix of this list
-     * with at least the first three (off, surround, story; some stocks add clarity 193, balanced 194).
-     */
-    public static final List<String> GAME_SOUNDS = Collections.unmodifiableList(Arrays.asList(
-            "off", "surround", "story", "clarity", "balanced"));
-    public static final Set<String> GAME_THEMES = set("ps", "xbox", "switch", "pad", "apple", "windows", "computer");
     public static final Set<String> PQ_ITEMS = set("brightness", "contrast", "saturation", "sharpness");
 
     private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
@@ -75,26 +63,40 @@ public final class MenuProfile {
     private static final String SHARPNESS_MAX = "sharpness_max";
     private static final Set<String> PARAMS = set("options", "min", "max", "level", "items", "summary", "support", "jack",
             "name", "iface", "chart", ORDERED, STOCK, SHARPNESS_MAX);
-    /** The vendor hotspot interface of network.hotspot (ro.vendor.wifi.sap.interface of the stock dumps: ap0). */
-    private static final java.util.regex.Pattern IFACE = java.util.regex.Pattern.compile("[a-z]+[0-9]+");
-    private static final Set<String> GAME_KEYS = set("enabled", "items", "themes", "cec_detect", "gated", "sound",
-            "vrr_top_speed", "cs", "ar_wide");
+    /** The jack of sound.output: the kernel reports a plug, or the headphones are chosen by hand. */
+    private static final String SENSED = "sensed", MANUAL = "manual";
+
+    private interface Rule {
+        boolean allows(Object said);
+    }
+
+    /** A parameter that only {@code feature} has: whether it needs it, and what it is. */
+    private record Own(FeatureId feature, boolean needed, String rule, Rule ok) {}
+
+    private static final Map<String, Own> OWN = Map.of(
+            "chart", new Own(FeatureId.FOCUS_MANUAL, false, "\"short\" or \"off\" (FocusChart)", v -> FocusChart.SHORT.equals(v) || FocusChart.OFF.equals(v)),
+            "jack", new Own(FeatureId.SOUND_OUTPUT, false, "\"sensed\" or \"manual\"", v -> SENSED.equals(v) || MANUAL.equals(v)),
+            "summary", new Own(FeatureId.BOOST, false, "one of " + BOOST_SUMMARIES, BOOST_SUMMARIES::contains),
+            SHARPNESS_MAX, new Own(FeatureId.PICTURE_PQ, false, "a whole number", v -> whole(v) != null),
+            "name", new Own(FeatureId.NETWORK_HOTSPOT, true, "the default hotspot name, 1 to 32 bytes",
+                    v -> v instanceof String n && !n.isBlank() && n.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 32),
+            "iface", new Own(FeatureId.NETWORK_HOTSPOT, true, "the vendor hotspot interface (ap0)", v -> v instanceof String n && n.matches("[a-z]+[0-9]+")));
+
+    /** What each key of the remote may do ("keys"); the first two are in every profile. */
+    private static final Map<String, Set<String>> KEYS = Map.of("gear_short", GEAR_SHORT, "gear_long", GEAR_LONG, "eye_gear_short", EYE_GEAR_SHORT,
+            "power_short", Set.of(PowerKeyChoice.POWER_MENU.token, PowerKeyChoice.SLEEP.token));
 
     private final String device, model;
-    private final LinkedHashMap<FeatureId, Map<String, Object>> features = new LinkedHashMap<>();
-    private final LinkedHashMap<FeatureId, String> hints = new LinkedHashMap<>();
-    private final LinkedHashMap<String, String> keys = new LinkedHashMap<>();
-    /** sections: per section the model's stock order, {header-or-null, rows...} groups as MenuSpec's table, and its source. */
-    private final LinkedHashMap<String, Object[][]> orders = new LinkedHashMap<>();
-    private final LinkedHashMap<String, String> orderSources = new LinkedHashMap<>();
-    /** The profile's own sub pages (sections.&lt;s&gt; {"page": ...} rows): their groups in MenuSpec's table form. */
-    private final LinkedHashMap<FeatureId, Object[][]> pageOrders = new LinkedHashMap<>();
-    private final List<String> gameItems = new ArrayList<>(), gameThemes = new ArrayList<>(), pending = new ArrayList<>(),
-            gameGated = new ArrayList<>(), gameSounds = new ArrayList<>(GAME_SOUNDS.subList(0, 3)),
-            gameCs = new ArrayList<>(GAME_CS);
-    private final List<Integer> gameArWide = new ArrayList<>();
-    private boolean gameSoundNamed;
-    private boolean gameMenu, cecDetect, vrrTopSpeed;
+    private final Map<FeatureId, Map<String, Object>> features = new LinkedHashMap<>();
+    private final Map<FeatureId, String> hints = new LinkedHashMap<>();
+    private final Map<String, String> keys = new HashMap<>();
+    /** sections: per section the rows in the model's stock order, and where that comes from. */
+    private final Map<String, List<MenuSpec.Group>> orders = new HashMap<>();
+    private final Map<String, String> orderSources = new HashMap<>();
+    /** The profile's own sub pages (sections.&lt;s&gt; {"page": ...} rows) and their groups. */
+    private final Map<FeatureId, List<MenuSpec.Group>> pageOrders = new LinkedHashMap<>();
+    private final List<String> pending = new ArrayList<>();
+    private final GameProfile game;
     private final List<String> problems = new ArrayList<>();
 
     private MenuProfile(Map<String, Object> j) {
@@ -105,14 +107,14 @@ public final class MenuProfile {
         readFeatures(j.get("features"));
         readHints(j.get("hints"));
         readKeys(j.get("keys"));
-        readGame(j.get("game_menu"));
+        game = GameProfile.read(this, j.get("game_menu"));
+        if (!game.on && "game_menu".equals(keys.get("gear_long"))) problem("keys.gear_long is game_menu but the game menu is off");
         readSections(j.get("sections"));
-        Object pe = j.get("pending");
-        if (pe != null) {
-            for (Object o : list(pe, "pending")) {
-                if (!(o instanceof String)) problem("pending: not a feature id");
-                else if (FeatureId.known((String) o) != null) problem("pending: " + o + " is a known feature, list it under features");
-                else pending.add((String) o);
+        if (j.containsKey("pending")) {
+            for (Object o : list(j.get("pending"), "pending")) {
+                if (!(o instanceof String id)) problem("pending: not a feature id");
+                else if (FeatureId.known(id) != null) problem("pending: " + id + " is a known feature, list it under features");
+                else pending.add(id);
             }
         }
     }
@@ -141,206 +143,96 @@ public final class MenuProfile {
     // ------------------------------------------------------------------ reading
 
     private void readFeatures(Object o) {
-        if (!(o instanceof Map)) { problem("features must be an object"); return; }
-        @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
-        for (Map.Entry<String, Object> e : m.entrySet()) {
-            FeatureId id = FeatureId.known(e.getKey());
-            if (id == null) { problem("unknown feature \"" + e.getKey() + "\" (add it under pending and ask the lumen-menu lead)"); continue; }
-            if (!(e.getValue() instanceof Map)) { problem(id + ": must be an object ({} when it has no parameters)"); continue; }
-            @SuppressWarnings("unchecked") Map<String, Object> par = (Map<String, Object>) e.getValue();
-            for (String k : par.keySet()) if (!PARAMS.contains(k)) problem(id + ": unknown parameter \"" + k + "\"");
-            if (kind(id, par) == FeatureKind.CHOICE) {
-                List<String> opts = tokens(par.get("options"), id + ".options");
-                if (opts.isEmpty()) problem(id + ": a choice needs a non-empty options list");
-                if ((FeatureId.EYE == id || id.kind == FeatureKind.TOGGLE) && !opts.isEmpty() && !RowForm.OFF.equals(opts.get(0))) problem(id + ": options start with off");
-                if (id.kind == FeatureKind.TOGGLE && opts.size() < 3) problem(id + ": a switch has options only where its stock has strengths");
-                if (par.containsKey("support")) {
-                    par = new LinkedHashMap<>(par);
-                    par.put("support", readSupport(id, opts, par.get("support")));
+        Map<String, Object> m = object(o, "features", null);
+        if (m == null) return;
+        m.forEach((name, said) -> {
+            FeatureId id = FeatureId.known(name);
+            if (id == null) { problem("unknown feature \"" + name + "\" (add it under pending and ask the lumen-menu lead)"); return; }
+            Map<String, Object> par = object(said, id.id, PARAMS);
+            if (par == null) return;
+            par = new LinkedHashMap<>(par);
+            checkChoice(id, par);
+            checkNumbers(id, par);
+            for (Map.Entry<String, Own> e : OWN.entrySet()) {
+                Own own = e.getValue();
+                boolean there = par.containsKey(e.getKey());
+                if (id != own.feature ? there : there ? !own.ok.allows(par.get(e.getKey())) : own.needed) {
+                    problem(id + "." + e.getKey() + ": only " + own.feature + " has it, " + own.rule);
                 }
-            } else if (par.containsKey("options") || par.containsKey("support")) {
-                problem(id + ": only a choice has options and support");
             }
-            if (par.containsKey(STOCK) && !(par.get("options") instanceof List      // only a choice has options
-                    && ((List<?>) par.get("options")).contains(par.get(STOCK)))) {
-                problem(id + ": \"stock\" is only on a choice and names one of its options");
-            }
-            if (par.containsKey(ORDERED) && (kind(id, par) != FeatureKind.CHOICE || !Boolean.TRUE.equals(par.get(ORDERED)))) {
-                problem(id + ": \"ordered\" is only true and only on a choice (a list of named modes has no key)");
-            }
-            if (par.containsKey("chart") && (FeatureId.FOCUS_MANUAL != id || !FocusChart.SHORT.equals(par.get("chart"))
-                    && !FocusChart.OFF.equals(par.get("chart")))) {
-                problem(id + ": chart is focus.manual's, \"short\" or \"off\" (FocusChart)");
-            }
-            if (par.containsKey("jack") && (FeatureId.SOUND_OUTPUT != id
-                    || !SoundJack.SENSED.equals(par.get("jack")) && !SoundJack.MANUAL.equals(par.get("jack")))) {
-                problem(id + ": jack is only for sound.output, \"" + SoundJack.SENSED + "\" or \"" + SoundJack.MANUAL + "\"");
-            }
-            if (FeatureId.LAMP == id) {
-                long mn = num(par.get("min"), id + ".min"), mx = num(par.get("max"), id + ".max");
-                if (mn >= mx) problem("lamp: min must be below max");
-            }
-            if (FeatureId.BOOST == id) {
-                num(par.get("level"), "boost.level");
-                Object sm = par.get("summary");
-                if (sm != null && !BOOST_SUMMARIES.contains(sm)) problem("boost.summary must be one of " + BOOST_SUMMARIES);
-            } else if (par.containsKey("summary")) {
-                problem(id + ": only boost has a summary");
-            }
-            if (FeatureId.PICTURE_PQ == id) {
-                List<String> items = tokens(par.get("items"), "picture.pq.items");
-                if (items.isEmpty()) problem("picture.pq: items needed");
-                for (String it : items) if (!PQ_ITEMS.contains(it)) problem("picture.pq: unknown item " + it);
-                long mn = num(par.get("min"), "picture.pq.min"), mx = num(par.get("max"), "picture.pq.max");
-                if (mn >= mx) problem("picture.pq: min must be below max");
-                if (par.containsKey(SHARPNESS_MAX)) {
-                    long own = num(par.get(SHARPNESS_MAX), "picture.pq." + SHARPNESS_MAX);
-                    if (own <= mn || own >= mx) problem("picture.pq: sharpness_max must be between min and max");
-                }
-            } else if (par.containsKey(SHARPNESS_MAX)) {
-                problem(id + ": only picture.pq has a sharpness_max");
-            }
-            if (FeatureId.NETWORK_HOTSPOT == id) {
-                Object nm = par.get("name"), ifc = par.get("iface");
-                if (!(nm instanceof String) || ((String) nm).trim().isEmpty()
-                        || ((String) nm).getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 32) {
-                    problem("network.hotspot: name must be the default hotspot name, 1 to 32 bytes");
-                }
-                if (!(ifc instanceof String) || !IFACE.matcher((String) ifc).matches()) {
-                    problem("network.hotspot: iface must be the vendor hotspot interface (ap0)");
-                }
-            } else if (par.containsKey("name") || par.containsKey("iface")) {
-                problem(id + ": only network.hotspot has a name and an iface");
-            }
-            features.put(id, Collections.unmodifiableMap(new LinkedHashMap<>(par)));
+            features.put(id, Collections.unmodifiableMap(par));
+        });
+        checkTogether();
+    }
+
+    /** The options of a choice, its content, its factory option and its order; the content is read into {@code par}. */
+    private void checkChoice(FeatureId id, Map<String, Object> par) {
+        if (kind(id, par) != FeatureKind.CHOICE) {
+            for (String k : new String[] {"options", "support", STOCK, ORDERED}) if (par.containsKey(k)) problem(id + ": only a choice has " + k);
+            return;
         }
-        int hotspot = 0;
-        for (FeatureId f : MenuSpec.HOTSPOT_ROWS) if (features.containsKey(f)) hotspot++;
-        if (hotspot != 0 && hotspot != MenuSpec.HOTSPOT_ROWS.size()) {
-            problem("the Network popup rows come together: " + MenuSpec.HOTSPOT_ROWS);
+        List<String> options = tokens(par.get("options"), id + ".options");
+        if (options.isEmpty()) problem(id + ": a choice needs a non-empty options list");
+        else if ((id == FeatureId.EYE || id.kind == FeatureKind.TOGGLE) && !RowForm.OFF.equals(options.get(0))) problem(id + ": options start with off");
+        if (id.kind == FeatureKind.TOGGLE && options.size() < 3) problem(id + ": a switch has options only where its stock has strengths");
+        if (par.containsKey("support")) par.put("support", readSupport(id, options, par.get("support")));
+        if (par.containsKey(STOCK) && !options.contains(par.get(STOCK))) problem(id + ": \"stock\" names one of its options");
+        if (par.containsKey(ORDERED) && !Boolean.TRUE.equals(par.get(ORDERED))) problem(id + ": \"ordered\" is only true (a list of named modes has no key)");
+    }
+
+    /** The range of the light level and of the picture sliders, the step of Boost. */
+    private void checkNumbers(FeatureId id, Map<String, Object> par) {
+        if (id == FeatureId.BOOST) num(par.get("level"), "boost.level");
+        if (id != FeatureId.LAMP && id != FeatureId.PICTURE_PQ) return;
+        long min = num(par.get("min"), id + ".min"), max = num(par.get("max"), id + ".max");
+        if (min >= max) problem(id + ": min must be below max");
+        if (id == FeatureId.LAMP) return;
+        List<String> items = tokens(par.get("items"), "picture.pq.items");
+        if (items.isEmpty() || !PQ_ITEMS.containsAll(items)) problem("picture.pq.items: " + items + " are not some of " + PQ_ITEMS);
+        Long sharpness = whole(par.get(SHARPNESS_MAX));
+        if (sharpness != null && (sharpness <= min || sharpness >= max)) problem("picture.pq: sharpness_max must be between min and max");
+    }
+
+    /** Features that are nothing without another one. */
+    private void checkTogether() {
+        Set<FeatureId> hotspot = new HashSet<>(MenuSpec.HOTSPOT_ROWS);
+        hotspot.retainAll(features.keySet());
+        if (!hotspot.isEmpty() && hotspot.size() != MenuSpec.HOTSPOT_ROWS.size()) problem("the Network popup rows come together: " + MenuSpec.HOTSPOT_ROWS);
+        if (!hotspot.isEmpty()) needs(hotspot.iterator().next(), FeatureId.NETWORK);
+        needs(FeatureId.BLUETOOTH_ADD, FeatureId.BLUETOOTH);
+        needs(FeatureId.SOURCE_LIST, FeatureId.INPUT);
+        if (needs(FeatureId.BOOST, FeatureId.LAMP)
+                && num(features.get(FeatureId.BOOST).get("level"), "boost.level") != num(features.get(FeatureId.LAMP).get("max"), "lamp.max") + 1) {
+            problem("boost.level must be lamp.max + 1 (the step after the top light level)");
         }
-        if (hotspot != 0 && !features.containsKey(FeatureId.NETWORK)) problem("the Network popup rows need the network tile");
-        for (FeatureId[] r : MenuSpec.REQUIRES) {
-            if (features.containsKey(r[0]) && !features.containsKey(r[1])) problem(r[0] + " needs " + r[1] + " (its tile)");
-        }
-        if (features.containsKey(FeatureId.BOOST)) {
-            if (!features.containsKey(FeatureId.LAMP)) problem("boost needs lamp");
-            else if (num(features.get(FeatureId.BOOST).get("level"), "boost.level")
-                    != num(features.get(FeatureId.LAMP).get("max"), "lamp.max") + 1) {
-                problem("boost.level must be lamp.max + 1 (the step after the top light level)");
-            }
-        }
+    }
+
+    /** Both are there; {@code f} without {@code other}, its tile, is a problem. */
+    private boolean needs(FeatureId f, FeatureId other) {
+        if (!features.containsKey(f)) return false;
+        if (!features.containsKey(other)) problem(f + " needs " + other + " (its tile)");
+        return features.containsKey(other);
     }
 
     private void readHints(Object o) {
-        if (o == null) return;
-        if (!(o instanceof Map)) { problem("hints must be an object"); return; }
-        @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
-        for (Map.Entry<String, Object> e : m.entrySet()) {
-            FeatureId f = FeatureId.known(e.getKey());
-            if (f == null || !features.containsKey(f)) problem("hint for " + e.getKey() + ", which the profile does not have");
-            if (!(e.getValue() instanceof String) || !HINT_PICTURES.contains(e.getValue())) {
-                problem("hint " + e.getKey() + ": unknown picture " + e.getValue() + " (known: " + HINT_PICTURES + ")");
-                continue;
-            }
-            if (f != null) hints.put(f, (String) e.getValue());
-        }
+        Map<String, Object> m = o == null ? null : object(o, "hints", null);
+        if (m == null) return;
+        m.forEach((name, picture) -> {
+            FeatureId f = FeatureId.known(name);
+            if (f == null || !features.containsKey(f)) problem("hint for " + name + ", which the profile does not have");
+            else if (!(picture instanceof String p) || !HINT_PICTURES.contains(p)) problem("hint " + name + ": unknown picture " + picture + " (known: " + HINT_PICTURES + ")");
+            else hints.put(f, p);
+        });
     }
 
     private void readKeys(Object o) {
-        if (!(o instanceof Map)) { problem("keys must be an object"); return; }
-        @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
-        for (String k : m.keySet()) {
-            if (!"gear_short".equals(k) && !"gear_long".equals(k) && !"eye_gear_short".equals(k) && !"power_short".equals(k)) {
-                problem("keys: unknown " + k);
-            }
-        }
-        String s = str(m.get("gear_short"), "keys.gear_short"), l = str(m.get("gear_long"), "keys.gear_long");
-        if (!GEAR_SHORT.contains(s)) problem("keys.gear_short: " + s + " (allowed " + GEAR_SHORT + ")");
-        if (!GEAR_LONG.contains(l)) problem("keys.gear_long: " + l + " (allowed " + GEAR_LONG + ")");
-        keys.put("gear_short", s);
-        keys.put("gear_long", l);
-        if (m.containsKey("eye_gear_short")) {
-            String e = str(m.get("eye_gear_short"), "keys.eye_gear_short");
-            if (!EYE_GEAR_SHORT.contains(e)) problem("keys.eye_gear_short: " + e + " (allowed " + EYE_GEAR_SHORT + ")");
-            keys.put("eye_gear_short", e);
-        }
-        if (m.containsKey("power_short")) {
-            String p = str(m.get("power_short"), "keys.power_short");
-            if (PowerKeyChoice.of(p) == null) problem("keys.power_short: " + p + " (allowed power_menu, sleep)");
-            keys.put("power_short", p);
-        }
-    }
-
-    private void readGame(Object o) {
-        if (!(o instanceof Map)) { problem("game_menu must be an object ({\"enabled\": false} when there is none)"); return; }
-        @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
-        for (String k : m.keySet()) if (!GAME_KEYS.contains(k)) problem("game_menu: unknown key " + k);
-        Object en = m.get("enabled");
-        if (!(en instanceof Boolean)) { problem("game_menu.enabled must be true or false"); return; }
-        gameMenu = (Boolean) en;
-        if (!gameMenu) {
-            if (m.containsKey("items") || m.containsKey("themes")) problem("game_menu: items/themes without enabled");
-            if ("game_menu".equals(keys.get("gear_long"))) problem("keys.gear_long is game_menu but the game menu is off");
-            return;
-        }
-        int last = -1;
-        for (String it : tokens(m.get("items"), "game_menu.items")) {
-            int at = GAME_ITEMS.indexOf(it);
-            if (at < 0) problem("game_menu.items: unknown " + it);
-            else if (at <= last) problem("game_menu.items: " + it + " out of the fixed order " + GAME_ITEMS);
-            else { last = at; gameItems.add(it); }
-        }
-        if (gameItems.isEmpty()) problem("game_menu.items: empty");
-        if (m.containsKey("gated")) {                             // items shown only once their getter answered in range
-            for (String g : tokens(m.get("gated"), "game_menu.gated")) {
-                if (!gameItems.contains(g)) problem("game_menu.gated: " + g + " is not one of the items");
-                else gameGated.add(g);
-            }
-        }
-        if (m.containsKey("sound")) {                             // the stock game sound values of this model
-            List<String> snd = tokens(m.get("sound"), "game_menu.sound");
-            if (!gameItems.contains("snd")) problem("game_menu.sound without the snd item");
-            else if (snd.size() < 3 || snd.size() > GAME_SOUNDS.size() || !snd.equals(GAME_SOUNDS.subList(0, snd.size())))
-                problem("game_menu.sound: " + snd + " is not " + GAME_SOUNDS.subList(0, 3) + " plus the next of " + GAME_SOUNDS);
-            else { gameSounds.clear(); gameSounds.addAll(snd); gameSoundNamed = true; }
-        }
-        if (m.containsKey("cs")) {                                // the stock colour space list of this model
-            List<String> cs = tokens(m.get("cs"), "game_menu.cs");
-            int at = -1;
-            boolean order = !cs.isEmpty();
-            for (String c : cs) {
-                int i = GAME_CS.indexOf(c);
-                if (i <= at) order = false;
-                at = Math.max(at, i);
-            }
-            if (!gameItems.contains("cs")) problem("game_menu.cs without the cs item");
-            else if (!order) problem("game_menu.cs: " + cs + " is not a subset of " + GAME_CS + " in that order");
-            else { gameCs.clear(); gameCs.addAll(cs); }
-        }
-        if (m.containsKey("ar_wide")) {                           // wire values of 21:9 and 32:9 (two ints)
-            Object w = m.get("ar_wide");
-            if (!gameItems.contains("ar")) problem("game_menu.ar_wide without the ar item");
-            else if (!(w instanceof List) || ((List<?>) w).size() != 2) problem("game_menu.ar_wide must be two numbers");
-            else for (Object x : (List<?>) w) {
-                Long wire = whole(x);
-                if (wire == null || wire < 0 || wire > 15) problem("game_menu.ar_wide: " + x + " is not a wire value 0..15");
-                else gameArWide.add(wire.intValue());
-            }
-        }
-        for (String th : tokens(m.get("themes"), "game_menu.themes")) {
-            if (!GAME_THEMES.contains(th)) problem("game_menu.themes: unknown " + th);
-            else gameThemes.add(th);
-        }
-        Object cd = m.get("cec_detect");
-        if (!(cd instanceof Boolean)) problem("game_menu.cec_detect must be true or false");
-        else cecDetect = (Boolean) cd;
-        if (m.containsKey("vrr_top_speed")) {                     // stock support_vrr_only_at_top_speed
-            Object v = m.get("vrr_top_speed");
-            if (!(v instanceof Boolean)) problem("game_menu.vrr_top_speed must be true or false");
-            else if (!gameItems.contains("vrr") || !gameItems.contains("lat")) problem("game_menu.vrr_top_speed without the vrr and lat items");
-            else vrrTopSpeed = (Boolean) v;
-        }
+        Map<String, Object> m = object(o, "keys", KEYS.keySet());
+        if (m == null) return;
+        KEYS.forEach((key, allowed) -> {
+            if (!m.containsKey(key) && !key.equals("gear_short") && !key.equals("gear_long")) return;
+            if (m.get(key) instanceof String does && allowed.contains(does)) keys.put(key, does);
+            else problem("keys." + key + ": " + m.get(key) + " (allowed " + allowed + ")");
+        });
     }
 
     /**
@@ -366,93 +258,102 @@ public final class MenuProfile {
 
     /** The section orders of {@link #readSections} (sections present); {@code placed} collects every row that has a place. */
     private void readOrders(Object o, Set<FeatureId> placed) {
-        if (!(o instanceof Map)) { problem("sections must be an object"); return; }
-        @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
-        for (Map.Entry<String, Object> e : m.entrySet()) {
-            String sec = e.getKey(), at = "sections." + sec;
-            if (!MenuSpec.isSection(sec)) { problem("sections: unknown section " + sec); continue; }
-            if (!(e.getValue() instanceof Map)) { problem(at + " must be an object"); continue; }
-            @SuppressWarnings("unchecked") Map<String, Object> s = (Map<String, Object>) e.getValue();
-            for (String k : s.keySet()) if (!"stock".equals(k) && !"groups".equals(k)) problem(at + ": unknown key " + k);
-            String stock = str(s.get("stock"), at + ".stock");
+        Map<String, Object> m = object(o, "sections", null);
+        if (m == null) return;
+        m.forEach((sec, said) -> {
+            String at = "sections." + sec;
+            if (!MenuSpec.isSection(sec)) { problem("sections: unknown section " + sec); return; }
+            Map<String, Object> s = object(said, at, Set.of("stock", "groups"));
+            if (s == null) return;
             Set<FeatureId> named = new HashSet<>();
-            Object[][] groups = readGroups(sec, at, s.get("groups"), named);
+            orderSources.put(sec, str(s.get("stock"), at + ".stock"));
+            orders.put(sec, readGroups(sec, at, s.get("groups"), named));
             for (FeatureId f : features.keySet()) {
                 if (sec.equals(MenuSpec.sectionOf(f)) && !named.contains(f)) problem(at + ": " + f + " has no place in the order");
             }
             placed.addAll(named);
-            orders.put(sec, groups);
-            orderSources.put(sec, stock);
-        }
+        });
     }
 
-    /** The groups of a section order or of a page in it, in MenuSpec's table form; {@code named} collects every row. */
-    private Object[][] readGroups(String sec, String at, Object o, Set<FeatureId> named) {
-        List<Object[]> groups = new ArrayList<>();
+    /** The groups of a section order or of a page in it; {@code named} collects every row. */
+    private List<MenuSpec.Group> readGroups(String sec, String at, Object o, Set<FeatureId> named) {
+        List<MenuSpec.Group> groups = new ArrayList<>();
         for (Object g : list(o, at + ".groups")) {
-            if (!(g instanceof Map)) { problem(at + ".groups: a group must be an object"); continue; }
-            @SuppressWarnings("unchecked") Map<String, Object> gm = (Map<String, Object>) g;
-            for (String k : gm.keySet()) if (!"header".equals(k) && !"rows".equals(k)) problem(at + ": unknown group key " + k);
-            String header = gm.containsKey("header") ? str(gm.get("header"), at + " header") : null;
+            Map<String, Object> group = object(g, at + ".groups: a group", Set.of("header", "rows"));
+            if (group == null) continue;
+            String header = group.containsKey("header") ? str(group.get("header"), at + " header") : null;
             if (header != null && !MenuSpec.HEADERS.contains(header)) problem(at + ": unknown header " + header);
             if (groups.isEmpty() && MenuSpec.LINE.equals(header)) problem(at + ": a line cannot open the page");
-            List<Object> rows = new ArrayList<>();
-            rows.add(header);
-            for (Object r : list(gm.get("rows"), at + " rows")) {
-                FeatureId f = r instanceof Map ? readPage(sec, at, r, named) : r instanceof String ? FeatureId.known((String) r) : null;
-                if (f == null) { if (!(r instanceof Map)) problem(at + ": unknown row " + r); continue; }
+            List<FeatureId> rows = new ArrayList<>();
+            for (Object said : list(group.get("rows"), at + " rows")) {
+                FeatureId f = said instanceof Map ? readPage(sec, at, said, named) : readRow(at, said);
+                if (f == null) continue;
                 if (!sec.equals(MenuSpec.sectionOf(f)) && !MenuSpec.alsoIn(sec, f)) problem(at + ": " + f + " is no row of " + sec);
                 else if (!named.add(f)) problem(at + ": " + f + " twice");
                 else rows.add(f);
             }
-            if (rows.size() == 1) problem(at + ": a group without rows");
-            groups.add(rows.toArray());
+            if (rows.isEmpty()) problem(at + ": a group without rows");
+            groups.add(new MenuSpec.Group(header, rows));
         }
         if (groups.isEmpty()) problem(at + ": no groups");
-        return groups.toArray(new Object[0][]);
+        return Collections.unmodifiableList(groups);
+    }
+
+    private FeatureId readRow(String at, Object said) {
+        FeatureId f = said instanceof String name ? FeatureId.known(name) : null;
+        if (f == null) problem(at + ": unknown row " + said);
+        return f;
     }
 
     /** A {"page": id, "groups": [...]} row: its groups go to pageOrders, the page id stands as the row. */
-    private FeatureId readPage(String sec, String at, Object r, Set<FeatureId> named) {
-        @SuppressWarnings("unchecked") Map<String, Object> pm = (Map<String, Object>) r;
-        for (String k : pm.keySet()) if (!"page".equals(k) && !"groups".equals(k)) problem(at + ": unknown page key " + k);
-        FeatureId f = pm.get("page") instanceof String ? FeatureId.known((String) pm.get("page")) : null;
+    private FeatureId readPage(String sec, String at, Object said, Set<FeatureId> named) {
+        Map<String, Object> page = object(said, at, Set.of("page", "groups"));
+        FeatureId f = page.get("page") instanceof String name ? FeatureId.known(name) : null;
         if (f == null || f.kind != FeatureKind.PAGE || MenuSpec.isTablePage(f)) {
-            problem(at + ": " + pm.get("page") + " is no page of a profile (a PAGE feature outside MenuSpec's fixed pages)");
+            problem(at + ": " + page.get("page") + " is no page of a profile (a PAGE feature outside MenuSpec's fixed pages)");
             return null;
         }
-        Set<FeatureId> before = new HashSet<>(named);
-        pageOrders.put(f, readGroups(sec, at + "." + f, pm.get("groups"), named));
+        List<MenuSpec.Group> groups = readGroups(sec, at + "." + f, page.get("groups"), named);
+        pageOrders.put(f, groups);
         // a page of a wider layer that this profile has nothing for is only not there
-        if (!features.containsKey(f) && named.stream().anyMatch(row -> !before.contains(row) && features.containsKey(row))) {
-            problem(at + ": page " + f + " is not a feature of the profile (its rows would vanish)");
+        if (!features.containsKey(f)) for (MenuSpec.Group g : groups) for (FeatureId row : g.rows) {
+            if (features.containsKey(row)) problem(at + ": page " + f + " is not a feature of the profile (" + row + " would vanish)");
         }
         return f;
     }
 
     // ------------------------------------------------------------------ helpers
 
-    private void problem(String p) { problems.add(p); }
+    void problem(String p) { problems.add(p); }
+
+    /** The object {@code o}, whose keys are some of {@code known} (null: they are not checked here); null, and a problem, for anything else. */
+    Map<String, Object> object(Object o, String what, Set<String> known) {
+        if (!(o instanceof Map)) { problem(what + " must be an object"); return null; }
+        @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
+        if (known != null) for (String k : m.keySet()) if (!known.contains(k)) problem(what + ": unknown key \"" + k + "\"");
+        return m;
+    }
 
     /**
      * A choice's {@code support}: option -&gt; the kinds of content it is offered for (stock tree {@code support} lists);
      * an option left out is offered for every kind.
      */
-    private Map<String, List<ContentKind>> readSupport(FeatureId id, List<String> opts, Object o) {
+    private Map<String, List<ContentKind>> readSupport(FeatureId id, List<String> options, Object o) {
         Map<String, List<ContentKind>> out = new LinkedHashMap<>();
-        if (!(o instanceof Map) || ((Map<?, ?>) o).isEmpty()) { problem(id + ".support must be a non-empty object"); return out; }
-        for (Map.Entry<?, ?> e : ((Map<?, ?>) o).entrySet()) {
-            String opt = String.valueOf(e.getKey());
-            if (!opts.contains(opt)) problem(id + ".support: " + opt + " is not one of the options");
+        String at = id + ".support";
+        Map<String, Object> m = object(o, at, Set.copyOf(options));
+        if (m == null) return out;
+        if (m.isEmpty()) problem(at + ": empty");
+        m.forEach((option, kinds) -> {
             List<ContentKind> on = new ArrayList<>();
-            for (String t : tokens(e.getValue(), id + ".support." + opt)) {
-                ContentKind s = ContentKind.of(t);
-                if (s == null) problem(id + ".support." + opt + ": unknown content " + t);
-                else on.add(s);
+            for (String t : tokens(kinds, at + "." + option)) {
+                ContentKind kind = ContentKind.of(t);
+                if (kind == null) problem(at + "." + option + ": unknown content " + t);
+                else on.add(kind);
             }
-            if (on.isEmpty()) problem(id + ".support." + opt + ": empty (leave the option out to offer it always)");
-            out.put(opt, Collections.unmodifiableList(on));
-        }
+            if (on.isEmpty()) problem(at + "." + option + ": empty (leave the option out to offer it always)");
+            out.put(option, Collections.unmodifiableList(on));
+        });
         return Collections.unmodifiableMap(out);
     }
 
@@ -462,7 +363,7 @@ public final class MenuProfile {
         return "";
     }
 
-    private long num(Object o, String what) {
+    long num(Object o, String what) {
         Long n = whole(o);
         if (n == null) problem(what + " must be a whole number");
         return n == null ? 0 : n;
@@ -471,7 +372,7 @@ public final class MenuProfile {
     /** A whole number of the profile, null for anything else. */
     private static Long whole(Object o) { return o instanceof Long ? (Long) o : null; }
 
-    private List<Object> list(Object o, String what) {
+    List<Object> list(Object o, String what) {
         if (o instanceof List) {
             @SuppressWarnings("unchecked") List<Object> l = (List<Object>) o;
             return l;
@@ -480,7 +381,7 @@ public final class MenuProfile {
         return Collections.emptyList();
     }
 
-    private List<String> tokens(Object o, String what) {
+    List<String> tokens(Object o, String what) {
         List<String> out = new ArrayList<>();
         HashSet<String> seen = new HashSet<>();
         for (Object x : list(o, what)) {
@@ -511,33 +412,26 @@ public final class MenuProfile {
 
     public Set<FeatureId> features() { return ok() ? Collections.unmodifiableSet(features.keySet()) : Collections.emptySet(); }
 
-    @SuppressWarnings("unchecked")
-    public List<String> options(FeatureId feature) {
-        if (!has(feature)) return Collections.emptyList();
-        Object o = features.get(feature).get("options");
-        return o == null ? Collections.emptyList() : Collections.unmodifiableList((List<String>) (List<?>) o);
-    }
+    public List<String> options(FeatureId feature) { return strings(feature, "options"); }
+
+    public List<String> items(FeatureId feature) { return strings(feature, "items"); }
 
     @SuppressWarnings("unchecked")
-    public List<String> items(FeatureId feature) {
-        if (!has(feature)) return Collections.emptyList();
-        Object o = features.get(feature).get("items");
-        return o == null ? Collections.emptyList() : Collections.unmodifiableList((List<String>) (List<?>) o);
+    private List<String> strings(FeatureId feature, String key) {
+        Object o = parameter(feature, key);
+        return o == null ? Collections.emptyList() : Collections.unmodifiableList((List<String>) o);
     }
+
+    /** What the profile says under {@code key} of the feature, null for nothing. */
+    private Object parameter(FeatureId feature, String key) { return has(feature) ? features.get(feature).get(key) : null; }
 
     /** True when some option of the choice is offered only for some kinds of content ({@link SignalRule}). */
     public boolean hasSupport(FeatureId feature) { return !supportOf(feature).isEmpty(); }
 
     /** The choice's factory option ({@link #STOCK}), null when the profile names none. */
-    public String stockOption(FeatureId feature) {
-        if (!has(feature)) return null;
-        Object o = features.get(feature).get(STOCK);
-        return o instanceof String ? (String) o : null;
-    }
+    public String stockOption(FeatureId feature) { return text(feature, STOCK); }
 
-    public boolean ordered(FeatureId feature) {
-        return kind(feature) == FeatureKind.CHOICE && has(feature) && Boolean.TRUE.equals(features.get(feature).get(ORDERED));
-    }
+    public boolean ordered(FeatureId feature) { return kind(feature) == FeatureKind.CHOICE && Boolean.TRUE.equals(parameter(feature, ORDERED)); }
 
     /**
      * What {@code feature} is on this model: its own kind, but for a switch that the stock of the model has with strengths. The profile
@@ -566,7 +460,7 @@ public final class MenuProfile {
 
     @SuppressWarnings("unchecked")
     private Map<String, List<ContentKind>> supportOf(FeatureId feature) {
-        Object o = has(feature) ? features.get(feature).get("support") : null;
+        Object o = parameter(feature, "support");
         return o instanceof Map ? (Map<String, List<ContentKind>>) o : Collections.emptyMap();
     }
 
@@ -585,13 +479,12 @@ public final class MenuProfile {
      * row is always listed and chosen by hand, Auto never moves to it.
      */
     public boolean jackSensed() {
-        return !has(FeatureId.SOUND_OUTPUT) || !SoundJack.MANUAL.equals(features.get(FeatureId.SOUND_OUTPUT).get("jack"));
+        return !MANUAL.equals(parameter(FeatureId.SOUND_OUTPUT, "jack"));
     }
 
     /** A text parameter of a feature (network.hotspot name and iface), or null. */
     public String text(FeatureId feature, String key) {
-        Object v = has(feature) ? features.get(feature).get(key) : null;
-        return v instanceof String ? (String) v : null;
+        return parameter(feature, key) instanceof String v ? v : null;
     }
 
     /** The hint picture of a row, or null: a picture is drawn only where the profile names one. */
@@ -627,47 +520,23 @@ public final class MenuProfile {
     /** A short gear press on the eye-protection mask also turns eye protection off (restore_off; a broken profile: no). */
     public boolean eyeGearShortOff() { return ok() && "restore_off".equals(keys.get("eye_gear_short")); }
 
-    public boolean gameMenu() { return ok() && gameMenu; }
-
-    public List<String> gameItems() { return gameMenu() ? Collections.unmodifiableList(gameItems) : Collections.emptyList(); }
-
-    /** game_menu.gated: items hidden until their getter answered in range on this unit (super resolution). */
-    public List<String> gameGated() { return gameMenu() ? Collections.unmodifiableList(gameGated) : Collections.emptyList(); }
-
-    /** game_menu.sound: the game sound values this model's stock offers (default off, surround, story). */
-    public List<String> gameSounds() { return Collections.unmodifiableList(gameSounds); }
-
-    /** The game menu colour spaces of this model (game_menu.cs, default all of GAME_CS). */
-    public List<String> gameCs() { return Collections.unmodifiableList(gameCs); }
-
-    /** The game menu's 21:9 / 32:9 wire values (game_menu.ar_wide), empty when the model offers none. */
-    public List<Integer> gameArWide() { return gameMenu() ? Collections.unmodifiableList(gameArWide) : Collections.emptyList(); }
-
-    /** The profile names its game sound values (game_menu.sound). */
-    public boolean gameSoundNamed() { return gameMenu() && gameSoundNamed; }
-
-    public List<String> gameThemes() { return gameMenu() ? Collections.unmodifiableList(gameThemes) : Collections.emptyList(); }
-
-    public boolean cecDetect() { return gameMenu() && cecDetect; }
-
-    /** game_menu.vrr_top_speed: VRR may go on only at top speed (stock feature support_vrr_only_at_top_speed). */
-    public boolean gameVrrTopSpeed() { return gameMenu() && vrrTopSpeed; }
+    /** The game menu of this model; its {@code on} is false where it has none. */
+    public GameProfile game() { return ok() ? game : GameProfile.NONE; }
 
     public List<String> pending() { return Collections.unmodifiableList(pending); }
 
-    /** The section's stock order ({header-or-null, rows...} groups, MenuSpec's table form), null for the table's own. */
-    Object[][] order(String section) { return ok() ? orders.get(section) : null; }
+    /** The rows of the section in the order of the stock of this model, null for that of MenuSpec's table. */
+    List<MenuSpec.Group> order(String section) { return ok() ? orders.get(section) : null; }
 
     /** The groups of the profile's own pages ({"page": ...} rows of its sections), empty for an invalid profile. */
-    Map<FeatureId, Object[][]> pageOrders() { return ok() ? Collections.unmodifiableMap(pageOrders) : Collections.emptyMap(); }
+    Map<FeatureId, List<MenuSpec.Group>> pageOrders() { return ok() ? Collections.unmodifiableMap(pageOrders) : Collections.emptyMap(); }
 
     /** Where the section's stock order comes from (sections.&lt;s&gt;.stock), null without one. */
     public String orderSource(String section) { return ok() ? orderSources.get(section) : null; }
 
     /** The Boost hint of this model (features.boost.summary): "paler" (default) or "brighter". */
     public String boostSummary() {
-        Map<String, Object> b = features.get(FeatureId.BOOST);
-        Object s = b == null ? null : b.get("summary");
-        return s instanceof String ? (String) s : "paler";
+        String said = text(FeatureId.BOOST, "summary");
+        return said == null ? "paler" : said;
     }
 }

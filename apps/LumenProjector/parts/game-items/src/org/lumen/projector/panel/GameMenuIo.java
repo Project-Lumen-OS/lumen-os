@@ -37,7 +37,7 @@ public final class GameMenuIo implements GameMenu.Io {
     private static final Map<GameItem, FeatureId> ROWS = Map.of(GameItem.SPEED, FeatureId.GAME_SPEED, GameItem.ASPECT, FeatureId.PICTURE_ASPECT,
             GameItem.SUPER_RESOLUTION, FeatureId.PICTURE_SUPER_RES, GameItem.COLOR_SPACE, FeatureId.PICTURE_GAMUT);
 
-    /** getDispColorSpace of the menu's colour spaces in the order of MenuProfile.GAME_CS: native, BT.2020, Adobe RGB, DCI-P3, Rec.709. */
+    /** getDispColorSpace of the menu's colour spaces in the order of GameProfile.COLOUR_SPACES: native, BT.2020, Adobe RGB, DCI-P3, Rec.709. */
     static final int[] COLOR_SPACES = {4, 1, 7, 2, 3};
 
     private final GameWrites writes;

@@ -33,7 +33,7 @@ enum GmItem implements GmSpot {
     PIC(Group.PICTURE, true, R.string.lumen_gm_pic, R.drawable.lumen_gm_ic_pic,
             texts(R.string.lumen_gm_pic_0, R.string.lumen_gm_pic_1, R.string.lumen_gm_pic_2, R.string.lumen_gm_pic_3, R.string.lumen_gm_pic_4),
             R.string.lumen_gm_pic_d0, R.string.lumen_gm_pic_d1, R.string.lumen_gm_pic_d2, R.string.lumen_gm_pic_d3, R.string.lumen_gm_pic_d4),
-    /** Colour space, in the order of MenuProfile.GAME_CS; the Io has the wire values. */
+    /** Colour space, in the order of GameProfile.COLOUR_SPACES; the Io has the wire values. */
     CS(Group.PICTURE, true, R.string.lumen_gm_cs, R.drawable.lumen_gm_ic_sliders,
             texts(R.string.lumen_gm_cs_0, R.string.lumen_gm_cs_1, R.string.lumen_gm_cs_2, R.string.lumen_gm_cs_3, R.string.lumen_gm_cs_4)),
     /** Dark scenes: IGmpf2 296 / 297 (on, picture mode 0..4, source 1 / 2). */

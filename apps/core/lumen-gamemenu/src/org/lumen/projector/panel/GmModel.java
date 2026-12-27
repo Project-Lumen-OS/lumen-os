@@ -15,7 +15,7 @@ import static org.lumen.projector.panel.GmItem.SR;
 import static org.lumen.projector.panel.GmItem.THEME;
 import static org.lumen.projector.panel.GmItem.VRR;
 
-import org.lumen.menu.MenuProfile;
+import org.lumen.menu.GameProfile;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -43,7 +43,7 @@ final class GmModel {
     // ================================================================== what the profile of this model says (GameMenu.install)
     private static int sounds = 3;
     private static List<Integer> wideWire = List.of();
-    private static Collection<String> colourSpaces = MenuProfile.GAME_CS;
+    private static Collection<String> colourSpaces = GameProfile.COLOUR_SPACES;
     private static boolean vrrTopSpeed;
 
     /** How many game sounds the model has: the first {@code n}, at least off, surround and story. */
@@ -58,10 +58,10 @@ final class GmModel {
         wideWire = w == null ? List.of() : List.copyOf(w);
     }
 
-    /** The colour spaces that the stock of the model offers (some of MenuProfile.GAME_CS), null or empty: all five. */
+    /** The colour spaces that the stock of the model offers (some of GameProfile.COLOUR_SPACES), null or empty: all five. */
     static void setCsOptions(Collection<String> tokens) {
-        Collection<String> some = tokens == null || tokens.isEmpty() ? MenuProfile.GAME_CS : tokens;
-        if (java.util.Collections.disjoint(some, MenuProfile.GAME_CS)) throw new IllegalArgumentException("colour spaces " + tokens);
+        Collection<String> some = tokens == null || tokens.isEmpty() ? GameProfile.COLOUR_SPACES : tokens;
+        if (java.util.Collections.disjoint(some, GameProfile.COLOUR_SPACES)) throw new IllegalArgumentException("colour spaces " + tokens);
         colourSpaces = some;
     }
 
@@ -124,7 +124,7 @@ final class GmModel {
             case AIM, SO -> false;                               // no list
             case SND -> v < sounds;
             case AR -> arWire(v) >= 0;
-            case CS -> colourSpaces.contains(MenuProfile.GAME_CS.get(v));
+            case CS -> colourSpaces.contains(GameProfile.COLOUR_SPACES.get(v));
             case THEME -> GmTheme.DRAWN[v];
             default -> true;
         };

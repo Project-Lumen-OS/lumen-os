@@ -44,7 +44,7 @@ final class MenuSpecTest {
         for (String b : bad) {
             MenuProfile p = MenuProfile.parse(b);
             assertWithMessage("broken profile accepted: " + b).that(p.ok()).isFalse();
-            assertWithMessage("broken profile still has features: " + b).that(!p.has(FeatureId.EYE) && p.features().isEmpty() && !p.gameMenu()).isTrue();
+            assertWithMessage("broken profile still has features: " + b).that(!p.has(FeatureId.EYE) && p.features().isEmpty() && !p.game().on).isTrue();
             assertWithMessage("broken profile still has a hint picture: " + b)
                     .that(p.hint(FeatureId.PICTURE_MODE) == null && p.hint(FeatureId.EYE) == null && p.hints().isEmpty()).isTrue();
             assertWithMessage("broken profile still gives parameters: " + b)
@@ -71,27 +71,27 @@ final class MenuSpecTest {
         String gs = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], %s\"themes\": [], \"cec_detect\": false}}";
         MenuProfile g3 = MenuProfile.parse(String.format(gs, ""));
         assertWithMessage("game sound default: off surround story")
-                .that(g3.ok() && g3.gameSounds().equals(Arrays.asList("off", "surround", "story")) && !g3.gameSoundNamed()).isTrue();
+                .that(g3.ok() && g3.game().sounds.equals(Arrays.asList("off", "surround", "story")) && !g3.game().soundsNamed).isTrue();
         MenuProfile g5 = MenuProfile.parse(String.format(gs, "\"sound\": [\"off\", \"surround\", \"story\", \"clarity\", \"balanced\"], "));
-        assertWithMessage("game sound: five named values").that(g5.ok() && g5.gameSounds().size() == 5 && g5.gameSoundNamed()).isTrue();
+        assertWithMessage("game sound: five named values").that(g5.ok() && g5.game().sounds.size() == 5 && g5.game().soundsNamed).isTrue();
     }
 
     @Test void vrrOnlyAtTheTopSpeedNeedsBothRows() {
         // game_menu.vrr_top_speed (the RS30's support_vrr_only_at_top_speed): a boolean, only with the vrr and lat items
         String gv = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": %s, \"items\": [%s], \"themes\": [], \"cec_detect\": false%s}}";
         MenuProfile v0 = MenuProfile.parse(String.format(gv, "true", "\"lat\", \"vrr\"", ""));
-        assertWithMessage("vrr_top_speed: off without the key").that(v0.ok() && !v0.gameVrrTopSpeed()).isTrue();
+        assertWithMessage("vrr_top_speed: off without the key").that(v0.ok() && !v0.game().vrrTopSpeed).isTrue();
         MenuProfile v1 = MenuProfile.parse(String.format(gv, "true", "\"lat\", \"vrr\"", ", \"vrr_top_speed\": true"));
-        assertWithMessage("vrr_top_speed: true read").that(v1.ok() && v1.gameVrrTopSpeed()).isTrue();
+        assertWithMessage("vrr_top_speed: true read").that(v1.ok() && v1.game().vrrTopSpeed).isTrue();
         MenuProfile v2 = MenuProfile.parse(String.format(gv, "true", "\"lat\", \"vrr\"", ", \"vrr_top_speed\": false"));
-        assertWithMessage("vrr_top_speed: false read").that(v2.ok() && !v2.gameVrrTopSpeed()).isTrue();
+        assertWithMessage("vrr_top_speed: false read").that(v2.ok() && !v2.game().vrrTopSpeed).isTrue();
         MenuProfile v3 = MenuProfile.parse(String.format(gv, "true", "\"lat\", \"vrr\"", ", \"vrr_top_speed\": true")
                 .replace("\"features\": {}", "\"features\": {\"no.such\": {}}"));
-        assertWithMessage("vrr_top_speed: none on a broken profile").that(!v3.ok() && !v3.gameVrrTopSpeed()).isTrue();
+        assertWithMessage("vrr_top_speed: none on a broken profile").that(!v3.ok() && !v3.game().vrrTopSpeed).isTrue();
         for (String[] b : new String[][] {{"\"lat\", \"vrr\"", ", \"vrr_top_speed\": 1"}, {"\"lat\", \"vrr\"", ", \"vrr_top_speed\": \"true\""},
                 {"\"lat\"", ", \"vrr_top_speed\": true"}, {"\"vrr\"", ", \"vrr_top_speed\": true"}}) {
             MenuProfile vb = MenuProfile.parse(String.format(gv, "true", b[0], b[1]));
-            assertWithMessage("vrr_top_speed refused: " + b[0] + b[1]).that(!vb.ok() && !vb.gameVrrTopSpeed()).isTrue();
+            assertWithMessage("vrr_top_speed refused: " + b[0] + b[1]).that(!vb.ok() && !vb.game().vrrTopSpeed).isTrue();
         }
     }
 

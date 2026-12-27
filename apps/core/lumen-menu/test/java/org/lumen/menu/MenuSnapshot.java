@@ -67,13 +67,13 @@ public final class MenuSnapshot {
         b.append("keys: gear short ").append(p.gearShort()).append(", gear long ").append(p.gearLong())
                 .append(p.eyeGearShort() == null ? "" : ", eye_gear_short " + p.eyeGearShort())
                 .append('\n');
-        if (p.gameMenu()) {
-            b.append("game menu: ").append(String.join(" ", p.gameItems()))
-                    .append(p.gameGated().isEmpty() ? "" : " (shown once the device answers: " + String.join(" ", p.gameGated()) + ")")
+        if (p.game().on) {
+            b.append("game menu: ").append(String.join(" ", p.game().items))
+                    .append(p.game().gated.isEmpty() ? "" : " (shown once the device answers: " + String.join(" ", p.game().gated) + ")")
                     .append('\n');
-            if (p.gameSoundNamed()) b.append("  game sound: ").append(String.join(" ", p.gameSounds())).append('\n');
-            b.append("  themes: ").append(String.join(" ", p.gameThemes())).append(", CEC detection ")
-                    .append(p.cecDetect() ? "on" : "off").append('\n');
+            if (p.game().soundsNamed) b.append("  game sound: ").append(String.join(" ", p.game().sounds)).append('\n');
+            b.append("  themes: ").append(String.join(" ", p.game().themes)).append(", CEC detection ")
+                    .append(p.game().cecDetect ? "on" : "off").append('\n');
         } else {
             b.append("game menu: none\n");
         }
@@ -89,7 +89,7 @@ public final class MenuSnapshot {
                 if (MenuSpec.onOutputPage(f, p)) continue;
                 if (FeatureId.SOUND_OUTPUT == f) {
                     b.append("  output page ").append(f).append(' ').append(p.options(f))
-                            .append(p.jackSensed() ? "" : " jack " + SoundJack.MANUAL).append('\n');
+                            .append(p.jackSensed() ? "" : " jack manual").append('\n');
                     if (MenuSpec.onOutputPage(FeatureId.SOUND_FORMAT, p) && p.has(FeatureId.SOUND_FORMAT)) {
                         b.append("    at its bottom ").append(FeatureId.SOUND_FORMAT).append(' ')
                                 .append(p.options(FeatureId.SOUND_FORMAT)).append('\n');

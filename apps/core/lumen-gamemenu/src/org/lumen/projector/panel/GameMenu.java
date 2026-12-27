@@ -15,6 +15,8 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import org.lumen.hdmiports.GameDevices;
+import org.lumen.menu.GameProfile;
+import org.lumen.menu.MenuProfile;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
@@ -282,19 +284,20 @@ public final class GameMenu {
     public static void install(Context c, Io io, PanelHost host) {
         try {
             LicencesPage.credit(R.string.lumen_gm_credits_intro, GmLicences.CREDITS);
-            org.lumen.menu.MenuProfile p = MenuController.profile(c);
-            boolean on = io != null && p.gameMenu() && "game_menu".equals(p.gearLong());
+            MenuProfile p = MenuController.profile(c);
+            GameProfile game = p.game();
+            boolean on = io != null && game.on && "game_menu".equals(p.gearLong());
             Log.i(TAG, "game menu " + (on ? "on" : "off on this unit"));
             if (!on) return;
             sHost = host != null ? host : OverlayPanelHost.get(c);
             sIo = io;
             sThemes = prefThemes(c);
-            CAPS.allow(items(p.gameItems(), sHost.hasStaticLayers())); // only the items of devices/<c>/menu.json
-            CAPS.gate(GmItem.of(p.gameGated()));          // and those its game_menu.gated names only once their getter answers
-            GmModel.setSounds(p.gameSounds().size());       // the stock game sound values of this model
-            GmModel.setVrrTopSpeed(vrrTopSpeed(io, p.gameVrrTopSpeed()));   // VRR only at top speed where the stock says so
-            GmModel.setCsOptions(p.gameCs());                // the stock colour space list of this model
-            GmModel.setWideWire(p.gameArWide());             // 21:9 / 32:9 where the profile names their wire values
+            CAPS.allow(items(game.items, sHost.hasStaticLayers())); // only the items of devices/<c>/menu.json
+            CAPS.gate(GmItem.of(game.gated));          // and those its game_menu.gated names only once their getter answers
+            GmModel.setSounds(game.sounds.size());       // the stock game sound values of this model
+            GmModel.setVrrTopSpeed(vrrTopSpeed(io, game.vrrTopSpeed));   // VRR only at top speed where the stock says so
+            GmModel.setCsOptions(game.colourSpaces);                // the stock colour space list of this model
+            GmModel.setWideWire(game.wide);             // 21:9 / 32:9 where the profile names their wire values
             if (Watch.sInstance == null) Watch.sInstance = new Watch(c.getApplicationContext());
             GameMenuEntry.set(ENTRY);
         } catch (Throwable t) {

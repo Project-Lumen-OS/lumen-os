@@ -9,7 +9,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lumen.menu.MenuProfile;
+import org.lumen.menu.GameProfile;
 
 /** The rules of the game menu: its items and what a model has of them, what refuses what, the presets and the frame counter. */
 final class GmModelTest {
@@ -71,7 +71,7 @@ final class GmModelTest {
     @Test void theItems() {
         List<String> dock = new java.util.ArrayList<>();
         for (GmItem k : GmItem.values()) dock.add(k.token);
-        eq(dock, MenuProfile.GAME_ITEMS, "the items that a profile can name, in the order of the dock");
+        eq(dock, GameProfile.ITEMS, "the items that a profile can name, in the order of the dock");
         eq(String.join(",", dock), "lat,vrr,hfr,fs,pic,cs,dark,sr,ar,so,hdr,snd,aim,fps,theme", "dock order of the prototype, FreeSync in Speed, screen shift after the aspect, the theme last as stock");
         GmModel.Caps every = allCaps();
         for (GmItem k : new GmItem[] {GmItem.FS, GmItem.CS, GmItem.HDR}) every.onRead(k, 0);
