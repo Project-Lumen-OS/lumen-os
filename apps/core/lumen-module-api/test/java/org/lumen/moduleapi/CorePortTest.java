@@ -49,6 +49,31 @@ public final class CorePortTest {
         assertThat(CorePort.s(null, "k")).isNull();
     }
 
+    @Test
+    public void lists() {
+        assertThat(CorePort.texts(answer(new String[] {"a"}), "k")).asList().containsExactly("a");
+        assertThat(CorePort.texts(answer("a"), "k")).isEmpty();
+        assertThat(CorePort.texts(null, "k")).isEmpty();
+        assertThat(CorePort.numbers(answer(new int[] {3, 1}), "k")).asList().containsExactly(3, 1).inOrder();
+        assertThat(CorePort.numbers(answer(3), "k")).isEmpty();
+        assertThat(CorePort.numbers(null, "k")).isEmpty();
+    }
+
+    /** Core answers ok and has not done it: refused, with another module, or too soon. */
+    @Test
+    public void okIsNotDone() {
+        assertThat(CorePort.done(answer(true))).isTrue();
+        assertThat(CorePort.done(answer(false))).isFalse();
+        assertThat(CorePort.done(null)).isFalse();
+        for (String why : new String[] {CoreProtocol.KEY_REFUSED, CoreProtocol.KEY_BUSY, CoreProtocol.KEY_LIMITED}) {
+            Map<String, Object> r = answer(true);
+            r.put(why, true);
+            assertThat(CorePort.done(r)).isFalse();
+            r.put(why, false);
+            assertThat(CorePort.done(r)).isTrue();
+        }
+    }
+
     /** What Core has been asked, and one answer for all of it. */
     private static final class Asked implements CorePort {
         final List<String> calls = new ArrayList<>();
@@ -78,6 +103,33 @@ public final class CorePortTest {
     }
 
     @Test
+    public void aCallWithSeveralArguments() {
+        Asked core = new Asked();
+        core.call("overlay.show", CoreProtocol.KEY_TITLE, "Scope", CoreProtocol.KEY_BARS_MAX, 9);
+        assertThat(core.calls).containsExactly("overlay.show{bars_max=9, title=Scope}");
+    }
+
+    /** The line under a row: Core hears of another one, or of one that it did not take, and of none after the end. */
+    @Test
+    public void theLineUnderARow() {
+        Asked core = new Asked();
+        RowNote note = new RowNote(core, "web");
+        note.say("a");
+        note.say("a");
+        note.say(null);
+        note.say(null);
+        core.answer = answer(false);
+        note.say("b");
+        core.answer = answer(true);
+        note.say("b");
+        note.say("b");
+        note.end();
+        note.say("c");
+        assertThat(core.calls).containsExactly("settings.put{key=note.web, value=a}", "settings.remove{key=note.web}", "settings.put{key=note.web, value=b}",
+                "settings.put{key=note.web, value=b}", "settings.remove{key=note.web}").inOrder();
+    }
+
+    @Test
     public void aCoreThatDoesNotAnswerHasNoValue() {
         Asked core = new Asked();
         core.answer = answer(false);
@@ -102,6 +154,19 @@ public final class CorePortTest {
         assertThat(CorePort.has(answer(false), "frames", "feed")).isFalse();
         assertThat(CorePort.has(Map.of(CoreProtocol.KEY_NAMES, new String[] {"frames"}), "frames", "feed")).isFalse();
         assertThat(CorePort.has(null, "frames", "feed")).isFalse();
+    }
+
+    @Test
+    public void whatItsLimitsAre() {
+        Map<String, Object> caps = new HashMap<>();
+        caps.put(CoreProtocol.KEY_NAMES, new String[] {"frames", "stereo", "light"});
+        caps.put(CoreProtocol.KEY_LIMITS, new String[] {"", "modes=sbs,tb;receiver_ms=1000"});
+        assertThat(CorePort.limit(caps, "stereo", "receiver_ms")).isEqualTo("1000");
+        assertThat(CorePort.limit(caps, "stereo", "modes")).isEqualTo("sbs,tb");
+        assertThat(CorePort.limit(caps, "stereo", "mode")).isNull();
+        assertThat(CorePort.limit(caps, "frames", "modes")).isNull();
+        assertThat(CorePort.limit(caps, "light", "floor")).isNull();           // a name without its limits
+        assertThat(CorePort.limit(null, "stereo", "modes")).isNull();
     }
 
     /** A thread of the module that is still at work when the session ends would take something that nobody gives back. */

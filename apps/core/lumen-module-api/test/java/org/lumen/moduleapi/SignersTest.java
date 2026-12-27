@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -24,6 +23,8 @@ public final class SignersTest {
                 .isEqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
         assertThat(Signers.sha256Hex(new byte[0]))
                 .isEqualTo("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+        assertThat(Signers.sha256Hex("abc".getBytes(StandardCharsets.US_ASCII)))
+                .isEqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     }
 
     @Test
@@ -72,12 +73,5 @@ public final class SignersTest {
     public void certListRefusesTwoRowsOfOneName() {
         String text = "lumen-module " + MODULE + "\nlumen-module " + TEST + "\n";
         assertThrows(IllegalArgumentException.class, () -> Signers.fingerprint(text, "lumen-module"));
-    }
-
-    @Test
-    public void digestsOfAList() {
-        List<String> l = Signers.digests(Arrays.asList(new byte[0], "abc".getBytes(StandardCharsets.US_ASCII)));
-        assertThat(l).containsExactly("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-                "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad").inOrder();
     }
 }

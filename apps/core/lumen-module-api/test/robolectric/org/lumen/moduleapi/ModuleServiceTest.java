@@ -27,6 +27,7 @@ public final class ModuleServiceTest {
         boolean ended;
 
         @Override protected void begin() {
+            onEnd(() -> ended = true);
             work(() -> {
                 worker = Thread.currentThread();
                 int n = steps.incrementAndGet();
@@ -35,8 +36,6 @@ public final class ModuleServiceTest {
                 return n == 4 ? TimeUnit.HOURS.toMillis(1) : 0;
             });
         }
-
-        @Override protected void end() { ended = true; }
     }
 
     /** One that finds nothing to do on this projector. */

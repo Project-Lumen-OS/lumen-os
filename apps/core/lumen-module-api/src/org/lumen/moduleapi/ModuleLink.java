@@ -28,8 +28,7 @@ public final class ModuleLink implements CorePort {
             r.put(CoreProtocol.KEY_OK, false);
             r.put(CoreProtocol.KEY_ERROR, CoreProtocol.ERR_FAILED);
         }
-        Object s = r.get(CoreProtocol.KEY_EVENT_SEQ);
-        if (s instanceof Long) latest = Math.max(latest, (Long) s);
+        if (r.get(CoreProtocol.KEY_EVENT_SEQ) instanceof Long newest) latest = Math.max(latest, newest);
         if (seen < 0) seen = latest;                         // events from before this link are not ours
         return r;
     }
@@ -52,13 +51,10 @@ public final class ModuleLink implements CorePort {
         if (seen >= 0 && latest <= seen) return Collections.emptyList();
         Map<String, Object> r = call(CoreProtocol.CAP_EVENTS + ".poll", CoreProtocol.KEY_SINCE, Math.max(0, seen));
         if (!CorePort.ok(r)) return Collections.emptyList();
+        String[] names = CorePort.texts(r, CoreProtocol.KEY_NAMES), values = CorePort.texts(r, CoreProtocol.KEY_VALUES);
         List<String[]> out = new ArrayList<>();
-        Object n = r.get(CoreProtocol.KEY_NAMES), v = r.get(CoreProtocol.KEY_VALUES), q = r.get(CoreProtocol.KEY_SEQ);
-        if (n instanceof String[] && v instanceof String[]) {
-            String[] names = (String[]) n, values = (String[]) v;
-            for (int k = 0; k < names.length && k < values.length; k++) out.add(new String[] {names[k], values[k]});
-        }
-        if (q instanceof Long) seen = (Long) q;
+        for (int k = 0; k < Math.min(names.length, values.length); k++) out.add(new String[] {names[k], values[k]});
+        if (r.get(CoreProtocol.KEY_SEQ) instanceof Long last) seen = last;
         return out;
     }
 }

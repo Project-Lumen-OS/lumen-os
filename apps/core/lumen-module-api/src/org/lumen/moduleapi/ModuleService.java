@@ -11,23 +11,23 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.widget.Toast;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 /**
  * The service of a Store module that runs while the row it serves is on ("Modules
  * that run"): Lumen Core binds it (action CoreProtocol.ACTION_RUN, guarded by CoreProtocol.HOST_PERMISSION, so only
  * this image's platform-signed apps can) while the row is on and Android is awake, and unbinds it otherwise. On create
- * the module opens its session with a Binder of this process (Core's kill switch watches it) and starts its algorithm
- * ({@link #begin}), most often a loop on a thread of its own ({@link #work}); Core's events reach {@link #onEvent} from one
- * watcher thread; on destroy the threads stop, {@link #end} cleans up and the session closes: Core gives back anything still
- * held, and nothing goes to Core after that. The module's algorithm talks to Core only through
- * {@link #link}. A module with a state worth a glance gives the picture HUD its fields ({@link #hudFields}, Core API
- * level 9): looked at on the watcher thread only while the user's HUD is on (HudFields).
+ * the session opens with a Binder of this process (Core's kill switch watches it), and the module makes its rule in
+ * {@link #begin} and says what is to become of it: {@link #work}, a loop on a thread of its own; {@link #onEvent}, what
+ * hears Core's events; {@link #hud}, its fields on the picture HUD; {@link #onEnd}, what cleans up. On destroy the threads
+ * stop, the module cleans up and the session closes: Core gives back anything still held, and nothing goes to Core after
+ * that. The module's rule talks to Core only through {@link #link}.
  */
 public abstract class ModuleService extends Service {
     private static final long WATCH_MS = 200L;
@@ -41,23 +41,28 @@ public abstract class ModuleService extends Service {
     private volatile boolean stopped;
     /** The module's line to Core (session, events, every capability). */
     protected ModuleLink link;
+    private final List<BiConsumer<String, String>> listeners = new ArrayList<>();
+    private final List<Runnable> ends = new ArrayList<>();
+    private Supplier<String[]> fields = () -> null;
     private HudFields hud;
-    private long hudAt;
 
-    /** The algorithm starts (the session is open), on the main thread: what waits for Core belongs into {@link #work}. */
+    /** The module starts (the session is open), on the main thread: what waits for Core belongs into {@link #work}. */
     protected abstract void begin() throws Exception;
 
-    /** The algorithm stops, on the main thread: its threads have been told to. What the module holds in Core comes back by itself. */
-    protected void end() {}
-
-    /** A Core event (CoreProtocol.EV_*), on the watcher thread. */
-    protected void onEvent(String name, String value) {}
+    /** In {@link #begin}: {@code rule} hears every Core event, its name (CoreProtocol.EV_*) and its value, on one watcher thread. */
+    protected final void onEvent(BiConsumer<String, String> rule) { listeners.add(rule); }
 
     /**
-     * The module's fields on the picture HUD now ("KEY=TEXT", at most CoreProtocol.HUD_FIELDS, TEXT at most
-     * CoreProtocol.HUD_FIELD_CHARS), null: none. Asked on the watcher thread only while the user's HUD is on.
+     * In {@link #begin}: the module's fields on the picture HUD now ("KEY=TEXT", at most CoreProtocol.HUD_FIELDS, TEXT at
+     * most CoreProtocol.HUD_FIELD_CHARS), null: none. Asked on the watcher thread, and only while the user's HUD is on.
      */
-    protected String[] hudFields() { return null; }
+    protected final void hud(Supplier<String[]> fields) { this.fields = fields; }
+
+    /**
+     * In {@link #begin}: {@code cleanUp} runs when the service ends, on the main thread; the threads have been told to stop. What the module
+     * holds in Core comes back by itself.
+     */
+    protected final void onEnd(Runnable cleanUp) { ends.add(cleanUp); }
 
     protected String tag() { return "LumenModule"; }
 
@@ -103,13 +108,12 @@ public abstract class ModuleService extends Service {
 
     /** The lines of a table in the module's assets, none when it cannot be read: the rule then has its defaults. */
     protected final List<String> table(String asset) {
-        List<String> rows = new ArrayList<>();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(getAssets().open(asset), StandardCharsets.UTF_8))) {
-            for (String l; (l = r.readLine()) != null; ) rows.add(l);
+        try (InputStream in = getAssets().open(asset)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
         } catch (IOException e) {
             Log.w(tag(), asset + ": " + e + ", the defaults");
+            return List.of();
         }
-        return rows;
     }
 
     @Override public void onCreate() {
@@ -121,35 +125,35 @@ public abstract class ModuleService extends Service {
         } catch (Exception e) {
             Log.w(tag(), "begin: " + e);
         }
-        hud = new HudFields(link, this::hudFields, SystemClock::uptimeMillis);
+        hud = new HudFields(link, fields, SystemClock::uptimeMillis);
         start(tag() + "-events", this::watch);
     }
 
     private void watch() throws InterruptedException {
-        try {
-            hud.begin();
-        } catch (RuntimeException e) {
-            Log.w(tag(), "hud: " + e);
-        }
+        guarded("hud", hud::begin);
+        long hudAt = 0;
         while (!stopped) {
             for (String[] e : link.events()) {
-                try {
+                guarded("event " + e[0], () -> {
                     hud.event(e[0], e[1]);
-                    onEvent(e[0], e[1]);
-                } catch (RuntimeException x) {
-                    Log.w(tag(), "event " + e[0] + ": " + x);
-                }
+                    for (BiConsumer<String, String> l : listeners) l.accept(e[0], e[1]);
+                });
             }
             long now = SystemClock.uptimeMillis();
             if (hud.on() && now - hudAt >= HudFields.PACE_MS) {      // the module's HUD fields, only while it shows
                 hudAt = now;
-                try {
-                    hud.step();
-                } catch (RuntimeException x) {
-                    Log.w(tag(), "hud fields: " + x);
-                }
+                guarded("hud fields", hud::step);
             }
             Thread.sleep(WATCH_MS);
+        }
+    }
+
+    /** A fault of the module in one of these is said in the log, and the watch goes on. */
+    private void guarded(String what, Runnable job) {
+        try {
+            job.run();
+        } catch (RuntimeException e) {
+            Log.w(tag(), what + ": " + e);
         }
     }
 
@@ -179,7 +183,7 @@ public abstract class ModuleService extends Service {
             for (Thread t : threads) t.interrupt();
         }
         try {
-            end();
+            ends.forEach(Runnable::run);
         } finally {
             link.close();
         }

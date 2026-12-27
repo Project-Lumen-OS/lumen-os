@@ -6,7 +6,11 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.util.Log;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * The client side of Lumen Core (CoreProtocol): one call to the Core's provider of this image. Only a provider of a
@@ -53,27 +57,25 @@ public final class CoreClient {
         return (op, args) -> toMap(call(app, op, toBundle(args)));
     }
 
-    static Bundle toBundle(java.util.Map<String, Object> m) {
+    /** The values that travel between a module and Core, both ways. Any other one is left out. */
+    public static Bundle toBundle(Map<String, Object> m) {
         Bundle b = new Bundle();
         if (m == null) return b;
-        for (java.util.Map.Entry<String, Object> e : m.entrySet()) {
-            Object v = e.getValue();
-            String k = e.getKey();
-            if (v instanceof String) b.putString(k, (String) v);
-            else if (v instanceof Boolean) b.putBoolean(k, (Boolean) v);
-            else if (v instanceof Integer) b.putInt(k, (Integer) v);
-            else if (v instanceof Long) b.putLong(k, (Long) v);
-            else if (v instanceof String[]) b.putStringArray(k, (String[]) v);
-            else if (v instanceof int[]) b.putIntArray(k, (int[]) v);
-            else if (v instanceof byte[]) b.putByteArray(k, (byte[]) v);       // level 9: a card's image
-            else if (v instanceof android.os.IBinder) b.putBinder(k, (android.os.IBinder) v);
-        }
+        m.forEach((key, value) -> {
+            if (value instanceof String v) b.putString(key, v);
+            else if (value instanceof Boolean v) b.putBoolean(key, v);
+            else if (value instanceof Integer v) b.putInt(key, v);
+            else if (value instanceof Long v) b.putLong(key, v);
+            else if (value instanceof String[] v) b.putStringArray(key, v);
+            else if (value instanceof int[] v) b.putIntArray(key, v);
+            else if (value instanceof byte[] v) b.putByteArray(key, v);       // level 9: a card's image
+            else if (value instanceof IBinder v) b.putBinder(key, v);         // the session's token
+        });
         return b;
     }
 
-    static java.util.Map<String, Object> toMap(Bundle b) {
-        java.util.Map<String, Object> m = new java.util.HashMap<>();
-        if (b == null) return m;
+    static Map<String, Object> toMap(Bundle b) {
+        Map<String, Object> m = new HashMap<>();
         for (String k : b.keySet()) {
             Object v = b.get(k);
             if (v != null) m.put(k, v);
