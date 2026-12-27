@@ -70,6 +70,9 @@ focus ring, design px of a 1920x1080 screen. Icons come from `apps/core/lumen-ic
 the 17 Lumen locales (`res/values-<locale>/strings.xml`); a text another place shows too is an alias of
 `apps/core/lumen-common-strings`.
 
+The SMB client is ours on purpose. smbj with what it needs is 9.1 MB of jars (8.3 MB of it Bouncy Castle, for MD4, AES-CCM and AES-CMAC), jcifs-ng 0.8 MB and Bouncy Castle
+as well, and nothing is shrunk here. Ours is 2,000 lines, reads only, and `SmbLoopTest` holds it to a server of every dialect.
+
 ## Images
 
 `apps` in the table `[device]` of every model lists LumenFiles. Each image recipe signs it with the model's platform key and places it

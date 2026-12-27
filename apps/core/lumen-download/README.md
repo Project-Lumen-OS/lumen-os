@@ -26,6 +26,12 @@ hop. The same
 included (`Refused` ends the download at once instead of retrying), so a switch turned on after the size probe
 resolved the CDN link stops the ranges too.
 
+## Why no library
+
+What is ours of HTTP is `HttpRequest`, 150 lines over Android's own `HttpURLConnection`: every address is judged before it is connected, and a stop comes at once. The ranges, the
+file that goes on after a power cut, the ETag and the sha256 would stay ours with any library. OkHttp brings its three jars whole, because nothing is shrunk here: 2.9 MB in each of the
+apps that download, for those 150 lines.
+
 ## How it works
 
 Providers in Russia shape GitHub per connection (on 5 GHz Wi-Fi the one-connection download ran at
