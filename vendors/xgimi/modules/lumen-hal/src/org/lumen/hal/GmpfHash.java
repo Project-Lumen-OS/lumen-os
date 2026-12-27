@@ -17,6 +17,8 @@ public final class GmpfHash {
     public static final String TITAN_V1344 = "5eae3414edfad2e275214353aac2a3de4093d9bd";
     /** The RS30 Flagships, v1.1.42 to v1.2.28: that of the X50 v1.2.64 and 29 calls more. */
     public static final String RS30 = "3a8aa5e6c42eb994e5922a154ac5a0bae146628f";
+    /** The Dangbei S9 Ultra Max, v6.9.26: that of the RS30 Flagships and ProjectorFocusManager 130..134. */
+    public static final String DANGBEI = "65c79e5ebae59914709428f41095202c27f40fef";
     /** The RS30 Pro and Ultra Highlight, v1.2.5: an older one, without the ends of five services and with getUitiltShiftSwithStatus at 107 (112 on every other). */
     public static final String RS30_ULTRA = "09e5998d368df12cc6f1662b8a6f3d8a54a5775b";
     /** The old RS30 line, v1.2.27: getUitiltShiftSwithStatus at 107 too. */

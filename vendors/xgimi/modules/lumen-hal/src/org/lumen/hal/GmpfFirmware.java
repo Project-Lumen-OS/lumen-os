@@ -36,7 +36,7 @@ public enum GmpfFirmware {
      * (G0155 v1.1.42, G0169 and G0171 on v1.1.66, v1.1.78 and v1.2.11: one hash) has it, and the stock HDMI input
      * activity (xhplayer InputActivity, the signal information dialog, every 4 s while it shows) reads it there, in
      * every one of those firmwares (the evidence is the column why of the row in
-     * vendors/xgimi/hal/mt9681-aidl/calls.tsv).
+     * vendors/xgimi/hal/mt9681-aidl/calls.tsv). The Dangbei S9 Ultra Max has the call too, and its xhplayer (61.00.00.26_db) never sends it.
      */
     HDMI_COLOR_SPACE("", GmpfHash.X50_V1338, GmpfHash.TITAN_V1344, GmpfHash.RS30),
     /**
@@ -48,17 +48,17 @@ public enum GmpfFirmware {
     /**
      * The calls every table has but the RS30 Ultra v1.2.5 one:
      * DisplayManager 207 isKeystoneAdjusted, the lens memory ProjectorFocusManager 107..111 and 121, and the shift page
-     * flag getUitiltShiftSwithStatus at 112.
+     * flag getUitiltShiftSwithStatus at 112. Nothing in the stock of the Dangbei S9 Ultra Max sends the lens memory, so it is not among those here.
      */
-    KEYSTONE_ADJUSTED("", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30),
+    KEYSTONE_ADJUSTED("", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30, GmpfHash.DANGBEI),
     LENS_MEMORY("zoom.memory", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30),
-    SHIFT_PAGE("", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30),
+    SHIFT_PAGE("", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30, GmpfHash.DANGBEI),
     /**
      * Rainbow reduction (DisplayManager 203 getRainbowReductionStatus, 205 setRainbowReductionStatus): every table but
      * the RS30 old line's v1.1.47 and v1.2.27 ones, whose stock
      * tree has no picture_anti_rbe node either.
      */
-    RAINBOW_REDUCTION("picture.anti_rbe picture.anti_rbe_mode", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30, GmpfHash.RS30_ULTRA),
+    RAINBOW_REDUCTION("picture.anti_rbe picture.anti_rbe_mode", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30, GmpfHash.DANGBEI, GmpfHash.RS30_ULTRA),
     /** The shift page flag getUitiltShiftSwithStatus at ProjectorFocusManager 107 (RS30 Ultra v1.2.5, RS30 old line v1.2.27: its v1.1.47 table ends at 106). */
     SHIFT_PAGE_107("", GmpfHash.RS30_ULTRA, GmpfHash.RS30_OLD);
 
