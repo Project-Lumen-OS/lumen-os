@@ -8,53 +8,38 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.audio.AiSoundEngine;
 import org.lumen.projector.audio.GmpfPeq;
-import org.lumen.projector.cec.EarcLink;
+import org.lumen.projector.hal.Gmpf2Client;
+import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
 
 import java.util.function.Consumer;
 
-/** Sound mode, eARC, sound output and its format. */
+/** Sound mode, sound output and its format. */
 final class GmpfSoundRows extends GmpfRows {
-    GmpfSoundRows(GmpfFeatures menu) { super(menu); }
+    GmpfSoundRows(GmpfFeatures menu) {
+        super(menu);
+        row(FeatureId.SOUND_MODE, word -> mode(GmpfTables.SOUND_MODE.wire(word))).writes(this::mode);
+    }
+
+    private static SoundEffect mode(Integer wire) { return wire == null ? null : SoundEffect.fromWire(wire); }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
-        switch (f) {
-            case SOUND_MODE: return mode(f, v, cb);
-            case SOUND_EARC: {
-                final boolean on = "on".equals(v);
-                if (!on && !"off".equals(v)) return false;
-                menu.write(f, "eARC " + v, (g, g2) -> {
-                    if (!EarcLink.setUser(() -> g.setEarc(on), on)) throw new IllegalStateException("the vendor said no");
-                    return null;
-                }, cb);
-                return true;
-            }
-            case SOUND_OUTPUT:
-            case SOUND_FORMAT:
-                output(f, v, cb);
-                return true;
-            default:
-                return false;
-        }
+        if (f != FeatureId.SOUND_OUTPUT && f != FeatureId.SOUND_FORMAT) return super.set(f, v, confirmed, cb);
+        output(f, v, cb);
+        return true;
     }
 
     /** AI follows the app in front (AiSoundEngine), the others are the tables of the amplifier; the vendor drops the equalizer. */
-    private boolean mode(FeatureId f, String v, Consumer<Result> cb) {
-        final Integer w = GmpfTables.SOUND_MODE.wire(v);
-        final SoundEffect e = w == null ? null : SoundEffect.fromWire(w);
-        if (e == null) return false;
-        menu.write(f, "sound mode " + v, (g, g2) -> {
-            if (e == SoundEffect.AI) {
-                AiSoundEngine.userChoseAi(g);
-            } else {
-                g.setSoundEffect(e);
-                AiSoundEngine.noteMode(e.wire, "user");
-            }
-            SoundProfiles.rememberMode(app, e);
-            GmpfPeq.afterVendorCall(g, "sound mode " + e.wire);
-            return stock.tellsSound() ? Result.done(null, Note.text(text("panel_sound_mode") + ": " + name(e), false)) : null;
-        }, cb);
-        return true;
+    private Result mode(SoundEffect e, GmpfClient g, Gmpf2Client g2) throws Exception {
+        if (e == SoundEffect.AI) {
+            AiSoundEngine.userChoseAi(g);
+        } else {
+            g.setSoundEffect(e);
+            AiSoundEngine.noteMode(e.wire, "user");
+        }
+        SoundProfiles.rememberMode(app, e);
+        GmpfPeq.afterVendorCall(g, "sound mode " + e.wire);
+        return stock.tellsSound() ? Result.done(null, Note.text(text("panel_sound_mode") + ": " + name(e), false)) : null;
     }
 
     private String name(SoundEffect e) {

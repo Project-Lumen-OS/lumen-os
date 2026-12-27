@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureNow;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 /**
- * One read of a gmpf projector for its menu: what the vendor answered ({@link SnapshotReader}; null: this read failed, or the
- * family has no such call) and what the app keeps beside it. The state of the menu carries it (MenuState.source), so the rules
- * ({@link GmpfRules}) answer from the values that the user sees. Plain Java.
+ * One read of a gmpf projector for its menu: what the vendor answered and what the app keeps beside it. The answer behind a single row is found under the
+ * row ({@link #value}), one that several rows are made of has a field. Null: this read failed, or the family has no such call. The state of the menu carries
+ * it (MenuState.source), so the rules ({@link GmpfRules}) answer from the values that the user sees. Plain Java.
  */
 final class Snapshot implements Cloneable {
     /** The vendor's input sources. */
@@ -17,13 +21,12 @@ final class Snapshot implements Cloneable {
     /** No game mode: the vendor did not say, or none waits for it. */
     static final int NONE = -1;
 
-    Integer source, hdr, pictureMode, lamp, memc, format3d, gameOption, aspect, soundEffect, soundProcess, putMode, hdmiRange, edid;
+    private Map<FeatureId, Object> values = new EnumMap<>(FeatureId.class);
+
+    Integer source, hdr, pictureMode, format3d, gameOption, soundEffect, soundProcess, putMode;
     /** getDlpLumensMode: the colour temperature, or the mode that a picture mode holds. */
     Integer lumensMode;
-    /** In the order of PqItem: brightness, contrast, saturation, sharpness. */
-    final Integer[] pq = new Integer[4];
-    Boolean to2d, dts, eye, curtain, obstacle, keystoneOnPower, keystoneOnMove, smartFocus, autoFlip, boost, aiContrast, superRes, ultra120,
-            nativeFps, leveling, earc, allm, powerOnAc, autoSwitch;
+    Boolean to2d, dts, autoFlip;
     /** Whole degrees Celsius. */
     Integer temperature;
     /** The rate of the HDMI signal in 1/100 Hz, null for a signal that cannot be. */
@@ -38,23 +41,12 @@ final class Snapshot implements Cloneable {
     int path = -1;
     /** What the {@link #pictureMode} answer is on this model. */
     PictureNow picture = GmpfRules.UNREAD;
-    /** The professional picture settings; null while the stock keeps their page closed, where nobody can see them. */
-    ProValues pro;
-
-    // ---- rows of one family (its own rows read them)
-    /** The base of the user's picture mode in use, the strength of the colours for older eyes, the rainbow reduction. */
-    Integer customBase;
-    String elderColor;
-    Boolean antiRbe;
-    /** The option of the style filter, and the screen of Dolby Vision, read only while that plays. */
-    String styleFilter;
-    Integer dolbySize, dolbyGain;
-    /** The screen of the other HDR formats, {gain, size}, read only while one of them plays; null without the calls. */
+    /** The professional picture settings were asked for: not while the stock keeps their page closed, where nobody can see them. */
+    boolean professional;
+    /** The projector has a setting that the option Same contrast and DBLE everywhere can hold. */
+    boolean canHoldContrast;
+    /** The screen of the HDR formats but Dolby Vision, {gain, size}, read only while one of them plays; null without the calls. */
     int[] hdrScreen;
-    /** The options of Lumen for 3D where the projector has the calls behind them. */
-    Boolean dbleOff3d, nativeFpsOff3d;
-    /** The fans for thin air, and power saving: where the menu of the model has the row. */
-    Boolean highAltitude, eco;
     /** The page of the serial port, where the menu of the model has it. */
     MenuState serial;
 
@@ -72,17 +64,44 @@ final class Snapshot implements Cloneable {
     /** Nothing was read, only what the app keeps is known. */
     boolean failed;
 
-    /** The same read with other professional values. */
-    Snapshot with(ProValues read) {
+    /** For one value that is read again: nobody sees half a read. */
+    Snapshot copy() {
         try {
             Snapshot s = (Snapshot) clone();
-            s.pro = read;
+            s.values = new EnumMap<>(values);
             s.pendingGame = NONE;
             return s;
         } catch (CloneNotSupportedException e) {
             throw new AssertionError(e);
         }
     }
+
+    /** Null: this read failed. */
+    void put(FeatureId row, Object value) { values.put(row, value); }
+
+    /** The vendor's answer behind a row, null when it did not say. */
+    Object value(FeatureId row) {
+        return switch (row) {
+            case PICTURE_MODE -> pictureMode;
+            case PICTURE_COLOR_TEMP -> lumensMode;
+            case SOUND_MODE -> soundEffect;
+            case SOUND_ENHANCEMENT -> soundProcess;
+            case GAME_SPEED -> gameOption;
+            default -> values.get(row);
+        };
+    }
+
+    /** A switch. */
+    Boolean on(FeatureId row) { return (Boolean) value(row); }
+
+    /** A step of a slider, or the vendor's number of an option. */
+    Integer number(FeatureId row) { return (Integer) value(row); }
+
+    /** What the sliders of one page are read as together. */
+    int[] numbers(FeatureId row) { return (int[]) value(row); }
+
+    /** The rows that have a value of their own. */
+    Map<FeatureId, Object> values() { return values; }
 
     /** HDMI by the vendor's source or by the HDMI app. */
     boolean onHdmi() { return source != null && (source == HDMI1 || source == HDMI2) || Boolean.TRUE.equals(hdmiShown); }

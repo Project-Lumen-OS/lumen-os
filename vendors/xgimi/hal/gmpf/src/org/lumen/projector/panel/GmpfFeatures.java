@@ -66,8 +66,9 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     private final MenuProfile rows;
     private final GmpfOwnRows own;
     private final LevelAngles angles;
+    private final GmpfRows settings, settings2;
     private final GmpfProRows professional;
-    private final GmpfRows[] sections;
+    private final List<GmpfRows> sections;
     private final DiagnosticsRow diagnostics;
     /** For a caller that is not given a state: a screen, a page, the game rows. The rules answer from the state itself. */
     private volatile Snapshot last;
@@ -85,9 +86,11 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         rows = MenuController.profile(app);
         own = family.apply(this);
         angles = own.angles();
+        settings = new GmpfSettings(this, own);
+        settings2 = new Gmpf2Settings(this, own);
         professional = new GmpfProRows(this, own);
-        sections = new GmpfRows[] {own, new GmpfGeneralRows(this), new GmpfGeometryRows(this, own), new GmpfPictureRows(this, own), professional,
-                new GmpfHdmiRows(this), new GmpfSoundRows(this), new GmpfGameRows(this, own)};
+        sections = List.of(own, settings, settings2, new GmpfGeometryRows(this, own), new GmpfPictureRows(this, own), professional, new GmpfSoundRows(this),
+                new GmpfGameRows(this, own));
         diagnostics = SettingsDevice.diagnostics(app);
         StockMelody.follow(app);
     }
@@ -131,14 +134,16 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     /** HAL thread. */
     Snapshot readNow(GmpfClient g, Gmpf2Client g2) {
-        Snapshot in = SnapshotReader.read(g, g2);
+        Snapshot in = new Snapshot();
+        settings.read(in, g, g2);
+        if (in.on(FeatureId.BOOST) != null) settings2.read(in, g, g2);
         in.picture = own.picture(in, g);
         in.hdmiShown = HdmiPorts.showing(app);
-        if (GmpfCorners.pausedForAngles(app)) in.keystoneOnMove = true;
+        if (GmpfCorners.pausedForAngles(app)) in.put(FeatureId.KEYSTONE_ON_MOVE, true);
         own.read(in, g, g2);
         in.pathReported = GmpfAudioPath.isActive(g);
         in.path = GmpfAudioPath.confirmedPath();
-        if (GmpfRules.page(stock, FeatureId.PICTURE_PRO, in) == null) in.pro = SnapshotReader.professional(in, professional.level(), g, g2);
+        if (GmpfRules.page(stock, FeatureId.PICTURE_PRO, in) == null) professional.read(in, g, g2);
         wholeAt = SystemClock.uptimeMillis();
         return newest = in;
     }
@@ -206,43 +211,23 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     /** The calls of one change on the HAL thread: null when done, {@link #SEE}, or a result of its own. */
     interface Write { Result run(GmpfClient g, Gmpf2Client g2) throws Exception; }
 
-    /** {@link #write(FeatureId, String, Write, Predicate, Consumer)} for calls that tell their outcome themselves. */
-    void write(FeatureId f, String what, Write w, Consumer<Result> cb) { write(f, what, w, null, cb); }
-
-    /**
-     * Runs {@code w}, then reads everything again; the result comes to the main thread with those values. {@code f}: the row
-     * that was changed, null for an action. {@code taken}: the values read show the change (asked after {@link #SEE}).
-     */
-    void write(FeatureId f, String what, Write w, Predicate<Snapshot> taken, Consumer<Result> cb) { write(f, what, w, this::readNow, taken, cb); }
-
-    /** What of the professional settings is read again after the step of a slider. */
-    interface Again { void read(ProValues p, GmpfClient g, Gmpf2Client g2); }
-
-    /** {@link #step(FeatureId, String, Write, Again, Predicate, Consumer)} for calls that tell their outcome themselves. */
-    void step(FeatureId f, String what, Write w, Again again, Consumer<Result> cb) { step(f, what, w, again, null, cb); }
-
-    /**
-     * {@link #write} for the step of a professional slider: only its own value is read again, as the stock does it. Everything
-     * after every step is so much that the vendor falls behind a held key, and the picture flickers. What the other rows show is
-     * from the last whole read then, {@value #WHOLE_MS} ms old at most.
-     */
-    void step(FeatureId f, String what, Write w, Again again, Predicate<Snapshot> taken, Consumer<Result> cb) {
-        write(f, what, w, (g, g2) -> {
-            if (newest == null || newest.pro == null || SystemClock.uptimeMillis() - wholeAt > WHOLE_MS) return readNow(g, g2);
-            ProValues p = newest.pro.copy();
-            again.read(p, g, g2);
-            return newest = newest.with(p);
-        }, taken, cb);
-    }
+    /** {@link #write(FeatureId, String, Write, GmpfRows.Reading, Predicate, Consumer)} for calls that tell their outcome themselves, and everything is read again. */
+    void write(FeatureId f, String what, Write w, Consumer<Result> cb) { write(f, what, w, null, null, cb); }
 
     static final long WHOLE_MS = 5_000;
 
-    private interface Reads { Snapshot read(GmpfClient g, Gmpf2Client g2); }
-
-    private void write(FeatureId f, String what, Write w, Reads after, Predicate<Snapshot> taken, Consumer<Result> cb) {
+    /**
+     * Runs {@code w}, then reads again; the result comes to the main thread with those values. {@code f}: the row that was changed, null for an action.
+     * {@code taken}: the values read show the change (asked after {@link #SEE}).
+     *
+     * {@code alone}: null, or the one value that is read again after the step of a professional slider, as the stock does it. Everything after every step is
+     * so much that the vendor falls behind a held key, and the picture flickers. What the other rows show is from the last whole read then, {@value #WHOLE_MS}
+     * ms old at most.
+     */
+    void write(FeatureId f, String what, Write w, GmpfRows.Reading alone, Predicate<Snapshot> taken, Consumer<Result> cb) {
         Hal.query((g, g2) -> {
             Result r = send(f, what, w, g, g2);
-            Snapshot in = after.read(g, g2);
+            Snapshot in = alone == null ? readNow(g, g2) : readAlone(alone, g, g2);
             if (r == SEE && taken != null && taken.test(in)) {
                 r = null;
                 keepInGame(f, g, g2);
@@ -253,6 +238,13 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
             if (out == null) { cb.accept(Result.notReady()); return; }
             answer((Result) out[0], (Snapshot) out[1], cb);
         });
+    }
+
+    private Snapshot readAlone(GmpfRows.Reading alone, GmpfClient g, Gmpf2Client g2) {
+        if (newest == null || !newest.professional || SystemClock.uptimeMillis() - wholeAt > WHOLE_MS) return readNow(g, g2);
+        Snapshot in = newest.copy();
+        GmpfRows.read(alone, in, g, g2);
+        return newest = in;
     }
 
     /** HAL thread: the calls of {@code w}; one that throws has failed. */

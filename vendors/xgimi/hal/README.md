@@ -22,7 +22,7 @@ needs one of `apps/LumenProjector/parts`, such as the stored lens positions, is 
 1. A line in `hidl-gmpf/calls.tsv`, whose head explains the columns: the call by its name, its arguments, which values may go out, and the firmwares that have it if not all do.
 2. The operation in `GmpfOp` of `../modules/lumen-gmpf`, if it is a call of the shared client. It finds its code by the name of the stock method.
 3. `./gradlew generateHalCodes` writes `HalCodes` with the numbers of the Z9X. The packages of the other models get theirs while they are put together (`gen hal-codes`), by `hal_firmwares` of the model.
-4. A method in `GmpfClient` or `Gmpf2Client`. For a row of the menu: a field of `Snapshot`, its value in `HidlRows.read` and `GmpfRules.state`, the press in `HidlRows.set`, its name in `HidlStock`. What the Z9X HB has too goes into the `Gmpf...Rows`.
+4. A method in `GmpfClient` or `Gmpf2Client`. For a row of the menu: its name in `HidlStock`, and one `GmpfRow` in `HidlRows` with its words, its getter and what a press sends. What the Z9X HB has too goes into `GmpfSettings` or `Gmpf2Settings`, the tables of the first and the second interface. `GmpfRules` shows a switch and a number by itself, and a list needs its `GmpfTables.Table` and a line there.
 5. `./gradlew :lumen-gmpf:check :hidl-gmpf:check :image-plan:appRules`. The first two compare with recorded sessions and say where the new one is.
 
 **Z9X HB and Play 6.** The same with `calls.tsv` of their adapter.

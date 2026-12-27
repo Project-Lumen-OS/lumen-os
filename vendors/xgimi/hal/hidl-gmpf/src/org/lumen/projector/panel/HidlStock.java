@@ -58,6 +58,9 @@ final class HidlStock implements GmpfStock {
 
     /** A press that does nothing: the value of the row was not read, the rows are only read again. */
     static final Note SILENT = Note.text(null, false);
+    /** Rows whose press asks for their own value first. */
+    private static final Set<FeatureId> VALUE_FIRST = EnumSet.of(FeatureId.BOOST, FeatureId.PICTURE_MODE, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC,
+            FeatureId.PICTURE_ASPECT, FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM);
 
     private HidlStock() {}
 
@@ -88,52 +91,20 @@ final class HidlStock implements GmpfStock {
     @Override public Note gamePage(Snapshot in) { return in == null ? null : note(PanelRules.gamePage(values(in)), true); }
 
     @Override public Note refusal(FeatureId f, String value, Snapshot in) {
-        if (in == null || unread(f, in)) return needsValue(f) ? SILENT : null;
-        switch (f) {
-            case LAMP:
-            case BOOST: return light(in);
-            case PICTURE_MODE: return pictureMode(value, in);
-            case PICTURE_COLOR_TEMP: return first(page(f, in), note(PanelRules.colorTemp(values(in)), true));
-            case PICTURE_MEMC: return first(page(f, in), Boolean.TRUE.equals(in.nativeFps) ? Note.titled("pro_memc_blocked") : null);
-            case PICTURE_ULTRA120: return first(page(f, in), "on".equals(value) ? ultra120(in) : null);
-            case HDMI_EDID: return note(PanelRules.hdmiMode(values(in)), false);
-            case PICTURE_ASPECT: return note(PanelRules.aspect(values(in), in.gamePicture()), false);
-            case GAME_SPEED: return gamePage(in);
-            case KEYSTONE_REALTIME:
-            case KEYSTONE_ON_MOVE: return note(PanelRules.realtimeKeystone(values(in)), false);
-            default: return page(f, in);
-        }
-    }
-
-    /** Rows whose press asks its own value first. */
-    private static boolean needsValue(FeatureId f) {
-        switch (f) {
-            case BOOST:
-            case PICTURE_MODE:
-            case PICTURE_COLOR_TEMP:
-            case PICTURE_MEMC:
-            case PICTURE_ASPECT:
-            case SOUND_ENHANCEMENT:
-            case SOUND_MODE:
-            case GAME_SPEED:
-            case GAME_ALLM: return true;
-            default: return false;
-        }
-    }
-
-    private static boolean unread(FeatureId f, Snapshot in) {
-        switch (f) {
-            case BOOST: return in.boost == null;
-            case PICTURE_MODE: return in.pictureMode == null;
-            case PICTURE_COLOR_TEMP: return in.lumensMode == null;
-            case PICTURE_MEMC: return in.memc == null;
-            case PICTURE_ASPECT: return in.aspect == null;
-            case SOUND_ENHANCEMENT: return in.soundProcess == null;
-            case SOUND_MODE: return in.soundEffect == null;
-            case GAME_SPEED: return in.gameOption == null;
-            case GAME_ALLM: return in.allm == null;
-            default: return false;
-        }
+        if (VALUE_FIRST.contains(f) && (in == null || in.value(f) == null)) return SILENT;
+        if (in == null) return null;
+        return switch (f) {
+            case LAMP, BOOST -> light(in);
+            case PICTURE_MODE -> pictureMode(value, in);
+            case PICTURE_COLOR_TEMP -> first(page(f, in), note(PanelRules.colorTemp(values(in)), true));
+            case PICTURE_MEMC -> first(page(f, in), Boolean.TRUE.equals(in.on(FeatureId.PICTURE_NATIVE_FPS)) ? Note.titled("pro_memc_blocked") : null);
+            case PICTURE_ULTRA120 -> first(page(f, in), "on".equals(value) ? ultra120(in) : null);
+            case HDMI_EDID -> note(PanelRules.hdmiMode(values(in)), false);
+            case PICTURE_ASPECT -> note(PanelRules.aspect(values(in), in.gamePicture()), false);
+            case GAME_SPEED -> gamePage(in);
+            case KEYSTONE_REALTIME, KEYSTONE_ON_MOVE -> note(PanelRules.realtimeKeystone(values(in)), false);
+            default -> page(f, in);
+        };
     }
 
     /** A film in Dolby Vision closes the picture modes. Where the model has two for it, the list stays open for these ({@code value} null: the list itself). */
@@ -167,7 +138,7 @@ final class HidlStock implements GmpfStock {
 
     private static PanelRules.In values(Snapshot in) {
         return new PanelRules.In().pic(in.pictureMode).hdr(in.hdr).fmt(in.format3d).to2d(in.to2d).lumens(in.lumensMode).opt(in.gameOption)
-                .game(in.gameHere()).nativeFps(in.nativeFps).u120(in.ultra120).hdmi(in.onHdmi()).fps(in.hdmiRate);
+                .game(in.gameHere()).nativeFps(in.on(FeatureId.PICTURE_NATIVE_FPS)).u120(in.on(FeatureId.PICTURE_ULTRA120)).hdmi(in.onHdmi()).fps(in.hdmiRate);
     }
 
     /** The note under the title of the row, null when the rule allows it. */
@@ -177,22 +148,15 @@ final class HidlStock implements GmpfStock {
     }
 
     @Override public Confirm question(FeatureId f, String value) {
-        switch (f) {
-            case EYE:
-                boolean on = "on".equals(value);
-                return new Confirm("panel_eye", on ? "panel_eye_on_msg" : "panel_eye_off_msg", on ? "panel_turn_on" : "panel_turn_off");
-            case PICTURE_MODE:
-                return "performance".equals(value) ? new Confirm("panel_pm_performance", "panel_pm_performance_msg", "panel_switch") : null;
-            case PICTURE_ULTRA120:
-                return "on".equals(value) ? new Confirm("panel_ultra120", "panel_ultra120_msg", "panel_switch") : null;
-            case PICTURE_RESET:
-                return new Confirm("panel_picture_reset", "panel_picture_reset_msg", "panel_reset");
-            case PICTURE_PRO_RESET:
-                return PictureSettingsRule.resetQuestion(f);
-            case PICTURE_RESET_ALL:
-                return new Confirm("picture_reset_all", "picture_reset_all_msg", "panel_reset");
-            default:
-                return null;
-        }
+        boolean on = "on".equals(value);
+        return switch (f) {
+            case EYE -> new Confirm("panel_eye", on ? "panel_eye_on_msg" : "panel_eye_off_msg", on ? "panel_turn_on" : "panel_turn_off");
+            case PICTURE_MODE -> "performance".equals(value) ? new Confirm("panel_pm_performance", "panel_pm_performance_msg", "panel_switch") : null;
+            case PICTURE_ULTRA120 -> on ? new Confirm("panel_ultra120", "panel_ultra120_msg", "panel_switch") : null;
+            case PICTURE_RESET -> new Confirm("panel_picture_reset", "panel_picture_reset_msg", "panel_reset");
+            case PICTURE_PRO_RESET -> PictureSettingsRule.resetQuestion(f);
+            case PICTURE_RESET_ALL -> new Confirm("picture_reset_all", "picture_reset_all_msg", "panel_reset");
+            default -> null;
+        };
     }
 }
