@@ -301,12 +301,21 @@ final class Engine implements PassportView.Extras {
         if (!core) Log.w(TAG, "Lumen Core: " + b.getString(CoreProtocol.KEY_ERROR));
         unit = new Access.Unit(core ? b.getString(CoreProtocol.KEY_MODEL) : "", core ? b.getLong(CoreProtocol.KEY_LUMEN_CODE, 0) : 0,
                 core ? b.getInt(CoreProtocol.KEY_API, CoreProtocol.API) : CoreProtocol.API, refused, watch, List.of(android.os.Build.SUPPORTED_ABIS),
-                core ? b.getString(CORE_UNIT) : null);
+                core ? b.getString(CORE_UNIT) : null, imageCerts());
         String[] caps = core ? b.getStringArray(CoreProtocol.KEY_CAPABILITIES) : null;
         coreRows = caps != null && Arrays.asList(caps).contains(CoreProtocol.CAP_ROWS);
         if (!core) return;                                      // the header keeps the last name
         deviceName = nz(b.getString(CoreProtocol.KEY_NAME));
         osVersion = nz(b.getString(CoreProtocol.KEY_LUMEN));
+    }
+
+    /** The key of this image: the Store is signed with it, as Lumen Core is. */
+    private Set<String> imageCerts() {
+        try {
+            return signers(app.getPackageManager().getPackageInfo(app.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES));
+        } catch (PackageManager.NameNotFoundException e) {
+            return Set.of();
+        }
     }
 
     /** A system property ("" when unreadable): the Store is platform-signed, android.os.SystemProperties is open to it. */

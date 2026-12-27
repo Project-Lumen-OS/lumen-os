@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.Set;
 
 import org.lumen.core.ModuleMenuPlan;
-import org.lumen.core.ModuleTrust;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleRows;
+import org.lumen.moduleapi.ModuleTrust;
 import org.lumen.moduleapi.Signers;
 
 /**

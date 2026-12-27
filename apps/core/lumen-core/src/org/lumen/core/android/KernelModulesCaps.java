@@ -28,8 +28,8 @@ import java.util.Set;
 
 import org.lumen.core.KernelModules;
 import org.lumen.core.KoFile;
-import org.lumen.core.ModuleTrust;
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.moduleapi.ModuleTrust;
 import org.lumen.moduleapi.Signers;
 
 /**

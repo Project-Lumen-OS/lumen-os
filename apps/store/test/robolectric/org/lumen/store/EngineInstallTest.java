@@ -279,14 +279,18 @@ public final class EngineInstallTest {
                 + ", \"version_name\": \"1." + version + "\", \"url\": \"" + FILE + "\", \"sha256\": \"" + Signers.sha256Hex(apk(version))
                 + "\", \"size\": " + apk(version).length + ", \"signer\": \"" + Signers.sha256Hex(cert.getEncoded())
                 + "\", \"models\": [\"*\"], \"min_os\": \"1.0.10\", \"min_os_code\": 1001000}]}]}";
+        SERVER.put(FILE, file);
+        shadowOf(app.getPackageManager()).setPackageArchiveInfo(downloaded(version).getPath(), info(version));
+        publish(json);
+    }
+
+    private void publish(String json) throws Exception {
         byte[] catalog = json.getBytes(StandardCharsets.UTF_8);
         java.security.Signature s = java.security.Signature.getInstance("SHA256withRSA");
         s.initSign(key.getPrivate());
         s.update(catalog);
         SERVER.put(CATALOG, catalog);
         SERVER.put(CATALOG + ".sig", s.sign());
-        SERVER.put(FILE, file);
-        shadowOf(app.getPackageManager()).setPackageArchiveInfo(downloaded(version).getPath(), info(version));
         check(Engine.Phase.READY);
     }
 
@@ -498,6 +502,34 @@ public final class EngineInstallTest {
             engine.refresh();
             until("the check is over", () -> engine.phase() == Engine.Phase.OFFLINE);
             assertThat(engine.shelf().cards.isEmpty()).isEqualTo(length < whole.length);
+        }
+    }
+
+    /** A package on the projector, signed by {@code signer}. */
+    private static SigningInfo signed(String signer) {
+        SigningInfo by = new SigningInfo();
+        shadowOf(by).setSignatures(new Signature[] {new Signature(signer.getBytes(StandardCharsets.UTF_8))});
+        return by;
+    }
+
+    /** The module has the key of this image, and the catalog builds it for other models only: its own signature says what it is, and a foreign one what it is not. */
+    @Test
+    public void aModuleOfTheImagesKeyIsKnownByItsSignature() throws Exception {
+        String image = "the key of this image", other = "somebody else";
+        shadowOf(app.getPackageManager()).getInternalMutablePackageInfo(app.getPackageName()).signingInfo = signed(image);
+        String json = "{\"format\": 4, \"serial\": 1, \"modules\": [{\"id\": \"sample\", \"package\": \"" + PKG
+                + "\", \"kind\": \"app\", \"level\": \"optional\", \"name\": {\"en\": \"Sample\"}, \"builds\": [{\"version_code\": 1"
+                + ", \"version_name\": \"1.1\", \"url\": \"" + FILE + "\", \"sha256\": \"" + Signers.sha256Hex(apk(1))
+                + "\", \"size\": " + apk(1).length + ", \"signer\": \"" + Signers.sha256Hex(image.getBytes(StandardCharsets.UTF_8))
+                + "\", \"models\": [\"g0082\"], \"min_os\": \"1.0.10\", \"min_os_code\": 1001000}]}]}";
+        for (String signer : new String[] {image, other}) {
+            PackageInfo there = info(1);
+            there.signingInfo = signed(signer);
+            shadowOf(app.getPackageManager()).installPackage(there);
+            start();
+            publish(json);
+            assertThat(item().offer.state).isEqualTo(signer.equals(image) ? Access.State.INSTALLED : Access.State.REFUSED);
+            assertThat(item().offer.switchable).isEqualTo(signer.equals(image));
         }
     }
 
