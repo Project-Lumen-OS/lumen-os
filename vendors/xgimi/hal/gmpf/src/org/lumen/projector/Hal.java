@@ -254,7 +254,7 @@ public final class Hal {
         HalToggle t;
         try {
             t = HalToggle.valueOf(name);
-        } catch (Throwable e) {
+        } catch (IllegalArgumentException e) {
             return false;
         }
         HalController.get(ctx).setToggle(t, on, m -> cb.accept(byName(m)));

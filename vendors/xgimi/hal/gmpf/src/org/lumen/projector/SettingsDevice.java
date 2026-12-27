@@ -22,23 +22,13 @@ public final class SettingsDevice {
     public static StockMelody.Vendor melody() {
         return new StockMelody.Vendor() {
             @Override public void music(Consumer<Boolean> cb) {
-                Hal.query((g, g2) -> {
-                    try {
-                        return g.getPowerOnMusic();
-                    } catch (Throwable t) {
-                        return null;
-                    }
-                }, cb::accept);
+                Hal.query((g, g2) -> g.getPowerOnMusic(), cb::accept);
             }
 
             @Override public void setMusic(boolean on, Consumer<Boolean> cb) {
                 Hal.query((g, g2) -> {
-                    try {
-                        g.setPowerOnMusic(on);
-                        return g.getPowerOnMusic();
-                    } catch (Throwable t) {
-                        return null;
-                    }
+                    g.setPowerOnMusic(on);
+                    return g.getPowerOnMusic();
                 }, cb::accept);
             }
         };

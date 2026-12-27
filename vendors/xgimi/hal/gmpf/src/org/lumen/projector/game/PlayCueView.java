@@ -172,11 +172,7 @@ final class PlayCueView extends View {
     }
 
     private static boolean animationsOff(Context c) {
-        try {
-            return Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
-        } catch (Throwable t) {
-            return false;
-        }
+        return Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
     }
 
     @Override

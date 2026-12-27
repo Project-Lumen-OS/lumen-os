@@ -73,7 +73,8 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
             try {
                 require(i);
             } catch (Throwable t) {
-                ok = false;
+                ok = false;                              // the handshake asks again, and a report says why it waited
+                Log.i(TAG, "handshake, " + i + ": " + t);
             }
         }
         return ok;
