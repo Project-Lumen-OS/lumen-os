@@ -662,7 +662,8 @@ switch (`LumenCore.sourceChange`). `ModuleService` (lumen-module-api) opens the 
 `hud` (its fields on the Picture HUD) and `onEnd` (what cleans up). Everything ends with the unbind. `ModuleLink` is the module's line to Core:
 nothing goes to Core after the session has ended, and it runs the same against Core itself in host tests. `CorePort` has what every module asks for
 itself (`row`, `note`, `setting`) and reads an answer by its types (`ok`, `done`, `i`, `b`, `s`, `texts`, `numbers`, `has`, `limit`); Core reads the
-arguments of a call with the same. `RowNote` is the line under a row that is said again until Core has taken it, and never after the end.
+arguments of a call with the same. `RowNote` is the line under a row that is said again until Core has taken it, and never after the end. A screen of a module asks
+Core with `CoreClient.ask` beside the main thread, and `ModuleScreen` is a plain one in the look of the device.
 
 | module | algorithm in the module | from Core |
 |---|---|---|
