@@ -65,6 +65,9 @@ final class PhotoView {
         }
     }
 
+    /** How a run over {@code total} new photos ended that nobody has stopped: null when it is done, also when only some could be kept. */
+    static Failure after(int total, int saved) { return total > 0 && saved == 0 ? Failure.FAILED : null; }
+
     /** The SAVING bar, 0..1. */
     static float progress(int done, int total) {
         if (total <= 0) return 0f;

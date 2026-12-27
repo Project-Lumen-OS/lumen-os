@@ -96,12 +96,16 @@ public final class BackupPlaces {
 
     /**
      * Saves the current values into {@code p}; false when the file could not be written or a value could not be read: a part that is missing
-     * in a backup means the default, and a restore would take the user's own away.
+     * in a backup means the default, and a restore would take the user's own away. A file counts when it is synced and says what was written.
      */
     public static boolean save(Context c, Place p) {
         Map<String, String> values = new HashMap<>();
         try {
-            for (String k : BackupFile.KEYS) values.put(k, Settings.Secure.getString(c.getContentResolver(), k));
+            for (String k : BackupFile.KEYS) {
+                String v = Settings.Secure.getString(c.getContentResolver(), k);
+                if (v != null && v.length() > BackupFile.MAX_PART) throw new IllegalStateException(k + " is too long for a backup");
+                values.put(k, v);
+            }
         } catch (RuntimeException e) {
             Log.w(App.TAG, "backup: nothing saved, a value is not readable: " + e);
             return false;
@@ -114,8 +118,10 @@ public final class BackupPlaces {
             if (!p.dir.isDirectory() && !p.dir.mkdirs()) return false;
             o = af.startWrite();
             o.write(text.getBytes(StandardCharsets.UTF_8));
-            af.finishWrite(o);
-            return true;
+            o.getFD().sync();
+            af.finishWrite(o);                                // says nothing of a sync or a rename that failed
+            o = null;
+            return text.equals(readText(p.file()));
         } catch (Exception e) {
             if (o != null) af.failWrite(o);
             Log.w(App.TAG, "backup: save " + p.dir + ": " + e);
@@ -123,17 +129,19 @@ public final class BackupPlaces {
         }
     }
 
-    /** Writes the backup's parts (a null part = default: the value goes); the number of values written. */
-    public static int restore(Context c, BackupFile.Backup b) {
+    /** Writes the backup's parts (a null part = default: the value goes); false when Android did not take every one of them. */
+    public static boolean restore(Context c, BackupFile.Backup b) {
         int n = 0;
         for (Map.Entry<String, String> e : b.parts.entrySet()) if (put(c, e.getKey(), e.getValue())) n++;
         Log.i(App.TAG, "backup: restored " + n + " of " + b.parts.size() + " parts made " + b.made + " on " + b.model);
-        return n;
+        return n == b.parts.size();
     }
 
-    /** Every menu and Home back to how it came: the values of {@link BackupFile#KEYS} go. */
-    public static void reset(Context c) {
-        for (String k : BackupFile.KEYS) put(c, k, null);
+    /** Every menu and Home back to how it came: the values of {@link BackupFile#KEYS} go. False when one of them stays. */
+    public static boolean reset(Context c) {
+        boolean all = true;
+        for (String k : BackupFile.KEYS) all &= put(c, k, null);
+        return all;
     }
 
     private static boolean put(Context c, String k, String v) {

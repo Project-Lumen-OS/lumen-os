@@ -40,4 +40,5 @@
     <string name="bk_reset">Reset the menus and Home</string>
     <string name="bk_reset_go">Reset</string>
     <string name="bk_reset_done">The menus and Home are back to how they came</string>
+    <string name="bk_not_done">@string/lumen_could_not_do_that</string>
 </resources>
