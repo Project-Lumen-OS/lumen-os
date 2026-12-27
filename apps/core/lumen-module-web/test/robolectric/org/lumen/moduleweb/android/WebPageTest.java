@@ -2,10 +2,8 @@
 package org.lumen.moduleweb.android;
 
 import static com.google.common.truth.Truth.assertThat;
-import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Bundle;
-import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -28,6 +26,7 @@ import org.lumen.moduleapi.ModuleLink;
 import org.lumen.moduleweb.WebAccess;
 import org.lumen.netapi.Http;
 import org.lumen.qr.QrView;
+import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.AppTexts;
 import org.lumen.testkit.FakeCore;
 import org.lumen.testkit.NamedResources;
@@ -74,6 +73,7 @@ public final class WebPageTest {
 
     private void start() {
         running = Robolectric.buildService(Page.class).create();
+        AppProcess.settle();                                                    // a service begins on a thread beside the main one
     }
 
     private void stop(String row) {
@@ -81,6 +81,7 @@ public final class WebPageTest {
         value.putString("value", row);
         FakeCore.answers("rows.value", value);
         running.destroy();
+        AppProcess.settle();
         running = null;
     }
 
@@ -140,7 +141,10 @@ public final class WebPageTest {
             start();
             assertThat(WebService.page()).isNull();
         }
-        for (int i = 0; i < 6_000 && WebService.page() == null; i++) Thread.sleep(10);
+        for (int i = 0; i < 6_000 && WebService.page() == null; i++) {
+            AppProcess.settle();
+            Thread.sleep(10);
+        }
         assertThat(ask("GET", "/api/name", pair(), null)).startsWith("200 ");
     }
 
@@ -156,7 +160,7 @@ public final class WebPageTest {
     private static List<String> texts(Screen s, String last) throws InterruptedException {
         List<String> out = new ArrayList<>();
         for (int i = 0; i < 6_000 && !out.contains(last); i++) {
-            shadowOf(Looper.getMainLooper()).idle();
+            AppProcess.settle();
             out.clear();
             read(s.findViewById(android.R.id.content), out);
             Thread.sleep(10);
