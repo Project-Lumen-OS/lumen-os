@@ -473,7 +473,7 @@ public final class GameHoldTest extends HoldEvening {
         vendor.refuses.add("game");
         input(2, GameState.AUTO, GameState.BASIC_HFR);
         behind.put(2, PS5);
-        shown(2, 5_000);
+        assertThat(shown(2, MINUTE)).contains("game=on");
         assertWithMessage("the vendor said no to the start").that(disk.owed).isFalse();
     }
 

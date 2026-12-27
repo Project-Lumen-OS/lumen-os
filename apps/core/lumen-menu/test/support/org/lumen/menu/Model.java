@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.lumen.json.Json;
+
 /** A model of the tree with the finished menu that its packages get (the task `models`). */
 public final class Model {
     private static final Path MODELS = Path.of(System.getProperty("lumen.models")), TREE = Path.of(System.getProperty("lumen.root"));
@@ -128,7 +130,7 @@ public final class Model {
         Map<String, Object> out = new TreeMap<>();
         List<Map<?, ?>> layers = new ArrayList<>();
         for (Object next = "devices/" + code + "/menu.json"; next != null; next = layers.get(0).get("include")) {
-            layers.add(0, (Map<?, ?>) MenuJson.parse(file((String) next)));
+            layers.add(0, json(file((String) next)));
         }
         for (Map<?, ?> layer : layers) {
             if (layer.get("off") instanceof Map<?, ?> rows) {
@@ -143,6 +145,15 @@ public final class Model {
 
     /** A file of the tree. */
     public static String file(String path) { return read(TREE.resolve(path)); }
+
+    /** The object that {@code text} is. */
+    static Map<?, ?> json(String text) {
+        try {
+            return (Map<?, ?>) Json.parse(text);
+        } catch (Json.BadJson e) {
+            throw new AssertionError(e);
+        }
+    }
 
     static String read(Path file) {
         try {

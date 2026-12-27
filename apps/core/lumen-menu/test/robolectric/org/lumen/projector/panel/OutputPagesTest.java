@@ -12,20 +12,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.audio.OutputDevice;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.Model;
+import org.lumen.projector.R;
 import org.lumen.projector.ui.Page;
+import org.lumen.testkit.NamedResources;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /** The page of the sound outputs while Bluetooth and HDMI-CEC take their time: it is there at once, and a late scan never stands over a newer one. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34)
+@Config(sdk = 34, shadows = NamedResources.class)
 public final class OutputPagesTest {
     private final Application app = RuntimeEnvironment.getApplication();
     private final List<Consumer<OutputDevice.Scan>> asked = new ArrayList<>();
@@ -40,6 +43,9 @@ public final class OutputPagesTest {
         @Override public CharSequence label(FeatureId f, String token) { return "the " + token; }
         @Override public void failed() { }
     }, asked::add);
+
+    @Before
+    public void names() { NamedResources.use(R.class); }
 
     private static MenuState chosen(String token) {
         return MenuState.builder().options(FeatureId.SOUND_OUTPUT, List.of("auto", "speaker", "bt")).put(FeatureId.SOUND_OUTPUT, token).build();

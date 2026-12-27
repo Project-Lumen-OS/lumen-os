@@ -55,7 +55,7 @@ final class StockPagesTest {
 
     private static final Map<String, Meaning> KEYSTONE = nodes("keystone.tsv"), PICTURE = nodes("picture.tsv");
 
-    private static Map<?, ?> json(String file) { return (Map<?, ?>) MenuJson.parse(Model.file(TEST + "stock/" + file)); }
+    private static Map<?, ?> json(String file) { return Model.json(Model.file(TEST + "stock/" + file)); }
 
     private static final Map<?, ?> KEYSTONE_TREES = json("projection_screen.json"), PICTURE_TREES = json("picture_image.json"), MODES = json("picture_modes.json");
 
@@ -73,7 +73,7 @@ final class StockPagesTest {
 
     /** The page of the profile as its layers give it, or null. */
     private static Map<?, ?> page(Model x, String section) {
-        Object all = ((Map<?, ?>) MenuJson.parse(x.json)).get("sections");
+        Object all = Model.json(x.json).get("sections");
         return all == null ? null : (Map<?, ?>) ((Map<?, ?>) all).get(section);
     }
 

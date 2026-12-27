@@ -275,6 +275,7 @@ final class GameVendor implements GameHal {
         arrives("game");
         if (on || !stays) runs = on;
         if (on && gameEndsUltra) has.put("ultra", 0);
+        written.run();
         return takes("game");
     }
 
