@@ -18,10 +18,9 @@ The voice of Lumen, once for everything that listens.
 - `VoiceSettings`: the three rows of the menu (`voice.language`, `voice.speak`, `voice.key`). They are module rows of lumen-menu
   (`VoiceRows`), there while the projector has a recogniser.
 
-Who takes it: the projector app of every XGIMI family as a module (Z9X, RS 20, T10, HB, Z6X, Play 6 and the MT9681 models);
+Who takes it: the projector app of every family as a module (Z9X, RS 20, T10, HB, Z6X, Play 6, the MT9681 models and JMGO);
 its `AssistantHost` is the same in all of them. Lumen Home takes only the two files
-`SpeechTurn` and `SystemRecognizer` for its search (`apps/home/app.layers`). A projector app without the module has no assistant:
-its family answers the mic key with Lumen Home's search (JMGO).
+`SpeechTurn` and `SystemRecognizer` for its search (`apps/home/app.layers`).
 
 What stays as it is on projectors in use: the preferences file `assistant` with `lang`, `speak_replies`, `gemini_key` and
 `gemini_voice`.

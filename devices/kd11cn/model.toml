@@ -18,8 +18,8 @@ mark = '# ---- JMGO KD11CN (N5S Ultra Max) stock feature properties: devices/kd1
 [catalog]
 # shown with the model on the main screen of the app. The betas up to 1.0.10-beta5 had open adb and their note said so
 # first. An image of today asks for the key of the computer as every other one does
-'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the JMGO system. Not working yet: focus, keystone, eye protection, HDMI input, the microphone and focus keys of the remote. The light can only be lowered: set the level you want in the JMGO settings first. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
-'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему JMGO. Пока не работают фокус, трапеция, защита глаз, вход HDMI, кнопки микрофона и фокуса на пульте. Яркость можно только уменьшить: сначала выберите нужную в настройках JMGO. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
+'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the JMGO system. Not working yet: focus, keystone, eye protection, HDMI input, the focus keys of the remote. The light can only be lowered: set the level you want in the JMGO settings first. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
+'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему JMGO. Пока не работают фокус, трапеция, защита глаз, вход HDMI, кнопки фокуса на пульте. Яркость можно только уменьшить: сначала выберите нужную в настройках JMGO. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
 
 [release]
 decision = 'LIVE_ONLY'

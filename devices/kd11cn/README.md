@@ -82,10 +82,18 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
 - Remote: JMGO's remotes send labels of JMGO's framework, which Android refuses. `vendors/jmgo/keylayout_map.tsv` puts
   the keys whose stock action Lumen has under a label Lumen knows (`vendors/jmgo/keylayout_map.tsv`): the power key of a
   remote `JMGO_STATUS` is STB_POWER, which opens Lumen's power menu as the stock opens its own, the power key of the
-  projector `JMGO_POWER` stays Android's POWER (sleep), and the quick menu key `FAST_MENU` is SETTINGS (the quick menu of
-  Lumen on a short press, Android's settings when held, as the stock). Dropped: the focus keys `FOUCS_POSITIVE` /
-  `FOUCS_REVERSE` (no manual focus yet, below), `CUSTOM_KEY`, `MIC_KEY`, `LUNA_SLEEP`, `NEW_LUNA`, `ONEKEY_THREED`,
+  projector `JMGO_POWER` stays Android's POWER (sleep), the quick menu key `FAST_MENU` is SETTINGS (the quick menu of
+  Lumen on a short press, Android's settings when held, as the stock), and the microphone key `MIC_KEY` is SEARCH, which every
+  Lumen remote has for the voice. Dropped: the focus keys `FOUCS_POSITIVE` /
+  `FOUCS_REVERSE` (no manual focus yet, below), `CUSTOM_KEY`, `LUNA_SLEEP`, `NEW_LUNA`, `ONEKEY_THREED`,
   `PTZ`, `HOT_KEY_*` (JMGO's own apps).
+- The microphone of the remote: the vendor has an audio module for it, `jmgo` in its `audio_policy_configuration.xml`
+  (`audio.jmgo.default.so`), with one input, `ble_audio`, the back microphone at 16 kHz. It reads the reports of the remote from
+  hidraw and tells the remote to start and to stop. In the stock hippo (`RemoteControlService`) says to Android that this input
+  is there while a remote is connected, with the maker of the remote in the address (`vendor=cy`), and its assistant records with
+  the source for speech. Lumen does the same (`JmgoRemoteMic` of `vendors/jmgo/hal/jmgo-hidl`) and tells Android to prefer this
+  input for speech. The four microphones of the projector itself are an ALSA card that the stock reads past Android; Lumen
+  does not listen to them. Untried on a unit.
 - The picture settings are no calls of that HAL. hippo keeps them in the TV service of the chip,
   `vendor.mediatek.api.mtktvapi` `IMtkTvApi/default` (AIDL, version 1, vendor service as the system user, in the public
   libraries of the vendor), by a name and a number for each: `libtv_setting_api_impl.so` sends them through
@@ -101,9 +109,9 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until a unit shows what the fan does
   without hippo. This is why Lumen never makes the light brighter than it was at the start.
 - The one projector app on this model: `vendors/jmgo/lines/n5s/app/LumenProjector.layers` (what the app of every maker has,
-  `apps/LumenProjector` with nine of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
+  `apps/LumenProjector` with ten of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
   `LumenProjector.manifest.diff` beside it: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
-  the sleep timer, the screensaver, the pairing of the remote and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
+  the sleep timer, the screensaver, the pairing of the remote, the voice and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
   a wake lock, on 1000 ms after screen on; no real wake check, Lumen has no JMGO step that sends Android back to sleep).
   The image carries it in `/system/priv-app/LumenProjector` (`apps` in `n5s.toml`).
 

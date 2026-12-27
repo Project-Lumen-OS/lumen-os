@@ -20,17 +20,20 @@ import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.power.PowerKey;
 import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.remote.JmgoRemoteHost;
+import org.lumen.projector.remote.JmgoRemoteMic;
 import org.lumen.projector.sys.AndroidBoot;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.projector.voice.AssistantHost;
 import org.lumen.remote.RemotePairing;
 import org.lumen.sensors.SensorPanel;
+import org.lumen.voice.Assistant;
 
 import java.util.Arrays;
 import java.util.List;
 
 /**
  * The parts of the projector app on the JMGO HIDL family: the shared ones that this stock has too (the overlay windows, the menu, the power
- * key with its menu and the sleep timer, the power-on sound, the screensaver, the pairing of the remote, Lumen Core, what Android needs after a boot) and JMGO's own, the DLP light
+ * key with its menu and the sleep timer, the power-on sound, the screensaver, the pairing of the remote, the voice, Lumen Core, what Android needs after a boot) and JMGO's own, the DLP light
  * of the stock's sleep and wake ({@link DlpLight}). A part that JMGO's stock has and Lumen does not drive yet is not here.
  */
 final class JmgoModules implements ProjectorModules {
@@ -51,6 +54,8 @@ final class JmgoModules implements ProjectorModules {
                 // after the power actions: what follows a screensaver is their sleep
                 ModuleStep.of("Screensaver", () -> Screensaver.install(app, JmgoDreamLight.of(app))),
                 ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new JmgoRemoteHost())),
+                ModuleStep.of("JmgoRemoteMic", () -> JmgoRemoteMic.install(app)),
+                ModuleStep.of("Assistant", () -> Assistant.install(app, new AssistantHost(false))),
                 ModuleStep.of("SensorPanel", () -> SensorPanel.install(app, new JmgoSensorReader(JmgoHeat.of(app, new SharkHidl()), DlpLight.get(app).thread(), r -> Ui.main().post(r)))),
                 CommonSteps.lumenCore(app));
     }

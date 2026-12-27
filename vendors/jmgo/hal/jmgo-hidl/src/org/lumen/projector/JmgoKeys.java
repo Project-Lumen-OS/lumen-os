@@ -6,10 +6,10 @@ import android.view.KeyEvent;
 
 import org.lumen.menu.LampOff;
 import org.lumen.projector.dream.DreamSettings;
-import org.lumen.projector.home.HomeSearch;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.power.JmgoLampOff;
 import org.lumen.projector.power.PowerKey;
+import org.lumen.voice.MicKey;
 
 /**
  * The keys of JMGO's remotes. The power key of a remote opens the power menu, as in the stock, and the one on the projector stays Android's
@@ -25,12 +25,13 @@ final class JmgoKeys implements KeyActions {
         return true;
     }
 
-    /** No voice assistant (the way of this remote's microphone is not known): Lumen Home's search, which listens while the key is held where it can. */
-    @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep) {
-        if (ev.getRepeatCount() > 0) return;
-        if (ev.getAction() == KeyEvent.ACTION_DOWN) HomeSearch.open(c, !beganAsleep, "mic down");
-        else HomeSearch.micUp(c);
-    }
+    /** The key of the stock's own assistant (MIC_KEY). What the remote hears comes over {@link org.lumen.projector.remote.JmgoRemoteMic}. */
+    @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep) { MicKey.key(c, ev, beganAsleep); }
+
+    /** Asked for by voice: the stock has both in closed libraries, and nobody is told that it is done. */
+    @Override public void autofocus(Context c) { Ui.toast(c, R.string.toast_failed); }
+
+    @Override public void keystone(Context c) { Ui.toast(c, R.string.toast_failed); }
 
     @Override public boolean screensaver(Context c) { return DreamSettings.isEnabled(c); }
 

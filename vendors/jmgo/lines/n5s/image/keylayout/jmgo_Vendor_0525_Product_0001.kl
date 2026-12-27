@@ -1,6 +1,6 @@
 # Vendor_0525_Product_0001.kl of the stock JMGO vendor (kt key-layouts): the lines whose key label the Lumen
-# system knows; dropped: CUSTOM_KEY FOUCS_POSITIVE FOUCS_REVERSE HOT_KEY_0 HOT_KEY_1 HOT_KEY_2 HOT_KEY_3 HOT_KEY_4 LUNA_SLEEP MIC_KEY NEW_LUNA PTZ
-# JMGO keys under the Lumen label of their stock action (vendors/jmgo/keylayout_map.tsv): FAST_MENU=SETTINGS JMGO_STATUS=STB_POWER WAKE
+# system knows; dropped: CUSTOM_KEY FOUCS_POSITIVE FOUCS_REVERSE HOT_KEY_0 HOT_KEY_1 HOT_KEY_2 HOT_KEY_3 HOT_KEY_4 LUNA_SLEEP NEW_LUNA PTZ
+# JMGO keys under the Lumen label of their stock action (vendors/jmgo/keylayout_map.tsv): FAST_MENU=SETTINGS JMGO_STATUS=STB_POWER WAKE MIC_KEY=SEARCH
 # Copyright (C) 2010 The Android Open Source Project
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -79,6 +79,7 @@ key 59    F1
 key 60    F2
 key 61    F3
 key 62    F4
+key 63    SEARCH
 key 64    F6
 key 65    F7
 key 66    F8
@@ -182,6 +183,7 @@ key 163   MEDIA_NEXT
 key 164   MEDIA_PLAY_PAUSE
 key 165   MEDIA_PREVIOUS
 key 166   MEDIA_STOP
+key 167   SEARCH
 key 168   MEDIA_REWIND
 key 169   CALL
 # key 170 "KEY_ISO"
@@ -241,6 +243,7 @@ key 217   ASSIST
 key 224   BRIGHTNESS_DOWN
 key 225   BRIGHTNESS_UP
 key 226   HEADSETHOOK
+key 255   SEARCH
 key 259   SETTINGS
 key 260   BUTTON_5
 key 261   BUTTON_6
