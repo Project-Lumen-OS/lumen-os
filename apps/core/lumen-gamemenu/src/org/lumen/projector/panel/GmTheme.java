@@ -102,12 +102,12 @@ final class GmTheme {
     /** Glow behind the picture (computers: a soft neutral glow). */
     static int glow(String theme) {
         switch (theme) {
-            case PS: return 0xFF4C7DFF;
-            case XBOX: return 0xFF3FBF5B;
-            case SWITCH: return 0xFFFF5A51;
-            case APPLE: return 0xFFB9C3D6;
-            case WINDOWS: return 0xFF2D8CFF;
-            default: return 0xFF3B78E7;
+            case PS: return 0xFF4C7DFF;        // theme: the colour of a maker
+            case XBOX: return 0xFF3FBF5B;        // theme: the colour of a maker
+            case SWITCH: return 0xFFFF5A51;        // theme: the colour of a maker
+            case APPLE: return 0xFFB9C3D6;        // theme: the colour of a maker
+            case WINDOWS: return 0xFF2D8CFF;        // theme: the colour of a maker
+            default: return 0xFF3B78E7;        // theme: any other device, beside those of the makers
         }
     }
 
