@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -133,7 +132,11 @@ public final class LightGovernor implements CoreCalls.Capability {
         return switch (verb) {
             case "info" -> new HashMap<>(limits());
             case "user" -> Map.of(CoreProtocol.KEY_USER, user(true));
-            case "dim" -> dim(client, CorePort.i(args, CoreProtocol.KEY_PERMILLE, Integer.MIN_VALUE));
+            case "dim" -> {
+                Object level = args == null ? null : args.get(CoreProtocol.KEY_PERMILLE);
+                if (!(level instanceof Integer || level instanceof Long)) throw new IllegalArgumentException("no permille");
+                yield dim(client, ((Number) level).longValue());
+            }
             case "back" -> {
                 back(client);
                 yield Map.of();
@@ -201,15 +204,14 @@ public final class LightGovernor implements CoreCalls.Capability {
         return user;
     }
 
-    private synchronized Map<String, Object> dim(Object client, int ask) throws Exception {
-        if (ask == Integer.MIN_VALUE) throw new IllegalArgumentException("no permille");
+    private synchronized Map<String, Object> dim(Object client, long ask) throws Exception {
         if (other(offHolder, client) || other(dimHolder, client)) return Map.of(CoreProtocol.KEY_BUSY, true);
         long now = clock.now();
         dimCall = now;
         if (asleep()) return Map.of(CoreProtocol.KEY_LIMITED, true);
         int u = user(false);
         int ceiling = u < 0 ? lim.full : u;
-        int want = Math.max(lim.floor, Math.min(ceiling, ask));
+        int want = (int) Math.max(lim.floor, Math.min(ceiling, ask));
         Map<String, Object> r = new HashMap<>();
         if (want != ask) r.put(CoreProtocol.KEY_CLAMPED, true);
         if (asleep() || dimAt >= 0 && now - dimAt < lim.writeMs) {              // asleep since the read of the user's light

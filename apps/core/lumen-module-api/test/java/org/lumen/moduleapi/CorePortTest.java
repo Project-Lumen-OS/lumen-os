@@ -37,6 +37,7 @@ public final class CorePortTest {
     public void numbers() {
         assertThat(CorePort.i(answer(7), "k", -1)).isEqualTo(7);
         assertThat(CorePort.i(answer(7L), "k", -1)).isEqualTo(7);
+        assertThat(CorePort.i(answer(Long.MAX_VALUE), "k", -1)).isEqualTo(Integer.MAX_VALUE);
         assertThat(CorePort.i(answer("7"), "k", -1)).isEqualTo(-1);
         assertThat(CorePort.i(answer(7), "other", -1)).isEqualTo(-1);
         assertThat(CorePort.i(null, "k", -1)).isEqualTo(-1);

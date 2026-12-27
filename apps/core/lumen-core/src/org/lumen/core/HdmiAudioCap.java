@@ -115,7 +115,8 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         final UnaryOperator<Layers> stock;
         /** How the log begins when it goes. */
         final String back;
-        Object holder;
+        /** Who holds it, and whose pcm or set runs now; null: nobody. */
+        Object holder, asking;
 
         Lease(String back, UnaryOperator<Layers> stock) {
             this.back = back;
@@ -123,6 +124,9 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         }
 
         boolean other(Object client) { return holder != null && !CoreCalls.sameApp(holder, client); }
+
+        /** {@code client} has it, or will when its call is through. */
+        boolean of(Object client) { return client != null && (client.equals(holder) || client.equals(asking)); }
     }
 
     /** What lies over the vendor files and belongs to nobody. UNKNOWN: the bridge has not said yet whether an earlier run of the app left copies. */
@@ -141,8 +145,6 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     private Set<Integer> dvPorts;
     /** binds and unbinds running or waiting for {@link #io}: a pcm or set meanwhile is busy */
     private int steps;
-    /** the client whose pcm or set runs now, null when none */
-    private Object asking;
     /** per input the copies bound for it now (their names and contents); absent = its stock files */
     private Map<Integer, String> want = Map.of();
     /** per input what it read last as far as Core knows; absent = its stock files */
@@ -170,8 +172,9 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         return switch (verb) {
             case VERB_INFO -> info(client);
             case VERB_PCM -> {
-                int channels = CorePort.i(args, CoreProtocol.KEY_CHANNELS, -1);
-                String why = channels == 6 || channels == 8 ? take(pcm, client, l -> l.withChannels(channels), "pcm " + channels) : CHANNELS;
+                Object n = args == null ? null : args.get(CoreProtocol.KEY_CHANNELS);
+                String why = n instanceof Integer channels && (channels == 6 || channels == 8)
+                        ? take(pcm, client, l -> l.withChannels(channels), "pcm " + channels) : CHANNELS;
                 yield why == null ? info(client) : CoreCalls.refused(why);
             }
             case VERB_BACK -> {
@@ -195,7 +198,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     /** The kill switch: returns at once; the holder's copies go on the worker (after a bind of it that still runs). */
     private void gone(Lease lease, Object client) {
         synchronized (this) {
-            if (client == null || !client.equals(lease.holder) && !client.equals(asking)) return;
+            if (!lease.of(client)) return;
         }
         worker.post(() -> release(lease, "client gone", client), 0);
     }
@@ -280,7 +283,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         synchronized (this) {
             if (lease.other(client) || steps > 0) return BUSY;
             steps++;
-            asking = client;
+            lease.asking = client;
         }
         return onBridge(() -> {
             if (lease == pcm && !unit.earcLinked()) return NO_EARC;
@@ -304,7 +307,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     /** The layer goes (of {@code client} only, or of anyone when null): waits for a bind that runs. */
     private void release(Lease lease, String why, Object client) {
         synchronized (this) {
-            if (client != null && !client.equals(lease.holder) && !client.equals(asking)) return;   // nothing of its
+            if (client != null && !lease.of(client)) return;      // nothing of its
             steps++;
         }
         onBridge(() -> {
@@ -331,7 +334,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         } finally {
             synchronized (this) {
                 steps--;
-                asking = null;
+                pcm.asking = dv.asking = null;
             }
         }
     }
