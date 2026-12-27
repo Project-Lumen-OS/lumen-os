@@ -96,7 +96,12 @@ final class ViaRecovery implements InstallWay {
                 Log.i(Ota.TAG, "install not started: stop " + h.stopRequested() + ", state " + st.state());
                 return;
             }
-            st.setPending(m.buildId, m.version, Ota.buildId(), Ota.currentVersion());
+            if (!st.setPending(m.buildId, m.version, Ota.buildId(), Ota.currentVersion())) {
+                Log.w(Ota.TAG, "install not started: the disk does not keep what it is for");
+                st.clearPending();
+                st.setError("err_install_unknown", "");
+                return;
+            }
             st.setProgress(1f);
             st.setState(UpdateState.READY);
         }

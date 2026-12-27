@@ -39,6 +39,7 @@ import org.junit.runner.RunWith;
 import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.testkit.PrefsDisk;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -409,8 +410,22 @@ public final class AirPlayServiceTest {
         AppProcess.settle();
         assertThat(Native.phone.isTrustedClient("key")).isTrue();
         assertThat(Prefs.trusted(Prefs.get(app))).containsExactly("key");
-        AirPlayService.forgetTrusted(app);
+        assertThat(AirPlayService.forgetTrusted(app)).isTrue();
         assertThat(Native.phone.isTrustedClient("key")).isFalse();
+        PrefsDisk.powerCut();
+        assertThat(Prefs.trusted(Prefs.get(app))).isEmpty();
+    }
+
+    /** The disk keeps the phones: they are not said to be forgotten. */
+    @Test public void phonesThatStayOnTheDiskAreNotForgotten() throws Exception {
+        assertThat(Prefs.get(app).edit().putStringSet(Prefs.TRUSTED, java.util.Set.of("key")).commit()).isTrue();
+        start();
+        PrefsDisk disk = new PrefsDisk(app).refuses();
+        assertThat(AirPlayService.forgetTrusted(app)).isFalse();
+        disk.accepts();
+        PrefsDisk.powerCut();
+        assertThat(Prefs.trusted(Prefs.get(app))).containsExactly("key");
+        assertThat(AirPlayService.forgetTrusted(app)).isTrue();
     }
 
     // ------------------------------------------------------------------ the screen

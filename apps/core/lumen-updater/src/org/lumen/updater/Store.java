@@ -267,15 +267,18 @@ public final class Store implements Newest.Offers {
     public void setFirmwareConsent(boolean b) { p.edit().putBoolean("consent_fw", b).apply(); }
 
     // ---- what we expect after the restart
-    /** On the disk before the installer gets the package: without it nobody could say after the restart how the update went. */
-    public void setPending(String targetBuildId, String targetVersion, String fromBuildId, String fromVersion) {
+    /**
+     * On the disk before the installer gets the package: without it nobody could say after the restart how the update went. False: the disk did not
+     * take it, and no install begins.
+     */
+    public boolean setPending(String targetBuildId, String targetVersion, String fromBuildId, String fromVersion) {
         String method = fromUsb() ? "usb" : "ota";
         try {
             if (!fromUsb()) method = "ota_" + UpdateManifest.Pkg.parse(packageJson()).type;
         } catch (JSONException ignored) {
             // "ota" says enough
         }
-        p.edit().putString("stats_method", method).putString("stats_method_build", targetBuildId)
+        return p.edit().putString("stats_method", method).putString("stats_method_build", targetBuildId)
                 .putString("pend_target", targetBuildId).putString("pend_version", targetVersion)
                 .putString("pend_from", fromBuildId).putString("pend_from_version", fromVersion).commit();
     }

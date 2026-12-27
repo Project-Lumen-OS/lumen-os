@@ -514,17 +514,19 @@ final class Engine implements PassportView.Extras {
         }
     }
 
-    /** {@code data} in {@code f}, whole or not at all, also after a power cut. */
+    /** {@code data} in {@code f}, whole or not at all, also after a power cut. An exception: {@code f} is not what it was asked to be. */
     static void write(File f, byte[] data) throws IOException {
         AtomicFile to = new AtomicFile(f);
         FileOutputStream out = to.startWrite();
         try {
             out.write(data);
+            out.getFD().sync();
         } catch (IOException e) {
             to.failWrite(out);
             throw e;
         }
-        to.finishWrite(out);
+        to.finishWrite(out);                                    // says nothing of a rename that failed
+        if (!java.util.Arrays.equals(data, Files.readAllBytes(f.toPath()))) throw new IOException("not kept: " + f);
     }
 
     /** The permissions an APK requests (its uses-permission rows), null when Android could not read it. */

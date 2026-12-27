@@ -264,8 +264,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         flag(R.string.set_music_screen, Prefs.MUSIC_SCREEN, Prefs.DEF_MUSIC_SCREEN);
         if (pm != NativeBridge.PIN_OFF || !Prefs.trusted(prefs).isEmpty()) {   // trusted devices exist only with a code
             views.row(rows, getString(R.string.set_forget), getString(R.string.trusted_count, Prefs.trusted(prefs).size()), 0, v -> {
-                AirPlayService.forgetTrusted(this);
-                TvFocus.toast(this, R.string.forget_done, false);
+                TvFocus.toast(this, AirPlayService.forgetTrusted(this) ? R.string.forget_done : R.string.forget_failed, false);
                 refresh();
             });
         }
@@ -321,7 +320,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         if (n.isEmpty()) return;
         SharedPreferences.Editor e = prefs.edit();
         try {
-            Settings.Global.putString(getContentResolver(), Settings.Global.DEVICE_NAME, n);
+            if (!Settings.Global.putString(getContentResolver(), Settings.Global.DEVICE_NAME, n)) throw new SecurityException("not taken");
             e.remove(Prefs.NAME);
             // one name everywhere: the Miracast receiver drops a name of its own and lists this one
             others.set("follow_name", (String) null);

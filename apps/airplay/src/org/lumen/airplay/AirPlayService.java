@@ -357,10 +357,12 @@ public final class AirPlayService extends Service {
         prefs.edit().putStringSet(Prefs.TRUSTED, new TreeSet<>(trusted)).apply();
     }
 
-    static void forgetTrusted(Context c) {
-        Prefs.get(c).edit().remove(Prefs.TRUSTED).apply();
+    /** False: the disk did not take it, and the phones are trusted again when the receiver starts anew. */
+    static boolean forgetTrusted(Context c) {
+        boolean gone = Prefs.get(c).edit().remove(Prefs.TRUSTED).commit();
         AirPlayService s = sInstance;
         if (s != null) s.trusted.clear();
+        return gone;
     }
 
     static void addListener(Listener l) {
