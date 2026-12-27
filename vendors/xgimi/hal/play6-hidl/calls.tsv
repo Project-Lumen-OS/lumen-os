@@ -46,6 +46,7 @@ IGmpf	GMPF_GO_TO_BOOT_COMPLETED	goToBootCompleted	int	readBool	client	-	-
 IGmpf	GMPF_IS_ADAPTER_POWERED	isAdapterPowered	-	readBool	client	-	-
 IGmpf	GMPF_IS_BATTERY_CHARGED_FULL	isBatteryChargedFull	-	readBool	client	-	-
 IGmpf	GMPF_GET_BATTERY_LEVEL	getBatteryLevel	-	readUint8	client	-	-
+IGmpf	GMPF_GO_TO_SLEEP	goToSleep	int, int	-	0..1,0..1	-	services.jar PowerManagerService.shutdownOrRebootInternal -> (0, 0), (0, 1) before a power off and (1, 0), (1, 1) before a restart, read in v1.7.116 and v1.1.10 (power/GmpfHalt)
 IGmpf	GMPF_SET_POWER_LISTENER	setPowerListener	int, android::sp<IPowerCallback> const&	-	client	-	-
 IGmpf	GMPF_CONNECT_PROJECTOR_FOCUS_MANAGER	connectProjectorFocusManager	int, android::sp<IBase> const&	-	client	-	-
 IGmpf	GMPF_MANUAL_FOCUS	manualFocus	unsigned char	-	0|1|2|17	-	-

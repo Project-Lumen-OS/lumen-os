@@ -57,7 +57,6 @@ IGmpf	getBootReason	play6-v1.7.116 play6-v1.1.67	power state
 IGmpf	getTravelMode	play6-v1.7.116 play6-v1.1.67	power state
 IGmpf	setTravelMode	play6-v1.7.116 play6-v1.1.67	power state
 IGmpf	getStandbyStage	play6-v1.7.116 play6-v1.1.67	power state
-IGmpf	goToSleep	play6-v1.7.116 play6-v1.1.67	power state
 IGmpf	setPowerOnMode	play6-v1.7.116 play6-v1.1.67	power state
 IGmpf2	setEnergyConMode	play6-v1.7.116 play6-v1.1.67	power state
 IGmpf2	setAutoEcoMode	play6-v1.7.116 play6-v1.1.67	power state

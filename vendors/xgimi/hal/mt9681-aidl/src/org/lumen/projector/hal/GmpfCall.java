@@ -149,7 +149,7 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_SCREEN_ON_OFF_WITH_ACTION(GmpfIface.DISPLAY, 168, "setScreenOnOffWithAction", "0,1;0..1,4", null),
     SET_SCREEN_ON_OFF(GmpfIface.DISPLAY, 27, "setScreenOnOff", "0..1", null),
     GET_SCREEN_ON_OFF(GmpfIface.DISPLAY, 28, "getScreenOnOff", "-", null),
-    GO_TO_SLEEP(GmpfIface.POWER, 6, "goToSleep", "0,0;4,2", null),
+    GO_TO_SLEEP(GmpfIface.POWER, 6, "goToSleep", "0..1,0..1;4,2", null),
     WAKE_UP(GmpfIface.POWER, 12, "wakeUp", "2", null),
     GET_BOOT_MODE(GmpfIface.SYSTEM, 48, "getBootMode", "-", null),
     GET_PJLINK_ENABLE(GmpfIface.SYSTEM, 225, "getPJlinkEnable", "-", null),
