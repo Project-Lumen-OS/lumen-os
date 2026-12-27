@@ -4,6 +4,7 @@ package org.lumen.dsuinstall;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Locale;
 
@@ -247,7 +248,7 @@ public final class RootMain {
     private static void write(File f, String s) {
         File t = new File(f.getPath() + ".part");
         try {
-            Files.writeString(t.toPath(), s);
+            Files.write(t.toPath(), s.getBytes(StandardCharsets.UTF_8));
         } catch (IOException ignored) {
             t.delete();
             return;

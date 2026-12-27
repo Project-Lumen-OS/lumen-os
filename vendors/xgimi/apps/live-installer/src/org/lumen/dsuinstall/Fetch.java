@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -84,7 +85,7 @@ public final class Fetch {
         File d = folder(filesDir), f = new File(d, z.name), m = new File(d, z.name + ".sha256");
         if (!f.isFile() || f.length() != z.size || !m.isFile()) return false;
         try {
-            return Files.readString(m.toPath()).trim().equals(z.sha256);
+            return new String(Files.readAllBytes(m.toPath()), StandardCharsets.UTF_8).trim().equals(z.sha256);
         } catch (IOException e) {
             return false;
         }
@@ -171,7 +172,7 @@ public final class Fetch {
         if (f.length() != z.size) return NET + ": the download ended early";
         try {
             if (!Bin.sha256Of(f).equals(z.sha256)) { ParallelDownload.discard(f); return BAD; }
-            Files.writeString(mark.toPath(), z.sha256 + "\n");
+            Files.write(mark.toPath(), (z.sha256 + "\n").getBytes(StandardCharsets.UTF_8));
             f.setReadable(true, false);
             return null;
         } catch (IOException e) {
