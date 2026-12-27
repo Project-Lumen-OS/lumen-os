@@ -18,6 +18,8 @@ import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.RefusalReason;
 import org.lumen.projector.picture.ContrastHold;
 
+import java.util.concurrent.Callable;
+
 /**
  * 3D of the Z9X and the RS 20 line for {@link StereoRun}, the stock "3D设置" of XGIMI's settings (com.android.newsettings,
  * Picture page, image_3d_info_state; PictureRepository.setImage3D): Off = IGmpf 190 enable3D(1), side by side = 190(2), top
@@ -53,34 +55,29 @@ public final class HidlStereo implements StereoRun.Unit {
      */
     private static RefusalReason refusal(GmpfClient g, Gmpf2Client g2, boolean givesWay) {
         PanelRules.In in = new PanelRules.In();
-        try {
+        in.ultra120 = read("157", () -> {
             OutputTimingInfo t = g.getOutputTimingInfo();
-            in.ultra120 = t == null ? null : t.isUltra120();
-        } catch (Throwable t) { Log.d(TAG, "157: " + t); }
-        if (!givesWay) try { in.nativeFps283 = g2.getNativeFrameRate(); } catch (Throwable t) { Log.d(TAG, "IGmpf2 283: " + t); }
-        try {
+            return t == null ? null : t.isUltra120();
+        });
+        if (!givesWay) in.nativeFps283 = read("IGmpf2 283", g2::getNativeFrameRate);
+        in.opt647 = read("647", () -> {
             GameModeOption o = g.getGameModeOption();
-            in.opt647 = o == null ? null : o.wire;
-        } catch (Throwable t) { Log.d(TAG, "647: " + t); }
-        int src = -1;
-        try { src = g.getCurrentInputSource(); } catch (Throwable t) { Log.d(TAG, "696: " + t); }
-        in.hdmi = src == GmpfClient.SOURCE_HDMI1 || src == GmpfClient.SOURCE_HDMI2;
-        if (in.opt647 != null) {
-            try {
-                GameState game = GameState.of(g2.getGameModeProp(), in.opt647);
-                if (game != null) in.game55 = game.running;
-            } catch (Throwable t) { Log.d(TAG, "IGmpf2 55: " + t); }
-        }
-        try { in.pic666 = g.getPictureModeRaw(); } catch (Throwable t) { Log.d(TAG, "666: " + t); }
-        try { in.lumens175 = g.getLumensModeRaw(); } catch (Throwable t) { Log.d(TAG, "175: " + t); }
-        try { in.videoPlaying = g.isVideoPlaying(); } catch (Throwable t) { Log.d(TAG, "180: " + t); }
-        try { in.hdr620 = g.getHdrType(); } catch (Throwable t) { Log.d(TAG, "620: " + t); }
-        if (in.hdmi) {
-            try {
-                HdmiSignal sig = g.getHdmiInfo();
-                if (sig != null && sig.plausible()) in.hdmiFpsCenti = sig.frameRateCenti;
-            } catch (Throwable t) { Log.d(TAG, "662: " + t); }
-        }
+            return o == null ? null : o.wire;
+        });
+        Integer source = read("696", g::getCurrentInputSource);
+        in.hdmi = source != null && (source == GmpfClient.SOURCE_HDMI1 || source == GmpfClient.SOURCE_HDMI2);
+        if (in.opt647 != null) in.game55 = read("IGmpf2 55", () -> {
+            GameState game = GameState.of(g2.getGameModeProp(), in.opt647);
+            return game == null ? null : game.running;
+        });
+        in.pic666 = read("666", g::getPictureModeRaw);
+        in.lumens175 = read("175", g::getLumensModeRaw);
+        in.videoPlaying = read("180", g::isVideoPlaying);
+        in.hdr620 = read("620", g::getHdrType);
+        if (in.hdmi) in.hdmiFpsCenti = read("662", () -> {
+            HdmiSignal s = g.getHdmiInfo();
+            return s != null && s.plausible() ? s.frameRateCenti : null;
+        });
         RefusalReason w = PanelRules.threeDOn(in);
         if (w == RefusalReason.NONE) {
             if (in.videoPlaying == null || in.hdr620 == null || in.pic666 == null) throw new IllegalStateException("180, 620 or 666 not read");
@@ -90,6 +87,16 @@ public final class HidlStereo implements StereoRun.Unit {
                 + in.opt647 + " 55=" + in.game55 + " 666=" + in.pic666 + " 175=" + in.lumens175 + " 180="
                 + in.videoPlaying + " 620=" + in.hdr620 + " 662=" + in.hdmiFpsCenti);
         return w;
+    }
+
+    /** Null when it cannot be read. */
+    private static <T> T read(String call, Callable<T> get) {
+        try {
+            return get.call();
+        } catch (Throwable t) {
+            Log.d(TAG, call + ": " + t);
+            return null;
+        }
     }
 
     @Override public boolean send(ThreeDMode m) throws Exception {

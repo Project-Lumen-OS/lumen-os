@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.power;
 
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
@@ -14,7 +15,7 @@ import java.util.function.BooleanSupplier;
  * 147 / 148), shared by {@link PowerPolicy} (Android screen off / on, the "foreign" sleeps) and
  * {@link StandbyController} (our lamp-only standby, the display stays on).
  *
- * <b>Generations.</b> Every {@link #lampOff} / {@link #lampOn} call starts a new generation; queued
+ * <b>Requests.</b> Every {@link #lampOff} / {@link #lampOn} call is a new {@link Request}; queued
  * work of an older one is dropped. Work also stops when its {@link Guard} says the request is no
  * longer wanted (PowerPolicy: the screen is on again; StandbyController: standby ended).
  *
@@ -47,7 +48,7 @@ import java.util.function.BooleanSupplier;
 final class LampControl {
     private static final String TAG = "LumenLamp";
 
-    /** Is the request still wanted (besides being the newest generation)? Any thread. */
+    /** Is the request still wanted (besides being the newest one)? Any thread. */
     interface Guard { boolean ok(); }
 
     /** Lamp-off outcome. ok=false only after {@link #OFF_GIVE_UP_MS}. Any thread. */
@@ -70,19 +71,33 @@ final class LampControl {
     private static final int STR_POLL_DEFAULT = 3, STR_POLL_MAX = 7;
     private static final int LAMP_ON_TRIES = 10;
 
-    private static final int WANT_NONE = 0, WANT_OFF = 1, WANT_ON = 2;
+    /** What the light should do, and whether it has. Only the newest one counts. */
+    static final class Request {
+        private final boolean on;
+        private final String owner;
+        private final Guard guard;
+        /** Who hears of a lamp-off. */
+        private final Result result;
+        private final long since = SystemClock.uptimeMillis();
+        /** Confirmed: 196 reads what was asked for, or 195 was sent. */
+        private volatile boolean done;
+
+        private Request(boolean on, String owner, Guard guard, Result result) {
+            this.on = on;
+            this.owner = owner;
+            this.guard = guard;
+            this.result = result;
+        }
+
+        private void tell(boolean ok, String detail) {
+            if (result == null) return;
+            try { result.done(ok, detail); } catch (Throwable t) { Log.w(TAG, "off result: " + t); }
+        }
+    }
 
     private static SafeHandler sWorker;
-    private static volatile int sGen;
-    private static volatile int sWant = WANT_NONE;
-    private static volatile String sOwner = "-";
-    private static volatile Guard sGuard;
-    private static volatile Result sOffResult;
-    private static volatile long sOffStart;
-    /** WANT_OFF not yet confirmed (196 false or 195(false) done). */
-    private static volatile boolean sOffPending;
-    /** WANT_ON not yet confirmed (196 true or 195(true) sent). */
-    private static volatile boolean sOnPending;
+    /** Null before the first one. */
+    private static volatile Request sNow;
     /** True after our own 195(false) (lumen-hal only). For logging. */
     private static boolean sLampOffByUs;
 
@@ -101,54 +116,43 @@ final class LampControl {
 
     // ================================================================== API
 
-    /** Starts a lamp-off request. Returns its generation. Any thread. */
-    static synchronized int lampOff(String owner, Guard guard, Result result) {
-        final int gen = ++sGen;
-        sWant = WANT_OFF;
-        sOwner = owner;
-        sGuard = guard;
-        sOffResult = result;
-        sOffStart = android.os.SystemClock.uptimeMillis();
-        sOffPending = true;
-        sOnPending = false;
-        Log.i(TAG, "lamp off requested by " + owner + " gen=" + gen);
-        worker().post(() -> offStep(gen, 1));
-        return gen;
+    /** Any thread. */
+    static synchronized Request lampOff(String owner, Guard guard, Result result) {
+        final Request r = new Request(false, owner, guard, result);
+        sNow = r;
+        Log.i(TAG, "lamp off requested by " + owner);
+        worker().post(() -> offStep(r, 1));
+        return r;
     }
 
     /**
      * Starts a lamp-on request. {@code noStr} is evaluated on the lamp thread (it may read sysfs):
      * true = 147/148/195(true) path after {@code delayMs}, false = the STR poll path. Any thread.
      */
-    static synchronized int lampOn(String owner, BooleanSupplier noStr, long delayMs, Guard guard) {
-        final int gen = ++sGen;
-        sWant = WANT_ON;
-        sOwner = owner;
-        sGuard = guard;
-        sOffResult = null;
-        sOffPending = false;
-        sOnPending = true;
-        Log.i(TAG, "lamp on requested by " + owner + " gen=" + gen);
+    static synchronized void lampOn(String owner, BooleanSupplier noStr, long delayMs, Guard guard) {
+        final Request r = new Request(true, owner, guard, null);
+        sNow = r;
+        Log.i(TAG, "lamp on requested by " + owner);
         worker().post(() -> {
-            if (!stillWanted(gen, WANT_ON)) return;
+            if (!stillWanted(r)) return;
             boolean ns = true;
             try { ns = noStr.getAsBoolean(); } catch (Throwable t) { Log.w(TAG, "noStr: " + t); }
-            onStep(gen, ns, 1, 1, ns ? delayMs : STR_POLL_MS);
+            onStep(r, ns, 1, 1, ns ? delayMs : STR_POLL_MS);
         });
-        return gen;
     }
 
     static boolean isOffPending() {
-        return sWant == WANT_OFF && sOffPending;
+        Request r = sNow;
+        return r != null && !r.on && !r.done;
     }
 
     /**
-     * While the lamp should be off (gen still current): 196 true -> 195(false). {@code cb} (may be
+     * While the lamp should be off ({@code off} is still the newest request): 196 true -> 195(false). {@code cb} (may be
      * null) gets the result on lumen-hal. Returns false when the check could not be queued.
      */
-    static boolean recheckOff(final int gen, final String why, final Recheck cb) {
+    static boolean recheckOff(final Request off, final String why, final Recheck cb) {
         return Hal.runDelayed((g, g2) -> {
-            if (!stillWanted(gen, WANT_OFF)) return;
+            if (!stillWanted(off)) return;
             boolean relit = false;
             try {
                 if (g.getScreenOn()) {                              // 196
@@ -166,24 +170,23 @@ final class LampControl {
         }, 0, null);
     }
 
-    private static boolean stillWanted(int gen, int want) {
-        if (gen != sGen || sWant != want) return false;
-        Guard g = sGuard;
+    private static boolean stillWanted(Request r) {
+        if (r == null || r != sNow) return false;
         try {
-            return g == null || g.ok();
+            return r.guard == null || r.guard.ok();
         } catch (Throwable t) {
             Log.w(TAG, "guard: " + t);
-            return want == WANT_OFF;                          // not known: the lamp may go off, never on
+            return !r.on;                          // not known: the lamp may go off, never on
         }
     }
 
     // ================================================================== lamp off
 
     /** lumen-lampctl (or a retry): queue one lamp-off attempt on the HAL thread. */
-    private static void offStep(final int gen, final int attempt) {
-        if (!stillWanted(gen, WANT_OFF)) return;
+    private static void offStep(final Request r, final int attempt) {
+        if (!stillWanted(r)) return;
         boolean queued = Hal.runDelayed((g, g2) -> {
-            if (!stillWanted(gen, WANT_OFF)) return;
+            if (!stillWanted(r)) return;
             try {
                 boolean stopped = Hal.stopMotorAndWait(MOTOR_STOP_WAIT_MS);
                 if (!stopped) {
@@ -191,7 +194,7 @@ final class LampControl {
                     stopped = Hal.stopMotorAndWait(MOTOR_STOP_WAIT_MS);
                 }
                 Log.i(TAG, "lamp off: motor stop confirmed=" + stopped);
-                if (!stillWanted(gen, WANT_OFF)) return;
+                if (!stillWanted(r)) return;
                 // give back a lamp level dimmed by the sleep timer / the screensaver while the lamp is
                 // still on, so the next wake has the user's brightness (176 is never sent after 195(false))
                 TimerLamp.restoreOnHalThread(g);
@@ -205,83 +208,77 @@ final class LampControl {
                     g.setScreenOn(false);                           // 195(false)
                     sLampOffByUs = true;
                     detail = "195(false)";
-                    Log.i(TAG, "lamp off: 195(false) (" + sOwner + ")");
+                    Log.i(TAG, "lamp off: 195(false) (" + r.owner + ")");
                 } else {
                     detail = "already off (196=false)";
-                    Log.i(TAG, "lamp already off (196=false), nothing sent (" + sOwner + ")");
+                    Log.i(TAG, "lamp already off (196=false), nothing sent (" + r.owner + ")");
                 }
-                offDone(gen, true, detail);
+                offDone(r, detail);
             } catch (Throwable e) {
-                offFailed(gen, attempt, "196/195(false) failed: " + e);
+                offFailed(r, attempt, "196/195(false) failed: " + e);
             }
-        }, 0, () -> offFailed(gen, attempt, "HAL not connected"));
-        if (!queued) offFailed(gen, attempt, "HAL not available");
+        }, 0, () -> offFailed(r, attempt, "HAL not connected"));
+        if (!queued) offFailed(r, attempt, "HAL not available");
     }
 
-    private static void offFailed(int gen, int attempt, String why) {
-        if (!stillWanted(gen, WANT_OFF)) return;
-        long spent = android.os.SystemClock.uptimeMillis() - sOffStart;
+    private static void offFailed(Request r, int attempt, String why) {
+        if (!stillWanted(r)) return;
+        long spent = SystemClock.uptimeMillis() - r.since;
         if (spent >= OFF_GIVE_UP_MS) {
             Log.w(TAG, "lamp off: " + why + "; still not off after " + spent / 1000 + " s ("
                     + attempt + " tries); request stays pending for a HAL reconnect");
-            Result r = sOffResult;
-            if (r != null) {
-                try { r.done(false, why); } catch (Throwable t) { Log.w(TAG, "off result: " + t); }
-            }
+            r.tell(false, why);
             return;
         }
         long next = attempt < FAST_OFF_TRIES ? RETRY_MS : SLOW_RETRY_MS;
         Log.w(TAG, "lamp off attempt " + attempt + ": " + why + "; retry in " + next + " ms");
-        worker().postDelayed(() -> offStep(gen, attempt + 1), next);
+        worker().postDelayed(() -> offStep(r, attempt + 1), next);
     }
 
-    private static void offDone(int gen, boolean ok, String detail) {
-        if (gen != sGen) return;
-        sOffPending = false;
-        Result r = sOffResult;
-        if (r != null) {
-            try { r.done(ok, detail); } catch (Throwable t) { Log.w(TAG, "off result: " + t); }
-        }
+    private static void offDone(Request r, String detail) {
+        if (r != sNow) return;
+        r.done = true;
+        r.tell(true, detail);
     }
 
     // ================================================================== lamp on
 
-    private static void onStep(final int gen, final boolean noStr, final int poll, final int tries, long delayMs) {
-        if (!stillWanted(gen, WANT_ON)) return;
+    private static void onStep(final Request r, final boolean noStr, final int poll, final int tries, long delayMs) {
+        if (!stillWanted(r)) return;
         boolean queued = Hal.runDelayed((g, g2) -> {
-            if (!stillWanted(gen, WANT_ON)) return;
+            if (!stillWanted(r)) return;
             try {
                 if (noStr) {
-                    lightOnNoStr(g, gen);
-                } else if (!pollAfterStr(g, gen, poll)) {
-                    onStep(gen, false, poll + 1, tries, STR_POLL_MS);   // next 196 poll
+                    lightOnNoStr(g, r);
+                } else if (!pollAfterStr(g, r, poll)) {
+                    onStep(r, false, poll + 1, tries, STR_POLL_MS);   // next 196 poll
                 }
             } catch (Throwable e) {
-                onFailed(gen, noStr, poll, tries, "error: " + e);
+                onFailed(r, noStr, poll, tries, "error: " + e);
             }
-        }, delayMs, () -> onFailed(gen, noStr, poll, tries, "HAL not connected"));
-        if (!queued) onFailed(gen, noStr, poll, tries, "HAL not available");
+        }, delayMs, () -> onFailed(r, noStr, poll, tries, "HAL not connected"));
+        if (!queued) onFailed(r, noStr, poll, tries, "HAL not available");
     }
 
-    private static void onFailed(int gen, boolean noStr, int poll, int tries, String why) {
-        if (!stillWanted(gen, WANT_ON)) return;
+    private static void onFailed(Request r, boolean noStr, int poll, int tries, String why) {
+        if (!stillWanted(r)) return;
         if (tries >= LAMP_ON_TRIES) {
             Log.w(TAG, "lamp on gave up after " + tries + " tries (" + why + "); a HAL reconnect will retry");
             return;
         }
         Log.w(TAG, "lamp on try " + tries + ": " + why + "; retry in " + RETRY_MS + " ms");
-        worker().postDelayed(() -> onStep(gen, noStr, poll, tries + 1, 0), RETRY_MS);
+        worker().postDelayed(() -> onStep(r, noStr, poll, tries + 1, 0), RETRY_MS);
     }
 
     /** No STR happened: give the light back promptly (147 -> 148(true) if needed, then 195(true)). */
-    private static void lightOnNoStr(GmpfClient g, int gen) throws Exception {
-        if (!stillWanted(gen, WANT_ON)) return;
+    private static void lightOnNoStr(GmpfClient g, Request r) throws Exception {
+        if (!stillWanted(r)) return;
         if (g.getScreenOn()) {                                   // 196
-            Log.i(TAG, "lamp on: already on (" + sOwner + ")");
-            onConfirmed(gen);
+            Log.i(TAG, "lamp on: already on (" + r.owner + ")");
+            onConfirmed(r);
             return;
         }
-        Log.i(TAG, "lamp on: lamp off (ours=" + sLampOffByUs + "), restoring (" + sOwner + ")");
+        Log.i(TAG, "lamp on: lamp off (ours=" + sLampOffByUs + "), restoring (" + r.owner + ")");
         boolean eyeOn;
         try {
             eyeOn = g.getEyeProtectionScreenOn();                // 147
@@ -296,21 +293,21 @@ final class LampControl {
                     + GmpfClient.NUI_READY_PROP + " != ready): 148 not sent");
         } else if (!eyeOn) {
             try {
-                boolean r = g.restoreEyeProtectionScreen();      // 148(true) only
-                Log.i(TAG, "eye protection had blanked the light: 148(true) -> " + r);
+                boolean yes = g.restoreEyeProtectionScreen();    // 148(true) only
+                Log.i(TAG, "eye protection had blanked the light: 148(true) -> " + yes);
             } catch (Exception e) {
                 Log.w(TAG, "148(true) failed: " + e);
             }
         }
-        if (!stillWanted(gen, WANT_ON)) return;
+        if (!stillWanted(r)) return;
         g.setScreenOn(true);                                     // 195(true)
-        Log.i(TAG, "lamp on: 195(true) (" + sOwner + ")");
-        onConfirmed(gen);
+        Log.i(TAG, "lamp on: 195(true) (" + r.owner + ")");
+        onConfirmed(r);
     }
 
     /** After a real STR resume: poll 196 1 s x7 like stock, then force 195(true). true = done. */
-    private static boolean pollAfterStr(GmpfClient g, int gen, int attempt) throws Exception {
-        if (!stillWanted(gen, WANT_ON)) return true;
+    private static boolean pollAfterStr(GmpfClient g, Request r, int attempt) throws Exception {
+        if (!stillWanted(r)) return true;
         boolean on;
         try {
             on = g.getScreenOn();                                // 196
@@ -320,14 +317,14 @@ final class LampControl {
         }
         if (on) {
             Log.i(TAG, "STR resume: lamp on after " + attempt + " poll(s), vendor restored it");
-            onConfirmed(gen);
+            onConfirmed(r);
             return true;
         }
         int tries = strPollTries();
         if (attempt < tries) return false;
         g.setScreenOn(true);                                     // 195(true); throws -> retried
         Log.i(TAG, "STR resume: lamp still off after " + tries + " poll(s), forced 195(true)");
-        onConfirmed(gen);
+        onConfirmed(r);
         return true;
     }
 
@@ -336,9 +333,9 @@ final class LampControl {
         return Math.max(1, Math.min(STR_POLL_MAX, n));
     }
 
-    private static void onConfirmed(int gen) {
+    private static void onConfirmed(Request r) {
         sLampOffByUs = false;
-        if (gen == sGen) sOnPending = false;
+        r.done = true;
         lit();
     }
 
@@ -356,26 +353,23 @@ final class LampControl {
 
     /**
      * lumen-hal (Hal.addConnectedListener): the HAL (re)connected.
-     *  - lamp-off still pending: run the lamp-off task again (same generation);
+     *  - lamp-off still pending: run the lamp-off task again (the same request);
      *  - lamp off already confirmed and still wanted: re-check (a restarted gmpf_main may light it);
      *  - lamp-on still pending: the STR-path sequence (poll 196 up to 7 times, then 195(true)).
      */
     private static void onHalConnected() {
-        final int gen = sGen;
-        if (sWant == WANT_OFF) {
-            if (!stillWanted(gen, WANT_OFF)) return;
-            if (sOffPending) {
-                Log.i(TAG, "HAL connected with a lamp-off pending (" + sOwner + "): running it again");
-                worker().post(() -> offStep(gen, 1));
-            } else {
-                Log.i(TAG, "HAL connected while the lamp should be off (" + sOwner + "): re-checking 196");
-                recheckOff(gen, "HAL reconnect", null);
-            }
-            return;
-        }
-        if (sWant == WANT_ON && sOnPending && stillWanted(gen, WANT_ON)) {
-            Log.i(TAG, "HAL connected with a lamp-on pending (" + sOwner + "): checking 196");
-            worker().post(() -> onStep(gen, false, 1, 1, 0));
+        final Request r = sNow;
+        if (!stillWanted(r)) return;
+        if (r.on) {
+            if (r.done) return;
+            Log.i(TAG, "HAL connected with a lamp-on pending (" + r.owner + "): checking 196");
+            worker().post(() -> onStep(r, false, 1, 1, 0));
+        } else if (r.done) {
+            Log.i(TAG, "HAL connected while the lamp should be off (" + r.owner + "): re-checking 196");
+            recheckOff(r, "HAL reconnect", null);
+        } else {
+            Log.i(TAG, "HAL connected with a lamp-off pending (" + r.owner + "): running it again");
+            worker().post(() -> offStep(r, 1));
         }
     }
 }
