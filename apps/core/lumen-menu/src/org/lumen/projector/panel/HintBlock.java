@@ -66,6 +66,8 @@ final class HintBlock extends View {
 
     CharSequence text() { return text; }
 
+    HintPicture kind() { return kind; }
+
     ProjectionSetup setup() { return setup; }
 
     /** PROJECTION: draws {@code s} with its caption, null hides the hint; the All settings copy follows. */

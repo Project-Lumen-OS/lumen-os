@@ -13,6 +13,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ResultKind;
+import org.lumen.menu.Section;
 import org.lumen.menu.Trait;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.Page;

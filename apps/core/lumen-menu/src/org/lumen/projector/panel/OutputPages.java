@@ -120,7 +120,7 @@ final class OutputPages {
         for (SoundOutputs.Row r : o.rows) {
             OutputSheet.Item it = item(r);
             items.add(it);
-            if (r.selected()) focus = it.key;
+            if (r.selected()) focus = it.key();
         }
         int sep = -1;
         if (host.formatShown(st)) {

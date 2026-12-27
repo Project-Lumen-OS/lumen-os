@@ -50,6 +50,7 @@ public final class PanelTheme {
     public static final int TEXT_FOCUSED_DIM = Color.BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM;
     public static final int ACCENT = Color.LUMEN_BLUE;
     public static final int TRACK = Color.WHITE_TRACK_PANEL_TRACK;
+    public static final int TRACK_FOCUSED = Color.BLACK_TRACK_PANEL_THEME;
     public static final int NOTIFY_BG = Color.STOCK_NOTIFY;
     public static final int NOTIFY_STROKE = Color.WHITE_HAIRLINE;
     public static final int NOTIFY_TITLE = Color.STOCK_TEXT_DIM;
