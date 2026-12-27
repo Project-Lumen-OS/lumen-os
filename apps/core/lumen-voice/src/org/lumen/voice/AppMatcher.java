@@ -104,10 +104,8 @@ public final class AppMatcher {
         String s = Commands.normalize(spoken).replaceAll("^(приложение|app|the app|игру|игра) ", "");
         if (s.isEmpty() || apps == null || apps.isEmpty()) return null;
         if (tvWords(s)) return tvApp(apps);
-        String[] pkgs = ALIASES.get(s);
-        if (pkgs != null) {
-            for (String p : pkgs) for (App a : apps) if (a.pkg.equals(p)) return a;
-        }
+        App known = firstOf(ALIASES.getOrDefault(s, new String[0]), apps);
+        if (known != null) return known;
         String ls = latin(s);
         App best = null;
         int bestScore = Integer.MAX_VALUE;
@@ -115,10 +113,7 @@ public final class AppMatcher {
             String la = latin(Commands.normalize(a.label));
             if (la.isEmpty()) continue;
             if (la.equals(ls)) return a;
-            int d;
-            if (la.startsWith(ls) || ls.startsWith(la)) d = Math.abs(la.length() - ls.length()) / 3;
-            else if (la.contains(ls) && ls.length() >= 4) d = 1 + (la.length() - ls.length()) / 4;
-            else d = distance(la, ls);
+            int d = far(la, ls);
             int allowed = Math.max(1, Math.min(la.length(), ls.length()) / 4);
             if (d <= allowed && d < bestScore) {
                 best = a;
@@ -126,6 +121,19 @@ public final class AppMatcher {
             }
         }
         return best;
+    }
+
+    /** How far the spoken name is from a label, both in Latin letters: a part of it costs less than other letters. */
+    private static int far(String label, String said) {
+        int longer = label.length() - said.length();
+        if (label.startsWith(said) || said.startsWith(label)) return Math.abs(longer) / 3;
+        return label.contains(said) && said.length() >= 4 ? 1 + longer / 4 : distance(label, said);
+    }
+
+    /** The first package of {@code pkgs} that is installed. */
+    private static App firstOf(String[] pkgs, List<App> apps) {
+        for (String p : pkgs) for (App a : apps) if (a.pkg.equals(p)) return a;
+        return null;
     }
 
     /** {@code s} (normalised) names TV channels in some language. */
@@ -143,12 +151,12 @@ public final class AppMatcher {
      * IPTV in its name, else Lampa (its IPTV plugin), else null (the caller searches). Never Lumen Play.
      */
     static App tvApp(List<App> apps) {
-        for (String p : TV_APPS) for (App a : apps) if (a.pkg.equals(p)) return a;
+        App known = firstOf(TV_APPS, apps);
+        if (known != null) return known;
         for (App a : apps) {
             if (!a.pkg.equals(LUMEN_PLAY) && (a.tv || latin(Commands.normalize(a.label)).contains("iptv"))) return a;
         }
-        for (App a : apps) if (a.pkg.equals(LAMPA)) return a;
-        return null;
+        return firstOf(new String[] {LAMPA}, apps);
     }
 
     private static final String CYR = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";

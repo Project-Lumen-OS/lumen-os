@@ -16,6 +16,7 @@ import android.util.Log;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.ui.Notify;
+import org.lumen.remote.PairingWindow.Mode;
 import org.lumen.system.FirstSetup;
 
 import java.util.Arrays;
@@ -76,17 +77,17 @@ public final class RemotePairing {
     // ---- state, lumen-remote thread only (except the volatile ones, read by the scan and by state())
     private static PairingWindow sWindow;
     private static BondPause sPause;
-    /** The current window (PairingWindow.*); MANUAL also widens what the scan lets through. */
-    private static volatile int sMode = PairingWindow.IDLE;
-    private static volatile String sBondingAddr;
-    private static volatile String sRepairAddr;
-    /** Advertised name of the remote being bonded (State.found); read by binder threads. */
-    private static volatile String sBondingName;
+    /** The current window; MANUAL also widens what the scan lets through. */
+    private static volatile Mode sMode = Mode.IDLE;
+    private static volatile Bond sBond;
     /** A bonded remote that may have been reset, null = none. */
     private static RepairCandidate sCandidate;
     private static Boolean sLastAudio;
     private static String sLastIdle;
     private static final Set<String> sRecoverSkipped = new HashSet<>();
+
+    /** What is under way: a remote with its advertised name is bonded, or ({@code repair}) the old bond of one goes first. Null = nothing. */
+    private record Bond(String addr, String name, boolean repair) { }
 
     private static final Runnable EVALUATE = RemotePairing::evaluate;
     private static final Runnable BOND_TIMEOUT = RemotePairing::bondTimeout;
@@ -108,7 +109,7 @@ public final class RemotePairing {
         sBluetooth = new Bluetooth(app);
         sRemotes = new BondedRemotes(app);
         sHidLink = new HidLink(app, sH, sBluetooth, sRemotes);
-        sScan = new RemoteScan(sH, sBluetooth, () -> sMode == PairingWindow.MANUAL, RemotePairing::handle, RemotePairing::evaluateIn);
+        sScan = new RemoteScan(sH, sBluetooth, () -> sMode == Mode.MANUAL, RemotePairing::handle, RemotePairing::evaluateIn);
         sFirmware = new RemoteFirmware(app, sH);
         sReminder = new RemoteReminder(app, sH, host, sBluetooth, sRemotes);
         sApp = app;
@@ -156,16 +157,13 @@ public final class RemotePairing {
         if (sApp == null) return st;
         st.missingPermission = !sBluetooth.permitted();
         st.scanning = sScan.on();
-        st.mode = PairingWindow.name(sMode);
-        String bonding = sBondingAddr, repair = sRepairAddr;
-        st.pairing = bonding != null || repair != null;
-        if (bonding != null) {
-            String n = sBondingName;
-            st.found = n == null ? "" : n;
-        }
+        st.mode = sMode.toString();
+        Bond b = sBond;
+        st.pairing = b != null;
+        if (b != null && !b.repair) st.found = b.name == null ? "" : b.name;
         try {
             BluetoothAdapter a = sBluetooth.on();
-            if (a != null) sRemotes.tell(st, a, repair);
+            if (a != null) sRemotes.tell(st, a, b != null && b.repair ? b.addr : null);
         } catch (Throwable t) {
             Log.w(TAG, "state: " + t);
         }
@@ -182,7 +180,7 @@ public final class RemotePairing {
     static void used(BluetoothDevice d) { sFirmware.used(d); }
 
     /** A bond or a re-pair is under way. */
-    static boolean busy() { return sBondingAddr != null || sRepairAddr != null; }
+    static boolean busy() { return sBond != null; }
 
     // =================================================================== policy
 
@@ -250,23 +248,23 @@ public final class RemotePairing {
                 return;
             }
             w = sWindow.automatic(now, reminder, setupDone, !bonded.isEmpty());
-            if (w.idle != null) {
-                setIdle(w.idle);
-                if (w.next > 0) sH.postDelayed(EVALUATE, w.next);
+            if (w.idle() != null) {
+                setIdle(w.idle());
+                if (w.next() > 0) sH.postDelayed(EVALUATE, w.next());
                 return;
             }
         }
         // a bonded remote that does not come back by itself is asked to connect again and again (X50 rule)
-        if (w.mode == PairingWindow.RECOVER && sHidLink.sinceAsked(now) >= PairingWindow.CONNECT_RETRY_MS) sHidLink.connectAll("recover window");
-        if (sMode != w.mode) Log.i(TAG, "pairing window " + PairingWindow.name(sMode) + " -> " + PairingWindow.name(w.mode));
-        sMode = w.mode;
+        if (w.mode() == Mode.RECOVER && sHidLink.sinceAsked(now) >= PairingWindow.CONNECT_RETRY_MS) sHidLink.connectAll("recover window");
+        if (sMode != w.mode()) Log.i(TAG, "pairing window " + sMode + " -> " + w.mode());
+        sMode = w.mode();
         sLastIdle = null;
 
-        long next = w.next;
+        long next = w.next();
         int want = PairingWindow.LOW_LATENCY;
-        if (w.mode != PairingWindow.MANUAL && !reminder && FirstSetup.done(sApp)) {
-            want = sWindow.calmScan(w.mode, now, audio(a));
-            long fast = w.mode == PairingWindow.NEW ? sWindow.fastLeft(now) : 0;
+        if (w.mode() != Mode.MANUAL && !reminder && FirstSetup.done(sApp)) {
+            want = sWindow.calmScan(w.mode(), now, audio(a));
+            long fast = w.mode() == Mode.NEW ? sWindow.fastLeft(now) : 0;
             if (fast > 0) next = Math.min(next, fast);
         }
         if (sScan.outdated(want, now)) stopScan();
@@ -290,7 +288,7 @@ public final class RemotePairing {
 
     private static void setIdle(String why) {
         stopScan();
-        sMode = PairingWindow.IDLE;
+        sMode = Mode.IDLE;
         if (!why.equals(sLastIdle)) Log.i(TAG, why);
         sLastIdle = why;
     }
@@ -304,7 +302,7 @@ public final class RemotePairing {
     // =================================================================== an advertisement
 
     private static void handle(ScanResult r) {
-        if (!sScan.on() || sMode == PairingWindow.IDLE || busy()) return;
+        if (!sScan.on() || sMode == Mode.IDLE || busy()) return;
         BluetoothDevice d = r.getDevice();
         if (d == null) return;
         long now = SystemClock.elapsedRealtime();
@@ -313,8 +311,7 @@ public final class RemotePairing {
         String name = rec != null ? rec.getDeviceName() : null;
         if (name == null) name = BondedRemotes.name(d);
         RemoteAdvert a = RemoteScan.advert(r, name);
-        boolean candidate = RemoteMatch.candidate(a, sMode == PairingWindow.MANUAL);
-        boolean manual = sMode == PairingWindow.MANUAL && sWindow.manual(now);
+        boolean candidate = RemoteMatch.candidate(a, sMode == Mode.MANUAL), manual = manual(now);
         if (sScan.first(addr)) {
             // once per address and scan: what the first live boot of a new remote needs to tell which rule refused it
             Log.i(TAG, "advert " + addr + " " + a + " bond=" + d.getBondState() + " -> " + (!candidate ? "not a remote"
@@ -328,34 +325,42 @@ public final class RemotePairing {
             return;
         }
         if (!inPairingMode(a, manual) || sPause.pauses(addr, now)) return;
+        switch (d.getBondState()) {
+            case BluetoothDevice.BOND_BONDING -> { }
+            // Maybe our own bonded remote, reset into pairing mode (lost our keys). Automatic mode already requires a table
+            // remote in pairing mode above; the address must be an XGIMI remote.
+            case BluetoothDevice.BOND_BONDED -> bondedInPairingMode(addr, now, pairing && !BondedRemotes.linked(d) && (manual || sRemotes.isRemote(d)));
+            default -> {
+                if (manual || mayBondAlone(addr, name)) bond(d, name);
+            }
+        }
+    }
 
-        int bond = d.getBondState();
-        if (bond == BluetoothDevice.BOND_BONDING) return;
-        if (bond == BluetoothDevice.BOND_BONDED) {
-            // Maybe our own bonded remote, reset into pairing mode (lost our keys): re-pair, but only
-            // after REPAIR_CHECK confirms it. Automatic mode already requires a table remote in pairing
-            // mode above; the address must be an XGIMI remote.
-            if (!pairing || BondedRemotes.linked(d) || !(manual || sRemotes.isRemote(d))) {
-                if (isCandidate(addr)) dropCandidate("connected / not a re-pair candidate");
-            } else if (isCandidate(addr)) {
-                sCandidate.seen(now);
-            } else if (sCandidate == null) {                 // one candidate at a time
-                sCandidate = new RepairCandidate(addr, now, sScan.fast());
-                Log.i(TAG, "bonded " + addr + " advertises pairing mode while not connected (" + PairingWindow.name(sMode)
-                        + "): re-pair if it still does in " + sCandidate.confirmMs / 1000 + " s");
-                sH.removeCallbacks(REPAIR_CHECK);
-                sH.postDelayed(REPAIR_CHECK, sCandidate.confirmMs);
-            }
-            return;
+    private static boolean manual(long now) { return sMode == Mode.MANUAL && sWindow.manual(now); }
+
+    /** A bonded remote advertises pairing mode: it is paired again, but only after REPAIR_CHECK confirms it. {@code reset}: it may have been reset. */
+    private static void bondedInPairingMode(String addr, long now, boolean reset) {
+        if (!reset) {
+            if (isCandidate(addr)) dropCandidate("connected / not a re-pair candidate");
+        } else if (isCandidate(addr)) {
+            sCandidate.seen(now);
+        } else if (sCandidate == null) {                 // one candidate at a time
+            sCandidate = new RepairCandidate(addr, now, sScan.fast());
+            Log.i(TAG, "bonded " + addr + " advertises pairing mode while not connected (" + sMode
+                    + "): re-pair if it still does in " + sCandidate.confirmMs / 1000 + " s");
+            sH.removeCallbacks(REPAIR_CHECK);
+            sH.postDelayed(REPAIR_CHECK, sCandidate.confirmMs);
         }
-        if (sMode == PairingWindow.RECOVER && !manual && FirstSetup.done(sApp) && !sRemotes.known(addr)) {
-            if (sRecoverSkipped.add(addr)) {
-                Log.i(TAG, "recover window: " + addr + " (" + name + ") is in pairing mode but is not a bonded"
-                        + " remote: not paired automatically ('Pair remote' pairs it)");
-            }
-            return;
+    }
+
+    /** Without the user: a recover window after the setup bonds only a remote that was bonded before. */
+    private static boolean mayBondAlone(String addr, String name) {
+        if (sMode != Mode.RECOVER || !FirstSetup.done(sApp) || sRemotes.known(addr)) return true;
+        if (sRecoverSkipped.add(addr)) {
+            Log.i(TAG, "recover window: " + addr + " (" + name + ") is in pairing mode but is not a bonded"
+                    + " remote: not paired automatically ('Pair remote' pairs it)");
         }
-        bond(d, name);
+        return false;
     }
 
     /**
@@ -390,8 +395,8 @@ public final class RemotePairing {
         try { d = a == null ? null : a.getRemoteDevice(addr); } catch (Throwable ignored) {
             // no device: the candidate is dropped below
         }
-        String keep = !sScan.on() || sMode == PairingWindow.IDLE || busy() || d == null ? "window closed"
-                : c.waking(now, sMode == PairingWindow.MANUAL && sWindow.manual(now));
+        String keep = !sScan.on() || sMode == Mode.IDLE || busy() || d == null ? "window closed"
+                : c.waking(now, manual(now));
         if (keep == null && d.getBondState() != BluetoothDevice.BOND_BONDED) keep = "no longer bonded";
         if (keep == null && BondedRemotes.linked(d)) keep = "connected now";
         if (keep != null) {
@@ -400,16 +405,14 @@ public final class RemotePairing {
             return;
         }
         Log.i(TAG, "bonded " + addr + " kept advertising pairing mode for " + c.seenForMs() / 1000
-                + " s while not connected: removeBond, then pair again (" + PairingWindow.name(sMode) + ")");
+                + " s while not connected: removeBond, then pair again (" + sMode + ")");
         sRemotes.remember(addr);   // the re-pair may finish as a new bond in a RECOVER window
         stopScan();
-        sRepairAddr = addr;
+        sBond = new Bond(addr, null, true);
         boolean ok = false;
         try { ok = d.removeBond(); } catch (Throwable t) { Log.w(TAG, "removeBond: " + t); }
         if (!ok) {
-            sRepairAddr = null;
             failed(addr);
-            sH.postDelayed(EVALUATE, 2_000);
             return;
         }
         sH.removeCallbacks(BOND_TIMEOUT);
@@ -420,21 +423,19 @@ public final class RemotePairing {
 
     private static void bond(BluetoothDevice d, String name) {
         stopScan();
-        sBondingAddr = d.getAddress();
+        String addr = d.getAddress();
+        sBond = new Bond(addr, name, false);
         boolean ok = false;
         try {
             ok = d.createBond(BluetoothDevice.TRANSPORT_LE);
         } catch (Throwable t) {
             Log.w(TAG, "createBond: " + t);
         }
-        Log.i(TAG, "createBond(LE) " + sBondingAddr + " (" + name + ") -> " + ok);
+        Log.i(TAG, "createBond(LE) " + addr + " (" + name + ") -> " + ok);
         if (!ok) {
-            failed(sBondingAddr);
-            sBondingAddr = null;
-            sH.postDelayed(EVALUATE, 2_000);
+            failed(addr);
             return;
         }
-        sBondingName = name;
         // the remote-lost prompt shows the same state itself ("Found <name>")
         if (!sReminder.open()) notify(R.string.lumen_remote_pairing, 0);
         stateChanged();
@@ -444,31 +445,30 @@ public final class RemotePairing {
 
     private static void bondTimeout() {
         BluetoothAdapter a = sBluetooth.adapter();
-        String addr = sBondingAddr != null ? sBondingAddr : sRepairAddr;
-        if (addr == null) return;
-        Log.w(TAG, "bonding " + addr + " timed out");
-        if (sBondingAddr != null && a != null) {
+        Bond b = sBond;
+        if (b == null) return;
+        Log.w(TAG, "bonding " + b.addr + " timed out");
+        if (!b.repair && a != null) {
             try {
-                BluetoothDevice d = a.getRemoteDevice(addr);
+                BluetoothDevice d = a.getRemoteDevice(b.addr);
                 if (d.getBondState() == BluetoothDevice.BOND_BONDING) d.cancelBondProcess();
             } catch (Throwable t) {
                 Log.w(TAG, "cancelBondProcess: " + t);
             }
         }
-        failed(addr);
-        sBondingAddr = null;
-        sRepairAddr = null;
+        failed(b.addr);
+    }
+
+    /** The bond of {@code addr} came to nothing: the windows go on in a moment. */
+    private static void failed(String addr) {
+        if (sPause.failed(addr, SystemClock.elapsedRealtime())) Log.i(TAG, addr + " failed " + BondPause.FAILS + " times: cooldown");
+        sBond = null;
         sH.postDelayed(EVALUATE, 2_000);
     }
 
-    private static void failed(String addr) {
-        if (sPause.failed(addr, SystemClock.elapsedRealtime())) Log.i(TAG, addr + " failed " + BondPause.FAILS + " times: cooldown");
-    }
-
     private static void onBondState(BluetoothDevice d, String addr, int s) {
-        boolean ours = addr.equals(sBondingAddr);
-        boolean repair = addr.equals(sRepairAddr);
-        if (!ours && !repair) {
+        Bond b = sBond;
+        if (b == null || !b.addr.equals(addr)) {
             if (!sRemotes.isRemote(d)) return;
             Log.i(TAG, "bond state " + addr + " -> " + s + " (not started by us)");
             if (s == BluetoothDevice.BOND_NONE) {
@@ -479,10 +479,9 @@ public final class RemotePairing {
             evaluateIn(2_000);
             return;
         }
-        Log.i(TAG, "bond state " + addr + " -> " + s + (repair ? " (re-pair)" : ""));
-        if (repair) {
+        Log.i(TAG, "bond state " + addr + " -> " + s + (b.repair ? " (re-pair)" : ""));
+        if (b.repair) {
             if (s == BluetoothDevice.BOND_NONE) {
-                sRepairAddr = null;
                 sH.removeCallbacks(BOND_TIMEOUT);
                 bond(d, BondedRemotes.name(d));
             }
@@ -491,7 +490,7 @@ public final class RemotePairing {
         long now = SystemClock.elapsedRealtime();
         if (s == BluetoothDevice.BOND_BONDED) {
             sH.removeCallbacks(BOND_TIMEOUT);
-            sBondingAddr = null;
+            sBond = null;
             sWindow.closeManual();
             sPause.bonded(addr, now);
             sRemotes.remember(addr);
@@ -502,10 +501,8 @@ public final class RemotePairing {
             sH.postDelayed(EVALUATE, 2_000);
         } else if (s == BluetoothDevice.BOND_NONE) {
             sH.removeCallbacks(BOND_TIMEOUT);
-            sBondingAddr = null;
             failed(addr);
             if (sWindow.manual(now)) notify(R.string.lumen_remote_pair_failed, R.string.lumen_remote_pair_hint);
-            sH.postDelayed(EVALUATE, 2_000);
         }
     }
 
@@ -548,7 +545,8 @@ public final class RemotePairing {
             try {
                 BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
                 int v = i.getIntExtra(BluetoothDevice.EXTRA_PAIRING_VARIANT, -1);
-                if (d == null || sBondingAddr == null || !sBondingAddr.equals(d.getAddress())) return;
+                Bond b = sBond;
+                if (d == null || b == null || b.repair || !b.addr.equals(d.getAddress())) return;
                 Log.i(TAG, "pairing request " + d.getAddress() + " variant=" + v);
                 if (v != BluetoothDevice.PAIRING_VARIANT_PASSKEY_CONFIRMATION
                         && v != 3 /* PAIRING_VARIANT_CONSENT */) {
@@ -574,37 +572,43 @@ public final class RemotePairing {
                 }
                 if (Arrays.asList(Bluetooth.AUDIO_CHANGED).contains(a)) {
                     // Bluetooth audio came / went: the automatic scan mode depends on it
-                    if (sMode != PairingWindow.IDLE) evaluateIn(1_000);
+                    if (sMode != Mode.IDLE) evaluateIn(1_000);
                     return;
                 }
                 BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
                 if (d == null) return;
                 String addr = d.getAddress();
-                if (ACTION_BATTERY.equals(a)) {
-                    int level = i.getIntExtra(EXTRA_BATTERY, -1);
-                    if (sRemotes.isRemote(d)) {
+                boolean remote = sRemotes.isRemote(d);
+                switch (a) {
+                    case ACTION_BATTERY -> {
+                        if (!remote) return;
+                        int level = i.getIntExtra(EXTRA_BATTERY, -1);
                         sRemotes.battery(addr, level);
                         Log.i(TAG, "battery " + addr + " " + level + " %");
                         stateChanged();
                     }
-                    return;
-                }
-                if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(a) && isCandidate(addr)) {
-                    Log.i(TAG, "re-pair candidate " + addr + ": ACL connected");
-                    sCandidate.linked();
-                }
-                if (BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(a)) {
-                    onBondState(d, addr, i.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1));
-                    if (sRemotes.isRemote(d)) stateChanged();
-                } else if (sRemotes.isRemote(d)) {
-                    // ACL connected / disconnected of the remote: re-check the policy
-                    evaluateIn(1_000);
-                    stateChanged();
-                    if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(a)) {
+                    case BluetoothDevice.ACTION_BOND_STATE_CHANGED -> {
+                        onBondState(d, addr, i.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1));
+                        if (sRemotes.isRemote(d)) stateChanged();
+                    }
+                    case BluetoothDevice.ACTION_ACL_CONNECTED -> {
+                        if (isCandidate(addr)) {
+                            Log.i(TAG, "re-pair candidate " + addr + ": ACL connected");
+                            sCandidate.linked();
+                        }
+                        if (!remote) return;
+                        evaluateIn(1_000);                    // the policy again
+                        stateChanged();
                         // the HID input device comes up a moment after the ACL link: report it again
                         sH.postDelayed(RemotePairing::stateChanged, 2_500);
                         sReminder.linkedSoon(2_500);
                     }
+                    case BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
+                        if (!remote) return;
+                        evaluateIn(1_000);
+                        stateChanged();
+                    }
+                    default -> { }
                 }
             } catch (Throwable t) {
                 Log.w(TAG, "bt receiver: " + t);
@@ -620,8 +624,7 @@ public final class RemotePairing {
             evaluateIn(3_000);
         } else if (s == BluetoothAdapter.STATE_TURNING_OFF || s == BluetoothAdapter.STATE_OFF) {
             setIdle("Bluetooth turning off");
-            sBondingAddr = null;
-            sRepairAddr = null;
+            sBond = null;
             sH.removeCallbacks(BOND_TIMEOUT);
         }
     }

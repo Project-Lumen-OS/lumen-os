@@ -13,17 +13,17 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Locale;
 
 /**
@@ -139,12 +139,19 @@ public final class Speaker {
     }
 
     // ------------------------------------------------------------------ Gemini
+    /** The phrase in the voice of the user's choice, null when it cannot be had. */
     private static byte[] gemini(Context c, String key, String text) {
         String voice = prefs(c).getString(K_VOICE, DEFAULT_VOICE);
         File cache = new File(c.getCacheDir(), "voice/" + sha(voice + "\n" + text) + ".pcm");
-        if (cache.isFile() && cache.length() > 0) {
-            try (InputStream in = new FileInputStream(cache)) { return readAll(in); } catch (IOException e) { Log.w(TAG, "cached phrase: " + e); }     // asked again
+        if (cache.length() > 0) {
+            try { return Files.readAllBytes(cache.toPath()); } catch (IOException e) { Log.w(TAG, "cached phrase: " + e); }     // asked again
         }
+        byte[] pcm = ask(key, voice, text);
+        if (pcm != null) keep(cache, pcm);
+        return pcm;
+    }
+
+    private static byte[] ask(String key, String voice, String text) {
         HttpURLConnection con = null;
         try {
             JSONObject body = new JSONObject()
@@ -164,30 +171,18 @@ public final class Speaker {
             con.setRequestProperty("x-goog-api-key", key);
             try (OutputStream o = con.getOutputStream()) { o.write(body.toString().getBytes(StandardCharsets.UTF_8)); }
             int code = con.getResponseCode();
-            byte[] resp = readAll(code >= 400 ? con.getErrorStream() : con.getInputStream());
-            String s = new String(resp, StandardCharsets.UTF_8);
+            String s;
+            try (InputStream in = code >= 400 ? con.getErrorStream() : con.getInputStream()) {
+                s = in == null ? "" : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
             if (code >= 400) {
-                String msg = s;
-                try { msg = new JSONObject(s).getJSONObject("error").optString("message", s); } catch (JSONException e) { /* no JSON: the text itself is the message */ }
-                String low = msg.toLowerCase(Locale.ROOT);
-                sLastError = code == 429 ? "quota" : low.contains("location") ? "region" : low.contains("api key") ? "bad key" : "HTTP " + code;
-                sGeminiBlockedUntil = SystemClock.elapsedRealtime() + BACKOFF_MS;
-                Log.w(TAG, "gemini " + code + " (" + sLastError + "): " + msg);
+                refused(code, s);
                 return null;
             }
             JSONObject part = new JSONObject(s).getJSONArray("candidates").getJSONObject(0).getJSONObject("content")
                     .getJSONArray("parts").getJSONObject(0);
             byte[] pcm = Base64.decode(part.getJSONObject("inlineData").getString("data"), Base64.DEFAULT);
             sLastError = null;
-            try {
-                File dir = cache.getParentFile();
-                if (dir != null) dir.mkdirs();
-                File half = new File(cache.getPath() + ".half");             // must not be the phrase from then on
-                try (OutputStream o = new FileOutputStream(half)) { o.write(pcm); }
-                if (!half.renameTo(cache)) half.delete();
-            } catch (IOException e) {
-                Log.w(TAG, "phrase not cached: " + e);
-            }
             Log.i(TAG, "gemini voice " + voice + ": " + pcm.length + " bytes");
             return pcm;
         } catch (Throwable t) {
@@ -197,6 +192,26 @@ public final class Speaker {
             return null;
         } finally {
             if (con != null) con.disconnect();
+        }
+    }
+
+    private static void refused(int code, String answer) {
+        String msg = answer;
+        try { msg = new JSONObject(answer).getJSONObject("error").optString("message", answer); } catch (JSONException e) { /* no JSON: the text itself is the message */ }
+        String low = msg.toLowerCase(Locale.ROOT);
+        sLastError = code == 429 ? "quota" : low.contains("location") ? "region" : low.contains("api key") ? "bad key" : "HTTP " + code;
+        sGeminiBlockedUntil = SystemClock.elapsedRealtime() + BACKOFF_MS;
+        Log.w(TAG, "gemini " + code + " (" + sLastError + "): " + msg);
+    }
+
+    private static void keep(File cache, byte[] pcm) {
+        File half = new File(cache.getPath() + ".half");             // must not be the phrase from then on
+        try {
+            Files.createDirectories(cache.getParentFile().toPath());
+            Files.write(half.toPath(), pcm);
+            if (!half.renameTo(cache)) half.delete();
+        } catch (IOException e) {
+            Log.w(TAG, "phrase not cached: " + e);
         }
     }
 
@@ -251,25 +266,13 @@ public final class Speaker {
         return v.getQuality() * 2 + (v.isNetworkConnectionRequired() ? 0 : 1);
     }
 
-    private static byte[] readAll(InputStream in) throws IOException {
-        if (in == null) return new byte[0];
-        try (InputStream i = in) {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = i.read(buf)) > 0) b.write(buf, 0, n);
-            return b.toByteArray();
-        }
-    }
-
+    /** A file name of a phrase. */
     private static String sha(String s) {
         try {
             byte[] d = MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));
-            StringBuilder b = new StringBuilder();
-            for (int i = 0; i < 12; i++) b.append(String.format(Locale.ROOT, "%02x", d[i]));
-            return b.toString();
-        } catch (Throwable t) {
-            return Integer.toHexString(s.hashCode());
+            return HexFormat.of().formatHex(d, 0, 12);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);                      // every Android has it
         }
     }
 }
