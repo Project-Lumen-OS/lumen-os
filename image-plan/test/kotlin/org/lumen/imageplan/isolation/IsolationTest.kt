@@ -115,11 +115,11 @@ class IsolationTest {
         check(answers.all { it.faults.isEmpty() }) { answers.flatMap { it.faults } }
         // Every optional thing with its size, and nothing that all three have.
         fun parts(id: String) = answers.single { it.image.id == id }.parts.mapKeys { (part, _) -> "${part.first.name.lowercase()} ${part.second}" }
-        check(parts("m1") == mapOf("class zoom" to 16L, "class game-menu" to 3L, "service hdmi_receiver" to 19L, "service kernel-modules" to 19L, "service a-programs" to 4L, "kernel port_k1.ko" to 5000L, "hal a" to 1L, "hal one" to 9L, "base com.android.vndk.v34.apex" to 0L)) { parts("m1") }
-        check(parts("m2") == mapOf("class old" to 3L, "class clock" to 5L, "service a-programs" to 4L, "hal a" to 1L, "hal two" to 9L, "base com.android.vndk.v34.apex" to 0L)) { parts("m2") }
+        check(parts("m1") == mapOf("class zoom" to 16L, "class game-menu" to 3L, "service hdmi_receiver" to 19L, "service kernel-modules" to 19L, "service a-programs" to 4L, "kernel port_k1.ko" to 5000L, "hal a" to 1L, "base com.android.vndk.v34.apex" to 0L)) { parts("m1") }
+        check(parts("m2") == mapOf("class old" to 3L, "class clock" to 5L, "service a-programs" to 4L, "hal a" to 1L, "base com.android.vndk.v34.apex" to 0L)) { parts("m2") }
         check(parts("m3") == mapOf("service kernel-modules" to 19L, "kernel port_k2.ko" to 7000L, "hal b" to 1L, "base com.android.vndk.v30.apex" to 6000L)) { parts("m3") }
         val table = IsolationTables.images(answers).lines()
-        check(table.take(3) == listOf("model\tstock\tbase\timage\tfile system\toptional bytes", "m1\tv1\tbase-m1\timages/m1/system.img\terofs\t5071", "m1\tv2\tbase-m1\timages/m1/system.img\terofs\t5071") && table.size == 8) { table }
+        check(table.take(3) == listOf("model\tstock\tbase\timage\tfile system\toptional bytes", "m1\tv1\tbase-m1\timages/m1/system.img\terofs\t5062", "m1\tv2\tbase-m1\timages/m1/system.img\terofs\t5062") && table.size == 8) { table }
         check("m3\tkernel\tport_k2.ko\t7000" in IsolationTables.parts(answers).lines())
         check(IsolationTables.line(answers.last()) == "ISOLATION m3 v1 v2 -> base-m3 -> images/m3/system.img: port_k2.ko 7K, com.android.vndk.v30.apex 6K, kernel-modules 1K, b 1K") { IsolationTables.line(answers.last()) }
     }

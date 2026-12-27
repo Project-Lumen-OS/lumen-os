@@ -135,7 +135,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout, /** The 
 
     /** One more model with the facts of the first one, but for [own], see [having]. One of the checkout behind this desk is that one, and any other name is given to the first one. */
     fun sister(id: String, vararg own: Pair<String, String>, facts: List<Pair<String, String>> = this.facts) =
-        describe(from, checkout, id, listOf("recipe" to "neutral") + facts.having(*own), if (Files.exists(modelFile(from, id))) id else model)
+        describe(from, checkout, id, (listOf("recipe" to "neutral") + facts).having(*own), if (Files.exists(modelFile(from, id))) id else model)
 
     /** Takes the plan of the tables as they are now for the reviewed one. Tables that are refused before that question have none. */
     fun review(): LayerDesk {

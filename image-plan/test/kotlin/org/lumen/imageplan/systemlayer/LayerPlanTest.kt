@@ -241,7 +241,7 @@ class LayerPlanTest {
         fun LayerDesk.described() = also { Files.writeString(it.layer.resolve("FORMAT.md"), "neutral\n") }
         refuse(FILE, "FORMAT.md") { audit(desk()) }
         fun whole(change: LayerDesk.() -> Unit = {}) = desk(change).described()
-        check(audit(whole()).size == 8)
+        check(audit(whole()).size == 7)
         for (path in listOf("notes.txt", "other.tsv", "recipes/other.tsv", "parts/other.tsv", "plans/g0082.tsv", "plans.tsv", "coverage/neutral.tsv", "inputs.tsv", "deep/left.tsv"))
             whole().let { desk -> desk.layer.resolve(path).let { Files.createDirectories(it.parent); Files.copy(desk.part, it) }; refuse(UNUSED, "$path is no known table") { audit(desk) } }
         whole().let { desk -> edit(desk.bases) { it + "other\t${digest("n")}\t${digest("n")}\tneutral\t-\tarm64\tyes" }; refuse(UNUSED, "bases.tsv other") { audit(desk) } }

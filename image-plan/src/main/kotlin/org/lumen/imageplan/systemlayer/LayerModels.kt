@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 import java.util.UUID
 import org.lumen.models.Model
+import org.lumen.models.ModelRefused
 
 /** The format of every table in layer/ and of the texts that are made of them. It stands in their first line. */
 internal const val LAYER_FORMAT = "2"
@@ -101,7 +102,8 @@ internal class LayerFacts private constructor(private val facts: Map<String, Str
 
         /** Refuses a key that nobody reads, and a value that is none. */
         fun of(model: Model): LayerFacts {
-            val facts = model.table(Model.IMAGE) - others
+            val said = try { model.table(Model.IMAGE) } catch (wrong: ModelRefused) { throw LayerRefused(LayerIssue.VALUE, "${wrong.message}") }
+            val facts = said - others
             for ((key, value) in facts) {
                 val known = LayerFact.entries.singleOrNull { it.key == key }?.shape ?: word.takeIf { key.startsWith(LayerFact.WORD) && LayerTerm.fact(key.removePrefix(LayerFact.WORD)) != null }
                 if (known == null) throw LayerRefused(LayerIssue.VALUE, "${model.origin(Model.IMAGE, key)}: [${Model.IMAGE}] $key is no key, see LayerFact and LayerTerm")

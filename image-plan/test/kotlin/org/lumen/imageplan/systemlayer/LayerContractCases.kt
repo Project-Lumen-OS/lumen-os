@@ -69,10 +69,10 @@ internal fun layerContractFaults(desk: (LayerDesk.() -> Unit) -> LayerDesk) {
     finds(version, "old/verify.tsv uses the word v, and image-asked does not hand it on", editor = other(LayerHands(LayerText.CHECK, editor.hands!!.terms - LayerTerm.VERSION, own = pairs)))
     finds(version, "nobody says what BASE_SHA256 is, which image-asked hands on", editor = other(LayerHands(LayerText.CHECK, editor.hands.terms + LayerTerm.BASE_SHA256, own = pairs)))
 
-    // The image counts its version by another rule than the registry says. The block of the Play 6 has the other rule.
+    // The image counts its version by another rule than its model says. The block of the Play 6 has the other rule.
     val (marked, plain) = desk { files["x50_prop_pub.txt"] = "[system]\n+ro.x=@VC@\n" } to desk { files["play6.tsv"] = "*\tline\tro.x={vcode}\n"; rows.add(20, "logger|edit|props-play6|product/etc/build.prop|old/play6.tsv,old/conf.txt,old/more.cil|-|-|-|-|vname=1") }
     for ((sick, own) in listOf(marked to VersionCode.ORDERED, plain to VersionCode.UNMARKED)) for (rule in VersionCode.entries)
-        finds(sick, *if ((rule == VersionCode.UNMARKED) == (own == VersionCode.UNMARKED)) emptyArray() else arrayOf("the texts of neutral count the version by the rule $own, and the registry has $rule"), code = rule)
+        finds(sick, *if ((rule == VersionCode.UNMARKED) == (own == VersionCode.UNMARKED)) emptyArray() else arrayOf("the texts of neutral count the version by the rule $own, and the model has $rule"), code = rule)
 
     // One file cannot be a check in one row and a list of property edits in another one.
     desk { files["x50_prop_pub.txt"] = "+ro.x=1\n"; rows += "verify|check|image-asked|.|old/x50_prop_pub.txt|-|-|-|-|name=n" }.let { sick -> check(LayerContract.problems(plan(sick)).any { "old/x50_prop_pub.txt" in it.what }) }

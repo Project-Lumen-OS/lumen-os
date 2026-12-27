@@ -67,7 +67,7 @@ internal class FormTest : Ground() {
         val wrong = listOf(
             form("g9999") to "unknown model or family", form("") to "choose a model", form("choose", models = " , ") to "choose a model", form("G0111") to "unknown model or family", form("family-rs99") to "unknown model or family",
             form("family-rs20,family-rs30") to "belong into the field models", form("family-rs20 family-rs30") to "belong into the field models", form("choose", models = "g0111;g0100") to "belong into the field models",
-            form("g0111", models = "g0100") to "both filled in", form("choose", models = "g0111 g0111") to "names something twice", form("choose", models = "g0111 g0092") to "g0092 is excluded",
+            form("g0111", models = "g0100") to "both filled in", form("choose", models = "g0111 g0111") to "names something twice", form("choose", models = "g0111 g0092") to "g0092 is only described and has no image",
             good.replace("{", "{\"where\":\"github\",") to "other fields", good.replace("{", "{\"where\":\"lumen\",") to "other fields",
             form("g0111", repeat = "77") to "repeat takes its images from the earlier run", form("choose", repeat = "last") to "repeat is the number", form("choose", repeat = "77") to "nobody gave the plan",
             good.replace("\"main\"", "\"--upload-pack=x\"") to "revision is main, a tag or a commit", good.replace("\"main\"", "\"a..b\"") to "revision is main, a tag or a commit",

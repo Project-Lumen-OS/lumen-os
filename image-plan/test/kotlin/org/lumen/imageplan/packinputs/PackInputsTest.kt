@@ -229,7 +229,7 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
         layer.base = digest(text(recorded)) to SOURCE
         if (blanked.isNotEmpty()) layer.published = image
         layer.apply(recipe).write()
-        tables(desk.module)
+        tables(desk)
 
         Files.createDirectories(desk.tree)
         for ((path, entry) in base) when (val payload = entry.first.payload) {
@@ -321,11 +321,13 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
         return rows("trees.tsv").map { it.substringBefore('\t') } to rows("problems.tsv")
     }
 
-    /** The other models of the checkout, and the places of the apps. */
-    private fun tables(to: Path) {
+    /** The other models of the checkout, and the places of the apps: the neutral recipe of this desk puts them where that of its model does. */
+    private fun tables(desk: Desk) {
         val from = module.parent
-        val models = listOf("devices", "vendors").flatMap { top -> Files.walk(from.resolve(top)).use { all -> all.filter { it.fileName.toString().endsWith(".toml") }.map { "${from.relativize(it)}" }.toList() } }
-        for (name in models + "image-plan/${AppPlaces.TABLE}") to.parent.resolve(name).let { if (Files.notExists(it)) { Files.createDirectories(it.parent); Files.copy(from.resolve(name), it) } }
+        val recipe = planner.registry.model(desk.model).recipe
+        desk.module.resolve(AppPlaces.TABLE).let { Files.createDirectories(it.parent); Files.writeString(it, Files.readString(module.resolve(AppPlaces.TABLE)).replace(Regex("(?<=[\t,])$recipe(?=[\t,])"), "$recipe,neutral")) }
+        val models = listOf("devices", "vendors").flatMap { top -> Files.walk(from.resolve(top)).use { all -> all.filter { it.fileName.toString().let { name -> name.endsWith(".toml") || name == "platform.x509.pem" } }.map { "${from.relativize(it)}" }.toList() } }
+        for (name in models) desk.module.parent.resolve(name).let { if (Files.notExists(it)) { Files.createDirectories(it.parent); Files.copy(from.resolve(name), it) } }
     }
 
     /** The low word of the permitted set, written by hand in the only form that a mask can repeat. */
