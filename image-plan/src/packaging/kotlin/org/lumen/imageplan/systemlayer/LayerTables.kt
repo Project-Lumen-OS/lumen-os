@@ -6,6 +6,7 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.Target
+import org.lumen.imageplan.appsource.Pattern
 import org.lumen.imageplan.systemlayer.LayerIssue.*
 
 /** One table of rows as it is written: [name] is recipes/<name>.tsv or parts/<name>.tsv. */
@@ -15,7 +16,13 @@ internal class LayerTable(val name: String, val types: Set<String>, val rows: Li
     class Line(val line: Int, val condition: String, val operation: LayerOperation?, val cells: Map<String, String>) {
         operator fun get(column: String) = cells.getValue(column)
         fun has(column: String) = get(column) != "-"
+        /** Whether it stands for the files of a folder. In the plan each of them has a row of its own. */
+        val folder get() = get("operation") == FOLDER
+        /** The row of the file [name] in that folder. */
+        fun file(name: String) = Line(line, condition, operation, cells + mapOf("operation" to LayerOperation.FILE.word, "path" to "${get("path")}/$name", "source" to "${get("source")}/$name", "value" to "-"))
     }
+
+    companion object { const val FOLDER = "folder" }
 }
 
 /** The tables in layer/ of the module. Which rows a model has and what their words mean is worked out here, and nowhere else. */
@@ -72,6 +79,11 @@ internal class LayerTables private constructor(private val directory: Path, /** 
                     val part = line["source"]
                     layerNeed(part !in above, INCLUDE, "${table.at} line ${line.line}")
                     walk("parts", part, above + part)
+                } else if (line.folder) {
+                    val folder = model.expand(line["source"], "${table.at} line ${line.line} source")
+                    val names = files.names(folder).filter { !line.has("value") || Pattern(line["value"]).means(it) }
+                    layerNeed(names.isNotEmpty(), INPUT_UNKNOWN, "${table.at} line ${line.line}: no file ${line["value"]} in $folder")
+                    for (name in names) rows += row(table, line.file(name), model)
                 } else rows += row(table, line, model)
             }
         }
@@ -333,7 +345,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             fun expect(wanted: Boolean?, vararg columns: String) { for (column in columns) if (wanted != null && (cell(column) != "-") != wanted) refuse(column) }
 
             if (!LayerModel.condition.matches(cell("when"))) refuse("when")
-            val result = LayerTable.Line(line, cell("when"), if (cell("operation") == "include") null else LayerOperation.entries.singleOrNull { it.word == cell("operation") } ?: refuse("operation"), header.zip(cells).toMap())
+            val result = LayerTable.Line(line, cell("when"), when (val word = cell("operation")) { "include" -> null; LayerTable.FOLDER -> LayerOperation.FILE; else -> LayerOperation.entries.singleOrNull { it.word == word } ?: refuse("operation") }, header.zip(cells).toMap())
             val operation = result.operation ?: run {
                 expect(false, "by", "path", "value", "mode", "uid", "gid", "label")
                 if (!LayerPlan.name.matches(cell("source"))) refuse("source")
@@ -346,7 +358,8 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             if (cell("path") == "." && !listed && editor == null && operation != LayerOperation.NO_NAME) refuse("path")
             val single = operation == LayerOperation.FILE || operation == LayerOperation.APPEND || listed
             expect(if (editor == null) single else if (0 in editor.sources && editor.sources.last > 0) null else editor.sources.first > 0, "source")
-            expect(if (editor == null) operation in setOf(LayerOperation.LINK, LayerOperation.LINE, LayerOperation.LINE_START, LayerOperation.NO_LINE, LayerOperation.NO_NAME) else editor.value, "value")
+            // The files of a folder can be some of it, by a pattern of their names.
+            expect(if (result.folder) null else if (editor == null) operation in setOf(LayerOperation.LINK, LayerOperation.LINE, LayerOperation.LINE_START, LayerOperation.NO_LINE, LayerOperation.NO_NAME) else editor.value, "value")
             val placed = operation in setOf(LayerOperation.DIRECTORY, LayerOperation.FILE, LayerOperation.EMPTY) || editor?.placed == true
             expect(placed, "mode", "uid", "gid")
             // A directory can get its label from another row, or keep the one that it has.

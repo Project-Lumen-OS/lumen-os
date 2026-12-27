@@ -12,6 +12,7 @@ lumen	check	module-file	system_ext/apex/com.android.vndk.v33.apex	-	lib/libstage
 *	include	-	-	arm32_layer	-	-	-	-	-
 *	include	-	-	xgimi_image	-	-	-	-	-
 *	include	-	-	xgimi_ab	-	-	-	-	-
+*	file	-	product/usr/idc/Vendor_000d_Product_3841.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc	-	0644	0	0	u:object_r:system_file:s0
 *	include	-	-	nui_fifo	-	-	-	-	-
 *	include	-	-	blobs_reader	-	-	-	-	-
 !liveonly	include	-	-	gapps_addon	-	-	-	-	-

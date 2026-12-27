@@ -27,6 +27,11 @@ internal class LayerFiles(checkout: Path, private val made: List<Path> = emptyLi
         else -> Files.isRegularFile(checkout.resolve(file), NOFOLLOW_LINKS)
     }
 
+    /** What lies in a [folder] of the checkout, in order. A link and a folder in it are no files, and neither is one whose name no row could have. */
+    fun names(folder: String): List<String> = checkout.resolve(folder).takeIf { LayerPlan.direct(folder) && Files.isDirectory(it, NOFOLLOW_LINKS) }?.let { place ->
+        Files.list(place).use { all -> all.filter { Files.isRegularFile(it, NOFOLLOW_LINKS) }.map { "${it.fileName}" }.toList() }.filter(LayerPlan.name::matches).sorted()
+    }.orEmpty()
+
     private fun place(file: String): Path? = when {
         file.startsWith(MADE) -> made.map { it.resolve(file.removePrefix(MADE)) }.firstOrNull { Files.exists(it, NOFOLLOW_LINKS) }
         file.startsWith(FETCHED) -> fetched[file.removePrefix(FETCHED)]

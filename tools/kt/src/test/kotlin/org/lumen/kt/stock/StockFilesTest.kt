@@ -125,7 +125,7 @@ class StockFilesTest {
         file("vendor/usr/keylayout/a.kl", "key 1 HOME\n")
         fun run(map: String) = KeyLayouts.main(listOf("$dir/vendor", file("labels", "HOME\nPOWER\n").path, "$dir/out", file("map.tsv", map).path), Io(PrintStream(ByteArrayOutputStream()), System.err))
         assertThat(run("JMGO_POWER\tPOWER WAKE\twhy\n")).isEqualTo(0)
-        assertThat(File(dir, "out/jmgo_a.kl").readText()).contains("dropped: none")
+        assertThat(File(dir, "out/a.kl").readText()).contains("dropped: none")
         for (map in listOf("JMGO_POWER\tUNKNOWN\twhy\n", "JMGO_POWER\n", "A\tHOME\nA\tPOWER\n")) assertThat(runCatching { run(map) }.exceptionOrNull()).isInstanceOf(ToolError::class.java)
     }
 

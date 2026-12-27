@@ -286,6 +286,23 @@ class LayerPlanTest {
         check(change.contents.getValue("system/etc/new.conf").decodeToString() == "new\n" && change.after.keys == LayerDesk.after(layout).keys.map { "system/$it" }.toSet() + "system/etc/new.conf")
     }
 
+    // A row can stand for the files of a folder. The plan names each of them, so one that comes into the folder is a line for the review.
+    @Test fun folder(): Unit = lab.run {
+        val (keys, label) = "product/usr/keylayout" to "u:object_r:system_file:s0"
+        fun folder(names: String) = desk { for (name in listOf("One.kl", "Two.kl", "notes.txt")) files["old/keys/$name"] = "$name\n"; rows.add(row("logger"), "folder|folder|-|$keys|old/keys|0644|0|0|$label|$names") }
+        fun placed(desk: LayerDesk) = Files.readAllLines(desk.plans).filter { "old/keys" in it }
+        fun rows(vararg names: String) = names.map { "file\t-\t$keys/$it\told/keys/$it\t-\t0644\t0\t0\t$label" }
+        check(placed(folder("-")) == rows("One.kl", "Two.kl", "notes.txt"))
+        val desk = folder("*.kl")
+        check(placed(desk) == rows("One.kl", "Two.kl"))
+        check(work(desk).contents.getValue("system/$keys/Two.kl").decodeToString() == "Two.kl\n")
+        Files.writeString(desk.place("old/keys/Three.kl"), "three\n")
+        refuse(REVIEWED, "${LayerTables.planFile(desk.model)} line") { plan(desk) }
+        contract(desk.review())
+        check(placed(desk) == rows("One.kl", "Three.kl", "Two.kl"))
+        refuse(INPUT_UNKNOWN, "neutral.tsv line ${desk.at(desk.row("folder")).second}: no file *.idc in old/keys") { plan(folder("*.idc")) }
+    }
+
     // A row that is gone from the recipe is still a line of the plan, also if it was the last one.
     @Test fun lostRow(): Unit = lab.run {
         for ((tag, line) in listOf("rm" to "remove - etc/stale - - - - - -", "list" to "edit priv-apps etc/permissions/neutral-list.xml - - 0644 0 0 u:object_r:system_file:s0")) {

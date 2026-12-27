@@ -23,7 +23,7 @@ update channel. Restarting the projector goes back to JMGO.
 
 The shared MT9681 recipe (`image-plan/layer/recipes/x50.tsv`) without the flags `xgimi` and `ota`: the base `arm64` with its platform set on this model's key and its own apps, the shared image parts
 (boot animation, first start settings, the blobs reader)
-and the rows of its line (`image-plan/layer/parts/model_steps.tsv`, `vendors/jmgo/lines/n5s/image/verify.tsv`): the codec and audio files read
+and the rows of its line (`image-plan/layer/parts/jmgo_n5s.tsv`, `vendors/jmgo/lines/n5s/image/verify.tsv`): the codec and audio files read
 read-only from the stock slot (`image/kd11cn_blobs_allow.txt`), the stock key layouts without JMGO's own key
 labels (`vendors/jmgo/lines/n5s/image/keylayout`, made by `tools/kt/kt key-layouts`) and the settings of its two Bluetooth
 remotes (`vendors/jmgo/lines/n5s/image/idc`: only the power key wakes the projector). The layouts of XGIMI's remotes are not in this image.

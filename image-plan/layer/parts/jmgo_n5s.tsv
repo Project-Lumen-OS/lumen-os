@@ -1,0 +1,6 @@
+layer-recipe	2
+when	operation	by	path	source	value	mode	uid	gid	label
+*	file	-	etc/lumen/kd11cn_blobs_allow.txt	{ALLOWF}	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/init/vendor_display_size.rc	platform/image/vendor_display_size.rc	-	0644	0	0	u:object_r:system_file:s0
+*	folder	-	product/usr/keylayout	vendors/jmgo/lines/n5s/image/keylayout	-	0644	0	0	u:object_r:system_file:s0
+*	folder	-	product/usr/idc	vendors/jmgo/lines/n5s/image/idc	-	0644	0	0	u:object_r:system_file:s0

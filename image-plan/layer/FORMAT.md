@@ -108,15 +108,15 @@ changes something. The end puts the settings of the first start behind all other
 | --- | --- |
 | `arm32_layer`, `arm64_layer` | what follows from the programs of the base |
 | `arm64_layer_z9x` | the Z9X, and the RS 20 and T10 with nearly the same system |
-| `xgimi_image` | every XGIMI projector: the kernel modules and the keys of the remotes |
-| `xgimi_idc` | the pointers of the remotes, for every XGIMI projector but the HB line and the Play 6 |
-| `xgimi_ab` | every XGIMI projector but the Play 6: the HDMI receiver, the picture settings that Lumen OS Live takes along, and the keys of the remote that the Play 6 has other ones for |
+| `xgimi_image` | every XGIMI projector: the kernel modules and the keys of its remotes, which are all files of `vendors/xgimi/image/keylayout` |
+| `xgimi_idc` | the pointers of the remotes, for every XGIMI projector but the HB line and the Play 6, which have the one of 000d:3841 alone |
+| `xgimi_ab` | every XGIMI projector but the Play 6: the HDMI receiver and the picture settings that Lumen OS Live takes along |
 | `mt9681` | the X50, TITAN, RS30, MIRA and AURA models, and that of Dangbei |
 | `nui_fifo` | the models on which our own program reads the eye protection of the vendor |
 | `blobs_reader`, `codec_places` | the files that a projector brings along itself, and the empty places for them |
 | `gapps_addon`, `live_install`, `update_client` | Google services from the installer, the installation out of Lumen OS Live, the updates |
 | `start_watch` | the way back from a start that never completes, for every projector with two system halves, also where only Lumen OS Live starts |
-| `model_steps` | the models of JMGO |
+| `jmgo_n5s` | the N5S line of JMGO: its remotes, the list of its codec files, the size of its composer |
 
 `when` is the condition (`*`, `flag`, `!flag`, `,` and, `|` or). `path` is below the
 system directory, `.` is this directory. The `mode` of a script below `etc/` is the word `script`: 0755, or 0644 for a model with `labels contexts`. `value` is a text for the row, in `"` if it begins or ends with a blank or a `"`.
@@ -126,6 +126,7 @@ system directory, `.` is this directory. The `mode` of a script below `etc/` is 
 | `include` | source = the name of a part: `arm64_layer` is `parts/arm64_layer.tsv` |
 | `directory` | path mode uid gid, label or `-`. `/name` is a directory beside the system directory |
 | `file`, `empty` | path mode uid gid label, source for `file`. by = `over` for a file in the place of one from an earlier row |
+| `folder` | path mode uid gid label, source = a folder of the checkout: every file of it, or those whose name fits the pattern in value, each one below path. The plan has a row for each of them, so a new file there is a new line for the review and no row here |
 | `remove` | path, or `.` with source = the removal list, see below |
 | `append` | path source, the content of the source behind that of the file |
 | `edit` | by = an editor, the rest as the editor needs it |
