@@ -17,7 +17,7 @@ import org.lumen.models.Models
  * The models and their packages, for a check that goes on. A build stops at the first model that is wrong. Here each of them is a problem in [report], and [known] and [packages] have the others. They are null if
  * there is not even that.
  */
-internal class MatrixRegistry(module: Path, /** Which package each model gets, see [AppRows]. */ rows: Path) {
+internal class MatrixRegistry(module: Path, /** Which package each model gets, see [AppRows]. */ rows: Path, /** The models that somebody asks for, null for all of them. The packages of the others need not be there. */ only: Set<String>? = null) {
     private val early = mutableListOf<MatrixProblem>()
     /** Null if nobody can read it. */
     val registry: Registry? = try {
@@ -37,7 +37,7 @@ internal class MatrixRegistry(module: Path, /** Which package each model gets, s
     init {
         val table = asked("the packages") { AppRows.parse("${rows.fileName}", Files.readString(rows)) }
         packages = if (known == null || table == null) null.also { unasked += "which package each model gets" } else asked("the packages of all models") {
-            AppAssignment(known, table) { model, failure -> report.add(MatrixProblem(MatrixIssue.APPS, model.id, null, null, null, "its packages: ${failure.message}")) }
+            AppAssignment(known, table) { model, failure -> if (only == null || model.id in only) report.add(MatrixProblem(MatrixIssue.APPS, model.id, null, null, null, "its packages: ${failure.message}")) }
         }
         // A model that is left out has its problem already and is no stranger.
         for (model in packages?.strangers.orEmpty() - declared.map { it.id }.toSet() - early.mapNotNull { it.model }.toSet()) report.add(MatrixProblem(MatrixIssue.NOT_DECLARED, null, null, null, null, "${rows.fileName}: packages for $model, which is no model"))

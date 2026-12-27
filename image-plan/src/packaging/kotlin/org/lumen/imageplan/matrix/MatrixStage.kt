@@ -112,12 +112,14 @@ internal class MatrixStage(private val module: Path, private val order: PackOrde
 internal fun matrixStage(module: Path, order: PackOrder, out: Path, workers: Int, models: String, tools: LayerTools = LayerTools.Real, skipped: (String) -> Unit = { println("MATRIX STAGE not asked: $it") }, read: ((LayerGround) -> Unit)? = null): Boolean {
     val start = System.nanoTime()
     Files.createDirectory(out)
-    val registry = MatrixRegistry(module, order.packages.resolve(AppBundle.INDEX))
+    val wanted = if (models == "all") null else models.split(',').toSet()
+    val registry = MatrixRegistry(module, order.packages.resolve(AppBundle.INDEX), wanted)
     val report = registry.report
     var asked = 0
     val trees = try {
-        val names = if (models == "all") registry.open.map { it.id } else models.split(',')
-        for (name in names - registry.open.map { it.id }.toSet()) report.add(MatrixProblem(MatrixIssue.NOT_DECLARED, null, null, null, null, "$name is no model that can be built"))
+        val all = registry.open.map { it.id }.toSet()
+        val names = wanted ?: all
+        for (name in names - all) report.add(MatrixProblem(MatrixIssue.NOT_DECLARED, null, null, null, null, "$name is no model that can be built"))
         val own = registry.open.filter { it.id in names }.also { asked = it.size }
         val known = registry.known ?: throw IllegalStateException("no model can be read")
         MatrixStage(module, order, registry, PackShared(module, order, known, assignment = registry.packages), tools).run { if (read == null) run(own, workers) else run(own, workers, read) }

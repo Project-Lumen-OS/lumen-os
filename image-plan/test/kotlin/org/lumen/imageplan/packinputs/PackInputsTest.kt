@@ -537,6 +537,9 @@ class PackInputsTest {
         // What this model does not take may be missing, or anything.
         val others = Files.list(bundle).use { all -> all.map { "${it.fileName}" }.toList() } - packages.map { "${it.recipe}.apk" } - AppBundle.INDEX
         stage(moved { for (other in others) Files.delete(it.resolve(other)) })
+        // The matrix of one model needs the packages of that one alone, as `image` leaves them.
+        val alone = moved { table(it) { all -> all.filterIndexed { index, line -> index == 0 || TITAN in line.split('\t')[5].split(',') } }; for (other in others) Files.delete(it.resolve(other)) }
+        check(matrixAnswer(alone) == listOf(TITAN) to emptyList<String>()) { "${matrixAnswer(alone)}" }
         // One byte of the package is another one. It is still a package, and the image has it.
         val other = moved { repack(it, name.removeSuffix(".apk")) }
         stage(other)
