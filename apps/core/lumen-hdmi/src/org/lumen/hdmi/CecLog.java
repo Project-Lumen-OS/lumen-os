@@ -75,7 +75,7 @@ public final class CecLog {
         Matcher m = MESSAGE.matcher(l);
         if (!m.matches()) return null;
         int[] v = Arrays.stream(m.group(2).split(":")).mapToInt(b -> Integer.parseInt(b, 16)).toArray();
-        int[] params = v.length > 2 ? Arrays.copyOfRange(v, 2, v.length) : new int[0];
+        int[] params = Arrays.copyOfRange(v, Math.min(2, v.length), v.length);
         return new Entry(m.group(1).charAt(0), v[0] >> 4, v[0] & 0xF, v.length > 1 ? v[1] : -1, params, -1, false, time);
     }
 }
