@@ -20,6 +20,7 @@ import org.lumen.sensors.SensorItem;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.sensors.SensorReader;
 import org.lumen.sensors.SensorValues;
+import org.lumen.signal.SignalItem;
 import org.lumen.signal.SignalState;
 
 /**
