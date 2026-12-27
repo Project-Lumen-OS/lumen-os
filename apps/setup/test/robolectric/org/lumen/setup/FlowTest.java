@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import org.junit.Test;
-import org.lumen.qr.QrCode;
+import org.lumen.qr.QrCodes;
 import org.lumen.qr.QrView;
 import org.lumen.setup.net.ListState;
 import org.lumen.ui.ThemeMode;
@@ -136,7 +136,7 @@ public final class FlowTest {
     @Test
     public void aCodeThatAPhoneCanRead() {
         // ---- QR geometry: whole-pixel modules in one path, the code fills the 400 card
-        QrCode q = QrCode.encode("https://yandex.ru/quasar/lumen?code=482913");
+        io.nayuki.qrcodegen.QrCode q = QrCodes.of("https://yandex.ru/quasar/lumen?code=482913");
         int qm = QrView.module(352, q.size, 0);
         assertWithMessage("the demo code: 29 modules of 12 px, " + qm * q.size + " px of the 400 card")
                 .that(q.size == 29 && qm == 12 && qm * q.size <= 352 && qm * q.size >= 0.84 * 400).isTrue();
