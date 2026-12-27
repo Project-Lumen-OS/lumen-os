@@ -61,7 +61,7 @@ internal class LayerFiles(checkout: Path, private val made: List<Path> = emptyLi
         const val MADE = "made/"
         const val FETCHED = "inputs/"
         private const val LOCK = "inputs.lock"
-        /** No file of a layer is longer. */ const val MAX = 8 shl 20
+        /** No file of a layer is longer. The compiled projector app of the Play 6 has almost nine. */ const val MAX = 16 shl 20
         /** What the build makes: the certificates for the updates of a model and what it can do, the code of a package for the base of the Play 6, and the sign-in helper for both processors. */
         private val madeNames = Regex("devices/[a-z0-9]+/image/(otacerts\\.zip|capabilities_prop\\.txt)|arm32-legacy/[A-Za-z0-9]+\\.(odex|vdex)|gmsprops/(liblumen_gmsprops-(arm|arm64)\\.so|lumen_gmsprops-(arm|arm64))")
 
