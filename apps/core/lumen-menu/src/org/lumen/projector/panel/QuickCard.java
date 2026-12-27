@@ -144,7 +144,7 @@ final class QuickCard {
             if (v != null) views.put(pl.id, v);
         }
         card.setContent(QuickPacker.pack(l), views);
-        if (list) for (CardTile t : card.tiles()) t.setChevron(t.kind == CardTile.LIST && opensPanel(t.key));
+        if (list) for (CardTile t : card.tiles()) t.setChevron(t.kind == CardTile.Kind.LIST && opensPanel(t.key));
         show(menu.now());
     }
 
@@ -172,10 +172,16 @@ final class QuickCard {
             if (r != null) r.setNamed(named || !spec.hasTile(pl.id));     // the model's own sliders show no name
             return r;
         }
-        boolean pencil = QuickCatalog.EDIT.equals(pl.id);
-        int kind = pl.as == Presentation.ROUND ? CardTile.ROUND : pl.as == Presentation.FOOTER ? (pencil ? CardTile.ROUND : CardTile.LIST)
-                : list ? CardTile.LIST : pl.as == Presentation.WIDE ? CardTile.WIDE : CardTile.SMALL;
+        CardTile.Kind kind = kind(pl, list);
         return tileViews.computeIfAbsent(pl.id + "|" + kind, k -> tile(pl.id, kind));
+    }
+
+    /** The footer has All settings as a row and the pencil as a circle. */
+    private static CardTile.Kind kind(Placement pl, boolean list) {
+        boolean footer = pl.as == Presentation.FOOTER;
+        if (pl.as == Presentation.ROUND || footer && QuickCatalog.EDIT.equals(pl.id)) return CardTile.Kind.ROUND;
+        if (footer || list) return CardTile.Kind.LIST;
+        return pl.as == Presentation.WIDE ? CardTile.Kind.WIDE : CardTile.Kind.SMALL;
     }
 
     /** The slider of {@code f}: the light level, a choice with one step per option (the iris), a number; null: it cannot be one. */
@@ -185,7 +191,7 @@ final class QuickCard {
         return rows.cardSlider(f, number ? title(f.id) : menu.s(f.title), number ? icon(f.id) : f.icon);
     }
 
-    private CardTile tile(String id, int kind) {
+    private CardTile tile(String id, CardTile.Kind kind) {
         CardTile t = new CardTile(app, id, kind, icon(id), title(id), () -> MenuController.safe("tile " + id, () -> menu.window.onTile(id)));
         if (FeatureId.KEYSTONE_AK_NOW.id.equals(id)) t.setValue(menu.s(R.string.lumen_qpd_autocorrect_value));
         FeatureId f = FeatureId.of(id);

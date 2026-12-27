@@ -22,12 +22,14 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
+import org.lumen.menu.Arrow;
 import org.lumen.menu.KeyEntry;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.EqBandsRow;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.PagedPanel;
+import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.Stay;
 import org.lumen.ui.Palette;
@@ -38,6 +40,7 @@ import org.lumen.ui.theme.Ui;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -85,19 +88,7 @@ final class MenuView extends PagedPanel {
     }
 
     /** One All settings category: a section page with its rail label and icon. */
-    static final class Cat {
-        final String key;
-        final CharSequence label;
-        final int icon;
-        final Page page;
-
-        Cat(String key, CharSequence label, int icon, Page page) {
-            this.key = key;
-            this.label = label;
-            this.icon = icon;
-            this.page = page;
-        }
-    }
+    record Cat(String key, CharSequence label, int icon, Page page) {}
 
     /** The first frame of the window says in the log how long it took from here (tools/kt, kt measure). */
     private final long begun = SystemClock.uptimeMillis();
@@ -181,11 +172,30 @@ final class MenuView extends PagedPanel {
     /** A page level change slides in from the deeper side: right of the menu, left of a mirrored one. */
     private int deeper(int direction) { return right ? -direction : direction; }
 
-    /** True while All settings is shown (or about to be). */
+    /** True while All settings is shown (or about to be), also under a sheet that it opened. */
     boolean isAllMode() { return cats != null && stack.size() > 1; }
 
+    /** What the window shows for the page on top. */
+    private enum Shows {
+        /** the light level alone in a slim bar */
+        BAR,
+        CARD,
+        /** a page in the panel beside the card */
+        POPUP,
+        /** a page that brings its own surface (the sound output) */
+        SHEET,
+        ALL_SETTINGS
+    }
+
+    private Shows shows() {
+        if (bar) return Shows.BAR;
+        if (stack.size() <= 1) return Shows.CARD;
+        if (stack.peek() instanceof SheetPage) return Shows.SHEET;
+        return isAllMode() ? Shows.ALL_SETTINGS : Shows.POPUP;
+    }
+
     /** Key of the All settings category shown, or null. */
-    String allCategory() { return isAllMode() && cat >= 0 ? cats.get(cat).key : null; }
+    String allCategory() { return isAllMode() && cat >= 0 ? cats.get(cat).key() : null; }
 
     // ------------------------------------------------------------------ PagedPanel API (own stack)
     @Override public Page currentPage() { return stack.peek(); }
@@ -265,15 +275,12 @@ final class MenuView extends PagedPanel {
         if (side != null && host.onSideBack()) return true;
         boolean inList = isAllMode() && root != null && all.inList(root.findFocus());
         if (keyEntry.backCloses(stack.size(), inList)) return false;     // a remote key's page: BACK closes, as stock
-        if (stack.peek() instanceof SheetPage) return pop();
-        if (isAllMode() && root != null) {
-            switch (MenuLayout.backStep(stack.size(), all.inList(root.findFocus()))) {
-                case MenuLayout.BACK_POP: return pop();
-                case MenuLayout.BACK_RAIL: focusRail(); return true;
-                default: closeAll(); return true;
-            }
+        if (stack.peek() instanceof SheetPage || !isAllMode() || root == null) return pop();
+        switch (MenuLayout.backStep(stack.size(), inList)) {
+            case PAGE: return pop();
+            case RAIL: focusRail(); return true;
+            default: closeAll(); return true;
         }
-        return pop();
     }
 
     @Override
@@ -299,7 +306,7 @@ final class MenuView extends PagedPanel {
         cat = Math.max(0, Math.min(cats.size() - 1, index));
         allAnchor = anchorKey;
         if (anchorKey != null) card.remember(anchorKey);
-        Page p = cats.get(cat).page;
+        Page p = cats.get(cat).page();
         int fi = focusRow == null ? -1 : p.rows().indexOf(focusRow);
         allFocusList = fi >= 0;
         allFocusRow = fi >= 0 ? focusRow : null;
@@ -313,7 +320,7 @@ final class MenuView extends PagedPanel {
         while (stack.size() > 2) stack.pop().hidden();
         stack.pop().hidden();
         cat = index;
-        Page p = cats.get(cat).page;
+        Page p = cats.get(cat).page();
         p.setInitialFocus(-1);
         stack.push(p);
         allFocusList = false;
@@ -366,7 +373,7 @@ final class MenuView extends PagedPanel {
             sd.getPaint().setDither(true);                    // no bands in the dark picture of a projector
             root.setBackground(sd);
         }
-        if (card.getParent() instanceof ViewGroup) ((ViewGroup) card.getParent()).removeView(card);
+        detach(card);
         card.setBar(bar);
         // a direct open into All settings (the settings button set to Picture, an outside address) never shows the
         // card, which would stand at full alpha and fade out under All settings: a flash of the quick menu
@@ -441,7 +448,7 @@ final class MenuView extends PagedPanel {
         if (popup != null) popup.clear();
         hideSheet();
         if (all != null) all.clear();
-        if (held != null) { held.setHeld(false); held = null; }
+        hold(null);
         if (card.getParent() == root && root != null) root.removeView(card);
         card.setVisibility(View.VISIBLE);
         card.setAlpha(1f);
@@ -457,25 +464,25 @@ final class MenuView extends PagedPanel {
         } catch (Throwable t) {
             Log.w(TAG, "key: " + t);
         }
-        int dir = dirOf(ev.getKeyCode());
-        if (dir < 0) return false;
-        if (bar) return dir == MenuLayout.UP || dir == MenuLayout.DOWN;   // LEFT / RIGHT go to the slider
-        boolean down = ev.getAction() == KeyEvent.ACTION_DOWN;
-        int pane = MenuLayout.toward(dir, right);                   // between the panes a mirrored menu swaps LEFT / RIGHT
-        if (stack.peek() instanceof SheetPage) {                   // UP / DOWN: its rows, LEFT: back
-            if (pane == MenuLayout.LEFT && down && ev.getRepeatCount() == 0) pop();
-            return dir != MenuLayout.UP && dir != MenuLayout.DOWN;
-        }
-        if (isAllMode() && all != null) return allKey(pane, down, ev.getRepeatCount());
-        if (stack.size() > 1) {
-            View f = popup.findFocus();
-            if (dir == MenuLayout.LEFT || dir == MenuLayout.RIGHT) {
-                if (stepsItself(f)) return false;
-                if (pane == MenuLayout.LEFT && down && ev.getRepeatCount() == 0) pop();
+        Arrow dir = Arrow.of(ev.getKeyCode());
+        if (dir == null) return false;
+        boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, first = down && ev.getRepeatCount() == 0;
+        Arrow pane = dir.toward(right);                          // between the panes a mirrored menu swaps LEFT / RIGHT
+        switch (shows()) {
+            case BAR: return !dir.sideways();                     // LEFT / RIGHT go to the slider
+            case SHEET:                                           // UP / DOWN: its rows, LEFT: back
+                if (pane == Arrow.LEFT && first) pop();
+                return dir.sideways();
+            case ALL_SETTINGS: return allKey(pane, down, first);
+            case POPUP:                                           // UP / DOWN: its rows
+                if (!dir.sideways() || stepsItself(popup.findFocus())) return false;
+                if (pane == Arrow.LEFT && first) pop();
                 return true;
-            }
-            return false;                                      // UP / DOWN: rows of the popup
+            default: return cardKey(dir, down, first);
         }
+    }
+
+    private boolean cardKey(Arrow dir, boolean down, boolean first) {
         int[] cell = card.focusedCell();
         if (cell == null) {
             if (down) card.focusRemembered();
@@ -483,15 +490,14 @@ final class MenuView extends PagedPanel {
         }
         List<List<String>> rows = card.rows();
         String key = rows.get(cell[0]).get(cell[1]);
-        if (card.isSlider(key) && (dir == MenuLayout.LEFT || dir == MenuLayout.RIGHT)) return false;
-        if (!down) return true;
-        int[] to = MenuLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right, card::span);
+        if (card.isSlider(key) && dir.sideways()) return false;
+        MenuLayout.Step to = !down ? null : MenuLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right, card::span);
         if (to == null) return true;
-        if (to[2] == MenuLayout.OPEN) {
-            if (ev.getRepeatCount() == 0) host.openPopup(key);
+        if (to.opens()) {
+            if (first) host.openPopup(key);
             return true;
         }
-        View v = card.cell(rows.get(to[0]).get(to[1]));
+        View v = card.cell(rows.get(to.row()).get(to.col()));
         if (v != null) v.requestFocus();
         return true;
     }
@@ -500,55 +506,35 @@ final class MenuView extends PagedPanel {
         return f instanceof ChoiceRow || f instanceof SliderRow || f instanceof EqBandsRow;
     }
 
-    private boolean allKey(int dir, boolean down, int repeat) {
+    /** All settings: UP / DOWN go along the rail or the list, RIGHT into the list, LEFT out of it and off the rail. */
+    private boolean allKey(Arrow dir, boolean down, boolean first) {
         View f = root.findFocus();
-        if (f instanceof EqBandsRow && ((EqBandsRow) f).isEditing()) return false;   // its own UP / DOWN while editing
+        if (f instanceof EqBandsRow bands && bands.isEditing()) return false;   // its own UP / DOWN while editing
         if (f instanceof PinRow) return false;                 // the child lock password: every arrow is a key of it
         if (all.inList(f)) {
-            if (dir == MenuLayout.LEFT || dir == MenuLayout.RIGHT) {
-                if (stepsItself(f)) return false;
-                if (dir == MenuLayout.LEFT && down && repeat == 0) {
-                    if (stack.size() > 2) pop();
-                    else focusRail();
-                }
+            if (!dir.sideways()) {
+                if (down) all.moveInList(f, dir == Arrow.DOWN);
                 return true;
             }
-            if (down) all.moveInList(f, dir == MenuLayout.DOWN);
+            if (stepsItself(f)) return false;
+            if (dir == Arrow.LEFT && first) {
+                if (stack.size() > 2) pop();
+                else focusRail();
+            }
             return true;
         }
-        if (!down) return true;
-        switch (dir) {
-            case MenuLayout.UP:
-            case MenuLayout.DOWN: {
-                int n = MenuLayout.railMove(cat, cats.size(), dir);
-                if (n >= 0) {
-                    selectCategory(n);
-                    all.focusRail(cat);
-                }
-                return true;
+        if (!dir.sideways()) {
+            int to = down ? MenuLayout.railMove(cat, cats.size(), dir == Arrow.DOWN) : -1;
+            if (to >= 0) {
+                selectCategory(to);
+                all.focusRail(cat);
             }
-            case MenuLayout.RIGHT:
-                if (repeat == 0) enterList();
-                return true;
-            case MenuLayout.LEFT:                               // off the rail: as BACK there, one level
-                if (repeat == 0) {
-                    if (MenuLayout.backStep(stack.size(), false) == MenuLayout.BACK_POP) pop();
-                    else closeAll();
-                }
-                return true;
-            default:
-                return true;
+        } else if (first) {
+            if (dir == Arrow.RIGHT) enterList();
+            else if (MenuLayout.backStep(stack.size(), false) == MenuLayout.Back.PAGE) pop();      // off the rail: as BACK there, one level
+            else closeAll();
         }
-    }
-
-    private static int dirOf(int k) {
-        switch (k) {
-            case KeyEvent.KEYCODE_DPAD_UP: return MenuLayout.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return MenuLayout.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: return MenuLayout.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: return MenuLayout.RIGHT;
-            default: return -1;
-        }
+        return true;
     }
 
     // ------------------------------------------------------------------ the pencil editor's sheet
@@ -557,16 +543,13 @@ final class MenuView extends PagedPanel {
         if (root == null || v == null) return;
         if (side != null && side != v) hideSide();
         hidePopup();
-        if (v.getParent() instanceof ViewGroup && v.getParent() != root) ((ViewGroup) v.getParent()).removeView(v);
+        if (v.getParent() != root) detach(v);
         if (v.getParent() == null) {
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px(MenuLayout.SIDE_W), px(MenuLayout.SIDE_H));
             side(lp, MenuLayout.SIDE_X);
             lp.topMargin = px(MenuLayout.MARGIN);
             root.addView(v, lp);
-            v.setAlpha(0f);
-            v.setTranslationX(edge(Ui.pxf(ctx, MenuLayout.POP_SHIFT)));
-            v.animate().alpha(1f).translationX(0f).setDuration(MenuLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
-                    .start();
+            slideIn(v, 1);
         }
         side = v;
         card.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
@@ -577,7 +560,16 @@ final class MenuView extends PagedPanel {
         View v = side;
         side = null;
         v.animate().cancel();
-        if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+        detach(v);
+    }
+
+    private static void detach(View v) { if (v.getParent() instanceof ViewGroup parent) parent.removeView(v); }
+
+    /** A surface beside the card comes in from the menu's side, or from the other one ({@code from} -1). */
+    private void slideIn(View v, int from) {
+        v.setAlpha(0f);
+        v.setTranslationX(edge(Ui.pxf(ctx, MenuLayout.POP_SHIFT)) * from);
+        v.animate().alpha(1f).translationX(0f).setDuration(MenuLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT).start();
     }
 
     boolean hasSide() { return side != null; }
@@ -611,47 +603,47 @@ final class MenuView extends PagedPanel {
 
     private void render(int direction) {
         Page top = stack.peek();
-        if (top == null) return;
-        if (top instanceof SheetPage && stack.size() > 1 && !bar) {
-            renderSheet((SheetPage) top, direction);
-            return;
+        Shows now = shows();
+        if (now != Shows.SHEET) hideSheet();
+        switch (now) {
+            case BAR, CARD -> renderCard(top);
+            case POPUP -> renderPopup(top, direction);
+            case SHEET -> renderSheet((SheetPage) top, direction);
+            case ALL_SETTINGS -> renderAll(top, direction);
         }
-        hideSheet();
-        if (isAllMode() && all != null) {
-            renderAll(top, direction);
-            return;
+    }
+
+    private void renderCard(Page top) {
+        hideAll();
+        hidePopup();
+        card.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        View focusTo = bar ? card.lamp() : null;
+        if (focusTo != null) focusTo.post(() -> { if (focusTo.isAttachedToWindow()) focusTo.requestFocus(); });
+        else {
+            // before the window is attached requestFocus does nothing: try now and again once laid out
+            if (card.isAttachedToWindow()) card.focusRemembered();
+            card.post(() -> { if (stack.size() <= 1 && card.isAttachedToWindow()) card.focusRemembered(); });
         }
-        if (all != null && all.getVisibility() == View.VISIBLE) hideAll();
-        if (stack.size() <= 1 || bar) {
-            hidePopup();
-            card.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-            View focusTo = bar ? card.lamp() : null;
-            if (focusTo != null) focusTo.post(() -> { if (focusTo.isAttachedToWindow()) focusTo.requestFocus(); });
-            else {
-                // before the window is attached requestFocus does nothing: try now and again once laid out
-                if (card.isAttachedToWindow()) card.focusRemembered();
-                card.post(() -> { if (stack.size() <= 1 && card.isAttachedToWindow()) card.focusRemembered(); });
-            }
-            // focus is back on the tile first, so letting go of its held look does not blink it
-            if (held != null) { held.setHeld(false); held = null; }
-            safeShown(top);
-            return;
-        }
-        // popup level: the section page is the one right above the root
-        Page section = null;
-        int i = 0;
-        for (java.util.Iterator<Page> it = stack.descendingIterator(); it.hasNext(); i++) {
-            Page p = it.next();
-            if (i == 1) { section = p; break; }
-        }
-        String anchorKey = host.anchorFor(section);
+        hold(null);                       // focus is back on the tile first, so letting go of its held look does not blink it
+        safeShown(top);
+    }
+
+    /** The tile whose popup is open keeps its focused look; null: none is. */
+    private void hold(CardTile t) {
+        if (held == t) return;
+        if (held != null) held.setHeld(false);
+        held = t;
+        if (t != null) t.setHeld(true);
+    }
+
+    private void renderPopup(Page top, int direction) {
+        hideAll();
+        Iterator<Page> pages = stack.descendingIterator();
+        pages.next();                                          // the card
+        String anchorKey = host.anchorFor(pages.next());       // the section page is the one right above it
         CardTile anchor = anchorKey == null ? null : card.tile(anchorKey);
         if (anchor != null) card.remember(anchorKey);
-        if (held != anchor) {
-            if (held != null) held.setHeld(false);
-            held = anchor;
-            if (held != null) held.setHeld(true);
-        }
+        hold(anchor);
         card.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         boolean wasOpen = popup.getVisibility() == View.VISIBLE && !popupLeaving;   // on its way out: comes back in
         clearAccent();
@@ -660,8 +652,7 @@ final class MenuView extends PagedPanel {
         // a popup pushed before the window was laid out (direct opens: KEYSTONE key, restorer, BACK from zoom) would
         // stay at the top margin: place it again beside its tile once the card has its layout
         if (!card.isLaidOut() || (anchor != null && !anchor.isLaidOut())) {
-            final CardTile a = anchor;
-            card.post(() -> { if (stack.size() > 1 && !isAllMode() && popup.getVisibility() == View.VISIBLE) place(a); });
+            card.post(() -> { if (stack.size() > 1 && !isAllMode() && popup.getVisibility() == View.VISIBLE) place(anchor); });
         }
         // the page's shown hook first (it may enable / disable rows), then the focus, picked when it is applied
         safeShown(top);
@@ -688,23 +679,20 @@ final class MenuView extends PagedPanel {
             popup.animate().cancel();
             popup.setVisibility(View.GONE);
         }
-        if (all != null && all.getVisibility() == View.VISIBLE) all.setVisibility(View.INVISIBLE);
+        if (all.getVisibility() == View.VISIBLE) all.setVisibility(View.INVISIBLE);
         card.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         OutputSheet v = top.sheet;
         boolean fresh = v != sheet || v.getParent() != root;
         if (fresh) {
             hideSheet();
-            if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+            detach(v);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             side(lp, isAllMode() ? MenuLayout.ALL_X : MenuLayout.SIDE_X);
             lp.topMargin = px(MenuLayout.MARGIN);
             root.addView(v, lp);
             sheet = v;
-            v.setAlpha(0f);
-            v.setTranslationX(edge(Ui.pxf(ctx, MenuLayout.POP_SHIFT)) * (direction < 0 ? -1 : 1));
-            v.animate().alpha(1f).translationX(0f).setDuration(MenuLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
-                    .start();
+            slideIn(v, direction < 0 ? -1 : 1);
         }
         safeShown(top);
         v.post(() -> { if (v.isAttachedToWindow() && stack.peek() == top && !v.hasFocus()) v.focusFirst(); });
@@ -715,17 +703,17 @@ final class MenuView extends PagedPanel {
         OutputSheet v = sheet;
         sheet = null;
         v.animate().cancel();
-        if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+        detach(v);
     }
 
     private void renderAll(Page top, int direction) {
         hidePopup();
-        if (held != null) { held.setHeld(false); held = null; }
+        hold(null);
         card.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         boolean category = stack.size() == 2;
         all.setRail(cats, cat);
         boolean wasShown = all.getVisibility() == View.VISIBLE;
-        all.fill(category ? cats.get(cat).label : top.getTitle(), top, wasShown && direction != 0 ? direction : 0);
+        all.fill(category ? cats.get(cat).label() : top.getTitle(), top, wasShown && direction != 0 ? direction : 0);
         if (!wasShown) showAll();
         safeShown(top);
         View row = allFocusRow;
@@ -752,6 +740,7 @@ final class MenuView extends PagedPanel {
     }
 
     private void hideAll() {
+        if (all == null || all.getVisibility() != View.VISIBLE) return;
         all.animate().cancel();
         all.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, 30))).setDuration(MenuLayout.POP_FADE_MS)
                 .setInterpolator(Curves.EASE_OUT).withEndAction(() -> {
@@ -827,12 +816,10 @@ final class MenuView extends PagedPanel {
 
     // ------------------------------------------------------------------ focus watch
     private void onFocusMoved(View now) {
-        View row = null;
-        if (now != null && now.getParent() instanceof MenuRowFrame
-                && ((MenuRowFrame) now.getParent()).kind == MenuRowFrame.NATIVE) row = now;
+        View row = now != null && now.getParent() instanceof MenuRowFrame frame && frame.kind == MenuRowFrame.Kind.NATIVE ? now : null;
         if (row != accentRow) {
             clearAccent();
-            if (row instanceof org.lumen.projector.ui.Row) {
+            if (row instanceof Row) {
                 row.setLayerType(View.LAYER_TYPE_HARDWARE, accent);
                 accentRow = row;
             }
@@ -840,8 +827,7 @@ final class MenuView extends PagedPanel {
         if (isAllMode() && all != null) {
             boolean inList = all.inList(now);
             all.setListFocused(inList);
-            all.showTip(inList ? host.tipForRow(now) : null, inList && now instanceof org.lumen.projector.ui.Row
-                    ? ((org.lumen.projector.ui.Row) now).getTitle() : null);
+            all.showTip(inList ? host.tipForRow(now) : null, inList && now instanceof Row on ? on.getTitle() : null);
         }
     }
 

@@ -4,17 +4,14 @@ package org.lumen.projector.panel;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Typeface;
 import android.text.TextPaint;
 import android.util.Log;
-import android.util.SparseArray;
 
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.Inter;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Theme.Color;
-import org.lumen.ui.theme.Theme.Weight;
 import org.lumen.ui.theme.TextStyle;
 
 /**
@@ -99,6 +96,8 @@ final class MenuStyle {
         p.setTypeface(org.lumen.ui.theme.Ui.font(c, s));
     }
 
+    /** False while the system animations are off (developer or accessibility setting "remove animations"). */
+    static boolean motion() { return android.animation.ValueAnimator.areAnimatorsEnabled(); }
 
     /**
      * An animated tile icon (an AnimatedVectorDrawable). At rest it draws the vector's own
@@ -106,9 +105,6 @@ final class MenuStyle {
      * leave it on the animation's FIRST frame (the picture circles collapsed, draw-on waves hidden), so rest() swaps
      * in a fresh, never started copy instead.
      */
-    /** False while the system animations are off (developer or accessibility setting "remove animations"). */
-    static boolean motion() { return android.animation.ValueAnimator.areAnimatorsEnabled(); }
-
     static final class Icon {
         private final android.view.View owner;
         private final int res;
@@ -159,6 +155,25 @@ final class MenuStyle {
         void release() {
             if (d != null) d.setCallback(null);
         }
+    }
+
+    /** The icon {@code res} in one colour with its middle at {@code cx}, {@code cy}; 0: none. */
+    static void icon(Canvas c, Context ctx, int res, float cx, float cy, float size, int tint) { icon(c, ctx, res, cx, cy, size, tint, false); }
+
+    /** The way back, which points the other way in a right to left language (an auto-mirrored arrow). */
+    static void backArrow(Canvas c, Context ctx, float cx, float cy, float size, int tint) {
+        icon(c, ctx, org.lumen.projector.R.drawable.lumen_ic_arrow_back, cx, cy, size, tint, rtl(ctx));
+    }
+
+    private static void icon(Canvas c, Context ctx, int res, float cx, float cy, float size, int tint, boolean mirrored) {
+        android.graphics.drawable.Drawable d = res == 0 ? null : ctx.getDrawable(res);
+        if (d == null) return;
+        d = d.mutate();
+        d.setTint(tint);
+        d.setLayoutDirection(mirrored ? android.view.View.LAYOUT_DIRECTION_RTL : android.view.View.LAYOUT_DIRECTION_LTR);
+        int s = Math.round(size), left = Math.round(cx - s / 2f), top = Math.round(cy - s / 2f);
+        d.setBounds(left, top, left + s, top + s);
+        d.draw(c);
     }
 
     private static final Paint MASK = new Paint(Paint.ANTI_ALIAS_FLAG);

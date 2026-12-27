@@ -13,8 +13,6 @@ import android.text.StaticLayout;
 import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.text.TextUtils;
-import android.util.Log;
-import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -309,9 +307,9 @@ final class AllSettingsView extends ViewGroup {
             setFocusable(true);
             setFocusableInTouchMode(false);
             setDefaultFocusHighlightEnabled(false);
-            setContentDescription(cat.label);
+            setContentDescription(cat.label());
             label = MenuStyle.text(c, Theme.Text.MENU_LABEL, MenuStyle.INK);
-            icon = new MenuStyle.Icon(this, cat.icon);
+            icon = new MenuStyle.Icon(this, cat.icon());
         }
 
         @Override
@@ -403,7 +401,7 @@ final class AllSettingsView extends ViewGroup {
             float start = pad + d + px(18);
             int avail = Math.max(1, Math.round(w - start - px(12)));
             if (layout == null || layoutW != avail || layoutRtl != rtl) {
-                CharSequence t = cat.label == null ? "" : cat.label;
+                CharSequence t = cat.label() == null ? "" : cat.label();
                 layout = StaticLayout.Builder.obtain(t, 0, t.length(), label, avail)
                         .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).setMaxLines(2)
                         .setTextDirection(rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.LTR)

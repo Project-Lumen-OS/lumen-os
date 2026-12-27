@@ -9,7 +9,6 @@ import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
 import android.view.View;
 
-import org.lumen.projector.R;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
@@ -65,16 +64,8 @@ final class PopupParts {
             float y0 = 0;
             if (back != null) {
                 crumb.setColor(MenuStyle.MUTE);
-                Drawable a = ctx.getDrawable(R.drawable.lumen_ic_arrow_back);
                 float s = px(ctx, 20);
-                if (a != null) {
-                    a = a.mutate();
-                    a.setTint(MenuStyle.MUTE);
-                    a.setLayoutDirection(rtl ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);   // auto-mirrored arrow
-                    int al = Math.round(MenuLayout.atStart(rtl, w, 0, s));
-                    a.setBounds(al, Math.round(px(ctx, 2)), al + Math.round(s), Math.round(px(ctx, 2) + s));
-                    a.draw(c);
-                }
+                MenuStyle.backArrow(c, ctx, MenuLayout.atStart(rtl, w, 0, s) + s / 2f, px(ctx, 2) + s / 2f, s, MenuStyle.MUTE);
                 float bw = crumb.measureText(back, 0, back.length());
                 c.drawText(back, 0, back.length(), MenuLayout.atStart(rtl, w, s + px(ctx, 8), bw), px(ctx, 17), crumb);
                 y0 = px(ctx, 32);
@@ -155,15 +146,7 @@ final class PopupParts {
                 float cl = MenuLayout.atStart(rtl, w, x, h);
                 r.set(cl, cy - h / 2f, cl + h, cy + h / 2f);
                 c.drawRoundRect(r, px(ctx, Theme.Radius.MENU_CHIP), px(ctx, Theme.Radius.MENU_CHIP), chip);
-                Drawable a = ctx.getDrawable(R.drawable.lumen_ic_arrow_back);
-                if (a != null) {
-                    a = a.mutate();
-                    a.setTint(MenuStyle.INK);
-                    a.setLayoutDirection(rtl ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);   // auto-mirrored arrow
-                    int s = Math.round(px(ctx, 20));
-                    a.setBounds(Math.round(cl + (h - s) / 2f), Math.round(cy - s / 2f), Math.round(cl + (h + s) / 2f), Math.round(cy + s / 2f));
-                    a.draw(c);
-                }
+                MenuStyle.backArrow(c, ctx, cl + h / 2f, cy, px(ctx, 20), MenuStyle.INK);
                 x -= between;
             }
             if (ok != null) {

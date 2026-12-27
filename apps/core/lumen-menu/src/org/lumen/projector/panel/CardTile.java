@@ -10,7 +10,6 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.drawable.Animatable;
 import android.graphics.drawable.AnimatedVectorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
@@ -38,12 +37,28 @@ import org.lumen.ui.theme.Ui;
  */
 final class CardTile extends View {
     private static final String TAG = "LumenPanel";
-    static final int WIDE = 0, SMALL = 1, ROUND = 2;
-    /** One row of the list look (pencil editor): icon, name, value on the right; All settings as a footer button too. */
-    static final int LIST = 3;
+
+    enum Kind {
+        WIDE(MenuLayout.TILE_RADIUS, MenuLayout.FOCUS_SCALE),
+        SMALL(MenuLayout.TILE_RADIUS, MenuLayout.FOCUS_SCALE),
+        ROUND(MenuLayout.ROUND / 2f, MenuLayout.ROUND_FOCUS_SCALE),
+        /** One row of the list look (pencil editor): icon, name, value on the right; All settings as a footer button too. It spans the card, so it grows less. */
+        LIST(MenuLayout.ROW_RADIUS, MenuLayout.LIST_FOCUS_SCALE);
+
+        /** The corner, design px, and the scale with the focus (stock). */
+        final float radius, focusScale;
+
+        Kind(float radius, float focusScale) {
+            this.radius = radius;
+            this.focusScale = focusScale;
+        }
+    }
+
+    /** What the pencil editor does with the item now. */
+    enum Mark { SELECTED, MOVING }
 
     final String key;
-    final int kind;
+    final Kind kind;
     private final Runnable onOk;
     /** A held OK (eye protection: its popup), run on the release. Null: a held OK is a plain OK. */
     private Runnable onLongOk;
@@ -73,7 +88,7 @@ final class CardTile extends View {
     private int twoW = -1;
     private boolean twoRtl;
 
-    CardTile(Context c, String key, int kind, int iconRes, CharSequence title, Runnable onOk) {
+    CardTile(Context c, String key, Kind kind, int iconRes, CharSequence title, Runnable onOk) {
         super(c);
         this.key = key;
         this.kind = kind;
@@ -83,7 +98,7 @@ final class CardTile extends View {
         setFocusableInTouchMode(false);
         setDefaultFocusHighlightEnabled(false);
         setContentDescription(this.title);
-        radius = Ui.pxf(c, kind == ROUND ? MenuLayout.ROUND / 2f : kind == LIST ? MenuLayout.ROW_RADIUS : MenuLayout.TILE_RADIUS);
+        radius = Ui.pxf(c, kind.radius);
         titleP = MenuStyle.text(c, Theme.Text.MENU_LABEL, MenuStyle.INK);
         valueP = MenuStyle.text(c, Theme.Text.MENU_VALUE, MenuStyle.MUTE);
         labelP = MenuStyle.text(c, Theme.Text.MENU_CHIP, Theme.Color.WHITE);
@@ -91,7 +106,7 @@ final class CardTile extends View {
         setIcon(iconRes);
         setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), kind == ROUND ? v.getHeight() / 2f : radius);
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), kind == Kind.ROUND ? v.getHeight() / 2f : radius);
             }
         });
         setOutlineSpotShadowColor(MenuStyle.SHADOW_ACCENT);
@@ -215,12 +230,12 @@ final class CardTile extends View {
     private void animateFocus(boolean on) {
         focusAnim = run(focusAnim, focus, on ? 1f : 0f, MenuLayout.FOCUS_MS, Curves.EASE_OUT, v -> {
             focus = v;
-            float s = 1f + (focusScale() - 1f) * v;
+            float s = 1f + (kind.focusScale - 1f) * v;
             setScaleX(s);
             setScaleY(s);
-            setElevation(kind == ROUND ? 0f : Ui.pxf(getContext(), Theme.Elevation.E14) * v);
+            setElevation(kind == Kind.ROUND ? 0f : Ui.pxf(getContext(), Theme.Elevation.E14) * v);
         });
-        if (kind == SMALL) {
+        if (kind == Kind.SMALL) {
             liftAnim = run(liftAnim, lift, on ? 1f : 0f, on ? 360 : 220, on ? Curves.SPRING : Curves.EASE_OUT,
                     v -> lift = v);
             labelAnim = run(labelAnim, label, on ? 1f : 0f, on ? 300 : 160, Curves.EASE_OUT, v -> label = v);
@@ -233,11 +248,6 @@ final class CardTile extends View {
             marqueeStart = -1;
         }
         invalidate();
-    }
-
-    /** Stock focus scale: 1.12 for a circle, 1.04 for a list row (it spans the card), 1.08 for a tile. */
-    private float focusScale() {
-        return kind == ROUND ? MenuLayout.ROUND_FOCUS_SCALE : kind == LIST ? MenuLayout.LIST_FOCUS_SCALE : MenuLayout.FOCUS_SCALE;
     }
 
     private interface F { void set(float v); }
@@ -274,11 +284,11 @@ final class CardTile extends View {
         for (ValueAnimator a : new ValueAnimator[]{focusAnim, liftAnim, labelAnim}) if (a != null) a.cancel();
         boolean f = isFocused();
         focus = f ? 1f : 0f;
-        lift = label = kind == SMALL && f ? 1f : 0f;
-        float s = f ? focusScale() : 1f;
+        lift = label = kind == Kind.SMALL && f ? 1f : 0f;
+        float s = f ? kind.focusScale : 1f;
         setScaleX(s);
         setScaleY(s);
-        setElevation(f && kind != ROUND ? Ui.pxf(getContext(), Theme.Elevation.E14) : 0f);
+        setElevation(f && kind != Kind.ROUND ? Ui.pxf(getContext(), Theme.Elevation.E14) : 0f);
         if (!f) resetIcon();
         invalidate();
     }
@@ -291,30 +301,31 @@ final class CardTile extends View {
         int w = getWidth(), h = getHeight();
         bg.setColor(MenuStyle.lerp(MenuStyle.TILE, MenuStyle.ACCENT, focus));
         rect.set(0, 0, w, h);
-        float rad = kind == ROUND ? h / 2f : radius;
+        float rad = kind == Kind.ROUND ? h / 2f : radius;
         c.drawRoundRect(rect, rad, rad, bg);
-        if (kind == WIDE) drawWide(c, w, h);
-        else if (kind == SMALL) drawSmall(c, w, h);
-        else if (kind == LIST) drawList(c, w, h);
-        else drawIcon(c, w / 2f, h / 2f, px(28), 1f);
-        if (mark != 0) {                                   // the editor: the item chosen (ring) or moving (white ring)
-            markP.setColor(mark == MARK_MOVING ? Theme.Color.WHITE : MenuStyle.SELECTED);
+        switch (kind) {
+            case WIDE -> drawWide(c, w, h);
+            case SMALL -> drawSmall(c, w, h);
+            case LIST -> drawList(c, w, h);
+            case ROUND -> drawIcon(c, w / 2f, h / 2f, px(28), 1f);
+        }
+        if (mark != null) {                                // the editor: the item chosen (ring) or moving (white ring)
+            markP.setColor(mark == Mark.MOVING ? Theme.Color.WHITE : MenuStyle.SELECTED);
             float in = markP.getStrokeWidth() / 2f;
             rect.set(in, in, w - in, h - in);
             c.drawRoundRect(rect, rad - in, rad - in, markP);
         }
     }
 
-    static final int MARK_SELECTED = 1, MARK_MOVING = 2;
-    private int mark;
+    private Mark mark;
     private final Paint markP = new Paint(Paint.ANTI_ALIAS_FLAG);
     {
         markP.setStyle(Paint.Style.STROKE);
         markP.setStrokeWidth(Ui.pxf(getContext(), Theme.Stroke.W3));
     }
 
-    /** The pencil editor's mark on this tile: 0, {@link #MARK_SELECTED} or {@link #MARK_MOVING}. */
-    void setMark(int m) {
+    /** The pencil editor's mark on this tile, null: none. */
+    void setMark(Mark m) {
         if (mark == m) return;
         mark = m;
         invalidate();
@@ -403,16 +414,9 @@ final class CardTile extends View {
             c.drawText(title, 0, title.length(), w / 2f, base, labelP);
             return;
         }
-        float dx = 0f;
-        if (marqueeStart >= 0) {
-            long t = SystemClock.uptimeMillis() - marqueeStart;
-            dx = MenuLayout.marqueeShift(tw, room) * MenuLayout.marqueePhase(Math.max(0, t),
-                    MenuLayout.marqueeMs(tw, room, Ui.scale(getContext())));
-            postInvalidateOnAnimation();
-        }
         labelP.setTextAlign(Paint.Align.LEFT);
         MenuStyle.drawFaded(c, title, labelP, (w - room) / 2f, room, base + labelP.ascent() - px(4),
-                base + labelP.descent() + px(4), base, dx, px(MenuLayout.FADE));
+                base + labelP.descent() + px(4), base, marqueeStart >= 0 ? running(tw, room) : 0f, px(MenuLayout.FADE));
         labelP.setTextAlign(Paint.Align.CENTER);
     }
 
@@ -437,14 +441,10 @@ final class CardTile extends View {
             two.draw(c);
         } else if (MenuLayout.needsMarquee(tw, boxW)) {
             if (marqueeStart >= 0) {
-                long t = SystemClock.uptimeMillis() - marqueeStart;
-                long oneWay = MenuLayout.marqueeMs(tw, boxW, Ui.scale(getContext()));
-                float dx = MenuLayout.marqueeShift(tw, boxW) * MenuLayout.marqueePhase(Math.max(0, t), oneWay);
                 titleP.setShader(null);
                 // soft edges where the running title is cut, never a hard clip
-                MenuStyle.drawFaded(c, title, titleP, x0, boxW, 0, h, tBase, MenuLayout.startDx(rtl, tw, boxW, dx),
+                MenuStyle.drawFaded(c, title, titleP, x0, boxW, 0, h, tBase, MenuLayout.startDx(rtl, tw, boxW, running(tw, boxW)),
                         px(MenuLayout.FADE));
-                postInvalidateOnAnimation();
             } else {
                 // unfocused: the end fades out (from 80 %; its left end right to left)
                 float from = rtl ? x0 + boxW * 0.2f : x0 + boxW * 0.8f, to = rtl ? x0 : x0 + boxW;
@@ -461,17 +461,17 @@ final class CardTile extends View {
             valueP.setColor(MenuStyle.lerp(MenuStyle.MUTE, MenuStyle.VALUE_FOCUSED, focus));
             float vBase = top + titleH + px(5) - valueP.ascent();
             float vw = valueP.measureText(value, 0, value.length());
-            float dx = 0f;
-            if (MenuLayout.needsMarquee(vw, boxW) && marqueeStart >= 0) {
-                // a long value runs like the title (never an ellipsis), soft edges
-                long t = SystemClock.uptimeMillis() - marqueeStart;
-                dx = MenuLayout.marqueeShift(vw, boxW) * MenuLayout.marqueePhase(Math.max(0, t),
-                        MenuLayout.marqueeMs(vw, boxW, Ui.scale(getContext())));
-                postInvalidateOnAnimation();
-            }
+            // a long value runs like the title (never an ellipsis), soft edges
+            float dx = MenuLayout.needsMarquee(vw, boxW) && marqueeStart >= 0 ? running(vw, boxW) : 0f;
             MenuStyle.drawFaded(c, value, valueP, x0, boxW, vBase + valueP.ascent() - px(4), vBase + valueP.descent() + px(4),
                     vBase, MenuLayout.startDx(rtl, vw, boxW, dx), px(MenuLayout.FADE));
         }
+    }
+
+    /** Where a text too long for its box is now on its way there and back. The next frame draws it a little further. */
+    private float running(float textW, float boxW) {
+        postInvalidateOnAnimation();
+        return MenuLayout.marqueeAt(textW, boxW, SystemClock.uptimeMillis() - marqueeStart, Ui.scale(getContext()));
     }
 
     /**

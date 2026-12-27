@@ -14,9 +14,11 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.menu.Arrow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.Model;
 import org.lumen.menu.quick.QuickPacker;
+import org.lumen.projector.panel.MenuLayout.Step;
 import org.lumen.ui.Palette;
 
 /** MenuLayout: where the focus goes on the card and in the lists, what a title does that is too long, where a popup stands, and how the light slider fills. */
@@ -80,8 +82,29 @@ final class MenuLayoutTest {
         }
     }
 
-    private static String at(List<List<String>> rows, int[] rc) {
-        return rc == null ? "STAY" : (rc[2] == MenuLayout.OPEN ? "OPEN:" : "") + rows.get(rc[0]).get(rc[1]);
+    private static final Predicate<String> SLIDER = "lamp"::equals;
+
+    private static String at(List<List<String>> rows, Step to) {
+        return to == null ? "STAY" : (to.opens() ? "OPEN:" : "") + rows.get(to.row()).get(to.col());
+    }
+
+    /** The move on a card of the left side whose cells have no places. */
+    private static Step move(List<List<String>> rows, int r, int c, Arrow dir, Predicate<String> hasPopup, Predicate<String> slider) {
+        return MenuLayout.move(rows, r, c, dir, hasPopup, slider, false, k -> null);
+    }
+
+    /** A card: the round buttons, then each wide tile with the next two small ones, then the sliders. */
+    private static List<List<String>> rows(List<String> header, List<String> wides, List<String> smalls, List<String> sliders) {
+        List<List<String>> out = new ArrayList<>();
+        out.add(header);
+        for (int i = 0; i < wides.size(); i++) {
+            List<String> row = new ArrayList<>();
+            row.add(wides.get(i));
+            row.addAll(smalls.subList(Math.min(2 * i, smalls.size()), Math.min(2 * i + 2, smalls.size())));
+            out.add(row);
+        }
+        for (String k : sliders) out.add(List.of(k));
+        return out;
     }
 
     /**
@@ -96,7 +119,7 @@ final class MenuLayoutTest {
     private static List<List<String>> grid(List<String> header, String beforeEye) {
         List<String> smalls = new ArrayList<>(
                 Arrays.asList("keystone", "zoom", "sound", "focus", "bluetooth", "network", beforeEye, "eye"));
-        return MenuLayout.rows(header, Arrays.asList("autocorrect", "picture", "input", "hdmi"), smalls, true);
+        return rows(header, Arrays.asList("autocorrect", "picture", "input", "hdmi"), smalls, List.of("lamp"));
     }
 
     private static final Set<String> POPUPS = new HashSet<>(Arrays.asList(
@@ -104,32 +127,28 @@ final class MenuLayoutTest {
 
     private static final List<List<String>> g = z9x(false);
 
-    private static String mv(List<List<String>> rows, String from, int dir) {
+    private static String mv(List<List<String>> rows, String from, Arrow dir) {
         for (int r = 0; r < rows.size(); r++) {
             int c = rows.get(r).indexOf(from);
-            if (c >= 0) return at(rows, MenuLayout.move(rows, r, c, dir, POPUPS::contains));
+            if (c >= 0) return at(rows, move(rows, r, c, dir, POPUPS::contains, SLIDER));
         }
         return "NOT FOUND " + from;
     }
 
     /** The same move on a menu placed on the right side (MenuLook). */
-    private static String mvRight(List<List<String>> rows, String from, int dir) {
+    private static String mvRight(List<List<String>> rows, String from, Arrow dir) {
         for (int r = 0; r < rows.size(); r++) {
             int c = rows.get(r).indexOf(from);
-            if (c >= 0) return at(rows, MenuLayout.move(rows, r, c, dir, POPUPS::contains, MenuLayout.SLIDER::equals, true));
+            if (c >= 0) return at(rows, MenuLayout.move(rows, r, c, dir, POPUPS::contains, SLIDER, true, k -> null));
         }
         return "NOT FOUND " + from;
     }
 
-    private static List<Integer> box(int[] m) {
-        return m == null ? null : Arrays.asList(m[0], m[1], m[2]);
-    }
-
     /** The move with the cells' places on the card ({left, right} design px). */
-    private static String mvSpan(List<List<String>> rows, Map<String, int[]> at, String from, int dir) {
+    private static String mvSpan(List<List<String>> rows, Map<String, int[]> at, String from, Arrow dir) {
         for (int r = 0; r < rows.size(); r++) {
             int c = rows.get(r).indexOf(from);
-            if (c >= 0) return at(rows, MenuLayout.move(rows, r, c, dir, POPUPS::contains, MenuLayout.SLIDER::equals, false, at::get));
+            if (c >= 0) return at(rows, MenuLayout.move(rows, r, c, dir, POPUPS::contains, SLIDER, false, at::get));
         }
         return "NOT FOUND " + from;
     }
@@ -149,23 +168,23 @@ final class MenuLayoutTest {
         put(at, "sound", 0, 124); put(at, "focus", 140, 264); put(at, "bluetooth", 280, 404); put(at, "eye", 420, 544);
         put(at, "game", 0, 272); put(at, "keystone", 288, 408); put(at, "zoom", 424, 544); put(at, "lamp", 0, 544);
         put(at, "theme", 300, 360); put(at, "edit", 372, 432); put(at, "general", 444, 504);   // the circles, right
-        assertWithMessage("two wide: DOWN from the right wide tile to the first tile under it").that(mvSpan(g, at, "input", MenuLayout.DOWN)).isEqualTo("bluetooth");
-        assertWithMessage("two wide: DOWN from the left wide tile").that(mvSpan(g, at, "picture", MenuLayout.DOWN)).isEqualTo("sound");
-        assertWithMessage("two wide: UP from the second square to the left wide tile").that(mvSpan(g, at, "focus", MenuLayout.UP)).isEqualTo("picture");
-        assertWithMessage("two wide: UP from the third square to the right wide tile").that(mvSpan(g, at, "bluetooth", MenuLayout.UP)).isEqualTo("input");
-        assertWithMessage("two wide: UP from the fourth square to the right wide tile").that(mvSpan(g, at, "eye", MenuLayout.UP)).isEqualTo("input");
-        assertWithMessage("two wide: DOWN from the third square to the small tile under it").that(mvSpan(g, at, "bluetooth", MenuLayout.DOWN)).isEqualTo("keystone");
-        assertWithMessage("two wide: UP from that small tile back").that(mvSpan(g, at, "keystone", MenuLayout.UP)).isEqualTo("bluetooth");
-        assertWithMessage("two wide: UP from the last small tile to the fourth square").that(mvSpan(g, at, "zoom", MenuLayout.UP)).isEqualTo("eye");
-        assertWithMessage("two wide: DOWN to the slider").that(mvSpan(g, at, "zoom", MenuLayout.DOWN)).isEqualTo("lamp");
-        assertWithMessage("two wide: UP from the slider to the tile over most of it, as before").that(mvSpan(g, at, "lamp", MenuLayout.UP)).isEqualTo("game");
-        assertWithMessage("two wide: UP into the header keeps its rule").that(mvSpan(g, at, "input", MenuLayout.UP)).isEqualTo("edit");
-        assertWithMessage("two wide: DOWN from the header keeps its rule").that(mvSpan(g, at, "edit", MenuLayout.DOWN)).isEqualTo("input");
-        assertWithMessage("two wide: DOWN from the first circle to the first tile, as before").that(mvSpan(g, at, "theme", MenuLayout.DOWN)).isEqualTo("picture");
-        assertWithMessage("two wide: LEFT / RIGHT stay in the row").that(mvSpan(g, at, "input", MenuLayout.LEFT)).isEqualTo("picture");
-        assertWithMessage("two wide: without places the move by column").that(at(g, MenuLayout.move(g, 1, 1, MenuLayout.DOWN, POPUPS::contains))).isEqualTo("focus");
+        assertWithMessage("two wide: DOWN from the right wide tile to the first tile under it").that(mvSpan(g, at, "input", Arrow.DOWN)).isEqualTo("bluetooth");
+        assertWithMessage("two wide: DOWN from the left wide tile").that(mvSpan(g, at, "picture", Arrow.DOWN)).isEqualTo("sound");
+        assertWithMessage("two wide: UP from the second square to the left wide tile").that(mvSpan(g, at, "focus", Arrow.UP)).isEqualTo("picture");
+        assertWithMessage("two wide: UP from the third square to the right wide tile").that(mvSpan(g, at, "bluetooth", Arrow.UP)).isEqualTo("input");
+        assertWithMessage("two wide: UP from the fourth square to the right wide tile").that(mvSpan(g, at, "eye", Arrow.UP)).isEqualTo("input");
+        assertWithMessage("two wide: DOWN from the third square to the small tile under it").that(mvSpan(g, at, "bluetooth", Arrow.DOWN)).isEqualTo("keystone");
+        assertWithMessage("two wide: UP from that small tile back").that(mvSpan(g, at, "keystone", Arrow.UP)).isEqualTo("bluetooth");
+        assertWithMessage("two wide: UP from the last small tile to the fourth square").that(mvSpan(g, at, "zoom", Arrow.UP)).isEqualTo("eye");
+        assertWithMessage("two wide: DOWN to the slider").that(mvSpan(g, at, "zoom", Arrow.DOWN)).isEqualTo("lamp");
+        assertWithMessage("two wide: UP from the slider to the tile over most of it, as before").that(mvSpan(g, at, "lamp", Arrow.UP)).isEqualTo("game");
+        assertWithMessage("two wide: UP into the header keeps its rule").that(mvSpan(g, at, "input", Arrow.UP)).isEqualTo("edit");
+        assertWithMessage("two wide: DOWN from the header keeps its rule").that(mvSpan(g, at, "edit", Arrow.DOWN)).isEqualTo("input");
+        assertWithMessage("two wide: DOWN from the first circle to the first tile, as before").that(mvSpan(g, at, "theme", Arrow.DOWN)).isEqualTo("picture");
+        assertWithMessage("two wide: LEFT / RIGHT stay in the row").that(mvSpan(g, at, "input", Arrow.LEFT)).isEqualTo("picture");
+        assertWithMessage("two wide: without places the move by column").that(at(g, move(g, 1, 1, Arrow.DOWN, POPUPS::contains, SLIDER))).isEqualTo("focus");
         assertWithMessage("two wide: a cell without a place moves by column")
-                .that(at(g, MenuLayout.move(g, 1, 1, MenuLayout.DOWN, POPUPS::contains, MenuLayout.SLIDER::equals, false, k -> null))).isEqualTo("focus");
+                .that(at(g, MenuLayout.move(g, 1, 1, Arrow.DOWN, POPUPS::contains, SLIDER, false, k -> null))).isEqualTo("focus");
         // the default card: every UP / DOWN with places equals the move by column
         List<List<String>> d = z9x(false);
         Map<String, int[]> dp = new HashMap<>();
@@ -179,9 +198,9 @@ final class MenuLayoutTest {
         }
         for (int r = 0; r < d.size(); r++) {
             for (int c = 0; c < d.get(r).size(); c++) {
-                for (int dir : new int[]{MenuLayout.UP, MenuLayout.DOWN}) {
+                for (int dir : new int[]{Arrow.UP, Arrow.DOWN}) {
                     assertWithMessage("default card: " + d.get(r).get(c) + " " + dir + " as by column")
-                            .that(mvSpan(d, dp, d.get(r).get(c), dir)).isEqualTo(at(d, MenuLayout.move(d, r, c, dir, POPUPS::contains)));
+                            .that(mvSpan(d, dp, d.get(r).get(c), dir)).isEqualTo(at(d, move(d, r, c, dir, POPUPS::contains, SLIDER)));
                 }
             }
         }
@@ -203,10 +222,10 @@ final class MenuLayoutTest {
         // screen mirroring in projection's place, eye protection stays the last tile
         List<List<String>> gm = z9x(true);
         assertWithMessage("mirroring: row4").that(gm.get(4)).isEqualTo(Arrays.asList("hdmi", "mirroring", "eye"));
-        assertWithMessage("mirroring: right goes on to eye protection").that(mv(gm, "mirroring", MenuLayout.RIGHT)).isEqualTo("eye");
-        assertWithMessage("mirroring: left goes to the game tile").that(mv(gm, "mirroring", MenuLayout.LEFT)).isEqualTo("hdmi");
-        assertWithMessage("mirroring: up goes to bluetooth").that(mv(gm, "mirroring", MenuLayout.UP)).isEqualTo("bluetooth");
-        assertWithMessage("mirroring: down to the slider").that(mv(gm, "mirroring", MenuLayout.DOWN)).isEqualTo("lamp");
+        assertWithMessage("mirroring: right goes on to eye protection").that(mv(gm, "mirroring", Arrow.RIGHT)).isEqualTo("eye");
+        assertWithMessage("mirroring: left goes to the game tile").that(mv(gm, "mirroring", Arrow.LEFT)).isEqualTo("hdmi");
+        assertWithMessage("mirroring: up goes to bluetooth").that(mv(gm, "mirroring", Arrow.UP)).isEqualTo("bluetooth");
+        assertWithMessage("mirroring: down to the slider").that(mv(gm, "mirroring", Arrow.DOWN)).isEqualTo("lamp");
     }
 
     @Test void aFailedReadKeepsTheOldValue() {
@@ -261,66 +280,66 @@ final class MenuLayoutTest {
         assertWithMessage("no options: nothing sent").that(MenuLayout.eyeToggle("on", Collections.emptyList(), null, null)).isNull();
         Set<String> withEye = new HashSet<>(POPUPS);
         withEye.add("eye");
-        assertWithMessage("eye: right without modes stays").that(mv(g, "eye", MenuLayout.RIGHT)).isEqualTo("STAY");
+        assertWithMessage("eye: right without modes stays").that(mv(g, "eye", Arrow.RIGHT)).isEqualTo("STAY");
         int[] eyeCell = {4, 2};
         assertWithMessage("eye: right with modes opens its popup")
-                .that(at(g, MenuLayout.move(g, eyeCell[0], eyeCell[1], MenuLayout.RIGHT, withEye::contains))).isEqualTo("OPEN:eye");
+                .that(at(g, move(g, eyeCell[0], eyeCell[1], Arrow.RIGHT, withEye::contains, SLIDER))).isEqualTo("OPEN:eye");
     }
 
     @Test void aHeaderWithTheGearAlone() {
         // header with the gear only (no recogniser on the image): every column goes up to it
         List<List<String>> ng = grid(Arrays.asList("general"), "projection_mode");
-        assertWithMessage("no theme: up from the wide tile -> gear").that(mv(ng, "autocorrect", MenuLayout.UP)).isEqualTo("general");
-        assertWithMessage("no theme: up from a small tile -> gear").that(mv(ng, "zoom", MenuLayout.UP)).isEqualTo("general");
-        assertWithMessage("no theme: down from the gear -> col 0").that(mv(ng, "general", MenuLayout.DOWN)).isEqualTo("autocorrect");
+        assertWithMessage("no theme: up from the wide tile -> gear").that(mv(ng, "autocorrect", Arrow.UP)).isEqualTo("general");
+        assertWithMessage("no theme: up from a small tile -> gear").that(mv(ng, "zoom", Arrow.UP)).isEqualTo("general");
+        assertWithMessage("no theme: down from the gear -> col 0").that(mv(ng, "general", Arrow.DOWN)).isEqualTo("autocorrect");
     }
 
     @Test void theArrowsOnTheCard() {
         // focus map (prototype keydown handler)
-        assertWithMessage("down from theme -> wide").that(mv(g, "theme", MenuLayout.DOWN)).isEqualTo("autocorrect");
-        assertWithMessage("down from gear -> col 1").that(mv(g, "general", MenuLayout.DOWN)).isEqualTo("keystone");
-        assertWithMessage("up from wide -> theme").that(mv(g, "autocorrect", MenuLayout.UP)).isEqualTo("theme");
-        assertWithMessage("up from small col1 -> gear").that(mv(g, "keystone", MenuLayout.UP)).isEqualTo("general");
-        assertWithMessage("up from small col2 -> gear").that(mv(g, "zoom", MenuLayout.UP)).isEqualTo("general");
-        assertWithMessage("up from header stays").that(mv(g, "theme", MenuLayout.UP)).isEqualTo("STAY");
-        assertWithMessage("down in column").that(mv(g, "zoom", MenuLayout.DOWN)).isEqualTo("focus");
-        assertWithMessage("down to slider").that(mv(g, "eye", MenuLayout.DOWN)).isEqualTo("lamp");
-        assertWithMessage("down from wide to slider").that(mv(g, "hdmi", MenuLayout.DOWN)).isEqualTo("lamp");
-        assertWithMessage("up from slider -> wide of the last row").that(mv(g, "lamp", MenuLayout.UP)).isEqualTo("hdmi");
-        assertWithMessage("down from slider stays").that(mv(g, "lamp", MenuLayout.DOWN)).isEqualTo("STAY");
-        assertWithMessage("left/right on slider: the slider steps").that(mv(g, "lamp", MenuLayout.LEFT)).isEqualTo("STAY");
-        assertWithMessage("right on slider stays").that(mv(g, "lamp", MenuLayout.RIGHT)).isEqualTo("STAY");
-        assertWithMessage("right on slider stays even if every cell had a popup").that(MenuLayout.move(g, g.size() - 1, 0, MenuLayout.RIGHT, k -> true)).isNull();
-        assertWithMessage("left on slider stays even if every cell had a popup").that(MenuLayout.move(g, g.size() - 1, 0, MenuLayout.LEFT, k -> true)).isNull();
-        assertWithMessage("right in row").that(mv(g, "autocorrect", MenuLayout.RIGHT)).isEqualTo("keystone");
-        assertWithMessage("left in row").that(mv(g, "sound", MenuLayout.LEFT)).isEqualTo("picture");
-        assertWithMessage("left at row start stays").that(mv(g, "picture", MenuLayout.LEFT)).isEqualTo("STAY");
-        assertWithMessage("right on last cell with popup opens it").that(mv(g, "focus", MenuLayout.RIGHT)).isEqualTo("OPEN:focus");
-        assertWithMessage("right on last cell without popup stays").that(mv(g, "zoom", MenuLayout.RIGHT)).isEqualTo("STAY");
-        assertWithMessage("right on gear opens all settings").that(mv(g, "general", MenuLayout.RIGHT)).isEqualTo("OPEN:general");
-        assertWithMessage("right on theme -> gear").that(mv(g, "theme", MenuLayout.RIGHT)).isEqualTo("general");
+        assertWithMessage("down from theme -> wide").that(mv(g, "theme", Arrow.DOWN)).isEqualTo("autocorrect");
+        assertWithMessage("down from gear -> col 1").that(mv(g, "general", Arrow.DOWN)).isEqualTo("keystone");
+        assertWithMessage("up from wide -> theme").that(mv(g, "autocorrect", Arrow.UP)).isEqualTo("theme");
+        assertWithMessage("up from small col1 -> gear").that(mv(g, "keystone", Arrow.UP)).isEqualTo("general");
+        assertWithMessage("up from small col2 -> gear").that(mv(g, "zoom", Arrow.UP)).isEqualTo("general");
+        assertWithMessage("up from header stays").that(mv(g, "theme", Arrow.UP)).isEqualTo("STAY");
+        assertWithMessage("down in column").that(mv(g, "zoom", Arrow.DOWN)).isEqualTo("focus");
+        assertWithMessage("down to slider").that(mv(g, "eye", Arrow.DOWN)).isEqualTo("lamp");
+        assertWithMessage("down from wide to slider").that(mv(g, "hdmi", Arrow.DOWN)).isEqualTo("lamp");
+        assertWithMessage("up from slider -> wide of the last row").that(mv(g, "lamp", Arrow.UP)).isEqualTo("hdmi");
+        assertWithMessage("down from slider stays").that(mv(g, "lamp", Arrow.DOWN)).isEqualTo("STAY");
+        assertWithMessage("left/right on slider: the slider steps").that(mv(g, "lamp", Arrow.LEFT)).isEqualTo("STAY");
+        assertWithMessage("right on slider stays").that(mv(g, "lamp", Arrow.RIGHT)).isEqualTo("STAY");
+        assertWithMessage("right on slider stays even if every cell had a popup").that(move(g, g.size() - 1, 0, Arrow.RIGHT, k -> true, SLIDER)).isNull();
+        assertWithMessage("left on slider stays even if every cell had a popup").that(move(g, g.size() - 1, 0, Arrow.LEFT, k -> true, SLIDER)).isNull();
+        assertWithMessage("right in row").that(mv(g, "autocorrect", Arrow.RIGHT)).isEqualTo("keystone");
+        assertWithMessage("left in row").that(mv(g, "sound", Arrow.LEFT)).isEqualTo("picture");
+        assertWithMessage("left at row start stays").that(mv(g, "picture", Arrow.LEFT)).isEqualTo("STAY");
+        assertWithMessage("right on last cell with popup opens it").that(mv(g, "focus", Arrow.RIGHT)).isEqualTo("OPEN:focus");
+        assertWithMessage("right on last cell without popup stays").that(mv(g, "zoom", Arrow.RIGHT)).isEqualTo("STAY");
+        assertWithMessage("right on gear opens all settings").that(mv(g, "general", Arrow.RIGHT)).isEqualTo("OPEN:general");
+        assertWithMessage("right on theme -> gear").that(mv(g, "theme", Arrow.RIGHT)).isEqualTo("general");
     }
 
     @Test void aMenuOnTheRightOpensToTheLeft() {
         // a menu on the right side (MenuLook): the tiles keep their order, the popup opens towards the screen middle
-        assertWithMessage("right side: right in row").that(mvRight(g, "autocorrect", MenuLayout.RIGHT)).isEqualTo("keystone");
-        assertWithMessage("right side: left in row").that(mvRight(g, "sound", MenuLayout.LEFT)).isEqualTo("picture");
-        assertWithMessage("right side: left on the first cell with a popup opens it").that(mvRight(g, "picture", MenuLayout.LEFT)).isEqualTo("OPEN:picture");
-        assertWithMessage("right side: left on the first cell without a popup stays").that(mvRight(g, "autocorrect", MenuLayout.LEFT)).isEqualTo("STAY");
-        assertWithMessage("right side: right on the last cell with a popup stays").that(mvRight(g, "focus", MenuLayout.RIGHT)).isEqualTo("STAY");
-        assertWithMessage("right side: left on the theme button opens nothing").that(mvRight(g, "theme", MenuLayout.LEFT)).isEqualTo("STAY");
-        assertWithMessage("right side: left on the slider steps it").that(mvRight(g, "lamp", MenuLayout.LEFT)).isEqualTo("STAY");
-        assertWithMessage("right side: up and down as on the left").that(mvRight(g, "picture", MenuLayout.DOWN)).isEqualTo(mv(g, "picture", MenuLayout.DOWN));
+        assertWithMessage("right side: right in row").that(mvRight(g, "autocorrect", Arrow.RIGHT)).isEqualTo("keystone");
+        assertWithMessage("right side: left in row").that(mvRight(g, "sound", Arrow.LEFT)).isEqualTo("picture");
+        assertWithMessage("right side: left on the first cell with a popup opens it").that(mvRight(g, "picture", Arrow.LEFT)).isEqualTo("OPEN:picture");
+        assertWithMessage("right side: left on the first cell without a popup stays").that(mvRight(g, "autocorrect", Arrow.LEFT)).isEqualTo("STAY");
+        assertWithMessage("right side: right on the last cell with a popup stays").that(mvRight(g, "focus", Arrow.RIGHT)).isEqualTo("STAY");
+        assertWithMessage("right side: left on the theme button opens nothing").that(mvRight(g, "theme", Arrow.LEFT)).isEqualTo("STAY");
+        assertWithMessage("right side: left on the slider steps it").that(mvRight(g, "lamp", Arrow.LEFT)).isEqualTo("STAY");
+        assertWithMessage("right side: up and down as on the left").that(mvRight(g, "picture", Arrow.DOWN)).isEqualTo(mv(g, "picture", Arrow.DOWN));
         assertWithMessage("right side: the open cell is the cell itself")
-                .that(box(MenuLayout.move(g, 2, 0, MenuLayout.LEFT, POPUPS::contains, MenuLayout.SLIDER::equals, true))).isEqualTo(Arrays.asList(2, 0, MenuLayout.OPEN));
+                .that(MenuLayout.move(g, 2, 0, Arrow.LEFT, POPUPS::contains, SLIDER, true, k -> null)).isEqualTo(new Step(2, 0, true));
         assertWithMessage("left side: the open cell is the cell itself")
-                .that(box(MenuLayout.move(g, 2, 2, MenuLayout.RIGHT, POPUPS::contains, MenuLayout.SLIDER::equals, false))).isEqualTo(Arrays.asList(2, 2, MenuLayout.OPEN));
-        assertWithMessage("pane keys on the left: LEFT").that(MenuLayout.toward(MenuLayout.LEFT, false)).isEqualTo(MenuLayout.LEFT);
-        assertWithMessage("pane keys on the left: RIGHT").that(MenuLayout.toward(MenuLayout.RIGHT, false)).isEqualTo(MenuLayout.RIGHT);
-        assertWithMessage("pane keys on the right: LEFT is RIGHT").that(MenuLayout.toward(MenuLayout.LEFT, true)).isEqualTo(MenuLayout.RIGHT);
-        assertWithMessage("pane keys on the right: RIGHT is LEFT").that(MenuLayout.toward(MenuLayout.RIGHT, true)).isEqualTo(MenuLayout.LEFT);
-        assertWithMessage("pane keys on the right: UP stays").that(MenuLayout.toward(MenuLayout.UP, true)).isEqualTo(MenuLayout.UP);
-        assertWithMessage("pane keys on the right: DOWN stays").that(MenuLayout.toward(MenuLayout.DOWN, true)).isEqualTo(MenuLayout.DOWN);
+                .that(move(g, 2, 2, Arrow.RIGHT, POPUPS::contains, SLIDER)).isEqualTo(new Step(2, 2, true));
+        assertWithMessage("pane keys on the left: LEFT").that(Arrow.LEFT.toward(false)).isEqualTo(Arrow.LEFT);
+        assertWithMessage("pane keys on the left: RIGHT").that(Arrow.RIGHT.toward(false)).isEqualTo(Arrow.RIGHT);
+        assertWithMessage("pane keys on the right: LEFT is RIGHT").that(Arrow.LEFT.toward(true)).isEqualTo(Arrow.RIGHT);
+        assertWithMessage("pane keys on the right: RIGHT is LEFT").that(Arrow.RIGHT.toward(true)).isEqualTo(Arrow.LEFT);
+        assertWithMessage("pane keys on the right: UP stays").that(Arrow.UP.toward(true)).isEqualTo(Arrow.UP);
+        assertWithMessage("pane keys on the right: DOWN stays").that(Arrow.DOWN.toward(true)).isEqualTo(Arrow.DOWN);
     }
 
     @Test void theClockFitsItsBox() {
@@ -332,20 +351,19 @@ final class MenuLayoutTest {
     }
 
     @Test void aShortRowAndCellsThatAreNot() {
-        List<List<String>> nu = MenuLayout.rows(Arrays.asList("general"), Arrays.asList("autocorrect", "hdmi"),
-                Arrays.asList("keystone", "zoom", "projection_mode"), true);
-        assertWithMessage("short last row: down from zoom keeps the column in range").that(mv(nu, "zoom", MenuLayout.DOWN)).isEqualTo("projection_mode");
-        assertWithMessage("short last row: right on projection opens").that(mv(nu, "projection_mode", MenuLayout.RIGHT)).isEqualTo("OPEN:projection_mode");
-        assertWithMessage("bad row stays").that(MenuLayout.move(g, 9, 0, MenuLayout.UP, null)).isNull();
-        assertWithMessage("bad col stays").that(MenuLayout.move(g, 1, 7, MenuLayout.UP, null)).isNull();
+        List<List<String>> nu = rows(Arrays.asList("general"), Arrays.asList("autocorrect", "hdmi"),
+                Arrays.asList("keystone", "zoom", "projection_mode"), List.of("lamp"));
+        assertWithMessage("short last row: down from zoom keeps the column in range").that(mv(nu, "zoom", Arrow.DOWN)).isEqualTo("projection_mode");
+        assertWithMessage("short last row: right on projection opens").that(mv(nu, "projection_mode", Arrow.RIGHT)).isEqualTo("OPEN:projection_mode");
+        assertWithMessage("bad row stays").that(move(g, 9, 0, Arrow.UP, k -> false, SLIDER)).isNull();
+        assertWithMessage("bad col stays").that(move(g, 1, 7, Arrow.UP, k -> false, SLIDER)).isNull();
         // every cell can reach the slider and back to the header with UP / DOWN only
         for (int r = 0; r < g.size(); r++) {
             for (int c = 0; c < g.get(r).size(); c++) {
-                int[] p = {r, c, 0};
+                Step p = new Step(r, c, false);
                 int steps = 0;
-                while (p != null && !"lamp".equals(g.get(p[0]).get(p[1])) && steps++ < 10)
-                    p = MenuLayout.move(g, p[0], p[1], MenuLayout.DOWN, null);
-                assertWithMessage("reach slider from " + g.get(r).get(c)).that(p != null && "lamp".equals(g.get(p[0]).get(p[1]))).isTrue();
+                while (p != null && !"lamp".equals(at(g, p)) && steps++ < 10) p = move(g, p.row(), p.col(), Arrow.DOWN, k -> false, SLIDER);
+                assertWithMessage("reach slider from " + g.get(r).get(c)).that(at(g, p)).isEqualTo("lamp");
             }
         }
     }
@@ -467,22 +485,21 @@ final class MenuLayoutTest {
                 .that(MenuLayout.WINDOW_W >= MenuLayout.ALL_X + MenuLayout.RAIL_W + MenuLayout.LIST_W + MenuLayout.TIP_W + 2 * MenuLayout.ALL_GAP).isTrue();
         assertWithMessage("seven categories fit the rail")
                 .that(MenuLayout.RAIL_PAD * 2 + 7 * (MenuLayout.ITEM_H + MenuLayout.ITEM_GAP) <= MenuLayout.SCREEN_H - 2 * MenuLayout.ALL_Y).isTrue();
-        assertWithMessage("rail down").that(MenuLayout.railMove(2, 7, MenuLayout.DOWN)).isEqualTo(3);
-        assertWithMessage("rail up").that(MenuLayout.railMove(2, 7, MenuLayout.UP)).isEqualTo(1);
-        assertWithMessage("rail top stays").that(MenuLayout.railMove(0, 7, MenuLayout.UP)).isEqualTo(-1);
-        assertWithMessage("rail bottom stays").that(MenuLayout.railMove(6, 7, MenuLayout.DOWN)).isEqualTo(-1);
-        assertWithMessage("rail empty").that(MenuLayout.railMove(0, 0, MenuLayout.DOWN)).isEqualTo(-1);
-        assertWithMessage("rail left is not a move").that(MenuLayout.railMove(2, 7, MenuLayout.LEFT)).isEqualTo(-1);
+        assertWithMessage("rail down").that(MenuLayout.railMove(2, 7, true)).isEqualTo(3);
+        assertWithMessage("rail up").that(MenuLayout.railMove(2, 7, false)).isEqualTo(1);
+        assertWithMessage("rail top stays").that(MenuLayout.railMove(0, 7, false)).isEqualTo(-1);
+        assertWithMessage("rail bottom stays").that(MenuLayout.railMove(6, 7, true)).isEqualTo(-1);
+        assertWithMessage("rail empty").that(MenuLayout.railMove(0, 0, true)).isEqualTo(-1);
     }
 
     @Test void backGoesOneLevel() {
         // All settings BACK: one level (TITAN tester 2026-11-30: BACK left All settings from a page it opened)
-        assertWithMessage("BACK on a page the list opened, focus in its list: that page closes").that(MenuLayout.backStep(3, true)).isEqualTo(MenuLayout.BACK_POP);
+        assertWithMessage("BACK on a page the list opened, focus in its list: that page closes").that(MenuLayout.backStep(3, true)).isEqualTo(MenuLayout.Back.PAGE);
         assertWithMessage("BACK on a page the list opened, nothing to focus (focus on the rail): still only that page")
-                .that(MenuLayout.backStep(3, false)).isEqualTo(MenuLayout.BACK_POP);
-        assertWithMessage("BACK two pages deep: one page").that(MenuLayout.backStep(4, false)).isEqualTo(MenuLayout.BACK_POP);
-        assertWithMessage("BACK in a category list: to the rail").that(MenuLayout.backStep(2, true)).isEqualTo(MenuLayout.BACK_RAIL);
-        assertWithMessage("BACK on the rail: All settings closes to the card").that(MenuLayout.backStep(2, false)).isEqualTo(MenuLayout.BACK_CLOSE);
+                .that(MenuLayout.backStep(3, false)).isEqualTo(MenuLayout.Back.PAGE);
+        assertWithMessage("BACK two pages deep: one page").that(MenuLayout.backStep(4, false)).isEqualTo(MenuLayout.Back.PAGE);
+        assertWithMessage("BACK in a category list: to the rail").that(MenuLayout.backStep(2, true)).isEqualTo(MenuLayout.Back.RAIL);
+        assertWithMessage("BACK on the rail: All settings closes to the card").that(MenuLayout.backStep(2, false)).isEqualTo(MenuLayout.Back.CLOSE);
     }
 
     @Test void theListSkipsGreyRowsAndShowsItsEnds() {
@@ -563,25 +580,23 @@ final class MenuLayoutTest {
         // x50-iris-quick: the iris slider tile right under the brightness slider, each slider its own row
         List<String> sl = Arrays.asList("lamp", "picture.iris");
         Predicate<String> isSlider = sl::contains;
-        List<List<String>> gi = MenuLayout.rows(Arrays.asList("theme", "general"), Arrays.asList("autocorrect", "picture"),
+        List<List<String>> gi = rows(Arrays.asList("theme", "general"), Arrays.asList("autocorrect", "picture"),
                 Arrays.asList("keystone", "zoom", "sound", "focus"), sl);
         assertWithMessage("iris: the brightness row").that(gi.get(gi.size() - 2)).isEqualTo(Arrays.asList("lamp"));
         assertWithMessage("iris: the iris row under it").that(gi.get(gi.size() - 1)).isEqualTo(Arrays.asList("picture.iris"));
         int li = gi.size() - 2, ii = gi.size() - 1;
         assertWithMessage("iris: DOWN from the brightness slider")
-                .that(box(MenuLayout.move(gi, li, 0, MenuLayout.DOWN, POPUPS::contains, isSlider))).isEqualTo(Arrays.asList(ii, 0, 0));
+                .that(move(gi, li, 0, Arrow.DOWN, POPUPS::contains, isSlider)).isEqualTo(new Step(ii, 0, false));
         assertWithMessage("iris: UP back to the brightness slider")
-                .that(box(MenuLayout.move(gi, ii, 0, MenuLayout.UP, POPUPS::contains, isSlider))).isEqualTo(Arrays.asList(li, 0, 0));
-        assertWithMessage("iris: LEFT steps the slider itself").that(MenuLayout.move(gi, ii, 0, MenuLayout.LEFT, POPUPS::contains, isSlider)).isNull();
-        assertWithMessage("iris: RIGHT steps the slider itself, no popup").that(MenuLayout.move(gi, ii, 0, MenuLayout.RIGHT, k -> true, isSlider)).isNull();
+                .that(move(gi, ii, 0, Arrow.UP, POPUPS::contains, isSlider)).isEqualTo(new Step(li, 0, false));
+        assertWithMessage("iris: LEFT steps the slider itself").that(move(gi, ii, 0, Arrow.LEFT, POPUPS::contains, isSlider)).isNull();
+        assertWithMessage("iris: RIGHT steps the slider itself, no popup").that(move(gi, ii, 0, Arrow.RIGHT, k -> true, isSlider)).isNull();
         assertWithMessage("iris: brightness LEFT / RIGHT still its own")
-                .that(MenuLayout.move(gi, li, 0, MenuLayout.RIGHT, k -> true, isSlider) == null
-                        && MenuLayout.move(gi, li, 0, MenuLayout.LEFT, k -> true, isSlider) == null).isTrue();
-        assertWithMessage("iris: DOWN at the iris stays (the last row)").that(MenuLayout.move(gi, ii, 0, MenuLayout.DOWN, POPUPS::contains, isSlider)).isNull();
+                .that(move(gi, li, 0, Arrow.RIGHT, k -> true, isSlider) == null
+                        && move(gi, li, 0, Arrow.LEFT, k -> true, isSlider) == null).isTrue();
+        assertWithMessage("iris: DOWN at the iris stays (the last row)").that(move(gi, ii, 0, Arrow.DOWN, POPUPS::contains, isSlider)).isNull();
         assertWithMessage("iris: DOWN from a tile row lands on the brightness slider")
-                .that(box(MenuLayout.move(gi, li - 1, 1, MenuLayout.DOWN, POPUPS::contains, isSlider))).isEqualTo(Arrays.asList(li, 0, 0));
-        assertWithMessage("one slider list = the old boolean grid")
-                .that(MenuLayout.rows(Arrays.asList("general"), Arrays.asList("a"), Arrays.asList("b"), Arrays.asList("lamp"))).isEqualTo(MenuLayout.rows(Arrays.asList("general"), Arrays.asList("a"), Arrays.asList("b"), true));
+                .that(move(gi, li - 1, 1, Arrow.DOWN, POPUPS::contains, isSlider)).isEqualTo(new Step(li, 0, false));
         assertWithMessage("label box: the prototype's 64 for a level").that(MenuLayout.labelBox(40f, 1f)).isEqualTo(64f);
         assertWithMessage("label box: wider for a long option name").that(MenuLayout.labelBox(300f, 2f)).isEqualTo(150f);
     }

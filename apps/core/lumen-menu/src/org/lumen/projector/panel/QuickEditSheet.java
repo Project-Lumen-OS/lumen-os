@@ -7,7 +7,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextPaint;
 import android.view.KeyEvent;
@@ -23,7 +22,6 @@ import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
-import java.util.List;
 
 /**
  * The pencil editor's sheet in the side panel's place: a header, then the catalogue
@@ -137,7 +135,7 @@ final class QuickEditSheet extends FrameLayout {
     Pick add(LinearLayout into, Pick p) {
         boolean inRow = into.getOrientation() == LinearLayout.HORIZONTAL;
         LinearLayout.LayoutParams lp = inRow ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-                : new LinearLayout.LayoutParams(p.style == Pick.PILL ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT,
+                : new LinearLayout.LayoutParams(p.style == Pick.Style.PILL ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         if (inRow && into.getChildCount() > 0) lp.setMarginStart(px(Theme.Space.MENU_ITEM_GAP));
         into.addView(p, lp);
@@ -180,8 +178,7 @@ final class QuickEditSheet extends FrameLayout {
         return null;
     }
 
-    /** A line of key caps and what they do (the move sheet): "‹ › ˄ ˅ Двигать", "OK Поставить сюда". */
-    /** A key legend line: one key cap per icon of apps/core/lumen-icons (the remote's arrows, BACK), then the text. */
+    /** A key legend line of the move sheet ("‹ › ˄ ˅ Двигать"): one key cap per icon of apps/core/lumen-icons (the remote's arrows, BACK), then the text. */
     void legend(LinearLayout into, CharSequence text, int... icons) {
         add(into, new Legend(getContext(), null, icons, text));
     }
@@ -233,14 +230,7 @@ final class QuickEditSheet extends FrameLayout {
                 float cl = MenuLayout.atStart(rtl, vw, x, cap);
                 r.set(cl, (h - cap) / 2f, cl + cap, (h + cap) / 2f);
                 c.drawRoundRect(r, radius, radius, capP);
-                Drawable d = getContext().getDrawable(icon);
-                if (d != null) {
-                    d = d.mutate();
-                    d.setTint(MenuStyle.INK);
-                    int s = Math.round(Ui.pxf(getContext(), 26)), left = Math.round(cl + (cap - s) / 2f), top = Math.round((h - s) / 2f);
-                    d.setBounds(left, top, left + s, top + s);
-                    d.draw(c);
-                }
+                MenuStyle.icon(c, getContext(), icon, cl + cap / 2f, h / 2f, Ui.pxf(getContext(), 26), MenuStyle.INK);
                 x += cap + gap;
             }
             if (word != null) {
@@ -294,16 +284,7 @@ final class QuickEditSheet extends FrameLayout {
             float above = small ? px(info ? 6 : 14) : px(22);
             float indent = info ? px(30) : px(small ? 6 : 4);
             boolean rtl = MenuStyle.rtl(getContext());       // right to left: the info icon at the right, the text ends left of it
-            if (info) {
-                Drawable d = getContext().getDrawable(R.drawable.lumen_ic_info);
-                if (d != null) {
-                    d = d.mutate();
-                    d.setTint(MenuStyle.MUTE);
-                    int s = Math.round(px(20)), l = Math.round(MenuLayout.atStart(rtl, getWidth(), px(2), s));
-                    d.setBounds(l, Math.round(above), l + s, Math.round(above) + s);
-                    d.draw(c);
-                }
-            }
+            if (info) MenuStyle.icon(c, getContext(), R.drawable.lumen_ic_info, MenuLayout.atStart(rtl, getWidth(), px(2), px(20)) + px(10), above + px(10), px(20), MenuStyle.MUTE);
             c.save();
             c.translate(rtl ? 0f : indent, above);
             lay.draw(c);
@@ -311,23 +292,35 @@ final class QuickEditSheet extends FrameLayout {
         }
     }
 
-    /**
-     * One focusable thing of the sheet: a catalogue or action ROW (icon in a circle, name, right badge), a CARD (a
-     * look or the menu look: preview icon, name, line, check badge when chosen) or a PILL (Вернуть как было). Focus:
-     * the accent colour and the stock scale. OK runs {@link #onOk}.
-     */
+    /** One focusable thing of the sheet. Focus: the accent colour and the stock scale. OK runs {@link #onOk}. */
     static final class Pick extends View {
-        static final int ROW = 0, CARD = 1, PILL = 2;
-        static final int BADGE_NONE = 0, BADGE_IN = 1, BADGE_ADD = 2;
-        final int style;
+        enum Style {
+            /** a line of the catalogue or an action: an icon in a circle, the name, a badge at its end */
+            ROW,
+            /** a look of the whole menu: a card with its icon at the start */
+            CARD,
+            /** a look of one item: a card with a drawing of it on top ({@link #preview}) */
+            LOOK,
+            /** a button */
+            PILL
+        }
+
+        enum Badge {
+            IN_MENU(R.string.lumen_qe_in_menu), ADD(R.string.lumen_qe_add);
+
+            final int text;
+
+            Badge(int text) { this.text = text; }
+        }
+
+        final Style style;
         final String key;
-        int icon;
-        CharSequence title, sub, badgeText, newText;
-        int badge;
-        boolean checked, current;
-        /** A card with its preview on the left (the menu look cards, 96 px), else on top (the look cards). */
-        boolean compact;
-        /** A look card's drawn preview: one of the Presentation values, null for an icon. */
+        private final int icon;
+        private final CharSequence title, sub;
+        CharSequence newText;
+        /** Null: none. */
+        Badge badge;
+        boolean checked;
         org.lumen.menu.quick.Presentation preview;
         Runnable onOk;
         private float focus;
@@ -337,7 +330,7 @@ final class QuickEditSheet extends FrameLayout {
         private final TextPaint tp, sp, bp, np;
         private final RectF r = new RectF();
 
-        Pick(Context c, int style, String key, int icon, CharSequence title, CharSequence sub) {
+        Pick(Context c, Style style, String key, int icon, CharSequence title, CharSequence sub) {
             super(c);
             this.style = style;
             this.key = key;
@@ -348,7 +341,7 @@ final class QuickEditSheet extends FrameLayout {
             setFocusableInTouchMode(false);
             setDefaultFocusHighlightEnabled(false);
             setContentDescription(this.title);
-            tp = MenuStyle.text(c, style == PILL ? Theme.Text.MENU_BUTTON : Theme.Text.MENU_LABEL, MenuStyle.INK);   // a pill is a button
+            tp = MenuStyle.text(c, style == Style.PILL ? Theme.Text.MENU_BUTTON : Theme.Text.MENU_LABEL, MenuStyle.INK);   // a pill is a button
             sp = MenuStyle.text(c, Theme.Text.MENU_CAPTION, MenuStyle.MUTE);
             bp = MenuStyle.text(c, Theme.Text.MENU_HINT, MenuStyle.MUTE);
             np = MenuStyle.text(c, Theme.Text.MENU_CHIP, Theme.Color.WHITE);
@@ -361,12 +354,12 @@ final class QuickEditSheet extends FrameLayout {
         @Override
         protected void onMeasure(int w, int h) {
             int width = MeasureSpec.getSize(w);
-            if (style == PILL) {
+            if (style == Style.PILL) {
                 width = Math.round(px(22 + 24 + 10 + 22) + tp.measureText(title, 0, title.length()));
                 setMeasuredDimension(width, Math.round(px(56)));
                 return;
             }
-            int hh = Math.round(px(style == ROW ? 64 : compact || icon == 0 && preview == null ? 96 : 168));
+            int hh = Math.round(px(style == Style.ROW ? 64 : style == Style.CARD ? 96 : 168));
             android.text.StaticLayout two = subLines(width);
             if (two != null) hh = Math.max(hh, Math.round(tp.descent() - tp.ascent() + px(4) + two.getHeight() + 2 * px(14)));
             // a row of two cards gives both the taller one's height (LinearLayout measures them again EXACTLY)
@@ -374,12 +367,12 @@ final class QuickEditSheet extends FrameLayout {
         }
 
         /**
-         * A compact card's line on two lines when one does not hold it (Russian «Несколько в ряд» at MENU_CAPTION): the
+         * A card's line on two lines when one does not hold it (Russian «Несколько в ряд» at MENU_CAPTION): the
          * card grows to fit them. Null when it fits on one line.
          */
         private android.text.StaticLayout subLines(int w) {
-            if (!compact || sub == null || style != CARD) return null;
-            float bw = Math.max(1f, w - px(14) - px(72) - px(14) - px(14));   // the text box of the compact card below
+            if (sub == null || style != Style.CARD) return null;
+            float bw = Math.max(1f, w - px(14) - px(72) - px(14) - px(14));   // the text box of drawCard
             if (sp.measureText(sub, 0, sub.length()) <= bw) return null;
             return android.text.StaticLayout.Builder.obtain(sub, 0, sub.length(), sp, Math.round(bw))
                     .setAlignment(android.text.Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).setMaxLines(2)
@@ -407,7 +400,7 @@ final class QuickEditSheet extends FrameLayout {
         }
 
         private void apply() {
-            float s = 1f + (style == ROW ? 0.02f : 0.03f) * focus;
+            float s = 1f + (style == Style.ROW ? 0.02f : 0.03f) * focus;
             setScaleX(s);
             setScaleY(s);
             invalidate();
@@ -429,7 +422,7 @@ final class QuickEditSheet extends FrameLayout {
         }
 
         /** The small drawing of a look: a slider bar, a wide tile, a tile, a circle or a footer button. */
-        private void drawPreview(Canvas c, int w, int ink) {
+        private void drawPreview(Canvas c, int w) {
             float cx = w / 2f, cy = px(26 + 32);
             int box = Palette.alpha(MenuStyle.PANEL, Theme.Alpha.OPAQUE);
             dot.setColor(box);
@@ -438,7 +431,7 @@ final class QuickEditSheet extends FrameLayout {
                 case SLIDER: {
                     r.set(cx - px(100), cy - px(22), cx + px(100), cy + px(22));
                     c.drawRoundRect(r, px(Theme.Radius.ART_EDIT_PREVIEW_A), px(Theme.Radius.ART_EDIT_PREVIEW_A), dot);
-                    dot.setColor(ink);
+                    dot.setColor(MenuStyle.INK);
                     c.drawCircle(cx - px(78), cy, dotR, dot);
                     r.set(cx - px(56), cy - px(3), cx + px(52), cy + px(3));
                     dot.setAlpha(Math.round(255 * Theme.Alpha.ART_EDIT_PREVIEW));
@@ -453,7 +446,7 @@ final class QuickEditSheet extends FrameLayout {
                 case FOOTER: {
                     r.set(cx - px(76), cy - px(30), cx + px(76), cy + px(30));
                     c.drawRoundRect(r, px(Theme.Radius.ART_EDIT_PREVIEW_B), px(Theme.Radius.ART_EDIT_PREVIEW_B), dot);
-                    dot.setColor(ink);
+                    dot.setColor(MenuStyle.INK);
                     c.drawCircle(cx - px(52), cy, dotR, dot);
                     dot.setAlpha(Math.round(255 * Theme.Alpha.MUTED));
                     r.set(cx - px(34), cy - px(10), cx + px(48), cy - px(4));
@@ -473,145 +466,147 @@ final class QuickEditSheet extends FrameLayout {
                 }
                 default: {
                     c.drawCircle(cx, cy, px(30), dot);
-                    dot.setColor(ink);
+                    dot.setColor(MenuStyle.INK);
                     c.drawCircle(cx, cy, dotR, dot);
                     break;
                 }
             }
         }
 
-        private void drawIcon(Canvas c, int res, float cx, float cy, float size, int tint) {
-            Drawable d = res == 0 ? null : getContext().getDrawable(res);
-            if (d == null) return;
-            d = d.mutate();
-            d.setTint(tint);
-            int s = Math.round(size);
-            d.setBounds(Math.round(cx - s / 2f), Math.round(cy - s / 2f), Math.round(cx - s / 2f) + s, Math.round(cy - s / 2f) + s);
-            d.draw(c);
+        private void drawIcon(Canvas c, int res, float cx, float cy, float size, int tint) { MenuStyle.icon(c, getContext(), res, cx, cy, size, tint); }
+
+        /** The text baseline of a line in the middle of the view. */
+        private float middle(TextPaint p) { return getHeight() / 2f - (p.descent() + p.ascent()) / 2f; }
+
+        /** A line of text in a box that begins {@code start} px from the start edge; what does not fit fades out. */
+        private void line(Canvas c, CharSequence t, TextPaint p, float start, float box, float base) {
+            boolean rtl = MenuStyle.rtl(getContext());
+            MenuStyle.drawFaded(c, t, p, MenuLayout.atStart(rtl, getWidth(), start, box), box, 0, getHeight(), base,
+                    MenuLayout.startDx(rtl, p.measureText(t, 0, t.length()), box, 0f), px(MenuLayout.FADE));
         }
 
+        /**
+         * A right to left language mirrors the places (icon and name at the right, badge and check at the left);
+         * texts and icons keep their own direction.
+         */
         @Override
         protected void onDraw(Canvas c) {
-            int w = getWidth(), h = getHeight();
-            boolean card = style == CARD;                   // cards: a ring and a lighter face on focus, rows: blue
-            float lit = card ? 0f : focus;
-            int ink = MenuStyle.lerp(MenuStyle.INK, Theme.Color.WHITE, lit), mute = MenuStyle.lerp(MenuStyle.MUTE, MenuStyle.VALUE_FOCUSED, lit);
-            float rad = style == PILL ? h / 2f : px(style == ROW ? 22 : 24);
-            int base = style == ROW ? (MenuStyle.TILE & 0x00FFFFFF) : MenuStyle.TILE;
-            bgP.setColor(card ? MenuStyle.lerp(base, MenuStyle.TILE_HI, focus) : MenuStyle.lerp(base, MenuStyle.ACCENT, focus));
+            boolean rtl = MenuStyle.rtl(getContext());
+            switch (style) {
+                case PILL -> drawPill(c, getWidth(), getHeight(), rtl);
+                case ROW -> drawRow(c, getWidth(), getHeight(), rtl);
+                case CARD -> drawCard(c, getWidth(), getHeight(), rtl);
+                case LOOK -> drawLook(c, getWidth(), getHeight(), rtl);
+            }
+        }
+
+        /** The face of a pill and of a row: blue with the focus, and the texts on it follow. */
+        private void drawBlueFace(Canvas c, int w, int h, float radius, int base) {
+            bgP.setColor(MenuStyle.lerp(base, MenuStyle.ACCENT, focus));
             r.set(0, 0, w, h);
-            c.drawRoundRect(r, rad, rad, bgP);
-            if (card && focus > 0f) {
+            c.drawRoundRect(r, radius, radius, bgP);
+            tp.setColor(MenuStyle.lerp(MenuStyle.INK, Theme.Color.WHITE, focus));
+        }
+
+        private void drawPill(Canvas c, int w, int h, boolean rtl) {
+            drawBlueFace(c, w, h, h / 2f, MenuStyle.TILE);
+            drawIcon(c, icon, MenuLayout.atStart(rtl, w, px(22), px(24)) + px(12), h / 2f, px(24), tp.getColor());
+            float tw = tp.measureText(title, 0, title.length());
+            c.drawText(title, 0, title.length(), MenuLayout.atStart(rtl, w, px(22 + 24 + 10), tw), middle(tp), tp);
+        }
+
+        private void drawRow(Canvas c, int w, int h, boolean rtl) {
+            drawBlueFace(c, w, h, px(22), MenuStyle.TILE & 0x00FFFFFF);
+            boolean lit = focus > 0.5f;
+            float d = px(44), cx = MenuLayout.atStart(rtl, w, px(16), d) + d / 2f;
+            dot.setColor(lit ? Theme.Color.WHITE_ART : MenuStyle.lerp(MenuStyle.TILE, Theme.Color.WHITE_ART, focus));
+            c.drawCircle(cx, h / 2f, d / 2f, dot);
+            drawIcon(c, icon, cx, h / 2f, px(24), tp.getColor());
+            float start = px(16) + d + px(18), end = w - px(18);
+            if (badge != null) end -= drawBadge(c, w, h, rtl, end, lit) + px(12);
+            if (newText != null) end -= drawNew(c, w, h, rtl, end) + px(10);
+            line(c, title, tp, start, Math.max(1f, end - start), middle(tp));
+        }
+
+        /** "In the menu" always says so, "Add" only on the row with the focus. Returns the width it took before {@code end}. */
+        private float drawBadge(Canvas c, int w, int h, boolean rtl, float end, boolean lit) {
+            boolean in = badge == Badge.IN_MENU;
+            int ink = tp.getColor(), color = in ? MenuStyle.lerp(MenuStyle.SELECTED, Theme.Color.WHITE, focus) : ink;
+            float text = 0, size = px(22);
+            if (in || lit) {
+                CharSequence t = getContext().getText(badge.text);
+                float tw = bp.measureText(t, 0, t.length());
+                bp.setColor(color);
+                c.drawText(t, 0, t.length(), MenuLayout.atStart(rtl, w, end - tw, tw), middle(bp), bp);
+                text = tw + px(8);
+            }
+            drawIcon(c, in ? R.drawable.lumen_ic_check_circle : R.drawable.lumen_ic_add_circle, MenuLayout.atStart(rtl, w, end - text - size, size) + size / 2f, h / 2f, size,
+                    in || lit ? color : MenuStyle.lerp(MenuStyle.MUTE, MenuStyle.VALUE_FOCUSED, focus));
+            return text + size;
+        }
+
+        private float drawNew(Canvas c, int w, int h, boolean rtl, float end) {
+            float nw = np.measureText(newText, 0, newText.length()) + px(16), left = MenuLayout.atStart(rtl, w, end - nw, nw);
+            dot.setColor(MenuStyle.lerp(MenuStyle.ACCENT, Theme.Color.WHITE_ART_EDIT_ICON, focus));
+            r.set(left, h / 2f - px(13), left + nw, h / 2f + px(13));
+            c.drawRoundRect(r, px(Theme.Radius.ART_EDIT_ICON), px(Theme.Radius.ART_EDIT_ICON), dot);
+            c.drawText(newText, 0, newText.length(), left + px(8), middle(np), np);
+            return nw;
+        }
+
+        /** The face of a card: lighter and with a ring on focus. What stands on it keeps its colours. */
+        private void drawCardFace(Canvas c, int w, int h) {
+            float radius = px(24);
+            bgP.setColor(MenuStyle.lerp(MenuStyle.TILE, MenuStyle.TILE_HI, focus));
+            r.set(0, 0, w, h);
+            c.drawRoundRect(r, radius, radius, bgP);
+            if (focus > 0f) {
                 ring.setColor(MenuStyle.lerp(0x00FFFFFF & MenuStyle.INK, MenuStyle.INK, focus));
                 float in = ring.getStrokeWidth() / 2f;
                 r.set(in, in, w - in, h - in);
-                c.drawRoundRect(r, rad - in, rad - in, ring);
+                c.drawRoundRect(r, radius - in, radius - in, ring);
             }
-            float focus = card ? 0f : this.focus;           // below: the face colours of a card do not follow focus
-            tp.setColor(ink);
-            sp.setColor(mute);
-            // a right to left language mirrors the places (icon and name at the right, badge and check at the left);
-            // texts and icons keep their own direction
-            boolean rtl = MenuStyle.rtl(getContext());
-            if (style == PILL) {
-                drawIcon(c, icon, MenuLayout.atStart(rtl, w, px(22), px(24)) + px(12), h / 2f, px(24), ink);
-                float tw = tp.measureText(title, 0, title.length());
-                c.drawText(title, 0, title.length(), MenuLayout.atStart(rtl, w, px(22 + 24 + 10), tw),
-                        h / 2f - (tp.descent() + tp.ascent()) / 2f, tp);
-                return;
-            }
-            if (style == ROW) {
-                float d = px(44), cx = MenuLayout.atStart(rtl, w, px(16), d) + d / 2f;
-                dot.setColor(focus > 0.5f ? Theme.Color.WHITE_ART : MenuStyle.lerp(MenuStyle.TILE, Theme.Color.WHITE_ART, focus));
-                c.drawCircle(cx, h / 2f, d / 2f, dot);
-                drawIcon(c, icon, cx, h / 2f, px(24), ink);
-                float x0 = px(16) + d + px(18);
-                float right = w - px(18);
-                if (badge != BADGE_NONE) {
-                    int bc = badge == BADGE_IN ? MenuStyle.lerp(MenuStyle.SELECTED, Theme.Color.WHITE, focus) : mute;
-                    bp.setColor(badge == BADGE_IN ? bc : ink);
-                    CharSequence bt = badge == BADGE_IN || focus > 0.5f ? badgeText : null;
-                    float bw = bt == null ? 0 : bp.measureText(bt, 0, bt.length());
-                    if (bt != null) c.drawText(bt, 0, bt.length(), MenuLayout.atStart(rtl, w, right - bw, bw),
-                            h / 2f - (bp.descent() + bp.ascent()) / 2f, bp);
-                    float is = px(22);
-                    drawIcon(c, badge == BADGE_IN ? R.drawable.lumen_ic_check_circle : R.drawable.lumen_ic_add_circle,
-                            MenuLayout.atStart(rtl, w, right - bw - (bt == null ? 0 : px(8)) - is, is) + is / 2f, h / 2f, is,
-                            badge == BADGE_IN ? bc : focus > 0.5f ? ink : mute);
-                    right -= bw + (bt == null ? 0 : px(8)) + is + px(12);
-                }
-                if (newText != null) {
-                    float nw = np.measureText(newText, 0, newText.length()) + px(16);
-                    dot.setColor(MenuStyle.lerp(MenuStyle.ACCENT, Theme.Color.WHITE_ART_EDIT_ICON, focus));
-                    float nl = MenuLayout.atStart(rtl, w, right - nw, nw);
-                    r.set(nl, h / 2f - px(13), nl + nw, h / 2f + px(13));
-                    c.drawRoundRect(r, px(Theme.Radius.ART_EDIT_ICON), px(Theme.Radius.ART_EDIT_ICON), dot);
-                    c.drawText(newText, 0, newText.length(), nl + px(8), h / 2f - (np.descent() + np.ascent()) / 2f, np);
-                    right -= nw + px(10);
-                }
-                float boxW = Math.max(1f, right - x0), tw = tp.measureText(title, 0, title.length());
-                MenuStyle.drawFaded(c, title, tp, MenuLayout.atStart(rtl, w, x0, boxW), boxW, 0, h,
-                        h / 2f - (tp.descent() + tp.ascent()) / 2f, MenuLayout.startDx(rtl, tw, boxW, 0f), px(MenuLayout.FADE));
-                return;
-            }
-            // CARD: preview icon on top, name and line at the bottom, a check badge when chosen
-            float pad = px(18);
-            if (compact) {
-                pad = px(14);
-                float pw = px(72), ph = px(52), py0 = (h - ph) / 2f;
-                dot.setColor(focus > 0.5f ? Theme.Color.WHITE_ART : MenuStyle.lerp(Palette.alpha(MenuStyle.PANEL, Theme.Alpha.OPAQUE), Theme.Color.WHITE_ART, focus));
-                float pl = MenuLayout.atStart(rtl, w, pad, pw);
-                r.set(pl, py0, pl + pw, py0 + ph);
-                c.drawRoundRect(r, px(Theme.Radius.ART_EDIT_PREVIEW_A), px(Theme.Radius.ART_EDIT_PREVIEW_A), dot);
-                drawIcon(c, icon, pl + pw / 2f, h / 2f, px(30), ink);
-                float x0 = pad + pw + px(14), bw = Math.max(1f, w - x0 - pad);
-                float tb = h / 2f - px(4);                    // the check is beside the name, the line below runs under it
-                android.text.StaticLayout two = subLines(w);  // a line one line cannot hold: two, the name above them
-                if (two != null) tb = (h - (tp.descent() - tp.ascent()) - px(4) - two.getHeight()) / 2f - tp.ascent();
-                float nb = Math.max(1f, bw - (checked ? px(30) : 0));
-                MenuStyle.drawFaded(c, title, tp, MenuLayout.atStart(rtl, w, x0, nb), nb, 0, h, tb,
-                        MenuLayout.startDx(rtl, tp.measureText(title, 0, title.length()), nb, 0f), px(MenuLayout.FADE));
-                if (two != null) {
-                    c.save();
-                    c.translate(MenuLayout.atStart(rtl, w, x0, bw), tb + tp.descent() + px(4));
-                    two.draw(c);
-                    c.restore();
-                } else if (sub != null) MenuStyle.drawFaded(c, sub, sp, MenuLayout.atStart(rtl, w, x0, bw), bw, 0, h, tb + px(24),
-                        MenuLayout.startDx(rtl, sp.measureText(sub, 0, sub.length()), bw, 0f), px(MenuLayout.FADE));
-                if (checked) {
-                    float cr = px(14), cx = rtl ? px(22) : w - px(22), cy = px(22);
-                    dot.setColor(focus > 0.5f ? Theme.Color.WHITE : MenuStyle.ACCENT);
-                    c.drawCircle(cx, cy, cr, dot);
-                    drawIcon(c, R.drawable.lumen_ic_check, cx, cy, px(20), focus > 0.5f ? MenuStyle.ACCENT : Theme.Color.WHITE);
-                }
-                return;
-            }
-            if (preview != null) drawPreview(c, w, ink);
-            if (icon != 0 && preview == null) {
-                float pw = px(120), ph = px(64), px0 = (w - pw) / 2f, py0 = px(26);
-                dot.setColor(focus > 0.5f ? Theme.Color.WHITE_ART : MenuStyle.lerp(Palette.alpha(MenuStyle.PANEL, Theme.Alpha.OPAQUE), Theme.Color.WHITE_ART, focus));
-                r.set(px0, py0, px0 + pw, py0 + ph);
-                c.drawRoundRect(r, px(Theme.Radius.ART_EDIT_PREVIEW_B), px(Theme.Radius.ART_EDIT_PREVIEW_B), dot);
-                drawIcon(c, icon, w / 2f, py0 + ph / 2f, px(36), ink);
-            }
-            float tb = h - pad - (sub == null ? 0 : px(22)) - tp.descent();
-            float nb = w - 2 * pad - px(30), sb = w - 2 * pad;
-            MenuStyle.drawFaded(c, title, tp, MenuLayout.atStart(rtl, w, pad, nb), nb, 0, h, tb,
-                    MenuLayout.startDx(rtl, tp.measureText(title, 0, title.length()), nb, 0f), px(MenuLayout.FADE));
-            if (sub != null) MenuStyle.drawFaded(c, sub, sp, MenuLayout.atStart(rtl, w, pad, sb), sb, 0, h, tb + px(24),
-                    MenuLayout.startDx(rtl, sp.measureText(sub, 0, sub.length()), sb, 0f), px(MenuLayout.FADE));
-            if (checked) {
-                float cr = px(14), cx = rtl ? px(22) : w - px(22), cy = px(22);
-                dot.setColor(focus > 0.5f ? Theme.Color.WHITE : MenuStyle.ACCENT);
-                c.drawCircle(cx, cy, cr, dot);
-                drawIcon(c, R.drawable.lumen_ic_check, cx, cy, px(20), focus > 0.5f ? MenuStyle.ACCENT : Theme.Color.WHITE);
-            }
-            if (current && focus < 0.5f) {                  // the look shown on the card now (preview)
-                ring.setColor(MenuStyle.lerp(MenuStyle.INK, Palette.alpha(Theme.Color.WHITE, Theme.Alpha.TRANSPARENT), focus));
-                float in = ring.getStrokeWidth() / 2f;
-                r.set(in, in, w - in, h - in);
-                c.drawRoundRect(r, rad - in, rad - in, ring);
-            }
+            tp.setColor(MenuStyle.INK);
+            sp.setColor(MenuStyle.MUTE);
+        }
+
+        /** The icon in its box at the start, the name and its line beside it. */
+        private void drawCard(Canvas c, int w, int h, boolean rtl) {
+            drawCardFace(c, w, h);
+            float pad = px(14), pw = px(72), ph = px(52), left = MenuLayout.atStart(rtl, w, pad, pw);
+            dot.setColor(Palette.alpha(MenuStyle.PANEL, Theme.Alpha.OPAQUE));
+            r.set(left, (h - ph) / 2f, left + pw, (h + ph) / 2f);
+            c.drawRoundRect(r, px(Theme.Radius.ART_EDIT_PREVIEW_A), px(Theme.Radius.ART_EDIT_PREVIEW_A), dot);
+            drawIcon(c, icon, left + pw / 2f, h / 2f, px(30), MenuStyle.INK);
+            float start = pad + pw + px(14), box = Math.max(1f, w - start - pad);
+            android.text.StaticLayout two = subLines(w);      // a line one line cannot hold: two, the name above them
+            float base = two == null ? h / 2f - px(4) : (h - (tp.descent() - tp.ascent()) - px(4) - two.getHeight()) / 2f - tp.ascent();
+            line(c, title, tp, start, Math.max(1f, box - (checked ? px(30) : 0)), base);     // the check is beside the name, the line below runs under it
+            if (two != null) {
+                c.save();
+                c.translate(MenuLayout.atStart(rtl, w, start, box), base + tp.descent() + px(4));
+                two.draw(c);
+                c.restore();
+            } else if (sub != null) line(c, sub, sp, start, box, base + px(24));
+            drawCheck(c, w, rtl);
+        }
+
+        /** The drawing on top, the name and its line at the bottom. */
+        private void drawLook(Canvas c, int w, int h, boolean rtl) {
+            drawCardFace(c, w, h);
+            drawPreview(c, w);
+            float pad = px(18), base = h - pad - (sub == null ? 0 : px(22)) - tp.descent();
+            line(c, title, tp, pad, w - 2 * pad - px(30), base);
+            if (sub != null) line(c, sub, sp, pad, w - 2 * pad, base + px(24));
+            drawCheck(c, w, rtl);
+        }
+
+        private void drawCheck(Canvas c, int w, boolean rtl) {
+            if (!checked) return;
+            float cx = rtl ? px(22) : w - px(22), cy = px(22);
+            dot.setColor(MenuStyle.ACCENT);
+            c.drawCircle(cx, cy, px(14), dot);
+            drawIcon(c, R.drawable.lumen_ic_check, cx, cy, px(20), Theme.Color.WHITE);
         }
     }
 }

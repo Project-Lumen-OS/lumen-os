@@ -95,12 +95,12 @@ public final class QuickEditModeTest {
     public void aSettingComesOnTheCardAndIsThereAfterARestart() {
         assertThat(card()).containsNoneOf(MEMC, BLACK);
         edit();
-        assertThat(pick(MEMC).badge).isEqualTo(QuickEditSheet.Pick.BADGE_ADD);
+        assertThat(pick(MEMC).badge).isEqualTo(QuickEditSheet.Pick.Badge.ADD);
         ok(MEMC);                                              // on the card, and the arrows would move it
         assertThat(card()).contains(MEMC);
         screen.press(OK);                                      // it stays where it is
         MenuOnScreen.idle(500);
-        assertThat(pick(MEMC).badge).isEqualTo(QuickEditSheet.Pick.BADGE_IN);
+        assertThat(pick(MEMC).badge).isEqualTo(QuickEditSheet.Pick.Badge.IN_MENU);
         ok(BLACK);
         screen.press(OK);
         MenuOnScreen.idle(500);
@@ -132,7 +132,7 @@ public final class QuickEditModeTest {
         assertThat(pick("look." + Presentation.SMALL.token).checked).isTrue();
         ok("remove");
         assertThat(card()).doesNotContain(MEMC);
-        assertThat(pick(MEMC).badge).isEqualTo(QuickEditSheet.Pick.BADGE_ADD);
+        assertThat(pick(MEMC).badge).isEqualTo(QuickEditSheet.Pick.Badge.ADD);
         screen.press(BACK);
         MenuOnScreen.idle(500);
         assertThat(editing()).isFalse();

@@ -407,8 +407,8 @@ final class MenuWindow {
         if (cats.isEmpty()) return;
         String want = category != null ? category : lastAllCat;
         int at = 0;
-        for (int i = 0; i < cats.size(); i++) if (cats.get(i).key.equals(want)) at = i;
-        lastAllCat = cats.get(at).key;
+        for (int i = 0; i < cats.size(); i++) if (cats.get(i).key().equals(want)) at = i;
+        lastAllCat = cats.get(at).key();
         quick.card.remember(MenuSpec.GENERAL);                // BACK from All settings lands on the gear
         if (full()) {
             panel.openAll(cats, at, MenuSpec.GENERAL, focusRow);
@@ -721,7 +721,7 @@ final class MenuWindow {
         @Override public CharSequence valueFor(Page p) {
             String k = anchorFor(p);
             CardTile t = k == null ? null : quick.card.tile(k);
-            return t == null || t.kind == CardTile.SMALL || t.kind == CardTile.ROUND ? null : t.value();
+            return t == null || t.kind == CardTile.Kind.SMALL || t.kind == CardTile.Kind.ROUND ? null : t.value();
         }
         @Override public boolean onSideBack() {
             QuickEditMode e = quick.editor(panel);

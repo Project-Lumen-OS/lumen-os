@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.menu.Arrow;
+import org.lumen.menu.quick.QuickPacker;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Where everything of the menu stands and which way its focus goes, without Android. Sizes are design px of a 1920 x 1080 screen
@@ -94,12 +100,7 @@ final class MenuLayout {
             SIDE_PAD_TOP = 30, SIDE_PAD_BOTTOM = 28, SIDE_RADIUS = 44;
     static final long FOCUS_MS = 300;
 
-    static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
     static final String OFF = "off";
-    /** move(): stay where you are. */
-    static final int[] STAY = null;
-    /** move() result marker in [2]: 1 = open the focused tile's popup instead of moving. */
-    static final int OPEN = 1;
 
     /**
      * The eye protection tile's OK: on turns it off, off turns on the mode used last (a model
@@ -122,105 +123,54 @@ final class MenuLayout {
         return readBack != null ? readBack : before;
     }
 
-    /**
-     * D-pad move on the grid with the light slider as the only slider row ({@link #SLIDER}).
-     */
-    static int[] move(List<List<String>> rows, int r, int c, int dir, java.util.function.Predicate<String> hasPopup) {
-        return move(rows, r, c, dir, hasPopup, SLIDER::equals);
-    }
+    /** What an arrow does on the card: the focus goes to this cell, or the popup of the cell {@code opens} and the focus stays. */
+    record Step(int row, int col, boolean opens) {}
 
     /**
      * D-pad move on the grid. {@code rows.get(r)} = the cell keys of row r (row 0 = round buttons, the last rows = the
-     * slider tiles, {@code slider} accepts their keys: a slider handles LEFT / RIGHT itself). Returns {row, col, open}:
-     * open = 1 when RIGHT on the last cell of a row asks for that cell's popup ({@code hasPopup}); null = no move.
-     */
-    static int[] move(List<List<String>> rows, int r, int c, int dir, java.util.function.Predicate<String> hasPopup,
-                      java.util.function.Predicate<String> slider) {
-        return move(rows, r, c, dir, hasPopup, slider, false);
-    }
-
-    /**
-     * The grid move of a menu on the {@code right} side (MenuLook): the tiles keep their order, only the popup opens
-     * towards it, so LEFT on the first cell of a row asks for that cell's popup and RIGHT on the last one does not.
-     */
-    static int[] move(List<List<String>> rows, int r, int c, int dir, java.util.function.Predicate<String> hasPopup,
-                      java.util.function.Predicate<String> slider, boolean right) {
-        return move(rows, r, c, dir, hasPopup, slider, right, null);
-    }
-
-    /**
-     * The grid move with the cells' places on the card ({@code span}: key -> {left, right} design px, QuickCardView.span):
+     * slider tiles, {@code slider} accepts their keys: a slider handles LEFT / RIGHT itself). RIGHT on the last cell of a row asks for
+     * that cell's popup ({@code hasPopup}). On a menu on the {@code right} side (MenuLook) the tiles keep their order, only the popup
+     * opens towards the other side, so LEFT on the first cell asks for it. Null = no move.
+     *
+     * <p>With the cells' places on the card ({@code span}: key -> {left, right} design px, QuickCardView.span)
      * UP / DOWN between two grid rows go to the cell under the middle of the focused one (QuickPacker.under: two wide
      * tiles over a row of four squares); the header row and a cell without a place keep
      * the move by column.
      */
-    static int[] move(List<List<String>> rows, int r, int c, int dir, java.util.function.Predicate<String> hasPopup,
-                      java.util.function.Predicate<String> slider, boolean right,
-                      java.util.function.Function<String, int[]> span) {
-        if (rows == null || r < 0 || r >= rows.size()) return STAY;
+    static Step move(List<List<String>> rows, int r, int c, Arrow dir, Predicate<String> hasPopup, Predicate<String> slider, boolean right,
+                     Function<String, int[]> span) {
+        if (r < 0 || r >= rows.size() || c < 0 || c >= rows.get(r).size()) return null;
         List<String> row = rows.get(r);
-        if (c < 0 || c >= row.size()) return STAY;
-        int last = rows.size() - 1;
-        switch (dir) {
-            case UP: {
-                if (r == 0) return STAY;
-                List<String> up = rows.get(r - 1);
-                if (up.isEmpty()) return STAY;
-                int nc;
-                // into the header from a grid row: the wide column goes to the left button, the small ones to the right
-                if (r - 1 == 0 && up.size() == 2) nc = c == 0 ? 0 : 1;
-                else nc = r - 1 == 0 ? Math.min(c, up.size() - 1) : column(row.get(c), up, c, span);
-                return new int[]{r - 1, nc, 0};
-            }
-            case DOWN: {
-                if (r >= last) return STAY;
-                List<String> dn = rows.get(r + 1);
-                if (dn.isEmpty()) return STAY;
-                return new int[]{r + 1, r == 0 ? Math.min(c, dn.size() - 1) : column(row.get(c), dn, c, span), 0};
-            }
-            case LEFT:
-                if (slider.test(row.get(c))) return STAY;            // a slider steps itself
-                if (c > 0) return new int[]{r, c - 1, 0};
-                return right ? opens(r, c, row, hasPopup) : STAY;
-            case RIGHT:
-                if (slider.test(row.get(c))) return STAY;
-                if (c < row.size() - 1) return new int[]{r, c + 1, 0};
-                return right ? STAY : opens(r, c, row, hasPopup);
-            default:
-                return STAY;
+        if (dir.sideways()) {
+            if (slider.test(row.get(c))) return null;               // a slider steps itself
+            int to = dir == Arrow.LEFT ? c - 1 : c + 1;
+            if (to >= 0 && to < row.size()) return new Step(r, to, false);
+            boolean towardPopup = dir.toward(right) == Arrow.RIGHT;
+            return towardPopup && hasPopup.test(row.get(c)) ? new Step(r, c, true) : null;
         }
-    }
-
-    /** The cell's popup on a key towards it, when the cell has one. */
-    private static int[] opens(int r, int c, List<String> row, java.util.function.Predicate<String> hasPopup) {
-        return hasPopup != null && hasPopup.test(row.get(c)) ? new int[]{r, c, OPEN} : STAY;
+        int next = dir == Arrow.UP ? r - 1 : r + 1;
+        if (next < 0 || next >= rows.size() || rows.get(next).isEmpty()) return null;
+        List<String> there = rows.get(next);
+        if (r == 0) return new Step(next, Math.min(c, there.size() - 1), false);
+        // into the header from a grid row: the wide column goes to the left button, the small ones to the right
+        if (next == 0) return new Step(0, Math.min(c, there.size() - 1), false);
+        return new Step(next, column(row.get(c), there, c, span), false);
     }
 
     /**
      * The column of {@code to} under the cell {@code key} (column {@code c} of its row): the one under its middle when
      * every place is known (QuickPacker.under), else column {@code c} or the last one.
      */
-    private static int column(String key, List<String> to, int c, java.util.function.Function<String, int[]> span) {
-        int[] from = span == null ? null : span.apply(key);
-        List<int[]> spans = new java.util.ArrayList<>();
+    private static int column(String key, List<String> to, int c, Function<String, int[]> span) {
+        int[] from = span.apply(key);
+        List<int[]> spans = new ArrayList<>();
         for (String k : to) {
             int[] s = from == null ? null : span.apply(k);
             if (s == null) return Math.min(c, to.size() - 1);
             spans.add(s);
         }
-        return org.lumen.menu.quick.QuickPacker.under(from[0], from[1], spans);
+        return QuickPacker.under(from[0], from[1], spans);
     }
-
-    /**
-     * A key between the menu's panes (card, popup, All settings rail and list) on a menu on the {@code right} side
-     * (MenuLook): the panes are mirrored, so LEFT and RIGHT swap. Rows that step a value keep the plain keys.
-     */
-    static int toward(int dir, boolean right) {
-        if (!right) return dir;
-        return dir == LEFT ? RIGHT : dir == RIGHT ? LEFT : dir;
-    }
-
-    static final String SLIDER = "lamp";
 
     /** Width of the clock and date beside {@code buttons} round buttons (at least two). */
     static int clockWidth(int buttons) {
@@ -234,37 +184,6 @@ final class MenuLayout {
      */
     static float clockFit(float textW, float boxW) {
         return textW > boxW && boxW > 0 ? boxW / textW : 1f;
-    }
-
-    /** {@link #rows(List, List, List, List)} with the light slider alone, or no slider. */
-    static java.util.List<java.util.List<String>> rows(List<String> header, List<String> wides, List<String> smalls,
-                                                       boolean slider) {
-        return rows(header, wides, smalls, slider ? java.util.Collections.singletonList(SLIDER) : java.util.Collections.emptyList());
-    }
-
-    /**
-     * Builds the grid rows: header buttons, then per row one wide tile (in order) with the next small tiles, two at
-     * most, then one row per slider tile, top to bottom (the light level, the iris under it). A row without a wide
-     * tile takes up to three small ones (rare).
-     */
-    static java.util.List<java.util.List<String>> rows(List<String> header, List<String> wides, List<String> smalls,
-                                                       List<String> sliders) {
-        java.util.List<java.util.List<String>> out = new java.util.ArrayList<>();
-        out.add(new java.util.ArrayList<>(header));
-        int s = 0;
-        for (String w : wides) {
-            java.util.List<String> row = new java.util.ArrayList<>();
-            row.add(w);
-            for (int k = 0; k < 2 && s < smalls.size(); k++) row.add(smalls.get(s++));
-            out.add(row);
-        }
-        while (s < smalls.size()) {
-            java.util.List<String> row = new java.util.ArrayList<>();
-            for (int k = 0; k < 3 && s < smalls.size(); k++) row.add(smalls.get(s++));
-            out.add(row);
-        }
-        for (String k : sliders) out.add(new java.util.ArrayList<>(java.util.Collections.singletonList(k)));
-        return out;
     }
 
     // ------------------------------------------------------------------ marquee (wide tile titles)
@@ -316,6 +235,11 @@ final class MenuLayout {
         else if (f >= 0.88f) p = 1f;
         else p = (f - 0.12f) / 0.76f;
         return back ? 1f - p : p;
+    }
+
+    /** How far a text too long for its box has run {@code since} ms after the focus settled, px. */
+    static float marqueeAt(float textW, float boxW, long since, float pxPerDesign) {
+        return marqueeShift(textW, boxW) * marqueePhase(Math.max(0, since), marqueeMs(textW, boxW, pxPerDesign));
     }
 
     // ------------------------------------------------------------------ small tile label (on focus)
@@ -410,8 +334,8 @@ final class MenuLayout {
         return Math.max(minH, textH + 2 * vpad);
     }
 
-    /** All settings BACK (and LEFT off the rail): close the page on top, focus the rail, or leave All settings. */
-    static final int BACK_POP = 0, BACK_RAIL = 1, BACK_CLOSE = 2;
+    /** All settings, BACK and LEFT off the rail: close the page on top, focus the rail, or leave All settings. */
+    enum Back { PAGE, RAIL, CLOSE }
 
     /**
      * All settings, BACK with {@code depth} pages stacked (the card, the category page, the pages it opened): one
@@ -419,17 +343,15 @@ final class MenuLayout {
      * with no row to focus leaves it on the rail),
      * the category list goes to the rail, the rail leaves All settings for the card.
      */
-    static int backStep(int depth, boolean inList) {
-        if (depth > 2) return BACK_POP;
-        return inList ? BACK_RAIL : BACK_CLOSE;
+    static Back backStep(int depth, boolean inList) {
+        if (depth > 2) return Back.PAGE;
+        return inList ? Back.RAIL : Back.CLOSE;
     }
 
     /** All settings rail: UP / DOWN move the category without wrapping; -1 = stay. */
-    static int railMove(int cur, int count, int dir) {
-        if (count <= 0) return -1;
-        int n = dir == UP ? cur - 1 : dir == DOWN ? cur + 1 : cur;
-        if (n < 0 || n >= count || n == cur) return -1;
-        return n;
+    static int railMove(int cur, int count, boolean down) {
+        int n = down ? cur + 1 : cur - 1;
+        return n < count ? n : -1;
     }
 
     /**

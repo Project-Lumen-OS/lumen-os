@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
+import org.lumen.menu.Arrow;
+
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * The pencil editor's changes as plain steps: add, remove, look, move, density, reset. Every
@@ -11,9 +15,6 @@ import java.util.List;
  * the pencil are never removed. Nothing is stored here; {@link #toStore} says what the store gets when done.
  */
 public final class QuickEditor {
-    /** Directions of {@link #move}, the MenuLayout values. */
-    public static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
-
     private final QuickCatalog cat;
     private final QuickLayout defaults;
     private QuickLayout work;
@@ -131,71 +132,57 @@ public final class QuickEditor {
      * Moves {@code id} one place: LEFT / RIGHT before the previous or after the next item of the same zone (the circles,
      * the footer, the card body), UP / DOWN into the line above or below at the same column (in a list: one row).
      */
-    public EditResult move(String id, int dir) {
+    public EditResult move(String id, Arrow dir) {
         int i = work.indexOf(id);
         if (i < 0) return EditResult.UNKNOWN;
         Presentation zone = zone(work.items.get(i).as);
-        List<Placement> l = new ArrayList<>(work.items);
-        Placement me = l.remove(i);
-        int to;
-        boolean body = zone == null, list = work.density == Density.LIST;
-        if (!body && (dir == UP || dir == DOWN)) return EditResult.SAME;
-        if (dir == LEFT || dir == RIGHT || list) {
-            boolean back = dir == LEFT || dir == UP;
-            int j = neighbour(work.items, i, zone, back);
-            if (j < 0) return EditResult.SAME;
-            to = j;                        // back: before it; on: after it (it moved to j - 1 when this one left)
-        } else {
-            QuickPacker.Card card = QuickPacker.pack(work);
-            int line = card.lineOf(id);
-            int target = dir == UP ? line - 1 : line + 1;
-            if (line < 0 || target < 0 || target >= card.lines.size()) return EditResult.SAME;
-            QuickPacker.Line from = card.lines.get(line), there = card.lines.get(target);
-            int col = indexOf(from.cells, id);
-            Placement t = there.cells.get(QuickPacker.under(from.left(col), from.left(col) + from.width(col), there.spans()));
-            // up and down swap places with the tile under its middle: a wide tile under a wide one leaves no hole
-            List<Placement> w = new ArrayList<>(work.items);
-            int j = indexOf(w, t.id);
-            w.set(j, work.items.get(i));
-            w.set(i, t);
-            return apply(work.with(w));
-        }
-        l.add(Math.max(0, Math.min(l.size(), to)), me);
-        QuickLayout next = work.with(l);
-        if (body && !list && !QuickPacker.pack(next).fits()) {
-            // a full card: the tiles after it would need a new line, so it trades places with the next tile of its
-            // own look that way instead (the lines stay as they are, the card keeps its height)
-            int j = sameLook(work.items, i, dir == LEFT);
-            if (j >= 0) {
-                List<Placement> w = new ArrayList<>(work.items);
-                w.set(i, work.items.get(j));
-                w.set(j, me);
-                next = work.with(w);
-            }
-        }
-        return apply(next);
+        if (dir.sideways() || zone == null && work.density == Density.LIST) return moveAlong(i, zone, dir == Arrow.LEFT || dir == Arrow.UP);
+        return zone == null ? moveLine(i, dir == Arrow.UP) : EditResult.SAME;
     }
 
-    /** Index of the next item of the card body with the look of {@code items[i]} before or after it, or -1. */
-    private static int sameLook(List<Placement> items, int i, boolean back) {
-        Presentation as = items.get(i).as;
-        for (int j = back ? i - 1 : i + 1; j >= 0 && j < items.size(); j += back ? -1 : 1) {
-            if (items.get(j).as == as) return j;
+    private EditResult moveAlong(int i, Presentation zone, boolean back) {
+        int j = next(i, back, as -> zone(as) == zone);
+        if (j < 0) return EditResult.SAME;
+        List<Placement> l = new ArrayList<>(work.items);
+        l.add(j, l.remove(i));                                  // back: before it; on: after it, for it moved up when this one left
+        QuickLayout moved = work.with(l);
+        if (zone == null && work.density != Density.LIST && !QuickPacker.pack(moved).fits()) {
+            // a full card: the tiles after it would need a new line, so it trades places with the next tile of its
+            // own look that way instead (the lines stay as they are, the card keeps its height)
+            Presentation look = work.items.get(i).as;
+            int same = next(i, back, as -> as == look);
+            if (same >= 0) moved = swapped(i, same);
         }
+        return apply(moved);
+    }
+
+    /** Up and down swap places with the tile under its middle: a wide tile under a wide one leaves no hole. */
+    private EditResult moveLine(int i, boolean up) {
+        String id = work.items.get(i).id;
+        QuickPacker.Card card = QuickPacker.pack(work);
+        int line = card.lineOf(id), target = up ? line - 1 : line + 1;
+        if (line < 0 || target < 0 || target >= card.lines.size()) return EditResult.SAME;
+        QuickPacker.Line from = card.lines.get(line), there = card.lines.get(target);
+        int col = indexOf(from.cells, id);
+        Placement under = there.cells.get(QuickPacker.under(from.left(col), from.left(col) + from.width(col), there.spans()));
+        return apply(swapped(i, indexOf(work.items, under.id)));
+    }
+
+    private QuickLayout swapped(int i, int j) {
+        List<Placement> l = new ArrayList<>(work.items);
+        Collections.swap(l, i, j);
+        return work.with(l);
+    }
+
+    /** Index of the next item before or after {@code i} whose look is one of {@code like}, or -1. */
+    private int next(int i, boolean back, Predicate<Presentation> like) {
+        for (int j = back ? i - 1 : i + 1; j >= 0 && j < work.items.size(); j += back ? -1 : 1) if (like.test(work.items.get(j).as)) return j;
         return -1;
     }
 
     /** The zone of a look for moves: ROUND, FOOTER or null for the card body. */
     private static Presentation zone(Presentation p) {
         return p == Presentation.ROUND || p == Presentation.FOOTER ? p : null;
-    }
-
-    /** Index in {@code items} of the next item of the same zone before or after {@code i}, or -1. */
-    private static int neighbour(List<Placement> items, int i, Presentation zone, boolean back) {
-        for (int j = back ? i - 1 : i + 1; j >= 0 && j < items.size(); j += back ? -1 : 1) {
-            if (zone(items.get(j).as) == zone) return j;
-        }
-        return -1;
     }
 
     private static int indexOf(List<Placement> l, String id) {
