@@ -44,7 +44,7 @@ import org.lumen.projector.ui.ToggleRow;
  * labels from the module's own resources (its translations), values kept by Core (ModuleRowValues in the module's
  * settings store), the rows a module allows on the quick menu and the favourite keys (lumen-menu AddOnRows). A module replaced shows its new rows; a module removed hides its rows and
  * loses its values, its quick menu places and its keys (also when it went while the app was not running: the known
- * modules are kept). A module with a {@code run} row on runs (ModuleRuns). Package changes rescan. Main thread for the
+ * modules are kept). A module that is switched off gives back what it held and keeps the rest (ModuleMenuPlan). A module with a {@code run} row on runs (ModuleRuns). Package changes rescan. Main thread for the
  * menu, one worker for scans.
  */
 final class ModuleMenu {
@@ -90,9 +90,9 @@ final class ModuleMenu {
         f.addDataScheme("package");
         app.registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
-                // the kill switch: a module removed (not replaced) gives back what it held at once
-                if (Intent.ACTION_PACKAGE_REMOVED.equals(i.getAction()) && !i.getBooleanExtra(Intent.EXTRA_REPLACING, false)
-                        && i.getData() != null) {
+                // the kill switch: a module removed (not replaced) or switched off gives back what it held at once
+                if (i.getData() != null && (Intent.ACTION_PACKAGE_REMOVED.equals(i.getAction()) && !i.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+                        || Intent.ACTION_PACKAGE_CHANGED.equals(i.getAction()) && switchedOff(c, i.getData().getSchemeSpecificPart()))) {
                     int uid = i.getIntExtra(Intent.EXTRA_UID, -1);
                     if (uid >= 0) CoreHolder.calls().clientGone(
                             org.lumen.core.CoreCalls.Caller.of(uid, i.getData().getSchemeSpecificPart()));
@@ -101,6 +101,15 @@ final class ModuleMenu {
             }
         }, f, Context.RECEIVER_NOT_EXPORTED);
         refresh(app);
+    }
+
+    /** {@code pkg} is installed and Android has it switched off. */
+    static boolean switchedOff(Context c, String pkg) {
+        try {
+            return !c.getPackageManager().getApplicationInfo(pkg, 0).enabled;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     /** The rows of the installed module of {@code pkg}, null when none (the capability "rows"). A call from outside waits for the first scan. */

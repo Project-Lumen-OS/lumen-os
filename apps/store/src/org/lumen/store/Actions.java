@@ -14,7 +14,7 @@ import org.lumen.moduleapi.ModuleRows;
  * applies or an operation runs, and beside it Cancel while a file is still on its way.
  */
 final class Actions {
-    enum Action { INSTALL, UPDATE, UPDATE_CORE, RESTART, OPEN, PIN_QUICK, PIN_KEY, REMOVE, CANCEL, BACK }
+    enum Action { INSTALL, UPDATE, UPDATE_CORE, RESTART, ENABLE, OPEN, PIN_QUICK, PIN_KEY, DISABLE, REMOVE, CANCEL, BACK }
 
     /** What the installed package offers beyond the catalog: its menu rows and whether Android can launch it. */
     static final class Facts {
@@ -54,9 +54,13 @@ final class Actions {
                 default -> { }
             }
             if (card.installed() || offered == Access.State.RESTART) {
-                if (facts.opens) out.add(Action.OPEN);
-                if (facts.quick) out.add(Action.PIN_QUICK);
-                if (facts.keys) out.add(Action.PIN_KEY);
+                if (card.offer.off) out.add(Action.ENABLE);        // switched off: nothing of it can be opened or pinned
+                else {
+                    if (facts.opens) out.add(Action.OPEN);
+                    if (facts.quick) out.add(Action.PIN_QUICK);
+                    if (facts.keys) out.add(Action.PIN_KEY);
+                    if (card.offer.switchable) out.add(Action.DISABLE);
+                }
             }
             if (card.offer.removable && offered != Access.State.REFUSED) out.add(Action.REMOVE);
         }

@@ -17,7 +17,8 @@ import org.lumen.moduleapi.ModuleRows;
 
 /**
  * What the menu shows of the Store modules installed now and which of them run (lumen-core ModuleMenu without Android;
- * a module adds its own rows, installed = on, uninstall removes rows, places and settings). The menu's
+ * a module adds its own rows, installed = on, uninstall removes rows, places and settings). A module that is switched off (Lumen Store, or Android) stays
+ * installed and keeps its settings, and is to everybody else as if it were not there: no row, no tile, no key, no run. The menu's
  * extension point takes rows and never gives them back, so each build of a module (package + version) is registered
  * once; a build that is no longer installed is not live and its rows hide. A package that was a module and is no
  * longer installed at all is {@code removed}: Core drops its values, its quick menu places and its favourite keys. A
@@ -28,8 +29,13 @@ public final class ModuleMenuPlan {
     public static final class Entry {
         public final String pkg, build;
         public final ModuleRows rows;
+        /** Android has the package switched on. */
+        public final boolean on;
 
-        public Entry(String pkg, long versionCode, ModuleRows rows) {
+        public Entry(String pkg, long versionCode, ModuleRows rows) { this(pkg, versionCode, rows, true); }
+
+        public Entry(String pkg, long versionCode, ModuleRows rows, boolean on) {
+            this.on = on;
             this.pkg = pkg;
             this.build = pkg + "@" + versionCode;
             this.rows = rows;
@@ -69,26 +75,29 @@ public final class ModuleMenuPlan {
         List<Entry> added = new ArrayList<>();
         Set<String> now = new HashSet<>();
         Map<String, Entry> byPkg = new LinkedHashMap<>();
+        Set<String> there = new LinkedHashSet<>();                       // installed, on or off
         for (Entry e : sorted) {
+            there.add(e.pkg);
+            if (!e.on) continue;
             now.add(e.build);
             byPkg.put(e.pkg, e);
             if (registered.add(e.build) && !e.rows.rows().isEmpty()) added.add(e);
         }
         Set<String> removed = new LinkedHashSet<>();
-        for (String p : known) if (!byPkg.containsKey(p)) removed.add(p);
+        for (String p : known) if (!there.contains(p)) removed.add(p);
         known.clear();
-        known.addAll(byPkg.keySet());
+        known.addAll(there);
         live = Collections.unmodifiableSet(now);
         entries = Collections.unmodifiableMap(byPkg);
         return new Result(added, removed);
     }
 
-    /** True while this build is installed (its rows show). */
+    /** True while this build is installed and on (its rows show). */
     public boolean live(String build) {
         return live.contains(build);
     }
 
-    /** The module packages installed now, sorted (what the app keeps for its next start). */
+    /** The module packages installed now, on or off, sorted (what the app keeps for its next start). */
     public synchronized Set<String> known() {
         return new TreeSet<>(known);
     }

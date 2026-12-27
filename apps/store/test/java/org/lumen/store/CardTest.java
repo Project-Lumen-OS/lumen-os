@@ -6,6 +6,7 @@ import static com.google.common.truth.Truth.assertThat;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +23,21 @@ public final class CardTest {
     }
 
     static List<Actions.Action> buttons(Card c) { return Actions.of(c, Actions.Facts.NONE); }
+
+    /** An installed module can be switched off and on again; off, nothing of it is opened or pinned. */
+    @Test
+    public void aModuleIsSwitchedOffAndOnAgain() throws Exception {
+        Catalog.Module m = CatalogTest.ok(CatalogTest.catalog(CatalogTest.module("", CatalogTest.build("")))).modules.get(0);
+        Actions.Facts all = new Actions.Facts(true, true, true);
+        Card on = new Card(Access.decide(m, StoreAppsTest.U64, new Access.Installed(true, 3, Set.of(CatalogTest.KEY), false), CatalogTest.KEY), "1.0.2", null);
+        assertThat(on.state).isEqualTo(Card.State.INSTALLED);
+        assertThat(Actions.of(on, all)).containsExactly(Actions.Action.OPEN, Actions.Action.PIN_QUICK, Actions.Action.PIN_KEY, Actions.Action.DISABLE, Actions.Action.REMOVE).inOrder();
+        Card off = new Card(Access.decide(m, StoreAppsTest.U64, new Access.Installed(true, 3, Set.of(CatalogTest.KEY), false, false), CatalogTest.KEY), "1.0.2", null);
+        assertThat(off.state).isEqualTo(Card.State.OFF);
+        assertThat(Actions.of(off, all)).containsExactly(Actions.Action.ENABLE, Actions.Action.REMOVE).inOrder();
+        Card ofTheImage = new Card(Access.decide(m, StoreAppsTest.U64, new Access.Installed(true, 3, Set.of(CatalogTest.KEY), true), CatalogTest.KEY), "1.0.2", null);
+        assertThat(buttons(ofTheImage)).containsExactly(Actions.Action.DISABLE);      // it cannot be removed, and it can be switched off
+    }
 
     @Test
     public void namesTheVersionOfItsState() throws Exception {

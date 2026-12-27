@@ -177,6 +177,8 @@ final class DetailView extends FrameLayout {
             case INSTALL: return R.drawable.lumen_ic_install;
             case UPDATE: case UPDATE_CORE: return R.drawable.lumen_ic_upgrade;
             case RESTART: return R.drawable.lumen_ic_refresh;
+            case ENABLE: return R.drawable.lumen_ic_power;
+            case DISABLE: return R.drawable.lumen_ic_toggle_off;
             case OPEN: return R.drawable.lumen_ic_picture_mode;
             case PIN_QUICK: return R.drawable.lumen_ic_pin;
             case PIN_KEY: return R.drawable.lumen_ic_remote;
@@ -194,6 +196,8 @@ final class DetailView extends FrameLayout {
                     : c.getString(R.string.store_state_update, card.offer.build.versionName);
             case UPDATE_CORE: return c.getString(R.string.store_action_update_core);
             case RESTART: return c.getString(R.string.lumen_restart_now);
+            case ENABLE: return c.getString(R.string.lumen_turn_on);
+            case DISABLE: return c.getString(R.string.lumen_turn_off);
             case OPEN: return c.getString(R.string.store_action_open);
             case PIN_QUICK: return c.getString(R.string.store_pin_quick);
             case PIN_KEY: return c.getString(R.string.store_pin_keys);
@@ -262,6 +266,7 @@ final class DetailView extends FrameLayout {
         switch (w) {
             case DOWNLOAD: return c.getString(R.string.store_offline_none);
             case CHECK: return c.getString(R.string.store_why_check);
+            case SWITCH: return c.getString(R.string.store_failed);
             case INSTALL: return c.getString(R.string.store_why_install);
             case REMOVE: return c.getString(R.string.store_why_remove);
             default: return c.getString(R.string.store_failed);

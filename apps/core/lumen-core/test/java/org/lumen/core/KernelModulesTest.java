@@ -37,7 +37,7 @@ class KernelModulesTest {
         final Map<String, Integer> order = new LinkedHashMap<>();
         final List<byte[]> stock = new ArrayList<>();
         final List<String> untrusted = new ArrayList<>();
-        final List<String> gone = new ArrayList<>();
+        final List<String> gone = new ArrayList<>(), off = new ArrayList<>();
         String profiles, banner = BANNER;
         boolean modulesDisabled, answer = true, disabledLock;
         /** the loader's state: name -> sha256 */
@@ -63,6 +63,7 @@ class KernelModulesTest {
         @Override public List<byte[]> stockModules() { return stock; }
         @Override public boolean trusted(String pkg) { return !untrusted.contains(pkg); }
         @Override public boolean installed(String pkg) { return !gone.contains(pkg); }
+        @Override public boolean enabled(String pkg) { return !off.contains(pkg); }
         @Override public String rows(String pkg) { return rows.get(pkg); }
         @Override public byte[] asset(String pkg, String path) { return assets.get(pkg + "/" + path); }
         @Override public byte[] hub(String file) { return hubs.get(file); }
@@ -815,6 +816,19 @@ class KernelModulesTest {
     }
 
     private Object load(KernelModules c) throws Exception { return reason(c.call("load", new LinkedHashMap<>(), MODULE)); }
+
+    /** Switched off, its modules go out and its wishes stay; on again they are back. */
+    @Test void aModuleThatIsSwitchedOffKeepsItsWish() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        load(c);
+        unit.off.add(PKG);
+        c.off(PKG);
+        assertThat(unit.loaded).doesNotContainKey("lumen_test");
+        assertThat(c.bootLoad()).isEmpty();
+        unit.off.remove(PKG);
+        assertThat(c.bootLoad()).containsExactly(PKG + " ok");
+        assertThat(unit.loaded).containsKey("lumen_test");
+    }
 
     /** The loader does not answer when the package goes: its wishes are forgotten, and what may still be in the kernel is not. */
     @Test void aRemovalWithoutAnAnswerIsAskedAgain() throws Exception {

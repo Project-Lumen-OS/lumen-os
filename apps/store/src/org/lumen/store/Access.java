@@ -67,11 +67,16 @@ public final class Access {
 
     /** A package on the unit now (none: {@link #ABSENT}). */
     public static final class Installed {
-        public final boolean present, system;
+        public final boolean present, system, enabled;
         public final long versionCode;
         public final Set<String> signers;
 
         public Installed(boolean present, long versionCode, Set<String> signers, boolean system) {
+            this(present, versionCode, signers, system, true);
+        }
+
+        public Installed(boolean present, long versionCode, Set<String> signers, boolean system, boolean enabled) {
+            this.enabled = enabled;
             this.present = present;
             this.versionCode = versionCode;
             this.signers = signers == null ? Collections.emptySet() : Signers.set(signers);
@@ -188,12 +193,20 @@ public final class Access {
         public final boolean removable;
         /** Installed, ours and not removable: why ({@link Kept#NONE} otherwise). */
         public final Kept kept;
+        /** An installed module that the user may switch off and on, and whether it is off now. */
+        public final boolean switchable, off;
 
         Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable) {
             this(module, state, build, removable, Kept.NONE);
         }
 
         Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable, Kept kept) {
+            this(module, state, build, removable, kept, false, false);
+        }
+
+        private Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable, Kept kept, boolean switchable, boolean off) {
+            this.switchable = switchable;
+            this.off = off;
             this.module = module;
             this.state = state;
             this.build = build;
@@ -261,8 +274,10 @@ public final class Access {
         // the user removes what the Store installed (never a copy of the image, never what the catalog requires here)
         boolean removable = m.installable() && !in.system && m.level != Catalog.Level.REQUIRED;
         Kept kept = removable ? Kept.NONE : kept(m, in);
-        if (b != null && b.versionCode > in.versionCode) return new Offer(m, State.UPDATE, b, removable, kept);
-        return new Offer(m, State.INSTALLED, null, removable, kept);
+        Offer o = b != null && b.versionCode > in.versionCode ? new Offer(m, State.UPDATE, b, removable, kept) : new Offer(m, State.INSTALLED, null, removable, kept);
+        // every module that the unit does not need, the ones of the image too; an app has its own switch in Android
+        boolean switchable = m.kind == Catalog.Kind.MODULE && m.level != Catalog.Level.REQUIRED;
+        return switchable ? new Offer(m, o.state, o.build, removable, kept, true, !in.enabled) : o;
     }
 
     /**

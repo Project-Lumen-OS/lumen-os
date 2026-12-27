@@ -18,6 +18,7 @@ final class Looks {
         switch (card.state) {
             case INSTALLED: return c.getString(R.string.store_card_installed);
             case BUILT_IN: return c.getString(R.string.store_card_built_in);
+            case OFF: return c.getString(R.string.lumen_off);
             case UPDATE: return c.getString(R.string.store_card_update);
             case NEEDS_OS: return c.getString(R.string.store_card_needs_os);
             case NEEDS_CORE: return c.getString(R.string.store_card_needs_core);
@@ -48,6 +49,7 @@ final class Looks {
         switch (s) {
             case INSTALLED: case BUILT_IN: return R.drawable.lumen_ic_check_circle;
             case UPDATE: return R.drawable.lumen_ic_upgrade;
+            case OFF: return R.drawable.lumen_ic_toggle_off;
             case RESTART: return R.drawable.lumen_ic_refresh;
             case NEEDS_OS: case NEEDS_CORE: return R.drawable.lumen_ic_warning;
             case REFUSED: case FAILED: return R.drawable.lumen_ic_error;

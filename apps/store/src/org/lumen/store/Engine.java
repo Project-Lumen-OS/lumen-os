@@ -156,6 +156,27 @@ final class Engine implements PassportView.Extras {
         work.execute(() -> Installer.uninstall(app, o.module.pkg));
     }
 
+    /**
+     * Switches an installed module off or on, as Android does it: off, its processes end, nothing of it starts and Lumen Core takes its rows
+     * away; its settings stay.
+     */
+    void turn(Access.Offer o, boolean on) {
+        if (!o.switchable) return;
+        work.execute(() -> {
+            try {
+                app.getPackageManager().setApplicationEnabledSetting(o.module.pkg,
+                        on ? PackageManager.COMPONENT_ENABLED_STATE_DEFAULT : PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER, 0);
+                ops.remove(o.module.pkg);
+            } catch (RuntimeException e) {
+                Log.w(TAG, (on ? "enable " : "disable ") + o.module.pkg + ": " + e);
+                ops.put(o.module.pkg, Card.Op.notSwitched());
+            }
+            Catalog c = catalog;
+            if (c != null) offers = decide(c);
+            changed();
+        });
+    }
+
     /** PackageInstaller's answer for a package: the offers read again (a staged Core update: kept until the restart). */
     void onSessionResult(String pkg, String op, boolean ok) {
         if (pkg == null) return;
@@ -309,7 +330,7 @@ final class Engine implements PassportView.Extras {
             try {
                 PackageInfo pi = pm.getPackageInfo(m.pkg, PackageManager.GET_SIGNING_CERTIFICATES);
                 boolean system = pi.applicationInfo != null && (pi.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-                in = new Access.Installed(true, pi.getLongVersionCode(), signers(pi), system);
+                in = new Access.Installed(true, pi.getLongVersionCode(), signers(pi), system, pi.applicationInfo == null || pi.applicationInfo.enabled);
                 names.put(m.pkg, pi.versionName == null ? "" : pi.versionName);
             } catch (PackageManager.NameNotFoundException e) {
                 // not installed

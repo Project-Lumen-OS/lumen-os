@@ -59,6 +59,7 @@ final class KernelModulesCaps {
         CoreHolder.capability(CoreProtocol.CAP_KMOD, cap);
         IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_REMOVED);
         f.addAction(Intent.ACTION_PACKAGE_ADDED);
+        f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         app.registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
@@ -67,6 +68,10 @@ final class KernelModulesCaps {
                 boolean replacing = i.getBooleanExtra(Intent.EXTRA_REPLACING, false);
                 if (Intent.ACTION_PACKAGE_REMOVED.equals(i.getAction()) && !replacing) background(() -> cap.removed(pkg));
                 else if (Intent.ACTION_PACKAGE_ADDED.equals(i.getAction()) && replacing) background(() -> cap.updated(pkg));
+                else if (Intent.ACTION_PACKAGE_CHANGED.equals(i.getAction())) {
+                    if (ModuleMenu.switchedOff(c, pkg)) background(() -> cap.off(pkg));
+                    else background(() -> cap.updated(pkg));                      // on again: what it wants goes in
+                }
             }
         }, f, Context.RECEIVER_NOT_EXPORTED);
         if ("1".equals(SystemProperties.get("sys.boot_completed", ""))) {
@@ -153,6 +158,8 @@ final class KernelModulesCaps {
                 return false;
             }
         }
+
+        @Override public boolean enabled(String pkg) { return !ModuleMenu.switchedOff(app, pkg); }
 
         @Override public boolean installed(String pkg) {
             try {

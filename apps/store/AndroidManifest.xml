@@ -23,6 +23,8 @@
     <!-- silent install, update and removal of the modules (privileged) -->
     <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.DELETE_PACKAGES" />
+    <!-- a module of the Store switched off and on again (signature, the Store is signed with the platform key) -->
+    <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
     <!-- which modules and preinstalled apps are on the projector, their versions and signers -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- the daily check after a restart -->
