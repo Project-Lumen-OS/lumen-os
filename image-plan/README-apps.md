@@ -41,7 +41,7 @@ One word with its arguments on a line. `#` begins a note. Names are relative to 
 | `parts DIR` | a folder of optional parts: each folder in it is one, with `src/`, `res/`, `assets/` and `manifest/` of its own, and stays out without its line `feature` |
 | `file SRC DEST` | one file. `{device}/wallcolor.conf` gives the words of the table `[wallcolor]` of the model with its families, one `key=value` a line |
 | `menu SRC DEST` | the merged menu of the model, from its layer `menu.json` and those below it |
-| `gen PROGRAM DATA DEST` | a generated source. There is one generator: `Target.java` of the updater, from its `target.spec` |
+| `gen PROGRAM DATA DEST` | a source that is made and never committed. `updater-target` makes `Target.java` of the updater out of its `target.spec`, `hal-codes` the calls of an adapter out of its `calls.tsv` with the numbers of the firmware of the model |
 | `feature NAME...` | take these optional parts, the folders of `parts` and those of a table: `<DIR>.features` beside a folder says which of its files belong to which part, and without its line a part stays out. Both may have a part of the same name, the shared half and the half of the adapter. A word `row:zoom.memory` in that table is a row of the menu that the part is there for |
 | `skip PATTERN...` | never take these files from any folder |
 | `drop PATTERN` | take these files of the lines above away again |

@@ -53,7 +53,7 @@ Dangbei remote, HID 1d5a:c081 (the xgimi_rc_ai ids, `Vendor_1d5a_Product_c081.kl
 its remote firmware string (`persist.xgimi.rc.version` of both reports) matches no focus picture rule of `vendors/xgimi/remotes/focus_guide.tsv` (`vendors/xgimi/remotes/`). IR receiver and keypad as every XGIMI.
 
 ## The image
-The RS30 recipe (`image-plan/layer/recipes/rs30.tsv`) with this model's identity (`image-plan/layer/models.tsv`), without
+The RS30 recipe (`image-plan/layer/recipes/rs30.tsv`) with this model's identity (`[image]` in its `model.toml`), without
 its rows for updates and for an installation, as MIRA and AURA have it. What it takes and where each piece is proven:
 - Model props: `image/g0153_model_prop.txt`, the stock `vendor/etc/xgimimodelname/G0153/build.prop` byte for byte from the
   reports (a report's copy of the G0171 file equals the official one, so the section is exact).

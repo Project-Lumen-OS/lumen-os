@@ -17,6 +17,6 @@ The Kotlin behind the workflows: the plan of a run, what one job hands to the ne
 | `shared.init.gradle.kts` | the caches of the workflows and the count of their tasks |
 | `image-run.gradle.kts`, `local.gradle.kts` | the tasks of a run, and the rehearsal of the workflows on one's own computer |
 | `private-words.tsv` | what looks like a private word in this repository and is none |
-| `live-starts.tsv`, `stable-admitted.tsv` | what Lumen Live may start, which models may become stable. What its lists really offer now nobody writes down, `releaseOffers` asks |
+| `stable-admitted.tsv` | which models may become stable. What Lumen Live may start is said by `starts` in the `model.toml` of a model. What its lists really offer now nobody writes down, `releaseOffers` asks |
 
 The tests of all this are in [../test](../test/kotlin/org/lumen/ci): what a run plans, hands over, approves and refuses, a class for each subject, and `CheckWorkflowsTest`, which holds `check.yml` and `thorough.yml` to their rules.

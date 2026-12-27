@@ -160,10 +160,10 @@ test is a planted fault that was found.
 ```sh
 ./gradlew :image-plan:check                                        # the tables of every model and stock
 ./gradlew :image-plan-test:test --tests '*LayerPlanTest'           # one class
-./gradlew :image-plan-test:test --tests '*PlanTest.betaChecks'     # one case of it
+./gradlew :image-plan-test:test --tests '*RegistryTest.candidates' # one case of it
 ```
 
-`Here.kt` has the places that a test may read. A test about packaging takes [the teaching tables](../image-plan/test/fixtures/registry/README.md), a test about the models `Here.module`. What a class reads outside of its own folder is an input in
+`Here.kt` has the places that a test may read. A test about packaging takes [the teaching models](../image-plan/test/fixtures/teaching/README.md), a test about the models `Here.module`. What a class reads outside of its own folder is an input in
 `image-plan/test/build.gradle.kts`, by which Gradle decides whether to ask again. A test that starts the pinned packers says so with `requirePrograms` and is left out where they are missing. On GitHub that is an error. Each class has a JVM of its own,
 because some of them set what a whole JVM has, and as many run at once as half of the workers of the build.
 

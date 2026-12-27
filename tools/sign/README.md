@@ -21,8 +21,8 @@ update signs no package, and the key of a package no update. The answer is prove
 
 `BUILD_TOOLS` names the build-tools, without it they are in `~/tools/build-tools-36.0.0`. A new archive takes the place of the folder `lumen-signer` of the old one. Nothing else is kept in it.
 
-Which keys a model has is a row of [keys.tsv](keys.tsv), made by `./gradlew :image-plan:modelTables` of `keys_dir` in its `model.toml` and of
-[signing.tsv](../../image-plan/layer/signing.tsv): the folder `KEYS` below `DIR`, the keys that its packages may get, and what becomes of its modules. An order for a model without a row is refused.
+Which keys a model has is a row of [keys.tsv](keys.tsv), made by `./gradlew :image-plan:modelTables` of its `model.toml` (`keys_dir`, brand and line) and of
+[signing.tsv](../../image-plan/layer/signing.tsv): the folder `KEYS` below `DIR`, the keys that its packages may get, what becomes of its modules, and the words by which a run of the button names it. An order for a model without a row is refused.
 Both tables are in the jar, and signing.tsv says too which certificate of AOSP gives way to which key.
 
 | what | which key |

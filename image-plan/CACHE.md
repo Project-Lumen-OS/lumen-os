@@ -2,8 +2,6 @@
 
 [docs/CACHE.md](../docs/CACHE.md) has what a developer needs. This page is for whoever changes a task here.
 
-`planRegistry` makes the five tables of the registry in `build/reports/registry` and compares them with the reviewed digests in `Reviewed.kt`. No time, no user and no name of a computer enters them, so they come from a cache in every checkout. That they are there never makes another check unnecessary.
-
 ## Tests
 
 They are the task `test` of `:image-plan-test`, with the inputs that its build script names: the tables, the sources that a rehearsal copies, the programs. The same question again is `UP-TO-DATE`, or `FROM-CACHE` in another checkout. A test gets only the few variables of the caller that the build script passes on.
@@ -14,7 +12,7 @@ The programs of image-plan outside of `packaging-tasks` are compiled by its type
 
 ## The task check
 
-`:image-plan:check` asks the tables of the checkout: `planRegistry`, `modelTables`, `modelRules`, `appRules`, `isolation` and `matrixCheck`. It needs no input from outside and makes no image. `planRegistry`, `appRules` and `matrixCheck` name every file that they read and keep their answer. The other three go through the whole checkout after the words of the models, so nobody could name their files, and they are asked each time, for a second or two.
+`:image-plan:check` asks the tables of the checkout: `modelTables`, `modelRules`, `appRules`, `isolation` and `matrixCheck`. It needs no input from outside and makes no image. `appRules` and `matrixCheck` name every file that they read and keep their answer. The other three go through the whole checkout after the words of the models, so nobody could name their files, and they are asked each time, for a second or two.
 
 ## Tasks that always run
 

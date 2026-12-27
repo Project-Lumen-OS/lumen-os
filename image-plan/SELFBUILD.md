@@ -31,7 +31,7 @@ The image goes through the same steps, tables and questions, and every answer ab
 
 ## What does not work
 
-* The base has to be of the kind that the model needs: the same product and ABI. `layer/models.tsv` names the base of each model, `layer/bases.tsv` the product.
+* The base has to be of the kind that the model needs: the same product and ABI. `base` in the table `[image]` of its `model.toml` or of a family names the base of a model, `layer/bases.tsv` the product.
 * If the layer asks for something that your base does not have, the build names the row of the recipe. Without our patches (`lineage/bases`) an image can be made and still not work on a projector. Nobody asks for them.
 * The Play 6 (`g0058`) cannot stand on another base. Its layer has code that is compiled for the boot classes of the recorded one.
 * The image is unsigned, like every image here, and there is no step yet that signs it with your keys. The certificates and the address for updates in it are ours, and `ro.lumen.keys=release` is not true before it is signed.

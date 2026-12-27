@@ -55,7 +55,7 @@ An image needs an Android base, and the project does not give its own ones out. 
 ./gradlew images -Pall
 ```
 
-`./gradlew models` prints the models, [registry.toml](../image-plan/registry.toml) has their stocks and families. `image` does everything that comes before it: it fetches what is missing of `inputs.lock` and given out, builds the packages of the model and puts packages, system layer and Android base together.
+`./gradlew models` prints the models, with their stocks and families in `devices/<model>/model.toml`. `image` does everything that comes before it: it fetches what is missing of `inputs.lock` and given out, builds the packages of the model and puts packages, system layer and Android base together.
 
 In `image-plan/build/images/<model>` lie then:
 
@@ -71,7 +71,7 @@ The first image takes three minutes on 20 cores and 14 GB of free disk while it 
 
 ### Checking build and release
 
-Without another word an image has the version 0.0.0. Such a checking build may differ from the reviewed state, and says in what. A [trial](RELEASE.md#a-trial) for our own projectors may too, and has the version that it tries with `-trial1` behind it. A release has a version (`-PimageVersion=1.0.12`) and refuses the same thing. It also wants a commit without a changed file, a recorded base, the exact versions of the programs and an entry in the registry. [image-plan/README.md](../image-plan/README.md#what-a-release-asks-more) has the list.
+Without another word an image has the version 0.0.0. Such a checking build may differ from the reviewed state, and says in what. A [trial](RELEASE.md#a-trial) for our own projectors may too, and has the version that it tries with `-trial1` behind it. A release has a version (`-PimageVersion=1.0.12`) and refuses the same thing. It also wants a commit without a changed file, a recorded base, the exact versions of the programs and an entry in the file of the model. [image-plan/README.md](../image-plan/README.md#what-a-release-asks-more) has the list.
 
 ### The same image twice
 

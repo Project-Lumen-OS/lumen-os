@@ -1,7 +1,7 @@
 # JMGO KD11CN (N5S Ultra Max)
 
 The first projector of another vendor: vendor `vendors/jmgo`, line `vendors/jmgo/lines/n5s`, which it shares with the
-[KD21CN](../kd21cn/README.md), and what only this model has as data here. LUMEN OS LIVE ONLY: betas for a start from memory (`image-plan/registry.toml` says `LIVE_ONLY`), no install, no OTA, no
+[KD21CN](../kd21cn/README.md), and what only this model has as data here. LUMEN OS LIVE ONLY: betas for a start from memory (`decision` in its `model.toml` is `LIVE_ONLY`), no install, no OTA, no
 update channel. Restarting the projector goes back to JMGO.
 
 ## Stock facts (dump of a unit on 1.1.52.6, Android 14 userdebug, slot a)

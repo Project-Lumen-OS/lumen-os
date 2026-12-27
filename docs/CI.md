@@ -74,7 +74,7 @@ Without the secret the job says so in one line and starts nothing. The forms of 
 
 You need a **private** repository of the same owner as your fork or this repository, because GitHub gives the runners of a form to a called workflow only then.
 
-1. `./gradlew :image-plan:imageForms -PimageForms=<repository>/.github/workflows -PimageFormsWrite=true` writes the two forms there, and the list of the models into `image.yml` here. Change `Project-Lumen-OS/lumen-os` in them to your fork, and the label if yours has another name. Without the second property the task only compares, and the words of the list come from [registry.toml](../image-plan/registry.toml). A form that is behind does no harm: the field `models` takes every word, and the plan refuses what the sources do not have.
+1. `./gradlew :image-plan:imageForms -PimageForms=<repository>/.github/workflows -PimageFormsWrite=true` writes the two forms there, and the list of the models into `image.yml` here. Change `Project-Lumen-OS/lumen-os` in them to your fork, and the label if yours has another name. Without the second property the task only compares, and the words of the list come from the files of the models. A form that is behind does no harm: the field `models` takes every word, and the plan refuses what the sources do not have.
 2. Bring the Android bases to your runners. This repository does not give them out. Either every runner has them in its `LUMEN_CACHE` already, or your private repository has them in a release `build-inputs-1`, under the names of `inputs.lock`: [bases.sh](../image-plan/ci/bases.sh) takes them from there with the token of the run. An image on a base that you have built yourself is made with `./gradlew image -Pbase=…` ([SELFBUILD.md](../image-plan/SELFBUILD.md)), the workflow does not do that.
 3. Give your runners the label `lumen-infra`, and one of them `lumen-infra-common`: it runs the jobs `plan` and `common`, which alone may write what all others take, the shared cache and the seed. If other people may start builds too, give that runner an account of its own. The runners need these variables:
 
@@ -212,7 +212,7 @@ To take them over, in a branch of that clone, and then a pull request there that
 
 It takes only a commit of `main` for which `check` has ended well, and prints the address of the difference that the owner looks at. As long as forty zeros stand there no stage starts.
 
-A stable follows a published beta of the same model, its code is above every known one, and `stable-admitted.tsv` has to name the model. `live-starts.tsv` says which stocks Lumen Live may start, `revisions.tsv` what may be written for good. The registry says of each model whether it takes part in a Beta and by which way it goes out (`decision` and `flow` in `registry.toml`).
+A stable follows a published beta of the same model, its code is above every known one, and `stable-admitted.tsv` has to name the model. The `model.toml` of a model has the rest: `starts` in `[release]` says which stocks Lumen Live may start, `install` what may be written for good, `decision` whether it takes part in a Beta, and `install_flow` in `[device]` by which way it goes out.
 
 ## Without GitHub
 

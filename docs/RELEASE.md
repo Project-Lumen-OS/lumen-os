@@ -21,7 +21,7 @@ One computer takes the signed images of all models that get a beta through these
 
 ```sh
 ./gradlew doctor -Prelease=true                                  # what this computer lacks for a release
-./gradlew releaseCheck                                           # the table of the next betas against the registry
+./gradlew releaseCheck                                           # the table of the next betas against the models
 ./gradlew releaseRun -Pwork=<dir> -Pimages=image-plan/build/images     # update packages, notes, sums, a dry run. Publishes nothing
 ./gradlew releaseStatus -Pwork=<dir>                             # how far each model is and what it waits for
 ./gradlew releaseGo -Pwork=<dir> -Pmodel=g0111 -Ptag=<tag> -Pcommit=<commit>    # a person lets one model go
@@ -102,7 +102,6 @@ The steps of a release take the two programs from there, unless the variables `D
 ./gradlew releaseNext                                              # what is out becomes `last`, the next version waits for a decision
 ./gradlew releaseNext -Pdecision=owner-20270102 -Pmodels=g0111     # the owner has decided: the row and the file of the model allow this version. Without -Pmodels for all
 ./gradlew :image-plan:modelTables -PmodelTablesWrite=true && ./gradlew releaseCheck guardNotes
-./gradlew :image-plan:reviewedReport                               # the registry has other versions now: look at the report, then copy build/reviewed/Reviewed.kt as it says
 ```
 
 The change goes to `main` by a pull request, and then the button takes it. As long as a row says `open`, no beta of this model is built. A model gets its first row by hand, because that is a decision of its own.
@@ -120,11 +119,11 @@ Behind a wave the run of the button leaves `after-release.patch`. It is what `./
 
 **Lumen OS Live is a way to deliver a beta or a stable, no kind of its own.** It starts Lumen OS and leaves the system of the manufacturer as it is. Whether a model can be installed for good is another question. The owner answers all of them for each model by itself, in the table `[release]` of `devices/<model>/model.toml`:
 
-| key | what it says | table in `image-plan` that is made of it |
-|---|---|---|
-| `candidates` | which version of the model was released for a build | `registry.toml` |
-| `starts` | the stocks that Lumen OS Live may start | `ci/live-starts.tsv` |
-| `install` | the stocks on which Lumen OS may be installed for good | `revisions.tsv`, and `InstallModels.java` of the installer |
+| key | what it says |
+|---|---|
+| `candidates` | which version of the model was released for a build |
+| `starts` | the stocks that Lumen OS Live may start |
+| `install` | the stocks on which Lumen OS may be installed for good. `InstallModels.java` of the installer is made of it |
 
 Two more tables in `image-plan` are about what went out:
 
@@ -156,7 +155,7 @@ An installed system compares numbers, not names. A version `x.y.z` gives
 
     x*1000000 + y*10000 + z*100 + n        n = 1 to 49 for a beta, 51 to 98 for a release candidate, 99 for the release
 
-So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. A trial has the number below that of the version that it tries. `versionCode` in `registry.toml` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
+So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. A trial has the number below that of the version that it tries. `version_code` in `[image]` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
 
 ### Another version of an app
 

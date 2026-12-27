@@ -9,23 +9,24 @@ No table has the digest of a file, so a changed file needs no second change here
 
 | file | rows |
 | --- | --- |
-| `models.tsv` | `model key value`, one fact in a row. Made of the tables `[image]` in the files `model.toml` and those of the families by `modelTables`, never written by hand |
 | `bases.tsv` | `base image source product published abi uffd`: the SHA-256 of each recorded base, its source key and the product of its Android build. The time and the UUID of an image follow from these. `published` is the SHA-256 of the file that is read, if it is another one than the recorded image because some of its files are blanked, see `bases/<base>/blanked.tsv`. `abi` are its programs, `arm64` or `arm32`. `uffd` is `yes` if its boot classes are compiled for a kernel with userfaultfd |
 | `recipes/<recipe>.tsv` | the rows of a recipe, each of which changes or asks something |
 | `parts/<part>.tsv` | the same for rows that an `include` row names. What several recipes have in common stands here once |
 | `questions.tsv` | `question recipe when times`, which questions a recipe has to ask |
 | `signing.tsv` | `recipe found what role public`, which key takes the place of which certificate in the signed images of a recipe |
 | `left.tsv` | `recipe when state what`, what no image of a recipe has or was asked, one sentence for each fact |
-| `plans/<model>.tsv` | what the tables give for this model, as a person reviewed it |
+| `plans/<model>.tsv` | what the tables give for this model, as a person reviewed it. `layerReport` writes them, and nothing reads them while an image is made |
+
+What differs between two models of a recipe is no row here. It is the table `[image]` in the `model.toml` of the model or in the files of its families, see [below](#what-a-model-says).
 
 All of them are UTF-8 with tabs, a kind and a version in line 1 (`layer-recipe 2`), then a head, then the names of the columns. `-` is an
 empty cell. `LayerTables.audit()` refuses a file that is no known table, a table, input or row that no model uses, a word that no model of its recipe
-takes (a family can bring one along that one of its models leaves), a flag that no condition of any table or text asks for, and a condition with a flag that no model has.
+takes (a family can bring one along that one of its models leaves), and a condition that no model fulfils.
 
-## models.tsv
+## What a model says
 
-The names, the certificate and the update channel of a model may not be those of another one, but any number of models can have the channel `none`. The keys: `recipe`,
-`base` (a row of `bases.tsv`), `uffd` (whether the stock kernel has `CONFIG_USERFAULTFD`: `yes`, `no`, or `unread` if nobody has seen its configuration. `tools/kt/kt kmod config` prints it from a boot image), `flag` (more than one row, those of the public image: no `stage`, `image`, `test`), `word.<NAME>`, `mark` (comment line
+The keys of `[image]`. The names, the certificate and the update channel of a model may not be those of another one, but any number of models can have the channel `none`. There are `recipe`,
+`base` (a row of `bases.tsv`), `uffd` (whether the stock kernel has `CONFIG_USERFAULTFD`: `yes`, `no`, or `unread` if nobody has seen its configuration. `tools/kt/kt kmod config` prints it from a boot image), `word.<NAME>`, `mark` (comment line
 above the properties of the model), `uuid` (a text with words, from which the UUID follows. For a model with ext4 the UUID itself, with
 `word.hash_seed` and `word.reserve` beside it, the free bytes. The image is compared with these three), `tag` (its {tag}, of the public variant), `epoch`, `budget`, `labels` (`contexts` if
 the labels, modes and owners follow from the file contexts and the rules of Android and not from the recipe. The table has what came out:
@@ -35,7 +36,7 @@ the labels, modes and owners follow from the file contexts and the rules of Andr
 `uuid`, `tag`, `epoch` and `budget` are about the image and not about a row. The time and the UUID of an image are worked out from them and from its version, build id and base (`LocalImage.kt`).
 The packer refuses an image over the budget. Whether they are the right ones is for the person who reviews the plan: they are its first lines.
 
-A base has to fit the projector: `matrixCheck` refuses a model whose vendor has other programs than its base (`abi` in `registry.toml`), or whose `uffd` is another one than that of the base.
+A base has to fit the projector: `matrixCheck` refuses a model whose vendor has other programs than its base (`abi` in `[device]`), or whose `uffd` is another one than that of the base.
 On such a base the projector starts, but it compiles all boot classes again before anything else on each empty /data and after each update, which took more than a minute and a half.
 
 A cell can hold `{NAME}`, also as a part of a path: `made/devices/{codename}/image/otacerts.zip`. `{codename}` is the model, `{v}` and `{bid}` are the version
@@ -118,7 +119,16 @@ changes something. The end puts the settings of the first start behind all other
 | `start_watch` | the way back from a start that never completes, for every projector with two system halves, also where only Lumen OS Live starts |
 | `jmgo_n5s` | the N5S line of JMGO: its remotes, the list of its codec files, the size of its composer |
 
-`when` is the condition (`*`, `flag`, `!flag`, `,` and, `|` or). `path` is below the
+`when` is the condition: `*`, a word, `!` not, `,` and, `|` or. Nobody writes the words down for a model, they follow from its other ones (`flags` in `Model.kt`):
+
+| word | the model |
+| --- | --- |
+| `xgimi`, `jmgo` | its `vendor`, whoever sells it |
+| `ota` | its public image has the app for updates, `LumenUpdater` |
+| `install` | its image has the app that installs Lumen OS for good, `LumenDsuInstall` |
+| `liveonly` | it takes no updates at all (`ota_engine = 'none'`), so its image is only started from Lumen OS Live |
+
+`path` is below the
 system directory, `.` is this directory. The `mode` of a script below `etc/` is the word `script`: 0755, or 0644 for a model with `labels contexts`. `value` is a text for the row, in `"` if it begins or ends with a blank or a `"`.
 
 | operation | cells |
