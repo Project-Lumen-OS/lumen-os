@@ -210,7 +210,20 @@ class AppSourceTest {
         val spec = "apps/target.spec" to "doc About <it>\nprops ro.x\ncompressed_snapshots ota.conf\n"
         val made = small("gen updater-target apps/target.spec src/T.java\n", spec).text("src/T.java")
         check(" * About &lt;it&gt;\n" in made && ".props(\"ro.x\")\n" in made && ".compressedSnapshots(\"one-x\")\n" in made) { made }
-        refused("$AT: no generator apps/G.java. There is updater-target") { small("gen apps/G.java apps/target.spec src/T.java\n", spec) }
+        refused("$AT: no generator apps/G.java. There is updater-target and hal-codes") { small("gen apps/G.java apps/target.spec src/T.java\n", spec) }
+    }
+
+    // The same list of calls has other numbers in the package of a model with another firmware.
+    @Test fun callsOfAModel(): Unit = lab.run {
+        val (list, tables) = "vendors/v/hal/lamp/calls.tsv" to "vendors/v/hal-tables/lamp"
+        fun row(vararg cells: String) = cells.joinToString("\t", postfix = "\n")
+        val files = arrayOf(list to row("service", "name", "method", "signature", "answer", "values", "firmwares", "why") + row("ILamp", "LAMP_ON", "turnOn", "-", "int", "none", "-", "the light"),
+            "$tables/codes.tsv" to row("service", "method", "signature", "old", "new") + row("ILamp", "turnOn", "-", "7", "8"),
+            "$tables/firmwares.tsv" to row("firmware", "interface", "answer", "read") + row("a-v1.0", "old", "1111", "x") + row("a-v2.0", "new", "2222", "x"))
+        fun made(firmware: String) = small("gen hal-codes $list src/HalCodes.java\n", *files, "devices/n3/model.toml" to "[device]\ncodename = 'n3'\nhal_tables = '$tables'\nhal_firmwares = '$firmware'\n", model = "n3").text("src/HalCodes.java")
+        check("LAMP_ON = new HidlCode(7, \"turnOn\", \"-\");" in made("a-v1.0") && "LAMP_ON = new HidlCode(8, \"turnOn\", \"-\");" in made("a-v2.0"))
+        refused("$AT: n2 has no hal_tables") { small("gen hal-codes $list src/HalCodes.java\n", *files, model = "n2") }
+        refused("$AT: hal-codes needs a model, and this app is made for none") { small("gen hal-codes $list src/HalCodes.java\n", *files) }
     }
 
     @Test fun packages(): Unit = lab.run {

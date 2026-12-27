@@ -30,7 +30,6 @@ import org.lumen.imageplan.dirpolicy.DirPolicyRule
 import org.lumen.imageplan.dirpolicy.DirPolicyStop
 import org.lumen.imageplan.dirpolicy.dirPolicy
 import org.lumen.imageplan.dirpolicy.dirPolicyRegister
-import org.lumen.imageplan.dirpolicy.report
 import org.lumen.imageplan.rejects
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.models.Boundary
