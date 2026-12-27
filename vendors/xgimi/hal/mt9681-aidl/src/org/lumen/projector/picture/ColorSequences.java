@@ -5,10 +5,12 @@ import org.lumen.aipq.AutoSwitch;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
+import org.lumen.control.Words;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.hal.ColorGmpf;
 
 /**
- * The family's stock colour and screen pages over {@link ColorHal} (plain Java, host-tested by ColorPagesTest): each write
+ * The family's stock colour and screen pages over {@link ColorGmpf} (plain Java, host-tested by ColorPagesTest): each write
  * as stock PictureViewModel sends it, then the stock read for the row, and the stock rules that hide, grey or refuse a
  * row for a content or a picture mode. The menu tokens of each row (devices/&lt;c&gt;/menu.json) map to the stock values
  * here and nowhere else.
@@ -28,8 +30,9 @@ public final class ColorSequences {
     /** The grey levels in percent (image_segmentation map); the page opens at the first one. */
     public static final int[] WB_LEVELS = {5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
 
-    /** picture.cc.color tokens, index = the byte of each HSY array (ColorCorrection RED .. SKIN). */
-    public static final String[] CC_COLORS = {"red", "green", "blue", "cyan", "magenta", "yellow", "skin"};
+    /** The colours by the byte of each HSY array (ColorCorrection RED .. SKIN). */
+    public static final Words CC_COLORS = Words.counted("red", "green", "blue", "cyan", "magenta", "yellow", "skin");
+    private static final int COLORS = 7;
     /** The colour correction rows, index = the HSY model type (E_XGIMI_HSY_MODEL hue 0, saturation 1, lightness 2). */
     public static final FeatureId[] CC_ROWS = {FeatureId.PICTURE_CC_HUE, FeatureId.PICTURE_CC_SATURATION, FeatureId.PICTURE_CC_LIGHTNESS};
 
@@ -49,7 +52,7 @@ public final class ColorSequences {
     // ------------------------------------------------------------------ 2-point white balance
 
     /** Stock MtkVideo.setWb*Gain / setColorTemp*Offset: the setter of the item, then its getter. */
-    public static int wb2Set(ColorHal h, int item, int value) throws Exception {
+    public static int wb2Set(ColorGmpf h, int item, int value) throws Exception {
         if (item < 0 || item >= WB2_ROWS.length || !inRange(value)) throw new IllegalArgumentException("white balance " + item + " " + value);
         h.wb2Set(item, value);
         return h.wb2(item);
@@ -62,7 +65,7 @@ public final class ColorSequences {
      * level as per_gain and one colour changed, then 166 again. -1 when the level reads nothing or a value out of
      * range (nothing sent).
      */
-    public static int wbPointSet(ColorHal h, int level, int color, int value) throws Exception {
+    public static int wbPointSet(ColorGmpf h, int level, int color, int value) throws Exception {
         if (!contains(WB_LEVELS, level) || color < 0 || color >= WB11_ROWS.length || !inRange(value)) {
             throw new IllegalArgumentException("11-point " + level + " " + color + " " + value);
         }
@@ -81,18 +84,18 @@ public final class ColorSequences {
      * Stock colour correction step: the whole 7-byte array of that type with one byte changed (117), after reading it
      * (118), then 118 again. -1 when the array reads nothing or a value out of range (nothing sent).
      */
-    public static int hsySet(ColorHal h, int type, int color, int value) throws Exception {
-        if (type < 0 || type >= CC_ROWS.length || color < 0 || color >= CC_COLORS.length || !inRange(value)) {
+    public static int hsySet(ColorGmpf h, int type, int color, int value) throws Exception {
+        if (type < 0 || type >= CC_ROWS.length || color < 0 || color >= COLORS || !inRange(value)) {
             throw new IllegalArgumentException("colour correction " + type + " " + color + " " + value);
         }
         byte[] now = h.hsy(type);
-        if (now == null || now.length != CC_COLORS.length) return -1;
+        if (now == null || now.length != COLORS) return -1;
         for (byte b : now) if (!inRange(b)) return -1;
         byte[] next = now.clone();
         next[color] = (byte) value;
         h.hsySet(type, next);
         byte[] back = h.hsy(type);
-        return back == null || back.length != CC_COLORS.length ? -1 : back[color];
+        return back == null || back.length != COLORS ? -1 : back[color];
     }
 
     // ------------------------------------------------------------------ HDR screen (picture_hdr_enhancement)
@@ -106,7 +109,7 @@ public final class ColorSequences {
     // ------------------------------------------------------------------ Dolby Vision screen (picture_dolby_curtain)
 
     /** Another size of the Dolby Vision screen, and Lumen Core hears of it. */
-    public static int dvSizeSet(ColorHal h, int size) throws Exception {
+    public static int dvSizeSet(ColorGmpf h, int size) throws Exception {
         try {
             return DolbyScreen.size(h, size);
         } finally {
@@ -115,7 +118,7 @@ public final class ColorSequences {
     }
 
     /** Another gain of it. */
-    public static int dvGainSet(ColorHal h, int gain) throws Exception {
+    public static int dvGainSet(ColorGmpf h, int gain) throws Exception {
         try {
             return DolbyScreen.gain(h, gain);
         } finally {
@@ -137,13 +140,13 @@ public final class ColorSequences {
     // ------------------------------------------------------------------ auto mode switch, style filter
 
     /** Stock image_set_mode_auto_switch: toggleAutoMode(0, on), then what the vendor has. */
-    public static boolean autoSwitchSet(ColorHal h, boolean on) throws Exception {
+    public static boolean autoSwitchSet(ColorGmpf h, boolean on) throws Exception {
         h.autoSwitchSet(on);
         return h.autoSwitch() == AutoSwitch.ON;
     }
 
     /** Back to the original cube: 154 with the model's original path, then the read. */
-    public static String lutOriginalSet(ColorHal h, String model) throws Exception {
+    public static String lutOriginalSet(ColorGmpf h, String model) throws Exception {
         h.lutOriginalSet();
         return StyleFilter.token(h.lut(), model);
     }

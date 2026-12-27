@@ -17,7 +17,6 @@ import org.lumen.core.HudCap;
 import org.lumen.core.LightGovernor;
 import org.lumen.core.OverlayCap;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.projector.ui.CoreOverlay;
 import org.lumen.signal.Need;
 import org.lumen.signal.SignalItem;
 import org.lumen.signal.SignalState;
@@ -49,8 +48,7 @@ final class OverlayCaps {
     /** Both capabilities and the overlay window's hide signal. Main thread. */
     static void install(Context app, ModuleRuns runs) {
         CoreOverlay screen = CoreOverlay.get(app);
-        Predicate<Object> rowOn = client -> client instanceof CoreCalls.Caller && ((CoreCalls.Caller) client).pkg != null
-                && runs.running(((CoreCalls.Caller) client).pkg);
+        Predicate<Object> rowOn = client -> CoreCalls.pkg(client) != null && runs.running(CoreCalls.pkg(client));
         OverlayCap cards = new OverlayCap(SystemClock::uptimeMillis, rowOn, card -> MAIN.post(() -> screen.card(card)));
         HudCap[] hud = {null};
         hud[0] = new HudCap(CoreHolder.EVENTS, SystemClock::uptimeMillis, rowOn, new Light(), new HudCap.Sink() {

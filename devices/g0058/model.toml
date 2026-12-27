@@ -29,9 +29,9 @@ prop_namespace = 'ro.lumen'
 keys_dir = '{keys}/play6'
 channel = 'play6'
 fastboot_product = 'mt5889'
-# the table names the code tables of both firmwares itself
-hal_calls = 'LumenProjector:devices/g0058/hal/codes.tsv'
-hal_banned = 'devices/g0058/hal/banned.tsv'
+hal_tables = 'vendors/xgimi/hal-tables/gmpf-hidl'
+# v1.8.127 has the interface of v1.7.116, and a projector can still have v1.1.67
+hal_firmwares = 'play6-v1.7.116 play6-v1.1.67'
 # the stock phone remote: packages.txt of v1.7.116 (versionCode 20500319, uid 1000)
 phone_remote = '20500319 v2.5.3.19'
 
@@ -42,7 +42,6 @@ uffd = 'no'
 projector = 'g0058'
 version_code = 'UNMARKED'
 test_apps = 'LumenUpdater'
-flags = 'pub'
 uuid = 'd392d8bb-6c67-58f7-b0b2-091ad46c5bc2'
 epoch = '{bidepoch}'
 labels = 'contexts'

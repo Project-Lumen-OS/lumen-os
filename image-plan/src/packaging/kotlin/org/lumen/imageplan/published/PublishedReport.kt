@@ -9,9 +9,10 @@ import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.createPrivateDirectory
+import org.lumen.imageplan.discard
 import org.lumen.imageplan.imageanswers.AnswerRow
 import org.lumen.imageplan.imageanswers.ImageAnswer
-import org.lumen.imageplan.packinputs.PackStage
+import org.lumen.imageplan.imageanswers.ImageFiles
 import org.lumen.imageplan.published.PublishedList.Companion.NONE
 
 /** What can be different from the published image. [decides]: whoever has that image loses something by it, so a release needs a decision of a person about it. */
@@ -164,7 +165,7 @@ internal fun publishedReport(module: Path, model: String, now: PublishedList, su
     require(summary.one(AnswerRow.MODEL) == listOf(model)) { "BLOCKED: the image is about another model than $model" }
     val version = requireNotNull(summary.one(AnswerRow.LAYER_VERSION)) { "BLOCKED: the summary of the image names no version" }.first()
     val release = !AnswerRow.localVersion(version)
-    val layout = AppLayout.resolve(Planner.load(module.resolve("registry.toml")), model)
+    val layout = AppLayout.resolve(Planner.load(module), model)
     val apps = layout.entries.map { it.path }.toSet()
     val takers = setOfNotNull(PublishedRule.EVERY, model, layout.profile.hardware.line)
     val published = PublishedList.parse(Files.readString(list))
@@ -187,6 +188,6 @@ fun main(args: Array<String>) {
     require(args.size in 6..7) { "BLOCKED: module, model, image, list, scratch and a new directory required" }
     val image = Path.of(args[2])
     val scratch = createPrivateDirectory(Path.of(args[4]))
-    val now = try { PublishedRead.image(image.resolve("system.img"), scratch) } finally { PackStage.discard(scratch) }
-    if (!publishedReport(Path.of(args[0]), args[1], now, ImageAnswer.read(Files.readString(image.resolve("summary.tsv"))), Path.of(args[3]), Path.of(args[5]), args.getOrNull(6)?.let(Path::of))) exitProcess(1)
+    val now = try { PublishedRead.image(image.resolve(ImageFiles.IMAGE), scratch) } finally { discard(scratch) }
+    if (!publishedReport(Path.of(args[0]), args[1], now, ImageAnswer.read(Files.readString(image.resolve(ImageFiles.SUMMARY))), Path.of(args[3]), Path.of(args[5]), args.getOrNull(6)?.let(Path::of))) exitProcess(1)
 }

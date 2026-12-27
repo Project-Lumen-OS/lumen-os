@@ -6,6 +6,7 @@ import org.lumen.menu.ProjectorFeatures.Note;
 
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -38,19 +39,19 @@ public final class PictureSettingsRule {
             NOTE_PERFORMANCE = "lumen_m_ps_performance", NOTE_AI_BASIC = "lumen_m_ps_ai_basic",
             NOTE_PERFORMANCE_BASIC = "lumen_m_ps_performance_basic";
 
-    /** One stock page: the Lumen rows it holds and its AI and Performance texts. */
+    /** One stock page: the Lumen rows it holds and its AI and Performance texts. With a page it holds the rows of that page. */
     public static final class Page {
         final String ai, performance;
-        final FeatureId[] rows;
+        final List<FeatureId> rows;
 
         Page(String ai, String performance, FeatureId... rows) {
             this.ai = ai;
             this.performance = performance;
-            this.rows = rows;
+            this.rows = List.of(rows);
         }
 
         boolean has(FeatureId row) {
-            for (FeatureId r : rows) if (r == row) return true;
+            for (FeatureId f = row; f != null; f = MenuSpec.pageOf(f)) if (rows.contains(f)) return true;
             return false;
         }
     }
@@ -98,18 +99,8 @@ public final class PictureSettingsRule {
             FeatureId.PICTURE_PRO, FeatureId.PICTURE_PRO_RESET, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT,
             FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
             FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
-            FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
-            FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.PICTURE_DB_RESET,
-            FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
-            FeatureId.PICTURE_RESET,
-            FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
-            FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET,
-            FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB2_RESET,
-            FeatureId.PICTURE_WB11, FeatureId.PICTURE_WB11_LEVEL, FeatureId.PICTURE_WB11_RED, FeatureId.PICTURE_WB11_GREEN,
-            FeatureId.PICTURE_WB11_BLUE, FeatureId.PICTURE_WB11_RESET,
-            FeatureId.PICTURE_CC, FeatureId.PICTURE_CC_COLOR, FeatureId.PICTURE_CC_HUE, FeatureId.PICTURE_CC_SATURATION,
-            FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET,
-            FeatureId.PICTURE_HDR, FeatureId.PICTURE_HDR_SCREEN_SIZE, FeatureId.PICTURE_HDR_SCREEN_GAIN,
+            FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_NOISE,
+            FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_RESET, FeatureId.PICTURE_WB, FeatureId.PICTURE_CC, FeatureId.PICTURE_HDR,
             FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE));
 
     /**
@@ -124,13 +115,7 @@ public final class PictureSettingsRule {
             new Page(NOTE_AI_BASIC, NOTE_PERFORMANCE_BASIC, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_PQ,
                     FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_RESET),
             new Page(NOTE_AI, NOTE_PERFORMANCE, FeatureId.PICTURE_PRO, FeatureId.PICTURE_PRO_RESET,
-                    FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
-                    FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET,
-                    FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB2_RESET,
-                    FeatureId.PICTURE_WB11, FeatureId.PICTURE_WB11_LEVEL, FeatureId.PICTURE_WB11_RED, FeatureId.PICTURE_WB11_GREEN,
-                    FeatureId.PICTURE_WB11_BLUE, FeatureId.PICTURE_WB11_RESET, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT,
-                    FeatureId.PICTURE_CC, FeatureId.PICTURE_CC_COLOR, FeatureId.PICTURE_CC_HUE, FeatureId.PICTURE_CC_SATURATION,
-                    FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET, FeatureId.PICTURE_GAMMA,
+                    FeatureId.PICTURE_WB, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_CC, FeatureId.PICTURE_GAMMA,
                     FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
                     FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
                     FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NATIVE_FPS,

@@ -6,7 +6,6 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -75,10 +74,7 @@ final class HdmiRxBridge implements ReceiverReport.Bridge {
 
     private static String read() throws Exception {
         try (InputStream in = new FileInputStream(FILE)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            for (int n; (n = in.read(buf)) > 0 && out.size() < MAX_BYTES; ) out.write(buf, 0, n);
-            return out.toString(StandardCharsets.UTF_8.name());
+            return new String(in.readNBytes(MAX_BYTES), StandardCharsets.UTF_8);
         }
     }
 }

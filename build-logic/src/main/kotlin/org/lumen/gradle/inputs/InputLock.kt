@@ -3,6 +3,7 @@ package org.lumen.gradle.inputs
 
 import java.io.File
 import org.gradle.api.GradleException
+import org.lumen.models.Table
 
 /** The size and the SHA-256 of a file, which is all that says whether it is the right one. */
 data class Fingerprint(val size: Long, val sha256: String)
@@ -55,7 +56,7 @@ class InputLock(val files: List<InputFile>) {
 
     companion object {
         const val FILE = "inputs.lock"
-        val COLUMNS = listOf("name", "file", "size", "sha256", "content-size", "content-sha256", "licence", "address", "purpose")
+        val COLUMNS = arrayOf("name", "file", "size", "sha256", "content-size", "content-sha256", "licence", "address", "purpose")
         private val SHA256 = Regex("[0-9a-f]{64}")
         private val NAME = Regex("[a-z0-9][a-z0-9-]*")
         private val FILE_NAME = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
@@ -64,30 +65,16 @@ class InputLock(val files: List<InputFile>) {
         fun read(file: File): InputLock = parse(file.readText(), file.name)
 
         fun parse(text: String, where: String = FILE): InputLock {
-            val lines = text.lines().withIndex().filter { (_, line) -> line.isNotBlank() && !line.startsWith("#") }
-            fun refuse(line: Int, what: String): Nothing = throw GradleException("$where, line ${line + 1}: $what")
-            val head = lines.firstOrNull() ?: throw GradleException("$where has no table")
-            if (head.value.split('\t') != COLUMNS) refuse(head.index, "the columns are ${COLUMNS.joinToString(" ")}")
-            val files = lines.drop(1).map { (at, line) ->
-                val cells = line.split('\t')
-                if (cells.size != COLUMNS.size) refuse(at, "${cells.size} columns, ${COLUMNS.size} are wanted")
-                val row = COLUMNS.zip(cells).toMap()
-                fun cell(name: String, shape: Regex) =
-                    row.getValue(name).also { if (!shape.matches(it)) refuse(at, "$name '$it' is not valid") }
-                fun fingerprint(size: String, sha256: String) = Fingerprint(
-                    row.getValue(size).toLongOrNull()?.takeIf { it > 0 } ?: refuse(at, "$size '${row[size]}' is not valid"),
-                    cell(sha256, SHA256))
-                val whole = row["content-size"] == "-" && row["content-sha256"] == "-"
-                InputFile(cell("name", NAME), cell("file", FILE_NAME), fingerprint("size", "sha256"),
-                    if (whole) null else fingerprint("content-size", "content-sha256"),
-                    row.getValue("licence"), if (row["address"] == "-") null else cell("address", ADDRESS), row.getValue("purpose"))
+            val table = Table.read(where, text, *COLUMNS)
+            for (once in listOf("name", "file")) table.by(once)
+            val files = table.rows.map { row ->
+                fun cell(name: String, shape: Regex) = row[name].also { if (!shape.matches(it)) row.refuse("$name '$it' is not valid") }
+                fun fingerprint(size: String, sha256: String) = Fingerprint(row[size].toLongOrNull()?.takeIf { it > 0 } ?: row.refuse("$size '${row[size]}' is not valid"), cell(sha256, SHA256))
+                val whole = row.said("content-size") == null && row.said("content-sha256") == null
+                InputFile(cell("name", NAME), cell("file", FILE_NAME), fingerprint("size", "sha256"), if (whole) null else fingerprint("content-size", "content-sha256"),
+                    row["licence"], row.said("address")?.let { cell("address", ADDRESS) }, row["purpose"])
             }
-            for ((what, of) in listOf<Pair<String, (InputFile) -> String>>("name" to { it.name }, "file" to { it.file },
-                "content" to { it.used.sha256 })) {
-                files.groupBy(of).filter { it.value.size > 1 }.keys.firstOrNull()?.let {
-                    throw GradleException("$where has the $what $it twice")
-                }
-            }
+            files.groupBy { it.used.sha256 }.entries.firstOrNull { it.value.size > 1 }?.let { (sha256, all) -> throw GradleException("$where: ${all.joinToString(" and ") { it.name }} have the same content $sha256") }
             return InputLock(files)
         }
     }

@@ -26,13 +26,14 @@ public final class HomeRows implements ValueSource {
         /** Two home screens are installed (the classic one comes with the Google add-on), so there is something to choose. */
         boolean choice();
 
-        /** The classic home screen is the one in use. */
-        boolean classic();
+        /** The classic home screen is the one in use. Null: Android does not say which one is. */
+        Boolean classic();
 
         /** The question before the home screen changes. */
         Confirm question(boolean classic);
 
-        void choose(boolean classic);
+        /** Switches the home screen. {@code done} hears on the main thread whether Android has the new one; the app has said why not. */
+        void choose(boolean classic, Consumer<Boolean> done);
 
         void openRecents();
     }
@@ -53,7 +54,9 @@ public final class HomeRows implements ValueSource {
     @Override public boolean available(FeatureId f) { return f != FeatureId.SETTINGS_LAUNCHER || owner.choice(); }
 
     @Override public void read(MenuState now, MenuState.Builder b) {
-        if (owner.choice()) b.put(FeatureId.SETTINGS_LAUNCHER, owner.classic() ? CLASSIC : LUMEN);
+        if (!owner.choice()) return;
+        Boolean classic = owner.classic();
+        if (classic != null) b.put(FeatureId.SETTINGS_LAUNCHER, classic ? CLASSIC : LUMEN);
     }
 
     /** The first setup has its own step for the home screen, and nothing opens over it. */
@@ -66,9 +69,8 @@ public final class HomeRows implements ValueSource {
     }
 
     @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
-        boolean one = f == FeatureId.SETTINGS_LAUNCHER && (CLASSIC.equals(value) || LUMEN.equals(value));
-        if (one) owner.choose(CLASSIC.equals(value));
-        cb.accept(one ? Result.done(null) : Result.failed(null));
+        if (f != FeatureId.SETTINGS_LAUNCHER || !CLASSIC.equals(value) && !LUMEN.equals(value)) cb.accept(Result.failed(null));
+        else owner.choose(CLASSIC.equals(value), ok -> cb.accept(ok ? Result.reads(value) : Result.refused(null, null)));
     }
 
     @Override public boolean open(FeatureId f, Runnable back) {

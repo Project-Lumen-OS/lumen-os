@@ -117,13 +117,13 @@ public final class SoundOutput {
 
     private static synchronized SoundOutput one() { return sOne; }
 
-    /** The output now, null before {@link #install}. Framework reads only, any thread. */
+    /** The output now, null before {@link #install}. Framework reads only. It asks HDMI-CEC for the soundbar, so never on the main thread. */
     public static OutputState state() {
         SoundOutput o = one();
         return o == null ? null : o.read();
     }
 
-    /** The user chose an output (an {@link OutputDevice} kind). False when it is not offered now: nothing is stored. */
+    /** The user chose an output (an {@link OutputDevice} kind). False when it is not offered now: nothing is stored. Any thread. */
     public static boolean choose(String kind) {
         SoundOutput o = one();
         return o != null && o.chose(kind);
@@ -176,7 +176,10 @@ public final class SoundOutput {
         // a connected A2DP device that is not active is offered too, and made active when Bluetooth is the choice
         BtA2dp.install(app, () -> h.post(() -> apply("bluetooth")));
         auto.chose(chosen());                                        // a stored manual choice, as stock's force use
-        h.post(() -> apply("process start"));
+        h.post(() -> {
+            apply("process start");
+            read();                                                  // a soundbar that HDMI-CEC lists can be chosen from now on
+        });
         if (unit.reapplyAfterMs() > 0) h.postDelayed(() -> apply("after boot"), unit.reapplyAfterMs());
         soundbar.start();
         Log.i(TAG, "installed, choice " + chosen());
@@ -186,11 +189,13 @@ public final class SoundOutput {
         h.post(() -> {
             apply("boot completed");
             sendFormat("boot completed");
+            read();
         });
     }
 
-    OutputState read() {
-        OutputDevice.Scan scan = OutputScan.now(app);
+    OutputState read() { return read(OutputScan.now(app)); }
+
+    private OutputState read(OutputDevice.Scan scan) {
         if (scan.soundbar || scan.find(OutputDevice.ARC, null) != null) soundbarSeen = true;
         boolean settling = choseAt > 0 && SystemClock.uptimeMillis() - choseAt < OutputRules.SETTLE_MS;
         return OutputRules.state(scan, chosen(), prefs().getString(KEY_ADDR, ""), settling, soundbarSeen, unit.jack(), unit.optical(),
@@ -198,7 +203,7 @@ public final class SoundOutput {
     }
 
     boolean chose(String kind) {
-        OutputDevice row = read().row(kind);
+        OutputDevice row = read(OutputScan.outputs(app)).row(kind);     // a soundbar that was offered is known: soundbarSeen
         if (row == null) return false;
         prefs().edit().putString(KEY_KIND, kind).putString(KEY_ADDR, row.addr).apply();
         choseAt = SystemClock.uptimeMillis();

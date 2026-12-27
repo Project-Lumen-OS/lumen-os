@@ -39,9 +39,9 @@ public final class FitGuideActivity extends ToolActivity {
         setContentView(new CurtainAlignView(this, () -> close(true), () -> close(false)));
         open = true;
         HalThread.post("screen fit hint", g -> {
-            paused = GeometryOwed.moveAkPaused() || g.geometry.moveAk();
-            if (paused) GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
-            g.geometry.moveAkTriggerSet(false);
+            boolean on = GeometryOwed.moveAkPaused() || g.geometry.moveAk();
+            paused = on && GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
+            if (paused || !on) g.geometry.moveAkTriggerSet(false);
         });
     }
 

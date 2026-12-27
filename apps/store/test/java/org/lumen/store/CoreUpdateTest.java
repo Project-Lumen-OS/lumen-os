@@ -16,6 +16,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,16 +27,16 @@ import org.lumen.core.CoreHealth;
 /**
  * Lumen Core through the Store: catalog format 3 and its kind core, what the Store offers for Core
  * (only an update of the image's own Core, by its signer, never without the image's watchdog, never a version the
- * watchdog rolled back here), Core first for a module whose min_core the unit lacks, the permission rule (the catalog
- * check against the image table, the Store's check against the unit's own image Core), the image table against the
+ * watchdog rolled back here), Core first for a module whose min_core the unit lacks, the permission rule (the Store's
+ * check against the unit's own image Core), the image table against the
  * manifests of the tree, and the watchdog of the image over a made-up projector: what it writes is what Core and the
  * Store read.
  */
 public final class CoreUpdateTest {
     static final String KEY = CatalogTest.KEY, OTHER = CatalogTest.OTHER, SHA = CatalogTest.SHA;
     static final Set<Long> NONE = Collections.emptySet();
-    static final Access.Unit Z9X = new Access.Unit("g0082", 150, 6, "", NONE, true);
-    static final Access.Unit X50 = new Access.Unit("g0111", 150, 6, "", NONE, true);
+    static final Access.Unit Z9X = new Access.Unit("g0082", 150, 6, NONE, true);
+    static final Access.Unit X50 = new Access.Unit("g0111", 150, 6, NONE, true);
 
     static Set<String> set(String... s) { return new TreeSet<>(Arrays.asList(s)); }
 
@@ -69,7 +72,7 @@ public final class CoreUpdateTest {
         assertThrows(Catalog.Bad.class, () -> v3(modules));
     }
 
-    // ------------------------------------------------------------------ catalog format 3
+    // ------------------------------------------------------------------ the catalog's kind core
     @Test
     public void readsCoreBuilds() throws Exception {
         Catalog c = v3(coreModule("", coreBuild(201, "\"g0082\"", 7, DUMP + ", " + CEC)));
@@ -79,7 +82,6 @@ public final class CoreUpdateTest {
         Catalog.Build b = m.builds.get(0);
         assertThat(b.coreApi).isEqualTo(7);
         assertThat(b.permissions).containsExactly("android.permission.DUMP", "android.permission.HDMI_CEC").inOrder();
-        assertThat(Catalog.FORMAT).isEqualTo(4);
     }
 
     @Test
@@ -97,10 +99,6 @@ public final class CoreUpdateTest {
         // core keys on another kind's build
         bad(moduleNeeding(6).replace("\"min_core\": 6", "\"min_core\": 6, \"core_api\": 7"));
         bad(moduleNeeding(6).replace("\"min_core\": 6", "\"min_core\": 6, \"permissions\": []"));
-        // format 2 knows no kind core (the address of format 2 serves Stores that refuse it)
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse("{\"format\": 2, \"serial\": 5, \"modules\": ["
-                + coreModule("", coreBuild(201, "\"g0082\"", 7, DUMP)) + "]}", KEY));
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse("{\"format\": 5, \"serial\": 5, \"modules\": []}", KEY));
     }
 
     // ------------------------------------------------------------------ offers
@@ -130,17 +128,17 @@ public final class CoreUpdateTest {
     public void neverWithoutTheWatchdogNorARolledBackVersion() throws Exception {
         Catalog.Module m = v3(coreModule("", coreBuild(201, "\"g0082\"", 7, DUMP) + ", " + coreBuild(202, "\"g0082\"", 7, DUMP)))
                 .module("core");
-        Access.Unit noWatch = new Access.Unit("g0082", 150, 6, "", NONE, false);
+        Access.Unit noWatch = new Access.Unit("g0082", 150, 6, NONE, false);
         assertThat(Access.decide(m, noWatch, image(200, OTHER), KEY).state).isEqualTo(Access.State.INSTALLED);
-        Access.Unit refused = new Access.Unit("g0082", 150, 6, "", longs(202L), true);
+        Access.Unit refused = new Access.Unit("g0082", 150, 6, longs(202L), true);
         Access.Offer o = Access.decide(m, refused, image(200, OTHER), KEY);
         assertThat(o.state).isEqualTo(Access.State.UPDATE);
         assertThat(o.build.versionCode).isEqualTo(201);                       // the older one, not the rolled back one
-        Access.Unit both = new Access.Unit("g0082", 150, 6, "", longs(201L, 202L), true);
+        Access.Unit both = new Access.Unit("g0082", 150, 6, longs(201L, 202L), true);
         assertThat(Access.decide(m, both, image(200, OTHER), KEY).state).isEqualTo(Access.State.INSTALLED);
         // the refusal is Core's only: a module build of the same number stays
         Catalog.Module mod = v3(moduleNeeding(1)).module("modes3d");
-        assertThat(Access.pick(mod, new Access.Unit("g0082", 150, 6, "", longs(2L), false)).versionCode).isEqualTo(2);
+        assertThat(Access.pick(mod, new Access.Unit("g0082", 150, 6, longs(2L), false)).versionCode).isEqualTo(2);
     }
 
     @Test
@@ -169,14 +167,14 @@ public final class CoreUpdateTest {
                 Access.decide(c.module("modes3d"), X50, Access.ABSENT, KEY)), X50, null);
         assertThat(other.get(1).state).isEqualTo(Access.State.HIDDEN);
         // a module hidden for another reason (its model) stays hidden
-        Access.Unit third = new Access.Unit("g0130", 150, 6, "", NONE, true);
+        Access.Unit third = new Access.Unit("g0130", 150, 6, NONE, true);
         Catalog thirdCat = v3(coreModule("", coreBuild(201, "\"g0130\"", 7, DUMP)), moduleNeeding(7));
         List<Access.Offer> thirdOut = Access.coreFirst(Arrays.asList(Access.decide(thirdCat.module("core"), third, image(200, OTHER), KEY),
                 Access.decide(thirdCat.module("modes3d"), third, Access.ABSENT, KEY)), third, null);
         assertThat(thirdOut.get(0).state).isEqualTo(Access.State.UPDATE);
         assertThat(thirdOut.get(1).state).isEqualTo(Access.State.HIDDEN);
         // the unit's Core already answers it: an ordinary install
-        Access.Unit seven = new Access.Unit("g0082", 150, 7, "", NONE, true);
+        Access.Unit seven = new Access.Unit("g0082", 150, 7, NONE, true);
         assertThat(Access.decide(c.module("modes3d"), seven, Access.ABSENT, KEY).state).isEqualTo(Access.State.INSTALL);
         assertThat(Access.needsCore(c.module("modes3d"), seven)).isNull();
     }
@@ -208,11 +206,11 @@ public final class CoreUpdateTest {
         List<Access.Offer> onlyLow = Arrays.asList(low, out.get(2));
         assertThat(Access.coreFor(out.get(2), onlyLow)).isNull();
         // the edges of a level and of a Lumen OS: equal is enough
-        Access.Unit eight = new Access.Unit("g0082", 150, 8, "", NONE, true);
+        Access.Unit eight = new Access.Unit("g0082", 150, 8, NONE, true);
         assertThat(Access.needsCore(c.module("modes3d"), eight)).isNull();
-        Access.Unit atOs = new Access.Unit("g0082", 140, 6, "", NONE, true);
+        Access.Unit atOs = new Access.Unit("g0082", 140, 6, NONE, true);
         assertThat(Access.needsCore(c.module("modes3d"), atOs)).isNotNull();
-        Access.Unit belowOs = new Access.Unit("g0082", 139, 6, "", NONE, true);
+        Access.Unit belowOs = new Access.Unit("g0082", 139, 6, NONE, true);
         assertThat(Access.needsCore(c.module("modes3d"), belowOs)).isNull();
         // core_api bounds, a permission name's length
         assertThat(v3(coreModule("", coreBuild(201, "\"g0082\"", 1, DUMP))).module("core").builds.get(0).coreApi).isEqualTo(1);
@@ -230,21 +228,22 @@ public final class CoreUpdateTest {
                 + " \"min_os\": \"1.0.10-beta50\", \"min_os_code\": 140, \"min_core\": 7}]}");
         Catalog.Module m = v3(two).module("modes3d");
         assertThat(Access.needsCore(m, Z9X).minCore).isEqualTo(7);
-        // of builds that need the same level the newest, whichever the catalog has first
-        Catalog.Build b7 = Access.needsCore(m, Z9X);
-        Catalog.Build newer = sameLevel(b7, 5, "a"), twin = sameLevel(b7, 5, "b");
-        for (List<Catalog.Build> order : Arrays.asList(Arrays.asList(b7, newer, twin), Arrays.asList(newer, b7, twin))) {
-            assertThat(Access.needsCore(new Catalog.Module(m.id, m.pkg, m.kind, m.level, false, "Lumen", m.name, m.summary, order), Z9X))
-                    .isSameInstanceAs(newer);
+        // of builds that need the same level the newest, whichever the catalog has first; of two of one version (one per ABI) the first
+        String b7 = modes(1, "c", "x86"), newer = modes(5, "a", "x86"), twin = modes(5, "b", "x86_64");
+        for (String order : new String[] {b7 + ", " + newer + ", " + twin, newer + ", " + b7 + ", " + twin}) {
+            String entry = moduleNeeding(7).replaceFirst("\\[\\{.*\\}\\]", "[" + order + "]");
+            assertThat(Access.needsCore(Catalog.parse(StoreAppsTest.catalog(4, entry), KEY).modules.get(0), Z9X).versionName).isEqualTo("a");
         }
         // a build the unit's Lumen OS is too old for is not a Core matter
-        Access.Unit old = new Access.Unit("g0082", 100, 6, "", NONE, true);
+        Access.Unit old = new Access.Unit("g0082", 100, 6, NONE, true);
         assertThat(Access.needsCore(m, old)).isNull();
     }
 
-    /** A build as {@code b} with another version. */
-    private static Catalog.Build sameLevel(Catalog.Build b, long vc, String name) {
-        return new Catalog.Build(vc, name, b.url, b.sha256, b.size, b.signer, b.models, b.minLumen, 0, b.minCore, set(), b.minOs);
+    /** A build for one ABI that needs Core API 7. */
+    private static String modes(int vc, String name, String abi) {
+        return "{\"version_code\": " + vc + ", \"version_name\": \"" + name + "\", \"url\": \"https://a.org/m.apk\", \"sha256\": \"" + SHA
+                + "\", \"size\": 10, \"signer\": \"" + KEY + "\", \"models\": [\"g0082\"], \"min_os\": \"1.0.10-beta50\", \"min_os_code\": 140,"
+                + " \"min_core\": 7, \"abis\": [\"" + abi + "\"]}";
     }
 
     @Test
@@ -265,7 +264,7 @@ public final class CoreUpdateTest {
             Access.Offer older = Access.coreFirst(Arrays.asList(core, mod), Z9X, staged).get(0);
             assertThat(older.state).isEqualTo(Access.State.RESTART);
             assertThat(older.build).isNull();
-            assertThat(StoreView.of(Arrays.asList(older), Collections.emptyMap(), Collections.emptyMap()).installed.get(0).version).isEmpty();
+            assertThat(new Card(older, "1.200", null).version).isEmpty();
         }
         // and also when the catalog has gone back to the Core of the image
         Access.Offer same = Access.decide(c.module("core"), Z9X, image(201, OTHER), KEY);
@@ -274,15 +273,13 @@ public final class CoreUpdateTest {
         assertThat(Access.coreFirst(Arrays.asList(same), Z9X, null).get(0).state).isEqualTo(Access.State.INSTALLED);
         // the Store screen: RESTART is installed with its line, NEEDS_CORE is available with the Core action
         List<Access.Offer> needs = Access.coreFirst(Arrays.asList(core, mod), Z9X, null);
-        StoreView v = StoreView.of(Access.coreFirst(Arrays.asList(core, mod), Z9X, Collections.singletonMap("org.lumen.projector", 201L)),
-                Collections.emptyMap(), Collections.emptyMap());
-        assertThat(v.installed.get(0).line).isEqualTo(StoreView.Line.RESTART);
-        StoreView w = StoreView.of(needs, Collections.emptyMap(), Collections.emptyMap());
-        assertThat(w.available.get(0).line).isEqualTo(StoreView.Line.NEEDS_CORE);
-        assertThat(StoreView.actions(w.available.get(0))).containsExactly(StoreView.Action.UPDATE_CORE, StoreView.Action.BACK).inOrder();
-        assertThat(StoreView.actions(w.installed.get(0))).containsExactly(StoreView.Action.UPDATE, StoreView.Action.KEPT,
-                StoreView.Action.BACK).inOrder();
-        assertThat(StoreView.actions(v.installed.get(0))).containsExactly(StoreView.Action.KEPT, StoreView.Action.BACK).inOrder();
+        Card restart = new Card(Access.coreFirst(Arrays.asList(core, mod), Z9X, Collections.singletonMap("org.lumen.projector", 201L)).get(0), "", null);
+        assertThat(restart.state).isEqualTo(Card.State.RESTART);
+        assertThat(CardTest.buttons(restart)).containsExactly(Actions.Action.RESTART);
+        assertThat(CardTest.buttons(new Card(needs.get(0), "", null))).containsExactly(Actions.Action.UPDATE);
+        Card waits = new Card(needs.get(1), "", null);
+        assertThat(waits.state).isEqualTo(Card.State.NEEDS_CORE);
+        assertThat(CardTest.buttons(waits)).containsExactly(Actions.Action.UPDATE_CORE);
     }
 
     // ------------------------------------------------------------------ permissions
@@ -305,45 +302,6 @@ public final class CoreUpdateTest {
         assertThat(CoreUpdate.newPermissions(set("a.b.C"), null)).containsExactly("a.b.C");
     }
 
-    static final String TABLE = "# t\n"
-            + "family\tcore\tg0082\tg0063\n"
-            + "perm\tcore\tandroid.permission.DUMP\n"
-            + "perm\tcore\tandroid.permission.HDMI_CEC\n"
-            + "family\thost\tg0111\n"
-            + "perm\thost\tandroid.permission.DUMP\n";
-
-    @Test
-    public void theCatalogCheckRefusesANewImagePermission() throws Exception {
-        CoreUpdate.ImagePermissions t = CoreUpdate.ImagePermissions.parse(TABLE);
-        assertThat(t.familyOf("G0082")).isEqualTo("core");
-        assertThat(t.familyOf("g0130")).isNull();
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0082\", \"g0063\"", 7, DUMP + ", " + CEC))), t)).isEmpty();
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0111\"", 7, DUMP))), t)).isEmpty();
-        List<String> p = CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0111\"", 7, DUMP + ", " + CEC))), t);
-        assertThat(p).hasSize(1);
-        assertThat(p.get(0)).contains("android.permission.HDMI_CEC");
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0082\", \"g0111\"", 7, DUMP))), t).get(0))
-                .contains("2 Core recipes");
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0130\"", 7, DUMP))), t).get(0)).contains("g0130");
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"*\"", 7, DUMP))), t).get(0)).contains("names its models");
-        // other kinds are not Core's matter
-        assertThat(CoreUpdate.problems(v3(moduleNeeding(7)), t)).isEmpty();
-        // the table itself, strictly
-        for (String badRow : Arrays.asList("perm\tnope\tandroid.permission.DUMP\n", "family\tcore\tg0082\n",
-                "family\tx\tg0082\n", "perm\tcore\tandroid.permission.DUMP\n", "perm\tcore\tnot one\n", "what\tcore\tg1\n",
-                "family\tY\tg0001\n", "family\tz\tG0001\n")) {
-            Catalog.Bad e = assertThrows(Catalog.Bad.class, () -> CoreUpdate.ImagePermissions.parse(TABLE + badRow), badRow);
-            assertThat(e).hasMessageThat().contains("core_permissions.tsv:7");     // the line behind the table
-        }
-    }
-
-    @Test
-    public void requestedPermissionsOfAManifest() {
-        String mf = "<manifest>\n  <uses-permission android:name=\"a.b.ONE\" />\n  <uses-permission-sdk-23 android:name=\"a.b.TWO\" />\n"
-                + "  <permission android:name=\"a.b.OWN\" />\n</manifest>\n";
-        assertThat(CoreUpdate.requested(mf)).containsExactly("a.b.ONE", "a.b.TWO");
-    }
-
     // ------------------------------------------------------------------ the tree
     static Path root() {
         return Paths.get(System.getProperty("lumen.root"));            // lumen.readsTree in test/build.gradle.kts
@@ -353,21 +311,31 @@ public final class CoreUpdateTest {
         return new String(Files.readAllBytes(root().resolve(rel)), StandardCharsets.UTF_8);
     }
 
-    /** The image table equals what every Core manifest of the tree requests: a new uses-permission needs its row. */
+    private static final Pattern USES = Pattern.compile("<uses-permission(?:-sdk-23)?\\s+android:name=\"([^\"]+)\"");
+
+    /** The image table says of every model what its finished Core manifest requests: a new uses-permission needs its row, and a new model its recipe. */
     @Test
     public void theImageTableIsTheTreesCoreManifests() throws Exception {
-        CoreUpdate.ImagePermissions t = CoreUpdate.ImagePermissions.parse(read("apps/store/core_permissions.tsv"));
-        assertThat(t.modelsOf.keySet()).containsExactly("core", "host", "g0058", "g0130", "kd11cn");
-        for (String f : t.modelsOf.keySet()) {
-            for (String model : t.modelsOf.get(f)) {
-                String manifest = Files.readString(Paths.get(System.getProperty("lumen.manifests"), model, "LumenProjector.xml"));
-                assertWithMessage(model).that(CoreUpdate.requested(manifest)).containsExactlyElementsIn(t.permissionsOf.get(f));
+        Map<String, String> recipe = new HashMap<>();
+        Map<String, Set<String>> asks = new HashMap<>();
+        for (String line : read("apps/store/core_permissions.tsv").split("\n")) {
+            String[] f = line.split("\t");
+            if (f[0].equals("family")) for (String model : Arrays.asList(f).subList(2, f.length)) assertWithMessage(model + " twice").that(recipe.put(model, f[1])).isNull();
+            if (f[0].equals("perm")) asks.computeIfAbsent(f[1], k -> new TreeSet<>()).add(f[2]);
+        }
+        Set<String> models = new TreeSet<>();
+        try (Stream<Path> all = Files.list(Paths.get(System.getProperty("lumen.manifests")))) {
+            for (Path model : (Iterable<Path>) all.sorted()::iterator) {
+                Path core = model.resolve("LumenProjector.xml");
+                if (!Files.isRegularFile(core)) continue;
+                String name = model.getFileName().toString();
+                models.add(name);
+                Set<String> requested = new TreeSet<>();
+                for (Matcher m = USES.matcher(Files.readString(core)); m.find(); ) requested.add(m.group(1));
+                assertWithMessage(name).that(asks.get(recipe.get(name))).isEqualTo(requested);
             }
         }
-        // every model with an image Core is in one recipe (the device folders of the projectors)
-        for (String model : Arrays.asList("g0082", "g0111", "g0155", "g0058", "g0130", "kd11cn", "g0067", "h0062")) {
-            assertWithMessage(model).that(t.familyOf(model)).isNotNull();
-        }
+        assertThat(models).isEqualTo(recipe.keySet());
     }
 
     // ------------------------------------------------------------------ the watchdog of the image

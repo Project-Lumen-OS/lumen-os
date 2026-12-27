@@ -18,6 +18,7 @@ import android.util.Log;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * Gives trusted apps their app ops (FilesAccessPolicy: all files access, drawing over other apps) and media read
@@ -83,36 +84,30 @@ public final class FilesAccess {
             SharedPreferences prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             for (String[] g : FilesAccessPolicy.grants()) {
                 String op = g[1], key = FilesAccessPolicy.handledKey(pkg, op);
-                boolean requested = asked.contains(g[0]);
                 boolean allowed = ops.unsafeCheckOpNoThrow(op, uid, pkg) == AppOpsManager.MODE_ALLOWED;
-                long handled = prefs.getLong(key, -1);
-                if (!FilesAccessPolicy.shouldGrant(pkg, signers, requested, allowed, pi.lastUpdateTime, handled)) {
-                    if (FilesAccessPolicy.signedByPin(pkg, signers) && allowed) prefs.edit().putLong(key, pi.lastUpdateTime).apply();
-                    continue;
-                }
-                boolean done = setAllowed(ops, op, uid, pkg);
-                if (done) prefs.edit().putLong(key, pi.lastUpdateTime).apply();
-                Log.i(TAG, pkg + ": " + op + (done ? " granted" : " refused by the system"));
+                boolean due = FilesAccessPolicy.shouldGrant(pkg, signers, asked.contains(g[0]), allowed, pi.lastUpdateTime, prefs.getLong(key, -1));
+                settle(pi, signers, prefs, key, op, allowed, due, () -> setAllowed(ops, op, uid, pkg));
             }
             PackageManager pm = app.getPackageManager();
             UserHandle user = Process.myUserHandle();
             for (String perm : FilesAccessPolicy.runtimeGrants()) {
                 String key = FilesAccessPolicy.handledKey(pkg, perm);
-                boolean requested = asked.contains(perm);
-                boolean granted = pm.checkPermission(perm, pkg) == PackageManager.PERMISSION_GRANTED;
+                boolean requested = asked.contains(perm), granted = pm.checkPermission(perm, pkg) == PackageManager.PERMISSION_GRANTED;
                 boolean fixed = requested && (pm.getPermissionFlags(perm, pkg, user) & FIXED) != 0;
-                long handled = prefs.getLong(key, -1);
-                if (!FilesAccessPolicy.shouldGrantRuntime(pkg, signers, requested, granted, fixed, pi.lastUpdateTime, handled)) {
-                    if (FilesAccessPolicy.signedByPin(pkg, signers) && granted) prefs.edit().putLong(key, pi.lastUpdateTime).apply();
-                    continue;
-                }
-                boolean done = grant(pm, pkg, perm, user);
-                if (done) prefs.edit().putLong(key, pi.lastUpdateTime).apply();
-                Log.i(TAG, pkg + ": " + perm + (done ? " granted" : " refused by the system"));
+                boolean due = FilesAccessPolicy.shouldGrantRuntime(pkg, signers, requested, granted, fixed, pi.lastUpdateTime, prefs.getLong(key, -1));
+                settle(pi, signers, prefs, key, perm, granted, due, () -> grant(pm, pkg, perm, user));
             }
         } catch (RuntimeException e) {
             Log.w(TAG, pkg + ": " + e);
         }
+    }
+
+    /** Grants {@code what} when it is {@code due}, and marks this install as handled when the app of the pinned signer has it. */
+    private static void settle(PackageInfo pi, List<String> signers, SharedPreferences prefs, String key, String what, boolean has, boolean due,
+            BooleanSupplier grant) {
+        boolean done = due ? grant.getAsBoolean() : has && FilesAccessPolicy.signedByPin(pi.packageName, signers);
+        if (done) prefs.edit().putLong(key, pi.lastUpdateTime).apply();
+        if (due) Log.i(TAG, pi.packageName + ": " + what + (done ? " granted" : " refused by the system"));
     }
 
     /** A choice the grant must never override: the user's "don't ask again", a policy, the system. */

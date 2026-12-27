@@ -6,10 +6,13 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -50,15 +53,8 @@ public final class HudCap implements CoreCalls.Capability {
         int full();
     }
 
-    private static final class Put {
-        final String[] texts;
-        final long at;
-
-        Put(String[] texts, long at) {
-            this.texts = texts;
-            this.at = at;
-        }
-    }
+    /** The fields of one module, and when it gave them. */
+    private record Put(String[] texts, long at) { }
 
     private final CoreEvents events;
     private final LongSupplier clock;
@@ -88,14 +84,9 @@ public final class HudCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, String> limits() {
-        Map<String, String> m = new TreeMap<>();
-        m.put("fields", String.valueOf(CoreProtocol.HUD_FIELDS));
-        m.put("field_chars", String.valueOf(CoreProtocol.HUD_FIELD_CHARS));
-        m.put("ttl_ms", String.valueOf(CoreProtocol.HUD_TTL_MS));
-        m.put("line_chars", String.valueOf(CoreProtocol.HUD_LINE_CHARS));
-        m.put("line_ttl_ms", String.valueOf(CoreProtocol.HUD_LINE_TTL_MS));
-        m.put(CoreProtocol.KEY_RATE_MS, String.valueOf(CoreProtocol.CARD_RATE_MS));
-        return m;
+        return Map.of("fields", String.valueOf(CoreProtocol.HUD_FIELDS), "field_chars", String.valueOf(CoreProtocol.HUD_FIELD_CHARS),
+                "ttl_ms", String.valueOf(CoreProtocol.HUD_TTL_MS), "line_chars", String.valueOf(CoreProtocol.HUD_LINE_CHARS),
+                "line_ttl_ms", String.valueOf(CoreProtocol.HUD_LINE_TTL_MS), CoreProtocol.KEY_RATE_MS, String.valueOf(CoreProtocol.CARD_RATE_MS));
     }
 
     /** A module gives the line now (it may be hidden by a menu). */
@@ -104,42 +95,32 @@ public final class HudCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
-        switch (verb) {
-            case CoreProtocol.HUD_INFO: return info(client);
-            case CoreProtocol.HUD_LINE: return line(args == null ? null : args.get(CoreProtocol.KEY_TEXT), client);
-            case CoreProtocol.HUD_PUT: {
-                Object v = args == null ? null : args.get(CoreProtocol.KEY_FIELDS);
-                String[] texts = v instanceof String[] ? texts((String[]) v) : null;
-                if (texts == null) return refused(CoreProtocol.WHY_SIZE);
-                synchronized (this) {
-                    String name = nameOf(client);
-                    names.put(client, name);
-                    if (texts.length == 0) puts.remove(name);
-                    else puts.put(name, new Put(texts, clock.getAsLong()));
-                }
-                Map<String, Object> r = new HashMap<>();
-                r.put(CoreProtocol.KEY_ON, on());
-                return r;
-            }
-            default:
-                return null;
-        }
+        return switch (verb) {
+            case CoreProtocol.HUD_INFO -> info(client);
+            case CoreProtocol.HUD_LINE -> line(CorePort.s(args, CoreProtocol.KEY_TEXT), client);
+            case CoreProtocol.HUD_PUT -> put(args == null ? null : args.get(CoreProtocol.KEY_FIELDS), client);
+            default -> null;
+        };
     }
 
-    private static Map<String, Object> refused(String why) {
-        Map<String, Object> r = new HashMap<>();
-        r.put(CoreProtocol.KEY_REFUSED, true);
-        r.put(CoreProtocol.KEY_REASON, why);
-        return r;
+    private Map<String, Object> put(Object fields, Object client) {
+        String[] texts = fields instanceof String[] list ? texts(list) : null;
+        if (texts == null) return CoreCalls.refused(CoreProtocol.WHY_SIZE);
+        synchronized (this) {
+            String name = Objects.requireNonNullElseGet(CoreCalls.pkg(client), () -> String.valueOf(client));
+            names.put(client, name);
+            if (texts.length == 0) puts.remove(name);
+            else puts.put(name, new Put(texts, clock.getAsLong()));
+        }
+        return Map.of(CoreProtocol.KEY_ON, on());
     }
 
     /** What the HUD's module needs to know at every step, in one answer: is it seen, and the light on screen. */
     private Map<String, Object> info(Object client) {
-        Map<String, Object> r = new HashMap<>();
+        Map<String, Object> r;
         synchronized (this) {
-            r.put(CoreProtocol.KEY_ON, holder != null);
-            r.put(CoreProtocol.KEY_SHOWN, client.equals(holder) && hiddenBy.isEmpty());
-            r.put(CoreProtocol.KEY_HIDDEN_BY, hiddenBy);
+            r = CorePort.args(CoreProtocol.KEY_ON, holder != null, CoreProtocol.KEY_SHOWN, client.equals(holder) && hiddenBy.isEmpty(),
+                    CoreProtocol.KEY_HIDDEN_BY, hiddenBy);
         }
         int full = light.full(), now = light.shown();                   // outside the lock: it may ask the vendor
         if (now >= 0 && full > 0) {
@@ -149,13 +130,14 @@ public final class HudCap implements CoreCalls.Capability {
         return r;
     }
 
-    private Map<String, Object> line(Object text, Object client) {
-        String t = text instanceof String ? ((String) text).trim() : null;
-        if (t == null || t.length() > CoreProtocol.HUD_LINE_CHARS || t.contains("\n")) return refused(CoreProtocol.WHY_SIZE);
-        if (!rowOn.test(client)) return refused(CoreProtocol.WHY_ROW_OFF);
+    private Map<String, Object> line(String text, Object client) {
+        String t = text == null ? null : text.trim();
+        if (t == null || t.length() > CoreProtocol.HUD_LINE_CHARS || t.contains("\n")) return CoreCalls.refused(CoreProtocol.WHY_SIZE);
+        if (!rowOn.test(client)) return CoreCalls.refused(CoreProtocol.WHY_ROW_OFF);
         synchronized (this) {
-            if (holder != null && !CoreCalls.sameApp(holder, client)) tick();       // unless that module is silent, it stays
-            if (holder != null && !CoreCalls.sameApp(holder, client)) return refused(CoreProtocol.WHY_REPLACED);
+            boolean other = holder != null && !CoreCalls.sameApp(holder, client);
+            if (other) tick();                                          // unless that module is silent, it stays
+            if (other && holder != null) return CoreCalls.refused(CoreProtocol.WHY_REPLACED);
             boolean began = holder == null;
             holder = client;
             own = t;
@@ -215,8 +197,8 @@ public final class HudCap implements CoreCalls.Capability {
     private String text(long now) {
         List<String> parts = new ArrayList<>();
         if (!own.isEmpty()) parts.add(own);
-        puts.values().removeIf(p -> now - p.at > CoreProtocol.HUD_TTL_MS);
-        for (Put p : puts.values()) Collections.addAll(parts, p.texts);
+        puts.values().removeIf(p -> now - p.at() > CoreProtocol.HUD_TTL_MS);
+        for (Put p : puts.values()) Collections.addAll(parts, p.texts());
         return String.join(SEP, parts);
     }
 
@@ -234,11 +216,6 @@ public final class HudCap implements CoreCalls.Capability {
         return out;
     }
 
-    private static String nameOf(Object client) {
-        if (client instanceof CoreCalls.Caller && ((CoreCalls.Caller) client).pkg != null) return ((CoreCalls.Caller) client).pkg;
-        return String.valueOf(client);
-    }
-
     /**
      * The feed's transfer (CoreProtocol TRANSFER_*) from the signal reader's HDR kind (lumen-signal SignalFormat: 0 SDR,
      * 1 HDR10, 2 Dolby Vision, 4 HLG, 5 HDR10+, 6 HDR Vivid): SDR gamma, PQ for HDR10 and HDR10+, HLG; "" where the
@@ -246,12 +223,11 @@ public final class HudCap implements CoreCalls.Capability {
      */
     public static String transfer(Integer hdrType) {
         if (hdrType == null) return "";
-        switch (hdrType) {
-            case 0: return CoreProtocol.TRANSFER_SDR;
-            case 1:
-            case 5: return CoreProtocol.TRANSFER_PQ;
-            case 4: return CoreProtocol.TRANSFER_HLG;
-            default: return "";
-        }
+        return switch (hdrType) {
+            case 0 -> CoreProtocol.TRANSFER_SDR;
+            case 1, 5 -> CoreProtocol.TRANSFER_PQ;
+            case 4 -> CoreProtocol.TRANSFER_HLG;
+            default -> "";
+        };
     }
 }

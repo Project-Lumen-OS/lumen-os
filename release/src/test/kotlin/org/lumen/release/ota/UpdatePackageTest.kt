@@ -2,17 +2,25 @@
 package org.lumen.release.ota
 
 import com.google.common.truth.Truth.assertThat
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.flag
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.number
 import org.lumen.imageplan.packsign.SignKey
-import org.lumen.models.Json
+import org.lumen.imageplan.table
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
+import org.lumen.imageplan.texts
 import org.lumen.release.Certificate
 import org.lumen.release.hex
 import org.lumen.release.sha256
+import org.lumen.release.with
 
 /** The package of an update from the image to the file, with programs of the test in the place of those of Android and keys that it makes. */
 class UpdatePackageTest {
@@ -65,7 +73,7 @@ class UpdatePackageTest {
             val delta = lab.finished(before)
             assertThat("${delta.file.fileName}").isEqualTo("${name}from-${before.version}-ota.zip")
             assertThat(delta.payload.old).isEqualTo(before.content)
-            assertThat(delta.row("tag-1").of.keys.take(5)).containsExactly("type", "from_build_id", "from_version", "from_version_code", "from_sha256").inOrder()
+            assertThat(delta.row("tag-1").keySet().take(5)).containsExactly("type", "from_build_id", "from_version", "from_version_code", "from_sha256").inOrder()
         }
     }
 
@@ -121,21 +129,21 @@ class UpdatePackageTest {
     }
 
     // ------------------------------------------------------------------ the channels
-    private val news = Json.table("en" to "The news of the test.", "ru" to "\u041d\u043e\u0432\u043e\u0441\u0442\u0438.")
+    private val news = jsonObject("en" to "The news of the test.", "ru" to "\u041d\u043e\u0432\u043e\u0441\u0442\u0438.")
 
     @Test fun `the file for the updater`() {
         val lab = Lab("g0130", "1.0.10-beta41")
         val whole = lab.finished()
         val channel = lab.rules.facts.channels.single()
         val said = ChannelFile(lab.rules, lab.image, MadeImage.BUILT, news).packages(channel, whole)
-        assertThat(said.of.keys).containsExactly("schema", "device", "channel", "published_utc", "version", "version_code", "build_utc", "build_id", "requires", "changelog", "packages").inOrder()
+        assertThat(said.keySet()).containsExactly("schema", "device", "channel", "published_utc", "version", "version_code", "build_utc", "build_id", "requires", "changelog", "packages").inOrder()
         assertThat(listOf(said.text("device"), said.text("channel"), said.text("version"))).containsExactly("hb", "hb-test", "1.0.10-beta41").inOrder()
         assertThat(said.number("version_code")).isEqualTo(1001041)
-        assertThat(said.table("requires")).isEqualTo(Json.table("vendor_incremental" to listOf("v6.16.24", "v6.17.12", "v6.17.18"), "min_version_code" to 1000000, "blobs_set" to listOf("neutral-a")))
-        val row = said.row("packages").single() as Json.Table
+        assertThat(said.table("requires")).isEqualTo(jsonObject("vendor_incremental" to listOf("v6.16.24", "v6.17.12", "v6.17.18"), "min_version_code" to 1000000, "blobs_set" to listOf("neutral-a")))
+        val row = said.tables("packages").single()
         assertThat(row.text("url")).isEqualTo("https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb-1.0.10-beta41/lumen-os-hb-1.0.10-beta41-nogms-full-ota.zip")
         assertThat(row.text("sha256")).isEqualTo(sha256(whole.file).hex())
-        refused("no English text") { ChannelFile(lab.rules, lab.image, MadeImage.BUILT, Json.table("ru" to "x")).packages(channel, whole) }
+        refused("no English text") { ChannelFile(lab.rules, lab.image, MadeImage.BUILT, jsonObject("ru" to "x")).packages(channel, whole) }
         refused("a channel begins with a whole package") { ChannelFile(lab.rules, lab.image, MadeImage.BUILT, news).packages(channel, lab.finished(lab.image("1.0.10-beta40"))) }
         refused("installs") { ChannelFile(lab.rules, lab.image("1.0.10-beta41") { properties["neutral"] = "x" }, MadeImage.BUILT, news).packages(channel, whole) }
     }
@@ -175,9 +183,9 @@ class UpdatePackageTest {
         val lab = Lab("g0111", "1.0.10-beta36")
         val channel = lab.rules.facts.channels.first { !it.packages }
         fun tree(change: MadeImage.() -> Unit = {}) = MadeImage(dir.resolve("live-${counter++}"), lab.checkout, "g0111", "1.0.10-beta36").apply(change).write().let { MadeImage.read(it.file) }
-        fun offer(live: Json.Table?, tree: ImageTree = tree()) = ChannelFile(lab.rules, lab.image, MadeImage.BUILT, news).image(channel, tree, live)
+        fun offer(live: JsonObject?, tree: ImageTree = tree()) = ChannelFile(lab.rules, lab.image, MadeImage.BUILT, news).image(channel, tree, live)
         val first = offer(null)
-        assertThat(first.of.keys).containsExactly("schema", "device", "channel", "published_utc", "version", "version_code", "build_utc", "build_id", "requires", "model", "trial_only", "image", "changelog", "packages").inOrder()
+        assertThat(first.keySet()).containsExactly("schema", "device", "channel", "published_utc", "version", "version_code", "build_utc", "build_id", "requires", "model", "trial_only", "image", "changelog", "packages").inOrder()
         assertThat(first.flag("trial_only")).isFalse() // the model says that it may be installed for good on some stock
         assertThat(first.table("requires").number("min_version_code")).isEqualTo(0)
         // Whether the app may install is decided by what the channel says now, and not by the model.
@@ -187,7 +195,7 @@ class UpdatePackageTest {
         refused("is out for x50max") { offer(live.with("device", "x50max")) }
         // A line of models has its list under another name, which its reader knows.
         val elsewhere = tree { files -= "system/etc/lumen/blobs_allow.txt"; files["system/etc/lumen/blobs.conf"] = "allow=own_allow.txt\n".toByteArray(); files["system/etc/lumen/own_allow.txt"] = "set=own-b\n".toByteArray() }
-        assertThat(offer(null, elsewhere).table("requires")["blobs_set"]).isEqualTo(Json.of(listOf("own-b")))
+        assertThat(offer(null, elsewhere).table("requires").texts("blobs_set")).containsExactly("own-b")
         refused("names no set of codec files") { offer(null, tree { files -= "system/etc/lumen/blobs_allow.txt" }) }
     }
 }

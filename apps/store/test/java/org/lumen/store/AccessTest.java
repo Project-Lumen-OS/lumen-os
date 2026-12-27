@@ -15,9 +15,9 @@ import org.junit.jupiter.api.Test;
  * module, and the check of a downloaded APK against its catalog row.
  */
 public final class AccessTest {
-    static final String KEY = CatalogTest.KEY, OTHER = CatalogTest.OTHER, SERIAL = CatalogTest.SERIAL;
-    static final Access.Unit X50 = new Access.Unit("g0111", 150, 1, SERIAL);
-    static final Access.Unit Z9X = new Access.Unit("g0082", 150, 1, "");
+    static final String KEY = CatalogTest.KEY, OTHER = CatalogTest.OTHER;
+    static final Access.Unit X50 = new Access.Unit("g0111", 150, 1);
+    static final Access.Unit Z9X = new Access.Unit("g0082", 150, 1);
 
     static Set<String> set(String... s) { return new HashSet<>(Arrays.asList(s)); }
 
@@ -31,53 +31,41 @@ public final class AccessTest {
     }
 
     @Test
-    public void visibleByModelVersionCoreAndSerial() throws Exception {
+    public void visibleByModelVersionAndCore() throws Exception {
         Catalog.Build b = module("optional", b(3, "")).builds.get(0);
         assertThat(Access.visible(b, X50)).isTrue();
         assertThat(Access.visible(b, Z9X)).isFalse();
         Catalog.Build all = module("optional", b(3, "").replace("\"g0111\", \"h0062\"", "\"*\"")).builds.get(0);
         assertThat(Access.visible(all, Z9X)).isTrue();
-        Catalog.Build range = module("optional", b(3, ", \"min_lumen_code\": 150, \"max_lumen_code\": 150")).builds.get(0);
+        Catalog.Build range = module("optional", b(3, ", \"max_lumen_code\": 150").replace("\"min_os_code\": 100", "\"min_os_code\": 150")).builds.get(0);
         assertThat(Access.visible(range, X50)).isTrue();
-        assertThat(Access.visible(range, new Access.Unit("g0111", 149, 1, ""))).isFalse();
-        assertThat(Access.visible(range, new Access.Unit("g0111", 151, 1, ""))).isFalse();
+        assertThat(Access.visible(range, new Access.Unit("g0111", 149, 1))).isFalse();
+        assertThat(Access.visible(range, new Access.Unit("g0111", 151, 1))).isFalse();
         Catalog.Build core2 = module("optional", b(3, ", \"min_core\": 2")).builds.get(0);
         assertThat(Access.visible(core2, X50)).isFalse();
-        assertThat(Access.visible(core2, new Access.Unit("g0111", 150, 2, ""))).isTrue();
-        Catalog.Build named = module("tester", b(3, ", \"serials\": [\"" + SERIAL + "\"]")).builds.get(0);
-        assertThat(Access.visible(named, X50)).isTrue();
-        assertThat(Access.visible(named, new Access.Unit("g0111", 150, 1, ""))).isFalse();      // unknown serial
-        assertThat(Access.visible(named, new Access.Unit("g0111", 150, 1, KEY))).isFalse();     // another unit
+        assertThat(Access.visible(core2, new Access.Unit("g0111", 150, 2))).isTrue();
     }
 
-    /** A unit by its UnitId (catalog format 4 units, lumen-privacy UnitId), never by its serial in a new catalog. */
-    static Access.Unit unit(String model, String serialSha, String unitId) {
-        return new Access.Unit(model, 150, 1, serialSha, null, false, null, unitId);
+    /** A unit by its UnitId (lumen-privacy UnitId), never by its serial. */
+    static Access.Unit unit(String model, String unitId) {
+        return new Access.Unit(model, 150, 1, null, false, null, unitId);
     }
 
     @Test
     public void visibleByUnitId() throws Exception {
-        Catalog.Build named = Catalog.parse(StoreAppsTest.catalog(4, CatalogTest.module("", b(3, ", \"min_os\": \"1.0.10-beta40\","
-                + " \"min_os_code\": 140, \"units\": [\"7175\", \"74d7\"]")).replace("\"optional\"", "\"tester\"")), KEY)
-                .modules.get(0).builds.get(0);
+        Catalog.Build named = module("tester", b(3, ", \"units\": [\"7175\", \"74d7\"]")).builds.get(0);
         assertThat(named.units).containsExactly("7175", "74d7").inOrder();
-        assertThat(Access.visible(named, unit("g0111", "", "7175"))).isTrue();
-        assertThat(Access.visible(named, unit("g0111", "", "74d7"))).isTrue();
-        assertThat(Access.visible(named, unit("g0111", "", "3751"))).isFalse();                 // another unit
-        assertThat(Access.visible(named, unit("g0111", "", ""))).isFalse();                     // Core named none
-        assertThat(Access.visible(named, unit("g0111", SERIAL, ""))).isFalse();                 // a serial hash is no UnitId
-        assertThat(Access.visible(named, unit("g0114", "", "7175"))).isFalse();                 // still the build's models
-        // an older catalog's serial hashes stay readable: such a build still shows to the unit it names
-        Catalog.Build old = module("tester", b(3, ", \"serials\": [\"" + SERIAL + "\"]")).builds.get(0);
-        assertThat(Access.visible(old, unit("g0111", SERIAL, "7175"))).isTrue();
-        assertThat(Access.visible(old, unit("g0111", "", "7175"))).isFalse();
+        assertThat(Access.visible(named, unit("g0111", "7175"))).isTrue();
+        assertThat(Access.visible(named, unit("g0111", "74d7"))).isTrue();
+        assertThat(Access.visible(named, unit("g0111", "3751"))).isFalse();                 // another unit
+        assertThat(Access.visible(named, unit("g0111", ""))).isFalse();                     // Core named none
+        assertThat(Access.visible(named, unit("g0114", "7175"))).isFalse();                 // still the build's models
         // a build that names nobody shows to every unit of its models
         Catalog.Build all = module("optional", b(3, "")).builds.get(0);
-        assertThat(Access.visible(all, unit("g0111", "", ""))).isTrue();
-        assertThat(Access.needsCore(module("tester", b(3, ", \"serials\": [\"" + SERIAL + "\"], \"min_core\": 5")),
-                unit("g0111", SERIAL, ""))).isNotNull();
-        assertThat(Access.needsCore(module("tester", b(3, ", \"serials\": [\"" + SERIAL + "\"], \"min_core\": 5")),
-                unit("g0111", "", "7175"))).isNull();
+        assertThat(Access.visible(all, unit("g0111", ""))).isTrue();
+        Catalog.Module later = module("tester", b(3, ", \"units\": [\"7175\"], \"min_core\": 5"));
+        assertThat(Access.needsCore(later, unit("g0111", "7175"))).isNotNull();
+        assertThat(Access.needsCore(later, unit("g0111", "3751"))).isNull();
     }
 
     @Test
@@ -85,12 +73,8 @@ public final class AccessTest {
         Catalog.Module m = module("optional", b(3, ""), b(5, ", \"min_core\": 2"), b(4, ""), b(9, "").replace("\"g0111\"", "\"g0114\""));
         assertThat(Access.pick(m, X50).versionCode).isEqualTo(4);
         assertThat(Access.pick(m, Z9X)).isNull();
-        // the catalog refuses one code twice for a model; should two equal ones meet anyway, the first listed stays
-        Catalog.Build a = m.builds.get(0), twin = m.builds.get(0);
-        Catalog.Build first = new Catalog.Build(4, "a", a.url, a.sha256, a.size, a.signer, set("g0111"), 0, 0, 1, set(), "");
-        Catalog.Build second = new Catalog.Build(4, "b", twin.url, twin.sha256, twin.size, twin.signer, set("g0111"), 0, 0, 1, set(), "");
-        Catalog.Module tie = new Catalog.Module(m.id, m.pkg, m.kind, m.level, false, "Lumen", m.name, m.summary,
-                Arrays.asList(first, second));
+        // two builds of one version differ by their ABI: a unit whose ABIs are not known gets the first of them
+        Catalog.Module tie = module("optional", b(4, ", \"abis\": [\"x86\"]").replace("1.0.2", "a"), b(4, ", \"abis\": [\"x86_64\"]").replace("1.0.2", "b"));
         assertThat(Access.pick(tie, X50).versionName).isEqualTo("a");
     }
 
@@ -194,10 +178,10 @@ public final class AccessTest {
     public void modelCodeMatchesInAnyCase() throws Exception {
         // Lumen 1.0.10-beta32 Core answered the firmware model code (G0111): every catalog build was hidden on the X50
         Catalog.Build b = module("optional", b(3, "")).builds.get(0);
-        assertThat(Access.visible(b, new Access.Unit("G0111", 150, 1, ""))).isTrue();
-        assertThat(Access.visible(b, new Access.Unit(" g0111 ", 150, 1, ""))).isTrue();
-        assertThat(new Access.Unit("KD11CN", 0, 1, "").model).isEqualTo("kd11cn");
-        assertThat(Access.decide(module("optional", b(4, "")), new Access.Unit("G0111", 150, 1, ""), Access.ABSENT, KEY).state)
+        assertThat(Access.visible(b, new Access.Unit("G0111", 150, 1))).isTrue();
+        assertThat(Access.visible(b, new Access.Unit(" g0111 ", 150, 1))).isTrue();
+        assertThat(new Access.Unit("KD11CN", 0, 1).model).isEqualTo("kd11cn");
+        assertThat(Access.decide(module("optional", b(4, "")), new Access.Unit("G0111", 150, 1), Access.ABSENT, KEY).state)
                 .isEqualTo(Access.State.INSTALL);
     }
 
@@ -256,14 +240,12 @@ public final class AccessTest {
 
     @Test
     public void unitNormalizes() {
-        assertThat(new Access.Unit(null, 0, 1, "junk").serialSha256).isEmpty();
-        assertThat(new Access.Unit(null, 0, 1, null).model).isEmpty();
-        assertThat(new Access.Unit("g0111", 0, 1, SERIAL.toUpperCase()).serialSha256).isEqualTo(SERIAL);
-        assertThat(new Access.Unit("g0111", -5, 1, "").lumenCode).isEqualTo(0);
-        assertThat(new Access.Unit("g0111", 0, 1, "").unitId).isEmpty();
-        assertThat(unit("g0111", "", "0a1f").unitId).isEqualTo("0a1f");
-        for (String junk : new String[] {null, "", "0A1F", "0a1", "0a1f0", "XG0111ABCDEF", SERIAL}) {
-            assertThat(unit("g0111", "", junk).unitId).isEmpty();                              // never anything but a UnitId
+        assertThat(new Access.Unit(null, 0, 1).model).isEmpty();
+        assertThat(new Access.Unit("g0111", -5, 1).lumenCode).isEqualTo(0);
+        assertThat(new Access.Unit("g0111", 0, 1).unitId).isEmpty();
+        assertThat(unit("g0111", "0a1f").unitId).isEqualTo("0a1f");
+        for (String junk : new String[] {null, "", "0A1F", "0a1", "0a1f0", "XG0111ABCDEF", CatalogTest.SHA}) {
+            assertThat(unit("g0111", junk).unitId).isEmpty();                              // never anything but a UnitId
         }
     }
 }

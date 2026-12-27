@@ -13,7 +13,7 @@ plugins {
 dependencies { testImplementation(project(":models")) }
 
 tasks.test {
-    lumen.readsTree(this, "release/ota/image/ota_props.txt", "image-plan/layer/models.tsv", "vendors/xgimi/modules/lumen-fwcopy/src",
+    lumen.readsTree(this, "release/ota/image/ota_props.txt", "vendors/xgimi/modules/lumen-fwcopy/src",
         "vendors/xgimi/lines/x50/image/x50_prop.txt", "vendors/xgimi/lines/hb/image", "vendors/xgimi/lines/x50/image/verify.tsv",
         *fileTree(lumen.root) { include("devices/ALIASES.tsv", "devices/*/*.toml", "vendors/*/*.toml", "vendors/*/*/*/*.toml") }.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray())
 }

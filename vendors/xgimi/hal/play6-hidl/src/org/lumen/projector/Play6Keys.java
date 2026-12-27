@@ -6,7 +6,6 @@ import android.view.KeyEvent;
 
 import org.lumen.menu.LampOff;
 import org.lumen.projector.dream.DreamSettings;
-import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.power.LampOffHal;

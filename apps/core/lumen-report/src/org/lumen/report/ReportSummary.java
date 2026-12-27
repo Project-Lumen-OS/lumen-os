@@ -19,13 +19,13 @@ import android.view.Display;
 
 import org.lumen.system.UnitModel;
 
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.TimeZone;
 
 /** summary.txt: which projector this is, how it is doing now, and what became of every section. */
 final class ReportSummary {
@@ -33,16 +33,13 @@ final class ReportSummary {
 
     static String text(Context c, ReportDraft r, ReportKind kind, String note, List<Incident> incidents, String bluetooth, long now) {
         StringBuilder sb = new StringBuilder(4096);
-        SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
-        utc.setTimeZone(TimeZone.getTimeZone("UTC"));
-        int off = TimeZone.getDefault().getOffset(now) / 60_000;
         sb.append("Lumen OS problem report (format 2)\n");
         line(sb, "kind", kind.wire);
         if (!note.isEmpty()) line(sb, "what happened", note.replaceAll("\\s+", " "));
-        line(sb, "created", utc.format(new Date(now)) + String.format(Locale.US, " (local time is UTC%s%02d:%02d)",
-                off < 0 ? "-" : "+", Math.abs(off) / 60, Math.abs(off) % 60));
+        line(sb, "created", utc(now) + DateTimeFormatter.ofPattern("' (local time is UTC'xxx')'", Locale.US).withZone(ZoneId.systemDefault())
+                .format(Instant.ofEpochMilli(now)));
         for (Incident i : incidents) {
-            line(sb, "incident", i.kind.wire + " " + i.process + " (" + i.tag + ", " + utc.format(new Date(i.time)) + ")");
+            line(sb, "incident", i.kind.wire + " " + i.process + " (" + i.tag + ", " + utc(i.time) + ")");
         }
         line(sb, "install id", ReportPrefs.installId(c));
         line(sb, "model", UnitModel.code() + " (device " + prop("ro.product.device") + ", lumen device "
@@ -60,7 +57,7 @@ final class ReportSummary {
                 + prop("ro.boot.bootreason") + " persist.sys.boot.reason=" + prop("persist.sys.boot.reason"));
         int[] cuts = ReportPrefs.powerCuts(c);
         if (cuts[0] + cuts[1] > 0) {
-            line(sb, "power cuts", cuts[0] + " with the picture on, " + cuts[1] + " asleep, the last one " + utc.format(new Date(ReportPrefs.lastPowerCut(c))));
+            line(sb, "power cuts", cuts[0] + " with the picture on, " + cuts[1] + " asleep, the last one " + utc(ReportPrefs.lastPowerCut(c)));
         }
         line(sb, "lumen apps", lumenApps(c));
         line(sb, "language", Locale.getDefault().toLanguageTag());
@@ -79,6 +76,9 @@ final class ReportSummary {
         return r.scrubber.scrubText(sb.toString());
     }
 
+    /** "2026-01-31T18:05:09Z" */
+    private static String utc(long t) { return Instant.ofEpochSecond(Math.floorDiv(t, 1000)).toString(); }
+
     private static void line(StringBuilder sb, String k, String v) {
         sb.append(k).append(": ").append(v == null || v.isEmpty() ? "-" : v).append('\n');
     }
@@ -88,7 +88,7 @@ final class ReportSummary {
         try {
             List<PackageInfo> l = c.getPackageManager().getInstalledPackages(
                     PackageManager.PackageInfoFlags.of(PackageManager.MATCH_SYSTEM_ONLY));
-            Collections.sort(l, (a, b) -> a.packageName.compareTo(b.packageName));
+            l.sort(Comparator.comparing(p -> p.packageName));
             for (PackageInfo pi : l) {
                 if (!pi.packageName.startsWith("org.lumen.")) continue;
                 if (sb.length() > 0) sb.append(", ");

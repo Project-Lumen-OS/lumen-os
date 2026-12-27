@@ -3,8 +3,8 @@
 # line, bytecode index and description as build/gradle/home/reports/pitest/mutations.xml names them, then the proof.
 # ./gradlew :home:pitCheck compares them.
 class	method	line	index	description	reason
-Commons	parse	62	48	replaced return value with Collections.emptyList for org/lumen/home/photos/Commons::parse	the list returned there is the empty one made above; its callers only shuffle (no element to swap) and read it
-Commons	parse	72	160	changed conditional boundary	h <= 0 vs h < 0: a file with height 0 is still left out by w > h * MAX_RATIO (w >= 1920 > 0)
+Commons	parse	57	48	replaced return value with Collections.emptyList for org/lumen/home/photos/Commons::parse	the list returned there is the empty one made above; its callers only shuffle (no element to swap) and read it
+Commons	parse	67	153	changed conditional boundary	h <= 0 vs h < 0: a file with height 0 is still left out by w > h * MAX_RATIO (w >= 1920 > 0)
 GalleryConfig	parse	27	49	changed conditional boundary	eq <= 0 vs eq < 0: a line starting with = has the empty key, which names no setting
 GalleryRefresh	run	106	241	changed conditional boundary	over == 0 only with exactly KEEP kept (the folder exists): dropOldest(0) writes the same index again
 KenBurns	fade	49	10	changed conditional boundary	ms == fadeMs: the ease t*t*(3-2t) at t = 1 is 1f, the value returned
@@ -12,9 +12,11 @@ KenBurns	fade	50	21	changed conditional boundary	ms == 0: the ease at t = 0 is 0
 PhotoSize	cover	31	104	changed conditional boundary	w == imgW: h comes from the photo's own shape, so it is imgH (then the mutant gives the same) or imgH + 1 by rounding (then h > imgH takes the branch anyway)
 PhotoSize	cover	31	107	changed conditional boundary	as above with h == imgH and w from the shape
 PhotoSize	cover	36	128	changed conditional boundary	longSide == MAX_SIDE: k = 1, Math.round(w * 1f) == w and the same for h
-PhotoStore	save	107	128	changed conditional boundary	InputStream.read into a 64 KB buffer returns -1 at the end, never 0
-Unsplash	parse	69	18	replaced return value with Collections.emptyList for org/lumen/home/photos/Unsplash::parse	the list returned there is the empty one made above; GalleryRefresh only reads it
-Unsplash	parse	78	118	changed conditional boundary	w <= 0 vs w < 0: a photo of width 0 is left out by w < h * MIN_RATIO (h > 0) or by h <= 0
+PhotoStore	save	112	133	changed conditional boundary	InputStream.read into a 64 KB buffer returns -1 at the end, never 0
+PhotoStore	save	117	167	removed call to java/io/FileDescriptor::sync	the sync counts for a loss of power alone: a program that runs reads the same file without it
+PhotoStore	write	171	38	removed call to java/io/FileDescriptor::sync	the sync counts for a loss of power alone: a program that runs reads the same file without it
+Unsplash	parse	73	18	replaced return value with Collections.emptyList for org/lumen/home/photos/Unsplash::parse	the list returned there is the empty one made above; GalleryRefresh only reads it
+Unsplash	parse	82	113	changed conditional boundary	w <= 0 vs w < 0: a photo of width 0 is left out by w < h * MIN_RATIO (h > 0) or by h <= 0
 UsbPick	choose	54	10	changed conditional boundary	room <= 0 vs room < 0: with room 0 the mutant goes on, and out.size() > 0 then keeps subList(0, 0), the same empty list
 UsbPick	choose	54	12	replaced return value with Collections.emptyList for org/lumen/home/photos/UsbPick::choose	the list returned there is the empty one made above; its callers only read it (PhotoMix.drives copies it)
 UsbPick	choose	57	65	changed conditional boundary	out.size() == room: subList(0, room) copies the whole list, the same photos in the same order

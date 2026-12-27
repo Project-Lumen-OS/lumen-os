@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.aipq;
 
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -35,9 +36,8 @@ public final class AiPq {
     public static final String YOUKU_PLAY = "youku_bluray_play", YOUKU_STOP = "youku_bluray_stop";
 
     /** res/raw/defaultvideoinfo of XRMService (byte-identical on every model): video type, picture mode. */
-    static final String[] TYPES = {"tv", "variety", "children", "concert", "documentary", "anime", "film", "football",
-            YOUKU_PLAY, YOUKU_STOP};
-    static final int[] TYPE_MODES = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20};
+    private static final Map<String, Integer> SCENES = Map.of(TYPE_TV, PIC_TV, "variety", 11, "children", 12, "concert", 13, "documentary", 14, "anime", 15,
+            "film", PIC_FILM, TYPE_SPORTS, PIC_SPORTS, YOUKU_PLAY, 19, YOUKU_STOP, 20);
 
     private final Consumer<String> log;
     private final int multiPqType;
@@ -70,11 +70,7 @@ public final class AiPq {
     public int defaultScene() { return picDefault; }
 
     /** The scene of a video type of the table, null for an unknown type. */
-    static Integer mode(String type) {
-        if (type == null) return null;
-        for (int i = 0; i < TYPES.length; i++) if (TYPES[i].equals(type)) return TYPE_MODES[i];
-        return null;
-    }
+    static Integer mode(String type) { return type == null ? null : SCENES.get(type); }
 
     static boolean aiScene(int pm) { return pm >= AI_FIRST && pm <= AI_LAST; }
 
@@ -121,25 +117,16 @@ public final class AiPq {
                 log.accept("picturemode:10 while already on AI scene " + prePic);
                 return;
             }
-            if (!empty(aiPkg) && !aiPkg.equals(v.topPackage())) {
-                aiPkg = "";
-                curPic = modelDefault();
-                allowPopUps = false;
-            } else if (empty(aiPkg) || unknownType) {
-                curPic = modelDefault();
-                allowPopUps = false;
-            } else {
-                allowPopUps = true;
-            }
+            boolean anotherApp = !empty(aiPkg) && !aiPkg.equals(v.topPackage());
+            if (anotherApp) aiPkg = "";
+            if (anotherApp || empty(aiPkg) || unknownType) curPic = modelDefault();
+            allowPopUps = false;
             if (PIC_TV != curPic || needReset) {
                 log.accept("picturemode:10 -> scene " + curPic);
                 set(v, curPic);
                 prePic = PIC_TV;
-                allowPopUps = false;
                 needReset = false;
-                return;
             }
-            allowPopUps = false;
             return;
         }
         int n;
@@ -168,50 +155,50 @@ public final class AiPq {
         boolean vividPlaying = v.hdrVividPlaying();
         boolean vividAuto = v.hdrVividAuto(pm);
         if (hdr == HDR_DOLBY || imax || IGNORE.equals(type) || v.multiWindow()) return;
-        Integer scene = mode(type);
-        if (!aiScene(pm)) {
-            if (scene == null) {
-                unknownType = true;
-                return;
-            }
-            unknownType = false;
-            if (YOUKU_PLAY.equals(type)) {
-                youkuPlaying = true;
-                set(v, scene);
-            } else if (YOUKU_STOP.equals(type)) {
-                youkuPlaying = false;
-                set(v, scene);
-            } else if (playing) {
-                curPic = scene;
-            }
-            return;
+        if (!aiScene(pm)) whileOff(v, type, mode(type), playing);
+        else if (!(vividAuto && vividPlaying)) whileOn(v, type, mode(type), playing, fmt3d != NO_3D);
+    }
+
+    private static boolean youku(String type) { return YOUKU_PLAY.equals(type) || YOUKU_STOP.equals(type); }
+
+    /** A mode of the user is on: the scene is kept in mind for the way back to AI. */
+    private void whileOff(AiPqVendor v, String type, Integer scene, boolean playing) throws Exception {
+        unknownType = scene == null;
+        if (scene == null) return;
+        if (youku(type)) {
+            youkuPlaying = YOUKU_PLAY.equals(type);
+            set(v, scene);
+        } else if (playing) {
+            curPic = scene;
         }
-        if (vividAuto && vividPlaying) return;
-        if (scene != null) {
-            unknownType = false;
-            boolean youku = YOUKU_PLAY.equals(type) || YOUKU_STOP.equals(type);
-            if (youku) youkuPlaying = YOUKU_PLAY.equals(type);
-            if (!playing && !youku) {
-                if (curPic != picDefault) {
-                    set(v, picDefault);
-                    curPic = picDefault;
-                }
-                allowPopUps = true;
-            } else if (curPic != scene) {
-                curPic = scene;
-                set(v, scene);
-                if (!youku) allowPopUps = false;
-            } else if (allowPopUps) {
-                allowPopUps = false;
-            }
-            return;
-        }
-        if (playing) {
+    }
+
+    private void whileOn(AiPqVendor v, String type, Integer scene, boolean playing, boolean in3d) throws Exception {
+        if (scene == null) {
+            if (!playing) return;
             unknownType = true;
-            if (fmt3d != NO_3D) return;
+            if (in3d) return;
             curPic = picDefault;
             set(v, picDefault);
+            return;
         }
+        unknownType = false;
+        boolean youku = youku(type);
+        if (youku) youkuPlaying = YOUKU_PLAY.equals(type);
+        if (!playing && !youku) {
+            if (curPic != picDefault) {
+                set(v, picDefault);
+                curPic = picDefault;
+            }
+            allowPopUps = true;
+            return;
+        }
+        if (curPic != scene) {
+            curPic = scene;
+            set(v, scene);
+            if (youku) return;
+        }
+        allowPopUps = false;
     }
 
     /** AIPQ.needAIPQWork: not in the user mode, the vibrant light mode or Dolby Vision. */

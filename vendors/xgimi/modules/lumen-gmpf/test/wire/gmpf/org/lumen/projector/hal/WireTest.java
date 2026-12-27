@@ -70,6 +70,7 @@ final class WireTest {
             for (Method m : o.getClass().getMethods()) {
                 if (!m.getDeclaringClass().getName().startsWith("org.lumen.")) continue;
                 if (m.getName().equals("connect") || m.getName().equals("dropConnection")) continue;
+                if (m.getName().equals("soundWrittenAt")) continue;                      // a time of this test's own clock, and no word to the vendor
                 String key = key(m);
                 if (key == null) continue;
                 calls.putIfAbsent(key, new Object[] {o, m});

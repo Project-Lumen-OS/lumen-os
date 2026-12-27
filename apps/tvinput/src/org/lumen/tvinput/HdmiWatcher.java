@@ -133,6 +133,7 @@ final class HdmiWatcher {
                 String action = intent == null ? null : intent.getAction();
                 if (Intent.ACTION_SCREEN_ON.equals(action)) {
                     mScreenOnAt = SystemClock.uptimeMillis();
+                    registerCec();                        // for a unit whose HDMI-CEC came up later than the tries at the start
                     if (mScreenWasOff) scheduleWakeCheck("screen on");
                 } else if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                     mScreenWasOff = true;
@@ -361,41 +362,9 @@ final class HdmiWatcher {
     }
 
     private void open(String inputId, String reason) {
-        int state = HdmiInputs.stateOf(mContext, HdmiInputs.stateInputId(mContext, inputId));
-        if (REASON_CEC.equals(reason) || REASON_CEC_WAKE.equals(reason)) {
-            // A source that just sent <Active Source> is on; accept STANDBY (HPD-less sources).
-            if (state == TvInputManager.INPUT_STATE_DISCONNECTED) {
-                Log.i(TAG, "skip " + reason + " " + inputId + ": input disconnected");
-                return;
-            }
-        } else if (REASON_BOOT.equals(reason) || REASON_WAKE.equals(reason)) {
-            // the chosen power-on source opens in any state: the viewer shows its own no signal / not connected card
-        } else if (state != TvInputManager.INPUT_STATE_CONNECTED) {
-            Log.i(TAG, "skip " + reason + " " + inputId + ": not connected any more");
-            return;
-        }
-        String skip = commonSkipReason(isPlug(reason), REASON_BOOT.equals(reason));
-        if (skip != null) {
-            Log.i(TAG, "skip " + reason + " " + inputId + ": " + skip);
-            return;
-        }
-        String showing = PassthroughActivity.sShowingInputId;
-        if (isPlug(reason)) {
-            // stock XRMService onSignalIn: no switch while the HDMI player is in front (PlugSwitch)
-            String no = PlugSwitch.skipReason(inputId, showing);
-            if (no != null) {
-                Log.i(TAG, "skip plug of " + inputId + ": " + no);
-                return;
-            }
-        }
-        if (inputId.equals(showing)) {
-            Log.i(TAG, "skip " + reason + ": already showing " + inputId);
-            return;
-        }
-        if (showing != null && !isPlug(reason)
-                && HdmiInputs.stateInputId(mContext, inputId).equals(HdmiInputs.stateInputId(mContext, showing))) {
-            // The port input vs. its CEC child input: the same picture, no re-tune
-            Log.i(TAG, "skip " + reason + ": already showing that HDMI port (" + showing + ")");
+        String no = skipReason(inputId, reason);
+        if (no != null) {
+            Log.i(TAG, "skip " + reason + " " + inputId + ": " + no);
             return;
         }
         if (REASON_PLUG.equals(reason)) {
@@ -405,6 +374,33 @@ final class HdmiWatcher {
         }
         tip().dismiss("switch to " + inputId + " (" + reason + ")");
         HdmiInputs.openViewer(mContext, inputId, isPlug(reason) ? REASON_PLUG : reason);
+    }
+
+    /** Why the input does not open now, null when it does. */
+    private String skipReason(String inputId, String reason) {
+        int state = HdmiInputs.stateOf(mContext, HdmiInputs.stateInputId(mContext, inputId));
+        boolean plug = isPlug(reason), boot = REASON_BOOT.equals(reason);
+        if (REASON_CEC.equals(reason) || REASON_CEC_WAKE.equals(reason)) {
+            // A source that just sent <Active Source> is on; accept STANDBY (HPD-less sources).
+            if (state == TvInputManager.INPUT_STATE_DISCONNECTED) return "input disconnected";
+        } else if (!boot && !REASON_WAKE.equals(reason) && state != TvInputManager.INPUT_STATE_CONNECTED) {
+            // the source chosen for power-on opens in any state: the viewer shows its own no signal / not connected card
+            return "not connected any more";
+        }
+        String skip = commonSkipReason(plug, boot);
+        if (skip != null) return skip;
+        String showing = PassthroughActivity.sShowingInputId;
+        if (plug) {
+            // stock XRMService onSignalIn: no switch while the HDMI player is in front (PlugSwitch)
+            String no = PlugSwitch.skipReason(inputId, showing);
+            if (no != null) return no;
+        }
+        if (inputId.equals(showing)) return "already showing it";
+        // The port input vs. its CEC child input: the same picture, no re-tune
+        if (showing != null && !plug && HdmiInputs.stateInputId(mContext, inputId).equals(HdmiInputs.stateInputId(mContext, showing))) {
+            return "already showing that HDMI port (" + showing + ")";
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ CEC One Touch Play
@@ -432,47 +428,23 @@ final class HdmiWatcher {
             Log.i(TAG, "ignore CEC input change: caused by our own routing " + since + " ms ago");
             return;
         }
-        boolean setup = FirstSetup.done(mContext);
         boolean source = info.isCecDevice() && HdmiInputService.isSourceType(info.getDeviceType())
                 && info.getLogicalAddress() > 0 && info.getLogicalAddress() < 15;
         String portInput = HdmiInputs.findInputIdForPort(mContext, port);
         if (portInput == null) return;
         String child = source ? HdmiInputs.findChildInputId(mContext, info.getId()) : null;
         final String inputId = child != null ? child : portInput;
-        String reason = REASON_CEC;
-        if (HdmiInputs.isProjectorStandby(mContext)) {
-            if (!source) {
-                Log.i(TAG, "ignore CEC input change during projector standby: not a source device");
-                return;
-            }
-            if (HdmiInputs.stateOf(mContext, portInput) == TvInputManager.INPUT_STATE_DISCONNECTED) {
-                Log.i(TAG, "ignore CEC input change during projector standby: HDMI " + port + " disconnected");
-                return;
-            }
-            if (CrashGuard.isSafeMode()) {
-                Log.i(TAG, "ignore CEC input change during projector standby: safe mode");
-                return;
-            }
-            if (!HdmiInputs.projectorCecWake(mContext, info)) {
-                Log.i(TAG, "CEC wake refused by the projector");
-                return;
-            }
-            if (!setup) {
-                // the wake is the two HDMI-CEC switches' alone, as the stock PM wake from STR; the input switch waits
-                // for the setup, as stock XRMService SignalService (tv_user_setup_complete)
-                Log.i(TAG, "CEC wake accepted by the projector; setup not complete: no input switch");
-                return;
-            }
-            Log.i(TAG, "CEC wake accepted by the projector: opening " + inputId);
-            reason = REASON_CEC_WAKE;
-        } else if (!setup) {
-            Log.i(TAG, "ignore CEC input change: setup not complete");
-            return;
-        } else if (!Prefs.get(mContext, Prefs.CEC_ONE_TOUCH_PLAY)) {
+        boolean standby = HdmiInputs.isProjectorStandby(mContext);
+        if (standby && !wakes(info, source, portInput)) return;
+        if (!FirstSetup.done(mContext)) {
+            // a wake is the two HDMI-CEC switches' alone, as the stock PM wake from STR; the input switch waits
+            // for the setup, as stock XRMService SignalService (tv_user_setup_complete)
+            Log.i(TAG, "CEC input change: setup not complete, no input switch");
             return;
         }
+        if (!standby && !Prefs.get(mContext, Prefs.CEC_ONE_TOUCH_PLAY)) return;
         if (mPendingCec != null) mHandler.removeCallbacks(mPendingCec);
-        final String why = reason;
+        final String why = standby ? REASON_CEC_WAKE : REASON_CEC;
         final Runnable r = Safe.wrap(TAG, "cec " + inputId, () -> {
             mPendingCec = null;
             tryOpen(inputId, why);
@@ -480,6 +452,16 @@ final class HdmiWatcher {
         mPendingCec = r;
         // the projector's lamp / screen may still be waking up
         mHandler.postDelayed(r, CEC_DEBOUNCE_MS);
+    }
+
+    /** A device asks for its input while the projector stands by: true when it may wake it and the projector has accepted. */
+    private boolean wakes(HdmiDeviceInfo info, boolean source, String portInput) {
+        String no = !source ? "not a source device"
+                : HdmiInputs.stateOf(mContext, portInput) == TvInputManager.INPUT_STATE_DISCONNECTED ? "HDMI " + info.getPortId() + " disconnected"
+                : CrashGuard.isSafeMode() ? "safe mode"
+                : !HdmiInputs.projectorCecWake(mContext, info) ? "refused by the projector" : null;
+        Log.i(TAG, "CEC wake from standby: " + (no == null ? "accepted by the projector" : no));
+        return no == null;
     }
 
     // ------------------------------------------------------------------ open on boot

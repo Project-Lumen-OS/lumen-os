@@ -36,7 +36,8 @@ import java.util.Set;
  * <li>traits: dolby_modes, the picture mode list has Dolby Vision Bright and Dark while Dolby Vision plays; original_frame, the motion
  *     compensation offers the original frame; original_timing, its stock sends the timing step with it whatever the unit's feature says;
  *     pan_tilt, the projector stands on a head that turns it; af_tips, the projector draws its own autofocus tips (focus event 336);
- *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays
+ *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays; halt_stop, its stock tells the vendor to stop its
+ *     parts before a power off and a restart, which somebody has read in the services.jar of this model
  * <li>light, picture.iris, iris_f2_modes, lumens_mode.N: {@link StockLight}
  * <li>proven: what of {@link #MOVES} Lumen may move on this model, because somebody has read the calls in its own stock
  * </ul>
@@ -66,7 +67,7 @@ public final class ModelMenu {
             FeatureId.PICTURE_HDR_SCREEN_GAIN, FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE,
             FeatureId.PICTURE_DV_SCREEN_GAIN, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER);
 
-    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr");
+    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr", "halt_stop");
 
     /** Without its data nothing is offered, read or sent. */
     private static final ModelMenu NOTHING = new ModelMenu();
@@ -103,7 +104,7 @@ public final class ModelMenu {
         this.absent = facts.features("absent");
         this.proven = Set.copyOf(facts.features("proven"));
         if (!MOVES.keySet().containsAll(proven)) throw facts.wrong("proven " + proven);
-        this.gamuts = facts.words("picture.gamut", Arrays.asList(PictureSequences.GAMUT_TOKENS));
+        this.gamuts = facts.words("picture.gamut", PictureSequences.GAMUT.all());
         List<String> known = new ArrayList<>();
         for (ThreeDMode m : ThreeDMode.values()) known.add(m.token);
         this.threeD = facts.words("picture.3d", known);
@@ -307,6 +308,12 @@ public final class ModelMenu {
 
     public boolean aiContrastInHdr() { return traits.contains("ai_contrast_in_hdr"); }
 
+    /** Does the stock of {@code bootModel} stop the vendor's parts before a power off and a restart (power.VendorHalt)? False also for a model that the tables do not name. */
+    public static boolean haltStop(String bootModel) {
+        ModelMenu m = known(bootModel);
+        return m != null && m.traits.contains("halt_stop");
+    }
+
     /**
      * The stock has one row of four steps for the dynamic black (off, low, medium, high) and no page: its Off is level 0, and a level
      * turns it on.
@@ -316,9 +323,7 @@ public final class ModelMenu {
     /** Is {@code f} one of this model's rows (Gmpf refuses their calls everywhere else)? */
     public boolean has(FeatureId f) { return extras.contains(f); }
 
-    /** The vendor ids of the picture modes, in the stock order. */
-    public int[] pictureModes() { return modes.wires(FeatureId.PICTURE_MODE); }
-
+    /** The picture modes in the stock order. */
     public List<String> pictureTokens() { return modes.tokens(FeatureId.PICTURE_MODE); }
 
     public boolean offered(int id) { return pictureToken(id) != null; }

@@ -66,7 +66,6 @@ final class KeystoneStepTest {
     @Test void onePixelStepsAreSwitchedOnAndOff() {
         KeystoneStep s = KeystoneStep.of("<feature key=\"user_manu_keystone_step_y\" value=\"3.0\" />\n");
         assertWithMessage("toggle on: pixel steps on both axes").that(s.toggle() && s.pixel() && s.x() == 1.0f && s.y() == 1.0f).isTrue();
-        assertWithMessage("the standard step is kept while pixel steps are on").that(s.stockX() == 6.0f && s.stockY() == 3.0f).isTrue();
         assertWithMessage("toggle off: the standard step again").that(!s.toggle() && !s.pixel() && s.x() == 6.0f && s.y() == 3.0f).isTrue();
     }
 

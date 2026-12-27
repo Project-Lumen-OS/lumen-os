@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.files.model;
 
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -77,13 +77,9 @@ public final class OpenWith {
             one.putIfAbsent(a.id(), a);
             best = Math.max(best, a.priority);
         }
-        List<App> l = new ArrayList<>();
-        for (App a : one.values()) if (a.priority == best) l.add(a);
-        l.sort((x, y) -> {
-            int r = Integer.compare(rank(x, remembered), rank(y, remembered));
-            return r != 0 ? r : x.label.compareToIgnoreCase(y.label);
-        });
-        return l;
+        int top = best;
+        return one.values().stream().filter(a -> a.priority == top)
+                .sorted(Comparator.<App>comparingInt(a -> rank(a, remembered)).thenComparing(a -> a.label, String.CASE_INSENSITIVE_ORDER)).toList();
     }
 
     private static int rank(App a, String remembered) {

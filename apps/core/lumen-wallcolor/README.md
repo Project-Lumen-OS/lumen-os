@@ -26,7 +26,7 @@ its data) is never wired: the build of every projector app refuses it (`banned` 
 | model | HAL calls (codes.tsv) | events | camera (vendor) | pattern |
 |---|---|---|---|---|
 | Z9X G0082 | IGmpf2 53, IGmpf 106, 99, 100 | IGmpf 306 focus listener (the app's) | CameraType 8, icSpring 32e6:9005 640x480, usb 1-3 | type 3 |
-| RS 20 (nine models) | the same by name, IGmpf2 numbered by each firmware (vendors/xgimi/hal-tables/gmpf-hidl-*/hal/codes.tsv) | the same | CameraType 6, on G0067 and G0078 5, 1280x720, usb 1-1 or 1-3 | type 3 |
+| RS 20 (nine models) | the same by name, IGmpf2 numbered by each firmware (vendors/xgimi/hal-tables/gmpf-hidl/codes.tsv) | the same | CameraType 6, on G0067 and G0078 5, 1280x720, usb 1-1 or 1-3 | type 3 |
 | HB G0130 / G0148 | DisplayManager 150, 108, 115, 114 | ProjectorFocusManager 1 (the app's) | CameraType 8, usb 1-2.1 | type 3 |
 | X50, X50 Max, TITAN | DisplayManager 150, 108, 115, 114 | ProjectorFocusManager 1 setFocusCallback, sent before the first start | CameraType 5, 1280x720, usb 1-3 | type 3 |
 | RS30 G0155 | same | same | CameraType 6, 1280x720, usb 1-3 | type 5 (stock falls back to the type 1 picture: white disc) |

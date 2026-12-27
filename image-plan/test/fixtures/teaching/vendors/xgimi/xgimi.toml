@@ -1,0 +1,13 @@
+# What the teaching models of this maker have in common. Nothing here is a fact about a device.
+[device]
+vendor = 'xgimi'
+name = '{name}'
+models = '{code}'
+platform = 'teaching'
+image_fs = 'erofs'
+slots = 'ab-virtual'
+install_flow = 'live-install'
+ota_engine = 'update_engine'
+
+[installer]
+profile = '{codename}'

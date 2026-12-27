@@ -158,6 +158,7 @@ public final class PhotoJob {
                     done = i + 1;
                     set(PhotoView.State.SAVING);
                 }
+                if (f == null) f = PhotoView.after(total, saved);
             }
         } catch (Throwable t) {
             Log.w(TAG, "usb: " + t);

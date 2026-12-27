@@ -2,14 +2,16 @@
 package org.lumen.imageplan.packinputs
 
 import java.nio.file.Path
-import org.lumen.imageplan.PrepackTreeAudit.Edit
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Edit
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
+import org.lumen.imageplan.SHA256
 import org.lumen.imageplan.digest
+import org.lumen.imageplan.imageanswers.AnswerRow as Row
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
 
 /**
- * What a person has looked at about the image of one model. The first four are digests of TreeBindDigest: every node of the base, every path that the image changes with its node before
+ * What a person has looked at about the image of one model. The first four are those of ReviewDigests: every node of the base, every path that the image changes with its node before
  * and after, the owner, mode and label of every node, and the capabilities. [other] is the digest of the paths alone that the system layer changes. [marks] has a short mark for each
  * changed path and its new node. They prove nothing, the digests do. They name the paths that are other ones since the review.
  *
@@ -52,15 +54,14 @@ internal class PackReviews private constructor(private val rows: Map<String, Pac
         const val TABLE = "reviews.tsv"
         val columns = listOf("model", "state", "inventory", "delta", "policy", "capabilities", "other_changes", "marks")
         private val table = PackTable(TABLE, 0..10_000, *columns.toTypedArray(), longest = 1 shl 16)
-        private val sha256 = Regex("[0-9a-f]{64}")
         private val name = Regex("[a-z0-9]+")
         private val state = Regex("${PackReview.CHECKING}|${PackReview.TRIED}")
         private val marks = Regex("([0-9a-f]{${PackReview.MARK}})+")
 
         fun load(module: Path): PackReviews {
             val rows = table.read(module).first.map { row ->
-                row.text("model", name) to PackReview(row.text("inventory", sha256), row.text("delta", sha256), row.text("policy", sha256), row.optional("capabilities", sha256),
-                    row.text("other_changes", sha256), row.optional("marks", marks)?.chunked(PackReview.MARK).orEmpty().toSet(), row.text("state", state) == PackReview.TRIED)
+                row.text("model", name) to PackReview(row.text("inventory", SHA256), row.text("delta", SHA256), row.text("policy", SHA256), row.optional("capabilities", SHA256),
+                    row.text("other_changes", SHA256), row.optional("marks", marks)?.chunked(PackReview.MARK).orEmpty().toSet(), row.text("state", state) == PackReview.TRIED)
             }
             table.sorted(rows.map { it.first })
             return PackReviews(rows.toMap())
@@ -80,6 +81,8 @@ internal class PackDifference(val review: PackReview?, found: PackReview, edits:
     val gone: Int = if (columns.isEmpty()) 0 else review!!.marks.size - review.marks.count(found.marks::contains)
     val same get() = review != null && columns.isEmpty()
 
+    /** For the answers about an image. */
+    val row: List<String> get() = Row.REVIEW.row(if (same) Row.SAME else if (review == null) Row.NONE else Row.OTHER, paths.size, columns.joinToString(",").ifEmpty { Row.NONE }, review?.state ?: Row.NONE)
     /** In one sentence. */
     val text: String get() = when {
         review == null -> "nobody has reviewed this model, ${PackReviews.TABLE} has no row for it"

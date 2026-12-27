@@ -308,6 +308,7 @@ public final class GameWritesTest {
         assertThat(at.get(0)).isAtLeast(1_500L);
         assertThat(at.get(0)).isLessThan(1_800L);
         vendor.deaf.clear();
+        assertThat(w.read(vendor, 1).closed).containsExactly(GameItem.VRR);
         vendor.calls();
         item(w, GameItem.VRR, 1);
         assertWithMessage("an answer in between opens it no more").that(vendor.writes()).isEmpty();
@@ -319,6 +320,22 @@ public final class GameWritesTest {
         vendor.calls();
         item(z9x, GameItem.ASPECT, 2);
         assertWithMessage("a proven one may be tried again").that(vendor.writes()).containsExactly("ar=2");
+    }
+
+    /** Only an answer that disagrees closes an item: a vendor that says nothing for a while has refused nothing. */
+    @Test
+    void aReadBackThatDoesNotComeClosesNothing() {
+        GameWrites w = on(Mt9681GameSteps.steps());
+        w.read(vendor, 1);
+        vendor.silent.add("vrr");
+        w.item(GameItem.VRR, 1, 1, (h, back) -> ends.add(back));
+        lane.run(5_000);
+        assertThat(ends).containsExactly(GameWrites.NONE);
+        assertThat(w.read(vendor, 1).closed).isEmpty();
+        vendor.silent.clear();
+        vendor.calls();
+        item(w, GameItem.VRR, 0);
+        assertThat(vendor.writes()).containsExactly("vrr=0");
     }
 
     @Test

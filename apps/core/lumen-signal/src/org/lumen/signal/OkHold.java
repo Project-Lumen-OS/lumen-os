@@ -29,20 +29,12 @@ public final class OkHold {
     /** What the card does: HIDE = it takes the keys and goes (held BACK), CLOSE = it goes now (the press was taken). */
     public enum Act { NONE, EXPAND, COLLAPSE, SHEET_OK, HIDE, CLOSE }
 
-    /** What happens to one key event. */
-    public static final class Step {
+    /**
+     * What happens to one key event. {@code consume}: the key filter takes it, the app never sees it; {@code due}: uptime ms
+     * at which {@link #timer} must run, -1 = no timer (an armed one is cancelled).
+     */
+    public record Step(boolean consume, Act act, long due) {
         static final Step PASS = new Step(false, Act.NONE, -1), TAKE = new Step(true, Act.NONE, -1);
-        /** true = the key filter takes the event, the app never sees it */
-        public final boolean consume;
-        public final Act act;
-        /** uptime ms at which {@link #timer} must run, -1 = no timer (an armed one is cancelled) */
-        public final long due;
-
-        Step(boolean consume, Act act, long due) {
-            this.consume = consume;
-            this.act = act;
-            this.due = due;
-        }
     }
 
     /**
@@ -50,17 +42,12 @@ public final class OkHold {
      * gear of the quick menu opened over it switched the panel's option instead of opening the menu). One rule for every overlay: nothing is the overlay's while a Lumen panel is in front
      * ({@code appHasKeys}: the quick menu shown, a keystone page or the Remote buttons screen resumed, a window of this
      * app with the focus). Otherwise the full panel takes OK only while its own window has the input focus
-     * ({@code panelHasKeys}) and the small card's hold acts on the keys that go to another app.
+     * ({@code panelHasKeys}) and the small card's hold acts on the keys that go to another app. {@code homeInFront}: the home
+     * screen is the activity in front (its BACK has nothing to go back to).
      */
-    public static Shown shown(PanelMode mode, boolean panelHasKeys, boolean appHasKeys) {
-        return shown(mode, panelHasKeys, appHasKeys, false);
-    }
-
-    /** As above; {@code homeInFront}: the home screen is the activity in front (its BACK has nothing to go back to). */
     public static Shown shown(PanelMode mode, boolean panelHasKeys, boolean appHasKeys, boolean homeInFront) {
         if (appHasKeys || !mode.visible()) return Shown.NONE;
         if (mode == PanelMode.DETAIL) return panelHasKeys ? Shown.SHEET : Shown.NONE;
-        if (!mode.card()) return Shown.NONE;
         return homeInFront ? Shown.HOME_CARD : Shown.CARD;
     }
 
@@ -75,11 +62,6 @@ public final class OkHold {
     private boolean tracking, owned, armed;
     private Key pressed = Key.OTHER;
     private long downAt;
-
-    /** One key event from the filter, OK or not ({@link #key(Key, boolean, int, Shown, long)}). */
-    public synchronized Step key(boolean ok, boolean down, int repeat, Shown shown, long downTime) {
-        return key(ok ? Key.OK : Key.OTHER, down, repeat, shown, downTime);
-    }
 
     /**
      * One key event from the filter. {@code repeat}: the event's repeat count; {@code downTime}: the press's down time

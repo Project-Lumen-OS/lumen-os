@@ -122,7 +122,6 @@ public final class SmbLoopTest {
             else assertWithMessage(what + "1 MiB READs").that(c.maxRead() == 1 << 20).isTrue();
             assertWithMessage(what + "read past the end").that(c.read(h, size + 10, buf, 0, 100)).isEqualTo(-1);
             c.closeFile(h);
-            c.treeDisconnect(tree);
         } catch (IOException e) {
             throw new AssertionError(what + e);
         }

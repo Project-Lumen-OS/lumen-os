@@ -54,8 +54,7 @@ final class Installer {
         int id = pi.createSession(sp);
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (InputStream in = new FileInputStream(apk); OutputStream out = s.openWrite("base.apk", 0, apk.length())) {
-                byte[] buf = new byte[65536];
-                for (int k; (k = in.read(buf)) > 0; ) out.write(buf, 0, k);
+                in.transferTo(out);
                 s.fsync(out);
             }
             s.commit(sender(c, pkg, staged ? OP_STAGE : OP_INSTALL, id));

@@ -1,0 +1,6 @@
+# The signal rows of the Dangbei S9 Ultra Max over those of the platform (vendors/xgimi/platforms/mt9681/signal.tsv, where the columns are).
+-filmmaker	-	stock feature.xml support_filmmaker false (stock/v6.9.26.tsv)
+-imax	-	stock feature.xml support_imax false
+-freesync	-	stock feature.xml support_amd_free_sync_premium false
+-color_space	-	nothing in its stock reads getHdmiColorSpaceInfo (xhplayer 61.00.00.26_db)
+hdmi_format	MDB HDMIRX bridge ports=1:2,2:0,3:1	the stock's tbl_Hdmi_Hardware_Mapping (xgimiconfig tv/tvconfig.db): HDMI 1 = MStar port 2 (eARC), HDMI 2 = port 0, HDMI 3 = port 1

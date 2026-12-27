@@ -4,7 +4,6 @@ package org.lumen.ci.imagerun
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.system.exitProcess
-import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.approval.Button
 
@@ -83,7 +82,7 @@ fun main(args: Array<String>) {
     val checkout = Path.of(args[0])
     val write = args[2] == "true"
     try {
-        val registry = Planner.load(checkout.resolve("image-plan/registry.toml")).registry
+        val registry = Registry.load(checkout.resolve("image-plan"))
         val place = args[1].takeIf { it.isNotEmpty() }?.let(Path::of)?.also { need(Files.isDirectory(it), "the directory with the forms is not there") }
         val before = place?.resolve(STAGE_FORM.substringAfterLast('/'))?.takeIf(Files::exists)?.let { ImageCaller.pin(Files.readString(it)) }
         val commit = args[3].takeIf { it.isNotEmpty() }?.let { if (it == before) it else ImageCaller.proven(checkout, it) } ?: before

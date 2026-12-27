@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.control.Words;
 import org.lumen.jmgo.tv.TvKey;
 import org.lumen.jmgo.tv.TvPicture;
 import org.lumen.menu.FeatureId;
@@ -10,50 +11,51 @@ import org.lumen.menu.ResultKind;
 import org.lumen.projector.picture.PictureModes;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntFunction;
 
 /**
  * The picture rows of a JMGO projector over the TV service of its chip ({@link TvPicture}): what a row is called there, what its options are in the
  * service's numbers, and which rows the stock has in the picture mode of now. The values belong to that mode, so a write asks for it once more. A row
- * that was not read is not shown. One worker thread.
+ * that never had a value is not there; one that had one and gets none now stays without it. One worker thread.
  */
 final class JmgoPicture {
-    /** The options of a choice, for the numbers of the service from 0, those of the gamma from 1. */
-    private static final List<String> LEVELS = Arrays.asList("off", "low", "medium", "high"), GAMMA = Arrays.asList("low", "medium", "high"),
-            SWITCH = Arrays.asList("off", "on");
-    /** The colour space, where the service also counts what this projector has no option for. Soft comes with the automatic one. */
-    private static final Map<Integer, String> GAMUTS = Map.of(0, "auto", 1, "native", 3, "srgb", 6, "p3", 7, "bt709");
+    /** The options of a choice and their numbers in the service, which also counts colour spaces that this projector has no option for. Soft comes with the automatic one. */
+    private static final Words LEVELS = Words.counted("off", "low", "medium", "high"), GAMMA = Words.of("low", 1, "medium", 2, "high", 3), SWITCH = Words.counted("off", "on"),
+            GAMUTS = Words.of("auto", 0, "native", 1, "srgb", 3, "p3", 6, "bt709", 7);
     /** The colours as the menu orders them, each with its hue and its saturation. */
-    private static final List<String> COLORS = Arrays.asList("red", "green", "blue", "cyan", "magenta", "yellow", "skin");
+    private static final Words COLORS = Words.counted("red", "green", "blue", "cyan", "magenta", "yellow", "skin");
     private static final TvKey[] HUES = {TvKey.HUE_RED, TvKey.HUE_GREEN, TvKey.HUE_BLUE, TvKey.HUE_CYAN, TvKey.HUE_MAGENTA, TvKey.HUE_YELLOW, TvKey.HUE_SKIN},
             SATURATIONS = {TvKey.SATURATION_RED, TvKey.SATURATION_GREEN, TvKey.SATURATION_BLUE, TvKey.SATURATION_CYAN, TvKey.SATURATION_MAGENTA,
                     TvKey.SATURATION_YELLOW, TvKey.SATURATION_SKIN};
     /** The stock's bright mode. Lumen shows its name when it finds it, and does not offer it. */
     private static final int PERFORMANCE = 4;
 
-    /** One write for each: the setting of the service. */
-    private static final Map<FeatureId, TvKey> PLAIN = new EnumMap<>(FeatureId.class);
+    /** A row that is one setting of the service: its number and, unless it is a slider, the word of each value. */
+    private record Plain(TvKey key, IntFunction<String> word) {}
+
+    private static final Map<FeatureId, Plain> PLAIN = new EnumMap<>(FeatureId.class);
     static {
-        PLAIN.put(FeatureId.PQ_BRIGHTNESS, TvKey.BRIGHTNESS);
-        PLAIN.put(FeatureId.PQ_CONTRAST, TvKey.CONTRAST);
-        PLAIN.put(FeatureId.PQ_SATURATION, TvKey.SATURATION);
-        PLAIN.put(FeatureId.PQ_SHARPNESS, TvKey.SHARPNESS);
-        PLAIN.put(FeatureId.PICTURE_COLOR_TEMP, TvKey.COLOR_TEMP);
-        PLAIN.put(FeatureId.PICTURE_MEMC, TvKey.MOTION);
-        PLAIN.put(FeatureId.PICTURE_GAMUT, TvKey.GAMUT);
-        PLAIN.put(FeatureId.PICTURE_GAMMA_INDEX, TvKey.GAMMA);
-        PLAIN.put(FeatureId.PICTURE_LOCAL_CONTRAST, TvKey.LOCAL_CONTRAST);
-        PLAIN.put(FeatureId.PICTURE_DYNAMIC_CONTRAST, TvKey.DYNAMIC_CONTRAST);
-        PLAIN.put(FeatureId.PICTURE_AI_CONTRAST, TvKey.AI_CONTRAST);
-        PLAIN.put(FeatureId.PICTURE_SUPER_RES, TvKey.SUPER_RES);
-        PLAIN.put(FeatureId.PICTURE_NOISE, TvKey.NOISE);
-        PLAIN.put(FeatureId.PICTURE_HDR_AUTO, TvKey.HDR);
+        PLAIN.put(FeatureId.PQ_BRIGHTNESS, new Plain(TvKey.BRIGHTNESS, Integer::toString));
+        PLAIN.put(FeatureId.PQ_CONTRAST, new Plain(TvKey.CONTRAST, Integer::toString));
+        PLAIN.put(FeatureId.PQ_SATURATION, new Plain(TvKey.SATURATION, Integer::toString));
+        PLAIN.put(FeatureId.PQ_SHARPNESS, new Plain(TvKey.SHARPNESS, Integer::toString));
+        PLAIN.put(FeatureId.PICTURE_COLOR_TEMP, new Plain(TvKey.COLOR_TEMP, wire -> wire == 0 ? "custom" : PictureModes.model().token(FeatureId.PICTURE_COLOR_TEMP, wire)));
+        PLAIN.put(FeatureId.PICTURE_MEMC, new Plain(TvKey.MOTION, LEVELS::word));
+        PLAIN.put(FeatureId.PICTURE_GAMUT, new Plain(TvKey.GAMUT, GAMUTS::word));
+        PLAIN.put(FeatureId.PICTURE_GAMMA_INDEX, new Plain(TvKey.GAMMA, GAMMA::word));
+        PLAIN.put(FeatureId.PICTURE_LOCAL_CONTRAST, new Plain(TvKey.LOCAL_CONTRAST, LEVELS::word));
+        PLAIN.put(FeatureId.PICTURE_DYNAMIC_CONTRAST, new Plain(TvKey.DYNAMIC_CONTRAST, LEVELS::word));
+        PLAIN.put(FeatureId.PICTURE_AI_CONTRAST, new Plain(TvKey.AI_CONTRAST, LEVELS::word));
+        // the stock calls every number but 2 off
+        PLAIN.put(FeatureId.PICTURE_SUPER_RES, new Plain(TvKey.SUPER_RES, wire -> wire == 2 ? "on" : "off"));
+        PLAIN.put(FeatureId.PICTURE_NOISE, new Plain(TvKey.NOISE, LEVELS::word));
+        PLAIN.put(FeatureId.PICTURE_HDR_AUTO, new Plain(TvKey.HDR, SWITCH::word));
     }
 
     static final Set<FeatureId> ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_SETTINGS, FeatureId.PICTURE_PQ,
@@ -72,6 +74,10 @@ final class JmgoPicture {
     private final TvPicture tv;
     /** The colour that the two sliders of the colour page are for: the choice of the page, no setting of the projector. */
     private int color;
+    /** The picture mode of the last read that got one: it says which rows are there while the service does not answer. */
+    private Integer last;
+    /** The rows that have had a value since the start of the app. */
+    private final Set<FeatureId> answered = EnumSet.noneOf(FeatureId.class);
 
     JmgoPicture(TvPicture tv) { this.tv = tv; }
 
@@ -85,33 +91,39 @@ final class JmgoPicture {
     /** The rows as they are now. */
     MenuState read() {
         MenuState.Builder b = MenuState.builder();
-        Integer mode = tv.read(TvKey.PICTURE_MODE);
-        if (mode == null) {
+        Integer now = tv.read(TvKey.PICTURE_MODE);
+        boolean gone = now == null;                                    // then nothing more is asked
+        if (!gone) last = now;
+        if (last == null) {
             for (FeatureId f : ROWS) b.hide(f);
             return b.build();
         }
+        int mode = last;
         for (FeatureId f : ROWS) b.hideIf(f, !open(f, mode));
-        b.put(FeatureId.PICTURE_MODE, modeToken(mode)).options(FeatureId.PICTURE_MODE, modes(TvPicture.dolby(mode)));
-        for (Map.Entry<FeatureId, TvKey> e : PLAIN.entrySet()) {
-            FeatureId f = e.getKey();
-            if (open(f, mode)) value(b, f, tv.read(e.getValue()));
+        b.put(FeatureId.PICTURE_MODE, gone ? null : modeToken(mode)).options(FeatureId.PICTURE_MODE, modes(TvPicture.dolby(mode)));
+        PLAIN.forEach((f, row) -> {
+            if (open(f, mode)) value(b, f, gone ? null : tv.read(row.key));
             else b.hide(f);
-        }
+        });
         if (open(FeatureId.PICTURE_CC, mode)) {
-            b.put(FeatureId.PICTURE_CC_COLOR, COLORS.get(color));
-            value(b, FeatureId.PICTURE_CC_HUE, tv.read(HUES[color]));
-            value(b, FeatureId.PICTURE_CC_SATURATION, tv.read(SATURATIONS[color]));
+            b.put(FeatureId.PICTURE_CC_COLOR, COLORS.word(color));
+            value(b, FeatureId.PICTURE_CC_HUE, gone ? null : tv.read(HUES[color]));
+            value(b, FeatureId.PICTURE_CC_SATURATION, gone ? null : tv.read(SATURATIONS[color]));
         }
         if (open(FeatureId.PICTURE_DV_SCREEN, mode)) {
-            value(b, FeatureId.PICTURE_DV_SCREEN_SIZE, tv.read(TvKey.DOLBY_SIZE));
-            value(b, FeatureId.PICTURE_DV_SCREEN_GAIN, tv.read(TvKey.DOLBY_GAIN));
+            value(b, FeatureId.PICTURE_DV_SCREEN_SIZE, gone ? null : tv.read(TvKey.DOLBY_SIZE));
+            value(b, FeatureId.PICTURE_DV_SCREEN_GAIN, gone ? null : tv.read(TvKey.DOLBY_GAIN));
         }
         return b.build();
     }
 
-    private static void value(MenuState.Builder b, FeatureId f, Integer wire) {
-        if (wire == null) b.hide(f);
-        else b.put(f, token(f, wire));
+    private void value(MenuState.Builder b, FeatureId f, Integer wire) {
+        if (wire == null) {
+            b.hideIf(f, !answered.contains(f));
+            return;
+        }
+        answered.add(f);
+        b.put(f, token(f, wire));
     }
 
     /** The name of the mode for the menu, also of one that it does not offer. */
@@ -133,21 +145,10 @@ final class JmgoPicture {
 
     /** The option for a number of the service. One that no option has is said as it is: something else, or for a slider the number. */
     private static String token(FeatureId f, int wire) {
-        String token;
-        switch (f) {
-            case PICTURE_COLOR_TEMP: token = wire == 0 ? "custom" : PictureModes.model().token(f, wire); break;
-            case PICTURE_MEMC: case PICTURE_LOCAL_CONTRAST: case PICTURE_DYNAMIC_CONTRAST: case PICTURE_AI_CONTRAST: case PICTURE_NOISE: token = at(LEVELS, wire); break;
-            // the stock calls every number but 2 off
-            case PICTURE_SUPER_RES: token = wire == 2 ? "on" : "off"; break;
-            case PICTURE_GAMMA_INDEX: token = at(GAMMA, wire - 1); break;
-            case PICTURE_HDR_AUTO: token = at(SWITCH, wire); break;
-            case PICTURE_GAMUT: token = GAMUTS.get(wire); break;
-            default: return Integer.toString(wire);
-        }
-        return token == null ? PictureNow.OTHER : token;
+        Plain row = PLAIN.get(f);
+        String word = row == null ? Integer.toString(wire) : row.word.apply(wire);
+        return word == null ? PictureNow.OTHER : word;
     }
-
-    private static String at(List<String> options, int i) { return i >= 0 && i < options.size() ? options.get(i) : null; }
 
     /** The number of the service for an option of {@code f} or a number of its slider. IllegalArgumentException for a word that it does not have. */
     private static int wire(FeatureId f, TvKey key, String value) {
@@ -163,8 +164,9 @@ final class JmgoPicture {
         if (mode == null) return ResultKind.FAILED;
         if (!open(f, mode)) return ResultKind.REFUSED;
         if (f == FeatureId.PICTURE_CC_COLOR) {
-            if (!COLORS.contains(value)) return ResultKind.FAILED;
-            color = COLORS.indexOf(value);
+            Integer chosen = COLORS.number(value);
+            if (chosen == null) return ResultKind.FAILED;
+            color = chosen;
             return ResultKind.DONE;
         }
         if (f == FeatureId.PICTURE_MODE) {
@@ -172,8 +174,8 @@ final class JmgoPicture {
             if (to == null) return ResultKind.FAILED;
             return TvPicture.dolby(to) != TvPicture.dolby(mode) ? ResultKind.REFUSED : done(tv.mode(to));
         }
-        TvKey plain = PLAIN.get(f);
-        if (plain != null) return done(tv.set(plain, wire(f, plain, value)));
+        Plain row = PLAIN.get(f);
+        if (row != null) return done(tv.set(row.key, wire(f, row.key, value)));
         switch (f) {
             case PICTURE_CC_HUE: return done(tv.set(HUES[color], wire(f, HUES[color], value)));
             case PICTURE_CC_SATURATION: return done(tv.set(SATURATIONS[color], wire(f, SATURATIONS[color], value)));

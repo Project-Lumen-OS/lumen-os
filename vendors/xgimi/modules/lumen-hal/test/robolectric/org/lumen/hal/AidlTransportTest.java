@@ -126,7 +126,7 @@ public final class AidlTransportTest {
         private final Call absent;
 
         Hal(Call absent) {
-            super("HalTest", 1, GmpfHash.X50_RULE, Call.VERSION, Call.HASH);
+            super("HalTest", 1, GmpfModel.ruleOf("G0111"), Call.VERSION, Call.HASH);
             this.absent = absent;
         }
 
@@ -152,7 +152,7 @@ public final class AidlTransportTest {
         ASKED.clear();
         hash = GmpfHash.X50;
         broken = absent = false;
-        for (String said : new String[] {"last", "at", "skipped"}) ReflectionHelpers.<Map<?, ?>>getField(ReflectionHelpers.getStaticField(AidlTransport.class, "LOG"), said).clear();
+        ReflectionHelpers.<Map<?, ?>>getField(ReflectionHelpers.getStaticField(AidlTransport.class, "LOG"), "lines").clear();
     }
 
     private static <T> T worker(Callable<T> what) throws Exception {
@@ -234,7 +234,7 @@ public final class AidlTransportTest {
         assertThrows(RemoteException.class, () -> worker(() -> hal.get(Call.GET)));
         aProjector();
         hash = GmpfHash.X50_V1254;
-        ShadowSystemProperties.override(HashRule.FIRMWARE_PROP, GmpfHash.X50_V1254_FIRMWARE);
+        ShadowSystemProperties.override(HashRule.FIRMWARE_PROP, "v1.2.54");
         worker(() -> hal.get(Call.GET));
         assertThat(asked()).contains("test.ITv 7");
     }

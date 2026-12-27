@@ -13,7 +13,7 @@ It has no launcher entry.
   unchanged; holding BACK hides the small card anywhere, and over the home screen any BACK does (lumen-signal `OkHold` /
   `CardHold`, the same rules and the same hint line as the signal card).
 - The signal panel and the card never show together: opening one closes the other, so the vendor thread sees at most
-  one overlay's reads (SensorBudget: 2 calls a second, none while hidden).
+  one overlay's reads (SignalBudget of lumen-signal: 2 calls a second, none while hidden).
 - Rows only where the model reads them (`devices/<c>/sensors.tsv`, in the app as `assets/lumen_sensors/items.tsv`):
 
 | row | Z9X | HB | MT9681 projectors | Play 6 | JMGO N5S Ultra Max |
@@ -45,7 +45,7 @@ again. Opened from the same group (`FeatureId.SETTINGS_DIAGNOSTICS`, the device 
 |---|---|
 | `SensorItem`, `SensorItems` | the values and the model's table |
 | `SensorReader` | the per-model part: the app's adapter over its own HAL client |
-| `SensorBudget` | at most 2 vendor calls a second, card items only on the small card, the distance once a minute |
+| `SensorItem.every` | card items only on the small card, the distance once a minute; the calls are counted by `SignalBudget` of lumen-signal |
 | `SystemStats` | processor temperature, load, memory from kernel files |
 | `SensorSheet` | what to draw, rows without a value are not there |
 | `SensorPanel`, `SensorWindow`, `SensorReceiver` | controller, overlay window, the intent |

@@ -10,11 +10,11 @@ import org.lumen.projector.parts.darkscene.DarkSceneGmpf;
 import org.lumen.projector.parts.lensmemory.LensMemoryGmpf;
 import org.lumen.projector.parts.pantilt.PanTiltGmpf;
 import org.lumen.projector.parts.rotation.RotationGmpf;
+import org.lumen.projector.picture.PictureHal;
 import org.lumen.xgimi.serial.SerialFlag;
 import org.lumen.projector.parts.serial.SerialGmpf;
 import org.lumen.projector.parts.uniformity.UniformityGmpf;
 import org.lumen.projector.parts.zoom.ZoomGmpf;
-import org.lumen.projector.picture.PictureItem;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -167,7 +167,10 @@ final class VendorDoors {
 
     private static boolean on(int[] v) { return v[0] == 1; }
 
-    private static int[] stockModes() { return ModelMenu.of(Unit.model()).pictureModes(); }
+    private static int[] stockModes() {
+        ModelMenu m = ModelMenu.of(Unit.model());
+        return m.pictureTokens().stream().mapToInt(m::pictureId).toArray();
+    }
 
     static final int[] LEVELS = {5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100}, PERCENT = to(0, 100), PORTS = to(1, 3),
             HDR_SIZES = {80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 250, 300},
@@ -272,7 +275,7 @@ final class VendorDoors {
         door("GetCustomImageModeMapping", "100", null, (a, v) -> a.vendor.picture.customBase(100));
         String[] items = {"Brightness", "Contrast", "Saturation", "Sharpness"};
         for (int i = 0; i < items.length; i++) {
-            PictureItem item = PictureItem.values()[i];
+            PictureHal.Item item = PictureHal.Item.values()[i];
             door("get" + items[i], "0", null, (a, v) -> a.vendor.picture.pictureGet(item));
             door("set" + items[i], "0,#", null, (a, v) -> a.vendor.picture.pictureSet(item, v[0]), PERCENT);
         }
@@ -423,6 +426,7 @@ final class VendorDoors {
         door("getWakeUpSource", "", null, (a, v) -> a.vendor.hdmi.wakeUpSource());
         door("goToSleep", "0,0", null, (a, v) -> { a.vendor.power.vendorSleep(); return 0; });
         door("goToSleep", "4,2", null, (a, v) -> { a.vendor.power.lightSleep(); return 0; });
+        sets("goToSleep", "#,#", "halt_stop", closed(or(0, 0), or(0, 1), or(1, 0), or(1, 1)), (a, v) -> { a.vendor.power.haltStep(v[0] == 1, v[1] == 1); return 0; });
         door("wakeUp", "2", null, (a, v) -> { a.vendor.power.lightWake(); return 0; });
         door("getPJlinkEnable", "", null, (a, v) -> a.vendor.power.pjlinkOn());
         door("getConsoleEnable", "", null, (a, v) -> a.vendor.power.consoleOn());

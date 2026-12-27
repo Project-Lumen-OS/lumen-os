@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.ota
 
+import com.google.gson.JsonObject
 import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.Path
@@ -10,12 +11,16 @@ import java.util.Base64
 import java.util.zip.CRC32
 import org.lumen.imageplan.StoredEntry
 import org.lumen.imageplan.StoredZip
+import org.lumen.imageplan.jsonObject
 import org.lumen.imageplan.largeio.LargeFile
+import org.lumen.imageplan.number
 import org.lumen.imageplan.packsign.SignCertificate
 import org.lumen.imageplan.packsign.SignFile
 import org.lumen.imageplan.packsign.SignRefused
 import org.lumen.imageplan.packsign.SignZip
-import org.lumen.models.Json
+import org.lumen.imageplan.pretty
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.text
 import org.lumen.models.ReleaseVersion
 import org.lumen.release.Certificate
 import org.lumen.release.Refused
@@ -57,20 +62,20 @@ class UpdatePackage(private val rules: UpdateRules, private val folder: Path, pr
         val said = programs.digests(unsigned, SIGNATURE)
         need(made.payload.contentEquals(said.payload) && made.metadata.contentEquals(said.metadata)) { "delta_generator wants a signature over other digests than those of the payload" }
         for ((name, digest) in digests(made)) Files.write(folder.resolve("$name.hash"), digest)
-        Files.writeString(state, Json.table("version" to new.name, "build_id" to new.build, "timestamp" to time, "new_sha256" to new.content.sha256, "from" to old?.let { said(Build(it)) }).pretty(2) + "\n")
+        Files.writeString(state, jsonObject("version" to new.name, "build_id" to new.build, "timestamp" to time, "new_sha256" to new.content.sha256, "from" to old?.let { said(Build(it)) }).pretty(2) + "\n")
         say("ok   the payload of ${name(old?.version)} makes ${new.content.sha256}, ${new.content.size} bytes")
     }
 
     private fun digests(all: Digests) = mapOf("payload" to all.payload, "metadata" to all.metadata)
     private fun name(from: ReleaseVersion?) = rules.packageName(from)
-    private fun said(build: Build) = Json.table("version" to "${build.version}", "version_code" to build.code, "build_id" to build.id, "sha256" to build.sha256)
+    private fun said(build: Build) = mapOf("version" to "${build.version}", "version_code" to build.code, "build_id" to build.id, "sha256" to build.sha256)
 
     /** What [prepare] has written about the package, for the step behind the signature. */
     private inner class State {
-        private val said = (if (Files.isRegularFile(state)) Json.parse(Files.readAllBytes(state)) as Json.Table else throw Refused("$folder has no package that waits for a signature")).also { need(it.text("version") == facts.name) { "$folder has the package of ${it.text("version")}" } }
+        private val said = (if (Files.isRegularFile(state)) readJsonObject(Files.readAllBytes(state)) else throw Refused("$folder has no package that waits for a signature")).also { need(it.text("version") == facts.name) { "$folder has the package of ${it.text("version")}" } }
         val time = said.number("timestamp")
         val new = said.text("new_sha256")
-        val from = (said["from"] as? Json.Table)?.let { Build(ReleaseVersion.read(it.text("version")) ?: throw Refused("$state is damaged"), it.number("version_code").toInt(), it.text("build_id"), it.text("sha256")) }
+        val from = (said["from"] as? JsonObject)?.let { Build(ReleaseVersion.read(it.text("version")) ?: throw Refused("$state is damaged"), it.number("version_code").toInt(), it.text("build_id"), it.text("sha256")) }
     }
 
     /** The digests of the payload in [file], after everything about it was held to the rules of the model. */
@@ -184,11 +189,11 @@ class FinishedPackage(val file: Path, val from: Build?) {
     }
 
     /** The row of the package in the file of a channel. Its files lie in the release [tag]. */
-    fun row(tag: String): Json.Table {
+    fun row(tag: String): JsonObject {
         val beside = metadataFile(file)
-        val start = if (from == null) Json.table("type" to "full") else Json.table("type" to "delta", "from_build_id" to from.id, "from_version" to "${from.version}", "from_version_code" to from.code, "from_sha256" to from.sha256)
-        return Json.Table(start.of + Json.table("url" to publicAddress(tag, "${file.fileName}"), "size" to Files.size(file), "sha256" to sha256(file).hex(), "payload_offset" to slice.start, "payload_size" to slice.size,
-            "metadata_url" to publicAddress(tag, "${beside.fileName}"), "metadata_size" to metadata.size, "metadata_sha256" to sha256(metadata).hex(), "payload_properties" to properties).of)
+        val start = if (from == null) mapOf("type" to "full") else mapOf("type" to "delta", "from_build_id" to from.id, "from_version" to "${from.version}", "from_version_code" to from.code, "from_sha256" to from.sha256)
+        return jsonObject(start + mapOf("url" to publicAddress(tag, "${file.fileName}"), "size" to Files.size(file), "sha256" to sha256(file).hex(), "payload_offset" to slice.start, "payload_size" to slice.size,
+            "metadata_url" to publicAddress(tag, "${beside.fileName}"), "metadata_size" to metadata.size, "metadata_sha256" to sha256(metadata).hex(), "payload_properties" to properties))
     }
 
     /** Which of [keys] has signed the payload and its metadata, null if none has. */

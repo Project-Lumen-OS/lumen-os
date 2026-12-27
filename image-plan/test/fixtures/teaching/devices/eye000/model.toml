@@ -1,0 +1,20 @@
+extends = 'vendors/xgimi/lines/eye'
+[facts]
+code = 'EYE000'
+name = 'Teaching EYE000'
+id = 'eye000'
+slug = 'eye000'
+
+[device]
+vendor_firmware = 'v1.0.1 v1.0.2 v1.0.3'
+
+[image]
+projector = 'mt9681-x50'
+
+[release]
+decision = 'OPEN'
+install = [
+    'EYE000 v1.0.1 live',
+    'EYE000 v1.0.2 dry',
+    'EYE000 v1.0.3 live',
+]

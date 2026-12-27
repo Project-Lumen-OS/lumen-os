@@ -6,154 +6,99 @@ import com.google.common.truth.Truth.assertWithMessage
 import java.io.File
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.generate.Refused
 import org.lumen.generate.Tree
+import org.lumen.imageplan.appsource.HalClasses
+import org.lumen.models.Models
+import org.lumen.models.Table
 
-/** A small projector whose table has four calls, and a second firmware that numbers three of them in another way, does not know the last one and has one of its own. */
+/** A made-up vendor with two adapters. That on HIDL has three firmwares, and each of them counts the calls in its own way. */
 class HalCodesTest {
     @TempDir lateinit var root: File
 
-    private val spec = "vendors/v/tables/other/hal/codes.from"
     private val sound = mapOf(
-        TABLE to """
-            java App vendors/v/hal/src/org/one/HalCodes.java
-            stock IGmpf stock/first.tsv BpHwGmpf
-            stock IGmpf2 stock/first.tsv BpHwGmpf2
-            IGmpf GMPF_GET_A 1 getA W= get App why
-            IGmpf GMPF_SET_A 2 setA W=writeInt32 set App why 0..3
-            IGmpf2 GMPF2_GET_B 7 getB W= get App why
-            IBase BASE_PING 0x0f ping W= meta App why
-            IGmpf GMPF_SET_C 3 setC W=writeInt32 set App why""",
-        "stock/first.tsv" to """
-            BpHwGmpf 1 _hidl_getA()
-            BpHwGmpf 2 _hidl_setA(int)
-            BpHwGmpf 3 _hidl_setC(int)
-            BpHwGmpf2 7 _hidl_getB()""",
-        "stock/second.tsv" to """
-            BpHwGmpf 4 _hidl_getA()
-            BpHwGmpf 5 _hidl_setA(int)
-            BpHwGmpf 6 _hidl_own(bool)
-            BpHwGmpf2 8 _hidl_getB()""",
-        spec to """
-            calls $TABLE
-            stock IGmpf stock/second.tsv BpHwGmpf
-            stock IGmpf2 stock/second.tsv BpHwGmpf2
-            java App@other vendors/v/tables/other/src/org/one/HalCodes.java
-            own IGmpf GMPF_OWN own W=writeBool set OWN seen 0|1
-            map vendors/v/OpCodes.java vendors/v/tables/other/src/org/one/OpCodes.java
-            menu vendors/v/tables/other/other.menu.json devices/_menu/base.menu.json""",
-        "vendors/xgimi/hal-tables/gmpf-hidl/needs.tsv" to """
-            row.c IGmpf getA|setC seen
-            row.a IGmpf getA seen
-            row.none IGmpf setC seen""")
-    private val opCodes = """
-        // SPDX
-        class OpCodes {
-            Object A = new Object()
-                    .put(GET_A, HalCodes.GMPF_GET_A)
-                    .put(SET_A, HalCodes.GMPF_SET_A)
-                    .put(SET_C, HalCodes.GMPF_SET_C);
-            Object B = new Object()
-                    .put(GET_B, HalCodes.GMPF2_GET_B);
-        }
-    """.trimIndent() + "\n"
+        "vendors/v/hal-tables/h/codes.tsv" to """
+            service method signature first second third
+            ILamp get - 1 1 1
+            ILamp set int 2 2 2
+            ILens go int 7 8 9
+            ILens rest - - - 7
+            ILens memory - - 5 -""",
+        "vendors/v/hal-tables/h/firmwares.tsv" to """
+            firmware interface answer read
+            one-v1.0 first 1111 x
+            two-v2.0 second 2222 x
+            two-v2.0.1 third 3333 x""",
+        "vendors/v/hal/lamp/calls.tsv" to """
+            service name method signature answer values firmwares why
+            ILamp LAMP_GET get - readInt32 none - x
+            ILamp LAMP_SET set int readBool 0..3 - x
+            ILens LENS_GO go int - client - x
+            ILens LENS_MEMORY memory - - none second x
+            IBase BASE_CHAIN getHashChain - - client - x""",
+        "vendors/v/hal-tables/a/codes.tsv" to "service method signature only\nTvManager longName int(int) 12",
+        "vendors/v/hal-tables/a/firmwares.tsv" to "firmware interface answer read\nthree-v3.0 only 4444 x",
+        "vendors/v/hal/tv/calls.tsv" to """
+            service name code method values firmware ban why
+            - GET_VERSION 0x00FFFFFF getInterfaceVersion client - - x
+            TvManager LONG_NAME 12 longName 1|2 NEW - x""")
 
-    private fun made(vararg change: Pair<String, (String) -> String>): Map<String, String?> {
-        fun put(name: String, text: String) = File(root, name).also { it.parentFile.mkdirs() }.writeText(text)
+    private fun model(id: String, family: String, table: String, firmwares: String) = File(root, "devices/$id/model.toml").run { parentFile.mkdirs(); writeText("[device]\nmodels = '${id.uppercase()}'\nvendor = 'v'\nhal_family = '$family'\nhal_tables = 'vendors/v/hal-tables/$table'\nhal_firmwares = '$firmwares'\n") }
+
+    /** The files of the checkout with some texts [change]d. A blank stands for a tab. */
+    private fun tree(vararg change: Pair<String, (String) -> String>): Tree {
         val changes = change.toMap()
-        for ((name, rows) in sound) put(name, rows.trimIndent().lines().joinToString("") { (changes[name]?.invoke(it) ?: it).replace(' ', '\t').replace('|', ' ') + "\n" }.replace("0 1", "0|1"))
-        put("vendors/v/OpCodes.java", opCodes)
-        put("devices/_menu/base.menu.json", "{\"features\": {\"row.a\": {}, \"row.c\": {}}, \"off\": {\"row.none\": \"no such thing\"}}")
-        return HalCodes.make(Tree(root))
+        for ((name, rows) in sound) File(root, name).run { parentFile.mkdirs(); writeText(rows.trimIndent().lines().joinToString("") { (changes[name]?.invoke(it) ?: it).replace(' ', '\t') + "\n" }) }
+        File(root, "vendors/v/hal/tv/src/org/two").mkdirs()
+        File(root, "vendors/v/hal/tv/src/org/two/GmpfIface.java").writeText("enum GmpfIface {\n    TV(\"vendor.hal.ITvManager\");\n}\n")
+        model("m2", "lamp", "h", "two-v2.0 two-v2.0.1")
+        model("m1", "lamp", "h", "one-v1.0")
+        model("m3", "tv", "a", "three-v3.0")
+        return Tree(root)
     }
 
-    private fun row(text: String?, method: String) = text!!.lines().single { "\t$method\t" in it }
+    /** The class HalCodes in the package of the model [id]. */
+    private fun packaged(tree: Tree, id: String): List<String> = HalClasses.hidl(Table.read(LIST, tree.text(LIST)), Models(listOf("m1", "m2"), tree::find)[id].hal!!).lines()
 
-    @Test fun `each app gets a class with its calls`() {
-        val lines = made().getValue("vendors/v/hal/src/org/one/HalCodes.java")!!.lines()
-        assertThat(lines).containsAtLeast("package org.one;", "final class HalCodes {", "    // IGmpf",
-            "    static final HidlCode GMPF_GET_A = new HidlCode(1, \"getA\", null);", "    static final HidlCode GMPF_SET_A = new HidlCode(2, \"setA\", \"0..3\");",
-            "    // android.hidl.base@1.0::IBase", "    static final HidlCode BASE_PING = new HidlCode(0x0f, \"ping\", null);", "}").inOrder()
+    @Test fun `the class beside an adapter has the numbers of the first firmware`() {
+        val lines = HalCodes.make(tree()).getValue("vendors/v/hal/lamp/src/org/lumen/projector/hal/HalCodes.java")!!.lines()
+        assertThat(lines).containsAtLeast("package org.lumen.projector.hal;", "final class HalCodes {", "    static final String LIBRARY = \"1111\";", "    static final String[] OTHER_LIBRARIES = {", "            \"2222\",", "            \"3333\"", "    // ILamp", "    static final HidlCode LAMP_GET = new HidlCode(1, \"get\", \"-\");",
+            "    static final HidlCode LAMP_SET = new HidlCode(2, \"set\", \"0..3\");", "    // ILens", "    static final HidlCode LENS_GO = new HidlCode(7, \"go\", null);", "    static final HidlCode LENS_MEMORY = null;",
+            "    // IBase", "    static final HidlCode BASE_CHAIN = new HidlCode(0x0f485348, \"getHashChain\", null);", "}").inOrder()
     }
 
-    @Test fun `a call of AIDL is a number, and a class can be for everybody`() {
-        File(root, "devices/x/hal").mkdirs()
-        File(root, "devices/x/hal/codes.tsv").writeText("java\tApp\tapp/src/org/two/Codes.java\tpublic\nTvManager\tTV_LONG_NAME\t12\tlongName\tint\tget\tApp,Other\twhy\n-\tMETA\t0xff\tmeta\t-\tmeta\tApp\twhy\nTvManager\tTV_NO\t3\tno\t-\tget\tOther\twhy\n")
-        val lines = HalCodes.make(Tree(root)).getValue("app/src/org/two/Codes.java")!!.lines()
-        assertThat(lines).containsAtLeast("public final class Codes {", "    public static final int TV_LONG_NAME = 12; // longName  int", "    // AIDL meta calls (every interface)", "    public static final int META = 0xff;       // meta").inOrder()
-        assertThat(lines.none { "TV_NO" in it }).isTrue()
+    @Test fun `the package of a model has the numbers of its own firmwares`() {
+        val lines = packaged(tree(), "m2")
+        // ILamp has the same numbers on both, so its calls need no second constant.
+        assertThat(lines).containsAtLeast("    static final HidlCode LENS_GO = new HidlCode(8, \"go\", null);", "    static final HidlCode LENS_MEMORY = new HidlCode(5, \"memory\", \"-\");", "    // ILens on v2.0.1", "    static final HidlCode LENS_GO_V201 = new HidlCode(9, \"go\", null);", "}").inOrder()
+        assertThat(lines.count { "_V201" in it }).isEqualTo(1)
+        // Such an app asks the vendor which of them it has.
+        assertThat(lines.none { "LIBRARY" in it }).isTrue()
     }
 
-    @Test fun `the call of an older firmware takes the values of the one that it stands for`() {
-        val old = "IGmpf GMPF_SET_A_V7 9 setA W=writeInt32 set App why"
-        val lines = made(TABLE to { if (it.startsWith("stock IGmpf2")) "$it\nvariant V7 stock/old.tsv BpHwGmpf\n$old" else it }, spec to { if (it.startsWith("calls")) "calls devices/none/hal/codes.tsv" else it }, only = "devices/x/hal/codes.tsv").getValue("vendors/v/hal/src/org/one/HalCodes.java")!!.lines()
-        assertThat(lines).contains("    static final HidlCode GMPF_SET_A_V7 = new HidlCode(9, \"setA\", \"0..3\");")
+    @Test fun `the enum of an adapter on AIDL is its list`() {
+        val lines = HalCodes.make(tree()).getValue("vendors/v/hal/tv/src/org/two/GmpfCall.java")!!.lines()
+        assertThat(lines).containsAtLeast("package org.two;", "public enum GmpfCall implements AidlTransport.Method {", "    GET_VERSION(null, 0x00FFFFFF, \"getInterfaceVersion\", null, null),",
+            "    LONG_NAME(GmpfIface.TV, 12, \"longName\", \"1|2\", GmpfFirmware.NEW);", "    GmpfCall(GmpfIface iface, int code, String method, String args, GmpfFirmware firmware) {", "}").inOrder()
     }
 
-    /** Without the second firmware, which cannot follow a table with a call of an older one. */
-    private fun made(vararg change: Pair<String, (String) -> String>, only: String): Map<String, String?> {
-        runCatching { made(*change) }
-        File(root, spec).delete()
-        check(File(root, only).isFile)
-        return HalCodes.make(Tree(root))
-    }
-
-    @Test fun `another firmware gets the same calls with its own numbers`() {
-        val table = made().getValue("vendors/v/tables/other/hal/codes.tsv")
-        assertThat(row(table, "getA")).isEqualTo("IGmpf\tGMPF_GET_A\t4\tgetA\tW=\tget\tApp@other\tstock stock/second.tsv by name ($TABLE 1)")
-        assertThat(row(table, "setA")).endsWith("\t0..3")
-        assertThat(row(table, "getB")).startsWith("IGmpf2\tGMPF2_GET_B\t8\t")
-        assertThat(row(table, "ping")).startsWith("IBase\tBASE_PING\t0x0f\t")
-        assertThat(row(table, "own")).isEqualTo("IGmpf\tGMPF_OWN\t6\town\tW=writeBool\tset\tApp@other\tstock stock/second.tsv by name; seen\t0|1")
-        val struct = made(spec to { it.replace("seen 0|1", "seen client") })
-        assertWithMessage("a struct has no list").that(row(struct.getValue("vendors/v/tables/other/hal/codes.tsv"), "own")).endsWith("\tstock stock/second.tsv by name; seen")
-        assertThat(row(table, "setC")).isEqualTo("# absent\tIGmpf\tGMPF_SET_C\tsetC\t($TABLE 3)")
-        assertThat(made().getValue("vendors/v/tables/other/src/org/one/HalCodes.java")).contains("GMPF_GET_A = new HidlCode(4, ")
-    }
-
-    @Test fun `the map loses the call that is not there and gets the own one`() {
-        assertThat(made().getValue("vendors/v/tables/other/src/org/one/OpCodes.java")!!.lines().drop(2).joinToString("\n")).isEqualTo("""
-            class OpCodes {
-                Object A = new Object()
-                        .put(GET_A, HalCodes.GMPF_GET_A)
-                        .put(SET_A, HalCodes.GMPF_SET_A)
-                        .put(OWN, HalCodes.GMPF_OWN);
-                Object B = new Object()
-                        .put(GET_B, HalCodes.GMPF2_GET_B);
-            }
-        """.trimIndent() + "\n")
-    }
-
-    @Test fun `a row of the menu that needs a missing call is off`() {
-        val layer = made().getValue("vendors/v/tables/other/other.menu.json")!!
-        assertThat(layer).contains("  \"include\": \"devices/_menu/base.menu.json\",\n")
-        assertThat(layer).contains("  \"off\": {\n    \"row.c\": \"the stock HAL has no IGmpf setC ($spec; seen)\"\n  }\n}\n")
-    }
-
-    @Test fun `what a program cannot decide is refused`() {
+    @Test fun `what a program cannot decide is refused with what to write`() {
         fun change(old: String, new: String): (String) -> String = { it.replace(old, new) }
         val refused = listOf(
-            Triple(TABLE, change("GMPF_GET_A 1 ", "GMPF_GET_A 9 "), "9 is not the number of getA"),
-            Triple("stock/second.tsv", change("setA(int)", "setA(float)"), "a changed call needs a person"),
-            Triple(spec, change("stock IGmpf stock", "stock IGmpf stock/first.tsv BpHwGmpf\nstock IGmpf stock"), "It needs two tables"),
-            Triple(spec, change("own IGmpf GMPF_OWN own", "own IGmpf GMPF_GET_A getA"), "so it is no own call"),
-            Triple(spec, change("GMPF_OWN own", "GMPF_OWN other"), "no table of this firmware has other"),
-            Triple(spec, change("menu ", "unknown "), "cannot read"),
-            Triple(spec, change("java App@other", "map a"), "one line java is needed"),
-            Triple("stock/second.tsv", change("4 _hidl_getA()", "four _hidl_getA()"), "cannot read"),
-            Triple("stock/second.tsv", change("_hidl_own(bool)", "_hidl_getA()"), "is there twice"),
-            Triple("stock/second.tsv", change("BpHwGmpf2", "BpHwOther"), "no row of BpHwGmpf2"),
-            Triple(TABLE, change("GMPF_GET_A 1 ", "GMPF_GET_A one "), "one is no code"),
-            Triple(TABLE, change("IGmpf2 GMPF2_GET_B 7 getB W= get App why", "TvManager GMPF2_GET_B 7 getB W= get App why 0..3"), "a call has 8 cells"),
-            Triple(TABLE, change("java App vendors/v/hal/src/", "java App vendors/v/hal/"), "cannot read the line java"),
-            Triple(TABLE, change("GMPF_SET_C", "GMPF_SET_D"), "names GMPF_SET_C"),
+            Triple(LIST, change("ILens LENS_GO go int", "ILens LENS_GO go float"), "$LIST:4: ILens of one-v1.0 has no go(float). If the projectors can do without it, name in the column firmwares those that have it"),
+            Triple(LIST, change("client - x", "client second x"), null),
+            Triple(LIST, change("none second x", "none - x"), "ILens of one-v1.0 has no memory()"),
+            Triple(LIST, change("getHashChain", "ping"), "ping is no question that every HIDL service answers"),
+            Triple("vendors/v/hal/tv/calls.tsv", change("TvManager LONG", "LampManager LONG"), "vendors/v/hal/tv/calls.tsv:3: GmpfIface has no service LampManager. There is TvManager"),
+            Triple("vendors/v/hal-tables/h/codes.tsv", change("ILens go int 7", "ILens go int seven"), "seven in the column first is no number"),
         )
         for ((file, change, why) in refused) {
-            val wrong = runCatching { made(file to change) }.exceptionOrNull()
-            assertWithMessage(why).that(wrong).isInstanceOf(Refused::class.java)
-            assertThat(wrong).hasMessageThat().contains(why)
+            val wrong = runCatching { HalCodes.make(tree(file to change)) }.exceptionOrNull()
+            if (why == null) assertThat(wrong).isNull() else {
+                assertWithMessage(why).that(wrong).isInstanceOf(IllegalArgumentException::class.java)
+                assertThat(wrong).hasMessageThat().contains(why)
+            }
         }
     }
 
-    private companion object { const val TABLE = "devices/x/hal/codes.tsv" }
+    private companion object { const val LIST = "vendors/v/hal/lamp/calls.tsv" }
 }

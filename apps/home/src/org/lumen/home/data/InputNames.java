@@ -3,7 +3,9 @@ package org.lumen.home.data;
 
 import android.content.Context;
 import android.media.tv.TvInputInfo.TvInputSettings;
+import android.os.SystemClock;
 import android.os.UserHandle;
+import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.home.App;
@@ -17,12 +19,16 @@ import java.util.Map;
  * (TvInputSettings, Settings.Secure tv_input_custom_labels). That list is the one place: the TV settings write it, the HDMI app reads it, and
  * Home, the menu and the Source key show what the HDMI app says. A name that Android has already is the newer one and stays.
  *
- * <p>Home's old list is the mark. It goes when Android answers with a name for every input of it, so a start that ends in between is
- * made good by the next one, and after that nothing is left to do.
+ * <p>Home's old list is the mark. Android answers with a new name at once and brings it to its disk up to two seconds later, so the list stays
+ * until Android has had the names for {@link #SETTLE_MS} of one boot. A start or a boot that ends before that is made good by the next one, and
+ * after that nothing is left to do.
  */
 final class InputNames {
     /** Home's old list in its preferences: id\tname lines. */
     static final String OLD = "input_labels";
+    /** When Android was given them: boot count and milliseconds of that boot. */
+    static final String GIVEN = "input_labels_given";
+    static final long SETTLE_MS = 10_000;
 
     private InputNames() {}
 
@@ -32,6 +38,14 @@ final class InputNames {
         try {
             Map<String, String> old = p.map(OLD);
             old.values().removeIf(name -> name.trim().isEmpty());        // Android cannot read a list with an empty name
+            int boot = Settings.Global.getInt(c.getContentResolver(), Settings.Global.BOOT_COUNT, 0);
+            long now = SystemClock.elapsedRealtime();
+            String[] given = p.str(GIVEN, "").split(":");
+            if (old.isEmpty() || given.length == 2 && given[0].equals(Integer.toString(boot))) {
+                // of this boot: what is missing in Android now the user has taken away there
+                if (old.isEmpty() || now - Long.parseLong(given[1]) >= SETTLE_MS) forget(p);
+                return;
+            }
             Map<String, String> all = new HashMap<>(old);
             Map<String, String> newer = names(c);
             all.putAll(newer);
@@ -40,11 +54,15 @@ final class InputNames {
                 Log.w(App.TAG, "input names: Android has not taken them, again at the next start");
                 return;
             }
-            p.raw().edit().remove(OLD).commit();
-            Log.i(App.TAG, "input names: " + old.size() + " of Home moved to Android, which had " + newer.size());
+            p.raw().edit().putString(GIVEN, boot + ":" + now).commit();    // not kept: they are given once more, over nothing that is newer
+            Log.i(App.TAG, "input names: " + old.size() + " of Home given to Android, which had " + newer.size());
         } catch (Throwable t) {
             Log.w(App.TAG, "input names: " + t + ", again at the next start");
         }
+    }
+
+    private static void forget(Prefs p) {
+        if (!p.raw().edit().remove(OLD).remove(GIVEN).commit()) Log.w(App.TAG, "input names: the old list stays until the disk takes its end");
     }
 
     private static Map<String, String> names(Context c) { return TvInputSettings.getCustomLabels(c, UserHandle.myUserId()); }

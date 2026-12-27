@@ -4,7 +4,6 @@ package org.lumen.gradle.erofs.paxpack
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.channels.FileChannel
-import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.READ
 import java.nio.file.StandardOpenOption.WRITE
@@ -22,19 +21,19 @@ import java.util.zip.CRC32C
  * the end, the number of blocks and the checksum. Everything else is what the packer wrote. An image of another kind and a
  * target that is itself cut stay as they are, because the packer does not write them. fsck.erofs and the separate reader, which
  * shares no code with this, decide afterwards whether the image is right. An inode that is to be changed has to be sound before,
- * so that no damage is written over. [most] is the bound of the profile: a longer image is not read, and refused behind this.
+ * so that no damage is written over.
  */
-internal fun moveLinks(image: Path, most: Long): Int = if (Files.size(image) > most) 0 else FileChannel.open(image, READ, WRITE).use { ErofsLinks(it).move() }
+internal fun moveLinks(image: Path): Int = FileChannel.open(image, READ, WRITE).use { ErofsLinks(it).move() }
 
 /**
  * Clears what mkfs.erofs 1.9 now and then leaves between an inode and the next 32 byte slot, and between the attributes of a
  * compressed file and its index, which begins at a multiple of 8: a few bytes of its own memory, such as a part of another label.
  * For a compressed file the inode ends with this index, so it is cleared before and behind it. No kernel reads these bytes, but they
  * say nothing about the tree and nobody promises that they are always the same. Returns the number of cleared places. The separate
- * reader works out for itself where an index ends and refuses every byte that belongs to nothing. The bounds and the images that stay
+ * reader works out for itself where an index ends and refuses every byte that belongs to nothing. The images that stay
  * as they are are those of [moveLinks].
  */
-internal fun clearPadding(image: Path, most: Long): Int = if (Files.size(image) > most) 0 else FileChannel.open(image, READ, WRITE).use { ErofsLinks(it).clear() }
+internal fun clearPadding(image: Path): Int = FileChannel.open(image, READ, WRITE).use { ErofsLinks(it).clear() }
 
 private class ErofsLinks(private val file: FileChannel) {
     /** [end] is where the inode ends, and its attributes and inline data follow. */

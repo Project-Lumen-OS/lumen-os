@@ -41,5 +41,5 @@ val models = lumen.models()
 
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "devices/g0130/research/aidl_codes.tsv", "devices/g0130/image/hb_lumen_prop.txt", "vendors/xgimi/hal/aidl-gmpf/test/features")
+    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-aidl", "devices/g0130/image/hb_lumen_prop.txt", "vendors/xgimi/hal/aidl-gmpf/test/features")
 }

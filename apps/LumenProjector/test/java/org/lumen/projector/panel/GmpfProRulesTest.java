@@ -11,8 +11,6 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Note;
-import org.lumen.projector.hal.HsyType;
-import org.lumen.projector.hal.WbItem;
 import org.lumen.projector.picture.ModelTables;
 
 import java.util.List;
@@ -32,24 +30,23 @@ public final class GmpfProRulesTest {
         in.source = Snapshot.HDMI1;
         in.hdr = hdr;
         in.pictureMode = 1;
-        in.nativeFps = false;
-        ProValues p = in.pro = new ProValues();
-        p.colorSpace = 2;
-        p.gamma = 10;
-        p.localContrast = 3;
-        p.noise = 4;
-        p.colorOpt = p.hdrMapping = p.dynamicContrast = p.dynamicBlack = true;
-        p.holds = true;
-        for (WbItem i : WbItem.values()) p.wb(i, 50 + i.ordinal());
-        for (HsyType t : HsyType.values()) p.colors(t, new int[] {10, 11, 12, 13, 14, 15, 16});
-        p.level = 40;
-        p.point = new int[] {1, 2, 3};
+        in.professional = true;
+        in.canHoldContrast = true;
+        in.put(FeatureId.PICTURE_NATIVE_FPS, false);
+        in.put(FeatureId.PICTURE_GAMUT, 2);
+        in.put(FeatureId.PICTURE_GAMMA, 10);
+        in.put(FeatureId.PICTURE_LOCAL_CONTRAST, 3);
+        in.put(FeatureId.PICTURE_NOISE, 4);
+        for (FeatureId f : List.of(FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK)) in.put(f, true);
+        for (FeatureId f : GmpfTables.GAINS) in.put(f, 50 + GmpfTables.GAINS.indexOf(f));
+        for (FeatureId f : GmpfTables.CORRECTION) in.put(f, new int[] {10, 11, 12, 13, 14, 15, 16});
+        in.put(FeatureId.PICTURE_WB11, new int[] {40, 1, 2, 3});
         return in;
     }
 
     private static MenuState state(GmpfStock stock, Snapshot in) {
         in.picture = GmpfRules.pictureNow(in.pictureMode, Set.of(), null);
-        return GmpfRules.state(stock, in, (name, args) -> name);
+        return GmpfRules.state(stock, in, (name, args) -> name, Set.of());
     }
 
     @Test
@@ -102,7 +99,7 @@ public final class GmpfProRulesTest {
 
     private static MenuState gamma(GmpfStock stock, int hdr, Integer gamma) {
         Snapshot in = in(hdr);
-        in.pro.gamma = gamma;
+        in.put(FeatureId.PICTURE_GAMMA, gamma);
         return state(stock, in);
     }
 
@@ -140,19 +137,16 @@ public final class GmpfProRulesTest {
             assertWithMessage("Z9X, scene " + scene).that(state(Z9X, in).hidden(FeatureId.PICTURE_GAMUT)).isFalse();
         }
         Snapshot unlisted = in(SDR);
-        unlisted.pro.colorSpace = 6;
+        unlisted.put(FeatureId.PICTURE_GAMUT, 6);
         assertWithMessage("the list stays open").that(state(HB, unlisted).get(FeatureId.PICTURE_GAMUT)).isEmpty();
     }
 
     @Test
     void aFailedReadHidesItsRowOrItsPage() {
         Snapshot in = in(SDR);
-        for (WbItem i : WbItem.values()) if (i != WbItem.BLUE_GAIN) in.pro.wb(i, null);
-        in.pro.point = null;
-        in.pro.colors(HsyType.LIGHTNESS, null);
-        in.pro.noise = null;
-        in.pro.dynamicBlack = null;
-        in.pro.holds = false;
+        for (FeatureId f : GmpfTables.GAINS) if (f != FeatureId.PICTURE_WB2_BLUE_GAIN) in.put(f, null);
+        for (FeatureId f : List.of(FeatureId.PICTURE_WB11, FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_DYNAMIC_BLACK)) in.put(f, null);
+        in.canHoldContrast = false;
         MenuState st = state(HB, in);
         assertThat(st.hidden(FeatureId.PICTURE_WB2)).isFalse();
         assertThat(st.hidden(FeatureId.PICTURE_WB2_RED_GAIN)).isTrue();
@@ -161,7 +155,7 @@ public final class GmpfProRulesTest {
                 FeatureId.PICTURE_KEEP_CONTRAST}) {
             assertWithMessage(f.id).that(st.hidden(f)).isTrue();
         }
-        in.pro.wb(WbItem.BLUE_GAIN, null);
+        in.put(FeatureId.PICTURE_WB2_BLUE_GAIN, null);
         assertThat(state(HB, in).hidden(FeatureId.PICTURE_WB2)).isTrue();
     }
 
@@ -169,7 +163,8 @@ public final class GmpfProRulesTest {
     @Test
     void withoutAReadThereIsNoValue() {
         Snapshot closed = in(SDR), dead = new Snapshot();
-        closed.pro = null;
+        closed.professional = closed.canHoldContrast = false;
+        closed.values().clear();
         dead.failed = true;
         for (FeatureId f : MenuSpec.of(ModelTables.menu("g0130")).pageRowsOf(FeatureId.PICTURE_PRO)) {
             if (f == FeatureId.PICTURE_WB || f == FeatureId.PICTURE_PRO_RESET) continue;

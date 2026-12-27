@@ -5,6 +5,7 @@
     <string name="eye_off_desc">누군가 렌즈를 들여다봐도 화면이 더 이상 어두워지지 않습니다. 눈을 보호하고 광원을 직접 바라보지 마세요.</string>
     <string name="eye_on_title">눈 보호를 켜시겠습니까?</string>
     <string name="eye_on_desc">카메라와 거리 센서가 렌즈 앞 영역을 감시하고 누군가 들여다보면 화면을 어둡게 합니다.</string>
+    <string name="eye_first_on">눈 보호가 켜져 있습니다. 빠른 메뉴에서 끌 수 있습니다.</string>
     <string name="ceiling_title">천장에 설치하시겠습니까?</string>
     <string name="ceiling_desc">화면이 뒤집힙니다. 천장에서는 일부 기능을 사용할 수 없습니다.</string>
     <string name="ceiling_confirm">변경</string>

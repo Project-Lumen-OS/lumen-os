@@ -15,17 +15,7 @@ package org.lumen.x50.eyeguard;
  * Eye follow (vendor mode 0) has a drawn mask only in {@link NuiKind#OK}. Every other value, also one this code does not
  * know, means the vendor's mask command draws nothing (libxgimi never falls back): fail closed.
  */
-final class NuiState {
-    final NuiKind kind;
-    final String nui;
-    final String svc;
-
-    private NuiState(NuiKind kind, String nui, String svc) {
-        this.kind = kind;
-        this.nui = nui;
-        this.svc = svc;
-    }
-
+record NuiState(NuiKind kind, String nui, String svc) {
     /** {@code stub}: sys.lumen.nui_fifo, "ready" where the image's fifo stub answers the vendor (the Lumen eye card). */
     static NuiState of(String nui, String svc, String stub, boolean bootCompleted) {
         String n = nui == null ? "" : nui;
@@ -56,16 +46,6 @@ final class NuiState {
      */
     boolean ready() {
         return kind == NuiKind.OK || kind == NuiKind.CARD;
-    }
-
-    @Override public boolean equals(Object o) {
-        if (!(o instanceof NuiState)) return false;
-        NuiState x = (NuiState) o;
-        return kind == x.kind && nui.equals(x.nui) && svc.equals(x.svc);
-    }
-
-    @Override public int hashCode() {
-        return toString().hashCode();
     }
 
     @Override public String toString() {

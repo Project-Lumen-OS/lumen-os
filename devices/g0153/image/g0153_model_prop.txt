@@ -4,10 +4,8 @@
 # are set from the first second of boot, as on stock.
 # Rule: every line of the stock G0153 file except the identity keys and persist.sys.*. persist.xgimi.gmui.font.bold stands
 # there twice, and here once with the later value, which is the one that counts on stock. Stock file:
-# vendor/etc/xgimimodelname/G0153/build.prop of stock v6.9.26, read byte for byte from two user reports (both 3155 bytes,
-# sha256 b05116c96ec34c7097628e2dadbca4c56120e72f3a3ff1593baf62cffa0afa14). A report has the file as it is on the
-# projector: its copy of vendor/etc/xgimimodelname/G0171/build.prop has the sha256 of the official G0171 v1.2.11 file
-# (5cc8162f..., devices/g0171/image/g0171_model_prop.txt).
+# vendor/etc/xgimimodelname/G0153/build.prop of stock v6.9.26 (3159 bytes, sha256
+# 35d11be023ba0c25719ea894cb130689ac980f688cd24e4e1d7d43b096b1cae8), read from a full dump (devices/g0153/stock/v6.9.26.tsv).
 # Against the G0171 file: its own product, Dangbei's model number and IoT keys, the trapezoid (keystone) composer keys of
 # its vendor, its font and memory keys, and the home lock of the Dangbei launcher (not in a Lumen image, so nothing
 # reads it).

@@ -5,7 +5,7 @@ import org.lumen.aipq.PictureHold;
 import org.lumen.aipq.ThreeDBlack;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ThreeDMode;
-import org.lumen.projector.display.ThreeDHal;
+import org.lumen.projector.hal.StereoGmpf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,45 +22,43 @@ import java.util.Set;
 public final class PictureHoldTable {
     private PictureHoldTable() {}
 
-    public static PictureHold.Field ai(PictureHal p, ProPictureHal pro) {
-        return PictureHolds.ai(pro::hdrType, p::aiContrast, v -> p.aiContrastSet(v == PictureHal.ON));
+    public static PictureHold.Field ai(PictureHal p) {
+        return PictureHolds.ai(p::hdrType, p::aiContrast, v -> p.aiContrastSet(v == PictureHal.ON));
     }
 
-    private static final int[] PAGE_LEVELS = {PicturePageHal.DYNAMIC_BLACK_LOW, PicturePageHal.DYNAMIC_BLACK_HIGH},
-            STEP_LEVELS = {PicturePageHal.DYNAMIC_BLACK_LOW, PicturePageHal.DYNAMIC_BLACK_MEDIUM, PicturePageHal.DYNAMIC_BLACK_HIGH};
+    private static final int[] PAGE_LEVELS = {PictureHal.DYNAMIC_BLACK_LOW, PictureHal.DYNAMIC_BLACK_HIGH},
+            STEP_LEVELS = {PictureHal.DYNAMIC_BLACK_LOW, PictureHal.DYNAMIC_BLACK_MEDIUM, PictureHal.DYNAMIC_BLACK_HIGH};
 
     /** The dynamic black level as stock shows it: one of its {@code levels}, low for anything else. */
     static int levelShown(int read, int[] levels) {
         for (int l : levels) if (l == read) return l;
-        return PicturePageHal.DYNAMIC_BLACK_LOW;
+        return PictureHal.DYNAMIC_BLACK_LOW;
     }
 
     /** {@code levels}: those of the row, null without one. */
-    static PictureHold.Field dble(PicturePageHal h, ProPictureHal pro, int[] levels) {
-        PictureHold.Gate gate = () -> PictureHolds.video(pro.hdrType()) && PicturePageSequences.dynamicBlackAllowed(h.pictureMode());
-        PictureHold.Part sw = new PictureHold.Part(h::dynamicBlack, v -> PicturePageSequences.dynamicBlackSet(h, v == 1), 0, 1);
+    static PictureHold.Field dble(PictureHal p, int[] levels) {
+        PictureHold.Gate gate = () -> PictureHolds.video(p.hdrType()) && PicturePageSequences.dynamicBlackAllowed(p.pictureMode());
+        PictureHold.Part sw = new PictureHold.Part(p::dynamicBlack, v -> PicturePageSequences.dynamicBlackSet(p, v == 1), 0, 1);
         if (levels == null) return new PictureHold.Field(PictureHolds.BLACK, gate, sw);
-        return new PictureHold.Field(PictureHolds.BLACK, gate, sw, new PictureHold.Part(() -> levelShown(h.dynamicBlackLevel(), levels),
-                h::dynamicBlackLevelSet, levels));
+        return new PictureHold.Field(PictureHolds.BLACK, gate, sw, new PictureHold.Part(() -> levelShown(p.dynamicBlackLevel(), levels),
+                p::dynamicBlackLevelSet, levels));
     }
 
-    public static PictureHold.Field local(ProPictureHal pro) {
-        return new PictureHold.Field(PictureHolds.LOCAL, () -> PictureHolds.video(pro.hdrType()),
-                new PictureHold.Part(pro::localContrast, pro::localContrastSet, 0, 1, 2, 3));
+    public static PictureHold.Field local(PictureHal p) {
+        return new PictureHold.Field(PictureHolds.LOCAL, () -> PictureHolds.video(p.hdrType()),
+                new PictureHold.Part(p::localContrast, p::localContrastSet, 0, 1, 2, 3));
     }
 
-    public static PictureHold.Field dynamic(PicturePageHal h, ProPictureHal pro) {
-        return new PictureHold.Field(PictureHolds.DYNAMIC, () -> PictureHolds.video(pro.hdrType()),
-                new PictureHold.Part(() -> h.dynamicContrast() ? 1 : 0, v -> h.dynamicContrastSet(v == 1), 0, 1));
+    public static PictureHold.Field dynamic(PictureHal p) {
+        return new PictureHold.Field(PictureHolds.DYNAMIC, () -> PictureHolds.video(p.hdrType()),
+                new PictureHold.Part(() -> p.dynamicContrast() ? 1 : 0, v -> p.dynamicContrastSet(v == 1), 0, 1));
     }
 
     /** This model's dynamic black as its stock row writes it (with its level where the page has it), null where it has none. */
-    static PictureHold.Field dble(PicturePageHal h, ProPictureHal pro) {
+    static PictureHold.Field dble(PictureHal p) {
         Set<FeatureId> rows = PictureHolds.rows();
-        if (h == null || pro == null || !rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK) && !rows.contains(FeatureId.PICTURE_DB_SWITCH)) {
-            return null;
-        }
-        return dble(h, pro, rows.contains(FeatureId.PICTURE_DB_LEVEL) ? PAGE_LEVELS : rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL) ? STEP_LEVELS : null);
+        if (!rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK) && !rows.contains(FeatureId.PICTURE_DB_SWITCH)) return null;
+        return dble(p, rows.contains(FeatureId.PICTURE_DB_LEVEL) ? PAGE_LEVELS : rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL) ? STEP_LEVELS : null);
     }
 
     /**
@@ -68,11 +66,11 @@ public final class PictureHoldTable {
      * key the vendor keeps it under (GmTvManager 4 input, 34 picture mode, 78 video type); null on a model without the
      * dynamic black or the 3D row.
      */
-    static ThreeDBlack.Setting dble3d(PicturePageHal h, ProPictureHal pro, ThreeDHal td) {
-        PictureHold.Field f = dble(h, pro);
-        if (f == null || td == null || !PictureHolds.rows().contains(FeatureId.PICTURE_3D)) return null;
-        return new ThreeDBlack.Setting(f, () -> td.format3d() != ThreeDHal.FORMAT_OFF, td::currentInputSource, h::pictureMode,
-                pro::hdrType);
+    static ThreeDBlack.Setting dble3d(PictureHal p, StereoGmpf td) {
+        PictureHold.Field f = dble(p);
+        if (f == null || !PictureHolds.rows().contains(FeatureId.PICTURE_3D)) return null;
+        return new ThreeDBlack.Setting(f, () -> td.format3d() != StereoGmpf.FORMAT_OFF, td::currentInputSource, p::pictureMode,
+                p::hdrType);
     }
 
     /**
@@ -80,12 +78,12 @@ public final class PictureHoldTable {
      * colour temperature kept where the model has its row and the picture mode lets it be written (the vendor puts it
      * back to standard). True when the switch reads {@code on} after.
      */
-    public static boolean antiRbeWrite(PicturePageHal h, PictureHal p, ProPictureHal pro, boolean on) throws Exception {
+    public static boolean antiRbeWrite(PictureHal p, boolean on) throws Exception {
         boolean[] now = {false};
         VendorSideEffects.Action rbe = () -> now[0] = PictureSequences.antiRbeSet(p, on);
-        if (pro != null && PictureHolds.rows().contains(FeatureId.PICTURE_COLOR_TEMP)
-                && ProPictureSequences.colorTempAllowed(h.pictureMode())) {
-            VendorSideEffects.across(pro::lightMode, pro::lightModeSet, rbe);            // the vendor resets it
+        if (PictureHolds.rows().contains(FeatureId.PICTURE_COLOR_TEMP)
+                && ProPictureSequences.colorTempAllowed(p.pictureMode())) {
+            VendorSideEffects.across(p::lightMode, p::lightModeSet, rbe);            // the vendor resets it
         } else {
             rbe.run();
         }
@@ -98,18 +96,18 @@ public final class PictureHoldTable {
      * settings_t_chain 31 / 32, rainbow_reduction_status -> dynamic_black_sw, moves it; Lumen only borrows the rainbow
      * reduction, so the user's DBLE and Turn off DBLE in 3D are not moved by it).
      */
-    private static void antiRbeBorrow(PicturePageHal h, PictureHal p, ProPictureHal pro, boolean on) throws Exception {
-        VendorSideEffects.Action rbe = () -> antiRbeWrite(h, p, pro, on);
-        if (dble(h, pro) == null || !PictureHolds.video(pro.hdrType()) || !PicturePageSequences.dynamicBlackAllowed(h.pictureMode())) {
+    private static void antiRbeBorrow(PictureHal p, boolean on) throws Exception {
+        VendorSideEffects.Action rbe = () -> antiRbeWrite(p, on);
+        if (dble(p) == null || !PictureHolds.video(p.hdrType()) || !PicturePageSequences.dynamicBlackAllowed(p.pictureMode())) {
             rbe.run();
             return;
         }
-        int black = h.dynamicBlack();
+        int black = p.dynamicBlack();
         if (black != 0 && black != 1) {                                 // a value the stock switch never writes: left alone
             rbe.run();
             return;
         }
-        VendorSideEffects.across(h::dynamicBlack, v -> PicturePageSequences.dynamicBlackSet(h, v == 1), rbe);
+        VendorSideEffects.across(p::dynamicBlack, v -> PicturePageSequences.dynamicBlackSet(p, v == 1), rbe);
     }
 
     /**
@@ -118,38 +116,35 @@ public final class PictureHoldTable {
      * not 1: any 3D), no key (xgimipq.db keeps rainbow_reduction_status outside settings_field_info: one value for every
      * input, picture mode and video type); null on a model without the rainbow reduction or the 3D row.
      */
-    public static ThreeDBlack.Setting rbe3d(PicturePageHal h, PictureHal p, ProPictureHal pro, ThreeDHal td) {
+    public static ThreeDBlack.Setting rbe3d(PictureHal p, StereoGmpf td) {
         Set<FeatureId> rows = PictureHolds.rows();
-        if (h == null || p == null || td == null || !rows.contains(FeatureId.PICTURE_ANTI_RBE)
-                || !rows.contains(FeatureId.PICTURE_3D)) {
-            return null;
-        }
-        PictureHold.Part sw = new PictureHold.Part(p::antiRbe, v -> antiRbeBorrow(h, p, pro, v == PictureHal.ON), 0, PictureHal.ON);
+        if (!rows.contains(FeatureId.PICTURE_ANTI_RBE) || !rows.contains(FeatureId.PICTURE_3D)) return null;
+        PictureHold.Part sw = new PictureHold.Part(p::antiRbe, v -> antiRbeBorrow(p, v == PictureHal.ON), 0, PictureHal.ON);
         PictureHold.Field f = !rows.contains(FeatureId.PICTURE_ANTI_RBE_MODE)
                 ? new PictureHold.Field(RBE, () -> true, sw)
                 : new PictureHold.Field(RBE, () -> true, sw, new PictureHold.Part(p::antiRbeMode, p::antiRbeModeSet,
                         PictureHal.RBE_STANDARD, PictureHal.RBE_ENHANCED));
-        return new ThreeDBlack.Setting(f, () -> td.format3d() != ThreeDHal.FORMAT_OFF);
+        return new ThreeDBlack.Setting(f, () -> td.format3d() != StereoGmpf.FORMAT_OFF);
     }
 
     /** The name of the rainbow reduction in the engine (not a held setting of Same contrast and DBLE everywhere). */
     static final String RBE = "rainbow_reduction";
 
     /** HAL thread: the 3D read now ({@code m}, null when unread) for Turn off rainbow reduction in 3D; the engine's answer. */
-    public static int lookRbe(ThreeDMode m, PicturePageHal h, PictureHal p, ProPictureHal pro, ThreeDHal td) {
-        ThreeDBlack.Setting r = rbe3d(h, p, pro, td);
+    public static int lookRbe(ThreeDMode m, PictureHal p, StereoGmpf td) {
+        ThreeDBlack.Setting r = rbe3d(p, td);
         return m == null || r == null ? PictureHold.SKIPPED : PictureHolds.rbe3d().look(m.glasses(), r);
     }
 
     /** The dynamic black of Same contrast and DBLE everywhere: never written while 3D is on or Lumen owes it back. */
-    public static PictureHold.Field black(PicturePageHal h, ProPictureHal pro, ThreeDHal td) {
-        ThreeDBlack.Setting d = dble3d(h, pro, td);
-        return d != null ? PictureHolds.threeD().held(d) : dble(h, pro);
+    public static PictureHold.Field black(PictureHal p, StereoGmpf td) {
+        ThreeDBlack.Setting d = dble3d(p, td);
+        return d != null ? PictureHolds.threeD().held(d) : dble(p);
     }
 
     /** HAL thread: the 3D read now ({@code m}, null when unread) for Turn off DBLE in 3D; the engine's answer. */
-    public static int look(ThreeDMode m, PicturePageHal h, ProPictureHal pro, ThreeDHal td) {
-        ThreeDBlack.Setting d = dble3d(h, pro, td);
+    public static int look(ThreeDMode m, PictureHal p, StereoGmpf td) {
+        ThreeDBlack.Setting d = dble3d(p, td);
         return m == null || d == null ? PictureHold.SKIPPED : PictureHolds.threeD().look(m.glasses(), d);
     }
 
@@ -158,7 +153,7 @@ public final class PictureHoldTable {
      * original frame Lumen owes given back on the motion compensation row (PictureSequences.frame3d); the engine's answer.
      */
     public static int lookFrame(ThreeDMode m, PictureHal p) {
-        return p == null ? PictureHold.SKIPPED : PictureHolds.frame3d().look(m == null ? null : m.on(), PictureSequences.frame3d(p));
+        return PictureHolds.frame3d().look(m == null ? null : m.on(), PictureSequences.frame3d(p));
     }
 
     /**
@@ -169,25 +164,24 @@ public final class PictureHoldTable {
      * checks after a menu write) gave the IMAX picture the contrast processing it had turned off: colour blotches and
      * banding until IMAX was turned off and on. The held values come back when IMAX goes off.
      */
-    static PictureHold.Gate notImax(PicturePageHal h) {
+    static PictureHold.Gate notImax(PictureHal p) {
         int[] mode = {Integer.MIN_VALUE};                       // read once per table (one check)
         return () -> {
-            if (mode[0] == Integer.MIN_VALUE) mode[0] = h.pictureMode();
+            if (mode[0] == Integer.MIN_VALUE) mode[0] = p.pictureMode();
             return mode[0] != ProPictureSequences.MODE_IMAX;
         };
     }
 
     /** This model's table: one field per held setting whose row it offers, none of them written over IMAX Enhanced. */
-    public static PictureHold.Field[] table(PicturePageHal h, PictureHal p, ProPictureHal pro, ThreeDHal td) {
+    public static PictureHold.Field[] table(PictureHal p, StereoGmpf td) {
         Set<FeatureId> rows = PictureHolds.rows();
         List<PictureHold.Field> t = new ArrayList<>();
-        if (h == null || pro == null) return new PictureHold.Field[0];
-        if (p != null && rows.contains(FeatureId.PICTURE_AI_CONTRAST)) t.add(ai(p, pro));
-        PictureHold.Field b = black(h, pro, td);
+        if (rows.contains(FeatureId.PICTURE_AI_CONTRAST)) t.add(ai(p));
+        PictureHold.Field b = black(p, td);
         if (b != null) t.add(b);
-        if (rows.contains(FeatureId.PICTURE_LOCAL_CONTRAST)) t.add(local(pro));
-        if (rows.contains(FeatureId.PICTURE_DYNAMIC_CONTRAST)) t.add(dynamic(h, pro));
-        PictureHold.Gate imax = notImax(h);
+        if (rows.contains(FeatureId.PICTURE_LOCAL_CONTRAST)) t.add(local(p));
+        if (rows.contains(FeatureId.PICTURE_DYNAMIC_CONTRAST)) t.add(dynamic(p));
+        PictureHold.Gate imax = notImax(p);
         for (int i = 0; i < t.size(); i++) t.set(i, t.get(i).and(imax));
         return t.toArray(new PictureHold.Field[0]);
     }

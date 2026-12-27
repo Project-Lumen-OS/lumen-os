@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">Serwer jest nieosiągalny. Sprawdź adres i port.</string>
     <string name="net_err_encrypt">Ten serwer wymaga szyfrowania, które nie jest obsługiwane</string>
     <string name="net_err_other">Nie udało się połączyć: %1$s</string>
+    <string name="net_not_saved">Nie udało się zapisać serwera, po ponownym uruchomieniu zniknie.</string>
+    <string name="net_password_not_saved">Nie udało się zapisać hasła. Po ponownym uruchomieniu trzeba będzie wpisać je jeszcze raz.</string>
 </resources>

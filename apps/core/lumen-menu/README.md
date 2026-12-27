@@ -4,8 +4,8 @@ The menu of every Lumen projector: the quick menu that the gear key opens, All s
 and the small strip of a picture setting. No class here knows a model. What a model has stands in its `menu.json`
 ([docs/ADD_A_MODEL.md](../../../docs/ADD_A_MODEL.md)), and what its hardware does is behind one interface, `ProjectorFeatures`.
 
-`org.lumen.menu` is plain Java: values, rules and what the menu consists of. `org.lumen.projector.panel` and
-`org.lumen.projector.ui` are the Android side: pages, windows and drawing.
+`org.lumen.menu` is plain Java: values, rules and what the menu consists of. `org.lumen.projector.panel` is the Android side: pages and
+drawing. The windows that they stand in and the rows that they are made of are [lumen-panel](../lumen-panel/README.md).
 
 ## One change, from the key to the hardware
 
@@ -16,7 +16,12 @@ and the small strip of a picture setting. No class here knows a model. What a mo
       -> FeatureStore reads again and tells its listeners
       -> MenuController shows the new MenuState on the rows and tiles
 
-After a change a row shows what was read, not what was pressed: a write that the vendor refuses leaves the old value on it.
+After a change a row shows what was read, not what was pressed: a write that the vendor refuses leaves the old value on it. That it took
+the command (`Answer.done`) and that it has the value (`Answer.now`) are two things.
+
+What is known of a value is one of four answers, `Known`, from the adapter to the last consumer: read, not read yet (the dots on a row), not
+said by the projector (the dash), not there (no row). No likely value stands for one of the last three. [docs/STATE.md](../../../docs/STATE.md) names
+the owner of every value, who reads and writes it, and how a write is confirmed.
 
 The answers come later, and in between the user presses again, the input changes or the vendor's service dies. `FeatureStore` puts them in
 order: a read that a change has overtaken is done again, a projector that has gone has no values, and who asks for true values
@@ -28,13 +33,14 @@ answers come in the order in which the device was read. A page that reads someth
 
 | question | class |
 |---|---|
-| Which features are there, and what holds for a feature on every model? | `FeatureId`, with its `FeatureKind` and its `Trait`s |
-| What does this model have? | `MenuProfile`, its `menu.json` read strictly: with a mistake in it the menu stays empty |
-| Which page, group and tile has a feature? | `MenuSpec`, made from the profile |
+| Which features are there, and what holds for a feature on every model? | `FeatureId`: one line each, with the kind, the name, the icon, the line under it, the `Trait`s and the list of its options, which `Choices` has with their words |
+| What does this model have? | `MenuProfile`, its `menu.json` read strictly: with a mistake in it the menu stays empty. `GameProfile` is its game menu |
+| Which page, group and tile has a feature? | `MenuSpec`: the tables at its top for every model, and the menu of this one made from them and the profile. `Section` has the name and the icon of a page |
 | Who holds the values? | `FeatureStore`, one per process, `now()` is a `MenuState`. `AppStore` makes it on Android |
 | Who talks to the hardware? | the `ProjectorFeatures` of the family, in `vendors/<maker>/hal/<interface>`. Nothing in this module makes a vendor call |
-| Who keeps a feature that is no vendor call? | a `ValueSource`: `ModuleScreens` (settings of Android and of the shared modules), `CustomPictures`, `InputPictures`, `HomeRows`, and what a part of the app adds with `AppStore.add` |
+| Who keeps a feature that is no vendor call? | a `ValueSource`: `ModuleScreens` (settings of Android and of the shared modules, one line of its table each), `CustomPictures`, `InputPictures`, `HomeRows`, and what a part of the app adds with `AppStore.add` |
 | Who refuses, asks or hides? | the family, with the rules of the stock that are the same everywhere: `PictureSettingsRule`, `SignalRule`, `IrisRule` |
+| What becomes of a change that the user makes? | `MenuChanges`: the refusal or the question before it, the write, and what he is told |
 | Who builds the pages? | `MenuPages` from the `MenuSpec`, `OwnPages` for those with rows of their own (inputs, HDMI, Bluetooth, sound output, sleep timer) |
 | Who makes a row and gives it its value? | `RowBinder`. `RowForm` says what kind of row it is, `RowLook` what it shows, `ValueText` has the words |
 | Who decides what a key does? | `MenuWindow` while the menu is open. `GearPress`, `PowerPress`, `LightKeys`, `KeyEntry` and `ProKeyRule` are the rules of single keys |
@@ -53,6 +59,8 @@ Lumen Core and the network API.
 - All settings: `AllSettingsOrder` with `FullLayout`, the editor is `FullEditPages`.
 - "Picture on every input": `InputCopy` decides what goes to which input, `PicturePass` reads and writes it one call after the
   other, `CopiedPictures` is what is remembered. A pass belongs to one picture on one input and ends when another one is on screen.
+  Nothing is written to the projector before the disk has said that it has the values from before (`InputCopy.keep`), so Undo knows them after a
+  power cut at any moment. A disk that refuses lets the copy not begin.
 
 ## Rows of Store modules
 
@@ -67,18 +75,19 @@ go with the menu, and `AddOnRows` offers them to the quick menu and the remote k
 | `Settings.System` `customize_data_key` | the names of the user's picture modes, as the stock keeps them |
 | preferences `lumen_panel` | the last tile, the last eye protection mode |
 | preferences `lumen_menu_look`, `lumen_gear_key`, `lumen_power_key` | side and size of the menu, the short press of the two keys |
-| preferences `lumen_input_pictures` | the copies between the inputs |
+| preferences `lumen_input_pictures` | the copies between the inputs, and what each input had before |
 
 Users have these: a name stays as it is. A feature that got another id is in `FormerIds`, so a stored menu and a client of the API
 still find it.
 
 ## A new row
 
-1. An id in `FeatureId` with its kind, its page in `MenuSpec`, its label in `MenuLabels`, its text in all 18 languages under `res`.
+1. One line in `FeatureId`: the id, the kind, the name, its icon as a tile, and for a choice its list in `Choices` (an option and its words). Its place in the
+   tables of `MenuSpec`. Its texts in all 18 languages under `res`. The rows, the tiles, the editor, the voice and Lumen Core take everything from there.
 2. `off` in `devices/_menu/base.menu.json` says why a projector does not have it, and `features` in the menu of each family that has it takes it back ([the menu](../../../devices/README.md#the-menu)). `./gradlew :image-plan:modelRules` names a
    model about which nothing is said.
 3. Each adapter whose models have it reads it into the `MenuState` and writes it in `set`. [vendors/xgimi/hal](../../../vendors/xgimi/hal/README.md#a-new-call-to-the-vendor) has the way of a new vendor call. A feature that is the same without
-   one everywhere goes into a `ValueSource`.
+   one everywhere goes into a `ValueSource`: a setting of Android or of the app is one line in `ModuleScreens`.
 4. `./gradlew :lumen-menu:check` writes each menu that has changed as text. Compare, and copy what you meant: `cp -R build/gradle/lumen-menu/recorded/. apps/core/lumen-menu/test/snapshots/`.
 5. The checks of the adapters. `LiveMenu` presses every option of every model over a made-up vendor. `dead rows and options` names what is not answered: the adapter, or the vendor of the test, which has to keep the new value
    (`keepsAll` in `HidlFamily`, `VendorDoors` of the MT9681).

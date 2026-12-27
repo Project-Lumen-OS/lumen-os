@@ -21,14 +21,14 @@ class StoreNeedsTest {
 
     @Test
     fun `a menu, a model and the Store only move rows`() {
-        for (path in listOf("devices/g0111/model.toml", "devices/g0082/hal/menu.json", "vendors/xgimi/lines/z9x/menu.json", "apps/store/src/org/lumen/store/Catalog.java", "tools/models/src/main/kotlin/org/lumen/models/Toml.kt",
+        for (path in listOf("devices/g0111/model.toml", "devices/g0082/hal/menu.json", "vendors/xgimi/lines/z9x/menu.json", "apps/store/src/org/lumen/store/Catalog.java", "tools/models/src/main/kotlin/org/lumen/models/ReadToml.kt",
             "image-plan/src/main/kotlin/org/lumen/imageplan/appsource/AppReport.kt", "build-logic/src/main/kotlin/org/lumen/gradle/AppReports.kt")) assertEquals("checkLumenOs", asked(path))
     }
 
     @Test
     fun `the rest asks nothing`() {
         assertEquals("", asked())
-        assertEquals("", asked("docs/BUILD.md", "apps/core/lumen-json/README.md", "apps/core/lumen-json/test/java/org/lumen/json/JsonTest.java", "apps/files/src/org/lumen/files/Main.java", ".github/workflows/check.yml",
+        assertEquals("", asked("docs/BUILD.md", "apps/core/lumen-qr/README.md", "apps/core/lumen-qr/test/java/org/lumen/qr/QrTest.java", "apps/files/src/org/lumen/files/Main.java", ".github/workflows/check.yml",
             "vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/Gmpf.java", "release/src/main/kotlin/org/lumen/release/Main.kt", "image-plan/ci/wave.tsv"))
     }
 

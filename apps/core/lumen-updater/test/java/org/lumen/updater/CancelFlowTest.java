@@ -68,11 +68,11 @@ public final class CancelFlowTest {
         }, e -> { });
         JobRunner jobs = new JobRunner();
         CountDownLatch done = new CountDownLatch(1);
-        jobs.start(ServiceJob.OTHER, () -> {
+        Thread cleanUp = jobs.start(ServiceJob.OTHER, () -> {
             CancelFlow.await(cancel);
             order.add("status");
         }, e -> { }, done::countDown);
-        Thread.sleep(300);
+        for (long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(HANGS_S); cleanUp.getState() != Thread.State.TIMED_WAITING && System.nanoTime() < end; ) Thread.sleep(1);
         assertWithMessage("the clean-up waits while the engine's cancel blocks").that(order.toString()).isEqualTo("[]");
         engine.countDown();
         assertWithMessage("the clean-up ends").that(done.await(HANGS_S, TimeUnit.SECONDS)).isTrue();

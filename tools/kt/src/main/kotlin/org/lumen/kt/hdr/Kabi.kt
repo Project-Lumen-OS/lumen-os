@@ -30,75 +30,42 @@ object Kabi {
         return d
     }
 
-    private fun identStart(c: Int) = c == 95 || c in 65..90 || c in 97..122
+    private fun identStart(c: Byte) = c.toInt().toChar().let { it == '_' || it in 'A'..'Z' || it in 'a'..'z' }
+    private val IDENT = Regex("[A-Za-z0-9_.$]+")
 
     /** The identifier at [at] (NUL-terminated within 200 bytes), else null. */
     fun ident(k: ByteArray, at: Int): String? {
-        if (at <= 0 || at >= k.size) return null
-        if (!identStart(k[at].toInt() and 0xff)) return null
-        var e = -1
-        val lim = minOf(at + 200, k.size)
-        for (i in at until lim) if (k[i] == 0.toByte()) { e = i; break }
-        if (e < 0) return null
-        for (i in at until e) {
-            val c = k[i].toInt() and 0xff
-            val ok = identStart(c) || c in 48..57 || c == '.'.code || c == '$'.code
-            if (!ok) return null
+        if (at <= 0 || at >= k.size || !identStart(k[at])) return null
+        val end = (at until minOf(at + 200, k.size)).firstOrNull { k[it] == 0.toByte() } ?: return null
+        return String(k, at, end - at, Charsets.ISO_8859_1).takeIf(IDENT::matches)
+    }
+
+    /** The longest run of entries of [size] words each, below the word [end]: at which word it begins, and how many there are. Its first word can be any one. */
+    fun longestRun(end: Int, size: Int, isEntry: (Int) -> Boolean): Pair<Int, Int> {
+        var best = 0 to 0
+        for (phase in 0 until size) {
+            var count = 0
+            for (at in phase until end step size) {
+                count = if (isEntry(at)) count + 1 else 0
+                if (count > best.second) best = at - (count - 1) * size to count
+            }
         }
-        return String(k, at, e - at, Charsets.ISO_8859_1)
+        return best
     }
 
     fun table(k: ByteArray): Table {
-        val n = k.size
         val b = ByteBuffer.wrap(k).order(ByteOrder.LITTLE_ENDIAN)
-        val good = BooleanArray(n / 4 + 1)
-        var p = 0
-        while (p < n - 12) {
-            val q = p.toLong() + 4 + b.getInt(p + 4)
-            if (q in 1 until n && identStart(k[q.toInt()].toInt() and 0xff)) good[p / 4] = true
-            p += 4
-        }
-        var bestStart = 0
-        var bestRun = 0
-        for (r in 0 until 3) {
-            var run = 0
-            var start = 0
-            var i = r
-            while (i < good.size) {
-                if (good[i]) {
-                    if (run == 0) start = i
-                    run++
-                } else {
-                    if (run > bestRun) { bestStart = start; bestRun = run }
-                    run = 0
-                }
-                i += 3
-            }
-            if (run > bestRun) { bestStart = start; bestRun = run }
-        }
-        val start = bestStart * 4
-        val cnt = bestRun
-        val names = ArrayList<String>(cnt)
-        val nss = ArrayList<String>(cnt)
-        for (j in 0 until cnt) {
-            val e = start + 12 * j
-            val no = b.getInt(e + 4)
-            val so = b.getInt(e + 8)
-            val name = ident(k, e + 4 + no)
-            val nsAt = e + 8 + so
-            val ns = if (k[nsAt] == 0.toByte()) "" else ident(k, nsAt)
-            if (name == null || ns == null) throw IllegalStateException("bad entry at %x".format(e))
-            names += name
-            nss += ns
-        }
-        val resets = (1 until cnt).filter { compareBytes(names[it], names[it - 1]) < 0 }
-        if (resets.size > 1) throw IllegalStateException("more than one sort reset: ${resets.take(5)}")
-        val normal = resets.firstOrNull() ?: cnt
-        val crcAt = start + 12 * cnt
-        val rows = (0 until cnt).map { j -> Row(j >= normal, names[j], nss[j], b.getInt(crcAt + 4 * j).toLong() and 0xffffffffL) }
-        return Table(start, cnt, normal, crcAt, rows)
+        /** The place that the word [word] names, which counts from itself. */
+        fun target(word: Int) = 4L * word + b.getInt(4 * word)
+        val (first, count) = longestRun((k.size - 9) / 4, 3) { entry -> target(entry + 1).let { it in 1 until k.size && identStart(k[it.toInt()]) } }
+        val (names, spaces) = (0 until count).map { first + 3 * it }.map { entry ->
+            val space = target(entry + 2).toInt()
+            (ident(k, target(entry + 1).toInt()) to if (k[space] == 0.toByte()) "" else ident(k, space)).also { (name, ns) -> check(name != null && ns != null) { "bad entry at %x".format(4 * entry) } }
+        }.unzip()
+        val resets = (1 until count).filter { names[it]!! < names[it - 1]!! }
+        check(resets.size < 2) { "more than one sort reset: ${resets.take(5)}" }
+        val normal = resets.firstOrNull() ?: count
+        val crcAt = 4 * (first + 3 * count)
+        return Table(4 * first, count, normal, crcAt, List(count) { Row(it >= normal, names[it]!!, spaces[it]!!, b.getInt(crcAt + 4 * it).toLong() and 0xffffffffL) })
     }
-
-    /** Python's bytes order of two identifiers (ASCII). */
-    private fun compareBytes(a: String, b: String): Int = a.compareTo(b)
 }

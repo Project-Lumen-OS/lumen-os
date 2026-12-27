@@ -98,7 +98,8 @@ public final class BootDark {
         Log.i(TAG, "orderly shutdown / reboot marked (" + why + ")");
     }
 
-    static void nextBootDark(boolean dark) { PowerMarks.writeNow(e -> e.putBoolean(K_DARK_NEXT, dark)); }
+    /** False: it is not on the disk, so the next boot does not know. */
+    static boolean nextBootDark(boolean dark) { return PowerMarks.writeNow(e -> e.putBoolean(K_DARK_NEXT, dark)); }
 
     /** The first start of the app in a boot: how the boot before ended. */
     static void firstStart(PowerMarks.Last last, SharedPreferences p) {
@@ -247,7 +248,11 @@ public final class BootDark {
             Log.w(TAG, "boot-dark: " + count + " power-offs in a row did not stay off: staying on (the counter resets at the next normal boot)");
             return 0;
         }
-        p.edit().putString(K_CHECKED_THIS, boot == null ? "" : boot).putInt(K_COUNT, count + 1).commit();
+        if (!PowerMarks.writeNow(e -> e.putString(K_CHECKED_THIS, boot == null ? "" : boot).putInt(K_COUNT, count + 1))) {
+            // uncounted, each boot would be the first power-off, and nobody could turn the projector on any more
+            Log.w(TAG, "boot-dark: the count is not on the disk: staying on");
+            return 0;
+        }
         return count + 1;
     }
 }

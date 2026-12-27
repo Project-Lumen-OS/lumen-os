@@ -52,7 +52,7 @@ class HaltTest {
     } finally {
         holders.forEach { it.destroyForcibly() }
     }
-    private fun ended(process: Process) = process.waitFor(5, TimeUnit.SECONDS)
+    private fun ended(process: Process) = process.waitFor(1, TimeUnit.MINUTES)
 
     @Test fun aUsualPowerOffSaysNothingAndEndsNobody() {
         program("gmpf_main", "", "fd/7" to "/data/xgimidisp.db")

@@ -144,9 +144,12 @@ final class SleepEntry {
         }
         if (powerOffInsteadOfSleep(why)) return;           // a sleep Lumen did not start: asked here, once
         boolean held = StandbyLocks.cpuHeld();
-        clearBlocked();
-        VendorSleep.maybeSend(sApp, why, true);   // the stock prepare's vendor step, before the CPU is let go
-        StandbyLocks.letCpu();
+        try {
+            clearBlocked();
+            VendorSleep.maybeSend(sApp, why, true);         // the stock prepare's vendor step, before the CPU is let go
+        } finally {
+            StandbyLocks.letCpu();
+        }
         Log.i(TAG, "sleep: STR allowed (" + why + ")" + (held ? ", wakelock released" : ""));
     }
 
@@ -258,7 +261,8 @@ final class SleepEntry {
         Log.w(TAG, "update ready: restarting instead of STR (the next boot stays dark)");
         PowerMarks.worker().post(() -> {
             try {
-                BootDark.nextBootDark(true);
+                // without the mark the light would come on in the middle of the night, and stay on: the update waits for another restart
+                if (!BootDark.nextBootDark(true)) throw new IllegalStateException("the mark of the dark boot is not on the disk");
                 BootDark.orderly("update restart");
                 sPm.reboot("lumen-ota");                      // REBOOT (platform signature); blocks
             } catch (Throwable t) {

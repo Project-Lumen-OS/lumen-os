@@ -379,7 +379,9 @@ public final class PathSwitch {
             if (SystemClock.elapsedRealtime() - started < WAIT_MAX_MS) sH.postDelayed(() -> bootCheck(started), WAIT_POLL_MS);
             return;
         }
-        sVendor.post("boot check", VendorOutput::beforeReport, () -> sH.postDelayed(() -> bootCheck(started), WAIT_POLL_MS));
+        sVendor.post("boot check", VendorOutput::beforeReport, () -> {      // the HAL has gone meanwhile
+            if (SystemClock.elapsedRealtime() - started < WAIT_MAX_MS) sH.postDelayed(() -> bootCheck(started), WAIT_POLL_MS);
+        });
     }
 
     // ------------------------------------------------------------------ helpers

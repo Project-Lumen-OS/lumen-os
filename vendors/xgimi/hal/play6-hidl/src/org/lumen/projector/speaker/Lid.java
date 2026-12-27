@@ -38,7 +38,7 @@ public final class Lid {
                 if (keycode == lastKey && status == lastStatus) return;      // stock: the same event twice is ignored
                 lastKey = keycode;
                 lastStatus = status;
-                if (status == CLOSED) closed(app); else opened(app);
+                if (status == CLOSED) closed(app); else opened();
             }
         });
         // a lens taken off while the projector is closed: the ambient speaker again, as stock
@@ -49,8 +49,11 @@ public final class Lid {
 
     private static final int EVENT_TYPE = 4, CLOSED = 1;
 
-    /** Brightness (IGmpf 177) read when the projector was closed; -1 = none. p6-hal writes, p6-hal reads. */
+    /** Brightness (IGmpf 177) read when the projector was closed, until it is given back; -1 = none. p6-hal thread. */
     private static volatile int sLevel = -1;
+    private static final long RESTORE_MS = 3_000;
+    /** A vendor that does not answer is asked again this often. */
+    private static final int RESTORE_TRIES = 10;
 
     /** The projector is closed (lid event type 4 status 1, until the next "opened"). */
     private static volatile boolean sClosed;
@@ -63,6 +66,7 @@ public final class Lid {
         Log.i(TAG, "projector closed (ambient speaker)");
         Screensaver.end("projector closed");                     // the brightness that is read next is the user's
         Hal.run((g, g2) -> {
+            if (sLevel > 0) { Log.i(TAG, "closed: brightness " + sLevel + " is still to be given back"); return; }
             try { sLevel = g.getLampLevel(); Log.i(TAG, "closed: 177 brightness " + sLevel); }
             catch (Throwable t) { sLevel = -1; }
         });
@@ -80,13 +84,14 @@ public final class Lid {
      * After an ambient speaker session the brightness was at 3 instead of 10. Not
      * written by Lumen (the ambient brightness stays "As set"), so the vendor lowers it while the projector is
      * closed. Opening: 3 s later, when 177 reads lower than at closing, power saving is off (327) and the adapter
-     * is in (238), the level of the closing is written back (176). On battery the vendor's own lowering stays.
+     * is in (238), the level of the closing is written back (176). On battery the vendor's own lowering stays. A projector that
+     * is closed again before that keeps the level for the next opening.
      */
-    private static void restoreLevel() {
-        final int saved = sLevel;
-        sLevel = -1;
-        if (saved < 1 || saved > 10) return;
+    private static void restoreLevel(int tries) {
+        Runnable again = () -> { if (tries > 1) restoreLevel(tries - 1); else sLevel = -1; };
         Hal.runDelayed((g, g2) -> {
+            int saved = sLevel;
+            if (sClosed || saved < 1) return;                    // closed again meanwhile: the next opening gives it back
             try {
                 int now = g.getLampLevel();
                 boolean eco = g.getEcoState(), adapter = g.isAdapterPowered();
@@ -95,16 +100,18 @@ public final class Lid {
                     g.setLampLevel(saved);
                     Log.i(TAG, "opened: brightness back to " + saved + " (177 now " + g.getLampLevel() + ")");
                 }
+                sLevel = -1;
             } catch (Throwable t) {
                 Log.w(TAG, "opened: brightness: " + t);
+                again.run();
             }
-        }, 3_000);
+        }, RESTORE_MS, again);
     }
 
-    private static void opened(Context app) {
+    private static void opened() {
         sClosed = false;
         Log.i(TAG, "projector opened");
-        restoreLevel();
+        restoreLevel(RESTORE_TRIES);
         if (!SpeakerMode.openedAgain() && AmbientLight.isOpen() && !SpeakerMode.supported()) AmbientLight.close();
     }
 

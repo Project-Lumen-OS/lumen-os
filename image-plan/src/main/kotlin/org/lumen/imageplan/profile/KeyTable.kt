@@ -5,8 +5,8 @@ import org.lumen.models.Model
 import org.lumen.models.ModelRefused
 
 /**
- * What the computer with the keys has to know about each model, because it has no checkout: the folder of its keys, which keys its packages get, and what becomes of its APEX modules. The first is
- * [Model.keys], the others are said by the rows of its recipe in layer/signing.tsv. [read] gives a file of the checkout.
+ * What the computer with the keys has to know about each model, because it has no checkout: the folder of its keys, which keys its packages get, what becomes of its APEX modules, and the brand and the line by which a
+ * run of the button can name it. The folder is [Model.keys], what is signed with which key is said by the rows of its recipe in layer/signing.tsv. [read] gives a file of the checkout.
  */
 internal class KeyTable(private val models: List<Model>, private val read: (String) -> String?) {
     /** What is found and the key that it gets, by the recipe. */
@@ -17,10 +17,10 @@ internal class KeyTable(private val models: List<Model>, private val read: (Stri
     }
 
     /** A model whose recipe signs nothing has no row, and nothing of it is signed. */
-    fun table(): String = NOTE + "model\tkeys\tpackages\tmodules\n" + models.mapNotNull { model ->
+    fun table(): String = NOTE + "model\tkeys\tpackages\tmodules\tbrand\tline\n" + models.mapNotNull { model ->
         val (modules, packages) = (rows[model.image("recipe")] ?: return@mapNotNull null).partition { it.first == MODULE }
         val module = modules.singleOrNull()?.second ?: throw ModelRefused(SIGNING, "says ${modules.size} times what the modules of ${model.image("recipe")} get")
-        listOf(model.id, model.keys, packages.map { it.second }.filter { it != "-" }.distinct().sorted().joinToString(","), module).joinToString("\t")
+        listOf(model.id, model.keys, packages.map { it.second }.filter { it != "-" }.distinct().sorted().joinToString(","), module, model.brand, model.line ?: "-").joinToString("\t")
     }.joinToString("") { "$it\n" }
 
     fun all(): Map<String, String> = mapOf(FILE to table())

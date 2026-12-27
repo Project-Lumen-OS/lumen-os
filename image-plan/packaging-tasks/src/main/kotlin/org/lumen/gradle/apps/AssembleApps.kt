@@ -7,14 +7,12 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileSystemOperations
-import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.IgnoreEmptyDirectories
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputDirectory
@@ -41,10 +39,6 @@ abstract class AssembleApps : DefaultTask() {
     /** The files below [places], see [takes]. The recipes reach nothing else. */
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories
     abstract val sources: ConfigurableFileCollection
-
-    /** The models and their apps. The tables beside it are read together with it. */
-    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val registry: RegularFileProperty
-    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val tables: ConfigurableFileCollection
 
     /** The keys of the packages, by its name in the checkout. It is one of [sources]. */
     @get:Input abstract val packages: Property<String>
@@ -81,7 +75,7 @@ abstract class AssembleApps : DefaultTask() {
         val (out, about) = listOf(destination, reports).map { it.get().asFile }
         storage.delete { it.delete(out, about) }
         out.mkdirs()
-        start("plan", registry.get().asFile.path, packages.get(), named(names.get().sorted()))
+        start("plan", packages.get(), named(names.get().sorted()))
         workers.await()
         val trees = about.resolve("trees.tsv").readLines().drop(1).map { it.substringBefore('\t') }
         for (tree in trees) start("tree", tree)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.remote;
 
-import java.util.Locale;
+import java.util.HexFormat;
 
 /**
  * One LE advertisement as {@link RemoteMatch} judges it (pure, host-tested): the name (advertised, else the cached
@@ -46,9 +46,7 @@ public final class RemoteAdvert {
 
     /** The log form: every field the match reads, the manufacturer bytes in hex. */
     @Override public String toString() {
-        StringBuilder hex = new StringBuilder();
-        if (xgimiData != null) for (byte b : xgimiData) hex.append(String.format(Locale.ROOT, "%02x", b & 0xff));
         return "name=" + name + " rssi=" + rssi + " flags=" + flags + " hid=" + hid + " connectable=" + connectable
-                + " xgimi=" + (xgimiData == null ? "-" : hex);
+                + " xgimi=" + (xgimiData == null ? "-" : HexFormat.of().formatHex(xgimiData));
     }
 }

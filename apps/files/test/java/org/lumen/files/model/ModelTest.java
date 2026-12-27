@@ -18,6 +18,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.zip.GZIPOutputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -144,8 +146,6 @@ public final class ModelTest {
         List<Place> o = Places.order(l, String::compareToIgnoreCase);
         same(o.get(0).root + o.get(1).root + o.get(2).root + o.get(3).root, "/storage/emulated/0/storage/D/storage/C/storage/B",
                 "internal first, then by name, USB before SD on a tie");
-        same(Places.of(l, "/storage/B/x/y").label, "Kingston", "place of a path");
-        assertWithMessage("a longer root name is not inside").that(Places.of(l, "/storage/Bx/y")).isNull();
         same(Math.round(l.get(0).used() * 100), 60, "used share");
         same(l.get(1).used(), 0.0f, "unknown space");
         same(Sizes.format(1_234_567_890L, new String[]{"KB", "MB", "GB", "TB"}, Locale.ROOT), "1.2 GB", "GB");
@@ -197,7 +197,6 @@ public final class ModelTest {
             this.rw = rw;
         }
 
-        public String id() { return in.id(); }
         public boolean writable() { return rw; }
         public List<Entry> list(String d) throws IOException { return in.list(d); }
         public Entry stat(String p) throws IOException { return in.stat(p); }
@@ -210,6 +209,12 @@ public final class ModelTest {
         public String child(String d, String n) { return in.child(d, n); }
         public String parent(String p) { return in.parent(p); }
         public boolean same(Fs o) { return in.same(o instanceof Fake ? ((Fake) o).in : o); }
+    }
+
+    private static Walk.Found walk(Fs fs, String root, String label, Predicate<Entry> want, int limit, BooleanSupplier stop) {
+        Walk.Found f = new Walk.Found();
+        Walk.into(fs, root, label, want, limit, stop, f);
+        return f;
     }
 
     @Test
@@ -296,7 +301,7 @@ public final class ModelTest {
         write(new File(d, ".hidden/3.mkv"), 1);
         write(new File(d, "4.MKV"), 1);
         LocalFs fs = new LocalFs(d);
-        Walk.Found f = Walk.run(fs, d.getPath(), "USB", e -> e.kind == Kind.VIDEO, 10, () -> false);
+        Walk.Found f = walk(fs, d.getPath(), "USB", e -> e.kind == Kind.VIDEO, 10, () -> false);
         List<String> n = new ArrayList<>();
         for (Entry e : f.entries) n.add(e.name);
         n.sort(null);
@@ -304,11 +309,11 @@ public final class ModelTest {
         Entry two = null;
         for (Entry e : f.entries) if (e.name.equals("2.mkv")) two = e;
         same(two == null ? null : two.where, "USB / a / b", "where it lies");
-        Walk.Found g = Walk.run(fs, d.getPath(), "USB", e -> e.kind == Kind.VIDEO, 2, () -> false);
+        Walk.Found g = walk(fs, d.getPath(), "USB", e -> e.kind == Kind.VIDEO, 2, () -> false);
         assertWithMessage("limit reached").that(g.entries.size() == 2 && g.more).isTrue();
-        assertWithMessage("stop at once").that(Walk.run(fs, d.getPath(), "USB", e -> true, 10, () -> true).entries.isEmpty()).isTrue();
+        assertWithMessage("stop at once").that(walk(fs, d.getPath(), "USB", e -> true, 10, () -> true).entries.isEmpty()).isTrue();
         String q = Search.norm("c");
-        same(Walk.run(fs, d.getPath(), "USB", e -> Search.matches(e.name, q), 10, () -> false).entries.size(), 1, "search by name");
+        same(walk(fs, d.getPath(), "USB", e -> Search.matches(e.name, q), 10, () -> false).entries.size(), 1, "search by name");
     }
 
     static byte[] zip(String[][] files) throws IOException {

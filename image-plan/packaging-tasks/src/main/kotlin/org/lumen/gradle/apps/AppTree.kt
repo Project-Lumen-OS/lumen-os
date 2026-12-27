@@ -14,7 +14,10 @@ internal class AppTree(private val key: String, val root: File) {
     val stub: File? = root.resolve("stub").takeIf { it.isDirectory }
 
     /** The packages whose class R the shared modules of an app use, beside its own. */
-    val resourcePackages: List<String> = root.resolve(PACKAGES).let { file -> if (file.isFile) file.readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() } else emptyList() }
+    val resourcePackages: List<String> = names(PACKAGES)
+
+    /** The libraries of others whose classes the package gets, by their names in gradle/libs.versions.toml. */
+    val libraries: List<String> = names(LIBRARIES)
 
     /** The version line of its recipe, null without one. */
     val stated: Pair<String, String>? = root.resolve(VERSION).let { file ->
@@ -34,26 +37,30 @@ internal class AppTree(private val key: String, val root: File) {
         if (foreign.isNotEmpty()) throw GradleException("$key: ${foreign.take(5).joinToString(", ")} would not get into the package. It is made of ${parts.joinToString(", ")}, and in src are only Java sources")
     }
 
+    private fun names(list: String) = root.resolve(list).let { file -> if (file.isFile) file.readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() } else emptyList() }
+
     /** What decides the resources and the classes R, with its digests. Two packages with the same answer can share both. */
     fun resources(): Map<String, String> = (listOf(MANIFEST to manifest, PACKAGES to root.resolve(PACKAGES)).filter { it.second.isFile } + root.resolve("res").sorted().map { "res/${it.first}" to it.second })
         .associate { (name, file) -> name to sha256(file) }
 
     /** The same for the classes, beside R. */
-    fun code(): Map<String, String> = root.resolve("src").sorted { it.endsWith(".java") }.associate { (name, file) -> "src/$name" to sha256(file) }
+    fun code(): Map<String, String> = (listOf(LIBRARIES to root.resolve(LIBRARIES)).filter { it.second.isFile } + root.resolve("src").sorted { it.endsWith(".java") }.map { "src/${it.first}" to it.second })
+        .associate { (name, file) -> name to sha256(file) }
 
     companion object {
         const val MANIFEST = "AndroidManifest.xml"
         const val PACKAGES = "R_EXTRA_PACKAGES"
+        const val LIBRARIES = "LIBRARIES"
         const val VERSION = "BUILD_VERSION"
         const val ASSETS = "assets"
 
-        private val parts = listOf(MANIFEST, PACKAGES, VERSION, "res", ASSETS, "src", "stub")
+        private val parts = listOf(MANIFEST, PACKAGES, LIBRARIES, VERSION, "res", ASSETS, "src", "stub")
         private val beside = setOf("test", "tools", "image", "share")
         private val note = Regex("^(LICENSE|NOTICE)|[.](md|tsv|layers|conf)$")
 
         /** The files of [resources] and of [code], for the inputs of a task. */
         val resourceFiles = listOf(MANIFEST, PACKAGES, "res/**")
-        val codeFiles = listOf("src/**/*.java")
+        val codeFiles = listOf("src/**/*.java", LIBRARIES)
         val packageFiles = listOf(VERSION, "assets/**", "stub/**")
     }
 }

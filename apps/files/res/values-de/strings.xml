@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">Server nicht erreichbar. Prüfe Adresse und Port.</string>
     <string name="net_err_encrypt">Dieser Server verlangt eine Verschlüsselung, die nicht unterstützt wird</string>
     <string name="net_err_other">Verbindung fehlgeschlagen: %1$s</string>
+    <string name="net_not_saved">Der Server konnte nicht gespeichert werden und ist nach einem Neustart nicht mehr da.</string>
+    <string name="net_password_not_saved">Das Passwort konnte nicht gespeichert werden. Nach einem Neustart muss es noch einmal eingegeben werden.</string>
 </resources>

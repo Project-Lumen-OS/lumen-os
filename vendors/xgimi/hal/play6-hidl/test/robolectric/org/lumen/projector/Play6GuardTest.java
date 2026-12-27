@@ -31,7 +31,7 @@ public final class Play6GuardTest {
         PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.root"), "devices/g0058/hal/picture_modes.tsv")));
         g = new Play6Gmpf();
         assertThat(g.connect()).isTrue();
-        guard = SetterGuard.hidl("vendors/xgimi/hal-tables/gmpf-hidl/play6-v1.7.116.tsv");
+        guard = SetterGuard.hidl("play6-v1.7.116");
     }
 
     @After public void over() { guard.close(); }
@@ -53,13 +53,14 @@ public final class Play6GuardTest {
         guard.sends("resetPqSettings(3)", v -> g.resetCustomPicture());
         guard.sends("setCecWakeUp(1)", v -> g.setCecWakeUp(true));
         guard.sends("getCecWakeUpState()", v -> g.getCecWakeUp());
+        guard.sends("goToSleep(0, 0); goToSleep(0, 1)", v -> g.haltSleep(false));
+        guard.sends("goToSleep(1, 0); goToSleep(1, 1)", v -> g.haltSleep(true));
     }
 
-    /** It has a lamp without a zoom motor, and no sleep of the vendor. */
+    /** It has a lamp without a zoom motor. */
     @Test public void aCallThatThisProjectorDoesNotHaveSendsNothing() {
         guard.never("the way home of the zoom", v -> g.zoomHome());
         guard.never("setOpticalZoomStep", g::setOpticalZoomStep);
-        guard.never("goToSleep", v -> g.strPrepareSleep());
         guard.never("setElderColorLevel", g::setElderColorLevel);
         guard.never("a picture mode of the user", g::setCustomPictureMode);
     }

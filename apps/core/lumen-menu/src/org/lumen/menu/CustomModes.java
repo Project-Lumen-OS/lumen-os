@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -23,6 +29,8 @@ public final class CustomModes {
     /** picture.mode token of a user mode: the prefix and its vendor id. */
     public static final String TOKEN = "custom_";
 
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
+
     public static final CustomModes NONE = new CustomModes(Collections.<CustomMode>emptyList());
 
     private final List<CustomMode> modes;
@@ -30,8 +38,6 @@ public final class CustomModes {
     private CustomModes(List<CustomMode> modes) {
         this.modes = Collections.unmodifiableList(modes);
     }
-
-    public List<CustomMode> all() { return modes; }
 
     public int size() { return modes.size(); }
 
@@ -108,24 +114,17 @@ public final class CustomModes {
     /** Whether the name field takes this text (stock refuses the key press that would pass {@link #NAME_MAX}). */
     public static boolean fits(CharSequence s) { return nameLength(s) <= NAME_MAX; }
 
-    /** The stock list from its setting; an empty or broken value is an empty list (stock getAllCustomizeData). */
+    /** The stock list from its setting; an empty or broken value is an empty list (stock getAllCustomizeData), an entry without a name or an id is none. */
     public static CustomModes parse(String json) {
-        if (json == null || json.trim().isEmpty()) return NONE;
+        CustomModes out = NONE;
+        if (json == null || json.trim().isEmpty()) return out;
         try {
-            Json p = new Json(json);
-            List<CustomMode> l = new ArrayList<>();
-            p.expect('[');
-            if (!p.take(']')) {
-                do {
-                    CustomMode m = p.mode();
-                    if (m != null) l.add(m);
-                } while (p.take(','));
-                p.expect(']');
+            if (!(GSON.fromJson(json, Object.class) instanceof List<?> all)) return NONE;
+            for (Object o : all) {
+                if (o instanceof Map<?, ?> m && m.get("pictureName") instanceof String name && m.get("value") instanceof Long value && value >= 0 && value <= Integer.MAX_VALUE) out = out.plus(new CustomMode(name, value.intValue()));
             }
-            CustomModes out = NONE;
-            for (CustomMode m : l) out = out.plus(m);
             return out;
-        } catch (IllegalArgumentException e) {
+        } catch (JsonParseException e) {
             return NONE;
         }
     }
@@ -152,16 +151,16 @@ public final class CustomModes {
         return b.build();
     }
 
-    /** The setting's value, the stock gson form. */
+    /** The setting's value, as the stock writes it with Gson. */
     public String json() {
-        StringBuilder b = new StringBuilder("[");
+        List<Object> all = new ArrayList<>();
         for (CustomMode m : modes) {
-            if (b.length() > 1) b.append(',');
-            b.append("{\"pictureName\":");
-            Json.quote(b, m.name);
-            b.append(",\"value\":").append(m.value).append('}');
+            Map<String, Object> mode = new LinkedHashMap<>();
+            mode.put("pictureName", m.name);
+            mode.put("value", m.value);
+            all.add(mode);
         }
-        return b.append(']').toString();
+        return GSON.toJson(all);
     }
 
     @Override public boolean equals(Object o) { return o instanceof CustomModes && ((CustomModes) o).modes.equals(modes); }
@@ -169,98 +168,4 @@ public final class CustomModes {
     @Override public int hashCode() { return modes.hashCode(); }
 
     @Override public String toString() { return modes.toString(); }
-
-    /** The few JSON forms the list uses: an array of objects with a string and an integer. */
-    private static final class Json {
-        private final String s;
-        private int i;
-
-        Json(String s) { this.s = s; }
-
-        private void skip() { while (i < s.length() && Character.isWhitespace(s.charAt(i))) i++; }
-
-        boolean take(char c) {
-            skip();
-            if (i < s.length() && s.charAt(i) == c) { i++; return true; }
-            return false;
-        }
-
-        void expect(char c) {
-            if (!take(c)) throw new IllegalArgumentException("expected " + c + " at " + i);
-        }
-
-        /** One object; null when it lacks a name or a value (skipped like a broken gson entry). */
-        CustomMode mode() {
-            expect('{');
-            String name = null;
-            Integer value = null;
-            if (!take('}')) {
-                do {
-                    String k = string();
-                    expect(':');
-                    skip();
-                    if ("pictureName".equals(k)) name = string();
-                    else if ("value".equals(k)) value = number();
-                    else other();
-                } while (take(','));
-                expect('}');
-            }
-            return name == null || value == null ? null : new CustomMode(name, value);
-        }
-
-        private void other() {
-            skip();
-            if (i < s.length() && s.charAt(i) == '"') string();
-            else number();
-        }
-
-        int number() {
-            skip();
-            int a = i;
-            if (i < s.length() && s.charAt(i) == '-') i++;
-            while (i < s.length() && Character.isDigit(s.charAt(i))) i++;
-            try {
-                return Integer.parseInt(s.substring(a, i));
-            } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("number at " + a);
-            }
-        }
-
-        String string() {
-            expect('"');
-            StringBuilder b = new StringBuilder();
-            while (i < s.length()) {
-                char c = s.charAt(i++);
-                if (c == '"') return b.toString();
-                if (c != '\\') { b.append(c); continue; }
-                if (i >= s.length()) break;
-                char e = s.charAt(i++);
-                switch (e) {
-                    case 'n': b.append('\n'); break;
-                    case 't': b.append('\t'); break;
-                    case 'r': b.append('\r'); break;
-                    case 'b': b.append('\b'); break;
-                    case 'f': b.append('\f'); break;
-                    case 'u':
-                        if (i + 4 > s.length()) throw new IllegalArgumentException("escape at " + i);
-                        b.append((char) Integer.parseInt(s.substring(i, i + 4), 16));
-                        i += 4;
-                        break;
-                    default: b.append(e);
-                }
-            }
-            throw new IllegalArgumentException("open string");
-        }
-
-        static void quote(StringBuilder b, String v) {
-            b.append('"');
-            for (int k = 0; k < v.length(); k++) {
-                char c = v.charAt(k);
-                if (c == '"' || c == '\\') b.append('\\').append(c);
-                else if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
-                else b.append(c);
-            }
-            b.append('"');
-        }
-    }
 }

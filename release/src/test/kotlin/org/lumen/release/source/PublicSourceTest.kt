@@ -30,6 +30,11 @@ class PublicSourceTest {
             assertThat(said.single()).doesNotContain(words)
         }
         for (words in listOf("person@somewhere" + ".org", "x@users.noreply.github.com", "you@example.com", "super@Name.close()")) assertThat(wrong("docs/x.md", words)).isEmpty()
+        // A computer whose name nobody writes by chance, also inside of a packed file.
+        val host = PublicSource(Checkout.root, PublicText.read(emptyList(), host = "builder-7\n"))
+        val packed = java.io.ByteArrayOutputStream().also { to -> java.util.zip.GZIPOutputStream(to).use { it.write("made on builder-7.".toByteArray()) } }.toByteArray()
+        for (bytes in listOf("made on builder-7.".toByteArray(), packed)) assertThat(host.wrong(if (bytes === packed) "docs/x.dat.gz" else "docs/x.dat", bytes)).containsExactly("the name of this computer")
+        assertThat(host.wrong("docs/x.dat", "builder-70 my-builder-7".toByteArray())).isEmpty()
         // The licences of others keep the addresses of their authors.
         assertThat(wrong("lineage/licences/some.txt", "someone@somewhere" + ".org")).isEmpty()
     }
@@ -45,7 +50,7 @@ class PublicSourceTest {
         for (key in pairs) assertThat(wrong("docs/harmless.dat", key)).containsExactly("a private key, whatever its name")
         // PKCS #1, which is what stands inside of the other form
         assertThat(wrong("docs/harmless.dat", pairs[0].copyOfRange(26, pairs[0].size))).containsExactly("a private key, whatever its name")
-        assertThat(wrong("x/ota.key", "neutral")).containsExactly("a key file, and not the test key of Android")
+        for (name in listOf("x/ota.key", "x/.netrc", "id_ed25519", "x/.env")) assertThat(wrong(name, "neutral")).containsExactly("a key file, and not the test key of Android")
         assertThat(wrong("x/keys/ota.pem", "neutral")).containsExactly("a place of which nothing is published")
         for (good in listOf("keys/public/x.pem", "apps/x/src/org/lumen/keys/names.txt")) assertThat(wrong(good, "neutral")).isEmpty()
     }

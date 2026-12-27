@@ -42,7 +42,7 @@ lumen doctor
 
 The guides say `./gradlew <task>`, in the container it is `lumen <task>`. `/work` is the clone and `/cache` keeps everything that is downloaded. A directory of your computer that the build has to see needs a `-v` of its own. The list of the programs is `tools/container/programs.tsv`. The rows with `tests` are only for the [tests of the scripts of a projector](TESTING.md#scripts-of-a-projector-and-our-c-programs), those with `release` for a [release](RELEASE.md).
 
-The programs that pack an image decide its bytes. With another version of them you still get an image, but it can differ from ours, and `doctor` says so. For a release this is an error, and so is everything else that only a release needs: `./gradlew doctor -Prelease=true`.
+The programs that pack an image decide its bytes. With another version of them you still get an image, but it can differ from ours, and `doctor` says so. The version alone does not say it: Ubuntu builds each of them twice, once for every amd64 and once for newer processors (amd64v3), and a computer that is set to the second gets other bytes. `install.sh` takes the first one, out of the archive as it was on the day of the container, and compares each file with the table. For a release this is an error, and so is everything else that only a release needs: `./gradlew doctor -Prelease=true`.
 
 ## The files
 
@@ -66,7 +66,7 @@ They are kept in `~/.cache/lumen/inputs`, each under its SHA-256. The variable `
 ./gradlew fetchInputs -PlumenInputs=/path/to/the/files
 ```
 
-**Everything else** that the build downloads is Gradle itself (services.gradle.org) and the libraries of the tests (Maven Central, the Maven repositories of Google and Gradle). Both stay in `~/.gradle`, in the container in `/cache/gradle`. After one run with network `--offline` is enough:
+**Everything else** that the build downloads is Gradle itself (services.gradle.org) and the libraries of the apps, of the programs of the build and of the tests (Maven Central, the Maven repositories of Google and Gradle). Both stay in `~/.gradle`, in the container in `/cache/gradle`. After one run with network `--offline` is enough:
 
 ```sh
 ./gradlew check --offline
@@ -79,7 +79,7 @@ Every library is compared with `gradle/verification-metadata.xml`, wherever it c
 
 ## The Android SDK
 
-Platform 34, the build tools 36.0.0 and the NDK r27c, in the versions of `android-sdk.lock`. An SDK that you have already is taken from `ANDROID_HOME` or `-PandroidSdk=<directory>`. Otherwise the build can fetch the three archives from Google, 755 MB. Google gives them only to somebody who has accepted the [licence](https://developer.android.com/studio/terms). Read it, and if you accept it, say so yourself:
+Platform 34 and the build tools 36.0.0, in the versions of `android-sdk.lock`. An SDK that you have already is taken from `ANDROID_HOME` or `-PandroidSdk=<directory>`. Otherwise the build can fetch both archives from Google, 121 MB. Google gives them only to somebody who has accepted the [licence](https://developer.android.com/studio/terms). Read it, and if you accept it, say so yourself:
 
 ```sh
 ./gradlew sdk -PacceptAndroidSdkLicence=android-sdk-license
@@ -87,12 +87,16 @@ Platform 34, the build tools 36.0.0 and the NDK r27c, in the versions of `androi
 
 The container does not see an SDK of your computer. Give it one with `-v <directory>:/sdk:ro` in the command of Docker and `-PandroidSdk=/sdk` behind the task, or let `sdk` fetch one into `/cache`.
 
-The NDK r27c compiles the [sign-in helper](../lineage/gmsprops/README.md) of the images, no package needs it. One that you have elsewhere: `-PimageNdk=<directory>`.
-
 Whoever has accepted the licence for an SDK before, with this command or with `sdkmanager` of Google, is not asked again: both write it down in the directory `licenses` of the SDK.
 
-The NDK r29 is only for [LumenAirPlay of the Store](BUILD.md#lumenairplay), and its build brings it by itself. For a computer that will have no network later, `./gradlew sdk -PwithNdk=true` brings it now, 750 MB to download and 2.4 GB on the disk.
-It is taken from the directory `ndk/29.0.14206865` of the SDK or of `~/.cache/lumen/android-sdk`, from `ANDROID_NDK_HOME` if that is this version, or from `-PandroidNdk=<directory>`.
+Two things are compiled for the processor, each with an NDK of its own, and the first build that has to do that brings its NDK by itself. The build cache keeps the result.
+
+| NDK | for | download | another place |
+|---|---|---|---|
+| r27c, 27.2.12479018 | the [sign-in helper](../lineage/gmsprops/README.md) of the images | 633 MB | `-PimageNdk=<directory>` |
+| r29, 29.0.14206865 | [LumenAirPlay of the Store](BUILD.md#lumenairplay) | 747 MB, 2.4 GB on the disk | `-PandroidNdk=<directory>` |
+
+One that is there already is taken from the directory `ndk/<version>` of the SDK or of `~/.cache/lumen/android-sdk`, or from `ANDROID_NDK_HOME` if that is this version. For a computer that will have no network later, `./gradlew sdk -PwithNdk=true` brings both now.
 
 ## The Android base
 

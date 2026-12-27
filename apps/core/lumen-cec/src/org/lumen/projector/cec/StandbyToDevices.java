@@ -9,6 +9,8 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.hdmiports.CecBus;
+
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
@@ -89,7 +91,7 @@ public final class StandbyToDevices {
             if (dark.getAsBoolean() || !ctx.getSystemService(PowerManager.class).isInteractive()) return;
             if (!CecSettings.avrOn(ctx)) return;
             if (!Boolean.TRUE.equals(CecSettings.masterOn(ctx)) || !Boolean.TRUE.equals(CecSettings.soundbarOn(ctx))) return;
-            HdmiDeviceInfo avr = CecDevices.audioSystem(ctx);
+            HdmiDeviceInfo avr = CecBus.audioSystem(ctx);
             HdmiControlManager m = CecSettings.hm(ctx);
             if (avr == null || m == null || m.getSystemAudioMode()) return;
             if (asked) {

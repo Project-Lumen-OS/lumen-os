@@ -8,19 +8,19 @@ package org.lumen.projector.panel;
  * failure keeps this menu on the picture; a hard one (EGL, shader, upload) keeps the whole process on it.
  */
 final class Gm3dGate {
-    static final int OFF = 0, PENDING = 1, LIVE = 2, STILL = 3;
+    /** No console on the card; the model is on its way; it is on screen; the still picture. */
+    private enum State { OFF, PENDING, LIVE, STILL }
+
     /** The model must draw its first frame within this time after the menu asked for it. */
     static final long READY_MS = 2500;
 
     /** A hard GL failure happened in this process: no more tries until it restarts. */
     static volatile boolean sBroken;
 
-    private int state = OFF;
+    private State state = State.OFF;
     private String theme;
     private long since;
     private boolean failedHere;
-
-    int state() { return state; }
 
     /**
      * The card now shows {@code theme} (a console). True: start the model, the picture stays until it is ready; false:
@@ -30,22 +30,22 @@ final class Gm3dGate {
         this.theme = theme;
         since = now;
         if (!enabled || !gpu || failedHere || sBroken) {
-            state = STILL;
+            state = State.STILL;
             return false;
         }
-        state = PENDING;
+        state = State.PENDING;
         return true;
     }
 
     /** The card shows no console (a computer icon). */
     void off() {
-        state = OFF;
+        state = State.OFF;
         theme = null;
     }
 
     /** The model drew its first frame of {@code t}. */
     void ready(String t) {
-        if (state == PENDING && t != null && t.equals(theme)) state = LIVE;
+        if (state == State.PENDING && t != null && t.equals(theme)) state = State.LIVE;
     }
 
     /**
@@ -55,25 +55,25 @@ final class Gm3dGate {
     boolean failed(String t, boolean hard) {
         failedHere = true;
         if (hard) sBroken = true;
-        if (t == null || !t.equals(theme) || state == STILL) return false;   // off() forgets the theme
-        state = STILL;
+        if (t == null || !t.equals(theme) || state == State.STILL) return false;   // off() forgets the theme
+        state = State.STILL;
         return true;
     }
 
     /** Checked on every draw: true once when the model missed READY_MS (the card must show the picture now). */
     boolean timedOut(long now) {
-        if (state != PENDING || now - since < READY_MS) return false;
+        if (state != State.PENDING || now - since < READY_MS) return false;
         failedHere = true;
-        state = STILL;
+        state = State.STILL;
         return true;
     }
 
     /** The card draws the still picture. */
-    boolean still() { return state == STILL; }
+    boolean still() { return state == State.STILL; }
 
     /** The model is on screen. */
-    boolean live() { return state == LIVE; }
+    boolean live() { return state == State.LIVE; }
 
     /** Waiting for the model's first frame (the card keeps checking the time). */
-    boolean pending() { return state == PENDING; }
+    boolean pending() { return state == State.PENDING; }
 }

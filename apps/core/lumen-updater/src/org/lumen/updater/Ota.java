@@ -128,12 +128,10 @@ public final class Ota {
     }
 
     /**
-     * The file name of the manifest this updater reads (update-&lt;channel&gt;.json): the USB file to look for, and the
+     * The file name of a manifest that this updater reads (update-&lt;channel&gt;.json): the USB file to look for, and the
      * channel a manifest must carry (an edition never installs another edition's update, and a beta manifest is
      * refused while beta updates are off).
      */
-    public static String channelFile() { return channelFile(manifestUrl()); }
-
     static String channelFile(String url) {
         String f = url == null ? "" : url;
         int q = f.indexOf('?');
@@ -166,9 +164,6 @@ public final class Ota {
             return -1;
         }
     }
-
-    /** One section of this model's install guide (UpdateTarget.guide). */
-    static String guide(String lang, String section) { return T.guide(lang, section); }
 
     /** The folder of the downloaded package (OtaDir of this model). */
     public static File dir(Context c) { return T.dir.get(c); }

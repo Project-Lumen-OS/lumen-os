@@ -2,11 +2,12 @@
 package org.lumen.core;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleRows;
 
@@ -79,28 +80,15 @@ public final class ModuleRowValues implements CoreCalls.Capability {
     }
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
-        boolean write = CoreProtocol.ROWS_SET.equals(verb);
-        if (!CoreProtocol.ROWS_VALUE.equals(verb) && !write) return null;
-        Map<String, Object> r = new LinkedHashMap<>();
-        String pkg = client instanceof CoreCalls.Caller ? ((CoreCalls.Caller) client).pkg : null;
+        if (!Arrays.asList(verbs()).contains(verb)) return null;
+        String pkg = CoreCalls.pkg(client), id = CorePort.s(args, CoreProtocol.KEY_ID);
         ModuleRows rows = pkg == null ? null : rowsOf.apply(pkg);
-        Object id = args == null ? null : args.get(CoreProtocol.KEY_ID);
-        ModuleRows.Row row = rows == null || !(id instanceof String) ? null : rows.row((String) id);
-        if (row == null || row.kind == ModuleRows.Kind.SCREEN) {
-            r.put(CoreProtocol.KEY_OK, false);
-            r.put(CoreProtocol.KEY_ERROR, CoreProtocol.ERR_BAD_ARGS);
-            return r;
-        }
-        if (write) {
-            Object v = args.get(CoreProtocol.KEY_VALUE);
-            if (!(v instanceof String) || !set(pkg, row, (String) v)) {
-                r.put(CoreProtocol.KEY_OK, false);
-                r.put(CoreProtocol.KEY_ERROR, CoreProtocol.ERR_BAD_ARGS);
-                return r;
-            }
+        ModuleRows.Row row = rows == null || id == null ? null : rows.row(id);
+        if (row == null || row.kind == ModuleRows.Kind.SCREEN) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
+        if (CoreProtocol.ROWS_SET.equals(verb)) {
+            if (!set(pkg, row, CorePort.s(args, CoreProtocol.KEY_VALUE))) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
             moduleWrote.accept(row.key(pkg));
         }
-        r.put(CoreProtocol.KEY_VALUE, get(pkg, row));
-        return r;
+        return Map.of(CoreProtocol.KEY_VALUE, get(pkg, row));
     }
 }

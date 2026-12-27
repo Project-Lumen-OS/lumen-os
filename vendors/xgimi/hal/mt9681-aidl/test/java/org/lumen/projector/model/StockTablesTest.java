@@ -43,8 +43,6 @@ public final class StockTablesTest {
 
     private static List<String> options(MenuProfile menu, FeatureId f) { return menu.has(f) ? menu.options(f) : List.of(); }
 
-    private static List<String> those(String[] all, Predicate<String> which) { return those(List.of(all), which); }
-
     private static <T> List<T> those(Collection<T> all, Predicate<T> which) {
         List<T> out = new ArrayList<>();
         for (T t : all) if (which.test(t)) out.add(t);
@@ -67,7 +65,7 @@ public final class StockTablesTest {
                     .containsExactlyElementsIn(modes.tokens(FeatureId.PICTURE_COLOR_TEMP)).inOrder();
             for (int mode : modes.wires(FeatureId.PICTURE_COLOR_TEMP)) assertWithMessage(model + " light source mode").that(ProPictureSequences.COLOR_TEMP_MODES).contains(mode);
             assertWithMessage(model + " gamut").that(options(menu, FeatureId.PICTURE_GAMUT))
-                    .containsExactlyElementsIn(those(PictureSequences.GAMUT_TOKENS, table::gamut)).inOrder();
+                    .containsExactlyElementsIn(those(PictureSequences.GAMUT.all(), table::gamut)).inOrder();
             assertWithMessage(model + " 3D").that(options(menu, FeatureId.PICTURE_3D)).containsExactlyElementsIn(table.threeD).inOrder();
             assertWithMessage(model + " original frame").that(options(menu, FeatureId.PICTURE_MEMC).contains("original")).isEqualTo(table.originalFrame());
         });
@@ -90,11 +88,11 @@ public final class StockTablesTest {
         });
     }
 
-    /** The fit to the screen goes through the SystemUI of the stock, and nobody has read that of the Dangbei. Everything else that moves is proven. */
+    /** Its settings app and its SystemUI are builds of XGIMI's, and somebody has read both. */
     @Test
-    void theDangbeiDoesNotFitThePictureToTheScreen() {
+    void everythingThatMovesIsProvenOnTheDangbei() {
         everyModel((model, menu, table, modes) -> {
-            if (model.equals("g0153")) assertThat(table.proven()).containsExactlyElementsIn(those(ModelMenu.MOVES.keySet(), f -> f != FeatureId.KEYSTONE_FIT_NOW));
+            if (model.equals("g0153")) assertThat(table.proven()).containsExactlyElementsIn(ModelMenu.MOVES.keySet());
         });
     }
 

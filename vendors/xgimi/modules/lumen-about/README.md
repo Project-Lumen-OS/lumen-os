@@ -71,7 +71,7 @@ rows simply stay hidden when it does not). The stock settings app shows none of 
 DLP or FPGA row, and the only getter of a device version is a factory call, which Lumen never makes.
 
 FPGA firmware: the projector HAL's display service answers `getDlpImageVersion`
-(DisplayManager code 37, `DM_GET_DLP_IMAGE_VERSION` of `devices/g0111/hal/codes.tsv`, the same code in every AIDL
+(DisplayManager code 37, `DM_GET_DLP_IMAGE_VERSION` of `vendors/xgimi/hal/mt9681-aidl/calls.tsv`, the same code in every AIDL
 model's table) with the light engine line, `CRISubType:255,ext-fpga version:1.3.5.8 flash version:9.4.128` on the
 X50 Ultra G0111 v1.3.38 (read 2026-11-21 as uid shell). It is the line the stock factory app takes its FPGA version
 from (the text after `fpga version:`); the stock settings show it nowhere. The installer asks it once per start, only
@@ -84,7 +84,7 @@ the chip runs 6.13.7 (`CRISubType:-1,ext-fpga version:NULL flash version:6.13.7`
 asked for every model whose config names a TI controller or an FPGA (DisplayManager 37 is `getDlpImageVersion` in every
 AIDL table: X50, RS30, MIRA, HB); the Z9X has no AIDL display service and keeps the file's version. The About page of Lumen OS shows it too: the projector app that carries this module answers
 `AboutHost.dlpImageLine` from its own HAL transport (`Gmpf.dlpImageVersion`, allowed in
-`allowed_lumenprojector.tsv`), the provider waits at most 1.5 s, and an app whose `AboutHost` has no such line (the gmpf adapters) keeps the FPGA type alone and the file's controller firmware. Models whose config names an FPGA: X50 Ultra G0111, Ultra Max G0100, G0112, TITAN
+`vendors/xgimi/hal/mt9681-aidl/calls.tsv`), the provider waits at most 1.5 s, and an app whose `AboutHost` has no such line (the gmpf adapters) keeps the FPGA type alone and the file's controller firmware. Models whose config names an FPGA: X50 Ultra G0111, Ultra Max G0100, G0112, TITAN
 H0061 to H0063 (160T), RS30 Ultra Max G0155 (PH1A400). The firmware is read live on G0111 and (the controller only) on the Z9X HB G0130.
 
 ## Back to the XGIMI system
@@ -106,7 +106,7 @@ projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS its
   older than the projector's firmware (XGIMI's anti-rollback). The generator keeps the same rule: each stock goes back
   with its own version, with a newer official one only when its own has no file, never with an older one. The last verified copy is kept in the app's files (offline), a newer one is read when the
   screen opens; an older one never replaces it. The read (`CatalogHttp`) goes over the one request of
-  `apps/core/lumen-download` (`ParallelDownload.request`): GitHub's redirect is followed by hand, and the switch "No
+  `apps/core/lumen-download` (`HttpRequest.request`): GitHub's redirect is followed by hand, and the switch "No
   contact with Lumen servers" is asked before every connection, the first address and each hop.
 
 | model | stock -> official file (`[catalog]` of the model) |

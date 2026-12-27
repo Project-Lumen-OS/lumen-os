@@ -17,7 +17,7 @@ B872C). The image says `ro.lumen.device=g0171`,
 63b9ece7e05776f63d1f5e813581780e) and `XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip` 1818586010 B (md5 = ETag
 bc51d09645ec211e590552d9934c896d). XR06C (G0157, G0169) and XR08C (G0155) in that folder are the same objects: one
 build, the model chosen at boot. The zip's metadata post-timestamp is the unit's `ro.build.date.utc`. Its
-kernel is Linux 5.15.192-android14-11, arm64 under the 32-bit userspace. Facts: `research/stock_v1211.tsv`, held against the data by
+kernel is Linux 5.15.192-android14-11, arm64 under the 32-bit userspace. Facts: `stock/v1.2.11.tsv`, held against the data by
 `./gradlew :image-plan:modelRules`.
 
 ## What it shares with the G0155
@@ -25,8 +25,7 @@ The G0155's data with its own identity, through the Flagship line file `vendors/
 family): the same base `arm32` (`docs/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
 this model's files and identity as words of `[image]`), the same MT9681 apps. Read from v1.2.11:
 - settings tree `settings_tree_product_athena35profs` = `athena35ultramax` node for node (383 nodes, same order);
-- gmpf interface hash 3a8aa5e6 = GmpfHash.RS30, the code table row for row the G0155 v1.1.42 one
-  (`devices/g0155/research/aidl_codes.tsv`);
+- the gmpf interface of the G0155 v1.1.42 (hash 3a8aa5e6, `vendors/xgimi/hal-tables/gmpf-aidl`, column rs30-flagship-v1.1.42);
 - feature.xml = the G0155 one of the same build (only a comment differs); against the G0155 v1.1.42 file that its
   profile follows, `support_vrr_only_at_top_speed` is false (VRR at any game speed, `menu.json` game_menu);
 - every stock file the blobs reader takes has the sha256 of the G0155 v1.1.42 set (`image/g0171_blobs_allow.txt`, its
@@ -40,7 +39,7 @@ wall colour conf (model line), the keys and the catalog row.
 A G0171 runs stock v1.1.66 (built 2026-10-21 03:26:58 CST, branch MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020,
 slot `_a`), the official build of folder `MTK9681_DOHKO_1.1.66_20261021-022104` (XR05C.bin 2360939264 B, ETag
 13f9c2c74b626ce4dbc090eb8db6bdc4, one object with XR06C and XR08C). Lumen OS Live runs on the unit's own stock vendor and kernel, so v1.1.66 was held
-against v1.2.11 input by input (`research/stock_v1166.tsv`, read on the unit over adb and from the OTA): the gmpf
+against v1.2.11 input by input (`stock/v1.1.66.tsv`, read on the unit over adb and from the OTA): the gmpf
 interface hash and its 1228 codes, the gmpf libraries, the blobs set, the vendor sepolicy and VINTF, the kernel config
 (one kernel build), the model files, the hardware ini files and the settings tree are the same. The differences are vendor
 internals that run as the unit's own vendor in stock and in Lumen OS Live alike. So the one image serves both firmwares,
@@ -53,7 +52,7 @@ official build sits in folder `MTK9681_DOHKO_1.1.78_20261104-153435` (23.6 min b
 ETag 9c641376ef8aea51c918299ed90d77b2, one object with XR06C and XR08C; FULL zip 1734301468 B, md5 = ETag
 98d4ccac75f1d277aadab7e3997b1865, its post-timestamp is the unit's `ro.build.date.utc`).
 Against v1.1.66 every input of the trial image is the same again
-(`research/stock_v1178.tsv`): gmpf hash and its 1228 codes, gmpf libraries and service, blobs set, vendor init, policy and
+(`stock/v1.1.78.tsv`): gmpf hash and its 1228 codes, gmpf libraries and service, blobs set, vendor init, policy and
 VINTF, the kernel build, the model files, xgimipq.db and the settings app (the v1.1.66 APK). What changed are vendor
 internals: libxgimi.so (a projection mode refresh before the light comes on at boot, the support of a second LED driver
 board, two more colour coordinates in its white balance sample record), the PMU firmware, the first stage, mboot, optee, owl, the Mali, Wi-Fi,
@@ -67,7 +66,7 @@ MT9681_YND3.5_4K120HZ_OTA1_Release_20261117, slot `_a`, bootloader 01.01.261217)
 `MTK9681_DOHKO_1.2.28_20261217-140855` (15.6 min before the build; XR05C.bin 2442924800 B, ETag
 0285b02ac05255b83efb135f122bdd54; FULL zip 1818875052 B, md5 = ETag c13e5639dd469e596b9a31d23eb246f7, its post-timestamp
 is the unit's `ro.build.date.utc`). XR05C, XR06C and XR08C are one object each again, so it is the build of the G0155 and
-the G0169 too. Every file of it was held against v1.2.11 (`research/stock_v1228.tsv`), and the files read on the unit are
+the G0169 too. Every file of it was held against v1.2.11 (`stock/v1.2.28.tsv`), and the files read on the unit are
 those of the OTA. Every input of the trial image is the same: gmpf libraries and service, blobs set, vendor init, policy,
 VINTF and fstab, the kernel build, the partition list, the super group and its compression, the model files, xgimipq.db,
 framework-res and the settings tree. The vendor image is 921600 B larger, so the size budget of the system image is that

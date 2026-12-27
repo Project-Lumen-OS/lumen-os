@@ -9,6 +9,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.View;
 
+import io.nayuki.qrcodegen.QrCode;
+
 /**
  * A QR code on a white card with the 4-module quiet zone, crisp at any size: every module is a whole number of pixels
  * on a whole-pixel grid and the dark modules are one path drawn without anti-aliasing, so no grey seam shows between
@@ -43,7 +45,7 @@ public final class QrView extends View {
 
     /** Shows the code of another text (the same view, drawn again). */
     public void setText(String text) {
-        qr = QrCode.encode(text);
+        qr = QrCodes.of(text);
         setContentDescription(text);
         pathFor = -1;
         invalidate();
@@ -93,12 +95,12 @@ public final class QrView extends View {
             for (int y = 0; y < n; y++) {
                 int x = 0;
                 while (x < n) {
-                    if (!qr.dark(x, y)) {
+                    if (!qr.getModule(x, y)) {
                         x++;
                         continue;
                     }
                     int x0 = x;
-                    while (x < n && qr.dark(x, y)) x++;    // one rectangle per dark run of the row
+                    while (x < n && qr.getModule(x, y)) x++;    // one rectangle per dark run of the row
                     path.addRect(o + x0 * m, o + y * m, o + x * m, o + (y + 1) * m, Path.Direction.CW);
                 }
             }

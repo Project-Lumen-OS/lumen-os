@@ -58,38 +58,39 @@ final class MenuPreview extends LinearLayout {
         t.setEllipsize(TextUtils.TruncateAt.END);
         r.addView(t, Widgets.after(c, 0, Widgets.WRAP, StoreStyle.MENU_ICON_GAP));
         ((LayoutParams) t.getLayoutParams()).weight = 1f;
-        if (row != null) {
-            View end = null;
-            int ew = Widgets.WRAP, eh = Widgets.WRAP;
-            if (row.kind == ModuleRows.Kind.TOGGLE) {
-                end = new Switch(c, p, row.on(row.byDefault()));
-                ew = Ui.px(c, StoreStyle.SWITCH_W);
-                eh = Ui.px(c, StoreStyle.SWITCH_H);
-            } else if (row.kind == ModuleRows.Kind.SCREEN) {
-                end = Widgets.icon(c, R.drawable.lumen_ic_chevron_right, p.text2);
-                ew = eh = Ui.px(c, StoreStyle.MENU_ICON);
-            } else if (row.kind == ModuleRows.Kind.CHOICE && (value == null || value.isEmpty())) {
-                // no labels before the module is installed: its options, the default one filled
-                end = new Options(c, p, row.options.size(), RowPreview.choice(row, null));
-                ew = Ui.px(c, StoreStyle.OPTION_DOT) * row.options.size()
-                        + Ui.px(c, StoreStyle.OPTION_GAP) * (row.options.size() - 1);
-                eh = Ui.px(c, StoreStyle.OPTION_DOT);
-            } else if (row.kind == ModuleRows.Kind.SLIDER) {
-                r.addView(new Track(c, p, RowPreview.slider(row, value)),
-                        Widgets.after(c, Ui.px(c, StoreStyle.TRACK_W), Ui.px(c, StoreStyle.SWITCH_H), StoreStyle.MENU_ICON_GAP));
-            }
-            if (end == null && value != null && !value.isEmpty()) {
-                TextView v = StoreStyle.text(c, StoreStyle.MENU_ROW, p.text2);
-                v.setText(value);
-                v.setSingleLine(true);
-                end = v;
-            }
-            if (end != null) r.addView(end, Widgets.after(c, ew, eh, StoreStyle.MENU_ICON_GAP));
-        }
+        if (row != null) end(c, p, r, row, value);
         r.setMinimumHeight(Ui.px(c, StoreStyle.MENU_ROW_H));
         addView(r, Widgets.below(c, Widgets.MATCH, Widgets.WRAP, StoreStyle.MENU_HEAD_GAP));
         setContentDescription(head + ", " + title + (value == null || value.isEmpty() ? "" : ", " + value));
     }
+
+    /** What stands at the end of the row {@code r}: the control of its kind, with the value where there is one to say. */
+    private static void end(Context c, Palette p, LinearLayout r, ModuleRows.Row row, String value) {
+        boolean said = value != null && !value.isEmpty();
+        switch (row.kind) {
+            case TOGGLE -> end(c, r, new Switch(c, p, row.on(row.byDefault())), Ui.px(c, StoreStyle.SWITCH_W), Ui.px(c, StoreStyle.SWITCH_H));
+            case SCREEN -> end(c, r, Widgets.icon(c, R.drawable.lumen_ic_chevron_right, p.text2), Ui.px(c, StoreStyle.MENU_ICON), Ui.px(c, StoreStyle.MENU_ICON));
+            case CHOICE -> {
+                int n = row.options.size();                    // no labels before the module is installed: its options, the default one filled
+                if (said) text(c, p, r, value);
+                else end(c, r, new Options(c, p, n, RowPreview.choice(row, null)), Ui.px(c, StoreStyle.OPTION_DOT) * n + Ui.px(c, StoreStyle.OPTION_GAP) * (n - 1),
+                        Ui.px(c, StoreStyle.OPTION_DOT));
+            }
+            case SLIDER -> {
+                end(c, r, new Track(c, p, RowPreview.slider(row, value)), Ui.px(c, StoreStyle.TRACK_W), Ui.px(c, StoreStyle.SWITCH_H));
+                if (said) text(c, p, r, value);
+            }
+        }
+    }
+
+    private static void text(Context c, Palette p, LinearLayout r, String value) {
+        TextView v = StoreStyle.text(c, StoreStyle.MENU_ROW, p.text2);
+        v.setText(value);
+        v.setSingleLine(true);
+        end(c, r, v, Widgets.WRAP, Widgets.WRAP);
+    }
+
+    private static void end(Context c, LinearLayout r, View control, int w, int h) { r.addView(control, Widgets.after(c, w, h, StoreStyle.MENU_ICON_GAP)); }
 
     /** A choice before its labels are known: one dot per option, the default one filled (the menu steps through them). */
     private static final class Options extends View {

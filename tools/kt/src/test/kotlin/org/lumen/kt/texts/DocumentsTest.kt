@@ -86,7 +86,7 @@ class DocumentsTest {
     @Test
     fun historyAndEvidenceStayAsTheyAre() {
         val text = "# tools/gone.sh"
-        for (file in listOf("CHANGELOG.md", "changes/1.md", "devices/g1/research/notes.md", "apps/home/test/x.sh")) good(text, file)
+        for (file in listOf("CHANGELOG.md", "changes/1.md", "devices/g1/stock/notes.md", "apps/home/test/x.sh")) good(text, file)
         good("# Proof\n\n> A record of 2026-12.\n\ntools/gone.sh")
         assertThat(faults("docs/GUIDE.md", "# Proof\n\ntools/gone.sh")).hasSize(1)
     }

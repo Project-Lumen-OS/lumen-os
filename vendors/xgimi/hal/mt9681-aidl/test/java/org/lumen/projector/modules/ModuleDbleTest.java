@@ -52,6 +52,9 @@ public final class ModuleDbleTest {
         caps.dble("back", null, "other");
         assertThat(sent()).containsExactly("back");
         assertThat(caps.held()).isFalse();
+        time += 1_000_000;
+        lease.tick();
+        assertWithMessage("a projector that keeps no mark owes nothing").that(sent()).isEmpty();
         assertThat(caps.dble("on", null, "x")).isNull();
     }
 
@@ -124,14 +127,88 @@ public final class ModuleDbleTest {
         assertThat(core.call(guard, "dble.off", null)).containsEntry("busy", false);
     }
 
+    /** The vendor does not take the back: it is sent again, less and less often, until the mark is gone, and never against a new holder. */
+    @Test
+    void aBackThatTheVendorDidNotTakeIsSentAgain() {
+        boolean[] owed = {false};
+        List<String> calls = new ArrayList<>();
+        List<Runnable> queue = new ArrayList<>();
+        DbleLease l = new DbleLease(new DbleLease.Dble() {
+            @Override public void off() {
+                calls.add("off");
+                owed[0] = true;
+            }
+
+            @Override public void back() { calls.add("back"); }
+
+            @Override public boolean owed() { return owed[0]; }
+        }, queue::add, () -> time);
+        l.off("laser", true);
+        queue.remove(0).run();
+        l.back("laser");
+        time += 60_000;
+        l.tick();
+        assertWithMessage("the first one is still on its way").that(queue).hasSize(1);
+        while (!queue.isEmpty()) queue.remove(0).run();
+        l.tick();
+        assertThat(queue).hasSize(1);
+        while (!queue.isEmpty()) queue.remove(0).run();
+        time += DbleLease.RETRY_MS;
+        l.tick();
+        assertWithMessage("the pause has grown").that(queue).isEmpty();
+        time += DbleLease.RETRY_MS;
+        l.tick();
+        assertThat(queue).hasSize(1);
+        while (!queue.isEmpty()) queue.remove(0).run();
+        l.off("guard", false);
+        queue.clear();
+        time += 2_000;
+        l.tick();
+        assertWithMessage("somebody holds it").that(queue).isEmpty();
+        l.back("guard");
+        while (!queue.isEmpty()) queue.remove(0).run();
+        owed[0] = false;
+        time += 1_000_000;
+        l.tick();
+        assertThat(queue).isEmpty();
+        assertThat(calls).containsExactly("off", "back", "back", "back", "back").inOrder();
+    }
+
+    /** An app that died in a hold leaves the mark: the lease of the next one brings DBLE back although nobody has ever held it there. */
+    @Test
+    void theMarkOfADeadAppIsPaidToo() {
+        mark = "1";
+        on = false;
+        refuses = true;
+        DbleSwitch s = installed();
+        s.back();
+        assertThat(s.owed()).isTrue();
+        DbleLease l = new DbleLease(new DbleLease.Dble() {
+            @Override public void off() { s.off(); }
+
+            @Override public void back() { s.back(); }
+
+            @Override public boolean owed() { return s.owed(); }
+        }, Runnable::run, () -> time);
+        l.tick();
+        assertThat(on).isFalse();
+        assertThat(mark).isEqualTo("1");
+        refuses = false;
+        time += 2 * DbleLease.RETRY_MS;
+        l.tick();
+        assertThat(on).isTrue();
+        assertThat(mark).isEmpty();
+    }
+
     // ------------------------------------------------------------------ the switch under it
-    private boolean on = true;
+    private boolean on = true, refuses;
     private String mark = "";
     private int writes;
     private final DbleSwitch.Vendor vendor = new DbleSwitch.Vendor() {
         @Override public boolean on() { return on; }
 
         @Override public void set(boolean to) {
+            if (refuses) throw new IllegalStateException("refused");
             on = to;
             writes++;
         }

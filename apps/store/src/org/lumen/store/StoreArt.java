@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** The pictures of the modules (catalog format 3) by their sha256: in memory, as files, and from the server on a thread of their own, so a download of an app never holds them. */
+/** The pictures of the modules by their sha256: in memory, as files, and from the server on a thread of their own, so a download of an app never holds them. */
 final class StoreArt {
     private final Context app;
     private final Runnable arrived;

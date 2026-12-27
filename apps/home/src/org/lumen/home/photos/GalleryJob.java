@@ -45,10 +45,6 @@ public final class GalleryJob extends JobService {
         return new PhotoStore(new File(c.getFilesDir(), "gallery"), GalleryRefresh.KEEP + GalleryRefresh.DAILY, PhotoStore.MAX_BYTES);
     }
 
-    static ComponentName dream(Context c) {
-        return new ComponentName(c.getPackageName(), GalleryDreamService.class.getName());
-    }
-
     /**
      * Gallery is the screensaver Android starts: the first entry of Settings.Secure screensaver_components, or the
      * default component while that is empty (DreamDefault.galleryActive). Before, an empty list read as "not chosen":

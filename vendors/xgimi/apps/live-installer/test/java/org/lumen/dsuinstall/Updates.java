@@ -272,7 +272,7 @@ final class Updates {
     }
 
     /** no planned extent overlaps any extent of any metadata copy that is not one of the stale COW partitions */
-    static void overlapsOnlyCow(byte[] head, Lp.Plan lp) throws Exception {
+    static void overlapsOnlyCow(byte[] head, LpPlan lp) throws Exception {
         Lp.Geometry g = Lp.geometry(head);
         for (int sl = 0; sl < g.slotCount; sl++)
             for (int c = 0; c < 2; c++) {
@@ -280,15 +280,15 @@ final class Updates {
                 for (Lp.Partition q : m.parts) {
                     if (q.group.equals("cow")) continue;
                     for (Lp.Extent e : q.extents)
-                        for (Lp.Placement pl : lp.placed.values())
-                            assertWithMessage(pl.name + " overlaps " + q.name + " of metadata slot " + sl).that(pl.startSector >= e.targetData + e.numSectors || pl.startSector + pl.numSectors <= e.targetData).isTrue();
+                        for (Sectors pl : lp.placed.values())
+                            assertWithMessage(pl + " overlaps " + q.name + " of metadata slot " + sl).that(pl.start() >= e.targetData + e.numSectors || pl.end() <= e.targetData).isTrue();
                 }
             }
     }
 
     /** the trial image with its hash tree, the files of the stock and what the Z9X shares, from slot {@code s} into slot {@code t} */
-    static Lp.Spec z9xSpec(String s, String t) {
-        Lp.Spec sp = new Lp.Spec();
+    static LpPlan.Spec z9xSpec(String s, String t) {
+        LpPlan.Spec sp = new LpPlan.Spec();
         sp.sourceSuffix = s; sp.targetSuffix = t;
         sp.fresh.put(Profile.SYSTEM, 1002541056L);
         sp.fresh.put(Profile.BLOBS, (long) Scenario.Z9X.blobsSize);
@@ -298,8 +298,8 @@ final class Updates {
     }
 
     /** a small system for the table of the made-up HB, from slot a into slot b */
-    static Lp.Spec hbSpec() {
-        Lp.Spec sp = new Lp.Spec();
+    static LpPlan.Spec hbSpec() {
+        LpPlan.Spec sp = new LpPlan.Spec();
         sp.fresh.put(Profile.SYSTEM, 8L << 20);
         sp.fresh.put(Profile.BLOBS, (long) Scenario.HB.blobsSize);
         sp.share.addAll(Scenario.HB.share);

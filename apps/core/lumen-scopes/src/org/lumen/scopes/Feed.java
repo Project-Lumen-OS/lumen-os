@@ -3,6 +3,7 @@ package org.lumen.scopes;
 
 import java.util.Map;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -60,19 +61,19 @@ public final class Feed {
         else if (Boolean.TRUE.equals(f)) refused = str(r, CoreProtocol.KEY_REASON, CoreProtocol.WHY_NO_VIDEO);
         int[] hist = r.get(CoreProtocol.KEY_HIST) instanceof int[] ? (int[]) r.get(CoreProtocol.KEY_HIST) : null;
         if (hist != null && hist.length != 256) hist = null;
-        int pixels = i(r, CoreProtocol.KEY_PIXELS, -1);
+        int pixels = CorePort.i(r, CoreProtocol.KEY_PIXELS, -1);
         if (hist != null && pixels <= 0) {
             pixels = 0;
             for (int n : hist) pixels += n;
         }
-        int fw = i(r, CoreProtocol.KEY_FW, CoreProtocol.FEED_W), fh = i(r, CoreProtocol.KEY_FH, CoreProtocol.FEED_H);
+        int fw = CorePort.i(r, CoreProtocol.KEY_FW, CoreProtocol.FEED_W), fh = CorePort.i(r, CoreProtocol.KEY_FH, CoreProtocol.FEED_H);
         byte[] luma = bytes(r, CoreProtocol.KEY_LUMA, fw * fh);
         byte[] cb = bytes(r, CoreProtocol.KEY_CB, (fw / 2) * (fh / 2)), cr = bytes(r, CoreProtocol.KEY_CR, (fw / 2) * (fh / 2));
         if (cb == null || cr == null) cb = cr = null;
         Object seq = r.get(CoreProtocol.KEY_SEQ);
         return new Feed(seq instanceof Long ? (Long) seq : seq instanceof Integer ? (Integer) seq : -1L,
-                str(r, CoreProtocol.KEY_TRANSFER, ""), hist, pixels, i(r, CoreProtocol.KEY_MAX, -1),
-                i(r, CoreProtocol.KEY_PEAK, -1), i(r, CoreProtocol.KEY_APL, -1), i(r, CoreProtocol.KEY_P995, -1),
+                str(r, CoreProtocol.KEY_TRANSFER, ""), hist, pixels, CorePort.i(r, CoreProtocol.KEY_MAX, -1),
+                CorePort.i(r, CoreProtocol.KEY_PEAK, -1), CorePort.i(r, CoreProtocol.KEY_APL, -1), CorePort.i(r, CoreProtocol.KEY_P995, -1),
                 str(r, CoreProtocol.KEY_DBLE_LEVEL, ""), luma, cb, cr, fw, fh, refused);
     }
 
@@ -82,19 +83,12 @@ public final class Feed {
     /** A frame came (no refusal) with stats. */
     public boolean stats() { return refused == null && hist != null; }
 
-    private static int i(Map<String, Object> r, String k, int none) {
-        Object v = r.get(k);
-        return v instanceof Integer ? (Integer) v : v instanceof Long ? (int) (long) (Long) v : none;
-    }
-
     private static String str(Map<String, Object> r, String k, String none) {
-        Object v = r.get(k);
-        return v instanceof String ? (String) v : none;
+        return r.get(k) instanceof String s ? s : none;
     }
 
     /** A plane of exactly {@code n} bytes, null otherwise (a plane of another size is not read). */
     private static byte[] bytes(Map<String, Object> r, String k, int n) {
-        Object v = r.get(k);
-        return v instanceof byte[] && ((byte[]) v).length == n && n > 0 ? (byte[]) v : null;
+        return r.get(k) instanceof byte[] b && b.length == n && n > 0 ? b : null;
     }
 }

@@ -2,12 +2,11 @@
 package org.lumen.core;
 
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -37,44 +36,32 @@ public final class ModuleSettings implements CoreCalls.Capability {
     @Override public String[] verbs() { return new String[] {"get", "put", "remove", "all"}; }
 
     @Override public Map<String, String> limits() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("max_keys", String.valueOf(MAX_KEYS));
-        m.put("max_key", String.valueOf(MAX_KEY));
-        m.put("max_value", String.valueOf(MAX_VALUE));
-        return m;
+        return Map.of("max_keys", String.valueOf(MAX_KEYS), "max_key", String.valueOf(MAX_KEY), "max_value", String.valueOf(MAX_VALUE));
     }
 
     @Override public synchronized Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
         if (!Arrays.asList(verbs()).contains(verb)) return null;
-        String pkg = client instanceof CoreCalls.Caller ? ((CoreCalls.Caller) client).pkg : null;
+        String pkg = CoreCalls.pkg(client);
         if (pkg == null || pkg.isEmpty()) return CoreCalls.error(CoreProtocol.ERR_LIMIT);
         if ("all".equals(verb)) {
             Map<String, String> all = new TreeMap<>(store.all(pkg));
-            Map<String, Object> r = new LinkedHashMap<>();
-            r.put(CoreProtocol.KEY_KEYS, all.keySet().toArray(new String[0]));
-            r.put(CoreProtocol.KEY_VALUES, all.values().toArray(new String[0]));
-            return r;
+            return Map.of(CoreProtocol.KEY_KEYS, all.keySet().toArray(new String[0]), CoreProtocol.KEY_VALUES, all.values().toArray(new String[0]));
         }
-        String key = str(args, CoreProtocol.KEY_KEY);
+        String key = CorePort.s(args, CoreProtocol.KEY_KEY);
         if (key == null || !KEY.matcher(key).matches()) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-        if ("get".equals(verb)) {
-            String value = store.all(pkg).get(key);
-            return value == null ? Collections.emptyMap() : Collections.singletonMap(CoreProtocol.KEY_VALUE, value);
+        if ("put".equals(verb)) return put(pkg, key, CorePort.s(args, CoreProtocol.KEY_VALUE));
+        if ("remove".equals(verb)) {
+            store.remove(pkg, key);
+            return Map.of();
         }
-        if ("put".equals(verb)) return put(pkg, key, str(args, CoreProtocol.KEY_VALUE));
-        store.remove(pkg, key);                            // the last of the verbs
-        return Collections.emptyMap();
+        String value = store.all(pkg).get(key);
+        return value == null ? Map.of() : Map.of(CoreProtocol.KEY_VALUE, value);
     }
 
     private Map<String, Object> put(String pkg, String key, String value) {
         if (value == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
         Map<String, String> all = store.all(pkg);
         if (value.length() > MAX_VALUE || (!all.containsKey(key) && all.size() >= MAX_KEYS)) return CoreCalls.error(CoreProtocol.ERR_LIMIT);
-        return store.put(pkg, key, value) ? Collections.emptyMap() : CoreCalls.error(CoreProtocol.ERR_FAILED);
-    }
-
-    private static String str(Map<String, Object> args, String key) {
-        Object v = args == null ? null : args.get(key);
-        return v instanceof String ? (String) v : null;
+        return store.put(pkg, key, value) ? Map.of() : CoreCalls.error(CoreProtocol.ERR_FAILED);
     }
 }

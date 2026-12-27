@@ -24,6 +24,7 @@ import org.lumen.files.model.Upnp;
 import org.lumen.files.net.NetServers;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.testkit.PrefsDisk;
 import org.lumen.testkit.RealFocus;
 import org.lumen.testkit.Recorded;
 import org.lumen.ui.LumenTheme;
@@ -196,6 +197,20 @@ public final class FilesWalkTest {
         files.open(new Intent()).press("up right right ok ok back menu @net_edit back @Media back @net_add").type("127.0.0.1:1").press("@net_connect");
         files.press("@files_cancel #Basement hold back menu @files_delete right ok back");
         recorded.same("network.txt", files.walk());
+    }
+
+    /** The disk does not take the end of a server, so it comes back with the next start. The user hears of it. */
+    @Test public void aServerThatStaysIsNotSaidToBeGone() throws Exception {
+        NetServers.Server s = NetServers.create();
+        s.name = "Basement";
+        s.host = "127.0.0.1";
+        s.password = "";
+        NetServers.save(files.app, s);
+        files.open(new Intent()).press("up right right ok menu");
+        PrefsDisk disk = new PrefsDisk(files.app).refuses();
+        files.press("@files_delete right ok");
+        disk.accepts();
+        assertThat(files.walk()).contains("says net_not_deleted");
     }
 
     /** From right to left. */

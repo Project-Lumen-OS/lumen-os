@@ -214,26 +214,10 @@ public final class CornerSession {
     private void enter(CornersIo io) {
         if (state == State.OVER) return;
         try {
-            if (GeometryOwner.keystoneRuns()) { refuse(Why.KEYSTONE_RUNS, "an auto keystone runs"); return; }
-            int rule = io.refusal();
-            if (rule != 0) {
-                log.accept("refused by a rule of the stock");
-                card.refused(null, rule);
-                return;
-            }
-            if (!io.open(WHO)) { refuse(Why.NO_ANSWER, "the opening call did not arrive"); return; }
-            open = true;
+            if (!open(io)) return;
             KeystoneStep own = io.step();
-            Corners is;
-            try {
-                is = io.read();
-            } catch (Exception e) {
-                if (!io.badReply(e)) throw e;
-                String m = String.valueOf(e.getMessage());
-                refuse(m.contains(" not in ") || m.contains("out of range") ? Why.OUTSIDE : Why.NO_CORNERS, "corners: " + m);
-                return;
-            }
-            if (is == null) { refuse(Why.NO_CORNERS, "no corners"); return; }
+            Corners is = first(io);
+            if (is == null) return;
             boolean picture = is.plausible();
             boolean ready = picture && (io.startsAnywhere() || io.check(is));
             log.accept("open at " + is + " raw " + is.raw() + (ready ? "" : picture ? ": the check refuses them" : ": not in the order of a picture"));
@@ -248,6 +232,34 @@ public final class CornerSession {
             card.changed();
         } catch (Exception e) {
             refuse(Why.NO_ANSWER, String.valueOf(e));
+        }
+    }
+
+    /** The opening call; false: refused. */
+    private boolean open(CornersIo io) throws Exception {
+        if (GeometryOwner.keystoneRuns()) { refuse(Why.KEYSTONE_RUNS, "an auto keystone runs"); return false; }
+        int rule = io.refusal();
+        if (rule != 0) {
+            log.accept("refused by a rule of the stock");
+            card.refused(null, rule);
+            return false;
+        }
+        open = io.open(WHO);
+        if (!open) refuse(Why.NO_ANSWER, "the opening call did not arrive");
+        return open;
+    }
+
+    /** The corners that the vendor has; null: refused. */
+    private Corners first(CornersIo io) throws Exception {
+        try {
+            Corners is = io.read();
+            if (is == null) refuse(Why.NO_CORNERS, "no corners");
+            return is;
+        } catch (Exception e) {
+            if (!io.badReply(e)) throw e;
+            String m = String.valueOf(e.getMessage());
+            refuse(m.contains(" not in ") || m.contains("out of range") ? Why.OUTSIDE : Why.NO_CORNERS, "corners: " + m);
+            return null;
         }
     }
 

@@ -5,10 +5,12 @@ import android.net.wifi.ScanResult;
 import android.net.wifi.WifiConfiguration;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Scan-result grouping and WifiConfiguration building (PSK, SAE, OWE, open). */
 public final class WifiUtil {
@@ -49,78 +51,57 @@ public final class WifiUtil {
 
     /** Security of a BSS from its security types; PSK wins over SAE for transition networks. */
     static int security(ScanResult r) {
-        int[] types = null;
-        try {
-            types = r.getSecurityTypes();
-        } catch (Throwable ignored) {
-            // the capabilities say it below
-        }
-        boolean open = false, owe = false, psk = false, sae = false, other = false;
-        if (types != null && types.length > 0) {
-            for (int t : types) {
-                switch (t) {
-                    case WifiConfiguration.SECURITY_TYPE_OPEN: open = true; break;
-                    case WifiConfiguration.SECURITY_TYPE_OWE: owe = true; break;
-                    case WifiConfiguration.SECURITY_TYPE_PSK: psk = true; break;
-                    case WifiConfiguration.SECURITY_TYPE_SAE: sae = true; break;
-                    default: other = true; break;
-                }
-            }
-        } else {
-            String c = r.capabilities == null ? "" : r.capabilities;
-            if (c.contains("EAP") || c.contains("WEP")) other = true;
-            else if (c.contains("SAE") && !c.contains("PSK")) sae = true;
-            else if (c.contains("PSK")) psk = true;
-            else if (c.contains("OWE")) owe = true;
-            else open = true;
-        }
-        if (psk) return SEC_PSK;          // WPA2/WPA3 transition networks: the framework adds SAE
-        if (sae) return SEC_SAE;
-        if (other) return SEC_OTHER;      // EAP / WEP / WAPI: TvSettings
-        if (open) return SEC_OPEN;        // OWE transition: open is upgradable
-        if (owe) return SEC_OWE;
+        Set<Integer> has = new HashSet<>();
+        int[] types = r.getSecurityTypes();
+        for (int t : types) has.add(switch (t) {
+            case WifiConfiguration.SECURITY_TYPE_OPEN -> SEC_OPEN;
+            case WifiConfiguration.SECURITY_TYPE_OWE -> SEC_OWE;
+            case WifiConfiguration.SECURITY_TYPE_PSK -> SEC_PSK;
+            case WifiConfiguration.SECURITY_TYPE_SAE -> SEC_SAE;
+            default -> SEC_OTHER;
+        });
+        if (types.length == 0) has.add(capability(r.capabilities == null ? "" : r.capabilities));
+        // WPA2/WPA3 transition networks: the framework adds SAE. EAP / WEP / WAPI: TvSettings. OWE transition: open is upgradable
+        for (int sec : new int[] {SEC_PSK, SEC_SAE, SEC_OTHER, SEC_OPEN, SEC_OWE}) if (has.contains(sec)) return sec;
         return SEC_OTHER;
+    }
+
+    /** What the older text of a scan says. */
+    private static int capability(String c) {
+        if (c.contains("EAP") || c.contains("WEP")) return SEC_OTHER;
+        if (c.contains("PSK")) return SEC_PSK;
+        if (c.contains("SAE")) return SEC_SAE;
+        return c.contains("OWE") ? SEC_OWE : SEC_OPEN;
     }
 
     /** De-duplicated by SSID (strongest BSS), saved/connected flags, sorted by signal. */
     public static List<Ap> group(List<ScanResult> results, List<WifiConfiguration> saved) {
         Map<String, Ap> by = new HashMap<>();
-        if (results != null) {
-            for (ScanResult r : results) {
-                String ssid = null;
-                try {
-                    if (r.getWifiSsid() != null) ssid = unquote(r.getWifiSsid().toString());
-                } catch (Throwable ignored) {
-                    // the older field has the name, below
-                }
-                if (ssid == null) ssid = r.SSID;
-                if (ssid == null || ssid.isEmpty() || ssid.indexOf('\u0000') >= 0) continue;
-                Ap ap = by.get(ssid);
-                if (ap == null) {
-                    ap = new Ap(ssid);
-                    ap.level = r.level;
-                    ap.sec = security(r);
-                    by.put(ssid, ap);
-                } else if (r.level > ap.level) {
-                    ap.level = r.level;
-                }
+        if (results != null) for (ScanResult r : results) {
+            String ssid = name(r);
+            if (ssid == null || ssid.isEmpty() || ssid.indexOf('\u0000') >= 0) continue;
+            Ap ap = by.get(ssid);
+            if (ap == null) {
+                by.put(ssid, ap = new Ap(ssid));
+                ap.level = r.level;
+                ap.sec = security(r);
             }
+            ap.level = Math.max(ap.level, r.level);
         }
-        if (saved != null) {
-            for (WifiConfiguration c : saved) {
-                Ap ap = by.get(unquote(c.SSID));
-                if (ap != null) {
-                    ap.saved = true;
-                    ap.networkId = c.networkId;
-                }
-            }
+        if (saved != null) for (WifiConfiguration c : saved) {
+            Ap ap = by.get(unquote(c.SSID));
+            if (ap == null) continue;
+            ap.saved = true;
+            ap.networkId = c.networkId;
         }
         List<Ap> out = new ArrayList<>(by.values());
-        Collections.sort(out, (a, b) -> {
-            if (a.saved != b.saved) return a.saved ? -1 : 1;
-            return Integer.compare(b.level, a.level);
-        });
+        out.sort(Comparator.comparing((Ap a) -> !a.saved).thenComparing(a -> -a.level));
         return out;
+    }
+
+    private static String name(ScanResult r) {
+        String ssid = r.getWifiSsid() == null ? null : unquote(r.getWifiSsid().toString());
+        return ssid != null ? ssid : r.SSID;
     }
 
     public static WifiConfiguration config(String ssid, int sec, String password, boolean hidden) {
@@ -145,6 +126,9 @@ public final class WifiUtil {
         }
         return c;
     }
+
+    /** Whether a network of this security can have this password: at least 8 characters for WPA2, any for WPA3, 63 at most. */
+    public static boolean password(int sec, String pw) { return pw.length() >= (sec == SEC_PSK ? 8 : 1) && pw.length() <= 63; }
 
     /** Saved configuration for an SSID (privileged list, NETWORK_SETTINGS), or null. */
     public static WifiConfiguration findSaved(List<WifiConfiguration> saved, String ssid) {

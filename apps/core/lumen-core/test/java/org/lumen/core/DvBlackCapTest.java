@@ -478,7 +478,7 @@ class DvBlackCapTest {
     }
 
     /** The capability's thread on a clock of the test: what is due runs in {@link #pass}. */
-    static final class Later implements DvBlackCap.Worker {
+    static final class Later implements Debt.Worker {
         final TreeMap<Long, Runnable> jobs = new TreeMap<>();
         long now;
 
@@ -521,6 +521,55 @@ class DvBlackCapTest {
         assertThat(c.applied()).isEqualTo(DvBlackCap.STOCK);
         dmAims(0.1);
         assertThat(u.edidFloor).isEqualTo(-1);
+    }
+
+    /** The bridge dies behind the seal, so the module hears a refusal and holds nothing: the corrected floor lies there all the same, and goes. */
+    @Test void aSetThatBreaksOffHalfWayLeavesNothing() {
+        boolean[] dies = {true};
+        Fake cut = new Fake() {
+            @Override public String floor(int code) {
+                if (dies[0]) throw new IllegalStateException("no answer");
+                return super.floor(code);
+            }
+        };
+        DvBlackCap c = new DvBlackCap(cut, later);
+        assertThat(set(c, DvBlackCap.CORRECTED, A).get(CoreProtocol.KEY_REASON)).isEqualTo(DvBlackCap.BRIDGE);
+        assertThat(c.holder()).isNull();
+        dies[0] = false;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        for (byte[] f : cut.layer.values()) assertThat(DvTarget.all(f, DvTarget.CORRECTED)).isFalse();
+        assertThat(c.applied()).isEqualTo(DvBlackCap.STOCK);
+        assertThat(later.jobs).isEmpty();
+    }
+
+    /** A start without a layer has the stock files, so nothing is owed, also when the vendor does not answer then. */
+    @Test void aStartWithoutALayerOwesNothing() {
+        Fake silent = new Fake() {
+            @Override public boolean rebuild() { throw new IllegalStateException("no answer"); }
+        };
+        silent.staleFlag = true;
+        new DvBlackCap(silent, later).startup();
+        assertThat(silent.staleFlag).isTrue();
+        assertThat(later.jobs).isEmpty();
+    }
+
+    /** The app starts again over a layer that nobody can read now: it may be the corrected one, so the stock floor goes in. */
+    @Test void aLayerThatCannotBeReadAtTheStartGetsTheStockFloor() {
+        set(DvBlackCap.CORRECTED, A);
+        boolean[] silent = {true};
+        Fake same = new Fake() {
+            @Override public Map<String, byte[]> top() {
+                if (silent[0]) throw new IllegalStateException("no answer");
+                return super.top();
+            }
+        };
+        same.layer = u.layer;
+        DvBlackCap c = new DvBlackCap(same, later);
+        c.startup();
+        silent[0] = false;
+        assertThat(later.pass(60_000)).containsExactly(60L);
+        assertThat(c.applied()).isEqualTo(DvBlackCap.STOCK);
+        for (byte[] f : same.layer.values()) assertThat(DvTarget.all(f, DvTarget.CORRECTED)).isFalse();
     }
 
     /** The layer is stock again, but the vendor did not read it: its target is still the corrected one. */

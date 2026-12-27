@@ -43,8 +43,11 @@ public final class GeometryOwed {
 
     public static String prepare(int type) { return PREPARE + type; }
 
-    /** Before the opening call: its close is owed from now on. */
-    public static void owe(String key) { sCalls.owe(key); }
+    /** Before the opening call: its close is owed from now on. False: it is not on the disk, and the call may not go out. */
+    public static boolean owe(String key) { return sCalls.owe(key); }
+
+    /** The same for a call that has no other way to say no. */
+    public static void mustOwe(String key) throws OwedCalls.NotKept { sCalls.mustOwe(key); }
 
     /** After the closing call returned (whatever it answered). */
     public static void paid(String key) { sCalls.paid(key); }
@@ -62,10 +65,14 @@ public final class GeometryOwed {
         };
     }
 
-    /** Before a page ({@link #MOVE_AK}) or the angles ({@link #ANGLES_AK}) pause it. */
-    public static void pauseMoveAk(String key) {
+    /**
+     * Before a page ({@link #MOVE_AK}) or the angles ({@link #ANGLES_AK}) pause it. False: the mark is not on the disk, so it goes on under
+     * them, or a crash would leave the user's keystone off for good.
+     */
+    public static boolean pauseMoveAk(String key) {
+        if (!owe(key)) return false;
         PAUSES.add(key);
-        owe(key);
+        return true;
     }
 
     /** It is on and paused, by a page or by the angles, also of a dead process: the vendor answers that it is off then. */

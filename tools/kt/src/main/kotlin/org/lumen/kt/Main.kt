@@ -6,6 +6,7 @@ import java.io.FileDescriptor
 import java.io.FileOutputStream
 import java.io.PrintStream
 import kotlin.system.exitProcess
+import org.lumen.kt.architecture.Architecture
 import org.lumen.kt.hdr.LumenHdr
 import org.lumen.kt.kmod.Kmod
 import org.lumen.kt.measure.Measure
@@ -31,14 +32,15 @@ import org.lumen.kt.video.VideoPlane
  *                                                   row of tools/privacy/sensor_permissions.tsv names it
  *   kt video-plane [--root DIR] check   no window of Lumen takes a video off its hardware plane
  *   kt texts [--root DIR] (check | list)   every text that people read is there in every language, once, and written like the others
+ *   kt architecture [--root DIR] (check | list)   which part of the Java code may know which other one (tools/kt/architecture.toml)
  *   kt scripts [--root DIR] check   no Python, and shell only where it is at home
  *   kt kmod (accept | record | record-client | symvers | gate) ...   Lumen kernel modules against every stock kernel
  *                                                   that they load into (platform/kernel/lumen_port/README.md)
- *   kt hal-codes (hidl | aidl) ...   the number of every call of a vendor HAL out of the files of a stock firmware
+ *   kt hal-codes (hidl | aidl) ...   a stock firmware more in the tables of the vendor HAL: the number of every call, out of its files
  *   kt key-layouts VENDOR LABELS OUT [MAP]   the key layouts of a stock vendor with the keys that Android knows
  *   kt stub-ids APK...   the numbers of the resources that our overlays name, against the apps of a new Android base
  *   kt lineage-overlay APK   the texts of LineageOS with our name in them, out of a new Android base
- *   kt lumen-hdr (tables | symvers | verify-ko) ...   the build and the checks of the Lumen HDR kernel module
+ *   kt lumen-hdr tables [OUT]   the tables that the Lumen HDR kernel module is built with
  *
  * The tree is --root, else -Dlumen.root (the launcher's own checkout), else the current folder. Exit 0 = done,
  * 1 = the command's own red result or an error, 2 = a usage error.
@@ -58,11 +60,11 @@ class Io(val out: PrintStream, val err: PrintStream)
 /** A wrong command line: the usage text and the reason, exit 2. */
 class UsageError(val usage: String, message: String) : Exception(message)
 
-/** A failure a command cannot go on after (a git or python call that failed, a missing file): exit 1. */
+/** A failure a command cannot go on after (a git call that failed, a missing file): exit 1. */
 class ToolError(message: String) : Exception(message)
 
 object Kt {
-    const val USAGE = "usage: kt (netapi | measure | net-endpoints | sensor-perms | video-plane | texts | scripts | kmod | hal-codes | key-layouts | stub-ids | lineage-overlay | lumen-hdr) [ARGS]"
+    const val USAGE = "usage: kt (netapi | measure | net-endpoints | sensor-perms | video-plane | texts | architecture | scripts | kmod | hal-codes | key-layouts | stub-ids | lineage-overlay | lumen-hdr) [ARGS]"
 
     /** The tree a command works on when no --root is given. */
     fun defaultRoot(): File = File(System.getProperty("lumen.root") ?: ".")
@@ -80,6 +82,7 @@ object Kt {
             "sensor-perms" -> SensorPermissions.main(args.drop(1), io)
             "video-plane" -> VideoPlane.main(args.drop(1), io)
             "texts" -> AppTexts.main(args.drop(1), io)
+            "architecture" -> Architecture.main(args.drop(1), io)
             "scripts" -> Scripts.main(args.drop(1), io)
             "net-endpoints" -> NetEndpoints.main(args.drop(1), io)
             else -> throw UsageError(USAGE, "unknown command ${args.firstOrNull() ?: "(none)"}")

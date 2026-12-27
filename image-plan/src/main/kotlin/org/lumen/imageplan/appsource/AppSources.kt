@@ -7,8 +7,9 @@ import javax.xml.parsers.DocumentBuilderFactory
 import org.lumen.imageplan.AppRow
 import org.lumen.imageplan.AppRows
 import org.lumen.imageplan.PackageIdentity
-import org.lumen.imageplan.Planner
+import org.lumen.imageplan.Registry
 import org.lumen.imageplan.digest
+import org.lumen.models.Models
 
 /**
  * The three steps of the task assembleApps, which AssembleApps.kt starts. The directory of the trees gets one directory for each package, by its
@@ -102,15 +103,15 @@ internal object PackageManifest {
     }
 }
 
-/** `<checkout> <places> <without> <trees> <reports>` and then `plan <registry.toml> <packages.tsv> <names>`, `tree <name>` or `join`. Lists have commas, and `-` is nothing. */
+/** `<checkout> <places> <without> <trees> <reports>` and then `plan <packages.tsv> <names>`, `tree <name>` or `join`. Lists have commas, and `-` is nothing. */
 fun main(args: Array<String>) {
     fun list(text: String) = if (text == "-") emptyList() else text.split(',')
     val checkout = Checkout(Path.of(args[0]), list(args[1]), list(args[2]))
     val (out, reports) = Path.of(args[3]) to Path.of(args[4])
     when (args[5]) {
         "plan" -> {
-            val images = Planner.load(Path.of(args[6])).registry.planned().associate { it.id to it.apps.build }
-            AppSources.plan(checkout, images, args[7], list(args[8]).toSet(), reports)
+            val images = Registry.of(Models.of(Path.of(args[0]))).planned().associate { it.id to it.apps.build }
+            AppSources.plan(checkout, images, args[6], list(args[7]).toSet(), reports)
         }
         "tree" -> AppSources.tree(checkout, args[6], out, reports)
         "join" -> AppSources.join(out, reports)

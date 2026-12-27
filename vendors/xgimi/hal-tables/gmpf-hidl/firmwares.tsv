@@ -1,0 +1,10 @@
+# The stock firmwares whose vendor service somebody has read. hal_firmwares of a model names those that its projectors can have, the main one first.
+# interface is the column in codes.tsv, answer the SHA-256 of the library xgimi.hardware.gmpf@1.0.so, because this service gives none itself. read says where the numbers are from.
+firmware	interface	answer	read
+z9x-v6.15.62	z9x-v6.15.62	8171dc93c01ba176e9b31eea6e93fb6dd34cc454ca330333efce93f78692b571	G0082: vendor/lib64/xgimi.hardware.gmpf@1.0.so
+rs20-v1.6.52	rs20-v1.6.52	e2eb296e2597e45fc1bae5c9e8982bfe2c3fb6fd6c5bea28bfb097013a3c25de	G0063, G0067, G0077, G0078 and G0079: vendor/lib64/xgimi.hardware.gmpf@1.0.so of the official package XR03A
+rs20-v1.6.55	rs20-v1.6.55	842a571006eb593feb2c628ba4140a7c73f0d4cc6b136db1f3dbba7085caacab	G0087: vendor/lib64/xgimi.hardware.gmpf@1.0.so of the official package XR03C
+t10-v1.6.3	t10-v1.6.3	635b586c08c7716bc0a74a3d9aab0c775704e13e2d505e522c08c29934f37017	G0070: vendor/lib64/xgimi.hardware.gmpf@1.0.so of the official package XR03B, which G0069, G0071, G0096, G0128 and H0046 have too
+play6-v1.1.67	play6-v1.1.67	4bcb67c88f184110c2285d0e3a2a45318391e89754f46b404dc754132ab4be83	G0058: vendor/lib/xgimi.hardware.gmpf@1.0.so
+play6-v1.7.116	play6-v1.7.116	7092e3d0c67ee0fd95fdfb5558b36173620df68b83aac7b76be400c3f26f6bc7	G0058: vendor/lib/xgimi.hardware.gmpf@1.0.so. v1.8.127 has the same interface
+rs20-v1.6.50	rs20-v1.6.55	842a571006eb593feb2c628ba4140a7c73f0d4cc6b136db1f3dbba7085caacab	G0086, G0088 and G0089: the same library in the official package of v1.6.50

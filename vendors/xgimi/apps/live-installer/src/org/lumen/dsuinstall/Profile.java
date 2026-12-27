@@ -22,7 +22,6 @@ public final class Profile {
     public final int blobsSize;
     /** "aidl": service call IBootControl; "bootctl": the image's /system/bin/bootctl (HIDL boot@1.2 on the HB) */
     public final String hal;
-    public final String dataFs;
     public final boolean arm64;
     /** the allow-list of the codec / audio files in the running image (the file its blobs reader checks at boot) */
     public final String allowList;
@@ -49,14 +48,17 @@ public final class Profile {
     public final List<String> vendorPaired;
 
     private Profile(String id, String model, String name, List<String> share, List<String> drop, int blobsSize, String hal,
-            String dataFs, boolean arm64, String allowList, boolean eyeSwitch, String image, String imageFamily,
+            boolean arm64, String allowList, boolean eyeSwitch, String image, String imageFamily,
             List<SlotMark> marks, List<String> vendorPaired) {
         this.marks = marks; this.vendorPaired = vendorPaired;
         this.id = id; this.model = model; this.name = name; this.share = share; this.drop = drop;
         this.blobsSize = blobsSize; this.hal = hal;
-        this.dataFs = dataFs; this.arm64 = arm64; this.allowList = allowList;
+        this.arm64 = arm64; this.allowList = allowList;
         this.eyeSwitch = eyeSwitch; this.image = image; this.imageFamily = imageFamily;
     }
+
+    /** whether this partition is of the boot chain whose marks name a stock build */
+    boolean isMarked(String part) { return marks.stream().anyMatch(m -> m.part.equals(part)); }
 
     /** vendor, product and system_ext stay as the stock slot has them, just as Lumen OS Live runs them (the image's skip_mount.cfg skips the last two) */
     private static final List<String> SHARE_LIVE = Collections.unmodifiableList(Arrays.asList("vendor", "product", "system_ext"));
@@ -77,7 +79,7 @@ public final class Profile {
      * for three model codes, of which the first one is the {@link #model}.
      */
     static Profile hb(String id, String model, String name) {
-        return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, 4 << 20, "bootctl", "ext4", false, ALLOW_SHARED, false,
+        return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, 4 << 20, "bootctl", false, ALLOW_SHARED, false,
                 "goat_elegant", null, Collections.emptyList(), Collections.emptyList());
     }
 
@@ -97,7 +99,7 @@ public final class Profile {
     static Profile z9x(String id, String model, String name) {
         return new Profile(id, model, name, Collections.singletonList("vendor"),
                 Arrays.asList("product", "system_ext", "lumen_gapps_addon"), // the Z9X install deletes XGIMI's product/system_ext
-                4 << 20, "aidl", "f2fs", true, ALLOW_SHARED, false, "", "z9x",
+                4 << 20, "aidl", true, ALLOW_SHARED, false, "", "z9x",
                 Arrays.asList(new SlotMark("boot", MarkKind.AVB_PROP, "com.android.build.boot.fingerprint"),
                         new SlotMark("dtbo", MarkKind.AVB_PROP, "com.android.build.dtbo.fingerprint"),
                         new SlotMark("mboot", MarkKind.TEXT, "androidboot.bootloader="),
@@ -111,11 +113,13 @@ public final class Profile {
      * A model whose image is built for it alone (ro.lumen.device = the model code in small letters) on the partition rules
      * of the X50 line: AIDL boot HAL (vendor android.hardware.boot-service.default = AOSP libboot_control, A/B block at
      * misc+0x800), f2fs /data, system and the blobs fresh. The rest is the image's: its ABI, the blobs size and allow-list
-     * its reader uses, the eye guard, the ro.lumen.image_family it sets.
+     * its reader uses, the eye guard, the ro.lumen.image_family it sets. /data has to be the f2fs of the fstab in the first stage
+     * ramdisk (fstab.mt9681 of the stock v1.2.64, the live mounts of a G0111 too): Android formats it again only when its first
+     * 4 KiB are wiped, so an ext4 one would stay unmounted, and the start would hang.
      */
     private static Profile ownImage(String id, String model, String name, boolean arm64, int blobsSize, String allowList, boolean eyeSwitch,
             String imageFamily) {
-        return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, blobsSize, "aidl", "f2fs", arm64, allowList, eyeSwitch,
+        return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, blobsSize, "aidl", arm64, allowList, eyeSwitch,
                 model.toLowerCase(Locale.ROOT), imageFamily, Collections.emptyList(), Collections.emptyList());
     }
 

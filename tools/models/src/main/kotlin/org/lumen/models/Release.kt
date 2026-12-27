@@ -15,15 +15,12 @@ enum class Decision(val boundary: Boundary, val beta: Beta) {
     OUTSIDE_WAVE(Boundary.DECLARATION_ONLY, Beta.OUTSIDE_WAVE),
     /** Built, and published nowhere. */
     NEVER_PUBLISHED(Boundary.DECLARATION_ONLY, Beta.DENY_BETA),
-    /** Neither built nor planned until its reference is approved. */
+    /** Neither built nor planned until its reference is approved. Nothing gets onto such a projector, so its flow is only `live` and its engine `none`. */
     HOLD(Boundary.HOLD, Beta.HOLD)
 }
 
-/**
- * What may be written for good on a stock: LIVE is the installation, DRY only a check and a dry run of it. None of them says whether Lumen Live may start there, see [Release.starts].
- * The last two stand in no file. They are the answer about a model that is refused as a whole, and about one that the installer does not know.
- */
-enum class Verdict { LIVE, DRY, REFUSE, EXPLICIT_REFUSAL, NO_PROFILE }
+/** What may be written for good on a stock: LIVE is the installation, DRY only a check and a dry run of it. None of them says whether Lumen Live may start there, see [Release.starts]. */
+enum class Verdict { LIVE, DRY, REFUSE }
 
 /** A line about one code of a model on one of its stocks, with [word] behind the two. */
 data class ReleaseLine(val code: String, val stock: String, val word: String)
@@ -38,41 +35,63 @@ data class InstallLine(val code: String, val stock: String, val verdict: Verdict
  * one the model is only started live, or the owner opens no stock of it.
  */
 class Release private constructor(val decision: Decision, val install: List<InstallLine>, val starts: List<ReleaseLine>, val candidates: List<String>, val profile: String?) {
+    /** Reads the table of [model], and refuses what does not hold together. */
+    private class Reader(private val model: Model) {
+        private val own = model.own
+        private val live = model.flow == InstallFlow.LIVE
+        private val profile = model[Model.INSTALLER, PROFILE]
+
+        private fun wrong(what: String): Nothing = throw ModelRefused(own.file, "[$TABLE] $what")
+
+        fun release(): Release {
+            model.families.firstOrNull { it.has(TABLE) }?.let { throw ModelRefused(it.file, "[$TABLE] in a family. Every model has its own decisions") }
+            (own.keys(TABLE) - keys).firstOrNull()?.let { wrong("has an unknown key $it") }
+            val decided = own[TABLE, "decision"] ?: wrong("has no decision")
+            val install = install()
+            return Release(decision(decided), install, lines("starts"), own.items(TABLE, "candidates"), profile)
+        }
+
+        private fun decision(said: String): Decision {
+            val decision = Decision.entries.singleOrNull { it.name == said } ?: wrong("has the unknown decision $said")
+            if (decision == Decision.HOLD && !(live && model.engine == OtaEngine.NONE)) wrong("the model is on hold, so its install_flow is ${InstallFlow.LIVE.word} and its ota_engine ${OtaEngine.NONE.word}")
+            return decision
+        }
+
+        /** The lines of [key], each about another pair of a code and a stock of the model. */
+        private fun lines(key: String): List<ReleaseLine> = own.items(TABLE, key).map { text ->
+            val cells = text.split(' ', limit = 3)
+            if (cells.size < 3) wrong("$key: \"$text\" is no code, stock and word")
+            val (code, stock, word) = cells
+            if (code !in model.codes || stock !in model.stocks) wrong("$key: $code $stock is no pair of this model")
+            ReleaseLine(code, stock, word)
+        }.also { all -> all.groupBy { it.code to it.stock }.values.firstOrNull { it.size > 1 }?.let { wrong("$key: ${it[0].code} ${it[0].stock} is there twice") } }
+
+        /** A verdict for each pair, or none at all for a model that is only started live. */
+        private fun install(): List<InstallLine> {
+            val install = lines(INSTALL).map { line ->
+                val (word, why) = line.word.substringBefore(' ') to line.word.substringAfter(' ', "").trim()
+                InstallLine(line.code, line.stock, verdicts[word] ?: wrong("$INSTALL: ${line.code} ${line.stock} is ${verdicts.keys.joinToString(" or ")}, not $word"), why.ifEmpty { null })
+            }
+            if (live) {
+                if (install.isNotEmpty()) wrong("$INSTALL: this model is only started live, so there is nothing to install")
+                if (profile != null) wrong("the model is only started live, and [${Model.INSTALLER}] has the $PROFILE $profile")
+                return install
+            }
+            for (code in model.codes) for (stock in model.stocks) if (install.none { it.code == code && it.stock == stock }) wrong("$INSTALL: no line for $code $stock")
+            if (profile == null) install.firstOrNull { it.verdict != Verdict.REFUSE }?.let { wrong("$INSTALL: ${it.code} ${it.stock} is open, and [${Model.INSTALLER}] has no $PROFILE") }
+            // Whoever has such a projector reads the reason in the report of the installer.
+            else install.firstOrNull { it.verdict == Verdict.REFUSE && it.why == null }?.let { wrong("$INSTALL: ${it.code} ${it.stock} is refused, and nothing says why") }
+            return install
+        }
+    }
+
     companion object {
         const val TABLE = "release"
         const val INSTALL = "install"
         private const val PROFILE = "profile"
         private val keys = setOf("decision", INSTALL, "starts", "candidates")
-        private val verdicts = listOf(Verdict.LIVE, Verdict.DRY, Verdict.REFUSE).associateBy { it.name.lowercase() }
+        private val verdicts = Verdict.entries.associateBy { it.name.lowercase() }
 
-        internal fun of(model: Model): Release {
-            val own = model.own
-            fun wrong(what: String): Nothing = throw ModelRefused(own.file, "[$TABLE] $what")
-            model.families.firstOrNull { it.has(TABLE) }?.let { throw ModelRefused(it.file, "[$TABLE] in a family. Every model has its own decisions") }
-            (own.keys(TABLE) - keys).firstOrNull()?.let { wrong("has an unknown key $it") }
-            val decision = own[TABLE, "decision"] ?: wrong("has no decision")
-            val stocks = model.stocks
-            fun lines(key: String): List<ReleaseLine> = own.items(TABLE, key).map { text ->
-                val cells = text.split(' ', limit = 3)
-                if (cells.size < 3) wrong("$key: \"$text\" is no code, stock and word")
-                val (code, stock, word) = cells
-                if (code !in model.codes || stock !in stocks) wrong("$key: $code $stock is no pair of this model")
-                ReleaseLine(code, stock, word)
-            }.also { all -> all.groupBy { it.code to it.stock }.values.firstOrNull { it.size > 1 }?.let { wrong("$key: ${it[0].code} ${it[0].stock} is there twice") } }
-
-            val live = model.flow == InstallFlow.LIVE
-            val install = lines(INSTALL).map { line ->
-                val word = line.word.substringBefore(' ')
-                InstallLine(line.code, line.stock, verdicts[word] ?: wrong("$INSTALL: ${line.code} ${line.stock} is ${verdicts.keys.joinToString(" or ")}, not $word"), line.word.substringAfter(' ', "").trim().ifEmpty { null })
-            }
-            if (live && install.isNotEmpty()) wrong("$INSTALL: this model is only started live, so there is nothing to install")
-            if (!live) for (code in model.codes) for (stock in stocks) if (install.none { it.code == code && it.stock == stock }) wrong("$INSTALL: no line for $code $stock")
-            val profile = model[Model.INSTALLER, PROFILE]
-            if (profile == null) install.firstOrNull { it.verdict != Verdict.REFUSE }?.let { wrong("$INSTALL: ${it.code} ${it.stock} is open, and [${Model.INSTALLER}] has no $PROFILE") }
-            if (profile != null && live) wrong("the model is only started live, and [${Model.INSTALLER}] has the $PROFILE $profile")
-            // Whoever has such a projector reads the reason in the report of the installer.
-            if (profile != null) install.firstOrNull { it.verdict == Verdict.REFUSE && it.why == null }?.let { wrong("$INSTALL: ${it.code} ${it.stock} is refused, and nothing says why") }
-            return Release(Decision.entries.singleOrNull { it.name == decision } ?: wrong("has the unknown decision $decision"), install, lines("starts"), own.items(TABLE, "candidates"), profile)
-        }
+        internal fun of(model: Model): Release = Reader(model).release()
     }
 }

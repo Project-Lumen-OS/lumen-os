@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.img;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -10,11 +9,11 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
-import org.lumen.download.ParallelDownload;
+import org.lumen.download.HttpRequest;
 
 /**
  * The download of one picture by address (plain Java, the host test runs it against a local server). It goes over the
- * one request of every Lumen app (apps/core/lumen-download, ParallelDownload.request): a redirect is followed by hand,
+ * one request of every Lumen app (apps/core/lumen-download, HttpRequest.request): a redirect is followed by hand,
  * at most five hops, and {@code allowed} (the switch "No contact with Lumen servers") is asked before EVERY connection,
  * the first address and each hop, so an address the switch has cut is never connected, whatever an earlier answer
  * said. Clear text is upgraded to https at every address (the app's network security config refuses it). A host that
@@ -53,7 +52,7 @@ final class ArtDownload {
             }
             return routed.get(first, ACCEPT, MAX_BYTES);
         }
-        ParallelDownload.Opener opener = new ParallelDownload.Opener() {
+        HttpRequest.Opener opener = new HttpRequest.Opener() {
             @Override public HttpURLConnection open(String u) throws IOException {
                 HttpURLConnection c = (HttpURLConnection) new URL(upgrade.apply(u)).openConnection();
                 c.setConnectTimeout(TIMEOUT_MS);
@@ -70,8 +69,8 @@ final class ArtDownload {
         };
         HttpURLConnection c;
         try {
-            c = ParallelDownload.request(opener, first, x -> { }, null);
-        } catch (ParallelDownload.Refused e) {              // the switch, or another scheme: nothing was connected
+            c = HttpRequest.request(opener, first, x -> { }, null);
+        } catch (HttpRequest.Refused e) {              // the switch, or another scheme: nothing was connected
             log.accept("img refused " + e.getMessage());
             return null;
         }
@@ -83,7 +82,7 @@ final class ArtDownload {
             }
             if (c.getContentLengthLong() > MAX_BYTES) return null;
             try (InputStream in = c.getInputStream()) {
-                return readAll(in);
+                return HttpRequest.read(in, MAX_BYTES);
             }
         } finally {
             c.disconnect();
@@ -93,18 +92,5 @@ final class ArtDownload {
     /** http becomes https: the app's network security config allows no clear text. */
     static String https(String url) {
         return url.regionMatches(true, 0, "http://", 0, 7) ? "https://" + url.substring(7) : url;
-    }
-
-    /** All of in (at most MAX_BYTES), null for no stream. */
-    static byte[] readAll(InputStream in) throws IOException {
-        if (in == null) return null;
-        ByteArrayOutputStream bo = new ByteArrayOutputStream(64 * 1024);
-        byte[] buf = new byte[16 * 1024];
-        int n;
-        while ((n = in.read(buf)) > 0) {
-            bo.write(buf, 0, n);
-            if (bo.size() > MAX_BYTES) throw new IllegalStateException("image too large");
-        }
-        return bo.toByteArray();
     }
 }

@@ -170,10 +170,13 @@ public final class LampStandby {
     /** Releases what enter took (wake lock, audio, catcher, deadline). The lamp is the caller's. */
     private static void end() {
         StandbyState.to(StandbyState.Phase.NONE);
-        Ui.main().removeCallbacks(sDeadline);
-        closeCatcher();
-        QuietSession.end("standby exit");
-        releaseScreen();
+        try {
+            Ui.main().removeCallbacks(sDeadline);
+            closeCatcher();
+            QuietSession.end("standby exit");
+        } finally {
+            releaseScreen();
+        }
     }
 
     // ================================================================== deadline

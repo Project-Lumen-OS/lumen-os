@@ -20,7 +20,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.lumen.projector.R;
-import org.lumen.remote.keys.KeyHook;
+import org.lumen.projector.ui.KeyFocus;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.theme.Overlays;
@@ -40,7 +40,7 @@ import org.lumen.ui.theme.TextStyle;
  * what the window shows from the parts here (type, icons, rows, the hint line).
  *
  * <p>One key rule for all of them (with the sensor card on screen OK on the gear of the quick menu
- * did nothing): an overlay takes no key and no focus while a Lumen panel is in front (KeyHook.appHasKeys: a menu
+ * did nothing): an overlay takes no key and no focus while a Lumen panel is in front (KeyFocus.ours: a menu
  * panel shown, a screen of the app resumed, a window of the app with the focus). Then the sheet's window is not
  * focusable, so the menu has the keys even where it sits below the overlay (an activity host), and
  * the sheet takes the keys back when the panel goes. While it has them: BACK closes or folds it, OK is its own action
@@ -68,7 +68,7 @@ public final class OverlayWindow {
     private static final Set<OverlayWindow> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
 
     static {
-        KeyHook.watch(OverlayWindow::panelsChanged);
+        KeyFocus.watch(OverlayWindow::panelsChanged);
     }
 
     private final Context c;
@@ -83,8 +83,9 @@ public final class OverlayWindow {
     private Runnable shownAgain;
     /** the window's own OK: its DOWN came here (not the press that opened the sheet) */
     private boolean okDown;
-    /** a grow or fold runs: a redraw waits for its end ({@link #later}) */
-    private boolean moving, folding;
+    /** While it grows or folds a redraw waits for the end ({@link #later}). */
+    private enum Motion { NONE, GROW, FOLD }
+    private Motion motion = Motion.NONE;
     private Runnable later;
     /** the small card's last size (px), where the sheet grows from and folds into */
     private int cardW, cardH;
@@ -108,7 +109,7 @@ public final class OverlayWindow {
     public boolean hasKeys() { return shown() && takesKeys() && root.hasWindowFocus(); }
 
     /** The one rule: only the full sheet ever takes keys, never while a Lumen panel is in front, never folding. */
-    private boolean takesKeys() { return shownMode == PanelMode.DETAIL && !folding && !KeyHook.appHasKeys(); }
+    private boolean takesKeys() { return shownMode == PanelMode.DETAIL && motion != Motion.FOLD && !KeyFocus.ours(); }
 
     /** BACK held on the small card: it takes the keys and {@code gone} runs on the press's release (CardKeys). */
     public void takeKeys(Runnable gone) {
@@ -117,7 +118,7 @@ public final class OverlayWindow {
     }
 
     public void hide() {
-        moving = folding = false;
+        motion = Motion.NONE;
         later = null;
         if (root != null && root.getParent() != null) {
             try {
@@ -138,7 +139,7 @@ public final class OverlayWindow {
      */
     public void show(PanelMode mode, Supplier<View> build, Runnable again) {
         if (!mode.visible()) { hide(); return; }
-        if (moving) {
+        if (motion != Motion.NONE) {
             later = again;
             return;
         }
@@ -148,8 +149,8 @@ public final class OverlayWindow {
             return;
         }
         boolean grow = false;
-        if (root == null || (shownMode == PanelMode.DETAIL) != detail) {
-            if (root != null && shownMode.card() && detail && root.getHeight() > 0) {
+        if (root == null || detail == shownMode.card()) {
+            if (root != null && detail && root.getHeight() > 0) {
                 cardW = root.getWidth();
                 cardH = root.getHeight();
                 grow = PanelMotion.on();
@@ -165,7 +166,7 @@ public final class OverlayWindow {
         root.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (detail && scroll != null && y > 0) scroll.post(() -> { if (scroll != null) scroll.scrollTo(0, y); });
         if (grow) {
-            moving = true;
+            motion = Motion.GROW;
             final FrameLayout r = root;
             PanelMotion.grow(box, cardRect(), RADIUS * px, () -> { if (root == r) moved(); });
         }
@@ -201,13 +202,13 @@ public final class OverlayWindow {
         return true;
     }
 
-    /** A Lumen panel came or went (KeyHook): every sheet on screen gives up or takes back the keys. */
+    /** A Lumen panel came or went (KeyFocus): every sheet on screen gives up or takes back the keys. */
     private static void panelsChanged() {
         for (OverlayWindow w : LIVE.toArray(new OverlayWindow[0])) w.refreshKeys();
     }
 
     private void refreshKeys() {
-        if (!shown() || shownMode != PanelMode.DETAIL || folding) return;
+        if (!shown() || shownMode != PanelMode.DETAIL || motion == Motion.FOLD) return;
         try {
             WindowManager.LayoutParams p = (WindowManager.LayoutParams) root.getLayoutParams();
             int flags = focusFlags(p.flags, takesKeys());
@@ -228,7 +229,7 @@ public final class OverlayWindow {
 
     /** The sheet folds into the card's place, the keys go back at once; {@code then} swaps the windows. */
     private void fold(Runnable then) {
-        moving = folding = true;
+        motion = Motion.FOLD;
         later = then;
         try {
             WindowManager.LayoutParams p = (WindowManager.LayoutParams) root.getLayoutParams();
@@ -247,7 +248,7 @@ public final class OverlayWindow {
     }
 
     private void moved() {
-        moving = false;
+        motion = Motion.NONE;
         Runnable next = later;
         later = null;
         if (next != null) next.run();
@@ -326,9 +327,7 @@ public final class OverlayWindow {
 
     /** Always on the small card: hold OK for the full sheet, hold BACK to hide the card. */
     public View cardHint(SignalLook look) {
-        LinearLayout l = new LinearLayout(c);
-        l.setOrientation(LinearLayout.HORIZONTAL);
-        l.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout l = line(0);
         l.addView(text(SignalPanel.text(c, SignalText.HINT_HOLD), HINT, look.mute), margins(0, 0, 10, 0));
         l.addView(hints(look, new int[] {R.drawable.lumen_ic_radio_on, R.drawable.lumen_ic_arrow_back},
                 new String[] {SignalPanel.text(c, SignalText.HINT_MORE), SignalPanel.text(c, SignalText.HINT_GONE)}));
@@ -337,9 +336,7 @@ public final class OverlayWindow {
 
     /** Remote keys as icons, each with its words. */
     public View hints(SignalLook look, int[] icons, String[] texts) {
-        LinearLayout l = new LinearLayout(c);
-        l.setOrientation(LinearLayout.HORIZONTAL);
-        l.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout l = line(0);
         for (int i = 0; i < icons.length; i++) {
             FrameLayout key = new FrameLayout(c);
             key.setBackground(round(look.key, 14));
@@ -352,9 +349,7 @@ public final class OverlayWindow {
 
     /** An icon, then {@code s} filling the rest of the line. */
     public LinearLayout iconLine(int icon, String s, TextStyle st, int ink, int iconInk) {
-        LinearLayout l = new LinearLayout(c);
-        l.setOrientation(LinearLayout.HORIZONTAL);
-        l.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout l = line(0);
         l.addView(icon(icon, st.size + 4, iconInk));
         TextView t = text(s, st, ink);
         l.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

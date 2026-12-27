@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.dsuinstall;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
 /**
  * The two blocks of misc the installer deals with.
  *
@@ -70,7 +73,6 @@ public final class Misc {
     public static final class Vab {
         public int version, mergeStatus, sourceSlot;
         public long magic;
-        public byte[] raw;
 
         /** what the HAL reports on slot current (libboot_control GetMiscVirtualAbMergeStatus) */
         public int status(int current) { return mergeStatus == MERGE_SNAPSHOTTED && sourceSlot == current ? MERGE_NONE : mergeStatus; }
@@ -90,7 +92,6 @@ public final class Misc {
         if (raw.length < VAB_SIZE) throw new IllegalArgumentException("short Virtual A/B message: " + raw.length + " bytes");
         byte[] r = Bin.slice(raw, 0, VAB_SIZE);
         Vab v = new Vab();
-        v.raw = r;
         v.version = r[0] & 0xff;
         v.magic = Bin.u32le(r, 1);
         v.mergeStatus = r[5] & 0xff;
@@ -139,6 +140,15 @@ public final class Misc {
             b.slots[i] = s;
         }
         return b;
+    }
+
+    /** the A/B block as it is now */
+    static Bcab bootRecord(Device d) throws IOException {
+        try (Blk misc = d.open(d.byName("misc"), false)) {
+            return decode(misc.read(BCAB_OFFSET, BCAB_SIZE));
+        } catch (IllegalArgumentException e) {
+            throw new IOException("A/B block: " + e.getMessage());
+        }
     }
 
     public static byte[] encode(Bcab st) {
@@ -199,9 +209,9 @@ public final class Misc {
     /** The 2048-byte BCB: command "boot-recovery", recovery arguments at 64, zeros elsewhere. */
     public static byte[] bcbWipe(String reason) {
         byte[] b = new byte[BCB_SIZE];
-        byte[] cmd = "boot-recovery".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        byte[] cmd = "boot-recovery".getBytes(StandardCharsets.US_ASCII);
         System.arraycopy(cmd, 0, b, 0, cmd.length);
-        byte[] args = ("recovery\n--wipe_data\n--reason=" + reason + "\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        byte[] args = ("recovery\n--wipe_data\n--reason=" + reason + "\n").getBytes(StandardCharsets.US_ASCII);
         if (args.length > 768) throw new IllegalArgumentException("recovery args too long");
         System.arraycopy(args, 0, b, 64, args.length);
         return b;

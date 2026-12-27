@@ -16,12 +16,18 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -30,10 +36,13 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import org.lumen.download.HttpRequest;
+import org.lumen.download.ParallelDownload;
 import org.lumen.moduleapi.CoreClient;
 import org.lumen.privacy.NoContact;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
+import org.lumen.system.WholeFile;
 
 /**
  * Lumen Store's work: the unit's facts from Lumen Core, the catalog ({@link SignedCatalog}), the offers (Access.decide over what is
@@ -61,20 +70,19 @@ final class Engine implements PassportView.Extras {
     private final ExecutorService work = Executors.newSingleThreadExecutor(r -> new Thread(r, "store-work"));
     private final Handler main = new Handler(Looper.getMainLooper());
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
-    private final Map<String, StoreView.Op> ops = new ConcurrentHashMap<>();
+    private final Map<String, Card.Op> ops = new ConcurrentHashMap<>();
+    /** The downloads that go on or wait for the worker, by package. Each has an object of its own, so one that was cancelled is not taken for the next. */
+    private final Map<String, Object> downloads = new HashMap<>();
     private volatile Phase phase = Phase.IDLE;
     private volatile Catalog catalog;
-    private volatile Access.Unit unit = new Access.Unit("", 0, CoreProtocol.API, "");
+    private volatile Access.Unit unit = new Access.Unit("", 0, CoreProtocol.API);
     private volatile List<Access.Offer> offers = Collections.emptyList();
     private volatile Map<String, String> installedNames = Collections.emptyMap();
     private volatile String deviceName = "", osVersion = "";
     /**
-     * The unit's UnitId as Lumen Core answers it (key {@link #CORE_UNIT} of its info; apps/core/lumen-privacy UnitId, the
-     * privacy-safe value of the serial), the unit an entitlement names; "" while Core does not answer it, and then no
-     * entitlement holds on this unit (every entitled entry stays hidden).
+     * The info key of the unit's UnitId (Lumen Core OP_INFO; apps/core/lumen-privacy UnitId, the privacy-safe value of the serial), the unit an entitlement names. While Core
+     * does not answer it no entitlement holds on this unit: every entitled entry stays hidden.
      */
-    private volatile String unitId = "";
-    /** The info key of the unit's UnitId (Lumen Core OP_INFO). */
     static final String CORE_UNIT = "unit";
     private volatile boolean coreRows;
     private final StoreArt art;
@@ -94,12 +102,8 @@ final class Engine implements PassportView.Extras {
 
     Phase phase() { return phase; }
 
-    long lastCheck() { return prefs.getLong("last_check", 0); }
-
-    StoreView view() { return StoreView.of(offers, installedNames, new HashMap<>(ops)); }
-
     /** The showcase of the offers now (tabs and cards, Shelf). */
-    Shelf shelf() { return Shelf.of(offers, view()); }
+    Shelf shelf() { return Shelf.of(offers, installedNames, new HashMap<>(ops)); }
 
     /** The unit's product name and Lumen OS version as Core reports them ("" until the first check). */
     String deviceName() { return deviceName; }
@@ -117,9 +121,22 @@ final class Engine implements PassportView.Extras {
     /** The page says so at once: an install that waits for the one before it is not pressed a second time. */
     void install(Access.Offer o) {
         if (o.build == null) return;
-        ops.put(o.module.pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 0));
+        Object me = new Object();
+        synchronized (downloads) {
+            downloads.put(o.module.pkg, me);
+            ops.put(o.module.pkg, Card.Op.downloading(0));
+        }
         changed();
-        work.execute(() -> installNow(o));
+        work.execute(() -> installNow(o, me));
+    }
+
+    /** The user has changed his mind before Android got the file: the page is as before at once, and nothing of the file stays. */
+    void cancel(Access.Offer o) {
+        synchronized (downloads) {
+            if (downloads.remove(o.module.pkg) == null) return;
+            ops.remove(o.module.pkg);
+        }
+        changed();
     }
 
     /**
@@ -134,7 +151,7 @@ final class Engine implements PassportView.Extras {
 
     void remove(Access.Offer o) {
         if (!o.removable) return;
-        ops.put(o.module.pkg, new StoreView.Op(StoreView.Op.Kind.REMOVING, 0));
+        ops.put(o.module.pkg, Card.Op.removing());
         changed();
         work.execute(() -> Installer.uninstall(app, o.module.pkg));
     }
@@ -143,7 +160,7 @@ final class Engine implements PassportView.Extras {
     void onSessionResult(String pkg, String op, boolean ok) {
         if (pkg == null) return;
         if (ok) ops.remove(pkg);
-        else ops.put(pkg, StoreView.Op.failed(Installer.OP_REMOVE.equals(op) ? StoreView.Op.Why.REMOVE : StoreView.Op.Why.INSTALL));
+        else ops.put(pkg, Card.Op.failed(Installer.OP_REMOVE.equals(op) ? Card.Why.REMOVE : Card.Why.INSTALL));
         work.execute(() -> {
             if (Installer.OP_STAGE.equals(op)) staged(pkg, ok);
             Catalog c = catalog;
@@ -218,11 +235,10 @@ final class Engine implements PassportView.Extras {
     private void load() {
         phase = Phase.LOADING;
         changed();
-        unit = unit();
-        about();
+        ask();
         // the facts the catalog rows are matched against, for a tester: adb logcat -d -s LumenStore
         Log.i(TAG, "unit: model " + unit.model + ", Lumen code " + unit.lumenCode + ", Core API " + unit.coreApi
-                + ", unit " + (unitId.isEmpty() ? "unknown" : unitId));
+                + ", unit " + (unit.unitId.isEmpty() ? "unknown" : unit.unitId));
         Catalog fresh = null;
         boolean online = true, bad = false;
         if (NoContact.on(app)) {
@@ -243,30 +259,33 @@ final class Engine implements PassportView.Extras {
         }
         if (fresh != null) {
             art.prune(fresh);
-            prefs.edit().putLong("last_check", System.currentTimeMillis()).apply();
+            prune();
         }
         phase = !online ? Phase.OFFLINE : bad ? Phase.BAD : Phase.READY;
         changed();
     }
 
     /**
-     * The unit's facts from Lumen Core (empty facts without a Core: then only builds for every model show, and never a
+     * The unit's facts from Lumen Core (without a Core only builds for every model show, and never a
      * Core update), with what the image's Core watchdog decided: the Core versions it rolled back here, and whether the
-     * image has it at all (no watchdog, no Core update).
+     * image has it at all (no watchdog, no Core update). The product name and the Lumen OS version are for the header (Core API level 5 names them);
+     * only a Core that serves module rows (the rows capability, level 4) has the pin places named.
      */
-    private Access.Unit unit() {
+    private void ask() {
         Set<Long> refused = CoreUpdate.refused(prop(CoreUpdate.PROP_REFUSED));
         boolean watch = new File(CoreUpdate.WATCH_SCRIPT).isFile();
         if (!refused.isEmpty()) Log.i(TAG, "Core versions rolled back here: " + refused + " (" + prop(CoreUpdate.PROP_ROLLBACK) + ")");
         Bundle b = CoreClient.call(app, CoreProtocol.OP_INFO, null);
-        java.util.List<String> abis = java.util.Arrays.asList(android.os.Build.SUPPORTED_ABIS);   // a build's abis (format 4)
-        if (!CoreClient.ok(b)) {
-            Log.w(TAG, "Lumen Core: " + b.getString(CoreProtocol.KEY_ERROR));
-            return new Access.Unit("", 0, CoreProtocol.API, "", refused, watch, abis);
-        }
-        return new Access.Unit(b.getString(CoreProtocol.KEY_MODEL), b.getLong(CoreProtocol.KEY_LUMEN_CODE, 0),
-                b.getInt(CoreProtocol.KEY_API, CoreProtocol.API), b.getString(CoreProtocol.KEY_SERIAL_SHA256), refused, watch, abis,
-                b.getString(CORE_UNIT));
+        boolean core = CoreClient.ok(b);
+        if (!core) Log.w(TAG, "Lumen Core: " + b.getString(CoreProtocol.KEY_ERROR));
+        unit = new Access.Unit(core ? b.getString(CoreProtocol.KEY_MODEL) : "", core ? b.getLong(CoreProtocol.KEY_LUMEN_CODE, 0) : 0,
+                core ? b.getInt(CoreProtocol.KEY_API, CoreProtocol.API) : CoreProtocol.API, refused, watch, List.of(android.os.Build.SUPPORTED_ABIS),
+                core ? b.getString(CORE_UNIT) : null);
+        String[] caps = core ? b.getStringArray(CoreProtocol.KEY_CAPABILITIES) : null;
+        coreRows = caps != null && Arrays.asList(caps).contains(CoreProtocol.CAP_ROWS);
+        if (!core) return;                                      // the header keeps the last name
+        deviceName = nz(b.getString(CoreProtocol.KEY_NAME));
+        osVersion = nz(b.getString(CoreProtocol.KEY_LUMEN));
     }
 
     /** A system property ("" when unreadable): the Store is platform-signed, android.os.SystemProperties is open to it. */
@@ -277,24 +296,6 @@ final class Engine implements PassportView.Extras {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return "";
         }
-    }
-
-    /**
-     * The product name and Lumen OS version for the Store's header (Core API level 5 names them; "" before), and
-     * whether Core serves module rows (the rows capability, level 4): only then the pin places are named.
-     */
-    private void about() {
-        Bundle b = CoreClient.call(app, CoreProtocol.OP_INFO, null);
-        if (!CoreClient.ok(b)) {
-            coreRows = false;
-            unitId = "";
-            return;
-        }
-        deviceName = nz(b.getString(CoreProtocol.KEY_NAME));
-        osVersion = nz(b.getString(CoreProtocol.KEY_LUMEN));
-        unitId = nz(b.getString(CORE_UNIT));
-        String[] caps = b.getStringArray(CoreProtocol.KEY_CAPABILITIES);
-        coreRows = caps != null && java.util.Arrays.asList(caps).contains(CoreProtocol.CAP_ROWS);
     }
 
     private static String nz(String s) { return s == null ? "" : s.trim(); }
@@ -340,7 +341,7 @@ final class Engine implements PassportView.Extras {
         File f = new File(entitlements(), item + ".token");
         if (!f.isFile()) return out;
         try (InputStream in = new FileInputStream(f)) {
-            out.add(new String(StoreNet.read(in, Entitlement.MAX_TOKEN), StandardCharsets.UTF_8));
+            out.add(new String(HttpRequest.read(in, Entitlement.MAX_TOKEN), StandardCharsets.UTF_8));
         } catch (IOException e) {
             Log.w(TAG, "entitlement " + f.getName() + ": " + e);
         }
@@ -350,7 +351,7 @@ final class Engine implements PassportView.Extras {
     /** The token that lets this unit have entitled entry {@code m} now, null when none does (or {@code m} is free). */
     private String entitlement(Catalog.Module m) {
         if (m.access != Catalog.Terms.ENTITLED) return null;
-        return Entitlement.best(tokens(m.id), m.id, unitId, unit.model, System.currentTimeMillis() / 1000, signed.certs());
+        return Entitlement.best(tokens(m.id), m.id, unit.unitId, unit.model, System.currentTimeMillis() / 1000, signed.certs());
     }
 
     /**
@@ -361,22 +362,19 @@ final class Engine implements PassportView.Extras {
     void entitle(String token, Runnable done) {
         work.execute(() -> {
             try {
-                if (unit.model.isEmpty()) {                   // before the first catalog check: the unit's facts first
-                    unit = unit();
-                    about();
-                }
+                if (unit.model.isEmpty()) ask();              // before the first catalog check: the unit's facts first
                 long now = System.currentTimeMillis() / 1000;
                 Entitlement e = Entitlement.read(token, signed.certs());
-                if (!e.holds(e.item, unitId, unit.model, now)) {
+                if (!e.holds(e.item, unit.unitId, unit.model, now)) {
                     Log.w(TAG, "entitlement for " + e.item + " refused: not for this unit, or expired");
                     return;
                 }
                 File f = new File(entitlements(), e.item + ".token");
                 List<String> both = tokens(e.item);
                 both.add(token);
-                String keep = Entitlement.best(both, e.item, unitId, unit.model, now, signed.certs());
+                String keep = Entitlement.best(both, e.item, unit.unitId, unit.model, now, signed.certs());
                 Files.createDirectories(f.getParentFile().toPath());
-                Files.write(f.toPath(), keep.getBytes(StandardCharsets.UTF_8));
+                WholeFile.write(f, keep.getBytes(StandardCharsets.UTF_8));
                 Log.i(TAG, "entitlement for " + e.item + " kept, until " + e.expires);
                 Catalog c = catalog;
                 if (c != null) offers = decide(c);
@@ -392,26 +390,66 @@ final class Engine implements PassportView.Extras {
     }
 
     // ------------------------------------------------------------------ install
-    private void installNow(Access.Offer o) {
+    private File file(String pkg, Catalog.Build b) { return new File(app.getCacheDir(), pkg + "-" + b.versionCode + ".apk"); }
+
+    /** What downloads have left that no offer of the catalog names any more. */
+    private void prune() {
+        Set<String> named = new HashSet<>();
+        for (Access.Offer o : offers) if (o.build != null) named.add(file(o.module.pkg, o.build).getName());
+        File[] left = app.getCacheDir().listFiles((dir, name) -> name.contains(".apk") && !named.contains(name.substring(0, name.indexOf(".apk") + 4)));
+        if (left != null) for (File f : left) if (!f.delete()) Log.w(TAG, "left " + f);
+    }
+
+    /** The download {@code me} goes on and shows {@code percent}; false when the user has cancelled it. */
+    private boolean downloading(String pkg, Object me, int percent) {
+        synchronized (downloads) {
+            if (downloads.get(pkg) != me) return false;
+            Card.Op was = ops.put(pkg, Card.Op.downloading(percent));
+            if (was != null && was.state == Card.State.DOWNLOADING && was.percent == percent) return true;
+        }
+        changed();
+        return true;
+    }
+
+    /** From here on it is Android's and nobody can cancel it; false when somebody has. */
+    private boolean installing(String pkg, Object me) {
+        synchronized (downloads) {
+            if (!downloads.remove(pkg, me)) return false;
+            ops.put(pkg, Card.Op.installing());
+        }
+        changed();
+        return true;
+    }
+
+    /** The page says where it stopped; false when it was cancelled before that. */
+    private boolean failed(String pkg, Object me, Card.Why stage) {
+        synchronized (downloads) {
+            if (!downloads.remove(pkg, me) && stage != Card.Why.INSTALL) return false;
+            ops.put(pkg, Card.Op.failed(stage));
+        }
+        changed();
+        return true;
+    }
+
+    private void installNow(Access.Offer o, Object me) {
         Catalog.Build b = o.build;
         String pkg = o.module.pkg;
-        File apk = new File(app.getCacheDir(), pkg + "-" + b.versionCode + ".apk");
-        StoreView.Op.Why stage = StoreView.Op.Why.DOWNLOAD;     // where a failure stops (the page says why)
+        File apk = file(pkg, b);
+        Card.Why stage = Card.Why.DOWNLOAD;     // where a failure stops (the page says why)
+        boolean keep = false;
         try {
+            if (!downloading(pkg, me, 0)) return;               // cancelled while it waited
             boolean entitled = o.module.access == Catalog.Terms.ENTITLED;
             String token = entitled ? entitlement(o.module) : null;
             if (entitled && token == null) {                    // held when offered, gone since (expired, removed)
-                stage = StoreView.Op.Why.CHECK;
+                stage = Card.Why.CHECK;
                 throw new IOException("no entitlement for " + o.module.id + " on this unit");
             }
-            String sha = StoreNet.download(b.url, apk, b.size, token, pct -> {
-                ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, pct));
-                changed();
-            });
-            stage = StoreView.Op.Why.CHECK;
+            StoreNet.download(b.url, apk, b.size, b.sha256, token, percent -> downloading(pkg, me, percent));
+            stage = Card.Why.CHECK;
             int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_PERMISSIONS;
             PackageInfo pi = app.getPackageManager().getPackageArchiveInfo(apk.getPath(), flags);
-            String why = Access.check(o.module, b, sha, apk.length(), pi == null ? null : pi.packageName,
+            String why = Access.check(o.module, b, sha256(apk), apk.length(), pi == null ? null : pi.packageName,
                     pi == null ? -1 : pi.getLongVersionCode(), signers(pi));
             if (why == null && entitled) {                      // GPL: an entitled APK never carries a kernel part
                 try (InputStream in = new FileInputStream(apk)) {
@@ -421,21 +459,31 @@ final class Engine implements PassportView.Extras {
             boolean core = o.module.kind == Catalog.Kind.CORE;
             if (why == null && core) why = Access.checkCore(b, requested(pi), factoryPermissions(pkg));
             if (why != null) throw new IOException("check failed: " + why);
-            stage = StoreView.Op.Why.INSTALL;
-            ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.INSTALLING, 0));
-            changed();
+            if (!installing(pkg, me)) return;
+            stage = Card.Why.INSTALL;
             if (core) {                       // a persistent system app: Android takes its update only as a staged install
                 prefs.edit().putLong("staging." + pkg, b.versionCode).apply();
                 Installer.stage(app, pkg, apk);
             } else {
                 Installer.install(app, pkg, apk);
             }
+        } catch (HttpRequest.Stopped e) {
+            Log.i(TAG, "install " + pkg + ": cancelled");
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "install " + pkg + ": " + e);
-            ops.put(pkg, StoreView.Op.failed(stage));
-            changed();
+            // what has come of the file stays, and the next try goes on from there
+            keep = failed(pkg, me, stage) && stage == Card.Why.DOWNLOAD;
         } finally {
-            if (!apk.delete() && apk.exists()) Log.w(TAG, "left " + apk);
+            if (!keep) ParallelDownload.discard(apk);
+        }
+    }
+
+    private static String sha256(File f) throws IOException {
+        try (DigestInputStream in = new DigestInputStream(new FileInputStream(f), MessageDigest.getInstance("SHA-256"))) {
+            in.transferTo(OutputStream.nullOutputStream());
+            return HexFormat.of().formatHex(in.getMessageDigest().digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException(e);
         }
     }
 

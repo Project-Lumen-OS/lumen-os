@@ -54,13 +54,15 @@ public final class KeyOrderTest {
     private final LampOff light = new LampOff(new LampOff.Light() {
         @Override public void off(Consumer<Boolean> done) { done.accept(true); }
 
-        @Override public void on() { did.add("light"); }
+        @Override public void on(Runnable lit) { did.add("light"); }
     }, new LampOff.Marker() {
         @Override public boolean thisBoot() { return false; }
 
         @Override public boolean earlierBoot() { return false; }
 
-        @Override public void mark(boolean off) {}
+        @Override public void keep(Consumer<Boolean> kept) { kept.accept(true); }
+
+        @Override public void clear() {}
     });
 
     private final KeyActions family = new KeyActions() {

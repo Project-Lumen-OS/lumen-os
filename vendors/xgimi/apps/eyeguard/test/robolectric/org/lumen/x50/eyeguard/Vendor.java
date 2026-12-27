@@ -24,7 +24,7 @@ import org.robolectric.util.ReflectionHelpers;
 final class Vendor {
     static final String DISPLAY = "IDisplayManager", SYSTEM = "ISystemManager", POWER = "IPowerManager";
     private static final String PACKAGE = "xgimi.hardware.gmpf.";
-    /** The eight calls of devices/g0111/research/allowed_x50eyeguard.tsv but for the two of the guard: no setter of eye protection (61, 66, 101, 126). */
+    /** The eight calls of calls.tsv but for the two of the guard: no setter of eye protection (61, 66, 101, 126). */
     static final Set<String> ALLOWED = Set.of(DISPLAY + " 62", DISPLAY + " 127", SYSTEM + " 32(1)", SYSTEM + " 32(2)", SYSTEM + " 33", SYSTEM + " 36(1)", POWER + " 2(0)", POWER + " 2(1)");
 
     private static Vendor running;
@@ -45,7 +45,7 @@ final class Vendor {
     /** A vendor whose interface has this hash. The app has a new process, which knows no service yet. */
     static Vendor start(String hash) {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
-        for (String said : new String[] {"last", "at", "skipped"}) ReflectionHelpers.<Map<?, ?>>getField(ReflectionHelpers.getStaticField(AidlTransport.class, "LOG"), said).clear();
+        ReflectionHelpers.<Map<?, ?>>getField(ReflectionHelpers.getStaticField(AidlTransport.class, "LOG"), "lines").clear();
         return running = new Vendor(hash);
     }
 

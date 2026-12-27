@@ -12,21 +12,18 @@ import org.lumen.projector.model.RealCinema;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.CoreLight;
 import org.lumen.projector.modules.DimHal;
+import org.lumen.projector.panel.MenuTokens;
 import org.lumen.projector.picture.AiScenes;
-import org.lumen.projector.picture.CustomPictureHal;
 import org.lumen.projector.picture.PictureHal;
-import org.lumen.projector.picture.PictureItem;
-import org.lumen.projector.picture.PicturePageHal;
 import org.lumen.projector.picture.PicturePageSequences;
 import org.lumen.projector.picture.PictureSequences;
-import org.lumen.projector.picture.ProPictureHal;
 import org.lumen.projector.picture.ProPictureSequences;
 
 /**
  * The pages of the picture: the light level, the iris, the picture modes with the user's own ones, their levels, the dynamic black, motion, gamut, contrast, gamma
  * and noise. A row that the stock of the model does not have is refused here.
  */
-public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, ProPictureHal, CustomPictureHal, DimHal {
+public class PictureGmpf extends Gmpf implements PictureHal, DimHal {
     @Override public int lightLevel() throws RemoteException {
         stockGuard(FeatureId.LAMP, "lightLevel");
         return call(GmpfCall.GET_DLP_LUMENS_LEVEL, null, Parcel::readByte);
@@ -34,8 +31,8 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
 
     @Override public void lightLevelSet(int level) throws RemoteException {
         stockGuard(FeatureId.LAMP, "lightLevelSet");
-        if (level == PicturePageHal.LIGHT_BOOST) boostGuard("lightLevelSet " + level);     // the Boost step: Boost models only
-        else if (level < PicturePageHal.LIGHT_MIN || level > PicturePageHal.LIGHT_MAX) throw new IllegalArgumentException("light level " + level);
+        if (level == PictureHal.LIGHT_BOOST) boostGuard("lightLevelSet " + level);     // the Boost step: Boost models only
+        else if (level < PictureHal.LIGHT_MIN || level > PictureHal.LIGHT_MAX) throw new IllegalArgumentException("light level " + level);
         try {
             call(GmpfCall.SET_DLP_LUMENS_LEVEL, p -> p.writeByte((byte) level), p -> null);
         } finally {
@@ -99,11 +96,11 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
     }
 
     @Override public boolean dynamicContrast() throws RemoteException {
-        return call(GmpfCall.GET_TV_DYNAMIC_CONTRAST_ENABLE, p -> p.writeInt(PicturePageHal.PICTURE_SOURCE), Parcel::readBoolean);
+        return call(GmpfCall.GET_TV_DYNAMIC_CONTRAST_ENABLE, p -> p.writeInt(PictureHal.PICTURE_SOURCE), Parcel::readBoolean);
     }
 
     @Override public boolean dynamicContrastSet(boolean on) throws RemoteException {
-        return call(GmpfCall.SET_TV_DYNAMIC_CONTRAST_ENABLE, p -> { p.writeInt(PicturePageHal.PICTURE_SOURCE); p.writeBoolean(on); },
+        return call(GmpfCall.SET_TV_DYNAMIC_CONTRAST_ENABLE, p -> { p.writeInt(PictureHal.PICTURE_SOURCE); p.writeBoolean(on); },
                 Parcel::readBoolean);
     }
 
@@ -111,7 +108,7 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
         if (!ModelMenu.of(Unit.model()).offered(id)) {
             throw new IllegalArgumentException("setPictureMode " + id + " is not a stock picture mode of this model's menu");
         }
-        return call(GmpfCall.SET_PICTURE_MODE, p -> { p.writeInt(PicturePageHal.PICTURE_SOURCE); p.writeInt(id); }, Parcel::readBoolean);
+        return call(GmpfCall.SET_PICTURE_MODE, p -> { p.writeInt(PictureHal.PICTURE_SOURCE); p.writeInt(id); }, Parcel::readBoolean);
     }
 
     @Override public int customCreate() throws RemoteException {
@@ -132,7 +129,7 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
     }
 
     @Override public boolean customSelect(int id) throws RemoteException {
-        return call(GmpfCall.SET_PICTURE_MODE, p -> { p.writeInt(PicturePageHal.PICTURE_SOURCE); p.writeInt(userId(id)); }, Parcel::readBoolean);
+        return call(GmpfCall.SET_PICTURE_MODE, p -> { p.writeInt(PictureHal.PICTURE_SOURCE); p.writeInt(userId(id)); }, Parcel::readBoolean);
     }
 
     /** CreateNewCustomImageMode argument of the stock menu: the new mode copies the mode in use. */
@@ -155,7 +152,7 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
         if (scene < AI_SCENE_FIRST || scene > AI_SCENE_LAST) {
             throw new IllegalArgumentException("setPictureMode " + scene + " is not an AI scene (10..17)");
         }
-        return call(GmpfCall.SET_PICTURE_MODE, p -> { p.writeInt(PicturePageHal.PICTURE_SOURCE); p.writeInt(scene); }, Parcel::readBoolean);
+        return call(GmpfCall.SET_PICTURE_MODE, p -> { p.writeInt(PictureHal.PICTURE_SOURCE); p.writeInt(scene); }, Parcel::readBoolean);
     }
 
     /** PicturePageSequences.pictureModeChoose right after 33: the AI picture quality handles the app's own write (AiScenes). */
@@ -163,21 +160,21 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
         AiScenes.afterOwnWrite(this, id);
     }
 
-    @Override public int pictureGet(PictureItem item) throws RemoteException {
+    @Override public int pictureGet(PictureHal.Item item) throws RemoteException {
         switch (item) {
-            case BRIGHTNESS: return call(GmpfCall.GET_BRIGHTNESS, p -> p.writeInt(PicturePageHal.PICTURE_SOURCE), Parcel::readInt);
-            case CONTRAST: return call(GmpfCall.GET_CONTRAST, p -> p.writeInt(PicturePageHal.PICTURE_SOURCE), Parcel::readInt);
-            case SATURATION: return call(GmpfCall.GET_SATURATION, p -> p.writeInt(PicturePageHal.PICTURE_SOURCE), Parcel::readInt);
-            case SHARPNESS: return call(GmpfCall.GET_SHARPNESS, p -> p.writeInt(PicturePageHal.PICTURE_SOURCE), Parcel::readInt);
+            case BRIGHTNESS: return call(GmpfCall.GET_BRIGHTNESS, p -> p.writeInt(PictureHal.PICTURE_SOURCE), Parcel::readInt);
+            case CONTRAST: return call(GmpfCall.GET_CONTRAST, p -> p.writeInt(PictureHal.PICTURE_SOURCE), Parcel::readInt);
+            case SATURATION: return call(GmpfCall.GET_SATURATION, p -> p.writeInt(PictureHal.PICTURE_SOURCE), Parcel::readInt);
+            case SHARPNESS: return call(GmpfCall.GET_SHARPNESS, p -> p.writeInt(PictureHal.PICTURE_SOURCE), Parcel::readInt);
             default: throw new IllegalArgumentException(String.valueOf(item));
         }
     }
 
-    @Override public boolean pictureSet(PictureItem item, int v) throws RemoteException {
-        if (v < PicturePageHal.PICTURE_MIN || v > PicturePageHal.PICTURE_MAX) {
+    @Override public boolean pictureSet(PictureHal.Item item, int v) throws RemoteException {
+        if (v < PictureHal.PICTURE_MIN || v > PictureHal.PICTURE_MAX) {
             throw new IllegalArgumentException(item + " " + v + " is outside the stock range 0..100");
         }
-        Args a = p -> { p.writeInt(PicturePageHal.PICTURE_SOURCE); p.writeInt(v); };
+        Args a = p -> { p.writeInt(PictureHal.PICTURE_SOURCE); p.writeInt(v); };
         switch (item) {
             case BRIGHTNESS: return call(GmpfCall.SET_BRIGHTNESS, a, Parcel::readBoolean);
             case CONTRAST: return call(GmpfCall.SET_CONTRAST, a, Parcel::readBoolean);
@@ -194,7 +191,7 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
 
     @Override public void irisLevelSet(int level) throws RemoteException {
         stockGuard(FeatureId.PICTURE_IRIS, "irisLevelSet");
-        if (!PicturePageSequences.isIrisLevel(level)) throw new IllegalArgumentException("iris level " + level);
+        if (MenuTokens.IRIS.word(level) == null) throw new IllegalArgumentException("iris level " + level);
         call(GmpfCall.SET_IRIS_LEVEL, p -> p.writeInt(level), Parcel::readInt);
     }
 
@@ -319,13 +316,13 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
 
     @Override public int gamutSet(int value) throws RemoteException {
         extraGuard(FeatureId.PICTURE_GAMUT, "gamutSet");
-        if (PictureSequences.token(PictureSequences.GAMUT_TOKENS, PictureSequences.GAMUT_VALUES, value) == null) {
+        if (PictureSequences.GAMUT.word(value) == null) {
             throw new IllegalArgumentException("gamut " + value);
         }
         return call(GmpfCall.SWITCH_DISP_COLOR_SPACE, p -> p.writeInt(value), Parcel::readInt);
     }
 
-    private static final int W = ProPictureHal.WINDOW;
+    private static final int W = PictureHal.WINDOW;
 
     @Override public boolean userLight(int mode, int sys, int all) throws RemoteException {
         stockGuard(FeatureId.LAMP, "userLight");
@@ -353,7 +350,7 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
 
     @Override public boolean noiseSet(int level) throws RemoteException {
         extraGuard(FeatureId.PICTURE_NOISE, "noiseSet");
-        if (ProPictureSequences.at(ProPictureSequences.NOISE_TOKENS, level) == null) throw new IllegalArgumentException("noise " + level);
+        if (ProPictureSequences.NOISE.word(level) == null) throw new IllegalArgumentException("noise " + level);
         return call(GmpfCall.SET_3DNR, p -> { p.writeInt(W); p.writeInt(level); }, Parcel::readBoolean);
     }
 
@@ -364,7 +361,7 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
 
     @Override public boolean localContrastSet(int level) throws RemoteException {
         extraGuard(FeatureId.PICTURE_LOCAL_CONTRAST, "localContrastSet");
-        if (ProPictureSequences.at(ProPictureSequences.LOCAL_CONTRAST_TOKENS, level) == null) {
+        if (ProPictureSequences.LOCAL_CONTRAST.word(level) == null) {
             throw new IllegalArgumentException("local contrast " + level);
         }
         return call(GmpfCall.SET_UCD_LEVEL, p -> { p.writeInt(W); p.writeInt(level); }, Parcel::readBoolean);

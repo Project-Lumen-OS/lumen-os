@@ -20,6 +20,8 @@ public class View {
 
     public void setSoundEffectsEnabled(boolean on) { sounds = on; }
 
+    public void playSoundEffect(int effect) { }
+
     /** As Android: only a focusable view takes the focus. */
     public boolean requestFocus() { focused = focusable; return focused; }
 }

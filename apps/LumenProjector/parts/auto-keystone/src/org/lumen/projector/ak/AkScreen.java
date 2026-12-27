@@ -24,6 +24,8 @@ import android.widget.FrameLayout;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
+import org.lumen.projector.ak.AkSteps.Action;
+import org.lumen.projector.ak.AkSteps.Action;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.system.FirstSetup;
@@ -207,47 +209,51 @@ public final class AkScreen {
             if (sShown) hide("standby");
             return true;
         }
-        int action = AkSteps.action(type, value, sHost.boards());
+        Action action = AkSteps.action(type, value, sHost.boards());
         boolean hidden = RUN.hidden();
-        if (RUN.drops(type, AkSteps.acks(action), SystemClock.uptimeMillis())) {
+        if (RUN.drops(type, action.acked, SystemClock.uptimeMillis())) {
             Log.i(TAG, type + " \"" + value + "\" after BACK: not shown, not acked (the vendor times out on its own)");
             return true;
         }
         if (hidden && !RUN.hidden()) Log.i(TAG, type + ": the AK run hidden by BACK is over");
         switch (action) {
-            case AkSteps.RESULT:
-                return AkNotices.onResult(value, sShown);
-            case AkSteps.HIDE:
+            case RESULT -> { return AkNotices.onResult(value, sShown); }
+            case HIDE -> {
                 Log.i(TAG, "110: hide (no ack)");
                 hide("110");
-                return true;
-            case AkSteps.CORNERS:
-                onCorners(value);
-                return true;
-            case AkSteps.DETECT:
+            }
+            case CORNERS -> onCorners(value);
+            case DETECT -> {
                 // Known gap (see header): no verified env-monitor pattern, so no ack;
                 // do not leave the 106 curtain up until the watchdog fires.
                 Log.w(TAG, type + " \"" + value + "\": env-monitor pattern not implemented, not acked"
                         + (sShown ? "; hiding the overlay" : ""));
                 hide("detect unsupported");
-                return true;
-            case AkSteps.NOT_OURS:
-                // 116 = the AK report (JSON): no UI step, nothing to ack;
-                // 108, 111, 112, 117, 120 of a lattice family: not a step there, silent as before
-                boolean stepType = type == 106 || type == 107 || (type >= 113 && type <= 115) || type == 118
-                        || (type == 108 && sHost.boards());
-                if (stepType && (type != 118 || !"AK_Tof_Stage_End".equals(value))) {
-                    Log.w(TAG, type + " \"" + value + "\": UI mode not supported (no verified pattern), not acked");
-                }
+            }
+            case NOT_OURS -> {
+                if (unknownMode(type, value)) Log.w(TAG, type + " \"" + value + "\": UI mode not supported (no verified pattern), not acked");
                 return false;
-            default:
-                onStep(type, action, value);
-                return true;
+            }
+            default -> onStep(type, action, value);
         }
+        return true;
+    }
+
+    /**
+     * A step whose value nobody knows. 116 = the AK report (JSON): no UI step, nothing to ack;
+     * 108, 111, 112, 117, 120 of a lattice family: not a step there, silent as before.
+     */
+    private static boolean unknownMode(int type, String value) {
+        return switch (type) {
+            case 106, 107, 113, 114, 115 -> true;
+            case 108 -> sHost.boards();
+            case 118 -> !"AK_Tof_Stage_End".equals(value);
+            default -> false;
+        };
     }
 
     // ================================================================== steps
-    private static void onStep(int type, int action, String value) {
+    private static void onStep(int type, Action action, String value) {
         if (!ensureShown()) {
             Log.e(TAG, type + ": overlay window could not be shown, not acked");
             return;
@@ -256,28 +262,25 @@ public final class AkScreen {
         armWatchdog();
         Log.i(TAG, "step " + type + (sHost.boards() ? " \"" + value + "\"" : ""));
         switch (action) {
-            case AkSteps.CURTAIN: step106(tok, value); break;
-            case AkSteps.PATTERN: step107(tok, value); break;
-            case AkSteps.FADE: step113(tok, 113, false); break;
-            case AkSteps.FADE_GONE: step113(tok, 108, true); break;
-            case AkSteps.END:
+            case CURTAIN -> step106(tok, value);
+            case PATTERN -> step107(tok, value);
+            case FADE -> step113(tok, 113, false);
+            case FADE_GONE -> step113(tok, 108, true);
+            case END -> {
                 ack(114, tok);
                 hide("114");
-                break;
-            case AkSteps.ZOOM: step115(tok, value); break;
-            case AkSteps.WHITE: step116(tok); break;
-            case AkSteps.DONE:
-                sWarp.startDone(() -> ack(118, tok));
-                break;
-            default:
-                break;
+            }
+            case ZOOM -> step115(tok, value);
+            case WHITE -> step116(tok);
+            case DONE -> sWarp.startDone(() -> ack(118, tok));
+            default -> { }
         }
     }
 
     /** 106: AK2Window.show(106) non-LCD branch. */
     private static void step106(int tok, String value) {
         sPattern.newRun();
-        sPattern.prepare(sPattern.layout(AkSteps.CURTAIN, value));
+        sPattern.prepare(sPattern.layout(Action.CURTAIN, value));
         sWarp.resetFull();                                     // initAllData
         sMainLayer.setVisibility(View.GONE);
         sWhite.setVisibility(View.GONE);
@@ -307,16 +310,12 @@ public final class AkScreen {
 
     /** 107: pattern full screen on the black layer, ack once the frame is on screen. */
     private static void step107(int tok, String value) {
-        if (!sPattern.show(sPattern.layout(AkSteps.PATTERN, value))) {
+        if (!sPattern.show(sPattern.layout(Action.PATTERN, value))) {
             Log.e(TAG, "107: no pattern, not acked");
             return;
         }
-        if (sFadeAnim != null) sFadeAnim.cancel();
-        sWarp.setAlpha(1f);
         sWarp.setMode(AkWarpView.MODE_PATTERN);
-        sCurtain.setVisibility(View.GONE);
-        sWarp.setVisibility(View.VISIBLE);
-        sMainLayer.setVisibility(View.VISIBLE);
+        bringPattern();
         sWarp.invalidate();
         AkNotices.onOverlayShown();                            // the card must not be in the photo
         final long extra = sFirstPattern ? FIRST_PATTERN_EXTRA_MS : 0;
@@ -330,17 +329,22 @@ public final class AkScreen {
      * handles for 109), so 115 is acked only once the pattern frame is really on screen.
      */
     private static void step115(int tok, String value) {
-        if (!sPattern.show(sPattern.layout(AkSteps.ZOOM, value))) {
+        if (!sPattern.show(sPattern.layout(Action.ZOOM, value))) {
             Log.e(TAG, "115: no pattern, not acked");
             return;
         }
+        bringPattern();
+        sWarp.setMode(AkWarpView.MODE_ZOOM);                   // invalidates
+        ackAfterFrame(115, tok, 0);
+    }
+
+    /** The pattern on its black layer, whatever covered or faded it before. */
+    private static void bringPattern() {
         if (sFadeAnim != null) sFadeAnim.cancel();
         sWarp.setAlpha(1f);
         sCurtain.setVisibility(View.GONE);
         sWarp.setVisibility(View.VISIBLE);
         sMainLayer.setVisibility(View.VISIBLE);
-        sWarp.setMode(AkWarpView.MODE_ZOOM);                   // invalidates
-        ackAfterFrame(115, tok, 0);
     }
 
     /** Acks {@code type} once the frame just invalidated was committed (+extra ms), at most once. */
@@ -370,14 +374,10 @@ public final class AkScreen {
         }
         final int tok = ++sToken;
         armWatchdog();
-        if (sPattern.show(sPattern.layout(AkSteps.CORNERS, value))) sWarp.setMode(AkWarpView.MODE_PATTERN);
+        if (sPattern.show(sPattern.layout(Action.CORNERS, value))) sWarp.setMode(AkWarpView.MODE_PATTERN);
         // Stock re-sets the pattern image here. We also make the layer visible, in case our 8 s
         // watchdog hid it while the vendor was still computing (stock had no such watchdog).
-        if (sFadeAnim != null) sFadeAnim.cancel();
-        sWarp.setAlpha(1f);
-        sCurtain.setVisibility(View.GONE);
-        sWarp.setVisibility(View.VISIBLE);
-        sMainLayer.setVisibility(View.VISIBLE);
+        bringPattern();
         Log.i(TAG, "step 109 \"" + value + "\" (" + AkPatternSpec.W + "x" + AkPatternSpec.H + " units -> view "
                 + sWarp.getWidth() + "x" + sWarp.getHeight() + ")" + (q == null ? " (unparsable: pattern stays full)" : ""));
         sMain.postDelayed(() -> {
@@ -388,24 +388,24 @@ public final class AkScreen {
                 w = m.widthPixels;
                 h = m.heightPixels;
             }
-            // stock 1920 x 1080 units scaled to the view; a quad that cannot be in them is in UI pixels
-            // (a vendor that reports the 3840 x 2160 OSD region at the 4K UI): AkPatternSpec.cornerScale
-            float[] f = AkPatternSpec.cornerScale(q, w, h);
-            float sx = f[0], sy = f[1];
-            if (q != null && sx == 1f && sy == 1f && (w > AkPatternSpec.W || h > AkPatternSpec.H)) {
-                Log.w(TAG, "109 corners beyond the stock " + AkPatternSpec.W + "x" + AkPatternSpec.H
-                        + " frame: taken as UI pixels of the " + w + "x" + h + " view");
-            }
-            float[] t;
-            if (q != null) {
-                // value order TL, TR, BL, BR -> view order LT, RT, RB, LB (AkAnimView.setValues)
-                t = new float[]{q[0] * sx, q[1] * sy, q[2] * sx, q[3] * sy,
-                        q[6] * sx, q[7] * sy, q[4] * sx, q[5] * sy};
-            } else {
-                t = new float[]{0, 0, w, 0, w, h, 0, h};
-            }
-            sWarp.animateTo(t, () -> ack(109, tok));
+            sWarp.animateTo(quad(q, w, h), () -> ack(109, tok));
         }, WARP_DELAY_MS);
+    }
+
+    /**
+     * The corners of the vendor (TL, TR, BL, BR) in a view of w x h, in the order LT, RT, RB, LB of AkAnimView.setValues; the whole view for null.
+     * They are in the stock's 1920 x 1080 units and are scaled to the view; a quad that cannot be in them is in UI pixels
+     * (a vendor that reports the 3840 x 2160 OSD region at the 4K UI): AkPatternSpec.cornerScale.
+     */
+    private static float[] quad(float[] q, int w, int h) {
+        if (q == null) return new float[] {0, 0, w, 0, w, h, 0, h};
+        float[] scale = AkPatternSpec.cornerScale(q, w, h);
+        float sx = scale[0], sy = scale[1];
+        if (sx == 1f && sy == 1f && (w > AkPatternSpec.W || h > AkPatternSpec.H)) {
+            Log.w(TAG, "109 corners beyond the stock " + AkPatternSpec.W + "x" + AkPatternSpec.H
+                    + " frame: taken as UI pixels of the " + w + "x" + h + " view");
+        }
+        return new float[] {q[0] * sx, q[1] * sy, q[2] * sx, q[3] * sy, q[6] * sx, q[7] * sy, q[4] * sx, q[5] * sy};
     }
 
     /**

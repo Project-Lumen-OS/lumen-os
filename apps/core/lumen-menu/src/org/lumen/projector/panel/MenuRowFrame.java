@@ -26,11 +26,12 @@ import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
+import java.util.Map;
 import java.util.Objects;
-import org.lumen.ui.theme.TextStyle;
 
 /**
  * One row of a popup or of the All settings list, drawn around a shared row (ui/*Row). The shared row stays the focusable view inside this frame: it gets every key and
@@ -43,10 +44,20 @@ import org.lumen.ui.theme.TextStyle;
  * keep their sides, since they are the remote's LEFT / RIGHT keys, which the menu does not swap.
  */
 final class MenuRowFrame extends ViewGroup {
-    static final int NATIVE = 0, RADIO = 1, TOGGLE = 2, NAV = 3, CHOICE = 4, SLIDER = 5, HEADER = 6, TEXT = 7;
+    /** The shared rows that this frame draws; NATIVE is every other one, which draws itself. */
+    enum Kind {
+        NATIVE, RADIO, TOGGLE, NAV, CHOICE, SLIDER, HEADER, TEXT;
+
+        private static final Map<Class<?>, Kind> SHARED = Map.of(CheckRow.class, RADIO, ToggleRow.class, TOGGLE, NavRow.class, NAV, ChoiceRow.class, CHOICE,
+                SliderRow.class, SLIDER, HeaderRow.class, HEADER, TextRow.class, TEXT);
+
+        static Kind of(View row) { return row instanceof Radio ? RADIO : SHARED.getOrDefault(row.getClass(), NATIVE); }
+    }
+
     /** Scale of a row drawn by itself (its 30 px title becomes 24 px). */
     static final float NATIVE_SCALE = Theme.Focus.MENU_NATIVE;
-    private static final CharSequence UNKNOWN = "\u2026";
+    /** A value on its way, and one that the projector did not say ({@link Row#isUnread}). */
+    private static final CharSequence UNKNOWN = "\u2026", UNREAD = "\u2014";
 
     /**
      * A radio row of the menu's own (the input picker): selected state, a value on the right, a status dot. Its own
@@ -82,7 +93,7 @@ final class MenuRowFrame extends ViewGroup {
             Theme.Text.MENU_SECTION, Theme.Text.MENU_BODY, true);
 
     final View row;
-    final int kind;
+    final Kind kind;
     private final Look look;
     private final TextPaint titleP, valueP, headP, descP;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -116,7 +127,7 @@ final class MenuRowFrame extends ViewGroup {
         super(c);
         this.row = row;
         this.look = look;
-        this.kind = kindOf(row);
+        this.kind = Kind.of(row);
         setWillNotDraw(false);
         setFocusable(false);
         setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
@@ -131,39 +142,20 @@ final class MenuRowFrame extends ViewGroup {
         stroke.setStrokeCap(Paint.Cap.ROUND);
         stroke.setStrokeJoin(Paint.Join.ROUND);
         knobP.setShadowLayer(px(Theme.Elevation.E4), 0, px(1), MenuStyle.KNOB_SHADOW);
-        if (kind == NATIVE) {
+        if (kind == Kind.NATIVE) {
             row.setPivotX(0f);
             row.setPivotY(0f);
-            row.setScaleX(NATIVE_SCALE);
-            row.setScaleY(NATIVE_SCALE);
         }
         bind();
-    }
-
-    static int kindOf(View v) {
-        if (v instanceof Radio) return RADIO;
-        Class<?> c = v.getClass();
-        if (c == CheckRow.class) return RADIO;
-        if (c == ToggleRow.class) return TOGGLE;
-        if (c == NavRow.class) return NAV;
-        if (c == ChoiceRow.class) return CHOICE;
-        if (c == SliderRow.class) return SLIDER;
-        if (c == HeaderRow.class) return HEADER;
-        if (c == TextRow.class) return TEXT;
-        return NATIVE;
     }
 
     /** Takes the row back into this frame (it may sit in another container's frame since the last show). */
     void bind() {
         if (row.getParent() == this) return;
-        if (row.getParent() instanceof ViewGroup) ((ViewGroup) row.getParent()).removeView(row);
-        if (kind != NATIVE) {
-            row.setScaleX(1f);
-            row.setScaleY(1f);
-        } else {
-            row.setScaleX(NATIVE_SCALE);
-            row.setScaleY(NATIVE_SCALE);
-        }
+        if (row.getParent() instanceof ViewGroup before) before.removeView(row);
+        float scale = kind == Kind.NATIVE ? NATIVE_SCALE : 1f;
+        row.setScaleX(scale);
+        row.setScaleY(scale);
         row.setTranslationX(0f);
         addView(row);
         wasFocused = row.isFocused();
@@ -179,12 +171,12 @@ final class MenuRowFrame extends ViewGroup {
     }
 
     boolean isFocusableRow() {
-        return row.getVisibility() == VISIBLE && row.isFocusable() && kind != HEADER;   // a readable text row too
+        return row.getVisibility() == VISIBLE && row.isFocusable() && kind != Kind.HEADER;   // a readable text row too
     }
 
     /** A header without text: the stock line between two groups (MenuSpec.LINE), drawn as the divider alone. */
     boolean isLine() {
-        return kind == HEADER && ((HeaderRow) row).getText().length() == 0
+        return kind == Kind.HEADER && ((HeaderRow) row).getText().length() == 0
                 && ((HeaderRow) row).getState().length() == 0;
     }
 
@@ -199,8 +191,10 @@ final class MenuRowFrame extends ViewGroup {
     }
 
     private float leftW() {
-        return kind == RADIO ? px(MenuLayout.DOT + MenuLayout.DOT_GAP) : 0f;
+        return kind == Kind.RADIO ? px(MenuLayout.DOT + MenuLayout.DOT_GAP) : 0f;
     }
+
+    private CharSequence unknown() { return row instanceof Row && ((Row) row).isUnread() ? UNREAD : UNKNOWN; }
 
     private CharSequence valueText() {
         switch (kind) {
@@ -208,13 +202,13 @@ final class MenuRowFrame extends ViewGroup {
             case NAV: return ((NavRow) row).getValue();
             case CHOICE: {
                 CharSequence l = ((ChoiceRow) row).getSelectedText();
-                return l == null ? UNKNOWN : l;
+                return l == null ? unknown() : l;
             }
             case SLIDER: {
                 SliderRow s = (SliderRow) row;
-                return s.isBlank() || s.isKnown() ? s.valueText() : UNKNOWN;
+                return s.isBlank() || s.isKnown() ? s.valueText() : unknown();
             }
-            case TOGGLE: return ((ToggleRow) row).isChecked() == null ? UNKNOWN : null;
+            case TOGGLE: return ((ToggleRow) row).isChecked() == null ? unknown() : null;
             default: return null;
         }
     }
@@ -306,9 +300,9 @@ final class MenuRowFrame extends ViewGroup {
     private String key() {
         StringBuilder b = new StringBuilder();
         b.append(row.getVisibility()).append('|').append(title()).append('|').append(valueText());
-        if (kind == HEADER) b.append(((HeaderRow) row).getText()).append('|').append(((HeaderRow) row).getState());
-        if (kind == TEXT) b.append(((TextRow) row).getText());
-        if (kind == TOGGLE) b.append(((ToggleRow) row).isChecked() == null);
+        if (kind == Kind.HEADER) b.append(((HeaderRow) row).getText()).append('|').append(((HeaderRow) row).getState());
+        if (kind == Kind.TEXT) b.append(((TextRow) row).getText());
+        if (kind == Kind.TOGGLE) b.append(((ToggleRow) row).isChecked() == null);
         return b.toString();
     }
 
@@ -345,10 +339,10 @@ final class MenuRowFrame extends ViewGroup {
                 layoutTitle(titleAvail(w));
                 float textH = titleMode == 1 ? titleP.descent() - titleP.ascent() : titleL.getHeight();
                 h = Math.round(MenuLayout.rowHeight(textH, px(look.minH), px(MenuLayout.ROW_VPAD)));
-                if (kind == SLIDER) h += Math.round(px(26));
+                if (kind == Kind.SLIDER) h += Math.round(px(26));
             }
         }
-        if (kind != NATIVE) {
+        if (kind != Kind.NATIVE) {
             row.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
         }
         setMeasuredDimension(w, h + dividerH());
@@ -357,7 +351,7 @@ final class MenuRowFrame extends ViewGroup {
     @Override
     protected void onLayout(boolean changed, int l, int t, int rr, int b) {
         int top = dividerH();
-        if (kind == NATIVE) row.layout(0, top, row.getMeasuredWidth(), top + row.getMeasuredHeight());
+        if (kind == Kind.NATIVE) row.layout(0, top, row.getMeasuredWidth(), top + row.getMeasuredHeight());
         else row.layout(0, top, rr - l, b - t);
     }
 
@@ -381,7 +375,7 @@ final class MenuRowFrame extends ViewGroup {
             wasFocused = f;
             animateFocus(f);
         }
-        if (kind == TOGGLE) {
+        if (kind == Kind.TOGGLE) {
             Boolean on = ((ToggleRow) row).isChecked();
             if (!Objects.equals(on, wasOn)) {
                 boolean animate = wasOn != null && on != null;
@@ -433,7 +427,7 @@ final class MenuRowFrame extends ViewGroup {
         if (knobAnim != null) knobAnim.cancel();
         wasFocused = row.isFocused();       // the look and its state together, or a focus back while away never shows
         focusT = wasFocused ? 1f : 0f;
-        if (kind == TOGGLE) {
+        if (kind == Kind.TOGGLE) {
             Boolean on = ((ToggleRow) row).isChecked();
             knobT = on != null && on ? 1f : 0f;
         }
@@ -448,7 +442,7 @@ final class MenuRowFrame extends ViewGroup {
      */
     @Override
     protected boolean drawChild(Canvas c, View child, long drawingTime) {
-        if (kind == NATIVE) return super.drawChild(c, child, drawingTime);
+        if (kind == Kind.NATIVE) return super.drawChild(c, child, drawingTime);
         int save = c.save();
         c.clipRect(0, 0, 0, 0);
         boolean more = super.drawChild(c, child, drawingTime);
@@ -460,7 +454,7 @@ final class MenuRowFrame extends ViewGroup {
     protected void onDraw(Canvas c) {
         // state read at draw time too: a row invalidated twice in one frame (title, then focus) reports only once
         sync();
-        if (kind == NATIVE || row.getVisibility() == GONE) return;
+        if (kind == Kind.NATIVE || row.getVisibility() == GONE) return;
         int w = getWidth();
         int top = dividerH();
         if (divider) {
@@ -468,7 +462,7 @@ final class MenuRowFrame extends ViewGroup {
             float y = Math.round(px(8));
             c.drawRect(px(MenuLayout.ROW_PAD), y, w - px(MenuLayout.ROW_PAD), y + Math.max(1f, px(1)), fill);
         }
-        if (kind == HEADER) {
+        if (kind == Kind.HEADER) {
             c.save();
             c.translate(px(MenuLayout.ROW_PAD), top + px(look.list ? 20 : 16));
             descLayout(w, ((HeaderRow) row).getText(), headP, 1.2f).draw(c);
@@ -476,7 +470,7 @@ final class MenuRowFrame extends ViewGroup {
             drawHeaderState(c, w, top + px(look.list ? 20 : 16));
             return;
         }
-        if (kind == TEXT) {
+        if (kind == Kind.TEXT) {
             c.save();
             c.translate(px(MenuLayout.ROW_PAD), top + px(4));
             descLayout(w, ((TextRow) row).getText(), descP, look.desc.line).draw(c);
@@ -519,143 +513,118 @@ final class MenuRowFrame extends ViewGroup {
         // focused, it keeps the focus look and a press gives the stock note
         int closed = row.getAlpha() < 1f && f < 0.5f ? c.saveLayer(0, 0, w, h, MenuStyle.disabledLayer()) : -1;
         boolean rtl = MenuStyle.rtl(getContext());
-        float pad = px(MenuLayout.ROW_PAD);
-        float lineH = h - (kind == SLIDER ? px(26) : 0f);
-        float cy = lineH / 2f;
-        float x = pad;
-        if (kind == RADIO) {
-            drawDot(c, MenuLayout.atStart(rtl, w, x, px(MenuLayout.DOT)) + px(MenuLayout.DOT) / 2f, cy, f);
-            x += leftW();
-        }
+        float pad = px(MenuLayout.ROW_PAD), lineH = h - (kind == Kind.SLIDER ? px(26) : 0f), cy = lineH / 2f;
+        if (kind == Kind.RADIO) drawDot(c, MenuLayout.atStart(rtl, w, pad, px(MenuLayout.DOT)) + px(MenuLayout.DOT) / 2f, cy, f);
         // the end part (value, switch, chevron): at the right, at the left in a right to left language
-        float endW = gapAndRight(w) - px(MenuLayout.VALUE_GAP);
-        float endL = MenuLayout.atStart(rtl, w, w - pad - endW, endW);
-        drawRight(c, endL, endL + endW, cy, f, rtl);
-        // title
+        float endW = gapAndRight(w) - px(MenuLayout.VALUE_GAP), endL = MenuLayout.atStart(rtl, w, w - pad - endW, endW);
+        drawEnd(c, endL, endL + endW, cy, f, rtl);
         int avail = titleAvail(w);
         layoutTitle(avail);
-        float tx = MenuLayout.atStart(rtl, w, x, avail);
         titleP.setColor(MenuStyle.lerp(MenuStyle.INK, Theme.Color.WHITE, f));
-        if (titleMode == 2) {
-            c.save();
-            c.translate(tx, cy - titleL.getHeight() / 2f);
-            titleL.draw(c);
-            c.restore();
-        } else {
-            float base = cy - (titleP.descent() + titleP.ascent()) / 2f;
-            CharSequence t = titleText;
-            if (titleMode == 0 && runStart >= 0 && row.isFocused()) {
-                long ms = SystemClock.uptimeMillis() - runStart;
-                long oneWay = MenuLayout.marqueeMs(titleNeed, avail, Ui.scale(getContext()));
-                float dx = MenuLayout.marqueeShift(titleNeed, avail) * MenuLayout.marqueePhase(Math.max(0, ms), oneWay);
-                MenuStyle.drawFaded(c, t, titleP, tx, avail, 0, lineH, base, MenuLayout.startDx(rtl, titleNeed, avail, dx),
-                        px(MenuLayout.FADE));
-                postInvalidateOnAnimation();
-            } else if (titleMode == 0) {
-                float top = cy - titleL.getHeight() / 2f;
-                int save = c.saveLayer(tx, top, tx + avail, top + titleL.getHeight(), null);
-                c.translate(tx, top);
-                titleL.draw(c);
-                int last = titleL.getLineCount() - 1;
-                MenuStyle.fadeEnd(c, 0, titleL.getLineTop(last), avail, titleL.getLineBottom(last), px(MenuLayout.FADE) * 2, rtl);
-                c.restoreToCount(save);
-            } else {
-                c.drawText(t, 0, t.length(), tx + MenuLayout.startDx(rtl, titleNeed, avail, 0f), base, titleP);
-            }
-        }
-        if (kind == SLIDER) drawTrack(c, w, h, f);
+        drawTitle(c, MenuLayout.atStart(rtl, w, pad + leftW(), avail), avail, lineH, rtl);
+        if (kind == Kind.SLIDER) drawTrack(c, w, h, f);
         if (closed >= 0) c.restoreToCount(closed);
     }
 
-    private void drawDot(Canvas c, float cx, float cy, float f) {
-        boolean sel = row instanceof Radio ? ((Radio) row).radioSelected() : ((CheckRow) row).isChecked();
-        float d = px(MenuLayout.DOT);
-        if (sel) {
-            float ring = px(MenuLayout.DOT_SEL);
-            stroke.setStrokeWidth(ring);
-            stroke.setColor(MenuStyle.lerp(MenuStyle.ACCENT, Theme.Color.WHITE, f));
-            c.drawCircle(cx, cy, d / 2f - ring / 2f, stroke);
-        } else {
-            float ring = px(MenuLayout.DOT_RING);
-            stroke.setStrokeWidth(ring);
-            stroke.setColor(MenuStyle.DOT_OFF);
-            c.drawCircle(cx, cy, d / 2f - ring / 2f, stroke);
+    /** The title in its box, on one line or two; one that needs more runs on one line while the row has the focus. */
+    private void drawTitle(Canvas c, float x, int avail, float lineH, boolean rtl) {
+        boolean runs = titleMode == 0 && runs();
+        if (titleMode == 1 || runs) {
+            float base = lineH / 2f - (titleP.descent() + titleP.ascent()) / 2f;
+            float dx = MenuLayout.startDx(rtl, titleNeed, avail, runs ? running(titleNeed, avail) : 0f);
+            if (runs) MenuStyle.drawFaded(c, titleText, titleP, x, avail, 0, lineH, base, dx, px(MenuLayout.FADE));
+            else c.drawText(titleText, 0, titleText.length(), x + dx, base, titleP);
+            return;
         }
+        float top = lineH / 2f - titleL.getHeight() / 2f;
+        int save = titleMode == 2 ? c.save() : c.saveLayer(x, top, x + avail, top + titleL.getHeight(), null);
+        c.translate(x, top);
+        titleL.draw(c);
+        if (titleMode == 0) {                                 // the rest of it is not shown: the last line fades out
+            int last = titleL.getLineCount() - 1;
+            MenuStyle.fadeEnd(c, 0, titleL.getLineTop(last), avail, titleL.getLineBottom(last), px(MenuLayout.FADE) * 2, rtl);
+        }
+        c.restoreToCount(save);
+    }
+
+    /** The row has the focus long enough for a text that does not fit to run. */
+    private boolean runs() { return runStart >= 0 && row.isFocused(); }
+
+    /** Where such a text is now on its way there and back. The next frame draws it a little further. */
+    private float running(float textW, float boxW) {
+        postInvalidateOnAnimation();
+        return MenuLayout.marqueeAt(textW, boxW, SystemClock.uptimeMillis() - runStart, Ui.scale(getContext()));
+    }
+
+    private void drawDot(Canvas c, float cx, float cy, float f) {
+        boolean sel = row instanceof Radio radio ? radio.radioSelected() : ((CheckRow) row).isChecked();
+        float ring = px(sel ? MenuLayout.DOT_SEL : MenuLayout.DOT_RING);
+        stroke.setStrokeWidth(ring);
+        stroke.setColor(sel ? MenuStyle.lerp(MenuStyle.ACCENT, Theme.Color.WHITE, f) : MenuStyle.DOT_OFF);
+        c.drawCircle(cx, cy, px(MenuLayout.DOT) / 2f - ring / 2f, stroke);
     }
 
     /** The end part in the box [left, right]: its far edge is {@code right}, or {@code left} right to left. */
-    private void drawRight(Canvas c, float left, float right, float cy, float f, boolean rtl) {
+    private void drawEnd(Canvas c, float left, float right, float cy, float f, boolean rtl) {
         valueP.setColor(MenuStyle.lerp(MenuStyle.MUTE, MenuStyle.ROW_VALUE_FOCUSED, f));
-        float vBase = cy - (valueP.descent() + valueP.ascent()) / 2f;
-        float end = rtl ? left : right;
+        float base = cy - (valueP.descent() + valueP.ascent()) / 2f, end = rtl ? left : right;
         switch (kind) {
-            case TOGGLE: {
-                ToggleRow t = (ToggleRow) row;
-                if (t.isChecked() == null) {
-                    drawValueEnd(c, UNKNOWN, end, vBase, right - left, rtl);
-                    return;
-                }
-                if (knobT < 0f) knobT = t.isChecked() ? 1f : 0f;
-                if (wasOn == null) wasOn = t.isChecked();
-                drawSwitch(c, end, cy, f, t.isPending(), rtl);
-                return;
-            }
-            case NAV: {
-                float x = end, cw = px(MenuLayout.CHEVRON), step = cw + px(MenuLayout.CHEVRON_GAP);
-                if (((NavRow) row).hasChevron()) {
-                    drawChevron(c, rtl ? x : x - cw, cy, cw, rtl, 1f, f);
-                    x += rtl ? step : -step;
-                }
-                CharSequence v = valueText();
-                if (v != null && v.length() > 0) drawValueEnd(c, v, x, vBase, rtl ? right - x : x - left, rtl);
-                return;
-            }
-            case CHOICE: {
-                ChoiceRow ch = (ChoiceRow) row;
-                float s = px(18), g = px(10);
-                // each arrow full where its key changes the value (at an end of a list that goes round too); the
-                // panel keeps LEFT the previous choice in every language, so the arrows never read the direction
-                drawChevron(c, left, cy, s, true, ch.canStep(-1) ? 1f : 0.3f, f);
-                drawChevron(c, right - s, cy, s, false, ch.canStep(1) ? 1f : 0.3f, f);
-                CharSequence v = valueText();
-                float room = right - left - 2 * (s + g);
-                float vw = valueP.measureText(v, 0, v.length());
-                if (vw > room && row.isFocused() && runStart >= 0) {
-                    // the focused value runs between its arrows, never cut (soft edges)
-                    long ms = SystemClock.uptimeMillis() - runStart;
-                    long oneWay = MenuLayout.marqueeMs(vw, room, Ui.scale(getContext()));
-                    float dx = MenuLayout.marqueeShift(vw, room) * MenuLayout.marqueePhase(Math.max(0, ms), oneWay);
-                    MenuStyle.drawFaded(c, v, valueP, left + s + g, room, cy - px(20), cy + px(20), vBase,
-                            MenuLayout.startDx(rtl, vw, room, dx), px(MenuLayout.FADE));
-                    postInvalidateOnAnimation();
-                    return;
-                }
-                if (vw > room) {
-                    // unfocused and too long: the end fades out, no ellipsis
-                    MenuStyle.drawFaded(c, v, valueP, left + s + g, room, cy - px(20), cy + px(20), vBase,
-                            MenuLayout.startDx(rtl, vw, room, 0f), px(MenuLayout.FADE));
-                    return;
-                }
-                c.drawText(v, 0, v.length(), left + s + g + (room - vw) / 2f, vBase, valueP);
-                return;
-            }
-            case SLIDER:
-                drawValueEnd(c, valueText(), end, vBase, right - left, rtl);
-                return;
-            case RADIO: {
-                CharSequence v = valueText();
-                if (v == null || v.length() == 0) return;
-                float vw = drawValueEnd(c, v, end, vBase, right - left - dotW(), rtl);
-                int dot = ((Radio) row).radioDot();
-                if (dot >= 0) {
-                    fill.setColor(dot == 1 ? Theme.Color.STATUS_ON : MenuStyle.lerp(Theme.Color.WHITE_ART_LIST_RIGHT, Theme.Color.WHITE_ART_LIST_QPD_STYLE, f));
-                    float off = vw + px(8) + px(7);                // the dot before the value in reading order
-                    c.drawCircle(rtl ? end + off : end - off, cy, px(7), fill);
-                }
-                return;
-            }
-            default:
+            case TOGGLE -> drawToggle(c, (ToggleRow) row, end, right - left, base, cy, f, rtl);
+            case NAV -> drawNav(c, (NavRow) row, left, right, base, cy, f, rtl);
+            case CHOICE -> drawChoice(c, (ChoiceRow) row, left, right, base, cy, f, rtl);
+            case SLIDER -> drawValueEnd(c, valueText(), end, base, right - left, rtl);
+            case RADIO -> drawRadioValue(c, end, right - left, base, cy, f, rtl);
+            default -> { }
         }
+    }
+
+    private void drawToggle(Canvas c, ToggleRow t, float end, float room, float base, float cy, float f, boolean rtl) {
+        if (t.isChecked() == null) {
+            drawValueEnd(c, unknown(), end, base, room, rtl);
+            return;
+        }
+        if (knobT < 0f) knobT = t.isChecked() ? 1f : 0f;
+        if (wasOn == null) wasOn = t.isChecked();
+        drawSwitch(c, end, cy, f, t.isPending(), rtl);
+    }
+
+    private void drawNav(Canvas c, NavRow nav, float left, float right, float base, float cy, float f, boolean rtl) {
+        float x = rtl ? left : right, cw = px(MenuLayout.CHEVRON), step = cw + px(MenuLayout.CHEVRON_GAP);
+        if (nav.hasChevron()) {
+            drawChevron(c, rtl ? x : x - cw, cy, cw, rtl, 1f, f);
+            x += rtl ? step : -step;
+        }
+        drawValueEnd(c, valueText(), x, base, rtl ? right - x : x - left, rtl);
+    }
+
+    /**
+     * The value between its arrows. Each arrow is full where its key changes the value (at an end of a list that goes round too); the
+     * panel keeps LEFT the previous choice in every language, so the arrows never read the direction.
+     */
+    private void drawChoice(Canvas c, ChoiceRow choice, float left, float right, float base, float cy, float f, boolean rtl) {
+        float s = px(18), g = px(10);
+        drawChevron(c, left, cy, s, true, choice.canStep(-1) ? 1f : 0.3f, f);
+        drawChevron(c, right - s, cy, s, false, choice.canStep(1) ? 1f : 0.3f, f);
+        CharSequence v = valueText();
+        float x = left + s + g, room = right - left - 2 * (s + g), vw = valueP.measureText(v, 0, v.length());
+        if (vw <= room) {
+            c.drawText(v, 0, v.length(), x + (room - vw) / 2f, base, valueP);
+            return;
+        }
+        // never cut: the focused value runs, the end of another one fades out
+        MenuStyle.drawFaded(c, v, valueP, x, room, cy - px(20), cy + px(20), base, MenuLayout.startDx(rtl, vw, room, runs() ? running(vw, room) : 0f),
+                px(MenuLayout.FADE));
+    }
+
+    private void drawRadioValue(Canvas c, float end, float room, float base, float cy, float f, boolean rtl) {
+        CharSequence v = valueText();
+        if (v == null || v.length() == 0) return;
+        float vw = drawValueEnd(c, v, end, base, room - dotW(), rtl);
+        int dot = ((Radio) row).radioDot();
+        if (dot < 0) return;
+        fill.setColor(dot == 1 ? Theme.Color.STATUS_ON : MenuStyle.lerp(Theme.Color.WHITE_ART_LIST_RIGHT, Theme.Color.WHITE_ART_LIST_QPD_STYLE, f));
+        float off = vw + px(8) + px(7);                       // the dot before the value in reading order
+        c.drawCircle(rtl ? end + off : end - off, cy, px(7), fill);
     }
 
     /**

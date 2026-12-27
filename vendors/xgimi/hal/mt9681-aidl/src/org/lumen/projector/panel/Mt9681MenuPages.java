@@ -6,6 +6,7 @@ import android.util.Log;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.audio.PeqEngine;
+import org.lumen.projector.audio.SoundSequences;
 import org.lumen.projector.cec.CecPage;
 import org.lumen.projector.cec.Mt9681Cec;
 import org.lumen.projector.hal.SoundGmpf;
@@ -59,7 +60,7 @@ public final class Mt9681MenuPages implements MenuController.Pages {
             final Boolean d = dts;
             MenuHost.mainThread().execute(() -> {
                 int path = PathSwitch.confirmed();
-                String token = m == null ? null : MenuTokens.soundToken(m);
+                String token = SoundSequences.MODES.word(m);
                 CharSequence name = token == null ? "" : app.getText(MenuLabels.option(FeatureId.SOUND_MODE, token));
                 equalizer.show(m, p, d, path == MediaPath.NONE || path == MediaPath.SPEAKER, name);
                 menu.refreshPage(equalizer.page());

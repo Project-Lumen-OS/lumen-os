@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -33,6 +34,7 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.testkit.AndroidCalls;
 import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.Disk;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -74,6 +76,7 @@ public final class StandbyTraceTest {
     private static final long FRAME_MS = 20;
     private static final AppProcess PROCESS = new AppProcess(classes());
 
+    private Disk disk;
     private Context app;
 
     private static Class<?>[] classes() {
@@ -82,7 +85,7 @@ public final class StandbyTraceTest {
                 "power.StandbyDeadline", "power.PowerOff", "power.StandbyState", "power.PowerMarks",
                 "power.QuietSession", "power.MotionHold", "power.BootDark", "power.PowerPolicy", "power.LampControl", "power.VendorSleep",
                 "power.StrGate", "power.UpdateBusy", "power.StandbyActivity", "power.WakeCurtain", "power.PowerActions", "power.PowerKey", "power.PowerUi", "power.TimerLamp",
-                "power.SleepTimer", "power.TimerFade", "ui.LampOffHost", "cec.CecVendorWake", "cec.HdmiWake", "eye.EyeGuard", "ui.Notify"}) {
+                "power.SleepTimer", "power.TimerFade", "panel.LampOffHost", "cec.CecVendorWake", "cec.HdmiWake", "eye.EyeGuard", "ui.Notify"}) {
             try {
                 out.add(Class.forName("org.lumen.projector." + c));
             } catch (ClassNotFoundException e) {
@@ -92,6 +95,8 @@ public final class StandbyTraceTest {
         return out.toArray(new Class<?>[0]);
     }
 
+    @After public void theProcessEnds() { PROCESS.end(); }
+
     @Before public void projector() {
         PROCESS.end();
         ShadowChoreographer.setPaused(true);
@@ -99,7 +104,8 @@ public final class StandbyTraceTest {
         ShadowProcess.setPid(4321);
         NamedResources.use(R.class);
         AndroidCalls.reset();
-        app = new AndroidCalls.App(RuntimeEnvironment.getApplication());
+        disk = new Disk(RuntimeEnvironment.getApplication());
+        app = new AndroidCalls.App(disk);
         for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         ShadowSystemProperties.override("sys.boot_completed", "1");
         ShadowSystemProperties.override("vendor.xgimi.ledOn", "true");
@@ -207,8 +213,8 @@ public final class StandbyTraceTest {
         standbyWithUsbHost();
         assertThat(StandbyState.isActive()).isTrue();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
-                "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true").inOrder();
-        assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)").inOrder();
+                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "20 mute").inOrder();
+        assertThat(light()).containsExactly("0 586()", "0 588()", "0 585(0)", "0 587(0)", "0 196()", "0 195(0)").inOrder();
     }
 
     @Test public void theWatchdogOfTheLampOnlyStandby() {
@@ -239,9 +245,9 @@ public final class StandbyTraceTest {
         enter("sleep timer");
         soon();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
-                "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "20 hold lumen:strprepare for 10000",
+                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "20 mute", "20 hold lumen:strprepare for 10000",
                 "20 let go lumen:strprepare", "20 sleep 4 0").inOrder();
-        assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)", "20 241(0, 0)",
+        assertThat(light()).containsExactly("0 586()", "0 588()", "0 585(0)", "0 587(0)", "0 196()", "0 195(0)", "20 241(0, 0)",
                 "20 196()").inOrder();
         assertThat(marks().getString("pw_state", "")).isEqualTo("sleep");
         screen(false);
@@ -306,7 +312,7 @@ public final class StandbyTraceTest {
         standbyWithUsbHost();
         run(70_000);
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
-                "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "5100 media key 127",
+                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "20 mute", "5100 media key 127",
                 "62100 shutdown userrequested").inOrder();
     }
 
@@ -314,7 +320,7 @@ public final class StandbyTraceTest {
         ((ShadowAudioManager) shadowOf(app.getSystemService(AudioManager.class))).setOutputDevices(
                 Arrays.asList(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_HDMI_EARC).build()));
         standbyWithUsbHost();
-        assertThat(sound(AndroidCalls.calls())).containsExactly("0 media key 127", "0 master mute on", "0 focus").inOrder();
+        assertThat(sound(AndroidCalls.calls())).containsExactly("0 media key 127", "0 focus", "20 master mute on").inOrder();
         assertThat(marks().getBoolean("pw_master_muted", false)).isTrue();
         began();
         exit();
@@ -323,7 +329,7 @@ public final class StandbyTraceTest {
         assertThat(marks().getBoolean("pw_master_muted", true)).isFalse();
     }
 
-    /** The calls about the sound. */
+    /** The calls about the sound. The mute comes with the first frame behind the black window, which holds the answer of the disk back so long. */
     private static List<String> sound(List<String> calls) {
         List<String> out = new ArrayList<>();
         for (String c : calls) if (c.matches(".*(mute|focus|media key).*")) out.add(c);
@@ -374,6 +380,152 @@ public final class StandbyTraceTest {
         run(3_000);
         assertThat(light()).contains("1600 585(1)");
         assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
+    }
+
+    @Test public void aKeystoneThatTheUserSetIsNotGivenBack() {
+        standbyWithUsbHost();
+        exit();
+        MotionHold.userSetKeystone();
+        run(3_000);
+        assertThat(light()).containsNoneOf("1500 585(1)", "1600 585(1)");
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
+    }
+
+    /** The vendor keeps its switches over a power cut: whoever pulls the plug now has them back at the next start. */
+    @Test public void aTriggerIsMarkedBeforeItGoesOff() {
+        int[] marked = new int[1];
+        Vendor.during("585(0)", () -> marked[0] = marks().getInt("pw_move_off", 0));
+        standbyWithUsbHost();
+        assertThat(marked[0]).isEqualTo(3);
+    }
+
+    @Test public void aTriggerThatTheVendorDidNotTakeBackIsSentAgain() {
+        standbyWithUsbHost();
+        Vendor.lose("585(1)", 2);
+        exit();
+        run(3_000);
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(1);
+        run(11_000);
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
+        assertThat(Vendor.answer("586")).isEqualTo(1);
+    }
+
+    // ------------------------------------------------------------------ the marks and their disk
+    private boolean muted() { return app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC); }
+
+    private static boolean triggersWritten(List<String> light) { return light.stream().anyMatch(c -> c.contains(" 585(") || c.contains(" 587(")); }
+
+    /** Nobody would give it back after a power cut: the sound is not muted and the triggers stay on. The light goes off all the same. */
+    @Test public void withoutAMarkTheStandbyTakesNothingThatHasToComeBack() {
+        disk.full(true);
+        standbyWithUsbHost();
+        assertThat(sound(AndroidCalls.calls())).containsExactly("0 media key 127", "0 focus").inOrder();
+        assertThat(muted()).isFalse();
+        assertThat(light()).containsExactly("0 586()", "0 588()", "0 196()", "0 195(0)").inOrder();
+        began();
+        exit();
+        run(3_000);
+        assertThat(sound(AndroidCalls.calls())).containsExactly("0 focus back");
+        assertThat(triggersWritten(light())).isFalse();
+        disk.full(false);
+        run(31_000);
+        disk.powerCut();
+        assertThat(marks().getBoolean("pw_music_muted", false)).isFalse();
+        assertThat(marks().getInt("pw_move_off", 0)).isEqualTo(0);
+    }
+
+    @Test public void withoutAMarkASoundbarIsNotMuted() {
+        ((ShadowAudioManager) shadowOf(app.getSystemService(AudioManager.class))).setOutputDevices(
+                Arrays.asList(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_HDMI_EARC).build()));
+        disk.full(true);
+        standbyWithUsbHost();
+        assertThat(AndroidCalls.masterMuted()).isFalse();
+        assertThat(marks().getBoolean("pw_master_muted", false)).isFalse();
+    }
+
+    /** The light of the standby waits behind the triggers, so they do not wait for ever. A mark that comes later owes nothing. */
+    @Test public void aDiskThatAnswersTooLateIsNotWaitedFor() {
+        disk.late();
+        standbyWithUsbHost();
+        run(1_000);
+        List<String> light = light();
+        assertThat(triggersWritten(light)).isFalse();
+        assertThat(light.stream().anyMatch(c -> c.endsWith(" 195(0)"))).isTrue();
+        disk.powerCut();
+        assertThat(marks().getInt("pw_move_off", 0)).isEqualTo(0);
+    }
+
+    /** What is off by now is on the disk, not only in the memory of the app. */
+    @Test public void afterAPowerCutTheNextBootGivesEverythingBack() {
+        standbyWithUsbHost();
+        assertThat(muted()).isTrue();
+        disk.powerCut();
+        Vendor.ANSWERS.put("196", 1);                            // a boot lights the lamp
+        marks().edit().putString("pw_boot", "the boot before").commit();
+        start();
+        run(3_000);
+        assertThat(muted()).isFalse();
+        assertThat(light()).containsExactly("1500 585(1)", "1500 587(1)").inOrder();
+        disk.powerCut();
+        assertThat(marks().getBoolean("pw_music_muted", true)).isFalse();
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
+    }
+
+    /** The end of the standby is not on the disk: everything is given back once more, which changes nothing. */
+    @Test public void aMarkThatTheDiskDidNotLetGoIsHarmless() {
+        standbyWithUsbHost();
+        disk.full(true);
+        exit();
+        run(3_000);
+        assertThat(muted()).isFalse();
+        disk.powerCut();
+        disk.full(false);
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(3);
+        marks().edit().putString("pw_boot", "the boot before").commit();
+        start();
+        run(3_000);
+        assertThat(muted()).isFalse();
+        assertThat(Vendor.answer("586")).isEqualTo(1);
+        assertThat(Vendor.answer("588")).isEqualTo(1);
+        disk.powerCut();
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
+    }
+
+    /** Else the projector would never sleep again, and nobody would hear why. */
+    @Test public void aSoundThatDoesNotComeBackHoldsNoLock() {
+        standbyWithUsbHost();
+        began();
+        AndroidCalls.soundFails = true;
+        exit();
+        soon();
+        assertThat(AndroidCalls.calls()).containsAtLeast("0 unmute refused", "0 let go z9x:quickwake", "0 let go z9x:standby").inOrder();
+        assertThat(marks().getBoolean("pw_music_muted", false)).isTrue();
+        AndroidCalls.soundFails = false;
+        start();
+        assertThat(muted()).isFalse();
+        assertThat(marks().getBoolean("pw_music_muted", true)).isFalse();
+    }
+
+    /** Uncounted, every boot would switch itself off again, and nobody could turn the projector on. */
+    @Test public void aResetThatCannotBeCountedStaysOn() {
+        resetInTheStandby();
+        began();
+        disk.full(true);
+        StandbyController.onBootCompleted(app);
+        run(2_000);
+        assertThat(told("shutdown")).isEmpty();
+        assertThat(StandbyState.isActive()).isFalse();
+    }
+
+    /** The next boot would not know that it has to be dark: the projector sleeps, and the update waits for another restart. */
+    @Test public void withoutTheMarkOfTheDarkBootNoUpdateRestartsInPlaceOfTheSleep() {
+        update(true);
+        began();
+        disk.full(true);
+        enter("power key");
+        soon();
+        assertThat(told("reboot")).isEmpty();
+        assertThat(told("sleep ")).hasSize(1);
     }
 
     @Test public void aSleepThatLumenDidNotStart() {
@@ -451,8 +603,8 @@ public final class StandbyTraceTest {
         StandbyController.onBootCompleted(app);
         soon();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
-                "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "0 shutdown userrequested").inOrder();
-        assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)").inOrder();
+                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "0 shutdown userrequested", "20 mute").inOrder();
+        assertThat(light()).containsExactly("0 586()", "0 588()", "0 585(0)", "0 587(0)", "0 196()", "0 195(0)").inOrder();
         assertThat(marks().getInt("bootdark_count", 0)).isEqualTo(1);
     }
 

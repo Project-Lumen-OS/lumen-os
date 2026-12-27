@@ -80,14 +80,7 @@ final class RootLogs {
     }
 
     /** True for a token the helper accepts (the same rule as lumen_report.sh valid()). */
-    static boolean valid(String t) {
-        if (t == null || t.isEmpty() || t.length() > MAX_TOKEN) return false;
-        for (int i = 0; i < t.length(); i++) {
-            char c = t.charAt(i);
-            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || c == '-')) return false;
-        }
-        return true;
-    }
+    static boolean valid(String t) { return t != null && t.matches("[0-9a-z-]{1," + MAX_TOKEN + "}"); }
 
     /** The helper's answer to {@code token} in a done value, null while it answered another token or nothing. */
     static Answer parse(String done, String token) {

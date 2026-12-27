@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.publish
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -14,11 +17,19 @@ import java.nio.file.StandardOpenOption.TRUNCATE_EXISTING
 import java.nio.file.StandardOpenOption.WRITE
 import java.time.Duration
 import java.time.Instant
-import java.util.concurrent.ExecutionException
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
-import org.lumen.models.Json
+import org.lumen.imageplan.flag
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.line
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJson
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.table
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
+import org.lumen.imageplan.textOrNull
+import org.lumen.release.NoAnswer
 import org.lumen.release.SUMS
+import org.lumen.release.Web
 
 /** GitHub does not answer, or not to what was asked. */
 class HubFailed(message: String) : Exception(message)
@@ -42,11 +53,11 @@ class Sites(val api: String = "https://api.github.com", val uploads: String = "h
  * another version, the token is in no command line, and a test plays GitHub itself and sees every request.
  */
 class GitHub(val repository: String, private val token: String? = null, private val sites: Sites = Sites(), private val second: Duration = Duration.ofSeconds(1)) {
-    private val client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(30)).build()
+    private val web = Web(second, HttpClient.Redirect.NEVER)
     val mayWrite: Boolean get() = token != null
 
-    /** Between two tries. In a test a second takes no time. */
-    fun rest(seconds: Int) = Thread.sleep(second.multipliedBy(seconds.toLong()).toMillis())
+    /** Between two tries. */
+    fun rest(seconds: Int) = web.rest(seconds)
 
     // ---- what the API says
 
@@ -71,28 +82,21 @@ class GitHub(val repository: String, private val token: String? = null, private 
     fun mainHas(commit: String): Boolean = read("compare/$commit...main?per_page=1").let { it != null && it.text("status") in setOf("ahead", "identical") && it.table("merge_base_commit").text("sha") == commit }
 
     /** The answer about [path] of the repository, null if there is no such thing. Any other answer says nothing about it, so it is asked again and then named. */
-    private fun read(path: String): Json.Table? = json(path) as Json.Table?
+    private fun read(path: String): JsonObject? = json(path) as JsonObject?
 
-    private fun json(path: String): Json? {
-        var why = ""
-        for (n in 0 until TRIES) {
-            rest(3 * n)
-            why = try {
-                val answer = send(asked("${sites.api}/repos/$repository/$path").GET(), BodyHandlers.ofByteArray(), 1)
-                when (answer.statusCode()) {
-                    200 -> return Json.parse(answer.body())
-                    404 -> return null
-                    else -> reason(answer)
-                }
-            } catch (broken: IOException) { "$broken" } catch (broken: IllegalArgumentException) { "${broken.message}" }
+    private fun json(path: String): JsonElement? = web.again(TRIES, { 3 * it }, { HubFailed("GitHub does not answer about $path ($it)") }) {
+        val answer = web.send(asked("${sites.api}/repos/$repository/$path").GET(), BodyHandlers.ofByteArray())
+        when (answer.statusCode()) {
+            200 -> try { readJson(answer.body()) } catch (broken: IllegalArgumentException) { throw NoAnswer("${broken.message}") }
+            404 -> null
+            else -> throw NoAnswer(reason(answer))
         }
-        throw HubFailed("GitHub does not answer about $path ($why)")
     }
 
     /** Every page of a list. */
-    private fun every(path: String): List<Json.Table> = buildList {
+    private fun every(path: String): List<JsonObject> = buildList {
         do {
-            val page = (json("$path?per_page=$PAGE&page=${size / PAGE + 1}") as? Json.Row ?: throw HubFailed("GitHub gave no list for $path")).of.map { it as Json.Table }
+            val page = (json("$path?per_page=$PAGE&page=${size / PAGE + 1}") as? JsonArray ?: throw HubFailed("GitHub gave no list for $path")).map { it as JsonObject }
             addAll(page)
         } while (page.size == PAGE)
     }
@@ -104,79 +108,41 @@ class GitHub(val repository: String, private val token: String? = null, private 
      * store, so a redirect that ends in a 404 does not mean that there is none, and neither does another error or no answer at all. Then this stops, because nobody writes over
      * something that he has not seen.
      */
-    fun file(tag: String, name: String): ByteArray? {
-        var why = ""
-        for (n in 1..TRIES) {
-            why = try {
-                val (answer, moved) = follow("$tag/$name?guard=${System.nanoTime()}", BodyHandlers.ofByteArray(), 1)
-                when {
-                    answer.statusCode() == 200 -> return answer.body()
-                    answer.statusCode() != 404 -> reason(answer)
-                    moved -> throw HubFailed("$tag/$name answers with a redirect and then with 404. That does not say that there is no such file, so nothing goes on")
-                    else -> return null
-                }
-            } catch (broken: IOException) { "$broken" }
-            rest(3 * n)
+    fun file(tag: String, name: String): ByteArray? = web.again(TRIES, { 3 * it }, { HubFailed("$tag/$name cannot be read ($it), and nobody writes over what he has not seen") }) {
+        val (answer, moved) = follow("$tag/$name?guard=${System.nanoTime()}", BodyHandlers.ofByteArray(), 1)
+        when {
+            answer.statusCode() == 200 -> answer.body()
+            answer.statusCode() != 404 -> throw NoAnswer(reason(answer))
+            moved -> throw HubFailed("$tag/$name answers with a redirect and then with 404. That does not say that there is no such file, so nothing goes on")
+            else -> null
         }
-        throw HubFailed("$tag/$name cannot be read ($why), and nobody writes over what he has not seen")
     }
 
     /** The file [path] of the repository as it was at [tag], null if there was none. */
-    fun source(tag: String, path: String): ByteArray? {
-        var why = ""
-        for (n in 1..TRIES) {
-            why = try {
-                val answer = send(HttpRequest.newBuilder(URI("${sites.sources}/$repository/refs/tags/$tag/$path")).GET(), BodyHandlers.ofByteArray(), 1)
-                when (answer.statusCode()) { 200 -> return answer.body(); 404 -> return null; else -> reason(answer) }
-            } catch (broken: IOException) { "$broken" }
-            rest(3 * n)
-        }
-        throw HubFailed("$path of $tag cannot be read ($why)")
-    }
+    fun source(tag: String, path: String): ByteArray? = web.again(TRIES, { 3 * it }, { HubFailed("$path of $tag cannot be read ($it)") }) { web.get("${sites.sources}/$repository/refs/tags/$tag/$path") }
 
     /** [count] bytes from [at] on, out of a large file. */
-    fun part(tag: String, name: String, at: Long, count: Int): ByteArray {
-        var why = ""
-        for (n in 1..TRIES) {
-            why = try {
-                val (answer, _) = follow("$tag/$name", BodyHandlers.ofByteArray(), 2, "Range" to "bytes=$at-${at + count - 1}")
-                if (answer.statusCode() == 206 && answer.body().size == count) return answer.body()
-                "it says ${answer.statusCode()} with ${answer.body().size} bytes"
-            } catch (broken: IOException) { "$broken" }
-            rest(3 * n)
-        }
-        throw HubFailed("$tag/$name does not give out its bytes from $at on ($why)")
+    fun part(tag: String, name: String, at: Long, count: Int): ByteArray = web.again(TRIES, { 3 * it }, { HubFailed("$tag/$name does not give out its bytes from $at on ($it)") }) {
+        val (answer, _) = follow("$tag/$name", BodyHandlers.ofByteArray(), 2, "Range" to "bytes=$at-${at + count - 1}")
+        if (answer.statusCode() == 206 && answer.body().size == count) answer.body() else throw NoAnswer("it says ${answer.statusCode()} with ${answer.body().size} bytes")
     }
 
     /** Gets a large file. A new one is not there for everybody at once, so any other answer than the file is asked again. */
-    fun download(tag: String, name: String, to: Path) {
-        var why = ""
-        repeat(10) {
-            why = try {
-                val (answer, _) = follow("$tag/$name", BodyHandlers.ofFile(to, CREATE, WRITE, TRUNCATE_EXISTING), 30)
-                if (answer.statusCode() == 200) return
-                "it says ${answer.statusCode()}"
-            } catch (broken: IOException) { "$broken" }
-            rest(15)
-        }
-        throw HubFailed("$tag/$name does not come down ($why)")
+    fun download(tag: String, name: String, to: Path) = web.again(10, { 15 }, { HubFailed("$tag/$name does not come down ($it)") }) {
+        val (answer, _) = follow("$tag/$name", BodyHandlers.ofFile(to, CREATE, WRITE, TRUNCATE_EXISTING), 30)
+        if (answer.statusCode() != 200) throw NoAnswer("it says ${answer.statusCode()}")
     }
 
     /** Waits until everybody gets these bytes, or with null a 404: GitHub shows an old copy for a while. */
-    fun awaits(tag: String, name: String, bytes: ByteArray?) {
-        repeat(40) {
-            val there = file(tag, name)
-            if (if (bytes == null) there == null else there.contentEquals(bytes)) return
-            rest(10)
-        }
-        throw HubFailed(if (bytes == null) "the public $tag/$name is still there" else "the public $tag/$name is not the new file")
+    fun awaits(tag: String, name: String, bytes: ByteArray?) = web.again(40, { 10 }, { HubFailed("the public $tag/$name is $it") }) {
+        if (!file(tag, name).contentEquals(bytes)) throw NoAnswer(if (bytes == null) "still there" else "not the new file")
     }
 
     /** The answer behind every redirect, and whether there was one. The token goes to none of these addresses. */
     private fun <T> follow(path: String, take: HttpResponse.BodyHandler<T>, minutes: Long, vararg more: Pair<String, String>): Pair<HttpResponse<T>, Boolean> {
         var address = URI("${sites.web}/$repository/releases/download/$path")
         for (hop in 0..10) {
-            val answer = send(HttpRequest.newBuilder(address).header("Cache-Control", "no-cache").header("Pragma", "no-cache").apply { for ((key, value) in more) header(key, value) }.GET(), take, minutes)
+            val answer = web.send(HttpRequest.newBuilder(address).header("Cache-Control", "no-cache").header("Pragma", "no-cache").apply { for ((key, value) in more) header(key, value) }.GET(), take, minutes)
             if (answer.statusCode() !in REDIRECTS) return answer to (hop > 0)
             address = address.resolve(answer.headers().firstValue("Location").orElseThrow { IOException("a redirect to nowhere") })
         }
@@ -187,15 +153,15 @@ class GitHub(val repository: String, private val token: String? = null, private 
 
     /** A new pre-release on [commit], which is never the one marked Latest. */
     fun create(tag: String, commit: String, title: String, notes: String) {
-        write("POST", "releases", Json.table("tag_name" to tag, "target_commitish" to commit, "name" to title, "body" to notes, "draft" to false, "prerelease" to true, "make_latest" to "false"))
+        write("POST", "releases", jsonObject("tag_name" to tag, "target_commitish" to commit, "name" to title, "body" to notes, "draft" to false, "prerelease" to true, "make_latest" to "false"))
     }
 
     /** A pre-release becomes a normal one, and never the one marked Latest. */
-    fun makeNormal(release: HubRelease) { write("PATCH", "releases/${release.id}", Json.table("prerelease" to false, "make_latest" to "false")) }
+    fun makeNormal(release: HubRelease) { write("PATCH", "releases/${release.id}", jsonObject("prerelease" to false, "make_latest" to "false")) }
 
     /** Its links answer with 404 from now on, and its files stay. */
     fun makeDraft(release: HubRelease) {
-        val now = write("PATCH", "releases/${release.id}", Json.table("draft" to true)) as Json.Table
+        val now = write("PATCH", "releases/${release.id}", jsonObject("draft" to true)) as JsonObject
         if (!releaseOf(now).draft) throw HubFailed("${release.tag} is still public")
     }
 
@@ -204,7 +170,7 @@ class GitHub(val repository: String, private val token: String? = null, private 
         val release = release(tag) ?: throw HubFailed("$tag is not out")
         release.file(name)?.let { if (replace) write("DELETE", "releases/assets/${it.id}") else throw HubFailed("$tag has a $name already") }
         val answer = try {
-            send(asked("${sites.uploads}/repos/$repository/releases/${release.id}/assets?name=$name").header("Content-Type", "application/octet-stream").POST(BodyPublishers.ofFile(file)), BodyHandlers.ofByteArray(), 60)
+            web.send(asked("${sites.uploads}/repos/$repository/releases/${release.id}/assets?name=$name").header("Content-Type", "application/octet-stream").POST(BodyPublishers.ofFile(file)), BodyHandlers.ofByteArray(), 60)
         } catch (broken: IOException) { throw HubFailed("the upload of $tag/$name broke off ($broken)") }
         if (answer.statusCode() != 201) throw HubFailed("the upload of $tag/$name failed: ${reason(answer)}")
     }
@@ -218,33 +184,24 @@ class GitHub(val repository: String, private val token: String? = null, private 
         if (commitOf(release.tag) != null) write("DELETE", "git/refs/tags/${release.tag}")
     }
 
-    private fun write(method: String, path: String, body: Json? = null): Json? {
+    private fun write(method: String, path: String, body: JsonElement? = null): JsonElement? {
         val answer = try {
-            send(asked("${sites.api}/repos/$repository/$path").method(method, body?.let { BodyPublishers.ofString(it.line()) } ?: BodyPublishers.noBody()), BodyHandlers.ofByteArray(), 2)
+            web.send(asked("${sites.api}/repos/$repository/$path").method(method, body?.let { BodyPublishers.ofString(it.line()) } ?: BodyPublishers.noBody()), BodyHandlers.ofByteArray(), 2)
         } catch (broken: IOException) { throw HubFailed("$method $path: $broken") }
         if (answer.statusCode() !in 200..299) throw HubFailed("$method $path: ${reason(answer)}")
-        return answer.body().takeIf { it.isNotEmpty() }?.let(Json::parse)
+        return answer.body().takeIf { it.isNotEmpty() }?.let(::readJson)
     }
 
     // ----
 
     private fun asked(address: String): HttpRequest.Builder = HttpRequest.newBuilder(URI(address)).header("Accept", "application/vnd.github+json").apply { token?.let { header("Authorization", "Bearer $it") } }
 
-    /** The time counts until the last byte of the answer. */
-    private fun <T> send(request: HttpRequest.Builder, take: HttpResponse.BodyHandler<T>, minutes: Long): HttpResponse<T> {
-        val answer = client.sendAsync(request.build(), take)
-        return try { answer.get(minutes, TimeUnit.MINUTES) } catch (broken: ExecutionException) { throw broken.cause as? IOException ?: IOException(broken.cause) } catch (_: TimeoutException) {
-            answer.cancel(true)
-            throw IOException("no answer after $minutes minutes")
-        }
-    }
-
     private fun reason(answer: HttpResponse<ByteArray>): String =
-        "it says ${answer.statusCode()}" + runCatching { (Json.parse(answer.body()) as Json.Table).text("message") }.getOrNull()?.let { ", ${it.take(300)}" }.orEmpty()
+        "it says ${answer.statusCode()}" + runCatching { readJsonObject(answer.body()).text("message") }.getOrNull()?.let { ", ${it.take(300)}" }.orEmpty()
 
-    private fun releaseOf(said: Json.Table) = HubRelease(said.number("id"), said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.row("assets").map { it as Json.Table }.map { file ->
-        HubFile(file.number("id"), file.text("name"), file.number("size"), file.text("state") == "uploaded", (file["digest"] as? Json.Text)?.of?.removePrefix("sha256:"), file.text("browser_download_url"))
-    }, (said["published_at"] as? Json.Text)?.let { Instant.parse(it.of) })
+    private fun releaseOf(said: JsonObject) = HubRelease(said.number("id"), said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.tables("assets").map { file ->
+        HubFile(file.number("id"), file.text("name"), file.number("size"), file.text("state") == "uploaded", file["digest"].textOrNull()?.removePrefix("sha256:"), file.text("browser_download_url"))
+    }, said["published_at"].textOrNull()?.let(Instant::parse))
 
     private companion object {
         const val TRIES = 4

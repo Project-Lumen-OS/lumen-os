@@ -6,10 +6,15 @@ import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.flag
+import org.lumen.imageplan.jsonObject
 import org.lumen.imageplan.largeio.LargeFile
+import org.lumen.imageplan.line
 import org.lumen.imageplan.packsign.SignAvb
 import org.lumen.imageplan.paxreader.PaxReaderFile
-import org.lumen.models.Json
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
 import org.lumen.release.Certificates
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.Wave
@@ -49,12 +54,12 @@ class ReleaseFilesTest {
         assertThat(listOf("payload.hash", "metadata.hash").map { Files.size(lab.out.resolve(it)) }).containsExactly(32L, 32L)
         signDigests(lab.out, Keys.updates)
         lab.files.finish(facts, lab.image.file, lab.out, lab.notes) {}
-        lab.live["update-x50-beta.json"] = Json.table("device" to "x50", "channel" to "x50-beta", "model" to "G0111", "version" to "1.0.10-beta35", "version_code" to 1001035, "trial_only" to true).line().toByteArray()
+        lab.live["update-x50-beta.json"] = jsonObject("device" to "x50", "channel" to "x50-beta", "model" to "G0111", "version" to "1.0.10-beta35", "version_code" to 1001035, "trial_only" to true).line().toByteArray()
         lab.kit()
         assertThat(lab.names()).containsExactly("BUILD_INFO.txt", "SHA256SUMS", "channel/update-x50-beta.json", "channel/update-x50-test.json", facts.fullPackage, facts.metadata, facts.image, "notes.md")
         assertThat(Files.isSameFile(lab.kit.resolve(facts.image), lab.image.file)).isTrue()
         assertThat(lab.sums()).containsExactly(facts.image, sha256(lab.image.file).hex())
-        assertThat((Json.parse(Files.readAllBytes(lab.kit.resolve("channel/update-x50-beta.json"))) as Json.Table).flag("trial_only")).isTrue()
+        assertThat(readJsonObject(Files.readAllBytes(lab.kit.resolve("channel/update-x50-beta.json"))).flag("trial_only")).isTrue()
         assertThat(lab.record()).containsExactlyEntriesIn(mapOf("tag" to "x50-1.0.10-beta36", "bid" to "202612250000", "build_id" to "lumen-test-1.0.10-beta36-202612250000", "version" to "1.0.10-beta36", "version_code" to "1001036", "ota_channel" to "x50-nogms",
             "codename" to "g0111", "model" to "G0111", "source_commit" to MadeImage.COMMIT, "base_sha256" to "b".repeat(64), "image" to facts.image, "size" to "${MadeImage.SIZE}", "sha256" to sha256(lab.image.file).hex(), "source_date_epoch" to "1230768000", "uuid" to "8b0c3a52-5d0e-4c5e-9a3a-000000000001"))
         // Signed again after somebody has changed the image: every step asks it anew.
@@ -85,9 +90,9 @@ class ReleaseFilesTest {
         delta { assertThat(Files.getLastModifiedTime(payload)).isEqualTo(time); signDigests(it, Keys.updates) }
         lab.kit()
         assertThat(lab.names()).containsAtLeast("lumen-os-hb-1.0.10-beta41-nogms-from-1.0.10-beta40-ota.zip", "lumen-os-hb-1.0.10-beta41-nogms-from-1.0.10-beta40-payload_metadata.bin", facts.fullPackage)
-        val said = Json.parse(Files.readAllBytes(lab.kit.resolve("channel/update-hb-test.json"))) as Json.Table
-        assertThat(said.row("packages")).hasSize(1)
-        assertThat((said.row("incremental").single() as Json.Table).text("from_version")).isEqualTo("1.0.10-beta40")
+        val said = readJsonObject(Files.readAllBytes(lab.kit.resolve("channel/update-hb-test.json")))
+        assertThat(said.tables("packages")).hasSize(1)
+        assertThat(said.tables("incremental").single().text("from_version")).isEqualTo("1.0.10-beta40")
         Files.write(from.file, ByteArray(4096))
         refused("is not the file of SHA256SUMS") { delta {} }
     }

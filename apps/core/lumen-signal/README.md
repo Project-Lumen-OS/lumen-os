@@ -59,7 +59,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 - Who has the keys (`OkHold.shown`): the gear key's quick menu can open over the full panel, and its OK
   must not switch the panel's option. So the full panel acts only with
   its own window focus, and the small card acts on no key while any window of this app has the focus (every panel of
-  the shared `OverlayHost` and every activity of the app report their focus to `KeyHook.windowFocus`): over the quick
+  the shared `OverlayHost` and every activity of the app report their focus to `KeyFocus.window`): over the quick
   menu, a keystone page or the Remote buttons screen OK and BACK are theirs, held or not. The long press timer never
   runs before the filter saw the press (`OkHold.timerAt`): a busy main loop cannot turn a short press into a held one.
 - The small card always shows one quiet hint line with the remote's keys as icons: "Hold: (OK) details (Back) hide"
@@ -193,7 +193,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 | `SignalState`, `Signal` | the one owner of the values and what everybody sees of them, see above |
 | `Need` | what a client wants and how fresh; the panel's: card items every 2 s, the rest every 10 s or once per signal (`ReadSpeed`) |
 | `ReceiverReport`, `HdmiRxBridge` | when the HDMI receiver is asked and which answer counts; the one caller of the image's bridge |
-| `SignalBudget` | at most 2 vendor calls per second for all clients together |
+| `SignalBudget` | at most 2 vendor calls per second for all clients together (the sensor card has one of its own) |
 | `Rate` | one rate in mHz with the step of its read, whatever unit the vendor speaks: the nominal rate, its text |
 | `SignalItem` | the reads: HAL items and Android items (display mode, media output), which source each belongs to |
 | `SignalReader`, `SignalValues` | the only per-model part: the projector app's adapter over its own HAL client, and what one read told |

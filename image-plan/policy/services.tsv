@@ -1,4 +1,3 @@
-init-services	1
 kind	name	place	why
 lasting	lumen_logkeep	800	the persistent log keeper (logcat, dmesg, awk children): the first thing to go under memory pressure, before Home (600), a visible app or a persistent process (-700 / -800); init restarts it and it resumes from its last kept line
 lasting	lumen_nui_fifo	-1000	the NUI fifo reader: without it the vendor's gmpf_main blocks in open() (eye protection, native UI steps); a tiny shell

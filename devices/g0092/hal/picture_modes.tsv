@@ -1,7 +1,7 @@
 # The picture tables of this stock settings tree, read by the projector app (part picture-modes of apps/LumenProjector;
 # the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
-# Source: research/picture_modes.tsv, the modes that this model's menu offers. The vendor value 1 is Movie on this tree and 7
-# its own Standard: both have no row, so they read as Other and are never sent.
+# Source: the children of image/image_mode_3_state in settings_tree_product_mudanpro (newsettings 6.02.05.68_db of a unit). Not here, so they read as
+# Other and are never sent: 7 its own Standard (image_mode_teleplay), 1 Movie (image_mode_movice_v3), 0 Gorgeous and 37 Dangbei's picture master.
 picture.mode	ai	10	image_mode_ai
 picture.mode	sport	9	image_mode_sport
 picture.mode	hdr_vivid	26	image_mode_hdr_vivid

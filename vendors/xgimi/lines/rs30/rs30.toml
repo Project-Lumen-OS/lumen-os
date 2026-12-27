@@ -2,8 +2,6 @@ extends = 'vendors/xgimi/platforms/mt9681'
 
 [device]
 # The RS30 recipe (image-plan/layer/recipes/rs30.tsv): the RS30 lines, MIRA, AURA and the Dangbei S9 Ultra Max
-# one exception list for every model of the family (the same LumenProjector calls on every RS30 stock)
-hal_unbanned = 'LumenProjector:vendors/xgimi/lines/rs30/research/unbanned_lumenprojector.tsv'
 # no person_detector: HumanDetect.ini has SOURCE_MODE 4 and MULTTOFDETECT_START 1, the multi-point ToF detection runs as
 # threads of xgimi_middle (libxgimi HumDet_Multtof_Cutout, hd_read-multtof, hd_cut-multtof), and the stock v1.1.42 of a G0155 has the
 # switch on (Env HumanDetect_OnOff=1) with nativeui running and no hd_server2 at all
@@ -21,7 +19,6 @@ projector = 'mt9681-rs30'
 recipe = 'rs30'
 base = 'arm32'
 uffd = 'yes'
-flags = 'ota pub'
 tag = '{TAGP}-{v}-pub'
 uuid = 'lumen-{TAGP}:{tag}:{bid}:{base_sha256}'
 epoch = '{bidepoch}'

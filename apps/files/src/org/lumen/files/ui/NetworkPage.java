@@ -12,6 +12,7 @@ import org.lumen.files.model.Fs;
 import org.lumen.files.model.Upnp;
 import org.lumen.files.net.NetServers;
 import org.lumen.files.net.Smb2;
+import org.lumen.ui.TvFocus;
 import org.lumen.ui.page.Ask;
 
 import java.util.ArrayList;
@@ -102,7 +103,7 @@ final class NetworkPage {
         a.add(new Sheet.Action(R.drawable.lumen_ic_edit, text(R.string.net_edit), () -> form(s, false)));
         a.add(new Sheet.Action(R.drawable.lumen_ic_delete, text(R.string.files_delete), () ->
                 mCard.confirmLoss(mContext.getString(R.string.files_delete_confirm, s.label()), null, text(R.string.files_delete), text(R.string.files_cancel), () -> {
-                    NetServers.delete(mContext, s.id);
+                    if (!NetServers.delete(mContext, s.id)) TvFocus.toast(mContext, R.string.net_not_deleted, true);
                     mGo.show(null);
                 })));
         mSheet.show(s.label(), s.host, a);
@@ -153,8 +154,11 @@ final class NetworkPage {
                 mCard.error(mWords.error(wrong));
                 return;
             }
-            NetServers.save(mContext, s);
+            NetServers.Kept kept = NetServers.save(mContext, s);
             mCard.hide();
+            if (kept != NetServers.Kept.ALL) {
+                TvFocus.toast(mContext, kept == NetServers.Kept.NOTHING ? R.string.net_not_saved : R.string.net_password_not_saved, true);
+            }
             open(s);
         });
     }

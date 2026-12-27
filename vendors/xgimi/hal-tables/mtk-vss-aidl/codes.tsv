@@ -1,0 +1,16 @@
+# The calls of MediaTek's frame capture service vendor.mediatek.tv.mtkvsscapture.IMtkVssCapture (stable AIDL V1, instance /default, service tv-mtkvsscapture-hal-1-0), out of its stock client
+# /vendor/framework/com.mediatek.VSSCapture.jar. Every MT9681 stock that somebody has read and the Z9X have one interface.
+service	method	signature	native	v1
+MtkVssCapture	captureOne	int(int, CaptureInfo)	-	7
+MtkVssCapture	captureOneSync	CaptureRet(int, CaptureInfo)	-	6
+MtkVssCapture	captureOneWithCallback	int(int, CaptureInfo, IMtkVssCaptureCallback)	-	8
+MtkVssCapture	clear	int(int)	-	12
+MtkVssCapture	continueCapture	int(int, CaptureInfo, IMtkVssCaptureCallback)	-	9
+MtkVssCapture	getVideoInfo	GetVssVideoInfoRet(int)	-	11
+MtkVssCapture	prepare	PrepareRet()	-	2
+MtkVssCapture	registerCallback	int(int, IMtkVssCaptureCallback)	-	3
+MtkVssCapture	setCaptureFramerate	int(int, int)	-	13
+MtkVssCapture	setCaptureInfo	int(int, CaptureInfo)	-	5
+MtkVssCapture	stopCapture	int(int)	-	10
+MtkVssCapture	unregisterCallback	int(int)	-	4
+MtkVssCapture	vssInit	int()	-	1

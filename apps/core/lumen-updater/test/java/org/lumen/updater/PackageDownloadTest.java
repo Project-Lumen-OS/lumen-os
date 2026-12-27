@@ -27,6 +27,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.lumen.download.HttpError;
+import org.lumen.download.HttpRequest;
 import org.lumen.download.ParallelDownload;
 import org.lumen.download.ReleaseServer;
 
@@ -138,9 +139,9 @@ public final class PackageDownloadTest {
             x.close();
         });
         refuses.start();
-        ParallelDownload.Opener net = ReleaseServer.opener();
+        HttpRequest.Opener net = ReleaseServer.opener();
         AtomicInteger next = new AtomicInteger();
-        return new ParallelDownload(new ParallelDownload.Opener() {
+        return new ParallelDownload(new HttpRequest.Opener() {
             @Override
             public HttpURLConnection open(String url) throws IOException {
                 int i = next.getAndIncrement();

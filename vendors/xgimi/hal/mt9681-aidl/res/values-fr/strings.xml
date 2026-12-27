@@ -5,6 +5,7 @@
     <string name="eye_off_desc">L’image ne s’assombrira plus quand quelqu’un regarde l’objectif. Protégez vos yeux et ne regardez pas directement la lumière.</string>
     <string name="eye_on_title">Activer la protection des yeux ?</string>
     <string name="eye_on_desc">La caméra et le capteur de distance surveillent la zone devant l’objectif et assombrissent l’image quand quelqu’un le regarde.</string>
+    <string name="eye_first_on">La protection des yeux est activée. Vous pouvez la désactiver dans le menu rapide.</string>
     <string name="ceiling_title">Installer au plafond ?</string>
     <string name="ceiling_desc">L’image est retournée. Certaines fonctions ne sont pas disponibles au plafond.</string>
     <string name="ceiling_confirm">Changer</string>

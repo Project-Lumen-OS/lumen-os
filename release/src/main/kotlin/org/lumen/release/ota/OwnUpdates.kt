@@ -4,7 +4,7 @@ package org.lumen.release.ota
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
 import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
@@ -106,7 +106,7 @@ class OwnUpdates internal constructor(private val root: Path, private val models
         val name = "${ReleaseFiles.CHANNELS}/${channel.file}"
         val offer = work.resolve(name)
         // Once more it would be another file, which waits for another signature.
-        if (Files.notExists(offer)) ChannelFile.write(ChannelFile(rules, image, whole.payload.timestamp!!, Json.table("en" to english, "ru" to russian), offered = offered).packages(channel, whole), offer)
+        if (Files.notExists(offer)) ChannelFile.write(ChannelFile(rules, image, whole.payload.timestamp!!, jsonObject("en" to english, "ru" to russian), offered = offered).packages(channel, whole), offer)
         sign.channel(facts, work, name)
         val stick = work.resolve(STICK)
         stick.toFile().deleteRecursively()

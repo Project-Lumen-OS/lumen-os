@@ -18,6 +18,9 @@ import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
+import org.lumen.menu.FeatureId;
+import org.lumen.parental.Door;
+import org.lumen.parental.ParentalClient;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.VoiceRows;
@@ -29,6 +32,9 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 /**
  * The voice assistant: it listens while the mic key is held and shows it on the screen.
@@ -61,6 +67,8 @@ public final class Assistant {
     /** What was heard (shown small above the answer). */
     private static String sHeard;
     private static final Runnable HIDE = Assistant::hide;
+    /** Lumen Home answers for the child lock, so the main thread does not wait for it. */
+    static Executor door = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-voice-door"));
 
     private Assistant() {}
 
@@ -147,13 +155,13 @@ public final class Assistant {
 
         @Override public void onEnd(SpeechTurn.End why) {
             switch (why) {
-                case SILENCE: reply(text(R.string.lumen_voice_not_heard), false, 1800); break;
-                case NETWORK: reply(text(R.string.lumen_voice_no_network), false, 1800); break;
-                case LANGUAGE:
+                case SILENCE -> reply(text(R.string.lumen_voice_not_heard), false, 1800);
+                case NETWORK -> reply(text(R.string.lumen_voice_no_network), false, 1800);
+                case LANGUAGE -> {
                     if (sTurn.getPack()) hideNow();                   // the recogniser asks about the download itself
                     else reply(text(R.string.lumen_voice_downloading), false, 3500);
-                    break;
-                default: reply(text(R.string.lumen_voice_failed), false, 1800); break;
+                }
+                default -> reply(text(R.string.lumen_voice_failed), false, 1800);
             }
         }
     };
@@ -167,54 +175,36 @@ public final class Assistant {
         Log.i(TAG, "command " + cmd.kind);                            // never the words: a problem report carries the log
         Locale loc = language(c);
         try {
-            switch (cmd.kind) {
-                case OPEN_APP: {
+            FeatureId row = needs(cmd);
+            switch (row == null || sHost.has(c, row) ? cmd.kind : CommandKind.UNKNOWN) {
+                case OPEN_APP -> {
                     AppMatcher.App a = AppMatcher.match(cmd.arg, apps(c));
-                    if (a != null && launch(c, a.pkg)) {
-                        say(text(R.string.lumen_voice_opening, a.label), loc);
-                    } else if (cmd.n == 1 || a == null) {
-                        search(c, cmd.arg, loc);
-                    }
-                    break;
+                    Intent start = a == null ? null : launcher(c, a.pkg);
+                    if (start != null) open(c, a.pkg, start, text(R.string.lumen_voice_opening, a.label), loc);
+                    else if (cmd.n == 1 || a == null) search(c, cmd.arg, loc);
                 }
-                case VOLUME_UP: case VOLUME_DOWN: {
-                    AudioManager am = c.getSystemService(AudioManager.class);
-                    int dir = cmd.kind == CommandKind.VOLUME_UP ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER;
-                    for (int k = 0; k < cmd.n; k++) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, dir, k == cmd.n - 1 ? AudioManager.FLAG_SHOW_UI : 0);
-                    show(text(R.string.lumen_voice_volume, percent(am)));
-                    break;
-                }
-                case VOLUME_SET: {
-                    AudioManager am = c.getSystemService(AudioManager.class);
-                    int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(max * cmd.n / 100f), AudioManager.FLAG_SHOW_UI);
-                    show(text(R.string.lumen_voice_volume, percent(am)));
-                    break;
-                }
-                case MUTE: case UNMUTE: {
-                    AudioManager am = c.getSystemService(AudioManager.class);
-                    am.adjustStreamVolume(AudioManager.STREAM_MUSIC, cmd.kind == CommandKind.MUTE
-                            ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, AudioManager.FLAG_SHOW_UI);
-                    show(text(cmd.kind == CommandKind.MUTE ? R.string.lumen_voice_muted : R.string.lumen_voice_unmuted));
-                    break;
-                }
-                case PAUSE: media(c, KeyEvent.KEYCODE_MEDIA_PAUSE); show(text(R.string.lumen_voice_paused)); break;
-                case PLAY: media(c, KeyEvent.KEYCODE_MEDIA_PLAY); show(text(R.string.lumen_voice_playing)); break;
-                case NEXT: media(c, KeyEvent.KEYCODE_MEDIA_NEXT); show(text(R.string.lumen_voice_next)); break;
-                case PREVIOUS: media(c, KeyEvent.KEYCODE_MEDIA_PREVIOUS); show(text(R.string.lumen_voice_previous)); break;
-                case HOME:
+                case VOLUME_UP -> volume(am -> steps(am, AudioManager.ADJUST_RAISE, cmd.n));
+                case VOLUME_DOWN -> volume(am -> steps(am, AudioManager.ADJUST_LOWER, cmd.n));
+                case VOLUME_SET -> volume(am -> am.setStreamVolume(AudioManager.STREAM_MUSIC,
+                        Math.round(am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * cmd.n / 100f), AudioManager.FLAG_SHOW_UI));
+                case MUTE -> mute(AudioManager.ADJUST_MUTE, R.string.lumen_voice_muted);
+                case UNMUTE -> mute(AudioManager.ADJUST_UNMUTE, R.string.lumen_voice_unmuted);
+                case PAUSE -> media(KeyEvent.KEYCODE_MEDIA_PAUSE, R.string.lumen_voice_paused);
+                case PLAY -> media(KeyEvent.KEYCODE_MEDIA_PLAY, R.string.lumen_voice_playing);
+                case NEXT -> media(KeyEvent.KEYCODE_MEDIA_NEXT, R.string.lumen_voice_next);
+                case PREVIOUS -> media(KeyEvent.KEYCODE_MEDIA_PREVIOUS, R.string.lumen_voice_previous);
+                case HOME -> {
                     c.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     hideSoon(600);
-                    break;
-                case SETTINGS: hideNow(); sHost.openMenu(c, null); break;
-                case SECTION: hideNow(); sHost.openMenu(c, cmd.arg); break;
-                case AUTOFOCUS: show(text(R.string.lumen_voice_focus)); sHost.autofocus(c); break;
-                case KEYSTONE: show(text(R.string.lumen_voice_keystone)); sHost.keystone(c); break;
-                case TIME: answer(text(R.string.lumen_voice_time, DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date())), loc); break;
-                case YOUTUBE: youtube(c, cmd.arg, loc); break;
-                case SEARCH: search(c, cmd.arg, loc); break;
-                default: search(c, said, loc); break;
+                }
+                case SETTINGS, SECTION -> { hideNow(); sHost.openMenu(c, cmd.arg); }                 // SETTINGS names no place
+                case AUTOFOCUS -> { show(text(R.string.lumen_voice_focus)); sHost.autofocus(c); }
+                case KEYSTONE -> { show(text(R.string.lumen_voice_keystone)); sHost.keystone(c); }
+                case TIME -> answer(text(R.string.lumen_voice_time, DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date())), loc);
+                case YOUTUBE -> youtube(c, cmd.arg, loc);
+                case SEARCH -> search(c, cmd.arg, loc);
+                default -> search(c, said, loc);
             }
         } catch (Throwable t) {
             Log.w(TAG, "do " + cmd.kind + ": " + t);
@@ -222,16 +212,41 @@ public final class Assistant {
         }
     }
 
-    private static int percent(AudioManager am) {
-        int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-        return Math.round(100f * am.getStreamVolume(AudioManager.STREAM_MUSIC) / max);
+    /** The row of the menu that this command stands for, null for one that every projector knows. */
+    private static FeatureId needs(Commands.Cmd cmd) {
+        return switch (cmd.kind) {
+            case AUTOFOCUS -> FeatureId.FOCUS_AF_NOW;
+            case KEYSTONE -> FeatureId.KEYSTONE_AK_NOW;
+            case SECTION -> Commands.SEC_INPUT.equals(cmd.arg) ? FeatureId.of(Commands.SEC_INPUT) : null;
+            default -> null;
+        };
     }
 
-    private static void media(Context c, int code) {
-        AudioManager am = c.getSystemService(AudioManager.class);
+    private static AudioManager audio() { return sApp.getSystemService(AudioManager.class); }
+
+    /** Changes the volume and says what it is now. */
+    private static void volume(Consumer<AudioManager> change) {
+        AudioManager am = audio();
+        change.accept(am);
+        int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        show(text(R.string.lumen_voice_volume, Math.round(100f * am.getStreamVolume(AudioManager.STREAM_MUSIC) / max)));   // theme: percent of the volume
+    }
+
+    private static void steps(AudioManager am, int direction, int n) {
+        for (int k = 1; k <= n; k++) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, k == n ? AudioManager.FLAG_SHOW_UI : 0);
+    }
+
+    private static void mute(int how, int says) {
+        audio().adjustStreamVolume(AudioManager.STREAM_MUSIC, how, AudioManager.FLAG_SHOW_UI);
+        show(text(says));
+    }
+
+    private static void media(int key, int says) {
+        AudioManager am = audio();
         long t = SystemClock.uptimeMillis();
-        am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0));
-        am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0));
+        am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, key, 0));
+        am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, key, 0));
+        show(text(says));
     }
 
     /** Launchable apps (TV first, then phone launchers), one per package, marked when they open TV channels. */
@@ -266,14 +281,40 @@ public final class Assistant {
         return out;
     }
 
-    private static boolean launch(Context c, String pkg) {
+    /** The TV entry of an app first, then the normal one; null when it has none. */
+    private static Intent launcher(Context c, String pkg) {
         PackageManager pm = c.getPackageManager();
         Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
-        if (i == null) i = pm.getLaunchIntentForPackage(pkg);
-        if (i == null) return false;
-        Ui.wakeFromDream(c);
-        c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        return true;
+        return i != null ? i : pm.getLaunchIntentForPackage(pkg);
+    }
+
+    /** Starts {@code i} of the app {@code pkg} once the child lock lets it, and says {@code opening} then. */
+    private static void open(Context c, String pkg, Intent i, String opening, Locale loc) {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        door.execute(() -> {
+            Door answer = ParentalClient.door(c, pkg, i);
+            Ui.main().post(() -> open(c, answer, i, opening, loc));
+        });
+    }
+
+    private static void open(Context c, Door answer, Intent i, String opening, Locale loc) {
+        Log.i(TAG, "the child lock says " + answer);
+        if (sHost.covered(sApp) || answer == Door.ASKED) {            // the eye protection, or the password screen, which starts it
+            hideNow();
+            return;
+        }
+        if (answer == Door.UNKNOWN) {
+            reply(text(R.string.lumen_try_again), false, 1800);
+            return;
+        }
+        try {
+            Ui.wakeFromDream(c);
+            c.startActivity(i);
+            say(opening, loc);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "open: " + e);
+            reply(text(R.string.lumen_voice_failed), false, 1800);
+        }
     }
 
     private static void search(Context c, String q, Locale loc) {
@@ -285,20 +326,13 @@ public final class Assistant {
     }
 
     private static void youtube(Context c, String q, Locale loc) {
-        Intent i = new Intent(Intent.ACTION_SEARCH).setPackage(YT_PKG).putExtra(SearchManager.QUERY, q)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            c.startActivity(i);
-        } catch (Throwable t) {
-            try {
-                c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query="
-                        + Uri.encode(q))).setPackage(YT_PKG).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (Throwable t2) {
-                search(c, q, loc);
-                return;
-            }
+        PackageManager pm = c.getPackageManager();
+        Intent i = new Intent(Intent.ACTION_SEARCH).setPackage(YT_PKG).putExtra(SearchManager.QUERY, q);
+        if (i.resolveActivity(pm) == null) {
+            i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q))).setPackage(YT_PKG);
         }
-        say(text(R.string.lumen_voice_youtube, q), loc);
+        if (i.resolveActivity(pm) == null) search(c, q, loc);
+        else open(c, YT_PKG, i, text(R.string.lumen_voice_youtube, q), loc);
     }
 
     // ================================================================== overlay

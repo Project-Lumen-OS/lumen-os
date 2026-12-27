@@ -437,8 +437,8 @@ final class CowClearTest {
         Plan p = plan(s);
         assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
         assertWithMessage("old").that(p.lp.ignoredOld.toString()).isEqualTo("[system_b-cow]");
-        for (Lp.Placement pl : p.lp.placed.values())
-            assertWithMessage(pl.name + " at " + pl.startSector + " over the spare slot's COW names").that(pl.startSector >= x2 + 8192 || pl.startSector + pl.numSectors <= x1).isTrue();
+        for (Sectors pl : p.lp.placed.values())
+            assertWithMessage(pl + " over the spare slot's COW names").that(pl.start() >= x2 + 8192 || pl.end() <= x1).isTrue();
     }
 
     /** the old target table's COW counts only when it is in group cow and not mapped */

@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * A model on the stable AIDL interface of XGIMI whose image carries the MT9681 apps: the codename of the image
  * (ro.lumen.device), the model code (ro.boot.xgimi.modelname) and the rule for the interface hashes of its firmwares. The
- * rows are {@link GmpfModels}, made of gmpf_hash and person_detector in the file of each model or its family. Plain Java,
+ * rows are {@link GmpfModels}, made of hal_firmwares and person_detector in the file of each model or its family. Plain Java,
  * host-tested.
  */
 public final class GmpfModel {

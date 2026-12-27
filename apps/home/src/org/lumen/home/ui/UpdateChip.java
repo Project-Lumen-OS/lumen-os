@@ -85,10 +85,6 @@ public class UpdateChip extends TextView {
                 .setInterpolator(Curves.EMPHASIZED).start();
     }
 
-    public boolean focusedState() {
-        return mFocused;
-    }
-
     public void restyle() {
         int bg, fg;
         if (mOnArt) {

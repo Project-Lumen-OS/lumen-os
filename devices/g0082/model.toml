@@ -24,7 +24,6 @@ base = 'arm64'
 uffd = 'yes'
 projector = 'g0082'
 version_code = 'ORDERED_LATE'
-flags = 'pub'
 tag = 'z9x-{v}'
 uuid = 'lumen-x50:{tag}:{bid}:{base_sha256}'
 epoch = '{bidepoch}'
@@ -85,7 +84,7 @@ type = '3'
 ambient_light = 'false'
 # the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
 camera = 'CameraType 8, icSpring 32e6:9005 UVC 640x480 (camera.ini GX-VGA-A291), node usb1/1-3/1-3:1.0/video4linux; Android sees it as camera 104 under Lumen'
-# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
+# the stock vendor calls (vendors/xgimi/hal/hidl-gmpf/calls.tsv) and the event the flow follows
 hal = 'IGmpf2 53 setAEOnOff, IGmpf 106 startAutoColor, IGmpf 99 setAutoColorCalibration, IGmpf 100 setAutoColorDefault; events IGmpf 306 focus listener, type 11001'
 
 [release]

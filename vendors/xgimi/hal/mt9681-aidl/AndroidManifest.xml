@@ -4,7 +4,7 @@
     name, by which older images and the Store know it. It is android.uid.system: the platform key of the image signs it, and as system_app
     it has DEVICE_POWER and INJECT_EVENTS for the sleep, REAL_GET_TASKS for the window of the eye protection, WRITE_SECURE_SETTINGS for the
     device name, and persist.sys.humandetect.enable of the stock eye switch. The hardware is reached through Gmpf alone (allow list
-    devices/g0111/research/allowed_lumenprojector.tsv) -->
+    vendors/xgimi/hal/mt9681-aidl/calls.tsv) -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.x50.projector"
     android:sharedUserId="android.uid.system"

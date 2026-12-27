@@ -189,6 +189,7 @@ API level 15, oldest level answered 1.
 | `KEY_TRANSFER` | `transfer` |
 | `KEY_TYPES` | `types` |
 | `KEY_UNIT` | `unit` |
+| `KEY_UNREAD` | `unread` |
 | `KEY_USER_OFF` | `user_off` |
 | `KEY_USER` | `user` |
 | `KEY_VALUES` | `values` |

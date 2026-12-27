@@ -15,10 +15,6 @@
     <string name="row_beta">ベータ版アップデート</string>
     <string name="beta_on">オン</string>
     <string name="beta_hint">ベータ版は早く届きますが、テストは少なめです。オフにすると、より新しい通常版が出るまで現在のバージョンのままになります。</string>
-    <string name="notice_title">匿名の統計</string>
-    <string name="notice_body">Lumen OS は起動するたびと1日1回、モデル、バージョン、ビルド、アップデート情報、国に加え、ランダムなインストール番号とシリアル番号（サーバーはハッシュのみ保存）を送信します。IP アドレスは保存されず、視聴内容は送信されません。</string>
-    <string name="notice_where">「%1$s」で変更できます。</string>
-    <string name="notice_ok">OK</string>
     <string name="avail_title">Lumen OS %1$s を利用できます</string>
     <string name="avail_size_full">完全アップデート · %1$s</string>
     <string name="avail_size_delta">アップデート · %1$s</string>

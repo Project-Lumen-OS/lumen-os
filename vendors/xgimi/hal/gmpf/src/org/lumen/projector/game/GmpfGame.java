@@ -15,7 +15,6 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.ProjectorMenu;
-import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
@@ -153,7 +152,7 @@ public final class GmpfGame {
 
         @Override public void refused() { Notify.show(app, app.getString(R.string.game_unavailable)); }
 
-        @Override public void changed() { Ui.main().post(QuickPanel::refreshIfShowing); }
+        @Override public void changed() { ProjectorMenu.moved(); }
     }
 
     private static final class Lane implements GameLane {

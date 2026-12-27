@@ -6,7 +6,9 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.Target
+import org.lumen.imageplan.appsource.Pattern
 import org.lumen.imageplan.systemlayer.LayerIssue.*
+import org.lumen.models.Model
 
 /** One table of rows as it is written: [name] is recipes/<name>.tsv or parts/<name>.tsv. */
 internal class LayerTable(val name: String, val types: Set<String>, val rows: List<Line>) {
@@ -15,11 +17,24 @@ internal class LayerTable(val name: String, val types: Set<String>, val rows: Li
     class Line(val line: Int, val condition: String, val operation: LayerOperation?, val cells: Map<String, String>) {
         operator fun get(column: String) = cells.getValue(column)
         fun has(column: String) = get(column) != "-"
+        /** Whether it stands for the files of a folder. In the plan each of them has a row of its own. */
+        val folder get() = get("operation") == FOLDER
+        /** The row of the file [name] in that folder. */
+        fun file(name: String) = Line(line, condition, operation, cells + mapOf("operation" to LayerOperation.FILE.word, "path" to "${get("path")}/$name", "source" to "${get("source")}/$name", "value" to "-"))
+    }
+
+    companion object {
+        const val FOLDER = "folder"
+        const val INCLUDE = "include"
     }
 }
 
 /** The tables in layer/ of the module. Which rows a model has and what their words mean is worked out here, and nowhere else. */
-internal class LayerTables private constructor(private val directory: Path, /** What the rows can name. */ private val files: LayerFiles, val models: Map<String, LayerModel>, val bases: Map<String, LayerGround>) {
+internal class LayerTables private constructor(private val directory: Path, /** What the rows can name. */ val files: LayerFiles, private val all: List<Model>, val bases: Map<String, LayerGround>, private val refused: ((String, LayerRefused) -> Unit)?) {
+    /** All of them, for a question about the whole of the tables. What one image needs is asked of its own [model]. */
+    val models: Map<String, LayerModel> by lazy { together(all, bases, refused) }
+    /** The recipe of every model. */
+    val recipes: Map<String, String> = all.mapNotNull { model -> model.image(LayerFact.RECIPE.key)?.let { model.id to it } }.toMap()
     private val tables = mutableMapOf<String, LayerTable>()
 
     /** recipes/<name>.tsv or parts/<name>.tsv. */
@@ -28,15 +43,17 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         read("$kind/$name.tsv", directory.resolve("$kind/$name.tsv"))
     }
 
-    /** The packages of the bases that no release may have as they are. */
+    /** One model, whatever is wrong with the others. */
+    fun model(id: String): LayerModel = LayerModel.of(all.singleOrNull { it.id == id } ?: throw LayerRefused(MODEL, "no model $id has a layer"), bases)
 
-    private val signers: List<LayerSigner> = directory.resolve(SIGNING).takeIf { Files.exists(it) }?.let(::signers).orEmpty()
+    /** The packages of the bases that no release may have as they are. */
+    val signers: List<LayerSigner> = directory.resolve(SIGNING).takeIf { Files.exists(it) }?.let(::signers).orEmpty()
 
     /** What becomes of the signatures in the images of [recipe]. Empty if nobody has said it, and then no image of it can be signed. */
     fun signers(recipe: String): List<LayerSigner> = signers.filter { it.recipe == recipe }
 
-    private val duties: List<LayerDuty> = duties(directory.resolve(DUTIES))
-    private val left: List<LayerLeft> = left(directory.resolve(LEFT))
+    val duties: List<LayerDuty> = duties(directory.resolve(DUTIES))
+    val left: List<LayerLeft> = left(directory.resolve(LEFT))
 
     /** The plan of a model, if it is the one that somebody reviewed. */
     fun plan(model: String): LayerPlan = resolve(model).also(::requireReviewed)
@@ -58,7 +75,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
     }
 
     /** Without the review. Only for a report about the tables themselves and for [plan]. */
-    fun resolve(id: String, model: LayerModel = models[id] ?: throw LayerRefused(MODEL, "models.tsv has no $id")): LayerPlan {
+    fun resolve(id: String, model: LayerModel = model(id)): LayerPlan {
         val tables = mutableListOf<String>()
         val types = mutableSetOf<String>()
         val rows = mutableListOf<LayerRow>()
@@ -72,7 +89,8 @@ internal class LayerTables private constructor(private val directory: Path, /** 
                     val part = line["source"]
                     layerNeed(part !in above, INCLUDE, "${table.at} line ${line.line}")
                     walk("parts", part, above + part)
-                } else rows += row(table, line, model)
+                } else if (line.folder) names(table, line, model).mapTo(rows) { row(table, line.file(it), model) }
+                else rows += row(table, line, model)
             }
         }
         walk("recipes", model.recipe, emptyList())
@@ -81,32 +99,42 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         return LayerPlan(model, types intersect used, tables, merged, LayerReadings(merged, files), duties.filter { it.recipe == model.recipe && model.holds(it.condition) }, left.filter { it.recipe == model.recipe && model.holds(it.condition) }).also(::consistent)
     }
 
+    /** The files that a row about a whole folder stands for. */
+    private fun names(table: LayerTable, line: LayerTable.Line, model: LayerModel): List<String> {
+        val folder = model.expand(line["source"], "${table.at} line ${line.line} source")
+        return files.names(folder).filter { !line.has("value") || Pattern(line["value"]).means(it) }.ifEmpty { throw LayerRefused(INPUT_UNKNOWN, "${table.at} line ${line.line}: no file ${line["value"]} in $folder") }
+    }
+
+    /** One row with every word of the [model] in it. */
     private fun row(table: LayerTable, line: LayerTable.Line, model: LayerModel): LayerRow {
         val at = "${table.at} line ${line.line}"
         fun cell(column: String) = model.expand(line[column], "$at $column")
         fun refuse(column: String): Nothing = throw LayerRefused(VALUE, "$at $column")
         val operation = line.operation!!
-        val place = if (line["path"] == ".") "." else cell("path").also {
-            // Only a directory can be one beside the system directory, with "/" in front of its name.
-            if (!LayerPlan.direct(if (operation == LayerOperation.DIRECTORY && it.lastIndexOf('/') == 0) it.drop(1) else it) || '*' in it && operation != LayerOperation.ABSENT && operation != LayerOperation.NO_LINE) refuse("path")
+        val editor = if (operation.edits) LayerEditors[line["by"]] else null
+        fun place(path: String): String {
+            // Only a directory can be one beside the system directory, with "/" in front of its name, and only a question about nothing or about lines can be about many files.
+            val direct = if (operation == LayerOperation.DIRECTORY && path.lastIndexOf('/') == 0) path.drop(1) else path
+            if (!LayerPlan.direct(direct) || '*' in path && operation != LayerOperation.ABSENT && operation != LayerOperation.NO_LINE) refuse("path")
+            return path
         }
-        val sources = if (!line.has("source")) emptyList() else cell("source").split(',').map { file ->
+        fun sources() = cell("source").split(',').map { file ->
             if (!LayerPlan.direct(file)) refuse("source")
-            if (!this.files.knows(file)) throw LayerRefused(INPUT_UNKNOWN, "$at source $file")
+            if (!files.knows(file)) throw LayerRefused(INPUT_UNKNOWN, "$at source $file")
             LayerInput(file)
         }
-        val editor = if (operation == LayerOperation.EDIT || operation == LayerOperation.CHECK) LayerEditors[line["by"]] else null
-        if (editor != null && sources.size !in editor.sources || editor == null && sources.size > 1) refuse("source")
-        val label = if (line.has("label")) cell("label").also { if (!LayerPlan.label.matches(it)) refuse("label") } else null
-        val attributes = if (!line.has("mode")) null else {
+        fun attributes(): ImageAttributes {
             fun id(column: String) = line[column].toIntOrNull()?.takeIf { it >= 0 && "$it" == line[column] } ?: refuse(column)
             val mode = if (line["mode"] == LayerModel.SCRIPT) model.script else line["mode"]
-            if (!Regex("0[0-7]{3}").matches(mode)) refuse("mode")
-            ImageAttributes(mode, id("uid"), id("gid"), label)
+            if (!mode(mode)) refuse("mode")
+            return ImageAttributes(mode, id("uid"), id("gid"), if (line.has("label")) cell("label").also { if (!LayerPlan.label.matches(it)) refuse("label") } else null)
         }
+        val inputs = if (line.has("source")) sources() else emptyList()
+        if (inputs.size !in (editor?.sources ?: 0..1)) refuse("source")
         // A word that names an input stands for the name of that file, as in the texts.
-        val value = if (line.has("value")) text(line["value"], "$at value").let { model.expand(it, "$at value") { word -> if (this.files.knows(word)) LayerInput(word).name else word } } else null
-        return LayerRow(table.name, line.line, operation, editor?.word, if (operation.changes || editor != null) LayerMoment.NOW else LayerMoment.entries.single { it.word == line["by"] }, place, sources, value, line["by"] == LayerPlan.OVER, attributes)
+        val value = if (line.has("value")) text(line["value"], "$at value").let { model.expand(it, "$at value") { word -> if (files.knows(word)) LayerInput(word).name else word } } else null
+        return LayerRow(table.name, line.line, operation, editor?.word, if (operation.changes || editor != null) LayerMoment.NOW else LayerMoment.entries.single { it.word == line["by"] }, if (line["path"] == ".") "." else place(cell("path")), inputs, value,
+            line["by"] == LayerPlan.OVER, if (line.has("mode")) attributes() else null)
     }
 
     /** A recipe and its parts can name the same directory, one of them without its label. Together they are one row, in the place of the first. */
@@ -124,38 +152,49 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         return all
     }
 
+    /** What the rows of a plan say about each other. */
     private fun consistent(plan: LayerPlan) {
-        val rows = plan.rows
-        layerNeed(rows.isNotEmpty(), ROWS, "${plan.recipe}.tsv")
-        val known = mutableMapOf<String, LayerInput>()
-        for (input in rows.flatMap { it.inputs }) layerNeed(known.getOrPut(input.name) { input } == input, INPUT_DIFFERENT, "${plan.recipe}.tsv ${input.name}")
+        layerNeed(plan.rows.isNotEmpty(), ROWS, "${plan.recipe}.tsv")
+        for ((name, same) in plan.rows.flatMap { it.inputs }.distinct().groupBy { it.name }) layerNeed(same.size == 1, INPUT_DIFFERENT, "${plan.recipe}.tsv $name")
+        requireOnce(plan.rows)
+        requireProperties(plan.rows)
+        requireOrder(plan.rows)
+    }
+
+    private fun requireOnce(rows: List<LayerRow>) {
         val seen = mutableSetOf<List<Any?>>()
         val placed = mutableSetOf<String>()
         var changes = 0
         for (row in rows) {
-            val editor = row.editor?.let(LayerEditors::get)
             // Two files can come to the end of one, and the same file twice is a mistake.
-            val more = if (editor?.many == true || row.operation == LayerOperation.APPEND || row.path == "." || !row.operation.changes) row.inputs else null
+            val more = if (row.editor?.let(LayerEditors::get)?.many == true || row.operation == LayerOperation.APPEND || row.path == "." || !row.operation.changes) row.inputs else null
             // A question about a tree that nothing has changed has its answer already, so a second row for it is a mistake.
             layerNeed(seen.add(listOf(row.operation, row.editor, row.moment, row.path, more, row.value, row.over, if (row.operation == LayerOperation.CHECK) changes else null)), DUPLICATE, row.where)
             if (row.operation.changes) changes++
             // Two rows that place something in one path would hide one of them, so the second one has to say that it does.
             if (row.attributes != null) layerNeed(placed.add(row.path) != row.over, DUPLICATE, row.where)
         }
+    }
 
-        // One call writes both property files, so its inputs stand together: the edits for each file, the model, the vendor, then the rest.
+    /** One call writes both property files, so its inputs stand together: the edits for each file, the model, the vendor, then the rest. */
+    private fun requireProperties(rows: List<LayerRow>) {
         val props = rows.filter { it.editor in LayerEditors.props }
-        if (props.isNotEmpty()) {
-            val kinds = props.map { it.editor }
-            val fixed = LayerEditors.props.take(3).let { (edits, model, vendor) -> listOf(edits, edits) + listOfNotNull(model.takeIf { it in kinds }, vendor) }
-            val rest = kinds.drop(fixed.size)
-            val start = rows.indexOf(props.first())
-            layerNeed(kinds.take(fixed.size) == fixed && rest == LayerEditors.props.drop(3).flatMap { kind -> rest.filter { it == kind } } && rows.subList(start, start + props.size) == props && props[0].inputs == props[1].inputs && props.drop(1).map { it.path }.distinct() == listOf(props[1].path), EDITS, props.first().where)
-        }
-        // The list of the privileged apps rests on every list before it, and a question about the finished tree on every change.
+        if (props.isEmpty()) return
+        val (edits, model, vendor) = LayerEditors.props
+        val kinds = props.map { it.editor!! }
+        val wanted = listOf(edits, edits) + listOfNotNull(model.takeIf { it in kinds }, vendor) + kinds.filter { it in LayerEditors.props.drop(3) }.sortedBy(LayerEditors.props::indexOf)
+        val start = rows.indexOf(props.first())
+        val together = rows.subList(start, start + props.size) == props
+        val twoFiles = props[0].inputs == props.getOrNull(1)?.inputs && props.drop(1).map { it.path }.distinct().size == 1
+        layerNeed(kinds == wanted && together && twoFiles, EDITS, props.first().where)
+    }
+
+    /** The list of the privileged apps rests on every list before it, and a question about the finished tree on every change. */
+    private fun requireOrder(rows: List<LayerRow>) {
         for ((index, row) in rows.withIndex()) {
-            if (row.editor == LayerEditors.PRIV_APPS) layerNeed(rows.drop(index + 1).all { it.moment != LayerMoment.NOW || it.operation == LayerOperation.CHECK }, EDITS, row.where)
-            if (row.moment == LayerMoment.FINAL) layerNeed(rows.drop(index + 1).none { it.operation.changes }, EDITS, row.where)
+            val behind = rows.subList(index + 1, rows.size)
+            if (row.editor == LayerEditors.PRIV_APPS) layerNeed(behind.all { it.moment != LayerMoment.NOW || it.operation == LayerOperation.CHECK }, EDITS, row.where)
+            if (row.moment == LayerMoment.FINAL) layerNeed(behind.none { it.operation.changes }, EDITS, row.where)
         }
         for ((word, own) in rows.filter { it.editor != null }.groupBy { it.editor!! }) if (!LayerEditors[word]!!.many) own.getOrNull(1)?.let { throw LayerRefused(EDITS, it.where) }
     }
@@ -163,63 +202,8 @@ internal class LayerTables private constructor(private val directory: Path, /** 
     /** Every file in layer/, by its path there. */
     fun files(): Set<String> = Files.walk(directory).use { all -> all.filter { !Files.isDirectory(it) }.map { directory.relativize(it).toString() }.sorted().toList().toSet() }
 
-    /**
-     * What no plan asks: every file in layer/ is a known table, every table and row is used by some model, every word of a model by the
-     * rows, texts or facts of some model with its recipe, and every flag by some condition. Gives the paths of the tables below layer/.
-     */
-    fun audit(): Set<String> {
-        val recipes = models.values.map { it.recipe }.toSortedSet()
-        val parts = sortedSetOf<String>()
-        val taken = mutableSetOf<LayerTable.Line>()
-        val named = mutableMapOf<String, MutableSet<String>>()
-        fun note(kind: String, name: String, by: List<LayerModel>) {
-            val table = table(kind, name)
-            for (model in by) named.getOrPut(model.id) { mutableSetOf() } += table.rows.filter { model.holds(it.condition) }.flatMap { row -> row.cells.values.flatMap(::layerNames) }
-            for (line in table.rows) {
-                val own = by.filter { it.holds(line.condition) }.groupBy { if (line.has("source")) it.expand(line["source"], table.at) else "" }
-                if (own.isNotEmpty()) taken += line
-                if (line.operation == null) for ((source, models) in own) { parts += source; note("parts", source, models) }
-            }
-        }
-        for (recipe in recipes) note("recipes", recipe, models.values.filter { it.recipe == recipe })
-        val rows = recipes.map { table("recipes", it) } + parts.map { table("parts", it) }
-        for (table in rows) {
-            table.rows.firstOrNull { it !in taken }?.let { throw LayerRefused(UNUSED, "${table.at} line ${it.line}: no model takes this row") }
-        }
-        // The list that says for each recipe what its images leave out of the base.
-        for (table in rows) for (line in table.rows) if (line.operation == LayerOperation.REMOVE && line.has("source")) LayerDebloat.read(files.read(LayerInput(line["source"]))).wrong(recipes)?.let { throw LayerRefused(UNUSED, "${table.at} line ${line.line}: $it") }
-        fun takes(model: LayerModel): Set<String> {
-            // The packer of ext4 and the check of its image take these two, and the UUID stands there as it is.
-            val image = if (model.ext4) listOf(LayerTerm.HASH_SEED.table!!, LayerTerm.RESERVE.table!!) else emptyList()
-            val asked = named[model.id].orEmpty() + image + listOfNotNull(model.uuid, model.tag, model.epoch).flatMap(::layerNames)
-            return generateSequence(asked.toSet()) { names -> (names + names.flatMap { layerNames(model.words[it].orEmpty()) }).takeIf { it != names } }.last()
-        }
-        // A family can bring a word along that one of its models leaves, but none that every model of the recipe leaves.
-        for (all in models.values.groupBy { it.recipe }.values) {
-            val taken = all.flatMap(::takes).toSet()
-            for (model in all) (model.words.keys - taken).minOrNull()?.let { throw LayerRefused(UNUSED, "models.tsv word.$it ${model.id} has it, and no row, text or fact of its recipe takes it") }
-        }
-        (bases.keys - models.values.map { it.base.name }.toSet()).firstOrNull()?.let { throw LayerRefused(UNUSED, "bases.tsv $it") }
-        val wanted = setOf("FORMAT.md", "bases.tsv", "models.tsv", DUTIES, LEFT) + models.keys.map(::planFile) + recipes.map { "recipes/$it.tsv" } + parts.map { "parts/$it.tsv" }
-        val found = files()
-        (found - wanted - SIGNING).minOrNull()?.let { throw LayerRefused(UNUSED, "$it is no known table") }
-        (wanted - found).minOrNull()?.let { throw LayerRefused(FILE, it) }
-        signers.firstOrNull { it.recipe !in recipes }?.let { throw LayerRefused(UNUSED, "$SIGNING line ${it.line}: no model has the recipe ${it.recipe}") }
-        for (model in models.values) for (row in signers(model.recipe)) if (row.found != LayerSigner.MODULE) row.certificate(model.id)?.let { layerNeed(files.knows(it), FILE, "$SIGNING line ${row.line}: $it") }
-        // A row about nobody, or with a flag that no model has, would say nothing, and nobody would hear of it.
-        val flags = models.values.flatMap { it.flags }.toSet()
-        for ((at, recipe, condition) in duties.map { Triple("$DUTIES line ${it.line}", it.recipe, it.condition) } + left.map { Triple("$LEFT line ${it.line}", it.recipe, it.condition) }) {
-            layerNeed(models.values.any { it.recipe == recipe && it.holds(condition) }, UNUSED, "$at: no model takes this row")
-            (layerFlags(condition) - flags).firstOrNull()?.let { throw LayerRefused(UNUSED, "$at: no model has the flag $it") }
-        }
-        // A flag that is written wrong switches rows off, or it does nothing at all, and nobody would hear of it.
-        for (table in rows) for (line in table.rows) (layerFlags(line.condition) - flags).minOrNull()?.let { throw LayerRefused(UNUSED, "${table.at} line ${line.line}: no model has the flag $it") }
-        val texts = models.keys.flatMap { resolve(it).uses.entries }.associate { it.toPair() }
-        for ((file, uses) in texts) (uses.flags - flags).minOrNull()?.let { throw LayerRefused(UNUSED, "$file: no model has the flag $it") }
-        val asked = (rows.flatMap { table -> table.rows.map { it.condition } } + duties.map { it.condition } + left.map { it.condition }).flatMap(::layerFlags) + texts.values.flatMap { it.flags }
-        (flags - asked.toSet()).minOrNull()?.let { throw LayerRefused(UNUSED, "flag $it of models.tsv: no condition asks for it") }
-        return found
-    }
+    /** What no plan asks, see [LayerAudit]. Gives the paths of the tables below layer/. */
+    fun audit(): Set<String> = LayerAudit(this).ask()
 
     companion object {
         const val SIGNING = "signing.tsv"
@@ -232,12 +216,14 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         private val id = Regex("[a-z][a-z0-9_-]*")
         private val number = Regex("[1-9][0-9]{0,5}")
         private val product = Regex("[a-z][a-z0-9_]*")
-        private val conditions = LayerOperation.entries.filter { !it.changes && it != LayerOperation.CHECK }.toSet()
+        private fun mode(text: String) = text.length == 4 && text.startsWith('0') && text.all { it in '0'..'7' }
 
-        /** [files] are those of the checkout around [directory], unless somebody brings the made and the fetched ones too, or has only a copy of the tables. */
-        fun load(directory: Path, files: LayerFiles = LayerFiles.around(directory)): LayerTables {
-            val bases = bases(directory.resolve("bases.tsv"))
-            return LayerTables(directory, files, models(directory.resolve("models.tsv"), bases), bases)
+        /**
+         * [files] are those of the checkout around [directory], unless somebody brings the made and the fetched ones too, or has only a copy of the tables. The models are those of that checkout. If all of
+         * them are asked for, the first one that is wrong ends it, unless [refused] hears of it. Then it is left out, and the others go on.
+         */
+        fun load(directory: Path, files: LayerFiles = LayerFiles.around(directory), all: List<Model> = files.models(), refused: ((String, LayerRefused) -> Unit)? = null): LayerTables {
+            return LayerTables(directory, files, all, bases(directory.resolve("bases.tsv")), refused)
         }
 
         /** The head of a table, line by line, as far as its header, then the other lines. */
@@ -250,12 +236,21 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             return Triple(lines.subList(1, start), lines.drop(start + 1), at)
         }
 
+        /** The rows of a table that has nothing in front of its header, each with its line. */
+        private fun rows(file: Path, kind: String, vararg header: String): List<Pair<Int, List<String>>> {
+            val (head, rows, at) = head(file, kind, header.toList())
+            layerNeed(head.isEmpty(), HEAD, "$at line 2")
+            return rows.mapIndexed { index, cells -> index + FIRST to cells }
+        }
+        private const val FIRST = 3
+
         /** Two bases may share the product, but never the image or the sources: nothing else would notice that they were mixed up. */
         private fun bases(file: Path): Map<String, LayerGround> {
-            val (head, rows, at) = head(file, "layer-bases", listOf("base", "image", "source", "product", "published", "abi", "uffd"))
-            layerNeed(head.isEmpty(), HEAD, "$at line 2")
-            for ((index, cells) in rows.withIndex()) layerNeed(cells.size == 7 && LayerFact.BASE.shape.matches(cells[0]) && cells.subList(1, 3).all(LayerPlan.sha::matches) && product.matches(cells[3]) && (cells[4] == "-" || LayerPlan.sha.matches(cells[4])) &&
-                Target.entries.any { it.system == cells[5] } && cells[6] in setOf("yes", "no"), VALUE, "$at line ${index + 3}")
+            val at = "${file.fileName}"
+            val lines = rows(file, "layer-bases", "base", "image", "source", "product", "published", "abi", "uffd")
+            for ((line, cells) in lines) layerNeed(cells.size == 7 && LayerFact.BASE.shape.matches(cells[0]) && cells.subList(1, 3).all(LayerPlan.sha::matches) && product.matches(cells[3]) && (cells[4] == "-" || LayerPlan.sha.matches(cells[4])) &&
+                Target.entries.any { it.system == cells[5] } && cells[6] in setOf("yes", "no"), VALUE, "$at line $line")
+            val rows = lines.map { it.second }
             for ((column, name) in listOf("base", "image", "source").withIndex()) layerNeed(rows.distinctBy { it[column] }.size == rows.size, DUPLICATE, "$at has a $name twice")
             return rows.associate { cells ->
                 val (name, image, source, product, published) = cells
@@ -264,42 +259,39 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         }
 
         private fun signers(file: Path): List<LayerSigner> {
-            val (head, rows, at) = head(file, "layer-signing", LayerSigner.header)
-            layerNeed(head.isEmpty(), HEAD, "$at line 2")
-            return LayerSigner.rows(at, 3, rows)
+            return LayerSigner.rows("${file.fileName}", FIRST, rows(file, "layer-signing", *LayerSigner.header.toTypedArray()).map { it.second })
         }
 
         private fun duties(file: Path): List<LayerDuty> {
-            val (head, rows, at) = head(file, "layer-questions", listOf("question", "recipe", "when", "times"))
-            layerNeed(head.isEmpty(), HEAD, "$at line 2")
-            for ((index, cells) in rows.withIndex()) layerNeed(cells.size == 4 && LayerEditors[cells[0]]?.asks == true && LayerFact.RECIPE.shape.matches(cells[1]) && LayerModel.condition.matches(cells[2]) && number.matches(cells[3]), VALUE, "$at line ${index + 3}")
-            twice(rows.map { it.take(3) }, at)
-            return rows.mapIndexed { index, (question, recipe, condition, times) -> LayerDuty(index + 3, question, recipe, condition, times.toInt()) }
+            val rows = rows(file, "layer-questions", "question", "recipe", "when", "times")
+            for ((line, cells) in rows) layerNeed(cells.size == 4 && LayerEditors[cells[0]]?.asks == true && LayerFact.RECIPE.shape.matches(cells[1]) && LayerModel.condition.matches(cells[2]) && number.matches(cells[3]), VALUE, "${file.fileName} line $line")
+            requireOnce(file, rows) { it.take(3) }
+            return rows.map { (line, cells) -> LayerDuty(line, cells[0], cells[1], cells[2], cells[3].toInt()) }
         }
 
         private fun left(file: Path): List<LayerLeft> {
-            val (head, rows, at) = head(file, "layer-left", listOf("recipe", "when", "state", "what"))
-            layerNeed(head.isEmpty(), HEAD, "$at line 2")
-            for ((index, cells) in rows.withIndex()) layerNeed(cells.size == 4 && LayerFact.RECIPE.shape.matches(cells[0]) && LayerModel.condition.matches(cells[1]) && LayerState.entries.any { it.word == cells[2] } && cells[3].endsWith('.'), VALUE, "$at line ${index + 3}")
-            twice(rows, at)
-            return rows.mapIndexed { index, (recipe, condition, state, what) -> LayerLeft(index + 3, recipe, condition, LayerState.entries.single { it.word == state }, what) }
+            val rows = rows(file, "layer-left", "recipe", "when", "state", "what")
+            for ((line, cells) in rows) layerNeed(cells.size == 4 && LayerFact.RECIPE.shape.matches(cells[0]) && LayerModel.condition.matches(cells[1]) && LayerState.entries.any { it.word == cells[2] } && cells[3].endsWith('.'), VALUE, "${file.fileName} line $line")
+            requireOnce(file, rows) { it }
+            return rows.map { (line, cells) -> LayerLeft(line, cells[0], cells[1], LayerState.entries.single { it.word == cells[2] }, cells[3]) }
         }
 
-        private fun twice(rows: List<List<String>>, at: String) = rows.indices.firstOrNull { rows[it] in rows.subList(0, it) }?.let { throw LayerRefused(DUPLICATE, "$at line ${it + 3}") }
+        private fun requireOnce(file: Path, rows: List<Pair<Int, List<String>>>, about: (List<String>) -> List<String>) {
+            val seen = mutableSetOf<List<String>>()
+            for ((line, cells) in rows) layerNeed(seen.add(about(cells)), DUPLICATE, "${file.fileName} line $line")
+        }
 
-        private fun models(file: Path, bases: Map<String, LayerGround>): Map<String, LayerModel> {
-            val (head, rows, at) = head(file, LayerFacts.KIND, LayerFacts.header)
-            layerNeed(head.isEmpty(), HEAD, "$at line 2")
-            for ((index, cells) in rows.withIndex()) layerNeed(cells.size == 3, CELLS, "$at line ${index + 3}")
-            val all = LayerFacts.read(rows) { issue, model, key, _ -> throw LayerRefused(issue, listOfNotNull(at, model, key).joinToString(" ")) }
-            val models = all.mapValues { (model, facts) ->
-                fun need(fact: LayerFact) = facts[fact] ?: throw LayerRefused(VALUE, "$at $model ${fact.key}")
-                LayerModel(model, need(LayerFact.RECIPE), need(LayerFact.BASE).let { bases[it] ?: throw LayerRefused(VALUE, "$at $model base") }, facts.flags, facts.words,
-                    facts[LayerFact.MARK], facts[LayerFact.UUID], facts[LayerFact.TAG], facts[LayerFact.EPOCH], facts[LayerFact.BUDGET]?.toLongOrNull(), facts[LayerFact.LABELS] == "contexts", facts[LayerFact.UFFD], facts[LayerFact.CLUSTER] != null)
-            }
+        private fun together(all: List<Model>, bases: Map<String, LayerGround>, refused: ((String, LayerRefused) -> Unit)?): Map<String, LayerModel> {
             // Two models of a family that say the same here would be taken for each other.
             val seen = mutableMapOf<Pair<String, String>, String>()
-            for (model in models.values) for ((key, value) in own(model)) seen.putIfAbsent(key to value, model.id)?.let { throw LayerRefused(DUPLICATE, "$at ${model.id} $key is that of $it too") }
+            val models = linkedMapOf<String, LayerModel>()
+            for (one in all) try {
+                val model = LayerModel.of(one, bases)
+                val own = own(model)
+                own.entries.firstNotNullOfOrNull { (key, value) -> seen[key to value]?.let { key to it } }?.let { (key, other) -> throw LayerRefused(DUPLICATE, "${one.own.file}: $key is that of $other too") }
+                for ((key, value) in own) seen[key to value] = model.id
+                models[model.id] = model
+            } catch (wrong: LayerRefused) { if (refused == null) throw wrong else refused(one.id, wrong) }
             return models
         }
 
@@ -325,32 +317,45 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             return LayerTable(name, types.toSet(), rows)
         }
 
-        /** The form of a row, for every model alike. What its words mean comes later. */
+        /** The form of a row, for every model alike: which cells its operation or its editor needs. What its words mean comes later. */
         private fun line(at: String, line: Int, cells: List<String>): LayerTable.Line {
             layerNeed(cells.size == header.size, CELLS, "$at line $line")
-            fun cell(column: String) = cells[header.indexOf(column)]
-            fun refuse(column: String): Nothing = throw LayerRefused(VALUE, "$at line $line $column")
-            fun expect(wanted: Boolean?, vararg columns: String) { for (column in columns) if (wanted != null && (cell(column) != "-") != wanted) refuse(column) }
+            val row = header.zip(cells).toMap()
+            fun cell(column: String) = row.getValue(column)
+            fun need(ok: Boolean, column: String) { if (!ok) throw LayerRefused(VALUE, "$at line $line $column") }
+            /** Null leaves it to the row. */
+            fun expect(wanted: Boolean?, vararg columns: String) { for (column in columns) need(wanted == null || (cell(column) != "-") == wanted, column) }
 
-            if (!LayerModel.condition.matches(cell("when"))) refuse("when")
-            val result = LayerTable.Line(line, cell("when"), if (cell("operation") == "include") null else LayerOperation.entries.singleOrNull { it.word == cell("operation") } ?: refuse("operation"), header.zip(cells).toMap())
-            val operation = result.operation ?: run {
+            need(LayerModel.condition.matches(cell("when")), "when")
+            val word = cell("operation")
+            if (word == LayerTable.INCLUDE) {
                 expect(false, "by", "path", "value", "mode", "uid", "gid", "label")
-                if (!LayerPlan.name.matches(cell("source"))) refuse("source")
-                return result
+                need(LayerPlan.name.matches(cell("source")), "source")
+                return LayerTable.Line(line, cell("when"), null, row)
             }
-            val editor = if (operation != LayerOperation.EDIT && operation != LayerOperation.CHECK) null else LayerEditors[cell("by")]?.takeIf { it.asks == (operation == LayerOperation.CHECK) } ?: refuse("by")
-            if (editor == null && if (operation in conditions) LayerMoment.entries.none { it.word == cell("by") } else cell("by") != "-" && (operation != LayerOperation.FILE || cell("by") != LayerPlan.OVER)) refuse("by")
-            expect(true, "path")
+            val operation = if (word == LayerTable.FOLDER) LayerOperation.FILE else LayerOperation.entries.singleOrNull { it.word == word }
+            need(operation != null, "operation")
+            val result = LayerTable.Line(line, cell("when"), operation!!, row)
+            // The list that a removal can have speaks about the whole system directory.
             val listed = operation == LayerOperation.REMOVE && cell("path") == "."
-            if (cell("path") == "." && !listed && editor == null && operation != LayerOperation.NO_NAME) refuse("path")
-            val single = operation == LayerOperation.FILE || operation == LayerOperation.APPEND || listed
-            expect(if (editor == null) single else if (0 in editor.sources && editor.sources.last > 0) null else editor.sources.first > 0, "source")
-            expect(if (editor == null) operation in setOf(LayerOperation.LINK, LayerOperation.LINE, LayerOperation.LINE_START, LayerOperation.NO_LINE, LayerOperation.NO_NAME) else editor.value, "value")
-            val placed = operation in setOf(LayerOperation.DIRECTORY, LayerOperation.FILE, LayerOperation.EMPTY) || editor?.placed == true
-            expect(placed, "mode", "uid", "gid")
-            // A directory can get its label from another row, or keep the one that it has.
-            expect(if (operation == LayerOperation.DIRECTORY) null else placed, "label")
+            if (operation.edits) {
+                val editor = LayerEditors[cell("by")]
+                need(editor?.asks == (operation == LayerOperation.CHECK), "by")
+                expect(true, "path")
+                expect(if (0 in editor!!.sources && editor.sources.last > 0) null else editor.sources.first > 0, "source")
+                expect(editor.value, "value")
+                expect(editor.placed, "mode", "uid", "gid", "label")
+            } else {
+                need(if (operation.changes) cell("by") == "-" || operation == LayerOperation.FILE && cell("by") == LayerPlan.OVER else LayerMoment.entries.any { it.word == cell("by") }, "by")
+                expect(true, "path")
+                need(cell("path") != "." || listed || operation == LayerOperation.NO_NAME, "path")
+                expect(operation.sourced || listed, "source")
+                // The files of a folder can be some of it, by a pattern of their names.
+                expect(if (result.folder) null else operation.valued, "value")
+                expect(operation.placed, "mode", "uid", "gid")
+                // A directory can get its label from another row, or keep the one that it has.
+                expect(if (operation == LayerOperation.DIRECTORY) null else operation.placed, "label")
+            }
             return result
         }
 

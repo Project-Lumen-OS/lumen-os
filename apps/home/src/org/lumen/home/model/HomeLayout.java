@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.model;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import org.lumen.json.Json;
 
 /**
  * The user's Home layout (the big clock and the Continue row or not, how many rows of apps, folders): the
@@ -20,6 +24,7 @@ import org.lumen.json.Json;
 public final class HomeLayout {
     public static final String KEY = "lumen_home_layout";
     public static final int VERSION = 1;
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
     public static final int MIN_ROWS = 1, MAX_ROWS = 3;
     /** A folder in the order: this prefix and its id. */
     public static final String FOLDER = "folder:";
@@ -205,46 +210,38 @@ public final class HomeLayout {
      * written over then: a newer Home may own it).
      */
     public static HomeLayout parse(String json) {
-        if (json == null || json.trim().isEmpty()) return null;
         Object o;
         try {
-            o = Json.parse(json);
-        } catch (Json.BadJson e) {
+            o = GSON.fromJson(json, Object.class);
+        } catch (JsonParseException e) {
             return null;
         }
-        if (!(o instanceof Map)) return null;
-        Map<?, ?> m = (Map<?, ?>) o;
-        long v = Json.num(m, "v", -1);
-        if (v < 1 || v > VERSION) return null;
+        if (!(o instanceof Map<?, ?> m) || !(m.get("v") instanceof Long v) || v < 1 || v > VERSION) return null;
         HomeLayout l = new HomeLayout();
-        String look = Json.str(m, "look", Looks.CLASSIC);
-        l.look = look.matches("[a-z][a-z0-9_]{0,23}") ? look : Looks.CLASSIC;
-        int h = Looks.hero(Json.str(m, "hero", "full"));
+        if (m.get("look") instanceof String look && look.matches("[a-z][a-z0-9_]{0,23}")) l.look = look;
+        int h = m.get("hero") instanceof String hero ? Looks.hero(hero) : Looks.FULL;
         l.hero = h < 0 ? Looks.FULL : h;
-        l.clock = Json.bool(m, "clock", true);
-        l.cont = Json.bool(m, "cont", true);
-        l.showcase = Json.bool(m, "showcase", true);
-        l.weather = Json.bool(m, "weather", true);
-        l.rows = rows((int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, Json.num(m, "rows", 1))));
-        l.orderSet = Json.bool(m, "orderSet", false);
-        for (String p : Json.strings(m, "hidden")) if (pkg(p) && l.hidden.size() < MAX_LIST) l.hidden.add(p);
-        for (String p : Json.strings(m, "shown")) if (pkg(p) && l.shown.size() < MAX_LIST) l.shown.add(p);
-        Object fs = m.get("folders");
-        if (fs instanceof List) {
-            for (Object e : (List<?>) fs) {
-                if (!(e instanceof Map) || l.folders.size() >= MAX_FOLDERS) continue;
-                Map<?, ?> fm = (Map<?, ?>) e;
-                String id = Json.str(fm, "id", "");
-                String name = name(Json.str(fm, "name", ""));
+        l.clock = !Boolean.FALSE.equals(m.get("clock"));
+        l.cont = !Boolean.FALSE.equals(m.get("cont"));
+        l.showcase = !Boolean.FALSE.equals(m.get("showcase"));
+        l.weather = !Boolean.FALSE.equals(m.get("weather"));
+        if (m.get("rows") instanceof Long rows) l.rows = (int) Math.max(MIN_ROWS, Math.min(MAX_ROWS, rows));
+        l.orderSet = Boolean.TRUE.equals(m.get("orderSet"));
+        for (String p : texts(m.get("hidden"))) if (pkg(p) && l.hidden.size() < MAX_LIST) l.hidden.add(p);
+        for (String p : texts(m.get("shown"))) if (pkg(p) && l.shown.size() < MAX_LIST) l.shown.add(p);
+        if (m.get("folders") instanceof List<?> folders) {
+            for (Object e : folders) {
+                if (!(e instanceof Map<?, ?> fm) || l.folders.size() >= MAX_FOLDERS || !(fm.get("id") instanceof String id) || !(fm.get("name") instanceof String called)) continue;
+                String name = name(called);
                 if (!id.matches("[a-z0-9]{1,8}") || name.isEmpty() || l.folder(id) != null) continue;
                 Folder f = new Folder(id, name);
-                for (String p : Json.strings(fm, "apps")) {
+                for (String p : texts(fm.get("apps"))) {
                     if (pkg(p) && l.folderOf(p) == null && !f.apps.contains(p) && f.apps.size() < MAX_LIST) f.apps.add(p);
                 }
                 l.folders.add(f);
             }
         }
-        for (String t : Json.strings(m, "order")) {
+        for (String t : texts(m.get("order"))) {
             if (l.order.size() >= MAX_LIST || l.order.contains(t)) continue;
             String fid = folderId(t);
             if (fid != null ? l.folder(fid) != null : pkg(t) && l.folderOf(t) == null) l.order.add(t);
@@ -253,12 +250,36 @@ public final class HomeLayout {
         return l;
     }
 
+    /** The texts of a stored list. Whatever else is in it is left out. */
+    private static List<String> texts(Object stored) {
+        List<String> out = new ArrayList<>();
+        if (stored instanceof List<?> all) for (Object o : all) if (o instanceof String text) out.add(text);
+        return out;
+    }
+
     public String write() {
-        List<Object> fl = new ArrayList<>();
-        for (Folder f : folders) fl.add(new Json.Obj().put("id", f.id).put("name", f.name).put("apps", f.apps));
-        return new Json.Obj().put("v", VERSION).put("look", look).put("hero", Looks.heroName(hero))
-                .put("clock", clock).put("cont", cont).put("showcase", showcase).put("weather", weather)
-                .put("rows", rows).put("orderSet", orderSet).put("order", order)
-                .put("hidden", new ArrayList<>(hidden)).put("shown", new ArrayList<>(shown)).put("folders", fl).toString();
+        List<Object> all = new ArrayList<>();
+        for (Folder f : folders) {
+            Map<String, Object> folder = new LinkedHashMap<>();
+            folder.put("id", f.id);
+            folder.put("name", f.name);
+            folder.put("apps", f.apps);
+            all.add(folder);
+        }
+        Map<String, Object> o = new LinkedHashMap<>();
+        o.put("v", VERSION);
+        o.put("look", look);
+        o.put("hero", Looks.heroName(hero));
+        o.put("clock", clock);
+        o.put("cont", cont);
+        o.put("showcase", showcase);
+        o.put("weather", weather);
+        o.put("rows", rows);
+        o.put("orderSet", orderSet);
+        o.put("order", order);
+        o.put("hidden", hidden);
+        o.put("shown", shown);
+        o.put("folders", all);
+        return GSON.toJson(o);
     }
 }

@@ -40,7 +40,10 @@ final class RuntimeLight {
         return new DbleSwitch.Vendor() {
             @Override public boolean on() throws Exception { return PicturePageSequences.dynamicBlackOn(h.dynamicBlack()); }
 
-            @Override public void set(boolean on) throws Exception { h.dynamicBlackSet(on); }
+            @Override public void set(boolean on) throws Exception {
+                // stock goes by the read behind the call, not by its answer: refused is only what both say
+                if (!h.dynamicBlackSet(on) && on() != on) throw new IllegalStateException("dynamic black refused " + on);
+            }
         };
     }
 
@@ -53,6 +56,9 @@ final class RuntimeLight {
     static void dbleBack() {
         DBLE.back();
     }
+
+    /** The vendor's dynamic black is not back yet ({@link DbleSwitch#owed}). */
+    static boolean dbleOwed() { return DBLE.owed(); }
 
     /** The light of the family: DM 116 runtime only, the user's stored level as the full light. */
     static final class Light {

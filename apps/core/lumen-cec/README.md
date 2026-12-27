@@ -50,7 +50,7 @@ The adapter gives the calls (`CecWakeFlag.Vendor`): `GmpfCecWake` (IGmpf 645 / 6
 
 ## Defaults
 
-One table for all images, `devices/_image/cec_defaults.tsv`, with the stock evidence of every dump in `devices/_image/cec_stock.tsv`.
+One table for all images, `vendors/xgimi/cec_defaults.tsv`, with the stock evidence of every dump in `vendors/xgimi/stock-settings/cec.tsv`.
 No XGIMI stock sends `<Standby>` to the HDMI devices when the projector sleeps, none wakes on `<Image View On>` (the Play 6, an
 Android 11 stock, does), and HDMI-CEC is on.
 

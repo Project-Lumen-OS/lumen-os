@@ -22,8 +22,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(FreshFolder.class)
 final class RetryTest {
     /** the Z9X spec of the Live image with Google services: system + blobs + add-on, as on a 1.1.0 beta */
-    static Lp.Spec z9xGoogle(long system) {
-        Lp.Spec sp = z9xSpec("_a", "_b");
+    static LpPlan.Spec z9xGoogle(long system) {
+        LpPlan.Spec sp = z9xSpec("_a", "_b");
         sp.fresh.put(Profile.SYSTEM, system);
         sp.fresh.put(Google.PART, 431L << 20);
         sp.drop.remove(Google.PART);
@@ -31,7 +31,7 @@ final class RetryTest {
     }
 
     /** head with the plan's new table in its target slot's two copies, as the install's table step leaves it */
-    static byte[] withTable(byte[] head, Lp.Plan p) {
+    static byte[] withTable(byte[] head, LpPlan p) {
         byte[] h = head.clone();
         for (long off : new long[] { p.primaryOffset, p.backupOffset }) {
             Arrays.fill(h, (int) off, (int) off + p.metadataMaxSize, (byte) 0);
@@ -43,22 +43,22 @@ final class RetryTest {
     /** real Z9X G0082 factory head: the first plan needs no old space; after it the retry plans the same table in slot b's old space */
     @Test
     void aSecondTryUsesTheSpaceOfTheFirst() throws Exception {
-        Lp.Spec sp = z9xGoogle(1090953216L);
-        Lp.Plan p1 = Lp.planInactive(z9xHead(1), sp);
+        LpPlan.Spec sp = z9xGoogle(1090953216L);
+        LpPlan p1 = LpPlan.of(z9xHead(1), sp);
         assertWithMessage("first plan reused " + p1.reusedOld).that(p1.reusedOld).isEmpty();
         byte[] h = withTable(z9xHead(1), p1);
         Lp.Geometry g = Lp.geometry(h);
-        long freeOld = Lp.freeBytes(Lp.busy(h, g), Lp.readSlot(h, 0, false).bdevs.get(0), 2048);
+        long freeOld = new LpSpace(LpSpace.taken(h, (slot, p) -> false), Lp.readSlot(h, 0, false).bdevs.get(0), 2048).freeBytes();
         assertWithMessage("the old rule left " + (freeOld >> 20) + " MiB").that(freeOld < (500L << 20)).isTrue();
-        Lp.Plan p2 = Lp.planInactive(h, sp);
+        LpPlan p2 = LpPlan.of(h, sp);
         assertWithMessage("reused").that(p2.reusedOld.toString()).isEqualTo("[system_b@1, lumen_blobs_b@1, lumen_gapps_addon_b@1]");
         assertWithMessage("the retry writes the table of the first plan").that(p2.newTableSha256).isEqualTo(p1.newTableSha256);
         for (int sl : new int[] { 0, 2 })
             for (int c = 0; c < 2; c++)
                 for (Lp.Partition q : Lp.readSlot(h, sl, c == 1).parts)
                     for (Lp.Extent e : q.extents)
-                        for (Lp.Placement pl : p2.placed.values())
-                            assertWithMessage(pl.name + " over " + q.name + "@" + sl).that(pl.startSector >= e.targetData + e.numSectors || pl.startSector + pl.numSectors <= e.targetData).isTrue();
+                        for (Sectors pl : p2.placed.values())
+                            assertWithMessage(pl + " over " + q.name + "@" + sl).that(pl.start() >= e.targetData + e.numSectors || pl.end() <= e.targetData).isTrue();
         assertWithMessage("vendor shared").that(p2.table.find("vendor_b").extents.get(0).targetData).isEqualTo(Lp.readSlot(h, 0, false).find("vendor_a").extents.get(0).targetData);
     }
 
@@ -69,43 +69,43 @@ final class RetryTest {
         Lp.Metadata m = Lp.readSlot(z9xHead(1), 1, false);
         long at = 2513L << 11, n = 200L << 11;
         for (Lp.Partition q : m.parts) if (q.name.equals("system_b")) q.extents.add(new Lp.Extent(n, 0, at, 0));
-        Lp.Plan old = new Lp.Plan();
+        LpPlan old = new LpPlan();
         old.blob = Lp.serialize(m); old.primaryOffset = Lp.slotOffsets(Lp.geometry(z9xHead(1)), 1)[0];
         old.backupOffset = Lp.slotOffsets(Lp.geometry(z9xHead(1)), 1)[1]; old.metadataMaxSize = Lp.geometry(z9xHead(1)).maxSize;
         byte[] h = withTable(z9xHead(1), old);
-        Lp.Plan p = Lp.planInactive(h, z9xGoogle(1002541056L));
+        LpPlan p = LpPlan.of(h, z9xGoogle(1002541056L));
         assertWithMessage("reused " + p.reusedOld).that(p.reusedOld).isEmpty();
-        for (Lp.Placement pl : p.placed.values()) assertWithMessage(pl.name + " in the old space at " + pl.startSector).that(pl.startSector >= at + n).isTrue();
+        for (Sectors pl : p.placed.values()) assertWithMessage(pl + " in the old space").that(pl.start() >= at + n).isTrue();
     }
 
     /** a bigger image than the old one still fits; one that needs more than super has is refused with the old table counted */
     @Test
     void aBiggerImageOnTheSecondTry() throws Exception {
-        Lp.Plan p1 = Lp.planInactive(z9xHead(1), z9xGoogle(1002541056L));
+        LpPlan p1 = LpPlan.of(z9xHead(1), z9xGoogle(1002541056L));
         byte[] h = withTable(z9xHead(1), p1);
-        Lp.Plan p2 = Lp.planInactive(h, z9xGoogle(1300L << 20));
+        LpPlan p2 = LpPlan.of(h, z9xGoogle(1300L << 20));
         assertWithMessage("reused " + p2.reusedOld).that(p2.reusedOld.contains("system_b@1")).isTrue();
         String why = "";
-        try { Lp.planInactive(h, z9xGoogle(1900L << 20)); } catch (Lp.LpException x) { why = x.getMessage(); }
+        try { LpPlan.of(h, z9xGoogle(1900L << 20)); } catch (Lp.LpException x) { why = x.getMessage(); }
         assertWithMessage("refusal: " + why).that(why.contains("no free region") && why.endsWith("slot 1's old table counted as free")).isTrue();
     }
 
     /** what the running or the spare table names stays taken, the old table's COW partitions stay taken without proof */
     @Test
     void whatOtherTablesNameStaysTaken() throws Exception {
-        Lp.Plan p1 = Lp.planInactive(z9xHead(1), z9xGoogle(1090953216L));
+        LpPlan p1 = LpPlan.of(z9xHead(1), z9xGoogle(1090953216L));
         Lp.Metadata m = Lp.parse(p1.blob, 0, p1.blob.length);
-        Lp.Placement sy = p1.placed.get("system_b");
+        Sectors sy = p1.placed.get("system_b");
         // the same table with its system_b as a COW partition of an update into slot b: not free without staleOld
         for (Lp.Partition q : m.parts) if (q.name.equals("system_b")) { q.name = "system_b-cow"; q.group = "cow"; }
         Lp.Group cow = new Lp.Group(); cow.name = "cow"; m.groups.add(cow);
-        Lp.Plan withCow = new Lp.Plan();
+        LpPlan withCow = new LpPlan();
         withCow.blob = Lp.serialize(m); withCow.primaryOffset = p1.primaryOffset; withCow.backupOffset = p1.backupOffset;
         withCow.metadataMaxSize = p1.metadataMaxSize;
         byte[] h = withTable(z9xHead(1), withCow);
         String why = "";
-        try { Lp.planInactive(h, z9xGoogle(1090953216L)); } catch (Lp.LpException x) { why = x.getMessage(); }
-        assertWithMessage("old COW counted free: " + why).that(why.contains("no free region") && why.contains("system_b-cow@1 " + (sy.startSector * 512 >> 20))).isTrue();
+        try { LpPlan.of(h, z9xGoogle(1090953216L)); } catch (Lp.LpException x) { why = x.getMessage(); }
+        assertWithMessage("old COW counted free: " + why).that(why.contains("no free region") && why.contains("system_b-cow@1 " + (sy.start() * 512 >> 20))).isTrue();
         // the spare table (metadata slot 2) naming the old space keeps it taken
         byte[] h2 = withTable(z9xHead(1), p1);
         long[] off2 = Lp.slotOffsets(Lp.geometry(h2), 2);
@@ -114,7 +114,7 @@ final class RetryTest {
             System.arraycopy(p1.blob, 0, h2, (int) o, p1.blob.length);
         }
         why = "";
-        try { Lp.planInactive(h2, z9xGoogle(1090953216L)); } catch (Lp.LpException x) { why = x.getMessage(); }
+        try { LpPlan.of(h2, z9xGoogle(1090953216L)); } catch (Lp.LpException x) { why = x.getMessage(); }
         assertWithMessage("spare table ignored: " + why).that(why.contains("no free region") && why.contains("system_b@1,2")).isTrue();
     }
 

@@ -56,7 +56,7 @@ final class GmControllerTest {
             GameMenu.Snap o = new GameMenu.Snap();
             o.opt = s.opt; o.running = s.running; o.width = s.width; o.height = s.height; o.frameCenti = s.frameCenti;
             o.hdr = s.hdr; o.allm = s.allm; o.sr = s.sr; o.ar = s.ar; o.vrr = s.vrr; o.pic = s.pic; o.dark = s.dark;
-            o.snd = s.snd; o.cs = s.cs; o.hdrMode = s.hdrMode; o.fs = s.fs;
+            o.snd = s.snd; o.cs = s.cs; o.hdrMode = s.hdrMode; o.fs = s.fs; o.closed = s.closed;
             return o;
         }
 
@@ -68,19 +68,19 @@ final class GmControllerTest {
             int back;
             switch (key) {
                 case GmModel.SPEED: s.opt = value; back = value; break;
-                case GmModel.SR: s.sr = value; back = value; break;
-                case GmModel.AR: s.ar = GmModel.arWire(value); back = s.ar; break;
-                case GmModel.VRR: s.vrr = value; back = value; if (value == 1) s.opt = GmModel.option(GmModel.latOf(s.opt), 1); break;
-                case GmModel.PIC: s.pic = value; back = value; break;
-                case GmModel.DARK: s.dark = value; back = value; break;
-                case GmModel.SND: back = GmModel.sndWire(value); s.snd = back; break;
+                case "sr": s.sr = value; back = value; break;
+                case "ar": s.ar = GmModel.arWire(value); back = s.ar; break;
+                case "vrr": s.vrr = value; back = value; if (value == 1) s.opt = GmModel.option(GmModel.latOf(s.opt), 1); break;
+                case "pic": s.pic = value; back = value; break;
+                case "dark": s.dark = value; back = value; break;
+                case "snd": back = GmModel.SND_OFF + value; s.snd = back; break;
                 default: back = GmModel.BAD;
             }
             cb.done(back, copy());
         }
     }
 
-    private static GmController shown(boolean allm, GmModel.Source src, boolean marked) {
+    private static GmController shown(boolean allm, GmTheme.Source src, boolean marked) {
         GameMenu.CAPS = new GmModel.Caps();
         GameMenu.sThemes = GameMenu.mem();
         GmController c = new GmController(new Context(), new FakeIo(allm), 1, false, src, marked);
@@ -102,7 +102,7 @@ final class GmControllerTest {
      * also in touch mode, without the default focus highlight, and ask for the focus when it shows.
      */
     @Test void theMenuTakesTheFocus() {
-        GmController c = shown(true, GmModel.Source.NONE, false);
+        GmController c = shown(true, GmTheme.Source.NONE, false);
         GmView v = c.gmView();
         ok(v.focusable, "the game menu view is focusable");
         ok(v.focusableInTouchMode, "the game menu view is focusable in touch mode");
@@ -121,8 +121,8 @@ final class GmControllerTest {
 
         @Override public void shift(int op, int port, int top, Consumer<int[]> cb) {
             ops.add(op + ":" + top);
-            if (op == GmModel.SHIFT_MOVE) area = new int[] {0, top, 3840, 1646, 2160};
-            if (op == GmModel.SHIFT_RESET) area = new int[] {0, 257, 3840, 1646, 2160};
+            if (op == GmShift.MOVE) area = new int[] {0, top, 3840, 1646, 2160};
+            if (op == GmShift.RESET) area = new int[] {0, 257, 3840, 1646, 2160};
             cb.accept(refuse ? null : area.clone());
         }
     }
@@ -138,14 +138,14 @@ final class GmControllerTest {
         GameMenu.CAPS = new GmModel.Caps();
         ShiftIo io = new ShiftIo();
         io.s.ar = 1;                                     // 16:9
-        GmController c = new GmController(new Context(), io, 1, false, GmModel.Source.NONE, false);
+        GmController c = new GmController(new Context(), io, 1, false, GmTheme.Source.NONE, false);
         c.overlays = new GmOverlays();
         c.view();
         c.onShown();
-        int at = c.tiles().indexOf(GmModel.SO);
-        ok(at == c.tiles().indexOf(GmModel.AR) + 1, "so: the tile right after the aspect tile");
+        int at = c.tiles().indexOf(GmItem.SO);
+        ok(at == c.tiles().indexOf(GmItem.AR) + 1, "so: the tile right after the aspect tile");
         for (int i = 0; i < at; i++) key(c, KeyEvent.KEYCODE_DPAD_RIGHT);
-        eq(c.focusedTile(), GmModel.SO, "so: focus on the screen shift tile");
+        eq(c.focusedTile(), GmItem.SO, "so: focus on the screen shift tile");
         key(c, KeyEvent.KEYCODE_DPAD_CENTER);
         ok(!c.shifting && io.ops.isEmpty(), "so with 16:9: no band, nothing sent");
         eq(c.toast, rule, "so with 16:9: the stock refusal text");
@@ -186,6 +186,47 @@ final class GmControllerTest {
         ok(!c.shifting, "so: the menu closing ends the band");
     }
 
+    /**
+     * A getter that does not answer takes no tile away, only its value. A write that nobody answers leaves nothing of the value that was wanted,
+     * and only the projector says that an item is closed.
+     */
+    @Test void whatIsNotSaidHasNoValue() {
+        GameMenu.CAPS = new GmModel.Caps();
+        boolean[] away = {false}, refuses = {false};
+        FakeIo io = new FakeIo(false) {
+            @Override public void apply(String key, int value, int port, GameMenu.ApplyResult cb) {
+                if (away[0]) cb.done(GmModel.BAD, new GameMenu.Snap());
+                else if (refuses[0]) {
+                    s.closed = java.util.Set.of(key);
+                    cb.done(s.vrr, copy());
+                } else super.apply(key, value, port, cb);
+            }
+        };
+        GmController c = new GmController(new Context(), io, 1, false, GmTheme.Source.NONE, false);
+        c.overlays = new GmOverlays();
+        c.view();
+        c.onShown();
+        io.s.vrr = null;
+        c.refresh();
+        ok(c.tiles().contains(GmItem.VRR), "VRR does not answer now: its tile stays");
+        eq(c.state.get(GmItem.VRR), GmModel.BAD, "and has no value");
+        io.s.vrr = 0;
+        c.refresh();
+        away[0] = true;
+        c.choose(GmItem.VRR, 1);
+        eq(c.state.get(GmItem.VRR), GmModel.BAD, "the projector went away: nobody knows whether VRR is on");
+        ok(c.tiles().contains(GmItem.VRR), "which closes nothing");
+        eq(c.toast, new Context().getString(org.lumen.projector.R.string.lumen_gm_failed_soft), "and the user hears that it did not work");
+        away[0] = false;
+        refuses[0] = true;
+        c.refresh();
+        c.choose(GmItem.VRR, 1);
+        ok(!c.tiles().contains(GmItem.VRR), "the read-back disagrees: the projector has closed it");
+        eq(c.toast, new Context().getString(org.lumen.projector.R.string.lumen_gm_failed), "with its own text");
+        c.refresh();
+        ok(!c.tiles().contains(GmItem.VRR), "an answer in between does not bring it back");
+    }
+
     @Test void hdrOnlyWithHdr10() {
         String refusal = new Context().getString(org.lumen.projector.R.string.lumen_gm_rule_hdr_signal);
         for (int type : new int[] {GmModel.HDR_SDR, GmModel.HDR_HDR10, GmModel.HDR_DOLBY_VISION, GmModel.HDR_HLG,
@@ -194,17 +235,17 @@ final class GmControllerTest {
             FakeIo io = new FakeIo(false);
             io.s.hdr = type;
             io.s.hdrMode = 0;
-            GmController c = new GmController(new Context(), io, 1, false, GmModel.Source.NONE, false);
+            GmController c = new GmController(new Context(), io, 1, false, GmTheme.Source.NONE, false);
             c.overlays = new GmOverlays();
             c.view();
             c.onShown();
-            int at = c.tiles().indexOf(GmModel.HDR);
+            int at = c.tiles().indexOf(GmItem.HDR);
             ok(at >= 0, "type " + type + ": the HDR tile is on the dock once its getter answered");
             for (int i = 0; i < at; i++) key(c, KeyEvent.KEYCODE_DPAD_RIGHT);
-            eq(c.focusedTile(), GmModel.HDR, "type " + type + ": focus on the HDR tile");
+            eq(c.focusedTile(), GmItem.HDR, "type " + type + ": focus on the HDR tile");
             key(c, KeyEvent.KEYCODE_DPAD_CENTER);
             boolean hdr10 = type == GmModel.HDR_HDR10;
-            eq(c.popup, hdr10 ? GmModel.HDR : null, "type " + type + ": OK opens the HDR popup only with HDR10");
+            eq(c.popup, hdr10 ? GmItem.HDR : null, "type " + type + ": OK opens the HDR popup only with HDR10");
             eq(c.toast, hdr10 ? null : refusal, "type " + type + ": the stock refusal text, nothing else");
         }
     }
@@ -220,62 +261,62 @@ final class GmControllerTest {
         GameMenu.CAPS = new GmModel.Caps();
         FakeIo io = new FakeIo(false);
         io.s.fs = 1;
-        GmController c = new GmController(new Context(), io, 1, false, GmModel.Source.NONE, false);
+        GmController c = new GmController(new Context(), io, 1, false, GmTheme.Source.NONE, false);
         c.overlays = new GmOverlays();
         c.view();
         c.onShown();
-        int at = c.tiles().indexOf(GmModel.FS);
-        eq(at, c.tiles().indexOf(GmModel.HFR) + 1, "the FreeSync tile right after HFR once 173 answered");
-        c.choose(GmModel.HFR, 0);
+        int at = c.tiles().indexOf(GmItem.FS);
+        eq(at, c.tiles().indexOf(GmItem.HFR) + 1, "the FreeSync tile right after HFR once 173 answered");
+        c.choose(GmItem.HFR, 0);
         eq(c.toast, hfr, "HFR off refused while FreeSync is on, with the FreeSync text");
         eq(GmModel.hfrOf(io.s.opt), 1, "HFR stays on, nothing written");
         c.toast = null;
-        c.state.set(GmModel.AR, 2);
+        c.state.set(GmItem.AR, 2);
         for (int i = 0; i < at; i++) key(c, KeyEvent.KEYCODE_DPAD_RIGHT);
-        eq(c.focusedTile(), GmModel.FS, "focus on the FreeSync tile");
+        eq(c.focusedTile(), GmItem.FS, "focus on the FreeSync tile");
         key(c, KeyEvent.KEYCODE_DPAD_CENTER);
         eq(c.popup, null, "21:9: OK on FreeSync opens nothing");
         eq(c.toast, wide, "21:9: the 16:9 text (stock vrr_mutex)");
-        c.state.set(GmModel.AR, 1);
+        c.state.set(GmItem.AR, 1);
         c.toast = null;
         key(c, KeyEvent.KEYCODE_DPAD_CENTER);
-        eq(c.popup, GmModel.FS, "16:9: OK opens the FreeSync popup");
+        eq(c.popup, GmItem.FS, "16:9: OK opens the FreeSync popup");
     }
 
     /** Every popup: opened by OK on its tile, focus on the value in use, UP / DOWN move the focus and redraw. */
     @Test void theLists() {
-        GmController probe = shown(false, GmModel.Source.NONE, false);
-        List<String> tiles = probe.tiles();
+        GmController probe = shown(false, GmTheme.Source.NONE, false);
+        List<GmItem> tiles = probe.tiles();
         eq(tiles.size(), 12, "all twelve tiles visible with every getter answering (screen shift with the aspect tile, the theme)");
         for (int t = 0; t < tiles.size(); t++) {
-            String k = tiles.get(t);
-            if (GmModel.SO.equals(k)) continue;           // no popup: its band (shiftItem)
-            GmController c = shown(false, GmModel.Source.NONE, false);
-            eq(c.theme, GmModel.TH_COMPUTER, k + ": the run without any repaint timer (computer, no ALLM)");
+            GmItem k = tiles.get(t);
+            if (k == GmItem.SO) continue;           // no popup: its band (shiftItem)
+            GmController c = shown(false, GmTheme.Source.NONE, false);
+            eq(c.theme, GmTheme.COMPUTER, k + ": the run without any repaint timer (computer, no ALLM)");
             for (int i = 0; i < t; i++) key(c, KeyEvent.KEYCODE_DPAD_RIGHT);
             eq(c.focusedTile(), k, "RIGHT x" + t + " reaches " + k);
             key(c, KeyEvent.KEYCODE_DPAD_CENTER);
             eq(c.popup, k, "OK opens the " + k + " popup");
-            boolean aim = GmModel.AIM.equals(k);
+            boolean aim = k == GmItem.AIM;
             List<Integer> opts = GmModel.options(k);
-            int start = aim ? c.aimRow : c.prow;
+            int start = aim ? c.aimRow.ordinal() : c.prow;
             if (!aim) eq(start, Math.max(0, opts.indexOf(c.state.get(k))), k + ": focus starts on the value in use");
-            int rows = aim ? GmModel.AIM_ROWS : opts.size();
+            int rows = aim ? GmFocus.AimRow.values().length : opts.size();
             int before = redraws(c);
             ok(key(c, KeyEvent.KEYCODE_DPAD_DOWN), k + ": DOWN handled");
             ok(redraws(c) > before, k + ": DOWN in the popup redraws");
-            int down = aim ? c.aimRow : c.prow;
+            int down = aim ? c.aimRow.ordinal() : c.prow;
             eq(down, Math.min(rows - 1, start + 1), k + ": DOWN moves the focus one row");
             if (!aim && down != start) eq(c.gmView().popupRows, 1, k + ": the row change reaches the view (fade)");
             before = redraws(c);
             ok(key(c, KeyEvent.KEYCODE_DPAD_UP), k + ": UP handled");
             ok(redraws(c) > before, k + ": UP in the popup redraws");
-            int up = aim ? c.aimRow : c.prow;
+            int up = aim ? c.aimRow.ordinal() : c.prow;
             eq(up, Math.max(0, down - 1), k + ": UP moves the focus one row back");
             before = redraws(c);
             key(c, KeyEvent.KEYCODE_DPAD_UP);
             ok(redraws(c) > before, k + ": UP again redraws (also on the first row)");
-            eq(aim ? c.aimRow : c.prow, Math.max(0, up - 1), k + ": UP stops at the first row");
+            eq(aim ? c.aimRow.ordinal() : c.prow, Math.max(0, up - 1), k + ": UP stops at the first row");
             if (!aim && opts.size() > 1) {
                 // pick the other value: the dot (state) follows the focused row
                 int target = c.prow == 0 ? 1 : 0;
@@ -284,7 +325,7 @@ final class GmControllerTest {
                 key(c, KeyEvent.KEYCODE_DPAD_CENTER);
                 ok(redraws(c) > before, k + ": OK in the popup redraws");
                 if (c.confirmOk != null) key(c, KeyEvent.KEYCODE_DPAD_CENTER);   // the Turbo question
-                if (GmModel.refuse(k, opts.get(target), c.state) == GmModel.OK || GmModel.FPS.equals(k)) {
+                if (GmModel.refuse(k, opts.get(target), c.state) == null || k == GmItem.FPS) {
                     eq(c.state.get(k), opts.get(target), k + ": OK picks the focused value");
                 }
             }
@@ -298,7 +339,7 @@ final class GmControllerTest {
         Random r = new Random(11);
         int handled = 0, missed = 0, confirms = 0;
         for (int run = 0; run < 6; run++) {
-            GmController c = shown(run % 2 == 1, GmModel.Source.NONE, false);
+            GmController c = shown(run % 2 == 1, GmTheme.Source.NONE, false);
             for (int i = 0; i < 400; i++) {
                 int code = keys[r.nextInt(keys.length)];
                 int before = redraws(c);
@@ -319,10 +360,10 @@ final class GmControllerTest {
     }
 
     /** Opens the popup of {@code item} by keys from the first tile. */
-    private static void openTile(GmController c, String item) {
+    private static void openTile(GmController c, GmItem item) {
         int at = c.tiles().indexOf(item);
         for (int i = 0; i < at; i++) key(c, KeyEvent.KEYCODE_DPAD_RIGHT);
-        eq(c.focusId(), "t:" + item, "focus on the " + item + " tile");
+        eq(c.focused(), item, "focus on the " + item + " tile");
         key(c, KeyEvent.KEYCODE_DPAD_CENTER);
     }
 
@@ -332,53 +373,53 @@ final class GmControllerTest {
      * device and what it is.
      */
     @Test void thePickedPicture() {
-        GmController c = shown(false, new GmModel.Source("MacBook Pro", 0, false), false);
-        eq(c.menuTheme, GmModel.THEME_AUTO, "nothing stored: Auto");
-        eq(c.theme, GmModel.TH_APPLE, "Auto: the device's own picture");
-        eq(c.state.get(GmModel.TH), GmModel.THEME_AUTO, "the tile shows Auto");
-        openTile(c, GmModel.TH);
-        eq(c.popup, GmModel.TH, "OK on the theme tile opens its list");
+        GmController c = shown(false, new GmTheme.Source("MacBook Pro", 0, false), false);
+        eq(c.menuTheme, GmTheme.THEME_AUTO, "nothing stored: Auto");
+        eq(c.theme, GmTheme.APPLE, "Auto: the device's own picture");
+        eq(c.state.get(GmItem.THEME), GmTheme.THEME_AUTO, "the tile shows Auto");
+        openTile(c, GmItem.THEME);
+        eq(c.popup, GmItem.THEME, "OK on the theme tile opens its list");
         eq(c.prow, 3, "the list opens on Auto (4th of Switch, PlayStation, Xbox, Auto)");
         key(c, KeyEvent.KEYCODE_DPAD_UP);
         key(c, KeyEvent.KEYCODE_DPAD_UP);
         int before = redraws(c);
         key(c, KeyEvent.KEYCODE_DPAD_CENTER);
-        eq(c.menuTheme, GmModel.THEME_PS, "UP UP OK picks PlayStation");
-        eq(c.theme, GmModel.TH_PS, "the card shows the PS controller at once");
+        eq(c.menuTheme, GmTheme.THEME_PS, "UP UP OK picks PlayStation");
+        eq(c.theme, GmTheme.PS, "the card shows the PS controller at once");
         ok(redraws(c) > before, "the pick redraws the menu");
-        eq(c.autoTheme, GmModel.TH_APPLE, "the device is still known as a Mac");
+        eq(c.autoTheme, GmTheme.APPLE, "the device is still known as a Mac");
         eq(c.cecName, "MacBook Pro", "the card still names the device");
         eq(GameMenu.sThemes.get(1), "ps", "stored for HDMI 1");
         eq(GameMenu.sThemes.get(2), null, "HDMI 2 untouched");
-        eq(c.popup, GmModel.TH, "the list stays open after a pick, as every other list");
-        c.onSource(new GmModel.Source("Xbox Series X", 0, true));
-        eq(c.theme, GmModel.TH_PS, "a picked theme holds when the device changes");
-        eq(c.autoTheme, GmModel.TH_XBOX, "the device itself is read on");
+        eq(c.popup, GmItem.THEME, "the list stays open after a pick, as every other list");
+        c.onSource(new GmTheme.Source("Xbox Series X", 0, true));
+        eq(c.theme, GmTheme.PS, "a picked theme holds when the device changes");
+        eq(c.autoTheme, GmTheme.XBOX, "the device itself is read on");
 
-        GmController again = new GmController(new Context(), new FakeIo(false), 1, false, GmModel.Source.NONE, false);
-        eq(again.menuTheme, GmModel.THEME_PS, "the next menu on HDMI 1 starts with the stored PlayStation");
-        eq(again.theme, GmModel.TH_PS, "and its picture");
-        GmController other = new GmController(new Context(), new FakeIo(false), 2, false, GmModel.Source.NONE, false);
-        eq(other.menuTheme, GmModel.THEME_AUTO, "HDMI 2 keeps Auto");
+        GmController again = new GmController(new Context(), new FakeIo(false), 1, false, GmTheme.Source.NONE, false);
+        eq(again.menuTheme, GmTheme.THEME_PS, "the next menu on HDMI 1 starts with the stored PlayStation");
+        eq(again.theme, GmTheme.PS, "and its picture");
+        GmController other = new GmController(new Context(), new FakeIo(false), 2, false, GmTheme.Source.NONE, false);
+        eq(other.menuTheme, GmTheme.THEME_AUTO, "HDMI 2 keeps Auto");
 
         key(c, KeyEvent.KEYCODE_DPAD_DOWN);
         key(c, KeyEvent.KEYCODE_DPAD_DOWN);
         key(c, KeyEvent.KEYCODE_DPAD_CENTER);
-        eq(c.menuTheme, GmModel.THEME_AUTO, "DOWN DOWN OK back to Auto");
-        eq(c.theme, GmModel.TH_XBOX, "Auto follows the device again");
+        eq(c.menuTheme, GmTheme.THEME_AUTO, "DOWN DOWN OK back to Auto");
+        eq(c.theme, GmTheme.XBOX, "Auto follows the device again");
         eq(GameMenu.sThemes.get(1), "auto", "Auto stored");
 
-        GmController sony = shown(false, new GmModel.Source("Playback_1", GameDevice.VENDOR_SONY, true), false);
-        sony.choose(GmModel.TH, GmModel.THEME_XBOX);
-        eq(sony.theme, GmModel.TH_XBOX, "nameless PS5 with Xbox picked: Xbox picture");
+        GmController sony = shown(false, new GmTheme.Source("Playback_1", GameDevice.VENDOR_SONY, true), false);
+        sony.choose(GmItem.THEME, GmTheme.THEME_XBOX);
+        eq(sony.theme, GmTheme.XBOX, "nameless PS5 with Xbox picked: Xbox picture");
         eq(sony.cecName, "PlayStation", "its card still says PlayStation (the brand of the device, not of the theme)");
 
         GameMenu.sThemes.put(1, "mecha");
-        GmController hidden = new GmController(new Context(), new FakeIo(false), 1, false, GmModel.Source.NONE, false);
-        eq(hidden.theme, GmModel.THEME_PLACEHOLDER, "a stored Mecha shows the placeholder until its art lands");
+        GmController hidden = new GmController(new Context(), new FakeIo(false), 1, false, GmTheme.Source.NONE, false);
+        eq(hidden.theme, GmTheme.PLACEHOLDER, "a stored Mecha shows the placeholder until its art lands");
         int writes = c.pending.size();
-        c.choose(GmModel.TH, GmModel.THEME_MECHA);
-        eq(c.menuTheme, GmModel.THEME_AUTO, "a hidden value cannot be picked");
+        c.choose(GmItem.THEME, GmTheme.THEME_MECHA);
+        eq(c.menuTheme, GmTheme.THEME_AUTO, "a hidden value cannot be picked");
         eq(c.pending.size(), writes, "the theme never writes to the projector");
         ok(c.back(), "BACK is taken by the open list");
         eq(c.popup, null, "BACK closes the list");
@@ -386,34 +427,34 @@ final class GmControllerTest {
 
     /** The picture follows the CEC list and ALLM while the menu is open. */
     @Test void thePictureOfTheDevice() {
-        GmController c = shown(false, new GmModel.Source("Playback_1", 0xFFFFFF, true), false);
-        eq(c.theme, GmModel.TH_COMPUTER, "placeholder name, unknown vendor, no ALLM: laptop icon");
+        GmController c = shown(false, new GmTheme.Source("Playback_1", 0xFFFFFF, true), false);
+        eq(c.theme, GmTheme.COMPUTER, "placeholder name, unknown vendor, no ALLM: laptop icon");
         eq(c.cecName, null, "the placeholder is never shown as a name");
         int before = redraws(c);
-        c.onSource(new GmModel.Source("PlayStation 5", GameDevice.VENDOR_SONY, true));
-        eq(c.theme, GmModel.TH_PS, "the PS5 name arrives while the menu is open: PS pad");
+        c.onSource(new GmTheme.Source("PlayStation 5", GameDevice.VENDOR_SONY, true));
+        eq(c.theme, GmTheme.PS, "the PS5 name arrives while the menu is open: PS pad");
         eq(c.cecName, "PlayStation 5", "its name on the card");
         ok(redraws(c) > before, "a new device redraws the card");
 
-        c = shown(false, new GmModel.Source("Playback_1", GameDevice.VENDOR_SONY, true), false);
-        eq(c.theme, GmModel.TH_PS, "Sony playback device with the placeholder name: PS pad");
+        c = shown(false, new GmTheme.Source("Playback_1", GameDevice.VENDOR_SONY, true), false);
+        eq(c.theme, GmTheme.PS, "Sony playback device with the placeholder name: PS pad");
         eq(c.cecName, "PlayStation", "brand word on the card, not Playback_1");
 
-        c = shown(true, GmModel.Source.NONE, false);
-        eq(c.theme, GmModel.TH_PAD, "no CEC device but ALLM: generic gamepad");
+        c = shown(true, GmTheme.Source.NONE, false);
+        eq(c.theme, GmTheme.PAD, "no CEC device but ALLM: generic gamepad");
         eq(c.cecName, null, "no name: the card shows the port");
 
-        c = shown(false, GmModel.Source.NONE, true);
-        eq(c.theme, GmModel.TH_PAD, "input marked as a console: generic gamepad");
+        c = shown(false, GmTheme.Source.NONE, true);
+        eq(c.theme, GmTheme.PAD, "input marked as a console: generic gamepad");
 
-        c = shown(true, new GmModel.Source("MacBook Pro", 0, false), false);
-        eq(c.theme, GmModel.TH_APPLE, "a named computer keeps its icon even with ALLM");
+        c = shown(true, new GmTheme.Source("MacBook Pro", 0, false), false);
+        eq(c.theme, GmTheme.APPLE, "a named computer keeps its icon even with ALLM");
 
-        c = shown(false, GmModel.Source.NONE, false);
-        eq(c.theme, GmModel.TH_COMPUTER, "nothing known: laptop icon");
+        c = shown(false, GmTheme.Source.NONE, false);
+        eq(c.theme, GmTheme.COMPUTER, "nothing known: laptop icon");
         FakeIo io = (FakeIo) c.io;
         io.s.allm = true;
         c.refresh();
-        eq(c.theme, GmModel.TH_PAD, "ALLM read while open turns the picture into the gamepad");
+        eq(c.theme, GmTheme.PAD, "ALLM read while open turns the picture into the gamepad");
     }
 }

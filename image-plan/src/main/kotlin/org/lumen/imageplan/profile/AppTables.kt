@@ -98,8 +98,8 @@ internal class AppTables(private val models: List<Model>, private val menus: Mod
     }.joinToString("")
 
     /**
-     * The models on the stable AIDL interface of XGIMI. `gmpf_hash` names the rule for the hashes that the interface may answer with on their firmwares: `rs30-old` is
-     * GmpfHash.RS30_OLD_RULE, so a word without such a rule does not compile.
+     * The models whose apps ask for the firmware before they send something to the stable AIDL interface of XGIMI, each with the answers that the interface may give on its firmwares: that of the main one
+     * everywhere, and every other one on its own firmware alone.
      */
     fun interfaces(): String = javaSource("""
         package org.lumen.hal;
@@ -117,10 +117,11 @@ internal class AppTables(private val models: List<Model>, private val menus: Mod
                 );
             }
         }
-    """, codes.mapNotNull { (code, model) -> model[Model.DEVICE, GMPF_HASH]?.let { rule ->
-        if (!ruleName.matches(rule)) model.refuse(Model.DEVICE, GMPF_HASH, "has $rule, which is no name of a rule")
-        "new GmpfModel(\"${model.id}\", \"$code\", GmpfHash.${rule.uppercase().replace('-', '_')}_RULE, \"${model[Model.DEVICE, DETECTOR].orEmpty()}\")"
-    } }.let(::javaItems))
+    """, codes.filter { (_, model) -> asksFirmware(model) }.map { (code, model) ->
+        val firmwares = checkNotNull(model.hal).firmwares
+        val rule = listOf(firmwares.first().answer) + firmwares.drop(1).filter { it.answer != firmwares.first().answer }.flatMap { listOf(it.version, it.answer) }
+        "new GmpfModel(\"${model.id}\", \"$code\", new HashRule(${rule.joinToString(", ") { "\"$it\"" }}), \"${model[Model.DEVICE, DETECTOR].orEmpty()}\")"
+    }.let(::javaItems))
 
     /**
      * The one table for whoever meets a projector from outside of this repository: a model code with the name that the statistics have always had for its model, the
@@ -143,10 +144,12 @@ internal class AppTables(private val models: List<Model>, private val menus: Mod
 
     companion object {
         private const val REMOTE = "phone_remote"
-        const val GMPF_HASH = "gmpf_hash"
+        /** The adapter whose app has rows that only some firmwares of a model have, see GmpfFirmware. */
+        private const val BY_FIRMWARE = "mt9681-aidl"
         /** The service of the vendor that looks for a person in front of the projector, if it has one of its own. */
         private const val DETECTOR = "person_detector"
-        private val ruleName = Regex("[a-z0-9]+(-[a-z0-9]+)*")
+        /** Whether the firmware of a projector of [model] decides what its menu shows. */
+        fun asksFirmware(model: Model): Boolean = model[Model.DEVICE, "hal_family"] == BY_FIRMWARE
         const val PUBLISHED = "devices/models.tsv"
         const val NOTE = "Made of the files model.toml by ${ModelTables.WRITER}. Do not edit it."
     }

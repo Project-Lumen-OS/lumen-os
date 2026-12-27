@@ -26,8 +26,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.lumen.menu.KeyTools;
-import org.lumen.remote.keys.KeyHook;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
@@ -325,21 +323,21 @@ public final class WindowHostsTest {
     /** The sheet of the signal lies over all windows, so it can only know from the panels themselves that the keys are theirs (CardKeysTest: what it does then). */
     @Test
     public void aPanelAndAToolSayThatTheKeysAreTheirs() {
-        for (String of : new String[] {"FRONT", "FOCUSED"}) ReflectionHelpers.<Collection<?>>getStaticField(KeyHook.class, of).clear();
+        for (String of : new String[] {"FRONT", "FOCUSED"}) ReflectionHelpers.<Collection<?>>getStaticField(KeyFocus.class, of).clear();
         TestPanel menu = show(new TestPanel());
-        assertThat(KeyHook.appHasKeys()).isTrue();
+        assertThat(KeyFocus.ours()).isTrue();
         host.dismissAll(true);
         later(1_000);
         assertThat(menu.dismissed).isEqualTo(1);
-        assertThat(KeyHook.appHasKeys()).isFalse();
+        assertThat(KeyFocus.ours()).isFalse();
         FocusWindow tool = new FocusWindow();
         assertThat(tool.show(app)).isTrue();
-        assertThat(KeyHook.appHasKeys()).isTrue();
+        assertThat(KeyFocus.ours()).isTrue();
         settle();
         press(BACK);
         later(1_000);
         assertThat(tool.isOpen()).isFalse();
-        assertThat(KeyHook.appHasKeys()).isFalse();
+        assertThat(KeyFocus.ours()).isFalse();
     }
 
     // ------------------------------------------------------------------ overlay windows: the tool as a window

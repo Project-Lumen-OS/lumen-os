@@ -45,12 +45,6 @@ public final class P2pHealth {
         return Fault.NONE;
     }
 
-    /** The fault of a name (Fault.name()), NONE for null or an unknown name. */
-    public static Fault fault(String name) {
-        if (name != null) for (Fault f : Fault.values()) if (f.name().equals(name)) return f;
-        return Fault.NONE;
-    }
-
     /** A fault the user must know about (the card shows it as not working). */
     public static boolean lasting(Fault f) {
         return f == Fault.NOT_ANSWERING || f == Fault.CONNECT_BROKEN;

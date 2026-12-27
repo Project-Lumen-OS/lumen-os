@@ -1,6 +1,6 @@
 {
   "include": "vendors/xgimi/lines/mira/mira.menu.json",
-  "note": "XGIMI AURA 3 Max (G0104, Product_oscar, MIRA line): its stock settings tree (settings_tree_product_oscar, newsettings 6.03.00.105 of v1.3.1) against the G0155 tree is the line's (vendors/xgimi/lines/mira/mira.menu.json), with the iris f/2.0 .. f/7.0 and dynamic, the Dolby Vision modes, Filmmaker, colour accuracy and the colour temperature 17 named fresh; facts research/stock_v131.tsv.",
+  "note": "XGIMI AURA 3 Max (G0104, Product_oscar, MIRA line): its stock settings tree (settings_tree_product_oscar, newsettings 6.03.00.105 of v1.3.1) against the G0155 tree is the line's (vendors/xgimi/lines/mira/mira.menu.json), with the iris f/2.0 .. f/7.0 and dynamic, the Dolby Vision modes, Filmmaker, colour accuracy and the colour temperature 17 named fresh; facts stock/v1.3.1.tsv.",
   "features": {
     "network.hotspot": {
       "name": "Lumen AURA 3 Max",

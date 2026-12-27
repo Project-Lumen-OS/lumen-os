@@ -28,7 +28,7 @@ public final class InputCopyKeyTest {
         assertThat(p.problems()).isEmpty();
         return new InputCopy(NOBODY, p, new InputCopy.Store() {
             @Override public String load() { return ""; }
-            @Override public void save(String text) { throw new AssertionError("nothing is stored"); }
+            @Override public void save(String text, Consumer<Boolean> kept) { throw new AssertionError("nothing is stored"); }
         });
     }
 

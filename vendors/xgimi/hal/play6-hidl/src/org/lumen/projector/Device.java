@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector;
 
-import android.content.Context;
 import android.os.SystemProperties;
 import android.util.Log;
 

@@ -4,6 +4,9 @@ package org.lumen.sensors;
 import java.util.EnumSet;
 import java.util.Set;
 
+import org.lumen.signal.SignalBudget;
+import org.lumen.signal.SignalItems;
+
 /**
  * The HAL items of one model: devices/&lt;c&gt;/sensors.tsv, in the app as assets/lumen_sensors/items.tsv. One row per
  * item (column 1 = SensorItem token, then the vendor call and a note), '#' starts a comment. Pure.
@@ -15,11 +18,8 @@ public final class SensorItems {
 
     public static Set<SensorItem> parse(String tsv) {
         Set<SensorItem> out = EnumSet.noneOf(SensorItem.class);
-        if (tsv == null) return out;
-        for (String line : tsv.split("\n")) {
-            String t = line.trim();
-            if (t.isEmpty() || t.startsWith("#") || t.startsWith("item\t")) continue;
-            SensorItem i = SensorItem.of(t.split("\t", 2)[0].trim());
+        for (String token : SignalItems.tokens(tsv)) {
+            SensorItem i = SensorItem.of(token);
             if (i != null && i.hal) out.add(i);
         }
         return out;
@@ -37,5 +37,10 @@ public final class SensorItems {
         Set<SensorItem> out = EnumSet.noneOf(SensorItem.class);
         for (SensorItem i : SensorItem.values()) if (!i.hal || read.contains(i)) out.add(i);
         return out;
+    }
+
+    /** The card opened again: {@code read} is due soon, but the slow distance read keeps its last time. */
+    static void again(Set<SensorItem> read, SignalBudget<SensorItem> budget) {
+        for (SensorItem i : read) if (i != SensorItem.TOF) budget.forget(i);
     }
 }

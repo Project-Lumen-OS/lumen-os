@@ -7,18 +7,19 @@ import android.os.RemoteException;
 /**
  * GmpfClient of the Z9X: the shared IGmpf client (GmpfBase) over the HIDL interface
  *   xgimi.hardware.gmpf@1.0::IGmpf/default   (vendor service "gmpfHw", domain hal_gmpf_xgimi)
- * with the codes of devices/g0082/hal/codes.tsv (OpCodes) and the Z9X calls of its own: the keystone point
+ * with the calls of calls.tsv beside this folder (OpCodes) and the Z9X calls of its own: the keystone point
  * structs, the stock keystone reset with correctKeystone(50), newAutoKst, the HDMI and output timing structs.
  * IGmpf2 is a separate interface with its own codes: see Gmpf2Client.
  *
  * SAFETY (hard rules of the Z9X project): no generic transact; never autoFocus 301, 299, factory or calibration
  * codes, 155 / 80 (no sensor), power 229 / 233 / 241 / 422 / 543, newAutoKst 24, manualFocus other than {17, 0, 1, 2}
- * (vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv names the forbidden calls, the values of the others are in hal/codes.tsv,
- * and the transport refuses the rest). The focusEvent callback (HidlFocusCallback) answers at once and never calls the HAL.
+ * (vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv names the forbidden calls, the values of the others are in calls.tsv,
+ * and the transport refuses the rest). The callback of the focus events (HidlEvents) answers at once and never calls the HAL.
  */
 public final class GmpfClient extends GmpfBase<HidlCode> {
     public static final String IGMPF = "xgimi.hardware.gmpf@1.0::IGmpf";
-    public static final String IPROJECTOR_FOCUS_CALLBACK = HidlFocusCallback.DESCRIPTOR;
+    /** Asked before the first call of either interface. */
+    static final StockLibrary LIBRARY = new StockLibrary(StockLibrary.PLACE, HalCodes.LIBRARY, HalCodes.OTHER_LIBRARIES);
 
     /** correctKeystone argument of stock setLowConfigureKeyStoneValue(50): the old one-axis value back to the centre. */
     private static final int KEYSTONE_ONE_AXIS_CENTRE = 50;
@@ -31,19 +32,24 @@ public final class GmpfClient extends GmpfBase<HidlCode> {
     private final HidlWire hidl;
 
     public GmpfClient(FocusEventSink sink) {
-        this(new HidlWire(IGMPF, false), sink);
+        this(new HidlWire(IGMPF, false, LIBRARY), sink);
     }
 
     private GmpfClient(HidlWire hidl, FocusEventSink sink) {
         super(hidl, OpCodes.GMPF, HidlRules.RULES);
         this.hidl = hidl;
-        HidlFocusCallback.attach(sink);
+        HidlEvents.FOCUS.to(sink::onFocusEvent);
     }
 
     /** HwBinder.getService(IGmpf, "default", retry=false) + linkToDeath. Does not wait. True when connected. Never throws. */
     public boolean connect(DeathListener death) {
         return hidl.connect(cookie -> death.onVendorDied(), 0);
     }
+
+    @Override public boolean refused() { return hidl.refused(); }
+
+    /** For the log and the diagnostics: whether the vendor is the one that the numbers of this app are from. */
+    public static String library() { return LIBRARY.toString(); }
 
     // ------------------------------------------------------------------ keystone
     /** 272 newAutoKst(9 / 10 / 11 / 12). May block: keystone thread only. */

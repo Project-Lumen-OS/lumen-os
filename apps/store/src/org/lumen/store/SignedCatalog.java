@@ -8,13 +8,16 @@ import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.cert.X509Certificate;
 import java.util.Collections;
 import java.util.List;
 
+import org.lumen.download.HttpRequest;
 import org.lumen.moduleapi.Signers;
+import org.lumen.system.WholeFile;
 
 /**
  * Which catalog the Store believes: one with the signature of the Lumen module key and a serial that is not older than the last accepted
@@ -31,7 +34,7 @@ final class SignedCatalog {
         this.app = app;
         this.prefs = prefs;
         try (InputStream in = app.getAssets().open("lumen_store/module.x509.pem")) {
-            X509Certificate c = CatalogSig.cert(StoreNet.read(in, 64 * 1024));
+            X509Certificate c = CatalogSig.cert(HttpRequest.read(in, 64 * 1024));
             certs = Collections.singletonList(c);
             key = Signers.sha256Hex(c.getEncoded());
         } catch (Exception e) {
@@ -72,8 +75,7 @@ final class SignedCatalog {
         Log.i(Engine.TAG, "catalog serial " + c.serial + ", " + c.modules.size() + " entries" + (keep ? "" : " (the kept copy)"));
         if (keep) {
             try {
-                Files.write(new File(app.getFilesDir(), "catalog.json").toPath(), json);
-                Files.write(new File(app.getFilesDir(), "catalog.json.sig").toPath(), sig);
+                WholeFile.write(copy(), ByteBuffer.allocate(4 + sig.length + json.length).putInt(sig.length).put(sig).put(json).array());
                 prefs.edit().putLong("serial", c.serial).apply();
             } catch (IOException e) {
                 Log.w(Engine.TAG, "catalog copy: " + e);
@@ -82,20 +84,25 @@ final class SignedCatalog {
         return c;
     }
 
+    /** The catalog with its signature in one file: the length of the signature, the signature, the catalog. So a power cut leaves both of the same catalog. */
+    private File copy() { return new File(app.getFilesDir(), "catalog.signed"); }
+
     /** The copy of the last catalog that was accepted, checked again; null without one. */
     Catalog kept() {
         try {
-            byte[] json = Files.readAllBytes(new File(app.getFilesDir(), "catalog.json").toPath());
-            byte[] sig = Files.readAllBytes(new File(app.getFilesDir(), "catalog.json.sig").toPath());
+            ByteBuffer b = ByteBuffer.wrap(Files.readAllBytes(copy().toPath()));
+            byte[] sig = new byte[b.getInt()];
+            byte[] json = new byte[b.get(sig).remaining()];
+            b.get(json);
             return accept(json, sig, false);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {            // none, or no copy of ours
             return null;
         }
     }
 
     private String url() {
         try (InputStream in = app.getAssets().open("lumen_store/catalog_url.txt")) {
-            return new String(StoreNet.read(in, 4096), StandardCharsets.UTF_8).trim();
+            return new String(HttpRequest.read(in, 4096), StandardCharsets.UTF_8).trim();
         } catch (IOException e) {
             return "";
         }

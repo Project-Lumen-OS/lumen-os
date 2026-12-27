@@ -12,7 +12,10 @@ import android.util.Log;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 
+import org.lumen.parental.Door;
+import org.lumen.parental.ParentalClient;
 import org.lumen.projector.Family;
+import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.home.HomeSearch;
@@ -45,7 +48,8 @@ import java.util.List;
  * visible under this translucent activity), so "long-press HOME, OK" flips back like Alt-Tab; from the
  * home screen focus starts on the first card. OK switches (startActivityFromRecents resumes the task as
  * it was left), Close / long-press OK closes (MemoryGuard P1: removeTask + force-stop unless
- * protected), Close all (P2), then "No open apps" for 600 ms and HOME.
+ * protected), Close all (P2), then "No open apps" for 600 ms and HOME. An app comes back through the child lock (lumen-parental), as its tile
+ * starts it; the HDMI viewer asks it by itself, for it knows its input.
  */
 public final class RecentsActivity extends Activity implements RecentsView.Listener {
     private static final String TAG = "LumenRecents";
@@ -59,6 +63,7 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
     private static final String EXTRA_SEARCH_TYPE = "search_type";
     private static final int SEARCH_TYPE_VOICE = 1;
     private static final long EMPTY_HOLD_MS = 600;
+    private static final String HDMI_VIEWER = "org.lumen.tvinput";
 
     private static SafeHandler sWorker;
 
@@ -89,7 +94,7 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
         super.onCreate(b);
         overridePendingTransition(0, 0);
         try {
-            if (!dispatch(getIntent(), true)) return;
+            if (!dispatch(getIntent())) return;
             show();
         } catch (Throwable t) {
             Log.e(TAG, "onCreate", t);
@@ -107,14 +112,14 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
                 finishQuietly();
                 return;
             }
-            dispatch(intent, false);
+            dispatch(intent);
         } catch (Throwable t) {
             Log.w(TAG, "onNewIntent: " + t);
         }
     }
 
     /** true = show Recents; otherwise the intent was handled (search forward) and we finish. */
-    private boolean dispatch(Intent i, boolean creating) {
+    private boolean dispatch(Intent i) {
         if (Family.eyeCovered(this)) {
             Log.i(TAG, "eye protection is over the picture: nothing opens");
             finishQuietly();
@@ -190,23 +195,51 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
     @Override
     public void onOpen(RecentsModel.Card c) {
         if (leaving) return;
+        leaving = true;
+        if (HDMI_VIEWER.equals(c.pkg) || ParentalClient.open(this, c.pkg)) {
+            bring(c);
+            return;
+        }
+        Intent then = launch(c.pkg);
+        if (then == null) then = new Intent(Intent.ACTION_MAIN).setPackage(c.pkg).setComponent(c.component);
+        Intent start = then.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        new Thread(() -> {                                         // not the worker: it may be at the pictures of the cards
+            Door door = ParentalClient.door(getApplicationContext(), c.pkg, start);
+            Log.i(TAG, "the child lock says " + door + " to " + c.pkg);
+            Ui.main().post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (door == Door.OPEN) {
+                    bring(c);
+                    return;
+                }
+                if (door == Door.UNKNOWN) Ui.toast(getApplicationContext(), R.string.lumen_try_again);
+                finishQuietly();                                   // ASKED: the password screen starts it
+            });
+        }, "lumen-recents-door").start();
+    }
+
+    /** The task of the card comes to the front as it was left. */
+    private void bring(RecentsModel.Card c) {
         int task = c.taskId();
         Log.i(TAG, "switch to " + c.pkg + " task=" + task);
-        leaving = true;
         try {
             ActivityOptions o = ActivityOptions.makeBasic();
             ActivityTaskManager.getService().startActivityFromRecents(task, o.toBundle());   // START_TASKS_FROM_RECENTS
         } catch (Throwable t) {
             Log.w(TAG, "startActivityFromRecents " + task + ": " + t + "; launching the app instead");
             try {
-                Intent li = getPackageManager().getLeanbackLaunchIntentForPackage(c.pkg);
-                if (li == null) li = getPackageManager().getLaunchIntentForPackage(c.pkg);
+                Intent li = launch(c.pkg);
                 if (li != null) startActivity(li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (Throwable t2) {
                 Log.w(TAG, "launch " + c.pkg + ": " + t2);
             }
         }
         finishQuietly();
+    }
+
+    private Intent launch(String pkg) {
+        Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
+        return i != null ? i : getPackageManager().getLaunchIntentForPackage(pkg);
     }
 
     @Override

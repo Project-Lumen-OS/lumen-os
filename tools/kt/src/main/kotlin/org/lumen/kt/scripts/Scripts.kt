@@ -3,9 +3,8 @@ package org.lumen.kt.scripts
 
 import java.io.File
 import org.lumen.kt.Io
-import org.lumen.kt.Kt
 import org.lumen.kt.Tree
-import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 
 /**
  * kt scripts [--root DIR] check: Lumen OS is built, checked and released by Gradle and Kotlin, and a script is only where nothing else can be (part of ./gradlew guards).
@@ -17,8 +16,7 @@ import org.lumen.kt.UsageError
  */
 object Scripts {
     fun main(args: List<String>, io: Io): Int {
-        if (args.lastOrNull() != "check" || args.size != 1 && !(args.size == 3 && args[0] == "--root")) throw UsageError("usage: kt scripts [--root DIR] check", "one command")
-        val root = if (args.size == 3) File(args[1]) else Kt.defaultRoot()
+        val root = Words("usage: kt scripts [--root DIR] check", args).also { it.command("check") }.root
         val scripts = Tree.tracked(root).filter { it.endsWith(".py") || it.endsWith(".sh") }.sorted()
         val faults = scripts.mapNotNull(::misplaced) + scripts.filter { it.endsWith(".sh") }.flatMap { unchecked(it, File(root, it).readLines()) }
         faults.forEach(io.out::println)

@@ -8,13 +8,10 @@ import java.util.List;
 
 /**
  * A store Files lists and copies through: a local drive ({@link LocalFs}), an SMB share, a DLNA server. Paths are
- * the store's own strings ({@link #child}, {@link #parent}); read-only stores throw on every write.
+ * the store's own strings ({@link #child}, {@link #parent}); a store that only gives (a server) says nothing of writing, and every write is refused.
  */
 public interface Fs {
-    /** Stable id of the store: "local:/storage/1234-ABCD", "smb:<server id>", "dlna:<udn>". */
-    String id();
-
-    boolean writable();
+    default boolean writable() { return false; }
 
     List<Entry> list(String dir) throws IOException;
 
@@ -24,18 +21,18 @@ public interface Fs {
     InputStream read(String path) throws IOException;
 
     /** A new file (its folder exists); the store refuses to replace a folder. */
-    OutputStream create(String path) throws IOException;
+    default OutputStream create(String path) throws IOException { throw new IOException("read only"); }
 
-    void mkdir(String path) throws IOException;
+    default void mkdir(String path) throws IOException { throw new IOException("read only"); }
 
     /** One file or one empty folder. */
-    void remove(String path) throws IOException;
+    default void remove(String path) throws IOException { throw new IOException("read only"); }
 
     /** A rename or move inside this store; false when the store cannot do it. */
-    boolean rename(String from, String to);
+    default boolean rename(String from, String to) { return false; }
 
     /** Free bytes where {@code dir} lies, -1 when unknown. */
-    long free(String dir);
+    default long free(String dir) { return -1; }
 
     String child(String dir, String name);
 

@@ -5,6 +5,7 @@
     <string name="eye_off_desc">لن تخفت الصورة بعد الآن عندما ينظر أحد إلى العدسة. احمِ عينيك ولا تنظر مباشرة إلى الضوء.</string>
     <string name="eye_on_title">تفعيل حماية العين؟</string>
     <string name="eye_on_desc">تراقب الكاميرا وحساس المسافة المنطقة أمام العدسة وتخفت الصورة عندما ينظر أحد إليها.</string>
+    <string name="eye_first_on">حماية العين قيد التشغيل. يمكنك إيقافها من القائمة السريعة.</string>
     <string name="ceiling_title">التركيب على السقف؟</string>
     <string name="ceiling_desc">تُقلب الصورة. بعض الوظائف غير متاحة على السقف.</string>
     <string name="ceiling_confirm">تغيير</string>

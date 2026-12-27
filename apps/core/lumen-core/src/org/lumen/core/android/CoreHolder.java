@@ -14,7 +14,7 @@ import org.lumen.core.CoreEvents;
 import org.lumen.core.CoreSessions;
 import org.lumen.core.MenuThread;
 import org.lumen.core.ModuleSettings;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 
 /**
  * What the Core's provider answers with: the menu engine and the unit's serial hash LumenCore.start hands over, and the
@@ -122,10 +122,10 @@ final class CoreHolder {
         if (key != null && key.startsWith(org.lumen.moduleapi.CoreProtocol.NOTE_KEY_PREFIX)) noteChanged.accept(pkg, key);
     }
 
-    /** The values of the rows Store modules declare (every change an event "PACKAGE/ID=VALUE"). */
     /** The rows the installed module of a package declares (LumenCore.start hands over ModuleMenu's), null before. */
     static volatile java.util.function.Function<String, org.lumen.moduleapi.ModuleRows> rowsOf = pkg -> null;
 
+    /** The values of the rows Store modules declare (every change an event "PACKAGE/ID=VALUE"). */
     static final org.lumen.core.ModuleRowValues ROWS = new org.lumen.core.ModuleRowValues(STORE, pkg -> rowsOf.apply(pkg),
             (key, value) -> EVENTS.post(org.lumen.moduleapi.CoreProtocol.EV_FEATURE, key + "=" + value));
 }

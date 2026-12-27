@@ -151,6 +151,9 @@ final class Projector implements AutoCloseable {
         deliver();
     }
 
+    /** From now on a job waits without end for the one before it, so that one that does not come back is seen. */
+    void nobodyIsLeftBehind() { ReflectionHelpers.setField(ReflectionHelpers.getField(service, "jobs"), "joinMs", Long.MAX_VALUE / 2_000_000); }
+
     /** The service has done its work and is gone. */
     boolean idle() { return service == null || shadowOf(service).isStoppedBySelf(); }
 
@@ -253,11 +256,16 @@ final class Projector implements AutoCloseable {
         handler.post(() -> c.onPayloadApplicationComplete(code));
     }
 
-    /** It dies in the middle of its work. Init starts another one, which knows nothing of it. */
+    /** It dies in the middle of its work, and what it said last, also of an end, is heard after that. Init starts another one, which knows nothing of it. */
     void engineDies() {
+        UpdateEngineCallback last = callback;
         status = Ota.UE_IDLE;
         callback = null;
-        Engine.get().died();
+        synchronized (Engine.get()) {                       // nobody asks the new one before the last word of the old one is there
+            Engine.get().died();
+            last.onStatusUpdate(Ota.UE_DOWNLOADING, 0.5f);
+            last.onPayloadApplicationComplete(Ota.ERR_SUCCESS);
+        }
     }
 
     /** What it has said so far has reached the updater. */

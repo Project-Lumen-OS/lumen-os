@@ -51,7 +51,7 @@ public final class PanelRules {
 
     private static boolean is(Integer v, int want) { return v != null && v == want; }
 
-    /** Stock get3dMode() != 1: 192 != 1 or 193 on. A failed 192 read does not refuse (as Lamp3d). */
+    /** Stock get3dMode() != 1: 192 != 1 or 193 (3D shown as 2D) on. A failed 192 read does not refuse. */
     public static boolean is3d(In in) {
         return in.fmt192 != null && (in.fmt192 != 1 || Boolean.TRUE.equals(in.to2d193));
     }
@@ -152,7 +152,9 @@ public final class PanelRules {
 
     /**
      * Brightness (dlpLumensLevel, CJ:3-44): the Custom / Office / Performance lumens modes first (0 / 1 / 2, see
-     * {@link #lockName}), then 3D ({@link #LAMP_3D}); {@link #LAMP_FREE} = allowed.
+     * {@link #lockName}), then 3D ({@link #LAMP_3D}); {@link #LAMP_FREE} = allowed. In those modes the vendor runs the 5-segment
+     * wheel (IGmpf2 51 reads 1 and 52(0) is refused), so a slider would show a Boost that it cannot leave. In 3D the page of the
+     * stock does not open on a model without an iris (rule iRISDeviceNotThreeDimension), and the press says why.
      */
     public static int brightness(In in) {
         int n = lockName(in.lumens175);

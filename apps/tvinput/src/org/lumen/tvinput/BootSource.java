@@ -57,8 +57,7 @@ final class BootSource {
 
     static synchronized boolean set(Context c, int value) {
         try {
-            sp(c).edit().putInt(KEY, Math.max(HOME, value)).putBoolean(PROJECTOR_IMPORTED, true).apply();
-            return true;
+            return sp(c).edit().putInt(KEY, Math.max(HOME, value)).putBoolean(PROJECTOR_IMPORTED, true).commit();
         } catch (RuntimeException e) {
             return false;
         }

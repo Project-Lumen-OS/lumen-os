@@ -7,15 +7,18 @@ import android.os.RemoteException;
 import org.lumen.aipq.AutoSwitch;
 import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
-import org.lumen.projector.picture.ColorHal;
 import org.lumen.projector.picture.ColorSequences;
 
 /** The colour and screen pages: white balance, colour correction, the HDR and the Dolby Vision screen, the automatic mode switch and the style filter. */
-public final class ColorGmpf extends Gmpf implements ColorHal {
+public final class ColorGmpf extends Gmpf implements DolbyScreen.Port, HdrScreen.Port, DolbyMode.Port {
+    /** The window argument of the GmTvManager calls here (stock eWindow 0). */
+    public static final int WINDOW = 0;
+
     /** The Dolby Vision picture mode calls, only where this model's picture mode list has those modes (ModelMenu). */
     private static void dolbyGuard(String what) {
         String m = Unit.model();
@@ -27,7 +30,8 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
         extraGuard(ColorSequences.WB2_ROWS[item], what);
     }
 
-    @Override public int wb2(int item) throws RemoteException {
+    /** GmTvManager 18 / 20 / 22 / 24 / 26 / 28 getColorTemp{Red,Green,Blue}{Gain,Offset}(0), item = ColorSequences.WB2_ROWS index. */
+    public int wb2(int item) throws RemoteException {
         wb2Guard(item, "wb2");
         switch (item) {
             case 0: return wb2Get(GmpfCall.GET_COLOR_TEMP_RED_GAIN);
@@ -39,7 +43,8 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
         }
     }
 
-    @Override public boolean wb2Set(int item, int value) throws RemoteException {
+    /** GmTvManager 17 / 19 / 21 / 23 / 25 / 27 setColorTemp...(0, value), value 0..100. */
+    public boolean wb2Set(int item, int value) throws RemoteException {
         wb2Guard(item, "wb2Set");
         if (!ColorSequences.inRange(value)) throw new IllegalArgumentException("white balance " + value);
         switch (item) {
@@ -53,21 +58,23 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
     }
 
     private int wb2Get(GmpfCall c) throws RemoteException {
-        return call(c, p -> p.writeInt(ColorHal.WINDOW), Parcel::readInt);
+        return call(c, p -> p.writeInt(WINDOW), Parcel::readInt);
     }
 
     private boolean wb2Put(GmpfCall c, int value) throws RemoteException {
-        return call(c, p -> { p.writeInt(ColorHal.WINDOW); p.writeInt(value); }, Parcel::readBoolean);
+        return call(c, p -> { p.writeInt(WINDOW); p.writeInt(value); }, Parcel::readBoolean);
     }
 
-    @Override public int[] wbPoint(int level) throws RemoteException {
+    /** GmTvManager 166 getOneOfMultiPointWB(level): {red, green, blue} of that grey level, null when not filled. */
+    public int[] wbPoint(int level) throws RemoteException {
         extraGuard(FeatureId.PICTURE_WB11, "wbPoint");
         if (!ColorSequences.contains(ColorSequences.WB_LEVELS, level)) throw new IllegalArgumentException("grey level " + level);
         return call(GmpfCall.GET_ONE_OF_MULTI_POINT_WB, p -> p.writeInt(level),
                 r -> GmpfParcels.wbPointRead(words(r, GmpfParcels.WB_POINT_REPLY)));
     }
 
-    @Override public boolean wbPointSet(int level, int red, int green, int blue) throws RemoteException {
+    /** GmTvManager 165 setOneOfMultiPointWB(level, {level, red, green, blue}). */
+    public boolean wbPointSet(int level, int red, int green, int blue) throws RemoteException {
         extraGuard(FeatureId.PICTURE_WB11, "wbPointSet");
         if (!ColorSequences.contains(ColorSequences.WB_LEVELS, level) || !ColorSequences.inRange(red)
                 || !ColorSequences.inRange(green) || !ColorSequences.inRange(blue)) {
@@ -77,14 +84,16 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
         return call(GmpfCall.SET_ONE_OF_MULTI_POINT_WB, p -> write(p, w), Parcel::readBoolean);
     }
 
-    @Override public byte[] hsy(int type) throws RemoteException {
+    /** GmTvManager 118 getHsyColorModel(0, type): the seven colours' values of one type, null when not filled. */
+    public byte[] hsy(int type) throws RemoteException {
         extraGuard(FeatureId.PICTURE_CC, "hsy");
         if (type < 0 || type >= ColorSequences.CC_ROWS.length) throw new IllegalArgumentException("HSY type " + type);
         int[] w = GmpfParcels.hsyGet(type);
         return call(GmpfCall.GET_HSY_COLOR_MODEL, p -> write(p, w), r -> GmpfParcels.hsyRead(words(r, GmpfParcels.HSY_REPLY)));
     }
 
-    @Override public boolean hsySet(int type, byte[] values) throws RemoteException {
+    /** GmTvManager 117 setHsyColorModel(0, type, values), seven values 0..100. */
+    public boolean hsySet(int type, byte[] values) throws RemoteException {
         extraGuard(FeatureId.PICTURE_CC, "hsySet");
         if (type < 0 || type >= ColorSequences.CC_ROWS.length || values == null || values.length != GmpfParcels.HSY_BYTES) {
             throw new IllegalArgumentException("HSY type " + type);
@@ -94,22 +103,25 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
         return call(GmpfCall.SET_HSY_COLOR_MODEL, p -> write(p, w), Parcel::readBoolean);
     }
 
-    @Override public boolean colorReset(int paramClass) throws RemoteException {
+    /** GmTvManager 164 ResetPictureToDefault(0, 0, paramClass): one of ColorSequences.RESET_* only. */
+    public boolean colorReset(int paramClass) throws RemoteException {
         FeatureId row;
         if (paramClass == ColorSequences.RESET_WB2) row = FeatureId.PICTURE_WB2_RESET;
         else if (paramClass == ColorSequences.RESET_WB11) row = FeatureId.PICTURE_WB11_RESET;
         else if (paramClass == ColorSequences.RESET_CC) row = FeatureId.PICTURE_CC_RESET;
         else throw new IllegalArgumentException("colour reset " + paramClass);
         extraGuard(row, "colorReset");
-        return call(GmpfCall.RESET_PICTURE_TO_DEFAULT, p -> { p.writeInt(ColorHal.WINDOW); p.writeInt(0); p.writeInt(paramClass); },
+        return call(GmpfCall.RESET_PICTURE_TO_DEFAULT, p -> { p.writeInt(WINDOW); p.writeInt(0); p.writeInt(paramClass); },
                 Parcel::readBoolean);
     }
 
+    /** GmTvManager 186 GetScreenMetaData: {gain, size} the HDR tone mapping assumes, null when not filled. */
     @Override public int[] screen() throws RemoteException {
         extraGuard(FeatureId.PICTURE_HDR, "screen");
         return call(GmpfCall.GET_SCREEN_META_DATA, null, r -> GmpfParcels.screenRead(words(r, GmpfParcels.SCREEN_REPLY)));
     }
 
+    /** GmTvManager 185 SetScreenMetaData(0, 0, gain, size, 0, 0, 54 zero bytes). */
     @Override public int screenSet(int gain, int size) throws RemoteException {
         extraGuard(FeatureId.PICTURE_HDR, "screenSet");
         if (!DolbyScreen.isGain(gain) || !ColorSequences.SCREEN.isSize(size)) {
@@ -137,11 +149,13 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
         return call(GmpfCall.SET_DOLBY_VISION_TMAX, p -> { p.writeInt(gain); p.writeInt(size); }, Parcel::readBoolean);
     }
 
+    /** GmTvManager 75 getDolbyVisionPicMode(). */
     @Override public int dvMode() throws RemoteException {
         dolbyGuard("dvMode");
         return dolbyVisionPicMode();
     }
 
+    /** GmTvManager 74 setDolbyVisionPicMode(mode). */
     @Override public boolean dvModeSet(int mode) throws RemoteException {
         dolbyGuard("dvModeSet");
         if (!DolbyMode.isMode(mode)) throw new IllegalArgumentException("Dolby Vision picture mode " + mode);
@@ -153,23 +167,27 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
         return call(GmpfCall.GET_DOLBY_VISION_PIC_MODE, null, Parcel::readInt);
     }
 
-    @Override public int autoSwitch() throws RemoteException {
+    /** GmTvManager 163 getExtDecInfo("function&amp;auto_switcher"): 1 while the auto mode switch is on. */
+    public int autoSwitch() throws RemoteException {
         extraGuard(FeatureId.PICTURE_AUTO_SWITCH, "autoSwitch");
         int[] w = GmpfParcels.string(AutoSwitch.KEY);
         return call(GmpfCall.GET_EXT_DEC_INFO, p -> write(p, w), Parcel::readInt);
     }
 
-    @Override public boolean autoSwitchSet(boolean on) throws RemoteException {
+    /** GmTvManager 162 toggleAutoMode(0, on). */
+    public boolean autoSwitchSet(boolean on) throws RemoteException {
         extraGuard(FeatureId.PICTURE_AUTO_SWITCH, "autoSwitchSet");
-        return call(GmpfCall.TOGGLE_AUTO_MODE, p -> { p.writeInt(ColorHal.WINDOW); p.writeBoolean(on); }, Parcel::readBoolean);
+        return call(GmpfCall.TOGGLE_AUTO_MODE, p -> { p.writeInt(WINDOW); p.writeBoolean(on); }, Parcel::readBoolean);
     }
 
-    @Override public String lut() throws RemoteException {
+    /** GmTvManager 155 getCustomized3DLut(): the cube file in use. */
+    public String lut() throws RemoteException {
         extraGuard(FeatureId.PICTURE_STYLE_FILTER, "lut");
         return call(GmpfCall.GET_CUSTOMIZED_3D_LUT, null, Parcel::readString);
     }
 
-    @Override public boolean lutOriginalSet() throws RemoteException {
+    /** GmTvManager 154 setCustomized3DLut(the model's own original cube, org.lumen.aipq.StyleFilter.original), nothing else. */
+    public boolean lutOriginalSet() throws RemoteException {
         extraGuard(FeatureId.PICTURE_STYLE_FILTER, "lutOriginalSet");
         int[] w = GmpfParcels.string(StyleFilter.original(Unit.model()));
         return call(GmpfCall.SET_CUSTOMIZED_3D_LUT, p -> write(p, w), Parcel::readBoolean);

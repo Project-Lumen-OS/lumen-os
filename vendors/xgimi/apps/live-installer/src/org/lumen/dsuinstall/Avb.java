@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.dsuinstall;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * AVB (libavb / avbtool 1.3) pieces the installer needs, read-only except {@link #withFlags}:
@@ -26,23 +31,20 @@ public final class Avb {
 
     public static final class Footer {
         public long originalImageSize, vbmetaOffset, vbmetaSize, imageSize;
-        public String version;
     }
 
     public static final class Hashtree {
         public String partition, algorithm;
-        public long imageSize, treeOffset, treeSize;
-        public int dataBlockSize, hashBlockSize, flags;
+        public long imageSize;
+        public int dataBlockSize, hashBlockSize;
         public byte[] salt, rootDigest;
     }
 
     public static final class VbMeta {
-        public long authSize, auxSize, flags, rollbackIndex;
-        public int algorithm;
+        public long flags;
         public List<Hashtree> hashtrees = new ArrayList<>();
-        public List<String> hashes = new ArrayList<>();
         /** property descriptors (key -> value), e.g. com.android.build.boot.fingerprint in a boot image's footer */
-        public java.util.Map<String, String> props = new java.util.LinkedHashMap<>();
+        public Map<String, String> props = new LinkedHashMap<>();
     }
 
     public static Footer footer(Blk img) throws IOException {
@@ -51,7 +53,6 @@ public final class Avb {
         byte[] t = img.read(size - FOOTER_SIZE, FOOTER_SIZE);
         if (t[0] != 'A' || t[1] != 'V' || t[2] != 'B' || t[3] != 'f') return null;
         Footer f = new Footer();
-        f.version = Bin.u32be(t, 4) + "." + Bin.u32be(t, 8);
         f.originalImageSize = Bin.u64be(t, 12);
         f.vbmetaOffset = Bin.u64be(t, 20);
         f.vbmetaSize = Bin.u64be(t, 28);
@@ -69,14 +70,10 @@ public final class Avb {
     public static VbMeta vbmeta(byte[] b) throws IOException {
         if (!isVbmeta(b)) throw new IOException("no AVB0 vbmeta header");
         VbMeta v = new VbMeta();
-        v.authSize = Bin.u64be(b, 12);
-        v.auxSize = Bin.u64be(b, 20);
-        v.algorithm = (int) Bin.u32be(b, 28);
-        long descOff = Bin.u64be(b, 96), descSize = Bin.u64be(b, 104);
-        v.rollbackIndex = Bin.u64be(b, 112);
-        v.flags = Bin.u32be(b, 120);
-        long auxStart = HEADER_SIZE + v.authSize;
-        if (auxStart + v.auxSize > b.length || descOff + descSize > v.auxSize) throw new IOException("vbmeta blocks out of range");
+        long authSize = Bin.u64be(b, 12), auxSize = Bin.u64be(b, 20), descOff = Bin.u64be(b, 96), descSize = Bin.u64be(b, 104);
+        v.flags = flags(b);
+        long auxStart = HEADER_SIZE + authSize;
+        if (auxStart + auxSize > b.length || descOff + descSize > auxSize) throw new IOException("vbmeta blocks out of range");
         int pos = (int) (auxStart + descOff), end = (int) (auxStart + descOff + descSize);
         while (pos + 16 <= end) {
             long tag = Bin.u64be(b, pos), nbf = Bin.u64be(b, pos + 8);
@@ -85,27 +82,21 @@ public final class Avb {
             if (tag == 0 && nbf >= 16) {          // AvbPropertyDescriptor: key and value, each NUL-terminated
                 long kn = Bin.u64be(b, body), vn = Bin.u64be(b, body + 8);
                 if (kn < 0 || vn < 0 || 16 + kn + 1 + vn + 1 > nbf) throw new IOException("property descriptor out of range");
-                String k = new String(b, body + 16, (int) kn, java.nio.charset.StandardCharsets.UTF_8);
-                v.props.put(k, new String(b, body + 16 + (int) kn + 1, (int) vn, java.nio.charset.StandardCharsets.UTF_8));
+                String k = new String(b, body + 16, (int) kn, StandardCharsets.UTF_8);
+                v.props.put(k, new String(b, body + 16 + (int) kn + 1, (int) vn, StandardCharsets.UTF_8));
             } else if (tag == 1 && nbf >= 164) {  // AvbHashtreeDescriptor
                 Hashtree h = new Hashtree();
                 h.imageSize = Bin.u64be(b, body + 4);
-                h.treeOffset = Bin.u64be(b, body + 12);
-                h.treeSize = Bin.u64be(b, body + 20);
                 h.dataBlockSize = (int) Bin.u32be(b, body + 28);
                 h.hashBlockSize = (int) Bin.u32be(b, body + 32);
                 h.algorithm = Bin.cstr(b, body + 56, 32);
                 int nameLen = (int) Bin.u32be(b, body + 88), saltLen = (int) Bin.u32be(b, body + 92), rootLen = (int) Bin.u32be(b, body + 96);
-                h.flags = (int) Bin.u32be(b, body + 100);
                 int p = body + 164;
                 if (p + nameLen + saltLen + rootLen > body + nbf) throw new IOException("hashtree descriptor out of range");
-                h.partition = new String(b, p, nameLen, java.nio.charset.StandardCharsets.US_ASCII);
+                h.partition = new String(b, p, nameLen, StandardCharsets.US_ASCII);
                 h.salt = Bin.slice(b, p + nameLen, saltLen);
                 h.rootDigest = Bin.slice(b, p + nameLen + saltLen, rootLen);
                 v.hashtrees.add(h);
-            } else if (tag == 2 && nbf >= 116) {  // AvbHashDescriptor
-                int nameLen = (int) Bin.u32be(b, body + 40);
-                v.hashes.add(new String(b, body + 116, Math.min(nameLen, (int) nbf - 116), java.nio.charset.StandardCharsets.US_ASCII));
             }
             pos = body + (int) nbf;
         }
@@ -128,60 +119,43 @@ public final class Avb {
 
     /**
      * Recompute the dm-verity hash tree of the first {@code h.imageSize} bytes of {@code img} exactly like avbtool's
-     * generate_hash_tree and compare its top hash with the descriptor's root digest. Also returns the sha256 of those
-     * bytes in the same pass (out[0]) so the caller gets both from one read of the image.
+     * generate_hash_tree and compare its top hash with the descriptor's root digest.
      */
-    public static boolean verifyHashtree(Blk img, Hashtree h, String[] sha256Out, Progress p) throws IOException {
+    public static boolean verifyHashtree(Blk img, Hashtree h, Progress p) throws IOException {
         if (!"sha256".equals(h.algorithm)) throw new IOException("hashtree algorithm " + h.algorithm + " not supported");
         if (h.dataBlockSize != h.hashBlockSize || h.dataBlockSize <= 0) throw new IOException("odd hashtree block sizes");
-        int bs = h.dataBlockSize;
-        MessageDigest whole = Bin.sha256();
-        MessageDigest d = Bin.sha256();
+        int block = h.dataBlockSize;
         long n = h.imageSize;
-        if (n % bs != 0) throw new IOException("image size not a multiple of the block size");
+        if (n % block != 0) throw new IOException("image size not a multiple of the block size");
         // level 0, straight from the image, 1 MiB reads
-        java.io.ByteArrayOutputStream level = new java.io.ByteArrayOutputStream((int) Math.min(Integer.MAX_VALUE, n / bs * 32 + bs));
+        ByteArrayOutputStream hashes = new ByteArrayOutputStream((int) Math.min(Integer.MAX_VALUE, n / block * 32 + block));
         byte[] buf = new byte[1 << 20];
-        long off = 0;
-        while (off < n) {
+        for (long off = 0; off < n; ) {
             int k = (int) Math.min(buf.length, n - off);
             img.readFully(off, buf, 0, k);
-            whole.update(buf, 0, k);
-            for (int o = 0; o < k; o += bs) {
-                d.reset();
-                d.update(h.salt);
-                d.update(buf, o, bs);
-                level.write(d.digest());
-            }
+            hashBlocks(h, buf, k, hashes);
             off += k;
             if (p != null) p.at(off, n);
         }
-        if (sha256Out != null) sha256Out[0] = Bin.hex(whole.digest());
-        if (n == bs) {   // one block: the top hash is the block's own hash (avbtool: hash_src_size == block_size)
-            byte[] lv = level.toByteArray();
-            return java.util.Arrays.equals(Bin.slice(lv, 0, 32), h.rootDigest);
+        byte[] level = hashes.toByteArray();
+        if (n == block) return Arrays.equals(level, h.rootDigest);   // one block: the top hash is the block's own hash (avbtool: hash_src_size == block_size)
+        while (level.length > 32) {                                  // each level is filled up to whole blocks, and the last one has a single hash
+            level = Arrays.copyOf(level, (level.length + block - 1) / block * block);
+            hashes.reset();
+            hashBlocks(h, level, level.length, hashes);
+            level = hashes.toByteArray();
         }
-        byte[] lv = pad(level.toByteArray(), bs);
-        while (lv.length > bs) {
-            java.io.ByteArrayOutputStream next = new java.io.ByteArrayOutputStream(lv.length / bs * 32 + bs);
-            for (int o = 0; o < lv.length; o += bs) {
-                d.reset();
-                d.update(h.salt);
-                d.update(lv, o, bs);
-                next.write(d.digest());
-            }
-            lv = pad(next.toByteArray(), bs);
-        }
-        d.reset();
-        d.update(h.salt);
-        d.update(lv);
-        return java.util.Arrays.equals(d.digest(), h.rootDigest);
+        return Arrays.equals(level, h.rootDigest);
     }
 
-    static byte[] pad(byte[] b, int bs) {
-        int r = (b.length + bs - 1) / bs * bs;
-        if (r == b.length) return b;
-        return java.util.Arrays.copyOf(b, r);
+    /** the salted hash of each block of the first n bytes */
+    private static void hashBlocks(Hashtree h, byte[] data, int n, ByteArrayOutputStream out) throws IOException {
+        MessageDigest d = Bin.sha256();
+        for (int o = 0; o < n; o += h.dataBlockSize) {
+            d.update(h.salt);
+            d.update(data, o, h.dataBlockSize);
+            out.write(d.digest());
+        }
     }
 
     public interface Progress {

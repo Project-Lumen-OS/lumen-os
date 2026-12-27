@@ -16,8 +16,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.lumen.fwcopy.FwModel;
-import org.lumen.fwcopy.FwSet;
 import org.lumen.system.UnitModel;
 
 /**
@@ -284,13 +282,12 @@ public final class Preflight {
     }
 
     /**
-     * The image's last copy (ro.lumen.ota.last_copy, Finish) is exactly this model's (FwSet.lastList): the vendor's
+     * The image's last copy (ro.lumen.ota.last_copy, Finish) is exactly this model's (CopiedParts): the vendor's
      * read-write xgimiconfig where it has one, else nothing. Anything else would leave it in nobody's
      * copy or in update_engine's list again.
      */
     static Block lastCopy(String list, String model) {
-        String why = FwSet.checkLastList(model, list == null ? "" : list);
-        return why == null ? null : new Block("blk_partitions", "last copy");
+        return Firmware.PARTS.isLastList(model, list == null ? "" : list) ? null : new Block("blk_partitions", "last copy");
     }
 
     static Block partitions(String vendor, String product, String own) {
@@ -300,8 +297,8 @@ public final class Preflight {
     /**
      * The static partitions update_engine copies to the other slot: it reads the vendor list first, then the
      * product one. The vendor list must be empty, the product one must be this build's own (a stock product
-     * partition lists vbmeta and the logical partitions), and it must be exactly this model's update list of
-     * vendors/xgimi/modules/lumen-fwcopy (the boot chain with it, never vbmeta): the set the installer copied,
+     * partition lists vbmeta and the logical partitions), and it must be exactly this model's update list
+     * (CopiedParts: the boot chain with it, never vbmeta): the set the installer copied,
      * without what the installer has made the same in both slots, as the mboot of the HB.
      * The block names the first entry that is not in the set, or the set's entry that is missing.
      */
@@ -316,10 +313,9 @@ public final class Preflight {
             if (!n.matches("[a-z0-9_]+")) return new Block("blk_partitions", "bad entry");
             names.add(n.endsWith("_a") || n.endsWith("_b") ? n.substring(0, n.length() - 2) : n);
         }
-        if (FwSet.checkUpdateList(model, list) == null) return null;
-        FwModel m = FwModel.of(model);
-        if (m == null) return new Block("blk_partitions", "model " + (model.isEmpty() ? "?" : model));
-        List<String> want = FwSet.updateNames(m);
+        if (Firmware.PARTS.isList(model, list)) return null;
+        List<String> want = Firmware.PARTS.names(model);
+        if (want == null) return new Block("blk_partitions", "model " + (model.isEmpty() ? "?" : model));
         for (String n : names) if (!want.contains(n)) return new Block("blk_partitions", n);
         for (String n : want) if (!names.contains(n)) return new Block("blk_partitions", "no " + n);
         return new Block("blk_partitions", "order");

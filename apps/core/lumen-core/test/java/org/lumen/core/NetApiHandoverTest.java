@@ -9,7 +9,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 
 /**
  * The network API's switch and paired clients move once from the projector app's old preferences into the network API

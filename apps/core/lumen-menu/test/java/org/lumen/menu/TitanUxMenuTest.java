@@ -31,11 +31,12 @@ final class TitanUxMenuTest {
                 .that(MenuLook.scale("compact") == MenuLook.COMPACT_SCALE && MenuLook.COMPACT_SCALE < 1f && MenuLook.COMPACT_SCALE >= 0.8f).isTrue();
         assertWithMessage("size: the scale of the theme").that(MenuLook.COMPACT_SCALE).isEqualTo(Theme.Focus.COMPACT);
         assertWithMessage("valid: only the options of each setting")
-                .that(MenuLook.valid(FeatureId.SETTINGS_MENU_SIDE, "right") && !MenuLook.valid(FeatureId.SETTINGS_MENU_SIDE, "compact")
-                        && MenuLook.valid(FeatureId.SETTINGS_MENU_DENSITY, "compact") && !MenuLook.valid(FeatureId.SETTINGS_MENU_DENSITY, "left")
-                        && !MenuLook.valid(FeatureId.LAMP, "left")).isTrue();
+                .that(FeatureId.SETTINGS_MENU_SIDE.choices.has("right") && !FeatureId.SETTINGS_MENU_SIDE.choices.has("compact")
+                        && FeatureId.SETTINGS_MENU_DENSITY.choices.has("compact") && !FeatureId.SETTINGS_MENU_DENSITY.choices.has("left")
+                        && !FeatureId.LAMP.choices.has("left")).isTrue();
+        MenuProfile p = Model.of("g0111").menu;
         assertWithMessage("the default comes first in each option list")
-                .that(MenuLook.SIDES.get(0).equals(MenuLook.LEFT) && MenuLook.DENSITIES.get(0).equals(MenuLook.NORMAL)).isTrue();
+                .that(p.options(FeatureId.SETTINGS_MENU_SIDE).get(0).equals(MenuLook.LEFT) && p.options(FeatureId.SETTINGS_MENU_DENSITY).get(0).equals(MenuLook.NORMAL)).isTrue();
         assertWithMessage("both are module settings (no device call)")
                 .that(FeatureId.SETTINGS_MENU_SIDE.is(Trait.OWN) && FeatureId.SETTINGS_MENU_DENSITY.is(Trait.OWN)).isTrue();
     }

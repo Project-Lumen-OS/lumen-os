@@ -3,9 +3,8 @@ package org.lumen.kt.privacy
 
 import java.io.File
 import org.lumen.kt.Io
-import org.lumen.kt.Kt
 import org.lumen.kt.Tree
-import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 
 /**
  * kt sensor-perms: no Lumen app may open a camera or a microphone, or capture what other apps play or hear, unless the
@@ -58,12 +57,6 @@ object SensorPermissions {
     /** Java and Kotlin comments (a block or the rest of a line). */
     private val CODE_COMMENT = Regex("/\\*.*?\\*/|//[^\\n]*", RegexOption.DOT_MATCHES_ALL)
 
-    /** One call in the code that listens: the file and the kind of [LISTEN]. */
-    data class Use(val path: String, val kind: String)
-
-    /** One row of [USES]: the file, the kind, when it listens, the maintainer's state. */
-    data class UseRow(val path: String, val kind: String, val trigger: String, val owner: String, val line: Int)
-
     /** Tables of permissions besides the XML lists: the Core recipes' requests a Store Core update may repeat. */
     val TABLES = listOf("apps/store/core_permissions.tsv")
 
@@ -73,188 +66,93 @@ object SensorPermissions {
     private val COMMENT = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
     private val ELEMENT = Regex("<(uses-permission|uses-permission-sdk-23|permission)\\b[^>]*?\\bname\\s*=\\s*\"([^\"]+)\"")
 
-    /** One place that asks for a sensor permission. */
-    data class Hit(val path: String, val permission: String)
+    /** A file of the apps and [what] it has: the permission that it asks for, or the kind of [LISTEN] that it calls. */
+    data class Hit(val path: String, val what: String)
 
-    /** One row of the table: the place, the app it belongs to, why it needs it, the maintainer's state. */
-    data class Row(val path: String, val permission: String, val app: String, val why: String, val owner: String, val line: Int) {
-        /**
-         * The row's place: its path, where `*` stands for any part of one file or folder name (a file whose name holds a
-         * model word is written with `*` there, so the table names no model).
-         */
-        fun names(h: Hit): Boolean = h.permission == permission && glob(path).matches(h.path)
+    /**
+     * A row of a table: a place, and behind it [words] with what somebody has to know about it, the maintainer's state last. In [path] a `*` stands for any part of one file or folder name (a file whose
+     * name holds a model word is written with `*` there, so the table names no model).
+     */
+    class Row(val path: String, val what: String, val words: List<String>, val line: Int) {
+        private val places = glob(path)
+        fun names(hit: Hit): Boolean = hit.what == what && places.matches(hit.path)
     }
 
     /** A path with `*` (any characters but '/') as a regex of the whole path. */
     fun glob(path: String): Regex = Regex(path.split('*').joinToString("[^/]*") { Regex.escape(it) })
 
+    /** The two tables. A place without a row is refused, and so is a row without a place. A row has so many [words] behind its place, of which it [needs] every one. */
+    private enum class Ledger(val table: String, val words: Int, val known: Set<String>, val unknown: String, val needs: String, val gone: (String) -> String, val new: (String) -> String) {
+        MANIFESTS(TABLE, 3, SENSOR, "is no sensor permission of the guard", "the app, why and the maintainer's state", { "asks for $it" },
+            { "asks for $it: no Lumen app may use a camera or a microphone; a need the owner must see goes into $TABLE with the app and why" }),
+        CODE(USES, 2, LISTEN.keys, "is no kind of the guard (${LISTEN.keys.joinToString()})", "when it listens and the maintainer's state", { "has a $it call" },
+            { "listens ($it): the microphone is only for voice and only on a button press; a use the owner must see goes into $USES with when it listens" });
+
+        /** None when the table is missing. */
+        fun rows(root: File): List<Row> = File(root, table).takeIf { it.isFile }?.readLines().orEmpty().withIndex().filter { (_, line) -> line.isNotBlank() && !line.startsWith("#") }.map { (index, line) ->
+            val cells = line.split('\t') + List(2 + words) { "" }
+            Row(cells[0], cells[1], cells.subList(2, 2 + words), index + 1)
+        }
+
+        fun faults(rows: List<Row>, hits: List<Hit>): List<String> {
+            val twice = rows.groupBy { it.path to it.what }.values.flatMap { it.drop(1) }.map { "$table:${it.line}: ${it.path} ${it.what} twice" }
+            return rows.flatMap { row ->
+                listOfNotNull("${row.what} $unknown".takeIf { row.what !in known }, "${row.path} ${row.what}: the row needs $needs".takeIf { row.words.any(String::isBlank) },
+                    "${row.path} no longer ${gone(row.what)}: drop the row".takeIf { hits.none(row::names) }).map { "$table:${row.line}: $it" }
+            } + twice + hits.filter { hit -> rows.none { it.names(hit) } }.map { "${it.path} ${new(it.what)}" }
+        }
+    }
+
     fun main(args: List<String>, io: Io): Int {
-        var root = Kt.defaultRoot()
-        val rest = ArrayList<String>()
-        var i = 0
-        while (i < args.size) {
-            if (args[i] == "--root") {
-                root = File(args.getOrNull(i + 1) ?: throw UsageError(USAGE, "--root needs a folder"))
-                i += 2
-            } else {
-                rest.add(args[i++])
-            }
-        }
-        if (rest.size != 1) throw UsageError(USAGE, "one of check, list")
+        val words = Words(USAGE, args)
+        val (root, command) = words.root to words.command("check", "list")
         val tracked = Tree.tracked(root)
-        return when (rest[0]) {
-            "check" -> {
-                val problems = check(root, tracked)
-                problems.forEach { io.out.println("FAIL $it") }
-                io.out.println("sensor-perms: ${hits(root, tracked).size} places, ${problems.size} failed ($TABLE)")
-                io.out.println("sensor-perms: ${uses(root, tracked).size} listening calls in code ($USES)")
-                if (problems.isEmpty()) 0 else 1
+        val found = mapOf(Ledger.MANIFESTS to hits(root, tracked), Ledger.CODE to uses(root, tracked))
+        if (command == "list") {
+            for ((ledger, hits) in found) ledger.rows(root).let { rows ->
+                for (hit in hits) rows.firstOrNull { it.names(hit) }.let { row -> io.out.println("${hit.path}\t${hit.what}\t${row?.words?.first() ?: "-"}\t${row?.words?.last() ?: "NO ROW"}") }
             }
-            "list" -> {
-                val rows = rows(root)
-                for (h in hits(root, tracked)) {
-                    val r = rows.firstOrNull { it.names(h) }
-                    io.out.println("${h.path}\t${h.permission}\t${r?.app ?: "-"}\t${r?.owner ?: "NO ROW"}")
-                }
-                val urs = useRows(root)
-                for (u in uses(root, tracked)) {
-                    val r = urs.firstOrNull { it.path == u.path && it.kind == u.kind }
-                    io.out.println("${u.path}\t${u.kind}\t${r?.trigger ?: "-"}\t${r?.owner ?: "NO ROW"}")
-                }
-                0
-            }
-            else -> throw UsageError(USAGE, "unknown ${rest[0]}")
+            return 0
+        }
+        val problems = check(root, tracked)
+        problems.forEach { io.out.println("FAIL $it") }
+        io.out.println("sensor-perms: ${found.getValue(Ledger.MANIFESTS).size} places, ${problems.size} failed ($TABLE)")
+        io.out.println("sensor-perms: ${found.getValue(Ledger.CODE).size} listening calls in code ($USES)")
+        return if (problems.isEmpty()) 0 else 1
+    }
+
+    /** The guard's problems, empty when green. */
+    fun check(root: File, tracked: Collection<String>): List<String> = Ledger.MANIFESTS.faults(Ledger.MANIFESTS.rows(root), hits(root, tracked)) + Ledger.CODE.faults(Ledger.CODE.rows(root), uses(root, tracked))
+
+    /** What [read] finds in the tracked files of the apps, by their path and text, sorted. */
+    private fun ask(root: File, tracked: Collection<String>, read: (path: String, text: () -> String) -> Set<String>): List<Hit> =
+        tracked.filter { path -> ROOTS.any(path::startsWith) && !NOT_APP.containsMatchIn(path) && File(root, path).isFile }.sorted().flatMap { path -> read(path) { File(root, path).readText() }.sorted().map { Hit(path, it) } }
+
+    /** Every place of the apps that names a sensor permission. */
+    fun hits(root: File, tracked: Collection<String>): List<Hit> = ask(root, tracked) { path, text ->
+        when {
+            path.endsWith(".xml") -> xmlHits(text())
+            path.endsWith(".manifest.diff") -> xmlHits(added(text()))
+            path in TABLES -> tableHits(text())
+            else -> emptySet()
         }
     }
 
-    /** Every tracked place of the apps that names a sensor permission, sorted. */
-    fun hits(root: File, tracked: Collection<String>): List<Hit> {
-        val out = sortedSetOf(compareBy<Hit>({ it.path }, { it.permission }))
-        for (p in tracked) {
-            if (ROOTS.none { p.startsWith(it) } || NOT_APP.containsMatchIn(p)) continue
-            val f = File(root, p)
-            if (!f.isFile) continue
-            when {
-                p.endsWith(".xml") -> xmlHits(f.readText(Charsets.UTF_8)).forEach { out.add(Hit(p, it)) }
-                p.endsWith(".manifest.diff") -> xmlHits(added(f.readText(Charsets.UTF_8))).forEach { out.add(Hit(p, it)) }
-                p in TABLES -> tableHits(f.readText(Charsets.UTF_8)).forEach { out.add(Hit(p, it)) }
-            }
-        }
-        return out.toList()
-    }
-
-    /** Every call of the apps' code that listens (one per file and kind), sorted. */
-    fun uses(root: File, tracked: Collection<String>): List<Use> {
-        val out = sortedSetOf(compareBy<Use>({ it.path }, { it.kind }))
-        for (p in tracked) {
-            if (ROOTS.none { p.startsWith(it) } || NOT_APP.containsMatchIn(p)) continue
-            if (!p.endsWith(".java") && !p.endsWith(".kt")) continue
-            val f = File(root, p)
-            if (!f.isFile) continue
-            codeKinds(f.readText(Charsets.UTF_8)).forEach { out.add(Use(p, it)) }
-        }
-        return out.toList()
-    }
+    /** Every call of the apps' code that listens, one for each file and kind. */
+    fun uses(root: File, tracked: Collection<String>): List<Hit> = ask(root, tracked) { path, text -> if (path.endsWith(".java") || path.endsWith(".kt")) codeKinds(text()) else emptySet() }
 
     /** The kinds of [LISTEN] a source file calls (comments left out; speech only next to SpeechRecognizer). */
     fun codeKinds(text: String): Set<String> {
         val code = CODE_COMMENT.replace(text, "")
-        return LISTEN.filter { (kind, rx) -> rx.containsMatchIn(code) && (kind != "speech" || "SpeechRecognizer" in code) }
-            .keys.toSortedSet()
-    }
-
-    /** The rows of [USES] (none when it is missing). */
-    fun useRows(root: File): List<UseRow> {
-        val f = File(root, USES)
-        if (!f.isFile) return emptyList()
-        val out = ArrayList<UseRow>()
-        f.readLines(Charsets.UTF_8).forEachIndexed { n, line ->
-            if (line.isBlank() || line.startsWith("#")) return@forEachIndexed
-            val c = line.split('\t')
-            out.add(UseRow(c.getOrElse(0) { "" }, c.getOrElse(1) { "" }, c.getOrElse(2) { "" }, c.getOrElse(3) { "" }, n + 1))
-        }
-        return out
-    }
-
-    /** The problems of the code side: every listening call has its row, every row still names one. */
-    fun checkUses(root: File, tracked: Collection<String>): List<String> {
-        val uses = uses(root, tracked)
-        val rows = useRows(root)
-        val out = ArrayList<String>()
-        for (r in rows) {
-            if (r.kind !in LISTEN) out.add("$USES:${r.line}: ${r.kind} is no kind of the guard (${LISTEN.keys.joinToString()})")
-            if (r.trigger.isBlank() || r.owner.isBlank()) {
-                out.add("$USES:${r.line}: ${r.path} ${r.kind}: the row needs when it listens and the maintainer's state")
-            }
-            if (uses.none { it.path == r.path && it.kind == r.kind }) {
-                out.add("$USES:${r.line}: ${r.path} no longer has a ${r.kind} call: drop the row")
-            }
-        }
-        val seen = HashSet<Pair<String, String>>()
-        for (r in rows) if (!seen.add(r.path to r.kind)) out.add("$USES:${r.line}: ${r.path} ${r.kind} twice")
-        for (u in uses) {
-            if (rows.none { it.path == u.path && it.kind == u.kind }) {
-                out.add("${u.path} listens (${u.kind}): the microphone is only for voice and only on a button press; a " +
-                    "use the owner must see goes into $USES with when it listens")
-            }
-        }
-        return out
+        return LISTEN.filter { (kind, call) -> call.containsMatchIn(code) && (kind != "speech" || "SpeechRecognizer" in code) }.keys
     }
 
     /** The lines a recipe's manifest diff adds to the shared manifest (its "+" lines, the file header left out). */
-    fun added(diff: String): String = diff.lineSequence()
-        .filter { it.startsWith("+") && !it.startsWith("+++") }
-        .joinToString("\n") { it.substring(1) }
+    private fun added(diff: String): String = diff.lines().filter { it.startsWith("+") && !it.startsWith("+++") }.joinToString("\n") { it.drop(1) }
 
     /** The sensor permissions an XML file asks for or lists (uses-permission, permission rows), comments left out. */
-    fun xmlHits(text: String): Set<String> =
-        ELEMENT.findAll(COMMENT.replace(text, "")).map { it.groupValues[2].trim() }.filter { it in SENSOR }.toSortedSet()
+    fun xmlHits(text: String): Set<String> = ELEMENT.findAll(COMMENT.replace(text, "")).map { it.groupValues[2].trim() }.filter { it in SENSOR }.toSortedSet()
 
     /** The sensor permissions a table names in any column of a row (comment lines left out). */
-    fun tableHits(text: String): Set<String> = text.lineSequence()
-        .filter { !it.startsWith("#") }
-        .flatMap { it.split('\t').asSequence() }
-        .map { it.trim() }
-        .filter { it in SENSOR }
-        .toSortedSet()
-
-    /** The rows of the table (none when it is missing). */
-    fun rows(root: File): List<Row> {
-        val f = File(root, TABLE)
-        if (!f.isFile) return emptyList()
-        val out = ArrayList<Row>()
-        f.readLines(Charsets.UTF_8).forEachIndexed { n, line ->
-            if (line.isBlank() || line.startsWith("#")) return@forEachIndexed
-            val c = line.split('\t')
-            out.add(Row(c.getOrElse(0) { "" }, c.getOrElse(1) { "" }, c.getOrElse(2) { "" }, c.getOrElse(3) { "" },
-                c.getOrElse(4) { "" }, n + 1))
-        }
-        return out
-    }
-
-    /** The guard's problems, empty when green. */
-    fun check(root: File, tracked: Collection<String>): List<String> {
-        val hits = hits(root, tracked)
-        val rows = rows(root)
-        val out = ArrayList<String>()
-        for (r in rows) {
-            if (r.permission !in SENSOR) out.add("$TABLE:${r.line}: ${r.permission} is no sensor permission of the guard")
-            if (r.app.isBlank() || r.why.isBlank() || r.owner.isBlank()) {
-                out.add("$TABLE:${r.line}: ${r.path} ${r.permission}: the row needs the app, why and the maintainer's state")
-            }
-            if (hits.none { r.names(it) }) {
-                out.add("$TABLE:${r.line}: ${r.path} no longer asks for ${r.permission}: drop the row")
-            }
-        }
-        val seen = HashSet<Pair<String, String>>()
-        for (r in rows) if (!seen.add(r.path to r.permission)) out.add("$TABLE:${r.line}: ${r.path} ${r.permission} twice")
-        for (h in hits) {
-            if (rows.none { it.names(h) }) {
-                out.add("${h.path} asks for ${h.permission}: no Lumen app may use a camera or a microphone; a need the " +
-                    "owner must see goes into $TABLE with the app and why")
-            }
-        }
-        out += checkUses(root, tracked)
-        return out
-    }
+    fun tableHits(text: String): Set<String> = text.lines().filter { !it.startsWith("#") }.flatMap { it.split('\t') }.map { it.trim() }.filter { it in SENSOR }.toSortedSet()
 }

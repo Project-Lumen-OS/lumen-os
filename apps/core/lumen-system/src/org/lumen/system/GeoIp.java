@@ -6,10 +6,10 @@ import android.util.Log;
 
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Keyless IP geolocation with one provider chain, shared by Lumen Home (weather) and Lumen Setup
@@ -28,15 +28,45 @@ public final class GeoIp {
 
     private static final String TAG = "LumenGeoIp";
 
-    public static final String SRC_IPWHO = "ipwho";
-    public static final String SRC_IPAPI = "ipapi";
-    public static final String SRC_IPAPICOM = "ip-api";
-
-    private static final String[] ORDER = {SRC_IPWHO, SRC_IPAPI, SRC_IPAPICOM};
     private static final long BACKOFF_MS = 6L * 3600_000L;
     private static final int MAX_BYTES = 64 * 1024;
-    /** By SystemClock.elapsedRealtime: the first network sets the clock of the wall. */
-    private static final long[] sBackoffUntil = new long[ORDER.length];
+
+    /** One service: its name in the results, its address and what it answers (null: it does not know). */
+    private enum Provider {
+        IPWHO("ipwho", "https://ipwho.is/?fields=success,city,region,country_code,latitude,longitude,timezone") {
+            @Override Result read(JSONObject o) {
+                if (!o.optBoolean("success", false)) return null;
+                String zone = o.opt("timezone") instanceof JSONObject tz ? tz.optString("id") : o.optString("timezone");
+                return new Result(source, o.optString("city"), o.optString("region"), o.optString("country_code"),
+                        zone, o.optDouble("latitude", 0), o.optDouble("longitude", 0), System.currentTimeMillis());
+            }
+        },
+        IPAPI("ipapi", "https://ipapi.co/json/") {
+            @Override Result read(JSONObject o) {
+                if (o.optBoolean("error", false)) return null;
+                return new Result(source, o.optString("city"), o.optString("region"), o.optString("country_code"),
+                        o.optString("timezone"), o.optDouble("latitude", 0), o.optDouble("longitude", 0), System.currentTimeMillis());
+            }
+        },
+        IP_API("ip-api", "http://ip-api.com/json/?fields=status,city,regionName,countryCode,lat,lon,timezone") {
+            @Override Result read(JSONObject o) {
+                if (!"success".equals(o.optString("status"))) return null;
+                return new Result(source, o.optString("city"), o.optString("regionName"), o.optString("countryCode"),
+                        o.optString("timezone"), o.optDouble("lat", 0), o.optDouble("lon", 0), System.currentTimeMillis());
+            }
+        };
+
+        final String source, url;
+        /** By SystemClock.elapsedRealtime: the first network sets the clock of the wall. */
+        volatile long backoffUntil;
+
+        Provider(String source, String url) {
+            this.source = source;
+            this.url = url;
+        }
+
+        abstract Result read(JSONObject o);
+    }
 
     /** One lookup result. Strings are never null (empty when unknown). */
     public static final class Result {
@@ -92,57 +122,29 @@ public final class GeoIp {
     /** Tries the providers in order; null if every one failed. */
     public static Result lookup(int timeoutMs, String userAgent) {
         long now = SystemClock.elapsedRealtime();                       // the wait goes on while the projector sleeps
-        for (int i = 0; i < ORDER.length; i++) {
-            synchronized (sBackoffUntil) {
-                if (sBackoffUntil[i] > now) continue;
-            }
+        for (Provider p : Provider.values()) {
+            if (p.backoffUntil > now) continue;
             try {
-                Result r = query(ORDER[i], timeoutMs, userAgent, i);
+                JSONObject o = get(p.url, timeoutMs, userAgent, p);
+                Result r = o == null ? null : p.read(o);
                 if (r != null && (r.hasLocation() || !r.timezone.isEmpty())) {
                     Log.i(TAG, "geo ok " + r);
                     return r;
                 }
             } catch (Throwable t) {
-                Log.w(TAG, "geo " + ORDER[i] + " failed: " + t);
+                Log.w(TAG, "geo " + p.source + " failed: " + t);
             }
         }
         return null;
     }
 
-    private static Result query(String src, int timeoutMs, String ua, int idx) throws Exception {
-        long now = System.currentTimeMillis();
-        switch (src) {
-            case SRC_IPWHO: {
-                JSONObject o = get("https://ipwho.is/?fields=success,city,region,country_code,latitude,longitude,timezone",
-                        timeoutMs, ua, idx);
-                if (o == null || !o.optBoolean("success", false)) return null;
-                Object tz = o.opt("timezone");
-                String tzId = tz instanceof JSONObject ? ((JSONObject) tz).optString("id") : o.optString("timezone");
-                return new Result(src, o.optString("city"), o.optString("region"), o.optString("country_code"),
-                        tzId, o.optDouble("latitude", 0), o.optDouble("longitude", 0), now);
-            }
-            case SRC_IPAPI: {
-                JSONObject o = get("https://ipapi.co/json/", timeoutMs, ua, idx);
-                if (o == null || o.optBoolean("error", false)) return null;
-                return new Result(src, o.optString("city"), o.optString("region"), o.optString("country_code"),
-                        o.optString("timezone"), o.optDouble("latitude", 0), o.optDouble("longitude", 0), now);
-            }
-            default: {
-                JSONObject o = get("http://ip-api.com/json/?fields=status,city,regionName,countryCode,lat,lon,timezone",
-                        timeoutMs, ua, idx);
-                if (o == null || !"success".equals(o.optString("status"))) return null;
-                return new Result(src, o.optString("city"), o.optString("regionName"), o.optString("countryCode"),
-                        o.optString("timezone"), o.optDouble("lat", 0), o.optDouble("lon", 0), now);
-            }
-        }
-    }
-
     /** GET a small JSON document. Also used by the apps for other keyless JSON APIs. */
     public static JSONObject getJson(String url, int timeoutMs, String userAgent) throws Exception {
-        return get(url, timeoutMs, userAgent, -1);
+        return get(url, timeoutMs, userAgent, null);
     }
 
-    private static JSONObject get(String url, int timeoutMs, String ua, int idx) throws Exception {
+    /** {@code asked}: the provider that waits when it refuses, null for another service. */
+    private static JSONObject get(String url, int timeoutMs, String ua, Provider asked) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         try {
             c.setConnectTimeout(timeoutMs);
@@ -153,11 +155,7 @@ public final class GeoIp {
             if (ua != null) c.setRequestProperty("User-Agent", ua);
             int code = c.getResponseCode();
             if (code == 429 || code == 403) {
-                if (idx >= 0) {
-                    synchronized (sBackoffUntil) {
-                        sBackoffUntil[idx] = SystemClock.elapsedRealtime() + BACKOFF_MS;
-                    }
-                }
+                if (asked != null) asked.backoffUntil = SystemClock.elapsedRealtime() + BACKOFF_MS;
                 Log.w(TAG, "http " + code + " " + host(url) + ", backing off");
                 return null;
             }
@@ -166,14 +164,9 @@ public final class GeoIp {
                 return null;
             }
             try (InputStream in = c.getInputStream()) {
-                ByteArrayOutputStream bo = new ByteArrayOutputStream(4096);
-                byte[] buf = new byte[4096];
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    bo.write(buf, 0, n);
-                    if (bo.size() > MAX_BYTES) throw new IllegalStateException("response too large");
-                }
-                return new JSONObject(bo.toString("UTF-8"));
+                byte[] body = in.readNBytes(MAX_BYTES + 1);
+                if (body.length > MAX_BYTES) throw new IllegalStateException("response too large");
+                return new JSONObject(new String(body, StandardCharsets.UTF_8));
             }
         } finally {
             c.disconnect();

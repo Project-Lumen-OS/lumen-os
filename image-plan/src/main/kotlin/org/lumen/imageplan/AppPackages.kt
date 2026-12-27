@@ -61,46 +61,43 @@ internal class AppRows(val rows: List<AppRow>) {
     }
 }
 
-/** Who hears of a package that is not the one of its table: its [place] in the bundle, and the [key] if it is about a single one. A build stops at the first. */
-internal fun interface PackageRefused {
-    fun refused(place: String, key: String?, failure: RuntimeException)
+/** One finished package, unsigned: the [app], the key of its package and the SHA-256 and size that its [file] had when it was read. Whoever takes its bytes compares them. */
+internal data class ReviewApk(val app: String, val recipe: String, val file: Path, val pin: String, val size: Long)
 
-    fun ask(place: String, key: String? = null, check: () -> Unit) = try { check() } catch (failure: RuntimeException) { refused(place, key, failure) }
-
-    companion object { val stop = PackageRefused { _, _, failure -> throw failure } }
+/** The finished packages of one model: one for each app of its [layout], in the same order. */
+internal class ModelPackages(val layout: AppLayout, val apks: List<ReviewApk>) {
+    init { require(apks.map { it.app } == layout.required) { "incomplete or unordered app inputs" } }
 }
 
-/** One finished package, unsigned: the [app], the key of its package and the SHA-256 that the build has written down for it. */
-internal data class ReviewApk(val app: String, val recipe: String, val file: Path, val pin: String) {
-    fun check() {
-        require(Files.exists(file, NOFOLLOW_LINKS)) { "$recipe.apk is missing, and ${AppBundle.INDEX} has it. ./gradlew apps makes both" }
-        require(Files.size(regular(file)) in 1..67108864 && digest(Files.readAllBytes(file)) == pin) { "$recipe is not the package of ${AppBundle.INDEX}. ./gradlew apps makes both" }
+/** What `apps` leaves in a directory: `<key>.apk` for every package, and [INDEX] beside them. */
+internal object AppBundle {
+    const val INDEX = "apps.tsv"
+
+    fun index(directory: Path): AppRows {
+        require(Files.isDirectory(directory, NOFOLLOW_LINKS) && directory.toRealPath() == directory) { "no directory with packages: $directory" }
+        return AppRows.parse(INDEX, Files.readString(regular(directory.resolve(INDEX))))
     }
-
-    /** No package has native libraries: the task that makes one refuses them, so there is no question about the processor. */
-    fun bind(layout: AppLayout) = Content(app, layout.identity, Files.size(regular(file)), pin, null) { Files.newInputStream(regular(file), NOFOLLOW_LINKS) }
 }
 
-/** What `apps` leaves: `<key>.apk` for every package, and [INDEX] beside them. Nothing else may lie there, so nothing gets into an image that no line names. */
-internal class AppBundle(directory: Path, refused: PackageRefused = PackageRefused.stop) {
-    val rows: AppRows = index(directory)
-    val packages: Map<String, ReviewApk> = rows.rows.associate { it.key to ReviewApk(it.app, it.key, directory.resolve("${it.key}.apk"), requireNotNull(it.sha256) { "$INDEX: ${it.key} is not finished" }) }
+/** The layout of one model and the key of the package of each app, in the order of [AppLayout.required]. */
+internal class AppSelection(val layout: AppLayout, val producers: List<String>)
+
+/**
+ * Which package every app of every model gets. The planner says which apps a model has and where they go, and [packages] which package each of them is. This is
+ * the only place that joins the two, and no package is read. [refused] hears what is wrong with one model, and the others go on.
+ */
+internal class AppAssignment(planner: Planner, private val packages: AppRows, refused: (Profile, RuntimeException) -> Unit) {
+    val models = linkedMapOf<String, AppSelection>()
+    /** Models of the packages that the registry does not have or holds. Then the packages were made from other sources than these. */
+    val strangers: Set<String> = packages.models - planner.registry.planned().map { it.id }.toSet()
 
     init {
-        refused.ask(INDEX) {
-            val foreign = Files.list(directory).use { all -> all.map { it.fileName.toString() }.toList() } - packages.values.map { it.file.fileName.toString() }.toSet() - INDEX
-            require(foreign.isEmpty()) { "beside the packages of $INDEX lies the foreign ${foreign.sorted().joinToString(", ")}" }
-        }
-        for (apk in packages.values) refused.ask("${apk.file.fileName}", apk.recipe) { apk.check() }
+        for (model in planner.registry.planned()) try {
+            val layout = AppLayout.resolve(planner, model.id)
+            models[model.id] = AppSelection(layout, layout.required.map { packages.of(model.id, it).key })
+        } catch (failure: RuntimeException) { refused(model, failure) }
     }
 
-    companion object {
-        const val INDEX = "apps.tsv"
-
-        /** Only the table, without a look at the packages. */
-        fun index(directory: Path): AppRows {
-            require(Files.isDirectory(directory, NOFOLLOW_LINKS) && directory.toRealPath() == directory) { "no directory with packages: $directory" }
-            return AppRows.parse(INDEX, Files.readString(regular(directory.resolve(INDEX))))
-        }
-    }
+    /** What the package [key] says about itself. */
+    fun identity(key: String): PackageIdentity = packages.row(key).identity
 }

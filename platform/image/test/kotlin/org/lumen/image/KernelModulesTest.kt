@@ -289,6 +289,17 @@ class KernelModulesTest {
 
     // ---- the kernel went down
 
+    /** A kernel that goes down loses what was only in its memory. Without the line on the disk every start would load the module again. */
+    @Test fun theDiskKnowsOfALoadBeforeTheKernelDoes() {
+        var disk = emptyList<String>()
+        unit.program("sync") { disk = journal; done }
+        val kept = mutableListOf<String>()
+        val first = core(Module("lumen_one", meanwhile = { kept += disk.last() }))
+        val second = core(Module("lumen_two", meanwhile = { kept += disk.last() }))
+        assertThat(ask("load", LOAD, first, second)).isEqualTo("ok")
+        assertThat(kept).containsExactly("pending ${id(1)} lumen_one ${first.sha}", "pending ${id(1)} lumen_two ${second.sha}").inOrder()
+    }
+
     @Test fun aModuleThatTookTheKernelDownWhileItLoadedIsNotLoadedByItselfAgain() {
         unit.write("/data/lumen/kmod/journal", "boot ${id(1)}\npending ${id(1)} lumen_hdr ${client.sha}\n")
         boot(2)

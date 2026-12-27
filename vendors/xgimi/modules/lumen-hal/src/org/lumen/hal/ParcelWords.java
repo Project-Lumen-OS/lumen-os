@@ -47,9 +47,6 @@ public final class ParcelWords {
         return b;
     }
 
-    /** How many words a byte array of {@code n} bytes fills, its length word included. */
-    public static int byteArrayWords(int n) { return 1 + (n + 3) / 4; }
-
     /** The parts one after another (the argument words of one call). */
     public static int[] concat(int[]... parts) {
         int n = 0;

@@ -17,6 +17,7 @@ import java.util.List;
 
 import org.junit.Test;
 import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.PrefsDisk;
 
 /** The vendor's wake flag over the life of the projector app: its start, its retry, the switches, a power off and the start after it. */
 public final class CecVendorWakeTest extends CecSession {
@@ -118,6 +119,37 @@ public final class CecVendorWakeTest extends CecSession {
             start(w);
             assertWithMessage(w + ": given back once").that(cec.taken()).isEmpty();
         }
+    }
+
+    /** The disk does not take the marks of a power off: what nobody could give back is not taken away. */
+    @Test public void aPowerOffWhoseMarksAreNotKeptTakesNothingAway() throws Exception {
+        for (CecVendorWake.Writer w : CecVendorWake.Writer.values()) {
+            vendor.flag = true;
+            start(w);
+            PrefsDisk disk = new PrefsDisk(app).refuses();
+            powerOff();
+            disk.accepts();
+            assertWithMessage(w + ": the switch of Android").that(cec.on(WAKE)).isTrue();
+            if (w == PAGE) assertWithMessage("the page alone knows the flag").that(vendor.flag).isTrue();
+            PrefsDisk.powerCut();
+            start(w);
+            assertWithMessage(w + ": the next start").that(cec.on(WAKE)).isTrue();
+            assertWithMessage(w + ": the next start").that(vendor.flag).isTrue();
+        }
+    }
+
+    /** The mark of a power off could not be taken off the disk. The user switches it off since, and that is his last word. */
+    @Test public void aMarkThatStayedDoesNotOutvoteTheUser() throws Exception {
+        start(SWITCHES);
+        powerOff();
+        PrefsDisk disk = new PrefsDisk(app).refuses();
+        start(SWITCHES);
+        assertThat(cec.on(WAKE)).isTrue();
+        disk.accepts();
+        CecSettings.setWake(app, false);
+        PrefsDisk.powerCut();
+        start(SWITCHES);
+        assertThat(cec.on(WAKE)).isFalse();
     }
 
     @Test public void whatWasOffStaysOffOverAPowerOff() {

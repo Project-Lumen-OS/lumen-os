@@ -53,7 +53,7 @@ final class RefusalTest {
         s.put(s.d.byName("mboot_b"), b);
         Map<String, String> before = s.snapshot();
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        assertWithMessage("rc").that(RootMain.run(s.d, "fwcopy", null, new PrintStream(bo))).isEqualTo(0);
+        assertWithMessage("rc").that(RootMain.run(s.d, "fwcopy", null, "", new PrintStream(bo))).isEqualTo(0);
         String out = bo.toString();
         assertWithMessage(out).that(out.contains("SET\tvbmeta\tLEFT_OUT") && out.contains("SET\tmboot\tCOPY") && out.contains("FW\tboot\tsame") && out.contains("FW\tmboot\tcopy")
                 && out.contains("WOULD: copy mboot_a -> mboot_b") && out.contains("dry run: dry run: ") && !out.contains("differs-kept")).isTrue();

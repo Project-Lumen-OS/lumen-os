@@ -38,6 +38,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.cert.X509Certificate;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +79,11 @@ public final class EngineInstallTest {
 
     /** What the server has, by address; nothing at all while the unit is offline. */
     private static final Map<String, byte[]> SERVER = new ConcurrentHashMap<>();
+    /** Where the parts of the file began that were asked for. */
+    private static final List<Integer> PARTS = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+    /** The byte of the file at which the line goes dead, -1 when it is good; and what ends the wait of those who read then. */
+    private static volatile int cutAt;
+    private static volatile CountDownLatch dead;
     private static KeyPair key;
     private static X509Certificate cert;
 
@@ -85,18 +91,54 @@ public final class EngineInstallTest {
     private Engine engine;
 
     // ------------------------------------------------------------------ the server
+    /** It gives parts of a file, as the server of the Store does. */
     private static final class Https extends HttpURLConnection {
+        /** The part that is asked for, from here to there. */
+        private int from, to = -1;
+
         Https(URL u) { super(u); }
+
+        @Override public void setRequestProperty(String key, String value) {
+            if (!key.equals("Range")) return;
+            String[] part = value.substring("bytes=".length()).split("-");
+            from = Integer.parseInt(part[0]);
+            to = Integer.parseInt(part[1]) + 1;
+        }
 
         @Override public int getResponseCode() throws IOException {
             if (SERVER.isEmpty()) throw new IOException("offline");
-            return SERVER.containsKey(url.toString()) ? 200 : 404;
+            return !SERVER.containsKey(url.toString()) ? 404 : to < 0 ? 200 : 206;
+        }
+
+        @Override public String getHeaderField(String name) {
+            byte[] b = SERVER.get(url.toString());
+            if (name.equals("Content-Range") && b != null && to >= 0) return "bytes " + from + "-" + (to - 1) + "/" + b.length;
+            return name.equals("ETag") ? "\"one\"" : null;
         }
 
         @Override public InputStream getInputStream() throws IOException {
             byte[] b = SERVER.get(url.toString());
             if (b == null) throw new FileNotFoundException(url.toString());
-            return new ByteArrayInputStream(b);
+            if (to < 0) return new ByteArrayInputStream(b);
+            if (from > 0 || to > 1) PARTS.add(from);
+            if (cutAt < 0 || to <= 1) return new ByteArrayInputStream(b, from, to - from);
+            // the line goes dead in the middle of the file, until the test says otherwise
+            CountDownLatch line = dead;
+            InputStream first = new ByteArrayInputStream(b, from, Math.max(0, cutAt - from));
+            return new InputStream() {
+                @Override public int read() { throw new UnsupportedOperationException(); }
+
+                @Override public int read(byte[] to, int at, int most) throws IOException {
+                    int n = first.read(to, at, most);
+                    if (n > 0) return n;
+                    try {
+                        line.await(60, TimeUnit.SECONDS);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    throw new IOException("the line is dead");
+                }
+            };
         }
 
         @Override public void connect() { }
@@ -164,6 +206,9 @@ public final class EngineInstallTest {
     public void setUp() throws Exception {
         app = RuntimeEnvironment.getApplication();
         SERVER.clear();
+        PARTS.clear();
+        cutAt = -1;
+        dead = new CountDownLatch(1);
         HeldSession.answer = null;
         // the two assets the recipe gives the app: the module key's certificate and the catalog's address
         File assets = new File(app.getCacheDir(), "assets.zip");
@@ -250,12 +295,7 @@ public final class EngineInstallTest {
         }
     }
 
-    private StoreView.Item item() {
-        StoreView v = engine.view();
-        List<StoreView.Item> all = new java.util.ArrayList<>(v.installed);
-        all.addAll(v.available);
-        return all.isEmpty() ? null : all.get(0);
-    }
+    private Card item() { return engine.shelf().card(PKG); }
 
     private void press() {
         engine.install(engine.confirmPage(item().offer));
@@ -266,7 +306,7 @@ public final class EngineInstallTest {
         press();
         until("the session is committed", () -> HeldSession.answer != null);
         assertThat(HeldSession.bytes.toByteArray()).isEqualTo(apk(version));
-        assertThat(item().line).isEqualTo(StoreView.Line.INSTALLING);
+        assertThat(item().state).isEqualTo(Card.State.INSTALLING);
         until("the downloaded file is gone", () -> !downloaded(version).exists());
     }
 
@@ -275,13 +315,13 @@ public final class EngineInstallTest {
         if (status == PackageInstaller.STATUS_SUCCESS) shadowOf(app.getPackageManager()).installPackage(info(version));
         IntentSender to = HeldSession.answer;
         HeldSession.answer = null;
-        StoreView.Line before = item().line;
+        Card.State before = item().state;
         to.sendIntent(app, 0, new Intent().putExtra(PackageInstaller.EXTRA_STATUS, status), null, null);
-        until("the answer is on the list", () -> item().line != before);
+        until("the answer is on the list", () -> item().state != before);
     }
 
-    private void shows(StoreView.Line line, String have) {
-        until("the line " + line, () -> item().line == line);
+    private void shows(Card.State state, String have) {
+        until("the state " + state, () -> item().state == state);
         assertThat(item().have).isEqualTo(have);
     }
 
@@ -293,18 +333,18 @@ public final class EngineInstallTest {
     @Test
     public void aFreeModuleIsInstalledAndThenUpdated() throws Exception {
         offer(1, apk(1));
-        assertThat(item().line).isEqualTo(StoreView.Line.AVAILABLE);
-        assertThat(StoreView.actions(item())).contains(StoreView.Action.INSTALL);
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
+        assertThat(Actions.of(item(), Actions.Facts.NONE)).contains(Actions.Action.INSTALL);
         install(1);
         answer(1, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.1");
+        shows(Card.State.INSTALLED, "1.1");
 
         offer(2, apk(2));
-        shows(StoreView.Line.UPDATE, "1.1");
-        assertThat(StoreView.actions(item())).contains(StoreView.Action.UPDATE);
+        shows(Card.State.UPDATE, "1.1");
+        assertThat(Actions.of(item(), Actions.Facts.NONE)).contains(Actions.Action.UPDATE);
         install(2);
         answer(2, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.2");
+        shows(Card.State.INSTALLED, "1.2");
         neverRemoved();
     }
 
@@ -313,17 +353,17 @@ public final class EngineInstallTest {
     public void aRefusedUpdateKeepsTheOldVersionAndCanBeTriedAgain() throws Exception {
         shadowOf(app.getPackageManager()).installPackage(info(7));
         offer(8, apk(8));
-        shows(StoreView.Line.UPDATE, "1.7");
+        shows(Card.State.UPDATE, "1.7");
         for (int attempt = 0; attempt < 2; attempt++) {
             install(8);
             answer(8, PackageInstaller.STATUS_FAILURE_STORAGE);
-            shows(StoreView.Line.FAILED, "1.7");
-            assertThat(item().why).isEqualTo(StoreView.Op.Why.INSTALL);
+            shows(Card.State.FAILED, "1.7");
+            assertThat(item().why).isEqualTo(Card.Why.INSTALL);
             assertThat(item().offer.state).isEqualTo(Access.State.UPDATE);
         }
         install(8);
         answer(8, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.8");
+        shows(Card.State.INSTALLED, "1.8");
         neverRemoved();
     }
 
@@ -336,13 +376,13 @@ public final class EngineInstallTest {
         answer(8, PackageInstaller.STATUS_FAILURE_STORAGE);
         SERVER.clear();
         start();
-        assertThat(engine.view().empty()).isTrue();
+        assertThat(engine.shelf().cards.isEmpty()).isTrue();
         check(Engine.Phase.OFFLINE);
-        shows(StoreView.Line.UPDATE, "1.7");
+        shows(Card.State.UPDATE, "1.7");
         shadowOf(app.getPackageManager()).installPackage(info(8));
         start();
         check(Engine.Phase.OFFLINE);
-        shows(StoreView.Line.INSTALLED, "1.8");
+        shows(Card.State.INSTALLED, "1.8");
     }
 
     /** While the Store still works on something else the page says that the install is on its way, so nobody asks for it twice. */
@@ -358,12 +398,93 @@ public final class EngineInstallTest {
             }
         });
         press();
-        assertThat(item().line).isEqualTo(StoreView.Line.DOWNLOADING);
-        assertThat(StoreView.actions(item())).doesNotContain(StoreView.Action.INSTALL);
+        assertThat(item().state).isEqualTo(Card.State.DOWNLOADING);
+        assertThat(Actions.of(item(), Actions.Facts.NONE)).doesNotContain(Actions.Action.INSTALL);
         busy.countDown();
         until("the session is committed", () -> HeldSession.answer != null);
         answer(1, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.1");
+        shows(Card.State.INSTALLED, "1.1");
+    }
+
+    private File part(int version) { return new File(downloaded(version).getPath() + ".part"); }
+
+    /** The user changes his mind while the server says nothing: the page is as before at once, nothing of the file stays, and Android hears nothing. */
+    @Test
+    public void aDownloadThatIsCancelled() throws Exception {
+        offer(1, apk(1));
+        cutAt = 5;
+        press();
+        until("a part of the file is here", () -> part(1).length() == 5);
+        assertThat(Actions.of(item(), Actions.Facts.NONE)).containsExactly(Actions.Action.BACK, Actions.Action.CANCEL).inOrder();
+        engine.cancel(item().offer);
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
+        until("nothing of the file stays", () -> !part(1).exists() && !downloaded(1).exists());
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
+        cutAt = -1;
+        install(1);                                                                  // and it can be asked for again
+        engine.cancel(item().offer);                                                 // too late: it is Android's now
+        assertThat(item().state).isEqualTo(Card.State.INSTALLING);
+        answer(1, PackageInstaller.STATUS_SUCCESS);
+        shows(Card.State.INSTALLED, "1.1");
+        dead.countDown();
+    }
+
+    /** Cancelled while it waits for another one, and asked for once more: only the second wish counts. */
+    @Test
+    public void anInstallThatIsCancelledBeforeItsTurn() throws Exception {
+        offer(1, apk(1));
+        CountDownLatch busy = new CountDownLatch(1);
+        engine.entitle("no token", () -> {
+            try {
+                busy.await(60, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        press();
+        engine.cancel(item().offer);
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
+        press();
+        busy.countDown();
+        until("the session is committed", () -> HeldSession.answer != null);
+        answer(1, PackageInstaller.STATUS_SUCCESS);
+        shows(Card.State.INSTALLED, "1.1");
+        assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).hasSize(1);
+    }
+
+    /** The power goes in the middle of a download: the next process goes on where the file ends, and a file that no catalog names any more goes away. */
+    @Test
+    public void anInterruptedDownloadGoesOn() throws Exception {
+        offer(1, apk(1));
+        File old = new File(app.getCacheDir(), PKG + "-0.apk.part");
+        assertThat(old.createNewFile()).isTrue();
+        // what the process has left: 7 bytes, and the note of what is missing
+        java.nio.file.Files.write(part(1).toPath(), Arrays.copyOf(apk(1), 7));
+        java.nio.file.Files.writeString(new File(part(1).getPath() + ".state").toPath(),
+                "lumen-download 1\n" + Signers.sha256Hex(apk(1)) + "\n" + apk(1).length + "\n\"one\"\n7 " + apk(1).length + "\n");
+        start();
+        check(Engine.Phase.READY);
+        assertThat(old.exists()).isFalse();
+        install(1);
+        assertThat(PARTS).containsExactly(7);
+        answer(1, PackageInstaller.STATUS_SUCCESS);
+        shows(Card.State.INSTALLED, "1.1");
+    }
+
+    /** A copy of the catalog that is not whole is none: neither its text nor its signature is believed alone. */
+    @Test
+    public void aKeptCatalogThatIsNotWholeIsNone() throws Exception {
+        offer(1, apk(1));
+        java.nio.file.Path copy = new File(app.getFilesDir(), "catalog.signed").toPath();
+        byte[] whole = java.nio.file.Files.readAllBytes(copy);
+        SERVER.clear();
+        for (int length : new int[] {0, 3, 200, whole.length - 1, whole.length}) {
+            java.nio.file.Files.write(copy, Arrays.copyOf(whole, length));
+            start();
+            engine.refresh();
+            until("the check is over", () -> engine.phase() == Engine.Phase.OFFLINE);
+            assertThat(engine.shelf().cards.isEmpty()).isEqualTo(length < whole.length);
+        }
     }
 
     /** A file that is not the one of the signed catalog never reaches Android, and is not kept. */
@@ -373,8 +494,8 @@ public final class EngineInstallTest {
         damaged[0] ^= 1;
         offer(1, damaged);
         press();
-        shows(StoreView.Line.FAILED, "");
-        assertThat(item().why).isEqualTo(StoreView.Op.Why.CHECK);
+        shows(Card.State.FAILED, "");
+        assertThat(item().why).isEqualTo(Card.Why.CHECK);
         assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).isEmpty();
         assertThat(HeldSession.answer).isNull();
         until("the damaged file is gone", () -> !downloaded(1).exists());

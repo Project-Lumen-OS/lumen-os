@@ -70,14 +70,14 @@ final class QuickMenuOfModelsTest {
             }
             if (sliders > 0) assertWithMessage(dev + ": the first slider at today's place").that(c.lines.get(rows).top == y + 6).isTrue();
         }
-        assertWithMessage(dev + ": nothing stored, the default shows").that(QuickLayoutJson.reconcile(null, QuickCatalog.of(spec, usable), d) == d).isTrue();
+        assertWithMessage(dev + ": nothing stored, the default shows").that(QuickLayoutJson.reconcile(null, Catalogs.of(spec, usable), d) == d).isTrue();
     }
 
     @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
     void theQuickMenuAsRecorded(Model model) {
         String dev = model.code;
         MenuSpec spec = model.spec;
-        QuickCatalog cat = QuickCatalog.of(spec, QuickEditorTest.ALL);
+        QuickCatalog cat = Catalogs.of(spec, QuickEditorTest.ALL);
         StringBuilder b = new StringBuilder("quick menu of " + dev + " (every runtime check passing)\ncatalogue\n");
         for (String g : cat.groups()) {
             b.append("  ").append(g).append('\n');
@@ -99,7 +99,7 @@ final class QuickMenuOfModelsTest {
     void everyLookOfEveryItemHasItsPlace(Model model) {
         String dev = model.code;
         MenuSpec spec = model.spec;
-        QuickCatalog cat = QuickCatalog.of(spec, QuickEditorTest.ALL);
+        QuickCatalog cat = Catalogs.of(spec, QuickEditorTest.ALL);
         QuickLayout base = new QuickLayout(1, Density.TILES, Arrays.asList(new Placement("general", Presentation.ROUND),
                 new Placement("edit", Presentation.ROUND)), Collections.emptyList());
         for (QuickItem it : cat.items()) {
@@ -148,13 +148,13 @@ final class QuickMenuOfModelsTest {
     void everySettingOfTheMenuCanBeATile(Model model) {
         String dev = model.code;
         MenuSpec spec = model.spec;
-        QuickCatalog cat = QuickCatalog.of(spec, QuickEditorTest.ALL);
+        QuickCatalog cat = Catalogs.of(spec, QuickEditorTest.ALL);
         List<String> want = fullMenuOf(MenuSnapshot.RECORDED.text(dev + ".txt"));
         List<String> missing = new ArrayList<>(), extra = new ArrayList<>(), card = new ArrayList<>(), unlisted = new ArrayList<>();
         for (String id : want) if (!cat.has(id) || cat.get(id).section == null) missing.add(id);
         QuickLayout d = QuickDefaults.of(spec, QuickEditorTest.ALL);
         for (MenuSpec.Tile t : spec.round) card.add(t.id);
-        for (List<MenuSpec.Tile> row : spec.rows) for (MenuSpec.Tile t : row) { card.add(t.id); card.add(t.orElse); }
+        for (List<MenuSpec.Tile> row : spec.rows) for (MenuSpec.Tile t : row) { card.add(t.id); card.add(String.valueOf(t.orElse)); }
         for (MenuSpec.Tile t : spec.sliders) card.add(t.id);
         for (QuickItem i : cat.items()) {
             boolean own = card.contains(i.id) || d.has(i.id) || QuickCatalog.PICTURE_PAGE.equals(i.id) || FeatureId.of(i.id).is(Trait.EVERY_MODEL)
@@ -238,12 +238,12 @@ final class QuickMenuOfModelsTest {
     void theWholePicturePageStandsBehindThePictureTile(Model model) {
         String dev = model.code;
         MenuSpec spec = model.spec;
-        QuickCatalog cat = QuickCatalog.of(spec, QuickEditorTest.ALL);
+        QuickCatalog cat = Catalogs.of(spec, QuickEditorTest.ALL);
         boolean modes = spec.hasSection("picture") && spec.profile.has(FeatureId.PICTURE_MODE);
         assertWithMessage(dev + ": the Picture page is offered where the Picture tile opens the picture modes").that(cat.has("page:picture") == modes).isTrue();
         assertWithMessage(dev + ": no Picture page without a usable picture mode")
-                .that(QuickCatalog.of(spec, id -> !"picture.mode".equals(id)).has("page:picture")).isFalse();
-        assertWithMessage(dev + ": no Picture page without the Picture tile").that(QuickCatalog.of(spec, id -> !"picture".equals(id)).has("page:picture")).isFalse();
+                .that(Catalogs.of(spec, id -> !"picture.mode".equals(id)).has("page:picture")).isFalse();
+        assertWithMessage(dev + ": no Picture page without the Picture tile").that(Catalogs.of(spec, id -> !"picture".equals(id)).has("page:picture")).isFalse();
         if (!modes) return;
         List<QuickItem> group = cat.group("picture");
         assertWithMessage(dev + ": the Picture page stands after the Picture tile " + group)
@@ -266,9 +266,9 @@ final class QuickMenuOfModelsTest {
     void theRowOfAModuleComesAndGoes(Model model) {
         MenuSpec spec = model.spec;
         String key = "org.lumen.module.blackframe/black_frame";
-        QuickItem item = QuickItem.addOn(key, ItemKind.TOGGLE, MenuSpec.PICTURE);
+        QuickItem item = QuickItem.addOn(key, ItemKind.TOGGLE, MenuSpec.PICTURE, List.of());
         QuickCatalog with = QuickCatalog.of(spec, QuickEditorTest.ALL, QuickEditorTest.ALL, Collections.singletonList(item));
-        QuickCatalog without = QuickCatalog.of(spec, QuickEditorTest.ALL, QuickEditorTest.ALL);
+        QuickCatalog without = Catalogs.of(spec, QuickEditorTest.ALL);
         assertWithMessage("add-on: offered").that(with.has(key)).isTrue();
         assertWithMessage("add-on: under its page's category").that(with.get(key).group).isEqualTo(MenuSpec.PICTURE);
         assertWithMessage("add-on: a switch's looks").that(with.get(key).allows(Presentation.SMALL)).isTrue();
@@ -317,7 +317,7 @@ final class QuickMenuOfModelsTest {
         MenuSpec spec = model.spec;
         String dbl = spec.profile.has(FeatureId.PICTURE_DYNAMIC_BLACK) ? "picture.dynamic_black" : null;
         String anchor = null;
-        QuickCatalog bare = QuickCatalog.of(spec, QuickEditorTest.ALL, QuickEditorTest.ALL);
+        QuickCatalog bare = Catalogs.of(spec, QuickEditorTest.ALL);
         for (String a : new String[] {dbl, "picture.dynamic_contrast", "picture.gamma", "picture.mode"}) {
             if (a != null && bare.has(a)) { anchor = a; break; }
         }
@@ -325,7 +325,7 @@ final class QuickMenuOfModelsTest {
         List<String> anchors = Arrays.asList("picture.no_such_row", anchor);
         QuickItem b = QuickItem.addOn("org.lumen.module.blackframe/black_frame", ItemKind.TOGGLE, MenuSpec.GENERAL, anchors);
         QuickItem d = QuickItem.addOn("org.lumen.module.dynamiclight/dynamic_light", ItemKind.CHOICE, MenuSpec.GENERAL, anchors);
-        QuickItem plain = QuickItem.addOn("org.lumen.module.a/x", ItemKind.TOGGLE, MenuSpec.PICTURE);
+        QuickItem plain = QuickItem.addOn("org.lumen.module.a/x", ItemKind.TOGGLE, MenuSpec.PICTURE, List.of());
         QuickItem lost = QuickItem.addOn("org.lumen.module.c/y", ItemKind.TOGGLE, MenuSpec.PICTURE,
                 Arrays.asList("picture.no_such_row", "org.lumen.module.blackframe/black_frame"));
         for (List<QuickItem> in : Arrays.asList(Arrays.asList(d, plain, b, lost), Arrays.asList(lost, b, d, plain))) {

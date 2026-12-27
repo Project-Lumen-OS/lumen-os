@@ -133,8 +133,8 @@ public final class TmdbTest {
         assertWithMessage("DoH: a CNAME chain ending in an A record").that(TmdbNet.parseDoh("{\"Status\":0,\"Answer\":[{\"name\":\"image.tmdb.org.\",\"type\":5,\"TTL\":300,"
                 + "\"data\":\"image.tmdb.org.cdn.cloudflare.net.\"},{\"name\":\"a.example.\",\"type\":5,\"TTL\":300,"
                 + "\"data\":\"b.example.\"},{\"name\":\"b.example.\",\"type\":1,\"TTL\":30,\"data\":\"185.93.2.245\"}]}")).isEqualTo(Collections.singletonList("185.93.2.245"));
-        assertWithMessage("DoH order: Google with a client subnet, then Cloudflare").that(TmdbNet.dohOrder().get(0).startsWith("https://dns.google/resolve?") && TmdbNet.dohOrder().get(0).contains("edns_client_subnet=193.0.0.0/24")
-                && TmdbNet.dohOrder().get(1).startsWith("https://cloudflare-dns.com/")).isTrue();
+        assertWithMessage("DoH order: Google with a client subnet, then Cloudflare").that(TmdbNet.DOH[0].startsWith("https://dns.google/resolve?") && TmdbNet.DOH[0].contains("edns_client_subnet=193.0.0.0/24")
+                && TmdbNet.DOH[1].startsWith("https://cloudflare-dns.com/")).isTrue();
         assertWithMessage("an edge that refuses this network (403, 451): DoH address instead").that(TmdbNet.refused(403) && TmdbNet.refused(451) && !TmdbNet.refused(404) && !TmdbNet.refused(200)
                 && !TmdbNet.refused(301)).isTrue();
         assertWithMessage("only TMDB's own hosts are routed")

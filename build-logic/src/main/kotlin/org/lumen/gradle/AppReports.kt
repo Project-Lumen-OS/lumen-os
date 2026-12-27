@@ -34,7 +34,8 @@ abstract class AppQuestion : DefaultTask() {
     init {
         val library = requireNotNull(project.gradle.gradleHomeDir).resolve("lib").listFiles().orEmpty().single { Regex("kotlin-stdlib-[0-9.]+\\.jar").matches(it.name) }
         root.convention(project.rootDir)
-        program.from(project.files(File(project.rootDir, "image-plan/build/classes/plan.jar"), library).builtBy(":image-plan:compileImagePlan"))
+        val parsers = listOf("gson", "tomlj").map { project.dependencies.create(HostTestPlugin.coords(HostTestPlugin.catalog(project), it)) }
+        program.from(project.files(File(project.rootDir, "image-plan/build/classes/plan.jar"), library).builtBy(":image-plan:compileImagePlan"), project.configurations.detachedConfiguration(*parsers.toTypedArray()))
     }
 
     /** The files of the apps but for these. */

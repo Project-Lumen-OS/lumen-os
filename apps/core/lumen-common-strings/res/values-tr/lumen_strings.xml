@@ -87,7 +87,6 @@
     <string name="lumen_device_name">Aygıt adı</string>
     <string name="lumen_diagnostics">Tanılama</string>
     <string name="lumen_done">Bitti</string>
-    <string name="lumen_dynamic_black_enhancement">Dinamik siyah iyileştirme</string>
     <string name="lumen_dynamic_contrast">Dinamik kontrast</string>
     <string name="lumen_enhanced_hdmi_2_0">Gelişmiş (HDMI 2.0)</string>
     <string name="lumen_equalizer">Ekolayzer</string>

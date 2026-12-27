@@ -4,15 +4,14 @@ package org.lumen.imageplan.imageanswers
 import org.lumen.models.TrialVersion
 
 /**
- * What stands behind the base of an image, in the words of every answer about it. A build stage is the usual one, so the plan, the header and the report of
- * an image are silent about it and name each other one ([said]). [recorded] is false for the base that somebody built for himself: his image is an answer to
+ * What stands behind the inventory of a base: the build itself has written it before it packed the image. [recorded] is false for the base that somebody built for himself: his image is an answer to
  * him alone, and the image workflow takes none.
  */
-enum class BaseOrigin(val said: Boolean, val recorded: Boolean) { BUILD_STAGE(false, true), SELF_BUILD(true, false) }
+enum class BaseOrigin(val recorded: Boolean) { BUILD_STAGE(true), SELF_BUILD(false) }
 
 /**
- * The rows that the steps of one image leave for each other: stage.tsv of its stage, the header that its check reads out of the image, and
- * summary.tsv, which the workflows take over. Writers and readers name a row by its entry here and nowhere by a text of
+ * The rows that the steps of one image leave for each other: stage.tsv of its stage, packed.tsv of its packer, and
+ * summary.tsv of its check, which the workflows take over. Writers and readers name a row by its entry here and nowhere by a text of
  * their own. The planner, packaging-tasks and ci compile this file, so it needs nothing beside the Kotlin library.
  */
 enum class AnswerRow(word: String? = null, /** It may stand more than once. */ val many: Boolean = false) {
@@ -21,7 +20,7 @@ enum class AnswerRow(word: String? = null, /** It may stand more than once. */ v
     /** Whether the image is as reviews.tsv has it: same, other or none, then the number of the paths that are not, the digests that differ, and what the row says about its image: checking, or tried on a projector. */ REVIEW,
     RELEASE_CANDIDATE, AUTHORIZATION, NODES, APPS, DIRECTORIES,
     BUILD_LIST, LISTED_FILES, LISTED_LINKS, FILES_WITH_OWN_EVIDENCE, AS_RECORDED,
-    RULES_LIKE_ALL_BESIDE, RULES_LIKE_ONE_KIND_BESIDE, RULES_WITH_NOTHING_BESIDE, RULE_LIKE_ONE_KIND_BESIDE(many = true), RECORD(many = true), DOCUMENT(many = true),
+    RULES_LIKE_ALL_BESIDE, RULES_LIKE_ONE_KIND_BESIDE, RULES_WITH_NOTHING_BESIDE, RULE_LIKE_ONE_KIND_BESIDE(many = true), RECORD(many = true),
     /** One finished package: its app, the build that made it, its SHA-256 and its version code. */ PACKAGE(many = true),
     /** What has to be signed before the image can be installed, in one sentence each. */ UNSIGNED(many = true),
     /** In the place of those, for an image with signed files: the SHA-256 of signed.tsv and of the order that it answers. */ SIGNED,
@@ -36,7 +35,7 @@ enum class AnswerRow(word: String? = null, /** It may stand more than once. */ v
     // The image and what packed it.
     IMAGE_SUMMARY, NOTE, /** The recorded image of the base, after which this one is called. */ BASE, /** The file that was read for it. */ BASE_FILE, STAGE, ARCHIVE, CONTAINER, BUDGET, FILES, COMPRESSED, CAPABILITIES, LINKS_IN_OWN_BLOCK, CLEARED_PADDINGS,
     MKFS_EROFS("mkfs.erofs"), FSCK_EROFS("fsck.erofs"), MKE2FS, DEBUGFS, E2FSCK, LIBEXT2FS("libext2fs.so.2"), /** What ran in the place of one of these in a checking build. */ OTHER_PROGRAM(many = true),
-    EPOCH, UUID, UUID_SOURCE, HASH_SEED, RESERVE, BLOCKS, FREE_BLOCKS, FOREIGN_TIMES, BUILD;
+    EPOCH, UUID, UUID_SOURCE, HASH_SEED, RESERVE, FREE_BLOCKS, BUILD;
 
     val word: String = word ?: name.lowercase().replace('_', '-')
 
@@ -47,13 +46,12 @@ enum class AnswerRow(word: String? = null, /** It may stand more than once. */ v
         const val NOT_GRANTED = "NOT_GRANTED"
         /** In the place of the values of a row about something that is not there. */
         const val NONE = "none"
+        /** The words that go with every image. */
+        fun note(signed: Boolean) = if (signed) "local, with signed packages, no permission to install or release" else "local, unsigned, no permission to install, sign or release"
         const val SAME = "same"
         const val OTHER = "other"
 
         val layer = entries.filter { it == LAYER || it.word.startsWith("layer-") }
-        /** The header of an image. That of an own base has its [ORIGIN] too. */
-        val erofsHeader = setOf(IMAGE, UUID, EPOCH, FILES, COMPRESSED, CAPABILITIES)
-        val ext4Header = setOf(IMAGE, UUID, HASH_SEED, EPOCH, FOREIGN_TIMES, FILES, CAPABILITIES, BLOCKS, FREE_BLOCKS)
 
         /** The version of a checking build. */
         const val LOCAL = "0.0.0"
@@ -65,6 +63,15 @@ enum class AnswerRow(word: String? = null, /** It may stand more than once. */ v
 
         fun of(word: String): AnswerRow? = entries.singleOrNull { it.word == word }
     }
+}
+
+/** What lies in the folder of a finished image, for the task that makes it and for everybody who takes it over. */
+object ImageFiles {
+    const val IMAGE = "system.img"
+    /** The answer of the last check. */ const val SUMMARY = "summary.tsv"
+    const val STAGE = "stage.tsv"
+    /** What is otherwise than the reviewed state of the model, path by path. */ const val DIFFERENCES = "differences.tsv"
+    /** Every file that decided the image, with its SHA-256. */ const val INPUTS = "inputs.tsv"
 }
 
 /** One answer. [rows] have the word first. */

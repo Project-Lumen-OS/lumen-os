@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 /**
  * The only per-model part of the sensor card: the projector app's adapter over its own HAL client (no new vendor
  * client). It is asked only for items of {@link #items()} that the model's items.tsv lists (SensorPanel.items), and by
- * the card never more than SensorBudget allows.
+ * the card never more than SignalBudget allows.
  */
 public interface SensorReader {
     /** The HAL items this adapter knows; a model may have fewer. */

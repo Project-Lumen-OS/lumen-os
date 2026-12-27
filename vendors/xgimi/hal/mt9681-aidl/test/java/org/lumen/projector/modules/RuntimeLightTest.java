@@ -21,7 +21,7 @@ public final class RuntimeLightTest {
     private final List<String> sent = new ArrayList<>();
     private int level = 7, hdr, threeD, black;
     private int[] game = {GAME_OFF, 0, 0};
-    private boolean on = true, refuses, mute, blackFrame;
+    private boolean on = true, refuses, mute, blackFrame, blackStays, blackSaysNo;
     private String mark = "";
     private final DimHal vendor = new DimHal() {
         @Override public int lightLevel() { return level; }
@@ -45,9 +45,9 @@ public final class RuntimeLightTest {
         @Override public int dynamicBlack() { return black; }
 
         @Override public boolean dynamicBlackSet(boolean to) {
-            black = to ? 1 : 0;
+            if (!blackStays) black = to ? 1 : 0;
             sent.add("dynamic black " + to);
-            return true;
+            return !blackStays && !blackSaysNo;
         }
 
         @Override public int dynamicBlackLevel() { return 1; }
@@ -139,6 +139,24 @@ public final class RuntimeLightTest {
         RuntimeLight.dbleBack();
         assertThat(black).isEqualTo(1);
         assertThat(mark).isEmpty();
+    }
+
+    /** The vendor refuses the way back: the mark stays, or the user's dynamic black would be off until he turned it on himself. */
+    @Test
+    void aRefusedWayBackKeepsTheMark() {
+        black = 1;
+        starts();
+        RuntimeLight.dbleOff();
+        blackStays = true;
+        RuntimeLight.dbleBack();
+        assertThat(mark).isEqualTo("1");
+        assertThat(RuntimeLight.dbleOwed()).isTrue();
+        blackStays = false;
+        blackSaysNo = true;
+        RuntimeLight.dbleBack();
+        assertWithMessage("it says no and does it: what it reads counts, as in the stock").that(mark).isEmpty();
+        assertThat(black).isEqualTo(1);
+        assertThat(RuntimeLight.dbleOwed()).isFalse();
     }
 
     /** The app died while a module held the dynamic black off. */

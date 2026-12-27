@@ -208,6 +208,8 @@ Large zips (Lumen Installer's stock system info, about 100 MB) go with `PartUplo
 each on its own connection, 512 KiB each until one gets no answer, then 12 KiB for good (`choked()`, kept by the caller
 with the upload id), every part sent again up to six times. The server keeps the byte ranges it has in any order and
 answers a state query (`X-Lumen-Query: 1`), so an upload that stopped goes on where it stopped, also after a restart.
+Lumen Installer has copies of `Scrubber`, `KnownNames`, `PropFilter`, `ReportUploader`, `PartUpload` and what they need: these files stay in the
+language of Java 8 and ask Android 10 for nothing newer.
 The queue (`ReportQueue`, files/report_queue) keeps at
 most 6 reports and 8 MB (automatic ones leave first), retries after 1, 5, 15 minutes, 1, 3, 6, 12 hours, drops a
 report after 7 days or 12 tries; a refusal of the server (400, 413, 415) drops it at once.

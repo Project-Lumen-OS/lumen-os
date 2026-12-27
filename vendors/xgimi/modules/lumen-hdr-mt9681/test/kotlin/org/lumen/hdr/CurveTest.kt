@@ -208,13 +208,13 @@ class CurveTest {
                 e2 * sp
             }
             val lin = minOf(maxOf(pqToNits(e4) / panel, 0.0), 1.0)
-            LumenHdr.pyRound(1023 * Math.pow(lin, 1 / 2.2))
+            Math.rint(1023 * Math.pow(lin, 1 / 2.2)).toLong()
         }
     }
 
     /** output code the TMO gives a pixel of this level: 10-bit PQ code, linear between the 256 LUT points */
     private fun lutAt(out: List<Long>, nits: Double): Double {
-        val code = minOf(maxOf(LumenHdr.pyRound(nitsToPq(nits) * 1023), 0L), 1023L).toInt()
+        val code = minOf(maxOf(Math.rint(nitsToPq(nits) * 1023).toLong(), 0L), 1023L).toInt()
         val i = minOf(code / 4, 254)
         val f = (code - 4 * i) / 4.0
         return if (code <= 1020) out[i] + (out[i + 1] - out[i]) * minOf(f, 1.0) else out[255].toDouble()

@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.tvinput;
 
-import android.content.ContentProvider;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
+
+import org.lumen.system.CallProvider;
 
 /**
  * Tells org.lumen.projector whether one of our HdmiSessions holds an HDMI hardware right now
@@ -38,63 +41,63 @@ import android.util.Log;
  * provider's read/write permissions only for query/insert/update/delete, not for call()).
  * The state lives in this (persistent) process: if it dies, every session died with it.
  */
-public final class HdmiStateProvider extends ContentProvider {
+public final class HdmiStateProvider extends CallProvider {
     private static final String TAG = "LumenHdmiState";
     static final String PERMISSION = "org.lumen.tvinput.permission.HDMI_STATE";
-    private static final String METHOD = "hdmi_state";
-    private static final String METHOD_GET_CEC = "get_cec_prefs";
-    private static final String METHOD_SET_CEC = "set_cec_pref";
-    private static final String METHOD_GET_HDMI = "get_hdmi_prefs";
-    private static final String METHOD_SET_HDMI = "set_hdmi_pref";
     /** Notified (ContentResolver.notifyChange) when "ports" changed (lumen-hdmiports HdmiPorts.watchShown). */
     private static final Uri SHOWN_URI = Uri.parse(PortState.URI + "/shown");
-    private static final String[] HDMI_KEYS = {Prefs.AUTO_SWITCH, Prefs.RETURN_HOME, Prefs.BACK_LEAVES};
-    private static final String[] CEC_KEYS = {Prefs.CEC_ONE_TOUCH_PLAY, Prefs.CEC_CONTROL, Prefs.CEC_INTERNAL_ON_EXIT};
+    private static final Set<String> HDMI_KEYS = Set.of(Prefs.AUTO_SWITCH, Prefs.RETURN_HOME, Prefs.BACK_LEAVES), CEC_KEYS = Set.of(Prefs.CEC_ONE_TOUCH_PLAY, Prefs.CEC_CONTROL, Prefs.CEC_INTERNAL_ON_EXIT);
+    private static final Set<String> METHODS = Set.of("hdmi_state", "get_cec_prefs", "set_cec_pref", "get_hdmi_prefs", "set_hdmi_pref");
 
-    /** Open-session count per HDMI port (index = port id). */
-    private static final int[] sCount = new int[8];
-    /** Streaming-session count per HDMI port (a picture is up), guarded by sCount. */
-    private static final int[] sStreams = new int[8];
-    /** Count per HDMI port of sessions that hold the hardware, are tuned and report no video (no signal). */
-    private static final int[] sNoSignal = new int[8];
+    /** How many sessions of each HDMI port are in one state. Any thread; one lock for all, so an answer has all of them as they were at one time. */
+    private static final class Count {
+        private final int[] of = new int[8];
+
+        /** A session came into the state ({@code one}) or left it; false for a port that is none. */
+        boolean add(int port, boolean one) {
+            synchronized (Count.class) {
+                if (port < 0 || port >= of.length) return false;
+                of[port] = Math.max(0, of[port] + (one ? 1 : -1));
+                return true;
+            }
+        }
+
+        int at(int port) {
+            synchronized (Count.class) {
+                return port < 0 || port >= of.length ? 0 : of[port];
+            }
+        }
+
+        int[] ports() {
+            synchronized (Count.class) {
+                return IntStream.range(0, of.length).filter(p -> of[p] > 0).toArray();
+            }
+        }
+    }
+
+    /** The sessions that hold their hardware. */
+    private static final Count OPEN = new Count();
+    /** Those with a picture. */
+    private static final Count STREAMING = new Count();
+    /** Those that hold the hardware, are tuned and report no video (no signal). */
+    private static final Count NO_SIGNAL = new Count();
 
     /** HdmiSession worker thread: a session started (true) or stopped (false) streaming. */
-    static void onSessionStreaming(int port, boolean on) {
-        synchronized (sCount) {
-            if (port < 0 || port >= sStreams.length) return;
-            sStreams[port] = Math.max(0, sStreams[port] + (on ? 1 : -1));
-        }
-    }
+    static void onSessionStreaming(int port, boolean on) { STREAMING.add(port, on); }
 
     /** HdmiSession worker thread: a session started (true) or stopped (false) reporting no signal. */
-    static void onSessionNoSignal(int port, boolean on) {
-        synchronized (sCount) {
-            if (port < 0 || port >= sNoSignal.length) return;
-            sNoSignal[port] = Math.max(0, sNoSignal[port] + (on ? 1 : -1));
-        }
-    }
+    static void onSessionNoSignal(int port, boolean on) { NO_SIGNAL.add(port, on); }
 
     /** A session on {@code port} streams a picture. Any thread. */
-    static boolean streaming(int port) {
-        synchronized (sCount) {
-            return port >= 0 && port < sStreams.length && sStreams[port] > 0;
-        }
-    }
+    static boolean streaming(int port) { return STREAMING.at(port) > 0; }
 
     /** A session on {@code port} reports no signal. Any thread. */
-    static boolean noSignal(int port) {
-        synchronized (sCount) {
-            return port >= 0 && port < sNoSignal.length && sNoSignal[port] > 0;
-        }
-    }
+    static boolean noSignal(int port) { return NO_SIGNAL.at(port) > 0; }
 
     /** HdmiSession worker thread: a session got (true) or lost (false) its hardware. */
     static void onSessionHardware(Context c, int port, boolean holds) {
-        synchronized (sCount) {
-            if (port < 0 || port >= sCount.length) return;
-            sCount[port] = Math.max(0, sCount[port] + (holds ? 1 : -1));
-            Log.i(TAG, "HDMI " + port + " sessions " + sCount[port]);
-        }
+        if (!OPEN.add(port, holds)) return;
+        Log.i(TAG, "HDMI " + port + " sessions " + OPEN.at(port));
         announceShown(c);
     }
 
@@ -111,84 +114,59 @@ public final class HdmiStateProvider extends ContentProvider {
     }
 
     @Override
-    public boolean onCreate() {
-        return true;
-    }
-
-    @Override
     public Bundle call(String method, String arg, Bundle extras) {
-        if (!METHOD.equals(method) && !METHOD_GET_CEC.equals(method) && !METHOD_SET_CEC.equals(method)
-                && !METHOD_GET_HDMI.equals(method) && !METHOD_SET_HDMI.equals(method)) return null;
+        if (method == null || !METHODS.contains(method)) return null;
         if (getContext() == null
                 || getContext().checkCallingPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) {
             throw new SecurityException("needs " + PERMISSION);
         }
         Bundle b = new Bundle();
-        if (METHOD_GET_CEC.equals(method)) {
-            for (String k : CEC_KEYS) b.putBoolean(k, Prefs.get(getContext(), k));
-            return b;
-        }
-        if (METHOD_GET_HDMI.equals(method)) {
-            for (String k : HDMI_KEYS) b.putBoolean(k, Prefs.get(getContext(), k));
-            b.putInt(BootSource.KEY, BootSource.get(getContext()));
-            return b;
-        }
-        if (METHOD_SET_HDMI.equals(method)) {
-            b.putBoolean("ok", setHdmiPref(arg, extras));
-            return b;
-        }
-        if (METHOD_SET_CEC.equals(method)) {
-            boolean known = false;
-            for (String k : CEC_KEYS) known |= k.equals(arg);
-            if (!known || extras == null || !extras.containsKey("value")) {
-                b.putBoolean("ok", false);
-                return b;
+        switch (method) {
+            case "get_cec_prefs" -> putSwitches(b, CEC_KEYS);
+            case "get_hdmi_prefs" -> {
+                putSwitches(b, HDMI_KEYS);
+                b.putInt(BootSource.KEY, BootSource.get(getContext()));
             }
-            boolean v = extras.getBoolean("value");
-            boolean stored = Prefs.set(getContext(), arg, v);
-            Log.i(TAG, "CEC pref " + arg + " = " + v + " (projector panel) " + stored);
-            b.putBoolean("ok", stored);
-            return b;
+            case "set_cec_pref" -> b.putBoolean("ok", set(CEC_KEYS, arg, extras));
+            case "set_hdmi_pref" -> b.putBoolean("ok", BootSource.KEY.equals(arg) ? setBootSource(extras) : set(HDMI_KEYS, arg, extras));
+            default -> putState(b);
         }
-        int n = 0, ns = 0;
-        int[] tmp = new int[sCount.length];
-        int[] tmpS = new int[sStreams.length];
-        synchronized (sCount) {
-            for (int p = 0; p < sCount.length; p++) if (sCount[p] > 0) tmp[n++] = p;
-            for (int p = 0; p < sStreams.length; p++) if (sStreams[p] > 0) tmpS[ns++] = p;
-        }
-        int[] ports = new int[n];
-        System.arraycopy(tmp, 0, ports, 0, n);
-        int[] streams = new int[ns];
-        System.arraycopy(tmpS, 0, streams, 0, ns);
-        b.putBoolean("active", n > 0);
-        b.putIntArray("ports", ports);
-        b.putIntArray("streams", streams);
-        b.putBoolean("announces_sessions", true);
-        putPortStates(b);
         return b;
     }
 
-    /** The menu's HDMI page writes one HDMI option (lumen-hdmiports HdmiPorts.setPref / setBootSource). */
-    private boolean setHdmiPref(String key, Bundle extras) {
-        if (extras == null || !extras.containsKey("value")) return false;
-        if (BootSource.KEY.equals(key)) {
-            if (!BootSource.set(getContext(), extras.getInt("value", BootSource.HOME))) return false;
-            Log.i(TAG, "boot source = " + BootSource.get(getContext()) + " (menu)");
-            return true;
+    private void putState(Bundle b) {
+        synchronized (Count.class) {
+            int[] open = OPEN.ports();
+            b.putBoolean("active", open.length > 0);
+            b.putIntArray("ports", open);
+            b.putIntArray("streams", STREAMING.ports());
         }
-        for (String k : HDMI_KEYS) {
-            if (!k.equals(key)) continue;
-            boolean stored = Prefs.set(getContext(), k, extras.getBoolean("value"));
-            Log.i(TAG, "HDMI pref " + k + " = " + Prefs.get(getContext(), k) + " (menu)");
-            return stored;
-        }
-        return false;
+        b.putBoolean("announces_sessions", true);
+        putPortStates(b);
+    }
+
+    private void putSwitches(Bundle b, Set<String> keys) {
+        for (String k : keys) b.putBoolean(k, Prefs.get(getContext(), k));
+    }
+
+    /** The projector's menu writes one switch of {@code keys} (its CEC page; its HDMI page, lumen-hdmiports HdmiPorts.setPref). */
+    private boolean set(Set<String> keys, String key, Bundle extras) {
+        if (key == null || !keys.contains(key) || extras == null || !extras.containsKey("value")) return false;
+        boolean stored = Prefs.set(getContext(), key, extras.getBoolean("value"));
+        Log.i(TAG, key + " = " + Prefs.get(getContext(), key) + " (menu) " + stored);
+        return stored;
+    }
+
+    /** The input to open at power-on (HdmiPorts.setBootSource). */
+    private boolean setBootSource(Bundle extras) {
+        if (extras == null || !extras.containsKey("value") || !BootSource.set(getContext(), extras.getInt("value", BootSource.HOME))) return false;
+        Log.i(TAG, "boot source = " + BootSource.get(getContext()) + " (menu)");
+        return true;
     }
 
     /** port_ids and port_n (see the class comment), fresh from PortState. */
     private void putPortStates(Bundle b) {
-        java.util.List<PortState.Snapshot> all = PortState.all(getContext());
+        List<PortState.Snapshot> all = PortState.all(getContext());
         int[] ids = new int[all.size()];
         for (int i = 0; i < ids.length; i++) {
             PortState.Snapshot s = all.get(i);
@@ -206,38 +184,16 @@ public final class HdmiStateProvider extends ContentProvider {
                 String own = Brands.realName(s.device);
                 if (own != null) p.putString("name", own);
             }
-            int kind = s.brand != null ? s.brand.kind : Brands.KIND_OTHER;
-            p.putString("kind", kind == Brands.KIND_CONSOLE ? "console" : kind == Brands.KIND_PLAYER ? "player" : "other");
+            p.putString("kind", switch (s.brand != null ? s.brand.kind : Brands.KIND_OTHER) {
+                case Brands.KIND_CONSOLE -> "console";
+                case Brands.KIND_PLAYER -> "player";
+                default -> "other";
+            });
             p.putInt("accent", s.brand != null ? s.brand.accent : Brands.ACCENT_NEUTRAL);
             if (s.brand != null) p.putString("brand", s.brand.name);
             if (s.title != null) p.putString("title", s.title);
             b.putBundle("port_" + s.port, p);
         }
         b.putIntArray("port_ids", ids);
-    }
-
-    @Override
-    public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        return null;
-    }
-
-    @Override
-    public String getType(Uri uri) {
-        return null;
-    }
-
-    @Override
-    public Uri insert(Uri uri, ContentValues values) {
-        return null;
-    }
-
-    @Override
-    public int delete(Uri uri, String selection, String[] selectionArgs) {
-        return 0;
-    }
-
-    @Override
-    public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
-        return 0;
     }
 }

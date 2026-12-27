@@ -11,7 +11,6 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
-import android.view.View;
 import android.widget.FrameLayout;
 
 /**
@@ -211,19 +210,27 @@ public final class AfCardOverlay {
         final boolean opened = sOpenSent;
         if (stop) h.noteAfEnded();
         h.hal(() -> {
-            try {
-                if (stop) h.sendStop();
-                if (opened) h.sendCardClosed();
-                Log.i(TAG, (stop ? "sendFocusStatus(3), " : "") + (opened ? "sendFocusStatus(5), (3)" : "no 5 / 3 (4 not sent)"));
-            } catch (Throwable t) {
-                Log.w(TAG, "sendFocusStatus on close: " + t);
-            }
+            if (stop) tell("sendFocusStatus(3)", h::sendStop);
+            if (opened) tell("sendFocusStatus(5), (3)", h::sendCardClosed);
+            else Log.i(TAG, "no 5 / 3 (4 not sent)");
         });
         if (manual && app != null) {
             final Context c = app;
             MAIN.postDelayed(() -> h.openManualFocus(c), 150);
         } else if (after != null) {
             MAIN.post(() -> runAfter(after));
+        }
+    }
+
+    private interface Call { void send() throws Exception; }
+
+    /** Each by itself: the vendor waits for the second one also when the first got lost. */
+    private static void tell(String what, Call c) {
+        try {
+            c.send();
+            Log.i(TAG, what);
+        } catch (Throwable t) {
+            Log.w(TAG, what + ": " + t);
         }
     }
 

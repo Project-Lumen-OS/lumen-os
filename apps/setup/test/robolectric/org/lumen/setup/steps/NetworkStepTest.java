@@ -52,7 +52,7 @@ public final class NetworkStepTest {
         a.goTo(NetworkStep.ID);
         idle(600);
         step = (NetworkStep) a.current();
-        step.startAttempt("Home", WifiUtil.SEC_PSK, "lumen-1234", false, -1);
+        step.join("Home", WifiUtil.SEC_PSK, "lumen-1234", false, -1);
     }
 
     private static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
@@ -64,20 +64,20 @@ public final class NetworkStepTest {
     /** the same network is tried again: the end of the first try is not the end of the second */
     @Test
     public void aLateAnswerEndsOnlyItsOwnTry() {
-        WifiAttempt first = step.mAttempt;
-        step.cancelAttempt("back");
-        step.startAttempt("Home", WifiUtil.SEC_PSK, "lumen-1235", false, -1);
-        step.fail(first, "error:0", false);
-        assertThat(step.mAttempt).isNotNull();
-        step.fail(step.mAttempt, "error:0", false);
-        assertThat(step.mAttempt).isNull();
+        WifiAttempt first = step.mJoin.now();
+        step.mJoin.cancel("back");
+        step.join("Home", WifiUtil.SEC_PSK, "lumen-1235", false, -1);
+        step.mJoin.fail(first, "error:0", false);
+        assertThat(step.mJoin.now()).isNotNull();
+        step.mJoin.fail(step.mJoin.now(), "error:0", false);
+        assertThat(step.mJoin.now()).isNull();
         assertThat(shown()).contains(texts.get("net_cant_connect"));
     }
 
     /** a network with a login: a new language builds the page anew, and the way to the login is still on it */
     @Test
     public void aNewLanguageKeepsTheWayToTheLogin() {
-        step.mAttempt.look(SystemClock.elapsedRealtime() + 1, true, false, true);
+        step.mJoin.now().look(SystemClock.elapsedRealtime() + 1, true, false, true);
         Configuration c = new Configuration(a.getResources().getConfiguration());
         c.setLocale(Locale.FRENCH);
         RuntimeEnvironment.setQualifiers("fr-w1920dp-h1080dp-mdpi");

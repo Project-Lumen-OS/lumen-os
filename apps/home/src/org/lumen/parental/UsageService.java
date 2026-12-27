@@ -41,8 +41,11 @@ public final class UsageService extends Service {
         }
         PowerManager pm = getSystemService(PowerManager.class);
         if (pm == null || pm.isInteractive()) {
-            LimitState st = ParentalRules.tick(s, Parental.today(), System.currentTimeMillis());
-            Parental.save(this, s);
+            long now = System.currentTimeMillis();
+            LimitState st = ParentalRules.state(Parental.change(this, x -> {
+                ParentalRules.tick(x, Parental.today(), now);
+                return true;
+            }), now);
             if (st != LimitState.FREE) RestActivity.show(this, st);
         }
         h.postDelayed(tick, TICK_MS);

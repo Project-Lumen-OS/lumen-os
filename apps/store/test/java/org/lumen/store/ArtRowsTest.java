@@ -11,7 +11,7 @@ import org.lumen.moduleapi.ModuleRows;
 import org.lumen.moduleapi.Signers;
 
 /**
- * Catalog format 3, the module's own look: a build's art (a PNG checked by size, sha256 and its picture size before it
+ * The module's own look: a build's art (a PNG checked by size, sha256 and its picture size before it
  * is drawn) and its rows (the APK's rows.tsv, so the menu row preview shows the real control before install), and
  * what the preview shows of them (RowPreview: the row, its control's state, the pin places when Core serves rows).
  */
@@ -42,9 +42,9 @@ public final class ArtRowsTest {
                 .modules.get(0).builds.get(0);
     }
 
-    static void refused(int format, String extra, String why) {
+    static void refused(String extra, String why) {
         Catalog.Bad b = assertThrows(Catalog.Bad.class,
-                () -> Catalog.parse(ShelfCatalogTest.catalog(format, ShelfCatalogTest.module("", ShelfCatalogTest.build(extra))), KEY));
+                () -> Catalog.parse(ShelfCatalogTest.catalog(3, ShelfCatalogTest.module("", ShelfCatalogTest.build(extra))), KEY));
         assertThat(b).hasMessageThat().contains(why);
     }
 
@@ -69,14 +69,13 @@ public final class ArtRowsTest {
     @Test
     public void badArtRefusesTheCatalog() {
         String sha = "\"sha256\": \"" + CatalogTest.SHA + "\"";
-        refused(3, art("\"url\": \"http://a.org/x.png\", " + sha + ", \"size\": 10"), "url");
-        refused(3, art("\"url\": \"https://a.org/x.png\", \"sha256\": \"xyz\", \"size\": 10"), "sha256");
-        refused(3, art("\"url\": \"https://a.org/x.png\", " + sha + ", \"size\": 0"), "size");
-        refused(3, art("\"url\": \"https://a.org/x.png\", " + sha + ", \"size\": " + (Catalog.ART_MAX_BYTES + 1)), "size");
-        refused(3, art("\"url\": \"https://a.org/x.png\", " + sha + ", \"size\": 10, \"width\": 5"), "unknown key width");
-        refused(3, art("\"url\": \"https://a.org/x.png\", " + sha), "size");
-        refused(3, ", \"art\": \"https://a.org/x.png\"", "not an object");
-        refused(2, art("\"url\": \"https://a.org/x.png\", " + sha + ", \"size\": 10"), "unknown key art");   // store/v2 Stores
+        refused(art("\"url\": \"http://a.org/x.png\", " + sha + ", \"size\": 10"), "url");
+        refused(art("\"url\": \"https://a.org/x.png\", \"sha256\": \"xyz\", \"size\": 10"), "sha256");
+        refused(art("\"url\": \"https://a.org/x.png\", " + sha + ", \"size\": 0"), "size");
+        refused(art("\"url\": \"https://a.org/x.png\", " + sha + ", \"size\": " + (Catalog.ART_MAX_BYTES + 1)), "size");
+        refused(art("\"url\": \"https://a.org/x.png\", " + sha + ", \"size\": 10, \"width\": 5"), "unknown key width");
+        refused(art("\"url\": \"https://a.org/x.png\", " + sha), "size");
+        refused(", \"art\": \"https://a.org/x.png\"", "not an object");
     }
 
     @Test
@@ -88,11 +87,10 @@ public final class ArtRowsTest {
         assertThat(r.section).isEqualTo("picture");
         assertThat(r.pinnable(ModuleRows.Pin.KEYS)).isTrue();
         assertThat(build("").rows.rows()).isEmpty();
-        refused(3, ", \"rows\": \"row picture clipguard dial cg_title\\n\"", "builds[0].rows");     // the menu's grammar
-        refused(3, ", \"rows\": \"\"", "rows");
-        refused(3, ", \"rows\": \"#" + "x".repeat(Catalog.ROWS_MAX) + "\"", "rows");
+        refused(", \"rows\": \"row picture clipguard dial cg_title\\n\"", "builds[0].rows");     // the menu's grammar
+        refused(", \"rows\": \"\"", "rows");
+        refused(", \"rows\": \"#" + "x".repeat(Catalog.ROWS_MAX) + "\"", "rows");
         assertThat(build(", \"rows\": \"#" + "x".repeat(Catalog.ROWS_MAX - 1) + "\"").rows.rows()).isEmpty();
-        refused(2, ROWS, "unknown key rows");
     }
 
     @Test
@@ -180,7 +178,7 @@ public final class ArtRowsTest {
             byte[] data = java.nio.file.Files.readAllBytes(root.resolve(m + "/store/art.png"));
             assertThat(data.length).isAtMost(Catalog.ART_MAX_BYTES);
             assertThat(Catalog.Art.png(data)).isNull();
-            // a catalog row of it passes the Store's whole check: what kt store-catalog row writes for it
+            // a catalog row of it passes the Store's whole check
             String row = "\"url\": \"https://api.lumen-os.net/store/v3/art/x.png\", \"sha256\": \"" + Signers.sha256Hex(data)
                     + "\", \"size\": " + data.length;
             assertThat(build(art(row)).art.problem(data)).isNull();

@@ -145,10 +145,6 @@ final class RecentsView extends FrameLayout {
         f.card.requestFocus();
     }
 
-    boolean isEmpty() {
-        return columns.isEmpty();
-    }
-
     /** A thumbnail / banner arrived for {@code c} (main thread). */
     void refresh(RecentsModel.Card c) {
         for (Column col : columns) if (col.data == c) col.card.invalidate();

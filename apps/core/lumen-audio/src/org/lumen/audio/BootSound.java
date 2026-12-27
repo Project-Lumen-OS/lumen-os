@@ -15,7 +15,6 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
 /**
@@ -141,10 +140,8 @@ public final class BootSound {
 
     private static void play(Context c) throws Exception {
         byte[] w;
-        try (InputStream in = c.getAssets().open(ASSET); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            byte[] b = new byte[64 * 1024];
-            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-            w = out.toByteArray();
+        try (InputStream in = c.getAssets().open(ASSET)) {
+            w = in.readAllBytes();
         }
         int[] p = BootSoundRules.pcm(w);
         AudioTrack t = new AudioTrack.Builder()

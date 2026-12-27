@@ -21,7 +21,7 @@ final class NuiStateTest {
     void theWordOfTheImageCountsBeforeAndAfterTheStart(String nui, String service, NuiKind kind) {
         for (boolean booted : new boolean[] {false, true}) {
             NuiState s = of(nui, service, booted);
-            assertThat(s.kind).isEqualTo(kind);
+            assertThat(s.kind()).isEqualTo(kind);
             assertThat(s.unsafe()).isEqualTo(kind != NuiKind.OK);
             assertThat(s.ready()).isEqualTo(kind == NuiKind.OK);
         }
@@ -32,10 +32,10 @@ final class NuiStateTest {
     @CsvSource(value = {"ok, '', NOT_RUNNING", "ok, NULL, NOT_RUNNING", "ok, restarting, NOT_RUNNING", "'', '', UNKNOWN", "NULL, NULL, UNKNOWN", "NULL, running, UNKNOWN"}, nullValues = "NULL")
     void nothingIsDecidedBeforeTheProjectorHasStarted(String nui, String service, NuiKind afterwards) {
         NuiState early = of(nui, service, false), late = of(nui, service, true);
-        assertThat(early.kind).isEqualTo(NuiKind.PENDING);
+        assertThat(early.kind()).isEqualTo(NuiKind.PENDING);
         assertThat(early.unsafe()).isFalse();
         assertThat(early.ready()).isFalse();
-        assertThat(late.kind).isEqualTo(afterwards);
+        assertThat(late.kind()).isEqualTo(afterwards);
         assertThat(late.unsafe()).isTrue();
     }
 
@@ -43,12 +43,12 @@ final class NuiStateTest {
     @Test
     void aProjectorWithTheWindowOfThisAppNeedsNoDrawer() {
         for (NuiState s : new NuiState[] {NuiState.of("ok", "", "ready", true), NuiState.of("", "", "ready", false), NuiState.of("missing", "stopped", "ready", true)}) {
-            assertThat(s.kind).isEqualTo(NuiKind.CARD);
+            assertThat(s.kind()).isEqualTo(NuiKind.CARD);
             assertThat(s.unsafe()).isFalse();
             assertThat(s.ready()).isTrue();
         }
-        assertThat(NuiState.of("ok", "", "refused", true).kind).isEqualTo(NuiKind.NOT_RUNNING);
-        assertThat(NuiState.of("ok", "", null, true).kind).isEqualTo(NuiKind.NOT_RUNNING);
+        assertThat(NuiState.of("ok", "", "refused", true).kind()).isEqualTo(NuiKind.NOT_RUNNING);
+        assertThat(NuiState.of("ok", "", null, true).kind()).isEqualTo(NuiKind.NOT_RUNNING);
     }
 
     /** The window for a person is there while the vendor holds its light down, never against the switch of the user, and only where this app draws it. */

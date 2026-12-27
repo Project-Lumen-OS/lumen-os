@@ -2,7 +2,9 @@
 package org.lumen.report;
 
 import java.io.File;
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -169,14 +171,9 @@ final class Alive {
         StringBuilder sb = new StringBuilder();
         sb.append("The projector stopped without shutting down. Its sign of life was still on, and no orderly restart or power off followed.\n");
         switch (end) {
-            case KEPT:
-                sb.append("The log of the kernel is still in memory, so the power was never gone: a freeze, a kernel panic or a hard reset.\n\n");
-                break;
-            case SILENT:
-                sb.append("Android stopped writing its log at least a minute before the kernel did, then the power was gone: a freeze, and then the plug.\n\n");
-                break;
-            default:
-                sb.append("That start ended in a freeze, a pulled plug, a hard reset or a kernel panic: nothing on this projector tells which.\n\n");
+            case KEPT -> sb.append("The log of the kernel is still in memory, so the power was never gone: a freeze, a kernel panic or a hard reset.\n\n");
+            case SILENT -> sb.append("Android stopped writing its log at least a minute before the kernel did, then the power was gone: a freeze, and then the plug.\n\n");
+            default -> sb.append("That start ended in a freeze, a pulled plug, a hard reset or a kernel panic: nothing on this projector tells which.\n\n");
         }
         sb.append("Last sign of life: ").append(when(prev.time, tz)).append(", ").append(duration(prev.up))
                 .append(" after that start\n");
@@ -200,14 +197,12 @@ final class Alive {
         return sb.toString();
     }
 
+    private static final DateTimeFormatter UTC = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss 'UTC'", Locale.US).withZone(ZoneOffset.UTC),
+            LOCAL = DateTimeFormatter.ofPattern("HH:mm:ss 'local time, UTC'xxx", Locale.US);
+
     private static String when(long t, TimeZone tz) {
-        SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss 'UTC'", Locale.US);
-        utc.setTimeZone(TimeZone.getTimeZone("UTC"));
-        SimpleDateFormat local = new SimpleDateFormat("HH:mm:ss", Locale.US);
-        local.setTimeZone(tz);
-        int off = tz.getOffset(t) / 60_000;
-        return utc.format(t) + String.format(Locale.US, " (%s local time, UTC%s%02d:%02d)", local.format(t),
-                off < 0 ? "-" : "+", Math.abs(off) / 60, Math.abs(off) % 60);
+        Instant at = Instant.ofEpochMilli(t);
+        return UTC.format(at) + " (" + LOCAL.withZone(tz.toZoneId()).format(at) + ")";
     }
 
     private static String duration(long ms) {

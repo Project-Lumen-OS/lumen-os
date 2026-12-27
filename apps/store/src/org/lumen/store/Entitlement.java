@@ -61,21 +61,6 @@ public final class Entitlement {
         }
     }
 
-    /** The payload the module key signs for {@code item} on {@code unit} of {@code model} until {@code expires}. */
-    public static String payload(String item, String unit, String model, long expires) throws Bad {
-        if (item == null || !item.matches(ITEM)) throw new Bad("item " + item);
-        if (unit == null || !unit.matches(UNIT)) throw new Bad("unit " + unit);
-        if (model == null || !model.matches(MODEL)) throw new Bad("model " + model);
-        if (expires < 1) throw new Bad("expires " + expires);
-        return MAGIC + "\nitem " + item + "\nunit " + unit + "\nmodel " + model + "\nexpires " + expires;
-    }
-
-    /** The token of a payload and its signature. */
-    public static String token(String payload, byte[] signature) {
-        Base64.Encoder b = Base64.getUrlEncoder().withoutPadding();
-        return b.encodeToString(payload.getBytes(StandardCharsets.UTF_8)) + "." + b.encodeToString(signature);
-    }
-
     /**
      * The entitlement a token carries, when its signature is by the key of one of {@code certs} (the module key the
      * image carries) and its payload is exactly the five lines above; else {@link Bad}. It may still not hold here:

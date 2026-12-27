@@ -19,6 +19,7 @@ import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 
 import java.time.Duration;
 
@@ -69,18 +70,18 @@ public final class CastScreenTest {
         NamedResources.use(R.class);
         Receiver.enabled = true;
         PackageInfo p = new PackageInfo();
-        p.packageName = CastActivity.MIRACAST;
+        p.packageName = OtherReceivers.MIRACAST;
         p.applicationInfo = new ApplicationInfo();
-        p.applicationInfo.packageName = CastActivity.MIRACAST;
+        p.applicationInfo.packageName = OtherReceivers.MIRACAST;
         p.applicationInfo.flags = ApplicationInfo.FLAG_SYSTEM;
         ProviderInfo provider = new ProviderInfo();
-        provider.packageName = CastActivity.MIRACAST;
+        provider.packageName = OtherReceivers.MIRACAST;
         provider.name = Receiver.class.getName();
-        provider.authority = CastActivity.MIRACAST;
+        provider.authority = OtherReceivers.MIRACAST;
         provider.applicationInfo = p.applicationInfo;
         p.providers = new ProviderInfo[] {provider};
         shadowOf(app.getPackageManager()).installPackage(p);
-        ShadowContentResolver.registerProviderInternal(CastActivity.MIRACAST, Robolectric.setupContentProvider(Receiver.class, CastActivity.MIRACAST));
+        ShadowContentResolver.registerProviderInternal(OtherReceivers.MIRACAST, Robolectric.setupContentProvider(Receiver.class, OtherReceivers.MIRACAST));
         wifi.setWifiEnabled(false);
         screen = Robolectric.buildActivity(CastActivity.class);
     }
@@ -90,7 +91,7 @@ public final class CastScreenTest {
 
     /** {@code ms} go by for the screen and for what it asks beside it. */
     private void pass(long ms) {
-        Handler worker = ReflectionHelpers.getField(screen.get(), "worker");
+        Handler worker = ReflectionHelpers.getField(ReflectionHelpers.getField(screen.get(), "others"), "worker");
         for (long t = 0; t < ms; t += 500) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500));
             shadowOf(worker.getLooper()).idle();
@@ -112,6 +113,21 @@ public final class CastScreenTest {
         pass(1_000);
         assertThat(wifi.isWifiEnabled()).isTrue();
     }
+
+    /** The page looks at the receivers all the time. A press that is under way meanwhile finds its row again. */
+    @Test
+    public void aRowStaysWhileNothingChanges() {
+        screen.setup();
+        pass(5_000);
+        View row = firstRow();
+        pass(30_000);
+        assertThat(firstRow()).isSameInstanceAs(row);
+        Receiver.enabled = false;
+        pass(5_000);
+        assertThat(firstRow()).isNotSameInstanceAs(row);
+    }
+
+    private View firstRow() { return ReflectionHelpers.getField(screen.get(), "firstRow"); }
 
     @Test
     public void withScreenMirroringOffWifiStaysAsItIs() {

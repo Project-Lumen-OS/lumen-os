@@ -111,7 +111,7 @@ final class RowBinder {
 
     /** {min, max} of a slider: the profile's, the steps of the music stream for the volume. */
     int[] range(FeatureId f) {
-        if (f.is(Trait.EVERY_MODEL)) return new int[]{0, ModuleScreens.max(app, f)};
+        if (f.is(Trait.EVERY_MODEL)) return new int[]{0, ModuleScreens.volumeSteps(app)};
         return new int[]{profile.number(f.row(), "min", 0), profile.max(f, 100)};
     }
 
@@ -123,17 +123,17 @@ final class RowBinder {
     /** The row of {@code f} at the end of {@code p}; {@code open} is what OK does on a row that opens something. */
     Row add(Page p, FeatureId f, Runnable open) {
         RowForm form = form(f);
-        CharSequence title = menu.s(f.parent == FeatureId.PICTURE_PQ ? MenuLabels.pq(f.item) : MenuLabels.title(f));
+        CharSequence title = menu.s(f.title);
         Row row;
         Steps steps = null;
         switch (form) {
             case SWITCH:
-                row = new ToggleRow(app, title, (r, wanted) -> MenuController.safe("switch " + f, () -> menu.change(f, wanted ? "on" : RowForm.OFF)));
+                row = new ToggleRow(app, title, (r, wanted) -> MenuController.safe("switch " + f, () -> menu.changes.change(f, wanted ? "on" : RowForm.OFF)));
                 break;
             case MODES:                                          // as the tile's OK: the mode used last comes back
                 row = new ToggleRow(app, title, (r, wanted) -> MenuController.safe("switch " + f, () -> {
                     r.setChecked(look(f, menu.now()).on);
-                    menu.toggleEye();
+                    menu.changes.toggleEye();
                 }));
                 break;
             case STEPS:
@@ -143,7 +143,7 @@ final class RowBinder {
                 ChoiceRow c = new ChoiceRow(app, title, text.options(f, tokens, menu.now()), null);
                 Steps s = steps = new Steps(c, commit, tokens);
                 c.setOnChoice((r, i) -> MenuController.safe("choice " + f, () -> {
-                    if (i >= 0 && i < s.tokens.size()) menu.change(f, s.tokens.get(i));
+                    if (i >= 0 && i < s.tokens.size()) menu.changes.change(f, s.tokens.get(i));
                     else menu.refresh();
                 }));
                 c.setCommitDelay(commit);
@@ -163,7 +163,7 @@ final class RowBinder {
                 row = new NavRow(app, title, open);
                 break;
             case RUNS:
-                row = new NavRow(app, title, () -> MenuController.safe("action " + f, () -> menu.action(f))).setChevron(false);
+                row = new NavRow(app, title, () -> MenuController.safe("action " + f, () -> menu.changes.action(f))).setChevron(false);
                 break;
             default:
                 row = new NavRow(app, title).setChevron(false);
@@ -182,6 +182,7 @@ final class RowBinder {
     private void showRow(FeatureId f, RowForm form, Row row, Steps steps, MenuState st) {
         RowLook l = RowLook.of(f, form, st);
         if (st != null) row.setVisibility(l.shown ? View.VISIBLE : View.GONE);
+        row.setUnread(l.failed);
         if (row instanceof ToggleRow) ((ToggleRow) row).setChecked(l.on);
         else if (steps != null) showSteps(f, steps, l, st);
         else if (row instanceof SliderRow) {
@@ -305,7 +306,7 @@ final class RowBinder {
     // ================================================================== sliders
 
     private SliderRow.OnSlide slide(FeatureId f) {
-        return commit(v -> menu.change(f, Integer.toString(v)));
+        return commit(v -> menu.changes.change(f, Integer.toString(v)));
     }
 
     private static SliderRow.OnSlide commit(Consumer<Integer> send) {
@@ -338,7 +339,7 @@ final class RowBinder {
             int[] range = menu.spec.sliderRange(f);
             r = new CardSliderRow(app, name, range[0], range[1], commit(step -> {
                 String token = MenuSpec.sliderToken(tokens, step);
-                if (token != null) menu.change(f, token);
+                if (token != null) menu.changes.change(f, token);
             }), icon);
             r.setLabels(step -> {
                 String token = MenuSpec.sliderToken(tokens, step);
@@ -366,7 +367,7 @@ final class RowBinder {
 
     /** The light level on a section page: the steps, the Boost edge and the light-off edge of the card's slider. */
     void lampRow(Page p) {
-        lamp(p, p.add(new SliderRow(app, menu.s(MenuLabels.title(FeatureId.LAMP)), lampMin(), lampMax(), lampSlide())));
+        lamp(p, p.add(new SliderRow(app, menu.s(FeatureId.LAMP.title), lampMin(), lampMax(), lampSlide())));
     }
 
     /** True for the light slider of the card and its twins on section pages. */
@@ -378,7 +379,7 @@ final class RowBinder {
     private SliderRow.OnSlide lampSlide() {
         return commit(v -> {
             if (boostOn() || v > IrisRule.lampTop(menu.now(), lampMin(), lampMax()) || v < lampMin()) return;
-            menu.change(FeatureId.LAMP, Integer.toString(v));
+            menu.changes.change(FeatureId.LAMP, Integer.toString(v));
         });
     }
 

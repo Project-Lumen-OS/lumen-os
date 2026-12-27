@@ -19,7 +19,6 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.ui.Stay;
-import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Battery cards and low-battery warnings of the Play 6. Cards and notices only: Lumen never
@@ -71,9 +70,36 @@ public final class BatteryNotices {
     // Vendor power event strings (stock GmPowerManager, IPowerCallback.powerEvent(type, value)).
     static final String V_LOW = "LumensPowerSaving", V_VERY_LOW = "LowPowerAlarm", V_POWER_OFF = "LowPowerPoweroff";
     static final String V_ECO_OFF_BY_LEVEL = "false_by_level";
-    private static final String COPOWER = "ENUM_COPOWER_DEVICE_";
-    /** Source cards (type 3 values, or IGmpf2 52 without the listener). */
-    private static final int CARD_INTERNAL = 0, CARD_ADAPTER = 1, CARD_LOW_POWER = 2, CARD_STAND = 3;
+
+    /**
+     * What the projector runs on, with its card: the number of IGmpf2 52, the word of a type 3 event, the title. The stand with an adapter (4), the pairing of a stand
+     * (ACCESS_ADAPTER) and what nobody knows have none.
+     */
+    private enum Source {
+        INTERNAL(Battery.SRC_INTERNAL, "INTERNAL_BATTERY", R.string.p6_card_internal),
+        ADAPTER(Battery.SRC_ADAPTER, "STANDARD_ADAPTER", R.string.p6_card_adapter),
+        LOW_POWER(Battery.SRC_LOW_POWER, "LOW_POWER", R.string.p6_card_low_power),
+        STAND(Battery.SRC_STAND, "STANDARD_BATTERY", R.string.p6_card_stand);
+
+        private final int number, title;
+        private final String word;
+
+        Source(int number, String word, int title) {
+            this.number = number;
+            this.word = "ENUM_COPOWER_DEVICE_" + word;
+            this.title = title;
+        }
+
+        static Source of(int number) {
+            for (Source s : values()) if (s.number == number) return s;
+            return null;
+        }
+
+        static Source of(String event) {
+            for (Source s : values()) if (s.word.equals(event)) return s;
+            return null;
+        }
+    }
 
     // main thread state
     /** The source card waiting for CARD_DELAY_MS, or null. */
@@ -134,52 +160,31 @@ public final class BatteryNotices {
             sClosedAt = null;
         }
         if (old == null || Hal.isPowerListenerRegistered()) return;   // the cards come from the vendor events
-        int card = -1;
-        if (now.source != null && old.source != null) {
-            if (!now.source.equals(old.source)) card = cardOfSource(now.source);
-        } else if (now.source == null && old.adapter != null && now.adapter != null && !old.adapter.equals(now.adapter)) {
-            card = now.adapter ? CARD_ADAPTER : CARD_INTERNAL;  // IGmpf2 guard closed: 238 only
-        }
-        if (card < 0) return;
+        Source source = changed(old, now);
+        if (source == null) return;
         if (!Battery.settled()) {
             Log.i(TAG, "source change in the first 3 minutes: no card");
             return;
         }
-        showSourceCard(app, card, old.eco, "watchdog " + now.describe());
+        showSourceCard(app, source, old.eco, "watchdog " + now.describe());
     }
 
-    /** IGmpf2 52 -> card (4, the stand with adapter, has no stock card of its own: none). */
-    private static int cardOfSource(int src) {
-        switch (src) {
-            case Battery.SRC_ADAPTER: return CARD_ADAPTER;
-            case Battery.SRC_LOW_POWER: return CARD_LOW_POWER;
-            case Battery.SRC_INTERNAL: return CARD_INTERNAL;
-            case Battery.SRC_STAND: return CARD_STAND;
-            default: return -1;
-        }
-    }
-
-    /** A type 3 value -> card; ACCESS_ADAPTER (stand pairing) and unknown values: none. */
-    private static int cardOfEvent(String v) {
-        if (v == null || !v.startsWith(COPOWER)) return -1;
-        switch (v.substring(COPOWER.length())) {
-            case "INTERNAL_BATTERY": return CARD_INTERNAL;
-            case "STANDARD_ADAPTER": return CARD_ADAPTER;
-            case "LOW_POWER": return CARD_LOW_POWER;
-            case "STANDARD_BATTERY": return CARD_STAND;
-            default: return -1;
-        }
+    /** The new source of the agreed state, null for no change and for one without a card. While the IGmpf2 guard is closed 238 alone tells it. */
+    private static Source changed(Battery.State old, Battery.State now) {
+        if (now.source != null) return old.source == null || now.source.equals(old.source) ? null : Source.of(now.source);
+        if (old.adapter == null || now.adapter == null || old.adapter.equals(now.adapter)) return null;
+        return now.adapter ? Source.ADAPTER : Source.INTERNAL;
     }
 
     /** A type 3 event: the source card after CARD_DELAY_MS; a newer event replaces a waiting card. */
-    private static void queueSourceCard(Context app, int card, String why) {
+    private static void queueSourceCard(Context app, Source source, String why) {
         if (sCard != null) Ui.main().removeCallbacks(sCard);
         else sCardEcoBefore = Battery.eco();                     // power saving before this burst
         final Runnable[] self = new Runnable[1];
         self[0] = () -> {
             if (sCard != self[0]) return;
             sCard = null;
-            showSourceCard(app, card, sCardEcoBefore, why);
+            showSourceCard(app, source, sCardEcoBefore, why);
         };
         sCard = self[0];
         Ui.main().postDelayed(self[0], CARD_DELAY_MS);
@@ -189,36 +194,16 @@ public final class BatteryNotices {
      * The source card (stock BatteryHelper texts). {@code ecoBefore}: power saving at the source event; the
      * value now is Battery's (the vendor's type 5 was read meanwhile). Only while the screen is on.
      */
-    private static void showSourceCard(Context app, int card, Boolean ecoBefore, String why) {
+    private static void showSourceCard(Context app, Source source, Boolean ecoBefore, String why) {
         Boolean ecoNow = Battery.eco();
         if (ScreenState.now(app).isOff()) {
-            Log.i(TAG, "source card " + card + " not shown: screen off (" + why + ")");
+            Log.i(TAG, "source card " + source + " not shown: screen off (" + why + ")");
             return;
         }
-        int title;
-        int desc = 0;
-        switch (card) {
-            case CARD_INTERNAL:
-                title = R.string.p6_card_internal;
-                if (Boolean.TRUE.equals(ecoNow)) desc = R.string.p6_card_eco_on;
-                break;
-            case CARD_ADAPTER:
-                title = R.string.p6_card_adapter;
-                if (Boolean.TRUE.equals(ecoBefore) && Boolean.FALSE.equals(ecoNow)) desc = R.string.p6_card_eco_off;
-                break;
-            case CARD_LOW_POWER:
-                title = R.string.p6_card_low_power;
-                if (Boolean.TRUE.equals(ecoNow)) desc = R.string.p6_card_eco_on;
-                break;
-            case CARD_STAND:
-                title = R.string.p6_card_stand;
-                if (Boolean.TRUE.equals(ecoNow)) desc = R.string.p6_card_eco_on;
-                break;
-            default:
-                return;
-        }
-        Log.i(TAG, "card: source " + card + " (" + why + "), power saving " + ecoBefore + " -> " + ecoNow);
-        Notify.show(app, app.getString(title), desc != 0 ? app.getString(desc) : null);
+        boolean off = source == Source.ADAPTER && Boolean.TRUE.equals(ecoBefore) && Boolean.FALSE.equals(ecoNow);
+        boolean on = source != Source.ADAPTER && Boolean.TRUE.equals(ecoNow);
+        Log.i(TAG, "card: source " + source + " (" + why + "), power saving " + ecoBefore + " -> " + ecoNow);
+        Notify.show(app, app.getString(source.title), off ? app.getString(R.string.p6_card_eco_off) : on ? app.getString(R.string.p6_card_eco_on) : null);
     }
 
     /** Type 5 false_by_level: "Power saving is off", not while the starry sky lens is in (IGmpf2 84, stock). */
@@ -356,41 +341,38 @@ public final class BatteryNotices {
      * BatteryTestReceiver on test builds: {@code test}, the same path). Main thread.
      */
     static void onPowerEvent(Context app, int type, String value, boolean test) {
-        switch (type) {
-            case Battery.EV_LEVEL:
-                if ((V_LOW.equals(value) || V_VERY_LOW.equals(value)) && ScreenState.now(app).isOff()) {
-                    Log.i(TAG, value + ": no card while the screen is off (the level rule shows it later)");
-                } else if (V_LOW.equals(value)) {
-                    if (test || !sWarnedLow) cardLow(app, Battery.LOW);
-                    sWarnedLow = true;
-                } else if (V_VERY_LOW.equals(value)) {
-                    if (test || !sWarnedVeryLow) cardVeryLow(app, Battery.VERY_LOW);
-                    sWarnedLow = sWarnedVeryLow = true;
-                } else if (V_POWER_OFF.equals(value)) {
-                    startCountdown(app);
-                }                                                // a plain level: the read decides
-                break;
-            case Battery.EV_SOURCE_TYPE:
-                if ((COPOWER + "STANDARD_ADAPTER").equals(value) || (COPOWER + "LOW_POWER").equals(value)) {
-                    cancelWarnings(app, "type 3 " + value);
-                } else if ((COPOWER + "STANDARD_BATTERY").equals(value)) {
-                    Hal.query((g, g2) -> g2.isIdentityOpen() ? g2.getStandBatteryLevel() : null, v -> {   // IGmpf2 51
-                        Log.i(TAG, "stand battery " + (v == null ? "not read" : v + " %"));
-                        if (v != null && v > Battery.EMPTY) {
-                            cancelWarnings(app, "type 3 " + value + ", stand " + v + " %");
-                        }
-                    });
-                }
-                int card = cardOfEvent(value);
-                if (card >= 0) queueSourceCard(app, card, "type 3 " + value);
-                break;
-            case Battery.EV_ECO:
-                if (V_ECO_OFF_BY_LEVEL.equals(value)) ecoOffCard(app);
-                break;
-            default:                                             // 0: the read decides (238); 4, 6, 7: no card
-                break;
+        if (type == Battery.EV_LEVEL) onLevelWord(app, value, test);
+        else if (type == Battery.EV_SOURCE_TYPE) onSource(app, Source.of(value), "type 3 " + value);
+        else if (type == Battery.EV_ECO && V_ECO_OFF_BY_LEVEL.equals(value)) ecoOffCard(app);
+        updateUp();                                                // 0: the read decides (238); 4, 6, 7: no card
+    }
+
+    /** A warning of the vendor in place of a level; for a plain level the read decides. */
+    private static void onLevelWord(Context app, String value, boolean test) {
+        boolean low = V_LOW.equals(value), veryLow = V_VERY_LOW.equals(value);
+        if (V_POWER_OFF.equals(value)) {
+            startCountdown(app);
+        } else if ((low || veryLow) && ScreenState.now(app).isOff()) {
+            Log.i(TAG, value + ": no card while the screen is off (the level rule shows it later)");
+        } else if (low) {
+            if (test || !sWarnedLow) cardLow(app, Battery.LOW);
+            sWarnedLow = true;
+        } else if (veryLow) {
+            if (test || !sWarnedVeryLow) cardVeryLow(app, Battery.VERY_LOW);
+            sWarnedLow = sWarnedVeryLow = true;
         }
-        updateUp();
+    }
+
+    private static void onSource(Context app, Source source, String why) {
+        if (source == null) return;
+        if (source == Source.ADAPTER || source == Source.LOW_POWER) cancelWarnings(app, why);
+        if (source == Source.STAND) {
+            Hal.query((g, g2) -> g2.isIdentityOpen() ? g2.getStandBatteryLevel() : null, v -> {   // IGmpf2 51
+                Log.i(TAG, "stand battery " + (v == null ? "not read" : v + " %"));
+                if (v != null && v > Battery.EMPTY) cancelWarnings(app, why + ", stand " + v + " %");
+            });
+        }
+        queueSourceCard(app, source, why);
     }
 
     // ================================================================== the countdown

@@ -13,8 +13,7 @@ import org.lumen.stats.StatsState;
  * Anonymous usage statistics (docs/privacy) of the updater, sent by the one client of every projector
  * (apps/core/lumen-stats: the body, the once per start / once a day rule, the model from the device registry, the
  * serial, a DSU trial run). This app keeps only its own part: the state lives in Store (the install id of an
- * installed projector stays the same across updates), the update method recorded at an install, and nothing is sent
- * while the one-time notice after an update is due (Notice, Store.noticeDue). The shared menu sets the consent read by StatsClient.
+ * installed projector stays the same across updates), and the update method recorded at an install. The shared menu sets the consent read by StatsClient.
  */
 public final class Stats {
     private Stats() {}
@@ -24,14 +23,14 @@ public final class Stats {
 
     public static boolean configured() { return Ping.configured(); }
 
-    /** Called at the start of every online check (Checker.check), when the notice closes and after boot (CheckJob
+    /** Called at the start of every online check (Checker.check) and after boot (CheckJob
      * JOB_STATS): never blocks, never throws. */
     static void maybeSend(Context c) {
         try {
             Store st = Store.get(c);
             st.resetStatsDelivery();
             StatsClient.maybeSend(c, new State(st), new Release(Ota.currentVersion(), Ota.currentVersionCode(),
-                    Ota.buildId()), st.noticeDue());
+                    Ota.buildId()));
         } catch (Throwable t) {
             Log.i(Ota.TAG, "stats: " + t);
         }

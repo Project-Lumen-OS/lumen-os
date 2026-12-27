@@ -13,7 +13,7 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.lumen.menu.KeyTools;
+import org.lumen.projector.ui.KeyTools;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.panel.Play6AdjustSession;
@@ -37,7 +37,6 @@ public final class Play6ZoomTest extends Play6Session {
     @Override protected void vendor() {
         ReflectionHelpers.setStaticField(OverlayHost.class, "sInstance", null);
         ReflectionHelpers.setStaticField(OwedStore.class, "sCalls", null);
-        ReflectionHelpers.setStaticField(Play6Zoom.class, "sUnsupported", false);
         Vendor.second = true;
         Vendor.otherwise = 1;
         for (String none : new String[] {"118", "141"}) Vendor.ANSWERS.put(none, 0);

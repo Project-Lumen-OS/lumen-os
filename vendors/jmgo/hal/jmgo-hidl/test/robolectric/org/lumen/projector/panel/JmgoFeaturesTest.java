@@ -2,14 +2,17 @@
 package org.lumen.projector.panel;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.app.Application;
+import android.media.AudioDeviceInfo;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.jmgo.light.DlpBrightness;
@@ -18,13 +21,22 @@ import org.lumen.jmgo.power.FakeShark;
 import org.lumen.jmgo.shark.SharkCall;
 import org.lumen.jmgo.tv.FakeTv;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.R;
+import org.lumen.projector.audio.JmgoPeq;
+import org.lumen.projector.audio.JmgoPeqTest;
+import org.lumen.projector.audio.PeqEngine;
+import org.lumen.projector.audio.PeqProfile;
 import org.lumen.projector.light.FirstLight;
+import org.lumen.testkit.FakeAudio;
+import org.lumen.testkit.NamedResources;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 /** The rows of the JMGO adapter over a vendor that keeps the light and the projection mode. */
 @RunWith(RobolectricTestRunner.class)
@@ -161,6 +173,24 @@ public final class JmgoFeaturesTest {
         assertThat(tv.writes).isEmpty();
     }
 
+    /** The row is there with the effect of Android, names the preset, and goes while the sound is elsewhere. */
+    @Test @Config(shadows = {FakeAudio.class, NamedResources.class}) public void theEqualizerNamesItsPreset() {
+        NamedResources.use(R.class);
+        assertThat(read(menu).hidden(FeatureId.SOUND_EQ)).isTrue();
+        JmgoPeqTest.theVendorHasTheEffect();
+        JmgoPeq.install(app);
+        assertThat(read(menu).get(FeatureId.SOUND_EQ)).isEqualTo("eq_preset_flat");
+        PeqEngine.get().choose(PeqProfile.ANY_MODE, PeqProfile.NIGHT);
+        assertThat(read(menu).get(FeatureId.SOUND_EQ)).isEqualTo("eq_preset_night");
+        FakeAudio.of(app).connect(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "00:11:22:33:44:55", "Headphones");
+        assertThat(read(menu).hidden(FeatureId.SOUND_EQ)).isTrue();
+    }
+
+    @After public void noEqualizer() {
+        ReflectionHelpers.setStaticField(JmgoPeq.class, "sVendor", null);
+        ReflectionHelpers.setStaticField(PeqEngine.class, "sEngine", null);
+    }
+
     /** Two services of the vendor: one that is gone takes only its own rows with it. */
     @Test public void theLightStaysWhenTheTvServiceIsGone() {
         hal.currents = "R400G350B380C0";
@@ -173,7 +203,14 @@ public final class JmgoFeaturesTest {
         tv.dead = false;
         hal.dead = true;
         now = read(menu);
-        assertThat(now.hidden(FeatureId.LAMP)).isTrue();
+        assertWithMessage("the light had a level, and says nothing now").that(now.known(FeatureId.LAMP)).isEqualTo(Known.FAILED);
         assertThat(now.number(FeatureId.PQ_CONTRAST)).isEqualTo(50);
+        tv.dead = true;
+        now = read(menu);
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MODE, FeatureId.PQ_CONTRAST, FeatureId.PICTURE_NOISE}) {
+            assertWithMessage("%s stays in its place without a value", f).that(now.known(f)).isEqualTo(Known.FAILED);
+        }
+        assertThat(now.hidden(FeatureId.PICTURE_SETTINGS)).isFalse();
+        assertThat(now.hidden(FeatureId.PICTURE_DV_SCREEN)).isTrue();
     }
 }

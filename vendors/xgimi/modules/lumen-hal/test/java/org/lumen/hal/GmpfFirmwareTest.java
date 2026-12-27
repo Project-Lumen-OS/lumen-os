@@ -40,14 +40,14 @@ final class GmpfFirmwareTest {
     @Test
     void theOtherRowsOfAFirmware() {
         for (GmpfModel m : GmpfModel.all()) {
-            boolean wide = X50.contains(m.model) || TITAN.contains(m.model), flagship = FLAGSHIP.contains(m.model);
+            boolean wide = X50.contains(m.model) || TITAN.contains(m.model), flagship = FLAGSHIP.contains(m.model), xgimi = !"G0153".equals(m.model);   // the stock of Dangbei sends neither the lens memory nor the colour space
             for (String fw : FIRMWARES) {
                 String what = m.model + " " + fw;
                 assertWithMessage(what).that(GmpfFirmware.offered("keystone.color_uniformity", m.model, fw)).isEqualTo(wide && !"v1.2.54".equals(fw));
-                assertWithMessage(what).that(GmpfFirmware.offered("zoom.memory", m.model, fw)).isEqualTo(wide || flagship);
+                assertWithMessage(what).that(GmpfFirmware.offered("zoom.memory", m.model, fw)).isEqualTo(wide || flagship && xgimi);
                 assertWithMessage(what).that(GmpfFirmware.SHIFT_PAGE.offered(m.rule, fw)).isEqualTo(wide || flagship);
                 assertWithMessage(what).that(GmpfFirmware.SHIFT_PAGE_107.offered(m.rule, fw)).isEqualTo(BY_107.contains(m.model));
-                assertWithMessage(what).that(GmpfFirmware.HDMI_COLOR_SPACE.offered(m.rule, fw)).isEqualTo(flagship || sinceDynamicBlack(m.model, fw));
+                assertWithMessage(what).that(GmpfFirmware.HDMI_COLOR_SPACE.offered(m.rule, fw)).isEqualTo(flagship && xgimi || sinceDynamicBlack(m.model, fw));
                 assertWithMessage(what).that(GmpfFirmware.AI_CONTRAST_IN_HDR.offered(m.rule, fw)).isEqualTo(sinceDynamicBlack(m.model, fw));
             }
         }

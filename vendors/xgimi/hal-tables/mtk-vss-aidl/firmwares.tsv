@@ -1,0 +1,3 @@
+# The interface of the frame capture service and its answer to getInterfaceHash, which GmpfIface.MTK_VSS of the app expects.
+firmware	interface	answer	read
+mt9681	v1	54aac0d19bbd5023d286347396c1febb6b404864	vendor/lib/vendor.mediatek.tv.mtkvsscapture-V1-ndk.so of X50 and TITAN v1.3.38, RS30 v1.2.27, G0169 and G0170 v1.1.66, G0171 v1.2.11 and MIRA v1.3.1

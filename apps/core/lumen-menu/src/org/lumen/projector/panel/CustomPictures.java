@@ -64,19 +64,26 @@ public final class CustomPictures implements ValueSource {
 
     /** The vendor ids that are user modes: those of the stock list and the one made just now. Any thread. */
     public static Set<Integer> ids(Context c) {
-        Set<Integer> ids = load(c).ids();
+        Set<Integer> ids = loaded(c).ids();
         Integer m = made;
         if (m != null) ids.add(m);
         return ids;
     }
 
+    /** The modes of the user, null when Android does not say them now: no list may be written then, it would take the names of the others away. */
     static CustomModes load(Context c) {
         try {
             return CustomModes.parse(Settings.System.getString(c.getContentResolver(), CustomModes.SETTING));
         } catch (RuntimeException e) {
             Log.w(TAG, "read " + e);
-            return CustomModes.NONE;
+            return null;
         }
+    }
+
+    /** The same for whoever only shows them: a list that is not known names none. */
+    static CustomModes loaded(Context c) {
+        CustomModes m = load(c);
+        return m == null ? CustomModes.NONE : m;
     }
 
     /** Writes the list and reads it back; false when the setting did not take it. */
@@ -95,7 +102,7 @@ public final class CustomPictures implements ValueSource {
      * only while one of them is in use (stock isCustomizeImageMode).
      */
     @Override public void read(MenuState now, MenuState.Builder b) {
-        if (profile.has(FeatureId.PICTURE_CUSTOM_NEW)) b.add(load(app).rows(profile.options(FeatureId.PICTURE_MODE), now));
+        if (profile.has(FeatureId.PICTURE_CUSTOM_NEW)) b.add(loaded(app).rows(profile.options(FeatureId.PICTURE_MODE), now));
     }
 
     /** Who waits for the name typed on the shared edit screen (one at a time, the screen is modal). */
@@ -142,7 +149,8 @@ public final class CustomPictures implements ValueSource {
     /** The mode list's "Custom" entry: asks for the name of a new mode; {@code then} gets it. */
     static void askName(Context app, Consumer<String> then) {
         CustomModes there = load(app);
-        if (there.full()) return;
+        if (there == null) TvFocus.toast(app, R.string.lumen_m_toast_failed, false);
+        if (there == null || there.full()) return;
         namingList = there;
         naming = then;
         if (!TextEditActivity.open(app, TextFields.PICTURE_MODE_NAME)) naming = null;
@@ -151,13 +159,15 @@ public final class CustomPictures implements ValueSource {
     /** A new mode called {@code name}, made from the one in use. */
     @Override public void set(FeatureId f, String name, Consumer<Result> cb) {
         if (f != FeatureId.PICTURE_CUSTOM_NEW) { cb.accept(Result.failed(null)); return; }
-        if (!dev.ready()) { cb.accept(Result.notReady()); return; }
+        // no mode is made whose name has no place to go: the vendor keeps it, and no menu could delete it
+        CustomModes there = load(app);
+        if (!dev.ready() || there == null) { cb.accept(Result.notReady()); return; }
         dev.run(FeatureId.PICTURE_CUSTOM_NEW, r -> {
             Integer id = r == null || r.after == null ? null : CustomModes.value(r.after.get(FeatureId.PICTURE_MODE));
             // stock adds the name as soon as the vendor gave the id, before the mode is selected
-            if (id != null && !save(app, load(app).plus(new CustomMode(name, id)))) Log.w(TAG, "name of " + id + " not stored");
-            Log.i(TAG, "new mode " + name + " -> " + id + " " + (r == null ? null : r.kind));
-            cb.accept(r == null || r.kind != ResultKind.DONE || id == null ? Result.failed(null) : r);
+            boolean named = id != null && save(app, there.plus(new CustomMode(name, id)));
+            Log.i(TAG, "new mode " + name + " -> " + id + " " + (r == null ? null : r.kind) + (named ? "" : ", its name is not stored"));
+            cb.accept(r == null || r.kind != ResultKind.DONE || !named ? Result.failed(r == null ? null : r.after) : r);
         });
     }
 
@@ -170,7 +180,7 @@ public final class CustomPictures implements ValueSource {
         return f == FeatureId.PICTURE_CUSTOM_DELETE ? new Confirm("lumen_m_custom_delete_ask", null, "lumen_m_custom_confirm") : null;
     }
 
-    private CustomMode inUse(MenuState now) { return now == null ? null : load(app).of(now.get(FeatureId.PICTURE_MODE)); }
+    private CustomMode inUse(MenuState now) { return now == null ? null : loaded(app).of(now.get(FeatureId.PICTURE_MODE)); }
 
     /** "Delete" of the user mode in use: the vendor's delete, then the name. */
     @Override public void run(FeatureId f, Consumer<Result> cb) {
@@ -183,7 +193,8 @@ public final class CustomPictures implements ValueSource {
                 Log.i(TAG, "delete " + m + " " + (r == null ? null : r.kind));
                 boolean gone = r != null && r.kind == ResultKind.DONE;
                 if (gone) made = null;
-                cb.accept(gone && save(app, load(app).minus(m.value)) ? r : Result.failed(null));
+                CustomModes there = load(app);
+                cb.accept(gone && there != null && save(app, there.minus(m.value)) ? r : Result.failed(r == null ? null : r.after));
             });
         });
     }

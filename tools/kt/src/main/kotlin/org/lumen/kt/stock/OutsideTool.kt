@@ -12,7 +12,7 @@ class OutsideTool(private val name: String) {
     } ?: name
 
     fun lines(vararg words: String): List<String> {
-        val answer = try { Tree.exec(listOf(file) + words, null) } catch (wrong: java.io.IOException) { throw ToolError("there is no $name. ANDROID_HOME names the SDK, ANDROID_NDK_HOME the NDK (docs/ENVIRONMENT.md)") }
+        val answer = try { Tree.exec(listOf(file) + words) } catch (wrong: java.io.IOException) { throw ToolError("there is no $name. ANDROID_HOME names the SDK, ANDROID_NDK_HOME the NDK (docs/ENVIRONMENT.md)") }
         if (answer.rc != 0) throw ToolError("$name ${words.last()}: ${answer.err.decodeToString().trim()}")
         return answer.out.decodeToString().lines()
     }

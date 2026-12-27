@@ -42,8 +42,14 @@ final class SoundOutputsTest {
         return String.join(" | ", l);
     }
 
-    private static SoundOutputs.Row row(SoundOutputs o, String kind) {
-        for (SoundOutputs.Row r : o.rows) if (kind.equals(r.kind) && !r.offline()) return r;
+    private static SoundOutputs.Row row(SoundOutputs o, Output kind) {
+        for (SoundOutputs.Row r : o.rows) if (kind == r.kind() && !r.offline()) return r;
+        return null;
+    }
+
+    /** The row of the stored choice, null while it is not known. */
+    private static SoundOutputs.Row selected(SoundOutputs o) {
+        for (SoundOutputs.Row r : o.rows) if (r.selected()) return r;
         return null;
     }
 
@@ -54,48 +60,52 @@ final class SoundOutputsTest {
         SoundOutputs c1 = SoundOutputs.of(ALL, Arrays.asList("auto", "speaker", "arc", "wired"), "auto", lg, false, "pcm");
         assertWithMessage("C1 rows: Auto, Speaker, the soundbar by its CEC name, the jack by hand, the paired headphones offline")
                 .that(rows(c1)).isEqualTo("auto [x] | speaker | arc 'LG SOUND BAR' arc connected playing | wired jack by_hand" + " | (bt) 'UGREEN Max5s' bt offline");
-        assertWithMessage("C1 card: the soundbar").that(c1.now == null ? null : c1.now.name).isEqualTo("LG SOUND BAR");
+        assertWithMessage("C1 card: the soundbar").that(c1.now == null ? null : c1.now.name()).isEqualTo("LG SOUND BAR");
         assertWithMessage("C1 card: picked automatically").that(c1.nowAuto).isTrue();
         assertWithMessage("C1 card: the format while the sound goes to ARC").that(c1.nowFormat).isEqualTo("pcm");
-        assertWithMessage("C1 selected: Auto").that(c1.selected().token).isEqualTo("auto");
+        assertWithMessage("C1 selected: Auto").that(selected(c1).token()).isEqualTo("auto");
         SoundOutputs.Row off = c1.rows.get(c1.rows.size() - 1);
-        assertWithMessage("offline row: no choice token, only Connect").that(off.offline() && off.token == null).isTrue();
-        assertWithMessage("offline row: never selected, never playing").that(!off.selected && !off.playing).isTrue();
+        assertWithMessage("offline row: no choice token, only Connect").that(off.offline() && off.token() == null).isTrue();
+        assertWithMessage("offline row: never selected, never playing").that(!off.selected() && !off.playing()).isTrue();
     }
 
     @Test void theHeadphonesChosenByHand() {
         // C2: headphones on the jack chosen by hand, the soundbar stays connected and listed
         SoundOutputs c2 = SoundOutputs.of(ALL, Arrays.asList("auto", "speaker", "arc", "wired"), "wired", hp, false, "pcm");
-        assertWithMessage("C2 card: headphones (the module's label)").that(c2.now == null ? null : c2.now.kind).isEqualTo("wired");
+        assertWithMessage("C2 card: headphones (the module's label)").that(c2.now == null ? null : c2.now.kind()).isEqualTo(Output.WIRED);
         assertWithMessage("C2 card: picked by hand").that(c2.nowAuto).isFalse();
         assertWithMessage("C2 card: no format off ARC").that(c2.nowFormat).isNull();
-        assertWithMessage("C2: the soundbar row stays").that(row(c2, "arc") != null && !row(c2, "arc").playing).isTrue();
-        assertWithMessage("C2: one playing mark").that(count(c2) == 1 && row(c2, "wired").playing && row(c2, "wired").selected).isTrue();
+        assertWithMessage("C2: the soundbar row stays").that(row(c2, Output.ARC) != null && !row(c2, Output.ARC).playing()).isTrue();
+        assertWithMessage("C2: one playing mark").that(count(c2) == 1 && row(c2, Output.WIRED).playing() && row(c2, Output.WIRED).selected()).isTrue();
     }
 
     @Test void theSpeakerKeepsTheSoundbar() {
         // Speaker keeps ARC (stock: an output choice is only FOR_MEDIA): the soundbar row stays and System Audio is untouched
         SoundOutputs s = SoundOutputs.of(ALL, Arrays.asList("auto", "speaker", "arc", "wired"), "speaker", sp, false, "pcm");
         assertWithMessage("Speaker chosen: the soundbar row stays, connected")
-                .that(row(s, "arc") != null && SoundOutputs.CONNECTED.equals(row(s, "arc").state)).isTrue();
+                .that(row(s, Output.ARC) != null && SoundOutputs.State.CONNECTED.equals(row(s, Output.ARC).state())).isTrue();
         assertWithMessage("Speaker chosen: card = speaker by hand, no format")
-                .that(s.now != null && "speaker".equals(s.now.kind) && !s.nowAuto && s.nowFormat == null).isTrue();
+                .that(s.now != null && s.now.kind() == Output.SPEAKER && !s.nowAuto && s.nowFormat == null).isTrue();
     }
 
     @Test void autoIsWhatIsChosenWithoutAChoice() {
-        for (String ch : new String[]{null, "", "bogus", "AUTO", "auto"}) {
-            assertWithMessage("choice " + ch + " = Auto selected").that(SoundOutputs.of(ALL, null, ch, sp, true, null).selected().token).isEqualTo("auto");
+        for (String ch : new String[]{"", "bogus", "AUTO", "auto"}) {
+            assertWithMessage("choice " + ch + " = Auto selected").that(selected(SoundOutputs.of(ALL, null, ch, sp, true, null)).token()).isEqualTo("auto");
         }
-        assertWithMessage("a runtime token with a number is its kind (Z9X bt2)").that(SoundOutputs.kindOf("bt2")).isEqualTo("bt");
+        SoundOutputs early = SoundOutputs.of(ALL, null, null, sp, true, null);
+        assertWithMessage("a choice that was not read yet is not Auto").that(selected(early)).isNull();
+        assertWithMessage("a choice that was not read yet: who picked the speaker is not known").that(early.nowAuto).isNull();
+        assertWithMessage("a choice that was not read yet: the speaker plays").that(early.now.kind()).isEqualTo(Output.SPEAKER);
+        assertWithMessage("a runtime token with a number is its kind (Z9X bt2)").that(Output.of("bt2")).isEqualTo(Output.BT);
         OutputDevice.Scan bt = new OutputDevice.Scan(Collections.singletonList(dev(OutputDevice.BT, "11:22", "Sony WH")), null,
                 OutputDevice.BT, "11:22", null);
         SoundOutputs b = SoundOutputs.of(ALL, Arrays.asList("auto", "speaker", "bt2"), "bt2", bt, true, null);
         assertWithMessage("Bluetooth by its name, selected and playing")
-                .that(row(b, "bt") != null && "Sony WH".equals(row(b, "bt").name) && row(b, "bt").selected && row(b, "bt").playing && !b.nowAuto).isTrue();
-        assertWithMessage("a choice row carries the device's own token (the adapter's set path)").that(row(b, "bt").token).isEqualTo("bt2");
+                .that(row(b, Output.BT) != null && "Sony WH".equals(row(b, Output.BT).name()) && row(b, Output.BT).selected() && row(b, Output.BT).playing() && !b.nowAuto).isTrue();
+        assertWithMessage("a choice row carries the device's own token (the adapter's set path)").that(row(b, Output.BT).token()).isEqualTo("bt2");
         SoundOutputs ba = SoundOutputs.of(ALL, Arrays.asList("auto", "speaker", "bt"), "auto", bt, true, null);
         assertWithMessage("Auto on Bluetooth: Auto selected, the headphones play, picked automatically")
-                .that(ba.selected().token.equals("auto") && row(ba, "bt").playing && ba.nowAuto).isTrue();
+                .that(selected(ba).token().equals("auto") && row(ba, Output.BT).playing() && ba.nowAuto).isTrue();
     }
 
     @Test void aChosenOutputThatIsAwayStaysChosen() {
@@ -104,8 +114,8 @@ final class SoundOutputsTest {
                 OutputDevice.SPEAKER, "", null);
         SoundOutputs g = SoundOutputs.of(ALL, Arrays.asList("auto", "speaker", "bt"), "bt", gone, true, null);
         assertWithMessage("chosen Bluetooth away: its row selected, not connected")
-                .that(row(g, "bt") != null && row(g, "bt").selected && row(g, "bt").state == null).isTrue();
-        assertWithMessage("chosen Bluetooth away: the speaker plays, picked automatically").that("speaker".equals(g.now.kind) && g.nowAuto).isTrue();
+                .that(row(g, Output.BT) != null && row(g, Output.BT).selected() && row(g, Output.BT).state() == null).isTrue();
+        assertWithMessage("chosen Bluetooth away: the speaker plays, picked automatically").that(g.now.kind() == Output.SPEAKER && g.nowAuto).isTrue();
     }
 
     @Test void pairedDevicesThatAreOffAreListed() {
@@ -117,25 +127,25 @@ final class SoundOutputsTest {
                 .that(rows(o1)).isEqualTo("auto [x] | speaker playing | (bt) 'A' bt offline" + " | (bt) 'B' bt offline");
         SoundOutputs o2 = SoundOutputs.of(Arrays.asList("auto", "speaker", "arc"), null, "auto", only, true, null);
         assertWithMessage("a model without Bluetooth: no offline rows").that(rows(o2)).isEqualTo("auto [x] | speaker playing");
-        assertWithMessage("never a playing mark on Auto").that(SoundOutputs.of(ALL, null, "auto", only, true, null).rows.get(0).playing).isFalse();
+        assertWithMessage("never a playing mark on Auto").that(SoundOutputs.of(ALL, null, "auto", only, true, null).rows.get(0).playing()).isFalse();
     }
 
     @Test void aJackThatIsNotSensedIsAlwaysListed() {
         // the jack: sensed (X50, Z9X) = listed while plugged; not sensed (HB) = always listed, chosen by hand
         OutputDevice.Scan none = new OutputDevice.Scan(null, null, OutputDevice.SPEAKER, "", null);
-        assertWithMessage("jack sensed, nothing plugged: no headphones row").that(row(SoundOutputs.of(ALL, null, "auto", none, true, null), "wired")).isNull();
+        assertWithMessage("jack sensed, nothing plugged: no headphones row").that(row(SoundOutputs.of(ALL, null, "auto", none, true, null), Output.WIRED)).isNull();
         SoundOutputs hb = SoundOutputs.of(ALL, null, "auto", none, false, null);
         assertWithMessage("jack not sensed: the headphones row, chosen by hand")
-                .that(row(hb, "wired") != null && SoundOutputs.BY_HAND.equals(row(hb, "wired").state)).isTrue();
-        assertWithMessage("jack not sensed: Auto never shows the headphones playing").that(row(hb, "wired").playing).isFalse();
-        assertWithMessage("jack sensed and plugged: no by hand line").that(row(SoundOutputs.of(ALL, null, "auto", hp, true, null), "wired").state).isNull();
+                .that(row(hb, Output.WIRED) != null && SoundOutputs.State.BY_HAND.equals(row(hb, Output.WIRED).state())).isTrue();
+        assertWithMessage("jack not sensed: Auto never shows the headphones playing").that(row(hb, Output.WIRED).playing()).isFalse();
+        assertWithMessage("jack sensed and plugged: no by hand line").that(row(SoundOutputs.of(ALL, null, "auto", hp, true, null), Output.WIRED).state()).isNull();
         assertWithMessage("a model without a jack: no headphones row even plugged")
-                .that(row(SoundOutputs.of(Arrays.asList("auto", "speaker", "arc", "bt", "usb"), null, "wired", hp, false, null), "wired")).isNull();
+                .that(row(SoundOutputs.of(Arrays.asList("auto", "speaker", "arc", "bt", "usb"), null, "wired", hp, false, null), Output.WIRED)).isNull();
     }
 
     private static int count(SoundOutputs o) {
         int n = 0;
-        for (SoundOutputs.Row r : o.rows) if (r.playing) n++;
+        for (SoundOutputs.Row r : o.rows) if (r.playing()) n++;
         return n;
     }
 
@@ -150,7 +160,7 @@ final class SoundOutputsTest {
             List<String> model = p.options(FeatureId.SOUND_OUTPUT);
             SoundOutputs o = SoundOutputs.of(model, null, "auto", full, p.jackSensed(), null);
             List<String> kinds = new ArrayList<>();
-            for (SoundOutputs.Row r : o.rows) if (!r.offline()) kinds.add(r.kind);
+            for (SoundOutputs.Row r : o.rows) if (!r.offline()) kinds.add(r.kind().token);
             assertWithMessage(d + ": the stock outputs, in the stock order").that(kinds).isEqualTo(model);
             assertWithMessage(d + ": the paired device offline only where Bluetooth is stock").that(model.contains("bt") == (o.rows.size() > kinds.size())).isTrue();
             assertWithMessage(d + ": Auto and Speaker first").that(model.size() >= 2 && model.get(0).equals("auto") && model.get(1).equals("speaker")).isTrue();
@@ -169,11 +179,11 @@ final class SoundOutputsTest {
     @Test void theOpticalJackIsChosenByHand() {
         SoundOutputs opt = SoundOutputs.of(WITH_OPTICAL, null, "optical", OutputDevice.Scan.empty(), true, "bypass");
         assertWithMessage("the optical row is listed with nothing connected, selected when chosen")
-                .that(opt.selected() != null && "optical".equals(opt.selected().kind) && opt.rows.get(2).kind.equals("optical")).isTrue();
+                .that(selected(opt) != null && selected(opt).kind() == Output.OPTICAL && opt.rows.get(2).kind() == Output.OPTICAL).isTrue();
         OutputDevice.Scan playOpt = new OutputDevice.Scan(Collections.<OutputDevice>emptyList(), Collections.<OutputDevice>emptyList(),
                 OutputDevice.OPTICAL, "", null);
         SoundOutputs po = SoundOutputs.of(WITH_OPTICAL, null, "optical", playOpt, true, "bypass");
         assertWithMessage("playing on the optical jack: the card names it, by hand, with the audio format")
-                .that(po.now != null && "optical".equals(po.now.kind) && !po.nowAuto && "bypass".equals(po.nowFormat)).isTrue();
+                .that(po.now != null && po.now.kind() == Output.OPTICAL && !po.nowAuto && "bypass".equals(po.nowFormat)).isTrue();
     }
 }

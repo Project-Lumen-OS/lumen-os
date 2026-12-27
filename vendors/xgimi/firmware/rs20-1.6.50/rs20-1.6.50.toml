@@ -1,6 +1,11 @@
-extends = 'vendors/xgimi/hal-tables/gmpf-hidl-330'
+extends = 'vendors/xgimi/lines/rs20'
 
 [device]
-# The RS 20 models on stock v1.6.50 (official folder MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317): one vendor build. Its HAL
-# table and menu layer: vendors/xgimi/hal-tables/gmpf-hidl-330 (the same gmpf library).
+# The RS 20 models on stock v1.6.50 (official folder MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317): one vendor build, with the
+# gmpf library of v1.6.55
 vendor_firmware = 'v1.6.50'
+hal_firmwares = 'rs20-v1.6.50'
+
+[image]
+# the package of the projector app with the numbers of that library, whose IGmpf2 has 330 methods
+projector = 'rs20-330'

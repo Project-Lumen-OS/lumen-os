@@ -1,0 +1,28 @@
+# The remote that each model comes with, by its firmware string (persist.xgimi.rc.version of the stock). It decides the hint "focus.guide" of the
+# model's menu.json, which counts until Lumen has read the string of the remote in use (focus_guide.tsv). The remotes of the RS 20 line differ
+# from unit to unit (G0088: B940D in LR-03735T, B990C in LR-1SCDPG), so its models have no row.
+# Read by apps/core/lumen-menu/test/java/org/lumen/menu/FocusGuideTest.java, which holds the menu of every model against both tables.
+# Columns (tab separated): the code of the model, the string, where it is from
+model	version	evidence
+G0111	B970C_CY07_CY_V1.0.4	getprop of the stock
+G0100	B970C_CY07_CY_V1.0.4	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-NEA2A4, stock v1.2.80)
+G0155	B870C_CY07_CY_V1.0.5	getprop of the stock
+G0170	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of a Lumen Installer report (G0170 stock v1.2.5)
+G0168	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-UVPX3C, G0168 stock v1.2.5)
+G0169	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-UKR0SA, G0169 stock v1.1.66)
+G0171	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-UBWTHB, G0171 stock v1.2.11)
+G0114	B940D_TLW_JH_V0.0.2	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-T81TBM, stock v1.1.44)
+G0115	B970C_CY03_CY_V1.0.6	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-1FTFZ1)
+G0124	B940D_TLW_JH_V0.0.2	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-15R32A)
+G0125	B940D_TLW_JH_V0.0.2	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-5SN4Y3)
+G0104	B870C	no getprop of the MIRA line (v1.3.1 OTA only): the RS30 family remote of G0155, assumed (needs a unit)
+G0109	B870C	no getprop of the MIRA line (v1.3.1 OTA only): the RS30 family remote of G0155, assumed (needs a unit)
+G0110	B972C_CY07_CY_V1.0.10	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-1APAWY)
+H0061	B975D_CY03_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-FS2F1T, stock v1.3.44)
+H0062	B975D_CY03_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-H344XA, stock v1.3.44)
+H0063	B975D_CY03_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-MXYJYJ)
+G0130	B940D_CY06_CY_V1.0.3	getprop of the stock (a tester's Z9X HB on stock; G0148 and G0118 share the HB profile and its picture)
+G0147	B940D_CY06_CY_V1.0.3	Lumen Installer report LR-UEB53Z (a G0147 on stock v3.2.1) getprop persist.xgimi.rc.version, the remote of the HB line
+G0082	B940D_CY06_CY_V1.0.3	getprop of the stock (vendors/xgimi/modules/lumen-about/test/models/G0082.props)
+G0058	B940D_CY06_CY_V1.0.3	getprop of the stock (vendors/xgimi/modules/lumen-about/test/models/G0058.props)
+G0070	B970C_CY03B_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-SV830P, stock v1.6.3)

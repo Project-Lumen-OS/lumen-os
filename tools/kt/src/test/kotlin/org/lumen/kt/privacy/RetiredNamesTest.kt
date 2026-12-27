@@ -25,14 +25,15 @@ class RetiredNamesTest {
     private val word = "see https://$name/x\n".toByteArray()
     private val clean = "nothing here\n".toByteArray()
 
-    private fun git(vararg words: String) = Tree.exec(listOf("git", "-C", "$tmp") + words, null).let { assertWithMessage(String(it.err)).that(it.rc).isEqualTo(0) }
+    private fun git(vararg words: String) = Tree.exec(listOf("git", "-C", "$tmp") + words).let { assertWithMessage(String(it.err)).that(it.rc).isEqualTo(0) }
     private fun put(path: String, bytes: ByteArray) = File("$tmp", path).run { parentFile.mkdirs(); writeBytes(bytes) }
     private fun link(path: String, to: String) { File("$tmp", path).parentFile.mkdirs(); Files.createSymbolicLink(tmp.resolve(path), Path.of(to)) }
     private fun track(vararg files: Pair<String, ByteArray>) { for ((path, bytes) in files) put(path, bytes); git("init", "-q"); git("add", "-A") }
     private fun red() = RetiredNames.inTree(tmp.toFile()).map { it.substringBefore(": names") }
 
+    /** With a fixed time: one of its bytes can be a line break, and then the lines of the archive are other ones. */
     private fun zip(vararg members: Pair<String, ByteArray>): ByteArray = ByteArrayOutputStream().also { out ->
-        ZipOutputStream(out).use { for ((path, bytes) in members) { it.putNextEntry(ZipEntry(path)); it.write(bytes); it.closeEntry() } }
+        ZipOutputStream(out).use { for ((path, bytes) in members) { it.putNextEntry(ZipEntry(path).apply { time = 0 }); it.write(bytes); it.closeEntry() } }
     }.toByteArray()
     private fun gzip(bytes: ByteArray): ByteArray = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(bytes) } }.toByteArray()
 

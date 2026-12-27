@@ -3,13 +3,14 @@
 `org.lumen.updater` ("Lumen OS update", the TvSettings About entry through `android.settings.SYSTEM_UPDATE_SETTINGS`)
 is one app on every model. This module holds all of it: the signed channel manifests (Channels, Trust, Checker,
 CheckJob), the download and its checks (DownloadJob, PackageDownload over the shared apps/core/lumen-download, Http), the checks before an install (Preflight), the two ways an
-update is installed (InstallWay: ViaUpdateEngine, ViaRecovery), the update screen (UpdaterActivity, UpdatePage, UpdateSide, Ui; its QR codes come from apps/core/lumen-qr), the
-result after the restart (BootReceiver, Outcome), the one-time notice and the statistics adapter (Notice, Stats over
-lumen-stats), the strings in 18 languages.
+update is installed (InstallWay: ViaUpdateEngine, ViaRecovery), the update screen (UpdaterActivity: what a press does, UpdateScreens: what stands on it in each state, UpdatePage, UpdateSide, Ui; its QR codes come from apps/core/lumen-qr), the
+result after the restart (BootReceiver, Outcome), the statistics adapter (Stats over lumen-stats), the strings in 18 languages.
 
-A model is data. Its recipe (`devices/<codename>/app/*.layers`) adds the module and one small layer with two files:
+A model is data. Its recipe (`devices/<codename>/app/*.layers`) adds the module and one small layer with three files:
 
 - `src/org/lumen/updater/Target.java`: one `UpdateTarget` (`Target.SPEC`), values only;
+- `src/org/lumen/updater/Firmware.java`: what update_engine copies of the maker's firmware (`CopiedParts`), for all models with the firmware of XGIMI
+  `vendors/xgimi/app/updater`;
 - `AndroidManifest.xml`: the package, the uid and the permissions of that model.
 
 No code of the module names a model. A new model is a new `Target` (or the

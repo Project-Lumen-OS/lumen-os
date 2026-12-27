@@ -178,6 +178,26 @@ final class RemoteMatchTest {
         }
     }
 
+    /** The remotes of another maker are remotes on its projectors only. */
+    @Test void aNameThatTheProjectorGives() {
+        ok("not a name of the table", !RemoteMatch.isRemoteName("RemoteControl"));
+        RemoteMatch.also("RemoteControl", "JMGO Controller", "");
+        try {
+            ok("in pairing mode it is paired", auto(adv("RemoteControl", true, 0x05, true), "JMGO N5S", false));
+            ok("asleep it is not", !auto(adv("JMGO Controller", true, 0x04, true), "JMGO N5S", true));
+            ok("no other name", !RemoteMatch.isRemoteName("Keyboard") && !RemoteMatch.isRemoteName(""));
+        } finally {
+            RemoteMatch.also();
+        }
+        ok("and not without it", !RemoteMatch.isRemoteName("RemoteControl"));
+    }
+
+    /** Only these devices move a motor. */
+    @Test void theKeysOfTheProjector() {
+        for (int vendor : new int[] {0x000d, 0x1d5a, 0x26e3, 0x3697}) ok("a remote, the receiver, the keypad " + vendor, RemoteMatch.isProjectorKeys(vendor));
+        for (int vendor : new int[] {0x046d, 0x0046, -1, 0}) ok("a keyboard, an unknown device " + vendor, !RemoteMatch.isProjectorKeys(vendor));
+    }
+
     /** A bond is the remote by the ids of its input device too. */
     @Test void aBondByItsInputDevice() {
         ok("HID 000d:3843 (X50 / HB remote) is a remote", RemoteMatch.isRemoteHid(0x000d, 0x3843));

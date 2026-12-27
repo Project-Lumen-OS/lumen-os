@@ -25,7 +25,6 @@ public final class TzLookup {
         public String src;
         public String country;
         /** org.lumen.system.GeoIp.Result JSON (setup prefs cache), or null for Gservices. */
-        public String json;
     }
 
     public static Result lookup(Context c) {
@@ -35,7 +34,6 @@ public final class TzLookup {
             r.tz = g.timezone;
             r.src = g.source;
             r.country = g.countryCode.isEmpty() ? null : g.countryCode.toUpperCase(java.util.Locale.ROOT);
-            r.json = g.toJson().toString();
             return r;
         }
         String tz = Gservices.get(c, "google_setup:ip_timezone");

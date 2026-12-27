@@ -27,12 +27,6 @@
     <!-- anonymous statistics (Stats): the row uses beta_on / beta_off for On / Off; stats_hint is the disclosure,
          the same list as in the setup wizard (done_stats_note) -->
     <string name="stats_hint">@string/lumen_at_every_start_and_once</string>
-    <!-- the one-time statistics notice after an update (NoticeActivity); notice_where: %1$s = app_name -->
-    <string name="notice_title">Anonymous statistics</string>
-    <string name="notice_body">At every start and once a day Lumen OS reports the model, version, build, update details and country, plus a random install number and the serial number (the server keeps only its hash). The IP address is not stored, and what you watch is never sent.</string>
-    <string name="notice_where">You can change this under %1$s.</string>
-    <string name="notice_ok">OK</string>
-    <string name="notice_off">@string/lumen_turn_off</string>
 
     <!-- update available -->
     <string name="avail_title">Lumen OS %1$s is available</string>

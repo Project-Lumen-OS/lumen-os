@@ -47,7 +47,7 @@ final class ProfileTest {
             Profile p = Profile.of(model);
             assertWithMessage(model).that(p.share).containsExactly("vendor", "product", "system_ext").inOrder();
             assertWithMessage(model).that(p.drop).containsExactly("lumen_gapps_addon");
-            assertWithMessage(model).that(p.hal + " " + p.dataFs).isEqualTo("aidl f2fs");
+            assertWithMessage(model).that(p.hal).isEqualTo("aidl");
             assertWithMessage(model).that(p.marks).isEmpty();
         }
         Profile rs20 = Profile.of("G0063"), rs30 = Profile.of("G0171"), x50 = Profile.of("G0111"), hb = Profile.of("G0130");
@@ -55,7 +55,7 @@ final class ProfileTest {
         assertThat(rs20.blobsSize + " " + rs20.allowList + " " + rs20.eyeSwitch).isEqualTo((4 << 20) + " /system/etc/lumen/blobs_allow.txt false");
         for (Profile p : new Profile[] {rs30, x50})
             assertWithMessage(p.name).that(p.blobsSize + " " + p.allowList + " " + p.eyeSwitch).isEqualTo((16 << 20) + " /system/etc/lumen/x50_blobs_allow.txt true");
-        assertThat(hb.hal + " " + hb.dataFs).isEqualTo("bootctl ext4");
+        assertThat(hb.hal).isEqualTo("bootctl");
         // one image and one profile for the three codes of the HB
         assertThat(Profile.of("G0148")).isSameInstanceAs(hb);
         assertThat(Profile.of("G0118")).isSameInstanceAs(hb);

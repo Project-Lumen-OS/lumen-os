@@ -8,6 +8,7 @@
 //     CoverTest      the windows over the picture: which one is wanted, late starts, Home, what happens to the app below
 //     X50WatchTest   the whole app on an X50 Ultra with a vendor service, a detector and the drawer of the mask, from the boot on
 //     WatchTest      the same on an RS30: a person near the lens, a blank, the switch
+//     DangbeiWatchTest  the same on a Dangbei S9 Ultra Max, whose vendor has an interface of its own
 //     NoticeTest     what the user is told, in every language, and the dialog when the cover fails
 //   pitest           ./gradlew :eyeguard:pitCheck (the rules)
 plugins {

@@ -9,6 +9,9 @@ import android.media.AudioSystem;
 import android.media.VolumeInfo;
 import android.util.Log;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * Tells AudioService which outputs the vendor HAL attenuates (ChipTable.owned): each listed AudioDeviceInfo type gets the
  * absolute volume behaviour, so AudioService keeps the mixer at full scale on it (VolumeStreamState
@@ -17,7 +20,7 @@ import android.util.Log;
  * broadcasts, StockVolume). AudioService applies that only at the next volume change of the device, so the policy index
  * of every stream on the device is set to the maximum here at once, as AudioService then would (otherwise the first
  * playback after boot stays attenuated twice until a volume key). The registration lives in system_server until
- * reboot; a restarted process registers again (AudioService keeps the first one, same behaviour). No VolumeInfo
+ * reboot; an output that AudioService refused is asked for again at BOOT_COMPLETED. A restarted process registers again (AudioService keeps the first one, same behaviour). No VolumeInfo
  * index: the stored indexes stay as they are. Needs MODIFY_AUDIO_ROUTING and MODIFY_AUDIO_SETTINGS (the projector apps
  * run as the system uid). Log tag LumenDspVol.
  */
@@ -37,14 +40,14 @@ public final class DspOwned {
                 @Override public void onAudioDeviceVolumeChanged(AudioDeviceAttributes d, VolumeInfo v) {}
                 @Override public void onAudioDeviceVolumeAdjusted(AudioDeviceAttributes d, VolumeInfo v, int dir, int mode) {}
             };
-    private static boolean sDone;
+    /** The outputs that AudioService has taken. */
+    private static final Set<Integer> DONE = new HashSet<>();
 
     private DspOwned() {}
 
-    /** Once per process. types: the model's chip-owned device types (ChipTable.owned). Any thread. */
+    /** Each output once per process. types: the model's chip-owned device types (ChipTable.owned). Any thread. */
     public static synchronized void apply(Context ctx, int[] types, String why) {
-        if (sDone || types == null) return;
-        sDone = true;
+        if (types == null) return;
         Context app = ctx.getApplicationContext();
         AudioDeviceVolumeManager m;
         AudioManager am;
@@ -57,9 +60,11 @@ public final class DspOwned {
         }
         VolumeInfo music = new VolumeInfo.Builder(AudioManager.STREAM_MUSIC).build();
         for (int type : types) {
+            if (DONE.contains(type)) continue;
             AudioDeviceAttributes dev = new AudioDeviceAttributes(AudioDeviceAttributes.ROLE_OUTPUT, type, "");
             try {
                 m.setDeviceAbsoluteVolumeBehavior(dev, music, Runnable::run, NONE, false);
+                DONE.add(type);
             } catch (Throwable t) {
                 Log.w(TAG, "device type " + type + ": " + t);
                 continue;

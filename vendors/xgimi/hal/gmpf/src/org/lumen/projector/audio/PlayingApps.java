@@ -73,8 +73,6 @@ final class PlayingApps {
             return app.getPackageManager().getPackageUid(pkg, 0);
         } catch (PackageManager.NameNotFoundException e) {
             return -1;
-        } catch (Throwable t) {
-            return -1;
         }
     }
 

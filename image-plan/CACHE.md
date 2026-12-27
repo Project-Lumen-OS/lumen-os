@@ -1,42 +1,36 @@
 # What is kept between builds, inside of image-plan
 
-[docs/CACHE.md](../docs/CACHE.md) has what a developer needs. This page is for whoever changes a task or a suite here.
+[docs/CACHE.md](../docs/CACHE.md) has what a developer needs. This page is for whoever changes a task here.
 
-`planRegistry` makes the five tables of the registry in `build/reports/registry` and compares them with the reviewed digests in `Reviewed.kt`. No time, no user and no name of a computer enters them, so they come from a cache in every checkout. That they are there never makes another check unnecessary.
+## Tests
 
-## Suites
+They are the task `test` of `:image-plan-test`, with the inputs that its build script names: the tables, the sources that a rehearsal copies, the programs. The same question again is `UP-TO-DATE`, or `FROM-CACHE` in another checkout. A test gets only the few variables of the caller that the build script passes on.
 
-A suite that is a function of its inputs has the type `SuiteRun` (`packaging-tasks/src/main/kotlin/org/lumen/gradle/suite`). A good end leaves `build/suites/<suite>/answer.txt`. The same question again is `UP-TO-DATE`, or `FROM-CACHE` in another checkout with `--build-cache`.
+An image is not in the cache of Gradle: it has some gigabytes, and a system tree has links that a snapshot would follow. Its task compares the digests of everything that decides an image instead, and does nothing if all are the same and the image is there. Only the compiled code of the Play 6 (`imageCode`) is kept for the same packages.
 
-* The key has the raw bytes of the class path, of every declared file and of the JDK, the arguments, the options, the umask and the variables that a suite gets: those that its registration sets, and of the inherited ones only the few in `SuiteRun.PASSED`, such as `PATH`. Another terminal or another run of a workflow asks nothing again. Size and time of a file do not count, a place of the checkout does not either.
-* The suite gets a copy of its declared files in `build/suites/<suite>/module` instead of the module. A file that nobody has declared is not there: a `NoSuchFileException` below that directory means that the registration needs one more `inputs.file` or `inputs.dir`. Pass arguments with `takes`, or with the lambda of `packagingCheck` and `adapterCheck`, and a place as a file of Java or Gradle, never inside of a text.
-* A suite that starts programs of the host whose versions decide its answer takes `computer`, the list of the installed packages, as `imageRunTest` does. Its module is the whole checkout, with the few folders that it declares.
-* A place outside of the module is given to `host`, and its bytes are in the key. If the suite asks the host itself (a program, a file system), the registration says `asksHost.set(true)` and no answer is kept, as for `paxErofsTest` and `paxExt4Test`. Every other place in an argument, an option or a variable is refused before the suite starts.
-* A suite about packaging declares the [teaching tables](src/test/fixtures/registry/README.md) and none of the real ones, so its answer stays when a row of `registry.toml`, `revisions.tsv` or `app-operations.tsv` is another one. `Reviewed.kt` lies in `plan.jar`, which is on the class path of all suites: the renewed digests at the end of such a change run each of them once more.
-* A gate always runs. `checkAll` with `-PcheckAllStrict=true` and whoever names suites with `requireGates` ignore what is kept. A failure leaves no answer, and an input that changes while the suite runs is a failure.
-* Suites are independent processes and go at the same time, up to `--max-workers`. Each needs between 0.3 and 1.5 GB, those with nested builds the most. The two longest ones come first, see `longest` in `ci/local.gradle.kts`.
-
-These stay as they were and run on every request: the JUnit lane `planTest` (it compares the events of this run with its XML), everything in `ci/local.gradle.kts` (observations) and `imageTasksTest` (it starts programs of the host).
-
-An image and the steps before it are not in the cache of Gradle: they have some gigabytes, and a system tree has links that a snapshot would follow. `imageNeed` compares the digests of everything that decides an image instead and leaves out all steps if it is there. Only the compiled code of the Play 6 (`imageCode`) is kept for the same packages.
-
-All modules outside of `packaging-tasks`, and its checks too, are compiled by its type `KotlinJar`, in the same directory as `SuiteRun`: sources, libraries, friends and the JAR. Its key has the raw bytes of all of them and the names of the friends. A source that is linked or lies below a linked directory, a library with another digest than its pin and an argument that is no property are refused. A JAR is made again if it was edited in place, if one of its `producers` was left out with `-x` or if the compiler was given options by a variable.
+The programs of image-plan outside of `packaging-tasks` are compiled by its type `KotlinJar` (`packaging-tasks/src/main/kotlin/org/lumen/gradle/suite`): sources, libraries, friends and the JAR. Its key has the raw bytes of all of them and the names of the friends. A source that is linked or lies below a linked directory, a library with another digest than its pin and an argument that is no property are refused. A JAR is made again if it was edited in place or if the compiler was given options by a variable.
 
 ## The task check
 
-`:image-plan:check --build-cache` is what a developer runs: `planRegistry`, `planCases` (the cases of the lane `planTest` without JUnit), every `SuiteRun` that starts no nested build and no program of the host, the checks of the typed tasks, `ciContracts`, `isolatedReaders`, `suiteBook` and `matrixCheck`. It needs no input from outside and makes no image. `paxErofsTest` (20 s) and `paxExt4Test` (58 s) are not in it: they start the [packers of the host](../docs/ENVIRONMENT.md#the-programs), keep no answer, and would turn a warm run of 10 s into one of a minute and a half. `checkAll` asks them. A new suite of that type belongs to it without a word. A warm run asks again only what keeps no answer. `ciFast`, the gate of a pull request and of `main`, asks the same set, `sourceChecks` in `gradle/source-checks.gradle.kts`, and the two checks on control trees, which need a new `treeRun` each time. Those two are the only thing that it can refuse behind a green `check`.
+`:image-plan:check` asks the tables of the checkout: `modelTables`, `modelRules`, `appRules`, `isolation` and `matrixCheck`. It needs no input from outside and makes no image. `appRules` and `matrixCheck` name every file that they read and keep their answer. The other three go through the whole checkout after the words of the models, so nobody could name their files, and they are asked each time, for a second or two.
 
-## The task checkAll
+## Tasks that always run
 
-`:image-plan:checkAll` asks every suite and gate whose isolated inputs this run was given, those of `check` among them, and takes a kept answer for the same bytes. It names all others at the end, see [TESTING.md](../docs/TESTING.md#the-checks-of-image-plan). With `-PcheckAllStrict=true` nothing is taken from an earlier run and nothing may be left out. It does not work with the configuration cache. It is the only complete run: whoever has not all of its inputs reads there what is open.
+A task whose answer could be wrong the next time says so with its reason (`doNotTrackState`, `@UntrackedTask`), and Gradle keeps nothing of it. A `JavaExec` alone does not listen to that word, a `WorkerExec` does. There are three kinds: it reads what lies outside of the checkout (a base, a published image, a finished Android build), it speaks to a person who asks for the tables as they are now, or it makes an image or something for all of them, whose order has the commit, the minute and the places of this computer in it.
+
+## Nothing old goes to a projector
+
+What goes to a projector must not be an older file that happens to lie in the right place. So everything between the base and the finished image happens inside of one task, `SystemImage`: it takes the earlier image and what an earlier build has left of its work away before it begins, and the new image gets to its place in one move behind the last check. There is no step that somebody could leave out with `-x`, and none whose earlier result Gradle could keep.
+
+What all images share is made by tasks of its own: the packages, the tree of a base, the order. Their files can be of an earlier build, and that does no harm. The stage compares each package with `apps.tsv` and each file of the base with its record, and the check compares the image with the order of this build. `ImageTasksTest` leaves each of them out once.
 
 ## Configuration cache
 
-The root build has it on. It works for `check`, for the packages, for `reviewDraft`, `matrixStage` and `signOrder`, for every task of the type `KotlinJar` and every suite of the type `SuiteRun`, and saves the configuration of the second and later runs (`planRegistry matrixCheck`: 7 s, then 3 s). `gradle/configuration-cache.gradle.kts` has the names. None of them has a reference to a script or to the project, and a task that has to know something about all others, as `suiteBook` and `isolatedReaders`, asks it while they are configured. Every other task says that it cannot: then Gradle keeps no configuration of that build and goes on. Where a guarantee is about one build, as that a producer dropped with `-x` never allows reuse, the tasks ask the build service `BuildWitness` and not the state of each other. The steps of an image leave what the next ones need in the build service `ImageNotes`, also that they came to a good end. The workflows switch it off, because every job begins with a clean checkout. What stops the others:
+The root build has it on, and every task here works with it, those of an image too. It saves the planning of the second and later runs, some four seconds each time. The workflows switch it off, because every job begins with a clean checkout.
 
-* `imageTasksTest` copies a part of the checkout in an action of its script.
-* The JUnit lanes compare the events of their own `Test` task, `requireGates` and `ciFast` the state of the gates, and `packwire`, `paxreceipt` and `paxhandover` ask other tasks whether they ran in this build or were only up to date, and which files they declare. These are guarantees about one build. They would need build services instead of tasks as their witnesses. No action of a task hears from a build service that another one was up to date or came from the cache, so another witness would also change what is asked. With them no `image` and no `images` keeps its configuration: 14 problems for each model, all of them here.
-* `checkAll` asks the task graph and the end of every other task.
+Gradle writes a task down with everything that its actions hold, and a build with a problem there fails. So an action here takes its values out of local ones: with a function or a value of its script it would hold the whole script, and with the project or another task what cannot be written down. A program is started by a `WorkerExec`, whose `clear` deletes without the project. What became of each image is in the build service `ImageNotes`, for the last lines of the build and for the workflow.
+
+A value that was worked out while the build was configured is kept with it. So what a task reads from the disk is asked when Gradle works out its key, by a getter and not by a provider in a field. What Git says about the checkout is a `ValueSource` (`CheckoutCommit`): the configuration is good until another commit is there, or the first file of it was changed.
 
 ## The caches of the workflows
 

@@ -4,8 +4,10 @@
 # ./gradlew :lumen-light-rules:pitCheck: every survivor must
 # be a row here, every row must still be a survivor (a row that a code change moved or a new test killed is stale).
 class	method	line	index	description	reason
-BlackFrameRun	watch	249	58	changed conditional boundary	the rule has the light on and nothing is owed here, so a level is held only in a rise, and a rise begins above 0
-BlackFrameRun	fadeOut	349	17	changed conditional boundary	a fade begins with no level held (-1) or in the middle of a rise, whose level is above 0
-DynamicLight	frame	266	199	changed conditional boundary	with the light at the level already there is no way to go, so it does not matter how fast
-FrameStats	scan	196	533	changed conditional boundary	code 0 would be the bright end then, and that is 0 from the start
-FrameStats	peakOf	211	19	changed conditional boundary	code 0 would be the answer then, and that is 0 as well
+BlackFrameRun	watch	251	58	changed conditional boundary	the rule has the light on and nothing is owed here, so a level is held only in a rise, and a rise begins above 0
+BlackFrameRun	fadeOut	355	17	changed conditional boundary	a fade begins with no level held (-1) or in the middle of a rise, whose level is above 0
+DynamicLightRun	relight	262	38	replaced boolean return with true for org/lumen/aipq/DynamicLightRun::relight	this return gives true already
+DynamicLightRun	relight	266	67	replaced boolean return with false for org/lumen/aipq/DynamicLightRun::relight	this return gives false already
+DynamicLight	frame	213	199	changed conditional boundary	with the light at the level already there is no way to go, so it does not matter how fast
+FrameStats	scan	181	533	changed conditional boundary	code 0 would be the bright end then, and that is 0 from the start
+FrameStats	peakOf	196	19	changed conditional boundary	code 0 would be the answer then, and that is 0 as well

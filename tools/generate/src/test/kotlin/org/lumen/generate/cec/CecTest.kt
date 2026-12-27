@@ -10,7 +10,7 @@ import org.lumen.cec.CecSetting
 import org.lumen.generate.Refused
 import org.lumen.generate.Tree
 
-/** Two projectors of XGIMI, one with resources that were read and one of Android 11 with settings, and one of another maker. */
+/** Two projectors of one maker, one with resources that were read and one of Android 11 with settings, and one of another maker, who has no table. */
 class CecTest {
     @TempDir lateinit var root: File
 
@@ -30,8 +30,8 @@ class CecTest {
         fun put(name: String, text: String) = File(root, name).also { it.parentFile.mkdirs() }.writeText(text)
         for ((name, vendor) in mapOf("new" to "xgimi", "g0058" to "xgimi", "other" to "jmgo")) put("devices/$name/model.toml", "[device]\nmodels = '${name.uppercase()}'\nvendor = '$vendor'\n")
         put("devices/ALIASES.tsv", "old\tg0058\n")
-        put("devices/_image/cec_defaults.tsv", table.joinToString("\n", "# the table\n"))
-        put("devices/_image/cec_stock.tsv", stock.joinToString("\n", "# the evidence\n"))
+        put("vendors/xgimi/cec_defaults.tsv", table.joinToString("\n", "# the table\n"))
+        put("vendors/xgimi/stock-settings/cec.tsv", stock.joinToString("\n", "# the evidence\n"))
         return Cec.make(Tree(root)).values.single()!!
     }
 
@@ -50,7 +50,7 @@ class CecTest {
             Triple(table.with("device old tv_wake_on_one_touch_play 0", "# nothing"), stock, "tv_wake_on_one_touch_play is 0 in O-v1"),
             Triple(table + "device old set_menu_language 1", stock, "says what every model has"),
             Triple(table + "device old set_menu_language 0", stock, "is not the same for all models"),
-            Triple(table + "reset other tv_wake_on_one_touch_play", stock, "other is no projector of XGIMI"),
+            Triple(table + "reset other tv_wake_on_one_touch_play", stock, "other is no projector of vendors/xgimi"),
             Triple(table + "default unknown 1", stock, "unknown setting"),
             Triple(table, stock.with("dump N-v1 new", "dump N-v1 other"), "nothing says what the stock of new does"),
             Triple(table, stock.with("dump N-v1 new", "dump N-v2 new"), "N-v1 has no line dump"),

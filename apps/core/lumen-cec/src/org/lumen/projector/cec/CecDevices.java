@@ -2,17 +2,17 @@
 package org.lumen.projector.cec;
 
 import android.content.Context;
-import android.hardware.hdmi.HdmiControlManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.text.TextUtils;
 import android.util.Log;
 
-import org.lumen.cec.WakeRules;
+import org.lumen.hdmiports.CecBus;
+import org.lumen.hdmiports.GameDevice;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -42,7 +42,7 @@ final class CecDevices {
         }
 
         boolean isSource() {
-            return WakeRules.isSource(type);
+            return GameDevice.plays(type);
         }
 
         boolean isAudioSystem() {
@@ -55,56 +55,14 @@ final class CecDevices {
     /** Every CEC device behind our HDMI ports (no TV, no unregistered), sources first. */
     static List<Dev> read(Context c) {
         List<Dev> out = new ArrayList<>();
-        try {
-            HdmiControlManager m = CecSettings.hm(c);
-            List<HdmiDeviceInfo> list = m == null ? null : m.getConnectedDevices();
-            if (list == null) return out;
-            for (HdmiDeviceInfo d : list) {
-                if (d == null || !d.isCecDevice()) continue;
-                if (d.getLogicalAddress() == 0 || d.getLogicalAddress() == 15 || d.getPortId() <= 0) continue;
-                out.add(new Dev(d));
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "getConnectedDevices: " + t);
-        }
+        for (HdmiDeviceInfo d : CecBus.devices(c)) if (d.getLogicalAddress() != 15 && d.getPortId() > 0) out.add(new Dev(d));
         if (!out.isEmpty()) attachInputs(c, out);
-        Collections.sort(out, (a, b) -> {
-            if (a.isSource() != b.isSource()) return a.isSource() ? -1 : 1;
-            if (a.port != b.port) return Integer.compare(a.port, b.port);
-            return Integer.compare(a.la, b.la);
-        });
+        out.sort(Comparator.comparing(Dev::isSource).reversed().thenComparingInt(d -> d.port).thenComparingInt(d -> d.la));
         return out;
     }
 
-    /** The first audio system (soundbar / AVR), null = none known. */
-    static HdmiDeviceInfo audioSystem(Context c) {
-        try {
-            HdmiControlManager m = CecSettings.hm(c);
-            List<HdmiDeviceInfo> list = m == null ? null : m.getConnectedDevices();
-            if (list == null) return null;
-            for (HdmiDeviceInfo d : list) {
-                if (d != null && d.isCecDevice() && d.getDeviceType() == HdmiDeviceInfo.DEVICE_AUDIO_SYSTEM) return d;
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "getConnectedDevices: " + t);
-        }
-        return null;
-    }
-
     /** Any CEC device at all (a reason to keep the CPU up for the &lt;Standby&gt; broadcast). */
-    static boolean any(Context c) {
-        try {
-            HdmiControlManager m = CecSettings.hm(c);
-            List<HdmiDeviceInfo> list = m == null ? null : m.getConnectedDevices();
-            if (list == null) return false;
-            for (HdmiDeviceInfo d : list) {
-                if (d != null && d.isCecDevice() && d.getLogicalAddress() != 0) return true;
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "getConnectedDevices: " + t);
-        }
-        return false;
-    }
+    static boolean any(Context c) { return !CecBus.devices(c).isEmpty(); }
 
     /** Child inputs of org.lumen.tvinput (TvInputInfo with a parent and this device's HdmiDeviceInfo id). */
     private static void attachInputs(Context c, List<Dev> devs) {

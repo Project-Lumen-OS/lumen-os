@@ -49,7 +49,7 @@ A fault has one line, and all faults are named at once:
     POLICY adb-key g0130 1.0.10-beta42 /system/system_ext/etc/build.prop:17 "ro.adb.secure=0", wanted 1: adb asks for the key of a computer. ... (image-plan/policy/rules.tsv line 3)
 
 ```sh
-./gradlew :image-plan:imagePolicyTest                              # the tables, the cases, and the property files of every recipe on an open base
+./gradlew :image-plan-test:test --tests '*ImagePolicyTest'         # the tables, the cases, and the property files of every recipe on an open base
 ./gradlew matrixStage -Pall                                        # the finished tree of every model, needs the bases
 ./gradlew checkImage -Pmodel=g0130 -Pimage=<system.img>            # one finished image, with everything else that a release asks of it
 ```

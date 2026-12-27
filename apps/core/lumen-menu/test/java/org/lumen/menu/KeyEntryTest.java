@@ -42,12 +42,9 @@ final class KeyEntryTest {
     }
 
     @Test void theCardAndAFreshWindowNeedNoRule() {
-        // a key that opened the card (or the brightness bar) needs no rule; clear() drops it (a fresh window)
+        // a key that opened the card (or the brightness bar) needs no rule
         e.opened(1);
         assertWithMessage("a key that opened the card: nothing to close early").that(e.backCloses(1)).isFalse();
-        e.opened(2);
-        e.clear();
-        assertWithMessage("clear: BACK goes up one level again").that(e.backCloses(2)).isFalse();
         e.opened(0);
         assertWithMessage("depth 0 (no window) is no entry").that(!e.backCloses(0) && !e.backCloses(1)).isTrue();
     }

@@ -67,9 +67,9 @@ public final class Store implements Newest.Offers {
         boolean moved = s != state();
         SharedPreferences.Editor e = p.edit().putString("state", s.name());
         if (s != UpdateState.INSTALLING) e.remove("finish_due");   // the last step belongs to its install only
-        // READY / INSTALLING remember their boot (Outcome.staleBootState)
-        if (s == UpdateState.READY || s == UpdateState.INSTALLING) e.putString("state_boot", bootId()); else e.remove("state_boot");
-        e.apply();
+        // READY / INSTALLING remember their boot (Outcome.staleBootState). A restart may follow at once, so they are on the disk before it
+        if (s == UpdateState.READY || s == UpdateState.INSTALLING) e.putString("state_boot", bootId()).commit();
+        else e.remove("state_boot").apply();
         changed();
         if (moved) Ota.announce(app, s);   // Lumen Home's update chip reads the state again
     }
@@ -226,19 +226,6 @@ public final class Store implements Newest.Offers {
         if (on != betaPublished()) { p.edit().putBoolean("beta_published", on).apply(); changed(); }
     }
 
-    /**
-     * This install saw the statistics choice: the first setup's Done page (StateProvider "stats_seen") or the
-     * one-time notice after an update (Notice). Not cleared by the switch.
-     */
-    public boolean statsSeen() { return p.getBoolean("stats_seen", false); }
-    public void setStatsSeen(boolean b) { p.edit().putBoolean("stats_seen", b).apply(); }
-
-    /** Version code of the last boot (Notice: a change makes the notice due) and whether it is due. */
-    public int noticeVc() { return p.getInt("notice_vc", 0); }
-    public void setNoticeVc(int vc) { p.edit().putInt("notice_vc", vc).apply(); }
-    public boolean noticeDue() { return p.getBoolean("notice_due", false); }
-    public void setNoticeDue(boolean b) { p.edit().putBoolean("notice_due", b).apply(); }
-
     /** The random install id of Stats, made on first use. */
     void resetStatsDelivery() {
         StatisticsConsent.resetDelivery(app, p, "stats_id", "stats_day", "stats_try", "stats_vc", "stats_version", "stats_boot");
@@ -280,16 +267,20 @@ public final class Store implements Newest.Offers {
     public void setFirmwareConsent(boolean b) { p.edit().putBoolean("consent_fw", b).apply(); }
 
     // ---- what we expect after the restart
-    public void setPending(String targetBuildId, String targetVersion, String fromBuildId, String fromVersion) {
+    /**
+     * On the disk before the installer gets the package: without it nobody could say after the restart how the update went. False: the disk did not
+     * take it, and no install begins.
+     */
+    public boolean setPending(String targetBuildId, String targetVersion, String fromBuildId, String fromVersion) {
         String method = fromUsb() ? "usb" : "ota";
         try {
             if (!fromUsb()) method = "ota_" + UpdateManifest.Pkg.parse(packageJson()).type;
         } catch (JSONException ignored) {
             // "ota" says enough
         }
-        p.edit().putString("stats_method", method).putString("stats_method_build", targetBuildId).apply();
-        p.edit().putString("pend_target", targetBuildId).putString("pend_version", targetVersion)
-                .putString("pend_from", fromBuildId).putString("pend_from_version", fromVersion).apply();
+        return p.edit().putString("stats_method", method).putString("stats_method_build", targetBuildId)
+                .putString("pend_target", targetBuildId).putString("pend_version", targetVersion)
+                .putString("pend_from", fromBuildId).putString("pend_from_version", fromVersion).commit();
     }
 
     public String pendingTarget() { return p.getString("pend_target", ""); }

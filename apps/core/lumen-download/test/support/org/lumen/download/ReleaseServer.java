@@ -191,8 +191,8 @@ public final class ReleaseServer {
         }
     }
 
-    public static ParallelDownload.Opener opener() {
-        return new ParallelDownload.Opener() {
+    public static HttpRequest.Opener opener() {
+        return new HttpRequest.Opener() {
             @Override
             public HttpURLConnection open(String url) throws IOException {
                 HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
@@ -209,7 +209,6 @@ public final class ReleaseServer {
     }
 
     public static final ParallelDownload.Tuning FAST = new ParallelDownload.Tuning(4, 8, 64 << 10, 300, 200, 5000);
-    static final ParallelDownload.Tuning ONE = new ParallelDownload.Tuning(1, 1, 64 << 10, 300, 200, 5000);
 
     public static ParallelDownload dl(ParallelDownload.Tuning t) {
         return new ParallelDownload(opener(), r -> new Thread(r, "dl-test"), t, m -> { });

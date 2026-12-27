@@ -43,12 +43,10 @@ public final class Ping {
 
     /**
      * May the daily ping be sent at all: a server is configured, the switch is on, the first-run setup is finished,
-     * the host holds nothing back (the updater: the one-time notice after an update is due), this is no Lumen OS Live
-     * trial (Live sends only its two event pings) and the switch "No contact with Lumen servers" is off.
+     * this is no Lumen OS Live trial (Live sends only its two event pings) and the switch "No contact with Lumen servers" is off.
      */
-    public static boolean allowed(boolean configured, boolean on, boolean setupDone, boolean hold, boolean trial,
-            boolean noContact) {
-        return configured && on && setupDone && !hold && !trial && !noContact;
+    public static boolean allowed(boolean configured, boolean on, boolean setupDone, boolean trial, boolean noContact) {
+        return configured && on && setupDone && !trial && !noContact;
     }
 
     /** May an event ping of the Live way be sent: a server, the switch of that screen on, no-contact off. */

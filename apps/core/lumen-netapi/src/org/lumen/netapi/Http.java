@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.netapi;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -17,7 +22,32 @@ public final class Http {
     public static final int MAX_HEAD = 8 * 1024, MAX_BODY = 4 * 1024;
     public static final String JSON = "application/json; charset=utf-8";
 
+    /**
+     * It reads as its clients need it: also single quotes and bare words, for the open Home Assistant client sends Python's str(dict). A text that is nested more than 255 deep is refused, for a host of the
+     * LAN could otherwise end the process with one. It writes HTML characters as &#92;u00XX and leaves out what has no value.
+     */
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
+
     private Http() {}
+
+    /** The fields of a JSON object, each a name and its value, in the order that the client gets them. */
+    public static Map<String, Object> fields(Object... namesAndValues) {
+        Map<String, Object> all = new LinkedHashMap<>();
+        for (int i = 0; i < namesAndValues.length; i += 2) all.put((String) namesAndValues[i], namesAndValues[i + 1]);
+        return all;
+    }
+
+    /** An answer in JSON. A map in it is an object, a list or an array a list, and a field without a value is left out. */
+    public static Response json(int status, Object body) { return new Response(status, GSON.toJson(body)); }
+
+    /** What a JSON text says: a Map, a List, a String, a Long, a Double, a Boolean, or null. */
+    public static Object parse(String text) throws Bad {
+        try {
+            return GSON.fromJson(text, Object.class);
+        } catch (JsonParseException e) {
+            throw new Bad(400, "bad_request", "the body is not JSON");
+        }
+    }
 
     /**
      * One request: method, path (without the query), the query's fields (decoded, the first of a repeated name), headers
@@ -41,6 +71,14 @@ public final class Http {
 
         public String header(String name) { return headers.get(name.toLowerCase(Locale.ROOT)); }
 
+        /** The token of {@code Authorization: Bearer TOKEN}, null without one. */
+        public String bearer() {
+            String a = header("authorization");
+            if (a == null || !a.regionMatches(true, 0, "Bearer ", 0, 7)) return null;
+            String t = a.substring(7).trim();
+            return t.isEmpty() ? null : t;
+        }
+
         /** A field of the query, null when the request has none of that name. */
         public String param(String name) { return query.get(name); }
     }
@@ -48,11 +86,11 @@ public final class Http {
     /** The fields of a query string ({@code a=1&b=x%20y}): decoded, the first of a repeated name kept. */
     static Map<String, String> query(String q) {
         Map<String, String> out = new LinkedHashMap<>();
-        for (String pair : q.split("&")) {
-            if (pair.isEmpty()) continue;
-            int e = pair.indexOf('=');
-            String k = decode(e < 0 ? pair : pair.substring(0, e)), v = e < 0 ? "" : decode(pair.substring(e + 1));
-            if (k != null && v != null && !out.containsKey(k)) out.put(k, v);
+        for (String field : q.split("&")) {
+            if (field.isEmpty()) continue;
+            String[] kv = field.split("=", 2);
+            String k = decode(kv[0]), v = kv.length < 2 ? "" : decode(kv[1]);
+            if (k != null && v != null) out.putIfAbsent(k, v);
         }
         return out;
     }
@@ -60,8 +98,8 @@ public final class Http {
     /** %XX and + decoded as UTF-8; null for a broken escape. */
     private static String decode(String s) {
         try {
-            return java.net.URLDecoder.decode(s, "UTF-8");
-        } catch (IllegalArgumentException | java.io.UnsupportedEncodingException e) {
+            return URLDecoder.decode(s, StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
             return null;
         }
     }
@@ -175,23 +213,23 @@ public final class Http {
     }
 
     static String reason(int status) {
-        switch (status) {
-            case 200: return "OK";
-            case 204: return "No Content";
-            case 302: return "Found";
-            case 400: return "Bad Request";
-            case 401: return "Unauthorized";
-            case 404: return "Not Found";
-            case 405: return "Method Not Allowed";
-            case 409: return "Conflict";
-            case 413: return "Payload Too Large";
-            case 415: return "Unsupported Media Type";
-            case 429: return "Too Many Requests";
-            case 500: return "Internal Server Error";
-            case 501: return "Not Implemented";
-            case 503: return "Service Unavailable";
-            case 504: return "Gateway Timeout";
-            default: return "Error";
-        }
+        return switch (status) {
+            case 200 -> "OK";
+            case 204 -> "No Content";
+            case 302 -> "Found";
+            case 400 -> "Bad Request";
+            case 401 -> "Unauthorized";
+            case 404 -> "Not Found";
+            case 405 -> "Method Not Allowed";
+            case 409 -> "Conflict";
+            case 413 -> "Payload Too Large";
+            case 415 -> "Unsupported Media Type";
+            case 429 -> "Too Many Requests";
+            case 500 -> "Internal Server Error";
+            case 501 -> "Not Implemented";
+            case 503 -> "Service Unavailable";
+            case 504 -> "Gateway Timeout";
+            default -> "Error";
+        };
     }
 }

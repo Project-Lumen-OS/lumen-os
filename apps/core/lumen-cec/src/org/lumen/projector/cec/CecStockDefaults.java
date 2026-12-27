@@ -9,18 +9,16 @@ import android.util.Log;
 import org.lumen.cec.CecDefaults;
 import org.lumen.cec.CecRow;
 import org.lumen.cec.CecSetting;
-import org.lumen.menu.MenuJson;
+import org.lumen.projector.panel.MenuController;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
- * Once per unit, after the update that brought the stock HDMI-CEC defaults (devices/_image/cec_defaults.tsv): a
+ * Once per unit, after the update that brought the stock HDMI-CEC defaults (vendors/xgimi/cec_defaults.tsv): a
  * switch the device's reset lines name gets its stock value back unless the user switched its row in the Lumen menu
  * (CecSettings.userChose, recorded since this version). The table is the app asset {@link CecDefaults#ASSET}, the
  * device its menu profile names. A value nobody stored needs nothing: the image's framework RRO has the stock
@@ -29,8 +27,6 @@ import java.util.Map;
 public final class CecStockDefaults {
     private static final String TAG = "LumenCec";
     static final String K_DONE = "cec_stock_defaults";
-    /** The menu profile of the app (lumen-menu MenuController.PROFILE_ASSET): its "device" picks the table lines. */
-    static final String MENU_ASSET = "lumen_menu/menu.json";
 
     private CecStockDefaults() {}
 
@@ -39,7 +35,8 @@ public final class CecStockDefaults {
         String device = null;
         try {
             table = CecDefaults.parse(asset(c, CecDefaults.ASSET));
-            device = device(c);
+            String said = MenuController.profile(c).device();
+            if (!said.isEmpty()) device = said;
         } catch (Throwable t) {
             Log.w(TAG, "stock defaults: " + t);
         }
@@ -138,7 +135,7 @@ public final class CecStockDefaults {
                 case WAKE: return CecSettings.setWake(c, on);
                 case SEND_STANDBY: return CecSettings.setSendStandby(c, on);
                 case SOUNDBAR: return CecSettings.setSoundbar(c, on);
-                case SOUNDBAR_ON: CecSettings.setAvrOn(c, on); return true;
+                case SOUNDBAR_ON: return CecSettings.setAvrOn(c, on);
                 default: return CecSettings.setTvinputPref(c, tvKey(r), on);
             }
         }
@@ -148,20 +145,9 @@ public final class CecStockDefaults {
         @Override public void markDone() { CecSettings.prefs(c).edit().putBoolean(K_ALL_ON, true).commit(); }
     }
 
-    /** The device codename of the app's menu profile (devices/&lt;c&gt;/menu.json "device"). */
-    private static String device(Context c) throws IOException {
-        Object j = MenuJson.parse(asset(c, MENU_ASSET));
-        Object d = j instanceof Map ? ((Map<?, ?>) j).get("device") : null;
-        if (!(d instanceof String)) throw new IOException("no device in " + MENU_ASSET);
-        return (String) d;
-    }
-
     private static String asset(Context c, String name) throws IOException {
         try (InputStream in = c.getApplicationContext().getAssets().open(name)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] b = new byte[4096];
-            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 

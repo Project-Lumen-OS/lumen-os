@@ -16,7 +16,7 @@ imported its old opt-out, and no app found one. A missing, empty or malformed li
 not checked yet, or a refusal anywhere means off; the wait
 ends as off after two boots or a day of uptime (details in `StatisticsConsent`). An opt-out also resets the delivery ids
 on the next use in each app, even if consent was restored in the meantime. The separate No contact switch still blocks all
-requests to Lumen servers. The updater still holds its first send until the one-time notice is answered.
+requests to Lumen servers.
 
 Nothing is sent before the setup is finished, from a trial in Lumen OS Live (but for its two events) or while the switch is off.
 

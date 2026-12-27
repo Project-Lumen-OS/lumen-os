@@ -3,8 +3,11 @@ package org.lumen.release.source
 
 import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.models.Toml
-import org.lumen.models.TomlValue
+import org.lumen.models.readToml
+import org.lumen.models.rows
+import org.lumen.models.text
+import org.lumen.models.texts
+import org.lumen.release.Git
 import org.lumen.release.Refused
 import org.lumen.release.need
 
@@ -16,13 +19,13 @@ class Licences(private val root: Path) {
     /** A part that somebody else has written. */
     private class Part(val name: String, val licence: String, val holder: String, val source: String, val text: String, val what: String, val paths: List<Regex>, val said: Pair<Regex, Regex>?, val inside: List<String>)
 
-    private val table = Toml.parse(Files.readString(root.resolve(TABLE)), TABLE, lists = true)
-    private fun Map<String, TomlValue>.text(key: String) = (this[key] as? TomlValue.Str)?.value ?: throw Refused("$TABLE: a row without $key")
-    private fun Map<String, TomlValue>.list(key: String) = (this[key] as? TomlValue.Strings)?.items.orEmpty()
+    private val table = readToml(Files.readString(root.resolve(TABLE)), TABLE)
     /** What the image has beside this repository, a line for each. */
-    private val shipped = table.top.list("shipped")
-    private val parts = table.rows["part"].orEmpty().map { row ->
-        Part(row.text("name"), row.text("licence"), row.text("holder"), row.text("source"), row.text("text"), row.text("what"), row.list("paths").map(::Regex), row.list("said").takeIf { it.isNotEmpty() }?.let { (path, words) -> Regex(path) to Regex(words) }, row.list("inside"))
+    private val shipped = table.texts("shipped").orEmpty()
+    private val parts = table.rows("part").map { row ->
+        fun need(key: String) = row.text(key) ?: throw Refused("$TABLE: a row without $key")
+        fun list(key: String) = row.texts(key).orEmpty()
+        Part(need("name"), need("licence"), need("holder"), need("source"), need("text"), need("what"), list("paths").map(::Regex), list("said").takeIf { it.isNotEmpty() }?.let { (path, words) -> Regex(path) to Regex(words) }, list("inside"))
     }
     /** Who gives the licence, out of the line of NOTICE that has to go along with every copy. */
     private val holder = root.resolve("NOTICE").takeIf(Files::isRegularFile)?.let(Files::readAllLines).orEmpty().firstNotNullOfOrNull { Regex("Required Notice: Copyright \\(c\\) \\d{4} (.+) \\(https://\\S+\\)").matchEntire(it)?.groupValues?.get(1) }

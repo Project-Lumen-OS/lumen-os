@@ -41,7 +41,7 @@ public final class LowBatteryTest {
         app = RuntimeEnvironment.getApplication();
         ReflectionHelpers.setStaticField(RemotePairing.class, "sHost", new RemoteHost() {
             @Override public void remoteChanged(Context c) { }
-            @Override public int promptGate(Context c, boolean bondedCase) { return gate; }
+            @Override public int promptGate(Context c) { return gate; }
             @Override public boolean inStandby() { return false; }
         });
     }

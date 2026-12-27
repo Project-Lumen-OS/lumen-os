@@ -38,6 +38,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.miracast.core.Diag;
 import org.lumen.miracast.core.P2pHealth;
+import org.lumen.miracast.core.P2pState;
 import org.lumen.miracast.core.P2pVerdict;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;

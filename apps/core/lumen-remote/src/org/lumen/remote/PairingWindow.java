@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.remote;
 
+import java.util.Locale;
+
 /**
  * When the radio looks for a remote, for which one, and how hard (plain Java, times of the elapsed clock in ms). The caller has seen that
  * Bluetooth and the screen are on and that nothing is being bonded.
@@ -20,8 +22,12 @@ package org.lumen.remote;
  * (A2DP, LE audio, hearing aid) is connected. MANUAL, the setup and the reminder keep LOW_LATENCY.
  */
 final class PairingWindow {
-    static final int IDLE = 0, NEW = 1, RECOVER = 2, MANUAL = 3;
-    private static final String[] NAMES = {"idle", "new", "recover", "manual"};
+    enum Mode {
+        IDLE, NEW, RECOVER, MANUAL;
+
+        /** "idle", "new", "recover", "manual": the log, and RemoteState.mode. */
+        @Override public String toString() { return name().toLowerCase(Locale.ROOT); }
+    }
 
     /** The scan modes of Android (ScanSettings.SCAN_MODE_*). */
     static final int LOW_POWER = 0, BALANCED = 1, LOW_LATENCY = 2;
@@ -35,26 +41,15 @@ final class PairingWindow {
     static final long CONNECT_RETRY_MS = 10_000;
     private static final long TICK_MS = 30_000;            // re-check while a window is open
 
-    /** An answer of {@link #automatic}: the window, or why there is none. */
-    static final class Now {
-        final int mode;
-        /** Look again after this time at the latest; 0 = nothing changes by itself. */
-        final long next;
-        /** Why nothing is scanned for, null in a window. */
-        final String idle;
-
-        private Now(int mode, long next, String idle) {
-            this.mode = mode;
-            this.next = next;
-            this.idle = idle;
-        }
-    }
+    /**
+     * An answer of {@link #automatic}: the window, or why there is none. {@code next}: look again after this time at the latest, 0 =
+     * nothing changes by itself; {@code idle}: why nothing is scanned for, null in a window.
+     */
+    record Now(Mode mode, long next, String idle) { }
 
     private long manualUntil, bootFrom, bootUntil;
     /** Start of the current NEW budget. */
     private long newSince;
-
-    static String name(int mode) { return mode >= 0 && mode < NAMES.length ? NAMES[mode] : NAMES[IDLE]; }
 
     // ------------------------------------------------------------------ what opens and closes a window
 
@@ -81,32 +76,32 @@ final class PairingWindow {
     // ------------------------------------------------------------------ what is open now
 
     /** The user's window, open now. */
-    Now manualNow(long now) { return new Now(MANUAL, Math.min(TICK_MS, manualUntil - now), null); }
+    Now manualNow(long now) { return new Now(Mode.MANUAL, Math.min(TICK_MS, manualUntil - now), null); }
 
     /** Without the user, while no remote is connected. {@code reminder}: the user reads right now that Back and Home are to be held. */
     Now automatic(long now, boolean reminder, boolean setupDone, boolean bonded) {
-        if (reminder) return new Now(NEW, TICK_MS, null);          // strict match, a new or reset remote may be bonded, no budget
+        if (reminder) return new Now(Mode.NEW, TICK_MS, null);          // strict match, a new or reset remote may be bonded, no budget
         if (!bonded) {
-            if (!setupDone) return new Now(NEW, TICK_MS, null);
+            if (!setupDone) return new Now(Mode.NEW, TICK_MS, null);
             long left = newSince + NEW_MAX_MS - now;
-            return left > 0 ? new Now(NEW, Math.min(TICK_MS, left), null)
-                    : new Now(IDLE, 0, "idle: no XGIMI remote found in " + NEW_MAX_MS / 60_000 + " min of scanning; next scan"
+            return left > 0 ? new Now(Mode.NEW, Math.min(TICK_MS, left), null)
+                    : new Now(Mode.IDLE, 0, "idle: no XGIMI remote found in " + NEW_MAX_MS / 60_000 + " min of scanning; next scan"
                             + " after screen on / Bluetooth on / 'Pair remote'");
         }
-        if (!setupDone) return new Now(RECOVER, CONNECT_RETRY_MS, null);
+        if (!setupDone) return new Now(Mode.RECOVER, CONNECT_RETRY_MS, null);
         if (now < bootFrom) {
-            return new Now(IDLE, bootFrom - now, "bonded remote not connected: recover window opens in " + (bootFrom - now) / 1000 + " s");
+            return new Now(Mode.IDLE, bootFrom - now, "bonded remote not connected: recover window opens in " + (bootFrom - now) / 1000 + " s");
         }
-        if (now < bootUntil) return new Now(RECOVER, Math.min(CONNECT_RETRY_MS, bootUntil - now), null);
-        return new Now(IDLE, 0, "idle: XGIMI remote bonded, not connected (asleep); no window open");
+        if (now < bootUntil) return new Now(Mode.RECOVER, Math.min(CONNECT_RETRY_MS, bootUntil - now), null);
+        return new Now(Mode.IDLE, 0, "idle: XGIMI remote bonded, not connected (asleep); no window open");
     }
 
     /** The first two minutes of a budget: what is left of them, 0 later. */
     long fastLeft(long now) { return Math.max(0, newSince + NEW_FAST_MS - now); }
 
     /** How hard to scan in an automatic window after the setup. */
-    int calmScan(int mode, long now, boolean audio) {
+    int calmScan(Mode mode, long now, boolean audio) {
         if (audio) return LOW_POWER;
-        return mode == NEW && fastLeft(now) == 0 ? BALANCED : LOW_LATENCY;
+        return mode == Mode.NEW && fastLeft(now) == 0 ? BALANCED : LOW_LATENCY;
     }
 }

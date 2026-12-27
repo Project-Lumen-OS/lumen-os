@@ -2,12 +2,13 @@
 package org.lumen.kt.privacy
 
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import org.lumen.kt.Io
-import org.lumen.kt.Kt
 import org.lumen.kt.ToolError
 import org.lumen.kt.Tree
-import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 import org.lumen.privacy.LumenServers
 
 /**
@@ -54,20 +55,10 @@ object NetEndpoints {
                    val switch: String, val purpose: String, val payload: String, val where: String)
 
     fun main(args: List<String>, io: Io): Int {
-        var root = Kt.defaultRoot()
-        val rest = ArrayList<String>()
-        var i = 0
-        while (i < args.size) {
-            if (args[i] == "--root") {
-                root = File(args.getOrNull(i + 1) ?: throw UsageError(USAGE, "--root needs a folder"))
-                i += 2
-            } else {
-                rest.add(args[i++])
-            }
-        }
-        if (rest.size != 1) throw UsageError(USAGE, "one command: check or list")
+        val words = Words(USAGE, args)
+        val (root, command) = words.root to words.command("check", "list")
         val found = scan(root, files(root))
-        return when (rest[0]) {
+        return when (command) {
             "check" -> {
                 val errors = ArrayList<String>()
                 val rows = rows(File(root, TABLE).readText(), errors)
@@ -80,17 +71,16 @@ object NetEndpoints {
                 }
                 if (errors.isEmpty()) 0 else 1
             }
-            "list" -> {
+            else -> {
                 for ((h, fs) in found.toSortedMap()) io.out.println("$h\t${fs.sorted().joinToString(" ")}")
                 0
             }
-            else -> throw UsageError(USAGE, "unknown net-endpoints command ${rest[0]}")
         }
     }
 
     /** The tracked files of Lumen code (relative paths). */
     fun files(root: File): List<String> =
-        Tree.git(root, "ls-files", "-z", "--", *ROOTS.toTypedArray()).split('\u0000').filter { it.isNotEmpty() && lumenCode(it) }
+        Tree.tracked(root, *ROOTS.toTypedArray()).filter(::lumenCode)
 
     /** Is this tracked path Lumen code the guard reads. */
     fun lumenCode(path: String): Boolean {
@@ -100,51 +90,14 @@ object NetEndpoints {
         return !path.endsWith(".md")
     }
 
-    /**
-     * line(index, text) for every line of a text file, read as a stream: any size, nothing held but one line. A file
-     * with a NUL byte in its first SNIFF bytes is binary and not read (RetiredNames reads those); a missing file has no lines.
-     */
-    fun eachTextLine(f: File, line: (Int, String) -> Unit) {
-        // only a file that is truly not there (ENOENT: deleted from the checkout) or no regular file has no lines; a file
-        // or folder that cannot be looked at or read (no permission, an I/O error, ...) stops the guard red
-        try {
-            val a = try {
-                Files.readAttributes(f.toPath(), java.nio.file.attribute.BasicFileAttributes::class.java)
-            } catch (x: java.nio.file.NoSuchFileException) {
-                return
-            }
-            if (!a.isRegularFile) return
-            f.inputStream().buffered(1 shl 16).use { s ->
-                s.mark(SNIFF)
-                val head = ByteArray(SNIFF)
-                var got = 0
-                while (got < SNIFF) {
-                    val r = s.read(head, got, SNIFF - got)
-                    if (r < 0) break
-                    got += r
-                }
-                for (i in 0 until got) if (head[i] == 0.toByte()) return
-                s.reset()
-                s.bufferedReader(Charsets.UTF_8).useLines { lines -> lines.forEachIndexed(line) }
-            }
-        } catch (x: java.io.IOException) {
-            throw ToolError("net-endpoints: ${f.path} cannot be read ($x), so it is not proven clean")
-        }
-    }
+    /** The text of a file. Null for one that is not there, because it is deleted in this checkout, for a folder and for a binary file: RetiredNames reads those. One that cannot be read stops the guard. */
+    private fun text(file: File): String? = try {
+        if (file.isDirectory) null else Files.readAllBytes(file.toPath()).takeIf { bytes -> (0 until minOf(SNIFF, bytes.size)).none { bytes[it] == 0.toByte() } }?.decodeToString()
+    } catch (_: NoSuchFileException) { null } catch (broken: IOException) { throw ToolError("net-endpoints: ${file.path} cannot be read ($broken), so it is not proven clean") }
 
-    /** host -> the files that name it, over the given files of the tree (binary files skipped, text of any size read). */
-    fun scan(root: File, files: List<String>): Map<String, Set<String>> {
-        val out = HashMap<String, MutableSet<String>>()
-        for (p in files) {
-            eachTextLine(File(root, p)) { _, text ->
-                for (m in URL.findAll(text)) {
-                    val h = host(m.groupValues[1]) ?: continue
-                    out.getOrPut(h) { HashSet() }.add(p)
-                }
-            }
-        }
-        return out
-    }
+    /** host -> the files that name it, over the given files of the tree. */
+    fun scan(root: File, files: List<String>): Map<String, Set<String>> =
+        files.flatMap { path -> text(File(root, path))?.let { URL.findAll(it) }.orEmpty().mapNotNull { host(it.groupValues[1]) }.map { it to path } }.groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() }
 
     /** The host of a URL's authority as the guard counts it, null for no real host (a placeholder, a pattern). */
     fun host(raw: String): String? {
@@ -176,36 +129,23 @@ object NetEndpoints {
 
     /** The guard's findings over what the code names and the rows, empty = green. */
     fun check(found: Map<String, Set<String>>, rows: List<Row>): List<String> {
-        val errors = ArrayList<String>()
-        val listed = rows.filter { it.kind != "listen" }.map { it.host }.toSet()
-        for ((h, fs) in found.toSortedMap()) {
-            if (h !in listed) {
-                errors.add("$h (named in ${fs.sorted().take(3).joinToString(", ")}${if (fs.size > 3) " and ${fs.size - 3} more" else ""}) " +
-                    "has no row in $TABLE: add it with its purpose, payload and switch")
-            }
-        }
-        for (r in rows) {
-            if (r.kind == "listen") continue
-            if (r.host !in found && !r.where.startsWith(INSTALLER)) errors.add("$TABLE:${r.line}: no Lumen code names ${r.host} any more: remove the row")
-            val url = "https://" + r.host + (if (r.path == "-") "/" else r.path)
-            val cut = LumenServers.isLumen(url)
-            if (r.owner == "lumen" && r.kind == "out") {
-                if (!cut) errors.add("$TABLE:${r.line}: ${r.host}${if (r.path == "-") "" else r.path} is a Lumen server " +
-                    "but No contact (lumen-privacy LumenServers) does not cut it")
-                if (!r.switch.contains(NO_CONTACT) && !r.switch.contains(STOCK_SIDE)) {
-                    errors.add("$TABLE:${r.line}: a Lumen server's switch names $NO_CONTACT (or $STOCK_SIDE: only Lumen " +
-                        "Installer on the stock system calls it)")
-                }
-            }
-            if (cut && r.kind == "out" && r.owner != "lumen") {
-                errors.add("$TABLE:${r.line}: ${r.host} is cut by No contact (LumenServers) but its row says owner ${r.owner}")
-            }
-        }
-        for (d in LumenServers.DOMAINS) {
-            if (rows.none { it.owner == "lumen" && (it.host == d || it.host.endsWith(".$d")) }) {
-                errors.add("LumenServers.DOMAINS names $d but $TABLE has no row of it")
-            }
-        }
-        return errors
+        val named = rows.filter { it.kind != "listen" }
+        return (found - named.map { it.host }.toSet()).toSortedMap().map { (host, files) ->
+            "$host (named in ${files.sorted().take(3).joinToString(", ")}${if (files.size > 3) " and ${files.size - 3} more" else ""}) has no row in $TABLE: add it with its purpose, payload and switch"
+        } + named.flatMap { faults(it, it.host in found) } +
+            LumenServers.DOMAINS.filter { domain -> rows.none { it.owner == "lumen" && (it.host == domain || it.host.endsWith(".$domain")) } }.map { "LumenServers.DOMAINS names $it but $TABLE has no row of it" }
+    }
+
+    /** What is wrong with one [row] of an address, which the code still names or not. */
+    private fun faults(row: Row, isNamed: Boolean): List<String> {
+        val path = row.path.removePrefix("-")
+        val cut = LumenServers.isLumen("https://${row.host}${path.ifEmpty { "/" }}")
+        val (called, own) = (row.kind == "out") to (row.owner == "lumen")
+        return listOfNotNull(
+            "no Lumen code names ${row.host} any more: remove the row".takeIf { !isNamed && !row.where.startsWith(INSTALLER) },
+            "${row.host}$path is a Lumen server but No contact (lumen-privacy LumenServers) does not cut it".takeIf { called && own && !cut },
+            "a Lumen server's switch names $NO_CONTACT (or $STOCK_SIDE: only Lumen Installer on the stock system calls it)".takeIf { called && own && NO_CONTACT !in row.switch && STOCK_SIDE !in row.switch },
+            "${row.host} is cut by No contact (LumenServers) but its row says owner ${row.owner}".takeIf { called && !own && cut },
+        ).map { "$TABLE:${row.line}: $it" }
     }
 }

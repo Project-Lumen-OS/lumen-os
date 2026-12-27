@@ -38,10 +38,11 @@ One word with its arguments on a line. `#` begins a note. Names are relative to 
 | `app NAME` | the name of the package, once |
 | `base DIR [LIST]` | every file of the folder, or only those that the file LIST names |
 | `module NAME` | a shared module of `apps/core` or `vendors/*/modules`, or one by its path |
+| `library NAME` | a library of others, by its name in the bundle `apps` of [libs.versions.toml](../gradle/libs.versions.toml). The package gets it as a whole |
 | `parts DIR` | a folder of optional parts: each folder in it is one, with `src/`, `res/`, `assets/` and `manifest/` of its own, and stays out without its line `feature` |
 | `file SRC DEST` | one file. `{device}/wallcolor.conf` gives the words of the table `[wallcolor]` of the model with its families, one `key=value` a line |
 | `menu SRC DEST` | the merged menu of the model, from its layer `menu.json` and those below it |
-| `gen PROGRAM DATA DEST` | a generated source. There is one generator: `Target.java` of the updater, from its `target.spec` |
+| `gen PROGRAM DATA DEST` | a source that is made and never committed. `updater-target` makes `Target.java` of the updater out of its `target.spec`, `hal-codes` the calls of an adapter out of its `calls.tsv` with the numbers of the firmware of the model |
 | `feature NAME...` | take these optional parts, the folders of `parts` and those of a table: `<DIR>.features` beside a folder says which of its files belong to which part, and without its line a part stays out. Both may have a part of the same name, the shared half and the half of the adapter. A word `row:zoom.memory` in that table is a row of the menu that the part is there for |
 | `skip PATTERN...` | never take these files from any folder |
 | `drop PATTERN` | take these files of the lines above away again |
@@ -75,7 +76,7 @@ Each message names the file and the line. Everything that is wrong in one app is
 **Make a part optional.** If several adapters serve it, give it a folder of its own in the folder that the recipe takes with `parts`, as `apps/LumenProjector/parts/zoom`, and write `feature zoom` into the recipes that have it. Nothing else says which files are its own. If it is a part of one adapter, name its files and its rows in `<DIR>.features` beside the folder, one feature and what belongs to it on a line, and `feature NAME` in the recipes of the models that have it. Its activities and permissions are in `manifest/NAME.xml`, a manifest with nothing but what the part adds, and the task puts them into the manifest of the app:
 
 ```
-lens-memory  row:zoom.memory src/org/lumen/projector/parts/lensmemory/*.java manifest/lens-memory.xml
+dark-scene  row:picture.db_page src/org/lumen/projector/parts/darkscene/*.java res/values*/strings_dblack.xml manifest/dark-scene.xml
 ```
 
 **Make a module.** A folder `apps/core/<name>` with `module.conf`. What it needs in the manifest of an app is in its own `manifest/<name>.xml`: its activities, services, receivers and providers with their guards, the permissions it asks for, its queries. Every app that takes the module gets them, and no app writes them down again.
@@ -86,7 +87,7 @@ package=org.lumen.qr
 depends=lumen-ui
 ```
 
-`src/` has only classes of that package (`packages=` names more of them). Every resource, and every file below `res/` that is not in `values`, begins with `lumen_`, so that no two modules meet. `README*.md`, `test/`, `tools/`, `image/`, `share/` and tables outside of `assets/` stay out of the apps.
+`src/` has only classes of that package (`packages=` names more of them). A module whose classes call a library of others says `libraries=gson`, and every app that takes the module gets it. Every resource, and every file below `res/` that is not in `values`, begins with `lumen_`, so that no two modules meet. `README*.md`, `test/`, `tools/`, `image/`, `share/` and tables outside of `assets/` stay out of the apps.
 
 A module has the texts and the pictures of everybody who takes it, and an app gets the ones that something in it names: `R.string.lumen_x` in a class, `@string/lumen_x` in a resource or a manifest, `lumen_x` in a table of its assets. If a name is put
 together while the app runs, write its beginning as one text in quotes, `"lumen_signal_" + key`: that names all of them. The classes and the assets of a module come as a whole.

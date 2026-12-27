@@ -30,8 +30,12 @@ card opens it at that drive.
   restyled by `LumenPackageInstallerOverlay`, asks the user. Files never installs by itself. An APK on a network share
   is copied to the app cache first, then handed over.
 - SMB 2/3 client (moved from Home): NTLMv2, signing, share list. Passwords are sealed with an AndroidKeyStore AES-GCM
-  key (`lumen_files_net_pw`). Servers saved in Home's old panel move here once (`ServersMove` calls Home's
-  `ServersHandOff`, which only answers Files signed with Home's key, then Home forgets them).
+  key (`lumen_files_net_pw`). Whoever saves a server hears whether the disk has it with its password (`NetServers.Kept`), and the user hears of it
+  when not. A password that the keystore cannot open at the moment stays sealed as it is.
+- Servers saved in Home's old panel move here once (`ServersMove` calls Home's `ServersHandOff`, which only answers Files signed with Home's key).
+  Home forgets them, and its key, only after Files has the whole list on its disk with every password, and only the list that Files names. No
+  answer, a broken list and a password that Home cannot read are no end: Files asks again at its next start. What is here already, was changed
+  here or deleted here stays as the user has it.
 - DLNA: SSDP search for MediaServer / ContentDirectory, Browse in pages, http resources only. XML is parsed with no
   DTD and no entity expansion.
 - No NFS: Android has no client for it without root, so it would need one in user space first.
@@ -65,6 +69,9 @@ The look comes from `apps/core/lumen-ui`: palette (dark and Sand light, followin
 focus ring, design px of a 1920x1080 screen. Icons come from `apps/core/lumen-icons`. Strings are English plus
 the 17 Lumen locales (`res/values-<locale>/strings.xml`); a text another place shows too is an alias of
 `apps/core/lumen-common-strings`.
+
+The SMB client is ours on purpose. smbj with what it needs is 9.1 MB of jars (8.3 MB of it Bouncy Castle, for MD4, AES-CCM and AES-CMAC), jcifs-ng 0.8 MB and Bouncy Castle
+as well, and nothing is shrunk here. Ours is 2,000 lines, reads only, and `SmbLoopTest` holds it to a server of every dialect.
 
 ## Images
 

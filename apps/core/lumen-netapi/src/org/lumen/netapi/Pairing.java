@@ -3,12 +3,17 @@ package org.lumen.netapi;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.function.LongSupplier;
+import java.util.stream.Collectors;
+
+import org.lumen.moduleapi.Signers;
 
 /**
  * Who may control the projector: a client pairs with the 6-digit code shown on the projector and gets a token; only
@@ -50,6 +55,18 @@ public final class Pairing {
         }
     }
 
+    /** A paired client as it is kept: a line of its fields with tabs between them, {@link #LINK} last where its token is also taken in the address. */
+    private record Client(String hash, String name, String date, boolean link) {
+        /** Null for a line that is none. */
+        static Client of(String line) {
+            String[] f = line.split("\t", -1);
+            if (f.length != 3 && f.length != 4 || f[0].isEmpty()) return null;
+            return new Client(f[0], f[1], f[2], f.length == 4 && LINK.equals(f[3]));
+        }
+
+        String line() { return String.join("\t", hash, name, date) + (link ? "\t" + LINK : ""); }
+    }
+
     private final Store store;
     private final SecureRandom random;
     /** Milliseconds that nobody sets, for {@link #LOCK_MS}: the clock of the projector jumps when the network brings the time. */
@@ -81,10 +98,9 @@ public final class Pairing {
         if (id != null && id.matches("[0-9a-f]{" + (2 * ID_BYTES) + "}")) return id;
         byte[] raw = new byte[ID_BYTES];
         random.nextBytes(raw);
-        StringBuilder b = new StringBuilder();
-        for (byte x : raw) b.append(String.format(java.util.Locale.ROOT, "%02x", x));
-        store.put(KEY_ID, b.toString());
-        return b.toString();
+        id = HexFormat.of().formatHex(raw);
+        store.put(KEY_ID, id);
+        return id;
     }
 
     /** API off: a new code, no client, no lock (the {@link #id} stays). */
@@ -119,11 +135,9 @@ public final class Pairing {
         byte[] raw = new byte[TOKEN_BYTES];
         random.nextBytes(raw);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
-        String date = Long.toString(System.currentTimeMillis());
-        List<String[]> all = clients();
+        List<Client> all = clients();
         while (all.size() >= MAX_CLIENTS) all.remove(0);                 // the oldest goes
-        all.add(link ? new String[] {hash(token), name(client), date, LINK}
-                : new String[] {hash(token), name(client), date});
+        all.add(new Client(hash(token), name(client), Long.toString(System.currentTimeMillis()), link));
         save(all);
         newPin();
         return new Paired(Paired.Kind.TOKEN, token);
@@ -131,29 +145,28 @@ public final class Pairing {
 
     /** The name of the client that holds {@code token}, null when no client does. */
     public synchronized String client(String token) {
-        String[] c = find(token);
-        return c == null ? null : c[1];
+        Client c = find(token);
+        return c == null ? null : c.name();
     }
 
     /** The name of the client that holds {@code token} as a link token (paired with link), null otherwise. */
     public synchronized String linkClient(String token) {
-        String[] c = find(token);
-        return c != null && c.length > 3 && LINK.equals(c[3]) ? c[1] : null;
+        Client c = find(token);
+        return c != null && c.link() ? c.name() : null;
     }
 
-    private String[] find(String token) {
+    private Client find(String token) {
         if (token == null || token.isEmpty()) return null;
         String h = hash(token);
-        for (String[] c : clients()) if (same(c[0], h)) return c;
-        return null;
+        return clients().stream().filter(c -> same(c.hash(), h)).findFirst().orElse(null);
     }
 
     /** Forgets the client that holds {@code token}; false when none does. */
     public synchronized boolean forget(String token) {
-        if (client(token) == null) return false;
-        String h = hash(token);
-        List<String[]> all = clients();
-        all.removeIf(c -> same(c[0], h));
+        Client c = find(token);
+        if (c == null) return false;
+        List<Client> all = clients();
+        all.remove(c);
         save(all);
         return true;
     }
@@ -161,28 +174,22 @@ public final class Pairing {
     public synchronized int count() { return clients().size(); }
 
     private String newPin() {
-        int n = random.nextInt(1_000_000);
-        String p = String.format(java.util.Locale.ROOT, "%06d", n);
+        String p = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));
         store.put(KEY_PIN, p);
         return p;
     }
 
-    /** The stored clients, oldest first: {hash, name, paired at} and {@link #LINK} for a link token. */
-    private List<String[]> clients() {
-        List<String[]> out = new ArrayList<>();
+    /** The stored clients, oldest first. */
+    private List<Client> clients() {
+        List<Client> out = new ArrayList<>();
         String s = store.get(KEY_CLIENTS);
-        if (s == null) return out;
-        for (String line : s.split("\n")) {
-            String[] f = line.split("\t", -1);
-            if ((f.length == 3 || f.length == 4) && !f[0].isEmpty()) out.add(f);
-        }
+        if (s != null) for (String line : s.split("\n")) out.add(Client.of(line));
+        out.removeIf(Objects::isNull);
         return out;
     }
 
-    private void save(List<String[]> all) {
-        StringBuilder b = new StringBuilder();
-        for (String[] c : all) b.append(b.length() == 0 ? "" : "\n").append(String.join("\t", c));
-        store.put(KEY_CLIENTS, b.toString());
+    private void save(List<Client> all) {
+        store.put(KEY_CLIENTS, all.stream().map(Client::line).collect(Collectors.joining("\n")));
     }
 
     /** A client name safe to keep and show: no tabs or line breaks, at most {@link #MAX_NAME} characters. */
@@ -192,16 +199,7 @@ public final class Pairing {
         return n.substring(0, Math.min(n.length(), MAX_NAME));
     }
 
-    static String hash(String token) {
-        try {
-            byte[] d = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-            StringBuilder b = new StringBuilder();
-            for (byte x : d) b.append(String.format(java.util.Locale.ROOT, "%02x", x));
-            return b.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
-    }
+    static String hash(String token) { return Signers.sha256Hex(token.getBytes(StandardCharsets.UTF_8)); }
 
     /** Equal texts, compared in a time that does not depend on where they differ. */
     static boolean same(String a, String b) {

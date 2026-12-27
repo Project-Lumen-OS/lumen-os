@@ -1,40 +1,18 @@
-# The focus key picture and text of the focus page, per remote, and the remote each model ships with.
-# Stock: newsettings RemoteFocusCell.refreshRemoteControlView (release_838 of G0111 and G0155, same code, also on HB release_838)
-# picks the picture and the text by persist.xgimi.rc.version, the remote's own firmware string that the stock Bluetooth
-# service reads over GATT (XgimiRcInfo 0x2A26 / 0x2A28) and saves. Lumen never reads that string, so the model's own
-# remote below decides, and the RS 20 line, whose units came with different remotes (G0088: B940D in LR-03735T, B990C in LR-1SCDPG), has no picture
-# (data, read by apps/core/lumen-menu/test/java/org/lumen/menu/FocusGuideTest.java against every devices/*/menu.json
-# hint "focus.guide").
+# The picture and the text of the focus key on the focus page, by the firmware string of the remote.
+# Stock: newsettings RemoteFocusCell.refreshRemoteControlView (release_838 of G0111 and G0155, same code, also on HB release_838) picks both by
+# persist.xgimi.rc.version, the string that the stock Bluetooth service reads from the remote over GATT (XgimiRcInfo, 0x2A26 and 0x2A28).
+# Lumen reads the same string (RemoteFirmware) and looks through these rows (FocusGuide). Until the remote has said it, the hint "focus.guide" of
+# the model's menu.json counts, which goes by the remote that the model comes with (own_remotes.tsv).
+# Read by ./gradlew generateRemotes, which writes them into RemoteCatalog.java.
 # Columns (tab separated):
-#  rule  match (substrings of the version, '|' = any, checked top down as stock, '*' = anything left)  token
-#        (menu.json hints focus.guide, '-' = Lumen has no picture for it)  stock picture  stock text  key
-#  model  model code  remote version  evidence
-rule	B951C|B960C|B961C	focus_guide_front	anim_remote_focus_guide_b961c.pag	focus_guide_desc_b961c	front
-rule	B980C	focus_guide_front	anim_remote_focus_guide_b980c.pag	focus_guide_desc_b961c	front
-rule	B990C	focus_guide_side	anim_remote_focus_guide_b990c.pag	focus_guide_desc_b990c	side
-rule	B940|B970|B972|B870|B872|B975	focus_guide_front	anim_remote_focus_guide_b940d.pag	focus_guide_desc_b992c	front (G0111 lists B940 B970 B972, G0155 adds B870 B872 B975)
-rule	B992	focus_guide_front	anim_remote_focus_guide_b992c.pag	focus_guide_desc_b992c	front
-rule	B995C_	-	anim_remote_focus_guide_b995c.pag	focus_guide_desc_b995c	front, but a short press is manual focus there (stock text): no Lumen text yet
-rule	*	-	anim_remote_focus_guide_old.pag	focus_guide_desc_old	the old remote with a paddle: no Lumen picture
-model	G0111	B970C_CY07_CY_V1.0.4	getprop of the stock
-model	G0100	B970C_CY07_CY_V1.0.4	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-NEA2A4, stock v1.2.80)
-model	G0155	B870C_CY07_CY_V1.0.5	getprop of the stock
-model	G0170	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of a Lumen Installer report (G0170 stock v1.2.5)
-model	G0168	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-UVPX3C, G0168 stock v1.2.5)
-model	G0169	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-UKR0SA, G0169 stock v1.1.66)
-model	G0171	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-UBWTHB, G0171 stock v1.2.11)
-model	G0114	B940D_TLW_JH_V0.0.2	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-T81TBM, stock v1.1.44)
-model	G0115	B970C_CY03_CY_V1.0.6	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-1FTFZ1)
-model	G0124	B940D_TLW_JH_V0.0.2	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-15R32A)
-model	G0125	B940D_TLW_JH_V0.0.2	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-5SN4Y3)
-model	G0104	B870C	no getprop of the MIRA line (v1.3.1 OTA only): the RS30 family remote of G0155, assumed (needs a unit)
-model	G0109	B870C	no getprop of the MIRA line (v1.3.1 OTA only): the RS30 family remote of G0155, assumed (needs a unit)
-model	G0110	B972C_CY07_CY_V1.0.10	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-1APAWY)
-model	H0061	B975D_CY03_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-FS2F1T, stock v1.3.44)
-model	H0062	B975D_CY03_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-H344XA, stock v1.3.44)
-model	H0063	B975D_CY03_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-MXYJYJ)
-model	G0130	B940D_CY06_CY_V1.0.3	getprop of the stock (a tester's Z9X HB on stock; G0148 and G0118 share the HB profile and its picture)
-model	G0147	B940D_CY06_CY_V1.0.3	Lumen Installer report LR-UEB53Z (a G0147 on stock v3.2.1) getprop persist.xgimi.rc.version, the remote of the HB line
-model	G0082	B940D_CY06_CY_V1.0.3	getprop of the stock (vendors/xgimi/modules/lumen-about/test/models/G0082.props)
-model	G0058	B940D_CY06_CY_V1.0.3	getprop of the stock (vendors/xgimi/modules/lumen-about/test/models/G0058.props)
-model	G0070	B970C_CY03B_CY_V1.0.0	getprop persist.xgimi.rc.version of a Lumen Installer report (LR-SV830P, stock v1.6.3)
+#  match          parts of the string, '|' = any of them, looked through from the top as the stock does, '*' = anything left (the last row)
+#  token          the hint of menu.json with that picture, '-' = Lumen has no picture for this remote and leaves the row out
+#  stock_picture  stock_text  key  what the stock shows, and where the focus key is
+match	token	stock_picture	stock_text	key
+B951C|B960C|B961C	focus_guide_front	anim_remote_focus_guide_b961c.pag	focus_guide_desc_b961c	front
+B980C	focus_guide_front	anim_remote_focus_guide_b980c.pag	focus_guide_desc_b961c	front
+B990C	focus_guide_side	anim_remote_focus_guide_b990c.pag	focus_guide_desc_b990c	side
+B940|B970|B972|B870|B872|B975	focus_guide_front	anim_remote_focus_guide_b940d.pag	focus_guide_desc_b992c	front (G0111 lists B940 B970 B972, G0155 adds B870 B872 B975)
+B992	focus_guide_front	anim_remote_focus_guide_b992c.pag	focus_guide_desc_b992c	front
+B995C_	-	anim_remote_focus_guide_b995c.pag	focus_guide_desc_b995c	front, but a short press is manual focus there (stock text): no Lumen text yet
+*	-	anim_remote_focus_guide_old.pag	focus_guide_desc_old	the old remote with a paddle: no Lumen picture

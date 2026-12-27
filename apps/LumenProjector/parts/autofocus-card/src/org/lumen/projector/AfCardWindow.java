@@ -8,7 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 
-import org.lumen.remote.keys.KeyHook;
+import org.lumen.projector.ui.KeyFocus;
 import org.lumen.ui.theme.Overlays;
 
 /**
@@ -31,7 +31,7 @@ final class AfCardWindow {
         try {
             if (card.getParent() != null) wm.removeViewImmediate(card);
             wm.addView(card, lp);
-            KeyHook.front(card, true);        // a Lumen screen in front: no developer overlay takes the keys under it
+            KeyFocus.front(card, true);        // a Lumen screen in front: no developer overlay takes the keys under it
             return true;
         } catch (Throwable t) {
             Log.e(TAG, "card window", t);
@@ -40,7 +40,7 @@ final class AfCardWindow {
     }
 
     static void remove(Context app, View card) {
-        KeyHook.front(card, false);
+        KeyFocus.front(card, false);
         try {
             if (card.isAttachedToWindow()) app.getSystemService(WindowManager.class).removeViewImmediate(card);
         } catch (Throwable t) {

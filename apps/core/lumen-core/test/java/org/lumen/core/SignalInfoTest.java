@@ -118,7 +118,7 @@ final class SignalInfoTest {
             StereoReceiver r = new StereoReceiver(() -> s.state);
             StereoCap.Reading x = r.read();
             assertWithMessage("%s", line[0]).that(x).isNotNull();
-            assertThat(new int[] {x.port, x.width, x.height, x.structure}).isEqualTo(new int[] {(Integer) line[1], 1920, 2205, 0});
+            assertThat(new int[] {x.port(), x.width(), x.height(), x.structure()}).isEqualTo(new int[] {(Integer) line[1], 1920, 2205, 0});
             assertThat(r.minMs()).isEqualTo(line[2]);
             assertWithMessage("%s: a report on a timer", line[0]).that(r.periodic()).isEqualTo(line[3]);
             assertWithMessage("no vendor call").that(s.calls).isEmpty();

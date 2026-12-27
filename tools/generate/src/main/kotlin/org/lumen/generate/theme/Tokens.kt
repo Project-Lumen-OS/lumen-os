@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.generate.theme
 
+import com.google.gson.GsonBuilder
+import com.google.gson.ToNumberPolicy
 import java.math.BigDecimal
 import org.lumen.generate.Refused
-import org.lumen.json.Json
 
 /** A value of tokens.json, [at] its place there. */
 class Node(private val at: String, private val value: Any?) {
@@ -14,7 +15,7 @@ class Node(private val at: String, private val value: Any?) {
     val list: List<Node> get() = if (value == null) emptyList() else (value as? List<*> ?: refuse("a list is needed")).mapIndexed { place, one -> Node("$at.$place", one) }
     val text: String get() = value as? String ?: refuse("a text is needed")
     val number: BigDecimal get() = numberOrNull ?: refuse("a number is needed")
-    val numberOrNull: BigDecimal? get() = (value as? Json.Num)?.text?.toBigDecimalOrNull()?.stripTrailingZeros()
+    val numberOrNull: BigDecimal? get() = (value as? BigDecimal)?.stripTrailingZeros()
 
     /** The name of a constant. */
     val name: String get() = text.takeIf(UPPER::matches) ?: refuse("a constant is written in UPPER_CASE")
@@ -64,7 +65,7 @@ class FieldGroup(val doc: String, val fields: List<Field>)
 
 /** tools/theme/tokens.json, asked for every rule of tools/theme/DESIGN.md that a reader cannot see in it. */
 class Tokens(text: String) {
-    private val json = Node("", Json.parse(text))
+    private val json = Node("", GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.BIG_DECIMAL).create().fromJson(text, Any::class.java))
     fun doc(part: String) = json[part]["doc"].text
 
     val colours = json["color"]["values"].list.map { row -> row.list.let { (name, colour, doc) -> Colour(name.name, colour.colour, doc.text) } }

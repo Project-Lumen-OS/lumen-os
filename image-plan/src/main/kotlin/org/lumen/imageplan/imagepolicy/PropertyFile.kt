@@ -45,6 +45,19 @@ internal class PropertyFile private constructor(val lines: List<PropertyLine>) {
             return PropertyFile(read.split('\n').mapIndexedNotNull { index, raw -> line(index + 1, raw) })
         }
 
+        /** The file [bytes] with [value] in every line about [key], and a line for it at the end if there is none and it is [needed]. Nothing else in the file changes. */
+        fun with(bytes: ByteArray, key: String, value: String, needed: Boolean): ByteArray {
+            // One character for each byte, so nothing else in the file can change.
+            val lines = String(bytes, Charsets.ISO_8859_1).split('\n').toMutableList()
+            val said = read(bytes).lines.filter { it.key == key }
+            for (one in said) if (one.value != value) lines[one.number - 1] = "$key=$value"
+            if (needed && said.isEmpty()) {
+                if (lines.last().isEmpty()) lines.removeLast()
+                lines += listOf("$key=$value", "")
+            }
+            return lines.joinToString("\n").toByteArray(Charsets.ISO_8859_1)
+        }
+
         private fun blankless(text: String) = text.trim { it in BLANKS }
     }
 }

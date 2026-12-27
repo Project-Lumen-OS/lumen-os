@@ -34,13 +34,13 @@ final class GmPicture {
     /** Loads the picture of {@code theme}. A computer has none, the card draws an icon for it. */
     void show(String theme) {
         release();
-        if (!GmModel.isConsole(theme)) return;
+        if (!GmTheme.isConsole(theme)) return;
         final int g = gen;
         final AssetManager am = owner.getContext().getAssets();
         loader().post(() -> {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inSampleSize = 2;
-            try (InputStream in = am.open(GmModel.picturePath(theme))) {
+            try (InputStream in = am.open(GmTheme.picturePath(theme))) {
                 Bitmap b = BitmapFactory.decodeStream(in, null, o);
                 if (b != null) owner.post(() -> {
                     if (g != gen) { b.recycle(); return; }

@@ -175,6 +175,20 @@ public final class HeldMotorTest {
         assertThat(after.running()).isFalse();
     }
 
+    /** The stop of the motor from before is owed all the same, and the timer sends it. */
+    @Test
+    public void aFullDiskForgetsNoStopThatIsOwed() throws Exception {
+        HeldMotor before = new HeldMotor(drive, mark, Written.BEFORE_THE_START);
+        before.press(1);
+        before.gone();
+        diskFull = true;
+        assertThrows(HeldMotor.NotWritten.class, () -> before.press(0));
+        assertThat(before.running()).isTrue();
+        assertThat(before.timer()).isEqualTo(HeldMotor.WATCHDOG_MS);
+        assertThat(before.timeUp()).isTrue();
+        assertThat(sent).containsExactly("owed", "start 1", "owed", "stop", "paid").inOrder();
+    }
+
     @Test
     public void theNextProcessStopsWhatADeadOneLeftRunning() throws Exception {
         motor.press(1);

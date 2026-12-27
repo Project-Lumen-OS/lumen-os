@@ -7,7 +7,6 @@ import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
-import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.about.AboutHost;
@@ -70,6 +69,7 @@ import org.lumen.projector.power.Mt9681LampOff;
 import org.lumen.projector.power.Mt9681SleepPath;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.power.PowerKey;
+import org.lumen.projector.power.VendorHalt;
 import org.lumen.projector.power.VendorSleep;
 import org.lumen.projector.remote.ProjectorRemoteHost;
 import org.lumen.projector.source.Mt9681InputWindow;
@@ -140,7 +140,7 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new ProjectorRemoteHost())));
         // the vendor's focus events (stock SystemUI at its start): the auto keystone screen, the autofocus card, the wall colour
         s.add(ModuleStep.of("FocusEvents", () -> FocusEvents.install(app)));
-        s.add(ModuleStep.of("EyeSwitch", () -> EyeSwitch.follow("process start")));
+        s.add(ModuleStep.of("EyeSwitch", () -> EyeSwitch.follow(app, "process start")));
         // the vendor's own HDMI-CEC wake flag (TV 52 / 53, written by the HDMI-CEC page as stock): a power off holds it off, the
         // next start puts it back; before it, once after an update, the stock defaults of the switches
         s.add(ModuleStep.of("CecVendorWake", () -> CecVendorWake.install(app, Mt9681Cec.vendorWake(), CecVendorWake.Writer.PAGE, 0,
@@ -177,12 +177,18 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("EarcPcm", () -> EarcPcm.install("dsp")));
         s.add(ModuleStep.of("DvBlackFamily", () -> dolbyBlack(app)));
         // the stock order of a sleep that Lumen starts: the vendor's sleep step before the power key (the stock prepare)
-        s.add(ModuleStep.of("SleepSource", () -> SleepSource.setVendorPrepare(VendorSleep::beforeSleep)));
+        s.add(ModuleStep.of("SleepSource", () -> {
+            SleepSource.setVendorPrepare(VendorSleep::beforeSleep);
+            VendorSleep.onStart(app);
+        }));
+        // and its stop before a power off and a restart, on a model whose stock was read
+        s.add(ModuleStep.of("VendorHalt", () -> { if (ModelMenu.haltStop(Unit.model())) VendorHalt.install(app, VendorSleep::halt); }));
         s.add(ModuleStep.of("AiScenes", () -> AiScenes.install(app)));
         // the game mode that goes on and off by itself, and what the user keeps in it
         s.add(ModuleStep.of("Mt9681Game", () -> Mt9681Game.install(app)));
         s.add(ModuleStep.of("menu values", () -> VendorEvents.whenConnected(loaded -> ProjectorMenu.moved())));     // an open page has those of the vendor before
         s.add(ModuleStep.of("TvEvents", Mt9681Modules::tvEvents));
+        s.add(ModuleStep.of("Mt9681SwitchBlank", () -> Mt9681SwitchBlank.onStart(app)));
         // the picture values of every input (an option)
         s.add(ModuleStep.of("ProjectorMenu.installInputs", () -> ProjectorMenu.installInputs(app)));
         // the held gear in the game mode on HDMI. Its watcher looks every 3 s and asks the vendor and CEC only while an HDMI
@@ -209,7 +215,7 @@ public final class Mt9681Modules implements ProjectorModules {
         AndroidBoot.run(c, "boot completed");
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
         ModuleStep.run("audio path", () -> Mt9681AudioPath.onBootCompleted(c));
-        ModuleStep.run("eye switch", () -> EyeSwitch.follow("boot completed"));
+        ModuleStep.run("eye switch", () -> EyeSwitch.follow(c, "boot completed"));
     }
 
     @Override public void screenOff(Context c) {

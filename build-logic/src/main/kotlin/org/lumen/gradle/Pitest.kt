@@ -53,7 +53,6 @@ class PitestPlugin : Plugin<Project> {
         })
         p.tasks.withType(PitestTask::class.java).configureEach {
             usesService(alone)
-            notCompatibleWithConfigurationCache("the plugin of PIT keeps the project in its task")
             for (c in test(p).jvmArgumentProviders) {
                 when (c) {
                     is FileArg -> inputs.files(c.files).withPathSensitivity(PathSensitivity.RELATIVE)
@@ -62,8 +61,10 @@ class PitestPlugin : Plugin<Project> {
             }
         }
         val main = p.extensions.getByType(SourceSetContainer::class.java).getByName(SourceSet.MAIN_SOURCE_SET_NAME)
-        val stubs = p.fileTree("stubs").files.map { it.relativeTo(p.file("stubs")).invariantSeparatorsPath.removeSuffix(".java") }.toSet()
-        val users = main.output.classesDirs.elements.map { folders -> AndroidUsers.of(folders.map { it.asFile }, stubs) }
+        val stubs = p.file("stubs")
+        val users = main.output.classesDirs.elements.map { folders ->
+            AndroidUsers.of(folders.map { it.asFile }, stubs.walkTopDown().filter { it.isFile }.map { it.relativeTo(stubs).invariantSeparatorsPath.removeSuffix(".java") }.toSet())
+        }
         // Without a word of the module PIT asks every class of the targets whether it is a test, and one that calls Android cannot even be looked at.
         val tests = p.extensions.getByType(SourceSetContainer::class.java).getByName(SourceSet.TEST_SOURCE_SET_NAME).output.classesDirs.elements
         p.tasks.named("pitest", PitestTask::class.java).configure {

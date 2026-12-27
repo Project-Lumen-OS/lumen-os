@@ -18,8 +18,8 @@ public enum GmpfIface implements AidlTransport.Service {
     /**
      * MediaTek's stock frame capture service (VSS) of every MT9681 line, no gmpf interface: its own guard, stable AIDL V1
      * and the interface hash of the stock vendor.mediatek.tv.mtkvsscapture-V1-ndk.so (the same on X50 / TITAN v1.3.38,
-     * RS30 v1.2.27, G0169 / G0170 v1.1.66, G0171 v1.2.11, MIRA v1.3.1; codes in
-     * vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv).
+     * RS30 v1.2.27, G0169 / G0170 v1.1.66, G0171 v1.2.11, MIRA v1.3.1; calls in
+     * vendors/xgimi/hal-tables/mtk-vss-aidl).
      */
     MTK_VSS("vendor.mediatek.tv.mtkvsscapture.IMtkVssCapture");
 

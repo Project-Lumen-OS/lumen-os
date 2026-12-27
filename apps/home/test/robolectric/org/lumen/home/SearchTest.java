@@ -19,7 +19,6 @@ import org.lumen.home.search.SearchActivity;
 import org.lumen.home.ui.RowView;
 import org.lumen.home.watch.WatchLaunch;
 import org.lumen.parental.Parental;
-import org.lumen.parental.ParentalState;
 import org.lumen.parental.PinActivity;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -55,7 +54,7 @@ public final class SearchTest {
 
     /** The titles of the first row of results, which has the apps. */
     private List<String> apps() {
-        List<RowView> rows = ReflectionHelpers.getField(search.get(), "mRows");
+        List<RowView> rows = ReflectionHelpers.getField(ReflectionHelpers.getField(search.get(), "mResults"), "rows");
         List<String> out = new ArrayList<>();
         if (!rows.isEmpty()) rows.get(0).tiles().forEach(t -> out.add(String.valueOf(t.getContentDescription())));
         return out;
@@ -69,11 +68,12 @@ public final class SearchTest {
     }
 
     private void childMode(String... allowed) {
-        ParentalState s = new ParentalState();
-        s.setPin("UDLR");
-        s.lockOn = s.childMode = true;
-        s.allowed.addAll(List.of(allowed));
-        Parental.save(home.app, s);
+        Parental.change(home.app, s -> {
+            s.setPin("UDLR");
+            s.lockOn = s.childMode = true;
+            s.allowed.clear();
+            return s.allowed.addAll(List.of(allowed)) || allowed.length == 0;
+        });
     }
 
     @Test public void itFindsWhatIsInstalledNow() {

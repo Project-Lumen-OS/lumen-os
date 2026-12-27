@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.lumen.menu.LensPulse;
 import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.HeldMotor;
+import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.Way;
 
@@ -125,11 +126,24 @@ public final class LensShiftTest {
 
     /** Nobody after this process would know that the motor runs, so it does not. */
     @Test
-    public void aMotorThatCannotBeWrittenDownIsStoppedAtOnce() {
+    public void aMotorThatCannotBeWrittenDownIsStoppedAtOnce() throws Exception {
+        lens.firstKey();
         vendor.diskFull = true;
         assertThrows(HeldMotor.NotWritten.class, () -> lens.press(Way.UP));
         assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_UP), move(ZoomHal.SHIFT_STOP)).inOrder();
         assertThat(lens.moving()).isFalse();
+    }
+
+    /** The page that moves the picture is not opened either, and the next arrow tries again. */
+    @Test
+    public void aPageThatCannotBeWrittenDownIsNotOpened() throws Exception {
+        vendor.diskFull = true;
+        assertThrows(OwedCalls.NotKept.class, () -> lens.press(Way.UP));
+        lens.hide();
+        assertThat(sent).isEmpty();
+        vendor.diskFull = false;
+        lens.press(Way.UP);
+        assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_UP)).inOrder();
     }
 
     /** A counted step on top of a held arrow: two moves at a time would leave the motor to whichever ends last. */

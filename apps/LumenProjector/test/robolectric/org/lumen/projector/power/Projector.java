@@ -52,11 +52,12 @@ public abstract class Projector {
         TimerStyle timer = new TimerStyle(0, null, TimerStyle.Notice.FIVE_MINUTES, TimerStyle.Notice.COUNTDOWN);
         final LampOff lampOff = new LampOff(new LampOff.Light() {
             @Override public void off(Consumer<Boolean> done) { done.accept(true); }
-            @Override public void on() { did.add("light on"); }
+            @Override public void on(Runnable lit) { did.add("light on"); }
         }, new LampOff.Marker() {
             @Override public boolean thisBoot() { return false; }
             @Override public boolean earlierBoot() { return false; }
-            @Override public void mark(boolean off) { }
+            @Override public void keep(Consumer<Boolean> kept) { kept.accept(true); }
+            @Override public void clear() { }
         });
 
         @Override public void sleep(Context app, String why) { did.add("sleep: " + why); }

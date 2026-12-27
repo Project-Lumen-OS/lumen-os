@@ -9,6 +9,7 @@ import java.util.Map;
 
 import org.junit.Test;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
@@ -35,6 +36,7 @@ public final class Mt9681HdmiRowsTest extends Mt9681Evening {
                 MenuState now = read();
                 for (FeatureId f : ROWS.keySet()) {
                     assertWithMessage(m + f).that(now.get(f)).isNull();
+                    assertWithMessage("not there, which is no failed read").that(now.known(f)).isEqualTo(Known.ABSENT);
                     refused(m + f, yes(f, ROWS.get(f)), MenuTokens.R_HDMI_ONLY);
                 }
                 assertWithMessage(m).that(now.get(FeatureId.PICTURE_ASPECT)).isNull();
@@ -61,14 +63,14 @@ public final class Mt9681HdmiRowsTest extends Mt9681Evening {
 
     @Test public void theRangeOfTheSignal() {
         onHdmi("g0155");
-        for (int i = 0; i < MenuTokens.RANGE_TOKENS.length; i++) {
-            Result r = choose(FeatureId.HDMI_RANGE, MenuTokens.RANGE_TOKENS[i]);
-            assertThat(r.after.get(FeatureId.HDMI_RANGE)).isEqualTo(MenuTokens.RANGE_TOKENS[i]);
+        for (int i = 0; i < MenuTokens.RANGE.all().size(); i++) {
+            Result r = choose(FeatureId.HDMI_RANGE, MenuTokens.RANGE.all().get(i));
+            assertThat(r.after.get(FeatureId.HDMI_RANGE)).isEqualTo(MenuTokens.RANGE.all().get(i));
             done("" + i, r, "setHdmiRange " + i);
         }
-        assertThat(MenuTokens.RANGE_TOKENS).asList().containsExactly("auto", "full", "limited").inOrder();
+        assertThat(MenuTokens.RANGE.all()).containsExactly("auto", "full", "limited").inOrder();
         FakeVendor.answers("getHdmiRange", 3);
-        assertThat(shows(FeatureId.HDMI_RANGE)).isNull();
+        assertThat(shows(FeatureId.HDMI_RANGE)).isEmpty();
     }
 
     @Test public void theAspectRatio() {
@@ -95,7 +97,7 @@ public final class Mt9681HdmiRowsTest extends Mt9681Evening {
             assertWithMessage(m).that(sent()).isEmpty();
             input(HDMI_2);
             FakeVendor.answers("getAspectRatio", 3);
-            assertWithMessage(m).that(shows(FeatureId.PICTURE_ASPECT)).isNull();
+            assertWithMessage(m).that(shows(FeatureId.PICTURE_ASPECT)).isEmpty();
         });
     }
 

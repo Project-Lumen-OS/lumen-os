@@ -2,18 +2,16 @@
 package org.lumen.dsuinstall;
 
 import org.lumen.download.HttpError;
+import org.lumen.download.HttpRequest;
 import org.lumen.download.ParallelDownload;
 import org.lumen.privacy.LumenServers;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.security.MessageDigest;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.ToLongFunction;
@@ -87,16 +85,14 @@ public final class Fetch {
         File d = folder(filesDir), f = new File(d, z.name), m = new File(d, z.name + ".sha256");
         if (!f.isFile() || f.length() != z.size || !m.isFile()) return false;
         try {
-            return new String(Files.readAllBytes(m.toPath()), StandardCharsets.US_ASCII).trim().equals(z.sha256);
+            return new String(Files.readAllBytes(m.toPath()), StandardCharsets.UTF_8).trim().equals(z.sha256);
         } catch (IOException e) {
             return false;
         }
     }
 
     static boolean allowedUrl(String u) {
-        if (u == null) return false;
-        if (u.startsWith("https://")) return true;
-        return "1".equals(System.getProperty("lumen.test.http")) && u.startsWith("http://127.0.0.1:");
+        return u != null && (u.startsWith("https://") || "1".equals(System.getProperty("lumen.test.http")) && u.startsWith("http://127.0.0.1:"));
     }
 
     /** "No contact with Lumen servers" (lumen-privacy NoContact, set by the screen that starts a download): no request
@@ -115,57 +111,68 @@ public final class Fetch {
         if (ready(z, filesDir)) return null;
         if (!allowedUrl(z.url)) return NET + ": not an https address";
         if (cut(z.url)) return NET + ": " + NO_CONTACT;
-        File d = folder(filesDir);
-        if (!d.isDirectory() && !d.mkdirs()) return NET + ": cannot create " + d;
-        File f = new File(d, z.name), m = new File(d, z.name + ".sha256"), part = ParallelDownload.part(f);
-        m.delete();
-        if (f.length() != z.size) f.delete();          // under its own name only a whole file (it is checked below)
-        // the .part of the older one-connection download (no ranges file): its bytes go on as one missing range
-        if (part.isFile() && !ParallelDownload.state(f).isFile() && !(part.length() < z.size && part.renameTo(f))) part.delete();
-        long need = needs(z, ParallelDownload.have(f, z.size)), there = free.applyAsLong(d);
+        File folder = folder(filesDir);
+        if (!folder.isDirectory() && !folder.mkdirs()) return NET + ": cannot create " + folder;
+        File f = new File(folder, z.name), mark = new File(folder, z.name + ".sha256");
+        mark.delete();
+        clean(f, z.size);
+        long need = needs(z, ParallelDownload.have(f, z.size)), there = free.applyAsLong(folder);
         if (there < need) return SPACE + CheckText.needs(need, there);
+        String why = download(z, f, p, net);
+        return why != null ? why : check(z, f, mark);
+    }
+
+    /** what an earlier download has left: under its own name only a whole file, which is checked at the end */
+    private static void clean(File f, long size) {
+        File part = ParallelDownload.part(f);
+        if (f.length() != size) f.delete();
+        // the .part of the older one-connection download (no ranges file): its bytes go on as one missing range
+        if (part.isFile() && !ParallelDownload.state(f).isFile() && !(part.length() < size && part.renameTo(f))) part.delete();
+    }
+
+    /** round after round, until the file is there, the user stops it, or {@link Net#rounds} rounds in a row brought nothing; null = there */
+    private static String download(Google.Zip z, File f, Progress p, Net net) {
         ParallelDownload dl = new ParallelDownload(opener(net), r -> {
             Thread t = new Thread(r, "google-download");
             t.setDaemon(true);
             return t;
         }, net.tuning, log);
-        String last = "";
         for (int idle = 0; ; ) {
             long before = ParallelDownload.have(f, z.size);
+            String why;
             try {
                 dl.run(z.url, f, z.size, z.sha256, (done, total, speed) -> {
                     if (p != null) p.at(done, total);
                     return p == null || !p.cancelled();
                 });
-                break;
-            } catch (ParallelDownload.Stopped e) {
+                return null;
+            } catch (HttpRequest.Stopped e) {
                 return CANCELLED;
-            } catch (ParallelDownload.Refused e) {                 // an address the switch or the scheme refuses: no round again
+            } catch (HttpRequest.Refused e) {                 // an address the switch or the scheme refuses: no round again
                 return NET + ": " + e.getMessage();
             } catch (HttpError e) {
                 if (e.code / 100 == 4 && e.code != 408 && e.code != 429) return NET + ": " + e.getMessage();  // gone, refused
-                last = e.getMessage();
+                why = e.getMessage();
             } catch (IOException e) {
-                if (String.valueOf(e.getMessage()).startsWith("server has ")) {     // another file than the allow-list's
+                why = String.valueOf(e.getMessage());
+                if (why.startsWith("server has ")) {          // another file than the allow-list's
                     ParallelDownload.discard(f);
                     return BAD;
                 }
-                last = String.valueOf(e.getMessage());
             }
             idle = ParallelDownload.have(f, z.size) > before ? 0 : idle + 1;
-            if (idle >= net.rounds) return NET + ": " + last;
-            log.accept("download: again in a moment (" + last + ")");
+            if (idle >= net.rounds) return NET + ": " + why;
+            log.accept("download: again in a moment (" + why + ")");
             if (!pause(net.pauseMs << Math.min(idle, 4), p)) return CANCELLED;
         }
+    }
+
+    /** the whole file against the allow-list, and the marker that says so; null = it is the one */
+    private static String check(Google.Zip z, File f, File mark) {
         if (f.length() != z.size) return NET + ": the download ended early";
         try {
-            MessageDigest md = Bin.sha256();
-            try (InputStream in = Files.newInputStream(f.toPath())) {
-                byte[] buf = new byte[1 << 16];
-                for (int k; (k = in.read(buf)) > 0; ) md.update(buf, 0, k);
-            }
-            if (!Bin.hex(md.digest()).equals(z.sha256)) { ParallelDownload.discard(f); return BAD; }
-            try (FileOutputStream o = new FileOutputStream(m)) { o.write((z.sha256 + "\n").getBytes(StandardCharsets.US_ASCII)); }
+            if (!Bin.sha256Of(f).equals(z.sha256)) { ParallelDownload.discard(f); return BAD; }
+            Files.write(mark.toPath(), (z.sha256 + "\n").getBytes(StandardCharsets.UTF_8));
             f.setReadable(true, false);
             return null;
         } catch (IOException e) {
@@ -189,11 +196,11 @@ public final class Fetch {
 
     /**
      * HTTPS only (plain http to 127.0.0.1 in the tests); a silent connection ends after readMs. Redirects are never
-     * left to the JDK: ParallelDownload.request follows them by hand and asks {@link ParallelDownload.Opener#allowed} (the scheme and
+     * left to the JDK: HttpRequest.request follows them by hand and asks {@link HttpRequest.Opener#allowed} (the scheme and
      * the switch "No contact with Lumen servers") before EVERY connection, the first address and each hop.
      */
-    static ParallelDownload.Opener opener(Net net) {
-        return new ParallelDownload.Opener() {
+    static HttpRequest.Opener opener(Net net) {
+        return new HttpRequest.Opener() {
             @Override public HttpURLConnection open(String url) throws IOException {
                 if (!allowedUrl(url)) throw new IOException("not an https address");
                 if (cut(url)) throw new IOException(NO_CONTACT);

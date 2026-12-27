@@ -70,14 +70,13 @@ final class Ui {
 
     /**
      * The text roles of the update screens: the brand line, a screen title, body text (one size, also inside the
-     * cards: the notes, the notice), a card head, hints, the notice title, button and row texts, the progress figure.
+     * cards: the notes), a card head, hints, button and row texts, the progress figure.
      */
     static final TextStyle BRAND = Theme.Text.LABEL,
             TITLE = Theme.Text.HEADLINE,
             BODY = Theme.Text.BODY_UPDATER,
             HEAD = Theme.Text.SECTION,
             HINT = Theme.Text.HINT,
-            NOTICE_TITLE = Theme.Text.TITLE_UPDATER_NOTICE,
             ROW = Theme.Text.LABEL_UPDATER_ROW,
             ROW_VALUE = Theme.Text.VALUE_UPDATER,
             FIGURE = Theme.Text.DISPLAY_UPDATER_PROGRESS;

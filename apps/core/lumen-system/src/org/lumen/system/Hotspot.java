@@ -62,15 +62,16 @@ public final class Hotspot {
     }
 
     /**
-     * True when the hotspot rows are there: Android offers a tethered Wi-Fi hotspot and tethers the vendor AP
-     * interface {@code iface} (the model's data).
+     * True when the hotspot rows are there: the data of the model name the interface that the vendor gives a hotspot, and Android offers a
+     * tethered one. The name is not compared with the patterns of Android's tethering module (config_tether_wifi_regexs): since Android 13 it
+     * takes whatever interface the Wi-Fi service names (Tethering.enableWifiIpServing), so a vendor without an overlay for them is no worse.
      */
     public static boolean supported(Context c, String iface) {
+        if (iface == null || iface.isEmpty()) return false;
         try {
             WifiManager w = wifi(c);
             TetheringManager t = tethering(c);
-            return w != null && t != null && w.isPortableHotspotSupported() && t.isTetheringSupported()
-                    && HotspotRules.tetherable(t.getTetherableWifiRegexs(), iface);
+            return w != null && t != null && w.isPortableHotspotSupported() && t.isTetheringSupported();
         } catch (RuntimeException e) {
             Log.w(TAG, "supported: " + e);
             return false;

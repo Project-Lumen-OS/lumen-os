@@ -10,6 +10,7 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.Hal;
+import org.lumen.projector.VendorCallback;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.picture.PictureModes;
@@ -45,13 +46,8 @@ public final class HidlSerial {
     /** The start of the app: on a model with the page, and again after every connection with the vendor. */
     public static synchronized void install(Context app) {
         if (!MenuController.profile(app).has(FeatureId.SERIAL_SWITCH)) return;
-        sConsole = new SerialConsole(app, NAMES, () -> ProjectorMenu.store(app), () -> InputWindow.get().port() != InputWindow.NONE, QuickPanel::refreshIfShowing);
-        Hal.addConnectedListener(HidlSerial::connected);
-        connected();
-    }
-
-    private static void connected() {
-        Hal.run((g, g2) -> { if (g2.serialOn()) listen(g); });
+        sConsole = new SerialConsole(app, NAMES, () -> ProjectorMenu.store(app), () -> InputWindow.get().port() != InputWindow.NONE);
+        VendorCallback.keep(TAG, "the callback for the commands at the port", (g, g2) -> { if (g2.serialOn()) listen(g); });
     }
 
     /** HAL thread. */

@@ -1,5 +1,5 @@
 # Property edits of every image of the X50 line: X50 Ultra, X50 Ultra Max and the three TITAN Noir. One file for all of them:
-# @NAME@, @PREFIX@, @CODENAME@ and @MODEL@ are words of the model (image-plan/layer/models.tsv). Sections name the file:
+# @NAME@, @PREFIX@, @CODENAME@ and @MODEL@ are words of the model (its table image). Sections name the file:
 #   [system]   /system/build.prop          [product]  /system/product/etc/build.prop
 # KEY=VALUE replaces the one line of KEY in that file (it must be there exactly once), +KEY=VALUE adds a new
 # key (it must not be in the file), -KEY takes the one line of KEY away. @V@ is the version, @BID@ the build id (UTC

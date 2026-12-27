@@ -4,12 +4,11 @@ package org.lumen.report;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -91,7 +90,7 @@ final class ReportQueue {
             if (e == null) remove(n.substring(0, n.length() - 4));
             else out.add(e);
         }
-        Collections.sort(out, (a, b) -> a.created != b.created ? Long.compare(a.created, b.created) : a.id.compareTo(b.id));
+        out.sort(Comparator.<Entry>comparingLong(e -> e.created).thenComparing(e -> e.id));
         return out;
     }
 
@@ -123,12 +122,7 @@ final class ReportQueue {
 
     /** Milliseconds until the next entry is due (0 = now), or -1 when the queue is empty. */
     long nextDueIn(long now) {
-        long best = -1;
-        for (Entry e : entries()) {
-            long in = Math.max(0, e.nextAt - now);
-            if (best < 0 || in < best) best = in;
-        }
-        return best;
+        return entries().stream().mapToLong(e -> Math.max(0, e.nextAt - now)).min().orElse(-1);
     }
 
     /** A send failed for a reason that may pass (network, server, too many reports): try again later. */
@@ -153,10 +147,9 @@ final class ReportQueue {
         long bytes = 0;
         for (Entry e : all) bytes += e.zip.length();
         while (all.size() > MAX_ENTRIES || (bytes > MAX_BYTES && all.size() > 1)) {
-            Entry drop = null;
-            for (Entry e : all) if (e.kind.automatic() && !e.id.equals(keep)) { drop = e; break; }
-            if (drop == null) for (Entry e : all) if (!e.id.equals(keep)) { drop = e; break; }
-            if (drop == null) break;
+            List<Entry> others = all.stream().filter(e -> !e.id.equals(keep)).toList();
+            if (others.isEmpty()) break;
+            Entry drop = others.stream().filter(e -> e.kind.automatic()).findFirst().orElse(others.get(0));
             bytes -= drop.zip.length();
             all.remove(drop);
             remove(drop.id);
@@ -165,8 +158,9 @@ final class ReportQueue {
 
     private void writeMeta(Entry e) throws IOException {
         File tmp = new File(dir, e.id + ".meta.tmp");
-        try (OutputStream o = new FileOutputStream(tmp)) {
+        try (FileOutputStream o = new FileOutputStream(tmp)) {
             o.write((e.kind.wire + " " + e.attempts + " " + e.nextAt + " " + e.created + "\n").getBytes(StandardCharsets.UTF_8));
+            o.getFD().sync();                                 // a report without its line is thrown away
         }
         File meta = new File(dir, e.id + ".meta");
         if (!tmp.renameTo(meta)) throw new IOException("cannot write " + meta);

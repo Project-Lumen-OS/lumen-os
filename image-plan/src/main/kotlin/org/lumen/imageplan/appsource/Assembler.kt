@@ -3,6 +3,7 @@ package org.lumen.imageplan.appsource
 
 import org.lumen.imageplan.ProjectorMenu
 import org.lumen.imageplan.UpdaterTargetRenderer
+import org.lumen.models.Table
 
 /** One file of an app. [origin] says where it is from, in the words of the checkout. */
 internal class Taken(val origin: String, read: () -> ByteArray) { val bytes by lazy(LazyThreadSafetyMode.NONE, read) }
@@ -27,6 +28,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         /** The files of the modules that are shared. A module that is the whole app keeps what it has. */
         val shared = mutableSetOf<String>()
         private val features = mutableSetOf<String>()
+        private val libraries = sortedSetOf<String>()
         /** The files of the optional parts. */
         private val optional = mutableSetOf<String>()
         /** The rows of the menu that a feature is there for. */
@@ -37,6 +39,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         /** With every resource of its modules. */
         fun files(): Map<String, Taken> {
             for (part in recipe.parts) tried(part.at) { take(part) }
+            if (libraries.isNotEmpty()) given[LIBRARIES] = Taken(recipe.path) { libraries.joinToString("") { "$it\n" }.encodeToByteArray() }
             gameMenu()
             for (line in recipe.drops) drop(line)
             val patched = recipe.patches.mapNotNull { line -> tried(line.at) { patch(line) } }.toSet()
@@ -71,6 +74,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
                 is Part.Module -> {
                     val module = AppModule.read(checkout, part.from)
                     for (needed in module.depends) if (recipe.parts.none { it is Part.Module && it.from.substringAfterLast('/') == needed }) problems += "${part.at}: the module ${module.name} needs $needed, which this recipe does not name"
+                    libraries += module.libraries
                     val files = module.files(skips)
                     problems += module.faults(files)
                     for ((name, from) in files) {
@@ -79,14 +83,20 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
                         if (!module.body) shared += name
                     }
                 }
+                is Part.Library -> libraries += part.name
                 is Part.Single -> give(part.at, part.to, if (checkout.isFile(part.from)) plain(part.from) else {
                     val words = folders.table(part.from).ifEmpty { refuse("no file ${part.from}") }
                     Taken(part.from) { words.entries.joinToString("") { (key, word) -> "$key=$word\n" }.encodeToByteArray() }
                 })
                 is Part.Menu -> ProjectorMenu.text(part.from, checkout::bytes).encodeToByteArray().let { give(part.at, part.to, Taken(part.from) { it }) }
                 is Part.Made -> {
-                    require(part.by == UPDATER_TARGET) { "no generator ${part.by}. There is $UPDATER_TARGET" }
-                    val made = atLine(part.from) { UpdaterTargetRenderer.renderAdmitted(checkout.text(part.from), snapshots()) }
+                    val made = atLine(part.from) {
+                        when (part.by) {
+                            Recipes.UPDATER_TARGET -> UpdaterTargetRenderer.render(checkout.text(part.from), snapshots())
+                            Recipes.HAL_CODES -> HalClasses.hidl(Table.read(part.from, checkout.text(part.from)), folders.hal(checkNotNull(model)) ?: refuse("$model has no hal_tables"))
+                            else -> refuse("no generator ${part.by}. There is ${Recipes.UPDATER_TARGET} and ${Recipes.HAL_CODES}")
+                        }
+                    }
                     give(part.at, part.to, Taken(part.from) { made.encodeToByteArray() })
                 }
             }
@@ -198,13 +208,13 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
     }
 
     companion object {
-        /** The one generator: the class Target of the updater, out of the data of a model. */
-        private const val UPDATER_TARGET = "updater-target"
         private const val GAME_MENU = "lumen-gamemenu"
         /** The word of a table of features in front of a row of the menu. */
         const val ROW = "row:"
         private const val MANIFEST = "AndroidManifest.xml"
-        private val single = setOf(MANIFEST, "R_EXTRA_PACKAGES")
+        /** The names of the libraries of others that the package gets, one in each line. */
+        private const val LIBRARIES = "LIBRARIES"
+        private val single = setOf(MANIFEST, "R_EXTRA_PACKAGES", LIBRARIES)
         private val places = listOf("res/", "assets/", "src/", "lib/", "stub/")
         /** The files of each part in a folder of optional parts, by their names in an app. A file beside the parts is for people. */
         fun partsOf(checkout: Checkout, folder: String): Map<String, Map<String, String>> {

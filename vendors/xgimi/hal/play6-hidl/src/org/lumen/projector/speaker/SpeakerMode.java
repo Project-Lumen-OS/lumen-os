@@ -39,6 +39,7 @@ import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
 
 import java.time.Duration;
+import java.util.Set;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
@@ -77,15 +78,19 @@ public final class SpeakerMode extends Panel {
     private static final LampLoan LAMP = new LampLoan(TAG, "speaker mode");
     public static final int LIGHT_OFF = 0, LIGHT_AMBIENT = 1;
 
+    /** The system's: volume, the phone's session. */
+    private static final Set<Integer> SYSTEM_KEYS = Set.of(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+
     private static final int DISCOVERABLE_S = 300;
     private static final long LIGHT_DELAY_MS = 8_000;
     private static final long PEEK_MS = 10_000;
-    private static final int STARTING = 0, WAITING = 1, CONNECTED = 2, FAILED = 3;
+    private enum State { STARTING, WAITING, CONNECTED, FAILED }
 
     private static volatile SpeakerMode sActive;
 
     private final Context app;
-    private int state = STARTING;                                        // main thread
+    private State state = State.STARTING;                                        // main thread
     private boolean closed, receivers;
     /** Opened by closing the projector (the stock ambient speaker, IGmpf 227 event type 4 status 1). */
     private final boolean lid;
@@ -152,11 +157,6 @@ public final class SpeakerMode extends Panel {
 
     /** A phone that connected before the window existed (stock auto start), handed to onRole. */
     private BluetoothDevice firstPhone;
-
-    /** Main thread: starts the speaker mode (quick panel). */
-    public static void open(Context ctx) {
-        open(ctx, false, null);
-    }
 
     /** The remote's shortcut key (devices/g0058/image/Vendor_000d_Product_3841.diff: scancode 184 sent as TV_SATELLITE_SERVICE). */
     public static boolean isShortcutKey(android.view.KeyEvent ev) { return ev != null && ev.getScanCode() == 184; }
@@ -242,7 +242,7 @@ public final class SpeakerMode extends Panel {
             return;
         }
         if (!ok) {
-            state = FAILED;
+            state = State.FAILED;
             Log.e(TAG, "speaker role failed: back to normal");
             Notify.show(app, R.string.p6_spk_failed);
             dismiss();
@@ -261,7 +261,7 @@ public final class SpeakerMode extends Panel {
         } catch (Throwable t) {
             Log.w(TAG, "discoverable: " + t);
         }
-        state = WAITING;
+        state = State.WAITING;
         status.setText(app.getString(R.string.p6_spk_pair, name == null ? "" : name));
         hint.setVisibility(View.VISIBLE);
         if (lidLight) Ui.main().postDelayed(applyLight, LIGHT_DELAY_MS);
@@ -270,7 +270,7 @@ public final class SpeakerMode extends Panel {
 
     private void onConnected(BluetoothDevice d) {
         if (closed) return;
-        state = CONNECTED;
+        state = State.CONNECTED;
         phone = name(d);
         Log.i(TAG, "phone connected: " + phone);
         status.setText(app.getString(R.string.p6_spk_connected, phone));
@@ -281,13 +281,10 @@ public final class SpeakerMode extends Panel {
     }
 
     private void onDisconnected() {
-        if (closed || state != CONNECTED) return;
+        if (closed || state != State.CONNECTED) return;
         Log.i(TAG, "phone disconnected: " + phone);
-        if (lidLight) {                                                  // closed projector: the light stays
-            state = WAITING;
-            return;
-        }
-        state = WAITING;
+        state = State.WAITING;
+        if (lidLight) return;                                            // closed projector: the light stays
         Ui.main().removeCallbacks(applyLight);
         Ui.main().removeCallbacks(hidePeek);
         lightUp("phone disconnected");
@@ -299,8 +296,9 @@ public final class SpeakerMode extends Panel {
 
     /** The light while a phone plays: off (lamp) or the ambient light (lamp on). */
     private void applyLight() {
-        if (closed || (state != CONNECTED && !(lidLight && state == WAITING))) return;
+        if (closed || (state != State.CONNECTED && !(lidLight && state == State.WAITING))) return;
         boolean ambientLight = lidLight ? AmbientChoice.colorIndex(app) != AmbientChoice.NONE : light(app) == LIGHT_AMBIENT;
+        card.setVisibility(View.GONE);
         if (ambientLight) {
             if (ambient == null) {
                 ambient = new AmbientView(app, AmbientChoice.colorIndex(app), AmbientChoice.modeIndex(app));
@@ -310,10 +308,8 @@ public final class SpeakerMode extends Panel {
                 AmbientLight.holdLevel(app, true);                       // the ambient brightness choice
                 Log.i(TAG, "ambient light on");
             }
-            card.setVisibility(View.GONE);
             return;
         }
-        card.setVisibility(View.GONE);
         if (!LAMP.out() && !StandbyState.isActive()) LAMP.putOut(prefs(app));
     }
 
@@ -339,7 +335,7 @@ public final class SpeakerMode extends Panel {
 
     private void hidePeek() {
         if (closed) return;
-        if (state == CONNECTED || lidLight) applyLight();
+        if (state == State.CONNECTED || lidLight) applyLight();
     }
 
     private static String name(BluetoothDevice d) {
@@ -366,7 +362,7 @@ public final class SpeakerMode extends Panel {
                 } else if (BluetoothDevice.ACTION_PAIRING_REQUEST.equals(a)) {
                     int v = i.getIntExtra(BluetoothDevice.EXTRA_PAIRING_VARIANT, -1);
                     Log.i(TAG, "pairing request " + (d == null ? "?" : d.getAddress()) + " variant " + v + " (state " + state + ")");
-                    if (d == null || closed || state == STARTING || state == FAILED) return;
+                    if (d == null || closed || state == State.STARTING || state == State.FAILED) return;
                     if (v != BluetoothDevice.PAIRING_VARIANT_PASSKEY_CONFIRMATION && v != 3 /* CONSENT */) {
                         Log.w(TAG, "variant " + v + " needs input: left to the system dialog");
                         return;
@@ -440,23 +436,9 @@ public final class SpeakerMode extends Panel {
     @Override
     protected boolean onKeyEvent(KeyEvent ev) {
         int code = ev.getKeyCode();
-        switch (code) {
-            case KeyEvent.KEYCODE_VOLUME_UP:
-            case KeyEvent.KEYCODE_VOLUME_DOWN:
-            case KeyEvent.KEYCODE_VOLUME_MUTE:
-            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-            case KeyEvent.KEYCODE_MEDIA_PLAY:
-            case KeyEvent.KEYCODE_MEDIA_PAUSE:
-            case KeyEvent.KEYCODE_MEDIA_NEXT:
-            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
-                return false;                                            // the system: volume, the phone's session
-            case KeyEvent.KEYCODE_BACK:
-                return false;                                            // Panel: BACK ends the mode (onBack)
-            default:
-                break;
-        }
+        if (code == KeyEvent.KEYCODE_BACK || SYSTEM_KEYS.contains(code)) return false;       // Panel: BACK ends the mode (onBack)
         if (ambient != null && ambient.onKey(ev)) return true;          // UP / DOWN colour, media keys
-        if (state == CONNECTED && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
+        if (state == State.CONNECTED && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
                 || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             if (ev.getAction() == KeyEvent.ACTION_UP) {
                 AmbientView.sendMedia(app, code == KeyEvent.KEYCODE_DPAD_LEFT ? KeyEvent.KEYCODE_MEDIA_PREVIOUS
@@ -499,7 +481,7 @@ public final class SpeakerMode extends Panel {
             try { Log.i(TAG, "scan mode back to " + prevScanMode + " -> " + a.setScanMode(prevScanMode)); } catch (Throwable t) { Log.w(TAG, "scan mode: " + t); }
         }
         Log.i(TAG, "end (state " + state + ")");
-        if (state != FAILED) Notify.show(app, R.string.p6_spk_ending);
+        if (state != State.FAILED) Notify.show(app, R.string.p6_spk_ending);
         BtRole.toNormal(app, "speaker mode ended", ok -> Log.i(TAG, "headphone role back: " + ok));
     }
 }

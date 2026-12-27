@@ -6,7 +6,7 @@ import java.util.function.IntConsumer;
 /** The game menu as it asks the projector, for tests outside its package. */
 public final class GameDoors {
     /** The game menu's name of the option of response speed and high frame rate, and of an item. */
-    public static final String SPEED = GmModel.SPEED, VRR = GmModel.VRR, STYLE = GmModel.PIC;
+    public static final String SPEED = GmModel.SPEED, VRR = GmItem.VRR.token, STYLE = GmItem.PIC.token;
     /** The answer of a write that the vendor did not take or was not sent. */
     public static final int NOTHING = GmModel.BAD;
 

@@ -9,6 +9,9 @@ import org.lumen.hal.gmpf.GmpfRules;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.picture.PictureModes;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 /**
  * The HB rules of the shared gmpf calls: every gate is a row of the feature table (AidlFeatures, off wins), a call the
  * HB does not have throws NotOnHbException, the two stock dapengse EDID values, and an optical
@@ -31,6 +34,11 @@ final class HbRules implements GmpfRules {
     @Override public int[] pictureModes() { return PictureModes.model().wires(FeatureId.PICTURE_MODE); }
 
     @Override public int[] lumensModes() { return PictureModes.model().wires(FeatureId.PICTURE_COLOR_TEMP); }
+
+    /** 21:9 and 32:9 too, for its game bar. */
+    @Override public Set<AspectRatio> aspectRatios() { return EnumSet.allOf(AspectRatio.class); }
+
+    @Override public Set<PictureReset> pictureResets() { return EnumSet.allOf(PictureReset.class); }
 
     @Override public boolean stepNeedsLimitRead() { return true; }
 

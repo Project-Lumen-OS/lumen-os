@@ -243,6 +243,25 @@ final class FailureTest {
             }
     }
 
+    /** The switch is refused and the storage takes the wipe request, but not its end: the next start would erase the stock's data. */
+    @Test
+    void aStockThatTheNextStartWouldEraseIsNotCalledSafe() throws Exception {
+        for (int fails : new int[] {1, 99}) {
+            Scenario s = hb();
+            String id = checkOk(s);
+            s.d.failSetActive = true;
+            int[] n = {0};
+            s.d.storage = (path, off, data) -> {
+                if (path.endsWith("/misc") && off == 0 && n[0]++ > 0 && n[0] <= 1 + fails) throw new IOException("I/O error");
+                return data;
+            };
+            assertThat(run(s, "install", id)).isEqualTo(1);
+            boolean left = Misc.isWipeRequest(Arrays.copyOf(s.read("misc"), 2048));
+            assertWithMessage(fails + " writes that fail").that(left).isEqualTo(fails > 1);
+            assertWithMessage(fails + " writes that fail").that(s.d.prop("sys.lumen.dsu.state")).isEqualTo(left ? "failed" : "failed_stock_safe");
+        }
+    }
+
     /** back to the stock counts only when the stock can be tried and slot b cannot, by what is read */
     @Test
     void whatCountsAsTheWayBack() throws Exception {
@@ -252,16 +271,16 @@ final class FailureTest {
             Plan p = e.check();
             s.d.noopSetActive = true;
             s.d.edit(st -> { st.slots[0].tries = stockTries; st.raw = Misc.encode(st); return st; });
-            assertWithMessage("tries " + stockTries).that(e.backToStock(p, s.d.byName("misc"))).isEqualTo(stockTries > 0);
+            assertWithMessage("tries " + stockTries).that(new Install(e.d, e.l, p, true, true).backToStock()).isEqualTo(stockTries > 0);
         }
         Scenario s = hb();
         Engine e = new Engine(s.d, null);
         Plan p = e.check();
         s.d.noopSetActive = s.d.lieUnbootable = true;
         s.put(s.d.byName("misc"), new byte[1 << 20]);
-        assertWithMessage("a boot record that cannot be read").that(e.backToStock(p, s.d.byName("misc"))).isFalse();
+        assertWithMessage("a boot record that cannot be read").that(new Install(e.d, e.l, p, true, true).backToStock()).isFalse();
         p.ti = p.si;
-        assertWithMessage("the stock slot itself").that(e.backToStock(p, s.d.byName("misc"))).isFalse();
+        assertWithMessage("the stock slot itself").that(new Install(e.d, e.l, p, true, true).backToStock()).isFalse();
     }
 
     /** the trial cannot be removed: Lumen OS is installed all the same, for the wipe of the next start removes the trial too */

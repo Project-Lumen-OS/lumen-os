@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.hdmireport;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPOutputStream;
 
-import org.lumen.json.Json;
 import org.lumen.privacy.LumenServers;
 
 /**
@@ -56,6 +56,11 @@ public final class Upload {
         }
     }
 
+    /** The answer as the server writes it: Gson fills the fields by their names. */
+    private static final class Answer {
+        String code, token, link;
+    }
+
     /** Sends {@code json} to {@code url}; {@code noContact}: the switch "No contact with Lumen servers" is on. */
     public static Result send(String url, String json, boolean noContact) throws Failure {
         if (!LumenServers.allowed(url, noContact)) throw new Failure(Failure.NO_CONTACT, null);
@@ -91,22 +96,17 @@ public final class Upload {
     }
 
     /** The server's 201 body as a Result: a code, a token and a link that holds that token (or none). */
-    @SuppressWarnings("unchecked")
     static Result answer(String text) throws Failure {
-        Object v;
+        Answer a;
         try {
-            v = Json.parse(text);
-        } catch (Json.BadJson e) {
+            a = new Gson().fromJson(text, Answer.class);
+        } catch (JsonParseException e) {
             throw new Failure(Failure.ANSWER, "not JSON");
         }
-        if (!(v instanceof Map)) throw new Failure(Failure.ANSWER, "not an object");
-        Map<String, Object> m = (Map<String, Object>) v;
-        Object code = m.get("code"), token = m.get("token"), link = m.get("link");
-        if (!(code instanceof String) || !CODE.matcher((String) code).matches()) throw new Failure(Failure.ANSWER, "code");
-        if (!(token instanceof String) || !TOKEN.matcher((String) token).matches()) throw new Failure(Failure.ANSWER, "token");
-        String l = link instanceof String ? (String) link : "";
-        if (!l.startsWith(LINK_PREFIX) || !l.endsWith("=h_" + token) || l.length() > 200) l = "";
-        return new Result((String) code, (String) token, l);
+        if (a == null || a.code == null || !CODE.matcher(a.code).matches()) throw new Failure(Failure.ANSWER, "code");
+        if (a.token == null || !TOKEN.matcher(a.token).matches()) throw new Failure(Failure.ANSWER, "token");
+        boolean opens = a.link != null && a.link.startsWith(LINK_PREFIX) && a.link.endsWith("=h_" + a.token) && a.link.length() <= 200;
+        return new Result(a.code, a.token, opens ? a.link : "");
     }
 
     static byte[] gzip(byte[] raw) {
@@ -120,15 +120,10 @@ public final class Upload {
     }
 
     private static String read(InputStream in) throws IOException {
-        ByteArrayOutputStream b = new ByteArrayOutputStream();
-        byte[] buf = new byte[1024];
-        int n;
         try (InputStream i = in) {
-            while ((n = i.read(buf)) > 0) {
-                b.write(buf, 0, n);
-                if (b.size() > MAX_ANSWER) throw new IOException("answer too long");
-            }
+            byte[] b = i.readNBytes(MAX_ANSWER + 1);
+            if (b.length > MAX_ANSWER) throw new IOException("answer too long");
+            return new String(b, StandardCharsets.UTF_8);
         }
-        return new String(b.toByteArray(), StandardCharsets.UTF_8);
     }
 }

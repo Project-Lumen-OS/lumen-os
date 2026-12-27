@@ -11,6 +11,7 @@ import org.lumen.projector.game.GameRead;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.game.GameWrites;
 
+import java.util.HashSet;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -36,7 +37,7 @@ public final class GameMenuIo implements GameMenu.Io {
     private static final Map<GameItem, FeatureId> ROWS = Map.of(GameItem.SPEED, FeatureId.GAME_SPEED, GameItem.ASPECT, FeatureId.PICTURE_ASPECT,
             GameItem.SUPER_RESOLUTION, FeatureId.PICTURE_SUPER_RES, GameItem.COLOR_SPACE, FeatureId.PICTURE_GAMUT);
 
-    /** getDispColorSpace of the menu's colour spaces in the order of GmModel.CS_TOKENS: native, BT.2020, Adobe RGB, DCI-P3, Rec.709. */
+    /** getDispColorSpace of the menu's colour spaces in the order of GameProfile.COLOUR_SPACES: native, BT.2020, Adobe RGB, DCI-P3, Rec.709. */
     static final int[] COLOR_SPACES = {4, 1, 7, 2, 3};
 
     private final GameWrites writes;
@@ -119,6 +120,8 @@ public final class GameMenuIo implements GameMenu.Io {
         s.fs = r.raw(GameItem.FREE_SYNC);
         Integer cs = r.raw(GameItem.COLOR_SPACE);
         s.cs = cs == null ? null : shown(GameItem.COLOR_SPACE, cs);
+        s.closed = new HashSet<>();
+        for (GameItem i : r.closed) s.closed.add(i.key);
         return s;
     }
 

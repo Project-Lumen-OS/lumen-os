@@ -22,7 +22,7 @@ final class PictureTest {
 
     @Test void everyConsoleHasItsPicture() throws Exception {
         Set<String> names = new TreeSet<>(), have = new TreeSet<>();
-        for (String theme : GmModel.CONSOLE_THEMES) names.add(GmModel.picturePath(theme));
+        for (String theme : GmTheme.CONSOLES) names.add(GmTheme.picturePath(theme));
         try (var all = Files.list(DIR)) { all.forEach(p -> have.add("gamemenu/" + p.getFileName())); }
         assertThat(have).isEqualTo(names);
         for (String name : names) assertWithMessage(name).that(problem(Files.readAllBytes(DIR.resolveSibling(name)))).isEmpty();

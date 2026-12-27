@@ -1,49 +1,53 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.apprules
 
+import org.lumen.imageplan.appsource.HalClasses
+import org.lumen.models.Hal
 import org.lumen.models.Model
+import org.lumen.models.Table
 
 /**
- * An app sends a projector only what somebody has reviewed. A wrong number there is another call of the vendor: it moves a motor, writes the calibration or resets the unit. An
- * app reaches a HAL through one class of ours alone, that class takes only the calls of a typed list, and here the list is compared with the tables of every model that has the app.
+ * An app sends a projector only what somebody has reviewed. A wrong number there is another call of the vendor: it moves a motor, writes the calibration or resets the unit. An app reaches a HAL through
+ * one class of ours alone, and that class takes only the calls of a typed list, `calls.tsv` beside the sources of the adapter. Here the finished sources are compared with that list, and the list with what
+ * is known of the firmwares of every model that has the app. [text] gives a file of the checkout.
  */
-internal class HalCalls(private val trees: List<AppTree>, private val model: (String) -> Model, private val table: (String) -> Table) {
+internal class HalCalls(private val trees: List<AppTree>, private val model: (String) -> Model, private val text: (String) -> String?) {
     /** The transports of an app. More than one is right only where each leads to another HAL and has its own list with a test. */
     private fun transports(tree: AppTree): Map<String, Kind> = of(tree).also { if (it.size > 1 && it.values.any { kind -> kind != Kind.OWN_TEST }) throw RuleRefused("${tree.key}: ${it.keys.joinToString(" and ")}, an app has one way to a HAL") }
 
-    /** With [every] tree of the images here an app that a model names has to be among them. */
-    fun faults(every: Boolean): List<String> {
-        val problems = mutableListOf<String>()
-        for (tree in trees) problems += Bypass(tree, transports(tree)).faults()
-        val facts = trees.flatMap { it.models }.distinct().associateWith { HalFacts.of(model(it)) }
-        for (tree in trees) {
-            val kind = transports(tree).values.firstOrNull() ?: continue
-            // The app of JMGO has its lists beside it, and tests of their own compare them with the tables of the stock.
-            if (kind == Kind.OWN_TEST) continue
-            val asked = tree.models.groupBy { facts.getValue(it) }
-            for ((fact, models) in asked) {
-                val who = "${tree.key} of ${models.joinToString(" ")}"
-                val list = fact.calls[tree.app]
-                if (list == null) { problems += "$who: ${tree.app} talks to the vendor HAL, and hal_calls of the model names no list of its calls"; continue }
-                problems += (if (kind == Kind.HIDL) HidlCalls(tree, table(list)).faults(fact, table) else AidlCalls(tree).run { faults(fact, table) + models.flatMap { hashes(this, it, fact) } }).map { "$who: $it" }
-            }
+    fun faults(): List<String> = trees.flatMap { Bypass(it, transports(it)).faults() } + trees.flatMap { tree ->
+        val kind = transports(tree).values.firstOrNull()
+        // The app of JMGO has its lists beside it, and tests of their own compare them with the tables of the stock.
+        if (kind == null || kind == Kind.OWN_TEST) return@flatMap emptyList()
+        val list = list(tree, if (kind == Kind.HIDL) HIDL else AidlCalls.LIST)
+        // The models of one app often have the same firmwares.
+        tree.models.groupBy { id -> model(id).hal?.run { firmwares.map { it.name } to tables.map { it.folder } } }.flatMap { (known, models) ->
+            val who = "${tree.key} of ${models.joinToString(" ")}"
+            val hal = model(models.first()).hal
+            if (known == null || hal == null) listOf("$who: ${tree.app} talks to the vendor HAL, and nothing is known of it: the model names no hal_tables")
+            else (if (kind == Kind.HIDL) HidlCalls(tree, list).faults(hal) else AidlCalls(tree).run { faults(list, hal) + models.flatMap { answers(this, it, hal) } }).map { "$who: $it" }
         }
-        if (every) for ((model, fact) in facts) for (app in fact.calls.keys) if (trees.none { it.app == app && model in it.models && transports(it).isNotEmpty() }) problems += "$model: hal_calls names $app, and no such app of its image talks to a HAL"
-        return problems
     }
 
-    /** The guard of the app opens on the firmwares whose code tables the list was compared with, and on no other one. */
-    private fun hashes(calls: AidlCalls, model: String, facts: HalFacts): List<String> {
-        val tables = facts.codes.map { AidlCalls.Codes(table(it)) }
-        val known = tables.mapNotNull { it.hash }.toSet()
-        val accepted = calls.accepted(model)
-        return if (accepted == null || tables.any { it.hash == null } || known == accepted) emptyList()
-            else listOf("$model: the app opens on ${accepted.sorted()}, and the code tables of the model are of ${known.sorted()}")
+    /** The list that the class [file] of the app is made of. */
+    private fun list(tree: AppTree, file: String): Table {
+        val origin = tree.origins.getValue(tree.named(file) ?: throw RuleRefused("${tree.key}: it talks to a vendor HAL and has no class $file with its calls"))
+        // A class that the assembler has made is from the list itself.
+        val name = if (origin.endsWith("/${HalClasses.LIST}")) origin else HalClasses.list(origin)
+        return Table.read(name, text(name) ?: throw RuleRefused("${tree.key}: $origin has the calls of the app, and there is no list $name beside its sources"))
+    }
+
+    /** The guard of the app opens for the answers of the firmwares that the list was compared with, and for no other one. */
+    private fun answers(calls: AidlCalls, model: String, hal: Hal): List<String> {
+        val (known, accepted) = hal.firmwares.map { it.answer }.toSet() to calls.accepted(model)
+        return if (known == accepted) emptyList() else listOf("$model: the app opens for the answers ${accepted.sorted()}, and those of the firmwares of the model are ${known.sorted()}")
     }
 
     internal enum class Kind { AIDL, HIDL, OWN_TEST }
 
     companion object {
+        private const val HIDL = "HalCodes.java"
+
         /** The classes of ours that send something to a HAL. */
         val transports = mapOf("org/lumen/hal/AidlTransport" to Kind.AIDL, "org/lumen/projector/hal/HidlCaller" to Kind.HIDL, "org/lumen/jmgo/shark/SharkHidl" to Kind.OWN_TEST,
             "org/lumen/jmgo/tv/TvBinder" to Kind.OWN_TEST)

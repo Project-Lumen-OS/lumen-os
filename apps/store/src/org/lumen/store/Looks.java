@@ -14,7 +14,7 @@ final class Looks {
     private Looks() {}
 
     /** The short state line of a card. */
-    static String state(Context c, Shelf.Card card) {
+    static String state(Context c, Card card) {
         switch (card.state) {
             case INSTALLED: return c.getString(R.string.store_card_installed);
             case BUILT_IN: return c.getString(R.string.store_card_built_in);
@@ -23,7 +23,7 @@ final class Looks {
             case NEEDS_CORE: return c.getString(R.string.store_card_needs_core);
             case RESTART: return c.getString(R.string.store_card_restart);
             case REFUSED: return c.getString(R.string.store_card_refused);
-            case DOWNLOADING: return c.getString(R.string.store_state_downloading, card.item.percent);
+            case DOWNLOADING: return c.getString(R.string.store_state_downloading, card.percent);
             case INSTALLING: return c.getString(R.string.store_state_installing);
             case REMOVING: return c.getString(R.string.store_state_removing);
             case FAILED: return c.getString(R.string.store_card_failed);
@@ -32,10 +32,10 @@ final class Looks {
     }
 
     /** The longer state line of the passport (versions named). */
-    static String stateLong(Context c, Shelf.Card card) {
+    static String stateLong(Context c, Card card) {
         switch (card.state) {
-            case UPDATE: return c.getString(R.string.store_state_update, card.item.version);
-            case NEEDS_OS: return c.getString(R.string.store_state_needs_os, card.item.version);
+            case UPDATE: return c.getString(R.string.store_state_update, card.version);
+            case NEEDS_OS: return c.getString(R.string.store_state_needs_os, card.version);
             case NEEDS_CORE: return c.getString(R.string.store_state_needs_core);
             case RESTART: return Restart.live() ? c.getString(R.string.store_state_restart_live, c.getString(R.string.lumen_restart_now))
                     : c.getString(R.string.store_state_restart);
@@ -44,7 +44,7 @@ final class Looks {
         }
     }
 
-    static int stateIcon(Shelf.State s) {
+    static int stateIcon(Card.State s) {
         switch (s) {
             case INSTALLED: case BUILT_IN: return R.drawable.lumen_ic_check_circle;
             case UPDATE: return R.drawable.lumen_ic_upgrade;
@@ -56,7 +56,7 @@ final class Looks {
         }
     }
 
-    static int stateColor(Palette p, Shelf.State s) {
+    static int stateColor(Palette p, Card.State s) {
         switch (s) {
             case INSTALLED: case BUILT_IN: return p.ok;
             case UPDATE: case RESTART: return p.accentOnBg;
@@ -76,7 +76,7 @@ final class Looks {
 
     static String category(Context c, Catalog.Category k) {
         switch (k) {
-            case APPS: return c.getString(R.string.lumen_apps);      // the apps the Store installs (catalog format 4)
+            case APPS: return c.getString(R.string.lumen_apps);      // the apps the Store installs
             case PICTURE: return c.getString(R.string.store_cat_picture);
             case SOUND: return c.getString(R.string.store_cat_sound);
             case STEREO: return c.getString(R.string.store_cat_3d);

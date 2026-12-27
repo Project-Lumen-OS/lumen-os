@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">معدل الإطارات</string>
     <string name="lumen_signal_cadence_smooth">بلا تقطّع</string>
     <string name="lumen_signal_cadence_judder">قد يحدث تقطّع</string>
-    <string name="lumen_signal_verdict_smooth">المعدل نفسه كالمصدر، بلا تقطّع</string>
     <string name="lumen_signal_verdict_judder">يعرض جهاز العرض %1$s هرتز والإشارة %2$s هرتز. قد تتقطّع المشاهد السلسة. شغّل مطابقة معدل الإطارات على المشغّل.</string>
     <string name="lumen_signal_r_dv_mode">وضع Dolby Vision</string>
     <string name="lumen_signal_dv_dark">داكن</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">سماعات جهاز العرض</string>
     <string name="lumen_signal_out_wired">سماعة رأس أو مخرج صوت</string>
     <string name="lumen_signal_out_other">جهاز آخر</string>
-    <string name="lumen_signal_sound_line">الصوت: %1$s</string>
     <string name="lumen_signal_popup_row">العرض عند تغيّر الإشارة</string>
     <string name="lumen_signal_hint_hold">اضغط مطولًا</string>
     <string name="lumen_signal_hint_more">التفاصيل</string>

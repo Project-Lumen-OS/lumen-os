@@ -5,15 +5,14 @@ format aidl): `AidlTransport` and the paced call log `HalLog`.
 
 - An app subclasses `AidlTransport<GmpfCall>` once (its `Gmpf`). Two top-level enums of the app go with it:
   `GmpfIface implements AidlTransport.Service` names the interfaces, `GmpfCall implements AidlTransport.Method` is its
-  allow list (= `devices/<c>/research/allowed_<app>.tsv`) and the only type `call()` accepts. Every code in it is a
-  constant of the app's generated `HalCodes` (`./gradlew generateHalCodes` from `devices/<c>/hal/codes.tsv`, named by the
-  interface and the stock method, held to the code table of every firmware by the rules of the packages), never a number.
-  Every value a setter may carry is fixed in the subclass.
+  allow list and the only type `call()` accepts. `./gradlew generateHalCodes` makes it of `calls.tsv` beside the sources of the
+  app, and the rules of the packages hold every call to the firmwares of the models (`../../hal-tables/gmpf-aidl`).
+  Every value a setter may carry is fixed in the subclass or in the column `values`.
 - Guard: getInterfaceVersion and getInterfaceHash must be the app's before the first call on an interface; a mismatch
   closes it for the process. The hashes come from a `HashRule`: a base hash on every firmware, and extra hashes each
   only on its own stock firmware (`ro.vendor.build.version.incremental`; X50 v1.2.54 ecadd76e, whose code table is
-  v1.2.64's without seven appended methods). Add an extra hash only with that firmware's code table checked against
-  the app's allow list (`hal_codes_also` of the model, then `./gradlew :image-plan:appRules`). `checkService` only, never `getService`; calls on the main thread are refused; every
+  v1.2.64's without seven appended methods). The rule of a model is made of `hal_firmwares` in its
+  `model.toml`: name a further firmware there only when `kt hal-codes` has read it, and `./gradlew :image-plan:appRules` then compares it with the list. `checkService` only, never `getService`; calls on the main thread are refused; every
   call gets a paced INFO line under the app's tag.
 - A call that only some firmwares have names them: `GmpfCall.firmware()`, a constant of `GmpfFirmware`. On any other one its code is another
   call or none, so the transport refuses it.

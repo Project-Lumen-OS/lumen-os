@@ -7,11 +7,12 @@ import android.util.Log;
 import java.util.List;
 import java.util.Locale;
 
+import org.lumen.menu.Choices;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuState;
-import org.lumen.menu.sound.SoundOutputs;
+import org.lumen.menu.sound.Output;
 import org.lumen.projector.R;
 import org.lumen.system.ScreensaverDelay;
 
@@ -38,7 +39,7 @@ final class ValueText {
     /** The same in the short form that fits a square tile. */
     CharSequence tile(FeatureId f, MenuState st) {
         String v = st == null ? null : st.get(f);
-        int brief = v == null ? 0 : MenuLabels.tileValue(f, v);
+        int brief = v == null ? 0 : f.choices.brief(v);
         return brief != 0 ? app.getString(brief) : now(f, st);
     }
 
@@ -59,24 +60,21 @@ final class ValueText {
 
     /** The sound output that is chosen; none stored is the automatic choice. */
     CharSequence output(MenuState st) {
-        if (st == null) return null;
-        String v = st.get(FeatureId.SOUND_OUTPUT);
-        return option(FeatureId.SOUND_OUTPUT, v == null || v.isEmpty() ? SoundOutputs.AUTO : v, st);
+        String v = st == null ? null : st.get(FeatureId.SOUND_OUTPUT);
+        return v == null ? null : option(FeatureId.SOUND_OUTPUT, v.isEmpty() ? Output.AUTO.token : v, st);
     }
 
     /** The label of the option {@code token}. */
     CharSequence option(FeatureId f, String token, MenuState st) {
         String own = st == null ? null : st.label(f, token);
         if (own != null) return own;
-        int r = MenuLabels.option(f, token);
-        if (r != 0) return app.getString(r);
-        if (MenuLabels.ownLabels(f.id)) return token.toUpperCase(Locale.ROOT);
-        Integer minutes = MenuLabels.times(f.id) ? ScreensaverDelay.minutes(token) : null;
+        Choices list = f.choices;
+        int text = list.text(token);
+        if (text != 0) return app.getString(text);
+        if (list == Choices.AS_WRITTEN) return token.toUpperCase(Locale.ROOT);
+        Integer minutes = list == Choices.TIMES ? ScreensaverDelay.minutes(token) : null;
         if (minutes != null) return time(minutes);
-        if (token.matches("[0-9]{1,6}")) {
-            int format = MenuLabels.optionFormat(f.id);
-            return format == 0 ? token : app.getString(format, Integer.parseInt(token));
-        }
+        if (token.matches("[0-9]{1,6}")) return list.number == 0 ? token : app.getString(list.number, Integer.parseInt(token));
         Log.w(MenuController.TAG, "no label for " + f + " option " + token);
         return app.getString(R.string.lumen_other);
     }

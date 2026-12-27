@@ -1,0 +1,1 @@
+- The voice asks the child lock before it opens an app or searches in YouTube, as the tile of the app in Lumen Home does: the password screen comes first. Until now a child could open any app by its name. Checked by tests, not yet on a projector.

@@ -2,15 +2,16 @@
 package org.lumen.dsuinstall;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.zip.Inflater;
-import java.util.zip.InflaterInputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * Just enough of the APEX container to reach a file of a STOCK APEX while that APEX is not active (Lumen runs, its
@@ -23,84 +24,77 @@ import java.util.zip.InflaterInputStream;
 public final class Apex {
     private Apex() {}
 
-    public static final class Entry {
-        public String name;
-        public int method;
-        public long compSize, size, dataOffset;
-    }
+    private static final String MANIFEST = "apex_manifest.pb", PAYLOAD = "apex_payload.img", WHOLE = "original_apex";
+    private static final int MANIFEST_MAX = 1 << 20;
 
-    /** The zip's entries by name (no zip64: APEX files are far below 4 GiB). */
-    public static Map<String, Entry> entries(File f) throws IOException {
-        Map<String, Entry> out = new LinkedHashMap<>();
-        try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
-            long len = r.length();
-            int tail = (int) Math.min(len, 65535 + 22);
-            byte[] t = new byte[tail];
-            r.seek(len - tail);
-            r.readFully(t);
-            int eocd = -1;
-            for (int i = tail - 22; i >= 0; i--)
-                if (Bin.u32le(t, i) == 0x06054b50L) { eocd = i; break; }
-            if (eocd < 0) throw new IOException(f + ": not a zip");
-            long cdSize = Bin.u32le(t, eocd + 12), cdOff = Bin.u32le(t, eocd + 16);
-            int count = Bin.u16le(t, eocd + 10);
-            if (cdOff + cdSize > len) throw new IOException(f + ": central directory out of range");
-            byte[] cd = new byte[(int) cdSize];
-            r.seek(cdOff);
-            r.readFully(cd);
-            int p = 0;
-            for (int k = 0; k < count; k++) {
-                if (p + 46 > cd.length || Bin.u32le(cd, p) != 0x02014b50L) throw new IOException(f + ": bad central directory");
-                Entry e = new Entry();
-                e.method = Bin.u16le(cd, p + 10);
-                e.compSize = Bin.u32le(cd, p + 20);
-                e.size = Bin.u32le(cd, p + 24);
-                int nl = Bin.u16le(cd, p + 28), xl = Bin.u16le(cd, p + 30), cl = Bin.u16le(cd, p + 32);
-                long lho = Bin.u32le(cd, p + 42);
-                e.name = new String(cd, p + 46, nl, StandardCharsets.UTF_8);
-                byte[] lh = new byte[30];
-                r.seek(lho);
-                r.readFully(lh);
-                if (Bin.u32le(lh, 0) != 0x04034b50L) throw new IOException(f + ": bad local header for " + e.name);
-                e.dataOffset = lho + 30 + Bin.u16le(lh, 26) + Bin.u16le(lh, 28);
-                if (e.dataOffset + e.compSize > len) throw new IOException(f + ": entry " + e.name + " out of range");
-                out.put(e.name, e);
-                p += 46 + nl + xl + cl;
+    /** file: the .apex (for a .capex: the inflated copy in the work dir), and where in it the payload image is */
+    record Payload(File file, long offset, long size) { }
+
+    /** The name, without inflating a .capex payload (cheap scan of an apex directory). */
+    static String nameOf(File apexOrCapex) throws IOException {
+        try (ZipFile zip = new ZipFile(apexOrCapex)) {
+            ZipEntry manifest = zip.getEntry(MANIFEST);
+            if (manifest == null) throw new IOException(apexOrCapex + ": no " + MANIFEST);
+            if (manifest.getSize() > MANIFEST_MAX) throw new IOException(MANIFEST + " too large");
+            try (InputStream in = zip.getInputStream(manifest)) {
+                return manifestName(in.readAllBytes());
             }
         }
-        return out;
     }
 
-    static byte[] readEntry(File f, Entry e, int max) throws IOException {
-        if (e.size > max) throw new IOException(e.name + " too large");
-        byte[] c = new byte[(int) e.compSize];
-        try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
-            r.seek(e.dataOffset);
-            r.readFully(c);
-        }
-        if (e.method == 0) return c;
-        if (e.method != 8) throw new IOException(e.name + ": compression method " + e.method);
-        Inflater inf = new Inflater(true);
-        inf.setInput(c);
-        byte[] out = new byte[(int) e.size];
-        try {
-            int n = 0;
-            while (n < out.length && !inf.finished()) {
-                int k = inf.inflate(out, n, out.length - n);
-                if (k == 0 && (inf.needsInput() || inf.needsDictionary())) break;
-                n += k;
+    /** Where the payload image of an APEX sits; a .capex is inflated into workDir first. */
+    static Payload payload(File apexOrCapex, File workDir) throws IOException {
+        File apex = apexOrCapex;
+        try (ZipFile zip = new ZipFile(apexOrCapex)) {
+            ZipEntry whole = zip.getEntry(WHOLE);
+            if (whole != null) {
+                apex = new File(workDir, apexOrCapex.getName() + ".apex");
+                try (InputStream in = zip.getInputStream(whole)) {
+                    Files.copy(in, apex.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                }
+                if (apex.length() != whole.getSize()) throw new IOException(apexOrCapex + ": " + WHOLE + " inflated to " + apex.length() + " bytes, want " + whole.getSize());
             }
-            if (n != out.length) throw new IOException(e.name + ": short inflate");
-        } catch (java.util.zip.DataFormatException x) {
-            throw new IOException(e.name + ": " + x.getMessage());
-        } finally {
-            inf.end();
         }
-        return out;
+        try (ZipFile zip = new ZipFile(apex)) {
+            ZipEntry image = zip.getEntry(PAYLOAD);
+            if (image == null) throw new IOException(apexOrCapex + ": no " + PAYLOAD);
+            if (image.getMethod() != ZipEntry.STORED) throw new IOException(apexOrCapex + ": " + PAYLOAD + " is compressed");
+            return new Payload(apex, offsetOf(apex, PAYLOAD), image.getSize());
+        }
+    }
+
+    /** Where the bytes of an entry begin in the file, which {@link ZipFile} does not tell (no zip64: APEX files are far below 4 GiB). */
+    private static long offsetOf(File f, String name) throws IOException {
+        try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
+            byte[] tail = read(r, Math.max(0, r.length() - 65535 - 22), (int) Math.min(r.length(), 65535 + 22));
+            int end = tail.length - 22;
+            while (end >= 0 && Bin.u32le(tail, end) != 0x06054b50L) end--;
+            if (end < 0) throw new IOException(f + ": not a zip");
+            byte[] directory = read(r, Bin.u32le(tail, end + 16), (int) Bin.u32le(tail, end + 12));
+            for (int p = 0; p + 46 <= directory.length && Bin.u32le(directory, p) == 0x02014b50L; ) {
+                int nameLength = Bin.u16le(directory, p + 28);
+                if (new String(directory, p + 46, nameLength, StandardCharsets.UTF_8).equals(name)) {
+                    long header = Bin.u32le(directory, p + 42);
+                    byte[] local = read(r, header, 30);
+                    if (Bin.u32le(local, 0) != 0x04034b50L) throw new IOException(f + ": bad local header for " + name);
+                    return header + 30 + Bin.u16le(local, 26) + Bin.u16le(local, 28);
+                }
+                p += 46 + nameLength + Bin.u16le(directory, p + 30) + Bin.u16le(directory, p + 32);
+            }
+        }
+        throw new IOException(f + ": bad central directory");
+    }
+
+    private static byte[] read(RandomAccessFile r, long at, int n) throws IOException {
+        if (n < 0 || at + n > r.length()) throw new IOException("central directory out of range");
+        byte[] b = new byte[n];
+        r.seek(at);
+        r.readFully(b);
+        return b;
     }
 
     /** Field 1 (name) of apex_manifest.pb (protobuf): the only field read. */
-    public static String manifestName(byte[] pb) throws IOException {
+    static String manifestName(byte[] pb) throws IOException {
         int p = 0;
         while (p < pb.length) {
             long[] t = varint(pb, p);
@@ -131,80 +125,24 @@ public final class Apex {
         throw new IOException("varint too long");
     }
 
-    public static final class Payload {
-        public File file;           // the .apex (for a .capex: the inflated copy in the work dir)
-        public long offset, size;
-        public String name;
-    }
-
-    /** The APEX's name and where its payload image sits; a .capex is inflated into workDir first. */
-    public static Payload payload(File apexOrCapex, File workDir) throws IOException {
-        Map<String, Entry> es = entries(apexOrCapex);
-        File apex = apexOrCapex;
-        if (es.containsKey("original_apex")) {
-            Entry o = es.get("original_apex");
-            if (o.method != 0 && o.method != 8) throw new IOException(apexOrCapex + ": original_apex method " + o.method);
-            File out = new File(workDir, apexOrCapex.getName() + ".apex");
-            byte[] raw = readRaw(apexOrCapex, o);
-            try (FileOutputStream w = new FileOutputStream(out)) {
-                if (o.method == 0) {
-                    w.write(raw);
-                } else {
-                    try (InputStream in = new InflaterInputStream(new java.io.ByteArrayInputStream(raw), new Inflater(true))) {
-                        byte[] b = new byte[65536];
-                        for (int k; (k = in.read(b)) > 0; ) w.write(b, 0, k);
-                    }
-                }
-            }
-            if (out.length() != o.size) throw new IOException(apexOrCapex + ": original_apex inflated to " + out.length() + " bytes, want " + o.size);
-            apex = out;
-            es = entries(apex);
-        }
-        Entry m = es.get("apex_manifest.pb"), p = es.get("apex_payload.img");
-        if (m == null || p == null) throw new IOException(apexOrCapex + ": no apex_manifest.pb / apex_payload.img");
-        if (p.method != 0) throw new IOException(apexOrCapex + ": apex_payload.img is compressed");
-        Payload r = new Payload();
-        r.file = apex; r.offset = p.dataOffset; r.size = p.size;
-        r.name = manifestName(readEntry(apex, m, 1 << 20));
-        return r;
-    }
-
-    /** Only the name, without inflating a .capex payload (cheap scan of an apex directory). */
     /**
      * The name of a flattened APEX folder (ro.apex.updatable unset, the stock HB): field 1 of its apex_manifest.pb,
      * else "name" of apex_manifest.json; null when the folder is not an APEX. The folder name is the module name
      * (com.android.vndk.current), not the APEX name (com.android.vndk.v33).
      */
-    public static String flatName(File dir) {
+    static String flatName(File dir) {
         try {
             File pb = new File(dir, "apex_manifest.pb");
-            if (pb.isFile() && pb.length() < (1 << 20)) return manifestName(java.nio.file.Files.readAllBytes(pb.toPath()));
+            if (pb.isFile() && pb.length() < MANIFEST_MAX) return manifestName(Files.readAllBytes(pb.toPath()));
             File js = new File(dir, "apex_manifest.json");
-            if (js.isFile() && js.length() < (1 << 20)) {
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"")
-                        .matcher(new String(java.nio.file.Files.readAllBytes(js.toPath()), java.nio.charset.StandardCharsets.UTF_8));
+            if (js.isFile() && js.length() < MANIFEST_MAX) {
+                Matcher m = Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"")
+                        .matcher(new String(Files.readAllBytes(js.toPath()), StandardCharsets.UTF_8));
                 if (m.find()) return m.group(1);
             }
         } catch (IOException e) {
             return null;
         }
         return null;
-    }
-
-    public static String nameOf(File apexOrCapex) throws IOException {
-        Map<String, Entry> es = entries(apexOrCapex);
-        Entry m = es.get("apex_manifest.pb");
-        if (m == null) throw new IOException(apexOrCapex + ": no apex_manifest.pb");
-        return manifestName(readEntry(apexOrCapex, m, 1 << 20));
-    }
-
-    static byte[] readRaw(File f, Entry e) throws IOException {
-        if (e.compSize > (512L << 20)) throw new IOException(e.name + " too large");
-        byte[] c = new byte[(int) e.compSize];
-        try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
-            r.seek(e.dataOffset);
-            r.readFully(c);
-        }
-        return c;
     }
 }

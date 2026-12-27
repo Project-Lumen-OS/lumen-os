@@ -54,9 +54,6 @@ public final class PictureNow {
         return new PictureNow(Kind.OTHER, OTHER, raw);
     }
 
-    /** The mode the stock rules ask about: the game picture while it runs, else the vendor's answer. */
-    public Integer effective() { return kind == Kind.GAME ? Integer.valueOf(GAME_ID) : raw; }
-
     /** A vendor id with every scene of the AI mode as the AI mode itself. */
     public static int plain(int raw) { return raw >= AI_ID && raw <= AI_LAST ? AI_ID : raw; }
 

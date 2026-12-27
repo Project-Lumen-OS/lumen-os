@@ -9,7 +9,6 @@ import android.graphics.RectF;
 import android.view.View;
 
 import org.lumen.projector.R;
-import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
@@ -18,11 +17,14 @@ import org.lumen.ui.theme.Ui;
  * corner marks and cross), the parameter panel and the dialogs, drawn from the editor and the activity's state.
  */
 final class ColorUniformityView extends View {
-    static final int LOADING = 0, HINT = 1, GRID = 2, PANEL = 3, ASK_SWITCH = 4, ASK_EXIT = 5;
+    /** What is on screen. HINT, ASK_SWITCH and ASK_EXIT are questions with two buttons. */
+    enum Shown { LOADING, HINT, GRID, PANEL, ASK_SWITCH, ASK_EXIT }
+
     static final int ROW_MODE = 0, ROW_RESET = 4, ROWS = 5;
     private final ColorUniformityEditor editor;
-    /** what is on screen, the focused panel row and the focused dialog button (0 the first) */
-    int state = LOADING, panelRow, button;
+    Shown shown = Shown.LOADING;
+    /** The focused row of the panel and the focused button of a question (0 the first). */
+    int panelRow, button;
     private final Paint white = new Paint(), grid = new Paint(), mark = new Paint(), panel = new Paint(Paint.ANTI_ALIAS_FLAG),
             focus = new Paint(Paint.ANTI_ALIAS_FLAG), bar = new Paint(Paint.ANTI_ALIAS_FLAG),
             text = new Paint(Paint.ANTI_ALIAS_FLAG), dim = new Paint(Paint.ANTI_ALIAS_FLAG),
@@ -49,15 +51,15 @@ final class ColorUniformityView extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
-        if (state == LOADING) return;
-        if (state != HINT) c.drawRect(0, 0, getWidth(), getHeight(), white);     // the note: over the menu
-        if (state != HINT) drawGrid(c);
-        if (state == PANEL || state == ASK_SWITCH) drawPanel(c);
-        if (state == HINT) dialog(c, getContext().getString(R.string.cu_enter_title), getContext().getString(R.string.cu_enter_desc),
+        if (shown == Shown.LOADING) return;
+        if (shown != Shown.HINT) c.drawRect(0, 0, getWidth(), getHeight(), white);     // the note: over the menu
+        if (shown != Shown.HINT) drawGrid(c);
+        if (shown == Shown.PANEL || shown == Shown.ASK_SWITCH) drawPanel(c);
+        if (shown == Shown.HINT) dialog(c, getContext().getString(R.string.cu_enter_title), getContext().getString(R.string.cu_enter_desc),
                 getContext().getString(R.string.cu_later), getContext().getString(R.string.cu_restore));
-        if (state == ASK_SWITCH) dialog(c, null, getContext().getString(R.string.cu_switch), getContext().getString(R.string.lumen_m_custom_confirm),
+        if (shown == Shown.ASK_SWITCH) dialog(c, null, getContext().getString(R.string.cu_switch), getContext().getString(R.string.lumen_m_custom_confirm),
                 getContext().getString(R.string.lumen_m_cancel));
-        if (state == ASK_EXIT) dialog(c, null, getContext().getString(R.string.cu_exit), getContext().getString(R.string.lumen_m_custom_confirm),
+        if (shown == Shown.ASK_EXIT) dialog(c, null, getContext().getString(R.string.cu_exit), getContext().getString(R.string.lumen_m_custom_confirm),
                 getContext().getString(R.string.lumen_m_cancel));
     }
 
@@ -89,7 +91,7 @@ final class ColorUniformityView extends View {
                 getContext().getString(R.string.lumen_m_blue), getContext().getString(R.string.cu_reset_current)};
         for (int i = 0; i < ROWS; i++) {
             RectF row = new RectF(x + 11f * s, y + 11f * s + i * rh, x + w - 11f * s, y + 11f * s + (i + 1) * rh);
-            if (state == PANEL && i == panelRow) c.drawRoundRect(row, Theme.Radius.ROW_MT9681_PANEL * s, Theme.Radius.ROW_MT9681_PANEL * s,
+            if (shown == Shown.PANEL && i == panelRow) c.drawRoundRect(row, Theme.Radius.ROW_MT9681_PANEL * s, Theme.Radius.ROW_MT9681_PANEL * s,
                     focus);
             float base = row.centerY() - (text.ascent() + text.descent()) / 2f;
             c.drawText(label[i], row.left + 24f * s, base, text);

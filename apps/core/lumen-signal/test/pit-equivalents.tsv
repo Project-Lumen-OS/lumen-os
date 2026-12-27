@@ -4,21 +4,10 @@
 # ./gradlew :lumen-signal:pitCheck: every survivor must
 # be a row here, every row must still be a survivor (a row that a code change moved or a new test killed is stale).
 class	method	line	index	description	reason
-HdmiRxInfo	sameSize	127	4	changed conditional boundary	w == 0 then fails width == w (width > 0) and width * 2 == w: false either way
-HdmiRxInfo	sameSize	127	6	changed conditional boundary	h == 0 then fails height == h and height * 2 == h (height > 0): false either way
-HdmiRxInfo	sameSize	127	9	changed conditional boundary	width == 0 then fails width == w and width * 2 == w (w > 0): false either way
-HdmiRxInfo	sameSize	127	12	changed conditional boundary	height == 0 then fails height == h and height * 2 == h (h > 0): false either way
-HdmiRxInfo	decode	285	165	changed conditional boundary	GC byte 1 == 0 gives gcDepth(0) == 0, the depth stays 0 either way
-HdmiRxInfo	colorimetry	350	23	changed conditional boundary	decode never has height 0: the block is active (VDE > 0) or the port section size is above 1
-HdmiRxInfo	hdmiVic	381	11	changed conditional boundary	VS byte 5 == 0 cannot make OUI 000C03 (low byte 03): false either way
-HdmiRxInfo	hdmiVic	381	15	changed conditional boundary	VS byte 6 == 0 cannot make OUI 000C03 (middle byte 0C): false either way
-HdmiRxInfo	hdmiVic	381	23	changed conditional boundary	VS byte 8 == 0 is HDMI_Video_Format 0, not the extended resolution format 1: false either way
 InfoFrames	drmFields	98	14	changed conditional boundary	PB1 == 7 already fails (PB1 & 7) > EOTF_MAX (7 > 3)
-OkHold	shown	63	35	replaced return value with null for org/lumen/signal/OkHold::shown	unreachable: every visible PanelMode other than DETAIL is a card (POPUP, COMPACT)
 SignalFormat	aspectOf	47	4	changed conditional boundary	w == 0 gives r == 0 (or NaN rounded to 0 when h == 0 too): no RATIOS row, null either way
 SignalFormat	aspectOf	47	6	changed conditional boundary	h == 0 gives w * 1000.0 / 0 == +Infinity, Math.round to Long.MAX_VALUE, cast to int -1: no RATIOS row, null either way
-SignalFormat	hdrKey	74	39	changed conditional boundary	type 0 is the HDR_SDR case above and never reaches default
-SignalItems	parse	41	11	replaced return value with Collections.emptySet for org/lumen/signal/SignalItems::parse	an empty set either way; the only caller (SignalItems.shown via SignalPanel) only reads it
+SignalFormat	hdrKey	76	48	changed conditional boundary	type 0 is the HDR_SDR case above and never reaches default
 Rate	centi	40	39	changed conditional boundary	the distance is never exactly 1: n * 100000 / 1001 is a whole number only where 1001 divides n, and n is 20 to 300
-ReceiverReport	step	123	48	Replaced long addition with subtraction	the number of a request only has to differ from the others and from 0: counted down from 0 it does so too
-SignalState	read	383	168	Replaced long addition with subtraction	the number of a read only has to differ from the others and from 0: counted down from 0 it does so too
+ReceiverReport	step	116	48	Replaced long addition with subtraction	the number of a request only has to differ from the others and from 0: counted down from 0 it does so too
+SignalState	read	370	156	Replaced long addition with subtraction	the number of a read only has to differ from the others and from 0: counted down from 0 it does so too

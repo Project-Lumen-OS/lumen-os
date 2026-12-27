@@ -3,21 +3,28 @@ package org.lumen.report;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeMap;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -38,12 +45,12 @@ final class BootLogs {
     static final String LIST = "persist.txt";
     /** The chunk sizes of lumen_report.sh (CHUNK_LOG, CHUNK_SMALL): a finished chunk holds about this much text. */
     static final long CHUNK_LOG = 4L << 20, CHUNK_SMALL = 1L << 20;
-    static final String[] STREAMS = {"log", "imp", "kernel", "snap", "anr"};
+    static final List<String> STREAMS = List.of("log", "imp", "kernel", "snap", "anr");
 
     /** Raw bytes per stream and place in the list of starts (0 = this one, 1, then 2 for every other): head + tail. */
     static final class Caps {
         final int starts;
-        final long[][] head = new long[STREAMS.length][3], tail = new long[STREAMS.length][3];
+        final long[][] head = new long[STREAMS.size()][3], tail = new long[STREAMS.size()][3];
 
         Caps(int starts) {
             this.starts = starts;
@@ -93,7 +100,7 @@ final class BootLogs {
         /** Both, for a report with incidents of both. */
         Caps and(Caps o) {
             Caps c = new Caps(Math.max(starts, o.starts));
-            for (int s = 0; s < STREAMS.length; s++) {
+            for (int s = 0; s < STREAMS.size(); s++) {
                 for (int age = 0; age < 3; age++) {
                     c.head[s][age] = Math.max(head[s][age], o.head[s][age]);
                     c.tail[s][age] = Math.max(tail[s][age], o.tail[s][age]);
@@ -104,8 +111,9 @@ final class BootLogs {
     }
 
     static int stream(String name) {
-        for (int i = 0; i < STREAMS.length; i++) if (STREAMS[i].equals(name)) return i;
-        throw new IllegalArgumentException(name);
+        int i = STREAMS.indexOf(name);
+        if (i < 0) throw new IllegalArgumentException(name);
+        return i;
     }
 
     /** One kept file: its export name, start, stream (log, imp, kernel, snap, pstore, info, budget) and index. */
@@ -142,48 +150,33 @@ final class BootLogs {
 
         Start(String id) {
             this.id = id;
-            for (int i = 0; i < STREAMS.length; i++) streams.add(new ArrayList<>());
+            for (int i = 0; i < STREAMS.size(); i++) streams.add(new ArrayList<>());
         }
     }
 
-    /** The starts of persist.txt, newest first; lines that do not parse are skipped. budget gets budget.txt. */
-    static List<Start> parse(List<String> lines, Item[] budget) {
-        TreeMap<String, Start> by = new TreeMap<>(Collections.reverseOrder());
+    /** A line of persist.txt: a file of a start ("b000002.log.000001.txt.gz 400"), a chunk of a stream or another one. */
+    private static final Pattern FILE = Pattern.compile(
+            "(?<name>(?<start>b\\d{6})\\.(?:(?<stream>[a-z]+)\\.(?<index>\\d{6})\\.[\\w.-]+|(?<info>info\\.txt)|pstore\\.[\\w.-]*)) (?<bytes>\\d{1,18})");
+
+    /** The starts of persist.txt, newest first; lines that do not parse are skipped. */
+    static List<Start> parse(List<String> lines) {
+        TreeMap<String, Start> by = new TreeMap<>(Comparator.reverseOrder());
         for (String l : lines) {
-            String[] f = l.trim().split(" ");
-            if (f.length != 2 || f[0].contains("/") || f[0].startsWith(".")) continue;
-            long bytes;
-            try {
-                bytes = Long.parseLong(f[1]);
-            } catch (NumberFormatException e) {
-                continue;
-            }
-            String n = f[0];
-            if (n.equals("budget.txt")) {
-                if (budget != null && budget.length > 0) budget[0] = new Item(n, "", "budget", 0, bytes);
-                continue;
-            }
-            if (!n.matches("b\\d{6}\\.[A-Za-z0-9._-]+")) continue;
-            String start = n.substring(0, 7), rest = n.substring(8);
-            Start s = by.computeIfAbsent(start, Start::new);
-            if (rest.startsWith("pstore.")) {
-                s.pstore.add(new Item(n, start, "pstore", 0, bytes));
-            } else if (rest.equals("info.txt")) {
-                s.info = new Item(n, start, "info", 0, bytes);
-            } else {
-                String[] p = rest.split("\\.");
-                if (p.length < 3 || !p[1].matches("\\d{6}")) continue;
-                int st;
-                try {
-                    st = stream(p[0]);
-                } catch (IllegalArgumentException e) {
-                    continue;
-                }
-                s.streams.get(st).add(new Item(n, start, p[0], Integer.parseInt(p[1]), bytes));
+            Matcher m = FILE.matcher(l.trim());
+            if (!m.matches()) continue;
+            String name = m.group("name"), stream = m.group("stream");
+            Start s = by.computeIfAbsent(m.group("start"), Start::new);
+            long bytes = Long.parseLong(m.group("bytes"));
+            if (m.group("info") != null) {
+                s.info = new Item(name, s.id, "info", 0, bytes);
+            } else if (stream == null) {
+                s.pstore.add(new Item(name, s.id, "pstore", 0, bytes));
+            } else if (STREAMS.contains(stream)) {
+                s.streams.get(stream(stream)).add(new Item(name, s.id, stream, Integer.parseInt(m.group("index")), bytes));
             }
         }
         List<Start> out = new ArrayList<>(by.values());
-        for (Start s : out) for (List<Item> c : s.streams) c.sort((a, b) -> Integer.compare(a.index, b.index));
+        for (Start s : out) for (List<Item> c : s.streams) c.sort(Comparator.comparingInt(i -> i.index));
         for (int i = 0; i < out.size(); i++) out.get(i).age = i;
         return out;
     }
@@ -236,18 +229,6 @@ final class BootLogs {
         return p;
     }
 
-    interface LineFilter {
-        boolean keep(String line);
-    }
-
-    interface Scrub {
-        String scrub(String line);
-    }
-
-    interface Cancel {
-        boolean canceled();
-    }
-
     /** A file for the report zip (taken as is) under its zip name. */
     static final class Out {
         final String zipName;
@@ -261,86 +242,112 @@ final class BootLogs {
 
     /**
      * The chosen chunks of every start, filtered and scrubbed, as gz files in {@code outDir}. logFilters gives a
-     * fresh filter for each logcat stream (null: no filter); notes gets one line per stream.
+     * fresh filter for each logcat stream (true = the line stays); notes gets one line per stream.
      */
-    static List<Out> write(File exportDir, List<Start> starts, Caps caps, Supplier<LineFilter> logFilters, Scrub scrub,
-                           File outDir, Cancel cancel, List<String> notes) throws IOException {
-        List<Out> out = new ArrayList<>();
+    static List<Out> write(File exportDir, List<Start> starts, Caps caps, Supplier<Predicate<String>> logFilters, UnaryOperator<String> scrub,
+                           File outDir, BooleanSupplier cancel, List<String> notes) throws IOException {
+        Copy copy = new Copy(exportDir, outDir, logFilters, scrub, cancel, notes);
         for (int at = 0; at < Math.min(caps.starts, starts.size()); at++) {
             Start s = starts.get(at);
-            String zipDir = "boots/start-" + s.age + "/";
             boolean any = false;
-            for (int st = 0; st < STREAMS.length; st++) {
+            for (int st = 0; st < STREAMS.size(); st++) {
                 long head = caps.head(st, at), tail = caps.tail(st, at);
-                List<Item> chunks = s.streams.get(st);
-                if (head + tail <= 0 || chunks.isEmpty()) continue;
-                Pick p = pick(chunks, head, tail);
-                File f = new File(outDir, "start" + s.age + "_" + STREAMS[st] + ".txt.gz");
-                LineFilter lf = st <= 1 && logFilters != null ? logFilters.get() : null;
-                long[] kept = new long[3];
-                try (Writer w = new BufferedWriter(new OutputStreamWriter(new GZIPOutputStream(new FileOutputStream(f),
-                        64 * 1024), StandardCharsets.UTF_8), 64 * 1024)) {
-                    long budget = head + tail + (head + tail) / 4 + (64 << 10);
-                    for (Item c : p.head) copy(new File(exportDir, c.name), w, lf, scrub, cancel, kept, budget);
-                    if (p.skipped > 0) {
-                        w.write(String.format(Locale.US, "[... %d chunks of this start (about %d MB) are left out here"
-                                + " to keep the report small; imp.txt.gz has their important lines ...]\n",
-                                p.skipped, p.skippedRaw >> 20));
-                    }
-                    for (Item c : p.tail) copy(new File(exportDir, c.name), w, lf, scrub, cancel, kept, budget);
-                }
-                out.add(new Out(zipDir + STREAMS[st] + ".txt.gz", f));
+                if (head + tail <= 0 || s.streams.get(st).isEmpty()) continue;
+                copy.stream(s, st, head, tail);
                 any = true;
-                notes.add(String.format(Locale.US, "%s%s.txt.gz: %s, chunks %d first + %d last of %d, %d lines, %d left out",
-                        zipDir, STREAMS[st], s.id, p.head.size(), p.tail.size(), chunks.size(), kept[0], kept[1]));
             }
-            if (!any && s.age > 0 && s.pstore.isEmpty()) continue;
-            List<Item> plain = new ArrayList<>(s.pstore);
-            if (s.info != null) plain.add(0, s.info);
-            for (Item i : plain) {
-                String name = i.stream.equals("info") ? "info.txt" : "pstore/" + i.name.substring(15);
-                File f = new File(outDir, "start" + s.age + "_" + name.replace('/', '_'));
-                // the end of logcat as the kernel kept it has the lines of every app
-                LineFilter lf = name.equals("pstore/logcat_pmsg.txt") && logFilters != null ? logFilters.get() : null;
-                try (Writer w = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(f), StandardCharsets.UTF_8))) {
-                    copy(new File(exportDir, i.name), w, lf, scrub, cancel, new long[3], 4L << 20);
-                }
-                out.add(new Out(zipDir + name, f));
-            }
+            if (any || s.age == 0 || !s.pstore.isEmpty()) copy.plain(s);
         }
-        return out;
+        return copy.out;
     }
 
-    /**
-     * One chunk's lines through the filter and the scrub into w: kept[0] lines kept, kept[1] left out, kept[2] the
-     * characters written to w so far; past budget characters the stream stops (a safety cap over the chunk choice).
-     */
-    private static void copy(File in, Writer w, LineFilter lf, Scrub scrub, Cancel cancel, long[] kept, long budget)
-            throws IOException {
-        InputStream raw = null;
-        try {
-            raw = new FileInputStream(in);
-            InputStream is = in.getName().endsWith(".gz") ? new GZIPInputStream(raw, 64 * 1024) : raw;
-            BufferedReader r = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8), 64 * 1024);
-            String line;
-            long n = 0;
-            while ((line = r.readLine()) != null) {
-                if ((++n & 1023) == 0 && cancel != null && cancel.canceled()) throw new CanceledException();
-                if (lf != null && !lf.keep(line)) {
-                    kept[1]++;
-                    continue;
+    /** Writes the files of one report. */
+    private static final class Copy {
+        private static final int BUFFER = 64 * 1024;
+        final List<Out> out = new ArrayList<>();
+        private final File from, to;
+        private final Supplier<Predicate<String>> logFilters;
+        private final UnaryOperator<String> scrub;
+        private final BooleanSupplier cancel;
+        private final List<String> notes;
+        /** of the stream that is written: its lines that were kept and left out, and the characters written so far */
+        private long kept, dropped, chars;
+
+        Copy(File from, File to, Supplier<Predicate<String>> logFilters, UnaryOperator<String> scrub, BooleanSupplier cancel, List<String> notes) {
+            this.from = from;
+            this.to = to;
+            this.logFilters = logFilters;
+            this.scrub = scrub;
+            this.cancel = cancel;
+            this.notes = notes;
+        }
+
+        private File add(Start s, String name) {
+            File f = new File(to, "start" + s.age + "_" + name.replace('/', '_'));
+            out.add(new Out(dir(s) + name, f));
+            return f;
+        }
+
+        private static String dir(Start s) { return "boots/start-" + s.age + "/"; }
+
+        void stream(Start s, int stream, long head, long tail) throws IOException {
+            List<Item> chunks = s.streams.get(stream);
+            String name = STREAMS.get(stream) + ".txt.gz";
+            Pick p = pick(chunks, head, tail);
+            Predicate<String> filter = stream <= 1 ? logFilters.get() : l -> true;
+            long budget = head + tail + (head + tail) / 4 + BUFFER;
+            kept = dropped = chars = 0;
+            try (Writer w = writer(new GZIPOutputStream(new FileOutputStream(add(s, name)), BUFFER))) {
+                for (Item c : p.head) lines(c, w, filter, budget);
+                if (p.skipped > 0) {
+                    w.write(String.format(Locale.US, "[... %d chunks of this start (about %d MB) are left out here"
+                            + " to keep the report small; imp.txt.gz has their important lines ...]\n",
+                            p.skipped, p.skippedRaw >> 20));
                 }
-                if (kept[2] > budget) break;
-                String s = scrub == null ? line : scrub.scrub(line);
-                w.write(s);
-                w.write('\n');
-                kept[2] += s.length() + 1;
-                kept[0]++;
+                for (Item c : p.tail) lines(c, w, filter, budget);
             }
-        } catch (java.io.EOFException e) {
-            w.write("[... this chunk ends early: it was cut by a power loss ...]\n");
-        } finally {
-            if (raw != null) raw.close();
+            notes.add(String.format(Locale.US, "%s%s: %s, chunks %d first + %d last of %d, %d lines, %d left out",
+                    dir(s), name, s.id, p.head.size(), p.tail.size(), chunks.size(), kept, dropped));
+        }
+
+        /** What the kernel kept of a hard stop, and info.txt. */
+        void plain(Start s) throws IOException {
+            List<Item> all = new ArrayList<>(s.pstore);
+            if (s.info != null) all.add(0, s.info);
+            for (Item i : all) {
+                String name = i == s.info ? "info.txt" : "pstore/" + i.name.substring(15);
+                // the end of logcat as the kernel kept it has the lines of every app
+                Predicate<String> filter = name.equals("pstore/logcat_pmsg.txt") ? logFilters.get() : l -> true;
+                chars = 0;
+                try (Writer w = writer(new FileOutputStream(add(s, name)))) {
+                    lines(i, w, filter, 4L << 20);
+                }
+            }
+        }
+
+        private static Writer writer(OutputStream to) { return new BufferedWriter(new OutputStreamWriter(to, StandardCharsets.UTF_8), BUFFER); }
+
+        /** The lines of one file through the filter and the scrub; past {@code budget} characters the stream stops (a safety cap over the chunk choice). */
+        private void lines(Item i, Writer w, Predicate<String> filter, long budget) throws IOException {
+            try (InputStream raw = new FileInputStream(new File(from, i.name));
+                    BufferedReader r = new BufferedReader(new InputStreamReader(i.gz ? new GZIPInputStream(raw, BUFFER) : raw, StandardCharsets.UTF_8), BUFFER)) {
+                String line;
+                for (long n = 1; (line = r.readLine()) != null; n++) {
+                    if ((n & 1023) == 0 && cancel.getAsBoolean()) throw new CanceledException();
+                    if (!filter.test(line)) {
+                        dropped++;
+                        continue;
+                    }
+                    if (chars > budget) break;
+                    String s = scrub.apply(line);
+                    w.write(s);
+                    w.write('\n');
+                    chars += s.length() + 1;
+                    kept++;
+                }
+            } catch (EOFException e) {
+                w.write("[... this chunk ends early: it was cut by a power loss ...]\n");
+            }
         }
     }
 }

@@ -11,9 +11,7 @@ import android.util.Log;
 import org.lumen.projector.hal.BootStage;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.ReplyException;
-
-import java.io.BufferedReader;
-import java.io.FileReader;
+import org.lumen.projector.panel.BootMark;
 
 /**
  * Boot handshake with XGIMI's gmpf_main on the Play 6, in the order stock sends it (the same order as
@@ -64,17 +62,17 @@ final class BootHandshake implements Runnable {
             SystemClock.sleep(500);
         }
         log("IGmpf connected");
-        String boot = bootId();
+        String boot = BootMark.bootId();
         SharedPreferences sp = app.createDeviceProtectedStorageContext()
                 .getSharedPreferences("boot", Context.MODE_PRIVATE);
 
-        if (boot != null && boot.equals(sp.getString(K_EARLY, null))) {
+        if (!boot.isEmpty() && boot.equals(sp.getString(K_EARLY, null))) {
             log("early part already sent for this boot");
         } else {
             boolean a = send("391 setSystemUIState(1)", () -> { gmpf.setSystemUiReady(); return "ok"; });
             boolean b = send("237 goToBootCompleted(0)",
                     () -> String.valueOf(gmpf.goToBootCompleted(BootStage.EARLY)));
-            if (a && b && boot != null) sp.edit().putString(K_EARLY, boot).commit();
+            if (a && b && !boot.isEmpty()) sp.edit().putString(K_EARLY, boot).commit();
         }
 
         long w0 = SystemClock.uptimeMillis();
@@ -84,13 +82,13 @@ final class BootHandshake implements Runnable {
         }
         log("boot animation: " + SystemProperties.get("init.svc.bootanim", "?"));
 
-        if (boot != null && boot.equals(sp.getString(K_LATE, null))) {
+        if (!boot.isEmpty() && boot.equals(sp.getString(K_LATE, null))) {
             log("late part already sent for this boot");
         } else {
             boolean a = send("395 setBootAnimState(2)", () -> { gmpf.setBootAnimFinished(); return "ok"; });
             boolean b = send("237 goToBootCompleted(1)",
                     () -> String.valueOf(gmpf.goToBootCompleted(BootStage.AFTER_BOOTANIM)));
-            if (a && b && boot != null) sp.edit().putString(K_LATE, boot).commit();
+            if (a && b && !boot.isEmpty()) sp.edit().putString(K_LATE, boot).commit();
         }
         send("394 getBootAnimState()", () -> String.valueOf(gmpf.getBootAnimState()));
         log("handshake done");
@@ -112,15 +110,6 @@ final class BootHandshake implements Runnable {
             }
         }
         return false;
-    }
-
-    private static String bootId() {
-        try (BufferedReader r = new BufferedReader(new FileReader("/proc/sys/kernel/random/boot_id"))) {
-            String s = r.readLine();
-            return s == null || s.trim().isEmpty() ? null : s.trim();
-        } catch (Throwable t) {
-            return null;
-        }
     }
 
     private static void log(String msg) {

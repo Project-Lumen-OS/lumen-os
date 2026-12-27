@@ -6,7 +6,7 @@ import android.content.Context;
 import org.lumen.jmgo.power.DlpLight;
 import org.lumen.menu.LampOff;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ui.LampOffHost;
+import org.lumen.projector.panel.LampOffHost;
 
 import java.util.function.Consumer;
 
@@ -21,5 +21,5 @@ public final class JmgoLampOff implements LampOff.Light {
 
     @Override public void off(Consumer<Boolean> done) { light.turnOff(off -> Ui.main().post(() -> done.accept(off))); }
 
-    @Override public void on() { light.turnOn(); }
+    @Override public void on(Runnable lit) { light.turnOn(lit); }
 }

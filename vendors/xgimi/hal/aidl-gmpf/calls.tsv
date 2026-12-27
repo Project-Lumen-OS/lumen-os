@@ -1,0 +1,196 @@
+# Every call that the projector app of the Z9X HB line may send to the vendor. A new call is a new line here, and nothing that has no line can be sent.
+# service, code and method: the call as hal-tables/gmpf-aidl/codes.tsv has it, - for the two questions that every service answers. name: its constant in GmpfCall.java, which ./gradlew generateHalCodes writes out of this list.
+# values: what the arguments may be (org.lumen.hal.ArgSpec: a semicolon between alternatives, a comma between arguments), none for a call without arguments, client where the typed method of the client alone decides. The transport refuses everything else before it is sent.
+# firmware: the constant of org.lumen.hal.GmpfFirmware for a call that only some firmwares have, - for one that all have. ban: why the app may send a call that banned.tsv forbids to all others, with these values and no other ones. why: who sends it in the stock.
+service	name	code	method	values	firmware	ban	why
+-	GET_INTERFACE_VERSION	0x00FFFFFF	getInterfaceVersion	client	-	-	version guard before the first call on an interface, must be 1
+-	GET_INTERFACE_HASH	0x00FFFFFE	getInterfaceHash	client	-	-	hash guard before the first call on an interface
+DisplayManager	SET_PROJECTOR_PUT_MODE	2	setProjectorPutMode	client	-	-	setPutMode
+DisplayManager	GET_PROJECTOR_PUT_MODE	3	getProjectorPutMode	client	-	-	getPutMode
+DisplayManager	SET_DLP_LUMENS_MODE	4	setDlpLumensMode	client	-	-	setColorTemp
+DisplayManager	GET_DLP_LUMENS_MODE	5	getDlpLumensMode	client	-	-	getColorTemp
+DisplayManager	SET_DLP_LUMENS_LEVEL	6	setDlpLumensLevel	client	-	-	setLampLevel
+DisplayManager	GET_DLP_LUMENS_LEVEL	7	getDlpLumensLevel	client	-	-	getLampLevel
+DisplayManager	IS_VIDEO_PLAYING	10	isVideoPlaying	client	-	-	isVideoPlaying (lumen-aipq AiPqDriver, AiScenePolicy): read only, the stock AI picture quality's video-type monitor (XRMService AIPQ: GmDisplayManager.isVideoPlaying)
+DisplayManager	ENABLE_3D	22	enable3D	1|2|3	-	-	Lumen Core stereo (display/RuntimeStereo, 2026-12-12: the HB 3D Store module): 1 off, 2 side by side, 3 top and bottom only, while a video plays, SDR, input up to 1080 lines; stock HB hides 3D (support_3D=0) but its vendor takes it at runtime (live G0130 2026-11-19, DM 24 read-back 2 and 3); the light level (DM 7) is kept and given back with DM 6
+DisplayManager	GET_CURRENT_3D_FORMAT	24	getCurrent3DFormat	client	-	-	Lumen Core stereo (display/RuntimeStereo): read-back after every 3D call and the end-of-video watch while 3D is on (as the Z9X ThreeD watch: the vendor never ends 3D by itself)
+DisplayManager	SET_CORRECT_KEYSTONE_FULL_PIONT	15	setCorrectKeystoneFullPiont	client	-	-	applyKeystonePoints
+DisplayManager	GET_CORRECT_KEYSTONE_FULL_PIONT	16	getCorrectKeystoneFullPiont	client	-	-	getKeystonePoints
+DisplayManager	SET_SCREEN_ON_OFF	27	setScreenOnOff	client	-	-	setScreenOn
+DisplayManager	SET_SCREEN_ON_OFF_WITH_ACTION	168	setScreenOnOffWithAction	client	-	-	shutScreen: (false, 1) only, the stock power menu's Turn off screen (release_838_shutdown PowerUtils.shutScreen -> GmDisplayManager.setScreenOnOffWithAction, xgimi.api.version 500)
+DisplayManager	GET_SCREEN_ON_OFF	28	getScreenOnOff	client	-	-	getScreenOn
+DisplayManager	CORRECT_KEYSTONE_RESET	38	correctKeystoneReset	client	-	-	resetKeystoneForTopSpeedGame; hb-t5 also resetKeystoneStock (9.7): (0) only, stock V3DisplayManager.setIChipReset (newsettings classes3 198d44 +0x05, SystemUI classes2)
+DisplayManager	SET_HUMAN_DETECT_ON_OFF	61	setHumanDetectOnOff	client	-	-	setEyeProtection
+DisplayManager	GET_HUMAN_DETECT_ON_OFF	62	getHumanDetectOnOff	client	-	-	getEyeProtection
+DisplayManager	ZOOM_CONTROL	63	zoomControl	client	-	-	zoomHome; hb-t5: (5, 10) only, stock KeyStoneManager$resetKeyStone$1 (newsettings classes3 1e6804 +0x33), resetOpticalZoomAndZoom$1, SystemUI AuxiliaryCurtainAlignDialog$resetKeyStone$1; hb-t6: also (12, 10) = the limit step count (read), stock ZoomStateView.getLimitStep (newsettings ZoomStateView constructor / initZoom)
+DisplayManager	CHECK_TRAPEZOID_COORDINATE	64	checkTrapezoidCoordinate	client	-	-	checkKeystonePoints
+DisplayManager	SET_HUMAN_DETECT_SCREEN_ON_OFF	66	setHumanDetectScreenOnOff	client	-	-	restoreEyeProtectionScreen
+DisplayManager	GET_HUMAN_DETECT_SCREEN_ON_OFF	67	getHumanDetectScreenOnOff	client	-	-	getEyeProtectionScreenOn
+DisplayManager	UI_AK_DISPLAY	68	uiAkDisplay	client	-	-	uiAkDisplay
+DisplayManager	TRANSLATION_KST	72	translationKst	client	-	-	shiftPicture
+DisplayManager	SET_GAME_MODE_OPTION	76	setGameModeOption	client	-	-	setGameModeOption
+DisplayManager	GET_GAME_MODE_OPTION	77	getGameModeOption	client	-	-	getGameModeOption
+DisplayManager	GET_CURRENT_KEYSTONE_MODE	84	getCurrentKeystoneMode	client	-	-	resetKeystoneStock (9.7, hb-t5): read only inside the reset, stock V3DisplayManager.setIChipReset +0x0c
+DisplayManager	SWITCH_KEYSTONE_MODE	85	switchKeystoneMode	client	-	-	resetKeystoneStock (9.7, hb-t5): (0, 0) only, only after 84 returned 6 in the same reset, stock V3DisplayManager.setIChipReset +0x17
+DisplayManager	ZOOM_START	93	zoomStart	client	-	-	zoomSessionStart
+DisplayManager	ZOOM_FINISH	94	zoomFinish	client	-	-	zoomSessionFinish
+DisplayManager	SET_OPTICAL_ZOOM_STEP	95	setOpticalZoomStep	client	-	-	setOpticalZoomStep; hb-t5: inside a 185(true, 2) + 93 session, +-1 from the last 98 read, inside the last 97 range; stock KeyStoneManager.zoomControl (newsettings classes3 1e74c8) from ZoomStateView
+DisplayManager	SET_DIGITAL_ZOOM_STEP	96	setDigitalZoomStep	client	-	-	setDigitalZoomStep
+DisplayManager	GET_ZOOM_STEP_RANGE	97	getZoomStepRange	client	-	-	getZoomStepRange
+DisplayManager	GET_CURRENT_ZOOM_STEP2	98	getCurrentZoomStep2	client	-	-	getZoomStep
+DisplayManager	SWITCH_DISP_COLOR_SPACE	102	switchDispColorSpace	client	-	-	setColorSpace
+DisplayManager	GET_DISP_COLOR_SPACE	103	getDispColorSpace	client	-	-	getColorSpaceRaw
+DisplayManager	SET_GAME_MODE_STATE	146	setGameModeState	client	-	-	setGameModeState
+DisplayManager	SET_GAME_MODE_TYPE	147	setGameModeType	client	-	-	setGameModeType
+DisplayManager	GET_GAME_MODE_PROP	148	getGameModeProp	client	-	-	getGameModeProp
+DisplayManager	GET_OUTPUT_TIMING_INFO	57	getOutputTimingInfo	client	-	-	getDispSize (source/GmpfInputWindow -> HbAreaReset): read, stock xhplayer InputActivity.checkAndResetDisplayArea disp_width / disp_height (HB G0130 / G0148)
+DisplayManager	SET_LENS_DISP_MODE	151	setLensDispMode	client	-	-	setBoost
+DisplayManager	GET_LENS_DISP_MODE	152	getLensDispMode	client	-	-	isBoost
+DisplayManager	SET_DYNAMIC_BLACK_TYPE	172	setDynamicBlackType	client	-	-	setDynamicBlack
+DisplayManager	GET_DYNAMIC_BLACK_TYPE	174	getDynamicBlackType	client	-	-	getDynamicBlack
+DisplayManager	GET_DISP_OUTPUT_FPS	179	getDispOutputFps	client	-	-	getDispOutputFps; game bar FPS overlay while VRR is on, every 2 s, stock HB xhplayer GameMenuActivity FpsCell
+DisplayManager	SET_KST_PREPARE	185	setKstPrepare	client	-	-	setKstPrepareForZoom; EXCEPTION row of banned.tsv (9.3, zoom case, hb-t5); (true, 2) / (false, 2) only, stock ZoomStateView.dispatchKeyEvent (newsettings classes3 22bdb0 +0x2b) / release (22cc04 +0x78) via MiddleWareApi.notifyKeystone
+DisplayManager	SET_OPTICAL_ZOOM_LIMIT_STEP	189	SetOpticalZoomLimitStep	client	-	-	-; hb-t6: EXCEPTION row of banned.tsv; GetCurrentZoomLimitStep() +-1 inside [-limitTotal, 0] at optical index 0 inside a 185(true, 2) + 93 session, stock ZoomUtils.setOpticalZoomLimitStep from ZoomStateView.setZoom (newsettings)
+DisplayManager	GET_CURRENT_ZOOM_LIMIT_STEP	190	GetCurrentZoomLimitStep	client	-	-	-; hb-t6: read, stock ZoomUtils.getCurrentZoomLimitStep (ZoomStateView.initZoom, setOpticalZoomLimitStep)
+DisplayManager	GET_RAINBOW_REDUCTION_STATUS	203	getRainbowReductionStatus	client	-	-	getRainbowReductionStatus; rainbow reduction row, G0148 only (stock dapengfhm picture_anti_rbe, PictureRepository)
+DisplayManager	SET_RAINBOW_REDUCTION_STATUS	205	setRainbowReductionStatus	client	-	-	setRainbowReductionStatus; rainbow reduction row, G0148 only, only on the user's flip
+DisplayManager	START_AUTO_COLOR	108	startAutoColor	client	-	-	startAutoColor; 2026-11-19 wall colour adaptation
+DisplayManager	SET_AUTO_COLOR_DEFAULT	114	setAutoColorDefault	client	-	-	useAutoColorOriginal; EXCEPTION row of banned.tsv (2026-11-19)
+DisplayManager	SET_AUTO_COLOR_CALIBRATION	115	setAutoColorCalibration	client	-	-	useAutoColorMatched; EXCEPTION row of banned.tsv (2026-11-19)
+DisplayManager	SET_AE_ON_OFF	150	setAEOnOff	client	-	-	setAutoExposure(false); 2026-11-19 wall colour adaptation
+GmAudioManager	SET_AUDIO_OUTPUT	2	setAudioOutput	client	-	-	setAudioOutput
+GmAudioManager	GET_AUDIO_OUTPUT	3	getAudioOutput	client	-	-	getAudioOutputRaw
+GmAudioManager	SET_SOUNDEFFECT	6	setSoundeffect	client	-	-	setSoundEffect
+GmAudioManager	GET_SOUNDEFFECT	7	getSoundeffect	client	-	-	getSoundEffectRaw
+GmAudioManager	SET_AUTO_SOUNDEFFECT	8	setAutoSoundeffect	client	-	-	setAutoSoundEffect
+GmAudioManager	SET_PEQ_ENABLE	15	SetPEQEnable	client	-	-	setPeqEnabled
+GmAudioManager	SET_PEQ	16	SetPEQ	client	-	-	setPeqBand
+GmFactoryManager	SET_POWER_ON_MODE	36	setPowerOnMode	client	-	-	setPowerOnMode; EXCEPTION row of banned.tsv (2026-11-19, Power On Auto Boot row, written only on the user's flip)
+GmFactoryManager	GET_POWER_ON_MODE	37	getPowerOnMode	client	-	-	getPowerOnMode; EXCEPTION row of banned.tsv (read of that row with the menu)
+GmFactoryManager	SAVE_POWER_ON_AK_FLAG	45	savePowerOnAKFlag	client	-	-	setPowerOnAk; EXCEPTION row of banned.tsv (boot auto keystone switch)
+GmFactoryManager	GET_POWER_ON_AK_FLAG	46	getPowerOnAKFlag	client	-	-	getPowerOnAk; EXCEPTION row of banned.tsv (boot auto keystone switch)
+GmTvManager	SWITCH_INPUT_SOURCE	3	switchInputSource	client	-	-	switchInputSource (hb-t9 HDMI black screen: Gmpf 25 switchInputSourceWithCallingPid is unimplemented on the HB vendor, never sent); 0 Android / 1 HDMI1 / 2 HDMI2 only (GmpfClient); stock xhplayer TV.switchInputSource TV.smali:1568 (inputToInt: HDMI1TVINPUTSERVICE 1, HDMI2TVINPUTSERVICE 2) and TV.switchToMM TV.smali:1603 (0); IGmTvManager$Stub$Proxy.switchInputSource writeInt, transact 3, readBoolean
+GmTvManager	GET_CURRENT_INPUT_SOURCE	4	getCurrentInputSource	client	-	-	getCurrentInputSource
+GmTvManager	SET_CONTRAST	5	setContrast	client	-	-	setPq(CONTRAST)
+GmTvManager	GET_CONTRAST	6	getContrast	client	-	-	getPq(CONTRAST)
+GmTvManager	SET_BRIGHTNESS	7	setBrightness	client	-	-	setPq(BRIGHTNESS)
+GmTvManager	GET_BRIGHTNESS	8	getBrightness	client	-	-	getPq(BRIGHTNESS)
+GmTvManager	SET_SATURATION	9	setSaturation	client	-	-	setPq(SATURATION)
+GmTvManager	GET_SATURATION	10	getSaturation	client	-	-	getPq(SATURATION)
+GmTvManager	SET_SHARPNESS	11	setSharpness	client	-	-	setPq(SHARPNESS)
+GmTvManager	GET_SHARPNESS	12	getSharpness	client	-	-	getPq(SHARPNESS)
+GmTvManager	SET_COLOR_TEMP_RED_GAIN	17	setColorTempRedGain	client	-	-	setWb(RED_GAIN)
+GmTvManager	GET_COLOR_TEMP_RED_GAIN	18	getColorTempRedGain	client	-	-	getWb(RED_GAIN)
+GmTvManager	SET_COLOR_TEMP_GREEN_GAIN	19	setColorTempGreenGain	client	-	-	setWb(GREEN_GAIN)
+GmTvManager	GET_COLOR_TEMP_GREEN_GAIN	20	getColorTempGreenGain	client	-	-	getWb(GREEN_GAIN)
+GmTvManager	SET_COLOR_TEMP_BLUE_GAIN	21	setColorTempBlueGain	client	-	-	setWb(BLUE_GAIN)
+GmTvManager	GET_COLOR_TEMP_BLUE_GAIN	22	getColorTempBlueGain	client	-	-	getWb(BLUE_GAIN)
+GmTvManager	SET_COLOR_TEMP_RED_OFFSET	23	setColorTempRedOffset	client	-	-	setWb(RED_OFFSET)
+GmTvManager	GET_COLOR_TEMP_RED_OFFSET	24	getColorTempRedOffset	client	-	-	getWb(RED_OFFSET)
+GmTvManager	SET_COLOR_TEMP_GREEN_OFFSET	25	setColorTempGreenOffset	client	-	-	setWb(GREEN_OFFSET)
+GmTvManager	GET_COLOR_TEMP_GREEN_OFFSET	26	getColorTempGreenOffset	client	-	-	getWb(GREEN_OFFSET)
+GmTvManager	SET_COLOR_TEMP_BLUE_OFFSET	27	setColorTempBlueOffset	client	-	-	setWb(BLUE_OFFSET)
+GmTvManager	GET_COLOR_TEMP_BLUE_OFFSET	28	getColorTempBlueOffset	client	-	-	getWb(BLUE_OFFSET)
+GmTvManager	SET_3DNR	29	set3DNR	client	-	-	setNoiseReduction
+GmTvManager	GET_3DNR	30	get3DNR	client	-	-	getNoiseReduction
+GmTvManager	SET_MEMC_LEVEL	31	setMemcLevel	client	-	-	setMemcLevel
+GmTvManager	GET_MEMC_LEVEL	32	getMemcLevel	client	-	-	getMemcLevel
+GmTvManager	SET_PICTURE_MODE	33	setPictureMode	client	-	-	setAiScene,setPictureMode
+GmTvManager	GET_PICTURE_MODE	34	getPictureMode	client	-	-	getPictureModeRaw
+GmTvManager	CREATE_NEW_CUSTOM_IMAGE_MODE	195	CreateNewCustomImageMode	client	-	-	createCustomPictureMode; (-1), the stock "Custom" entry of the mode list on G0130 (PictureViewModel picture_customize)
+GmTvManager	DELETE_CUSTOM_IMAGE_MODE	196	DeleteCustomImageMode	client	-	-	deleteCustomPictureMode; stock delete_image_mode_user_setting, the user mode in use
+GmTvManager	SWITCH_CUSTOM_IMAGE_MODE_MAPPING	197	SwitchCustomImageModeMapping	client	-	-	setCustomPictureBase; stock image_mode_custom_base_dapengse, read back by 198
+GmTvManager	GET_CUSTOM_IMAGE_MODE_MAPPING	198	GetCustomImageModeMapping	client	-	-	customPictureBase; read of the based-on row while a user mode is in use
+GmTvManager	SET_ASPECT_RATIO	35	setAspectRatio	client	-	-	setAspectRatio
+GmTvManager	GET_ASPECT_RATIO	36	getAspectRatio	client	-	-	getAspectRatioRaw
+GmTvManager	GET_HDMI_INFO	38	getHdmiInfo	client	-	-	getHdmiInfo
+GmTvManager	GET_DISPLAY_AREA	151	getDisplayArea	client	-	-	getDisplayArea (HbAreaReset): read, stock xhplayer InputActivity.checkAndResetDisplayArea (HB G0130 / G0148)
+GmTvManager	RESTORE_WIN_BY_ASP_RATIO	171	restoreWinByAspRatio	client	-	-	restoreWinByAspRatio (HbAreaReset): stock xhplayer InputActivity.checkAndResetDisplayArea with getAspectRatio(), at the HDMI player start
+GmTvManager	GET_SIGNAL_STATUS	106	getSignalStatus	client	-	-	getSignalStatus (source/HdmiRelink, game/GmpfGameHal): read, stock xhplayer InputActivity (== 3 = SignalStable)
+GmTvManager	GET_EDID_VERSION	39	getEdidVersion	client	-	-	getEdidVersion
+GmTvManager	SET_EDID_VERSION	40	setEdidVersion	client	-	-	setEdidVersion
+GmTvManager	SET_UCD_LEVEL	45	setUcdLevel	client	-	-	setLocalContrast
+GmTvManager	GET_UCD_LEVEL	49	getUcdLevel	client	-	-	getLocalContrast
+GmTvManager	SET_CEC_WAKE_UP	52	setCecWakeUp	client	-	-	cec vendor wake (lumen-cec CecSettings: the HDMI-CEC page's wake and master rows, the one-time sync, the power-off hold); stock newsettings SignalRepository.setDeviceAutoStart / setCEC(false); the vendor CEC HAL drops a received <Standby> while it is off (xgimi_hdmi_cec.mt5873.so gmTvEvent @0x14590)
+GmTvManager	GET_CEC_WAKE_UP_STATE	53	getCecWakeUpState	client	-	-	cec vendor wake read; stock newsettings SignalRepository.isDeviceAutoStart
+GmTvManager	GET_WAKE_UP_SOURCE	58	getWakeUpSource	client	-	-	getWakeUpSource
+GmTvManager	SET_HDMI_RANGE	63	setHdmiRange	client	-	-	setHdmiRange
+GmTvManager	GET_HDMI_RANGE	64	getHdmiRange	client	-	-	getHdmiRange
+GmTvManager	SET_EARC_ENABLE	65	setEARCEnable	client	-	-	setEarc
+GmTvManager	GET_EARC_ENABLE_STATE	66	getEARCEnableState	client	-	-	getEarc
+GmTvManager	GET_HDR_TYPE	78	getHdrType	client	-	-	getHdrType
+GmTvManager	SET_GM_TV_CALLBACK	1	setGmTvCallback	client	-	-	setTvListener
+GmAudioManager	SET_AUDIO_CALLBACK	1	setAudioCallback	client	-	-	setAudioListener
+GmTvManager	GET_EARC_STATUS	79	getEARCStatus	client	-	-	getEarcStatus (cec/EarcLink): read, stock XRMService SignalChangeReceiver.register (== 3 = eARC linked)
+GmTvManager	GET_HSY_PICTURE_MODE_ENABLE	112	getHsyPictureModeEnable	client	-	-	getColorOptimization
+GmTvManager	SET_TV_DYNAMIC_CONTRAST_ENABLE	113	setTvDynamicContrastEnable	client	-	-	setDynamicContrast
+GmTvManager	GET_TV_DYNAMIC_CONTRAST_ENABLE	114	getTvDynamicContrastEnable	client	-	-	getDynamicContrast
+GmTvManager	SET_TV_GAMMA_LEVEL	115	setTvGammaLevel	client	-	-	setGamma
+GmTvManager	GET_TV_GAMMA_LEVEL	116	getTvGammaLevel	client	-	-	getGamma
+GmTvManager	SET_HSY_COLOR_MODEL	117	setHsyColorModel	client	-	-	setHsyColorModel
+GmTvManager	GET_HSY_COLOR_MODEL	118	getHsyColorModel	client	-	-	getHsyColorModel
+GmTvManager	SET_HSY_PICTURE_MODE_ENABLE	119	setHsyPictureModeEnable	client	-	-	setColorOptimization
+GmTvManager	SET_ALLM_ENABLE	129	setAllmEnable	client	-	-	setAllmAutoSwitch
+GmTvManager	GET_ALLM_ENABLE_STATE	130	getAllmEnableState	client	-	-	getAllmAutoSwitch
+GmTvManager	GET_ALLM_STATUS	131	getAllmStatus	client	-	-	getAllmStatus
+GmTvManager	SET_VRR_MODE_ENABLE	145	setVRRModeEnable	client	-	-	setVrr; game bar VRR, (0 | 1, HDMI 1 | 2) only, on needs top speed (support_vrr_only_at_top_speed) and 16:9, stock HB xhplayer GameMenuActivity GameModeApi.setVrr
+GmTvManager	GET_VRR_ENABLE_STATE	146	getVRREnableState	client	-	-	getVrr; (HDMI 1 | 2), -1 read as off, stock HB xhplayer GameMenuActivity GameModeApi.getVrrState
+GmTvManager	SET_GAME_PICTURE_MODE	147	setGamePictureMode	client	-	-	setGamePicture; game bar game picture, (0..4, HDMI 1 | 2), stock HB xhplayer GameMenuActivity GameModeApi.setPictureMode
+GmTvManager	GET_GAME_PICTURE_MODE	148	getGamePictureMode	client	-	-	getGamePicture; (HDMI 1 | 2), -1 read as 0, stock HB xhplayer GameMenuActivity GameModeApi.getPictureMode
+GmTvManager	SET_DARK_BOOST_ONOFF	149	setDarkBoostOnoff	client	-	-	setDarkBoost; game bar dark enhance, (bool, game picture 0..4, HDMI 1 | 2), stock HB xhplayer GameMenuActivity OtherViewModel.setDarkEnhance
+GmTvManager	GET_DARK_BOOST_STATE	150	getDarkBoostState	client	-	-	getDarkBoost; (game picture 0..4, HDMI 1 | 2), stock HB xhplayer GameMenuActivity OtherViewModel.getDarkEnhance
+GmTvManager	RESET_PICTURE_TO_DEFAULT	164	ResetPictureToDefault	client	-	-	resetPicture
+GmTvManager	SET_ONE_OF_MULTI_POINT_WB	165	setOneOfMultiPointWB	client	-	-	setMultiPointWb
+GmTvManager	GET_ONE_OF_MULTI_POINT_WB	166	getOneOfMultiPointWB	client	-	-	getMultiPointWb
+GmTvManager	TOGGLE_HDR_DY_TONE_MAPPING	174	ToggleHDRDyToneMapping	client	-	-	setHdrDynamicToneMapping
+GmTvManager	GET_HDR_DY_TONE_MAPPING_STATUS	175	GetHDRDyToneMappingStatus	client	-	-	getHdrDynamicToneMapping
+GmTvManager	SET_HGIG_MODE	191	setHGiGMode	client	-	-	setHgig; game bar HDR settings with 174, only while 78 reads HDR10, stock HB xhplayer GameMenuActivity OtherViewModel.setHdrMode
+GmTvManager	GET_HGIG_MODE	192	getHGiGMode	client	-	-	getHgig; stock HB xhplayer GameMenuActivity OtherViewModel.getCurrentHdrMode
+GmTvManager	GET_AMD_FREE_SYNC_STATE	173	getAmdFreeSyncState	client	-	-	getFreeSync; read only, signal panel FreeSync row
+GmTvManager	GET_DOLBY_VISION_PIC_MODE	75	getDolbyVisionPicMode	client	-	-	getDolbyVisionPicMode; read only, signal panel (lumen-signal), shown only while getHdrType says Dolby Vision
+GmTvManager	GET_EXT_DEC_INFO	163	getExtDecInfo	client	-	-	getExtDecInfo; read only, keys "format&isimax", "format&isfmm" (signal panel IMAX Enhanced and Filmmaker Mode rows) and "function&auto_switcher" (getAutoSwitch) only, Gmpf2Base refuses any other
+GmTvManager	TOGGLE_AUTO_MODE	162	toggleAutoMode	0,0..1	-	-	setAutoSwitch: the automatic change of the picture mode (node image_set_mode_auto_switch of the trees dapengse, dapenghm, dapengfhm and mengqinpro), stock newsettings PictureRepository.setBasicSettingAutoSwitch: toggleAutoMode(0, on), then 163 with "function&auto_switcher"
+GmTvManager	GET_HDMI_HW_CONFIG	153	getHdmiHwConfig	client	-	-	getHdmiHwConfig; read only by shape (no set counterpart); signal panel port row (CEC, ARC, physical address)
+GmTvManager	GET_ELDER_COLOR_TONE	179	getElderColorTone	client	-	-	getElderColorTone; senior colour row, stock MoreManager.getElderColorTone
+GmTvManager	SET_ELDER_COLOR_TONE	180	setElderColorTone	client	-	-	setElderColorTone; senior colour row, stock MoreManager.setElderColorTone, only on the user's choice
+GmTvManager	GET_ELDER_COLOR_LEVEL	181	getElderColorLevel	client	-	-	getElderColorLevel; senior colour row, stock MoreManager.getElderColorLevel
+GmTvManager	SET_ELDER_COLOR_LEVEL	182	setElderColorLevel	client	-	-	setElderColorLevel; senior colour row, 0..2 only while the switch is on (stock ElderlyColorDialog)
+MotionDetectionManager	GET_MOTION_DETECTION	2	getMotionDetection	client	-	-	getMotionDetection; fit to my screen size, read only, FIT_SCREEN gate, at most 20 per minute 80 ms apart (GmpfClient), 5 per fit; stock newsettings MotionDetectionManagerWrapper.getMotionDetection:41 (IMotionDetectionManager proxy readTypedObject MsensorDataStruct)
+MotionDetectionManager	SET_ANG_TRIGGER_AF	4	setAngTriggerAF	client	-	-	setMoveAf
+MotionDetectionManager	GET_ANG_TRIGGER_AF	5	getAngTriggerAF	client	-	-	getMoveAf
+MotionDetectionManager	SET_ACC_TRIGGER_AK	6	setAccTriggerAK	client	-	-	setMoveAk
+MotionDetectionManager	GET_ACC_TRIGGER_AK	7	getAccTriggerAK	client	-	-	getMoveAk
+MotionDetectionManager	SET_AUTO_REVERSE	8	setAutoReverse	client	-	-	setAutoReverse
+MotionDetectionManager	GET_AUTO_REVERSE	9	getAutoReverse	client	-	-	getAutoReverse
+MotionDetectionManager	TEMPORARY_SWITCH_TRIGGER	15	temporarySwitchTrigger	client	-	-	setRealtimeAkTemporarily,resetRealtimeAkTemporary; (2, b) as before; hb-t7: (2, false) when the fit-to-screen hint window shows and (0, false) when it goes, as stock HB SystemUI AuxiliaryCurtainAlignDialog.show / dismiss
+PowerManager	GO_TO_BOOT_COMPLETED	2	goToBootCompleted	client	-	-	goToBootCompleted; HbBoot rows C (0) and E (1)
+PowerManager	GO_TO_SLEEP	6	goToSleep	0,0	-	the stock sleep's vendor step (services.jar PowerManagerService.xgimiPrepareSleep -> XgimiSmsController.gotoSleep(0, 0), G0148 6.17.12, G0130 6.16.24): standby stage 1, the vendor shutdown step, then release_wake_lock(gmpf_wake_lock), which wakeUp takes on every STR resume; without it only the first sleep after a cold boot reaches STR (GitHub issue 5)	goToSleep: stock services.jar PowerManagerService.goToSleep(100) -> xgimiPrepareSleep (G0148 6.17.12 :5015-5034, G0130, also G0082 and RS 20) -> XgimiSmsController.gotoSleep(0, 0) only, once per STR sleep (power/VendorSleep); releases gmpf_wake_lock (GitHub issue 5)
+ProjectorFocusManager	SET_FOCUS_CALLBACK	1	setFocusCallback	client	-	-	connectFocusManager
+ProjectorFocusManager	MANUAL_FOCUS	2	manualFocus	client	-	-	manualFocus
+ProjectorFocusManager	POWER_ON_AF_ENABLE	4	powerOnAFEnable	client	-	-	setPowerOnAf
+ProjectorFocusManager	IS_POWER_ON_AF_ENABLED	5	isPowerOnAFEnabled	client	-	-	getPowerOnAf
+ProjectorFocusManager	SEND_FOCUS_STATUS	8	sendFocusStatus	client	-	-	sendPowerOnUiReady,sendRemoteAutofocus,sendAfUiOpen,sendAfCardClosed,sendAfStop; 17 last in the handshake (stock HB SystemUI FocusUIV2.start), 44 remote AF key; 4 / 5+3 / 3 the AF card (stock HB SystemUI AutoMaticFA, hb-t6 test 2026-10-30)
+ProjectorFocusManager	AUTO_KST	27	autoKst	client	-	-	autoKst
+ProjectorFocusManager	SET_PROJ_SCREEN_ADP	33	setProjScreenAdp	client	-	-	setObstacleAvoid
+ProjectorFocusManager	GET_PROJ_SCREEN_ADP	34	getProjScreenAdp	client	-	-	getObstacleAvoid
+ProjectorFocusManager	SET_PROJ_CURTAIN_ADP	35	setProjCurtainAdp	client	-	-	setCurtainFit
+ProjectorFocusManager	GET_PROJ_CURTAIN_ADP	36	getProjCurtainAdp	client	-	-	getCurtainFit
+ProjectorFocusManager	GET_TOF_DISTANCE	46	getTofDistance	client	-	-	getTofDistance; fit to my screen size, read only, FIT_SCREEN gate, at least 1 s apart and at most 6 per minute (GmpfClient), 3 per fit (FitRun); stock newsettings CalibrationTofDialog.java:424, CalibrationCurtainDialog.java:1197, HallCalibrationDistanceDialog.java:239 via ProjectorFocusManagerWrapper:238
+ProjectorFocusManager	NEW_AUTO_KST	53	newAutoKst	client	-	-	newAutoKst; EXCEPTION row of banned.tsv (2026-10-29, 9.1); mode 9 / 10 / 11 only, as the stock G0130 callers (SystemUI CurtainAdaptManager 11, newsettings KeyStoneManager 9, KeyStoneWind 10); hb-t7: also 12, approved 2026-10-30, the "Continue" (OK) of the fit-to-screen hint window, stock HB SystemUI_release_838 AuxiliaryCurtainAlignDialog (onKeyUp keyCode 23 -> dismiss(), GmDisplayManager.newAutoKst(12)), shown by FocusUIV2.onProjectorFocusEventCall on focusEvent 105 "AK_Curtain_Fit_Guide"
+ProjectorFocusManager	SET_POWER_ON_AF_USE_DISTANCE	85	setPowerOnAFUseDistance	client	-	-	setSmartAutofocus
+ProjectorFocusManager	GET_POWER_ON_AF_USE_DISTANCE	86	getPowerOnAFUseDistance	client	-	-	getSmartAutofocus
+SystemManager	ENABLE_POWER_ON_MUSIC	5	enablePowerOnMusic	client	-	-	setPowerOnMusic
+SystemManager	IS_POWER_ON_MUSIC_ENABLED	6	isPowerOnMusicEnabled	client	-	-	getPowerOnMusic
+SystemManager	SET_BOOT_ANIM_STATE	32	setBootAnimState	client	-	-	setBootAnimFinished; HbBoot rows A (1) and D (2)
+SystemManager	GET_BOOT_ANIM_STATE	33	getBootAnimState	client	-	-	getBootAnimState
+SystemManager	SET_SYSTEM_UI_STATE	36	setSystemUIState	client	-	-	setSystemUiReady; HbBoot row B (1)
+SystemManager	GET_SYSTEM_UI_STATE	37	getSystemUIState	client	-	-	getSystemUiState
+SystemManager	SET_ECO_STATE	99	setEcoState	client	-	-	setEcoState [Play 6 IGmpf 328]: the row Power saving of the G0147 (eco_mode_switch in its tree), stock newsettings MoreRepository.setEcoMode, nothing else sent
+SystemManager	GET_ECO_STATE	100	getEcoState	client	-	-	getEcoState [Play 6 IGmpf 327]: read only, the same row
+SystemManager	SET_SCREEN_ROTATION	134	setScreenRotation	client	-	-	rotateScreen
+SystemManager	SET_PUSH_PULL_SCREEN_ON_OFF	140	setPushPullScreenOnOff	client	-	-	disablePushPullScreenForCeiling
+SystemManager	GET_SCREEN_ROTATION_INFO	142	getScreenRotationInfo	client	-	-	getScreenRotation
+SystemManager	SET_PUSH_PULL_SCREEN_STATE	147	setPushPullScreenState	client	-	-	setAdjustScreenOpen
+SystemManager	GET_MACHINE_USAGE_TIME	206	getMachineUsageTime	1	-	-	getDeviceUsedTime; read only, the projector hours of Settings > About (lumen-about AboutHost; stock newsettings SysInfoRepository.getDeviceUsedTime: GmSystemManager.getMachineUsageTime(1), minutes, shown as hours "%.1fh")
+DisplayManager	GET_LIGHT_USAGE_INFO	176	getLightUsageInfo	client	-	-	getLightUsedTime; read only, the light source hours of Settings > About (lumen-about AboutHost; stock newsettings SysInfoRepository.getLightUsedTime: GmDisplayManager.getLightUsageInfo JSON, light_id 0 usage_time in seconds, shown as hours "%.1fh")
+TemperatureManager	GET_SYSTEM_TEMPERATURE	6	getSystemTemperature	client	-	-	getSystemTemperature

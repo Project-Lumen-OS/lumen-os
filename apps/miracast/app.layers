@@ -5,6 +5,8 @@ app       LumenMiracast
 module    lumen-common-strings
 module    lumen-icons
 module    lumen-ui
+# a provider that only answers calls (apps/core/lumen-system)
+file      apps/core/lumen-system/src/org/lumen/system/CallProvider.java src/org/lumen/system/CallProvider.java
 top       apps/miracast
 # never part of an app tree: build output, tests, APKs, notes, the build version (read by the image scripts)
 skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store BUILD_VERSION app.layers

@@ -3,7 +3,6 @@ package org.lumen.imageplan.ext4reader
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import org.lumen.imageplan.packread.PackReadCompare.Capability
 
 /** Exact cause of a refusal. Tests compare it, so a case cannot pass because of an unrelated check. */
 internal enum class Ext4Reason {
@@ -48,7 +47,7 @@ internal enum class Ext4Type(val bits: Int, val code: Int) { REGULAR(0x8000, 1),
 /** One used inode. Blocks of a file without a run in [runs] are zeros. */
 internal class Ext4Inode(
     val number: Long, val type: Ext4Type, val mode: Int, val uid: Int, val gid: Int, val links: Int, val size: Long,
-    val label: String?, val capability: Capability, val runs: List<Ext4Run>, val target: String?,
+    val label: String?, /** The stored bytes in hex. */ val capability: String?, val runs: List<Ext4Run>, val target: String?,
     /** Start value of the checksums of its extent and directory blocks. */
     val seed: Int, val hashed: Boolean,
     /** Access, change, modification and creation as they lie in it, with their parts of a second. Nobody judges them here, a caller may compare two of them. */
@@ -57,7 +56,6 @@ internal class Ext4Inode(
 
 internal data class Ext4Name(val path: String, val inode: Ext4Inode)
 
-/** As in PrepackTreeAudit. */
 internal val labelShape = Regex("[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_.,:-]+")
 
 /** Little-endian fields of one structure. */

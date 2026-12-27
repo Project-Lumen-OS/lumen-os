@@ -128,7 +128,7 @@ public final class EveryMenuTest {
         }
     }
 
-    /** A word to the voice assistant opens its page, and the two that start a motor have one. */
+    /** A word to the voice assistant opens its page. For an input, the focus and the keystone it asks first whether the projector has them (AssistantTest). */
     @Test
     public void everyPlaceThatTheVoiceNamesIsThere() {
         assumeTrue(model.menu.has(FeatureId.VOICE_KEY));
@@ -138,7 +138,6 @@ public final class EveryMenuTest {
             screen.show(place);
             assertWithMessage(place).that(screen.panel().isBar() || screen.panel().depth() > 1).isTrue();
         }
-        assertThat(model.menu.features()).containsAtLeast(FeatureId.of(Commands.SEC_INPUT), FeatureId.FOCUS_AF_NOW, FeatureId.KEYSTONE_AK_NOW);
     }
 
     /** The gear at the top of the card leads to all settings, which begin with General. */

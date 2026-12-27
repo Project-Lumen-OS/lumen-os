@@ -1,18 +1,21 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.publish
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse.BodyHandlers
-import java.nio.file.Files
 import java.nio.file.Path
-import java.time.Duration
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
-import org.lumen.models.Json
+import org.lumen.imageplan.line
+import org.lumen.imageplan.readJson
+import org.lumen.imageplan.textOrNull
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseTags
+import org.lumen.release.Web
 import org.lumen.release.need
 
 /** What of a repository stays: of each line so many stables and so many betas. */
@@ -89,20 +92,20 @@ class Named {
      * The live [files] by their addresses. A list of the app names a release as `...{version}...` beside the channel file that has the version, so that one is asked. Without it nobody
      * knows which release is meant, and this stops.
      */
-    fun read(files: Map<String, Json>) {
-        val versions = files.mapNotNull { (address, said) -> ((said as? Json.Table)?.takeIf { it["version_code"] != null }?.get("version") as? Json.Text)?.let { address to it.of } }.toMap()
+    fun read(files: Map<String, JsonElement>) {
+        val versions = files.mapNotNull { (address, said) -> (said as? JsonObject)?.takeIf { it.has("version_code") }?.get("version").textOrNull()?.let { address to it } }.toMap()
         for ((address, said) in files) "live ${address.substringAfter("/releases/download/")}".let { place -> read(said.line(), place); templates(said, versions, place) }
     }
 
-    private fun templates(said: Json, versions: Map<String, String>, place: String) {
-        if (said is Json.Row) said.of.forEach { templates(it, versions, place) }
-        if (said !is Json.Table) return
-        val (release, channel) = listOf("release", "manifest").map { (said[it] as? Json.Text)?.of.orEmpty() }
+    private fun templates(said: JsonElement, versions: Map<String, String>, place: String) {
+        if (said is JsonArray) said.forEach { templates(it, versions, place) }
+        if (said !is JsonObject) return
+        val (release, channel) = listOf("release", "manifest").map { said[it].textOrNull().orEmpty() }
         if ("{version}" in release && channel.isNotEmpty()) {
             val version = versions[channel.substringBefore('?')] ?: throw Refused("$place names $channel, which is no live channel file")
             read(release.replace("{version}", version), "$place ($version)")
         }
-        said.of.values.forEach { templates(it, versions, place) }
+        said.asMap().values.forEach { templates(it, versions, place) }
     }
 
     /** The texts below [tops], without those that one of [but] fits: a copy of the list of all releases names every one of them and must keep none. */
@@ -139,9 +142,9 @@ class Archive(text: String) {
 /** The step of a person after a release: it shows what would go, and with an [Archive] deletes it. */
 class Prune(private val hubs: Map<Shelf, GitHub>, private val retention: Retention, private val say: (String) -> Unit) {
     /** Every JSON file of the releases that are no version, by its address: what the app and the updaters read. */
-    private fun live(all: Map<Shelf, List<HubRelease>>): Map<String, Json> = all.flatMap { (shelf, releases) ->
+    private fun live(all: Map<Shelf, List<HubRelease>>): Map<String, JsonElement> = all.flatMap { (shelf, releases) ->
         releases.filter { !it.draft && Retention.Version.of(it.tag) == null }.flatMap { release -> release.files.filter { it.name.endsWith(".json") }.map { file ->
-            file.address to Json.parse(hubs.getValue(shelf).file(release.tag, file.name) ?: throw Refused("${release.tag}/${file.name} cannot be read, and the plan needs every live file"))
+            file.address to readJson(hubs.getValue(shelf).file(release.tag, file.name) ?: throw Refused("${release.tag}/${file.name} cannot be read, and the plan needs every live file"))
         } }
     }.toMap()
 
@@ -180,8 +183,8 @@ class Prune(private val hubs: Map<Shelf, GitHub>, private val retention: Retenti
         need(dead.isEmpty()) { "${dead.size} addresses in the live files do not answer" }
     }
 
-    private val client by lazy { HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(30)).build() }
-    private fun answer(address: String): Int = runCatching { client.send(HttpRequest.newBuilder(URI(address)).timeout(Duration.ofMinutes(1)).HEAD().build(), BodyHandlers.discarding()).statusCode() }.getOrDefault(0)
+    private val web by lazy(::Web)
+    private fun answer(address: String): Int = runCatching { web.send(HttpRequest.newBuilder(URI(address)).HEAD(), BodyHandlers.discarding()).statusCode() }.getOrDefault(0)
 
     private companion object { val ADDRESS = Regex("https://github[.]com/[^\\s\"'<>]+") }
 }

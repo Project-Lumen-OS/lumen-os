@@ -50,11 +50,11 @@ final class RowList {
     private void put(List<View> rows) {
         Context c = list.getContext();
         list.removeAllViews();
-        int prev = -1;
+        MenuRowFrame.Kind prev = null;
         for (View v : rows) {
             MenuRowFrame f = of(c, v);
             if (f.getParent() instanceof ViewGroup) ((ViewGroup) f.getParent()).removeView(f);
-            f.setDivider(prev == MenuRowFrame.RADIO && f.kind == MenuRowFrame.NAV || f.isLine());
+            f.setDivider(prev == MenuRowFrame.Kind.RADIO && f.kind == MenuRowFrame.Kind.NAV || f.isLine());
             f.setTranslationX(0f);
             f.setAlpha(1f);
             list.addView(f, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,

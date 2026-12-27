@@ -38,11 +38,11 @@ class ModelProblemsTest {
     @Test fun `how its hardware is spoken to`() {
         named(edit(LIVE, "hal_family = 'far'" to "hal_family = 'else'"), problem = "$LIVE: [device] hal_family is one of the families in vendors/v/vendor.conf, not else")
         assertThat(problems("vendors/v/vendor.conf" to null)).containsExactly("$VENDOR: [device] vendor is v, and there is no vendors/v/vendor.conf with its families")
-        named(edit(LIVE, "[device]" to "[device]\nhal_calls = 'LumenHome:vendors/v/calls.tsv'"), problem = "$LIVE: [device] hal_calls needs hal_banned, the calls that nobody may send")
-        named(said("hal_calls = 'vendors/v/calls.tsv'"), problem = "$ONE: [device] hal_calls has vendors/v/calls.tsv, and it takes APP:LIST")
-        named(said("hal_unbanned = 'LumenHome:vendors/v/none.tsv'"), problem = "$ONE: [device] hal_unbanned names vendors/v/none.tsv, which is not there")
-        for (key in listOf("hal_codes", "hal_codes_also", "hal_codes_iface")) named(said("$key = 'vendors/v/none.tsv'"), problem = "$ONE: [device] $key names vendors/v/none.tsv, which is not there")
-        assertThat(problems(said("hal_banned = 'vendors/v/none.tsv'"))).containsExactly("$ONE: [device] hal_banned names vendors/v/none.tsv, which is not there")
+        named(said("hal_firmwares = 'near-v1.0.3'"), problem = "$ONE: [device] hal_firmwares has near-v1.0.3, and $TABLES and $BESIDE knows near-v1.0.1 near-v1.0.2 all")
+        named(edit(LIVE, "[device]" to "[device]\nhal_tables = '$TABLES'\nhal_firmwares = 'all'"), problem = "$LIVE: [device] hal_firmwares has all, and $TABLES knows near-v1.0.1 near-v1.0.2")
+        named(edit(LIVE, "[device]" to "[device]\nhal_tables = '$TABLES'"), problem = "$LIVE: neither this file nor a family of it has [device] hal_firmwares")
+        named(edit(LIVE, "[device]" to "[device]\nhal_tables = 'vendors/v/hal-tables/none'\nhal_firmwares = 'all'"), problem = "vendors/v/hal-tables/none: no firmwares.tsv")
+        assertThat(problems("$TABLES/firmwares.tsv" to sound.getValue("$TABLES/firmwares.tsv").replace("\tb\t", "\tc\t"))).containsExactly("$TABLES/firmwares.tsv:3: codes.tsv has no column c")
     }
 
     @Test fun `installation and updates`() {

@@ -42,7 +42,7 @@ object RetiredNames {
     fun inPath(path: String): Boolean = path.replace('/', '.').replace('\\', '.').let { pathForm.containsMatchIn(it) || textForm.containsMatchIn(it) }
 
     /** What is wrong with the tracked files of [root], empty if nothing is. */
-    fun inTree(root: File): List<String> = Tree.git(root, "ls-files", "-z").split('\u0000').filter { it.isNotEmpty() }.distinct().sorted().flatMap { path ->
+    fun inTree(root: File): List<String> = Tree.tracked(root).sorted().flatMap { path ->
         if ('\uFFFD' in path) return@flatMap listOf("$path: a tracked file whose name is no valid UTF-8, so it cannot be opened: rename it")
         (if (inPath(path)) listOf(" (path)") else emptyList()).plus(try { inFile(File(root, path)) } catch (_: NoSuchFileException) { emptyList() /* deleted here, and no commit has it then */ } catch (e: IOException) {
             return@flatMap listOf("$path: its content cannot be searched, so it is not proven clean: ${e.message ?: e}")

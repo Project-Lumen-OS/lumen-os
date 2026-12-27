@@ -159,11 +159,6 @@ public final class WallColorFlow {
         cancelAll();
     }
 
-    /** True while any screen of the flow is up. */
-    public boolean showing() {
-        return intro || pattern || result || saveAsk;
-    }
-
     /** Stock cancelMutex: the pattern at once, the bar; an open save question keeps the matched colour. */
     private void cancelAll() {
         if (pattern) {

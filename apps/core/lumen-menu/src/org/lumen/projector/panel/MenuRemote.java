@@ -19,15 +19,15 @@ import org.lumen.menu.FeatureKind;
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.FeatureStore.Origin;
 import org.lumen.menu.FormerIds;
+import org.lumen.menu.Known;
 import org.lumen.menu.LampOff;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuRequest;
-import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 import org.lumen.projector.R;
-import org.lumen.projector.ui.LampOffHost;
+import org.lumen.source.Opened;
 import org.lumen.source.SourceKey;
 import org.lumen.stats.Device;
 import org.lumen.ui.TvFocus;
@@ -35,6 +35,7 @@ import org.lumen.ui.TvFocus;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -58,6 +59,8 @@ public final class MenuRemote implements Projector {
     /** Values this old are read again before a rule is asked. */
     static final long FRESH_MS = 1_000;
     static final String HOME = "home", HDMI = "hdmi", WHY = "netapi";
+    /** The reason of a refusal: the projector asks for the password of the child lock, and the input opens after the right one. */
+    static final String CHILD_LOCK = "child_lock";
 
     private final Context app;
     private final FeatureStore store;
@@ -136,27 +139,29 @@ public final class MenuRemote implements Projector {
         }
     }
 
+    @Override public Map<String, String> read() { return reading().values; }
+
     /** The values as the projector answers now. When it does not, there are none: the caller cannot see how old one is. */
-    @Override public Map<String, String> read() {
-        Map<String, String> got = this.<Map<String, String>>answer(done -> store.fresh(0, WAIT_MS, read -> {
-            Map<String, String> m = new LinkedHashMap<>();
-            MenuState st = read ? store.now() : null;
-            if (st != null) {
-                for (Feature f : offered()) {
-                    String v = st.get(FeatureId.of(FormerIds.now(f.id)));   // a picture slider too (picture.pq.contrast)
-                    if (FormerIds.ALL.containsKey(f.id)) v = FormerIds.turned(v);
-                    if (v != null) m.put(f.id, v);
-                }
+    @Override public Reading reading() {
+        Reading got = this.<Reading>answer(done -> store.fresh(0, WAIT_MS, read -> {
+            Reading r = new Reading(new LinkedHashMap<>(), new LinkedHashSet<>());
+            for (Feature f : offered()) {
+                FeatureId of = FeatureId.of(FormerIds.now(f.id));            // a picture slider too (picture.pq.contrast)
+                String v = read ? store.now().get(of) : null;
+                if (v != null) r.values.put(f.id, FormerIds.ALL.containsKey(f.id) ? FormerIds.turned(v) : v);
+                else if (f.readable() && (!read || store.known(of, Origin.API) != Known.ABSENT)) r.unread.add(f.id);
             }
-            done.accept(m);
+            done.accept(r);
         }));
-        return got == null ? new LinkedHashMap<>() : got;
+        return got == null ? new Reading(new LinkedHashMap<>(), new LinkedHashSet<>()) : got;
     }
 
     @Override public Outcome set(String id, String value) {
         FeatureId f = FeatureId.of(FormerIds.now(id));               // a picture slider writes as the menu's own slider
-        String v = FormerIds.ALL.containsKey(id) ? FormerIds.turned(value) : value;
-        return f == null || value == null ? Outcome.FAILED : write(f, cb -> store.set(f, v, Origin.API, cb));
+        boolean former = FormerIds.ALL.containsKey(id);
+        if (f == null || value == null) return Outcome.FAILED;
+        Outcome o = write(f, cb -> store.set(f, former ? FormerIds.turned(value) : value, Origin.API, cb));
+        return former && o.now != null ? Outcome.done(FormerIds.turned(o.now)) : o;
     }
 
     @Override public Outcome run(String id) {
@@ -196,7 +201,7 @@ public final class MenuRemote implements Projector {
 
     private static Outcome outcome(Answer a) {
         switch (a.kind) {
-            case DONE: return Outcome.DONE;
+            case DONE: return Outcome.done(a.now);
             case REFUSED: return Outcome.refused(a.reason != null ? a.reason : "refused");
             case NOT_READY: return Outcome.NOT_READY;
             case ASK: return Outcome.refused("confirm_on_projector");
@@ -290,6 +295,7 @@ public final class MenuRemote implements Projector {
         return v == null ? null : v == 0 ? HOME : HDMI + v;
     }
 
+    /** Done says that the input opens. While the projector asks for the password of the child lock it is refused, for nobody may be there to type it. */
     @Override public Outcome input(String input) {
         if (HOME.equals(input)) {
             main.post(() -> SourceKey.goHome(app));
@@ -301,8 +307,14 @@ public final class MenuRemote implements Projector {
         } catch (RuntimeException e) {
             return Outcome.FAILED;
         }
-        Boolean ok = onMain(() -> SourceKey.openPort(app, port, WHY));
-        return ok == null ? Outcome.TIMEOUT : ok ? Outcome.DONE : Outcome.FAILED;
+        Opened end = this.<Opened>answer(done -> SourceKey.openPort(app, port, WHY, done));
+        if (end == null) return Outcome.TIMEOUT;
+        switch (end) {
+            case DONE: return Outcome.DONE;
+            case ASKED: return Outcome.refused(CHILD_LOCK);
+            case UNKNOWN: return Outcome.NOT_READY;
+            default: return Outcome.FAILED;
+        }
     }
 
     @Override public void notice(String what, String arg) {

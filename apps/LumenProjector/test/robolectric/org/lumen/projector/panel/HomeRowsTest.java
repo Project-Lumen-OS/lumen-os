@@ -10,12 +10,14 @@ import android.provider.Settings;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.R;
@@ -73,7 +75,7 @@ public final class HomeRowsTest {
         assertThat(rows.available(FeatureId.SETTINGS_RECENTS)).isTrue();
         install("com.google.android.tvlauncher");
         assertThat(rows.available(FeatureId.SETTINGS_LAUNCHER)).isTrue();
-        assertThat(home()).isEqualTo("lumen");
+        assertThat(home()).isNull();                                                         // nobody has chosen, and Android names none
         Settings.Secure.putString(app.getContentResolver(), "z9x_launcher", "classic");      // what Lumen Setup wrote down
         assertThat(home()).isEqualTo("classic");
     }
@@ -83,9 +85,33 @@ public final class HomeRowsTest {
         assertThat(rows.confirm(FeatureId.SETTINGS_LAUNCHER, "classic", null).message).isEqualTo("launcher_confirm_classic");
         assertThat(rows.confirm(FeatureId.SETTINGS_LAUNCHER, "lumen", null).message).isEqualTo("launcher_confirm_lumen");
         assertThat(rows.confirm(FeatureId.SETTINGS_RECENTS, null, null)).isNull();
-        assertThat(set(FeatureId.SETTINGS_LAUNCHER, "classic")).isEqualTo(ResultKind.DONE);
         assertThat(set(FeatureId.SETTINGS_LAUNCHER, "another")).isEqualTo(ResultKind.FAILED);
         assertThat(set(FeatureId.SETTINGS_RECENTS, "lumen")).isEqualTo(ResultKind.FAILED);
+    }
+
+    /** The answer is that of Android, not of the request: it takes the role, or it does not. */
+    @Test
+    public void aSwitchIsDoneWhenAndroidHasTheNewOne() {
+        List<Consumer<Boolean>> asked = new ArrayList<>();
+        rows = new HomeRows(app, new HomeRows.Owner() {
+            @Override public boolean choice() { return true; }
+
+            @Override public Boolean classic() { return false; }
+
+            @Override public Confirm question(boolean classic) { return null; }
+
+            @Override public void choose(boolean classic, Consumer<Boolean> done) { asked.add(done); }
+
+            @Override public void openRecents() { }
+        });
+        List<Result> got = new ArrayList<>();
+        rows.set(FeatureId.SETTINGS_LAUNCHER, "classic", got::add);
+        rows.set(FeatureId.SETTINGS_LAUNCHER, "classic", got::add);
+        assertThat(got).isEmpty();
+        asked.get(0).accept(true);
+        asked.get(1).accept(false);
+        assertThat(got.get(0).kind).isEqualTo(ResultKind.DONE);
+        assertThat(got.get(1).kind).isEqualTo(ResultKind.REFUSED);
     }
 
     @Test

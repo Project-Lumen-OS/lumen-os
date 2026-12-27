@@ -1,0 +1,2 @@
+- XGIMI Z9X, RS 20 line and T10: before the first call to the projector's own software Lumen looks whether the image is for this firmware. If the numbers of the calls belong to another one, as after an update of XGIMI
+  under an image for the older firmware, nothing is sent and the card about the unknown firmware says why. A firmware that nobody has read goes on as before, and a problem report names it. Checked by tests, not yet on a projector.

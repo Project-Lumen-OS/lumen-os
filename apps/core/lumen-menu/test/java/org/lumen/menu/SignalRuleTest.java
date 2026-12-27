@@ -38,14 +38,14 @@ final class SignalRuleTest {
 
     @Test void theKindOfContentFromTheVendorsNumber() {
         // ---- the vendor's getHdrType read, in the stock PictureUtils order
-        assertWithMessage("hdr type 0 = SDR").that(ContentKind.ofHdrType(0)).isEqualTo(ContentKind.SDR);
-        assertWithMessage("hdr type 1 = HDR10").that(ContentKind.ofHdrType(1)).isEqualTo(ContentKind.HDR10);
-        assertWithMessage("hdr type 2 = Dolby Vision").that(ContentKind.ofHdrType(2)).isEqualTo(ContentKind.DOLBY);
-        assertWithMessage("HLG counts as HDR").that(ContentKind.ofHdrType(4)).isEqualTo(ContentKind.HDR);
-        assertWithMessage("HDR10+ counts as HDR").that(ContentKind.ofHdrType(5)).isEqualTo(ContentKind.HDR);
-        assertWithMessage("hdr type 6 = HDR Vivid").that(ContentKind.ofHdrType(6)).isEqualTo(ContentKind.HDR_VIVID);
-        assertWithMessage("no read = unknown").that(ContentKind.ofHdrType(null)).isNull();
-        assertWithMessage("a failed read = unknown").that(ContentKind.ofHdrType(-1)).isNull();
+        assertWithMessage("hdr type 0 = SDR").that(ContentKind.of(HdrFormat.ofHdrType(0), false)).isEqualTo(ContentKind.SDR);
+        assertWithMessage("hdr type 1 = HDR10").that(ContentKind.of(HdrFormat.ofHdrType(1), false)).isEqualTo(ContentKind.HDR10);
+        assertWithMessage("hdr type 2 = Dolby Vision").that(ContentKind.of(HdrFormat.ofHdrType(2), false)).isEqualTo(ContentKind.DOLBY);
+        assertWithMessage("HLG counts as HDR").that(ContentKind.of(HdrFormat.ofHdrType(4), false)).isEqualTo(ContentKind.HDR);
+        assertWithMessage("HDR10+ counts as HDR").that(ContentKind.of(HdrFormat.ofHdrType(5), false)).isEqualTo(ContentKind.HDR);
+        assertWithMessage("hdr type 6 = HDR Vivid").that(ContentKind.of(HdrFormat.ofHdrType(6), false)).isEqualTo(ContentKind.HDR_VIVID);
+        assertWithMessage("no read = unknown").that(ContentKind.of(HdrFormat.ofHdrType(null), false)).isNull();
+        assertWithMessage("a failed read = unknown").that(ContentKind.of(HdrFormat.ofHdrType(-1), false)).isNull();
         for (ContentKind s : ContentKind.values()) assertWithMessage("token " + s.token).that(ContentKind.of(s.token)).isEqualTo(s);
     }
 
@@ -104,13 +104,13 @@ final class SignalRuleTest {
             // are HDR; the vendor library's rule table settings_picmode_srcruler allows mode 2 only for hdr 1)
             if (p.options(FeatureId.PICTURE_MODE).contains("imax")) {
                 String m0 = p.options(FeatureId.PICTURE_MODE).get(1);
-                assertWithMessage(dev + " getHdrType 1 (HDR10): IMAX Enhanced open").that(greyed(p, ContentKind.ofHdrType(1), m0).contains("imax")).isFalse();
+                assertWithMessage(dev + " getHdrType 1 (HDR10): IMAX Enhanced open").that(greyed(p, ContentKind.of(HdrFormat.ofHdrType(1), false), m0).contains("imax")).isFalse();
                 assertWithMessage(dev + " IMAX Enhanced content: IMAX Enhanced open").that(greyed(p, ContentKind.IMAX, m0).contains("imax")).isFalse();
                 for (int t : new int[]{0, 2, 4, 5, 6}) {
-                    assertWithMessage(dev + " getHdrType " + t + ": IMAX Enhanced greyed").that(greyed(p, ContentKind.ofHdrType(t), m0).contains("imax")).isTrue();
+                    assertWithMessage(dev + " getHdrType " + t + ": IMAX Enhanced greyed").that(greyed(p, ContentKind.of(HdrFormat.ofHdrType(t), false), m0).contains("imax")).isTrue();
                 }
                 for (int t : new int[]{0, 1, 4, 5, 6}) {
-                    Set<String> g = greyed(p, ContentKind.ofHdrType(t), m0);
+                    Set<String> g = greyed(p, ContentKind.of(HdrFormat.ofHdrType(t), false), m0);
                     assertWithMessage(dev + " getHdrType " + t + ": Dolby Vision modes greyed").that(g.contains("dv_bright") && g.contains("dv_dark")).isTrue();
                 }
             }

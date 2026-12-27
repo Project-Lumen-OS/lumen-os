@@ -147,36 +147,43 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
 - What: facts the code must match to work with the hardware (feature tables, EDID, model files) kept as test data. The Lumen licence does not cover them
 - Files:
   - `apps/core/lumen-menu/`
-  - `devices/g0092/research/`
-  - `devices/g0100/research/`
-  - `devices/g0104/research/`
-  - `devices/g0109/research/`
-  - `devices/g0110/research/`
-  - `devices/g0111/research/`
-  - `devices/g0114/research/`
-  - `devices/g0115/research/`
-  - `devices/g0124/research/`
-  - `devices/g0125/research/`
-  - `devices/g0130/research/`
-  - `devices/g0147/research/`
-  - `devices/g0155/research/`
-  - `devices/g0168/research/`
-  - `devices/g0170/research/`
-  - `devices/g0171/research/`
-  - `devices/h0061/research/`
-  - `devices/h0062/research/`
-  - `devices/h0063/research/`
+  - `devices/g0063/`
+  - `devices/g0067/`
+  - `devices/g0070/`
+  - `devices/g0077/`
+  - `devices/g0078/`
+  - `devices/g0079/`
+  - `devices/g0086/`
+  - `devices/g0087/`
+  - `devices/g0088/`
+  - `devices/g0089/`
+  - `devices/g0104/stock/`
+  - `devices/g0109/stock/`
+  - `devices/g0110/stock/`
+  - `devices/g0114/stock/`
+  - `devices/g0115/stock/`
+  - `devices/g0124/stock/`
+  - `devices/g0125/stock/`
+  - `devices/g0153/stock/`
+  - `devices/g0155/stock/`
+  - `devices/g0168/stock/`
+  - `devices/g0170/stock/`
+  - `devices/g0171/stock/`
+  - `vendors/xgimi/firmware/`
   - `vendors/xgimi/hal/`
+  - `vendors/xgimi/hal-tables/`
   - `vendors/xgimi/lines/`
   - `vendors/xgimi/modules/`
 
 ## Inside own files
 
-- Something of Lucide icons (ISC, LICENSES/ISC-Lucide.txt) is written out in these own files and stays under its licence: `apps/core/lumen-menu/src/org/lumen/projector/panel/PinRow.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/MenuLabels.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRowFrame.java`.
+- Something of Lucide icons (ISC, LICENSES/ISC-Lucide.txt) is written out in these own files and stays under its licence: `apps/core/lumen-menu/src/org/lumen/projector/panel/PinRow.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRowFrame.java`.
 
 ## Not in this repository, shipped with the system image
 
 - Android Open Source Project and LineageOS 21: Apache-2.0 and the licences listed in the image's /system/etc/NOTICE.xml.gz.
 - LumenAirPlay of Lumen Store, in no image, is compiled from the archives airplay-* of inputs.lock, each with its own licence: UxPlay (GPL-3.0), libplist (LGPL-2.1), Apple ALAC (Apache-2.0), BoringSSL (Apache-2.0), together with the C++ library of the Android NDK (Apache-2.0 WITH LLVM-exception). Their parts with a licence of their own are in apps/airplay/NOTICE.
 - Lumen Play (the prebuilt player of earlier images, its NOTICE.txt beside the APK): GPL-3.0 as a whole, with libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX Media3 (Apache-2.0).
+- Gson (https://github.com/google/gson, Copyright 2008 Google LLC): Apache-2.0 (LICENSES/Apache-2.0.txt), unchanged from Maven Central, inside the apps that read or write JSON for others (`library gson` in a recipe, `libraries=gson` in a module.conf).
+- QR Code generator library (https://www.nayuki.io/page/qr-code-generator-library, Copyright Project Nayuki): MIT (LICENSES/MIT-qrcodegen.txt), unchanged from Maven Central, inside the apps that draw a QR code (`libraries=qrcodegen` of lumen-qr).
 - Not shipped at all: Google apps (MindTheGapps), XGIMI and MediaTek files (NOTICE).

@@ -146,7 +146,7 @@ class HdmiDvTest {
         for (Map.Entry<String, byte[]> f : u.bound.entrySet()) {
             assertThat(EdidAudio.parse(f.getValue()).channels).isEqualTo(8);
             boolean dolbyFile = EdidDolby.hasDv(u.stock.get(f.getKey()));
-            assertThat(EdidDolby.hasDv(f.getValue())).isEqualTo(dolbyFile && HdmiAudioCap.port(f.getKey()) != 2);
+            assertThat(EdidDolby.hasDv(f.getValue())).isEqualTo(dolbyFile && EdidCap.port(f.getKey()) != 2);
         }
         assertThat(cap.last()).isEqualTo("pcm 8 files 10");
         // the PCM layer goes: Dolby Vision stays off on input 2 (a rebind, not an unbind)
@@ -179,7 +179,7 @@ class HdmiDvTest {
 
     @Test void theKillSwitchGivesTheStockBlockBackOnTheWorker() {
         List<Runnable> worker = new ArrayList<>();
-        HdmiAudioCap c = new HdmiAudioCap(u, worker::add);
+        HdmiAudioCap c = new HdmiAudioCap(u, (job, afterMs) -> worker.add(job));
         CoreCalls k = core(c);
         u.shown = 3;
         k.call(DV, "hdmi_dv.set", new LinkedHashMap<>(Map.of(CoreProtocol.KEY_OFF, new int[] {3})));
@@ -277,7 +277,7 @@ class HdmiDvTest {
         u.bindInside = new CountDownLatch(1);
         u.bindRelease = new CountDownLatch(1);
         List<Runnable> worker = Collections.synchronizedList(new ArrayList<>());
-        HdmiAudioCap c = new HdmiAudioCap(u, worker::add);
+        HdmiAudioCap c = new HdmiAudioCap(u, (job, afterMs) -> worker.add(job));
         CoreCalls k = core(c);
         Map<String, Object> two = new LinkedHashMap<>(Map.of(CoreProtocol.KEY_OFF, new int[] {2}));
         List<Map<String, Object>> answers = Collections.synchronizedList(new ArrayList<>());

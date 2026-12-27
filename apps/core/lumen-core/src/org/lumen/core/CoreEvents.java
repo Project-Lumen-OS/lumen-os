@@ -2,11 +2,10 @@
 package org.lumen.core;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.lumen.moduleapi.CoreProtocol;
 
@@ -22,16 +21,7 @@ public final class CoreEvents implements CoreCalls.Capability {
     /** Events kept for slow modules. */
     static final int KEEP = 64;
 
-    private static final class Event {
-        final long seq;
-        final String name, value;
-
-        Event(long seq, String name, String value) {
-            this.seq = seq;
-            this.name = name;
-            this.value = value;
-        }
-    }
+    private record Event(long seq, String name, String value) { }
 
     private final Deque<Event> kept = new ArrayDeque<>();
     private long seq;
@@ -49,33 +39,17 @@ public final class CoreEvents implements CoreCalls.Capability {
     @Override public String[] verbs() { return new String[] {"poll"}; }
 
     @Override public Map<String, String> limits() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("keep", String.valueOf(KEEP));
-        m.put("names", String.join(",", CoreProtocol.EV_SCREEN, CoreProtocol.EV_SOURCE, CoreProtocol.EV_FEATURE,
-                CoreProtocol.EV_PICTURE_MODE, CoreProtocol.EV_SIGNAL, CoreProtocol.EV_LIGHT_BACK, CoreProtocol.EV_STEREO,
-                CoreProtocol.EV_HUD));
-        return m;
+        return Map.of("keep", String.valueOf(KEEP), "names", String.join(",", CoreProtocol.EV_SCREEN, CoreProtocol.EV_SOURCE, CoreProtocol.EV_FEATURE,
+                CoreProtocol.EV_PICTURE_MODE, CoreProtocol.EV_SIGNAL, CoreProtocol.EV_LIGHT_BACK, CoreProtocol.EV_STEREO, CoreProtocol.EV_HUD));
     }
 
     @Override public synchronized Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
         if (!"poll".equals(verb)) return null;
-        long since = 0;
-        Object s = args == null ? null : args.get(CoreProtocol.KEY_SINCE);
-        if (s instanceof Long) since = (Long) s;
-        else if (s instanceof Integer) since = (Integer) s;
-        List<String> names = new ArrayList<>(), values = new ArrayList<>(), seqs = new ArrayList<>();
-        for (Event e : kept) {
-            if (e.seq <= since) continue;
-            names.add(e.name);
-            values.add(e.value);
-            seqs.add(String.valueOf(e.seq));
-        }
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_SEQ, seq);
-        r.put(CoreProtocol.KEY_NAMES, names.toArray(new String[0]));
-        r.put(CoreProtocol.KEY_VALUES, values.toArray(new String[0]));
-        r.put(CoreProtocol.KEY_SEQS, String.join(",", seqs));
-        r.put("lost", since < seq - kept.size());             // the newest are kept, without a gap
-        return r;
+        long since = args != null && args.get(CoreProtocol.KEY_SINCE) instanceof Number n ? n.longValue() : 0;
+        List<Event> news = kept.stream().filter(e -> e.seq() > since).toList();
+        return Map.of(CoreProtocol.KEY_SEQ, seq, CoreProtocol.KEY_NAMES, news.stream().map(Event::name).toArray(String[]::new),
+                CoreProtocol.KEY_VALUES, news.stream().map(Event::value).toArray(String[]::new),
+                CoreProtocol.KEY_SEQS, news.stream().map(e -> String.valueOf(e.seq())).collect(Collectors.joining(",")),
+                "lost", since < seq - kept.size());                // the newest are kept, without a gap
     }
 }

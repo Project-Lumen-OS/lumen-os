@@ -9,10 +9,11 @@ import android.util.Log;
 
 import org.json.JSONException;
 import org.lumen.download.HttpError;
+import org.lumen.download.HttpRequest;
 import org.lumen.download.ParallelDownload;
+import org.lumen.system.WholeFile;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 
@@ -39,7 +40,6 @@ final class DownloadJob {
             st.setState(UpdateState.IDLE);
             return false;
         }
-        String ver = host.version();
         File meta = Ota.metadata(c, p);
         File src = Ota.payload(c, st, p);
         InstallKind kind = Ota.T.install;
@@ -49,34 +49,7 @@ final class DownloadJob {
         st.setState(UpdateState.DOWNLOADING);
         Ota.setBusy(c, true, "downloading");
         try {
-            if (st.fromUsb()) {
-                if (kind.needsMetadata(p)) copyUsbMetadata(st, p, meta);
-                if (!verified(src, p)) {
-                    st.setError("err_hash", "");
-                    return false;
-                }
-            } else {
-                Preflight.Block b = Preflight.downloadSpace(c, p, ParallelDownload.have(src, p.size));
-                if (b != null) {
-                    st.setError(b.res, b.arg);
-                    return false;
-                }
-                if (kind.needsMetadata(p) && !meta.isFile()) {
-                    byte[] m = fetchWithRetry(p.metadataUrl);
-                    if (m == null) return false;
-                    if (!p.metadataSha256.isEmpty() && !Trust.hex(Trust.sha256().digest(m)).equals(p.metadataSha256)) {
-                        if (Newest.deltaFailed(st, "metadata sha256", UpdateState.DOWNLOADING)) return false;
-                        throw new IOException("metadata sha256 mismatch");
-                    }
-                    try (FileOutputStream o = new FileOutputStream(meta)) {
-                        o.write(m);
-                    }
-                }
-                String tag = new PackageDownload(downloader(), watch(st, p, ver))
-                        .fetch(p.url, src, p.size, p.sha256, kind.skipsCompleteFile);
-                if (tag == null) return false;
-                st.setDownload(p.size, p.size, tag, 0);
-            }
+            if (!(st.fromUsb() ? fromUsb(st, p, src, meta) : fromServer(st, p, src, meta))) return false;
             // the way's own check: metadata = payload prefix, or the package signature
             if (!InstallWay.current().verifyDownload(st, src, p, meta)) {
                 Newest.deltaFailed(st, "payload check", UpdateState.DOWNLOADING);   // a full package keeps its error
@@ -89,7 +62,8 @@ final class DownloadJob {
             st.setError("err_hash", "");
             return false;
         } catch (IOException e) {
-            if (gone(e) && Newest.deltaFailed(st, e.getMessage(), UpdateState.DOWNLOADING)) return false;
+            // a delta that was taken down gives way to the full package
+            if (e instanceof HttpError h && h.gone() && Newest.deltaFailed(st, e.getMessage(), UpdateState.DOWNLOADING)) return false;
             Log.w(Ota.TAG, "download failed", e);
             if (!host.stopRequested()) st.setError(st.fromUsb() ? "usb_none" : "err_network", "");
             return false;
@@ -99,9 +73,34 @@ final class DownloadJob {
         }
     }
 
-    /** The file is not on the server (404, 410): a delta that was taken down gives way to the full package. */
-    static boolean gone(IOException e) {
-        return e instanceof HttpError && (((HttpError) e).code == 404 || ((HttpError) e).code == 410);
+    /** The package is used where it lies, its metadata is copied. False: refused, the error is set. */
+    private boolean fromUsb(Store st, UpdateManifest.Pkg p, File src, File meta) throws IOException {
+        if (Ota.T.install.needsMetadata(p)) copyUsbMetadata(st, p, meta);
+        if (verified(src, p)) return true;
+        st.setError("err_hash", "");
+        return false;
+    }
+
+    /** The metadata, then the package in parts. False: no room, stopped, or a delta that gave way to the full package. */
+    private boolean fromServer(Store st, UpdateManifest.Pkg p, File src, File meta) throws IOException {
+        Preflight.Block b = Preflight.downloadSpace(c, p, ParallelDownload.have(src, p.size));
+        if (b != null) {
+            st.setError(b.res, b.arg);
+            return false;
+        }
+        if (Ota.T.install.needsMetadata(p) && !meta.isFile()) {
+            byte[] m = fetchWithRetry(p.metadataUrl);
+            if (m == null) return false;
+            if (!p.metadataSha256.isEmpty() && !Trust.hex(Trust.sha256().digest(m)).equals(p.metadataSha256)) {
+                if (Newest.deltaFailed(st, "metadata sha256", UpdateState.DOWNLOADING)) return false;
+                throw new IOException("metadata sha256 mismatch");
+            }
+            WholeFile.write(meta, m);          // a cut one would fail the check of the package behind it, and that would throw the package away
+        }
+        String tag = new PackageDownload(downloader(), watch(st, p, host.version())).fetch(p.url, src, p.size, p.sha256, Ota.T.install.skipsCompleteFile);
+        if (tag == null) return false;
+        st.setDownload(p.size, p.size, tag, 0);
+        return true;
     }
 
     /** The whole zip against the manifest's sha256: the same check for a download and a file on the USB stick. */
@@ -189,21 +188,18 @@ final class DownloadJob {
         String name = p.metadataUrl.substring(p.metadataUrl.lastIndexOf('/') + 1);
         File m = new File(st.usbPath(), name);
         if (!m.isFile() || m.length() > (8 << 20)) throw new IOException("no " + m);
-        byte[] data = Files.readAllBytes(m.toPath());
-        try (FileOutputStream o = new FileOutputStream(meta)) {
-            o.write(data);
-        }
+        WholeFile.write(meta, Files.readAllBytes(m.toPath()));
     }
 
     private byte[] fetchWithRetry(String url) throws IOException {
         for (int i = 0; ; i++) {
             if (host.stopRequested()) return null;
             try {
-                return ParallelDownload.whileWanted(DownloadJob::thread, () -> !host.stopRequested(), open -> Http.fetch(url, 8 << 20, open));
-            } catch (ParallelDownload.Stopped e) {
+                return HttpRequest.whileWanted(DownloadJob::thread, () -> !host.stopRequested(), open -> Http.fetch(url, 8 << 20, open));
+            } catch (HttpRequest.Stopped e) {
                 return null;
             } catch (HttpError e) {
-                if (e.code == 404 || e.code == 410) throw e;
+                if (e.gone()) throw e;
             } catch (IOException e) {
                 if (i > 20) throw e;
             }

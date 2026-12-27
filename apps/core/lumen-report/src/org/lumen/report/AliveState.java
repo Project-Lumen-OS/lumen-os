@@ -32,30 +32,20 @@ final class AliveState {
         if (down) return null;
         String clean = null;
         switch (event) {
-            case SHUTDOWN:
-            case REBOOT:
+            case SHUTDOWN, REBOOT -> {
                 down = true;
                 clean = event;
-                break;
-            case SCREEN_OFF:
+            }
+            case SCREEN_OFF -> {
                 standby = false;                    // a real screen off ends a lamp-only standby on every model
                 dreaming = false;
                 clean = event;
-                break;
-            case STANDBY_ON:
-                standby = true;
-                break;
-            case STANDBY_OFF:
-                standby = false;
-                break;
-            case DREAM_ON:
-                dreaming = true;
-                break;
-            case DREAM_OFF:
-                dreaming = false;
-                break;
-            default:
-                break;
+            }
+            case STANDBY_ON -> standby = true;
+            case STANDBY_OFF -> standby = false;
+            case DREAM_ON -> dreaming = true;
+            case DREAM_OFF -> dreaming = false;
+            default -> { }
         }
         if (clean == null) {
             clean = !interactive ? SCREEN_OFF : standby ? STANDBY_ON : Alive.STANDBY_ACTIVITY.equals(front) ? STANDBY_SCREEN : null;

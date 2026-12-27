@@ -15,6 +15,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
@@ -52,7 +53,7 @@ public final class ConsoleRowsTest {
     public void theMarkIsKeptForEachInput() {
         assertThat(read().on(FeatureId.GAME_AUTO_CONSOLE)).isTrue();
         assertThat(read().on(FeatureId.GAME_HFR_CONSOLES)).isFalse();
-        assertThat(read().on(FeatureId.GAME_INPUT_CONSOLE)).isNull();
+        assertThat(read().known(FeatureId.GAME_INPUT_CONSOLE)).isEqualTo(Known.ABSENT);
         set(FeatureId.GAME_INPUT_CONSOLE, "on");
         assertThat(done).containsExactly(ResultKind.FAILED);
 

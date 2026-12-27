@@ -5,9 +5,6 @@ import org.lumen.imageplan.profile.Capability
 import org.lumen.imageplan.systemlayer.LayerDebloat
 import org.lumen.models.Model
 
-/** The adapter of a vendor interface, and the folder of the vendor's own code table if a family of the model has one. */
-private fun adapter(model: Model): String? = model[Model.DEVICE, "hal_family"]?.let { "vendors/${model.vendor}/hal/$it" }
-
 /**
  * The programs of the image that are there for one thing: the reader of a [Capability], what an adapter of a vendor interface brings for the image, and the loader of the kernel
  * modules. And the kernel module itself: `kernel` in [device] says which kernel the stock has, by its name in the table `image/kprofiles.tsv` of the vendor, or `none` if Lumen
@@ -19,8 +16,8 @@ internal class SystemParts(private val read: (String) -> String?, private val li
 
     private val programs: List<Program> = Capability.entries.filter { it.alone }.map { capability ->
         Program(capability.key, beside(capability.reader)) { model -> if (capability.has(model)) "[${Model.CAPABILITIES}] ${capability.key} is ${capability.of(model)}" else null }
-    } + images.mapNotNull { adapter(it.model) }.distinct().mapNotNull { folder -> list("$folder/image").takeIf { it.isNotEmpty() }?.let { names ->
-        Program("${folder.substringAfterLast('/')}-programs", names.map { "$folder/image/$it" }) { model -> if (adapter(model) == folder) "its hal_family is ${folder.substringAfterLast('/')}" else null }
+    } + images.map { it.model.adapter }.distinct().mapNotNull { folder -> list("$folder/image").takeIf { it.isNotEmpty() }?.let { names ->
+        Program("${folder.substringAfterLast('/')}-programs", names.map { "$folder/image/$it" }) { model -> if (model.adapter == folder) "its hal_family is ${folder.substringAfterLast('/')}" else null }
     } } + Program("kernel-modules", beside(LOADER)) { model -> if (kernel(model) != NONE) "its kernel is ${kernel(model)}" else null }
 
     /** The module of each kernel, by its file name. */
@@ -55,18 +52,16 @@ internal class SystemParts(private val read: (String) -> String?, private val li
     }
 }
 
-/** The adapter of the vendor interface in the apps, and the classes with the codes of one firmware table. A code of another table is another call. */
-internal class VendorParts(private val list: (String) -> List<String>, images: List<ModelImage>) : Side {
-    private val adapters = images.mapNotNull { adapter(it.model) }.toSet()
-    private val tables = images.flatMap { tables(it.model) }.toSet()
+/** The adapter of the vendor interface in the apps. That its calls have the numbers of the firmwares of the model is asked by the rules of the apps. */
+internal class VendorParts(images: List<ModelImage>) : Side {
+    private val adapters = images.map { it.model.adapter }.toSet()
 
-    private fun tables(model: Model) = model.families.map { it.path }.filter { list("$it/hal/app").isNotEmpty() }
     private fun item(folder: String) = Item(Kind.HAL, folder.substringAfterLast('/'), folder)
 
-    override fun needs(image: ModelImage): Map<Item, String> = listOfNotNull(adapter(image.model)?.let { item(it) to "it is the hal_family of the model" }).toMap() + tables(image.model).associate { item(it) to "its model.toml extends this table" }
+    override fun needs(image: ModelImage): Map<Item, String> = mapOf(item(image.model.adapter) to "it is the hal_family of the model")
 
     override fun has(image: ModelImage): Map<Item, Found> = image.packages.flatMap { tree -> tree.files.values.mapNotNull { file ->
-        (adapters + tables).firstOrNull { file.origin.startsWith("$it/") }?.let { Triple(it, tree.key, file.size) }
+        adapters.firstOrNull { file.origin.startsWith("$it/") }?.let { Triple(it, tree.key, file.size) }
     } }.groupBy { it.first }.entries.associate { (folder, files) -> item(folder) to Found(files.map { it.second }.distinct().joinToString(" and "), files.sumOf { it.third }) }
 }
 

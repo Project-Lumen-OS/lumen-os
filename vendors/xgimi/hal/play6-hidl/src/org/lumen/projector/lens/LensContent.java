@@ -184,53 +184,50 @@ final class LensContent {
      * empty when nothing is left. p6-lens.
      */
     List<Item> items(int lens) {
-        List<Item> out = new ArrayList<>();
-        JSONObject best = null;
-        int bestId = Integer.MAX_VALUE;
-        if (table != null) {
-            for (int i = 0; i < table.length(); i++) {
-                JSONObject cat = table.optJSONObject(i);
-                if (cat == null || !cat.optBoolean("memory", true) || !holds(cat, lens)) continue;
-                int id = cat.optInt("id", Integer.MAX_VALUE);
-                if (best == null || id < bestId) {
-                    best = cat;
-                    bestId = id;
-                }
-            }
-        }
-        JSONArray list = best == null ? null : best.optJSONArray("screensaverList");
-        if (list != null) {
-            for (int i = 0; i < list.length(); i++) {
-                JSONObject it = list.optJSONObject(i);
-                if (it == null) continue;
-                String video = rawName(it.optString("videoUrl", ""));
-                String audio = rawName(it.optString("audioUrl", ""));
-                if (video == null || !exists(video)) {
-                    Log.w(TAG, "lens " + lens + ": item " + it.optString("videoUrl") + " skipped (no such raw resource)");
-                    continue;
-                }
-                out.add(new Item(video, audio != null && exists(audio) ? audio : null));
-            }
-        }
+        JSONObject category = category(lens);
+        List<Item> out = category == null ? new ArrayList<>() : items(lens, category.optJSONArray("screensaverList"));
         if (out.isEmpty()) {
             String fallback = fallback(lens);
             if (exists(fallback)) out.add(new Item(fallback, null));
             Log.i(TAG, "lens " + lens + ": no category in the stock table, stock fallback " + fallback);
         } else {
-            Log.i(TAG, "lens " + lens + ": category " + bestId + ", " + out.size() + " items " + out);
+            Log.i(TAG, "lens " + lens + ": category " + category.optInt("id") + ", " + out.size() + " items " + out);
         }
         return Collections.unmodifiableList(out);
     }
 
+    /** The category of the stock table for {@code lens}, that with the lowest id where several have it; null for none. */
+    private JSONObject category(int lens) {
+        JSONObject best = null;
+        for (int i = 0; table != null && i < table.length(); i++) {
+            JSONObject cat = table.optJSONObject(i);
+            if (cat == null || !cat.optBoolean("memory", true) || !holds(cat, lens)) continue;
+            if (best == null || cat.optInt("id", Integer.MAX_VALUE) < best.optInt("id", Integer.MAX_VALUE)) best = cat;
+        }
+        return best;
+    }
+
+    private List<Item> items(int lens, JSONArray list) {
+        List<Item> out = new ArrayList<>();
+        for (int i = 0; list != null && i < list.length(); i++) {
+            JSONObject it = list.optJSONObject(i);
+            if (it == null) continue;
+            String video = rawName(it.optString("videoUrl", "")), audio = rawName(it.optString("audioUrl", ""));
+            if (exists(video)) out.add(new Item(video, exists(audio) ? audio : null));
+            else Log.w(TAG, "lens " + lens + ": item " + it.optString("videoUrl") + " skipped (no such raw resource)");
+        }
+        return out;
+    }
+
     /** Stock PlayMaterialActivity.loadCategoryList without data: one picture per lens id. */
     private static String fallback(int lens) {
-        switch (lens) {
-            case 2: return "blue_bridge_autumn_moon";
-            case 3: return "stream_light_1";
-            case 4: return "sunset_red";
-            case 5: return "mirror_5";
-            default: return "emei_moon";
-        }
+        return switch (lens) {
+            case 2 -> "blue_bridge_autumn_moon";
+            case 3 -> "stream_light_1";
+            case 4 -> "sunset_red";
+            case 5 -> "mirror_5";
+            default -> "emei_moon";
+        };
     }
 
     private static boolean holds(JSONObject cat, int lens) {

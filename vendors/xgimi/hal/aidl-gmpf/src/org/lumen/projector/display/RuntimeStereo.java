@@ -15,7 +15,8 @@ import org.lumen.moduleapi.CoreProtocol;
  * ({@link #MODES}; frame packing is unproven here). The vendor's own conditions are checked BEFORE its call, because a
  * refused call still leaves the light level raised: a video must play (DM 10), the signal must be SDR (TV getHdrType)
  * and an HDMI input at most 1080 lines (a 4K60 or HDR input never engages, the picture blinks). The vendor raises the
- * light level (DM 7) to 3 when 3D starts and keeps it: the level before 3D is kept and given back (DM 6) when 3D ends.
+ * light level (DM 7) to 3 when 3D starts and keeps it, over a power cut too: the level from before 3D is on disk before
+ * the first call, and given back (DM 6) when 3D ends or an app starts and finds none.
  * The run of it, with the watch that ends 3D after the video, is {@link StereoRun}; Core is told when 3D ends by itself.
  *
  * <p>The graphics plane: the vendor's 3D splits and stretches the WHOLE output, the menus and every overlay with the
@@ -52,6 +53,12 @@ public final class RuntimeStereo implements StereoCap.Unit {
 
         void lightLevel(int level) throws Exception;
 
+        /** The light level from before 3D that {@link #keepLight} was given last, also by an app that died since; {@link #NO_LIGHT}: none. */
+        int keptLight();
+
+        /** On disk when it returns true. False: it is not, and the one of before stands. {@link #NO_LIGHT}, which takes it away, is always taken. */
+        boolean keepLight(int level);
+
         /** The vendor composer's 3D layout of the graphics plane: {@link #OSD_FLAT}, {@link #OSD_SBS}, {@link #OSD_TB}. */
         void osdLayout(int layout) throws Exception;
 
@@ -66,7 +73,9 @@ public final class RuntimeStereo implements StereoCap.Unit {
     static final int SDR = 0;
     /** The tallest input the vendor's 3D takes (4K60 or HDR: 3D does not engage). */
     static final int MAX_HEIGHT = 1080;
-    private static final int LIGHT_MIN = 1, LIGHT_MAX = 10, NOT_KEPT = -1;
+    /** No level that the light has. */
+    static final int NO_LIGHT = 0;
+    private static final int LIGHT_MIN = 1, LIGHT_MAX = 10;
 
     private final Vendor v;
     private final StereoRun run = new StereoRun(new Unit());
@@ -93,7 +102,7 @@ public final class RuntimeStereo implements StereoCap.Unit {
 
     private ThreeDMode mode() throws Exception { return ThreeDMode.read(v.format(), false); }
 
-    /** At the app's start: the graphics plane as the vendor's format now (an earlier app may have died with 3D set). */
+    /** At the app's start: the graphics plane as the vendor's format now, and without 3D the light from before it (an earlier app may have died in 3D). */
     public void sync() {
         try {
             read();
@@ -135,8 +144,6 @@ public final class RuntimeStereo implements StereoCap.Unit {
 
     /** What the run does on this family. */
     private final class Unit implements StereoRun.Unit {
-        /** The light level before 3D started. */
-        private int kept = NOT_KEPT;
         /** The graphics plane layout last given to the composer, -1 before the first one. */
         private int osd = -1;
 
@@ -144,7 +151,7 @@ public final class RuntimeStereo implements StereoCap.Unit {
             if (!v.videoPlaying()) return CoreProtocol.STEREO_NO_VIDEO;
             if (v.hdrType() != SDR) return CoreProtocol.STEREO_HDR;
             if (v.hdmiHeight() > MAX_HEIGHT) return CoreProtocol.STEREO_UHD;
-            if (kept == NOT_KEPT && !mode().on()) kept = v.lightLevel();
+            if (v.keptLight() == NO_LIGHT && !mode().on() && !v.keepLight(v.lightLevel())) return CoreProtocol.STEREO_VENDOR;   // the light would stay as 3D leaves it
             return null;
         }
 
@@ -162,9 +169,10 @@ public final class RuntimeStereo implements StereoCap.Unit {
 
         @Override public void shown(ThreeDMode now) throws Exception {
             osd(now == ThreeDMode.SBS ? OSD_SBS : now == ThreeDMode.TB ? OSD_TB : OSD_FLAT);
-            if (now.on() || kept == NOT_KEPT) return;
+            int kept = v.keptLight();
+            if (now.on() || kept == NO_LIGHT) return;
             if (kept >= LIGHT_MIN && kept <= LIGHT_MAX && v.lightLevel() != kept) v.lightLevel(kept);
-            kept = NOT_KEPT;
+            v.keepLight(NO_LIGHT);
         }
 
         private void osd(int layout) {

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-panel adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The place under a screen of another app the menu opens (ScreenReturnActivity: an
+             Android settings page): BACK there brings the menu page back. Shows nothing, keeps its own task and every
+             configuration change (a new system language). -->
+        <activity
+            android:name="org.lumen.projector.ui.ScreenReturnActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="org.lumen.projector.screenreturn"
+            android:configChanges="locale|layoutDirection|fontScale|density|uiMode|keyboard|keyboardHidden|navigation|screenLayout|screenSize|smallestScreenSize|orientation"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+    </application>
+</manifest>

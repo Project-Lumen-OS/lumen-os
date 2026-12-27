@@ -5,6 +5,6 @@
     "picture.custom_base": {"options": ["sport", "soft", "color_accuracy", "filmmaker", "isf_day", "isf_night"]}
   },
   "off": {
-    "picture.anti_rbe_mode": "the dianapro and dianamax trees have the picture_anti_rbe switch only, no picture_anti_rbe_entrance page with the standard / enhanced mode (TITAN trees only, devices/_menu/stock_anti_rbe.tsv)"
+    "picture.anti_rbe_mode": "the dianapro and dianamax trees have the picture_anti_rbe switch only, no picture_anti_rbe_entrance page with the standard / enhanced mode (TITAN trees only, vendors/xgimi/stock-settings/anti_rbe.tsv)"
   }
 }

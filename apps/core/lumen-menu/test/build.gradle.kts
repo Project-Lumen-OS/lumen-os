@@ -15,7 +15,9 @@
 //                    PairingPageTest: headphones that ask to be paired while the menu is open
 //                    HintPictureTest, AdjustStripTest, IconBoundsTest: what is drawn, in real pixels
 //                    SourcePageTest: the HDMI ports in the input picker, on the page HDMI and on the tile
+//                    OutputPagesTest: the page of the sound outputs while its scan is on its way; ModuleRowsTest: the settings that the app keeps itself
 //                    ScreenReturnTest: BACK from another app's screen; PowerMenuTest: the power menu and the sleep timer
+//                    BootMarkTest: the mark of Turn off screen and its disk
 // A menu that is recorded and has changed: the new text lies in build/gradle/lumen-menu/recorded, see Recorded of lumen-testkit.
 plugins {
     id("lumen.host-test")
@@ -38,7 +40,7 @@ val layers = fileTree(lumen.root) { include("vendors/**/*.menu.json", "vendors/*
 
 for (name in listOf("test", "robolectricTest")) tasks.named<Test>(name) {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, "devices", "vendors/xgimi/remotes/focus_guide.tsv", "apps/overlays/framework/res/xml/global_keys.xml", "apps/core/lumen-menu/res", "apps/core/lumen-common-strings/res", "apps/core/lumen-parental/res",
+    lumen.readsTree(this, "devices", "vendors/xgimi/remotes/focus_guide.tsv", "vendors/xgimi/remotes/own_remotes.tsv", "apps/overlays/framework/res/xml/global_keys.xml", "apps/core/lumen-menu/res", "apps/core/lumen-common-strings/res", "apps/core/lumen-parental/res",
         *listOf("snapshots", "stock", "fixtures").map { "apps/core/lumen-menu/test/$it" }.toTypedArray(), *layers.toTypedArray())
     // where Recorded puts a text that has changed, from the root of the tree
     systemProperty("lumen.recorded", layout.buildDirectory.dir("recorded").get().asFile.relativeTo(rootDir).path)

@@ -15,7 +15,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 
 /**
  * Capability "control" through CoreCalls, as the network API app sees it: every verb is one question or one order to the menu

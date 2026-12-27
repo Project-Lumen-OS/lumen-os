@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.concurrent.CountDownLatch;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -131,6 +132,29 @@ public final class UpdaterScreenTest extends OnAProjector {
         Intent i = started();
         assertThat(i.getAction()).isEqualTo(UpdateService.ACTION_DOWNLOAD);
         assertThat(i.getBooleanExtra(UpdateService.EXTRA_THEN_INSTALL, false)).isTrue();
+    }
+
+    /** The screen looks for updates when it opens, last whether there is a beta. A press in these seconds is not lost: it is done when the look is over. */
+    @Test
+    public void aPressDuringTheLookCounts() throws Exception {
+        offered("1.0.11");
+        p.github.asked.clear();
+        CountDownLatch answers = new CountDownLatch(1);
+        p.github.onRead = () -> {
+            if (!p.github.asked.contains(Projector.BETA)) return;
+            try {
+                answers.await();
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        };
+        ReflectionHelpers.setStaticField(UpdaterActivity.class, "sAutoCheck", -1L);
+        screen = Robolectric.buildActivity(UpdaterActivity.class).setup().get();
+        p.until("the server is asked for a beta", () -> p.github.asked.contains(Projector.BETA));
+        press("btn_download_install");
+        assertThat(words()).doesNotContain("consent_allow");
+        answers.countDown();
+        p.until("the question", () -> words().contains("consent_allow"));
     }
 
     @Test

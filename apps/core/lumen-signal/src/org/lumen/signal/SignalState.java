@@ -14,6 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * The owner of what is known of the signal on screen, one per process ({@link #running}). It is the only caller of the
@@ -61,7 +62,8 @@ public final class SignalState {
     /** The vendor's events (GmTvManager): 0 "status:N" the input's signal, 13 "Hdrtype:N" after the picture reload. */
     public static final int EVENT_SIGNAL = 0, EVENT_HDR = 13;
     /** Stock TvHandler: the HDMI signal is stable (a new input, a new format), or it is gone. */
-    private static final String STABLE = "status:3", GONE = "status:1";
+    static final String STABLE = "status:3";
+    private static final String GONE = "status:1";
 
     static final long TICK_MS = 500L;
     /** The old picture may stay published this long after the vendor's event. */
@@ -78,28 +80,14 @@ public final class SignalState {
     private static final SignalValues BLANK = new SignalValues();
     /** What says which signal it is: read at once for a new one. */
     private static final List<SignalItem> FIRST = List.of(SignalItem.HDMI_INFO, SignalItem.HDR);
+    /** What the vendor's event 13 may have changed. */
+    private static final List<SignalItem> AFTER_RELOAD = List.of(SignalItem.HDR, SignalItem.DV_MODE, SignalItem.COLOR_SPACE);
 
-    private static final class Client {
-        final Need need;
-        final long until;
+    /** Who wants {@code need} read again and again, until a time. */
+    private record Client(Need need, long until) { }
 
-        Client(Need need, long until) {
-            this.need = need;
-            this.until = until;
-        }
-    }
-
-    private static final class Waiter {
-        final Need need;
-        final long until;
-        final Consumer<Signal> cb;
-
-        Waiter(Need need, long until, Consumer<Signal> cb) {
-            this.need = need;
-            this.until = until;
-            this.cb = cb;
-        }
-    }
+    /** Who waits for one picture that has all of {@code need}. */
+    private record Waiter(Need need, long until, Consumer<Signal> cb) { }
 
     private static volatile SignalState sRunning;
 
@@ -109,7 +97,7 @@ public final class SignalState {
     private final int[] ports;
     private final boolean costly;
     private final ReceiverReport receiver;
-    private final SignalBudget budget = new SignalBudget();
+    private final SignalBudget<SignalItem> budget = new SignalBudget<>(SignalItem.HAL);
     private final Map<Object, Client> clients = new LinkedHashMap<>();
     private final List<Waiter> waiters = new ArrayList<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
@@ -195,7 +183,7 @@ public final class SignalState {
             begin();
             if (holdUntil == 0) holdUntil = host.now() + HOLD_MS;
         } else if (type == EVENT_HDR) {
-            for (SignalItem i : new SignalItem[] {SignalItem.HDR, SignalItem.DV_MODE, SignalItem.COLOR_SPACE}) unread(i);
+            for (SignalItem i : AFTER_RELOAD) unread(i);
         } else {
             return;
         }
@@ -251,7 +239,7 @@ public final class SignalState {
         }, () -> null);
     }
 
-    private <T> T await(long waitMs, Consumer<Consumer<T>> question, java.util.function.Supplier<T> late)
+    private <T> T await(long waitMs, Consumer<Consumer<T>> question, Supplier<T> late)
             throws InterruptedException {
         CountDownLatch done = new CountDownLatch(1);
         AtomicReference<T> out = new AtomicReference<>();
@@ -318,7 +306,7 @@ public final class SignalState {
     /** The first client, or another source on screen: nothing the old source told is shown for a moment longer. */
     private void source(int port) {
         begin();
-        for (SignalItem i : SignalItem.values()) if (i.ofPort()) forget(i);
+        for (SignalItem i : SignalItem.values()) if (i.owner == SignalItem.Owner.PORT) forget(i);
         known.port = port;
         holdUntil = 0;
         awake = true;
@@ -329,7 +317,7 @@ public final class SignalState {
         generation++;
         reading = 0;
         for (SignalItem i : SignalItem.values()) {
-            if (i.ofSignal()) forget(i);
+            if (i.owner == SignalItem.Owner.SIGNAL) forget(i);
             else unread(i);
         }
         budget.forgive(host.now());
@@ -371,8 +359,7 @@ public final class SignalState {
     private void read(long t) {
         if (reading != 0) return;
         List<SignalItem> due = new ArrayList<>();
-        for (SignalItem i : SignalItem.values()) {
-            if (!i.hal) continue;
+        for (SignalItem i : SignalItem.HAL) {
             boolean now = FIRST.contains(i) && !tried.containsKey(i) && every(i, false) != Need.NEVER;
             for (Waiter w : waiters) now |= lacks(w, i, t);
             if (now) due.add(i);
@@ -403,46 +390,51 @@ public final class SignalState {
     /** The answer {@code v} to {@code what}, asked at {@code askedAt}. None at all (null): the vendor tells nothing any more. */
     private void take(List<SignalItem> what, SignalValues v, long askedAt, long t) {
         reading = 0;
+        Set<SignalItem> got = EnumSet.copyOf(what);
         if (v == null) {
-            for (SignalItem i : SignalItem.values()) {
-                if (!i.hal) continue;
-                known.take(i, BLANK);
-                answered.remove(i);
-            }
+            for (SignalItem i : SignalItem.HAL) unknown(i);
             film.failed();
             noRate();
+            v = new SignalValues();
+            for (SignalItem i : got) v.failed(i);
         }
-        Set<SignalItem> got = EnumSet.copyOf(what);
-        if (v != null) {
-            for (SignalItem i : v.also()) {
-                if (every(i, true) == Need.NEVER) continue;
-                got.add(i);
-                budget.book(i, 0, askedAt);
-            }
+        for (SignalItem i : v.also()) {
+            if (every(i, true) == Need.NEVER) continue;
+            got.add(i);
+            budget.book(i, 0, askedAt);
         }
-        boolean input = got.contains(SignalItem.HDMI_INFO), told = input && v != null && !v.hasFailed(SignalItem.HDMI_INFO);
-        if (told && answered.containsKey(SignalItem.HDMI_INFO) && other(v)) {
+        if (got.contains(SignalItem.HDMI_INFO) && !v.hasFailed(SignalItem.HDMI_INFO) && answered.containsKey(SignalItem.HDMI_INFO) && other(v)) {
             generation++;                                    // no event said so, but this is another signal
-            for (SignalItem i : SignalItem.values()) if (i.ofSignal() && i != SignalItem.HDMI_INFO && !got.contains(i)) forget(i);
+            for (SignalItem i : SignalItem.values()) if (i.owner == SignalItem.Owner.SIGNAL && !got.contains(i)) forget(i);
         }
-        for (SignalItem i : got) {
-            boolean failed = v == null || v.hasFailed(i);
-            known.take(i, failed ? BLANK : v);
-            tried.put(i, t);
-            if (failed) answered.remove(i);
-            else answered.put(i, t);
-        }
-        if (told) {
-            rate = steady.next(known.width, known.height, known.rate, Boolean.TRUE.equals(known.vrr));
+        for (SignalItem i : got) answer(i, v, t);
+        if (got.contains(SignalItem.HDMI_INFO)) {
+            if (answered.containsKey(SignalItem.HDMI_INFO)) rate = steady.next(known.width, known.height, known.rate, Boolean.TRUE.equals(known.vrr));
+            else noRate();
             if (steady.pending()) soon(SignalItem.HDMI_INFO, t);
-        } else if (input) {
-            noRate();
         }
         if (got.contains(SignalItem.VIDEO)) {
             if (answered.containsKey(SignalItem.VIDEO)) film.read(known.videoRate.milli, askedAt, t);
             else film.failed();
             if (film.pending()) soon(SignalItem.VIDEO, t);
         }
+    }
+
+    /** {@code i} was tried at {@code t}: {@code v} tells it, or its call failed. */
+    private void answer(SignalItem i, SignalValues v, long t) {
+        tried.put(i, t);
+        if (v.hasFailed(i)) {
+            unknown(i);
+        } else {
+            known.take(i, v);
+            answered.put(i, t);
+        }
+    }
+
+    /** The vendor does not tell {@code i} any more. */
+    private void unknown(SignalItem i) {
+        known.take(i, BLANK);
+        answered.remove(i);
     }
 
     private void soon(SignalItem i, long t) { budget.soon(i, t, SteadyRate.CONFIRM_MS, every(i, true)); }
@@ -454,18 +446,13 @@ public final class SignalState {
     private void android(long t) {
         Set<SignalItem> due = EnumSet.noneOf(SignalItem.class);
         for (SignalItem i : items) {
-            long ms = i.hal || i.bridge ? Need.NEVER : every(i, true);
+            long ms = i.by == SignalItem.By.ANDROID ? every(i, true) : Need.NEVER;
             if (ms != Need.NEVER && (!tried.containsKey(i) || t - tried.get(i) >= ms)) due.add(i);
         }
         if (due.isEmpty()) return;
         SignalValues v = new SignalValues();
         host.android(due, v);
-        for (SignalItem i : due) {
-            known.take(i, v);
-            tried.put(i, t);
-            if (v.hasFailed(i)) answered.remove(i);
-            else answered.put(i, t);
-        }
+        for (SignalItem i : due) answer(i, v, t);
     }
 
     // ------------------------------------------------------------------ the receiver
@@ -504,7 +491,7 @@ public final class SignalState {
         List<Waiter> done = new ArrayList<>();
         for (Waiter w : waiters) {
             boolean lacks = !published;
-            for (SignalItem i : items) lacks |= !i.bridge && lacks(w, i, t);
+            for (SignalItem i : items) lacks |= i.by != SignalItem.By.BRIDGE && lacks(w, i, t);
             if (!lacks || t >= w.until) done.add(w);
         }
         waiters.removeAll(done);

@@ -10,7 +10,6 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
 import org.lumen.menu.TemperatureText;
 import org.lumen.menu.sound.OutputRows;
-import org.lumen.menu.utils.MenuValues;
 import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.eye.EyeSequences;
 import org.lumen.projector.game.GamePicture;
@@ -22,18 +21,13 @@ import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.ModelRows;
 import org.lumen.projector.picture.NarrowLight;
 import org.lumen.projector.picture.PictureHolds;
-import org.lumen.projector.source.HdmiSequences;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
-import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.projector.panel.MenuTokens.*;
 
 /**
@@ -50,7 +44,7 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     /** The Android side: screens, Android pages, the audio output path. Main thread unless noted. */
     public interface Host {
         /** The sections of the menu that only some models have (the app: Mt9681Parts). */
-        Mt9681Rows[] sections(RowsEnv env);
+        List<Mt9681Rows> sections(RowsEnv env);
 
         /** The screens that this app has, of {@link ModelRows#OPENED}: a row that would open another one is not offered. */
         Set<FeatureId> screens();
@@ -107,12 +101,15 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
         /** Runs {@code r} on the main thread {@code ms} later (the level angle reads and their heartbeat). */
         void later(Runnable r, long ms);
 
+        /** A text of the app. Any thread. */
+        String text(int res);
+
         /** The stock "Turn off screen" (lamp.off): the app's one shared LampOff (Mt9681LampOff). Main thread. */
         void lampOff(Consumer<Result> cb);
 
         /**
          * Any thread: a value changed by itself (the 3D watch turned 3D off), the open quick menu reads again
-         * (MenuController.refreshIfShowing, the shared path the Z9X panel takes after its 3D watch).
+         * (ProjectorMenu.moved, the shared path the Z9X panel takes after its 3D watch).
          */
         void menuChanged();
 
@@ -129,6 +126,15 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
         Result lensStep(String motor, String dir, int steps);
     }
 
+    /**
+     * What the rules of the menu ask beside the values, read with them ({@link MenuState#source}): a rule answers from the state that it is given.
+     * {@code irisLock}: why the picture mode keeps the iris row closed, null when it is open.
+     */
+    private record Reads(boolean gameFast, String irisLock, PictureSettingsRule.Reads page) {
+        /** Null while nothing was read. */
+        static Reads of(MenuState now) { return now == null ? null : (Reads) now.source(); }
+    }
+
     // ------------------------------------------------------------------ the adapter: the sections, composed
 
     private final Clients vendor;
@@ -137,25 +143,15 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     private final Set<FeatureId> features;
     /** this model's picture mode list has IMAX Enhanced (its stock feature.xml support_imax) */
     private final boolean imaxMode;
-    /** GeometrySession.gameFast as the last state read found it (HAL thread writes, main thread reads). */
-    private volatile boolean gameFast;
-    /** The picture settings page reads of the last state read, for the press before a row moves (same threads). */
-    private volatile PictureSettingsRule.Reads pageReads;
     private final Mt9681EyeRows eye;
-    private final Mt9681KeystoneRows keystone;
+    private final Mt9681LightRows light;
+    private final Mt9681AngleRows angles;
     private final Mt9681PictureRows picture;
     private final Mt9681ProRows proRows;
-    private final Mt9681ColorRows colorRows;
-    private final Mt9681SoundRows sound;
-    private final Mt9681ProjectionRows projection;
-    private final Mt9681HdmiRows hdmiRows;
     private final Mt9681GameRows gameRows;
-    private final Mt9681PowerRows power;
     private final Mt9681CustomRows custom;
-    /** The sections that only some models have. */
-    private final Mt9681Rows[] parts;
-    /** The sections a write goes to; each answers null for a feature that is not its own. */
-    private final Mt9681Rows[] writers;
+    /** The sections of every model, in the order in which the stock reads them, then those that only some have. */
+    private final List<Mt9681Rows> own, parts;
     /** The stored lens positions where this unit offers the lens memory row (zoom.memory), else null. */
     private final LensPositions lens;
 
@@ -174,20 +170,16 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
         this.imaxMode = ModelMenu.of(bootModel).pictureTokens().contains(MenuTokens.PM_IMAX);
         RowsEnv env = new RowsEnv(vendor, props, bootModel, firmware, halThread, main, host, features, this::readNow, eyeOptions);
         this.eye = new Mt9681EyeRows(env);
-        this.keystone = new Mt9681KeystoneRows(env);
+        this.angles = new Mt9681AngleRows(env);
+        this.custom = new Mt9681CustomRows(env);
+        this.light = new Mt9681LightRows(env, custom);
         this.picture = new Mt9681PictureRows(env);
         this.proRows = new Mt9681ProRows(env);
-        this.colorRows = new Mt9681ColorRows(env);
-        this.sound = new Mt9681SoundRows(env);
-        this.projection = new Mt9681ProjectionRows(env);
-        this.hdmiRows = new Mt9681HdmiRows(env);
-        this.gameRows = new Mt9681GameRows(env, proRows, this::writeGame);
-        this.power = new Mt9681PowerRows(env);
-        this.custom = new Mt9681CustomRows(env);
-        this.parts = host == null ? new Mt9681Rows[0] : host.sections(env);
-        Mt9681Rows[] own = {keystone, picture, proRows, colorRows, eye, sound, hdmiRows, gameRows, projection, power, custom};
-        this.writers = Arrays.copyOf(own, own.length + parts.length);
-        System.arraycopy(parts, 0, writers, own.length, parts.length);
+        Mt9681HdmiRows hdmi = new Mt9681HdmiRows(env);
+        this.gameRows = new Mt9681GameRows(env, proRows, hdmi, this::writeGame);
+        this.own = List.of(eye, new Mt9681KeystoneRows(env, angles), light, angles, picture, new Mt9681StereoRows(env), proRows, new Mt9681ColorRows(env),
+                new Mt9681SoundRows(env), new Mt9681ProjectionRows(env), hdmi, gameRows, new Mt9681PowerRows(env), custom);
+        this.parts = host == null ? List.of() : host.sections(env);
         this.lens = host != null && features.contains(FeatureId.ZOOM_MEMORY) ? host.lens() : null;
     }
 
@@ -201,58 +193,52 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     /** The state as the device reads it now (HAL thread), the sections in the stock read order. */
     MenuState readNow() {
         MenuState.Builder b = MenuState.builder();
-        eye.readRows(b);
-        keystone.readSwitches(b);
-        picture.readLightAndModes(b);
-        keystone.readAngles(b);
-        picture.readPq(b);
-        picture.readExtras(b);
-        picture.readThreeD(b);
-        proRows.readRows(b);
-        colorRows.readRows(b);
-        sound.readMode(b);
-        sound.readEffects(b);
-        projection.readRows(b);
-        sound.readEarc(b);
-        hdmiRows.readRows(b);
-        gameRows.readRows(b, hdmiRows.onHdmi());
-        power.readRows(b);
-        custom.readRows(b);
-        b.put(FeatureId.PICTURE_MODE, picture.now(gameRows.gameRuns(), custom.userIds()).token);
+        for (Mt9681Rows section : own) section.readRows(b);
+        b.put(FeatureId.PICTURE_MODE, light.now(gameRows.gameRuns(), custom.userIds()).token);
         readTemperature(b);
         HdrFormat format = formatNow();
         b.hdr(format, imaxNow(format));                              // the format named and the kind SignalRule greys by
-        for (Mt9681Rows p : parts) p.readRows(b);
-        gameFast = gameFastNow();
-        pageReads = proRows.readPage();
-        return b.build();
+        for (Mt9681Rows part : parts) part.readRows(b);
+        return b.source(new Reads(gameFastNow(), light.irisLock(), proRows.readPage())).build();
     }
+
+    /** What {@code of} finds in the section that has it, null when no section has. */
+    private <T> T find(Function<Mt9681Rows, T> of) {
+        for (List<Mt9681Rows> sections : List.of(own, parts)) {
+            for (Mt9681Rows s : sections) {
+                T found = of.apply(s);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private Mt9681Row<?> row(FeatureId f) { return find(s -> s.row(f)); }
 
     /** The stock game check of the geometry entries, read now (HAL thread); a failed read counts as not refused. */
     boolean gameFastNow() { return GeometrySession.gameFast(vendor.game::gameOption, vendor.picture::pictureMode, vendor.hdmi::gameProp); }
 
     /**
-     * The stock refusals before anything moves (main thread, last read): the toast before any geometry entry while the
+     * The stock refusals before anything moves (main thread): the toast before any geometry entry while the
      * game mode runs at top speed, the motors taken by an auto keystone or a lens move, then the picture settings page
      * rule (shared PictureSettingsRule). The write checks the page rule again on fresh reads (pageRule).
      */
     @Override public Note blocked(FeatureId feature, String value, MenuState now) {
-        if (gameFast && Mt9681Rules.GAME_FAST_REFUSED.contains(feature)) return Note.toast(Mt9681Rules.gameFastText(feature));
+        Reads read = Reads.of(now);
+        String fast = read != null && read.gameFast ? Mt9681Rules.GAME_FAST.get(feature) : null;
+        if (fast != null) return Note.toast(fast);
         String taken = Mt9681Rules.taken(feature);
         return taken != null ? Note.toast(taken) : locked(feature, now);
     }
 
     /**
      * The closed look of a row: the iris in the office and performance picture modes (the page row and the quick menu
-     * slider, PicturePageSequences.irisLock, the stock toast), the picture settings page rows by the same rule on the page reads
-     * of the last state read.
+     * slider, PicturePageSequences.irisLock, the stock toast), the picture settings page rows by the same rule.
      */
     @Override public Note locked(FeatureId feature, MenuState now) {
-        if (FeatureId.PICTURE_IRIS == feature) {
-            String why = picture.irisLock();
-            return why == null ? null : Note.toast(why);
-        }
-        return PictureSettingsRule.blocked(Mt9681ProRows.PICTURE_PAGES, feature, pageReads);
+        Reads read = Reads.of(now);
+        if (FeatureId.PICTURE_IRIS == feature) return read == null || read.irisLock == null ? null : Note.toast(read.irisLock);
+        return PictureSettingsRule.blocked(Mt9681ProRows.PICTURE_PAGES, feature, read == null ? null : read.page);
     }
 
     /** The signal format the picture page names (GmTvManager 78), null without a client or when the read fails. HAL thread. */
@@ -333,8 +319,6 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
             Result r;
             try {
                 r = j.run();
-            } catch (HdmiSequences.NoHdmi e) {
-                r = Result.refused(R_HDMI_ONLY, readNow());
             } catch (Exception e) {
                 r = Result.failed(readNow());
             }
@@ -344,25 +328,21 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     }
 
     /**
-     * Writes one feature (HAL thread): the stock picture settings page rule first for its rows (PictureSettingsRule), then the
-     * section whose feature it is. Package-private for the host test.
+     * Writes one feature (HAL thread): the stock picture settings page rule first for its rows (PictureSettingsRule), then its
+     * row. Package-private for the host test.
      */
     Result setNow(FeatureId feature, String value) throws Exception {
-        if (!ProjectorFeatures.offers(features, feature)) return Result.refused(R_UNAVAILABLE, readNow());   // a slider by its row
+        Mt9681Row<?> row = ProjectorFeatures.offers(features, feature) ? row(feature) : null;      // a slider by its row
+        if (row == null) return Result.refused(R_UNAVAILABLE, readNow());
         Result page = proRows.pageRule(feature);
         if (page != null) return page;
-        for (Mt9681Rows w : writers) {
-            Result r = w.set(feature, value);
-            if (r != null) {
-                if (r.kind == ResultKind.DONE) {
-                    afterWrite(feature);
-                    gameValue(feature);
-                }
-                reported(feature, value, r);
-                return r;
-            }
+        Result r = row.write(value);
+        if (r.kind == ResultKind.DONE) {
+            afterWrite(feature);
+            gameValue(feature);
         }
-        return Result.refused(R_UNAVAILABLE, readNow());
+        reported(feature, value, r);
+        return r;
     }
 
     /** One write of the rows of the game mode (Mt9681GameRows). */
@@ -415,31 +395,17 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
      * {@link #setConfirmed}. A row this model does not have reads nothing.
      */
     @Override public void set(FeatureId feature, String value, Consumer<Result> cb) {
-        if (!Mt9681Rules.ASKS.contains(feature) || !features.contains(feature)) {
+        Mt9681Row<?> row = features.contains(feature) ? row(feature) : null;
+        if (row != null && row.asks()) {
+            onHal(cb, () -> {
+                Confirm ask = row.question(value);
+                return ask == null ? setNow(feature, value) : Result.ask(ask, readNow());
+            });
+        } else if (FeatureId.GAME_SPEED == feature && SPEED_TOP.equals(value) && features.contains(feature)) {
+            onHal(cb, () -> Result.ask(Mt9681Rules.TOP_SPEED, readNow()));
+        } else {
             setConfirmed(feature, value, cb);
-            return;
         }
-        if (GameRows.has(feature) && Mt9681Rules.question(feature, value, null, null, null) == null) {
-            setConfirmed(feature, value, cb);
-            return;
-        }
-        onHal(cb, () -> {
-            Confirm ask = questionNow(feature, value);
-            return ask == null ? setNow(feature, value) : Result.ask(ask, readNow());
-        });
-    }
-
-    /** {@link Mt9681Rules#question} with what it depends on read now (HAL thread). */
-    private Confirm questionNow(FeatureId feature, String value) {
-        Boolean eyeOn = FeatureId.EYE == feature ? eye.switchNow() : null;
-        Integer put = null, picture = null;
-        try {
-            if (FeatureId.PROJECTION_MODE == feature) put = vendor.geometry.putMode();
-            if (FeatureId.PICTURE_MODE == feature && PM_PERFORMANCE.equals(value)) picture = vendor.picture.pictureMode();
-        } catch (Exception e) {
-            // not read: asked
-        }
-        return Mt9681Rules.question(feature, value, eyeOn, put, picture);
     }
 
     /** The write itself, without a question: after the user's yes, or for a caller that has nobody to ask. */
@@ -489,13 +455,14 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
      */
     Result runNow(FeatureId action) throws Exception {
         // one gate for every action: a row this model does not have sends nothing
-        if (!ProjectorFeatures.offers(features, action)) return Result.refused(R_UNAVAILABLE, null);
-        if (Mt9681Rules.GAME_FAST_REFUSED.contains(action) && gameFastNow()) return Result.refused(Mt9681Rules.gameFastText(action), null);
+        Mt9681Rows.Action job = ProjectorFeatures.offers(features, action) ? find(s -> s.action(action)) : null;
+        if (job == null) return Result.refused(R_UNAVAILABLE, null);
+        String fast = Mt9681Rules.GAME_FAST.get(action);
+        if (fast != null && gameFastNow()) return Result.refused(fast, null);
         String taken = Mt9681Rules.taken(action);
         if (taken != null) return Result.refused(taken, null);
-        Result r = features.contains(action) ? proRows.pageRule(action) : null;
-        for (Mt9681Rows section : writers) if (r == null) r = section.run(action);
-        return r != null ? r : Result.refused(R_UNAVAILABLE, null);
+        Result page = proRows.pageRule(action);
+        return page != null ? page : job.run();
     }
 
     @Override public void run(FeatureId action, Consumer<Result> cb) {
@@ -519,13 +486,12 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     }
 
     @Override public boolean open(FeatureId screen, Runnable back) {
-        for (FeatureId f : ModelRows.OPENED) if (f == screen && features.contains(f)) return host.open(screen, back);
-        return false;
+        return List.of(ModelRows.OPENED).contains(screen) && features.contains(screen) && host.open(screen, back);
     }
 
     /** The level angles while the keystone page is on screen (ProjectorFeatures.Live): the keystone section. */
     @Override public void onScreen(String section, Consumer<MenuState> live) {
-        keystone.onScreen(section, live);
+        angles.onScreen(section, live);
     }
 
     // ------------------------------------------------------------------ the stored lens positions (LensPositions)

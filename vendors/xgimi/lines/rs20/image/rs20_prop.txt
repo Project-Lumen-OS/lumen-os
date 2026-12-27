@@ -1,6 +1,6 @@
 # Property edits of every image of the RS 20 line and the T10 (image-plan/layer/recipes/rs20.tsv). The format is described in
-# vendors/xgimi/lines/x50/image/x50_prop.txt. Base: arm64 of image-plan/layer/models.tsv. One file for every model of the
-# line: @NAME@, @TAGP@, @CODENAME@ and @MODEL@ are words of the model there. Every build has its own identity:
+# vendors/xgimi/lines/x50/image/x50_prop.txt. Base: arm64 of image-plan/layer/bases.tsv. One file for every model of the
+# line: @NAME@, @TAGP@, @CODENAME@ and @MODEL@ are words of the model. Every build has its own identity:
 # Android re-runs the default permission grants and rescans packages only when the fingerprint differs from the one
 # stored in /data.
 [system]

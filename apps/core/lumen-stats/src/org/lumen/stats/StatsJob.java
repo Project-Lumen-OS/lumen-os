@@ -48,7 +48,7 @@ public final class StatsJob extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters params) {
-        StatsClient.maybeSend(getApplicationContext(), PrefsState.get(this), Device.release(), false);   // own thread
+        StatsClient.maybeSend(getApplicationContext(), PrefsState.get(this), Device.release());   // own thread
         return false;
     }
 

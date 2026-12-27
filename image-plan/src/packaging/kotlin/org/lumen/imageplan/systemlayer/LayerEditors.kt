@@ -7,8 +7,8 @@ import java.security.DigestOutputStream
 import java.security.MessageDigest
 import java.util.HexFormat
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.systemlayer.LayerIssue.PRIVILEGED
 
 /**
@@ -95,9 +95,8 @@ internal class LayerCall(
     fun archive(path: String): Path = tree.archive(path)
     /** The files directly in a directory. */
     fun files(directory: String = path): List<String> = tree.directory(directory).let { tree.nodes() }.filter { (path, node) -> node.payload is Payload.Regular && path.startsWith("$directory/") && '/' !in path.substring(directory.length + 1) }.keys.toList()
-    /** Every path of the partition with its node, for a question that reaches out of the system directory, which is [prefix]. */
+    /** Every path of the partition with its node, for a question that reaches out of the system directory. */
     val whole: Map<String, Node> get() = tree.whole
-    val prefix: String get() = tree.prefix
     /** What the base has at a path, whatever the rows did there since. */
     fun baseNode(path: String): Node? = tree.baseNode(path)
     fun baseBytes(path: String): ByteArray = tree.baseBytes(path)
@@ -106,7 +105,6 @@ internal class LayerCall(
 }
 
 internal interface LayerTree {
-    val prefix: String
     val whole: Map<String, Node>
     fun nodes(): Map<String, Node>
     /** Refuses a path that is no directory. */ fun directory(path: String)

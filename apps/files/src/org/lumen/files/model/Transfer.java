@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.files.model;
 
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -132,6 +133,8 @@ public final class Transfer {
                 if (listener != null) listener.progress(done, total, e.name);
                 if (stop.getAsBoolean()) throw new Cancelled();
             }
+            // a move takes the original away next: the copy has to be on the drive by then, also when that is pulled out or the power goes
+            if (op == TransferOp.MOVE && out instanceof FileOutputStream) ((FileOutputStream) out).getFD().sync();
         }
     }
 

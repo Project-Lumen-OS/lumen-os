@@ -6,12 +6,18 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.util.Log;
 
+import org.lumen.parental.Door;
+import org.lumen.parental.ParentalClient;
+
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+
 /**
  * What the remote app keys (slots 1..5, stock VIDEO0..VIDEO4) open while the user gave them no app ("As before" of
  * "Remote buttons", apps/core/lumen-remote keys: a key with an app never reaches this class). The remotes differ: on
  * one the "China TV" / iQIYI key is scancode 230 (VIDEO1, slot 2) and the bilibili key
  * is 134 (VIDEO4, slot 5), on others 235 (slot 3) and 144 (slot 4). So slot 2 opens what slot 3 opens and slot 5 what
- * slot 4 opens (keySlot); slot 1 stays its own.
+ * slot 4 opens (keySlot); slot 1 stays its own. The app starts through the child lock (lumen-parental), as its tile in Lumen Home does.
  */
 final class AppSlots {
     static final String TAG = "LumenSlots";
@@ -21,6 +27,9 @@ final class AppSlots {
     /** Slot 3 default: first installed of these, else the Play Store, else Lumen Home's Apps page. */
     private static final String[] SLOT3_DEFAULTS = {
             "com.google.android.youtube.tv", "com.teamsmart.videomanager.tv"};
+
+    /** Lumen Home answers for the child lock, so the main thread does not wait for it. */
+    static Executor door = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-slots"));
 
     private AppSlots() {}
 
@@ -69,6 +78,22 @@ final class AppSlots {
             return;
         }
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        if (ParentalClient.open(c, pkg)) {
+            start(c, slot, pkg, i);
+            return;
+        }
+        door.execute(() -> {
+            Door answer = ParentalClient.door(c, pkg, i);
+            Log.i(TAG, "slot " + slot + ": the child lock says " + answer + " to " + pkg);
+            Ui.main().post(() -> {
+                if (answer == Door.OPEN) start(c, slot, pkg, i);
+                else if (answer == Door.UNKNOWN) Ui.toast(c, R.string.lumen_try_again);
+                else Ui.wakeFromDream(c);                          // the password screen is up, a screen saver would hide it
+            });
+        });
+    }
+
+    private static void start(Context c, int slot, String pkg, Intent i) {
         try {
             Ui.wakeFromDream(c);
             c.startActivity(i);

@@ -1,5 +1,5 @@
 # XGIMI T10 (G0070, stock Product_xwgnjy, USB file XGIMI_HORSEPOPULAR_XR03B.bin)
-extends = 'vendors/xgimi/hal-tables/gmpf-hidl-352'
+extends = 'vendors/xgimi/lines/rs20'
 
 [facts]
 code = 'G0070'
@@ -11,9 +11,14 @@ slug = 't10'
 product = 'Product_xwgnjy'
 # the stock phone remote: official package v1.6.3 (apk sha256 350d0640)
 phone_remote = '20500502 v2.5.5.2'
-# the stock it runs: the official v1.6.3 package (devices/g0070/stock.tsv fact rows), whose HAL table and menu layer
-# are vendors/xgimi/hal-tables/gmpf-hidl-352
+# the stock it runs: the official v1.6.3 package (devices/g0070/stock.tsv fact rows). Its gmpf library has no limit position of the zoom
+# (GetCurrentZoomLimitStep, SetOpticalZoomLimitStep), so the app has none here (Gmpf2Client.hasZoomLimit)
 vendor_firmware = 'v1.6.3'
+hal_firmwares = 't10-v1.6.3'
+
+[image]
+# the package of the projector app with the numbers of that library, whose IGmpf2 has 352 methods
+projector = 'rs20-352'
 
 [catalog]
 restore_files = 'v1.6.3:2621641520:https://product-library.static.xgimi.com/firmware/release/MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404/XGIMI_HORSEPOPULAR_XR03B.bin'

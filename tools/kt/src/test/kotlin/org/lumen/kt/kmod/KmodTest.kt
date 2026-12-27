@@ -52,13 +52,12 @@ class KmodTest {
     /** The recorded stock builds of the k192 hub. */
     @Suppress("UNCHECKED_CAST")
     private fun k192Builds(): List<Map<String, Any?>> {
-        val rec = org.lumen.json.Json.parse(File(hubDir, "prebuilt/lumen_port_k192.ko.gate.json").readText()) as Map<String, Any?>
+        val rec = readRecord(File(hubDir, "prebuilt/lumen_port_k192.ko.gate.json"))
         return rec["builds"] as List<Map<String, Any?>>
     }
 
-    private fun stockWith(s: Accept.Stock, ktab: Map<String, Accept.Sym> = s.ktab, policy: Accept.Policy = s.policy,
-        vexports: Map<String, Accept.VExport> = s.vexports) =
-        Accept.Stock(s.label, ktab, s.ref, policy, s.protected, s.vendor, s.modns, vexports)
+    private fun stockWith(s: Accept.Stock, kernel: Map<String, Accept.Symbol> = s.kernel, policy: Accept.Policy = s.policy, modules: Map<String, Accept.Symbol> = s.modules) =
+        Accept.Stock(s.label, kernel, s.ref, policy, recorded = modules)
 
     private fun gate(t: File): Pair<List<String>, Boolean> = HubGate.gate(t)
 
@@ -106,11 +105,10 @@ class KmodTest {
 
     @Test
     fun theModelRefusesAnotherProfilesHubAndAnUnknownSymbol() {
-        @Suppress("UNCHECKED_CAST")
-        val rec = org.lumen.json.Json.parse(File(hubDir, "prebuilt/lumen_port_k192.ko.gate.json").readText()) as Map<String, Any?>
+        val rec = readRecord(File(hubDir, "prebuilt/lumen_port_k192.ko.gate.json"))
         @Suppress("UNCHECKED_CAST")
         val b = (rec["builds"] as List<Map<String, Any?>>).first()
-        val s = HubGate.stockOf(b)
+        val s = GateRecord.stockOf(b)
         assertThat(Accept.check(s, listOf(hub("k192"))).single().ok).isTrue()
         val other = Accept.check(s, listOf(hub("k167"))).single()
         assertThat(other.ok).isFalse()
@@ -119,20 +117,47 @@ class KmodTest {
         val arm32 = Accept.check(s, listOf(hub("k189"))).single()
         assertThat(arm32.checks["elf"]!!.status).isEqualTo("FAIL")
         // the kernel without one of the symbols the hub imports: insmod's "Unknown symbol"
-        val less = stockWith(s, ktab = s.ktab.filterKeys { it != "kobject_put" })
+        val less = stockWith(s, kernel = s.kernel.filterKeys { it != "kobject_put" })
         val r = Accept.check(less, listOf(hub("k192"))).single()
         assertThat(r.ok).isFalse()
         @Suppress("UNCHECKED_CAST")
         assertThat(r.checks["symbols"]!!.detail as List<String>).containsExactly("kobject_put: unknown symbol")
         // another CRC of one import: "disagrees about version"
-        val crc = LinkedHashMap(s.ktab)
-        crc["kobject_put"] = Accept.Sym(0x12345678L, false, "")
-        val r2 = Accept.check(stockWith(s, ktab = crc), listOf(hub("k192"))).single()
+        val r2 = Accept.check(stockWith(s, kernel = s.kernel + ("kobject_put" to Accept.Symbol(0x12345678L, false))), listOf(hub("k192"))).single()
         assertThat(r2.checks["symbols"]!!.status).isEqualTo("FAIL")
         // signature enforcement on: an unsigned module is refused
         val forced = Accept.Policy(true, true, true, "n", "n", true)
         assertThat(Accept.check(stockWith(s, policy = forced), listOf(hub("k192"))).single().checks["sig"]!!.status)
             .isEqualTo("FAIL")
+    }
+
+    /** The stock builds are made out of the records here: the symbols that the hub takes, the policy as a config, and the hub itself as the stock module. */
+    @Test
+    fun aRecordThatIsMadeAgainSaysTheSame() {
+        val t = copy()
+        for (p in listOf("k167", "k189", "k419")) {
+            val record = File(t, "vendors/xgimi/kernel/lumen_port/prebuilt/lumen_port_$p.ko.gate.json")
+            val before = record.readText()
+            val said = readRecord(record)
+            assertThat(recordText(said)).isEqualTo(before)
+            val stocks = Files.createTempDirectory(t.toPath(), "stocks").toFile()
+            @Suppress("UNCHECKED_CAST")
+            for (b in said["builds"] as List<Map<String, Any?>>) File(stocks, "${b["stock"]}").also { it.mkdirs() }.let { folder ->
+                val policy = b["policy"] as Map<String, Any?>
+                File(folder, "profile.json").writeText(recordText(mapOf("banner" to b["kernel"], "sha256" to b["kernel_sha256"])))
+                File(folder, "config").writeText(listOf("MODULE_SIG" to "MODULE_SIG", "sig_force" to "MODULE_SIG_FORCE", "MODVERSIONS" to "MODVERSIONS").filter { policy[it.first] == true }.joinToString("") { "CONFIG_${it.second}=y\n" } +
+                    listOf("LOCKDOWN_LSM" to "SECURITY_LOCKDOWN_LSM", "LOADPIN" to "SECURITY_LOADPIN").filter { policy[it.first] != "n" }.joinToString("") { "CONFIG_${it.second}=${policy[it.first]}\n" })
+                if (policy["proprietary_mix"] == true) File(folder, "inherit_taint").writeText("vendor_workaround\n")
+                File(folder, "Module.symvers").writeText(GateRecord.stockOf(b).kernel.entries.joinToString("") { (name, symbol) -> "0x%08x\t%s\tvmlinux\t%s\t%s\n".format(symbol.crc, name, if (symbol.gpl) "EXPORT_SYMBOL_GPL" else "EXPORT_SYMBOL", symbol.ns) })
+                File(hubDir, "prebuilt/lumen_port_$p.ko").copyTo(File(folder, "ref.ko"))
+            }
+            val (lines, ok) = HubGate.record(t, "xgimi", p, stocks, null, "${(said["build"] as Map<*, *>)["commit"]}")
+            assertWithMessage(lines.joinToString("\n")).that(ok).isTrue()
+            // what the real stock module says about itself: the version of its own kernel in front, and no cleanup_module
+            fun plain(text: String) = text.replace(Regex("\"vermagic\": \"[^\"]*\"|\"init_exit\": \\{[^}]*\\}"), "")
+            assertThat(plain(record.readText())).isEqualTo(plain(before))
+        }
+        t.deleteRecursively()
     }
 
     @Test
@@ -206,29 +231,26 @@ class KmodTest {
         val builds = k192Builds()
         assertThat(builds.size).isAtLeast(17)
         // every recorded build: the vendor modules export each of them, with one CRC in all builds
-        val crcs = builds.map { b -> HubGate.stockOf(b).vexports.filterKeys { it in vendorSyms }.mapValues { it.value.crc } }
+        val crcs = builds.map { b -> GateRecord.stockOf(b).modules.filterKeys { it in vendorSyms }.mapValues { it.value.crc } }
         assertThat(crcs.first().keys).containsExactlyElementsIn(vendorSyms)
         assertThat(crcs.distinct()).hasSize(1)
-        val s = HubGate.stockOf(builds.first())
+        val s = GateRecord.stockOf(builds.first())
         assertThat(Accept.check(s, listOf(k192)).single().ok).isTrue()
         // the display driver modules not loaded: insmod's "Unknown symbol" for each
-        val bare = Accept.check(stockWith(s, vexports = emptyMap()), listOf(k192)).single()
+        val bare = Accept.check(stockWith(s, modules = emptyMap()), listOf(k192)).single()
         assertThat(bare.ok).isFalse()
         @Suppress("UNCHECKED_CAST")
         assertThat(bare.checks["symbols"]!!.detail as List<String>).containsExactlyElementsIn(vendorSyms.map { "$it: unknown symbol" })
         // a driver set whose CRC of one of them differs: refused
-        val v = LinkedHashMap(s.vexports)
-        val old = v.getValue("MI_DISP_SetAttr")
-        v["MI_DISP_SetAttr"] = Accept.VExport(0x12345678L, old.gpl, old.module, old.proprietary)
-        assertThat(Accept.check(stockWith(s, vexports = v), listOf(k192)).single().checks["symbols"]!!.status).isEqualTo("FAIL")
+        val old = s.modules.getValue("MI_DISP_SetAttr")
+        val other = s.modules + ("MI_DISP_SetAttr" to Accept.Symbol(0x12345678L, old.gpl, from = old.from, proprietary = old.proprietary))
+        assertThat(Accept.check(stockWith(s, modules = other), listOf(k192)).single().checks["symbols"]!!.status).isEqualTo("FAIL")
         // a kernel without the vendor's inherit_taint workaround: a GPL module with GPL-only symbols and symbols of the
         // proprietary kdrv_xc is refused (mainline 5.15); every recorded build has the workaround
-        val p = s.policy
-        val mainline = Accept.check(stockWith(s, policy = Accept.Policy(p.sigOn, p.sigForce, p.modversions, p.lockdown, p.loadpin, false)),
-            listOf(k192)).single()
+        val mainline = Accept.check(stockWith(s, policy = s.policy.copy(proprietaryMix = false)), listOf(k192)).single()
         @Suppress("UNCHECKED_CAST")
         assertThat((mainline.checks["symbols"]!!.detail as List<String>).any { "inherit_taint" in it }).isTrue()
-        assertThat(builds.all { HubGate.stockOf(it).policy.proprietaryMix }).isTrue()
+        assertThat(builds.all { GateRecord.stockOf(it).policy.proprietaryMix }).isTrue()
     }
 
     @Test
@@ -256,7 +278,7 @@ class KmodTest {
             t.deleteRecursively()
         }
         // without the hub loaded first: insmod's "Unknown symbol" for the hub's API
-        val s = HubGate.stockOf(k192Builds().first())
+        val s = GateRecord.stockOf(k192Builds().first())
         val r = Accept.check(s, listOf(c)).single()
         assertThat(r.ok).isFalse()
         assertThat(Accept.check(s, listOf(hub("k192"), c)).all { it.ok }).isTrue()

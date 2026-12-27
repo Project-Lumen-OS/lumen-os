@@ -70,17 +70,17 @@ final class BegunUpdateTest {
         b.parts.add(Scenario.part("vendor_b-cow", "cow", 5524976, 1241616));
         Updates.writeSlot(head, Lp.geometry(head), 1, b, true, true);
 
-        Lp.Spec sp = new Lp.Spec();
+        LpPlan.Spec sp = new LpPlan.Spec();
         sp.fresh.put(Profile.SYSTEM, 657518592L + 5287936);   // 1.0.10-beta41 with the hash tree that a trial adds
         sp.fresh.put(Profile.BLOBS, (long) Scenario.HB.blobsSize);
         sp.fresh.put(Google.PART, 395 * Scenario.MIB);
         sp.share.addAll(Scenario.HB.share);
-        String why = assertThrows(Lp.LpException.class, () -> Lp.planInactive(head, sp)).getMessage();
+        String why = assertThrows(Lp.LpException.class, () -> LpPlan.of(head, sp)).getMessage();
         assertThat(why).startsWith("no free region of 662806528 bytes in super for system (0 MiB free, ");
         assertThat(CheckText.failKey("super", why)).isEqualTo("chk_super_room");
         sp.staleOld.addAll(Arrays.asList("system_b-cow", "vendor_b-cow"));
-        Lp.Plan p = Lp.planInactive(head, sp);
-        assertThat(Lp.freeFor(head, sp)).isEqualTo(p.freeBytesBefore);
+        LpPlan p = LpPlan.of(head, sp);
+        assertThat(LpPlan.freeFor(head, sp)).isEqualTo(p.freeBytesBefore);
         assertThat(p.freeBytesKept).isEqualTo(0);
         assertThat(p.freeBytesBefore / 1000000).isEqualTo(1329);
         Updates.noCowIn(p.table);

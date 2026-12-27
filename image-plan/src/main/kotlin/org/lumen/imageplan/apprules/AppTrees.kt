@@ -3,7 +3,7 @@ package org.lumen.imageplan.apprules
 
 import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.models.Json
+import org.lumen.imageplan.ProjectorMenu
 
 /** What is wrong, with the file to look at. */
 internal class RuleRefused(problem: String) : IllegalArgumentException(problem)
@@ -23,11 +23,9 @@ internal class AppTree(val key: String, val app: String, val models: List<String
     fun named(file: String): String? = java.filter { it.substringAfterLast('/') == file }.let { found -> if (found.size > 1) throw RuleRefused("$key: ${found.joinToString(" and ")}, one is allowed") else found.firstOrNull() }
     val manifest: String get() = text("AndroidManifest.xml")
     /** The rows of its menu, none if it has no menu. */
-    val menu: Set<String> by lazy { if (has(MENU)) (((Json.parse(text(MENU).encodeToByteArray()) as? Json.Table)?.of?.get("features") as? Json.Table)?.of?.keys).orEmpty() else emptySet() }
+    val menu: Set<String> by lazy { if (has(ProjectorMenu.PLACE)) ProjectorMenu.rows(text(ProjectorMenu.PLACE).encodeToByteArray()) else emptySet() }
 
     companion object {
-        private const val MENU = "assets/lumen_menu/menu.json"
-
         /** All that assembleApps has left in [sources], or those of [keys]. */
         fun read(sources: Path, keys: Set<String>): List<AppTree> {
             val reports = sources.resolve("reports")

@@ -179,16 +179,19 @@ public final class UiRefreshDriver {
             return;
         }
         float before = p.getFloat(BEFORE, 0f);
-        put(c.getContentResolver(), before);
+        if (!put(c.getContentResolver(), before)) return;     // the note stays, and the next change of the screen or the next start tries again
         p.edit().remove(RAISED).remove(BEFORE).commit();
         Log.i(TAG, "UI rate given back (min_refresh_rate " + before + ")");
     }
 
-    private static void put(ContentResolver cr, float v) {
+    /** True when the setting has taken {@code v}. */
+    private static boolean put(ContentResolver cr, float v) {
         try {
-            Settings.System.putFloat(cr, KEY, v);
+            if (Settings.System.putFloat(cr, KEY, v)) return true;
+            Log.e(TAG, "min_refresh_rate " + v + " not kept");
         } catch (SecurityException e) {
             Log.e(TAG, "min_refresh_rate write refused: " + e);
         }
+        return false;
     }
 }

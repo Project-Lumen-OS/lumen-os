@@ -6,17 +6,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.hardware.hdmi.HdmiControlManager;
-import android.hardware.hdmi.HdmiDeviceInfo;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.hdmiports.CecBus;
 import org.lumen.hdmiports.HdmiPorts;
-
-import java.util.List;
 
 /**
  * The HDMI cable replug, made by the projector, the same on every model (one per-model
@@ -317,21 +314,7 @@ public final class HdmiRelink {
 
     /** Worker thread: a CEC device behind {@code port} (not us) reports power on or turning on. */
     private static boolean sourceOn(Context app, int port) {
-        try {
-            HdmiControlManager m = app.getSystemService(HdmiControlManager.class);
-            List<HdmiDeviceInfo> list = m == null ? null : m.getConnectedDevices();
-            if (list == null) return false;
-            for (HdmiDeviceInfo d : list) {
-                if (d == null || !d.isCecDevice() || d.getPortId() != port || d.getLogicalAddress() == 0) continue;
-                int s = d.getDevicePowerStatus();
-                if (s == HdmiControlManager.POWER_STATUS_ON || s == HdmiControlManager.POWER_STATUS_TRANSIENT_TO_ON) {
-                    return true;
-                }
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "CEC devices: " + t);
-        }
-        return false;
+        return CecBus.devices(app).stream().anyMatch(d -> d.getPortId() == port && SourceOff.on(d.getDevicePowerStatus()));
     }
 
     private static boolean contains(int[] a, int v) {

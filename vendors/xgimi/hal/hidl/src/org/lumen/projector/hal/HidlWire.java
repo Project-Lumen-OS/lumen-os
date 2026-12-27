@@ -3,7 +3,6 @@ package org.lumen.projector.hal;
 
 import android.os.HwBlob;
 import android.os.HwParcel;
-import android.os.IHwBinder;
 import android.os.Process;
 import android.os.RemoteException;
 
@@ -25,37 +24,31 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
     private final String descriptor;
     private final String shortName;
     private final boolean lazy;
+    private final StockLibrary library;
 
-    HidlWire(String descriptor, boolean lazy) {
+    /** For a vendor that is asked in another way which table it has, as that of the Play 6. */
+    HidlWire(String descriptor, boolean lazy) { this(descriptor, lazy, null); }
+
+    /** {@code library}: what the numbers of the app are from. */
+    HidlWire(String descriptor, boolean lazy, StockLibrary library) {
         super(descriptor);
+        this.library = library;
         this.descriptor = descriptor;
         this.shortName = descriptor.substring(descriptor.indexOf("::") + 2);
         this.lazy = lazy;
     }
 
-    boolean connect(IHwBinder.DeathRecipient death, long cookie) { return connectInternal(death, cookie); }
-
     @Override boolean onTransactFailed() { return lazy; }
+
+    @Override boolean refused() { return library != null && library.found() == StockLibrary.Found.OTHER; }
 
     @Override public int code(HidlCode k) { return k.code; }
 
     @Override public String name(HidlCode k) { return shortName + " " + k.code; }
 
+    /** A lazy interface has no death recipient: it connects on its first use. */
     @Override public void ready() throws RemoteException {
-        if (lazy && !ensureConnected()) throw new RemoteException(descriptor + " not available");
-    }
-
-    @Override public boolean connected() { return isConnected(); }
-
-    @Override public void drop() { dropConnection(); }
-
-    /** The one transaction path of this transport: HidlCaller.call, with its bad reply as our ReplyException. */
-    <T> T send(HidlCode code, HidlRequest q, Ret<T> ret) throws RemoteException {
-        try {
-            return call(code, q, ret);
-        } catch (HidlCaller.ReplyException e) {
-            throw new org.lumen.projector.hal.ReplyException(e.getMessage());
-        }
+        if (lazy && !connected() && !connect(null, 0)) throw new RemoteException(descriptor + " not available");
     }
 
     @Override public void u8(HidlCode k, int v) throws RemoteException { send(k, request().i8(v), RET_VOID); }
@@ -108,6 +101,8 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
 
     @Override public boolean strI32RetBool(HidlCode k, String s, int a) throws RemoteException { return send(k, request().str(s).i32(a), RET_BOOL); }
 
+    @Override public boolean i32StrRetBool(HidlCode k, int a, String s) throws RemoteException { return send(k, request().i32(a).str(s), RET_BOOL); }
+
     @Override public byte strRetI8(HidlCode k, String s) throws RemoteException {
         return send(k, request().str(s), RET_I8);
     }
@@ -132,30 +127,28 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
         return send(k, request().i8(v), HwParcel::readFloat);
     }
 
-    /** connectProjectorFocusManager / setProjectorFocusListener(pid, callback): never a null callback. */
-    @Override public void focusCallback(HidlCode k) throws RemoteException {
-        IHwBinder cb = HidlFocusCallback.get();
-        if (cb == null) throw new RemoteException("callback must be non-null");
-        send(k, request().i32(Process.myPid()).binder(cb), RET_VOID);
-    }
+    /** connectProjectorFocusManager and setProjectorFocusListener(pid, callback). */
+    @Override public void focusCallback(HidlCode k) throws RemoteException { register(k, HidlEvents.FOCUS); }
 
-    /** IGmpf setGmTvListener(getpid(), cb), as libgmpftvmanager_hidl GmTvManagerWrapper::HIDLconnect. */
+    /** setGmTvListener(pid, callback), as libgmpftvmanager_hidl GmTvManagerWrapper::HIDLconnect. */
     @Override public void tvCallback(HidlCode k, TvEventSink sink) throws RemoteException {
-        HidlTvCallback.attach(sink);
-        send(k, request().i32(Process.myPid()).binder(HidlTvCallback.get()), RET_VOID);
+        HidlEvents.TV.to(sink::onTvEvent);
+        register(k, HidlEvents.TV);
     }
 
-    /** IGmpf setAudioListener(getpid(), cb): the stock GmAudioManager listener registration of the HIDL line. */
+    /** setAudioListener(pid, callback), the stock GmAudioManager listener of XgimiServices. */
     @Override public void audioCallback(HidlCode k, AudioEventSink sink) throws RemoteException {
-        HidlAudioCallback.attach(sink);
-        send(k, request().i32(Process.myPid()).binder(HidlAudioCallback.get()), RET_VOID);
+        HidlEvents.AUDIO.to(sink::onAudioEvent);
+        register(k, HidlEvents.AUDIO);
     }
 
-    /** IGmpf setSystemListener(id, cb) of the T10: the vendor keeps one listener for each id. */
+    /** setSystemListener(pid, callback) of the T10: the vendor keeps one listener for each id. */
     @Override public void systemCallback(HidlCode k, SystemEventSink sink) throws RemoteException {
-        HidlSystemCallback.attach(sink);
-        send(k, request().i32(Process.myPid()).binder(HidlSystemCallback.get()), RET_VOID);
+        HidlEvents.SYSTEM.to(sink::onSystemEvent);
+        register(k, HidlEvents.SYSTEM);
     }
+
+    private void register(HidlCode k, HidlEvents events) throws RemoteException { send(k, request().i32(Process.myPid()).binder(events), RET_VOID); }
 
     @Override public int[] i32Struct(HidlCode k, int n) throws RemoteException {
         return send(k, request(), r -> {

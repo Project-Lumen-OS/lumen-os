@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.moduleapi;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -36,7 +35,7 @@ public final class HudFields {
 
     /** The session began: whether the HUD is on (a Core below level 9 answers no). */
     public void begin() {
-        Map<String, Object> r = core.call(CoreProtocol.CAP_HUD + "." + CoreProtocol.HUD_INFO, null);
+        Map<String, Object> r = core.call(CoreProtocol.CAP_HUD + "." + CoreProtocol.HUD_INFO);
         on = CorePort.ok(r) && CorePort.b(r, CoreProtocol.KEY_ON);
     }
 
@@ -59,9 +58,7 @@ public final class HudFields {
         String text = String.join("\n", f);
         long now = clock.getAsLong();
         if (text.equals(sent) && now - sentAt < KEEP_MS) return false;
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_FIELDS, f.clone());
-        Map<String, Object> r = core.call(CoreProtocol.CAP_HUD + "." + CoreProtocol.HUD_PUT, a);
+        Map<String, Object> r = core.call(CoreProtocol.CAP_HUD + "." + CoreProtocol.HUD_PUT, CoreProtocol.KEY_FIELDS, f.clone());
         if (!CorePort.ok(r)) return false;
         if (r.containsKey(CoreProtocol.KEY_ON)) on = CorePort.b(r, CoreProtocol.KEY_ON);
         sent = text;

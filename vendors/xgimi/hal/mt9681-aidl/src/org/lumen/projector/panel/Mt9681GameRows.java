@@ -2,8 +2,10 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.R;
 import org.lumen.projector.game.GameFrameRate;
 import org.lumen.projector.game.GameHal;
 import org.lumen.projector.game.GameState;
@@ -14,7 +16,6 @@ import org.lumen.projector.source.HdmiRules;
 
 import java.util.function.Consumer;
 
-import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.projector.panel.MenuTokens.*;
 
@@ -29,6 +30,7 @@ final class Mt9681GameRows extends Mt9681Rows {
     }
 
     private final Mt9681ProRows pro;
+    private final Mt9681HdmiRows hdmi;
     private final Calls calls;
     /** The last {@link #readRows} pass read a running game mode (148) on an HDMI input. */
     private boolean running;
@@ -39,7 +41,7 @@ final class Mt9681GameRows extends Mt9681Rows {
         @Override protected void run(FeatureId f, String v, Job job, Consumer<Result> cb) {
             calls.run(f, v, () -> {
                 Result r = job.run(env.game);
-                return r == null ? Result.done(readNow()) : r.with(readNow());
+                return r == null ? check(true) : r.with(env.now.get());
             }, cb);
         }
 
@@ -60,7 +62,7 @@ final class Mt9681GameRows extends Mt9681Rows {
         /** The user's own original frame first, then the switch, which would drop the tone mapping of HDR10. */
         @Override protected boolean mode(int level, GameHal h) throws Exception {
             final boolean[] ok = {false};
-            if (frameRow()) GameFrameRate.look(hdmi, env.pro, env.picture, features);
+            if (env.features.contains(FeatureId.GAME_NATIVE_FPS)) GameFrameRate.look(env.hdmi, picture, env.features);    // has is that of GameRows here
             pro.keepHdrMapping(() -> ok[0] = GameSwitch.set(h, level) && level(h) == level);
             if (ok[0]) host.gameChosen(level);
             return ok[0];
@@ -69,28 +71,41 @@ final class Mt9681GameRows extends Mt9681Rows {
         @Override protected boolean switched(boolean signal, GameHal h) throws Exception { return h.allm() == signal; }
     };
 
-    Mt9681GameRows(RowsEnv env, Mt9681ProRows pro, Calls calls) {
+    /** {@code hdmi}: the section that is read before this one. */
+    Mt9681GameRows(RowsEnv env, Mt9681ProRows pro, Mt9681HdmiRows hdmi, Calls calls) {
         super(env);
         this.pro = pro;
+        this.hdmi = hdmi;
         this.calls = calls;
+        toggle(FeatureId.GAME_NATIVE_FPS)                              // Lumen option, off = stock (GameOriginalFrame)
+                .reads(() -> PictureHolds.frameGame().on())
+                .sends(want -> PictureHolds.frameGame().option(want))
+                .then(() -> GameFrameRate.look(env.hdmi, picture, env.features));      // game mode on now: kept or given back
     }
 
     /** The game mode, GameState.UNKNOWN when the vendor's answers do not fit. */
     private static int level(GameHal h) throws Exception { return GameState.mode(h.gameNow()); }
 
-    /** {@code onHdmi}: an HDMI input was on the window in this pass. */
-    public void readRows(MenuState.Builder b, boolean onHdmi) {
+    @Override public void readRows(MenuState.Builder b) {
         running = false;                                                 // of an earlier read: the input may be gone since then
-        if (frameRow()) b.on(FeatureId.GAME_NATIVE_FPS, PictureHolds.frameGame().on());
-        if (!onHdmi) return;
-        read(b, x -> {
-            GameState now = env.game.gameNow();
-            if (now == null) return;
-            running = now.running;
-            x.put(FeatureId.GAME_MODE, GAME_TOKENS[now.mode()]);
-            if (HdmiRules.allmShown(now.mode())) x.put(FeatureId.GAME_ALLM, env.game.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
-            if (HdmiRules.speedShown(now.mode()) && GameState.isSpeed(now.option)) x.put(FeatureId.GAME_SPEED, GameState.topSpeed(now.option) ? SPEED_TOP : SPEED_BASIC);
-        });
+        super.readRows(b);
+        if (hdmi.onHdmi()) {
+            read(b, this::readGame);
+            return;
+        }
+        b.hide(FeatureId.GAME_MODE).hide(FeatureId.GAME_SPEED).hide(FeatureId.GAME_ALLM);      // the vendor keeps them for the input on the window
+        if (host != null && has(FeatureId.GAME_MODE)) b.note(MenuSpec.GAME, host.text(R.string.hdmi_only));
+    }
+
+    private void readGame(MenuState.Builder b) throws Exception {
+        GameState now = env.game.gameNow();
+        if (now == null) return;
+        running = now.running;
+        b.put(FeatureId.GAME_MODE, GAME_TOKENS[now.mode()]);
+        boolean allm = HdmiRules.allmShown(now.mode()), speed = HdmiRules.speedShown(now.mode());
+        b.hideIf(FeatureId.GAME_ALLM, !allm).hideIf(FeatureId.GAME_SPEED, !speed);
+        if (speed) b.put(FeatureId.GAME_SPEED, !GameState.isSpeed(now.option) ? "" : GameState.topSpeed(now.option) ? SPEED_TOP : SPEED_BASIC);
+        if (allm) b.put(FeatureId.GAME_ALLM, env.game.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
     }
 
     /** HAL thread, after {@link #readRows}: the vendor runs its own game picture, whatever the picture getter answers. */
@@ -98,15 +113,4 @@ final class Mt9681GameRows extends Mt9681Rows {
 
     /** Any thread: the three rows of the game mode; false when {@code value} is none of theirs. */
     boolean write(FeatureId feature, String value, Consumer<Result> cb) { return rows.set(feature, value, cb); }
-
-    @Override public Result set(FeatureId feature, String value) {
-        if (feature != FeatureId.GAME_NATIVE_FPS) return null;
-        if (!frameRow()) return Result.refused(R_UNAVAILABLE, readNow());   // Lumen option, off = stock (GameOriginalFrame)
-        boolean done = PictureHolds.frameGame().option(onOff(value));
-        if (done) GameFrameRate.look(hdmi, env.pro, env.picture, features);   // game mode on now: kept or given back
-        return check(done);
-    }
-
-    /** The option Allow original frame rate in game mode: this unit's row (Mt9681Features), the motion row's calls. */
-    private boolean frameRow() { return features.contains(FeatureId.GAME_NATIVE_FPS); }
 }

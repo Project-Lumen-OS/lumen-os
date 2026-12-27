@@ -5,7 +5,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.function.BiFunction
-import org.lumen.models.Json
+import org.lumen.imageplan.readJsonObject
 import org.lumen.models.Models
 import org.lumen.release.Guides
 import org.lumen.release.REPOSITORY
@@ -17,7 +17,7 @@ class TableStep : BiFunction<File, List<String>, List<String>> {
         val token = System.getenv("GH_TOKEN")?.ifBlank { null }
         val list = GitHub(LiveLists.REPOSITORY, token).file(LiveLists.TAG, LiveList.THIRD.file) ?: return listOf("${LiveList.THIRD.file} is not out")
         val table = ModelsTable(Models.of(root.toPath()), Guides.of(root.toPath()))
-        val lines = table.lines(Json.parse(list) as Json.Table, GitHub(REPOSITORY, token).releases())
+        val lines = table.lines(readJsonObject(list), GitHub(REPOSITORY, token).releases())
         for (name in files.ifEmpty { ModelsTable.files }) {
             val file: Path = root.toPath().resolve(name)
             val (old, new) = Files.readString(file).let { it to table.renew(name, it, lines) }

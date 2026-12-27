@@ -51,6 +51,12 @@ public final class Lamp {
 
     private static final AtomicInteger GEN = new AtomicInteger();
 
+    /** The generation of an on that ended without its light, 0 for none. Main thread. */
+    private static int sDark;
+    static final long BACK_MS = 1_000;
+    /** The vendor's process has started again: that on once more, unless something else was asked of the lamp since. */
+    private static final Runnable BACK = () -> Ui.main().postDelayed(() -> { if (sDark != 0 && sDark == GEN.get()) on("the vendor is back", null); }, BACK_MS);
+
     private Lamp() {}
 
     /** Lamp off (lamp-only standby, before STR). Main thread. */
@@ -120,10 +126,13 @@ public final class Lamp {
             if (Boolean.TRUE.equals(on)) {
                 Log.i(TAG, "on (" + why + "): 196 reads on after " + el + " ms");
                 deliver(done, true);
+                LampLoan.lit();
                 return;
             }
             if (el >= maxMs) {
-                Log.w(TAG, "on (" + why + "): 196 reads " + on + " after " + el + " ms, giving up");
+                Log.w(TAG, "on (" + why + "): 196 reads " + on + " after " + el + " ms, giving up until the vendor starts again");
+                sDark = gen;
+                Hal.addConnectedListener(BACK);
                 deliver(done, on);
                 return;
             }

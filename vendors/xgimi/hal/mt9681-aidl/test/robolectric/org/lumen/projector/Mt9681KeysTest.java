@@ -19,6 +19,7 @@ import android.view.KeyEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 import org.junit.After;
 import org.junit.Before;
@@ -67,6 +68,8 @@ public final class Mt9681KeysTest {
         Screen.ofX50();
         setup(1);
         Assistant.install(app, new AssistantHost(false));
+        // the child lock is asked on a thread of its own: here at once
+        ReflectionHelpers.setStaticField(ReflectionHelpers.loadClass(getClass().getClassLoader(), "org.lumen.remote.keys.KeyApps"), "door", (Executor) Runnable::run);
     }
 
     /** What a test left under way on the auto keystone screen or in a property is gone for the next one. */

@@ -2,7 +2,6 @@
 package org.lumen.projector.hal;
 
 import org.lumen.hal.ParcelWords;
-import org.lumen.projector.picture.ColorHal;
 
 /**
  * The words of the calls that carry a parcelable, an array of bytes or a text, laid out as the stable AIDL proxies of the stock write them, and the words of their answers read
@@ -41,12 +40,12 @@ public final class GmpfParcels {
 
     /** GmTvManager 117 setHsyColorModel(0, type, values): the window, the type, then the array. */
     static int[] hsySet(int type, byte[] values) {
-        return ParcelWords.concat(new int[] {ColorHal.WINDOW, type}, ParcelWords.byteArray(values));
+        return ParcelWords.concat(new int[] {ColorGmpf.WINDOW, type}, ParcelWords.byteArray(values));
     }
 
     /** GmTvManager 118 getHsyColorModel(0, type, out byte[7]): the out array goes as its length only. */
     static int[] hsyGet(int type) {
-        return new int[] {ColorHal.WINDOW, type, HSY_BYTES};
+        return new int[] {ColorGmpf.WINDOW, type, HSY_BYTES};
     }
 
     /** The seven values of a 118 reply (return, the array), null when the call failed or the length differs. */

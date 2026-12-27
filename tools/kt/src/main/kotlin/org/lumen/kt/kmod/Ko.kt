@@ -162,6 +162,9 @@ class Ko(val path: String, val data: ByteArray) {
     val vermagic: String? get() = info["vermagic"]
     val depends: List<String> get() = info["depends"]?.split(',')?.filter { it.isNotEmpty() } ?: emptyList()
     val elfClass: Int get() = if (is64) 2 else 1
+    /** As kprofiles.tsv calls it, `?` for anything else. */
+    val arch: String get() = if (is64 && machine == EM_AARCH64) "arm64" else if (!is64 && machine == EM_ARM) "arm32" else "?"
+    val moduleLayout: Long? get() = versions["module_layout"]
 
     private fun u16(o: Int) = b.getShort(o).toInt() and 0xffff
     private fun u32(o: Int) = b.getInt(o).toLong() and 0xffffffffL

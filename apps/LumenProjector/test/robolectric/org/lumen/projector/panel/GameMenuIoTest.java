@@ -126,15 +126,15 @@ public final class GameMenuIoTest {
         open();
         int[] colorSpaces = {4, 1, 7, 2, 3};
         for (int menu = 4; menu >= 0; menu--) {
-            set(GmModel.CS, menu);
+            set(GmItem.CS.token, menu);
             assertThat(projector.colorSpace).isEqualTo(colorSpaces[menu]);
             assertThat(back).isEqualTo(menu);
             assertThat(after.cs).isEqualTo(menu);
         }
-        set(GmModel.SND, 3);
+        set(GmItem.SND.token, 3);
         assertThat(projector.sound).isEqualTo(193);
-        assertThat(GmModel.plain(GmModel.SND, back)).isEqualTo(3);
-        set(GmModel.AR, 2);
+        assertThat(GmModel.plain(GmItem.SND, back)).isEqualTo(3);
+        set(GmItem.AR.token, 2);
         assertThat(projector.aspect).isEqualTo(5);
         assertThat(GmModel.arOf(back)).isEqualTo(2);
         set(GmModel.SPEED, 2);
@@ -146,26 +146,26 @@ public final class GameMenuIoTest {
     /** A style or the HDR item moves rows that it is not itself: an open menu reads them all again. */
     @Test public void whatIsNoRowIsReadAgainByAnOpenMenu() {
         open();
-        set(GmModel.SND, 3);
+        set(GmItem.SND.token, 3);
         assertWithMessage("nobody shows the values").that(reads).isEqualTo(0);
         store.listen(st -> { });
-        set(GmModel.SND, 1);
+        set(GmItem.SND.token, 1);
         assertThat(reads).isEqualTo(1);
         set(GmModel.SPEED, 2);
         assertThat(reads).isEqualTo(2);
         projector.takes = false;
-        set(GmModel.SND, 2);
+        set(GmItem.SND.token, 2);
         assertWithMessage("not taken").that(reads).isEqualTo(2);
     }
 
     @Test public void whatIsNotTakenIsNotTold() {
         open();
         projector.takes = false;
-        set(GmModel.SND, 1);
+        set(GmItem.SND.token, 1);
         assertThat(back).isEqualTo(190);
-        set(GmModel.CS, 9);
+        set(GmItem.CS.token, 9);
         assertThat(back).isEqualTo(GmModel.BAD);
-        set(GmModel.VRR, 1);
+        set(GmItem.VRR.token, 1);
         assertWithMessage("no item of this projector").that(back).isEqualTo(GmModel.BAD);
         assertThat(told).isEmpty();
     }

@@ -4,7 +4,7 @@ package org.lumen.aipq;
 /**
  * An option of the user under which Lumen changes a value of the vendor for a while and owes it back: what it keeps in the family's store,
  * written and read back, so that a debt outlives the app. When the value is lent and when it goes back is the rule of each option
- * ({@link GameOriginalFrame}, {@link ThreeDOriginalFrame}). No vendor call here.
+ * ({@link GameOriginalFrame}, {@link ThreeDOriginalFrame}, {@link ThreeDBlack}). No vendor call here.
  */
 abstract class LentValue {
     static final int ON = 1, NONE = PictureHold.NONE;
@@ -26,7 +26,7 @@ abstract class LentValue {
     public final boolean on() { return get(option) == ON; }
 
     /** The option's row: stored and read back (false when the store did not take it). Off keeps what is owed. */
-    public final boolean option(boolean on) { return put(option, on ? ON : 0); }
+    public boolean option(boolean on) { return put(option, on ? ON : 0); }
 
     interface Step { int run() throws Exception; }
 

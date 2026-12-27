@@ -7,9 +7,6 @@ import org.junit.jupiter.api.Test;
 
 final class StockPatternTest {
     @Test void theFeatureListOfTheUnitNamesThePattern() {
-        assertWithMessage("feature keys")
-                .that(StockPattern.KEY_ADAPTIVE + "|" + StockPattern.KEY_IMAGE)
-                .isEqualTo("support_Adaptived_AK|obstacle_ak_image_type");
         assertWithMessage("RS 20 (5, no type): the board, ak4_bg").that(StockPattern.board("5", null)).isTrue();
         assertWithMessage("type 0: the board, ak4_bg").that(StockPattern.board("5", "0")).isTrue();
         assertWithMessage("adaptive 4: the board").that(StockPattern.board("4", null)).isTrue();

@@ -40,6 +40,8 @@ internal class Affected(val modules: Set<String>, val apps: Boolean, val whole: 
         private val BUILD = listOf("build-logic/", "gradle/", "image-plan/packaging-tasks/", "image-plan/src/main/kotlin/org/lumen/imageplan/appsource/", "tools/container/", "tools/models/", "inputs.lock")
         private val APPS = listOf("apps/", "devices/", "keys/public/", "vendors/")
         private const val PLAN = "image-plan/"
+        /** The project with the tests of the programs behind the images. No package is made of its files. */
+        private const val IMAGE_TESTS = "image-plan/test/"
         private val TEXTS = listOf("changes/", "docs/", "LICENSES/")
 
         /** Words that people read. The guards of the tree read all of them, and a module only those that it names. */
@@ -56,7 +58,7 @@ internal class Affected(val modules: Set<String>, val apps: Boolean, val whole: 
                 val here = askers.filter { it.reads(path) }
                 if (here.isEmpty() && !isText(path) && (APPS + PLAN).none(path::startsWith)) return everything("nobody has named $path")
                 touched += here.map { it.name }
-                if (!isText(path) && (APPS + PLAN).any(path::startsWith)) apps = true
+                if (!isText(path) && !path.startsWith(IMAGE_TESTS) && (APPS + PLAN).any(path::startsWith)) apps = true
             }
             do { val more = touched.addAll(askers.filter { asker -> asker.needs.any(touched::contains) }.map { it.name }) } while (more)
             return Affected(touched, apps)
@@ -70,8 +72,8 @@ internal class Affected(val modules: Set<String>, val apps: Boolean, val whole: 
         /** The answer for this build: what lies between the commit -Psince and this one, or everything without it. Asked when all projects are configured. */
         fun of(root: Project): Affected = root.extensions.run { findByName(KEY) as Affected? ?: find(root).also { add(Affected::class.java, KEY, it) } }
 
-        /** The projects with tests of their own. image-plan has its own way, and every row asks all of it. */
-        fun modules(root: Project): List<Project> = root.subprojects.filter { it.plugins.hasPlugin(HostTestPlugin::class.java) || it.plugins.hasPlugin(KotlinPlugin::class.java) }
+        /** The projects with tests of their own, but for those of the images, which take as long as a third of all others. They are the row images, and every change asks them. */
+        fun modules(root: Project): List<Project> = root.subprojects.filter { (it.plugins.hasPlugin(HostTestPlugin::class.java) || it.plugins.hasPlugin(KotlinPlugin::class.java)) && it.path != ":image-plan-test" }
 
         private fun find(root: Project): Affected {
             val all = modules(root)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -8,9 +9,13 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.concurrent.Executor;
+import java.util.concurrent.Callable;
 import java.util.function.IntConsumer;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -37,8 +42,8 @@ import org.lumen.moduleapi.CoreProtocol;
  * (IEC 60958, two channels) cannot carry it, and a source told "5.1 PCM" would send what the receiver never gets, so
  * {@code pcm} is refused without eARC and Core takes the PCM layer back the moment eARC goes ({@link #onEarc}); (2)
  * every copy passes the gate; (3) one holder per layer; (4) kill switch: a holder's session dies, closes or its package
- * goes ({@link #clientGone}) = its layer goes, each input reloaded when it is on screen; (5) a reboot drops the binds
- * (tmpfs). Dolby Vision off is offered only on inputs whose stock files carry the block (hdmi_dv lists no verb on a
+ * goes ({@link #clientGone}) = its layer goes, each input reloaded when it is on screen, and what the bridge or that input does not do is
+ * asked again ({@link Debt}); (5) a reboot drops the binds (tmpfs). Dolby Vision off is offered only on inputs whose stock files carry the block (hdmi_dv lists no verb on a
  * unit whose inputs have none).
  *
  * <p>What the PCM copies do NOT do: route the PCM. With them the receiver gets what the vendor's default sound path
@@ -53,8 +58,8 @@ import org.lumen.moduleapi.CoreProtocol;
  * and the projector app was killed). A pcm or set that comes while a bind or unbind runs is refused busy instead of
  * waiting. A gone holder's release runs on the worker given at construction, never on the thread that reports it
  * (Core's gone thread is the family's HAL thread). The lock of the slow calls is taken only by module binder threads,
- * the worker and the family's watcher ({@link #onPort}, {@link #onEarc}, {@link #leftover}, {@link #learn}): never
- * call those on the main thread.
+ * the worker and the family's watcher ({@link #onPort}, {@link #onEarc}, {@link #startup}): never call those on the
+ * main thread.
  */
 public final class HdmiAudioCap implements CoreCalls.Capability {
     /** The family's side: its vendor files, the root bridge, the relink and the eARC link. */
@@ -68,8 +73,11 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         /** Binds these copies over the vendor files (replaces an earlier bind). */
         boolean bind(Map<String, byte[]> files) throws Exception;
 
-        /** Takes every bind away: the vendor files are stock again. */
+        /** Takes every bind away: true when the vendor files are stock again, else it is asked again ({@link Debt}). */
         boolean unbind() throws Exception;
+
+        /** The same at the start of Core: whether an earlier run of the app had left binds, null when the bridge did not do it. */
+        default Boolean unbindLeft() throws Exception { return unbind() ? Boolean.FALSE : null; }
 
         /** The HDMI input on screen (1..4), 0 when none (a cheap read). */
         int shownPort();
@@ -91,58 +99,91 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     /** What an input read when an earlier run of the app left a bind: it reads the stock files when on screen. */
     private static final String LEFTOVER = "leftover";
 
+    /** What the copies say: LPCM channels (0: the stock audio), the inputs without Dolby Vision, the Target Min PQ code of dv_black (-1: stock). */
+    private record Layers(int channels, Set<Integer> dvOff, int floor) {
+        static final Layers STOCK = new Layers(0, Set.of(), -1);
+
+        Layers withChannels(int n) { return new Layers(n, dvOff, floor); }
+
+        Layers withDvOff(Set<Integer> inputs) { return new Layers(channels, inputs, floor); }
+
+        Layers withFloor(int code) { return new Layers(channels, dvOff, code); }
+    }
+
+    /** A layer that one module holds at a time. The monitor of the owner guards it. */
+    private static final class Lease {
+        /** The layer as in the vendor's files, the others as they are. */
+        final UnaryOperator<Layers> stock;
+        /** How the log begins when it goes. */
+        final String back;
+        /** Who holds it, and whose pcm or set runs now; null: nobody. */
+        Object holder, asking;
+
+        Lease(String back, UnaryOperator<Layers> stock) {
+            this.back = back;
+            this.stock = stock;
+        }
+
+        boolean other(Object client) { return holder != null && !CoreCalls.sameApp(holder, client); }
+
+        /** {@code client} has it, or will when its call is through. */
+        boolean of(Object client) { return client != null && (client.equals(holder) || client.equals(asking)); }
+    }
+
+    /** What lies over the vendor files and belongs to nobody. UNKNOWN: the bridge has not said yet whether an earlier run of the app left copies. */
+    private enum Left { NOTHING, COPIES, UNKNOWN }
+
     private final Unit unit;
     /** Where the release of a gone holder runs (the family's bridge thread). */
-    private final Executor worker;
+    private final Debt.Worker worker;
+    /** The bridge still owes the vendor files, or the input on screen has not read its files yet. */
+    private final Debt debt;
     /** Held across the unit's slow calls, one at a time; never together with a wait for this object's monitor. */
     private final Object io = new Object();
-    private final Dolby dolby = new Dolby();
-    /** the PCM layer: its holder and channel count (0 = none, without a holder) */
-    private Object holder;
-    private int channels;
-    /** the Dolby Vision layer: its holder and the inputs whose Dolby Vision is off */
-    private Object dvHolder;
-    private final Set<Integer> dvOff = new TreeSet<>();
+    private final Lease pcm = new Lease("back: ", l -> l.withChannels(0)), dv = new Lease("dolby vision back: ", l -> l.withDvOff(Set.of()));
+    private Layers layers = Layers.STOCK;
     /** the inputs whose stock files carry the Dolby block, null until the stock files were read */
     private Set<Integer> dvPorts;
-    /** dv_black's floor (Core API 11): the Target Min PQ code of every Dolby block, -1 = stock */
-    private int floor = -1;
     /** binds and unbinds running or waiting for {@link #io}: a pcm or set meanwhile is busy */
     private int steps;
-    /** the client whose pcm or set runs now, null when none */
-    private Object binding;
     /** per input the copies bound for it now (their names and contents); absent = its stock files */
-    private final Map<Integer, String> want = new TreeMap<>();
+    private Map<Integer, String> want = Map.of();
     /** per input what it read last as far as Core knows; absent = its stock files */
     private final Map<Integer, String> loaded = new TreeMap<>();
     private String last = "";
+    /** Under {@link #io}. */
+    private Left left = Left.NOTHING;
 
-    /** A capability whose gone holders are released on the reporting thread (the host tests). */
+    /** A capability whose gone holders are released on the reporting thread, tried once (the host tests). */
     public HdmiAudioCap(Unit unit) {
-        this(unit, Runnable::run);
+        this(unit, Debt.ONCE);
     }
 
     /** {@code worker}: the thread a gone holder's release runs on, never the main or a HAL thread. */
-    public HdmiAudioCap(Unit unit, Executor worker) {
+    public HdmiAudioCap(Unit unit, Debt.Worker worker) {
         this.unit = unit;
         this.worker = worker;
+        debt = new Debt(worker, this::again);
     }
 
     /** The capability "hdmi_dv" (Core API level 10) over the same copy set. */
-    public CoreCalls.Capability dolby() {
-        return dolby;
-    }
+    public CoreCalls.Capability dolby() { return new Dolby(); }
 
-    @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
-        switch (verb) {
-            case VERB_INFO: return info(client);
-            case VERB_PCM: return pcm(args, client);
-            case VERB_BACK: {
-                release("back", client);
-                return info(client);
+    @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
+        return switch (verb) {
+            case VERB_INFO -> info(client);
+            case VERB_PCM -> {
+                Object n = args == null ? null : args.get(CoreProtocol.KEY_CHANNELS);
+                String why = n instanceof Integer channels && (channels == 6 || channels == 8)
+                        ? take(pcm, client, l -> l.withChannels(channels), "pcm " + channels) : CHANNELS;
+                yield why == null ? info(client) : CoreCalls.refused(why);
             }
-            default: return null;
-        }
+            case VERB_BACK -> {
+                release(pcm, "back", client);
+                yield info(client);
+            }
+            default -> null;
+        };
     }
 
     @Override public String[] verbs() {
@@ -150,52 +191,70 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, String> limits() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put(CoreProtocol.KEY_CHANNELS, "6|8");
-        m.put(CoreProtocol.KEY_EARC, "required");
-        m.put(CoreProtocol.KEY_ROUTE, unit.route());
-        return m;
+        return Map.of(CoreProtocol.KEY_CHANNELS, "6|8", CoreProtocol.KEY_EARC, "required", CoreProtocol.KEY_ROUTE, unit.route());
     }
 
+    @Override public void clientGone(Object client) { gone(pcm, client); }
+
     /** The kill switch: returns at once; the holder's copies go on the worker (after a bind of it that still runs). */
-    @Override public void clientGone(Object client) {
-        if (client == null) return;
+    private void gone(Lease lease, Object client) {
         synchronized (this) {
-            if (!client.equals(holder) && !client.equals(binding)) return;
+            if (!lease.of(client)) return;
         }
-        worker.execute(() -> release("client gone", client));
+        worker.post(() -> release(lease, "client gone", client), 0);
     }
 
     /** The family's HDMI session moved to {@code port} (0 = none): a due reload of that input. The family's watcher. */
     public void onPort(int port) {
         if (port <= 0) return;
         synchronized (io) {
+            unbindLeft();
             reloadIfDue(port);
+            settle(port, Debt.FIRST_MS);
         }
     }
+
+    /** The time of the next try has come: the bridge first, then the input on screen. */
+    private void again(long next) {
+        synchronized (io) {
+            boolean first = left == Left.UNKNOWN;
+            unbindLeft();
+            syncShown(next);
+            if (first && left != Left.UNKNOWN) learn();       // the bridge was not there at the start
+        }
+    }
+
+    /** Under {@link #io}: what the bridge or the input {@code port} on screen did not do is asked again in {@code next} ms. */
+    private void settle(int port, long next) {
+        if (left != Left.NOTHING || due(port)) debt.owe(next);
+    }
+
+    /** {@code port} has read other files than those of now. */
+    private synchronized boolean due(int port) { return !Objects.equals(want.get(port), loaded.get(port)); }
 
     /** The eARC link changed: without it the PCM layer goes at once (plain ARC carries two channels). The watcher. */
     public void onEarc(boolean linked) {
         if (linked) return;
-        synchronized (this) {
-            if (holder == null && steps == 0) return;
+        synchronized (io) {
+            if (left != Left.NOTHING) {
+                unbindLeft();
+                syncShown();
+            }
         }
-        release("eARC gone", null);
+        release(pcm, "eARC gone", null);
     }
 
     /**
-     * Core started while a bind of an earlier run was still there (the projector app restarted; the root bridge said it
-     * took binds away): these inputs may still hold a copy and read the stock file again when they are on screen.
+     * Core has started: the binds that an earlier run of the app has left go, and the inputs are read once ({@link #learn}). A bridge that
+     * does not answer yet is asked again. The family's bridge thread.
      */
-    public void leftover(int... ports) {
-        if (ports == null) return;
-        synchronized (this) {
-            for (int p : ports) if (p > 0) loaded.put(p, LEFTOVER);
-            last = "leftover binds taken back";
-        }
+    public void startup() {
         synchronized (io) {
+            left = Left.UNKNOWN;
+            unbindLeft();
             syncShown();
         }
+        learn();
     }
 
     /**
@@ -207,13 +266,8 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
             synchronized (this) {
                 if (dvPorts != null) return;
             }
-            Map<String, byte[]> stock;
-            try {
-                stock = unit.stock();
-            } catch (Exception e) {
-                return;
-            }
-            if (stock != null && !stock.isEmpty()) learn(stock);
+            Map<String, byte[]> stock = stock();
+            if (!stock.isEmpty()) learn(stock);
         }
     }
 
@@ -222,237 +276,250 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         return last;
     }
 
-    private Map<String, Object> pcm(Map<String, Object> args, Object client) throws Exception {
-        Object c = args == null ? null : args.get(CoreProtocol.KEY_CHANNELS);
-        int ch = c instanceof Integer ? (Integer) c : -1;
-        if (ch != 6 && ch != 8) return refused(CHANNELS);
+    /**
+     * {@code client} wants its layer as {@code change} makes it. Null when it is so now, or the refusal. Nobody waits for the bridge: while a
+     * bind or unbind runs the answer is busy, and so nobody else becomes the holder meanwhile.
+     */
+    private String take(Lease lease, Object client, UnaryOperator<Layers> change, String what) {
         synchronized (this) {
-            if (holder != null && !CoreCalls.sameApp(holder, client)) return refused(BUSY);
-            if (steps > 0) return refused(BUSY);              // a bind or unbind runs: nobody waits for the bridge
+            if (lease.other(client) || steps > 0) return BUSY;
             steps++;
-            binding = client;
+            lease.asking = client;
         }
-        try {
-            synchronized (io) {
-                return bindPcm(ch, client);
-            }
-        } finally {
+        return onBridge(() -> {
+            if (lease == pcm && !unit.earcLinked()) return NO_EARC;
+            Layers next;
+            boolean same;
             synchronized (this) {
-                steps--;
-                binding = null;
+                next = change.apply(layers);
+                same = next.equals(layers);
+                if (same) lease.holder = holder(lease, next, client);      // the copies of its earlier life are its own now, and stay
             }
-        }
-    }
-
-    /** The PCM layer of {@code ch} channels for {@code client}; under {@link #io}, never under the monitor. */
-    private Map<String, Object> bindPcm(int ch, Object client) throws Exception {
-        if (!unit.earcLinked()) return refused(NO_EARC);
-        Set<Integer> off;
-        int fl;
-        synchronized (this) {                             // nobody else became the holder since: steps keeps them out
-            if (ch == channels) {
-                holder = client;                          // the copies of its earlier life are its own now, and stay
-                return info(client);
-            }
-            off = new TreeSet<>(dvOff);
-            fl = floor;
-        }
-        String why = rebind(ch, off, fl, n -> {
-            holder = client;
-            channels = ch;
-            last = "pcm " + ch + " files " + n;
+            return same ? null : rebind(next, n -> {
+                lease.holder = holder(lease, next, client);
+                last = what + " files " + n;
+            });
         });
-        return why == null ? info(client) : refused(why);
     }
 
-    /** The PCM layer goes (of {@code client} only, or of anyone when null): waits for a bind that runs. */
-    private void release(String why, Object client) {
+    /** Nobody holds a layer that says what the vendor's files say. */
+    private static Object holder(Lease lease, Layers now, Object client) { return lease.stock.apply(now).equals(now) ? null : client; }
+
+    /** The layer goes (of {@code client} only, or of anyone when null): waits for a bind that runs. */
+    private void release(Lease lease, String why, Object client) {
         synchronized (this) {
-            if (client != null && !client.equals(holder) && !client.equals(binding)) return;   // nothing of its
+            if (client != null && !lease.of(client)) return;      // nothing of its
             steps++;
         }
+        this.<Void>onBridge(() -> {
+            Layers without;
+            synchronized (this) {
+                boolean its = lease.holder != null && (client == null || client.equals(lease.holder));
+                without = its ? lease.stock.apply(layers) : null;
+            }
+            if (without == null) return null;
+            String r = rebind(without, n -> {
+                lease.holder = null;
+                last = lease.back + why;
+            });
+            if (r != null && !BRIDGE.equals(r)) stockAll(lease.back + why);      // its copies never stay
+            return null;
+        });
+    }
+
+    /** Does {@code job} with the bridge for itself; the caller has counted it in {@link #steps}. */
+    private <T> T onBridge(Supplier<T> job) {
         try {
             synchronized (io) {
-                Set<Integer> off;
-                int fl;
-                synchronized (this) {
-                    if (holder == null || (client != null && !client.equals(holder))) return;
-                    off = new TreeSet<>(dvOff);
-                    fl = floor;
-                }
-                String r = rebind(0, off, fl, n -> {
-                    holder = null;
-                    channels = 0;
-                    last = "back: " + why;
-                });
-                if (r != null && !BRIDGE.equals(r)) stockAll("back: " + why);     // the PCM copies never stay
+                return job.get();
             }
         } finally {
             synchronized (this) {
                 steps--;
+                pcm.asking = dv.asking = null;
             }
         }
     }
 
     /**
-     * Binds the copy set of these layers (PCM of {@code ch} channels, 0 none; Dolby Vision off on the inputs {@code
-     * off}; dv_black's Target Min code {@code fl}, -1 stock), or unbinds when no file changes; under {@link #io}. On
-     * success {@code commit} records the layers under the
-     * monitor (with the number of files bound), then the input on screen reads its files again when they changed.
-     * Returns null, or the refusal: EDID (no usable stock file, a copy the gate refuses), NO_DV, BRIDGE (the bridge
-     * failed: everything is unbound, both layers are gone).
+     * Binds the copy set of {@code next}, or unbinds when no file changes; under {@link #io}, never under the monitor. On success {@code
+     * commit} records the holder under the monitor (with the number of files bound), then the input on screen reads its files again when
+     * they changed. Returns null, or the refusal: EDID (no usable stock file, a copy the gate refuses), NO_DV, BRIDGE (the bridge failed:
+     * everything is unbound, all layers are gone).
      */
-    private String rebind(int ch, Set<Integer> off, int fl, IntConsumer commit) {
+    private String rebind(Layers next, IntConsumer commit) {
         Map<String, byte[]> copies = new LinkedHashMap<>();
-        Map<Integer, String> sig = new TreeMap<>();
-        if (ch > 0 || !off.isEmpty() || fl >= 0) {
-            Map<String, byte[]> stock;
-            try {
-                stock = unit.stock();
-            } catch (Exception e) {
-                stock = null;
-            }
-            if (stock == null || stock.isEmpty() || stock.size() > MAX_FILES) return EDID;
-            for (String name : stock.keySet()) if (port(name) <= 0) return EDID;
-            if (!learn(stock).containsAll(off)) return NO_DV;
-            for (Map.Entry<String, byte[]> f : stock.entrySet()) {
-                int port = port(f.getKey());
-                byte[] e;
-                try {
-                    e = EdidDolby.compose(f.getValue(), ch, off.contains(port), fl);
-                } catch (IllegalArgumentException x) {
-                    synchronized (this) {
-                        last = "refused " + f.getKey() + ": " + x.getMessage();
-                    }
-                    return EDID;
-                }
-                if (!EdidDolby.allowed(f.getValue(), e)) return EDID;
-                if (e == f.getValue()) continue;                  // unchanged: the input keeps the vendor's file
-                copies.put(f.getKey(), e);
-                sig.merge(port, f.getKey() + ":" + java.util.Arrays.hashCode(e) + ";", String::concat);
-            }
-        }
-        boolean ok;
-        try {
-            ok = copies.isEmpty() ? unbindQuietly() : unit.bind(copies);
-        } catch (Exception x) {
-            ok = false;
-        }
-        if (!ok) {
+        Map<Integer, String> inputs = new TreeMap<>();
+        String why = next.equals(Layers.STOCK) ? null : compose(next, copies, inputs);
+        if (why != null) return why;
+        if (!put(copies)) {
             stockAll("bridge refused");
             return BRIDGE;
         }
         synchronized (this) {
-            want.clear();
-            want.putAll(sig);
+            want = inputs;
+            layers = next;
             commit.accept(copies.size());
         }
         syncShown();
         return null;
     }
 
-    /** Every bind away and both layers gone (a bridge that failed, a layer that cannot go alone). Under {@link #io}. */
+    /** The stock files that {@code next} changes into {@code copies}, and what each input reads then into {@code inputs}. Null, or the refusal. */
+    private String compose(Layers next, Map<String, byte[]> copies, Map<Integer, String> inputs) {
+        Map<String, byte[]> stock = stock();
+        if (stock.isEmpty() || stock.size() > MAX_FILES) return EDID;
+        for (String name : stock.keySet()) if (EdidCap.port(name) == EdidCap.NONE) return EDID;
+        if (!learn(stock).containsAll(next.dvOff())) return NO_DV;
+        for (Map.Entry<String, byte[]> f : stock.entrySet()) {
+            String name = f.getKey();
+            int port = EdidCap.port(name);
+            byte[] copy;
+            try {
+                copy = EdidDolby.compose(f.getValue(), next.channels(), next.dvOff().contains(port), next.floor());
+            } catch (IllegalArgumentException x) {
+                synchronized (this) {
+                    last = "refused " + name + ": " + x.getMessage();
+                }
+                return EDID;
+            }
+            if (!EdidDolby.allowed(f.getValue(), copy)) return EDID;
+            if (copy == f.getValue()) continue;                   // unchanged: the input keeps the vendor's file
+            copies.put(name, copy);
+            inputs.merge(port, name + ":" + Arrays.hashCode(copy) + ";", String::concat);
+        }
+        return null;
+    }
+
+    /** Every stock file by its name, none when the bridge does not give them. Under {@link #io}. */
+    private Map<String, byte[]> stock() {
+        try {
+            Map<String, byte[]> stock = unit.stock();
+            return stock == null ? Map.of() : stock;
+        } catch (Exception e) {
+            return Map.of();
+        }
+    }
+
+    /** Under {@link #io}: {@code copies} lie over the vendor files, or nothing does. False when the bridge did not bind them. */
+    private boolean put(Map<String, byte[]> copies) {
+        if (copies.isEmpty()) {
+            unbind();                                             // nobody holds anything, also when the bridge still owes the way back
+            return true;
+        }
+        try {
+            if (!unit.bind(copies)) return false;
+        } catch (Exception x) {
+            return false;
+        }
+        if (left == Left.UNKNOWN) anyMayHoldACopy();
+        left = Left.NOTHING;                                      // they lie in the place of the ones that were left
+        return true;
+    }
+
+    /** Every bind away and all layers gone (a bridge that failed, a layer that cannot go alone). Under {@link #io}. */
     private void stockAll(String why) {
-        unbindQuietly();                                      // a bridge that answered late may still have bound some
+        unbind();                                             // a bridge that answered late may still have bound some
         synchronized (this) {
-            holder = null;
-            channels = 0;
-            dvHolder = null;
-            dvOff.clear();
-            floor = -1;
-            want.clear();
+            pcm.holder = dv.holder = null;
+            layers = Layers.STOCK;
+            want = Map.of();
             last = why;
         }
         syncShown();
     }
 
-    private boolean unbindQuietly() {
-        try {
-            unit.unbind();
-        } catch (Exception ignored) {
-            // the next bind replaces them, a reboot drops them
+    private void unbindLeft() {
+        if (left != Left.NOTHING) unbind();
+    }
+
+    /** {@link #left} says whether a copy still lies there. If so it is asked again (Debt, the next input on screen), the next bind replaces it, a reboot drops it. */
+    private void unbind() {
+        if (left != Left.UNKNOWN) {
+            left = Boolean.TRUE.equals(answer(unit::unbind)) ? Left.NOTHING : Left.COPIES;
+            return;
         }
-        return true;
+        Boolean were = answer(unit::unbindLeft);
+        if (were == null) return;
+        if (were) anyMayHoldACopy();
+        left = Left.NOTHING;
+    }
+
+    /** What the bridge says, null when it says nothing. */
+    private static Boolean answer(Callable<Boolean> question) {
+        try {
+            return question.call();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Copies of an earlier run lay over the files, and any input may have read one: it reads the stock file again when it is on screen. */
+    private synchronized void anyMayHoldACopy() {
+        for (int port = 1; port <= 4; port++) loaded.put(port, LEFTOVER);
+        last = "leftover binds taken back";
     }
 
     /** The input on screen reads its files again when they are not what it read last. Under {@link #io}. */
-    private void syncShown() {
-        reloadIfDue(unit.shownPort());                        // 0, no input: nothing is ever wanted there
+    private void syncShown() { syncShown(Debt.FIRST_MS); }
+
+    private void syncShown(long next) {
+        int port = unit.shownPort();                          // 0, no input: nothing is ever wanted there
+        reloadIfDue(port);
+        settle(port, next);
     }
 
     /** {@code port} reads its files again when they are not what it read last. Under {@link #io}. */
     private void reloadIfDue(int port) {
-        String w, why;
+        if (left != Left.NOTHING) return;                     // it would read the copy again, and count as done
+        String now, why;
         synchronized (this) {
-            w = want.get(port);
-            if (Objects.equals(w, loaded.get(port))) return;
-            why = w == null ? "stock EDID"
-                    : (holder != null ? "multichannel PCM EDID" : "EDID") + (dvOff.contains(port) ? " without Dolby Vision" : "");
+            if (!due(port)) return;
+            now = want.get(port);
+            why = now == null ? "stock EDID"
+                    : (pcm.holder != null ? "multichannel PCM EDID" : "EDID") + (layers.dvOff().contains(port) ? " without Dolby Vision" : "");
         }
         if (!unit.reload(port, why)) return;
         synchronized (this) {
-            if (w == null) loaded.remove(port);
-            else loaded.put(port, w);
+            if (now == null) loaded.remove(port);
+            else loaded.put(port, now);
         }
     }
 
     /** The inputs of these stock files that carry the Dolby block, kept for hdmi_dv. */
     private Set<Integer> learn(Map<String, byte[]> stock) {
-        Set<Integer> dv = new TreeSet<>();
-        for (Map.Entry<String, byte[]> f : stock.entrySet()) {
-            int p = port(f.getKey());
-            if (p > 0 && EdidDolby.hasDv(f.getValue())) dv.add(p);
-        }
+        Set<Integer> ports = new TreeSet<>();
+        stock.forEach((name, edid) -> {
+            if (EdidCap.port(name) != EdidCap.NONE && EdidDolby.hasDv(edid)) ports.add(EdidCap.port(name));
+        });
         synchronized (this) {
-            dvPorts = dv;
+            dvPorts = ports;
         }
-        return dv;
+        return ports;
     }
 
     /** The module's view; the unit's two cheap reads outside the monitor. */
     private Map<String, Object> info(Object client) {
         boolean earc = unit.earcLinked();
         String route = unit.route();
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_EARC, earc);
-        r.put(CoreProtocol.KEY_ROUTE, route);
         synchronized (this) {
-            r.put(CoreProtocol.KEY_HELD, client.equals(holder));
-            r.put(CoreProtocol.KEY_BUSY, holder != null && !CoreCalls.sameApp(client, holder));
-            r.put(CoreProtocol.KEY_CHANNELS, holder != null ? channels : 2);
-            r.put(CoreProtocol.KEY_PORTS, holder != null ? ints(read()) : new int[0]);
+            boolean held = pcm.holder != null;
+            return CorePort.args(CoreProtocol.KEY_EARC, earc, CoreProtocol.KEY_ROUTE, route,
+                    CoreProtocol.KEY_HELD, client.equals(pcm.holder), CoreProtocol.KEY_BUSY, pcm.other(client),
+                    CoreProtocol.KEY_CHANNELS, held ? layers.channels() : 2, CoreProtocol.KEY_PORTS, held ? ints(read()) : new int[0]);
         }
-        return r;
     }
 
     /** The inputs that read the copies bound for them now. Under the monitor. */
     private Set<Integer> read() {
-        Set<Integer> s = new TreeSet<>();
-        for (Map.Entry<Integer, String> w : want.entrySet()) if (w.getValue().equals(loaded.get(w.getKey()))) s.add(w.getKey());
+        Set<Integer> s = new TreeSet<>(want.keySet());
+        s.removeIf(this::due);
         return s;
     }
 
-    private static int[] ints(Set<Integer> s) {
-        int[] p = new int[s.size()];
-        int k = 0;
-        for (int x : s) p[k++] = x;
-        return p;
-    }
+    private static int[] ints(Set<Integer> s) { return s.stream().mapToInt(Integer::intValue).toArray(); }
 
-    private static Map<String, Object> refused(String why) {
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_REFUSED, true);
-        r.put(CoreProtocol.KEY_REASON, why);
-        return r;
-    }
-
-    /** The input of a vendor EDID file name: "edid21_freesync_3.bin" -> 3; 0 when the name is no such file. */
-    public static int port(String name) {
-        if (name == null || !name.matches("edid[0-9a-z_]*_[1-4]\\.bin")) return 0;
-        return name.charAt(name.length() - 5) - '0';
-    }
-
-    /** The inputs that hold or may hold a copy (the tests and the log). */
+    /** The inputs that hold or may hold a copy (the tests). */
     synchronized Set<Integer> held() {
         return Collections.unmodifiableSet(new TreeSet<>(loaded.keySet()));
     }
@@ -468,120 +535,67 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
      * No verb on a unit whose inputs carry no Dolby block (caps then lacks it).
      */
     private final class Dolby implements CoreCalls.Capability {
-        /** the client whose set runs now */
-        private Object setting;
-
         @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
-            switch (verb) {
-                case CoreProtocol.HDMI_DV_INFO: return dvInfo(client);
-                case CoreProtocol.HDMI_DV_SET: return set(args, client);
-                case CoreProtocol.HDMI_DV_BACK: {
-                    dvRelease("back", client);
-                    return dvInfo(client);
+            return switch (verb) {
+                case CoreProtocol.HDMI_DV_INFO -> info(client);
+                case CoreProtocol.HDMI_DV_SET -> {
+                    String why = set(args, client);
+                    yield why == null ? info(client) : CoreCalls.refused(why);
                 }
-                default: return null;
-            }
+                case CoreProtocol.HDMI_DV_BACK -> {
+                    release(dv, "back", client);
+                    yield info(client);
+                }
+                default -> null;
+            };
         }
 
         @Override public String[] verbs() {
-            synchronized (HdmiAudioCap.this) {
-                if (dvPorts != null && dvPorts.isEmpty()) return new String[0];   // no input with Dolby Vision
-            }
+            Set<Integer> ports = ports();
+            if (ports != null && ports.isEmpty()) return new String[0];   // no input with Dolby Vision
             return new String[] {CoreProtocol.HDMI_DV_INFO, CoreProtocol.HDMI_DV_SET, CoreProtocol.HDMI_DV_BACK};
         }
 
         @Override public Map<String, String> limits() {
-            Map<String, String> m = new LinkedHashMap<>();
-            synchronized (HdmiAudioCap.this) {
-                StringBuilder s = new StringBuilder();
-                if (dvPorts != null) for (int p : dvPorts) s.append(s.length() == 0 ? "" : "|").append(p);
-                m.put(CoreProtocol.KEY_PORTS, s.toString());
-            }
-            return m;
+            Set<Integer> ports = ports();
+            return Map.of(CoreProtocol.KEY_PORTS, ports == null ? "" : ports.stream().map(String::valueOf).collect(Collectors.joining("|")));
         }
 
-        @Override public void clientGone(Object client) {
-            if (client == null) return;
+        private Set<Integer> ports() {
             synchronized (HdmiAudioCap.this) {
-                if (!client.equals(dvHolder) && !client.equals(setting)) return;
+                return dvPorts;
             }
-            worker.execute(() -> dvRelease("client gone", client));
         }
 
-        private Map<String, Object> set(Map<String, Object> args, Object client) {
-            Object o = args == null ? null : args.get(CoreProtocol.KEY_OFF);
-            if (!(o instanceof int[])) return refused(PORTS);
+        @Override public void clientGone(Object client) { gone(dv, client); }
+
+        private String set(Map<String, Object> args, Object client) {
+            if (args == null || !(args.get(CoreProtocol.KEY_OFF) instanceof int[] list)) return PORTS;
             Set<Integer> off = new TreeSet<>();
-            for (int p : (int[]) o) {
-                if (p < 1 || p > 4) return refused(PORTS);
+            for (int p : list) {
+                if (p < 1 || p > 4) return PORTS;
                 off.add(p);
             }
             synchronized (HdmiAudioCap.this) {
-                if (dvHolder != null && !CoreCalls.sameApp(dvHolder, client)) return refused(BUSY);
-                if (steps > 0) return refused(BUSY);
-                if (dvPorts != null && !dvPorts.containsAll(off)) return refused(NO_DV);
-                steps++;
-                setting = client;
+                if (dv.other(client) || steps > 0) return BUSY;
+                if (dvPorts != null && !dvPorts.containsAll(off)) return NO_DV;
             }
-            try {
-                synchronized (io) {
-                    int ch, fl;
-                    synchronized (HdmiAudioCap.this) {
-                        if (off.equals(dvOff)) {
-                            dvHolder = off.isEmpty() ? null : client;      // as the PCM layer of an earlier life
-                            return dvInfo(client);
-                        }
-                        ch = channels;
-                        fl = floor;
-                    }
-                    String why = rebind(ch, off, fl, n -> {
-                        dvOff.clear();
-                        dvOff.addAll(off);
-                        dvHolder = off.isEmpty() ? null : client;
-                        last = "dolby vision off " + off + " files " + n;
-                    });
-                    return why == null ? dvInfo(client) : refused(why);
-                }
-            } finally {
-                synchronized (HdmiAudioCap.this) {
-                    steps--;
-                    setting = null;
-                }
-            }
+            return take(dv, client, l -> l.withDvOff(off), "dolby vision off " + off);
         }
-    }
 
-    /** The Dolby Vision layer of {@code client} goes: waits for a bind that runs. */
-    private void dvRelease(String why, Object client) {
-        synchronized (this) {
-            if (!client.equals(dvHolder) && !client.equals(dolby.setting)) return;
-            steps++;
-        }
-        try {
-            synchronized (io) {
-                int ch, fl;
-                synchronized (this) {
-                    if (!client.equals(dvHolder)) return;
-                    ch = channels;
-                    fl = floor;
-                }
-                String r = rebind(ch, Collections.emptySet(), fl, n -> {
-                    dvHolder = null;
-                    dvOff.clear();
-                    last = "dolby vision back: " + why;
-                });
-                if (r != null && !BRIDGE.equals(r)) stockAll("dolby vision back: " + why);
-            }
-        } finally {
-            synchronized (this) {
-                steps--;
+        /** The input on screen is read outside the monitor. */
+        private Map<String, Object> info(Object client) {
+            int shown = unit.shownPort();
+            synchronized (HdmiAudioCap.this) {
+                return CorePort.args(CoreProtocol.KEY_PORTS, dvPorts == null ? new int[0] : ints(dvPorts), CoreProtocol.KEY_OFF, ints(layers.dvOff()),
+                        CoreProtocol.KEY_PORT, shown, CoreProtocol.KEY_HELD, client.equals(dv.holder), CoreProtocol.KEY_BUSY, dv.other(client));
             }
         }
     }
 
     /**
      * dv_black's EDID part (Core API 11, DvBlackCap): every copy of an input whose stock files carry a version 2 Dolby
-     * block says Target Min PQ {@code code} ({@link EdidDolby#compose(byte[], int, boolean, int)}; -1 = the stock
+     * block says Target Min PQ {@code code} ({@link EdidDolby#compose}; -1 = the stock
      * floor), in the same copy set as the PCM and Dolby Vision off layers, so a player that tone maps itself (low
      * latency Dolby Vision) aims at the same black as the projector's own DM. Inputs with Dolby Vision off keep it off.
      * Returns null, or the refusal: busy (a bind runs), edid, bridge. Never on the main thread (the bridge's seconds).
@@ -589,46 +603,21 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     public String floor(int code) {
         if (code < -1 || code > 31) return EDID;
         synchronized (this) {
-            if (code == floor) return null;
+            if (code == layers.floor()) return null;
             if (steps > 0) return BUSY;
             steps++;
         }
-        try {
-            synchronized (io) {
-                int ch;
-                Set<Integer> off;
-                synchronized (this) {
-                    ch = channels;
-                    off = new TreeSet<>(dvOff);
-                }
-                return rebind(ch, off, code, n -> {
-                    floor = code;
-                    last = "dolby vision floor " + code + " files " + n;
-                });
-            }
-        } finally {
+        return onBridge(() -> {
+            Layers next;
             synchronized (this) {
-                steps--;
+                next = layers.withFloor(code);
             }
-        }
+            return rebind(next, n -> last = "dolby vision floor " + code + " files " + n);
+        });
     }
 
-    /** dv_black's Target Min code in the copies now, -1 stock (the tests and the log). */
-    public synchronized int floor() {
-        return floor;
-    }
-
-    /** hdmi_dv's view; the input on screen read outside the monitor. */
-    private Map<String, Object> dvInfo(Object client) {
-        int shown = unit.shownPort();
-        Map<String, Object> r = new LinkedHashMap<>();
-        synchronized (this) {
-            r.put(CoreProtocol.KEY_PORTS, dvPorts == null ? new int[0] : ints(dvPorts));
-            r.put(CoreProtocol.KEY_OFF, ints(dvOff));
-            r.put(CoreProtocol.KEY_PORT, shown);
-            r.put(CoreProtocol.KEY_HELD, client.equals(dvHolder));
-            r.put(CoreProtocol.KEY_BUSY, dvHolder != null && !CoreCalls.sameApp(client, dvHolder));
-        }
-        return r;
+    /** dv_black's Target Min code in the copies now, -1 stock (the tests). */
+    synchronized int floor() {
+        return layers.floor();
     }
 }

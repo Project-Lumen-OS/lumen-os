@@ -100,11 +100,7 @@ public final class PortRuleTest {
     }
 
     @Test
-    void theOneConnected() {
-        // the one connected: every state but disconnected and unknown, the provider's names
-        assertWithMessage("connected states").that(PortRule.connected(PortRule.ON) && PortRule.connected(PortRule.ASLEEP)
-                && PortRule.connected(PortRule.NO_SIGNAL) && !PortRule.connected(PortRule.DISCONNECTED)
-                && !PortRule.connected(PortRule.UNKNOWN)).isTrue();
+    void namesOfTheProvider() {
         assertWithMessage("provider names").that("on".equals(n(PortRule.ON)) && "asleep".equals(n(PortRule.ASLEEP))
                 && "no_signal".equals(n(PortRule.NO_SIGNAL)) && "disconnected".equals(n(PortRule.DISCONNECTED))
                 && "unknown".equals(n(PortRule.UNKNOWN))).isTrue();

@@ -30,7 +30,7 @@ final class MirroringPause {
     MirroringPause(Context c, Handler main, Consumer<Runnable> background) {
         lease = new DiscoveryHold.Holder(ms -> background.accept(() -> {
             try {
-                c.getContentResolver().call(CastActivity.MIRACAST, METHOD, ms, null);
+                c.getContentResolver().call(OtherReceivers.MIRACAST, METHOD, ms, null);
             } catch (Throwable t) {
                 Log.i(AirPlayService.TAG, "screen mirroring discovery hold " + ms + " ms: " + t);
             }

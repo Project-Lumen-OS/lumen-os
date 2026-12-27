@@ -59,7 +59,9 @@ public final class GameMenuTest {
     /** A projector whose HDMI input and game mode the test sets. */
     private static final class Projector implements GameMenu.Io {
         int port = 1;
-        boolean game = true, console;
+        /** Null: the vendor does not answer. */
+        Boolean game = true;
+        boolean console;
 
         @Override public void read(int port, Consumer<GameMenu.Snap> cb) { cb.accept(new GameMenu.Snap()); }
         @Override public void apply(String key, int value, int port, GameMenu.ApplyResult cb) { throw new AssertionError("nothing is changed"); }
@@ -209,6 +211,29 @@ public final class GameMenuTest {
         projector.game = true;
         idle(8_000);
         assertThat(GameMenu.isShowing()).isFalse();
+    }
+
+    /** The vendor answers one question of many not in time: the game runs on, with its crosshair, and the held gear still opens the menu. */
+    @Test
+    public void aVendorThatDoesNotAnswerHasNotEndedTheGame() throws Exception {
+        MenuController menu = start();
+        idle(4_000);
+        windows.dismissAll();
+        idle(2_000);
+        projector.game = null;
+        idle(4_000);
+        assertThat(GameMenu.gameRunning()).isTrue();
+        holdGear(menu);
+        assertThat(GameMenu.isShowing()).isTrue();
+        assertThat(fallbacks).isEqualTo(0);
+        windows.dismissAll();
+        idle(2_000);
+        projector.port = 2;
+        idle(4_000);
+        assertThat(GameMenu.gameRunning()).isFalse();
+        projector.port = 1;
+        idle(4_000);
+        assertThat(GameMenu.gameRunning()).isFalse();
     }
 
     /** An app that runs with the settings for games is no console: the menu waits for one on HDMI. */

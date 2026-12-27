@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.publish
 
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.imageplan.line
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.table
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
 import org.lumen.release.Certificate
 import org.lumen.release.Certificates
-import org.lumen.models.Json
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.SUMS
@@ -71,7 +77,7 @@ class Verification(private val facts: ReleaseFacts, private val folder: Path, pr
             val file = channels.resolve(channel.file)
             if (!Files.isRegularFile(file)) { check(false, "", "there is no ${channel.file}"); continue }
             signed(file)
-            val wrong = try { offer(facts, channel.name, channel.packages, Json.parse(Files.readAllBytes(file)) as Json.Table) } catch (broken: IllegalArgumentException) { "it cannot be read, ${broken.message}" }
+            val wrong = try { offer(facts, channel.name, channel.packages, readJsonObject(Files.readAllBytes(file))) } catch (broken: IllegalArgumentException) { "it cannot be read, ${broken.message}" }
             check(wrong == null, "${channel.file} offers the files of ${facts.tag}", "${channel.file} is wrong: $wrong")
         }
         val full = folder.resolve(facts.fullPackage)
@@ -80,15 +86,14 @@ class Verification(private val facts: ReleaseFacts, private val folder: Path, pr
     }
 
     /** What is wrong with [said], the file of a channel, null if nothing is. */
-    private fun offer(facts: ReleaseFacts.Updates, channel: String, packaged: Boolean, said: Json.Table): String? {
-        val wanted = Json.table("device" to facts.wire, "channel" to channel, "version" to "${facts.version}", "version_code" to facts.code)
-        wanted.of.entries.firstOrNull { (key, value) -> said[key] != value }?.let { (key, value) -> return "$key is ${said[key]?.line()} and not ${value.line()}" }
+    private fun offer(facts: ReleaseFacts.Updates, channel: String, packaged: Boolean, said: JsonObject): String? {
+        facts.differs(channel, said).entries.firstOrNull()?.let { (key, value) -> return "$key is ${said[key]?.line()} and not ${value.line()}" }
         if (!packaged) return names(facts, facts.image, said.table("image"))
-        val full = said.row("packages").singleOrNull() as? Json.Table ?: return "it has not one package"
+        val full = said.tables("packages").singleOrNull() ?: return "it has not one package"
         if (full.text("type") != "full") return "its package is no full one"
         names(facts, facts.fullPackage, full)?.let { return it }
         // Those that change only what is different, each from one older build. See delta in docs/RELEASE.md.
-        for (delta in (said["incremental"] as? Json.Row)?.of.orEmpty().map { it as Json.Table }) {
+        for (delta in if (said.has("incremental")) said.tables("incremental") else emptyList()) {
             if (delta.text("type") != "delta" || delta.text("from_build_id").isEmpty() || delta.number("from_version_code") !in 1 until facts.code) return "a delta is not from an older build"
             names(facts, delta.text("url").substringAfterLast('/'), delta)?.let { return it }
             val metadata = delta.text("metadata_url").substringAfterLast('/')
@@ -99,7 +104,7 @@ class Verification(private val facts: ReleaseFacts, private val folder: Path, pr
     }
 
     /** A row about the file [name] of this release: its address, its size and its digest. */
-    private fun names(facts: ReleaseFacts, name: String, row: Json.Table): String? {
+    private fun names(facts: ReleaseFacts, name: String, row: JsonObject): String? {
         val file = folder.resolve(name)
         return when {
             row.text("url") != publicAddress(facts.tag, name) -> "it names ${row.text("url")}"

@@ -2,6 +2,7 @@
 package org.lumen.projector.geometry;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.lumen.projector.parts.pantilt.PanTiltHal;
@@ -163,6 +164,25 @@ public final class GeometryOwedTest {
         assertThat(vendor.sent).containsExactly(RESUME);
         restart();
         assertThat(vendor.sent).isEmpty();
+    }
+
+    /** A crash would leave the user's keystone off for good, so it goes on under the page, and the page sends nothing for it. */
+    @Test
+    public void withoutItsMarkTheKeystoneAfterAMoveIsNotPaused() throws Exception {
+        vendor.diskFull = true;
+        GeometrySequences.AngleWatch angles = new GeometrySequences.AngleWatch(vendor.hal);
+        PanTiltMove page = new PanTiltMove(vendor.head, PanTiltMove.Head.PANS);
+        angles.start();
+        page.open();
+        page.close();
+        angles.stop();
+        assertThat(vendor.sent).doesNotContain(RESUME);
+        assertThat(vendor.sent).doesNotContain(RESUME.replace("true", "false"));
+        assertThrows(OwedCalls.NotKept.class, () -> page.down(Way.LEFT));
+        vendor.diskFull = false;
+        page.open();
+        page.close();
+        assertWithMessage("a refused pause holds nothing").that(vendor.sent).contains(RESUME);
     }
 
     @Test

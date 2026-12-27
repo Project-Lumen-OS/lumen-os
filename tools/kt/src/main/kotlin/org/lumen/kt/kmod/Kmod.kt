@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.kt.kmod
 
+import com.google.gson.JsonParseException
 import java.io.File
+import java.io.IOException
+import java.io.PrintStream
 import org.lumen.kt.Io
-import org.lumen.kt.Kt
 import org.lumen.kt.UsageError
+import org.lumen.kt.Words
 
 /**
  * kt kmod: the offline checks of Lumen kernel modules against the STOCK kernels they load into (no device).
  *
- *   kt kmod accept --stock DIR [--cmdline F] [--vendor KO|DIR]... [--modsyms F]... [--json OUT] [--label L] KO...
+ *   kt kmod accept --stock DIR [--cmdline F] [--vendor KO|DIR]... [--modsyms F]... [--label L] KO...
  *        the insmod model ({@link Accept}) of the modules in load order against one profiled stock build (DIR:
  *        Module.symvers, ref.ko = a stock module, config; the vendor modules already loaded); exit 1 on a refusal
  *   kt kmod record [--root GSI] --vendor V --profile P --stock-root DIR [--cmdline F] [--commit SHA]
@@ -30,117 +33,69 @@ import org.lumen.kt.UsageError
  *        module of a kmod.rows against its record (CI, suite lumen_port_gate)
  */
 object Kmod {
-    const val USAGE = "usage: kt kmod (accept --stock DIR [--cmdline F] [--vendor KO|DIR]... [--modsyms F]... [--json OUT] [--label L] KO... | " +
+    const val USAGE = "usage: kt kmod (accept --stock DIR [--cmdline F] [--vendor KO|DIR]... [--modsyms F]... [--label L] KO... | " +
         "record [--root GSI] --vendor V --profile P --stock-root DIR [--cmdline F] [--commit SHA] | " +
         "record-client [--root GSI] --module DIR --stock-root DIR [--cmdline F] [--modsyms F]... [--commit SHA] | " +
         "symvers --out F KO... | profile --out DIR BOOT... | config BOOT | gate [--root GSI])"
 
-    private val MULTI = setOf("--vendor", "--modsyms")
-    private val VALUED = setOf("--stock", "--cmdline", "--json", "--label", "--root", "--profile", "--stock-root", "--commit", "--module", "--out") + MULTI
+    private val options = setOf("--stock", "--cmdline", "--vendor", "--modsyms", "--label", "--root", "--profile", "--stock-root", "--commit", "--module", "--out")
+
+    /** Each prints what it has to say, and is true if nothing is wrong. */
+    private val commands = mapOf<String, (Words, PrintStream) -> Boolean>("accept" to ::accept, "record" to ::record, "record-client" to ::recordClient, "symvers" to ::symvers, "profile" to ::profile, "config" to ::config, "gate" to ::gate)
 
     fun main(args: List<String>, io: Io): Int {
-        val cmd = args.firstOrNull() ?: throw UsageError(USAGE, "no kmod command")
-        val opts = LinkedHashMap<String, MutableList<String>>()
-        val pos = ArrayList<String>()
-        var i = 1
-        while (i < args.size) {
-            val a = args[i]
-            if (a in VALUED) {
-                if (i + 1 >= args.size) throw UsageError(USAGE, "$a needs a value")
-                val l = opts.getOrPut(a) { ArrayList() }
-                if (a !in MULTI && l.isNotEmpty()) throw UsageError(USAGE, "$a twice")
-                l.add(args[i + 1])
-                i += 2
-            } else if (a.startsWith("--")) {
-                throw UsageError(USAGE, "unknown option $a")
-            } else {
-                pos.add(a)
-                i++
-            }
-        }
-        fun one(k: String) = opts[k]?.single()
-        val root = (one("--root")?.let { File(it) } ?: Kt.defaultRoot()).canonicalFile
-        return try {
-            run(cmd, opts, pos, root, io)
-        } catch (e: IllegalArgumentException) {
-            io.err.println("kt kmod: ERROR ${e.message}")
-            1
-        } catch (e: IllegalStateException) {
-            io.err.println("kt kmod: ERROR ${e.message}")
-            1
-        } catch (e: java.io.IOException) {
-            io.err.println("kt kmod: ERROR ${e.message}")
-            1
-        } catch (e: org.lumen.json.Json.BadJson) {
-            io.err.println("kt kmod: ERROR a gate record is no JSON: ${e.message}")
-            1
-        }
+        val run = commands[args.firstOrNull()] ?: throw UsageError(USAGE, "unknown kmod command ${args.firstOrNull() ?: "(none)"}")
+        val words = Words(USAGE, args.drop(1), options, often = setOf("--vendor", "--modsyms"))
+        val fault = try { return if (run(words, io.out)) 0 else 1 } catch (wrong: IllegalArgumentException) { wrong } catch (wrong: IllegalStateException) { wrong } catch (wrong: IOException) { wrong } catch (wrong: JsonParseException) { wrong }
+        io.err.println("kt kmod: ERROR ${fault.message}")
+        return 1
     }
 
-    private fun run(cmd: String, opts: Map<String, MutableList<String>>, pos: List<String>, root: File, io: Io): Int {
-        fun one(k: String) = opts[k]?.single()
-        return when (cmd) {
-            "accept" -> {
-                val stock = one("--stock") ?: throw UsageError(USAGE, "accept needs --stock")
-                if (pos.isEmpty()) throw UsageError(USAGE, "accept needs the modules")
-                val dir = File(stock)
-                val s = Accept.stock(dir, one("--cmdline")?.let { File(it) }, (opts["--vendor"] ?: emptyList<String>()).map { File(it) },
-                    (opts["--modsyms"] ?: emptyList<String>()).map { File(it) }, one("--label") ?: dir.name)
-                val res = Accept.check(s, pos.map { Ko.read(File(it)) })
-                for (r in res) {
-                    io.out.println(r.line(s.label))
-                    for ((k, c) in r.checks) if (c.status != "ok") io.out.println("   $k: ${org.lumen.kt.hdr.Py.str(c.detail)}")
-                }
-                one("--json")?.let { File(it).writeText(Accept.json(s, res, File(dir, "Module.symvers").path, File(dir, "ref.ko").path)) }
-                if (res.all { it.ok }) 0 else 1
-            }
-            "record" -> {
-                val vendor = one("--vendor") ?: throw UsageError(USAGE, "record needs --vendor")
-                val profile = one("--profile") ?: throw UsageError(USAGE, "record needs --profile")
-                val sr = one("--stock-root") ?: throw UsageError(USAGE, "record needs --stock-root")
-                val (lines, ok) = HubGate.record(root, vendor, profile, File(sr), one("--cmdline")?.let { File(it) }, one("--commit") ?: "")
-                lines.forEach { io.out.println(it) }
-                if (ok) 0 else 1
-            }
-            "record-client" -> {
-                val mod = one("--module") ?: throw UsageError(USAGE, "record-client needs --module")
-                val sr = one("--stock-root") ?: throw UsageError(USAGE, "record-client needs --stock-root")
-                val m = File(mod).let { if (it.isAbsolute) it else File(root, mod) }
-                val (lines, ok) = ClientGate.record(root, m.canonicalFile, File(sr), one("--cmdline")?.let { File(it) },
-                    (opts["--modsyms"] ?: emptyList<String>()).map { File(it) }, one("--commit") ?: "")
-                lines.forEach { io.out.println(it) }
-                if (ok) 0 else 1
-            }
-            "symvers" -> {
-                val out = one("--out") ?: throw UsageError(USAGE, "symvers needs --out")
-                if (pos.isEmpty()) throw UsageError(USAGE, "symvers needs the modules")
-                val text = Symvers.exportRows(pos.map { Ko.read(File(it)) })
-                File(out).writeText(text)
-                io.out.println("symvers rows ${text.count { it == '\n' }}")
-                0
-            }
-            "profile" -> {
-                val out = one("--out") ?: throw UsageError(USAGE, "profile needs --out")
-                if (pos.isEmpty()) throw UsageError(USAGE, "profile needs a boot image")
-                for (file in pos) StockKernel.read(File(file)).let { io.out.println("${it.write(File(out)).name}\t${it.exports.size} exports\t$file") }
-                0
-            }
-            "config" -> {
-                val kernel = StockKernel.read(File(pos.singleOrNull() ?: throw UsageError(USAGE, "config needs one boot image")))
-                io.out.print(kernel.config ?: throw IllegalArgumentException("${pos[0]}: the kernel does not carry its configuration"))
-                0
-            }
-            "gate" -> {
-                if (pos.isNotEmpty()) throw UsageError(USAGE, "gate takes no files")
-                val (hl, hok) = HubGate.gate(root)
-                val (cl, cok) = ClientGate.gate(root)
-                val lines = hl + cl
-                val ok = hok && cok
-                lines.forEach { io.out.println(it) }
-                io.out.println(if (ok) "kmod gate: GREEN" else "kmod gate: RED")
-                if (ok) 0 else 1
-            }
-            else -> throw UsageError(USAGE, "unknown kmod command $cmd")
+    private fun Words.files(what: String): List<File> = rest.map(::File).ifEmpty { wrong("$what needed") }
+    private fun Words.modsyms() = all("--modsyms").map(::File)
+
+    private fun accept(words: Words, out: PrintStream): Boolean {
+        val folder = File(words.need("--stock"))
+        val stock = Accept.stock(folder, words.file("--cmdline"), words.all("--vendor").map(::File), words.modsyms(), words.one("--label") ?: folder.name)
+        val results = Accept.check(stock, words.files("the modules are").map(Ko::read))
+        for (result in results) {
+            out.println(result.line(stock.label))
+            for ((name, check) in result.checks) if (check.status != "ok") out.println("   $name: ${check.detail}")
         }
+        return results.all { it.ok }
+    }
+
+    private fun said(answer: Pair<List<String>, Boolean>, out: PrintStream): Boolean = answer.second.also { answer.first.forEach(out::println) }
+
+    private fun record(words: Words, out: PrintStream) =
+        said(HubGate.record(words.root, words.need("--vendor"), words.need("--profile"), File(words.need("--stock-root")), words.file("--cmdline"), words.one("--commit").orEmpty()), out)
+
+    private fun recordClient(words: Words, out: PrintStream) =
+        said(ClientGate.record(words.root, words.root.resolve(words.need("--module")).canonicalFile, File(words.need("--stock-root")), words.file("--cmdline"), words.modsyms(), words.one("--commit").orEmpty()), out)
+
+    private fun symvers(words: Words, out: PrintStream): Boolean {
+        val rows = Symvers.exportRows(words.files("the modules are").map(Ko::read))
+        File(words.need("--out")).writeText(rows)
+        out.println("symvers rows ${rows.lines().size - 1}")
+        return true
+    }
+
+    private fun profile(words: Words, out: PrintStream): Boolean {
+        val folder = File(words.need("--out"))
+        for (file in words.files("a boot image is")) StockKernel.read(file).let { out.println("${it.write(folder).name}\t${it.exports.size} exports\t$file") }
+        return true
+    }
+
+    private fun config(words: Words, out: PrintStream): Boolean {
+        val file = words.files("a boot image is").singleOrNull() ?: words.wrong("config takes one boot image")
+        out.print(StockKernel.read(file).config ?: throw IllegalArgumentException("$file: the kernel does not carry its configuration"))
+        return true
+    }
+
+    private fun gate(words: Words, out: PrintStream): Boolean {
+        if (words.rest.isNotEmpty()) words.wrong("gate takes no files")
+        val good = listOf(HubGate.gate(words.root), ClientGate.gate(words.root)).map { said(it, out) }.all { it }
+        out.println("kmod gate: ${if (good) "GREEN" else "RED"}")
+        return good
     }
 }

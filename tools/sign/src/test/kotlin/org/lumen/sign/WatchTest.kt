@@ -11,7 +11,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.approval.Asked
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
 
 /** One look after the other without a person: what is signed, what is refused so that nobody waits for it, and what is left for later or for a person. */
 internal class WatchTest {
@@ -71,7 +71,7 @@ internal class WatchTest {
 
     @Test fun `a table that its run has not hung out yet is looked for again, less and less often`() {
         val question = ask("a kit\n")
-        val page = run(77, question).also { it.other["actions/runs/77/artifacts"] = Json.table("artifacts" to emptyList<Json>()) }
+        val page = run(77, question).also { it.other["actions/runs/77/artifacts"] = jsonObject("artifacts" to emptyList<Any>()) }
         assertThat(look().second).contains("LATER    asked-")
         repeat(59) { assertThat(look()).isEqualTo(true to "") }
         assertThat(questionsToGitHub).isLessThan(15) // of the sixty that everybody has in an hour

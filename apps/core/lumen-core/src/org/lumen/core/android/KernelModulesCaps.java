@@ -8,11 +8,12 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.lumen.core.KernelModules;
+import org.lumen.core.KoFile;
 import org.lumen.core.ModuleTrust;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
@@ -51,7 +53,8 @@ final class KernelModulesCaps {
 
     static synchronized void install(Context app) {
         if (sCap != null) return;
-        KernelModules cap = new KernelModules(new AndroidUnit(app));
+        Handler main = new Handler(Looper.getMainLooper());                 // only its clock: the job itself has a thread of its own
+        KernelModules cap = new KernelModules(new AndroidUnit(app), (job, afterMs) -> main.postDelayed(() -> background(job), afterMs));
         sCap = cap;
         CoreHolder.capability(CoreProtocol.CAP_KMOD, cap);
         IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_REMOVED);
@@ -131,7 +134,7 @@ final class KernelModulesCaps {
                 Arrays.sort(names);
                 for (String n : names) {
                     if (!n.endsWith(".ko")) continue;
-                    byte[] b = read(new File(d, n), org.lumen.core.KoFile.MAX_BYTES);
+                    byte[] b = read(new File(d, n), KoFile.MAX_BYTES);
                     if (b != null) out.add(b);
                     if (out.size() >= MAX_STOCK) return out;
                 }
@@ -151,13 +154,22 @@ final class KernelModulesCaps {
             }
         }
 
+        @Override public boolean installed(String pkg) {
+            try {
+                app.getPackageManager().getPackageInfo(pkg, 0);
+                return true;
+            } catch (PackageManager.NameNotFoundException e) {
+                return false;
+            }
+        }
+
         @Override public String rows(String pkg) {
             byte[] b = asset(pkg, CoreProtocol.KMOD_ASSET, MAX_ROWS_BYTES);
             return b == null ? null : new String(b, StandardCharsets.UTF_8);
         }
 
         @Override public byte[] asset(String pkg, String path) {
-            return asset(pkg, path, org.lumen.core.KoFile.MAX_BYTES);
+            return asset(pkg, path, KoFile.MAX_BYTES);
         }
 
         private byte[] asset(String pkg, String path, int max) {
@@ -173,7 +185,7 @@ final class KernelModulesCaps {
 
         @Override public byte[] hub(String file) {
             if (file == null || file.contains("/")) return null;
-            return read(new File(HUB_DIR + file), org.lumen.core.KoFile.MAX_BYTES);
+            return read(new File(HUB_DIR + file), KoFile.MAX_BYTES);
         }
 
         @Override public int installOrder(String pkg) {
@@ -227,19 +239,14 @@ final class KernelModulesCaps {
             return prefs.getString(key, null);
         }
 
-        @Override public void put(String key, String value) {
-            prefs.edit().putString(key, value).commit();
-        }
+        @Override public boolean put(String key, String value) { return prefs.edit().putString(key, value).commit(); }
 
         @Override public void remove(String key) {
             prefs.edit().remove(key).commit();
         }
 
         @Override public List<String> keys(String prefix) {
-            List<String> out = new ArrayList<>();
-            for (String k : prefs.getAll().keySet()) if (k.startsWith(prefix)) out.add(k);
-            out.sort(String::compareTo);
-            return out;
+            return prefs.getAll().keySet().stream().filter(k -> k.startsWith(prefix)).sorted().toList();
         }
 
         private static void write(File f, byte[] b) throws IOException {
@@ -260,13 +267,8 @@ final class KernelModulesCaps {
         }
 
         private static byte[] readAll(InputStream in, int max) throws IOException {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[16384];
-            for (int n; (n = in.read(buf)) > 0; ) {
-                out.write(buf, 0, n);
-                if (out.size() > max) return null;
-            }
-            return out.toByteArray();
+            byte[] b = in.readNBytes(max + 1);
+            return b.length > max ? null : b;
         }
     }
 }

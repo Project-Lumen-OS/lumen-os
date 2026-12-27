@@ -12,7 +12,7 @@ import org.lumen.kt.Tree
  * folders, `{a,b}` for both, and `0002` for the patch that begins so. A link of a .md file goes from its own folder. What a build or a person makes later is ignored by Git and may be named. A path that a document invents has a row `example` in
  * tools/i18n/rules.tsv.
  *
- * Nobody is asked about history and evidence: the changelogs, the folders `research`, and a document whose head says "A record of". Tests have trees of their own.
+ * Nobody is asked about history and evidence: the changelogs, the folders `stock`, and a document whose head says "A record of". Tests have trees of their own.
  */
 class Documents(private val files: Set<String>, private val rules: TextRules, private val read: (String) -> String, private val ignored: (List<String>) -> Set<String>) {
     private val folders = files.flatMap { file -> file.indices.filter { file[it] == '/' }.map { file.take(it) } }.toSet()
@@ -36,7 +36,7 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
                 fun wanted(word: String) {
                     val example = rules.examples.firstOrNull { word == it || word.startsWith("$it/") }
                     if (example != null) examples += example
-                    val places = above(file).map { Tree.normpath(Tree.join(it, word)) }
+                    val places = above(file).map { Tree.place(it, word) }
                     if (example == null && places.none(::isThere)) missing += Triple("$file:${at + 1}", word, places)
                 }
                 val ending = file.substringAfterLast('.')
@@ -47,8 +47,8 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
                 }
                 path.findAll(said).flatMap { both(it.value) }.map { it.trimEnd('.', '/', '-', '=') }.forEach(::wanted)
                 if (file.endsWith(".md")) for (to in link.findAll(line).map { it.groupValues[1] }) {
-                    val place = Tree.normpath(Tree.join(file.substringBeforeLast('/', ""), to))
-                    if (place != "." && !isThere(place)) missing += Triple("$file:${at + 1}", to, listOf(place))
+                    val place = Tree.place(file.substringBeforeLast('/', ""), to)
+                    if (place.isNotEmpty() && !isThere(place)) missing += Triple("$file:${at + 1}", to, listOf(place))
                 }
                 for (task in named(said)) if (!isTask(task)) found += "$file:${at + 1}: there is no task $task"
             }
@@ -88,7 +88,7 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
         private const val RECORD = "A record of "
         /** Tasks that Gradle and its plugins bring along. */
         private val OWN = setOf("assemble", "build", "check", "clean", "dependencies", "help", "installDist", "jar", "projects", "tasks", "test")
-        private val apart = Regex("(^|/)(CHANGELOG[^/]*$|changes/|research/|LICENSES/|tests?/|fixtures/|\\w*Tests?/|contracts/)")
+        private val apart = Regex("(^|/)(CHANGELOG[^/]*$|changes/|stock/|LICENSES/|tests?/|fixtures/|\\w*Tests?/|contracts/)")
         private val builds = Regex("(.*/)?[^/]*\\.gradle\\.kts|(build-logic|image-plan)/(?!.*[tT]est/).*\\.kts?")
         private val quoted = Regex("\"([A-Za-z][\\w-]*)\"")
         private val choice = Regex("\\{([^{}]*,[^{}]*)\\}")
@@ -108,9 +108,9 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
 
         fun of(root: File, rules: TextRules): Documents {
             // Git gives the sources of others as a name without files, and a rule for a folder only for a name that ends like one.
-            val files = Tree.tracked(root).filter { it.isNotEmpty() }.toSet()
+            val files = Tree.tracked(root)
             return Documents(files, rules, { File(root, it).takeIf(File::isFile)?.readText().orEmpty() }) { places ->
-                places.flatMap { listOf(it, "$it/") }.chunked(500).flatMap { Tree.gitLoose(root, "check-ignore", "--no-index", "--", *it.toTypedArray()).lines() }.map { it.removeSuffix("/") }.toSet()
+                places.flatMap { listOf(it, "$it/") }.chunked(500).flatMap { Tree.exec(listOf("git", "-C", root.path, "check-ignore", "--no-index", "--") + it).out.decodeToString().lines() }.map { it.removeSuffix("/") }.toSet()
             }
         }
     }

@@ -9,6 +9,8 @@ projector. When it is done it turns itself off, and Lumen Home or the Android TV
 | `StepPath` | which step comes next and which one BACK leads to, plain Java. `Progress` counts them for "Step 3 of 8" |
 | `SetupState` | what is stored: the step, the answers, the end. It is readable before the first unlock and survives a power cut |
 | `steps/*Step` | one class for each step: what it shows and what an answer does. The base is `Step` |
+| `UnitWatch` | what is found out in the background: the projector app (asked until it answers), the remote, Alice, the time zone |
+| `steps/WifiJoin`, `steps/*Page` | joining one network, and the pages of the network step |
 | `SetupFrame`, `ui/*` | what stands around the steps, and the views. They decide nothing |
 | `net/NetMon`, `net/WifiAttempt`, `net/WifiUtil`, `net/ListState` | the networks: what is connected, one try to join, the list. The rules are plain Java |
 | `Bridge` | the only way to the hardware: named calls to the projector app, which looks for the remote and drives autofocus and keystone |

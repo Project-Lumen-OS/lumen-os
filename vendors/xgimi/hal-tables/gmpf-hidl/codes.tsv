@@ -1,0 +1,1070 @@
+# The calls of the vendor service xgimi.hardware.gmpf@1.0 (HIDL): a line for each call, and its number in a column for each interface that somebody has read. - is an interface without the call.
+# signature has the arguments of the proxy in C++. The number is the place of the method in its interface, so every library numbers IGmpf2 in its own way.
+# Written by kt hal-codes, which reads a firmware and adds its column. Nobody writes a number by hand.
+service	method	signature	z9x-v6.15.62	rs20-v1.6.52	rs20-v1.6.55	t10-v1.6.3	play6-v1.1.67	play6-v1.7.116
+IGmpf	SetDLPRomInvalidate	int	143	143	143	143	143	143
+IGmpf	SetDRC	int, int, int, int, int, int, int	46	46	46	46	46	46
+IGmpf	SetDRCEnable	bool	47	47	47	47	47	47
+IGmpf	SetHPF	bool, int, int, int	45	45	45	45	45	45
+IGmpf	SetPEQ	int, int, int, int	50	50	50	50	50	50
+IGmpf	SetPEQEnable	bool	51	51	51	51	51	51
+IGmpf	SetPreScale	int, int	48	48	48	48	48	48
+IGmpf	SetVolumeDb	int, int	49	49	49	49	49	49
+IGmpf	adjustFocusControl	unsigned char	532	532	532	532	532	532
+IGmpf	akMotorReset	-	320	320	320	320	320	320
+IGmpf	autoFocus	unsigned char	301	301	301	301	301	301
+IGmpf	autoKst	-	326	326	326	326	326	326
+IGmpf	calculteCharacteristicPoints	unsigned char	308	308	308	308	308	308
+IGmpf	calculteCoordinates	std::function<void (IDisplayType::KstPoint const&)>	310	310	310	310	310	310
+IGmpf	calibrationCheck	-	318	318	318	318	318	318
+IGmpf	cameraDetection	-	271	271	271	271	271	271
+IGmpf	cameraFactorySwitch	bool	267	267	267	267	267	267
+IGmpf	checkAllTofTestItem	std::function<void (hidl_string const&)>	252	252	252	252	252	252
+IGmpf	checkBadPoint	std::function<void (hidl_string const&)>	259	259	259	259	259	259
+IGmpf	checkCenterAverageValue	std::function<void (hidl_string const&)>	261	261	261	261	261	261
+IGmpf	checkCenterStandardDeviation	std::function<void (hidl_string const&)>	262	262	262	262	262	262
+IGmpf	checkFOV	std::function<void (bool, hidl_array<IProjectorFocusType::position_t, 8> const&)>	258	258	258	258	258	258
+IGmpf	checkFlatness	std::function<void (hidl_string const&)>	260	260	260	260	260	260
+IGmpf	checkLightLeakage	-	255	255	255	255	255	255
+IGmpf	checkMcuHardFault	unsigned char	329	329	329	329	329	329
+IGmpf	checkMotor	-	321	321	321	321	321	321
+IGmpf	checkSighalStrength	std::function<void (hidl_string const&)>	263	263	263	263	263	263
+IGmpf	checkTimeDomainDataRange	std::function<void (hidl_string const&)>	253	253	253	253	253	253
+IGmpf	checkTimeDomainDataStd	std::function<void (hidl_string const&)>	254	254	254	254	254	254
+IGmpf	checkTofStructureTightness	std::function<void (hidl_string const&)>	441	441	441	441	441	441
+IGmpf	checkTrapezoidCoordinate	IDisplayType::KstPoint const&	150	150	150	150	150	150
+IGmpf	clearCecLogicAddress	-	630	630	630	630	630	630
+IGmpf	closeCamera	IProjectorFocusType::CameraBufInfo const&	325	325	325	325	325	325
+IGmpf	closeTargetCamera	int	293	293	293	293	293	293
+IGmpf	connectAudioManager	int, android::sp<IBase> const&	57	57	57	57	57	57
+IGmpf	connectConfigManager	int, android::sp<IBase> const&	68	68	68	68	68	68
+IGmpf	connectDataBaseManager	int, android::sp<IBase> const&	561	561	561	561	561	561
+IGmpf	connectDisplayManager	int, android::sp<IBase> const&	170	170	170	170	170	170
+IGmpf	connectFactoryManager	int, android::sp<IBase> const&	507	507	507	507	507	507
+IGmpf	connectGmTvManager	int, android::sp<IBase> const&	699	699	699	699	699	699
+IGmpf	connectMotionDetectionManager	int, android::sp<IBase> const&	581	581	581	581	581	581
+IGmpf	connectMusicPlayerManager	int, android::sp<IBase> const&	215	215	215	215	215	215
+IGmpf	connectPowerManager	int, android::sp<IBase> const&	235	235	235	235	235	235
+IGmpf	connectProjectorFocusManager	int, android::sp<IBase> const&	298	298	298	298	298	298
+IGmpf	connectSystemManager	int, android::sp<IBase> const&	414	414	414	414	414	414
+IGmpf	connectTemperatureManager	int, android::sp<IBase> const&	432	432	432	432	432	432
+IGmpf	controlZoomMotor	signed char	297	297	297	297	297	297
+IGmpf	correctKeystone	unsigned char	181	181	181	181	181	181
+IGmpf	correctKeystoneAngle	short, short	188	188	188	188	188	188
+IGmpf	correctKeystoneFullPiont	IDisplayType::KstPoint const&	185	185	185	185	185	185
+IGmpf	correctKeystonePiont	IDisplayType::stDisplayKeyStone const&	183	183	183	183	183	183
+IGmpf	correctKeystonePiontMode	IDisplayType::stDisplayKeyStoneInfo const&, unsigned char	168	168	168	168	168	168
+IGmpf	correctKeystoneReset	unsigned char	207	207	207	207	207	207
+IGmpf	deleteAlarm	signed char	358	358	358	358	358	358
+IGmpf	deleteAllAlarm	-	357	357	357	357	357	357
+IGmpf	detectInputSource	int	663	663	663	663	663	663
+IGmpf	disconnectAudioManager	int	58	58	58	58	58	58
+IGmpf	disconnectConfigManager	int	69	69	69	69	69	69
+IGmpf	disconnectDataBaseManager	int	562	562	562	562	562	562
+IGmpf	disconnectDisplayManager	int	171	171	171	171	171	171
+IGmpf	disconnectFactoryManager	int	508	508	508	508	508	508
+IGmpf	disconnectGmTvManager	int	700	700	700	700	700	700
+IGmpf	disconnectMotionDetectionManager	int	582	582	582	582	582	582
+IGmpf	disconnectMusicPlayerManager	int	216	216	216	216	216	216
+IGmpf	disconnectPowerManager	int	236	236	236	236	236	236
+IGmpf	disconnectProjectorFocusManager	int	299	299	299	299	299	299
+IGmpf	disconnectSystemManager	int	415	415	415	415	415	415
+IGmpf	disconnectTemperatureManager	int	433	433	433	433	433	433
+IGmpf	dispWhiteBalance	int, IDisplayType::XGIMI_RGB_LED const&, int	96	96	96	96	96	96
+IGmpf	dlpCCAOnOff	bool	535	535	535	535	535	535
+IGmpf	dlpCCIOnOff	bool	536	536	536	536	536	536
+IGmpf	dlpWhiteBalance	unsigned int, IFactoryType::stWbRgb const&	533	533	533	533	533	533
+IGmpf	dumpInfo	std::function<void (hidl_string const&)>	142	142	142	142	142	142
+IGmpf	enable3D	unsigned char	190	190	190	190	190	190
+IGmpf	enable3DTo2D	unsigned char	191	191	191	191	191	191
+IGmpf	enableAudioCertificationVersion	bool	39	39	39	39	39	39
+IGmpf	enablePowerOnMusic	bool	419	419	419	419	419	419
+IGmpf	enableUnifomityGain	int	165	165	165	165	165	165
+IGmpf	extendCmd	hidl_string const&, hidl_string const&, hidl_string const&, hidl_string const&, std::function<void (hidl_string const&)>	431	431	431	431	431	431
+IGmpf	externDisplay	hidl_string const&, hidl_string const&, hidl_string const&, hidl_string const&, std::function<void (hidl_string const&)>	208	208	208	208	208	208
+IGmpf	factoryCalibration	-	309	309	309	309	309	309
+IGmpf	factoryControlMotor	int, int	453	453	453	453	453	453
+IGmpf	fastTrapezoidCorrect	int	126	126	126	126	126	126
+IGmpf	finishCalibration	-	312	312	312	312	312	312
+IGmpf	focusAutoCompensateEnable	bool	304	304	304	304	304	304
+IGmpf	generateLogoByTrapezoid	int	158	158	158	158	158	158
+IGmpf	get3DNR	int	670	670	670	670	670	670
+IGmpf	getAFCalibrationData	std::function<void (hidl_string const&)>	548	548	548	548	548	548
+IGmpf	getALOnOff	-	154	154	154	154	154	154
+IGmpf	getALOnType	-	79	79	79	79	79	79
+IGmpf	getARCType	-	38	38	38	38	38	38
+IGmpf	getAccTriggerAK	-	586	586	586	586	586	586
+IGmpf	getActivation	-	500	500	500	500	500	500
+IGmpf	getActuatorOff	-	555	555	555	555	555	555
+IGmpf	getAisrLevel	-	590	590	590	590	590	590
+IGmpf	getAkTofExtrinsic	std::function<void (hidl_string const&)>	244	244	244	244	244	244
+IGmpf	getAlarmSettings	std::function<void (bool, hidl_array<IDisplayType::ghalAlarm_t, 10> const&)>	356	356	356	356	356	356
+IGmpf	getAllFeatureList	std::function<void (hidl_string const&)>	404	404	404	404	404	404
+IGmpf	getAllZoomStep	std::function<void (IDisplayType::ZoomMaxStep const&)>	134	134	134	134	134	134
+IGmpf	getAmbientLight	-	275	275	275	275	275	275
+IGmpf	getAmpVersion	std::function<void (hidl_string const&)>	64	64	64	64	64	64
+IGmpf	getAngTriggerAF	-	588	588	588	588	588	588
+IGmpf	getApertureParaString	std::function<void (hidl_string const&)>	452	452	452	452	452	452
+IGmpf	getAppCrashBoxShowEnabled	-	498	498	498	498	498	498
+IGmpf	getAspectRatio	-	664	664	664	664	664	664
+IGmpf	getAudioDelay	-	53	53	53	53	53	53
+IGmpf	getAudioDeviceSupportType	signed char	32	32	32	32	32	32
+IGmpf	getAudioDeviceSwitchMode	-	34	34	34	34	34	34
+IGmpf	getAudioOutput	-	60	60	60	60	60	60
+IGmpf	getAutoBurninMode	-	454	454	454	454	454	454
+IGmpf	getAutoColorCalibrationData	std::function<void (hidl_string const&)>	92	92	92	92	92	92
+IGmpf	getAutoColorCalibrationStatus	-	103	103	103	103	103	103
+IGmpf	getAutoColorIsRunning	-	105	105	105	105	105	105
+IGmpf	getAutoColorStatus	-	104	104	104	104	104	104
+IGmpf	getAutoReverse	-	579	579	579	579	579	579
+IGmpf	getBatteryLevel	-	240	240	240	240	240	240
+IGmpf	getBluetoothDeviceName	std::function<void (hidl_string const&)>	408	408	408	408	408	408
+IGmpf	getBootAnimState	-	394	394	394	394	394	394
+IGmpf	getBootMode	-	379	379	379	379	379	379
+IGmpf	getBootReason	-	230	230	230	230	230	230
+IGmpf	getBootWizard	-	424	424	424	424	424	424
+IGmpf	getBrightness	int	692	692	692	692	692	692
+IGmpf	getBrightnessNonLine	int	492	492	492	492	492	492
+IGmpf	getBuildInTestTotal	-	521	521	521	521	521	521
+IGmpf	getBurninTime	std::function<void (hidl_string const&)>	468	468	468	468	468	468
+IGmpf	getCalcLightAndColorPoint	int, int, std::function<void (bool, hidl_array<double, 255> const&, hidl_array<IDisplayType::ColorPoint_st, 255> const&)>	85	85	85	85	85	85
+IGmpf	getCalibrationStatus	-	315	315	315	315	315	315
+IGmpf	getCameraNum	-	296	296	296	296	296	296
+IGmpf	getCecWakeUpState	-	645	645	645	645	645	645
+IGmpf	getCeilingDeviceVersion	std::function<void (hidl_string const&)>	367	367	367	367	367	367
+IGmpf	getCeilingLampAutoBrightnessByProjectorOn	-	364	364	364	364	364	364
+IGmpf	getCeilingLampBrightness	signed char	386	386	386	386	386	386
+IGmpf	getCeilingLampBrightnessGradually	-	354	354	354	354	354	354
+IGmpf	getCeilingLampColorTemp	signed char	384	384	384	384	384	384
+IGmpf	getCeilingLampColorTempGradually	-	353	353	353	353	353	353
+IGmpf	getCeilingLampDetection	std::function<void (hidl_string const&)>	337	337	337	337	337	337
+IGmpf	getCeilingLampGraduallyMode	-	362	362	362	362	362	362
+IGmpf	getCeilingLampMode	-	380	380	380	380	380	380
+IGmpf	getCeilingLampOnOff	-	382	382	382	382	382	382
+IGmpf	getColorEnhance	-	81	81	81	81	81	81
+IGmpf	getColorEnhanceType	-	77	77	77	77	77	77
+IGmpf	getColorTempBlueGain	int	678	678	678	678	678	678
+IGmpf	getColorTempBlueOffset	int	672	672	672	672	672	672
+IGmpf	getColorTempGreenGain	int	680	680	680	680	680	680
+IGmpf	getColorTempGreenOffset	int	674	674	674	674	674	674
+IGmpf	getColorTempNonLine	int	477	477	477	477	477	477
+IGmpf	getColorTempRedGain	int	682	682	682	682	682	682
+IGmpf	getColorTempRedOffset	int	676	676	676	676	676	676
+IGmpf	getColorTemperature	int	684	684	684	684	684	684
+IGmpf	getContrast	int	694	694	694	694	694	694
+IGmpf	getContrastNonLine	int	490	490	490	490	490	490
+IGmpf	getCorrectKeystone	-	182	182	182	182	182	182
+IGmpf	getCorrectKeystoneAngle	std::function<void (short, short)>	189	189	189	189	189	189
+IGmpf	getCorrectKeystoneFullPiont	unsigned char, std::function<void (IDisplayType::KstPoint const&)>	186	186	186	186	186	186
+IGmpf	getCorrectKeystonePiont	std::function<void (IDisplayType::stDisplayKeyStone const&)>	184	184	184	184	184	184
+IGmpf	getCorrectKeystonePointOffset	unsigned char, std::function<void (IDisplayType::KstPointOffset const&)>	187	187	187	187	187	187
+IGmpf	getCurrent3DFormat	-	192	192	192	192	192	192
+IGmpf	getCurrentBuildInTestCount	-	523	523	523	523	523	523
+IGmpf	getCurrentInputSource	-	696	696	696	696	696	696
+IGmpf	getCurrentKeystoneMode	-	130	130	130	130	130	130
+IGmpf	getCurrentZoomStep	int	133	133	133	133	133	133
+IGmpf	getCurrentZoomStep2	std::function<void (int, IDisplayType::st_ZoomStep const&)>	116	116	116	116	116	116
+IGmpf	getCustomerId	std::function<void (hidl_string const&)>	519	519	519	519	519	519
+IGmpf	getDV3DNR	int	593	593	593	593	593	593
+IGmpf	getDVBrightness	int	615	615	615	615	615	615
+IGmpf	getDVColorTempBlueGain	int	601	601	601	601	601	601
+IGmpf	getDVColorTempBlueOffset	int	595	595	595	595	595	595
+IGmpf	getDVColorTempGreenGain	int	603	603	603	603	603	603
+IGmpf	getDVColorTempGreenOffset	int	597	597	597	597	597	597
+IGmpf	getDVColorTempRedGain	int	605	605	605	605	605	605
+IGmpf	getDVColorTempRedOffset	int	599	599	599	599	599	599
+IGmpf	getDVColorTemperature	int	607	607	607	607	607	607
+IGmpf	getDVContrast	int	617	617	617	617	617	617
+IGmpf	getDVHue	int	609	609	609	609	609	609
+IGmpf	getDVSaturation	int	613	613	613	613	613	613
+IGmpf	getDVSharpness	int	611	611	611	611	611	611
+IGmpf	getDbInt	hidl_string const&	565	565	565	565	565	565
+IGmpf	getDbString	hidl_string const&, std::function<void (hidl_string const&)>	563	563	563	563	563	563
+IGmpf	getDeviceBuildInSize	std::function<void (hidl_string const&)>	405	405	405	405	405	405
+IGmpf	getDeviceMemorySize	std::function<void (hidl_string const&)>	407	407	407	407	407	407
+IGmpf	getDeviceName	std::function<void (hidl_string const&)>	417	417	417	417	417	417
+IGmpf	getDeviceShowName	std::function<void (hidl_string const&)>	409	409	409	409	409	409
+IGmpf	getDeviceSystemPartitionSize	std::function<void (hidl_string const&)>	406	406	406	406	406	406
+IGmpf	getDispColorSpace	int, int	111	111	111	111	111	111
+IGmpf	getDispImageUpgradeState	int, std::function<void (bool, IDisplayType::DispImageUpgradeState const&)>	82	82	82	82	82	82
+IGmpf	getDispOemInfo	signed char, unsigned short, unsigned short, std::function<void (bool, hidl_array<unsigned char, 1024> const&, hidl_array<unsigned char, 4096> const&)>	442	442	442	442	442	442
+IGmpf	getDlpCCAOnOff	-	538	538	538	538	538	538
+IGmpf	getDlpCCIOnOff	-	539	539	539	539	539	539
+IGmpf	getDlpDuty	-	527	527	527	527	527	527
+IGmpf	getDlpDutyRgb	std::function<void (IFactoryType::stDutyRgb const&)>	534	534	534	534	534	534
+IGmpf	getDlpImageVersion	std::function<void (hidl_string const&)>	206	206	206	206	206	206
+IGmpf	getDlpLook	-	529	529	529	529	529	529
+IGmpf	getDlpLumensComponent_RGB_Level	std::function<void (IDisplayType::stDisplayRgB const&)>	179	179	179	179	179	179
+IGmpf	getDlpLumensLevel	-	177	177	177	177	177	177
+IGmpf	getDlpLumensMode	-	175	175	175	175	175	175
+IGmpf	getDlpReduceCurrentFlag	-	145	145	145	145	145	145
+IGmpf	getDlpRgbFromINI	int, std::function<void (IDisplayType::stDisplayRgB const&)>	156	156	156	156	156	156
+IGmpf	getDlpWhiteBalance	unsigned int, std::function<void (IFactoryType::stWbRgb const&)>	537	537	537	537	537	537
+IGmpf	getDlpXPRMode	-	166	166	166	166	166	166
+IGmpf	getDndModeInfo	std::function<void (bool, IDisplayType::DndisturbInfo_t const&)>	348	348	348	348	348	348
+IGmpf	getDolbyAc4De	-	5	5	5	5	5	5
+IGmpf	getDolbyDialogEnhancer	-	3	3	3	3	3	3
+IGmpf	getDolbySurroundEnable	-	16	16	16	16	16	16
+IGmpf	getDolbySurroundVirtual	-	7	7	7	7	7	7
+IGmpf	getDolbyVisionPicMode	-	623	623	623	623	623	623
+IGmpf	getDolbyVisionTmaxGain	-	621	621	621	621	621	621
+IGmpf	getDolbyVisionTmaxSize	-	622	622	622	622	622	622
+IGmpf	getDolbyVolumeLeveler	-	9	9	9	9	9	9
+IGmpf	getDoorPPS	-	280	280	280	280	280	280
+IGmpf	getDoorParaString	signed char, std::function<void (hidl_string const&)>	287	287	287	287	287	287
+IGmpf	getDoorSubdivisionLevel	-	460	460	460	460	460	460
+IGmpf	getDtsDialogClarityEnable	-	18	18	18	18	18	18
+IGmpf	getDtsEffectsEnable	-	43	43	43	43	43	43
+IGmpf	getDtsTruBassEnable	-	24	24	24	24	24	24
+IGmpf	getDtsTruSurroundEnable	-	22	22	22	22	22	22
+IGmpf	getDtsTruVolumeEnable	-	20	20	20	20	20	20
+IGmpf	getEARCEnableState	-	632	632	632	632	632	632
+IGmpf	getEARCStatus	-	619	619	619	619	619	619
+IGmpf	getEcoState	-	327	327	327	327	327	327
+IGmpf	getEdidVersion	-	661	661	661	661	661	661
+IGmpf	getEnableRemoteVoice	-	30	30	30	30	30	30
+IGmpf	getEnvironment	hidl_string const&, std::function<void (hidl_string const&)>	510	510	510	510	510	510
+IGmpf	getErrlogPath	std::function<void (hidl_string const&)>	462	462	462	462	462	462
+IGmpf	getFaceTofFlag	-	246	246	246	246	246	246
+IGmpf	getFactoryBurninStep	std::function<void (hidl_string const&)>	465	465	465	465	465	465
+IGmpf	getFactoryFirmwareTime	std::function<void (hidl_string const&)>	493	493	493	493	493	493
+IGmpf	getFactoryMode	-	463	463	463	463	463	463
+IGmpf	getFactoryModelName	std::function<void (hidl_string const&)>	517	517	517	517	517	517
+IGmpf	getFactoryResetDate	std::function<void (hidl_string const&)>	333	333	333	333	333	333
+IGmpf	getFanMode	-	435	435	435	435	435	435
+IGmpf	getFanRotationRate	unsigned char	437	437	437	437	437	437
+IGmpf	getFanStandMode	-	429	429	429	429	429	429
+IGmpf	getFeature	hidl_string const&, std::function<void (hidl_string const&)>	403	403	403	403	403	403
+IGmpf	getFilterParaString	std::function<void (hidl_string const&)>	451	451	451	451	451	451
+IGmpf	getFinalCheckStatus	-	317	317	317	317	317	317
+IGmpf	getFocusEmptyStep	std::function<void (hidl_string const&)>	495	495	495	495	495	495
+IGmpf	getFocusMotorCurrentStep	-	266	266	266	266	266	266
+IGmpf	getFocusPPS	-	284	284	284	284	284	284
+IGmpf	getFocusSubdivisionLevel	-	458	458	458	458	458	458
+IGmpf	getFovTestFlag	-	248	248	248	248	248	248
+IGmpf	getGameModeOption	-	647	647	647	647	647	647
+IGmpf	getGameModeOption2	-	137	137	137	137	137	137
+IGmpf	getGameModeOptionForSource	int	636	636	636	636	636	636
+IGmpf	getGameModeOptionForSource2	int	131	131	131	131	131	131
+IGmpf	getGmuiVersion	std::function<void (hidl_string const&)>	74	74	74	74	74	74
+IGmpf	getHdmiAutoSwitch	-	402	402	402	402	402	402
+IGmpf	getHdmiConnectStatus	signed char	628	628	628	628	628	628
+IGmpf	getHdmiDebug	-	525	525	525	525	525	525
+IGmpf	getHdmiInfo	std::function<void (IGmTvType::stHdmiInfo const&)>	662	662	662	662	662	662
+IGmpf	getHdmiRange	-	634	634	634	634	634	634
+IGmpf	getHdrEnable	-	649	649	649	649	649	649
+IGmpf	getHdrType	-	620	620	620	620	620	620
+IGmpf	getHue	int	686	686	686	686	686	686
+IGmpf	getHueNonLine	int	484	484	484	484	484	484
+IGmpf	getHumanDetectMode	-	87	87	87	87	87	87
+IGmpf	getHumanDetectOnOff	-	151	151	151	151	151	151
+IGmpf	getHumanDetectScreenOnOff	-	147	147	147	147	147	147
+IGmpf	getIchipProduct	-	71	71	71	71	71	71
+IGmpf	getIotModuleNetworkInfo	std::function<void (bool, IDisplayType::gmhalIotNetworkInfo_t const&)>	344	344	344	344	344	344
+IGmpf	getIotModuleSV	std::function<void (hidl_string const&)>	370	370	370	370	370	370
+IGmpf	getIotModuleWifiRssi	-	369	369	369	369	369	369
+IGmpf	getIotSwitchPanelListInfo	signed char, std::function<void (signed char, hidl_array<IDisplayType::gmhalIotSwitchPanelInfo_t, 5> const&)>	343	343	343	343	343	343
+IGmpf	getIotSwitchPanelListInfoExt	signed char, std::function<void (signed char, hidl_array<IDisplayType::gmhalIotSwitchPanelInfoExt_t, 6> const&)>	338	338	338	338	338	338
+IGmpf	getIotTimestamp	-	352	352	352	352	352	352
+IGmpf	getIsInDndMode	-	347	347	347	347	347	347
+IGmpf	getKstAdjustType	-	124	124	124	124	124	124
+IGmpf	getLensFilterState	int	449	449	449	449	449	449
+IGmpf	getLensIrisLevel	-	447	447	447	447	447	447
+IGmpf	getLensTorqueTestCnt	-	506	506	506	506	506	506
+IGmpf	getLensTorqueTestErrType1Cnt	-	504	504	504	504	504	504
+IGmpf	getLensTorqueTestErrType2Cnt	-	502	502	502	502	502	502
+IGmpf	getLensWhiteBalanceFlag	-	443	443	443	443	443	443
+IGmpf	getLightType	-	226	226	226	226	226	226
+IGmpf	getLowPowerByLumensLvl	int	89	89	89	89	89	89
+IGmpf	getLowPowerLumensConfig	int	109	109	109	109	109	109
+IGmpf	getLumensAdjState	int	122	122	122	122	122	122
+IGmpf	getLumensLevelByUser	int, std::function<void (bool, IDisplayType::UserLumensLevel_st const&)>	107	107	107	107	107	107
+IGmpf	getMacAddress	std::function<void (hidl_string const&)>	513	513	513	513	513	513
+IGmpf	getMemcLevel	int	668	668	668	668	668	668
+IGmpf	getMiulSsc	std::function<void (IFactoryType::stMiulSsc const&)>	474	474	474	474	474	474
+IGmpf	getModelName	std::function<void (hidl_string const&)>	418	418	418	418	418	418
+IGmpf	getMotionAdjustData	int, std::function<void (IMotionType::MsensorAdjustDataStruct const&)>	570	570	570	570	570	570
+IGmpf	getMotionDetection	std::function<void (IMotionType::MsensorDataStruct const&)>	584	584	584	584	584	584
+IGmpf	getMotionSensorAdjustDataForFactory	std::function<void (hidl_string const&)>	576	576	576	576	576	576
+IGmpf	getMotionTemperature	int, std::function<void (hidl_string const&)>	569	569	569	569	569	569
+IGmpf	getMucVersion	std::function<void (hidl_string const&)>	524	524	524	524	524	524
+IGmpf	getMusicPlayerAutoPlay	-	223	223	223	223	223	223
+IGmpf	getMusicPlayerMode	-	218	218	218	218	218	218
+IGmpf	getMusicPlayerPriority	-	221	221	221	221	221	221
+IGmpf	getMute	unsigned char	66	66	66	66	66	66
+IGmpf	getNetActivation	-	398	398	398	398	398	398
+IGmpf	getOutputTiming	int	159	159	159	159	159	159
+IGmpf	getOutputTimingInfo	std::function<void (bool, IDisplayType::OutputTimingInfo const&)>	157	157	157	157	157	157
+IGmpf	getOverLapOnOff	-	139	139	139	139	139	139
+IGmpf	getPanelSsc	std::function<void (IFactoryType::stPanelSsc const&)>	476	476	476	476	476	476
+IGmpf	getPanelSwing	-	481	481	481	481	481	481
+IGmpf	getPictureAdjustEnableAutoColor	-	249	249	249	249	249	249
+IGmpf	getPictureMode	int	666	666	666	666	666	666
+IGmpf	getPlaybackSceneState	-	1	1	1	1	1	1
+IGmpf	getPowerMode	-	228	228	228	228	228	228
+IGmpf	getPowerOnAKFlag	-	553	553	553	553	553	553
+IGmpf	getPowerOnMode	-	544	544	544	544	544	544
+IGmpf	getProductName	std::function<void (hidl_string const&)>	70	70	70	70	70	70
+IGmpf	getProjCurtainAdp	-	289	289	289	289	289	289
+IGmpf	getProjScreenAdp	-	291	291	291	291	291	291
+IGmpf	getProjectorPutMode	-	173	173	173	173	173	173
+IGmpf	getRemoteVoiceMute	-	28	28	28	28	28	28
+IGmpf	getRemoteVoiceRecordFilePath	std::function<void (hidl_string const&)>	13	13	13	13	13	13
+IGmpf	getRemoteVoiceTestResult	-	11	11	11	11	11	11
+IGmpf	getRotateMatrix	hidl_array<double, 3> const&, bool, std::function<void (hidl_array<double, 3, 3> const&)>	575	575	575	575	575	575
+IGmpf	getSaturation	int	690	690	690	690	690	690
+IGmpf	getSaturationNonLine	int	488	488	488	488	488	488
+IGmpf	getScreenOnOff	-	196	196	196	196	196	196
+IGmpf	getScreenResolution	std::function<void (IDisplayType::ScreenResolution const&)>	199	199	199	199	199	199
+IGmpf	getScreenZoomfactor	-	200	200	200	200	200	200
+IGmpf	getSensitivity	-	203	203	203	203	203	203
+IGmpf	getSerialNumber	std::function<void (hidl_string const&)>	515	515	515	515	515	515
+IGmpf	getSharpness	int	688	688	688	688	688	688
+IGmpf	getSharpnessNonLine	int	486	486	486	486	486	486
+IGmpf	getShiftCurrentStep	-	375	375	375	375	375	375
+IGmpf	getShiftLensMovementSwitchStatus	-	374	374	374	374	374	374
+IGmpf	getShiftMaxStep	-	332	332	332	332	332	332
+IGmpf	getShiftParaString	std::function<void (hidl_string const&)>	377	377	377	377	377	377
+IGmpf	getSignalStatus	-	592	592	592	592	592	592
+IGmpf	getSixDirectionMode	-	551	551	551	551	551	551
+IGmpf	getSmartCurtainBtMacAddr	std::function<void (hidl_string const&)>	330	330	330	330	330	330
+IGmpf	getSocType	-	76	76	76	76	76	76
+IGmpf	getSoundProcessType	-	26	26	26	26	26	26
+IGmpf	getSoundeffect	-	62	62	62	62	62	62
+IGmpf	getSpdifType	-	37	37	37	37	37	37
+IGmpf	getStandbyStage	-	234	234	234	234	234	234
+IGmpf	getState	int	571	571	571	571	571	571
+IGmpf	getSwitchModeTriggerAK	-	567	567	567	567	567	567
+IGmpf	getSystemState	-	392	392	392	392	392	392
+IGmpf	getSystemTemperature	-	438	438	438	438	438	438
+IGmpf	getSystemUIState	-	390	390	390	390	390	390
+IGmpf	getSystemVersionInfo	std::function<void (hidl_string const&)>	346	346	346	346	346	346
+IGmpf	getSystemWindowReady	-	372	372	372	372	372	372
+IGmpf	getTOFCalibrationStatus	std::function<void (hidl_string const&)>	549	549	549	549	549	549
+IGmpf	getTemperatureFromSensor	unsigned char	439	439	439	439	439	439
+IGmpf	getTemperatureFromSensorStatus	signed char	339	339	339	339	339	339
+IGmpf	getTofBitErrorResult	std::function<void (hidl_string const&)>	243	243	243	243	243	243
+IGmpf	getTofDistance	-	279	279	279	279	279	279
+IGmpf	getTofImageInfo	int, std::function<void (bool, IProjectorFocusType::tofImageInfo_t const&)>	256	256	256	256	256	256
+IGmpf	getTotalStorageSize	-	425	425	425	425	425	425
+IGmpf	getTouchInfo	std::function<void (hidl_string const&)>	212	212	212	212	212	212
+IGmpf	getTravelMode	-	231	231	231	231	231	231
+IGmpf	getTurboLightOnOff	-	277	277	277	277	277	277
+IGmpf	getTypecVersion	std::function<void (hidl_string const&)>	470	470	470	470	470	470
+IGmpf	getUSBMode	unsigned char	542	542	542	542	542	542
+IGmpf	getUSBUpdateBinFlag	-	427	427	427	427	427	427
+IGmpf	getUcdLevel	int	651	651	651	651	651	651
+IGmpf	getUnifomityGain	std::function<void (int, IDisplayType::stColorUniformity const&)>	211	211	211	211	211	211
+IGmpf	getUniformityResult	-	162	162	162	162	162	162
+IGmpf	getUpdateBinName	std::function<void (hidl_string const&)>	72	72	72	72	72	72
+IGmpf	getUpdateOtaName	std::function<void (hidl_string const&)>	73	73	73	73	73	73
+IGmpf	getUserCalculateAngle	std::function<void (bool, IProjectorFocusType::stUserCalKeyOffset const&)>	264	264	264	264	264	264
+IGmpf	getUserLumensLevel	int, bool, bool, std::function<void (bool, IDisplayType::UserLumensLvlInfo_st const&)>	97	97	97	97	97	97
+IGmpf	getValidModelNames	std::function<void (hidl_string const&)>	496	496	496	496	496	496
+IGmpf	getVideoDelay	-	54	54	54	54	54	54
+IGmpf	getVideoMuteStatus	int	652	652	652	652	652	652
+IGmpf	getVolumeBalanceEnable	-	41	41	41	41	41	41
+IGmpf	getWakeUpSource	-	639	639	639	639	639	639
+IGmpf	getWatchDog	-	479	479	479	479	479	479
+IGmpf	getWhiteBalanceFlag	-	557	557	557	557	557	557
+IGmpf	getWolWakeUp	-	641	641	641	641	641	641
+IGmpf	getWowWakeUp	-	643	643	643	643	643	643
+IGmpf	getXgimiApiVersion	-	75	75	75	75	75	75
+IGmpf	getXlabProcRunState	int	276	276	276	276	276	276
+IGmpf	getZoomPPS	-	282	282	282	282	282	282
+IGmpf	getZoomStepRange	std::function<void (int, IDisplayType::st_ZoomStepRange const&)>	117	117	117	117	117	117
+IGmpf	getZoomSubdivisionLevel	-	456	456	456	456	456	456
+IGmpf	getcorrectKeystonePiontModeArry	unsigned char, std::function<void (hidl_array<IDisplayType::PointCoordinate, 9, 9> const&)>	169	169	169	169	169	169
+IGmpf	gmTvDumpInfo	std::function<void (hidl_string const&)>	640	640	640	640	640	640
+IGmpf	goToBootCompleted	int	237	237	237	237	237	237
+IGmpf	goToShutdown	unsigned char	422	422	422	422	422	422
+IGmpf	goToSleep	int, int	241	241	241	241	241	241
+IGmpf	gyroscopeCorrection	-	583	583	583	583	583	583
+IGmpf	gyroscopeCorrectionForFactory	-	577	577	577	577	577	577
+IGmpf	hdrEnable	bool	701	701	701	701	701	701
+IGmpf	is3DFormatSupported	signed char	160	160	160	160	160	160
+IGmpf	is3DTo2DEnabled	-	193	193	193	193	193	193
+IGmpf	isAdapterPowered	-	238	238	238	238	238	238
+IGmpf	isAudioCertificationVersion	-	40	40	40	40	40	40
+IGmpf	isAudioDeviceConnected	signed char	33	33	33	33	33	33
+IGmpf	isBatteryChargedFull	-	239	239	239	239	239	239
+IGmpf	isBootSounderMode	-	224	224	224	224	224	224
+IGmpf	isCustomFocusCalibration	-	273	273	273	273	273	273
+IGmpf	isDispReady	-	135	135	135	135	135	135
+IGmpf	isFocusAutoCompensateEnable	-	305	305	305	305	305	305
+IGmpf	isHwBatteryIn	-	545	545	545	545	545	545
+IGmpf	isKstSupport	int	638	638	638	638	638	638
+IGmpf	isPlayingHDRVideo	-	194	194	194	194	194	194
+IGmpf	isPowerOnAFEnabled	-	303	303	303	303	303	303
+IGmpf	isPowerOnMusicEnabled	-	420	420	420	420	420	420
+IGmpf	isSupportCCB	-	86	86	86	86	86	86
+IGmpf	isSupportDlpLumensMode	int	93	93	93	93	93	93
+IGmpf	isVideoPlaying	-	180	180	180	180	180	180
+IGmpf	kstUserCalibrate	int	286	286	286	286	286	286
+IGmpf	manualFocus	unsigned char	300	300	300	300	300	300
+IGmpf	motionDetectionTest	int, hidl_string const&, hidl_string const&, hidl_string const&, std::function<void (hidl_string const&)>	574	574	574	574	574	574
+IGmpf	motionSensorAdjustReset	-	578	578	578	578	578	578
+IGmpf	newAutoKst	int	272	272	272	272	272	272
+IGmpf	notifyNuiError	int	410	410	410	410	410	410
+IGmpf	notifyNuiStatus	hidl_string const&, int	411	411	411	411	411	411
+IGmpf	openCamera	std::function<void (IProjectorFocusType::CameraBufInfo const&)>	323	323	323	323	323	323
+IGmpf	openTargetCamera	int, std::function<void (IProjectorFocusType::CameraInfo const&)>	295	295	295	295	295	295
+IGmpf	photo	int, bool	313	313	313	313	313	313
+IGmpf	powerOnAFEnable	bool	302	302	302	302	302	302
+IGmpf	readCamera	-	324	324	324	324	324	324
+IGmpf	readNdefBytes	int, std::function<void (bool, hidl_array<signed char, 1024> const&)>	471	471	471	471	471	471
+IGmpf	readTargetCamera	int	294	294	294	294	294	294
+IGmpf	registerGmpfCalledListener	-	389	389	389	389	389	389
+IGmpf	registerNui	int	413	413	413	413	413	413
+IGmpf	resetPqSettings	int	658	658	658	658	658	658
+IGmpf	resetShiftToDefault	signed char	376	376	376	376	376	376
+IGmpf	resetTargetCamera	int	274	274	274	274	274	274
+IGmpf	resetToDefault	unsigned char	421	421	421	421	421	421
+IGmpf	resetToDefaultEx	signed char	400	400	400	400	400	400
+IGmpf	resetUnifomityGain	int	164	164	164	164	164	164
+IGmpf	restoreLumensMode	int	91	91	91	91	91	91
+IGmpf	saveAFCalibrationData	std::function<void (hidl_string const&)>	547	547	547	547	547	547
+IGmpf	saveNetActivation	int	399	399	399	399	399	399
+IGmpf	savePowerOnAKFlag	bool	552	552	552	552	552	552
+IGmpf	saveSixDirectionMode	unsigned char	550	550	550	550	550	550
+IGmpf	sendCecTxMsg	IGmTvType::stCecFrameDescription const&	626	626	626	626	626	626
+IGmpf	sendFocusStatus	unsigned char	307	307	307	307	307	307
+IGmpf	set3DNR	int, int	671	671	671	671	671	671
+IGmpf	setALOnOff	bool	155	155	155	155	155	155
+IGmpf	setALOnType	int	80	80	80	80	80	80
+IGmpf	setARCEnable	bool	627	627	627	627	627	627
+IGmpf	setAccTriggerAK	bool	585	585	585	585	585	585
+IGmpf	setActivation	bool	499	499	499	499	499	499
+IGmpf	setActuatorOff	bool	554	554	554	554	554	554
+IGmpf	setAisrLevel	int	591	591	591	591	591	591
+IGmpf	setAlarm	IDisplayType::ghalAlarm_t const&	355	355	355	355	355	355
+IGmpf	setAngTriggerAF	bool	587	587	587	587	587	587
+IGmpf	setAppCrashBoxShowEnabled	bool	497	497	497	497	497	497
+IGmpf	setAspectRatio	int	665	665	665	665	665	665
+IGmpf	setAudioDelay	int	56	56	56	56	56	56
+IGmpf	setAudioDeviceSwitchMode	signed char	35	35	35	35	35	35
+IGmpf	setAudioListener	int, android::sp<IAudioCallback> const&	67	67	67	67	67	67
+IGmpf	setAudioOutput	unsigned char	59	59	59	59	59	59
+IGmpf	setAutoBurninMode	bool	455	455	455	455	455	455
+IGmpf	setAutoColorCalibration	-	99	99	99	99	99	99
+IGmpf	setAutoColorDefault	-	100	100	100	100	100	100
+IGmpf	setAutoReverse	bool	580	580	580	580	580	580
+IGmpf	setAutoSoundeffect	unsigned char	63	63	63	63	63	63
+IGmpf	setBootAnimState	int	395	395	395	395	395	395
+IGmpf	setBootReason	hidl_string const&	396	396	396	396	396	396
+IGmpf	setBootSounderMode	int	213	213	213	213	213	213
+IGmpf	setBootWizard	bool	423	423	423	423	423	423
+IGmpf	setBrightness	int, int	693	693	693	693	693	693
+IGmpf	setBrightnessNonLine	int, int	491	491	491	491	491	491
+IGmpf	setBuildInTestTotal	unsigned char	520	520	520	520	520	520
+IGmpf	setBurninTime	hidl_string const&	469	469	469	469	469	469
+IGmpf	setCalibrationStatus	int	314	314	314	314	314	314
+IGmpf	setCameraAE	bool	322	322	322	322	322	322
+IGmpf	setCecEnable	bool	629	629	629	629	629	629
+IGmpf	setCecLogicAddress	signed char	631	631	631	631	631	631
+IGmpf	setCecWakeUp	bool	646	646	646	646	646	646
+IGmpf	setCeilingLampAutoBrightnessByProjectorOn	bool	365	365	365	365	365	365
+IGmpf	setCeilingLampBrightness	signed char, signed char	387	387	387	387	387	387
+IGmpf	setCeilingLampBrightnessGradually	signed char, bool	361	361	361	361	361	361
+IGmpf	setCeilingLampColorTemp	signed char, signed char	385	385	385	385	385	385
+IGmpf	setCeilingLampColorTempGradually	signed char, bool	360	360	360	360	360	360
+IGmpf	setCeilingLampGraduallyMode	signed char	363	363	363	363	363	363
+IGmpf	setCeilingLampOnOff	bool	383	383	383	383	383	383
+IGmpf	setCeilingLampParam	bool, signed char, signed char, short	340	340	340	340	340	340
+IGmpf	setColorEnhance	int	84	84	84	84	84	84
+IGmpf	setColorEnhanceType	int	78	78	78	78	78	78
+IGmpf	setColorTempBlueGain	int, int	679	679	679	679	679	679
+IGmpf	setColorTempBlueOffset	int, int	673	673	673	673	673	673
+IGmpf	setColorTempGreenGain	int, int	681	681	681	681	681	681
+IGmpf	setColorTempGreenOffset	int, int	675	675	675	675	675	675
+IGmpf	setColorTempNonLine	int, int	478	478	478	478	478	478
+IGmpf	setColorTempRedGain	int, int	683	683	683	683	683	683
+IGmpf	setColorTempRedOffset	int, int	677	677	677	677	677	677
+IGmpf	setColorTemperature	int, int	685	685	685	685	685	685
+IGmpf	setCommonCmd	hidl_string const&, hidl_string const&, hidl_string const&, hidl_string const&, std::function<void (hidl_string const&)>	511	511	511	511	511	511
+IGmpf	setContrast	int, int	695	695	695	695	695	695
+IGmpf	setContrastNonLine	int, int	489	489	489	489	489	489
+IGmpf	setCurrentBuildInTestCount	unsigned char	522	522	522	522	522	522
+IGmpf	setCustomerId	hidl_string const&	518	518	518	518	518	518
+IGmpf	setDV3DNR	int, int	594	594	594	594	594	594
+IGmpf	setDVBrightness	int, int	616	616	616	616	616	616
+IGmpf	setDVColorTempBlueGain	int, int	602	602	602	602	602	602
+IGmpf	setDVColorTempBlueOffset	int, int	596	596	596	596	596	596
+IGmpf	setDVColorTempGreenGain	int, int	604	604	604	604	604	604
+IGmpf	setDVColorTempGreenOffset	int, int	598	598	598	598	598	598
+IGmpf	setDVColorTempRedGain	int, int	606	606	606	606	606	606
+IGmpf	setDVColorTempRedOffset	int, int	600	600	600	600	600	600
+IGmpf	setDVColorTemperature	int, int	608	608	608	608	608	608
+IGmpf	setDVContrast	int, int	618	618	618	618	618	618
+IGmpf	setDVHue	int, int	610	610	610	610	610	610
+IGmpf	setDVSaturation	int, int	614	614	614	614	614	614
+IGmpf	setDVSharpness	int, int	612	612	612	612	612	612
+IGmpf	setDeviceConnectionState	signed char, signed char	52	52	52	52	52	52
+IGmpf	setDeviceName	hidl_string const&	416	416	416	416	416	416
+IGmpf	setDigitalZoomStep	int	118	118	118	118	118	118
+IGmpf	setDisplayArea	int, int, int, int	659	659	659	659	659	659
+IGmpf	setDisplayListener	int, android::sp<IDisplayCallback> const&	209	209	209	209	209	209
+IGmpf	setDlcLevel	int, int	656	656	656	656	656	656
+IGmpf	setDlpDuty	unsigned char	528	528	528	528	528	528
+IGmpf	setDlpLook	unsigned char	530	530	530	530	530	530
+IGmpf	setDlpLumensComponent_RGB_Level	IDisplayType::stDisplayRgB const&	178	178	178	178	178	178
+IGmpf	setDlpLumensLevel	unsigned char	176	176	176	176	176	176
+IGmpf	setDlpLumensMode	unsigned char	174	174	174	174	174	174
+IGmpf	setDlpReduceCurrentFlag	int	144	144	144	144	144	144
+IGmpf	setDlpSplash	bool, unsigned char	558	558	558	558	558	558
+IGmpf	setDlpXPRMode	bool	167	167	167	167	167	167
+IGmpf	setDndModeInfo	IDisplayType::DndisturbInfo_t const&	349	349	349	349	349	349
+IGmpf	setDolbyAc4De	int	6	6	6	6	6	6
+IGmpf	setDolbyDialogEnhancer	int	4	4	4	4	4	4
+IGmpf	setDolbySurroundEnable	bool	17	17	17	17	17	17
+IGmpf	setDolbySurroundVirtual	bool	8	8	8	8	8	8
+IGmpf	setDolbyVisionPicMode	int	624	624	624	624	624	624
+IGmpf	setDolbyVisionTmax	int, int	625	625	625	625	625	625
+IGmpf	setDolbyVolumeLeveler	bool	10	10	10	10	10	10
+IGmpf	setDoorBurin	-	268	268	268	268	268	268
+IGmpf	setDoorMachineState	signed char	288	288	288	288	288	288
+IGmpf	setDoorPPS	int	281	281	281	281	281	281
+IGmpf	setDoorSubdivisionLevel	int	461	461	461	461	461	461
+IGmpf	setDtsDialogClarityEnable	bool	19	19	19	19	19	19
+IGmpf	setDtsEffectsEnable	bool	44	44	44	44	44	44
+IGmpf	setDtsTruBassEnable	bool	25	25	25	25	25	25
+IGmpf	setDtsTruSurroundEnable	bool	23	23	23	23	23	23
+IGmpf	setDtsTruVolumeEnable	bool	21	21	21	21	21	21
+IGmpf	setEARCEnable	bool	633	633	633	633	633	633
+IGmpf	setEcoState	bool	328	328	328	328	328	328
+IGmpf	setEdidVersion	int	660	660	660	660	660	660
+IGmpf	setEnableRemoteVoice	bool	31	31	31	31	31	31
+IGmpf	setEnforceOnNextBoot	bool	546	546	546	546	546	546
+IGmpf	setEnvironment	hidl_string const&, hidl_string const&	509	509	509	509	509	509
+IGmpf	setFaceTofFlag	bool	245	245	245	245	245	245
+IGmpf	setFactoryBurninStep	hidl_string const&	466	466	466	466	466	466
+IGmpf	setFactoryFirmwareTime	hidl_string const&	494	494	494	494	494	494
+IGmpf	setFactoryFuncStage	int, int, bool	366	366	366	366	366	366
+IGmpf	setFactoryListener	int, android::sp<IFactoryCallback> const&	560	560	560	560	560	560
+IGmpf	setFactoryMode	int, bool	464	464	464	464	464	464
+IGmpf	setFactoryResetDate	hidl_string const&	334	334	334	334	334	334
+IGmpf	setFanDuty	unsigned char	531	531	531	531	531	531
+IGmpf	setFanMode	unsigned char	434	434	434	434	434	434
+IGmpf	setFanRotationRate	unsigned char, unsigned char	436	436	436	436	436	436
+IGmpf	setFanStandMode	bool	430	430	430	430	430	430
+IGmpf	setFeatureLevel	int	397	397	397	397	397	397
+IGmpf	setFinalCheckStatus	int	316	316	316	316	316	316
+IGmpf	setFocusModuleTest	unsigned char	540	540	540	540	540	540
+IGmpf	setFocusPPS	int	285	285	285	285	285	285
+IGmpf	setFocusSubdivisionLevel	int	459	459	459	459	459	459
+IGmpf	setFovTestFlag	bool	247	247	247	247	247	247
+IGmpf	setGameModeOption	int	648	648	648	648	648	648
+IGmpf	setGameModeOption2	int	138	138	138	138	138	138
+IGmpf	setGameModeOptionForSource	int, int	637	637	637	637	637	637
+IGmpf	setGameModeOptionForSource2	int, int	132	132	132	132	132	132
+IGmpf	setGmTvListener	int, android::sp<IGmTvCallback> const&	702	702	702	702	702	702
+IGmpf	setHdmiAutoSwitch	bool	401	401	401	401	401	401
+IGmpf	setHdmiDebug	bool	526	526	526	526	526	526
+IGmpf	setHdmiRange	signed char	635	635	635	635	635	635
+IGmpf	setHdrEnable	bool	650	650	650	650	650	650
+IGmpf	setHsyPictureMode	int, int	657	657	657	657	657	657
+IGmpf	setHue	int, int	687	687	687	687	687	687
+IGmpf	setHueNonLine	int, int	483	483	483	483	483	483
+IGmpf	setHumanDetectMode	int	88	88	88	88	88	88
+IGmpf	setHumanDetectOnOff	bool	152	152	152	152	152	152
+IGmpf	setHumanDetectOnOffEx	bool, bool	113	113	113	113	113	113
+IGmpf	setHumanDetectScreenOnOff	bool	148	148	148	148	148	148
+IGmpf	setIotDefault	int	368	368	368	368	368	368
+IGmpf	setIotModuleFwUpgrade	hidl_string const&	350	350	350	350	350	350
+IGmpf	setIotSwitchPanelDevRemoveBind	hidl_string const&	342	342	342	342	342	342
+IGmpf	setIotSwitchPanelUpgradeFw	hidl_string const&	335	335	335	335	335	335
+IGmpf	setIotTimestamp	int64	351	351	351	351	351	351
+IGmpf	setIotWifiInfo	hidl_string const&, hidl_string const&	373	373	373	373	373	373
+IGmpf	setKeyFactoryTest	bool	467	467	467	467	467	467
+IGmpf	setKstAdjustType	int, bool	125	125	125	125	125	125
+IGmpf	setLensFilterState	int, int, int	450	450	450	450	450	450
+IGmpf	setLensIrisLevel	int, int	448	448	448	448	448	448
+IGmpf	setLensTorqueTestCnt	int	505	505	505	505	505	505
+IGmpf	setLensTorqueTestErrType1Cnt	int	503	503	503	503	503	503
+IGmpf	setLensTorqueTestErrType2Cnt	int	501	501	501	501	501	501
+IGmpf	setLensWhiteBalanceFlag	int	444	444	444	444	444	444
+IGmpf	setLightOnOff	int	127	127	127	127	127	127
+IGmpf	setLightSourceOnOff	bool	251	251	251	251	251	251
+IGmpf	setLightType	int	225	225	225	225	225	225
+IGmpf	setLowPowerByLumensLvl	int, int	90	90	90	90	90	90
+IGmpf	setLowPowerLumensConfig	int, int	110	110	110	110	110	110
+IGmpf	setLumensAdjState	int, int	123	123	123	123	123	123
+IGmpf	setLumensModeAndLevelByUser	int, IDisplayType::CustomerLumensLvl_st const&	108	108	108	108	108	108
+IGmpf	setMacAddress	hidl_string const&	512	512	512	512	512	512
+IGmpf	setMemcLevel	int, int	669	669	669	669	669	669
+IGmpf	setMiulSsc	IFactoryType::stMiulSsc const&	473	473	473	473	473	473
+IGmpf	setModelName	hidl_string const&	516	516	516	516	516	516
+IGmpf	setMotionDetectionListener	int, android::sp<IMotionDetectionCallback> const&	589	589	589	589	589	589
+IGmpf	setMusicPlayerAutoPlay	bool	222	222	222	222	222	222
+IGmpf	setMusicPlayerListener	int, android::sp<IMusicPlayerCallback> const&	227	227	227	227	227	227
+IGmpf	setMusicPlayerMode	unsigned char	217	217	217	217	217	217
+IGmpf	setMusicPlayerPriority	unsigned char	220	220	220	220	220	220
+IGmpf	setMute	unsigned char, bool	65	65	65	65	65	65
+IGmpf	setOpticalZoomStep	int	119	119	119	119	119	119
+IGmpf	setOutputTiming	int	161	161	161	161	161	161
+IGmpf	setOverLapOnOff	bool	140	140	140	140	140	140
+IGmpf	setPanelSsc	IFactoryType::stPanelSsc const&	475	475	475	475	475	475
+IGmpf	setPanelSwing	int	482	482	482	482	482	482
+IGmpf	setPictureAdjustEnableAutoColor	bool	250	250	250	250	250	250
+IGmpf	setPictureMode	int, int	667	667	667	667	667	667
+IGmpf	setPlaybackSceneState	signed char	2	2	2	2	2	2
+IGmpf	setPowerListener	int, android::sp<IPowerCallback> const&	242	242	242	242	242	242
+IGmpf	setPowerOnMode	unsigned char	543	543	543	543	543	543
+IGmpf	setProjCurtainAdp	bool	290	290	290	290	290	290
+IGmpf	setProjScreenAdp	bool	292	292	292	292	292	292
+IGmpf	setProjectorFocusListener	int, android::sp<IProjectorFocusCallback> const&	306	306	306	306	306	306
+IGmpf	setProjectorPutMode	unsigned char	172	172	172	172	172	172
+IGmpf	setRemoteVoiceMute	bool	29	29	29	29	29	29
+IGmpf	setRemoteVoiceTestResult	bool	12	12	12	12	12	12
+IGmpf	setRequestWBInfo	int, IDisplayType::WBInfo_st const&	95	95	95	95	95	95
+IGmpf	setSaturation	int, int	691	691	691	691	691	691
+IGmpf	setSaturationNonLine	int, int	487	487	487	487	487	487
+IGmpf	setScreenAndDoorOnOff	bool, bool	128	128	128	128	128	128
+IGmpf	setScreenMute	unsigned char	201	201	201	201	201	201
+IGmpf	setScreenOnOff	bool	195	195	195	195	195	195
+IGmpf	setScreenResolution	IDisplayType::ScreenResolution const&	197	197	197	197	197	197
+IGmpf	setScreenZoomfactor	unsigned char	198	198	198	198	198	198
+IGmpf	setSensitivity	unsigned char	202	202	202	202	202	202
+IGmpf	setSerialNumber	hidl_string const&	514	514	514	514	514	514
+IGmpf	setSharpness	int, int	689	689	689	689	689	689
+IGmpf	setSharpnessNonLine	int, int	485	485	485	485	485	485
+IGmpf	setSmartCurtainBtMacAddr	hidl_string const&	331	331	331	331	331	331
+IGmpf	setSoundProcessType	int	27	27	27	27	27	27
+IGmpf	setSoundeffect	unsigned char	61	61	61	61	61	61
+IGmpf	setStandbyStage	int	233	233	233	233	233	233
+IGmpf	setSwitchModeTriggerAK	bool	568	568	568	568	568	568
+IGmpf	setSystemListener	int, android::sp<ISystemCallback> const&	428	428	428	428	428	428
+IGmpf	setSystemState	int	393	393	393	393	393	393
+IGmpf	setSystemUIState	int	391	391	391	391	391	391
+IGmpf	setSystemVersionInfo	hidl_string const&	345	345	345	345	345	345
+IGmpf	setSystemVolume	int	214	214	214	214	214	214
+IGmpf	setSystemWindowReady	bool	371	371	371	371	371	371
+IGmpf	setTemperatureListener	int, android::sp<ITemperatureCallback> const&	440	440	440	440	440	440
+IGmpf	setTofWorkMode	int	269	269	269	269	269	269
+IGmpf	setTravelMode	int	232	232	232	232	232	232
+IGmpf	setTurboLightOnOff	bool	278	278	278	278	278	278
+IGmpf	setUSBMode	unsigned char, unsigned char	541	541	541	541	541	541
+IGmpf	setUSBUpdateBinFlag	int	426	426	426	426	426	426
+IGmpf	setUcdLevel	int, int	655	655	655	655	655	655
+IGmpf	setUnifomityGain	IDisplayType::stColorUniformity const&	210	210	210	210	210	210
+IGmpf	setUniformityResult	int	163	163	163	163	163	163
+IGmpf	setUserCalculateKeyValue	int	265	265	265	265	265	265
+IGmpf	setUserLumensModeAndLevel	int, IDisplayType::UserLumensLvlCfg_st const&	98	98	98	98	98	98
+IGmpf	setVideoDelay	int	55	55	55	55	55	55
+IGmpf	setVideoMute	int, int	654	654	654	654	654	654
+IGmpf	setVideoUnmute	int	653	653	653	653	653	653
+IGmpf	setVolumeBalanceEnable	bool	42	42	42	42	42	42
+IGmpf	setWBSampleData	int, int, IDisplayType::ColorCoordinate_st const&	94	94	94	94	94	94
+IGmpf	setWBSampleExtInfo	int, int, int	446	446	446	446	446	446
+IGmpf	setWBVerifySampleData	IFactoryType::WBVerifySampleInfo const&, IDisplayType::ColorCoordinate_st const&	445	445	445	445	445	445
+IGmpf	setWatchDog	bool	480	480	480	480	480	480
+IGmpf	setWhiteBalanceFlag	unsigned char	556	556	556	556	556	556
+IGmpf	setWolWakeUp	bool	642	642	642	642	642	642
+IGmpf	setWowWakeUp	bool	644	644	644	644	644	644
+IGmpf	setZoomPPS	int	283	283	283	283	283	283
+IGmpf	setZoomSubdivisionLevel	int	457	457	457	457	457	457
+IGmpf	shieldCeilingLampMovieMode	bool	341	341	341	341	341	341
+IGmpf	shiftAdjust	int	378	378	378	378	378	378
+IGmpf	specialAutoFocus	-	319	319	319	319	319	319
+IGmpf	startAutoColor	-	106	106	106	106	106	106
+IGmpf	startAutoColorCalibration	-	102	102	102	102	102	102
+IGmpf	startAutoColorCalibrationCheck	-	101	101	101	101	101	101
+IGmpf	startCalibration	-	311	311	311	311	311	311
+IGmpf	startCeilingLampDetection	std::function<void (hidl_string const&)>	336	336	336	336	336	336
+IGmpf	startRemoteVoiceRecord	int	15	15	15	15	15	15
+IGmpf	stopRemoteVoiceRecord	-	14	14	14	14	14	14
+IGmpf	switchCeilingLampMode	signed char	381	381	381	381	381	381
+IGmpf	switchDispColorSpace	int	112	112	112	112	112	112
+IGmpf	switchInputSource	int	697	697	697	697	697	697
+IGmpf	switchInputSourceWithCallingPid	int, unsigned int	698	698	698	698	698	698
+IGmpf	switchKeystoneMode	int, int	129	129	129	129	129	129
+IGmpf	switchState	int, bool	572	572	572	572	572	572
+IGmpf	syncMusicPlayerStatus	unsigned char	219	219	219	219	219	219
+IGmpf	syncOutputDevice	int	36	36	36	36	36	36
+IGmpf	syncTofImage	int	257	257	257	257	257	257
+IGmpf	temporarySwitchTrigger	int, bool	573	573	573	573	573	573
+IGmpf	testImgSharpnessChange	int, std::function<void (hidl_string const&)>	559	559	559	559	559	559
+IGmpf	testPattern	unsigned char, unsigned char	204	204	204	204	204	204
+IGmpf	testPatternWithCallingPid	unsigned char, unsigned char, int	205	205	205	205	205	205
+IGmpf	tofPowerOnOff	bool	270	270	270	270	270	270
+IGmpf	translationKst	int, bool	141	141	141	141	141	141
+IGmpf	translationKstEx	int, bool, float	136	136	136	136	136	136
+IGmpf	uiAkDisplay	int	146	146	146	146	146	146
+IGmpf	uiHeartBeatDo	hidl_string const&	114	114	114	114	114	114
+IGmpf	uiHeartBeatSet	hidl_string const&, int, int	115	115	115	115	115	115
+IGmpf	unRegisterGmpfCalledListener	-	388	388	388	388	388	388
+IGmpf	unRegisterNui	int	412	412	412	412	412	412
+IGmpf	updateAlarm	signed char, signed char	359	359	359	359	359	359
+IGmpf	updateDbInt	hidl_string const&, unsigned int	564	564	564	564	564	564
+IGmpf	updateDbString	hidl_string const&, hidl_string const&	566	566	566	566	566	566
+IGmpf	upgradeDispImage	int, hidl_string const&, int, hidl_string const&, hidl_string const&	83	83	83	83	83	83
+IGmpf	userCalibration	int, int	149	149	149	149	149	149
+IGmpf	wakeUp	int	229	229	229	229	229	229
+IGmpf	writeNdefBytes	hidl_array<signed char, 1024> const&, int	472	472	472	472	472	472
+IGmpf	zoomControl	int, int	153	153	153	153	153	153
+IGmpf	zoomFinish	int	120	120	120	120	120	120
+IGmpf	zoomStart	int	121	121	121	121	121	121
+IGmpf2	ApplyDispCali	hidl_vec<unsigned char> const&	-	246	261	-	-	-
+IGmpf2	ApplyTvParams	hidl_string const&	268	-	265	287	-	-
+IGmpf2	DispCali	IGmTvType::stReqDispCali const&, std::function<void (IGmTvType::stRspDispCali const&)>	-	247	262	-	-	-
+IGmpf2	DispSettingsExport	int, hidl_string const&, std::function<void (hidl_string const&)>	267	-	264	286	-	-
+IGmpf2	DispSettingsImport	int, hidl_string const&	-	-	263	-	-	-
+IGmpf2	DispSettingsImport	int, hidl_string const&, hidl_string const&	266	-	-	285	-	-
+IGmpf2	GetCurrentZoomLimitStep	std::function<void (int, IDisplayType::st_ZoomStep const&)>	13	-	-	-	-	-
+IGmpf2	GetDlpDuty	int, std::function<void (bool, IFactoryType::stDutyInfo const&)>	246	224	239	257	-	-
+IGmpf2	GetHDRDyToneMappingStatus	int	269	250	266	288	-	-
+IGmpf2	GetMIoTDeviceID	std::function<void (hidl_string const&)>	244	222	237	255	-	174
+IGmpf2	GetMIoTKey	std::function<void (hidl_string const&)>	242	220	235	253	-	172
+IGmpf2	GetMultiCorrectKeystone	IDisplayType::KstGridState_st const&, std::function<void (hidl_array<IDisplayType::PointCoordinate, 4225> const&, IDisplayType::KstGridState_st const&)>	15	-	-	-	-	-
+IGmpf2	GetScreenMetaData	std::function<void (int, IGmTvType::stScreenMeta const&)>	-	-	-	280	-	-
+IGmpf2	MotionSensorReverseAdjustForFactory	-	265	243	258	276	187	192
+IGmpf2	MultiCorrectKeystone	hidl_array<IDisplayType::PointCoordinate, 4225> const&, IDisplayType::KstGridState_st const&	16	-	-	-	-	-
+IGmpf2	ResetPictureToDefault	int, int, int	278	257	275	297	-	-
+IGmpf2	SetBrightnessBoostForTest	bool	12	-	-	-	-	-
+IGmpf2	SetMIoTDeviceID	hidl_string const&	245	223	238	256	-	175
+IGmpf2	SetMIoTKey	hidl_string const&	243	221	236	254	-	173
+IGmpf2	SetOpticalZoomLimitStep	int	14	-	-	-	-	-
+IGmpf2	SetScreenMetaData	IGmTvType::stScreenMeta const&	-	-	-	279	-	-
+IGmpf2	SetXgimiPathVolumeDb	int, int	4	4	4	4	2	2
+IGmpf2	ToggleHDRDyToneMapping	int, int	270	251	267	289	-	-
+IGmpf2	agingStart	bool	251	229	244	262	175	180
+IGmpf2	caliTiltShiftPosition	int	85	77	80	88	57	58
+IGmpf2	checkAngleTrapezoidCoordinate	int, int	21	-	13	20	-	-
+IGmpf2	checkCurtainState	-	23	13	15	22	-	-
+IGmpf2	checkMultiTrapezoidCoordinate	hidl_array<IDisplayType::PointCoordinate, 4225> const&, IDisplayType::KstGridState_st const&, std::function<void (bool, bool)>	17	-	-	-	-	-
+IGmpf2	cleanAllCalibrationData	-	76	68	71	79	-	-
+IGmpf2	controlWBDevice	int, hidl_string const&, std::function<void (hidl_string const&)>	254	232	247	265	178	183
+IGmpf2	correctKeystone	hidl_array<IDisplayType::PointCoordinateFloat_st, 2400> const&, int	61	51	53	60	39	39
+IGmpf2	createNimbleOpticalPos	int, hidl_string const&	-	-	-	99	-	-
+IGmpf2	delErrlogPath	-	253	231	246	264	177	182
+IGmpf2	deleteIotPairedDevice	int, hidl_string const&	227	205	220	238	157	158
+IGmpf2	deleteNimbleOpticalPos	int	-	-	-	100	-	-
+IGmpf2	deletePantiltLocationInfo	int	213	191	206	224	143	144
+IGmpf2	doAligningPhotoScreen	hidl_string const&	75	67	70	78	-	-
+IGmpf2	doImaxVideoAction	int	313	292	310	332	210	215
+IGmpf2	doKeystoneRatio	int	46	36	38	45	24	24
+IGmpf2	doProImgFusionOverlap	int, IDisplayType::KstPoint const&	-	-	-	77	-	-
+IGmpf2	dumpSysInfo	std::function<void (hidl_string const&)>	186	164	179	197	116	117
+IGmpf2	enableAiPq	int, bool	303	282	300	322	200	205
+IGmpf2	execUniformCommand	hidl_string const&, hidl_string const&, hidl_string const&, hidl_string const&, std::function<void (hidl_string const&)>	38	28	30	37	16	16
+IGmpf2	executeNimbleOpticalPos	int	-	-	-	97	-	-
+IGmpf2	executeNimbleOpticalTempPos	-	-	-	-	102	-	-
+IGmpf2	factoryControlRadar	int	259	237	252	270	183	188
+IGmpf2	factoryControlTof	int	261	239	254	272	185	190
+IGmpf2	factoryGetDeviceVersion	std::function<void (hidl_string const&)>	255	233	248	266	179	184
+IGmpf2	get3DSaveStatus	-	-	-	-	13	-	-
+IGmpf2	get3DSavedType	-	-	-	-	12	-	-
+IGmpf2	getAFCaliPreStatus	-	92	84	87	95	64	65
+IGmpf2	getAIContrastLevel	int	285	264	282	304	-	-
+IGmpf2	getAIContrastStatus	int	287	266	284	306	-	-
+IGmpf2	getActuatorParam	bool, std::function<void (hidl_string const&)>	32	22	24	31	10	10
+IGmpf2	getAiPqEnableStatus	int	302	281	299	321	199	204
+IGmpf2	getAisrType	-	321	300	318	340	218	223
+IGmpf2	getAllmEnableState	-	311	290	308	330	208	213
+IGmpf2	getAllmStatus	int	310	289	307	329	207	212
+IGmpf2	getAmdFreeSyncState	-	271	248	268	290	-	-
+IGmpf2	getAtmosColor	std::function<void (bool, IDisplayType::AtmosColor_st const&)>	164	142	157	175	94	95
+IGmpf2	getAtmosCustomLight	signed char	174	152	167	185	104	105
+IGmpf2	getAtmosCustomTone	signed char	172	150	165	183	102	103
+IGmpf2	getAtmosDefaultLight	signed char	166	144	159	177	96	97
+IGmpf2	getAtmosDefaultTone	signed char	167	145	160	178	97	98
+IGmpf2	getAtmosLightDynamicSpeed	-	168	146	161	179	98	99
+IGmpf2	getAtmosLightMode	-	176	154	169	187	106	107
+IGmpf2	getAtmosLightStatus	-	180	158	173	191	110	111
+IGmpf2	getAudioSpectrum	int, std::function<void (bool, hidl_array<int64, 15> const&)>	7	7	7	7	5	5
+IGmpf2	getAutoEcoMode	-	69	58	61	70	46	47
+IGmpf2	getCaliPicPath	int, std::function<void (hidl_string const&)>	257	235	250	268	181	186
+IGmpf2	getColorSpaceInfo	int, int, std::function<void (bool, IDisplayType::ColorSpaceInfo_st const&)>	58	48	50	57	36	36
+IGmpf2	getConsoleAllAckEnable	-	130	108	123	141	-	-
+IGmpf2	getConsoleConnect	-	126	104	119	137	-	-
+IGmpf2	getConsoleEnable	-	122	100	115	133	-	-
+IGmpf2	getConsoleGroupAckEnable	-	132	110	125	143	-	-
+IGmpf2	getConsoleHWI	-	128	106	121	139	-	-
+IGmpf2	getConsoleID	std::function<void (hidl_string const&)>	134	112	127	145	-	-
+IGmpf2	getConsoleImageQualitySyncEnable	-	96	-	89	107	-	-
+IGmpf2	getConsoleLightSyncEnable	-	99	-	92	110	-	-
+IGmpf2	getConsoleProjectionDataSyncConnect	-	101	-	94	112	-	-
+IGmpf2	getConsoleProjectionDataSyncMode	-	103	-	96	114	-	-
+IGmpf2	getConsoleSeriesHost	-	124	102	117	135	-	-
+IGmpf2	getConvexLensType	-	144	122	137	155	74	75
+IGmpf2	getCopowerBatteryLevel	-	73	62	65	74	50	51
+IGmpf2	getCopowerDeviceIsPairing	-	72	61	64	73	49	50
+IGmpf2	getCopowerDeviceType	-	74	63	66	75	51	52
+IGmpf2	getCurHwCurrent	std::function<void (bool, IDisplayType::XGIMI_RGB_LED const&)>	252	230	245	263	176	181
+IGmpf2	getCurNimbleOpticalStatus	std::function<void (hidl_string const&)>	-	-	-	104	-	-
+IGmpf2	getCurrentNimbleWall	-	208	186	201	219	138	139
+IGmpf2	getCustomBootLogoState	-	120	98	113	131	-	-
+IGmpf2	getCustomized3DLut	std::function<void (hidl_string const&)>	289	268	286	308	-	-
+IGmpf2	getDarkBoostState	int, int	296	275	293	315	193	198
+IGmpf2	getDispContrastEnhanceLvl	-	36	26	28	35	14	14
+IGmpf2	getDispLumensLevel	-	25	15	17	24	-	-
+IGmpf2	getDispOutputFps	-	22	12	14	21	-	-
+IGmpf2	getDisplayArea	std::function<void (bool, IGmTvType::stWindowCfg const&)>	320	299	317	339	217	222
+IGmpf2	getDisplayPanelPowerSaveMode	-	157	135	150	168	87	88
+IGmpf2	getDisplayPanelPowerSaveModeTimeout	int	158	136	151	169	88	89
+IGmpf2	getDisplayPanelPowerSaveStatus	-	160	138	153	171	90	91
+IGmpf2	getDolbyDefaultMode	-	64	54	56	63	42	42
+IGmpf2	getDtsDrc	-	5	5	5	5	3	3
+IGmpf2	getDualLightMode	-	43	33	35	42	21	21
+IGmpf2	getDustGauzeAliveTime	-	222	200	215	233	152	153
+IGmpf2	getDustGauzeState	std::function<void (hidl_string const&)>	220	198	213	231	150	151
+IGmpf2	getDynamicBlackLevel	-	28	18	20	27	-	-
+IGmpf2	getDynamicBlackType	-	29	19	21	28	-	-
+IGmpf2	getElderColorLevel	-	-	-	-	282	-	-
+IGmpf2	getElderColorTone	-	-	-	-	284	-	-
+IGmpf2	getElfCoordinates	std::function<void (bool, hidl_array<IDisplayType::ElfCoordinate_st, 1920> const&)>	198	176	191	209	128	129
+IGmpf2	getElfMode	signed char	189	167	182	200	119	120
+IGmpf2	getExtDecInfo	hidl_string const&	279	258	276	298	-	-
+IGmpf2	getFDBoostStatus	int	283	262	280	302	-	-
+IGmpf2	getFFMState	int	294	273	291	313	191	196
+IGmpf2	getFactAgingPantiltPositionCfg	std::function<void (hidl_string const&)>	249	227	242	260	173	178
+IGmpf2	getFluorescent	-	49	39	41	48	27	27
+IGmpf2	getGameModeProp	std::function<void (bool, IDisplayType::GameModeProp_st const&)>	55	45	47	54	33	33
+IGmpf2	getGamePictureMode	int	298	277	295	317	195	200
+IGmpf2	getGamingSoundEffectMode	-	1	1	1	1	-	-
+IGmpf2	getGestureOnOff	-	136	114	129	147	66	67
+IGmpf2	getHGiGMode	-	-	244	259	277	-	-
+IGmpf2	getHdrVividState	int, int	307	286	304	326	204	209
+IGmpf2	getHighAltitudeMode	-	116	94	109	127	-	-
+IGmpf2	getHighColorGamutMode	int, int, int, bool	62	52	54	61	40	40
+IGmpf2	getHightColorGamutFlag	int	47	37	39	46	25	25
+IGmpf2	getHsyColorModel	int, int, std::function<void (bool, hidl_array<signed char, 7> const&)>	324	303	321	343	221	226
+IGmpf2	getHsyPictureModeEnable	int	330	309	327	349	227	232
+IGmpf2	getIdleStandby	-	-	-	-	67	-	-
+IGmpf2	getImaxState	int	315	294	312	334	212	217
+IGmpf2	getImaxType	-	309	288	306	328	206	211
+IGmpf2	getInputRect	std::function<void (bool, IGmTvType::stInputRect const&)>	276	255	273	295	-	-
+IGmpf2	getInterruptAtmosPriority	-	170	148	163	181	100	101
+IGmpf2	getIotBluetoothPairStatus	-	224	202	217	235	154	155
+IGmpf2	getIotBtConnectStatus	-	232	210	225	243	162	163
+IGmpf2	getIotBtEnable	-	228	206	221	239	158	159
+IGmpf2	getIotBtPairedList	std::function<void (hidl_string const&)>	233	211	226	244	163	164
+IGmpf2	getIotBtRssiValue	-	234	212	227	245	164	165
+IGmpf2	getIotModuleName	std::function<void (hidl_string const&)>	225	203	218	236	155	156
+IGmpf2	getIotWakeupEnable	-	230	208	223	241	160	161
+IGmpf2	getIrCtrlId	-	105	86	98	116	-	-
+IGmpf2	getIrisStep	signed char, int	45	35	37	44	23	23
+IGmpf2	getIsAutoAtmoSphereLight	-	140	118	133	151	70	71
+IGmpf2	getLensDispMode	-	51	41	43	50	29	29
+IGmpf2	getLightOffDelay	-	148	126	141	159	78	79
+IGmpf2	getLightPowerOnMode	-	178	156	171	189	108	109
+IGmpf2	getLightUsageInfo	std::function<void (hidl_string const&)>	27	17	19	26	-	-
+IGmpf2	getMachineKeySwitch	-	66	56	58	65	44	44
+IGmpf2	getMachineUsageTime	int	108	-	101	119	-	-
+IGmpf2	getMagicAirPlaneCoordinates	std::function<void (bool, hidl_array<signed char, 135, 30> const&)>	195	173	188	206	125	126
+IGmpf2	getMagicAirPlaneState	-	193	171	186	204	123	124
+IGmpf2	getMcuUpgradeSchedule	-	145	123	138	156	75	76
+IGmpf2	getMcuUpgradeState	-	146	124	139	157	76	77
+IGmpf2	getMotionAttitude	std::function<void (bool, IMotionType::stAttitudeInfo const&)>	262	240	255	273	-	-
+IGmpf2	getMotionSensorReverseAdjustDataForFactory	std::function<void (hidl_string const&)>	264	242	257	275	186	191
+IGmpf2	getMotorAgeingCnt	int	247	225	240	258	171	176
+IGmpf2	getNimbleOpticalPosList	std::function<void (hidl_string const&)>	-	-	-	101	-	-
+IGmpf2	getNimbleWallCurtainEnable	int	154	132	147	165	84	85
+IGmpf2	getNimbleWallHandStartEnable	int	184	162	177	195	114	115
+IGmpf2	getNimbleWallPowerOnInfo	std::function<void (bool, IDisplayType::NimbleWallPowerOnInfo_st const&)>	209	187	202	220	139	140
+IGmpf2	getOneOfMultiPointWB	int, std::function<void (bool, IGmTvType::stOneOfMultiPointWB const&)>	281	260	278	300	-	-
+IGmpf2	getPJlinkEnable	-	118	96	111	129	-	-
+IGmpf2	getPantiltAngle	std::function<void (bool, IDisplayType::PantiltAngInfo_st const&)>	218	196	211	229	148	149
+IGmpf2	getPantiltCaliPara	int, std::function<void (hidl_string const&)>	202	180	195	213	132	133
+IGmpf2	getPantiltFunctionState	int	211	189	204	222	141	142
+IGmpf2	getPantiltLocationInfo	int, std::function<void (bool, IDisplayType::PantiltLocationInfo_st const&)>	214	192	207	225	144	145
+IGmpf2	getPantiltSpeed	int	216	194	209	227	146	147
+IGmpf2	getPictureSplicingState	-	274	253	271	293	-	-
+IGmpf2	getPixelReprotWindow	int, int, int, int, std::function<void (bool, IDisplayType::ColorInfo_st const&)>	34	24	26	33	12	12
+IGmpf2	getPowerOnAFUseDistance	-	90	82	85	93	62	63
+IGmpf2	getPowerOnAction	-	151	129	144	162	81	82
+IGmpf2	getPowerOnAutoProject	-	203	181	196	214	133	134
+IGmpf2	getPowerSupplyVoltage	-	68	-	60	69	-	46
+IGmpf2	getProjectionLensLock	-	111	89	104	122	-	-
+IGmpf2	getProjectorModeState	-	182	160	175	193	112	113
+IGmpf2	getPushPullScreenOnOff	-	200	178	193	211	130	131
+IGmpf2	getRadarDetectOnOff	-	190	168	183	201	120	121
+IGmpf2	getRadarParaString	std::function<void (hidl_string const&)>	258	236	251	269	182	187
+IGmpf2	getRadarScanResults	std::function<void (hidl_string const&)>	235	213	228	246	165	166
+IGmpf2	getRadarSensitivity	-	236	214	229	247	166	167
+IGmpf2	getRadarStatus	-	156	134	149	167	86	87
+IGmpf2	getScreenRotationInfo	std::function<void (bool, IDisplayType::ScreenRotationInfo_st const&)>	199	177	192	210	129	130
+IGmpf2	getSettingDataSavePath	std::function<void (hidl_string const&)>	95	-	-	106	-	-
+IGmpf2	getShiftProfessionalMode	-	82	74	77	85	54	55
+IGmpf2	getShortCutKeyValue	-	332	311	329	351	229	234
+IGmpf2	getShortCutKeyValue2	-	239	217	232	250	169	170
+IGmpf2	getSilentMode	-	114	92	107	125	-	-
+IGmpf2	getSlaveModelName	std::function<void (hidl_string const&)>	143	121	136	154	73	74
+IGmpf2	getSlideFunc	-	139	117	132	150	69	70
+IGmpf2	getStandVerticalAngle	-	150	128	143	161	80	81
+IGmpf2	getSupportFeature	int, std::function<void (hidl_string const&)>	107	-	100	118	-	-
+IGmpf2	getSyncImageSoundEffects	-	11	11	11	11	9	9
+IGmpf2	getTiltShiftCalibrationData	int, std::function<void (hidl_string const&)>	84	76	79	87	56	57
+IGmpf2	getTiltShiftCtrlStatus	int	77	69	72	80	-	-
+IGmpf2	getTiltShiftCurPositionInfo	std::function<void (hidl_string const&)>	80	72	75	83	52	53
+IGmpf2	getTiltShiftMovePositionPercentage	int, std::function<void (hidl_string const&)>	78	70	73	81	-	-
+IGmpf2	getTiltShiftMoveStatus	int	79	71	74	82	-	-
+IGmpf2	getTiltShiftSelfTestInfo	std::function<void (hidl_string const&)>	81	73	76	84	53	54
+IGmpf2	getTiltShiftSpeed	int	86	78	81	89	58	59
+IGmpf2	getTofRectangularCoordinate	std::function<void (bool, IDisplayType::PointCoordinate const&, IDisplayType::PointCoordinate const&)>	256	234	249	267	180	185
+IGmpf2	getTofStructureTightnessResult	std::function<void (hidl_string const&)>	250	228	243	261	174	179
+IGmpf2	getTofXtalkParaString	int, std::function<void (hidl_string const&)>	260	238	253	271	184	189
+IGmpf2	getTvDynamicContrastEnable	int	328	307	325	347	225	230
+IGmpf2	getTvGammaLevel	int	326	305	323	345	223	228
+IGmpf2	getVRREnableState	int	300	279	297	319	197	202
+IGmpf2	getVibrantHDRXCoeff	-	-	-	-	16	-	-
+IGmpf2	getVideoInfo	std::function<void (bool, IGmTvType::stVideoInfo const&)>	319	298	316	338	216	221
+IGmpf2	getWakeupMode	-	331	310	328	350	228	233
+IGmpf2	getWakeupMode2	-	238	216	231	249	168	169
+IGmpf2	getWhiteBalanceHalVersion	std::function<void (hidl_string const&)>	39	29	31	38	17	17
+IGmpf2	interruptAtmosCtl	signed char, int	171	149	164	182	101	102
+IGmpf2	isConvexLensIn	-	153	131	146	164	83	84
+IGmpf2	isDispParmSynchronizing	-	98	-	91	109	-	-
+IGmpf2	isFFMPlaying	-	293	272	290	312	190	195
+IGmpf2	isHdrVividPlaying	-	306	285	303	325	203	208
+IGmpf2	isImaxVideoPlaying	-	314	293	311	333	211	216
+IGmpf2	isTempUltraHigh	-	241	219	234	252	-	-
+IGmpf2	isUserFocusCalibAngleValid	-	89	81	84	92	61	62
+IGmpf2	judgeTiltShiftPosXlabFuncEnable	int	-	64	67	-	-	-
+IGmpf2	kstUserCalibrateManually	int, float, float	93	85	88	96	65	66
+IGmpf2	lightOffDelay	int	147	125	140	158	77	78
+IGmpf2	notifyAutoProject	int	205	183	198	216	135	136
+IGmpf2	notifyAutokst	int	192	170	185	203	122	123
+IGmpf2	pantiltElectricMove	int, float	219	197	212	230	149	150
+IGmpf2	recoverLumensMode	int	60	50	52	59	38	38
+IGmpf2	registerLiveMonitor	int, int	188	166	181	199	118	119
+IGmpf2	registerRadarMonitor	int	163	141	156	174	93	94
+IGmpf2	resetPluginFarFieldVoiceModule	int	8	8	8	8	6	6
+IGmpf2	restoreWinByAspRatio	int	273	252	270	292	-	-
+IGmpf2	savePantiltLocationInfo	int	215	193	208	226	145	146
+IGmpf2	set3DSaveStatus	bool	-	-	-	14	-	-
+IGmpf2	setAEOnOff	bool	53	43	45	52	31	31
+IGmpf2	setAIContrastLevel	int, int	286	265	283	305	-	-
+IGmpf2	setActuatorParam	hidl_string const&	33	23	25	32	11	11
+IGmpf2	setAisrType	int	322	301	319	341	219	224
+IGmpf2	setAllmEnable	bool	312	291	309	331	209	214
+IGmpf2	setAmdFreeSyncState	bool	272	249	269	291	-	-
+IGmpf2	setAtmosColor	IDisplayType::AtmosColor_st const&	165	143	158	176	95	96
+IGmpf2	setAtmosCustomLight	signed char, signed char, bool	175	153	168	186	105	106
+IGmpf2	setAtmosCustomTone	signed char, signed char, bool	173	151	166	184	103	104
+IGmpf2	setAtmosLightDynamicSpeed	signed char	169	147	162	180	99	100
+IGmpf2	setAtmosLightMode	int	177	155	170	188	107	108
+IGmpf2	setAtmosLightStatus	int	181	159	174	192	111	112
+IGmpf2	setAutoAtmosphereLight	bool	141	119	134	152	71	72
+IGmpf2	setAutoEcoMode	bool	70	59	62	71	47	48
+IGmpf2	setAutoSoundEffectsModeAndProcess	int, int	9	9	9	9	7	7
+IGmpf2	setColorSpaceType	int	59	49	51	58	37	37
+IGmpf2	setConsoleAllAckEnable	bool	131	109	124	142	-	-
+IGmpf2	setConsoleCmd	int, int	113	91	106	124	-	-
+IGmpf2	setConsoleEnable	bool	123	101	116	134	-	-
+IGmpf2	setConsoleGroupAckEnable	bool	133	111	126	144	-	-
+IGmpf2	setConsoleID	hidl_string const&, int	135	113	128	146	-	-
+IGmpf2	setConsoleImageQualitySyncEnable	bool	97	-	90	108	-	-
+IGmpf2	setConsoleLightSyncEnable	bool	100	-	93	111	-	-
+IGmpf2	setConsoleProjectionDataSyncConnect	int	102	-	95	113	-	-
+IGmpf2	setConsoleProjectionDataSyncMode	int	104	-	97	115	-	-
+IGmpf2	setConsoleSeriesHost	bool	125	103	118	136	-	-
+IGmpf2	setCopowerDevicePairing	bool	71	60	63	72	48	49
+IGmpf2	setCurtainState	bool	24	14	16	23	-	-
+IGmpf2	setCustomBootLogoState	int, hidl_string const&, int64	121	99	114	132	-	-
+IGmpf2	setCustomized3DLut	hidl_string const&	290	269	287	309	-	-
+IGmpf2	setDarkBoostOnoff	bool, int, int	297	276	294	316	194	199
+IGmpf2	setDispContrastEnhanceLvl	int	37	27	29	36	15	15
+IGmpf2	setDispLumensLevel	int	26	16	18	25	-	-
+IGmpf2	setDisplayPanelPowerSaveMode	int	152	130	145	163	82	83
+IGmpf2	setDisplayPanelPowerSaveModeTimeout	int, int	159	137	152	170	89	90
+IGmpf2	setDisplayPanelPowerSaveStatus	int	161	139	154	172	91	92
+IGmpf2	setDolbyDefaultMode	int	65	55	57	64	43	43
+IGmpf2	setDtsDrc	int	6	6	6	6	4	4
+IGmpf2	setDualLightMode	int	44	34	36	43	22	22
+IGmpf2	setDustGauzeAliveTime	int	223	201	216	234	153	154
+IGmpf2	setDustGauzeState	hidl_string const&	221	199	214	232	151	152
+IGmpf2	setDynamicBlackLevel	int	30	20	22	29	-	-
+IGmpf2	setDynamicBlackType	int	31	21	23	30	-	-
+IGmpf2	setDynamicBlackTypeEx	int, bool	19	-	-	18	-	-
+IGmpf2	setElderColorLevel	int	-	-	-	281	-	-
+IGmpf2	setElderColorTone	int	-	-	-	283	-	-
+IGmpf2	setElfMode	signed char	197	175	190	208	127	128
+IGmpf2	setEnergyConMode	int, int	40	30	32	39	18	18
+IGmpf2	setFFMState	int, int	295	274	292	314	192	197
+IGmpf2	setFFMVideoTag	bool	292	271	289	311	189	194
+IGmpf2	setFluorescent	int	50	40	42	49	28	28
+IGmpf2	setFreerunEnable	bool	20	-	-	19	-	-
+IGmpf2	setGameModeState	int	57	47	49	56	35	35
+IGmpf2	setGameModeType	int	56	46	48	55	34	34
+IGmpf2	setGamePictureMode	int, int	299	278	296	318	196	201
+IGmpf2	setGamingSoundEffectMode	int	2	2	2	2	-	-
+IGmpf2	setGestureOnOff	bool	137	115	130	148	67	68
+IGmpf2	setHGiGMode	bool	-	245	260	278	-	-
+IGmpf2	setHdrVividState	int, int, int	308	287	305	327	205	210
+IGmpf2	setHighAltitudeMode	bool	117	95	110	128	-	-
+IGmpf2	setHighColorGamutMode	int, int, int, int, bool	63	53	55	62	41	41
+IGmpf2	setHightColorGamutFlag	int, int	48	38	40	47	26	26
+IGmpf2	setHsyColorModel	int, int, hidl_array<signed char, 7> const&	325	304	322	344	222	227
+IGmpf2	setHsyPictureModeEnable	int, bool	323	302	320	342	220	225
+IGmpf2	setIdleStandby	int	-	-	-	68	-	-
+IGmpf2	setImaxState	int, int	318	297	315	337	215	220
+IGmpf2	setImaxVideoTag	bool	316	295	313	335	213	218
+IGmpf2	setInputRect	IGmTvType::stInputRect const&	277	256	274	296	-	-
+IGmpf2	setIotBtEnable	bool	229	207	222	240	159	160
+IGmpf2	setIotModuleName	hidl_string const&	226	204	219	237	156	157
+IGmpf2	setIotWakeupEnable	bool	231	209	224	242	161	162
+IGmpf2	setIrCtrlId	int	106	87	99	117	-	-
+IGmpf2	setKstPrepare	bool, int	18	-	12	17	-	-
+IGmpf2	setLensDispMode	int	52	42	44	51	30	30
+IGmpf2	setLightOffDelay	int	149	127	142	160	79	80
+IGmpf2	setLightPowerOnMode	int	179	157	172	190	109	110
+IGmpf2	setMachineKeySwitch	bool	67	57	59	66	45	45
+IGmpf2	setMachineUsageTime	int, int	109	-	102	120	-	-
+IGmpf2	setMagicAirPlaneState	int	196	174	189	207	126	127
+IGmpf2	setMotionACalEnable	bool	263	241	256	274	-	-
+IGmpf2	setNimbleWallCurtainEnable	signed char, int	155	133	148	166	85	86
+IGmpf2	setNimbleWallHandStartEnable	signed char, int	185	163	178	196	115	116
+IGmpf2	setNimbleWallPowerOnEnable	signed char, int	210	188	203	221	140	141
+IGmpf2	setOneOfMultiPointWB	int, IGmTvType::stOneOfMultiPointWB const&	282	261	279	301	-	-
+IGmpf2	setOpticalFiberLedOnOff	bool	3	3	3	3	1	1
+IGmpf2	setPJlinkEnable	bool	119	97	112	130	-	-
+IGmpf2	setPantiltFunctionState	int, signed char	212	190	205	223	142	143
+IGmpf2	setPantiltSpeed	int, int	217	195	210	228	147	148
+IGmpf2	setPictureSplicing	bool	275	254	272	294	-	-
+IGmpf2	setPowerOnAFUseDistance	bool	91	83	86	94	63	64
+IGmpf2	setPowerOnAutoProject	bool	204	182	197	215	134	135
+IGmpf2	setPrjImgMainLocation	int	-	-	-	76	-	-
+IGmpf2	setProjectionLensLock	bool	112	90	105	123	-	-
+IGmpf2	setProjectorModeState	int	183	161	176	194	113	114
+IGmpf2	setPushPullScreenOnOff	bool	201	179	194	212	131	132
+IGmpf2	setPushPullScreenState	int	194	172	187	205	124	125
+IGmpf2	setRadarDetectOnOff	bool	191	169	184	202	121	122
+IGmpf2	setRadarSensitivity	int	237	215	230	248	167	168
+IGmpf2	setRequestWBInfo2	int, int, IDisplayType::WBInfo_st const&, hidl_string const&	42	32	34	41	20	20
+IGmpf2	setScreenOnOffWithAction	bool, int	35	25	27	34	13	13
+IGmpf2	setScreenRotation	int, float	207	185	200	218	137	138
+IGmpf2	setSettingSyncEvent	int	94	-	-	105	-	-
+IGmpf2	setShiftProfessionalMode	int	83	75	78	86	55	56
+IGmpf2	setShortCutKeyValue	int	333	312	330	352	230	235
+IGmpf2	setShortCutKeyValue2	int	240	218	233	251	170	171
+IGmpf2	setSilentMode	bool	115	93	108	126	-	-
+IGmpf2	setSlaveModelName	hidl_string const&	142	120	135	153	72	73
+IGmpf2	setSlideFunc	signed char	138	116	131	149	68	69
+IGmpf2	setSyncImageSoundEffects	bool	10	10	10	10	8	8
+IGmpf2	setTempColorMonitorState	bool, bool, int	41	31	33	40	19	19
+IGmpf2	setTiltShiftCompensation	-	-	65	68	-	-	-
+IGmpf2	setTiltShiftKstAlgInfo	-	-	66	69	-	-	-
+IGmpf2	setTiltShiftMove	int, float	88	80	83	91	60	61
+IGmpf2	setTiltShiftSpeed	int, int	87	79	82	90	59	60
+IGmpf2	setTvDynamicContrastEnable	int, bool	329	308	326	348	226	231
+IGmpf2	setTvGammaLevel	int, int	327	306	324	346	224	229
+IGmpf2	setUIRotation	int	110	88	103	121	-	-
+IGmpf2	setVRRModeEnable	int, int	301	280	298	320	198	203
+IGmpf2	setVibrantHDRXCoeff	double	-	-	-	15	-	-
+IGmpf2	setVividVideoTag	bool	305	284	302	324	202	207
+IGmpf2	setWBCompensateParam	hidl_string const&	54	44	46	53	32	32
+IGmpf2	setWbConfigs	hidl_string const&, std::function<void (hidl_string const&)>	248	226	241	259	172	177
+IGmpf2	startAutoProject	int	206	184	199	217	136	137
+IGmpf2	storeNimbleOpticalTempPos	-	-	-	-	103	-	-
+IGmpf2	switchConsoleConnect	int	127	105	120	138	-	-
+IGmpf2	switchConsoleHWI	int	129	107	122	140	-	-
+IGmpf2	switchDisplayFFM	bool	291	270	288	310	188	193
+IGmpf2	switchDisplayImax	bool	317	296	314	336	214	219
+IGmpf2	switchDisplayVivid	bool	304	283	301	323	201	206
+IGmpf2	toggleAIContrast	int, int	288	267	285	307	-	-
+IGmpf2	toggleAutoMode	int, bool	280	259	277	299	-	-
+IGmpf2	toggleFDBoost	int, int	284	263	281	303	-	-
+IGmpf2	unregisterLiveMonitor	int, int	187	165	180	198	117	118
+IGmpf2	unregisterRadarMonitor	int	162	140	155	173	92	93
+IGmpf2	updateNimbleOpticalPos	int, hidl_string const&	-	-	-	98	-	-

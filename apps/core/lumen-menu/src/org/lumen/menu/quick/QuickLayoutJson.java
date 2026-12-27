@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import org.lumen.menu.FormerIds;
-import org.lumen.menu.MenuJson;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,33 +24,34 @@ public final class QuickLayoutJson {
     /** The Settings.Secure key (per Android user). */
     public static final String KEY = "lumen_quick_menu";
 
+    /** For what the menus store. It reads a whole number as a Long. */
+    static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
+
     private QuickLayoutJson() {}
 
     /** The stored value, rows under their ids of today; null when there is none, it cannot be read or it is of a newer version. */
     public static QuickLayout parse(String json) {
-        if (json == null || json.trim().isEmpty()) return null;
-        Object o;
-        try {
-            o = MenuJson.parse(json);
-        } catch (RuntimeException e) {
-            return null;
-        }
-        if (!(o instanceof Map)) return null;
-        Map<?, ?> m = (Map<?, ?>) o;
-        Object v = m.get("v");
-        if (!(v instanceof Long) || (Long) v < 1 || (Long) v > QuickLayout.VERSION) return null;
-        Density d = m.get("density") instanceof String ? Density.of((String) m.get("density")) : null;
-        if (d == null || !(m.get("items") instanceof List)) return null;
+        Map<?, ?> m = object(json);
+        if (m == null || !(m.get("v") instanceof Long v) || v < 1 || v > QuickLayout.VERSION) return null;
+        Density d = Density.of(m.get("density") instanceof String name ? name : "");
+        if (d == null || !(m.get("items") instanceof List<?> stored)) return null;
         List<Placement> items = new ArrayList<>();
-        for (Object e : (List<?>) m.get("items")) {
-            if (!(e instanceof Map)) return null;
-            Object id = ((Map<?, ?>) e).get("id"), as = ((Map<?, ?>) e).get("as");
-            if (!(id instanceof String) || ((String) id).isEmpty()) return null;
-            items.add(new Placement(FormerIds.now((String) id), as instanceof String ? Presentation.of((String) as) : null));
+        for (Object e : stored) {
+            if (!(e instanceof Map<?, ?> item) || !(item.get("id") instanceof String id) || id.isEmpty()) return null;
+            items.add(new Placement(FormerIds.now(id), Presentation.of(item.get("as") instanceof String as ? as : "")));
         }
         List<String> seen = new ArrayList<>();
-        if (m.get("seen") instanceof List) for (Object s : (List<?>) m.get("seen")) if (s instanceof String) seen.add(FormerIds.now((String) s));
-        return upgrade(new QuickLayout(((Long) v).intValue(), d, items, seen));
+        if (m.get("seen") instanceof List<?> ids) for (Object id : ids) if (id instanceof String s) seen.add(FormerIds.now(s));
+        return upgrade(new QuickLayout(v.intValue(), d, items, seen));
+    }
+
+    /** The object that a setting of the menu holds; null when there is none or it cannot be read. */
+    static Map<?, ?> object(String json) {
+        try {
+            return GSON.fromJson(json, Object.class) instanceof Map<?, ?> m ? m : null;
+        } catch (JsonParseException e) {
+            return null;
+        }
     }
 
     /** An older stored version brought up to {@link QuickLayout#VERSION}, one step at a time (version 1 is the first). */
@@ -55,27 +60,19 @@ public final class QuickLayoutJson {
     }
 
     public static String write(QuickLayout l) {
-        StringBuilder b = new StringBuilder("{\"v\": ").append(QuickLayout.VERSION).append(", \"density\": ");
-        str(b, l.density.token).append(", \"items\": [");
-        for (int i = 0; i < l.items.size(); i++) {
-            Placement p = l.items.get(i);
-            b.append(i == 0 ? "" : ", ").append("{\"id\": ");
-            str(b, p.id).append(", \"as\": ");
-            str(b, p.as == null ? "" : p.as.token).append('}');
+        List<Object> items = new ArrayList<>();
+        for (Placement p : l.items) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", p.id);
+            item.put("as", p.as == null ? "" : p.as.token);
+            items.add(item);
         }
-        b.append("], \"seen\": [");
-        for (int i = 0; i < l.seen.size(); i++) str(b.append(i == 0 ? "" : ", "), l.seen.get(i));
-        return b.append("]}").toString();
-    }
-
-    private static StringBuilder str(StringBuilder b, String s) {
-        b.append('"');
-        for (char c : s.toCharArray()) {
-            if (c == '"' || c == '\\') b.append('\\').append(c);
-            else if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
-            else b.append(c);
-        }
-        return b.append('"');
+        Map<String, Object> all = new LinkedHashMap<>();
+        all.put("v", QuickLayout.VERSION);
+        all.put("density", l.density.token);
+        all.put("items", items);
+        all.put("seen", l.seen);
+        return GSON.toJson(all);
     }
 
     /**

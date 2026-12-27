@@ -30,6 +30,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.core.CoreCalls;
+import org.lumen.core.ModuleMenuPlan;
 import org.lumen.moduleapi.CoreClient;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
@@ -210,7 +211,7 @@ public final class CoreDoorTest {
         b.putParcelable("rect", new Rect(1, 2, 3, 4));
         Map<String, Object> m = Bundles.toMap(b);
         assertThat(m.keySet()).containsExactly("s", "b", "i", "l", "sa", "ia");
-        Bundle back = Bundles.fromMap(m);
+        Bundle back = CoreClient.toBundle(m);
         assertThat(back.getString("s")).isEqualTo("x");
         assertThat(back.getIntArray("ia")).asList().containsExactly(1, 2).inOrder();
         assertThat(Bundles.toMap(null)).isEmpty();
@@ -226,7 +227,7 @@ public final class CoreDoorTest {
     public void scanFindsNoModuleWithoutTrustedCerts() {
         assertThat(ModuleScan.scan(app, Collections.emptySet())).isEmpty();
         // a module-signed package without a rows asset is an installed module (its settings stay) that shows no row
-        for (ModuleScan.Module m : ModuleScan.scan(app, Signers.set(Collections.singletonList(Signers.sha256Hex(moduleCert))))) {
+        for (ModuleMenuPlan.Entry m : ModuleScan.scan(app, Signers.set(Collections.singletonList(Signers.sha256Hex(moduleCert))))) {
             assertThat(m.rows.rows()).isEmpty();
         }
     }

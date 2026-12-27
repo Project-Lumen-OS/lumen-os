@@ -14,7 +14,7 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.lumen.menu.KeyTools;
+import org.lumen.projector.ui.KeyTools;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.panel.Play6AdjustSession;

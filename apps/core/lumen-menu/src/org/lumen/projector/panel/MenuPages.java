@@ -13,6 +13,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectionSetup;
 import org.lumen.menu.RowForm;
+import org.lumen.menu.Section;
 import org.lumen.menu.Trait;
 import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.menu.utils.Texts;
@@ -23,6 +24,7 @@ import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.TextRow;
+import org.lumen.remote.FocusGuide;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * The pages of the menu, built once from the profile ({@link MenuSpec}): the section pages of All settings, the pages behind
@@ -159,7 +162,7 @@ final class MenuPages {
     // ================================================================== building
 
     private Page section(String sec) {
-        Page p = new Page(menu.s(MenuLabels.page(sec)));
+        Page p = new Page(menu.s(Section.of(sec).page()));
         FullPageRows rec = new FullPageRows();
         rec.head(rows.note(p, null, sec));                       // the section's note line (state.note(sec))
         order.built(sec, rec);
@@ -178,7 +181,7 @@ final class MenuPages {
                 String home = MenuSpec.sectionOf(f);
                 Page there = home == null || home.equals(sec) || rows.form(f) != RowForm.MODES ? null : pages.get(home);
                 if (there != null) {                          // stock more_eye_state: an entry with its state
-                    rows.entry(p, f, menu.s(MenuLabels.title(f)), () -> MenuController.safe("entry " + f, () -> open(f, there)));
+                    rows.entry(p, f, menu.s(f.title), () -> MenuController.safe("entry " + f, () -> open(f, there)));
                 } else {
                     if (f == FeatureId.LAMP) rows.lampRow(p);          // the light slider (the lamp page: its tile look opens it)
                     if (f != FeatureId.LAMP || MenuSpec.LAMP.equals(sec)) add(p, f);   // the lamp page: then its key hints
@@ -207,7 +210,7 @@ final class MenuPages {
      * and refuses its rows as any other row.
      */
     private Page subPage(FeatureId page) {
-        Page p = new Page(menu.s(MenuLabels.title(page)));
+        Page p = new Page(menu.s(page.title));
         rows.note(p, null, page.id);                             // whose values these are (state.note(page))
         for (MenuSpec.Group g : spec.pages.get(page)) {
             List<FeatureId> present = present(g);
@@ -271,13 +274,13 @@ final class MenuPages {
                 return;
             case HINT:                                        // the slider stands on the card, Boost is its top step
                 p.add(new TextRow(app, f == FeatureId.BOOST ? menu.s(MenuLabels.boostSummary(profile.boostSummary()))
-                        : IconText.keys(app, menu.s(MenuLabels.summary(f)))));
+                        : IconText.keys(app, menu.s(f.line))));
                 return;
             case SLIDERS:
                 for (String item : profile.items(f)) rows.add(p, FeatureId.pq(item), null);
                 return;
             case RADIOS:
-                rows.options(p, f, profile.options(f), RowBinder.Where.PAGE, o -> menu.change(f, o));
+                rows.options(p, f, profile.options(f), RowBinder.Where.PAGE, o -> menu.changes.change(f, o));
                 return;
             case LIST:
                 open = this::openModeList;
@@ -297,17 +300,16 @@ final class MenuPages {
         final Runnable ok = open;
         boolean first = rows.row(f) == null;                 // a moved row has a second one on another page
         Row row = rows.add(p, f, ok == null ? null : () -> MenuController.safe("open " + f, ok));
-        int sum = MenuLabels.summary(f);
-        if (sum != 0) rows.line(p, f, menu.s(sum));
+        if (f.line != 0) rows.line(p, f, menu.s(f.line));
         if (form == RowForm.MODES && first) {                 // the stock modes under the switch
             List<String> modes = new ArrayList<>(profile.options(f));
             modes.remove(RowForm.OFF);
-            rows.options(p, f, modes, RowBinder.Where.MODES, o -> menu.change(f, o));
+            rows.options(p, f, modes, RowBinder.Where.MODES, o -> menu.changes.change(f, o));
         }
         View tip = tipOf(f);
         if (tip != null) {
             tips.put(row, tip);
-            if (HintPicture.of(profile.hint(f)).headsPage()) pageTips.put(p, tip);   // a row's own picture: beside its row only
+            pageTips.put(p, tip);
         }
     }
 
@@ -315,18 +317,28 @@ final class MenuPages {
     private View tipOf(FeatureId f) {
         String h = profile.hint(f);
         if (h == null) return null;
+        if (f == FeatureId.FOCUS_GUIDE) return remoteTip(h);
         HintPicture kind = HintPicture.of(h);
         if (kind == null) {
             Log.w(TAG, "hint picture " + h + " of " + f + " is not drawable yet: no picture");
             return null;
         }
-        if (kind != HintPicture.PROJECTION) {                 // a picture alone where its text would only explain the row
-            int text = MenuLabels.tipText(h);
-            return new HintBlock(app, kind, text == 0 ? null : menu.s(text));
-        }
+        if (kind != HintPicture.PROJECTION) return new HintBlock(app, kind, menu.s(kind.text));
         HintBlock t = new HintBlock(app, kind, null);
         showSetup(t, menu.now());
         rows.follow(null, null, t, st -> showSetup(t, st));
+        return t;
+    }
+
+    /** The picture of the remote in use ({@link FocusGuide}): it may say what it is, or another one may be taken, while the menu is there. */
+    private View remoteTip(String ofModel) {
+        HintBlock t = new HintBlock(app, HintPicture.FOCUS_FRONT, null);
+        Consumer<MenuState> show = st -> {
+            HintPicture now = HintPicture.of(FocusGuide.hint(app, ofModel));
+            t.picture(now, now == null ? null : menu.s(now.text));
+        };
+        show.accept(null);
+        rows.follow(null, null, t, show);
         return t;
     }
 
@@ -349,7 +361,7 @@ final class MenuPages {
     }
 
     /** OK on a page row: the stock refusal of the page (a note, nothing opens), else the page above this one. */
-    void open(FeatureId f, Page page) { if (!menu.refused(f)) menu.pushFirst(page); }
+    void open(FeatureId f, Page page) { if (!menu.changes.refused(f)) menu.pushFirst(page); }
 
     /** Before the values are shown: a list whose options are others now is made again. */
     void follow(MenuState st) {
@@ -368,23 +380,23 @@ final class MenuPages {
             fill(MenuSpec.SOUND, FeatureId.SOUND_MODE, profile.options(FeatureId.SOUND_MODE), R.string.lumen_qpd_sound_more);
         }
         if (pages.containsKey(MenuSpec.GAME)) {
-            Page g = new Page(menu.s(MenuLabels.section(MenuSpec.GAME)));
+            Page g = new Page(menu.s(Section.GAME.title));
             g.setOnShown(() -> shown(MenuSpec.GAME));
             popups.put(MenuSpec.GAME, g);
             FeatureId mode = FeatureId.GAME_MODE;
             if (menu.has(mode) && rows.form(mode) != RowForm.SWITCH) {
-                gameModes = rows.options(g, mode, profile.options(mode), RowBinder.Where.POPUP, o -> menu.change(mode, o));
+                gameModes = rows.options(g, mode, profile.options(mode), RowBinder.Where.POPUP, o -> menu.changes.change(mode, o));
             }
             layGamePopup();
         }
         if (menu.has(FeatureId.PICTURE_3D)) {
             FeatureId f = FeatureId.PICTURE_3D;
-            Page p = new Page(menu.s(MenuLabels.title(f)));
+            Page p = new Page(menu.s(f.title));
             p.setOnShown(menu::refresh);
             rows.options(p, f, profile.options(f), RowBinder.Where.POPUP, o -> {
                 if (o.equals(menu.value(f))) return;
                 rows.mark(p, f, o);                           // the vendor blacks the picture for a moment before the read-back
-                menu.change(f, o);
+                menu.changes.change(f, o);
             });
             popups.put(f.id, p);
         }
@@ -407,7 +419,7 @@ final class MenuPages {
         Page p = popups.get(sec);
         rows.drop(p);
         p.clear();
-        rows.options(p, f, tokens, RowBinder.Where.POPUP, o -> menu.change(f, o));
+        rows.options(p, f, tokens, RowBinder.Where.POPUP, o -> menu.changes.change(f, o));
         if (f == FeatureId.PICTURE_MODE) customEntry(p, false);
         p.add(new NavRow(app, menu.s(more), () -> MenuController.safe("more " + sec, () -> menu.push(pages.get(sec)))));
         View tip = pageTips.containsKey(p) ? null : tipOf(f);
@@ -418,9 +430,9 @@ final class MenuPages {
     private void customEntry(Page p, boolean popFirst) {
         FeatureId f = FeatureId.PICTURE_CUSTOM_NEW;
         if (!menu.has(f)) return;
-        rows.entry(p, f, menu.s(MenuLabels.title(f)), () -> MenuController.safe("custom new", () -> {
+        rows.entry(p, f, menu.s(f.title), () -> MenuController.safe("custom new", () -> {
             if (popFirst) menu.window.pop();
-            menu.action(f);
+            menu.changes.action(f);
         }));
     }
 
@@ -431,15 +443,15 @@ final class MenuPages {
     private void openModeList() {
         FeatureId f = FeatureId.PICTURE_MODE;
         String cur = menu.value(f);
-        if (cur == null) { menu.readyOrNote(); return; }
-        if (menu.refused(f)) return;
+        if (cur == null) { menu.changes.readyOrNote(); return; }
+        if (menu.changes.refused(f)) return;
         if (modeList != null) rows.drop(modeList);
-        Page p = modeList = new Page(menu.s(MenuLabels.title(f)));
+        Page p = modeList = new Page(menu.s(f.title));
         rows.format(p, formatHead(p));
         List<String> tokens = menu.text.options(f, menu.now());
         rows.options(p, f, tokens, RowBinder.Where.POPUP, o -> {
             menu.window.pop();
-            menu.change(f, o);
+            menu.changes.change(f, o);
         });
         customEntry(p, true);
         p.setInitialFocus(tokens.contains(cur) ? 1 + tokens.indexOf(cur) : -1);       // under the format header

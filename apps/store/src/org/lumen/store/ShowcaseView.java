@@ -27,7 +27,7 @@ import org.lumen.ui.theme.Ui;
  */
 final class ShowcaseView extends FrameLayout {
     interface Listener {
-        void open(Shelf.Card card);
+        void open(Card card);
     }
 
     private final Palette pal;
@@ -128,7 +128,7 @@ final class ShowcaseView extends FrameLayout {
         tab = s.find(tab);
         tabIndex = s.tabs.indexOf(tab);
         buildTabs();
-        List<Shelf.Card> cards = s.cards(tab);
+        List<Card> cards = s.cards(tab);
         int at = -1;
         for (int i = 0; i < cards.size(); i++) if (cards.get(i).pkg().equals(focusPkg)) at = i;
         cardIndex = cards.isEmpty() ? -1 : at >= 0 ? at : Math.max(0, Math.min(cardIndex, cards.size() - 1));
@@ -161,7 +161,7 @@ final class ShowcaseView extends FrameLayout {
         }
     }
 
-    private void buildGrid(List<Shelf.Card> cards) {
+    private void buildGrid(List<Card> cards) {
         grid.removeAllViews();
         cardViews.clear();
         Context c = getContext();
@@ -208,10 +208,6 @@ final class ShowcaseView extends FrameLayout {
         passport.show(v.card, ModulePackage.of(getContext(), v.card), extras);
     }
 
-    static boolean installed(Shelf.Card c) {
-        return c.item.offer.state == Access.State.INSTALLED || c.item.offer.state == Access.State.UPDATE;
-    }
-
     private void selectTab(int i) {
         if (i == tabIndex || i < 0 || i >= shelf.tabs.size()) return;
         tabIndex = i;
@@ -220,7 +216,7 @@ final class ShowcaseView extends FrameLayout {
         cardIndex = 0;
         top = 0;
         focusPkg = null;
-        List<Shelf.Card> cards = shelf.cards(tab);
+        List<Card> cards = shelf.cards(tab);
         buildGrid(cards);
         if (!cards.isEmpty()) passport.show(cards.get(0), ModulePackage.of(getContext(), cards.get(0)), extras);
         tabViews.get(i).requestFocus();

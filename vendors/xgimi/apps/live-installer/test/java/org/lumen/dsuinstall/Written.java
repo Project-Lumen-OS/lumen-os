@@ -13,7 +13,7 @@ public final class Written {
     /** The partition of so many bytes with the files that the owner's stock has, each of them here at its path of the list below files. */
     public static byte[] ownFiles(String list, File files, int bytes) throws Exception {
         Blobs.Allow allow = Blobs.parse(list);
-        return Blobs.image(Blobs.collect(allow, path -> allow.lines.stream().filter(l -> l.src.equals(path)).map(l -> new File(files, l.rel)).findFirst().orElse(null)), bytes);
+        return Blobs.image(Blobs.collect(allow, path -> allow.lines.stream().filter(l -> l.src.equals(path)).map(l -> new File(files, l.rel)).findFirst().orElse(null), null, ""), bytes);
     }
 
     /** The image of Google services out of the zip that the list names first, in out. */

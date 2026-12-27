@@ -62,11 +62,6 @@ final class PortRule {
         return blank(audioName) ? null : audioName.trim();
     }
 
-    /** Something is on the port. */
-    static boolean connected(int state) {
-        return state == ON || state == ASLEEP || state == NO_SIGNAL;
-    }
-
     static String name(int state) {
         return state >= 0 && state < NAMES.length ? NAMES[state] : NAMES[UNKNOWN];
     }

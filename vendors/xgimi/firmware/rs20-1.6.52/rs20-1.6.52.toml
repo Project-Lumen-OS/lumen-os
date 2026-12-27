@@ -1,6 +1,12 @@
-extends = 'vendors/xgimi/hal-tables/gmpf-hidl-312'
+extends = 'vendors/xgimi/lines/rs20'
 
 [device]
-# The RS 20 models on stock v1.6.52 (official folder MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502): one vendor build. Its HAL
-# table and menu layer: vendors/xgimi/hal-tables/gmpf-hidl-312 (the same gmpf library).
+# The RS 20 models on stock v1.6.52 (official folder MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502): one vendor build.
+# Its gmpf library has no setKstPrepare: the manual keystone and zoom screens send nothing in its place (Gmpf2Base.hasKstPrepare), as the
+# stock screens of v1.6.52, whose MiddleWareApi.notifyKeystone fails inside simpleCatch.
 vendor_firmware = 'v1.6.52'
+hal_firmwares = 'rs20-v1.6.52'
+
+[image]
+# the package of the projector app with the numbers of that library, whose IGmpf2 has 312 methods
+projector = 'rs20-312'

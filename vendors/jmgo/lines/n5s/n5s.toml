@@ -34,7 +34,6 @@ channel = 'none'
 fastboot_product = 'none'
 # LumenProjector calls the shark HAL only through jmgo-shark and the TV service only through jmgo-tv. The list of calls of each is
 # data (vendors/jmgo/hal-tables), and :jmgo-shark:check and :jmgo-tv:check refuse any other call
-hal_calls = 'none'
 
 [image]
 recipe = 'x50'
@@ -43,7 +42,6 @@ base = 'arm64'
 uffd = 'yes'
 # the name of the build of the app, which is one for all models of this family
 projector = 'kd11cn'
-flags = 'liveonly pub'
 tag = '{id}-{v}-pub'
 uuid = 'lumen-jmgo:{tag}:{bid}:{base_sha256}'
 epoch = '1230768000'

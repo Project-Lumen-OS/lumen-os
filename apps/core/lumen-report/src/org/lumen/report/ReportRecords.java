@@ -10,11 +10,12 @@ import android.os.DropBoxManager;
 import android.os.SystemClock;
 import android.util.Log;
 
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +34,7 @@ final class ReportRecords {
     private static final int DROPBOX_PER_TAG = 5;
     /** Upper bound of entries walked per tag (DropBox itself keeps about 1000 files in all). */
     private static final int DROPBOX_SCAN_PER_TAG = 1000;
+    private static final int EXITS_MAX = 300;
 
     private final Context c;
     private final ReportDraft r;
@@ -50,26 +52,9 @@ final class ReportRecords {
         final String[] tags = r.manual ? DROPBOX_TAGS : IncidentScan.autoTags(restart, stop != null);
         // the records of a start are written by the one behind it, which may have ended before anybody looked
         final long records = stop == null ? 0 : Math.min(stop.time, now - SystemClock.elapsedRealtime());
-        // pass 1: timestamps only (the newest DROPBOX_PER_TAG of every tag), no data read. Entries come
-        // oldest first; a crash loop can leave hundreds of one tag, so walk them all (bounded) and keep
-        // only the last ones.
-        List<long[]> found = new ArrayList<>();                         // {time, tag index}
+        List<Found> found = new ArrayList<>();
         try {
-            for (int i = 0; i < tags.length; i++) {
-                long t = since;
-                ArrayDeque<Long> times = new ArrayDeque<>(DROPBOX_PER_TAG + 1);
-                for (int n = 0; n < DROPBOX_SCAN_PER_TAG; n++) {
-                    DropBoxManager.Entry e = db.getNextEntry(tags[i], t);
-                    if (e == null) break;
-                    t = e.getTimeMillis();
-                    e.close();
-                    times.addLast(t);
-                    if (times.size() > DROPBOX_PER_TAG) times.removeFirst();
-                    if ((n & 63) == 63 && r.canceled()) throw new CanceledException();
-                }
-                for (long x : times) found.add(new long[] {x, i});
-                r.stopIfCanceled();
-            }
+            for (String tag : tags) found.addAll(newest(db, tag, since));
         } catch (SecurityException e) {
             r.note("dropbox: not allowed (needs READ_LOGS and PACKAGE_USAGE_STATS)");
             return;
@@ -78,43 +63,63 @@ final class ReportRecords {
             r.note("dropbox: failed (" + e.getClass().getSimpleName() + ")");
             return;
         }
-        // pass 2: newest first until the size cap
-        Collections.sort(found, (a, b) -> Long.compare(b[0], a[0]));
+        // newest first until the size cap
+        found.sort(Comparator.comparingLong(Found::time).reversed());
         // milliseconds in the name: two entries of one tag in the same second (several apps dying at once)
         // would otherwise give a duplicate zip entry, and ZipOutputStream fails the whole report on that
-        SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd-HHmmss.SSS", Locale.US);
+        DateTimeFormatter fmt = local("yyyyMMdd-HHmmss.SSS");
         Set<String> names = new HashSet<>();
         long total = 0;
         int added = 0, skipped = 0;
-        for (long[] f : found) {
+        for (Found f : found) {
             r.stopIfCanceled();
             if (total >= ReportConfig.CAP_DROPBOX_TOTAL) { skipped++; continue; }
-            String tag = tags[(int) f[1]];
-            DropBoxManager.Entry e = null;
-            try {
-                e = db.getNextEntry(tag, f[0] - 1);
-                if (e == null || e.getTimeMillis() != f[0]) continue;
+            try (DropBoxManager.Entry e = db.getNextEntry(f.tag, f.time - 1)) {
+                if (e == null || e.getTimeMillis() != f.time) continue;
                 String text = e.getText((int) ReportConfig.CAP_DROPBOX_ENTRY);
                 if (text == null) continue;                              // binary entry (tombstone proto)
                 // automatic: only the image's own incidents (no record of an app the user installed), after a restart also the native programs
                 // of the image that crashed, after an unexpected stop also the start records since
-                boolean behind = stop != null && IncidentScan.bootRecord(tag, f[0], records) || IncidentScan.nativeCrash(tag, text);
-                if (!r.manual && !behind && IncidentScan.of(tag, f[0], text, 0, now) == null) continue;
+                boolean behind = stop != null && IncidentScan.bootRecord(f.tag, f.time, records) || IncidentScan.nativeCrash(f.tag, text);
+                if (!r.manual && !behind && IncidentScan.of(f.tag, f.time, text, 0, now) == null) continue;
                 text = Tombstone.clean(text);
-                String base = "dropbox/" + fmt.format(new Date(f[0])) + "_" + tag;
+                String base = "dropbox/" + fmt.format(Instant.ofEpochMilli(f.time)) + "_" + f.tag;
                 String name = base + ".txt";
                 for (int k = 2; !names.add(name); k++) name = base + "_" + k + ".txt";
                 r.text(name, text);
                 total += text.length();
                 added++;
             } catch (Throwable t) {
-                Log.w(ReportConfig.TAG, "dropbox " + tag + ": " + t);
-            } finally {
-                if (e != null) e.close();
+                Log.w(ReportConfig.TAG, "dropbox " + f.tag + ": " + t);
             }
         }
         r.note("dropbox: " + added + " entries of the last " + (r.manual ? "7 days" : "day") + (skipped > 0 ? ", " + skipped + " older ones left out" : ""));
     }
+
+    /** An entry of the DropBox. */
+    private record Found(long time, String tag) { }
+
+    /**
+     * The newest entries of a tag by their times, no data read. They come oldest first; a crash loop can leave hundreds, so all are
+     * walked (bounded) and only the last ones kept.
+     */
+    private List<Found> newest(DropBoxManager db, String tag, long since) throws CanceledException {
+        ArrayDeque<Found> out = new ArrayDeque<>();
+        long t = since;
+        for (int n = 0; n < DROPBOX_SCAN_PER_TAG; n++) {
+            try (DropBoxManager.Entry e = db.getNextEntry(tag, t)) {
+                if (e == null) break;
+                t = e.getTimeMillis();
+            }
+            out.addLast(new Found(t, tag));
+            if (out.size() > DROPBOX_PER_TAG) out.removeFirst();
+            if ((n & 63) == 63) r.stopIfCanceled();
+        }
+        r.stopIfCanceled();
+        return List.copyOf(out);
+    }
+
+    private static DateTimeFormatter local(String pattern) { return DateTimeFormatter.ofPattern(pattern, Locale.US).withZone(ZoneId.systemDefault()); }
 
     /** Why the apps of the last days ended. */
     void exitReasons(long now) throws CanceledException {
@@ -150,13 +155,12 @@ final class ReportRecords {
             r.note("exit_reasons.txt: failed (" + t.getClass().getSimpleName() + ")");
             return;
         }
-        Collections.sort(all, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
-        SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+        all.sort(Comparator.comparingLong(ApplicationExitInfo::getTimestamp).reversed());
+        if (all.size() > EXITS_MAX) all.subList(EXITS_MAX, all.size()).clear();
+        DateTimeFormatter fmt = local("yyyy-MM-dd HH:mm:ss");
         StringBuilder sb = new StringBuilder();
-        int n = 0;
         for (ApplicationExitInfo x : all) {
-            if (n++ >= 300) break;
-            sb.append(fmt.format(new Date(x.getTimestamp()))).append("  ").append(x.getPackageUid() % 100_000)
+            sb.append(fmt.format(Instant.ofEpochMilli(x.getTimestamp()))).append("  ").append(x.getPackageUid() % 100_000)
                     .append(' ').append(x.getProcessName()).append(" pid ").append(x.getPid()).append("  ")
                     .append(reason(x.getReason())).append(" status=").append(x.getStatus())
                     .append(" importance=").append(x.getImportance())
@@ -166,29 +170,29 @@ final class ReportRecords {
             sb.append('\n');
         }
         r.text("exit_reasons.txt", sb.toString());
-        r.note("exit_reasons.txt: " + Math.min(n, 300) + " exits of the last 7 days"
+        r.note("exit_reasons.txt: " + all.size() + " exits of the last 7 days"
                 + (dump ? "" : " (this app only: other apps need DUMP)"));
     }
 
     private static String reason(int r) {
-        switch (r) {
-            case ApplicationExitInfo.REASON_EXIT_SELF: return "EXIT_SELF";
-            case ApplicationExitInfo.REASON_SIGNALED: return "SIGNALED";
-            case ApplicationExitInfo.REASON_LOW_MEMORY: return "LOW_MEMORY";
-            case ApplicationExitInfo.REASON_CRASH: return "CRASH";
-            case ApplicationExitInfo.REASON_CRASH_NATIVE: return "CRASH_NATIVE";
-            case ApplicationExitInfo.REASON_ANR: return "ANR";
-            case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: return "INITIALIZATION_FAILURE";
-            case ApplicationExitInfo.REASON_PERMISSION_CHANGE: return "PERMISSION_CHANGE";
-            case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: return "EXCESSIVE_RESOURCE_USAGE";
-            case ApplicationExitInfo.REASON_USER_REQUESTED: return "USER_REQUESTED";
-            case ApplicationExitInfo.REASON_USER_STOPPED: return "USER_STOPPED";
-            case ApplicationExitInfo.REASON_DEPENDENCY_DIED: return "DEPENDENCY_DIED";
-            case ApplicationExitInfo.REASON_OTHER: return "OTHER";
-            case ApplicationExitInfo.REASON_FREEZER: return "FREEZER";
-            case ApplicationExitInfo.REASON_PACKAGE_STATE_CHANGE: return "PACKAGE_STATE_CHANGE";
-            case ApplicationExitInfo.REASON_PACKAGE_UPDATED: return "PACKAGE_UPDATED";
-            default: return "UNKNOWN(" + r + ")";
-        }
+        return switch (r) {
+            case ApplicationExitInfo.REASON_EXIT_SELF -> "EXIT_SELF";
+            case ApplicationExitInfo.REASON_SIGNALED -> "SIGNALED";
+            case ApplicationExitInfo.REASON_LOW_MEMORY -> "LOW_MEMORY";
+            case ApplicationExitInfo.REASON_CRASH -> "CRASH";
+            case ApplicationExitInfo.REASON_CRASH_NATIVE -> "CRASH_NATIVE";
+            case ApplicationExitInfo.REASON_ANR -> "ANR";
+            case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "INITIALIZATION_FAILURE";
+            case ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "PERMISSION_CHANGE";
+            case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "EXCESSIVE_RESOURCE_USAGE";
+            case ApplicationExitInfo.REASON_USER_REQUESTED -> "USER_REQUESTED";
+            case ApplicationExitInfo.REASON_USER_STOPPED -> "USER_STOPPED";
+            case ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "DEPENDENCY_DIED";
+            case ApplicationExitInfo.REASON_OTHER -> "OTHER";
+            case ApplicationExitInfo.REASON_FREEZER -> "FREEZER";
+            case ApplicationExitInfo.REASON_PACKAGE_STATE_CHANGE -> "PACKAGE_STATE_CHANGE";
+            case ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "PACKAGE_UPDATED";
+            default -> "UNKNOWN(" + r + ")";
+        };
     }
 }

@@ -6,6 +6,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.PowerManager;
 import android.provider.Settings;
 
@@ -18,10 +19,13 @@ import org.lumen.projector.ambient.AmbientChoice;
 import org.lumen.projector.ambient.AmbientLight;
 import org.lumen.projector.dream.LoanedLight;
 import org.lumen.projector.dream.Screensaver;
+import org.lumen.projector.power.Lamp;
+import org.lumen.projector.power.LampLoan;
 import org.lumen.projector.speaker.Lid;
 import org.lumen.projector.speaker.SpeakerMode;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.Disk;
 import org.robolectric.shadows.ShadowPowerManager;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -78,9 +82,53 @@ public final class Play6LightModesTest extends Play6Session {
         run(5_000);
         assertThat(lamp()).isEmpty();
         power.turnScreenOn(true);
+        Lamp.on("screen on", null);
+        run(1_000);
+        assertThat(lamp()).containsExactly("195(1)");
         startApp();
         run(20_000);
         assertWithMessage("nothing is owed").that(lamp()).isEmpty();
+    }
+
+    /** The app died in that sleep, so nobody hears of the wake: the lamp is owed until it is lit. */
+    @Test public void aLampOfASleepThatTheAppDidNotOutliveIsLitToo() {
+        withoutAColour();
+        ShadowPowerManager power = shadowOf(app.getSystemService(PowerManager.class));
+        power.turnScreenOn(false);
+        AmbientLight.close();
+        run(1_000);
+        PROCESS.end();
+        power.turnScreenOn(true);
+        startApp();
+        run(10_000);
+        assertThat(lamp()).containsExactly("195(1)");
+    }
+
+    /** A black page over a lit lamp is better than a projector that stays dark after a crash. */
+    @Test public void withoutItsMarkTheLampStaysOn() {
+        Disk disk = new Disk(app);
+        AmbientChoice.setColor(app, AmbientChoice.NONE);
+        disk.full(true);
+        AmbientLight.open(disk);
+        run(1_000);
+        assertThat(lamp()).isEmpty();
+        AmbientLight.close();
+        run(1_000);
+        startApp();
+        run(20_000);
+        assertThat(lamp()).isEmpty();
+    }
+
+    /** Asked back before the disk has answered: the lamp never went out, and nothing is owed. */
+    @Test public void aLampThatIsAskedBackAtOnceNeverGoesOut() {
+        SharedPreferences page = LampLoan.file(app, "a_page");
+        LampLoan loan = new LampLoan("LumenLamp", "a page");
+        loan.putOut(page);
+        assertThat(loan.out()).isTrue();
+        loan.giveBack(page, "at once");
+        run(2_000);
+        assertThat(lamp()).containsExactly("195(1)");
+        assertThat(page.getBoolean("lamp_off", false)).isFalse();
     }
 
     /** the app died while the lamp was out for it: the next one lights it, or the projector would stay dark */
@@ -92,6 +140,36 @@ public final class Play6LightModesTest extends Play6Session {
         assertThat(lamp()).containsExactly("195(1)");
         startApp();
         run(20_000);
+        assertThat(lamp()).isEmpty();
+    }
+
+    /** The vendor's process ends while the projector wakes: it stayed awake and dark. */
+    @Test public void aLampThatTheVendorDidNotLightIsLitWhenItIsBack() {
+        Vendor.ANSWERS.put("196", 0);
+        Vendor.lose("195(1)", 9);
+        Lamp.on("standby exit", null);
+        run(5_000);
+        lamp();
+        Vendor.lose("195(1)", 0);
+        Vendor.die(false);
+        run(3_000);
+        assertThat(lamp()).contains("195(1)");
+        Vendor.die(false);
+        run(3_000);
+        assertWithMessage("it is lit").that(lamp()).isEmpty();
+    }
+
+    @Test public void aLampThatTheUserPutOutStaysDarkThen() {
+        Vendor.ANSWERS.put("196", 0);
+        Vendor.lose("195(1)", 9);
+        Lamp.on("standby exit", null);
+        run(5_000);
+        Vendor.lose("195(1)", 0);
+        Lamp.off("screen off", null);
+        run(1_000);
+        lamp();
+        Vendor.die(false);
+        run(5_000);
         assertThat(lamp()).isEmpty();
     }
 
@@ -117,6 +195,25 @@ public final class Play6LightModesTest extends Play6Session {
         lid(1);
         run(1_000);
         assertThat(Vendor.answer("177")).isEqualTo(5);
+        lid(0);
+        run(5_000);
+        assertThat(Vendor.answer("177")).isEqualTo(8);
+    }
+
+    /** Opened and closed again before the vendor had it back: the level that it had lowered was that of the user from then on. */
+    @Test public void aLidThatIsClosedAgainKeepsTheBrightnessForTheNextTime() {
+        theSetupIsOver();
+        Vendor.keeps(176, 177);
+        Vendor.ANSWERS.put("177", 8);
+        Vendor.ANSWERS.put("238", 1);                                                     // on the adapter
+        Vendor.ANSWERS.put("327", 0);                                                     // without power saving
+        lid(1);
+        run(1_000);
+        Vendor.ANSWERS.put("177", 3);
+        lid(0);
+        run(1_000);
+        lid(1);
+        run(5_000);
         lid(0);
         run(5_000);
         assertThat(Vendor.answer("177")).isEqualTo(8);

@@ -10,64 +10,29 @@ final class StockKeys {
     /** Stock KeyBean.type of the one key sender stock has (KeyManager keySenderMap: "inst" = Instrumentation). */
     static final String SENDER = "inst";
 
+    /** controlCmd mode 0 from type 1 on (XgimiKeyEvent.keyMode). */
+    private static final RemoteKey[] MODE_KEYS = {RemoteKey.LEFT, RemoteKey.UP, RemoteKey.RIGHT, RemoteKey.DOWN, RemoteKey.OK, RemoteKey.BACK, RemoteKey.MENU,
+            RemoteKey.HOME, RemoteKey.VOLUME_UP, RemoteKey.VOLUME_DOWN};
+    /** The keys of the remote from code 1 on (KeyManager.getRealKeyCode): 11 KPPOWER and 13 POWER are both the power key, 12 is the gear MOVE_HOME. */
+    private static final RemoteKey[] CODE_KEYS = {RemoteKey.LEFT, RemoteKey.RIGHT, RemoteKey.UP, RemoteKey.DOWN, RemoteKey.OK, RemoteKey.BACK, RemoteKey.MENU,
+            RemoteKey.HOME, RemoteKey.VOLUME_UP, RemoteKey.VOLUME_DOWN, RemoteKey.POWER, RemoteKey.GEAR, RemoteKey.POWER, RemoteKey.FOCUS_LEFT, RemoteKey.FOCUS_RIGHT};
+    /** sendKeyEvent (50036) action from 1 on: long press down, up, click. */
+    private static final KeyAction[] ACTIONS = {KeyAction.DOWN, KeyAction.UP, KeyAction.CLICK};
+
     private StockKeys() {}
 
-    /** controlCmd mode 0: XgimiKeyEvent.keyMode(type), a click; null for a type stock ignores. */
-    static RemoteKey keyMode(int type) {
-        switch (type) {
-            case 1: return RemoteKey.LEFT;
-            case 2: return RemoteKey.UP;
-            case 3: return RemoteKey.RIGHT;
-            case 4: return RemoteKey.DOWN;
-            case 5: return RemoteKey.OK;
-            case 6: return RemoteKey.BACK;
-            case 7: return RemoteKey.MENU;
-            case 8: return RemoteKey.HOME;
-            case 9: return RemoteKey.VOLUME_UP;
-            case 10: return RemoteKey.VOLUME_DOWN;
-            default: return null;
-        }
-    }
+    private static <T> T from1(T[] all, int number) { return number >= 1 && number <= all.length ? all[number - 1] : null; }
 
-    /** sendKeyEvent (50036) action: 1 long press down, 2 up, 3 click; null for any other (stock: false). */
-    static KeyAction keyAction(int action) {
-        switch (action) {
-            case 1: return KeyAction.DOWN;
-            case 2: return KeyAction.UP;
-            case 3: return KeyAction.CLICK;
-            default: return null;
-        }
-    }
+    /** controlCmd mode 0, a click; null for a type stock ignores. */
+    static RemoteKey keyMode(int type) { return from1(MODE_KEYS, type); }
 
-    /**
-     * sendKeyEvent (50036) code: KeyManager.getRealKeyCode. 1..15 are the remote's keys (11 KPPOWER and 13 POWER are
-     * both the power key, 12 is the gear MOVE_HOME), any other code from 0 up is an Android key code passed through,
-     * a negative code is null (stock: false).
-     */
+    /** Null for an action that stock has not (stock: false). */
+    static KeyAction keyAction(int action) { return from1(ACTIONS, action); }
+
+    /** sendKeyEvent (50036) code: a key of the remote, any other code from 0 up an Android key code passed through, null for a negative one (stock: false). */
     static Command keyEvent(int code, KeyAction action) {
-        RemoteKey k = gmKey(code);
+        RemoteKey k = from1(CODE_KEYS, code);
         if (k != null) return Command.key(k, action);
         return code < 0 ? null : Command.androidKey(code, action);
-    }
-
-    private static RemoteKey gmKey(int code) {
-        switch (code) {
-            case 1: return RemoteKey.LEFT;
-            case 2: return RemoteKey.RIGHT;
-            case 3: return RemoteKey.UP;
-            case 4: return RemoteKey.DOWN;
-            case 5: return RemoteKey.OK;
-            case 6: return RemoteKey.BACK;
-            case 7: return RemoteKey.MENU;
-            case 8: return RemoteKey.HOME;
-            case 9: return RemoteKey.VOLUME_UP;
-            case 10: return RemoteKey.VOLUME_DOWN;
-            case 11: return RemoteKey.POWER;
-            case 12: return RemoteKey.GEAR;
-            case 13: return RemoteKey.POWER;
-            case 14: return RemoteKey.FOCUS_LEFT;
-            case 15: return RemoteKey.FOCUS_RIGHT;
-            default: return null;
-        }
     }
 }

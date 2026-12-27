@@ -20,8 +20,10 @@ import org.lumen.ui.page.Ask;
 import org.lumen.ui.page.PaneRow;
 import org.lumen.ui.theme.Theme;
 
+import java.text.Collator;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -163,37 +165,29 @@ public class WelcomeStep extends Step {
         return out;
     }
 
+    /** A language with the name that its own speakers read. */
+    private record Named(Locale locale, String name) {}
+
     /** All asset locales of the system, native names, sorted; ours already listed are left out. */
     private void showMore() {
         host.bg.execute(() -> {
-            Set<String> ours = new HashSet<>();
-            for (String t : Langs.TAGS) ours.add(t);
-            Set<String> seen = new HashSet<>();
-            List<Locale> locs = new ArrayList<>();
-            for (Locale l : assetLocales()) {
-                String tag = l.toLanguageTag();
-                if (ours.contains(tag) || !seen.add(tag)) continue;
-                locs.add(l);
-            }
-            List<String> names = new ArrayList<>();
-            for (Locale l : locs) names.add(Langs.nativeName(l));
-            List<Integer> order = new ArrayList<>();
-            for (int i = 0; i < locs.size(); i++) order.add(i);
-            java.text.Collator col = java.text.Collator.getInstance(Locale.ROOT);
-            Collections.sort(order, (a, b) -> col.compare(names.get(a), names.get(b)));
+            Set<String> listed = new HashSet<>(Arrays.asList(Langs.TAGS));
+            Collator col = Collator.getInstance(Locale.ROOT);
+            List<Named> more = assetLocales().stream().filter(l -> listed.add(l.toLanguageTag())).map(l -> new Named(l, Langs.nativeName(l)))
+                    .sorted(Comparator.comparing(Named::name, col::compare)).toList();
             host.main.post(() -> {
                 if (host.current() != this) return;
                 // Lumen OS without Google: no Google apps to name in the hint
                 Locale cur = host.getResources().getConfiguration().getLocales().get(0);
                 List<Ask.Choice> all = new ArrayList<>();
-                for (int idx : order) {
-                    Locale l = locs.get(idx);
-                    Ask.Choice c = new Ask.Choice(names.get(idx)).in(l).mark(Ui.radio(ctx(), l.equals(cur)));
-                    all.add(l.equals(cur) ? c.current() : c);
+                for (Named n : more) {
+                    boolean now = n.locale.equals(cur);
+                    Ask.Choice c = new Ask.Choice(n.name).in(n.locale).mark(Ui.radio(ctx(), now));
+                    all.add(now ? c.current() : c);
                 }
                 host.ask().choose(s(R.string.lang_more), s(Sys.installed(host, Sys.PKG_GMS) ? R.string.lang_more_hint : R.string.lang_more_hint_nogms),
                         all, s(R.string.action_cancel), n -> {
-                            Locale l = locs.get(order.get(n));
+                            Locale l = more.get(n).locale;
                             pick(l, l.equals(cur));
                         });
             });

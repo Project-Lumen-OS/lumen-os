@@ -35,6 +35,7 @@ import org.lumen.miracast.core.Diag;
 import org.lumen.miracast.core.P2pCapability;
 import org.lumen.miracast.core.P2pHealth;
 import org.lumen.miracast.core.P2pRules;
+import org.lumen.miracast.core.P2pState;
 import org.lumen.miracast.core.P2pVerdict;
 import org.lumen.miracast.core.WfdSession;
 import org.lumen.ui.TvFocus;
@@ -154,6 +155,8 @@ public final class MiracastService extends Service implements P2pController.Call
         p2p = new P2pController(this, this, DIAG);
         // a system build whose Wi-Fi part already failed to finish a connection: say so from the start
         if (Build.FINGERPRINT.equals(Prefs.get(this).getString(Prefs.CONNECT_BROKEN, null))) p2p.knownConnectBroken();
+        // started while the projector is off (an app update in standby): no search before it is on
+        if (!getSystemService(PowerManager.class).isInteractive()) p2p.sleeps(true);
         p2p.start(Prefs.name(this));
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_SCREEN_ON);
@@ -271,10 +274,6 @@ public final class MiracastService extends Service implements P2pController.Call
 
     P2pState p2pState() {
         return p2p != null ? p2p.state() : P2pState.STOPPED;
-    }
-
-    String lastError() {
-        return p2p != null ? p2p.lastError() : null;
     }
 
     P2pHealth.Fault fault() {

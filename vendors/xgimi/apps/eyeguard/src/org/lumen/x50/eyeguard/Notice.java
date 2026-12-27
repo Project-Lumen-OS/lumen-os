@@ -27,7 +27,7 @@ final class Notice {
     private Notice() {}
 
     static void show(Context app, GuardNotice n, NuiState why, BlankCause cause) {
-        NuiKind k = why == null ? NuiKind.UNKNOWN : why.kind;
+        NuiKind k = why == null ? NuiKind.UNKNOWN : why.kind();
         BlankCause c = cause == null ? BlankCause.NONE : cause;
         Log.w(TAG, "notice " + n + " (" + why + ", cause " + c + ")");
         ApplicationInfo ai = app.getApplicationInfo();

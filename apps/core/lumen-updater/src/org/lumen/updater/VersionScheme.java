@@ -10,16 +10,8 @@ public enum VersionScheme {
     LEGACY {
         @Override
         int code(String v) {
-            if (v == null) return 0;
-            String[] p = v.trim().split("\\.");
-            try {
-                int major = p.length > 0 ? Integer.parseInt(p[0]) : 0;
-                int minor = p.length > 1 ? Integer.parseInt(p[1]) : 0;
-                int patch = p.length > 2 ? Integer.parseInt(p[2]) : 0;
-                return major * 10000 + minor * 100 + patch;
-            } catch (NumberFormatException e) {
-                return 0;
-            }
+            Matcher m = NUMBERS.matcher(v == null ? "" : v.trim());
+            return m.matches() ? number(m, 1) * 10000 + number(m, 2) * 100 + number(m, 3) : 0;
         }
 
         @Override
@@ -36,35 +28,14 @@ public enum VersionScheme {
     O1 {
         @Override
         int code(String v) {
-            if (v == null) return 0;
-            String s = v.trim(), mark = "";
-            Matcher trial = TRIAL.matcher(s);
-            if (trial.matches()) {
-                int tries = code(trial.group(1));
-                return TRIAL.matcher(trial.group(1)).matches() || tries == 0 ? 0 : tries - 1;
-            }
-            int dash = s.indexOf('-');
-            if (dash >= 0) {
-                mark = s.substring(dash + 1);
-                s = s.substring(0, dash);
-            }
-            String[] p = s.split("\\.");
-            if (p.length < 1 || p.length > 3) return 0;
-            try {
-                int major = Integer.parseInt(p[0]);
-                int minor = p.length > 1 ? Integer.parseInt(p[1]) : 0;
-                int patch = p.length > 2 ? Integer.parseInt(p[2]) : 0;
-                if (major < 0 || minor < 0 || minor > 99 || patch < 0 || patch > 99) return 0;
-                int n;
-                if (mark.isEmpty()) n = 99;
-                else if (mark.matches("beta[1-9][0-9]?")) n = Integer.parseInt(mark.substring(4));
-                else if (mark.matches("rc[1-9][0-9]?")) n = 50 + Integer.parseInt(mark.substring(2));
-                else return 0;
-                if (n == 50 || n > 99 || (!mark.isEmpty() && n == 99) || (mark.startsWith("beta") && n > 50)) return 0;
-                return major * 1000000 + minor * 10000 + patch * 100 + n;
-            } catch (NumberFormatException e) {
-                return 0;
-            }
+            Matcher m = NAME.matcher(v == null ? "" : v.trim());
+            if (!m.matches()) return 0;
+            int n = number(m, 5);
+            if (m.group(4) == null) n = 99;
+            else if (m.group(4).equals("rc")) n = n < 49 ? 50 + n : 0;
+            else if (n > 49) n = 0;
+            if (n == 0) return 0;
+            return number(m, 1) * 1000000 + number(m, 2) * 10000 + number(m, 3) * 100 + n - (m.group(6) == null ? 0 : 1);
         }
 
         @Override
@@ -87,8 +58,12 @@ public enum VersionScheme {
         return version != null && version.trim().matches(".*[0-9]-(beta|rc|trial)[1-9][0-9]?");
     }
 
-    /** A build for the project's own projectors: the version that it tries, and its number. */
-    private static final Pattern TRIAL = Pattern.compile("(.+)-trial[1-9][0-9]?");
+    /** x, x.y or x.y.z; what stands behind a third dot is not read. */
+    private static final Pattern NUMBERS = Pattern.compile("(\\d{1,4})(?:\\.(\\d{1,4})(?:\\.(\\d{1,4})(?:\\..*)?)?)?");
+    /** x.y.z with the mark of a beta or a candidate, and that of a trial: a build for the project's own projectors. */
+    private static final Pattern NAME = Pattern.compile("(\\d{1,3})(?:\\.(\\d{1,2}))?(?:\\.(\\d{1,2}))?(?:-(beta|rc)([1-9]\\d?))?(-trial[1-9]\\d?)?");
+
+    private static int number(Matcher m, int group) { return m.group(group) == null ? 0 : Integer.parseInt(m.group(group)); }
 
     /** The version code of a version name; 0 when it cannot be read. */
     abstract int code(String version);

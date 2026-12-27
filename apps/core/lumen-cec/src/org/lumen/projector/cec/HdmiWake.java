@@ -18,6 +18,8 @@ public final class HdmiWake {
     /** Uptime of the last wake by an HDMI device, -1 = the projector was woken otherwise. */
     private static long sWokeAt = -1;
     private static long sKeyAt = -1;
+    /** The last time the light went off. */
+    private static long sDarkAt = -1;
     /** Time the chip had been suspended since the boot at the last SCREEN_OFF, -1 = none seen. */
     private static long sSuspendedAtOff = -1;
 
@@ -29,11 +31,16 @@ public final class HdmiWake {
     public static void onUserKey() { sKeyAt = SystemClock.uptimeMillis(); }
 
     /** The light goes off, with or without a sleep of Android. */
-    public static void onDark() { sWokeAt = -1; }
+    public static void onDark() {
+        sWokeAt = -1;
+        sDarkAt = SystemClock.uptimeMillis();
+    }
 
     /** {@code who} turns the projector on, "" = a device without a name. */
-    public static void by(String who) {
-        sWokeAt = SystemClock.uptimeMillis();
+    public static void by(String who) { by(who, SystemClock.uptimeMillis()); }
+
+    private static void by(String who, long at) {
+        sWokeAt = at;
         Log.i(TAG, "turned on by HDMI-CEC" + (who.isEmpty() ? "" : " from '" + who + "'"));
     }
 
@@ -46,8 +53,11 @@ public final class HdmiWake {
         boolean suspended = sSuspendedAtOff >= 0 && suspendedMs() - sSuspendedAtOff >= WakeRules.SUSPENDED_MIN_MS;
         CecVendorWake.again();
         if (!suspended) return;
+        final long at = SystemClock.uptimeMillis();
         CecVendorWake.worker().post(() -> {
-            if (WakeRules.wokeByHdmi(true, CecVendorWake.wakeSource())) Ui.main().post(() -> by(""));
+            if (WakeRules.wokeByHdmi(true, CecVendorWake.wakeSource())) Ui.main().post(() -> {
+                if (sDarkAt <= at) by("", at);                      // the vendor may answer late: a dark of meanwhile has ended that wake
+            });
         });
     }
 

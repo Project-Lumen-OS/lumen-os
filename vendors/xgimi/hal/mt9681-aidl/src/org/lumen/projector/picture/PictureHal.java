@@ -1,12 +1,97 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.picture;
 
+import org.lumen.menu.ElderColorRule;
+
 /**
- * The family's motion compensation, colour gamut, AI contrast, super resolution and rainbow reduction rows (stock
- * newsettings PictureViewModel / PictureRepository / PictureUtils of the X50 v1.2.64 and the RS30 v1.1.42): one method per vendor call, the values and their order are
- * PictureSequences'. Gmpf sends them only where ModelMenu names the row (ModelMenu.extras) and refuses them elsewhere.
+ * The vendor calls of the stock's picture settings, one method for one call with the values of the stock. Their order is in {@link PicturePageSequences},
+ * {@link PictureSequences} and {@link ProPictureSequences}. The client sends the calls of a row only where the model has it. Plain Java.
  */
-public interface PictureHal {
+public interface PictureHal extends ElderColorRule.Port {
+    // ------------------------------------------------------------------ the first page: light, iris, picture mode, dynamic black and contrast
+
+    /** GmTvManager picture items: stock XgimiService MtkVideo / XgimiVideo send (0, value); newsettings range 0..100. */
+    int PICTURE_SOURCE = 0;
+    enum Item { BRIGHTNESS, CONTRAST, SATURATION, SHARPNESS }
+    int PICTURE_MIN = 0;
+    int PICTURE_MAX = 100;
+    /** DisplayManager 6 / 7: the light source level of stock brightness_adjustment_progress (1..10). */
+    int LIGHT_MIN = 1;
+    int LIGHT_MAX = 10;
+
+    static boolean isLight(int level) { return level >= LIGHT_MIN && level <= LIGHT_MAX; }
+
+    static boolean isPicture(int value) { return value >= PICTURE_MIN && value <= PICTURE_MAX; }
+
+    /** What stock BrightnessManager.getLedLevel shows while the boost is on. */
+    int LIGHT_BOOST = 11;
+    /** DisplayManager 152 getLensDispMode(): 1 = brightness boost (stock BrightnessManager.isBoostMode). */
+    int LENS_DISP_BOOST = 1;
+    /** DisplayManager 151 setLensDispMode: 0 leaves the Boost (stock BrightnessCell.exitBoostMode). */
+    int LENS_DISP_NORMAL = 0;
+    /** DisplayManager 7 getDlpLumensLevel(). */
+    int lightLevel() throws Exception;
+
+    /**
+     * DisplayManager 6 setDlpLumensLevel((byte) level), level LIGHT_MIN..LIGHT_MAX, or LIGHT_BOOST as the Boost step
+     * (BoostRows) on a model with the Boost; anything else throws.
+     */
+    void lightLevelSet(int level) throws Exception;
+
+    /** DisplayManager 152 getLensDispMode(). */
+    int lensDispMode() throws Exception;
+
+    /** DisplayManager 192 getVibrantHDRXCoeff(): the dynamic black level tuning as the vendor keeps it. */
+    double blackTuning() throws Exception;
+
+    /** DisplayManager 193 setVibrantHDRXCoeff(value), one of the slider only (DynamicBlack.isVendor). */
+    boolean blackTuningSet(double value) throws Exception;
+
+    int pictureGet(Item item) throws Exception;
+
+    boolean pictureSet(Item item, int value) throws Exception;
+
+    /** The levels of the dynamic black: 1 and 3 on its page (dynamic_black_level, XGIMI v1.3.38), all three in the row of four steps. */
+    int DYNAMIC_BLACK_LOW = 1, DYNAMIC_BLACK_MEDIUM = 2, DYNAMIC_BLACK_HIGH = 3;
+
+    /** DisplayManager 175 getDynamicBlackLevel (v1.3.38): stock shows high for 3, low for anything else. */
+    int dynamicBlackLevel() throws Exception;
+
+    /** DisplayManager 173 setDynamicBlackLevel(1 | 3) (v1.3.38): stock PictureViewModel.postArrowAbout. */
+    boolean dynamicBlackLevelSet(int level) throws Exception;
+
+    /** DisplayManager 174 getDynamicBlackType: stock shows the switch on only when it reads 1. */
+    int dynamicBlack() throws Exception;
+
+    /** DisplayManager 172 setDynamicBlackType(on ? 1 : 0): stock PictureViewModel, switch image_dynamic_black_bit_enhancement. */
+    boolean dynamicBlackSet(boolean on) throws Exception;
+
+    /** GmTvManager 114 getTvDynamicContrastEnable(0). */
+    boolean dynamicContrast() throws Exception;
+
+    /** GmTvManager 113 setTvDynamicContrastEnable(0, on): stock PictureViewModel, switch image_mode_custom_dynamic_contrast. */
+    boolean dynamicContrastSet(boolean on) throws Exception;
+
+    /** GmTvManager 34 getPictureMode(0) (stock XgimiService MtkVideo.getPictureMode). */
+    int pictureMode() throws Exception;
+
+    /** GmTvManager 33 setPictureMode(0, id), id one of the model's ModelMenu modes (stock MtkVideo.setPictureMode). */
+    boolean pictureModeSet(int id) throws Exception;
+
+    /**
+     * No vendor call here: right after this app's own 33, the stock AI picture quality takes the vendor event of that
+     * write at once (Gmpf: AiScenes, the AI scene 16 over AI 10; host fakes record it).
+     */
+    default void pictureModeWritten(int id) { }
+
+    /** GmTvManager 200 GetIrisLevel() (vendor GetApertureFNum). */
+    int irisLevel() throws Exception;
+
+    /** GmTvManager 199 SetIrisLevel(level), level one of MenuTokens.IRIS only (anything else throws). */
+    void irisLevelSet(int level) throws Exception;
+
+    // ------------------------------------------------------------------ motion, gamut, AI contrast, super resolution, rainbow reduction
+
     /** The window / source argument stock sends with every GmTvManager picture call here (eWindow 0). */
     int WINDOW = 0;
     /** GmTvManager 31 setMemcLevel(0, level): off 0, weak 1, medium 2, strong 3 (4, the original frame, is 160 instead). */
@@ -68,11 +153,11 @@ public interface PictureHal {
 
     /**
      * DisplayManager 57 getOutputTimingInfo: user_timing_idx (PictureSequences.TIMING_120 = Ultra 120 Hz), read as stock
-     * isHighFrameRateOn reads it, whatever the boolean says; Gmpf has one read for this and ThreeDHal.userTiming.
+     * isHighFrameRateOn reads it, whatever the boolean says; one read, Gmpf.userTiming, for this and for 3D.
      */
     int userTiming() throws Exception;
 
-    /** DisplayManager 24 getCurrent3DFormat(): PictureSequences.FORMAT_2D outside 3D; one Gmpf read with ThreeDHal.format3d. */
+    /** DisplayManager 24 getCurrent3DFormat(): PictureSequences.FORMAT_2D outside 3D; one read, Gmpf.format3d, for this and for 3D. */
     int format3d() throws Exception;
 
     /** GmTvManager 157 getAIContrastStatus(0). */
@@ -110,6 +195,67 @@ public interface PictureHal {
     /** GmTvManager 120 setAisrType(on ? 1 : 0). */
     boolean aisrSet(boolean on) throws Exception;
 
-    /** GmTvManager 34 getPictureMode(0) (the argument of 103 and the office mode rule). */
-    int pictureMode() throws Exception;
+    // ------------------------------------------------------------------ the professional page
+
+    /** DisplayManager 5 getDlpLumensMode(): the light-source mode the colour temperature row shows. */
+    int lightMode() throws Exception;
+
+    /** DisplayManager 4 setDlpLumensMode((byte) mode), one of ProPictureSequences.COLOR_TEMP_MODES only. */
+    void lightModeSet(int mode) throws Exception;
+
+    /** GmTvManager 30 get3DNR(0): the noise reduction level. */
+    int noise() throws Exception;
+
+    /** GmTvManager 29 set3DNR(0, level), level 0..4. */
+    boolean noiseSet(int level) throws Exception;
+
+    /** GmTvManager 49 getUcdLevel(0): the local contrast level. */
+    int localContrast() throws Exception;
+
+    /** GmTvManager 45 setUcdLevel(0, level), level 0..3. */
+    boolean localContrastSet(int level) throws Exception;
+
+    /** GmTvManager 78 getHdrType(): the kind of content on screen (ProPictureSequences.HDR_*). */
+    int hdrType() throws Exception;
+
+    /** GmTvManager 163 getExtDecInfo("format&isimax"): 1 while IMAX Enhanced content plays (stock isPlayingImaxEnhanced). */
+    int imaxContent() throws Exception;
+
+    /** GmTvManager 116 getTvGammaLevel(0). */
+    int gamma() throws Exception;
+
+    /** GmTvManager 115 setTvGammaLevel(0, level), level 0..8 or 10..12. */
+    boolean gammaSet(int level) throws Exception;
+
+    /** GmTvManager 112 getHsyPictureModeEnable(0). */
+    boolean colorOpt() throws Exception;
+
+    /** GmTvManager 119 setHsyPictureModeEnable(0, on). */
+    boolean colorOptSet(boolean on) throws Exception;
+
+    /** GmTvManager 175 GetHDRDyToneMappingStatus(0). */
+    int hdrMapping() throws Exception;
+
+    /** GmTvManager 174 ToggleHDRDyToneMapping(0, on ? 1 : 0). */
+    boolean hdrMappingSet(boolean on) throws Exception;
+
+    /** GmTvManager 164 ResetPictureToDefault(0, mode, paramClass): (0, 1), (0, 2) or (-8, 0) only. */
+    boolean pictureReset(int mode, int paramClass) throws Exception;
+
+    // ------------------------------------------------------------------ the user's own picture modes (stock CustomizeDataManager)
+
+    /** CreateNewCustomImageMode(-1): a user mode from the mode in use, its id (-1 = none). */
+    int customCreate() throws Exception;
+
+    /** DeleteCustomImageMode(id): 1 = deleted. */
+    int customDelete(int id) throws Exception;
+
+    /** GetCustomImageModeMapping(id): the stock mode the user mode is based on. */
+    int customBase(int id) throws Exception;
+
+    /** SwitchCustomImageModeMapping(id, base). */
+    int customBaseSet(int id, int base) throws Exception;
+
+    /** setPictureMode(0, id) of a user mode (never a stock id of this model). */
+    boolean customSelect(int id) throws Exception;
 }

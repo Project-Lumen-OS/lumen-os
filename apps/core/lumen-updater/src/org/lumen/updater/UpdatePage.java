@@ -25,7 +25,7 @@ import java.util.Locale;
 
 /**
  * What the left side of the update screen is drawn of: title, text, buttons, the progress, the notes of a version. It knows no state of
- * an update; {@link UpdaterActivity} says what stands on it.
+ * an update; {@link UpdateScreens} says what stands on it.
  */
 final class UpdatePage {
     private final Activity a;
@@ -125,34 +125,38 @@ final class UpdatePage {
     /** How far the download or the install is, in place: the page stays. */
     void showProgress(Store st) {
         if (progress == null) return;
-        boolean preparing = Shown.preparing(st.state(), st.installQueued());
-        UpdateState s = preparing ? UpdateState.INSTALLING : st.state();
-        if (s == UpdateState.DOWNLOADING || s == UpdateState.PAUSED) {
-            long b = st.dlBytes(), t = st.dlTotal();
-            float f = t > 0 ? (float) b / t : -1f;
-            progress.set(f);
-            if (figure != null) figure.setText(f >= 0 ? percent(f) : "");
-            if (s == UpdateState.DOWNLOADING && t > 0) {
-                long sp = st.dlSpeed();
-                progressText.setText(a.getString(R.string.dl_progress, Formatter.formatShortFileSize(a, b),
-                        Formatter.formatShortFileSize(a, t), Formatter.formatShortFileSize(a, sp)));
-                if (sp > 0) {
-                    int min = (int) Math.max(1, (t - b) / sp / 60);
-                    etaText.setText(a.getResources().getQuantityString(R.plurals.dl_eta, min, min));
-                } else {
-                    etaText.setText(R.string.dl_waiting_network);
-                }
+        switch (Shown.of(st.state(), st.installQueued())) {
+            case DOWNLOADING -> {
+                showShare(st);
+                if (st.dlTotal() > 0) showSpeed(st.dlBytes(), st.dlTotal(), st.dlSpeed());
             }
-        } else if (s == UpdateState.INSTALLING) {
-            // preparing: no per cent yet (the stored one is of the last install), the bar glides
-            float f = st.progress();
-            progress.set(preparing ? -1f : f);
-            if (figure != null) figure.setText(preparing ? "" : percent(f));
-            if (progressText != null) progressText.setText(preparing ? a.getString(R.string.inst_preparing) : "");
-            if (etaText != null) etaText.setText("");
-        } else if (s == UpdateState.CHECKING) {
-            progress.set(-1f);
+            case PAUSED -> showShare(st);
+            case INSTALLING -> showInstall(Shown.preparing(st.state(), st.installQueued()), st.progress());
+            case CHECKING -> progress.set(-1f);
+            default -> { }
         }
+    }
+
+    private void showShare(Store st) {
+        long total = st.dlTotal();
+        float share = total > 0 ? (float) st.dlBytes() / total : -1f;
+        progress.set(share);
+        if (figure != null) figure.setText(share >= 0 ? percent(share) : "");
+    }
+
+    private void showSpeed(long bytes, long total, long speed) {
+        progressText.setText(a.getString(R.string.dl_progress, Formatter.formatShortFileSize(a, bytes),
+                Formatter.formatShortFileSize(a, total), Formatter.formatShortFileSize(a, speed)));
+        int min = speed > 0 ? (int) Math.max(1, (total - bytes) / speed / 60) : 0;
+        etaText.setText(min > 0 ? a.getResources().getQuantityString(R.plurals.dl_eta, min, min) : a.getString(R.string.dl_waiting_network));
+    }
+
+    /** {@code preparing}: no per cent yet (the stored one is of the last install), the bar glides. */
+    private void showInstall(boolean preparing, float share) {
+        progress.set(preparing ? -1f : share);
+        if (figure != null) figure.setText(preparing ? "" : percent(share));
+        if (progressText != null) progressText.setText(preparing ? a.getString(R.string.inst_preparing) : "");
+        if (etaText != null) etaText.setText("");
     }
 
     /** The share done as the figure: a whole per cent in this language's digits and sign. */
@@ -188,6 +192,9 @@ final class UpdatePage {
         c.addView(t);
         left.addView(c, Ui.margins(Ui.match(), 0, Ui.px(a, Space.ROW_GAP_UPDATER_CHANGELOG), 0, 0));
     }
+
+    /** The first line in sight again: the page before was longer. */
+    void toTop() { if (left.getParent() instanceof View) ((View) left.getParent()).scrollTo(0, 0); }
 
     /** The words beside the figure of a progress that stands still. */
     void progressSays(int res) { progressText.setText(res); }

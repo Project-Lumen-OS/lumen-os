@@ -24,7 +24,7 @@ import org.lumen.projector.ui.OverlayHost;
  * How the Play 6 sleeps: the lamp-only standby ({@link LampStandby}: the light off by IGmpf 195, Android awake, any key of
  * the remote back in under a second, a real power off after its deadline), the stock "Screen off". STR (the light off by
  * 195 first, then Android's sleep without a doze, as stock) only with the property {@value #PROP_STR} at 1: on a test unit it
- * came back as a cold boot after some sleeps. No IGmpf 241, no vendor property.
+ * came back as a cold boot after some sleeps. No vendor property, and IGmpf 241 only before a power off or a restart ({@link GmpfHalt}).
  *
  * <p>After a wake the light does not simply follow the display: 196 is read until it is on, 195(true) is sent only when the
  * vendor did not relight it, then the curtain opens. Main thread.

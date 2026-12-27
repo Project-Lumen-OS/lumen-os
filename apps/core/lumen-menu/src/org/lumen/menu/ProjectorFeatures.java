@@ -47,15 +47,16 @@ public interface ProjectorFeatures {
     boolean ready();
 
     /**
-     * Reads the current value of every feature of the profile in one go. A value the device could not read is left
-     * out of the state (the row then shows no value), never invented.
+     * Reads the current value of every feature of the profile in one go. What the device did not say is left out of the state and never
+     * invented: its row says that it could not be read ({@link Known#FAILED}). A row that the model has and the content on screen does not
+     * is hidden ({@link Known#ABSENT}). Null when the device said nothing at all.
      */
     void read(Consumer<MenuState> cb);
 
     /**
      * Writes one feature and reads it back. {@code value} is "on"/"off" (TOGGLE), an option token (CHOICE) or a
-     * number (SLIDER). The result carries the read-back state; a refusal names the reason (a string resource name of
-     * the app or of lumen-menu) so the menu can show it.
+     * number (SLIDER). The result carries the read-back state: DONE says that the device took the command, and only this state what it
+     * has now ({@link Answer#confirmed}). A refusal names the reason (a string resource name of the app or of lumen-menu) so the menu can show it.
      */
     void set(FeatureId feature, String value, Consumer<Result> cb);
 
@@ -308,32 +309,37 @@ public interface ProjectorFeatures {
         public final Note note;
         /** For ASK: the question; yes calls {@link #setConfirmed}. */
         public final Confirm confirm;
+        /** The value of the row alone, read after the write by a {@link ValueSource} that has it; null: see {@link #after}. */
+        public final String now;
 
-        public Result(ResultKind kind, String reason, MenuState after) { this(kind, reason, after, null, null); }
+        public Result(ResultKind kind, String reason, MenuState after) { this(kind, reason, after, null, null, null); }
 
-        private Result(ResultKind kind, String reason, MenuState after, Note note, Confirm confirm) {
+        private Result(ResultKind kind, String reason, MenuState after, Note note, Confirm confirm, String now) {
             this.kind = kind;
             this.reason = reason;
             this.after = after;
             this.note = note;
             this.confirm = confirm;
+            this.now = now;
         }
 
         public static Result done(MenuState after) { return new Result(ResultKind.DONE, null, after); }
         /** Done, and the menu shows {@code note} (what the change did, as stock tells it). */
-        public static Result done(MenuState after, Note note) { return new Result(ResultKind.DONE, null, after, note, null); }
+        public static Result done(MenuState after, Note note) { return new Result(ResultKind.DONE, null, after, note, null, null); }
+        /** Done, and the row of the app reads {@code now}. */
+        public static Result reads(String now) { return new Result(ResultKind.DONE, null, null, null, null, now); }
         public static Result refused(String reason, MenuState after) { return new Result(ResultKind.REFUSED, reason, after); }
         /** Refused with a formatted or titled note (stock notes with arguments). */
         public static Result refusedWith(Note note, MenuState after) {
-            return new Result(ResultKind.REFUSED, note == null ? null : note.res, after, note, null);
+            return new Result(ResultKind.REFUSED, note == null ? null : note.res, after, note, null, null);
         }
         public static Result failed(MenuState after) { return new Result(ResultKind.FAILED, null, after); }
         public static Result notReady() { return new Result(ResultKind.NOT_READY, null, null); }
         /** Ask {@code c} first (a question that needed the device); yes calls {@link #setConfirmed}. */
-        public static Result ask(Confirm c, MenuState after) { return new Result(ResultKind.ASK, null, after, null, c); }
+        public static Result ask(Confirm c, MenuState after) { return new Result(ResultKind.ASK, null, after, null, c, null); }
 
         /** The same outcome with another read-back. */
-        public Result with(MenuState after) { return new Result(kind, reason, after, note, confirm); }
+        public Result with(MenuState after) { return new Result(kind, reason, after, note, confirm, now); }
 
         @Override public String toString() {
             return kind + (reason == null ? "" : "(" + reason + ")")

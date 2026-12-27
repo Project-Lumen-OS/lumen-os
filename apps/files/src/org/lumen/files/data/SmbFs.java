@@ -12,7 +12,6 @@ import org.lumen.files.net.SmbException;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,16 +44,6 @@ public final class SmbFs implements Fs {
     /** Where the server opens: its saved share, else the share list. */
     public String start() {
         return server.share.isEmpty() ? "/" : "/" + server.share;
-    }
-
-    @Override
-    public String id() {
-        return "smb:" + server.id;
-    }
-
-    @Override
-    public boolean writable() {
-        return false;
     }
 
     private synchronized <T> T call(Op<T> op) throws IOException {
@@ -173,31 +162,6 @@ public final class SmbFs implements Fs {
                 c.close();
             }
         };
-    }
-
-    @Override
-    public OutputStream create(String path) throws IOException {
-        throw new IOException("read only");
-    }
-
-    @Override
-    public void mkdir(String path) throws IOException {
-        throw new IOException("read only");
-    }
-
-    @Override
-    public void remove(String path) throws IOException {
-        throw new IOException("read only");
-    }
-
-    @Override
-    public boolean rename(String from, String to) {
-        return false;
-    }
-
-    @Override
-    public long free(String dir) {
-        return -1;
     }
 
     @Override

@@ -36,7 +36,7 @@ internal fun admittedModels(file: Path, registry: Registry): Set<String> = liste
 
 /**
  * The version that the next release of [model] has to have behind the [known] ones of all models. [asked] is the x.y.z of the form: of a Stable, or of a beta whose
- * number is raised. [made] is the version that the image has inside, by `candidates` in registry.toml, null where nobody has made one yet. Refused is what an installed
+ * number is raised. [made] is the version that the image has inside, by `candidates` in its model.toml, null where nobody has made one yet. Refused is what an installed
  * system would not take for newer, whatever channel it follows.
  *
  * Betas are counted inside of one x.y.z. The newest one goes on until a Stable has closed its x.y.z, and only a person raises it. The first release of a model takes the
@@ -49,7 +49,7 @@ internal fun nextVersion(known: List<KnownRelease>, model: Profile, kind: Kind, 
     val stable = own.keys.mapNotNull { StableVersion.parse(it.version) }.maxOrNull()
     val inside = made?.let(BetaName::read)
 
-    /** What a person can do: the x.y.z that registry.toml allows if it is higher than all known ones already, or the one after them and after [tried]. */
+    /** What a person can do: the x.y.z that the model.toml allows if it is higher than all known ones already, or the one after them and after [tried]. */
     fun raise(tried: StableVersion? = null): String {
         val highest = (betas.map { it.first.within } + listOfNotNull(stable, tried?.takeIf { RecordVersion.release("$it") != null })).maxOrNull()
         val example = inside?.within?.takeIf { highest == null || it > highest } ?: highest?.next
@@ -64,10 +64,10 @@ internal fun nextVersion(known: List<KnownRelease>, model: Profile, kind: Kind, 
     } else {
         need(stable == null || within > stable, "Stable $stable is known, and a beta after it needs a higher number. ${raise()}")
         val beta = BetaName(within, (betas.filter { it.first.within == within }.maxOfOrNull { it.first.number } ?: 0) + 1)
-        RecordVersion.uncounted("$beta", model.id, model.parts.versionCode)?.let { refuse("$it. ${raise(within)}") }
-        // registry.toml alone does not raise it, a person names it in the form.
+        RecordVersion.uncounted("$beta", model.id, model.versionCode)?.let { refuse("$it. ${raise(within)}") }
+        // The model.toml alone does not raise it, a person names it in the form.
         val raised = if (asked == null && inside != null && inside.within > within) ". ${raise()}" else ""
-        need(made == null || made == "$beta", "registry.toml allows $made for ${model.id}, and its next beta is $beta$raised")
+        need(made == null || made == "$beta", "the model.toml of ${model.id} allows $made, and its next beta is $beta$raised")
         "$beta"
     }
     val code = checkNotNull(model.codeOf(name)) { "$name has no code" }
@@ -77,7 +77,7 @@ internal fun nextVersion(known: List<KnownRelease>, model: Profile, kind: Kind, 
 }
 
 /**
- * What a trial of [model] tries: the version that comes next behind the [known] ones, whether somebody has decided about it or not. That is the one that registry.toml has [allowed] if it is not out
+ * What a trial of [model] tries: the version that comes next behind the [known] ones, whether somebody has decided about it or not. That is the one that its model.toml has [allowed] if it is not out
  * yet, else the next beta, and behind a Stable or the last number the first beta of a higher x.y.z.
  */
 internal fun triedVersion(known: List<KnownRelease>, model: Profile, allowed: String?): ReleaseVersion {
@@ -87,8 +87,8 @@ internal fun triedVersion(known: List<KnownRelease>, model: Profile, allowed: St
     // The Z9X has one number that no image can have any more, and behind it comes the second higher one.
     val higher = last?.run { StableVersion(major, minor, patch).next }?.let { listOf(it, it.next) }.orEmpty().map { "$it-beta1" }
     val next = listOfNotNull(allowed, last?.takeIf { it.mark == Mark.BETA }?.let { "${it.copy(number = it.number + 1)}" }, last?.takeIf { it.mark == Mark.RC }?.base) + higher
-    return next.firstOrNull { RecordVersion.uncounted(it, model.id, model.parts.versionCode) == null && (model.codeOf(it) ?: 0) > highest }?.let(ReleaseVersion::read)
-        ?: refuse("nothing of ${model.id} is out, and registry.toml allows no version that a trial could try")
+    return next.firstOrNull { RecordVersion.uncounted(it, model.id, model.versionCode) == null && (model.codeOf(it) ?: 0) > highest }?.let(ReleaseVersion::read)
+        ?: refuse("nothing of ${model.id} is out, and its model.toml allows no version that a trial could try")
 }
 
 /** What speaks against a release of this [kind] behind the known ones, for the table of the answers. Empty when nothing does. */

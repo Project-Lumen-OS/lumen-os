@@ -54,7 +54,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   started, the same `xgimi_middle` pid since, 33 `getBootAnimState` reading 2, an unreadable read retried 5 times
   3 s apart), the detector itself where the model has a detector service (`Detector`, service from
   `GmpfModel.detector`: X50 Ultra and Ultra Max `init.svc.hd_server2=running` with one pid for 12 s, started at most
-  30 s after `xgimi_middle`; RS30 none, its vendor detects people with the multi-point ToF inside `xgimi_middle`
+  30 s after `xgimi_middle`; RS30 and the Dangbei S9 Ultra Max none, their vendor detects people with the multi-point ToF inside `xgimi_middle`
   (HumanDetect.ini SOURCE_MODE 4, MULTTOFDETECT_START 1) and never starts `hd_server2`, so the handshake's pid check
   covers it), and the user's switch (`StockSwitch`, `Armed.withSwitch`): 62 `getHumanDetectOnOff`
   (the vendor's Env store, shared by stock, DSU and Lumen; thread `lumen-switch`, once the service answers, then every
@@ -93,10 +93,10 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
 - A cover that fails 3 times or sticks for 15 s: "the picture could not be turned off, do not look into the lens"
   (FAILED). A dialog (`NoticeActivity`, dark card, TvFocus OK button) when it runs as a persistent system app, a long
   toast otherwise.
-- The complete call list is `devices/g0111/research/allowed_x50eyeguard.tsv` (8 calls), enforced by
+- The complete call list is `vendors/xgimi/apps/eyeguard/calls.tsv` (8 calls), enforced by
   the rules of the packages on the sources (`appRules`) and the dex (`dexRules`). None of 61, 66, 101 and 126 is one of them, and every test of
   the whole app looks at what its vendor got. Interface guard: version 1 and a hash that the rule of the model takes on the firmware that
-  runs (`org.lumen.hal.GmpfHash`), or nothing is sent. Every table behind these hashes has the calls of this app with the same codes.
+  runs (`org.lumen.hal.GmpfModel`), or nothing is sent. Every table behind these hashes has the calls of this app with the same codes.
 - Works on every model of `org.lumen.hal.GmpfModel` (`Device`: `ro.lumen.device` and `ro.boot.xgimi.modelname` name the
   same row). An image of the family on another model keeps the cover up (`ForeignBlank`); on any other image the app is idle.
 

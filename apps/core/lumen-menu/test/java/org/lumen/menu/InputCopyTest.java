@@ -134,10 +134,26 @@ final class InputCopyTest {
     }
 
     private static final class Mem implements InputCopy.Store {
+        /** What lies on the disk. */
         String text = "";
         int saves;
-        @Override public String load() { return text; }
-        @Override public void save(String t) { text = t; saves++; }
+        /** The disk takes nothing; nobody can read it; it takes its time, until {@link #works}. */
+        boolean refuses, unreadable, slow;
+        final List<Runnable> later = new ArrayList<>();
+
+        @Override public String load() { return unreadable ? null : text; }
+
+        @Override public void save(String t, Consumer<Boolean> kept) {
+            saves++;
+            Runnable write = () -> {
+                if (!refuses) text = t;
+                kept.accept(!refuses);
+            };
+            if (slow) later.add(write);
+            else write.run();
+        }
+
+        void works() { while (!later.isEmpty()) later.remove(0).run(); }
     }
 
     private static final MenuProfile p = MenuProfile.parse(PROFILE);
@@ -205,7 +221,9 @@ final class InputCopyTest {
         List<InputCopy.Done> told = new ArrayList<>();
         for (int i = 0; i < 50; i++) copies.check(told::add);
         slow.drain();
-        assertThat(slow.inputReads - before).isEqualTo(4);       // two looks, and the one that writes asks twice whether it is still that input
+        // two looks, and the one that writes asks whether it is still that input: after its reads, once the disk has what was there before, before
+        // its one value and at the end
+        assertThat(slow.inputReads - before).isEqualTo(6);
         assertThat(told).hasSize(50);
         assertThat(told.get(0).outcome).isEqualTo(InputCopy.Outcome.DONE);
         assertThat(told.get(49).outcome).isEqualTo(InputCopy.Outcome.NONE);
@@ -261,8 +279,12 @@ final class InputCopyTest {
                 c.check(x -> last = x);
                 went = d.calls >= at;
                 assertWithMessage(when + ": the levels where the user left them").that(d.wbLevel + " " + d.ccColor).isEqualTo("5 red");
-                Map<String, String> hdr = d.of(2, "movie", HdrFormat.HDR10), fresh = factory();
-                assertWithMessage(when).that(hdr.keySet().stream().filter(k -> !hdr.get(k).equals(fresh.get(k))).count()).isAtMost(1);
+                // the one value that was on its way while the picture changed
+                assertWithMessage(when).that(changed(d.of(2, "movie", HdrFormat.HDR10))).isAtMost(1);
+                Map<String, String> three = d.of(3, "movie", HdrFormat.SDR);
+                // at the first call nothing has begun yet, so the copy is that input's own then
+                if (film || at > 1) assertWithMessage(when).that(changed(three)).isAtMost(1);
+                else assertWithMessage(when).that(three).isEqualTo(one);
                 d.at = Integer.MAX_VALUE;
                 d.format = HdrFormat.SDR;
                 d.input = 2;
@@ -272,6 +294,220 @@ final class InputCopyTest {
                 assertWithMessage(when).that(two).isEqualTo(own);
             }
         }
+    }
+
+    /** How many values of an input are not those of the factory. */
+    private static long changed(Map<String, String> of) {
+        Map<String, String> fresh = factory();
+        return of.keySet().stream().filter(k -> !of.get(k).equals(fresh.get(k))).count();
+    }
+
+    /**
+     * The power goes at any one of the calls of an input that takes its copy. After the next start it takes it again, and Undo has the values
+     * from before the first try, not those that this one had written.
+     */
+    @Test void aPowerCutLosesNoValueOfTheInput() {
+        boolean cut = true;
+        for (int at = 1; cut; at++) {
+            String when = "power cut at call " + at;
+            Restless d = new Restless();
+            Mem m = new Mem();
+            Map<String, String> one = d.of(1, "movie", HdrFormat.SDR), two = d.of(2, "movie", HdrFormat.SDR);
+            one.put(FeatureId.PQ_BRIGHTNESS.id, "62");
+            one.put(FeatureId.PICTURE_MEMC.id, "high");
+            one.put(FeatureId.PICTURE_WB11_RED.id + "@50", "44");
+            two.put(FeatureId.PQ_BRIGHTNESS.id, "33");
+            Map<String, String> own = new HashMap<>(two);
+            InputCopy before = new InputCopy(d, p, m);
+            before.copy(x -> last = x);
+            d.input = 2;
+            d.calls = 0;
+            d.at = at;
+            d.goes = () -> { throw new IllegalStateException("no power"); };
+            cut = false;
+            try {
+                before.check(x -> last = x);
+            } catch (IllegalStateException e) {
+                cut = true;
+            }
+            d.at = Integer.MAX_VALUE;
+            InputCopy next = new InputCopy(d, p, m);
+            next.check(x -> last = x);
+            assertWithMessage(when).that(two).isEqualTo(one);
+            next.undo(x -> last = x);
+            assertWithMessage(when).that(two).isEqualTo(own);
+        }
+    }
+
+    /** Input 1 has values of its own, input 2 another brightness, and input 1's are copied. */
+    private static void twoInputs(Fake d, InputCopy c) {
+        Map<String, String> one = d.of(1, "movie", HdrFormat.SDR);
+        one.put(FeatureId.PQ_BRIGHTNESS.id, "62");
+        one.put(FeatureId.PICTURE_MEMC.id, "high");
+        one.put(FeatureId.PICTURE_WB11_RED.id + "@50", "44");
+        d.of(2, "movie", HdrFormat.SDR).put(FeatureId.PQ_BRIGHTNESS.id, "33");
+        c.copy(x -> { });
+    }
+
+    /** The power goes at any one of the calls, and after the next start the user wants none of it: Undo gives back what was there before. */
+    @Test void undoRightAfterAPowerCut() {
+        boolean cut = true;
+        for (int at = 1; cut; at++) {
+            String when = "power cut at call " + at;
+            Restless d = new Restless();
+            Mem m = new Mem();
+            InputCopy before = new InputCopy(d, p, m);
+            twoInputs(d, before);
+            Map<String, String> two = d.of(2, "movie", HdrFormat.SDR), own = new HashMap<>(two);
+            d.input = 2;
+            d.calls = 0;
+            d.at = at;
+            d.goes = () -> { throw new IllegalStateException("no power"); };
+            cut = false;
+            try {
+                before.check(x -> last = x);
+            } catch (IllegalStateException e) {
+                cut = true;
+            }
+            d.at = Integer.MAX_VALUE;
+            InputCopy next = new InputCopy(d, p, m);
+            next.undo(x -> last = x);
+            assertWithMessage(when).that(last.outcome).isEqualTo(InputCopy.Outcome.DONE);
+            assertWithMessage(when).that(two).isEqualTo(own);
+        }
+    }
+
+    /** Nothing goes to the projector before the disk has what was there, and a power cut in that moment leaves the input as it was. */
+    @Test void theProjectorWaitsForTheDisk() {
+        twoInputs(d, c);
+        Map<String, String> two = d.of(2, "movie", HdrFormat.SDR), own = new HashMap<>(two);
+        d.input = 2;
+        d.writes.clear();
+        m.slow = true;
+        last = null;
+        c.check(x -> last = x);
+        assertThat(two).isEqualTo(own);
+        assertThat(last).isNull();
+        String onDisk = m.text;                                 // the power goes now
+        m.works();
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.DONE);
+        assertThat(two).isEqualTo(d.of(1, "movie", HdrFormat.SDR));
+        two.clear();
+        two.putAll(own);
+        m = new Mem();
+        m.text = onDisk;
+        c = new InputCopy(d, p, m);
+        c.check(x -> last = x);
+        assertThat(two).isEqualTo(d.of(1, "movie", HdrFormat.SDR));
+        c.undo(x -> last = x);
+        assertThat(two).isEqualTo(own);
+    }
+
+    /** The film changes, or the user goes to the next input, while the disk is busy: the values were for the one before. */
+    @Test void anotherPictureWhileTheDiskIsBusy() {
+        for (boolean film : new boolean[] {true, false}) {
+            d = new Fake();
+            m = new Mem();
+            c = new InputCopy(d, p, m);
+            twoInputs(d, c);
+            d.input = 2;
+            m.slow = true;
+            c.check(x -> last = x);
+            if (film) d.format = HdrFormat.HDR10;
+            else d.input = 3;
+            m.works();
+            assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+            assertThat(changed(d.here())).isEqualTo(0);
+            assertThat(d.of(2, "movie", HdrFormat.SDR).get(FeatureId.PQ_BRIGHTNESS.id)).isEqualTo("33");
+        }
+    }
+
+    /** What the disk does not take was never done: nothing is written, nothing is on in the menu, and the next try does all of it. */
+    @Test void aDiskThatRefusesLetsNothingBegin() {
+        m.refuses = true;
+        c.copy(x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        assertThat(c.canUndo(d.state())).isFalse();
+        assertThat(c.active()).isFalse();
+        c.setSame(true, x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        assertThat(c.same()).isFalse();
+        c.copyToGame(x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        assertThat(c.active()).isFalse();
+        assertThat(m.text).isEmpty();
+
+        m.refuses = false;
+        twoInputs(d, c);
+        Map<String, String> two = d.of(2, "movie", HdrFormat.SDR), own = new HashMap<>(two);
+        String copied = m.text;
+        d.input = 2;
+        m.refuses = true;
+        c.check(x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        assertThat(two).isEqualTo(own);
+        assertThat(m.text).isEqualTo(copied);
+        m.refuses = false;
+        c.check(x -> last = x);
+        assertThat(two).isEqualTo(d.of(1, "movie", HdrFormat.SDR));
+
+        m.refuses = true;
+        c.undo(x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        assertThat(two).isEqualTo(d.of(1, "movie", HdrFormat.SDR));
+        assertWithMessage("it can still be undone").that(c.canUndo(d.state())).isTrue();
+        m.refuses = false;
+        c.undo(x -> last = x);
+        assertThat(two).isEqualTo(own);
+    }
+
+    /** Off that was not kept would be on again after the next start, so the row says on. */
+    @Test void aSwitchThatTheDiskDoesNotTakeStaysAsItWas() {
+        c.setSame(true, x -> last = x);
+        m.refuses = true;
+        c.setSame(false, x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        assertThat(c.same()).isTrue();
+        m.refuses = false;
+        c.setSame(false, x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.DONE);
+        assertThat(c.same()).isFalse();
+        assertThat(new InputCopy(d, p, m).same()).isFalse();
+    }
+
+    /** The user switches it off while a copy that has switched it on waits for the disk, which then refuses: off it is. */
+    @Test void offWhileTheDiskIsBusyIsOff() {
+        c.setSame(true, x -> last = x);
+        m.slow = true;
+        c.copy(x -> last = x);
+        c.setSame(false, x -> { });
+        m.refuses = true;
+        m.later.remove(0).run();
+        assertThat(c.same()).isFalse();
+        m.refuses = false;
+        m.works();
+        assertThat(c.same()).isFalse();
+        assertThat(new InputCopy(d, p, m).same()).isFalse();
+    }
+
+    /** Before the first unlock nobody can read what is stored. That is not "nothing stored", and nothing is written over it. */
+    @Test void whatCannotBeReadIsNotWrittenOver() {
+        twoInputs(d, c);
+        String stored = m.text;
+        int saves = m.saves;
+        m.unreadable = true;
+        c = new InputCopy(d, p, m);
+        assertThat(c.canUndo(d.state())).isFalse();
+        c.copy(x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        c.setSame(true, x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        c.setSame(false, x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        assertThat(m.saves).isEqualTo(saves);
+        m.unreadable = false;
+        assertThat(m.text).isEqualTo(stored);
+        assertThat(c.canUndo(d.state())).isTrue();
     }
 
     @Test void aCopyReachesTheOtherInputOnce() {

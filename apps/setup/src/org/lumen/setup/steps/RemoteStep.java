@@ -70,7 +70,7 @@ public class RemoteStep extends Step {
 
     /** Nothing to do here once a remote worked: BACK from the language step goes nowhere. */
     @Override
-    public boolean revisitable() { return !host.remoteConnected && !host.state.remoteSeen(); }
+    public boolean revisitable() { return !host.unit.remoteConnected && !host.state.remoteSeen(); }
 
     @Override
     public CharSequence title() { return s(R.string.remote_title); }
@@ -190,7 +190,7 @@ public class RemoteStep extends Step {
         @Override
         public void run() {
             if (!mVisible) return;
-            if (!Boolean.FALSE.equals(host.bridgeOk)) {
+            if (!Boolean.FALSE.equals(host.unit.bridgeOk)) {
                 Bridge.remoteState(host, r -> {
                     if (Bridge.ok(r)) apply(r);
                     else tick();
@@ -265,7 +265,7 @@ public class RemoteStep extends Step {
     private void onConnected() {
         mConnected = true;
         mSearch.connected();
-        host.setRemoteConnected(true);
+        host.unit.remote(true);
         show(RemoteSearch.State.CONNECTED);
         L.i("remote connected on the step -> waiting for OK on the remote");
     }
@@ -306,12 +306,14 @@ public class RemoteStep extends Step {
         }
         boolean entered = ok != mShownOk;
         mShownOk = ok;
-        boolean mine = focused == null || focused == mSkip || focused == mOther || focused == mRetry || focused == mCol;
-        if (!mine) return;
+        if (focused == null || focused == mSkip || focused == mOther || focused == mRetry || focused == mCol) focus(lost, ok, entered, focused == mSkip);
+    }
+
+    /** Again when the remote is lost, nothing marked while its own OK is waited for, Skip while it is looked for. */
+    private void focus(boolean lost, boolean ok, boolean entered, boolean onSkip) {
         if (lost) mRetry.requestFocus();
-        else if (ok) {
-            if (entered || focused != mSkip) mCol.requestFocus();
-        } else if (focused != mSkip) mSkip.requestFocus();
+        else if (ok && (entered || !onSkip)) mCol.requestFocus();
+        else if (!ok && !onSkip) mSkip.requestFocus();
     }
 
     private void status(int icon, int color, CharSequence text, CharSequence body) {

@@ -231,6 +231,14 @@ public final class SoundOutputTest {
     }
 
     // ------------------------------------------------------------------ the soundbar
+    /** It listens to another input, so Android has no ARC output, and nobody has opened a menu yet. HDMI-CEC lists it. */
+    @Test
+    public void aSoundbarOnAnotherInputCanBeChosenAtOnce() {
+        start();
+        choose(ARC);
+        assertThat(sound.read().chosen).isEqualTo(ARC);
+    }
+
     @Test
     public void theSoundbarIsAskedBackAlsoWhileSystemAudioIsOn() {
         audio.connect(TYPE_HDMI_ARC, "", "arc");

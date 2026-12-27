@@ -27,7 +27,7 @@ public final class KnownNames {
     private static String plain(String xml) {
         if (xml.indexOf('&') < 0) return xml;
         Matcher m = ENTITY.matcher(xml);
-        StringBuilder sb = new StringBuilder();
+        StringBuffer sb = new StringBuffer();                 // Lumen Installer has a copy, and Android 10 takes no other here
         while (m.find()) m.appendReplacement(sb, Matcher.quoteReplacement(letter(m)));
         return m.appendTail(sb).toString();
     }

@@ -17,7 +17,7 @@ the same recipe (`image-plan/layer/recipes/rs30.tsv`, this model's files and ide
 apps. Its own data: `menu.json` from its stock tree
 (settings_tree_product_athena35ultrahl: the G0155 tree but the single iris f/2.0, f/3.5, f/5.0, dynamic, motion
 compensation without the original frame, colour temperature warm for vendor mode 17), the gmpf interface hash of its
-stock v1.2.5 (`research/aidl_codes_v125.tsv`), its model props (`image/g0170_model_prop.txt`) and its blobs allow-list
+stock v1.2.5 (`vendors/xgimi/hal-tables/gmpf-aidl`, column rs30-highlight-v1.2.5), its model props (`image/g0170_model_prop.txt`) and its blobs allow-list
 (`image/g0170_blobs_allow.txt`).
 
 ## Full dump (2026-11-21)
@@ -25,7 +25,7 @@ A LumenDump of a unit on stock v1.2.5. Every partition of its active slot _b equ
 dtbo, vbmeta, vbmeta_system, system, vendor, product, system_ext, tvconfig, tvservice, bootdata, mboot, owl, satf,
 the AVB chain verifies); the only difference is a file the unit writes itself in xgimiconfig (its Dolby Vision user
 values). The facts the
-model data follows are in `research/stock_v125.tsv`, held against the data by `./gradlew :image-plan:modelRules`
+model data follows are in `stock/v1.2.5.tsv`, held against the data by `./gradlew :image-plan:modelRules`
 (one rule for every model with stock facts).
 
 Needs a live check on a unit (not provable from the dump): which remote the B872C is (its HID ids, every XGIMI id is

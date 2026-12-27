@@ -5,7 +5,12 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
-/** The keys of {@link OwedCalls} on disk: device-protected (readable before the unlock), written before put returns. */
+import org.lumen.projector.Marks;
+
+/**
+ * The keys of {@link OwedCalls} on disk: device-protected (readable before the unlock). A key that is owed is there before put returns, or put
+ * says no, also when the disk does not answer in time ({@link Marks#keepSoon}): a motor or the vendor waits for it.
+ */
 public final class OwedStore implements OwedCalls.Store {
     private static final String TAG = "LumenGeometry";
     private static final String FILE = "lumen_geometry";
@@ -37,7 +42,7 @@ public final class OwedStore implements OwedCalls.Store {
     public static void takeOver(Context c, SharedPreferences old, String oldKey, String... keys) {
         if (!old.contains(oldKey)) return;
         if (old.getBoolean(oldKey, false)) for (String k : keys) if (!calls(c).inherit(k)) return;
-        old.edit().remove(oldKey).commit();
+        Marks.paid(old, e -> e.remove(oldKey));
     }
 
     private static SharedPreferences file(Context c, String name) {
@@ -55,8 +60,9 @@ public final class OwedStore implements OwedCalls.Store {
 
     @Override public boolean put(String key, boolean on) {
         try {
-            if (prefs.edit().putBoolean(key, on).commit()) return true;
-            Log.w(TAG, key + "=" + on + " is not on disk");
+            if (on) return Marks.keepSoon(prefs, e -> e.putBoolean(key, true), key);
+            Marks.paid(prefs, e -> e.putBoolean(key, false));
+            return true;
         } catch (Throwable t) {
             Log.w(TAG, key + "=" + on + ": " + t);
         }

@@ -6,6 +6,7 @@ package org.lumen.imageplan.appsource
  *
  * * `name` as the folder is called, `package` of its Java sources, `packages` with more of them,
  * * `depends`, the modules that every app has to take with it,
+ * * `libraries` of others that its classes call, by their names in the bundle `apps` of gradle/libs.versions.toml. Every app that takes the module gets them,
  * * `body=yes` for a module that is the whole app, so its resources may have any names,
  * * `consent=statistics` for one that sends something under the shared consent. The image asks for that, no app does.
  *
@@ -16,6 +17,7 @@ package org.lumen.imageplan.appsource
 internal class AppModule private constructor(private val checkout: Checkout, private val folder: String, private val said: Map<String, String>) {
     val name = said.getValue("name")
     val depends = words("depends")
+    val libraries = words("libraries")
     val body = said["body"] == "yes"
     private val packages = (words("package") + words("packages")).map { "src/${it.replace('.', '/')}/" }
 
@@ -46,7 +48,7 @@ internal class AppModule private constructor(private val checkout: Checkout, pri
         /** Whether the file [origin] of the checkout is a resource of a module, which an app has if it names it. */
         fun isResource(origin: String): Boolean = resources.matches(origin)
         private val own = listOf("module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/", "share/").map(::Pattern)
-        private val keys = setOf("name", "package", "packages", "depends", "body", "consent")
+        private val keys = setOf("name", "package", "packages", "depends", "libraries", "body", "consent")
         private val java = Regex("[a-z][a-z0-9_]*([.][a-z][a-z0-9_]*)+")
         private val resource = Regex("<(?:string|string-array|plurals|color|dimen|integer|bool|style|array|integer-array|item|attr|declare-styleable|fraction|drawable|id)\\b[^>]*\\bname=\"([^\"]+)\"")
 

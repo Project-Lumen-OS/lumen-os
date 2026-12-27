@@ -20,7 +20,7 @@ import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.panel.MenuTokens;
-import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PicturePageSequences;
 import org.lumen.projector.power.Mt9681LampOff;
 
@@ -119,9 +119,9 @@ public final class Mt9681Core {
     static String screensaverStays(PictureGmpf g) throws Exception {
         String model = Unit.model();
         if (!g.screenOn()) return "it is off";
-        if (StockLight.boost(model) && g.lensDispMode() == PicturePageHal.LENS_DISP_BOOST) return "Boost is on";
+        if (StockLight.boost(model) && g.lensDispMode() == PictureHal.LENS_DISP_BOOST) return "Boost is on";
         if (StockLight.has(model, FeatureId.PICTURE_DYNAMIC_BLACK) && PicturePageSequences.dynamicBlackOn(g.dynamicBlack())) return "the dynamic black is on";
-        boolean held = StockLight.has(model, FeatureId.PICTURE_IRIS) && IrisRule.heldNote(MenuTokens.irisToken(g.irisLevel())) != null;
+        boolean held = StockLight.has(model, FeatureId.PICTURE_IRIS) && IrisRule.heldNote(MenuTokens.IRIS.word(g.irisLevel())) != null;
         return held ? "the iris holds it" : null;
     }
 

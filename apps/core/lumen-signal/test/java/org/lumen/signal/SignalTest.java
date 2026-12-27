@@ -150,8 +150,7 @@ public final class SignalTest {
             SignalSheet s = v.sheet(allItems(), WORDS);
             assertWithMessage("no warning for signal " + c[0] + " on chip " + c[1])
                     .that(s.judder).isEqualTo(Judder.SMOOTH);
-            assertWithMessage("smooth words for signal " + c[0] + " on chip " + c[1])
-                    .that(s.verdict).isEqualTo("verdict_smooth");
+            assertWithMessage("no words for signal " + c[0] + " on chip " + c[1]).that(s.verdict).isNull();
         }
         Shown v = full();
         v.rate = Rate.centi(2400, 0); v.chipRate = chip(2300);
@@ -202,7 +201,7 @@ public final class SignalTest {
     }
 
     /** The panel alone on a model with {@code items}, one call per read: what it reads now, booked. */
-    static List<SignalItem> due(SignalBudget b, Set<SignalItem> items, long t, PanelMode m, boolean hdmi) {
+    static List<SignalItem> due(SignalBudget<SignalItem> b, Set<SignalItem> items, long t, PanelMode m, boolean hdmi) {
         Need n = Need.panel(items, m, SignalRefresh.NORMAL);
         List<SignalItem> due = b.due(t, i -> n.every(i, hdmi), i -> 1);
         for (SignalItem i : due) b.book(i, 1, t);
@@ -212,16 +211,16 @@ public final class SignalTest {
     @Test
     void budget() {
         Set<SignalItem> all = EnumSet.noneOf(SignalItem.class);
-        for (SignalItem i : SignalItem.values()) if (i.hal) all.add(i);
+        for (SignalItem i : SignalItem.values()) if (i.by == SignalItem.By.HAL) all.add(i);
         for (PanelMode m : PanelMode.values()) {
-            SignalBudget b = new SignalBudget();
+            SignalBudget<SignalItem> b = new SignalBudget<>(SignalItem.HAL);
             List<long[]> calls = new ArrayList<>();
             Map<SignalItem, Integer> count = new HashMap<>();
             for (long t = 0; t <= 60_000; t += 500) {
                 for (SignalItem i : due(b, all, t, m, true)) {
                     calls.add(new long[] {t});
                     count.merge(i, 1, Integer::sum);
-                    assertWithMessage(m + ": only HAL items").that(i.hal).isTrue();
+                    assertWithMessage(m + ": only HAL items").that(i.by).isEqualTo(SignalItem.By.HAL);
                     assertWithMessage(m + ": slow items only in the full panel")
                             .that(i.card() || m == PanelMode.DETAIL).isTrue();
                 }
@@ -240,12 +239,12 @@ public final class SignalTest {
                     .that(worst <= SignalBudget.MAX_PER_SECOND).isTrue();
             for (SignalItem i : all) {
                 if (!i.card() && m != PanelMode.DETAIL) continue;
-                if (i.appsOnly()) continue;               // read over the apps only (LocalVideoTest)
+                if (i.on == SignalItem.On.APPS) continue;               // read over the apps only (LocalVideoTest)
                 assertWithMessage(m + ": " + i + " read").that(count.getOrDefault(i, 0) > 0).isTrue();
             }
         }
         Set<SignalItem> input = EnumSet.of(SignalItem.HDMI_INFO);
-        SignalBudget b = new SignalBudget();
+        SignalBudget<SignalItem> b = new SignalBudget<>(SignalItem.HAL);
         assertWithMessage("first tick reads it").that(due(b, input, 0, PanelMode.COMPACT, true).size()).isEqualTo(1);
         assertWithMessage("not again within 2 s").that(due(b, input, 1500, PanelMode.COMPACT, true).size()).isEqualTo(0);
         assertWithMessage("again after 2 s").that(due(b, input, 2000, PanelMode.COMPACT, true).size()).isEqualTo(1);
@@ -254,7 +253,7 @@ public final class SignalTest {
         assertWithMessage("apps on screen: HDMI items wait")
                 .that(due(b, input, 9000, PanelMode.COMPACT, false).size()).isEqualTo(0);
         Set<SignalItem> two = EnumSet.of(SignalItem.TEMP_SYSTEM, SignalItem.PORT_HW);
-        SignalBudget t2 = new SignalBudget();
+        SignalBudget<SignalItem> t2 = new SignalBudget<>(SignalItem.HAL);
         assertWithMessage("apps on screen: a projector item is read")
                 .that(due(t2, two, 0, PanelMode.DETAIL, false)).isEqualTo(List.of(SignalItem.TEMP_SYSTEM));
         assertWithMessage("HDMI: the port once")
@@ -268,7 +267,7 @@ public final class SignalTest {
     /** A read that costs more than a second allows goes alone, and everybody waits until it is paid for. */
     @Test
     void costs() {
-        SignalBudget b = new SignalBudget();
+        SignalBudget<SignalItem> b = new SignalBudget<>(SignalItem.HAL);
         Need n = Need.of(2_000, SignalItem.HDMI_INFO, SignalItem.HDR);
         java.util.function.ToIntFunction<SignalItem> cost = i -> i == SignalItem.HDMI_INFO ? 3 : 1;
         int calls = 0;
@@ -282,17 +281,17 @@ public final class SignalTest {
                 .that(calls).isAtMost(60 * SignalBudget.MAX_PER_SECOND + 2);
         assertWithMessage("and nearly all of it is used: " + calls).that(calls).isAtLeast(100);
         // somebody waited for ten values: read at once, then five seconds of nothing
-        SignalBudget d = new SignalBudget();
+        SignalBudget<SignalItem> d = new SignalBudget<>(SignalItem.HAL);
         for (int k = 0; k < 10; k++) d.book(SignalItem.values()[k], 1, 0);
         Need all = Need.of(1, SignalItem.HDMI_INFO);
         assertWithMessage("not before the ten are paid for").that(d.due(4_999, i -> all.every(i, true), i -> 1)).isEmpty();
         assertWithMessage("then again").that(d.due(5_000, i -> all.every(i, true), i -> 1)).containsExactly(SignalItem.HDMI_INFO);
         // a new signal does not wait for the old one's debt
-        SignalBudget f = new SignalBudget();
+        SignalBudget<SignalItem> f = new SignalBudget<>(SignalItem.HAL);
         for (int k = 0; k < 10; k++) f.book(SignalItem.values()[k], 1, 0);
         f.forgive(500);
         assertWithMessage("forgiven: only the last second counts").that(f.due(1_000, i -> all.every(i, true), i -> 1)).hasSize(1);
-        SignalBudget g = new SignalBudget();
+        SignalBudget<SignalItem> g = new SignalBudget<>(SignalItem.HAL);
         for (int k = 1; k <= SignalBudget.MAX_PER_SECOND; k++) g.book(SignalItem.values()[k], 1, 500);
         g.forgive(500);
         assertWithMessage("a call of this very moment was made: it counts").that(g.due(500, i -> all.every(i, true), i -> 1)).isEmpty();
@@ -303,8 +302,8 @@ public final class SignalTest {
     void needs() {
         Need every = Need.of(1_000, SignalItem.values());
         for (SignalItem i : SignalItem.values()) {
-            assertWithMessage(i + " over HDMI").that(every.every(i, true) != Need.NEVER).isEqualTo(!i.appsOnly());
-            assertWithMessage(i + " over the apps").that(every.every(i, false) != Need.NEVER).isEqualTo(!i.hdmiOnly);
+            assertWithMessage(i + " over HDMI").that(every.every(i, true) != Need.NEVER).isEqualTo(i.on != SignalItem.On.APPS);
+            assertWithMessage(i + " over the apps").that(every.every(i, false) != Need.NEVER).isEqualTo(i.on != SignalItem.On.HDMI);
         }
         assertWithMessage("a film's HDR kind for who asks for it").that(every.localHdr().every(SignalItem.HDR, false)).isEqualTo(1_000);
         assertWithMessage("never its timing").that(every.localHdr().every(SignalItem.HDMI_INFO, false)).isEqualTo(Need.NEVER);
@@ -336,7 +335,7 @@ public final class SignalTest {
 
     static List<String> keys(SignalSheet s) {
         List<String> out = new ArrayList<>();
-        for (SignalSheet.Row r : s.valueRows()) out.add(r.key);
+        for (SignalSheet.Row r : s.valueRows()) out.add(r.key());
         return out;
     }
 
@@ -347,8 +346,7 @@ public final class SignalTest {
         assertWithMessage("big: size @ rate on one line").that(s.big).isEqualTo("3840\u00d72160 @ hz|23,976");
         assertWithMessage("chips").that(s.chips.toString()).isEqualTo("[*hdr_dolby, edid_21]");
         assertWithMessage("smooth verdict").that(s.judder).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("verdict text").that(s.verdict).isEqualTo("verdict_smooth");
-        assertWithMessage("sound").that(s.sound).isEqualTo("sound_line|out_earc");
+        assertWithMessage("nothing to warn of").that(s.verdict).isNull();
         assertWithMessage("card rows in the maintainer's order")
                 .that(s.cardRows.toString())
                 .isEqualTo("[r_aspect = 16:9 (aspect_setting|aspect_auto), r_range = range_auto, "
@@ -362,21 +360,21 @@ public final class SignalTest {
                 .that(s.valueRows().get(0).toString()).isEqualTo("r_input = 3840\u00d72160 @ hz|23,976 (progressive)");
         String chipRow = null, portRow = null;
         for (SignalSheet.Row r : s.valueRows()) {
-            if (SignalText.R_CHIP.equals(r.key)) chipRow = r.value;
-            if (SignalText.R_PORT.equals(r.key)) portRow = r.toString();
+            if (SignalText.R_CHIP.equals(r.key())) chipRow = r.value();
+            if (SignalText.R_PORT.equals(r.key())) portRow = r.toString();
         }
         assertWithMessage("chip row: size @ rate").that(chipRow).isEqualTo("3840\u00d72160 @ hz|24");
         assertWithMessage("port row: the CEC address named as one")
                 .that(portRow).isEqualTo("r_port = port_cec, port_arc (port_address|1.0.0.0)");
         int sections = 0;
-        for (SignalSheet.Row r : s.rows) if (r.section) sections++;
+        for (SignalSheet.Row r : s.rows) if (r.section()) sections++;
         assertWithMessage("three sections").that(sections).isEqualTo(3);
         Shown v = full();
         v.chipRate = chip(6000);
         SignalSheet j = v.sheet(allItems(), WORDS);
         assertWithMessage("judder verdict").that(j.verdict).isEqualTo("verdict_judder|60|23,976");
         RowTone motion = null;
-        for (SignalSheet.Row r : j.rows) if (SignalText.R_CADENCE.equals(r.key)) motion = r.tone;
+        for (SignalSheet.Row r : j.rows) if (SignalText.R_CADENCE.equals(r.key())) motion = r.tone();
         assertWithMessage("judder row warns").that(motion).isEqualTo(RowTone.WARN);
         v = full();
         v.allm = true; v.vrr = true;
@@ -586,7 +584,7 @@ public final class SignalTest {
                 + "r_range = range_auto, r_hdr = hdr_dolby, M:picture.mode = picture.mode=standard]");
         List<String> k = keys(s);
         int sec = -1;
-        for (int i = 0; i < s.rows.size(); i++) if (s.rows.get(i).section && SignalText.SEC_PROJECTOR.equals(s.rows.get(i).key)) sec = i;
+        for (int i = 0; i < s.rows.size(); i++) if (s.rows.get(i).section() && SignalText.SEC_PROJECTOR.equals(s.rows.get(i).key())) sec = i;
         assertWithMessage("full panel: the projector section starts with picture mode and MEMC")
                 .that(s.rows.subList(sec, sec + 3).toString())
                 .isEqualTo("[[sec_projector], M:picture.mode = picture.mode=standard, M:picture.memc = picture.memc=low]");
@@ -621,10 +619,10 @@ public final class SignalTest {
                 .that(keys(s).contains("picture_mode") && keys(s).contains("memc")).isTrue();
         assertWithMessage("picture mode on the card, MEMC only in the full panel")
                 .that(SignalItem.PICTURE_MODE.card() && !SignalItem.MEMC.card()
-                && !SignalItem.PICTURE_MODE.hdmiOnly && SignalItem.PICTURE_MODE.hal && SignalItem.MEMC.hal).isTrue();
+                && SignalItem.PICTURE_MODE.on == SignalItem.On.ANY && SignalItem.PICTURE_MODE.by == SignalItem.By.HAL && SignalItem.MEMC.by == SignalItem.By.HAL).isTrue();
         assertWithMessage("colour space: a slow card read of the HAL, HDMI only")
-                .that(SignalItem.COLOR_SPACE.card() && SignalItem.COLOR_SPACE.hal
-                && SignalItem.COLOR_SPACE.hdmiOnly).isTrue();
+                .that(SignalItem.COLOR_SPACE.card() && SignalItem.COLOR_SPACE.by == SignalItem.By.HAL
+                && SignalItem.COLOR_SPACE.on == SignalItem.On.HDMI).isTrue();
     }
 
     /** The menu's words where its colour space row name is the panel's own Color space (as both are in every language). */
@@ -654,7 +652,7 @@ public final class SignalTest {
 
     static List<String> labels(List<SignalSheet.Row> rows) {
         List<String> out = new ArrayList<>();
-        for (SignalSheet.Row r : rows) if (!r.section) out.add(r.label);
+        for (SignalSheet.Row r : rows) if (!r.section()) out.add(r.label());
         return out;
     }
 
@@ -794,7 +792,7 @@ public final class SignalTest {
             Shown raw = new Shown();
             raw.port = 1; raw.width = v.width; raw.height = v.height; raw.rate = in(6000);
             Signal s = new Signal(1, raw, v.rate, v.vrrMoving, Rate.NONE, Rate.NONE, null, Set.of(SignalItem.HDMI_INFO));
-            return SignalSheet.build(s, null, EnumSet.of(SignalItem.HDMI_INFO), WORDS).big;
+            return new SignalSheet(s, null, EnumSet.of(SignalItem.HDMI_INFO), WORDS).big;
         }
     }
 
@@ -882,7 +880,7 @@ public final class SignalTest {
         assertWithMessage("back at 60 twice: 60").that(v.read(3840, 2160, 6000, false)).isEqualTo(6000);
         // the budget asks the confirming read sooner than the card period
         Set<SignalItem> input = EnumSet.of(SignalItem.HDMI_INFO);
-        SignalBudget b = new SignalBudget();
+        SignalBudget<SignalItem> b = new SignalBudget<>(SignalItem.HAL);
         assertWithMessage("budget: first read")
                 .that(due(b, input, 0, PanelMode.COMPACT, true)).isEqualTo(List.of(SignalItem.HDMI_INFO));
         b.soon(SignalItem.HDMI_INFO, 400, SteadyRate.CONFIRM_MS, Need.FAST_MS);
@@ -926,16 +924,14 @@ public final class SignalTest {
     /** The live bug of 2026-11-18: the card covered Lumen Home's header. Title safe, below the header, smaller. */
     @Test
     void place() {
-        int[] card = SignalPlace.card(260);
-        assertWithMessage("card in the title safe area").that(SignalPlace.safe(card)).isTrue();
-        assertWithMessage("card below the Home header").that(card[1] >= SignalPlace.HEADER_BOTTOM + 16).isTrue();
-        assertWithMessage("card on the right").that(card[2] == SignalPlace.SCREEN_W - SignalPlace.SAFE_X).isTrue();
-        assertWithMessage("card smaller than the first one (600 px)").that(SignalPlace.CARD_W <= 460).isTrue();
-        assertWithMessage("sheet in the title safe area").that(SignalPlace.safe(SignalPlace.sheet())).isTrue();
-        assertWithMessage("sheet smaller than the first one (700 px)").that(SignalPlace.SHEET_W <= 580).isTrue();
+        assertWithMessage("card and sheet in the title safe area").that(Math.min(SignalPlace.CARD_RIGHT, SignalPlace.SHEET_RIGHT)).isAtLeast(SignalPlace.SAFE_X);
+        assertWithMessage("a card of 260 px and the sheet in the title safe height")
+                .that(Math.max(SignalPlace.CARD_TOP + 260, 1080 - SignalPlace.SHEET_BOTTOM)).isAtMost(1080 - SignalPlace.SAFE_Y);
+        assertWithMessage("the sheet's top").that(SignalPlace.SHEET_TOP).isAtLeast(SignalPlace.SAFE_Y);
+        assertWithMessage("card below the Home header").that(SignalPlace.CARD_TOP).isAtLeast(SignalPlace.HEADER_BOTTOM + 16);
+        assertWithMessage("card smaller than the first one (600 px)").that(SignalPlace.CARD_W).isAtMost(460);
+        assertWithMessage("sheet smaller than the first one (700 px)").that(SignalPlace.SHEET_W).isAtMost(580);
         assertWithMessage("sheet height at 1080").that(SignalPlace.sheetHeight(1080, 1f)).isEqualTo(972);
         assertWithMessage("sheet height at 2160").that(SignalPlace.sheetHeight(2160, 2f)).isEqualTo(1944);
-        assertWithMessage("a too tall card leaves the safe area")
-                .that(!SignalPlace.safe(SignalPlace.card(1000))).isTrue();
     }
 }

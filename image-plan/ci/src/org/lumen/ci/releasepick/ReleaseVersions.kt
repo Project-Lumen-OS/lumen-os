@@ -10,7 +10,7 @@ data class ModelStock(val model: String, val stock: String)
  * The code of the release [name] of this model: the one that it went out with, or the one that its image gets now. An installed system compares
  * codes, betas and Stable versions on one scale. Null for what is no version or has no code.
  */
-internal fun Profile.codeOf(name: String): Int? = ReleaseVersion.read(name)?.let { parts.versionCode.before(it) ?: parts.versionCode.inside(it) }
+internal fun Profile.codeOf(name: String): Int? = ReleaseVersion.read(name)?.let { versionCode.before(it) ?: versionCode.inside(it) }
 
 /** A release version such as 1.0.10. Parts compare as numbers: 1.0.9 precedes 1.0.10. */
 data class StableVersion(val major: Int, val minor: Int, val patch: Int) : Comparable<StableVersion> {

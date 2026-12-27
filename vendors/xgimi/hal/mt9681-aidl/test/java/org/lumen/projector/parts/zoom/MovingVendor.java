@@ -28,7 +28,7 @@ public final class MovingVendor implements InvocationHandler {
     /** Reads of the dial that come back empty. */
     final Set<String> empty = new HashSet<>();
     final OwedCalls.Memory disk = new OwedCalls.Memory();
-    boolean diskFull;
+    public boolean diskFull;
     int put = Placement.FRONT_DESK;
     /** The answers of 98 and 97 per axis; null = the read fails. */
     String horizontal = "0,0", vertical = "0,0";
@@ -64,7 +64,7 @@ public final class MovingVendor implements InvocationHandler {
         GeometryOwed.install(new OwedCalls(new OwedCalls.Store() {
             @Override public boolean get(String key) { return disk.get(key); }
 
-            @Override public boolean put(String key, boolean on) { return !diskFull && disk.put(key, on); }
+            @Override public boolean put(String key, boolean on) { return !(on && diskFull) && disk.put(key, on); }
         }, (key, e) -> { }));
     }
 

@@ -2,10 +2,8 @@
 package org.lumen.core;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -44,15 +42,7 @@ public final class CoreSessions implements CoreCalls.Capability {
     static final long SILENT_MS = 60_000L;
 
     /** A client without a session and when it called last. */
-    private static final class Heard {
-        final Object client;
-        final long at;
-
-        Heard(Object client, long at) {
-            this.client = client;
-            this.at = at;
-        }
-    }
+    private record Heard(Object client, long at) { }
 
     private final Deaths deaths;
     private final Consumer<Object> gone;
@@ -95,13 +85,13 @@ public final class CoreSessions implements CoreCalls.Capability {
             long now = clock.getAsLong();
             for (Iterator<Map.Entry<Object, Heard>> i = heard.entrySet().iterator(); i.hasNext(); ) {
                 Map.Entry<Object, Heard> e = i.next();
-                long left = SILENT_MS - (now - e.getValue().at);
+                long left = SILENT_MS - (now - e.getValue().at());
                 if (left > 0 && !tokens.containsKey(e.getKey())) {
                     wait = Math.min(wait, left);
                     continue;
                 }
                 i.remove();
-                if (!tokens.containsKey(e.getKey())) silent.add(e.getValue().client);      // else it has a session now, which tells
+                if (!tokens.containsKey(e.getKey())) silent.add(e.getValue().client());      // else it has a session now, which tells
             }
         }
         for (Object client : silent) gone.accept(client);
@@ -111,47 +101,35 @@ public final class CoreSessions implements CoreCalls.Capability {
     @Override public String[] verbs() { return new String[] {"open", "close"}; }
 
     @Override public Map<String, String> limits() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("token", "binder");
-        m.put("per_module", "1");
-        return m;
+        return Map.of("token", "binder", "per_module", "1");
     }
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
-        Map<String, Object> r = new LinkedHashMap<>();
-        switch (verb) {
-            case "open": {
-                Object token = args == null ? null : args.get(CoreProtocol.KEY_TOKEN);
-                if (token == null) {
-                    r.put(CoreProtocol.KEY_OK, false);
-                    r.put(CoreProtocol.KEY_ERROR, CoreProtocol.ERR_LIMIT);
-                    return r;
-                }
-                Object old;
-                int id;
-                synchronized (this) {
-                    old = tokens.put(CoreCalls.app(client), token);
-                    id = ++next;
-                }
-                if (old != null && old != token) {
-                    deaths.unwatch(old);
-                    gone.accept(client);
-                }
-                if (!deaths.watch(token, () -> died(client, token))) {
-                    died(client, token);
-                    r.put(CoreProtocol.KEY_OK, false);
-                    r.put(CoreProtocol.KEY_ERROR, CoreProtocol.ERR_FAILED);
-                    return r;
-                }
-                r.put("session", id);
-                return r;
-            }
-            case "close":
+        return switch (verb) {
+            case "open" -> open(args == null ? null : args.get(CoreProtocol.KEY_TOKEN), client);
+            case "close" -> {
                 close(client);
-                return Collections.emptyMap();
-            default:
-                return null;
+                yield Map.of();
+            }
+            default -> null;
+        };
+    }
+
+    private Map<String, Object> open(Object token, Object client) {
+        if (token == null) return CoreCalls.error(CoreProtocol.ERR_LIMIT);
+        Object old;
+        int id;
+        synchronized (this) {
+            old = tokens.put(CoreCalls.app(client), token);
+            id = ++next;
         }
+        if (old != null && old != token) {
+            deaths.unwatch(old);
+            gone.accept(client);
+        }
+        if (deaths.watch(token, () -> died(client, token))) return Map.of("session", id);
+        died(client, token);
+        return CoreCalls.error(CoreProtocol.ERR_FAILED);
     }
 
     /** The token's process died: if it is still the client's session, everything the client held is undone. */

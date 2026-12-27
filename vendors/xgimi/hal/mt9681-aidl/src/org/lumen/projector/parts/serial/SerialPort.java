@@ -11,7 +11,6 @@ import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.ProjectorMenu;
-import org.lumen.projector.panel.QuickPanel;
 import org.lumen.xgimi.serial.SerialConsole;
 
 /**
@@ -32,8 +31,7 @@ final class SerialPort {
         ModelMenu model = ModelMenu.of(Unit.model());
         if (sConsole != null || !model.has(FeatureId.SERIAL_SWITCH)) return;
         Context app = ctx.getApplicationContext();
-        sConsole = new SerialConsole(app, SerialRows.names(model), () -> ProjectorMenu.store(app), () -> InputWindow.get().port() != InputWindow.NONE,
-                QuickPanel::refreshIfShowing);
+        sConsole = new SerialConsole(app, SerialRows.names(model), () -> ProjectorMenu.store(app), () -> InputWindow.get().port() != InputWindow.NONE);
         SerialRows.onEnabled = () -> HalThread.post("serial listen", g -> listen());
         VendorEvents.whenConnected(loaded -> HalThread.until("serial console events", START_MAX_MS, g -> { if (PORT.serialOn()) listen(); }));
     }

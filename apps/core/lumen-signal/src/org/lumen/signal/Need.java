@@ -13,7 +13,7 @@ import java.util.Set;
  */
 public final class Need {
     /** Not wanted. */
-    static final long NEVER = -1;
+    public static final long NEVER = -1;
     /** Once per signal: again only when the signal changed. */
     public static final long ONCE = Long.MAX_VALUE;
     /** The panel's periods: the card's moving values, the settings and the full panel's rows. */
@@ -67,7 +67,6 @@ public final class Need {
      */
     long every(SignalItem i, boolean hdmi) {
         Long ms = every.get(i);
-        if (ms == null || (hdmi ? i.appsOnly() : i.hdmiOnly && !(films && i == SignalItem.HDR))) return NEVER;
-        return ms;
+        return ms != null && (i.suits(hdmi) || (films && i == SignalItem.HDR)) ? ms : NEVER;
     }
 }

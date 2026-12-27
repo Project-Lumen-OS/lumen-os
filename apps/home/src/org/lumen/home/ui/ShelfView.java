@@ -335,12 +335,6 @@ public class ShelfView extends LinearLayout {
     private static final Interpolator TEXT_OUT = Curves.ACCEL;
     private boolean mSwapping;
 
-    /** Design height of the shelf with its buttons (for the Continue row variant without them, minus the buttons). */
-    public static int designHeight(boolean buttons) {
-        int h = EYEBROW_H + 16 + TITLE_LINE + 16 + META_LINE + 8 + LINE;
-        return buttons ? h + 28 + BUTTON_H : h;
-    }
-
     /** Width of the shelf: 9 columns. */
     public static int designWidth() {
         return Grid.span(Grid.SHELF_COLS);

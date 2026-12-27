@@ -30,7 +30,7 @@ public final class PictureChecks {
     }
 
     /** One check of that light level (PictureHold: WRITTEN, FAILED or nothing to do). HAL thread. */
-    public static int narrow(PicturePageHal h, boolean boost) throws Exception {
+    public static int narrow(PictureHal h, boolean boost) throws Exception {
         NarrowLight n = sNarrow;
         return n == null ? PictureHold.SKIPPED : n.check(h, boost);
     }

@@ -6,8 +6,8 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.attribute.PosixFilePermissions
-import java.util.HexFormat
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.FileCapability
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.baserecords.BaseIssue.*
 import org.lumen.imageplan.createPrivateFile
 import org.lumen.imageplan.digest
@@ -15,16 +15,14 @@ import org.lumen.imageplan.ext4reader.BaseTree
 import org.lumen.imageplan.ext4reader.Ext4Census
 import org.lumen.imageplan.ext4reader.Ext4Limits
 import org.lumen.imageplan.ext4reader.Ext4Reader
-import org.lumen.imageplan.inputreceipt.InventoryOrigin
+import org.lumen.imageplan.imageanswers.BaseOrigin
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.packinputs.PackBase
 import org.lumen.imageplan.packinputs.PackBuildList
-import org.lumen.imageplan.packread.PackReadCompare.Capability
 import org.lumen.imageplan.paxreader.PaxReaderFile
 import org.lumen.imageplan.selfbuild.SelfBase
 import org.lumen.imageplan.systemlayer.LayerGround
 import org.lumen.imageplan.systemlayer.LayerTables
-import paxstream.PaxStreamDocuments
 
 /**
  * The records of one Android base, made from the directory of its finished build. Every column of the inventory is compared with a
@@ -199,22 +197,14 @@ internal class BaseRecords(private val build: BaseBuild, recorded: LayerGround, 
         val payload = node.payload
         val a = node.attributes
         demand(path.isEmpty() || PackBase.path.matches(path) && PackBase.direct(path), FORM, "a path that the records cannot carry", path)
-        demand(payload !is Payload.Symlink || PaxStreamDocuments.target.matches(payload.target), FORM, "a target that the records cannot carry", path)
+        demand(payload !is Payload.Symlink || PackBase.target.matches(payload.target), FORM, "a target that the records cannot carry", path)
         demand(a.label != null, LABEL, "a node without a label", path)
         listOf(path.ifEmpty { "." }, type(payload), a.mode, a.uid, a.gid, a.label, mask(path, capability), (payload as? Payload.Regular)?.length ?: "-",
             (payload as? Payload.Regular)?.sha256 ?: "-", (payload as? Payload.Symlink)?.target ?: "-")
     })
 
     /** The permitted set, if revision 2 with the effective bit and without an inheritable set is all there is. */
-    private fun mask(path: String, capability: Capability): String = when (capability) {
-        Capability.Absent -> "0x0"
-        is Capability.Raw -> {
-            val bytes = HexFormat.of().parseHex(capability.hex)
-            fun word(at: Int) = (0..3).fold(0uL) { all, i -> all or ((bytes[at + i].toULong() and 0xffuL) shl (8 * i)) }
-            demand(bytes.size == 20 && word(0) == 0x02000001uL && word(8) == 0uL && word(16) == 0uL, CAPABILITY, "a capability that a mask alone cannot say", path)
-            "0x" + (word(4) or (word(12) shl 32)).toString(16)
-        }
-    }
+    private fun mask(path: String, capability: String?): String = "0x" + (FileCapability.mask(capability) ?: throw BaseRefused(CAPABILITY, "a capability that a mask alone cannot say", path)).toString(16)
 
     private fun origin(documents: Map<String, String>): String {
         fun of(record: String) = proofs.first { it.record == record }.sha256
@@ -228,10 +218,10 @@ internal class BaseRecords(private val build: BaseBuild, recorded: LayerGround, 
             listOf("build/system_image_info.txt", of("system_image_info.txt"), "what the packer was told"),
             listOf("derived/provenance.tsv", documents.getValue("provenance.tsv"), "which record stands behind which column")) +
             census.nodes.filter { !it.path.startsWith("system/") }.mapNotNull { (path, node) -> (node.payload as? Payload.Regular)?.let { listOf("file/$path", it.sha256, "a file beside the system directory, as installed-files-root.json has it") } }
-        return table(listOf("name", "sha256", "proves"), listOf(listOf((if (own == null) InventoryOrigin.BUILD_STAGE else InventoryOrigin.SELF_BUILD).name, "-", "-")) + rows.sortedBy { it.first() })
+        return table(listOf("name", "sha256", "proves"), listOf(listOf((if (own == null) BaseOrigin.BUILD_STAGE else BaseOrigin.SELF_BUILD).name, "-", "-")) + rows.sortedBy { it.first() })
     }
 
-    private fun capabilities() = table(listOf("path", "permitted", "source"), census.nodes.filter { it.capability != Capability.Absent }.map { listOf(it.path, mask(it.path, it.capability), "found in the image and in the second packing") })
+    private fun capabilities() = table(listOf("path", "permitted", "source"), census.nodes.filter { it.capability != null }.map { listOf(it.path, mask(it.path, it.capability), "found in the image and in the second packing") })
 
     /** The destination appears complete or not at all. */
     fun write() {

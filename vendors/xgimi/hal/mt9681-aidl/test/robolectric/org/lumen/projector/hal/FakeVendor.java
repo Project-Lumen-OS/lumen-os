@@ -8,10 +8,6 @@ import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.os.SystemClock;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -22,6 +18,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 import org.lumen.hal.AidlTransport;
+import org.lumen.projector.StockCalls;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.ShadowServiceManager;
@@ -29,67 +26,41 @@ import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
- * The vendor process of an MT9681 projector on one stock firmware. It understands a number as the code table of that firmware does and
+ * The vendor process of an MT9681 projector on one stock firmware. It understands a number as that firmware does and
  * writes down what it was asked: the stock name of the call, then its arguments as the 32-bit words of the parcel.
  */
 @Implements(value = ServiceManager.class, isInAndroidSdk = false)
 public final class FakeVendor extends ShadowServiceManager {
-    /** The stock firmwares whose code tables are known. */
+    /** The stock firmwares whose calls are known. */
     public enum Stock {
-        X50_V1254("devices/g0111/research/aidl_codes_v1254.tsv", "v1.2.54"),
-        X50_V1264("devices/g0111/research/aidl_codes.tsv", "v1.2.64"),
-        X50_V1338("devices/g0111/research/aidl_codes_v1338.tsv", "v1.3.38"),
-        TITAN_V1299("devices/h0062/research/aidl_codes_v1299.tsv", "v1.2.99"),
-        TITAN_V1344("vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv", "v1.3.44"),
-        RS30_FLAGSHIP("devices/g0155/research/aidl_codes.tsv", "v1.1.42"),
-        RS30_ULTRA("devices/g0170/research/aidl_codes_v125.tsv", "v1.2.5"),
-        RS30_OLD_V1147("vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1147.tsv", "v1.1.47"),
-        RS30_OLD_V1227("vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1227.tsv", "v1.2.27"),
-        MIRA("vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv", "v1.3.1");
+        X50_V1254("x50-v1.2.54"),
+        X50_V1264("x50-v1.2.64"),
+        X50_V1338("x50-v1.3.38"),
+        TITAN_V1299("titan-v1.2.99"),
+        TITAN_V1344("titan-v1.3.44"),
+        RS30_FLAGSHIP("rs30-flagship-v1.1.42"),
+        DANGBEI("dangbei-v6.9.26"),
+        RS30_ULTRA("rs30-highlight-v1.2.5"),
+        RS30_OLD_V1147("rs30-old-v1.1.47"),
+        RS30_OLD_V1227("rs30-old-v1.2.27"),
+        MIRA("mira-v1.3.1");
 
-        public final String table, version;
+        public final String version;
+        final StockCalls calls;
 
-        Stock(String table, String version) {
-            this.table = table;
-            this.version = version;
+        Stock(String firmware) {
+            version = firmware.substring(firmware.lastIndexOf("-v") + 1);
+            calls = StockCalls.of("gmpf-aidl", firmware);
         }
 
-        /** The hash that every gmpf interface of this firmware answers with, as the head of its table names it. */
-        public String hash() { return Table.of(table).hash; }
+        /** The hash that every gmpf interface of this firmware answers with. */
+        public String hash() { return calls.answer; }
 
         /** Whether an interface of this firmware has a call with this name. */
-        public boolean has(String method) { return Table.of(table).names.containsValue(method); }
+        public boolean has(String method) { return calls.names.containsValue(method); }
     }
 
-    private static final String CAPTURE = "vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv";
     private static final int GET_VERSION = 0x00FFFFFF, GET_HASH = 0x00FFFFFE;
-
-    /** One file aidl_codes*.tsv: "GmTvManager 33" to "setPictureMode". */
-    private static final class Table {
-        private static final Map<String, Table> READ = new HashMap<>();
-        public final Map<String, String> names = new HashMap<>();
-        public String hash;
-
-        public static Table of(String file) { return READ.computeIfAbsent(file, Table::new); }
-
-        private Table(String file) {
-            List<String> lines;
-            try {
-                lines = Files.readAllLines(Path.of(System.getProperty("lumen.root"), file));
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-            for (String line : lines) {
-                if (line.startsWith("#")) {
-                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\b[0-9a-f]{40}\\b").matcher(line);
-                    if (hash == null && m.find()) hash = m.group();
-                    continue;
-                }
-                String[] w = line.split("\t");
-                if (w.length > 5 && w[5].equals("method")) names.put(w[0] + " " + w[1], w[2]);
-            }
-        }
-    }
 
     /** The process that runs now, null while none does. */
     private static volatile Process sNow;
@@ -223,7 +194,7 @@ public final class FakeVendor extends ShadowServiceManager {
     }
 
     /** The getter of {@code setter} on this firmware, null for a call that nobody can read back. */
-    private static String getterOf(String setter, Table table) {
+    private static String getterOf(String setter, StockCalls table) {
         String get = GETTERS.getOrDefault(setter, setter.replaceFirst("^(set|switch|toggle|save)", "get").replaceFirst("^(Set|Switch|Toggle)", "Get"));
         return get.equals(setter) || !table.names.containsValue(get) ? null : get;
     }
@@ -248,13 +219,13 @@ public final class FakeVendor extends ShadowServiceManager {
     private static final class Service extends Binder {
         private final Process process;
         private final String descriptor, name;
-        private final Table table;
+        private final StockCalls table;
 
         Service(Process process, String descriptor) {
             this.process = process;
             this.descriptor = descriptor;
             this.name = descriptor.substring(descriptor.lastIndexOf('.') + 2);
-            this.table = Table.of(name.equals("MtkVssCapture") ? CAPTURE : process.stock.table);
+            this.table = name.equals("MtkVssCapture") ? StockCalls.of("mtk-vss-aidl", "mt9681") : process.stock.calls;
         }
 
         @Override public boolean isBinderAlive() { return process == sNow; }
@@ -267,7 +238,7 @@ public final class FakeVendor extends ShadowServiceManager {
             if (code == GET_VERSION || code == GET_HASH) {
                 sGuard++;
                 if (code == GET_VERSION) reply.writeInt(1);
-                else reply.writeString(table.hash);
+                else reply.writeString(table.answer);
                 return true;
             }
             String method = table.names.get(name + " " + code);

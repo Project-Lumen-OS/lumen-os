@@ -34,15 +34,13 @@ public final class SerialConsole {
     private final SerialNames names;
     private final Supplier<FeatureStore> store;
     private final BooleanSupplier onHdmi;
-    private final Runnable changed;
 
-    /** {@code onHdmi}: an HDMI input is on screen. {@code changed}: after a value of the menu, for a menu that is open. Both on the main thread. */
-    public SerialConsole(Context app, SerialNames names, Supplier<FeatureStore> store, BooleanSupplier onHdmi, Runnable changed) {
+    /** {@code onHdmi}: an HDMI input is on screen. Main thread. */
+    public SerialConsole(Context app, SerialNames names, Supplier<FeatureStore> store, BooleanSupplier onHdmi) {
         this.app = app;
         this.names = names;
         this.store = store;
         this.onHdmi = onHdmi;
-        this.changed = changed;
     }
 
     /** A system event of the vendor, any thread: it only posts. */
@@ -68,10 +66,7 @@ public final class SerialConsole {
                 return;
             default: {
                 FeatureStore s = store.get();
-                s.fresh(FRESH_MS, () -> write(s, c, names, onHdmi.getAsBoolean(), a -> {
-                    Log.i(TAG, String.valueOf(a));
-                    changed.run();
-                }));
+                s.fresh(FRESH_MS, () -> write(s, c, names, onHdmi.getAsBoolean(), a -> Log.i(TAG, String.valueOf(a))));
             }
         }
     }

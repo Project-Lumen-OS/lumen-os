@@ -42,8 +42,16 @@ import org.lumen.ui.theme.ThemeDimen;
 import org.lumen.ui.theme.Ui;
 
 public final class MirrorActivity extends Activity implements AirPlayService.Listener, SurfaceHolder.Callback {
-    private static final int MODE_IDLE = 0, MODE_PIN = 1, MODE_MIRROR = 2, MODE_VIDEO = 3, MODE_AUDIO = 4,
-            MODE_FAILED = 5, MODE_ENDED = 6, MODE_LOCKED = 7;
+    /** What is on the screen; {@code live}: a sender is there, and BACK sends it away. */
+    private enum Mode {
+        IDLE(false), PIN(true), LOCKED(false), MIRROR(true), VIDEO(true), AUDIO(true), FAILED(false), ENDED(false);
+
+        final boolean live;
+
+        Mode(boolean live) { this.live = live; }
+
+        boolean picture() { return this == MIRROR || this == VIDEO; }
+    }
     private static final long IDLE_FINISH_MS = 4000;
     private static final long ENDED_FINISH_MS = 1500;
     private static final long TICK_MS = 1000;
@@ -63,7 +71,8 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private AirPlayService svc;
-    private int mode = -1;
+    /** Null until the service has said it. */
+    private Mode mode;
     private int densityDpi;
     private boolean sawSession;   // a session state was shown: idle now means "ended"
 
@@ -118,14 +127,14 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
             AirPlayService.removeListener(this);
             // HOME, another app (e.g. a Google Cast receiver) or screen off: a hidden picture is
             // useless, so end mirroring / video. Music keeps playing in the background.
-            if (!isFinishing() && !isChangingConfigurations() && (mode == MODE_MIRROR || mode == MODE_VIDEO)) {
-                svc.userStop();
+            if (!isFinishing() && !isChangingConfigurations() && mode != null && mode.picture()) {
+                svc.session.userStop();
             }
             // a code screen that goes away unpaired is not popped up again for a while
-            if (!isChangingConfigurations() && mode == MODE_PIN) svc.pinScreenClosed();
+            if (!isChangingConfigurations() && mode == Mode.PIN) svc.session.pinScreenClosed();
         }
         if (!isChangingConfigurations()) {
-            if (svc != null) svc.videoFailed = false;   // the failure message was shown (or skipped)
+            if (svc != null) svc.session.videoFailed = false;   // the failure message was shown (or skipped)
             finish();
         }
     }
@@ -142,7 +151,7 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
         root.removeView(centerBox);
         root.removeView(audioBox);
         buildOverlays(root);
-        if (svc != null && mode >= 0) render(svc);
+        if (svc != null && mode != null) render(svc);
     }
 
     // ------------------------------------------------------------------ surface
@@ -152,14 +161,14 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
     @Override
     public void surfaceChanged(SurfaceHolder h, int format, int w, int hgt) {
         AirPlayService s = AirPlayService.instance();
-        if (s != null) s.setDisplaySurface(h.getSurface());
+        if (s != null) s.session.setDisplaySurface(h.getSurface());
     }
 
     @Override
     public void surfaceDestroyed(SurfaceHolder h) {
         AirPlayService s = AirPlayService.instance();
         // only our own Surface; blocks until no producer uses it
-        if (s != null) s.releaseDisplaySurface(h.getSurface());
+        if (s != null) s.session.releaseDisplaySurface(h.getSurface());
     }
 
     // ------------------------------------------------------------------ state
@@ -171,95 +180,81 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
             finish();
             return;
         }
-        int m;
-        if (s.videoActive) m = MODE_VIDEO;
-        else if (s.mirroring) m = MODE_MIRROR;
-        else if (s.pin != null) m = MODE_PIN;
-        else if (s.pinLocked()) m = MODE_LOCKED;
-        else if (s.audioOnly) m = MODE_AUDIO;
-        else if (s.videoFailed) m = MODE_FAILED;
-        else m = sawSession ? MODE_ENDED : MODE_IDLE;
-        if (m != MODE_IDLE && m != MODE_ENDED) sawSession = true;
+        Mode m = modeOf(s.session);
+        if (m != Mode.IDLE && m != Mode.ENDED) sawSession = true;
         if (m != mode) {
             mode = m;
-            if (m == MODE_AUDIO) main.post(tick);
+            if (m == Mode.AUDIO) main.post(tick);
             else main.removeCallbacks(tick);
         }
         render(s);
         main.removeCallbacks(idleFinish);
-        if (m == MODE_IDLE || m == MODE_FAILED) main.postDelayed(idleFinish, IDLE_FINISH_MS);
-        else if (m == MODE_ENDED) main.postDelayed(idleFinish, ENDED_FINISH_MS);
+        if (m == Mode.IDLE || m == Mode.FAILED) main.postDelayed(idleFinish, IDLE_FINISH_MS);
+        else if (m == Mode.ENDED) main.postDelayed(idleFinish, ENDED_FINISH_MS);
+    }
+
+    private Mode modeOf(ReceiverSession s) {
+        if (s.videoActive) return Mode.VIDEO;
+        if (s.mirroring) return Mode.MIRROR;
+        if (s.pin != null) return Mode.PIN;
+        if (s.pinLocked()) return Mode.LOCKED;
+        if (s.audioOnly) return Mode.AUDIO;
+        if (s.videoFailed) return Mode.FAILED;
+        return sawSession ? Mode.ENDED : Mode.IDLE;
     }
 
     private void render(AirPlayService s) {
-        boolean picture = mode == MODE_MIRROR || mode == MODE_VIDEO;
-        curtain.setVisibility(picture ? View.GONE : View.VISIBLE);
-        if (mode == MODE_VIDEO) video.setVideoSize(s.videoW, s.videoH);
-        else video.setVideoSize(s.mirrorW, s.mirrorH);
+        curtain.setVisibility(mode.picture() ? View.GONE : View.VISIBLE);
+        if (mode == Mode.VIDEO) video.setVideoSize(s.session.videoW, s.session.videoH);
+        else video.setVideoSize(s.session.mirrorW, s.session.mirrorH);
 
-        boolean showPin = mode == MODE_PIN;
-        pinCaption.setVisibility(showPin ? View.VISIBLE : View.GONE);
-        pinCode.setVisibility(showPin ? View.VISIBLE : View.GONE);
-        pinHint.setVisibility(showPin ? View.VISIBLE : View.GONE);
-        if (showPin) pinCode.setText(spaced(s.pin));
+        boolean showPin = mode == Mode.PIN;
+        for (View v : new View[] {pinCaption, pinCode, pinHint}) v.setVisibility(showPin ? View.VISIBLE : View.GONE);
+        if (showPin) pinCode.setText(spaced(s.session.pin));
 
-        boolean busy;
-        String msg;
-        switch (mode) {
-            case MODE_MIRROR:
-                busy = !s.firstFrame;
-                msg = busy ? getString(R.string.connecting) : null;
-                break;
-            case MODE_VIDEO: {
-                HlsPlayer p = s.player();
-                busy = !p.prepared() || p.buffering();
-                msg = busy ? getString(R.string.video_loading) : null;
-                break;
-            }
-            case MODE_FAILED:
-                busy = false;
-                msg = getString(R.string.video_failed);
-                break;
-            case MODE_IDLE:   // launched, nothing received yet
-                busy = true;
-                msg = getString(R.string.connecting);
-                break;
-            case MODE_LOCKED:
-                busy = false;
-                msg = getString(R.string.pin_locked);
-                break;
-            default:
-                busy = false;
-                msg = null;
-        }
+        HlsPlayer p = mode == Mode.VIDEO ? s.session.player() : null;
+        boolean busy = switch (mode) {
+            case IDLE -> true;                             // launched, nothing received yet
+            case MIRROR -> !s.session.firstFrame;
+            case VIDEO -> !p.prepared() || p.buffering();
+            default -> false;
+        };
+        String msg = switch (mode) {
+            case IDLE, MIRROR -> busy ? getString(R.string.connecting) : null;
+            case VIDEO -> busy ? getString(R.string.video_loading) : null;
+            case FAILED -> getString(R.string.video_failed);
+            case LOCKED -> getString(R.string.pin_locked);
+            default -> null;
+        };
         spinner.setVisibility(busy ? View.VISIBLE : View.GONE);
         status.setVisibility(msg != null ? View.VISIBLE : View.GONE);
         if (msg != null) status.setText(msg);
         centerBox.setVisibility(showPin || busy || msg != null ? View.VISIBLE : View.GONE);
 
-        boolean audio = mode == MODE_AUDIO;
-        audioBox.setVisibility(audio ? View.VISIBLE : View.GONE);
-        if (audio) {
-            Dmap.Track t = s.track;
-            String tt = t != null && !t.title.isEmpty() ? t.title : getString(R.string.audio_unknown);
-            title.setText(tt);
-            setOrHide(artist, t != null ? t.artist : null);
-            setOrHide(album, t != null ? t.album : null);
-            if (s.cover != null) {
-                cover.setImageBitmap(s.cover);
-                cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            } else {
-                cover.setImageResource(R.drawable.ic_airplay);
-                cover.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            }
-            updateAudioProgress();
+        audioBox.setVisibility(mode == Mode.AUDIO ? View.VISIBLE : View.GONE);
+        if (mode == Mode.AUDIO) renderTrack(s);
+    }
+
+    private void renderTrack(AirPlayService s) {
+        Dmap.Track t = s.session.track;
+        String tt = t != null && !t.title.isEmpty() ? t.title : getString(R.string.audio_unknown);
+        title.setText(tt);
+        setOrHide(artist, t != null ? t.artist : null);
+        setOrHide(album, t != null ? t.album : null);
+        if (s.session.cover != null) {
+            cover.setImageBitmap(s.session.cover);
+            cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        } else {
+            cover.setImageResource(R.drawable.ic_airplay);
+            cover.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         }
+        updateAudioProgress();
     }
 
     private void updateAudioProgress() {
         AirPlayService s = svc;
-        if (s == null || mode != MODE_AUDIO) return;
-        long dur = s.progress.durationMs(), pos = s.progress.positionMs(SystemClock.elapsedRealtime());
+        if (s == null || mode != Mode.AUDIO) return;
+        long dur = s.session.progress.durationMs(), pos = s.session.progress.positionMs(SystemClock.elapsedRealtime());
         if (dur <= 0) {
             audioProgress.setVisibility(View.INVISIBLE);
             time.setVisibility(View.INVISIBLE);
@@ -283,12 +278,7 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
 
     private static String spaced(String pin) {
         if (pin == null) return "";
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < pin.length(); i++) {
-            if (i > 0) sb.append(' ');
-            sb.append(pin.charAt(i));
-        }
-        return sb.toString();
+        return String.join(" ", pin.split(""));
     }
 
     // ------------------------------------------------------------------ keys
@@ -300,57 +290,40 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
             return true;
         }
         AirPlayService s = svc;
-        if (s == null) return super.onKeyDown(code, e);
-        if (mode == MODE_VIDEO) {
-            switch (code) {
-                case KeyEvent.KEYCODE_DPAD_CENTER:
-                case KeyEvent.KEYCODE_ENTER:
-                case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-                    if (e.getRepeatCount() == 0) s.togglePlay(null);
-                    return true;
-                case KeyEvent.KEYCODE_MEDIA_PLAY:
-                    s.togglePlay(Boolean.TRUE);
-                    return true;
-                case KeyEvent.KEYCODE_MEDIA_PAUSE:
-                    s.togglePlay(Boolean.FALSE);
-                    return true;
-                case KeyEvent.KEYCODE_DPAD_RIGHT:
-                case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
-                    s.player().seekBy(10_000);
-                    return true;
-                case KeyEvent.KEYCODE_DPAD_LEFT:
-                case KeyEvent.KEYCODE_MEDIA_REWIND:
-                    s.player().seekBy(-10_000);
-                    return true;
-                default:
-                    break;
+        boolean plays = s != null && (mode == Mode.VIDEO || mode == Mode.AUDIO);
+        return plays && (playKey(s.session, code, e) || (mode == Mode.VIDEO ? seekKey(s.session, code) : trackKey(s.session, code, e))) || super.onKeyDown(code, e);
+    }
+
+    private static boolean playKey(ReceiverSession s, int code, KeyEvent e) {
+        switch (code) {
+            case KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                if (e.getRepeatCount() == 0) s.togglePlay(null);
             }
-        } else if (mode == MODE_AUDIO) {
-            switch (code) {
-                case KeyEvent.KEYCODE_DPAD_CENTER:
-                case KeyEvent.KEYCODE_ENTER:
-                case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-                    if (e.getRepeatCount() == 0) s.togglePlay(null);
-                    return true;
-                case KeyEvent.KEYCODE_MEDIA_PLAY:
-                    s.togglePlay(Boolean.TRUE);
-                    return true;
-                case KeyEvent.KEYCODE_MEDIA_PAUSE:
-                    s.togglePlay(Boolean.FALSE);
-                    return true;
-                case KeyEvent.KEYCODE_DPAD_RIGHT:
-                case KeyEvent.KEYCODE_MEDIA_NEXT:
-                    if (e.getRepeatCount() == 0) s.dacp().next();
-                    return true;
-                case KeyEvent.KEYCODE_DPAD_LEFT:
-                case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
-                    if (e.getRepeatCount() == 0) s.dacp().previous();
-                    return true;
-                default:
-                    break;
+            case KeyEvent.KEYCODE_MEDIA_PLAY -> s.togglePlay(Boolean.TRUE);
+            case KeyEvent.KEYCODE_MEDIA_PAUSE -> s.togglePlay(Boolean.FALSE);
+            default -> {
+                return false;
             }
         }
-        return super.onKeyDown(code, e);
+        return true;
+    }
+
+    /** A film: 10 s on or back, also while the key is held. */
+    private static boolean seekKey(ReceiverSession s, int code) {
+        boolean on = code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD;
+        if (!on && code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_MEDIA_REWIND) return false;
+        s.player().seekBy(on ? 10_000 : -10_000);
+        return true;
+    }
+
+    /** Music: the next track or the one before, which the phone changes. */
+    private static boolean trackKey(ReceiverSession s, int code, KeyEvent e) {
+        boolean next = code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_MEDIA_NEXT;
+        if (!next && code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_MEDIA_PREVIOUS) return false;
+        if (e.getRepeatCount() > 0) return true;
+        if (next) s.dacp().next();
+        else s.dacp().previous();
+        return true;
     }
 
     @Override
@@ -358,10 +331,7 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
         if (code == KeyEvent.KEYCODE_BACK) {
             if (e.isTracking() && !e.isCanceled()) {
                 AirPlayService s = svc;
-                if (s != null && mode != MODE_FAILED && mode != MODE_IDLE && mode != MODE_ENDED
-                        && mode != MODE_LOCKED) {
-                    s.userStop();
-                }
+                if (s != null && (mode == null || mode.live)) s.session.userStop();
                 finish();
             }
             return true;

@@ -3,10 +3,9 @@ package org.lumen.moduleapi;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HexFormat;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -21,20 +20,10 @@ public final class Signers {
     /** SHA-256 of {@code b} as 64 lower case hex digits. */
     public static String sha256Hex(byte[] b) {
         try {
-            byte[] d = MessageDigest.getInstance("SHA-256").digest(b);
-            StringBuilder s = new StringBuilder(64);
-            for (byte x : d) s.append(Character.forDigit((x >> 4) & 0xf, 16)).append(Character.forDigit(x & 0xf, 16));
-            return s.toString();
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(b));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    /** The digests of every certificate, in order. */
-    public static List<String> digests(Collection<byte[]> certs) {
-        List<String> out = new ArrayList<>();
-        for (byte[] c : certs) out.add(sha256Hex(c));
-        return out;
     }
 
     /** {@code hex} in the compared form (colons, spaces and case dropped), or null when it is not 64 hex digits. */

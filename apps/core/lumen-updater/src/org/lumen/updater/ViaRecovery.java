@@ -6,6 +6,8 @@ import android.util.Log;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 
 /**
  * The recovery installs a whole package: no update_engine and no second slot. The package is a whole
@@ -48,25 +50,13 @@ final class ViaRecovery implements InstallWay {
     public void install(ServiceHost h, Store st, UpdateManifest m, UpdateManifest.Pkg p) {
         Context c = h.context();
         File src = Ota.payload(c, st, p);
-        if (!src.isFile()) {
-            st.setState(UpdateState.AVAILABLE);
-            return;
-        }
-        if (!st.firmwareConsent()) {          // the activity asks first; never install without it
-            st.setState(UpdateState.DOWNLOADED);
-            return;
-        }
-        Preflight.Block b = Preflight.install(c);
-        if (b != null) {
-            st.setError(b.res, b.arg);
-            return;
-        }
+        if (!InstallWay.mayInstall(c, st, src)) return;
         // a package on a USB stick is copied to /cache first: the recovery reads only /cache
         if (st.fromUsb()) {
             File dst = Ota.zip(c, p);
             try {
                 h.progress(c.getString(R.string.inst_title, h.version()), -1);
-                java.nio.file.Files.copy(src.toPath(), dst.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(src.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING);
                 if (!Trust.sha256(dst, -1, h::stopRequested).equals(p.sha256)) throw new IOException("copy sha256");
                 src = dst;
             } catch (IOException e) {
@@ -89,17 +79,7 @@ final class ViaRecovery implements InstallWay {
         }
         // READY only right before the BCB and the restart: after the boot, Outcome.afterBoot says "updated" when
         // the new build runs and "could not be installed, the previous version runs" when the recovery refused.
-        // Under the Checker lock (as with update_engine), so a background check cannot write CHECKING
-        // (and then the old state) between these lines; a stop asked meanwhile (Cancel) is honoured here
-        synchronized (Checker.class) {
-            if (h.stopRequested() || st.state() != UpdateState.DOWNLOADED) {
-                Log.i(Ota.TAG, "install not started: stop " + h.stopRequested() + ", state " + st.state());
-                return;
-            }
-            st.setPending(m.buildId, m.version, Ota.buildId(), Ota.currentVersion());
-            st.setProgress(1f);
-            st.setState(UpdateState.READY);
-        }
+        if (!InstallWay.begin(h, st, m, UpdateState.READY, 1f)) return;
         Ota.setBusy(c, true, "installing");
         h.acquireWake();
         try {

@@ -6,7 +6,9 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.Marks;
 import org.lumen.projector.SafeHandler;
+import org.lumen.projector.Ui;
 
 import java.util.function.Consumer;
 
@@ -14,6 +16,9 @@ import java.util.function.Consumer;
  * What the standby keeps for the next start of the app and for the next boot, in the preferences lumen_power: the power state
  * with its boot, and the marks of {@link QuietSession}, {@link MotionHold} and {@link BootDark}. Every mark is written with
  * commit() on the thread lumen-standby, in the order it was asked for: it must survive a sudden reset. Any thread.
+ *
+ * <p>Whoever takes something that has to come back asks for the result first ({@link #kept}, {@link #write(Consumer, Consumer)}). When it is
+ * false he takes nothing, and writes the mark back as it was with {@link #write(Consumer)}: that comes after one that is only late.
  */
 final class PowerMarks {
     private static final String TAG = "LumenStandby";
@@ -50,15 +55,32 @@ final class PowerMarks {
         if (sWorker != null) sWorker.post(() -> writeNow(marks));
     }
 
-    /** At once: the caller shuts down or restarts next. */
-    static void writeNow(Consumer<SharedPreferences.Editor> marks) {
+    /** The same, and {@code kept} hears on the main thread whether they are on the disk. A standby that goes on does not wait for it. */
+    static void write(Consumer<SharedPreferences.Editor> marks, Consumer<Boolean> kept) {
+        if (sWorker == null) return;
+        sWorker.post(() -> {
+            boolean on = writeNow(marks);
+            Ui.main().post(() -> kept.accept(on));
+        });
+    }
+
+    /** They are on the disk, behind every mark before them. False: refused, or not there within {@link Marks#WAIT_MS}. Not on the main thread. */
+    static boolean kept(Consumer<SharedPreferences.Editor> marks) {
+        return sWorker != null && Marks.within(sWorker::post, () -> writeNow(marks), () -> { });
+    }
+
+    /** At once: the caller shuts down or restarts next. True when they are on the disk. */
+    static boolean writeNow(Consumer<SharedPreferences.Editor> marks) {
         try {
             SharedPreferences.Editor e = read().edit();
             marks.accept(e);
-            e.commit();
+            if (e.commit()) return true;
+            Log.w(TAG, "marks: not on the disk");
+            Marks.refused(read());
         } catch (Throwable t) {
             Log.w(TAG, "marks: " + t);
         }
+        return false;
     }
 
     /** The power state of this boot, with its deadline (elapsedRealtime, -1 = none). */

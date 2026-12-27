@@ -15,7 +15,6 @@ import android.util.Log;
 
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.projector.Hal;
-import org.lumen.projector.Ui;
 import org.lumen.projector.hal.AudioPath;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
@@ -456,7 +455,7 @@ public final class AiSoundEngine {
             g.setAutoSoundEffect(cat);                                        // 63
             Log.i(TAG, why + ": 63(" + cat.wire + " " + cat + "), property " + (propOk ? "set" : "not written"));
             remember(cat);
-            Ui.main().post(org.lumen.projector.panel.QuickPanel::refreshIfShowing);
+            org.lumen.projector.panel.ProjectorMenu.moved();
             return true;
         } catch (Throwable t) {
             Log.w(TAG, why + ": 63(" + cat.wire + "): " + t);
@@ -505,11 +504,5 @@ public final class AiSoundEngine {
         return s == SoundEffect.MOVIE || s == SoundEffect.MUSIC || s == SoundEffect.SPORTS || s == SoundEffect.KARAOKE ? s : null;
     }
 
-    private static SharedPreferences prefs(Context app) {
-        try {
-            return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        } catch (Throwable t) {
-            return app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        }
-    }
+    private static SharedPreferences prefs(Context app) { return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 }

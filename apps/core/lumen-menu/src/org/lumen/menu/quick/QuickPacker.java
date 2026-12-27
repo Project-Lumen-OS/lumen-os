@@ -147,52 +147,52 @@ public final class QuickPacker {
     }
 
     public static Card pack(QuickLayout l) {
+        boolean list = l.density == Density.LIST;
         List<Placement> round = new ArrayList<>(), footer = new ArrayList<>();
         List<Line> lines = new ArrayList<>();
-        Line cur = null;
         for (Placement p : l.items) {
-            if (p.as == Presentation.ROUND) { round.add(p); continue; }
-            if (p.as == Presentation.FOOTER) { footer.add(p); continue; }
-            if (l.density == Density.LIST) {
-                Line one = new Line(p.as == Presentation.SLIDER ? LineKind.LIST_SLIDER : LineKind.LIST);
-                one.cells.add(p);
-                lines.add(one);
-                continue;
+            switch (p.as) {
+                case ROUND -> round.add(p);
+                case FOOTER -> footer.add(p);
+                default -> {
+                    LineKind kind = kind(p.as, list);
+                    Line last = lines.isEmpty() ? null : lines.get(lines.size() - 1);
+                    if (last == null || kind != LineKind.TILES || !last.takes(p.as)) lines.add(last = new Line(kind));
+                    last.cells.add(p);
+                }
             }
-            if (p.as == Presentation.SLIDER) {
-                Line one = new Line(LineKind.SLIDER);
-                one.cells.add(p);
-                lines.add(one);
-                cur = null;
-                continue;
-            }
-            if (cur == null || !cur.takes(p.as)) {
-                cur = new Line(LineKind.TILES);
-                lines.add(cur);
-            }
-            cur.cells.add(p);
         }
-        boolean list = l.density == Density.LIST;
-        int y = PAD + HEADER;
-        for (int i = 0; i < lines.size(); i++) {
-            Line ln = lines.get(i);
-            boolean slider = ln.kind == LineKind.SLIDER;
-            boolean runStart = slider && (i == 0 || lines.get(i - 1).kind != LineKind.SLIDER);
-            boolean runEnd = slider && (i == lines.size() - 1 || lines.get(i + 1).kind != LineKind.SLIDER);
-            if (i > 0) y += list ? LIST_GAP : GAP;
-            if (runStart) y += SLIDER_TOP;
-            ln.top = y;
-            ln.height = ln.kind == LineKind.LIST ? LIST_ROW : ln.kind == LineKind.LIST_SLIDER ? LIST_SLIDER
-                    : slider ? SLIDER : ln.four() ? TILE4 : TILE;
-            y += ln.height;
-            if (runEnd) y += SLIDER_BOTTOM;
+        int gap = list ? LIST_GAP : GAP, y = PAD + HEADER;
+        LineKind above = null;                                  // sliders have some room over the first and under the last of them
+        for (Line line : lines) {
+            if (above != null) y += gap;
+            if (above == LineKind.SLIDER && line.kind != above) y += SLIDER_BOTTOM;
+            if (line.kind == LineKind.SLIDER && line.kind != above) y += SLIDER_TOP;
+            line.top = y;
+            line.height = height(line);
+            y += line.height;
+            above = line.kind;
         }
+        if (above == LineKind.SLIDER) y += SLIDER_BOTTOM;
         int footerTop = 0;
         if (!footer.isEmpty()) {
-            if (!lines.isEmpty()) y += list ? LIST_GAP : GAP;
-            footerTop = y;
-            y += FOOT;
+            footerTop = lines.isEmpty() ? y : y + gap;
+            y = footerTop + FOOT;
         }
         return new Card(l.density, round, lines, footer, footerTop, y + PAD);
+    }
+
+    private static LineKind kind(Presentation as, boolean list) {
+        if (as == Presentation.SLIDER) return list ? LineKind.LIST_SLIDER : LineKind.SLIDER;
+        return list ? LineKind.LIST : LineKind.TILES;
+    }
+
+    private static int height(Line line) {
+        return switch (line.kind) {
+            case TILES -> line.four() ? TILE4 : TILE;
+            case SLIDER -> SLIDER;
+            case LIST -> LIST_ROW;
+            case LIST_SLIDER -> LIST_SLIDER;
+        };
     }
 }

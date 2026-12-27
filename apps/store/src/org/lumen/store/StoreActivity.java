@@ -22,6 +22,8 @@ public final class StoreActivity extends Activity implements Engine.Listener {
     private Palette pal;
     private ThemeFade theme;
     private ShowcaseView showcase;
+    /** The page that is open, null while the showcase is. */
+    private DetailView detail;
     /** The package whose page is open, or null for the showcase. */
     private String open;
     /** How long the button for the restart is there before it works: it comes by itself in the place of Update, under a thumb that may still press. */
@@ -38,6 +40,7 @@ public final class StoreActivity extends Activity implements Engine.Listener {
         theme = ThemeFade.activity(this, p -> {
             pal = p;
             showcase = null;
+            detail = null;
             render();
         });
         UpdateJob.schedule(this);
@@ -78,15 +81,16 @@ public final class StoreActivity extends Activity implements Engine.Listener {
 
     private void render() {
         Shelf s = engine.shelf();
-        Shelf.Card card = open == null ? null : s.card(open);
+        Card card = open == null ? null : s.card(open);
         if (card == null) open = null;
-        if (card == null || card.state != Shelf.State.RESTART) restartSince = 0;
+        if (card == null || card.state != Card.State.RESTART) restartSince = 0;
         else if (restartSince == 0) restartSince = SystemClock.elapsedRealtime();
         if (card != null) {
-            ModulePackage mp = ModulePackage.of(this, card);
-            page(new DetailView(this, pal, lang(), card, mp, engine, this::act));
+            if (detail != null && detail.goesOn(card)) return;
+            page(detail = new DetailView(this, pal, lang(), card, ModulePackage.of(this, card), engine, this::act));
             return;
         }
+        detail = null;
         if (showcase == null) showcase = new ShowcaseView(this, pal, lang(), engine, c -> {
             open = c.pkg();
             render();
@@ -114,8 +118,8 @@ public final class StoreActivity extends Activity implements Engine.Listener {
     private void say(int text) { TvFocus.toast(this, text, true); }
 
     /** A button of a page (DetailView): INSTALL and UPDATE install the build that page shows, nothing else installs. */
-    private void act(Actions.Action a, Shelf.Card card) {
-        Access.Offer o = card.item.offer;
+    private void act(Actions.Action a, Card card) {
+        Access.Offer o = card.offer;
         switch (a) {
             case INSTALL: case UPDATE:
                 engine.install(o);
@@ -141,6 +145,9 @@ public final class StoreActivity extends Activity implements Engine.Listener {
                 return;
             case REMOVE:
                 engine.remove(o);
+                return;
+            case CANCEL:
+                engine.cancel(o);
                 return;
             case BACK:
                 open = null;

@@ -83,7 +83,7 @@ public final class AidlStockTest {
 
     @Test
     void theGameMenuHasTheItemsOfTheUnit() {
-        assertThat(without().gameItems()).containsExactlyElementsIn(g0130.gameItems()).inOrder();
+        assertThat(without().gameItems()).containsExactlyElementsIn(g0130.game().items).inOrder();
         assertThat(without("GAME_MODE").gameItems()).isEmpty();
         assertThat(without("GAME_BAR").gameItems()).isEmpty();
         assertThat(without("GAME_VRR").gameItems()).doesNotContain("vrr");
@@ -94,7 +94,7 @@ public final class AidlStockTest {
 
     private static MenuState state(AidlStock unit, Snapshot in) {
         in.picture = GmpfRules.pictureNow(in.pictureMode, Set.of(51), null);
-        return GmpfRules.state(unit, in, (name, args) -> name);
+        return GmpfRules.state(unit, in, (name, args) -> name, Set.of());
     }
 
     /** Everything answers; {@code source} is on the window. */
@@ -105,19 +105,19 @@ public final class AidlStockTest {
         in.hdr = 1;
         in.pictureMode = 1;
         in.lumensMode = 16;
-        in.memc = 0;
-        in.boost = false;
-        in.hdmiRange = 0;
-        in.edid = 1;
-        in.aspect = 2;
+        in.put(FeatureId.PICTURE_MEMC, 0);
+        in.put(FeatureId.BOOST, false);
+        in.put(FeatureId.HDMI_RANGE, 0);
+        in.put(FeatureId.HDMI_EDID, 1);
+        in.put(FeatureId.PICTURE_ASPECT, 2);
         in.gameOption = 1;
         in.gameMode = 2;
         in.gameRuns = false;
-        in.allm = true;
-        in.earc = true;
-        for (int i = 0; i < in.pq.length; i++) in.pq[i] = 50;
-        in.elderColor = "off";
-        in.antiRbe = false;
+        in.put(FeatureId.GAME_ALLM, 1);
+        in.put(FeatureId.SOUND_EARC, true);
+        for (String item : List.of("brightness", "contrast", "saturation", "sharpness")) in.put(FeatureId.pq(item), 50);
+        in.put(FeatureId.EYE_ELDER_COLOR, "off");
+        in.put(FeatureId.PICTURE_ANTI_RBE, false);
         return in;
     }
 
@@ -142,11 +142,11 @@ public final class AidlStockTest {
     @Test
     void aRowWhoseGetterFailsIsHidden() {
         Snapshot in = in(Snapshot.HDMI1);
-        in.memc = null;
+        in.put(FeatureId.PICTURE_MEMC, null);
         in.lumensMode = null;
-        in.pq[1] = null;
-        in.earc = null;
-        in.antiRbe = null;
+        in.put(FeatureId.PQ_CONTRAST, null);
+        in.put(FeatureId.SOUND_EARC, null);
+        in.put(FeatureId.PICTURE_ANTI_RBE, null);
         MenuState st = state(without(), in);
         for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PQ_CONTRAST, FeatureId.SOUND_EARC,
                 FeatureId.PICTURE_ANTI_RBE}) {

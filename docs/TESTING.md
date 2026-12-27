@@ -5,7 +5,7 @@ Everything here runs on a computer, without a projector and without an emulator.
 | command | what it runs |
 |---|---|
 | `./gradlew check` | the guards of the tree, the JUnit and Robolectric tests of the modules, and the fast checks of [image-plan](../image-plan/README.md). It needs JDK 21, Git and, for the first run, the network. The tests of the scripts and of our C programs take a C compiler, bison and erofs-utils too, where they are there |
-| `./gradlew checkAll` | all of it, with the mutation tests, the planted faults of the scripts and the checks of image-plan that need inputs |
+| `./gradlew checkAll` | all of it, with the mutation tests and the planted faults of the scripts |
 
 The modules of Lumen Store have their tests in lumen-modules. `./gradlew storeModules` builds and tests the modules with this tree, and asks the menus and the Store rules, when something that they read has changed. It is no part of `check` and needs an Android SDK. It takes `main` of lumen-modules from GitHub, `-PmodulesBranch=<branch>` a branch if there is one, and `-PlumenModules=<checkout>` the last commit of your own checkout.
 
@@ -19,7 +19,7 @@ How fast a projector starts, what it needs at rest and how smooth it is cannot b
 
 ## What the tests are for
 
-A test is there for a fault that somebody would meet. These eight are asked on every interface to the hardware, over a vendor that the test plays and by the calls that the stock sends. `LiveMenu` is one set
+A test is there for a fault that somebody would meet. These nine are asked on every interface to the hardware, over a vendor that the test plays and by the calls that the stock sends. `LiveMenu` is one set
 of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20, T10), `AidlLiveMenusTest` (Z9X HB), `Play6LiveMenuTest` and `Mt9681LiveMenusTest` put them.
 
 | fault | on every adapter | beside it |
@@ -28,6 +28,7 @@ of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20, T
 | the vendor refuses a call, loses it or does half of it | `LiveMenu.aWriteThatTheVendorDoesNotTakeIsNotDone` | `HidlCornersTest`, `AidlZoomTest`, `Play6CornersTest`, `GeometryOwedTest`: what was opened is closed, later if not now |
 | card, menu and hardware say different things | `LiveMenu.thePictureModeHasOneName`, `LiveMenu.anOpenMenuFollowsTheVendor` | `EyeRowTest`, `PictureTrace` |
 | the source changes while something is open | `LiveMenu.anOpenMenuFollowsTheVendor`, `LiveMenu.aChoiceForAnotherInputIsNotDoneOnThisOne`, `GameSessionTest` | `RelinkSession` (gmpf and MT9681; the Play 6 has no relink) |
+| the disk refuses or is late, or the power goes in between | `MarksTest`, over `Disk` of lumen-testkit | `StandbyTraceTest`, `LampStandbyTest`, `VendorSleepTest`, `LentLightTest`, `LevelLoanTest`, `TimerFadeTest`, `BootMarkTest`: what cannot be written down is not taken |
 | a service or the app starts again | `LiveMenu.afterARestartOfTheVendorTheNewValueStandsEverywhere` | `HidlSessionTest`, `AidlSessionTest`, `Play6HandshakeTest`, `VendorEventsTest`, `OwedStoreTest`; `ModuleRestartTest` for a module of the Store |
 | an update does not fit what is installed | `ManifestTest` for the names that older images and other apps use, `matrixCheck` for the version codes, `CoreUpdateTest`, `UpdaterTargetsTest` | `:ota-image`, the start of an update and the way back, `:live-installer`, whole installations |
 | an image has the wrong contents | `modelRules`, `matrixCheck` and the other checks of image-plan, for every model | `PartsTest`, `StockTablesTest`, `ChipTableTest` |
@@ -54,7 +55,7 @@ class, repeats a table, or holds a number that goes up with every model or app.
 ./gradlew :hidl-gmpf:robolectricTest --tests '*LentLightTest'     # one class from test/robolectric
 ./gradlew :lumen-signal:pitest         # its mutation test, the report is in build/gradle/lumen-signal/reports/pitest
 ./gradlew :lumen-signal:pitCheck       # every survivor is killed or has its proof
-./gradlew moduleTests                  # the tests of every module
+./gradlew moduleTests                  # the tests of every module. Those of the images are :image-plan-test:check
 ./gradlew mutants                      # the mutation tests of every module. -Pshard=1/3 is a third of the modules, here and for moduleTests
 ./gradlew hostTests                    # both
 ./gradlew affected -Psince=origin/main # which modules a change touches. With the same word moduleTests asks only those
@@ -94,6 +95,8 @@ A test must give the same answer on a computer that is slow or busy.
   due now, `AppProcess.run(ms, step)` lets time go by, and while the main thread waits for one of them they work too. So after
   `post` nothing has happened yet, and after `settle` everything has. Nothing is needed for that: `HeldThreads` of the testkit
   is in every Robolectric test. `shadowOf(looper).idle()` lets one of them work alone. Do not call Robolectric's `pause()` for them.
+- What an app has stored is asked for after `PrefsDisk.powerCut()`: then only what lies on the disk is left, and an `apply()` is not there yet. `new PrefsDisk(context).refuses()` is a disk
+  that takes nothing, `FakeKeystore` a key service that can refuse.
 - A test over real downloads or sockets calls `AppProcess.threadsRun()` first, and its threads run by themselves.
 - A thread without a looper (`new Thread`, an executor) always runs by itself. Wait for its end, or for a task of your own
   behind its last one, never for some milliseconds.
@@ -151,40 +154,39 @@ task that a document or a comment of the tree names is there (`Documents.kt` in 
 
 ## The checks of image-plan
 
-They ask the tables of all models, the rules of an image and the programs that build it, with small neutral files. `check`
-has all of them that need nothing from outside. Lines that begin with `FAILED`, `REFUSED` or `BLOCKED` in a green build are planted
-faults: the suite asks whether each of them is found.
+`:image-plan:check` asks the real tables of all models and the sources of the apps: what a model lacks, what two models have by mistake, whether every stock has its plan. It takes some seconds, and it is what turns red while a new model
+is not finished.
+
+The programs that plan, pack and check an image, and those behind the workflows, have JUnit tests in the project `:image-plan-test` (`image-plan/test`), over small neutral files. A `FAILED`, `REFUSED` or `BLOCKED` in the output of a green
+test is a planted fault that was found.
 
 ```sh
-./gradlew :image-plan:check                            # all of these
-./gradlew :image-plan:matrixCheck                      # the tables of every model and stock, some seconds
-./gradlew :image-plan:layerPlanTest                    # one suite
-./gradlew :image-plan:matrixTest -PmatrixCase=<case>   # one case of a suite
+./gradlew :image-plan:check                                        # the tables of every model and stock
+./gradlew :image-plan-test:test --tests '*LayerPlanTest'           # one class
+./gradlew :image-plan-test:test --tests '*RegistryTest.candidates' # one case of it
 ```
 
-`:image-plan:checkAll` runs the ones that need an input too, and ends with a line for each that it could not run, with
-the property that would give it the input. One of them is `-PtestLibraries=<directory>` with `junit-4.13.2.jar` and
-`hamcrest-core-1.3.jar` from Maven Central.
+`Here.kt` has the places that a test may read. A test about packaging takes [the teaching models](../image-plan/test/fixtures/teaching/README.md), a test about the models `Here.module`. What a class reads outside of its own folder is an input in
+`image-plan/test/build.gradle.kts`, by which Gradle decides whether to ask again. A test that starts the pinned packers says so with `requirePrograms` and is left out where they are missing. On GitHub that is an error. Each class has a JVM of its own,
+because some of them set what a whole JVM has, and as many run at once as half of the workers of the build.
 
-### Adding a suite of image-plan
+## Which part may know which
 
-A suite says once, where it is registered, what it is: `packagingCheck` and `adapterCheck` do it by themselves, any other script with
-`suites.add(name, KIND, start classes)` before `image-plan/gradle/source-checks.gradle.kts` is applied. What `checkAll` asks follows from that, and `suiteBook`, a part of `check`,
-holds the book to the tasks. What a suite reads is declared as inputs of its task and nowhere else: Gradle decides by them when it runs again, and a `SuiteRun` does not even
-see any other file of the module. A suite about packaging is given `teachingRegistry`, or `teachingDirectory` if it goes through the packages of the apps, and reads [the teaching tables](../image-plan/src/test/fixtures/registry/README.md).
-`projectDir` stands for the real tables and belongs to a suite about the models alone. A check that is no suite says why with `suites.apart`. A task counts as a check by its type, by its name or by its main class, if that lies
-among the test sources.
-
-An input from outside gets its line in `IsolatedInputs.kt`, with the form of its value, and is read with `isolated("name")` while the task
-is configured. A task that goes on without it says there what it leaves out then, `isolated("name", without = "...")`, and `checkAll` repeats it. `isolatedReaders` prints who reads which one, and refuses an input that no task of a complete run asks for.
+Shared code knows no app and no maker, an adapter knows no other adapter, and a call to the hardware goes through an adapter. The compiler does not see that, because the sources of an app come out of many folders and are compiled together.
+`./gradlew :kt:guardArchitecture`, a part of `guards`, reads what every class names and holds it to [tools/kt/architecture.toml](../tools/kt/architecture.toml), the one place for these rules. Its message says which class names what, and why it may not.
+`tools/kt/kt architecture list` shows every part with the parts that it knows.
 
 ## Libraries
 
 They come from Maven Central, androidx.test from the Maven repository of Google, and one plugin from the plugin portal of
 Gradle. Every file is checked against `gradle/verification-metadata.xml`, and the Gradle distribution against
 `gradle/wrapper/gradle-wrapper.properties`. Versions are in `gradle/libs.versions.toml`. After a change renew the digests with
-`./gradlew --write-verification-metadata sha256 check pitest` and look at the difference. Without network see
+`./gradlew --write-verification-metadata sha256 check pitest` and look at the difference. What an app may take stands in the bundle
+`apps` there, see [README-apps.md](../image-plan/README-apps.md#the-words-of-a-recipe). Without network see
 [ENVIRONMENT.md](ENVIRONMENT.md#without-network).
+
+The programs of the build read JSON with Gson and TOML with tomlj, also those that make an image. `readJson` in [JsonText.kt](../image-plan/src/main/kotlin/org/lumen/imageplan/JsonText.kt) and `readToml` in
+[ReadToml.kt](../tools/models/src/main/kotlin/org/lumen/models/ReadToml.kt) are the way in: by themselves Gson takes the last one of two same keys, and tomlj reads on behind a fault.
 
 ## On GitHub
 

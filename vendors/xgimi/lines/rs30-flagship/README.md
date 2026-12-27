@@ -7,8 +7,9 @@ boot). Lumen models here: the RS30 Ultra Max Flagship G0155 (`devices/g0155`), t
 xgimipq.db are links to the G0155 files).
 
 What the line file holds, once for its models (on the RS30 family `vendors/xgimi/lines/rs30`):
-- `rs30-flagship.toml`: the gmpf code table of the build (`devices/g0155/research/aidl_codes.tsv`, interface hash
-  3a8aa5e6: the v1.1.42, v1.1.66, v1.2.11 and v1.2.28 tables are row for row the same);
+- `rs30-flagship.toml`: the gmpf interface of the build (`hal_firmwares`, hash 3a8aa5e6, one for v1.1.42, v1.1.66, v1.1.78,
+  v1.2.11 and v1.2.28);
+- `rs30-flagship-vrr.menu.json`: the same with VRR at any game speed, for the G0171 and the Dangbei S9 Ultra Max;
 - `rs30-flagship.menu.json`: the rows of the athena35ultramax settings tree that differ from the RS30 family menu (iris
   f/2.0 .. f/7.0 and dynamic, colour temperature with balanced, motion compensation with the original frame and its two
   Lumen options). The trees `athena35ultramax`, `athena35profs` and

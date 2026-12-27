@@ -70,17 +70,9 @@ public final class EdidDolby {
 
     /**
      * The copy of the stock file {@code stock} that the layers ask for: {@code channels} 6 or 8 = hdmi_audio's PCM (0 =
-     * the stock audio), {@code dvOff} = without Dolby Vision (a file with no Dolby block stays as it is). Returns
-     * {@code stock} itself when nothing changes. IllegalArgumentException as EdidAudio.withPcm.
-     */
-    public static byte[] compose(byte[] stock, int channels, boolean dvOff) {
-        return compose(stock, channels, dvOff, -1);
-    }
-
-    /**
-     * {@link #compose(byte[], int, boolean)} with dv_black's floor (Core API 11): {@code floor} >= 0 = the Target Min PQ
-     * code of a version 2 Dolby block where it is lower than the stock one (-1, or a file without such a block or with
-     * Dolby Vision off: as it is).
+     * the stock audio), {@code dvOff} = without Dolby Vision (a file with no Dolby block stays as it is), {@code floor} >= 0 = dv_black's
+     * Target Min PQ code of a version 2 Dolby block where it is lower than the stock one (-1, or a file without such a block or with
+     * Dolby Vision off: as it is). Returns {@code stock} itself when nothing changes. IllegalArgumentException as EdidAudio.withPcm.
      */
     public static byte[] compose(byte[] stock, int channels, boolean dvOff, int floor) {
         byte[] e = channels > 0 ? EdidAudio.withPcm(stock, channels, 0) : stock;

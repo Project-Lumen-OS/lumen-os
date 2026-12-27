@@ -4,7 +4,7 @@ package org.lumen.projector.power;
 import android.content.Context;
 
 import org.lumen.menu.LampOff;
-import org.lumen.projector.ui.LampOffHost;
+import org.lumen.projector.panel.LampOffHost;
 
 import java.util.function.Consumer;
 
@@ -25,7 +25,7 @@ public final class LampOffHal implements LampOff.Light {
         Lamp.off("screen off", on -> done.accept(Boolean.FALSE.equals(on)));
     }
 
-    @Override public void on() {
-        Lamp.on("screen off ends", on -> { });
+    @Override public void on(Runnable lit) {
+        Lamp.on("screen off ends", on -> { if (Boolean.TRUE.equals(on)) lit.run(); });
     }
 }

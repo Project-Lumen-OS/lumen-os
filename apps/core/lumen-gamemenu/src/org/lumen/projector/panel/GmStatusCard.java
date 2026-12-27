@@ -38,8 +38,8 @@ final class GmStatusCard extends GmPart {
     void draw(Canvas c, GmPicture still, long now) {
         String name = ctl.cecName != null ? ctl.cecName : "HDMI " + ctl.port;
         // what the device is comes from the device itself, never from a theme picked in the menu
-        String sub = "HDMI " + ctl.port + (GmModel.isConsole(ctl.autoTheme) ? ", " + cx.getString(R.string.lumen_gm_kind_console)
-                : GmModel.isKnownComputer(ctl.autoTheme) ? ", " + cx.getString(R.string.lumen_gm_kind_computer) : "");
+        String sub = "HDMI " + ctl.port + (GmTheme.isConsole(ctl.autoTheme) ? ", " + cx.getString(R.string.lumen_gm_kind_console)
+                : GmTheme.isKnownComputer(ctl.autoTheme) ? ", " + cx.getString(R.string.lumen_gm_kind_computer) : "");
         List<Chip> chips = chips();
         float chipsW = 0;
         for (Chip ch : chips) chipsW += ch.w + 8;
@@ -49,7 +49,7 @@ final class GmStatusCard extends GmPart {
         card(c, r, Theme.Radius.MENU_PANEL_GAME_STATUS);
         // picture slot with the glow
         RectF slot = new RectF(x0 + 10, y0 + 14, x0 + 260, y0 + 164);
-        int glow = GmModel.glow(ctl.theme);
+        int glow = GmTheme.glow(ctl.theme);
         float gx = slot.centerX(), gy = slot.top + slot.height() * 0.46f;
         fill.setShader(new RadialGradient(gx, gy, slot.width() * 0.62f,
                 new int[] {(0x61 << 24) | (glow & 0xFFFFFF), (glow & 0xFFFFFF)}, new float[] {0f, 1f}, Shader.TileMode.CLAMP));
@@ -57,7 +57,7 @@ final class GmStatusCard extends GmPart {
         c.clipRect(slot);
         c.drawRoundRect(slot, Theme.Radius.MENU_BAR_GAME, Theme.Radius.MENU_BAR_GAME, fill);
         fill.setShader(null);
-        if (GmModel.isConsole(ctl.theme) && still != null) {
+        if (GmTheme.isConsole(ctl.theme) && still != null) {
             Bitmap b = still.bitmap();
             if (b != null) {
                 float s = Math.min(slot.width() / b.getWidth(), slot.height() / b.getHeight());
@@ -67,7 +67,8 @@ final class GmStatusCard extends GmPart {
                 c.drawBitmap(b, null, r, fill);
             }
         } else {
-            Drawable d = icons.get("pc:" + ctl.theme);
+            GmSign computer = GmSign.computer(ctl.theme);
+            Drawable d = computer == null ? null : icons.get(computer);
             if (d != null) {
                 float sz = 92;
                 d.setBounds(Math.round(slot.centerX() - sz / 2), Math.round(slot.centerY() - sz / 2),
@@ -119,10 +120,10 @@ final class GmStatusCard extends GmPart {
         String hdr = GmTexts.hdr(s.hdr);
         if (hdr != null) l.add(chip(hdr, s.hdr == GmModel.HDR_SDR ? 0 : 1, false, false));
         if (Boolean.TRUE.equals(s.allm)) l.add(chip("ALLM", 1, true, false));
-        if (GameMenu.CAPS.visible(GmModel.VRR) && ctl.state.get(GmModel.VRR) == 1) l.add(chip("VRR", 2, false, false));
-        int lat = ctl.state.get(GmModel.LAT);
+        if (GameMenu.CAPS.visible(GmItem.VRR) && ctl.state.get(GmItem.VRR) == 1) l.add(chip("VRR", 2, false, false));
+        int lat = ctl.state.get(GmItem.LAT);
         if (lat != GmModel.BAD) {
-            l.add(chip(cx.getString(lat == 1 ? R.string.lumen_gm_lat_1 : R.string.lumen_gm_lat_0), lat == 1 ? 2 : 0, false, true));
+            l.add(chip(GmTexts.option(cx, GmItem.LAT, lat), lat == 1 ? 2 : 0, false, true));
         }
         return l;
     }
@@ -144,7 +145,7 @@ final class GmStatusCard extends GmPart {
             tx += 15;
         }
         if (ch.zap) {
-            Drawable d = icons.get("chip:zap");
+            Drawable d = icons.get(GmSign.SPEED);
             if (d != null) {
                 d.setBounds(Math.round(tx - 2), Math.round(y + 8), Math.round(tx + 16), Math.round(y + 26));
                 d.setTint(fg);

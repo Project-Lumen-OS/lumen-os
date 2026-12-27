@@ -148,100 +148,95 @@ final class ReportJob {
     private void run(Context app, List<String> urls, Run r, File retry, String words) {
         File z = retry;
         try {
-            if (z == null) {
-                // leftovers of earlier runs (a canceled run still stopping only loses its own files)
-                File[] old = root(app).listFiles();
-                if (old != null) for (File d : old) if (!d.equals(r.dir)) AutoReports.deleteDir(d);
-                AutoReports.deleteDir(r.dir);
-                if (!r.dir.mkdirs()) throw new IOException("no dir " + r.dir);
-                ReportCollector col = new ReportCollector(app, r.dir, new ReportDraft.Progress() {
-                    @Override public void onStep(int s, int n) { post(r, () -> { step = s; steps = n; notifyListeners(); }); }
-                    @Override public boolean isCanceled() { return r.canceled; }
-                    @Override public void setProcess(Process p) { r.process = p; }
-                }, ReportKind.MANUAL, null, words);
-                z = col.collect();
-            }
+            if (z == null) z = collect(app, r, words);
             final File done = z;
             post(r, () -> { zip = done; state = ReportState.UPLOADING; total = done.length(); notifyListeners(); });
-            if (r.canceled) throw new CanceledException();
-            if (NoContact.on(app)) throw new ReportUploader.UploadException(ReportFailure.NO_CONTACT, "no contact with Lumen servers");
-            if (!online(app)) throw new ReportUploader.UploadException(ReportFailure.NO_NETWORK, "offline");
-            final File up = z;
-            final long[] lastPost = {0};
-            ReportUploader.Progress shown = (s, t) -> {
-                long now = SystemClock.uptimeMillis();
-                if (s == t || now - lastPost[0] > 250) {
-                    lastPost[0] = now;
-                    post(r, () -> { sent = s; total = t; notifyListeners(); });
-                }
-                return !r.canceled;
-            };
-            String c;
-            if (ReportUploader.big(up)) {
-                // a report with the kept starts: in parts, resumable (a failed try goes to the queue and goes on there)
-                ReportUploader one = new ReportUploader(() -> NoContact.on(app));
-                r.uploader = one;
-                if (r.canceled) throw new CanceledException();
-                c = one.parts(urls, up, ReportPrefs.installId(app), ReportConfig.prop("ro.lumen.version"),
-                        ReportSender.model(), ReportKind.MANUAL, shown);
-            } else {
-                c = ReportUploader.uploadAny(urls, () -> NoContact.on(app), u -> {
-                    ReportUploader one = new ReportUploader(() -> NoContact.on(app));
-                    r.uploader = one;
-                    if (r.canceled) throw new CanceledException();     // cancel() may have missed the uploader
-                    return one.upload(u, up, ReportPrefs.installId(app), ReportConfig.prop("ro.lumen.version"),
-                            ReportSender.model(), ReportKind.MANUAL, shown);
-                });
-            }
+            String c = send(app, urls, r, z);
             ReportPrefs.setLast(app, ReportKind.MANUAL, c, System.currentTimeMillis());
             Log.i(TAG, "report sent: " + c + " (" + z.length() + " bytes)");
             AutoReports.deleteDir(r.dir);
-            post(r, () -> {
-                code = c;
-                note = "";
-                zip = null;
-                state = ReportState.DONE;
-                current = null;
-                notifyListeners();
-            });
+            end(r, ReportState.DONE, () -> code = c);
         } catch (Throwable t) {
-            if (r.canceled) {
-                Log.i(TAG, "report canceled");
-                AutoReports.deleteDir(r.dir);
-                return;
-            }
-            final ReportFailure f = t instanceof ReportUploader.UploadException
-                    ? ((ReportUploader.UploadException) t).failure
-                    : (z == null ? ReportFailure.COLLECT : ReportFailure.NETWORK);
-            Log.w(TAG, "report failed (" + f + "): " + t);
-            if (z != null && f.retry() && queue(app, z)) {
-                AutoReports.deleteDir(r.dir);
-                post(r, () -> {
-                    zip = null;
-                    note = "";
-                    current = null;
-                    state = ReportState.QUEUED;
-                    notifyListeners();
-                });
-                return;
-            }
-            final File keep = f == ReportFailure.COLLECT ? null : z;
-            if (keep == null) {
-                AutoReports.deleteDir(r.dir);
-            } else {
-                File[] fs = r.dir.listFiles();                 // section files are no longer needed
-                if (fs != null) for (File x : fs) if (!x.equals(keep)) AutoReports.deleteDir(x);   // boots/ too
-            }
-            post(r, () -> {
-                zip = keep;
-                current = null;
-                fail(f);
-            });
+            failed(app, r, z, t);
         } finally {
             r.uploader = null;
             r.process = null;
             r.worker.quitSafely();                           // the thread ends after this task
         }
+    }
+
+    private File collect(Context app, Run r, String words) throws IOException {
+        // leftovers of earlier runs (a canceled run still stopping only loses its own files)
+        File[] old = root(app).listFiles();
+        if (old != null) for (File d : old) if (!d.equals(r.dir)) AutoReports.deleteDir(d);
+        AutoReports.deleteDir(r.dir);
+        if (!r.dir.mkdirs()) throw new IOException("no dir " + r.dir);
+        return new ReportCollector(app, r.dir, new ReportDraft.Progress() {
+            @Override public void onStep(int s, int n) { post(r, () -> { step = s; steps = n; notifyListeners(); }); }
+            @Override public boolean isCanceled() { return r.canceled; }
+            @Override public void setProcess(Process p) { r.process = p; }
+        }, ReportKind.MANUAL, null, words).collect();
+    }
+
+    /** The code of the server. */
+    private String send(Context app, List<String> urls, Run r, File z) throws IOException {
+        if (r.canceled) throw new CanceledException();
+        if (NoContact.on(app)) throw new ReportUploader.UploadException(ReportFailure.NO_CONTACT, "no contact with Lumen servers");
+        if (!online(app)) throw new ReportUploader.UploadException(ReportFailure.NO_NETWORK, "offline");
+        final long[] lastPost = {0};
+        ReportUploader one = new ReportUploader(() -> NoContact.on(app));
+        r.uploader = one;
+        if (r.canceled) throw new CanceledException();                 // cancel() may have missed the uploader
+        // a big one goes in parts and is resumable (a failed try goes to the queue and goes on there)
+        return one.send(urls, z, ReportPrefs.installId(app), ReportConfig.prop("ro.lumen.version"), ReportSender.model(),
+                ReportKind.MANUAL, (s, t) -> {
+                    long now = SystemClock.uptimeMillis();
+                    if (s == t || now - lastPost[0] > 250) {
+                        lastPost[0] = now;
+                        post(r, () -> { sent = s; total = t; notifyListeners(); });
+                    }
+                    return !r.canceled;
+                });
+    }
+
+    /** {@code z}: the zip, null when there was none yet. It waits in the queue, or here for "Try again", or goes. */
+    private void failed(Context app, Run r, File z, Throwable t) {
+        if (r.canceled) {
+            Log.i(TAG, "report canceled");
+            AutoReports.deleteDir(r.dir);
+            return;
+        }
+        ReportFailure f = t instanceof ReportUploader.UploadException ? ((ReportUploader.UploadException) t).failure
+                : z == null ? ReportFailure.COLLECT : ReportFailure.NETWORK;
+        Log.w(TAG, "report failed (" + f + "): " + t);
+        if (z != null && f.retry() && queue(app, z)) {
+            AutoReports.deleteDir(r.dir);
+            end(r, ReportState.QUEUED, () -> { });
+            return;
+        }
+        if (z == null) {
+            AutoReports.deleteDir(r.dir);
+        } else {
+            File[] fs = r.dir.listFiles();                 // section files are no longer needed
+            if (fs != null) for (File x : fs) if (!x.equals(z)) AutoReports.deleteDir(x);   // boots/ too
+        }
+        post(r, () -> {
+            zip = z;
+            current = null;
+            fail(f);
+        });
+    }
+
+    /** The report has left this job: the server has it, or the queue. */
+    private void end(Run r, ReportState last, Runnable more) {
+        post(r, () -> {
+            more.run();
+            note = "";
+            zip = null;
+            state = last;
+            current = null;
+            notifyListeners();
+        });
     }
 
     /** The zip into the queue and a send job for when a network is up. */

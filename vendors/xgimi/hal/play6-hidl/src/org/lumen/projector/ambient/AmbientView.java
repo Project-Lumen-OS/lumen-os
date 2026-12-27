@@ -38,6 +38,8 @@ public final class AmbientView extends FrameLayout {
     private static final long PULSE_MS = Theme.Motion.MS250, PULSE_BACK_MS = PULSE_MS * 3;
     private static final long CYCLE_MS = 6_000, CROSSFADE_MS = 1_500;
     private static final long MUSIC_POLL_MS = 1_000;
+    /** The shortest time between two updates by the music. */
+    private static final long VISUAL_MS = 50;
     private static final long COLOR_KEY_GAP_MS = 600;               // stock AmbientUtils debounce
     private static final float BREATH_LOW = 0.15f, PULSE_LOW = 0.6f;
 
@@ -163,58 +165,69 @@ public final class AmbientView extends FrameLayout {
     }
 
     private void tick() {
-        if (!running) return;
-        long now = SystemClock.uptimeMillis();
+        if (running) Ui.main().postDelayed(tick, step(SystemClock.uptimeMillis()));
+    }
+
+    /** One step of the light; the milliseconds to the next one. */
+    private long step(long now) {
         boolean music = isMusic();
-        boolean pulse = music && mode != 1;
-        boolean breath = !music && mode == 2;
-        if (color == AmbientChoice.COLORFUL) {
-            if (nextCycle == 0) nextCycle = now + CYCLE_MS;
-            else if (now >= nextCycle) {
-                cycle = (cycle + 1) % MAIN.length;
-                crossfade(cycle);
-                nextCycle = now + CYCLE_MS;
-            }
-        }
-        long next = MUSIC_POLL_MS;
-        if (color == AmbientChoice.NONE) {                                         // no light: nothing animates
+        if (color == AmbientChoice.COLORFUL) turnColors(now);
+        if (color == AmbientChoice.NONE) {                          // no light: nothing animates
             front.setAlpha(0f);
-            Ui.main().postDelayed(tick, MUSIC_POLL_MS);
-            return;
+            return MUSIC_POLL_MS;
         }
-        if (pulse) startVisualizer(); else stopVisualizer();
-        float lv = level;
-        if (pulse && visualizer != null && lv >= 0f) {
-            if (now - lastVisual >= 50) {
-                lastVisual = now;
-                front.animate().cancel();
-                front.setAlpha(PULSE_LOW + (1f - PULSE_LOW) * lv);
-            }
-            Ui.main().postDelayed(tick, 50);
+        if (music && mode != AmbientChoice.ALWAYS) {
+            startVisualizer();
             phase = 0;
-            return;
+            float heard = level;
+            return visualizer != null && heard >= 0f ? follow(now, heard) : beat();
         }
-        if (pulse) {
-            final Glow f = front;
-            f.animate().cancel();
-            f.animate().alpha(PULSE_LOW).setDuration(PULSE_MS).setInterpolator(new LinearInterpolator())
-                    .withEndAction(() -> { if (running) f.animate().alpha(1f).setDuration(PULSE_BACK_MS).start(); })
-                    .start();
-            next = PULSE_MS * 4;                                     // a fixed beat (about 120 per minute)
-            phase = 0;
-        } else if (breath) {
-            if (now - phaseStart >= phaseLength()) {
-                phase = (phase + 1) % 3;
-                phaseStart = now;
-                float to = phase == 2 ? BREATH_LOW : 1f;
-                if (phase != 1) front.animate().alpha(to).setDuration(phaseLength()).start();
-            }
-            next = Math.min(MUSIC_POLL_MS, Math.max(50, phaseLength() - (now - phaseStart)));
-        } else if (front.getAlpha() < 1f) {
+        stopVisualizer();
+        if (!music && mode == AmbientChoice.RHYTHM) return breathe(now);
+        if (front.getAlpha() < 1f) {
             front.animate().alpha(1f).setDuration(Theme.Motion.MS400).start();
             phase = 0;
         }
-        Ui.main().postDelayed(tick, next);
+        return MUSIC_POLL_MS;
+    }
+
+    private void turnColors(long now) {
+        if (nextCycle != 0 && now < nextCycle) return;
+        if (nextCycle != 0) {
+            cycle = (cycle + 1) % MAIN.length;
+            crossfade(cycle);
+        }
+        nextCycle = now + CYCLE_MS;
+    }
+
+    /** As loud as the music is. */
+    private long follow(long now, float heard) {
+        if (now - lastVisual >= VISUAL_MS) {
+            lastVisual = now;
+            front.animate().cancel();
+            front.setAlpha(PULSE_LOW + (1f - PULSE_LOW) * heard);
+        }
+        return VISUAL_MS;
+    }
+
+    /** A fixed beat, about 120 per minute. */
+    private long beat() {
+        final Glow f = front;
+        f.animate().cancel();
+        f.animate().alpha(PULSE_LOW).setDuration(PULSE_MS).setInterpolator(new LinearInterpolator())
+                .withEndAction(() -> { if (running) f.animate().alpha(1f).setDuration(PULSE_BACK_MS).start(); })
+                .start();
+        return PULSE_MS * 4;
+    }
+
+    private long breathe(long now) {
+        if (now - phaseStart >= phaseLength()) {
+            phase = (phase + 1) % 3;
+            phaseStart = now;
+            float to = phase == 2 ? BREATH_LOW : 1f;
+            if (phase != 1) front.animate().alpha(to).setDuration(phaseLength()).start();
+        }
+        return Math.min(MUSIC_POLL_MS, Math.max(50, phaseLength() - (now - phaseStart)));
     }
 
     private long phaseLength() {

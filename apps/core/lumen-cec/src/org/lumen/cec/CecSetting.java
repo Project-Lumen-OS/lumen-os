@@ -2,7 +2,7 @@
 package org.lumen.cec;
 
 /**
- * A framework HDMI-CEC setting of the defaults table (devices/_image/cec_defaults.tsv): its system_server HdmiCecConfig
+ * A framework HDMI-CEC setting of the defaults table (vendors/xgimi/cec_defaults.tsv): its system_server HdmiCecConfig
  * name and the row of the HDMI-CEC page that switches it (null = no row, the projector app never writes it).
  */
 public enum CecSetting {

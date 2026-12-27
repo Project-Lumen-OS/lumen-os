@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Lumen Store host tests (docs/TESTING.md): ./gradlew :apps:store:check is the app build; the host tests are the
 // project of this folder: ./gradlew :store:test
-//   test     JUnit 5 + Truth (test/java): Catalog (formats 1 to 4, strict), CatalogSig, Access (visibility, offers, the
-//            APK check), Entitlement (format 4 access: the signed per-unit token, entitled entries hidden and not
+//   test     JUnit 5 + Truth (test/java): Catalog (strict), CatalogSig, Access (visibility, offers, the
+//            APK check), Entitlement (the signed per-unit token, entitled entries hidden and not
 //            installed without one, no kernel part in an entitled APK), CoreUpdate (Lumen Core through the Store: kind
 //            core, Core first, permissions, the image table
 //            against the tree's Core manifests, a run of the image's watchdog), the showcase (Shelf, ShelfFocus,

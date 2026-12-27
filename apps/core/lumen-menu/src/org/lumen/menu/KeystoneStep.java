@@ -68,12 +68,6 @@ public final class KeystoneStep {
     /** The step of the next press on y, in corner units. */
     public float y() { return pixel ? PIXEL : stockY; }
 
-    /** The standard (stock) step on x, kept while pixel steps are on. */
-    public float stockX() { return stockX; }
-
-    /** The standard (stock) step on y. */
-    public float stockY() { return stockY; }
-
     /** Pixel steps are on. */
     public boolean pixel() { return pixel; }
 

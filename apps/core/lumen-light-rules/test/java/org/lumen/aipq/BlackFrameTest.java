@@ -114,35 +114,6 @@ final class BlackFrameTest {
         assertThat(rule.black(-1)).isFalse();
     }
 
-    // ------------------------------------------------------------------ the switch in the menu
-    @Test
-    void itIsOffUntilTheUserTurnsItOn() {
-        Kept kept = new Kept();
-        assertThat(new BlackFrame.Option(kept).on()).isFalse();
-        assertThat(kept.values).isEmpty();
-        assertThat(new BlackFrame.Option(kept).set(true)).isTrue();
-        assertThat(new BlackFrame.Option(kept).on()).isTrue();
-        assertThat(kept.values).containsExactly("black_frame", 1);
-        assertThat(new BlackFrame.Option(kept).set(false)).isTrue();
-        assertThat(new BlackFrame.Option(kept).on()).isFalse();
-    }
-
-    @Test
-    void aSwitchThatIsNotKeptDidNotMove() {
-        Kept kept = new Kept();
-        BlackFrame.Option o = new BlackFrame.Option(kept);
-        kept.refuses = true;
-        assertThat(o.set(true)).isFalse();
-        kept.refuses = false;
-        kept.forgets = true;
-        assertThat(o.set(true)).isFalse();
-        kept.broken = true;
-        assertThat(o.set(true)).isFalse();
-        assertThat(o.on()).isFalse();
-        assertThat(new BlackFrame.Option(null).set(true)).isFalse();
-        assertThat(new BlackFrame.Option(null).on()).isFalse();
-    }
-
     // ------------------------------------------------------------------ the file with its numbers
     private final List<String> wrong = new ArrayList<>();
 

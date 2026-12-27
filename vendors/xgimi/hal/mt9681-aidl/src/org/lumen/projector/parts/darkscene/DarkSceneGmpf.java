@@ -11,8 +11,9 @@ import org.lumen.projector.hal.GmpfCall;
 /**
  * The subtitle masks of the dynamic black page: DisplayManager 233..235, only on a firmware that has them.
  */
-public final class DarkSceneGmpf extends Gmpf implements SubtitleMaskHal {
-    @Override public int subtitleMaskReset() throws RemoteException {
+public final class DarkSceneGmpf extends Gmpf {
+    /** DisplayManager 235 resetDynamicBlackSubtitleRegion (v1.3.38): 0 = done (stock dynamic_black_reset). */
+    public int subtitleMaskReset() throws RemoteException {
         extraGuard(FeatureId.PICTURE_DB_RESET, "subtitleMaskReset");
         return call(GmpfCall.RESET_DYNAMIC_BLACK_SUBTITLE_REGION, null, Parcel::readInt);
     }

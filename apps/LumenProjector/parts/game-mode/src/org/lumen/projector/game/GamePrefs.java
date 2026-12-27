@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import org.lumen.projector.Marks;
+
 /**
  * The preferences of {@link GameHold}: the switches of the page Game mode, the inputs that the user marked, what the user had on an
  * input that has the settings for a console, and what Lumen knows of the keystone. File and keys stay: an update may come in the
@@ -70,21 +72,28 @@ public final class GamePrefs implements GameHold.Store {
     }
 
     @Override public boolean save(int port, GameHold.Kept k) {
-        SharedPreferences.Editor e = prefs.edit();
-        for (String old : OLD) e.remove(old + port);
+        String[] keys = {APPLIED + port, MODE + port, OPTION + port, SET + port, TRIES + port};
         if (k == null) {
-            for (String key : new String[] {APPLIED, MODE, OPTION, SET, TRIES}) e.remove(key + port);
-        } else {
+            Marks.paid(prefs, e -> {
+                for (String old : OLD) e.remove(old + port);
+                for (String key : keys) e.remove(key);
+            });
+            return true;
+        }
+        return Marks.keep(prefs, e -> {
+            for (String old : OLD) e.remove(old + port);
             e.putBoolean(APPLIED + port, true).putInt(MODE + port, k.mode).putInt(OPTION + port, k.option).putInt(SET + port, k.set)
                     .putInt(TRIES + port, k.tries);
-        }
-        return e.commit();
+        }, keys);
     }
 
     @Override public boolean owesUltra() { return prefs.getBoolean(ULTRA, false); }
 
-    @Override public void oweUltra(boolean owed) {
-        if (owed != owesUltra()) prefs.edit().putBoolean(ULTRA, owed).apply();
+    @Override public boolean oweUltra(boolean owed) {
+        if (owed == owesUltra()) return true;
+        if (owed) return Marks.keep(prefs, e -> e.putBoolean(ULTRA, true), ULTRA);
+        Marks.paid(prefs, e -> e.putBoolean(ULTRA, false));
+        return true;
     }
 
     // ------------------------------------------------------------------ the keystone

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.ci.imagerun
 
+import com.google.gson.JsonElement
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
@@ -9,7 +10,7 @@ import org.lumen.imageplan.approval.Approver
 import org.lumen.imageplan.approval.Button
 import org.lumen.imageplan.approval.NotApproved
 import org.lumen.imageplan.approval.PublicRun
-import org.lumen.models.Json
+import org.lumen.imageplan.readJson
 
 /**
  * Whether the owner has let one stage of a release go. He does it in the public repository, in the run of its button, see [Button]. Here nobody is believed: approval.sh has asked GitHub about the
@@ -20,7 +21,7 @@ import org.lumen.models.Json
 internal class Approval(private val env: Map<String, String>, private val people: List<Approver> = APPROVERS, private val now: () -> Instant = Instant::now) {
     private val number by lazy { env["LUMEN_APPROVAL"].orEmpty().trim().also { need(it.matches(Regex("[0-9]{1,18}")), "LUMEN_APPROVAL is the number of a run") } }
     private val place by lazy { Path.of(env["LUMEN_APPROVAL_PLACE"]?.takeIf { it.isNotBlank() } ?: refuse("nobody has asked GitHub about the approval")) }
-    private fun answer(name: String): Json = place.resolve(name).let { file -> try { Json.parse(Files.readAllBytes(file)) } catch (_: Exception) { refuse("the answer of GitHub about the approval cannot be read: $name") } }
+    private fun answer(name: String): JsonElement = place.resolve(name).let { file -> try { readJson(Files.readAllBytes(file)) } catch (_: Exception) { refuse("the answer of GitHub about the approval cannot be read: $name") } }
     private fun <T> judged(judge: () -> T): T = try { judge() } catch (refused: NotApproved) { refuse("the approval opens nothing: ${refused.message}") }
     private val run by lazy { judged { PublicRun(number.toLong(), answer("run.json"), answer("reviews.json"), answer("jobs.json"), answer("main.json"), now(), people) } }
 

@@ -6,13 +6,8 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
-import org.lumen.ci.pool.Demand
-import org.lumen.ci.pool.Health
-import org.lumen.ci.pool.Runner
-import org.lumen.ci.pool.TrustPool
 import org.lumen.ci.releasepick.codeOf
 import org.lumen.imageplan.Registry
-import org.lumen.imageplan.Target
 import org.lumen.models.TrialVersion
 
 /** Stands for a value that the recipe of an image gives, or that is known only when the image is made. */
@@ -68,7 +63,7 @@ internal abstract class ImageInputs(private val env: Map<String, String>) {
     private fun Map<String, String>.number(name: String) = getValue(name).toLongOrNull()?.takeIf { it > 0 } ?: refuse("the list of the computers has a damaged row")
     private fun runner(id: String, slots: Int, total: Demand, memory: Long, disk: Long): Runner {
         need(id.matches(NeutralInputs.RUNNER), "the list of the computers has a damaged row")
-        return Runner(id, TrustPool.INTERNAL_ONLY, Health.READY, 0, total, minOf(memory, total.memoryMib), minOf(disk, total.diskMib), slots, 0, Target.entries.toSet())
+        return Runner(id, total, minOf(memory, total.memoryMib), minOf(disk, total.diskMib), slots)
     }
 
     private fun hostsOf(place: Path, now: Instant): List<PoolHost> {
@@ -92,7 +87,7 @@ internal abstract class ImageInputs(private val env: Map<String, String>) {
         val rows = listed(file, "tag", "model", "version", "state").map { row ->
             val out = mapOf("out" to true, "gone" to false)[row.getValue("state")]
             need(out != null && row.getValue("tag").matches(NeutralInputs.TAG), "the list of the known releases has a damaged row")
-            val profile = registry.profiles[row.getValue("model")] ?: refuse("${row["tag"]} is out for ${row["model"]}, which registry.toml does not declare")
+            val profile = registry.profiles[row.getValue("model")] ?: refuse("${row["tag"]} is out for ${row["model"]}, and there is no such model")
             need(profile.codeOf(row.getValue("version")) != null, "${row["tag"]} is out with a version that has no code")
             KnownRelease(row.getValue("tag"), profile.id, row.getValue("version"), out!!)
         }
@@ -128,7 +123,7 @@ internal class CheckoutInputs(private val env: Map<String, String>, private val 
     override fun of(kind: Kind, trial: Int) = CheckoutInputs(env, registry, recipes, kind, trial)
     private val known by lazy { releases(registry, kind) }
 
-    /** A check has the version of no release. A release has the newest one that the owner has allowed in registry.toml, and a trial tries the one that comes next. */
+    /** A check has the version of no release. A release has the newest one that the owner has allowed in its model.toml, and a trial tries the one that comes next. */
     override fun version(model: String): String = registry.model(model).let { profile ->
         val allowed = profile.candidates.lastOrNull()?.version
         when (kind) {

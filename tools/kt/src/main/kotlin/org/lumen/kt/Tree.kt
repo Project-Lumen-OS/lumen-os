@@ -3,99 +3,39 @@ package org.lumen.kt
 
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.Path
 import java.security.MessageDigest
+import java.util.HexFormat
+import java.util.concurrent.CompletableFuture
 
-/** Files, paths and git of a checkout, with the meaning the ported Python tools gave them (os.path, shutil). */
+/** The files and the git of a checkout. */
 object Tree {
-    /** git -C ROOT ARGS: its standard output; red (ToolError) on a non-zero exit, with git's own message. */
-    fun git(root: File, vararg args: String): String = String(gitBytes(root, *args), Charsets.UTF_8)
-
-    fun gitBytes(root: File, vararg args: String): ByteArray {
-        val r = exec(listOf("git", "-C", root.path) + args, null)
-        if (r.rc != 0) throw ToolError("git ${args.joinToString(" ")} exited ${r.rc}: ${String(r.err, Charsets.UTF_8).trim()}")
-        return r.out
-    }
-
-    /** git -C ROOT ARGS whatever its exit (git worktree list in a tree that is not a checkout: empty). */
-    fun gitLoose(root: File, vararg args: String): String =
-        String(exec(listOf("git", "-C", root.path) + args, null).out, Charsets.UTF_8)
-
     class Result(val rc: Int, val out: ByteArray, val err: ByteArray)
 
-    /** Runs CMD (in DIR, else here) to its end: exit code, standard output and error. */
-    fun exec(cmd: List<String>, dir: File?, env: Map<String, String> = emptyMap()): Result {
-        val pb = ProcessBuilder(cmd)
-        if (dir != null) pb.directory(dir)
-        pb.environment().putAll(env)
-        val p = pb.start()
-        p.outputStream.close()
-        var err = ByteArray(0)
-        val t = Thread { err = p.errorStream.readBytes() }
-        t.start()
-        val out = p.inputStream.readBytes()
-        t.join()
-        return Result(p.waitFor(), out, err)
+    /** Runs a program to its end. What it says about errors is read at the same time, or it would wait for ever once the pipe is full. */
+    fun exec(words: List<String>): Result {
+        val process = ProcessBuilder(words).start()
+        process.outputStream.close()
+        val errors = CompletableFuture.supplyAsync { process.errorStream.readAllBytes() }
+        val out = process.inputStream.readAllBytes()
+        return Result(process.waitFor(), out, errors.get())
     }
 
-    /** Every path git tracks in ROOT (git ls-files -z), relative to ROOT. */
-    fun tracked(root: File): Set<String> =
-        String(gitBytes(root, "ls-files", "-z"), Charsets.UTF_8).split('\u0000').toSet()
-
-    /** The sha256 of a file, lower-case hex. */
-    fun sha256(f: File): String {
-        val md = MessageDigest.getInstance("SHA-256")
-        f.inputStream().use { s ->
-            val buf = ByteArray(1 shl 20)
-            while (true) {
-                val n = s.read(buf)
-                if (n < 0) break
-                md.update(buf, 0, n)
-            }
-        }
-        return md.digest().joinToString("") { "%02x".format(it) }
+    fun git(root: File, vararg words: String): String {
+        val said = exec(listOf("git", "-C", root.path) + words)
+        if (said.rc != 0) throw ToolError("git ${words.joinToString(" ")} exited ${said.rc}: ${said.err.decodeToString().trim()}")
+        return said.out.decodeToString()
     }
 
-    /** A link, broken or not, as os.path.islink. */
-    fun isLink(f: File): Boolean = Files.isSymbolicLink(f.toPath())
+    /** Every path that git tracks in [root], or [below] these folders of it. */
+    fun tracked(root: File, vararg below: String): Set<String> = git(root, "ls-files", "-z", "--", *below).split('\u0000').filter { it.isNotEmpty() }.toSet()
 
-    /** os.path.normpath (POSIX): no empty, "." or resolvable ".." parts; "." for an empty path. */
-    fun normpath(path: String): String {
-        if (path.isEmpty()) return "."
-        val initial = when {
-            path.startsWith("//") && !path.startsWith("///") -> 2
-            path.startsWith("/") -> 1
-            else -> 0
-        }
-        val parts = ArrayList<String>()
-        for (c in path.split('/')) {
-            if (c.isEmpty() || c == ".") continue
-            if (c != ".." || (initial == 0 && parts.isEmpty()) || (parts.isNotEmpty() && parts.last() == "..")) parts.add(c)
-            else if (parts.isNotEmpty()) parts.removeAt(parts.size - 1)
-        }
-        val s = "/".repeat(initial) + parts.joinToString("/")
-        return s.ifEmpty { "." }
-    }
+    fun sha256(bytes: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
-    /** os.path.join of two POSIX parts: B when it is absolute, else A/B (no slash doubled). */
-    fun join(a: String, b: String): String = when {
-        b.startsWith("/") -> b
-        a.isEmpty() || a.endsWith("/") -> a + b
-        else -> "$a/$b"
-    }
+    /** Every file below [top], sorted by its path. A link to a folder is not followed, and no folder with a name of [outside] is looked into. */
+    fun files(top: File, outside: Set<String> = emptySet()): List<File> =
+        top.walkTopDown().onEnter { it == top || it.name !in outside && !Files.isSymbolicLink(it.toPath()) }.filter { it.isFile }.sortedBy { it.path }.toList()
 
-    /**
-     * os.walk(TOP) top-down without following linked folders, each folder's entries sorted by name: (folder, its
-     * sub-folders, its files); a link to a folder is a sub-folder that is not entered, any other entry a file.
-     */
-    fun walk(top: File): Sequence<Triple<File, List<String>, List<String>>> = sequence {
-        if (!top.isDirectory) return@sequence
-        val names = top.list()?.sorted() ?: return@sequence
-        val dirs = names.filter { File(top, it).isDirectory }
-        val files = names.filter { !File(top, it).isDirectory }
-        yield(Triple(top, dirs, files))
-        for (d in dirs) {
-            val f = File(top, d)
-            if (!isLink(f)) yieldAll(walk(f))
-        }
-    }
+    /** The place [name], which is said from the folder [folder] on. */
+    fun place(folder: String, name: String): String = "${Path.of(folder).resolve(name).normalize()}"
 }

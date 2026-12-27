@@ -5,7 +5,6 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothClass;
 import android.bluetooth.BluetoothDevice;
 import android.content.Context;
-import android.hardware.hdmi.HdmiControlManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.AudioAttributes;
 import android.media.AudioDeviceAttributes;
@@ -13,6 +12,8 @@ import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.ParcelUuid;
 import android.util.Log;
+
+import org.lumen.hdmiports.CecBus;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -25,7 +26,8 @@ import java.util.Set;
  * (HdmiControlManager.getConnectedDevices, as the HDMI-CEC page reads it), the Bluetooth alias (BtA2dp.name) and the USB
  * product name; Bluetooth A2DP devices the stack has connected but not made active are listed too (BtA2dp.connected). Paired Bluetooth audio devices that are not connected are the offline
  * rows (a normal A2DP connect through {@link BtA2dp#connect}). Where media plays now: the media route
- * (getDevicesForAttributes) by what the listener hears (OutputRules.HEARD), never by list order. Any thread; never throws.
+ * (getDevicesForAttributes) by what the listener hears (OutputRules.HEARD), never by list order. Off the main thread, but for {@link #outputs};
+ * never throws.
  */
 public final class OutputScan {
     private static final String TAG = "LumenOutScan";
@@ -36,12 +38,15 @@ public final class OutputScan {
     private OutputScan() {}
 
     /** Everything the output page lists. */
-    public static OutputDevice.Scan read(Context ctx) { return scan(ctx, true); }
+    public static OutputDevice.Scan read(Context ctx) { return scan(ctx, true, true); }
 
     /** Without the paired devices that are off (one Bluetooth call each): what SoundOutput needs. */
-    static OutputDevice.Scan now(Context ctx) { return scan(ctx, false); }
+    static OutputDevice.Scan now(Context ctx) { return scan(ctx, false, true); }
 
-    private static OutputDevice.Scan scan(Context ctx, boolean paired) {
+    /** The outputs of Android alone. HDMI-CEC is not asked for a soundbar: it answers late while the vendor sends, and this is for the main thread. */
+    static OutputDevice.Scan outputs(Context ctx) { return scan(ctx, false, false); }
+
+    private static OutputDevice.Scan scan(Context ctx, boolean paired, boolean cec) {
         Context app = ctx.getApplicationContext();
         List<OutputDevice> connected = new ArrayList<>();
         Set<String> btSeen = new HashSet<>();
@@ -52,17 +57,7 @@ public final class OutputScan {
                 for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
                     String k = kindOf(d.getType());
                     if (k == null || OutputDevice.SPEAKER.equals(k)) continue;
-                    String addr = d.getAddress();
-                    if (OutputDevice.BT.equals(k)) {
-                        if (!btSeen.add(lower(addr))) continue;
-                        String n = BtA2dp.name(addr);
-                        connected.add(new OutputDevice(k, addr, n != null ? n : str(d.getProductName()), false, true));
-                    } else {
-                        String n = OutputDevice.USB.equals(k) ? str(d.getProductName()) : null;
-                        // stock carries eARC over the plain ARC output and calls it eARC while the vendor reports the link
-                        boolean earc = d.getType() == AudioDeviceInfo.TYPE_HDMI_EARC || OutputDevice.ARC.equals(k) && SoundOutput.earcLinked();
-                        connected.add(new OutputDevice(k, addr, n, earc, true));
-                    }
+                    if (!OutputDevice.BT.equals(k) || btSeen.add(lower(d.getAddress()))) connected.add(output(k, d));
                 }
                 List<String> kinds = new ArrayList<>();
                 List<AudioDeviceAttributes> route = am.getDevicesForAttributes(MEDIA);
@@ -76,9 +71,17 @@ public final class OutputScan {
         for (String addr : BtA2dp.connected()) {               // connected, not active: AudioManager does not list it
             if (btSeen.add(lower(addr))) connected.add(new OutputDevice(OutputDevice.BT, addr, BtA2dp.name(addr), false, true));
         }
-        HdmiDeviceInfo bar = audioSystem(app);
+        HdmiDeviceInfo bar = cec ? CecBus.audioSystem(app) : null;
         return new OutputDevice.Scan(connected, paired ? offline(btSeen) : null, playKind, playAddr, bar != null,
                 bar == null ? null : str(bar.getDisplayName()));
+    }
+
+    /** A connected output of the kind {@code k} with its name. Stock carries eARC over the plain ARC output and calls it eARC while the vendor reports the link. */
+    private static OutputDevice output(String k, AudioDeviceInfo d) {
+        String name = OutputDevice.BT.equals(k) ? BtA2dp.name(d.getAddress()) : null;
+        if (name == null && (OutputDevice.BT.equals(k) || OutputDevice.USB.equals(k))) name = str(d.getProductName());
+        boolean earc = d.getType() == AudioDeviceInfo.TYPE_HDMI_EARC || OutputDevice.ARC.equals(k) && SoundOutput.earcLinked();
+        return new OutputDevice(k, d.getAddress(), name, earc, true);
     }
 
     /** Paired Bluetooth audio sinks that are not connected (Bluetooth on only: off, nothing can connect). */
@@ -109,33 +112,15 @@ public final class OutputScan {
         return c != null && c.getMajorDeviceClass() == BluetoothClass.Device.Major.AUDIO_VIDEO;
     }
 
-    /** The CEC audio system (soundbar, receiver) in the framework's device list, null when none is listed. */
-    static HdmiDeviceInfo audioSystem(Context app) {
-        try {
-            HdmiControlManager m = app.getSystemService(HdmiControlManager.class);
-            List<HdmiDeviceInfo> list = m == null ? null : m.getConnectedDevices();
-            if (list == null) return null;
-            for (HdmiDeviceInfo d : list) {
-                if (d != null && d.isCecDevice() && d.getDeviceType() == HdmiDeviceInfo.DEVICE_AUDIO_SYSTEM) return d;
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "CEC devices: " + t);
-        }
-        return null;
-    }
-
     static String kindOf(int type) {
-        switch (type) {
-            case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER: return OutputDevice.SPEAKER;
-            case AudioDeviceInfo.TYPE_HDMI_ARC:
-            case AudioDeviceInfo.TYPE_HDMI_EARC: return OutputDevice.ARC;
-            case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP: return OutputDevice.BT;
-            case AudioDeviceInfo.TYPE_WIRED_HEADPHONES:
-            case AudioDeviceInfo.TYPE_WIRED_HEADSET: return OutputDevice.WIRED;
-            case AudioDeviceInfo.TYPE_USB_DEVICE:
-            case AudioDeviceInfo.TYPE_USB_HEADSET: return OutputDevice.USB;
-            default: return null;
-        }
+        return switch (type) {
+            case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> OutputDevice.SPEAKER;
+            case AudioDeviceInfo.TYPE_HDMI_ARC, AudioDeviceInfo.TYPE_HDMI_EARC -> OutputDevice.ARC;
+            case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> OutputDevice.BT;
+            case AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET -> OutputDevice.WIRED;
+            case AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET -> OutputDevice.USB;
+            default -> null;
+        };
     }
 
     /** The kind of a routed type; SPDIF only where the projector has the optical jack. */

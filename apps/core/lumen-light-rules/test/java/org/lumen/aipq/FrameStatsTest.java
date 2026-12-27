@@ -133,21 +133,6 @@ final class FrameStatsTest {
         assertThat(new int[] {s.top, s.bottom, s.area, s.white, s.peak, s.high}).asList().containsExactly(12, 87, 7600, 80, 255, 40).inOrder();
     }
 
-    /** What a module asks for: the level of the brightest part, in steps of eight. */
-    @Test
-    void theLevelOfTheBrightestPart() {
-        int[] h = new int[FrameStats.BINS];
-        h[2] = 99_960;
-        h[31] = 40;
-        assertThat(new FrameStats(20, 20, 0, 99, h, 100_000).bright(5)).isEqualTo(20);
-        h[2] = 99_950;
-        h[31] = 50;
-        assertThat(new FrameStats(20, 20, 0, 99, h, 100_000).bright(5)).isEqualTo(252);
-        assertThat(FrameStats.flat(130, 10).bright(5)).isEqualTo(132);
-        assertThat(FrameStats.flat(0, 10).bright(-1)).isEqualTo(4);
-        assertThat(new FrameStats(0, 0, 0, 0, new int[FrameStats.BINS], 0).bright(5)).isEqualTo(0);
-    }
-
     /** The frame that the tests of the modules use. */
     @Test
     void aFlatFrame() {

@@ -13,8 +13,6 @@ import android.text.StaticLayout;
 import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.text.TextUtils;
-import android.util.Log;
-import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,6 +22,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.lumen.projector.ui.Page;
+import org.lumen.ui.KeySound;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
@@ -38,7 +37,6 @@ import java.util.List;
  * rear projection). MenuView owns the page stack and the keys; this view only shows them.
  */
 final class AllSettingsView extends ViewGroup {
-    private static final String TAG = "LumenPanel";
 
     private final MenuView panel;
     private final LinearLayout railCard;
@@ -309,9 +307,9 @@ final class AllSettingsView extends ViewGroup {
             setFocusable(true);
             setFocusableInTouchMode(false);
             setDefaultFocusHighlightEnabled(false);
-            setContentDescription(cat.label);
+            setContentDescription(cat.label());
             label = MenuStyle.text(c, Theme.Text.MENU_LABEL, MenuStyle.INK);
-            icon = new MenuStyle.Icon(this, cat.icon);
+            icon = new MenuStyle.Icon(this, cat.icon());
         }
 
         @Override
@@ -325,21 +323,17 @@ final class AllSettingsView extends ViewGroup {
 
         @Override
         public boolean onKeyDown(int keyCode, KeyEvent ev) {
-            if (isOk(keyCode)) return true;
+            if (KeySound.isOk(keyCode)) return true;
             return super.onKeyDown(keyCode, ev);
         }
 
         @Override
         public boolean onKeyUp(int keyCode, KeyEvent ev) {
-            if (isOk(keyCode)) {
+            if (KeySound.isOk(keyCode)) {
                 if (!ev.isCanceled()) panel.enterList();
                 return true;
             }
             return super.onKeyUp(keyCode, ev);
-        }
-
-        private boolean isOk(int k) {
-            return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
         }
 
         @Override
@@ -403,7 +397,7 @@ final class AllSettingsView extends ViewGroup {
             float start = pad + d + px(18);
             int avail = Math.max(1, Math.round(w - start - px(12)));
             if (layout == null || layoutW != avail || layoutRtl != rtl) {
-                CharSequence t = cat.label == null ? "" : cat.label;
+                CharSequence t = cat.label() == null ? "" : cat.label();
                 layout = StaticLayout.Builder.obtain(t, 0, t.length(), label, avail)
                         .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).setMaxLines(2)
                         .setTextDirection(rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.LTR)

@@ -60,7 +60,6 @@
     <string name="lumen_signal_r_cadence">Frame rate</string>
     <string name="lumen_signal_cadence_smooth">no judder</string>
     <string name="lumen_signal_cadence_judder">judder possible</string>
-    <string name="lumen_signal_verdict_smooth">Same rate as the source, no judder</string>
     <string name="lumen_signal_verdict_judder">The projector shows %1$s Hz, the signal is %2$s Hz. Smooth scenes may judder. Turn on frame rate matching on the player.</string>
     <string name="lumen_signal_r_game_mode">@string/lumen_game_mode</string>
     <string name="lumen_signal_r_hgig" translatable="false">HGiG</string>
@@ -87,7 +86,6 @@
     <string name="lumen_signal_fmt_pcm">@string/lumen_pcm</string>
     <string name="lumen_signal_fmt_pass">@string/lumen_passthrough</string>
     <string name="lumen_signal_fmt_manual">@string/lumen_manual</string>
-    <string name="lumen_signal_sound_line">Sound: %1$s</string>
     <string name="lumen_signal_popup_row">Show when the signal changes</string>
     <string name="lumen_signal_hint_hold">Hold</string>
     <string name="lumen_signal_hint_more">details</string>

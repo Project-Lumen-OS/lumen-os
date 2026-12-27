@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">Сервер қолжетімсіз. Мекенжай мен портты тексеріңіз.</string>
     <string name="net_err_encrypt">Сервер шифрлауды талап етеді, ол қолдау көрсетілмейді</string>
     <string name="net_err_other">Қосылу мүмкін болмады: %1$s</string>
+    <string name="net_not_saved">Серверді сақтау мүмкін болмады, қайта қосқаннан кейін ол жоғалады.</string>
+    <string name="net_password_not_saved">Құпия сөзді сақтау мүмкін болмады. Қайта қосқаннан кейін оны қайтадан енгізу керек болады.</string>
 </resources>

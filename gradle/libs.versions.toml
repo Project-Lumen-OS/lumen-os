@@ -1,6 +1,9 @@
-# The one place for test library versions (docs/TESTING.md). The packages and images take
-# nothing from here. After a change renew gradle/verification-metadata.xml as docs/TESTING.md says.
+# The one place for the versions of the libraries: those that packages take (the bundle apps), what the programs of the build read JSON and TOML with, and those of the tests (docs/TESTING.md).
+# After a change renew gradle/verification-metadata.xml as docs/TESTING.md says.
 [versions]
+gson = "2.15.0"
+qrcodegen = "1.8.0"
+tomlj = "2.2.0"
 junit = "5.14.5"
 junit4 = "4.13.2"
 truth = "1.4.5"
@@ -14,6 +17,9 @@ robolectric-android-34 = "14-robolectric-10818077-i7"
 android-all-34 = "14-robolectric-10818077"
 
 [libraries]
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+qrcodegen = { module = "io.nayuki:qrcodegen", version.ref = "qrcodegen" }
+tomlj = { module = "org.tomlj:tomlj", version.ref = "tomlj" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
@@ -27,5 +33,6 @@ robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectr
 robolectric-android-34 = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-android-34" }
 android-all-34 = { module = "org.robolectric:android-all", version.ref = "android-all-34" }
 
-[plugins]
-pitest = { id = "info.solidsoft.pitest", version.ref = "pitest-gradle" }
+[bundles]
+# What a recipe (library gson) or a module.conf (libraries=gson) may name, by the name of its file at Maven. image-plan/README-apps.md
+apps = ["gson", "qrcodegen"]

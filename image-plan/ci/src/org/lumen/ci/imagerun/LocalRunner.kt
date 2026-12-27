@@ -8,27 +8,15 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.StandardCopyOption
-import java.nio.file.StandardOpenOption.APPEND
-import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.attribute.BasicFileAttributes
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
-import org.lumen.ci.form.FlatJson
-import org.lumen.ci.pool.Demand
-import org.lumen.ci.pool.Job
-import org.lumen.ci.pool.Mode
-import org.lumen.ci.pool.Origin
-import org.lumen.ci.pool.PoolInventory
-import org.lumen.ci.pool.PoolPlanner
-import org.lumen.ci.pool.Runner
-import org.lumen.ci.pool.Snapshot
 import org.lumen.ci.sourcesOf
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.approval.APPROVERS
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
-import org.lumen.imageplan.imageanswers.AnswerRow
 
 /** One start for the images: by the form of the private repository, or with [button] by hand in the public one. */
 internal data class LocalStart(val form: Map<String, String>, val number: Long, val attempt: Int = 1, val button: Boolean = false)
@@ -61,7 +49,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
     private val spoil: (String, Path) -> Unit = { _, _ -> }) {
     class Ran(val results: Map<String, String>, val log: List<String>, val artifacts: Path, val hosts: Map<String, String>)
 
-    private val planner = Planner.load(source.resolve("image-plan/registry.toml"))
+    private val planner = Planner.load(source.resolve("image-plan"))
     private val neutral = inputs == null || Files.exists(inputs.resolve(NeutralInputs.MARK))
     // The runs here are none of GitHub Actions, wherever this program itself runs: its own test runs there too.
     private val pool = inputs?.let { NeutralInputs(it, emptyMap()).pool.map { host -> host.copy(slots = 1) } } ?: emptyList()
@@ -163,7 +151,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                     part.map { (row, host) ->
                         thread {
                             val title = job.name + row.entrySet().joinToString("") { " ${it.value.asString}" }
-                            val done = runCatching { if (away(host)) refuse("the runner has lost its contact with GitHub") else one(job, row, host, scope) }.onFailure { note("JOB $title ${it.message}") }.getOrNull()
+                            val done = runCatching { if (away(host)) refuse("the runner has lost its contact with GitHub") else Run(job, row, host, scope).outputs() }.onFailure { note("JOB $title ${it.message}") }.getOrNull()
                             synchronized(results) {
                                 if (done == null) good = false else outputs[job.name] = done
                                 hosts[title] = host
@@ -185,82 +173,112 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             if (label != IMAGES && label != COMMON) return mapOf(rows.first() to label)
             if (pool.isEmpty()) return rows.take(3).withIndex().associate { (i, row) -> row to "r_${i + 1}" }
             if (rows.first().get("batch") == null) return rows.zip(pool).associate { (row, host) -> row to host.id }
-            val jobs = rows.mapIndexed { i, row ->
-                Job("j_$i", row.get("models").asString.substringBefore(' '), Mode.LOCAL_IMAGE, Instant.EPOCH, -i, IMAGE_DEMAND, requiresTrustedRunner = true)
-            }
             // GitHub gives no job to a runner that is not online.
-            val seen = PoolPlanner(planner).place(Snapshot(Origin.INTERNAL, Instant.EPOCH, jobs, PoolInventory.validated(pool.filterNot { attempt > 1 && away(it.id) })))
-            need(seen.assignments.isNotEmpty(), "no host takes a job: ${seen.blocked.map { it.reason }.distinct()}")
-            return seen.assignments.associate { rows[it.jobId.removePrefix("j_").toInt()] to it.runnerId }
+            val online = pool.filterNot { attempt > 1 && away(it.id) }
+            val hosts = spread(rows.size, online, IMAGE_DEMAND)
+            need(hosts.isNotEmpty(), "no host takes a job: ${online.map { it.refuses(IMAGE_DEMAND) }.distinct()}")
+            return rows.zip(hosts).toMap()
         }
 
-        /** The outputs of the job. Anything that goes wrong in it is an exception. */
-        private fun one(job: WorkflowJob, row: JsonObject, host: String, scope: Map<String, com.google.gson.JsonElement>): Map<String, String> {
-            val home = Files.createDirectories(place.resolve(host))
-            val (checkout, temp, state) = listOf("checkout", "temp", "state").map { home.resolve(it) }
-            wipe(temp)
-            for (own in listOf(temp, checkout)) Files.createDirectories(own)
-            if (Files.notExists(state)) Files.createDirectories(state).also { if (neutral) Files.createFile(it.resolve(NeutralInputs.MARK)) }
-            val known = scope + mapOf("matrix" to row)
-            val steps = mutableMapOf<String, Map<String, String>>()
-            val called = jsonOf(mapOf("workflow_repository" to ImageCaller.PUBLIC, "workflow_sha" to revision))
+        /** One job on one [host]. Its steps come one after the other, as on GitHub: behind a fault only those that ask for it. */
+        private inner class Run(private val job: WorkflowJob, row: JsonObject, private val host: String, private val scope: Map<String, com.google.gson.JsonElement>) {
+            private val home = Files.createDirectories(place.resolve(host))
+            private val checkout = home.resolve("checkout")
+            private val temp = home.resolve("temp").also(::wipe)
+            private val state = home.resolve("state")
+            private val known = scope + mapOf("matrix" to row)
+            /** The outputs of the steps so far, by their names in the workflow. */
+            private val steps = mutableMapOf<String, Map<String, String>>()
+            /** What a step has written into the environment of the later ones. */
+            private val later = mutableMapOf<String, String>()
             // Without the names of the runner, which GitHub does not know yet at this place.
-            val common = (workflow.top["env"] as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to Expression.fill("${it.value}", Scope(scope)) } + job.env.mapValues { Expression.fill(it.value, Scope(known)) }
-            val runner = jsonOf(mapOf("temp" to "$temp", "environment" to if (button) "github-hosted" else "self-hosted"))
-            fun seen(good: Boolean) = Scope(known + mapOf("job" to called, "runner" to runner, "env" to jsonOf(common), "steps" to jsonOf(steps.mapValues { mapOf("outputs" to it.value) })),
-                mapOf("success" to good, "failure" to !good, "always" to true, "cancelled" to false))
-            val later = mutableMapOf<String, String>()
-            var failed: String? = null
-            for (step in job.steps) {
-                val name = (step["name"] ?: step["uses"]) as String
-                try {
-                    if (!Expression.holds(step["if"] as? String, seen(failed == null))) continue
-                    val with = (step["with"] as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to Expression.fill("${it.value}", seen(true)) }
-                    val uses = step["uses"] as? String
-                    when {
-                        // These ask git or GitHub, and here is neither.
-                        name in listOf("Only the main form", "Get the history of main", "Only main of the project", "Only main of the project and whole words", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project", "Get the programs of an update package", "Make the change that belongs behind a wave", "Ask as a user does what each model is offered now", "Ask GitHub what is out", "Only a commit that main has asked everything") -> Unit
-                        name == "Name the commit" -> steps[step["id"] as String] = mapOf("revision" to revision)
-                        name == "Only a commit of main" -> { checkOut(checkout); steps[step["id"] as String] = mapOf("revision" to revision) }
-                        name == "Get the sources" -> { need(Expression.fill((step["env"] as Map<*, *>)["REVISION"] as String, seen(true)) == revision, "the sources of something else"); checkOut(checkout) }
-                        name == "Ask the public repository about the approval" -> later["LUMEN_APPROVAL_PLACE"] = "${answers(Files.createDirectories(temp.resolve("approval")), stage!!, revision, given.getValue("images"))}"
-                        name == "Ask whether the stages before were done" -> for (before in Approval.before(stage!!.stage)) need("$before ${given["images"]}" in stages, "the stage $before was not done for these images")
-                        name == "Lay the tables of main beside the programs" -> later["LUMEN_TABLES"] = "$checkout"
-                        "lumen.sh" in "${step["run"]}" -> {
-                            val own = (step["env"] as Map<*, *>).entries.filter { "secrets." !in "${it.value}" }.associate { "${it.key}" to Expression.fill("${it.value}", seen(true)) }
-                            val (environment, asked) = "${step["run"]}".trim().substringAfter("lumen.sh ").replace("\$STEPS", own["STEPS"].orEmpty()).split(' ').let { it.first() to it.drop(1) }
-                            need(environment == job.environment && asked.all { Button.environment(it) == environment }, "the job ${job.name} starts another stage than the one that was approved")
-                            follow(asked, own["LUMEN_START"].orEmpty(), job.title?.let { Expression.fill(it, Scope(scope)) } ?: job.name, Files.createDirectories(temp.resolve("lumen"))).let { said -> (step["id"] as? String)?.let { steps[it] = said } }
-                        }
-                        name == "Get a runner of GitHub ready" -> later += mapOf("LUMEN_IMAGE_SLOTS" to "4", "LUMEN_IMAGE_RUNNER" to "r_1")
-                        uses?.startsWith("actions/checkout@") == true -> { need(with["ref"] == revision || with["ref"] == "main" || button && with["ref"] == null, "a checkout of something else"); checkOut(checkout) }
-                        uses?.startsWith("actions/upload-artifact@") == true -> upload(checkout, with, artifacts)
-                        uses?.startsWith("actions/download-artifact@") == true -> download(with, with["run-id"]?.let { id -> id.toLong().let { if (it > STAGES) artifacts("stage-${it - STAGES}") else artifacts("${it - RUN}") } } ?: artifacts)
-                        step["run"] != null -> {
-                            val said = temp.resolve("said-${steps.size}-${step["id"] ?: "step"}")
-                            val own = (step["env"] as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to Expression.fill("${it.value}", seen(true)) }
-                            val whole = common + own + listOfNotNull(inputs?.let { "LUMEN_IMAGE_INPUTS" to "$it" } ?: ("LUMEN_IMAGE_REHEARSAL" to "yes"), if (button) null else "LUMEN_IMAGE_STORE" to "$store", "LUMEN_HANDOVER" to "$questions", "GITHUB_ENV" to "${temp.resolve("github-env")}") +
-                                // Only the stand-in of a stage gets a place and a token: nobody publishes from a rehearsal.
-                                (if (inputs == null) emptyMap() else mapOf("LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "$token")) +
-                                mapOf("GITHUB_RUN_ID" to github.get("run_id").asString, "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "$attempt", "LUMEN_REVISION" to revision, "GITHUB_REF" to "refs/heads/main",
-                                    "GITHUB_OUTPUT" to "$said", "GITHUB_STEP_SUMMARY" to "${home.resolve("summary-$number.md")}", "RUNNER_TEMP" to "$temp", "LUMEN_IMAGE_STATE" to "$state",
-                                    "LUMEN_IMAGE_RUNNER" to if (host.matches(NeutralInputs.RUNNER)) host else pool.firstOrNull()?.id ?: "r_1", "LUMEN_GRADLE_HOME" to "$gradle") + later + extra
-                            fun run() = bash(Expression.fill(step["run"] as String, seen(true)), checkout, whole, job.minutes)
-                            try {
-                                // Between two starts of a job somebody goes to the computer with the keys. Here that is at once.
-                                run()
-                                if (inputs != null && "signed.sh" in "${step["run"]}" && Files.isDirectory(checkout.resolve("image-plan/build/image-run/waits")) && answered && signs()) { neutralSigner(questions); run() }
-                            } finally {
-                                // As on GitHub, a step that fails keeps the outputs that it has written before.
-                                (step["id"] as? String)?.let { id -> steps[id] = if (Files.exists(said)) Files.readAllLines(said).associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap() }
-                            }
-                        }
-                        else -> refuse("the rehearsal has nothing for the step $name")
-                    }
-                } catch (stopped: Exception) { if (failed == null) failed = "step \"$name\": ${stopped.message}" }
+            private val common = filled(workflow.top["env"], Scope(scope)) + job.env.mapValues { Expression.fill(it.value, Scope(known)) }
+
+            init {
+                for (own in listOf(temp, checkout)) Files.createDirectories(own)
+                if (Files.notExists(state)) Files.createDirectories(state).also { if (neutral) Files.createFile(it.resolve(NeutralInputs.MARK)) }
             }
-            failed?.let { refuse(it) }
-            return job.outputs.mapValues { Expression.fill(it.value, seen(true)) }
+
+            private fun seen(good: Boolean = true) = Scope(known + mapOf("job" to jsonOf(mapOf("workflow_repository" to ImageCaller.PUBLIC, "workflow_sha" to revision)),
+                "runner" to jsonOf(mapOf("temp" to "$temp", "environment" to if (button) "github-hosted" else "self-hosted")), "env" to jsonOf(common), "steps" to jsonOf(steps.mapValues { mapOf("outputs" to it.value) })),
+                mapOf("success" to good, "failure" to !good, "always" to true, "cancelled" to false))
+
+            private fun filled(words: Any?, scope: Scope = seen()) = (words as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to Expression.fill("${it.value}", scope) }
+
+            /** The outputs of the job. Anything that goes wrong in it is an exception. */
+            fun outputs(): Map<String, String> {
+                var failed: String? = null
+                for (step in job.steps) try {
+                    if (Expression.holds(step["if"] as? String, seen(failed == null))) step(step)
+                } catch (stopped: Exception) { if (failed == null) failed = "step \"${step.title}\": ${stopped.message}" }
+                failed?.let { refuse(it) }
+                return job.outputs.mapValues { Expression.fill(it.value, seen()) }
+            }
+
+            private val Map<String, Any>.title get() = (this["name"] ?: this["uses"]) as String
+
+            private fun step(step: Map<String, Any>) {
+                val run = step["run"] as? String
+                val uses = step["uses"] as? String
+                when {
+                    step.title in ASK_GITHUB -> Unit
+                    step.title in inPlace -> inPlace.getValue(step.title)(step)
+                    run != null && "lumen.sh" in run -> project(step, run)
+                    uses != null -> action(uses.substringBefore('@'), filled(step["with"]))
+                    run != null -> shell(step, run)
+                    else -> refuse("the rehearsal has nothing for the step ${step.title}")
+                }
+            }
+
+            /** What stands in the place of a step that asks GitHub and whose answer the later ones need. */
+            private val inPlace: Map<String, (Map<String, Any>) -> Unit> = mapOf(
+                "Name the commit" to { step -> steps[step["id"] as String] = mapOf("revision" to revision) },
+                "Only a commit of main" to { step -> checkOut(checkout); steps[step["id"] as String] = mapOf("revision" to revision) },
+                "Get the sources" to { step -> need(filled(step["env"])["REVISION"] == revision, "the sources of something else"); checkOut(checkout) },
+                "Ask the public repository about the approval" to { _ -> later["LUMEN_APPROVAL_PLACE"] = "${answers(Files.createDirectories(temp.resolve("approval")), stage!!, revision, given.getValue("images"))}" },
+                "Ask whether the stages before were done" to { _ -> for (before in Approval.before(stage!!.stage)) need("$before ${given["images"]}" in stages, "the stage $before was not done for these images") },
+                "Lay the tables of main beside the programs" to { _ -> later["LUMEN_TABLES"] = "$checkout" },
+                "Get a runner of GitHub ready" to { _ -> later += mapOf("LUMEN_IMAGE_SLOTS" to "4", "LUMEN_IMAGE_RUNNER" to "r_1") },
+            )
+
+            /** What an approved job starts on the computers of the project. */
+            private fun project(step: Map<String, Any>, run: String) {
+                val own = filled((step["env"] as Map<*, *>).filterValues { "secrets." !in "$it" })
+                val words = run.trim().substringAfter("lumen.sh ").replace("\$STEPS", own["STEPS"].orEmpty()).split(' ')
+                val (environment, asked) = words.first() to words.drop(1)
+                need(environment == job.environment && asked.all { Button.environment(it) == environment }, "the job ${job.name} starts another stage than the one that was approved")
+                val said = follow(asked, own["LUMEN_START"].orEmpty(), job.title?.let { Expression.fill(it, Scope(scope)) } ?: job.name, Files.createDirectories(temp.resolve("lumen")))
+                (step["id"] as? String)?.let { steps[it] = said }
+            }
+
+            private fun action(name: String, with: Map<String, String>) = when (name) {
+                "actions/checkout" -> { need(with["ref"] == revision || with["ref"] == "main" || button && with["ref"] == null, "a checkout of something else"); checkOut(checkout) }
+                "actions/upload-artifact" -> upload(checkout, with, artifacts)
+                "actions/download-artifact" -> download(with, with["run-id"]?.toLong()?.let { if (it > STAGES) artifacts("stage-${it - STAGES}") else artifacts("${it - RUN}") } ?: artifacts)
+                else -> refuse("the rehearsal has nothing for the action $name")
+            }
+
+            private fun shell(step: Map<String, Any>, run: String) {
+                val said = temp.resolve("said-${steps.size}-${step["id"] ?: "step"}")
+                val environment = common + filled(step["env"]) + ofRunner() + mapOf("GITHUB_OUTPUT" to "$said") + later + extra
+                fun run() = bash(Expression.fill(run, seen()), checkout, environment, job.minutes)
+                try {
+                    run()
+                    // Between two starts of a job somebody goes to the computer with the keys. Here that is at once.
+                    if (inputs != null && "signed.sh" in run && Files.isDirectory(checkout.resolve("image-plan/build/image-run/waits")) && answered && signs()) { neutralSigner(questions); run() }
+                } finally {
+                    // As on GitHub, a step that fails keeps the outputs that it has written before.
+                    (step["id"] as? String)?.let { id -> steps[id] = if (Files.exists(said)) Files.readAllLines(said).associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap() }
+                }
+            }
+
+            /** What GitHub, the service of the runner and the person who has set up the computer give to every step. Only the stand-in of a stage gets a place and a token: nobody publishes from a rehearsal. */
+            private fun ofRunner(): Map<String, String> =
+                (if (inputs == null) mapOf("LUMEN_IMAGE_REHEARSAL" to "yes") else mapOf("LUMEN_IMAGE_INPUTS" to "$inputs", "LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "$token")) +
+                    (if (button) emptyMap() else mapOf("LUMEN_IMAGE_STORE" to "$store")) +
+                    mapOf("LUMEN_HANDOVER" to "$questions", "LUMEN_REVISION" to revision, "LUMEN_IMAGE_STATE" to "$state", "LUMEN_IMAGE_RUNNER" to if (host.matches(NeutralInputs.RUNNER)) host else pool.firstOrNull()?.id ?: "r_1",
+                        "LUMEN_GRADLE_HOME" to "$gradle", "GITHUB_RUN_ID" to github.get("run_id").asString, "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "$attempt", "GITHUB_REF" to "refs/heads/main",
+                        "GITHUB_ENV" to "${temp.resolve("github-env")}", "GITHUB_STEP_SUMMARY" to "${home.resolve("summary-$number.md")}", "RUNNER_TEMP" to "$temp")
         }
 
         /** What lumen.sh does without GitHub: each of [wanted] until it has ended well. The answer has `asked` if this run has to hang something out first. [title] is the name of the approved job. */
@@ -270,7 +288,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 var failed = 0
                 while (true) {
                     val ran = if (step != Button.IMAGES) start(LocalStage(0, step, PRESSED + number, word = word, job = title, again = attempt), revision) else made?.again() ?: run {
-                        val fields = FlatJson(form).parse().mapValues { "${it.value}" } + (ImageForm.APPROVAL to "${PRESSED + number}")
+                        val fields = ImageForm.fields(form).mapValues { "${it.value}" } + (ImageForm.APPROVAL to "${PRESSED + number}")
                         images(LocalStart(fields, generateSequence(number + 1) { it + 1 }.first { Files.notExists(place.resolve("artifacts-$it")) }), revision).also { made = it }.upTo(null)
                     }
                     val page = ran.artifacts.resolve("public/public.md").let { if (Files.exists(it)) Files.readString(it) else "" }
@@ -353,6 +371,9 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         /** The only person of a rehearsal who may release. */
         val OWNER = APPROVERS.first()
         private const val PRESSED = 9_700_000L
+        /** These steps ask git or GitHub, and here is neither. */
+        private val ASK_GITHUB = setOf("Only the main form", "Get the history of main", "Only main of the project", "Only main of the project and whole words", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project",
+            "Get the programs of an update package", "Make the change that belongs behind a wave", "Ask as a user does what each model is offered now", "Ask GitHub what is out", "Only a commit that main has asked everything")
 
         /** What GitHub would answer about the public run that let a stage go. A case may [change] the run. */
         fun answers(place: Path, asked: LocalStage, revision: String, word: String = asked.word!!, change: (JsonObject) -> Unit = {}): Path {

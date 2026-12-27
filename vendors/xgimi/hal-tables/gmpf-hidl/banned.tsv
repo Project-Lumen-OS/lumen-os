@@ -1,42 +1,70 @@
-# vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv: the calls of the HIDL gmpf interfaces that no Lumen app of the Z9X, the RS 20 and the T10 may send.
-# The rules of the packages (./gradlew :image-plan:appRules) refuse an app whose list of calls has one. By name: every firmware numbers IGmpf2 its own way.
-# A * stands for any letters.
-# interface	method	reason
-IGmpf	setALOnType	no such sensor
-IGmpf	setALOnOff	no such sensor
-IGmpf	setWBSampleData	factory white balance
-IGmpf	setRequestWBInfo	factory white balance
-IGmpf	dlpWhiteBalance	factory white balance
-IGmpf	setWhiteBalanceFlag	factory white balance
-IGmpf	startAutoColorCalibrationCheck	factory calibration of the colours
-IGmpf	startAutoColorCalibration	factory calibration of the colours
-IGmpf	wakeUp	power state
-IGmpf	setStandbyStage	power state
-IGmpf	goToShutdown	power state
-IGmpf	disconnectProjectorFocusManager	it would take the autofocus away from the vendor
-IGmpf	autoFocus	the vendor starts its autofocus itself, sendFocusStatus asks for it
-IGmpf	resetToDefaultEx	factory reset
-IGmpf	resetToDefault	factory reset
-IGmpf	factoryControlMotor	factory move of a motor
-IGmpf	gyroscopeCorrection	factory calibration of the sensor
-IGmpf	controlZoomMotor	large move of the zoom motor
-IGmpf	setZoomPPS	factory setting of the zoom motor
-IGmpf	setZoomSubdivisionLevel	factory setting of the zoom motor
-IGmpf	isPlayingHDRVideo	it disturbs the picture, getHdrType says the same
-IGmpf	getAmbientLight	the light sensor belongs to the vendor
-IGmpf	getDolbyAc4De	no such sound mode
-IGmpf	setDolbyAc4De	no such sound mode
-IGmpf	getDolbySurroundVirtual	no such sound mode
-IGmpf	setDolbySurroundVirtual	no such sound mode
-IGmpf	setDolbyVolumeLeveler	no such sound mode
-IGmpf	getRemoteVoiceTestResult	factory test of the remote
-IGmpf	startRemoteVoiceRecord	factory test of the remote
-IGmpf	getScreenZoomfactor	not reviewed
-IGmpf	enableAudioCertificationVersion	test mode of the sound
-IGmpf2	cleanAllCalibrationData	it deletes the calibration of the unit
-IGmpf2	getCurHwCurrent	the current of the light source belongs to the vendor
-IGmpf2	getLightOffDelay	not reviewed
-IGmpf2	lightOffDelay	not reviewed
-IGmpf2	setLightOffDelay	not reviewed
-IGmpf2	setTiltShiftSpeed	moves the lens shift motor
-IGmpf2	setTiltShiftMove	moves the lens shift motor
+# The calls of the vendor service that no app may send. ./gradlew :image-plan:appRules refuses an app whose list has one. A * in the name stands for any letters.
+# interfaces: the columns of codes.tsv that the line is for, - for every one.
+service	method	interfaces	why
+IGmpf	setALOnType	-	no such sensor
+IGmpf	setALOnOff	-	no such sensor
+IGmpf	setWBSampleData	-	factory white balance
+IGmpf	setRequestWBInfo	-	factory white balance
+IGmpf	dlpWhiteBalance	-	factory white balance
+IGmpf	setWhiteBalanceFlag	-	factory white balance
+IGmpf	startAutoColorCalibrationCheck	z9x-v6.15.62 rs20-v1.6.52 rs20-v1.6.55 t10-v1.6.3	factory calibration of the colours
+IGmpf	startAutoColorCalibration	z9x-v6.15.62 rs20-v1.6.52 rs20-v1.6.55 t10-v1.6.3	factory calibration of the colours
+IGmpf	wakeUp	-	power state
+IGmpf	setStandbyStage	-	power state
+IGmpf	goToShutdown	-	power state
+IGmpf	disconnectProjectorFocusManager	-	it would take the autofocus away from the vendor
+IGmpf	autoFocus	-	the vendor starts its autofocus itself, sendFocusStatus asks for it
+IGmpf	resetToDefaultEx	-	factory reset
+IGmpf	resetToDefault	-	factory reset
+IGmpf	factoryControlMotor	z9x-v6.15.62 rs20-v1.6.52 rs20-v1.6.55 t10-v1.6.3	factory move of a motor
+IGmpf	gyroscopeCorrection	-	factory calibration of the sensor
+IGmpf	controlZoomMotor	z9x-v6.15.62 rs20-v1.6.52 rs20-v1.6.55 t10-v1.6.3	large move of the zoom motor
+IGmpf	setZoomPPS	z9x-v6.15.62 rs20-v1.6.52 rs20-v1.6.55 t10-v1.6.3	factory setting of the zoom motor
+IGmpf	setZoomSubdivisionLevel	z9x-v6.15.62 rs20-v1.6.52 rs20-v1.6.55 t10-v1.6.3	factory setting of the zoom motor
+IGmpf	isPlayingHDRVideo	-	it disturbs the picture, getHdrType says the same
+IGmpf	getAmbientLight	-	the light sensor belongs to the vendor
+IGmpf	getDolbyAc4De	-	no such sound mode
+IGmpf	setDolbyAc4De	-	no such sound mode
+IGmpf	getDolbySurroundVirtual	-	no such sound mode
+IGmpf	setDolbySurroundVirtual	-	no such sound mode
+IGmpf	setDolbyVolumeLeveler	-	no such sound mode
+IGmpf	getRemoteVoiceTestResult	-	factory test of the remote
+IGmpf	startRemoteVoiceRecord	-	factory test of the remote
+IGmpf	getScreenZoomfactor	-	not reviewed
+IGmpf	enableAudioCertificationVersion	-	test mode of the sound
+IGmpf2	cleanAllCalibrationData	z9x-v6.15.62 rs20-v1.6.52 rs20-v1.6.55 t10-v1.6.3	it deletes the calibration of the unit
+IGmpf2	getCurHwCurrent	-	the current of the light source belongs to the vendor
+IGmpf2	getLightOffDelay	-	not reviewed
+IGmpf2	lightOffDelay	-	not reviewed
+IGmpf2	setLightOffDelay	-	not reviewed
+IGmpf2	setTiltShiftSpeed	-	moves the lens shift motor
+IGmpf2	setTiltShiftMove	-	moves the lens shift motor
+IGmpf	*factory*	play6-v1.7.116 play6-v1.1.67	factory mode
+IGmpf	*aging*	play6-v1.7.116 play6-v1.1.67	burn-in
+IGmpf	*cali*	play6-v1.7.116 play6-v1.1.67	calibration
+IGmpf2	*factory*	play6-v1.7.116 play6-v1.1.67	factory mode
+IGmpf2	*aging*	play6-v1.7.116 play6-v1.1.67	burn-in
+IGmpf2	*cali*	play6-v1.7.116 play6-v1.1.67	calibration
+IGmpf2	*McuUpgrade*	play6-v1.7.116 play6-v1.1.67	firmware of a chip
+IGmpf2	correctKeystone	play6-v1.7.116 play6-v1.1.67	the one axis keystone, never on this projector
+IGmpf	correctKeystone	play6-v1.7.116 play6-v1.1.67	nobody has reviewed it for this projector
+IGmpf	generateLogoByTrapezoid	play6-v1.7.116 play6-v1.1.67	the boot logo of the vendor stays as it is
+IGmpf	uiHeartBeatDo	play6-v1.7.116 play6-v1.1.67	vendor UI watchdog, nobody has reviewed it for this projector
+IGmpf	uiHeartBeatSet	play6-v1.7.116 play6-v1.1.67	vendor UI watchdog, nobody has reviewed it for this projector
+IGmpf	setAutoColorDefault	play6-v1.7.116 play6-v1.1.67	auto-colour calibration
+IGmpf	getPowerMode	play6-v1.7.116 play6-v1.1.67	power state
+IGmpf	getBootReason	play6-v1.7.116 play6-v1.1.67	power state
+IGmpf	getTravelMode	play6-v1.7.116 play6-v1.1.67	power state
+IGmpf	setTravelMode	play6-v1.7.116 play6-v1.1.67	power state
+IGmpf	getStandbyStage	play6-v1.7.116 play6-v1.1.67	power state
+IGmpf	setPowerOnMode	play6-v1.7.116 play6-v1.1.67	power state
+IGmpf2	setEnergyConMode	play6-v1.7.116 play6-v1.1.67	power state
+IGmpf2	setAutoEcoMode	play6-v1.7.116 play6-v1.1.67	power state
+IGmpf2	setCopowerDevicePairing	play6-v1.7.116 play6-v1.1.67	power state
+IGmpf2	setPantiltFunctionState	play6-v1.7.116 play6-v1.1.67	Pantilt writer
+IGmpf2	deletePantiltLocationInfo	play6-v1.7.116 play6-v1.1.67	Pantilt writer
+IGmpf2	savePantiltLocationInfo	play6-v1.7.116 play6-v1.1.67	Pantilt writer
+IGmpf2	setPantiltSpeed	play6-v1.7.116 play6-v1.1.67	Pantilt writer
+IGmpf2	pantiltElectricMove	play6-v1.7.116 play6-v1.1.67	Pantilt writer
+IGmpf	setFanMode	play6-v1.7.116 play6-v1.1.67	fan
+IGmpf	newAutoKst	play6-v1.7.116 play6-v1.1.67	not in the Play 6 clients

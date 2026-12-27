@@ -2,6 +2,7 @@
 package org.lumen.projector.geometry;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -110,6 +111,37 @@ public final class OwedCallsTest {
         assertThat(full.owe("warp")).isFalse();
         assertThat(full.inherit("warp")).isFalse();
         assertThat(full.mark("motor").owe()).isFalse();
+        OwedCalls.NotKept e = assertThrows(OwedCalls.NotKept.class, () -> full.mustOwe("warp"));
+        assertThat(e).hasMessageThat().contains("warp");
+    }
+
+    @Test
+    public void aKeyOnTheDiskIsOwedAndNothingIsThrown() throws Exception {
+        OwedCalls own = process();
+        own.mustOwe("warp");
+        assertThat(own.owed("warp")).isTrue();
+    }
+
+    /** It was not opened here, so what a dead process left under that key is settled as before. One that is open here stays the screen's. */
+    @Test
+    public void aKeyThatTheDiskRefusedIsNotOurs() {
+        process().owe("screen");
+        boolean[] full = {true};
+        OwedCalls next = new OwedCalls(new OwedCalls.Store() {
+            @Override public boolean get(String key) { return disk.get(key); }
+
+            @Override public boolean put(String key, boolean on) { return !(on && full[0]) && disk.put(key, on); }
+        }, (key, e) -> lost.add(key));
+        assertThat(next.owe("screen")).isFalse();
+        assertThat(settle(next)).isEqualTo(0);
+        assertThat(sent).containsExactly("screen");
+        full[0] = false;
+        assertThat(next.owe("screen")).isTrue();
+        full[0] = true;
+        assertThat(next.owe("screen")).isFalse();
+        assertThat(settle(next)).isEqualTo(0);
+        assertThat(sent).isEmpty();
+        assertThat(next.owed("screen")).isTrue();
     }
 
     /** What an older version wrote under another name is what a dead process left. */

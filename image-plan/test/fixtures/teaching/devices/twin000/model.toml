@@ -1,0 +1,19 @@
+extends = 'vendors/xgimi/lines/arm32'
+[facts]
+code = 'TWIN000'
+name = 'Teaching TWIN000'
+id = 'twin000'
+slug = 'twin000'
+
+[device]
+vendor_firmware = 'v1.2.11 v1.1.78'
+
+[image]
+projector = 'mt9681-rs30'
+
+[release]
+decision = 'OPEN'
+install = [
+    'TWIN000 v1.2.11 live',
+    'TWIN000 v1.1.78 live',
+]

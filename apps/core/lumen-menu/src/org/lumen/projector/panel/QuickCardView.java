@@ -11,6 +11,7 @@ import android.text.format.DateFormat;
 import android.view.View;
 import android.view.ViewGroup;
 
+import org.lumen.menu.FeatureId;
 import org.lumen.menu.quick.Density;
 import org.lumen.menu.quick.Placement;
 import org.lumen.menu.quick.QuickCatalog;
@@ -42,7 +43,7 @@ final class QuickCardView extends ViewGroup {
     private final RectF rect = new RectF();
     private final Clock clock;
     private final Map<String, CardTile> tiles = new LinkedHashMap<>();
-    /** The slider tiles by key (feature id), top to bottom; the light level is {@link MenuLayout#SLIDER}. */
+    /** The slider tiles by key (feature id), top to bottom; the light level is one of them. */
     private final Map<String, CardSliderRow> sliders = new LinkedHashMap<>();
     /** Where each child goes, design px from the card's top left (computed from the packed card). */
     private final Map<View, Rect> slots = new HashMap<>();
@@ -95,7 +96,7 @@ final class QuickCardView extends ViewGroup {
                     if (!has) return;
                     last = key;
                     CardTile t = tiles.get(key);
-                    clock.setLine(t != null && t.kind == CardTile.ROUND ? t.title() : null);
+                    clock.setLine(t != null && t.kind == CardTile.Kind.ROUND ? t.title() : null);
                 });
                 r.add(id);
             }
@@ -120,7 +121,7 @@ final class QuickCardView extends ViewGroup {
     CardTile tile(String key) { return tiles.get(key); }
 
     /** The brightness slider, or null. */
-    CardSliderRow lamp() { return sliders.get(MenuLayout.SLIDER); }
+    CardSliderRow lamp() { return sliders.get(FeatureId.LAMP.id); }
 
     View cell(String key) {
         CardSliderRow s = sliders.get(key);
@@ -158,7 +159,7 @@ final class QuickCardView extends ViewGroup {
     private View home() {
         View v = last == null ? null : cell(last);
         if (v != null && v.getVisibility() == VISIBLE) return v;
-        for (CardTile t : tiles.values()) if (t.kind == CardTile.WIDE && t.getVisibility() == VISIBLE) return t;
+        for (CardTile t : tiles.values()) if (t.kind == CardTile.Kind.WIDE && t.getVisibility() == VISIBLE) return t;
         for (int r = 1; r < rows.size(); r++) if (!rows.get(r).isEmpty()) return cell(rows.get(r).get(0));
         return rows.isEmpty() || rows.get(0).isEmpty() ? null : cell(rows.get(0).get(0));
     }
@@ -185,20 +186,24 @@ final class QuickCardView extends ViewGroup {
         clock.setHeading(title, sub);
     }
 
-    /** The pencil editor's mark (CardTile.MARK_*) on the item {@code key}, null: none. */
-    void setMark(String key, int mark) {
-        if (marked != null) {
-            CardTile t = tiles.get(marked);
-            if (t != null) t.setMark(0);
-        }
-        marked = mark == 0 ? null : key;
-        markKind = mark;
-        CardTile t = key == null ? null : tiles.get(key);
-        if (t != null) t.setMark(mark);
+    /** The pencil editor's mark on the item {@code key}; the one before loses its own. */
+    void setMark(String key, CardTile.Mark now) {
+        unmark();
+        marked = key;
+        mark = now;
+        CardTile t = tiles.get(key);
+        if (t != null) t.setMark(now);
         invalidate();
     }
 
-    private int markKind;
+    void unmark() {
+        CardTile t = marked == null ? null : tiles.get(marked);
+        if (t != null) t.setMark(null);
+        marked = null;
+        invalidate();
+    }
+
+    private CardTile.Mark mark;
 
     void setBar(boolean on) {
         bar = on;
@@ -225,7 +230,7 @@ final class QuickCardView extends ViewGroup {
      * button's name, so it changes with it.
      */
     void titleChanged(CardTile t) {
-        if (t.kind == CardTile.ROUND && t.hasFocus()) clock.setLine(t.title());
+        if (t.kind == CardTile.Kind.ROUND && t.hasFocus()) clock.setLine(t.title());
     }
 
     /** The theme changed: every part redraws in the new colours. */
@@ -332,7 +337,7 @@ final class QuickCardView extends ViewGroup {
         super.dispatchDraw(c);
         CardSliderRow s = marked == null ? null : sliders.get(marked);
         if (s == null || s.getVisibility() != VISIBLE) return;      // a slider's ring (tiles draw their own)
-        ring.setColor(markKind == CardTile.MARK_MOVING ? Theme.Color.WHITE : MenuStyle.SELECTED);
+        ring.setColor(mark == CardTile.Mark.MOVING ? Theme.Color.WHITE : MenuStyle.SELECTED);
         float in = ring.getStrokeWidth() / 2f, rad = Ui.pxf(getContext(), MenuLayout.TILE_RADIUS);
         rect.set(s.getLeft() + in, s.getTop() + in, s.getRight() - in, s.getBottom() - in);
         c.drawRoundRect(rect, rad, rad, ring);

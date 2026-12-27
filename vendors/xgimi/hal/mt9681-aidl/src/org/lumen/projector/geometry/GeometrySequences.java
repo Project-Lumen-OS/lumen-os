@@ -101,7 +101,7 @@ public final class GeometrySequences {
      * setTiltShiftMove(13, 0f) (ProjectorFocusManager 88, the lens shift home): stock sends it when
      * getShiftProfessionalMode() reads 1 and otherwise when the unit is not commercial and support_tiltshift_type is
      * 1 / 2 / 3 (X50: 2, consumer), so on the X50 always; the professional-mode read changes nothing and is not sent.
-     * DisplayManager 11 and ProjectorFocusManager 88 are allowed for LumenProjector only (devices/g0111/research/unbanned_lumenprojector.tsv). The return value is the switch back of the chip half.
+     * DisplayManager 11 and ProjectorFocusManager 88 are allowed for LumenProjector only (the column ban of vendors/xgimi/hal/mt9681-aidl/calls.tsv). The return value is the switch back of the chip half.
      */
     public static boolean keystoneReset(GeometryHal h) throws Exception {
         boolean back = iChipReset(h);
@@ -223,11 +223,8 @@ public final class GeometrySequences {
         @Override public void start() throws Exception {
             if (active) return;
             active = true;
-            akPaused = GeometryOwed.moveAkPaused() || h.get(HalToggle.MOVE_AK);
-            if (akPaused) {
-                GeometryOwed.pauseMoveAk(GeometryOwed.ANGLES_AK);
-                h.moveAkTriggerSet(false);
-            }
+            akPaused = (GeometryOwed.moveAkPaused() || h.get(HalToggle.MOVE_AK)) && GeometryOwed.pauseMoveAk(GeometryOwed.ANGLES_AK);
+            if (akPaused) h.moveAkTriggerSet(false);
             h.motionCalSet(true);
         }
 

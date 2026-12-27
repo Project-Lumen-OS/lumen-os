@@ -1,0 +1,19 @@
+extends = 'vendors/xgimi/lines/aidl'
+[facts]
+code = 'HB000'
+name = 'Teaching HB000'
+id = 'hb000'
+slug = 'hb000'
+
+[device]
+vendor_firmware = 'v1.0.1 v1.0.2'
+
+[image]
+projector = 'hb'
+
+[release]
+decision = 'OPEN'
+install = [
+    'HB000 v1.0.1 live',
+    'HB000 v1.0.2 live',
+]

@@ -18,6 +18,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
 
 import org.junit.After;
 import org.junit.Before;
@@ -54,7 +55,7 @@ public final class VendorGuardTest {
     private static final List<String> ROWS = List.of("zoom.move", "settings.high_altitude", "serial.switch", "picture.db_page.level", "picture.db_page.subtitle_top",
             "picture.db_page.subtitle_bottom", "picture.db_page.reset", "keystone.color_uniformity", "picture.anti_rbe_mode");
     private static final List<String> PROVEN = List.of("zoom", "projection.mode", "projection.rear", "keystone.manual", "keystone.restore", "keystone.fit_now");
-    private static final List<String> TRAITS = List.of("dolby_modes", "pan_tilt");
+    private static final List<String> TRAITS = List.of("dolby_modes", "pan_tilt", "halt_stop");
     private static final List<String> LIGHT = List.of("lamp", "boost", "picture.iris", "picture.dynamic_black", "picture.black_tuning");
     /** Around every range of the stock, and what a careless cast to a byte would let through. */
     private static final int[] PROBE = concat(VendorDoors.to(-300, 1100), VendorDoors.or(Integer.MIN_VALUE, -5001, -5000, -1000, 2160, 2161, 3840, 3841, 5000, 5001, 65536, 65537,
@@ -101,7 +102,7 @@ public final class VendorGuardTest {
         if ("lamp".equals(missing)) light.remove("boost");                         // a Boost without a light level is no table
         if ("picture.dynamic_black".equals(missing)) light.remove("picture.black_tuning");
         String t = MODEL + "\trows\t" + String.join(" ", rows) + "\n" + MODEL + "\tlight\t" + String.join(" ", light) + "\n"
-                + MODEL + "\ttraits\toriginal_frame" + ("dolby_modes".equals(missing) ? "" : " dolby_modes") + ("pan_tilt".equals(missing) ? "" : " pan_tilt") + "\n"
+                + MODEL + "\ttraits\toriginal_frame" + TRAITS.stream().filter(trait -> !trait.equals(missing)).map(trait -> " " + trait).collect(Collectors.joining()) + "\n"
                 + MODEL + "\tproven\t" + String.join(" ", proven) + "\n";
         if (light.contains("picture.iris")) t += MODEL + "\tpicture.iris\tf2 dynamic\n";
         ModelMenu.use(ModelMenu.parse(t, PictureModes.parse(MODES)));
@@ -278,7 +279,7 @@ public final class VendorGuardTest {
     /** A gmpf interface whose hash the rule of the model does not name may have other calls at the same numbers. */
     @Test public void aFirmwareThatNobodyHasReadHearsNothing() {
         tablesWithout("");
-        for (Stock s : new Stock[] {Stock.RS30_FLAGSHIP, Stock.RS30_ULTRA, Stock.RS30_OLD_V1227, Stock.MIRA}) {
+        for (Stock s : new Stock[] {Stock.RS30_FLAGSHIP, Stock.DANGBEI, Stock.RS30_ULTRA, Stock.RS30_OLD_V1227, Stock.MIRA}) {
             FakeVendor.start(s);
             onHal(() -> {
                 App app = App.on(MODEL);
@@ -299,6 +300,9 @@ public final class VendorGuardTest {
             Stock.X50_V1254, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
             Stock.X50_V1264, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
             Stock.TITAN_V1299, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
+            // the stock there has no lens memory, and its HDMI window does not ask for the colour space
+            Stock.DANGBEI, Set.of("getNimbleOpticalPosList", "createNimbleOpticalPos", "updateNimbleOpticalPos", "deleteNimbleOpticalPos", "executeNimbleOpticalPos",
+                    "getCurNimbleOpticalStatus", "getHdmiColorSpaceInfo"),
             // the menu of the stock there has neither a lens memory nor a rainbow reduction, and the lens of these models has no motor
             Stock.MIRA, Set.of("getNimbleOpticalPosList", "createNimbleOpticalPos", "updateNimbleOpticalPos", "deleteNimbleOpticalPos", "executeNimbleOpticalPos",
                     "getUitiltShiftSwithStatus", "isKeystoneAdjusted", "getRainbowReductionStatus", "setRainbowReductionStatus"));
@@ -346,8 +350,9 @@ public final class VendorGuardTest {
             case "timing step": return menu.options(FeatureId.PICTURE_MEMC).contains("original");
             // the stock hides the horizontal angle over a head
             case "pan_tilt": return menu.has(FeatureId.ZOOM_MOVE) && !menu.has(FeatureId.KEYSTONE_ANGLE_H);
-            case "zoom": case "projection.mode": case "projection.rear": case "keystone.manual": case "keystone.restore": return true;
-            case "keystone.fit_now": return !code.equals("G0153");
+            // the stocks whose shutdown somebody has read
+            case "halt_stop": return Set.of("G0111", "G0100", "G0153").contains(code);
+            case "zoom": case "projection.mode": case "projection.rear": case "keystone.manual": case "keystone.restore": case "keystone.fit_now": return true;
             default: break;
         }
         if (d.needs.equals("picture.db_page.level") && menu.has(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL)) return true;

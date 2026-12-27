@@ -78,6 +78,24 @@ final class SkyLook {
 
     private final double[] mTmp = new double[4];
 
+    /**
+     * What one weather does to the scene. A veil of one colour lies over the sky, {@code veilA} strong by day and at least {@code deck} of that by night,
+     * {@code clear} is how much of sun, moon and stars comes through, {@code land} how much of the light reaches the land.
+     */
+    private record Air(int veil, float veilA, float deck, float clear, float land, int clouds, float cloudA) {
+        static Air of(int weather) {
+            return switch (weather) {
+                case CLOUDS -> new Air(0xFF6A737D, 0.32f, 0.35f, 0.45f, 0.92f, 4, 0.6f); // theme: sky art
+                case FOG -> new Air(0xFF8C949B, 0.42f, 0.35f, 0f, 0.9f, 2, 0.6f); // theme: sky art
+                case RAIN -> new Air(0xFF3A424C, 0.55f, 0.35f, 0f, 0.75f, 5, 0.6f); // theme: sky art
+                case SNOW -> new Air(0xFF9AA3AC, 0.42f, 0.35f, 0f, 0.9f, 5, 0.6f); // theme: sky art
+                // a closed cloud deck: no sun disc, moon, stars; it covers most of the dusk colours too. The colour of its veil goes with the sun behind it (sky)
+                case OVERCAST -> new Air(0, 0.86f, 0.55f, 0f, 0.88f, 5, 0.6f);
+                default -> new Air(0, 0f, 0f, 1f, 1f, 1, 0.35f);
+            };
+        }
+    }
+
     void compute(long utcMillis, long tzOffsetMs, double latDeg, double lonDeg, int sceneIdx, int weatherIdx) {
         utc = utcMillis;
         lat = latDeg;
@@ -98,33 +116,46 @@ final class SkyLook {
         moonK = (float) mTmp[2];
         moonWaxing = mTmp[3] > 0;
 
-        // sky palette keyed by the sun elevation, then the weather overlay
-        skyKeys(el);
-        int over;
-        float overA;
-        switch (weather) {
-            case CLOUDS: over = 0xFF6A737D; overA = 0.32f; break; // theme: sky art
-            case FOG: over = 0xFF8C949B; overA = 0.42f; break; // theme: sky art
-            case RAIN: over = 0xFF3A424C; overA = 0.55f; break; // theme: sky art
-            case SNOW: over = 0xFF9AA3AC; overA = 0.42f; break; // theme: sky art
-            // a closed cloud deck: a light grey day keyed to the sun behind it, slate at dusk, dark at night
-            case OVERCAST: over = mix(0xFF262B31, 0xFFC5CBD1, clamp01((el + 6) / 22f)); overA = 0.86f; break; // theme: sky art
-            default: over = 0; overA = 0;
-        }
-        if (overA > 0) {
-            // overcast: the deck covers most of the dusk colours too (at least 0.55 of its strength)
-            float f = overA * clamp((el + 12) / 20f, weather == OVERCAST ? 0.55f : 0.35f, 1f);
-            skyTop = mix(skyTop, over, f);
-            skyMid = mix(skyMid, over, f);
-            skyLow = mix(skyLow, over, f);
-        }
-        clear = weather == CLEAR ? 1f : weather == CLOUDS ? 0.45f : 0f;   // overcast 0: no sun disc, moon, stars
+        Air air = Air.of(weather);
+        clear = air.clear;
+        sky(air);
         light = clamp01((el + 6) / 22f);
         dark = clamp01((-el - 2) / 10f);
         warm = 0.25f * clamp01((el + 4) / 2f) * clamp01((9 - el) / 2f);
         midStop = 0.48f * horizon / 660f;
         lowStop = Math.min(0.98f, 0.66f * horizon / 660f);
 
+        lights();
+        land(air);
+        clouds(air);
+        fog();
+        birds = el > 3 && (clear > 0 || weather == OVERCAST) && season[WINTER] < 0.5f && scene != CITY;
+        birdColor = mix(0xFF2A3138, 0xFF4A5560, light); // theme: sky art
+        starA = clear > 0 ? clamp01((-el - 6) / 6f) * (0.25f + 0.75f * clear) : 0f;
+        glints();
+        flies = scene == HILLS && season[SUMMER] > 0.5f && dark > 0.4f && clear > 0;
+        precip = weather == RAIN || weather == SNOW ? weather : 0;
+
+        windows = dark;
+        float h = localHour;
+        // after midnight windows go out (60 % by 3:00); early risers light some again from 5:00
+        late = h < 3 ? 0.6f * h / 3f : h < 5 ? 0.6f - 0.15f * (h - 3) : h < 7 ? 0.15f * (7 - h) : 0f;
+    }
+
+    /** The palette keyed by the sun elevation, and the veil of the weather over it. */
+    private void sky(Air air) {
+        skyKeys(el);
+        if (air.veilA == 0) return;
+        // the closed deck: a light grey day, slate at dusk, dark at night
+        int veil = weather == OVERCAST ? mix(0xFF262B31, 0xFFC5CBD1, clamp01((el + 6) / 22f)) : air.veil; // theme: sky art
+        float f = air.veilA * clamp((el + 12) / 20f, air.deck, 1f);
+        skyTop = mix(skyTop, veil, f);
+        skyMid = mix(skyMid, veil, f);
+        skyLow = mix(skyLow, veil, f);
+    }
+
+    /** Sun and moon. */
+    private void lights() {
         // sun: azimuth 30..330 across the width, 11 px per degree above the horizon
         sunX = axX(az);
         sunY = horizon - el * 11;
@@ -140,7 +171,10 @@ final class SkyLook {
         moonA = (0.3f + 0.7f * clamp01(-el / 6f)) * (clear >= 1 ? 1f : 0.7f);
         moonGlowA = 0.55f * moonK * clamp01((-el - 2) / 6f) * clear;
         moonAngle = (float) Math.atan2(sunY - moonY, sunX - moonX);
+    }
 
+    /** The season's colours of the land in this light. */
+    private void land(Air air) {
         // season by the local date (south: shifted half a year; tropics: always summer)
         seasons();
         if (weather == SNOW) {
@@ -151,10 +185,8 @@ final class SkyLook {
         snow = season[WINTER];
         capScale = 0.35f + 0.65f * Math.max(snow, weather == SNOW ? 1f : 0f);
 
-        float wl = weather == RAIN ? 0.75f : weather == OVERCAST ? 0.88f : weather == FOG || weather == SNOW ? 0.9f
-                : weather == CLOUDS ? 0.92f : 1f;
         float moonLit = moonEl > 0 && clear > 0 ? 0.06f * moonK * dark : 0f;
-        landLight = clamp01(light * wl + moonLit);
+        landLight = clamp01(light * air.land + moonLit);
         float l = landLight;
         far = mix(mix(blend(FAR0), blend(FAR1), l), 0xFFF2A070, warm * 0.5f); // theme: sky art
         mid = mix(mix(blend(MID0), blend(MID1), l), 0xFFD08050, warm * 0.3f); // theme: sky art
@@ -174,17 +206,21 @@ final class SkyLook {
         }
         seaTop = mix(skyLow, 0xFF0B1A26, 0.5f); // theme: sky art
         seaBottom = mix(skyTop, 0xFF03060A, 0.55f); // theme: sky art
+    }
 
-        // clouds (lit from below by a low sun), fog, birds, stars, glints, fireflies, precipitation
-        cloudN = weather == CLEAR ? 1 : weather == CLOUDS ? 4 : weather == FOG ? 2 : 5;
+    /** Lit from below by a low sun. */
+    private void clouds(Air air) {
+        cloudN = air.clouds;
         cloudColor = mix(0xFF1E2530, 0xFFF4F5F7, light); // theme: sky art
         if (weather == RAIN) cloudColor = mix(cloudColor, 0xFF3A424C, 0.4f); // theme: sky art
         if (weather == OVERCAST) cloudColor = mix(cloudColor, 0xFF8F979F, 0.35f); // theme: sky art, grey streaks in the deck
         cloudColor = mix(cloudColor, glowColor, warm * 1.6f * (clear > 0 ? 1f : 0.4f)); // dusk tints them
-        cloudA = weather == CLEAR ? 0.35f : 0.6f;
+        cloudA = air.cloudA;
         rimColor = sunColor;
         rimA = el > -4 && el < 10 ? (clear > 0 ? 0.55f : 0.12f) : 0f; // dusk light under the clouds
+    }
 
+    private void fog() {
         fogN = 0;
         if (weather == FOG) {
             fogN = 3;
@@ -199,12 +235,10 @@ final class SkyLook {
             fogY[1] = horizon + 150;
             fogA[1] = 0.16f;
         }
+    }
 
-        birds = el > 3 && (weather == CLEAR || weather == CLOUDS || weather == OVERCAST) && season[WINTER] < 0.5f
-                && scene != CITY;
-        birdColor = mix(0xFF2A3138, 0xFF4A5560, light); // theme: sky art
-        starA = clear > 0 ? clamp01((-el - 6) / 6f) * (0.25f + 0.75f * clear) : 0f;
-
+    /** The sun or the moon on the water. */
+    private void glints() {
         glintN = 0;
         if (scene == SEA || scene == MOUNTAINS) {
             if (sunShow) {
@@ -224,13 +258,6 @@ final class SkyLook {
                 glintMaxY = scene == SEA ? 1080 : 925; // the lake ends at the near banks
             }
         }
-        flies = scene == HILLS && season[SUMMER] > 0.5f && dark > 0.4f && (weather == CLEAR || weather == CLOUDS);
-        precip = weather == RAIN || weather == SNOW ? weather : 0;
-
-        windows = dark;
-        float h = localHour;
-        // after midnight windows go out (60 % by 3:00); early risers light some again from 5:00
-        late = h < 3 ? 0.6f * h / 3f : h < 5 ? 0.6f - 0.15f * (h - 3) : h < 7 ? 0.15f * (7 - h) : 0f;
     }
 
     // ------------------------------------------------------------------ daily scene

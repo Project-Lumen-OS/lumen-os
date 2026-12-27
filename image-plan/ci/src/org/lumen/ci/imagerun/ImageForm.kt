@@ -2,18 +2,19 @@
 package org.lumen.ci.imagerun
 
 import com.google.gson.Gson
-import org.lumen.ci.form.FlatJson
+import com.google.gson.JsonPrimitive
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
+import org.lumen.imageplan.readJsonObject
 
 /**
  * Live is a way to deliver a Beta or a Stable, never a kind of its own. Only these two go out ([goesOut]). A check is made for a look. A trial has signed files and a version that takes no number of
  * a beta, for our own projectors, see TrialVersion.
  */
 enum class Kind(val goesOut: Boolean) { CHECK(false), TRIAL(false), BETA(true), STABLE(true) }
-/** Lumen Live starts the image, and an installed system updates itself to it. Whoever has started it live may install it for good where revisions.tsv allows that. */
-enum class Way { OTA, LIVE }
+/** Lumen Live starts the image, and an installed system updates itself to it. Whoever has started it live may install it for good where `install` of its model allows that. */
+enum class Way { OTA, LIVE; val word = name.lowercase() }
 
 internal sealed interface Choice {
     data object All : Choice
@@ -82,11 +83,16 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
         private val REVISION = Regex("[A-Za-z0-9][A-Za-z0-9._/-]{0,99}")
         private val TRIAL = Regex("trial([1-9][0-9]?)")
 
+        /** What a form has sent: one table, in which every field is a text or a switch. */
+        fun fields(raw: String): Map<String, Any> = readJsonObject(raw.encodeToByteArray()).asMap().mapValues { (name, value) ->
+            (value as? JsonPrimitive)?.takeIf { !it.isNumber }?.run { if (isBoolean) asBoolean else asString } ?: throw IllegalArgumentException("$name is no text and no switch")
+        }
+
         /** [unfinished] are the images that the run of this number has planned and not made. */
         fun read(raw: String, registry: Registry, unfinished: (Long) -> List<String> = { refuse("nobody gave the plan of the earlier run") }): ImageForm {
             need(raw.length in 2..2048, "the form is empty or too long")
             // A field that is there twice is refused by the reader, whatever its values are.
-            val sent = try { FlatJson(raw).parse() } catch (_: RuntimeException) { refuse("the form is not one flat object with each field once") }
+            val sent = try { fields(raw) } catch (_: IllegalArgumentException) { refuse("the form is not one flat object with each field once") }
             need(sent[STOCK].let { it == null || it == "all" }, "a model has one image for all of its stocks: leave the field stock on all")
             need(sent[IMAGES].let { it == null || it == "" }, "images names some that are made already, so nothing is left to make")
             val given = sent - STOCK - IMAGES - APPROVAL
@@ -117,7 +123,7 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
          * The form [raw], which [read] has taken, as one line for the form of the private repository. A word of the list goes into the text field: GitHub refuses
          * a word that the list over there does not have yet, such as that of a new model. [commit] is the one that somebody approves, whatever main is later.
          */
-        fun handOn(raw: String, commit: String): String = (defaults + (FlatJson(raw).parse() - STOCK - IMAGES) + ("revision" to commit)).let { form ->
+        fun handOn(raw: String, commit: String): String = (defaults + (fields(raw) - STOCK - IMAGES) + ("revision" to commit)).let { form ->
             Gson().toJson(if (form["target"] == Choice.NOTHING) form else form + mapOf("target" to Choice.NOTHING, "models" to form["target"]))
         }
 
@@ -133,7 +139,7 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
         private fun choice(word: String, registry: Registry): Choice {
             need(word != Choice.NOTHING && word.isNotBlank(), "choose a model, a family, a brand or all")
             need(word.none { it in ",;+ \t\n" }, "target is one word, several belong into the field models")
-            need(word !in registry.excluded, "$word is excluded")
+            need(word !in registry.described, "$word is only described and has no image")
             registry.profiles.values.singleOrNull { word in it.members && word != it.id }?.let { refuse("$word runs the image of ${it.id}, choose ${it.id}") }
             need(word in Choice.words(registry), "unknown model or family")
             return when {

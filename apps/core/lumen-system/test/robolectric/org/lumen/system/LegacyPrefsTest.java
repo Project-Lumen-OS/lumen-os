@@ -66,4 +66,19 @@ public final class LegacyPrefsTest {
         check(LegacyPrefs.move(data, rows) == 0, "the second start moves nothing");
         check(LegacyPrefs.move(null, rows) == 0, "no storage: nothing");
     }
+
+    /** Android reads a backup over its file. One under the new name that does not go would hide the settings that move there. */
+    @Test public void aBackupThatDoesNotGoKeepsTheOldFile() throws Exception {
+        File data = Files.createTempDirectory("legacy_prefs").toFile();
+        File sp = new File(data, "shared_prefs");
+        String[] r = rows.get(0);
+        File bak = new File(sp, r[1] + ".xml.bak");
+        write(new File(sp, r[0] + ".xml"), "<map>old</map>");
+        write(new File(bak, "stays"), "");
+        check(LegacyPrefs.move(data, rows) == 0, "nothing moves");
+        check("<map>old</map>".equals(read(new File(sp, r[0] + ".xml"))), "the settings are where they were");
+        check(new File(bak, "stays").delete(), "now it can go");
+        check(LegacyPrefs.move(data, rows) == 1, "the next start moves it");
+        check("<map>old</map>".equals(read(new File(sp, r[1] + ".xml"))), "with the user's values");
+    }
 }

@@ -25,7 +25,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.GZIPInputStream;
 
 import org.junit.jupiter.api.Test;
-import org.lumen.json.Json;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleweb.WebAccess;
 import org.lumen.netapi.Http;
@@ -114,8 +113,8 @@ final class ReportTest {
 
     static Object parse(String s) {
         try {
-            return Json.parse(s);
-        } catch (Json.BadJson e) {
+            return Http.parse(s);
+        } catch (Http.Bad e) {
             throw new IllegalStateException(e);
         }
     }
@@ -183,7 +182,7 @@ final class ReportTest {
         // CEC: the last 10 minutes, valid frames and 5 V lines only
         HdmiReport c = report();
         List<String> frames = new ArrayList<>();
-        for (HdmiReport.Message x : c.messages) frames.add(x.d + " " + x.f);
+        for (HdmiReport.Message x : c.messages) frames.add(x.d() + " " + x.f());
         eq("the last 10 minutes, valid entries only", Arrays.asList("S 04:8F", "H port=1 connected=true", "R 4F:82:10:00"), frames);
         yes("timed", c.timed);
         HdmiReport late = HdmiReport.of(info(), null, null, history(new String[] {"R"}, new String[] {"40:04"},
@@ -198,15 +197,15 @@ final class ReportTest {
         HdmiReport u = HdmiReport.of(info(), null, null, history(dirs, fr, null), NOW);
         yes("untimed", !u.timed);
         eq("at most 300 messages", HdmiReport.MAX_MESSAGES, u.messages.size());
-        eq("the newest kept", "40:8F", u.messages.get(u.messages.size() - 1).f);
-        eq("untimed messages carry no time", 0L, u.messages.get(0).t);
-        eq("a device's name without control characters", "Soundbar", c.devices.get(1).name);
+        eq("the newest kept", "40:8F", u.messages.get(u.messages.size() - 1).f());
+        eq("untimed messages carry no time", 0L, u.messages.get(0).t());
+        eq("a device's name without control characters", "Soundbar", c.devices.get(1).name());
         HdmiReport odd = HdmiReport.of(info(), null, ok(CoreProtocol.KEY_LOGICAL, new int[] {4, 16, -1},
                 CoreProtocol.KEY_PHYSICALS, new int[] {0x10000, 0, 0}, CoreProtocol.KEY_VENDORS, new int[] {0x1000000, 0, 0},
                 CoreProtocol.KEY_NAMES, new String[] {"a", "b", "c"}), history(new String[] {"R"}, new String[] {"40:04"}, null), NOW);
         eq("only logical addresses 0 to 15", 1, odd.devices.size());
-        eq("a physical address beyond 16 bits is not known", -1, odd.devices.get(0).physical);
-        eq("a vendor id beyond 24 bits is not known", -1, odd.devices.get(0).vendor);
+        eq("a physical address beyond 16 bits is not known", -1, odd.devices.get(0).physical());
+        eq("a vendor id beyond 24 bits is not known", -1, odd.devices.get(0).vendor());
         // the description
         StringBuilder longNote = new StringBuilder();
         for (int k = 0; k < 1500; k++) longNote.append('a');
@@ -232,11 +231,11 @@ final class ReportTest {
         String s = all.toString(), flat = s.replace(" ", "").replace("\n", "");
         for (String v : new String[] {r.model, r.lumen, r.stock, r.unit, "HDMI 2 drops to 1080p"}) yes("the screen shows " + v, s.contains(v));
         for (HdmiReport.Edid e : r.edid) {
-            yes("the screen shows EDID " + e.name, s.contains(e.name));
-            yes("the screen shows every byte of " + e.name, flat.contains(e.hex));
+            yes("the screen shows EDID " + e.name(), s.contains(e.name()));
+            yes("the screen shows every byte of " + e.name(), flat.contains(e.hex()));
         }
-        for (HdmiReport.Message m : r.messages) yes("the screen shows the message " + m.f, s.contains(m.d + "  " + m.f));
-        for (HdmiReport.Device d : r.devices) yes("the screen shows the device " + d.name, s.contains(d.name));
+        for (HdmiReport.Message m : r.messages) yes("the screen shows the message " + m.f(), s.contains(m.d() + "  " + m.f()));
+        for (HdmiReport.Device d : r.devices) yes("the screen shows the device " + d.name(), s.contains(d.name()));
         yes("the time of a message", s.contains("10:15:07  S  04:8F"));
         yes("what never goes", s.contains(Texts.NEVER));
         yes("the screen holds no serial hash", !s.contains(SERIAL_SHA));

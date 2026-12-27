@@ -5,13 +5,16 @@ import android.content.SharedPreferences;
 import android.os.RemoteException;
 import android.util.Log;
 
+import org.lumen.projector.Marks;
+
 /**
  * The light level that a page of the Play 6 borrows from the user while it shows (the ambient light, the lens mode).
  * The user's level goes back at the end, but only while the projector still reads the level the page set: a level
  * that somebody changed meanwhile stays.
  *
- * The mark {the user's level * 100 + ours} is stored before the level is written, in the page's own preference file, so
+ * The mark {the user's level * 100 + ours} is on the disk before the level is written, in the page's own preference file, so
  * a level left by a dead process is given back too, and a page that opens over such a mark still knows the user's level.
+ * Without the mark the level stays as it is: the page is as bright as the picture before it, and the keys of the lens mode do nothing.
  * All calls with a {@link LampLevel} run on the family's HAL thread (IGmpf 177 reads, 176 writes).
  */
 public final class LevelLoan {
@@ -39,7 +42,10 @@ public final class LevelLoan {
                 Log.i(tag, "brightness: 177 reads " + cur + ", wanted " + want + ": left as it is");
                 return;
             }
-            mark(page, users(page, cur), want);
+            if (!mark(page, users(page, cur), want)) {
+                Log.w(tag, "brightness: the mark is not on the disk, left as it is");
+                return;
+            }
             g.set(want);                                        // 176
             Log.i(tag, "brightness: 176(" + want + ") (was " + cur + "), 177 now " + g.get());
         } catch (Throwable t) {
@@ -60,12 +66,19 @@ public final class LevelLoan {
         int next = Math.max(MIN, Math.min(MAX, level + delta));
         if (next == level) return level;
         int user = users(page, level);
-        mark(page, user, next);
+        if (!mark(page, user, next)) {
+            Log.w(tag, "brightness: the mark is not on the disk, key ignored");
+            return level;
+        }
         g.set(next);                                            // 176
         int now = g.get();                                      // 177 (the vendor may cap it on battery)
         Log.i(tag, "brightness: 176(" + next + "), 177 now " + now + " (the user's " + user + ")");
         level = valid(now) ? now : next;
-        if (level != next) mark(page, user, level);
+        if (level != next && !mark(page, user, level)) {        // nobody would know this level as ours: the user's again
+            g.set(user);
+            paid(page);
+            level = user;
+        }
         return level;
     }
 
@@ -83,7 +96,7 @@ public final class LevelLoan {
             } else {
                 Log.i(tag, why + ": 177 reads " + cur + ", ours " + ours + ", the user's " + user + ": left as it is");
             }
-            page.edit().putInt(KEY, 0).commit();
+            paid(page);
         } catch (Throwable t) {
             Log.w(tag, why + ": brightness restore: " + t + " (mark kept)");
         }
@@ -95,9 +108,12 @@ public final class LevelLoan {
         return m % 100 == cur && valid(user) ? user : cur;
     }
 
-    private static void mark(SharedPreferences page, int user, int ours) {
-        page.edit().putInt(KEY, user * 100 + ours).commit();
+    /** On the disk when it returns true. False: the mark is as it was. */
+    private static boolean mark(SharedPreferences page, int user, int ours) {
+        return Marks.keep(page, e -> e.putInt(KEY, user * 100 + ours), KEY);
     }
+
+    private static void paid(SharedPreferences page) { Marks.paid(page, e -> e.putInt(KEY, 0)); }
 
     private static boolean valid(int level) { return level >= MIN && level <= MAX; }
 }

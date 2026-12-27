@@ -87,7 +87,6 @@
     <string name="lumen_device_name">Nome dispositivo</string>
     <string name="lumen_diagnostics">Diagnostica</string>
     <string name="lumen_done">Fatto</string>
-    <string name="lumen_dynamic_black_enhancement">Miglioramento dinamico del nero</string>
     <string name="lumen_dynamic_contrast">Contrasto dinamico</string>
     <string name="lumen_enhanced_hdmi_2_0">Avanzata (HDMI 2.0)</string>
     <string name="lumen_equalizer">Equalizzatore</string>

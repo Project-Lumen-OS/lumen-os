@@ -87,7 +87,6 @@
     <string name="lumen_device_name">기기 이름</string>
     <string name="lumen_diagnostics">진단</string>
     <string name="lumen_done">완료</string>
-    <string name="lumen_dynamic_black_enhancement">다이내믹 블랙 강화</string>
     <string name="lumen_dynamic_contrast">다이내믹 명암비</string>
     <string name="lumen_enhanced_hdmi_2_0">향상 (HDMI 2.0)</string>
     <string name="lumen_equalizer">이퀄라이저</string>

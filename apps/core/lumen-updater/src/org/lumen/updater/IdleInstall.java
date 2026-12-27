@@ -6,6 +6,9 @@ import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.media.AudioManager;
 import android.util.Log;
 
@@ -80,7 +83,7 @@ final class IdleInstall {
     static boolean free(Context c) {
         AudioManager am = c.getSystemService(AudioManager.class);
         boolean playing = am != null && am.isMusicActive();
-        ComponentName home = Notice.home(c), front = front(c);
+        ComponentName home = home(c), front = front(c);
         String h = home == null ? null : home.flattenToString(), f = front == null ? null : front.flattenToString();
         boolean ok = AutoMode.idleFree(h, f, playing);
         String why = ok ? "" : "front " + f + ", playing " + playing;
@@ -89,6 +92,16 @@ final class IdleInstall {
             if (!ok) Log.i(Ota.TAG, "auto install waits: " + why);
         }
         return ok;
+    }
+
+    /** The default home activity (Lumen Home or another launcher; visible through the manifest's HOME query). */
+    private static ComponentName home(Context c) {
+        ResolveInfo ri = c.getPackageManager().resolveActivity(
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+        if (ri == null || ri.activityInfo == null) return null;
+        // an activity-alias runs as its target: that is the class the task list reports
+        String cls = ri.activityInfo.targetActivity != null ? ri.activityInfo.targetActivity : ri.activityInfo.name;
+        return new ComponentName(ri.activityInfo.packageName, cls);
     }
 
     /** The activity in front, the one under the screensaver while it shows (REAL_GET_TASKS: every app's task). */

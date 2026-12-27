@@ -11,7 +11,7 @@ import java.nio.ByteBuffer;
  * MT5877 lines (stock getprop init.svc.tv-mtkvsscapture-hal-1-0). Plain Java over {@link Out} / {@link In}, so host
  * tests read every byte position. The calls go only through the family's one HAL client (the MT9681 projectors' Gmpf,
  * interface MTK_VSS with its own guard: version 1 and that hash; codes in its HalCodes, proven against
- * vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv), which puts this wire on its parcels.
+ * vendors/xgimi/hal-tables/mtk-vss-aidl/codes.tsv), which puts this wire on its parcels.
  */
 public final class VssWire {
     private VssWire() {}
@@ -148,8 +148,6 @@ public final class VssWire {
     public interface In {
         int i32();
 
-        long i64();
-
         int pos();
 
         void seek(int pos);
@@ -241,14 +239,6 @@ public final class VssWire {
         int w = in.i32(), h = in.i32(), stride = in.i32();
         in.seek(start + ((len + 3) & ~3));
         return new int[]{fds, w, h, stride};
-    }
-
-    /**
-     * The lit pixels of {@code w} x {@code h} pixels of the asked format (R, G, B, A), {@code pitch} bytes a row
-     * ({@link #lit(ByteBuffer, int, int, int, Layout, int, int, int)}).
-     */
-    public static int lit(ByteBuffer b, int w, int h, int pitch, int black, int noiseMax, int allow) {
-        return lit(b, w, h, pitch, asked(), black, noiseMax, allow);
     }
 
     /**

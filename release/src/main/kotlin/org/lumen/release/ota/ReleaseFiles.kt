@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.ota
 
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -12,7 +13,8 @@ import java.time.Instant
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.packsign.SignAvb
 import org.lumen.imageplan.paxreader.PaxReaderFile
-import org.lumen.models.Json
+import org.lumen.imageplan.readJson
+import org.lumen.imageplan.readJsonObject
 import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.release.Certificates
@@ -96,7 +98,7 @@ class ReleaseFiles internal constructor(private val root: Path, private val mode
         val made = pack.finish(image, own, certificates.others(own), published)
         for (channel in rules.facts.channels.filter { it.packages }) {
             val file = out.resolve(CHANNELS).resolve(channel.file)
-            ChannelFile.write(ChannelFile.with(Json.parse(Files.readAllBytes(file)) as Json.Table, made, rules.facts), file)
+            ChannelFile.write(ChannelFile.with(readJsonObject(Files.readAllBytes(file)), made, rules.facts), file)
             say("ok   ${channel.file} offers ${made.file.fileName} too, unsigned")
         }
         for (one in listOf(made.file, FinishedPackage.metadataFile(made.file))) Files.move(one, out.resolve(one.fileName), REPLACE_EXISTING)
@@ -132,7 +134,7 @@ class ReleaseFiles internal constructor(private val root: Path, private val mode
         for (channel in facts.channels) {
             val file = Files.createDirectories(kit.resolve(CHANNELS)).resolve(channel.file)
             if (channel.packages) Files.copy(out.resolve(CHANNELS).resolve(channel.file), file)
-            else ChannelFile.write(said.image(channel, image.tree, live(facts.channelTag, channel.file)?.let { Json.parse(it) as? Json.Table ?: throw Refused("${channel.file} is out and has no form that anybody knows") }), file)
+            else ChannelFile.write(said.image(channel, image.tree, live(facts.channelTag, channel.file)?.let { readJson(it) as? JsonObject ?: throw Refused("${channel.file} is out and has no form that anybody knows") }), file)
         }
     }
 

@@ -3,28 +3,20 @@ package org.lumen.ci.imagerun
 
 import com.google.gson.Gson
 import java.nio.file.Files
-import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
-import java.time.Instant
-import org.lumen.ci.pool.Job
-import org.lumen.ci.pool.Mode
-import org.lumen.ci.pool.Origin
-import org.lumen.ci.pool.PoolInventory
-import org.lumen.ci.pool.PoolPlanner
-import org.lumen.ci.pool.Snapshot
 import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.ci.releasepick.ModelStock
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
-import org.lumen.imageplan.Request
-import org.lumen.imageplan.betaCandidates
-import org.lumen.imageplan.systemlayer.LAYER_FORMAT
+import org.lumen.imageplan.Registry
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
+import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerStamps
 import org.lumen.models.Beta
 import org.lumen.models.Boundary
+import org.lumen.models.Model
 import org.lumen.models.Verdict
 
 /** The version inside of an image that is made for a look and never for a release. */
@@ -42,42 +34,29 @@ internal data class Answer(val model: Profile, val unbuildable: List<String>, va
 private val Profile.updates get() = routes.engine != "none" && "LumenUpdater" in apps.build
 
 /**
- * The ways that are open for the image of a model: those of any of its stocks. Which stock Lumen Live shows and which one the installer takes is asked there, by the same two tables.
+ * The ways that are open for the image of a model: those of any of its stocks. Which stock Lumen Live shows and which one the installer takes is asked there, by the same two lists of the model.
  */
-internal fun waysOf(planner: Planner, starts: LiveStarts, profile: Profile): Set<Way> = profile.versions.flatMap { waysOf(planner, starts, profile, it) }.toSet()
+internal fun waysOf(starts: LiveStarts, profile: Profile): Set<Way> = profile.versions.flatMap { waysOf(starts, profile, it) }.toSet()
 
 /**
- * The ways that are open on one [stock] of a model. A start of Lumen Live writes nothing for good and asks live-starts.tsv alone. An update does, and whoever takes one
- * has installed Lumen OS out of a trial, so it asks revisions.tsv too.
+ * The ways that are open on one [stock] of a model. A start of Lumen Live writes nothing for good and asks its `starts` alone. An update does, and whoever takes one
+ * has installed Lumen OS out of a trial, so it asks `install` too.
  */
-internal fun waysOf(planner: Planner, starts: LiveStarts, profile: Profile, stock: String): Set<Way> = buildSet {
+internal fun waysOf(starts: LiveStarts, profile: Profile, stock: String): Set<Way> = buildSet {
     if (profile.boundary == Boundary.HOLD) return@buildSet
     val start = starts.open(ModelStock(profile.id, stock))
-    val lasting = start && planner.policy.review(profile, profile.id, stock) == Verdict.LIVE
+    val lasting = start && profile.verdict(stock) == Verdict.LIVE
     if (lasting && profile.boundary == Boundary.DECLARATION_ONLY && profile.updates) add(Way.OTA)
     if (start) add(Way.LIVE)
 }
 
-/** What a plan knows from the tables of a model: the [base] of its images, and the rule for their time and UUID, null if it has none. */
-internal data class Recipe(val base: String, val stamps: LayerStamps? = null) {
-    /** The UUID of its images if the rows have it in full, as for ext4. An EROFS image has a text with words. */
-    val uuid: String? get() = stamps?.fixed
-}
+/** What a plan knows of the images of a model: their [base], and their [uuid] if the model has it in full, as for ext4. An EROFS image has a text with words. */
+internal data class Recipe(val base: String, val uuid: String? = null)
 
-/**
- * Each model with a recipe of its system layer. From layer/models.tsv, whose rows are described in layer/FORMAT.md.
- * Whether the tables are right is asked when an image is made.
- */
-internal fun recipesOf(layer: Path): Map<String, Recipe> {
-    val file = layer.resolve("models.tsv")
-    need(Files.isRegularFile(file, NOFOLLOW_LINKS), "no models.tsv of the system layer")
-    val text = Files.readString(file)
-    need(text.lines().take(2) == listOf("${LayerFacts.KIND}\t$LAYER_FORMAT", LayerFacts.header.joinToString("\t")), "models.tsv has another format than $LAYER_FORMAT")
-    val facts = LayerFacts.read(LayerFacts.rows(text)) { _, model, key, _ -> refuse("models.tsv has a damaged row of ${listOfNotNull(model, key).joinToString(" ")}") }
-    return facts.mapValues { (model, own) ->
-        need(own[LayerFact.RECIPE] != null && own[LayerFact.BASE] != null, "models.tsv has no recipe or no base of $model")
-        Recipe(own[LayerFact.BASE]!!, LayerStamps.of(model, own))
-    }
+/** The [Recipe] of every model that gets an image. Whether the rest of its layer is right is asked when the image is made. */
+internal fun recipesOf(registry: Registry): Map<String, Recipe> = registry.models().associate { model ->
+    val facts = try { LayerFacts.of(model) } catch (refused: LayerRefused) { refuse(refused.where) }
+    model.id to Recipe(facts[LayerFact.BASE] ?: refuse("${model.id} has no base in [${Model.IMAGE}]"), LayerStamps.of(model.id, facts).fixed)
 }
 
 /** The table of the next releases, from the root of the checkout. */
@@ -85,49 +64,68 @@ internal const val WAVE = "tools/release/wave.tsv"
 
 /** How each model of the table [file] goes out. The class Wave of the project release reads all of it, and refuses what is wrong there. */
 internal fun waveOf(file: Path): Map<String, Way> = Files.readAllLines(file).filter { it.isNotEmpty() && !it.startsWith("#") }.map { it.split('\t') }
-    .associate { cells -> cells[0] to (Way.entries.singleOrNull { it.name.lowercase() == cells.getOrNull(4) } ?: refuse("$WAVE has a damaged row of ${cells[0]}")) }
+    .associate { cells -> cells[0] to (Way.entries.singleOrNull { it.word == cells.getOrNull(4) } ?: refuse("$WAVE has a damaged row of ${cells[0]}")) }
 
-/** [recipes] are the models of the layer tables, [admitted] those of stable-admitted.tsv, [starts] the stocks of live-starts.tsv and [wave] the ways of [WAVE], all parts of the reviewed sources. */
+/** [recipes] and [starts] are said by the models, [admitted] are those of stable-admitted.tsv and [wave] has the ways of [WAVE], all parts of the reviewed sources. */
 internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val admitted: Set<String>, val starts: LiveStarts, val wave: Map<String, Way> = emptyMap()) {
-    private val betas = planner.registry.betaCandidates(Request.ALL, "")
+    private val betas = planner.registry.betas()
 
     fun answer(profile: Profile, form: ImageForm, inputs: ImageInputs, releases: List<KnownRelease>): Answer {
-        val id = profile.id
-        val ways = waysOf(planner, starts, profile)
-        val held = profile.boundary == Boundary.HOLD || profile.beta == Beta.HOLD
-        val facts = inputs.models[id]
-        val unbuildable = buildList {
-            if (held) add("on hold")
-            else {
-                // The neutral ones of a rehearsal stand for models whose recipe may not be there yet.
-                if (id !in recipes && !(inputs.rehearsal && facts != null)) add("no recipe of its system layer in the sources")
-                else if (facts == null) add("no inputs of this model here")
-            }
-        }
-        val never = buildList {
-            if (held) add("on hold")
-            if (profile.beta == Beta.DENY_BETA) add("never published")
-            val closed = profile.versions.firstNotNullOfOrNull { starts.closed(profile, it) }
-            if (!held && ways.isEmpty() && profile.beta != Beta.DENY_BETA) add((if (profile.boundary == Boundary.LIVE_ONLY || profile.routes.flow == "live") "only for Lumen Live" else "no way of delivery") + ", and $closed")
-            form.delivery?.let { if (!held && ways.isNotEmpty() && it !in ways) add("delivery ${it.name.lowercase()} is not open for this model, only ${ways.joinToString(" ") { way -> way.name.lowercase() }}" + if (it == Way.LIVE) ", and $closed" else "") }
-            // Nothing but that table decides how a release goes out, so another word in the form would be a promise that nobody keeps.
-            form.delivery?.let { asked -> wave[id]?.let { way -> if (!held && asked in ways && way != asked) add("$WAVE gives it out as ${way.name.lowercase()}, not ${asked.name.lowercase()}: change its row, or leave delivery on as_allowed") } }
-        }
+        val ways = waysOf(starts, profile)
+        val unbuildable = unbuildable(profile, inputs)
         // An image says inside which release it is. Neutral inputs have a version too, but it means nothing.
-        val known = !inputs.rehearsal && facts != null && unbuildable.isEmpty()
-        val inside = if (known && form.kind != Kind.TRIAL) inputs.version(id) else null
-        fun other(fits: (String) -> Boolean, wanted: String) = if (inside == null || fits(inside)) emptyList() else listOf("registry.toml gives its image the version $inside, not $wanted")
-        fun asked(kind: Kind) = form.version.takeIf { form.kind == kind }
-        fun channel(kind: Kind) = channelReasons(releases, profile, kind, asked(kind), inside.takeIf { form.kind == kind && it != LOCAL })
-        val beta = if (id in betas || never.isNotEmpty()) emptyList() else listOf("outside of the betas")
-        val stable = if (id in admitted) emptyList() else listOf("no confirmed Stable policy")
+        val known = !inputs.rehearsal && unbuildable.isEmpty()
+        val inside = if (known && form.kind != Kind.TRIAL) inputs.version(profile.id) else null
+        val never = never(profile, form, ways)
         // Nobody decides about a trial, and it goes nowhere. It only needs a version that it can try.
-        val trial = if (!known || form.kind != Kind.TRIAL) emptyList() else try { inputs.version(id); emptyList() } catch (refused: ImageRefused) { listOf(refused.message.orEmpty().removePrefix("BLOCKED: ")) }
-        return Answer(profile, unbuildable, mapOf(
-            Kind.TRIAL to trial,
-            Kind.BETA to never + beta + other({ name -> BetaName.read(name)?.within.let { it != null && it == (asked(Kind.BETA) ?: it) } }, asked(Kind.BETA)?.let { "a beta of $it" } ?: "a beta") + channel(Kind.BETA),
-            Kind.STABLE to never + stable + other({ name -> asked(Kind.STABLE)?.let { name == "$it" } ?: (name != LOCAL && StableVersion.parse(name) != null) }, "${asked(Kind.STABLE) ?: "a stable"}") + channel(Kind.STABLE)), form.delivery?.let { ways.intersect(setOf(it)) } ?: ways)
+        val trial = if (!known || form.kind != Kind.TRIAL) emptyList() else try { inputs.version(profile.id); emptyList() } catch (refused: ImageRefused) { listOf(refused.message.orEmpty().removePrefix("BLOCKED: ")) }
+        return Answer(profile, unbuildable, mapOf(Kind.TRIAL to trial, Kind.BETA to never + beta(profile, form, inside, releases, open = never.isEmpty()), Kind.STABLE to never + stable(profile, form, inside, releases)),
+            form.delivery?.let { ways.intersect(setOf(it)) } ?: ways)
     }
+
+    private val Profile.held get() = boundary == Boundary.HOLD || beta == Beta.HOLD
+
+    private fun unbuildable(profile: Profile, inputs: ImageInputs): List<String> {
+        val facts = inputs.models[profile.id]
+        return listOfNotNull(when {
+            profile.held -> "on hold"
+            // The neutral ones of a rehearsal stand for models whose recipe may not be there yet.
+            profile.id !in recipes && !(inputs.rehearsal && facts != null) -> "no recipe of its system layer in the sources"
+            facts == null -> "no inputs of this model here"
+            else -> null
+        })
+    }
+
+    /** What speaks against every release of the model, whatever its version is. */
+    private fun never(profile: Profile, form: ImageForm, ways: Set<Way>): List<String> {
+        val denied = "never published".takeIf { profile.beta == Beta.DENY_BETA }
+        if (profile.held) return listOfNotNull("on hold", denied)
+        val closed = profile.versions.firstNotNullOfOrNull { starts.closed(profile, it) }
+        val live = profile.boundary == Boundary.LIVE_ONLY || profile.routes.flow == "live"
+        val asked = form.delivery?.takeIf { ways.isNotEmpty() }
+        // Nothing but that table decides how a release goes out, so another word in the form would be a promise that nobody keeps.
+        val way = wave[profile.id]?.takeIf { asked in ways && it != asked }
+        return listOfNotNull(denied,
+            "${if (live) "only for Lumen Live" else "no way of delivery"}, and $closed".takeIf { ways.isEmpty() && denied == null },
+            asked?.takeIf { it !in ways }?.let { "delivery ${it.word} is not open for this model, only ${ways.joinToString(" ") { way -> way.word }}" + if (it == Way.LIVE) ", and $closed" else "" },
+            way?.let { "$WAVE gives it out as ${it.word}, not ${asked!!.word}: change its row, or leave delivery on as_allowed" })
+    }
+
+    private fun beta(profile: Profile, form: ImageForm, inside: String?, releases: List<KnownRelease>, open: Boolean): List<String> {
+        val asked = form.version.takeIf { form.kind == Kind.BETA }
+        val fits = inside == null || BetaName.read(inside)?.within.let { it != null && it == (asked ?: it) }
+        return listOfNotNull("outside of the betas".takeIf { open && profile.id !in betas }, other(inside, asked?.let { "a beta of $it" } ?: "a beta").takeIf { !fits }) + channel(profile, form, Kind.BETA, inside, releases)
+    }
+
+    private fun stable(profile: Profile, form: ImageForm, inside: String?, releases: List<KnownRelease>): List<String> {
+        val asked = form.version.takeIf { form.kind == Kind.STABLE }
+        val fits = inside == null || if (asked != null) inside == "$asked" else inside != LOCAL && StableVersion.parse(inside) != null
+        return listOfNotNull("no confirmed Stable policy".takeIf { profile.id !in admitted }, other(inside, "${asked ?: "a stable"}").takeIf { !fits }) + channel(profile, form, Kind.STABLE, inside, releases)
+    }
+
+    private fun other(inside: String?, wanted: String) = "its model.toml gives the image the version $inside, not $wanted"
+    private fun channel(profile: Profile, form: ImageForm, kind: Kind, inside: String?, releases: List<KnownRelease>) =
+        channelReasons(releases, profile, kind, form.version.takeIf { form.kind == kind }, inside.takeIf { form.kind == kind && it != LOCAL })
 }
 
 /** What the plan of one start says about one image. [made] is what [NeutralInputs.made] gave on the runner of the plan. */
@@ -202,12 +200,10 @@ internal fun planImages(rules: Rules, form: ImageForm, given: ImageInputs, run: 
     val (open, closed) = answers.partition { it.against(form.kind).isEmpty() }
     fun reasons(rows: List<Answer>) = rows.joinToString("; ") { "${it.model.id}: ${it.against(form.kind).distinct().joinToString(", ")}" }
     need(open.isNotEmpty() && closed.none { form.named(it.model.id) }, "refused as ${form.kind.name.lowercase()}: ${reasons(closed.take(8))}${if (closed.size > 8) "; and ${closed.size - 8} more" else ""}")
-    val pool = PoolPlanner(rules.planner)
     for (one in open) {
         // An empty pool, one job: what does not fit here fits never, and is said before the first job starts.
-        val job = Job("j_0", one.model.id, Mode.LOCAL_IMAGE, Instant.EPOCH, 0, IMAGE_DEMAND, requiresTrustedRunner = true)
-        val seen = pool.place(Snapshot(Origin.INTERNAL, Instant.EPOCH, listOf(job), PoolInventory.validated(inputs.pool)))
-        need(seen.assignments.size == 1, "no runner of the pool can hold ${one.model.id}: ${seen.blocked.singleOrNull()?.reason ?: seen.issue}")
+        val refused = inputs.pool.map { it.refuses(IMAGE_DEMAND) }
+        need(null in refused, "no runner of the pool can hold ${one.model.id}: ${refused.filterNotNull().distinct().sorted().joinToString(", ")}")
     }
     fun said(answer: Answer, kind: Kind) = if (answer.unbuildable.isEmpty() && answer.unpublishable.getValue(kind).isEmpty()) "yes" else "no: " + answer.unpublishable.getValue(kind).joinToString(", ")
     return ImagePlan(run, form.kind, form.version?.toString() ?: if (form.kind == Kind.TRIAL) "trial${form.trial}" else "auto", inputs.rehearsal, maxOf(1, inputs.slots), inputs.releasesSha256, open.map {

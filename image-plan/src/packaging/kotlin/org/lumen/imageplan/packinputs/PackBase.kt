@@ -5,21 +5,17 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.security.MessageDigest
-import java.util.HexFormat
-import org.lumen.imageplan.FileCapabilities
 import org.lumen.imageplan.FileCapability
-import org.lumen.imageplan.FileCapabilityRow
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
-import org.lumen.imageplan.inputreceipt.InputRevision
-import org.lumen.imageplan.inputreceipt.InventoryOrigin
-import org.lumen.imageplan.inputreceipt.SourceInput
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
+import org.lumen.imageplan.SHA256
+import org.lumen.imageplan.digest
+import org.lumen.imageplan.hex
+import org.lumen.imageplan.imageanswers.BaseOrigin
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
 import org.lumen.imageplan.selfbuild.SelfBase
 import org.lumen.imageplan.systemlayer.LayerGround
-import org.lumen.imageplan.treebind.TreeBindRoot
-import paxstream.PaxStreamDocuments
 
 /** One node of the base as it is recorded. [capability] is the permitted set of security.capability, 0 if there is none. */
 internal data class PackNode(val path: String, val node: Node, val capability: ULong)
@@ -36,10 +32,10 @@ internal data class PackEvidence(val name: String, val sha256: String, val prove
  *
  *     inventory.tsv  path type mode uid gid label capability size sha256 target     the root "." comes first; type is d, f or l
  *     sources.tsv    name revision     what the base was built from
- *     origin.tsv     name sha256 proves     first BUILD_STAGE, SELF_BUILD or READ_FROM_IMAGE with "-" "-", then one row for every document
+ *     origin.tsv     name sha256 proves     first BUILD_STAGE or SELF_BUILD with "-" "-", then one row for every document. An inventory that was read out of its image proves nothing and has no word
  *     capabilities.tsv     path permitted source     one row for every file that may have security.capability, with its permitted set
  *
- * The row "inventory" of origin.tsv has the SHA-256 of inventory.tsv, the row "sources" InputRevision.id: the SHA-256 of the rows of sources.tsv without the header.
+ * The row "inventory" of origin.tsv has the SHA-256 of inventory.tsv, the row "sources" the one of the rows of sources.tsv without the header.
  *
  * BUILD_STAGE is only a word, so it needs the row "build-list" with the digest of the list that the Android build wrote. A regular file that is not in that list needs a row "file/"
  * with its path and its own digest. [covered] compares both. SELF_BUILD is the same for the base of somebody who builds it for himself, see SelfBase.
@@ -52,12 +48,9 @@ internal data class PackEvidence(val name: String, val sha256: String, val prove
  * away, or the stage refuses. The inventory keeps the content that the Android build wrote, which its list confirms, and everything that is compared with the image is told of the zeros.
  */
 internal class PackBase private constructor(
-    val ground: LayerGround, /** Null for a recorded base. */ val own: SelfBase?, val sources: List<SourceInput>, /** As the Android build made them. */ val recorded: List<PackNode>, /** As the published image has them. */ val nodes: List<PackNode>, /** The files with zeros in the place of their content there. */ val blanked: Set<String>, val origin: InventoryOrigin,
-    val evidence: List<PackEvidence>, /** Null if no file may have one. */ val capabilities: FileCapabilities?, val sha256ByName: Map<String, String>,
+    val ground: LayerGround, /** Null for a recorded base. */ val own: SelfBase?, /** What stands behind the row "sources". */ val sourcesSha256: String, /** As the Android build made them. */ val recorded: List<PackNode>, /** As the published image has them. */ val nodes: List<PackNode>, /** The files with zeros in the place of their content there. */ val blanked: Set<String>, val origin: BaseOrigin,
+    val evidence: List<PackEvidence>, /** The permitted set of every file that may have one. */ val capabilities: Map<String, ULong>, val sha256ByName: Map<String, String>,
 ) {
-    /** InputRevision.id of the [sources]. */
-    val sourcesSha256: String = checkNotNull(InputRevision.id(sources))
-
     companion object {
         const val MAX_NODES = 50_000
         const val MAX_SOURCES = 10_000
@@ -70,9 +63,6 @@ internal class PackBase private constructor(
         const val SOURCES = "sources"
         /** The first line of origin.tsv with evidence, after the header and the origin. */
         const val EVIDENCE_LINE = 3
-        /** A system image of Android has its system directory below its root. */
-        val ROOT = TreeBindRoot.BELOW
-
         private val sourcesTable = PackTable("sources.tsv", 1..MAX_SOURCES, "name", "revision")
         private val inventoryTable = PackTable("inventory.tsv", 2..MAX_NODES,
             "path", "type", "mode", "uid", "gid", "label", "capability", "size", "sha256", "target")
@@ -84,12 +74,15 @@ internal class PackBase private constructor(
 
         private val any = Regex(".+")
         private val stated = Regex("(?!-$)(?! ).+(?<! )") // free text, but neither empty nor "-"
-        private val sha256 = Regex("[0-9a-f]{64}")
-        private val revision = Regex("[0-9a-f]{40}|[0-9a-f]{64}")
+        private val sourceName = Regex("(?!(.*/)?\\.\\.?(/|$))[A-Za-z0-9_+@.-]+(/[A-Za-z0-9_+@.-]+)*")
+        /** A whole one, for a branch or a short one can move. */
+        private val revision = Regex("(?!0+$)([0-9a-f]{40}|[0-9a-f]{64})")
         private val mode = Regex("[0-7]{4}")
         private val label = Regex("[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_.,:-]+")
         // The names that the image metadata can carry. Any other would be refused only after the whole base was copied.
         val path = Regex("[!-~&&[^#\\\\/]]+(/[!-~&&[^#\\\\/]]+)*")
+        /** The targets that the tar file of an image can carry. */
+        val target = Regex("(?!-$)[!-~]{1,4095}")
 
         /** The records in [directory] about [ground], the recorded base of bases.tsv, or about [own]. */
         fun load(directory: Path, ground: LayerGround, own: SelfBase? = null): PackBase {
@@ -101,9 +94,9 @@ internal class PackBase private constructor(
             val sums = mutableMapOf<String, String>()
             fun rows(table: PackTable) = table.read(directory).let { (rows, sum) -> rows.also { sums[table.name] = sum } }
 
-            val sources = rows(sourcesTable).map { SourceInput(it.text("name", any), it.text("revision", revision)) }
-            sourcesTable.sorted(sources.map { it.name })
-            val sourcesId = InputRevision.id(sources) ?: throw PackInputsRefused(VALUE, "sources.tsv has a name or a revision that is none")
+            val sources = rows(sourcesTable).map { it.text("name", sourceName) to it.text("revision", revision) }
+            sourcesTable.sorted(sources.map { it.first })
+            val sourcesId = digest(sources.joinToString("") { (name, revision) -> "$name\t$revision\n" })
             val nodes = inventory(rows(inventoryTable))
             demand((blankedTable.name in found) == (ground.file != ground.image), BLANKED, "${blankedTable.name} says what is blanked in the published image of ${ground.name}, and bases.tsv ${if (ground.file != ground.image) "names such an image" else "names none"}")
             val blanked = if (blankedTable.name in found) rows(blankedTable).associate { it.text("path", path) to it.text("reason", stated) }.also { blankedTable.sorted(it.keys.toList()) } else emptyMap()
@@ -113,41 +106,40 @@ internal class PackBase private constructor(
             val originRows = rows(originTable)
             val origin = originRows.first().run {
                 none("sha256", "proves")
-                InventoryOrigin.entries.singleOrNull { it.name == text("name", any) } ?: refuse(VALUE, "name")
+                BaseOrigin.entries.singleOrNull { it.name == text("name", any) } ?: refuse(VALUE, "name")
             }
-            demand((origin == InventoryOrigin.SELF_BUILD) == (own != null), ORIGIN, if (own == null) "origin.tsv is about a base of somebody's own, which stands in no records of the module" else "origin.tsv calls your base $origin, and its word is ${InventoryOrigin.SELF_BUILD}")
+            demand((origin == BaseOrigin.SELF_BUILD) == (own != null), ORIGIN, if (own == null) "origin.tsv is about a base of somebody's own, which stands in no records of the module" else "origin.tsv calls your base $origin, and its word is ${BaseOrigin.SELF_BUILD}")
             originTable.sorted(originRows.drop(1).map { it.text("name", stated) }, first = EVIDENCE_LINE)
-            val evidence = originRows.drop(1).map { PackEvidence(it.text("name", stated), it.text("sha256", sha256), it.text("proves", stated)) }
+            val evidence = originRows.drop(1).map { PackEvidence(it.text("name", stated), it.text("sha256", SHA256), it.text("proves", stated)) }
             for ((name, now) in listOf(SOURCES to sourcesId, INVENTORY to sums.getValue(inventoryTable.name))) {
                 val said = evidence.singleOrNull { it.name == name }?.sha256 ?: throw PackInputsRefused(ROWS, "origin.tsv needs the row $name")
                 demand(said == now, EVIDENCE_DOCUMENT, "origin.tsv is about another $name.tsv, the digest of this one is $now")
             }
             // A build stage is a claim that needs a document of the build.
-            val built = origin == InventoryOrigin.BUILD_STAGE || origin == InventoryOrigin.SELF_BUILD
-            demand(!built || evidence.any { it.name == BUILD_LIST }, ROWS, "origin.tsv needs the row $BUILD_LIST as evidence of a build stage")
-            return PackBase(ground, own, sources, nodes, published, blanked.keys, origin, evidence, capabilities(rows(capabilitiesTable), nodes), sums)
+            demand(evidence.any { it.name == BUILD_LIST }, ROWS, "origin.tsv needs the row $BUILD_LIST as evidence of a build stage")
+            return PackBase(ground, own, sourcesId, nodes, published, blanked.keys, origin, evidence, capabilities(rows(capabilitiesTable), nodes), sums)
         }
 
         /** Rows and masks of the same files. A mask alone is only what was read, and a row alone speaks about another base. */
-        private fun capabilities(rows: List<PackRow>, nodes: List<PackNode>): FileCapabilities? {
+        private fun capabilities(rows: List<PackRow>, nodes: List<PackNode>): Map<String, ULong> {
             val reviewed = rows.map {
                 val name = it.text("path", path)
                 if (!plain(name)) it.refuse(VALUE, "path")
                 it.text("source", stated)
-                FileCapabilityRow(name, it.mask("permitted").also { mask -> if (!FileCapability.known(mask)) it.refuse(VALUE, "permitted") })
+                name to it.mask("permitted").also { mask -> if (!FileCapability.known(mask)) it.refuse(VALUE, "permitted") }
             }
-            capabilitiesTable.sorted(reviewed.map { it.relativePath })
+            capabilitiesTable.sorted(reviewed.map { it.first })
             val known = nodes.associateBy { it.path }
             for ((index, row) in reviewed.withIndex()) {
+                val (name, permitted) = row
                 val where = "capabilities.tsv line ${index + 2}"
-                val entry = known[row.relativePath] ?: throw PackInputsRefused(CAPABILITY_NODE_MISSING, "$where names a file that inventory.tsv does not have", row.relativePath)
-                demand(entry.node.payload is Payload.Regular, CAPABILITY_NODE_KIND, "$where is not about a file", row.relativePath)
-                demand(entry.capability == row.permitted, CAPABILITY_DIFFERENT, "$where has another permitted set than inventory.tsv", row.relativePath)
+                val entry = known[name] ?: throw PackInputsRefused(CAPABILITY_NODE_MISSING, "$where names a file that inventory.tsv does not have", name)
+                demand(entry.node.payload is Payload.Regular, CAPABILITY_NODE_KIND, "$where is not about a file", name)
+                demand(entry.capability == permitted, CAPABILITY_DIFFERENT, "$where has another permitted set than inventory.tsv", name)
             }
-            val paths = reviewed.map { it.relativePath }.toSet()
-            for ((index, entry) in nodes.withIndex()) demand(entry.capability == 0uL || entry.path in paths, CAPABILITY_ROW_MISSING,
-                "inventory.tsv line ${index + 2} has a capability without a row in capabilities.tsv", entry.path)
-            return if (reviewed.isEmpty()) null else FileCapabilities(reviewed)
+            return reviewed.toMap().also { all ->
+                for ((index, entry) in nodes.withIndex()) demand(entry.capability == 0uL || entry.path in all, CAPABILITY_ROW_MISSING, "inventory.tsv line ${index + 2} has a capability without a row in capabilities.tsv", entry.path)
+            }
         }
 
         private fun zeros(length: Long): Payload.Regular {
@@ -155,7 +147,7 @@ internal class PackBase private constructor(
             val block = ByteArray(1 shl 16)
             var left = length
             while (left > 0) minOf(left, block.size.toLong()).toInt().let { sha.update(block, 0, it); left -= it }
-            return Payload.Regular(length, HexFormat.of().formatHex(sha.digest()))
+            return Payload.Regular(length, hex(sha.digest()))
         }
 
         private fun plain(name: String) = name.length <= MAX_PATH && direct(name)
@@ -167,10 +159,8 @@ internal class PackBase private constructor(
                 if (if (index == 0) name != "." else !plain(name)) row.refuse(VALUE, "path")
                 val payload = when (row.text("type", any)) {
                     "d" -> Payload.Directory.also { row.none("size", "sha256", "target") }
-                    "f" -> Payload.Regular(row.number("size"), row.text("sha256", sha256)).also { row.none("target") }
-                    // "-" stands for no target. Any other one that the archive cannot carry would be refused only after the copy.
-                    "l" -> Payload.Symlink(row.text("target", stated).also { if (!PaxStreamDocuments.target.matches(it)) row.refuse(VALUE, "target") })
-                        .also { row.none("size", "sha256") }
+                    "f" -> Payload.Regular(row.number("size"), row.text("sha256", SHA256)).also { row.none("target") }
+                    "l" -> Payload.Symlink(row.text("target", target)).also { row.none("size", "sha256") }
                     else -> row.refuse(VALUE, "type")
                 }
                 if (index == 0 && payload != Payload.Directory) row.refuse(VALUE, "type")

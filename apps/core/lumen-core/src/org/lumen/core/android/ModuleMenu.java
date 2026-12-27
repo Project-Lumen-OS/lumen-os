@@ -68,6 +68,8 @@ final class ModuleMenu {
     private static final CountDownLatch FIRST = new CountDownLatch(1);
     /** A module that asks for its rows before that waits so long at most. */
     private static final long FIRST_MS = 5_000;
+    /** A scan that Android did not answer is made again after this long. */
+    private static final long SCAN_AGAIN_MS = 30_000;
     /** The groups of rows that stand in a menu now: a value that changes is read again there. */
     private static final List<Rows> SHOWN = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -177,16 +179,15 @@ final class ModuleMenu {
     }
 
     private static void scan(Context app) {
-        List<ModuleMenuPlan.Entry> entries = new ArrayList<>();
-        List<ModuleScan.Module> found;
+        List<ModuleMenuPlan.Entry> found;
         try {
             found = ModuleScan.scan(app, sCerts);
         } catch (RuntimeException e) {
-            Log.w(TAG, "module scan: " + e);                     // nothing decided on a failed scan
+            Log.w(TAG, "module scan: " + e);                     // nothing decided on a failed scan, or no module would run until the next package comes or goes
+            MAIN.postDelayed(() -> refresh(app), SCAN_AGAIN_MS);
             return;
         }
-        for (ModuleScan.Module m : found) entries.add(new ModuleMenuPlan.Entry(m.pkg, m.versionCode, m.rows));
-        ModuleMenuPlan.Result r = sPlan.update(entries);
+        ModuleMenuPlan.Result r = sPlan.update(found);
         FIRST.countDown();
         prefs(app).edit().putStringSet(KNOWN, new TreeSet<>(sPlan.known())).apply();
         for (String pkg : r.removed) {                              // removed: its values, quick menu places and keys go
@@ -201,7 +202,7 @@ final class ModuleMenu {
             for (ModuleMenuPlan.Entry e : r.added) {
                 // each group of rows beside the stock rows it names (ModuleRows places), else at its section's end
                 for (Map.Entry<ModuleMenuPlan.Place, List<ModuleRows.Row>> s : ModuleMenuPlan.byPlace(e).entrySet()) {
-                    MenuController.addExtension(s.getKey().section, s.getKey().beside, new Rows(e, s.getValue()), built);
+                    MenuController.addExtension(s.getKey().section(), s.getKey().beside(), new Rows(e, s.getValue()), built);
                 }
                 Log.i(TAG, "module rows of " + e.build);
             }

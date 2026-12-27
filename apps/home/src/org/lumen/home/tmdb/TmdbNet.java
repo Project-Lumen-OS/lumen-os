@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.tmdb;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.download.HttpRequest;
 import org.lumen.home.App;
 
 import java.io.BufferedInputStream;
@@ -16,12 +19,15 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.URL;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -57,17 +63,14 @@ public final class TmdbNet {
      * subnet) for networks where that fails. Only public A records count (a CNAME chain is followed by the
      * answer itself: its A records are read, the CNAMEs skipped).
      */
-    static final String[] DOH = {
+    public static final String[] DOH = {
             "https://dns.google/resolve?type=A&edns_client_subnet=193.0.0.0/24&name=",
             "https://cloudflare-dns.com/dns-query?type=A&name="};
 
-    /** The DoH servers in the order they are asked (tests). */
-    public static List<String> dohOrder() {
-        return java.util.Arrays.asList(DOH);
-    }
+    /** What was found for a host until {@code until}: "" = the system DNS is fine, null = no address. */
+    private record Known(String ip, long until) {}
 
-    /** host -> {address ("" = the system DNS is fine, null = none found), expiry}. */
-    private static final HashMap<String, Object[]> sHosts = new HashMap<>();
+    private static final Map<String, Known> sHosts = new ConcurrentHashMap<>();
 
     public static boolean routed(String host) {
         return API_HOST.equalsIgnoreCase(host) || IMAGE_HOST.equalsIgnoreCase(host);
@@ -128,7 +131,9 @@ public final class TmdbNet {
             if (r.code == 200) {
                 long len = c.getContentLengthLong();
                 if (len > max) throw new IOException("answer too large");
-                r.body = readBytes(c.getInputStream(), max);
+                try (InputStream in = c.getInputStream()) {
+                    r.body = HttpRequest.read(in, max);
+                }
             }
             return r;
         } finally {
@@ -173,75 +178,49 @@ public final class TmdbNet {
 
     /** Parses an HTTP/1.1 answer: status line, headers, then a body by Content-Length, chunks or to the end. */
     public static Response readResponse(InputStream in, int max) throws IOException {
+        Matcher status = STATUS.matcher(line(in));
+        if (!status.matches()) throw new IOException("bad status line");
         Response r = new Response();
-        String status = line(in);
-        String[] sp = status.split(" ", 3);
-        if (sp.length < 2 || !sp[0].startsWith("HTTP/1.")) throw new IOException("bad status line");
-        try {
-            r.code = Integer.parseInt(sp[1]);
-        } catch (NumberFormatException e) {
-            throw new IOException("bad status");
-        }
-        long len = -1;
-        boolean chunked = false;
+        r.code = Integer.parseInt(status.group(1));
+        Map<String, String> head = new HashMap<>();
         for (String h = line(in); !h.isEmpty(); h = line(in)) {
             int c = h.indexOf(':');
-            if (c <= 0) continue;
-            String name = h.substring(0, c).trim().toLowerCase(Locale.ROOT), v = h.substring(c + 1).trim();
-            if (name.equals("content-length")) {
-                try {
-                    len = Long.parseLong(v);
-                } catch (NumberFormatException e) {
-                    // no length: read to the end of the connection
-                }
-            } else if (name.equals("transfer-encoding")) {
-                chunked = v.toLowerCase(Locale.ROOT).contains("chunked");
-            } else if (name.equals("location")) {
-                r.location = v;
-            } else if (name.equals("server")) {
-                r.server = v;
-            }
+            if (c > 0) head.put(h.substring(0, c).trim().toLowerCase(Locale.ROOT), h.substring(c + 1).trim());
         }
+        r.location = head.get("location");
+        r.server = head.get("server");
         if (r.code != 200) return r;
-        if (len > max) throw new IOException("answer too large");
-        ByteArrayOutputStream bo = new ByteArrayOutputStream(len > 0 ? (int) len : 16 * 1024);
-        if (chunked) {
-            while (true) {
-                String sz = line(in);
-                int semi = sz.indexOf(';');
-                int n;
-                try {
-                    n = Integer.parseInt((semi >= 0 ? sz.substring(0, semi) : sz).trim(), 16);
-                } catch (NumberFormatException e) {
-                    throw new IOException("bad chunk");
-                }
-                if (n == 0) break;
-                if (bo.size() + n > max) throw new IOException("answer too large");
-                copy(in, bo, n);
-                line(in); // CRLF after the chunk
-            }
-        } else if (len >= 0) {
-            copy(in, bo, len);
+        if (head.getOrDefault("transfer-encoding", "").toLowerCase(Locale.ROOT).contains("chunked")) {
+            r.body = chunks(in, max);
         } else {
-            byte[] buf = new byte[8 * 1024];
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                bo.write(buf, 0, n);
-                if (bo.size() > max) throw new IOException("answer too large");
-            }
+            String length = head.getOrDefault("content-length", "");
+            boolean known = length.matches("\\d{1,18}");
+            if (known && Long.parseLong(length) > max) throw new IOException("answer too large");
+            r.body = known ? exactly(in, Integer.parseInt(length)) : HttpRequest.read(in, max);
         }
-        r.body = bo.toByteArray();
         return r;
     }
 
-    private static void copy(InputStream in, ByteArrayOutputStream bo, long n) throws IOException {
-        byte[] buf = new byte[8 * 1024];
-        while (n > 0) {
-            int k = in.read(buf, 0, (int) Math.min(buf.length, n));
-            if (k < 0) throw new IOException("answer cut short");
-            bo.write(buf, 0, k);
-            n -= k;
+    private static final Pattern STATUS = Pattern.compile("HTTP/1\\.\\S* (\\d{3})( .*)?");
+    private static final Pattern CHUNK = Pattern.compile("\\s*([0-9a-fA-F]{1,7})\\s*(;.*)?");
+
+    private static byte[] chunks(InputStream in, int max) throws IOException {
+        ByteArrayOutputStream all = new ByteArrayOutputStream(16 * 1024);
+        while (true) {
+            Matcher size = CHUNK.matcher(line(in));
+            if (!size.matches()) throw new IOException("bad chunk");
+            int n = Integer.parseInt(size.group(1), 16);
+            if (n == 0) return all.toByteArray();
+            if (all.size() + n > max) throw new IOException("answer too large");
+            all.write(exactly(in, n));
+            line(in); // CRLF after the chunk
         }
+    }
+
+    private static byte[] exactly(InputStream in, int n) throws IOException {
+        byte[] b = in.readNBytes(n);
+        if (b.length < n) throw new IOException("answer cut short");
+        return b;
     }
 
     /** One header line (CRLF or LF), at most 8 KB. */
@@ -260,10 +239,8 @@ public final class TmdbNet {
     /** "" when the system DNS gives public addresses, else an address from DNS over HTTPS, else null. */
     static String address(String host) {
         long now = SystemClock.elapsedRealtime();
-        synchronized (sHosts) {
-            Object[] e = sHosts.get(host);
-            if (e != null && (Long) e[1] > now) return (String) e[0];
-        }
+        Known known = sHosts.get(host);
+        if (known != null && known.until > now) return known.ip;
         List<byte[]> sys = new ArrayList<>();
         try {
             for (InetAddress a : InetAddress.getAllByName(host)) sys.add(a.getAddress());
@@ -275,32 +252,19 @@ public final class TmdbNet {
             ip = "";
             Log.i(App.TAG, "tmdb dns " + host + ": system");
         } else {
-            for (String doh : DOH) {
-                ip = viaDoh(doh, host);
-                if (ip != null) break;
-            }
+            ip = viaDoh(host);
             Log.i(App.TAG, "tmdb dns " + host + ": system " + (sys.isEmpty() ? "none" : "not public") + ", doh "
                     + (ip != null ? "ok" : "failed"));
         }
-        synchronized (sHosts) {
-            sHosts.put(host, new Object[]{ip, now + (ip != null ? TTL_MS : FAIL_MS)});
-        }
+        sHosts.put(host, new Known(ip, now + (ip != null ? TTL_MS : FAIL_MS)));
         return ip;
     }
 
     /** The system's address refused us: DNS over HTTPS for this host from now on (TTL), or null. */
     static String dohInstead(String host) {
-        String ip = null;
-        for (String doh : DOH) {
-            ip = viaDoh(doh, host);
-            if (ip != null) break;
-        }
+        String ip = viaDoh(host);
         Log.i(App.TAG, "tmdb dns " + host + ": system refused, doh " + (ip != null ? "ok" : "failed"));
-        if (ip != null) {
-            synchronized (sHosts) {
-                sHosts.put(host, new Object[]{ip, SystemClock.elapsedRealtime() + TTL_MS});
-            }
-        }
+        if (ip != null) sHosts.put(host, new Known(ip, SystemClock.elapsedRealtime() + TTL_MS));
         return ip;
     }
 
@@ -316,54 +280,44 @@ public final class TmdbNet {
      * 192.168/16, fc00::/7), shared (100.64/10), link-local, multicast or reserved; what a DNS that hides
      * a host answers is one of those.
      */
-    public static boolean publicAddress(byte[] a) {
-        if (a == null) return false;
-        if (a.length == 4) {
-            int b0 = a[0] & 0xFF, b1 = a[1] & 0xFF;
-            if (b0 == 0 || b0 == 10 || b0 == 127 || b0 >= 224) return false;
-            if (b0 == 100 && b1 >= 64 && b1 < 128) return false;
-            if (b0 == 169 && b1 == 254) return false;
-            if (b0 == 172 && b1 >= 16 && b1 < 32) return false;
-            if (b0 == 192 && b1 == 168) return false;
-            return true;
+    public static boolean publicAddress(byte[] address) {
+        InetAddress a;
+        try {
+            a = InetAddress.getByAddress(address);           // ::ffff:a.b.c.d becomes a.b.c.d
+        } catch (UnknownHostException e) {
+            return false;                                    // neither 4 nor 16 bytes
         }
-        if (a.length == 16) {
-            boolean zero = true;
-            for (int i = 0; i < 15; i++) zero &= a[i] == 0;
-            if (zero) return false; // :: and ::1
-            int b0 = a[0] & 0xFF, b1 = a[1] & 0xFF;
-            if ((b0 & 0xFE) == 0xFC) return false;                 // fc00::/7
-            if (b0 == 0xFE && (b1 & 0xC0) == 0x80) return false;    // fe80::/10
-            if (b0 == 0xFF) return false;                           // multicast
-            boolean mapped = true;                                   // ::ffff:a.b.c.d
-            for (int i = 0; i < 10; i++) mapped &= a[i] == 0;
-            if (mapped && (a[10] & 0xFF) == 0xFF && (a[11] & 0xFF) == 0xFF) {
-                return publicAddress(new byte[]{a[12], a[13], a[14], a[15]});
-            }
-            return true;
-        }
-        return false;
+        if (a.isAnyLocalAddress() || a.isLoopbackAddress() || a.isSiteLocalAddress() || a.isLinkLocalAddress() || a.isMulticastAddress()) return false;
+        byte[] b = a.getAddress();
+        int b0 = b[0] & 0xFF, b1 = b[1] & 0xFF;
+        if (b.length == 16) return (b0 & 0xFE) != 0xFC;      // fc00::/7
+        return b0 != 0 && b0 < 240 && !(b0 == 100 && b1 >= 64 && b1 < 128);
     }
 
-    private static final Pattern ANSWER = Pattern.compile("\\{[^{}]*\\}");
-    private static final Pattern TYPE_A = Pattern.compile("\"type\"\\s*:\\s*1\\s*[,}]");
-    private static final Pattern DATA = Pattern.compile("\"data\"\\s*:\\s*\"(\\d{1,3}(?:\\.\\d{1,3}){3})\"");
+    /** What is asked of a DoH answer. Gson fills it in by these names, which Cloudflare and Google share. */
+    private static final class Doh {
+        List<Row> Answer;
+    }
 
-    /** The A records of a DoH JSON answer (Cloudflare and Google share the format), public ones only. */
+    private static final class Row {
+        int type;
+        String data;
+    }
+
+    private static final int TYPE_A = 1;
+
+    /** The A records of a DoH answer, public ones only. */
     public static List<String> parseDoh(String json) {
-        if (json == null) return Collections.emptyList();
-        ArrayList<String> out = new ArrayList<>();
-        int at = json.indexOf("\"Answer\"");
-        if (at < 0) return out;
-        Matcher m = ANSWER.matcher(json);
-        m.region(at, json.length());
-        while (m.find()) {
-            String rec = m.group();
-            if (!TYPE_A.matcher(rec).find()) continue;
-            Matcher d = DATA.matcher(rec);
-            if (!d.find()) continue;
-            byte[] b = v4(d.group(1));
-            if (b != null && publicAddress(b)) out.add(d.group(1));
+        Doh doh;
+        try {
+            doh = new Gson().fromJson(json, Doh.class);
+        } catch (JsonParseException e) {
+            return Collections.emptyList();
+        }
+        List<String> out = new ArrayList<>();
+        if (doh != null && doh.Answer != null) for (Row r : doh.Answer) {
+            byte[] b = r != null && r.type == TYPE_A && r.data != null ? v4(r.data) : null;
+            if (b != null && publicAddress(b)) out.add(r.data);
         }
         return out;
     }
@@ -385,6 +339,15 @@ public final class TmdbNet {
         return b;
     }
 
+    /** The first address that a DNS over HTTPS gives, null when none does. */
+    private static String viaDoh(String host) {
+        for (String doh : DOH) {
+            String ip = viaDoh(doh, host);
+            if (ip != null) return ip;
+        }
+        return null;
+    }
+
     private static String viaDoh(String base, String host) {
         HttpURLConnection c = null;
         try {
@@ -393,7 +356,10 @@ public final class TmdbNet {
             c.setReadTimeout(4000);
             c.setRequestProperty("Accept", "application/dns-json");
             if (c.getResponseCode() != 200) return null;
-            List<String> ips = parseDoh(read(c.getInputStream(), 64 * 1024));
+            List<String> ips;
+            try (InputStream in = c.getInputStream()) {
+                ips = parseDoh(new String(HttpRequest.read(in, 64 * 1024), StandardCharsets.UTF_8));
+            }
             return ips.isEmpty() ? null : ips.get(0);
         } catch (Throwable t) {
             return null;
@@ -406,31 +372,5 @@ public final class TmdbNet {
     public static String get(String url, int max) throws IOException {
         Response r = fetch(url, "application/json", max);
         return r.code == 200 && r.body != null ? new String(r.body, StandardCharsets.UTF_8) : null;
-    }
-
-    private static byte[] readBytes(InputStream in, int max) throws IOException {
-        try (InputStream is = in) {
-            ByteArrayOutputStream bo = new ByteArrayOutputStream(16 * 1024);
-            byte[] buf = new byte[16 * 1024];
-            int n;
-            while ((n = is.read(buf)) > 0) {
-                bo.write(buf, 0, n);
-                if (bo.size() > max) throw new IOException("answer too large");
-            }
-            return bo.toByteArray();
-        }
-    }
-
-    private static String read(InputStream in, int max) throws IOException {
-        try (InputStream is = in) {
-            ByteArrayOutputStream bo = new ByteArrayOutputStream(8 * 1024);
-            byte[] buf = new byte[8 * 1024];
-            int n;
-            while ((n = is.read(buf)) > 0) {
-                bo.write(buf, 0, n);
-                if (bo.size() > max) throw new IOException("answer too large");
-            }
-            return new String(bo.toByteArray(), StandardCharsets.UTF_8);
-        }
     }
 }

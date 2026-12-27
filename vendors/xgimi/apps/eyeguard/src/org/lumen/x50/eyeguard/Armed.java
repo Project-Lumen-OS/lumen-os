@@ -30,14 +30,10 @@ final class Armed {
     /** the reason group the cover card names (NONE unless NOT_ARMED) */
     final BlankCause cause;
 
-    private Armed(ArmState kind, String why) {
-        this(kind, why, BlankCause.NONE);
-    }
-
     private Armed(ArmState kind, String why, BlankCause cause) {
         this.kind = kind;
         this.why = why;
-        this.cause = kind == ArmState.NOT_ARMED ? cause : BlankCause.NONE;
+        this.cause = cause;
     }
 
     /**
@@ -45,53 +41,42 @@ final class Armed {
      * elapsedRealtime), "" when not set; pidNow = init.svc_debug_pid.xgimi_middle now.
      */
     static Armed of(long now, String vendorStart, String pidNow, Handshake.Status s) {
-        if (s.refused) return new Armed(ArmState.NOT_ARMED, "the vendor's interface is not one that this app knows", BlankCause.FIRMWARE);
-        int state = s.state;
-        return of(now, vendorStart, pidNow, s.stoppedAt, s.pidAtStop, state, s.unreadable, s.seen, s.gaveUp);
+        if (s.refused) return not(BlankCause.FIRMWARE, "the vendor's interface is not one that this app knows");
+        int state = s.state;                    // before the counters, which the other thread writes after it
+        int unreadable = s.unreadable;
+        long start = startMs(vendorStart), signal = s.stoppedAt, deadline = start + WINDOW_MS;
+        if (start <= 0) return noStart(vendorStart);
+        if (signal < 0) {
+            if (s.gaveUp) return not(BlankCause.NO_ANSWER, "the boot signal could not be delivered");
+            if (now <= deadline) return pending("boot signal not sent yet");
+            return not(BlankCause.LATE, "no boot signal " + WINDOW_MS / 1000 + " s after the vendor start");
+        }
+        if (signal > deadline) return not(BlankCause.LATE, "boot signal " + (signal - start) / 1000 + " s after the vendor start");
+        String pid = trimmed(pidNow), then = s.pidAtStop;
+        if (pid.isEmpty() || !pid.equals(trimmed(then))) return not(BlankCause.RESTARTED, "xgimi_middle pid " + then + " -> " + pidNow);
+        if (state == Handshake.BOOT_ANIM_STOPPED) return new Armed(ArmState.ARMED, "boot signal " + (signal - start) / 1000 + " s after the vendor start, 33 -> 2", BlankCause.NONE);
+        if (state >= 0) return not(BlankCause.NOT_CONFIRMED, "33 getBootAnimState -> " + state);
+        if (unreadable >= Handshake.READ_TRIES) return not(BlankCause.NO_ANSWER, "33 getBootAnimState unreadable " + unreadable + " times in a row");
+        if (!s.seen && now > deadline) return not(BlankCause.NO_ANSWER, "33 getBootAnimState not read " + WINDOW_MS / 1000 + " s after the vendor start");
+        if (unreadable <= 0) return pending("boot signal delivered, 33 getBootAnimState not read yet");
+        return pending("33 getBootAnimState unreadable (" + unreadable + "/" + Handshake.READ_TRIES + "), reading again");
     }
 
-    /**
-     * state = last real value of 33 (-1: none at the moment), unreadable = reads in a row without a real value,
-     * seen = a real value was read before (Handshake.Status).
-     */
-    static Armed of(long now, String vendorStart, String pidNow, long stoppedAt, String pidAtStop, int state,
-                    int unreadable, boolean seen, boolean gaveUp) {
-        long start;
+    private static Armed not(BlankCause cause, String why) { return new Armed(ArmState.NOT_ARMED, why, cause); }
+
+    private static Armed pending(String why) { return new Armed(ArmState.PENDING, why, BlankCause.NONE); }
+
+    private static Armed noStart(String vendorStart) { return not(BlankCause.NO_ANSWER, "no start time of xgimi_middle (" + vendorStart + ")"); }
+
+    private static String trimmed(String s) { return s == null ? "" : s.trim(); }
+
+    /** ro.boottime.xgimi_middle in milliseconds, 0 when it is not known */
+    private static long startMs(String vendorStart) {
         try {
-            start = Long.parseLong(vendorStart == null ? "" : vendorStart.trim()) / 1_000_000L;
+            return Long.parseLong(trimmed(vendorStart)) / 1_000_000L;
         } catch (NumberFormatException e) {
-            return new Armed(ArmState.NOT_ARMED, "no start time of xgimi_middle (" + vendorStart + ")", BlankCause.NO_ANSWER);
+            return 0;
         }
-        if (start <= 0) return new Armed(ArmState.NOT_ARMED, "no start time of xgimi_middle (" + vendorStart + ")", BlankCause.NO_ANSWER);
-        long deadline = start + WINDOW_MS;
-        if (stoppedAt < 0) {
-            if (gaveUp) return new Armed(ArmState.NOT_ARMED, "the boot signal could not be delivered", BlankCause.NO_ANSWER);
-            if (now <= deadline) return new Armed(ArmState.PENDING, "boot signal not sent yet");
-            return new Armed(ArmState.NOT_ARMED, "no boot signal " + WINDOW_MS / 1000 + " s after the vendor start", BlankCause.LATE);
-        }
-        if (stoppedAt > deadline) {
-            return new Armed(ArmState.NOT_ARMED, "boot signal " + (stoppedAt - start) / 1000 + " s after the vendor start", BlankCause.LATE);
-        }
-        String p = pidNow == null ? "" : pidNow.trim();
-        if (p.isEmpty() || !p.equals(pidAtStop == null ? "" : pidAtStop.trim())) {
-            return new Armed(ArmState.NOT_ARMED, "xgimi_middle pid " + pidAtStop + " -> " + pidNow, BlankCause.RESTARTED);
-        }
-        if (state < 0) {
-            if (unreadable >= Handshake.READ_TRIES) {
-                return new Armed(ArmState.NOT_ARMED, "33 getBootAnimState unreadable " + unreadable + " times in a row", BlankCause.NO_ANSWER);
-            }
-            if (!seen && now > deadline) {
-                return new Armed(ArmState.NOT_ARMED, "33 getBootAnimState not read " + WINDOW_MS / 1000
-                        + " s after the vendor start", BlankCause.NO_ANSWER);
-            }
-            if (unreadable <= 0) return new Armed(ArmState.PENDING, "boot signal delivered, 33 getBootAnimState not read yet");
-            return new Armed(ArmState.PENDING, "33 getBootAnimState unreadable (" + unreadable + "/" + Handshake.READ_TRIES
-                    + "), reading again");
-        }
-        if (state != Handshake.BOOT_ANIM_STOPPED) {
-            return new Armed(ArmState.NOT_ARMED, "33 getBootAnimState -> " + state, BlankCause.NOT_CONFIRMED);
-        }
-        return new Armed(ArmState.ARMED, "boot signal " + (stoppedAt - start) / 1000 + " s after the vendor start, 33 -> 2");
     }
 
     /**
@@ -112,34 +97,28 @@ final class Armed {
      */
     static Armed withDetector(Armed h, long now, String vendorStart, long onAt, Detector.Track det) {
         if (h.notArmed()) return h;
-        if (det.inVendor()) return h.armed() ? new Armed(ArmState.ARMED, h.why + ", " + Detector.IN_VENDOR) : h;
+        if (det.inVendor()) return h.with(Detector.IN_VENDOR);
         String svc = det.service;
-        long start;
-        try {
-            start = Long.parseLong(vendorStart == null ? "" : vendorStart.trim()) / 1_000_000L;
-        } catch (NumberFormatException e) {
-            return new Armed(ArmState.NOT_ARMED, "no start time of xgimi_middle (" + vendorStart + ")", BlankCause.NO_ANSWER);
-        }
-        if (start <= 0) return new Armed(ArmState.NOT_ARMED, "no start time of xgimi_middle (" + vendorStart + ")", BlankCause.NO_ANSWER);
+        long start = startMs(vendorStart);
+        if (start <= 0) return noStart(vendorStart);
         boolean switchedOn = onAt > start;
         long from = switchedOn ? onAt : start;
         if (!det.started) {
-            if (now <= from + Detector.START_MS) return new Armed(ArmState.PENDING, "human detection server " + svc + " not started yet");
-            return new Armed(ArmState.NOT_ARMED, "human detection server " + svc + " never started (" + Detector.START_MS / 1000
-                    + (switchedOn ? " s after the switch was turned on)" : " s after the vendor start)"), BlankCause.DETECTOR_MISSING);
+            if (now <= from + Detector.START_MS) return pending("human detection server " + svc + " not started yet");
+            return not(BlankCause.DETECTOR_MISSING, "human detection server " + svc + " never started (" + Detector.START_MS / 1000
+                    + (switchedOn ? " s after the switch was turned on)" : " s after the vendor start)"));
         }
         long stable = det.stableFor(now);
         if (stable < Detector.STABLE_MS) {
             String w = stable < 0 ? svc + " not running" : svc + " pid " + det.pid + " up for " + stable / 1000 + " s only";
-            if (now <= start + WINDOW_MS || now <= from + Detector.START_MS + Detector.STABLE_MS) return new Armed(ArmState.PENDING, w);
+            if (now <= start + WINDOW_MS || now <= from + Detector.START_MS + Detector.STABLE_MS) return pending(w);
             BlankCause c = det.notSteady(now, from);
             int stops = det.stopsSince(Math.max(from, now - Detector.REPEAT_WINDOW_MS));
-            return new Armed(ArmState.NOT_ARMED, "human detection server not running steadily: " + w + ", " + stops
+            return not(c, "human detection server not running steadily: " + w + ", " + stops
                     + " stop(s) in " + Detector.REPEAT_WINDOW_MS / 60_000 + " min"
-                    + (c == BlankCause.DETECTOR_RESTARTED ? " (restarting, back once it runs steadily)" : ""), c);
+                    + (c == BlankCause.DETECTOR_RESTARTED ? " (restarting, back once it runs steadily)" : ""));
         }
-        if (!h.armed()) return h;
-        return new Armed(ArmState.ARMED, h.why + ", " + svc + " pid " + det.pid + " up " + stable / 1000 + " s");
+        return h.with(svc + " pid " + det.pid + " up " + stable / 1000 + " s");
     }
 
     /**
@@ -160,31 +139,22 @@ final class Armed {
      * PENDING before.
      */
     static Armed withSwitch(Armed h, String prop, int sw, int unreadable, long now, String vendorStart) {
-        if (sw == 0) return new Armed(ArmState.OFF, "eye protection switched off by the user (62 getHumanDetectOnOff -> false)");
+        if (sw == 0) return new Armed(ArmState.OFF, "eye protection switched off by the user (62 getHumanDetectOnOff -> false)", BlankCause.NONE);
         if (h.kind == ArmState.NOT_ARMED) return h;
-        if (sw == 1) return stale(h, prop);
-        if (Handshake.READ_TRIES <= unreadable) {
-            return new Armed(ArmState.NOT_ARMED, "62 getHumanDetectOnOff unreadable " + unreadable + " times in a row", BlankCause.NO_ANSWER);
+        if (sw == 1) {
+            // a note when this system's property disagrees
+            String p = trimmed(prop);
+            return p.isEmpty() || "true".equals(p) ? h : h.with("62 on (" + StockSwitch.PROP + "=" + p + " in this system's /data ignored)");
         }
-        long start;
-        try {
-            start = Long.parseLong(vendorStart == null ? "" : vendorStart.trim()) / 1_000_000L;
-        } catch (NumberFormatException e) {
-            return new Armed(ArmState.NOT_ARMED, "no start time of xgimi_middle (" + vendorStart + ")", BlankCause.NO_ANSWER);
-        }
-        if (start <= 0 || now > start + WINDOW_MS) {
-            return new Armed(ArmState.NOT_ARMED, "62 getHumanDetectOnOff not read " + WINDOW_MS / 1000 + " s after the vendor start",
-                    BlankCause.NO_ANSWER);
-        }
-        return new Armed(ArmState.PENDING, "eye protection switch (62 getHumanDetectOnOff) not read yet");
+        if (unreadable >= Handshake.READ_TRIES) return not(BlankCause.NO_ANSWER, "62 getHumanDetectOnOff unreadable " + unreadable + " times in a row");
+        long start = startMs(vendorStart);
+        if (start <= 0) return noStart(vendorStart);
+        if (now > start + WINDOW_MS) return not(BlankCause.NO_ANSWER, "62 getHumanDetectOnOff not read " + WINDOW_MS / 1000 + " s after the vendor start");
+        return pending("eye protection switch (62 getHumanDetectOnOff) not read yet");
     }
 
-    /** h with a note when this system's property disagrees with 62 on (the kind never changes). */
-    private static Armed stale(Armed h, String prop) {
-        String p = prop == null ? "" : prop.trim();
-        if (p.isEmpty() || "true".equals(p) || !h.armed()) return h;
-        return new Armed(ArmState.ARMED, h.why + ", 62 on (" + StockSwitch.PROP + "=" + p + " in this system's /data ignored)");
-    }
+    /** the same with one thing more to say when it is ARMED */
+    private Armed with(String more) { return armed() ? new Armed(kind, why + ", " + more, cause) : this; }
 
     boolean notArmed() {
         return kind == ArmState.NOT_ARMED;

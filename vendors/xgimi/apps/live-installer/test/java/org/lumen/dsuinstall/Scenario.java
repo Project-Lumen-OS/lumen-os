@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +28,7 @@ import java.util.zip.ZipOutputStream;
  * AVB hashtree footer. Sizes are small, so that every test writes for real in a fraction of a second.
  */
 final class Scenario {
-    static final byte[] HB_BCAB = Bin.unhex("61000000" + "42434142" + "01" + "0200" + "00" + "af00" + "3e00" + "0000" + "0000" + "0000000000000000" + "18ae382f");
+    static final byte[] HB_BCAB = HexFormat.of().parseHex("61000000" + "42434142" + "01" + "0200" + "00" + "af00" + "3e00" + "0000" + "0000" + "0000000000000000" + "18ae382f");
     static final long MIB = 1 << 20;
     /** a static partition, and the image of the running trial before its hash tree */
     static final int PART = 256 << 10, IMAGE = 2 << 20;
@@ -66,13 +67,13 @@ final class Scenario {
      * The X50 misc A/B block of the full dump (2026-11-08, misc.img at 0x800): byte for byte the HB block
      * (a: priority 15, tries 2, successful; b: priority 14, tries 3), CRC included. The BCB (misc[0..2048]) is zero.
      */
-    static final byte[] X50_BCAB = Bin.unhex("61000000" + "42434142" + "01020000" + "af003e00" + "000000000000000000000000" + "18ae382f");
+    static final byte[] X50_BCAB = HexFormat.of().parseHex("61000000" + "42434142" + "01020000" + "af003e00" + "000000000000000000000000" + "18ae382f");
 
     /**
      * The boot HAL's Virtual A/B message at misc+32 KiB of the HB G0130 and X50 G0111 stock dumps (both misc.img
      * sha256 9fa3992bad29ae9d...): version 2, magic 0x56740AB0, merge status none, source slot a, 57 zero bytes.
      */
-    static final byte[] STOCK_VAB = Bin.unhex("02" + "b00a7456" + "00" + "00" + "00".repeat(57));
+    static final byte[] STOCK_VAB = HexFormat.of().parseHex("02" + "b00a7456" + "00" + "00" + "00".repeat(57));
 
     /** the projectors that the fakes stand for */
     static final Profile HB = Profile.of("G0130"), Z9X = Profile.of("G0082"), X50 = Profile.of("G0111"), X50MAX = Profile.of("G0100");

@@ -11,7 +11,7 @@ apps and on the server is made of it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.
 | `certs/` | the public certificates of its keys: `platform`, `ota`, and `apex/` if its modules have keys of their own. There is no private key in this repository |
 | `hal/` `signal.tsv` `source.tsv` `sensors.tsv` | tables of its app: picture modes, rows of the original menu, the signal panel, the inputs, the sensors. Most models take those of their family |
 | `app/` | a recipe or an optional part of an app that only this model has |
-| `stock.tsv` `research/` | the evidence: facts of the original firmware, each with the file that it was read from. A fact with the name of a word about the hardware, such as `platform`, is held against that word. Never a file of the firmware itself |
+| `stock.tsv` `stock/` | the evidence: facts of the original firmware, each with the file that it was read from. What one version alone says is in `stock/v1.2.28.tsv`. A fact with the name of a word about the hardware, such as `platform`, is held against that word. Never a file of the firmware itself |
 
 A model with `image = 'none'` in `[device]` is in preparation: it is described, has no table `[release]` and gets no image, no start and no release. `./gradlew :image-plan:modelGaps` says what it still lacks.
 
@@ -96,7 +96,7 @@ The reason is a text if the projector has no such thing, or has it in another pl
 ```
 
 `adapter` means that code or a look at a unit is missing, `unread` that nobody has read the files of the stock that would say it. A new model inherits reasons as well, so read them against
-its stock. The rules help with that: where a node of the original settings is known to belong to a row (`stock_nodes.tsv` in `_menu`) and the facts of the model have it, a plain text is refused.
+its stock. The rules help with that: where a node of the original settings is known to belong to a row (`stock-settings/nodes.tsv` of its maker) and the facts of the model have it, a plain text is refused.
 
 ## What each model has
 
@@ -109,13 +109,15 @@ out of the files above.
 
 ## What is made of these files
 
+The build of the images, the workflows, the signer's orders and the releases read these files themselves. For whoever cannot, such as the class of an app, a table is made of them:
+
 ```sh
 ./gradlew :image-plan:modelTables -PmodelTablesWrite=true
 ```
 
 | table | for |
 | --- | --- |
-| `registry.toml` `revisions.tsv` `layer/models.tsv` `ci/live-starts.tsv` and the Projectors in `image-plan/apps/packages.tsv`, the first four in `image-plan` | the build of the images |
+| the Projectors in `image-plan/apps/packages.tsv` | the build of the packages |
 | `InstallModels.java` `FwCodes.java` | the installer and the updates: decisions, partitions |
 | `keys.tsv` in `tools/sign` | the computer that signs: where the keys of a model lie and what gets one |
 | `GmpfModels.java` | the apps for the stable AIDL interface of XGIMI: which hashes a firmware may answer with |
@@ -124,5 +126,5 @@ out of the files above.
 | the rows `family` of `apps/store/core_permissions.tsv` and the lists of the models in `image-plan/policy/device_files.tsv` | the Store, which asks what the Core of an image may do, and the policy of the images. The other rows of both are written by hand |
 | `models.tsv` in this folder | whoever meets a projector from outside of this repository: each model code with its name for users, its name in the statistics and the tags of its releases. The server of the statistics has a copy |
 
-They are committed, so a change of a family is read there model by model. Nobody edits them, and `guards` refuses one that says something else. Two files are only made for an image, by `modelFiles`:
+They are committed, so a change of a family is read there model by model, and in the plans of the images (`image-plan/layer/plans`), which have every file of an image. Nobody edits them, and `guards` refuses one that says something else. Two files are only made for an image, by `modelFiles`:
 `capabilities_prop.txt` and `otacerts.zip`.

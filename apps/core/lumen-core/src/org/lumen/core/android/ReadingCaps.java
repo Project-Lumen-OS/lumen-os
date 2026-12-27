@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 
 import org.lumen.core.CoreCalls;
 import org.lumen.core.SignalInfo;
@@ -44,14 +45,10 @@ final class ReadingCaps {
         @Override public String[] verbs() { return SignalState.running() == null ? new String[0] : new String[] {"info"}; }
 
         @Override public Map<String, String> limits() {
-            Map<String, String> m = new LinkedHashMap<>();
             SignalState s = SignalState.running();
-            if (s == null) return m;
-            m.put("min_ms", String.valueOf(MIN_MS));
-            List<String> items = new ArrayList<>();
-            for (SignalItem i : s.items()) if (i.hal || i.bridge) items.add(i.token);
-            m.put("items", String.join(",", items));
-            return m;
+            if (s == null) return Map.of();
+            return Map.of("min_ms", String.valueOf(MIN_MS), "items",
+                    s.items().stream().filter(i -> i.by != SignalItem.By.ANDROID).map(i -> i.token).collect(Collectors.joining(",")));
         }
 
         @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
@@ -79,13 +76,9 @@ final class ReadingCaps {
         @Override public String[] verbs() { return SensorPanel.reader() == null ? new String[0] : new String[] {"read"}; }
 
         @Override public Map<String, String> limits() {
-            Map<String, String> m = new LinkedHashMap<>();
-            if (SensorPanel.reader() == null) return m;
-            m.put("min_ms", String.valueOf(MIN_MS));
-            List<String> items = new ArrayList<>();
-            for (SensorItem i : SensorPanel.items()) items.add(i.name().toLowerCase(java.util.Locale.ROOT));
-            m.put("items", String.join(",", items));
-            return m;
+            if (SensorPanel.reader() == null) return Map.of();
+            return Map.of("min_ms", String.valueOf(MIN_MS), "items",
+                    SensorPanel.items().stream().map(i -> i.name().toLowerCase(java.util.Locale.ROOT)).collect(Collectors.joining(",")));
         }
 
         @Override public synchronized Map<String, Object> call(String verb, Map<String, Object> args, Object client)

@@ -35,20 +35,10 @@ enum class DeviceKey(val required: Boolean = true) {
     HAL_TRANSPORT,
     /** The adapter of the projector app: a folder `hal/<name>` of the vendor, and one of the `families` in its vendor.conf. */
     HAL_FAMILY,
-    /** `APP:LIST`, each app that talks to that service with the file of its calls, or `none`. The rules of the packages (`./gradlew :image-plan:appRules`) read these files. */
-    HAL_CALLS,
-    /** The file of the calls that no app may send. */
-    HAL_BANNED(false),
-    /** `APP:LIST`, the exceptions of one app to them. */
-    HAL_UNBANNED(false),
-    /** The code table of the stock on AIDL. On HIDL the list of the calls names it itself. */
-    HAL_CODES(false),
-    /** Those of the other supported firmwares. A call is the same row in each of them, or it says which ones have it. */
-    HAL_CODES_ALSO(false),
-    /** Those of other interfaces beside this service, as the frame capture of MediaTek. */
-    HAL_CODES_IFACE(false),
-    /** The rule for the hashes that the stable AIDL interface may answer with, `rs30-old` is GmpfHash.RS30_OLD_RULE. The apps for that interface run on a model with this key alone. */
-    GMPF_HASH(false),
+    /** The folders with what is known of that service, see [HalTable]: its own one, then those of services beside it, as the frame capture of MediaTek. */
+    HAL_TABLES(false),
+    /** The firmwares in these tables that the projectors of the model can have, the main one first. An app sends nothing on another one. */
+    HAL_FIRMWARES(false),
     /** The service that looks for a person in front of the projector, if the vendor has one of its own for it. */
     PERSON_DETECTOR(false),
     IMAGE_FS,
@@ -79,7 +69,5 @@ enum class DeviceKey(val required: Boolean = true) {
     companion object {
         /** What a value may have: no quote, no dollar and nothing else that a shell would take for its own. */
         internal val text = Regex("[A-Za-z0-9 ._:/~,-]*")
-        internal val files = listOf(HAL_CODES, HAL_BANNED, HAL_CODES_ALSO, HAL_CODES_IFACE, HAL_CALLS, HAL_UNBANNED)
-        internal val byApp = listOf(HAL_CALLS, HAL_UNBANNED)
     }
 }

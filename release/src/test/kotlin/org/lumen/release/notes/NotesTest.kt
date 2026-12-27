@@ -5,7 +5,8 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import java.time.LocalDate
 import org.junit.jupiter.api.Test
-import org.lumen.models.Json
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.text
 import org.lumen.release.Checkout
 import org.lumen.release.Guides
 import org.lumen.release.NextRelease
@@ -43,7 +44,7 @@ class NotesTest {
         assertThat(en).endsWith("How to install, update and go back to the system of XGIMI: https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/mt9681-aidl/en.md\n")
         assertThat(notes.updater(row)).containsExactly(Language.EN, "Lumen OS 1.0.10 beta 5. Short a. The full update is downloaded, your data stays.",
             Language.RU, "Lumen OS 1.0.10 бета 5. Коротко а. Обновление скачивается целиком, ваши данные сохраняются.")
-        assertThat((Json.parse(notes.changelog(row).encodeToByteArray()) as Json.Table).text("en")).isEqualTo(notes.updater(row)[Language.EN])
+        assertThat(readJsonObject(notes.changelog(row).encodeToByteArray()).text("en")).isEqualTo(notes.updater(row)[Language.EN])
     }
 
     @Test fun `a release of Lumen OS Live alone promises no installation, and a first beta nothing new`() {

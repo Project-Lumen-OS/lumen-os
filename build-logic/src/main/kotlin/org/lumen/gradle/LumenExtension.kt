@@ -56,6 +56,7 @@ open class LumenExtension(private val project: Project) {
             all.folders.forEach(::read)
             main.java.srcDir(src)
             names.configure { folders.from(res); sources.from(src) }
+            all.libraries.forEach(::library)
         } else take(all)
         all.said.forEach(reads::add)
     }
@@ -63,7 +64,7 @@ open class LumenExtension(private val project: Project) {
     /** More modules with what they depend on, or a folder of the checkout such as an optional part. */
     fun with(vararg modules: String) {
         own()
-        for (module in modules) book.folder(module).let { folder -> take(book.beside(folder) ?: Ingredients(listOf(folder), emptyList(), emptyList())) }
+        for (module in modules) book.folder(module).let { folder -> take(book.beside(folder) ?: Ingredients(listOf(folder), emptyList(), emptyList(), emptyList())) }
     }
 
     /** Single sources of another folder for the source set [set], as the word `file` of a recipe takes them. */
@@ -93,10 +94,14 @@ open class LumenExtension(private val project: Project) {
             names.configure { if (src.isDirectory) sources.from(src); if (res.isDirectory) folders.from(res) }
             read(folder)
         }
+        all.libraries.forEach(::library)
         all.said.forEach(reads::add)
         // a file of a folder that is there as a whole is there already
         all.files.filter { path -> taken.none { path.startsWith("$it/") } }.takeIf { it.isNotEmpty() }?.let { file(*it.toTypedArray()) }
     }
+
+    /** A library of others, by its name in gradle/libs.versions.toml, as the packages get it. */
+    private fun library(name: String) { project.dependencies.add("implementation", HostTestPlugin.coords(HostTestPlugin.catalog(project), name)) }
 
     private fun read(folder: String) { reads += "$folder/src"; reads += "$folder/res" }
 
@@ -173,12 +178,14 @@ open class LumenExtension(private val project: Project) {
             java.setSrcDirs(emptyList<Any>())
             resources.setSrcDirs(emptyList<Any>())
         }
+        // the libraries that the module names, for its classes here too
+        project.configurations.named(own.implementationConfigurationName) { extendsFrom(project.configurations.getByName(main.implementationConfigurationName)) }
         project.tasks.named(own.compileJavaTaskName, JavaCompile::class.java).configure {
             val places = sources ?: main.java.srcDirs.toList().also { dependsOn(names) }
             val replaced = stubs.files.map { it.relativeTo(stubs.dir).invariantSeparatorsPath }
             source(stubs)
             for (place in places) source(project.fileTree(place) { include(*files); exclude(replaced) })
-            options.sourcepath = project.files(stubs.dir, places)
+            options.sourcepath = project.files(stubs.dir, places, names)      // names: a list of the menu says its words by their R
             // Gradle does not know the classes that javac has taken by itself: after a change it would throw them away and have only the named ones compiled again.
             options.isIncremental = false
         }

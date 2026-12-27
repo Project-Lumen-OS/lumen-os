@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * The one test double of every client that follows a redirect (the shared ParallelDownload.request, the Live
+ * The one test double of every client that follows a redirect (the shared HttpRequest.request, the Live
  * installer, the About catalog, Home's photos and art, the updater): a loopback ORIGIN that answers {@code /r} with a
  * redirect to {@link #location} (and {@code /ok} with 200), and a loopback PROXY that every address outside loopback
  * is sent through ({@link ProxySelector}), so a name like stats.lumen-os.net needs no DNS: the connections that reach

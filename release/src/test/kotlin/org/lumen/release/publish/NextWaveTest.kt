@@ -11,7 +11,7 @@ import org.lumen.release.refusal
 
 /** The table of the next releases, made of what is out. Nobody types it. */
 class NextWaveTest {
-    private val registry by lazy { Registry.load(Checkout.root.resolve("image-plan/registry.toml")) }
+    private val registry by lazy { Registry.load(Checkout.root.resolve("image-plan")) }
     private fun release(tag: String, day: String = "2026-12-25", draft: Boolean = false) = HubRelease(1, tag, draft, true, emptyList(), Instant.parse("${day}T03:44:00Z"))
     private fun wave(vararg rows: String) = Wave.read(rows.joinToString("\n") { it.replace(' ', '\t') })
     private fun next(wave: Wave, releases: List<HubRelease>, tags: List<String> = releases.map { it.tag }) = NextWave(wave, Checkout.models, registry, releases, tags)

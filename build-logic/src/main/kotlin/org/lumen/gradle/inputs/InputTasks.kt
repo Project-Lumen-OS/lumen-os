@@ -103,7 +103,11 @@ abstract class DoctorTask : StoreTask() {
     @get:Internal
     abstract val sdk: Property<File>
 
-    /** -PandroidNdk. */
+    /** -PimageNdk, for the images. */
+    @get:Internal
+    abstract val imageNdk: Property<File>
+
+    /** -PandroidNdk, for LumenAirPlay. */
     @get:Internal
     abstract val ndk: Property<File>
 
@@ -117,18 +121,21 @@ abstract class DoctorTask : StoreTask() {
         val programs = HostProgram.read(File(root.get(), HostProgram.FILE))
         fun ask(which: (Set<String>) -> Boolean) = programs.filter { which(it.use) }.map { Doctor.program(it, path, ::installed) }
         val parts = AndroidSdk(root.get())
+        val agreed = listOf(sdk.get(), AndroidSdk.own(cache.get())).any { AndroidSdk.agreed(parts.archives.first().licence, it) }
+        fun ndk(release: String, property: String, given: Property<File>) = parts.ndk(release).let { ndk ->
+            Doctor.ndk(ndk, AndroidSdk.ndkPlace(ndk.version, given.orNull, sdk.get(), cache.get(), System::getenv), agreed, property)
+        }
         val memory = (ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean).totalMemorySize
         val findings = listOf(Doctor.system(System.getProperty("os.name"), System.getProperty("os.arch")),
             Doctor.jdk(Runtime.version(), File(System.getProperty("java.home")), Doctor.pinnedJdk(File(root.get(), "tools/container/Dockerfile").readText())), Doctor.memory(memory),
             Doctor.disk("an image", root.get(), Doctor.IMAGE_GIB)) +
-            ask { (it - APART).isNotEmpty() } + Doctor.sdk(parts, sdk.get()) + Doctor.inputs(lock(), store())
+            ask { (it - APART).isNotEmpty() } + Doctor.sdk(parts, sdk.get()) + ndk("r27c", "imageNdk", imageNdk) + Doctor.inputs(lock(), store())
         val published = ask { RELEASE in it } + Doctor.otaTools(lock(), store())
         logger.quiet(findings.joinToString("\n"))
         logger.quiet("\nOnly for a push (CONTRIBUTING.md):")
         logger.quiet(Doctor.push(git("config", "core.hooksPath")?.trim(), git("config", "user.email")?.trim(), git("log", "--format=%ae%n%ce")?.lines().orEmpty().toSet()).joinToString("\n"))
         logger.quiet("\nOnly for LumenAirPlay of the Store, ./gradlew app -Papp=LumenAirPlay (docs/BUILD.md):")
-        val agreed = listOf(sdk.get(), AndroidSdk.own(cache.get())).any { AndroidSdk.agreed(parts.ndk.licence, it) }
-        logger.quiet((Doctor.airPlay(parts, AndroidSdk.ndkPlace(parts.ndk.version, ndk.orNull, sdk.get(), cache.get(), System::getenv), agreed, lock(), store()) + ask { AIRPLAY in it }).joinToString("\n"))
+        logger.quiet((listOf(ndk("r29", "androidNdk", ndk), Doctor.airPlay(lock(), store())) + ask { AIRPLAY in it }).joinToString("\n"))
         logger.quiet("\nOnly for the tests of the scripts of a projector and of our C programs (docs/TESTING.md):")
         logger.quiet(ask { TESTS in it }.joinToString("\n"))
         logger.quiet("\nOnly for a release, ./gradlew tasks --group release (docs/RELEASE.md):")

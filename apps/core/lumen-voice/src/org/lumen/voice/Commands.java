@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.voice;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.function.BiFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -58,61 +60,66 @@ public final class Commands {
         return t;
     }
 
-    private static boolean has(String t, String re) {
-        return Pattern.compile(re, U).matcher(t).find();
+    /** What may be said, and the command that it is ({@code cmd} gets the normalised words and the match). */
+    private record Rule(Pattern said, BiFunction<String, Matcher, Cmd> cmd) {
+        Rule(String said, BiFunction<String, Matcher, Cmd> cmd) { this(Pattern.compile(said, U), cmd); }
+
+        Rule(String said, CommandKind kind) { this(said, (t, m) -> new Cmd(kind, null, 0)); }
+
+        /** A place of the menu. */
+        Rule(String said, String section) { this(said, (t, m) -> new Cmd(CommandKind.SECTION, section, 0)); }
+
+        /** The rest of the words is what the command is about. */
+        Rule(String said, CommandKind kind, int n) { this(said, (t, m) -> new Cmd(kind, m.group(1).trim(), n)); }
     }
 
-    private static final Pattern YT_AT_END = Pattern.compile(
-            "^(?:(?:найди|найти|поищи|покажи|включи|поставь|search|find|play|show)(?: мне)? )?(.+?) (?:на|в|on|in) (?:ютубе|ютуб|youtube|you tube)$", U);
-    private static final Pattern YT_AT_START = Pattern.compile(
-            "^(?:(?:найди|поищи|открой|включи) )?(?:на |в )?(?:ютубе?|youtube|you tube)(?: найди| поищи| покажи| включи| search| play)? (.+)$", U);
-    private static final Pattern VOLUME_SET = Pattern.compile(
-            "^(?:сделай |поставь |установи |set )?(?:громкость|звук|volume)(?: на| в| to| at)? (\\d{1,3}) ?(?:%|процент\\w*|percent)?$", U);
-    private static final Pattern OPEN = Pattern.compile(
-            "^(?:открой|открыть|запусти|запустить|зайди в|перейди в|open|launch|start|go to) (.+)$", U);
-    private static final Pattern TURN_ON = Pattern.compile("^(?:включи|включить|turn on) (.+)$", U);
-    private static final Pattern SEARCH = Pattern.compile(
-            "^(?:найди|найти|поищи|поиск|покажи|хочу посмотреть|хочу смотреть|давай посмотрим|посмотреть|search for|search|find|show me|i want to watch|play the movie|play) (.+)$", U);
+    private static final Pattern MUCH = Pattern.compile("(намного|гораздо|сильно|much|a lot)", U);
+
+    private static int steps(String t) { return MUCH.matcher(t).find() ? 5 : 2; }
+
+    /** The first one that fits is the command. */
+    private static final List<Rule> RULES = List.of(
+            // volume
+            new Rule("^(?:сделай |поставь |установи |set )?(?:громкость|звук|volume)(?: на| в| to| at)? (\\d{1,3}) ?(?:%|процент\\w*|percent)?$",
+                    (t, m) -> new Cmd(CommandKind.VOLUME_SET, null, Math.min(100, Integer.parseInt(m.group(1))))),
+            new Rule("\\b(без звука|выключи звук|отключи звук|заглуши|mute|silence)\\b", CommandKind.MUTE),
+            new Rule("^(включи звук|верни звук|unmute|sound on)$", CommandKind.UNMUTE),
+            new Rule("(погромче|громче|louder|volume up|turn it up|turn up)", (t, m) -> new Cmd(CommandKind.VOLUME_UP, null, steps(t))),
+            new Rule("(потише|тише|quieter|volume down|turn it down|turn down)", (t, m) -> new Cmd(CommandKind.VOLUME_DOWN, null, steps(t))),
+            // media
+            new Rule("^(пауза|поставь на паузу|на паузу|останови|стоп|pause|stop)$", CommandKind.PAUSE),
+            new Rule("^(продолжи|продолжить|играй|воспроизведи|сними с паузы|play|resume|continue)$", CommandKind.PLAY),
+            new Rule("^(следующ\\w*|дальше|вперед|next)( серия| трек| видео| episode| track| video)?$", CommandKind.NEXT),
+            new Rule("^(предыдущ\\w*|назад к предыдущ\\w*|previous)( серия| трек| видео| episode| track| video)?$", CommandKind.PREVIOUS),
+            // navigation
+            new Rule("^(домой|на главную|главная|главный экран|на главный экран|home|go home|home screen)$", CommandKind.HOME),
+            // projector
+            new Rule("(автофокус|сфокусируй|наведи резкость|фокус|focus)", CommandKind.AUTOFOCUS),
+            new Rule("(трапеци|выровняй (картинку|изображение|экран)|keystone|straighten)", CommandKind.KEYSTONE),
+            new Rule("(настройк\\w* звука|sound settings)", SEC_SOUND),
+            new Rule("(настройк\\w* (изображения|картинки)|режим изображения|picture settings|picture mode)", SEC_PICTURE),
+            new Rule("(яркост\\w*|brightness)", SEC_LAMP),
+            new Rule("^(?!(?:открой|open) ).*(источник\\w*|hdmi|input source|inputs)", SEC_INPUT),
+            new Rule("^(настройки|открой настройки|настройки проектора|settings|projector settings|open settings)$", CommandKind.SETTINGS),
+            // time
+            new Rule("(который час|сколько времени|сколько сейчас времени|what time|what s the time|current time)", CommandKind.TIME),
+            // YouTube search
+            new Rule("^(?:(?:найди|найти|поищи|покажи|включи|поставь|search|find|play|show)(?: мне)? )?(.+?) (?:на|в|on|in) (?:ютубе|ютуб|youtube|you tube)$",
+                    CommandKind.YOUTUBE, 0),
+            new Rule("^(?:(?:найди|поищи|открой|включи) )?(?:на |в )?(?:ютубе?|youtube|you tube)(?: найди| поищи| покажи| включи| search| play)? (.+)$",
+                    CommandKind.YOUTUBE, 0),
+            // apps
+            new Rule("^(?:открой|открыть|запусти|запустить|зайди в|перейди в|open|launch|start|go to) (.+)$", CommandKind.OPEN_APP, 0),
+            new Rule("^(?:включи|включить|turn on) (.+)$", CommandKind.OPEN_APP, 1),                          // n=1: app or search
+            new Rule("^(?:найди|найти|поищи|поиск|покажи|хочу посмотреть|хочу смотреть|давай посмотрим|посмотреть|search for|search|find|show me|i want to watch|play the movie|play) (.+)$",
+                    CommandKind.SEARCH, 0));
 
     public static Cmd parse(String raw) {
         String t = normalize(raw);
-        if (t.isEmpty()) return new Cmd(CommandKind.UNKNOWN, null, 0);
-        Matcher m;
-
-        // volume
-        if ((m = VOLUME_SET.matcher(t)).find()) return new Cmd(CommandKind.VOLUME_SET, null, Math.min(100, Integer.parseInt(m.group(1))));
-        if (has(t, "\\b(без звука|выключи звук|отключи звук|заглуши|mute|silence)\\b")) return new Cmd(CommandKind.MUTE, null, 0);
-        if (has(t, "^(включи звук|верни звук|unmute|sound on)$")) return new Cmd(CommandKind.UNMUTE, null, 0);
-        if (has(t, "(погромче|громче|louder|volume up|turn it up|turn up)")) {
-            return new Cmd(CommandKind.VOLUME_UP, null, has(t, "(намного|гораздо|сильно|much|a lot)") ? 5 : 2);
+        for (Rule r : RULES) {
+            Matcher m = r.said.matcher(t);
+            if (m.find()) return r.cmd.apply(t, m);
         }
-        if (has(t, "(потише|тише|quieter|volume down|turn it down|turn down)")) {
-            return new Cmd(CommandKind.VOLUME_DOWN, null, has(t, "(намного|гораздо|сильно|much|a lot)") ? 5 : 2);
-        }
-        // media
-        if (has(t, "^(пауза|поставь на паузу|на паузу|останови|стоп|pause|stop)$")) return new Cmd(CommandKind.PAUSE, null, 0);
-        if (has(t, "^(продолжи|продолжить|играй|воспроизведи|сними с паузы|play|resume|continue)$")) return new Cmd(CommandKind.PLAY, null, 0);
-        if (has(t, "^(следующ\\w*|дальше|вперед|next)( серия| трек| видео| episode| track| video)?$")) return new Cmd(CommandKind.NEXT, null, 0);
-        if (has(t, "^(предыдущ\\w*|назад к предыдущ\\w*|previous)( серия| трек| видео| episode| track| video)?$")) return new Cmd(CommandKind.PREVIOUS, null, 0);
-        // navigation
-        if (has(t, "^(домой|на главную|главная|главный экран|на главный экран|home|go home|home screen)$")) return new Cmd(CommandKind.HOME, null, 0);
-        // projector
-        if (has(t, "(автофокус|сфокусируй|наведи резкость|фокус|focus)")) return new Cmd(CommandKind.AUTOFOCUS, null, 0);
-        if (has(t, "(трапеци|выровняй (картинку|изображение|экран)|keystone|straighten)")) return new Cmd(CommandKind.KEYSTONE, null, 0);
-        if (has(t, "(настройк\\w* звука|sound settings)")) return new Cmd(CommandKind.SECTION, SEC_SOUND, 0);
-        if (has(t, "(настройк\\w* (изображения|картинки)|режим изображения|picture settings|picture mode)")) return new Cmd(CommandKind.SECTION, SEC_PICTURE, 0);
-        if (has(t, "(яркост\\w*|brightness)")) return new Cmd(CommandKind.SECTION, SEC_LAMP, 0);
-        if (has(t, "(источник\\w*|hdmi|input source|inputs)") && !has(t, "^(открой|open) ")) return new Cmd(CommandKind.SECTION, SEC_INPUT, 0);
-        if (has(t, "^(настройки|открой настройки|настройки проектора|settings|projector settings|open settings)$")) return new Cmd(CommandKind.SETTINGS, null, 0);
-        // time
-        if (has(t, "(который час|сколько времени|сколько сейчас времени|what time|what s the time|current time)")) return new Cmd(CommandKind.TIME, null, 0);
-        // YouTube search
-        if ((m = YT_AT_END.matcher(t)).find()) return new Cmd(CommandKind.YOUTUBE, m.group(1).trim(), 0);
-        if ((m = YT_AT_START.matcher(t)).find()) return new Cmd(CommandKind.YOUTUBE, m.group(1).trim(), 0);
-        // apps
-        if ((m = OPEN.matcher(t)).find()) return new Cmd(CommandKind.OPEN_APP, m.group(1).trim(), 0);
-        if ((m = TURN_ON.matcher(t)).find()) return new Cmd(CommandKind.OPEN_APP, m.group(1).trim(), 1);   // n=1: app or search
-        if ((m = SEARCH.matcher(t)).find()) return new Cmd(CommandKind.SEARCH, m.group(1).trim(), 0);
         return new Cmd(CommandKind.UNKNOWN, null, 0);
     }
 }

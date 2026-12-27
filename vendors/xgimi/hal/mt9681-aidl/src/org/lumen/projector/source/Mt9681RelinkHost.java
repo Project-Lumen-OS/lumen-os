@@ -16,13 +16,13 @@ import java.util.function.Consumer;
 
 /**
  * The family's side of the shared HDMI relink (apps/core/lumen-hdmi HdmiRelink): GmTvManager 106 getSignalStatus
- * and 39 / 40 get / setEdidVersion with the two stock HDMI mode values (HdmiHal.EDID: Compatible 0, Enhanced 1), on
+ * and 39 / 40 get / setEdidVersion with the two stock HDMI mode values (HdmiGmpf.EDID: Compatible 0, Enhanced 1), on
  * the "lumen-hal" thread. Data and plumbing only.
  */
 public final class Mt9681RelinkHost implements RelinkHost {
     private static final String TAG = "LumenRelink";
     /** The EDID versions TV 40 takes on this family (HdmiGmpf.edidVersionSet refuses any other). */
-    static final int[] EDID_VERSIONS = HdmiHal.EDID.wires();
+    static final int[] EDID_VERSIONS = HdmiGmpf.EDID.wires();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static Vendor vendor(Clients g) {
@@ -43,9 +43,9 @@ public final class Mt9681RelinkHost implements RelinkHost {
         return new HdmiGmpf()::currentInputSource;
     }
 
-    @Override public int edidFirst() { return HdmiHal.EDID.wire(EdidModes.COMPATIBLE); }
+    @Override public int edidFirst() { return HdmiGmpf.EDID.wire(EdidModes.COMPATIBLE); }
 
-    @Override public int edidSecond() { return HdmiHal.EDID.wire(EdidModes.ENHANCED); }
+    @Override public int edidSecond() { return HdmiGmpf.EDID.wire(EdidModes.ENHANCED); }
 
     @Override public <T> void query(Read<T> r, Consumer<T> onMain) {
         HalThread.post("relink read", g -> {

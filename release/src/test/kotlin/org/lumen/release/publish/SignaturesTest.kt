@@ -9,12 +9,14 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.models.Json
+import org.lumen.imageplan.pretty
+import org.lumen.imageplan.readJsonObject
 import org.lumen.release.Certificate
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.SUMS
 import org.lumen.release.hex
 import org.lumen.release.sha256
+import org.lumen.release.with
 
 /** A signature from the question to the files that a release takes, with the test key on the other side. How a question and an answer look is asked in tools/sign. */
 class SignaturesTest {
@@ -79,7 +81,7 @@ class SignaturesTest {
         for ((key, value) in listOf("device" to "x50max", "version" to "1.0.10-beta4", "version_code" to 1001004, "channel" to "x50-nogms")) {
             begin()
             val channel = facts.channels[1]
-            scene.write("kit/channel/${channel.file}", (Json.parse(scene.offer(facts, channel.name).encodeToByteArray()) as Json.Table).with(key, value).pretty(2))
+            scene.write("kit/channel/${channel.file}", readJsonObject(scene.offer(facts, channel.name).encodeToByteArray()).with(key, value).pretty(2))
             refused("channel/${channel.file} is not of this release: $key") { sums() }
             assertThat(questions()).isEmpty()
         }

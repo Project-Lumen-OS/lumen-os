@@ -15,7 +15,14 @@ final class LampOffTest {
         final List<String> calls = new ArrayList<>();
         boolean reads = true;
         @Override public void off(java.util.function.Consumer<Boolean> done) { calls.add("off"); done.accept(reads); }
-        @Override public void on() { calls.add("on"); }
+        /** The device does not take the light on. */
+        boolean deaf;
+        Runnable lit;
+        @Override public void on(Runnable lit) {
+            calls.add("on");
+            this.lit = lit;
+            if (!deaf) lit.run();
+        }
     }
 
     /** A mark as the preferences would keep it: the boot it was set in. */
@@ -23,7 +30,14 @@ final class LampOffTest {
         String saved = "", boot = "b1";
         @Override public boolean thisBoot() { return boot.equals(saved); }
         @Override public boolean earlierBoot() { return !saved.isEmpty() && !boot.equals(saved); }
-        @Override public void mark(boolean off) { saved = off ? boot : ""; }
+        boolean full, slow;
+        Runnable answer;
+        @Override public void keep(java.util.function.Consumer<Boolean> kept) {
+            if (!full) saved = boot;
+            answer = () -> kept.accept(!full);
+            if (!slow) answer.run();
+        }
+        @Override public void clear() { saved = ""; }
     }
 
     private final FakeLight l = new FakeLight();
@@ -81,6 +95,57 @@ final class LampOffTest {
         boolean[] got = new boolean[] {true};
         o.turnOff(ok -> got[0] = ok);
         assertWithMessage("a failed light-off changes nothing").that(!got[0] && !o.isOff() && !m.thisBoot()).isTrue();
+    }
+
+    /** An app that starts again would leave the projector dark, so it is not darkened. */
+    @Test void withoutItsMarkTheLightStaysOn() {
+        m.full = true;
+        boolean[] got = new boolean[] {true};
+        o.turnOff(ok -> got[0] = ok);
+        assertWithMessage("the row says that it did not work").that(got[0]).isFalse();
+        assertWithMessage("nothing was sent").that(l.calls).isEmpty();
+        assertWithMessage("no key is eaten").that(o.isOff() || o.eats(LampOffKey.FOCUS, true, 0, 4)).isFalse();
+    }
+
+    @Test void theMarkIsThereBeforeTheLightGoes() {
+        m.slow = true;
+        o.turnOff(ok -> { });
+        assertWithMessage("the disk has not answered").that(l.calls.isEmpty() && !o.isOff()).isTrue();
+        m.answer.run();
+        assertWithMessage("now it goes").that(l.calls.equals(List.of("off")) && o.isOff()).isTrue();
+    }
+
+    /** The standby has the light by now: an off that comes behind it would stay for the wake. */
+    @Test void aSleepBeforeTheDiskAnswersEndsItToo() {
+        m.slow = true;
+        boolean[] got = new boolean[] {true};
+        o.turnOff(ok -> got[0] = ok);
+        o.onSleep();
+        m.answer.run();
+        assertWithMessage("nothing is sent and nothing is owed").that(!got[0] && l.calls.isEmpty() && !o.isOff() && !m.thisBoot()).isTrue();
+    }
+
+    @Test void theMarkStaysUntilTheLightIsBack() {
+        l.deaf = true;
+        o.turnOff(ok -> { });
+        o.turnOn();
+        assertWithMessage("not back yet").that(!o.isOff() && m.thisBoot()).isTrue();
+        LampOff again = new LampOff(l, m);
+        again.restore();
+        assertWithMessage("an app that starts again still has the power key for it").that(again.isOff()).isTrue();
+        l.lit.run();
+        assertWithMessage("back").that(m.thisBoot()).isFalse();
+    }
+
+    /** Off, on and off again: what the device says of the light in between belongs to the past. */
+    @Test void aLightThatComesLateClearsNoNewMark() {
+        l.deaf = true;
+        o.turnOff(ok -> { });
+        o.turnOn();
+        Runnable late = l.lit;
+        o.turnOff(ok -> { });
+        late.run();
+        assertWithMessage("off, and marked").that(o.isOff() && m.thisBoot()).isTrue();
     }
 
     @Test void aRestartOfTheAppKeepsIt() {

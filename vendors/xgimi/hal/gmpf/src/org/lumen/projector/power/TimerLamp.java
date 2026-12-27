@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.Marks;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.hal.GmpfClient;
 
@@ -55,7 +56,6 @@ public final class TimerLamp {
     private static int sSaved;        // user level before the fade, 0 = nothing to restore
     private static int sLast;         // last level we set
     private static int sTarget;       // fade target (1)
-    private static boolean sPendingLampOn;
 
     /**
      * A restore was asked for and the level is not back yet: the HAL was down when the task ran, the lamp was off,
@@ -105,24 +105,20 @@ public final class TimerLamp {
         final int gen = sGen.incrementAndGet();
         sRestoreWanted = false;
         Hal.query((g, g2) -> {
-            int boost;
-            try { boost = g2.isBoost() ? 1 : 0; } catch (Throwable t) { boost = -1; }
-            // A 176 turns dynamic black off for good (vendor libxgimi DB_OFF:setlumenslevel)
-            int db;
-            try { db = g2.getDynamicBlack() ? 1 : 0; } catch (Throwable t) { db = -1; }
-            return new int[]{g.getLampLevel(), boost, db};
-        }, r -> {
+            Boolean boost = LightNow.known(g2::isBoost), black = LightNow.known(g2::getDynamicBlack);
+            return new LightNow(g.getLampLevel(), boost, black);
+        }, now -> {
             if (gen != sGen.get()) return;
-            if (r == null) { Log.i(TAG, "177 unreadable: no lamp fade"); return; }
-            final int cur = r[0];
-            final int tgt = Math.max(1, Math.min(10, target));
-            if (r[1] != 0) { Log.i(TAG, "Boost on or unknown (" + r[1] + "): no lamp fade"); return; }
-            if (r[2] != 0) { Log.i(TAG, "dynamic black on or unknown (" + r[2] + "): no lamp fade"); return; }
-            if (cur <= tgt || cur > 10) { Log.i(TAG, "level " + cur + ": nothing to fade"); return; }
-            final int n = Math.min(MAX_STEPS, cur - tgt);
+            final int tgt = LightNow.level(target);
+            String no = now == null ? "177 unreadable" : now.held() != null ? now.held() : now.isAbove(tgt) ? null : "level " + now.level() + ", nothing to fade";
+            if (no != null) { Log.i(TAG, "no lamp fade: " + no); return; }
+            final int cur = now.level(), n = Math.min(MAX_STEPS, cur - tgt);
             sWorker.post(() -> {
                 if (gen != sGen.get()) { Log.i(TAG, "fade aborted before start"); return; }
-                writeMarker(cur, tgt);                                // write-ahead, before any 176
+                if (!writeMarker(cur, tgt)) {                         // write-ahead, before any 176
+                    Log.w(TAG, "the marker is not on the disk: no lamp fade");
+                    return;
+                }
                 sMarkerUnstepped = true;
                 if (gen != sGen.get()) {                              // aborted while writing
                     sMarkerUnstepped = false;
@@ -225,11 +221,9 @@ public final class TimerLamp {
         }
         sRestoreWanted = true;                                       // until the level is back (cleared below)
         if (!g.getScreenOn()) {                                      // 196: never 176 with the lamp off
-            sPendingLampOn = true;
             Log.i(TAG, why + ": lamp is off, restore deferred to lamp-on");
             return;
         }
-        sPendingLampOn = false;
         int now = g.getLampLevel();
         int saved = sSaved, tgt = sTarget;
         if (LampRules.fadeOwns(now, tgt, saved)) {
@@ -274,20 +268,23 @@ public final class TimerLamp {
         }
     }
 
-    private static void writeMarker(int saved, int tgt) {
+    /** False: it is not on the disk, and one from before stands as it was. */
+    private static boolean writeMarker(int saved, int tgt) {
         try {
-            prefs().edit().putInt(K_SAVED, saved).putInt(K_TARGET, tgt).commit();
+            if (!Marks.keep(prefs(), e -> e.putInt(K_SAVED, saved).putInt(K_TARGET, tgt), K_SAVED, K_TARGET)) return false;
             sMarkerSaved = saved;
             sMarkerTarget = tgt;
+            return true;
         } catch (Throwable t) {
             Log.w(TAG, "marker write: " + t);
+            return false;
         }
     }
 
     private static void clearMarker() {
         try {
             if (sMarkerSaved == 0) return;
-            prefs().edit().clear().commit();
+            Marks.paid(prefs(), SharedPreferences.Editor::clear);
             sMarkerSaved = 0;
             sMarkerTarget = 0;
         } catch (Throwable t) {

@@ -3,11 +3,9 @@ extends = 'vendors/xgimi/lines/rs30'
 [device]
 # The old RS30 line: RS30 Pro G0125, Pro Max G0124, Ultra G0114, Ultra Max G0115 (vendors/xgimi/lines/rs30-v1/README.md). One XGIMI
 # build serves them, the model is chosen at boot from ro.boot.xgimi.modelname. Facts from the official FULL OTAs, no
-# dump: research/stock_v*.tsv
+# dump: stock/v*.tsv
 vendor_firmware = 'v1.2.27 v1.1.47'
-hal_codes = 'vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1227.tsv'
-hal_codes_also = 'vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1147.tsv'
-gmpf_hash = 'rs30-old'
+hal_firmwares = 'rs30-old-v1.2.27 rs30-old-v1.1.47'
 # the stock phone remote: official package v1.2.27 (v1.1.47 has v2.5.3.24, 20500324)
 phone_remote = '20500408 v2.5.4.8'
 

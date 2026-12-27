@@ -18,8 +18,8 @@ class SdkFile(val name: String, val path: String, val fingerprint: Fingerprint)
 /**
  * The parts of the Android SDK that the packages are built with: the archives in `android-sdk.lock` and, for an SDK that is
  * there already, the files in `android-tools.lock` that decide the bytes of a package. An installed SDK of sdkmanager has the
- * same places. The NDK r27c compiles the sign-in helper of the images (lineage/gmsprops). The r29 is
- * 750 MB more and only LumenAirPlay of the Store needs it, so it takes part only [withNdk], and nativeAirPlay [bring]s it by itself.
+ * same places. The two NDKs, the r27c for the sign-in helper of the images (lineage/gmsprops) and the r29 for LumenAirPlay of the Store, are 1.4 GB more. What is compiled with
+ * them is kept in the build cache, so they take part only [withNdk], and the task that needs one [bring]s it by itself.
  */
 class AndroidSdk(root: File, withNdk: Boolean = false) {
     private val all: List<SdkArchive> = rows(File(root, "android-sdk.lock"), 6).map { row ->
@@ -32,9 +32,9 @@ class AndroidSdk(root: File, withNdk: Boolean = false) {
         SdkArchive(row[0], row[1], row[2], Fingerprint(row[3].toLong(), row[5]), top, home)
     }
 
-    /** The NDK of LumenAirPlay, also where it takes no part. */
-    val ndk: SdkArchive = all.single { it.file.startsWith("android-ndk-r29-") }
-    val archives: List<SdkArchive> = all.filter { withNdk || it !== ndk }
+    /** The NDK [release], `r27c`, also where none takes part. */
+    fun ndk(release: String): SdkArchive = all.single { it.file.startsWith("android-ndk-$release-") }
+    val archives: List<SdkArchive> = all.filter { withNdk || !it.home.startsWith("ndk/") }
 
     private val tools = rows(File(root, "android-tools.lock"), 7)
     val files: List<SdkFile> = tools.mapNotNull { row ->
@@ -45,8 +45,8 @@ class AndroidSdk(root: File, withNdk: Boolean = false) {
     /** The files that an SDK in [dir] lacks or has in another version, each with a word about it. */
     fun lacks(dir: File): List<String> = lacks(dir, files)
 
-    /** The same for the [ndk] in [dir], wherever that is: its compiler. The version is only what the NDK says of itself. */
-    fun ndkLacks(dir: File): List<String> =
+    /** The same for this [ndk] in [dir], wherever that is: its compiler. The version is only what the NDK says of itself. */
+    fun ndkLacks(ndk: SdkArchive, dir: File): List<String> =
         lacks(dir, tools.filter { it[1].startsWith("${ndk.top}/") }.map { SdkFile(it[0], it[1].removePrefix("${ndk.top}/"), Fingerprint(it[4].toLong(), it[5])) })
 
     private fun lacks(dir: File, all: List<SdkFile>): List<String> = all.mapNotNull { wanted ->
@@ -117,8 +117,8 @@ class AndroidSdk(root: File, withNdk: Boolean = false) {
                 ?.let(::File) ?: own(cache)
 
         /**
-         * The NDK of LumenAirPlay on this computer: -PandroidNdk, whatever it is, or the right [version] in the SDK, in what the build keeps in [cache], or where the variables
-         * point. These often name another version, and then they do not count. Where there is none, this is the place in [cache] that the build puts it into: the SDK of a
+         * An NDK on this computer: the one that somebody has [given] with a property, whatever it is, or the right [version] in the SDK, in what the build keeps in [cache], or where the
+         * variables point. These often name another version, and then they do not count. Where there is none, this is the place in [cache] that the build puts it into: the SDK of a
          * computer can be read only, and nobody has asked for a change of it.
          */
         fun ndkPlace(version: String, given: File?, sdk: File, cache: File, environment: (String) -> String?): File = own(cache).resolve("ndk/$version").let { place ->

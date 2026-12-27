@@ -3,7 +3,7 @@ extends = 'vendors/xgimi/lines/x50'
 [device]
 # The X50 Ultra (G0111) and Ultra Max (G0100): one XGIMI build, the published line with installs and updates
 # v1.2.54: the same kernel, boot ramdisk, gsid and vendor init as
-# v1.2.64; its gmpf hash ecadd76e (the v1.2.64 table without DisplayManager 217..223) and its own eye-protection
+# v1.2.64; its gmpf interface (hal_firmwares: the v1.2.64 one without DisplayManager 217..223) and its own eye-protection
 # pair are accepted only on that firmware (HashRule, alt= lines of the blobs allow-list)
 # v1.3.38: the same kernel build and config, boot ramdisk first stage,
 # fstab, gsid, vendor init and VINTF as v1.2.64; its gmpf hash dda0c216 (the v1.2.64 table plus 53 appended
@@ -13,7 +13,7 @@ extends = 'vendors/xgimi/lines/x50'
 # xgimiconfig, fstab, boot HAL, first stage writer, super layout and blobs sources as v1.2.64; its kernel is another
 # build of the same source and config (banner HKT, vendors/xgimi/image/kprofiles.tsv)
 vendor_firmware = 'v1.2.64 v1.2.54 v1.3.38 v1.2.66'
-hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/g0111/research/aidl_codes_v1338.tsv'
+hal_firmwares = 'x50-v1.2.64 x50-v1.2.54 x50-v1.3.38'
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 # DLP controller (vendors/xgimi/modules/lumen-about DlpParts): TI DLPC8455. XGIMI launched the X50 Ultra series (X50 Ultra,
 # X50 Ultra Max, 2026-04-29) on TI's 0.47 inch SST DMD DLP473TE; TI's DLP473TE datasheet (DLPS282) and the DLPC84x5

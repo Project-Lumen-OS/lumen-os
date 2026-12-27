@@ -5,8 +5,10 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.lumen.control.Words;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
@@ -57,9 +59,9 @@ public final class Play6MenuGatesTest {
                 {Play6MenuGates.GAMMA, "g1_8", 0, "g1_9", 1, "g2_0", 2, "g2_1", 3, "g2_2", 4, "g2_3", 5, "g2_4", 6, "g2_5", 7, "g2_6", 8},
                 {Play6MenuGates.STYLE, "standard", 0, "movie", 16, "office", 12, "custom", 6}};
         for (Object[] w : want) {
-            Play6MenuGates.Table t = (Play6MenuGates.Table) w[0];
-            check(t.tokens.length == (w.length - 1) / 2, "options " + Arrays.toString(t.tokens));
-            for (int i = 1; i < w.length; i += 2) check(w[i + 1].equals(t.wire((String) w[i])), w[i] + " = " + t.wire((String) w[i]));
+            Words t = (Words) w[0];
+            check(t.all().size() == (w.length - 1) / 2, "options " + t.all());
+            for (int i = 1; i < w.length; i += 2) check(w[i + 1].equals(t.number((String) w[i])), w[i] + " = " + t.number((String) w[i]));
         }
         check(PictureModes.model().wire(FeatureId.PICTURE_COLOR_TEMP, "custom") == Play6MenuGates.CT_CUSTOM, "colour temperature custom wire");
         check(Play6MenuGates.custom(PictureModes.model().wire(FeatureId.PICTURE_MODE, "custom")), "picture custom wire");
@@ -67,7 +69,7 @@ public final class Play6MenuGatesTest {
 
     // ------------------------------------------------------------------ tokens
 
-    private static Play6MenuGates.Table table(FeatureId feature) {
+    private static Words table(FeatureId feature) {
         switch (feature) {
             case PICTURE_MEMC: return Play6MenuGates.MEMC;
             case HDMI_RANGE: return Play6MenuGates.HDMI_RANGE;
@@ -85,8 +87,8 @@ public final class Play6MenuGatesTest {
 
     /** True when the adapter can write {@code token} of {@code feature}. */
     private static boolean writable(FeatureId feature, String token) {
-        Play6MenuGates.Table t = table(feature);
-        if (t != null) return t.wire(token) != null;
+        Words t = table(feature);
+        if (t != null) return t.number(token) != null;
         switch (feature) {
             case PICTURE_MODE:
             case PICTURE_COLOR_TEMP: return PictureModes.model().wire(feature, token) != null;
@@ -112,18 +114,16 @@ public final class Play6MenuGatesTest {
             FeatureId pf = FeatureId.of(pend.substring(0, c));
             check(pf != null && writable(pf, pend.substring(c + 1)), "pending " + pend + ": no wire");
         }
-        for (Play6MenuGates.Table t : new Play6MenuGates.Table[] {Play6MenuGates.MEMC, Play6MenuGates.HDMI_RANGE, Play6MenuGates.EDID, Play6MenuGates.ASPECT,
+        for (Words t : new Words[] {Play6MenuGates.MEMC, Play6MenuGates.HDMI_RANGE, Play6MenuGates.EDID, Play6MenuGates.ASPECT,
                 Play6MenuGates.SOUND_MODE, Play6MenuGates.GAME_MODE, Play6MenuGates.NOISE, Play6MenuGates.LOCAL_CONTRAST, Play6MenuGates.GAMMA,
                 Play6MenuGates.STYLE}) {
-            check(new LinkedHashSet<>(Arrays.asList(t.tokens)).size() == t.tokens.length, "table tokens unique " + Arrays.toString(t.tokens));
             Set<Integer> w = new LinkedHashSet<>();
-            for (int x : t.wires) w.add(x);
-            check(w.size() == t.wires.length, "table wires unique " + Arrays.toString(t.wires));
-            for (int i = 0; i < t.tokens.length; i++) {
-                check(t.token(t.wires[i]).equals(t.tokens[i]), "table round trip " + t.tokens[i]);
+            for (String word : t.all()) {
+                w.add(t.number(word));
+                check(word.equals(t.word(t.number(word))), "table round trip " + word);
             }
-            check(t.wire("nope") == null && t.token(-77) == null && t.token(null) == null && t.wire(null) == null,
-                    "table refuses unknown " + Arrays.toString(t.tokens));
+            check(w.size() == t.all().size(), "table wires unique " + t.all());
+            check(t.number("nope") == null && t.word(-77) == null && t.word(null) == null && t.number(null) == null, "table refuses unknown " + t.all());
         }
         // aspect: Original only where it changes the picture
         Play6MenuGates.Read r = read(1, 1, true, 0);
@@ -201,7 +201,7 @@ public final class Play6MenuGatesTest {
         return r;
     }
 
-    private static MenuState state(Play6MenuGates.Read r) { return Play6MenuGates.state(r, name -> name); }
+    private static MenuState state(Play6MenuGates.Read r) { return Play6MenuGates.state(r, name -> name, Set.of()); }
 
     /** The row of {@code f} is on screen: not hidden. */
     private static boolean shown(MenuState s, FeatureId f) { return !s.hidden(f); }
@@ -301,6 +301,25 @@ public final class Play6MenuGatesTest {
         check(Play6MenuGates.refusal(FeatureId.PICTURE_MODE, empty) != null, "picture mode write without a read");
     }
 
+    /** The row used to vanish then, and the user looked for it in vain. */
+    @Test
+    void aGetterThatFailsAfterItHasAnsweredKeepsItsRow() {
+        Set<String> answered = state(read(3, 1, true, 0)).asMap().keySet();
+        MenuState now = Play6MenuGates.state(new Play6MenuGates.Read(), name -> name, answered);
+        for (FeatureId f : new FeatureId[] {FeatureId.KEYSTONE_REALTIME, FeatureId.LAMP, FeatureId.SOUND_MODE, FeatureId.PROJECTION_MODE}) {
+            check(now.known(f) == Known.FAILED, f + ": " + now.known(f));
+        }
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MEMC, FeatureId.HDMI_EDID, FeatureId.PQ_CONTRAST}) check(now.hidden(f), f + ": nobody knows whether it is there");
+        Play6MenuGates.Read custom = read(3, 1, true, 0);
+        custom.memc = custom.noise = custom.edid = custom.pq[1] = null;
+        now = Play6MenuGates.state(custom, name -> name, answered);
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MEMC, FeatureId.PICTURE_NOISE, FeatureId.HDMI_EDID, FeatureId.PQ_CONTRAST}) check(now.known(f) == Known.FAILED, f + ": " + now.known(f));
+        Play6MenuGates.Read elsewhere = read(1, 0, true, 0);
+        elsewhere.noise = elsewhere.edid = null;
+        now = Play6MenuGates.state(elsewhere, name -> name, answered);
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_NOISE, FeatureId.HDMI_EDID, FeatureId.PQ_CONTRAST}) check(now.hidden(f), f + ": of another mode or input");
+    }
+
     @Test
     void theWhiteBalanceBelongsToTheColourTemperatureCustom() {
         for (int temperature = 0; temperature <= 3; temperature++) for (int mode : new int[] {1, 3}) {
@@ -335,8 +354,9 @@ public final class Play6MenuGatesTest {
 
     // ------------------------------------------------------------------ ranges
 
+    /** A slider has no place for it. A list stays open with nothing marked, so that the user can choose. */
     @Test
-    void aValueOutsideTheStockListIsNotShown() {
+    void aValueOutsideTheStockListIsNoOption() {
         for (int v = -2; v <= 12; v++) {
             Play6MenuGates.Read r = read(3, 1, true, 0);
             r.lamp = v;
@@ -360,7 +380,7 @@ public final class Play6MenuGatesTest {
         MenuState s = state(r);
         for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP, FeatureId.SOUND_MODE, FeatureId.HDMI_RANGE,
                 FeatureId.HDMI_EDID}) {
-            check(!s.has(f) && s.hidden(f), f + ": a value outside the stock list is shown");
+            check("".equals(s.get(f)) && !s.hidden(f), f + ": a value outside the stock list");
         }
         for (int m = 0; m <= 30; m++) {
             boolean hdr = m == 10 || m == 1 || m == 9 || m == 7 || m == 3 || m == 25 || (m >= 10 && m <= 17);
@@ -409,7 +429,7 @@ public final class Play6MenuGatesTest {
         check("original".equals(Play6MenuGates.aspectToken(Play6MenuGates.ASPECT_ORIGINAL, true)), "Original where it fits");
         check("r4_3".equals(Play6MenuGates.aspectToken(0, false)) && "r16_9".equals(Play6MenuGates.aspectToken(1, false))
                 && "auto".equals(Play6MenuGates.aspectToken(2, false)), "aspect tokens");
-        check("auto".equals(Play6MenuGates.aspectToken(9, true)) && Play6MenuGates.aspectToken(null, true) == null, "aspect repair");
+        check("".equals(Play6MenuGates.aspectToken(9, true)) && Play6MenuGates.aspectToken(null, true) == null, "no shape that the stock names, and none that was read");
     }
 
     // ------------------------------------------------------------------ the stock questions

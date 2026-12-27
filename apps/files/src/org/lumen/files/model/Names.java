@@ -4,6 +4,7 @@ package org.lumen.files.model;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /** Row names: which are hidden, free names on a clash, typed names (rename, new folder). */
 public final class Names {
@@ -16,13 +17,7 @@ public final class Names {
 
     /** The characters a typed name cannot hold, as the user reads them: "/ \\ : * ? \" < > |" (the code 0 left out). */
     public static String badShown() {
-        StringBuilder b = new StringBuilder();
-        for (char c : BAD.toCharArray()) {
-            if (c < 32) continue;
-            if (b.length() > 0) b.append(' ');
-            b.append(c);
-        }
-        return b.toString();
+        return BAD.chars().filter(c -> c >= 32).mapToObj(c -> String.valueOf((char) c)).collect(Collectors.joining(" "));
     }
 
     /** Not listed: dot files, macOS "._" forks, "$..." and the drive's own system folders. */

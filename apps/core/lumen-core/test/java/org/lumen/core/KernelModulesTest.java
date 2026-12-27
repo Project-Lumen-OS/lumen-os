@@ -13,6 +13,7 @@ import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.moduleapi.Signers;
 
 /**
  * Capability kmod over a fake unit whose root loader answers like platform/image/lumen_kmod.sh (its own host test
@@ -36,6 +37,7 @@ class KernelModulesTest {
         final Map<String, Integer> order = new LinkedHashMap<>();
         final List<byte[]> stock = new ArrayList<>();
         final List<String> untrusted = new ArrayList<>();
+        final List<String> gone = new ArrayList<>();
         String profiles, banner = BANNER;
         boolean modulesDisabled, answer = true, disabledLock;
         /** the loader's state: name -> sha256 */
@@ -43,6 +45,14 @@ class KernelModulesTest {
         final List<String> blocked = new ArrayList<>();
         /** the next load answers this status ("failed oops") with a failed line for its last module */
         String failNext;
+        /** what the loader says of the kernel module that failed, if that is more than its status */
+        String failedLine = "";
+        /** every unload answers "refused busy" and takes nothing out */
+        boolean unloadRefused;
+        /** nothing is kept any more */
+        boolean diskFull;
+        /** what Core had noted as loaded for {@link #PKG} when each request came */
+        final List<String> noted = new ArrayList<>();
         long core = 100;
         /** set: ask counts {@code askInside} down and waits for {@code askRelease} */
         volatile java.util.concurrent.CountDownLatch askInside, askRelease;
@@ -52,13 +62,19 @@ class KernelModulesTest {
         @Override public boolean modulesDisabled() { return modulesDisabled; }
         @Override public List<byte[]> stockModules() { return stock; }
         @Override public boolean trusted(String pkg) { return !untrusted.contains(pkg); }
+        @Override public boolean installed(String pkg) { return !gone.contains(pkg); }
         @Override public String rows(String pkg) { return rows.get(pkg); }
         @Override public byte[] asset(String pkg, String path) { return assets.get(pkg + "/" + path); }
         @Override public byte[] hub(String file) { return hubs.get(file); }
         @Override public int installOrder(String pkg) { return order.getOrDefault(pkg, 0); }
         @Override public long coreVersion() { return core; }
         @Override public String get(String key) { return store.get(key); }
-        @Override public void put(String key, String value) { store.put(key, value); }
+
+        @Override public boolean put(String key, String value) {
+            if (!diskFull) store.put(key, value);
+            return !diskFull;
+        }
+
         @Override public void remove(String key) { store.remove(key); }
 
         @Override public List<String> keys(String prefix) {
@@ -77,6 +93,7 @@ class KernelModulesTest {
                     throw new IllegalStateException(e);
                 }
             }
+            noted.add(store.get("has." + PKG));
             reqs.add(req);
             requests.add(request.replace(req, "REQ"));
             if (!answer) return null;
@@ -100,6 +117,8 @@ class KernelModulesTest {
                 failNext = null;
             } else if ("load".equals(verb) && status.equals("ok")) {
                 for (String[] w : kos) loaded.put(w[1], w[2]);
+            } else if ("unload".equals(verb) && unloadRefused) {
+                status = "refused busy";
             } else if ("unload".equals(verb)) {
                 for (String l : request.split("\n")) if (l.startsWith("unload ")) loaded.remove(l.substring(7));
             }
@@ -107,7 +126,7 @@ class KernelModulesTest {
                     + (disabledLock ? 1 : 0) + "\n");
             for (Map.Entry<String, String> e : loaded.entrySet()) r.append("loaded ").append(e.getKey()).append(' ').append(e.getValue()).append('\n');
             for (String b : blocked) r.append("blocked ").append(b).append('\n');
-            r.append(failed);
+            r.append(failed).append(failedLine);
             return r.toString();
         }
     }
@@ -130,7 +149,7 @@ class KernelModulesTest {
         h.undefined.remove("lumen_port_v1_register");
         h.versions.remove("lumen_port_v1_register");
         hub = h.bytes();
-        hubSha = KernelModules.sha256(hub);
+        hubSha = Signers.sha256Hex(hub);
         unit.hubs.put("lumen_port_k64.ko", hub);
         unit.stock.add(new byte[] {1, 2, 3});                       // not ELF: skipped
         unit.stock.add(TestKo.stock().bytes());
@@ -146,7 +165,7 @@ class KernelModulesTest {
 
     void rowsFor(String pkg, byte[] ko, String opts) {
         unit.assets.put(pkg + "/lumen_kmod/test_k64.ko", ko);
-        unit.rows.put(pkg, "# the test module\nko lumen_test k64 lumen_kmod/test_k64.ko " + KernelModules.sha256(ko) + " " + opts + "\n");
+        unit.rows.put(pkg, "# the test module\nko lumen_test k64 lumen_kmod/test_k64.ko " + Signers.sha256Hex(ko) + " " + opts + "\n");
     }
 
     Map<String, Object> call(String verb, CoreCalls.Caller who, Object... kv) throws Exception {
@@ -164,7 +183,7 @@ class KernelModulesTest {
         TestKo k = new TestKo();
         k.modinfo.put("name", "lumen_other");
         unit.assets.put(OTHER + "/lumen_kmod/o.ko", k.bytes());
-        unit.rows.put(OTHER, "ko lumen_other k64 lumen_kmod/o.ko " + KernelModules.sha256(k.bytes()) + " api=1\n");
+        unit.rows.put(OTHER, "ko lumen_other k64 lumen_kmod/o.ko " + Signers.sha256Hex(k.bytes()) + " api=1\n");
         unit.order.put(OTHER, order);
     }
 
@@ -193,7 +212,6 @@ class KernelModulesTest {
         Map<String, Runnable> main = MainThreadWaits.actions();
         List<Map<String, String>> limits = new ArrayList<>();
         main.put("limits", () -> limits.add(cap.limits()));
-        main.put("last", cap::last);
         main.put("verbs", cap::verbs);
         main.put("the kill switch", () -> cap.clientGone(MODULE));
         List<String> found = MainThreadWaits.check(() -> {
@@ -214,7 +232,7 @@ class KernelModulesTest {
         assertThat(reason(r)).isEqualTo("ok");
         assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode user\n"
                 + "ko lumen_port " + hubSha + " hub\n"
-                + "ko lumen_test " + KernelModules.sha256(client) + "\n"
+                + "ko lumen_test " + Signers.sha256Hex(client) + "\n"
                 + "order lumen_test 2\n"
                 + "param lumen_test mode 200\n");
         assertThat((String[]) r.get(CoreProtocol.KEY_STATES)).asList().containsExactly("loaded");
@@ -233,7 +251,7 @@ class KernelModulesTest {
         rowsFor(PKG, client, "");
         assertThat(reason(call("load", MODULE))).isEqualTo("ok");
         assertThat(unit.requests.get(0)).isEqualTo("req REQ\ncore 100\nprofile k64\nmode user\nko lumen_test "
-                + KernelModules.sha256(client) + "\n");
+                + Signers.sha256Hex(client) + "\n");
     }
 
     @Test void anArm32ProfileTakesAnArm32Module() throws Exception {
@@ -253,7 +271,7 @@ class KernelModulesTest {
         unit.stock.clear();
         unit.stock.add(s.bytes());
         unit.assets.put(PKG + "/lumen_kmod/test_k32.ko", k.bytes());
-        unit.rows.put(PKG, "ko lumen_test k32 lumen_kmod/test_k32.ko " + KernelModules.sha256(k.bytes()) + "\n");
+        unit.rows.put(PKG, "ko lumen_test k32 lumen_kmod/test_k32.ko " + Signers.sha256Hex(k.bytes()) + "\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("ok");
         assertThat(unit.requests.get(0)).contains("profile k32\n");
     }
@@ -268,7 +286,7 @@ class KernelModulesTest {
         unit.modulesDisabled = true;
         assertThat(reason(call("load", MODULE))).isEqualTo("modules_disabled");
         unit.modulesDisabled = false;
-        unit.rows.put(PKG, "ko lumen_test k32 lumen_kmod/test_k64.ko " + KernelModules.sha256(client) + "\n");
+        unit.rows.put(PKG, "ko lumen_test k32 lumen_kmod/test_k64.ko " + Signers.sha256Hex(client) + "\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("no_build");
         unit.rows.put(PKG, "ko lumen_test k64 lumen_kmod/test_k64.ko nothex\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("no_build");
@@ -346,7 +364,7 @@ class KernelModulesTest {
         assertThat(reason(call("load", MODULE))).isEqualTo("sha");
         byte[] junk = {0x7f, 'E', 'L', 'F', 9};
         unit.assets.put(PKG + "/lumen_kmod/test_k64.ko", junk);
-        unit.rows.put(PKG, "ko lumen_test k64 lumen_kmod/test_k64.ko " + KernelModules.sha256(junk) + " api=1\n");
+        unit.rows.put(PKG, "ko lumen_test k64 lumen_kmod/test_k64.ko " + Signers.sha256Hex(junk) + " api=1\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("elf");
         unit.assets.clear();
         assertThat(reason(call("load", MODULE))).isEqualTo("missing");
@@ -388,7 +406,7 @@ class KernelModulesTest {
         badHub.thisModule = 1024;
         byte[] bh = badHub.bytes();
         unit.hubs.put("lumen_port_k64.ko", bh);
-        hubSha = KernelModules.sha256(bh);
+        hubSha = Signers.sha256Hex(bh);
         table(true);
         rowsFor(PKG, client, "api=1");
         assertThat(reason(call("load", MODULE))).isEqualTo("hub_struct_module");
@@ -399,11 +417,20 @@ class KernelModulesTest {
         TestKo k2 = new TestKo();
         k2.modinfo.put("name", "lumen_two");
         unit.assets.put(PKG + "/lumen_kmod/two.ko", k2.bytes());
-        unit.rows.put(PKG, unit.rows.get(PKG) + "ko lumen_two k64 lumen_kmod/two.ko " + KernelModules.sha256(k2.bytes()) + " api=2\n");
+        unit.rows.put(PKG, unit.rows.get(PKG) + "ko lumen_two k64 lumen_kmod/two.ko " + Signers.sha256Hex(k2.bytes()) + " api=2\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("api");
     }
 
     // ---- the loader's answers
+
+    /** The loader has one reason for the request and a closer one for the kernel module that failed: the module reads that one. */
+    @Test void aFailedKernelModuleHasItsOwnReason() throws Exception {
+        unit.failNext = "failed oops";
+        unit.failedLine = "failed lumen_test " + Signers.sha256Hex(client) + " cfi\n";
+        Map<String, Object> r = call("load", MODULE);
+        assertThat(reason(r)).isEqualTo("oops");
+        assertThat((String[]) r.get(CoreProtocol.KEY_REASONS)).asList().containsExactly("cfi");
+    }
 
     @Test void theLoadersRefusalOrFailureIsTheAnswer() throws Exception {
         unit.failNext = "failed oops";
@@ -416,11 +443,10 @@ class KernelModulesTest {
         assertThat((String[]) call("info", MODULE).get(CoreProtocol.KEY_REASONS)).asList().containsExactly("");
         unit.answer = false;
         assertThat(reason(call("load", MODULE))).isEqualTo("loader");
-        assertThat(cap.last()).contains("no answer");
     }
 
     @Test void blockedAndDisabledComeFromTheLoader() throws Exception {
-        unit.blocked.add("lumen_test " + KernelModules.sha256(client));
+        unit.blocked.add("lumen_test " + Signers.sha256Hex(client));
         unit.disabledLock = true;
         Map<String, Object> r = call("load", MODULE);
         assertThat(reason(r)).isEqualTo("disabled");
@@ -456,12 +482,12 @@ class KernelModulesTest {
         k2.versions.remove("lumen_port_v1_register");
         byte[] b2 = k2.bytes();
         unit.assets.put(PKG + "/lumen_kmod/plain.ko", b2);
-        unit.rows.put(PKG, unit.rows.get(PKG) + "ko lumen_plain k64 lumen_kmod/plain.ko " + KernelModules.sha256(b2) + "\n");
+        unit.rows.put(PKG, unit.rows.get(PKG) + "ko lumen_plain k64 lumen_kmod/plain.ko " + Signers.sha256Hex(b2) + "\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("ok");
         assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode user\n"
                 + "ko lumen_port " + hubSha + " hub\n"
-                + "ko lumen_test " + KernelModules.sha256(client) + "\n"
-                + "ko lumen_plain " + KernelModules.sha256(b2) + "\n"
+                + "ko lumen_test " + Signers.sha256Hex(client) + "\n"
+                + "ko lumen_plain " + Signers.sha256Hex(b2) + "\n"
                 + "order lumen_test 2\norder lumen_plain 2\n");
     }
 
@@ -478,7 +504,7 @@ class KernelModulesTest {
         assertThat((String[]) r.get(CoreProtocol.KEY_REASONS)).asList().containsExactly("disabled");
         assertThat((String[]) r.get(CoreProtocol.KEY_STATES)).asList().containsExactly("failed");
         unit.disabledLock = false;
-        unit.blocked.add("lumen_test " + KernelModules.sha256(client));
+        unit.blocked.add("lumen_test " + Signers.sha256Hex(client));
         noAnswer();
         assertThat((String[]) call("unload", MODULE).get(CoreProtocol.KEY_STATES)).asList().containsExactly("blocked");
         unit.blocked.clear();
@@ -766,15 +792,178 @@ class KernelModulesTest {
     @Test void removalTakesTheModulesOutAndForgetsTheWishes() throws Exception {
         unit.store.put("param." + PKG + ".lumen_test.mode", "200");
         call("load", MODULE);
+        String rows = unit.rows.remove(PKG);                        // Android tells it when the package and its files are gone
         cap.removed(PKG);
         assertThat(unit.loaded).isEmpty();
         assertThat(unit.store.keySet()).isEmpty();
+        unit.rows.put(PKG, rows);
         noAnswer();
         unit.answer = false;
         unit.requests.clear();
         cap.removed(PKG);                                           // no answer: nothing thrown
         cap.clientGone(MODULE);                                     // a process death changes nothing
         assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode auto\n");      // only the state asked
+    }
+
+    final DvBlackCapTest.Later later = new DvBlackCapTest.Later();
+
+    /** The package goes as Android tells it: its files are gone too. */
+    private void removed(KernelModules c) {
+        unit.rows.remove(PKG);
+        unit.gone.add(PKG);
+        c.removed(PKG);
+    }
+
+    private Object load(KernelModules c) throws Exception { return reason(c.call("load", new LinkedHashMap<>(), MODULE)); }
+
+    /** The loader does not answer when the package goes: its wishes are forgotten, and what may still be in the kernel is not. */
+    @Test void aRemovalWithoutAnAnswerIsAskedAgain() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        unit.store.put("param." + PKG + ".lumen_test.mode", "200");
+        load(c);
+        unit.answer = false;
+        removed(c);
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test");
+        assertThat(unit.loaded).containsKey("lumen_test");
+        assertThat(later.pass(6_000)).containsExactly(5L);
+        unit.answer = true;
+        assertThat(later.pass(100_000)).containsExactly(15L);
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).isEmpty();
+        assertThat(later.jobs).isEmpty();
+    }
+
+    /** Off without an answer is not off: the module hears so each time, and the note stays. */
+    @Test void anUnloadWithoutAnAnswerIsNoSuccess() throws Exception {
+        call("load", MODULE);
+        unit.answer = false;
+        for (int k = 0; k < 2; k++) assertThat(reason(call("unload", MODULE))).isEqualTo("loader");
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test");
+    }
+
+    /** A loader that refuses for good is not started for ever. The next Core asks once more. */
+    @Test void aRefusedUnloadIsAskedAgainForFiveMinutesAndByTheNextCore() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        load(c);
+        unit.unloadRefused = true;
+        assertThat(reason(c.call("unload", new LinkedHashMap<>(), MODULE))).isEqualTo("busy");
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test");
+        assertThat(later.pass(1_000_000)).containsExactly(5L, 15L, 35L, 75L, 155L, 315L).inOrder();
+        assertThat(later.jobs).isEmpty();
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test");
+        unit.unloadRefused = false;
+        assertThat(new KernelModules(unit).bootLoad()).isEmpty();
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).isEmpty();
+    }
+
+    /** The user puts the module back before the next try: what it has loaded now is its own. */
+    @Test void aModuleThatIsBackKeepsWhatItLoads() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        load(c);
+        unit.unloadRefused = true;
+        String rows = unit.rows.get(PKG);
+        removed(c);
+        unit.unloadRefused = false;
+        unit.rows.put(PKG, rows);
+        unit.gone.clear();
+        assertThat(load(c)).isEqualTo("ok");
+        int asked = unit.requests.size();
+        later.pass(1_000_000);
+        assertThat(unit.loaded).containsKey("lumen_test");
+        assertThat(unit.requests).hasSize(asked);
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test", "want." + PKG, "1");
+    }
+
+    /** Core may die while the loader works, and then only this note tells what is in. */
+    @Test void whatIsLoadedIsNotedBefore() throws Exception {
+        call("load", MODULE);
+        assertThat(unit.noted).containsExactly("lumen_test");
+        call("unload", MODULE);
+        assertThat(unit.noted).containsExactly("lumen_test", "lumen_test");
+        assertThat(unit.store).isEmpty();
+        unit.diskFull = true;
+        unit.requests.clear();
+        assertThat(reason(call("load", MODULE))).isEqualTo("loader");
+        assertThat(unit.requests).isEmpty();
+    }
+
+    @Test void aLoadThatTheLoaderRefusesLeavesNoNote() throws Exception {
+        unit.failNext = "failed oops";
+        call("load", MODULE);
+        assertThat(unit.store).isEmpty();
+    }
+
+    /** The module has heard that nothing is loaded, and the loader did it all the same. */
+    @Test void aLoadWithoutAnAnswerIsTakenBack() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        unit.answer = false;
+        assertThat(load(c)).isEqualTo("loader");
+        unit.loaded.put("lumen_port", hubSha);
+        unit.loaded.put("lumen_test", Signers.sha256Hex(client));
+        unit.answer = true;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).isEmpty();
+    }
+
+    /** The other module stays, and the hub that it needs. */
+    @Test void removalLeavesTheKernelModulesOfAnotherPackage() throws Exception {
+        other(1);
+        call("load", MODULE);
+        cap.load(OTHER, false);
+        unit.rows.remove(PKG);
+        cap.removed(PKG);
+        assertThat(unit.loaded.keySet()).containsExactly("lumen_port", "lumen_other");
+        unit.rows.remove(OTHER);
+        cap.removed(OTHER);
+        assertThat(unit.loaded).isEmpty();
+    }
+
+    /** Nobody heard of the removal, because no Core was there: the next one forgets the wish, or the module would load by itself when it is installed again. */
+    @Test void aModuleThatWentWhileCoreWasAway() throws Exception {
+        call("load", MODULE);
+        unit.rows.remove(PKG);
+        unit.gone.add(PKG);
+        assertThat(new KernelModules(unit).bootLoad()).isEmpty();
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).isEmpty();
+    }
+
+    /** The new build of a module has nothing for this kernel: what the build before it has loaded goes. */
+    @Test void anUpdateWithoutAKernelModuleTakesTheOldOneOut() throws Exception {
+        call("load", MODULE);
+        unit.rows.put(PKG, "");
+        cap.updated(PKG);
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).containsExactly("want." + PKG, "1");      // the wish stays for the build after that
+    }
+
+    @Test void theOldOneOfSuchAnUpdateIsAskedAgainToo() throws Exception {
+        KernelModules c = new KernelModules(unit, later);
+        load(c);
+        unit.rows.put(PKG, "");
+        unit.unloadRefused = true;
+        c.updated(PKG);
+        assertThat(unit.store).containsExactly("has." + PKG, "lumen_test", "want." + PKG, "1");
+        unit.unloadRefused = false;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).containsExactly("want." + PKG, "1");
+    }
+
+    /** The build before had one more, and it does not go: it stays noted, and goes with the next load. */
+    @Test void whatTheNewBuildNoLongerHasStaysNotedUntilItIsOut() throws Exception {
+        call("load", MODULE);
+        unit.store.put("has." + PKG, "lumen_old lumen_test");
+        unit.loaded.put("lumen_old", "0");
+        unit.unloadRefused = true;
+        assertThat(reason(call("load", MODULE))).isEqualTo("ok");
+        assertThat(unit.store).containsEntry("has." + PKG, "lumen_old lumen_test");
+        unit.unloadRefused = false;
+        call("load", MODULE);
+        assertThat(unit.store).containsEntry("has." + PKG, "lumen_test");
+        assertThat(unit.loaded).doesNotContainKey("lumen_old");
     }
 
     @Test void afterTheBootTheWantedModulesLoadAutomaticallyInInstallOrder() throws Exception {
@@ -833,7 +1022,7 @@ class KernelModulesTest {
         KoFile k = KoFile.parse(new TestKo().bytes());
         assertThat(k.is64).isTrue();
         assertThat(k.machine).isEqualTo(KoFile.EM_AARCH64);
-        assertThat(k.thisModuleSize).isEqualTo(896);
+        assertThat(k.thisModuleSize()).isEqualTo(896);
         assertThat(k.crc("module_layout")).isEqualTo(0x834ce987L);
         assertThat(k.crc("nothing")).isNull();
         assertThat(k.info("name")).isEqualTo("lumen_test");
@@ -849,7 +1038,7 @@ class KernelModulesTest {
         KoFile a = KoFile.parse(t.bytes());
         assertThat(a.is64).isFalse();
         assertThat(a.machine).isEqualTo(KoFile.EM_ARM);
-        assertThat(a.thisModuleSize).isEqualTo(576);
+        assertThat(a.thisModuleSize()).isEqualTo(576);
         assertThat(a.crc("module_layout")).isEqualTo(0xb3701bc2L);
         assertThat(a.undefined()).containsExactly("lumen_port_v1_register", "printk");
         TestKo s = TestKo.stock();
@@ -907,20 +1096,20 @@ class KernelModulesTest {
 
     @Test void kmodRowsGrammar() throws Exception {
         String sha = "a".repeat(64);
-        KmodRows r = KmodRows.parse("# c\n\nko lumen_hdr k192 lumen_kmod/lumen_hdr_k192.ko " + sha
+        List<KmodRows.Row> r = KmodRows.parse("# c\n\nko lumen_hdr k192 lumen_kmod/lumen_hdr_k192.ko " + sha
                 + " api=1 params=mode,peak stage=pq.tmo_lut:100,pq.hdr_active:-5 # tail\n"
                 + "ko lumen_hdr k167 lumen_kmod/x.ko " + sha + "\n");
-        assertThat(r.all()).hasSize(2);
-        KmodRows.Row a = r.forProfile("k192").get(0);
-        assertThat(a.name).isEqualTo("lumen_hdr");
-        assertThat(a.asset).isEqualTo("lumen_kmod/lumen_hdr_k192.ko");
-        assertThat(a.api).isEqualTo(1);
-        assertThat(a.params).containsExactly("mode", "peak").inOrder();
-        assertThat(a.stages).containsExactly("pq.tmo_lut:100", "pq.hdr_active:-5").inOrder();
-        assertThat(r.forProfile("k167").get(0).api).isEqualTo(0);
-        assertThat(r.forProfile("k419")).isEmpty();
-        assertThat(KmodRows.parse(null).all()).isEmpty();
-        assertThat(KmodRows.none().all()).isEmpty();
+        assertThat(r).hasSize(2);
+        KmodRows.Row a = r.get(0);
+        assertThat(a.name()).isEqualTo("lumen_hdr");
+        assertThat(a.asset()).isEqualTo("lumen_kmod/lumen_hdr_k192.ko");
+        assertThat(a.api()).isEqualTo(1);
+        assertThat(a.params()).containsExactly("mode", "peak").inOrder();
+        assertThat(a.stages()).containsExactly("pq.tmo_lut:100", "pq.hdr_active:-5").inOrder();
+        assertThat(a.profile()).isEqualTo("k192");
+        assertThat(r.get(1).profile()).isEqualTo("k167");
+        assertThat(r.get(1).api()).isEqualTo(0);
+        assertThat(KmodRows.parse(null)).isEmpty();
         String ok = "ko lumen_hdr k192 lumen_kmod/a.ko " + sha;
         for (String bad : new String[] {
                 "insmod x", "ko lumen_hdr k192 lumen_kmod/a.ko", ok.replace("lumen_hdr", "Lumen"),
@@ -936,27 +1125,26 @@ class KernelModulesTest {
         for (int i = 0; i <= KmodRows.MAX_ROWS; i++) many.append("ko m").append(i).append(" k192 lumen_kmod/a.ko ").append(sha).append('\n');
         assertThrows(KmodRows.Bad.class, () -> KmodRows.parse(many.toString()));
         assertThat(KmodRows.parse(ok + " api=99 params=" + "abcdefgh".substring(0, 8).replace("", ",").replaceAll("^,|,$", ""))
-                .all().get(0).params).hasSize(8);
+                .get(0).params()).hasSize(8);
     }
 
     // ---- the profiles table
 
     @Test void kernelProfilesGrammar() throws Exception {
         KernelProfiles p = KernelProfiles.parse("# c\n\nprofile\tk192\tarm64\t896\t834ce987\r\nkernel\tk192\t" + BANNER
-                + "\nhub\tk192\t1\tlumen_port_k192.ko\t" + "b".repeat(64) + "\nprofile\tk189\tarm32\t576\tb3701bc2\n");
-        assertThat(p.kernelCount()).isEqualTo(1);
+                + "\nhub\tk192\t1\tlumen_port_k192.ko\t" + "b".repeat(64) + "\nprofile\tk189\tarm32\t576\tb3701bc2\nkernel\tk189\t" + OTHER_BANNER + "\n");
         KernelProfiles.Profile k = p.ofBanner(BANNER + "\n");
-        assertThat(k.name).isEqualTo("k192");
+        assertThat(k.name()).isEqualTo("k192");
         assertThat(k.is64()).isTrue();
-        assertThat(k.structModule).isEqualTo(896);
-        assertThat(k.moduleLayout).isEqualTo(0x834ce987L);
-        assertThat(p.profile("k189").is64()).isFalse();
-        assertThat(p.ofBanner(OTHER_BANNER)).isNull();
+        assertThat(k.structModule()).isEqualTo(896);
+        assertThat(k.moduleLayout()).isEqualTo(0x834ce987L);
+        assertThat(p.ofBanner(OTHER_BANNER).is64()).isFalse();
+        assertThat(p.ofBanner(OTHER_BANNER + " another build")).isNull();
         assertThat(p.ofBanner(null)).isNull();
-        assertThat(p.hub("k192").file).isEqualTo("lumen_port_k192.ko");
-        assertThat(p.hub("k192").api).isEqualTo(1);
+        assertThat(p.hub("k192").file()).isEqualTo("lumen_port_k192.ko");
+        assertThat(p.hub("k192").api()).isEqualTo(1);
         assertThat(p.hub("k189")).isNull();
-        assertThat(KernelProfiles.parse(null).kernelCount()).isEqualTo(0);
+        assertThat(KernelProfiles.parse(null).ofBanner(BANNER)).isNull();
         String prof = "profile\tk192\tarm64\t896\t834ce987\n";
         assertThat(assertThrows(KernelProfiles.Bad.class, () -> KernelProfiles.parse(prof + "\nnope"))).hasMessageThat().isEqualTo("line 3: unknown row nope");
         assertThat(assertThrows(KernelProfiles.Bad.class, () -> KernelProfiles.parse(prof + "kernel\tk1\t" + BANNER))).hasMessageThat().isEqualTo("line 2: no profile row for k1");

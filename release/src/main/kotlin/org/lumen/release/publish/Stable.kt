@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.publish
 
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.imageplan.number
+import org.lumen.imageplan.pretty
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.text
 import org.lumen.release.Certificate
-import org.lumen.models.Json
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.need
@@ -56,7 +60,7 @@ class Stable(private val facts: ReleaseFacts, private val work: Path, private va
     private fun offer(facts: ReleaseFacts.Updates): Offer {
         open(facts)
         val file = Files.createDirectories(work.resolve("channel")).resolve(facts.stable.file)
-        Files.writeString(file, offered(facts).with("channel", facts.stable.name).pretty(2) + "\n")
+        Files.writeString(file, offered(facts).apply { addProperty("channel", facts.stable.name) }.pretty(2) + "\n")
         val names = listOf(facts.stable.file, "${facts.stable.file}.sig")
         val live = names.associateWith { hub.file(facts.channelTag, it) }
         // After a run that was stopped our own file is out already, and that is none of before.
@@ -70,11 +74,11 @@ class Stable(private val facts: ReleaseFacts, private val work: Path, private va
     }
 
     /** What the updater of an installed system reads in the beta channel, held to the model and this version. */
-    private fun offered(facts: ReleaseFacts.Updates): Json.Table {
+    private fun offered(facts: ReleaseFacts.Updates): JsonObject {
         val channel = facts.channels.single { it.packages }
         val (bytes, signature) = listOf(channel.file, "${channel.file}.sig").map { hub.file(facts.channelTag, it) ?: throw Refused("${facts.channelTag}/${channel.file} is not out with its signature") }
         need(certificate.signed(sha256(bytes), signature)) { "the live ${channel.file} has no signature of ${facts.model.id}" }
-        val said = Json.parse(bytes) as Json.Table
+        val said = readJsonObject(bytes)
         need(said.text("device") == facts.wire && said.text("channel") == channel.name) { "the live ${channel.file} is one of ${said.text("device")}, channel ${said.text("channel")}" }
         need(said.text("version") == "${facts.version}" && said.number("version_code") == facts.code.toLong()) { "the beta channel offers ${said.text("version")}, not ${facts.version}" }
         return said

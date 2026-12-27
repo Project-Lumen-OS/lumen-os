@@ -1,0 +1,81 @@
+# The stock facts of the Dangbei S9 Ultra Max (G0153) on its stock v6.9.26, read from a full dump of a unit (LumenDump: getprop, boot, super with system,
+# vendor, product and system_ext, xgimiconfig, tvconfig, tvservice, the partitions of the picture tables). There is no official package of this firmware.
+# ./gradlew :image-plan:modelRules holds the G0153 data files against these lines. Columns (tab separated): kind, key, value, evidence.
+fact	fingerprint	Dangbei/Product_optimusprime/horse_popular:14/UQ1A.240105.004.A1/v6.9.26:user/test-keys	getprop ro.build.fingerprint
+fact	build_utc	1792994153	getprop ro.build.date.utc (Mon Oct 26 13:55:53 CST 2026)
+fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi10261355:user/test-keys	getprop ro.vendor.build.fingerprint
+fact	branch	[origin/MT9681_OptimusPrime_MP_20261009]	getprop ro.vendor.xgimi.buildbrach
+fact	kernel_banner	5.15.192-android14-11-ge5fdb87d7fa5-dirty #1 SMP PREEMPT Tue Jun 16 15:08:50 CST 2026	/proc/version: the k192 row of vendors/xgimi/image/kprofiles.tsv, the build of the G0155 v1.1.42 and G0171 v1.2.11
+fact	boot_partition_sha256	063419621ab2597c290a3488a0b0291c9d1b6cadac1603b9820eb5caa1c0119d	the partition boot_a, 78643200 B
+fact	vendor_partition_sha256	12c3960e55167afd63b50c90163702f5405123531e418f6d58c86a50300412bf	the logical partition vendor_a (erofs)
+fact	gmpf_hash	65c79e5ebae59914709428f41095202c27f40fef	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so (sha256 bbc8d598): not the 3a8aa5e6 of the RS30 Flagships, whose 1180 calls it has with the same numbers, and ProjectorFocusManager 130..134 beside them (vendors/xgimi/hal-tables/gmpf-aidl, dangbei-v6.9.26)
+fact	framework_res_sha256	1dcffeded3b9ebe5c81e76c46d790ec74b43cb9f36fef45d8872d78653e8e116	system/framework/framework-res.apk (vendors/xgimi/stock-settings/cec.tsv G0153-v6.9.26)
+fact	newsettings	6.04.01.38_db c465d8163656ae5320110d2d9acebbef405d308c21603ccd34add958f4266a85	system/priv-app/release_838_newsettings (settings_tree_product_optimusprime)
+fact	systemui	3.03.12.07_dangbei 3031207 160443118e1d0210438f438f261748f85219e9dc810f2e63d3acaacd2d5ac5db	system/priv-app/SystemUI_dangbei_release: com.xgimi.systemui, a build of the XGIMI app
+fact	xhplayer	61.00.00.26_db	vendor/priv-app/release_838_xhplayer: no call of getHdmiColorSpaceInfo
+fact	vcontrol	v2.6.0.7_db 20600007	vendor/priv-app/vcontrol_release838
+fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes (sha256 36f52f69, the G0171 file)
+fact	kl_3840_sha256	a2b8400d8f89a18363fb18d796cd74a2187e99cef2225a1810306da04fa05a03	vendor/usr/keylayout/Vendor_000d_Product_3840.kl (the G0171 file)
+fact	kl_c081_sha256	83575cffcd739299cf32fe0fbfb7d5bfe47484ba3c570880013f929350f16bda	vendor/usr/keylayout/Vendor_1d5a_Product_c081.kl, the remote of this projector. Beside it a Vendor_1d5a_Product_c080.kl that no read XGIMI vendor has
+fact	power_hal	8d8ee497	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix
+fact	first_stage_writer	288c51e8	vendor/bin/postinst_mtk sha256 prefix (the G0171 v1.2.28 file)
+fact	blob_nativeui	25931624f6d33974fc5f6ba21d91af158e4aef0435f52d407026b9ad6dc523a1	system/bin/nativeui (image/g0153_blobs_allow.txt)
+fact	blob_gmpf_ndk	b9d4d40fdf7b24227a5442244f2c343bae4e07df6633baca68896ca463ef1435	system/lib/xgimi.hardware.gmpf-V1-ndk.so (image/g0153_blobs_allow.txt)
+fact	vndk_apex	34	ro.vndk.version; com.android.vndk.current.apex, whose libstagefright_foundation is the G0171 one (d6cd92ce)
+fact	sepolicy	34.0	vendor/etc/selinux/plat_sepolicy_vers.txt, ro.boot.selinux permissive
+fact	super	4617928704	lp metadata of super, group_oem_a and group_oem_b 4613734400 each, virtual A/B. In slot a: system 941273088, vendor 1361461248, product 65835008, system_ext 24248320; slot b is empty
+fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	getprop ro.product.ab_ota_partitions (the G0171 list)
+fact	slot	_a	getprop ro.boot.slot_suffix, ro.boot.dynamic_partitions true
+fact	verified_boot	orange	getprop ro.boot.verifiedbootstate (bootloader 01.01.261026); vbmeta_a is signed, flags 0
+fact	remote_firmware	HB230203	getprop persist.xgimi.rc.version (the Dangbei remote that was paired)
+fact	product	Product_optimusprime	xgimiconfig/G0153/system.ini ProductName
+fact	show_name	S9 Ultra Max	xgimiconfig/G0153/system.ini DeviceShowName
+fact	restore_bin	DANGBEI_HORSEPOPULAR_DH13A.bin	xgimiconfig/G0153/system.ini UpdateBinName: nobody offers this file
+fact	model_prop_sha256	35d11be023ba0c25719ea894cb130689ac980f688cd24e4e1d7d43b096b1cae8	vendor/etc/xgimimodelname/G0153/build.prop, 3159 B (image/g0153_model_prop.txt has its lines)
+fact	feature_sha256	ef455cee75860819b41713d4e5d81c60d9ba68974c027de2c70a3f68fd39e328	xgimiconfig/G0153/feature/feature.xml
+fact	pq_db_sha256	c26eb856ad2866642dd201ed7840047f6b6952aa4df1a42890bc17fa11da8299	xgimiconfig/G0153/pq/xgimipq.db, its own file, 81920 B (vendors/xgimi/stock-settings/pq_hold.tsv, hal/stock_rows.tsv)
+fact	eye_switch_default	1	xgimiconfig/G0153/env/CustomerEnvTbl.xml HumanDetect_OnOff DEFAULT, FACTORY_RESET and USER_RESET. The stock writes it only after a key of the user: the row of the settings app with its question (MoreRepository.setHumandetect), the menu key on the card of the eye protection (EyeProjectionDialog) and its guide (EyeProtect30Core)
+fact	boot_signals	32(1) 32(2) 36(1) 2(0) 2(1)	what the detector waits for is sent by bootanimation, FocusUIV2 of SystemUI (setSystemUIState), XRMService and XgimiService (goToBootCompleted), as on the X50; libxgimi HumDet_Process::hdWaitForSystemBootComplete looks 3000 times, 100 ms apart, waitSystemUIBootCompleted 200 times, 50 ms apart
+# settings_tree_product_optimusprime of this newsettings
+tree	picture_modes	image_mode_4_state	ai movie sport color_accuracy bright performance	image_mode_movice_v3_db is movie and image_mode_brights_db bright. Its master mode (37) has no Lumen row
+tree	iris	picture_iris_ring_adjustment_db	f2 f3 f4 f5_5 f7	no dynamic step
+tree	memc	image_mode_motion_compensation_v4	off low medium high original	with the original frame (feature real_cinema_mode 1)
+tree	color_temp	image_mode_4_color_temp_db_optimusprime	standard movie d65 balanced	the values 0, 16, 24 and 17
+# feature.xml of xgimiconfig/G0153: the G0171 file but support_imax, support_hdr_vivid, support_amd_free_sync_premium and support_factory_burninfifth false
+feature	real_cinema_mode	1	feature.xml of xgimiconfig/G0153
+feature	support_brightness_boost	0	feature.xml of xgimiconfig/G0153
+feature	support_filmmaker	false	feature.xml of xgimiconfig/G0153
+feature	support_imax	false	feature.xml of xgimiconfig/G0153
+feature	support_dolby_vision	true	feature.xml of xgimiconfig/G0153
+feature	dolby_vision_screen_version	2	feature.xml of xgimiconfig/G0153
+feature	support_hdr_vivid	false	feature.xml of xgimiconfig/G0153
+feature	support_hfr	true	feature.xml of xgimiconfig/G0153
+feature	support_vrr_only_at_top_speed	false	feature.xml of xgimiconfig/G0153
+feature	support_amd_free_sync_premium	false	feature.xml of xgimiconfig/G0153
+feature	hgig_mode	1	feature.xml of xgimiconfig/G0153
+feature	edid_2_version_val	1	feature.xml of xgimiconfig/G0153
+feature	support_hdmi_resolution_val	1	feature.xml of xgimiconfig/G0153
+feature	support_wall_color_adjust_type	5	feature.xml of xgimiconfig/G0153
+feature	support_ambient_light	true	feature.xml of xgimiconfig/G0153
+feature	support_human_detect_type	1	feature.xml of xgimiconfig/G0153
+feature	support_human_detect_source_type	4	feature.xml of xgimiconfig/G0153
+feature	support_elder_color	true	feature.xml of xgimiconfig/G0153
+feature	support_optical_zoom	true	feature.xml of xgimiconfig/G0153
+feature	support_pantilt_type	1	feature.xml of xgimiconfig/G0153
+feature	support_dts_vx_effect	true	feature.xml of xgimiconfig/G0153
+feature	support_spdif	false	feature.xml of xgimiconfig/G0153
+feature	support_lan_rj45	false	feature.xml of xgimiconfig/G0153
+feature	supported_rainbow_reduction	true	feature.xml of xgimiconfig/G0153
+feature	support_smartcurtain_service	true	feature.xml of xgimiconfig/G0153
+# hardware config (xgimiconfig/G0153)
+hw	hdmi_ports	3	tv/edid14_1..3.bin, tvconfig.db tbl_Hdmi_Hardware_Mapping: HDMI 1 = port 2 (CEC, ARC), HDMI 2 = port 0 (CEC), HDMI 3 = port 1 (no CEC)
+hw	hdmi_map	1:2,2:0,3:1	tv/tvconfig.db tbl_Hdmi_Hardware_Mapping u8HdmiIndex -> u8HdmiPortId
+hw	aperture_type	3	aperture/aperture.ini, one zoom segment
+hw	laser_tables	EN_LENS_THREE_SEG_iris0LvL0_iris1LvL<1000|800|600|400|200|66>	xgimisps/whitebalance of the unit: lumens modes 0, 16, 19, 24 and 27, three kinds of white, 11 levels, mode 19 with the last one twice
+hw	tof_type	10	Tof/Tof.ini: multi-point ToF (tof88_Long_config.yaml)
+hw	camera_type	6	camera/camera.ini: 1280x720, node usb1/1-3/1-3:1.0/video4linux
+hw	pantilt_type	2	panTilt/panTilt.ini
+hw	tiltshift_type	2	tiltshift/tiltshift.ini
+hw	zoom_motor	1	zoom/zoom.ini ZoomControlEn
+hw	human_source_mode	4	xlab/HumanDetect.ini SOURCE_MODE (MULTTOFDETECT_START 1, HUMANDETECT_START and TOFDETECT_START 0): threads of xgimi_middle, no program of their own (libxgimi HumDet_Process::setHumanDetectOnOffEx goes to setHumanDetectOnOffMultTof for 4)
+hw	audio	spdif_jack_type=1 device_arc=1 device_headset=0	audio/audio.ini

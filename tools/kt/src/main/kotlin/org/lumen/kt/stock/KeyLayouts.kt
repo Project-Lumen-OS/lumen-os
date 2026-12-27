@@ -20,7 +20,7 @@ object KeyLayouts {
         val map = args.getOrNull(3)?.let { map(it, File(it).readLines(), known) }.orEmpty()
         val layouts = File(args[0], "usr/keylayout").listFiles { file -> file.name.endsWith(".kl") }.orEmpty().sorted()
         if (layouts.isEmpty()) throw ToolError("${args[0]} has no usr/keylayout/*.kl")
-        for (file in layouts) File(args[2]).also { it.mkdirs() }.resolve("jmgo_${file.name}").writeText(ours(file.name, file.readLines(), known, map))
+        for (file in layouts) File(args[2]).also { it.mkdirs() }.resolve(file.name).writeText(ours(file.name, file.readLines(), known, map))
         io.out.println("${layouts.size} key layouts")
         return 0
     }

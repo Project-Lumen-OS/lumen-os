@@ -3,7 +3,6 @@ package org.lumen.release.catalogue
 
 import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.models.Json
 import org.lumen.models.words
 
 /**
@@ -20,21 +19,26 @@ data class StockSystem(val maker: String, val modelProperties: List<String>, val
     }
 
     /** The part of a row that says all of it for its code. */
-    fun json(row: Row): Json.Table = Json.Table(buildMap {
-        put("match", Json.of(modelProperties.map { Json.table("all" to listOf(Json.table("prop" to it, "equals" to row.code))) }))
-        put("maker", Json.of(maker))
-        put("stock_prop", Json.of(versionProperty))
+    fun json(row: Row): Map<String, Any> = buildMap {
+        put("match", modelProperties.map { mapOf("all" to listOf(mapOf("prop" to it, "equals" to row.code))) })
+        put("maker", maker)
+        put("stock_prop", versionProperty)
         if (root != null) put("root", json(root))
-        if (productProperty != null) put("product_prop", Json.of(productProperty))
-        if (row.checksSettings && settings != null) put("config_file", Json.of(settings.replace("{code}", row.code)))
-    })
+        if (productProperty != null) put("product_prop", productProperty)
+        if (row.checksSettings && settings != null) put("config_file", settings.replace("{code}", row.code))
+    }
 
     /** What names a projector of this maker that no row fits. */
-    fun json(): Json.Table = Json.table("maker" to maker, "model_props" to modelProperties, "stock_prop" to versionProperty).let { if (root == null) it else it.with("root", json(root)) }
+    fun json(): Map<String, Any> = buildMap {
+        put("maker", maker)
+        put("model_props", modelProperties)
+        put("stock_prop", versionProperty)
+        if (root != null) put("root", json(root))
+    }
 
-    private fun json(root: Root): Json = when (root) {
-        Root.Adb -> Json.table("route" to "adb")
-        is Root.Service -> Json.table("route" to "service", "cmd_prop" to root.command, "service" to root.service).let { if (root.trigger == null) it else it.with("trigger_prop", root.trigger) }
+    private fun json(root: Root): Map<String, String> = when (root) {
+        Root.Adb -> mapOf("route" to "adb")
+        is Root.Service -> mapOf("route" to "service", "cmd_prop" to root.command, "service" to root.service) + listOfNotNull(root.trigger?.let { "trigger_prop" to it })
     }
 
     companion object {

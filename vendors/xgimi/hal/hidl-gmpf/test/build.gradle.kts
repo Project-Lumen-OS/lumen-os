@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the HIDL gmpf adapter (Z9X, RS 20 line) on Gradle (docs/TESTING.md): ./gradlew :hidl-gmpf:check
-//   test             PanelRulesTest, Lamp3dTest: what the stock refuses
+//   test             PanelRulesTest: what the stock refuses
+//                    StockLibraryTest: which library of the vendor lets a call go out
 //                    BoostRulesTest, LampRulesTest, DreamDefaultsTest and RecentCountTest (gmpf/test/java): the Boost of the user and of a picture
 //                    mode; which light level is Lumen's own; which screensaver an update replaces; how often something happened lately
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
@@ -27,6 +28,7 @@
 //                    LentLightTest: the light that Lumen lowers for a screensaver and before the end of the sleep timer, and gives back
 //                    HidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
 //                    HidlAnglesTest: the level angles and the keystone that waits for them, the fans for thin air
+//                    HidlLensMemoryTest: the stored positions of the lens of the T10, and what waits while it goes to one
 //                    HidlSensorsTest: the sensors; HidlCornersTest, HidlZoomTest, HidlRotationTest: the calls of the four corners, the zoom and the rotation
 plugins {
     id("lumen.host-test")
@@ -35,12 +37,14 @@ plugins {
 }
 
 lumen.app("LumenProjector", "g0082")
+// the part that the T10 alone has, beside those of the Z9X
+lumen.with("apps/LumenProjector/parts/lens-memory", "vendors/xgimi/hal/gmpf-parts/lens-memory")
 
 sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
 
 // the plain rules of what the stock refuses to the light, of the level of the user, and of the screensaver that the user chose
 pitest {
-    targetClasses = listOf("dream.DreamDefaults", "panel.BoostRules", "panel.Lamp3d", "panel.PanelRules", "power.LampRules").map { "org.lumen.projector.$it*" }.toSet()
+    targetClasses = listOf("dream.DreamDefaults", "panel.BoostRules", "panel.PanelRules", "power.LampRules").map { "org.lumen.projector.$it*" }.toSet()
     targetTests = setOf("org.lumen.projector.*Test")
 }
 

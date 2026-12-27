@@ -11,6 +11,9 @@ public final class ParentalRules {
     /** Packages that always stay reachable: Lumen Home itself and the parent page's host. */
     public static final String HOME = "org.lumen.home";
 
+    /** Before the id of an input (an HDMI port, another TV input): the key of an app is its package. */
+    public static final String INPUT_PREFIX = "input:";
+
     private ParentalRules() {}
 
     /** True while the controls act: the lock is on and either child mode runs or the range is everywhere. */
@@ -23,10 +26,26 @@ public final class ParentalRules {
         return !s.lockOn || !s.childMode || HOME.equals(key) || s.allowed.contains(key);
     }
 
-    /** Opening the app (or input, key "input:ID") asks the password first. */
+    /** Opening the app (or the input) asks the password first. */
     public static boolean needsPin(ParentalState s, String key) {
         if (!s.lockOn || HOME.equals(key) || s.allowed.contains(key)) return false;
         return s.childMode || s.range == ControlRange.GLOBAL;
+    }
+
+    /**
+     * The one answer for every way to an app or an input: does it ask the password first? {@code locked}: the password of the power on was not typed
+     * yet; {@code limit}: the time of the session or of the day is used up ({@link #state}). Both hold also for what the parent has picked.
+     */
+    public static boolean asks(ParentalState s, String key, boolean locked, boolean limit) {
+        return s.lockOn && !HOME.equals(key) && (locked || limit || needsPin(s, key));
+    }
+
+    /**
+     * The answer for a Home older than the door, which tells its state and can ask no password for another app. It does not say whether the password
+     * of the power on was typed since, so that one counts as not typed; a time that is used up holds as ever.
+     */
+    public static boolean asksAnOlderHome(ParentalState s, String key, long now) {
+        return asks(s, key, s.bootPin, state(s, now) != LimitState.FREE);
     }
 
     /** One minute of use at day {@code day} and time {@code now}; returns the limit state after it. */

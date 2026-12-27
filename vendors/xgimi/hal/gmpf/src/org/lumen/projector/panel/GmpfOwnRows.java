@@ -13,8 +13,8 @@ import org.lumen.projector.picture.ContrastHold;
 import java.util.function.Consumer;
 
 /**
- * The part of the menu that one gmpf family has for itself: its own rows, and the calls that its stock makes around a common
- * one. All of it runs on the HAL thread, but for {@link #set} and {@link #run}.
+ * The part of the menu that one gmpf family has for itself: its own rows, read after the common ones, and the calls that its stock makes around a common
+ * one. All of it runs on the HAL thread, but for {@link #set}, {@link #angles} and {@link #told}.
  */
 abstract class GmpfOwnRows extends GmpfRows {
     GmpfOwnRows(GmpfFeatures menu) { super(menu); }
@@ -24,9 +24,6 @@ abstract class GmpfOwnRows extends GmpfRows {
 
     /** The rows Projection and Rear projection as this stock asks and writes them. */
     abstract PlacementRows placement();
-
-    /** Reads the values of the own rows into {@code in}, after the common ones. */
-    abstract void read(Snapshot in, GmpfClient g, Gmpf2Client g2);
 
     /** The level angles of the keystone page, null on a model without them. Main thread. */
     LevelAngles angles() { return null; }
@@ -41,7 +38,7 @@ abstract class GmpfOwnRows extends GmpfRows {
     Result beforeLight(GmpfClient g, Gmpf2Client g2) throws Exception { return null; }
 
     /** Before a picture mode of the model: a refusal, done when it is in use already, or null when it goes out. */
-    Result beforePictureMode(String token, int wire, GmpfClient g, Gmpf2Client g2) throws Exception { return null; }
+    Result beforePictureMode(int mode, GmpfClient g, Gmpf2Client g2) throws Exception { return null; }
 
     /** Before the game mode On or Auto: a refusal, or null when it may go out. */
     Result beforeGame(GmpfClient g) throws Exception { return null; }
@@ -65,6 +62,11 @@ abstract class GmpfOwnRows extends GmpfRows {
 
     /** Boost on or off: null when done. */
     abstract Result boost(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception;
+
+    /** Ultra 120 Hz and the original frame rate, which only the Z9X line has. */
+    Result ultra120(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception { return Result.failed(null); }
+
+    Result nativeFps(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception { return Result.failed(null); }
 
     /** The stock's restore of the picture, while the real-time keystone pauses. */
     abstract Result restoreKeystone(GmpfClient g, Gmpf2Client g2) throws Exception;

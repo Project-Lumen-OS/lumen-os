@@ -51,7 +51,7 @@ public final class GameDeviceTest {
 
     @Test
     void theFrameworksNamesAreNoNames() {
-        for (String s : new String[] {"Playback_1", " Recorder_2 ", "Tuner_1", "TV", "Audio", "AudioSystem", "Playback 1", "", null}) {
+        for (String s : new String[] {"Playback_1", " Recorder_2 ", "Tuner_1", "TV", "Audio", "AudioSystem", "Audio System", "Playback 1", "", null}) {
             assertThat(GameDevice.realName(s)).isNull();
         }
         assertThat(GameDevice.realName(" PlayStation 5 ")).isEqualTo("PlayStation 5");

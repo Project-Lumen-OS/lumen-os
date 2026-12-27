@@ -2,7 +2,7 @@
 
 | workflow | who starts it | where | what it does |
 |---|---|---|---|
-| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests, every package of every app |
+| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper, the guards of the tree, the tables of every model, the tests, every package of every app |
 | [thorough](../.github/workflows/thorough.yml) | every night, or a person with write access here | runners of GitHub | the same anew, without a kept answer, and the mutants and planted faults |
 | [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, some jobs with about four images each, report. The button here makes checks alone |
 | [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each step on the computers of the project | the one button for a trial, a beta and a stable: build, signature, publication, a look at what users get, report. [Below](#a-release) |
@@ -29,16 +29,30 @@ that nobody has named, a file that is gone, and a change of the build itself ask
 
 An Android base is never built there, and no image. The guards and a few checks look at the whole tree or at the computer itself and keep no answer. They take some seconds each.
 
+No row asks what another one asks:
+
+| row | |
+|---|---|
+| `tree` | the guards of the tree, and what the tables of every model and the sources of the apps have to hold (`guards :image-plan:check`) |
+| `images` | the tests of the programs that plan, pack and check an image, and of the workflows that start them (`:image-plan-test:check`) |
+| `modules-1` to `modules-3` | the tests of the modules, a third each (`moduleTests -Pshard=1/3`) |
+| `apps` | the packages |
+
+A machine of GitHub begins with nothing. So a row that takes every answer out of the cache still needs a minute: for the caches, the programs of Ubuntu and the plugins of the build.
+
 Beside the rows a pull request has the job `store-modules`: it builds and tests the modules of Lumen Store, and asks the menus and the Store rules, when something that they read has changed (`./gradlew storeModules`). A merge does not wait for it, because lumen-modules follows such a change afterwards, [in this order](STRUCTURE.md#the-modules-of-the-store).
 
-For this a task must not read what it has not declared. The suites of image-plan get a copy with the declared files alone, so a file that nobody has declared is not there. The build script of a module names every file that its tests open.
+For this a task must not read what it has not declared. The build script of a module names every file that its tests open.
 
 **`main` leaves nothing out**, because the run of the commit before may have been red or may still go on. It takes kept answers for the same inputs, and those are its own: only `main` writes the caches, and a pull request
-cannot. `ciContracts` holds the workflow to all of this.
+cannot. `CheckWorkflowsTest` holds the workflow to all of this.
 
-**[thorough](../.github/workflows/thorough.yml) believes no kept answer.** Every night it asks the newest commit of `main` everything anew without a cache, and beside it what takes long: the mutants of the modules and the
-planted faults of the scripts. An answer that was kept by mistake is seen there at the latest. The images of a beta or a stable are only made of a commit for which `check` on `main` and `thorough` have ended well. For a commit
+**[thorough](../.github/workflows/thorough.yml) believes no kept answer.** Every night it asks the newest commit of `main` everything anew without the cache of the build, and beside it what takes long: the mutants of the modules and the
+planted faults of the scripts. Out of the caches of `check` it takes the libraries of others and nothing else, because the build compares each file of them with `gradle/verification-metadata.xml`. An answer that was kept by mistake is seen there at the latest. The images of a beta or a stable are only made of a commit for which `check` on `main` and `thorough` have ended well. For a commit
 of today: Actions, thorough, Run workflow, with the commit in the field `revision`, and then the button of the release. Without that the button refuses in its first job and names the commit. A trial goes nowhere and needs `check` alone.
+
+**Libraries.** Maven Central refuses an address that asks for much with HTTP 429, and the machines of GitHub share theirs with others. So each group of libraries is asked for only where it is at home (`settings.gradle.kts`): those of Android at
+Google, one plugin at the plugin portal of Gradle, all others in Google's copy of Maven Central and then there. A place that is busy is asked again for two minutes (`gradle.properties`), and what `main` has brought lies in the cache of both workflows.
 
 ## On the computers of the project
 
@@ -52,7 +66,7 @@ What the owner sets up once:
 |---|---|
 | environments of this repository | `lumen-build` and `lumen-release`: the owner as required reviewer, only the branch `main`, administrators may not bypass. No other one is used |
 | secret `LUMEN_INFRA_TOKEN` | in both of them, the same token. Never a secret of the whole repository. A fine-grained token of the owner for `lumen-infra` alone, with **Actions: read and write** and nothing else, for 90 days |
-| rule of `main` | a pull request, and the checks `tree`, `images` and `host-tests` of GitHub Actions. These are the names that `check` gives its jobs, and `ciContracts` holds the workflow to them |
+| rule of `main` | a pull request, and the checks `tree`, `images` and `host-tests` of GitHub Actions. These are the names that `check` gives its jobs, and `CheckWorkflowsTest` holds the workflow to them |
 
 Without the secret the job says so in one line and starts nothing. The forms of the private repository work without it. Without a reviewer GitHub would let everybody with write access through, so the job also asks whether somebody has approved it, and else does not start anything.
 
@@ -60,7 +74,7 @@ Without the secret the job says so in one line and starts nothing. The forms of 
 
 You need a **private** repository of the same owner as your fork or this repository, because GitHub gives the runners of a form to a called workflow only then.
 
-1. `./gradlew :image-plan:imageForms -PimageForms=<repository>/.github/workflows -PimageFormsWrite=true` writes the two forms there, and the list of the models into `image.yml` here. Change `Project-Lumen-OS/lumen-os` in them to your fork, and the label if yours has another name. Without the second property the task only compares, and the words of the list come from [registry.toml](../image-plan/registry.toml). A form that is behind does no harm: the field `models` takes every word, and the plan refuses what the sources do not have.
+1. `./gradlew :image-plan:imageForms -PimageForms=<repository>/.github/workflows -PimageFormsWrite=true` writes the two forms there, and the list of the models into `image.yml` here. Change `Project-Lumen-OS/lumen-os` in them to your fork, and the label if yours has another name. Without the second property the task only compares, and the words of the list come from the files of the models. A form that is behind does no harm: the field `models` takes every word, and the plan refuses what the sources do not have.
 2. Bring the Android bases to your runners. This repository does not give them out. Either every runner has them in its `LUMEN_CACHE` already, or your private repository has them in a release `build-inputs-1`, under the names of `inputs.lock`: [bases.sh](../image-plan/ci/bases.sh) takes them from there with the token of the run. An image on a base that you have built yourself is made with `./gradlew image -Pbase=…` ([SELFBUILD.md](../image-plan/SELFBUILD.md)), the workflow does not do that.
 3. Give your runners the label `lumen-infra`, and one of them `lumen-infra-common`: it runs the jobs `plan` and `common`, which alone may write what all others take, the shared cache and the seed. If other people may start builds too, give that runner an account of its own. The runners need these variables:
 
@@ -198,13 +212,13 @@ To take them over, in a branch of that clone, and then a pull request there that
 
 It takes only a commit of `main` for which `check` has ended well, and prints the address of the difference that the owner looks at. As long as forty zeros stand there no stage starts.
 
-A stable follows a published beta of the same model, its code is above every known one, and `stable-admitted.tsv` has to name the model. `live-starts.tsv` says which stocks Lumen Live may start, `revisions.tsv` what may be written for good. The registry says of each model whether it takes part in a Beta and by which way it goes out (`decision` and `flow` in `registry.toml`).
+A stable follows a published beta of the same model, its code is above every known one, and `stable-admitted.tsv` has to name the model. The `model.toml` of a model has the rest: `starts` in `[release]` says which stocks Lumen Live may start, `install` what may be written for good, `decision` whether it takes part in a Beta, and `install_flow` in `[device]` by which way it goes out.
 
 ## Without GitHub
 
 ```sh
-./gradlew :image-plan:imageRunTest
+./gradlew :image-plan-test:test --tests 'org.lumen.ci.*'
 ./gradlew :image-plan:imageRehearsal '-PimageForm={"models":"g0111"}' [-PimageReal=yes] [-PimageReleaseToo=yes]
 ```
 
-`imageRunTest` presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals, without a signature and with a computer that goes off in the middle. The steps behind the gate have tests of their own, `./gradlew :release:check`. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. With `-PimageReleaseToo=yes` the form goes to the button `release` and through all of its jobs. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.
+The first line presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals, without a signature and with a computer that goes off in the middle. The steps behind the gate have tests of their own, `./gradlew :release:check`. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. With `-PimageReleaseToo=yes` the form goes to the button `release` and through all of its jobs. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.

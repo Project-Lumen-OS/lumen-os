@@ -6,6 +6,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Note;
@@ -26,7 +27,7 @@ public final class HidlStockTest {
 
     private static MenuState state(Snapshot in) {
         in.picture = GmpfRules.pictureNow(in.pictureMode, Set.of(), null);
-        return GmpfRules.state(HidlStock.STOCK, in, (name, args) -> name);
+        return GmpfRules.state(HidlStock.STOCK, in, (name, args) -> name, Set.of());
     }
 
     private static Note blocked(FeatureId f, String value, Snapshot in) { return HidlStock.STOCK.refusal(f, value, in); }
@@ -51,6 +52,21 @@ public final class HidlStockTest {
         eq("sport on the RS 20", "sport", mode(9));
         ModelTables.use("g0070");                                        // the T10 has no Office either
         eq("Office on the T10", "other", mode(25));
+    }
+
+    /** A getter that never answers is of a unit without the thing. One that has answered before has failed: the user reads a dash, and the row does not jump away. */
+    @Test
+    void aRowThatHadAValueStaysWithoutOne() {
+        Snapshot in = in(false, 1, 0);
+        in.source = Snapshot.MEDIA;
+        in.put(FeatureId.PICTURE_AI_CONTRAST, null);
+        in.put(FeatureId.PICTURE_MEMC, null);
+        MenuState never = state(in), before = GmpfRules.state(HidlStock.STOCK, in, (name, args) -> name, Set.of("picture.ai_contrast", "picture.memc", "hdmi.range"));
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_MEMC}) {
+            eq(f + " never read", Known.ABSENT, never.known(f));
+            eq(f + " read before", Known.FAILED, before.known(f));
+        }
+        eq("a row of the HDMI inputs, off HDMI", Known.ABSENT, before.known(FeatureId.HDMI_RANGE));
     }
 
     @Test
@@ -103,10 +119,10 @@ public final class HidlStockTest {
     @Test
     void aMotionLevelOutsideTheListHidesTheRow() {
         Snapshot in = in(false, 1, 0);
-        in.memc = 2;
+        in.put(FeatureId.PICTURE_MEMC, 2);
         eq("medium", "medium", state(in).get(FeatureId.PICTURE_MEMC));
         for (Integer level : new Integer[] {null, -1, 4}) {
-            in.memc = level;
+            in.put(FeatureId.PICTURE_MEMC, level);
             eq("level " + level + " has no value", null, state(in).get(FeatureId.PICTURE_MEMC));
             eq("level " + level + " hides the row", true, state(in).hidden(FeatureId.PICTURE_MEMC));
         }
@@ -119,10 +135,10 @@ public final class HidlStockTest {
         in.pictureMode = pm;
         in.hdr = hdr;
         in.lumensMode = 16;
-        in.memc = 0;
+        in.put(FeatureId.PICTURE_MEMC, 0);
         in.format3d = 1;
         in.to2d = false;
-        in.nativeFps = false;
+        in.put(FeatureId.PICTURE_NATIVE_FPS, false);
         in.source = Snapshot.HDMI1;
         in.hdmiRate = 6000;
         return in;
@@ -188,7 +204,7 @@ public final class HidlStockTest {
         ai.lumensMode = null;
         eq("colour temperature without 175: silent before the rule", HidlStock.SILENT, blocked(FeatureId.PICTURE_COLOR_TEMP, "d65", ai));
         ai = in(false, 10, 0);
-        ai.memc = null;
+        ai.put(FeatureId.PICTURE_MEMC, null);
         eq("motion compensation without its read: silent before the rule", HidlStock.SILENT, blocked(FeatureId.PICTURE_MEMC, "low", ai));
         for (FeatureId f : new FeatureId[]{FeatureId.PQ_BRIGHTNESS, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_SUPER_RES,
                 FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_ULTRA120}) {
@@ -198,12 +214,12 @@ public final class HidlStockTest {
         Snapshot office = in(false, 25, 0);
         eq("colour temperature in Office: its own rule", "rules_not_office", note(FeatureId.PICTURE_COLOR_TEMP, "d65", office));
         Snapshot fps = in(false, 1, 0);
-        fps.nativeFps = true;
+        fps.put(FeatureId.PICTURE_NATIVE_FPS, true);
         eq("motion compensation with the original frame rate", "pro_memc_blocked", note(FeatureId.PICTURE_MEMC, "low", fps));
         fps.pictureMode = 10;
         eq("motion compensation, AI first", AI_B, note(FeatureId.PICTURE_MEMC, "low", fps));
         Snapshot u = in(false, 1, 0);
-        u.nativeFps = true;
+        u.put(FeatureId.PICTURE_NATIVE_FPS, true);
         eq("Ultra 120 on with the original frame rate", "rules_not_native_fps", note(FeatureId.PICTURE_ULTRA120, "on", u));
         u.pictureMode = 5;
         eq("Ultra 120 on in Performance: the page first", PERF, note(FeatureId.PICTURE_ULTRA120, "on", u));

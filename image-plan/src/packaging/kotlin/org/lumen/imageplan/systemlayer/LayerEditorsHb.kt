@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.systemlayer
 
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.digest
 
 /** The rows of the HB family: each function joins one edit or one question with the tree, the inputs and the words of a plan. */

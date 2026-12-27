@@ -151,7 +151,9 @@ public final class RemoteReminder {
     private void inputCheck() {
         BluetoothAdapter a = bluetooth.on();
         if (a == null) return;
-        if (remotes.usable(a)) {
+        BluetoothDevice d = remotes.inUse(a);
+        if (d != null) {
+            RemotePairing.used(d);
             connected("hid up");
         } else if (inputLooks-- > 0 && BondedRemotes.anyLinked(remotes.bonded(a))) {
             h.postDelayed(inputCheck, INPUT_LOOK_MS);
@@ -193,7 +195,7 @@ public final class RemoteReminder {
             h.postDelayed(check, RETRY_MS);
             return;
         }
-        if (remotes.usable(a)) {
+        if (remotes.inUse(a) != null) {
             connected("lost check");
             return;
         }
@@ -210,11 +212,11 @@ public final class RemoteReminder {
                     + " s without a recognised input device: counted as back this wake");
             return;
         }
-        ask(p, !bonded.isEmpty(), bonded.isEmpty() ? "no XGIMI remote bonded any more"
+        ask(p, bonded.isEmpty() ? "no XGIMI remote bonded any more"
                 : "no XGIMI remote connected " + lost.sinceWake(now) / 1000 + " s after the wake");
     }
 
-    private void ask(SharedPreferences p, boolean bonded, String reason) {
+    private void ask(SharedPreferences p, String reason) {
         int dismissed = p.getInt(KEY_DISMISSALS, 0);
         long snooze = p.getLong(KEY_SNOOZE, 0);
         if (LostRemote.quiet(dismissed, snooze, System.currentTimeMillis())) {
@@ -223,7 +225,7 @@ public final class RemoteReminder {
             return;
         }
         Ui.main().post(() -> {
-            int r = RemotePrompt.maybeShow(app, reason, bonded, host, this);
+            int r = RemotePrompt.maybeShow(app, reason, host, this);
             h.post(() -> asked(r, reason));
         });
     }

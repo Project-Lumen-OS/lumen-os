@@ -223,7 +223,7 @@ public final class LocalVideoTest {
         assertWithMessage("over HDMI no panel row").that(s.valueRows().toString()).doesNotContain("r_panel");
         assertWithMessage("over HDMI the input rate stays the input's read").that(s.big).isEqualTo("3840\u00d72160 @ hz|23,976");
         // the apps-only reads are never due over HDMI, and both are due over the apps
-        SignalBudget b = new SignalBudget();
+        SignalBudget<SignalItem> b = new SignalBudget<>(SignalItem.HAL);
         Set<SignalItem> local = EnumSet.of(SignalItem.VIDEO, SignalItem.PANEL, SignalItem.HDMI_INFO);
         assertWithMessage("HDMI on screen: no local read").that(SignalTest.due(b, local, 0, PanelMode.COMPACT, true))
                 .containsExactly(SignalItem.HDMI_INFO);

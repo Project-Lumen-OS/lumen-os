@@ -3,10 +3,12 @@ package org.lumen.netapi
 
 import com.google.common.truth.Truth.assertThat
 import java.security.SecureRandom
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.lumen.control.Projector
 
 /**
  * The stored lens positions (the stock lens memory) by slot: the list, the move to one slot without a screen, one move
@@ -192,14 +194,16 @@ class LensMemoryTest {
         assertThat(call(router, "POST", "/v1/lens/memory/1/recall").status).isAnyOf(200, 202)      // not refused: a busy computer needs its 50 ms
     }
 
-    @Test fun theDefaultWaitCoversAQuickMove() {
-        assertThat(LensPaths.WAIT_MS).isAtLeast(1_000L)
-        assertThat(LensPaths.WAIT_MS).isLessThan(3_000L)          // HTWebRemote gives up on an HTTP command after 3 s
-    }
-
+    /** The answer comes with the end of the move, not before. */
     @Test fun aMoveWithinTheWaitAnswers200() {
-        p.recall = { Thread.sleep(100); Projector.Outcome.DONE }
-        assertThat(call("POST", "/v1/lens/memory/3/recall").status).isEqualTo(200)
+        val moves = CountDownLatch(1)
+        val end = CountDownLatch(1)
+        p.recall = { moves.countDown(); end.await(); Projector.Outcome.DONE }
+        val answer = CompletableFuture.supplyAsync { call("POST", "/v1/lens/memory/3/recall") }
+        assertThat(moves.await(60, TimeUnit.SECONDS)).isTrue()
+        assertThat(answer.isDone).isFalse()
+        end.countDown()
+        assertThat(answer.get(60, TimeUnit.SECONDS).status).isEqualTo(200)
     }
 
     @Test fun methodsAndToken() {
@@ -237,7 +241,7 @@ class LensMemoryTest {
         assertThat(exact.match("/v1/info2")).isNull()
     }
 
-    private fun obj() = org.lumen.json.Json.Obj()
+    private fun obj() = Http.fields()
 
     /** Whoever is told to stop while the lens moves gets no answer, and the lens goes on. */
     @Test fun aWaitThatIsInterruptedLeavesTheMoveRunning() {

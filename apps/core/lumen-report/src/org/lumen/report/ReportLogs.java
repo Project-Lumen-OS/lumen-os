@@ -150,9 +150,8 @@ final class ReportLogs {
         BootLogs.Caps caps = r.manual ? BootLogs.Caps.manual() : ended == null ? BootLogs.Caps.crash()
                 : ofThisStart ? BootLogs.Caps.stop().and(BootLogs.Caps.crash()) : BootLogs.Caps.stop();
         try {
-            BootLogs.Item[] budget = new BootLogs.Item[1];
-            List<BootLogs.Start> starts = BootLogs.parse(Files.readAllLines(list.toPath(),
-                    StandardCharsets.UTF_8), budget);
+            List<String> files = Files.readAllLines(list.toPath(), StandardCharsets.UTF_8);
+            List<BootLogs.Start> starts = BootLogs.parse(files);
             final int kept = starts.size();
             if (!r.manual && ended != null) {
                 starts = BootLogs.ended(new File(BootLogs.DIR), starts, ended);
@@ -169,7 +168,9 @@ final class ReportLogs {
             }, r.scrubber::scrub, out, r::canceled, lines)) {
                 r.add(ReportZip.Part.raw(o.zipName, o.file));
             }
-            if (budget[0] != null) textFile("boots/budget.txt", new File(BootLogs.DIR, "budget.txt").getPath(), 4096);
+            if (files.stream().anyMatch(l -> l.startsWith("budget.txt "))) {
+                textFile("boots/budget.txt", new File(BootLogs.DIR, "budget.txt").getPath(), 4096);
+            }
             r.note("kept starts: " + kept + " on the projector (start-0 = this one), "
                     + Math.min(starts.size(), caps.starts) + " in this report");
             for (String l : lines) r.note(l);

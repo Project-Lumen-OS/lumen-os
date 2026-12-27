@@ -7,7 +7,8 @@ import java.nio.file.Path
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.line
 import org.lumen.release.Certificates
 import org.lumen.release.Checkout
 import org.lumen.release.REPOSITORY
@@ -66,7 +67,7 @@ class WorksTest {
         val way = Way("g0111", "1.0.10-beta36", "ota")
         val facts = way.facts as ReleaseFacts.Updates
         // What the channels say today, signed by the key of the model.
-        val before = facts.channels.associate { it.file to Json.table("device" to facts.wire, "channel" to it.name, "model" to "G0111", "version" to "1.0.10-beta35", "version_code" to 1001035, *if (it.packages) emptyArray() else arrayOf("trial_only" to true)).line().toByteArray() }
+        val before = facts.channels.associate { it.file to jsonObject("device" to facts.wire, "channel" to it.name, "model" to "G0111", "version" to "1.0.10-beta35", "version_code" to 1001035, *if (it.packages) emptyArray() else arrayOf("trial_only" to true)).line().toByteArray() }
         played.release(facts.channelTag).files.putAll(before.flatMap { (name, text) -> listOf(name to text, "$name.sig" to Keys.updates.sign(text)) })
 
         assertThat(way.run()).isEqualTo(Step.DIGESTS)

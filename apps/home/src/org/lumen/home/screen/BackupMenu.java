@@ -16,7 +16,7 @@ import org.lumen.ui.TvFocus;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * The page Backup of Customize Home: the quick menu, All settings and Home's layout are saved to a USB drive or to Downloads,
@@ -91,17 +91,17 @@ final class BackupMenu {
         });
     }
 
-    /** A step that overwrites the user's menus: the panel starts on Cancel. After {@code go} Home is laid out anew and {@code done} is said. */
-    private void confirm(String title, int go, Consumer<Context> write, int done) {
+    /** A step that overwrites the user's menus: the panel starts on Cancel. After {@code go} Home is laid out anew and {@code done} is said, when {@code write} did all of it. */
+    private void confirm(String title, int go, Predicate<Context> write, int done) {
         ArrayList<ListPanel.Item> it = new ArrayList<>();
         it.add(ListPanel.Item.action(mActivity, R.drawable.ic_close, R.string.cancel, mPanel::pop).tag("confirm:cancel"));
         it.add(ListPanel.Item.action(mActivity, org.lumen.icons.R.drawable.lumen_ic_check, go, () -> {
             mPanel.close();
             final Context c = mActivity.getApplicationContext();
             mApp.io().post(() -> {
-                write.accept(c);
+                boolean all = write.test(c);
                 mMain.post(() -> {
-                    TvFocus.toast(mActivity, done, true);
+                    TvFocus.toast(mActivity, all ? done : R.string.bk_not_done, true);
                     mContent.relayout();
                 });
             });

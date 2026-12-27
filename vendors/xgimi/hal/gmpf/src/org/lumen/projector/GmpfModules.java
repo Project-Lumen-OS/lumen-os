@@ -118,7 +118,7 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("GmpfTvEvents", GmpfTvEvents::install));
         s.add(ModuleStep.of("AiScenePolicy", () -> AiScenePolicy.install(app)));
         // the vendor restores its sound by itself: the equalizer and the AI sound are written again then
-        s.add(ModuleStep.of("VendorSoundWatch", () -> VendorSoundWatch.install(app)));
+        s.add(ModuleStep.of("VendorSoundWatch", () -> VendorSoundWatch.install(app, HalController.get(app).client()::soundWrittenAt)));
         s.add(ModuleStep.of("OverlayHost", () -> OverlayHost.get(app)));
         s.add(ModuleStep.of("AkOverlay", () -> AkOverlay.install(app)));
         s.add(ModuleStep.of("PhoneRemote", () -> PhoneRemote.start(app)));
@@ -186,7 +186,9 @@ final class GmpfModules implements ProjectorModules {
         // the vendor's audio events to the audio HAL, as the stock system service; at every connection
         s.add(ModuleStep.of("VendorAudioRelay", () -> {
             VendorAudioRelay.install(app);
-            Hal.addConnectedListener(() -> Hal.run((g, g2) -> audioEvents(g)));
+            VendorCallback.keep(TAG, "the callback for the audio events", (g, g2) -> {
+                if (g.hasAudioListener()) g.setAudioListener(VendorAudioRelay::onAudioEvent);
+            });
         }));
         // the real-time keystone goes on if a session of the corners could not say so (connect hook)
         s.add(ModuleStep.of("GmpfCorners", () -> GmpfCorners.install(app)));
@@ -277,17 +279,6 @@ final class GmpfModules implements ProjectorModules {
             @Override public int soundProcessType() throws Exception { return Hal.readNow((g, g2) -> g.getSoundProcessRaw()); }
         });
         TvEvents.add(VideoFormat::onTvEvent);
-    }
-
-    /** HAL thread. */
-    private static void audioEvents(GmpfClient g) {
-        if (!g.hasAudioListener()) return;
-        try {
-            g.setAudioListener(VendorAudioRelay::onAudioEvent);
-            Log.i(TAG, "vendor audio event callback registered");
-        } catch (Throwable t) {
-            Log.w(TAG, "vendor audio event callback: " + t);
-        }
     }
 
     /** What lumen-audio's SoundOutput asks of these families. */

@@ -31,7 +31,8 @@ public final class DlpBrightness {
         /** Null while this boot has none. */
         String first();
 
-        void keep(String currents);
+        /** On disk when it returns true, or this boot has no name to keep it under. False: no level may be written, for the next start would take it for the first. */
+        boolean keep(String currents);
     }
 
     /** Waits on the thread of the calls. */
@@ -74,6 +75,10 @@ public final class DlpBrightness {
         int[] now = currents(), limit = limit(now);
         if (limit == null || level < 1 || level > table.nearest(limit)) {
             log.accept("light level " + level + " refused, limit " + (limit == null ? "unknown" : text(limit)));
+            return false;
+        }
+        if (boot.first() == null && !boot.keep(text(limit))) {
+            log.accept("light level " + level + " not written: the limit " + text(limit) + " is not on the disk");
             return false;
         }
         int[] to = level == table.nearest(limit) ? limit : lower(table.at(level), limit);

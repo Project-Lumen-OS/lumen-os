@@ -17,7 +17,7 @@ public final class ParcelWordsTest {
         assertThat(words).isEqualTo(new int[] {5, 0xc8030201, 5});
         for (int n = 0; n <= 9; n++) {
             byte[] b = Arrays.copyOf(new byte[] {-1, 2, 3, 4, 5, 6, 7, 8, 9}, n);
-            assertThat(ParcelWords.byteArray(b)).hasLength(ParcelWords.byteArrayWords(n));
+            assertThat(ParcelWords.byteArray(b)).hasLength(1 + (n + 3) / 4);
             assertThat(ParcelWords.bytes(ParcelWords.byteArray(b), 0)).isEqualTo(b);
         }
         assertThat(ParcelWords.byteArray(null)).isEqualTo(new int[] {-1});

@@ -100,11 +100,10 @@ public final class LauncherSwitcher {
         }
     }
 
-    /** The home screen in charge: the holder of Android's HOME role, else the choice of the user, else Lumen Home. */
+    /** The home screen in charge: the holder of Android's HOME role, else the choice of the user. Null: neither says one of the two. */
     public static HomeApp current(Context ctx) {
         HomeApp h = HomeApp.ofPackage(homeHolder(ctx));
-        if (h == null) h = HomeChoice.read(ctx).app();
-        return h != null ? h : HomeApp.LUMEN;
+        return h != null ? h : HomeChoice.read(ctx).app();
     }
 
     static String homeHolder(Context ctx) {
@@ -198,9 +197,9 @@ public final class LauncherSwitcher {
             return reply(false, homeHolder(app), "unsupported");
         }
         if (!sBusy.compareAndSet(false, true)) return reply(false, homeHolder(app), "busy");
+        // what a refused role puts back. Without it a refusal would take the choice of the user away, so nothing is begun
+        final HomeChoice before = HomeChoice.read(app);
         try {
-            // what a refused role puts back. Without it a refusal would take the choice of the user away, so nothing is begun
-            HomeChoice before = HomeChoice.read(app);
             if (!before.read) {
                 Log.w(TAG, "apply mode=" + mode.id + " (" + why + "): the choice there cannot be read, nothing is changed");
                 Ui.main().post(() -> Notify.show(app, app.getString(R.string.launcher_switch_failed)));
@@ -226,6 +225,9 @@ public final class LauncherSwitcher {
             return reply(true, holder, null);
         } catch (Throwable t) {
             Log.e(TAG, "apply mode=" + mode.id + " (" + why + ") failed", t);
+            // the next start would switch to a home screen that the user was told he did not get
+            if (!target.equals(homeHolder(app))) write(() -> before.putBack(app));
+            Ui.main().post(() -> Notify.show(app, app.getString(R.string.launcher_switch_failed)));
             return reply(false, homeHolder(app), "not_ready");
         } finally {
             sBusy.set(false);

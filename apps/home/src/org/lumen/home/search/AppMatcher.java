@@ -6,10 +6,12 @@ import android.icu.text.Transliterator;
 import org.lumen.home.data.Card;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * App search: prefix, word-prefix and substring matches on the label, plus a transliterated
@@ -42,39 +44,30 @@ public final class AppMatcher {
         return r.replaceAll("[^a-z0-9 ]", "");
     }
 
-    public static List<Card> match(List<Card> apps, String query, Map<String, Long> lastUsed, int max) {
+    public static List<Card> match(List<Card> apps, String query, int max) {
         String q = norm(query);
-        ArrayList<Card> out = new ArrayList<>();
-        if (q.isEmpty()) return out;
+        if (q.isEmpty()) return new ArrayList<>();
         String ql = latin(q);
-        final java.util.HashMap<Card, Integer> score = new java.util.HashMap<>();
+        Map<Card, Integer> score = new HashMap<>();
         for (Card a : apps) {
-            String l = norm(a.title);
-            int s = 0;
-            if (l.startsWith(q)) s = 100;
-            else if (l.contains(" " + q)) s = 90;
-            else if (l.contains(q)) s = 70;
-            else if (!ql.isEmpty()) {
-                String ll = latin(l);
-                if (ll.startsWith(ql)) s = 60;
-                else if (ll.contains(ql)) s = 40;
-                else if (a.pkg.contains(ql) && ql.length() >= 3) s = 20;
-            }
-            if (s > 0) {
-                score.put(a, s);
-                out.add(a);
-            }
+            int s = score(a, q, ql);
+            if (s > 0) score.put(a, s);
         }
-        Collections.sort(out, (x, y) -> {
-            int c = Integer.compare(score.get(y), score.get(x));
-            if (c != 0) return c;
-            long ux = lastUsed == null ? 0 : lastUsed.getOrDefault(x.pkg, 0L);
-            long uy = lastUsed == null ? 0 : lastUsed.getOrDefault(y.pkg, 0L);
-            if (ux != uy) return Long.compare(uy, ux);
-            return x.title.compareToIgnoreCase(y.title);
-        });
-        while (out.size() > max) out.remove(out.size() - 1);
-        return out;
+        Comparator<Card> best = Comparator.<Card>comparingInt(score::get).reversed()
+                .thenComparing(a -> a.title, String.CASE_INSENSITIVE_ORDER);
+        return apps.stream().filter(score::containsKey).sorted(best).limit(max).collect(Collectors.toList());
     }
 
+    /** How well the name of the app fits: its beginning, a word of it, a part of it, then the same in Latin letters, last the package; 0 for not at all. */
+    private static int score(Card a, String q, String ql) {
+        String name = norm(a.title);
+        if (name.startsWith(q)) return 100;
+        if (name.contains(" " + q)) return 90;
+        if (name.contains(q)) return 70;
+        if (ql.isEmpty()) return 0;
+        String latin = latin(name);
+        if (latin.startsWith(ql)) return 60;
+        if (latin.contains(ql)) return 40;
+        return ql.length() >= 3 && a.pkg.contains(ql) ? 20 : 0;
+    }
 }

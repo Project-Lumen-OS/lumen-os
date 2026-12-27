@@ -180,7 +180,8 @@ public final class TvpSource {
         return String.join(" · ", parts);
     }
 
-    static String duration(Resources res, long ms) {
+    /** "45 min", "1 h 30 min". */
+    public static String duration(Resources res, long ms) {
         long min = Math.max(1, Math.round(ms / 60_000.0));
         if (min < 60) return res.getString(R.string.dur_min, (int) min);
         return res.getString(R.string.dur_h_min, (int) (min / 60), (int) (min % 60));

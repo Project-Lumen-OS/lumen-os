@@ -23,6 +23,10 @@ public class BluetoothDevice {
     public boolean isConnected() { return connected; }
     public int getBatteryLevel() { return battery; }
     public int getType() { return 2; }
+    public static final int PHY_LE_1M_MASK = 1;
+    public BluetoothGatt connectGatt(android.content.Context c, boolean auto, BluetoothGattCallback cb, int transport, int phy, android.os.Handler h) {
+        return lumen.fake.World.gatt(this, cb);
+    }
     public boolean createBond(int transport) { return lumen.fake.World.createBond(this, transport); }
     public boolean createBond() { return createBond(TRANSPORT_AUTO); }
     public boolean removeBond() { return lumen.fake.World.removeBond(this); }

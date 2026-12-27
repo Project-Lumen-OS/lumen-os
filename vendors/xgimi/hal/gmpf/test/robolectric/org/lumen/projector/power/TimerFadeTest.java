@@ -2,9 +2,9 @@
 package org.lumen.projector.power;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
-import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
@@ -25,6 +25,8 @@ import org.lumen.projector.panel.SleepTimerPage;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.Disk;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -41,7 +43,8 @@ public final class TimerFadeTest {
     private static final long FRAME_MS = 16;
 
     private final List<String> did = new ArrayList<>();
-    private Application app;
+    private Disk disk;
+    private Context app;
     private AudioManager audio;
     private SleepTimerPage.Timer timer;
 
@@ -59,7 +62,8 @@ public final class TimerFadeTest {
         NamedResources.use(R.class);
         ShadowChoreographer.setPaused(true);                     // a frame does not push the clock on by itself
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(FRAME_MS));
-        app = RuntimeEnvironment.getApplication();
+        disk = new Disk(RuntimeEnvironment.getApplication());
+        app = disk;
         ReflectionHelpers.setStaticField(OverlayHost.class, "sInstance", null);
         ReflectionHelpers.setStaticField(OverlayPanelHost.class, "sInstance", null);
         ReflectionHelpers.setStaticField(Notify.class, "sCard", null);
@@ -92,7 +96,9 @@ public final class TimerFadeTest {
     /** A timer of five minutes has run out, and the fade is {@code s} seconds old. */
     private void fading(double s) {
         timer.start(5);
-        seconds(5 * 60 + s);
+        seconds(5 * 60 + 0.1);
+        AppProcess.settle();                                     // the volume of the user is on the disk
+        seconds(s - 0.1);
         assertThat(SleepTimer.isEnding()).isTrue();
     }
 
@@ -174,6 +180,48 @@ public final class TimerFadeTest {
         PowerKey.onScreenOff(app);
         TimerFade.restoreVolume(app);
         assertThat(volume()).isEqualTo(LOUD);
+    }
+
+    /** After a power cut nobody would know the volume of the user: the music plays on until the player pauses. */
+    @Test
+    public void withoutItsMarkTheVolumeStaysAsItIs() {
+        disk.full(true);
+        fading(10);
+        assertThat(volume()).isEqualTo(LOUD);
+        seconds(11);
+        assertThat(volume()).isEqualTo(LOUD);
+        assertThat(did).containsExactly("lamp down to 1", "sleep").inOrder();
+        PowerKey.onScreenOff(app);
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, 5, 0);
+        TimerFade.restoreVolume(app);
+        assertWithMessage("nothing is owed").that(volume()).isEqualTo(5);
+    }
+
+    @Test
+    public void afterAPowerCutTheVolumeComesBack() {
+        fading(10);
+        assertThat(volume()).isLessThan(LOUD);
+        disk.powerCut();
+        ReflectionHelpers.setStaticField(TimerFade.class, "sRunning", false);
+        TimerFade.restoreVolume(app);
+        assertThat(volume()).isEqualTo(LOUD);
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, 5, 0);
+        disk.powerCut();
+        TimerFade.restoreVolume(app);
+        assertWithMessage("once").that(volume()).isEqualTo(5);
+    }
+
+    /** Somebody is there before the disk has answered: the volume was never lowered, and what he sets later is his. */
+    @Test
+    public void aFadeThatIsOverBeforeItsMarkOwesNothing() {
+        timer.start(5);
+        seconds(5 * 60 + 0.1);
+        SleepTimer.keepWatching("key 23");
+        AppProcess.settle();
+        seconds(0.1);                                            // the answer of the disk waits for the frame of the curtain
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, 5, 0);
+        TimerFade.restoreVolume(app);
+        assertThat(volume()).isEqualTo(5);
     }
 
     @Test

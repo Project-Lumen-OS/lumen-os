@@ -20,7 +20,9 @@ import java.util.function.IntConsumer;
  * 答题解锁), whose right answer lets a new password be set. BACK leaves the page (nothing changes).
  */
 final class PinPage {
-    static final int VERIFY = 0, SET = 1, CHANGE = 2;
+    /** What the page is for: the password opens something, a first one is made, or the old one is asked and then a new one. */
+    enum Mode { VERIFY, SET, CHANGE }
+
     /** Stock MAX_ERROR_COUNT: after three wrong tries the hint points at the question. */
     static final int MAX_ERRORS = 3;
 
@@ -32,7 +34,7 @@ final class PinPage {
     }
 
     private final Context app;
-    private final int mode;
+    private final Mode mode;
     private final Store store;
     private final Runnable done;
     /** Repaints the page with the focus on that row. */
@@ -41,22 +43,24 @@ final class PinPage {
     final Page page;
     private final PinRow pin;
     private final TextRow hint;
-    private int stage, errors;
+    /** A new password is typed now, not the one in force. */
+    private boolean choosing;
+    private int errors;
     private String first;
     private boolean busy;
 
-    PinPage(Context c, int mode, Store store, Runnable done, IntConsumer repaint) {
+    PinPage(Context c, Mode mode, Store store, Runnable done, IntConsumer repaint) {
         app = c.getApplicationContext();
         this.mode = mode;
         this.store = store;
         this.done = done;
         this.repaint = repaint;
-        stage = mode == SET ? SET : VERIFY;
+        choosing = mode == Mode.SET;
         page = new Page("");
         pin = new PinRow(app, new PinRow.Keys() {
             @Override public void key(char k) { pressed(k); }
 
-            @Override public void ok() { if (stage == VERIFY && !busy) quiz(null); }
+            @Override public void ok() { if (!choosing && !busy) quiz(null); }
         });
         hint = new TextRow(app, s(R.string.lumen_lp_pin_hint));
         entry(R.string.lumen_lp_pin_hint);
@@ -67,7 +71,7 @@ final class PinPage {
     /** The password entry: its title for the stage, the slots, a hint line. */
     private void entry(int note) {
         page.clear();
-        page.setTitle(s(stage == SET ? (first == null ? R.string.lumen_lp_pin_set : R.string.lumen_lp_pin_again)
+        page.setTitle(s(choosing ? (first == null ? R.string.lumen_lp_pin_set : R.string.lumen_lp_pin_again)
                 : R.string.lumen_lp_pin_enter));
         pin.setEntered("");
         page.add(pin);
@@ -87,14 +91,14 @@ final class PinPage {
     }
 
     private void entered(String keys) {
-        if (stage == VERIFY) {
+        if (!choosing) {
             store.check(keys, ok -> {
                 busy = false;
                 if (!ok) {
                     errors++;
                     entry(errors >= MAX_ERRORS ? R.string.lumen_lp_pin_forgot : R.string.lumen_lp_pin_wrong);
-                } else if (mode == CHANGE) {
-                    stage = SET;
+                } else if (mode == Mode.CHANGE) {
+                    choosing = true;
                     entry(R.string.lumen_lp_pin_hint);
                 } else {
                     done.run();
@@ -133,7 +137,7 @@ final class PinPage {
         for (int choice : q.choices) {
             page.add(new NavRow(app, Integer.toString(choice), () -> {
                 if (q.right(choice)) {
-                    stage = SET;
+                    choosing = true;
                     first = null;
                     entry(R.string.lumen_lp_pin_hint);
                 } else {

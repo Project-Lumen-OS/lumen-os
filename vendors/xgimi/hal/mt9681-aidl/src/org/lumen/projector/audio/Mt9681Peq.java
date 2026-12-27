@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.SoundGmpf;
 import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.panel.SoundState;
 import org.lumen.xgimi.audio.MediaPath;
@@ -25,7 +26,7 @@ import java.util.function.Consumer;
  * had time to end. The timers are for a change that came before anybody heard the events.
  */
 public final class Mt9681Peq implements PeqEngine.Vendor {
-    static final PeqProfile PROFILE = PeqProfile.drawn("lumen_eq", SoundSequences.SOUND_MODES);
+    static final PeqProfile PROFILE = PeqProfile.drawn("lumen_eq", SoundSequences.MODES.all().stream().mapToInt(SoundSequences.MODES::number).toArray());
 
     private static final long SETTLE_MS = 1_000, ECHO_MS = 300, AFTER_OUTPUT_MS = 600, AFTER_ROW_MS = 2_500;
     private static final long[] AFTER_START_MS = {5_000, 30_000, 130_000}, AFTER_RECONNECT_MS = {3_000};
@@ -70,7 +71,7 @@ public final class Mt9681Peq implements PeqEngine.Vendor {
 
     @Override public long[] afterWake() { return WakeReapply.screenOn(false); }
 
-    private static PeqEngine.Calls calls(SoundHal g) {
+    private static PeqEngine.Calls calls(SoundGmpf g) {
         return new PeqEngine.Calls() {
             @Override public int band(int band, int gainTenthDb, int hz, int qTenth) throws Exception { return g.peqBand(band, gainTenthDb, hz, qTenth); }
 

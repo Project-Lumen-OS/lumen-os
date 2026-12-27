@@ -1,18 +1,23 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.catalogue
 
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.imageplan.flag
+import org.lumen.imageplan.jsonObject
 import org.lumen.imageplan.largeio.LargeFileRange
 import org.lumen.imageplan.paxreader.PaxReaderSource
-import org.lumen.models.Json
+import org.lumen.imageplan.pretty
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.texts
 import org.lumen.release.publish.GitHub
 import org.lumen.release.publish.HubRelease
 
 /** The releases on GitHub. What an image has inside stays in the file [memory] under the digest of the image, so each one is asked once. */
 class PublicReleases(private val hub: GitHub, private val memory: Path) : Published {
-    private val known: MutableMap<String, ImageFacts> = if (!Files.isRegularFile(memory)) linkedMapOf() else (Json.parse(Files.readAllBytes(memory)) as Json.Table).of.mapValuesTo(linkedMapOf()) { (_, said) ->
-        (said as Json.Table).let { ImageFacts(it.flag("installer"), it.flag("reads_stock"), it.row("models").map { code -> (code as Json.Text).of }) }
+    private val known: MutableMap<String, ImageFacts> = if (!Files.isRegularFile(memory)) linkedMapOf() else readJsonObject(Files.readAllBytes(memory)).asMap().mapValuesTo(linkedMapOf()) { (_, said) ->
+        (said as JsonObject).let { ImageFacts(it.flag("installer"), it.flag("reads_stock"), it.texts("models")) }
     }
 
     override fun releases(): List<HubRelease> = hub.releases()
@@ -21,7 +26,7 @@ class PublicReleases(private val hub: GitHub, private val memory: Path) : Publis
     override fun look(tag: String, image: String, size: Long, sha256: String): ImageFacts? = known[sha256] ?: factsOf(FarImage(size) { at, count -> hub.part(tag, image, at, count) })?.also {
         known[sha256] = it
         Files.createDirectories(memory.parent)
-        Files.writeString(memory, Json.Table(known.mapValues { (_, facts) -> Json.table("installer" to facts.installer, "reads_stock" to facts.readsStock, "models" to facts.models) }).pretty(1) + "\n")
+        Files.writeString(memory, jsonObject(known.mapValues { (_, facts) -> mapOf("installer" to facts.installer, "reads_stock" to facts.readsStock, "models" to facts.models) }).pretty(1) + "\n")
     }
 }
 

@@ -28,7 +28,6 @@ import org.junit.runner.RunWith;
 import org.lumen.core.CoreCalls;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.R;
-import org.lumen.projector.ui.CoreOverlay;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.testkit.NamedResources;

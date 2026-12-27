@@ -86,28 +86,9 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                 if (st.state() == UpdateState.DOWNLOADING) st.setState(UpdateState.PAUSED);
                 stopIfIdle();
                 break;
-            case ACTION_CANCEL: {
-                jobs.requestStop();
-                // update_engine's cancel blocks while it writes: never on this (main) thread (CancelFlow)
-                final Thread engineCancel = CancelFlow.start(st.state() == UpdateState.INSTALLING,
-                        () -> InstallWay.current().cancel(), e -> Log.w(Ota.TAG, "cancel", e));
-                runWorker(ServiceJob.OTHER, () -> {
-                    CancelFlow.await(engineCancel);
-                    // Cancel just as update_engine reached NEED_REBOOT: the cancel above failed
-                    // quietly and the slot switch is staged; undo it, or the next restart installs it unasked
-                    try {
-                        if (InstallWay.current().status() == Ota.UE_NEED_REBOOT) {
-                            Log.i(Ota.TAG, "cancel: update_engine already finished, reverting the staged slot");
-                            InstallWay.current().revertReady();
-                            st.clearPending();
-                        }
-                    } catch (Throwable t) {
-                        Log.w(Ota.TAG, "cancel revert: " + t);
-                    }
-                    install.cancelled(st);
-                });
+            case ACTION_CANCEL:
+                cancel(st);
                 break;
-            }
             case ACTION_REVERT:
                 runWorker(ServiceJob.OTHER, () -> {
                     InstallWay.current().revertReady();
@@ -151,6 +132,28 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                 runWorker(ServiceJob.OTHER, this::watch);
         }
         return START_NOT_STICKY;
+    }
+
+    private void cancel(Store st) {
+        jobs.requestStop();
+        // update_engine's cancel blocks while it writes: never on this (main) thread (CancelFlow)
+        final Thread engineCancel = CancelFlow.start(st.state() == UpdateState.INSTALLING,
+                () -> InstallWay.current().cancel(), e -> Log.w(Ota.TAG, "cancel", e));
+        runWorker(ServiceJob.OTHER, () -> {
+            CancelFlow.await(engineCancel);
+            // Cancel just as update_engine reached NEED_REBOOT: the cancel above failed
+            // quietly and the slot switch is staged; undo it, or the next restart installs it unasked
+            try {
+                if (InstallWay.current().status() == Ota.UE_NEED_REBOOT) {
+                    Log.i(Ota.TAG, "cancel: update_engine already finished, reverting the staged slot");
+                    InstallWay.current().revertReady();
+                    st.clearPending();
+                }
+            } catch (Throwable t) {
+                Log.w(Ota.TAG, "cancel revert: " + t);
+            }
+            install.cancelled(st);
+        });
     }
 
     /**

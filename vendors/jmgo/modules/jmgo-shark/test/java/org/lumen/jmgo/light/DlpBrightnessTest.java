@@ -21,12 +21,17 @@ class DlpBrightnessTest {
     private final FakeShark hal = new FakeShark();
     private final List<Long> pauses = new ArrayList<>();
     private String first;
+    private boolean diskFull;
 
     private DlpBrightness light(LightTable table) {
         return new DlpBrightness(hal, table, new DlpBrightness.Boot() {
             @Override public String first() { return first; }
 
-            @Override public void keep(String currents) { first = currents; }
+            @Override public boolean keep(String currents) {
+                if (diskFull) return false;
+                first = currents;
+                return true;
+            }
         }, pauses::add, hal.log::add);
     }
 
@@ -161,10 +166,25 @@ class DlpBrightnessTest {
         DlpBrightness light = new DlpBrightness(hal, LightTableTest.THREE, new DlpBrightness.Boot() {
             @Override public String first() { return null; }
 
-            @Override public void keep(String currents) { hal.dead = true; }
+            @Override public boolean keep(String currents) { return hal.dead = true; }
         }, pauses::add, hal.log::add);
         assertThat(light.set(1)).isFalse();
         assertThat(hal.log).contains("light R405G353B384C0: not running");
+    }
+
+    /** Else the next start of the app would take the lower light for the first one, and the user would not get his own back. */
+    @Test
+    void withoutTheFirstLightOnTheDiskNoLevelIsWritten() {
+        hal.currents = "R440G370B412C0";
+        diskFull = true;
+        String top = said(light().read());
+        assertThat(light().set(1)).isFalse();
+        assertThat(hal.currents).isEqualTo("R440G370B412C0");
+        assertThat(hal.log).contains("light level 1 not written: the limit R440G370B412C0 is not on the disk");
+        diskFull = false;
+        assertThat(light().set(1)).isTrue();
+        hal.log.clear();
+        assertThat(said(light().read())).isEqualTo("1 of " + top.replaceAll(".* ", ""));
     }
 
     private static LightTable of(String model) throws IOException {

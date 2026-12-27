@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.cec;
 
+import org.lumen.hdmiports.HdmiPorts;
+
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.lumen.projector.cec.CecVendorWake.Writer.PAGE;
@@ -128,7 +130,7 @@ public final class CecPageTest extends CecSession {
         for (String on : new String[] {CecSettings.TV_OTP, CecSettings.TV_CONTROL}) HdmiApp.PREFS.put(on, true);
         HdmiApp.PREFS.put(CecSettings.TV_INTERNAL_ON_EXIT, false);
         ProviderInfo i = new ProviderInfo();
-        i.authority = CecSettings.TVINPUT_URI.getAuthority();
+        i.authority = HdmiPorts.AUTHORITY;
         i.name = HdmiApp.class.getName();
         i.packageName = app.getPackageName();
         i.applicationInfo = app.getApplicationInfo();

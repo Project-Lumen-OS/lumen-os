@@ -55,7 +55,7 @@ final class GmView extends View implements Gm3dView.Listener {
         super(c);
         this.ctl = ctl;
         setWillNotDraw(false);
-        motion = new GmMotion(ctl.focusId(), SystemClock.uptimeMillis());
+        motion = new GmMotion(ctl.focused(), SystemClock.uptimeMillis());
         status = new GmStatusCard(c, ctl, motion, icons);
         dock = new GmDock(c, ctl, motion, icons);
         popup = new GmPopup(c, ctl, motion, icons, dock);
@@ -86,7 +86,7 @@ final class GmView extends View implements Gm3dView.Listener {
         fade.setAlpha(0f);
         fade.animate().alpha(1f).setDuration(Theme.Motion.MS240).setInterpolator(Curves.EASE_OUT).start();
         if (!ctl.theme.equals(pictureTheme)) startPicture(ctl.theme);   // a first draw before enter() may have started it
-        icons.start(ctl.focusId());
+        icons.start(ctl.focused());
         invalidate();
     }
 
@@ -106,7 +106,7 @@ final class GmView extends View implements Gm3dView.Listener {
     private void startPicture(String theme) {
         pictureTheme = theme;
         picture.show(theme);
-        if (!GmModel.isConsole(theme)) gate.off();
+        if (!GmTheme.isConsole(theme)) gate.off();
         else if (model != null && gate.begin(theme, true, isHardwareAccelerated(), SystemClock.uptimeMillis())) {
             model.show(theme);
             return;
@@ -144,7 +144,7 @@ final class GmView extends View implements Gm3dView.Listener {
         icons.release();
     }
 
-    void onFocusMoved(String from, String to) {
+    void onFocusMoved(GmSpot from, GmSpot to) {
         motion.focusMoved(from, to, SystemClock.uptimeMillis());
         icons.rest(from);
         icons.start(to);
@@ -152,9 +152,8 @@ final class GmView extends View implements Gm3dView.Listener {
     }
 
     /** The focused element changed without a key (a tile was hidden): move the focus look to it. */
-    void syncFocus(String id) {
-        String cur = motion.focused();
-        if (cur == null || !cur.equals(id)) onFocusMoved(cur == null ? "none" : cur, id);
+    void syncFocus(GmSpot at) {
+        if (motion.focused() != at) onFocusMoved(motion.focused(), at);
     }
 
     void onPopup() {
@@ -182,12 +181,21 @@ final class GmView extends View implements Gm3dView.Listener {
         if (ctl.overlays != null) ctl.overlays.drawUnderMenu(c);   // the game layers under the menu, as stock
         if (!ctl.theme.equals(pictureTheme)) startPicture(ctl.theme);
         if (gate.timedOut(now)) toPicture("no first frame in " + Gm3dGate.READY_MS + " ms");
-        if (ctl.shifting) {
-            notes.drawShift(c);
-            if (ctl.toast != null && now < ctl.toastUntil) notes.drawToast(c);
-            c.restore();
-            return;
-        }
+        if (ctl.shifting) notes.drawShift(c);
+        else drawMenu(c, now);
+        boolean toast = ctl.toast != null && now < ctl.toastUntil;
+        if (toast) notes.drawToast(c);
+        c.restore();
+        if (ctl.shifting) return;
+        if (motion.running(now)) postInvalidateOnAnimation();
+        else if (toast) postInvalidateDelayed(ctl.toastUntil - now + 10);
+        if (allmLive()) postInvalidateDelayed(140);
+        // the model draws itself, only the wait for its first frame is checked here
+        if (gate.pending()) postInvalidateDelayed(50);
+        placeModel(k, motion.toEnter(now));
+    }
+
+    private void drawMenu(Canvas c, long now) {
         dock.place();
         drawShade(c);
         float rise = motion.toEnter(now);
@@ -203,14 +211,6 @@ final class GmView extends View implements Gm3dView.Listener {
         if (ctl.popup != null) popup.draw(c, now);
         if (ctl.first && ctl.popup == null) notes.drawHint(c);
         if (ctl.confirmOk != null) notes.drawConfirm(c);
-        if (ctl.toast != null && now < ctl.toastUntil) notes.drawToast(c);
-        c.restore();
-        if (motion.running(now)) postInvalidateOnAnimation();
-        else if (ctl.toast != null && now < ctl.toastUntil) postInvalidateDelayed(ctl.toastUntil - now + 10);
-        if (allmLive()) postInvalidateDelayed(140);
-        // the model draws itself, only the wait for its first frame is checked here
-        if (gate.pending()) postInvalidateDelayed(50);
-        placeModel(k, rise);
     }
 
     /** The model moves with the card (its rise on entry) and darkens under the question's shade. */

@@ -44,10 +44,6 @@ final class ApplyEnd {
      * @param code         update_engine's end code (negative: no answer)
      * @param delta        the installed package is a delta
      * @param failedBefore earlier code 20 ends of this package on the running build ({@link #failures})
-     */
-    static Next of(int code, boolean delta, int failedBefore) { return of(code, delta, failedBefore, false); }
-
-    /**
      * @param lastCopy the image copies its last copy itself (Finish): the install ran without the slot switch, so its
      *                 end 52 (kUpdatedButNotActive) asks for the last step; without it 52 is READY as before
      */

@@ -68,7 +68,7 @@ public final class SleepTimerPage extends Page {
 
     /** {@code picked} runs after a choice (the power menu closes then), null: the page stays and marks it. */
     SleepTimerPage(Context app, Timer timer, Runnable picked) {
-        super(app.getString(MenuLabels.title(FeatureId.SETTINGS_SLEEP_TIMER)));
+        super(app.getString(FeatureId.SETTINGS_SLEEP_TIMER.title));
         this.app = app;
         this.timer = timer;
         this.picked = picked;

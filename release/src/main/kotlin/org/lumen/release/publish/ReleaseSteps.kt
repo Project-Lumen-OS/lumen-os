@@ -12,6 +12,7 @@ import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
 import org.lumen.models.TrialVersion
 import org.lumen.release.Certificates
+import org.lumen.release.Git
 import org.lumen.release.NextRelease
 import org.lumen.release.REPOSITORY
 import org.lumen.release.Refused
@@ -217,7 +218,7 @@ internal class Release(private val root: Path, private val given: Given, private
         say("${table.lines().size - 2} versions are known")
     }
 
-    private fun nextWave() = hub().let { hub -> NextWave(wave, models, Registry.load(root.resolve("image-plan/registry.toml")), hub.releases(), hub.tags()) }
+    private fun nextWave() = hub().let { hub -> NextWave(wave, models, Registry.load(root.resolve("image-plan")), hub.releases(), hub.tags()) }
     private fun write(rows: List<NextRelease>) {
         val file = root.resolve(Wave.FILE)
         Files.writeString(file, NextWave.text(Files.readString(file), rows))
@@ -246,21 +247,13 @@ internal class Release(private val root: Path, private val given: Given, private
         val released = rows.filter { it.last != null }.associate { row ->
             val tag = "${models[row.model].slugs.first()}-${row.last}"
             val commit = commits[tag] ?: throw Refused("GitHub has no tag $tag")
-            row.model to written.getOrPut(commit) { Notes.ids(before(commit, Notes.FILE)) }
+            row.model to written.getOrPut(commit) { Notes.ids(Git(root).file(commit, Notes.FILE) ?: throw Refused("this clone does not have ${Notes.FILE} of $commit, get the whole history with git fetch --unshallow")) }
         }
         val told = Notes.of(root, models, wave).told(Files.readString(source), changes.names.toSet(), rows, released)
         changes.fold(told.files)
         Files.writeString(source, told.source)
         write(rows)
         say("${told.files.size} files of ${Changes.FOLDER} are in ${Changes.NEXT} now, ${changes.names.size - told.files.size} stay")
-    }
-
-    /** The file [name] as it was at [commit]. */
-    private fun before(commit: String, name: String): String {
-        val git = ProcessBuilder("git", "show", "$commit:$name").directory(root.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start()
-        val said = git.inputStream.use { it.readAllBytes() }.decodeToString()
-        need(git.waitFor() == 0) { "this clone does not have $name of $commit, get the whole history with git fetch --unshallow" }
-        return said
     }
 
     private fun prune() {

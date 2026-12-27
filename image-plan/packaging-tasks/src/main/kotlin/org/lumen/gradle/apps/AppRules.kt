@@ -58,7 +58,7 @@ abstract class AppRules : DefaultTask() {
     fun ask() {
         val own = if (models.get().isEmpty()) keys.get() else packagesOf(sources.get().file("reports/packages.tsv").asFile.readText(), models.get()).intersect(keys.get().toSet()).sorted()
         val places = listOf(checkout, sources).map { it.get().asFile.path } + own.joinToString(",").ifEmpty { "-" } + answer.get().asFile.path
-        val classes = if (packages.isEmpty) emptyList() else listOf(packageDirectory.get().asFile, sdk.get().file("build-tools/36.0.0/dexdump").asFile).map { it.path }
+        val classes = if (packages.isEmpty) emptyList() else listOf(packageDirectory.get().asFile, sdk.get().file("$BUILD_TOOLS/dexdump").asFile).map { it.path }
         workers.classLoaderIsolation { it.classpath.from(runtime) }.submit(AppRulesWork::class.java) { it.words.set(places + classes) }
     }
 }

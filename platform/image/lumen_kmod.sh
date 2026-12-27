@@ -15,7 +15,7 @@
 # the profile Core named, kernel.modules_disabled is 0, the sha256 of the copy that is loaded (staged in /dev/lumen_kmod).
 #
 # load    every "ko NAME SHA256 [hub]" line in order (the profile's Lumen port hub from the image first, then the
-#         clients) as one transaction: "pending" in the journal before each insmod, "ok" after it and a clean kernel
+#         clients) as one transaction: "pending" in the journal, and on the disk, before each insmod, "ok" after it and a clean kernel
 #         log window; a refused insmod, or Oops / BUG / Unknown symbol / disagrees about version / CFI in the window,
 #         takes every module this request loaded out again in reverse order ("failed REASON"). Then the "order NAME N"
 #         lines (the hub's install order) and the "param NAME KEY VALUE" lines.
@@ -308,6 +308,7 @@ EOF
       jadd "gone $BOOT $name $cur"
     fi
     jadd "pending $BOOT $name $sha"
+    sync                                        # a kernel that goes down now takes with it what is not on the disk, and the guard would know of nothing
     if ! insmod "$STAGE/$sha.ko" < /dev/null > /dev/null 2>&1; then
       why=$(bad_word)
       jadd "failed $BOOT $name $sha ${why:-insmod}"
@@ -399,7 +400,7 @@ trim() {
     grep '^crashed ' "$JOURNAL" | tail -n 100
     [ -n "$m" ] && echo "$m"
     tail -n "$JOURNAL_LINES" "$JOURNAL"
-  } > "$JOURNAL.new" 2>/dev/null && mv -f "$JOURNAL.new" "$JOURNAL"
+  } > "$JOURNAL.new" 2>/dev/null && sync && mv -f "$JOURNAL.new" "$JOURNAL"
 }
 
 serve() {

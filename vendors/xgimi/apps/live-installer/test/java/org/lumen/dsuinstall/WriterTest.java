@@ -86,14 +86,14 @@ final class WriterTest {
     void theSystemIsCopied() throws Exception {
         on(hb());
         byte[] img = Files.readAllBytes(s.system.toPath());
-        Lp.Placement at = p.lp.placed.get("system_b");
+        Sectors at = p.lp.placed.get("system_b");
         dry.viaDm(SYSTEM, at, p.sourcePath, img.length, sha(img, img.length), null);
         assertThat(s.d.events).isEmpty();
-        assertThat(lines).containsExactly("WOULD: dm-linear lumen_dsu_system = super sectors " + at.startSector + "+" + at.numSectors + ", write " + Bin.mib(img.length) + " MiB");
+        assertThat(lines).containsExactly("WOULD: dm-linear lumen_dsu_system = super sectors " + at.start() + "+" + at.count() + ", write " + Bin.mib(img.length) + " MiB");
         w.viaDm(SYSTEM, at, p.sourcePath, img.length, sha(img, img.length), null);
         assertThat(placed("system_b", img.length)).isEqualTo(img);
         assertThat(s.d.events).containsExactly("dmCreate lumen_dsu_system rw", "write-open dm lumen_dsu_system", "dmDelete lumen_dsu_system").inOrder();
-        assertThat(lines.get(1)).isEqualTo("written: lumen_dsu_system (" + Bin.mib(img.length) + " MiB at sector " + at.startSector + ")");
+        assertThat(lines.get(1)).isEqualTo("written: lumen_dsu_system (" + Bin.mib(img.length) + " MiB at sector " + at.start() + ")");
         assertThat(progress.size()).isGreaterThan(1);
         assertThat(progress).isInStrictOrder();
         assertThat(progress.get(progress.size() - 1)).isEqualTo(1000);
@@ -104,7 +104,7 @@ final class WriterTest {
     void theCopyOfTheSystemIsChecked() throws Exception {
         on(hb());
         byte[] img = Files.readAllBytes(s.system.toPath());
-        Lp.Placement at = p.lp.placed.get("system_b");
+        Sectors at = p.lp.placed.get("system_b");
         fails("plan", "lumen_dsu_system: " + (at.bytes() + 1) + " bytes do not fit the planned " + at.bytes(), () -> w.viaDm(SYSTEM, at, p.sourcePath, at.bytes() + 1, "", null));
         fails("system", "the running image changed while copying", () -> w.viaDm(SYSTEM, at, p.sourcePath, img.length, sha(img, img.length - 1), null));
         assertThat(s.d.events).contains("dmDelete lumen_dsu_system");
@@ -125,17 +125,17 @@ final class WriterTest {
         Scenario z = z9x();
         GoogleKit.yes(z);
         on(z);
-        Lp.Placement at = p.lp.placed.get(Google.PART + "_b");
+        Sectors at = p.lp.placed.get(Google.PART + "_b");
         byte[] x = s.random((int) Math.min(at.bytes(), 3 << 19));
         File f = new File(s.root, "file");
         Files.write(f.toPath(), x);
         dry.viaDmFile(GAPPS, at, f, x.length, sha(x, x.length));
         assertThat(s.d.events).isEmpty();
-        assertThat(lines).containsExactly("WOULD: dm-linear lumen_dsu_gapps = super sectors " + at.startSector + "+" + at.numSectors + ", write " + Bin.mib(x.length) + " MiB");
+        assertThat(lines).containsExactly("WOULD: dm-linear lumen_dsu_gapps = super sectors " + at.start() + "+" + at.count() + ", write " + Bin.mib(x.length) + " MiB");
         w.viaDmFile(GAPPS, at, f, x.length, sha(x, x.length));
         assertThat(placed(Google.PART + "_b", x.length)).isEqualTo(x);
         assertThat(s.d.events).containsExactly("dmCreate lumen_dsu_gapps rw", "write-open dm lumen_dsu_gapps", "dmDelete lumen_dsu_gapps").inOrder();
-        assertThat(lines.get(1)).isEqualTo("written: lumen_dsu_gapps (" + Bin.mib(x.length) + " MiB at sector " + at.startSector + ")");
+        assertThat(lines.get(1)).isEqualTo("written: lumen_dsu_gapps (" + Bin.mib(x.length) + " MiB at sector " + at.start() + ")");
         assertThat(progress.get(progress.size() - 1)).isEqualTo(1000);
         fails("plan", "lumen_dsu_gapps: no planned extent", () -> w.viaDmFile(GAPPS, null, f, x.length, ""));
         fails("plan", "lumen_dsu_gapps: " + (at.bytes() + 1) + " bytes do not fit the planned " + at.bytes(), () -> w.viaDmFile(GAPPS, at, f, at.bytes() + 1, ""));

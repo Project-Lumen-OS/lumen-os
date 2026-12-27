@@ -10,7 +10,6 @@ import org.lumen.home.Prefs;
 import org.lumen.home.model.HomeLayout;
 import org.lumen.home.model.Looks;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -29,6 +28,10 @@ public final class LayoutStore {
     private final java.util.function.Supplier<Prefs> mPrefs;
     private HomeLayout mCached;
     private String mCachedRaw;
+    /** The stored layout could not be read yet: it may be the user's, so nothing is written over it. */
+    private boolean mUnread;
+    /** This process has seen a stored layout, and has stored one itself. */
+    private boolean mSeen, mPut;
     private List<Looks.Look> mLooks;
 
     /** {@code p} gives the old settings, null before the user is unlocked (they are credential protected). */
@@ -47,13 +50,26 @@ public final class LayoutStore {
      * settings backup, another user); before the unlock without a stored value it is the default, not kept.
      */
     public synchronized HomeLayout current() {
-        String raw = read();
+        String raw;
+        try {
+            raw = Settings.Secure.getString(mApp.getContentResolver(), HomeLayout.KEY);
+        } catch (RuntimeException e) {
+            // not "no layout": the user's own stands there, and a change made on the default would be written over it
+            Log.w(App.TAG, "layout: not readable now: " + e);
+            mUnread = mCached == null;
+            return mCached != null ? mCached : new HomeLayout();
+        }
+        mUnread = false;
         if (mCached != null && same(raw, mCachedRaw)) return mCached;
         HomeLayout l = HomeLayout.parse(raw);
-        if (l == null) {
+        if (l != null) {
+            mSeen = true;
+            if (!mPut) moved(mPrefs.get());                   // it has outlived the process that stored it
+        } else {
             if (raw != null && !raw.isEmpty()) Log.w(App.TAG, "layout: stored value not readable, the old settings are shown");
             Prefs p = mPrefs.get();
             if (p == null) return new HomeLayout();
+            if (mSeen) moved(p);                              // it was there and somebody has taken it away: a reset
             l = p.bool(K_MOVED, false) ? new HomeLayout() : HomeLayout.fromOld(p.list(Prefs.K_FAVORITES), p.bool(Prefs.K_FAVORITES_SET, false),
                     p.set(Prefs.K_HIDDEN_APPS), p.set(HomeLoader.K_UNHIDDEN_APPS), p.bool(Prefs.K_CONTINUE_HOME, true),
                     p.bool(Prefs.K_WEATHER_ON, true));
@@ -63,8 +79,9 @@ public final class LayoutStore {
         return l;
     }
 
-    /** Stores {@code l}; false when Android refused (the screen keeps the old layout then). */
+    /** Stores {@code l}; false when Android refused, or what is stored is not known (the screen keeps the old layout then). */
     public synchronized boolean put(HomeLayout l) {
+        if (mUnread) return false;
         String v = l.write();
         try {
             if (!Settings.Secure.putString(mApp.getContentResolver(), HomeLayout.KEY, v)) return false;
@@ -74,17 +91,16 @@ public final class LayoutStore {
         }
         mCached = HomeLayout.parse(v);
         mCachedRaw = v;
-        Prefs p = mPrefs.get();
-        if (p != null && !p.bool(K_MOVED, false)) p.putBool(K_MOVED, true);   // a reset now gives the default layout
+        mSeen = mPut = true;
         return true;
     }
 
-    private String read() {
-        try {
-            return Settings.Secure.getString(mApp.getContentResolver(), HomeLayout.KEY);
-        } catch (Throwable t) {
-            return null;
-        }
+    /**
+     * The old settings are not read any more. Not in the moment in which a layout is stored: Android brings it to its disk up to two seconds later,
+     * and a power cut in between would leave the user neither the new layout nor the old one.
+     */
+    private static void moved(Prefs p) {
+        if (p != null && !p.bool(K_MOVED, false)) p.putBool(K_MOVED, true);
     }
 
     private static boolean same(String a, String b) {
@@ -99,11 +115,7 @@ public final class LayoutStore {
 
     static String asset(Context c, String name) {
         try (InputStream in = c.getAssets().open(name)) {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            int n;
-            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
-            return new String(b.toByteArray(), StandardCharsets.UTF_8);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (Exception e) {
             Log.w(App.TAG, "looks: " + e);
             return null;

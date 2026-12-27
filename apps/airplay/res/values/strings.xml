@@ -29,6 +29,7 @@
     <string name="set_forget">Forget trusted devices</string>
     <string name="trusted_count">Trusted devices: %1$d</string>
     <string name="forget_done">Trusted devices forgotten</string>
+    <string name="forget_failed">@string/lumen_could_not_do_that</string>
     <string name="set_quality">@string/lumen_mirroring_quality</string>
     <string name="quality_1080">1080p H.264 (lowest delay)</string>
     <string name="quality_4k">4K</string>

@@ -43,25 +43,11 @@ class EdgeTest {
 
     @Test
     void budgetWindowFreesExactlyAfterOneSecond() {
-        SignalBudget b = new SignalBudget();
+        SignalBudget<SignalItem> b = new SignalBudget<>(SignalItem.HAL);
         java.util.Set<SignalItem> all = EnumSet.allOf(SignalItem.class);
         assertThat(SignalTest.due(b, all, 0, PanelMode.DETAIL, true)).hasSize(SignalBudget.MAX_PER_SECOND);
         assertThat(SignalTest.due(b, all, SignalBudget.WINDOW_MS - 1, PanelMode.DETAIL, true)).isEmpty();
         assertThat(SignalTest.due(b, all, SignalBudget.WINDOW_MS, PanelMode.DETAIL, true)).isNotEmpty();
-    }
-
-    @Test
-    void placeEdges() {
-        int right = SignalPlace.SCREEN_W - SignalPlace.SAFE_X;
-        assertThat(SignalPlace.card(200)[0]).isEqualTo(right - SignalPlace.CARD_W);
-        assertThat(SignalPlace.sheet()[0]).isEqualTo(right - SignalPlace.SHEET_W);
-        int bottom = SignalPlace.SCREEN_H - SignalPlace.SAFE_Y;
-        assertWithMessage("on the safe lines").that(SignalPlace.safe(new int[] {SignalPlace.SAFE_X, SignalPlace.SAFE_Y,
-                right, bottom})).isTrue();
-        assertThat(SignalPlace.safe(new int[] {SignalPlace.SAFE_X - 1, SignalPlace.SAFE_Y, right, bottom})).isFalse();
-        assertThat(SignalPlace.safe(new int[] {SignalPlace.SAFE_X, SignalPlace.SAFE_Y - 1, right, bottom})).isFalse();
-        assertThat(SignalPlace.safe(new int[] {SignalPlace.SAFE_X, SignalPlace.SAFE_Y, right + 1, bottom})).isFalse();
-        assertThat(SignalPlace.safe(new int[] {SignalPlace.SAFE_X, SignalPlace.SAFE_Y, right, bottom + 1})).isFalse();
     }
 
     @Test
@@ -80,6 +66,7 @@ class EdgeTest {
         assertWithMessage("the lowest and highest input and chip port").that(p).isEqualTo(new int[] {-1, 0, -1, -1, 3});
         assertThat(SignalItems.port(p, 4)).isEqualTo(3);
         assertWithMessage("an input past the table").that(SignalItems.port(p, p.length)).isEqualTo(-1);
+        assertWithMessage("a row without a call").that(SignalItems.ports("hdmi_format")).isEqualTo(none);
         assertWithMessage("a row without a note").that(SignalItems.costly("hdmi_format\tbridge costly")).isTrue();
     }
 
@@ -193,7 +180,7 @@ class EdgeTest {
     void okHoldBusyWhileAPressIsFollowed() {
         OkHold h = new OkHold();
         assertThat(h.busy()).isFalse();
-        h.key(true, true, 0, OkHold.Shown.CARD, 0);
+        h.key(OkHold.Key.OK, true, 0, OkHold.Shown.CARD, 0);
         assertThat(h.busy()).isTrue();
     }
 
@@ -232,10 +219,10 @@ class EdgeTest {
         assertThat(SignalFormat.dvKey(SignalFormat.DV_DARK)).isEqualTo(SignalText.DV_DARK);
         assertThat(SignalFormat.dvKey(7)).isNull();
         String[] range = {SignalText.RANGE_AUTO, SignalText.RANGE_FULL, SignalText.RANGE_LIMITED};
-        for (int v = 0; v < range.length; v++) assertThat(SignalFormat.rangeKey(SignalFormat.rangeToken(v)))
+        for (int v = 0; v < range.length; v++) assertThat(SignalFormat.rangeKey(SignalFormat.rangeToken(v), null))
                 .isEqualTo(range[v]);
         assertThat(SignalFormat.rangeToken(3)).isNull();
-        assertThat(SignalFormat.rangeKey("x")).isNull();
+        assertThat(SignalFormat.rangeKey("x", null)).isNull();
         String[] sound = {SignalText.FMT_AUTO, SignalText.FMT_PCM, SignalText.FMT_PASS, SignalText.FMT_MANUAL};
         for (int v = 0; v < sound.length; v++) assertThat(SignalFormat.soundFormatKey(SignalFormat.soundFormatToken(v)))
                 .isEqualTo(sound[v]);
@@ -295,6 +282,11 @@ class EdgeTest {
         i.quant = HdmiRxInfo.FULL;
         assertThat(i.usable()).isTrue();
         assertWithMessage("no size").that(i.sameSize(0, 0)).isFalse();
+        i.height = 1080;
+        assertWithMessage("no width").that(i.sameSize(0, 1080)).isFalse();
+        i.width = 1920;
+        i.height = 0;
+        assertWithMessage("no height").that(i.sameSize(1920, 0)).isFalse();
         i.width = 1920;
         i.height = 1080;
         assertThat(i.sameSize(1920, 1080)).isTrue();
@@ -383,7 +375,7 @@ class EdgeTest {
     }
     private static SignalSheet.Row row(Shown v, String key) {
         for (SignalSheet.Row r : v.sheet(SignalTest.allItems(), SignalTest.WORDS).rows) {
-            if (key.equals(r.key)) return r;
+            if (key.equals(r.key())) return r;
         }
         return null;
     }
@@ -407,7 +399,7 @@ class EdgeTest {
             HdmiRxInfo rx = new HdmiRxInfo();
             rx.sourceVendor = "Sony";
             rx.sourceKind = kind[k];
-            assertWithMessage("kind %s", kind[k]).that(row(withRx(rx), SignalText.R_DEVICE).small).isEqualTo(key[k]);
+            assertWithMessage("kind %s", kind[k]).that(row(withRx(rx), SignalText.R_DEVICE).small()).isEqualTo(key[k]);
         }
     }
 
@@ -420,8 +412,11 @@ class EdgeTest {
             rx.link = l[0];
             rx.frlGbps = 40;
             rx.frlLanes = 4;
-            assertWithMessage("link %s", l[0]).that(row(withRx(rx), SignalText.R_LINK).small).isEqualTo(l[1]);
+            assertWithMessage("link %s", l[0]).that(row(withRx(rx), SignalText.R_LINK).small()).isEqualTo(l[1]);
         }
+        Shown dvi = withRx(new HdmiRxInfo());
+        dvi.dvi = true;
+        assertThat(row(dvi, SignalText.R_LINK).value()).isEqualTo(SignalText.LINK_DVI);
         int[][] light = {{1000, 400}, {1000, 0}, {0, 400}, {0, 0}};
         String[] text = {SignalText.LIGHT_BOTH + "|1000|400", SignalText.LIGHT_CLL + "|1000",
                 SignalText.LIGHT_FALL + "|400", null};
@@ -431,7 +426,7 @@ class EdgeTest {
             rx.maxCll = light[k][0];
             rx.maxFall = light[k][1];
             SignalSheet.Row r = row(withRx(rx), SignalText.R_LIGHT);
-            assertWithMessage("light %s", k).that(r == null ? null : r.value).isEqualTo(text[k]);
+            assertWithMessage("light %s", k).that(r == null ? null : r.value()).isEqualTo(text[k]);
         }
         HdmiRxInfo rx = new HdmiRxInfo();
         rx.eotf = InfoFrames.EOTF_PQ;
@@ -439,9 +434,12 @@ class EdgeTest {
         rx.masterMin = 1;
         SignalSheet.Row m = row(withRx(rx), SignalText.R_MASTERING);
         assertWithMessage("the smallest mastering light").that(m).isNotNull();
-        assertThat(m.small).isNotNull();
+        assertThat(m.small()).isNotNull();
+        rx.eotf = InfoFrames.EOTF_HLG;
+        assertWithMessage("a packet of another curve").that(row(withRx(rx), SignalText.R_MASTERING)).isNull();
+        rx.eotf = InfoFrames.EOTF_PQ;
         rx.masterMin = 0;
-        assertWithMessage("no minimum").that(row(withRx(rx), SignalText.R_MASTERING).small).isNull();
+        assertWithMessage("no minimum").that(row(withRx(rx), SignalText.R_MASTERING).small()).isNull();
         rx.masterMax = 0;
         assertWithMessage("no maximum").that(row(withRx(rx), SignalText.R_MASTERING)).isNull();
         rx.depth = 0;
@@ -457,7 +455,7 @@ class EdgeTest {
             Shown v = SignalTest.full();
             v.cec = port[k][0];
             v.arc = port[k][1];
-            assertWithMessage("cec %s arc %s", port[k][0], port[k][1]).that(row(v, SignalText.R_PORT).value)
+            assertWithMessage("cec %s arc %s", port[k][0], port[k][1]).that(row(v, SignalText.R_PORT).value())
                     .isEqualTo(text[k]);
         }
         Shown v = SignalTest.full();
@@ -470,22 +468,22 @@ class EdgeTest {
             v.width = 720;
             v.height = 576;
             v.aspectSetting = a[0];
-            assertWithMessage("setting %s", a[0]).that(row(v, SignalText.R_ASPECT).value).isEqualTo(a[1]);
+            assertWithMessage("setting %s", a[0]).that(row(v, SignalText.R_ASPECT).value()).isEqualTo(a[1]);
         }
         v = SignalTest.full();
         v.imax = true;
         v.vrr = true;
         v.game = true;
-        assertThat(row(v, SignalText.R_IMAX).value).isEqualTo(SignalText.YES);
-        assertThat(row(v, SignalText.R_IMAX).tone).isEqualTo(RowTone.OK);
-        assertThat(row(v, SignalText.R_FILMMAKER).value).isEqualTo(SignalText.NO);
-        assertThat(row(v, SignalText.R_FILMMAKER).tone).isEqualTo(RowTone.PLAIN);
-        assertThat(row(v, SignalText.R_VRR).value).isEqualTo(SignalText.ON);
-        assertThat(row(v, SignalText.R_VRR).tone).isEqualTo(RowTone.OK);
-        assertThat(row(v, SignalText.R_FREESYNC).value).isEqualTo(SignalText.OFF);
-        assertThat(row(v, SignalText.R_FREESYNC).tone).isEqualTo(RowTone.PLAIN);
-        assertThat(row(v, SignalText.R_GAME_MODE).value).isEqualTo(SignalText.ON);
-        assertThat(row(v, SignalText.R_GAME_MODE).tone).isEqualTo(RowTone.OK);
+        assertThat(row(v, SignalText.R_IMAX).value()).isEqualTo(SignalText.YES);
+        assertThat(row(v, SignalText.R_IMAX).tone()).isEqualTo(RowTone.OK);
+        assertThat(row(v, SignalText.R_FILMMAKER).value()).isEqualTo(SignalText.NO);
+        assertThat(row(v, SignalText.R_FILMMAKER).tone()).isEqualTo(RowTone.PLAIN);
+        assertThat(row(v, SignalText.R_VRR).value()).isEqualTo(SignalText.ON);
+        assertThat(row(v, SignalText.R_VRR).tone()).isEqualTo(RowTone.OK);
+        assertThat(row(v, SignalText.R_FREESYNC).value()).isEqualTo(SignalText.OFF);
+        assertThat(row(v, SignalText.R_FREESYNC).tone()).isEqualTo(RowTone.PLAIN);
+        assertThat(row(v, SignalText.R_GAME_MODE).value()).isEqualTo(SignalText.ON);
+        assertThat(row(v, SignalText.R_GAME_MODE).tone()).isEqualTo(RowTone.OK);
     }
 
     @Test
@@ -501,11 +499,11 @@ class EdgeTest {
                 SignalTest.WORDS).cardRows.toString()).doesNotContain("r_screen");
         v = SignalTest.full();
         v.chipHeight = 0;
-        assertWithMessage("a chip rate without its size").that(row(v, SignalText.R_CHIP).value)
+        assertWithMessage("a chip rate without its size").that(row(v, SignalText.R_CHIP).value())
                 .isEqualTo(SignalText.HZ + "|24");
         v.chipHeight = 2160;
         v.chipWidth = 0;
-        assertThat(row(v, SignalText.R_CHIP).value).isEqualTo(SignalText.HZ + "|24");
+        assertThat(row(v, SignalText.R_CHIP).value()).isEqualTo(SignalText.HZ + "|24");
     }
     /** A printed packet in the HEADER_PAD layout (type, version, length, pad, PB0 = checksum, PB1..). */
     private static int[] packet(int type, int length, int[] pb) {

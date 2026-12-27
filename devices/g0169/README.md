@@ -19,13 +19,13 @@ one object per version (the model chosen at boot):
   (one ETag 8b2f54859b897c283aaf8ddb7f50931a, md5 checked after download);
 - v1.1.78, folder `MTK9681_DOHKO_1.1.78_20261104-153435`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2360873728 B (ETag
   9c641376ef8aea51c918299ed90d77b2, the XR05C and XR08C object), the next build of the v1.1.66 branch (the G0171's
-  `research/stock_v1178.tsv`, unpacked): the files of the G0169 folder,
+  `stock/v1.1.78.tsv`, unpacked): the files of the G0169 folder,
   its model props, the settings app, the gmpf table and the blobs set are the v1.1.66 ones;
 - v1.2.11, folder `MTK9681_DOHKO_1.2.11_20261116-155115`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2441351936 B (ETag
   63b9ece7e05776f63d1f5e813581780e, the XR05C object of the G0171 entry);
 - v1.2.28, folder `MTK9681_DOHKO_1.2.28_20261217-140855`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2442924800 B (ETag
   0285b02ac05255b83efb135f122bdd54, the XR05C and XR08C object), the next build of the v1.2.11 branch (the G0171's
-  `research/stock_v1228.tsv`, unpacked, and a G0171 unit on it). Of the G0169 folder only the colour tables of
+  `stock/v1.2.28.tsv`, unpacked, and a G0171 unit on it). Of the G0169 folder only the colour tables of
   `dlp/cali/lut1d` and the version of the DLP controller image (11.5.20) differ from v1.2.11; its model props, the
   settings tree, the gmpf table and the blobs set are the same. No G0169 unit was read on it. It
   is supported on every model that it was made for, and is the recommended one here.
@@ -35,7 +35,7 @@ The G0155's data with its own identity, through the Flagship line file `vendors/
 family): the same base `arm32` (`docs/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
 this model's files and identity as words of `[image]`), the same MT9681 apps. Read from v1.1.66:
 - settings tree `settings_tree_product_athena35ultrafs` = the `athena35ultramax` file (the line README);
-- gmpf code table = `devices/g0155/research/aidl_codes.tsv` (0 rows differ), interface hash of the build GmpfHash.RS30;
+- the gmpf interface of the line (`vendors/xgimi/hal-tables/gmpf-aidl`, column rs30-flagship-v1.1.42);
 - feature.xml = a link to the G0155 file of the same build (xgimiconfig G0169/feature/feature.xml): wall colour type 5
   with the ambient light card, rainbow reduction, the original frame (real_cinema_mode 1); its VRR at any game speed
   (support_vrr_only_at_top_speed false on v1.1.66, v1.1.78 and v1.2.11) comes from the unit's own file at start

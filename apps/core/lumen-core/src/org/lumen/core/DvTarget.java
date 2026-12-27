@@ -126,12 +126,6 @@ public final class DvTarget {
         return Math.pow((C1 + C2 * y) / (1 + C3 * y), M2);
     }
 
-    /** The luminance in nit of a PQ signal (0..1). */
-    public static double nit(double pq) {
-        double e = Math.pow(Math.max(pq, 0), 1 / M2);
-        return 10000.0 * Math.pow(Math.max(e - C1, 0) / (C2 - C3 * e), 1 / M1);
-    }
-
     /** The 12-bit PQ code of a luminance (Dolby's tMinPq / tMaxPq). */
     public static int pq12(double nit) {
         return (int) Math.round(pq(nit) * 4095);

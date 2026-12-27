@@ -3,6 +3,8 @@ package org.lumen.projector.game;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 /**
@@ -93,8 +95,8 @@ public final class GameHold {
 
         /** Ultra 120 Hz was on before the game mode turned it off. */
         boolean owesUltra();
-
-        void oweUltra(boolean owed);
+        /** As {@link #save}. */
+        boolean oweUltra(boolean owed);
     }
 
     /** What the user is told of a start. */
@@ -510,10 +512,17 @@ public final class GameHold {
             refuse("disk", "what the user had is not on the disk");
             return;
         }
+        final boolean owes = f.ultra && !store.owesUltra();
+        if (owes && !store.oweUltra(true)) {                              // like the rest before the start: after a power cut nobody knows it any more
+            store.save(p, old);
+            refuse("disk", "Ultra 120 Hz, which the user had, is not on the disk");
+            return;
+        }
         lane.log("HDMI " + p + " gets the settings for a console (" + r + ", " + peer + "): " + f.now + " -> speed " + k.set);
         starting = true;
         job("console start", h -> sent(h, p, t, k, f.now.option), s -> {
             starting = false;
+            if (owes && s != null && !s.on) store.oweUltra(false);
             if (s != null && s.no != null) {                              // nothing went out
                 store.save(p, old);
                 if (t == turn) refuse(null, s.no);
@@ -522,7 +531,6 @@ public final class GameHold {
             if (s != null) {
                 k.set = s.set;
                 store.save(p, k);
-                if (s.on && f.ultra) store.oweUltra(true);
             }
             if (t != turn) return;
             kept = k;
@@ -601,9 +609,14 @@ public final class GameHold {
                 raiseAt = wait == NEVER ? NEVER : lane.now() + wait;
                 return;
             }
-            lane.log("HDMI " + p + " sends 100 Hz or more: top speed");
             k.set = GameState.TOP_HFR;
-            store.save(p, k);
+            if (!store.save(p, k)) {                                      // a later start would take it for the user's, and never give back what he had
+                lane.log("HDMI " + p + " gets no top speed: it is not on the disk");
+                k.set = GameState.BASIC_HFR;
+                raiseAt = lane.now() + RAISE_AGAIN_MS;
+                return;
+            }
+            lane.log("HDMI " + p + " sends 100 Hz or more: top speed");
             busy = true;
             host.topSpeed(p, back -> timer.later(() -> {
                 busy = false;
@@ -667,7 +680,11 @@ public final class GameHold {
             if (t != turn || h.currentInputSource() != 0) return;             // after the next input
             Boolean on = quiet(h::ultra120);
             if (on == null) return;
-            if (!on && !h.stereo()) lane.log("Ultra 120 Hz back after the game mode -> " + h.ultra120On());
+            if (!on && !h.stereo()) {
+                boolean back = h.ultra120On();
+                lane.log("Ultra 120 Hz back after the game mode -> " + back);
+                if (!back) return;                                        // still owed: the next time that no input is on the window
+            }
             store.oweUltra(false);
         }, () -> { });
     }
@@ -693,18 +710,10 @@ public final class GameHold {
         T run(GameHal h) throws Exception;
     }
 
-    private interface Then<T> {
-        void run(T v);
-    }
-
-    private interface Get<T> {
-        T get() throws Exception;
-    }
-
     /** Null without an answer. */
-    private <T> T quiet(Get<T> g) {
+    private <T> T quiet(Callable<T> g) {
         try {
-            return g.get();
+            return g.call();
         } catch (Exception e) {
             lane.log("not answered: " + e);
             return null;
@@ -712,7 +721,7 @@ public final class GameHold {
     }
 
     /** One job on the HAL thread; {@code then} runs here again, with null when it failed or the HAL is away. */
-    private <T> void job(String what, Ask<T> ask, Then<T> then) {
+    private <T> void job(String what, Ask<T> ask, Consumer<T> then) {
         busy = true;
         lane.post(what, 0, h -> {
             T v = null;
@@ -725,10 +734,10 @@ public final class GameHold {
         }, () -> end(then, null));
     }
 
-    private <T> void end(Then<T> then, T v) {
+    private <T> void end(Consumer<T> then, T v) {
         timer.later(() -> {
             busy = false;
-            then.run(v);
+            then.accept(v);
         }, 0);
     }
 }

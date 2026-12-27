@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.power;
 
-import android.content.ContentProvider;
-import android.content.ContentValues;
+import android.content.Context;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Bundle;
+import android.os.UserManager;
 
+import org.lumen.projector.CallProvider;
 import org.lumen.projector.Family;
+
+import java.util.List;
 
 /**
  * The current lamp-only standby state for the other apps of the image.
@@ -29,7 +30,7 @@ import org.lumen.projector.Family;
  * viewer and its TIF hardware audio patch never start behind the black standby screen. A query
  * instead of only the broadcast: it is right after a restart of either process.
  */
-public final class StandbyStateProvider extends ContentProvider {
+public final class StandbyStateProvider extends CallProvider {
     public static final String AUTHORITY = "org.lumen.projector.standbystate";
     public static final String METHOD = "standby_state";
     public static final String KEY_STANDBY = "standby";
@@ -42,58 +43,34 @@ public final class StandbyStateProvider extends ContentProvider {
     private static final String METHOD_LEGACY_BOOT_SOURCE = "legacy_boot_source";
 
     @Override
-    public boolean onCreate() {
-        return true;
-    }
-
-    @Override
     public Bundle call(String method, String arg, Bundle extras) {
-        if (!METHOD.equals(method) && !METHOD_CEC_WAKE.equals(method)
-                && !METHOD_LEGACY_BOOT_SOURCE.equals(method)) return null;
-        if (getContext() == null || getContext().checkCallingPermission(StandbyState.PERMISSION_STANDBY_STATE) != PackageManager.PERMISSION_GRANTED) {
+        Context c = getContext();
+        if (method == null || !List.of(METHOD, METHOD_CEC_WAKE, METHOD_LEGACY_BOOT_SOURCE).contains(method)) return null;
+        if (c == null || c.checkCallingPermission(StandbyState.PERMISSION_STANDBY_STATE) != PackageManager.PERMISSION_GRANTED) {
             throw new SecurityException("needs " + StandbyState.PERMISSION_STANDBY_STATE);
         }
-        if (METHOD_CEC_WAKE.equals(method)) return Family.cecWake(getContext(), extras);
-        Bundle b = new Bundle();
-        if (METHOD_LEGACY_BOOT_SOURCE.equals(method)) {
-            // No writes here. A missing value is Home; locked credential storage is retried by the reader.
-            if (!getContext().getSystemService(android.os.UserManager.class).isUserUnlocked()) return null;
-            int port;
-            try {
-                port = getContext().getSharedPreferences("boot_source", android.content.Context.MODE_PRIVATE)
-                        .getInt("source", 0);
-            } catch (ClassCastException e) {
-                port = 0;
+        return switch (method) {
+            case METHOD_CEC_WAKE -> Family.cecWake(c, extras);
+            case METHOD_LEGACY_BOOT_SOURCE -> legacyBootSource(c);
+            default -> {
+                Bundle b = new Bundle();
+                b.putBoolean(KEY_STANDBY, StandbyState.isActive());
+                yield b;
             }
-            b.putInt("port", port);
-            return b;
+        };
+    }
+
+    /** No writes here. A missing value is Home; locked credential storage is retried by the reader. */
+    private static Bundle legacyBootSource(Context c) {
+        if (!c.getSystemService(UserManager.class).isUserUnlocked()) return null;
+        int port;
+        try {
+            port = c.getSharedPreferences("boot_source", Context.MODE_PRIVATE).getInt("source", 0);
+        } catch (ClassCastException e) {
+            port = 0;
         }
-        b.putBoolean(KEY_STANDBY, StandbyState.isActive());
+        Bundle b = new Bundle();
+        b.putInt("port", port);
         return b;
-    }
-
-    @Override
-    public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        return null;
-    }
-
-    @Override
-    public String getType(Uri uri) {
-        return null;
-    }
-
-    @Override
-    public Uri insert(Uri uri, ContentValues values) {
-        return null;
-    }
-
-    @Override
-    public int delete(Uri uri, String selection, String[] selectionArgs) {
-        return 0;
-    }
-
-    @Override
-    public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
-        return 0;
     }
 }

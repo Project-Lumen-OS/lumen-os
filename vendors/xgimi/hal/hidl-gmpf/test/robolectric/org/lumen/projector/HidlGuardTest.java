@@ -38,7 +38,7 @@ public final class HidlGuardTest {
         g = new GmpfClient((type, value) -> { });
         assertThat(g.connect(() -> { })).isTrue();
         g2 = new Gmpf2Client();
-        guard = SetterGuard.hidl("vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv");
+        guard = SetterGuard.hidl("z9x-v6.15.62");
     }
 
     @After public void over() { guard.close(); }

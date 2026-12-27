@@ -23,20 +23,23 @@ public final class BootReceiver extends BroadcastReceiver {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(a) && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) return;
         PendingResult pr = goAsync();
         new Thread(() -> {
-            try {
-                // import this app's old statistics opt-out at every boot (the shared switch stays off until every
-                // installed app has done it; lumen-privacy StatisticsConsent)
-                org.lumen.privacy.StatisticsConsent.on(c);
-                evaluate(c);
-                CheckJob.schedule(c);
-                Notice.onBoot(c);
-                CheckJob.scheduleStats(c);
-            } catch (Throwable t) {
-                Log.w(Ota.TAG, "boot", t);
-            } finally {
-                pr.finish();
-            }
+            // import this app's old statistics opt-out at every boot (the shared switch stays off until every
+            // installed app has done it; lumen-privacy StatisticsConsent)
+            step("consent", () -> org.lumen.privacy.StatisticsConsent.on(c));
+            step("result", () -> evaluate(c));
+            step("checks", () -> CheckJob.schedule(c));
+            step("statistics", () -> CheckJob.scheduleStats(c));
+            pr.finish();
         }, "updater-boot").start();
+    }
+
+    /** Each by itself: without the one the projector still looks for updates. */
+    private static void step(String what, Runnable r) {
+        try {
+            r.run();
+        } catch (Throwable t) {
+            Log.w(Ota.TAG, "boot: " + what, t);
+        }
     }
 
     /**
@@ -79,10 +82,7 @@ public final class BootReceiver extends BroadcastReceiver {
                 String v = st.pendingFromVersion();
                 Log.w(Ota.TAG, "update to " + target + " did not start; running " + now + " (gate " + ota + ")");
                 finish(c, st);
-                st.setGateWatch("");
-                st.setLastResult("rollback:" + v);
-                UpdateNotices.result(c, c.getString(R.string.done_rollback_title),
-                        c.getString(R.string.done_rollback_body, v));
+                rolledBack(c, st, v);
                 break;
             }
             case OTHER:
@@ -106,14 +106,18 @@ public final class BootReceiver extends BroadcastReceiver {
             // dropped above (recorded on the other build), the restored version is said instead
             String v = Ota.currentVersion();
             Log.w(Ota.TAG, "update to " + st.gateWatch() + " was rolled back after it started; running " + now);
-            st.setGateWatch("");
-            st.setLastResult("rollback:" + v);
-            UpdateNotices.result(c, c.getString(R.string.done_rollback_title),
-                    c.getString(R.string.done_rollback_body, v));
+            rolledBack(c, st, v);
         }
         // the update's first boot (or a restart before the verdict): ask the gate again in a few minutes
         if (!st.gateWatch().isEmpty()) CheckJob.scheduleGate(c, 1);
         Ota.setBusy(c, false, st.state().word());
+    }
+
+    /** The update is gone and {@code version} runs again. */
+    private static void rolledBack(Context c, Store st, String version) {
+        st.setGateWatch("");
+        st.setLastResult("rollback:" + version);
+        UpdateNotices.result(c, c.getString(R.string.done_rollback_title), c.getString(R.string.done_rollback_body, version));
     }
 
     /** Runs {@link #evaluate} first when the saved READY / INSTALLING is of another boot. Any worker thread. */

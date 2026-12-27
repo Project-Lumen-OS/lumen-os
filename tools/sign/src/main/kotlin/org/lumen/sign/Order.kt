@@ -9,13 +9,15 @@ import org.lumen.imageplan.packsign.SignOrder
 import org.lumen.imageplan.packsign.SignOrderRow
 import org.lumen.imageplan.packsign.SignSeen
 import org.lumen.imageplan.systemlayer.LayerSigner
+import org.lumen.models.Table
 
-/** The row of a model in keys.tsv: the [folder] of its keys, the [roles] that its packages may have, and what becomes of its [modules], in the words of [LayerSigner]. */
-internal class ModelKeys(val folder: String, val roles: Set<String>, val modules: String)
+/** The row of a model in keys.tsv: the [folder] of its keys, the [roles] that its packages may have, what becomes of its [modules], in the words of [LayerSigner], and its [brand] and [line], by which a run can name it. */
+internal class ModelKeys(val folder: String, val roles: Set<String>, val modules: String, val brand: String, val line: String?)
 
 /** What this computer knows about the models, because it has no checkout: keys.tsv, and which certificates of AOSP give way to which key, out of the recipes in signing.tsv. */
 internal class SigningRules(keys: String, signing: String) {
-    val models: Map<String, ModelKeys> = rows(keys).drop(1).associate { (model, folder, roles, modules) -> model to ModelKeys(folder, roles.split(',').toSet(), modules) }
+    val models: Map<String, ModelKeys> = Table.read("keys.tsv", keys, "model", "keys", "packages", "modules", "brand", "line").by("model")
+        .mapValues { (_, row) -> ModelKeys(row["keys"], row["packages"].split(',').toSet(), row["modules"], row["brand"], row.said("line")) }
     private val recipes = rows(signing).drop(2).filter { sha.matches(it[1]) }
     /** Every certificate that a base has. */
     private val known = recipes.map { it[1] }.toSet()

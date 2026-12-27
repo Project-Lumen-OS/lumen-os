@@ -100,10 +100,4 @@ public final class LayoutPlan {
     private static int top(int rows) {
         return rows <= 0 ? Grid.CHIPS_Y : Grid.DOCK_Y - (rows - 1) * Grid.APPS_PITCH;
     }
-
-    /** The row of the dock that holds item {@code i}. */
-    public int rowOf(int i) {
-        for (int r = rowStart.length - 1; r >= 0; r--) if (i >= rowStart[r]) return r;
-        return 0;
-    }
 }

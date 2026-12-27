@@ -212,6 +212,39 @@ class FeatureStoreTest {
         assertThat(read).containsExactly(false, false);
     }
 
+    /** Not read yet, read, not said by the projector, not there: nobody may take one for another. */
+    @Test void fourThingsCanBeKnownOfAValue() {
+        assertThat(store.known(FeatureId.PICTURE_MODE, Origin.API)).isEqualTo(Known.UNKNOWN);
+        assertThat(store.known(FeatureId.EYE, Origin.API)).isEqualTo(Known.ABSENT);                    // the model does not have it
+        assertThat(store.known(FeatureId.DEV_NETWORK_ADB, Origin.API)).isEqualTo(Known.ABSENT);        // not for this caller
+        read("standard");
+        assertThat(store.known(FeatureId.PICTURE_MODE, Origin.API)).isEqualTo(Known.CONFIRMED);
+        assertThat(store.known(FeatureId.PQ_CONTRAST, Origin.API)).isEqualTo(Known.FAILED);
+        store.refresh();
+        device.answer(MenuState.builder().put(FeatureId.PICTURE_MODE, "movie").hide(FeatureId.PQ_CONTRAST).build());
+        assertThat(store.known(FeatureId.PQ_CONTRAST, Origin.API)).isEqualTo(Known.ABSENT);            // not with what is on screen
+        device.ready = false;
+        store.refresh();
+        assertThat(store.known(FeatureId.PICTURE_MODE, Origin.API)).isEqualTo(Known.UNKNOWN);
+    }
+
+    /** A menu that is there and closed is no reason to ask the projector for everything. */
+    @Test void onlyWhoIsSeenReadsWhatMovedByItself() {
+        boolean[] open = {false};
+        store.listen(new FeatureStore.Listener() {
+            @Override public void changed(MenuState now) { shown.add(now); }
+            @Override public boolean shows() { return open[0]; }
+        });
+        read("standard");
+        store.stale();
+        assertThat(device.reads).isEmpty();
+        assertThat(set(FeatureId.PICTURE_MODE, "standard", Origin.KEY)).isNull();                      // sent: it may be another one by now
+        device.took(mode("standard"));
+        open[0] = true;
+        store.stale();
+        assertThat(device.reads).hasSize(1);
+    }
+
     /** What is set already is known only from a read after the last change: here the user is on another input. */
     @Test void aValueOfBeforeIsSentAgain() {
         read("movie");
@@ -249,6 +282,27 @@ class FeatureStoreTest {
         assertThat(shown).hasSize(1);
         assertThat(events).containsExactly("picture.mode=movie");
         assertThat(voice.wrote).containsExactly("picture.mode=movie read movie");
+    }
+
+    /** The projector took the command and has another value: everybody hears of the one that it has. */
+    @Test void aCommandThatWasTakenConfirmsNothing() {
+        read("standard");
+        set(FeatureId.PICTURE_MODE, "movie", Origin.API);
+        device.took(mode("standard"));
+        Answer a = answers.remove(0);
+        assertThat(a.done()).isTrue();
+        assertThat(confirmed(a)).isFalse();
+        assertThat(a.now).isEqualTo("standard");
+        assertThat(events).containsExactly("picture.mode=standard");
+        set(FeatureId.PICTURE_MODE, "movie", Origin.API);
+        device.took(mode("movie"));
+        assertThat(confirmed(answers.remove(0))).isTrue();
+        assertThat(confirmed(set(FeatureId.PICTURE_MODE, "movie", Origin.API))).isTrue();             // it had it already
+        set(FeatureId.GAME_SPEED, "top", Origin.API);
+        device.took(mode("movie"));
+        a = answers.remove(0);
+        assertThat(a.now).isNull();
+        assertThat(confirmed(a)).isFalse();                                                           // the read did not say it
     }
 
     @Test void whoeverWritesIsAnEvent() {
@@ -341,4 +395,7 @@ class FeatureStoreTest {
         assertThat(device.sent).isEmpty();
         assertThat(events).containsExactly("voice.speak=on");
     }
+
+    /** The read after the write has the value that was asked for. */
+    private static boolean confirmed(Answer a) { return a.done() && a.value != null && a.value.equals(a.now); }
 }

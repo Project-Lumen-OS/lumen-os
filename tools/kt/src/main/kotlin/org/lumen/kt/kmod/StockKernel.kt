@@ -5,9 +5,8 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.security.MessageDigest
-import java.util.HexFormat
 import java.util.zip.GZIPInputStream
+import org.lumen.kt.Tree
 import org.lumen.kt.hdr.Kabi
 
 /**
@@ -24,7 +23,7 @@ class StockKernel private constructor(private val image: ByteArray, private val 
     }
     val release: String = banner.split(' ')[2]
     val is64: Boolean = image.size > 0x3c && String(image, 0x38, 4, Charsets.ISO_8859_1) == "ARM\u0064"
-    val sha256: String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(image))
+    val sha256: String = Tree.sha256(image)
 
     /** The configuration that the kernel was built with, null if it does not carry it (CONFIG_IKCONFIG). */
     val config: String? by lazy {
@@ -62,12 +61,7 @@ class StockKernel private constructor(private val image: ByteArray, private val 
         for (base in BASES) {
             fun name(address: Int): String? = Kabi.ident(image, address - base)
             fun isEntry(at: Int): Boolean = name(words[at + 1]) != null && (size == 2 || words[at + 2] == 0 || (words[at + 2] - base).let { it in image.indices && (image[it] == 0.toByte() || Kabi.ident(image, it) != null) })
-            val (start, count) = (0 until size).flatMap { phase ->
-                val runs = mutableListOf<Pair<Int, Int>>()
-                var from = phase
-                for (at in phase..words.limit() - size step size) if (!isEntry(at)) { runs += from to (at - from) / size; from = at + size }
-                runs
-            }.maxBy { it.second }
+            val (start, count) = Kabi.longestRun(words.limit() - size + 1, size, ::isEntry)
             if (count < ENOUGH) continue
             val names = List(count) { name(words[start + it * size + 1])!! }
             // One name can be there twice in a row, and that is no second list.

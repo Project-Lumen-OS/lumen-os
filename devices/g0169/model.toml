@@ -7,10 +7,10 @@
 # build line. The G0155's data with its own identity (the Flagship line file): its settings tree athena35ultrafs is the
 # athena35ultramax tree (the same file content), its feature.xml is the G0155's of the same build, its gmpf table is the
 # G0155's (v1.1.66: 0 rows differ) and its model prop file is the G0155's but its product name. Stock firmware: v1.2.28
-# (recommended, the same object as the G0171's v1.2.28, devices/g0171/research/stock_v1228.tsv: of its own xgimiconfig
+# (recommended, the same object as the G0171's v1.2.28, devices/g0171/stock/v1.2.28.tsv: of its own xgimiconfig
 # folder only the colour tables of dlp/cali/lut1d and the DLP image version differ from v1.2.11), v1.2.11 (the same
 # object as the G0171's v1.2.11, XR06C.bin of that folder), v1.1.78 (the same object as the G0171's v1.1.78: the next
-# build of the v1.1.66 branch, devices/g0171/research/stock_v1178.tsv; the files of its own xgimiconfig folder, its
+# build of the v1.1.66 branch, devices/g0171/stock/v1.1.78.tsv; the files of its own xgimiconfig folder, its
 # model props, the settings tree and the gmpf table are the v1.1.66 ones) and v1.1.66 (the build of the reporting unit).
 extends = 'vendors/xgimi/lines/rs30-flagship'
 

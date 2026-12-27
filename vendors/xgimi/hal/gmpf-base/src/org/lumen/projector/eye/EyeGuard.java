@@ -236,18 +236,28 @@ public final class EyeGuard {
         Ui.main().post(() -> {
             try {
                 if (!sRestoreAtLampOn) return;
-                sRestoreAtLampOn = false;
+                sRestoreAtLampOn = false;                           // what does not reach the vendor is owed to the next lamp-on
                 if (sShown.lightDown()) {
                     Log.i(TAG, "lamp on: a new mask is up, no 148 (Back restores)");
                     return;
                 }
                 if (!Family.nuiReaderReady()) {
+                    sRestoreAtLampOn = true;
                     Log.w(TAG, "lamp on after a masked screen-off: no NUI fifo reader, 148 not sent");
                     return;
                 }
-                boolean queued = Hal.run((g, g2) ->
-                        Log.i(TAG, "lamp on after a masked screen-off: 148(true) -> " + g.restoreEyeProtectionScreen()));
-                if (!queued) Log.w(TAG, "lamp on after a masked screen-off: HAL not available, 148 not sent");
+                boolean queued = Hal.run((g, g2) -> {
+                    try {
+                        Log.i(TAG, "lamp on after a masked screen-off: 148(true) -> " + g.restoreEyeProtectionScreen());
+                    } catch (Exception e) {
+                        sRestoreAtLampOn = true;
+                        Log.w(TAG, "lamp on after a masked screen-off: 148(true) failed: " + e);
+                    }
+                });
+                if (!queued) {
+                    sRestoreAtLampOn = true;
+                    Log.w(TAG, "lamp on after a masked screen-off: HAL not available, 148 not sent");
+                }
             } catch (Throwable t) {
                 Log.w(TAG, "onLampOn: " + t);
             }

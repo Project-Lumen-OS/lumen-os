@@ -13,11 +13,9 @@ import org.lumen.menu.MenuProfile;
 import org.lumen.menu.PowerItem;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ui.PagedPanel;
+import org.lumen.projector.ui.PageCard;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
-import org.lumen.projector.ui.RoundTile;
-import org.lumen.projector.ui.RoundTilePanel;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.ui.Stay;
 
@@ -145,7 +143,7 @@ public final class PowerMenu {
         @Override protected void onAddTiles(Context ctx) {
             MenuProfile profile = MenuController.profile(ctx);
             for (PowerItem item : PowerItem.offered(profile::has)) {
-                RoundTile t = addTile(ctx, PowerTiles.icon(item), ctx.getString(PowerTiles.label(item)), guarded(() -> pick(item)));
+                RoundTile t = addTile(ctx, item, guarded(() -> pick(item)));
                 if (item == PowerItem.POWER_OFF) powerOff = t;
                 if (item == PowerItem.SLEEP_TIMER) timer = t;
             }
@@ -172,7 +170,7 @@ public final class PowerMenu {
     }
 
     /** The sleep timer as a card over the picture. */
-    private final class TimerCard extends PagedPanel {
+    private final class TimerCard extends PageCard {
         private final boolean fromTiles;
 
         TimerCard(boolean fromTiles) {

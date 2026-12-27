@@ -68,7 +68,7 @@ public final class Mt9681StereoTest extends Mt9681Evening {
         failed("frame packing", choose(ROW, "frame_packing"));
         failed("side", choose(ROW, "side"));
         FakeVendor.answers("getCurrent3DFormat", 4);
-        assertThat(shows(ROW)).isNull();
+        assertWithMessage("no option, and the row stays open: Off has to be there").that(shows(ROW)).isEmpty();
     }
 
     @Test public void whatTheVendorShowsIsRead() {

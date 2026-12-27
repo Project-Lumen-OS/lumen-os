@@ -9,6 +9,7 @@ catalogue
     lamp.off action wide/small/round
     settings.language action wide/small/round
     settings.date_time action wide/small/round
+    voice.language choice wide/small/round
     settings.power_key choice wide/small/round
     settings.sleep_timer action wide/small/round
     settings.colour_vision choice wide/small/round
@@ -26,6 +27,8 @@ catalogue
     settings.remote_keys action wide/small/round
     settings.remote_reminder toggle small/wide/round
     settings.gear_key choice wide/small/round
+    voice.speak toggle small/wide/round
+    voice.key action wide/small/round
     settings.launcher choice wide/small/round
     settings.recents action wide/small/round
     settings.casting action wide/small/round
@@ -78,6 +81,7 @@ catalogue
   sound
     sound section wide/small/round
     sound.volume slider slider/wide/small/round
+    sound.eq action wide/small/round
     sound.key_tone toggle small/wide/round
   developer
     sensors.panel action wide/small

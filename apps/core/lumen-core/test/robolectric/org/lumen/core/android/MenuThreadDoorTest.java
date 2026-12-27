@@ -17,7 +17,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.core.CoreCalls;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 

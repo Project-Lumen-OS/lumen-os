@@ -55,8 +55,8 @@ abstract class GmPart {
         c.drawRoundRect(i, radius - width / 2, radius - width / 2, p);
     }
 
-    final void drawIcon(Canvas c, String id, float x, float y, float size, int colour) {
-        Drawable d = icons.get(id);
+    final void drawIcon(Canvas c, GmSpot at, float x, float y, float size, int colour) {
+        Drawable d = icons.get(at);
         if (d == null) return;
         d.setBounds(Math.round(x), Math.round(y), Math.round(x + size), Math.round(y + size));
         d.setTint(colour);

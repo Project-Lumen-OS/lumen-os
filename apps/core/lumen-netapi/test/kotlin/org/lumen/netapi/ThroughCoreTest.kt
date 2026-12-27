@@ -4,6 +4,7 @@ package org.lumen.netapi
 import com.google.common.truth.Truth.assertThat
 import java.security.SecureRandom
 import org.junit.jupiter.api.Test
+import org.lumen.control.Projector
 import org.lumen.core.ControlCap
 import org.lumen.core.CoreCalls
 import org.lumen.moduleapi.CoreProtocol
@@ -127,6 +128,7 @@ class ThroughCoreTest {
 
     @Test fun aCoreThatIsNotThereIsAProjectorNotReady() {
         val gone = CoreProjector { _, _ -> hashMapOf(CoreProtocol.KEY_OK to false, CoreProtocol.KEY_ERROR to CoreProtocol.ERR_NOT_READY) }
+        assertThat(gone.ready()).isFalse()
         assertThat(gone.features()).isEmpty()
         assertThat(gone.read()).isEmpty()
         assertThat(gone.set("eye", "on").kind).isEqualTo(Projector.Outcome.Kind.NOT_READY)

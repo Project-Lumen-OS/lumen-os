@@ -7,11 +7,12 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.signal.SignalText;
 
 /** From the table of a model and the answers of its vendor to the rows on screen. */
 public final class SensorSheetTest {
     private static final Set<SensorItem> ALL = EnumSet.allOf(SensorItem.class);
-    private static final SensorSheet.Words WORDS = new SensorSheet.Words() {
+    private static final SignalText.Words WORDS = new SignalText.Words() {
         @Override public String get(String key, Object... args) {
             switch (key) {
                 case "degrees": return args[0] + " °C";
@@ -24,7 +25,7 @@ public final class SensorSheetTest {
         @Override public char decimal() { return ','; }
     };
 
-    private static SensorSheet sheet(SensorValues v, Set<SensorItem> items) { return SensorSheet.build(v, items, WORDS); }
+    private static SensorSheet sheet(SensorValues v, Set<SensorItem> items) { return new SensorSheet(v, items, WORDS); }
 
     @Test
     void aModelIsAskedForWhatItsTableAndItsReaderHaveInCommon() {

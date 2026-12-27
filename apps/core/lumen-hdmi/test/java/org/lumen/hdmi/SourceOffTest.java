@@ -2,6 +2,7 @@
 package org.lumen.hdmi;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.hdmiports.GameDevice;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,8 +35,8 @@ public final class SourceOffTest {
         check(ON == 0 && STANDBY == 1 && TO_ON == 2 && TO_STANDBY == 3 && UNKNOWN == -1,
                 "HdmiControlManager POWER_STATUS values");
         check(SourceOff.READ_MS == 5_000, "one read every 5 s");
-        check(SourceOff.source(1) && SourceOff.source(3) && SourceOff.source(4), "recorder, tuner, playback are sources");
-        check(!SourceOff.source(0) && !SourceOff.source(5) && !SourceOff.source(6) && !SourceOff.source(2),
+        check(GameDevice.plays(1) && GameDevice.plays(3) && GameDevice.plays(4), "recorder, tuner, playback are sources");
+        check(!GameDevice.plays(0) && !GameDevice.plays(5) && !GameDevice.plays(6) && !GameDevice.plays(2),
                 "TV, audio system, switch and reserved are not");
 
         SourceOff s = new SourceOff();
@@ -189,7 +190,7 @@ public final class SourceOffTest {
             if (t == nextRead) {
                 nextRead = t + SourceOff.READ_MS / 1000;
                 List<Integer> powers = new ArrayList<>();
-                for (Dev d : devs.values()) if (d.port == shown && SourceOff.source(d.type)) powers.add(d.power);
+                for (Dev d : devs.values()) if (d.port == shown && GameDevice.plays(d.type)) powers.add(d.power);
                 int[] p = powers.stream().mapToInt(Integer::intValue).toArray();
                 if (rule.read(p, true, awake)) {
                     fired.add(t);

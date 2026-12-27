@@ -16,7 +16,7 @@ import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -60,7 +60,7 @@ public final class HdmiPorts {
                     p.getString("title"), p.getString("kind"), HdmiPort.state(p.getString("device_state")),
                     p.getInt("input_state", TvInputManager.INPUT_STATE_DISCONNECTED), p.getInt("accent", 0)));
         }
-        Collections.sort(out, (x, y) -> Integer.compare(x.port, y.port));
+        out.sort(Comparator.comparingInt(p -> p.port));
         return out;
     }
 
@@ -90,17 +90,8 @@ public final class HdmiPorts {
         return p == null ? null : p.length > 0;
     }
 
-    /** One answer about the ports on screen. */
-    private static final class Shown {
-        final int[] ports;
-        /** The HDMI app tells every change by itself. */
-        final boolean announced;
-
-        Shown(int[] ports, boolean announced) {
-            this.ports = ports;
-            this.announced = announced;
-        }
-    }
+    /** One answer about the ports on screen; {@code announced}: the HDMI app tells every change by itself. */
+    private record Shown(int[] ports, boolean announced) { }
 
     private static Shown readShown(Context c) {
         if (Looper.myLooper() == Looper.getMainLooper()) {
@@ -123,11 +114,25 @@ public final class HdmiPorts {
         return call(c, "get_hdmi_prefs", null, null);
     }
 
+    /** Its HDMI-CEC switches (lumen-cec CecSettings), or null. */
+    public static Bundle cecPrefs(Context c) {
+        return call(c, "get_cec_prefs", null, null);
+    }
+
     /** Writes one HDMI option; true when the HDMI app took it. Worker thread. */
     public static boolean setPref(Context c, String key, boolean on) {
+        return set(c, "set_hdmi_pref", key, on);
+    }
+
+    /** Writes one HDMI-CEC switch, as {@link #setPref}. */
+    public static boolean setCecPref(Context c, String key, boolean on) {
+        return set(c, "set_cec_pref", key, on);
+    }
+
+    private static boolean set(Context c, String method, String key, boolean on) {
         Bundle v = new Bundle();
         v.putBoolean("value", on);
-        return ok(call(c, "set_hdmi_pref", key, v));
+        return ok(call(c, method, key, v));
     }
 
     public static boolean setBootSource(Context c, int port) {

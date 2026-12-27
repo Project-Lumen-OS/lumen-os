@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the part lens-memory adds to the manifest of the app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- the page of the stored lens positions, from the row zoom.memory of the menu -->
+        <activity
+            android:name="org.lumen.projector.panel.LensMemoryActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.lensmemory"
+            android:theme="@style/Theme.Lumen.LensMemory" />
+    </application>
+</manifest>

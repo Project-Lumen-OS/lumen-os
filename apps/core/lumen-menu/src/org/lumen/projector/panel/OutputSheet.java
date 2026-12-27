@@ -24,6 +24,7 @@ import org.lumen.ui.theme.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import org.lumen.ui.theme.TextStyle;
 
 /**
@@ -35,49 +36,32 @@ import org.lumen.ui.theme.TextStyle;
  * UP and DOWN move between the rows).
  */
 final class OutputSheet extends FrameLayout {
-    /** One drawn row: icon, title, line, end marks. */
-    static final class Item {
-        final String key;
-        final int icon;
-        final CharSequence title, line, value;
-        final boolean selected, playing, offline, radio, nav;
-        final Runnable action;
+    /** What stands at the end of a row. */
+    enum End {
+        /** One of a list, and the one that is chosen. */
+        RADIO, CHOSEN,
+        /** It opens a page. */
+        CHEVRON,
+        /** The row of a device that is not connected, grey but for this. */
+        CONNECT;
 
-        Item(String key, int icon, CharSequence title, CharSequence line, CharSequence value, boolean radio, boolean selected,
-             boolean playing, boolean offline, boolean nav, Runnable action) {
-            this.key = key;
-            this.icon = icon;
-            this.title = title;
-            this.line = line;
-            this.value = value;
-            this.radio = radio;
-            this.selected = selected;
-            this.playing = playing;
-            this.offline = offline;
-            this.nav = nav;
-            this.action = action;
-        }
+        static End radio(boolean chosen) { return chosen ? CHOSEN : RADIO; }
+    }
+
+    /** One drawn row; {@code line} and {@code value} may be null. */
+    record Item(String key, int icon, CharSequence title, CharSequence line, CharSequence value, End end, boolean playing, Runnable action) {
+        /** Everything that is seen of it. */
+        @Override public String toString() { return key + "|" + icon + "|" + title + "|" + line + "|" + value + "|" + end + playing; }
     }
 
     /** The card on top: icon, name, line (null name: no card). */
-    static final class Now {
-        final int icon;
-        final CharSequence name, line;
-
-        Now(int icon, CharSequence name, CharSequence line) {
-            this.icon = icon;
-            this.name = name;
-            this.line = line;
-        }
-    }
+    record Now(int icon, CharSequence name, CharSequence line) {}
 
     private static final int W = 680, MARGIN_Y = Theme.Space.MENU_EDGE_OUT;
     private final Palette pal;
     private final LinearLayout body;
     private final ScrollView scroll;
     private final LinearLayout list;
-    private final List<String> keys = new ArrayList<>();
-    private CharSequence connectText;
 
     OutputSheet(Context c, Palette pal, CharSequence crumb, CharSequence title) {
         super(c);
@@ -100,7 +84,7 @@ final class OutputSheet extends FrameLayout {
         LinearLayout cr = new LinearLayout(c);
         cr.setGravity(Gravity.CENTER_VERTICAL);
         cr.setPadding(px(Theme.Space.MENU_CARD_PAD_H), 0, px(Theme.Space.MENU_CARD_PAD_H), 0);
-        cr.addView(icon(R.drawable.lumen_ic_arrow_back, 26, pal.ptext3), new LinearLayout.LayoutParams(px(26), px(26)));
+        cr.addView(icon(R.drawable.lumen_ic_arrow_back, pal.ptext3), new LinearLayout.LayoutParams(px(26), px(26)));
         TextView ct = text(crumb, Theme.Text.MENU_SECTION, pal.ptext3);
         ct.setPaddingRelative(px(Theme.Space.MENU_INSET_OUT), 0, 0, 0);
         cr.addView(ct);
@@ -126,14 +110,11 @@ final class OutputSheet extends FrameLayout {
 
     static int width(Context c) { return Ui.px(c, W); }
 
-    void setConnectText(CharSequence t) { connectText = t; }
-
     /** Shows {@code items} under {@code now}; keeps the focus on the row with the same key, else on {@code focusKey}. */
     void show(Now now, List<Item> items, int separatorBefore, String focusKey) {
         View f = list.findFocus();
         String had = f == null ? null : (String) f.getTag();
         list.removeAllViews();
-        keys.clear();
         if (now != null && now.name != null) list.addView(card(now));
         View target = null;
         for (int i = 0; i < items.size(); i++) {
@@ -141,18 +122,11 @@ final class OutputSheet extends FrameLayout {
             Item it = items.get(i);
             View r = row(it);
             list.addView(r);
-            keys.add(it.key);
             if (it.key.equals(had) || target == null && had == null && it.key.equals(focusKey)) target = r;
         }
         if (target == null) target = firstRow();
         final View t = target;
         if (t != null && (had != null || !hasFocus())) post(() -> { if (t.isAttachedToWindow()) t.requestFocus(); });
-    }
-
-    /** The row with focus now, its key (null: none). */
-    String focusedKey() {
-        View f = list.findFocus();
-        return f == null ? null : (String) f.getTag();
     }
 
     void focusFirst() {
@@ -194,7 +168,7 @@ final class OutputSheet extends FrameLayout {
         bb.setColor(pal.focus);
         bub.setBackground(bb);
         FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(px(40), px(40), Gravity.CENTER);
-        bub.addView(icon(now.icon, 40, pal.onFocus), ip);
+        bub.addView(icon(now.icon, pal.onFocus), ip);
         c.addView(bub, new LinearLayout.LayoutParams(px(72), px(72)));
         LinearLayout tx = new LinearLayout(getContext());
         tx.setOrientation(LinearLayout.VERTICAL);
@@ -225,7 +199,10 @@ final class OutputSheet extends FrameLayout {
     }
 
     private View row(Item it) {
-        final LinearLayout r = new LinearLayout(getContext());
+        boolean grey = it.end == End.CONNECT;
+        int ink = grey ? pal.ptext3 : pal.ptext1, soft = grey ? pal.ptext3 : pal.ptext2;
+        List<Consumer<Boolean>> parts = new ArrayList<>();        // each changes its colour with the focus
+        LinearLayout r = new LinearLayout(getContext());
         r.setTag(it.key);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(px(Theme.Space.MENU_ROW_PAD_H), 0, px(Theme.Space.MENU_ROW_PAD_H), 0);
@@ -233,54 +210,34 @@ final class OutputSheet extends FrameLayout {
         r.setFocusableInTouchMode(false);
         r.setClickable(true);
         r.setDefaultFocusHighlightEnabled(false);
-        final GradientDrawable bg = new GradientDrawable();
+        GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(pxf(Theme.Radius.ROW));
         bg.setColor(0);
         r.setBackground(bg);
-        final int base = it.offline ? pal.ptext3 : pal.ptext1, soft = it.offline ? pal.ptext3 : pal.ptext2;
-        final ImageView ic = icon(it.icon, 32, soft);
-        r.addView(ic, new LinearLayout.LayoutParams(px(32), px(32)));
+        r.addView(icon(it.icon, soft, parts), square(32));
         LinearLayout tx = new LinearLayout(getContext());
         tx.setOrientation(LinearLayout.VERTICAL);
         tx.setPaddingRelative(px(Theme.Space.MENU_ROW_PAD_H), 0, px(Theme.Space.MENU_ROW_PAD_H_OUT_ROW), 0);
-        final TextView t = text(it.title, Theme.Text.MENU_LABEL, base);
-        tx.addView(t);
-        final TextView s = it.line == null ? null : text(it.line, Theme.Text.MENU_CAPTION, soft);
-        if (s != null) {
-            s.setPadding(0, px(Theme.Space.MENU_ROW_PAD_V), 0, 0);
-            tx.addView(s);
+        tx.addView(text(it.title, Theme.Text.MENU_LABEL, ink, parts));
+        if (it.line != null) {
+            TextView line = text(it.line, Theme.Text.MENU_CAPTION, soft, parts);
+            line.setPadding(0, px(Theme.Space.MENU_ROW_PAD_V), 0, 0);
+            tx.addView(line);
         }
         r.addView(tx, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        final ImageView eq = it.playing ? icon(R.drawable.lumen_ic_playing, 28, pal.accent) : null;
-        if (eq != null) {
-            LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(px(28), px(28));
-            ep.setMarginEnd(px(Theme.Space.MENU_ICON_GAP_OUT_ROW_END));
-            r.addView(eq, ep);
+        if (it.playing) {
+            LinearLayout.LayoutParams lp = square(28);
+            lp.setMarginEnd(px(Theme.Space.MENU_ICON_GAP_OUT_ROW_END));
+            r.addView(icon(R.drawable.lumen_ic_playing, pal.accent, parts), lp);
         }
-        final TextView val = it.value == null ? null : text(it.value, Theme.Text.MENU_VALUE, pal.ptext2);
-        if (val != null) r.addView(val);
-        final TextView chip = it.offline ? chip() : null;
-        if (chip != null) r.addView(chip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(40)));
-        final ImageView end = it.radio ? icon(it.selected ? R.drawable.lumen_ic_radio_on : R.drawable.lumen_ic_radio_off, 32,
-                it.selected ? pal.accent : pal.ptext3) : it.nav ? icon(R.drawable.lumen_ic_chevron_right, 30, pal.ptext3) : null;
-        if (end != null) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(it.nav ? 30 : 32), px(it.nav ? 30 : 32));
-            lp.setMarginStart(px(it.nav ? Theme.Space.MENU_ICON_GAP : 0));
-            r.addView(end, lp);
-        }
+        if (it.value != null) r.addView(text(it.value, Theme.Text.MENU_VALUE, pal.ptext2, parts));
+        addEnd(r, it.end, parts);
         r.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(84)));
-        r.setOnClickListener(v -> { if (it.action != null) it.action.run(); });
+        r.setOnClickListener(v -> it.action.run());
         r.setOnFocusChangeListener((v, has) -> {
-            int fg = pal.onPfocus;
             bg.setColor(has ? pal.pfocus : 0);
             r.setElevation(has ? pxf(Theme.Elevation.E6) : 0f);
-            t.setTextColor(has ? fg : base);
-            if (s != null) s.setTextColor(has ? fg : soft);
-            tint(ic, has ? fg : soft);
-            if (eq != null) tint(eq, has ? fg : pal.accent);
-            if (val != null) val.setTextColor(has ? fg : pal.ptext2);
-            if (end != null) tint(end, has ? fg : it.radio && it.selected ? pal.accent : pal.ptext3);
-            if (chip != null) styleChip(chip, has);
+            for (Consumer<Boolean> part : parts) part.accept(has);
             float sc = has ? Theme.Focus.ROW : 1f;
             r.animate().scaleX(sc).scaleY(sc).setDuration(has ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
                     .setInterpolator(Curves.EMPHASIZED).start();
@@ -288,8 +245,27 @@ final class OutputSheet extends FrameLayout {
         return r;
     }
 
+    private void addEnd(LinearLayout r, End end, List<Consumer<Boolean>> parts) {
+        switch (end) {
+            case RADIO -> r.addView(icon(R.drawable.lumen_ic_radio_off, pal.ptext3, parts), square(32));
+            case CHOSEN -> r.addView(icon(R.drawable.lumen_ic_radio_on, pal.accent, parts), square(32));
+            case CHEVRON -> {
+                LinearLayout.LayoutParams lp = square(30);
+                lp.setMarginStart(px(Theme.Space.MENU_ICON_GAP));
+                r.addView(icon(R.drawable.lumen_ic_chevron_right, pal.ptext3, parts), lp);
+            }
+            case CONNECT -> {
+                TextView chip = chip();
+                parts.add(has -> styleChip(chip, has));
+                r.addView(chip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(40)));
+            }
+        }
+    }
+
+    private LinearLayout.LayoutParams square(int size) { return new LinearLayout.LayoutParams(px(size), px(size)); }
+
     private TextView chip() {
-        TextView c = text(connectText, Theme.Text.MENU_CHIP, pal.ptext1);
+        TextView c = text(getContext().getText(R.string.lumen_m_out_connect), Theme.Text.MENU_CHIP, pal.ptext1);
         c.setGravity(Gravity.CENTER);
         c.setPadding(px(Theme.Space.MENU_CHIP_PAD_H_OUT), 0, px(Theme.Space.MENU_CHIP_PAD_H_OUT), 0);
         styleChip(c, false);
@@ -305,7 +281,20 @@ final class OutputSheet extends FrameLayout {
         c.setTextColor(focused ? pal.pfocus : pal.ptext1);
     }
 
-    private ImageView icon(int res, int size, int color) {
+    /** A part of a row that has the ink of the focus while the row has the focus. */
+    private ImageView icon(int res, int color, List<Consumer<Boolean>> parts) {
+        ImageView v = icon(res, color);
+        parts.add(has -> tint(v, has ? pal.onPfocus : color));
+        return v;
+    }
+
+    private TextView text(CharSequence s, TextStyle st, int color, List<Consumer<Boolean>> parts) {
+        TextView v = text(s, st, color);
+        parts.add(has -> v.setTextColor(has ? pal.onPfocus : color));
+        return v;
+    }
+
+    private ImageView icon(int res, int color) {
         ImageView v = new ImageView(getContext());
         v.setImageResource(res);
         v.setScaleType(ImageView.ScaleType.FIT_CENTER);

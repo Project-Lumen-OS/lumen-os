@@ -3,6 +3,7 @@ package org.lumen.dsuinstall;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.lumen.dsuinstall.Installs.checkOk;
 import static org.lumen.dsuinstall.Installs.failing;
 import static org.lumen.dsuinstall.Installs.hbRev;
@@ -61,16 +62,17 @@ final class CopyTest {
     }
 
     /**
-     * the consent lost inside the engine after the check: the copy step itself stops, nothing of the set, vbmeta_b, super or the boot request written
+     * an install without the consent that got past the check: the copy step itself stops, nothing of the set, vbmeta_b, super or the boot request written
      */
     @Test
     void theCopyItselfAsksForTheAnswer() throws Exception {
         Scenario s = z9x();
-        String id = checkOk(s);
+        checkOk(s);
         Map<String, String> before = s.snapshot();
         byte[] sup0 = s.superBytes(), misc0 = s.read("misc");
-        Engine.Failure f = installAt(s, id, "slots", e -> e.fwConsentId = "");
-        assertWithMessage("failure " + (f == null ? "none" : f.step + ": " + f.getMessage())).that(f != null && f.step.equals("slots") && f.stockSafe && f.getMessage().startsWith("the XGIMI files: ")).isTrue();
+        Engine e = new Engine(s.d, null);
+        Engine.Failure f = assertThrows(Engine.Failure.class, () -> new Install(e.d, e.l, e.check(), false, true).run());
+        assertWithMessage("failure " + f.step + ": " + f.getMessage()).that(f.step.equals("slots") && f.stockSafe && f.getMessage().startsWith("the XGIMI files: ")).isTrue();
         assertWithMessage("the reason: " + f.getMessage()).that(f.getMessage().contains("not allowed")).isTrue();
         Map<String, String> after = s.snapshot();
         for (String k : before.keySet()) if (!k.equals("misc")) assertWithMessage(k + " untouched").that(after.get(k)).isEqualTo(before.get(k));
@@ -127,7 +129,7 @@ final class CopyTest {
         assertWithMessage("plan").that(failing(p)).isNull();
         assertWithMessage("the id of the check").that(p.planId()).isEqualTo(p.id);
         assertWithMessage("the fake copies " + p.fw.copyNames()).that(p.fw.copyNames()).isNotEmpty();
-        p.fw = new XgimiCopy(e.d, e.l).over(null, null).plan(p.fwSet, p.s, p.t, p.slotSha, p.fw.copyNames());
+        p.fw = new XgimiCopy(e.d, e.l).over(null).plan(p.fwSet, p.s, p.t, p.slotSha, p.fw.copyNames());
         assertWithMessage("another copy plan " + p.fw.copyNames() + ", the same plan id").that(p.fw.copyNames().isEmpty() && !p.planId().equals(p.id)).isTrue();
     }
 

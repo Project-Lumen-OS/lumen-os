@@ -10,7 +10,8 @@ import java.util.TreeSet;
 
 /**
  * The values the device read, by feature ({@link FeatureId}, kept by its id text). Plain data,
- * immutable once built; a feature the device could not read is simply absent.
+ * immutable once built. It is the answer to a question for everything, so a feature that is shown and has no value was asked for and not
+ * said ({@link #known}).
  *
  * <p>v3 runtime parts (the profile says the MODEL has a feature, these say what is usable
  * NOW): {@link #hidden} rows (the Lumen rule: hide, never a disabled row: HDMI rows off HDMI, a row whose getter
@@ -53,6 +54,11 @@ public final class MenuState {
     private static String key(FeatureId f) { return f == null ? null : f.id; }
 
     public boolean has(FeatureId feature) { return values.containsKey(key(feature)); }
+
+    /** What this read says of a feature with a value. Whether the projector has it at all is {@link FeatureStore#known}. */
+    public Known known(FeatureId feature) {
+        return hidden(feature) ? Known.ABSENT : has(feature) ? Known.CONFIRMED : Known.FAILED;
+    }
 
     /** The raw text value, or null when not read. */
     public String get(FeatureId feature) { return values.get(key(feature)); }

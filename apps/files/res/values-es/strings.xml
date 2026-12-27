@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">No se puede acceder al servidor. Comprueba la dirección y el puerto.</string>
     <string name="net_err_encrypt">Este servidor exige cifrado, que no es compatible</string>
     <string name="net_err_other">No se ha podido conectar: %1$s</string>
+    <string name="net_not_saved">No se ha podido guardar el servidor y desaparecerá al reiniciar.</string>
+    <string name="net_password_not_saved">No se ha podido guardar la contraseña. Habrá que volver a introducirla después de reiniciar.</string>
 </resources>

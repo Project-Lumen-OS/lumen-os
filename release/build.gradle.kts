@@ -4,7 +4,6 @@
 //   ./gradlew guardNotes                 every change for users has its words in both languages, or a reason why nobody is told (a part of ./gradlew guards)
 //   ./gradlew guardSource                nothing in the repository that may not be public, every file under its licence (a part of ./gradlew guards)
 //   ./gradlew :release:check             the tests
-import java.util.concurrent.Callable
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.lumen.gradle.ToolTask
 import org.lumen.gradle.TreeArg
@@ -14,17 +13,18 @@ plugins { id("lumen.kotlin") }
 // The formats of images and packages, and what no image of a model may be, are those of the build: a finished image is asked by the same rules as the tree that it was made of.
 val formats = files(listOf("plan", "packaging-adapter", "ci").map { rootDir.resolve("image-plan/build/classes/$it.jar") })
 /** The small signed packages of the tests there. */
-val lab = files(rootDir.resolve("image-plan/build/classes/packaging-checks.jar"))
-/** The tasks themselves and not their names: whoever asks a finished plan of tasks what a task needs can look up no name any more (ci/local.gradle.kts of image-plan). */
-fun made(vararg names: String) = Callable { names.map { project(":image-plan").tasks.getByName(it) } }
+val lab = configurations.create("lab") { isCanBeConsumed = false }
 dependencies {
     implementation(project(":models"))
     implementation(project(":signer"))
-    implementation(files(formats).builtBy(made("compilePackagingAdapter", "compileLocalCi")))
-    testImplementation(files(lab).builtBy(made("compilePackagingChecks")))
+    implementation(libs.gson)
+    implementation(files(formats).builtBy(":image-plan:compilePackagingAdapter", ":image-plan:compileLocalCi"))
+    lab(project(":image-plan-test", "lab"))
+    testImplementation(files(lab))
 }
 // Here without the names of the tasks that make them: the compiler asks while the build runs, and without a configuration cache, as in the workflows, Gradle would wait there for itself.
-tasks.withType<KotlinCompile>().configureEach { friendPaths.from(formats, lab) }
+tasks.withType<KotlinCompile>().configureEach { friendPaths.from(formats) }
+tasks.compileTestKotlin { friendPaths.from(project(":image-plan-test").layout.buildDirectory.dir("classes/kotlin/test")) }
 
 /** What the models, the table of the next releases and the words for users are read from. */
 val described = fileTree(rootDir) { include("devices/**", "vendors/**/*.toml", "keys/public/**", "tools/release/wave.tsv", "changes/**", "docs/install/**") }
@@ -97,6 +97,6 @@ tasks.test {
         key = "lumen.tree"
         tree = rootDir.path
         reads.from(described, fileTree(rootDir) { include("vendors/*/live.conf", "README.md", "README.ru.md", "apps/sdk/testkeys/**", "vendors/*/trial.sh.in", "vendors/xgimi/platforms/mt9681/image/ota_gate.conf", "image-plan/policy/**", "image-plan/ci/private-words.tsv",
-            "image-plan/src/packagingTest/**/*.img.gz", "release/ota/image/**", "tools/lumen/nogms_remove.txt", "tools/sign/testcerts/**", "apps/store/*.tsv", "apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java", "LICENSE", "LICENSES/**", "NOTICE", "TRADEMARKS.md") })
+            "image-plan/test/fixtures/**/*.img.gz", "release/ota/image/**", "tools/lumen/nogms_remove.txt", "tools/sign/testcerts/**", "apps/store/*.tsv", "apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java", "LICENSE", "LICENSES/**", "NOTICE", "TRADEMARKS.md") })
     })
 }

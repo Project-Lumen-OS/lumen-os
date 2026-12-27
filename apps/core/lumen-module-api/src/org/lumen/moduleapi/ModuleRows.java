@@ -108,27 +108,26 @@ public final class ModuleRows {
         /** The value of a row nobody set: the declared default, else off, the first token, MIN; null for a screen. */
         public String byDefault() {
             if (def != null) return def;
-            switch (kind) {
-                case TOGGLE: return OFF;
-                case CHOICE: return tokens().get(0);
-                case SLIDER: return String.valueOf(min);
-                default: return null;
-            }
+            return switch (kind) {
+                case TOGGLE -> OFF;
+                case CHOICE -> tokens().get(0);
+                case SLIDER -> String.valueOf(min);
+                case SCREEN -> null;
+            };
         }
 
         /** True when {@code v} is a value of this row (a screen has none). */
         public boolean accepts(String v) {
             if (v == null) return false;
-            switch (kind) {
-                case TOGGLE: return ON.equals(v) || OFF.equals(v);
-                case CHOICE: return options.containsKey(v);
-                case SLIDER: {
-                    Integer n = number(v);
-                    return n != null && n >= min && n <= max && (n - min) % step == 0;
-                }
-                default: return false;
-            }
+            return switch (kind) {
+                case TOGGLE -> ON.equals(v) || OFF.equals(v);
+                case CHOICE -> options.containsKey(v);
+                case SLIDER -> v.matches(INT) && inRange(Integer.parseInt(v));
+                case SCREEN -> false;
+            };
         }
+
+        private boolean inRange(int n) { return n >= min && n <= max && (n - min) % step == 0; }
 
         /** The row's value from what is stored: the stored value when it is one of this row, else the default. */
         public String value(String stored) {
@@ -138,29 +137,26 @@ public final class ModuleRows {
         /** True when the row is on at {@code value}: a toggle on, a choice not "off", a slider above MIN. */
         public boolean on(String value) {
             String v = value(value);
-            switch (kind) {
-                case TOGGLE: return ON.equals(v);
-                case CHOICE: return !OFF.equals(v);
-                case SLIDER: return Integer.parseInt(v) > min;
-                default: return false;
-            }
+            return switch (kind) {
+                case TOGGLE -> ON.equals(v);
+                case CHOICE -> !OFF.equals(v);
+                case SLIDER -> Integer.parseInt(v) > min;
+                case SCREEN -> false;
+            };
         }
 
         /** The value one press of a favourite key or a quick tile gives: a toggle flips, a choice or slider steps round. */
         public String next(String value) {
             String v = value(value);
-            switch (kind) {
-                case TOGGLE: return ON.equals(v) ? OFF : ON;
-                case CHOICE: {
-                    List<String> t = tokens();
-                    return t.get((t.indexOf(v) + 1) % t.size());
-                }
-                case SLIDER: {
+            return switch (kind) {
+                case TOGGLE -> ON.equals(v) ? OFF : ON;
+                case CHOICE -> tokens().get((tokens().indexOf(v) + 1) % options.size());
+                case SLIDER -> {
                     int n = Integer.parseInt(v) + step;
-                    return String.valueOf(n > max ? min : n);
+                    yield String.valueOf(n > max ? min : n);
                 }
-                default: return null;
-            }
+                case SCREEN -> null;
+            };
         }
 
         /** SCREEN: the activity's full class name in {@code pkg}, null for another package (a row opens only its own module). */
@@ -206,8 +202,14 @@ public final class ModuleRows {
         public Bad(int line, String why) {
             super("line " + line + ": " + why);
         }
+
+        private Bad(Line line, String why) {
+            this(line.number(), why);
+        }
     }
 
+    /** The lines that say something of a row above them. */
+    private static final Set<String> ATTRIBUTES = Set.of("summary", "default", "pin", "run");
     private static final String NAME = "[a-z][a-z0-9_]{0,39}";
     private static final String RES = "[a-z][a-z0-9_]{0,99}";
     private static final String TOKEN = "[a-z0-9][a-z0-9_]{0,23}";
@@ -247,28 +249,23 @@ public final class ModuleRows {
 
     public static ModuleRows parse(String text) throws Bad {
         Map<String, Row> rows = new LinkedHashMap<>();
-        if (text == null) return new ModuleRows(new ArrayList<>());
-        String[] lines = text.split("\n", -1);
-        for (int n = 0; n < lines.length; n++) {
-            String l = lines[n];
-            int hash = l.indexOf('#');
-            if (hash >= 0) l = l.substring(0, hash);
-            l = l.trim();
-            if (l.isEmpty()) continue;
-            String[] f = l.split("[ \t]+");
-            int line = n + 1;
+        for (Line l : Line.of(text)) {
+            String[] f = l.words();
             if ("row".equals(f[0])) {
-                Row r = row(f, line);
-                if (rows.put(r.id, r) != null) throw new Bad(line, "row id " + r.id + " twice");
-                if (rows.size() > MAX_ROWS) throw new Bad(line, "more than " + MAX_ROWS + " rows");
+                Row r = row(l);
+                if (rows.put(r.id, r) != null) throw new Bad(l, "row id " + r.id + " twice");
+                if (rows.size() > MAX_ROWS) throw new Bad(l, "more than " + MAX_ROWS + " rows");
                 continue;
             }
-            if (!"summary".equals(f[0]) && !"default".equals(f[0]) && !"pin".equals(f[0]) && !"run".equals(f[0])) {
-                throw new Bad(line, "unknown directive " + f[0]);
-            }
+            if (!ATTRIBUTES.contains(f[0])) throw new Bad(l, "unknown directive " + f[0]);
             Row r = f.length < 2 ? null : rows.get(f[1]);
-            if (r == null) throw new Bad(line, f[0] + " names no row declared above");
-            attribute(r, f, line);
+            if (r == null) throw new Bad(l, f[0] + " names no row declared above");
+            switch (f[0]) {
+                case "summary" -> summary(r, l);
+                case "default" -> byDefault(r, l);
+                case "pin" -> pin(r, l);
+                default -> run(r, l);
+            }
         }
         return new ModuleRows(new ArrayList<>(rows.values()));
     }
@@ -280,10 +277,8 @@ public final class ModuleRows {
      */
     public static ModuleRows parse(String text, String places) throws Bad {
         ModuleRows r = parse(text);
-        if (places == null || places.trim().isEmpty()) return r;
         try {
-            Map<Row, List<String>> at = places(r, places);
-            for (Map.Entry<Row, List<String>> e : at.entrySet()) e.getKey().beside = e.getValue();
+            r.places(places).forEach((row, anchors) -> row.beside = anchors);
         } catch (Bad e) {
             r.placesError = e.getMessage();
         }
@@ -291,95 +286,92 @@ public final class ModuleRows {
     }
 
     /** Each {@code beside} line of {@code text}: its row and anchors, in the file's order; fail-closed. */
-    private static Map<Row, List<String>> places(ModuleRows r, String text) throws Bad {
+    private Map<Row, List<String>> places(String text) throws Bad {
         Map<Row, List<String>> out = new LinkedHashMap<>();
-        String[] lines = text.split("\n", -1);
-        for (int n = 0; n < lines.length; n++) {
-            String l = lines[n];
-            int hash = l.indexOf('#');
-            if (hash >= 0) l = l.substring(0, hash);
-            l = l.trim();
-            if (l.isEmpty()) continue;
-            String[] f = l.split("[ \t]+");
-            int line = n + 1;
-            if (!"beside".equals(f[0])) throw new Bad(line, "unknown directive " + f[0]);
-            if (f.length < 3 || f.length > 2 + MAX_ANCHORS) throw new Bad(line, "beside ID ANCHOR [ANCHOR ...] (1 to " + MAX_ANCHORS + ")");
-            Row row = r.row(f[1]);
-            if (row == null) throw new Bad(line, "beside names no row of the rows file: " + f[1]);
+        for (Line l : Line.of(text)) {
+            String[] f = l.words();
+            if (!"beside".equals(f[0])) throw new Bad(l, "unknown directive " + f[0]);
+            if (f.length < 3 || f.length > 2 + MAX_ANCHORS) throw new Bad(l, "beside ID ANCHOR [ANCHOR ...] (1 to " + MAX_ANCHORS + ")");
+            Row row = row(f[1]);
+            if (row == null) throw new Bad(l, "beside names no row of the rows file: " + f[1]);
             List<String> anchors = new ArrayList<>();
-            for (int i = 2; i < f.length; i++) {
-                if (!f[i].matches(ANCHOR) || anchors.contains(f[i])) throw new Bad(line, "anchor " + f[i]);
-                anchors.add(f[i]);
+            for (String a : l.after(2)) {
+                if (!a.matches(ANCHOR) || anchors.contains(a)) throw new Bad(l, "anchor " + a);
+                anchors.add(a);
             }
-            if (out.put(row, Collections.unmodifiableList(anchors)) != null) throw new Bad(line, "beside of " + row.id + " twice");
+            if (out.put(row, Collections.unmodifiableList(anchors)) != null) throw new Bad(l, "beside of " + row.id + " twice");
         }
         return out;
     }
 
-    private static void attribute(Row r, String[] f, int line) throws Bad {
-        switch (f[0]) {
-            case "summary":
-                if (f.length != 3 || !f[2].matches(RES)) throw new Bad(line, "summary ID SUMMARY");
-                if (r.summary != null) throw new Bad(line, "summary of " + r.id + " twice");
-                r.summary = f[2];
-                return;
-            case "default":
-                if (f.length != 3 || r.kind == Kind.SCREEN || !r.accepts(f[2])) {
-                    throw new Bad(line, "default of " + r.id + ": " + (f.length > 2 ? f[2] : ""));
-                }
-                if (r.def != null) throw new Bad(line, "default of " + r.id + " twice");
-                r.def = f[2];
-                return;
-            case "pin":
-                if (f.length < 3) throw new Bad(line, "pin ID quick|keys");
-                for (int i = 2; i < f.length; i++) {
-                    Pin p = "quick".equals(f[i]) ? Pin.QUICK : "keys".equals(f[i]) ? Pin.KEYS : null;
-                    if (p == null || !r.pins.add(p)) throw new Bad(line, "pin " + f[i]);
-                }
-                return;
-            default:                                                       // run
-                if (f.length != 2 || r.kind == Kind.SCREEN || r.run) throw new Bad(line, "run takes one toggle, choice or slider row");
-                r.run = true;
+    private static void summary(Row r, Line l) throws Bad {
+        String[] f = l.words();
+        if (f.length != 3 || !f[2].matches(RES)) throw new Bad(l, "summary ID SUMMARY");
+        if (r.summary != null) throw new Bad(l, "summary of " + r.id + " twice");
+        r.summary = f[2];
+    }
+
+    private static void byDefault(Row r, Line l) throws Bad {
+        String[] f = l.words();
+        if (f.length != 3 || !r.accepts(f[2])) throw new Bad(l, "default of " + r.id + ": " + (f.length > 2 ? f[2] : ""));
+        if (r.def != null) throw new Bad(l, "default of " + r.id + " twice");
+        r.def = f[2];
+    }
+
+    private static void pin(Row r, Line l) throws Bad {
+        if (l.words().length < 3) throw new Bad(l, "pin ID quick|keys");
+        for (String place : l.after(2)) {
+            Pin p = "quick".equals(place) ? Pin.QUICK : "keys".equals(place) ? Pin.KEYS : null;
+            if (p == null || !r.pins.add(p)) throw new Bad(l, "pin " + place);
         }
     }
 
-    private static Row row(String[] f, int line) throws Bad {
-        if (f.length < 5) throw new Bad(line, "row SECTION ID KIND TITLE");
-        String section = f[1], id = f[2], kind = f[3], title = f[4];
-        if (!section.matches(NAME)) throw new Bad(line, "section " + section);
-        if (!id.matches(NAME)) throw new Bad(line, "id " + id);
-        if (!title.matches(RES)) throw new Bad(line, "title " + title);
-        Map<String, String> options = new LinkedHashMap<>();
-        switch (kind) {
+    private static void run(Row r, Line l) throws Bad {
+        if (l.words().length != 2 || r.kind == Kind.SCREEN || r.run) throw new Bad(l, "run takes one toggle, choice or slider row");
+        r.run = true;
+    }
+
+    private static Row row(Line l) throws Bad {
+        String[] f = l.words();
+        if (f.length < 5) throw new Bad(l, "row SECTION ID KIND TITLE");
+        String section = f[1], id = f[2], title = f[4];
+        if (!section.matches(NAME)) throw new Bad(l, "section " + section);
+        if (!id.matches(NAME)) throw new Bad(l, "id " + id);
+        if (!title.matches(RES)) throw new Bad(l, "title " + title);
+        switch (f[3]) {
             case "toggle":
-                if (f.length != 5) throw new Bad(line, "a toggle takes nothing after its title");
-                return new Row(section, id, Kind.TOGGLE, title, options, null, 0, 0, 0);
+                if (f.length != 5) throw new Bad(l, "a toggle takes nothing after its title");
+                return new Row(section, id, Kind.TOGGLE, title, Map.of(), null, 0, 0, 0);
             case "choice":
-                for (int i = 5; i < f.length; i++) {
-                    String[] o = f[i].split("=", 2);
-                    if (o.length < 2 || !o[0].matches(TOKEN) || !o[1].matches(RES)) throw new Bad(line, "option " + f[i]);
-                    if (options.put(o[0], o[1]) != null) throw new Bad(line, "option " + o[0] + " twice");
-                }
-                if (options.size() < 2) throw new Bad(line, "a choice takes two options or more");
-                return new Row(section, id, Kind.CHOICE, title, options, null, 0, 0, 0);
-            case "slider": {
-                if (f.length != 7 && f.length != 8) throw new Bad(line, "a slider takes MIN MAX [STEP]");
-                for (int i = 5; i < f.length; i++) if (!f[i].matches(INT)) throw new Bad(line, "number " + f[i]);
-                int min = Integer.parseInt(f[5]), max = Integer.parseInt(f[6]), step = f.length == 8 ? Integer.parseInt(f[7]) : 1;
-                if (max <= min || step < 1 || (max - min) % step != 0) {
-                    throw new Bad(line, "slider range " + min + ".." + max + " step " + step);
-                }
-                return new Row(section, id, Kind.SLIDER, title, options, null, min, max, step);
-            }
+                return new Row(section, id, Kind.CHOICE, title, options(l), null, 0, 0, 0);
+            case "slider":
+                return slider(section, id, title, l);
             case "screen":
-                if (f.length != 6 || !f[5].matches(CLASS)) throw new Bad(line, "a screen takes one activity");
-                return new Row(section, id, Kind.SCREEN, title, options, f[5], 0, 0, 0);
+                if (f.length != 6 || !f[5].matches(CLASS)) throw new Bad(l, "a screen takes one activity");
+                return new Row(section, id, Kind.SCREEN, title, Map.of(), f[5], 0, 0, 0);
             default:
-                throw new Bad(line, "kind " + kind);
+                throw new Bad(l, "kind " + f[3]);
         }
     }
 
-    private static Integer number(String v) {
-        return v != null && v.matches(INT) ? Integer.valueOf(v) : null;
+    /** TOKEN=LABEL, two or more, in the menu's order. */
+    private static Map<String, String> options(Line l) throws Bad {
+        Map<String, String> options = new LinkedHashMap<>();
+        for (String option : l.after(5)) {
+            String[] o = option.split("=", 2);
+            if (o.length < 2 || !o[0].matches(TOKEN) || !o[1].matches(RES)) throw new Bad(l, "option " + option);
+            if (options.put(o[0], o[1]) != null) throw new Bad(l, "option " + o[0] + " twice");
+        }
+        if (options.size() < 2) throw new Bad(l, "a choice takes two options or more");
+        return options;
+    }
+
+    private static Row slider(String section, String id, String title, Line l) throws Bad {
+        List<String> range = l.after(5);
+        if (range.size() != 2 && range.size() != 3) throw new Bad(l, "a slider takes MIN MAX [STEP]");
+        for (String n : range) if (!n.matches(INT)) throw new Bad(l, "number " + n);
+        int min = Integer.parseInt(range.get(0)), max = Integer.parseInt(range.get(1)), step = range.size() == 3 ? Integer.parseInt(range.get(2)) : 1;
+        if (max <= min || step < 1 || (max - min) % step != 0) throw new Bad(l, "slider range " + min + ".." + max + " step " + step);
+        return new Row(section, id, Kind.SLIDER, title, Map.of(), null, min, max, step);
     }
 }

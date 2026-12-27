@@ -11,13 +11,21 @@
 //
 // Libraries come from Maven Central (androidx.test from the Maven repository of Google, one plugin from the plugin portal of
 // Gradle), each file checked against gradle/verification-metadata.xml. docs/ENVIRONMENT.md has the way for a computer without network.
+//
+// Each group of libraries has one home, and nobody else is asked for it. Maven Central refuses an address that asks for much (429), as those of shared computers do, also when it is asked for
+// a file that it never had, and one such answer ends the build. Its own libraries come from Google's copy of it, and from itself only where the copy has none. gradle.properties says how
+// often a repository that is busy is asked again. build-logic/settings.gradle.kts has the same places for the plugins.
 pluginManagement {
     includeBuild("build-logic")
     repositories {
-        // Google's copy of Maven Central comes first: Maven Central refuses an address that asks for much (429), as those of
-        // shared computers do. Every file is compared with gradle/verification-metadata.xml, wherever it comes from.
+        exclusiveContent {
+            forRepository { gradlePluginPortal() }
+            filter {
+                includeGroupAndSubgroups("org.gradle")
+                includeGroup("info.solidsoft.gradle.pitest")
+            }
+        }
         maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "mavenCentralCopy" }
-        gradlePluginPortal()
         mavenCentral()
     }
 }
@@ -25,10 +33,13 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
+        // Robolectric's androidx.test parts
+        exclusiveContent {
+            forRepository { google() }
+            filter { includeGroupByRegex("androidx\\..*|com\\.android\\..*|com\\.google\\.android\\..*") }
+        }
         maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "mavenCentralCopy" }
         mavenCentral()
-        // Robolectric's androidx.test parts
-        google { content { includeGroupByRegex("androidx\\..*|com\\.android\\..*|com\\.google\\.android\\..*") } }
     }
 }
 
@@ -65,9 +76,9 @@ for ((name, test) in found) {
     project(":$name").projectDir = test
 }
 
-// The Kotlin projects around the images: the command line kt, the reader of the models, the generators of committed files, the steps of a release, the program of the computer
+// The Kotlin projects around the images: the command line kt, the reader of the models, the tests of image-plan, the generators of committed files, the steps of a release, the program of the computer
 // with the keys, and the harness for the tests of a shell program.
-for ((name, folder) in listOf("kt" to "tools/kt", "models" to "tools/models", "generate" to "tools/generate", "release" to "release", "signer" to "tools/sign", "shell-testkit" to "tools/shell-testkit")) {
+for ((name, folder) in listOf("kt" to "tools/kt", "models" to "tools/models", "image-plan-test" to "image-plan/test", "generate" to "tools/generate", "release" to "release", "signer" to "tools/sign", "shell-testkit" to "tools/shell-testkit")) {
     include(":$name")
     project(":$name").projectDir = file(folder)
 }

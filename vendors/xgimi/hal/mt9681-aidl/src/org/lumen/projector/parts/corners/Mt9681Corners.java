@@ -11,6 +11,7 @@ import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.geometry.GeometrySession;
 import org.lumen.projector.geometry.Keystone;
+import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.model.FeatureFile;
 import org.lumen.projector.model.Unit;
 
@@ -64,10 +65,13 @@ public final class Mt9681Corners implements CornersIo {
 
     @Override public int refusal() { return GeometrySession.gameFast(h) ? R.string.game_fast_keystone : 0; }
 
-    /** Each call stands alone, as on the stock: one that got lost does not keep the page shut. */
+    /** Each call stands alone, as on the stock: one that got lost does not keep the page shut. Without its mark on the disk nothing is opened. */
     @Override public boolean open(String who) {
         try {
             session.open();
+        } catch (OwedCalls.NotKept e) {
+            Log.w(Unit.TAG, who + ": " + e.getMessage());
+            return false;
         } catch (Exception e) {
             Log.w(Unit.TAG, who + " open: " + e);
         }

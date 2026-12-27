@@ -21,4 +21,9 @@ final class LanAddressTest {
         }
         assertWithMessage("no address").that(LanAddress.isLan(null)).isFalse();
     }
+
+    @Test void theOwnAddressIsOneOfTheLanOrNone() throws IOException {
+        String own = LanAddress.own();
+        assertWithMessage(own).that(own.isEmpty() || LanAddress.isLan(InetAddress.getByName(own))).isTrue();
+    }
 }

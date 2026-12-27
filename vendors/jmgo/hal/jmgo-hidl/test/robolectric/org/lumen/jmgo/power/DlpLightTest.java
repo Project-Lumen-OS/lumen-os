@@ -19,7 +19,7 @@ public final class DlpLightTest {
     private static final String LIGHT = "put 205 1";
 
     private final FakeShark shark = new FakeShark();
-    private final DlpLight light = new DlpLight(RuntimeEnvironment.getApplication(), new DlpPower(shark, shark, m -> { }, false));
+    private final DlpLight light = new DlpLight(RuntimeEnvironment.getApplication(), new DlpPower(shark, shark, m -> { }));
     private boolean on = true;
 
     private List<String> after(long ms) {
@@ -48,6 +48,27 @@ public final class DlpLightTest {
         assertThat(after(5_000)).isEmpty();
         on = true;
         assertThat(after(1_100)).contains(LIGHT);
+    }
+
+    /** The vendor's service starts again just then: the projector stayed dark until the next sleep. */
+    @Test public void aVendorThatDoesNotAnswerIsAskedAgain() {
+        slept();
+        shark.dead = true;
+        light.onScreenOn(() -> on);
+        assertThat(after(3_500)).contains(LIGHT);
+        shark.dead = false;
+        assertThat(after(1_100)).contains(LIGHT);
+        assertThat(after(5_000)).isEmpty();
+    }
+
+    @Test public void aSleepEndsTheTries() {
+        slept();
+        shark.dead = true;
+        light.onScreenOn(() -> on);
+        after(3_500);
+        light.onScreenOff();
+        shark.dead = false;
+        assertThat(after(5_000)).doesNotContain(LIGHT);
     }
 
     @Test public void aSleepEndsTheWait() {

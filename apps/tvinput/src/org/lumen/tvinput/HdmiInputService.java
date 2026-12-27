@@ -301,7 +301,7 @@ public class HdmiInputService extends TvInputService {
             }
             Log.i(TAG, "onCreateSession " + inputId + " deviceId=" + hw.getDeviceId()
                     + " port=" + hw.getHdmiPortId() + (cecDeviceId >= 0 ? " cec device " + cecDeviceId : ""));
-            return new HdmiSession(this, inputId, info, hw, cecDeviceId);
+            return new HdmiSession(this, inputId, info, hw, cecDeviceId, HdmiDoor.session(this, inputId));
         } catch (Throwable t) {
             // null -> the framework reports onConnectionFailed to the TvView.
             Log.e(TAG, "onCreateSession failed for " + inputId, t);

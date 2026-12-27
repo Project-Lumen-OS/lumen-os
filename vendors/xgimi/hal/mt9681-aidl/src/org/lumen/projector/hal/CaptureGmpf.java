@@ -7,19 +7,21 @@ import android.os.ParcelFileDescriptor;
 import android.os.RemoteException;
 
 import org.lumen.aipq.VssWire;
-import org.lumen.projector.modules.CaptureHal;
 
 /** MediaTek's frame capture, a service with a guard of its own (GmpfIface.MTK_VSS). */
-public final class CaptureGmpf extends Gmpf implements CaptureHal {
-    @Override public int vssInit() throws RemoteException {
+public final class CaptureGmpf extends Gmpf {
+    /** vssInit: VssWire.OK when the service takes a session. */
+    public int vssInit() throws RemoteException {
         return call(GmpfCall.VSS_INIT, null, Parcel::readInt);
     }
 
-    @Override public int[] vssPrepare() throws RemoteException {
+    /** prepare: {vssRet, vssHandle}, null without a result. */
+    public int[] vssPrepare() throws RemoteException {
         return call(GmpfCall.VSS_PREPARE, null, p -> VssWire.prepared(vssIn(p)));
     }
 
-    @Override public int[] vssCapture(int handle, int point, int width, int height, ParcelFileDescriptor buffer, int size)
+    /** captureOneSync of one frame into our buffer (one dma-buf descriptor of size bytes): {vssRet, width, height, format}. */
+    public int[] vssCapture(int handle, int point, int width, int height, ParcelFileDescriptor buffer, int size)
             throws RemoteException {
         if (buffer == null || width <= 0 || height <= 0 || size < width * height * 4) {
             throw new IllegalArgumentException("capture " + width + "x" + height + " into " + size + " bytes");
@@ -28,12 +30,13 @@ public final class CaptureGmpf extends Gmpf implements CaptureHal {
                 p -> VssWire.captured(vssIn(p)));
     }
 
-    @Override public int vssClear(int handle) throws RemoteException {
+    /** clear: the session's end. */
+    public int vssClear(int handle) throws RemoteException {
         return call(GmpfCall.VSS_CLEAR, p -> p.writeInt(handle), Parcel::readInt);
     }
 
     /** HardwareBuffer.writeToParcel = the flattened GraphicBuffer (VssWire.graphicBuffer), then its descriptors. */
-    @Override public ParcelFileDescriptor[] dmabufs(HardwareBuffer b) {
+    public ParcelFileDescriptor[] dmabufs(HardwareBuffer b) {
         Parcel p = Parcel.obtain();
         try {
             b.writeToParcel(p, 0);
@@ -69,8 +72,6 @@ public final class CaptureGmpf extends Gmpf implements CaptureHal {
     private static VssWire.In vssIn(Parcel p) {
         return new VssWire.In() {
             @Override public int i32() { return p.readInt(); }
-
-            @Override public long i64() { return p.readLong(); }
 
             @Override public int pos() { return p.dataPosition(); }
 

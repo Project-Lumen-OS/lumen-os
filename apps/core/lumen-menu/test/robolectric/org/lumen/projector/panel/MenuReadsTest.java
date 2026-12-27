@@ -29,10 +29,12 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
+import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ResultKind;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.ChoiceRow;
@@ -283,7 +285,7 @@ public final class MenuReadsTest {
     /** The voice assistant keeps its rows itself: they are there while it is, and none of their writes is one to the device. */
     @Test
     public void theRowsOfTheVoiceAreTheAssistants() throws Exception {
-        assertThat(ModuleScreens.available(app, FeatureId.VOICE_SPEAK)).isFalse();
+        assertThat(new ModuleScreens(app, MenuProfile.parse("{}")).available(FeatureId.VOICE_SPEAK)).isFalse();
         List<String> kept = new ArrayList<>();
         VoiceRows.install(new VoiceRows.Owner() {
             @Override public boolean available(android.content.Context c) { return true; }
@@ -318,13 +320,16 @@ public final class MenuReadsTest {
         org.lumen.privacy.OlderImage.teller(updater::add);
         org.lumen.privacy.OlderImage.updater(org.lumen.privacy.OlderImage.Updater.ON);
         try {
-            assertThat(ModuleScreens.available(app, FeatureId.SETTINGS_NO_CONTACT)).isFalse();
-            assertThat(ModuleScreens.set(app, FeatureId.SETTINGS_NO_CONTACT, "on")).isFalse();
-            assertThat(ModuleScreens.available(app, FeatureId.SETTINGS_STATS)).isTrue();
-            assertThat(ModuleScreens.get(app, FeatureId.SETTINGS_STATS)).isEqualTo("on");
-            assertThat(ModuleScreens.set(app, FeatureId.SETTINGS_STATS, "off")).isTrue();
+            ModuleScreens rows = new ModuleScreens(app, MenuProfile.parse("{}"));
+            List<ResultKind> written = new ArrayList<>();
+            assertThat(rows.available(FeatureId.SETTINGS_NO_CONTACT)).isFalse();
+            rows.set(FeatureId.SETTINGS_NO_CONTACT, "on", r -> written.add(r.kind));
+            assertThat(rows.available(FeatureId.SETTINGS_STATS)).isTrue();
+            assertThat(rows.value(FeatureId.SETTINGS_STATS)).isEqualTo("on");
+            rows.set(FeatureId.SETTINGS_STATS, "off", r -> written.add(r.kind));
+            assertThat(written).containsExactly(ResultKind.FAILED, ResultKind.DONE).inOrder();
             assertThat(updater).containsExactly(false);
-            assertThat(ModuleScreens.get(app, FeatureId.SETTINGS_STATS)).isEqualTo("off");
+            assertThat(rows.value(FeatureId.SETTINGS_STATS)).isEqualTo("off");
         } finally {
             org.lumen.privacy.OlderImage.teller(null);
             org.lumen.privacy.OlderImage.updater(null);

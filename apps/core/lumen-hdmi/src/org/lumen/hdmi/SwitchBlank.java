@@ -85,24 +85,4 @@ public final class SwitchBlank {
             if (mine == job) o.screen(true);
         });
     }
-
-    /**
-     * The feature's value in a stock feature.xml text ({@code <feature key="K" value="V"/>} lines), {@code def} when
-     * the key is absent or the text is null; only the exact value "true" is true (stock Feature.isTrue:
-     * Intrinsics.areEqual("true", GmFeatureSupportUtils.getFeatureValue(key, "false"))).
-     */
-    public static boolean featureOn(String featureXml, String key, boolean def) {
-        if (featureXml == null) return def;
-        String k = "key=\"" + key + "\"";
-        for (String line : featureXml.split("\n")) {
-            int i = line.indexOf(k);
-            if (i < 0 || line.trim().startsWith("<!--")) continue;
-            int v = line.indexOf("value=\"", i);
-            if (v < 0) continue;
-            int e = line.indexOf('"', v + 7);
-            if (e < 0) continue;
-            return "true".equals(line.substring(v + 7, e));
-        }
-        return def;
-    }
 }

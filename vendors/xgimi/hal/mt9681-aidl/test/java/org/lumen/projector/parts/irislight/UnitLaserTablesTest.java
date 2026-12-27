@@ -38,6 +38,20 @@ public final class UnitLaserTablesTest {
         assertThat(tops()).isEqualTo(new int[] {8, 7});
         assertThat(UnitLaserTables.read(dir.toFile()).modes()).containsExactly(0, 16, 24);
         assertThat(UnitLaserTables.read(dir.toFile()).at(40)).isEmpty();
+        for (int[][] table : UnitLaserTables.read(dir.toFile()).at(F7)) assertWithMessage("the ten levels of the menu").that(table).hasLength(10);
+    }
+
+    /** A mode of the Dangbei S9 Ultra Max has a level behind the last one, as bright as that. Nobody can choose it. */
+    @Test
+    void theLastLevelMayStandThereTwice() {
+        LaserTables.unit(dir, 8, 7);
+        int[][] twelve = java.util.Arrays.copyOf(table(7), 12);
+        twelve[11] = twelve[10];
+        LaserTables.write(dir, name("1200", F7), file(twelve));
+        assertThat(tops()).isEqualTo(new int[] {8, 7});
+        twelve[11] = currents(900);
+        LaserTables.write(dir, name("1200", F7), file(twelve));
+        assertThat(tops()).isNull();
     }
 
     /** The zoom may change at any time, so the darkest segment counts. */

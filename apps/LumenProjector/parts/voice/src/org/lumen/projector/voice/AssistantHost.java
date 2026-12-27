@@ -3,9 +3,11 @@ package org.lumen.projector.voice;
 
 import android.content.Context;
 
+import org.lumen.menu.FeatureId;
 import org.lumen.projector.Family;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.home.HomeSearch;
+import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.PanelHost;
@@ -20,6 +22,8 @@ public final class AssistantHost implements VoiceHost {
 
     /** {@code lowPower}: a weak graphics chip draws the capsule. */
     public AssistantHost(boolean lowPower) { this.lowPower = lowPower; }
+
+    @Override public boolean has(Context c, FeatureId row) { return ProjectorMenu.store(c).profile().has(row); }
 
     @Override public void autofocus(Context c) { Family.keys().autofocus(c); }
 

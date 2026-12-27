@@ -52,30 +52,32 @@ public final class SignalFormat {
 
     /** Vendor getAspectRatio: 0 4:3, 1 16:9, 2 auto, 4 original, 5 21:9, 6 32:9. */
     public static String aspectSettingToken(int v) {
-        switch (v) {
-            case 0: return ASPECT_4_3;
-            case 1: return ASPECT_16_9;
-            case 2: return ASPECT_AUTO;
-            case 4: return ASPECT_ORIGINAL;
-            case 5: return ASPECT_21_9;
-            case 6: return ASPECT_32_9;
-            default: return null;
-        }
+        return switch (v) {
+            case 0 -> ASPECT_4_3;
+            case 1 -> ASPECT_16_9;
+            case 2 -> ASPECT_AUTO;
+            case 4 -> ASPECT_ORIGINAL;
+            case 5 -> ASPECT_21_9;
+            case 6 -> ASPECT_32_9;
+            default -> null;
+        };
     }
 
-    public static String hdrKey(int type) {
-        switch (type) {
-            case HDR_SDR: return SignalText.HDR_SDR;
-            case HDR_HDR10: return SignalText.HDR_HDR10;
-            case HDR_DOLBY: return SignalText.HDR_DOLBY;
-            case HDR_HLG: return SignalText.HDR_HLG;
-            case HDR_HDR10_PLUS: return SignalText.HDR_HDR10_PLUS;
-            case HDR_VIVID: return SignalText.HDR_VIVID;
-            default: return type > 0 ? SignalText.HDR_OTHER : null;
-        }
+    /** The text key of an HDR kind, null when it is not known or none. */
+    public static String hdrKey(Integer type) {
+        if (type == null) return null;
+        return switch (type) {
+            case HDR_SDR -> SignalText.HDR_SDR;
+            case HDR_HDR10 -> SignalText.HDR_HDR10;
+            case HDR_DOLBY -> SignalText.HDR_DOLBY;
+            case HDR_HLG -> SignalText.HDR_HLG;
+            case HDR_HDR10_PLUS -> SignalText.HDR_HDR10_PLUS;
+            case HDR_VIVID -> SignalText.HDR_VIVID;
+            default -> type > 0 ? SignalText.HDR_OTHER : null;
+        };
     }
 
-    public static boolean isHdr(Integer type) { return type != null && type != HDR_SDR && hdrKey(type) != null; }
+    public static boolean isHdr(Integer type) { return type != null && type > HDR_SDR; }
 
     /**
      * The HDR kind the panel names: the vendor's read, except where the HDMI receiver's report of the signal on screen
@@ -114,27 +116,38 @@ public final class SignalFormat {
 
     /** Vendor getHdmiRange: 0 auto, 1 full, 2 limited. */
     public static String rangeToken(int v) {
-        switch (v) {
-            case 0: return RANGE_AUTO;
-            case 1: return RANGE_FULL;
-            case 2: return RANGE_LIMITED;
-            default: return null;
-        }
+        return switch (v) {
+            case 0 -> RANGE_AUTO;
+            case 1 -> RANGE_FULL;
+            case 2 -> RANGE_LIMITED;
+            default -> null;
+        };
     }
 
-    public static String rangeKey(String token) {
-        if (RANGE_AUTO.equals(token)) return SignalText.RANGE_AUTO;
-        if (RANGE_FULL.equals(token)) return SignalText.RANGE_FULL;
-        if (RANGE_LIMITED.equals(token)) return SignalText.RANGE_LIMITED;
-        return null;
+    /**
+     * The range row's text key: the setting, and with Auto the range the signal asks for when the receiver told it
+     * ("Auto (Full)"); null when the setting was not read.
+     */
+    public static String rangeKey(String setting, String applied) {
+        if (setting == null) return null;
+        return switch (setting) {
+            case RANGE_AUTO -> HdmiRxInfo.FULL.equals(applied) ? SignalText.RANGE_AUTO_FULL
+                    : HdmiRxInfo.LIMITED.equals(applied) ? SignalText.RANGE_AUTO_LIMITED : SignalText.RANGE_AUTO;
+            case RANGE_FULL -> SignalText.RANGE_FULL;
+            case RANGE_LIMITED -> SignalText.RANGE_LIMITED;
+            default -> null;
+        };
     }
 
     public static String edidKey(String token) {
-        if (EDID_14.equals(token)) return SignalText.EDID_14;
-        if (EDID_20.equals(token)) return SignalText.EDID_20;
-        if (EDID_21.equals(token)) return SignalText.EDID_21;
-        if (EDID_AUTO.equals(token)) return SignalText.EDID_AUTO;
-        return null;
+        if (token == null) return null;
+        return switch (token) {
+            case EDID_14 -> SignalText.EDID_14;
+            case EDID_20 -> SignalText.EDID_20;
+            case EDID_21 -> SignalText.EDID_21;
+            case EDID_AUTO -> SignalText.EDID_AUTO;
+            default -> null;
+        };
     }
 
     /**
@@ -149,58 +162,61 @@ public final class SignalFormat {
 
     /** Vendor getEdidVersion: 0 HDMI 1.4, 1 HDMI 2.0, 2 chosen by the game mode, 3 HDMI 2.1. */
     public static String edidToken(int v) {
-        switch (v) {
-            case 0: return EDID_14;
-            case 1: return EDID_20;
-            case 2: return EDID_AUTO;
-            case 3: return EDID_21;
-            default: return null;
-        }
+        return switch (v) {
+            case 0 -> EDID_14;
+            case 1 -> EDID_20;
+            case 2 -> EDID_AUTO;
+            case 3 -> EDID_21;
+            default -> null;
+        };
     }
 
     /** Settings.Global encoded_surround_output: 0 auto, 1 never (PCM), 2 always (passthrough), 3 manual. */
     public static String soundFormatToken(int v) {
-        switch (v) {
-            case 0: return FMT_AUTO;
-            case 1: return FMT_PCM;
-            case 2: return FMT_PASS;
-            case 3: return FMT_MANUAL;
-            default: return null;
-        }
+        return switch (v) {
+            case 0 -> FMT_AUTO;
+            case 1 -> FMT_PCM;
+            case 2 -> FMT_PASS;
+            case 3 -> FMT_MANUAL;
+            default -> null;
+        };
     }
 
     public static String soundFormatKey(String token) {
-        if (FMT_AUTO.equals(token)) return SignalText.FMT_AUTO;
-        if (FMT_PCM.equals(token)) return SignalText.FMT_PCM;
-        if (FMT_PASS.equals(token)) return SignalText.FMT_PASS;
-        if (FMT_MANUAL.equals(token)) return SignalText.FMT_MANUAL;
-        return null;
+        if (token == null) return null;
+        return switch (token) {
+            case FMT_AUTO -> SignalText.FMT_AUTO;
+            case FMT_PCM -> SignalText.FMT_PCM;
+            case FMT_PASS -> SignalText.FMT_PASS;
+            case FMT_MANUAL -> SignalText.FMT_MANUAL;
+            default -> null;
+        };
     }
 
     public static String outKey(String token) {
         if (token == null) return null;
-        switch (token) {
-            case OUT_SPEAKER: return SignalText.OUT_SPEAKER;
-            case OUT_ARC: return SignalText.OUT_ARC;
-            case OUT_EARC: return SignalText.OUT_EARC;
-            case OUT_BT: return SignalText.OUT_BT;
-            case OUT_USB: return SignalText.OUT_USB;
-            case OUT_WIRED: return SignalText.OUT_WIRED;
-            case OUT_HDMI: return SignalText.OUT_HDMI;
-            default: return SignalText.OUT_OTHER;
-        }
+        return switch (token) {
+            case OUT_SPEAKER -> SignalText.OUT_SPEAKER;
+            case OUT_ARC -> SignalText.OUT_ARC;
+            case OUT_EARC -> SignalText.OUT_EARC;
+            case OUT_BT -> SignalText.OUT_BT;
+            case OUT_USB -> SignalText.OUT_USB;
+            case OUT_WIRED -> SignalText.OUT_WIRED;
+            case OUT_HDMI -> SignalText.OUT_HDMI;
+            default -> SignalText.OUT_OTHER;
+        };
     }
 
     /** HdmiRxInfo colour format -> "RGB 4:4:4", "YUV 4:2:2" (the words that the menu shows); null for unknown. */
     public static String colorFormat(String token) {
         if (token == null) return null;
-        switch (token) {
-            case HdmiRxInfo.RGB: return "RGB 4:4:4";
-            case HdmiRxInfo.YUV444: return "YUV 4:4:4";
-            case HdmiRxInfo.YUV422: return "YUV 4:2:2";
-            case HdmiRxInfo.YUV420: return "YUV 4:2:0";
-            default: return null;
-        }
+        return switch (token) {
+            case HdmiRxInfo.RGB -> "RGB 4:4:4";
+            case HdmiRxInfo.YUV444 -> "YUV 4:4:4";
+            case HdmiRxInfo.YUV422 -> "YUV 4:2:2";
+            case HdmiRxInfo.YUV420 -> "YUV 4:2:0";
+            default -> null;
+        };
     }
 
     /** "0.005" for a mastering black of 50 (1/10000 cd/m2), with the language's decimal separator. */
@@ -217,19 +233,19 @@ public final class SignalFormat {
     /** HdmiRxInfo colorimetry -> its standard name (not translated); null for unknown. */
     public static String colorimetry(String token) {
         if (token == null) return null;
-        switch (token) {
-            case HdmiRxInfo.BT601: return "BT.601";
-            case HdmiRxInfo.BT709: return "BT.709";
-            case HdmiRxInfo.BT2020: return "BT.2020";
-            case HdmiRxInfo.BT2020_CL: return "BT.2020 CL";
-            case HdmiRxInfo.XVYCC601: return "xvYCC 601";
-            case HdmiRxInfo.XVYCC709: return "xvYCC 709";
-            case HdmiRxInfo.SYCC601: return "sYCC 601";
-            case HdmiRxInfo.OPYCC601: return "opYCC 601";
-            case HdmiRxInfo.OPRGB: return "opRGB";
-            case HdmiRxInfo.P3: return "DCI-P3";
-            default: return null;
-        }
+        return switch (token) {
+            case HdmiRxInfo.BT601 -> "BT.601";
+            case HdmiRxInfo.BT709 -> "BT.709";
+            case HdmiRxInfo.BT2020 -> "BT.2020";
+            case HdmiRxInfo.BT2020_CL -> "BT.2020 CL";
+            case HdmiRxInfo.XVYCC601 -> "xvYCC 601";
+            case HdmiRxInfo.XVYCC709 -> "xvYCC 709";
+            case HdmiRxInfo.SYCC601 -> "sYCC 601";
+            case HdmiRxInfo.OPYCC601 -> "opYCC 601";
+            case HdmiRxInfo.OPRGB -> "opRGB";
+            case HdmiRxInfo.P3 -> "DCI-P3";
+            default -> null;
+        };
     }
 
     /**
@@ -240,23 +256,13 @@ public final class SignalFormat {
      */
     public static boolean sameSpace(String rx, String vendor) {
         if (rx == null || vendor == null) return false;
-        switch (vendor) {
-            case "bt2020": return HdmiRxInfo.BT2020.equals(rx) || HdmiRxInfo.BT2020_CL.equals(rx);
-            case "p3": return HdmiRxInfo.P3.equals(rx);
-            case "bt709": return HdmiRxInfo.BT709.equals(rx);
-            case "adobe": return HdmiRxInfo.OPRGB.equals(rx);
-            default: return false;
-        }
-    }
-
-    /**
-     * The range row's text key: the setting, and with Auto the range the signal asks for when the receiver told it
-     * ("Auto (Full)"); null when the setting was not read.
-     */
-    public static String rangeKey(String setting, String applied) {
-        if (RANGE_AUTO.equals(setting) && HdmiRxInfo.FULL.equals(applied)) return SignalText.RANGE_AUTO_FULL;
-        if (RANGE_AUTO.equals(setting) && HdmiRxInfo.LIMITED.equals(applied)) return SignalText.RANGE_AUTO_LIMITED;
-        return rangeKey(setting);
+        return switch (vendor) {
+            case "bt2020" -> HdmiRxInfo.BT2020.equals(rx) || HdmiRxInfo.BT2020_CL.equals(rx);
+            case "p3" -> HdmiRxInfo.P3.equals(rx);
+            case "bt709" -> HdmiRxInfo.BT709.equals(rx);
+            case "adobe" -> HdmiRxInfo.OPRGB.equals(rx);
+            default -> false;
+        };
     }
 
     /** Refuse a misdecoded or empty timing (the same bounds as the menu's HdmiSignal.plausible). */

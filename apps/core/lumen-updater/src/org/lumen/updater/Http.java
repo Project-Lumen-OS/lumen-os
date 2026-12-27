@@ -4,26 +4,24 @@ package org.lumen.updater;
 import android.content.Context;
 
 import org.lumen.download.HttpError;
-import org.lumen.download.ParallelDownload;
+import org.lumen.download.HttpRequest;
 import org.lumen.privacy.NoContact;
 import org.lumen.privacy.OneConnection;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.SecureRandom;
 import java.util.Set;
 
 /**
  * HTTPS only. Every request starts at the stable GitHub URL, which redirects to a short-lived CDN URL
  * (ParallelDownload resolves it again when the CDN refuses it). The redirects are followed by hand, at most five
- * (ParallelDownload.request): every next address is asked of {@link #OPENER} (https, and the switch "No contact with
+ * (HttpRequest.request): every next address is asked of {@link #OPENER} (https, and the switch "No contact with
  * Lumen servers" still off) and opened through {@link #open} before it is connected. Every request is one connection
  * (OneConnection): the JDK's silent resend of a request whose connection ended is refused. Only a User-Agent is sent:
- * no device id. The one exception is {@link #post}, used only by Stats (the anonymous version count the user can
- * turn off).
+ * no device id.
  */
 public final class Http {
     private Http() {}
@@ -44,7 +42,7 @@ public final class Http {
      * The opener of every request of the updater (manifests, signatures, ParallelDownload's parts): a redirect may only
      * lead to https while the switch is off, whatever host it names.
      */
-    static final ParallelDownload.Opener OPENER = new ParallelDownload.Opener() {
+    static final HttpRequest.Opener OPENER = new HttpRequest.Opener() {
         @Override public HttpURLConnection open(String url) throws IOException {
             return Http.open(url);
         }
@@ -60,7 +58,7 @@ public final class Http {
         Context net = sNet;
         if (net == null || !NoContact.allows(net, url)) throw new IOException("no contact with Lumen servers: " + url);
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setInstanceFollowRedirects(false);   // by hand, hop by hop (ParallelDownload.request)
+        c.setInstanceFollowRedirects(false);   // by hand, hop by hop (HttpRequest.request)
         OneConnection.apply(c);
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
@@ -72,7 +70,7 @@ public final class Http {
 
     /** The file at {@code url}. Its connection is in {@code open} while it is open, so that a stop can cut it. */
     static byte[] fetch(String url, int maxBytes, Set<HttpURLConnection> open) throws IOException {
-        return read(ParallelDownload.request(OPENER, url, c -> { }, open), url, maxBytes);
+        return read(HttpRequest.request(OPENER, url, c -> { }, open), url, maxBytes);
     }
 
     /**
@@ -81,7 +79,7 @@ public final class Http {
      * has seen (GitHub ignores it and redirects to the current asset). The redirect is resolved anew every time.
      */
     public static byte[] fetchFresh(String url, int maxBytes) throws IOException {
-        HttpURLConnection h = ParallelDownload.request(OPENER, fresh(url), c -> {
+        HttpURLConnection h = HttpRequest.request(OPENER, fresh(url), c -> {
             c.setIfModifiedSince(0);
             c.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
             c.setRequestProperty("Pragma", "no-cache");
@@ -89,7 +87,7 @@ public final class Http {
         return read(h, url, maxBytes);
     }
 
-    private static final java.security.SecureRandom NONCE = new java.security.SecureRandom();
+    private static final SecureRandom NONCE = new SecureRandom();
 
     /** {@code url} with a query parameter of its own: lumen_nc=&lt;random&gt;. */
     static String fresh(String url) {
@@ -104,37 +102,10 @@ public final class Http {
             if (code != 200) throw new HttpError(code, "HTTP " + code + " for " + url);
             if (!c.getURL().getProtocol().equals("https")) throw new IOException("redirected off https");
             try (InputStream in = c.getInputStream()) {
-                ByteArrayOutputStream bo = new ByteArrayOutputStream();
-                byte[] b = new byte[16384];
-                int n;
-                while ((n = in.read(b)) > 0) {
-                    bo.write(b, 0, n);
-                    if (bo.size() > maxBytes) throw new IOException("response too large: " + url);
-                }
-                return bo.toByteArray();
+                return HttpRequest.read(in, maxBytes);
             }
         } finally {
             c.disconnect();
         }
     }
-
-    /** POST a small JSON body, no redirects followed, short timeouts; any answer but 2xx is an error. */
-    public static void post(String url, byte[] json, int timeoutMs) throws IOException {
-        HttpURLConnection c = open(url);
-        try {
-            c.setConnectTimeout(timeoutMs);
-            c.setReadTimeout(timeoutMs);
-            c.setDoOutput(true);
-            c.setFixedLengthStreamingMode(json.length);
-            c.setRequestProperty("Content-Type", "application/json");
-            try (OutputStream out = c.getOutputStream()) {
-                out.write(json);
-            }
-            int code = c.getResponseCode();
-            if (code / 100 != 2) throw new HttpError(code, "HTTP " + code + " for " + url);
-        } finally {
-            c.disconnect();
-        }
-    }
-
 }

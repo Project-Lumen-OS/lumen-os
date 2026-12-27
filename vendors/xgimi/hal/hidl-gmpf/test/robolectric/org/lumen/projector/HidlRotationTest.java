@@ -89,7 +89,19 @@ public final class HidlRotationTest extends GmpfSession {
         assertThat(led).isEqualTo(1);
     }
 
-    /** The app died under the card: its next start gives the vendor the end of the session. */
+    /** Else the real-time keystone of the user would stay off until the next restart of the vendor. */
+    @Test public void aKeystoneThatDidNotComeBackIsAskedForAgain() {
+        boot();
+        openRow();
+        order();
+        Vendor.lose("573(2, 1)", 1);
+        press(KeyEvent.KEYCODE_BACK);
+        run(6_000);
+        assertThat(order()).containsAtLeast("573(2, 1) lost", "573(2, 1)").inOrder();
+        assertThat(OwedStore.calls(app).owed("realtime_paused")).isFalse();
+    }
+
+    /** The app died under the card, in the words of an older version too: its next start gives the vendor the end of the session. */
     @Test public void aCardThatADeadProcessLeftOpenIsClosed() {
         boot();
         OwedStore.calls(app).owe("rotate_screen");

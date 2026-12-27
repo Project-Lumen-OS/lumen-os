@@ -25,11 +25,6 @@ public final class LocalFs implements Fs {
     }
 
     @Override
-    public String id() {
-        return "local:" + rootPath;
-    }
-
-    @Override
     public boolean writable() {
         return root.canWrite();
     }

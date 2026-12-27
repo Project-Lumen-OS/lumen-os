@@ -5,6 +5,7 @@
     <string name="eye_off_desc">Biri objektife baktığında görüntü artık karartılmaz. Gözlerinizi koruyun ve doğrudan ışığa bakmayın.</string>
     <string name="eye_on_title">Göz koruması açılsın mı?</string>
     <string name="eye_on_desc">Kamera ve mesafe sensörü objektifin önündeki alanı izler ve biri ona baktığında görüntüyü karartır.</string>
+    <string name="eye_first_on">Göz koruması açık. Hızlı menüden kapatabilirsiniz.</string>
     <string name="ceiling_title">Tavana monte edilsin mi?</string>
     <string name="ceiling_desc">Görüntü ters çevrilir. Tavanda bazı işlevler kullanılamaz.</string>
     <string name="ceiling_confirm">Değiştir</string>

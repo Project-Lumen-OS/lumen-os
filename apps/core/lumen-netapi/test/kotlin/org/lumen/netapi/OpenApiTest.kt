@@ -8,8 +8,8 @@ import java.security.SecureRandom
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.lumen.control.KeyAction
+import org.lumen.control.Projector
 import org.lumen.control.RemoteKey
-import org.lumen.json.Json
 
 /**
  * The OpenAPI document the projector serves and the Lumen site shows (assets/lumen_netapi/openapi.json) against the
@@ -19,7 +19,7 @@ import org.lumen.json.Json
  */
 class OpenApiTest {
     private val assets = File(System.getProperty("netapi.assets"))
-    private val doc = Json.parse(File(assets, "openapi.json").readText()) as Map<*, *>
+    private val doc = Http.parse(File(assets, "openapi.json").readText()) as Map<*, *>
     private val paths = doc["paths"] as Map<*, *>
     private val components = doc["components"] as Map<*, *>
     private val schemas = components["schemas"] as Map<*, *>
@@ -138,7 +138,7 @@ class OpenApiTest {
     /** A program that uses the network API is written after this document: an answer with another word would be one that it does not know. */
     @Test fun everyRefusalHasACodeOfTheDocument() {
         val seen = sortedSetOf<String>()
-        fun take(r: Http.Response) { if (r.status >= 400) seen += ((Json.parse(r.body) as Map<*, *>)["error"] as Map<*, *>)["code"].toString() }
+        fun take(r: Http.Response) { if (r.status >= 400) seen += ((Http.parse(r.body) as Map<*, *>)["error"] as Map<*, *>)["code"].toString() }
         fun ask(method: String, path: String, token: String?, body: String?, type: String = "application/json") =
             take(router.handle(Http.Request(method, path, listOfNotNull(token?.let { "authorization" to "Bearer $it" }, "content-type" to type).toMap(), body ?: "")))
         for (o in operations) {

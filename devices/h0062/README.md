@@ -12,8 +12,7 @@ V1.2.99 have the X50 kernel, kernel config, boot ramdisk, fstab, boot HAL, super
   (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0062_model_prop.txt` = the stock H0062 file without its identity keys, `persist.sys.*` and the first-start keys). No tool names
   this model.
 - Every other image is refused on it by the install for good (`vendors/xgimi/apps/live-installer`), whose table is made of `[release]`.
-- HAL: the X50 apps and allow lists unchanged, `org.lumen.hal.GmpfModel` row with `GmpfHash.TITAN_RULE` (the X50 rule plus
-  the v1.2.99 hash ad74d059 on exactly v1.2.99). The v1.2.99 table `devices/h0062/research/aidl_codes_v1299.tsv` is the
-  v1.2.64 table plus 20 appended methods, none of them ours. Blobs: set `x50-v1264-c` (the v1.2.99 eye-protection pair).
+- HAL: the X50 apps and their calls unchanged, the firmwares of the line in `hal_firmwares`: those of the X50 and, each on that
+  firmware alone, v1.2.99 and v1.3.44, which only have calls more (`vendors/xgimi/hal-tables/gmpf-aidl`), none of them ours. Blobs: set `x50-v1264-c` (the v1.2.99 eye-protection pair).
 - Menu: `menu.json` follows the stock tree (product dianahypro, the Max tree dianahymax is the same bytes): the X50 Ultra's rows with the light level, the iris and the DLP dynamic black (`StockLight`, the stock tree has them), picture
   modes standard / movie / sport / Filmmaker / ISF day / ISF night / performance (`vendors/xgimi/lines/titan/hal/picture_modes.tsv`).

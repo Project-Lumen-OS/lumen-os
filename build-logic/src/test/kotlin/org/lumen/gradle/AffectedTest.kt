@@ -37,6 +37,13 @@ class AffectedTest {
         assertEquals(false, of("docs/HOME.md").apps)
     }
 
+    /** They are a row of their own, which every change asks. */
+    @Test
+    fun `a test of the images makes no package`() {
+        of("image-plan/test/kotlin/A.kt").run { assertEquals(emptySet<String>() to false, modules to apps); assertEquals(null, whole) }
+        assertTrue(of("image-plan/layer/bases.tsv").apps)
+    }
+
     @Test
     fun `what nobody knows asks everybody`() {
         for (path in listOf("something/new.txt", "build-logic/build.gradle.kts", "gradle/libs.versions.toml", ".github/workflows/check.yml", "settings.gradle.kts", "inputs.lock", "tools/models/src/A.kt"))

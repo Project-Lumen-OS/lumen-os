@@ -4,9 +4,10 @@ package org.lumen.release.publish
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import org.lumen.imageplan.line
+import org.lumen.imageplan.readJsonObject
 import org.lumen.release.Certificate
 import org.lumen.release.Certificates
-import org.lumen.models.Json
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.SUMS
@@ -48,9 +49,8 @@ class Signatures(private val place: Path, private val certificates: Certificates
     fun sums(facts: ReleaseFacts, kit: Path) {
         val channels = (facts as? ReleaseFacts.Updates)?.channels.orEmpty().associate { "channel/${it.file}" to it.name }
         for ((name, channel) in channels) {
-            val said = Json.parse(Files.readAllBytes(kit.resolve(name))) as Json.Table
-            val wanted = Json.table("device" to (facts as ReleaseFacts.Updates).wire, "channel" to channel, "version" to "${facts.version}", "version_code" to facts.code)
-            val other = wanted.of.filter { (key, value) -> said[key] != value }.keys
+            val said = readJsonObject(Files.readAllBytes(kit.resolve(name)))
+            val other = (facts as ReleaseFacts.Updates).differs(channel, said).keys
             need(other.isEmpty()) { "$name is not of this release: ${other.joinToString(", ") { "$it ${said[it]?.line()}" }}" }
         }
         sign(QuestionKind.SUMS, facts.model.id, "${facts.version}", certificates.of(facts), kit, listOf(SUMS) + channels.keys)

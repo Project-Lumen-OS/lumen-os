@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuLook;
@@ -17,15 +18,17 @@ final class MenuLookPrefs {
         return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** The token of {@code f} as stored (the default when nothing is). */
+    private static String key(FeatureId f) { return f == FeatureId.SETTINGS_MENU_SIDE ? K_SIDE : K_DENSITY; }
+
+    /** The token of settings.menu_side or settings.menu_density as stored, the default when nothing is or it cannot be read. */
     static String get(Context c, FeatureId f) {
+        String stored = null;
         try {
-            if (f == FeatureId.SETTINGS_MENU_SIDE) return MenuLook.side(prefs(c).getString(K_SIDE, null), rtl(c));
-            if (f == FeatureId.SETTINGS_MENU_DENSITY) return MenuLook.density(prefs(c).getString(K_DENSITY, null));
+            stored = prefs(c).getString(key(f), null);
         } catch (RuntimeException e) {
-            // the defaults below
+            Log.w(MenuController.TAG, "the look of the menu: " + e);
         }
-        return f == FeatureId.SETTINGS_MENU_SIDE ? MenuLook.side(null, rtl(c)) : f == FeatureId.SETTINGS_MENU_DENSITY ? MenuLook.NORMAL : null;
+        return f == FeatureId.SETTINGS_MENU_SIDE ? MenuLook.side(stored, rtl(c)) : MenuLook.density(stored);
     }
 
     /** True in a right-to-left language (Arabic, Hebrew, Persian): the default side is then the right one. */
@@ -35,9 +38,9 @@ final class MenuLookPrefs {
 
     /** Stores a token of {@code f}; false for a value the setting does not take or a failed write. */
     static boolean set(Context c, FeatureId f, String value) {
-        if (!MenuLook.valid(f, value)) return false;
+        if (!f.choices.has(value)) return false;
         try {
-            return prefs(c).edit().putString(f == FeatureId.SETTINGS_MENU_SIDE ? K_SIDE : K_DENSITY, value).commit();
+            return prefs(c).edit().putString(key(f), value).commit();
         } catch (RuntimeException e) {
             return false;
         }

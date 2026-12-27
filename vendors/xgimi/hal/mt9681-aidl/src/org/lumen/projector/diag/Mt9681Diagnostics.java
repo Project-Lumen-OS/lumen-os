@@ -61,7 +61,7 @@ public final class Mt9681Diagnostics implements DiagPanel.Source {
                 .read("DM 67 light on for the eye protection", g.power::eyeScreenOn)
                 .read("DM 7 light level", g.picture::lightLevel)
                 .read("Light standby in place of the deep sleep", () -> {
-                    String why = SleepSequences.lightStandby(g.power, false, false);
+                    String why = SleepSequences.lightStandby(g.power, false);
                     return why == null ? "no" : why;
                 })
                 .read("HDR type", g.picture::hdrType)

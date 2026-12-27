@@ -13,6 +13,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.RowForm;
 import org.lumen.menu.RowLook;
+import org.lumen.menu.Section;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.menu.quick.Density;
 import org.lumen.menu.quick.EditResult;
@@ -143,7 +144,7 @@ final class QuickCard {
             if (v != null) views.put(pl.id, v);
         }
         card.setContent(QuickPacker.pack(l), views);
-        if (list) for (CardTile t : card.tiles()) t.setChevron(t.kind == CardTile.LIST && opensPanel(t.key));
+        if (list) for (CardTile t : card.tiles()) t.setChevron(t.kind == CardTile.Kind.LIST && opensPanel(t.key));
         show(menu.now());
     }
 
@@ -171,20 +172,26 @@ final class QuickCard {
             if (r != null) r.setNamed(named || !spec.hasTile(pl.id));     // the model's own sliders show no name
             return r;
         }
-        boolean pencil = QuickCatalog.EDIT.equals(pl.id);
-        int kind = pl.as == Presentation.ROUND ? CardTile.ROUND : pl.as == Presentation.FOOTER ? (pencil ? CardTile.ROUND : CardTile.LIST)
-                : list ? CardTile.LIST : pl.as == Presentation.WIDE ? CardTile.WIDE : CardTile.SMALL;
+        CardTile.Kind kind = kind(pl, list);
         return tileViews.computeIfAbsent(pl.id + "|" + kind, k -> tile(pl.id, kind));
+    }
+
+    /** The footer has All settings as a row and the pencil as a circle. */
+    private static CardTile.Kind kind(Placement pl, boolean list) {
+        boolean footer = pl.as == Presentation.FOOTER;
+        if (pl.as == Presentation.ROUND || footer && QuickCatalog.EDIT.equals(pl.id)) return CardTile.Kind.ROUND;
+        if (footer || list) return CardTile.Kind.LIST;
+        return pl.as == Presentation.WIDE ? CardTile.Kind.WIDE : CardTile.Kind.SMALL;
     }
 
     /** The slider of {@code f}: the light level, a choice with one step per option (the iris), a number; null: it cannot be one. */
     private CardSliderRow slider(FeatureId f) {
         boolean number = f.kind == FeatureKind.SLIDER;
         if (!number && (!MenuSpec.isSliderTile(f.id) || !menu.has(f))) return null;
-        return rows.cardSlider(f, number ? title(f.id) : menu.s(MenuLabels.title(f)), number ? icon(f.id) : MenuLabels.icon(f.id));
+        return rows.cardSlider(f, number ? title(f.id) : menu.s(f.title), number ? icon(f.id) : f.icon);
     }
 
-    private CardTile tile(String id, int kind) {
+    private CardTile tile(String id, CardTile.Kind kind) {
         CardTile t = new CardTile(app, id, kind, icon(id), title(id), () -> MenuController.safe("tile " + id, () -> menu.window.onTile(id)));
         if (FeatureId.KEYSTONE_AK_NOW.id.equals(id)) t.setValue(menu.s(R.string.lumen_qpd_autocorrect_value));
         FeatureId f = FeatureId.of(id);
@@ -199,23 +206,33 @@ final class QuickCard {
     CharSequence title(String id) {
         if (QuickCatalog.EDIT.equals(id)) return menu.s(R.string.lumen_qe_edit);
         if (QuickCatalog.PICTURE_PAGE.equals(id)) return menu.s(R.string.lumen_qpd_picture_more);
+        if (MenuSpec.THEME.equals(id)) return menu.s(R.string.lumen_qpd_theme);
         if (AddOnRows.isKey(id)) return AddOnRows.title(id);                 // a Store module's row: its own text
         FeatureId f = FeatureId.of(id);
-        if (f != null && f.parent == FeatureId.PICTURE_PQ) {             // "Picture brightness", for the light has a row Brightness too
-            return menu.s("brightness".equals(f.item) ? R.string.lumen_qe_pq_brightness : MenuLabels.pq(f.item));
-        }
-        int r = MenuLabels.tile(id);
-        if (r == 0) r = MenuLabels.title(id);
-        if (r == 0) r = MenuLabels.section(id);
-        return menu.s(r);
+        if (f != null) return menu.s(f.tile);
+        Section s = Section.of(id);
+        return s == null ? "" : menu.s(s.tile);
     }
 
-    /** The tree's icon of an item or of the page it is a row of, else the icon of its All settings category. */
+    /** The icon of an item, else that of the page it is a row of by its id, else that of its category in All settings. */
     int icon(String id) {
-        int r = MenuLabels.icon(id);
-        for (String p = id; r == 0 && p.lastIndexOf('.') > 0; ) r = MenuLabels.icon(p = p.substring(0, p.lastIndexOf('.')));
-        QuickItem it = r != 0 || catalog == null ? null : catalog.get(id);
-        return it == null || it.section == null ? r : MenuLabels.icon(it.section);
+        if (QuickCatalog.EDIT.equals(id)) return R.drawable.lumen_ic_edit;
+        if (QuickCatalog.PICTURE_PAGE.equals(id)) return Section.PICTURE.icon;
+        if (MenuSpec.THEME.equals(id)) return MenuLabels.themeIcon(ThemeMode.LIGHT);
+        for (String of = id; ; of = of.substring(0, of.lastIndexOf('.'))) {
+            int own = ownIcon(of);
+            if (own != 0) return own;
+            if (of.lastIndexOf('.') <= 0) break;
+        }
+        QuickItem it = catalog == null ? null : catalog.get(id);
+        return it == null || it.section == null ? 0 : ownIcon(it.section);
+    }
+
+    private static int ownIcon(String id) {
+        FeatureId f = FeatureId.of(id);
+        if (f != null && f.icon != 0) return f.icon;
+        Section s = Section.of(id);
+        return s == null ? 0 : s.icon;
     }
 
     /** True for an item from the editor's catalogue that is no tile of the model's card (or a slider tile in a tile look). */
@@ -256,7 +273,7 @@ final class QuickCard {
         else if (row instanceof ChoiceRow && !((ChoiceRow) row).opensOnCenter()) ((ChoiceRow) row).cycle();
         else if (row != null) row.activate();
         else if (rows.form(f) == RowForm.RADIOS) menu.window.openPopup(MenuSpec.sectionOf(f));       // a radio list of its section
-        else if (f.kind == FeatureKind.ACTION) menu.action(f);
+        else if (f.kind == FeatureKind.ACTION) menu.changes.action(f);
         else return menu.window.openChooser(id);
         items(menu.now());
         return true;
@@ -284,49 +301,48 @@ final class QuickCard {
 
     /** The tiles of the model's card that have words of their own. */
     private void tiles(MenuState st) {
-        CardTile pic = card.tile(MenuSpec.PICTURE);
-        if (pic != null) {
-            CharSequence name = menu.text.tile(FeatureId.PICTURE_MODE, st);
-            HdrFormat f = st == null ? null : st.format();
-            if (name != null && f != null && f.namedOnTile()) {         // "ISF Night (HDR10)", as the full menu names it
-                name = app.getString(R.string.lumen_m_mode_with_format, name, menu.text.format(f));
-            }
-            pic.setValue(name);
-        }
-        CardTile input = card.tile(FeatureId.INPUT.id), game = card.tile(MenuSpec.GAME);
+        CardTile picture = card.tile(MenuSpec.PICTURE), input = card.tile(FeatureId.INPUT.id), game = card.tile(MenuSpec.GAME);
+        if (picture != null) picture.setValue(pictureName(st));
         if (input != null) input.setValue(menu.text.input(st));
-        if (game != null) game.setValue(menu.text.game(st, menu.refusal(MenuSpec.GAME) != null));
-        CardTile td = card.tile(FeatureId.PICTURE_3D.id);
-        if (td != null) {
-            ThreeDMode m = st == null ? null : ThreeDMode.of(st.get(FeatureId.PICTURE_3D));
-            td.setState(m == null || !m.on() ? null : menu.text.option(FeatureId.PICTURE_3D, m.token, st));
-            td.setActive(m != null && m.on());
-            if (m != null && shown3d != null && m != shown3d) td.playIcon();
-            if (m != null) shown3d = m;
-        }
-        CardTile eye = card.tile(MenuSpec.EYE);
-        String now = st == null ? null : st.get(FeatureId.EYE);
-        boolean off = RowForm.OFF.equals(now);                           // crossed out only when it reads off
-        if (now != null && !off) menu.rememberEye(now);
-        if (eye != null && (off != eyeOffShown || eye != eyeTile)) {
-            eyeOffShown = off;
-            eyeTile = eye;
-            eye.setIcon(off ? R.drawable.lumen_qpd_ic_eyeoff : R.drawable.lumen_qpd_ic_eye);
-        }
+        if (game != null) game.setValue(menu.text.game(st, menu.changes.refusal(MenuSpec.GAME) != null));
+        CardTile threeD = card.tile(FeatureId.PICTURE_3D.id);
+        if (threeD != null) show3d(threeD, st);
+        showEye(card.tile(MenuSpec.EYE), st == null ? null : st.get(FeatureId.EYE));
+    }
+
+    /** "ISF Night (HDR10)": the picture mode, with the format of the content where it has a name, as the full menu names it. */
+    private CharSequence pictureName(MenuState st) {
+        CharSequence mode = menu.text.tile(FeatureId.PICTURE_MODE, st);
+        HdrFormat f = st == null ? null : st.format();
+        return mode == null || f == null || !f.namedOnTile() ? mode : app.getString(R.string.lumen_m_mode_with_format, mode, menu.text.format(f));
+    }
+
+    private void show3d(CardTile t, MenuState st) {
+        ThreeDMode m = st == null ? null : ThreeDMode.of(st.get(FeatureId.PICTURE_3D));
+        boolean on = m != null && m.on();
+        t.setState(on ? menu.text.option(FeatureId.PICTURE_3D, m.token, st) : null);
+        t.setActive(on);
+        if (m == null) return;
+        if (shown3d != null && m != shown3d) t.playIcon();
+        shown3d = m;
+    }
+
+    /** The eye is crossed out only when it reads off. */
+    private void showEye(CardTile t, String mode) {
+        boolean off = RowForm.OFF.equals(mode);
+        if (mode != null && !off) menu.changes.rememberEye(mode);
+        if (t == null || off == eyeOffShown && t == eyeTile) return;
+        eyeOffShown = off;
+        eyeTile = t;
+        t.setIcon(off ? R.drawable.lumen_qpd_ic_eyeoff : R.drawable.lumen_qpd_ic_eye);
     }
 
     /** The items that the user put on the card (a slider, a mode, a switch) and eye protection: the words of their rows. */
     void items(MenuState st) {
         for (CardTile t : card.tiles()) {
-            if (AddOnRows.isKey(t.key)) {                   // a Store module's row: Core has its value
-                AddOnRows.Value v = AddOnRows.value(app, t.key);
-                t.setUsable(v != null);
-                t.setActive(v != null && Boolean.TRUE.equals(v.on));
-                t.setValue(v == null ? null : v.on == null ? v.words : menu.s(v.on ? R.string.lumen_on : R.string.lumen_off));
-                continue;
-            }
             FeatureId f = FeatureId.of(t.key);
-            if (f == FeatureId.LAMP) {                     // no level while the iris holds the light, as its rows
+            if (AddOnRows.isKey(t.key)) showGuest(t);
+            else if (f == FeatureId.LAMP) {                     // no level while the iris holds the light, as its rows
                 boolean held = IrisRule.holdsLight(menu.profile, st);
                 t.setUsable(!held);
                 t.setValue(held ? null : rows.boostOn() ? menu.s(R.string.lumen_m_panel_boost) : rows.words(f, st));
@@ -338,6 +354,14 @@ final class QuickCard {
                 t.setValue(rows.words(f, st));
             }
         }
+    }
+
+    /** The row of a Store module: Core has its value. */
+    private void showGuest(CardTile t) {
+        AddOnRows.Value v = AddOnRows.value(app, t.key);
+        t.setUsable(v != null);
+        t.setActive(v != null && Boolean.TRUE.equals(v.on));
+        t.setValue(v == null ? null : v.on == null ? v.words : menu.s(v.on ? R.string.lumen_on : R.string.lumen_off));
     }
 
     // ================================================================== the theme button
@@ -418,8 +442,7 @@ final class QuickCard {
         @Override public CharSequence title(String id) { return QuickCard.this.title(id); }
         @Override public int icon(String id) { return QuickCard.this.icon(id); }
         @Override public CharSequence groupTitle(String g) {
-            int r = MenuLabels.category(g);
-            return menu.s(r != 0 ? r : MenuLabels.section(g));
+            return menu.s(Section.of(g).category());
         }
         @Override public void toast(int res) { menu.host.toast(res); }
         @Override public boolean search(String now, java.util.function.Consumer<String> then) {

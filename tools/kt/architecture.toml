@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Which part of the Java code may know which other one. `./gradlew :kt:guardArchitecture`, a part of guards, reads the types that every class names, by the parser of the JDK, and holds them to this.
+# It is the one place for these rules. docs/ARCHITECTURE.md has the picture.
+#
+# [[layer]]      its folders, each one that a pattern names is a part. The first layer that fits counts. `knows` are the layers whose types a part may name. A part always knows itself, and nothing
+#                of another maker. Parts of one layer know each other only where the layer names itself, and never in a circle. A part with a module.conf names no type of a module that its `depends`
+#                does not reach.
+# [[seam]]       a type that several parts bring under the same name, and each app has one of them: there the shared code and an adapter are put together. Everybody may name it.
+# [[only]]       types of Android that only these layers may name.
+# [[exception]]  what is allowed all the same, with its reason. One that nobody needs any more is refused.
+# [texts]        in these layers no text names a model or a line of models: such code asks for a property of the profile. [[text]] is an exception to that.
+
+[[layer]]
+name = "shared"
+folders = ["apps/core/*"]
+knows = ["shared"]
+why = "Every app and every maker takes these modules. What only one of them has comes in through an interface of the module, or belongs there."
+
+[[layer]]
+name = "projector"
+folders = ["apps/LumenProjector/core", "apps/LumenProjector/parts"]
+knows = ["shared", "projector"]
+why = "The projector app is the same for every maker. It asks its adapter through the interfaces of the shared modules and the seams below."
+
+[[layer]]
+name = "app"
+folders = ["apps/*"]
+knows = ["shared"]
+why = "Apps are packages of their own. What two of them need is a module of apps/core, and what one tells the other goes through Android."
+
+[[layer]]
+name = "vendor-module"
+folders = ["vendors/*/modules/*"]
+knows = ["shared", "vendor-module"]
+why = "Several adapters and apps of a maker take these modules, so they know none of them."
+
+[[layer]]
+name = "adapter-base"
+folders = ["vendors/xgimi/hal/gmpf", "vendors/xgimi/hal/gmpf-base", "vendors/xgimi/hal/hidl"]
+knows = ["shared", "projector", "vendor-module", "adapter-base"]
+why = "What several adapters have in common stands below them. What only one has belongs into that one."
+
+[[layer]]
+name = "adapter"
+folders = ["vendors/*/hal/*"]
+knows = ["shared", "projector", "vendor-module", "adapter-base"]
+why = "An app has one adapter, so none can name another one. What two of them need belongs into a base below them or into a part of apps/LumenProjector."
+
+[[layer]]
+name = "codes"
+folders = ["vendors/*/hal-tables/*"]
+knows = ["vendor-module", "adapter-base"]
+why = "Numbers of calls of one firmware, for the adapter that takes them."
+
+[[layer]]
+name = "vendor-app"
+folders = ["vendors/*/apps/*"]
+knows = ["shared", "vendor-module"]
+why = "An app of its own beside the projector app, which it does not have."
+
+[[layer]]
+name = "answers"
+folders = ["vendors/*/app/*"]
+knows = ["shared", "vendor-module"]
+why = "What a maker answers to a module that every maker takes. The recipe of an app brings it."
+
+[[layer]]
+name = "model"
+folders = ["devices/*", "vendors/*/lines/*", "vendors/*/platforms/*"]
+knows = ["adapter", "adapter-base"]
+why = "A model is data. Its one class says which optional parts of the adapter its app has."
+
+[[seam]]
+type = "org.lumen.projector.Family"
+why = "the adapter as the app sees it, one for each"
+[[seam]]
+type = "org.lumen.updater.Firmware"
+why = "which partitions of a maker an update copies, brought by the recipe of the updater"
+[[seam]]
+type = "org.lumen.projector.Parts"
+why = "the optional parts of an adapter that the recipe of a model takes"
+[[seam]]
+type = "org.lumen.projector.Hal"
+why = "what gmpf-base asks of the session with the vendor: that of gmpf, or that of the Play 6"
+[[seam]]
+type = "org.lumen.projector.hal.GmpfClient"
+why = "the calls of gmpf over HIDL or over AIDL"
+[[seam]]
+type = "org.lumen.projector.hal.Gmpf2Client"
+why = "the same for the second interface of gmpf"
+[[seam]]
+type = "org.lumen.projector.hal.KstPoint"
+why = "a corner of the picture as the calls of gmpf carry it, over HIDL or over AIDL"
+[[seam]]
+type = "org.lumen.projector.hal.AspectRatio"
+why = "the aspect ratio as the calls of gmpf carry it, over HIDL or over AIDL"
+[[seam]]
+type = "org.lumen.projector.hal.PictureReset"
+why = "what a reset of the picture puts back, over HIDL or over AIDL"
+[[seam]]
+type = "org.lumen.projector.picture.ContrastModes"
+why = "the numbers of the contrast modes of a line"
+
+[[only]]
+types = ["android.os.HwBinder", "android.os.HwParcel", "android.os.HwBlob", "android.os.IHwBinder", "android.os.IHwInterface", "android.os.ServiceManager"]
+layers = ["vendor-module", "adapter-base", "adapter", "codes", "vendor-app"]
+why = "A call to the hardware goes through an adapter, which sends only what somebody has read in the stock of that projector and holds it to its limits."
+
+[[exception]]
+from = "apps/core/lumen-updater"
+type = "android.os.ServiceManager"
+why = "update_engine is a service of Android and not of a maker"
+[[exception]]
+from = "apps/airplay"
+type = "org.lumen.miracast.core.DiscoveryHold"
+why = "AirPlay takes this one class of Miracast into its own package: the names of the request by which it pauses the other app"
+
+[texts]
+layers = ["shared", "projector", "app"]
+why = "The profile of a model says what it has, and shared code asks for that."
+
+[[text]]
+file = "apps/core/lumen-stats/src/org/lumen/stats/Models.java"
+word = "*"
+why = "the names of the models in the statistics, made of the files of the models"
+[[text]]
+file = "apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java"
+word = "x50"
+why = "the name with which a remote announces itself"
+[[text]]
+file = "apps/core/lumen-remote/src/org/lumen/remote/BootReason.java"
+word = "z9x"
+why = "the reason for a restart that the updater of older images gave"
+[[text]]
+file = "apps/core/lumen-system/src/org/lumen/system/HomeApp.java"
+word = "z9x"
+why = "the setting of older images"
+[[text]]
+file = "apps/airplay/src/org/lumen/airplay/Prefs.java"
+word = "z9x"
+why = "part of the identity that paired phones know since the first images"
+[[text]]
+file = "apps/home/src/org/lumen/home/model/AppOrder.java"
+word = "x50"
+why = "the package of the projector app of some models"

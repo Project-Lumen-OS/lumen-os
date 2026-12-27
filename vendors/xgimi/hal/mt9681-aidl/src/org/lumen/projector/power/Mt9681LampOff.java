@@ -5,14 +5,16 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.menu.LampOff;
+import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.hal.PowerGmpf;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.CoreLight;
+import org.lumen.projector.panel.BootMark;
+import org.lumen.projector.panel.LampOffHost;
 import org.lumen.projector.panel.MenuHost;
-import org.lumen.projector.ui.BootMark;
-import org.lumen.projector.ui.LampOffHost;
 
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -25,10 +27,15 @@ import java.util.function.Consumer;
 public final class Mt9681LampOff implements LampOff.Light {
     private static Mt9681LampOff sLight;
 
-    private final LightHal hal;
+    private final PowerGmpf hal;
     private final Executor halThread, main;
 
-    Mt9681LampOff(LightHal hal, Executor halThread, Executor main) {
+    /** The light has to come back: a vendor that does not answer is asked again for this long. */
+    private static final long LIGHT_MAX_MS = 60_000;
+    /** The last word about the light: a later off or a sleep ends the tries of the on before it. */
+    private final AtomicInteger word = new AtomicInteger();
+
+    Mt9681LampOff(PowerGmpf hal, Executor halThread, Executor main) {
         this.hal = hal;
         this.halThread = halThread;
         this.main = main;
@@ -42,6 +49,8 @@ public final class Mt9681LampOff implements LampOff.Light {
 
     private static final String SLEEP_PREFS = "lumen_lamp_off_sleep";
     private static LampOff.Marker sSleepMark;
+    /** The same for this process, which needs no disk to remember it. Main thread and the thread of the vendor. */
+    private static volatile boolean sOffAtSleep;
 
     /** "The light was off by Turn off screen when Android went to sleep", kept over a restart of the app in the sleep. */
     private static synchronized LampOff.Marker sleepMark(Context c) {
@@ -51,11 +60,17 @@ public final class Mt9681LampOff implements LampOff.Light {
 
     /**
      * Android goes to sleep (SCREEN_OFF): the standby owns the light from here (LampOff.onSleep), so the power key
-     * is the system's again; the wake gives a light that is still off back ({@link #onScreenOn}).
+     * is the system's again; the wake gives a light that is still off back ({@link #onScreenOn}). The light is off already, so nothing waits
+     * for the mark here. Without it an app that starts again in the sleep leaves the light to the vendor's own wake.
      */
     public static void onScreenOff(Context c) {
         LampOff l = get(c);
-        if (l.isOff()) sleepMark(c).mark(true);
+        if (l.isOff()) {
+            sOffAtSleep = true;
+            LampOff.Marker m = sleepMark(c);
+            m.keep(kept -> { if (kept && !sOffAtSleep) m.clear(); });          // awake and lit before the disk has answered
+        }
+        sLight.word.incrementAndGet();
         l.onSleep();
     }
 
@@ -65,9 +80,12 @@ public final class Mt9681LampOff implements LampOff.Light {
      */
     public static void onScreenOn(Context c) {
         LampOff.Marker m = sleepMark(c);
-        if (!m.thisBoot()) return;
+        if (!sOffAtSleep && !m.thisBoot()) return;
         get(c);
-        sLight.relight(() -> ScreenState.now(c).isOn(), () -> m.mark(false));
+        sLight.relight(() -> ScreenState.now(c).isOn(), () -> {
+            sOffAtSleep = false;
+            m.clear();
+        });
     }
 
     /**
@@ -104,7 +122,7 @@ public final class Mt9681LampOff implements LampOff.Light {
      */
     public static CoreLight.Off blackFrameLight(Context c) {
         LampOff user = get(c);
-        LightHal hal = sLight.hal;
+        PowerGmpf hal = sLight.hal;
         return new CoreLight.Off() {
             @Override public void off() throws Exception { hal.setScreen(false); }
 
@@ -121,10 +139,11 @@ public final class Mt9681LampOff implements LampOff.Light {
     }
 
     @Override public void off(Consumer<Boolean> done) {
+        word.incrementAndGet();
         halThread.execute(() -> {
             boolean off = false;
             try {
-                off = LightSequences.off(hal);
+                synchronized (hal) { off = LightSequences.off(hal); }
                 Log.i(Unit.TAG, "turn off screen: reads off " + off);
             } catch (Exception e) {
                 Log.w(Unit.TAG, "turn off screen: " + e);
@@ -134,24 +153,34 @@ public final class Mt9681LampOff implements LampOff.Light {
         });
     }
 
-    @Override public void on() {
-        relight(() -> true, null);
+    @Override public void on(Runnable lit) {
+        relight(() -> true, lit);
     }
 
-    /** LightSequences.on on the HAL thread, if the light {@code may} still come then; {@code ran} (if any) when it did not fail. */
+    /** On the HAL thread, and again behind the other calls to the vendor while it does not answer. */
     private void relight(BooleanSupplier may, Runnable ran) {
+        int mine = word.incrementAndGet();
         halThread.execute(() -> {
+            try {
+                light(mine, may, ran);
+            } catch (Exception e) {
+                Log.w(Unit.TAG, "turn off screen ends: waits for the vendor: " + e);
+                HalThread.until("turn off screen ends", LIGHT_MAX_MS, g -> light(mine, may, ran));
+            }
+        });
+    }
+
+    /** LightSequences.on, if the light {@code may} still come and nobody has said another word about it; {@code ran} (if any) when it did not fail. */
+    private void light(int mine, BooleanSupplier may, Runnable ran) throws Exception {
+        synchronized (hal) {                                          // an off of now comes behind it, and ends the tries
+            if (mine != word.get()) return;
             if (!may.getAsBoolean()) {
                 Log.i(Unit.TAG, "relight dropped: the display is not on any more");
                 return;
             }
-            try {
-                LightSequences.on(hal);
-                Log.i(Unit.TAG, "turn off screen ends: light on");
-                if (ran != null) ran.run();
-            } catch (Exception e) {
-                Log.w(Unit.TAG, "turn off screen ends: " + e);
-            }
-        });
+            LightSequences.on(hal);
+        }
+        Log.i(Unit.TAG, "turn off screen ends: light on");
+        if (ran != null) ran.run();
     }
 }

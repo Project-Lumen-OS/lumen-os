@@ -2,6 +2,7 @@
 package org.lumen.projector.model;
 
 import org.lumen.about.XgimiFacts;
+import org.lumen.menu.StockFeature;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -23,4 +24,7 @@ public final class FeatureFile {
             return null;
         }
     }
+
+    /** Whether the switch {@code key} is on in the text {@code xml}: only the exact word "true" (stock Feature.isTrue), no text or no such key is off. */
+    public static boolean on(String xml, String key) { return "true".equals(StockFeature.value(xml, key, null)); }
 }

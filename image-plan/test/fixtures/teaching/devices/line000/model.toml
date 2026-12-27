@@ -1,0 +1,18 @@
+extends = 'vendors/xgimi/lines/more'
+[facts]
+code = 'LINE000'
+name = 'Teaching LINE000'
+id = 'line000'
+slug = 'line000'
+
+[device]
+vendor_firmware = 'v1.0.1'
+
+[image]
+projector = 'rs20-312'
+
+[release]
+decision = 'OPEN'
+install = [
+    'LINE000 v1.0.1 live',
+]

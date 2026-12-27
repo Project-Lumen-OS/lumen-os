@@ -3,10 +3,14 @@ package org.lumen.release.offers
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.google.gson.JsonObject
 import java.time.Duration
 import java.time.Instant
 import org.junit.jupiter.api.Test
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.pretty
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
 import org.lumen.release.Certificate
 import org.lumen.release.Checkout
 import org.lumen.release.catalogue.LiveList
@@ -16,6 +20,7 @@ import org.lumen.release.publish.HubFile
 import org.lumen.release.publish.HubRelease
 import org.lumen.release.publish.Neutral
 import org.lumen.release.version
+import org.lumen.release.with
 
 /** The recorded day with a site and with lists that were made of it. Then something goes wrong. */
 class OffersCheckTest {
@@ -45,7 +50,7 @@ class OffersCheckTest {
 
     private fun page(vararg shown: String) = "<ul class=\"rl\">${shown.joinToString("") { "<li><a href=\"https://github.com/Project-Lumen-OS/lumen-os/releases/tag/$it\" aria-label=\"x\"></a></li>" }}</ul><ul class=\"rl\"></ul>"
     /** Puts the lists of today out. */
-    private fun publish(edit: (LiveList, Json.Table) -> Json.Table = { _, said -> said }) {
+    private fun publish(edit: (LiveList, JsonObject) -> JsonObject = { _, said -> said }) {
         val made = day.make(7)
         for (list in LiveList.entries) (edit(list, made.json(list)).pretty(1) + "\n").encodeToByteArray().let { lists[list.file] = it; lists["${list.file}.sig"] = Neutral.signature(it) }
     }
@@ -64,8 +69,8 @@ class OffersCheckTest {
     }
 
     @Test fun `a list that nobody has renewed`() {
-        publish { _, said -> said.with("models", said.row("models").map { it as Json.Table }.filter { it.text("model") != "G0130" }.map { row ->
-            if (row.text("model") != "G0082") row else row.with("builds", row.row("builds").map { (it as Json.Table).with("version", "1.0.11-beta8") }).with("stock", listOf(Json.table("version" to "v6.15.58", "install" to false), Json.table("version" to "v6.15.62", "install" to true), Json.table("version" to "v6.15.19", "install" to true)))
+        publish { _, said -> said.with("models", said.tables("models").filter { it.text("model") != "G0130" }.map { row ->
+            if (row.text("model") != "G0082") row else row.with("builds", row.tables("builds").map { it.with("version", "1.0.11-beta8") }).with("stock", listOf(jsonObject("version" to "v6.15.58", "install" to false), jsonObject("version" to "v6.15.62", "install" to true), jsonObject("version" to "v6.15.19", "install" to true)))
         }) }
         assertThat(said(Source.LIVE, "g0082").single()).isEqualTo("XGIMI Z9X (G0082), Lumen OS Live 1.0.3, Lumen OS Live 1.0.4 to 1.0.14, Lumen OS Live 1.0.15 and later: 1.0.11-beta8 and not 1.0.11-beta9. " +
             "the list is behind: beta 1.0.11-beta9 in place of 1.0.11-beta8, can be installed for good on v6.15.58, can be installed for good no more on v6.15.19")

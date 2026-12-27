@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.catalogue
 
-import org.lumen.models.Json
 import org.lumen.models.Model
 import org.lumen.models.words
 import org.lumen.release.stockOrder
@@ -19,7 +18,7 @@ data class OfficialFile(val stock: String, val version: String, val size: Long, 
  * one if its own has no file, and the address has to name the version and the time, which have to grow together: else the number says nothing about what the stick takes.
  */
 data class WayBack(val stick: String, val files: List<OfficialFile>) {
-    fun json(): Json.Table = Json.table("file" to stick, "files" to files.map { Json.table("stock" to it.stock, "version" to it.version, "size" to it.size, "url" to it.url) })
+    fun json(): Map<String, Any> = mapOf("file" to stick, "files" to files.map { mapOf("stock" to it.stock, "version" to it.version, "size" to it.size, "url" to it.url) })
 
     private class Built(val version: String, val size: Long, val url: String, val time: String)
 

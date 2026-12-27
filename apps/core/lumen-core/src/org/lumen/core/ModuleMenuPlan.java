@@ -4,6 +4,7 @@ package org.lumen.core;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -64,7 +65,7 @@ public final class ModuleMenuPlan {
     /** The modules installed now (any order): what to register, what went. */
     public synchronized Result update(List<Entry> installed) {
         List<Entry> sorted = new ArrayList<>(installed);
-        sorted.sort((a, b) -> a.pkg.compareTo(b.pkg));
+        sorted.sort(Comparator.comparing(e -> e.pkg));
         List<Entry> added = new ArrayList<>();
         Set<String> now = new HashSet<>();
         Map<String, Entry> byPkg = new LinkedHashMap<>();
@@ -127,23 +128,7 @@ public final class ModuleMenuPlan {
     }
 
     /** Where a group of a module's rows goes: their section and the menu rows they stand beside (ModuleRows places). */
-    public static final class Place {
-        public final String section;
-        public final List<String> beside;
-
-        Place(String section, List<String> beside) {
-            this.section = section;
-            this.beside = beside;
-        }
-
-        @Override public boolean equals(Object o) {
-            return o instanceof Place && ((Place) o).section.equals(section) && ((Place) o).beside.equals(beside);
-        }
-
-        @Override public int hashCode() { return beside.hashCode(); }
-
-        @Override public String toString() { return beside.isEmpty() ? section : section + " beside " + beside; }
-    }
+    public record Place(String section, List<String> beside) { }
 
     /**
      * The rows of {@code e} grouped by where they go (section and anchors), in first-row order: the menu registers each

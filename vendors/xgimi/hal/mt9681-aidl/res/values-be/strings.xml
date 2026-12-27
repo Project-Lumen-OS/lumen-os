@@ -5,6 +5,7 @@
     <string name="eye_off_desc">Выява больш не будзе зацямняцца, калі хтосьці глядзіць у аб’ектыў. Беражыце вочы і не глядзіце проста на святло.</string>
     <string name="eye_on_title">Уключыць ахову вачэй?</string>
     <string name="eye_on_desc">Камера і датчык адлегласці сочаць за зонай перад аб’ектывам і зацямняюць выяву, калі хтосьці глядзіць у яго.</string>
+    <string name="eye_first_on">Ахова вачэй уключана. Выключыць яе можна ў хуткім меню.</string>
     <string name="ceiling_title">Усталяваць на столь?</string>
     <string name="ceiling_desc">Выява пераварочваецца. Некаторыя функцыі на столі недаступныя.</string>
     <string name="ceiling_confirm">Змяніць</string>

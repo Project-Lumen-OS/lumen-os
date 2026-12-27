@@ -15,8 +15,8 @@ fun main(args: Array<String>) {
     require(args.size == 2) { "BLOCKED: module and directory required" }
     val module = Path.of(args[0])
     val out = Files.createDirectory(Path.of(args[1]))
-    val tables = LayerTables.load(module.resolve("layer"))
-    val planner = Planner.load(module.resolve("registry.toml"))
+    val planner = Planner.load(module)
+    val tables = LayerTables.load(module.resolve("layer"), all = planner.registry.models())
     val apps = mutableListOf<List<Any?>>()
     for (model in tables.models.keys) {
         val plan = tables.resolve(model)

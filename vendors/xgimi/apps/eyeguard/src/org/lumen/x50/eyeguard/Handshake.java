@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.eyeguard;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * The stock X50 boot handshake with the vendor gmpf service, replayed in one thread (pure, host-tested with a fake
  * {@link Env}). Every vendor human-detection path and the keystone start-up
@@ -104,69 +106,83 @@ final class Handshake {
 
     /** The phases A..E once; returns false when the services never came up. */
     boolean run() {
+        if (!connect()) return false;
+        String boot = env.bootId();
+        early(boot);
+        long waited = waitUntil(() -> !env.bootanimRunning(), BOOTANIM_MAX_MS, BOOTANIM_POLL_MS);
+        env.log("boot animation " + (env.bootanimRunning() ? "still running" : "stopped") + " after " + waited + " ms");
+        late(boot);
+        readState();
+        env.log("handshake done, 33 getBootAnimState -> " + st.state);
+        return true;
+    }
+
+    private boolean connect() {
         long t0 = env.now();
         while (!env.connect()) {
-            if (env.refused()) {
-                env.log("gmpf services refused by the version/hash guard, giving up");
-                st.refused = true;
-                st.gaveUp = true;
-                return false;
-            }
-            if (env.now() - t0 > CONNECT_MAX_MS) {
-                env.log("gmpf services not available after " + CONNECT_MAX_MS / 1000 + " s, giving up");
+            st.refused = env.refused();
+            if (st.refused || env.now() - t0 > CONNECT_MAX_MS) {
+                env.log(st.refused ? "gmpf services refused by the version/hash guard, giving up"
+                        : "gmpf services not available after " + CONNECT_MAX_MS / 1000 + " s, giving up");
                 st.gaveUp = true;
                 return false;
             }
             env.sleep(CONNECT_POLL_MS);
         }
-        String boot = env.bootId();
+        return true;
+    }
+
+    /** A, B and C, once per boot */
+    private void early(String boot) {
         if (boot != null && boot.equals(env.stored(K_EARLY))) {
             env.log("early phase already sent for this boot");
-        } else {
-            if (env.bootanimRunning()) {
-                int s = read();
-                if (s != BOOT_ANIM_STOPPED) deliver("32 setBootAnimState(1)", () -> { env.bootAnimRunning(); return "ok"; });
-            } else {
-                env.log("A skipped: boot animation not running");
-            }
-            boolean b = deliver("36 setSystemUIState(1)", () -> { env.systemUiReady(); return "ok"; });
-            boolean c = deliver("2 goToBootCompleted(0)", () -> String.valueOf(env.bootCompletedEarly()));
-            if (b && c && boot != null) env.store(K_EARLY, boot);
+            return;
         }
+        if (!env.bootanimRunning()) env.log("A skipped: boot animation not running");
+        else if (read() != BOOT_ANIM_STOPPED) deliver("32 setBootAnimState(1)", () -> { env.bootAnimRunning(); return "ok"; });
+        boolean b = deliver("36 setSystemUIState(1)", () -> { env.systemUiReady(); return "ok"; });
+        boolean c = deliver("2 goToBootCompleted(0)", () -> String.valueOf(env.bootCompletedEarly()));
+        if (b && c && boot != null) env.store(K_EARLY, boot);
+    }
 
-        long w0 = env.now();
-        while (env.bootanimRunning() && env.now() - w0 < BOOTANIM_MAX_MS) env.sleep(BOOTANIM_POLL_MS);
-        env.log("boot animation " + (env.bootanimRunning() ? "still running" : "stopped") + " after "
-                + (env.now() - w0) + " ms");
-
-        String late = env.stored(K_LATE);
-        String[] rec = late == null ? new String[0] : late.split(";", -1);
-        if (boot != null && rec.length == 3 && boot.equals(rec[0])) {
+    /** D and E, once per boot: "boot id;when D was delivered;vendor pid then" */
+    private void late(String boot) {
+        String stored = env.stored(K_LATE);
+        String[] record = stored == null ? new String[0] : stored.split(";", -1);
+        if (boot != null && record.length == 3 && boot.equals(record[0])) {
             env.log("late phase already sent for this boot");
-            try {
-                st.stoppedAt = Long.parseLong(rec[1]);
-            } catch (NumberFormatException e) {
-                st.stoppedAt = -1;
-            }
-            st.pidAtStop = rec[2];
-        } else {
-            String pid = env.vendorPid();
-            boolean d = deliver("32 setBootAnimState(2)", () -> { env.bootAnimStopped(); return "ok"; });
-            if (d) {
-                st.pidAtStop = pid;
-                st.stoppedAt = env.now();
-            } else {
-                st.gaveUp = true;
-            }
-            long u0 = env.now();
-            while (!env.userUnlocked() && env.now() - u0 < UNLOCK_MAX_MS) env.sleep(UNLOCK_POLL_MS);
-            env.log("user unlocked: " + env.userUnlocked());
-            boolean e = deliver("2 goToBootCompleted(1)", () -> String.valueOf(env.bootCompletedLate()));
-            if (d && e && boot != null) env.store(K_LATE, boot + ";" + st.stoppedAt + ";" + pid);
+            stopped(number(record[1]), record[2]);
+            return;
         }
-        readState();
-        env.log("handshake done, 33 getBootAnimState -> " + st.state);
-        return true;
+        String pid = env.vendorPid();
+        boolean d = deliver("32 setBootAnimState(2)", () -> { env.bootAnimStopped(); return "ok"; });
+        if (d) stopped(env.now(), pid);
+        else st.gaveUp = true;
+        waitUntil(env::userUnlocked, UNLOCK_MAX_MS, UNLOCK_POLL_MS);
+        env.log("user unlocked: " + env.userUnlocked());
+        boolean e = deliver("2 goToBootCompleted(1)", () -> String.valueOf(env.bootCompletedLate()));
+        if (d && e && boot != null) env.store(K_LATE, boot + ";" + st.stoppedAt + ";" + pid);
+    }
+
+    /** The pid before the time: the watch thread asks for it as soon as there is a time. */
+    private void stopped(long at, String pid) {
+        st.pidAtStop = pid;
+        st.stoppedAt = at;
+    }
+
+    private static long number(String s) {
+        try {
+            return Long.parseLong(s);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    /** Returns how long it took. */
+    private long waitUntil(BooleanSupplier is, long max, long poll) {
+        long t0 = env.now();
+        while (!is.getAsBoolean() && env.now() - t0 < max) env.sleep(poll);
+        return env.now() - t0;
     }
 
     /** One periodic read of 33 (the watch's armed check reads {@link Status#state}). */

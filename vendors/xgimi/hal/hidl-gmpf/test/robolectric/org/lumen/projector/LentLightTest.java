@@ -22,6 +22,7 @@ import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.power.TimerLamp;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.Disk;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -44,7 +45,8 @@ public final class LentLightTest {
     private static final String SET = "176", LEVEL = "177", LAMP_ON = "196", BOOST = "g2 51", DYNAMIC_BLACK = "g2 29";
     private static final AppProcess PROCESS = new AppProcess(HalController.class, Hal.class, Ui.class, DreamLamp.class, Screensaver.class, IdleOwner.class, DreamSettings.class, TimerLamp.class);
 
-    private final Context app = RuntimeEnvironment.getApplication();
+    private final Disk disk = new Disk(RuntimeEnvironment.getApplication());
+    private final Context app = disk;
 
     @Before public void aProjector() {
         NamedResources.use(R.class);
@@ -290,6 +292,17 @@ public final class LentLightTest {
         }
     }
 
+    /** A vendor that fails for a while and does not die: nobody sits in the dark until the next screensaver. */
+    @Test public void aLevelThatDoesNotArriveIsSentUntilItDoes() {
+        dimmed();
+        Vendor.lose("176(8)", 3);
+        screensaver(false);
+        run(2_000);
+        assertThat(level()).isEqualTo(SCREENSAVER);
+        run(15_000);
+        isBack("the fourth call");
+    }
+
     @Test public void aStepWhoseAnswerGetsLostIsGivenBack() {
         Vendor.during("176(2)", () -> Vendor.ANSWERS.put(LEVEL, SCREENSAVER));
         Vendor.lose("176(2)", 1);
@@ -361,6 +374,38 @@ public final class LentLightTest {
         assertThat(level()).isLessThan(USER);
         beforeTheLampGoesOff(true);
         isBack("the lamp off");
+    }
+
+    // ------------------------------------------------------------------ the disk
+    /** Nobody would give it back after a crash, so nobody takes it: the picture alone fades. */
+    @Test public void withoutItsMarkTheLightStaysAsItIs() {
+        disk.full(true);
+        screensaver(true);
+        run(1_000);
+        assertThat(sent()).isEmpty();
+        screensaver(false);
+        fade();
+        run(FADE_MS + 2_000);
+        TimerLamp.restore();
+        run(1_000);
+        assertThat(sent()).isEmpty();
+        assertThat(level()).isEqualTo(USER);
+        disk.full(false);
+        dimmed();
+        screensaver(false);
+        run(1_000);
+        isBack("the disk has room again");
+    }
+
+    @Test public void afterAPowerCutTheLightComesBack() {
+        dimmed();
+        disk.powerCut();
+        start();
+        assertThat(level()).isEqualTo(USER);
+        faded();
+        disk.powerCut();
+        start();
+        assertThat(level()).isEqualTo(USER);
     }
 
     // ------------------------------------------------------------------ both at once

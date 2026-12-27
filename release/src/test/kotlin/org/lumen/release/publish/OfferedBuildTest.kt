@@ -10,7 +10,8 @@ import java.security.spec.PKCS8EncodedKeySpec
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.line
 import org.lumen.release.Certificate
 import org.lumen.release.Checkout
 import org.lumen.release.ReleaseFacts
@@ -32,7 +33,7 @@ class OfferedBuildTest {
 
     private fun offer(version: String = "1.0.10-beta40", url: String = publicAddress(old.tag, old.fullPackage)) {
         played.releases.clear()
-        val bytes = Json.table("version" to version, "packages" to listOf(Json.table("type" to "full", "url" to url))).line().encodeToByteArray()
+        val bytes = jsonObject("version" to version, "packages" to listOf(jsonObject("type" to "full", "url" to url))).line().encodeToByteArray()
         played.release("z9x-hb").files += mapOf("update-hb-test.json" to bytes, "update-hb-test.json.sig" to Signature.getInstance("SHA256withRSA").run { initSign(key); update(bytes); sign() })
         played.release(old.tag, "SHA256SUMS" to "sums", "SHA256SUMS.sig" to "signature", old.image to "image")
     }

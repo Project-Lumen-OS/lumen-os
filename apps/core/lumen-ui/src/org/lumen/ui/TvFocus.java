@@ -186,15 +186,6 @@ public final class TvFocus {
         toast(c, c.getString(text), longer);
     }
 
-    /** A focusable panel that is not a button (a scrollable log): muted card, a white outline while focused. */
-    public static void panel(View v) {
-        int r = px(v, Theme.Radius.PANEL_TV_PANEL);
-        StateListDrawable bg = new StateListDrawable();
-        bg.addState(new int[] { android.R.attr.state_focused }, card(PANEL, r, px(v, Theme.Stroke.W4), Theme.Color.WHITE));
-        bg.addState(new int[0], card(PANEL, r, 0, 0));
-        v.setBackground(bg);
-    }
-
     public static void scale(View v, boolean has) {
         float s = has ? SCALE : 1f;
         v.animate().scaleX(s).scaleY(s).setDuration(Theme.Motion.MS90).start();

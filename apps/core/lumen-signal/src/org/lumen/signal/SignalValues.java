@@ -63,42 +63,5 @@ public class SignalValues {
     Set<SignalItem> also() { return also; }
 
     /** Takes {@code i} as {@code from} tells it, the rest stays. */
-    void take(SignalItem i, SignalValues from) {
-        switch (i) {
-            case HDMI_INFO:
-                width = from.width; height = from.height; rate = from.rate;
-                interlaced = from.interlaced; dvi = from.dvi;
-                break;
-            case HDR: hdrType = from.hdrType; break;
-            case CHIP:
-                chipWidth = from.chipWidth; chipHeight = from.chipHeight;
-                if (from.chipRate.known() || chipWidth == 0) chipRate = from.chipRate;     // a picture keeps its last rate
-                break;
-            case CHIP_RATE: chipRate = from.chipRate; break;
-            case RANGE: range = from.range; break;
-            case EDID: edid = from.edid; break;
-            case ASPECT: aspectSetting = from.aspectSetting; break;
-            case ALLM: allm = from.allm; break;
-            case VRR: vrr = from.vrr; break;
-            case FREESYNC: freesync = from.freesync; break;
-            case IMAX: imax = from.imax; break;
-            case FILMMAKER: filmmaker = from.filmmaker; break;
-            case PORT_HW: cec = from.cec; arc = from.arc; physicalAddress = from.physicalAddress; break;
-            case DV_MODE: dvMode = from.dvMode; break;
-            case GAME: game = from.game; break;
-            case HGIG: hgig = from.hgig; break;
-            case TONE_MAP: toneMap = from.toneMap; break;
-            case TEMP_LIGHT: tempLight = from.tempLight; break;
-            case TEMP_SYSTEM: tempSystem = from.tempSystem; break;
-            case PICTURE_MODE: pictureMode = from.pictureMode; break;
-            case MEMC: memc = from.memc; break;
-            case COLOR_SPACE: colorSpace = from.colorSpace; colorSpaceCode = from.colorSpaceCode; break;
-            case SCREEN: screenWidth = from.screenWidth; screenHeight = from.screenHeight; screenRate = from.screenRate; break;
-            case VIDEO: videoRate = from.videoRate; break;
-            case PANEL: panelRate = from.panelRate; break;
-            case AUDIO_OUT: audioOut = from.audioOut; break;
-            case SOUND_FORMAT: soundFormat = from.soundFormat; break;
-            default: break;                                     // HDMI_FORMAT is ReceiverReport's
-        }
-    }
+    void take(SignalItem i, SignalValues from) { i.copy.accept(this, from); }
 }

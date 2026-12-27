@@ -24,7 +24,6 @@ public class FakeShark implements Shark, DlpPower.Flag {
     public final Deque<Integer> getAnswers = new ArrayDeque<>();
     /** What the converter of the board measures, by its channel. */
     public final Map<Integer, Integer> volts = new HashMap<>();
-    String flagValue = "1";
     public boolean dead;
     public boolean deadGet;
     /** The light currents of the vendor. */
@@ -79,12 +78,6 @@ public class FakeShark implements Shark, DlpPower.Flag {
     @Override
     public void write(String value) {
         calls.add("flag " + value);
-        flagValue = value;
-    }
-
-    @Override
-    public String read() {
-        return flagValue;
     }
 
     DlpPower power() {

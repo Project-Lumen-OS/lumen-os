@@ -41,7 +41,7 @@ class ModelsTest {
         fun chain(from: String, to: String) = refusal { models(edit(LINE, from to to))["one001"] }
         assertThat(chain("vendors/v/hal-tables/bare", "vendors/v/lines/near")).isEqualTo("$LINE: a circle through vendors/v/lines/near")
         assertThat(chain("vendors/v/hal-tables/bare", "vendors/v/none")).isEqualTo("$LINE: extends vendors/v/none, which has no none.toml")
-        assertThat(chain("'vendors/v/hal-tables/bare'", "['vendors/v']")).isEqualTo("$LINE: extends is a text")
+        assertThat(chain("'vendors/v/hal-tables/bare'", "['vendors/v']")).isEqualTo("$LINE:1: extends is no text and no table")
         assertThat(listOf("signal.tsv", "source.tsv", "gone.tsv").map(one::file)).containsExactly("vendors/v/lines/near/signal.tsv", "vendors/v/hal-tables/bare/source.tsv", null).inOrder()
     }
 
@@ -69,6 +69,18 @@ class ModelsTest {
         assertThat(models()["live001"].certificates).isEmpty()
     }
 
+    @Test fun `what a row about an image can ask`() {
+        val apps = "apps = 'LumenProjector LumenHome'"
+        fun flags(id: String, vararg change: Pair<String, String?>) = models(*change)[id].flags
+        assertThat(flags("one001")).containsExactly("v")
+        // Without any way of updates it is only started from Lumen Live.
+        assertThat(flags("two001")).containsExactly("v", "liveonly")
+        assertThat(flags("one001", edit(VENDOR, apps to "apps = 'LumenProjector LumenUpdater LumenDsuInstall'"))).containsExactly("v", "ota", "install")
+        // An app that only a test image has is none of the image.
+        assertThat(flags("one001", edit(VENDOR, apps to "apps = 'LumenProjector LumenUpdater'"), edit(LINE, "[image]" to "[image]\ntest_apps = 'LumenUpdater'"))).containsExactly("v")
+        assertThat(listOf(one, two, models()["live001"]).map { it.line }).containsExactly("near", "near", null).inOrder()
+    }
+
     @Test fun `the name that users see for a code`() {
         assertThat(one.codes.map(one::nameOf)).containsExactly("Neutral One", "Neutral Other (ONE002)", "Neutral One (ONE003)").inOrder()
         assertThat(one.codes.map(one::product)).containsExactly("Product_one", "Product_other", null).inOrder()
@@ -88,21 +100,39 @@ class ModelsTest {
         for (broken in listOf("", "layer-plan\t2\n", sound.getValue(PLAN).replace("plan\t2", "plan\t3"))) assertThat(refusal { models(PLAN to broken).run { plan(one) } }).isEqualTo("$PLAN: no plan")
     }
 
-    @Test fun `the part of TOML that the files are written in`() {
-        fun items(text: String) = Toml.parse("a = $text\nb = 'c'\n", "t").run { assertThat(top["b"]).isEqualTo(TomlValue.Str("c")); (top["a"] as TomlValue.Strings).items }
-        assertThat(items("[]") + items("[ ]") + items("['x', 'y',]")).containsExactly("x", "y").inOrder()
-        assertThat(items("[   # why\n  'x',   # one\n\n  # none\n  'y'\n]   # done")).containsExactly("x", "y").inOrder()
-        for ((text, wrong) in listOf("['x'" to "an array is not closed", "['x' 'y']" to "expected ']'", "[\n 'x',\n y ]" to "expected a string", "x" to "a value outside the subset", "'x" to "a string is not closed", "\"a\\\\nb\"" to "an escaped sign", "'x' y" to "text after the value"))
-            assertThat(refusal { Toml.parse("a = $text\n", "t") }).apply { startsWith("t:1: "); contains(wrong) }
-        for ((text, wrong) in listOf("a = 'x'\na = 'y'\n" to "t:2: key a twice", "[a]\n[a]\n" to "t:2: table [a] twice", "[a.b]\n" to "t:1: a table header outside the subset: [a.b]", "a\n" to "t:1: expected '=' at column 2"))
-            assertThat(refusal { Toml.parse(text, "t") }).isEqualTo(wrong)
+    @Test fun `a file that cannot be read whole is not read at all`() {
+        for ((line, text) in listOf(1 to "a = 'x\n", 1 to "a = x\n", 1 to "a = 'x' y\n", 1 to "a\n", 2 to "a = 'x'\na = 'y'\n", 2 to "[a]\n[a]\n", 3 to "[a]\nb = 'x'\nb = 'y'\n"))
+            assertThat(refusal { readToml(text, "t") }).startsWith("t:$line: ")
+        for (text in listOf("a = ['x'\n", "a = ['x' 'y']\n", "a = [\n 'x',\n y ]\n")) assertThat(refusal { readToml(text, "t") }).startsWith("t:")
     }
 
-    @Test fun `only a reader that knows lists of tables gets them`() {
-        val text = "[a]\nb = \"it's\"\n[[c]]\nd = '1'\n[[c]]\n\"d e\" = \"2\"\n"
-        val said = Toml.parse(text, "t", lists = true)
-        assertThat(said.tables).containsExactly("a", mapOf("b" to TomlValue.Str("it's")))
-        assertThat(said.rows).containsExactly("c", listOf(mapOf("d" to TomlValue.Str("1")), mapOf("d e" to TomlValue.Str("2"))))
-        assertThat(refusal { Toml.parse(text, "t") }).isEqualTo("t:3: a table header outside the subset: [[c]]")
+    @Test fun `texts, lists of texts and rows, in the order of the file`() {
+        val said = readToml("z = [   # why\n  'x',   # one\n\n  # none\n  'y',\n]   # done\nn = 1\nm = ['x', 1]\n[a]\nb = \"it's\"\n[[c]]\nd = '1'\n[[c]]\n\"d e\" = \"2\"\n", "t")
+        assertThat(said.keySet()).containsExactly("z", "n", "m", "a", "c").inOrder()
+        assertThat(said.texts("z")).containsExactly("x", "y").inOrder()
+        assertThat(listOf(said.text("z"), said.text("n"), said.text("none"), said.texts("m"), said.texts("n"))).containsExactly(null, null, null, null, null)
+        assertThat(said.rows("c").map { it.text("d") to it.text("d e") }).containsExactly("1" to null, null to "2").inOrder()
+    }
+
+    @Test fun `a description has texts and lists of texts and nothing else`() {
+        fun wrong(word: String) = refusal { models(edit(LINE, "[device]" to "[device]\n$word"))["one001"] }
+        val line = sound.getValue(LINE).trimIndent().lines().indexOf("[device]") + 2
+        for (value in listOf("true", "7", "1.5", "2026-12-27", "['x', 7]", "{ x = 'y' }")) assertThat(wrong("colour = $value")).isEqualTo("$LINE:$line: device colour is no text and no list of texts")
+        assertThat(wrong("colour.red = 'x'")).startsWith("$LINE:$line: device colour")
+        assertThat(wrong("[a.b]\nc = 'x'")).isEqualTo("$LINE:$line: a b is no text and no list of texts")
+        assertThat(wrong("[[a]]\nc = 'x'")).isEqualTo("$LINE:$line: a is no text and no table")
+    }
+
+    @Test fun `a call of the vendor has its number on each firmware`() {
+        val hal = checkNotNull(one.hal)
+        assertThat(hal.firmwares.map { it.version }).containsExactly("v1.0.2", "v1.0.1").inOrder()
+        assertThat(hal.firmwares.map { hal.code("Lens", "move", "int", it) }).containsExactly(8, 7).inOrder()
+        assertThat(hal.firmwares.map { hal.call("Lens", 8, it)?.name }).containsExactly("move", "page").inOrder()
+        assertThat(hal.code("Lens", "page", "-", hal.firmwares[0])).isNull()
+        // Another service has one interface, whatever firmware the first one has.
+        assertThat(hal.firmwares.map { hal.call("Frame", 1, it)?.name }).containsExactly("take", "take")
+        assertThat(models()["live001"].hal).isNull()
+        val twice = models("$TABLES/codes.tsv" to sound.getValue("$TABLES/codes.tsv").replace("\t-\t8\t-", "\t-\t7\t-"))["one001"].hal!!
+        assertThat(refusal { twice.call("Lens", 7, twice.firmwares[1]) }).isEqualTo("$TABLES/codes.tsv:4: Lens 7 of a is move already, see $TABLES/codes.tsv:3")
     }
 }

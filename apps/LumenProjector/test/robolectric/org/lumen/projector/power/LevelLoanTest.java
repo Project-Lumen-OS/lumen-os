@@ -13,6 +13,7 @@ import java.util.List;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.testkit.Disk;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -22,7 +23,7 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 34)
 public final class LevelLoanTest {
     /** The projector's light, which records what is asked of it. */
-    private static final class Light implements LampLevel {
+    private static class Light implements LampLevel {
         final List<String> calls = new ArrayList<>();
         int level, cap = 10;
         boolean dead;
@@ -159,6 +160,49 @@ public final class LevelLoanTest {
         assertThat(loan.step(page, g, 1)).isEqualTo(0);
         loan.dim(page, g, 1);
         assertThat(g.calls).containsExactly("get", "get");
+    }
+
+    /** Nobody would give the level back after a crash, so it is not borrowed. */
+    @Test
+    public void withoutItsMarkTheLightStaysAsItIs() throws Exception {
+        Disk disk = new Disk(RuntimeEnvironment.getApplication());
+        SharedPreferences page = disk.getSharedPreferences("p6_lens", Context.MODE_PRIVATE);
+        Light g = new Light(8);
+        disk.full(true);
+        loan.dim(page, g, 3);
+        loan.begin();
+        assertThat(loan.step(page, g, -1)).isEqualTo(8);
+        assertThat(g.calls).containsExactly("get", "get").inOrder();
+        assertThat(LevelLoan.owed(page)).isFalse();
+        disk.full(false);
+        assertThat(loan.step(page, g, -1)).isEqualTo(7);
+        disk.full(true);
+        assertThat(loan.step(page, g, -1)).isEqualTo(7);
+        disk.powerCut();
+        loan.giveBack(page, g, "connect");
+        assertWithMessage("the mark of the step that went out").that(g.level).isEqualTo(8);
+    }
+
+    /** The vendor took less than was asked, and that is not on the disk: a level that nobody knows as ours may not stay. */
+    @Test
+    public void aCappedLevelWithoutAMarkGoesBackAtOnce() throws Exception {
+        Disk disk = new Disk(RuntimeEnvironment.getApplication());
+        SharedPreferences page = disk.getSharedPreferences("p6_lens", Context.MODE_PRIVATE);
+        Light g = new Light(4) {
+            @Override public void set(int l) throws RemoteException {
+                super.set(l);
+                disk.full(true);
+            }
+        };
+        g.cap = 5;
+        loan.begin();
+        loan.step(page, g, 1);
+        assertThat(g.level).isEqualTo(5);
+        disk.full(false);
+        g.cap = 4;
+        assertThat(loan.step(page, g, 1)).isEqualTo(4);
+        assertThat(g.level).isEqualTo(4);
+        assertThat(LevelLoan.owed(page)).isFalse();
     }
 
     @Test

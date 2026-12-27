@@ -3,8 +3,11 @@ package org.lumen.release.publish
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.imageplan.line
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.text
 import org.lumen.release.Certificate
-import org.lumen.models.Json
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.ReleaseTags
@@ -40,7 +43,7 @@ class Withdrawal(private val facts: ReleaseFacts, private val before: Path?, pri
         // Every file is asked before the first one changes.
         val steps = updates?.channels.orEmpty().map { it.file to state(updates!!, it.name, it.file) }
         for ((file, now) in steps) when (now) {
-            Now.PUT -> say("$word put $file of ${Json.parse(Files.readAllBytes(before!!.resolve(file))).let { (it as Json.Table).text("version") }} back on ${updates!!.channelTag}")
+            Now.PUT -> say("$word put $file of ${readJsonObject(Files.readAllBytes(before!!.resolve(file))).text("version")} back on ${updates!!.channelTag}")
             Now.DELETE -> say("$word delete $file with its signature from ${updates!!.channelTag}, there was none before")
             Now.DONE -> say("ok   $file is as it was before ${facts.tag}")
         }
@@ -72,7 +75,7 @@ class Withdrawal(private val facts: ReleaseFacts, private val before: Path?, pri
         val live = hub.file(facts.channelTag, file)
         val signature = hub.file(facts.channelTag, "$file.sig")
         val saved = if (first) null else earlier(facts, channel, file)
-        val named = live?.let { (Json.parse(it) as Json.Table).text("version") }
+        val named = live?.let { readJsonObject(it).text("version") }
         return when {
             named == "${facts.version}" -> if (first) Now.DELETE else Now.PUT
             first -> if (live == null) { if (signature == null) Now.DONE else Now.DELETE } else refuse(file, named)
@@ -93,7 +96,7 @@ class Withdrawal(private val facts: ReleaseFacts, private val before: Path?, pri
             Files.readAllBytes(place!!)
         }
         need(certificate.signed(sha256(saved), signature)) { "$file of $before has no signature of ${facts.model.id}" }
-        val said = Json.parse(saved) as Json.Table
+        val said = readJsonObject(saved)
         need(said.text("device") == facts.wire && said.text("channel") == channel && said.number("version_code") in 1 until facts.code) {
             "$file of $before is not an earlier file of this channel: ${listOf("device", "channel", "version").joinToString(" ") { said[it]?.line().orEmpty() }}"
         }

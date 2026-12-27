@@ -43,12 +43,12 @@ final class Planner {
     Plan check() {
         try {
             if (steps()) {
-                add("power", Check.INFO, "keep the projector plugged in and do not switch it off until Lumen OS has started");
-                add("stick", Check.INFO, "have the XGIMI restore USB stick for this model ready (the way back if anything fails)");
-                add("erase", Check.INFO, "ALL data on the projector is erased on the next start (stock apps, accounts, settings, files)");
+                info("power", "keep the projector plugged in and do not switch it off until Lumen OS has started");
+                info("stick", "have the XGIMI restore USB stick for this model ready (the way back if anything fails)");
+                info("erase", "ALL data on the projector is erased on the next start (stock apps, accounts, settings, files)");
             }
         } catch (Exception e) {
-            add("internal", Check.FAIL, e.getClass().getSimpleName() + ": " + e.getMessage());
+            fail("internal", e.getClass().getSimpleName() + ": " + e.getMessage());
         } finally {
             d.unmountAll();
         }
@@ -57,65 +57,84 @@ final class Planner {
     }
 
     private boolean steps() throws IOException {
-        return projector() && trial() && bootRecord() && stockUpdate() && runningTable() && leftovers() && runningImage() && google()
+        return projector() && vendor() && trial() && bootRecord() && stockUpdate() && runningTable() && leftovers() && runningImage() && google()
                 && room() && xgimiSet() && vbmeta() && codecs() && services() && workRoom() && addOn();
     }
 
     private void add(String id, int level, String text) { p.checks.add(new Check(id, level, text)); }
 
-    /** which projector this is: its model code, its stock version and the folder of its stock vendor belong together */
-    private boolean projector() throws IOException {
-        String m = Engine.model(d);
-        p.model = m;
+    private void ok(String id, String text) { add(id, Check.OK, text); }
+
+    private void warn(String id, String text) { add(id, Check.WARN, text); }
+
+    private void info(String id, String text) { add(id, Check.INFO, text); }
+
+    /** false, for a step that ends the check with it */
+    private boolean fail(String id, String text) {
+        add(id, Check.FAIL, text);
+        return false;
+    }
+
+    /** which projector this is, by its model code and its exact stock version, and whether it may take Lumen OS */
+    private boolean projector() {
+        p.model = Engine.model(d);
         p.serial = d.prop("ro.serialno");
-        if (m.isEmpty()) { add("model", Check.FAIL, "the projector model is unknown (no ro.boot.xgimi.modelname)"); return false; }
-        p.profile = Profile.of(m);
-        if (p.profile == null) { add("model", Check.FAIL, "projector " + m + " is not supported by this installer"); return false; }
+        if (p.model.isEmpty()) return fail("model", "the projector model is unknown (no ro.boot.xgimi.modelname)");
+        p.profile = Profile.of(p.model);
+        if (p.profile == null) return fail("model", "projector " + p.model + " is not supported by this installer");
         p.stock = Revisions.stockVersion(d);
-        // every projector is gated on its model code and its exact stock version
-        p.rev = Revisions.lookup(p.profile.id, m, p.stock);
-        if (p.rev == null) { add("model", Check.FAIL, "projector " + m + " is not in the support table of the " + p.profile.name); return false; }
-        add("model", Check.OK, p.rev.label + " (" + m + ")");
-        String who = m + " on stock " + (p.stock.isEmpty() ? "of unknown version" : p.stock);
-        if (p.rev.verdict == RevisionVerdict.REFUSE) { add("revision", Check.FAIL, who + ": " + p.rev.note); return false; }
-        add("revision", p.rev.verdict == RevisionVerdict.LIVE ? Check.OK : Check.INFO, who + (p.rev.verdict == RevisionVerdict.LIVE
-                ? ": cleared for the install from a DSU try" : ": " + p.rev.note));
-        // the stock product of that model, its own config folder
-        String prod = d.prop("ro.vendor.xgimi.product.name");
-        if (prod.isEmpty()) add("product", Check.WARN, "ro.vendor.xgimi.product.name is empty: the stock product of the " + m + " is not cross-checked");
-        else if (!prod.equals(p.rev.product)) {
-            add("product", Check.FAIL, m + " on stock " + p.stock + " reports product " + prod + ", expected " + p.rev.product + ": a cross-flashed or unknown unit");
-            return false;
-        } else add("product", Check.OK, "stock product " + prod);
-        String cfg = Profile.XGIMICONFIG + "/" + m + "/system.ini";
-        if (d.exists(cfg)) add("config", Check.OK, "the stock vendor has the config folder of the " + m);
-        else if (d.exists(Profile.XGIMICONFIG)) {
-            add("config", Check.FAIL, "the stock vendor has no config folder for the " + m + " (" + cfg + "): firmware of another model");
-            return false;
-        } else add("config", Check.WARN, Profile.XGIMICONFIG + " is not readable: the model's stock config is not cross-checked");
+        p.rev = Revisions.lookup(p.profile.id, p.model, p.stock);
+        if (p.rev == null) return fail("model", "projector " + p.model + " is not in the support table of the " + p.profile.name);
+        ok("model", p.rev.label + " (" + p.model + ")");
+        String who = p.model + " on stock " + (p.stock.isEmpty() ? "of unknown version" : p.stock);
+        switch (p.rev.verdict) {
+            case LIVE -> ok("revision", who + ": cleared for the install from a DSU try");
+            case DRY -> info("revision", who + ": " + p.rev.note);
+            case REFUSE -> { return fail("revision", who + ": " + p.rev.note); }
+        }
+        return true;
+    }
+
+    /** the stock vendor is the one of that model: its product name and its own config folder */
+    private boolean vendor() {
+        String product = d.prop("ro.vendor.xgimi.product.name");
+        if (product.isEmpty()) warn("product", "ro.vendor.xgimi.product.name is empty: the stock product of the " + p.model + " is not cross-checked");
+        else if (product.equals(p.rev.product)) ok("product", "stock product " + product);
+        else return fail("product", p.model + " on stock " + p.stock + " reports product " + product + ", expected " + p.rev.product + ": a cross-flashed or unknown unit");
+        String config = Profile.XGIMICONFIG + "/" + p.model + "/system.ini";
+        if (d.exists(config)) ok("config", "the stock vendor has the config folder of the " + p.model);
+        else if (!d.exists(Profile.XGIMICONFIG)) warn("config", Profile.XGIMICONFIG + " is not readable: the model's stock config is not cross-checked");
+        else return fail("config", "the stock vendor has no config folder for the " + p.model + " (" + config + "): firmware of another model");
         return true;
     }
 
     /** Lumen OS runs as a DSU try, made for this projector, on an unlocked one with two slots */
-    private boolean trial() throws IOException {
-        if ("0".equals(d.prop("ro.lumen.dsu_install"))) add("switch", Check.FAIL, "turned off in this image (ro.lumen.dsu_install=0)");
-        if (!"1".equals(d.prop("ro.gsid.image_running"))) {
-            if (!probe) { add("dsu", Check.FAIL, "Lumen OS is not running as a DSU try: nothing to install from"); return false; }
-            add("dsu", Check.WARN, "probe only: Lumen OS is not running as a DSU try (read-only checks, no plan)");
-        } else add("dsu", Check.OK, "Lumen OS runs as a DSU try" + (d.prop("ro.gsid.dsu_slot").isEmpty() ? "" : " (" + d.prop("ro.gsid.dsu_slot") + ")"));
-        String mis = p.profile.imageMismatch(d);
-        add("image", mis == null ? Check.OK : Check.FAIL, mis == null ? "the running image is Lumen OS for this projector" : mis);
-        String vbs = d.prop("ro.boot.verifiedbootstate");
-        add("orange", "orange".equals(vbs) ? Check.OK : Check.FAIL, "boot state " + vbs + ("orange".equals(vbs) ? "" : ": only an unlocked (orange) projector can take Lumen OS"));
+    private boolean trial() {
+        if ("0".equals(d.prop("ro.lumen.dsu_install"))) fail("switch", "turned off in this image (ro.lumen.dsu_install=0)");
+        String dsuSlot = d.prop("ro.gsid.dsu_slot");
+        if ("1".equals(d.prop("ro.gsid.image_running"))) ok("dsu", "Lumen OS runs as a DSU try" + (dsuSlot.isEmpty() ? "" : " (" + dsuSlot + ")"));
+        else if (probe) warn("dsu", "probe only: Lumen OS is not running as a DSU try (read-only checks, no plan)");
+        else return fail("dsu", "Lumen OS is not running as a DSU try: nothing to install from");
+        String mismatch = p.profile.imageMismatch(d);
+        if (mismatch == null) ok("image", "the running image is Lumen OS for this projector");
+        else fail("image", mismatch);
+        String boot = d.prop("ro.boot.verifiedbootstate");
+        if ("orange".equals(boot)) ok("orange", "boot state orange");
+        else fail("orange", "boot state " + boot + ": only an unlocked (orange) projector can take Lumen OS");
+        return slots();
+    }
+
+    private boolean slots() {
         p.s = d.prop("ro.boot.slot_suffix");
-        if (!"_a".equals(p.s) && !"_b".equals(p.s)) { add("ab", Check.FAIL, "not an A/B projector (slot suffix '" + p.s + "')"); return false; }
-        p.t = "_a".equals(p.s) ? "_b" : "_a";
+        if (!"_a".equals(p.s) && !"_b".equals(p.s)) return fail("ab", "not an A/B projector (slot suffix '" + p.s + "')");
         p.si = "_a".equals(p.s) ? 0 : 1;
         p.ti = 1 - p.si;
-        boolean dyn = "true".equals(d.prop("ro.boot.dynamic_partitions")), vab = "true".equals(d.prop("ro.virtual_ab.enabled"));
-        add("ab", dyn && vab ? Check.OK : Check.FAIL, "stock runs in slot " + p.s.substring(1) + ", Lumen OS goes to slot " + p.t.substring(1)
-                + (dyn && vab ? "" : " (dynamic partitions " + dyn + ", virtual A/B " + vab + ")"));
-        return dyn && vab;
+        p.t = p.si == 0 ? "_b" : "_a";
+        boolean dynamic = "true".equals(d.prop("ro.boot.dynamic_partitions")), virtual = "true".equals(d.prop("ro.virtual_ab.enabled"));
+        String where = "stock runs in slot " + p.stockSlot() + ", Lumen OS goes to slot " + p.newSlot();
+        if (!dynamic || !virtual) return fail("ab", where + " (dynamic partitions " + dynamic + ", virtual A/B " + virtual + ")");
+        ok("ab", where);
+        return true;
     }
 
     /** misc: the A/B block, the stock slot must be a good fallback; the boot HAL's merge status */
@@ -123,33 +142,31 @@ final class Planner {
         try (Blk misc = d.open(d.byName("misc"), false)) {
             p.bcab = Misc.decode(misc.read(Misc.BCAB_OFFSET, Misc.BCAB_SIZE));
         } catch (IOException | IllegalArgumentException e) {
-            add("misc", Check.FAIL, "cannot read the A/B block in misc: " + e.getMessage());
-            return false;
+            return fail("misc", "cannot read the A/B block in misc: " + e.getMessage());
         }
         try (Blk misc = d.open(d.byName("misc"), false)) {
             p.vab = Misc.decodeVab(misc.read(Misc.VAB_OFFSET, Misc.VAB_SIZE));
         } catch (IOException | IllegalArgumentException e) {
-            add("misc", Check.FAIL, "cannot read the boot HAL's merge status in misc: " + e.getMessage() + ", so whether an XGIMI update is in use cannot be told");
-            return false;
+            return fail("misc", "cannot read the boot HAL's merge status in misc: " + e.getMessage() + ", so whether an XGIMI update is in use cannot be told");
         }
-        if (p.bcab.nbSlot != 2) { add("misc", Check.FAIL, "A/B block names " + p.bcab.nbSlot + " slots"); return false; }
+        if (p.bcab.nbSlot != 2) return fail("misc", "A/B block names " + p.bcab.nbSlot + " slots");
         Misc.Slot cur = p.bcab.slots[p.si];
         // MBOOT selects slots with U-Boot's android_ab (its strings "ANDROID: Attempting slot %c, tries remaining %d",
         // slot_suffix stored without '_' = the pre-2023 code): a slot with tries_remaining 0 or verity_corrupted is
         // skipped there even when it is marked successful. The stock slot is the fallback only if MBOOT can pick it.
         if (cur.successful != 1 || cur.priority == 0 || cur.tries == 0 || cur.verityCorrupted != 0)
-            add("misc", Check.FAIL, "the stock slot " + p.s.substring(1) + " is not a good fallback (" + cur + ")");
-        else add("misc", Check.OK, "A/B block: " + p.bcab.describe() + "; boot HAL merge status " + p.vab.describe(p.si));
+            fail("misc", "the stock slot " + p.stockSlot() + " is not a good fallback (" + cur + ")");
+        else ok("misc", "A/B block: " + p.bcab.describe() + "; boot HAL merge status " + p.vab.describe(p.si));
         return true;
     }
 
     /** no update pending or merging (/metadata/ota is shared with stock, read like libsnapshot: Snapshots) */
     private boolean stockUpdate() throws IOException {
         p.update = Snapshots.read(d, p.vab.status(p.si));
-        if (p.update.unreadable != null) { add("ota", Check.FAIL, "cannot read what an XGIMI update left: " + p.update.unreadable); return false; }
-        if (p.update.pending()) add("ota", Check.FAIL, "an XGIMI update is still pending or merging (" + p.update + "): finish it on stock first");
+        if (p.update.unreadable != null) return fail("ota", "cannot read what an XGIMI update left: " + p.update.unreadable);
+        if (p.update.pending()) fail("ota", "an XGIMI update is still pending or merging (" + p.update + "): finish it on stock first");
         else if (p.update.state == UpdateState.INITIATED)
-            add("ota", Check.WARN, "no update pending, an XGIMI update for slot " + p.t.substring(1) + " was being prepared (" + p.update + "): installing replaces it");
+            warn("ota", "no update pending, an XGIMI update for slot " + p.newSlot() + " was being prepared (" + p.update + "): installing replaces it");
         else add("ota", p.update.state == UpdateState.UNKNOWN ? Check.WARN : Check.OK, "no update pending (" + p.update + ")");
         return true;
     }
@@ -162,17 +179,23 @@ final class Planner {
             Lp.Geometry g = Lp.geometry(g0);
             p.head = b.read(0, (int) Lp.metadataAreaBytes(g));
         } catch (IOException | Lp.LpException e) {
-            add("super", Check.FAIL, "cannot read the LP metadata of super: " + e.getMessage());
-            return false;
+            return fail("super", "cannot read the LP metadata of super: " + e.getMessage());
         }
         try {
             table = Lp.readSlot(p.head, p.si, false);
         } catch (Lp.LpException e) {
-            add("super", Check.FAIL, "the running table does not parse: " + e.getMessage());
-            return false;
+            return fail("super", "the running table does not parse: " + e.getMessage());
         }
         Lp.Partition ss = table.find("system" + p.s);
-        if (ss == null || ss.extents.isEmpty()) { add("stock", Check.FAIL, "the stock slot has no system" + p.s + " in its table"); return false; }
+        if (ss == null || ss.extents.isEmpty()) return fail("stock", "the stock slot has no system" + p.s + " in its table");
+        return true;
+    }
+
+    /** what earlier updates of the stock left in the two tables: whether its space is free, and what of it the install ends */
+    private boolean leftovers() throws IOException {
+        List<Lp.Partition> cow = Snapshots.cowOf(table);
+        if (!(cow.isEmpty() ? oldTable() : stockTable(cow))) return false;
+        p.ending.addAll(Snapshots.ending(d, p.update));
         return true;
     }
 
@@ -183,40 +206,32 @@ final class Planner {
      * when the next update is prepared, in the new table of slot t only; the stock table is never written. Else no
      * plan, as before.
      */
-    private boolean leftovers() throws IOException {
-        List<Lp.Partition> cow = Snapshots.cowOf(table);
-        if (!cow.isEmpty()) {
-            if (p.update.pending()) return false;   // the ota line says it already
-            Snapshots.leftovers(d, p.update, cow);
-            List<String> names = new ArrayList<>();
-            long cowBytes = 0;
-            for (Lp.Partition c : cow) { names.add(c.name); cowBytes += c.bytes(); }
-            if (p.update.pending()) {
-                add("ota", Check.FAIL, "the stock table has " + String.join(", ", names) + " and the XGIMI update still uses them (" + p.update + "): finish it on stock first");
-                return false;
-            }
-            String why;
-            try {
-                why = Snapshots.clearable(d, p.update, table, Lp.readSlot(p.head, p.si, true), p.s, p.t);
-            } catch (Lp.LpException e) {
-                why = "the backup copy of the running table does not parse: " + e.getMessage();
-            } catch (IOException e) {
-                why = e.getMessage();
-            }
-            if (why != null) {
-                add("leftover", Check.FAIL, "an earlier XGIMI update left " + String.join(", ", names) + " (" + Bin.mib(cowBytes) + " MiB of super) in the stock table, nothing is pending ("
-                        + p.update + "), but they cannot be cleared safely: " + why + ". Waiting does not help");
-                return false;
-            }
-            staleCow.addAll(names);
-            staleOld.addAll(oldCopies());
-            add("leftover", Check.INFO, "an earlier XGIMI update left " + String.join(", ", names) + " (" + Bin.mib(cowBytes) + " MiB of super), finished and unused ("
-                    + p.update + "): the install leaves them out of slot " + p.t.substring(1) + "'s new table and uses their space, as Android does when"
-                    + " the next update starts; the stock table stays as it is"
-                    + (staleOld.isEmpty() ? "" : "; slot " + p.t.substring(1) + "'s old table holds " + String.join(", ", staleOld) + " of an earlier update, its space counts as free too"));
-        } else if (!oldTable()) return false;
-        p.ending.addAll(Snapshots.ending(d, p.update));
+    private boolean stockTable(List<Lp.Partition> cow) {
+        if (p.update.pending()) return false;   // the ota line says it already
+        Snapshots.leftovers(d, p.update, cow);
+        List<String> names = cow.stream().map(c -> c.name).toList();
+        if (p.update.pending())
+            return fail("ota", "the stock table has " + String.join(", ", names) + " and the XGIMI update still uses them (" + p.update + "): finish it on stock first");
+        String left = "an earlier XGIMI update left " + String.join(", ", names) + " (" + Bin.mib(cow.stream().mapToLong(Lp.Partition::bytes).sum()) + " MiB of super)";
+        String why = whyNotCleared();
+        if (why != null)
+            return fail("leftover", left + " in the stock table, nothing is pending (" + p.update + "), but they cannot be cleared safely: " + why + ". Waiting does not help");
+        staleCow.addAll(names);
+        staleOld.addAll(oldCopies());
+        info("leftover", left + ", finished and unused (" + p.update + "): the install leaves them out of slot " + p.newSlot() + "'s new table and uses their space, as Android does when"
+                + " the next update starts; the stock table stays as it is"
+                + (staleOld.isEmpty() ? "" : "; slot " + p.newSlot() + "'s old table holds " + String.join(", ", staleOld) + " of an earlier update, its space counts as free too"));
         return true;
+    }
+
+    private String whyNotCleared() {
+        try {
+            return Snapshots.clearable(d, p.update, table, Lp.readSlot(p.head, p.si, true), p.s, p.t);
+        } catch (Lp.LpException e) {
+            return "the backup copy of the running table does not parse: " + e.getMessage();
+        } catch (IOException e) {
+            return e.getMessage();
+        }
     }
 
     /**
@@ -229,26 +244,24 @@ final class Planner {
         Set<String> old = oldCopies();
         boolean begun = p.update.begun();
         String doubt = begun || !old.isEmpty() ? Snapshots.doubt(d, p.update, p.t) : null;
-        if (doubt != null && begun) {
-            add("leftover", Check.FAIL, "an XGIMI update for slot " + p.t.substring(1) + " was begun (" + p.update + "), but it cannot be ended safely: " + doubt);
-            return false;
-        }
-        if (doubt != null) oldTaken = "; the space of " + String.join(", ", old) + " in slot " + p.t.substring(1) + "'s old table stays taken: " + doubt;
+        if (doubt != null && begun)
+            return fail("leftover", "an XGIMI update for slot " + p.newSlot() + " was begun (" + p.update + "), but it cannot be ended safely: " + doubt);
+        if (doubt != null) oldTaken = "; the space of " + String.join(", ", old) + " in slot " + p.newSlot() + "'s old table stays taken: " + doubt;
         else staleOld.addAll(old);
-        if (staleOld.isEmpty()) add("leftover", Check.OK, "no leftovers of an earlier XGIMI update in the stock table");
-        else add("leftover", Check.INFO, "an XGIMI update for slot " + p.t.substring(1) + " that never started left " + String.join(", ", staleOld) + " in that slot's old table ("
+        if (staleOld.isEmpty()) ok("leftover", "no leftovers of an earlier XGIMI update in the stock table");
+        else info("leftover", "an XGIMI update for slot " + p.newSlot() + " that never started left " + String.join(", ", staleOld) + " in that slot's old table ("
                 + p.update + "): the install replaces that table and uses their space, as Android does when the next update starts");
         return true;
     }
 
-    private Set<String> oldCopies() { return Snapshots.staleOld(d, slotOrNull(p.head, p.ti, false), slotOrNull(p.head, p.ti, true)); }
+    private Set<String> oldCopies() { return Snapshots.staleOld(d, Lp.slotOrNull(p.head, p.ti, false), Lp.slotOrNull(p.head, p.ti, true)); }
 
     /** the running image: the dm device under / (DSU: system_gsi, maybe below a -verity device) */
     private boolean runningImage() throws IOException {
         List<String> stack = d.dmStackOf("/");
         if (stack.isEmpty()) stack = d.dmStackOf("/system");
         String base = stack.isEmpty() ? null : stack.get(stack.size() - 1);
-        if (base == null || !base.startsWith("system")) { add("source", Check.FAIL, "cannot find the device of the running system (" + stack + ")"); return false; }
+        if (base == null || !base.startsWith("system")) return fail("source", "cannot find the device of the running system (" + stack + ")");
         p.sourcePath = d.mapper(base);
         p.sourceBytes = d.size(p.sourcePath);
         try (Blk src = d.open(p.sourcePath, false)) {
@@ -258,9 +271,9 @@ final class Planner {
                 for (Avb.Hashtree h : v.hashtrees) if ("system".equals(h.partition)) p.hashtree = h;
             }
         }
-        if (p.sourceBytes <= 0 || p.sourceBytes % 4096 != 0) { add("source", Check.FAIL, "odd size of the running image: " + p.sourceBytes); return false; }
-        if (p.hashtree != null) add("source", Check.OK, "running image " + base + ", " + Bin.mib(p.sourceBytes) + " MiB, AVB hash tree to check it against");
-        else add("source", Check.WARN, "running image " + base + ", " + Bin.mib(p.sourceBytes) + " MiB, no AVB hash tree: the copy is checked by sha256 only");
+        if (p.sourceBytes <= 0 || p.sourceBytes % 4096 != 0) return fail("source", "odd size of the running image: " + p.sourceBytes);
+        if (p.hashtree != null) ok("source", "running image " + base + ", " + Bin.mib(p.sourceBytes) + " MiB, AVB hash tree to check it against");
+        else warn("source", "running image " + base + ", " + Bin.mib(p.sourceBytes) + " MiB, no AVB hash tree: the copy is checked by sha256 only");
         return true;
     }
 
@@ -271,26 +284,24 @@ final class Planner {
     private boolean google() throws IOException {
         p.googleOffer = Google.offer(d);
         p.google = Google.decide(p.googleOffer, d.prop(Google.PROP));
-        if (p.google.refusal != null) { add("google", Check.FAIL, p.google.refusal); return false; }
+        if (p.google.refusal != null) return fail("google", p.google.refusal);
         if (p.google.on && p.googleOffer.kind == GoogleKind.ADDON) {
             try {
                 p.gappsLayout = Erofs.layout(Google.items(p.googleOffer.zip));
             } catch (IOException e) {
-                add("google", Check.FAIL, "Google services: " + e.getMessage());
-                return false;
+                return fail("google", "Google services: " + e.getMessage());
             }
         }
         String chan = d.prop("ro.lumen.ota.manifest_url");   // the image's update channel
         if (Google.channel(chan, p.googleOffer, p.google.on) == null && !chan.isEmpty()) {
-            add("google", Check.FAIL, "no update channel for Google services " + p.google.word() + " on this image (" + chan + ")");
-            return false;
+            return fail("google", "no update channel for Google services " + p.google.word() + " on this image (" + chan + ")");
         }
         return true;
     }
 
     /** free space in super and the plan of the new table */
-    private boolean room() throws IOException {
-        Lp.Spec spec = new Lp.Spec();
+    private boolean room() {
+        LpPlan.Spec spec = new LpPlan.Spec();
         spec.sourceSuffix = p.s; spec.targetSuffix = p.t;
         spec.fresh.put(Profile.SYSTEM, p.sourceBytes);
         spec.fresh.put(Profile.BLOBS, (long) p.profile.blobsSize);
@@ -298,44 +309,44 @@ final class Planner {
         spec.drop.addAll(p.profile.drop);
         spec.staleCow.addAll(staleCow);
         spec.staleOld.addAll(staleOld);
-        long gappsBytes = p.gappsLayout == null ? 0 : p.gappsLayout.bytes();
         if (p.gappsLayout != null) {
             spec.drop.remove(Google.PART);   // a Lumen source slot's own add-on is replaced by the fresh one
-            spec.fresh.put(Google.PART, gappsBytes);
+            spec.fresh.put(Google.PART, p.gappsLayout.bytes());
         }
         try {
-            p.lp = Lp.planInactive(p.head, spec);
-            Lp.Placement sy = p.lp.placed.get("system" + p.t);
-            add("super", Check.OK, "room in super: " + Bin.mib(p.lp.freeBytesBefore) + " MiB free"
-                    + (p.lp.cleared.isEmpty() && p.lp.ignoredOld.isEmpty() ? "" : " (" + Bin.mib(p.lp.freeBytesKept) + " MiB without the space of "
-                            + String.join(", ", p.lp.cleared.isEmpty() ? p.lp.ignoredOld : p.lp.cleared) + ")")
-                    + ", Lumen OS takes " + Bin.mib(sy.bytes() + p.profile.blobsSize + gappsBytes)
-                    + " MiB" + (gappsBytes > 0 ? " with Google services (" + Bin.mib(gappsBytes) + " MiB)" : "")
-                    + (p.lp.reusedOld.isEmpty() ? "" : ", in the space of slot " + p.t.substring(1) + "'s old " + String.join(", ", p.lp.reusedOld)
-                            + " (only that slot's table named it)")
-                    + "; stock system" + p.s + " stays where it is");
+            p.lp = LpPlan.of(p.head, spec);
         } catch (Lp.LpException e) {
-            add("super", Check.FAIL, "no plan for slot " + p.t.substring(1) + ": " + e.getMessage() + "; Lumen OS needs system "
-                    + Bin.mib(p.sourceBytes) + " MiB + " + Profile.BLOBS + " " + Bin.mib(p.profile.blobsSize) + " MiB"
-                    + (gappsBytes > 0 ? " + Google services " + Bin.mib(gappsBytes) + " MiB" : "")
-                    + (staleCow.isEmpty() ? "" : ", the space of " + String.join(", ", staleCow) + " counted as free")
-                    + (staleOld.isEmpty() ? "" : (staleCow.isEmpty() ? ", the space" : " and") + " of slot " + p.t.substring(1) + "'s old " + String.join(", ", staleOld)
-                            + (staleCow.isEmpty() ? " counted as free" : "")) + oldTaken + shortOf(spec));
-            return false;
+            return fail("super", "no plan for slot " + p.newSlot() + ": " + e.getMessage() + "; Lumen OS needs system " + Bin.mib(p.sourceBytes) + " MiB + "
+                    + Profile.BLOBS + " " + Bin.mib(p.profile.blobsSize) + " MiB"
+                    + (p.gappsLayout == null ? "" : " + Google services " + Bin.mib(p.gappsLayout.bytes()) + " MiB") + countedAsFree() + oldTaken + shortOf(spec));
         }
+        List<String> left = p.lp.cleared.isEmpty() ? p.lp.ignoredOld : p.lp.cleared;
+        long takes = p.lp.placed.get(Profile.SYSTEM + p.t).bytes() + p.profile.blobsSize + (p.gappsLayout == null ? 0 : p.gappsLayout.bytes());
+        ok("super", "room in super: " + Bin.mib(p.lp.freeBytesBefore) + " MiB free"
+                + (left.isEmpty() ? "" : " (" + Bin.mib(p.lp.freeBytesKept) + " MiB without the space of " + String.join(", ", left) + ")")
+                + ", Lumen OS takes " + Bin.mib(takes) + " MiB"
+                + (p.gappsLayout == null ? "" : " with Google services (" + Bin.mib(p.gappsLayout.bytes()) + " MiB)")
+                + (p.lp.reusedOld.isEmpty() ? "" : ", in the space of slot " + p.newSlot() + "'s old " + String.join(", ", p.lp.reusedOld) + " (only that slot's table named it)")
+                + "; stock system" + p.s + " stays where it is");
         return true;
     }
 
+    /** for the report of a refusal: which leftovers were not in the way */
+    private String countedAsFree() {
+        String old = " of slot " + p.newSlot() + "'s old " + String.join(", ", staleOld);
+        if (staleCow.isEmpty()) return staleOld.isEmpty() ? "" : ", the space" + old + " counted as free";
+        return ", the space of " + String.join(", ", staleCow) + " counted as free" + (staleOld.isEmpty() ? "" : " and" + old);
+    }
+
     /** For the user: how much is missing, and whether the choice of Google services is what does not fit. "" when the space is there and only in pieces. */
-    private String shortOf(Lp.Spec spec) {
-        long need = 0;
-        for (long bytes : spec.fresh.values()) need += bytes;
+    private String shortOf(LpPlan.Spec spec) {
+        long need = spec.fresh.values().stream().mapToLong(Long::longValue).sum();
         String said = "";
         try {
-            long free = Lp.freeFor(p.head, spec);
+            long free = LpPlan.freeFor(p.head, spec);
             if (free < need) said = CheckText.needs(need, free);
             if (spec.fresh.remove(Google.PART) == null) return said;
-            Lp.planInactive(p.head, spec);
+            LpPlan.of(p.head, spec);
             return said + CheckText.WITHOUT_GOOGLE;
         } catch (Lp.LpException e) {
             return said;
@@ -356,8 +367,7 @@ final class Planner {
         File[] old = backup.listFiles();
         if (old != null) for (File f : old) there += f.length();
         if (there >= need) return true;
-        add("data", Check.FAIL, "too little space in " + work + " for what the install keeps there" + CheckText.needs(need, there));
-        return false;
+        return fail("data", "too little space in " + work + " for what the install keeps there" + CheckText.needs(need, there));
     }
 
     private static final String ADDON_IMAGE = "gapps.img";
@@ -370,88 +380,107 @@ final class Planner {
      * slot t holds one whole other stock build of the same boot chain (SlotSet: then it stays, nothing written)
      */
     private boolean xgimiSet() throws IOException {
-        FwModel fm = FwModel.of(p.model);
-        if (fm == null) { add("slots", Check.FAIL, "no XGIMI set is known for " + p.model); return false; }
-        p.fwSet = FwSet.of(fm, d.list(d.byName("")));
-        if (!p.fwSet.names(Verdict.MISSING).isEmpty()) {
-            add("slots", Check.FAIL, String.join(", ", p.fwSet.names(Verdict.MISSING)) + " exists in one slot only");
-            return false;
+        List<String> differ = new ArrayList<>();
+        if (!compareSlots(differ) || !planCopy(List.of())) return false;
+        // the first stage's own refusal waits for the slot-set rule below: an older chain kept whole keeps its first stage
+        if (p.fw.setRefusal != null) return fail("slots", p.fw.setRefusal);
+        String copied = "";
+        if (differ.stream().anyMatch(p.profile::isMarked)) {
+            String why = cutWrite();
+            if (why == null) {
+                SlotSet.Verdict other = SlotSet.judge(d, p.profile, p.model, p.stock, p.s, p.t, p.parts);
+                if (other.running != null) p.kernels.put("boot" + p.s, other.running);
+                if (other.other != null) p.kernels.put("boot" + p.t, other.other);
+                if (other.refusal != null) why = "is not another whole stock build of this boot chain (" + other.refusal + ")";
+                else if (other.version.equals(p.stock)) why = "is not another whole stock build of this boot chain (the same stock version, other bytes)";
+                else if (!keepOtherStock(other, differ)) return false;
+            }
+            if (why != null) copied = "; slot " + p.newSlot() + " " + why + ": copied from the running slot";
         }
-        List<String> differ = new ArrayList<>(), chain = new ArrayList<>();
-        for (SlotMark mk : p.profile.marks) chain.add(mk.part);
+        if (p.fw.refusal != null) return fail("slots", p.fw.refusal);
+        for (FwPlan.Part x : p.fw.parts) if (x.post != null && x.same()) p.same.add(x.name);
+        p.copy.addAll(p.fw.copyNames());
+        ok("slots", "copied from stock after you allow it: " + (p.copy.isEmpty() ? "none" : String.join(", ", p.copy))
+                + "; already the same: " + String.join(", ", p.same)
+                + (p.kept.isEmpty() ? "" : "; kept as slot " + p.newSlot() + "'s own (its boot chain): " + String.join(", ", p.kept))
+                + "; never copied: " + String.join(", ", p.fwSet.names(Verdict.LEFT_OUT)) + copied);
+        return true;
+    }
+
+    /** every partition of the set in both slots, into the report too (size, sha256, first 4 KiB, format, build: SlotPart); {@code differ} gets those with other bytes */
+    private boolean compareSlots(List<String> differ) throws IOException {
+        FwModel model = FwModel.of(p.model);
+        if (model == null) return fail("slots", "no XGIMI set is known for " + p.model);
+        p.fwSet = FwSet.of(model, d.list(d.byName("")));
+        List<String> missing = p.fwSet.names(Verdict.MISSING);
+        if (!missing.isEmpty()) return fail("slots", String.join(", ", missing) + " exists in one slot only");
         for (String n : p.fwSet.compared()) {
-            // every compared partition goes into the report (size, sha256, first 4 KiB, format, build: SlotPart)
             SlotPart x = slotPart(n, p.s), y = slotPart(n, p.t);
-            if (x.bytes != y.bytes) { add("slots", Check.FAIL, n + p.s + " and " + n + p.t + " differ in size"); return false; }
+            if (x.bytes != y.bytes) return fail("slots", n + p.s + " and " + n + p.t + " differ in size");
             if (p.fwSet.post(n) != null) continue;   // the first boot stage: planned from the running vendor's file (FwCopy)
             p.slotSha.put(n + p.s, x.sha256);
             p.slotSha.put(n + p.t, y.sha256);
-            if (x.sha256.equals(y.sha256)) p.same.add(n);
-            else differ.add(n);
+            (x.sha256.equals(y.sha256) ? p.same : differ).add(n);
         }
-        FwCopy fc = new XgimiCopy(d, l).over(null, null);
+        return true;
+    }
+
+    /** one static partition of one slot, read once and identified, kept in the plan for the report */
+    private SlotPart slotPart(String n, String slot) throws IOException {
+        SlotPart sp = SlotPart.of(d, p.profile, p.model, n, slot);
+        p.parts.put(sp.name(), sp);
+        return sp;
+    }
+
+    /** the copy of what differs, without the partitions that slot t keeps */
+    private boolean planCopy(List<String> leave) {
         try {
-            p.fw = fc.plan(p.fwSet, p.s, p.t, p.slotSha);
+            p.fw = new XgimiCopy(d, l).over(null).plan(p.fwSet, p.s, p.t, p.slotSha, leave);
+            return true;
         } catch (IOException e) {
-            add("slots", Check.FAIL, "the XGIMI set cannot be read: " + e.getMessage());
-            return false;
+            return fail("slots", "the XGIMI set cannot be read: " + e.getMessage());
         }
-        // the first stage's own refusal waits for the slot-set rule below: an older chain kept whole keeps its first stage
-        if (p.fw.setRefusal != null) { add("slots", Check.FAIL, p.fw.setRefusal); return false; }
-        // ---- slot t holds another whole stock build (the older one a stock update left there): its boot chain may start
-        // Lumen OS with the running vendor (SlotSet), never written. Not when slot t may hold a cut write: the boot record
-        // marks it unbootable (a cut copy or update), or a partition of it starts with 4 KiB of zeros (the copy's fence)
-        List<String> chainDiffer = new ArrayList<>(differ);
-        chainDiffer.retainAll(chain);
+    }
+
+    /**
+     * Why slot t may hold a cut write, null when it does not: the boot record marks it unbootable (a cut copy or update), or a
+     * partition of it starts with 4 KiB of zeros (the copy's fence).
+     */
+    private String cutWrite() {
         Misc.Slot other = p.bcab.slots[p.ti];
-        boolean whole = (other.tries > 0 || other.successful == 1) && p.fw.fenced().isEmpty();
-        String why = "";
-        if (!chainDiffer.isEmpty() && whole) {
-            SlotSet.Verdict v = SlotSet.judge(d, p.profile, p.model, p.stock, p.s, p.t, p.parts);
-            if (v.running != null) p.kernels.put("boot" + p.s, v.running);
-            if (v.other != null) p.kernels.put("boot" + p.t, v.other);
-            if (v.refusal == null && !v.version.equals(p.stock)) {
-                p.otherStock = v.version;
-                List<String> leave = new ArrayList<>(differ);
-                leave.removeAll(SlotSet.copies(p.profile, differ));
-                // the first boot stage belongs to that chain: the stock update that wrote it into slot t wrote its first
-                // stage too, so it stays with it (a chain copied from the running slot gets the running first stage)
-                for (FwPlan.Part x : p.fw.parts) if (x.post != null && !x.same()) leave.add(x.name);
-                try {
-                    p.fw = fc.plan(p.fwSet, p.s, p.t, p.slotSha, leave);
-                } catch (IOException e) {
-                    add("slots", Check.FAIL, "the XGIMI set cannot be read: " + e.getMessage());
-                    return false;
-                }
-                if (p.fw.refusal != null) { add("slots", Check.FAIL, p.fw.refusal); return false; }
-                p.kept.addAll(leave);
-                p.kept.removeAll(chainDiffer);
-                add("slotset", Check.OK, "slot " + p.t.substring(1) + " holds stock " + v.version + ", the running stock is " + p.stock + " ("
-                        + String.join(", ", chainDiffer) + " differ, " + v.seen + "): the same boot chain, so Lumen OS starts with slot "
-                        + p.t.substring(1) + "'s own boot chain and the running vendor, none of it is written");
-            } else why = "; slot " + p.t.substring(1) + " is not another whole stock build of this boot chain ("
-                    + (v.refusal != null ? v.refusal : "the same stock version, other bytes") + "): copied from the running slot";
-        } else if (!chainDiffer.isEmpty())
-            why = "; slot " + p.t.substring(1) + (whole ? " has no marks of its build on this projector" : " may hold a cut write (" + other
-                    + (p.fw.fenced().isEmpty() ? "" : ", unfinished: " + String.join(", ", p.fw.fenced())) + ")") + ": copied from the running slot";
-        if (p.fw.refusal != null) { add("slots", Check.FAIL, p.fw.refusal); return false; }
-        for (FwPlan.Part x : p.fw.parts) if (x.post != null && x.same()) p.same.add(x.name);
-        p.copy.addAll(p.fw.copyNames());
-        add("slots", Check.OK, "copied from stock after you allow it: " + (p.copy.isEmpty() ? "none" : String.join(", ", p.copy))
-                + "; already the same: " + String.join(", ", p.same)
-                + (p.kept.isEmpty() ? "" : "; kept as slot " + p.t.substring(1) + "'s own (its boot chain): " + String.join(", ", p.kept))
-                + "; never copied: " + String.join(", ", p.fwSet.names(Verdict.LEFT_OUT)) + why);
+        List<String> unfinished = p.fw.fenced();
+        if ((other.tries > 0 || other.successful == 1) && unfinished.isEmpty()) return null;
+        return "may hold a cut write (" + other + (unfinished.isEmpty() ? "" : ", unfinished: " + String.join(", ", unfinished)) + ")";
+    }
+
+    /**
+     * Slot t holds another whole stock build (the older one a stock update left there): its boot chain may start Lumen OS with the running
+     * vendor (SlotSet) and is never written. Only what belongs to the running vendor (Profile.vendorPaired) is copied. The first boot stage
+     * stays with that chain: the stock update that wrote it into slot t wrote its first stage too (a chain copied from the running slot
+     * gets the running first stage).
+     */
+    private boolean keepOtherStock(SlotSet.Verdict other, List<String> differ) {
+        List<String> leave = new ArrayList<>(differ);
+        leave.removeAll(p.profile.vendorPaired);
+        for (FwPlan.Part x : p.fw.parts) if (x.post != null && !x.same()) leave.add(x.name);
+        if (!planCopy(leave)) return false;
+        if (p.fw.refusal != null) return fail("slots", p.fw.refusal);
+        p.otherStock = other.version;
+        for (String n : leave) if (!p.profile.isMarked(n)) p.kept.add(n);
+        ok("slotset", "slot " + p.newSlot() + " holds stock " + other.version + ", the running stock is " + p.stock + " ("
+                + String.join(", ", differ.stream().filter(p.profile::isMarked).toList()) + " differ, " + other.seen + "): the same boot chain, so Lumen OS starts with slot "
+                + p.newSlot() + "'s own boot chain and the running vendor, none of it is written");
         return true;
     }
 
     /** vbmeta of the target slot: the stock one with verification off; stock's own stays */
     private boolean vbmeta() throws IOException {
         String vs = d.byName(Profile.VBMETA + p.s), vt = d.byName(Profile.VBMETA + p.t);
-        if (!d.exists(vs) || !d.exists(vt) || d.size(vs) != d.size(vt)) { add("vbmeta", Check.FAIL, "vbmeta" + p.s + " / vbmeta" + p.t + " missing or of different size"); return false; }
+        if (!d.exists(vs) || !d.exists(vt) || d.size(vs) != d.size(vt)) return fail("vbmeta", "vbmeta" + p.s + " / vbmeta" + p.t + " missing or of different size");
         try (Blk x = d.open(vs, false); Blk y = d.open(vt, false)) {
             byte[] stock = x.read(0, (int) d.size(vs));
             byte[] tgt = y.read(0, Avb.HEADER_SIZE);
-            if (!Avb.isVbmeta(stock)) { add("vbmeta", Check.FAIL, "vbmeta" + p.s + " has no AVB header"); return false; }
+            if (!Avb.isVbmeta(stock)) return fail("vbmeta", "vbmeta" + p.s + " has no AVB header");
             Avb.vbmeta(stock);
             p.vbmetaFlagsStock = Avb.flags(stock);
             p.vbmetaFlagsTarget = Avb.isVbmeta(tgt) ? Avb.flags(tgt) : -1;
@@ -464,12 +493,11 @@ final class Planner {
         try {
             p.stockRecord = stockRecord();
         } catch (IOException e) {
-            add("vbmeta", Check.FAIL, "system" + p.s + " of stock: " + e.getMessage());
-            return false;
+            return fail("vbmeta", "system" + p.s + " of stock: " + e.getMessage());
         }
-        add("vbmeta", Check.OK, "vbmeta" + p.t + ": the stock vbmeta with verification off (flags " + Avb.flags(p.vbmetaNew)
+        ok("vbmeta", "vbmeta" + p.t + ": the stock vbmeta with verification off (flags " + Avb.flags(p.vbmetaNew)
                 + "); vbmeta" + p.s + " of stock: flags " + p.vbmetaFlagsStock
-                + ", flags 3 only after the slot switch (updates boot from slot " + p.s.substring(1) + "; stock starts with it)");
+                + ", flags 3 only after the slot switch (updates boot from slot " + p.stockSlot() + "; stock starts with it)");
         return true;
     }
 
@@ -479,9 +507,8 @@ final class Planner {
             Blobs.Allow allow = Blobs.parse(new String(d.readFile(p.profile.allowList), StandardCharsets.UTF_8));
             if (p.rev.blobsSet != null && !p.rev.blobsSet.equals(allow.set)) {
                 // quirk of the revision row: its stock files are the ones of another allow-list set
-                add("blobs", Check.FAIL, "this image lists codec and audio files of set " + allow.set + "; " + p.model + " on stock " + p.stock
+                return fail("blobs", "this image lists codec and audio files of set " + allow.set + "; " + p.model + " on stock " + p.stock
                         + " needs set " + p.rev.blobsSet);
-                return false;
             }
             Map<String, byte[]> part = null;
             Lp.Partition bp = table.find(Profile.BLOBS + p.s);
@@ -493,10 +520,9 @@ final class Planner {
             p.blobs = Blobs.collect(allow, new StockFiles(d, l, p.s, table), part, p.stock);   // alt= copies only of this stock firmware
             p.blobs.extra = p.stockRecord;
             p.blobsImage = Blobs.image(p.blobs, p.profile.blobsSize);
-            add("blobs", Check.OK, p.blobs.rels.size() + " codec and audio files from the stock slot, set " + allow.set);
+            ok("blobs", p.blobs.rels.size() + " codec and audio files from the stock slot, set " + allow.set);
         } catch (IOException e) {
-            add("blobs", Check.FAIL, "codec and audio files: " + e.getMessage());
-            return false;
+            return fail("blobs", "codec and audio files: " + e.getMessage());
         }
         return true;
     }
@@ -504,9 +530,9 @@ final class Planner {
     /** the boot HAL and gsid answer, and the stock eye protection is on where the trial has to prove it */
     private boolean services() throws IOException {
         p.halKind = d.hal().kind();
-        if ("none".equals(p.halKind)) add("hal", Check.FAIL, "no boot HAL client (needs " + p.profile.hal + ")");
-        else if (!p.halKind.equals(p.profile.hal)) add("hal", Check.FAIL, "boot HAL " + p.halKind + ", this projector needs " + p.profile.hal);
-        else add("hal", Check.OK, "boot HAL " + p.halKind);
+        if ("none".equals(p.halKind)) fail("hal", "no boot HAL client (needs " + p.profile.hal + ")");
+        else if (!p.halKind.equals(p.profile.hal)) fail("hal", "boot HAL " + p.halKind + ", this projector needs " + p.profile.hal);
+        else ok("hal", "boot HAL " + p.halKind);
         Device.Result gs = d.gsiTool("status");
         add("gsi", gs.rc == 0 ? Check.OK : Check.WARN, gs.rc == 0 ? "gsid answers (" + firstLine(gs.out) + ")" : "gsi_tool status failed (" + gs.rc + "): the DSU is removed by the data wipe anyway");
 
@@ -516,8 +542,8 @@ final class Planner {
             // left. The vendor keeps the switch (62, Env HumanDetect_OnOff) for every system; org.lumen.x50.projector
             // copies every 62 read into sys.lumen.eye (EyeSequences.eyeSwitch), also right after the quick menu changed it
             String eye = d.prop(Engine.EYE_PROP);
-            if ("1".equals(eye)) add("eye", Check.OK, "eye protection (stock switch) is on");
-            else add("eye", Check.FAIL, "eye protection is " + ("0".equals(eye) ? "off" : "not known yet (" + Engine.EYE_PROP + " unset)")
+            if ("1".equals(eye)) ok("eye", "eye protection (stock switch) is on");
+            else fail("eye", "eye protection is " + ("0".equals(eye) ? "off" : "not known yet (" + Engine.EYE_PROP + " unset)")
                     + ": turn it on with the gear key > Eye protection (any mode), then check again");
         }
         return true;
@@ -528,12 +554,12 @@ final class Planner {
      * DSU's /data (read-only for the projector; its sha256 goes into the plan id)
      */
     private boolean addOn() throws IOException {
-        if (p.gappsLayout != null && probe) add("google", Check.INFO, "Google services: yes (the add-on is built at check time, not in a probe)");
+        if (p.gappsLayout != null && probe) info("google", "Google services: yes (the add-on is built at check time, not in a probe)");
         else if (p.gappsLayout != null && p.ok()) {
             Google.Zip z = p.googleOffer.zip;
             File zf = d.file(Google.zipPath(z));
             String bad = Google.checkZip(zf, z);
-            if (bad != null) { add("google", Check.FAIL, bad); return false; }
+            if (bad != null) return fail("google", bad);
             File img = new File(d.workDir(), ADDON_IMAGE);
             try (ZipFile zip = new ZipFile(zf)) {
                 p.gappsSha = Erofs.build(p.gappsLayout, member -> {
@@ -542,13 +568,12 @@ final class Planner {
                 }, img, null);
                 p.gappsFile = img;
             } catch (IOException e) {
-                add("google", Check.FAIL, "Google services: " + e.getMessage());
-                return false;
+                return fail("google", "Google services: " + e.getMessage());
             }
-            add("google", Check.OK, "Google services: yes, " + z.files.size() + " files of " + z.name + " checked, add-on "
+            ok("google", "Google services: yes, " + z.files.size() + " files of " + z.name + " checked, add-on "
                     + Bin.mib(p.gappsLayout.bytes()) + " MiB; updates keep it");
         } else if (p.gappsLayout == null) {
-            add("google", Check.OK, p.googleOffer.kind == GoogleKind.BUILT_IN ? "Google services: inside this image"
+            ok("google", p.googleOffer.kind == GoogleKind.BUILT_IN ? "Google services: inside this image"
                     : "Google services: no" + (p.googleOffer.canChoose() ? " (can be chosen)" : ""));
         }
         return true;
@@ -577,7 +602,7 @@ final class Planner {
             throw new IOException(e.getMessage());
         }
         if (tab + 80 > p.head.length || Bin.u32le(p.head, (int) tab) != Lp.HEADER_MAGIC)
-            throw new IOException("no LP metadata header of slot " + p.s.substring(1) + " at " + tab);
+            throw new IOException("no LP metadata header of slot " + p.stockSlot() + " at " + tab);
         byte[] hdr = Arrays.copyOfRange(p.head, (int) tab, (int) tab + 80);
         byte[] head;
         try (Blk b = d.open(d.byName("super"), false)) {
@@ -585,22 +610,6 @@ final class Planner {
         }
         return "stock_slot=" + p.s + "\nstock_system=" + first.targetData + ":" + Bin.hex(Bin.sha256(head))
                 + "\nstock_table=" + tab + ":" + Bin.hex(Bin.sha256(hdr)) + "\n";
-    }
-
-    /** one static partition of one slot, read once and identified, kept in the plan for the report */
-    private SlotPart slotPart(String n, String slot) throws IOException {
-        SlotPart sp = SlotPart.of(d, p.profile, p.model, n, slot);
-        p.parts.put(sp.name(), sp);
-        return sp;
-    }
-
-    /** a metadata copy of super's head, or null when it does not parse (an empty or never-written copy) */
-    private static Lp.Metadata slotOrNull(byte[] head, int slot, boolean backup) {
-        try {
-            return Lp.readSlot(head, slot, backup);
-        } catch (Lp.LpException e) {
-            return null;
-        }
     }
 
     private static String firstLine(String s) {

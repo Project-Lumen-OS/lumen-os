@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.photos;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -198,6 +200,59 @@ public final class PhotosTest {
         assertWithMessage("store: a part file of a broken run is removed at start")
                 .that(!new File(dir, "stray.jpg.part").exists()).isTrue();
         dir.delete();
+    }
+
+    /** The disk does not take the list with a new photo: that photo is not saved, neither now nor at the next look, and the others stay. */
+    @Test
+    void aListThatTheDiskRefuses() throws IOException {
+        File dir = Files.createTempDirectory("photos").toFile();
+        PhotoStore s = new PhotoStore(dir, 3, 64);
+        s.save("usb", "u1", 1, in("a"));
+        File part = new File(dir, PhotoIndex.FILE + ".part");
+        assertThat(part.mkdir()).isTrue();
+        assertThrows(IOException.class, () -> s.save("usb", "u2", 2, in("b")));
+        assertThat(s.has("usb", "u2")).isFalse();
+        assertThat(s.count()).isEqualTo(1);
+        assertThat(new File(dir, PhotoIndex.fileFor("usb", "u2")).exists()).isFalse();
+        assertThat(part.delete()).isTrue();
+        assertThat(s.save("usb", "u2", 2, in("b"))).isNotNull();
+        assertThat(new PhotoStore(dir, 3, 64).count()).isEqualTo(2);
+    }
+
+    /** The list cannot be read for a moment. A new one in its place would take the photos of the user away. */
+    @Test
+    void aListThatCannotBeReadIsNotWrittenOver() throws IOException {
+        File dir = Files.createTempDirectory("photos").toFile();
+        new PhotoStore(dir, 3, 64).save("usb", "u1", 1, in("a"));
+        File list = new File(dir, PhotoIndex.FILE), aside = new File(dir, "aside");
+        assertThat(list.renameTo(aside) && list.mkdir()).isTrue();
+        PhotoStore s = new PhotoStore(dir, 3, 64);
+        assertThat(s.count()).isEqualTo(0);
+        assertThrows(IOException.class, () -> s.save("usb", "u2", 2, in("b")));
+        assertThrows(IOException.class, () -> s.save("usb", "u1", 1, in("a")));
+        assertThrows(IOException.class, () -> s.dropOldest(1));
+        assertThat(list.delete() && aside.renameTo(list)).isTrue();
+        assertThat(s.count()).isEqualTo(1);
+        assertThat(s.save("usb", "u2", 2, in("b"))).isNotNull();
+        assertThat(new PhotoStore(dir, 3, 64).count()).isEqualTo(2);
+    }
+
+    @Test
+    void anEmptiedStoreTakesPhotosAgain() throws IOException {
+        File dir = Files.createTempDirectory("photos").toFile();
+        PhotoStore s = new PhotoStore(dir, 3, 64);
+        s.save("usb", "u1", 1, in("a"));
+        s.clear();
+        assertThat(s.count()).isEqualTo(0);
+        assertThat(s.save("usb", "u1", 1, in("a"))).isNotNull();
+        assertThat(s.count()).isEqualTo(1);
+    }
+
+    @Test
+    void aRunThatKeptNothingHasFailed() {
+        assertThat(PhotoView.after(5, 0)).isEqualTo(PhotoView.Failure.FAILED);
+        assertThat(PhotoView.after(5, 1)).isNull();
+        assertThat(PhotoView.after(0, 0)).isNull();
     }
 
     // ------------------------------------------------------------------ Ken Burns

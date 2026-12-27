@@ -7,6 +7,7 @@ import android.app.Application;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.testkit.Disk;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -25,7 +26,18 @@ public final class FirstLightTest {
     }
 
     @Test public void aBootWithoutANameKeepsNothing() {
-        new FirstLight(app, "").keep("R400G350B380C0");
+        assertThat(new FirstLight(app, "").keep("R400G350B380C0")).isTrue();
         assertThat(new FirstLight(app, "").first()).isNull();
+    }
+
+    @Test public void itSaysWhetherTheDiskHasIt() {
+        Disk disk = new Disk(app);
+        disk.full(true);
+        assertThat(new FirstLight(disk, "boot 1").keep("R400G350B380C0")).isFalse();
+        assertThat(new FirstLight(disk, "boot 1").first()).isNull();
+        disk.full(false);
+        assertThat(new FirstLight(disk, "boot 1").keep("R400G350B380C0")).isTrue();
+        disk.powerCut();
+        assertThat(new FirstLight(disk, "boot 1").first()).isEqualTo("R400G350B380C0");
     }
 }

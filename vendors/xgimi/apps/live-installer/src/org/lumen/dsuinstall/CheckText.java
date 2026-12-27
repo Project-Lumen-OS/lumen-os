@@ -72,12 +72,12 @@ final class CheckText {
 
     /** The mark of a level on screen (apps/core/lumen-icons): done, unusual, failed, a note. */
     static IconStatus mark(String level) {
-        switch (level) {
-            case "0": return IconStatus.DONE;
-            case "1": return IconStatus.WARN;
-            case "2": return IconStatus.FAILED;
-            default: return IconStatus.INFO;
-        }
+        return switch (level) {
+            case "0" -> IconStatus.DONE;
+            case "1" -> IconStatus.WARN;
+            case "2" -> IconStatus.FAILED;
+            default -> IconStatus.INFO;
+        };
     }
 
     /**
@@ -118,14 +118,12 @@ final class CheckText {
     }
 
     /** Behind a refusal for want of space: what is needed and what is there. {@link #room} finds it again for the screen. */
-    static String needs(long bytes, long free) { return "; needs " + mib(bytes) + " MiB, " + (Math.max(free, 0) >> 20) + " MiB free"; }
+    static String needs(long bytes, long free) { return "; needs " + Bin.mib(bytes) + " MiB, " + (Math.max(free, 0) >> 20) + " MiB free"; }
 
     /** The end of a refusal for want of space that the same install without Google services does not have. */
     static final String WITHOUT_GOOGLE = "; it fits without Google services";
 
     private static final Pattern NEEDS = Pattern.compile("; needs (\\d+) MiB, (\\d+) MiB free");
-
-    private static long mib(long bytes) { return (bytes + (1 << 20) - 1) >> 20; }
 
     /** The two numbers of {@link #needs} in a line of the report, for the text chk_need; null when it has none. */
     static String[] room(String text) {

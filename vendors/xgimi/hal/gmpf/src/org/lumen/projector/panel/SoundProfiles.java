@@ -75,30 +75,13 @@ public final class SoundProfiles {
 
     private SoundProfiles() {}
 
-    /** True when the vendor DB holds DTS Virtual:X (26 == 5, 43 off), whether or not it runs. */
-    static boolean dtsStored(Integer process, Boolean dtsEffects) {
-        return Boolean.FALSE.equals(dtsEffects) && process != null
-                && process == SoundProcess.DTS_VIRTUAL_X.wire;
-    }
-
-    static int indexOf(SoundProfile p) {
-        for (int i = 0; i < ORDER.length; i++) if (ORDER[i] == p) return i;
-        return -1;
-    }
-
     static int modeIndex(Integer wire) {
         if (wire == null) return -1;
         for (int i = 0; i < MODES.length; i++) if (MODES[i].wire == wire) return i;
         return -1;
     }
 
-    private static SharedPreferences prefs(Context app) {
-        try {
-            return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        } catch (Throwable t) {
-            return app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        }
-    }
+    private static SharedPreferences prefs(Context app) { return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     /** The sound mode to restore when 62 is not a valid mode (default Movie). */
     static SoundEffect lastMode(Context app) {

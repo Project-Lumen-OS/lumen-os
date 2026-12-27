@@ -4,47 +4,34 @@ package org.lumen.gradle.apps
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
-import javax.inject.Inject
-import org.gradle.api.DefaultTask
+import java.util.HexFormat
 import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.IgnoreEmptyDirectories
-import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
-import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
-import org.gradle.process.ExecOperations
 
 /**
  * The Google sign-in helper of the images, compiled out of `lineage/gmsprops/src` by the NDK for both processors. The same sources and the same NDK give the same
  * bytes on every computer, so each of the four files has to have its SHA-256 of `devices/_image/gmsprops/gmsprops.sha256`. Nothing is left if one of them has not.
  */
 @CacheableTask
-abstract class GmsProps : DefaultTask() {
-    @get:Inject protected abstract val processes: ExecOperations
+abstract class GmsProps : NdkTask() {
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories abstract val sources: DirectoryProperty
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val digests: RegularFileProperty
-    @get:Internal abstract val ndk: DirectoryProperty
-
-    /** The version of android-sdk.lock. The digests of what came out say the rest. */
-    @get:Input abstract val revision: Property<String>
     @get:OutputDirectory abstract val destination: DirectoryProperty
 
     @TaskAction
     fun build() {
         val out = destination.get().asFile.fresh()
-        val place = ndk.get().asFile
-        val found = place.resolve("source.properties").takeIf(File::isFile)?.readLines()?.firstOrNull { it.startsWith("Pkg.Revision") }?.substringAfter('=')?.trim()
-        if (found != revision.get()) throw GradleException("BLOCKED: ${if (found == null) "there is no NDK in $place" else "the NDK in $place is $found"}. The sign-in helper of the images takes " +
-            "${revision.get()}, the one of android-sdk.lock: ./gradlew sdk fetches it, and -PimageNdk=<directory> names another place")
         try {
+            val place = compiler()
             val want = GmsFiles.digests(digests.get().asFile.readText())
             val source = sources.get().asFile
             for ((arch, target) in GmsFiles.TARGETS) for (library in listOf(true, false)) {
@@ -96,7 +83,7 @@ internal object GmsFiles {
     /** The names of code in the answer of llvm-nm. */
     fun exports(table: String): List<String> = table.lines().map { it.trim().split(' ') }.filter { it.size > 2 && it[it.size - 2] in listOf("T", "W") }.map { it.last() }.sorted()
 
-    fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    fun sha256(bytes: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
     fun faults(want: Map<String, String>, made: Map<String, ByteArray>): List<String> = (want.keys + made.keys).sorted().mapNotNull { name ->
         val bytes = made[name]

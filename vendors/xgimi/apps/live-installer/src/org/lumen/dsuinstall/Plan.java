@@ -24,7 +24,7 @@ public final class Plan {
     /** the boot HAL's Virtual A/B message in misc (merge status) */
     public Misc.Vab vab;
     public byte[] head;
-    public Lp.Plan lp;
+    public LpPlan lp;
     public String sourcePath;
     public long sourceBytes;
     public Avb.Footer footer;
@@ -73,6 +73,11 @@ public final class Plan {
         return true;
     }
 
+    /** the letter of the slot that Lumen OS goes to, and of the stock's */
+    String newSlot() { return t.substring(1); }
+
+    String stockSlot() { return s.substring(1); }
+
     public String shortId() { return id == null ? "" : id.substring(0, 12); }
 
     /** the id of everything the install goes by: another table, slot, image, file or choice is another plan */
@@ -85,7 +90,7 @@ public final class Plan {
         if (!lp.cleared.isEmpty()) b.append("\ncleared=").append(String.join(",", lp.cleared));
         if (!lp.cleared.isEmpty() || !lp.ignoredOld.isEmpty()) b.append("\nold_cow=").append(String.join(",", lp.ignoredOld));
         if (!ending.isEmpty()) b.append("\nending=").append(String.join(",", ending));
-        for (Lp.Placement pl : lp.placed.values()) b.append("\nplace=").append(pl.name).append(':').append(pl.startSector).append(':').append(pl.numSectors);
+        for (Map.Entry<String, Sectors> at : lp.placed.entrySet()) b.append("\nplace=").append(at.getKey()).append(':').append(at.getValue().start()).append(':').append(at.getValue().count());
         b.append("\nsource=").append(sourcePath).append(':').append(sourceBytes).append(':')
                 .append(hashtree == null ? "-" : Bin.hex(hashtree.rootDigest));
         for (Map.Entry<String, String> e : slotSha.entrySet()) b.append("\nslot=").append(e.getKey()).append(':').append(e.getValue());

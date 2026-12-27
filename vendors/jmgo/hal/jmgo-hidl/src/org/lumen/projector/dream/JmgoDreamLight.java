@@ -6,9 +6,10 @@ import android.content.SharedPreferences;
 
 import org.lumen.jmgo.light.DlpBrightness;
 import org.lumen.jmgo.power.DlpLight;
+import org.lumen.projector.Marks;
 import org.lumen.projector.Ui;
 import org.lumen.projector.light.JmgoLight;
-import org.lumen.projector.ui.BootMark;
+import org.lumen.projector.panel.BootMark;
 
 import java.util.concurrent.Executor;
 
@@ -52,18 +53,24 @@ public final class JmgoDreamLight implements ScreensaverLight {
     private void lend(int level) {
         DlpBrightness.Level now = light.read();
         if (now == null || level >= now.now) return;
-        if (owed == 0) owe(now.now);
+        if (owed == 0 && !owe(now.now)) return;
         light.set(level);
     }
 
-    /** On disk before the light goes down. */
-    private void owe(int level) {
+    /** On disk before the light goes down. False: it is not, and the light stays as it is. */
+    private boolean owe(int level) {
+        if (!Marks.keep(prefs, e -> e.putString(BOOT, boot).putInt(LEVEL, level), BOOT, LEVEL)) return false;
         owed = level;
-        prefs.edit().putString(BOOT, boot).putInt(LEVEL, level).commit();
+        return true;
+    }
+
+    private void paid() {
+        owed = 0;
+        Marks.paid(prefs, e -> e.putInt(LEVEL, 0));
     }
 
     /** A light that does not come back stays owed: the end of the next run asks again. */
     @Override public void giveBack() {
-        thread.execute(() -> { if (owed > 0 && light.set(owed)) owe(0); });
+        thread.execute(() -> { if (owed > 0 && light.set(owed)) paid(); });
     }
 }

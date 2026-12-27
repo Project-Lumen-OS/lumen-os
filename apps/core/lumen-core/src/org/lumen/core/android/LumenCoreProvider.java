@@ -15,6 +15,7 @@ import android.util.Log;
 import java.util.Map;
 
 import org.lumen.core.CoreCalls;
+import org.lumen.moduleapi.CoreClient;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -38,7 +39,7 @@ public final class LumenCoreProvider extends ContentProvider {
         CoreCalls.Caller who = permitted(c, uid) ? guard(c).classify(uid) : new CoreCalls.Caller(false, false, "uid:" + uid);
         Map<String, Object> out = CoreHolder.calls().call(who, method, Bundles.toMap(extras));
         if (!who.trusted()) Log.w(TAG, "denied " + method + " for " + who);
-        return Bundles.fromMap(out);
+        return CoreClient.toBundle(out);
     }
 
     private CoreGuard guard(Context c) {

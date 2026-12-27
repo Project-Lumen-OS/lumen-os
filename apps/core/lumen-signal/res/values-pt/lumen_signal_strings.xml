@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">Taxa de quadros</string>
     <string name="lumen_signal_cadence_smooth">sem trepidação</string>
     <string name="lumen_signal_cadence_judder">trepidação possível</string>
-    <string name="lumen_signal_verdict_smooth">Mesma taxa da fonte, sem trepidação</string>
     <string name="lumen_signal_verdict_judder">O projetor mostra %1$s Hz e o sinal é de %2$s Hz. Cenas suaves podem trepidar. Ative no reprodutor o ajuste da taxa de quadros.</string>
     <string name="lumen_signal_r_dv_mode">Modo Dolby Vision</string>
     <string name="lumen_signal_dv_dark">Escuro</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">alto-falantes do projetor</string>
     <string name="lumen_signal_out_wired">fones de ouvido ou saída de linha</string>
     <string name="lumen_signal_out_other">outro dispositivo</string>
-    <string name="lumen_signal_sound_line">Som: %1$s</string>
     <string name="lumen_signal_popup_row">Mostrar quando o sinal mudar</string>
     <string name="lumen_signal_hint_hold">Segure</string>
     <string name="lumen_signal_hint_more">detalhes</string>

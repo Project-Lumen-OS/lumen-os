@@ -16,7 +16,6 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -69,10 +68,7 @@ public final class StockVolume {
         synchronized (StockVolume.class) {
             if (sTable != null) return sTable;
             try (InputStream in = ctx.getApplicationContext().getAssets().open(ASSET)) {
-                ByteArrayOutputStream b = new ByteArrayOutputStream();
-                byte[] buf = new byte[4096];
-                for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
-                sTable = ChipTable.parse(new String(b.toByteArray(), StandardCharsets.UTF_8));
+                sTable = ChipTable.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
             } catch (Throwable e) {
                 Log.e(TAG, "no chip volume table (" + ASSET + "): Android keeps every level: " + e);
                 sTable = ChipTable.empty();
@@ -98,10 +94,15 @@ public final class StockVolume {
         sH.post(() -> sync("process start", true));
     }
 
+    /** lumen-chipvol: what AudioService has not taken yet. */
+    private static void split(Context app, ChipTable t, String why) {
+        DspOwned.apply(app, t.owned(avrcpAbsolute()), why);
+        fixedVolume(app, t);
+    }
+
     /** lumen-chipvol. */
     private static void follow(Context app, ChipTable t) {
-        DspOwned.apply(app, t.owned(avrcpAbsolute()), "process start");
-        fixedVolume(app, t);
+        split(app, t, "process start");
         try {
             BroadcastReceiver r = new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
@@ -138,6 +139,7 @@ public final class StockVolume {
     /** BOOT_COMPLETED: every level again (the HAL may have been reopened since the process started). */
     public static void onBootCompleted(Context ctx) {
         install(ctx);
+        sH.post(() -> split(sApp, table(sApp), "boot completed"));
         sH.post(() -> sync("boot completed", true));
     }
 

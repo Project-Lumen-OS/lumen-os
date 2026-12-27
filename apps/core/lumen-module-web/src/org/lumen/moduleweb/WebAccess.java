@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.moduleweb;
 
-import java.util.ArrayList;
-import java.util.Arrays;
+import static org.lumen.netapi.Http.fields;
+
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Pattern;
 
-import org.lumen.json.Json;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.netapi.Http;
 import org.lumen.netapi.HttpServer;
@@ -111,10 +110,10 @@ public final class WebAccess implements HttpServer.Handler {
 
     private Http.Response pair(Http.Request r) {
         if ("DELETE".equals(r.method)) {
-            String token = bearer(r);
+            String token = r.bearer();
             if (token == null || pairing.client(token) == null) return error(401, "unauthorized", "not paired");
             pairing.forget(token);
-            return new Http.Response(200, new Json.Obj().put("forgotten", true).toString());
+            return Http.json(200, fields("forgotten", true));
         }
         if (!"POST".equals(r.method)) return error(405, "method_not_allowed", "POST the code");
         Map<String, Object> body = object(r.body);
@@ -128,7 +127,7 @@ public final class WebAccess implements HttpServer.Handler {
         Pairing.Paired p = pairing.pair((String) pin, client);
         codeChanged.run();                                   // a pairing or the 5th miss gives a new code: show it
         switch (p.kind) {
-            case TOKEN: return new Http.Response(200, new Json.Obj().put("token", p.token).toString());
+            case TOKEN: return Http.json(200, fields("token", p.token));
             case LOCKED: return error(429, "too_many_attempts", "wait a minute, then use the new code");
             default: return error(401, "wrong_pin", "use the code shown on the projector");
         }
@@ -136,15 +135,8 @@ public final class WebAccess implements HttpServer.Handler {
 
     /** The paired client of the request's bearer token, null without one. */
     String client(Http.Request r) {
-        String token = bearer(r);
+        String token = r.bearer();
         return token == null ? null : pairing.client(token);
-    }
-
-    static String bearer(Http.Request r) {
-        String a = r.header("Authorization");
-        if (a == null || !a.regionMatches(true, 0, "Bearer ", 0, 7)) return null;
-        String t = a.substring(7).trim();
-        return t.isEmpty() ? null : t;
     }
 
     /** Every answer: only this server's scripts and calls, no framing, no type guessing, no referrer. */
@@ -158,17 +150,15 @@ public final class WebAccess implements HttpServer.Handler {
     }
 
     public static Http.Response error(int status, String code, String message) {
-        return new Http.Response(status, new Json.Obj().put("error", new Json.Obj().put("code", code).put("message", message))
-                .toString());
+        return Http.json(status, fields("error", fields("code", code, "message", message)));
     }
 
     /** The JSON object of a request body, null when the body is not one. */
     @SuppressWarnings("unchecked")
     public static Map<String, Object> object(String body) {
         try {
-            Object v = Json.parse(body == null ? "" : body);
-            return v instanceof Map ? (Map<String, Object>) v : null;
-        } catch (Json.BadJson e) {
+            return Http.parse(body) instanceof Map<?, ?> m ? (Map<String, Object>) m : null;
+        } catch (Http.Bad e) {
             return null;
         }
     }
@@ -184,9 +174,9 @@ public final class WebAccess implements HttpServer.Handler {
             return error(409, "refused", String.valueOf(r.get(CoreProtocol.KEY_REASON)));
         }
         if (Boolean.TRUE.equals(r.get(CoreProtocol.KEY_OK))) {
-            Map<String, Object> m = new LinkedHashMap<>(r);
-            m.remove(CoreProtocol.KEY_OK);
-            return new Http.Response(200, json(m).toString());
+            Map<String, Object> said = values(r);
+            said.remove(CoreProtocol.KEY_OK);
+            return Http.json(200, said);
         }
         Object e = r.get(CoreProtocol.KEY_ERROR);
         if (CoreProtocol.ERR_UNKNOWN_OP.equals(e)) {
@@ -196,24 +186,12 @@ public final class WebAccess implements HttpServer.Handler {
         return error(502, "core_error", String.valueOf(e));
     }
 
-    /** An answer of Lumen Core (String, Boolean, Integer, Long, String[], int[] values) as a JSON object. */
-    public static Json.Obj json(Map<String, Object> core) {
-        Json.Obj o = new Json.Obj();
-        if (core == null) return o;
-        List<String> keys = new ArrayList<>(core.keySet());
-        java.util.Collections.sort(keys);
-        for (String k : keys) {
-            Object v = core.get(k);
-            if (v instanceof int[]) {
-                List<Object> l = new ArrayList<>();
-                for (int x : (int[]) v) l.add(x);
-                o.put(k, l);
-            } else if (v instanceof String[]) {
-                o.put(k, new ArrayList<Object>(Arrays.asList((Object[]) v)));
-            } else if (v instanceof String || v instanceof Boolean || v instanceof Integer || v instanceof Long) {
-                o.put(k, v);
-            }
-        }
-        return o;
+    /** What an answer of Lumen Core says for a page: its texts, numbers, yes and no, and the arrays of texts and numbers, by their names. */
+    public static Map<String, Object> values(Map<String, Object> core) {
+        Map<String, Object> out = new TreeMap<>();
+        if (core != null) core.forEach((name, v) -> {
+            if (v instanceof String || v instanceof Boolean || v instanceof Integer || v instanceof Long || v instanceof String[] || v instanceof int[]) out.put(name, v);
+        });
+        return out;
     }
 }

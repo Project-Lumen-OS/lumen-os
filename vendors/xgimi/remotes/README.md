@@ -24,12 +24,11 @@ newsettings `bluetooth_rc_custom_key_text` "Shortcut Key", `bluetooth_rc_custom_
 1" to "4" (SystemUI 848 `res/raw/shortcut_professional_remote_config.json`: remote B975D_CY03 keys 2320 to 2323,
 B870C / B872C keys 2320 and 2321).
 
-`focus_guide.tsv` picks the remote picture and text of the focus page (menu.json hint `focus.guide`): stock newsettings
-`RemoteFocusCell` chooses them by `persist.xgimi.rc.version`, the remote's own firmware string that the stock Bluetooth
-service reads over GATT. Lumen never reads that string, so the table names the remote each model ships with (from its
-stock getprop) and `apps/core/lumen-menu/test/java/org/lumen/menu/FocusGuideTest.java` holds every profile's token to the stock rule. Every
-remote of our models has the focus key on the front (B970C on the X50 line, B870C on the RS30): only the B990C remote has it on the
-side.
+`focus_guide.tsv` picks the picture and the text of the focus page (menu.json hint `focus.guide`) by the firmware string of the
+remote, as the stock does (newsettings `RemoteFocusCell`, `persist.xgimi.rc.version`). Lumen reads the string of the remote in use once over
+Bluetooth (`RemoteFirmware` of lumen-remote) and the picture follows it (`FocusGuide`). Until then the hint of the model counts, which goes by
+the remote that it comes with, `own_remotes.tsv` (from its stock getprop, held by `FocusGuideTest` of lumen-menu). Only the B990C remote has
+the key on its side. A remote without a picture of ours has no row, for a wrong picture is worse than none.
 
 ## Evidence
 

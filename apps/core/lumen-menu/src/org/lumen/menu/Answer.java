@@ -17,6 +17,8 @@ public final class Answer {
     public final FeatureId feature;
     /** The value asked for, null for an action. */
     public final String value;
+    /** The value that the projector has by the read after the write, null when it was not read or did not say it. */
+    public final String now;
     public final FeatureStore.Origin who;
     /** The note to show: why it was refused, or what a done change did; null for none. */
     public final Note note;
@@ -27,11 +29,12 @@ public final class Answer {
     /** Nothing was sent, the value was set already ({@link Trait#SKIP_SAME}). */
     public final boolean same;
 
-    private Answer(ResultKind kind, FeatureId feature, String value, FeatureStore.Origin who, Note note, String reason, Confirm confirm,
+    private Answer(ResultKind kind, FeatureId feature, String value, String now, FeatureStore.Origin who, Note note, String reason, Confirm confirm,
             boolean same) {
         this.kind = kind;
         this.feature = feature;
         this.value = value;
+        this.now = now;
         this.who = who;
         this.note = note;
         this.reason = reason;
@@ -40,32 +43,35 @@ public final class Answer {
     }
 
     static Answer of(ResultKind kind, FeatureId f, String value, FeatureStore.Origin who) {
-        return new Answer(kind, f, value, who, null, null, null, false);
+        return new Answer(kind, f, value, null, who, null, null, null, false);
     }
 
     static Answer same(FeatureId f, String value, FeatureStore.Origin who) {
-        return new Answer(ResultKind.DONE, f, value, who, null, null, null, true);
+        return new Answer(ResultKind.DONE, f, value, value, who, null, null, null, true);
     }
 
     static Answer refused(FeatureId f, String value, FeatureStore.Origin who, Note note, String reason) {
-        return new Answer(ResultKind.REFUSED, f, value, who, note, reason, null, false);
+        return new Answer(ResultKind.REFUSED, f, value, null, who, note, reason, null, false);
     }
 
     static Answer ask(FeatureId f, String value, FeatureStore.Origin who, Confirm question) {
-        return new Answer(ResultKind.ASK, f, value, who, null, null, question, false);
+        return new Answer(ResultKind.ASK, f, value, null, who, null, null, question, false);
     }
 
     /** The adapter's outcome of the write. */
     static Answer of(FeatureId f, String value, FeatureStore.Origin who, ProjectorFeatures.Result r) {
         Note n = r.note != null ? r.note : r.kind == ResultKind.REFUSED && r.reason != null ? Note.of(r.reason) : null;
         String why = r.kind != ResultKind.REFUSED ? null : r.reason != null ? r.reason : n == null ? null : n.res;
-        return new Answer(r.kind, f, value, who, n, why, r.kind == ResultKind.ASK ? r.confirm : null, false);
+        String now = r.after == null ? r.now : r.after.get(f);
+        return new Answer(r.kind, f, value, now, who, n, why, r.kind == ResultKind.ASK ? r.confirm : null, false);
     }
 
+    /** The projector took the command. What it has now is {@link #now}. */
     public boolean done() { return kind == ResultKind.DONE; }
 
     @Override public String toString() {
         return feature + (value == null ? "" : "=" + value) + " by " + who + ": " + kind + (same ? " (set already)" : "")
+                + (done() && value != null && now != null && !value.equals(now) ? ", reads " + now : "")
                 + (reason == null ? "" : " " + reason) + (note == null ? "" : " note " + note) + (confirm == null ? "" : " ask " + confirm);
     }
 }

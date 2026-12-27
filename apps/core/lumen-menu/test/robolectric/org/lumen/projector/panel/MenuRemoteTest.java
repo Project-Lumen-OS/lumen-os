@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.content.Context;
 import android.os.Looper;
 
 import java.time.Duration;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
+import java.util.function.Consumer;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -23,14 +25,18 @@ import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
-import org.lumen.netapi.Projector;
-import org.lumen.netapi.Projector.Outcome;
+import org.lumen.control.Projector;
+import org.lumen.control.Projector.Outcome;
 import org.lumen.projector.R;
+import org.lumen.source.Opened;
+import org.lumen.source.SourceKey;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
 
 /** The projector for a caller without a screen (Lumen Core, the network): what it lists it can do, by the rules of the menu. */
 @RunWith(RobolectricTestRunner.class)
@@ -169,6 +175,37 @@ public final class MenuRemoteTest {
         assertThat(now).doesNotContainKey("dev.network_adb");
     }
 
+    /** What the projector has and does not say is named, and what it does not have with this picture is not. */
+    @Test
+    public void whatWasNotSaidIsNotLeftOutWithoutAWord() throws Exception {
+        device.holds.remove(FeatureId.PQ_CONTRAST);
+        Projector.Reading now = call(remote::reading);
+        assertThat(now.values).containsEntry("picture.mode", "standard");
+        assertThat(now.unread).contains("picture.pq.contrast");
+        assertThat(now.unread).containsNoneOf("picture.mode", "picture.reset", "keystone.manual", "eye");
+        TestProjector silent = new TestProjector(FeatureId.PICTURE_MODE) {
+            @Override public void read(java.util.function.Consumer<org.lumen.menu.MenuState> cb) { cb.accept(null); }
+        };
+        now = call(new MenuRemote(app, AppStore.of(app, silent, new OneThread()), pages::add)::reading);
+        assertThat(now.values).isEmpty();
+        assertThat(now.unread).contains("picture.mode");
+    }
+
+    /** The projector takes the command and keeps another value: the caller hears of the one that it has. */
+    @Test
+    public void aWriteAnswersWithTheValueThatIsThere() throws Exception {
+        assertThat(call(() -> remote.set("picture.pq.contrast", "30")).now).isEqualTo("30");
+        TestProjector stubborn = new TestProjector(FeatureId.PICTURE_MODE) {
+            @Override public void set(FeatureId f, String value, java.util.function.Consumer<ProjectorFeatures.Result> cb) {
+                cb.accept(ProjectorFeatures.Result.done(org.lumen.menu.MenuState.builder().put(FeatureId.PICTURE_MODE, "standard").build()));
+            }
+        };
+        MenuRemote r = new MenuRemote(app, AppStore.of(app, stubborn, new OneThread()), pages::add);
+        Outcome o = call(() -> r.set("picture.mode", "movie"));
+        assertThat(o.kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(o.now).isEqualTo("standard");
+    }
+
     /** The projector is busy and answers late, or not at all: the client gets the value of now or none, never one of some time ago. */
     @Test
     public void aValueIsNotOlderThanTheQuestion() throws Exception {
@@ -228,7 +265,7 @@ public final class MenuRemoteTest {
         device.input = 2;                                      // another input with its own values
         device.holds.put(FeatureId.PQ_CONTRAST, "10");
         store.moved();
-        assertThat(device.holds.get(FeatureId.PQ_CONTRAST)).isEqualTo("40");
+        while (!"40".equals(device.holds.get(FeatureId.PQ_CONTRAST))) work();     // once the disk has what this input had
     }
 
     /** The stored lens positions are there with the row of the menu alone, and nothing moves while a screen holds the motors. */
@@ -273,6 +310,30 @@ public final class MenuRemoteTest {
         assertThat(call(() -> remote.input())).isEqualTo("hdmi1");
         device.input = 0;
         assertThat(call(() -> remote.input())).isEqualTo("home");
+    }
+
+    /** The way of an input to the screen, with an end that the test gives. */
+    @Implements(value = SourceKey.class, isInAndroidSdk = false)
+    public static final class Way {
+        static Opened end;
+
+        @Implementation protected static void openPort(Context c, int port, String why, Consumer<Opened> told) { told.accept(end); }
+    }
+
+    /** A client of the network may sit in another room: it hears that the projector asks for a password, and never that an input is open which is not. */
+    @Test
+    @Config(shadows = Way.class)
+    public void anInputIsDoneOnlyWhenItOpens() throws Exception {
+        Way.end = Opened.DONE;
+        assertThat(call(() -> remote.input("hdmi1")).kind).isEqualTo(Outcome.Kind.DONE);
+        Way.end = Opened.ASKED;
+        Outcome asked = call(() -> remote.input("hdmi1"));
+        assertThat(asked.kind).isEqualTo(Outcome.Kind.REFUSED);
+        assertThat(asked.reason).isEqualTo("child_lock");
+        Way.end = Opened.UNKNOWN;
+        assertThat(call(() -> remote.input("hdmi1")).kind).isEqualTo(Outcome.Kind.NOT_READY);
+        Way.end = Opened.FAILED;
+        assertThat(call(() -> remote.input("hdmi7")).kind).isEqualTo(Outcome.Kind.FAILED);
     }
 
     /** A page of the menu that is no screen of the projector: the menu opens there. */

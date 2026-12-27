@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">Fotogrammi</string>
     <string name="lumen_signal_cadence_smooth">senza scatti</string>
     <string name="lumen_signal_cadence_judder">possibili scatti</string>
-    <string name="lumen_signal_verdict_smooth">Stessa frequenza della sorgente, senza scatti</string>
     <string name="lumen_signal_verdict_judder">Il proiettore mostra %1$s Hz, il segnale è a %2$s Hz. Nelle scene fluide si possono vedere scatti. Attiva sul lettore l’adattamento della frequenza fotogrammi.</string>
     <string name="lumen_signal_r_dv_mode">Modalità Dolby Vision</string>
     <string name="lumen_signal_dv_dark">Scuro</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">altoparlanti del proiettore</string>
     <string name="lumen_signal_out_wired">cuffie o uscita di linea</string>
     <string name="lumen_signal_out_other">altro dispositivo</string>
-    <string name="lumen_signal_sound_line">Audio: %1$s</string>
     <string name="lumen_signal_popup_row">Mostra quando il segnale cambia</string>
     <string name="lumen_signal_hint_hold">Tieni premuto</string>
     <string name="lumen_signal_hint_more">dettagli</string>

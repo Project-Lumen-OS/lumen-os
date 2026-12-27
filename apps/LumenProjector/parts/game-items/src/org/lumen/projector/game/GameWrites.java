@@ -4,6 +4,7 @@ package org.lumen.projector.game;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import java.util.function.IntPredicate;
 import java.util.function.IntUnaryOperator;
@@ -17,7 +18,8 @@ import java.util.function.IntUnaryOperator;
  *   <li>A write ends with the vendor's own answer to the getter, asked again until it agrees or its time is over. Each question is a
  *       job of its own ({@link GameLane}).</li>
  *   <li>An item is written only after its getter answered with a value of this projector in this boot. A read-back that disagrees
- *       closes it until the next boot ({@link GameSteps#proven} ones excepted).</li>
+ *       closes it until the next boot ({@link GameSteps#proven} ones excepted), one that does not come says nothing about it. Every
+ *       {@link #read} names the closed ones ({@link GameRead#closed}), so nobody keeps a list of his own.</li>
  *   <li>Nothing goes out for an input that is not on the window: the vendor keeps all of it per input.</li>
  * </ul>
  * What takes a {@link GameHal} is on the HAL thread, the rest is for any thread. Plain Java.
@@ -94,33 +96,36 @@ public final class GameWrites {
      */
     public void speed(IntUnaryOperator want, int port, Done done) {
         step("game speed", 0, done, h -> {
-            int src = source(h, port), now = NONE;
-            if (steps.readsFirst) {
-                now = h.gameOption();
-                if (!GameState.isSpeed(now)) throw new Refused("the vendor reads speed " + now);
-            }
-            final int to = want.applyAsInt(now);
+            int src = source(h, port), now = steps.readsFirst ? h.gameOption() : NONE;
+            if (steps.readsFirst && !GameState.isSpeed(now)) throw new Refused("the vendor reads speed " + now);
+            int to = want.applyAsInt(now);
             if (!GameState.isSpeed(to)) throw new Refused("speed " + to);
-            if (to == now) { end(done, h, now); return; }
-            final boolean top = GameState.topSpeed(to), level = now == NONE || GameState.topSpeed(now) != top;
-            if (steps.vrrOffFirst && !top) vrrOff(h, src);
-            if (steps.cornerFirst && top && level) corner(h);
-            boolean took = h.gameOptionSet(to);
-            if (took && steps.stateAgain && Boolean.TRUE.equals(ask(() -> runs(h)))) h.gameStateSet(true);
-            poll("game speed", h, GameHal::gameOption, back -> back == to, lane.now() + SPEED_WAIT_MS, SPEED_POLL_MS, (h2, back) -> {
-                lane.log("speed " + to + " on HDMI " + src + " -> " + took + ", reads " + shown(back));
-                if (h2 == null || back != to) { end(done, h2, back); return; }
-                boolean corner = top && !steps.cornerFirst;
-                if (corner && !steps.resends) cornerOrLog(h2);
-                end(done, h2, back);
-                if (steps.resends && level) step("after the game speed", AFTER_SPEED_MS, (h3, b) -> { }, h3 -> {
-                    source(h3, src);
-                    Line last = (h4, line) -> { if (corner && h4 != null) cornerOrLog(h4); };
-                    if (Boolean.TRUE.equals(ask(() -> runs(h3)))) resend(h3, src, last);
-                    else last.line(h3, "no game");
-                });
-            });
+            if (to == now) end(done, h, now);
+            else speed(h, src, now, to, done);
         });
+    }
+
+    private void speed(GameHal h, int src, int now, int to, Done done) throws Exception {
+        boolean top = GameState.topSpeed(to), level = now == NONE || GameState.topSpeed(now) != top;      // into top speed or out of it
+        if (steps.vrrOffFirst && !top) vrrOff(h, src);
+        if (steps.cornerFirst && top && level) corner(h);
+        boolean took = h.gameOptionSet(to);
+        if (took && steps.stateAgain && Boolean.TRUE.equals(ask(() -> runs(h)))) h.gameStateSet(true);
+        poll("game speed", h, GameHal::gameOption, back -> back == to, lane.now() + SPEED_WAIT_MS, SPEED_POLL_MS, (h2, back) -> {
+            lane.log("speed " + to + " on HDMI " + src + " -> " + took + ", reads " + shown(back));
+            boolean set = h2 != null && back == to, corner = set && top && !steps.cornerFirst;
+            if (corner && !steps.resends) cornerOrLog(h2);
+            end(done, h2, back);
+            if (set && steps.resends && level) step("after the game speed", AFTER_SPEED_MS, (h3, b) -> { }, h3 -> afterSpeed(h3, src, corner));
+        });
+    }
+
+    /** What the stock sends again while a game runs, and the keystone reset last. */
+    private void afterSpeed(GameHal h, int src, boolean corner) throws Exception {
+        source(h, src);
+        Line last = (h2, line) -> { if (corner && h2 != null) cornerOrLog(h2); };
+        if (Boolean.TRUE.equals(ask(() -> runs(h)))) resend(h, src, last);
+        else last.line(h, "no game");
     }
 
     /** VRR runs at top speed only; the vendor's refusal to switch it off holds nothing up. */
@@ -225,7 +230,7 @@ public final class GameWrites {
 
     private void readBack(GameHal h, GameItem i, int want, Get back, Done done) {
         poll(i.key, h, back, raw -> agrees(i, raw, want), lane.now() + ITEM_WAIT_MS, ITEM_POLL_MS, (h2, raw) -> {
-            if (h2 != null && !agrees(i, raw, want) && !steps.proven(i)) gates.put(i, Gate.CLOSED);
+            if (h2 != null && raw != NONE && !agrees(i, raw, want) && !steps.proven(i)) gates.put(i, Gate.CLOSED);
             done.done(h2, raw);
         });
     }
@@ -272,6 +277,7 @@ public final class GameWrites {
     private void read(GameRead r, GameHal h, GameItem i, Get get) {
         int raw = read(h, i, get);
         if (raw != NONE) r.raw.put(i, raw);
+        if (gate(i) == Gate.CLOSED) r.closed.add(i);
     }
 
     /** One getter: its answer opens the item or not. {@link #NONE}: none, or not one of this projector. */
@@ -289,14 +295,10 @@ public final class GameWrites {
         return gates.getOrDefault(i, Gate.UNKNOWN);
     }
 
-    private interface Ask<T> {
-        T get() throws Exception;
-    }
-
     /** Null when the vendor does not answer. */
-    private static <T> T ask(Ask<T> a) {
+    private static <T> T ask(Callable<T> a) {
         try {
-            return a.get();
+            return a.call();
         } catch (Exception e) {
             return null;
         }

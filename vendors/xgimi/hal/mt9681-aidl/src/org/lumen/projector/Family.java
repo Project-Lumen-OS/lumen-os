@@ -12,11 +12,10 @@ import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.panel.BootMark;
 import org.lumen.projector.panel.GameMenuIo;
 import org.lumen.projector.panel.Mt9681GameMenu;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
 import java.util.function.IntConsumer;
 
 /**
@@ -53,12 +52,8 @@ public final class Family {
 
     /** This boot's id (what is done once per boot is stored with it), null when unreadable. */
     public static String bootId() {
-        try (BufferedReader r = new BufferedReader(new FileReader("/proc/sys/kernel/random/boot_id"))) {
-            String s = r.readLine();
-            return s == null ? null : s.trim();
-        } catch (Throwable t) {
-            return null;
-        }
+        String id = BootMark.bootId();
+        return id.isEmpty() ? null : id;
     }
 
     /** LumenEyeGuard's cover is in front, or nobody can say what is. */

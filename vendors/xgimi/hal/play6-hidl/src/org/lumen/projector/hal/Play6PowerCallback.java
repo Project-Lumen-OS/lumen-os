@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * Play6PowerCallback: our Java xgimi.hardware.gmpf@1.0::IPowerCallback for IGmpf 235 / 242 on the XGIMI
- * Play 6, built like the Z9X HidlFocusCallback: Lumen registers with the vendor power manager, as every stock process that
+ * Play 6, built like HidlEvents: Lumen registers with the vendor power manager, as every stock process that
  * shows the power state does.
  *
  * powerEvent = transaction 1: token, i32 type, hidl_string value. The stock proxy

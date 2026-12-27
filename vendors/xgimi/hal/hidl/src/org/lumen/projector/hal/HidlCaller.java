@@ -52,8 +52,9 @@ abstract class HidlCaller {
      * HwBinder.getService(descriptor, "default", retry=false) + optional linkToDeath. Does not wait
      * for the service. Returns true when connected. Never throws.
      */
-    synchronized boolean connectInternal(IHwBinder.DeathRecipient death, long cookie) {
+    synchronized boolean connect(IHwBinder.DeathRecipient death, long cookie) {
         if (binder != null) return true;
+        if (refused()) return false;
         try {
             IHwBinder b = HwBinder.getService(descriptor, INSTANCE, false);
             if (b == null) return false;
@@ -70,19 +71,13 @@ abstract class HidlCaller {
         }
     }
 
+    /** The vendor has another table of calls than this app: no connection, so nothing is ever sent. */
+    boolean refused() { return false; }
+
     /** Forget the binder after a death notice (no HAL call). */
-    public synchronized void dropConnection() {
-        binder = null;
-    }
+    public synchronized void drop() { binder = null; }
 
-    public boolean isConnected() {
-        return binder != null;
-    }
-
-    /** Lazy connect for clients without a death recipient (IGmpf2). Never throws. */
-    boolean ensureConnected() {
-        return binder != null || connectInternal(null, 0);
-    }
+    public boolean connected() { return binder != null; }
 
     // ------------------------------------------------------------- parcel helpers
     interface Ret<T> { T read(HwParcel r); }
@@ -96,7 +91,7 @@ abstract class HidlCaller {
     final HidlRequest request() { return new HidlRequest(descriptor); }
 
     /** The only place that transacts. */
-    final <T> T call(HidlCode code, HidlRequest request, Ret<T> ret) throws RemoteException {
+    final <T> T send(HidlCode code, HidlRequest request, Ret<T> ret) throws RemoteException {
         code.check(request);
         if (Looper.getMainLooper().isCurrentThread()) {
             Log.e(TAG, descriptor + " " + code + " refused: called on the main thread");
@@ -110,7 +105,7 @@ abstract class HidlCaller {
             try {
                 b.transact(code.code, q, r, TWO_WAY);
             } catch (RemoteException e) {
-                if (onTransactFailed()) dropConnection();
+                if (onTransactFailed()) drop();
                 throw e;
             } catch (RuntimeException e) {
                 throw new RemoteException("transact " + code + ": " + e);
@@ -131,15 +126,4 @@ abstract class HidlCaller {
 
     /** true: drop the binder on a transact failure so the next call reconnects (IGmpf2 only). */
     boolean onTransactFailed() { return false; }
-
-    /** Request reached the HAL (transact returned) but the reply was bad. Do not repeat one-shot calls. */
-    public static final class ReplyException extends RemoteException {
-        ReplyException(String msg) { super(msg); }
-    }
-
-    // ------------------------------------------------------------- argument checks
-    static int checkRange(String what, int v, int min, int max) {
-        if (v < min || v > max) throw new IllegalArgumentException(what + " " + v + " not in " + min + ".." + max);
-        return v;
-    }
 }

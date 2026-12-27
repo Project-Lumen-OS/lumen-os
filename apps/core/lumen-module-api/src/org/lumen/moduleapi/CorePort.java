@@ -18,8 +18,8 @@ public interface CorePort {
     /** A call without arguments. */
     default Map<String, Object> call(String op) { return call(op, new HashMap<>()); }
 
-    /** A call with one argument. */
-    default Map<String, Object> call(String op, String key, Object value) { return call(op, args(key, value)); }
+    /** A call with one argument, or with more of them: a key and its value behind each other. */
+    default Map<String, Object> call(String op, String key, Object value, Object... more) { return call(op, args(key, value, more)); }
 
     /** The value of the caller's own menu row {@code id}, the user's choice or the row's default; null: Core gave none. */
     default String row(String id) { return s(call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_VALUE, CoreProtocol.KEY_ID, id), CoreProtocol.KEY_VALUE); }
@@ -29,9 +29,7 @@ public interface CorePort {
      * {@link CoreProtocol#EV_FEATURE}, as a choice of the user does.
      */
     default boolean row(String id, String value) {
-        Map<String, Object> a = args(CoreProtocol.KEY_ID, id);
-        a.put(CoreProtocol.KEY_VALUE, value);
-        return ok(call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_SET, a));
+        return ok(call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_SET, CoreProtocol.KEY_ID, id, CoreProtocol.KEY_VALUE, value));
     }
 
     /** The line under the caller's row {@code id} while the module runs (level 5); null gives the row its own text back. */
@@ -45,45 +43,62 @@ public interface CorePort {
 
     /** Keeps {@code value} in the caller's store in Core, null takes the key away; true when Core did it. */
     default boolean setting(String key, String value) {
-        Map<String, Object> a = args(CoreProtocol.KEY_KEY, key);
-        if (value == null) return ok(call(CoreProtocol.CAP_SETTINGS + ".remove", a));
-        a.put(CoreProtocol.KEY_VALUE, value);
-        return ok(call(CoreProtocol.CAP_SETTINGS + ".put", a));
+        if (value == null) return ok(call(CoreProtocol.CAP_SETTINGS + ".remove", CoreProtocol.KEY_KEY, key));
+        return ok(call(CoreProtocol.CAP_SETTINGS + ".put", CoreProtocol.KEY_KEY, key, CoreProtocol.KEY_VALUE, value));
     }
 
-    /** The arguments of a call, one so far; the caller may put more. */
-    static Map<String, Object> args(String key, Object value) {
+    /** The arguments of a call: a key and its value, and perhaps more of them behind each other. The caller may put more. */
+    static Map<String, Object> args(String key, Object value, Object... more) {
         Map<String, Object> a = new HashMap<>();
         a.put(key, value);
+        for (int k = 0; k < more.length; k += 2) a.put((String) more[k], more[k + 1]);
         return a;
     }
 
-    static boolean ok(Map<String, Object> r) {
-        return r != null && Boolean.TRUE.equals(r.get(CoreProtocol.KEY_OK));
+    // ---- the values of an answer by their type; Core reads the arguments of a call with them too. One that is missing and one of another type are the same: not there
+
+    static boolean ok(Map<String, Object> r) { return b(r, CoreProtocol.KEY_OK); }
+
+    /** Core did what was asked: no refusal, no other module that has it, and not too soon after the last time. */
+    static boolean done(Map<String, Object> r) {
+        return ok(r) && !b(r, CoreProtocol.KEY_REFUSED) && !b(r, CoreProtocol.KEY_BUSY) && !b(r, CoreProtocol.KEY_LIMITED);
     }
 
-    /** An int of an answer, {@code none} when missing. */
+    /** A whole number, {@code none} when missing. */
     static int i(Map<String, Object> r, String key, int none) {
-        Object v = r == null ? null : r.get(key);
-        return v instanceof Integer ? (Integer) v : v instanceof Long ? (int) (long) (Long) v : none;
+        Object v = value(r, key);
+        return v instanceof Integer n ? n : v instanceof Long n ? (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, n)) : none;
     }
 
-    /** A boolean of an answer, false when missing. */
-    static boolean b(Map<String, Object> r, String key) {
-        return r != null && Boolean.TRUE.equals(r.get(key));
-    }
+    /** A yes, false when missing. */
+    static boolean b(Map<String, Object> r, String key) { return Boolean.TRUE.equals(value(r, key)); }
 
-    /** A text of an answer, null when missing. */
-    static String s(Map<String, Object> r, String key) {
-        Object v = r == null ? null : r.get(key);
-        return v instanceof String ? (String) v : null;
-    }
+    /** A text, null when missing. */
+    static String s(Map<String, Object> r, String key) { return value(r, key) instanceof String v ? v : null; }
+
+    /** A list of texts, empty when missing. */
+    static String[] texts(Map<String, Object> r, String key) { return value(r, key) instanceof String[] v ? v : new String[0]; }
+
+    /** A list of whole numbers, empty when missing. */
+    static int[] numbers(Map<String, Object> r, String key) { return value(r, key) instanceof int[] v ? v : new int[0]; }
+
+    private static Object value(Map<String, Object> r, String key) { return r == null ? null : r.get(key); }
 
     /** Whether {@code caps}, the answer of {@link CoreProtocol#OP_CAPS}, lists {@code capability} with {@code verb} on this unit. */
     static boolean has(Map<String, Object> caps, String capability, String verb) {
-        Object names = caps == null ? null : caps.get(CoreProtocol.KEY_NAMES), verbs = caps == null ? null : caps.get(CoreProtocol.KEY_VERBS);
-        if (!(names instanceof String[]) || !(verbs instanceof String[])) return false;
-        int k = Arrays.asList((String[]) names).indexOf(capability);
-        return k >= 0 && k < ((String[]) verbs).length && Arrays.asList(((String[]) verbs)[k].split("\\|")).contains(verb);
+        return Arrays.asList(of(caps, CoreProtocol.KEY_VERBS, capability).split("\\|")).contains(verb);
+    }
+
+    /** What {@code caps} says of the limit {@code name} of {@code capability} on this unit, null when it has none of that name. */
+    static String limit(Map<String, Object> caps, String capability, String name) {
+        for (String limit : of(caps, CoreProtocol.KEY_LIMITS, capability).split(";")) if (limit.startsWith(name + "=")) return limit.substring(name.length() + 1);
+        return null;
+    }
+
+    /** The entry of {@code capability} in the list {@code key} of {@code caps}, "" when it has none. */
+    private static String of(Map<String, Object> caps, String key, String capability) {
+        int k = Arrays.asList(texts(caps, CoreProtocol.KEY_NAMES)).indexOf(capability);
+        String[] list = texts(caps, key);
+        return k >= 0 && k < list.length ? list[k] : "";
     }
 }

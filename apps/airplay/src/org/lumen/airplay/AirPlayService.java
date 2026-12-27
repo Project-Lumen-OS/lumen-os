@@ -1,6 +1,6 @@
 /*
- * AirPlay receiver service: keeps the native UxPlay server (libz9xairplay) running and advertised, and owns
- * the state of the session that MirrorActivity shows.
+ * AirPlay receiver service: keeps the native UxPlay server (libz9xairplay) running and advertised. What a phone plays on it is
+ * ReceiverSession, which MirrorActivity shows.
  *
  * Foreground service of type connectedDevice (prerequisite CHANGE_WIFI_MULTICAST_STATE),
  * started at boot (BootReceiver), by the casting page (CastActivity) and by WatchdogJob (which brings it
@@ -35,20 +35,13 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.media.AudioManager;
-import android.media.session.MediaSession;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
-import android.view.Surface;
-
-import org.lumen.ui.theme.Ui;
 
 import java.util.ArrayList;
 import java.util.Set;
@@ -65,9 +58,6 @@ public final class AirPlayService extends Service {
     private static final long HEALTH_CHECK_MS = 60_000;
     /** Back-off of the start retries: 5 s, 15 s, 60 s, then every 5 min. */
     private static final long[] START_RETRY_MS = {5_000, 15_000, 60_000, 5 * 60_000};
-    /* a code screen closed without pairing is not brought back by pair-pin-start for this long
-       (any admitted LAN host could otherwise pop it over whatever is playing, again and again) */
-    private static final long PIN_QUIET_MS = 30_000;
 
     /** UI listener (main thread). */
     interface Listener { void onAirPlayStateChanged(); }
@@ -97,18 +87,6 @@ public final class AirPlayService extends Service {
     int port;
     String advertisedName = "";
 
-    // ---- session state (main thread) ----
-    int connections;
-    boolean mirroring, firstFrame, audioOnly, videoActive, videoFailed;
-    String pin;
-    long pinLockedUntil;                    // elapsedRealtime; PIN pairing locked until then
-    private long pinDismissedAt = -PIN_QUIET_MS;   // elapsedRealtime a code screen was closed unpaired
-    int mirrorW, mirrorH, videoW, videoH;
-    Dmap.Track track;
-    Bitmap cover;
-    final AudioProgress progress = new AudioProgress();
-    private boolean sessionHeld;            // the locks, the audio focus and the quiet of screen mirroring
-
     /** Settings.Global device_name changes (Lumen Setup, Android Settings): re-advertise, debounced. */
     private static final long NAME_DEBOUNCE_MS = 500;
     private static final long NAME_SESSION_RETRY_MS = 30_000;
@@ -122,14 +100,10 @@ public final class AirPlayService extends Service {
     private SharedPreferences prefs;
     private NativeServer server;
     private NsdPublisher nsd;
-    private HlsPlayer hls;
-    private Dacp dacp;
-    private PlayerSession playerSession;
-    private SessionFocus focus;
+    /** What a phone plays here now, and all that it holds of the projector. */
+    ReceiverSession session;
     private ReceiverLocks locks;
-    private MirroringPause mirroringPause;
     private NetworkWatch networks;
-    private ScreenRoute screen;
     private ReceiverNotice notice;
 
     // ------------------------------------------------------------------ lifecycle
@@ -141,20 +115,11 @@ public final class AirPlayService extends Service {
         prefs = Prefs.get(this);
         trusted.addAll(Prefs.trusted(prefs));
         server = new NativeServer(main);
-        focus = new SessionFocus(getSystemService(AudioManager.class), main, server::mute, this::userStop);
         locks = new ReceiverLocks(this);
-        mirroringPause = new MirroringPause(this, main, server::post);
         networks = new NetworkWatch(getSystemService(ConnectivityManager.class), main, this::onNetworks);
-        nsd = new NsdPublisher(this, main, () -> {
-            // advertised state changed: "not visible on the network" in the notification / settings
-            updateNotification();
-            notifyListeners();
-        });
-        dacp = new Dacp(this);
-        hls = new HlsPlayer(main, playerListener);
-        screen = new ScreenRoute(server, hls);
+        nsd = new NsdPublisher(this, main, this::told);      // advertised or not: "not visible on the network"
         notice = new ReceiverNotice(this);
-        playerSession = new PlayerSession(this, main, mediaKeys);
+        session = new ReceiverSession(this, main, server, locks, this::told);
         watchDeviceName();
         notifyListeners();
     }
@@ -179,18 +144,13 @@ public final class AirPlayService extends Service {
     private void onDeviceNameChanged() {
         if (config == null || serverState == ServerState.STOPPED) return;      // not running: next start reads it
         if (new Prefs.Config(this).sameAs(config)) return;                     // an AirPlay-only name is set
-        if (sessionActive()) {
+        if (session.active()) {
             // never cut a running mirror / audio session for a rename: retry later
             main.postDelayed(nameChanged, NAME_SESSION_RETRY_MS);
             return;
         }
         Log.i(TAG, "device name changed: re-advertising");
         applyConfig();
-    }
-
-    /** True while PIN pairing is locked after repeated wrong codes. */
-    boolean pinLocked() {
-        return pinLockedUntil > SystemClock.elapsedRealtime();
     }
 
     @Override
@@ -218,15 +178,14 @@ public final class AirPlayService extends Service {
     @Override
     public void onDestroy() {
         main.removeCallbacks(nameChanged);
-        mirroringPause.hold(false);   // before the thread of the server quits
+        session.quiet();   // before the thread of the server quits
         if (nameObserver != null) {
             getContentResolver().unregisterContentObserver(nameObserver);
             nameObserver = null;
         }
         shutdownServer();
         server.quit();
-        playerSession.release();
-        dacp.release();
+        session.release();
         if (sInstance == this) sInstance = null;
         notifyListeners();
         super.onDestroy();
@@ -247,9 +206,9 @@ public final class AirPlayService extends Service {
         final int g = ++gen;
         if (restart) {
             if (serverState != ServerState.ERROR) Log.i(TAG, "settings changed, restarting the receiver");
-            endSession(true);
+            session.end(true);
             nsd.unpublish();
-            server.stop(this::onStopped);
+            server.stop(session::serverGone);
         }
         serverState = ServerState.STARTING;
         locks.holdMulticast();
@@ -266,18 +225,13 @@ public final class AirPlayService extends Service {
         main.removeCallbacks(healthCheck);
         main.removeCallbacks(retryStart);
         startFailures = 0;
-        endSession(true);
+        session.end(true);
         nsd.unpublish();
         main.removeCallbacks(republish);
         networks.stop();
         locks.letMulticast();
-        if (wasUp) server.stop(this::onStopped);
+        if (wasUp) server.stop(session::serverGone);
         notifyListeners();
-    }
-
-    private void onStopped(long handle) {
-        screen.gone(handle);
-        routeScreen();
     }
 
     private void onStarted(int g, Prefs.Config c, NativeServer.Up up) {
@@ -291,9 +245,8 @@ public final class AirPlayService extends Service {
         String rn = up.raopName != null && !up.raopName.isEmpty() ? up.raopName : c.name;
         nsd.publish(c.name, rn, port, up.raopTxt, up.airplayTxt);
         Log.i(TAG, "AirPlay receiver on port " + port);
-        updateNotification();
-        routeScreen();
-        notifyListeners();
+        session.serverThere();
+        told();
         main.removeCallbacks(healthCheck);
         main.postDelayed(healthCheck, HEALTH_CHECK_MS);
     }
@@ -329,8 +282,7 @@ public final class AirPlayService extends Service {
                 + ", retrying in " + delay / 1000 + " s");
         main.removeCallbacks(retryStart);
         main.postDelayed(retryStart, delay);
-        updateNotification();
-        notifyListeners();
+        told();
     }
 
     /** Main thread: a failed start is retried (back-off in START_RETRY_MS) as long as AirPlay is on. */
@@ -372,305 +324,45 @@ public final class AirPlayService extends Service {
             });
         }
 
-        @Override public void onEvent(int what, int a, int b) { post(() -> s.onNativeEvent(what, a, b)); }
-        @Override public void onPin(String pin) { post(() -> s.onPin(pin)); }
+        @Override public void onEvent(int what, int a, int b) { post(() -> s.session.event(what, a, b)); }
+        @Override public void onPin(String pin) { post(() -> s.session.code(pin)); }
         @Override public void onMetadata(byte[] dmap) {
             Dmap.Track t = Dmap.track(dmap);
-            post(() -> s.onTrack(t));
+            post(() -> s.session.track(t));
         }
         @Override public void onCoverArt(byte[] image) {
-            Bitmap bmp = decodeCover(image, s.coverMaxPx());
-            post(() -> s.onCover(bmp));
+            Bitmap bmp = s.session.decode(image);
+            post(() -> s.session.cover(bmp));
         }
         @Override public void onProgress(long start, long current, long end) {
-            post(() -> s.onProgress(start, current, end));
+            post(() -> s.session.progress(start, current, end));
         }
         @Override public void onDacp(String dacpId, String activeRemote) {
-            post(() -> s.dacp.update(dacpId, activeRemote));
+            post(() -> s.session.dacp().update(dacpId, activeRemote));
         }
-        @Override public void onVideoPlay(String url, float startSec) { post(() -> s.onVideoPlay(url, startSec)); }
-        @Override public void onVideoScrub(float sec) { post(() -> s.hls.scrub(sec)); }
-        @Override public void onVideoRate(float rate) { post(() -> s.hls.setRate(rate)); }
-        @Override public void onVideoStop() { post(() -> s.endVideo(false)); }
+        @Override public void onVideoPlay(String url, float startSec) { post(() -> s.session.playVideo(url, startSec)); }
+        @Override public void onVideoScrub(float sec) { post(() -> s.session.player().scrub(sec)); }
+        @Override public void onVideoRate(float rate) { post(() -> s.session.player().setRate(rate)); }
+        @Override public void onVideoStop() { post(() -> s.session.endVideo(false)); }
         @Override public boolean isTrustedClient(String pk) { return pk != null && s.trusted.contains(pk); }
         @Override public void onTrustClient(String deviceId, String pk, String name) {
             if (pk == null || pk.isEmpty()) return;
             Log.i(TAG, "one more sender is trusted");
             s.trusted.add(pk);
-            post(s::saveTrusted);
+            s.main.post(s::saveTrusted);          // also when this server is on its way out: the user has given the code
         }
-    }
-
-    /**
-     * Largest cover side kept by decodeCover: 1024 px, or the on-screen cover (MirrorActivity.COVER, design px)
-     * when that is larger (Lumen OS 1.0.1: 1200 px at 4K; 600 px at 1080p and 800 px at 2K keep 1024).
-     */
-    int coverMaxPx() {
-        return Math.max(1024, Ui.px(this, MirrorActivity.COVER));
-    }
-
-    private static Bitmap decodeCover(byte[] data, int maxPx) {
-        if (data == null || data.length == 0) return null;
-        try {
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inJustDecodeBounds = true;
-            BitmapFactory.decodeByteArray(data, 0, data.length, o);
-            int sample = 1;
-            while (o.outWidth / sample > maxPx || o.outHeight / sample > maxPx) sample *= 2;
-            o = new BitmapFactory.Options();
-            o.inSampleSize = sample;
-            return BitmapFactory.decodeByteArray(data, 0, data.length, o);
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    private void onNativeEvent(int what, int a, int b) {
-        switch (what) {
-            case NativeBridge.EV_CONN_INIT:
-                connections = a;
-                break;
-            case NativeBridge.EV_CONN_DESTROY:
-                connections = a;
-                if (a == 0) {
-                    Log.i(TAG, "sender disconnected");
-                    endSession(false);
-                }
-                break;
-            case NativeBridge.EV_CONN_RESET:
-                Log.i(TAG, a == NativeBridge.RESET_NO_FEEDBACK
-                        ? "the sender stopped responding (no /feedback), disconnecting"
-                        : "connection reset (" + a + "), disconnecting");
-                endVideo(true);
-                server.disconnectAll();
-                break;
-            case NativeBridge.EV_MIRROR_ON:
-                pin = null;
-                // a previous sender's "AirPlay video" must not keep the surface (mirroring
-                // would only decode into the hidden sink)
-                endVideo(true);
-                mirroring = true;
-                firstFrame = false;
-                launchUi();
-                break;
-            case NativeBridge.EV_MIRROR_OFF:
-                mirroring = false;
-                firstFrame = false;
-                mirrorW = mirrorH = 0;
-                break;
-            case NativeBridge.EV_AUDIO_FORMAT:
-                pin = null;
-                if (b == 0 && !audioOnly) {   // music / podcast only, not mirroring audio
-                    audioOnly = true;
-                    progress.begins();
-                    if (prefs.getBoolean(Prefs.MUSIC_SCREEN, Prefs.DEF_MUSIC_SCREEN)) launchUi();
-                }
-                break;
-            case NativeBridge.EV_AUDIO_TEARDOWN:
-                if (audioOnly) {
-                    audioOnly = false;
-                    clearTrack();
-                }
-                break;
-            case NativeBridge.EV_VIDEO_SIZE:
-                pin = null;
-                mirrorW = a;
-                mirrorH = b;
-                break;
-            case NativeBridge.EV_FIRST_FRAME:
-                firstFrame = true;
-                break;
-            case NativeBridge.EV_PIN_LOCKOUT:
-                Log.w(TAG, "PIN pairing locked for " + a + " s after repeated wrong codes");
-                pin = null;
-                pinLockedUntil = SystemClock.elapsedRealtime() + a * 1000L;
-                main.removeCallbacks(lockoutOver);
-                main.postDelayed(lockoutOver, a * 1000L + 100);
-                // no launchUi(): a PIN screen already up shows the lock; a locked
-                // pair-pin-start must not let anyone pop a screen over what is playing
-                break;
-            case NativeBridge.EV_VOLUME:
-            default:
-                return;   // nothing visible changes
-        }
-        sessionChanged();
-    }
-
-    private final Runnable lockoutOver = this::sessionChanged;
-
-    private void onPin(String p) {
-        if (p == null || p.isEmpty()) return;
-        pinLockedUntil = 0;
-        if (p.equals(pin)) return;   // repeated pair-pin-start: the same code is already up
-        if (SystemClock.elapsedRealtime() - pinDismissedAt < PIN_QUIET_MS) {
-            Log.w(TAG, "pair-pin-start ignored: a code screen was closed less than "
-                    + PIN_QUIET_MS / 1000 + " s ago");
-            return;
-        }
-        pin = p;
-        launchUi();
-        sessionChanged();
-    }
-
-    /** The receiver screen showing a code was closed (BACK, HOME, another app) without pairing. */
-    void pinScreenClosed() {
-        if (pin == null) return;
-        pin = null;
-        pinDismissedAt = SystemClock.elapsedRealtime();
-        sessionChanged();
-    }
-
-    private void onTrack(Dmap.Track t) {
-        track = t;
-        progress.lengthOfTrack(t.durationMs);
-        updateMediaSession();
-        notifyListeners();
-    }
-
-    private void onCover(Bitmap bmp) {
-        cover = bmp;
-        updateMediaSession();
-        notifyListeners();
-    }
-
-    private void onProgress(long start, long cur, long end) {
-        if (!progress.told(start, cur, end, SystemClock.elapsedRealtime())) return;
-        updateMediaSession();
-        notifyListeners();
     }
 
     private void saveTrusted() {
         prefs.edit().putStringSet(Prefs.TRUSTED, new TreeSet<>(trusted)).apply();
     }
 
-    static void forgetTrusted(Context c) {
-        Prefs.get(c).edit().remove(Prefs.TRUSTED).apply();
+    /** False: the disk did not take it, and the phones are trusted again when the receiver starts anew. */
+    static boolean forgetTrusted(Context c) {
+        boolean gone = Prefs.get(c).edit().remove(Prefs.TRUSTED).commit();
         AirPlayService s = sInstance;
         if (s != null) s.trusted.clear();
-    }
-
-    // ------------------------------------------------------------------ "AirPlay video"
-
-    private void onVideoPlay(String url, float startSec) {
-        if (url == null || url.isEmpty()) return;
-        Log.i(TAG, "video play @" + startSec + "s");
-        pin = null;
-        videoActive = true;
-        videoFailed = false;
-        videoW = videoH = 0;
-        hls.play(url, startSec);
-        routeScreen();
-        launchUi();
-        sessionChanged();
-    }
-
-    /** Ends "AirPlay video"; reportStopped pushes UxPlay's "finished" sentinel. */
-    void endVideo(boolean reportStopped) {
-        if (!videoActive) return;
-        videoActive = false;
-        hls.release();
-        if (reportStopped) server.playbackInfo(0f, -1f, 0f, false);
-        routeScreen();
-        sessionChanged();
-    }
-
-    private final HlsPlayer.Listener playerListener = new HlsPlayer.Listener() {
-        @Override public void onPlaybackInfo(float pos, float dur, float rate, boolean ready) {
-            server.playbackInfo(pos, dur, rate, ready);
-            if (videoActive) updateMediaSession();
-        }
-        @Override public void onVideoSize(int w, int h) {
-            videoW = w;
-            videoH = h;
-            notifyListeners();
-        }
-        @Override public void onEnded(boolean error) {
-            if (!videoActive) return;
-            videoActive = false;
-            videoFailed = error;
-            server.playbackInfo(0f, -1f, 0f, false);
-            routeScreen();
-            sessionChanged();
-        }
-        @Override public void onStateChanged() {
-            notifyListeners();
-        }
-    };
-
-    HlsPlayer player() {
-        return hls;
-    }
-
-    // ------------------------------------------------------------------ session
-
-    boolean sessionActive() {
-        return mirroring || audioOnly || videoActive;
-    }
-
-    /** BACK on the receiver screen: end the session for every sender. */
-    void userStop() {
-        Log.i(TAG, "stopped on the projector");
-        if (pin != null) pinDismissedAt = SystemClock.elapsedRealtime();
-        endVideo(true);
-        server.disconnectAll();
-        endSession(false);
-    }
-
-    /** Clears everything about the current session (sender gone, server restart or stop). */
-    private void endSession(boolean serverGoing) {
-        if (videoActive) {
-            videoActive = false;
-            hls.release();
-            if (!serverGoing) server.playbackInfo(0f, -1f, 0f, false);
-        }
-        mirroring = false;
-        firstFrame = false;
-        audioOnly = false;
-        pin = null;
-        if (serverGoing) {
-            pinLockedUntil = 0;   // a new server starts unlocked
-            main.removeCallbacks(lockoutOver);
-        }
-        mirrorW = mirrorH = videoW = videoH = 0;
-        if (serverGoing) connections = 0;
-        clearTrack();
-        dacp.reset();
-        routeScreen();
-        sessionChanged();
-    }
-
-    private void clearTrack() {
-        track = null;
-        cover = null;
-        progress.clear();
-        updateMediaSession();
-    }
-
-    private void sessionChanged() {
-        boolean active = sessionActive();
-        if (active != sessionHeld) {
-            sessionHeld = active;
-            if (active) {
-                locks.holdSession();
-                focus.take();
-            } else {
-                locks.letSession();
-                focus.give();
-            }
-            mirroringPause.hold(active);
-        }
-        updateMediaSession();
-        updateNotification();
-        notifyListeners();
-    }
-
-    private void launchUi() {
-        try {
-            startActivity(new Intent(this, MirrorActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-        } catch (Throwable t) {
-            Log.w(TAG, "cannot show the receiver screen: " + t);
-        }
+        return gone;
     }
 
     static void addListener(Listener l) {
@@ -681,28 +373,15 @@ public final class AirPlayService extends Service {
         sListeners.remove(l);
     }
 
+    /** Something that the notification and the screens show has changed. */
+    private void told() {
+        updateNotification();
+        notifyListeners();
+    }
+
     private static void notifyListeners() {
         for (Listener l : new ArrayList<>(sListeners)) l.onAirPlayStateChanged();
     }
-
-    // ------------------------------------------------------------------ the screen
-
-    /** MirrorActivity's SurfaceView surface (null when destroyed). Blocks until detached. */
-    void setDisplaySurface(Surface s) {
-        screen.set(s);
-        routeScreen();
-    }
-
-    /**
-     * surfaceDestroyed of one MirrorActivity instance: detaches only if that instance's Surface
-     * is still the current one. A finishing instance must not detach a newer instance's
-     * Surface (singleTask can still briefly give two instances when the old one is finishing).
-     */
-    void releaseDisplaySurface(Surface s) {
-        if (screen.is(s)) setDisplaySurface(null);
-    }
-
-    private void routeScreen() { screen.route(videoActive); }
 
     // ------------------------------------------------------------------ network changes
 
@@ -726,48 +405,12 @@ public final class AirPlayService extends Service {
         if (networks.up()) main.postDelayed(republish, NET_SETTLE_MS);
     }
 
-    // ------------------------------------------------------------------ media keys
-
-    private final MediaSession.Callback mediaKeys = new MediaSession.Callback() {
-        @Override public void onPlay() { togglePlay(true); }
-        @Override public void onPause() { togglePlay(false); }
-        @Override public void onSkipToNext() { if (audioOnly) dacp.next(); }
-        @Override public void onSkipToPrevious() { if (audioOnly) dacp.previous(); }
-        @Override public void onFastForward() { if (videoActive) hls.seekBy(10_000); }
-        @Override public void onRewind() { if (videoActive) hls.seekBy(-10_000); }
-        @Override public void onStop() { if (sessionActive()) userStop(); }
-    };
-
-    private void updateMediaSession() {
-        if (videoActive) playerSession.video(hls);
-        else if (audioOnly) playerSession.music(track, cover, progress);
-        else playerSession.none();
-    }
-
-    /** Remote play/pause: local for "AirPlay video", forwarded to the sender for audio. */
-    void togglePlay(Boolean play) {
-        if (videoActive) {
-            if (play == null || play != hls.playing()) hls.togglePause();
-        } else if (audioOnly) {
-            if (play == null) dacp.playPause();
-            else if (play) dacp.play();
-            else dacp.pause();
-            progress.play(play == null ? !progress.playing() : play, SystemClock.elapsedRealtime());
-            updateMediaSession();
-            notifyListeners();
-        }
-    }
-
-    Dacp dacp() {
-        return dacp;
-    }
-
     // ------------------------------------------------------------------ what it says of itself
 
     private String notificationText() {
         if (serverState == ServerState.ERROR) return getString(R.string.notif_error);
-        if (pin != null) return getString(R.string.notif_pin, pin);
-        if (sessionActive()) return getString(R.string.notif_session);
+        if (session.pin != null) return getString(R.string.notif_pin, session.pin);
+        if (session.active()) return getString(R.string.notif_session);
         if (notVisible()) return getString(R.string.notif_not_visible);
         return getString(R.string.notif_ready, config != null ? config.name : Prefs.name(this));
     }

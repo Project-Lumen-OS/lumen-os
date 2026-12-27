@@ -61,8 +61,6 @@ final class SourceOsd {
         this.wm = c.getSystemService(WindowManager.class);
     }
 
-    boolean shown() { return root != null; }
-
     /** Shows or updates the card for {@code ms}. {@code name} is drawn strong, the rest of {@code line} quieter. */
     void show(int iconRes, String line, String name, long ms) {
         Palette p = LumenTheme.palette(c);

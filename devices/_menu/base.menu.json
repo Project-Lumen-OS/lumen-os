@@ -55,7 +55,7 @@
     "picture.hdr_mapping": {},
     "picture.local_contrast": {"options": ["off", "low", "medium", "high"], "ordered": true},
     "picture.dynamic_black": {},
-    "picture.keep_contrast": {"note": "Lumen option Same contrast and DBLE everywhere, off = stock: AI contrast, dynamic black and its level, local contrast and dynamic contrast (those that the model has) keep the user's values in every picture mode, SDR and HDR10, every input (xgimipq.db settings_field_info keeps them per window-input-mode-videotype key; devices/_menu/stock_pq_hold.tsv, org.lumen.aipq.PictureHold)"},
+    "picture.keep_contrast": {"note": "Lumen option Same contrast and DBLE everywhere, off = stock: AI contrast, dynamic black and its level, local contrast and dynamic contrast (those that the model has) keep the user's values in every picture mode, SDR and HDR10, every input (xgimipq.db settings_field_info keeps them per window-input-mode-videotype key; vendors/xgimi/stock-settings/pq_hold.tsv, org.lumen.aipq.PictureHold)"},
     "picture.noise": {"options": ["off", "low", "medium", "high", "auto"], "ordered": true},
     "picture.pro.reset": {},
     "picture.reset": {},

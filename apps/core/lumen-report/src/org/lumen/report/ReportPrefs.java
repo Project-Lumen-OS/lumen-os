@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 
 import java.io.File;
 import java.security.SecureRandom;
+import java.util.HexFormat;
 
 /**
  * Report preferences (file lumen_report): the random install id of the reports (made on the first report, never
@@ -34,9 +35,7 @@ final class ReportPrefs {
         if (id != null && id.matches("[0-9a-f]{24}")) return id;
         byte[] b = new byte[12];
         new SecureRandom().nextBytes(b);
-        StringBuilder sb = new StringBuilder(24);
-        for (byte x : b) sb.append(Character.forDigit((x >> 4) & 0xF, 16)).append(Character.forDigit(x & 0xF, 16));
-        id = sb.toString();
+        id = HexFormat.of().formatHex(b);
         p.edit().putString(K_INSTALL_ID, id).apply();
         return id;
     }

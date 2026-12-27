@@ -4,6 +4,7 @@ package org.lumen.imageplan.matrix
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.system.exitProcess
+import org.lumen.imageplan.imageanswers.ImageFiles
 import org.lumen.imageplan.packinputs.PackOrder
 import org.lumen.imageplan.packinputs.PackReview
 import org.lumen.imageplan.packinputs.PackReviewDraft
@@ -25,14 +26,14 @@ internal fun reviewDraft(module: Path, order: PackOrder, out: Path, models: Stri
     val drafts = mutableMapOf<String, PackReview>()
     try {
         val shared = PackShared(module, order)
-        val open = shared.registry.planner.registry.planned().map { it.id }
+        val open = shared.planner.registry.planned().map { it.id }
         for ((base, own) in (if (models == "all") open else models.split(',').distinct()).groupBy { shared.model(it).base }) {
             if (read == null) shared.tree(base) else read(base)
             for (model in own) try {
                 val draft = PackReviewDraft.of(PackSources(module, order, model, tools, shared))
                 val place = Files.createDirectory(out.resolve(model))
                 Files.writeString(place.resolve("delta.tsv"), draft.delta)
-                Files.write(place.resolve("differences.tsv"), draft.difference.rows)
+                Files.write(place.resolve(ImageFiles.DIFFERENCES), draft.difference.rows)
                 drafts[model] = draft.review
                 println("REVIEW DRAFT $model ${draft.delta.lines().size - 2} paths differ from the base. ${draft.difference.text}")
             } catch (failure: Exception) {

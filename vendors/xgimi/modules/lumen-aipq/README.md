@@ -11,7 +11,7 @@ film = 16) whenever the vendor reports a picture mode change, at start and at ev
 The user's option Same contrast and DBLE everywhere (`picture.keep_contrast`, off = stock) lives here too:
 
 - `PictureHold`: one engine for every family. The vendor keeps AI contrast, dynamic black, local contrast and dynamic
-  contrast per picture mode, video type and input (MT9681 xgimipq.db, `devices/_menu/stock_pq_hold.tsv`), so a mode
+  contrast per picture mode, video type and input (MT9681 xgimipq.db, `vendors/xgimi/stock-settings/pq_hold.tsv`), so a mode
   change, a new signal, the wake or the boot loads another value. With the option on, the user's last choice of each
   setting (switch and level) is the one value for all of them; the same triggers as `AiPq` (picture mode event, stable
   signal, screen on, boot) run a check: read, write only what differs, read back. Each family gives a data table of

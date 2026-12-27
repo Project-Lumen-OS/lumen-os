@@ -110,13 +110,4 @@ final class Gm3dMotion {
             }
         }
     }
-
-    /** Clip-space position of model-space point p (for tests). */
-    static float[] project(float[] model, float[] viewProj, float x, float y, float z) {
-        float[] m = new float[16];
-        mul(m, viewProj, model);
-        float[] o = new float[4];
-        for (int r = 0; r < 4; r++) o[r] = m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r];
-        return o;
-    }
 }

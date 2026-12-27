@@ -5,13 +5,14 @@ projector: AirPlay, screen mirroring and DLNA.
 
 | class | what |
 |---|---|
-| `AirPlayService` | holds the state of the receiver and of its session, on the main thread. What it holds has a class each, see below |
+| `AirPlayService` | the receiver: its server runs, is found in the network, and is started again when it is not |
+| `ReceiverSession` | what a phone plays here now, the code that it has to give, and all that the session holds of the projector |
 | `NativeServer`, `NativeBridge` | the server that speaks AirPlay, decodes picture and sound: UxPlay with our glue in `jni/` |
 | `NsdPublisher`, `NetworkWatch`, `NetworkAddresses` | the name in the network, and when it has to be told again |
 | `ScreenRoute`, `MirrorActivity` | who draws, and the screen that is drawn on |
 | `HlsPlayer`, `PlayerSession`, `Dacp`, `AudioProgress` | a video that comes as an address, and the media keys of the remote |
 | `SessionFocus`, `ReceiverLocks`, `MirroringPause` | what a session takes from the projector and gives back: the sound, the sleep, the search of screen mirroring |
-| `CastActivity`, `cast/*` | the page Screen casting. Its rules are plain Java in `cast/CastRules` |
+| `CastActivity`, `CastViews`, `OtherReceivers`, `cast/*` | the page Screen casting: its rows and cards, how they look, what screen mirroring and DLNA say. Its rules are plain Java in `cast/CastRules` |
 | `Prefs` | the settings, the name and the number under which phones know the projector |
 
 The library is called `libz9xairplay.so`, and what is ours in `jni/` begins with `z9x`: the Z9X was the first projector that had it. It is the

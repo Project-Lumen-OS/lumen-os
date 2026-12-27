@@ -13,7 +13,6 @@ import static org.lumen.dsuinstall.Installs.z9x;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -251,9 +250,9 @@ final class WriteGuardTest {
 
     // ------------------------------------------------------------------------------------------------ the space in super
 
-    private void place(String partition, long start, long sectors) { p.lp.placed.put(partition, new Lp.Placement(partition, start, sectors)); }
+    private void place(String partition, long start, long sectors) { p.lp.placed.put(partition, new Sectors(start, sectors)); }
 
-    private static List<long[]> extent(long start, long sectors) { return Collections.singletonList(new long[] {start, sectors}); }
+    private static List<Sectors> extent(long start, long sectors) { return List.of(new Sectors(start, sectors)); }
 
     /** a device over exactly the planned space, each under its own name */
     @Test
@@ -262,11 +261,11 @@ final class WriteGuardTest {
         GoogleKit.yes(s);
         on(s);
         for (String[] n : new String[][] {{"lumen_dsu_system", "system_b"}, {"lumen_dsu_blobs", "lumen_blobs_b"}, {"lumen_dsu_gapps", "lumen_gapps_addon_b"}}) {
-            Lp.Placement at = p.lp.placed.get(n[1]);
-            long a = at.startSector, k = at.numSectors;
+            Sectors at = p.lp.placed.get(n[1]);
+            long a = at.start(), k = at.count();
             g.allowDm(n[0], extent(a, k));
-            for (List<long[]> other : Arrays.asList(extent(a + 8, k), extent(a - 8, k), extent(a, k + 8), extent(a, k - 8), Collections.<long[]>emptyList(),
-                    Arrays.asList(new long[] {a, k}, new long[] {a + k, 8})))
+            for (List<Sectors> other : List.of(extent(a + 8, k), extent(a - 8, k), extent(a, k + 8), extent(a, k - 8), List.<Sectors>of(),
+                    List.of(new Sectors(a, k), new Sectors(a + k, 8))))
                 assertThat(refused(() -> g.allowDm(n[0], other))).isEqualTo("refused " + n[0] + ": not exactly the planned extent of " + n[1]);
             p.lp.placed.remove(n[1]);
             assertThat(refused(() -> g.allowDm(n[0], extent(a, k)))).contains("not exactly the planned extent");
@@ -356,7 +355,8 @@ final class WriteGuardTest {
         assertThat(early(() -> g.allowEnding(snapshots + "system_a"))).contains("is not of slot b");
         assertThat(early(() -> g.allowEnding("/metadata/ota/snapshot-boot"))).contains("is no file of an update");
         g.switched = true;
-        assertThat(assertThrows(Engine.Failure.class, () -> g.allowEnding(state)).stockSafe).isFalse();
+        Engine.Failure late = assertThrows(Engine.Failure.class, () -> g.allowEnding(state));
+        assertThat(late.getMessage() + ", " + late.stockSafe).isEqualTo("refused to end " + state + ": the switch is done, false");
         g.switched = false;
         p.update.state = org.lumen.snapshot.UpdateState.UNVERIFIED;
         assertThat(early(() -> g.allowEnding(state))).contains("is not of an update that this plan ends");
@@ -391,7 +391,7 @@ final class WriteGuardTest {
         byte[] sup = s.superBytes();
         Lp.Extent stock = Lp.readSlot(p.head, 0, false).find("system_a").extents.get(0);
         place("system_b", stock.targetData, stock.numSectors);
-        Lp.Placement over = p.lp.placed.get("system_b");
+        Sectors over = p.lp.placed.get("system_b");
         File file = new File(s.root, "file");
         Files.write(file.toPath(), new byte[4096]);
         for (boolean real : new boolean[] {true, false}) {
@@ -401,7 +401,9 @@ final class WriteGuardTest {
             refused(() -> w.viaDm("lumen_dsu_system", over, null, 4096, "x", new byte[4096]));
             refused(() -> w.viaDmFile("lumen_dsu_system", over, file, 4096, "x"));
         }
-        refused(() -> new Writer(e.d, e.l, true, g).stream(p.sourcePath, MAPPER + "system_a", 0, 4096, null));
+        try (Blk image = e.d.open(p.sourcePath, false)) {
+            refused(() -> new Writer(e.d, e.l, true, g).stream(image, MAPPER + "system_a", 4096));
+        }
         assertThat(s.snapshot()).isEqualTo(before);
         assertThat(Arrays.equals(sup, s.superBytes())).isTrue();
         untouched(s);

@@ -32,6 +32,7 @@ section focus
   action focus.af_now
   screen focus.manual
   toggle focus.smart
+  info focus.guide  hint picture focus_guide_remote
 section lamp
   slider lamp 1..10
   toggle boost
@@ -203,6 +204,7 @@ page picture.pro
   action picture.pro.reset
 page focus.settings
   toggle focus.smart
+  info focus.guide  hint picture focus_guide_remote
 popup keystone (rows with a tile of their own left out)
   keystone.fit_now
   keystone.manual

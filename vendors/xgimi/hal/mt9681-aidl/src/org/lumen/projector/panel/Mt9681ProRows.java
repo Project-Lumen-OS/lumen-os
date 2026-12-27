@@ -12,13 +12,10 @@ import org.lumen.projector.game.PictureResets;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHoldTable;
 import org.lumen.projector.picture.PictureHolds;
-import org.lumen.projector.picture.ProPictureHal;
 import org.lumen.projector.picture.ProPictureSequences;
 import org.lumen.projector.picture.VendorSideEffects;
 import org.lumen.projector.source.HdmiSequences;
 
-import static org.lumen.menu.utils.MenuValues.onOff;
-import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.projector.panel.MenuTokens.*;
 
 /**
@@ -27,41 +24,79 @@ import static org.lumen.projector.panel.MenuTokens.*;
  * of the general page and the two resets, with the stock rules that refuse or hide them in a mode or for a content.
  */
 final class Mt9681ProRows extends Mt9681Rows {
-    Mt9681ProRows(RowsEnv env) { super(env); }
+    Mt9681ProRows(RowsEnv env) {
+        super(env);
+        row(FeatureId.PICTURE_COLOR_TEMP, word -> env.menu.colorTemp(word) ? word : null)
+                .reads(() -> word(ProPictureSequences.colorTempRead(picture, env.menu)))
+                .refuses(word -> ProPictureSequences.colorTempAllowed(picture.pictureMode()) ? null : R_NOT_OFFICE)
+                .sets(word -> ProPictureSequences.colorTempSet(picture, word, env.menu));
+        reads(this::hideInHdr, FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_LOCAL_CONTRAST);
+        toggle(FeatureId.PICTURE_COLOR_OPT)
+                .reads(picture::colorOpt)
+                .refuses(want -> ProPictureSequences.sdrRowsShown(picture.hdrType()) ? null : R_UNAVAILABLE)
+                .sets(want -> ProPictureSequences.colorOptSet(picture, want));
+        row(FeatureId.PICTURE_GAMMA, word -> ProPictureSequences.CURVES.number(word) == null ? null : word)
+                .readsInto(b -> b.options(FeatureId.PICTURE_GAMMA, ProPictureSequences.gammaOptions(picture.hdrType())))
+                .readsInto(this::readGamma)
+                .refuses(word -> ProPictureSequences.gammaOptions(picture.hdrType()).contains(word) ? null : R_UNAVAILABLE)
+                .sets(word -> ProPictureSequences.gammaSet(picture, word));
+        choice(FeatureId.PICTURE_GAMMA_INDEX, ProPictureSequences.GAMMA_VALUES)
+                .refuses(index -> ProPictureSequences.manual(picture.gamma()) ? null : R_GAMMA_MANUAL)
+                .sets(index -> {
+                    picture.gammaSet(index);
+                    return picture.gamma();
+                });
+        toggle(FeatureId.PICTURE_HDR_MAPPING)
+                .reads(() -> picture.hdrMapping() == PictureHal.ON)
+                .refuses(want -> ProPictureSequences.hdrMappingAllowed(picture.hdrType(), picture.pictureMode()) ? null : R_HDR10)
+                .sets(want -> {
+                    boolean now = ProPictureSequences.hdrMappingSet(picture, want);
+                    if (now == want) pickedInGame(want);
+                    PictureHolds.after(aiField());                       // the vendor link tone mapping -> AI contrast
+                    return now;
+                });
+        choice(FeatureId.PICTURE_LOCAL_CONTRAST, ProPictureSequences.LOCAL_CONTRAST)
+                .reads(() -> word(ProPictureSequences.LOCAL_CONTRAST.word(picture.localContrast())))
+                .refuses(level -> localContrastShown(picture.hdrType()) ? null : R_UNAVAILABLE)
+                .sets(level -> {
+                    picture.localContrastSet(level);
+                    return picture.localContrast();
+                })
+                .then(() -> PictureHolds.chose(PictureHoldTable.local(picture)));
+        choice(FeatureId.PICTURE_NOISE, ProPictureSequences.NOISE)
+                .reads(() -> word(ProPictureSequences.NOISE.word(picture.noise())))
+                .sets(level -> {
+                    picture.noiseSet(level);
+                    return picture.noise();
+                });
+        row(FeatureId.EYE_ELDER_COLOR, word -> word)
+                .reads(() -> word(ProPictureSequences.elderRead(picture)))
+                .refuses(word -> elderRefusal(picture.pictureMode()))
+                .sets(word -> ProPictureSequences.elderSet(picture, word));
+        action(FeatureId.PICTURE_RESET, () -> reset(PictureResets.Part.MODE, () -> ProPictureSequences.reset(picture)));
+        action(FeatureId.PICTURE_RESET_ALL, () -> reset(PictureResets.Part.ALL, () -> ProPictureSequences.resetAll(picture)));
+    }
 
-    /** Is {@code f} one of this model's rows, with a client to send it? */
-    boolean has(FeatureId f) { return features.contains(f) && env.menu.has(f); }
+    /** Colour optimisation and local contrast are rows of an SDR picture. The user's option keeps the second one in HDR10. */
+    private void hideInHdr(MenuState.Builder b) throws Exception {
+        int hdr = picture.hdrType();
+        b.hideIf(FeatureId.PICTURE_COLOR_OPT, !ProPictureSequences.sdrRowsShown(hdr));
+        b.hideIf(FeatureId.PICTURE_LOCAL_CONTRAST, !localContrastShown(hdr));
+    }
 
-    /** The rows in the stock order of the professional page, then the senior colour row. */
-    public void readRows(MenuState.Builder b) {
-        ProPictureHal p = env.pro;
-        if (has(FeatureId.PICTURE_COLOR_TEMP)) {
-            read(b, x -> x.put(FeatureId.PICTURE_COLOR_TEMP, ProPictureSequences.colorTempRead(p, env.menu)));
-        }
-        if (has(FeatureId.PICTURE_COLOR_OPT) || has(FeatureId.PICTURE_LOCAL_CONTRAST)) {
-            read(b, x -> {
-                int t = p.hdrType();
-                if (!ProPictureSequences.sdrRowsShown(t)) {
-                    x.hide(FeatureId.PICTURE_COLOR_OPT);
-                    if (!PictureHolds.hdr10Shown(t)) x.hide(FeatureId.PICTURE_LOCAL_CONTRAST);   // the user's option
-                }
-            });
-        }
-        if (has(FeatureId.PICTURE_COLOR_OPT)) read(b, x -> x.on(FeatureId.PICTURE_COLOR_OPT, p.colorOpt()));
-        if (has(FeatureId.PICTURE_GAMMA)) {
-            read(b, x -> x.options(FeatureId.PICTURE_GAMMA, ProPictureSequences.gammaOptions(p.hdrType())));
-            read(b, x -> {
-                int level = p.gamma();
-                x.put(FeatureId.PICTURE_GAMMA, ProPictureSequences.gammaToken(level));
-                if (has(FeatureId.PICTURE_GAMMA_INDEX)) x.put(FeatureId.PICTURE_GAMMA_INDEX, ProPictureSequences.gammaIndexToken(level));
-            });
-        }
-        if (has(FeatureId.PICTURE_HDR_MAPPING)) read(b, x -> x.on(FeatureId.PICTURE_HDR_MAPPING, p.hdrMapping() == ProPictureHal.ON));
-        if (has(FeatureId.PICTURE_LOCAL_CONTRAST)) {
-            read(b, x -> x.put(FeatureId.PICTURE_LOCAL_CONTRAST, ProPictureSequences.at(ProPictureSequences.LOCAL_CONTRAST_TOKENS, p.localContrast())));
-        }
-        if (has(FeatureId.PICTURE_NOISE)) read(b, x -> x.put(FeatureId.PICTURE_NOISE, ProPictureSequences.at(ProPictureSequences.NOISE_TOKENS, p.noise())));
-        if (has(FeatureId.EYE_ELDER_COLOR)) read(b, x -> x.put(FeatureId.EYE_ELDER_COLOR, ProPictureSequences.elderRead(p)));
+    private static boolean localContrastShown(int hdr) { return ProPictureSequences.sdrRowsShown(hdr) || PictureHolds.hdr10Shown(hdr); }
+
+    /** Only the manual curve has a value of its own. */
+    private void readGamma(MenuState.Builder b) throws Exception {
+        int level = picture.gamma();
+        b.put(FeatureId.PICTURE_GAMMA, word(ProPictureSequences.gammaToken(level)));
+        String index = ProPictureSequences.GAMMA_VALUES.word(level);
+        b.put(FeatureId.PICTURE_GAMMA_INDEX, index).hideIf(FeatureId.PICTURE_GAMMA_INDEX, index == null);
+    }
+
+    private static String elderRefusal(int pictureMode) {
+        if (ProPictureSequences.elderAllowed(pictureMode)) return null;
+        return ProPictureSequences.colorTempAllowed(pictureMode) ? R_UNAVAILABLE : R_NOT_OFFICE;
     }
 
     /**
@@ -72,94 +107,27 @@ final class Mt9681ProRows extends Mt9681Rows {
      * and the picture modes keep their own value, as the vendor stores it per mode.
      */
     void keepHdrMapping(VendorSideEffects.Action gameSwitch) throws Exception {
-        ProPictureHal p = env.pro;
         if (GameHdr.picked() || !has(FeatureId.PICTURE_HDR_MAPPING)
-                || !ProPictureSequences.hdrMappingAllowed(p.hdrType(), page.pictureMode())) {
+                || !ProPictureSequences.hdrMappingAllowed(picture.hdrType(), picture.pictureMode())) {
             gameSwitch.run();
             return;
         }
-        VendorSideEffects.across(p::hdrMapping, v -> {
-            ProPictureSequences.hdrMappingSet(p, v == ProPictureHal.ON);
+        VendorSideEffects.across(picture::hdrMapping, v -> {
+            ProPictureSequences.hdrMappingSet(picture, v == PictureHal.ON);
             PictureHolds.after(aiField());                               // the vendor link tone mapping -> AI contrast
         }, gameSwitch);
     }
 
     /** The AI contrast of the user's option Same contrast and DBLE everywhere (PictureHolds), null without its row. */
-    private PictureHold.Field aiField() {
-        PictureHal ai = env.picture;
-        return ai == null || !features.contains(FeatureId.PICTURE_AI_CONTRAST) ? null
-                : PictureHoldTable.ai(ai, env.pro);
-    }
-
-    @Override public Result set(FeatureId feature, String value) throws Exception {
-        switch (feature) {
-            case PICTURE_COLOR_TEMP: case PICTURE_COLOR_OPT: case PICTURE_GAMMA: case PICTURE_GAMMA_INDEX:
-            case PICTURE_HDR_MAPPING: case PICTURE_LOCAL_CONTRAST: case PICTURE_NOISE: case EYE_ELDER_COLOR:
-                return has(feature) ? write(feature, value) : Result.refused(R_UNAVAILABLE, readNow());
-            default:
-                return null;
-        }
-    }
-
-    private Result write(FeatureId feature, String value) throws Exception {
-        ProPictureHal p = env.pro;
-        switch (feature) {
-            case PICTURE_COLOR_TEMP: {
-                if (!env.menu.colorTemp(value)) throw new IllegalArgumentException("colour temperature " + value);
-                int mode = page.pictureMode();
-                if (!ProPictureSequences.colorTempAllowed(mode)) return Result.refused(R_NOT_OFFICE, readNow());
-                return check(value.equals(ProPictureSequences.colorTempSet(p, value, env.menu)));
-            }
-            case PICTURE_COLOR_OPT: {
-                boolean want = onOff(value);
-                if (!ProPictureSequences.sdrRowsShown(p.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
-                return check(ProPictureSequences.colorOptSet(p, want) == want);
-            }
-            case PICTURE_GAMMA: {
-                String back = ProPictureSequences.gammaSet(p, value);
-                if (back == null) return Result.refused(R_UNAVAILABLE, readNow());
-                return check(value.equals(back));
-            }
-            case PICTURE_GAMMA_INDEX: {
-                String back = ProPictureSequences.gammaIndexSet(p, value);
-                if (back == null) return Result.refused(R_GAMMA_MANUAL, readNow());
-                return check(value.equals(back));
-            }
-            case PICTURE_HDR_MAPPING: {
-                boolean want = onOff(value);
-                int type = p.hdrType();
-                if (!ProPictureSequences.hdrMappingAllowed(type, page.pictureMode())) return Result.refused(R_HDR10, readNow());
-                boolean done = ProPictureSequences.hdrMappingSet(p, want) == want;
-                if (done) pickedInGame(type, want);
-                PictureHolds.after(aiField());                           // the vendor link tone mapping -> AI contrast
-                return check(done);
-            }
-            case PICTURE_LOCAL_CONTRAST: {
-                int t = p.hdrType();
-                if (!ProPictureSequences.sdrRowsShown(t) && !PictureHolds.hdr10Shown(t)) return Result.refused(R_UNAVAILABLE, readNow());
-                boolean done = value.equals(ProPictureSequences.localContrastSet(p, value));
-                if (done) PictureHolds.chose(PictureHoldTable.local(p));      // the held value of the user's option
-                return check(done);
-            }
-            case PICTURE_NOISE:
-                return check(value.equals(ProPictureSequences.noiseSet(p, value)));
-            default: {                                                    // EYE_ELDER_COLOR
-                int mode = page.pictureMode();
-                if (!ProPictureSequences.elderAllowed(mode)) {
-                    return Result.refused(ProPictureSequences.colorTempAllowed(mode) ? R_UNAVAILABLE : R_NOT_OFFICE, readNow());
-                }
-                return check(value.equals(ProPictureSequences.elderSet(p, value)));
-            }
-        }
-    }
+    private PictureHold.Field aiField() { return has(FeatureId.PICTURE_AI_CONTRAST) ? PictureHoldTable.ai(picture) : null; }
 
     /**
-     * The tone mapping row written and read back: in game mode (148 read now) with HDR10 it is the game mode's HDR pick
+     * In game mode (148 read now) the tone mapping, which is written with HDR10 only, is the game mode's HDR pick
      * (core GameHdr), the value every later game mode start gets back. A failed game state read keeps nothing.
      */
-    private void pickedInGame(int hdrType, boolean on) {
+    private void pickedInGame(boolean on) {
         try {
-            GameHdr.chose(GameState.running(hdmi.gameProp()), hdrType, on ? GameHdr.MAPPING : GameHdr.OFF);
+            GameHdr.chose(GameState.running(env.hdmi.gameProp()), GameHdr.HDR10, on ? GameHdr.MAPPING : GameHdr.OFF);
         } catch (Exception e) {
             // no pick: the vendor's value stays as stock
         }
@@ -178,26 +146,16 @@ final class Mt9681ProRows extends Mt9681Rows {
      * unless Dolby Vision plays (34, then 78 only in those modes). Null when {@code f} is not on the page or it opens.
      */
     Result pageRule(FeatureId f) throws Exception {
-        String why = PictureSettingsRule.check(PICTURE_PAGES, f, () -> HdmiSequences.gameHere(hdmi),
-                page::pictureMode, env.pro::hdrType);
-        return why == null ? null : Result.refused(why, readNow());
+        String why = PictureSettingsRule.check(PICTURE_PAGES, f, () -> HdmiSequences.gameHere(env.hdmi), picture::pictureMode, picture::hdrType);
+        return why == null ? null : refused(why);
     }
 
     /** The same three reads with every state read (148, then 34, then 78 only in AI or Performance), null when one fails. */
     PictureSettingsRule.Reads readPage() {
         try {
-            return PictureSettingsRule.Reads.read(() -> HdmiSequences.gameHere(hdmi), page::pictureMode,
-                    env.pro::hdrType);
+            return PictureSettingsRule.Reads.read(() -> HdmiSequences.gameHere(env.hdmi), picture::pictureMode, picture::hdrType);
         } catch (Exception e) {
             return null;
         }
-    }
-
-    /** The resets (picture.reset this mode, picture.reset_all after the stock question), or null for another action. */
-    @Override public Result run(FeatureId action) throws Exception {
-        if (FeatureId.PICTURE_RESET != action && FeatureId.PICTURE_RESET_ALL != action) return null;
-        if (!has(action)) return Result.refused(R_UNAVAILABLE, readNow());
-        return FeatureId.PICTURE_RESET == action ? reset(PictureResets.Part.MODE, () -> ProPictureSequences.reset(env.pro))
-                : reset(PictureResets.Part.ALL, () -> ProPictureSequences.resetAll(env.pro));
     }
 }

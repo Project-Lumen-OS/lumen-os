@@ -23,8 +23,8 @@ final class RuntimeStereoTest {
     private final List<String> told = new ArrayList<>();
 
     private static final class Vendor implements RuntimeStereo.Vendor {
-        int format = 1, hdr, height = 1080, level = 6, osd;
-        boolean video = true, refuses, stays, silent, osdRefused;
+        int format = 1, hdr, height = 1080, level = 6, osd, kept = RuntimeStereo.NO_LIGHT;
+        boolean video = true, refuses, stays, silent, osdRefused, diskFull;
         final List<String> calls = new ArrayList<>();
         private final List<Runnable> steps = new ArrayList<>();
         /** How long the last step waits. */
@@ -54,6 +54,14 @@ final class RuntimeStereoTest {
         @Override public int lightLevel() { call("7"); return level; }
 
         @Override public void lightLevel(int l) { call("6(" + l + ")"); level = l; }
+
+        @Override public int keptLight() { return kept; }
+
+        @Override public boolean keepLight(int l) {
+            if (diskFull && l != RuntimeStereo.NO_LIGHT) return false;
+            kept = l;
+            return true;
+        }
 
         @Override public void osdLayout(int layout) {
             calls.add("osd(" + layout + ")");
@@ -124,6 +132,21 @@ final class RuntimeStereoTest {
         assertThat(write("tb", CoreProtocol.STEREO_NO_VIDEO)).containsExactly("10");
         assertThat(write("frame_packing", CoreProtocol.STEREO_NOT_A_MODE)).isEmpty();
         assertThat(write("cube", CoreProtocol.STEREO_NOT_A_MODE)).isEmpty();
+    }
+
+    /** The vendor keeps the light that it raises for 3D, also over a power cut, and nobody would know the one of the user. */
+    @Test
+    void withoutTheLightOfTheUserOnTheDiskThereIsNo3d() throws Exception {
+        vendor.diskFull = true;
+        assertThat(write("sbs", CoreProtocol.STEREO_VENDOR)).containsExactly("10", "hdr", "height", "24", "7").inOrder();
+        assertThat(vendor.level).isEqualTo(6);
+        vendor.diskFull = false;
+        write("sbs", null);
+        vendor.diskFull = true;
+        write("tb", null);                                                  // it is on the disk already
+        write("off", null);
+        assertThat(vendor.level).isEqualTo(6);
+        assertThat(vendor.kept).isEqualTo(RuntimeStereo.NO_LIGHT);
     }
 
     @Test
@@ -199,6 +222,20 @@ final class RuntimeStereoTest {
         assertThat(vendor.steps).hasSize(1);
         vendor.step();
         assertThat(vendor.steps).isEmpty();
+    }
+
+    /** The plug was pulled in 3D: the vendor starts without it, and with the light that it had raised. */
+    @Test
+    void theNextStartGivesTheLightBack() throws Exception {
+        vendor.level = 2;
+        write("sbs", null);
+        vendor.format = 1;
+        assertThat(vendor.level).isEqualTo(3);
+        new RuntimeStereo(vendor).sync();
+        assertThat(vendor.level).isEqualTo(2);
+        vendor.level = 9;
+        new RuntimeStereo(vendor).sync();
+        assertWithMessage("once").that(vendor.level).isEqualTo(9);
     }
 
     /** The app before this one died in 3D. */

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.remote;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -31,7 +34,17 @@ public final class RemoteMatch {
     /** The remote pairing mark after the company id (stock RC_PAIR_ADV_HEX ...0D00 3838 0200 00); X_Remote sends 39 38. */
     static final byte[] REMOTE_PAIRING_MARK = {0x38, 0x38, 0x02, 0x00, 0x00};
 
+    /** Names that the projector itself gives (RemoteHost#remoteNames), each as {@link #fold} has it. */
+    private static volatile List<String> sAlso = Collections.emptyList();
+
     private RemoteMatch() {}
+
+    /** Once, before anything is looked for: a remote with one of these names is a remote of the table too. */
+    static void also(String... names) {
+        List<String> folded = new ArrayList<>();
+        for (String n : names) if (!n.trim().isEmpty()) folded.add(fold(n.trim()));
+        sAlso = folded;
+    }
 
     /**
      * The table row of a BLE remote whose name the advertised name contains, ignoring case and reading '-' and '_' as
@@ -61,9 +74,11 @@ public final class RemoteMatch {
         return s.toUpperCase(Locale.ROOT).replace('-', ' ').replace('_', ' ');
     }
 
-    /** A remote of the table by its Bluetooth name. */
+    /** A remote of the table or of this projector by its Bluetooth name. */
     public static boolean isRemoteName(String name) {
-        return byName(name) != null;
+        if (byName(name) != null) return true;
+        if (name != null) for (String own : sAlso) if (fold(name).contains(own)) return true;
+        return false;
     }
 
     /** The table row of a HID vendor / product, else null. */
@@ -85,6 +100,12 @@ public final class RemoteMatch {
                 return true;
             }
         }
+        return false;
+    }
+
+    /** The maker of a device of the table for which every image has a key layout: a remote, the infrared receiver, the keypad. No keyboard. */
+    public static boolean isProjectorKeys(int vendor) {
+        for (RemoteCatalog.Row r : RemoteCatalog.ROWS) if (r.layout && r.vendor == vendor) return true;
         return false;
     }
 

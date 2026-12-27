@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.util.zip.ZipFile
-import org.lumen.ci.pool.Demand
 import org.lumen.imageplan.Target
 import org.lumen.imageplan.imageanswers.IMAGE_DISK_MIB
 

@@ -12,11 +12,8 @@ import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6MusicPlayerCallback;
 import org.lumen.projector.hal.Play6PowerCallback;
+import org.lumen.projector.panel.BootMark;
 
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -295,17 +292,10 @@ public final class Hal {
         return Play6Focus.isBusy();
     }
 
-    /** /proc/sys/kernel/random/boot_id of this boot, or null when unreadable. Any thread. */
+    /** The kernel's id of this boot, or null when unreadable. Any thread. */
     public static String bootId() {
-        try (InputStream in = new FileInputStream("/proc/sys/kernel/random/boot_id")) {
-            byte[] buf = new byte[64];
-            int n = in.read(buf);
-            if (n <= 0) return null;
-            String s = new String(buf, 0, n, StandardCharsets.US_ASCII).trim();
-            return s.length() >= 16 ? s : null;
-        } catch (IOException | RuntimeException e) {
-            return null;
-        }
+        String id = BootMark.bootId();
+        return id.isEmpty() ? null : id;
     }
 
     /**

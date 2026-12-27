@@ -65,13 +65,4 @@ public final class SoundState {
     static boolean eqKeepRows(int mode, int shownMode, boolean bandsBusy, boolean presetPending) {
         return mode == shownMode && (bandsBusy || presetPending);
     }
-
-    /**
-     * The row after the user picked {@code row}: the other option is always a real change of the row (the stuck
-     * state was a stored DTS shown as Harman, so picking Harman changed nothing). True when picking it reaches the
-     * listener (ChoiceRow commits only a changed index).
-     */
-    static boolean canChoose(Integer process, Boolean dts43, int row) {
-        return row != enhancementRow(process, dts43);
-    }
 }

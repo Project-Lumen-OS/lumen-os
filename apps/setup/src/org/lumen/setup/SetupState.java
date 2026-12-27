@@ -6,6 +6,10 @@ import android.content.SharedPreferences;
 
 import org.lumen.system.HomeApp;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * Wizard state in device-protected storage (survives a power cut, wiped with /data, so a factory
  * reset or the wipe-on-flash brings the wizard back). Nothing setup-related lives outside /data.
@@ -22,10 +26,7 @@ public final class SetupState {
     private static final String K_CRASHES = "crashes";
     private static final String K_TZ_SOURCE = "tzSource";
     private static final String K_TZ_MANUAL = "tzManual";
-    private static final String K_OFFLINE = "offline";
     private static final String K_REMOTE_SEEN = "remoteSeen";
-    private static final String K_GEO = "geo";
-    private static final String K_GEO_TS = "geoTs";
     private static final String K_GEO_CC = "geoCc";
 
     private final SharedPreferences p;
@@ -62,35 +63,27 @@ public final class SetupState {
 
     public void setTzManual(boolean b) { p.edit().putBoolean(K_TZ_MANUAL, b).apply(); }
 
-    public boolean offline() { return p.getBoolean(K_OFFLINE, false); }
-
-    public void setOffline(boolean b) { p.edit().putBoolean(K_OFFLINE, b).apply(); }
-
     public boolean remoteSeen() { return p.getBoolean(K_REMOTE_SEEN, false); }
 
     public void setRemoteSeen(boolean b) { p.edit().putBoolean(K_REMOTE_SEEN, b).apply(); }
 
-    /** GeoIp cache: the shared org.lumen.system.GeoIp.Result JSON (setup's own prefs only). */
-    public String geo() { return p.getString(K_GEO, null); }
-
     /** Country of the last IP lookup (time-zone picker starts with its zones), or null. */
     public String geoCountry() { return p.getString(K_GEO_CC, null); }
 
-    public long geoTs() { return p.getLong(K_GEO_TS, 0); }
-
-    public void setGeo(String json, String country, long ts) {
-        p.edit().putString(K_GEO, json).putString(K_GEO_CC, country).putLong(K_GEO_TS, ts).apply();
-    }
+    public void setGeoCountry(String country) { p.edit().putString(K_GEO_CC, country).apply(); }
 
     // ------------------------------------------------------------------ crash guard
 
-    private java.util.List<long[]> crashList() {
-        java.util.List<long[]> out = new java.util.ArrayList<>();
+    /** The start of Android and the time since then. */
+    private record Crash(int boot, long elapsed) {}
+
+    private List<Crash> crashes() {
+        List<Crash> out = new ArrayList<>();
         for (String s : p.getString(K_CRASHES, "").split(",")) {
             int c = s.indexOf(':');
             if (c <= 0) continue;
             try {
-                out.add(new long[]{Long.parseLong(s.substring(0, c)), Long.parseLong(s.substring(c + 1))});
+                out.add(new Crash(Integer.parseInt(s.substring(0, c)), Long.parseLong(s.substring(c + 1))));
             } catch (NumberFormatException ignored) {
                 // a broken entry is no crash
             }
@@ -103,14 +96,10 @@ public final class SetupState {
      * handler right before the process dies. Only the last 8 entries are kept.
      */
     public void recordCrash(int boot, long elapsed) {
-        java.util.List<long[]> l = crashList();
-        l.add(new long[]{boot, elapsed});
-        StringBuilder sb = new StringBuilder();
-        for (int i = Math.max(0, l.size() - 8); i < l.size(); i++) {
-            if (sb.length() > 0) sb.append(',');
-            sb.append(l.get(i)[0]).append(':').append(l.get(i)[1]);
-        }
-        p.edit().putString(K_CRASHES, sb.toString()).commit();
+        List<Crash> all = crashes();
+        all.add(new Crash(boot, elapsed));
+        String last = all.stream().skip(Math.max(0, all.size() - 8)).map(c -> c.boot + ":" + c.elapsed).collect(Collectors.joining(","));
+        p.edit().putString(K_CRASHES, last).commit();
     }
 
     /**
@@ -118,11 +107,7 @@ public final class SetupState {
      * cycles and low-memory kills (no exception) never count, so a crash loop is the only trigger.
      */
     public int recentCrashes(int boot, long elapsed, long windowMs) {
-        int n = 0;
-        for (long[] e : crashList()) {
-            if (e[0] == boot && elapsed - e[1] >= 0 && elapsed - e[1] < windowMs) n++;
-        }
-        return n;
+        return (int) crashes().stream().filter(c -> c.boot == boot && elapsed >= c.elapsed && elapsed - c.elapsed < windowMs).count();
     }
 
     /** A step was completed: the UI is alive and usable. */

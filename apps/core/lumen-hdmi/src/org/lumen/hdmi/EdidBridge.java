@@ -67,10 +67,16 @@ public final class EdidBridge {
         return give("bind", NEW, files);
     }
 
-    /** Every bind away; true when there was one (an earlier run left it). */
-    public static synchronized boolean unbind() throws Exception {
+    /** Every bind away; true when there was one (an earlier run left it), null when the bridge did not do it, so that one may still be there. */
+    public static synchronized Boolean unbind() {
+        if (!present()) return false;
         String r = ask("unbind");
-        return r != null && r.endsWith(" " + WAS);
+        return r == null ? null : (Boolean) r.endsWith(" " + WAS);
+    }
+
+    /** Every bind away; false when the bridge did not do it, so that a copy may still lie over a vendor file. */
+    public static synchronized boolean release() {
+        return !present() || ask("unbind") != null;
     }
 
     /** The image has the bridge (its init file). */

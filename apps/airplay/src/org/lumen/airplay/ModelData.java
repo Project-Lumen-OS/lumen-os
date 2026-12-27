@@ -13,7 +13,6 @@ import android.util.Log;
 import org.lumen.airplay.cast.CastModels;
 import org.lumen.system.UnitModel;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -26,11 +25,7 @@ final class ModelData {
     static synchronized CastModels.Model get(Context c) {
         if (sModel == null) {
             try (InputStream in = c.getAssets().open(TABLE)) {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buf = new byte[4096];
-                int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                sModel = CastModels.parse(out.toString(StandardCharsets.UTF_8.name())).find(UnitModel.code());
+                sModel = CastModels.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)).find(UnitModel.code());
             } catch (Exception e) {
                 Log.w(AirPlayService.TAG, "cast models: " + e);
                 sModel = CastModels.UNKNOWN;

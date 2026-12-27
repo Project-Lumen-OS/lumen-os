@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
 
+import org.lumen.projector.ui.KeyFocus;
 import org.lumen.remote.keys.KeyHook;
 
 /**
@@ -102,10 +103,10 @@ public final class CardHold {
     private static OkHold.Shown shownNow(boolean askHome) {
         Card card = sCard;
         if (card == null) return OkHold.Shown.NONE;
-        return OkHold.shown(card.mode(), card.hasKeys(), KeyHook.appHasKeys(), askHome && HomeScreen.inFront(sApp));
+        return OkHold.shown(card.mode(), card.hasKeys(), KeyFocus.ours(), askHome && HomeScreen.inFront(sApp));
     }
 
-    /** Every activity of this app tells KeyHook when it is in front and when it has the input focus (once per process). */
+    /** Every activity of this app tells KeyFocus when it is in front and when it has the input focus (once per process). */
     private static void followActivities(Context c) {
         Context app = c.getApplicationContext();
         if (sFollowing || !(app instanceof Application)) return;
@@ -113,22 +114,22 @@ public final class CardHold {
         ((Application) app).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) {
                 a.getWindow().getDecorView().getViewTreeObserver().addOnWindowFocusChangeListener(
-                        has -> KeyHook.windowFocus(a, has));
+                        has -> KeyFocus.window(a, has));
             }
 
             @Override public void onActivityStarted(Activity a) {}
 
-            @Override public void onActivityResumed(Activity a) { KeyHook.front(a, true); }
+            @Override public void onActivityResumed(Activity a) { KeyFocus.front(a, true); }
 
-            @Override public void onActivityPaused(Activity a) { KeyHook.front(a, false); }
+            @Override public void onActivityPaused(Activity a) { KeyFocus.front(a, false); }
 
-            @Override public void onActivityStopped(Activity a) { KeyHook.windowFocus(a, false); }
+            @Override public void onActivityStopped(Activity a) { KeyFocus.window(a, false); }
 
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
 
             @Override public void onActivityDestroyed(Activity a) {
-                KeyHook.front(a, false);
-                KeyHook.windowFocus(a, false);
+                KeyFocus.front(a, false);
+                KeyFocus.window(a, false);
             }
         });
     }
@@ -153,14 +154,14 @@ public final class CardHold {
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         OkHold.Step s = HOLD.key(k, down, e.getRepeatCount(),
                 shownNow(k == OkHold.Key.BACK && down && e.getRepeatCount() == 0), e.getDownTime());
-        if (s.due >= 0) {
+        if (s.due() >= 0) {
             MAIN.removeCallbacks(TIMER);
-            MAIN.postAtTime(TIMER, OkHold.timerAt(s.due, SystemClock.uptimeMillis()));
+            MAIN.postAtTime(TIMER, OkHold.timerAt(s.due(), SystemClock.uptimeMillis()));
         } else if (HOLD.due() < 0) {
             MAIN.removeCallbacks(TIMER);
         }
-        if (s.act != OkHold.Act.NONE) MAIN.post(() -> run(s.act));
-        return s.consume;
+        if (s.act() != OkHold.Act.NONE) MAIN.post(() -> run(s.act()));
+        return s.consume();
     };
 
     private static void tick() {
@@ -178,12 +179,12 @@ public final class CardHold {
         if (card == null) return;
         Log.i(SignalPanel.TAG, "held: " + a);
         switch (a) {
-            case EXPAND: card.expand(); break;
-            case HIDE: card.dismiss(); break;
-            case CLOSE: card.close(); break;
-            case COLLAPSE: card.collapse(); break;
-            case SHEET_OK: card.sheetOk(); break;
-            default: break;
+            case EXPAND -> card.expand();
+            case HIDE -> card.dismiss();
+            case CLOSE -> card.close();
+            case COLLAPSE -> card.collapse();
+            case SHEET_OK -> card.sheetOk();
+            case NONE -> { }
         }
     }
 }

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,9 +19,10 @@ import java.util.Map;
  */
 public final class KoFile {
     public static final int EM_ARM = 40, EM_AARCH64 = 183;
-    static final int ET_REL = 1, SHT_SYMTAB = 2, SHN_UNDEF = 0, MAX_SECTIONS = 4096;
+    static final int SHT_SYMTAB = 2, ET_REL = 1, MAX_SECTIONS = 4096;
+    private static final int SHN_UNDEF = 0;
     /** the first word of an ELF file, and the two bytes behind it: 32 or 64 bit, little-endian */
-    private static final long ELF = 0x464c457fL;
+    private static final int ELF = 0x464c457f;
     private static final int LITTLE_32 = 0x0101, LITTLE_64 = 0x0102;
     /** one __versions entry: unsigned long crc + char name[64 - sizeof(unsigned long)] */
     static final int VERSION_ENTRY = 64;
@@ -37,145 +40,125 @@ public final class KoFile {
     public final boolean is64;
     public final int machine;
     /** .modinfo: every value per key, in file order */
-    private final Map<String, List<String>> modinfo;
+    private final Map<String, List<String>> modinfo = new HashMap<>();
     /** __versions: symbol -> CRC */
-    private final Map<String, Long> versions;
-    /** size of .gnu.linkonce.this_module, -1 when the section is missing */
-    public final long thisModuleSize;
-    private final List<String> undefined;
+    private final Map<String, Long> versions = new HashMap<>();
+    private final List<String> undefined = new ArrayList<>();
+    private long thisModuleSize = -1;
 
-    private KoFile(boolean is64, int machine, Map<String, List<String>> modinfo, Map<String, Long> versions,
-            long thisModuleSize, List<String> undefined) {
-        this.is64 = is64;
-        this.machine = machine;
-        this.modinfo = modinfo;
-        this.versions = versions;
-        this.thisModuleSize = thisModuleSize;
-        this.undefined = undefined;
-    }
+    private record Section(int name, int type, long offset, long size, int link, long entry) { }
+
+    /**
+     * All of it. Whoever reads outside of it, or of a part of it, or at a place that is no int, gets an exception, which {@link #parse}
+     * turns into {@link Bad}.
+     */
+    private final ByteBuffer file;
 
     public static KoFile parse(byte[] b) throws Bad {
         if (b == null || b.length > MAX_BYTES) throw new Bad("size");
-        if (u32(b, 0) != ELF) throw new Bad("not ELF");
-        int kind = u16(b, 4);
-        if (kind != LITTLE_32 && kind != LITTLE_64) throw new Bad("ELF class or byte order");
-        boolean is64 = kind == LITTLE_64;
-        if (u16(b, 16) != ET_REL) throw new Bad("not a relocatable module");
-        int machine = u16(b, 18);
-        int shentsize = u16(b, is64 ? 0x3a : 0x2e);
-        int shnum = u16(b, is64 ? 0x3c : 0x30);
-        int shstrndx = u16(b, is64 ? 0x3e : 0x32);
-        if (shentsize != (is64 ? 64 : 40) || shnum > MAX_SECTIONS || shstrndx >= shnum) throw new Bad("sections");
-        int table = index(word(b, is64 ? 0x28 : 0x20, is64), 0, b.length);
-        long[] name = new long[shnum], type = new long[shnum], link = new long[shnum];
-        long[] off = new long[shnum], size = new long[shnum], entsize = new long[shnum];
-        for (int i = 0; i < shnum; i++) {
-            int h = table + i * shentsize;
-            name[i] = u32(b, h);
-            type[i] = u32(b, h + 4);
-            off[i] = word(b, h + (is64 ? 0x18 : 0x10), is64);
-            size[i] = word(b, h + (is64 ? 0x20 : 0x14), is64);
-            link[i] = u32(b, h + (is64 ? 0x28 : 0x18));
-            entsize[i] = word(b, h + (is64 ? 0x38 : 0x24), is64);
+        try {
+            return new KoFile(ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN));
+        } catch (IndexOutOfBoundsException | ArithmeticException e) {
+            throw new Bad("outside the file");
         }
-        Text names = new Text(b, off[shstrndx], size[shstrndx]);
-        Map<String, List<String>> info = new LinkedHashMap<>();
-        Map<String, Long> versions = new LinkedHashMap<>();
-        long thisModule = -1;
-        List<String> undef = new ArrayList<>();
-        for (int i = 0; i < shnum; i++) {
-            String sn = names.at(name[i]);
-            if (".modinfo".equals(sn)) {
-                modinfo(new String(b, index(off[i], size[i], b.length), (int) size[i], StandardCharsets.UTF_8), info);
-            } else if ("__versions".equals(sn)) {
-                int o = index(off[i], size[i], b.length);
-                if (size[i] % VERSION_ENTRY != 0) throw new Bad("__versions size");
-                int crcLen = is64 ? 8 : 4;
-                for (int e = o; e < o + size[i]; e += VERSION_ENTRY) {
-                    versions.put(new Text(b, e + crcLen, VERSION_ENTRY - crcLen).at(0), word(b, e, is64));
+    }
+
+    private KoFile(ByteBuffer file) throws Bad {
+        this.file = file;
+        if (file.getInt(0) != ELF) throw new Bad("not ELF");
+        int kind = u16(4);
+        if (kind != LITTLE_32 && kind != LITTLE_64) throw new Bad("ELF class or byte order");
+        is64 = kind == LITTLE_64;
+        if (u16(16) != ET_REL) throw new Bad("not a relocatable module");
+        machine = u16(18);
+        int header = is64 ? 64 : 40, count = u16(is64 ? 0x3c : 0x30), names = u16(is64 ? 0x3e : 0x32);
+        if (u16(is64 ? 0x3a : 0x2e) != header || count > MAX_SECTIONS) throw new Bad("sections");
+        ByteBuffer headers = part(word(is64 ? 0x28 : 0x20), (long) count * header);
+        List<Section> sections = new ArrayList<>();
+        for (int i = 0; i < count; i++) sections.add(section(headers.slice(i * header, header).order(ByteOrder.LITTLE_ENDIAN)));
+        ByteBuffer text = part(sections.get(names));
+        for (Section s : sections) {
+            switch (name(text, s.name())) {
+                case ".modinfo" -> modinfo(StandardCharsets.UTF_8.decode(part(s)).toString());
+                case "__versions" -> versions(part(s));
+                case ".gnu.linkonce.this_module" -> thisModuleSize = s.size();
+                default -> {
+                    if (s.type() != SHT_SYMTAB) break;
+                    symbols(s, part(sections.get(s.link())));
                 }
-            } else if (".gnu.linkonce.this_module".equals(sn)) {
-                thisModule = size[i];
-            } else if (type[i] == SHT_SYMTAB) {
-                if (link[i] >= shnum) throw new Bad("symtab without its names");
-                int to = (int) link[i];
-                symbols(b, is64, off[i], size[i], entsize[i], new Text(b, off[to], size[to]), undef);
             }
         }
-        return new KoFile(is64, machine, Collections.unmodifiableMap(info), Collections.unmodifiableMap(versions),
-                thisModule, Collections.unmodifiableList(undef));
+    }
+
+    private Section section(ByteBuffer h) {
+        return is64 ? new Section(h.getInt(0), h.getInt(4), h.getLong(0x18), h.getLong(0x20), h.getInt(0x28), h.getLong(0x38))
+                : new Section(h.getInt(0), h.getInt(4), h.getInt(0x10) & U32, h.getInt(0x14) & U32, h.getInt(0x18), h.getInt(0x24) & U32);
+    }
+
+    private void modinfo(String section) {
+        for (String pair : section.split("\0")) {
+            String[] kv = pair.split("=", 2);
+            if (kv.length == 2 && !kv[0].isEmpty()) modinfo.computeIfAbsent(kv[0], k -> new ArrayList<>()).add(kv[1]);
+        }
+    }
+
+    private void versions(ByteBuffer section) throws Bad {
+        if (section.limit() % VERSION_ENTRY != 0) throw new Bad("__versions size");
+        int crc = is64 ? 8 : 4;
+        for (int at = 0; at < section.limit(); at += VERSION_ENTRY) {
+            versions.put(name(section.slice(at + crc, VERSION_ENTRY - crc), 0), is64 ? section.getLong(at) : section.getInt(at) & U32);
+        }
     }
 
     /** The undefined symbols; the first entry is the null symbol, which has no name like every other to skip. */
-    private static void symbols(byte[] b, boolean is64, long off, long size, long entsize, Text names, List<String> undef)
-            throws Bad {
-        int es = is64 ? 24 : 16;
-        if (entsize != es || size % es != 0) throw new Bad("symtab");
-        int o = index(off, size, b.length);
-        for (int s = o; s < o + size; s += es) {
-            long nm = u32(b, s);
-            if (nm != 0 && u16(b, s + (is64 ? 6 : 14)) == SHN_UNDEF) undef.add(names.at(nm));
+    private void symbols(Section s, ByteBuffer names) throws Bad {
+        ByteBuffer table = part(s);
+        int entry = is64 ? 24 : 16;
+        if (s.entry() != entry || table.limit() % entry != 0) throw new Bad("symtab");
+        for (int at = 0; at < table.limit(); at += entry) {
+            int name = table.getInt(at);
+            if (name != 0 && table.getShort(at + (is64 ? 6 : 14)) == SHN_UNDEF) undefined.add(name(names, name));
         }
     }
 
-    private static void modinfo(String section, Map<String, List<String>> out) {
-        for (String kv : section.split("\0")) {
-            int eq = kv.indexOf('=');
-            if (eq > 0) out.computeIfAbsent(kv.substring(0, eq), k -> new ArrayList<>()).add(kv.substring(eq + 1));
-        }
-    }
+    // ---- bytes
 
-    /** A part of the file with names that each end with a 0. */
-    private static final class Text {
-        private final byte[] b;
-        private final int from;
-        private final long size;
+    private static final long U32 = 0xffffffffL;
 
-        Text(byte[] b, long off, long size) throws Bad {
-            this.b = b;
-            this.from = index(off, size, b.length);
-            this.size = size;
-        }
-
-        /** The name that begins {@code at} bytes from the start and ends inside. */
-        String at(long at) throws Bad {
-            for (long e = at; e < size; e++) {
-                if (b[(int) (from + e)] == 0) return new String(b, (int) (from + at), (int) (e - at), StandardCharsets.UTF_8);
-            }
-            throw new Bad("a name that does not end in its table");
-        }
-    }
-
-    /** {@code off} as an index when all of {@code len} bytes from there lie in the file; both as unsigned as the file has them. */
-    private static int index(long off, long len, int total) throws Bad {
-        if (Long.compareUnsigned(off, total) > 0 || Long.compareUnsigned(len, total - off) > 0) throw new Bad("outside the file");
-        return (int) off;
-    }
-
-    static int u16(byte[] b, int o) throws Bad {
-        if (o + 2 > b.length) throw new Bad("outside the file");
-        return (b[o] & 0xff) | (b[o + 1] & 0xff) << 8;
-    }
-
-    static long u32(byte[] b, int o) throws Bad {
-        return u16(b, o) | (long) u16(b, o + 2) << 16;
-    }
+    private int u16(int at) { return file.getShort(at) & 0xffff; }
 
     /** An unsigned long of the kernel that the file is for. */
-    private static long word(byte[] b, int o, boolean is64) throws Bad {
-        return is64 ? u32(b, o) | u32(b, o + 4) << 32 : u32(b, o);
+    private long word(int at) { return is64 ? file.getLong(at) : file.getInt(at) & U32; }
+
+    private ByteBuffer part(Section s) { return part(s.offset(), s.size()); }
+
+    private ByteBuffer part(long offset, long size) {
+        return file.slice(Math.toIntExact(offset), Math.toIntExact(size)).order(ByteOrder.LITTLE_ENDIAN);
+    }
+
+    /** The name that begins at {@code at} of a table of names that each end with a 0. */
+    private static String name(ByteBuffer names, int at) {
+        int end = at;
+        while (names.get(end) != 0) end++;
+        return StandardCharsets.UTF_8.decode(names.slice(at, end - at)).toString();
+    }
+
+    // ---- what the kernel asks
+
+    /** The size of .gnu.linkonce.this_module, -1 when the section is missing. */
+    public long thisModuleSize() {
+        return thisModuleSize;
     }
 
     /** The first .modinfo value of {@code key}, null when none. */
     public String info(String key) {
-        List<String> v = modinfo.get(key);
-        return v == null ? null : v.get(0);
+        List<String> all = infos(key);
+        return all.isEmpty() ? null : all.get(0);
     }
 
     /** Every .modinfo value of {@code key} (import_ns can repeat), empty when none. */
     public List<String> infos(String key) {
-        List<String> v = modinfo.get(key);
-        return v == null ? Collections.emptyList() : v;
+        return modinfo.getOrDefault(key, List.of());
     }
 
     /** The CRC __versions holds for {@code symbol}, null when it is not there. */
@@ -196,9 +179,6 @@ public final class KoFile {
     /** The modules this one imports from (modpost's depends=), empty when only the kernel. */
     public List<String> depends() {
         String d = info("depends");
-        if (d == null) return Collections.emptyList();
-        List<String> out = new ArrayList<>();
-        for (String s : d.split(",")) if (!s.isEmpty()) out.add(s);
-        return out;
+        return d == null ? List.of() : Arrays.stream(d.split(",")).filter(s -> !s.isEmpty()).toList();
     }
 }

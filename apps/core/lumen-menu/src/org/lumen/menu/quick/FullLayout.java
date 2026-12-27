@@ -3,7 +3,6 @@ package org.lumen.menu.quick;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FormerIds;
-import org.lumen.menu.MenuJson;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -116,71 +115,42 @@ public final class FullLayout {
      * (never written over).
      */
     public static FullLayout parse(String json) {
-        if (json == null || json.trim().isEmpty()) return null;
-        Object o;
-        try {
-            o = MenuJson.parse(json);
-        } catch (RuntimeException e) {
-            return null;
-        }
-        if (!(o instanceof Map)) return null;
-        Map<?, ?> m = (Map<?, ?>) o;
-        Object v = m.get("v");
-        if (!(v instanceof Long) || (Long) v < 1 || (Long) v > VERSION) return null;
+        Map<?, ?> m = QuickLayoutJson.object(json);
+        if (m == null || !(m.get("v") instanceof Long v) || v < 1 || v > VERSION) return null;
         Map<String, List<String>> order = new LinkedHashMap<>();
-        if (m.get("order") instanceof Map) {
-            for (Map.Entry<?, ?> e : ((Map<?, ?>) m.get("order")).entrySet()) {
-                if (!(e.getValue() instanceof List)) continue;
-                List<String> ids = new ArrayList<>();
-                for (Object x : (List<?>) e.getValue()) {
-                    String id = x instanceof String ? FormerIds.now((String) x) : null;
-                    if (FeatureId.known(id) != null && !ids.contains(id) && ids.size() < MAX_ROWS) ids.add(id);
-                }
-                if (!ids.isEmpty()) order.put(String.valueOf(e.getKey()), ids);
-            }
+        if (m.get("order") instanceof Map<?, ?> sections) {
+            sections.forEach((section, rows) -> {
+                List<String> ids = rows instanceof List<?> l ? known(l) : List.of();
+                if (!ids.isEmpty()) order.put(String.valueOf(section), ids);
+            });
         }
         Set<String> hidden = new LinkedHashSet<>();
-        if (m.get("hidden") instanceof List) {
-            for (Object x : (List<?>) m.get("hidden")) {
-                if (!(x instanceof String)) continue;
-                String s = (String) x;
-                int slash = s.indexOf('/');
-                FeatureId f = slash > 0 ? FeatureId.known(FormerIds.now(s.substring(slash + 1))) : null;
-                if (f != null && hidden.size() < MAX_ROWS) hidden.add(key(s.substring(0, slash), f));
-            }
+        if (m.get("hidden") instanceof List<?> keys) for (Object key : keys) {
+            int slash = key instanceof String k ? k.indexOf('/') : -1;
+            FeatureId f = slash > 0 ? row(key.toString().substring(slash + 1)) : null;
+            if (f != null && hidden.size() < MAX_ROWS) hidden.add(key(key.toString().substring(0, slash), f));
         }
         return new FullLayout(order, hidden);
     }
 
+    /** The ids of the rows that there are, each once. */
+    private static List<String> known(List<?> stored) {
+        List<String> ids = new ArrayList<>();
+        for (Object x : stored) {
+            FeatureId f = row(x);
+            if (f != null && !ids.contains(f.id) && ids.size() < MAX_ROWS) ids.add(f.id);
+        }
+        return ids;
+    }
+
+    /** The row that was stored as {@code id}, null when there is none any more. */
+    private static FeatureId row(Object id) { return id instanceof String s ? FeatureId.known(FormerIds.now(s)) : null; }
+
     public String write() {
-        StringBuilder b = new StringBuilder("{\"v\": ").append(VERSION).append(", \"order\": {");
-        boolean first = true;
-        for (Map.Entry<String, List<String>> e : order.entrySet()) {
-            if (!first) b.append(", ");
-            first = false;
-            str(b, e.getKey()).append(": ");
-            list(b, e.getValue());
-        }
-        b.append("}, \"hidden\": ");
-        list(b, new ArrayList<>(hidden));
-        return b.append('}').toString();
-    }
-
-    private static void list(StringBuilder b, List<String> l) {
-        b.append('[');
-        for (int i = 0; i < l.size(); i++) {
-            if (i > 0) b.append(", ");
-            str(b, l.get(i));
-        }
-        b.append(']');
-    }
-
-    private static StringBuilder str(StringBuilder b, String s) {
-        b.append('"');
-        for (char c : s.toCharArray()) {
-            if (c == '"' || c == '\\') b.append('\\');
-            if (c >= 0x20) b.append(c);
-        }
-        return b.append('"');
+        Map<String, Object> all = new LinkedHashMap<>();
+        all.put("v", VERSION);
+        all.put("order", order);
+        all.put("hidden", hidden);
+        return QuickLayoutJson.GSON.toJson(all);
     }
 }

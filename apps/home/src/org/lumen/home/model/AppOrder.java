@@ -93,16 +93,6 @@ public final class AppOrder {
         return out;
     }
 
-    /** The order after moving the item at {@code from} to {@code to} (both clamped), as package names. */
-    public static List<String> move(List<String> order, int from, int to) {
-        ArrayList<String> l = new ArrayList<>(order);
-        if (l.isEmpty()) return l;
-        int f = Math.max(0, Math.min(l.size() - 1, from)), t = Math.max(0, Math.min(l.size() - 1, to));
-        String x = l.remove(f);
-        l.add(t, x);
-        return l;
-    }
-
     static int rank(List<String> first, String pkg) {
         int i = first.indexOf(pkg);
         return i < 0 ? Integer.MAX_VALUE : i;

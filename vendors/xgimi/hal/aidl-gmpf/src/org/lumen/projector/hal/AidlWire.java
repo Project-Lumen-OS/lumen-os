@@ -73,7 +73,8 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
             try {
                 require(i);
             } catch (Throwable t) {
-                ok = false;
+                ok = false;                              // the handshake asks again, and a report says why it waited
+                Log.i(TAG, "handshake, " + i + ": " + t);
             }
         }
         return ok;
@@ -142,12 +143,6 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
     @Override public int retI32(GmpfCall k) throws RemoteException { return proxyCall(k, null, RET_I32); }
     @Override public int retU8(GmpfCall k) throws RemoteException { return proxyCall(k, null, RET_U8); }
     @Override public byte retI8(GmpfCall k) throws RemoteException { return proxyCall(k, null, RET_I8); }
-
-    @Override public byte strI32I32RetI8(GmpfCall k, String s, int a, int b) throws RemoteException {
-        return proxyCall(k, o -> { o.str(s); o.i32(a); o.i32(b); }, RET_I8);
-    }
-
-    @Override public byte strRetI8(GmpfCall k, String s) throws RemoteException { return proxyCall(k, o -> o.str(s), RET_I8); }
 
     /** int(String): GmTvManager 163 getExtDecInfo. */
     @Override public int strRetI32(GmpfCall k, String s) throws RemoteException { return proxyCall(k, o -> o.str(s), RET_I32); }

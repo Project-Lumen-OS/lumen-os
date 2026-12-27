@@ -3,6 +3,7 @@ package org.lumen.signal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
@@ -50,15 +51,7 @@ final class ReceiverReport {
     }
 
     /** One that asked: it takes a report at most {@code maxAge} old, or null once a request for it failed. */
-    private static final class Asked {
-        final long maxAge;
-        final Consumer<HdmiRxInfo> cb;
-
-        Asked(long maxAge, Consumer<HdmiRxInfo> cb) {
-            this.maxAge = maxAge;
-            this.cb = cb;
-        }
-    }
+    private record Asked(long maxAge, Consumer<HdmiRxInfo> cb) { }
 
     private final Bridge bridge;
     private final LongSupplier clock;
@@ -87,7 +80,7 @@ final class ReceiverReport {
     /** The signal on screen now ({@code key} changes with it) on MStar port {@code port}; a change drops the old report. */
     void signal(String key, int port) {
         this.port = port;
-        if (key == null ? this.key == null : key.equals(this.key)) return;
+        if (Objects.equals(key, this.key)) return;
         this.key = key;
         since = clock.getAsLong();
         busy = false;

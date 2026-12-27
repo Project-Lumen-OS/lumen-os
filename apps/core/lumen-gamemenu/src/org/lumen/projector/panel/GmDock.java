@@ -21,6 +21,8 @@ import android.text.TextPaint;
 import org.lumen.projector.R;
 import org.lumen.ui.theme.Theme;
 
+import java.util.Collection;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +34,7 @@ final class GmDock extends GmPart {
             DOCK_PAD_B = Theme.Space.MENU_LIST_PAD_GAME, DOCK_PAD_T = Theme.Space.MENU_LIST_PAD;
     final RectF frame = new RectF();
     /** The place of each tile. */
-    final Map<String, RectF> tileRects = new HashMap<>();
+    final Map<GmItem, RectF> tileRects = new EnumMap<>(GmItem.class);
 
     private final TextPaint tGroup, tTitle, tValue, tValueBold, tPreset, tPresetLabel;
 
@@ -48,22 +50,23 @@ final class GmDock extends GmPart {
 
     /** Where everything of the dock stands now: the tiles that this unit shows. */
     void place() {
-        List<String[]> groups = GmModel.visibleGroups(GameMenu.CAPS);
+        Collection<List<GmItem>> groups = GameMenu.CAPS.groups().values();
         int n = 0;
-        for (String[] g : groups) n += g.length - 1;
+        for (List<GmItem> g : groups) n += g.size();
         float avail = 1920 - 2 * DOCK_LEFT - 2 * DOCK_PAD_X - GROUP_GAP * Math.max(0, groups.size() - 1)
                 - TILE_GAP * Math.max(0, n - groups.size());
         float tw = n == 0 ? TILE_W : Math.min(TILE_W, avail / n);
         float tilesBottom = DOCK_BOTTOM - DOCK_PAD_B, tilesTop = tilesBottom - TILE_H;
-        float x = DOCK_LEFT + DOCK_PAD_X;
+        float x = DOCK_LEFT + DOCK_PAD_X, gap = 0;               // before the next tile
         tileRects.clear();
-        for (int g = 0; g < groups.size(); g++) {
-            String[] row = groups.get(g);
-            for (int i = 1; i < row.length; i++) {
-                tileRects.put(row[i], new RectF(x, tilesTop, x + tw, tilesBottom));
-                x += tw + (i < row.length - 1 ? TILE_GAP : 0);
+        for (List<GmItem> group : groups) {
+            for (GmItem k : group) {
+                x += gap;
+                tileRects.put(k, new RectF(x, tilesTop, x + tw, tilesBottom));
+                x += tw;
+                gap = TILE_GAP;
             }
-            if (g < groups.size() - 1) x += GROUP_GAP;
+            gap = GROUP_GAP;
         }
         frame.set(DOCK_LEFT, tilesTop - LABEL_H - DOCK_PAD_T, x + DOCK_PAD_X, DOCK_BOTTOM);
     }
@@ -72,9 +75,10 @@ final class GmDock extends GmPart {
         String label = cx.getString(R.string.lumen_gm_presets);
         float x0 = 43, bottom = 780, h = 76;
         float w = 10 + 14 + tPresetLabel.measureText(label) + 10;
-        float[] pw = new float[GmModel.PRESETS];
-        for (int p = 0; p < GmModel.PRESETS; p++) {
-            pw[p] = 16 + 26 + 10 + tPreset.measureText(ctl.presetName(p)) + 22;
+        GmPreset[] presets = GmPreset.values();
+        float[] pw = new float[presets.length];
+        for (int p = 0; p < presets.length; p++) {
+            pw[p] = 16 + 26 + 10 + tPreset.measureText(cx.getString(presets[p].title)) + 22;
             w += pw[p] + (p > 0 ? 10 : 0);
         }
         w += 10;
@@ -82,11 +86,10 @@ final class GmDock extends GmPart {
         card(c, r, Theme.Radius.MENU_PANEL);
         c.drawText(label, x0 + 10 + 14, bottom - h / 2 + 6, tPresetLabel);
         float x = x0 + 10 + 14 + tPresetLabel.measureText(label) + 10;
-        int match = GmModel.presetMatch(ctl.state, GameMenu.CAPS);
-        for (int p = 0; p < GmModel.PRESETS; p++) {
-            String id = "p:" + p;
-            float f = motion.focus(id, now);
-            RectF pr = new RectF(x, bottom - h + 10, x + pw[p], bottom - 10);
+        GmPreset match = GmModel.presetMatch(ctl.state, GameMenu.CAPS);
+        for (GmPreset p : presets) {
+            float f = motion.focus(p, now), width = pw[p.ordinal()];
+            RectF pr = new RectF(x, bottom - h + 10, x + width, bottom - 10);
             float sc = 1 + 0.08f * f;
             c.save();
             c.scale(sc, sc, pr.centerX(), pr.centerY());
@@ -95,46 +98,37 @@ final class GmDock extends GmPart {
             c.drawRoundRect(pr, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill);
             fill.clearShadowLayer();
             if (match == p && f < 0.5f) ring(c, pr, Theme.Radius.MENU_ROW, Theme.Stroke.W2, Theme.Color.WHITE_HAIRLINE_GAME);
-            boolean perf = p == GmModel.P_COMPETE;
-            drawIcon(c, id, pr.left + 16, pr.centerY() - 13, 26, perf ? MenuStyle.lerp(PERF, Theme.Color.PERF_FOCUSED, f) : INK);
+            boolean perf = p == GmPreset.COMPETE;
+            drawIcon(c, p, pr.left + 16, pr.centerY() - 13, 26, perf ? MenuStyle.lerp(PERF, Theme.Color.PERF_FOCUSED, f) : INK);
             tPreset.setColor(INK);
-            c.drawText(ctl.presetName(p), pr.left + 16 + 26 + 10, pr.centerY() + 7, tPreset);
+            c.drawText(cx.getString(p.title), pr.left + 16 + 26 + 10, pr.centerY() + 7, tPreset);
             c.restore();
-            x += pw[p] + 10;
+            x += width + 10;
         }
     }
 
     void draw(Canvas c, long now) {
         card(c, frame, Theme.Radius.MENU_PANEL_GAME_STATUS);
         // the group of the focused tile has a white label, also while its popup is open
-        String focused = ctl.zone == GmModel.Z_DOCK ? ctl.focusedTile() : null;
-        int[] groupNames = {R.string.lumen_gm_group_speed, R.string.lumen_gm_group_picture, R.string.lumen_gm_group_sound,
-                R.string.lumen_gm_group_overlay, R.string.lumen_m_hdr_menu};
-        for (String[] row : GmModel.visibleGroups(GameMenu.CAPS)) {
-            RectF first = tileRects.get(row[1]);
-            boolean cur = false;
-            for (int i = 1; i < row.length; i++) if (row[i].equals(focused)) cur = true;
-            tGroup.setColor(cur ? Theme.Color.WHITE : MUTE);
-            c.drawText(cx.getString(groupNames[Integer.parseInt(row[0])]), first.left + 4, first.top - 12 - 4, tGroup);
-        }
+        GmItem focused = ctl.focusedTile();
+        GameMenu.CAPS.groups().forEach((group, tiles) -> {
+            RectF first = tileRects.get(tiles.get(0));
+            tGroup.setColor(tiles.contains(focused) ? Theme.Color.WHITE : MUTE);
+            c.drawText(cx.getString(group.title), first.left + 4, first.top - 12 - 4, tGroup);
+        });
         // unfocused tiles first, the focused one last (it grows over its neighbours)
-        String top = null;
-        for (String k : GmModel.visibleOrder(GameMenu.CAPS)) {
-            if (motion.focused("t:" + k) && ctl.zone == GmModel.Z_DOCK) { top = k; continue; }
-            drawTile(c, k, now);
-        }
+        GmItem top = focused != null && motion.focused(focused) ? focused : null;
+        for (GmItem k : tileRects.keySet()) if (k != top) drawTile(c, k, now);
         if (top != null) drawTile(c, top, now);
     }
 
-    private void drawTile(Canvas c, String k, long now) {
+    private void drawTile(Canvas c, GmItem k, long now) {
         RectF tr = tileRects.get(k);
-        if (tr == null) return;
-        String id = "t:" + k;
-        float f = motion.focus(id, now);
+        float f = motion.focus(k, now);
         // the tile of the open popup keeps its focus scale and glow on the lighter tile colour
-        boolean open = ctl.popup != null && k.equals(ctl.popup);
+        boolean open = k == ctl.popup;
         int v = ctl.state.get(k);
-        boolean perf = GmModel.isPerf(k, v);
+        boolean perf = k.fast(v);
         float sc = 1 + 0.08f * f;
         c.save();
         c.scale(sc, sc, tr.centerX(), tr.centerY());
@@ -143,9 +137,9 @@ final class GmDock extends GmPart {
         c.drawRoundRect(tr, Theme.Radius.MENU_TILE_GAME, Theme.Radius.MENU_TILE_GAME, fill);
         fill.clearShadowLayer();
         int iconCol = perf ? MenuStyle.lerp(PERF, Theme.Color.WHITE, f) : INK;
-        drawIcon(c, id, tr.left + 15, tr.top + 18, 40, iconCol);
+        drawIcon(c, k, tr.left + 15, tr.top + 18, 40, iconCol);
         // title: up to two lines, smaller type if a language needs it (never cut)
-        String title = cx.getString(GmTexts.title(k));
+        String title = cx.getString(k.title);
         float boxW = tr.width() - 30;
         StaticLayout sl = fitTitle(title, boxW);
         String val = GmTexts.value(cx, k, v, ctl.arRaw, ctl.loaded);

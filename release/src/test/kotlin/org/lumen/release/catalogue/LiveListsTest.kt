@@ -9,7 +9,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.models.Json
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJsonObject
 import org.lumen.release.Certificate
 import org.lumen.release.Waits
 import org.lumen.release.publish.HubFailed
@@ -43,7 +44,7 @@ class LiveListsTest {
         for (name in files) Files.write(place.resolve("$name.sig"), sign(Files.readAllBytes(place.resolve(name))))
     }, said::add).run(now, really) { serial -> Catalogue(serial, rows, all.makers) }
 
-    private fun serials() = names.map { (Json.parse(played.of("index").files.getValue(it)) as Json.Table).number("serial") }
+    private fun serials() = names.map { readJsonObject(played.of("index").files.getValue(it)).number("serial") }
     private fun uploads() = played.changes.filter { it.startsWith("upload ") }.map { it.removePrefix("upload index/") }
 
     @Test fun `lists that say nothing new are neither signed nor written`() {

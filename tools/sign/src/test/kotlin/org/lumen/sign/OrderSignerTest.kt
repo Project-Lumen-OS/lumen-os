@@ -34,7 +34,7 @@ internal class OrderSignerTest {
     private val home by lazy { Files.createDirectories(t.resolve("home")) }
     private val finished by lazy { Files.createDirectories(t.resolve("finished")) }
     private val tools by lazy { Tools(Path.of(System.getenv("ANDROID_HOME"), "build-tools", "36.0.0"), home.resolve("apex-tools")) }
-    private val rules = SigningRules("model\tkeys\tpackages\tmodules\nkeeps\tk\tplatform\tmodule\nfull\t.\tplatform,shared\trelease\nown\to\tplatform\tchanged\n",
+    private val rules = SigningRules("model\tkeys\tpackages\tmodules\tbrand\tline\nkeeps\tk\tplatform\tmodule\tb\t-\nfull\t.\tplatform,shared\trelease\tb\t-\nown\to\tplatform\tchanged\tb\t-\n",
         "layer-signing\t2\nrecipe\tfound\twhat\trole\tpublic\nfull\t${aosp.sha256}\t-\tplatform\t-\nfull\t${shared.sha256}\t-\tshared\t-\nfull\t${quiet.sha256}\t-\t-\t-\n")
     private var orders = 0
 
@@ -264,7 +264,7 @@ internal class OrderSignerTest {
         /** The small file system of the reader of ext4. */
         val raw: ByteArray by lazy {
             val scratch = Files.createTempDirectory("signer-ext4").toRealPath()
-            try { Ext4Lab(Path.of("../../image-plan/src/packagingTest/ext4").toRealPath(), Files.createDirectory(scratch.resolve("ext4")), scratch).image("plain").raw.clone() } finally { scratch.wipe() }
+            try { Ext4Lab(Path.of("../../image-plan/test/fixtures/ext4").toRealPath(), Files.createDirectory(scratch.resolve("ext4"))).image("plain").raw.clone() } finally { scratch.wipe() }
         }
     }
 }

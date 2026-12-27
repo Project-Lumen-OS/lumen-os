@@ -3,10 +3,9 @@ package org.lumen.projector.mem;
 
 import android.app.ActivityManager;
 import android.app.role.RoleManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.ServiceInfo;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -14,6 +13,7 @@ import android.util.Log;
 
 import org.lumen.system.ServingApps;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,19 +27,17 @@ import java.util.Set;
  */
 final class ProtectedSet {
     private static final String TAG = "LumenMem";
-    private static final String[] FIXED = {
+    private static final Set<String> FIXED = Set.of(
             "android", "com.android.systemui", "com.android.providers.tv", "com.android.bluetooth",
             "com.android.networkstack", "com.android.providers.settings", "com.android.tv.settings",
             "com.google.android.gms", "com.google.android.gsf", "com.android.vending",
             "com.google.android.apps.mediashell", "com.google.android.tts", "com.google.android.leanbacklauncher",
-            "com.google.android.inputmethod.latin", "com.google.android.tvrecommendations",
-    };
+            "com.google.android.inputmethod.latin", "com.google.android.tvrecommendations");
 
     private ProtectedSet() {}
 
     static Set<String> compute(Context ctx) {
-        Set<String> s = new HashSet<>();
-        for (String p : FIXED) s.add(p);
+        Set<String> s = new HashSet<>(FIXED);
         s.add(ctx.getPackageName());
         try {
             RoleManager rm = ctx.getSystemService(RoleManager.class);
@@ -51,7 +49,8 @@ final class ProtectedSet {
             Log.w(TAG, "roles: " + t);
         }
         s.addAll(ServingApps.packages(ctx));
-        addVpn(ctx, s);
+        addVpnOwners(ctx, s);
+        addVpnServices(ctx, s);
         return s;
     }
 
@@ -65,39 +64,40 @@ final class ProtectedSet {
         }
     }
 
-    /** VPN owner (NETWORK_SETTINGS keeps the owner uid) and every running VpnService. */
-    private static void addVpn(Context ctx, Set<String> s) {
-        PackageManager pm = ctx.getPackageManager();
+    /** NETWORK_SETTINGS keeps the owner uid of a VPN. */
+    private static void addVpnOwners(Context ctx, Set<String> s) {
         try {
             ConnectivityManager cm = ctx.getSystemService(ConnectivityManager.class);
-            if (cm != null) {
-                for (Network n : cm.getAllNetworks()) {
-                    NetworkCapabilities nc = cm.getNetworkCapabilities(n);
-                    if (nc == null || !nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue;
-                    int uid = nc.getOwnerUid();
-                    String[] pkgs = uid > 0 ? pm.getPackagesForUid(uid) : null;
-                    if (pkgs != null) for (String p : pkgs) s.add(p);
-                }
+            if (cm == null) return;
+            for (Network n : cm.getAllNetworks()) {
+                NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                if (nc == null || !nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN) || nc.getOwnerUid() <= 0) continue;
+                String[] pkgs = ctx.getPackageManager().getPackagesForUid(nc.getOwnerUid());
+                if (pkgs != null) Collections.addAll(s, pkgs);
             }
         } catch (Throwable t) {
             Log.w(TAG, "vpn networks: " + t);
         }
+    }
+
+    /** Every running VpnService. */
+    private static void addVpnServices(Context ctx, Set<String> s) {
         try {
             ActivityManager am = ctx.getSystemService(ActivityManager.class);
             @SuppressWarnings("deprecation")
             List<ActivityManager.RunningServiceInfo> rs = am == null ? null : am.getRunningServices(200);
             if (rs == null) return;
-            for (ActivityManager.RunningServiceInfo r : rs) {
-                if (r.service == null) continue;
-                try {
-                    ServiceInfo si = pm.getServiceInfo(r.service, 0);
-                    if ("android.permission.BIND_VPN_SERVICE".equals(si.permission)) s.add(r.service.getPackageName());
-                } catch (Throwable ignored) {
-                    // the service has gone with its app
-                }
-            }
+            for (ActivityManager.RunningServiceInfo r : rs) if (r.service != null && isVpn(ctx, r.service)) s.add(r.service.getPackageName());
         } catch (Throwable t) {
             Log.w(TAG, "vpn services: " + t);
+        }
+    }
+
+    private static boolean isVpn(Context ctx, ComponentName service) {
+        try {
+            return "android.permission.BIND_VPN_SERVICE".equals(ctx.getPackageManager().getServiceInfo(service, 0).permission);
+        } catch (Throwable gone) {                              // with its app
+            return false;
         }
     }
 }

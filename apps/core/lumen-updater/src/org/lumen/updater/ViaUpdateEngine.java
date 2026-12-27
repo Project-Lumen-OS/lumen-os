@@ -5,7 +5,6 @@ import android.content.Context;
 import android.text.format.Formatter;
 import android.util.Log;
 
-import org.json.JSONException;
 
 import java.io.File;
 import java.io.IOException;
@@ -73,19 +72,7 @@ final class ViaUpdateEngine implements InstallWay {
             return;
         }
         File src = Ota.payload(c, st, p), meta = Ota.metadata(c, p);
-        if (!src.isFile() || !meta.isFile()) {
-            st.setState(UpdateState.AVAILABLE);
-            return;
-        }
-        if (!st.firmwareConsent()) {          // the activity asks first; never install without it
-            st.setState(UpdateState.DOWNLOADED);
-            return;
-        }
-        Preflight.Block b = Preflight.install(c);
-        if (b != null) {
-            st.setError(b.res, b.arg);
-            return;
-        }
+        if (!InstallWay.mayInstall(c, st, src, meta)) return;
         if (!Engine.get().verifyMetadata(meta)) {
             if (Newest.deltaFailed(st, "metadata signature", UpdateState.AVAILABLE)) return;
             st.setError("err_signature", "");
@@ -97,17 +84,7 @@ final class ViaUpdateEngine implements InstallWay {
             else st.setError("blk_engine", "");
             return;
         }
-        // Under the Checker lock, so a background check cannot write CHECKING (and then the old state)
-        // between these lines and end the wait loop below; a stop asked meanwhile (Cancel) is honoured here
-        synchronized (Checker.class) {
-            if (h.stopRequested() || st.state() != UpdateState.DOWNLOADED) {
-                Log.i(Ota.TAG, "install not started: stop " + h.stopRequested() + ", state " + st.state());
-                return;
-            }
-            st.setPending(m.buildId, m.version, Ota.buildId(), Ota.currentVersion());
-            st.setProgress(0f);
-            st.setState(UpdateState.INSTALLING);
-        }
+        if (!InstallWay.begin(h, st, m, UpdateState.INSTALLING, 0f)) return;
         Ota.setBusy(c, true, "installing");
         h.acquireWake();
         life = Engine.get().life();
@@ -198,10 +175,7 @@ final class ViaUpdateEngine implements InstallWay {
                 h.acquireWake();
                 follow(h, st, life);
             } else if (applying(s) || s == Ota.UE_NEED_REBOOT) {
-                UpdateManifest m = null;
-                try { m = new UpdateManifest(st.manifestJson()); } catch (JSONException ignored) {
-                    // not our update: nothing to follow
-                }
+                UpdateManifest m = Newest.saved(st);         // null: not our update, nothing to follow
                 if (m != null) attach(h, st, m, s, life);
                 else if (s == Ota.UE_NEED_REBOOT) h.complete(Ota.ERR_SUCCESS);
             } else {

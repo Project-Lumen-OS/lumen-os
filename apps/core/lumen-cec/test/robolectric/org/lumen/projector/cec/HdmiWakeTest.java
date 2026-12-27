@@ -51,6 +51,19 @@ public final class HdmiWakeTest extends CecSession {
         assertThat(HdmiWake.active()).isFalse();
     }
 
+    /** The vendor's answer comes when the light is off again: it is about the wake before, and the next one is the user's. */
+    @Test public void aLateAnswerIsNotAboutTheNextWake() {
+        vendor.source = 4;
+        HdmiWake.onScreenOff();
+        run(3_000);
+        ShadowSystemClock.simulateDeepSleep(Duration.ofMinutes(1));
+        HdmiWake.onScreenOn();
+        ShadowSystemClock.advanceBy(Duration.ofMillis(500));
+        HdmiWake.onDark();
+        AppProcess.settle();
+        assertThat(HdmiWake.active()).isFalse();
+    }
+
     @Test public void theNextDarkEndsIt() {
         vendor.source = 4;
         sleep(60_000);

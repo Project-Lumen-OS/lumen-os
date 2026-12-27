@@ -3,7 +3,9 @@ package org.lumen.release.publish
 
 import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.models.Json
+import org.lumen.imageplan.flag
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJsonObject
 import org.lumen.release.Refused
 import org.lumen.release.need
 
@@ -74,7 +76,7 @@ class ChannelGuard(private val hub: GitHub, private val tag: String, private val
     private class Offer(val code: Long, val trialOnly: Boolean?) {
         companion object {
             fun read(bytes: ByteArray, name: String): Offer = try {
-                val said = Json.parse(bytes) as? Json.Table ?: throw IllegalArgumentException("it is no table")
+                val said = readJsonObject(bytes)
                 Offer(said.number("version_code"), if (said["trial_only"] == null) null else said.flag("trial_only"))
             } catch (broken: IllegalArgumentException) { throw Refused("$name cannot be read: ${broken.message}") }
         }

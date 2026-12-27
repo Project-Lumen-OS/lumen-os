@@ -24,8 +24,8 @@ public final class StoreAppsTest {
     static final String PLAY_KEY = "39ab3b9e6436929ef3663681a8e10e78b429cbac53e93bd9e904cb74be4772a0";
     static final List<String> ARM64 = Arrays.asList("arm64-v8a", "armeabi-v7a", "armeabi");
     static final List<String> ARM32 = Arrays.asList("armeabi-v7a", "armeabi");
-    static final Access.Unit U64 = new Access.Unit("m64", 150, 7, "", null, true, ARM64);
-    static final Access.Unit U32 = new Access.Unit("m32", 150, 7, "", null, true, ARM32);
+    static final Access.Unit U64 = new Access.Unit("m64", 150, 7, null, true, ARM64, null);
+    static final Access.Unit U32 = new Access.Unit("m32", 150, 7, null, true, ARM32, null);
 
     static String build(int vc, String abis, String extra) {
         return "{\"version_code\": " + vc + ", \"version_name\": \"2.0." + vc + "\", \"url\":"
@@ -66,7 +66,6 @@ public final class StoreAppsTest {
         assertThat(m.category).isEqualTo(Catalog.Category.APPS);          // the Apps tab without naming it
         assertThat(m.builds.get(0).abis).containsExactly("arm64-v8a");
         assertThat(m.builds.get(0).signer).isEqualTo(PLAY_KEY);
-        assertThat(Catalog.FORMAT).isEqualTo(Catalog.FORMAT_APPS);
         assertThat(Catalog.Category.APPS.token()).isEqualTo("apps");
         // a preinstalled app stays what it was: updated only, under System
         Catalog.Module pre = ok(app(", \"preinstalled\": true", build(21, "", "")));
@@ -79,11 +78,10 @@ public final class StoreAppsTest {
     }
 
     @Test
-    public void earlierFormatsRefuseWhatFormatFourAdds() {
+    public void theFormatOfOlderStoresRefusesWhatFormatFourAdds() {
         bad(3, app("", build(21, "", "")));                                // an app the Store installs
         bad(3, app(", \"preinstalled\": true", build(21, ARM64_ABI, "")));  // abis
         bad(3, app(", \"preinstalled\": true, \"category\": \"apps\"", build(21, "", "")));
-        bad(2, app(", \"preinstalled\": true", build(21, ARM64_ABI, "")));
     }
 
     @Test
@@ -112,7 +110,7 @@ public final class StoreAppsTest {
         assertThat(Access.pick(only64, U32)).isNull();
         assertThat(Access.decide(only64, U32, Access.ABSENT, KEY).state).isEqualTo(Access.State.HIDDEN);
         assertThat(Access.runs(only64.builds.get(0), U32)).isFalse();
-        assertThat(Access.runs(only64.builds.get(0), new Access.Unit("m32", 150, 7, ""))).isTrue();   // ABIs unknown
+        assertThat(Access.runs(only64.builds.get(0), new Access.Unit("m32", 150, 7))).isTrue();   // ABIs unknown
         Catalog.Module any = ok(app("", build(21, "", "")));
         assertThat(Access.runs(any.builds.get(0), U32)).isTrue();             // no native code: every unit
         assertThat(Access.abiRank(any.builds.get(0), U32)).isEqualTo(2);       // ranks after every ABI build
@@ -178,29 +176,24 @@ public final class StoreAppsTest {
                 ShelfCatalogTest.build(""))), KEY).modules.get(0);
         List<Access.Offer> offers = Arrays.asList(Access.decide(mod, U64, Access.ABSENT, KEY),
                 Access.decide(app, U64, Access.ABSENT, KEY));
-        Shelf s = Shelf.of(offers, StoreView.of(offers, Collections.emptyMap(), Collections.emptyMap()));
+        Shelf s = Shelf.of(offers, Collections.emptyMap(), Collections.emptyMap());
         assertThat(s.tabs.get(1).kind).isEqualTo(Shelf.Tab.Kind.CATEGORY);
         assertThat(s.tabs.get(1).category).isEqualTo(Catalog.Category.APPS);  // Apps first after All
         assertThat(s.cards(s.tabs.get(1))).hasSize(1);
         assertThat(s.cards(s.tabs.get(1)).get(0).pkg()).isEqualTo("org.example.player");
         assertThat(s.cards.get(0).pkg()).isEqualTo("org.example.player");     // apps lead the All tab
-        assertThat(s.cards.get(0).state).isEqualTo(Shelf.State.AVAILABLE);
+        assertThat(s.cards.get(0).state).isEqualTo(Card.State.AVAILABLE);
         assertThat(Steps.of(false)).containsExactly(Steps.Step.DOWNLOAD, Steps.Step.CHECK, Steps.Step.INSTALL).inOrder();
-        assertThat(Steps.count(false)).isEqualTo(3);
-        assertThat(Steps.of(true)).hasSize(Steps.COUNT);
-        assertThat(Steps.count(true)).isEqualTo(4);
+        assertThat(Steps.of(true)).hasSize(4);
         // Install on the page of an app the Store installed and may remove: install first, remove last
-        StoreView.Item it = StoreView.of(Collections.singletonList(Access.decide(app, U64,
-                new Access.Installed(true, 20, set(PLAY_KEY), false), KEY)), Collections.emptyMap(), Collections.emptyMap()).installed.get(0);
-        assertThat(StoreView.actions(it)).containsExactly(StoreView.Action.UPDATE, StoreView.Action.REMOVE,
-                StoreView.Action.BACK).inOrder();
+        Card it = new Card(Access.decide(app, U64,
+                new Access.Installed(true, 20, set(PLAY_KEY), false), KEY), "", null);
+        assertThat(CardTest.buttons(it)).containsExactly(Actions.Action.UPDATE, Actions.Action.REMOVE).inOrder();
     }
 
     /** Format 4 is one schema: an app the Store installs may be entitled too (Catalog access), with its ABIs kept. */
     @Test
     public void formatFourCarriesAppsAndAccessInOneSchema() throws Exception {
-        assertThat(Catalog.FORMAT_ACCESS).isEqualTo(Catalog.FORMAT_APPS);
-        assertThat(Catalog.FORMAT).isEqualTo(Catalog.FORMAT_APPS);
         String entitled = build(21, ARM64_ABI, "").replace("https://github.com/example/player/releases/download/v2.0.3/",
                 "https://api.lumen-os.net/store/v4" + Catalog.ENTITLED_PATH + "lumen-play/");
         Catalog.Module m = ok(app(", \"access\": \"entitled\"", entitled));

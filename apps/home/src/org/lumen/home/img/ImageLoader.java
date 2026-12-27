@@ -2,7 +2,6 @@
 package org.lumen.home.img;
 
 import android.content.ComponentCallbacks2;
-import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.ImageDecoder;
@@ -14,22 +13,24 @@ import android.os.Process;
 import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.util.LruCache;
 
+import org.lumen.download.HttpRequest;
 import org.lumen.home.App;
 import org.lumen.home.data.IntentGuard;
 import org.lumen.home.model.HeroWindow;
+import org.lumen.home.tmdb.TmdbNet;
 import org.lumen.home.ui.UiScale;
 import org.lumen.privacy.NoContact;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.concurrent.LinkedBlockingDeque;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Art for every card:
@@ -95,17 +96,29 @@ public final class ImageLoader {
         }
     }
 
-    private static final class Entry {
-        final Bitmap bmp;
-        final int kind;
-        final long bytes;
+    private record Picture(Bitmap bmp, int kind, int bytes) {
+        Picture(Bitmap b, int kind) { this(b, kind, b.getAllocationByteCount()); }
+    }
 
-        Entry(Bitmap b, int kind) {
-            this.bmp = b;
-            this.kind = kind;
-            this.bytes = b.getAllocationByteCount();
+    /** The newest pictures that fit into a number of bytes, which the size of the screen decides. */
+    private static final class Pictures extends LruCache<String, Picture> {
+        Pictures() { super(1); }
+
+        @Override protected int sizeOf(String key, Picture p) { return p.bytes; }
+
+        void put(String key, Picture p, long budget) {
+            if (maxSize() != budget) resize((int) budget);
+            put(key, p);
+        }
+
+        Bitmap bitmap(String key) {
+            Picture p = get(key);
+            return p != null ? p.bmp : null;
         }
     }
+
+    /** What a job makes: the picture for its box, its blurred copy, or only the size of the master. */
+    private enum What { PICTURE, BLUR, SIZE }
 
     private final class Job implements Runnable {
         final String key;
@@ -113,11 +126,10 @@ public final class ImageLoader {
         final int w, h, kind;
         final String owner;
         final String label;
-        final boolean blur;
-        final boolean size;
+        final What what;
         final ArrayList<Request> reqs = new ArrayList<>(2);
 
-        Job(String key, String uri, int w, int h, int kind, String owner, String label, boolean blur, boolean size) {
+        Job(String key, String uri, int w, int h, int kind, String owner, String label, What what) {
             this.key = key;
             this.uri = uri;
             this.w = w;
@@ -125,8 +137,7 @@ public final class ImageLoader {
             this.kind = kind;
             this.owner = owner;
             this.label = label;
-            this.blur = blur;
-            this.size = size;
+            this.what = what;
         }
 
         @Override
@@ -140,12 +151,12 @@ public final class ImageLoader {
                     return;
                 }
             }
-            if (size) {
+            if (what == What.SIZE) {
                 runSize();
                 return;
             }
             try {
-                out = blur ? produceBlur(this) : produce(this);
+                out = what == What.BLUR ? produceBlur(this) : produce(this);
             } catch (Throwable t) {
                 Log.w(App.TAG, "image " + shortUri(uri) + ": " + t);
             }
@@ -155,9 +166,8 @@ public final class ImageLoader {
                 mJobs.remove(key);
                 rs = new ArrayList<>(reqs);
                 if (result != null) {
-                    if (blur) putBlur(key, result);
-                    else if (kind == KIND_HERO) putHero(key, result);
-                    else putMem(key, result, kind);
+                    if (what == What.BLUR) mBlur.put(uri, result);
+                    else keep(key, new Picture(result, kind));
                 }
             }
             if (result == null) return;
@@ -186,14 +196,7 @@ public final class ImageLoader {
             synchronized (ImageLoader.this) {
                 mJobs.remove(key);
                 rs = new ArrayList<>(reqs);
-                if (sw > 0 && sh > 0) {
-                    mSizes.put(masterKey(uri), new int[]{sw, sh});
-                    while (mSizes.size() > 64) {
-                        Iterator<String> it = mSizes.keySet().iterator();
-                        it.next();
-                        it.remove();
-                    }
-                }
+                if (sw > 0 && sh > 0) mSizes.put(masterKey(uri), new int[]{sw, sh});
             }
             mApp.main().post(() -> {
                 for (Request r : rs) {
@@ -210,15 +213,13 @@ public final class ImageLoader {
 
     private final App mApp;
     private final DiskCache mDisk;
-    private final LinkedHashMap<String, Entry> mMem = new LinkedHashMap<>(64, 0.75f, true);
-    private final LinkedHashMap<String, Bitmap> mBlur = new LinkedHashMap<>(16, 0.75f, true);
-    private final LinkedHashMap<String, Bitmap> mHero = new LinkedHashMap<>(8, 0.75f, true);
-    private long mHeroBytes;
+    /** The cards, and the pages of the hero with a budget of their own. */
+    private final Pictures mMem = new Pictures(), mHero = new Pictures();
+    private final LruCache<String, Bitmap> mBlur = new LruCache<>(16);
     private final HashMap<String, Job> mJobs = new HashMap<>();
     private final LinkedBlockingDeque<Job> mQueue = new LinkedBlockingDeque<>();
-    private final LinkedHashMap<String, int[]> mSizes = new LinkedHashMap<>(16, 0.75f, true);
-    private long mMemBytes;
-    private final java.util.concurrent.atomic.AtomicBoolean mTrimmed = new java.util.concurrent.atomic.AtomicBoolean();
+    private final LruCache<String, int[]> mSizes = new LruCache<>(64);
+    private final AtomicBoolean mTrimmed = new AtomicBoolean();
 
     public ImageLoader(App app) {
         mApp = app;
@@ -253,8 +254,7 @@ public final class ImageLoader {
     }
 
     public synchronized Bitmap peek(String uri, int w, int h) {
-        Entry e = mMem.get(key(uri, w, h));
-        return e != null ? e.bmp : null;
+        return mMem.bitmap(key(uri, w, h));
     }
 
     public synchronized Bitmap peekBlur(String uri) {
@@ -263,7 +263,7 @@ public final class ImageLoader {
 
     /** Hero art (top crop, never enlarged) already in memory at exactly this box, or null. */
     public synchronized Bitmap peekHero(String uri, int w, int h) {
-        return mHero.get(heroKey(uri, w, h));
+        return mHero.bitmap(heroKey(uri, w, h));
     }
 
     /** Real pixels {w, h} of the art's master if a probe already read them, else null. */
@@ -293,7 +293,7 @@ public final class ImageLoader {
      */
     public Request load(String uri, int w, int h, int kind, String ownerPkg, String label, Callback cb) {
         String k = kind == KIND_HERO ? heroKey(uri, w, h) : key(uri, w, h);
-        return enqueue(k, uri, w, h, kind, ownerPkg, label, false, false, new Request(cb));
+        return enqueue(k, uri, w, h, kind, ownerPkg, label, What.PICTURE, new Request(cb));
     }
 
     /**
@@ -306,7 +306,7 @@ public final class ImageLoader {
 
     /** 192x108 blurred art for the ambient backdrop. */
     public Request loadBlur(String uri, String ownerPkg, Callback cb) {
-        return enqueue("blur:" + uri, uri, BLUR_W, BLUR_H, KIND_POSTER, ownerPkg, null, true, false, new Request(cb));
+        return enqueue("blur:" + uri, uri, BLUR_W, BLUR_H, KIND_POSTER, ownerPkg, null, What.BLUR, new Request(cb));
     }
 
     /**
@@ -321,11 +321,10 @@ public final class ImageLoader {
             });
             return r;
         }
-        return enqueue("size:" + uri, uri, 1, 1, KIND_HERO, ownerPkg, null, false, true, r);
+        return enqueue("size:" + uri, uri, 1, 1, KIND_HERO, ownerPkg, null, What.SIZE, r);
     }
 
-    private synchronized Request enqueue(String key, String uri, int w, int h, int kind, String owner, String label,
-                                         boolean blur, boolean size, Request r) {
+    private synchronized Request enqueue(String key, String uri, int w, int h, int kind, String owner, String label, What what, Request r) {
         if (uri == null || uri.isEmpty() || w <= 0 || h <= 0) return r;
         Job j = mJobs.get(key);
         if (j != null) {
@@ -333,7 +332,7 @@ public final class ImageLoader {
             if (mQueue.remove(j)) mQueue.offerLast(j); // bump to the front of the LIFO
             return r;
         }
-        j = new Job(key, uri, w, h, kind, owner, label, blur, size);
+        j = new Job(key, uri, w, h, kind, owner, label, what);
         j.reqs.add(r);
         mJobs.put(key, j);
         mQueue.offerLast(j);
@@ -342,72 +341,31 @@ public final class ImageLoader {
 
     // ------------------------------------------------------------------ memory
 
-    private void putMem(String key, Bitmap b, int kind) {
-        Entry old = mMem.put(key, new Entry(b, kind));
-        if (old != null) mMemBytes -= old.bytes;
-        mMemBytes += b.getAllocationByteCount();
-        // 16 posters + 4 banners + the hero at 1080p (a 1920x1080 hero is 8.3 MB)
-        // in 30 MB; at 2K (a 2560x1440 hero is 14.7 MB) and 4K (cards only, at most 1280x720:
-        // 3.7 MB) the budget grows with the pixels
+    /**
+     * 16 posters + 4 banners + the hero at 1080p (a 1920x1080 hero is 8.3 MB) in 30 MB; at 2K (a 2560x1440 hero is 14.7 MB) and 4K (cards only, at most
+     * 1280x720: 3.7 MB) the budget grows with the pixels. The hero has {@link UiScale#heroMemBytes}.
+     */
+    private void keep(String key, Picture p) {
         DisplayMetrics dm = mApp.getResources().getDisplayMetrics();
-        long budget = UiScale.imageMemBytes(dm.widthPixels, dm.heightPixels);
-        Iterator<Map.Entry<String, Entry>> it = mMem.entrySet().iterator();
-        while (mMemBytes > budget && it.hasNext()) {
-            Map.Entry<String, Entry> e = it.next();
-            if (e.getKey().equals(key)) continue;
-            mMemBytes -= e.getValue().bytes;
-            it.remove();
-        }
-    }
-
-    /** Hero pages: the newest ones within {@link UiScale#heroMemBytes}, the one just put always stays. */
-    private void putHero(String key, Bitmap b) {
-        Bitmap old = mHero.put(key, b);
-        if (old != null) mHeroBytes -= old.getAllocationByteCount();
-        mHeroBytes += b.getAllocationByteCount();
-        DisplayMetrics dm = mApp.getResources().getDisplayMetrics();
-        long budget = UiScale.heroMemBytes(dm.widthPixels, dm.heightPixels, HeroWindow.SLOTS);
-        Iterator<Map.Entry<String, Bitmap>> it = mHero.entrySet().iterator();
-        while (mHeroBytes > budget && it.hasNext()) {
-            Map.Entry<String, Bitmap> e = it.next();
-            if (e.getKey().equals(key)) continue;
-            mHeroBytes -= e.getValue().getAllocationByteCount();
-            it.remove();
-        }
-    }
-
-    private void putBlur(String key, Bitmap b) {
-        mBlur.put(key.substring(5), b);
-        while (mBlur.size() > 16) {
-            Iterator<String> it = mBlur.keySet().iterator();
-            it.next();
-            it.remove();
-        }
+        if (p.kind == KIND_HERO) mHero.put(key, p, UiScale.heroMemBytes(dm.widthPixels, dm.heightPixels, HeroWindow.SLOTS));
+        else mMem.put(key, p, UiScale.imageMemBytes(dm.widthPixels, dm.heightPixels));
     }
 
     /** Main thread. Drops posters and hero art (banners and icons stay). */
     public synchronized void trimToBanners() {
-        Iterator<Map.Entry<String, Entry>> it = mMem.entrySet().iterator();
-        while (it.hasNext()) {
-            Entry e = it.next().getValue();
-            if (e.kind == KIND_POSTER || e.kind == KIND_HERO) {
-                mMemBytes -= e.bytes;
-                it.remove();
-            }
-        }
-        mBlur.clear();
-        mHero.clear();
-        mHeroBytes = 0;
+        mMem.snapshot().forEach((key, p) -> {
+            if (p.kind == KIND_POSTER) mMem.remove(key);
+        });
+        mBlur.evictAll();
+        mHero.evictAll();
     }
 
     public synchronized void trim(int level) {
         if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
                 || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) {
-            mMem.clear();
-            mBlur.clear();
-            mHero.clear();
-            mMemBytes = 0;
-            mHeroBytes = 0;
+            mMem.evictAll();
+            mBlur.evictAll();
+            mHero.evictAll();
         } else if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
                 || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
             trimToBanners();
@@ -418,37 +376,21 @@ public final class ImageLoader {
 
     private Bitmap produce(Job j) throws Exception {
         String u = j.uri;
-        if (u.startsWith("app:")) {
+        boolean banner = u.startsWith("app:");
+        if (banner || u.startsWith("icon:")) {
             // lossless (1.0.1): a JPEG copy halves the colour resolution (4:2:0) and rings around the
             // logos and the generated tile's name, and every later start shows that copy
             File f = mDisk.get(j.key, true);
-            if (f == null) {
-                String comp = u.substring(4);
-                int bar = comp.indexOf('|');
-                if (bar > 0) comp = comp.substring(0, bar);
-                Bitmap sw = AppArt.banner(mApp, comp, j.label, j.w, j.h);
-                if (sw == null) return null;
-                f = mDisk.put(j.key, sw, true);
-                Bitmap hw = sw.copy(Bitmap.Config.HARDWARE, false);
-                sw.recycle();
-                return hw;
-            }
-            return decodeHw(f, j.w, j.h, true);
-        }
-        if (u.startsWith("icon:")) {
-            File f = mDisk.get(j.key, true);
-            if (f == null) {
-                String pkg = u.substring(5);
-                int bar = pkg.indexOf('|');
-                if (bar > 0) pkg = pkg.substring(0, bar);
-                Bitmap sw = AppArt.icon(mApp, pkg, j.w);
-                if (sw == null) return null;
-                mDisk.put(j.key, sw, true);
-                Bitmap hw = sw.copy(Bitmap.Config.HARDWARE, false);
-                sw.recycle();
-                return hw;
-            }
-            return decodeHw(f, j.w, j.h, true);
+            if (f != null) return decodeHw(f, j.w, j.h, true);
+            String of = u.substring(u.indexOf(':') + 1);
+            int bar = of.indexOf('|');
+            if (bar > 0) of = of.substring(0, bar);
+            Bitmap sw = banner ? AppArt.banner(mApp, of, j.label, j.w, j.h) : AppArt.icon(mApp, of, j.w);
+            if (sw == null) return null;
+            mDisk.put(j.key, sw, true);
+            Bitmap hw = sw.copy(Bitmap.Config.HARDWARE, false);
+            sw.recycle();
+            return hw;
         }
         File master = master(j);
         boolean hero = j.kind == KIND_HERO;
@@ -484,7 +426,7 @@ public final class ImageLoader {
         } else {
             if (!IntentGuard.imageAllowed(mApp, uri, j.owner)) return null;
             try (InputStream in = mApp.getContentResolver().openInputStream(uri)) {
-                data = ArtDownload.readAll(in);
+                data = in == null ? null : HttpRequest.read(in, ArtDownload.MAX_BYTES);
             }
         }
         if (data == null) return null;
@@ -563,10 +505,10 @@ public final class ImageLoader {
 
     /** TMDB's image host goes through tmdb/TmdbNet (1.0.5), which reaches it where the network's DNS hides it. */
     private static final ArtDownload.Routed TMDB = new ArtDownload.Routed() {
-        @Override public boolean handles(String host) { return org.lumen.home.tmdb.TmdbNet.routed(host); }
+        @Override public boolean handles(String host) { return TmdbNet.routed(host); }
 
-        @Override public byte[] get(String url, String accept, int max) throws java.io.IOException {
-            org.lumen.home.tmdb.TmdbNet.Response r = org.lumen.home.tmdb.TmdbNet.fetch(url, accept, max);
+        @Override public byte[] get(String url, String accept, int max) throws IOException {
+            TmdbNet.Response r = TmdbNet.fetch(url, accept, max);
             if (r.code != 200) Log.w(App.TAG, "img http " + r.code + " " + shortUri(url));
             return r.code == 200 ? r.body : null;
         }
@@ -580,10 +522,5 @@ public final class ImageLoader {
     static String shortUri(String u) {
         if (u == null) return "null";
         return u.length() > 90 ? u.substring(0, 90) + "…" : u;
-    }
-
-    /** Test/debug: forget the whole disk cache entry of a URI is not needed; kept small on purpose. */
-    public Context context() {
-        return mApp;
     }
 }

@@ -23,7 +23,7 @@ An HDMI app of an older image does not announce and is asked every second while 
 
 ## The vendor's TV events (TvEvents)
 
-The vendor keeps one callback per client. The app registers `TvEvents.dispatch` once (`GmpfTvEvents` after every connect,
+The vendor keeps one callback per client. The app registers `TvEvents.dispatch` once (`GmpfTvEvents` after every connect, and again while the vendor does not take it,
 `VendorEvents` once per vendor binder), and each part adds its sink at the start. A sink that fails does not keep an event
 from the others.
 
@@ -46,7 +46,7 @@ from the others.
   data: that feature value. The vendor picks the game files (edid21, edid20 with 120 Hz, FreeSync) itself from the
   game mode, its speed, VRR and FreeSync: no row writes them.
 - `RelinkHost`: what a model supplies, data and plumbing only: its HAL thread, getSignalStatus / get / setEdidVersion
-  with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), MT9681 projectors: `Mt9681RelinkHost` (TV 106, TV 39 / 40 with HdmiHal.EDID, 0 / 1).
+  with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), MT9681 projectors: `Mt9681RelinkHost` (TV 106, TV 39 / 40 with HdmiGmpf.EDID, 0 / 1).
 - `HdmiAudioKeys` (plain Java): the audio HAL keys stock XRMService sends for the HDMI input from the GmTvManager
   events. Signal status 3 sends `xgimi_source_hdmi=1`, any other status `xgimi_source_hdmi=0` and 500 ms later
   `xgimi_source_hdmi_delay=0`, event 4 and a cable out of the current source send `xgimi_source_hdmi=0`.
@@ -91,12 +91,3 @@ the key. A sleep the framework starts itself (the remote's KEYCODE_POWER on the 
 (ExitSelect: the internal source at once when the session ends while Android is not interactive). Independent of the
 standby switch, as stock. The Play 6 sleeps with the lamp-only standby unless its STR switch is on, so its watched device
 puts it to sleep the way its power key does (`SourceFollow.install(ctx, sleep)`). Tests: `SleepCecTest` (both traces, the AOSP standby model checked on the live trace).
-
-## The <Inactive Source> rule (InactiveSleep), off on every projector
-
-Not decided yet, and off: the watched device says `<Inactive Source>` and is not back (`<Active Source>`, its `<Text
-View On>` / `<Image View On>`) within 5 s, no key (a key sent to a device in the history, or a projector key),
-standby switch on: the projector sleeps. Behind `InactiveSleep.ON`, which is false: with it off nothing is read. With it on, SourceFollow reads the CEC history of dumpsys hdmi_control
-every 2.5 s while a port is shown and the switch is on (no HAL call, nothing sent); sleep 5 to 7.5 s after the
-message. Replays: `InactiveSleepTest` on both live PS5 histories.
-

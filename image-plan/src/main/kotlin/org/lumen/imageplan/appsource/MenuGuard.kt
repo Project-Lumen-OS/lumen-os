@@ -1,27 +1,30 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.appsource
 
-import org.lumen.models.Json
+import com.google.gson.JsonElement
+import com.google.gson.JsonNull
+import com.google.gson.JsonObject
+import org.lumen.imageplan.items
+import org.lumen.imageplan.line
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.textOrNull
 
 /**
  * Keeps the one menu of all models from growing copies. ProjectorMenu merges the layers of one model and refuses a layer that repeats what it
  * inherits. This looks at the layers of all models together, and at the Java sources of the menu and of the vendor interfaces.
  */
 internal class MenuGuard(private val checkout: Checkout, private val folders: ModelFolders) {
-    private class Layer(val name: String, val of: Map<String, Json>) {
-        val below: String? = (of["include"] as? Json.Text)?.of
-        fun table(key: String): Map<String, Json> = (of[key] as? Json.Table)?.of.orEmpty()
+    private class Layer(val name: String, val of: JsonObject) {
+        val below: String? = of["include"].textOrNull()
+        fun table(key: String): Map<String, JsonElement> = (of[key] as? JsonObject)?.asMap().orEmpty()
         /** The rows that it says to be missing. Some of them share a reason. */
         val off: Set<String> get() = table("off").keys.flatMap { it.split(' ') }.toSet()
-        fun rows(key: String): List<String> = (of[key] as? Json.Row)?.of.orEmpty().filterIsInstance<Json.Text>().map { it.of }
+        fun rows(key: String): List<String> = of[key].items().mapNotNull { it.textOrNull() }
     }
 
     private val layers = sortedMapOf<String, Layer>()
 
-    private fun layer(name: String): Layer = layers.getOrPut(name) {
-        val table = atLine(name) { Json.parse(checkout.bytes(name)) } as? Json.Table ?: refuse("$name: no table")
-        Layer(name, table.of)
-    }
+    private fun layer(name: String): Layer = layers.getOrPut(name) { Layer(name, atLine(name) { readJsonObject(checkout.bytes(name)) }) }
 
     /** The layers of a model from the widest to its own one. */
     private fun chain(own: String): List<Layer> {
@@ -46,23 +49,19 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
     private fun unknown(): List<String> {
         val known = ids.map { it.groupValues[2] }.toSet()
         return layers.values.flatMap { layer ->
-            val named = listOf("features", "hints").flatMap { layer.table(it).keys } + layer.off + layer.table("sections").values.flatMap { inOrder((it as? Json.Table)?.of?.get("groups")) }
+            val named = listOf("features", "hints").flatMap { layer.table(it).keys } + layer.off + layer.table("sections").values.flatMap { inOrder((it as? JsonObject)?.get("groups")) }
             named.distinct().filter { it !in known }.map { "${layer.name}: the menu has no row $it, see $IDS" }
         }
     }
 
     /** The order of a page without the place where it was read. The app takes no such menu, and a new model would inherit the gap from its family. */
     private fun unread(): List<String> = layers.values.flatMap { layer ->
-        layer.table("sections").filterValues { it is Json.Table && "groups" in it.of && "stock" !in it.of }.keys.map { "${layer.name}: sections.$it has an order of its own, and no \"stock\" that says where it was read" }
+        layer.table("sections").filterValues { it is JsonObject && it.has("groups") && !it.has("stock") }.keys.map { "${layer.name}: sections.$it has an order of its own, and no \"stock\" that says where it was read" }
     }
 
     /** The rows in the order of a section, and those on the pages in it. */
-    private fun inOrder(groups: Json?): List<String> = (groups as? Json.Row)?.of.orEmpty().flatMap { ((it as? Json.Table)?.of?.get("rows") as? Json.Row)?.of.orEmpty() }.flatMap { row ->
-        when (row) {
-            is Json.Text -> listOf(row.of)
-            is Json.Table -> listOf((row.of["page"] as? Json.Text)?.of ?: row.line()) + inOrder(row.of["groups"])
-            else -> listOf(row.line())
-        }
+    private fun inOrder(groups: JsonElement?): List<String> = groups.items().flatMap { (it as? JsonObject)?.get("rows").items() }.flatMap { row ->
+        if (row is JsonObject) listOf(row["page"].textOrNull() ?: row.line()) + inOrder(row["groups"]) else listOf(row.textOrNull() ?: row.line())
     }
 
     /** A row that every model shows belongs into the widest layer. A model without it says so with `off`. */
@@ -78,8 +77,8 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
     /** Two layers on the same one that say the same. */
     private fun copies(): List<String> {
         val said = layers.values.flatMap { layer ->
-            val single = listOf("features", "hints", "keys", "game_menu").flatMap { key -> layer.table(key).filterValues { it != Json.Word("null") }.map { (name, value) -> "$key.$name" to value } }
-            val orders = layer.table("sections").mapNotNull { (name, section) -> (section as? Json.Table)?.of?.get("groups")?.let { "sections.$name.groups" to it } }
+            val single = listOf("features", "hints", "keys", "game_menu").flatMap { key -> layer.table(key).filterValues { it !is JsonNull }.map { (name, value) -> "$key.$name" to value } }
+            val orders = layer.table("sections").mapNotNull { (name, section) -> (section as? JsonObject)?.get("groups")?.let { "sections.$name.groups" to it } }
             (single + orders).map { (what, value) -> Triple(layer.below, what, value) to layer.name }
         }
         return said.groupBy({ it.first }) { it.second }.filterValues { it.size > 1 }.map { (what, names) -> "${names.joinToString(" and ")} say the same about ${what.second}. Move it into a layer below both" }
@@ -89,12 +88,12 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
     private fun sharedRows(): Set<String> {
         val menu = checkout.text(SPEC)
         val ids = ids.associate { it.groupValues[1] to it.groupValues[2] }
-        val rows = sections.flatMap { constants(menu, "{$it, new Object[][]{", "}}}") } + moduleRows
+        val rows = sections.flatMap { constants(menu, "section($it,", "))") } + moduleRows
         return rows.map { ids[it] ?: refuse("$IDS: no row $it, which $SPEC has") }.toSet()
     }
 
-    /** The name, the id and the facts of every row. */
-    private val ids by lazy { Regex("(?m)^\\s+([A-Z][A-Z0-9_]*)\\(\"([a-z0-9_.]+)\", FeatureKind\\.[A-Z]+([^)]*)\\)").findAll(checkout.text(IDS)).toList() }
+    /** The name, the id and the facts of every row, each on a line of its own. */
+    private val ids by lazy { Regex("(?m)^\\s+([A-Z][A-Z0-9_]*)\\(\"([a-z0-9_.]+)\", FeatureKind\\.[A-Z]+(.*)$").findAll(checkout.text(IDS)).toList() }
 
     /** The rows that the app keeps itself on every model. The volume is one that no profile names. */
     private val moduleRows by lazy {

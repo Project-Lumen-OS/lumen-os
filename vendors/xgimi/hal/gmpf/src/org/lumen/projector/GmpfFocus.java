@@ -6,6 +6,7 @@ import android.util.Log;
 
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.diag.FocusLog;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.hal.AutoKstMode;
 import org.lumen.projector.panel.KeystoneRule;
 import org.lumen.projector.setup.SetupEvents;
@@ -151,6 +152,9 @@ final class GmpfFocus {
         return SystemClock.elapsedRealtime() < afBusyUntil;
     }
 
+    /** The vendor takes the lens to a stored position. It has all the motors until it answers. Any thread. */
+    private static boolean lensMoves() { return GeometryOwner.isOpen(GeometryOwner.Tool.MEMORY); }
+
     /** Remote focus key (UP) or settings: sendFocusStatus(44). Main thread (or the bridge's binder thread). */
     int requestAutofocus() {
         long now = SystemClock.elapsedRealtime();
@@ -158,6 +162,7 @@ final class GmpfFocus {
         lastAfRequestAt = now;
         if (now < afBusyUntil) { Log.i(TAG, "autofocus key ignored: AF running"); return HalController.REQ_BUSY; }
         if (AkOverlay.isActive()) { Log.i(TAG, "autofocus key ignored: auto keystone overlay active"); return HalController.REQ_BUSY; }
+        if (lensMoves()) { Log.i(TAG, "autofocus key ignored: the lens goes to a stored position, and the vendor focuses there"); return HalController.REQ_BUSY; }
         if (!hc.isConnected()) { hc.sayNotReady(); return HalController.REQ_NOT_READY; }
         if (kstInFlight.get() || hc.motor().isMoving()) { Log.i(TAG, "autofocus ignored: keystone or motor busy"); return HalController.REQ_BUSY; }
         // 1.0.8 (parity focus item 10): the focus key closes the manual focus window first, as stock FocusAdjust
@@ -195,6 +200,10 @@ final class GmpfFocus {
         if (!hc.isConnected()) { hc.sayNotReady(); return HalController.REQ_NOT_READY; }
         if (AkOverlay.isActive() || SystemClock.elapsedRealtime() < afBusyUntil) {
             Ui.toast(hc.appContext(), R.string.toast_kst_busy);
+            return HalController.REQ_BUSY;
+        }
+        if (lensMoves()) {
+            Ui.toast(hc.appContext(), R.string.lumen_the_lens_is_moving);
             return HalController.REQ_BUSY;
         }
         if (!kstInFlight.compareAndSet(false, true)) {

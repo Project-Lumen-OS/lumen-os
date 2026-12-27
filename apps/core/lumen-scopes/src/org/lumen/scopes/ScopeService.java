@@ -13,8 +13,6 @@ import org.lumen.moduleapi.ModuleService;
  * card's texts are the module's string resources; the subclass names its scope.
  */
 public abstract class ScopeService extends ModuleService {
-    private volatile ScopeLoop loop;
-
     /** The scope of this module, its card titled with {@code title}. */
     protected abstract Scopes.Scope scope(String title);
 
@@ -23,16 +21,11 @@ public abstract class ScopeService extends ModuleService {
 
     @Override protected void begin() {
         ScopeLoop l = new ScopeLoop(link, scope(text(titleKey())), this::text, SystemClock::uptimeMillis, getPackageName());
-        loop = l;
+        onEvent(l::event);
         work(() -> {
             long wait = l.step();
             if (wait == ScopeLoop.STOP) Log.i(tag(), "no analysis feed or overlay host from Lumen Core here: nothing to show");
             return wait == ScopeLoop.STOP ? DONE : wait;
         });
-    }
-
-    @Override protected void onEvent(String name, String value) {
-        ScopeLoop l = loop;
-        if (l != null) l.event(name, value);
     }
 }

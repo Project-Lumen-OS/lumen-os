@@ -5,6 +5,7 @@
     <string name="eye_off_desc">Картинка больше не будет затемняться, когда кто-то смотрит в объектив. Берегите глаза и не смотрите прямо на источник света.</string>
     <string name="eye_on_title">Включить защиту глаз?</string>
     <string name="eye_on_desc">Камера и датчик расстояния следят за зоной перед объективом и затемняют картинку, когда кто-то смотрит в него.</string>
+    <string name="eye_first_on">Защита глаз включена. Выключить её можно в быстром меню.</string>
     <string name="ceiling_title">Установить на потолок?</string>
     <string name="ceiling_desc">Картинка переворачивается. Некоторые функции на потолке недоступны.</string>
     <string name="ceiling_confirm">Изменить</string>

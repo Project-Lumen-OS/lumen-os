@@ -20,11 +20,14 @@ import android.view.KeyEvent;
 import org.lumen.projector.Ui;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * The silence of a standby with the light off, while Android stays awake: every player paused, the sound muted and the audio
- * focus held from {@link #begin} to {@link #end}. What was muted here is marked ({@link PowerMarks}), so that an app that
- * starts again, or the next boot, gives the sound back; a mute of the user stays.
+ * focus held from {@link #begin} to {@link #end}. What is muted here is marked first ({@link PowerMarks}), so that an app that
+ * starts again, or the next boot, gives the sound back; a mute of the user stays. The mute comes when the mark is on the disk, some
+ * milliseconds into the standby, and the standby does not wait for it. Without the mark nothing is muted: the players are paused all the same,
+ * and only one that starts again by itself can be heard until it is paused too.
  *
  * <p>With a soundbar on HDMI ARC or eARC it is the master mute: AudioService forwards a mute of STREAM_MUSIC to the audio
  * system over CEC as a mute toggle, which could leave a soundbar muted or unmute one that the user muted. The master mute
@@ -44,6 +47,8 @@ final class QuietSession {
     private static boolean sRunning;
     /** The marks: STREAM_MUSIC, or the master mute, was muted here and must be given back. */
     private static boolean sMuted, sMasterMuted;
+    /** The mark that is on its way to the disk, null = none. */
+    private static Ask sAsked;
     private static AudioFocusRequest sFocus;
     private static BroadcastReceiver sVolumeWatch;
 
@@ -51,6 +56,13 @@ final class QuietSession {
     private static final Runnable REFOCUS = QuietSession::focusAgain;
 
     private QuietSession() { }
+
+    /** A mute that waits for its mark. */
+    private static final class Ask {
+        final String key;
+
+        Ask(String key) { this.key = key; }
+    }
 
     /** Reads what a process before this one has muted. */
     static void install(Context app) {
@@ -79,6 +91,10 @@ final class QuietSession {
     /** Android sleeps now, or the standby ends: the focus goes back. The mute stays until {@link #unmute}. */
     static void letGo() {
         sRunning = false;
+        if (sAsked != null) {                                    // nothing was muted yet: the mark goes, behind its own write
+            unmark(sAsked.key);
+            sAsked = null;
+        }
         Ui.main().removeCallbacks(REPAUSE);
         Ui.main().removeCallbacks(REFOCUS);
         unwatchVolume();
@@ -156,15 +172,21 @@ final class QuietSession {
                 Log.i(TAG, "music already muted (not by standby): left as it is");
                 return;
             }
-            sAudio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
-            if (!sMuted) {
+            if (sMuted) muteMusic();
+            else markFirst(K_MUTED, () -> {
+                if (sAudio.isStreamMute(AudioManager.STREAM_MUSIC)) return false;
                 sMuted = true;
-                PowerMarks.write(e -> e.putBoolean(K_MUTED, true));
-            }
-            Log.i(TAG, "music muted for standby");
+                muteMusic();
+                return true;
+            });
         } catch (Throwable t) {
             Log.w(TAG, "mute: " + t);
         }
+    }
+
+    private static void muteMusic() {
+        sAudio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+        Log.i(TAG, "music muted for standby");
     }
 
     private static void muteMaster() {
@@ -172,31 +194,61 @@ final class QuietSession {
             Log.i(TAG, "HDMI ARC/eARC output: master mute already set (not by standby): left as it is");
             return;
         }
-        sAudio.setMasterMute(true, 0);
-        if (!sMasterMuted) {
+        if (sMasterMuted) setMasterMute();
+        else markFirst(K_MASTER_MUTED, () -> {
+            if (sAudio.isMasterMute()) return false;
             sMasterMuted = true;
-            PowerMarks.write(e -> e.putBoolean(K_MASTER_MUTED, true));
-        }
+            setMasterMute();
+            return true;
+        });
+    }
+
+    private static void setMasterMute() {
+        sAudio.setMasterMute(true, 0);
         Log.i(TAG, "HDMI ARC/eARC output: master mute for standby (no CEC toggle)");
     }
 
-    /** Gives back what was muted here, also by a process before this one. */
-    static void unmute(String why) {
-        if (sMasterMuted) {
-            sMasterMuted = false;
-            PowerMarks.write(e -> e.putBoolean(K_MASTER_MUTED, false));
+    /**
+     * {@code mute} once its mark is on the disk, if the standby still runs then: whoever dies in between has not muted for good. It says
+     * false when there is nothing to mute any more.
+     */
+    private static void markFirst(String key, BooleanSupplier mute) {
+        final Ask mine = new Ask(key);
+        sAsked = mine;
+        PowerMarks.write(e -> e.putBoolean(key, true), kept -> {
+            if (sAsked != mine) return;
+            sAsked = null;
+            if (!kept) Log.w(TAG, "the mark of the mute is not on the disk: not muted, the players are only paused");
             try {
-                if (sAudio != null) sAudio.setMasterMute(false, 0);
+                if (kept && mute.getAsBoolean()) return;
+            } catch (Throwable t) {
+                Log.w(TAG, "mute: " + t);
+                if (key.equals(K_MUTED) ? sMuted : sMasterMuted) return;         // it may be muted all the same
+            }
+            unmark(key);
+        });
+    }
+
+    private static void unmark(String key) { PowerMarks.write(e -> e.putBoolean(key, false)); }
+
+    /** Gives back what was muted here, also by a process before this one. What does not succeed is owed to the end of the next standby or the next start. */
+    static void unmute(String why) {
+        if (sAudio == null) return;
+        if (sMasterMuted) {
+            try {
+                sAudio.setMasterMute(false, 0);
+                sMasterMuted = false;
+                unmark(K_MASTER_MUTED);
                 Log.i(TAG, "master mute off (" + why + ")");
             } catch (Throwable t) {
                 Log.w(TAG, "master unmute: " + t);
             }
         }
         if (!sMuted) return;
-        sMuted = false;
-        PowerMarks.write(e -> e.putBoolean(K_MUTED, false));
         try {
-            if (sAudio != null) sAudio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+            sAudio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+            sMuted = false;
+            unmark(K_MUTED);
             Log.i(TAG, "music unmuted (" + why + ")");
         } catch (Throwable t) {
             Log.w(TAG, "unmute: " + t);

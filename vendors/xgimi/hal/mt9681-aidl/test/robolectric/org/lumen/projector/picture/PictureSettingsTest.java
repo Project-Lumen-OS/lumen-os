@@ -84,7 +84,9 @@ public final class PictureSettingsTest extends Mt9681Evening {
         on("g0111");
         failed("Adobe is no gamut of the X50", choose(FeatureId.PICTURE_GAMUT, "adobe"));
         FakeVendor.answers("getDispColorSpace", 7);
-        assertThat(shows(FeatureId.PICTURE_GAMUT)).isNull();
+        assertWithMessage("read, and no option: the list stays open").that(shows(FeatureId.PICTURE_GAMUT)).isEmpty();
+        FakeVendor.loses("getDispColorSpace", true);
+        assertWithMessage("not read").that(shows(FeatureId.PICTURE_GAMUT)).isNull();
     }
 
     /** A slider that is moved leaves the others where they were. */
@@ -219,7 +221,7 @@ public final class PictureSettingsTest extends Mt9681Evening {
         done("the bright mode is no office", choose(FeatureId.PICTURE_COLOR_TEMP, "movie"), "setDlpLumensMode 16");
         done("again", choose(FeatureId.PICTURE_COLOR_TEMP, "movie"));
         FakeVendor.answers("getDlpLumensMode", 21);
-        assertWithMessage("the light of the performance mode").that(shows(FeatureId.PICTURE_COLOR_TEMP)).isNull();
+        assertWithMessage("the light of the performance mode").that(shows(FeatureId.PICTURE_COLOR_TEMP)).isEmpty();
     }
 
     /** Each content has its curve and the manual one, and a value only the manual one. */
@@ -247,7 +249,8 @@ public final class PictureSettingsTest extends Mt9681Evening {
         }
         for (int none : new int[] {9, 13}) {
             FakeVendor.answers("getTvGammaLevel", none);
-            assertThat(shows(FeatureId.PICTURE_GAMMA)).isNull();
+            assertThat(shows(FeatureId.PICTURE_GAMMA)).isEmpty();
+            assertWithMessage("only the manual curve has a value").that(read().hidden(FeatureId.PICTURE_GAMMA_INDEX)).isTrue();
         }
     }
 
@@ -312,7 +315,7 @@ public final class PictureSettingsTest extends Mt9681Evening {
             done(levels[i], choose(FeatureId.PICTURE_MEMC, levels[i]), "toggleFDBoost 0,0", "setMemcLevel 0," + i);
         }
         FakeVendor.answers("getMemcLevel", 4);
-        assertThat(shows(FeatureId.PICTURE_MEMC)).isNull();
+        assertThat(shows(FeatureId.PICTURE_MEMC)).isEmpty();
         FakeVendor.answers("getFDBoostStatus", 1);
         assertThat(shows(FeatureId.PICTURE_MEMC)).isEqualTo("original");
     }

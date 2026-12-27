@@ -10,15 +10,19 @@ import android.media.tv.TvInputInfo.TvInputSettings;
 import android.net.Uri;
 import android.provider.Settings;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.home.App;
+import org.lumen.testkit.PrefsDisk;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowSystemClock;
+import org.robolectric.util.ReflectionHelpers;
 
 /** Names of inputs from the Lumen Home of before 18 November: into the list of Android, once, and never over a name that is there. */
 @RunWith(RobolectricTestRunner.class)
@@ -42,10 +46,60 @@ public final class InputNamesTest {
 
     private void start() { InputNames.moveOnce(app, app.prefs()); }
 
+    /** Android has had the time to bring its list to the disk, and Home looks again. */
+    private void later() {
+        ShadowSystemClock.advanceBy(Duration.ofMillis(InputNames.SETTLE_MS));
+        start();
+    }
+
+    /** Home starts anew: it knows only what lies on the disk. */
+    private void powerCut() {
+        PrefsDisk.powerCut();
+        ReflectionHelpers.setField(app, "mPrefs", null);
+    }
+
+    private void boot() {
+        powerCut();
+        int n = Settings.Global.getInt(app.getContentResolver(), Settings.Global.BOOT_COUNT, 0);
+        Settings.Global.putInt(app.getContentResolver(), Settings.Global.BOOT_COUNT, n + 1);
+    }
+
     @Test public void theNamesMoveAndHomeForgetsThem() {
         ofHome(Map.of(ONE, "Саундбар: зал, слева", TWO, "Living room"));
         start();
         assertThat(android()).containsExactly(ONE, "Саундбар: зал, слева", TWO, "Living room");
+        assertThat(left()).isTrue();
+        later();
+        assertThat(android()).containsExactly(ONE, "Саундбар: зал, слева", TWO, "Living room");
+        assertThat(left()).isFalse();
+        assertThat(app.prefs().raw().contains(InputNames.GIVEN)).isFalse();
+    }
+
+    /** The power goes before Android has written its list: the next boot gives it the names again. */
+    @Test public void aPowerCutBeforeAndroidHasWrittenThemLosesNoName() {
+        ofHome(Map.of(ONE, "Soundbar", TWO, "Living room"));
+        start();
+        ofAndroid(Map.of());
+        boot();
+        start();
+        assertThat(android()).containsExactly(ONE, "Soundbar", TWO, "Living room");
+        later();
+        assertThat(left()).isFalse();
+    }
+
+    /** Home could not write down that it has given them, and is opened again: a newer name is still the newer one. */
+    @Test public void aDiskThatRefusesTheMarkCostsNoName() throws Exception {
+        ofHome(Map.of(ONE, "Soundbar", TWO, "Living room"));
+        assertThat(app.prefs().raw().edit().commit()).isTrue();       // Home had it on the disk long ago
+        PrefsDisk disk = new PrefsDisk(app).refuses();
+        start();
+        disk.accepts();
+        ofAndroid(Map.of(ONE, "Soundbar", TWO, "Console"));
+        powerCut();
+        assertThat(left()).isTrue();
+        start();
+        later();
+        assertThat(android()).containsExactly(ONE, "Soundbar", TWO, "Console");
         assertThat(left()).isFalse();
     }
 
@@ -53,6 +107,7 @@ public final class InputNamesTest {
         ofAndroid(Map.of(TWO, "Console"));
         ofHome(Map.of(ONE, "Soundbar", TWO, "Living room"));
         start();
+        later();
         assertThat(android()).containsExactly(ONE, "Soundbar", TWO, "Console");
         assertThat(left()).isFalse();
     }
@@ -63,12 +118,18 @@ public final class InputNamesTest {
         ofAndroid(Map.of(TWO, "Console"));                          // renamed one and took the name off the other
         start();
         assertThat(android()).containsExactly(TWO, "Console");
+        later();
+        assertThat(android()).containsExactly(TWO, "Console");
+        boot();
+        start();
+        assertThat(android()).containsExactly(TWO, "Console");
     }
 
     @Test public void aStartThatEndedBeforeHomeForgotIsMadeGood() {
         ofHome(Map.of(ONE, "Soundbar", TWO, "Living room"));
         ofAndroid(Map.of(ONE, "Soundbar", TWO, "Living room"));     // the end came right after this
         start();
+        later();
         assertThat(android()).containsExactly(ONE, "Soundbar", TWO, "Living room");
         assertThat(left()).isFalse();
     }
@@ -82,6 +143,7 @@ public final class InputNamesTest {
         }, app.prefs());
         assertThat(left()).isTrue();
         start();
+        later();
         assertThat(android()).containsExactly(TWO, "Living room");
         assertThat(left()).isFalse();
     }

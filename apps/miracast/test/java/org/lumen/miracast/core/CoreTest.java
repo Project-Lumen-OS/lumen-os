@@ -64,7 +64,7 @@ public final class CoreTest {
         check(!got.get(0).isRequest(), "parser: response is not a request");
         eq("12345678;timeout=30", got.get(0).header("Session"), "parser: session header");
         // interleaved binary frame skipped
-        byte[] inter = RtspParser.concat(new byte[] {'$', 0, 0, 3, 9, 9, 9}, b(m1));
+        byte[] inter = concat(new byte[] {'$', 0, 0, 3, 9, 9, 9}, b(m1));
         got = new RtspParser().feed(inter, 0, inter.length);
         eq(1, got.size(), "parser: interleaved frame skipped");
         // incomplete body waits
@@ -497,7 +497,7 @@ public final class CoreTest {
         // garbage before sync
         PesLog log3 = new PesLog();
         TsDemuxer d3 = new TsDemuxer(log3);
-        byte[] junk = RtspParser.concat(new byte[] {1, 2, 3}, w2.psi());
+        byte[] junk = concat(new byte[] {1, 2, 3}, w2.psi());
         d3.feed(junk, 0, junk.length);
         eq(2, log3.streams, "ts: resync after junk");
     }
@@ -578,11 +578,11 @@ public final class CoreTest {
         ByteArrayOutputStream ts = new ByteArrayOutputStream();
         ts.writeBytes(w.psi());
         ts.writeBytes(w.packetize(TsWriter.VIDEO_PID, TsWriter.pes(0xE0, 0, nal(1, 400), false)));     // P before key: dropped
-        byte[] sps = RtspParser.concat(nal(7, 20), nal(8, 8));
+        byte[] sps = concat(nal(7, 20), nal(8, 8));
         ts.writeBytes(w.packetize(TsWriter.VIDEO_PID, TsWriter.pes(0xE0, 0, sps, false)));             // parameter sets alone
         ts.writeBytes(w.packetize(TsWriter.VIDEO_PID, TsWriter.pes(0xE0, 3000, nal(5, 2000), false)));  // key without SPS
         ts.writeBytes(w.packetize(TsWriter.VIDEO_PID, TsWriter.pes(0xE0, 6000, nal(1, 700), false)));
-        byte[] aacPes = RtspParser.concat(adtsFrame(100), adtsFrame(120));
+        byte[] aacPes = concat(adtsFrame(100), adtsFrame(120));
         ts.writeBytes(w.packetize(TsWriter.AUDIO_PID, TsWriter.pes(0xC0, 3000, aacPes, true)));
         ts.writeBytes(w.packetize(TsWriter.VIDEO_PID, TsWriter.pes(0xE0, 9000, nal(1, 10), false)));
         List<byte[]> pk = TsWriter.rtp(ts.toByteArray(), 100);
@@ -697,7 +697,7 @@ public final class CoreTest {
                 TsWriter w = new TsWriter(TsDemuxer.ST_LPCM);
                 ByteArrayOutputStream ts = new ByteArrayOutputStream();
                 ts.writeBytes(w.psi());
-                byte[] key = RtspParser.concat(nal(7, 20), nal(8, 8), nal(5, 5000));
+                byte[] key = concat(nal(7, 20), nal(8, 8), nal(5, 5000));
                 ts.writeBytes(w.packetize(TsWriter.VIDEO_PID, TsWriter.pes(0xE0, 0, key, false)));
                 ts.writeBytes(w.packetize(TsWriter.VIDEO_PID, TsWriter.pes(0xE0, 3000, nal(1, 900), false)));
                 byte[] lpcm = new byte[4 + 1920];
@@ -721,7 +721,7 @@ public final class CoreTest {
                 await.apply("M5 teardown reply");
                 RtspMessage td = await.apply("TEARDOWN");
                 out.write(resp(td.cseq(), 200).serialize());
-                Thread.sleep(200);
+                while (in.read() >= 0) { }                       // the sink closes, not the source
             } catch (Throwable t) {
                 srcError.set(String.valueOf(t));
             }
@@ -781,5 +781,11 @@ public final class CoreTest {
         check(srcSaw.contains("body:wfd_idr_request"), "e2e: IDR request reached the source " + srcSaw);
         eq(List.of("K5028", "P900"), units.v.subList(0, Math.min(2, units.v.size())), "e2e: video units over UDP");
         eq(1920, units.pcm, "e2e: LPCM over UDP");
+    }
+
+    private static byte[] concat(byte[]... parts) {
+        java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+        for (byte[] p : parts) all.writeBytes(p);
+        return all.toByteArray();
     }
 }

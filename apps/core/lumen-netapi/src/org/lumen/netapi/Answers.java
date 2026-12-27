@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.netapi;
 
+import static org.lumen.netapi.Http.fields;
+
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
-import org.lumen.json.Json;
+import org.lumen.control.Projector;
 
 /** What every group of addresses says and reads alike: the answers and refusals, the body of a request and its values, the words of the commands. */
 final class Answers {
@@ -14,17 +16,17 @@ final class Answers {
 
     private Answers() { }
 
-    static Http.Response ok(Json.Obj o) { return new Http.Response(200, o.toString()); }
+    static Http.Response ok(Map<String, Object> fields) { return Http.json(200, fields); }
 
     static Http.Response error(int status, String code, String message) {
-        return new Http.Response(status, new Json.Obj().put("error", new Json.Obj().put("code", code).put("message", message)).toString());
+        return Http.json(status, fields("error", fields("code", code, "message", message)));
     }
 
-    static Http.Response outcome(Projector.Outcome o, Json.Obj done) throws Http.Bad {
+    static Http.Response outcome(Projector.Outcome o, Map<String, Object> done) throws Http.Bad {
         switch (o.kind) {
             case DONE: return ok(done);
-            case REFUSED: return new Http.Response(409, new Json.Obj().put("error", new Json.Obj().put("code", "refused")
-                    .put("message", "the projector does not allow this now").put("reason", o.reason)).toString());
+            case REFUSED: return Http.json(409, fields("error", fields("code", "refused",
+                    "message", "the projector does not allow this now", "reason", o.reason)));
             case NOT_READY: throw new Http.Bad(503, "not_ready", "the projector is not ready");
             case TIMEOUT: throw new Http.Bad(504, "timeout", "the projector did not answer in time");
             default: throw failed();
@@ -38,12 +40,7 @@ final class Answers {
         if (type == null || !type.toLowerCase(Locale.ROOT).startsWith("application/json")) {
             throw new Http.Bad(415, "unsupported_media_type", "send Content-Type: application/json");
         }
-        Object v;
-        try {
-            v = Json.parse(r.body);
-        } catch (Json.BadJson e) {
-            throw new Http.Bad(400, "bad_request", "the body is not JSON");
-        }
+        Object v = Http.parse(r.body);
         if (!(v instanceof Map)) throw new Http.Bad(400, "bad_request", "the body must be a JSON object");
         @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) v;
         return m;
@@ -75,6 +72,9 @@ final class Answers {
     static Http.Bad notAllowed() { return new Http.Bad(405, "method_not_allowed", "this endpoint does not take that method"); }
 
     static Http.Bad unauthorized() { return new Http.Bad(401, "unauthorized", "pair first: POST /v1/pair"); }
+
+    /** {@code what} is there and does not say its state now. */
+    static Http.Bad notReady(String what) { return new Http.Bad(503, "not_ready", what + " cannot be read now"); }
 
     static Http.Bad failed() { return new Http.Bad(500, "failed", "the projector did not take it"); }
 

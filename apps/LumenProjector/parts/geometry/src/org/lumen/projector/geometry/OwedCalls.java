@@ -11,15 +11,21 @@ import java.util.function.BiConsumer;
  * The closing calls that geometry screens and motors owe the vendor, written down before the call that opens them. A
  * process that dies with such a screen open or a motor running (crash, kill, app update) never sends its close and the
  * vendor stays as the screen put it: the next process sends what is still owed. A key is owed before its opening call
- * goes out and paid after its closing call returned; a closing call that throws stays owed.
+ * goes out and paid after its closing call returned; a closing call that throws stays owed. A key that does not reach the
+ * disk is not owed, and its opening call may not go out ({@link NotKept}).
  */
 public final class OwedCalls {
     /** Where the keys live. */
     public interface Store {
         boolean get(String key);
 
-        /** On disk when it returns true. */
+        /** {@code on}: on disk when it returns true; false: the key is as it was. Off: gone for this process at once. */
         boolean put(String key, boolean on);
+    }
+
+    /** The key did not reach the disk, so no later process would send the close: nothing was opened. */
+    public static final class NotKept extends Exception {
+        public NotKept(String key) { super(key + " is not on disk, so it is not opened"); }
     }
 
     public interface Call {
@@ -27,15 +33,7 @@ public final class OwedCalls {
     }
 
     /** One closing call and the key it pays. */
-    public static final class Close {
-        final String key;
-        final Call call;
-
-        public Close(String key, Call call) {
-            this.key = key;
-            this.call = call;
-        }
-    }
+    public record Close(String key, Call call) { }
 
     private final Store store;
     private final BiConsumer<String, Exception> lost;
@@ -48,11 +46,16 @@ public final class OwedCalls {
         this.lost = lost;
     }
 
-    /** Before the opening call. False: it is not on disk, a restarted process would not know of it. */
+    /** Before the opening call. False: it is not on disk, a restarted process would not know of it, and nothing may be opened. */
     public boolean owe(String key) {
-        mine.add(key);
-        return store.put(key, true);
+        boolean fresh = mine.add(key);
+        if (store.put(key, true)) return true;
+        if (fresh) mine.remove(key);
+        return false;
     }
+
+    /** As {@link #owe}, for an opening that has no other way to say no. */
+    public void mustOwe(String key) throws NotKept { if (!owe(key)) throw new NotKept(key); }
 
     /** A key that a dead process owed under another name. False as {@link #owe}. */
     boolean inherit(String key) { return store.put(key, true); }

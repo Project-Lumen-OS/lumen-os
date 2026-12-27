@@ -453,6 +453,58 @@ public final class GameHoldTest extends HoldEvening {
         assertThat(disk.owed).isFalse();
     }
 
+    /** The power may go right after the start: what it takes away is written down before, and nothing is owed for one that did not go out. */
+    @Test
+    void ultra120IsOwedBeforeTheGameStarts() {
+        vendor.has.put("ultra", 1);
+        vendor.gameEndsUltra = true;
+        int[] off = {0};
+        vendor.written = () -> {
+            if (vendor.has.get("ultra") != 0) return;
+            off[0]++;
+            assertThat(disk.owed).isTrue();
+        };
+        behind.put(1, PS5);
+        shown(1, MINUTE);
+        assertThat(off[0]).isAtLeast(1);
+        vendor.written = () -> { };
+        shown(0, MINUTE);
+        assertThat(disk.owed).isFalse();
+        vendor.refuses.add("game");
+        input(2, GameState.AUTO, GameState.BASIC_HFR);
+        behind.put(2, PS5);
+        assertThat(shown(2, MINUTE)).contains("game=on");
+        assertWithMessage("the vendor said no to the start").that(disk.owed).isFalse();
+    }
+
+    /** The start would take it from the user, and after a power cut nobody would give it back. */
+    @Test
+    void withoutUltra120OnTheDiskNoGameModeStarts() {
+        vendor.has.put("ultra", 1);
+        vendor.gameEndsUltra = true;
+        disk.ultraFull = true;
+        behind.put(1, PS5);
+        assertThat(shown(1, 10 * MINUTE)).isEmpty();
+        assertThat(told).containsExactly("refused");
+        assertThat(disk.kept).isEmpty();
+        assertThat(vendor.has.get("ultra")).isEqualTo(1);
+    }
+
+    @Test
+    void ultra120ThatTheVendorDoesNotTakeBackStaysOwed() {
+        disk.owed = true;
+        vendor.has.put("ultra", 0);
+        vendor.refuses.add("ultra");
+        vendor.deaf.add("ultra");
+        assertThat(shown(0, MINUTE)).containsExactly("ultra=1");
+        assertThat(disk.owed).isTrue();
+        vendor.refuses.clear();
+        vendor.deaf.clear();
+        shown(1, MINUTE);
+        assertThat(shown(0, MINUTE)).containsExactly("ultra=1");
+        assertThat(disk.owed).isFalse();
+    }
+
     @Test
     void ultra120ThatWasOffStaysOff() {
         vendor.gameEndsUltra = true;

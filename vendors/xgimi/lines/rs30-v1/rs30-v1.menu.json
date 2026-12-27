@@ -1,6 +1,6 @@
 {
   "include": "vendors/xgimi/lines/rs30/rs30.menu.json",
-  "note": "RS30 old line (athena3pro, athena3promax, athena3ultra, athena3ultramax): their stock trees are the G0155 tree (athena35ultramax) node for node but these: picture mode 40 is office (image_mode_office_athena3), the colour temperature of image_mode_4_color_temp_athena3 (17 warm), motion compensation without the original frame (no real_cinema_mode), no rainbow reduction row, the wall colour row only from v1.2.27, a screen memory row (not offered: no lens memory calls in the table), the single iris on the Pro, Pro Max and Ultra. Evidence: research/stock_v*.tsv and each model's research/stock_v1227.tsv.",
+  "note": "RS30 old line (athena3pro, athena3promax, athena3ultra, athena3ultramax): their stock trees are the G0155 tree (athena35ultramax) node for node but these: picture mode 40 is office (image_mode_office_athena3), the colour temperature of image_mode_4_color_temp_athena3 (17 warm), motion compensation without the original frame (no real_cinema_mode), no rainbow reduction row, the wall colour row only from v1.2.27, a screen memory row (not offered: no lens memory calls in the table), the single iris on the Pro, Pro Max and Ultra. Evidence: stock/v*.tsv and each model's stock/v1.2.27.tsv.",
   "features": {
     "picture.mode": {
       "options": [
@@ -36,6 +36,6 @@
   "off": {
     "picture.iris_light": "the single iris (f/5.0) of G0114 / G0124 / G0125 is not the option's f/5.5 / f/7; G0115's own firmware xgimipq.db is not read (vendors/xgimi/lines/rs30-v1/hal/stock_rows.tsv)",
     "picture.anti_rbe picture.anti_rbe_off_3d": "no picture_anti_rbe node in the old line's tree and no supported_rainbow_reduction in its feature.xml",
-    "zoom.memory": {"state": "adapter", "why": "the stock settings keep whole screens (screen_memory): no code for that in Lumen, and the calls of the list of lens positions (NimbleOpticalPos) are not in the tables of this line"}
+    "zoom.memory": {"state": "adapter", "why": "the stock settings keep whole screens (screen_memory) in the app AgileWall: ten places of the pan-tilt head, numbers 11 to 20, each with the four corners of its picture, stored with savePantiltLocationInfo (SystemManager 126), read with 127 and taken away with 128. On a head of support_pantilt_type 1, as this line has it, no call goes to a stored place: the user turns the projector by hand, setNimbleWallHandStartEnable (155) makes the vendor know the place again and getCurrentNimbleWall (133) says which one it is; pantiltElectricMove with these numbers is for the heads of type 2. Read in the same app of the X50 v1.2.54, not in the package of this line. Missing: AgileWall and libxgimi.so of the RS30 v1.2.27, and one log of a projector that is turned to a stored screen. The list of lens positions (NimbleOpticalPos) is not in the tables of this line"}
   }
 }

@@ -30,6 +30,8 @@ module    lumen-ui
 # the one HDMI port state (org.lumen.tvinput PortState) for the menu HDMI page and the Source key
 module    lumen-hdmiports
 module    lumen-source
+# the windows of this app, their pages and rows (apps/core/lumen-panel/README.md): everything that is shown over the picture stands on them
+module    lumen-panel
 # the projector menu: the quick menu and All settings (apps/core/lumen-menu/README.md). A model with a game menu adds lumen-gamemenu
 module    lumen-menu
 # the statistics
@@ -37,12 +39,10 @@ module    lumen-stats
 # what of the projector may leave it (the unit, never the serial) and the switch "No contact with Lumen servers"
 module    lumen-privacy
 module    lumen-audio
-# the keys and the volume for somebody outside of the remote
+# the projector for somebody outside of the remote: what he may ask (Projector, answered by the menu), and the keys and the volume on Android
 module    lumen-control
-module    lumen-json
-# the menu engine's face for Lumen Core (Core API: features, read, set, run, open, control); the network control API
-# itself is an app of its own now (netapi of lumen-modules), reaching it through Core
-file      apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java src/org/lumen/netapi/Projector.java
+module    lumen-control-android
+library   gson
 # Lumen Core: the door of Lumen Store modules (apps/core/lumen-core) and the
 # module API it shares with the Store and the modules
 module    lumen-module-api

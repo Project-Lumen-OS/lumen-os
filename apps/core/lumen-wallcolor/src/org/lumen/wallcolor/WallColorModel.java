@@ -9,7 +9,7 @@ import java.io.Reader;
  * One model's wall colour data (devices/&lt;c&gt;/wallcolor.conf, in the app as assets/lumen_wallcolor/model.conf):
  * key=value lines, # comments. The module reads the card text variant (stock: support_ambient_light picks
  * wall_color_calibration_dialog_desc or _desc_no) and the stock pattern type (support_wall_color_adjust_type);
- * the camera and HAL rows are the model's record (the vendor opens the camera itself, the codes live in hal/codes.tsv).
+ * the camera and HAL rows are the model's record (the vendor opens the camera itself, the calls are in calls.tsv of its adapter).
  */
 public final class WallColorModel {
     /** The pattern type the module draws (stock type 3, the dark pattern). */

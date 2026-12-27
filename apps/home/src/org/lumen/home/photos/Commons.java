@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.photos;
 
-import org.lumen.json.Json;
-
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
-import java.util.TimeZone;
 
 /**
  * The Gallery screensaver's source without any key: Wikimedia Commons' featured pictures of landscapes, mountains and
@@ -49,9 +46,7 @@ final class Commons {
     static String start(Random rnd, long now) {
         long span = Math.max(1, now - FIRST_MS);
         long t = FIRST_MS + (long) (rnd.nextDouble() * span);
-        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT);
-        f.setTimeZone(TimeZone.getTimeZone("UTC"));
-        return f.format(new Date(t));
+        return Instant.ofEpochMilli(t).truncatedTo(ChronoUnit.SECONDS).toString();
     }
 
     static List<GalleryArt> parse(String json) {
@@ -66,9 +61,9 @@ final class Commons {
             Object infos = page.get("imageinfo");
             if (!(infos instanceof List) || ((List<?>) infos).isEmpty() || !(((List<?>) infos).get(0) instanceof Map)) continue;
             Map<?, ?> ii = (Map<?, ?>) ((List<?>) infos).get(0);
-            String title = Json.str(page, "title", null), thumb = Json.str(ii, "thumburl", null);
-            int w = (int) Json.num(ii, "width", 0), h = (int) Json.num(ii, "height", 0);
-            if (title == null || thumb == null || !thumb.startsWith("https://") || !"image/jpeg".equals(Json.str(ii, "mime", null))) continue;
+            String title = Unsplash.text(page, "title"), thumb = Unsplash.text(ii, "thumburl");
+            int w = Unsplash.whole(ii, "width"), h = Unsplash.whole(ii, "height");
+            if (title == null || thumb == null || !thumb.startsWith("https://") || !"image/jpeg".equals(Unsplash.text(ii, "mime"))) continue;
             if (w < THUMB_W || h <= 0 || w < h * MIN_RATIO || w > h * MAX_RATIO) continue;
             Map<?, ?> meta = Unsplash.map(ii, "extmetadata");
             String author = author(value(meta, "Artist")), licence = licence(value(meta, "LicenseShortName"));
@@ -153,6 +148,6 @@ final class Commons {
     }
 
     private static String value(Map<?, ?> meta, String key) {
-        return Json.str(Unsplash.map(meta, key), "value", null);
+        return Unsplash.text(Unsplash.map(meta, key), "value");
     }
 }

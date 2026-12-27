@@ -11,7 +11,6 @@ import org.lumen.projector.hal.VendorEvents;
 import org.lumen.xgimi.audio.PathSwitch;
 import org.lumen.xgimi.audio.VendorAudio;
 import org.lumen.xgimi.audio.VendorCall;
-import org.lumen.xgimi.audio.VendorOutput;
 
 /**
  * How the shared switch of the vendor's audio path and the split of the volume (vendors/xgimi/modules/xgimi-audio PathSwitch, StockVolume) reach this vendor: IGmAudioManager 2

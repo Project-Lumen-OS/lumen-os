@@ -129,6 +129,13 @@ branch that folds lists every fold (file, old value, new token, new value) in it
 after renders, and a visible change the owner did not ask for is undone. A value with no token within the tolerance
 gets a new scale step (or role), never a raw number.
 
+## Why Theme.java is one long file
+
+Nobody reads it to find a value: tokens.json is the source, and the name of a role is enough in the code. It stays one generated file of constants because
+pure Java classes and the tests on a computer use the same values, which resources of Android could not give them, and because a constant that the code
+names is checked by the compiler and costs nothing at run time. In several files every place that names a token would change and nothing would be shorter.
+What keeps it short is a token less: a variant goes with its last place.
+
 ## Adding a token
 
 1. Prefer an existing role. Add a role when a new kind of use appears (name the use: `OVERLAY_TITLE`, not `SIZE_26`), a value

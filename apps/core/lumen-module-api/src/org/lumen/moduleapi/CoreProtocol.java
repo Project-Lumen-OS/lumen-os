@@ -35,7 +35,8 @@ public final class CoreProtocol {
      * Level 13: {@link #HUD_LINE} (the module Picture HUD gives the line that was Core's own until then).
      * Level 14: the rates of signal.info one by one ({@link #KEY_RATE_MILLI}, {@link #KEY_VIDEO_MILLI},
      * {@link #KEY_PANEL_HZ}, {@link #KEY_ANDROID_CENTI}).
-     * Level 15: several parameters in one {@link #KMOD_PARAM}.
+     * Level 15: several parameters in one {@link #KMOD_PARAM}; OP_READ tells what the projector did not say ({@link #KEY_UNREAD}, and for one id
+     * {@link #ERR_NOT_READY}); OP_SET answers the value that is there after it ({@link #KEY_VALUE}).
      */
     public static final int API = 15;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
@@ -473,6 +474,8 @@ public final class CoreProtocol {
     /** OP_READ without an id: parallel arrays of ids and values. */
     public static final String KEY_IDS = "ids";
     public static final String KEY_VALUES = "values";
+    /** OP_READ without an id (level 15): the ids whose value the projector has and did not say now. No value may stand in for theirs. */
+    public static final String KEY_UNREAD = "unread";
     /** OP_FEATURES: parallel arrays (ids, kinds, options joined by '|', min, max). */
     public static final String KEY_KINDS = "kinds";
     public static final String KEY_OPTIONS = "options";

@@ -2,87 +2,63 @@
 package org.lumen.sensors;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
+
+import org.lumen.signal.SignalText;
 
 /** What the sensor card draws: sections and label / value rows, only rows with a value. Pure, host tested. */
 public final class SensorSheet {
-    /** Texts of the current language: lumen_sensors_&lt;key&gt; (Words.get formats the arguments). */
-    public interface Words {
-        String get(String key, Object... args);
-
-        char decimal();
-    }
-
-    public static final class Row {
-        public final boolean section;
-        public final String key, label, value;
-
-        Row(boolean section, String key, String label, String value) {
-            this.section = section;
-            this.key = key;
-            this.label = label;
-            this.value = value;
-        }
-
+    public record Row(boolean section, String key, String label, String value) {
         @Override public String toString() { return section ? "# " + label : label + " = " + value; }
     }
 
-    public static final String SEC_TEMP = "sec_temp", SEC_POSITION = "sec_position", SEC_SYSTEM = "sec_system";
+    /** The full sheet, and the rows of the small card. */
+    public final List<Row> rows = new ArrayList<>(), cardRows = new ArrayList<>();
 
-    public final List<Row> rows = new ArrayList<>();
-    public final List<Row> cardRows = new ArrayList<>();
+    private final Set<SensorItem> items;
+    /** the texts lumen_sensors_&lt;key&gt; */
+    private final SignalText.Words w;
 
-    private SensorSheet() {}
-
-    public static SensorSheet build(SensorValues v, Set<SensorItem> items, Words w) {
-        SensorSheet s = new SensorSheet();
-        List<Row> temp = new ArrayList<>(), pos = new ArrayList<>(), sys = new ArrayList<>();
-        add(temp, items, SensorItem.TEMP_SYSTEM, w, "temp_system", deg(v.tempSystem, w));
-        add(temp, items, SensorItem.TEMP_LIGHT, w, "temp_light", deg(v.tempLight, w));
-        add(temp, items, SensorItem.TEMP_DMD, w, "temp_dmd", deg(v.tempDmd, w));
-        add(temp, items, SensorItem.TEMP_SOC, w, "temp_soc", deg(v.tempSoc, w));
-        add(pos, items, SensorItem.TOF, w, "tof", v.tofMm == null ? null : w.get("metres", dec(v.tofMm / 1000.0, 2, w)));
-        add(pos, items, SensorItem.MOTION, w, "accel", axes(v.accel, 1000.0, 2, w));
-        add(pos, items, SensorItem.MOTION, w, "gyro", axes(v.gyro, 1.0, 0, w));
-        add(sys, items, SensorItem.CPU, w, "cpu", pct(v.cpuPercent, w));
-        add(sys, items, SensorItem.RAM, w, "ram", pct(v.ramPercent, w));
-        section(s, SEC_TEMP, temp, w);
-        section(s, SEC_POSITION, pos, w);
-        section(s, SEC_SYSTEM, sys, w);
-        for (List<Row> part : java.util.Arrays.asList(temp, sys)) {
-            for (Row r : part) if (cardKey(r.key)) s.cardRows.add(r);
-        }
-        return s;
+    public SensorSheet(SensorValues v, Set<SensorItem> items, SignalText.Words w) {
+        this.items = items;
+        this.w = w;
+        section("sec_temp", degrees(SensorItem.TEMP_SYSTEM, v.tempSystem), degrees(SensorItem.TEMP_LIGHT, v.tempLight),
+                degrees(SensorItem.TEMP_DMD, v.tempDmd), degrees(SensorItem.TEMP_SOC, v.tempSoc));
+        section("sec_position", row(SensorItem.TOF, "tof", v.tofMm == null ? null : w.get("metres", number(v.tofMm / 1000.0, 2))),
+                row(SensorItem.MOTION, "accel", axes(v.accel, 1000.0, 2)), row(SensorItem.MOTION, "gyro", axes(v.gyro, 1.0, 0)));
+        section("sec_system", percent(SensorItem.CPU, v.cpuPercent), percent(SensorItem.RAM, v.ramPercent));
     }
 
-    private static boolean cardKey(String key) {
-        for (SensorItem i : SensorItem.values()) if (i.card && i.token.equals(key)) return true;
-        return false;
+    private void section(String key, Row... all) {
+        List<Row> there = Arrays.stream(all).filter(Objects::nonNull).toList();
+        if (there.isEmpty()) return;
+        rows.add(new Row(true, key, w.get(key), null));
+        rows.addAll(there);
     }
 
-    private static void add(List<Row> to, Set<SensorItem> items, SensorItem i, Words w, String key, String value) {
-        if (value != null && items.contains(i)) to.add(new Row(false, i.card ? i.token : key, w.get(key), value));
+    /** The row {@code key} of {@code i}, null when it is not read here or has no value; on the small card too where the item is. */
+    private Row row(SensorItem i, String key, String value) {
+        if (value == null || !items.contains(i)) return null;
+        Row r = new Row(false, key, w.get(key), value);
+        if (i.card) cardRows.add(r);
+        return r;
     }
 
-    private static void section(SensorSheet s, String key, List<Row> rows, Words w) {
-        if (rows.isEmpty()) return;
-        s.rows.add(new Row(true, key, w.get(key), null));
-        s.rows.addAll(rows);
-    }
+    private Row degrees(SensorItem i, Integer c) { return row(i, i.token, c == null ? null : w.get("degrees", c)); }
 
-    static String deg(Integer c, Words w) { return c == null ? null : w.get("degrees", c); }
-
-    static String pct(Integer p, Words w) { return p == null ? null : w.get("percent", p); }
+    private Row percent(SensorItem i, Integer p) { return row(i, i.token, p == null ? null : w.get("percent", p)); }
 
     /** "x 0,01  y -0,02  z 1,00": three axes, the units as the vendor reports them divided by {@code div}. */
-    static String axes(int[] a, double div, int digits, Words w) {
+    private String axes(int[] a, double div, int digits) {
         if (a == null || a.length < 3) return null;
-        return "x " + dec(a[0] / div, digits, w) + "  y " + dec(a[1] / div, digits, w) + "  z " + dec(a[2] / div, digits, w);
+        return "x " + number(a[0] / div, digits) + "  y " + number(a[1] / div, digits) + "  z " + number(a[2] / div, digits);
     }
 
-    static String dec(double v, int digits, Words w) {
-        String s = String.format(java.util.Locale.ROOT, "%." + digits + "f", v);
-        return s.replace('.', w.decimal()).replace('-', '\u2212');
+    private String number(double v, int digits) {
+        return String.format(Locale.ROOT, "%." + digits + "f", v).replace('.', w.decimal()).replace('-', '\u2212');
     }
 }

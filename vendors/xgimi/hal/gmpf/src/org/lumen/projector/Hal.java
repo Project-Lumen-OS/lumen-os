@@ -254,7 +254,7 @@ public final class Hal {
         HalToggle t;
         try {
             t = HalToggle.valueOf(name);
-        } catch (Throwable e) {
+        } catch (IllegalArgumentException e) {
             return false;
         }
         HalController.get(ctx).setToggle(t, on, m -> cb.accept(byName(m)));
@@ -291,6 +291,4 @@ public final class Hal {
 
     // ------------------------------------------------------------------ focus events
     public static void addFocusEventListener(FocusEventListener l) { LISTENERS.addIfAbsent(l); }
-
-    public static void removeFocusEventListener(FocusEventListener l) { LISTENERS.remove(l); }
 }

@@ -8,19 +8,18 @@ import org.lumen.gradle.apps.AppRules
 import org.lumen.gradle.apps.AssembleApps
 import org.lumen.gradle.apps.GmsProps
 import org.lumen.gradle.apps.NativeLibraries
+import org.lumen.gradle.apps.NdkTask
 import org.lumen.gradle.apps.PackageRow
 import org.lumen.gradle.apps.PackageTable
 import org.lumen.gradle.apps.ShowPackages
-import org.lumen.gradle.suite.SuiteKind.PACKAGING
-import org.lumen.gradle.suite.SuiteRun
-import org.lumen.gradle.suite.isolated
-import org.lumen.gradle.suite.suites
+import org.lumen.models.Models
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
 // The packages of the images, one task for each: `apps` makes all of them, `app -Papp=LumenHome` one. apps/packages.tsv names them. The sources come from
 // assembleApps, one directory for each key. Nothing here knows what is in a package: that is said by its sources.
-val table = PackageTable(providers.fileContents(layout.projectDirectory.file("apps/packages.tsv")).asText.get(), providers.fileContents(layout.projectDirectory.file("registry.toml")).asText.get())
+val table = PackageTable(providers.fileContents(layout.projectDirectory.file("apps/packages.tsv")).asText.get(),
+    Models(projectDir.resolveSibling("devices").list().orEmpty().toList(), { name -> providers.fileContents(layout.projectDirectory.file("../$name")).asText.orNull }))
 val out = layout.buildDirectory.dir("apps")
 val packages = out.map { it.dir("packages") }
 val imagePackages = packages
@@ -37,8 +36,7 @@ fun stored(name: String): File {
     val row = lock.lines().map { it.split('\t') }.firstOrNull { it.size > 3 && it[1] == name } ?: error("inputs.lock has no file $name")
     return kept.resolve("inputs/${row[3]}")
 }
-/** The Android SDK for this task, which counts as a reader of that input from now on. */
-fun Task.sdkPlace(): File = isolated("androidSdk").orNull?.takeIf(String::isNotBlank)?.let { projectDir.parentFile.resolve(it) } ?: variable("ANDROID_HOME") ?: variable("ANDROID_SDK_ROOT") ?: kept.resolve("android-sdk")
+fun sdkPlace(): File = named("androidSdk") ?: variable("ANDROID_HOME") ?: variable("ANDROID_SDK_ROOT") ?: kept.resolve("android-sdk")
 val trees: Provider<Directory> = tasks.named<AssembleApps>("assembleApps").flatMap { it.destination }
 /** With -Papp only these are assembled. */
 val asked: Provider<List<PackageRow>> = providers.gradleProperty("app").map(table::asked)
@@ -60,8 +58,7 @@ fun AppRules.asks(what: String) {
     // Both outputs of assembleApps lie in it.
     sources.set(layout.buildDirectory.dir("app-sources"))
     dependsOn("assembleApps")
-    dependsOn("compileImagePlan")
-    runtime.from(layout.buildDirectory.file("classes/plan.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
+    runtime.from(project.extra["planner"] as FileCollection)
     tables.from(fileTree("..") {
         for (place in listOf("devices", "vendors")) include("$place/**/*.toml", "$place/**/*.tsv", "$place/**/keylayout/*.kl", "$place/*/certs/platform.x509.pem")
         include("image-plan/layer/plans/*.tsv", "apps/core/lumen-report/image/lumen_scrub.sh")
@@ -74,17 +71,11 @@ val appRules = tasks.register<AppRules>("appRules") {
     keys.set(asked.map { rows -> rows.map { it.key } }.orElse(emptyList()))
     answer.set(out.map { it.file("rules.txt") })
 }
-suites.add("appRulesTest", PACKAGING, "org.lumen.imageplan.apprules.AppRulesTestKt")
-tasks.register<SuiteRun>("appRulesTest") {
-    group = "verification"
-    description = "Plant one fault after another into the sources of made-up apps and their tables, and require that the rules name it (-PappRulesCase=id,id)."
-    dependsOn("compilePlanTests")
-    val selection = providers.gradleProperty("appRulesCase").orElse("all")
-    classpath = files(layout.buildDirectory.file("classes/plan.jar"), layout.buildDirectory.file("classes/check.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
-    mainClass.set("org.lumen.imageplan.apprules.AppRulesTestKt")
-    maxHeapSize = "128m"
-    takes(listOf(scratch.get().asFile, selection.get()))
-}
+
+// The libraries of others that a recipe or a module.conf may name. Each comes alone, so what one of them needs while it runs has to be named too.
+val appLibraries = configurations.create("appLibraries") { isCanBeConsumed = false; isTransitive = false }
+the<VersionCatalogsExtension>().named("libs").findBundle("apps").get().get().forEach { dependencies.add(appLibraries.name, it) }
+
 // Any package of a code will do, for each one is held to the sources of its code.
 val treeOfCode = table.rows.groupBy { it.code }.mapValues { (code, rows) ->
     trees.zip(asked.map { all -> all.firstOrNull { it.code == code } ?: rows.first() }.orElse(rows.first())) { all, row -> all.dir(row.key) }
@@ -107,44 +98,43 @@ val codes = treeOfCode.mapValues { (code, tree) ->
         key.set(code)
         this.tree.set(tree)
         generated.set(resourceTasks.getValue(code).flatMap { it.generated })
+        libraries.from(appLibraries)
         platform.set(androidPlatform.flatMap { it.destination })
         sdk.set(androidPlatform.flatMap { it.sdk })
         destination.set(out.map { it.dir("code/$code") })
     }
 }
-/** The version of the NDK [name] in android-sdk.lock. */
-fun ndkOf(name: String): String = providers.fileContents(layout.projectDirectory.file("../android-sdk.lock")).asText.get().lines().single { it.startsWith("android-ndk-$name-") }.split('\t')[1]
-// Two files for each processor, which the rows made/gmsprops/ of the layer put into every image. The build cache keeps them, so of several computers only the first one needs the NDK.
+// What is compiled for the processor, each with its NDK of android-sdk.lock. The build cache keeps what comes out, so of several computers only the first one needs the NDK. That one brings it by itself.
+fun NdkTask.takes(name: String, property: String) {
+    release.set(name)
+    named(property)?.let(ndk::set)
+    root.set(projectDir.parentFile)
+    sdk.set(sdkPlace())
+    cache.set(kept)
+    named("lumenInputs")?.let(offer::set)
+    offline.set(gradle.startParameter.isOffline)
+    licence.set(providers.gradleProperty("acceptAndroidSdkLicence"))
+    // The same build may only be bringing it.
+    mustRunAfter(rootProject.tasks.named { it == "sdk" })
+}
+// Two files for each processor, which the rows made/gmsprops/ of the layer put into every image.
 tasks.register<GmsProps>("gmsProps") {
     description = "Compile the Google sign-in helper of the images with the NDK r27c, and compare it with its recorded SHA-256."
     sources.set(layout.projectDirectory.dir("../lineage/gmsprops/src"))
     digests.set(layout.projectDirectory.file("../devices/_image/gmsprops/gmsprops.sha256"))
-    val version = ndkOf("r27c")
-    revision.set(version)
-    ndk.set(named("imageNdk") ?: sdkPlace().resolve("ndk/$version"))
+    takes("r27c", "imageNdk")
     destination.set(layout.buildDirectory.dir("images/made/gmsprops"))
-    mustRunAfter(rootProject.tasks.named { it == "sdk" })
 }
 val AIR_PLAY = "LumenAirPlay"
-// The one app with code for the processor. No image has it. It is compiled out of four projects of others, which the root project unpacks out of inputs.lock (AirPlaySource), by
-// the NDK r29, which the task brings itself where it is missing. The build cache keeps the libraries, so a build that has them there needs neither.
+// The one app with code for the processor. No image has it. It is compiled out of four projects of others, which the root project unpacks out of inputs.lock (AirPlaySource).
 val nativeAirPlay = tasks.register<NativeLibraries>("nativeAirPlay") {
     description = "Compile the receiver of LumenAirPlay for both processors with the NDK r29, out of the sources of others in inputs.lock."
     app.set(AIR_PLAY)
     jni.set(layout.projectDirectory.dir("../apps/airplay/jni"))
     others.from(rootProject.tasks.named { it.startsWith("airPlaySource-") })
-    revision.set(ndkOf("r29"))
-    root.set(projectDir.parentFile)
-    sdk.set(sdkPlace())
-    cache.set(kept)
-    named("androidNdk")?.let(ndk::set)
-    named("lumenInputs")?.let(offer::set)
-    offline.set(gradle.startParameter.isOffline)
-    licence.set(providers.gradleProperty("acceptAndroidSdkLicence"))
+    takes("r29", "androidNdk")
     jobs.set(gradle.startParameter.maxWorkerCount)
     destination.set(out.map { it.dir("native/AirPlay") })
-    // The same build may only be bringing the NDK.
-    mustRunAfter(rootProject.tasks.named { it == "sdk" })
 }
 val made: Map<PackageRow, TaskProvider<AppPackage>> = table.rows.associateWith { row ->
     tasks.register<AppPackage>("package${row.key}") {

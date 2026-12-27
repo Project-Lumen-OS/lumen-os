@@ -110,17 +110,17 @@ class EdidDolbyTest {
 
     @Test void composeTakesBothLayersAndLeavesAnUnchangedFileAlone() {
         byte[] dv = dvLike(), plain = EdidAudioTest.stockLike();
-        assertThat(EdidDolby.compose(dv, 0, false)).isSameInstanceAs(dv);
-        assertThat(EdidDolby.compose(plain, 0, true)).isSameInstanceAs(plain);
-        assertThat(EdidDolby.compose(dv, 0, true)).isEqualTo(EdidDolby.withoutDv(dv));
-        assertThat(EdidDolby.compose(dv, 6, false)).isEqualTo(EdidAudio.withPcm(dv, 6, 0));
-        byte[] both = EdidDolby.compose(dv, 8, true);
+        assertThat(EdidDolby.compose(dv, 0, false, -1)).isSameInstanceAs(dv);
+        assertThat(EdidDolby.compose(plain, 0, true, -1)).isSameInstanceAs(plain);
+        assertThat(EdidDolby.compose(dv, 0, true, -1)).isEqualTo(EdidDolby.withoutDv(dv));
+        assertThat(EdidDolby.compose(dv, 6, false, -1)).isEqualTo(EdidAudio.withPcm(dv, 6, 0));
+        byte[] both = EdidDolby.compose(dv, 8, true, -1);
         EdidAudio.Info i = EdidAudio.parse(dv);
         assertThat(diff(dv, both)).containsExactly(i.lpcm, i.spk, EdidDolby.oui(dv), 255).inOrder();
         assertThat(EdidAudio.parse(both).channels).isEqualTo(8);
         assertThat(EdidDolby.hasDv(both)).isFalse();
-        assertThat(EdidDolby.compose(plain, 8, true)).isEqualTo(EdidAudio.withPcm(plain, 8, 0));
-        assertThrows(IllegalArgumentException.class, () -> EdidDolby.compose(dv, 5, true));
+        assertThat(EdidDolby.compose(plain, 8, true, -1)).isEqualTo(EdidAudio.withPcm(plain, 8, 0));
+        assertThrows(IllegalArgumentException.class, () -> EdidDolby.compose(dv, 5, true, -1));
     }
 
     @Test void theGateTakesTheLayersAndNothingElse() {
@@ -129,7 +129,7 @@ class EdidDolbyTest {
         EdidAudio.Info i = EdidAudio.parse(dv);
         for (int ch : new int[] {0, 6, 8}) {
             for (boolean off : new boolean[] {false, true}) {
-                assertThat(EdidDolby.allowed(dv, EdidDolby.compose(dv, ch, off))).isTrue();
+                assertThat(EdidDolby.allowed(dv, EdidDolby.compose(dv, ch, off, -1))).isTrue();
             }
         }
         assertThat(EdidDolby.allowed(dv, dv.clone())).isTrue();
@@ -185,7 +185,7 @@ class EdidDolbyTest {
             Assumptions.assumeTrue(models != null);
             Arrays.sort(models);
             for (File m : models) {
-                File[] fs = new File(m, "tv").listFiles((d, n) -> HdmiAudioCap.port(n) > 0);
+                File[] fs = new File(m, "tv").listFiles((d, n) -> EdidCap.port(n) > 0);
                 if (fs == null) continue;
                 Arrays.sort(fs);
                 for (File f : fs) {
@@ -198,7 +198,7 @@ class EdidDolbyTest {
                     byte[] stock = Files.readAllBytes(real);
                     if (!EdidAudio.checksumsOk(stock)) continue;
                     if (!EdidDolby.hasDv(stock)) {
-                        assertThat(EdidDolby.compose(stock, 0, true)).isSameInstanceAs(stock);
+                        assertThat(EdidDolby.compose(stock, 0, true, -1)).isSameInstanceAs(stock);
                         other++;
                         continue;
                     }
@@ -207,7 +207,7 @@ class EdidDolbyTest {
                     assertThat(diff(stock, off)).hasSize(2);
                     assertThat(EdidDolby.allowed(stock, off)).isTrue();
                     for (int ch : new int[] {6, 8}) {
-                        byte[] both = EdidDolby.compose(stock, ch, true);
+                        byte[] both = EdidDolby.compose(stock, ch, true, -1);
                         int n = diff(stock, both).size();
                         most = Math.max(most, n);
                         assertThat(n).isAtMost(EdidDolby.MAX_DIFF);
@@ -233,11 +233,11 @@ class EdidDolbyTest {
                             assertThat(EdidDolby.allowed(stock, both)).isTrue();
                             assertThat(EdidDolby.targetMin(both)).isEqualTo(floor);
                         }
-                        assertThat(EdidDolby.compose(stock, 8, true, floor)).isEqualTo(EdidDolby.compose(stock, 8, true));
+                        assertThat(EdidDolby.compose(stock, 8, true, floor)).isEqualTo(EdidDolby.compose(stock, 8, true, -1));
                     }
                     System.out.println("dv " + root.replaceAll(".*/devices/", "") + " " + m.getName() + " " + f.getName()
                             + " oui@0x" + Integer.toHexString(EdidDolby.oui(stock)) + " off=2 pcm+off=" + diff(stock,
-                            EdidDolby.compose(stock, 8, true)).size() + " min=" + EdidDolby.targetMin(stock) + " pcm+floor="
+                            EdidDolby.compose(stock, 8, true, -1)).size() + " min=" + EdidDolby.targetMin(stock) + " pcm+floor="
                             + diff(stock, EdidDolby.compose(stock, 8, false, floor)).size());
                 }
             }

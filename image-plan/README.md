@@ -6,20 +6,20 @@
 ```
 
 That is all on a computer that has the Android bases. The project does not give them out, so everybody else builds one and adds `-Pbase=<dir>` ([SELFBUILD.md](SELFBUILD.md)). The build fetches the inputs of [inputs.lock](../inputs.lock), makes the packages that this model has, puts both and the system layer on the Android base and packs
-`image-plan/build/images/<model>/system.img`. A model has one image, one review and one sign order for all of its stocks: a stock is a row of what may be installed over it (`revisions.tsv`) and started (`ci/live-starts.tsv`). The first time needs Linux, the programs that `./gradlew doctor` names, and 14 GB of free disk
+`image-plan/build/images/<model>/system.img`. A model has one image, one review and one sign order for all of its stocks: `[release]` in the `model.toml` of the model says over which stock it may be installed (`install`) and which one may start it (`starts`). The first time needs Linux, the programs that `./gradlew doctor` names, and 14 GB of free disk
 (see [ENVIRONMENT.md](../docs/ENVIRONMENT.md)). The image is **unsigned**: it cannot be installed, and nothing here is a permission to publish it. [Signed files](#signed-files) says how the signatures get into it.
 
 | property | meaning |
 | --- | --- |
-| `-Pmodel` | one image. The names stand in [registry.toml](registry.toml) |
-| `-Pmodels=a,b` `-Pfamily=x50` `-Pbrand=xgimi` `-Pall` | several, for `images`. A family is a recipe, a line or a family of the registry. All words have to fit |
+| `-Pmodel` | one image. `./gradlew models` prints the names |
+| `-Pmodels=a,b` `-Pfamily=x50` `-Pbrand=xgimi` `-Pall` | several, for `images`. A family is a recipe, a line of `vendors/<maker>/lines` or the word `family` in `[device]`. All words have to fit |
 | `-PbuildId=yyyyMMddHHmm` | the minute in UTC that the image shows as its build. Without it, it is that of the commit, so the same commit gives the same image |
 | `-PimageVersion=1.0.12` | the version of a release, or of [a trial](../docs/RELEASE.md#a-trial), see below. Without it the image is a checking build with the version 0.0.0 |
 | `-PsignedFiles=<dir>` | what came back from the signing computer for the order of `signOrder`, see below. Without it the image is unsigned |
 | `-PlumenApps=<dir>` | finished packages with their `apps.tsv`, as `./gradlew apps` leaves them in `build/apps/packages`, instead of those that this build would make |
 | `-PlumenInputs=<dir>` | a directory with files of `inputs.lock`, for a computer without a network |
 | `-Pbase=<dir>` | an Android base of your own, see [SELFBUILD.md](SELFBUILD.md) |
-| `-PkeepWork` | leave the trees and the archive in `build/images/work` |
+| `-PkeepWork` | leave what the stage and the packer have made in `build/images/work` |
 
 Beside the image lie `summary.tsv` (what it was made from, with the SHA-256 of every package, and what was asked of it), `stage.tsv`, `differences.tsv` and `inputs.tsv`.
 
@@ -28,33 +28,39 @@ does what they have in common once. Its last lines say which ones are made, and 
 
 ## What happens to an image
 
-`need` sees whether the image is there already and whether this computer can make it. `stage` builds the tree. `archive` writes it into one tar file, and `verify` reads that again. `pack`
-runs the packer twice, and both runs have to write the same bytes: `mkfs.erofs` with lz4hc, or `mke2fs` and `debugfs` for a model with ext4. `check` compares every node of the image with the tree, with a
-reader of its own, and then the UUID and the time. Each step is a process that works the tree out again from the tables and takes nothing over from the one before.
+An image is one task, `image-<model>` (`SystemImage.kt`), so no step of it can be left out, and no file of an earlier build stands in for one of this build. First it sees whether the image is there already, by the digests of everything
+that decides it, and whether this computer can make it. Then:
 
-The packers are pinned by SHA-256 (`PinnedTools.kt`, `Ext4Tools.kt`). A checking build takes another version too and says so, because the image can have other bytes then. A release does not.
+1. **Stage.** A process works out the finished tree from the tables, the records of the base and the packages, and asks every question about it. It writes the tree as the packer wants it: one tar file for EROFS, a directory and a list of
+   commands for ext4. Owners, modes, labels and capabilities come from the tables and never from a file of this computer, and every content is compared with its SHA-256 while it is written.
+2. **Pack.** The packer runs twice, and both runs have to write the same bytes: `mkfs.erofs` with lz4hc, or `mke2fs` and `debugfs` for a model with ext4. `fsck.erofs` or `e2fsck` looks at the result.
+3. **Check.** Another process works the tree out again and compares every node of the image with it: content, owner, mode, label, link target and capability. Then it compares the UUID, the time and what else the model says about its image. It
+   has a reader of its own, which shares nothing with the packer, and takes nothing over from the stage.
+
+Only then the image gets to its place, together with its answers.
+
+The packers are pinned by SHA-256 (`ErofsPacker.kt`, `Ext4Packer.kt`). A checking build takes another version too and says so, because the image can have other bytes then. A release does not.
 The compiled code that the Play 6 has beside six packages is made from the packages of the same build, with the compiler of its base (`compiler-arm32-legacy` in `inputs.lock`).
 
 ## The tables
 
 | table | what it says |
 | --- | --- |
-| [registry.toml](registry.toml) | every model: brand, line, recipe, file system, stocks, apps, and what the owner has decided about it |
-| `revisions.tsv` `app-operations.tsv` | which stock may be installed how, and where a recipe puts the packages |
+| `devices/<model>/model.toml` | every model: brand, line, recipe, file system, stocks, apps, facts of its image, and what the owner has decided about it, see [devices/README.md](../devices/README.md) |
+| [apps/places.tsv](apps/places.tsv) | where in the system each package lies. An app has one place in every image, or one more for some recipes |
 | [apps/packages.tsv](apps/packages.tsv) | the packages that are built. Which of them a model gets, and its version, is said by the recipes of the apps, see [README-apps.md](README-apps.md) |
-| [layer/](layer/FORMAT.md) | the system layer: recipes, the facts of each model, the questions about the finished tree, and the reviewed plan of each model |
+| [layer/](layer/FORMAT.md) | the system layer: recipes, the questions about the finished tree, and the reviewed plan of each model |
 | [policy/](policy/README.md) | what no image of any model may be: an open adb, a key, a foreign app, a file of a manufacturer. The build asks it of every tree, and every step of a release asks it of the finished image |
 | `layer/bases.tsv` `bases/<name>/` | the three Android bases and the records about each: every node, what it was built from, what proves it, which files may have capabilities |
 | `layer/signing.tsv` | which key takes the place of which certificate, and where its public certificate lies |
 | `reviews.tsv` | what a person has looked at for each model |
 | `published/` | the version codes that went out, and what a release may lack against the one before |
-| `src/main/kotlin/org/lumen/imageplan/Reviewed.kt` | the digests of the reviewed tables. `reviewedReport` writes it |
 
-Nobody writes `registry.toml`, `revisions.tsv`, `ci/live-starts.tsv`, `layer/models.tsv` and the Projectors in `apps/packages.tsv` by hand. What a model is stands in `devices/<model>/model.toml` and in the files of its families ([devices/README.md](../devices/README.md)), and
-`./gradlew :image-plan:modelTables -PmodelTablesWrite=true` makes the tables of them (`ModelTables.kt`, and the reader of the files in `tools/models`). Without the property the task compares them, as `guards` and `check` do.
+The planner, the packer, the workflows and the release read the models with one reader, `tools/models`. No table repeats them for a program. What another program cannot read out of a `model.toml`, such as a class of an app, is made by
+`./gradlew :image-plan:modelTables -PmodelTablesWrite=true` (`ModelTables.kt`). Without the property the task compares, as `check` does. [docs/TABLES.md](../docs/TABLES.md) says which file you edit to change what.
 
 `matrixCheck` asks everything about them that needs no base: some seconds, a part of `check`. It names each wrong row with its line and the models that take it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.md) says what a
-new model needs, and [the last chapter](#what-a-message-means) what the messages mean. The suites about packaging run on [tables of their own](src/test/fixtures/registry/README.md), so a model that is not finished turns only the checks of the models red.
+new model needs, and [the last chapter](#what-a-message-means) what the messages mean. The tests about packaging run on [models of their own](test/fixtures/teaching/README.md), so a model that is not finished turns only the checks of the models red.
 
 ## How a review works
 
@@ -79,7 +85,7 @@ rows for every model that has them.
 
 ## What a release asks more
 
-`PackRelease.kt` has the list, and it is the only place: a recorded base and one commit without a changed file, an entry for the version in `candidates` of `registry.toml`, no package with a lower version code than the one that went
+`PackRelease.kt` has the list, and it is the only place: a recorded base and one commit without a changed file, an entry for the version in `candidates` of the model, no package with a lower version code than the one that went
 out (`published/codes.tsv`), and a review without a difference. All of that is asked about the unsigned tree. An image of a release is only finished with its
 signed files. What an unsigned one lacks stands in its rows `unsigned`, which come from `layer/left.tsv`.
 
@@ -133,14 +139,14 @@ It needs the Android SDK and `framework-headers.jar`, see [docs/ENVIRONMENT.md](
 | `androidPlatform` | what javac sees: the `java.base` of Android, and `hidden-api.jar` with the classes of `apps/hidden-api.txt` out of `framework-headers.jar`. An app that needs another hidden class of Android gets it by a line there |
 | `appRules` | nothing. It asks the sources before a package is made of them, see below |
 | `resources<key>` | the compiled resources of an app and its classes `R`. A translation changes no name in them, so nothing compiles the classes of the app again |
-| `code<key>` | the classes of an app. The Projectors of models with the same `projector` in `registry.toml` share theirs, and their resources, and differ only in their assets |
+| `code<key>` | the classes of an app. The Projectors of models with the same `projector` in `[image]` share theirs, and their resources, and differ only in their assets |
 | `package<key>` | the package: resources, assets and classes, aligned |
-| `gmsProps` | the [Google sign-in helper](../lineage/gmsprops/README.md) of the images for both processors, compared with its recorded SHA-256 |
+| `gmsProps` | the [Google sign-in helper](../lineage/gmsprops/README.md) of the images for both processors, with the NDK r27c of `android-sdk.lock`, compared with its recorded SHA-256. It brings the NDK if there is none |
 | `nativeAirPlay` | the library of LumenAirPlay for both processors, out of the rows `airplay-*` of `inputs.lock`, with the NDK r29 of `android-sdk.lock`. It brings the NDK if there is none |
 
 Nobody has to write down what is in a package. Its task holds it to its sources: every asset with its bytes and no other file, no signature, `classes.dex` and fonts uncompressed, SDK 34, a name and a version. An overlay has to be static and without classes. A Projector has to have the classes and resources that it shares. A file in the sources that would not get into the package is refused, and so are native libraries that the build has not made itself. The same sources give the same bytes in every directory and on every computer with the same JDK 21.
 
-**What an app may send to a projector** is asked twice, before a package is made and in its finished classes (`appRules` and `dexRules`, the package `apprules` of the planner). An app reaches a vendor HAL through one class alone, and that class takes only the calls of a typed list. The list is compared with the tables of every model that has the app, `hal_calls` in its `model.toml`: every call has been reviewed, its number is this call in the code table of each firmware, and no banned one is in it. What the arguments may be and which firmwares have a call stands in the list too, and there the transport refuses the rest. A model that names such an app has to have it, so the question cannot get lost.
+**What an app may send to a projector** is asked twice, before a package is made and in its finished classes (`appRules` and `dexRules`, the package `apprules` of the planner). An app reaches a vendor HAL through one class alone, and that class takes only the calls of a typed list. The list is `calls.tsv` beside the sources of the adapter, and the class with the calls is made of it. It is compared with what is known of every firmware of the models that have the app (`hal_tables` and `hal_firmwares` in `model.toml`): the number is this call on each of them, and no banned one is in the list. What the arguments may be and which firmwares have a call stands in the list too, and there the transport refuses the rest. An app that reaches a vendor HAL and has no such list, or whose model says nothing about its vendor, is refused.
 
 The same task refuses a list of global keys that Android would not read, a button of a remote that reaches nobody, a manifest with a class that the app does not have, and a table for a module with a row that the module does not know. `./gradlew check` and every pull request ask it. The rows of a menu are asked while the sources are put together (`MenuGuard`).
 
@@ -151,7 +157,7 @@ The same task refuses a list of global keys that Android would not read, a butto
 | `ImageRules` | what a plan forgets: a path that an init file names and nobody makes, the net under an installation, a part of the updates in an image that is only started live |
 | `ServiceRules` | a decision in `policy/services.tsv` for every service, what happens to it when the memory gets short |
 | `KeyRules` | the power buttons and the gear of every remote, in the key layouts as the image has them in the end |
-| `StockRules` | the menu and the profile against what somebody has read in the stock: `stock.tsv` and `research/stock_v*.tsv` of the model, `devices/_menu` for all |
+| `StockRules` | the menu and the profile against what somebody has read in the stock: `stock.tsv` and `stock/v*.tsv` of the model, `stock-settings` of its maker |
 
 **What a model does not have is not in its image, and what it has is there.** `isolation` (the package of the same name, a part of `check`) puts what each model needs, by its files, beside what its assembled packages and its plan have, and names every difference in both directions:
 
@@ -162,7 +168,7 @@ The same task refuses a list of global keys that Android would not read, a butto
 | the rest of an app | nothing: what only some of the models with one vendor interface have is a part, or lies in the folder of the model or of a family | files that a sister lacks or has from another place |
 | programs of the image | `[capabilities]`, `hal_family` and `kernel` of the model | the sources in its plan |
 | kernel modules | `kernel` in `[device]`, by the table `image/kprofiles.tsv` of the vendor | every `.ko` in the plan and in the apps |
-| vendor interface | `hal_family`, and the family with a table of codes (`hal/app`) | the folders that the classes of the app come from |
+| vendor interface | `hal_family` | the folder that the classes of the app come from |
 | packages | `apps` of the model | the packages that it gets |
 | what the image keeps of its base and others do not | the libraries for the Android of its vendor, `vendor_sdk` in `[device]` | the rows of [debloat.tsv](../platform/image/debloat.tsv) that name its recipe in the column `kept` |
 
@@ -190,47 +196,40 @@ second time with the tools of that build, because Android keeps no list of owner
 
 | message | what it means |
 | --- | --- |
-| `missing or unreviewed snapshot: registry.toml`, `PIN` in `matrixCheck` | the tables are not those in `Reviewed.kt`. Run `reviewedReport` |
-| `controlled inventory differs from reference, now ...` in `verifyTreeControls` | the one digest that `reviewedReport` does not write. Put the one that it says to `tree-controls` in `Reviewed.kt` |
+| `devices/NEW/model.toml: [table] key ...`, `MODEL NEW ...` in `matrixCheck` | the model does not hold together. The line has the file, the word and what belongs there. `matrixCheck` leaves the model out and goes on with the others |
 | `NEW is in preparation and has no image yet` in `image` | `[device] image` is `'none'`. `./gradlew :image-plan:modelGaps -Pmodel=NEW` says what the model lacks, see [ADD_A_MODEL.md](../docs/ADD_A_MODEL.md#a-model-in-preparation) |
 | `devices/NEW/stock.tsv: platform is ..., and [device] platform is ...` in `modelTables` | the family says another word than the stock of this model. Give the model a word of its own |
 | `core_permissions.tsv: no row family has a model with the vendor interface ...` in `modelTables` | the first model of a new interface. `apps/store/core_permissions.tsv` needs a row `family` with it, and the permissions of its Projector |
-| `NO_ROW` in `matrixCheck` | the table that it names has no row for this model. |
-| `registry.toml line N has ..., and the models say ...` in `modelTables` | somebody has changed a `model.toml` or a family and not the tables. Run it with `-PmodelTablesWrite=true` and read what has changed |
+| `NO_ROW` in `matrixCheck` | the table that it names has no row for this model |
+| `FILE line N has ..., and the models say ...` in `modelTables` | somebody has changed a `model.toml` or a family and not what is made of it. Run it with `-PmodelTablesWrite=true` and read what has changed |
 | `[release] install: no line for CODE STOCK` | nobody has decided whether this stock may be installed for good. The line can say `refuse` |
 | `devices/NEW/menu.json shows the row eye, and [capabilities] ...` | the menu offers something that a script of the image refuses. Correct the word in the family, or take the row away with a reason |
 | `SCRIPT does not ask for ro.lumen.cap...` | a capability has no reader any more. Take it out of `Capability.kt` and of the models |
-| `[image] has an unknown key ...`, `[capabilities] ..., which no program asks for` | a key is written wrong, or its reader is gone |
-| `live-starts.tsv has no record that this stock was ever started on a projector ...` in the plan of a beta | the stock has no row there, `starts` in `[release]` of the model |
-| `live-starts.tsv line N: ...` | this row is about a stock that is not declared, about a model that the owner holds or never publishes, or about a projector with a single slot, or it is there twice, or its source has neither of the two forms, a day that is none or a version that is none |
+| `[image] ... is no key`, `[capabilities] ..., which no program asks for` | a key is written wrong, or its reader is gone |
+| `... has no record that this stock was ever started on a projector ...` in the plan of a beta | the stock has no line in `starts` of the model |
+| `starts in devices/NEW/model.toml ...` | this line is about a stock that is not declared, about a model that the owner holds or never publishes, or about a projector with a single slot, or it is there twice, or its source has neither of the two forms, a day that is none or a version that is none |
 | `CODE` in `matrixCheck` | a package would go out with a lower version code or another name than in the release that `published/codes.tsv` names. Raise its version. See `PublishedCodes.kt` |
 | `no word about the version that LumenX went out with` | a new app needs a row in `published/codes.tsv`, with `-` from the code on. A new model or line needs one only if its package has another package name |
-| `unknown Projector build` | the word `projector` in `[image]` is new. It needs its line in `ProjectorCase.kt`, with the vendor interface that this build speaks |
-| `Projector build for another vendor interface` | `projector` in `[image]` and `hal_family` in `[device]` do not belong together |
+| `[image] projector is ..., the build of ... for ..., and this model has ...` | the models with one `projector` share its classes, so they have one adapter, `hal_family` in `[device]`. Give the model a build of its own, a new word |
+| `places.tsv has no place for LumenNew` | a new app needs its row in `apps/places.tsv` |
 | `INPUT_UNKNOWN` in `matrixCheck` | a row of a recipe or a part names a file that is not there, for the model in the line |
 | `LumenX of devices/NEW has no recipe`, `no menu.json in devices/NEW ...` in `assembleApps` | an app in the list `apps` of the model has no recipe for it, or the recipe takes a table that neither the model nor a family of it has |
 | `... say the same about features.X. Move it into a layer below both` in `assembleApps` | two menus repeat each other. The row belongs into the menu of their family |
-| `NO_TABLES NEW` in `matrixCheck` | the model has no rows in `layer/models.tsv`. Run `modelTables` |
-| `ABI` or `KERNEL` in `matrixCheck` | the model stands on a base that does not fit its vendor or its kernel. Give it another `base` in the table `[image]` of its `model.toml` or its family, see [layer/FORMAT.md](layer/FORMAT.md#modelstsv) |
+| `ABI` or `KERNEL` in `matrixCheck` | the model stands on a base that does not fit its vendor or its kernel. Give it another `base` in the table `[image]` of its `model.toml` or its family, see [layer/FORMAT.md](layer/FORMAT.md#what-a-model-says) |
 | `FILE signing.tsv line N: devices/NEW/certs/platform.x509.pem` in `matrixCheck` | the public certificate of the model is not there, or its recipe has no key of its own. `new-keys` of [tools/sign](../tools/sign/README.md#the-keys-of-a-new-model) makes the key once, on the computer that has the others. A new recipe needs its rows in `layer/signing.tsv` |
 | `UNUSED ... which no model needs` in `matrixCheck` | the code has an editor, a word or an operation that no table uses any more. Take it out of the code too |
-| `DUPLICATE models.tsv NEW word.NAME is that of g0125 too` | two models have the same name, certificate, update channel, property file or image name |
-| `not as in the public image` in `planCases`, `are not the flags of its public image` in `matrixCheck` | `flags` in `[image]` or the switches of the apps are those of no model with the same recipe |
+| `DUPLICATE ... word.NAME is that of g0125 too` | two models have the same name, certificate, update channel, property file or image name |
 | `REVIEWED plans/NEW.tsv ...` | the tables give another plan than the reviewed one, or nobody has reviewed one. The message has the first line that differs as both have it. Run `layerReport`, look at the difference and copy the file |
-| `POLICY ...` in `matrixStage`, or a list that `imagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector has a row in `policy/device_files.tsv`. `modelTables` writes it if the list is the word `ALLOWF` of the model, and the list of a recipe is written there by hand |
+| `POLICY ...` in `matrixStage`, or a list that `ImagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector has a row in `policy/device_files.tsv`. `modelTables` writes it if the list is the word `ALLOWF` of the model, and the list of a recipe is written there by hand |
 | `questions.tsv line N: the recipe ... has to ask ...`, `asks ..., and questions.tsv does not know it ...` | a recipe has lost a question or has a new one, see [layer/FORMAT.md](layer/FORMAT.md#questionstsv) |
 | `LAYER_RULE` | the directory of a package has another mode, owner or label in the base than every package has it |
-| `ROW` in `matrixCheck` | the row in this line of `revisions.tsv` or `app-operations.tsv` cannot be read, is there twice or does not fit the others. Only the models that take it are left out. A build says the same as `revisions.tsv line N: ...` |
+| `ROW` in `matrixCheck` | the row in this line of the table cannot be read, is there twice or does not fit the others. Only the models that take it are left out |
 | `there is no package of LumenX for NEW` | the packages were made before the model was there, or only some of them. Run `./gradlew apps` |
-| `X is not the package of apps.tsv`, `X.apk is missing, and apps.tsv has it`, `beside the packages of apps.tsv lies the foreign ...` | the directory with the packages is a mixture of two builds, or somebody has put something into it. Run `./gradlew apps` |
+| `X is not the package of apps.tsv`, `X.apk is missing, and apps.tsv has it` | the directory with the packages is a mixture of two builds. Run `./gradlew apps` |
 | `INPUT_UNKNOWN` | a row of a recipe names a file that is not in the checkout, not in `inputs.lock` and not one that the build makes |
 | `EVIDENCE_DOCUMENT` | the records of a base were changed, and its `origin.tsv` names another digest. The message has the right one |
 | `REVIEW` | an image with the version of a release differs from `reviews.tsv`, or has no row there. Run `reviewDraft` to see what stands behind it |
 | `RELEASE` | the version of a release is asked for and something that it needs is not there, see [above](#what-a-release-asks-more) |
-| `... looks like a suite and is not in the book` | a new suite has no place there, see [TESTING.md](../docs/TESTING.md#adding-a-suite-of-image-plan) |
 
-`check` needs no input from outside and starts no program that packs an image. A pull request is asked the same, and beside it `verifyTreeControls`, which has a digest of its own for a new model:
-ask `ciFast` before you send one. Before a merge ask `checkAll`, which names what it could not run, see [TESTING.md](../docs/TESTING.md#the-checks-of-image-plan).
-As long as the model is not finished, only the suites about the models are red: `planRegistry`, `planCases`, `matrixCheck` and the few others that read the real tables. The suites about packaging run on
-[teaching tables](src/test/fixtures/registry/README.md) and need no row for it. One of them that is red has found something else.
-`imageRunTest`, a part of `check`, runs the whole image workflow with neutral files. It reads the real tables too.
+`:image-plan:check` needs no input from outside and packs no image. As long as a model is not finished it is red, and with it the tests that read the real tables, such as `PlanTest`, `ImageTablesTest` and `ReleaseGraphTest`. The tests about
+packaging run on [teaching models](test/fixtures/teaching/README.md) and need no row for the model. One of them that is red has found something else. The tests are in `:image-plan-test`, see [TESTING.md](../docs/TESTING.md#the-checks-of-image-plan).

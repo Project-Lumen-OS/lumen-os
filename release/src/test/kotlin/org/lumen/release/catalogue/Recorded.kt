@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.catalogue
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.models.Json
+import org.lumen.imageplan.flag
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJson
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
+import org.lumen.imageplan.texts
 import org.lumen.release.Checkout
 import org.lumen.release.publish.HubFile
 import org.lumen.release.publish.HubRelease
@@ -13,13 +20,13 @@ import org.lumen.release.publish.HubRelease
  * `images.json` with what the images say about themselves, by their digests. A test changes [out], [files] and [images].
  */
 class Recorded(private val folder: Path = Path.of(checkNotNull(Recorded::class.java.getResource("/catalogue")).toURI())) : Published {
-    private fun table(name: String) = Json.parse(Files.readAllBytes(folder.resolve(name)))
-    val out: MutableList<HubRelease> = (table("releases.json") as Json.Row).of.map { it as Json.Table }.mapTo(mutableListOf()) { said ->
-        HubRelease(0, said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.row("assets").map { it as Json.Table }.map { file(it.text("name"), it.number("size")) })
+    private fun table(name: String) = readJson(Files.readAllBytes(folder.resolve(name)))
+    val out: MutableList<HubRelease> = (table("releases.json") as JsonArray).map { it as JsonObject }.mapTo(mutableListOf()) { said ->
+        HubRelease(0, said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.tables("assets").map { file(it.text("name"), it.number("size")) })
     }
     val files = HashMap<String, ByteArray?>()
-    val images: MutableMap<String, ImageFacts?> = (table("images.json") as Json.Table).of.mapValuesTo(HashMap()) { (_, said) ->
-        (said as Json.Table).let { ImageFacts(it.flag("installer"), it.flag("reads_stock"), it.row("models").map { code -> (code as Json.Text).of }) }
+    val images: MutableMap<String, ImageFacts?> = (table("images.json") as JsonObject).asMap().mapValuesTo(HashMap()) { (_, said) ->
+        (said as JsonObject).let { ImageFacts(it.flag("installer"), it.flag("reads_stock"), it.texts("models")) }
     }
     /** Files of the sources of a release, by `<tag>/<path>`. */
     val sources = HashMap<String, String>()

@@ -1,0 +1,20 @@
+extends = 'vendors/xgimi/lines/arm32'
+[facts]
+code = 'G0171'
+name = 'Teaching G0171'
+id = 'g0171'
+slug = 'g0171'
+
+[device]
+vendor_firmware = 'v1.2.11 v1.1.78 v1.1.66'
+
+[image]
+projector = 'mt9681-rs30-flagship'
+
+[release]
+decision = 'LIVE_ONLY'
+install = [
+    'G0171 v1.2.11 live',
+    'G0171 v1.1.78 dry',
+    'G0171 v1.1.66 dry',
+]

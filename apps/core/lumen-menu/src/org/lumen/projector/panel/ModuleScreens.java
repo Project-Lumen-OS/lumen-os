@@ -2,28 +2,33 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
+import android.content.Intent;
+import android.media.AudioManager;
+import android.util.Log;
 
 import org.lumen.audio.BootSound;
-import org.lumen.parental.ParentalClient;
 import org.lumen.hdmiports.HdmiPort;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.menu.Trait;
 import org.lumen.menu.ValueSource;
-import org.lumen.projector.R;
-import org.lumen.projector.ui.ScreenReturnActivity;
-import org.lumen.report.ReportScreen;
-import org.lumen.sensors.SensorPanel;
-import org.lumen.signal.SignalPanel;
+import org.lumen.parental.ParentalClient;
 import org.lumen.privacy.NoContact;
 import org.lumen.privacy.OlderImage;
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.projector.R;
+import org.lumen.projector.ui.ScreenReturnActivity;
+import org.lumen.remote.FocusGuide;
+import org.lumen.remote.RemotePairing;
+import org.lumen.remote.RemoteReminder;
+import org.lumen.remote.keys.KeyBindActivity;
+import org.lumen.report.ReportScreen;
+import org.lumen.sensors.SensorPanel;
+import org.lumen.signal.SignalPanel;
 import org.lumen.system.AnimationSpeed;
 import org.lumen.system.BtAbsVolume;
 import org.lumen.system.ColourVision;
@@ -40,38 +45,188 @@ import org.lumen.system.SystemIntent;
 import org.lumen.system.SystemPages;
 import org.lumen.ui.TvFocus;
 
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumSet;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
-/** The screens and settings of shared modules that no device adapter has a part in ({@link FeatureId#own}). */
+/**
+ * The rows that the app keeps itself, without a device adapter ({@link FeatureId#own}): settings of Android, of the menu and of the shared
+ * modules, and their screens. {@link #ROWS} has one line for each: whether it is there, what it reads, how it is written, what it opens.
+ */
 final class ModuleScreens implements ValueSource {
-    private static final String ON = "on", OFF = "off";
-    private static final Set<FeatureId> MINE = EnumSet.noneOf(FeatureId.class);
+    private static final String TAG = "LumenMenu", ON = "on", OFF = "off";
+    /** The casting screen (apps/airplay CastActivity): AirPlay, screen mirroring and DLNA on one page. */
+    static final String CASTING_ACTION = "org.lumen.cast.SCREEN";
 
-    static {
-        for (FeatureId f : FeatureId.values()) {
-            if (f.own() && !f.is(Trait.MODULE) && !InputPictures.ROWS.contains(f) && !HomeRows.ROWS.contains(f)) MINE.add(f);
+    /** One row. Without another word it is there on every model, has no value of its own, and what it opens is a page of the menu. */
+    private static final class Own {
+        Predicate<Context> there = c -> true;
+        Function<Context, String> read = c -> null;
+        BiPredicate<Context, String> write = (c, value) -> false;
+        BiPredicate<Context, Runnable> open = (c, back) -> false;
+
+        Own when(Predicate<Context> is) {
+            there = is;
+            return this;
+        }
+
+        Own opens(Predicate<Context> screen) { return leaves((c, back) -> screen.test(c)); }
+
+        /** It opens a screen of Android or of another app, and BACK there runs {@code back}: the menu page it came from, as stock. */
+        Own leaves(BiPredicate<Context, Runnable> screen) {
+            open = screen;
+            return this;
         }
     }
 
+    private static final Map<FeatureId, Own> ROWS = new EnumMap<>(FeatureId.class);
+
+    static {
+        // the picture and the lens
+        row(FeatureId.KEYSTONE_WALL_COLOR).when(c -> WallColorEntry.available()).opens(WallColorEntry::open);
+        row(FeatureId.FOCUS_SETTINGS);
+        row(FeatureId.FOCUS_GUIDE);
+        row(FeatureId.PICTURE_INPUTS);
+        // the inputs, the network, Bluetooth
+        row(FeatureId.SOURCE_LIST);
+        row(FeatureId.SETTINGS_HDMI).when(c -> c.getPackageManager().resolveContentProvider(HdmiPorts.AUTHORITY, 0) != null);   // the image has the HDMI app
+        row(FeatureId.BLUETOOTH_ADD).when(BtPage::available);
+        toggle(FeatureId.BLUETOOTH_ABS_VOLUME, c -> BtAbsVolume.on(), (c, on) -> BtAbsVolume.set(on));
+        row(FeatureId.NETWORK_WIFI).leaves((c, back) -> ScreenReturnActivity.open(c, ways(SettingsPage.NETWORK), back));
+        row(FeatureId.NETWORK_HOTSPOT).write = ModuleScreens::switchHotspot;
+        row(FeatureId.NETWORK_HOTSPOT_NAME).opens(c -> TextEditActivity.open(c, TextFields.HOTSPOT_NAME));
+        row(FeatureId.NETWORK_HOTSPOT_PASSWORD).opens(c -> TextEditActivity.open(c, TextFields.HOTSPOT_PASSWORD));
+        row(FeatureId.NETWORK_HOTSPOT_RESET);
+        // the sound
+        choice(FeatureId.SOUND_VOLUME, ModuleScreens::volume, ModuleScreens::setVolume).when(c -> audio(c) != null);
+        toggle(FeatureId.SOUND_KEY_TONE, KeyTone::on, sent(KeyTone::set));
+        toggle(FeatureId.POWER_ON_MUSIC, c -> BootSound.on(), sent(BootSound::set));
+        // General
+        page(FeatureId.SETTINGS_LANGUAGE, SettingsPage.LANGUAGE);
+        page(FeatureId.SETTINGS_DATE_TIME, SettingsPage.DATE_TIME);
+        page(FeatureId.SETTINGS_STORAGE, SettingsPage.STORAGE);
+        page(FeatureId.SETTINGS_UPDATE, SettingsPage.UPDATE);
+        page(FeatureId.SETTINGS_ABOUT, SettingsPage.ABOUT);
+        row(FeatureId.SETTINGS_ADVANCED);
+        row(FeatureId.SETTINGS_POWER_ON_OFF);
+        choice(FeatureId.SETTINGS_MENU_SIDE, c -> MenuLookPrefs.get(c, FeatureId.SETTINGS_MENU_SIDE), (c, v) -> MenuLookPrefs.set(c, FeatureId.SETTINGS_MENU_SIDE, v));
+        choice(FeatureId.SETTINGS_MENU_DENSITY, c -> MenuLookPrefs.get(c, FeatureId.SETTINGS_MENU_DENSITY), (c, v) -> MenuLookPrefs.set(c, FeatureId.SETTINGS_MENU_DENSITY, v));
+        choice(FeatureId.SETTINGS_ANIM_SPEED, AnimationSpeed::get, AnimationSpeed::set);
+        choice(FeatureId.SETTINGS_COLOUR_VISION, ColourVision::get, ColourVision::set);
+        choice(FeatureId.SETTINGS_POWER_KEY, PowerKeyPrefs::get, PowerKeyPrefs::set);
+        choice(FeatureId.SETTINGS_GEAR_KEY, GearKeyPrefs::get, GearKeyPrefs::set);
+        row(FeatureId.SETTINGS_SLEEP_TIMER).when(c -> SleepTimerPage.timer() != null).opens(c -> sleepTimer());
+        row(FeatureId.SETTINGS_SCREENSAVER_NOW).opens(ScreensaverStart::now);
+        choice(FeatureId.SETTINGS_SCREENSAVER_DELAY, ScreensaverDelay::get, ScreensaverDelay::set);
+        choice(FeatureId.SETTINGS_SCREENSAVER_SHOW, ScreensaverDreams::get, ScreensaverDreams::set).when(c -> !ScreensaverDreams.options(c).isEmpty());
+        row(FeatureId.SETTINGS_PARENTAL).when(ParentalClient::present);
+        row(FeatureId.SETTINGS_CASTING).when(c -> casting().resolveActivity(c.getPackageManager()) != null)
+                .leaves((c, back) -> ScreenReturnActivity.open(c, List.of(casting()), back));
+        // the remote and the voice
+        row(FeatureId.SETTINGS_REMOTE).opens(ModuleScreens::pairRemote);
+        row(FeatureId.SETTINGS_REMOTE_KEYS).leaves((c, back) -> ScreenReturnActivity.open(c,
+                List.of(new Intent(c, KeyBindActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)), back));
+        toggle(FeatureId.SETTINGS_REMOTE_REMINDER, RemoteReminder::on, RemoteReminder::set);
+        voice(FeatureId.VOICE_LANGUAGE);
+        voice(FeatureId.VOICE_SPEAK);
+        voice(FeatureId.VOICE_KEY).opens(VoiceRows::openKey);
+        // help
+        row(FeatureId.SETTINGS_REPORT).when(ReportScreen::available).opens(ReportScreen::open);
+        row(FeatureId.SETTINGS_LICENCES);
+        // the common choice, and in an older image the updater's own switch with it
+        Own stats = toggle(FeatureId.SETTINGS_STATS, StatisticsConsent::on, OlderImage::choose);
+        stats.read = c -> word(StatisticsConsent.on(c) || OlderImage.updaterOn());
+        // the Store and the updater of an older image would not obey it
+        toggle(FeatureId.SETTINGS_NO_CONTACT, NoContact::on, (c, on) -> !OlderImage.here() && NoContact.set(c, on)).when(c -> !OlderImage.here());
+        // For developers
+        row(FeatureId.SIGNAL_PANEL).when(SignalPanel::available).opens(SignalPanel::press);
+        toggle(FeatureId.SIGNAL_PIN, SignalPanel::pinned, sent(SignalPanel::setPinned)).when(SignalPanel::available);
+        choice(FeatureId.SIGNAL_REFRESH, SignalPanel::refresh, sent(SignalPanel::setRefresh)).when(SignalPanel::receiverInfo);
+        row(FeatureId.SENSORS_PANEL).when(SensorPanel::available).opens(SensorPanel::press);
+        row(FeatureId.MIRROR_DIAG).when(MirrorDiagPage::available);
+        toggle(FeatureId.DEV_NETWORK_ADB, c -> NetworkAdb.on(), (c, on) -> NetworkAdb.set(on));
+        page(FeatureId.DEV_ANDROID, SettingsPage.DEVELOPER);
+    }
+
+    private static Own row(FeatureId f) {
+        Own row = new Own();
+        ROWS.put(f, row);
+        return row;
+    }
+
+    /** A switch. The write counts when the same is read after it. */
+    private static Own toggle(FeatureId f, Predicate<Context> on, BiPredicate<Context, Boolean> set) {
+        Own row = row(f);
+        row.read = c -> word(on.test(c));
+        row.write = (c, value) -> {
+            boolean wanted = ON.equals(value);
+            return (wanted || OFF.equals(value)) && set.test(c, wanted) && on.test(c) == wanted;
+        };
+        return row;
+    }
+
+    /** An option or a number, written in the same way. */
+    private static Own choice(FeatureId f, Function<Context, String> read, BiPredicate<Context, String> set) {
+        Own row = row(f);
+        row.read = read;
+        row.write = (c, value) -> set.test(c, value) && value.equals(read.apply(c));
+        return row;
+    }
+
+    /** What the voice assistant keeps. */
+    private static Own voice(FeatureId f) {
+        return choice(f, c -> VoiceRows.get(c, f), (c, value) -> VoiceRows.set(c, f, value)).when(VoiceRows::available);
+    }
+
+    /** A settings screen of Android, only where this projector has it. */
+    private static void page(FeatureId f, SettingsPage page) {
+        row(f).when(c -> SystemPages.has(c, page)).leaves((c, back) -> ScreenReturnActivity.open(c, ways(page), back));
+    }
+
+    /** For a setter that does not say whether it took the value. */
+    private static <T> BiPredicate<Context, T> sent(BiConsumer<Context, T> set) {
+        return (c, value) -> {
+            set.accept(c, value);
+            return true;
+        };
+    }
+
+    private static String word(boolean on) { return on ? ON : OFF; }
+
     private final Context app;
     private final MenuProfile profile;
-
 
     ModuleScreens(Context app, MenuProfile profile) {
         this.app = app;
         this.profile = profile;
     }
 
-    @Override public Set<FeatureId> features() { return Collections.unmodifiableSet(MINE); }
+    @Override public Set<FeatureId> features() { return Collections.unmodifiableSet(ROWS.keySet()); }
 
-    @Override public boolean available(FeatureId f) { return available(app, profile, f); }
+    /**
+     * The rows of the hotspot only where Android tethers the vendor's hotspot interface that the profile names, so an image or a chip
+     * without it shows the Wi-Fi page at once.
+     */
+    @Override public boolean available(FeatureId f) {
+        if (f != FeatureId.NETWORK_WIFI && MenuSpec.HOTSPOT_ROWS.contains(f)) return Hotspot.supported(app, profile.text(FeatureId.NETWORK_HOTSPOT, "iface"));
+        Own row = ROWS.get(f);
+        return row != null && row.there.test(app);
+    }
+
+    /** The value of a row: "on" or "off", an option or a number; null for one that has none. */
+    String value(FeatureId f) { return ROWS.get(f).read.apply(app); }
 
     @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
-        cb.accept(set(app, f, value) ? Result.done(null) : Result.failed(null));
+        Own row = ROWS.get(f);
+        cb.accept(row != null && row.write.test(app, value) ? Result.reads(value(f)) : Result.failed(null));
     }
 
     /** The hotspot's restore default: the first name and password again (stock network_ap_reset). */
@@ -81,132 +236,69 @@ final class ModuleScreens implements ValueSource {
         cb.accept(ok ? Result.done(null, Note.toast("lumen_m_hotspot_saved")) : Result.failed(null));
     }
 
-    @Override public boolean open(FeatureId f, Runnable back) { return open(app, f, back); }
-
-    /** The Android settings screen a General or For developers row opens, null for another row. */
-    private static SettingsPage page(FeatureId f) {
-        switch (f) {
-            case SETTINGS_LANGUAGE: return SettingsPage.LANGUAGE;
-            case SETTINGS_DATE_TIME: return SettingsPage.DATE_TIME;
-            case SETTINGS_STORAGE: return SettingsPage.STORAGE;
-            case SETTINGS_UPDATE: return SettingsPage.UPDATE;
-            case SETTINGS_ABOUT: return SettingsPage.ABOUT;
-            case DEV_ANDROID: return SettingsPage.DEVELOPER;
-            default: return null;
-        }
+    @Override public boolean open(FeatureId f, Runnable back) {
+        Own row = ROWS.get(f);
+        return row != null && row.open.test(app, back);
     }
 
-    private static android.media.AudioManager audio(Context c) {
-        return (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
-    }
-
-    /** The top step of a number setting of the module (the volume: the music stream's maximum). */
-    static int max(Context c, FeatureId f) {
-        android.media.AudioManager a = f == FeatureId.SOUND_VOLUME ? audio(c) : null;
-        return a == null ? 100 : Math.max(1, a.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
-    }
-
-    /**
-     * The module row is there on this model: the Network popup's rows only where Android tethers the profile's vendor
-     * hotspot interface (Hotspot.supported), so an image or a chip without it shows the Wi-Fi page at once, as before.
-     */
-    static boolean available(Context c, MenuProfile p, FeatureId f) {
-        if (f == FeatureId.NETWORK_WIFI) return true;
-        if (MenuSpec.HOTSPOT_ROWS.contains(f)) return Hotspot.supported(c, p.text(FeatureId.NETWORK_HOTSPOT, "iface"));
-        return available(c, f);
-    }
-
-    static boolean available(Context c, FeatureId f) {
-        if (f == FeatureId.SOUND_VOLUME) return audio(c) != null;
-        if (page(f) != null) return SystemPages.has(c, page(f));       // the row only where the screen is there
-        if (f == FeatureId.DEV_NETWORK_ADB) return true;
-        if (f == FeatureId.SOURCE_LIST) return true;                   // the Input tile's sources (MenuController)
-        if (f == FeatureId.SETTINGS_HDMI) {                            // HdmiPage: where the image has the HDMI app
-            return c.getPackageManager().resolveContentProvider(HdmiPorts.AUTHORITY, 0) != null;
-        }
-        if (f == FeatureId.BLUETOOTH_ADD) return BtPage.available(c);
-        if (f == FeatureId.SIGNAL_PANEL || f == FeatureId.SIGNAL_PIN) return SignalPanel.available(c);
-        if (f == FeatureId.SIGNAL_REFRESH) return SignalPanel.receiverInfo(c);
-        if (f == FeatureId.KEYSTONE_WALL_COLOR) return WallColorEntry.available();
-        if (f == FeatureId.SOUND_KEY_TONE || f == FeatureId.SETTINGS_COLOUR_VISION) return true;
-        if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return true;          // an Android property, every model's stock row
-        if (f == FeatureId.SETTINGS_SCREENSAVER_NOW || f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return true;
-        if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return !ScreensaverDreams.options(c).isEmpty();   // a dream to show
-        if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return true;
-        if (f == FeatureId.SETTINGS_POWER_KEY) return true;            // PowerKeyPrefs: the app has the power key
-        if (f == FeatureId.SETTINGS_GEAR_KEY) return true;             // GearKeyPrefs: every app has the gear
-        if (f == FeatureId.POWER_ON_MUSIC) return true;                // BootSound: every image ships the sound and its rc
-        if (f == FeatureId.SETTINGS_REMOTE || f == FeatureId.SETTINGS_REMOTE_KEYS) return true;
-        if (f == FeatureId.SETTINGS_REMOTE_REMINDER) return true;      // RemoteReminder: every app with the remote module
-        if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK || f == FeatureId.VOICE_KEY) return VoiceRows.available(c);
-        if (f == FeatureId.SETTINGS_ANIM_SPEED) return true;           // AnimationSpeed: Android settings, every app
-        if (f == FeatureId.SETTINGS_STATS) return true;
-        // NoContact: one Android setting, every app. The Store and the updater of an older image would not obey it
-        if (f == FeatureId.SETTINGS_NO_CONTACT) return !OlderImage.here();
-        if (f.kind == FeatureKind.PAGE || f.kind == FeatureKind.INFO) return true;   // a page's row shows when a row of it is there
-        if (f == FeatureId.SENSORS_PANEL) return SensorPanel.available(c);
-        if (f == FeatureId.MIRROR_DIAG) return MirrorDiagPage.available(c);
-        if (f == FeatureId.SETTINGS_LICENCES) return true;                // LicencesPage: the menu's own page, every model
-        if (f == FeatureId.SETTINGS_SLEEP_TIMER) return SleepTimerPage.timer() != null;
-        if (f == FeatureId.SETTINGS_PARENTAL) return ParentalClient.present(c);   // ParentalPage: Home answers it
-        if (f == FeatureId.SETTINGS_CASTING) return screen(f).resolveActivity(c.getPackageManager()) != null;
-        return f == FeatureId.SETTINGS_REPORT && ReportScreen.available(c);
-    }
-
-    /** The screen of another Lumen app a module row opens: the screen casting page of the AirPlay receiver app. */
-    private static android.content.Intent screen(FeatureId f) {
-        return new android.content.Intent(CASTING_ACTION).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-    }
-    /** The casting screen (apps/airplay CastActivity): AirPlay, screen mirroring and DLNA on one page. */
-    static final String CASTING_ACTION = "org.lumen.cast.SCREEN";
-
-    /** Module screens that open over the menu (it steps aside and comes back after, as the stock text dialogs). */
-    static boolean overMenu(FeatureId f) {
-        return f == FeatureId.NETWORK_HOTSPOT_NAME || f == FeatureId.NETWORK_HOTSPOT_PASSWORD;
-    }
-
-    /**
-     * Opens the module screen of {@code f}. A screen of another app (an Android settings page, the casting
-     * page) goes through ScreenReturnActivity: BACK there runs {@code back} (the menu page it came from, as stock),
-     * null = nothing.
-     */
-    static boolean open(Context c, FeatureId f, Runnable back) {
-        if (f == FeatureId.NETWORK_WIFI) return ScreenReturnActivity.open(c, ways(SettingsPage.NETWORK), back);
-        if (page(f) != null) return ScreenReturnActivity.open(c, ways(page(f)), back);
-        if (f == FeatureId.NETWORK_HOTSPOT_NAME) return TextEditActivity.open(c, TextFields.HOTSPOT_NAME);
-        if (f == FeatureId.NETWORK_HOTSPOT_PASSWORD) return TextEditActivity.open(c, TextFields.HOTSPOT_PASSWORD);
-        if (f == FeatureId.SETTINGS_SLEEP_TIMER) {               // from outside the menu: its row opens the page there
-            if (SleepTimerPage.timer() == null) return false;
-            SleepTimerPage.timer().show();
-            return true;
-        }
-        if (f == FeatureId.SIGNAL_PANEL) return SignalPanel.press(c);
-        if (f == FeatureId.SENSORS_PANEL) return SensorPanel.press(c);
-        if (f == FeatureId.SETTINGS_SCREENSAVER_NOW) return ScreensaverStart.now(c);
-        if (f == FeatureId.KEYSTONE_WALL_COLOR) return WallColorEntry.open(c);
-        if (f == FeatureId.VOICE_KEY) return VoiceRows.openKey(c);
-        if (f == FeatureId.SETTINGS_REMOTE) {                    // 120 s fast LE scan with the module's own prompt
-            org.lumen.remote.RemotePairing.startPairing(c);
-            return true;
-        }
-        if (f == FeatureId.SETTINGS_REMOTE_KEYS) {               // give a remote key an app; BACK: this page again
-            return ScreenReturnActivity.open(c, java.util.Collections.singletonList(new android.content.Intent(c,
-                    org.lumen.remote.keys.KeyBindActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)), back);
-        }
-        if (f == FeatureId.SETTINGS_CASTING) return ScreenReturnActivity.open(c, java.util.Collections.singletonList(screen(f)), back);
-        return f == FeatureId.SETTINGS_REPORT && ReportScreen.open(c);
-    }
+    // ================================================================== what the lines above need more words for
 
     /** Every way to the Android settings screen {@code page}, best first (lumen-system's chain of ways). */
-    static java.util.List<android.content.Intent> ways(SettingsPage page) {
-        java.util.List<android.content.Intent> out = new java.util.ArrayList<>();
+    private static List<Intent> ways(SettingsPage page) {
+        List<Intent> out = new ArrayList<>();
         for (SystemIntent w : SystemIntent.chain(page)) {
-            android.content.Intent i = new android.content.Intent(w.action);
+            Intent i = new Intent(w.action);
             if (w.pkg != null) i.setPackage(w.pkg);
             if (w.extra != null) i.putExtra(w.extra, w.value);
             out.add(i);
         }
         return out;
+    }
+
+    private static Intent casting() { return new Intent(CASTING_ACTION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); }
+
+    /** From outside the menu: its row opens the page there. */
+    private static boolean sleepTimer() {
+        if (SleepTimerPage.timer() == null) return false;
+        SleepTimerPage.timer().show();
+        return true;
+    }
+
+    /** A fast scan of 120 s with the module's own prompt. */
+    private static boolean pairRemote(Context c) {
+        RemotePairing.startPairing(c);
+        return true;
+    }
+
+    private static AudioManager audio(Context c) { return (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); }
+
+    /** The top step of the volume: the one of the music stream, which the keys of the remote move. */
+    static int volumeSteps(Context c) {
+        AudioManager a = audio(c);
+        return a == null ? 100 : Math.max(1, a.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+    }
+
+    private static String volume(Context c) {
+        AudioManager a = audio(c);
+        return a == null ? null : Integer.toString(a.getStreamVolume(AudioManager.STREAM_MUSIC));
+    }
+
+    private static boolean setVolume(Context c, String value) {
+        AudioManager a = audio(c);
+        if (a == null) return false;
+        try {
+            a.setStreamVolume(AudioManager.STREAM_MUSIC, Integer.parseInt(value.trim()), 0);
+            return true;
+        } catch (RuntimeException e) {                         // no number, or Android does not let anybody touch the volume now
+            return false;
+        }
+    }
+
+    /** Android has the order (stock startTethering / stopTethering), a note says how it ended. */
+    private static boolean switchHotspot(Context c, String value) {
+        if (ON.equals(value)) Hotspot.start(c, hotspotNotes(c));
+        else Hotspot.stop(c, hotspotNotes(c));
+        return true;
     }
 
     /** The stock notes at the end of a hotspot switch: on with its name, off, the unknown error. */
@@ -221,100 +313,11 @@ final class ModuleScreens implements ValueSource {
         };
     }
 
-    /** The module setting's value: "on" / "off" (TOGGLE) or an option token (CHOICE). */
-    static String get(Context c, FeatureId f) {
-        if (f == FeatureId.SIGNAL_PIN) return SignalPanel.pinned(c) ? ON : OFF;
-        if (f == FeatureId.SIGNAL_REFRESH) return SignalPanel.refresh(c);
-        if (f == FeatureId.SOUND_KEY_TONE) return KeyTone.on(c) ? ON : OFF;
-        if (f == FeatureId.POWER_ON_MUSIC) return BootSound.on() ? ON : OFF;
-        if (f == FeatureId.SETTINGS_COLOUR_VISION) return ColourVision.get(c);
-        if (f == FeatureId.SETTINGS_ANIM_SPEED) return AnimationSpeed.get(c);
-        if (f == FeatureId.SETTINGS_STATS) return StatisticsConsent.on(c) || OlderImage.updaterOn() ? ON : OFF;
-        if (f == FeatureId.SETTINGS_NO_CONTACT) return NoContact.on(c) ? ON : OFF;
-        if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return ScreensaverDelay.get(c);
-        if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return ScreensaverDreams.get(c);
-        if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return MenuLookPrefs.get(c, f);
-        if (f == FeatureId.SETTINGS_POWER_KEY) return PowerKeyPrefs.get(c);
-        if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);
-        if (f == FeatureId.SETTINGS_REMOTE_REMINDER) return org.lumen.remote.RemoteReminder.on(c) ? ON : OFF;
-        if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK || f == FeatureId.VOICE_KEY) return VoiceRows.get(c, f);
-        if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.on() ? ON : OFF;
-        if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.on() ? ON : OFF;
-        if (f == FeatureId.SOUND_VOLUME) {
-            android.media.AudioManager a = audio(c);
-            return a == null ? null : Integer.toString(a.getStreamVolume(android.media.AudioManager.STREAM_MUSIC));
-        }
-        return null;
-    }
-
-    /** Writes a module setting; false when {@code f} is not one or the setting did not take the value. */
-    static boolean set(Context c, FeatureId f, String value) {
-        if (f == FeatureId.SIGNAL_PIN) SignalPanel.setPinned(c, ON.equals(value));
-        else if (f == FeatureId.SIGNAL_REFRESH) SignalPanel.setRefresh(c, value);
-        else if (f == FeatureId.SOUND_KEY_TONE) {                  // stock VoiceRepository.setKeyTone, then the read
-            KeyTone.set(c, ON.equals(value));
-            return KeyTone.on(c) == ON.equals(value);
-        }
-        else if (f == FeatureId.POWER_ON_MUSIC) {                  // Lumen's power-on sound, then the read
-            BootSound.set(c, ON.equals(value));
-            return BootSound.on() == ON.equals(value);
-        }
-        else if (f == FeatureId.SETTINGS_COLOUR_VISION) {          // Android's colour correction, then the read
-            return ColourVision.set(c, value) && value.equals(ColourVision.get(c));
-        }
-        else if (f == FeatureId.SETTINGS_STATS) {
-            // the common choice, and in an older image the updater's own switch with it
-            return OlderImage.choose(c, ON.equals(value)) && StatisticsConsent.on(c) == ON.equals(value);
-        }
-        else if (f == FeatureId.SETTINGS_NO_CONTACT) {             // Settings.Global lumen_no_contact, then the read
-            return !OlderImage.here() && NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);
-        }
-        else if (f == FeatureId.SETTINGS_ANIM_SPEED) {             // Android's three animation scales, then the read
-            return AnimationSpeed.set(c, value) && value.equals(AnimationSpeed.get(c));
-        }
-        else if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) {      // Android's idle time, then the read
-            return ScreensaverDelay.set(c, value);
-        }
-        else if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) {       // Android's active dream, then the read
-            return ScreensaverDreams.set(c, value);
-        }
-        else if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) {   // the menu's look, read back
-            return MenuLookPrefs.set(c, f, value) && value.equals(MenuLookPrefs.get(c, f));
-        }
-        else if (f == FeatureId.SETTINGS_POWER_KEY) {              // the power key's short press, read back
-            return PowerKeyPrefs.set(c, value) && value.equals(PowerKeyPrefs.get(c));
-        }
-        else if (f == FeatureId.SETTINGS_GEAR_KEY) {               // the settings button's short press, read back
-            return GearKeyPrefs.set(c, value) && value.equals(GearKeyPrefs.get(c));
-        }
-        else if (f == FeatureId.SETTINGS_REMOTE_REMINDER) {        // lumen-remote's window by itself or not, read back
-            if (!ON.equals(value) && !OFF.equals(value)) return false;
-            return org.lumen.remote.RemoteReminder.set(c, ON.equals(value))
-                    && org.lumen.remote.RemoteReminder.on(c) == ON.equals(value);
-        }
-        else if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK) return VoiceRows.set(c, f, value);   // read back
-        else if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.set(ON.equals(value));   // the port, read back
-        else if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.set(ON.equals(value));   // stock setBlueToothVolume
-        else if (f == FeatureId.NETWORK_HOTSPOT) {                 // stock startTethering / stopTethering, a note at the end
-            if (ON.equals(value)) Hotspot.start(c, hotspotNotes(c));
-            else Hotspot.stop(c, hotspotNotes(c));
-        }
-        else if (f == FeatureId.SOUND_VOLUME) {               // the level the remote's volume keys move (the music stream)
-            android.media.AudioManager a = audio(c);
-            if (a == null) return false;
-            try {
-                a.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Integer.parseInt(value.trim()), 0);
-            } catch (RuntimeException e) {
-                return false;
-            }
-        }
-        else return false;
-        return true;
-    }
+    // ================================================================== reading
 
     /** The Show list: the dreams installed on this unit, each under its own name as TvSettings lists it. */
     private static void showOptions(Context c, MenuState.Builder b) {
-        java.util.List<String> opts = ScreensaverDreams.options(c);
+        List<String> opts = ScreensaverDreams.options(c);
         b.options(FeatureId.SETTINGS_SCREENSAVER_SHOW, opts);
         for (String t : opts) {
             CharSequence l = ScreensaverDreams.label(c, ScreensaverShow.dream(t, c.getPackageName()));
@@ -363,17 +366,27 @@ final class ModuleScreens implements ValueSource {
 
     /** The hotspot is asked for only where this projector has its rows: no Android hotspot calls elsewhere. */
     @Override public void read(MenuState now, MenuState.Builder b) {
-        if (profile.has(FeatureId.NETWORK_HOTSPOT) && available(FeatureId.NETWORK_HOTSPOT)) hotspot(app, profile, b);
-        for (FeatureId f : MINE) b.put(f, get(app, f));
-        if (profile.has(FeatureId.INPUT)) input(app, b);
+        if (profile.has(FeatureId.NETWORK_HOTSPOT) && available(FeatureId.NETWORK_HOTSPOT)) part("hotspot", () -> hotspot(app, profile, b));
+        for (FeatureId f : ROWS.keySet()) part(f.id, () -> b.put(f, value(f)));
+        if (profile.has(FeatureId.INPUT)) part("input", () -> input(app, b));
+        if (profile.has(FeatureId.FOCUS_GUIDE)) part("focus guide", () -> b.hideIf(FeatureId.FOCUS_GUIDE, FocusGuide.hint(app, profile.hint(FeatureId.FOCUS_GUIDE)) == null));
         FeatureId delay = FeatureId.SETTINGS_SCREENSAVER_DELAY;       // a stored time outside the model's list stays readable
-        b.options(delay, ScreensaverDelay.options(profile.options(delay), get(app, delay)));
-        if (profile.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(app, b);   // package lookups only where the row is
+        part("screensaver delay", () -> b.options(delay, ScreensaverDelay.options(profile.options(delay), value(delay))));
+        if (profile.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) part("screensavers", () -> showOptions(app, b));   // package lookups only where the row is
         if (Boolean.FALSE.equals(now.on(FeatureId.SETTINGS_SCREENSAVER))) {      // switched off: there is none to show or start
             b.disable(FeatureId.SETTINGS_SCREENSAVER_SHOW).disable(FeatureId.SETTINGS_SCREENSAVER_NOW);
         }
-        if (!NetworkAdb.usable(app)) b.disable(FeatureId.DEV_NETWORK_ADB);   // grey without USB debugging, as Android
-        facts(app, b);
+        part("network debugging", () -> { if (!NetworkAdb.usable(app)) b.disable(FeatureId.DEV_NETWORK_ADB); });   // grey without USB debugging, as Android
+        part("facts", () -> facts(app, b));
+    }
+
+    /** Each part of Android answers for itself: one that throws costs the value of its own row, not of all of them. */
+    private static void part(String what, Runnable read) {
+        try {
+            read.run();
+        } catch (RuntimeException e) {
+            Log.w(TAG, what + " not read: " + e);
+        }
     }
 
     /** The short values of General's Android screens: the language, the time source, free space, version, model. */

@@ -26,7 +26,6 @@
     <string name="lumen_signal_r_cadence">Fréquence d’images</string>
     <string name="lumen_signal_cadence_smooth">sans saccades</string>
     <string name="lumen_signal_cadence_judder">saccades possibles</string>
-    <string name="lumen_signal_verdict_smooth">Même fréquence que la source, sans saccades</string>
     <string name="lumen_signal_verdict_judder">Le projecteur affiche %1$s Hz, le signal est à %2$s Hz. Les scènes fluides peuvent saccader. Activez l’adaptation de la fréquence d’images sur le lecteur.</string>
     <string name="lumen_signal_r_dv_mode">Mode Dolby Vision</string>
     <string name="lumen_signal_dv_dark">Sombre</string>
@@ -38,7 +37,6 @@
     <string name="lumen_signal_out_speaker">haut-parleurs du projecteur</string>
     <string name="lumen_signal_out_wired">casque ou sortie ligne</string>
     <string name="lumen_signal_out_other">autre appareil</string>
-    <string name="lumen_signal_sound_line">Son : %1$s</string>
     <string name="lumen_signal_popup_row">Afficher quand le signal change</string>
     <string name="lumen_signal_hint_hold">Maintenir</string>
     <string name="lumen_signal_hint_more">détails</string>

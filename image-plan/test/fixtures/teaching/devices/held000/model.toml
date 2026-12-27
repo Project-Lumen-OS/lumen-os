@@ -1,0 +1,19 @@
+extends = 'vendors/xgimi/lines/arm32'
+without = 'installer'
+[facts]
+code = 'HELD000'
+name = 'Teaching HELD000'
+id = 'held000'
+slug = 'held000'
+
+[device]
+vendor_firmware = 'v1.0.1'
+brand = 'other'
+install_flow = 'live'
+ota_engine = 'none'
+
+[image]
+projector = 'mt9681-rs30'
+
+[release]
+decision = 'HOLD'

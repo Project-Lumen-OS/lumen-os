@@ -164,7 +164,6 @@ class SensorPermissionsTest {
     @Test
     fun withoutTheTableEveryUserIsRed() {
         File(g, SensorPermissions.TABLE).delete()
-        assertThat(SensorPermissions.rows(g)).isEmpty()
         assertThat(check()).hasSize(1)
     }
 
@@ -179,7 +178,7 @@ class SensorPermissionsTest {
         put("apps/home/src/V.java", voice)
         uses("apps/home/src/V.java\tspeech\twhile the voice key is held\towner OK")
         assertThat(check()).isEmpty()
-        assertThat(SensorPermissions.uses(g, tracked)).containsExactly(SensorPermissions.Use("apps/home/src/V.java", "speech"))
+        assertThat(SensorPermissions.uses(g, tracked)).containsExactly(SensorPermissions.Hit("apps/home/src/V.java", "speech"))
     }
 
     @Test

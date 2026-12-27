@@ -1,22 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan
 
-import java.security.MessageDigest
-import java.util.HexFormat
 import java.util.Locale
 
-/** Pure renderer for the three pinned F2 Target specifications. No product I/O. */
+/** Makes the class Target of the updater out of the target.spec of an app, see apps/updater/README.md. */
 internal object UpdaterTargetRenderer {
     data class SnapshotFact(val wireId: String, val compressed: Boolean)
-    private const val common = "070c1d7a0b5515fd71aa2447cf24f9a53420f44e473bbce455b1e0da00430423"
-    private val byRecipe = mapOf(
-        "012f1d3547e4f174e7954d9809d8208acf21bfb7e86939573b802346ba1c69d5" to "521639901cee15e74d75f733d4f6507e70d44b1badbd79161b790f168aa7710b",
-        "23988bea4e0f1e1ea055d0609bc212b5c6a81a190c8d7867bf114a41661351fb" to common,
-        "41e11f06cbf5f0c896758da289736e2c0ed12a56462a6a4e31168a8a3d54c1cd" to common,
-        "80f238c0416428923468d251dc0d2bebdb31da1b349a61b87d7a34451947d59c" to common,
-        "a124ce1541aafb3fe34d720bd149cd884c83ce932e634dd2393fdaa98db67c32" to common,
-        "df4df6db4ac45f85592eac1019c5e58c0464ad14980985ddd8dbad769bddb642" to "145a7292a421bcd5458712b76384d482125d7e0bf719e7f219fa0f10b310ef65",
-    )
     private val name = Regex("[a-z][a-z0-9_]*")
     private val text = Regex("[A-Za-z0-9._/:-]+")
     private val bool = Regex("true|false")
@@ -25,14 +14,7 @@ internal object UpdaterTargetRenderer {
     private val enumFields = setOf("versions", "channels", "dir", "install", "checks")
     private val booleanFields = setOf("dsu_handover", "hide_without_device")
 
-    fun render(id: String, spec: ByteArray, snapshots: List<SnapshotFact>): ByteArray {
-        val expected = requireNotNull(byRecipe[id]) { "Unknown Updater F2 recipe" }
-        val digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(spec))
-        require(digest == expected) { "Wrong Target specification for recipe" }
-        return renderAdmitted(spec.toString(Charsets.UTF_8), snapshots).toByteArray(Charsets.UTF_8)
-    }
-
-    internal fun renderAdmitted(spec: String, snapshots: List<SnapshotFact>): String {
+    fun render(spec: String, snapshots: List<SnapshotFact>): String {
         val template = TargetTemplate
         val docs = mutableListOf<String>()
         val outputCalls = mutableListOf<String>()

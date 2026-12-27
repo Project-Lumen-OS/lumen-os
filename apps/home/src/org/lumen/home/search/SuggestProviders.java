@@ -79,7 +79,7 @@ public final class SuggestProviders {
     }
 
     private static List<Card> one(Context c, SearchManager sm, SearchableInfo si, String q) {
-        ArrayList<Card> out = new ArrayList<>();
+        List<Card> out = new ArrayList<>();
         long t0 = SystemClock.uptimeMillis();
         String pkg = si.getSearchActivity().getPackageName();
         String label = pkg;
@@ -90,59 +90,62 @@ public final class SuggestProviders {
         }
         try (Cursor cu = sm.getSuggestions(si, q, LIMIT)) {
             if (cu == null) return out;
-            int cT1 = cu.getColumnIndex(SearchManager.SUGGEST_COLUMN_TEXT_1);
-            int cT2 = cu.getColumnIndex(SearchManager.SUGGEST_COLUMN_TEXT_2);
-            int cImg = cu.getColumnIndex(SearchManager.SUGGEST_COLUMN_RESULT_CARD_IMAGE);
-            int cIcon = cu.getColumnIndex(SearchManager.SUGGEST_COLUMN_ICON_1);
-            int cAct = cu.getColumnIndex(SearchManager.SUGGEST_COLUMN_INTENT_ACTION);
-            int cData = cu.getColumnIndex(SearchManager.SUGGEST_COLUMN_INTENT_DATA);
-            int cId = cu.getColumnIndex(SearchManager.SUGGEST_COLUMN_INTENT_DATA_ID);
-            int cYear = cu.getColumnIndex(SearchManager.SUGGEST_COLUMN_PRODUCTION_YEAR);
-            int cDur = cu.getColumnIndex(SearchManager.SUGGEST_COLUMN_DURATION);
-            int n = 0;
-            while (cu.moveToNext() && n < LIMIT) {
-                String t1 = cT1 >= 0 ? cu.getString(cT1) : null;
-                if (t1 == null || t1.isEmpty()) continue;
-                Card k = new Card(Card.PROGRAM, "sg:" + pkg + ":" + n, t1);
+            while (cu.moveToNext() && out.size() < LIMIT) {
+                String title = text(cu, SearchManager.SUGGEST_COLUMN_TEXT_1);
+                if (title == null || title.isEmpty()) continue;
+                Card k = new Card(Card.PROGRAM, "sg:" + pkg + ":" + out.size(), title);
                 k.pkg = pkg;
                 k.appLabel = label;
-                ArrayList<String> meta = new ArrayList<>();
-                meta.add(label);
-                if (cYear >= 0 && !cu.isNull(cYear) && cu.getInt(cYear) > 0) meta.add(String.valueOf(cu.getInt(cYear)));
-                if (cDur >= 0 && !cu.isNull(cDur) && cu.getLong(cDur) > 0) {
-                    long min = Math.round(cu.getLong(cDur) / 60_000.0);
-                    meta.add(min >= 60 ? c.getString(org.lumen.home.R.string.dur_h_min, (int) (min / 60), (int) (min % 60))
-                            : c.getString(org.lumen.home.R.string.dur_min, (int) Math.max(1, min)));
-                }
-                if (meta.size() == 1 && cT2 >= 0 && cu.getString(cT2) != null) meta.add(cu.getString(cT2));
-                k.meta = String.join(" · ", meta);
-                String img = cImg >= 0 ? cu.getString(cImg) : null;
-                if ((img == null || img.isEmpty()) && cIcon >= 0) {
-                    String ic = cu.getString(cIcon);
-                    if (ic != null && (ic.startsWith("http") || ic.startsWith("content:") || ic.startsWith("android.resource:"))) img = ic;
-                }
-                k.image = img != null && !img.isEmpty() ? img : null;
+                k.meta = meta(c, cu, label);
+                k.image = image(cu);
                 k.aspect = Card.A_16_9;
-                String action = cAct >= 0 ? cu.getString(cAct) : null;
-                if (action == null) action = si.getSuggestIntentAction();
-                if (action == null) action = Intent.ACTION_SEARCH;
-                String data = cData >= 0 ? cu.getString(cData) : null;
-                if (data == null) data = si.getSuggestIntentData();
-                String dataId = cId >= 0 ? cu.getString(cId) : null;
-                if (data != null && dataId != null) data = data + "/" + Uri.encode(dataId);
-                Intent i = new Intent(action);
-                if (data != null) i.setData(Uri.parse(data));
-                i.setPackage(pkg);
-                i.putExtra(SearchManager.QUERY, q);
-                k.intent = i.toUri(Intent.URI_INTENT_SCHEME);
-                k.color = TvpSource.placeholder(t1 + pkg);
+                k.intent = intent(cu, si).setPackage(pkg).putExtra(SearchManager.QUERY, q).toUri(Intent.URI_INTENT_SCHEME);
+                k.color = TvpSource.placeholder(title + pkg);
                 out.add(k);
-                n++;
             }
-            Log.i(App.TAG, "suggest auth=" + si.getSuggestAuthority() + " n=" + n + " ms=" + (SystemClock.uptimeMillis() - t0));
+            Log.i(App.TAG, "suggest auth=" + si.getSuggestAuthority() + " n=" + out.size() + " ms=" + (SystemClock.uptimeMillis() - t0));
         } catch (Throwable t) {
             Log.w(App.TAG, "suggest " + si.getSuggestAuthority() + ": " + t);
         }
         return out;
+    }
+
+    /** Null when the app does not give the column. */
+    private static String text(Cursor cu, String column) {
+        int i = cu.getColumnIndex(column);
+        return i < 0 ? null : cu.getString(i);
+    }
+
+    private static long number(Cursor cu, String column) {
+        int i = cu.getColumnIndex(column);
+        return i < 0 || cu.isNull(i) ? 0 : cu.getLong(i);
+    }
+
+    /** The app, the year and the length; without the two the second line of the app itself. */
+    private static String meta(Context c, Cursor cu, String label) {
+        List<String> meta = new ArrayList<>(List.of(label));
+        long year = number(cu, SearchManager.SUGGEST_COLUMN_PRODUCTION_YEAR), ms = number(cu, SearchManager.SUGGEST_COLUMN_DURATION);
+        if (year > 0) meta.add(String.valueOf(year));
+        if (ms > 0) meta.add(TvpSource.duration(c.getResources(), ms));
+        String second = text(cu, SearchManager.SUGGEST_COLUMN_TEXT_2);
+        if (meta.size() == 1 && second != null) meta.add(second);
+        return String.join(" · ", meta);
+    }
+
+    /** The picture of the result, else its icon if that is an address; null for none. */
+    private static String image(Cursor cu) {
+        String card = text(cu, SearchManager.SUGGEST_COLUMN_RESULT_CARD_IMAGE), icon = text(cu, SearchManager.SUGGEST_COLUMN_ICON_1);
+        if (card != null && !card.isEmpty()) return card;
+        return icon != null && icon.matches("(?s)(http|content:|android\\.resource:).*") ? icon : null;
+    }
+
+    /** What opens the result: its own action and data, else those that the app names for all of them. */
+    private static Intent intent(Cursor cu, SearchableInfo si) {
+        String action = text(cu, SearchManager.SUGGEST_COLUMN_INTENT_ACTION), data = text(cu, SearchManager.SUGGEST_COLUMN_INTENT_DATA);
+        String id = text(cu, SearchManager.SUGGEST_COLUMN_INTENT_DATA_ID);
+        if (action == null) action = si.getSuggestIntentAction();
+        if (data == null) data = si.getSuggestIntentData();
+        if (data != null && id != null) data += "/" + Uri.encode(id);
+        return new Intent(action != null ? action : Intent.ACTION_SEARCH, data != null ? Uri.parse(data) : null);
     }
 }

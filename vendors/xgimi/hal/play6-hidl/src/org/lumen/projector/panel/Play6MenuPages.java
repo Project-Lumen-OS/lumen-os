@@ -36,7 +36,7 @@ final class Play6MenuPages implements MenuController.Pages {
     private MenuController menu;
     private Page speaker, cec;
     private PeqPage eq;
-    private Play6Snapshot snap = new Play6Snapshot();
+    private Play6MenuGates.Read now = new Play6MenuGates.Read();
 
     // ambient speaker
     private NavRow spkOn;
@@ -70,15 +70,15 @@ final class Play6MenuPages implements MenuController.Pages {
 
     // ================================================================== reads and writes
 
-    private void refresh(int parts) {
-        Hal.query((g, g2) -> Play6Snapshot.read(g, g2, parts), v -> {
-            snap = v == null || !Hal.isReady() ? new Play6Snapshot() : v;
+    private void refresh(Play6Reader.What what) {
+        Hal.query((g, g2) -> Play6Reader.read(g, g2, what), v -> {
+            now = v == null || !Hal.isReady() ? new Play6MenuGates.Read() : v;
             apply();
         });
     }
 
-    /** A user change on p6-hal, then {@code parts} read back. */
-    private void change(String what, int parts, Hal.Task t) {
+    /** A user change on p6-hal, then what it is about is read back. */
+    private void change(String what, Play6Reader.What after, Hal.Task t) {
         if (!Hal.isReady()) { Ui.toast(app, R.string.toast_not_ready); return; }
         boolean queued = Hal.run((g, g2) -> {
             try {
@@ -90,7 +90,7 @@ final class Play6MenuPages implements MenuController.Pages {
             }
         });
         if (!queued) Ui.toast(app, R.string.toast_not_ready);
-        refresh(parts);
+        refresh(after);
     }
 
     private void apply() {
@@ -103,11 +103,11 @@ final class Play6MenuPages implements MenuController.Pages {
 
     private Page eq() {
         PeqEngine engine = PeqEngine.get();
-        if (eq == null && engine != null) eq = new PeqPage(app, engine, () -> refresh(Play6Snapshot.SOUND));
+        if (eq == null && engine != null) eq = new PeqPage(app, engine, () -> refresh(Play6Reader.What.SOUND));
         return eq == null ? null : eq.page();
     }
 
-    private void applyEq() { eq.show(0, Hal.isReady() && Boolean.TRUE.equals(snap.eqOk), null); }
+    private void applyEq() { eq.show(0, Hal.isReady() && Boolean.TRUE.equals(now.eqOk), null); }
 
     // ================================================================== HDMI-CEC
 
@@ -142,15 +142,15 @@ final class Play6MenuPages implements MenuController.Pages {
         ambEffect.setWraps(true);
         lidRow = p.add(new P6ChoiceRow(app, s(R.string.p6_lid), labels(app, R.string.p6_lid_off, R.string.p6_lid_speaker),
                 (row, i) -> {
-                    if (snap.slideFunc == null || i < 0 || i > 1) { refresh(Play6Snapshot.AMBIENT); return; }
-                    change("IGmpf2 69 slide function " + i, Play6Snapshot.AMBIENT, (g, g2) -> {
+                    if (now.slideFunc == null || i < 0 || i > 1) { refresh(Play6Reader.What.LID); return; }
+                    change("IGmpf2 69 slide function " + i, Play6Reader.What.LID, (g, g2) -> {
                         if (!g2.setSlideFunction(i)) throw new IllegalStateException("IGmpf2 69 returned false");
                     });
                 }));
         lidRow.setCommitDelay(CHOICE_COMMIT_MS);
         ambDesc = p.add(new TextRow(app, s(R.string.p6_amb_desc_one)));
         for (View v : new View[] {spkOn, ambColor, ambEffect, ambLevel, lidRow, ambDesc}) v.setVisibility(View.GONE);
-        p.setOnShown(() -> refresh(Play6Snapshot.ROOT | Play6Snapshot.AMBIENT));
+        p.setOnShown(() -> refresh(Play6Reader.What.SPEAKER));
         speaker = p;
         return p;
     }
@@ -158,7 +158,7 @@ final class Play6MenuPages implements MenuController.Pages {
     /** The speaker rows with the image's A2DP sink role, the light rows while IGmpf2 71 reads true, the lid row once 70 read. */
     private void applySpeaker() {
         boolean ok = Hal.isReady();
-        boolean amb = ok && snap.gmpf2 && Hal.hasGmpf2() && Boolean.TRUE.equals(snap.ambientOk);
+        boolean amb = ok && now.gmpf2 && Hal.hasGmpf2() && Boolean.TRUE.equals(now.ambientOk);
         boolean spk = ok && org.lumen.projector.speaker.SpeakerMode.supported();
         visible(spkOn, spk || amb);
         visible(ambDesc, spk || amb);
@@ -166,7 +166,7 @@ final class Play6MenuPages implements MenuController.Pages {
         ambColor.setSelected(org.lumen.projector.ambient.AmbientChoice.colorIndex(app));
         ambEffect.setSelected(org.lumen.projector.ambient.AmbientChoice.modeIndex(app));
         ambLevel.setSelected(org.lumen.projector.ambient.AmbientChoice.level(app));
-        Integer lid = amb ? snap.slideFunc : null;
+        Integer lid = amb ? now.slideFunc : null;
         visible(lidRow, lid != null);
         if (lid != null) lidRow.setSelected(lid == 0 ? 0 : 1);
     }

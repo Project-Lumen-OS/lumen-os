@@ -65,7 +65,7 @@ public final class ModelMenuTest {
         load(ROWS);
         ModelMenu m = ModelMenu.of("G0001");
         assertThat(m.pictureTokens()).containsExactly("ai", "movie").inOrder();
-        assertThat(m.pictureModes()).isEqualTo(new int[] {10, 1});
+        assertThat(m.pictureId("ai")).isEqualTo(10);
         assertThat(m.pictureToken(1)).isEqualTo("movie");
         assertThat(m.pictureToken(29)).isNull();
         assertThat(m.pictureId("movie")).isEqualTo(1);
@@ -119,7 +119,7 @@ public final class ModelMenuTest {
         assertThrows(FileNotFoundException.class, () -> ModelMenu.load(name -> { throw new FileNotFoundException(name); }));
         ModelMenu m = ModelMenu.of("G0001");
         assertThat(m.extras()).isEmpty();
-        assertThat(m.pictureModes()).isEmpty();
+        assertThat(m.pictureTokens()).isEmpty();
         assertThat(m.colorTemp("standard")).isFalse();
         assertThat(m.dolbyModes).isFalse();
         assertThat(StockLight.of("G0001")).isNull();

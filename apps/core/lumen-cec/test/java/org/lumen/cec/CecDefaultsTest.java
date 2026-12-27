@@ -19,7 +19,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-/** The HDMI-CEC defaults of every image (devices/_image/cec_defaults.tsv) and the steps that a unit runs once after an update. */
+/** The HDMI-CEC defaults of every image (vendors/xgimi/cec_defaults.tsv) and the steps that a unit runs once after an update. */
 final class CecDefaultsTest {
     private static final CecSetting WAKE = TV_WAKE_ON_ONE_TOUCH_PLAY, STANDBY = TV_SEND_STANDBY_ON_SLEEP;
     private static final String HB = "goat_elegant", Z9X = "horse_popular", PLAY6 = "dragon_healthy";
@@ -28,7 +28,7 @@ final class CecDefaultsTest {
     private final List<String> log = new ArrayList<>();
 
     private static CecDefaults shipped() throws IOException {
-        return CecDefaults.parse(Files.readString(Path.of(System.getProperty("lumen.root"), "devices/_image/cec_defaults.tsv")));
+        return CecDefaults.parse(Files.readString(Path.of(System.getProperty("lumen.root"), "vendors/xgimi/cec_defaults.tsv")));
     }
 
     /** A table with every default and nothing else. */
@@ -243,11 +243,11 @@ final class CecDefaultsTest {
     @Test void everySwitchGoesOnOnceAndThenTheUserDecides() {
         Rows r = new Rows();
         r.on.put(CecRow.MASTER, true);
-        assertThat(CecDefaults.allOnOnce(r, log)).isTrue();
+        assertThat(CecDefaults.allOnOnce(r, CecDefaults.ALL_ON, log)).isTrue();
         assertThat(r.on.values()).doesNotContain(false);
         assertThat(r.writes).isEqualTo(CecDefaults.ALL_ON.size() - 1);
         r.on.put(CecRow.WAKE, false);
-        assertThat(CecDefaults.allOnOnce(r, log)).isFalse();
+        assertThat(CecDefaults.allOnOnce(r, CecDefaults.ALL_ON, log)).isFalse();
         assertThat(r.on.get(CecRow.WAKE)).isFalse();
     }
 
@@ -255,16 +255,16 @@ final class CecDefaultsTest {
         Rows r = new Rows();
         r.on.put(CecRow.WAKE, null);
         r.absent.add(CecRow.REMOTE);
-        CecDefaults.allOnOnce(r, log);
+        CecDefaults.allOnOnce(r, CecDefaults.ALL_ON, log);
         assertThat(r.done).isFalse();
         r.on.put(CecRow.WAKE, false);
-        CecDefaults.allOnOnce(r, log);
+        CecDefaults.allOnOnce(r, CecDefaults.ALL_ON, log);
         assertThat(r.done).isTrue();
         assertThat(r.on.get(CecRow.WAKE)).isTrue();
         assertThat(r.on.get(CecRow.REMOTE)).isFalse();
         Rows refuses = new Rows();
         refuses.refuses = true;
-        CecDefaults.allOnOnce(refuses, log);
+        CecDefaults.allOnOnce(refuses, CecDefaults.ALL_ON, log);
         assertThat(refuses.done).isFalse();
     }
 }

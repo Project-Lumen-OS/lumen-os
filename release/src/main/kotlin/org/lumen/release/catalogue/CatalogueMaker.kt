@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.catalogue
 
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.models.Json
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJson
+import org.lumen.imageplan.table
+import org.lumen.imageplan.text
+import org.lumen.imageplan.texts
 import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
@@ -32,12 +37,12 @@ interface Published {
     fun look(tag: String, image: String, size: Long, sha256: String): ImageFacts?
 
     /** The file of an update channel at its [address], signed by one of [keys]. Null if there is no such file. */
-    fun channel(address: String, keys: List<Certificate>): Json.Table? {
+    fun channel(address: String, keys: List<Certificate>): JsonObject? {
         val (tag, name) = address.split('/').takeLast(2)
         val file = file(tag, name) ?: return null
         val signature = file(tag, "$name.sig")
         need(signature != null && keys.any { it.signed(sha256(file), signature) }) { "$tag/$name has no signature of its model" }
-        return Json.parse(file) as? Json.Table ?: throw Refused("$tag/$name is no table")
+        return readJson(file) as? JsonObject ?: throw Refused("$tag/$name is no table")
     }
 }
 
@@ -146,7 +151,7 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
     private fun offers(released: Released): List<Offer> {
         val model = released.model
         val keys = model.certificates.map { Certificate(root.resolve(it)) }
-        val channels = HashMap<String, Json.Table?>()
+        val channels = HashMap<String, JsonObject?>()
         val offered = released.offered { address -> published.channel(address, keys).also { channels[address] = it }?.let { ReleaseVersion.read(it.text("version")) ?: throw Refused("$address offers ${it.text("version")}, which is no version of a release") } }
         val lacks = released.broken.map { it.second }
         for (lack in lacks) say("${model.id}: $lack")
@@ -155,21 +160,21 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
     }
 
     /** A release of Lumen OS Live alone has no channel. A projector on which somebody installed it for good would never see an update, so nobody is offered that, whatever the image has inside. */
-    private fun offer(model: Model, whole: Whole, beta: Boolean, channel: Json.Table?, keys: List<Certificate>): Offer {
+    private fun offer(model: Model, whole: Whole, beta: Boolean, channel: JsonObject?, keys: List<Certificate>): Offer {
         val (release, image) = whole.release to whole.image
         val sums = signed(release.tag, SUMS, keys)
         val sha256 = sums.decodeToString().lines().mapNotNull(line::matchEntire).filter { it.groupValues[2] == image }.map { it.groupValues[1] }.singleOrNull()
         need(sha256 != null) { "${release.tag}: $SUMS does not name $image once" }
         val size = release.file(image)!!.size
         need(size in 1..LARGEST && size % BLOCK == 0L) { "${release.tag}: $image has $size bytes, and an image has whole blocks and at most $LARGEST" }
-        (channel?.get("image") as? Json.Table)?.let { need(it.text("name") == image && it.number("size") == size && it.text("sha256") == sha256) { "${model.id}: the image of the channel is not the $image of ${release.tag}" } }
+        (channel?.get("image") as? JsonObject)?.let { need(it.text("name") == image && it.number("size") == size && it.text("sha256") == sha256) { "${model.id}: the image of the channel is not the $image of ${release.tag}" } }
 
         // A projector without another half got its releases from an installer on a computer once, which lies among their files. One without it is started by the app.
         val delivery = if (model.slots == Slots.SINGLE && release.files.any { it.name.endsWith("-installer.zip") }) Delivery.COMPUTER else Delivery.TRIAL
         val install = delivery == Delivery.TRIAL && !whole.alone && published.look(release.tag, image, size, sha256!!)?.installer == true
         val since = model[Model.CATALOG, "leftovers_cleared_from"]?.let { ReleaseVersion.read(it) ?: model.refuse(Model.CATALOG, "leftovers_cleared_from", "is a version, not $it") }
         return Offer(Build(whole.version, beta, delivery, release.tag, image, size, sha256!!, install, install && since != null && whole.version >= since, emptyList()),
-            channel?.table("requires")?.row("vendor_incremental")?.map { (it as Json.Text).of }, whole.alone)
+            channel?.table("requires")?.texts("vendor_incremental"), whole.alone)
     }
 
     /** The file [name] of the release [tag], signed by one of [keys]. */

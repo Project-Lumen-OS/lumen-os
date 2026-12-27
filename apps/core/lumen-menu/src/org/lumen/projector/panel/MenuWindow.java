@@ -8,11 +8,13 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 
+import org.lumen.menu.Arrow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.menu.Section;
 import org.lumen.menu.TileGate;
 import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.projector.R;
@@ -25,6 +27,7 @@ import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
+import org.lumen.remote.keys.KeyBindActivity;
 import org.lumen.system.SettingsPage;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
@@ -146,7 +149,7 @@ final class MenuWindow {
     /** A question on top of the page that is shown; the focus starts on Cancel, or on its yes where stock has it there. */
     void ask(CharSequence title, CharSequence message, CharSequence ok, boolean okFirst, Runnable yes) {
         if (!showing()) return;
-        Page p = DialogPanel.confirmPage(app, panel, title, message, ok, menu.s(R.string.lumen_m_cancel), () -> MenuController.safe("confirm", yes));
+        Page p = DialogPanel.confirmPage(app, panel::pop, title, message, ok, menu.s(R.string.lumen_m_cancel), () -> MenuController.safe("confirm", yes));
         if (okFirst) p.setInitialFocus(message == null ? 0 : 1);        // the message, then its two buttons
         panel.push(p);
     }
@@ -162,37 +165,36 @@ final class MenuWindow {
      * Opens the card, or the popup of a section ("general" = All settings, "lamp" = the light bar). A place a remote
      * key opened (MenuRequest.KEY) opens the same way, and BACK on its page closes the menu ({@link #showByKey}).
      */
-    void show(String section) {
-        String pin = MenuRequest.pinQuick(section);
-        if (pin != null) { quick.pin(pin); return; }
-        pin = MenuRequest.pinKeys(section);
-        if (pin != null) { org.lumen.remote.keys.KeyBindActivity.assign(app, AddOnRows.keyAction(pin)); return; }
-        if (MenuRequest.byKey(section)) { showByKey(MenuRequest.unkey(section)); return; }
-        if (section != null && section.startsWith(MenuRequest.PAGE)) { showPage(section.substring(MenuRequest.PAGE.length())); return; }
-        if (MenuRequest.PRO_PAGE.equals(section)) { showProPage(); return; }
-        if (section != null && section.startsWith(MenuRequest.ROW)) { showRow(section.substring(MenuRequest.ROW.length())); return; }
-        if (section != null && section.startsWith(MenuRequest.ROW_PAGE)) { showRowPage(section.substring(MenuRequest.ROW_PAGE.length())); return; }
-        if (MenuRequest.GAME_MENU_PLACE.equals(section)) {
-            GameMenuEntry game = GameMenuEntry.get();
-            if (game != null) game.onRequest(app);
-            else open(MenuSpec.GAME);                         // a model without a game menu: its game page
-            return;
-        }
-        if (FeatureId.SETTINGS_HDMI.id.equals(section)) { menu.own.openHdmi(); return; }
-        if (MenuRequest.STOCK_SYSTEM.equals(section) && menu.own.openStockSystem()) return;
-        if (FeatureId.SETTINGS_PARENTAL.id.equals(section)) {   // the parental controls' old address
+    void show(String place) {
+        String quickRow = MenuRequest.pinQuick(place), keyRow = MenuRequest.pinKeys(place);
+        String page = MenuRequest.after(place, MenuRequest.PAGE), row = MenuRequest.after(place, MenuRequest.ROW), rowPage = MenuRequest.after(place, MenuRequest.ROW_PAGE);
+        if (quickRow != null) quick.pin(quickRow);
+        else if (keyRow != null) KeyBindActivity.assign(app, AddOnRows.keyAction(keyRow));
+        else if (MenuRequest.byKey(place)) showByKey(MenuRequest.unkey(place));
+        else if (page != null) showPage(page);
+        else if (row != null) showRow(row);
+        else if (rowPage != null) showRowPage(rowPage);
+        else if (MenuRequest.PRO_PAGE.equals(place)) showProPage();
+        else if (MenuRequest.GAME_MENU_PLACE.equals(place)) showGameMenu();
+        else if (FeatureId.SETTINGS_HDMI.id.equals(place)) menu.own.openHdmi();
+        else if (FeatureId.SETTINGS_PARENTAL.id.equals(place)) {   // the parental controls' old address
             openAll(MenuSpec.GENERAL, null);
             menu.own.openParental();
-            return;
-        }
-        open(section);
+        } else if (!MenuRequest.STOCK_SYSTEM.equals(place) || !menu.own.openStockSystem()) open(place);
+    }
+
+    /** The game menu; a model without one has its game page. */
+    private void showGameMenu() {
+        GameMenuEntry game = GameMenuEntry.get();
+        if (game != null) game.onRequest(app);
+        else open(MenuSpec.GAME);
     }
 
     private void open(String section) { unlessRefused(section, () -> show(section, null)); }
 
     /** {@code open}, unless the device refuses the page of {@code section} now: its note. */
     private void unlessRefused(String section, Runnable open) {
-        unlessRefused(() -> menu.refusal(section), n -> menu.notePage(n, section), open);
+        unlessRefused(() -> menu.changes.refusal(section), n -> menu.changes.notePage(n, section), open);
     }
 
     /**
@@ -264,7 +266,7 @@ final class MenuWindow {
         View row = rows.row(f);
         String sec = pages.home(f);
         unlessRefused(sec, () -> unlessRefused(() -> menu.store.refusal(f, null),
-                n -> { show(sec, row); menu.note(n, f); },
+                n -> { show(sec, row); menu.changes.note(n, f); },
                 () -> {
                     Page above = pages.behind(f);
                     if (above != null) above.setInitialFocus(-1);
@@ -348,40 +350,39 @@ final class MenuWindow {
     /** {@code key}'s popup, with {@code above} (a page that {@code focusRow} opens) on top: BACK leads to the row. */
     private void openSection(String key, View focusRow, Page above) {
         opens++;
-        List<Page> open = new ArrayList<>();
-        Page target = pages.popup(key);
-        untouched = target != null && focusRow == null;
-        if (target != null) {
+        List<Page> open = pagesTo(key, focusRow);
+        untouched = !open.isEmpty() && focusRow == null;
+        if (!open.isEmpty()) {
             quick.card.remember(key);
-            Page full = pages.page(key);
-            if (focusRow != null && full != null && full != target && !target.rows().contains(focusRow)
-                    && full.rows().contains(focusRow)) {
-                target.setInitialFocus(-1);
-                open.add(target);
-                full.setInitialFocus(full.rows().indexOf(focusRow));
-                open.add(full);
-            } else {
-                target.setInitialFocus(focusRow == null ? checkedIndex(target) : target.rows().indexOf(focusRow));
-                open.add(target);
-            }
-            if (pages.isGamePopup(target)) pages.layGamePopup();
-            if (above != null) open.add(above);
+            if (pages.isGamePopup(open.get(0))) pages.layGamePopup();
         }
         // the page under above keeps its row: a push stores the focus the page shows, none before it was ever shown
-        Page under = above == null || open.size() < 2 ? null : open.get(open.size() - 2);
+        Page under = above == null || open.isEmpty() ? null : open.get(open.size() - 1);
         int underRow = under == null ? -1 : under.getInitialFocus();
-        if (full()) {
-            while (panel.pop()) { /* back to the card */ }
-            for (Page p : open) panel.push(p);
-            if (under != null) under.setInitialFocus(underRow);
-            panel.resetAutoHide();
-            return;
-        }
-        MenuView v = window(false);                             // fresh page stack each open; rows are reused
-        for (Page p : open) v.push(p);                          // before the window exists: no slide
+        if (under != null) open.add(above);
+        boolean anew = !full();
+        MenuView v = anew ? window(false) : panel;              // a window has a page stack of its own, the rows are used again
+        while (v.pop()) { /* back to the card */ }
+        for (Page p : open) v.push(p);                          // before a new window exists: no slide
         if (under != null) under.setInitialFocus(underRow);
-        quick.card.settle();
-        put(v);
+        if (anew) {
+            quick.card.settle();
+            put(v);
+        } else v.resetAutoHide();
+    }
+
+    /** The popup of {@code key}, and its full page over it where only that one has {@code focusRow}; the focus of each on its row. */
+    private List<Page> pagesTo(String key, View focusRow) {
+        List<Page> open = new ArrayList<>();
+        Page popup = pages.popup(key), full = pages.page(key);
+        if (popup == null) return open;
+        open.add(popup);
+        popup.setInitialFocus(focusRow == null ? checkedIndex(popup) : popup.rows().indexOf(focusRow));
+        if (focusRow != null && full != null && !popup.rows().contains(focusRow) && full.rows().contains(focusRow)) {
+            full.setInitialFocus(full.rows().indexOf(focusRow));
+            open.add(full);
+        }
+        return open;
     }
 
     /**
@@ -401,13 +402,13 @@ final class MenuWindow {
         List<MenuView.Cat> cats = new ArrayList<>();
         for (String c : spec.allSettings) {
             Page p = pages.page(c);
-            if (p != null) cats.add(new MenuView.Cat(c, menu.s(MenuLabels.category(c)), MenuLabels.icon(c), p));
+            if (p != null) cats.add(new MenuView.Cat(c, menu.s(Section.of(c).category()), Section.of(c).icon, p));
         }
         if (cats.isEmpty()) return;
         String want = category != null ? category : lastAllCat;
         int at = 0;
-        for (int i = 0; i < cats.size(); i++) if (cats.get(i).key.equals(want)) at = i;
-        lastAllCat = cats.get(at).key;
+        for (int i = 0; i < cats.size(); i++) if (cats.get(i).key().equals(want)) at = i;
+        lastAllCat = cats.get(at).key();
         quick.card.remember(MenuSpec.GENERAL);                // BACK from All settings lands on the gear
         if (full()) {
             panel.openAll(cats, at, MenuSpec.GENERAL, focusRow);
@@ -474,6 +475,16 @@ final class MenuWindow {
     }
 
     void onTile(String id) {
+        if (!runs(id)) return;
+        quick.card.remember(id);
+        if (MenuSpec.GENERAL.equals(id)) openAll(null, null);
+        else if (MenuSpec.THEME.equals(id)) quick.nextTheme();
+        else if (QuickCatalog.EDIT.equals(id)) openEditor();
+        else if (!quick.press(id) && opensPopup(id)) openPopup(id);
+    }
+
+    /** The press on the tile {@code id} counts: the window on screen is this menu's, and no editor takes the OK. */
+    private boolean runs(String id) {
         TileGate.Act act = tileAct();
         if (act == TileGate.Act.ADOPT) {                      // the press came from the window on screen: it is ours
             MenuView shown = cardWindow();
@@ -487,50 +498,39 @@ final class MenuWindow {
             quick.endEditor(panel);
             act = tileAct();
         }
-        if (act == TileGate.Act.CLOSED) { Log.i(TAG, "tile " + id + ": the menu closed during the press"); return; }
-        if (act != TileGate.Act.RUN) return;                  // the editor takes OK itself
-        quick.card.remember(id);
-        if (MenuSpec.GENERAL.equals(id)) { openAll(null, null); return; }
-        if (MenuSpec.THEME.equals(id)) { quick.nextTheme(); return; }
-        if (QuickCatalog.EDIT.equals(id)) { openEditor(); return; }
-        if (quick.press(id)) return;
+        if (act == TileGate.Act.CLOSED) Log.i(TAG, "tile " + id + ": the menu closed during the press");
+        return act == TileGate.Act.RUN;
+    }
+
+    /** OK on the tile {@code id} leads to its popup; false: it did something else instead, or may not open now. */
+    private boolean opensPopup(String id) {
         FeatureId f = FeatureId.known(id);
-        if (f != null) {
-            switch (f) {
-                case KEYSTONE_AK_NOW: menu.action(f); return;
-                case EYE: menu.toggleEye(); return;
-                case ZOOM:
-                case ZOOM_DIGITAL:
-                    if (!menu.store.open(f, () -> show(null, null))) Log.w(TAG, id + " cannot open now");   // BACK comes back here
-                    return;
-                case BLUETOOTH:                               // the menu's Bluetooth page, else Android's
-                case NETWORK:                                 // the popup with the hotspot where it works, else Wi-Fi
-                    if (!menu.setupDone(id)) return;
-                    if (pages.popup(id) == null) {
-                        menu.closeThen(() -> menu.openAndroid(f == FeatureId.NETWORK ? SettingsPage.NETWORK : SettingsPage.BLUETOOTH));
-                        return;
-                    }
-                    if (f == FeatureId.NETWORK) menu.watchHotspot();
-                    break;
-                case SIGNAL_PANEL:
-                case SENSORS_PANEL:
-                    menu.screen(f);
-                    return;
-                case INPUT:                                   // the input picker (SourcePage), every model
-                    if (!menu.setupDone(id)) return;
-                    break;
-                default:
-                    break;
+        if (f == null) return true;
+        switch (f) {
+            case KEYSTONE_AK_NOW -> menu.changes.action(f);
+            case EYE -> menu.changes.toggleEye();
+            case ZOOM, ZOOM_DIGITAL -> {                      // BACK comes back here
+                if (!menu.store.open(f, () -> show(null, null))) Log.w(TAG, id + " cannot open now");
             }
+            case SIGNAL_PANEL, SENSORS_PANEL -> menu.screen(f);
+            case INPUT -> { return menu.setupDone(id); }      // the input picker (SourcePage), every model
+            case BLUETOOTH, NETWORK -> {                      // the menu's own popup (the hotspot, the Bluetooth page), else Android's
+                if (!menu.setupDone(id)) return false;
+                boolean own = pages.popup(id) != null;
+                if (!own) menu.closeThen(() -> menu.openAndroid(f == FeatureId.NETWORK ? SettingsPage.NETWORK : SettingsPage.BLUETOOTH));
+                else if (f == FeatureId.NETWORK) menu.watchHotspot();
+                return own;
+            }
+            default -> { return true; }
         }
-        openPopup(id);
+        return false;
     }
 
     /** The tile's popup beside it (RIGHT on the last tile of a row, a tile's OK, eye protection's held OK). */
     void openPopup(String id) {
         if (!showing()) return;
         String sec = QuickCatalog.PICTURE_PAGE.equals(id) ? MenuSpec.PICTURE : id;
-        if (spec.hasSection(sec) && menu.refusedPage(sec)) return;
+        if (spec.hasSection(sec) && menu.changes.refusedPage(sec)) return;
         Page p = pages.popup(id);
         if (p == null) return;
         if (pages.isGamePopup(p)) pages.layGamePopup();
@@ -581,24 +581,32 @@ final class MenuWindow {
         if (down) light.heard(f, k);
         QuickEditMode editor = quick.editor(panel);
         if (editor != null) return editor.onKey(ev);          // the pencil editor's keys
-        if (pages.order.editor() != null && panel != null && pages.order.editor().onKey(ev, panel.currentPage())) return true;   // a row taken in the All settings editor
+        FullEditPages order = pages.order.editor();
+        if (order != null && panel != null && order.onKey(ev, panel.currentPage())) return true;   // a row taken in the All settings editor
         if (strip.onKey(ev, f)) return true;                // OK on a picture setting: the strip, its UP / DOWN / OK / BACK
-        // BACK while an equalizer band is being adjusted only ends adjusting
-        if (f instanceof EqBandsRow && ((EqBandsRow) f).isEditing() && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE)) {
-            if (ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled()) ((EqBandsRow) f).stopEditing();
-            return true;
-        }
-        boolean step = k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT;
-        if (step && (f instanceof SliderRow || f instanceof ChoiceRow)) {
-            FeatureId feat = rows.of(f);
-            Note n = feat == null ? null : menu.store.refusal(feat, null);
-            if (n != null) {                                  // stock: a locked row does not move, one note per press
-                if (first) menu.note(n, feat);
-                return true;
-            }
+        Arrow arrow = Arrow.of(k);
+        return endsBand(ev, f) || arrow != null && arrow.sideways() && lockedStep(f, down, first) || light.leavesBoost(f, k, first);
+    }
+
+    /** BACK while an equalizer band is being adjusted only ends adjusting. */
+    private static boolean endsBand(KeyEvent ev, View f) {
+        boolean back = ev.getKeyCode() == KeyEvent.KEYCODE_BACK || ev.getKeyCode() == KeyEvent.KEYCODE_ESCAPE;
+        if (!back || !(f instanceof EqBandsRow bands) || !bands.isEditing()) return false;
+        if (ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled()) bands.stopEditing();
+        return true;
+    }
+
+    /** LEFT or RIGHT on a row that the stock has locked now: it does not move, one note per press. */
+    private boolean lockedStep(View f, boolean down, boolean first) {
+        if (!(f instanceof SliderRow || f instanceof ChoiceRow)) return false;
+        FeatureId feature = rows.of(f);
+        Note no = feature == null ? null : menu.store.refusal(feature, null);
+        if (no == null) {
             if (down) rows.stepped(f);                        // the option list the user steps through stays until commit
+            return false;
         }
-        return light.leavesBoost(f, k, first);
+        if (first) menu.changes.note(no, feature);
+        return true;
     }
 
     private View focusedView() {
@@ -720,7 +728,7 @@ final class MenuWindow {
         @Override public CharSequence valueFor(Page p) {
             String k = anchorFor(p);
             CardTile t = k == null ? null : quick.card.tile(k);
-            return t == null || t.kind == CardTile.SMALL || t.kind == CardTile.ROUND ? null : t.value();
+            return t == null || t.kind == CardTile.Kind.SMALL || t.kind == CardTile.Kind.ROUND ? null : t.value();
         }
         @Override public boolean onSideBack() {
             QuickEditMode e = quick.editor(panel);

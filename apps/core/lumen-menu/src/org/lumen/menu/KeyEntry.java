@@ -37,11 +37,6 @@ public final class KeyEntry {
         entered = true;
     }
 
-    /** No key's page any more (a fresh open of the window). */
-    public void clear() {
-        depth = 0;
-    }
-
     /** BACK at {@code depth}: true when it is the key's page, so the menu closes instead of going up one level. */
     public boolean backCloses(int depth) {
         return this.depth > 0 && depth == this.depth;

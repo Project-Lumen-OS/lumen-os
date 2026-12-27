@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-parental adds to the manifest of an app: whoever asks at the door of the child lock has to see and to reach Lumen Home's
+     ParentalProvider. Without the query it would look like an image without a lock -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="org.lumen.parental.permission.SETTINGS" />
+    <queries>
+        <provider android:authorities="org.lumen.parental" />
+    </queries>
+</manifest>

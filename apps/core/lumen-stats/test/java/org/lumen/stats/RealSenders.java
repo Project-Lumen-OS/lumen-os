@@ -53,7 +53,7 @@ final class RealSenders implements AutoCloseable {
         install();
         StringBuilder out = new StringBuilder();
         int before = connections.get();
-        StatsClient.maybeSend(c, new Fresh(), new Release("1.0.10", 1001099, "B1"), false);
+        StatsClient.maybeSend(c, new Fresh(), new Release("1.0.10", 1001099, "B1"));
         for (Thread t : Thread.getAllStackTraces().keySet()) if ("lumen-stats".equals(t.getName())) t.join(30_000);
         out.append("ping=").append(settle(before));
         for (String kind : ReportProbe.AUTOMATIC) {

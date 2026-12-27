@@ -2,12 +2,17 @@
 package org.lumen.core;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 
 import org.lumen.moduleapi.CoreProtocol;
 
@@ -47,18 +52,9 @@ public final class CecCap implements CoreCalls.Capability {
     public static final String SENDS = "36,44,45,86,89";
 
     /** One device of the framework's list (-1: the framework does not know the value). */
-    public static final class Device {
-        public final int logical, physical, port, type, vendor, power;
-        public final String name;
-
-        public Device(int logical, int physical, int port, int type, int vendor, int power, String name) {
-            this.logical = logical;
-            this.physical = physical;
-            this.port = port;
-            this.type = type;
-            this.vendor = vendor;
-            this.power = power;
-            this.name = name == null ? "" : name;
+    public record Device(int logical, int physical, int port, int type, int vendor, int power, String name) {
+        public Device {
+            name = name == null ? "" : name;
         }
     }
 
@@ -100,7 +96,6 @@ public final class CecCap implements CoreCalls.Capability {
     private final Object historyIo = new Object(), sendIo = new Object();
     private Map<String, Object> lastHistory;
     private long historyAt;
-    private boolean read;
     private long sendAt;
     private boolean sent;
 
@@ -110,13 +105,19 @@ public final class CecCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
-        switch (verb) {
-            case CoreProtocol.CEC_INFO: return info();
-            case CoreProtocol.CEC_DEVICES: return devices();
-            case CoreProtocol.CEC_HISTORY: return history();
-            case CoreProtocol.CEC_SEND: return send(args == null ? null : args.get(CoreProtocol.KEY_FRAME));
-            default: return null;
-        }
+        return switch (verb) {
+            case CoreProtocol.CEC_INFO -> info();
+            case CoreProtocol.CEC_DEVICES -> devices();
+            case CoreProtocol.CEC_HISTORY -> history();
+            case CoreProtocol.CEC_SEND -> {
+                try {
+                    yield Map.of(CoreProtocol.KEY_VALUE, send(args == null ? null : args.get(CoreProtocol.KEY_FRAME)));
+                } catch (Refused e) {
+                    yield CoreCalls.refused(e.getMessage());
+                }
+            }
+            default -> null;
+        };
     }
 
     @Override public String[] verbs() {
@@ -124,47 +125,25 @@ public final class CecCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, String> limits() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("history_ms", Long.toString(HISTORY_MS));
-        m.put("send_ms", Long.toString(SEND_MS));
-        m.put("sends", SENDS);
-        return m;
+        return Map.of("history_ms", Long.toString(HISTORY_MS), "send_ms", Long.toString(SEND_MS), "sends", SENDS);
     }
 
     private Map<String, Object> info() {
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_ON, unit.enabled());
-        r.put(CoreProtocol.KEY_PHYSICAL, unit.physicalAddress());
-        r.put(CoreProtocol.KEY_OPTIONS, SENDS.split(","));
-        return r;
+        return Map.of(CoreProtocol.KEY_ON, unit.enabled(), CoreProtocol.KEY_PHYSICAL, unit.physicalAddress(), CoreProtocol.KEY_OPTIONS, SENDS.split(","));
     }
 
     private Map<String, Object> devices() {
-        List<Device> ds = unit.devices();
-        if (ds == null) ds = Collections.emptyList();
-        int n = ds.size();
-        int[] logical = new int[n], physical = new int[n], ports = new int[n], types = new int[n], vendors = new int[n],
-                powers = new int[n];
-        String[] names = new String[n];
-        for (int k = 0; k < n; k++) {
-            Device d = ds.get(k);
-            logical[k] = d.logical;
-            physical[k] = d.physical;
-            ports[k] = d.port;
-            types[k] = d.type;
-            vendors[k] = d.vendor;
-            powers[k] = d.power;
-            names[k] = d.name;
-        }
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_LOGICAL, logical);
-        r.put(CoreProtocol.KEY_PHYSICALS, physical);
-        r.put(CoreProtocol.KEY_PORTS, ports);
-        r.put(CoreProtocol.KEY_TYPES, types);
-        r.put(CoreProtocol.KEY_VENDORS, vendors);
-        r.put(CoreProtocol.KEY_POWERS, powers);
-        r.put(CoreProtocol.KEY_NAMES, names);
-        return r;
+        List<Device> bus = bus();
+        Function<ToIntFunction<Device>, int[]> each = value -> bus.stream().mapToInt(value).toArray();
+        return Map.of(CoreProtocol.KEY_LOGICAL, each.apply(Device::logical), CoreProtocol.KEY_PHYSICALS, each.apply(Device::physical),
+                CoreProtocol.KEY_PORTS, each.apply(Device::port), CoreProtocol.KEY_TYPES, each.apply(Device::type),
+                CoreProtocol.KEY_VENDORS, each.apply(Device::vendor), CoreProtocol.KEY_POWERS, each.apply(Device::power),
+                CoreProtocol.KEY_NAMES, bus.stream().map(Device::name).toArray(String[]::new));
+    }
+
+    private List<Device> bus() {
+        List<Device> bus = unit.devices();
+        return bus == null ? List.of() : bus;
     }
 
     private Map<String, Object> history() throws Exception {
@@ -174,7 +153,7 @@ public final class CecCap implements CoreCalls.Capability {
             recent = recentHistory();                     // another caller read it while this one waited
             if (recent != null) return recent;
             List<String[]> h = unit.history();
-            if (h == null) return refused(CoreProtocol.CEC_NO_HISTORY);
+            if (h == null) return CoreCalls.refused(CoreProtocol.CEC_NO_HISTORY);
             List<String> dirs = new ArrayList<>(), frames = new ArrayList<>(), times = new ArrayList<>();
             for (String[] e : h) {
                 if (e == null || e.length < 2 || e[0] == null || e[1] == null) continue;
@@ -182,117 +161,97 @@ public final class CecCap implements CoreCalls.Capability {
                 frames.add(e[1]);
                 times.add(e.length > 2 && e[2] != null && e[2].matches("[0-9]{1,15}") ? e[2] : "");
             }
-            Map<String, Object> r = new LinkedHashMap<>();
-            r.put(CoreProtocol.KEY_DIRS, dirs.toArray(new String[0]));
-            r.put(CoreProtocol.KEY_FRAMES, frames.toArray(new String[0]));
-            r.put(CoreProtocol.KEY_TIMES, times.toArray(new String[0]));
+            Map<String, Object> r = Map.of(CoreProtocol.KEY_DIRS, dirs.toArray(new String[0]), CoreProtocol.KEY_FRAMES, frames.toArray(new String[0]),
+                    CoreProtocol.KEY_TIMES, times.toArray(new String[0]));
             synchronized (this) {
                 lastHistory = r;
                 historyAt = clock.getAsLong();
-                read = true;
             }
-            return new LinkedHashMap<>(r);
+            return r;
         }
     }
 
     /** The last read with {@code limited} when it is younger than {@link #HISTORY_MS}, else null. */
     private synchronized Map<String, Object> recentHistory() {
-        if (!read || clock.getAsLong() - historyAt >= HISTORY_MS) return null;
-        Map<String, Object> r = new LinkedHashMap<>(lastHistory);
+        if (lastHistory == null || clock.getAsLong() - historyAt >= HISTORY_MS) return null;
+        Map<String, Object> r = new HashMap<>(lastHistory);
         r.put(CoreProtocol.KEY_LIMITED, true);
         return r;
     }
 
-    private Map<String, Object> send(Object frame) throws Exception {
-        int[] f = frame(frame);
-        if (f == null) return refused(CoreProtocol.CEC_BAD_FRAME);
-        if (!unit.enabled()) return refused(CoreProtocol.CEC_OFF);
-        if (f.length < 2) return refused(CoreProtocol.CEC_UNSUPPORTED);          // a poll: the framework polls itself
-        int to = f[0] & 0xF, op = f[1];
-        if (to == BROADCAST) return refused(CoreProtocol.CEC_BROADCAST);
-        if (op == OP_UCR) return done("released");                              // the press was a press and a release
-        Send s = plan(f, to, op);
-        if (s.reason != null) return refused(s.reason);
+    /** The message is not sent, and why (a CEC_ reason of the protocol). */
+    private static final class Refused extends Exception {
+        private static final long serialVersionUID = 1L;
+
+        Refused(String why) { super(why); }
+    }
+
+    /** What a message asks of the framework: its name in the answer, and the call. */
+    private record Send(String what, Callable<Boolean> order) { }
+
+    /** Sends the message and says as what. */
+    private String send(Object ask) throws Exception {
+        int[] frame = frame(ask);
+        if (frame == null) throw new Refused(CoreProtocol.CEC_BAD_FRAME);
+        if (!unit.enabled()) throw new Refused(CoreProtocol.CEC_OFF);
+        if (frame.length < 2) throw new Refused(CoreProtocol.CEC_UNSUPPORTED);      // a poll: the framework polls itself
+        int to = frame[0] & 0xF;
+        if (to == BROADCAST) throw new Refused(CoreProtocol.CEC_BROADCAST);
+        if (frame[1] == OP_UCR) return "released";                                  // the press was a press and a release
+        Send send = plan(frame, to);
         synchronized (this) {
             long now = clock.getAsLong();
-            if (sent && now - sendAt < SEND_MS) return refused(CoreProtocol.CEC_LIMITED);
+            if (sent && now - sendAt < SEND_MS) throw new Refused(CoreProtocol.CEC_LIMITED);
             sent = true;
             sendAt = now;
         }
-        boolean ok;
         synchronized (sendIo) {
-            switch (s.what) {
-                case "vendor_command": ok = unit.vendorCommand(to, bytes(f, 2)); break;
-                case "standby": ok = unit.standby(to); break;
-                case "select": ok = unit.select(s.logical); break;
-                default: ok = unit.key(s.key);
+            if (!send.order().call()) throw new Refused(CoreProtocol.CEC_FAILED);
+        }
+        return send.what();
+    }
+
+    private Send plan(int[] frame, int to) throws Refused {
+        return switch (frame[1]) {
+            case OP_VENDOR -> {
+                whole(frame, 3);
+                yield new Send("vendor_command", () -> unit.vendorCommand(to, bytes(frame, 2)));
             }
-        }
-        return ok ? done(s.what) : refused(CoreProtocol.CEC_FAILED);
-    }
-
-    /** What a valid frame asks of the framework, or why it cannot be sent. */
-    private static final class Send {
-        String what, reason;
-        int logical = -1, key = -1;
-
-        static Send no(String reason) {
-            Send s = new Send();
-            s.reason = reason;
-            return s;
-        }
-
-        static Send of(String what) {
-            Send s = new Send();
-            s.what = what;
-            return s;
-        }
-    }
-
-    private Send plan(int[] f, int to, int op) {
-        switch (op) {
-            case OP_VENDOR:
-                return f.length > 2 ? Send.of("vendor_command") : Send.no(CoreProtocol.CEC_BAD_FRAME);
-            case OP_STANDBY:
-                return known(to) ? Send.of("standby") : Send.no(CoreProtocol.CEC_NO_DEVICE);
-            case OP_UCP: {
-                if (f.length < 3) return Send.no(CoreProtocol.CEC_BAD_FRAME);
-                int ui = f[2];
-                if (ui == UI_POWER_OFF) return known(to) ? Send.of("standby") : Send.no(CoreProtocol.CEC_NO_DEVICE);
-                // a TV's framework turns a device on only by selecting it (Set Stream Path, Power when it sleeps)
-                if (ui == UI_POWER || ui == UI_POWER_ON) return Send.no(CoreProtocol.CEC_UNSUPPORTED);
-                int k = androidKey(ui);
-                if (k == -1) return Send.no(CoreProtocol.CEC_UNSUPPORTED);
-                if (unit.activeSource() != to) return Send.no(CoreProtocol.CEC_NOT_ACTIVE);
-                Send s = Send.of("key");
-                s.key = k;
-                return s;
+            case OP_STANDBY -> standby(to);
+            case OP_UCP -> {
+                whole(frame, 3);
+                yield frame[2] == UI_POWER_OFF ? standby(to) : key(frame[2], to);
             }
-            case OP_SET_STREAM_PATH: {
-                if (f.length < 4) return Send.no(CoreProtocol.CEC_BAD_FRAME);
-                int pa = (f[2] << 8) | f[3];
-                for (Device d : devices(unit)) {
-                    if (d.physical == pa) {
-                        Send s = Send.of("select");
-                        s.logical = d.logical;
-                        return s;
-                    }
-                }
-                return Send.no(CoreProtocol.CEC_NO_DEVICE);
+            case OP_SET_STREAM_PATH -> {
+                whole(frame, 4);
+                int logical = device(d -> d.physical() == (frame[2] << 8 | frame[3])).logical();
+                yield new Send("select", () -> unit.select(logical));
             }
-            default:
-                return Send.no(CoreProtocol.CEC_UNSUPPORTED);
-        }
+            default -> throw new Refused(CoreProtocol.CEC_UNSUPPORTED);
+        };
     }
 
-    private boolean known(int logical) {
-        for (Device d : devices(unit)) if (d.logical == logical) return true;
-        return false;
+    private Send standby(int to) throws Refused {
+        device(d -> d.logical() == to);
+        return new Send("standby", () -> unit.standby(to));
     }
 
-    private static List<Device> devices(Unit u) {
-        List<Device> ds = u.devices();
-        return ds == null ? Collections.emptyList() : ds;
+    private Send key(int ui, int to) throws Refused {
+        int key = androidKey(ui);
+        // a TV's framework turns a device on only by selecting it (Set Stream Path, Power when it sleeps)
+        if (ui == UI_POWER || ui == UI_POWER_ON || key == -1) throw new Refused(CoreProtocol.CEC_UNSUPPORTED);
+        if (unit.activeSource() != to) throw new Refused(CoreProtocol.CEC_NOT_ACTIVE);
+        return new Send("key", () -> unit.key(key));
+    }
+
+    /** A message of this kind has {@code length} bytes or more. */
+    private static void whole(int[] frame, int length) throws Refused {
+        if (frame.length < length) throw new Refused(CoreProtocol.CEC_BAD_FRAME);
+    }
+
+    /** The first device on the bus that is meant. */
+    private Device device(Predicate<Device> meant) throws Refused {
+        return bus().stream().filter(meant).findFirst().orElseThrow(() -> new Refused(CoreProtocol.CEC_NO_DEVICE));
     }
 
     /**
@@ -325,9 +284,7 @@ public final class CecCap implements CoreCalls.Capability {
 
     /** The frame of the ask, null when it is none (1 to 16 bytes, each 0..255). */
     static int[] frame(Object v) {
-        if (!(v instanceof int[])) return null;
-        int[] f = (int[]) v;
-        if (f.length < 1 || f.length > MAX_FRAME) return null;
+        if (!(v instanceof int[] f) || f.length < 1 || f.length > MAX_FRAME) return null;
         for (int b : f) if (b < 0 || b > 0xFF) return null;
         return f.clone();
     }
@@ -340,24 +297,6 @@ public final class CecCap implements CoreCalls.Capability {
 
     /** A history line's bytes as the dump writes them: "80:9D:10:00" (upper-case hex, colons). */
     public static String hex(int[] bytes) {
-        StringBuilder b = new StringBuilder();
-        for (int v : bytes) {
-            if (b.length() > 0) b.append(':');
-            b.append(String.format(Locale.ROOT, "%02X", v & 0xFF));
-        }
-        return b.toString();
-    }
-
-    private static Map<String, Object> done(String what) {
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_VALUE, what);
-        return r;
-    }
-
-    private static Map<String, Object> refused(String why) {
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_REFUSED, true);
-        r.put(CoreProtocol.KEY_REASON, why);
-        return r;
+        return Arrays.stream(bytes).mapToObj(v -> String.format(Locale.ROOT, "%02X", v & 0xFF)).collect(Collectors.joining(":"));
     }
 }

@@ -33,7 +33,7 @@ public class AliceStep extends Step {
 
     @Override
     public boolean available() {
-        Bundle b = host.aliceInfo;
+        Bundle b = host.unit.alice;
         return b != null && b.getBoolean("enabled", false) && b.getString("url") != null;
     }
 
@@ -60,7 +60,7 @@ public class AliceStep extends Step {
      */
     @Override
     public View createContent() {
-        Bundle b = host.aliceInfo;
+        Bundle b = host.unit.alice;
         LinearLayout v = Ui.hbox(ctx());
         v.setGravity(Gravity.TOP);
         FrameLayout card = new FrameLayout(ctx());

@@ -22,7 +22,7 @@ import org.lumen.ui.theme.Theme;
  * frame counter (left / centre / right; frames per second of the HDMI signal from 662, read every 2 s). One
  * full-screen window that takes no keys and no touches, shown only while game mode runs on the HDMI input on screen
  * (GameMenu.Watch) and something is switched on. While the game menu is open it draws them under itself
- * ({@link #drawUnderMenu}, GmModel.layerAim / layerFps / menuAim), as the stock menu covers its HDMI activity's.
+ * ({@link #drawUnderMenu}, GmFocus.layerAim / layerFps / menuAim), as the stock menu covers its HDMI activity's.
  * Settings persist (prefs lumen_gamemenu). Main thread only.
  */
 final class GmOverlays {
@@ -63,10 +63,10 @@ final class GmOverlays {
     }
 
     boolean aimOn() { return prefs.getBoolean(K_AIM, false); }
-    int aimStyle() { return clamp(prefs.getInt(K_AIM_STYLE, 1), 0, GmModel.AIM_STYLES - 1); }
-    int aimColour() { return clamp(prefs.getInt(K_AIM_COL, 0), 0, GmModel.AIM_COLOURS.length - 1); }
-    int aimX() { return clamp(prefs.getInt(K_AIM_X, 960), GmModel.AIM_MIN_X, GmModel.AIM_MAX_X); }
-    int aimY() { return clamp(prefs.getInt(K_AIM_Y, 540), GmModel.AIM_MIN_Y, GmModel.AIM_MAX_Y); }
+    int aimStyle() { return clamp(prefs.getInt(K_AIM_STYLE, 1), 0, GmFocus.AIM_STYLES - 1); }
+    int aimColour() { return clamp(prefs.getInt(K_AIM_COL, 0), 0, GmFocus.AIM_COLOURS.length - 1); }
+    int aimX() { return clamp(prefs.getInt(K_AIM_X, 960), GmFocus.AIM_MIN_X, GmFocus.AIM_MAX_X); }
+    int aimY() { return clamp(prefs.getInt(K_AIM_Y, 540), GmFocus.AIM_MIN_Y, GmFocus.AIM_MAX_Y); }
     int fpsPos() { return clamp(prefs.getInt(K_FPS, 0), 0, 3); }
 
     private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -74,8 +74,8 @@ final class GmOverlays {
     void setAimOn(boolean on) { prefs.edit().putBoolean(K_AIM, on).apply(); update(); }
 
     void setAimStyle(int style, int colour) {
-        prefs.edit().putInt(K_AIM_STYLE, clamp(style, 0, GmModel.AIM_STYLES - 1))
-                .putInt(K_AIM_COL, clamp(colour, 0, GmModel.AIM_COLOURS.length - 1)).apply();
+        prefs.edit().putInt(K_AIM_STYLE, clamp(style, 0, GmFocus.AIM_STYLES - 1))
+                .putInt(K_AIM_COL, clamp(colour, 0, GmFocus.AIM_COLOURS.length - 1)).apply();
         update();
     }
 
@@ -187,13 +187,13 @@ final class GmOverlays {
     }
 
     /** The open menu's bottom layer (GmView.onDraw, the canvas already in 1920 x 1080 design units). */
-    void drawUnderMenu(Canvas c) { paint(c, GmModel.menuAim(moving, aimOn()), fpsPos() != 0); }
+    void drawUnderMenu(Canvas c) { paint(c, GmFocus.menuAim(moving, aimOn()), fpsPos() != 0); }
 
     /** The crosshair (with the move frame while moving) and the frame counter, in 1920 x 1080 design units. */
     private void paint(Canvas c, boolean withAim, boolean withFps) {
         if (withAim) {
             float x = aimX(), y = aimY();
-            drawAim(c, aimStyle(), GmModel.AIM_COLOURS[aimColour()], x, y, 64, aim, true);
+            drawAim(c, aimStyle(), GmFocus.AIM_COLOURS[aimColour()], x, y, 64, aim, true);
             if (moving) {
                 r.set(x - 42, y - 42, x + 42, y + 42);
                 c.drawRoundRect(r, Theme.Radius.ART, Theme.Radius.ART, dash);
@@ -212,7 +212,7 @@ final class GmOverlays {
         }
     }
 
-    /** The layer window over the game: what GmModel.layerAim / layerFps leave to it. */
+    /** The layer window over the game: what GmFocus.layerAim / layerFps leave to it. */
     private final class Layer extends View {
         Layer(Context c) {
             super(c);
@@ -224,7 +224,7 @@ final class GmOverlays {
             boolean menu = GameMenu.isShowing();
             c.save();
             c.scale(k, k);
-            paint(c, GmModel.layerAim(menu, moving, aimOn()), GmModel.layerFps(menu, fpsPos()));
+            paint(c, GmFocus.layerAim(menu, moving, aimOn()), GmFocus.layerFps(menu, fpsPos()));
             c.restore();
         }
     }

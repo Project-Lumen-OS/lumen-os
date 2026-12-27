@@ -4,13 +4,16 @@ package org.lumen.release.notes
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.LocalDate
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.pretty
 import org.lumen.models.Mark
 import org.lumen.models.Model
 import org.lumen.models.Models
-import org.lumen.models.Toml
-import org.lumen.models.TomlValue
 import org.lumen.models.Verdict
+import org.lumen.models.readToml
+import org.lumen.models.rows
+import org.lumen.models.text
+import org.lumen.models.texts
 import org.lumen.models.words
 import org.lumen.release.Guides
 import org.lumen.release.NextRelease
@@ -18,6 +21,7 @@ import org.lumen.release.Wave
 import org.lumen.release.Way
 import org.lumen.release.day
 import org.lumen.release.stockOrder
+import org.tomlj.TomlTable
 
 /**
  * One sentence or two about a change, for somebody with a remote in the hand. [models] are told it if their last beta is older than [day], and with [had] only if that beta is
@@ -62,7 +66,7 @@ class Notes private constructor(private val models: Models, private val wave: Wa
     }
 
     /** The same as a file, out of which the channels of the updates take their words. */
-    fun changelog(release: NextRelease): String = Json.Table(updater(release).entries.associate { (language, text) -> language.name.lowercase() to Json.Text(text) }).pretty(1) + "\n"
+    fun changelog(release: NextRelease): String = jsonObject(updater(release).mapKeys { it.key.name.lowercase() }).pretty(1) + "\n"
 
     /** What is left of [source] when everybody has been told, and the files of changes/ that are done with. */
     class Told(val files: Set<String>, val source: String)
@@ -118,16 +122,18 @@ class Notes private constructor(private val models: Models, private val wave: Wa
 
         /** Refuses a note that a reader would stumble over. */
         fun read(source: String, models: Models, wave: Wave, guides: Guides): Notes {
-            val said = Toml.parse(source, FILE, lists = true)
-            fun text(value: TomlValue?, what: String): String? = value?.let { (it as? TomlValue.Str)?.value ?: throw IllegalArgumentException("$what is a text") }
-            val families = said.tables["families"].orEmpty().mapValues { (name, all) -> words(text(all, "[families] $name")!!) }
+            val said = readToml(source, FILE)
+            fun table(name: String) = said[listOf(name)] as? TomlTable
+            /** Null without the key. */
+            fun TomlTable.said(key: String, what: String): String? = if (key !in keySet()) null else text(key) ?: throw IllegalArgumentException("$what is a text")
+            val families = table("families")?.let { all -> all.keySet().associateWith { name -> words(all.said(name, "[families] $name")!!) } }.orEmpty()
             val ids = HashSet<String>()
-            val notes = said.rows["note"].orEmpty().map { row ->
-                val id = text(row["id"], "id") ?: throw IllegalArgumentException("$FILE: a note without an id")
+            val notes = said.rows("note").map { row ->
+                val id = row.said("id", "id") ?: throw IllegalArgumentException("$FILE: a note without an id")
                 fun sound(ok: Boolean, why: String) = require(ok) { "$FILE: the note $id: $why" }
                 sound(ids.add(id), "there are two of it")
-                sound((row.keys - keys).isEmpty(), "no other key than ${keys.joinToString(" ")}")
-                fun find(key: String) = text(row[key], "$FILE: the note $id: $key")
+                sound((row.keySet() - keys).isEmpty(), "no other key than ${keys.joinToString(" ")}")
+                fun find(key: String) = row.said(key, "$FILE: the note $id: $key")
                 fun need(key: String) = find(key) ?: throw IllegalArgumentException("$FILE: the note $id has no $key")
                 val whom = words(need("for"))
                 val told = LinkedHashSet<String>()
@@ -136,8 +142,8 @@ class Notes private constructor(private val models: Models, private val wave: Wa
                     val named = if (word == "all") families.values.flatten() else families[name] ?: listOf(name).also { sound(families.values.any { all -> name in all }, "$name is no family and no model") }
                     if (word.startsWith("-")) told -= named.toSet() else told += named
                 }
-                val short = (row["short"] as? TomlValue.Strings)?.items
-                sound((row["short"] == null) == (short == null) && short?.size in setOf(null, 2), "short has the English words and the Russian ones")
+                val short = row.texts("short")
+                sound(("short" in row.keySet()) == (short != null) && short?.size in setOf(null, 2), "short has the English words and the Russian ones")
                 val text = mapOf(Language.EN to need("en"), Language.RU to need("ru"))
                 for (line in text.values + short.orEmpty()) sound(line.endsWith(".") && '\u2014' !in line && '\u2013' !in line, "one line that ends with a full stop, without a dash as punctuation: ${line.take(60)}")
                 sound(cyrillic in text.getValue(Language.RU) && cyrillic !in text.getValue(Language.EN), "en is English and ru is Russian")
@@ -145,7 +151,7 @@ class Notes private constructor(private val models: Models, private val wave: Wa
                     find("way")?.let { way -> requireNotNull(Way.entries.singleOrNull { it.name.lowercase() == way }) { "$FILE: the note $id: way is ota or live" } }, words(find("from").orEmpty()),
                     text, short?.let { mapOf(Language.EN to it[0], Language.RU to it[1]) })
             }
-            return Notes(models, wave, guides, families, said.tables[UNTOLD].orEmpty().keys, notes)
+            return Notes(models, wave, guides, families, table(UNTOLD)?.keySet().orEmpty(), notes)
         }
     }
 }

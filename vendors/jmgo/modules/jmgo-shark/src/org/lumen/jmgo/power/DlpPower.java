@@ -13,8 +13,8 @@ import java.util.function.Consumer;
  * {@link #WAKEUP_FLAG} = 0, calls hippo set(673, 1) and only then lets Android sleep; hippo PowerPolicy.onSleep turns
  * the light off first (DlpDisplayPolicy.setEnable(false, force): up to {@link #OFF_TRIES} putInt 205 = 0, each checked
  * by getInt 205 == 0) and then the actuator (putInt 208 = 0). Wake: PowerManagerService.wakePowerGroupLocked ->
- * JmgoPowerManager.wakeUp: a wake whose kernel flag still reads 0 is no real wake (the stock sends the unit back to
- * sleep); otherwise hippo set(673, 0) -> PowerPolicy.onWakeUp runs {@link #lightOn} {@link #WAKE_DELAY_MS} later on a
+ * JmgoPowerManager.wakeUp (the stock sends the unit back to sleep while the kernel flag still reads 0; Lumen's framework has no
+ * such step, so with it every wake lights): hippo set(673, 0) -> PowerPolicy.onWakeUp runs {@link #lightOn} {@link #WAKE_DELAY_MS} later on a
  * DLPC84xx (TYPE_DLP84XX): actuator on (208 = 1), then BaseDisplayPolicy.setEnable(true) whose reference count turns
  * the light on (205 = 1) only when it reaches 1. Boot writes nothing (systemReady's wakeUp finds no sleep).
  * Not here (not light): stock's logo window, background app kill, the 2 s wait and the STR dispatch (3D off, ToF
@@ -33,37 +33,23 @@ public final class DlpPower {
     /** PowerPolicy.onWakeUp: the light comes back 1000 ms after the wake on a DLPC84xx (hippo_configs TYPE_DLP84XX) */
     public static final long WAKE_DELAY_MS = 1000L;
 
-    /** The kernel flag file (a system app reads and writes it as stock's system_server). */
+    /** The kernel flag file (a system app writes it as stock's system_server). */
     public interface Flag {
         void write(String value);
-
-        String read();
     }
 
     private final Shark shark;
     private final Flag flag;
     private final Consumer<String> log;
-    /** stock's "no real wake" check of the kernel flag in {@link #wake} */
-    private final boolean realWakeCheck;
     /** JmgoPowerManager.mSleep */
     private boolean asleep;
     /** BaseDisplayPolicy.enableRefCount: 1 while the light is on after boot */
     private int enableRef = 1;
 
     public DlpPower(Shark shark, Flag flag, Consumer<String> log) {
-        this(shark, flag, log, true);
-    }
-
-    /**
-     * realWakeCheck: whether {@link #wake} asks the kernel flag (stock JmgoPowerManager.wakeUp, which then sends
-     * Android back to sleep). A host whose framework has no such step (Lumen: every Android wake is a wake, the screen
-     * is on) passes false, so the light always follows Android's wake.
-     */
-    public DlpPower(Shark shark, Flag flag, Consumer<String> log, boolean realWakeCheck) {
         this.shark = shark;
         this.flag = flag;
         this.log = log;
-        this.realWakeCheck = realWakeCheck;
     }
 
     /**
@@ -81,19 +67,15 @@ public final class DlpPower {
         return true;
     }
 
-    /** After Android wakes (stock JmgoPowerManager.wakeUp). */
-    public synchronized DlpWake wake() {
-        if (realWakeCheck && "0".equals(flag.read())) {
-            log.accept("wake: wake flag 0, no real wake: sleep again");
-            return DlpWake.SLEEP_AGAIN;
-        }
-        if (!asleep) return DlpWake.NONE;
+    /** After Android wakes (stock JmgoPowerManager.wakeUp). True: the light has to come on ({@link #lightOn}). */
+    public synchronized boolean wake() {
+        boolean was = asleep;
         asleep = false;
-        return DlpWake.LIGHT;
+        return was;
     }
 
     /**
-     * Android sleeps again before the delayed {@link #lightOn} of a {@link DlpWake#LIGHT} wake ran (the host dropped
+     * Android sleeps again before the delayed {@link #lightOn} of a wake ran (the host dropped
      * it): nothing came back on, so the unit is asleep again and nothing is sent (the light and the actuator are still
      * off from the last {@link #sleep}).
      */
@@ -102,12 +84,16 @@ public final class DlpPower {
         log.accept("sleep before the light came back: nothing sent");
     }
 
-    /** {@link #WAKE_DELAY_MS} after a {@link DlpWake#LIGHT} wake (stock PowerPolicy.onWakeUp, light part). */
-    public synchronized void lightOn() {
-        put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1);
+    /**
+     * {@link #WAKE_DELAY_MS} after a {@link #wake} (stock PowerPolicy.onWakeUp, light part). False when the vendor did not take
+     * a call: the host then asks again with {@link #relight}.
+     */
+    public synchronized boolean lightOn() {
+        boolean taken = put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1) >= 0;
         enableRef++;
-        if (enableRef == 1) put(SharkCall.DISPLAY_SET_ENABLE, 1);
-        log.accept("wake: actuator on, light " + (enableRef == 1 ? "on" : "kept (ref " + enableRef + ")"));
+        if (enableRef == 1) taken &= put(SharkCall.DISPLAY_SET_ENABLE, 1) >= 0;
+        log.accept(taken ? "wake: actuator on, light " + (enableRef == 1 ? "on" : "kept (ref " + enableRef + ")") : "wake: the light was not taken");
+        return taken;
     }
 
     /**
@@ -121,12 +107,15 @@ public final class DlpPower {
         return off;
     }
 
-    /** The end of {@link #dark}: light on (205 = 1), then the actuator (208 = 1). Nothing while the projector sleeps, its wake lights it. */
-    public synchronized void relight() {
-        if (asleep) return;
-        put(SharkCall.DISPLAY_SET_ENABLE, 1);
-        put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1);
-        log.accept("turn off screen ends: light on");
+    /**
+     * The end of {@link #dark}: light on (205 = 1), then the actuator (208 = 1). Nothing while the projector sleeps, its wake lights it.
+     * False when the vendor did not take a call.
+     */
+    public synchronized boolean relight() {
+        if (asleep) return true;
+        boolean taken = put(SharkCall.DISPLAY_SET_ENABLE, 1) >= 0 & put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1) >= 0;
+        log.accept(taken ? "light on" : "the light was not taken");
+        return taken;
     }
 
     /** The light reads on now; null when it cannot be read. */

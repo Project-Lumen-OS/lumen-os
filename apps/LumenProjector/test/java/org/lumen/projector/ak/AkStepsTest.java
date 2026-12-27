@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.projector.ak.AkSteps.Action;
 
 /** The steps of the auto keystone, from the event of the vendor to what is on screen, and the answer that the vendor waits for. */
 public final class AkStepsTest {
@@ -15,7 +16,7 @@ public final class AkStepsTest {
         List<Integer> out = new ArrayList<>();
         for (int i = 0; i < ev.length; i += 2) {
             int type = (Integer) ev[i];
-            if (AkSteps.acks(AkSteps.action(type, (String) ev[i + 1], boards))) out.add(type);
+            if (AkSteps.action(type, (String) ev[i + 1], boards).acked) out.add(type);
         }
         return out;
     }
@@ -24,43 +25,43 @@ public final class AkStepsTest {
 
     /** On the MT9681 family. */
     @Test void everyStepOfTheStockShowsItsBoard() {
-        assertWithMessage("106 curtain").that(AkSteps.action(106, UI, true)).isEqualTo(AkSteps.CURTAIN);
-        assertWithMessage("107 pattern").that(AkSteps.action(107, UI, true)).isEqualTo(AkSteps.PATTERN);
-        assertWithMessage("107 30w value").that(AkSteps.action(107, AkSteps.UI_MODE_30W, true)).isEqualTo(AkSteps.PATTERN);
-        assertWithMessage("107 LCK P3").that(AkSteps.action(107, "AK_Ui_LCK_P3", true)).isEqualTo(AkSteps.PATTERN);
-        assertWithMessage("108 fade then gone").that(AkSteps.action(108, UI, true)).isEqualTo(AkSteps.FADE_GONE);
-        assertWithMessage("109 corners, any value").that(AkSteps.action(109, "86-180,1800-52,11-1016,1899-1034", true)).isEqualTo(AkSteps.CORNERS);
-        assertWithMessage("110 hide, any value").that(AkSteps.action(110, null, true)).isEqualTo(AkSteps.HIDE);
-        assertWithMessage("113 fade").that(AkSteps.action(113, UI, true)).isEqualTo(AkSteps.FADE);
-        assertWithMessage("114 end").that(AkSteps.action(114, UI, true)).isEqualTo(AkSteps.END);
-        assertWithMessage("115 zoom").that(AkSteps.action(115, UI, true)).isEqualTo(AkSteps.ZOOM);
-        assertWithMessage("116 white").that(AkSteps.action(116, UI, true)).isEqualTo(AkSteps.WHITE);
-        assertWithMessage("116 report json is not a step").that(AkSteps.action(116, "{\"actual_result\":1}", true)).isEqualTo(AkSteps.NOT_OURS);
-        assertWithMessage("118 done").that(AkSteps.action(118, UI, true)).isEqualTo(AkSteps.DONE);
-        assertWithMessage("118 tof stage end is a status").that(AkSteps.action(118, "AK_Tof_Stage_End", true)).isEqualTo(AkSteps.NOT_OURS);
-        assertWithMessage("107 detect: no board, no ack").that(AkSteps.action(107, "AK_Ui_Mode_Detect", true)).isEqualTo(AkSteps.DETECT);
-        assertWithMessage("105 result").that(AkSteps.action(105, "AK_Success", true)).isEqualTo(AkSteps.RESULT);
+        assertWithMessage("106 curtain").that(AkSteps.action(106, UI, true)).isEqualTo(Action.CURTAIN);
+        assertWithMessage("107 pattern").that(AkSteps.action(107, UI, true)).isEqualTo(Action.PATTERN);
+        assertWithMessage("107 30w value").that(AkSteps.action(107, AkSteps.UI_MODE_30W, true)).isEqualTo(Action.PATTERN);
+        assertWithMessage("107 LCK P3").that(AkSteps.action(107, "AK_Ui_LCK_P3", true)).isEqualTo(Action.PATTERN);
+        assertWithMessage("108 fade then gone").that(AkSteps.action(108, UI, true)).isEqualTo(Action.FADE_GONE);
+        assertWithMessage("109 corners, any value").that(AkSteps.action(109, "86-180,1800-52,11-1016,1899-1034", true)).isEqualTo(Action.CORNERS);
+        assertWithMessage("110 hide, any value").that(AkSteps.action(110, null, true)).isEqualTo(Action.HIDE);
+        assertWithMessage("113 fade").that(AkSteps.action(113, UI, true)).isEqualTo(Action.FADE);
+        assertWithMessage("114 end").that(AkSteps.action(114, UI, true)).isEqualTo(Action.END);
+        assertWithMessage("115 zoom").that(AkSteps.action(115, UI, true)).isEqualTo(Action.ZOOM);
+        assertWithMessage("116 white").that(AkSteps.action(116, UI, true)).isEqualTo(Action.WHITE);
+        assertWithMessage("116 report json is not a step").that(AkSteps.action(116, "{\"actual_result\":1}", true)).isEqualTo(Action.NOT_OURS);
+        assertWithMessage("118 done").that(AkSteps.action(118, UI, true)).isEqualTo(Action.DONE);
+        assertWithMessage("118 tof stage end is a status").that(AkSteps.action(118, "AK_Tof_Stage_End", true)).isEqualTo(Action.NOT_OURS);
+        assertWithMessage("107 detect: no board, no ack").that(AkSteps.action(107, "AK_Ui_Mode_Detect", true)).isEqualTo(Action.DETECT);
+        assertWithMessage("105 result").that(AkSteps.action(105, "AK_Success", true)).isEqualTo(Action.RESULT);
         for (int t : new int[] {104, 111, 112, 117, 119, 120, 121, 122, 333, 11001}) {
-            assertWithMessage(t + " not ours").that(AkSteps.action(t, UI, true)).isEqualTo(AkSteps.NOT_OURS);
+            assertWithMessage(t + " not ours").that(AkSteps.action(t, UI, true)).isEqualTo(Action.NOT_OURS);
         }
-        assertWithMessage("107 unknown value").that(AkSteps.action(107, "AK_Tilt_Shift_Ui_Mode", true)).isEqualTo(AkSteps.NOT_OURS);
-        assertWithMessage("107 null value").that(AkSteps.action(107, null, true)).isEqualTo(AkSteps.NOT_OURS);
+        assertWithMessage("107 unknown value").that(AkSteps.action(107, "AK_Tilt_Shift_Ui_Mode", true)).isEqualTo(Action.NOT_OURS);
+        assertWithMessage("107 null value").that(AkSteps.action(107, null, true)).isEqualTo(Action.NOT_OURS);
     }
 
     /** The older projectors draw a lattice. */
     @Test void theLatticeHasNoBoardSteps() {
-        assertWithMessage("lattice 108 not ours").that(AkSteps.action(108, UI, false)).isEqualTo(AkSteps.NOT_OURS);
-        assertWithMessage("lattice LCK not drawn").that(AkSteps.action(107, "AK_Ui_LCK_P1", false)).isEqualTo(AkSteps.NOT_OURS);
-        assertWithMessage("lattice 107").that(AkSteps.action(107, UI, false)).isEqualTo(AkSteps.PATTERN);
-        assertWithMessage("lattice 109").that(AkSteps.action(109, "x", false)).isEqualTo(AkSteps.CORNERS);
+        assertWithMessage("lattice 108 not ours").that(AkSteps.action(108, UI, false)).isEqualTo(Action.NOT_OURS);
+        assertWithMessage("lattice LCK not drawn").that(AkSteps.action(107, "AK_Ui_LCK_P1", false)).isEqualTo(Action.NOT_OURS);
+        assertWithMessage("lattice 107").that(AkSteps.action(107, UI, false)).isEqualTo(Action.PATTERN);
+        assertWithMessage("lattice 109").that(AkSteps.action(109, "x", false)).isEqualTo(Action.CORNERS);
     }
 
     @Test void whichStepsTheVendorWaitsFor() {
-        for (int act = AkSteps.NOT_OURS; act <= AkSteps.DETECT; act++) {
-            boolean want = act == AkSteps.CURTAIN || act == AkSteps.PATTERN || act == AkSteps.CORNERS || act == AkSteps.FADE
-                    || act == AkSteps.FADE_GONE || act == AkSteps.END || act == AkSteps.ZOOM || act == AkSteps.WHITE
-                    || act == AkSteps.DONE;
-            assertWithMessage("acks(" + act + ")").that(AkSteps.acks(act)).isEqualTo(want);
+        for (Action act : Action.values()) {
+            boolean want = act == Action.CURTAIN || act == Action.PATTERN || act == Action.CORNERS || act == Action.FADE
+                    || act == Action.FADE_GONE || act == Action.END || act == Action.ZOOM || act == Action.WHITE
+                    || act == Action.DONE;
+            assertWithMessage("acks(" + act + ")").that(act.acked).isEqualTo(want);
         }
     }
 
@@ -89,16 +90,16 @@ public final class AkStepsTest {
 
     /** The short throw projectors have four of their own. */
     @Test void eachStepNamesItsBoard() {
-        for (int act : new int[] {AkSteps.CURTAIN, AkSteps.PATTERN, AkSteps.CORNERS, AkSteps.ZOOM}) {
+        for (Action act : new Action[] {Action.CURTAIN, Action.PATTERN, Action.CORNERS, Action.ZOOM}) {
             assertWithMessage("four-marker board " + act).that(AkSteps.board(act, "AK_Ui_LCK_P2", false, null)).isEqualTo(AkBoards.AK4);
         }
-        assertWithMessage("short 106 prepares LCK1").that(AkSteps.board(AkSteps.CURTAIN, UI, true, null)).isEqualTo(AkBoards.LCK1);
-        assertWithMessage("short 107 P1").that(AkSteps.board(AkSteps.PATTERN, "AK_Ui_LCK_P1", true, null)).isEqualTo(AkBoards.LCK1);
-        assertWithMessage("short 107 P4").that(AkSteps.board(AkSteps.PATTERN, "AK_Ui_LCK_P4", true, AkBoards.LCK3)).isEqualTo(AkBoards.LCK4);
-        assertWithMessage("short 107 other value keeps the board").that(AkSteps.board(AkSteps.PATTERN, UI, true, AkBoards.LCK3)).isEqualTo(AkBoards.LCK3);
-        assertWithMessage("short 107 other value, none yet").that(AkSteps.board(AkSteps.PATTERN, UI, true, null)).isEqualTo(AkBoards.LCK1);
-        assertWithMessage("short 109 is LCK2").that(AkSteps.board(AkSteps.CORNERS, "c", true, AkBoards.LCK4)).isEqualTo(AkBoards.LCK2);
-        assertWithMessage("short 115 is the four-marker board").that(AkSteps.board(AkSteps.ZOOM, UI, true, AkBoards.LCK2)).isEqualTo(AkBoards.AK4);
+        assertWithMessage("short 106 prepares LCK1").that(AkSteps.board(Action.CURTAIN, UI, true, null)).isEqualTo(AkBoards.LCK1);
+        assertWithMessage("short 107 P1").that(AkSteps.board(Action.PATTERN, "AK_Ui_LCK_P1", true, null)).isEqualTo(AkBoards.LCK1);
+        assertWithMessage("short 107 P4").that(AkSteps.board(Action.PATTERN, "AK_Ui_LCK_P4", true, AkBoards.LCK3)).isEqualTo(AkBoards.LCK4);
+        assertWithMessage("short 107 other value keeps the board").that(AkSteps.board(Action.PATTERN, UI, true, AkBoards.LCK3)).isEqualTo(AkBoards.LCK3);
+        assertWithMessage("short 107 other value, none yet").that(AkSteps.board(Action.PATTERN, UI, true, null)).isEqualTo(AkBoards.LCK1);
+        assertWithMessage("short 109 is LCK2").that(AkSteps.board(Action.CORNERS, "c", true, AkBoards.LCK4)).isEqualTo(AkBoards.LCK2);
+        assertWithMessage("short 115 is the four-marker board").that(AkSteps.board(Action.ZOOM, UI, true, AkBoards.LCK2)).isEqualTo(AkBoards.AK4);
         assertWithMessage("108 gone after").that(AkSteps.GONE_AFTER_FADE_MS).isEqualTo(180L);
     }
 
@@ -111,13 +112,13 @@ public final class AkStepsTest {
         assertWithMessage("the guide value on 106 does not").that(AkSteps.fitGuide(106, "AK_Curtain_Fit_Guide")).isFalse();
         assertWithMessage("the guide value on 120 does not").that(AkSteps.fitGuide(120, "AK_Curtain_Fit_Guide")).isFalse();
         assertWithMessage("fit keys: three results")
-                .that(List.of(AkSteps.FIT_STAY, AkSteps.FIT_CANCEL, AkSteps.FIT_CONTINUE)).containsNoDuplicates();
-        assertWithMessage("OK closes and continues with newAutoKst(12)").that(AkSteps.fitKey(true, false, 5_000)).isEqualTo(AkSteps.FIT_CONTINUE);
-        assertWithMessage("BACK closes only").that(AkSteps.fitKey(false, true, 5_000)).isEqualTo(AkSteps.FIT_CANCEL);
-        assertWithMessage("another key keeps the window").that(AkSteps.fitKey(false, false, 5_000)).isEqualTo(AkSteps.FIT_STAY);
-        assertWithMessage("OK 200 ms after the last key up is ignored").that(AkSteps.fitKey(true, false, 200)).isEqualTo(AkSteps.FIT_STAY);
-        assertWithMessage("BACK 200 ms after the last key up is ignored").that(AkSteps.fitKey(false, true, 200)).isEqualTo(AkSteps.FIT_STAY);
-        assertWithMessage("OK 201 ms after the last key up counts").that(AkSteps.fitKey(true, false, 201)).isEqualTo(AkSteps.FIT_CONTINUE);
-        assertWithMessage("BACK 201 ms after the last key up counts").that(AkSteps.fitKey(false, true, 201)).isEqualTo(AkSteps.FIT_CANCEL);
+                .that(List.of(AkSteps.FitKey.STAY, AkSteps.FitKey.CANCEL, AkSteps.FitKey.CONTINUE)).containsNoDuplicates();
+        assertWithMessage("OK closes and continues with newAutoKst(12)").that(AkSteps.fitKey(true, false, 5_000)).isEqualTo(AkSteps.FitKey.CONTINUE);
+        assertWithMessage("BACK closes only").that(AkSteps.fitKey(false, true, 5_000)).isEqualTo(AkSteps.FitKey.CANCEL);
+        assertWithMessage("another key keeps the window").that(AkSteps.fitKey(false, false, 5_000)).isEqualTo(AkSteps.FitKey.STAY);
+        assertWithMessage("OK 200 ms after the last key up is ignored").that(AkSteps.fitKey(true, false, 200)).isEqualTo(AkSteps.FitKey.STAY);
+        assertWithMessage("BACK 200 ms after the last key up is ignored").that(AkSteps.fitKey(false, true, 200)).isEqualTo(AkSteps.FitKey.STAY);
+        assertWithMessage("OK 201 ms after the last key up counts").that(AkSteps.fitKey(true, false, 201)).isEqualTo(AkSteps.FitKey.CONTINUE);
+        assertWithMessage("BACK 201 ms after the last key up counts").that(AkSteps.fitKey(false, true, 201)).isEqualTo(AkSteps.FitKey.CANCEL);
     }
 }

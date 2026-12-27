@@ -16,5 +16,5 @@ lumen.app("LumenProjector", "g0082")
 
 tasks.test {
     lumen.fileProperty(this, "fixtures", file("fixtures"))
-    lumen.readsTree(this, "devices/_image/cec_defaults.tsv")
+    lumen.readsTree(this, "vendors/xgimi/cec_defaults.tsv")
 }

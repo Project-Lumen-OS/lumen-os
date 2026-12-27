@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.source
 
-import java.io.DataInputStream
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
@@ -11,10 +10,11 @@ import java.security.interfaces.RSAPrivateCrtKey
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.RSAPublicKeySpec
 import java.util.function.BiFunction
-import kotlin.concurrent.thread
+import java.util.zip.GZIPInputStream
 import org.lumen.ci.Known
 import org.lumen.ci.knownWords
 import org.lumen.imageplan.imagepolicy.ImagePolicy
+import org.lumen.release.Git
 import org.lumen.release.Refused
 import org.lumen.release.hex
 import org.lumen.release.need
@@ -34,7 +34,7 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
         val key = privateKey(bytes)
         val test = key == TEST_KEY
         if (never.containsMatchIn(name) || keyFolder(name)) add("a place of which nothing is published")
-        if (keyFile.containsMatchIn(name) && !test) add("a key file, and not the test key of Android")
+        if (keyFile.containsMatchIn(name) && !test && Known(name, "a key file", name.substringAfterLast('/')) !in known) add("a key file, and not the test key of Android")
         if (key != null && !test) add("a private key, whatever its name")
         if (sha256(bytes).hex() in keys || key in keys) add("a key of the project")
         if (binary.containsMatchIn(name) && !allowed.containsMatchIn(name)) add("a program, an image or an archive. What the build needs from outside stands in inputs.lock")
@@ -42,7 +42,7 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
         if (bytes.begins(0, "7f454c46")) add("a program")
         if (!madeUp.matches(name) && (bytes.begins(0, "3aff26ed") || bytes.begins(1024, "e2e1f5e0") || bytes.begins(1080, "53ef"))) add("an image of a file system")
         policy.device(sha256(bytes).hex())?.let { add("a file of a manufacturer: $it") }
-        addAll(text.personal(licences.withoutNames(name, bytes), addresses = !licenceText.matches(name)) { what, word -> if (name == TABLE) known.any { it.what == what && it.text == word } else Known(name, what, word) in known })
+        addAll(text.personal(licences.withoutNames(name, if (name.endsWith(".gz")) GZIPInputStream(bytes.inputStream()).use { it.readAllBytes() } else bytes), addresses = !licenceText.matches(name)) { what, word -> if (name == TABLE) known.any { it.what == what && it.text == word } else Known(name, what, word) in known })
         addAll(licences.wrong(name, bytes).map { "licence: $it" })
     }
 
@@ -56,7 +56,8 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
 
     /** The files of the checkout that git knows or would take. */
     fun checkout(): List<String> = Git(root).run("ls-files", "-z", "--cached", "--others", "--exclude-standard").decodeToString().split('\u0000').filter { it.isNotEmpty() && Files.isRegularFile(root.resolve(it)) && !Files.isSymbolicLink(root.resolve(it)) }.distinct().sorted()
-        .also { names -> need(names.isNotEmpty()) { "$root has no files" } }.parallelStream().flatMap { name -> wrong(name, Files.readAllBytes(root.resolve(name))).map { "$name: $it" }.stream() }.toList() + licences.missing()
+        .also { names -> need(names.isNotEmpty()) { "$root has no files" } }.parallelStream().flatMap { name -> wrong(name, Files.readAllBytes(root.resolve(name))).map { "$name: $it" }.stream() }.toList() + licences.missing() +
+        known.filterNot { row -> root.resolve(row.file).let { it.fileName.toString() == row.text && Files.exists(it) || Files.exists(it) && row.text in Files.readString(it, Charsets.ISO_8859_1) } }.map { "$TABLE: nothing in ${it.file} needs its row for ${it.what} any more" }
 
     /**
      * What [refs] would bring, the lines that git gives a hook before a push: `<local ref> <local commit> <remote ref> <remote commit>`. [to] is the name of the remote. Whoever has a commit there has shown
@@ -95,7 +96,7 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
     private companion object {
         const val TABLE = "image-plan/ci/private-words.tsv"
         val never = Regex("^(?:backup|logs|research|build|out)/|(?:^|/)c2store/|(?:^|/)vendor_dump/|(?:^|/)\\.lumen-keys(?:/|$)|(?:^|/)blobs[^/]*\\.img$")
-        val keyFile = Regex("\\.(?:pk8|p12|pfx|jks|keystore|key)$", RegexOption.IGNORE_CASE)
+        val keyFile = Regex("\\.(?:pk8|p12|pfx|jks|bks|keystore|key|kdbx|ovpn|env)$|(?:^|/)(?:\\.netrc|id_(?:rsa|ecdsa|ed25519))$", RegexOption.IGNORE_CASE)
         val binary = Regex("\\.(?:img|img\\.xz|tar|tgz|zip|apk|apex|capex|so|odex|vdex|oat|art|jar|bin)$", RegexOption.IGNORE_CASE)
         /** The wrapper of Gradle, and the start animation, which is our own work. */
         val allowed = Regex("(?:^|/)gradle-wrapper\\.jar$|^platform/image/bootanimation\\.zip$")
@@ -136,33 +137,6 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
             return at + 1 + more to (1..more).fold(0) { all, i -> (all shl 8) or (bytes[at + i].toInt() and 0xff) }
         }
         private const val KEY = 16 shl 10
-    }
-}
-
-/** git in one checkout. */
-internal class Git(private val root: Path) {
-    fun run(vararg words: String): ByteArray {
-        val process = ProcessBuilder(listOf("git", "-C", "$root") + words).redirectError(ProcessBuilder.Redirect.INHERIT).start()
-        process.outputStream.close()
-        val said = process.inputStream.use { it.readAllBytes() }
-        need(process.waitFor() == 0) { "git ${words.take(2).joinToString(" ")} ended with ${process.exitValue()}" }
-        return said
-    }
-
-    /** Gives each of [ids] with its kind and its content to [use], all of them out of one process. */
-    fun objects(ids: Collection<String>, use: (id: String, kind: String, bytes: ByteArray) -> Unit) {
-        val process = ProcessBuilder("git", "-C", "$root", "cat-file", "--batch").redirectError(ProcessBuilder.Redirect.INHERIT).start()
-        val ask = thread { process.outputStream.bufferedWriter().use { out -> ids.forEach { out.write("$it\n") } } }
-        DataInputStream(process.inputStream.buffered()).use { all ->
-            for (id in ids) {
-                val head = generateSequence { all.readByte().toInt().takeIf { it != '\n'.code } }.map(Int::toChar).joinToString("").split(' ')
-                need(head.size == 3 && head[0] == id) { "git knows no object $id" }
-                use(id, head[1], ByteArray(head[2].toInt()).also(all::readFully))
-                all.readByte()
-            }
-        }
-        ask.join()
-        need(process.waitFor() == 0) { "git cat-file ended with ${process.exitValue()}" }
     }
 }
 

@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 
 import org.junit.Test;
+import org.lumen.testkit.PrefsDisk;
 
 /**
  * What the user can rely on while an update is loaded and installed: nothing is installed that he has not confirmed,
@@ -78,6 +79,26 @@ public final class UpdateServiceTest extends OnAProjector {
         assertThat(told()).isEqualTo("n_ready_title");
         assertThat(p.copies).isEmpty();
         assertWithMessage("the user restarts").that(restarts()).isEqualTo(0);
+    }
+
+    /** After the restart nobody could say how the update went, so it does not begin, and the user hears of it. */
+    @Test
+    public void withoutItsMarkOnTheDiskNoInstallBegins() throws Exception {
+        p.release("1.0.11", null).publish();
+        confirm();
+        p.ask(UpdateService.ACTION_DOWNLOAD, false);
+        p.until("the end of the service", p::idle);
+        PrefsDisk disk = new PrefsDisk(p.app.createDeviceProtectedStorageContext()).refuses();
+        try {
+            p.ask(UpdateService.ACTION_INSTALL, false);
+            p.until(UpdateState.ERROR);
+            p.until("the end of the service", p::idle);
+        } finally {
+            disk.accepts();
+        }
+        assertThat(p.engine).isEmpty();
+        assertThat(p.store().errorRes()).isEqualTo("err_install_unknown");
+        assertThat(p.store().pendingTarget()).isEmpty();
     }
 
     @Test
@@ -409,11 +430,9 @@ public final class UpdateServiceTest extends OnAProjector {
             };
             p.ask(UpdateService.ACTION_DOWNLOAD, true);
             p.until("the server is asked", () -> p.github.asked.contains(file));
-            long pressed = System.nanoTime();
+            p.nobodyIsLeftBehind();
             p.ask(UpdateService.ACTION_CANCEL, false);
-            p.until("the end of the service", p::idle);
-            long ms = (System.nanoTime() - pressed) / 1_000_000;
-            assertWithMessage(silent + ", ms").that(ms).isLessThan(JobRunner.JOIN_MS / 2);
+            p.until("the end of the service, with the server still silent", p::idle);
             speaks.countDown();
             Projector.pass(500);
             assertWithMessage(silent).that(p.store().state()).isEqualTo(UpdateState.AVAILABLE);

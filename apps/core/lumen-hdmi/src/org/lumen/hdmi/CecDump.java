@@ -14,9 +14,8 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * The text of {@code dumpsys hdmi_control} (needs DUMP): the framework's CEC state and its message history, the one
- * place a received CEC message is visible to an app on Android 14 (CecLog parses it). Read by SourceFollow (the
- * {@code <Inactive Source>} rule, off everywhere) and by Lumen Core's capability cec when a module asks; never on a
- * timer of its own. Blocks up to {@link #WAIT_MS}: call it off the main thread.
+ * place a received CEC message is visible to an app on Android 14 (CecLog parses it). Lumen Core's capability cec reads it
+ * when a module asks, never on a timer of its own. Blocks up to {@link #WAIT_MS}: call it off the main thread.
  */
 public final class CecDump {
     private static final String TAG = "LumenHdmi";

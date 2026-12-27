@@ -30,11 +30,6 @@ public final class KeyBindActivity extends Activity implements KeyScreen.Env {
     private KeyBindView view;
     private final Runnable clearNote = this::clearNote;
 
-    /** The list of keys (settings row "Remote buttons"). */
-    public static void open(Context c) {
-        start(c, -1);
-    }
-
     /**
      * The Lumen Store's "To a remote key" for a module's row (lumen-menu MenuRequest.PIN_KEYS): the screen waits for
      * the key at once, that key gets {@code action} (do:mod:PACKAGE/ID) and the list shows it saved.

@@ -8,6 +8,7 @@
     <string name="eye_off_confirm">@string/lumen_turn_off</string>
     <string name="eye_on_title">Turn on eye protection?</string>
     <string name="eye_on_desc">The camera and the distance sensor watch the area in front of the lens and dim the picture when someone looks into it.</string>
+    <string name="eye_first_on">Eye protection is on. You can turn it off in the quick menu.</string>
     <string name="eye_on_confirm">@string/lumen_turn_on</string>
     <string name="ceiling_title">Mount on the ceiling?</string>
     <string name="ceiling_desc">The picture is turned upside down. Some functions are not available on the ceiling.</string>

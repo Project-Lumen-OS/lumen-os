@@ -3,11 +3,8 @@ package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertWithMessage;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
@@ -39,24 +36,18 @@ final class SetterGuard {
 
     static int[] of(int... v) { return v; }
 
-    /** The stock table of a HIDL projector (hal-tables/gmpf-hidl): proxy, code, _hidl_method(arguments). */
-    static SetterGuard hidl(String table) throws Exception {
+    /** For a HIDL projector on this {@code firmware} (hal-tables/gmpf-hidl). */
+    static SetterGuard hidl(String firmware) {
         SetterGuard g = new SetterGuard();
-        for (String[] w : lines(table)) {
-            if (w.length > 2 && w[0].startsWith("BpHwGmpf")) g.names.put((w[0].endsWith("2") ? "g2 " : "") + w[1], w[2].replaceAll("^_hidl_|\\(.*", ""));
-        }
+        StockCalls.of("gmpf-hidl", firmware).names.forEach((call, name) -> g.names.put(call.replace("IGmpf2 ", "g2 ").replace("IGmpf ", ""), name));
         return g;
     }
 
-    /** The stock table of an AIDL projector (aidl_codes.tsv): service, code, method. */
-    static SetterGuard aidl(String table) throws Exception {
+    /** For an AIDL projector on this {@code firmware} (hal-tables/gmpf-aidl). */
+    static SetterGuard aidl(String firmware) {
         SetterGuard g = new SetterGuard();
-        for (String[] w : lines(table)) if (w.length > 5 && w[5].equals("method")) g.names.put(w[0].replace("Manager", "") + " " + w[1], w[2]);
+        StockCalls.of("gmpf-aidl", firmware).names.forEach((call, name) -> g.names.put(call.replace("Manager ", " "), name));
         return g;
-    }
-
-    private static List<String[]> lines(String table) throws Exception {
-        return Files.readAllLines(Path.of(System.getProperty("lumen.root"), table)).stream().filter(l -> !l.startsWith("#")).map(l -> l.split("\t")).toList();
     }
 
     void close() { hal.shutdownNow(); }

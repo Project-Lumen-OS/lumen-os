@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
-import org.lumen.download.ParallelDownload;
+import org.lumen.download.HttpRequest;
 
 /**
  * One refresh of the Gallery screensaver's photos (the daily job, {@link GalleryJob}): at most once a day, and only
@@ -122,7 +122,7 @@ final class GalleryRefresh {
             Http.Reply r;
             try {
                 r = http.get(Unsplash.randomUrl(cfg.api, cfg.topics, want - out.size()), Unsplash.headers(cfg.key));
-            } catch (ParallelDownload.Refused e) {           // a Lumen server, and the user wants no contact with one
+            } catch (HttpRequest.Refused e) {           // a Lumen server, and the user wants no contact with one
                 break;
             }
             if (!r.ok()) break;                              // 401 a wrong key, 403 the hourly limit: what came so far

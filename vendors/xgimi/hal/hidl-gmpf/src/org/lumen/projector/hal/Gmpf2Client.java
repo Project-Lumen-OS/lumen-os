@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.hal;
 
+import static org.lumen.hal.gmpf.GmpfOp.CREATE_NIMBLE_OPTICAL_POS;
+import static org.lumen.hal.gmpf.GmpfOp.DELETE_NIMBLE_OPTICAL_POS;
 import static org.lumen.hal.gmpf.GmpfOp.DO_KEYSTONE_RATIO;
+import static org.lumen.hal.gmpf.GmpfOp.EXECUTE_NIMBLE_OPTICAL_POS;
 import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_ALL_ACK_ENABLE;
 import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_ENABLE;
 import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_GROUP_ACK_ENABLE;
 import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_ID;
 import static org.lumen.hal.gmpf.GmpfOp.GET_CONSOLE_SERIES_HOST;
 import static org.lumen.hal.gmpf.GmpfOp.GET_CURRENT_ZOOM_LIMIT_STEP;
+import static org.lumen.hal.gmpf.GmpfOp.GET_CUR_NIMBLE_OPTICAL_STATUS;
 import static org.lumen.hal.gmpf.GmpfOp.GET_HIGH_ALTITUDE_MODE;
 import static org.lumen.hal.gmpf.GmpfOp.GET_MOTION_ATTITUDE;
+import static org.lumen.hal.gmpf.GmpfOp.GET_NIMBLE_OPTICAL_POS_LIST;
 import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_ALL_ACK_ENABLE;
 import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_CMD;
 import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_ENABLE;
@@ -19,6 +24,7 @@ import static org.lumen.hal.gmpf.GmpfOp.SET_CONSOLE_SERIES_HOST;
 import static org.lumen.hal.gmpf.GmpfOp.SET_HIGH_ALTITUDE_MODE;
 import static org.lumen.hal.gmpf.GmpfOp.SET_KST_PREPARE;
 import static org.lumen.hal.gmpf.GmpfOp.SET_MOTION_A_CAL_ENABLE;
+import static org.lumen.hal.gmpf.GmpfOp.UPDATE_NIMBLE_OPTICAL_POS;
 
 import android.os.RemoteException;
 
@@ -32,8 +38,8 @@ import org.lumen.xgimi.serial.SerialId;
  *   xgimi.hardware.gmpf@1.0::IGmpf2/default
  * a SEPARATE interface from IGmpf with its own codes (they overlap IGmpf numbers with another meaning: never mix
  * the two clients), and the calls of its own: the keystone ratio reset, the optical zoom limit position, setKstPrepare of
- * the manual keystone screen, the level angles, the high altitude mode and the serial port of the T10. Registered by the same vendor service as IGmpf. Connection:
- * on first use (no death recipient); a failed transaction drops the binder so the next call reconnects. NOT here on
+ * the manual keystone screen, the level angles, and of the T10 the high altitude mode, the stored positions of the lens and the serial port.
+ * Registered by the same vendor service as IGmpf. Connection: on first use (no death recipient); a failed transaction drops the binder so the next call reconnects. NOT here on
  * purpose: 76 cleanAllCalibrationData, 236 / 237 radar, 303 enableAiPq, 203..206 pan-tilt.
  */
 public final class Gmpf2Client extends Gmpf2Base<HidlCode> implements SerialHal {
@@ -48,7 +54,7 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> implements SerialHal 
     private static final float FULL_TURN = 360f;
 
     public Gmpf2Client() {
-        super(new HidlWire(IGMPF2, true), OpCodes.GMPF2, HidlRules.RULES);
+        super(new HidlWire(IGMPF2, true, GmpfClient.LIBRARY), OpCodes.GMPF2, HidlRules.RULES);
     }
 
     // ------------------------------------------------------------------ keystone
@@ -106,6 +112,48 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> implements SerialHal 
     public boolean setHighAltitude(boolean on) throws RemoteException {
         wire.ready();
         return wire.boolRetBool(key(SET_HIGH_ALTITUDE_MODE), on);
+    }
+
+    // ------------------------------------------------------------------ the stored positions of the lens
+    /** What the vendor gives a stored position as its number, and the longest text of one that is sent. */
+    private static final int LENS_ID_MIN = 1, LENS_ID_MAX = 999, LENS_TEXT_MAX = 512;
+
+    /** The list as the vendor writes it, a JSON text. */
+    public String lensPositions() throws RemoteException {
+        wire.ready();
+        return wire.retString(key(GET_NIMBLE_OPTICAL_POS_LIST));
+    }
+
+    /** On which of them the lens stands, a JSON text too. */
+    public String lensPosition() throws RemoteException {
+        wire.ready();
+        return wire.retString(key(GET_CUR_NIMBLE_OPTICAL_STATUS));
+    }
+
+    /** The lens as it stands, under a number that is free. False: no, as for a seventh one. */
+    public boolean lensPositionCreate(int id, String json) throws RemoteException { return lensPositionWrite(CREATE_NIMBLE_OPTICAL_POS, id, json); }
+
+    /** Another name, or the lens as it stands under the old one: the text says which. */
+    public boolean lensPositionUpdate(int id, String json) throws RemoteException { return lensPositionWrite(UPDATE_NIMBLE_OPTICAL_POS, id, json); }
+
+    private boolean lensPositionWrite(GmpfOp op, int id, String json) throws RemoteException {
+        if (id < LENS_ID_MIN || id > LENS_ID_MAX || json == null || json.length() > LENS_TEXT_MAX) throw new IllegalArgumentException(op.method() + " " + id);
+        wire.ready();
+        return wire.i32StrRetBool(key(op), id, json);
+    }
+
+    public boolean lensPositionDelete(int id) throws RemoteException {
+        wire.ready();
+        return wire.i32RetBool(key(DELETE_NIMBLE_OPTICAL_POS), id);
+    }
+
+    /**
+     * The vendor moves the zoom and the shift of the lens to a position, gives back the corners, the light and the iris that it stored with it, and
+     * focuses. It answers seconds later, so never on the thread of the other calls. Caller: panel.HidlLensMemory.
+     */
+    public boolean lensPositionGo(int id) throws RemoteException {
+        wire.ready();
+        return wire.i32RetBool(key(EXECUTE_NIMBLE_OPTICAL_POS), id);
     }
 
     // ------------------------------------------------------------------ serial port

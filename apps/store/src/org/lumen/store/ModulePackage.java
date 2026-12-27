@@ -6,17 +6,17 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
+import org.lumen.download.HttpRequest;
 import org.lumen.moduleapi.ModuleRows;
 
 /**
  * What a module says about itself: its menu rows (assets/lumen_module/rows.tsv, ModuleRows) with their titles and option
  * labels in the module's own translations, and whether Android can launch it (a Lumen app). Read on demand for the
- * passport and the page. A module that is not installed has the rows its catalog build names (format 3 {@code rows}),
+ * passport and the page. A module that is not installed has the rows its catalog build names,
  * without texts: the preview shows the row's control under the module's catalog name.
  */
 final class ModulePackage {
@@ -41,8 +41,8 @@ final class ModulePackage {
     }
 
     /** The module of {@code card}: the installed package's rows, else its offered build's (no facts, no texts). */
-    static ModulePackage of(Context c, Shelf.Card card) {
-        return of(c, card.pkg(), ShowcaseView.installed(card), card.item.offer.build);
+    static ModulePackage of(Context c, Card card) {
+        return of(c, card.pkg(), card.installed(), card.offer.build);
     }
 
     /** The installed {@code pkg}; when it is not installed or unreadable, the rows of {@code build} (null: none). */
@@ -57,7 +57,7 @@ final class ModulePackage {
         }
         ModuleRows rows = ModuleRows.none();
         try (InputStream in = pc.getAssets().open(ROWS)) {
-            rows = ModuleRows.parse(read(in));
+            rows = ModuleRows.parse(new String(HttpRequest.read(in, MAX), StandardCharsets.UTF_8));
         } catch (IOException e) {
             // no rows: a Lumen app (AirPlay) or a module without a menu row
         } catch (ModuleRows.Bad e) {
@@ -110,20 +110,16 @@ final class ModulePackage {
         return launch(c, pkg);
     }
 
+    /** {@link #open} leads into an app of its own, as its tile on Lumen Home does, and not to the screen of a row of the menu. */
+    boolean isApp() {
+        ModuleRows.Row r = row();
+        return r == null || r.kind != ModuleRows.Kind.SCREEN;
+    }
+
     private static Intent launch(Context c, String pkg) {
         PackageManager pm = c.getPackageManager();
         Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
         if (i == null) i = pm.getLaunchIntentForPackage(pkg);
         return i;
-    }
-
-    private static String read(InputStream in) throws IOException {
-        ByteArrayOutputStream b = new ByteArrayOutputStream();
-        byte[] buf = new byte[4096];
-        for (int n; (n = in.read(buf)) > 0; ) {
-            b.write(buf, 0, n);
-            if (b.size() > MAX) throw new IOException("rows larger than " + MAX);
-        }
-        return new String(b.toByteArray(), StandardCharsets.UTF_8);
     }
 }

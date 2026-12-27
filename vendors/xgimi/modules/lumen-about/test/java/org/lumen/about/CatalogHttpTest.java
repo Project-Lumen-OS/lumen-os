@@ -14,7 +14,7 @@ import org.lumen.download.RedirectMock;
 import org.lumen.privacy.LumenServers;
 
 /**
- * The catalog read (CatalogHttp over the shared ParallelDownload.request) against the shared redirect test double:
+ * The catalog read (CatalogHttp over the shared HttpRequest.request) against the shared redirect test double:
  * a redirect is followed by hand, and the switch "No contact with Lumen servers" is asked before EVERY connection, so a
  * Lumen server named by a redirect is never connected, whether the switch was on from the start or went on during the
  * first answer. Loopback only.

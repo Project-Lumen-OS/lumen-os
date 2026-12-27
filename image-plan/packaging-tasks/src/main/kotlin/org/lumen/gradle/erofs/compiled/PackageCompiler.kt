@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.compiled
 
-import org.lumen.gradle.erofs.Scratch
-import org.lumen.gradle.erofs.hash
-import org.lumen.gradle.erofs.launch
-import org.lumen.gradle.erofs.regular
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.time.Duration
+import org.lumen.gradle.erofs.launch
+import org.lumen.imageplan.digest
 
 /**
  * What the kept build tree of one base has for its compiler: dex2oatd64, the list with the SHA-256 of every file of its boot classes, and
@@ -47,8 +45,7 @@ internal class PackageCompiler(private val pins: CompilerPins, private val compi
 
     private fun pinned(file: Path, sha256: String) {
         require(file.toRealPath() == file) { "Linked: ${file.fileName}" }
-        regular(file, singleLink = false)
-        require(hash(file) == sha256) { "SHA-256 mismatch for ${file.fileName}" }
+        require(Files.isRegularFile(file, NOFOLLOW_LINKS) && digest(file) == sha256) { "SHA-256 mismatch for ${file.fileName}" }
     }
 
     /** Every file of the boot classes is the one of the list, and there is no other one. */
@@ -81,20 +78,20 @@ internal class PackageCompiler(private val pins: CompilerPins, private val compi
     }
 
     /** Both files of one package, made twice. */
-    fun compile(scratch: Scratch, job: CompileJob): List<Path> {
+    fun compile(work: Path, job: CompileJob): List<Path> {
         pinned(job.file, job.sha256)
         val (first, second) = listOf("a", "b").map { run ->
-            val own = scratch.nested("${job.name}-$run")
+            val own = Files.createDirectory(work.resolve("${job.name}-$run"))
             pinned(compiler, pins.compiler)
-            launch(own, "dex2oatd64", listOf("$compiler") + arguments(job, own.dir.resolve("${job.name}.odex"), own.dir.resolve("empty")), pins.limit, variables = mapOf("ANDROID_LOG_TAGS" to "*:e"))
+            launch(own, "dex2oatd64", listOf("$compiler") + arguments(job, own.resolve("${job.name}.odex"), own.resolve("empty")), pins.limit, variables = mapOf("ANDROID_LOG_TAGS" to "*:e"))
             listOf("odex", "vdex").map { kind ->
-                own.dir.resolve("${job.name}.$kind").also { check(Files.isRegularFile(it, NOFOLLOW_LINKS) && Files.size(it) > 0) { "The compiler wrote no ${it.fileName}" } }
+                own.resolve("${job.name}.$kind").also { check(Files.isRegularFile(it, NOFOLLOW_LINKS) && Files.size(it) > 0) { "The compiler wrote no ${it.fileName}" } }
             }
         }
         for ((one, two) in first.zip(second)) check(Files.mismatch(one, two) == -1L) { "Two runs wrote a different ${one.fileName}" }
         // A path of the stage is another one in each run. These are the same ones in both.
         for (file in first) Files.readAllBytes(file).toString(Charsets.ISO_8859_1).let { text -> check(listOf("$compiler", "$boot/", "${job.file}").none { it in text }) { "${file.fileName} has a path of this host" } }
-        check(hash(job.file) == job.sha256) { "The package ${job.name} was changed while it was compiled" }
+        check(digest(job.file) == job.sha256) { "The package ${job.name} was changed while it was compiled" }
         return first
     }
 

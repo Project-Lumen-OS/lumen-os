@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.report;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -16,7 +15,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -65,33 +63,135 @@ final class ReportUploader {
     /** the switch "No contact with Lumen servers" (true = on), asked before every address and every request of this upload;
      *  never a constant: a caller that passes () -> false sends after the switch went on */
     private final BooleanSupplier noContact;
-    private volatile HttpURLConnection conn;
-    private volatile CutSockets sockets;
+    private volatile Post post;
+    private volatile PartUpload parts;
+    private volatile boolean aborted;
 
     ReportUploader(BooleanSupplier noContact) {
         this.noContact = noContact;
     }
 
-    /** the switch is on; a switch that cannot be read counts as on */
-    static boolean on(BooleanSupplier noContact) {
+    /** Before every address and every request: nothing goes out while the switch is on; a switch that cannot be read counts as on. */
+    static void allowed(BooleanSupplier noContact) throws UploadException {
+        boolean on;
         try {
-            return noContact.getAsBoolean();
+            on = noContact.getAsBoolean();
         } catch (RuntimeException e) {
-            return true;
+            on = true;
+        }
+        if (on) throw new UploadException(ReportFailure.NO_CONTACT, "no contact with Lumen servers");
+    }
+
+    /** Any thread: ends a running upload (the worker then sees an IOException), and what comes after it on this object. */
+    void abort() {
+        aborted = true;
+        PartUpload pu = parts;
+        if (pu != null) pu.abort();
+        Post p = post;
+        if (p != null) p.cut();
+    }
+
+    /** What the server says: its status and the start of the body. */
+    static final class Answer {
+        final int status;
+        final String body;
+
+        Answer(int status, String body) {
+            this.status = status;
+            this.body = body;
         }
     }
 
-    /**
-     * Any thread: aborts a running upload (the worker then sees an IOException). The sockets go first: a write that
-     * hangs on a frozen network ignores a polite close (the JDK's SSL close waits for the writer's lock).
-     */
-    void abort() {
-        PartUpload pu = parts;
-        if (pu != null) pu.abort();
-        CutSockets s = sockets;
-        if (s != null) s.cut();
-        HttpURLConnection c = conn;
-        if (c != null) c.disconnect();
+    /** What a request sends. */
+    interface Body {
+        void to(OutputStream out) throws IOException;
+    }
+
+    /** One POST to a report address, on a connection of its own that ends with its deadline or with {@link #cut}. */
+    static final class Post {
+        private static final int BODY_MAX = 4096;
+        private final HttpURLConnection c;
+        private final CutSockets sockets = new CutSockets(new OneConnection(HttpsURLConnection.getDefaultSSLSocketFactory()));
+        private volatile boolean late;
+
+        /** {@code type}: what is sent; the others: the sender as the server takes it. */
+        Post(String url, String type, String installId, String version, String model, String kind) throws UploadException {
+            try {
+                c = (HttpURLConnection) URI.create(url).toURL().openConnection();
+            } catch (IOException | IllegalArgumentException e) {
+                throw new UploadException(ReportFailure.REJECTED, "bad url: " + e);
+            }
+            if (c instanceof HttpsURLConnection) ((HttpsURLConnection) c).setSSLSocketFactory(sockets);
+            header("Connection", "close");
+            header("Content-Type", type);
+            header("Accept", "application/json");
+            header("User-Agent", "Lumen-OS-Report/2");
+            header("X-Lumen-Report", "1");
+            header("X-Lumen-Install", installId);
+            header("X-Lumen-Version", headerVersion(version));
+            header("X-Lumen-Model", headerModel(model));
+            header("X-Lumen-Kind", kind);
+        }
+
+        void header(String name, String value) { c.setRequestProperty(name, value); }
+
+        /**
+         * Any thread. The sockets go first: a write that hangs on a frozen network ignores a polite close (the JDK's SSL
+         * close waits for the writer's lock).
+         */
+        void cut() {
+            sockets.cut();
+            c.disconnect();
+        }
+
+        /** Sends {@code length} bytes of {@code body}; no answer at all is a failure of the network. */
+        Answer send(long length, Body body, long deadlineMs) throws IOException {
+            Thread guard = new Thread(() -> {
+                try {
+                    Thread.sleep(deadlineMs);
+                } catch (InterruptedException e) {
+                    return;
+                }
+                late = true;
+                cut();
+            }, "lumen-report-deadline");
+            guard.setDaemon(true);
+            guard.start();
+            try {
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(15_000);
+                c.setReadTimeout((int) Math.min(deadlineMs + 5_000, 60_000));      // the deadline speaks first
+                c.setUseCaches(false);
+                c.setDoOutput(true);
+                c.setRequestMethod("POST");
+                c.setFixedLengthStreamingMode(length);
+                try (OutputStream out = c.getOutputStream()) {
+                    body.to(out);
+                }
+                int status = c.getResponseCode();
+                return new Answer(status, read(status));
+            } catch (UploadException | CanceledException e) {
+                throw e;
+            } catch (IOException e) {
+                throw new UploadException(ReportFailure.NETWORK, late ? "no answer within " + deadlineMs + " ms"
+                        : e.getClass().getSimpleName() + ": " + e.getMessage());
+            } finally {
+                guard.interrupt();
+                c.disconnect();
+            }
+        }
+
+        private String read(int status) {
+            try (InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream()) {
+                if (in == null) return "";
+                byte[] b = new byte[BODY_MAX];
+                int n, len = 0;
+                while (len < b.length && (n = in.read(b, len, b.length - len)) > 0) len += n;
+                return new String(b, 0, len, StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                return "";
+            }
+        }
     }
 
     /** The default TLS sockets, remembered per upload so abort() can close them hard (linger 0) from any thread. */
@@ -162,7 +262,7 @@ final class ReportUploader {
         UploadException keep = null, last = null;
         for (String u : urls) {
             // the switch is asked before every address, not once per queue: it may have gone on during the last answer
-            if (on(noContact)) throw new UploadException(ReportFailure.NO_CONTACT, "no contact with Lumen servers");
+            allowed(noContact);
             try {
                 return a.to(u);
             } catch (UploadException e) {
@@ -190,7 +290,15 @@ final class ReportUploader {
     /** The largest zip sent in one request; the server takes 5 MiB in one. */
     static final long SINGLE_MAX = 5_000_000L;
 
-    private volatile PartUpload parts;
+    /**
+     * Worker thread: the zip to the first address that takes it, a big one in parts. {@link #abort} ends it, also between two
+     * addresses. Returns the report code.
+     */
+    String send(List<String> urls, File zip, String installId, String version, String model, ReportKind kind, Progress p)
+            throws IOException {
+        if (big(zip)) return parts(urls, zip, installId, version, model, kind, p);
+        return uploadAny(urls, noContact, u -> upload(u, zip, installId, version, model, kind, p));
+    }
 
     /** True for a zip that goes in parts (a report with the kept starts of the persistent log). */
     static boolean big(File zip) {
@@ -218,6 +326,7 @@ final class ReportUploader {
         PartUpload pu = new PartUpload(installId, version, model, kind.wire, "", localHttp, noContact);
         parts = pu;
         try {
+            if (aborted) throw new CanceledException();
             return pu.send(urls, zip, uploadId(zip), p::onSent);
         } catch (PartUpload.Failed e) {
             if (e.getCause() instanceof UploadException) throw (UploadException) e.getCause();
@@ -241,76 +350,37 @@ final class ReportUploader {
     String upload(String url, File zip, String installId, String version, String model, ReportKind kind, Progress p,
             long deadlineMs) throws IOException {
         if (url == null || !url.startsWith("https://")) throw new UploadException(ReportFailure.REJECTED, "no https url");
-        if (on(noContact)) throw new UploadException(ReportFailure.NO_CONTACT, "no contact with Lumen servers");
-        long total = zip.length();
-        HttpURLConnection c;
+        allowed(noContact);
+        Post one = new Post(url, "application/zip", installId, version, model, kind.wire);
+        post = one;
+        Answer a;
         try {
-            c = (HttpURLConnection) URI.create(url).toURL().openConnection();
-        } catch (IOException | IllegalArgumentException e) {
-            throw new UploadException(ReportFailure.REJECTED, "bad url: " + e);
-        }
-        conn = c;
-        CutSockets cs = new CutSockets(new OneConnection(HttpsURLConnection.getDefaultSSLSocketFactory()));
-        if (c instanceof HttpsURLConnection) ((HttpsURLConnection) c).setSSLSocketFactory(cs);
-        sockets = cs;
-        AtomicBoolean cut = new AtomicBoolean();
-        Thread guard = new Thread(() -> {
-            try {
-                Thread.sleep(deadlineMs);
-            } catch (InterruptedException e) {
-                return;
-            }
-            cut.set(true);
-            abort();
-        }, "lumen-report-deadline");
-        guard.setDaemon(true);
-        guard.start();
-        try {
-            c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(15_000);
-            c.setReadTimeout(60_000);
-            c.setUseCaches(false);
-            c.setDoOutput(true);
-            c.setRequestMethod("POST");
-            c.setFixedLengthStreamingMode(total);
-            c.setRequestProperty("Connection", "close");
-            c.setRequestProperty("Content-Type", "application/zip");
-            c.setRequestProperty("Accept", "application/json");
-            c.setRequestProperty("User-Agent", "Lumen-OS-Report/2");
-            c.setRequestProperty("X-Lumen-Report", "1");
-            c.setRequestProperty("X-Lumen-Install", installId);
-            c.setRequestProperty("X-Lumen-Version", headerVersion(version));
-            c.setRequestProperty("X-Lumen-Model", headerModel(model));
-            c.setRequestProperty("X-Lumen-Kind", kind.wire);
-            try (OutputStream out = c.getOutputStream(); InputStream in = new FileInputStream(zip)) {
-                byte[] b = new byte[16 * 1024];
-                long sent = 0;
-                int n;
-                while ((n = in.read(b)) > 0) {
-                    out.write(b, 0, n);
-                    sent += n;
-                    if (!p.onSent(sent, total)) throw new CanceledException();
+            if (aborted) throw new CanceledException();
+            long total = zip.length();
+            a = one.send(total, out -> {
+                try (InputStream in = new FileInputStream(zip)) {
+                    byte[] b = new byte[16 * 1024];
+                    long sent = 0;
+                    int n;
+                    while ((n = in.read(b)) > 0) {
+                        out.write(b, 0, n);
+                        sent += n;
+                        if (!p.onSent(sent, total)) throw new CanceledException();
+                    }
                 }
-            }
-            int status = c.getResponseCode();
-            String body = readBody(c, status);
-            if (status == 200 || status == 201) {
-                String code = parseCode(body);
-                if (code == null) throw new UploadException(ReportFailure.SERVER, status, "no code in answer");
-                return code;
-            }
-            throw new UploadException(failureFor(status), status, "HTTP " + status);
-        } catch (UploadException | CanceledException e) {
-            throw e;
-        } catch (IOException e) {
-            if (cut.get()) throw new UploadException(ReportFailure.NETWORK, "no answer within " + deadlineMs + " ms");
-            throw new UploadException(ReportFailure.NETWORK, e.getClass().getSimpleName() + ": " + e.getMessage());
+            }, deadlineMs);
         } finally {
-            guard.interrupt();
-            conn = null;
-            sockets = null;
-            c.disconnect();
+            post = null;
         }
+        if (a.status != 200 && a.status != 201) throw new UploadException(failureFor(a.status), a.status, "HTTP " + a.status);
+        return code(a);
+    }
+
+    /** The report code of an answer that took the report. */
+    static String code(Answer a) throws UploadException {
+        String code = parseCode(a.body);
+        if (code == null) throw new UploadException(ReportFailure.SERVER, a.status, "no code in answer");
+        return code;
     }
 
     static ReportFailure failureFor(int status) {
@@ -339,18 +409,5 @@ final class ReportUploader {
         if (body == null) return null;
         Matcher m = CODE.matcher(body);
         return m.find() ? m.group(1) : null;
-    }
-
-    private static String readBody(HttpURLConnection c, int status) {
-        try (InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream()) {
-            if (in == null) return "";
-            ByteArrayOutputStream bo = new ByteArrayOutputStream();
-            byte[] b = new byte[1024];
-            int n;
-            while ((n = in.read(b)) > 0 && bo.size() < 4096) bo.write(b, 0, n);
-            return new String(bo.toByteArray(), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            return "";
-        }
     }
 }

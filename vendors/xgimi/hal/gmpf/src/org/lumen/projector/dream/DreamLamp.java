@@ -9,10 +9,12 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.Marks;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.power.LampRules;
+import org.lumen.projector.power.LightNow;
 import org.lumen.projector.power.StandbyState;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -24,9 +26,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * <b>HAL calls</b> (typed whitelist only): IGmpf 177 getDlpLumensLevel, 176 setDlpLumensLevel
  * (range-checked 1..10 by GmpfClient), 196 getScreenOnOff (read-only, so 176 is never sent while
- * the lamp is off: its effect there is unknown), IGmpf2 51 isBoost (read-only). At most two 176 per
- * transition plus one retry; never a value outside 1..10; never brighter than the user's level on
- * a dim; never a loop.
+ * the lamp is off: its effect there is unknown), IGmpf2 51 isBoost (read-only). Never a value outside 1..10; never brighter
+ * than the user's level on a dim; a call is only repeated when it failed.
  *
  * <b>Why a marker.</b> The vendor most likely persists 176 per lumens mode (Msrv_DataBase_Manage::
  * SaveDlpLumensLevel; "_ReCoverLumensMode ... Level=10" on screen on/off, LIKELY, not traced).
@@ -38,9 +39,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <b>Restore rule.</b> The saved level goes back only while 177 reads at or below our dim level
  * (ours, or dimmed further by the power module's sleep-timer fade, TimerLamp, whose own restore
  * only touches levels inside its range); a higher level was raised by someone else and is kept.
- * A 177 or 176 that fails during the restore is tried once more 300 ms later; if that fails too the state
- * and the marker stay, so the next hook (HAL reconnect, lamp-on, screen off, lamp-off task) gives the level
- * back. The dim counts as done before its 176 is answered: the vendor may have taken a 176 whose reply is lost.
+ * A 177 or 176 that fails during the restore is tried again 300 ms later and then every 5 s for a minute; the state
+ * and the marker stay until one arrives, so a hook in between (HAL reconnect, lamp-on, screen off, lamp-off task) gives the level
+ * back as well. The dim counts as done before its 176 is answered: the vendor may have taken a 176 whose reply is lost.
  *
  * <b>Ordering against LampControl's lamp-off</b> (SCREEN_OFF -> lumen-power -> lumen-hal: motor stop,
  * 196, 195(false)): {@link Screensaver} hears SCREEN_OFF one step before the app's receiver, on the main thread, and the restore
@@ -60,7 +61,9 @@ public final class DreamLamp {
     private static final String K_DIM = "dim";
     private static final String K_TS = "ts";
 
-    private static final long RETRY_MS = 300;            // one retry after a 177 / 176 RemoteException
+    private static final long RETRY_MS = 300;            // the first retry after a 177 / 176 RemoteException
+    private static final long AGAIN_MS = 5_000;          // and the ones after it
+    private static final int RETRIES = 12;
     private static final long LAMP_ON_POLL_MS = 1_000;   // deferred restore after SCREEN_ON
     private static final int LAMP_ON_POLL_TRIES = 12;    // after a deep sleep LampControl polls up to 7 s
 
@@ -86,7 +89,7 @@ public final class DreamLamp {
     private static volatile boolean sDimmed;
     /** Generation of a dim that was started and has not ended yet (0 = none). */
     private static volatile int sInFlightGen;
-    /** A restore found the lamp off: retry after SCREEN_ON. */
+    /** A restore found the lamp off, or did not arrive: the next lamp-on gives the level back too. */
     private static volatile boolean sRestoreDeferred;
     /** Marker loaded from prefs (lumen-lamp). 0 = none. */
     private static volatile int sMarkerSaved;
@@ -125,7 +128,7 @@ public final class DreamLamp {
      * on the main thread when the dim is done or skipped.
      */
     private static void dim(int level, Runnable done) {
-        final int lvl = Math.max(1, Math.min(10, level));
+        final int lvl = LightNow.level(level);
         final int gen = sGen.incrementAndGet();
         if (!Hal.isReady() || StandbyState.isActive()) {        // in the standby the lamp is off
             Log.i(TAG, "dim: HAL not ready or in standby, lamp left as is");
@@ -133,63 +136,50 @@ public final class DreamLamp {
             return;
         }
         sInFlightGen = gen;
-        Hal.query((g, g2) -> new int[]{g.getLampLevel(), boostState(g2), dynamicBlackState(g2)}, r -> {
-            if (gen != sGen.get()) { endInFlight(gen); done.run(); return; }
-            if (r == null) {
-                Log.i(TAG, "dim: 177 not readable, lamp left as is");
-                endInFlight(gen);
-                done.run();
+        Hal.query((g, g2) -> new LightNow(g.getLampLevel(), LightNow.known(g2::isBoost), LightNow.known(g2::getDynamicBlack)), now -> {
+            String no = gen != sGen.get() ? "a newer request" : now == null ? "177 not readable" : now.held();
+            if (no == null && !sDimmed && now.isAbove(lvl)) {
+                dimAfterMarker(gen, now.level(), lvl, done);
                 return;
             }
-            final int cur = r[0];
-            if (r[1] != 0) {
-                Log.i(TAG, "dim: Boost " + (r[1] < 0 ? "unknown" : "on") + ", no dim");
+            if (no == null && sDimmed) dimFurther(gen, lvl);
+            else Log.i(TAG, "dim: " + (no != null ? no : "level " + now.level() + ", target " + lvl) + ", lamp left as is");
+            endInFlight(gen);
+            done.run();
+        });
+    }
+
+    /** Already dimmed by an earlier start of the screensaver: only go lower, never brighter. */
+    private static void dimFurther(int gen, int lvl) {
+        Hal.run((g, g2) -> {
+            if (gen != sGen.get() || sSaved == 0 || lvl >= sDimLevel) return;
+            g.setLampLevel(lvl);
+            sDimLevel = lvl;
+            Log.i(TAG, "dim: lower " + lvl);
+            writeMarker(sSaved, lvl);                        // after it: the marker of before gives any level up to its own back, this one too
+        });
+    }
+
+    /** The write-ahead marker on lumen-lamp, then the 176 on lumen-hal. */
+    private static void dimAfterMarker(int gen, int cur, int lvl, Runnable done) {
+        worker().post(() -> {
+            if (!commitMarker(cur, lvl)) {
+                Log.w(TAG, "dim: the marker is not on the disk, no dim");
                 endInFlight(gen);
-                done.run();
+                Ui.main().post(done);
                 return;
             }
-            if (r[2] != 0) {
-                // any 176 turns dynamic black off (Z9X libxgimi DB_OFF:setlumenslevel,
-                // libxgimi.str:157309); stock never dims, so with dynamic black on (or unknown) the lamp stays
-                Log.i(TAG, "dim: dynamic black " + (r[2] < 0 ? "unknown" : "on") + ", no dim");
+            // ifSkipped: the HAL dropped after the 177 read. No 176 went out, so the marker goes too
+            boolean q = Hal.runDelayed((g, g2) -> dimOnHal(g, gen, cur, lvl, done), 0, () -> {
+                if (sSaved == 0) postClearMarker();
                 endInFlight(gen);
-                done.run();
-                return;
-            }
-            if (sDimmed) {
-                // Already dimmed by an earlier dream start: only go lower, never brighter.
-                Hal.run((g, g2) -> {
-                    if (gen != sGen.get() || sSaved == 0 || lvl >= sDimLevel) return;
-                    g.setLampLevel(lvl);
-                    sDimLevel = lvl;
-                    Log.i(TAG, "dim: lower " + lvl);
-                    writeMarker(sSaved, lvl);
-                });
-                endInFlight(gen);
-                done.run();
-                return;
-            }
-            if (cur < 1 || cur > 10 || cur <= lvl) {
-                Log.i(TAG, "dim: level " + cur + " <= target " + lvl + ", nothing to do");
-                endInFlight(gen);
-                done.run();
-                return;
-            }
-            // Write-ahead marker on lumen-lamp, then the 176 on lumen-hal.
-            worker().post(() -> {
-                commitMarker(cur, lvl);
-                // ifSkipped: the HAL dropped after the 177 read. No 176 went out, so the marker goes too
-                boolean q = Hal.runDelayed((g, g2) -> dimOnHal(g, gen, cur, lvl, done), 0, () -> {
-                    if (sSaved == 0) postClearMarker();
-                    endInFlight(gen);
-                    Ui.main().post(done);
-                });
-                if (!q) {
-                    clearMarker();
-                    endInFlight(gen);
-                    Ui.main().post(done);
-                }
+                Ui.main().post(done);
             });
+            if (!q) {
+                clearMarker();
+                endInFlight(gen);
+                Ui.main().post(done);
+            }
         });
     }
 
@@ -255,8 +245,10 @@ public final class DreamLamp {
         }
     }
 
-    /** lumen-hal. */
-    private static void restoreCore(GmpfClient g, String why) throws Exception {
+    private static void restoreCore(GmpfClient g, String why) { restoreCore(g, why, 0); }
+
+    /** lumen-hal. {@code failed}: how often it was tried in vain just before. */
+    private static void restoreCore(GmpfClient g, String why, int failed) {
         if (sSaved == 0) {
             sDimmed = false;
             sRestoreDeferred = false;
@@ -288,13 +280,11 @@ public final class DreamLamp {
                 Log.i(TAG, "restore (" + why + "): level is " + cur + " (raised meanwhile), kept");
             }
         } catch (android.os.RemoteException e) {
-            Log.w(TAG, "restore: 177 / 176 failed (" + e + "), one retry in " + RETRY_MS + " ms");
-            Hal.runDelayed((g1, g2) -> {
-                int c1 = g1.getLampLevel();
-                if (LampRules.dreamOwns(c1, sDimLevel)) g1.setLampLevel(saved);
-                Log.i(TAG, "restore retry: level now " + g1.getLampLevel());
-                finishRestore();
-            }, RETRY_MS);
+            sRestoreDeferred = true;
+            Log.w(TAG, "restore (" + why + "): 177 / 176 failed " + (failed + 1) + " times: " + e);
+            if (failed >= RETRIES) return;                        // the next lamp-on or connection
+            final int gen = sGen.get();
+            Hal.runDelayed((g1, g2) -> { if (gen == sGen.get()) restoreCore(g1, why, failed + 1); }, failed == 0 ? RETRY_MS : AGAIN_MS, DreamLamp::onRestoreSkipped);
             return;
         }
         finishRestore();
@@ -414,15 +404,17 @@ public final class DreamLamp {
         }
     }
 
-    /** lumen-lamp: write-ahead (commit, synchronous). */
-    private static void commitMarker(int saved, int dim) {
+    /** lumen-lamp: write-ahead (commit, synchronous). False: it is not on the disk, and one from before stands as it was. */
+    private static boolean commitMarker(int saved, int dim) {
         try {
-            Screensaver.prefs(sApp).edit().putInt(K_SAVED, saved).putInt(K_DIM, dim)
-                    .putLong(K_TS, System.currentTimeMillis()).commit();
+            if (!Marks.keep(Screensaver.prefs(sApp), e -> e.putInt(K_SAVED, saved).putInt(K_DIM, dim).putLong(K_TS, System.currentTimeMillis()),
+                    K_SAVED, K_DIM, K_TS)) return false;
             sMarkerSaved = saved;
             sMarkerDim = dim;
+            return true;
         } catch (Throwable t) {
             Log.w(TAG, "commit marker: " + t);
+            return false;
         }
     }
 
@@ -432,7 +424,7 @@ public final class DreamLamp {
 
     private static void clearMarker() {
         try {
-            Screensaver.prefs(sApp).edit().remove(K_SAVED).remove(K_DIM).remove(K_TS).commit();
+            Marks.paid(Screensaver.prefs(sApp), e -> e.remove(K_SAVED).remove(K_DIM).remove(K_TS));
             sMarkerSaved = 0;
             sMarkerDim = 0;
         } catch (Throwable t) {
@@ -442,25 +434,5 @@ public final class DreamLamp {
 
     private static void postClearMarker() {
         worker().post(DreamLamp::clearMarker);
-    }
-
-    // =================================================================== helpers
-
-    /** Gmpf2Client.getDynamicBlack, the model's own call: 1 = on, 0 = off, -1 = unknown (never throws). lumen-hal. */
-    private static int dynamicBlackState(org.lumen.projector.hal.Gmpf2Client g2) {
-        try {
-            return g2 == null ? -1 : g2.getDynamicBlack() ? 1 : 0;
-        } catch (Throwable t) {
-            return -1;
-        }
-    }
-
-    /** IGmpf2 51: 1 = Boost on, 0 = off, -1 = unknown (never throws). lumen-hal. */
-    private static int boostState(org.lumen.projector.hal.Gmpf2Client g2) {
-        try {
-            return g2 != null && g2.isBoost() ? 1 : (g2 == null ? -1 : 0);
-        } catch (Throwable t) {
-            return -1;
-        }
     }
 }

@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
@@ -58,9 +59,7 @@ final class PhotoIndex {
     static String fileFor(String source, String id) {
         try {
             byte[] d = MessageDigest.getInstance("SHA-256").digest((source + "\n" + id).getBytes(StandardCharsets.UTF_8));
-            StringBuilder b = new StringBuilder(source).append('-');
-            for (int i = 0; i < 10; i++) b.append(String.format("%02x", d[i] & 0xff));
-            return b.append(".jpg").toString();
+            return source + "-" + HexFormat.of().formatHex(d, 0, 10) + ".jpg";
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }

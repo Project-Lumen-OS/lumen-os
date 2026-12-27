@@ -102,8 +102,8 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     @Override public int refusal() { return GeometrySession.gameFast(h) ? inAGame : 0; }
 
     @Override public boolean open(String who) {
+        if (!GeometryOwed.owe(GeometryOwed.SCREEN)) return false;
         screen = true;
-        GeometryOwed.owe(GeometryOwed.SCREEN);
         tried("147(1)", () -> h.pushPullScreenState(1));
         tried("104", h::shiftKstAlgInfo);
         tried("112(false)", () -> h.shiftPage(false));
@@ -141,8 +141,8 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
 
     private void prepare() throws Exception {
         if (!session || prepared) return;
+        GeometryOwed.mustOwe(GeometryOwed.prepare(GeometryHal.PREPARE_ZOOM));
         prepared = true;
-        GeometryOwed.owe(GeometryOwed.prepare(GeometryHal.PREPARE_ZOOM));
         h.kstPrepare(true, GeometryHal.PREPARE_ZOOM);
     }
 
@@ -177,7 +177,7 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
                 session = false;
                 h.zoomFinish();
             }
-            GeometryOwed.owe(GeometryOwed.ZOOM);
+            GeometryOwed.mustOwe(GeometryOwed.ZOOM);
             session = true;                                                  // before the call: one that fails half way gets its end
             h.zoomStart();
             Size now = read(0, 0);

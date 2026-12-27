@@ -28,9 +28,11 @@ import org.lumen.projector.hal.Gmpf;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.model.ModelMenu;
+import org.lumen.projector.panel.LampOffHost;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.picture.PictureHoldStore;
 import org.lumen.projector.picture.PictureHolds;
+import org.lumen.projector.power.Mt9681LampOff;
 import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -57,6 +59,9 @@ public final class Mt9681Unit {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
         ReflectionHelpers.<List<?>>getStaticField(Gmpf.class, "AGAIN").clear();
         ReflectionHelpers.<List<?>>getStaticField(VendorEvents.class, "CONNECTED").clear();
+        ReflectionHelpers.setStaticField(LampOffHost.class, "sLampOff", null);                              // its mark lies in the files of the last one
+        ReflectionHelpers.setStaticField(Mt9681LampOff.class, "sSleepMark", null);
+        ReflectionHelpers.setStaticField(Mt9681LampOff.class, "sOffAtSleep", false);
         ReflectionHelpers.setStaticField(HalThread.class, "sVendor", new Clients());                       // what its clients know of the projector is that of the last one
     }
 
@@ -89,8 +94,10 @@ public final class Mt9681Unit {
     /** What waits on the thread of the vendor is of a process that is gone. */
     public static void nothingWaits() { ReflectionHelpers.<Handler>callStaticMethod(HalThread.class, "h").removeCallbacksAndMessages(null); }
 
-    /** What is due on the two threads of the app for the vendor is done: the menu's, and that of the HDMI and the game mode. */
+    /** What is due is done on the thread of the marks, and on the two of the app for the vendor: the menu's, and that of the HDMI and the game mode. */
     public static void settle() {
+        Handler marks = ReflectionHelpers.getStaticField(Marks.class, "sDisk");
+        if (marks != null && marks.getLooper().getThread().isAlive()) shadowOf(marks.getLooper()).idle();
         shadowOf(((Handler) ReflectionHelpers.callStaticMethod(HalThread.class, "h")).getLooper()).idle();
         CountDownLatch done = new CountDownLatch(1);
         MenuHost.halThread().execute(done::countDown);

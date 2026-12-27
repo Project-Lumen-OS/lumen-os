@@ -22,6 +22,7 @@ import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.Model;
 import org.lumen.menu.ProjectionSetup;
+import org.lumen.menu.Section;
 import org.lumen.projector.R;
 import org.lumen.testkit.AppTexts;
 import org.lumen.testkit.NamedResources;
@@ -52,8 +53,8 @@ public final class MenuLabelsTest {
     public void everyRowHasATitle() {
         for (Model x : Model.all()) {
             for (FeatureId f : x.menu.features()) {
-                if (f == FeatureId.PICTURE_PQ) for (String item : x.menu.items(f)) assertWithMessage(x + " " + item).that(MenuLabels.pq(item)).isNotEqualTo(0);
-                else if (f.kind != FeatureKind.TILE && f != FeatureId.LAMP) assertWithMessage(x + " " + f).that(MenuLabels.title(f)).isNotEqualTo(0);
+                if (f == FeatureId.PICTURE_PQ) for (String item : x.menu.items(f)) assertWithMessage(x + " " + item).that(FeatureId.pq(item).title).isNotEqualTo(0);
+                else assertWithMessage(x + " " + f).that(f.kind == FeatureKind.TILE ? f.tile : f.title).isNotEqualTo(0);
             }
         }
     }
@@ -82,10 +83,10 @@ public final class MenuLabelsTest {
     @Test
     public void everyPageAndGroupHasItsTitle() {
         for (Model x : Model.all()) {
-            for (String section : x.spec.sections.keySet()) assertWithMessage(x + " " + section).that(MenuLabels.section(section)).isNotEqualTo(0);
+            for (String section : x.spec.sections.keySet()) assertWithMessage(x + " " + section).that(Section.of(section).title).isNotEqualTo(0);
             for (String category : x.spec.allSettings) {
-                assertWithMessage(x + " " + category).that(MenuLabels.category(category)).isNotEqualTo(0);
-                assertWithMessage(x + ": the icon of " + category).that(MenuLabels.icon(category)).isNotEqualTo(0);
+                assertWithMessage(x + " " + category).that(Section.of(category).category()).isNotEqualTo(0);
+                assertWithMessage(x + ": the icon of " + category).that(Section.of(category).icon).isNotEqualTo(0);
             }
             List<List<MenuSpec.Group>> pages = new ArrayList<>(x.spec.sections.values());
             pages.addAll(x.spec.pages.values());
@@ -102,7 +103,7 @@ public final class MenuLabelsTest {
         for (Model x : Model.all()) {
             x.menu.hints().forEach((f, picture) -> {
                 HintPicture kind = HintPicture.of(picture);
-                if (kind != null && kind != HintPicture.PROJECTION && kind != HintPicture.PICTURE_MODE) assertWithMessage(x + " " + f).that(MenuLabels.tipText(picture)).isNotEqualTo(0);
+                if (kind != null && kind != HintPicture.PROJECTION && kind != HintPicture.PICTURE_MODE) assertWithMessage(x + " " + f).that(kind.text).isNotEqualTo(0);
             });
         }
         List<String> captions = new ArrayList<>();

@@ -23,7 +23,7 @@ package org.lumen.aipq;
  * while Lumen owes it back ({@link #held}), so the 3D off is never taken as the user's value; when 3D ends its held value
  * comes back at once. Plain Java; every call on the family's HAL thread except {@link #option} and {@link #on}.
  */
-public final class ThreeDBlack {
+public final class ThreeDBlack extends LentValue {
     /** The key of the option Turn off DBLE in 3D in the store: 1 on, anything else off. */
     public static final String OPTION = "dble_off_3d";
     /** The key of the option Turn off rainbow reduction in 3D in the store: 1 on, anything else off. */
@@ -31,7 +31,7 @@ public final class ThreeDBlack {
     /** The keys Lumen can owe a setting on at once (an input change can end 3D before its key is on screen again). */
     static final int SLOTS = 4;
     private static final String DBLE_SLOT = "dble_3d.", RBE_SLOT = "anti_rbe_3d.";
-    private static final int OFF = 0, ON = 1;
+    private static final int OFF = 0;
 
     /**
      * A family's setting: its field as the stock row writes it, the 3D read, the reads of the key the vendor keeps it
@@ -55,9 +55,8 @@ public final class ThreeDBlack {
     }
 
     private final PictureHold hold;
-    private final PictureHold.Store store;
-    /** The option's key in the store and the prefix of what it owes. */
-    private final String option, prefix;
+    /** The start of the keys of what it owes. */
+    private final String prefix;
     /** The glasses 3D of the last look (HAL thread), null before the first one and after the option came on. */
     private volatile Boolean glasses;
 
@@ -67,9 +66,8 @@ public final class ThreeDBlack {
     }
 
     private ThreeDBlack(PictureHold hold, PictureHold.Store store, String option, String prefix) {
+        super(store, option);
         this.hold = hold;
-        this.store = store;
-        this.option = option;
         this.prefix = prefix;
         if (hold != null) hold.also = this::active;
     }
@@ -82,19 +80,9 @@ public final class ThreeDBlack {
         return new ThreeDBlack(null, store, RBE_OPTION, RBE_SLOT);
     }
 
-    private int get(String key) { return PictureHold.get(store, key); }
-
-    private boolean put(String key, int v) { return PictureHold.put(store, key, v); }
-
-    /** Whether the option is on (off when nothing is stored). */
-    public boolean on() { return get(option) == ON; }
-
-    /**
-     * The option's row: stored and read back (false when the store did not take it). On: the next look acts on a 3D
-     * that is on already. Off: nothing new is switched off; what is owed still comes back when 3D ends.
-     */
-    public boolean option(boolean on) {
-        if (!put(option, on ? ON : OFF)) return false;
+    /** On: the next look acts on a 3D that is on already. Off: nothing new is switched off; what is owed still comes back when 3D ends. */
+    @Override public boolean option(boolean on) {
+        if (!super.option(on)) return false;
         if (on) glasses = null;
         return true;
     }
@@ -161,16 +149,6 @@ public final class ThreeDBlack {
         int r = owesAny() ? safely(() -> leave(d)) : PictureHold.SKIPPED;
         if (Boolean.TRUE.equals(was) && hold != null) safely(() -> hold.check(held(d)));
         return r;
-    }
-
-    private interface Step { int run() throws Exception; }
-
-    private static int safely(Step s) {
-        try {
-            return s.run();
-        } catch (Exception e) {
-            return PictureHold.FAILED;
-        }
     }
 
     private int enter(Setting d) throws Exception {

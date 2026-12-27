@@ -9,8 +9,8 @@ import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.lumen.home.App;
-import org.lumen.home.R;
 import org.lumen.home.data.Card;
+import org.lumen.home.data.TvpSource;
 import org.lumen.home.img.ArtUrl;
 import org.lumen.home.watch.Region;
 import org.lumen.home.watch.Showcase;
@@ -23,11 +23,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.stream.Collectors;
 
 /**
  * "Сейчас популярно" and the showcase: what to watch, only titles a user can watch now
@@ -209,9 +211,7 @@ public final class Trending {
                 for (int i = 0; l != null && i < l.length(); i++) {
                     JSONObject p = l.getJSONObject(i);
                     int id = p.optInt("provider_id");
-                    boolean seen = false;
-                    for (int k = 0; k < ids.length(); k++) seen |= ids.optInt(k) == id;
-                    if (seen) continue;
+                    if (ints(ids).contains(id)) continue;
                     ids.put(id);
                     pn.put(p.optString("provider_name"));
                 }
@@ -279,6 +279,11 @@ public final class Trending {
                 det ? it.optString("home", "") : null, ints(it.optJSONArray("prov")), it.optBoolean("anyProv", false));
     }
 
+    /** What there is of {@code parts}, in one line. */
+    private static String line(String... parts) {
+        return Arrays.stream(parts).filter(p -> !p.isEmpty()).collect(Collectors.joining(" · "));
+    }
+
     private static List<Card> cards(Context c, JSONObject cache, WatchApps table, WatchPick.Device dev) {
         Resources res = c.getResources();
         ArrayList<JSONObject> all = new ArrayList<>();
@@ -297,27 +302,12 @@ public final class Trending {
             String b = it.optString("backdrop");
             k.image = ArtUrl.TMDB_IMG + "w1280" + b;
             k.image2 = ArtUrl.TMDB_IMG + "w780" + b;
-            ArrayList<String> parts = new ArrayList<>();
-            if (!k.year.isEmpty()) parts.add(k.year);
+            List<String> genres = new ArrayList<>();
             JSONArray g = it.optJSONArray("genres");
-            if (g != null && g.length() > 0) {
-                StringBuilder s = new StringBuilder(g.optString(0));
-                for (int j = 1; j < g.length(); j++) {
-                    String n = g.optString(j);
-                    s.append(", ").append(lowerRest ? n.toLowerCase(Locale.getDefault()) : n);
-                }
-                parts.add(s.toString());
-            }
+            for (int i = 0; g != null && i < g.length(); i++) genres.add(i > 0 && lowerRest ? g.optString(i).toLowerCase(Locale.getDefault()) : g.optString(i));
             int run = it.optInt("runtime", 0);
-            if (run > 0) {
-                parts.add(run < 60 ? res.getString(R.string.dur_min, run)
-                        : res.getString(R.string.dur_h_min, run / 60, run % 60));
-            }
-            String cert = it.optString("cert", "");
-            if (!cert.isEmpty()) parts.add(cert);
-            k.meta = String.join(" · ", parts);
-            k.left = k.year;   // the card caption: year
-            if (g != null && g.length() > 0) k.left = k.year.isEmpty() ? g.optString(0) : k.year + " · " + g.optString(0);
+            k.meta = line(k.year, String.join(", ", genres), run > 0 ? TvpSource.duration(res, run * 60_000L) : "", it.optString("cert", ""));
+            k.left = line(k.year, genres.isEmpty() ? "" : genres.get(0));   // the card caption
             k.rating = it.optString("vote", "");
             List<Integer> prov = ints(it.optJSONArray("prov"));
             WatchPick.Pick pick = WatchPick.forTitle(table, prov, dev);

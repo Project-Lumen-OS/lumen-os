@@ -4,7 +4,7 @@ package org.lumen.release.catalogue
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
 import org.lumen.release.Checkout
 import org.lumen.release.Guides
 import org.lumen.release.publish.HubRelease
@@ -12,7 +12,7 @@ import org.lumen.release.refusal
 
 class ModelsTableTest {
     private val table = ModelsTable(Checkout.models, Guides.of(Checkout.root))
-    private fun list(vararg models: Pair<String, Boolean>) = Json.table("models" to models.map { (code, install) -> Json.table("model" to code, "stock" to listOf(Json.table("version" to "v1", "install" to install))) })
+    private fun list(vararg models: Pair<String, Boolean>) = jsonObject("models" to models.map { (code, install) -> jsonObject("model" to code, "stock" to listOf(jsonObject("version" to "v1", "install" to install))) })
     private fun out(vararg tags: String) = tags.map { HubRelease(0, it.removeSuffix("!"), false, !it.endsWith("!"), emptyList()) }
     private val list = list("G0082" to true, "G0058" to false, "H0063" to false, "G0130" to true, "G0148" to true, "G9999" to false)
     private val lines = table.lines(list, out("z9x-1.0.10!", "z9x-1.1.0-beta4", "play6-1.0.10!", "titanmax-1.0.10-beta7", "v1.0.7!", "z9x-hb-1.0.10-beta40"))

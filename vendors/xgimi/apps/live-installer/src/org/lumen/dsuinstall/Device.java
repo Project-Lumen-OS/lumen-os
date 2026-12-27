@@ -50,8 +50,8 @@ public interface Device {
 
     Blk open(String path, boolean write) throws IOException;
 
-    /** Map a dm-linear device over extents of super (start sector, number of sectors, in super). Returns its path. */
-    String dmCreate(String name, List<long[]> extents, boolean readOnly) throws IOException;
+    /** Map a dm-linear device over these pieces of super, one after the other. Returns its path. */
+    String dmCreate(String name, List<Sectors> extents, boolean readOnly) throws IOException;
 
     void dmDelete(String name);
 

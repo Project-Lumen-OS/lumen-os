@@ -14,6 +14,8 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Surface;
 
+import org.lumen.parental.Door;
+
 /**
  * One TvView <-> one HDMI port. Video goes through the vendor sideband stream:
  * Hardware.setSurface(surface, config) -> TvInputHardwareImpl -> TvInputHal.addOrUpdateStream ->
@@ -29,6 +31,10 @@ import android.view.Surface;
  *       base class posts them to the main thread (executeOrPostRunnableOnMainThread).</li>
  * </ul>
  * Every runnable and callback is crash-shielded (persistent process).
+ *
+ * <p>A session is a way to an input too: any app with a TvView can open one, not only our viewer. So one that the child lock does not let in at once
+ * ({@link HdmiDoor#session}) takes no hardware, has no picture and no sound, moves no CEC source and switches no source of the vendor, which follows
+ * the hardware. It asks when it is tuned.
  */
 final class HdmiSession extends TvInputService.Session {
     private static final String TAG = "LumenHdmiSession";
@@ -45,6 +51,11 @@ final class HdmiSession extends TvInputService.Session {
     private final int mCecDeviceId;
     private final Handler mWorker = HdmiInputService.hwHandler();
     private final Handler mMain = new Handler(Looper.getMainLooper());
+
+    /** The child lock has not let this session in. Written on the main thread. */
+    private volatile boolean mLocked;
+    /** Its question is out. Main thread. */
+    private boolean mAsking;
 
     // ---- worker-thread state ----
     private TvInputManager.Hardware mHardware;
@@ -103,8 +114,9 @@ final class HdmiSession extends TvInputService.Session {
     /**
      * @param info the PORT input's info (hardware acquisition); for a CEC child input {@code inputId} is
      *             the child's id and {@code cecDeviceId} its HdmiDeviceInfo id, else -1.
+     * @param let the child lock has nothing against it
      */
-    HdmiSession(Context context, String inputId, TvInputInfo info, TvInputHardwareInfo hw, int cecDeviceId) {
+    HdmiSession(Context context, String inputId, TvInputInfo info, TvInputHardwareInfo hw, int cecDeviceId, boolean let) {
         super(context);
         mContext = context.getApplicationContext();
         mInputId = inputId;
@@ -112,7 +124,21 @@ final class HdmiSession extends TvInputService.Session {
         mDeviceId = hw.getDeviceId();
         mPortId = hw.getHdmiPortId();
         mCecDeviceId = cecDeviceId;
-        post("acquire", this::acquire);
+        mLocked = !let;
+        if (let) post("acquire", this::acquire);
+    }
+
+    /** The first tune of a session that the child lock keeps out. Main thread. */
+    private void askTheLock() {
+        if (!mLocked || mAsking) return;
+        mAsking = true;
+        HdmiDoor.askSession(mContext, mInputId, answer -> {
+            mAsking = false;
+            if (answer != Door.OPEN) return;                       // the password screen opens the viewer
+            mLocked = false;
+            post("acquire", this::acquire);
+            if (sMainSession == this) route();
+        });
     }
 
     private void post(String what, Runnable r) {
@@ -127,6 +153,10 @@ final class HdmiSession extends TvInputService.Session {
 
     private void acquire() {
         if (mReleased || mHardware != null) return;
+        if (mLocked) {
+            notifyState();
+            return;
+        }
         TvInputManager tim = HdmiInputs.tim(mContext);
         if (tim == null) return;
         try {
@@ -335,6 +365,7 @@ final class HdmiSession extends TvInputService.Session {
 
     @Override
     public boolean onTune(Uri channelUri) {
+        askTheLock();
         post("tune", () -> {
             if (mReleased) return;
             mTuned = true;
@@ -369,19 +400,21 @@ final class HdmiSession extends TvInputService.Session {
             if (isMain) {
                 sMainSession = this;
                 mMain.removeCallbacks(mInternalSelect);
-                if (Prefs.get(mContext, Prefs.CEC_CONTROL)) {
-                    final int port = mPortId;
-                    final int dev = mCecDeviceId;
-                    final Context c = mContext;
-                    // one routing call (Route): portSelect for a port input and for a device that is on directly
-                    // on the port, deviceSelect for one in standby or behind a switch / AVR
-                    post("route", () -> CecHelper.route(c, dev, port));
-                }
+                if (!mLocked) route();
             } else if (sMainSession == this) {
                 sMainSession = null;
                 scheduleInternalSelect();
             }
         });
+    }
+
+    /** One routing call ({@link Route}): portSelect for a port input and for a device that is on directly on the port, deviceSelect for one in standby or behind a switch / AVR. */
+    private void route() {
+        if (!Prefs.get(mContext, Prefs.CEC_CONTROL)) return;
+        final int port = mPortId;
+        final int dev = mCecDeviceId;
+        final Context c = mContext;
+        post("route", () -> CecHelper.route(c, dev, port));
     }
 
     @Override
@@ -454,7 +487,7 @@ final class HdmiSession extends TvInputService.Session {
     }
 
     private boolean shouldForward(int keyCode) {
-        return CecHelper.isForwardableKey(keyCode)
+        return !mLocked && CecHelper.isForwardableKey(keyCode)
                 && Prefs.get(mContext, Prefs.CEC_CONTROL)
                 && CecHelper.sourceKnown(mContext, mPortId);
     }

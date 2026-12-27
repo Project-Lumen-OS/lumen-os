@@ -39,6 +39,9 @@ public final class FeatureStore {
     public interface Listener {
         /** The values as they are now, null when the device does not answer. */
         void changed(MenuState now);
+
+        /** Somebody sees them now. For nobody else is anything read that has moved by itself: the next question reads it. */
+        default boolean shows() { return true; }
     }
 
     /** What the store needs of Android: the main thread, one worker thread for the settings, a clock, and whether the first setup is over. */
@@ -95,7 +98,7 @@ public final class FeatureStore {
         }
     }
 
-    /** {@code own}: the sources of the app beside the device's own ({@link ProjectorFeatures#sources}); {@code written}: feature and value of every write that was taken. */
+    /** {@code own}: the sources of the app beside the device's own ({@link ProjectorFeatures#sources}); {@code written}: feature and value of every write that was taken, the value as it was read after it. */
     public FeatureStore(ProjectorFeatures dev, MenuProfile profile, List<ValueSource> own, Threads threads, BiConsumer<String, String> written) {
         this.dev = dev;
         this.profile = profile;
@@ -132,6 +135,9 @@ public final class FeatureStore {
 
     /** The app keeps {@code f} itself: the device has no part in its value. */
     public boolean own(FeatureId f) { return owners.containsKey(f.row()); }
+
+    /** What is known of the value of {@code f} for {@code who}, by the values of {@link #now}. Who needs new ones asks {@link #fresh} first. */
+    public Known known(FeatureId f, Origin who) { return !offers(f, who) ? Known.ABSENT : now == null ? Known.UNKNOWN : now.known(f); }
 
     // ================================================================== reading
 
@@ -284,7 +290,7 @@ public final class FeatureStore {
     /** Values have moved without a write of their rows: whoever shows them reads them again now, everybody else the next time. */
     public void stale() {
         outdated();
-        if (!listeners.isEmpty()) refresh();
+        for (Listener l : listeners) if (l.shows()) { refresh(); return; }
     }
 
     /**
@@ -324,7 +330,7 @@ public final class FeatureStore {
     /** The answer to what was sent at the moment {@code sent}. */
     private void after(FeatureId f, String value, Origin who, long sent, Result r, Consumer<Answer> cb) {
         Answer a = Answer.of(f, value, who, r);
-        if (a.done()) taken(f, value, r.after);
+        if (a.done()) taken(f, a.now != null ? a.now : value, r.after);
         if (r.after == null) {
             writing.remove(f);
             outdated();
@@ -344,6 +350,7 @@ public final class FeatureStore {
         });
     }
 
+    /** {@code value}: what the projector has now; what it was sent, while nobody has read it yet. */
     private void taken(FeatureId f, String value, MenuState after) {
         if (value != null && f.kind != FeatureKind.ACTION) written.accept(f.id, value);
         for (ValueSource s : sources) s.wrote(f, value, after);

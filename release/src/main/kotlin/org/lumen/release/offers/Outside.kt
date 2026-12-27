@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.offers
 
-import java.io.IOException
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse.BodyHandlers
 import java.nio.file.Path
-import java.time.Duration
 import java.util.Optional
 import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import org.lumen.release.NoAnswer
+import org.lumen.release.Web
 import org.lumen.release.catalogue.ImageFacts
 import org.lumen.release.catalogue.LiveLists
 import org.lumen.release.catalogue.PublicReleases
@@ -64,17 +60,7 @@ class PublicOutside(private val hub: GitHub, private val lists: GitHub, memory: 
         if (asked.isNotEmpty()) Executors.newFixedThreadPool(AT_ONCE).use { pool -> pool.invokeAll(asked) }
     }
 
-    override fun site(): String? {
-        val client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(30)).build()
-        for (n in 0..2) {
-            Thread.sleep(3000L * n)
-            try {
-                val answer = client.send(HttpRequest.newBuilder(URI(page)).header("Cache-Control", "no-cache").timeout(Duration.ofMinutes(1)).build(), BodyHandlers.ofString())
-                if (answer.statusCode() == 200) return answer.body()
-            } catch (_: IOException) { }
-        }
-        return null
-    }
+    override fun site(): String? = Web().run { try { again(3, { 3 * it }, ::NoAnswer) { get(page) } } catch (_: NoAnswer) { null } }?.decodeToString()
 
     companion object {
         const val PAGE = "https://lumen-os.net/releases/"

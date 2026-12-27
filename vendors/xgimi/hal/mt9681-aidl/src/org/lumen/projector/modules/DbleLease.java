@@ -19,18 +19,26 @@ import org.lumen.core.CoreCalls;
  * nothing (DBLE is off for review anyway; its back can never end the maintainer's hold), and an owner that comes takes the
  * lease over the switchers holding it (ClipGuard), who learn busy at their next call. One owner at a time, the first.
  *
+ * <p>A back that the vendor did not take, of this run of the app or of the one before it, is sent again every {@link #RETRY_MS} while
+ * nobody holds DBLE ({@link Dble#owed}), each time after twice the pause, at most {@link #RETRY_MAX_MS}.
+ *
  * <p>The vendor calls (the family's {@link DbleSwitch}: off with its mark, back) go to the HAL thread in the order the
  * lease decides them, outside this lease's lock and outside the frame capture. Plain Java, any thread.
  */
 public final class DbleLease {
     /** A holder that makes no call for this long is dropped (its hold ends), ms. */
     public static final long LEASE_MS = 3000L;
+    /** The first pause before a back is tried again, and the longest. */
+    static final long RETRY_MS = 5000L, RETRY_MAX_MS = 300_000L;
 
     /** The vendor's dynamic black as the lease switches it (the family's runtime off with its mark, and back). */
     public interface Dble {
         void off();
 
         void back();
+
+        /** The vendor's dynamic black is still off for a module: the mark of it is there. Never waits for the vendor. */
+        default boolean owed() { return false; }
     }
 
     private final Dble dble;
@@ -39,6 +47,9 @@ public final class DbleLease {
     private final Map<Object, Long> holders = new HashMap<>();
     private Object owner;
     private boolean off;
+    /** The backs on their way to the HAL thread, and when the last one was sent. */
+    private int backs;
+    private long backAt, pause = RETRY_MS;
     /** What the vendor's last DBLE call took on the HAL thread, ms; -1 none yet. */
     private volatile int dbleMs = -1;
 
@@ -83,14 +94,33 @@ public final class DbleLease {
         holders.entrySet().removeIf(e -> now - e.getValue() > LEASE_MS);
         if (owner != null && !holders.containsKey(owner)) owner = null;
         release();
+        if (off || backs > 0 || now - backAt < pause || !dble.owed()) return;
+        pause = Math.min(2 * pause, RETRY_MAX_MS);
+        giveBack();
     }
 
     /** Under the lock: DBLE back once nobody holds it. */
     private void release() {
         if (off && holders.isEmpty()) {
             off = false;
-            hal.execute(() -> timed(dble::back));
+            pause = RETRY_MS;
+            giveBack();
         }
+    }
+
+    /** Under the lock: one back to the HAL thread. A module that takes DBLE meanwhile comes behind it, so its off is the last word. */
+    private void giveBack() {
+        backs++;
+        backAt = clock.getAsLong();
+        hal.execute(() -> {
+            try {
+                timed(dble::back);
+            } finally {
+                synchronized (this) {
+                    backs--;
+                }
+            }
+        });
     }
 
     /** One vendor DBLE call on the HAL thread, its time kept for the answers (dble_ms). */

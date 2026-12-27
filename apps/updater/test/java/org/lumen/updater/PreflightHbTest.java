@@ -135,7 +135,7 @@ public final class PreflightHbTest {
         eq("test image takes hb-test", "ok", res(app("hb", "hb-test", 1000899)));
         // a test image starts with beta on: it reads both manifests (Channels), so the stable one counts too
         eq("test image also takes hb-nogms", "ok", res(app("hb", "hb-nogms", 1000899)));
-        eq("USB file of a test image", "update-hb-test.json", Ota.channelFile());
+        eq("USB file of a test image", "update-hb-test.json", Ota.channelFile(Ota.manifestUrl()));
     }
 
     @Test
@@ -144,7 +144,7 @@ public final class PreflightHbTest {
         hbImage();
         set("ro.lumen.ota.device", null);
         eq("no device: url", "", Ota.manifestUrl());
-        eq("no device: USB file", "", Ota.channelFile());
+        eq("no device: USB file", "", Ota.channelFile(Ota.manifestUrl()));
         eq("no device: hb manifest", "err_signature", res(app("hb", "hb-nogms", 1000899)));
         eq("no device: empty device manifest", "err_signature", res(app("", "hb-nogms", 1000899)));
         set("ro.lumen.ota.device", "  ");
@@ -263,14 +263,14 @@ public final class PreflightHbTest {
     void theGuide() {
         // guide links (UpdaterActivity: vbmeta step and rescue)
         hbImage();
-        eq("guide without an override", Ota.PROJECT_URL + "/blob/main/docs/install/en.md#vbmeta", Ota.guide("en", "vbmeta"));
+        eq("guide without an override", Ota.PROJECT_URL + "/blob/main/docs/install/en.md#vbmeta", Ota.T.guide("en", "vbmeta"));
         set("ro.lumen.ota.guide", "https://example.org/guide/");
-        eq("guide prop", "https://example.org/guide/ru.md#rescue", Ota.guide("ru", "rescue"));
+        eq("guide prop", "https://example.org/guide/ru.md#rescue", Ota.T.guide("ru", "rescue"));
         set("ro.lumen.ota.guide", "http://example.org/guide");
-        eq("guide prop not https", Ota.PROJECT_URL + "/blob/main/docs/install/ru.md#rescue", Ota.guide("ru", "rescue"));
+        eq("guide prop not https", Ota.PROJECT_URL + "/blob/main/docs/install/ru.md#rescue", Ota.T.guide("ru", "rescue"));
         set("ro.lumen.ota.device", null);
         set("ro.lumen.ota.guide", null);
-        eq("guide without a device", Ota.PROJECT_URL + "/blob/main/docs/install/en.md#vbmeta", Ota.guide("en", "vbmeta"));
+        eq("guide without a device", Ota.PROJECT_URL + "/blob/main/docs/install/en.md#vbmeta", Ota.T.guide("en", "vbmeta"));
 
         eq("reboot reason", "lumen-ota", Ota.REBOOT_REASON);
     }

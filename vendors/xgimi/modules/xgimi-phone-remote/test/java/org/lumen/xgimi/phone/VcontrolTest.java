@@ -24,11 +24,11 @@ final class VcontrolTest {
     private final Vcontrol x50 = new Vcontrol(VcontrolModels.of("G0111"), facts, sink);
 
     private String udp(String msg) {
-        return x50.handle(Request.parse(msg), Peer.udp(PHONE), Ports.TCP);
+        return x50.handle(Request.parse(msg), Peer.udp(PHONE), Endpoints.STOCK.tcp());
     }
 
     private String tcp(String msg) {
-        return x50.handle(Request.parse(msg), Peer.tcp(TCP_PHONE), Ports.TCP);
+        return x50.handle(Request.parse(msg), Peer.tcp(TCP_PHONE), Endpoints.STOCK.tcp());
     }
 
     private static String status(int action, String msgid, int state) {
@@ -65,7 +65,7 @@ final class VcontrolTest {
                 tcp("{\"action\":10000,\"msgid\":\"7\",\"authCode\":{\"authState\":2,\"phoneUid\":\"u1\"}}"));
         Vcontrol z9x = new Vcontrol(VcontrolModels.of("G0082"), facts, sink);
         yes("Z9X connect: its own version code",
-                z9x.handle(Request.parse("{\"action\":10000}"), Peer.udp(PHONE), Ports.TCP).contains("\"versioncode\":20500320"));
+                z9x.handle(Request.parse("{\"action\":10000}"), Peer.udp(PHONE), Endpoints.STOCK.tcp()).contains("\"versioncode\":20500320"));
     }
 
     @Test void heartbeat() {
@@ -181,7 +181,7 @@ final class VcontrolTest {
         Vcontrol noAf = new Vcontrol(new VcontrolModels("x", 1, "v1", false), facts, sink);
         sink.ran.clear();
         eq("no autofocus on the model", status(46000, "8", 0),
-                noAf.handle(Request.parse("{\"action\":46000,\"msgid\":\"8\"}"), Peer.udp(PHONE), Ports.TCP));
+                noAf.handle(Request.parse("{\"action\":46000,\"msgid\":\"8\"}"), Peer.udp(PHONE), Endpoints.STOCK.tcp()));
         eq("no autofocus runs nothing", "", sink.all());
         eq("sound off", status(50012, "8", 1), udp("{\"action\":50012,\"msgid\":\"8\"}"));
         eq("sound off is mute", "REMOTE_KEY MUTE CLICK", sink.all());
@@ -220,7 +220,7 @@ final class VcontrolTest {
         eq("msgid an object", null, udp("{\"action\":10002,\"msgid\":{}}"));
         yes("action with spaces (Gson parses the double)", udp("{\"action\":\" 9998 \"}").startsWith("{\"action\":9999,"));
         eq("broken messages ran nothing", "", sink.all());
-        eq("null request", null, x50.handle(null, Peer.udp(PHONE), Ports.TCP));
+        eq("null request", null, x50.handle(null, Peer.udp(PHONE), Endpoints.STOCK.tcp()));
     }
 
     @Test void models() {

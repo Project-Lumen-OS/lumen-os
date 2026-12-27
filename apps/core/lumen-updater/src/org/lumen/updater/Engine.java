@@ -42,7 +42,6 @@ public final class Engine {
     private volatile CountDownLatch firstStatus = new CountDownLatch(1);
     private UpdateEngine ue;
     private volatile int status = -1, life;
-    private volatile float percent;
 
     private Engine() {
         thread.start();
@@ -62,20 +61,21 @@ public final class Engine {
         if (ue != null) return true;
         try {
             UpdateEngine e = new UpdateEngine();
+            int mine = life;
             IBinder service = ServiceManager.getService(SERVICE);
             if (service != null) service.linkToDeath(this::died, 0);
             boolean ok = e.bind(new UpdateEngineCallback() {
                 @Override
                 public void onStatusUpdate(int s, float p) {
-                    status = s;
-                    percent = p;
-                    firstStatus.countDown();
+                    if (!says(mine, s)) return;
                     for (Listener l : listeners) l.onStatus(s, p);
                 }
 
                 @Override
                 public void onPayloadApplicationComplete(int code) {
-                    Log.i(Ota.TAG, "update_engine complete: " + code);
+                    boolean late = mine != life;
+                    Log.i(Ota.TAG, "update_engine complete: " + code + (late ? ", said before its death: not counted" : ""));
+                    if (late) return;
                     for (Listener l : listeners) l.onComplete(code);
                 }
             }, handler);
@@ -89,6 +89,14 @@ public final class Engine {
             Log.w(Ota.TAG, "update_engine not available", t);
             return false;
         }
+    }
+
+    /** Whether {@code s} is from the update_engine that runs. What the one before it said last can come after its death, and it is not true of the new one: also not that an install has ended. */
+    private synchronized boolean says(int itsLife, int s) {
+        if (itsLife != life) return false;
+        status = s;
+        firstStatus.countDown();
+        return true;
     }
 
     /** update_engine died. Nobody hears the end of an install that it was writing. */
@@ -115,8 +123,6 @@ public final class Engine {
         }
         return status;
     }
-
-    public float percent() { return percent; }
 
     /** update_engine holds a finished update that waits for the restart. */
     public static boolean isNeedReboot() { return get().status() == Ota.UE_NEED_REBOOT; }
@@ -202,16 +208,6 @@ public final class Engine {
             ue.resetStatus();
         } catch (Throwable t) {
             Log.w(Ota.TAG, "revertReady", t);
-        }
-    }
-
-    /** Blocking; call off the main thread. */
-    public int cleanupAppliedPayload() {
-        try {
-            return bind() ? ue.cleanupAppliedPayload() : -1;
-        } catch (Throwable t) {
-            Log.w(Ota.TAG, "cleanupAppliedPayload", t);
-            return -1;
         }
     }
 }

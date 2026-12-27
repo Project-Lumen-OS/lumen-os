@@ -2,18 +2,19 @@
 # ModelMenu and StockLight, where the keys are described; the recipe ships the file as assets/lumen_hal/stock_rows.tsv).
 # model codes<TAB>key<TAB>values, blank separated. A code that no row names has no light rows: a new model gets its rows
 # here, or a file of its own, once its own stock was read.
-# Dangbei S9 Ultra Max, Product_optimusprime, V6.9.26: known from the Lumen Installer reports of its users, which have its settings tree, its settings
-# app (6.04.01.38_db) and the files of its xgimiconfig. That app is a build of XGIMI's: the classes behind the rows here (KeyStoneManager, KeyStoneWind,
-# ZoomStateView, TiltShiftLensViewModel, PtzViewModel, BrightnessManager, ProjectionRepository, PictureRepository) send the calls that those of the G0171 send.
+# Dangbei S9 Ultra Max, Product_optimusprime, V6.9.26: known from a full dump of its stock (../stock/v6.9.26.tsv). Its settings app (6.04.01.38_db)
+# is a build of XGIMI's: the classes behind the rows here (KeyStoneManager, KeyStoneWind, ZoomStateView, TiltShiftLensViewModel, PtzViewModel,
+# BrightnessManager, ProjectionRepository, PictureRepository) send the calls that those of the G0171 send.
 # original_timing: its app sends setOutputTiming(6) with every original frame and never looks at real_cinema_mode, which its feature.xml has.
 # pan_tilt: feature.xml support_pantilt_type 1, support_zoom_and_displacement_type 2.
-G0153	traits	dolby_modes original_frame original_timing pan_tilt
-# high_altitude_mode is in its tree: SystemManager 226 and 227, in the table of the line (devices/g0155/research/aidl_codes.tsv). digital_move is the
+# halt_stop: PowerManagerService.shutdownOrRebootInternal of its services.jar sends goToSleep(1, 0) and (1, 1) before a restart, (0, 0) and (0, 1)
+# before a power off, as that of the X50.
+G0153	traits	dolby_modes original_frame original_timing pan_tilt halt_stop
+# high_altitude_mode is in its tree: SystemManager 226 and 227, in the table of the line (vendors/xgimi/hal-tables/gmpf-aidl/codes.tsv). digital_move is the
 # screen displacement with the pan-tilt head.
 G0153	rows	settings.high_altitude zoom.move
-# Rows of the family that are off: not in its stock (lens memory, level angles, automatic mode switch, style filter), or not read (the fit to the
-# screen goes through a SystemUI of its own).
-G0153	absent	zoom.memory keystone.angle_h keystone.angle_v picture.auto_switch picture.style_filter keystone.fit_now
+# Rows of the family that are not in its stock: lens memory, level angles, automatic mode switch, style filter.
+G0153	absent	zoom.memory keystone.angle_h keystone.angle_v picture.auto_switch picture.style_filter
 # picture_gamut_athenaultra
 G0153	picture.gamut	native bt2020 adobe p3 bt709
 # image_3d_info_state: no frame packing
@@ -22,9 +23,18 @@ G0153	picture.3d	off sbs tb sbs_2d tb_2d
 G0153	light	lamp picture.iris picture.dynamic_black
 # picture_iris_ring_adjustment_db: 20, 30, 40, 55, 70
 G0153	picture.iris	f2 f3 f4 f5_5 f7
-# Its picture database (G0153/pq) has not been read. The picture modes in which the vendor takes no iris but f/2.0 are those of its line, the strictest
-# that is known, and there are no lumens_mode rows, so the light stays locked at f/5.5 and f/7.
-G0153	iris_f2_modes	5 25 40
+# The picture modes in which the vendor takes no iris but f/2.0: xgimiconfig/G0153/pq/xgimipq.db settings_interceptor rows 4 and 6 (aperture_f_num,
+# picmode).
+G0153	iris_f2_modes	5 6 25 40
+# The lumens mode of the picture modes (vendors/xgimi/lines/x50/hal/stock_rows.tsv says what it is for): settings_default rows 21 to 23 of the same
+# file (row 21 for every picture but Dolby Vision, which has modes of its own). The vendor locks the light at f/5.5 and f/7 as on the Flagships (settings_t_chain rows 22 / 23), and the unit's own tables have their names
+# (wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400 and 200, one zoom segment in aperture.ini). Not here: 5, 6, 25 and 40, which take no iris but f/2.0
+# anyway, and 7 (row 26, lumens mode 17), which the vendor changes with its lens mode and which is no mode of this tree.
+G0153	lumens_mode.0	4 9 16 11 15 13 14 17 10 12 37
+G0153	lumens_mode.16	0 1
+G0153	lumens_mode.24	29 26 21 22 23
 # The stock of this model sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES). Its projection settings open an app of Dangbei
-# (com.dangbei.lerad.etna), and its settings app has the put modes of the family beside it (ProjectionRepository.setProjectorPutMode).
-G0153	proven	zoom projection.mode projection.rear keystone.manual keystone.restore
+# (com.dangbei.lerad.etna), and its settings app has the put modes of the family beside it (ProjectionRepository.setProjectorPutMode). The fit to the
+# screen is in its SystemUI (3.03.12.07_dangbei): newAutoKst(11) of CurtainAdaptManager after focus event 120, and newAutoKst(12) of the hint window
+# AuxiliaryCurtainAlignDialog after event 105, with temporarySwitchTrigger(2, false) and (0, false) around it, as in XGIMI's own.
+G0153	proven	zoom projection.mode projection.rear keystone.manual keystone.restore keystone.fit_now

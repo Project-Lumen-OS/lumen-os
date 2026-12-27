@@ -280,6 +280,43 @@ final class DynamicLightRunTest {
         r.hears();
     }
 
+    /** The vendor's service starts again right when HDR begins: the light is told once more, not with every frame. */
+    @Test
+    void aLightThatDoesNotComeBackInAPauseIsToldAgain() {
+        r.dimmed();
+        r.paused = r.backBreaks = true;
+        r.shows(NIGHT, 3);
+        r.says("dynamic light: light back (pause): java.lang.IllegalStateException: vendor");
+        assertThat(r.owed).isTrue();
+        r.backBreaks = false;
+        r.shows(NIGHT, 2);
+        r.hears();
+        r.shows(NIGHT, 1);                                                          // half a second after the first time
+        r.hears("back");
+        assertThat(r.owed).isFalse();
+        r.shows(NIGHT, 6);
+        r.hears();
+    }
+
+    /** No frame comes any more, and neither the end of the session nor the watchdog reached the light at first. */
+    @Test
+    void aLightThatDoesNotComeBackWithoutFramesIsToldAgain() {
+        r.dimmed();
+        long last = r.now - 100;
+        r.backBreaks = true;
+        assertThat(r.run.watchOnce(last + 1_500)).isFalse();
+        r.breaks = true;
+        r.shows(NIGHT, 5);
+        assertThat(r.owed).isTrue();
+        r.opens = r.backBreaks = false;
+        r.heard.clear();
+        r.shows(NIGHT, 1);
+        r.hears("open", "back");
+        assertThat(r.owed).isFalse();
+        r.shows(NIGHT, 1);
+        r.hears("open");
+    }
+
     // ------------------------------------------------------------------ every end
     @Test
     void switchedOffTheLightIsBackAtOnce() {

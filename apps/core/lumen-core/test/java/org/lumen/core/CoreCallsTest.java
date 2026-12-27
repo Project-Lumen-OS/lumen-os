@@ -13,7 +13,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 
 /**
  * CoreCalls: what a trusted caller may ask of the projector through Lumen Core. The menu's own engine answers (the
@@ -28,6 +28,7 @@ public final class CoreCallsTest {
     /** The menu engine as a test sees it: two features, values, outcomes by id. */
     static final class FakeProjector implements Projector {
         final Map<String, String> values = new LinkedHashMap<>();
+        final java.util.Set<String> unread = new java.util.TreeSet<>();
         final List<String> calls = new ArrayList<>();
         Outcome next = Outcome.DONE;
 
@@ -50,6 +51,8 @@ public final class CoreCallsTest {
         }
 
         @Override public Map<String, String> read() { return new LinkedHashMap<>(values); }
+
+        @Override public Reading reading() { return new Reading(read(), unread); }
 
         @Override public Outcome set(String id, String value) {
             calls.add("set " + id + "=" + value);
@@ -184,6 +187,26 @@ public final class CoreCallsTest {
         ok(all);
         assertThat((String[]) all.get(CoreProtocol.KEY_IDS)).asList().containsExactly("picture.mode", "sound.volume").inOrder();
         assertThat((String[]) all.get(CoreProtocol.KEY_VALUES)).asList().containsExactly("cinema", "12").inOrder();
+    }
+
+    /** A value that the projector did not say is told as that: a module must not take it for "off", and not for a name that this projector lacks. */
+    @Test
+    public void whatTheProjectorDidNotSay() {
+        p.unread.add("lamp.level");
+        assertThat((String[]) core.call(MODULE, CoreProtocol.OP_READ, args()).get(CoreProtocol.KEY_UNREAD)).asList().containsExactly("lamp.level");
+        err(core.call(MODULE, CoreProtocol.OP_READ, args(CoreProtocol.KEY_ID, "lamp.level")), CoreProtocol.ERR_NOT_READY);
+        err(core.call(MODULE, CoreProtocol.OP_READ, args(CoreProtocol.KEY_ID, "lamp.nope")), CoreProtocol.ERR_BAD_ARGS);
+    }
+
+    /** The answer of a write has the value that is there after it, which need not be the one that was asked for. */
+    @Test
+    public void aWriteAnswersTheValueThatIsThere() {
+        Map<String, Object> a = args(CoreProtocol.KEY_ID, "picture.mode", CoreProtocol.KEY_VALUE, "game");
+        assertThat(core.call(MODULE, CoreProtocol.OP_SET, a)).doesNotContainKey(CoreProtocol.KEY_VALUE);      // nobody has read it
+        p.next = Projector.Outcome.done("cinema");
+        Map<String, Object> r = core.call(MODULE, CoreProtocol.OP_SET, a);
+        ok(r);
+        assertThat(r.get(CoreProtocol.KEY_VALUE)).isEqualTo("cinema");
     }
 
     @Test

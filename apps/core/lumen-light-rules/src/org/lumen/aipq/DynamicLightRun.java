@@ -69,6 +69,8 @@ public final class DynamicLightRun {
     private final Object lightLock = new Object();
     /** The user's light is read again this often while a session runs, ms (he may change it). */
     static final long USER_MS = 2000;
+    /** When a light that did not hear that it is the user's again is told once more ({@link BlackFrameRun#AGAIN_MS}). */
+    private volatile long againAt;
 
     public DynamicLightRun(DynamicLight rule, Frames frames, Light light, Journal journal, BlackFrameRun.Clock clock,
             BlackFrameRun.Log log) {
@@ -165,7 +167,10 @@ public final class DynamicLightRun {
                 log.log("dynamic light: no frame source: " + e);
                 ok = false;
             }
-            if (!ok) return t.retryMs;
+            if (!ok) {
+                if (journal.owed()) relight("no frames");
+                return t.retryMs;
+            }
             opened = true;
             fails = 0;
         }
@@ -189,8 +194,8 @@ public final class DynamicLightRun {
             if (!paused) {
                 paused = true;
                 rule.reset();
-                if (journal.owed()) relight("pause");
             }
+            if (now >= againAt && journal.owed()) relight("pause");
             return t.frameMs;
         }
         paused = false;
@@ -246,15 +251,19 @@ public final class DynamicLightRun {
         if (relight && journal.owed()) relight("end");
     }
 
-    private void relight(String why) {
+    /** False: the light has not heard it, and it stays owed. */
+    private boolean relight(String why) {
         synchronized (lightLock) {
             try {
                 light.restore();
                 journal.owe(false);
                 written = -1;
                 log.log("dynamic light: the user's light back (" + why + ")");
+                return true;
             } catch (Exception e) {
+                againAt = clock.now() + BlackFrameRun.AGAIN_MS;
                 log.log("dynamic light: light back (" + why + "): " + e);
+                return false;
             }
         }
     }
@@ -274,9 +283,8 @@ public final class DynamicLightRun {
     /** One watchdog check at {@code now}: true when it gave the light back. */
     boolean watchOnce(long now) {
         long at = frameAt;
-        if (!journal.owed() || at < 0 || now - at < t.staleMs) return false;
+        if (!journal.owed() || at < 0 || now - at < t.staleMs || !relight("no frame for " + (now - at) + " ms")) return false;
         frameAt = -1;
-        relight("no frame for " + (now - at) + " ms");
         return true;
     }
 }

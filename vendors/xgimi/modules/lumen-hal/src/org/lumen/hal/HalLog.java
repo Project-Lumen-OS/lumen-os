@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.hal;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,36 +21,29 @@ public final class HalLog {
     /** argument words shown at most (the KstPoint grid of 81 points is never printed) */
     public static final int MAX_ARGS = 4;
 
-    private final Map<String, String> last = new HashMap<>();
-    private final Map<String, Long> at = new HashMap<>();
-    private final Map<String, Integer> skipped = new HashMap<>();
+    /** The last line of a method, when it was, and how many calls have had none since. */
+    private record Last(String text, long at, int skipped) { }
+
+    private final Map<String, Last> lines = new HashMap<>();
 
     /** The line to log for this call now, or null to skip it. */
     public synchronized String line(String method, String args, String result, long now) {
         String text = "(" + args + ") -> " + result;
-        String prev = last.get(method);
-        Long t = at.get(method);
-        int n = skipped.containsKey(method) ? skipped.get(method) : 0;
+        Last was = lines.get(method);
         boolean getter = method.startsWith("get") || method.startsWith("is");
-        boolean same = text.equals(prev);
-        if (t != null && (same ? now - t < HEARTBEAT_MS : getter && now - t < GETTER_GAP_MS)) {
-            skipped.put(method, n + 1);
+        if (was != null && (text.equals(was.text) ? now - was.at < HEARTBEAT_MS : getter && now - was.at < GETTER_GAP_MS)) {
+            lines.put(method, new Last(was.text, was.at, was.skipped + 1));
             return null;
         }
-        last.put(method, text);
-        at.put(method, now);
-        skipped.put(method, 0);
+        lines.put(method, new Last(text, now, 0));
+        int n = was == null ? 0 : was.skipped;
         return "hal " + method + text + (n > 0 ? " [" + n + " skipped]" : "");
     }
 
     /** The argument words of a call (each parcel word an int), or ... for a long argument list. */
     public static String args(int[] words) {
         if (words == null) return "...";
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < words.length; i++) {
-            if (i > 0) b.append(", ");
-            b.append(words[i]);
-        }
-        return b.toString();
+        String all = Arrays.toString(words);
+        return all.substring(1, all.length() - 1);
     }
 }

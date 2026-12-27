@@ -6,7 +6,6 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;
 
 import org.lumen.menu.OkPress;
 import org.lumen.menu.PictureSpot;
@@ -22,9 +21,7 @@ import org.lumen.projector.geometry.ZoomSession;
 import org.lumen.projector.geometry.ZoomSession.Due;
 import org.lumen.projector.geometry.ZoomSession.State;
 import org.lumen.projector.geometry.ZoomSession.Why;
-import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
-import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.ui.Stay;
 
 /**
@@ -35,32 +32,25 @@ import org.lumen.projector.ui.Stay;
  * held OK turns the page, OK shows the test chart, a held gear resets or does what the kind says ({@link ZoomKind.Gear}), and a short one
  * switches the small steps where the lens moves the picture. BACK leads back to the menu.
  */
-public final class ZoomPanel extends Panel implements ZoomSession.Card {
+public final class ZoomPanel extends EdgeCard implements ZoomSession.Card {
     private static final String TAG = "LumenZoom";
-    /** The vendor went away before it was asked, or with the closing calls: nobody waits for it for ever. */
-    private static final long START_MS = 6_000, LEAVE_MS = 10_000;
     /** What the stock's screens take beside the arrows and the volume keys. */
     private static final int LEFT_TOO = KeyEvent.KEYCODE_NUMPAD_5, RIGHT_TOO = KeyEvent.KEYCODE_NUMPAD_9, SMALLER_TOO = KeyEvent.KEYCODE_NUMPAD_4,
             BIGGER_TOO = KeyEvent.KEYCODE_NUMPAD_6;
 
-    private final Context app;
-    private final PanelHost windows;
     private final ZoomKind kind;
     private final boolean closesIdle;
-    private final Runnable back;
     private final ZoomSession session;
     private final OkPress ok = new OkPress();
     private final Runnable look = () -> due(Due.LOOK), rest = () -> due(Due.REST);
     private ZoomStage stage;
     private PictureSpot picture;
-    private boolean asks, leadsBack, refused;
+    private boolean asks, refused;
 
     private ZoomPanel(Context app, PanelHost windows, CardVendor<ZoomIo> vendor, ZoomKind kind, Runnable back) {
-        this.app = app;
-        this.windows = windows;
+        super(app, windows, back);
         this.kind = kind;
         this.closesIdle = vendor.closesIdle();
-        this.back = back;
         this.session = new ZoomSession(vendor, kind.sizes(), kind.shift(), this, SystemClock::uptimeMillis, SystemClock::sleep, line -> Log.i(TAG, line));
     }
 
@@ -115,8 +105,6 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
 
     // ------------------------------------------------------------------ keys
 
-    @Override protected boolean takesMenuKey() { return true; }
-
     @Override protected void onMenuHeld() {
         switch (kind.gear()) {
             case RESETS:
@@ -131,44 +119,44 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
     @Override protected boolean onKeyEvent(KeyEvent ev) {
         int code = ev.getKeyCode();
         if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) return false;
-        boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, up = ev.getAction() == KeyEvent.ACTION_UP, first = down && ev.getRepeatCount() == 0;
-        if (OkPress.isOk(code)) {
-            int press = ok.feed(ev.getAction(), ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(), ev.isCanceled());
-            if (press == OkPress.SHORT && asks) question(true);
-            else if (press == OkPress.SHORT) stage.toggleChart();
-            else if (press == OkPress.HOLD && !asks && !kind.volumeSizes()) session.turn();
-            return true;
-        }
+        if (OkPress.isOk(code)) { okKey(ev); return true; }
         if (code == KeyEvent.KEYCODE_MENU) {
-            if (up && !ev.isCanceled()) shortGear();
+            if (ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled()) shortGear();
             return true;
         }
-        int size = !kind.volumeSizes() ? 0 : code == KeyEvent.KEYCODE_VOLUME_UP || code == BIGGER_TOO ? -1
-                : code == KeyEvent.KEYCODE_VOLUME_DOWN || code == SMALLER_TOO ? 1 : 0;
-        Way way = way(code);
+        int size = kind.volumeSizes() ? volume(code) : 0;
+        Way way = code == LEFT_TOO ? Way.LEFT : code == RIGHT_TOO ? Way.RIGHT : way(code);
         if (size == 0 && way == null) return false;
-        if (asks) return true;
-        if (first) session.key();
-        if (size == 0 && !kind.volumeSizes() && !session.position()) size = way == Way.LEFT || way == Way.DOWN ? 1 : -1;
-        if (size != 0) {
-            if (down) session.size(size);
-            else if (up) session.sizeUp();
-        } else if (down) {
-            session.shift(way, !first);
-        } else if (up) {
-            session.release(way);
-        }
+        if (!asks) adjust(ev, size, way);
         return true;
     }
 
-    private static Way way(int code) {
-        switch (code) {
-            case KeyEvent.KEYCODE_DPAD_UP: return Way.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return Way.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: case LEFT_TOO: return Way.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: case RIGHT_TOO: return Way.RIGHT;
-            default: return null;
-        }
+    /** A key of the size, -1 or 1, or an arrow with 0. */
+    private void adjust(KeyEvent ev, int size, Way way) {
+        boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, up = ev.getAction() == KeyEvent.ACTION_UP, first = down && ev.getRepeatCount() == 0;
+        if (first) session.key();
+        // without a key of its own the size has the arrows of its page
+        if (!kind.volumeSizes() && !session.position()) size = way == Way.LEFT || way == Way.DOWN ? 1 : -1;
+        if (size != 0 && down) session.size(size);
+        else if (size != 0 && up) session.sizeUp();
+        else if (down) session.shift(way, !first);
+        else if (up) session.release(way);
+    }
+
+    private void okKey(KeyEvent ev) {
+        int press = ok.feed(ev.getAction(), ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(), ev.isCanceled());
+        if (press == OkPress.SHORT && asks) question(true);
+        else if (press == OkPress.SHORT) stage.toggleChart();
+        else if (press == OkPress.HOLD && !asks && !kind.volumeSizes()) session.turn();
+    }
+
+    /** -1 for a key that makes the picture bigger, 1 for smaller, 0 for any other. */
+    private static int volume(int code) {
+        return switch (code) {
+            case KeyEvent.KEYCODE_VOLUME_UP, BIGGER_TOO -> -1;
+            case KeyEvent.KEYCODE_VOLUME_DOWN, SMALLER_TOO -> 1;
+            default -> 0;
+        };
     }
 
     private void shortGear() {
@@ -190,8 +178,7 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
             question(false);
             return true;
         }
-        leadsBack = true;
-        return false;
+        return super.onBack();
     }
 
     @Override protected void onFocus(boolean has) { if (!has) session.stop(); }
@@ -199,9 +186,6 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
     // ------------------------------------------------------------------ the window
 
     @Override protected Stay stay() { return closesIdle ? Stay.ADJUSTMENT : Stay.OPEN; }
-
-    /** The edge of the window is the edge of the picture on the wall, so it has to have every pixel of the display. */
-    @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context c) { return EdgeGrid.fullscreen(c, TAG); }
 
     @Override protected View onCreateView(Context c) {
         boolean moves = kind.shift() != ShiftIo.Kind.NONE;
@@ -239,28 +223,24 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
     }
 
     private int text(ShiftIo.Says says) {
-        switch (says) {
-            case WAIT: return R.string.lumen_preparing;
-            case BIGGEST: return R.string.lumen_this_is_the_biggest_picture;
-            case SMALLEST: return R.string.lumen_this_is_the_smallest_picture;
-            case EDGE: return R.string.lumen_the_picture_is_at_the;
-            case REFUSED: return R.string.lumen_the_projector_did_not_move;
-            case MOVES: return R.string.lumen_the_lens_is_moving;
-            case NO_SIZES: return R.string.lumen_zoom_and_shift_is_not;
-            default: return kind.text(says);
-        }
+        return switch (says) {
+            case WAIT -> R.string.lumen_preparing;
+            case BIGGEST -> R.string.lumen_this_is_the_biggest_picture;
+            case SMALLEST -> R.string.lumen_this_is_the_smallest_picture;
+            case EDGE -> R.string.lumen_the_picture_is_at_the;
+            case REFUSED -> R.string.lumen_the_projector_did_not_move;
+            case MOVES -> R.string.lumen_the_lens_is_moving;
+            case NO_SIZES -> R.string.lumen_zoom_and_shift_is_not;
+            default -> kind.text(says);
+        };
     }
 
     @Override protected void onShown(View root) {
         stage.requestFocus();
-        root.setAlpha(0f);
-        root.animate().alpha(1f).setDuration(PanelTheme.PANEL_FADE_MS).start();
+        fadeIn(root);
     }
 
-    @Override protected void animateOut(View root, Runnable end) {
-        root.animate().cancel();
-        root.animate().alpha(0f).setDuration(PanelTheme.PANEL_EXIT_MS).withEndAction(end).start();
-    }
+    @Override protected void animateOut(View root, Runnable end) { fadeOut(root, end); }
 
     @Override protected void onDismissed() {
         Ui.main().removeCallbacks(look);
@@ -274,5 +254,5 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
         if (!kind.menuWaits()) lead();
     }
 
-    private void lead() { if (leadsBack && back != null) kind.back(back); }
+    private void lead() { if (wayBack() != null) kind.back(wayBack()); }
 }

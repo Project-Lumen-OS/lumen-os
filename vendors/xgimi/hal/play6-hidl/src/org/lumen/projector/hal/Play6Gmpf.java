@@ -15,9 +15,9 @@ import android.os.RemoteException;
 
 /**
  * The IGmpf client of the XGIMI Play 6 (xgimi.hardware.gmpf@1.0::IGmpf/default, a 32-bit vendor): the shared IGmpf
- * client (GmpfBase) over the Z9X HIDL transport with the Play 6 codes (Play6Codes, devices/g0058/hal/codes.tsv)
+ * client (GmpfBase) over the Z9X HIDL transport with the Play 6 codes (Play6Codes)
  * and rules (Play6Rules), plus the calls only the Play 6 makes. What every call may carry and which are forbidden:
- * hal/codes.tsv and hal/banned.tsv of the model; the bytes and the boot handshake: vendors/xgimi/modules/lumen-gmpf/test/wire.
+ * calls.tsv beside this folder and banned.tsv in vendors/xgimi/hal-tables/gmpf-hidl; the bytes and the boot handshake: vendors/xgimi/modules/lumen-gmpf/test/wire.
  */
 public final class Play6Gmpf extends GmpfBase<HidlCode> {
     public static final String IGMPF = "xgimi.hardware.gmpf@1.0::IGmpf";
@@ -55,7 +55,7 @@ public final class Play6Gmpf extends GmpfBase<HidlCode> {
     private Play6Gmpf(HidlWire hidl, FocusEventSink sink) {
         super(hidl, Play6Codes.GMPF, Play6Rules.RULES);
         this.hidl = hidl;
-        if (sink != null) HidlFocusCallback.attach(sink);
+        if (sink != null) HidlEvents.FOCUS.to(sink::onFocusEvent);
     }
 
     /** HwBinder.getService(IGmpf, "default", retry=false), no death recipient. Never throws. */
