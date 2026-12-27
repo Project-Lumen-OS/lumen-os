@@ -223,8 +223,8 @@ public final class MirroredMenuTest {
         for (boolean arabic : new boolean[] {false, true}) {
             if (arabic) arabic();
             OutputSheet sheet = new OutputSheet(app, Palette.of(true), "sound", "outputs");
-            sheet.show(null, List.of(new OutputSheet.Item("speaker", R.drawable.lumen_ic_sound_format, "speaker of the projector", null, null, true, true, false, false, false, null),
-                    new OutputSheet.Item("format", R.drawable.lumen_ic_sound_format, "format", null, "auto", false, false, false, false, true, null)), -1, "speaker");
+            sheet.show(null, List.of(new OutputSheet.Item("speaker", R.drawable.lumen_ic_sound_format, "speaker of the projector", null, null, OutputSheet.End.CHOSEN, false, null),
+                    new OutputSheet.Item("format", R.drawable.lumen_ic_sound_format, "format", null, "auto", OutputSheet.End.CHEVRON, false, null)), -1, "speaker");
             int w = OutputSheet.width(app);
             sheet.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             sheet.layout(0, 0, w, sheet.getMeasuredHeight());

@@ -12,7 +12,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuState;
-import org.lumen.menu.sound.SoundOutputs;
+import org.lumen.menu.sound.Output;
 import org.lumen.projector.R;
 import org.lumen.system.ScreensaverDelay;
 
@@ -61,7 +61,7 @@ final class ValueText {
     /** The sound output that is chosen; none stored is the automatic choice. */
     CharSequence output(MenuState st) {
         String v = st == null ? null : st.get(FeatureId.SOUND_OUTPUT);
-        return v == null ? null : option(FeatureId.SOUND_OUTPUT, v.isEmpty() ? SoundOutputs.AUTO : v, st);
+        return v == null ? null : option(FeatureId.SOUND_OUTPUT, v.isEmpty() ? Output.AUTO.token : v, st);
     }
 
     /** The label of the option {@code token}. */

@@ -16,7 +16,6 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Page;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Newest;
-import org.lumen.ui.Palette;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -121,14 +120,14 @@ final class OutputPages {
         for (SoundOutputs.Row r : o.rows) {
             OutputSheet.Item it = item(r);
             items.add(it);
-            if (r.selected) focus = it.key;
+            if (r.selected()) focus = it.key;
         }
         int sep = -1;
         if (host.formatShown(st)) {
             sep = items.size();
             String f = st.get(FeatureId.SOUND_FORMAT);
             items.add(new OutputSheet.Item(FORMAT_KEY, R.drawable.lumen_ic_sound_format, app.getText(R.string.lumen_m_sound_format),
-                    null, host.label(FeatureId.SOUND_FORMAT, f), false, false, false, false, true, this::openFormats));
+                    null, host.label(FeatureId.SOUND_FORMAT, f), OutputSheet.End.CHEVRON, false, this::openFormats));
         }
         OutputSheet.Now card = card(o);
         String all = card + " " + items + " " + sep;
@@ -138,18 +137,14 @@ final class OutputPages {
     }
 
     private OutputSheet.Item item(SoundOutputs.Row r) {
-        boolean wait = r.offline() && connecting.contains(r.addr);
-        String state = wait ? null : r.state;
         CharSequence title = title(r);
-        CharSequence via = via(r.via);
-        CharSequence line = join(via != null && via.toString().contentEquals(title) ? null : via,
-                wait ? app.getText(R.string.lumen_m_out_connecting) : stateText(state));
-        if (r.offline()) {
-            return new OutputSheet.Item(OFFLINE_KEY + r.addr, R.drawable.lumen_ic_bluetooth_off, title, line, null, false, false,
-                    false, true, false, () -> connect(r.addr));
+        if (!r.offline()) {
+            return new OutputSheet.Item(r.token(), r.kind().icon, title, join(via(r, title), stateText(r)), null, OutputSheet.End.radio(r.selected()), r.playing(),
+                    () -> host.choose(FeatureId.SOUND_OUTPUT, r.token()));
         }
-        return new OutputSheet.Item(r.token, icon(r.kind), title, line, null, true, r.selected, r.playing, false, false,
-                () -> host.choose(FeatureId.SOUND_OUTPUT, r.token));
+        CharSequence state = connecting.contains(r.addr()) ? app.getText(R.string.lumen_m_out_connecting) : stateText(r);
+        return new OutputSheet.Item(OFFLINE_KEY + r.addr(), R.drawable.lumen_ic_bluetooth_off, title, join(via(r, title), state), null, OutputSheet.End.CONNECT, false,
+                () -> connect(r.addr()));
     }
 
     private OutputSheet.Now card(SoundOutputs o) {
@@ -157,47 +152,20 @@ final class OutputPages {
         CharSequence fmt = o.nowFormat == null ? null : host.label(FeatureId.SOUND_FORMAT, o.nowFormat);
         CharSequence picked = o.nowAuto == null ? null : app.getText(o.nowAuto ? R.string.lumen_m_out_auto_picked : R.string.lumen_m_out_hand_picked);
         CharSequence title = title(o.now);
-        CharSequence via = via(o.now.via);
-        return new OutputSheet.Now(icon(o.now.kind), title,
-                join(join(via != null && via.toString().contentEquals(title) ? null : via, fmt), picked));
+        return new OutputSheet.Now(o.now.kind().icon, title, join(join(via(o.now, title), fmt), picked));
     }
 
     private CharSequence title(SoundOutputs.Row r) {
-        return r.name != null ? r.name : host.label(FeatureId.SOUND_OUTPUT, r.kind);
+        return r.name() != null ? r.name() : host.label(FeatureId.SOUND_OUTPUT, r.kind().token);
     }
 
-    private CharSequence via(String v) {
-        if (v == null) return null;
-        switch (v) {
-            case SoundOutputs.VIA_ARC: return app.getText(R.string.lumen_m_out_arc);
-            case SoundOutputs.VIA_EARC: return app.getText(R.string.lumen_m_out_earc);
-            case SoundOutputs.VIA_BT: return app.getText(R.string.lumen_m_out_bt);
-            case SoundOutputs.VIA_JACK: return app.getText(R.string.lumen_m_out_jack);
-            case SoundOutputs.VIA_USB: return app.getText(R.string.lumen_m_out_usb);
-            default: return null;
-        }
+    /** How the output is reached, null where its title says the same. */
+    private CharSequence via(SoundOutputs.Row r, CharSequence title) {
+        CharSequence via = r.via() == null ? null : app.getText(r.via().text);
+        return via != null && via.toString().contentEquals(title) ? null : via;
     }
 
-    private CharSequence stateText(String s) {
-        if (s == null) return null;
-        switch (s) {
-            case SoundOutputs.CONNECTED: return app.getText(R.string.lumen_m_out_connected);
-            case SoundOutputs.OFFLINE: return app.getText(R.string.lumen_m_out_offline);
-            case SoundOutputs.BY_HAND: return app.getText(R.string.lumen_m_out_by_hand);
-            default: return null;
-        }
-    }
-
-    private static int icon(String kind) {
-        switch (kind) {
-            case SoundOutputs.SPEAKER: return R.drawable.lumen_ic_speaker;
-            case SoundOutputs.ARC: return R.drawable.lumen_ic_soundbar;
-            case SoundOutputs.BT: return R.drawable.lumen_ic_bluetooth;
-            case SoundOutputs.WIRED: return R.drawable.lumen_ic_headphones;
-            case SoundOutputs.USB: return R.drawable.lumen_ic_usb;
-            default: return R.drawable.lumen_ic_auto;
-        }
-    }
+    private CharSequence stateText(SoundOutputs.Row r) { return r.state() == null ? null : app.getText(r.state().text); }
 
     /** a · b, the second part starting lower case (HDMI ARC · подключено); a missing part is left out. */
     private CharSequence join(CharSequence a, CharSequence b) {
@@ -243,7 +211,7 @@ final class OutputPages {
         List<OutputSheet.Item> items = new ArrayList<>();
         for (String o : profile.options(FeatureId.SOUND_FORMAT)) {
             items.add(new OutputSheet.Item(o, R.drawable.lumen_ic_sound_format, host.label(FeatureId.SOUND_FORMAT, o), null, null,
-                    true, o.equals(cur), false, false, false, () -> {
+                    OutputSheet.End.radio(o.equals(cur)), false, () -> {
                         host.choose(FeatureId.SOUND_FORMAT, o);
                         host.back(formatPage);
                     }));
@@ -252,9 +220,6 @@ final class OutputPages {
     }
 
     private OutputSheet sheet(CharSequence crumbText, CharSequence title) {
-        Palette p = LumenTheme.palette(app);
-        OutputSheet v = new OutputSheet(app, p, crumbText, title);
-        v.setConnectText(app.getText(R.string.lumen_m_out_connect));
-        return v;
+        return new OutputSheet(app, LumenTheme.palette(app), crumbText, title);
     }
 }
