@@ -46,7 +46,7 @@ from the others.
   data: that feature value. The vendor picks the game files (edid21, edid20 with 120 Hz, FreeSync) itself from the
   game mode, its speed, VRR and FreeSync: no row writes them.
 - `RelinkHost`: what a model supplies, data and plumbing only: its HAL thread, getSignalStatus / get / setEdidVersion
-  with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), MT9681 projectors: `Mt9681RelinkHost` (TV 106, TV 39 / 40 with HdmiHal.EDID, 0 / 1).
+  with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), MT9681 projectors: `Mt9681RelinkHost` (TV 106, TV 39 / 40 with HdmiGmpf.EDID, 0 / 1).
 - `HdmiAudioKeys` (plain Java): the audio HAL keys stock XRMService sends for the HDMI input from the GmTvManager
   events. Signal status 3 sends `xgimi_source_hdmi=1`, any other status `xgimi_source_hdmi=0` and 500 ms later
   `xgimi_source_hdmi_delay=0`, event 4 and a cable out of the current source send `xgimi_source_hdmi=0`.

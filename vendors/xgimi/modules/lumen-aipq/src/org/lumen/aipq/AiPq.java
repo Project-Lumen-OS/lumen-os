@@ -193,10 +193,12 @@ public final class AiPq {
             allowPopUps = true;
             return;
         }
-        boolean another = curPic != scene;
-        curPic = scene;
-        if (another) set(v, scene);
-        if (!youku || !another) allowPopUps = false;
+        if (curPic != scene) {
+            curPic = scene;
+            set(v, scene);
+            if (youku) return;
+        }
+        allowPopUps = false;
     }
 
     /** AIPQ.needAIPQWork: not in the user mode, the vibrant light mode or Dolby Vision. */
