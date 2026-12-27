@@ -316,7 +316,7 @@ loader; a kernel without a profile row loads nothing.
   (`org.lumen.projector` or `org.lumen.<line>.projector`, platform-signed, its uid owns the file), so no other app can
   drive it. It checks the profile again, `modules_disabled`, the sha256 of the copy it stages in `/dev/lumen_kmod`, then
   runs ONE transaction: the hub first, then the module's kernel modules, `pending` in the journal
-  (`/data/lumen/kmod/journal`) before each insmod and `ok` after a clean kernel log window; a refused insmod or an Oops
+  (`/data/lumen/kmod/journal`, brought to the disk first) before each insmod and `ok` after a clean kernel log window; a refused insmod or an Oops
   / BUG / Unknown symbol / disagrees about version / CFI line (also after a 1 s settle) takes everything of the request
   out in reverse order. Loop guard: a `pending` an earlier boot left, or a crash trace in pstore naming a module, blocks
   that build for the automatic load until the module is updated; crashes in two boots keep every module out until

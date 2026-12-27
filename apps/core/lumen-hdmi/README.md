@@ -23,7 +23,7 @@ An HDMI app of an older image does not announce and is asked every second while 
 
 ## The vendor's TV events (TvEvents)
 
-The vendor keeps one callback per client. The app registers `TvEvents.dispatch` once (`GmpfTvEvents` after every connect,
+The vendor keeps one callback per client. The app registers `TvEvents.dispatch` once (`GmpfTvEvents` after every connect, and again while the vendor does not take it,
 `VendorEvents` once per vendor binder), and each part adds its sink at the start. A sink that fails does not keep an event
 from the others.
 
