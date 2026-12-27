@@ -1334,7 +1334,7 @@ public final class Theme {
         @ThemeDimen public static final int BUTTON_PAD_H_ZOOM_TAB = 26;
         /** Variant of BUTTON_PAD_V: MirrorActivity. */
         @ThemeDimen public static final int BUTTON_PAD_V_AIRPLAY = 32;
-        /** Variant of BUTTON_PAD_V: PagedPanel. */
+        /** Variant of BUTTON_PAD_V: PageCard. */
         @ThemeDimen public static final int BUTTON_PAD_V_PANEL = 20;
         /** Variant of CARD_PAD_H: MirrorActivity. */
         @ThemeDimen public static final int CARD_PAD_H_AIRPLAY_AUDIO_BOX = 120;
