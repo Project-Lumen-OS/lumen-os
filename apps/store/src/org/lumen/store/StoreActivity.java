@@ -143,6 +143,9 @@ public final class StoreActivity extends Activity implements Engine.Listener {
                     });
                 }, "store-restart").start();
                 return;
+            case ENABLE: case DISABLE:
+                engine.turn(o, a == Actions.Action.ENABLE);
+                return;
             case REMOVE:
                 engine.remove(o);
                 return;

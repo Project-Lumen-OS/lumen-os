@@ -87,7 +87,7 @@ public final class MenuRowsTest {
                 return Arrays.asList(new AddOnRows.Item(MODULE, ItemKind.CHOICE, MenuSpec.PICTURE, true, false),
                         new AddOnRows.Item(SLIDER, ItemKind.CHOICE, MenuSpec.PICTURE, true, false));
             }
-            @Override public CharSequence title(String key) { return key; }
+            @Override public CharSequence title(String key) { return key.endsWith("/switched_off") ? null : key; }
             @Override public AddOnRows.Value value(Context c, String key) { return speed == null ? null : new AddOnRows.Value(null, speed); }
             @Override public boolean press(Context c, String key) {
                 if (speed == null) return false;
@@ -97,6 +97,13 @@ public final class MenuRowsTest {
             }
         });
         store = AppStore.of(app, device, new OneThread());
+    }
+
+    /** A favourite key of a row whose module is switched off does what it did before; the binding stays for later. */
+    @Test
+    public void aKeyOfASwitchedOffModuleIsNoBindingForNow() {
+        assertThat(AddOnRows.KEYS.off(app, "do:mod:" + MODULE)).isFalse();
+        assertThat(AddOnRows.KEYS.off(app, "do:mod:org.lumen.module.other/switched_off")).isTrue();
     }
 
     @After

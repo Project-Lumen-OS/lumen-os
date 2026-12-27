@@ -15,16 +15,16 @@ import java.util.List;
 import java.util.Set;
 
 import org.lumen.core.ModuleMenuPlan;
-import org.lumen.core.ModuleTrust;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleRows;
+import org.lumen.moduleapi.ModuleTrust;
 import org.lumen.moduleapi.Signers;
 
 /**
  * The Store modules installed now: every package ModuleTrust takes (the Lumen module key, CoreGuard's list, or a module
  * the image carries, signed by its platform key) with a rows asset
  * (CoreProtocol.ROWS_ASSET) that parses. A package of another signer is never opened, a module whose rows file is bad
- * shows nothing (ModuleRows is fail-closed). No UI: ModuleMenu turns the result into menu rows.
+ * shows nothing (ModuleRows is fail-closed). Android lists a switched off package too: it is marked so (Entry.on). No UI: ModuleMenu turns the result into menu rows.
  */
 final class ModuleScan {
     private static final String TAG = "LumenCore";
@@ -71,7 +71,7 @@ final class ModuleScan {
             Log.w(TAG, pi.packageName + ": rows not shown, " + e.getMessage());
             rows = ModuleRows.none();
         }
-        return new ModuleMenuPlan.Entry(pi.packageName, pi.getLongVersionCode(), rows);
+        return new ModuleMenuPlan.Entry(pi.packageName, pi.getLongVersionCode(), rows, pi.applicationInfo == null || pi.applicationInfo.enabled);
     }
 
     /** The module's places asset (CoreProtocol.PLACES_ASSET), null when it has none or it is too large. */

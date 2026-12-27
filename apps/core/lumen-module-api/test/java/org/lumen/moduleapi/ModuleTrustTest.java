@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.core;
+package org.lumen.moduleapi;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -9,10 +9,9 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
-import org.lumen.moduleapi.Signers;
 
 /**
- * Which installed packages Lumen Core takes as Store modules (ModuleTrust): every package signed by the Lumen module
+ * Which installed packages Lumen Core and Lumen Store take as Store modules (ModuleTrust): every package signed by the Lumen module
  * key, plus the Lumen apps of the module namespace signed by this image's platform key (Dynamic laser that an MT9681
  * image carries, the network API app an older image carries or the Store installed on a bare image), never another
  * signer and never a platform-signed package outside the module namespace.

@@ -654,6 +654,14 @@ en = "A first start of Lumen OS switches the eye protection on if it was off in 
 ru = "При первом запуске Lumen OS включает защиту глаз, если она была выключена в проекторе, и сообщает об этом. Выключить её можно в быстром меню. Обновление ваш выбор не меняет."
 
 [[note]]
+id = "module-off"
+day = "2026-12-27"
+for = "all"
+from = "module-off-1227.md"
+en = "A module of the Store can be switched off and on again on its page. Its settings stay."
+ru = "Модуль из Store можно выключить и включить на его странице. Настройки сохраняются."
+
+[[note]]
 id = "dangbei-fit"
 day = "2026-12-27"
 for = "dangbei"

@@ -43,13 +43,13 @@ final class Steps {
         };
     }
 
-    /** The step a failed operation stopped at; null for a failed removal (no steps). */
+    /** The step a failed operation stopped at; null for a failed removal or switch (no steps). */
     static Step failedAt(Card.Why why) {
         return switch (why) {
             case DOWNLOAD -> Step.DOWNLOAD;
             case CHECK -> Step.CHECK;
             case INSTALL -> Step.INSTALL;
-            case REMOVE, NONE -> null;
+            case REMOVE, SWITCH, NONE -> null;
         };
     }
 

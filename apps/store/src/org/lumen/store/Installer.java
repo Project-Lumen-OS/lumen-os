@@ -50,6 +50,7 @@ final class Installer {
         sp.setInstallReason(PackageManager.INSTALL_REASON_USER);
         sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         sp.setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE);
+        sp.setApplicationEnabledSettingPersistent();          // else an update switches on again what the user has switched off
         if (staged) sp.setStaged();
         int id = pi.createSession(sp);
         try (PackageInstaller.Session s = pi.openSession(id)) {

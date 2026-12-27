@@ -1,0 +1,1 @@
+- Lumen Store can switch a module off and on again. Off, Android stops everything of it, and its rows, tiles and keys are gone; its settings stay, and it is switched on again in the Store. Every module of the Store has this without doing anything. Checked by tests, not yet on a projector.

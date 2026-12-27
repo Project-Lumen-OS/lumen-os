@@ -89,6 +89,24 @@ public final class CoreDoorTest {
         return new CoreGuard(app, Signers.set(Collections.singletonList(Signers.sha256Hex(moduleCert))));
     }
 
+    /** Android goes on listing a package that is switched off, so the scan has to ask for the switch. Here Android itself is asked, off and on again. */
+    @Test
+    public void aModuleThatAndroidHasSwitchedOffIsFoundAsOff() {
+        String module = "org.lumen.module.test";
+        Set<String> certs = Signers.set(Collections.singletonList(Signers.sha256Hex(moduleCert)));
+        android.content.pm.PackageManager pm = app.getPackageManager();
+        for (int state : new int[] {android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT}) {
+            pm.setApplicationEnabledSetting(module, state, 0);
+            boolean on = state == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT;
+            List<ModuleMenuPlan.Entry> found = ModuleScan.scan(app, certs);
+            assertThat(found).hasSize(1);
+            assertThat(found.get(0).pkg).isEqualTo(module);
+            assertThat(found.get(0).on).isEqualTo(on);
+            assertThat(ModuleMenu.switchedOff(app, module)).isEqualTo(!on);
+        }
+        assertThat(ModuleMenu.switchedOff(app, "org.lumen.module.nobody")).isFalse();
+    }
+
     private final Map<String, Object> lastLight = new HashMap<>();
 
     /** The Core provider of a system package, with a "light" capability that echoes its value. */

@@ -79,7 +79,7 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
 The permission's owner is the projector package in both cases; Android grants `signature` against its signer and
 `knownSigner` against `knownCerts`, independent of the owner's uid or SELinux domain, so one module APK signed by the
 module key gets CORE on every family. Preinstalled modules are re-signed with each model's platform key by the image
-signing like every image app (`ModuleTrust`: a system `org.lumen.module.*` package with the image key); their Store
+signing like every image app (`ModuleTrust` of lumen-module-api, one rule for Lumen Core and Lumen Store: an `org.lumen.module.*` package with the image key); their Store
 updates are per-model builds (kind `app`).
 
 ## Operations and capabilities
