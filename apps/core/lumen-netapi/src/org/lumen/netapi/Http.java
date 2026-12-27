@@ -232,5 +232,4 @@ public final class Http {
             default -> "Error";
         };
     }
-    }
 }

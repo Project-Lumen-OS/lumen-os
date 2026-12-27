@@ -18,5 +18,5 @@ is on. Used by CEC tools (`cec-tools`, port 8761) and EDID info (`edid-info`, po
 - `share/lumen-pair.js`: the page's half, taken by each module's recipe into `assets/web/js/`: pairs from the QR code's
   fragment or the typed code, keeps the token in that browser, sends it in the header of every `api/` call.
 
-A recipe takes with this module, as file lines, lumen-netapi's `Http`, `HttpServer` and `Pairing`, lumen-control's
+A recipe takes with this module, as file lines, lumen-netapi's `Http`, `HttpServer`, `Pairing` and `PairingLine`, lumen-control's
 `LanAddress`. Tests: `./gradlew :lumen-module-web:check`.
