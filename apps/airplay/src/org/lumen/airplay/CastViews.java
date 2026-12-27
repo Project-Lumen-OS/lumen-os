@@ -92,7 +92,7 @@ final class CastViews {
 
     /** A value row: OK and RIGHT take the next choice, LEFT the one before. */
     void choice(LinearLayout rows, String label, String value, Step step) {
-        View r = row(rows, label, value, 0, v -> step.go(1));
+        View r = row(rows, label, value, End.NONE, v -> step.go(1));
         r.setOnKeyListener((v, code, e) -> {
             if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
             if (e.getAction() == KeyEvent.ACTION_UP) step.go(code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
@@ -107,11 +107,27 @@ final class CastViews {
         rows.addView(h, new LinearLayout.LayoutParams(-1, -2));
     }
 
+    /** What stands at the end of a row beside its value: a switch says its state, a chevron that a page follows. */
+    enum End {
+        NONE(0, 0, 0), ON(org.lumen.icons.R.drawable.lumen_ic_toggle_on, 48, R.string.lumen_on), OFF(org.lumen.icons.R.drawable.lumen_ic_toggle_off, 48, R.string.lumen_off),
+        PAGE(org.lumen.icons.R.drawable.lumen_ic_chevron_right, 32, 0);
+
+        final int icon, size, says;
+
+        End(int icon, int size, int says) {
+            this.icon = icon;
+            this.size = size;
+            this.says = says;
+        }
+
+        static End of(boolean on) { return on ? ON : OFF; }
+    }
+
     /**
-     * One focusable row: the label, then a value, a switch ({@code kind} 1 = on, 2 = off) or a chevron (3). The focused
+     * One focusable row: the label, then a value and the {@link End}. The focused
      * row is filled with the menu's focus colour under white text, as the rows of the quick menu (Palette.focusFill).
      */
-    View row(LinearLayout rows, String label, String value, int kind, View.OnClickListener click) {
+    View row(LinearLayout rows, String label, String value, End kind, View.OnClickListener click) {
         LinearLayout r = new LinearLayout(c);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(px(Theme.Space.ROW_PAD_H), 0, px(Theme.Space.ROW_PAD_H_CAST), 0);
@@ -125,17 +141,11 @@ final class CastViews {
         r.addView(l, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView v = value == null ? null : text(value, Theme.Text.VALUE, pal.text2);
         if (v != null) r.addView(v);
-        ImageView end = null;
-        if (kind > 0) {
-            int icon = kind == 1 ? org.lumen.icons.R.drawable.lumen_ic_toggle_on : kind == 2
-                    ? org.lumen.icons.R.drawable.lumen_ic_toggle_off : org.lumen.icons.R.drawable.lumen_ic_chevron_right;
-            end = Icons.view(c, icon, 0);
-            // a switch says its state (accessibility and the key walk read it): the shared on / off texts
-            if (kind != 3) end.setContentDescription(c.getString(kind == 1 ? R.string.lumen_on : R.string.lumen_off));
-            r.addView(end, new LinearLayout.LayoutParams(px(kind == 3 ? 32 : 48), px(kind == 3 ? 32 : 48)));
+        ImageView end = kind == End.NONE ? null : Icons.view(c, kind.icon, 0);
+        if (end != null) {
+            if (kind.says != 0) end.setContentDescription(c.getString(kind.says));   // accessibility and the key walk read it
+            r.addView(end, new LinearLayout.LayoutParams(px(kind.size), px(kind.size)));
         }
-        final ImageView endIcon = end;
-        final int endKind = kind;
         View.OnFocusChangeListener paint = (x, has) -> {
             GradientDrawable g = new GradientDrawable();
             g.setCornerRadius(px(Theme.Radius.ROW));
@@ -143,12 +153,7 @@ final class CastViews {
             r.setBackground(g);
             l.setTextColor(has ? Theme.Color.WHITE : pal.text1);
             if (v != null) v.setTextColor(has ? Theme.Color.WHITE : pal.text2);
-            if (endIcon != null) {
-                int col = has ? Theme.Color.WHITE : endKind == 1 ? pal.accentOnBg : pal.text2;
-                endIcon.setImageDrawable(Icons.drawable(c, endKind == 1 ? org.lumen.icons.R.drawable.lumen_ic_toggle_on
-                        : endKind == 2 ? org.lumen.icons.R.drawable.lumen_ic_toggle_off
-                        : org.lumen.icons.R.drawable.lumen_ic_chevron_right, col));
-            }
+            if (end != null) end.setImageDrawable(Icons.drawable(c, kind.icon, has ? Theme.Color.WHITE : kind == End.ON ? pal.accentOnBg : pal.text2));
         };
         r.setOnFocusChangeListener(paint);
         paint.onFocusChange(r, false);

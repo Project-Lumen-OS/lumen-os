@@ -240,16 +240,16 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         boolean sinkRows = CastRules.mirroringRows(mira);
         boolean on = prefs.getBoolean(Prefs.ENABLED, Prefs.DEF_ENABLED);
         int pm = new Prefs.Config(this).pinMode;
-        firstRow = views.row(rows, getString(R.string.cast_airplay), null, on ? 1 : 2, v -> { toggleAirPlay(this); refresh(); });
-        if (sinkRows) views.row(rows, getString(R.string.cast_miracast), null, sink.enabled ? 1 : 2, v -> others.set("set_enabled", !sink.enabled));
+        firstRow = views.row(rows, getString(R.string.cast_airplay), null, CastViews.End.of(on), v -> { toggleAirPlay(this); refresh(); });
+        if (sinkRows) views.row(rows, getString(R.string.cast_miracast), null, CastViews.End.of(sink.enabled), v -> others.set("set_enabled", !sink.enabled));
         views.choice(rows, getString(R.string.cast_row_code), getString(pm == NativeBridge.PIN_RANDOM ? R.string.access_pin
                 : pm == NativeBridge.PIN_FIXED ? R.string.access_fixed : R.string.access_off), this::stepCode);
         if (pm == NativeBridge.PIN_FIXED) {
             String fp = prefs.getString(Prefs.FIXED_PIN, "");
-            views.row(rows, getString(R.string.access_fixed), Prefs.validPin(fp) ? fp : "", 0, v -> dialogs.editFixedPin(false));
+            views.row(rows, getString(R.string.access_fixed), Prefs.validPin(fp) ? fp : "", CastViews.End.NONE, v -> dialogs.editFixedPin(false));
         }
-        if (sinkRows) views.row(rows, getString(R.string.cast_row_ask), null, sink.ask ? 1 : 2, v -> others.set("set_ask", !sink.ask));
-        views.row(rows, getString(R.string.set_name), Prefs.name(this), 0, v -> dialogs.editName(this::saveName));
+        if (sinkRows) views.row(rows, getString(R.string.cast_row_ask), null, CastViews.End.of(sink.ask), v -> others.set("set_ask", !sink.ask));
+        views.row(rows, getString(R.string.set_name), Prefs.name(this), CastViews.End.NONE, v -> dialogs.editName(this::saveName));
         views.header(rows, getString(R.string.cast_airplay));
         boolean k4 = prefs.getBoolean(Prefs.QUALITY_4K, Prefs.DEF_QUALITY_4K);
         if (ModelData.get(this).mirror4k) {                   // the model data: only where the chip decodes 4K HEVC
@@ -263,7 +263,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         flag(R.string.set_video_links, Prefs.VIDEO_URL, Prefs.DEF_VIDEO_URL);
         flag(R.string.set_music_screen, Prefs.MUSIC_SCREEN, Prefs.DEF_MUSIC_SCREEN);
         if (pm != NativeBridge.PIN_OFF || !Prefs.trusted(prefs).isEmpty()) {   // trusted devices exist only with a code
-            views.row(rows, getString(R.string.set_forget), getString(R.string.trusted_count, Prefs.trusted(prefs).size()), 0, v -> {
+            views.row(rows, getString(R.string.set_forget), getString(R.string.trusted_count, Prefs.trusted(prefs).size()), CastViews.End.NONE, v -> {
                 TvFocus.toast(this, AirPlayService.forgetTrusted(this) ? R.string.forget_done : R.string.forget_failed, false);
                 refresh();
             });
@@ -273,7 +273,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
             views.choice(rows, getString(R.string.set_quality), sink.quality == null ? "" : sink.quality,
                     d -> others.set("set_quality", d > 0 ? "1" : "-1"));
         }
-        views.row(rows, getString(R.string.cast_row_licences), null, 3, v -> dialogs.showLicences());
+        views.row(rows, getString(R.string.cast_row_licences), null, CastViews.End.PAGE, v -> dialogs.showLicences());
         View f = focusedLabel == null ? null : rows.findViewWithTag(focusedLabel);
         if (f != null && f.isFocusable()) f.requestFocus();
     }
@@ -299,7 +299,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
 
     private void flag(int label, String key, boolean def) {
         boolean v = prefs.getBoolean(key, def);
-        views.row(rows, getString(label), null, v ? 1 : 2, x -> save(prefs.edit().putBoolean(key, !v)));
+        views.row(rows, getString(label), null, CastViews.End.of(v), x -> save(prefs.edit().putBoolean(key, !v)));
     }
 
     /** Saved at once, then the receiver picks the change up. */

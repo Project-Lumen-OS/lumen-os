@@ -16,9 +16,10 @@ import android.net.nsd.NsdServiceInfo;
 import android.util.Log;
 
 import java.net.HttpURLConnection;
-import java.net.Inet6Address;
+import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.URI;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -34,11 +35,8 @@ final class Dacp {
     private volatile String dacpId = "";
     private volatile String activeRemote = "";
     /** Resolved control endpoint (host as used in a URL, port), replaced as one value. */
-    private static final class Endpoint {
-        final String host;
-        final int port;
-        Endpoint(String host, int port) { this.host = host; this.port = port; }
-    }
+    private record Endpoint(String host, int port) {}
+
     private volatile Endpoint endpoint;
     private NsdManager.ServiceInfoCallback watch;
 
@@ -53,7 +51,7 @@ final class Dacp {
         reset();
         dacpId = id;
         activeRemote = remote;
-        final String forId = id;   // late callbacks of an older watch must not overwrite this one
+        // late callbacks of an older watch must not overwrite this one
         NsdServiceInfo info = new NsdServiceInfo();
         info.setServiceName("iTunes_Ctrl_" + id);
         info.setServiceType("_dacp._tcp");
@@ -62,26 +60,14 @@ final class Dacp {
                 Log.w(TAG, "resolve failed: " + err);
             }
             @Override public void onServiceUpdated(NsdServiceInfo si) {
-                if (!forId.equals(dacpId)) return;
-                // IPv4 first, then a routable IPv6 address. Link-local IPv6 is skipped: without
-                // its zone the request has no interface to leave on.
-                InetAddress pick = null;
-                for (InetAddress a : si.getHostAddresses()) {
-                    if (a.isLinkLocalAddress() && a instanceof Inet6Address) continue;
-                    if (pick == null || (pick instanceof Inet6Address && !(a instanceof Inet6Address))) pick = a;
-                }
-                if (pick == null || si.getPort() <= 0) return;
-                String h = pick.getHostAddress();
-                if (pick instanceof Inet6Address) {
-                    int pct = h.indexOf('%');
-                    if (pct >= 0) h = h.substring(0, pct);
-                    h = "[" + h + "]";
-                }
+                if (!id.equals(dacpId)) return;
+                String h = host(si.getHostAddresses());
+                if (h == null || si.getPort() <= 0) return;
                 endpoint = new Endpoint(h, si.getPort());
                 Log.i(TAG, "sender control at " + h + ":" + si.getPort());
             }
             @Override public void onServiceLost() {
-                if (forId.equals(dacpId)) endpoint = null;
+                if (id.equals(dacpId)) endpoint = null;
             }
             @Override public void onServiceInfoCallbackUnregistered() {}
         };
@@ -91,6 +77,16 @@ final class Dacp {
         } catch (Throwable t) {
             Log.w(TAG, "resolve: " + t);
         }
+    }
+
+    /**
+     * As a URL has it: IPv4 first, then a routable IPv6 address, null for none. Link-local IPv6 is skipped: without
+     * its zone the request has no interface to leave on.
+     */
+    private static String host(List<InetAddress> all) {
+        for (InetAddress a : all) if (a instanceof Inet4Address) return a.getHostAddress();
+        for (InetAddress a : all) if (!a.isLinkLocalAddress()) return "[" + a.getHostAddress().replaceFirst("%.*", "") + "]";
+        return null;
     }
 
     /** Main thread. */

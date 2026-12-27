@@ -259,9 +259,7 @@ public class NetworkStep extends Step {
         v.addView(card, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout btns = Ui.hbox(ctx());
         PillButton cont = Ui.button(ctx(), s(R.string.action_continue), true);
-        cont.setOnClickListener(x -> {
-            host.next("next");
-        });
+        cont.setOnClickListener(x -> host.next("next"));
         PillButton change = Ui.button(ctx(), s(R.string.net_change), false);
         change.setOnClickListener(x -> showList());
         btns.addView(cont);
