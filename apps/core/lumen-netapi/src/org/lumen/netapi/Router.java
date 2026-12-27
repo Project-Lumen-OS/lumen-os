@@ -10,6 +10,7 @@ import static org.lumen.netapi.Answers.unauthorized;
 import static org.lumen.netapi.Http.fields;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,6 +75,8 @@ public final class Router implements HttpServer.Handler {
      * controller's button calls with no body (null: it is none).
      */
     record Op(String method, String path, boolean token, BooleanSupplier offered, Answer answer, Supplier<List<String>> commands) {
+        Op(String method, String path, boolean token, BooleanSupplier offered, Answer answer) { this(method, path, token, offered, answer, null); }
+
         /**
          * The {id} of {@code p} when this template path takes it, "" when {@code p} is this exact path, else null. The
          * router drops trailing slashes first, so an {id} at the end is never empty; an {id} inside the path is one
@@ -143,12 +146,6 @@ public final class Router implements HttpServer.Handler {
         BooleanSupplier picture = () -> projector.pictureOff() != null;
         add("GET", V + "picture/mute", true, picture, (r, id) -> ok(fields("mute", control.pictureOff())));
         add("PUT", V + "picture/mute", true, picture, (r, id) -> control.pictureMute(body(r)));
-        // one call each, for home theater controllers: POST, no body, the value in the path
-        command("power/{id}", always, ControlPaths::powerWords, (r, id) -> control.powerTo(id));
-        command("picture/mute/{id}", picture, ControlPaths::muteWords, (r, id) -> control.pictureMuteTo(id));
-        command("input/{id}", always, projector::inputs, (r, id) -> control.inputTo(id));
-        command("volume/{id}", always, control::volumeWords, (r, id) -> control.volumeTo(id));
-        SETTINGS.forEach((path, f) -> command(path + "/{id}", always, () -> settings.words(f), (r, id) -> settings.settingTo(f, id)));
         command("focus/auto", () -> settings.has("focus.af_now"), (r, id) -> settings.autofocus());
         SETTINGS.forEach((path, f) -> {
             add("GET", V + path, true, () -> settings.has(f), (r, id) -> settings.setting(f));
@@ -157,8 +154,14 @@ public final class Router implements HttpServer.Handler {
         ACTIONS.forEach((path, f) -> command(path, () -> settings.has(f), (r, id) -> settings.action(f)));
         SCREENS.forEach((path, f) -> add("POST", V + path, true, () -> settings.has(f), (r, id) -> settings.screen(f, body(r))));
         add("GET", V + "lens/memory", true, projector::hasLensMemory, (r, id) -> ok(lens.memory()));
-        MOVES.forEach((path, m) -> command(path, () -> projector.lensMotors().contains(m.motor()), (r, id) -> lens.step(r, m.motor(), m.dir())));
         command("lens/memory/{id}/recall", projector::hasLensMemory, (r, id) -> lens.recall(id));      // its {id} stays: the ids are the vendor's
+        // one call each, for home theater controllers: POST, no body, the value in the path
+        command("power/{id}", always, ControlPaths::powerWords, (r, id) -> control.powerTo(id));
+        command("picture/mute/{id}", picture, ControlPaths::muteWords, (r, id) -> control.pictureMuteTo(id));
+        command("input/{id}", always, projector::inputs, (r, id) -> control.inputTo(id));
+        command("volume/{id}", always, control::volumeWords, (r, id) -> control.volumeTo(id));
+        SETTINGS.forEach((path, f) -> command(path + "/{id}", always, () -> settings.words(f), (r, id) -> settings.settingTo(f, id)));
+        MOVES.forEach((path, m) -> command(path, () -> projector.lensMotors().contains(m.motor()), (r, id) -> lens.step(r, m.motor(), m.dir())));
         add("GET", V + "settings/{id}", true, always, (r, id) -> settings.setting(id));
         add("PUT", V + "settings/{id}", true, always, (r, id) -> settings.setting(id, body(r)));
         add("POST", V + "actions/{id}", true, always, (r, id) -> settings.action(id));
@@ -166,7 +169,7 @@ public final class Router implements HttpServer.Handler {
     }
 
     private void add(String method, String path, boolean token, BooleanSupplier offered, Answer answer) {
-        ops.add(new Op(method, path, token, offered, answer, null));
+        ops.add(new Op(method, path, token, offered, answer));
     }
 
     /** A command that is one call as it stands. */
@@ -244,9 +247,11 @@ public final class Router implements HttpServer.Handler {
                 .map(o -> o.path().substring(V.length())).distinct().toList();
     }
 
-    /** Every one-call command this unit takes, in table order: a controller's button is one line of this list. */
+    /** Every one-call command this unit takes, a controller's button is one line of this list: those with a value, those without, the stored lens positions. */
     List<String> commands() {
-        return ops.stream().filter(o -> o.commands() != null && o.offered().getAsBoolean()).flatMap(o -> o.commands().get().stream()).toList();
+        return ops.stream().filter(o -> o.commands() != null && o.offered().getAsBoolean())
+                .sorted(Comparator.comparingInt(o -> o.path().endsWith("{id}") ? 0 : o.path().contains("{id}") ? 2 : 1))
+                .flatMap(o -> o.commands().get().stream()).toList();
     }
 
     @Override public Http.Response refuse(int status, String code, String message) { return error(status, code, message); }
