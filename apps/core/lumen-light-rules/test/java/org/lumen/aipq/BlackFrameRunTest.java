@@ -553,6 +553,21 @@ final class BlackFrameRunTest {
         r.hears("dim 1", "dim 0", "dim 0", "owed", "off");
     }
 
+    /** That level is given back later too, when the light did not hear it. */
+    @Test
+    void aLightNearlyOutIsGivenBackLater() {
+        r.light = 1;
+        for (long t : new long[] {0, 16, 32, 48}) r.at(t, t == 0 ? PICTURE : 0);
+        r.backBreaks = true;
+        r.at(64, PICTURE);
+        r.hears("open", "dim 0", "back");
+        r.backBreaks = false;
+        r.at(563, PICTURE);
+        r.hears();
+        r.at(564, PICTURE);
+        r.hears("back");
+    }
+
     @Test
     void aFadeThatFailsIsASwitch() {
         r.light = 1000;

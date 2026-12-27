@@ -289,9 +289,13 @@ final class DynamicLightRunTest {
         r.says("dynamic light: light back (pause): java.lang.IllegalStateException: vendor");
         assertThat(r.owed).isTrue();
         r.backBreaks = false;
-        r.shows(NIGHT, 9);
+        r.shows(NIGHT, 2);
+        r.hears();
+        r.shows(NIGHT, 1);                                                          // half a second after the first time
         r.hears("back");
         assertThat(r.owed).isFalse();
+        r.shows(NIGHT, 6);
+        r.hears();
     }
 
     /** No frame comes any more, and neither the end of the session nor the watchdog reached the light at first. */
