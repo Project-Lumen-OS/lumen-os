@@ -18,7 +18,7 @@ val taskTypes = configurations.create("taskTypes") { isCanBeConsumed = false; at
 val distribution: File = requireNotNull(gradle.gradleHomeDir)
 /** What the programs take from Gradle, and the whole of it for ProjectBuilder, which calls the real task actions. */
 val ofGradle = fileTree(distribution.resolve("lib")) { include("*.jar", "plugins/*.jar"); exclude("plugins/junit*", "plugins/hamcrest*", "plugins/testng*", "plugins/opentest4j*") }
-val libraries = files(listOf("kotlin-stdlib-2.4.10", "commons-compress-1.28.0", "commons-io-2.20.0", "commons-lang3-3.20.0").map { distribution.resolve("lib/$it.jar") })
+val libraries = files(distribution.resolve("lib").listFiles().orEmpty().filter { it.name.matches(Regex("(kotlin-stdlib|commons-compress|commons-io|commons-lang3)-[0-9.]+\\.jar")) })
 
 sourceSets.main { java.setSrcDirs(emptyList<Any>()) }
 sourceSets.test { java.setSrcDirs(listOf("kotlin")) }
@@ -62,8 +62,6 @@ tasks.test {
     forkEvery = 1
     maxParallelForks = (gradle.startParameter.maxWorkerCount / 2).coerceAtLeast(1)
     maxHeapSize = "768m"
-    // Gradle asserts that a task ends once, and a test about what became of a task ends one several times.
-    enableAssertions = false
     systemProperty("junit.jupiter.execution.timeout.default", "15 m") // whole nested builds
     jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED") // ProjectBuilder on JDK 21
     // Nothing of a terminal or of one run of a workflow, which the programs would take for their own.

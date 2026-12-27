@@ -15,11 +15,12 @@ version = "1"
 require(gradle.gradleVersion == "9.8.0" && JavaVersion.current() == JavaVersion.VERSION_21) { "BLOCKED: require Gradle 9.8.0 and JDK 21" }
 
 val lib = requireNotNull(gradle.gradleHomeDir).resolve("lib")
-val compiler = listOf("kotlin-compiler-embeddable-2.4.10", "kotlin-stdlib-2.4.10", "kotlin-reflect-2.4.10",
-    "kotlin-script-runtime-2.4.10", "kotlinx-coroutines-core-jvm-1.10.2", "annotations-24.0.1").map { lib.resolve("$it.jar") }
+/** A library of the distribution by its name without the version, as in suite/Distribution.kt, which is compiled here first. */
+fun library(name: String): File = lib.listFiles().orEmpty().single { it.name.matches(Regex("${Regex.escape(name)}-[0-9][^/]*\\.jar")) }
+val compiler = listOf("kotlin-compiler-embeddable", "kotlin-stdlib", "kotlin-reflect", "kotlin-script-runtime", "kotlinx-coroutines-core-jvm", "annotations").map(::library)
 // The API is spread over many JARs of the distribution, and a missing supertype is a compile error. Take all of them.
-val api = files(compiler[1], compiler[5], lib.resolve("slf4j-api-2.0.17.jar")) + fileTree(lib) { include("gradle-*-9.8.0.jar") } +
-    files(lib.resolve("javax.inject-1.jar"), listOf("language-java", "workers", "daemon-server-worker").map { lib.resolve("plugins/gradle-$it-9.8.0.jar") }) // for suite/
+val api = files(listOf("kotlin-stdlib", "annotations", "slf4j-api", "javax.inject").map(::library)) + fileTree(lib) { include("gradle-*-${gradle.gradleVersion}.jar") } +
+    files(listOf("language-java", "workers", "daemon-server-worker").map { lib.resolve("plugins/gradle-$it-${gradle.gradleVersion}.jar") }) // for suite/
 // Shared with the planner: the rows of the answers about an image and the
 // disk that one needs, which ci has from there too, the reader of layer/models.tsv with the words and the rules about an image, the one of registry.toml, and the names of the versions. They need nothing beside the
 // Kotlin library and the JDK. And shared with build-logic: how a file of inputs.lock and a part of the Android SDK get onto this computer.

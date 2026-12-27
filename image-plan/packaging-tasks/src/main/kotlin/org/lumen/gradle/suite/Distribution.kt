@@ -6,7 +6,7 @@ import org.gradle.api.Project
 
 /**
  * The libraries of the running Gradle that the programs of image-plan are compiled and run with, by their names without a version. The wrapper has the digest of the whole distribution, so each name has one file there,
- * and with another Gradle only [PINS] have to be read anew. packaging-tasks/build.gradle.kts, which makes this class, names the compiler once more.
+ * and with another Gradle only [PINS] have to be read anew.
  */
 class Distribution(home: File) {
     val lib: File = home.resolve("lib")

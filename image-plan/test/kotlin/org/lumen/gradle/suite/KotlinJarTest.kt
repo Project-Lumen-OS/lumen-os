@@ -19,7 +19,7 @@ private fun editUnseen(file: Path, bytes: ByteArray) {
 private const val JARS = """
 fun jar(name: String, from: String = "second", more: KotlinJar.() -> Unit = {}) = tasks.register<KotlinJar>(name) {
     sources.from(fileTree(from) { include("**/*.kt") })
-    libraries.from(requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
+    libraries.from(distribution.jar("kotlin-stdlib"))
     jar.set(layout.buildDirectory.file(name + ".jar"))
     more()
 }
@@ -30,7 +30,7 @@ jar("second") {
     if (!providers.gradleProperty("stranger").isPresent) friends.from(made)
     producers.set(listOf("first"))
 }
-jar("pinned", "first") { pins.put("kotlin-stdlib-2.4.10.jar", "0".repeat(64)) }
+jar("pinned", "first") { pins.put(distribution.jar("kotlin-stdlib").name, "0".repeat(64)) }
 jar("worded", "first") { args("-version") }
 jar("foreign") { friends.from(made) }
 jar("below", "linked")
@@ -83,7 +83,7 @@ class KotlinJarTest {
         here.write("first/First.kt", "internal fun first() = 1\n")
         here.write("second/Second.kt", "class Second { val one = first() }\n")
         here.write("../elsewhere/Foreign.kt", "class Foreign\n")
-        val faults = mapOf("pinned" to "library digest of kotlin-stdlib-2.4.10.jar", "worded" to "has no other arguments than its properties", "foreign" to "a friend that is no library",
+        val faults = mapOf("pinned" to "library digest of kotlin-stdlib-", "worded" to "has no other arguments than its properties", "foreign" to "a friend that is no library",
             "below" to "missing or linked compiler input", "output" to "linked compiler output")
         here.write("build/other.jar", "x")
         Files.createSymbolicLink(here.root.resolve("build/output.jar"), Path.of("other.jar"))
