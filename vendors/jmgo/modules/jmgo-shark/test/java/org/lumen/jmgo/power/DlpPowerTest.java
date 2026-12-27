@@ -243,6 +243,32 @@ class DlpPowerTest {
         assertThat(hal.calls).containsExactly("put 208 1", "put 205 1").inOrder();
     }
 
+    /** The host asks again after a false, so one refused call of the two is enough, and a light that nobody has to bring back is no failure. */
+    @Test
+    void aLightThatTheVendorTookByHalvesIsAskedForAgain() {
+        power.sleep();
+        hal.flagValue = "1";
+        power.wake();
+        for (int[] answers : new int[][] {{-1, 0}, {0, -1}}) {
+            for (int a : answers) hal.putAnswers.add(a);
+            assertThat(power.relight()).isFalse();
+        }
+        hal.putAnswers.add(-1);
+        assertThat(power.lightOn()).isFalse();
+        power.sleep();
+        hal.flagValue = "1";
+        power.wake();
+        assertThat(power.lightOn()).isTrue();
+        power.sleep();
+        hal.flagValue = "1";
+        power.wake();
+        hal.putAnswers.add(0);
+        hal.putAnswers.add(-1);
+        assertThat(power.lightOn()).isFalse();
+        power.sleep();
+        assertThat(power.relight()).isTrue();
+    }
+
     @Test
     void theLightReadsOnOffOrNotAtAll() {
         hal.getAnswers.add(1);
