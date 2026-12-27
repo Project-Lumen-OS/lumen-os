@@ -52,6 +52,9 @@ public final class ModuleDbleTest {
         caps.dble("back", null, "other");
         assertThat(sent()).containsExactly("back");
         assertThat(caps.held()).isFalse();
+        time += 1_000_000;
+        lease.tick();
+        assertWithMessage("a projector that keeps no mark owes nothing").that(sent()).isEmpty();
         assertThat(caps.dble("on", null, "x")).isNull();
     }
 
@@ -141,10 +144,11 @@ public final class ModuleDbleTest {
             @Override public boolean owed() { return owed[0]; }
         }, queue::add, () -> time);
         l.off("laser", true);
+        queue.remove(0).run();
         l.back("laser");
         time += 60_000;
         l.tick();
-        assertWithMessage("the first one is still on its way").that(queue).hasSize(2);
+        assertWithMessage("the first one is still on its way").that(queue).hasSize(1);
         while (!queue.isEmpty()) queue.remove(0).run();
         l.tick();
         assertThat(queue).hasSize(1);
