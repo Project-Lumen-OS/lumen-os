@@ -52,15 +52,20 @@ final class BlobsTest {
             assertWithMessage("alt= of " + l.rel).that(l.alts.size()).isEqualTo(pair ? 4 : 0);
             if (pair) {
                 boolean nui = l.rel.equals("bin/nativeui");
-                assertWithMessage("v1.2.54 copy of " + l.rel).that(l.alts.get(0)[0] + ":" + l.alts.get(0)[1].substring(0, 8)).isEqualTo(nui ? "v1.2.54:bd9b56a0" : "v1.2.54:00a7ceba");
-                assertWithMessage("v1.2.99 copy of " + l.rel).that(l.alts.get(1)[0] + ":" + l.alts.get(1)[1].substring(0, 8)).isEqualTo(nui ? "v1.2.99:edd1d8c6" : "v1.2.99:78599a56");
+                assertWithMessage("v1.2.54 copy of " + l.rel).that(l.alts.get("v1.2.54")).startsWith(nui ? "bd9b56a0" : "00a7ceba");
+                assertWithMessage("v1.2.99 copy of " + l.rel).that(l.alts.get("v1.2.99")).startsWith(nui ? "edd1d8c6" : "78599a56");
                 // stock v1.3.38 (stock analysis): the nine sources unchanged, its own eye pair
-                assertWithMessage("v1.3.38 copy of " + l.rel).that(l.alts.get(2)[0] + ":" + l.alts.get(2)[1].substring(0, 8)).isEqualTo(nui ? "v1.3.38:3fc2bf2d" : "v1.3.38:e033e75a");
+                assertWithMessage("v1.3.38 copy of " + l.rel).that(l.alts.get("v1.3.38")).startsWith(nui ? "3fc2bf2d" : "e033e75a");
                 // the overseas TITAN v1.3.44 (stock analysis): the nine sources unchanged, its own eye pair
-                assertWithMessage("v1.3.44 copy of " + l.rel).that(l.alts.get(3)[0] + ":" + l.alts.get(3)[1].substring(0, 8)).isEqualTo(nui ? "v1.3.44:51a474e3" : "v1.3.44:cf900c10");
+                assertWithMessage("v1.3.44 copy of " + l.rel).that(l.alts.get("v1.3.44")).startsWith(nui ? "51a474e3" : "cf900c10");
             }
         }
         try { Blobs.parse("set=x\n" + "0".repeat(64) + " a /system/a evil=1\n"); throw new AssertionError("unknown option accepted"); } catch (IOException ok) { }
+    }
+
+    /** what is deleted from the original of the stock whose sha256 begins like this */
+    private static String deletes(Blobs.Line l, String original) {
+        return l.froms.entrySet().stream().filter(from -> from.getKey().startsWith(original)).map(Map.Entry::getValue).findFirst().orElse(null);
     }
 
     /** the real Z9X and HB allow-lists parse */
@@ -77,8 +82,8 @@ final class BlobsTest {
         Blobs.Line ap = hb.lines.stream().filter(l -> l.rel.equals("etc/xgimi/hb_audio_policy_configuration.xml")).findFirst().orElse(null);
         assertWithMessage("HB audio policy line").that(ap != null && ap.sha256.startsWith("1f5cb656")).isTrue();
         assertWithMessage("HB audio policy sources").that(ap.froms.size()).isEqualTo(2);
-        assertWithMessage("6.16.24 source").that(ap.froms.get(0)[0].substring(0, 8) + ":" + ap.froms.get(0)[1]).isEqualTo("d4783b3e:282,285d;402,403d");
-        assertWithMessage("6.17.12 source").that(ap.froms.get(1)[0].substring(0, 8) + ":" + ap.froms.get(1)[1]).isEqualTo("93a25325:282,285d;402,403d;440,442d");
+        assertWithMessage("6.16.24 source").that(deletes(ap, "d4783b3e")).isEqualTo("282,285d;402,403d");
+        assertWithMessage("6.17.12 source").that(deletes(ap, "93a25325")).isEqualTo("282,285d;402,403d;440,442d");
         assertWithMessage("the set id of the file set (the same two files from either firmware)").that(hb.set).isEqualTo("hb-v61624-a");
         try {
             Blobs.parse("set=x\n" + "0".repeat(64) + " a /vendor/a from=" + "1".repeat(64) + ":1d from=" + "1".repeat(64) + ":2d\n");
@@ -101,7 +106,7 @@ final class BlobsTest {
             Blobs.StockView sv = p -> new File(v, p);
             boolean other = c[0] != a && c[0] != b;
             try {
-                Blobs.Collected col = Blobs.collect(Blobs.parse(allow), sv);
+                Blobs.Collected col = Blobs.collect(Blobs.parse(allow), sv, null, "");
                 assertWithMessage("an unknown original was accepted").that(other).isFalse();
                 assertWithMessage("derived bytes").that(Arrays.equals(col.data.get(0), want)).isTrue();
                 assertWithMessage("source " + col.sources).that(col.sources.get(0).contains("derived from " + Bin.hex(Bin.sha256(c[0])).substring(0, 8))).isTrue();
@@ -187,9 +192,7 @@ final class BlobsTest {
             Blobs.Line l = null;
             for (Blobs.Line x : a.lines) if (x.src.equals(o[0])) l = x;
             assertWithMessage("no allow-list line for " + o[0]).that(l).isNotNull();
-            boolean from = false;
-            for (String[] f : l.froms) if (f[0].equals(o[1])) from = true;
-            assertWithMessage(o[0] + ": the TITAN v1.3.38 copy is refused").that(Blobs.accepts(l, o[1], "v1.3.38") || from).isTrue();
+            assertWithMessage(o[0] + ": the TITAN v1.3.38 copy is refused").that(Blobs.accepts(l, o[1], "v1.3.38") || l.froms.containsKey(o[1])).isTrue();
             if (l.eye) assertWithMessage(o[0] + ": eye file taken only as the v1.3.38 alt= copy").that(!Blobs.accepts(l, o[1], "v1.2.64") && Blobs.altOf(l, o[1], "v1.3.38")).isTrue();
         }
     }

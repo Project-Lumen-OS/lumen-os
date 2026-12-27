@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -203,15 +202,5 @@ final class SlotSet {
     static String cut(String s) {
         if (s == null) return "none";
         return s.length() <= 120 ? s : s.substring(0, 120) + "...";
-    }
-
-    /**
-     * The differing partitions another whole stock build in slot t may not keep: the running vendor's own
-     * (Profile.vendorPaired, xgimiconfig), copied s -> t like every differing part of the same build.
-     */
-    static List<String> copies(Profile pr, List<String> differing) {
-        List<String> out = new java.util.ArrayList<>();
-        for (String c : differing) if (pr.vendorPaired.contains(c)) out.add(c);
-        return out;
     }
 }

@@ -2,13 +2,11 @@
 package org.lumen.dsuinstall;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -59,16 +57,22 @@ public final class Google {
 
     /** One zip= block of the allow-list. */
     public static final class Zip {
-        public String sha256, name, url, gmsversion;
-        public long size, part;
+        public String sha256, name, url;
+        public long size;
         public final List<Entry> files = new ArrayList<>();
     }
 
     public static final class Offer {
-        public GoogleKind kind = GoogleKind.NONE;
-        public boolean defaultOn;
-        public Zip zip;
-        public String why = "";
+        public final GoogleKind kind;
+        public final boolean defaultOn;
+        /** the package to download, only of an add-on */
+        public final Zip zip;
+        /** why there is no choice, "" when there is one */
+        public final String why;
+
+        Offer(GoogleKind kind, boolean defaultOn, Zip zip, String why) { this.kind = kind; this.defaultOn = defaultOn; this.zip = zip; this.why = why; }
+
+        static Offer none(String why) { return new Offer(GoogleKind.NONE, false, null, why); }
 
         public boolean canChoose() { return kind == GoogleKind.ADDON; }
     }
@@ -90,45 +94,43 @@ public final class Google {
     /** The zip= blocks of gapps_allow.txt (the format is in AddOnList.kt of the project release, and lumen_gapps_addon.sh reads it). */
     public static List<Zip> parseAllow(String text) throws IOException {
         List<Zip> out = new ArrayList<>();
-        Zip cur = null;
-        for (String raw : text.split("\n")) {
-            String l = raw.trim();
-            if (l.isEmpty() || l.startsWith("#")) continue;
+        for (String l : Blobs.lines(text)) {
             String[] f = l.split("\\s+");
-            if (f[0].startsWith("zip=")) {
-                cur = new Zip();
-                cur.sha256 = f[0].substring(4);
-                if (!sha(cur.sha256) || f.length < 2) throw new IOException("bad zip= line in the Google allow-list");
-                cur.name = f[1];
-                for (int i = 2; i < f.length; i++) {
-                    String kv = f[i];
-                    int k = kv.indexOf('=');
-                    if (k < 0) continue;
-                    String key = kv.substring(0, k), v = kv.substring(k + 1);
-                    try {
-                        if (key.equals("size")) cur.size = Long.parseLong(v);
-                        else if (key.equals("part")) cur.part = Long.parseLong(v);
-                    } catch (NumberFormatException e) {
-                        throw new IOException("bad " + key + "= in the Google allow-list");
-                    }
-                    if (key.equals("url")) cur.url = v;
-                    if (key.equals("gmsversion")) cur.gmsversion = v;
-                }
-                if (!cur.name.matches("[A-Za-z0-9._-]+\\.zip")) throw new IOException("bad zip name in the Google allow-list");
-                out.add(cur);
-                continue;
-            }
-            if (cur == null) throw new IOException("a file line before any zip= line in the Google allow-list");
-            if (f.length != 3 || !sha(f[0])) throw new IOException("bad file line in the Google allow-list: " + l);
-            long sz;
-            try { sz = Long.parseLong(f[1]); } catch (NumberFormatException e) { throw new IOException("bad size in the Google allow-list: " + l); }
-            String p = f[2];
-            if (!Erofs.safePath(p) || !(p.startsWith("product/") || p.startsWith("system_ext/priv-app/")
-                    || p.startsWith("system_ext/etc/permissions/") || p.startsWith("system/app/") || p.startsWith("system/etc/permissions/")))
-                throw new IOException("path outside the add-on trees in the Google allow-list: " + p);
-            cur.files.add(new Entry(f[0], sz, p));
+            if (f[0].startsWith("zip=")) out.add(zip(f));
+            else if (out.isEmpty()) throw new IOException("a file line before any zip= line in the Google allow-list");
+            else out.get(out.size() - 1).files.add(entry(f, l));
         }
         return out;
+    }
+
+    private static Zip zip(String[] f) throws IOException {
+        Zip z = new Zip();
+        z.sha256 = f[0].substring("zip=".length());
+        if (!sha(z.sha256) || f.length < 2) throw new IOException("bad zip= line in the Google allow-list");
+        z.name = f[1];
+        for (String option : Arrays.asList(f).subList(2, f.length)) {
+            if (option.startsWith("size=")) z.size = number(option.substring(5), "bad size= in the Google allow-list");
+            else if (option.startsWith("url=")) z.url = option.substring(4);
+        }
+        if (!z.name.matches("[A-Za-z0-9._-]+\\.zip")) throw new IOException("bad zip name in the Google allow-list");
+        return z;
+    }
+
+    private static Entry entry(String[] f, String l) throws IOException {
+        if (f.length != 3 || !sha(f[0])) throw new IOException("bad file line in the Google allow-list: " + l);
+        long size = number(f[1], "bad size in the Google allow-list: " + l);
+        if (!Erofs.safePath(f[2]) || TREES.stream().noneMatch(f[2]::startsWith)) throw new IOException("path outside the add-on trees in the Google allow-list: " + f[2]);
+        return new Entry(f[0], size, f[2]);
+    }
+
+    private static final List<String> TREES = List.of("product/", "system_ext/priv-app/", "system_ext/etc/permissions/", "system/app/", "system/etc/permissions/");
+
+    private static long number(String s, String otherwise) throws IOException {
+        try {
+            return Long.parseLong(s);
+        } catch (NumberFormatException e) {
+            throw new IOException(otherwise);
+        }
     }
 
     /**
@@ -136,31 +138,16 @@ public final class Google {
      * the image's gapps_allow.txt (null: none), script = the image has lumen_gapps_addon.sh.
      */
     public static Offer offer(String gms, String gapps, String allow, boolean script) {
-        Offer o = new Offer();
-        if ("1".equals(gms)) {
-            o.kind = GoogleKind.BUILT_IN;
-            o.defaultOn = true;
-            o.why = "this Lumen OS image has Google services inside";
-            return o;
-        }
-        if (!"0".equals(gms)) { o.why = "the image does not say whether it has Google services (ro.lumen.gms=" + gms + ")"; return o; }
-        if (allow == null || !script) { o.why = "this Lumen OS image cannot add Google services"; return o; }
-        List<Zip> zs;
+        if ("1".equals(gms)) return new Offer(GoogleKind.BUILT_IN, true, null, "this Lumen OS image has Google services inside");
+        if (!"0".equals(gms)) return Offer.none("the image does not say whether it has Google services (ro.lumen.gms=" + gms + ")");
+        if (allow == null || !script) return Offer.none("this Lumen OS image cannot add Google services");
         try {
-            zs = parseAllow(allow);
+            for (Zip z : parseAllow(allow))
+                if (z.url != null && z.url.startsWith("https://") && z.size > 0 && !z.files.isEmpty()) return new Offer(GoogleKind.ADDON, "ok".equals(gapps), z, "");
         } catch (IOException e) {
-            o.why = e.getMessage();
-            return o;
+            return Offer.none(e.getMessage());
         }
-        for (Zip z : zs) {
-            if (z.url == null || !z.url.startsWith("https://") || z.size <= 0 || z.files.isEmpty()) continue;
-            o.zip = z;
-            break;
-        }
-        if (o.zip == null) { o.why = "the image's Google allow-list names no package to download"; return o; }
-        o.kind = GoogleKind.ADDON;
-        o.defaultOn = "ok".equals(gapps);
-        return o;
+        return Offer.none("the image's Google allow-list names no package to download");
     }
 
     public static Offer offer(Device d) {
@@ -176,11 +163,8 @@ public final class Google {
     /** requested = "on" | "off" | "" (default). Never silently turns a "yes" into a "no" or back. */
     public static Decision decide(Offer o, String requested) {
         String r = requested == null ? "" : requested.trim().toLowerCase(Locale.ROOT);
-        boolean on;
-        if (r.isEmpty()) on = o.defaultOn;
-        else if (r.equals("on")) on = true;
-        else if (r.equals("off")) on = false;
-        else return new Decision(false, "unknown Google services choice '" + requested + "'");
+        if (!List.of("", "on", "off").contains(r)) return new Decision(false, "unknown Google services choice '" + requested + "'");
+        boolean on = r.isEmpty() ? o.defaultOn : r.equals("on");
         if (on && o.kind == GoogleKind.NONE) return new Decision(true, "Google services were chosen, but " + o.why);
         if (!on && o.kind == GoogleKind.BUILT_IN) return new Decision(false, "Google services cannot be left out: " + o.why);
         return new Decision(on, null);
@@ -210,11 +194,8 @@ public final class Google {
     public static String checkZip(File f, Zip z) {
         if (f == null || !f.isFile()) return "the Google services package is not downloaded yet";
         if (f.length() != z.size) return "the Google services package has " + f.length() + " bytes, expected " + z.size + " (download it again)";
-        try (InputStream in = new FileInputStream(f)) {
-            MessageDigest md = Bin.sha256();
-            byte[] buf = new byte[1 << 16];
-            for (int k; (k = in.read(buf)) > 0; ) md.update(buf, 0, k);
-            String h = Bin.hex(md.digest());
+        try {
+            String h = Bin.sha256Of(f);
             if (!h.equals(z.sha256)) return "the Google services package is not the allow-listed one (sha256 " + h.substring(0, 16) + "...)";
         } catch (IOException e) {
             return "cannot read the Google services package: " + e.getMessage();

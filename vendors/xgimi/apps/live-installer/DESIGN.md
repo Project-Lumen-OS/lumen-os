@@ -21,8 +21,9 @@ check, asks twice (the second time: erase everything), and the root side writes 
 slot. The stock slot stays as it is and is the A/B fallback until the first Lumen OS update.
 
 Parts:
-- `src/.../Planner.java`: the check, one step per question; its answer is a `Plan`. `Engine.java`: the install of a confirmed plan, step
-  by step, and what is taken back after a failure. `WriteGuard`: what a plan allows; `Writer`: every write, read back; `XgimiCopy`:
+- `src/.../Planner.java`: the check, one step per question; its answer is a `Plan`. `LpPlan`: the new table of slot t
+  and where in super its partitions go (`LpSpace`, `Sectors`). `Engine.java`: who may install, and the answer of the user for exactly this plan. `Install`: the
+  install itself, step by step, and what is taken back after a failure. `WriteGuard`: what a plan allows; `Writer`: every write, read back; `XgimiCopy`:
   the shared copy of the XGIMI files on this projector; `StockFiles`: the stock slot, read only. `test/recorded` has what a check and
   an install say and write, line for line (`SequenceTest`).
 - `Lp` (LP metadata), `Misc` (A/B block + BCB), `Avb` (footer, hash
@@ -114,7 +115,7 @@ written, host test).
    in that table, and without this a retry needs super twice over; on the real factory Z9X 6.15.62 head 415 of
    4404 MiB were left. Slot t is unbootable before the first write, the running and the spare
    tables stay taken, the WriteGuard still refuses any write over the running table, and every plan that fits
-   without it is unchanged byte for byte: replay of the real HB, X50, RS30 and Z9X heads, `Lp.Plan.reusedOld`);
+   without it is unchanged byte for byte: replay of the real HB, X50, RS30 and Z9X heads, `LpPlan.reusedOld`);
    HB shares `vendor/product/system_ext` extents of s (KEEP, the image skips them), Z9X shares `vendor` and drops
    `product/system_ext` (as its computer install deletes them); `lumen_gapps_addon` of a Lumen source is not carried over.
 9. **wipe**: BCB `boot-recovery` + `recovery\n--wipe_data\n--reason=lumen-dsu-install\n` in misc[0..2048] (same

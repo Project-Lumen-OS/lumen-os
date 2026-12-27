@@ -156,7 +156,7 @@ public final class InstallKeysTest {
         d.mkdirs();
         Files.write(new File(d, z.name).toPath(), new byte[1]);
         Files.write(new File(d, z.name + ".sha256").toPath(), "ab".getBytes("US-ASCII"));
-        a.offer.zip = z;
+        a.offer = new Google.Offer(GoogleKind.ADDON, false, z, "");
         a.showDownload();
         return a;
     }

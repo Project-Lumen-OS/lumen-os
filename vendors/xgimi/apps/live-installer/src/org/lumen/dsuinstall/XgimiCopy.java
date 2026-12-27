@@ -29,7 +29,7 @@ final class XgimiCopy {
      * unbootable through the boot HAL read back in misc, the journal in the DSU's own /data, the eMMC boot areas of the
      * first-stage copy ({@link #bootAreas}).
      */
-    FwCopy over(Writer w, String misc) {
+    FwCopy over(Writer w) {
         Blocks blocks = new Blocks() {
             @Override public boolean exists(String name) { return d.exists(d.byName(name)); }
 
@@ -64,10 +64,10 @@ final class XgimiCopy {
             } catch (Engine.Failure f) {
                 throw new IOException(f.getMessage());
             }
-            Misc.Slot now = Engine.bootRecord(d, misc).slots[half];
+            Misc.Slot now = Misc.bootRecord(d).slots[half];
             if (now.tries == 0 && now.successful == 0) return true;   // the install's own step did it already
             if (!d.hal().setUnbootable(half)) return false;
-            now = Engine.bootRecord(d, misc).slots[half];
+            now = Misc.bootRecord(d).slots[half];
             return now.tries == 0 && now.successful == 0;
         };
         Journal journal = new Journal.OnFile(new File(d.workDir(), "fwcopy.state"));
@@ -140,7 +140,7 @@ final class XgimiCopy {
         if (fm == null || (!"_a".equals(s) && !"_b".equals(s))) { l.line("no XGIMI set for model " + m + " slot '" + s + "'"); return null; }
         FwSet set = FwSet.of(fm, d.list(d.byName("")));
         for (FwSet.Entry e : set.entries) l.line("SET\t" + e.name + "\t" + e.verdict + "\t" + e.why);
-        FwCopy fc = over(null, null);
+        FwCopy fc = over(null);
         FwPlan p = fc.plan(set, s, "_a".equals(s) ? "_b" : "_a", new HashMap<>());
         for (String line : p.report()) l.line(line);
         l.line("plan " + p.id());

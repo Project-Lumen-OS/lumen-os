@@ -58,6 +58,9 @@ public final class Profile {
         this.eyeSwitch = eyeSwitch; this.image = image; this.imageFamily = imageFamily;
     }
 
+    /** whether this partition is of the boot chain whose marks name a stock build */
+    boolean isMarked(String part) { return marks.stream().anyMatch(m -> m.part.equals(part)); }
+
     /** vendor, product and system_ext stay as the stock slot has them, just as Lumen OS Live runs them (the image's skip_mount.cfg skips the last two) */
     private static final List<String> SHARE_LIVE = Collections.unmodifiableList(Arrays.asList("vendor", "product", "system_ext"));
     /** the Google add-on of a Lumen source slot is not carried over */

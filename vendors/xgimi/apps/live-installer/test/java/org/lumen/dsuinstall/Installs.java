@@ -115,7 +115,7 @@ final class Installs {
 
     // ------------------------------------------------------------------------------------------------ check and install
 
-    static int run(Scenario s, String cmd, String id) { return RootMain.run(s.d, cmd, id, QUIET); }
+    static int run(Scenario s, String cmd, String id) { return RootMain.run(s.d, cmd, id, s.d.prop(Engine.FW_CONSENT), QUIET); }
 
     static int run(Scenario s, String cmd, String id, String consent) { return RootMain.run(s.d, cmd, id, consent, QUIET); }
 
@@ -240,7 +240,7 @@ final class Installs {
         // ---- super: the planned extents and the two tables of the new slot
         byte[] sup = s.superBytes();
         List<long[]> planned = new ArrayList<>();
-        for (Lp.Placement pl : p.lp.placed.values()) planned.add(new long[] {pl.offsetBytes(), pl.offsetBytes() + pl.bytes()});
+        for (Sectors pl : p.lp.placed.values()) planned.add(new long[] {pl.offsetBytes(), pl.offsetBytes() + pl.bytes()});
         for (long off : new long[] {p.lp.primaryOffset, p.lp.backupOffset}) planned.add(new long[] {off, off + p.lp.metadataMaxSize});
         for (int i = Arrays.mismatch(sup, sup0); i >= 0; ) {
             boolean in = false;

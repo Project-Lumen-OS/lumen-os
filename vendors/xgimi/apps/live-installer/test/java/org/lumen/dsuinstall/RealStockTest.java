@@ -110,8 +110,8 @@ final class RealStockTest {
     @Test
     void theLibrariesOfTheStockApex() throws Exception {
         Apex.Payload pl = Apex.payload(given("LF_STOCK_VNDK_APEX"), Installs.dir());
-        assertThat(pl.name).isEqualTo("com.android.vndk.v34");
-        Ext4 x = Ext4.open(pl.file, pl.offset, pl.size);
+        assertThat(Apex.nameOf(given("LF_STOCK_VNDK_APEX"))).isEqualTo("com.android.vndk.v34");
+        Ext4 x = Ext4.open(pl.file(), pl.offset(), pl.size());
         String from = "/apex/com.android.vndk.v34/";
         int n = 0;
         for (Blobs.Line l : Blobs.parse(new String(Files.readAllBytes(new File(System.getProperty("lumen.root"), "release/ota/image/blobs_allow.txt").toPath()), StandardCharsets.UTF_8)).lines) {

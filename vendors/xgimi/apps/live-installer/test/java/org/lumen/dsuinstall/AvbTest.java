@@ -4,9 +4,6 @@ package org.lumen.dsuinstall;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.lumen.dsuinstall.Installs.hb;
 
-import java.nio.file.Files;
-import java.util.Arrays;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -35,14 +32,12 @@ final class AvbTest {
             assertWithMessage("hashtrees").that(v.hashtrees.size()).isEqualTo(1);
             Avb.Hashtree h = v.hashtrees.get(0);
             assertWithMessage("partition").that(h.partition).isEqualTo("system");
-            String[] sha = new String[1];
-            assertWithMessage("hash tree mismatch on a good image").that(Avb.verifyHashtree(b, h, sha, null)).isTrue();
-            assertWithMessage("sha of the data").that(sha[0]).isEqualTo(Bin.hex(Bin.sha256(Arrays.copyOf(Files.readAllBytes(s.system.toPath()), Scenario.IMAGE))));
+            assertWithMessage("hash tree mismatch on a good image").that(Avb.verifyHashtree(b, h, null)).isTrue();
         }
         try (Blk w = s.d.open(s.d.mapper("system_gsi"), true)) { w.write(4096 * 300 + 7, new byte[] {42}, 0, 1); }
         try (Blk b = s.d.open(s.d.mapper("system_gsi"), false)) {
             Avb.Footer f = Avb.footer(b);
-            assertWithMessage("corruption not seen").that(Avb.verifyHashtree(b, Avb.footerVbmeta(b, f).hashtrees.get(0), null, null)).isFalse();
+            assertWithMessage("corruption not seen").that(Avb.verifyHashtree(b, Avb.footerVbmeta(b, f).hashtrees.get(0), null)).isFalse();
         }
     }
 }

@@ -81,8 +81,8 @@ public final class AndroidDevice implements Device {
 
     @Override public void writeSys(String path, String value) throws IOException {
         if (!path.startsWith("/sys/")) throw new IOException(path + " is no sysfs file");
-        try (java.io.FileOutputStream o = new java.io.FileOutputStream(path)) {
-            o.write(value.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        try (FileOutputStream o = new FileOutputStream(path)) {
+            o.write(value.getBytes(StandardCharsets.US_ASCII));
         }
     }
 
@@ -106,16 +106,16 @@ public final class AndroidDevice implements Device {
 
     @Override public Blk open(String path, boolean write) throws IOException { return new Blk.Raf(path, write, size(path)); }
 
-    @Override public String dmCreate(String name, List<long[]> extents, boolean readOnly) throws IOException {
+    @Override public String dmCreate(String name, List<Sectors> extents, boolean readOnly) throws IOException {
         exec(10, "/system/bin/dmctl", "delete", name);
         List<String> c = new ArrayList<>();
         Collections.addAll(c, "/system/bin/dmctl", "create", name);
         if (readOnly) c.add("-ro");
         long at = 0;
         String sup = byName("super");
-        for (long[] e : extents) {
-            Collections.addAll(c, "linear", Long.toString(at), Long.toString(e[1]), sup, Long.toString(e[0]));
-            at += e[1];
+        for (Sectors e : extents) {
+            Collections.addAll(c, "linear", Long.toString(at), Long.toString(e.count()), sup, Long.toString(e.start()));
+            at += e.count();
         }
         Result r = exec(20, c.toArray(new String[0]));
         if (r.rc != 0) throw new IOException("dmctl create " + name + ": " + r.out.trim());

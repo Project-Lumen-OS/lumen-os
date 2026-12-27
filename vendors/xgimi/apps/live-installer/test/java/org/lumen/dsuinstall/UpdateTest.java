@@ -369,13 +369,13 @@ final class UpdateTest {
         m.bdevs.add(bd);
         byte[] head = Scenario.buildHead(m, 3, 65536, 4096);
         Lp.Geometry g = Lp.geometry(head);
-        long left = Lp.freeBytes(Lp.busy(head, g), bd, 2048);
+        long left = new LpSpace(LpSpace.taken(head, (slot, p) -> false), bd, 2048).freeBytes();
         assertWithMessage("free super before the OTA: " + (free >> 20) + " MiB").that(free > 1800L << 20 && free < 2000L << 20).isTrue();
         assertWithMessage("COW in super " + (cowTotal >> 20) + " MiB of " + (free >> 20) + " MiB free").that(cowTotal >= free - (1L << 20)).isTrue();
         assertWithMessage("free next to the leftovers: " + (left >> 20) + " MiB").that(left < (16L << 20)).isTrue();
         // a plan that cannot fit says in its refusal how much is free, the largest piece and what takes the rest,
         // per range with the metadata slots naming it (a refused unit's report is then readable on its own)
-        Lp.Spec big = new Lp.Spec();
+        LpPlan.Spec big = new LpPlan.Spec();
         big.sourceSuffix = "_b"; big.targetSuffix = "_a";
         big.fresh.put(Profile.SYSTEM, 3000L << 20);
         big.fresh.put(Profile.BLOBS, (long) Scenario.Z9X.blobsSize);
@@ -383,7 +383,7 @@ final class UpdateTest {
         big.drop.addAll(Scenario.Z9X.drop);
         for (Lp.Partition c : m.parts) if (c.name.endsWith("-cow")) big.staleCow.add(c.name);
         String why = null;
-        try { Lp.planInactive(head, big); } catch (Lp.LpException x) { why = x.getMessage(); }
+        try { LpPlan.of(head, big); } catch (Lp.LpException x) { why = x.getMessage(); }
         assertWithMessage("refusal: " + why).that(why != null && why.startsWith("no free region of " + (3000L << 20) + " bytes in super for system (")
                 && why.matches("(?s).* MiB free, largest piece \\d+ MiB of 4404 MiB; taken \\(MiB from the start, metadata slots\\):.*")
                 && why.contains(" vendor_b@0,1,2 ") && why.contains(" system_b@0,1,2 1-904") && why.contains("_b-cow@")).isTrue();

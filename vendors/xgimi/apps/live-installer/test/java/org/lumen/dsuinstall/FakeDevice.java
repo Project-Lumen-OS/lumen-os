@@ -20,7 +20,7 @@ import java.util.Map;
 final class FakeDevice implements Device {
     final File root;
     final Map<String, String> props = new java.util.concurrent.ConcurrentHashMap<>();   // the heartbeat has a thread of its own
-    final Map<String, List<long[]>> dm = new LinkedHashMap<>();
+    final Map<String, List<Sectors>> dm = new LinkedHashMap<>();
     final Map<String, Boolean> dmRo = new HashMap<>();
     final Map<String, String> mountDirs = new HashMap<>();      // device name -> prepared dir
     final Map<String, String> running = new HashMap<>();        // device name -> where the running system mounts it
@@ -136,8 +136,8 @@ final class FakeDevice implements Device {
         String n = dmName(path);
         if (n != null && dm.containsKey(n)) {
             long s = 0;
-            for (long[] e : dm.get(n)) s += e[1];
-            return s * 512;
+            for (Sectors e : dm.get(n)) s += e.bytes();
+            return s;
         }
         if (!f(path).exists()) throw new IOException("no " + path);
         return f(path).length();
@@ -200,17 +200,15 @@ final class FakeDevice implements Device {
     void firstStage(Lp.Metadata t) {
         for (Lp.Partition p : t.parts) {
             if (p.extents.isEmpty()) continue;
-            List<long[]> ex = new ArrayList<>();
-            for (Lp.Extent e : p.extents) ex.add(new long[] {e.targetData, e.numSectors});
-            dm.put(p.name, ex);
+            dm.put(p.name, p.sectors());
             dmRo.put(p.name, true);
         }
     }
 
-    @Override public String dmCreate(String name, List<long[]> extents, boolean readOnly) throws IOException {
+    @Override public String dmCreate(String name, List<Sectors> extents, boolean readOnly) throws IOException {
         if (dm.containsKey(name) && !name.startsWith("lumen_dsu")) throw new IOException("dm name in use: " + name);
         long superSectors = f(byName("super")).length() / 512;
-        for (long[] e : extents) if (e[0] < 0 || e[0] + e[1] > superSectors) throw new IOException("extent outside super");
+        for (Sectors e : extents) if (e.start() < 0 || e.end() > superSectors) throw new IOException("extent outside super");
         dm.put(name, new ArrayList<>(extents));
         dmRo.put(name, readOnly);
         events.add("dmCreate " + name + (readOnly ? " ro" : " rw"));
@@ -381,13 +379,13 @@ final class FakeDevice implements Device {
     /** A dm-linear view over super. */
     static final class DmBlk implements Blk {
         final Blk sup;
-        final List<long[]> ex;
+        final List<Sectors> ex;
         final long size;
 
-        DmBlk(Blk sup, List<long[]> ex) {
+        DmBlk(Blk sup, List<Sectors> ex) {
             this.sup = sup; this.ex = ex;
             long s = 0;
-            for (long[] e : ex) s += e[1] * 512;
+            for (Sectors e : ex) s += e.bytes();
             size = s;
         }
 
@@ -399,11 +397,11 @@ final class FakeDevice implements Device {
             if (off < 0 || off + n > size) throw new IOException("dm access outside the device: " + off + "+" + n + " > " + size);
             long base = 0;
             int done = 0;
-            for (long[] e : ex) {
-                long len = e[1] * 512;
+            for (Sectors e : ex) {
+                long len = e.bytes();
                 long a = Math.max(off + done, base), b = Math.min(off + n, base + len);
                 if (a < b) {
-                    op.run(e[0] * 512 + (a - base), (int) (a - off), (int) (b - a));
+                    op.run(e.offsetBytes() + (a - base), (int) (a - off), (int) (b - a));
                     done += (int) (b - a);
                 }
                 base += len;

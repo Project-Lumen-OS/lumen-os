@@ -43,8 +43,8 @@ final class KernelTest {
         assertWithMessage("symbols").that(k.symbols).isEqualTo(SYMS);
         assertWithMessage("nothing missing").that(k.why).isEqualTo("");
         Kernel.Table t = Kernel.table(img);
-        assertWithMessage("table start").that(t.start).isEqualTo(TABLE_AT);
-        assertWithMessage("gpl symbols").that(t.gpl).isEqualTo(SYMS - STD_SYMS);
+        assertWithMessage("table start").that(t.start()).isEqualTo(TABLE_AT);
+        assertWithMessage("gpl symbols").that(t.gpl()).isEqualTo(SYMS - STD_SYMS);
         java.security.MessageDigest md = Bin.sha256();
         for (int j = 0; j < SYMS; j++)
             md.update(String.format(Locale.ROOT, "%s %s  %08x\n", j < STD_SYMS ? "std" : "gpl",
@@ -65,14 +65,14 @@ final class KernelTest {
         Bin.put32le(before, TABLE_AT - 12 + 4, names - (TABLE_AT - 12 + 4));
         Bin.put32le(before, TABLE_AT - 12 + 8, names + 2 - (TABLE_AT - 12 + 8));
         Kernel.Table t = Kernel.table(before);
-        assertWithMessage("start after the stray entry").that(t.start).isEqualTo(TABLE_AT);
-        assertWithMessage("count").that(t.count).isEqualTo(SYMS);
-        assertWithMessage("same table").that(t.digest).isEqualTo(abi);
+        assertWithMessage("start after the stray entry").that(t.start()).isEqualTo(TABLE_AT);
+        assertWithMessage("count").that(t.count()).isEqualTo(SYMS);
+        assertWithMessage("same table").that(t.digest()).isEqualTo(abi);
         byte[] after = good.clone();
         Bin.put32le(after, crcAt + 4, names - (crcAt + 4));          // the second CRC reads as a name offset
         t = Kernel.table(after);
-        assertWithMessage("count with a stray entry after the table").that(t.count).isEqualTo(SYMS);
-        assertWithMessage("the changed CRC is in the table").that(t.digest != null && !t.digest.equals(abi)).isTrue();
+        assertWithMessage("count with a stray entry after the table").that(t.count()).isEqualTo(SYMS);
+        assertWithMessage("the changed CRC is in the table").that(t.digest() != null && !t.digest().equals(abi)).isTrue();
     }
 
     /** no table, CRCs apart from the names, three sorted lists, too few symbols: no module interface */

@@ -3,12 +3,16 @@ package org.lumen.dsuinstall;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.BitSet;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
 
 /**
@@ -20,18 +24,22 @@ import java.util.TreeSet;
 public final class Blobs {
     private Blobs() {}
 
+    private static final long MAX_BYTES = 64L << 20;
+
+    // ---- the allow-list
+
     public static final class Line {
-        public String sha256, rel, src, bind;
+        public String sha256, rel, src;
         /**
          * from= sources, one per stock firmware whose original differs (HB: V6.16.24 and V6.17.12 audio policy):
-         * {sha256 of the stock original, its 'N,Md' deletes}; the one whose sha256 the stock file has is used.
+         * the sha256 of the stock original, and its 'N,Md' deletes. The one whose sha256 the stock file has is used.
          */
-        public final List<String[]> froms = new ArrayList<>();
+        public final Map<String, String> froms = new LinkedHashMap<>();
         /**
          * alt= copies, one per other stock firmware whose own file differs (X50: the v1.2.54 eye-protection pair):
-         * {firmware as ro.vendor.build.version.incremental says it, sha256}; taken as it is, only on that firmware.
+         * the firmware as ro.vendor.build.version.incremental says it, and the sha256. Taken as it is, only on that firmware.
          */
-        public final List<String[]> alts = new ArrayList<>();
+        public final Map<String, String> alts = new LinkedHashMap<>();
         /** need=eye: the eye-protection files are all base copies or all one firmware's alt= copies */
         public boolean eye;
     }
@@ -41,77 +49,78 @@ public final class Blobs {
         public List<Line> lines = new ArrayList<>();
     }
 
+    /** the lines of a list without its comments */
+    static List<String> lines(String text) { return text.lines().map(String::trim).filter(l -> !l.isEmpty() && !l.startsWith("#")).toList(); }
+
     public static Allow parse(String text) throws IOException {
         Allow a = new Allow();
-        for (String raw : text.split("\n")) {
-            String l = raw.trim();
-            if (l.isEmpty() || l.startsWith("#")) continue;
-            if (l.startsWith("set=")) { a.set = l.substring(4); continue; }
-            String[] f = l.split("\\s+");
-            if (f.length < 3 || f[0].length() != 64) throw new IOException("bad allow-list line: " + l);
-            Line x = new Line();
-            x.sha256 = f[0]; x.rel = f[1]; x.src = f[2];
-            for (int i = 3; i < f.length; i++) {
-                if (f[i].startsWith("bind=")) x.bind = f[i].substring(5);
-                else if (f[i].startsWith("from=")) {
-                    String v = f[i].substring(5);
-                    int c = v.indexOf(':');
-                    if (c != 64) throw new IOException("bad from= in " + l);
-                    String fs = v.substring(0, c), fd = v.substring(c + 1);
-                    if (!fd.matches("[0-9,d;]+")) throw new IOException("from= may only delete lines: " + l);
-                    for (String[] o : x.froms) if (o[0].equals(fs)) throw new IOException("from= given twice for " + fs + " in " + l);
-                    x.froms.add(new String[] {fs, fd});
-                } else if (f[i].startsWith("alt=")) {
-                    String v = f[i].substring(4);
-                    int c = v.indexOf(':');
-                    if (c < 0 || !v.substring(0, c).matches("v[0-9]+(\\.[0-9]+)+") || !v.substring(c + 1).matches("[0-9a-f]{64}"))
-                        throw new IOException("bad alt= in " + l);
-                    String af = v.substring(0, c), ah = v.substring(c + 1);
-                    for (String[] o : x.alts) if (o[0].equals(af)) throw new IOException("alt= given twice for " + af + " in " + l);
-                    if (ah.equals(x.sha256)) throw new IOException("alt= repeats the line's own sha256 in " + l);
-                    x.alts.add(new String[] {af, ah});
-                } else if (f[i].equals("need=eye")) {
-                    x.eye = true;
-                } else if (f[i].startsWith("need=") || f[i].startsWith("label=") || f[i].startsWith("mode=")) {
-                    // X50 (x50_blobs_allow.txt): need=eye all-or-none (this engine takes every line or none),
-                    // label= / mode= are applied by the image's lumen_blobs.sh at boot, not by the archive
-                } else throw new IOException("unknown option " + f[i] + " in " + l);
-            }
-            if (x.rel.startsWith("/") || x.rel.contains("..")) throw new IOException("bad path " + x.rel);
-            a.lines.add(x);
+        for (String l : lines(text)) {
+            if (l.startsWith("set=")) a.set = l.substring(4);
+            else a.lines.add(line(l));
         }
         if (a.set == null || a.lines.isEmpty()) throw new IOException("allow-list without set= or lines");
         return a;
     }
 
+    private static Line line(String l) throws IOException {
+        String[] f = l.split("\\s+");
+        if (f.length < 3 || f[0].length() != 64) throw new IOException("bad allow-list line: " + l);
+        Line x = new Line();
+        x.sha256 = f[0]; x.rel = f[1]; x.src = f[2];
+        for (String option : Arrays.asList(f).subList(3, f.length)) option(x, option, l);
+        if (x.rel.startsWith("/") || x.rel.contains("..")) throw new IOException("bad path " + x.rel);
+        return x;
+    }
+
+    private static void option(Line x, String option, String l) throws IOException {
+        int eq = option.indexOf('=');
+        String value = option.substring(eq + 1);
+        int colon = value.indexOf(':');
+        switch (option.substring(0, eq + 1)) {
+            case "from=" -> {
+                if (colon != 64) throw new IOException("bad from= in " + l);
+                String original = value.substring(0, colon), deletes = value.substring(colon + 1);
+                if (!deletes.matches("[0-9,d;]+")) throw new IOException("from= may only delete lines: " + l);
+                if (x.froms.putIfAbsent(original, deletes) != null) throw new IOException("from= given twice for " + original + " in " + l);
+            }
+            case "alt=" -> {
+                if (!value.matches("v[0-9]+(\\.[0-9]+)+:[0-9a-f]{64}")) throw new IOException("bad alt= in " + l);
+                String firmware = value.substring(0, colon), sha256 = value.substring(colon + 1);
+                if (sha256.equals(x.sha256)) throw new IOException("alt= repeats the line's own sha256 in " + l);
+                if (x.alts.putIfAbsent(firmware, sha256) != null) throw new IOException("alt= given twice for " + firmware + " in " + l);
+            }
+            case "need=" -> x.eye |= value.equals("eye");
+            // applied by the image's lumen_blobs.sh at boot, not by the archive
+            case "bind=", "label=", "mode=" -> { }
+            default -> throw new IOException("unknown option " + option + " in " + l);
+        }
+    }
+
     /** sed 'N,Md;K,Ld' on whole lines (1-based, inclusive), the only edit from= allows. */
     public static byte[] deleteLines(byte[] in, String sed) throws IOException {
-        List<long[]> del = new ArrayList<>();
+        BitSet deleted = new BitSet();
         for (String c : sed.split(";")) {
             if (c.isEmpty()) continue;
             if (!c.endsWith("d")) throw new IOException("not a delete: " + c);
-            String r = c.substring(0, c.length() - 1);
-            String[] p = r.split(",");
-            long a = Long.parseLong(p[0]), b = p.length > 1 ? Long.parseLong(p[1]) : a;
-            del.add(new long[] {a, b});
+            String[] range = c.substring(0, c.length() - 1).split(",");
+            int first = Integer.parseInt(range[0]), last = range.length > 1 ? Integer.parseInt(range[1]) : first;
+            if (first <= last) deleted.set(first, last + 1);
         }
-        ByteArrayOutputStream out = new ByteArrayOutputStream(in.length);
-        long line = 1;
-        int start = 0;
-        for (int i = 0; i <= in.length; i++) {
-            if (i == in.length || in[i] == '\n') {
-                int end = i < in.length ? i + 1 : i;
-                if (end > start) {
-                    boolean drop = false;
-                    for (long[] d : del) if (line >= d[0] && line <= d[1]) { drop = true; break; }
-                    if (!drop) out.write(in, start, end - start);
-                }
-                line++;
-                start = end;
-            }
-        }
-        return out.toByteArray();
+        String[] lines = new String(in, StandardCharsets.ISO_8859_1).split("(?<=\n)");   // one character for each byte, whatever is in the file
+        StringBuilder out = new StringBuilder(in.length);
+        for (int i = 0; i < lines.length; i++) if (!deleted.get(i + 1)) out.append(lines[i]);
+        return out.toString().getBytes(StandardCharsets.ISO_8859_1);
     }
+
+    /** the sha256 this line accepts on this stock firmware: its own, and the alt= one of exactly this firmware */
+    static boolean accepts(Line l, String h, String firmware) { return h.equals(l.sha256) || altOf(l, h, firmware); }
+
+    static boolean altOf(Line l, String h, String firmware) {
+        String fw = Revisions.normalize(firmware);
+        return !fw.isEmpty() && l.alts.entrySet().stream().anyMatch(alt -> alt.getValue().equals(h) && Revisions.normalize(alt.getKey()).equals(fw));
+    }
+
+    // ---- the files
 
     /** Where a stock file lives while the stock slot is mounted: maps stock paths to files. */
     public interface StockView {
@@ -119,7 +128,7 @@ public final class Blobs {
         File resolve(String stockPath) throws IOException;
 
         /** after resolve() gave null: why (e.g. the stock APEX cannot be read), or null when it is simply not there */
-        default String why(String stockPath) { return null; }
+        default String why() { return null; }
     }
 
     public static final class Collected {
@@ -131,68 +140,62 @@ public final class Blobs {
         public String extra;
     }
 
-    /** Every allow-listed file from the stock slot, each checked; throws naming the first that does not match. */
-    public static Collected collect(Allow a, StockView v) throws IOException { return collect(a, v, null, ""); }
-
-    /** the sha256 this line accepts on this stock firmware: its own, and the alt= one of exactly this firmware */
-    static boolean accepts(Line l, String h, String firmware) {
-        return h.equals(l.sha256) || altOf(l, h, firmware);
-    }
-
-    static boolean altOf(Line l, String h, String firmware) {
-        String fw = Revisions.normalize(firmware);
-        if (fw.isEmpty()) return false;
-        for (String[] a : l.alts) if (a[1].equals(h) && Revisions.normalize(a[0]).equals(fw)) return true;
-        return false;
-    }
+    /** the bytes of a line and where they are from, or why there are none */
+    private record Found(byte[] data, String from, String why) { }
 
     /**
-     * The same, with a second source: the files of the source slot's own lumen_blobs partition (a slot that runs a
+     * Every allow-listed file from the stock slot, each checked; throws naming the first that does not match. A second source is
+     * {@code partition}, null without one: the files of the source slot's own lumen_blobs partition (a slot that runs a
      * public Lumen OS image keeps them there, its /system has 0-byte placeholders). Stock files are tried first.
      */
-    public static Collected collect(Allow a, StockView v, java.util.Map<String, byte[]> partition, String firmware)
-            throws IOException {
+    public static Collected collect(Allow a, StockView v, Map<String, byte[]> partition, String firmware) throws IOException {
         Collected c = new Collected();
         c.set = a.set;
         int eyeBase = 0, eyeAlt = 0;
         for (Line l : a.lines) {
-            byte[] got = null;
-            String from = null, why = "not found in the stock slot";
-            for (String p : new String[] {l.src, "/system/" + l.rel}) {
-                File f = v.resolve(p);
-                if (f == null || !f.isFile()) {
-                    // the reason of the stock source (live Z9X 2026-11-11: an unreadable stock APEX said only "not found")
-                    String w = p.equals(l.src) ? v.why(p) : null;
-                    if (w != null) why = p + ": " + w;
-                    continue;
-                }
-                if (f.length() > 64L << 20) { why = p + " is too large"; continue; }
-                byte[] b = readAll(f);
-                String h = Bin.hex(Bin.sha256(b));
-                if (accepts(l, h, firmware)) { got = b; from = p + (h.equals(l.sha256) ? "" : " (v" + Revisions.normalize(firmware) + ")"); break; }
-                for (String[] o : l.froms) {
-                    if (!h.equals(o[0])) continue;
-                    byte[] d = deleteLines(b, o[1]);
-                    if (Bin.hex(Bin.sha256(d)).equals(l.sha256)) { got = d; from = p + " (derived from " + o[0].substring(0, 8) + ")"; }
-                    break;
-                }
-                if (got != null) break;
-                why = p + " has sha256 " + h + ", not the allow-listed one";
-            }
-            if (got == null && partition != null && partition.containsKey(l.rel)
-                    && accepts(l, Bin.hex(Bin.sha256(partition.get(l.rel))), firmware)) {
-                got = partition.get(l.rel);
-                from = "lumen_blobs partition of the source slot";
-            }
-            if (got == null) throw new IOException(l.rel + ": " + why);
-            if (l.eye) { if (Bin.hex(Bin.sha256(got)).equals(l.sha256)) eyeBase++; else eyeAlt++; }
-            c.rels.add(l.rel); c.data.add(got); c.sources.add(from);
+            Found found = inStock(l, v, firmware);
+            byte[] ours = partition == null ? null : partition.get(l.rel);
+            if (found.data == null && ours != null && accepts(l, Bin.hex(Bin.sha256(ours)), firmware))
+                found = new Found(ours, "lumen_blobs partition of the source slot", null);
+            if (found.data == null) throw new IOException(l.rel + ": " + found.why);
+            if (l.eye) { if (Bin.hex(Bin.sha256(found.data)).equals(l.sha256)) eyeBase++; else eyeAlt++; }
+            c.rels.add(l.rel); c.data.add(found.data); c.sources.add(found.from);
         }
         if (eyeBase > 0 && eyeAlt > 0)
             throw new IOException("the eye-protection files are of two firmwares (" + eyeBase + " base, " + eyeAlt + " v"
                     + Revisions.normalize(firmware) + ")");
         return c;
     }
+
+    private static Found inStock(Line l, StockView v, String firmware) throws IOException {
+        String why = "not found in the stock slot";
+        for (String p : new String[] {l.src, "/system/" + l.rel}) {
+            File f = v.resolve(p);
+            if (f == null || !f.isFile()) {
+                // the reason of the stock source (live Z9X 2026-11-11: an unreadable stock APEX said only "not found")
+                if (p.equals(l.src) && v.why() != null) why = p + ": " + v.why();
+                continue;
+            }
+            if (f.length() > MAX_BYTES) { why = p + " is too large"; continue; }
+            Found found = accepted(l, p, Files.readAllBytes(f.toPath()), firmware);
+            if (found.data != null) return found;
+            why = found.why;
+        }
+        return new Found(null, null, why);
+    }
+
+    /** the bytes of the stock as they are, or with the deletes of from= */
+    private static Found accepted(Line l, String path, byte[] b, String firmware) throws IOException {
+        String h = Bin.hex(Bin.sha256(b)), deletes = l.froms.get(h);
+        if (accepts(l, h, firmware)) return new Found(b, path + (h.equals(l.sha256) ? "" : " (v" + Revisions.normalize(firmware) + ")"), null);
+        if (deletes != null) {
+            byte[] derived = deleteLines(b, deletes);
+            if (Bin.hex(Bin.sha256(derived)).equals(l.sha256)) return new Found(derived, path + " (derived from " + h.substring(0, 8) + ")", null);
+        }
+        return new Found(null, null, path + " has sha256 " + h + ", not the allow-listed one");
+    }
+
+    // ---- the partition
 
     public static byte[] manifest(Collected c) {
         StringBuilder m = new StringBuilder("set=").append(c.set).append('\n');
@@ -206,7 +209,7 @@ public final class Blobs {
     /** The partition image: a ustar archive of MANIFEST + the files (directories listed), padded to size. */
     public static byte[] image(Collected c, int size) throws IOException {
         TreeSet<String> names = new TreeSet<>();   // C-locale order, as the installer's `LC_ALL=C sort`
-        java.util.Map<String, byte[]> files = new java.util.HashMap<>();
+        Map<String, byte[]> files = new HashMap<>();
         files.put("MANIFEST", manifest(c));
         names.add("MANIFEST");
         for (int i = 0; i < c.rels.size(); i++) {
@@ -227,17 +230,17 @@ public final class Blobs {
         t.write(new byte[1024]);
         byte[] tar = t.toByteArray();
         if (tar.length > size) throw new IOException("blobs archive " + tar.length + " bytes > partition " + size);
-        return java.util.Arrays.copyOf(tar, size);
+        return Arrays.copyOf(tar, size);
     }
 
+    private static final byte[] END = new byte[512];
+
     /** Regular files of a ustar archive (the lumen_blobs partition), by name; anything else is skipped. */
-    public static java.util.Map<String, byte[]> untar(byte[] t) throws IOException {
-        java.util.Map<String, byte[]> out = new java.util.LinkedHashMap<>();
+    public static Map<String, byte[]> untar(byte[] t) throws IOException {
+        Map<String, byte[]> out = new LinkedHashMap<>();
         int p = 0;
         while (p + 512 <= t.length) {
-            boolean zero = true;
-            for (int i = p; i < p + 512; i++) if (t[i] != 0) { zero = false; break; }
-            if (zero) break;
+            if (Arrays.equals(t, p, p + 512, END, 0, 512)) break;
             String name = Bin.cstr(t, p, 100);
             String prefix = Bin.cstr(t, p + 345, 155);
             if (!prefix.isEmpty()) name = prefix + "/" + name;
@@ -246,7 +249,7 @@ public final class Blobs {
             char type = (char) t[p + 156];
             if (size < 0 || p + 512 + size > t.length) throw new IOException("tar member " + name + " out of range");
             if ((type == '0' || type == 0) && !name.startsWith("/") && !name.contains(".."))
-                out.put(name, java.util.Arrays.copyOfRange(t, p + 512, p + 512 + (int) size));
+                out.put(name, Arrays.copyOfRange(t, p + 512, p + 512 + (int) size));
             p += 512 + (int) ((size + 511) / 512 * 512);
         }
         return out;
@@ -269,7 +272,7 @@ public final class Blobs {
         System.arraycopy("root".getBytes(StandardCharsets.US_ASCII), 0, h, 297, 4);
         octal(h, 329, 8, 0);
         octal(h, 337, 8, 0);
-        java.util.Arrays.fill(h, 148, 156, (byte) ' ');
+        Arrays.fill(h, 148, 156, (byte) ' ');
         long sum = 0;
         for (byte b : h) sum += b & 0xff;
         byte[] cs = String.format("%06o", sum).getBytes(StandardCharsets.US_ASCII);
@@ -282,14 +285,5 @@ public final class Blobs {
         byte[] s = String.format("%0" + (len - 1) + "o", v).getBytes(StandardCharsets.US_ASCII);
         System.arraycopy(s, 0, h, off, len - 1);
         h[off + len - 1] = 0;
-    }
-
-    static byte[] readAll(File f) throws IOException {
-        try (InputStream in = new FileInputStream(f)) {
-            ByteArrayOutputStream o = new ByteArrayOutputStream((int) Math.max(16, f.length()));
-            byte[] b = new byte[65536];
-            for (int k; (k = in.read(b)) > 0; ) o.write(b, 0, k);
-            return o.toByteArray();
-        }
     }
 }

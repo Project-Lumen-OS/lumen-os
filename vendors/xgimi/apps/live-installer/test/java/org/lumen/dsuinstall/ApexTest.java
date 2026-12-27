@@ -25,8 +25,8 @@ final class ApexTest {
             Files.write(f.toPath(), Scenario.apexZip("com.android.vndk.v34", payload, capex));
             assertWithMessage("name").that(Apex.nameOf(f)).isEqualTo("com.android.vndk.v34");
             Apex.Payload p = Apex.payload(f, d);
-            byte[] got = new byte[(int) p.size];
-            try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(p.file, "r")) { r.seek(p.offset); r.readFully(got); }
+            byte[] got = new byte[(int) p.size()];
+            try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(p.file(), "r")) { r.seek(p.offset()); r.readFully(got); }
             assertWithMessage("payload bytes (capex " + capex + ")").that(Arrays.equals(got, payload)).isTrue();
         }
     }

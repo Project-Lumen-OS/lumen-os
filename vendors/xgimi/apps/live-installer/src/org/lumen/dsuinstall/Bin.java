@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.dsuinstall;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
+import java.util.HexFormat;
+import java.util.zip.CRC32;
 
 /** Little helpers for the binary formats (pure Java, no Android classes: the host tests run this file as is). */
 public final class Bin {
@@ -41,7 +48,7 @@ public final class Bin {
     public static String cstr(byte[] b, int o, int n) {
         int e = o;
         while (e < o + n && e < b.length && b[e] != 0) e++;
-        return new String(b, o, e - o, java.nio.charset.StandardCharsets.US_ASCII);
+        return new String(b, o, e - o, StandardCharsets.US_ASCII);
     }
 
     public static byte[] slice(byte[] b, int o, int n) {
@@ -66,26 +73,18 @@ public final class Bin {
 
     public static byte[] sha256(byte[] b) { return sha256(b, 0, b.length); }
 
-    public static String hex(byte[] b) {
-        StringBuilder s = new StringBuilder(b.length * 2);
-        for (byte x : b) s.append(Character.forDigit((x >> 4) & 15, 16)).append(Character.forDigit(x & 15, 16));
-        return s.toString();
-    }
-
-    public static byte[] unhex(String s) {
-        if (s.length() % 2 != 0) throw new IllegalArgumentException("odd hex length");
-        byte[] r = new byte[s.length() / 2];
-        for (int i = 0; i < r.length; i++) {
-            int hi = Character.digit(s.charAt(2 * i), 16), lo = Character.digit(s.charAt(2 * i + 1), 16);
-            if (hi < 0 || lo < 0) throw new IllegalArgumentException("not hex: " + s);
-            r[i] = (byte) (hi << 4 | lo);
-        }
+    /** both, one after the other */
+    static byte[] join(byte[] a, byte[] b) {
+        byte[] r = Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, r, a.length, b.length);
         return r;
     }
 
+    public static String hex(byte[] b) { return HexFormat.of().formatHex(b); }
+
     /** CRC-32 (zlib), as libboot_control computes it over bootloader_control. */
     public static long crc32(byte[] b, int o, int n) {
-        java.util.zip.CRC32 c = new java.util.zip.CRC32();
+        CRC32 c = new CRC32();
         c.update(b, o, n);
         return c.getValue();
     }
@@ -100,6 +99,15 @@ public final class Bin {
             f.readFully(off, buf, 0, k);
             d.update(buf, 0, k);
             off += k;
+        }
+        return hex(d.digest());
+    }
+
+    static String sha256Of(File f) throws IOException {
+        MessageDigest d = sha256();
+        try (InputStream in = Files.newInputStream(f.toPath())) {
+            byte[] buf = new byte[1 << 16];
+            for (int k; (k = in.read(buf)) > 0; ) d.update(buf, 0, k);
         }
         return hex(d.digest());
     }

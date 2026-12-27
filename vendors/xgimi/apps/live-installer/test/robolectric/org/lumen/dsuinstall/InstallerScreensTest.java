@@ -94,12 +94,12 @@ public final class InstallerScreensTest {
     private static Map<String, Consumer<Installer>> screens() {
         Map<String, Consumer<Installer>> all = new LinkedHashMap<>();
         all.put("welcome", a -> {
-            a.offer.kind = GoogleKind.ADDON;
+            a.offer = new Google.Offer(GoogleKind.ADDON, false, null, "");
             a.googleOn = a.statsOn = true;
             a.showIntro();
         });
         all.put("welcome, both off", a -> {
-            a.offer.kind = GoogleKind.ADDON;
+            a.offer = new Google.Offer(GoogleKind.ADDON, false, null, "");
             a.googleOn = a.statsOn = false;
             a.showIntro();
         });

@@ -24,14 +24,14 @@ import org.junit.jupiter.api.function.Executable;
 final class PlannerTest {
     private static Lp.Metadata stock() { return Scenario.table("hb", false, false); }
 
-    private interface Change { void on(Lp.Metadata table, Lp.Spec spec); }
+    private interface Change { void on(Lp.Metadata table, LpPlan.Spec spec); }
 
     /** a plan on the table of the made-up HB after a change of the table or of what is asked */
-    private static Lp.Plan planned(Change c) throws Exception {
+    private static LpPlan planned(Change c) throws Exception {
         Lp.Metadata m = stock();
-        Lp.Spec sp = hbSpec();
+        LpPlan.Spec sp = hbSpec();
         c.on(m, sp);
-        return Lp.planInactive(Scenario.buildHead(m, 3, 65536, 4096), sp);
+        return LpPlan.of(Scenario.buildHead(m, 3, 65536, 4096), sp);
     }
 
     private static Lp.Group group(Lp.Metadata m, String name) { return m.groups.stream().filter(g -> g.name.equals(name)).findFirst().get(); }
@@ -43,16 +43,16 @@ final class PlannerTest {
     /** the new system and the files of the stock behind the stock, each at a whole MiB, and the partitions of the stock shared */
     @Test
     void theNewTable() throws Exception {
-        Lp.Plan p = planned((m, sp) -> { });
+        LpPlan p = planned((m, sp) -> { });
         assertThat(p.targetSlot).isEqualTo(1);
         assertThat(p.shared).containsExactly("vendor_b", "product_b", "system_ext_b").inOrder();
-        Lp.Placement system = p.placed.get("system_b"), blobs = p.placed.get("lumen_blobs_b");
-        assertThat(system.startSector).isEqualTo(Scenario.STOCK_END);
-        assertThat(blobs.startSector).isEqualTo((system.startSector + system.numSectors + 2047) / 2048 * 2048);
+        Sectors system = p.placed.get("system_b"), blobs = p.placed.get("lumen_blobs_b");
+        assertThat(system.start()).isEqualTo(Scenario.STOCK_END);
+        assertThat(blobs.start()).isEqualTo((system.end() + 2047) / 2048 * 2048);
         assertThat(p.table.find("system_b").group + " " + p.table.find("lumen_blobs_b").group).isEqualTo("group_oem_b default");
         for (Lp.Partition q : p.table.parts) assertThat(q.name).endsWith("_b");
         // the Z9X shares the vendor alone
-        Lp.Plan z = planned((m, sp) -> { sp.share.clear(); sp.share.addAll(Scenario.Z9X.share); sp.drop.addAll(Scenario.Z9X.drop); });
+        LpPlan z = planned((m, sp) -> { sp.share.clear(); sp.share.addAll(Scenario.Z9X.share); sp.drop.addAll(Scenario.Z9X.drop); });
         assertThat(z.shared).containsExactly("vendor_b");
         assertThat(z.dropped).containsExactly("product_b", "system_ext_b");
     }
@@ -60,24 +60,24 @@ final class PlannerTest {
     /** the table and the place of the new system that the first prototype made of this projector, see LpTest */
     @Test
     void theTableIsThatOfTheFirstPrototype() throws Exception {
-        Lp.Spec sp = new Lp.Spec();
+        LpPlan.Spec sp = new LpPlan.Spec();
         sp.fresh.put(Profile.SYSTEM, 633720832L);
         sp.share.addAll(Arrays.asList("vendor", "product", "system_ext"));
-        Lp.Plan lp = Lp.planInactive(Updates.z9xHead(1), sp);
+        LpPlan lp = LpPlan.of(Updates.z9xHead(1), sp);
         assertThat(lp.newTableSha256).isEqualTo("63a63889ca810e042b95909b5e4afa16ff675e7ee7b5cd99ae9c196a357a7462");
-        assertThat(lp.placed.get("system_b").startSector).isEqualTo(5146624);
+        assertThat(lp.placed.get("system_b").start()).isEqualTo(5146624);
     }
 
     /** the trial image, the files of the stock and Google services fit into a real Z9X beside its stock */
     @Test
     void theRealSizesFitWithGoogleServices() throws Exception {
         String al = new String(Files.readAllBytes(new File(System.getProperty("lumen.root"), "release/ota/image/gapps_allow.txt").toPath()), StandardCharsets.UTF_8);
-        Lp.Spec sp = Updates.z9xSpec("_a", "_b");
+        LpPlan.Spec sp = Updates.z9xSpec("_a", "_b");
         sp.fresh.put(Google.PART, Erofs.layout(Google.items(Google.parseAllow(al).get(0))).bytes());
         sp.drop.remove(Google.PART);
-        Lp.Plan lp = Lp.planInactive(Updates.z9xHead(1), sp);
+        LpPlan lp = LpPlan.of(Updates.z9xHead(1), sp);
         long used = 0;
-        for (Lp.Placement pl : lp.placed.values()) used += pl.bytes();
+        for (Sectors pl : lp.placed.values()) used += pl.bytes();
         assertThat(lp.freeBytesBefore - used).isGreaterThan(200L << 20);
     }
 
@@ -97,7 +97,7 @@ final class PlannerTest {
     /** a partition without a slot stays as it is, one in the group of the copies too, and then the group stays */
     @Test
     void whatHasNoSlotIsKept() throws Exception {
-        Lp.Plan p = planned((m, sp) -> {
+        LpPlan p = planned((m, sp) -> {
             m.parts.add(Scenario.part("factory", "default", 60000, 8));
             Lp.Group g = new Lp.Group();
             g.name = "cow";
@@ -111,7 +111,7 @@ final class PlannerTest {
         assertThat(p.table.find("system_a-cow")).isNull();
         assertThat(p.cleared).containsExactly("system_a-cow");
         // the group of the copies goes with them only: an empty one of the stock is left as it is
-        Lp.Plan empty = planned((m, sp) -> { Lp.Group g = new Lp.Group(); g.name = "cow"; m.groups.add(g); });
+        LpPlan empty = planned((m, sp) -> { Lp.Group g = new Lp.Group(); g.name = "cow"; m.groups.add(g); });
         assertThat(group(empty.table, "cow")).isNotNull();
     }
 
@@ -128,8 +128,8 @@ final class PlannerTest {
     @Test
     void theLastPieceOfSuper() throws Exception {
         long left = 64 * Scenario.MIB - Scenario.STOCK_END * 512;
-        Lp.Plan p = planned((m, sp) -> { sp.fresh.clear(); sp.fresh.put("system", left); });
-        assertThat(p.placed.get("system_b").startSector).isEqualTo(Scenario.STOCK_END);
+        LpPlan p = planned((m, sp) -> { sp.fresh.clear(); sp.fresh.put("system", left); });
+        assertThat(p.placed.get("system_b").start()).isEqualTo(Scenario.STOCK_END);
         assertThat(p.freeBytesBefore).isEqualTo(left);
         // the order of the partitions in the table does not matter
         assertThat(planned((m, sp) -> { java.util.Collections.reverse(m.parts); sp.fresh.clear(); sp.fresh.put("system", left); }).freeBytesBefore).isEqualTo(left);
@@ -140,18 +140,20 @@ final class PlannerTest {
                 + "metadata slots): system_a@0,1,2 1-9; vendor_a@0,1,2 9-13; product_a@0,1,2 13-15; system_ext_a@0,1,2 15-16)");
     }
 
+    private static LpSpace.Taken taken(long from, long to, String partition, int slot) { return new LpSpace.Taken(new Sectors(from, to - from), partition, slot); }
+
     /** free space is counted in whole aligned pieces, whatever overlaps or lies side by side */
     @Test
     void theFreeSpace() {
         Lp.BlockDevice b = new Lp.BlockDevice();
         b.firstLogicalSector = 2048; b.size = 20480 * 512L;
-        List<Lp.Range> taken = Arrays.asList(new Lp.Range(2048, 4096, "x@0"), new Lp.Range(3000, 3500, "y@1"), new Lp.Range(4096, 4100, "z@2"), new Lp.Range(8192, 10240, "x@1"));
+        List<LpSpace.Taken> taken = Arrays.asList(taken(2048, 4096, "x", 0), taken(3000, 3500, "y", 1), taken(4096, 4100, "z", 2), taken(8192, 10240, "x", 1));
         // 4100 is no start of a piece, 6144 is: 6144 to 8192, and 10240 to the end
-        assertThat(Lp.freeBytes(taken, b, 2048)).isEqualTo((2048 + 10240) * 512L);
-        assertThat(Lp.freeBytes(taken, b, 1)).isEqualTo((8192 - 4100 + 10240) * 512L);
-        assertThat(Lp.freeBytes(Arrays.asList(new Lp.Range(2048, 20480, "x@0")), b, 2048)).isEqualTo(0);
-        assertThat(Lp.room(taken, b, 2048)).isEqualTo("6 MiB free, largest piece 5 MiB of 10 MiB; taken (MiB from the start, metadata slots): x@0 1-2; y@1 1-1; z@2 2-2; x@1 4-5");
-        assertThat(Lp.room(Arrays.asList(new Lp.Range(12288, 20480, "new"), new Lp.Range(2048, 4096, "x@0"), new Lp.Range(2048, 4096, "x@2")), b, 2048))
+        assertThat(new LpSpace(taken, b, 2048).freeBytes()).isEqualTo((2048 + 10240) * 512L);
+        assertThat(new LpSpace(taken, b, 1).freeBytes()).isEqualTo((8192 - 4100 + 10240) * 512L);
+        assertThat(new LpSpace(Arrays.asList(taken(2048, 20480, "x", 0)), b, 2048).freeBytes()).isEqualTo(0);
+        assertThat(new LpSpace(taken, b, 2048).room()).isEqualTo("6 MiB free, largest piece 5 MiB of 10 MiB; taken (MiB from the start, metadata slots): x@0 1-2; y@1 1-1; z@2 2-2; x@1 4-5");
+        assertThat(new LpSpace(Arrays.asList(taken(12288, 20480, "new", LpSpace.PLANNED), taken(2048, 4096, "x", 0), taken(2048, 4096, "x", 2)), b, 2048).room())
                 .isEqualTo("4 MiB free, largest piece 4 MiB of 10 MiB; taken (MiB from the start, metadata slots): x@0,2 1-2; new@new 6-10");
     }
 
@@ -161,33 +163,33 @@ final class PlannerTest {
         Lp.Metadata m = stock();
         m.parts.removeIf(p -> p.name.endsWith("_b"));
         int free = 0;
-        while (Lp.planInactive(Scenario.buildHead(m, 3, 65536, 4096), Updates.hbSpec()).blob.length % 512 != 0) {
+        while (LpPlan.of(Scenario.buildHead(m, 3, 65536, 4096), Updates.hbSpec()).blob.length % 512 != 0) {
             // a group is 48 bytes, a partition 52
             if (++free % 13 != 0) m.parts.add(Scenario.part("free" + free, "default", 0, 0));
             else { Lp.Group g = new Lp.Group(); g.name = "group" + free; m.groups.add(g); }
         }
-        int size = Lp.planInactive(Scenario.buildHead(m, 3, 65536, 4096), Updates.hbSpec()).blob.length;
-        assertThat(Lp.planInactive(Scenario.buildHead(m, 3, size, 4096), Updates.hbSpec()).blob).hasLength(size);
-        Lp.Spec more = Updates.hbSpec();
+        int size = LpPlan.of(Scenario.buildHead(m, 3, 65536, 4096), Updates.hbSpec()).blob.length;
+        assertThat(LpPlan.of(Scenario.buildHead(m, 3, size, 4096), Updates.hbSpec()).blob).hasLength(size);
+        LpPlan.Spec more = Updates.hbSpec();
         more.fresh.put("more", 4096L);
-        refused("new table " + (size + 52 + 24) + " bytes > metadata_max_size", () -> Lp.planInactive(Scenario.buildHead(m, 3, size, 4096), more));
+        refused("new table " + (size + 52 + 24) + " bytes > metadata_max_size", () -> LpPlan.of(Scenario.buildHead(m, 3, size, 4096), more));
     }
 
     /** update_engine names 512 bytes for an alignment, and a partition may end anywhere: a place still starts at 4 KiB */
     @Test
     void everyPlaceIsAligned() throws Exception {
-        Lp.Plan p = planned((m, sp) -> {
+        LpPlan p = planned((m, sp) -> {
             m.bdevs.get(0).alignment = 512;
             m.find("system_ext_a").extents.get(0).numSectors--;
         });
-        for (Lp.Placement pl : p.placed.values()) assertThat(pl.startSector % 8).isEqualTo(0);
-        assertThat(p.placed.get("system_b").startSector).isEqualTo(Scenario.STOCK_END);
+        for (Sectors pl : p.placed.values()) assertThat(pl.start() % 8).isEqualTo(0);
+        assertThat(p.placed.get("system_b").start()).isEqualTo(Scenario.STOCK_END);
     }
 
     /** an update marks what it has written: a shared partition keeps the mark with its data, a new one has none */
     @Test
     void theMarkOfAnUpdateStaysWithTheShared() throws Exception {
-        Lp.Plan p = planned((m, sp) -> { for (Lp.Partition q : m.parts) q.attributes = Lp.ATTR_READONLY | Lp.ATTR_UPDATED; });
+        LpPlan p = planned((m, sp) -> { for (Lp.Partition q : m.parts) q.attributes = Lp.ATTR_READONLY | Lp.ATTR_UPDATED; });
         assertThat(p.table.find("system_b").attributes).isEqualTo(Lp.ATTR_READONLY);
         assertThat(p.table.find("lumen_blobs_b").attributes).isEqualTo(Lp.ATTR_NONE);
         for (String n : Scenario.HB.share) assertThat(p.table.find(n + "_b").attributes).isEqualTo(Lp.ATTR_READONLY | Lp.ATTR_UPDATED);
@@ -196,7 +198,7 @@ final class PlannerTest {
     /** a table that an update of the stock has written knows only its own slot: the group of the other one is made like it */
     @Test
     void theGroupOfTheOtherSlotIsMadeFromTheRunningOne() throws Exception {
-        Lp.Plan p = planned((m, sp) -> {
+        LpPlan p = planned((m, sp) -> {
             m.parts.removeIf(q -> q.name.endsWith("_b"));
             m.groups.removeIf(g -> g.name.equals("group_oem_b"));
             group(m, "group_oem_a").flags = 7;
@@ -222,8 +224,8 @@ final class PlannerTest {
         return m;
     }
 
-    private static Lp.Spec stale(String... names) {
-        Lp.Spec sp = hbSpec();
+    private static LpPlan.Spec stale(String... names) {
+        LpPlan.Spec sp = hbSpec();
         sp.staleCow.addAll(Arrays.asList(names));
         return sp;
     }
@@ -234,31 +236,31 @@ final class PlannerTest {
         long at = Scenario.STOCK_END;
         String[] two = {"system_a-cow", "vendor_a-cow"};
         byte[] head = Scenario.buildHead(stock(), 3, 65536, 4096), run = with(head, 0, cows(stock(), "cow", at, two));
-        Lp.Plan p = Lp.planInactive(run, stale(two));
-        assertThat(p.placed.get("system_b").startSector).isEqualTo(at);
+        LpPlan p = LpPlan.of(run, stale(two));
+        assertThat(p.placed.get("system_b").start()).isEqualTo(at);
         assertThat(p.cleared).containsExactlyElementsIn(two).inOrder();
         assertThat(p.table.groups.stream().map(g -> g.name).toArray()).asList().containsExactly("default", "group_oem_a", "group_oem_b");
         assertThat(p.freeBytesBefore - p.freeBytesKept).isEqualTo(2 << 20);
-        assertThat(Lp.freeFor(run, stale(two))).isEqualTo(p.freeBytesBefore);
+        assertThat(LpPlan.freeFor(run, stale(two))).isEqualTo(p.freeBytesBefore);
         // what a refusal says is free: the old table of the slot counts, whatever is in it but the copies of an update, and the other tables do not
         byte[] old = with(run, 1, cows(stock(), "default", at, "odm_b")), copies = with(run, 1, cows(stock(), "cow", at, "system_b-cow"));
-        assertThat(Lp.freeFor(old, stale(two))).isEqualTo(p.freeBytesBefore);
-        assertThat(Lp.freeFor(copies, stale(two))).isEqualTo(p.freeBytesBefore - (1 << 20));
-        assertThat(Lp.freeFor(with(run, 2, cows(stock(), "cow", at, two)), stale(two))).isEqualTo(p.freeBytesBefore - (2 << 20));
+        assertThat(LpPlan.freeFor(old, stale(two))).isEqualTo(p.freeBytesBefore);
+        assertThat(LpPlan.freeFor(copies, stale(two))).isEqualTo(p.freeBytesBefore - (1 << 20));
+        assertThat(LpPlan.freeFor(with(run, 2, cows(stock(), "cow", at, two)), stale(two))).isEqualTo(p.freeBytesBefore - (2 << 20));
         // the same names in the spare table are not proven by anybody
-        assertThat(Lp.planInactive(with(run, 2, cows(stock(), "cow", at, two)), stale(two)).placed.get("system_b").startSector).isEqualTo(at + 4096);
+        assertThat(LpPlan.of(with(run, 2, cows(stock(), "cow", at, two)), stale(two)).placed.get("system_b").start()).isEqualTo(at + 4096);
         // the old table: free when it is named and in the group of the copies, taken otherwise
         for (Object[] x : new Object[][] {{"cow", true, at}, {"default", true, at + 2048}, {"cow", false, at + 2048}}) {
             byte[] h = with(run, 1, cows(stock(), (String) x[0], at, "system_b-cow"));
-            Lp.Spec sp = stale(two);
+            LpPlan.Spec sp = stale(two);
             if ((Boolean) x[1]) sp.staleOld.add("system_b-cow");
-            assertWithMessage(x[0] + " " + x[1]).that(Lp.planInactive(h, sp).placed.get("system_b").startSector).isEqualTo(x[2]);
+            assertWithMessage(x[0] + " " + x[1]).that(LpPlan.of(h, sp).placed.get("system_b").start()).isEqualTo(x[2]);
         }
         // an update that never started has them in the old table alone
-        Lp.Spec alone = hbSpec();
+        LpPlan.Spec alone = hbSpec();
         alone.staleOld.add("system_b-cow");
-        Lp.Plan q = Lp.planInactive(with(head, 1, cows(stock(), "cow", at, "system_b-cow")), alone);
-        assertThat(q.placed.get("system_b").startSector).isEqualTo(at);
+        LpPlan q = LpPlan.of(with(head, 1, cows(stock(), "cow", at, "system_b-cow")), alone);
+        assertThat(q.placed.get("system_b").start()).isEqualTo(at);
         assertThat(q.freeBytesBefore - q.freeBytesKept).isEqualTo(1 << 20);
     }
 
@@ -270,12 +272,12 @@ final class PlannerTest {
             Lp.Metadata m = cows(stock(), "cow", 61440, "system_a-cow", "odm_a");
             if (no.equals("vendor_a-cow")) cows(m, "default", 71680, no);
             byte[] head = Scenario.buildHead(m, 3, 65536, 4096);
-            refused("stale COW partition " + no + " is not a -cow partition of group cow", () -> Lp.planInactive(head, stale("system_a-cow", no)));
+            refused("stale COW partition " + no + " is not a -cow partition of group cow", () -> LpPlan.of(head, stale("system_a-cow", no)));
         }
         byte[] clean = Scenario.buildHead(cows(stock(), "cow", 61440, "system_a-cow"), 3, 65536, 4096);
-        Lp.Spec other = stale("system_a-cow");
+        LpPlan.Spec other = stale("system_a-cow");
         other.staleOld.add("system_b");
-        refused("old COW partition system_b is not a -cow partition", () -> Lp.planInactive(clean, other));
+        refused("old COW partition system_b is not a -cow partition", () -> LpPlan.of(clean, other));
     }
 
     /** the sizes of a real Z9X after two updates of the stock: their copies fill super, and cleared the image fits */
@@ -286,17 +288,17 @@ final class PlannerTest {
         List<String> stale = cowNames(run), old = cowNames(Lp.readSlot(head, 1, false));
         assertThat(stale).containsExactly("system_a-cow", "vendor_a-cow");
         assertThat(old).containsExactly("system_b-cow", "vendor_b-cow");
-        refused("source table has -cow partitions", () -> Lp.planInactive(head, z9xSpec("_a", "_b")));
-        Lp.Spec sp = z9xSpec("_a", "_b");
+        refused("source table has -cow partitions", () -> LpPlan.of(head, z9xSpec("_a", "_b")));
+        LpPlan.Spec sp = z9xSpec("_a", "_b");
         sp.staleCow.addAll(stale);
-        refused("no free region", () -> Lp.planInactive(head, sp));
+        refused("no free region", () -> LpPlan.of(head, sp));
         sp.staleOld.addAll(old);
-        Lp.Plan p = Lp.planInactive(head, sp);
+        LpPlan p = LpPlan.of(head, sp);
         assertThat(p.cleared).isEqualTo(stale);
         assertThat(p.ignoredOld).isEqualTo(old);
         assertThat(p.freeBytesKept).isLessThan(16L << 20);
         assertThat(p.freeBytesBefore).isGreaterThan(1800L << 20);
-        assertThat(Lp.freeFor(head, sp)).isEqualTo(p.freeBytesBefore);
+        assertThat(LpPlan.freeFor(head, sp)).isEqualTo(p.freeBytesBefore);
         assertThat(p.table.find("vendor_b").extents.get(0).targetData).isEqualTo(run.find("vendor_a").extents.get(0).targetData);
         Updates.noCowIn(p.table);
         Updates.overlapsOnlyCow(head, p);
@@ -306,9 +308,9 @@ final class PlannerTest {
     @Test
     void theSpaceAfterOneUpdate() throws Exception {
         byte[] head = afterOtas(1, 1);
-        Lp.Spec sp = z9xSpec("_b", "_a");
+        LpPlan.Spec sp = z9xSpec("_b", "_a");
         sp.staleCow.addAll(cowNames(Lp.readSlot(head, 1, false)));
-        Lp.Plan p = Lp.planInactive(head, sp);
+        LpPlan p = LpPlan.of(head, sp);
         assertThat(p.cleared).containsExactly("system_b-cow", "vendor_b-cow");
         assertThat(p.ignoredOld).isEmpty();
         assertThat(p.table.find("system_a").group).isEqualTo("group_oem_a");
@@ -334,11 +336,11 @@ final class PlannerTest {
                 System.arraycopy(b, 0, head, (int) Lp.slotOffsets(g, (Integer) t[0])[backup ? 1 : 0], b.length);
             }
         }
-        Lp.Spec sp = Updates.hbSpec();
+        LpPlan.Spec sp = Updates.hbSpec();
         sp.fresh.clear();
         sp.fresh.put("system", 4 * mib * 512);
-        Lp.Plan p = Lp.planInactive(head, sp);
-        assertThat(p.placed.get("system_b").startSector).isEqualTo(pieces[1][0]);
+        LpPlan p = LpPlan.of(head, sp);
+        assertThat(p.placed.get("system_b").start()).isEqualTo(pieces[1][0]);
         assertThat(p.reusedOld).containsExactly("old1_b@1");
     }
 }

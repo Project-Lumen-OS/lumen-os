@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -35,7 +36,7 @@ final class Kernel {
     static final int MAX_BYTES = 64 << 20;
     private static final byte[] LINUX = "Linux version ".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] CFG_ST = "IKCFG_ST".getBytes(StandardCharsets.US_ASCII), CFG_ED = "IKCFG_ED".getBytes(StandardCharsets.US_ASCII);
-    private static final int NAME_MAX = 256, CONFIG_MAX = 8 << 20, STRAY = 3;
+    private static final int ENTRY = 12, NAME_MAX = 256, CONFIG_MAX = 8 << 20, STRAY = 3;
 
     /** the whole banner; its release; "(user@host) (compiler)"; "#1 SMP PREEMPT date" */
     final String banner, release, compiler, stamp;
@@ -86,7 +87,7 @@ final class Kernel {
             why = "its config cannot be read: " + e.getMessage();
         }
         Table t = table(k);
-        if (t.digest == null) why = why.isEmpty() ? t.why : why + ", " + t.why;
+        if (t.digest == null) why += (why.isEmpty() ? "" : ", ") + t.why;
         return new Kernel(banner, config, t.digest, t.count, why);
     }
 
@@ -119,66 +120,74 @@ final class Kernel {
         return Bin.hex(Bin.sha256(out.toByteArray()));
     }
 
-    static final class Table {
-        int start = -1, count, gpl;
-        String digest, why;
+    /** The exported symbol table with its CRCs (class comment); without a digest it has why it is not there. */
+    record Table(int start, int count, int gpl, String digest, String why) {
+        static Table none(String why) { return new Table(-1, 0, 0, null, why); }
     }
 
-    /** the exported symbol table with its CRCs (class comment), digest null with why when it is not there */
+    /** {@code count} entries of 12 bytes, the last one ending at {@code end} */
+    private record Run(int end, int count) {
+        int start() { return end - ENTRY * count; }
+    }
+
     static Table table(byte[] k) {
-        Table t = new Table();
-        int n = k.length, bestStart = -1, best = 0;
-        // the longest run of 12-byte entries whose name offset lands on the first letter of a name
-        for (int phase = 0; phase < 12; phase += 4) {
-            int run = 0, start = 0;
-            for (int p = phase; p + 12 <= n; p += 12) {
-                if (nameStart(k, p + 4)) {
-                    if (run++ == 0) start = p;
-                } else {
-                    if (run > best) { best = run; bestStart = start; }
-                    run = 0;
-                }
-            }
-            if (run > best) { best = run; bestStart = start; }
-        }
-        if (best < MIN_SYMBOLS) { t.why = "no table of exported symbols (" + best + " entries)"; return t; }
-        // the CRCs end where the names start: the table is the longest part of the run that meets that (bytes before
-        // or after it can look like an entry by chance: up to STRAY of them at the end, any number at the start)
-        int count = 0, end = 0;
-        for (int e = 0; e <= STRAY && e < best; e++) {
-            int to = bestStart + 12 * (best - e);
-            long low = Long.MAX_VALUE;
-            for (int c = 1; c <= best - e; c++) {
-                int p = to - 12 * c;
-                low = Math.min(low, Math.min(p + 4L + s32(k, p + 4), nsAt(k, p)));
-                if (c >= MIN_SYMBOLS && c > count && low == to + 4L * c) { count = c; end = to; }
-            }
-        }
-        if (count == 0) { t.why = "the CRCs of its " + best + " exported symbols do not sit between the table and the names"; return t; }
-        int start = end - 12 * count;
+        Run run = longestRun(k);
+        if (run.count < MIN_SYMBOLS) return Table.none("no table of exported symbols (" + run.count + " entries)");
+        Run table = beforeItsCrcs(k, run);
+        if (table == null) return Table.none("the CRCs of its " + run.count + " exported symbols do not sit between the table and the names");
+        int count = table.count, start = table.start();
         String[] names = new String[count], ns = new String[count];
         for (int j = 0; j < count; j++) {
-            int p = start + 12 * j;
+            int p = start + ENTRY * j;
             names[j] = name(k, p + 4L + s32(k, p + 4), false);
             ns[j] = s32(k, p + 8) == 0 ? "" : name(k, nsAt(k, p), true);
-            if (names[j] == null || ns[j] == null) { t.why = "entry " + j + " of its symbol table names no symbol"; return t; }
+            if (names[j] == null || ns[j] == null) return Table.none("entry " + j + " of its symbol table names no symbol");
         }
         int gplFrom = count;
         for (int j = 1; j < count; j++)
             if (names[j].compareTo(names[j - 1]) < 0) {
-                if (gplFrom != count) { t.why = "its symbol table is not two sorted lists"; return t; }
+                if (gplFrom != count) return Table.none("its symbol table is not two sorted lists");
                 gplFrom = j;
             }
         MessageDigest md = Bin.sha256();
         for (int j = 0; j < count; j++) {
-            long crc = Bin.u32le(k, end + 4 * j);
+            long crc = Bin.u32le(k, table.end + 4 * j);
             md.update(String.format(Locale.ROOT, "%s %s %s %08x\n", j < gplFrom ? "std" : "gpl", names[j], ns[j], crc).getBytes(StandardCharsets.US_ASCII));
         }
-        t.start = start;
-        t.count = count;
-        t.gpl = count - gplFrom;
-        t.digest = Bin.hex(md.digest());
-        return t;
+        return new Table(start, count, count - gplFrom, Bin.hex(md.digest()), null);
+    }
+
+    /** the longest run of entries whose name offset lands on the first letter of a name */
+    private static Run longestRun(byte[] k) {
+        Run best = new Run(0, 0);
+        for (int phase = 0; phase < ENTRY; phase += 4) {
+            int run = 0, p = phase;
+            for (; p + ENTRY <= k.length; p += ENTRY) {
+                if (nameStart(k, p + 4)) { run++; continue; }
+                if (run > best.count) best = new Run(p, run);
+                run = 0;
+            }
+            if (run > best.count) best = new Run(p, run);
+        }
+        return best;
+    }
+
+    /**
+     * The CRCs end where the names start: the table is the longest part of the run that meets that (bytes before
+     * or after it can look like an entry by chance: up to STRAY of them at the end, any number at the start). Null when no part does.
+     */
+    private static Run beforeItsCrcs(byte[] k, Run run) {
+        Run table = null;
+        for (int stray = 0; stray <= STRAY && stray < run.count; stray++) {
+            int end = run.end - ENTRY * stray;
+            long names = Long.MAX_VALUE;                  // where the first name of the entries so far begins
+            for (int count = 1; count <= run.count - stray; count++) {
+                int p = end - ENTRY * count;
+                names = Math.min(names, Math.min(p + 4L + s32(k, p + 4), nsAt(k, p)));
+                if (count >= MIN_SYMBOLS && (table == null || count > table.count) && names == end + 4L * count) table = new Run(end, count);
+            }
+        }
+        return table;
     }
 
     private static int s32(byte[] k, int o) { return (int) Bin.u32le(k, o); }
@@ -222,7 +231,7 @@ final class Kernel {
     /** the build stamp without the time zone name before the year ("... 13:52:29 HKT 2025" -> "... 13:52:29 * 2025") */
     static String zoneless(String stamp) { return ZONE.matcher(stamp).replaceFirst("$1 * $2"); }
 
-    private static final java.util.regex.Pattern ZONE = java.util.regex.Pattern.compile("( \\d{2}:\\d{2}:\\d{2}) [A-Z]{2,5} (\\d{4})$");
+    private static final Pattern ZONE = Pattern.compile("( \\d{2}:\\d{2}:\\d{2}) [A-Z]{2,5} (\\d{4})$");
 
     /**
      * null when this kernel is the running kernel's build as far as the bytes prove it, else the first difference in

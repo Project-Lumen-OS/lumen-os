@@ -4,6 +4,9 @@ package org.lumen.dsuinstall;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
 
 import org.lumen.snapshot.UpdateState;
 
@@ -38,17 +41,10 @@ public final class Snapshots {
      * update_engine carries these very names; QPR2 adds snapshot-boot-without-slot-switch). Any of them still there
      * means a stock clean-up did not finish.
      */
-    static final String[] UPDATE_FILES = updateFiles();
+    static final List<String> UPDATE_FILES = Stream.concat(Stream.of(UpdateState.BOOT_INDICATOR), Stream.of(UpdateState.MARKERS)).map(f -> DIR + "/" + f).toList();
     static final String COW_GROUP = UpdateState.COW_GROUP, COW = UpdateState.COW;
     /** what a compressed update writes beside its state while it is prepared (CreateUpdateSnapshots, for snapuserd) */
     static final String OLD_TABLE = DIR + "/old-partition-metadata";
-
-    private static String[] updateFiles() {
-        String[] r = new String[UpdateState.MARKERS.length + 1];
-        r[0] = BOOT_INDICATOR;
-        for (int i = 0; i < UpdateState.MARKERS.length; i++) r[i + 1] = DIR + "/" + UpdateState.MARKERS[i];
-        return r;
-    }
 
     /** What /metadata/ota says about the stock update. */
     public static final class Update {
@@ -123,12 +119,11 @@ public final class Snapshots {
         }
     }
 
+    /** a COW partition by its name and by its group */
+    static boolean isCow(Lp.Partition p) { return p.name.endsWith(COW) && COW_GROUP.equals(p.group); }
+
     /** the {@code *-cow} partitions of a table (group "cow"), the leftovers or the working copies of an update */
-    static List<Lp.Partition> cowOf(Lp.Metadata m) {
-        List<Lp.Partition> r = new ArrayList<>();
-        for (Lp.Partition p : m.parts) if (p.name.endsWith(COW)) r.add(p);
-        return r;
-    }
+    static List<Lp.Partition> cowOf(Lp.Metadata m) { return m.parts.stream().filter(p -> p.name.endsWith(COW)).toList(); }
 
     /**
      * May the install clear these leftovers the way Android does? Android drops the COW partitions of a finished
@@ -153,36 +148,34 @@ public final class Snapshots {
         String doubt = doubt(d, u, target);
         if (doubt != null) return doubt;
         if (runningBackup == null || !running.sha256.equals(runningBackup.sha256)) return "the two copies of the running table differ";
-        Lp.Group cg = null;
-        for (Lp.Group g : running.groups) if (COW_GROUP.equals(g.name)) cg = g;
-        if (cg == null || cg.maxSize != 0) return "the cow group is " + (cg == null ? "missing" : "limited to " + cg.maxSize + " bytes") + ", not libsnapshot's";
-        for (Lp.Partition p : running.parts) {
-            boolean named = p.name.endsWith(COW), grouped = COW_GROUP.equals(p.group);
-            if (named != grouped) return p.name + " in group " + p.group + ": not a COW partition of libsnapshot";
-        }
+        Lp.Group group = running.group(COW_GROUP);
+        if (group == null || group.maxSize != 0) return "the cow group is " + (group == null ? "missing" : "limited to " + group.maxSize + " bytes") + ", not libsnapshot's";
+        for (Lp.Partition p : running.parts)
+            if (p.name.endsWith(COW) != COW_GROUP.equals(p.group)) return p.name + " in group " + p.group + ": not a COW partition of libsnapshot";
         for (Lp.Partition c : cow) {
-            String base = c.name.substring(0, c.name.length() - COW.length());
-            if (!base.endsWith(suffix)) return c.name + " is not of the running slot " + suffix;
-            Lp.Partition b = running.find(base);
-            if (b == null || b.extents.isEmpty()) return c.name + " belongs to no partition " + base + " of the running table";
-            // snapshot devices of base (SNAPSHOT_DM) were looked for by leftovers(): any of them = pending, never here
-            for (Lp.Extent e : c.extents) {
-                if (e.targetType != 0 || e.targetSource != 0) return c.name + " has an extent that is not linear on super";
-                for (Lp.Partition q : running.parts) {
-                    if (q.name.endsWith(COW)) continue;
-                    for (Lp.Extent f : q.extents)
-                        if (e.targetData < f.targetData + f.numSectors && f.targetData < e.targetData + e.numSectors)
-                            return c.name + " overlaps " + q.name + " in the running table";
-                }
-            }
-            if (d.exists(d.mapper(c.name))) {
-                List<String> h = d.dmHolders(c.name);
-                if (!h.isEmpty()) return d.mapper(c.name) + " is held by " + String.join(", ", h);
-                String mp = d.runningMountOf(d.mapper(c.name));
-                if (mp != null) return d.mapper(c.name) + " is mounted at " + mp;
-            }
+            String why = notClearable(d, c, running, suffix);
+            if (why != null) return why;
         }
         return null;
+    }
+
+    /** why this one COW partition stays, null when it may go; snapshot devices of its base (SNAPSHOT_DM) were looked for by leftovers(): any of them = pending, never here */
+    private static String notClearable(Device d, Lp.Partition c, Lp.Metadata running, String suffix) throws IOException {
+        String base = c.name.substring(0, c.name.length() - COW.length());
+        if (!base.endsWith(suffix)) return c.name + " is not of the running slot " + suffix;
+        Lp.Partition of = running.find(base);
+        if (of == null || of.extents.isEmpty()) return c.name + " belongs to no partition " + base + " of the running table";
+        for (Lp.Extent e : c.extents) {
+            if (e.targetType != 0 || e.targetSource != 0) return c.name + " has an extent that is not linear on super";
+            for (Lp.Partition q : running.parts)
+                if (!q.name.endsWith(COW) && q.sectors().stream().anyMatch(e.sectors()::overlaps)) return c.name + " overlaps " + q.name + " in the running table";
+        }
+        String device = d.mapper(c.name);
+        if (!d.exists(device)) return null;
+        List<String> holders = d.dmHolders(c.name);
+        if (!holders.isEmpty()) return device + " is held by " + String.join(", ", holders);
+        String mounted = d.runningMountOf(device);
+        return mounted == null ? null : device + " is mounted at " + mounted;
     }
 
     /**
@@ -234,12 +227,12 @@ public final class Snapshots {
      * byte of super given to them, and neither its end nor its cancel takes them out: Android makes the table of the slot anew from the running one
      * and never reads this one. Asked only once {@link #doubt} found no update in use; a mapped one is left out (its space stays taken).
      */
-    static java.util.Set<String> staleOld(Device d, Lp.Metadata... copies) {
-        java.util.Set<String> r = new java.util.TreeSet<>();
+    static Set<String> staleOld(Device d, Lp.Metadata... copies) {
+        Set<String> r = new TreeSet<>();
         for (Lp.Metadata m : copies) {
             if (m == null) continue;
             for (Lp.Partition p : m.parts)
-                if (p.name.endsWith(COW) && COW_GROUP.equals(p.group) && !d.exists(d.mapper(p.name))) r.add(p.name);
+                if (isCow(p) && !d.exists(d.mapper(p.name))) r.add(p.name);
         }
         return r;
     }

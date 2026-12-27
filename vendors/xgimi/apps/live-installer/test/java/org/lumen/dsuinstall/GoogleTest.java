@@ -122,10 +122,10 @@ final class GoogleTest {
         Plan p = plan(s);
         assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
         // the spare table takes what is behind the system and the files of the stock
-        Lp.Placement last = p.lp.placed.get(Google.PART + "_b");
+        Sectors last = p.lp.placed.get(Google.PART + "_b");
         Lp.Geometry g = Lp.geometry(s.head);
         Lp.Metadata spare = Lp.readSlot(s.head, 2, false);
-        spare.parts.add(Scenario.part("lumen_test_fill", "default", last.startSector, spare.bdevs.get(0).size / 512 - last.startSector));
+        spare.parts.add(Scenario.part("lumen_test_fill", "default", last.start(), spare.bdevs.get(0).size / 512 - last.start()));
         Updates.writeSlot(s.head, g, 2, spare, true, true);
         try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(s.d.f(s.d.byName("super")), "rw")) { r.write(s.head); }
         refused(s, "super", CheckText.WITHOUT_GOOGLE);
@@ -268,7 +268,7 @@ final class GoogleTest {
         assertWithMessage("kind").that(s.d.prop(Google.KIND_PROP)).isEqualTo("addon");
         assertWithMessage("default of this trial").that(s.d.prop(Google.DEFAULT_PROP)).isEqualTo("off");
         Plan p = plan(s);
-        Lp.Placement gp = p.lp.placed.get("lumen_gapps_addon_b");
+        Sectors gp = p.lp.placed.get("lumen_gapps_addon_b");
         assertWithMessage("lumen_gapps_addon_b planned").that(gp).isNotNull();
         assertWithMessage("image size").that(p.gappsFile.length()).isEqualTo(p.gappsLayout.bytes());
         byte[] img = Files.readAllBytes(p.gappsFile.toPath());

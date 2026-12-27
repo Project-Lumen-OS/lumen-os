@@ -271,16 +271,16 @@ final class FailureTest {
             Plan p = e.check();
             s.d.noopSetActive = true;
             s.d.edit(st -> { st.slots[0].tries = stockTries; st.raw = Misc.encode(st); return st; });
-            assertWithMessage("tries " + stockTries).that(e.backToStock(p, s.d.byName("misc"))).isEqualTo(stockTries > 0);
+            assertWithMessage("tries " + stockTries).that(new Install(e.d, e.l, p, true, true).backToStock()).isEqualTo(stockTries > 0);
         }
         Scenario s = hb();
         Engine e = new Engine(s.d, null);
         Plan p = e.check();
         s.d.noopSetActive = s.d.lieUnbootable = true;
         s.put(s.d.byName("misc"), new byte[1 << 20]);
-        assertWithMessage("a boot record that cannot be read").that(e.backToStock(p, s.d.byName("misc"))).isFalse();
+        assertWithMessage("a boot record that cannot be read").that(new Install(e.d, e.l, p, true, true).backToStock()).isFalse();
         p.ti = p.si;
-        assertWithMessage("the stock slot itself").that(e.backToStock(p, s.d.byName("misc"))).isFalse();
+        assertWithMessage("the stock slot itself").that(new Install(e.d, e.l, p, true, true).backToStock()).isFalse();
     }
 
     /** the trial cannot be removed: Lumen OS is installed all the same, for the wipe of the next start removes the trial too */
