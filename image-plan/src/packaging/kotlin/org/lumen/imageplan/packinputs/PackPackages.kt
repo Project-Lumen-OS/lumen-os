@@ -9,7 +9,7 @@ import org.lumen.imageplan.AppBundle
 import org.lumen.imageplan.ModelPackages
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.ReviewApk
-import org.lumen.imageplan.digest
+import org.lumen.imageplan.measured
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
 
 /**
@@ -39,8 +39,8 @@ internal class PackPackages(private val directory: Path) {
         val row = rows.row(key)
         val file = directory.resolve("$key.apk")
         demand(Files.isRegularFile(file, NOFOLLOW_LINKS), MISSING, "the package $key.apk of ${row.app}, which ${AppBundle.INDEX} has")
-        val sha256 = digest(Files.readAllBytes(file))
+        val (size, sha256) = Files.newInputStream(file, NOFOLLOW_LINKS).use { it.measured() }
         demand(sha256 == row.sha256, VALUE, "$key.apk is not the package of ${AppBundle.INDEX}. ./gradlew apps makes both")
-        return ReviewApk(row.app, key, file, sha256)
+        return ReviewApk(row.app, key, file, sha256, size)
     }
 }

@@ -24,7 +24,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
-import org.lumen.gradle.erofs.hash
+import org.lumen.imageplan.digest
 
 /**
  * One JAR from Kotlin sources, by the compiler of the running distribution. It keeps no reference to the script or the project, so
@@ -49,24 +49,17 @@ abstract class KotlinJar : WorkerExec() {
     /** Classes without which the JAR is refused. */
     @get:Input abstract val required: ListProperty<String>
 
-    /** Names of other tasks of this type. The JAR is always made again in a build that leaves one of them out with -x. */
-    @get:Input abstract val producers: ListProperty<String>
-
-    @get:Internal abstract val witness: Property<BuildWitness>
-
     @get:Internal abstract val root: DirectoryProperty
     @get:OutputFile abstract val jar: RegularFileProperty
 
     /** Restored together with the JAR. A JAR edited in place, even with its size and time kept, is not reused. */
     @get:OutputFile abstract val seal: RegularFileProperty
 
-    private val lib: File = project.distribution.lib
     private var before: String? = null
 
     init {
         root.convention(project.layout.projectDirectory)
         seal.convention(project.layout.buildDirectory.file("tmp/$name/jar.sha256"))
-        witness.set(project.buildWitness())
         classpath = project.files(project.distribution.compiler)
         mainClass.set("org.jetbrains.kotlin.cli.jvm.K2JVMCompiler")
         // The compiler stamps JAR entries in its own time zone, which is not part of the key.
@@ -79,7 +72,6 @@ abstract class KotlinJar : WorkerExec() {
         // Options injected into the compiler process are not part of the key.
         outputs.cacheIf("compiler output depends only on rawInputs and this type", Plain)
         doLast(Seal())
-        witnessed()
     }
 
     /**
@@ -103,7 +95,7 @@ abstract class KotlinJar : WorkerExec() {
                 "BLOCKED: linked compiler output"
             }
         }
-        val sums = jars.associateWith { if (it == modules || it.startsWith(lib)) witness.get().sha256Once(it) else digest(it) }
+        val sums = jars.associateWith(::digest)
         for ((name, wanted) in pins.get()) {
             require(sums.filterKeys { it.name == name }.values.toSet() == setOf(wanted)) { "BLOCKED: library digest of $name" }
         }
@@ -124,8 +116,8 @@ abstract class KotlinJar : WorkerExec() {
         super.exec()
     }
 
-    /** No producer was left out, and nobody gave the compiler options that no key knows. */
-    private fun ordinary() = producers.get().all { witness.get().answered(path.removeSuffix(name) + it) } && Plain.isSatisfiedBy(this)
+    /** Nobody gave the compiler options that no key knows. */
+    private fun ordinary() = Plain.isSatisfiedBy(this)
 
     private object Sound : Spec<Task> {
         // A missing one is seen by Gradle itself, which may then take both from a build cache.
@@ -151,5 +143,5 @@ abstract class KotlinJar : WorkerExec() {
     }
 }
 
-private fun digest(file: File) = hash(file.toPath())
+private fun digest(file: File) = digest(file.toPath())
 private fun plain(file: File) = Files.isRegularFile(file.toPath(), NOFOLLOW_LINKS)

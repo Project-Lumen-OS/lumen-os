@@ -74,7 +74,7 @@ tasks.test {
         key = "lumen.tree"
         tree = rootDir.path
         reads.from(fileTree(rootDir) {
-            include("inputs.lock", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml", "vendors/**/image/keylayout/*", "vendors/**/image/idc/*", "image-plan/*.tsv", "image-plan/apps/places.tsv", "image-plan/gradle/images.gradle.kts", "image-plan/gradle/pax-stream.gradle.kts", "image-plan/test/fixtures/**", "keys/public/*.x509.pem", "devices/*/certs/*.x509.pem",
+            include("inputs.lock", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml", "vendors/**/image/keylayout/*", "vendors/**/image/idc/*", "image-plan/*.tsv", "image-plan/apps/places.tsv", "image-plan/gradle/images.gradle.kts", "image-plan/test/fixtures/**", "keys/public/*.x509.pem", "devices/*/certs/*.x509.pem",
                 "devices/_image/bare_apps.tsv", "vendors/xgimi/image/**/keylayout/**", ".github/workflows/*.yml")
             for (folder in listOf("layer", "policy", "bases", "published", "contracts")) include("image-plan/$folder/**")
         })

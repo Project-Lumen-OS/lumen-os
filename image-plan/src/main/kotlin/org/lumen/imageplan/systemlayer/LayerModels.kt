@@ -40,7 +40,10 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
     val script get() = if (contexts) "0644" else "0755"
 
     /** Its image has ext4, and the model says its UUID. */
-    val ext4 get() = uuid != null && layerNames(uuid).isEmpty()
+    val ext4 get() = stamps.fixed != null
+
+    /** What its images are called and which time they have. */
+    val stamps: LayerStamps get() = LayerStamps.of(id, epoch, uuid, tag, words)
 
     fun holds(condition: String) = layerHolds(condition, flags)
 
@@ -143,18 +146,27 @@ internal class LayerStamps(private val epoch: String? = null, private val uuid: 
         return text
     }
 
+    /** Those of one image, whose [base] is named by its SHA-256. Nobody chooses any of them, so the same order has the same image. */
+    fun of(version: String, build: String, base: String): LayerStamp {
+        val source = name(version, build, base)
+        val time = requireNotNull(seconds(build)?.takeIf { it in 1..0xffffffffL }) { "BLOCKED: nobody says which time the image has" }
+        return LayerStamp(time, fixed ?: layerImageUuid(requireNotNull(source) { "BLOCKED: nobody says what the uuid of the image is" }), source, hashSeed)
+    }
+
     companion object {
         private val shape = Regex("[A-Za-z0-9._:-]+")
         private val itself = Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
-        /** What the [facts] of [model] say, null if they say nothing about any of the three. */
-        fun of(model: String, facts: LayerFacts): LayerStamps? {
-            val (epoch, uuid, seed) = listOf(facts[LayerFact.EPOCH], facts[LayerFact.UUID], facts[LayerTerm.HASH_SEED])
-            val words = facts.words + listOfNotNull(facts[LayerFact.TAG]?.let { LayerTerm.TAG.table!! to it }, LayerTerm.CODENAME.table!! to model)
-            return if (epoch == null && uuid == null && seed == null) null else LayerStamps(epoch, uuid, words, seed)
-        }
+        /** What the [facts] of [model] say. */
+        fun of(model: String, facts: LayerFacts) = of(model, facts[LayerFact.EPOCH], facts[LayerFact.UUID], facts[LayerFact.TAG], facts.words)
+
+        fun of(model: String, epoch: String?, uuid: String?, tag: String?, words: Map<String, String>) =
+            LayerStamps(epoch, uuid, words + listOfNotNull(tag?.let { LayerTerm.TAG.table!! to it }, LayerTerm.CODENAME.table!! to model), words[LayerTerm.HASH_SEED.table])
     }
 }
+
+/** The time in seconds and the UUID of one image. [source] is the text that the UUID is made of. An ext4 image has none, and the start value of its directory hashes, [hashSeed], beside a UUID that never changes. */
+internal class LayerStamp(val epoch: Long, val uuid: String, val source: String?, val hashSeed: String?)
 
 /** The UUID that follows from the [name] of an image, as `uuid.uuid5(uuid.NAMESPACE_OID, name)` of Python gives it. */
 internal fun layerImageUuid(name: String): String = layerUuid5(UUID.fromString("6ba7b812-9dad-11d1-80b4-00c04fd430c8"), name)
@@ -171,13 +183,10 @@ internal fun layerMinute(build: String): LocalDateTime = LocalDateTime.parse(bui
 internal fun layerSeconds(minute: LocalDateTime): Long = minute.toEpochSecond(ZoneOffset.UTC)
 private val layerMinutes = DateTimeFormatter.ofPattern("uuuuMMddHHmm").withResolverStyle(ResolverStyle.STRICT)
 
-/** The free room of an ext4 image, 64 MiB, as the Android build gives it to a system image. `word.reserve` of a model can name another one that [layerReserveFits]. */
-internal const val LAYER_EXT4_RESERVE = 64L * 1024 * 1024
-
 /** No group of an ext4 file system is smaller. mke2fs leaves out a last one that would be. */
 internal const val LAYER_LEAST_GROUP = 600L
 
-/** Whether the packer of an ext4 image can keep so many bytes free: whole blocks of 4 KiB, no more than 1 GiB. */
+/** Whether the packer of an ext4 image can keep so many bytes free, `word.reserve` of a model: whole blocks of 4 KiB, no more than 1 GiB. The Android build gives a system image 64 MiB. */
 internal fun layerReserveFits(reserve: Long): Boolean = reserve in 0..(1L shl 30) && reserve % 4096 == 0L
 
 /** The free blocks of 4 KiB that an ext4 image with a [reserve] of so many bytes has at least. */

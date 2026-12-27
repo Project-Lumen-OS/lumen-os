@@ -3,10 +3,8 @@ package org.lumen.imageplan.matrix
 
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.packinputs.PackInputsRefused
-import org.lumen.imageplan.receiptbind.ReceiptBindRefused
 import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerRow
-import org.lumen.imageplan.treebind.TreeBindRejected
 import org.lumen.models.Boundary
 
 /** What the matrix asks beside the loaders and the layer. Those have causes of their own, LayerIssue and PackInputsIssue. */
@@ -24,8 +22,6 @@ internal enum class MatrixIssue {
     /** A word that nobody gives a value. */ WORD,
     /** The programs of the vendor are others than those of the base. */ ABI,
     /** The base is compiled for another kernel than the one of the model. */ KERNEL,
-    /** The documents in the records do not allow an image of this base. */ DOCUMENTS,
-    /** The description of the finished tree does not hold together. */ TREE,
     /** Something that no loader has a cause for. */ FAILED,
 }
 
@@ -48,8 +44,6 @@ internal class MatrixReport(models: List<Profile>) {
             // The policy says all that is wrong with a tree at once, each in a line of its own.
             is LayerRefused -> failure.where.split("\n${failure.issue} ").forEach { say(failure.issue, it) }
             is PackInputsRefused -> say(failure.issue, failure.where)
-            is ReceiptBindRefused -> say(MatrixIssue.DOCUMENTS, failure.message.orEmpty())
-            is TreeBindRejected -> say(MatrixIssue.TREE, listOfNotNull(failure.message, failure.relativePath).joinToString(" "))
             else -> say(MatrixIssue.FAILED, "${failure.javaClass.simpleName}: ${failure.message}")
         }
     }

@@ -14,12 +14,7 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
-import org.lumen.gradle.erofs.PRIVATE_DIR
-import org.lumen.gradle.erofs.ToolFailure
-import org.lumen.gradle.erofs.checkedRoot
-import org.lumen.gradle.erofs.inStage
 import java.nio.file.Files
-import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import javax.inject.Inject
 
 /**
@@ -46,23 +41,17 @@ abstract class PackageCompile : DefaultTask() {
     fun compile() {
         val target = destination.get().asFile.toPath()
         Files.newDirectoryStream(target).use { all -> all.forEach(Files::delete) } // before any refusal: code of other packages must not outlive it
-        val stages = temporaryDir.toPath().toRealPath().resolve("stages")
-        if (Files.notExists(stages, NOFOLLOW_LINKS)) Files.createDirectory(stages, PRIVATE_DIR)
-        inStage(checkedRoot(stages)) { scratch ->
-            try {
-                val open = Files.createDirectory(scratch.dir.resolve("kit"), PRIVATE_DIR)
-                storage.copy {
-                    it.from(archives.tarTree(kit))
-                    it.into(open.toFile())
-                }
-                val tool = PackageCompiler(pins, open.resolve("dex2oatd64"), open.resolve("dexpreopt_arm"), open.resolve("dexpreopt_arm.sha256"), open.resolve("dexpreopt.sh"))
-                val made = CompileJob.read(jobs.get().asFile.toPath()).flatMap { job -> tool.compile(scratch, job) }
-                for (file in made) Files.move(file, target.resolve(file.fileName))
-                logger.lifecycle("COMPILED ${made.size} files for ${made.size / 2} packages")
-            } catch (failure: ToolFailure) {
-                logger.error("$path: ${failure.message}\n" + failure.said().trimEnd().lines().takeLast(20).joinToString("\n") { it.take(400) })
-                throw failure
+        val work = Files.createTempDirectory(temporaryDir.toPath().toRealPath(), "compile-")
+        try {
+            val open = Files.createDirectory(work.resolve("kit"))
+            storage.copy {
+                it.from(archives.tarTree(kit))
+                it.into(open.toFile())
             }
-        }
+            val tool = PackageCompiler(pins, open.resolve("dex2oatd64"), open.resolve("dexpreopt_arm"), open.resolve("dexpreopt_arm.sha256"), open.resolve("dexpreopt.sh"))
+            val made = CompileJob.read(jobs.get().asFile.toPath()).flatMap { job -> tool.compile(work, job) }
+            for (file in made) Files.move(file, target.resolve(file.fileName))
+            logger.lifecycle("COMPILED ${made.size} files for ${made.size / 2} packages")
+        } finally { storage.delete { it.delete(work) } }
     }
 }

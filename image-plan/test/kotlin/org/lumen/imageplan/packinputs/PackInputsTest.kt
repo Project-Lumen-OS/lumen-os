@@ -4,59 +4,40 @@ package org.lumen.imageplan.packinputs
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.nio.file.attribute.PosixFilePermissions
+import java.util.Base64
 import java.util.HexFormat
 import java.util.UUID
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppBundle
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.AppPlaces
-import org.lumen.imageplan.AppProjection
 import org.lumen.imageplan.Bench
-import org.lumen.imageplan.FileCapabilities
+import org.lumen.imageplan.Edit
 import org.lumen.imageplan.FileCapability
-import org.lumen.imageplan.FileCapabilityRow
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.ImageMetadataWriter
+import org.lumen.imageplan.Node
 import org.lumen.imageplan.PACKAGES
 import org.lumen.imageplan.PackageIdentity
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.Planner
-import org.lumen.imageplan.PrepackTreeAudit
-import org.lumen.imageplan.PrepackTreeAudit.ApprovedDelta
-import org.lumen.imageplan.PrepackTreeAudit.AttributeEntry
-import org.lumen.imageplan.PrepackTreeAudit.BaseInventory
-import org.lumen.imageplan.PrepackTreeAudit.Binding
-import org.lumen.imageplan.PrepackTreeAudit.Edit
-import org.lumen.imageplan.PrepackTreeAudit.EffectivePolicy
-import org.lumen.imageplan.PrepackTreeAudit.Entry
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.PublishedCodes
-import org.lumen.imageplan.baseproof.BaseProofReason
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.Ext4Census
 import org.lumen.imageplan.ext4reader.Ext4Node
-import org.lumen.imageplan.inputreceipt.InputReceiptIssue
-import org.lumen.imageplan.inputreceipt.InputReceiptPart
-import org.lumen.imageplan.inputreceipt.InputReceiptProblem.*
+import org.lumen.imageplan.imageanswers.AnswerRow
+import org.lumen.imageplan.imageanswers.ImageAnswer
+import org.lumen.imageplan.imageanswers.ImageFiles
 import org.lumen.imageplan.matrix.matrixStage
-import org.lumen.imageplan.packchain.PackAdmitted
-import org.lumen.imageplan.packchain.PackHandoff
-import org.lumen.imageplan.packchain.archive
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
-import org.lumen.imageplan.packread.PackReadCompare.Capability
 import org.lumen.imageplan.paxreader.NeutralBytes
 import org.lumen.imageplan.paxreader.NeutralImage
 import org.lumen.imageplan.paxreader.NeutralNode
-import org.lumen.imageplan.paxreader.PackedLab
-import org.lumen.imageplan.paxreader.PaxReaderProfile
 import org.lumen.imageplan.paxreader.PaxReaderReason
 import org.lumen.imageplan.paxreader.PaxReaderRefusal
-import org.lumen.imageplan.paxreader.readPaxReaderImage
-import org.lumen.imageplan.receiptbind.ReceiptBindRefused
 import org.lumen.imageplan.released
 import org.lumen.imageplan.systemlayer.LayerDesk
 import org.lumen.imageplan.systemlayer.LayerGround
@@ -64,19 +45,21 @@ import org.lumen.imageplan.systemlayer.LayerIssue
 import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.LayerValues
+import org.lumen.imageplan.systemlayer.layerImageUuid
 import org.lumen.imageplan.systemlayer.modelFile
-import org.lumen.imageplan.treebind.TreeBindDeclared
-import org.lumen.imageplan.treebind.TreeBindDigest
-import org.lumen.imageplan.treebind.TreeBindKey
-import org.lumen.imageplan.treebind.TreeBindReceipt
 
-// From the records of a neutral base, neutral packages and the neutral layer of LayerDesk to a delivery, and every refusal on the way. The base is a text and not an image, its tree
-// and census are written here in the form of BaseTree. The packages are those of ProducerBindTest. No APK, no real base,
+// From the records of a neutral base, neutral packages and the neutral layer of LayerDesk to the archive of an image and its check, and every refusal on the way. The base is a text and not an image, its tree
+// and census are written here in the form of BaseTree. The packages are those of Bench. No APK, no real base,
 // and no record here is about one.
 private const val TITAN = "eye000"
 /** A public commit that nobody made. */
 private const val COMMIT = "0123456789abcdef0123456789abcdef01234567"
 private val SOURCE = digest("neutral-source")
+/** The time that NeutralImage writes. */
+private const val EPOCH = 946684800L
+/** What the model of a desk says about its image, unless a case says something else. An ext4 image has a UUID that never changes, and any other one that of a text. */
+private val EROFS = listOf("epoch" to "$EPOCH", "uuid" to "neutral:{codename}")
+private val EXT4 = listOf("epoch" to "$EPOCH", "uuid" to "01020304-0506-0708-090a-0b0c0d0e0f10", "word.hash_seed" to "5d0c9a7b-1e2f-4a3b-9c8d-7e6f5a4b3c2d", "word.reserve" to "1048576")
 private const val SYSTEM = "u:object_r:system_file:s0"
 private const val NEUTRAL = "u:object_r:neutral_file:s0"
 private const val TOOL = "bin/neutral-tool"
@@ -125,6 +108,9 @@ internal class Desk(val root: Path, val model: String, val module: Path, val bun
     /** The same with the version, the build id and the commit that a review has in their places. */
     var reviewable = emptyMap<String, Pair<Node, String?>?>()
 
+    /** The UUID of its image, which follows from its name. */
+    val uuid: UUID get() = UUID.fromString(layerImageUuid("neutral:$model"))
+
     val order get() = PackOrder(module, version, buildId, commit, apps, trees, own, emptyList(), inputs, signed)
     fun document(name: String): Path = if (name == PackReviews.TABLE) module.resolve(name) else records.resolve(name)
     fun lines(name: String) = Files.readAllLines(document(name))
@@ -162,18 +148,16 @@ internal class Desk(val root: Path, val model: String, val module: Path, val bun
     val reviewed get() = lines(PackReviews.TABLE)[1].split('\t')
 }
 
-/** [module] is the folder image-plan of a checkout, the teaching one or the real one, and [images] is the directory of the golden images for the cases that need one. */
-internal class InputsLab(val module: Path, private val scratch: Path, private val images: Path? = null, packages: Path = module.resolve(PACKAGES)) {
-    val golden get() = PackedLab(checkNotNull(images), fresh())
+/** [module] is the folder image-plan of a checkout, the teaching one or the real one. */
+internal class InputsLab(val module: Path, private val scratch: Path, packages: Path = module.resolve(PACKAGES)) {
     private val planner = Planner.load(module)
     /** What `apps` leaves, with neutral archives. */
     val bundle: Path = Bench(module, scratch, packages).bundle()
-    private val finished by lazy { AppProjection(planner, bundle, scratch.resolve("unused")) }
+    private val finished by lazy { PackPackages(bundle) }
+    private val assigned by lazy { finished.assigned(planner) }
     fun layout(model: String) = AppLayout.resolve(planner, model)
-    fun apks(model: String) = finished.packages(model)
+    fun apks(model: String) = finished.of(assigned, model).apks
     var refused = 0
-
-    fun discard(root: Path) = PackStage.discard(root)
 
     fun fresh(): Path = Files.createTempDirectory(scratch, "inputs-")
     fun copyOfBundle(): Path = Files.createDirectory(fresh().resolve("bundle")).also { to -> Files.list(bundle).use { it.toList() }.forEach { Files.copy(it, to.resolve(it.fileName)) } }
@@ -202,7 +186,7 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
     }
 
     /** The apps whose packages the image names as those that send statistics. */
-    private fun values(desk: Desk) = LayerValues(BASE, desk.version, desk.buildId, listOf("Projector", "Updater").filter { "Lumen$it" in layout(desk.model).required }.map { app -> finished.identity(apks(desk.model).single { it.app == "Lumen$app" }.recipe).owner }.sorted().joinToString(","), desk.commit.takeIf { desk.version == RELEASED })
+    private fun values(desk: Desk) = LayerValues(BASE, desk.version, desk.buildId, listOf("Projector", "Updater").filter { "Lumen$it" in layout(desk.model).required }.map { app -> assigned.identity(apks(desk.model).single { it.app == "Lumen$app" }.recipe).owner }.sorted().joinToString(","), desk.commit.takeIf { desk.version == RELEASED })
 
     /** A node in words, as a review shows it. */
     fun shown(node: Node?) = node?.run {
@@ -228,7 +212,9 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
         val image = digest(text(base))
         layer.base = digest(text(recorded)) to SOURCE
         if (blanked.isNotEmpty()) layer.published = image
-        layer.apply(recipe).write()
+        layer.apply(recipe)
+        layer.facts += (if (layout.profile.capabilities.fs == "ext4") EXT4 else EROFS).filter { (key, _) -> layer.facts.none { it.first == key } }
+        layer.write()
         tables(desk)
 
         Files.createDirectories(desk.tree)
@@ -243,7 +229,7 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
             Files.setPosixFilePermissions(desk.tree.resolve(path), PosixFilePermissions.fromString(if (entry.second == null) "rwxr-xr-x" else "rw-r--r--"))
         Files.write(desk.baseTree.resolve("census.tsv"), Ext4Census(image, text(base).length.toLong(), UUID(0, 1), text(base).length.toLong(),
             base.entries.mapIndexed { i, (path, entry) ->
-                Ext4Node(path, entry.first, capability[path]?.let { Capability.Raw(it) } ?: Capability.Absent, 11L + i, 1)
+                Ext4Node(path, entry.first, capability[path], 11L + i, 1)
             }).encode())
 
         // The review: every app in its place, every directory above it that the base lacks, what the layer does, and nothing else.
@@ -261,14 +247,11 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
         desk.reviewable = layered(values(desk).run { LayerValues(this.recipe, "0.0.0", "200001010000", statsApps, null) })
         val layered = desk.reviewable.mapValues { it.value?.first }
         val final = (before + layered + added + apps).mapNotNull { (path, node) -> node?.let { path to it } }.toMap()
-        val binding = Binding(layout.identity, digest(text(recorded)), "system")
         // A review is about the base as it was built, whatever is blanked in the published image.
-        val key = TreeBindKey(model, SOURCE, binding)
         val built = recorded.mapValues { it.value.first }
         val edits = (layered + added + apps).map { Edit(it.key, built[it.key], it.value) }
-        val capabilities = if (stated.isEmpty()) "-" else TreeBindDigest.capabilities(ImageMetadataWriter.Binding(layout.identity, binding.baseArtifactSha256, "system"), FileCapabilities(stated.toSortedMap().map { FileCapabilityRow(it.key, it.value.removePrefix("0x").toULong(16)) }))
-        val review = listOf(key.model, "checking", TreeBindDigest.inventory(TreeBindDeclared(key, BaseInventory(binding, built.map { Entry(it.key, it.value) }))), TreeBindDigest.delta(TreeBindDeclared(key, ApprovedDelta(binding, edits))),
-            TreeBindDigest.policy(TreeBindDeclared(key, EffectivePolicy(binding, final.map { AttributeEntry(it.key, it.value.attributes) }))), capabilities,
+        val digests = ReviewDigests(layout, LayerGround(BASE, digest(text(recorded)), SOURCE, BASE))
+        val review = listOf(model, "checking", digests.inventory(built), digests.delta(edits), digests.policy(final), digests.capabilities(stated.mapValues { it.value.removePrefix("0x").toULong(16) }) ?: "-",
             digest(layered.keys.sorted().joinToString("") { "$it\n" }), edits.map { digest("${it.path}\n${shown(it.after)}").take(6) }.toSet().sorted().joinToString(""))
         Files.writeString(desk.document(PackReviews.TABLE), "model state inventory delta policy capabilities other_changes marks".replace(' ', '\t') + "\n" + review.joinToString("\t", postfix = "\n"))
 
@@ -335,18 +318,32 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
 
     fun sources(desk: Desk, tools: LayerTools = LayerDesk.Tools) = PackSources(desk.module, desk.order, desk.model, tools)
 
-    /** One later process as the build starts it, in this JVM: only here the neutral packages have the reviewed pins. */
-    fun audit(action: String, desk: Desk, vararg more: Any) = PackAudit.run(listOf(action, "${desk.module}", "${fresh().resolve("order.tsv").also(desk.order::write)}", desk.model) + more.map { "$it" }, LayerDesk.Tools)
+    fun stage(desk: Desk, tools: LayerTools = LayerDesk.Tools): PackInputs = PackStage.stage(sources(desk, tools), desk.destination)
 
-    fun stage(desk: Desk, tools: LayerTools = LayerDesk.Tools): PackAdmitted = PackStage.stage(sources(desk, tools), desk.destination)
+    /** Every node of the archive that a stage has left, in its order, as commons-compress reads it. */
+    fun packed(desk: Desk): Map<String, Packed> = TarArchiveInputStream(Files.newInputStream(desk.destination.resolve(PackStage.TAR)).buffered()).use { tar ->
+        generateSequence { tar.nextEntry }.associate { entry ->
+            val bytes = if (entry.isFile) tar.readAllBytes() else ByteArray(0)
+            val payload = if (entry.isDirectory) Payload.Directory else if (entry.isSymbolicLink) Payload.Symlink(entry.linkName) else Payload.Regular(bytes.size.toLong(), digest(bytes))
+            val label = entry.getExtraPaxHeader("SCHILY.xattr.security.selinux").also { check(it.endsWith('\u0000')) }.dropLast(1)
+            check(entry.userName.isEmpty() && entry.groupName.isEmpty() && entry.lastModifiedTime.toInstant().epochSecond == EPOCH) { entry.name }
+            entry.name.removePrefix("./").removeSuffix("/") to Packed(ImageNode(Node(payload, ImageAttributes((entry.mode and 0xfff).toString(8).padStart(4, '0'), entry.longUserId.toInt(), entry.longGroupId.toInt(), label)),
+                entry.getExtraPaxHeader("LIBARCHIVE.xattr.security.capability")?.let { HexFormat.of().formatHex(Base64.getDecoder().decode(it)) }), bytes)
+        }
+    }
+
+    /** The answer of PackCheck about [image] behind the stage of [desk]. Its packer has said that it has made the image [said]. */
+    fun answer(desk: Desk, image: NeutralBytes = laid(packed(desk), desk.uuid), said: String = image.sha256()): ImageAnswer = image.write(fresh().resolve("system.img")).let { file ->
+        PackCheck.check(sources(desk), file, ImageAnswer(listOf(AnswerRow.IMAGE.row(said, image.size))), desk.destination.resolve(ImageFiles.STAGE)).also { it.text() }
+    }
     fun said(desk: Desk): List<List<String>> = Files.readAllLines(desk.destination.resolve("stage.tsv")).map { it.split('\t') }
 
-    /** The sound inputs, then [change], and a refusal that leaves neither a delivery nor a scratch directory. */
+    /** The sound inputs, then [change], and a refusal that leaves neither an archive nor a scratch directory. */
     inline fun <reified T : Throwable> refuse(desk: Desk = desk(), change: (Desk) -> Unit = {}, ok: (T) -> Boolean) {
         change(desk)
         val before = listing(desk.out)
         val e = runCatching { stage(desk) }.exceptionOrNull()
-        check(e is T && ok(e)) { "got ${e ?: "a delivery"} ${(e as? PackInputsRefused)?.relativePath.orEmpty()}" }
+        check(e is T && ok(e)) { "got ${e ?: "an archive"} ${(e as? PackInputsRefused)?.relativePath.orEmpty()}" }
         check(listing(desk.out) == before) { "a refused stage left something behind" }
         refused++
     }
@@ -386,49 +383,49 @@ private fun tree(root: Path): Map<String, String> = Files.walk(root).use { all -
     }
 }
 
-/**
- * An LZ4 image of the delivered tree [root], laid out node by node. The attributes of these nodes have less than 100 bytes, so every
- * target lies in the block of its inode, and without [near] the one of etc/loop does not. [capable] are the files with the capability NET.
- */
-private fun laid(from: PackAdmitted, root: Path, capable: Set<String> = emptySet(), packed: Boolean = true, near: Boolean = true, change: (NeutralNode) -> NeutralNode = { it }) = NeutralImage(
-    checkNotNull(from.checked.tree.checked.tree).entries.map { (path, node) ->
-        val data = when (val payload = node.payload) {
-            Payload.Directory -> null
-            is Payload.Regular -> NeutralBytes(Files.readAllBytes(root.resolve(path)))
-            is Payload.Symlink -> NeutralBytes(payload.target.toByteArray())
-        }
-        change(NeutralNode("/$path", data, node.payload !is Payload.Regular, label = node.attributes.label!!, mode = node.attributes.mode.toInt(8), uid = node.attributes.uid!!,
-            gid = node.attributes.gid!!, link = node.payload is Payload.Symlink, capability = if (path in capable) FileCapability.encode(0x400uL) else null))
-    }, packed = packed, fits = { path, tail, size -> tail % 4096 + size <= 4096 && if (near || path != "/system/etc/loop") tail % 4096 >= 128 else tail % 4096 < 64 }).bytes
+/** One node of an archive with its content. */
+internal class Packed(val image: ImageNode, val bytes: ByteArray) {
+    val node: Node get() = image.node
+}
 
-private fun receipt(vararg issues: Pair<InputReceiptPart, org.lumen.imageplan.inputreceipt.InputReceiptProblem>): (ReceiptBindRefused) -> Boolean =
-    { e -> e.refusal.issues == issues.map { InputReceiptIssue(it.first, it.second) }.toSet() && e.refusal.proof == null }
+/**
+ * An LZ4 image of these [nodes], laid out one by one. The attributes of these nodes have less than 100 bytes, so every target lies in the block of its inode, and without [near] the
+ * one of etc/loop does not. No packer is involved, so no file of it is compressed.
+ */
+internal fun laid(nodes: Map<String, Packed>, uuid: UUID, packed: Boolean = true, near: Boolean = true): NeutralBytes = NeutralImage(
+    nodes.map { (path, it) ->
+        val data = when (val payload = it.node.payload) { Payload.Directory -> null; is Payload.Regular -> NeutralBytes(it.bytes); is Payload.Symlink -> NeutralBytes(payload.target.toByteArray()) }
+        it.node.attributes.run { NeutralNode("/$path", data, it.node.payload !is Payload.Regular, label = label!!, mode = mode.toInt(8), uid = uid, gid = gid, link = it.node.payload is Payload.Symlink, capability = it.image.capability?.let(HexFormat.of()::parseHex)) }
+    }, packed = packed, uuid = uuid, fits = { path, tail, size -> tail % 4096 + size <= 4096 && if (near || path != "/system/etc/loop") tail % 4096 >= 128 else tail % 4096 < 64 }).bytes
 
 class PackInputsTest {
     @TempDir lateinit var scratch: Path
-    private val lab by lazy { scratch.toRealPath().let { InputsLab(Here.teachingModule(it), it, Here.erofs) } }
+    private val lab by lazy { scratch.toRealPath().let { InputsLab(Here.teachingModule(it), it) } }
 
-    // From the order to the compared archive. Every node of the tree is looked at from outside.
+    // From the order to the archive and to the answer about an image. Every node of the archive is looked at from outside.
     @Test fun sound(): Unit = lab.run {
         val archives = mutableListOf<String>()
         for (model in listOf(TITAN, "g0082", TITAN)) {
             val desk = desk(model)
             val inputs = listOf(desk.module.parent, desk.baseTree, bundle).map(::listing)
-            val admitted = stage(desk)
+            val inputsOf = stage(desk)
             check(listOf(desk.module.parent, desk.baseTree, bundle).map(::listing) == inputs) { "an input was changed" }
             check(Files.list(desk.out).use { it.toList() } == listOf(desk.destination)) { "scratch left behind" }
-            val files = listOf("stage.tsv", "files.tsv", "differences.tsv")
-            check(tree(desk.destination).filterKeys { '/' !in it } == mapOf("" to "directory 40700", "tree" to "directory 40755", "documents" to tree(desk.destination).getValue("documents")) +
+            val files = listOf("image.tar", "stage.tsv", "files.tsv", "differences.tsv")
+            check(tree(desk.destination) == mapOf("" to "directory 40700") +
                 files.associateWith { "file 100600 1 ${digest(Files.readAllBytes(desk.destination.resolve(it)))}" })
             val pins = apks(model).associate { it.app to it.pin }
-            val apps = admitted.layout.entries.associate { "system/${it.path}" to "file 100644 1 ${pins.getValue(it.app)}" }
+            val apps = layout(model).entries.associate { "system/${it.path}" to pins.getValue(it.app) }
             val parents = apps.keys.flatMap { path -> generateSequence(path.substringBeforeLast('/', "")) { it.substringBeforeLast('/', "") }.takeWhile { it.isNotEmpty() } }
             // What the layer does was written by hand in LayerDesk.
-            val layered = desk.layered.mapNotNull { (path, entry) -> entry?.let { path to if (it.second == null) "directory 40755" else "file 100644 1 ${digest(it.second!!)}" } }
-            val wanted = (tree(desk.tree) - desk.layered.keys) + layered + parents.associateWith { "directory 40755" } + apps
-            val found = tree(desk.destination.resolve("tree"))
-            check(found == wanted) { "another tree ${(found.entries - wanted.entries).take(3)} ${(wanted.entries - found.entries).take(3)}" }
-            check(admitted.checked.tree.checked.tree!!.entries.associate { it.path to it.node }.let { nodes -> desk.layered.all { (path, entry) -> nodes[path] == entry?.first } })
+            val layered = desk.layered.mapNotNull { (path, entry) -> entry?.let { path to it.first } }
+            val known = desk.base.filterKeys { it !in desk.layered }.mapValues { it.value.first } + layered
+            val found = packed(desk)
+            check(found.keys.toList() == found.keys.sorted() && found.keys == known.keys + parents + apps.keys) { "${found.keys - known.keys - parents - apps.keys} ${known.keys - found.keys}" }
+            check(known.all { (path, node) -> path in apps || found.getValue(path).image == ImageNode(node, null) })
+            check(apps.all { (path, pin) -> found.getValue(path).run { digest(bytes) == pin && node.attributes == attributes("0644", label = SYSTEM) } })
+            check((parents - known.keys).all { found.getValue(it).node == folder(label = SYSTEM) })
+            check(inputsOf.wanted() == found.mapValues { it.value.image })
             val rows = said(desk)
             check(listOf(listOf("origin", "BUILD_STAGE"), listOf("commit", "none"), listOf("review", "same", "0", "none", "checking"), listOf("authorization", "NOT_GRANTED"), listOf("build-list", digest(Files.readAllBytes(desk.buildList))),
                 listOf("unsigned", "A neutral package is not signed.")).all { it in rows } && documents.all { listOf("record", it, digest(Files.readAllBytes(desk.document(it)))) in rows }) { "$rows" }
@@ -444,9 +441,12 @@ class PackInputsTest {
             if (model == TITAN) check(rows.filter { "listed" in it[0] || "own" in it[0] || it[0].startsWith("rules-") || "recorded" in it[0] } == listOf(listOf("listed-files", "${payloads.count { it is Payload.Regular }}"), listOf("listed-links", "${payloads.count { it is Payload.Symlink }}"),
                 listOf("files-with-own-evidence", "0"), listOf("as-recorded", "modes, owners, labels, capabilities and the other links were not compared with a document of the build"),
                 listOf("rules-like-all-beside", "${above.size}"), listOf("rules-like-one-kind-beside", "0"), listOf("rules-with-nothing-beside", "${alone.size}"))) { "$rows" }
-            val report = PackHandoff.check(admitted.layout, admitted.checked.tree, admitted.evidence, archive(desk.destination))
-            report.requireExact()
-            archives += report.subject.imageSha256
+            archives += digest(Files.readAllBytes(desk.destination.resolve("image.tar")))
+            // The same rows in the summary, with what the image says about itself behind them.
+            val answer = answer(desk)
+            check(rows.filter { it[0] == "package" || it[0] == "unsigned" || it[0].startsWith("layer") || it[0] == "review" }.all { it in answer.rows })
+            check(listOf(listOf("model", model), listOf("stage", digest(Files.readAllBytes(desk.destination.resolve("stage.tsv")))), listOf("nodes", "${found.size}"), listOf("files", "${found.values.count { it.node.payload is Payload.Regular }}"),
+                listOf("compressed", "0"), listOf("capabilities", "0"), listOf("uuid", "${desk.uuid}"), listOf("epoch", "$EPOCH"), listOf("authorization", "NOT_GRANTED")).all { it in answer.rows }) { answer.text() }
         }
         check(archives.toSet().size == 2 && archives.first() == archives.last()) { "$archives" }
     }
@@ -498,7 +498,7 @@ class PackInputsTest {
         val same = listOf(released(), desk(order = { version = "0.0.0" }), desk(order = { buildId = "202701010000" }))
         check(same.map(rowOf).distinct().size == 1)
         for (one in same) { stage(one); check(listOf("review", "same", "0", "none", "checking") in said(one)) }
-        check(same.map { digest(Files.readAllBytes(it.destination.resolve("tree/system/product/etc/build.prop"))) }.distinct().size == 3)
+        check(same.map { digest(packed(it).getValue("system/product/etc/build.prop").bytes) }.distinct().size == 3)
         // The version code in the finished package itself: every image takes only the one of apps.tsv, and a release none below the one that went out. A row that waits for the owner opens nothing here.
         fun coded(desk: Desk, code: Int) = stage(desk, object : LayerTools by LayerDesk.Tools { override fun identity(apk: Path) = if (apk.fileName.toString() == "Miracast.apk") PackageIdentity("org.lumen.miracast", code, "1.0.12") else null })
         fun refusedCode(word: String, block: () -> Any) = runCatching(block).exceptionOrNull().let { check(it is PackInputsRefused && it.issue == PACKAGE_VERSION && word in it.where) { "$word: $it" }; this.refused++ }
@@ -539,10 +539,10 @@ class PackInputsTest {
         stage(moved { for (other in others) Files.delete(it.resolve(other)) })
         // One byte of the package is another one. It is still a package, and the image has it.
         val other = moved { repack(it, name.removeSuffix(".apk")) }
-        val admitted = stage(other)
+        stage(other)
         val sum = digest(Files.readAllBytes(other.apps.resolve(name)))
         val rows = said(other)
-        val place = "system/" + admitted.layout.entries.single { it.app == "LumenHome" }.path
+        val place = "system/" + layout(TITAN).entries.single { it.app == "LumenHome" }.path
         check(rows.single { it.take(2) == listOf("package", "LumenHome") }[3] == sum && listOf("review", "other", "1", "delta", "checking") in rows) { "$rows" }
         val change = Files.readAllLines(other.destination.resolve("differences.tsv")).drop(1).single().split('\t')
         check(change[0] == place && change[1] == "-" && change[2] == "f 0644 0 0 $SYSTEM ${Files.size(other.apps.resolve(name))} $sum") { "$change" }
@@ -636,7 +636,7 @@ class PackInputsTest {
         bad("inventory.tsv", ".", "path", "system", "-", "/", "..")
         bad("inventory.tsv", conf, "path", ".", "/system/etc/a", "system/etc/", "system//etc/a", "system/etc/../a", "system/etc/./a", "system/etc/a b", "system/etc/a#b", "system/etc/a\\b",
             "system/etc/ä", "system/etc/" + "n".repeat(PackBase.MAX_PATH))
-        bad("origin.tsv", "BUILD_STAGE", "name", "build_stage", "SIGNED")
+        bad("origin.tsv", "BUILD_STAGE", "name", "build_stage", "SIGNED", "READ_FROM_IMAGE")
         unread(ORIGIN, "origin.tsv") { it.cell("origin.tsv", "BUILD_STAGE", "name", "SELF_BUILD") }
         bad("origin.tsv", "BUILD_STAGE", "sha256", digest("n"))
         bad("origin.tsv", "BUILD_STAGE", "proves", "neutral")
@@ -657,9 +657,8 @@ class PackInputsTest {
         PackBase.load(sound.records, ground(sound)).let { check(it.evidence.map { row -> row.name } == listOf("build-list", "inventory", "neutral-log", "sources")) }
     }
 
-    // The origin has to be about these very documents, and an inventory that was only read from its image is none.
+    // The origin has to be about these very documents.
     @Test fun documents(): Unit = lab.run {
-        refuse<ReceiptBindRefused>(change = { it.cell("origin.tsv", "BUILD_STAGE", "name", "READ_FROM_IMAGE") }, ok = receipt(InputReceiptPart.INVENTORY to NOT_INDEPENDENT))
         // Another source set or inventory than the one that the origin was written for. The refusal has the digest that it would have to name.
         for (change in listOf<(Desk) -> Unit>({ it.cell("sources.tsv", "neutral/base", "revision", digest("foreign").take(40)) }, { it.edit("sources.tsv") { all -> all.removeLast() } }))
             refuse<PackInputsRefused>(change = change) { it.issue == EVIDENCE_DOCUMENT && "another sources.tsv" in it.where }
@@ -704,17 +703,6 @@ class PackInputsTest {
         val draft = sources(tried).complete().first.draft
         check(differs(tried).first == listOf("review", "same", "0", "none", "tried") && !draft.tried && PackReviews.text(tried.module, mapOf(TITAN to draft)) == Files.readString(tried.document(PackReviews.TABLE)))
         check(PackReviews.text(tried.module, mapOf(TITAN to draft.copy(delta = digest("another")))).lines()[1].split('\t')[1] == "checking")
-    }
-
-    @Test fun image(): Unit = lab.run {
-        fun proof(reason: BaseProofReason): (ReceiptBindRefused) -> Boolean =
-            { it.refusal.issues == setOf(InputReceiptIssue(InputReceiptPart.IMAGE, BASE_PROOF)) && it.refusal.proof?.reason == reason }
-        refuse<ReceiptBindRefused>(change = { Files.writeString(it.image, Files.readString(it.image).replace("NEUTRAL", "neutral")) }, ok = proof(BaseProofReason.FULL_SHA256_MISMATCH))
-        refuse<ReceiptBindRefused>(change = { Files.delete(it.image) }, ok = proof(BaseProofReason.PATH_NOT_FOUND))
-        refuse<ReceiptBindRefused>(change = {
-            Files.move(it.image, it.root.resolve("elsewhere"))
-            Files.createSymbolicLink(it.image, it.root.resolve("elsewhere"))
-        }, ok = proof(BaseProofReason.NOT_REGULAR_FILE))
     }
 
     // Records that agree with each other, but not with what the image says about itself.
@@ -800,8 +788,6 @@ class PackInputsTest {
             val other = Files.readAllLines(it.destination.resolve("stage.tsv"))
             check(listOf("listed-files\t${listed - 1}", "listed-links\t${links - 1}", "files-with-own-evidence\t2").all { row -> row in other }) { "$other" }
         }
-        // The later words of the build stage do not help an inventory that says of itself where it was read.
-        refuse<ReceiptBindRefused>(change = { it.cell("origin.tsv", "BUILD_STAGE", "name", "READ_FROM_IMAGE"); Files.delete(it.buildList) }, ok = receipt(InputReceiptPart.INVENTORY to NOT_INDEPENDENT))
     }
 
     // The published image of a base has zeros in the place of a file that may not be published. The records and the list of the build know its content, and no image may have it.
@@ -809,11 +795,11 @@ class PackInputsTest {
         val old = "system/app/Old/Old.apk" // the recipe takes it away
         val desk = desk(blanked = setOf(old))
         val whole = desk()
-        val admitted = stage(desk)
+        stage(desk)
         stage(whole)
-        check(tree(desk.destination.resolve("tree")) == tree(whole.destination.resolve("tree")))
+        check(desk.destination.resolve("image.tar").let(::digest) == whole.destination.resolve("image.tar").let(::digest))
         check(desk.lines(PackReviews.TABLE) == whole.lines(PackReviews.TABLE)) { "another review only because of the published image" }
-        PackHandoff.check(admitted.layout, admitted.checked.tree, admitted.evidence, archive(desk.destination)).requireExact()
+        answer(desk)
         val rows = said(desk)
         check(listOf("image", digest(Files.readAllBytes(desk.image))) in rows && listOf("record", "blanked.tsv", digest(Files.readAllBytes(desk.document("blanked.tsv")))) in rows && listOf("review", "same", "0", "none", "checking") in rows) { "$rows" }
         val nodes = PackBase.load(desk.records, LayerGround(BASE, digest("recorded"), SOURCE, BASE, digest("published"))).run { recorded.single { it.path == old }.node to nodes.single { it.path == old }.node }
@@ -825,10 +811,9 @@ class PackInputsTest {
         refuse(BLANKED, null, desk(blanked = setOf(old))) { Files.delete(it.document("blanked.tsv")) }
         refuse(BLANKED, null) { Files.writeString(it.document("blanked.tsv"), "path\treason\n$old\tneutral\n") }
         for (path in listOf("system/etc/none", "system/etc", "system/etc/loop")) refuse(BLANKED, path, desk(blanked = setOf(old))) { it.edit("blanked.tsv") { all -> all[1] = "$path\tneutral" } }
-        // The list of the build is about the content, and the census and the tree are about the zeros.
+        // The list of the build is about the content, and the census is about the zeros.
         refuse(LIST_FILE_DIFFERENT, old, desk(blanked = setOf(old))) { it.list { all -> all.replace(listRow("/$old", digest("NOT AN APK\n"), 11), listRow("/$old", digest("\u0000".repeat(11)), 11)) } }
         refuse(CENSUS_NODE, old, desk(blanked = setOf(old))) { it.edit("blanked.tsv") { all -> all[1] = "system/etc/old.conf\tneutral" } }
-        refuse(TREE_CONTENT, old, desk(blanked = setOf(old))) { Files.writeString(it.tree.resolve(old), "NOT AN APK\n") }
     }
 
     // The text of the list alone. Every change is a valid list for somebody else, or none at all.
@@ -882,24 +867,30 @@ class PackInputsTest {
         bad(LIMIT, " has more than ${PackBuildList.MAX_BYTES} bytes", text + "\n".repeat(PackBuildList.MAX_BYTES + 1 - text.length))
     }
 
+    // The tree of the base gives contents and nothing else. A file that gets into the image has to be the recorded one, and whatever else lies there changes nothing.
     @Test fun tree(): Unit = lab.run {
         val conf = "system/$CONF"
-        refuse(TREE_MISSING, conf) { Files.delete(it.tree.resolve(conf)) }
-        refuse(TREE_MISSING, "system/etc/empty") { Files.delete(it.tree.resolve("system/etc/empty")) }
-        refuse(TREE_CONTENT, conf) { Files.writeString(it.tree.resolve(conf), "KEPT\n") }
-        refuse(TREE_CONTENT, conf) { Files.writeString(it.tree.resolve(conf), "kept") }
-        refuse(TREE_EXTRA, "system/etc/late.conf") { Files.writeString(it.tree.resolve("system/etc/late.conf"), "late\n") }
-        refuse(TREE_EXTRA, "system/app/LumenHome") { Files.createDirectory(it.tree.resolve("system/app/LumenHome")) }
-        refuse(TREE_KIND, conf) { Files.delete(it.tree.resolve(conf)); Files.createDirectory(it.tree.resolve(conf)) }
-        // The same bytes behind a link, and a directory that is one.
-        refuse(TREE_KIND, conf) { Files.move(it.tree.resolve(conf), it.root.resolve("elsewhere")); Files.createSymbolicLink(it.tree.resolve(conf), it.root.resolve("elsewhere")) }
-        refuse(TREE_KIND, "system/bin") { Files.move(it.tree.resolve("system/bin"), it.root.resolve("elsewhere")); Files.createSymbolicLink(it.tree.resolve("system/bin"), it.root.resolve("elsewhere")) }
-        refuse(TREE_HARD_LINK, conf) { Files.createLink(it.root.resolve("second"), it.tree.resolve(conf)) }
-        refuse(TREE_TARGET, "system/bin/neutral-link") {
-            Files.delete(it.tree.resolve("system/bin/neutral-link"))
-            Files.createSymbolicLink(it.tree.resolve("system/bin/neutral-link"), Path.of("../bin/neutral-tool"))
-        }
+        for (text in listOf("KEPT\n", "kept", "kept\n\n")) refuse(TREE_CONTENT, conf) { Files.writeString(it.tree.resolve(conf), text) }
+        refuse(TREE_CONTENT, conf) { Files.delete(it.tree.resolve(conf)) }
+        refuse(TREE_CONTENT, conf) { Files.delete(it.tree.resolve(conf)); Files.createDirectory(it.tree.resolve(conf)) }
+        refuse(TREE_CONTENT, conf) { Files.move(it.tree.resolve(conf), it.root.resolve("elsewhere")); Files.createSymbolicLink(it.tree.resolve(conf), it.root.resolve("elsewhere")) }
         refuse(TREE_MISSING, null) { Files.move(it.tree, it.root.resolve("elsewhere")); Files.createSymbolicLink(it.tree, it.root.resolve("elsewhere")) }
+        val (whole, other) = desk().also(::stage) to desk()
+        other.tree.run {
+            Files.writeString(resolve("system/etc/late.conf"), "late\n")
+            Files.createDirectory(resolve("system/app/LumenHome"))
+            Files.delete(resolve("system/bin/neutral-link"))
+            Files.writeString(resolve("system/etc/old.conf"), "one that the layer takes away\n")
+            Files.setPosixFilePermissions(resolve(conf), PosixFilePermissions.fromString("rwx------"))
+        }
+        stage(other)
+        check(digest(whole.destination.resolve("image.tar")) == digest(other.destination.resolve("image.tar")))
+    }
+
+    // The bytes of an app in a second place would be a second app, or an old one beside its successor.
+    @Test fun twice(): Unit = lab.run {
+        val apk = apks(TITAN).single { it.app == "LumenHome" }
+        refuse(APP_TWICE, "system/etc/copy", desk { it["system/etc/copy"] = Node(Payload.Regular(apk.size, apk.pin), attributes("0644")) to "" }) { Files.write(it.tree.resolve("system/etc/copy"), Files.readAllBytes(apk.file)) }
     }
 
     // A new directory has the mode, owner and label of every package directory, and it has to be like those that the base already has beside it.
@@ -938,12 +929,10 @@ class PackInputsTest {
         }
         val old = file("NOT AN APK EITHER\n", label = SYSTEM) to "NOT AN APK EITHER\n"
         val desk = desk { it.keyboard(old) }
-        val admitted = stage(desk)
-        PackHandoff.check(admitted.layout, admitted.checked.tree, admitted.evidence, archive(desk.destination)).requireExact()
+        stage(desk)
+        answer(desk)
         val pin = apks(TITAN).single { it.app == "LumenKeyboard" }.pin
-        check(digest(Files.readAllBytes(desk.destination.resolve("tree/system/$KEYBOARD/LeanbackIME.apk"))) == pin)
-        // Replaced or not, it is a part of the recorded base.
-        refuse(TREE_CONTENT, "system/$KEYBOARD/LeanbackIME.apk", desk { it.keyboard(old) }) { Files.writeString(it.tree.resolve("system/$KEYBOARD/LeanbackIME.apk"), "not an apk either\n") }
+        check(digest(packed(desk).getValue("system/$KEYBOARD/LeanbackIME.apk").bytes) == pin)
         refuse(APP_PLACE, "system/$KEYBOARD/LeanbackIME.apk", desk { it.keyboard(link("/vendor/none.apk") to null) }) {}
         // The very file that the app would bring. There is nothing to approve in it, and it is not left out silently either.
         val apk = apks(TITAN).single { it.app == "LumenKeyboard" }.file
@@ -952,7 +941,8 @@ class PackInputsTest {
         refuse(APP_UNCHANGED, "system/$KEYBOARD/LeanbackIME.apk", same("0644")) {}
         // The same content with another mode is a change.
         val moded = same("0600")
-        stage(moded).let { PackHandoff.check(it.layout, it.checked.tree, it.evidence, archive(moded.destination)).requireExact() }
+        stage(moded)
+        answer(moded)
         refuse(NOT_A_DIRECTORY, "system/app", desk { base -> base.keys.removeAll { it.startsWith("system/app") }; base["system/app"] = link("etc") to null }) {}
     }
 
@@ -964,7 +954,7 @@ class PackInputsTest {
     // Owner, mode and label are the same for the apps of every recipe, whatever the records say about the files beside them.
     @Test fun sameAttributes(): Unit = lab.run {
         for (model in listOf("hb000", "ext4000")) sources(desk(model)).let { sources ->
-            check(PackInputs(sources.planner, sources.layout, sources.records, sources.packages.contents()).apps.run { size == sources.layout.entries.size && values.all { it.attributes == ImageAttributes("0644", 0, 0, SYSTEM) } }) { model }
+            check(sources.inputs().apps.run { size == sources.layout.entries.size && values.all { it.attributes == ImageAttributes("0644", 0, 0, SYSTEM) } }) { model }
         }
     }
 
@@ -975,10 +965,10 @@ class PackInputsTest {
         val both = mapOf(tool to NET, conf to IDS)
         val desk = desk(capability = both)
         check(PackBase.load(desk.records, ground(desk)).nodes.filter { it.capability != 0uL }.map { it.path to it.capability } == listOf(tool to 0x400uL, conf to 0xc0uL))
-        val admitted = stage(desk)
-        val lines = Files.readAllLines(desk.destination.resolve("documents/fs_config")).filter { !it.endsWith(" capabilities=0x0") }
-        check(lines == listOf("system/$tool 0 2000 0755 capabilities=0x400", "system/$conf 1000 1001 0640 capabilities=0xc0")) { "$lines" }
-        PackHandoff.check(admitted.layout, admitted.checked.tree, admitted.evidence, archive(desk.destination)).requireExact()
+        stage(desk)
+        val nodes = packed(desk)
+        check(nodes.filterValues { it.image.capability != null }.mapValues { it.value.image.capability } == both && nodes.getValue(tool).node == desk.base.getValue(tool).first)
+        check(listOf("capabilities", "2") in answer(desk).rows)
 
         // In the loader, by the line of the document that is wrong.
         val line = sound.lines("inventory.tsv").indexOfFirst { it.startsWith("$conf\t") } + 1
@@ -1021,154 +1011,49 @@ class PackInputsTest {
         check(sources(layer).ask(first = true, refused = failures::add, skipped = skipped::add) { } == null && failures.single() is LayerRefused && skipped == listOf("its review and the attributes of its new directories")) { "$failures $skipped" }
     }
 
-    // The later processes of the chain. Each one reads the records again and audits the delivery as it is then.
-    @Test fun again(): Unit = lab.run {
-        val desk = desk(capability = mapOf("system/$TOOL" to NET))
-        stage(desk)
-        val archives = archive(desk.destination)
-        val plan = desk.out.resolve("plan.txt")
-        audit("plan", desk, plan)
-        val layout = AppLayout.resolve(Planner.load(module), "eye000").identity
-        check(Files.readString(plan) == "schema=packwire-plan-v1\nmodelId=$TITAN\nlayoutId=$layout\nbaseArtifactSha256=${digest(Files.readAllBytes(desk.image))}\n" +
-            "partition=system\ncapabilitiesSha256=${desk.reviewed[5]}\n") { Files.readString(plan) }
-        val none = desk()
-        audit("plan", none, none.out.resolve("plan.txt"))
-        check(Files.readAllLines(none.out.resolve("plan.txt")).size == 5) { "a plan without capabilities names some" }
+    // The check works out what the image has to be from the tables, the records and the packages as they are then. Nothing that the stage has left is asked for it.
+    @Test fun checked(): Unit = lab.run {
+        val desk = desk(capability = mapOf("system/$TOOL" to NET)).also(::stage)
+        val nodes = packed(desk)
+        val sound = laid(nodes, desk.uuid)
+        val rows = answer(desk, sound).rows
+        check(listOf(listOf("nodes", "${nodes.size}"), listOf("compressed", "0"), listOf("capabilities", "1"), listOf("uuid", "${desk.uuid}"), listOf("epoch", "$EPOCH")).all { it in rows }) { "$rows" }
+        fun refused(ok: (Throwable) -> Boolean, block: () -> Unit) { runCatching(block).exceptionOrNull().let { check(it != null && ok(it)) { "got ${it ?: "an answer"}" } }; refused++ }
+        fun other(word: String): (Throwable) -> Boolean = { it is PackInputsRefused && it.issue == IMAGE_DIFFERENT && word in it.where }
 
-        val report = desk.out.resolve("report.tsv")
-        fun verify(it: Desk = desk, from: Path = archives) = audit("verify", it, desk.destination, from, report)
-        verify()
-        val sum = digest(Files.readAllBytes(archives.resolve("image.tar")))
-        check(Regex("PACKREAD EXACT model=$TITAN partition=system image=$sum read=$sum nodes=[0-9]+ inodes=NOT_TESTED -\n").matches(Files.readString(report))) { Files.readString(report) }
-        Files.delete(report)
-        val names = desk.out.toFile().list()!!.toSet()
-        fun refused(ok: (Throwable) -> Boolean, block: () -> Unit) {
-            val e = runCatching(block).exceptionOrNull()
-            check(e != null && ok(e)) { "got ${e ?: "an answer"}" }
-            check(Files.notExists(report) || !Files.readString(report).startsWith("PACKREAD EXACT")) { "an answer beside $e" }
-            Files.deleteIfExists(report)
-            check(desk.out.toFile().list()!!.toSet() == names) { "a refused audit left something behind" }
-            refused++
-        }
-        fun <T> changed(path: Path, use: () -> T): T {
-            val before = Files.readAllBytes(path)
-            Files.write(path, before.clone().also { it[0] = (it[0].toInt() xor 1).toByte() })
-            return try { use() } finally { Files.write(path, before) }
-        }
-        // The delivered tree changes after its stage: in a file of the base, in an app and by one more file.
-        val tree = desk.destination.resolve("tree")
-        refused({ it is PrepackTreeAudit.Mismatch && it.issue == PrepackTreeAudit.Issue.DIGEST }) { changed(tree.resolve("system/$CONF")) { verify() } }
-        refused({ it is IllegalStateException || it is IllegalArgumentException }) { changed(tree.resolve("system/$KEYBOARD/LeanbackIME.apk")) { verify() } }
-        refused({ it is PrepackTreeAudit.Mismatch && it.issue == PrepackTreeAudit.Issue.EXTRA }) {
-            val late = Files.writeString(tree.resolve("system/etc/late.conf"), "late\n")
-            try { verify() } finally { Files.delete(late) }
-        }
-        // The complete archive of another delivery of the same model, whose receipt agrees with it.
-        val other = desk(capability = mapOf("system/$TOOL" to IDS))
-        stage(other)
-        refused({ "PACKREAD DIFFERENT " in it.message.orEmpty() && it.message!!.endsWith(" CAPABILITY:1") }) { verify(from = archive(other.destination)) }
-        // The records, the packages and the base are asked again and not remembered.
-        refused({ "PACKREAD DIFFERENT " in it.message.orEmpty() && it.message!!.endsWith(" CAPABILITY:1") }) { verify(other) }
-        val refusals = mapOf<(Desk) -> Unit, (Throwable) -> Boolean>(
-            { it: Desk -> it.cell("origin.tsv", "BUILD_STAGE", "name", "READ_FROM_IMAGE") } to { it is ReceiptBindRefused },
-            { it: Desk -> it.cell("inventory.tsv", "system/$CONF", "mode", "0600") } to { it is PackInputsRefused && it.issue == EVIDENCE_DOCUMENT },
-            { it: Desk -> Files.delete(it.image) } to { it is ReceiptBindRefused },
-            { it: Desk -> Files.writeString(it.module.parent.resolve("old/scale.rc"), "SCALED\n"); Unit } to { it is PrepackTreeAudit.Mismatch },
-            { it: Desk -> it.buildId = "202612220001" } to { it is PrepackTreeAudit.Mismatch },
-            { it: Desk -> it.apps = copyOfBundle().also { all -> Files.delete(all.resolve("SYSTEM.apk")) }; Unit } to { it is PackInputsRefused && it.issue == MISSING })
-        for ((change, ok) in refusals) refused(ok) { verify(desk(capability = mapOf("system/$TOOL" to NET)).also(change)) }
-        refused({ it.message!!.startsWith("BLOCKED: one of the actions") }) { audit("verify", desk, report) }
-    }
-
-    // The two joints around the archive. The documents belong to one audit of one model and to the evidence about the same tree, and the
-    // digest of an archive is the one that its writer reported, never one that was made of the bytes that lie there.
-    @Test fun handover(): Unit = lab.run {
-        val desk = desk()
-        val admitted = stage(desk)
-        val (checked, evidence) = admitted.checked.tree to admitted.evidence
-        val again = fresh().resolve("documents")
-        fun export(text: String, evidence: ImageMetadataWriter.VerifiedInventory = admitted.evidence, receipt: TreeBindReceipt = checked, layout: AppLayout = admitted.layout) {
-            val e = runCatching { PackHandoff.export(layout, receipt, evidence, again) }.exceptionOrNull()
-            check(e is IllegalArgumentException && e.message == text) { "expected $text, got ${e ?: "documents"}" }
-            check(Files.notExists(again)) { "documents beside $e" }
-            refused++
-        }
-        export("evidence of another census", evidence.copy(nodes = evidence.nodes.drop(1)))
-        export("evidence of another census", evidence.copy(nodes = evidence.nodes.map { if (it.relativePath == "system/$CONF") it.copy(kind = ImageMetadataWriter.Kind.DIRECTORY) else it }))
-        export("evidence of another tree", evidence.copy(binding = evidence.binding.copy(partition = "vendor")))
-        export("an audit without its tree", receipt = checked.copy(checked = checked.checked.copy()))
-        export("audit of another model", layout = AppLayout.resolve(Planner.load(module), "g0082"))
-
-        val archives = archive(desk.destination)
-        val report = desk.out.resolve("report.tsv")
-        fun verify() = runCatching { audit("verify", desk, desk.destination, archives, report) }.exceptionOrNull()?.message
-        check(verify() == null && Files.readString(report).startsWith("PACKREAD EXACT "))
-        // An earlier archive in the place of this one. Its nodes are other ones too, but the receipt alone already does not name it.
-        val before = desk(capability = mapOf("system/$TOOL" to NET))
-        stage(before)
-        Files.copy(archive(before.destination).resolve("image.tar"), archives.resolve("image.tar"), REPLACE_EXISTING)
-        val stale = verify().orEmpty()
-        check(stale.startsWith("PACKREAD REJECTED ") && stale.endsWith(" READBACK.IMAGE:1")) { stale }
-        Files.delete(archives.resolve("receipt.tsv"))
-        verify().let { check(it == "archive without a receipt") { "$it" } }
-        refused += 2
-    }
-
-    // An LZ4 image of the delivery, laid out here node by node. No packer is involved, so no file of it is compressed.
-    @Test fun imageAgain(): Unit = lab.run {
-        val desk = desk(capability = mapOf("system/$TOOL" to NET))
-        val admitted = stage(desk)
-        val tree = desk.destination.resolve("tree")
-        fun lay(packed: Boolean = true, from: PackAdmitted = admitted, root: Path = tree, near: Boolean = true, change: (NeutralNode) -> NeutralNode = { it }) =
-            laid(from, root, setOf("system/$TOOL"), packed, near, change)
-        val report = desk.out.resolve("nodes.tsv")
-        val header = desk.out.resolve("header.tsv")
-        fun image(bytes: NeutralBytes, recorded: String = bytes.sha256(), it: Desk = desk) {
-            val path = bytes.write(fresh().resolve("image.erofs"))
-            audit("image", it, it.destination, path, recorded, report, header)
-        }
-        val sound = lay()
-        image(sound)
-        val sum = sound.sha256()
-        val count = checkNotNull(admitted.checked.tree.checked.tree).entries.size
-        check(Files.readString(report) == "PACKREAD EXACT model=$TITAN partition=system image=$sum read=$sum nodes=$count inodes=NOT_TESTED -\n") { Files.readString(report) }
-        val files = checkNotNull(admitted.checked.tree.checked.tree).entries.count { it.node.payload is Payload.Regular }
-        check(Files.readString(header) == "image\t$sum\nuuid\t01020304-0506-0708-090a-0b0c0d0e0f10\nepoch\t946684800\nfiles\t$files\ncompressed\t0\ncapabilities\t1\n") { Files.readString(header) }
-        fun refused(ok: (Throwable) -> Boolean, block: () -> Unit) {
-            for (path in listOf(report, header)) Files.deleteIfExists(path)
-            val e = runCatching(block).exceptionOrNull()
-            check(e != null && ok(e)) { "got ${e ?: "an answer"}" }
-            check(Files.notExists(header)) { "a header beside $e" }
-            refused++
-        }
-        fun verdict(verdict: String, field: String): (Throwable) -> Boolean = { it.message.orEmpty().startsWith("PACKREAD $verdict ") && it.message!!.endsWith(" $field:1") }
-        refused(verdict("REJECTED", "READBACK.IMAGE")) { image(sound, digest("another image")) }
-        fun only(path: String, change: (NeutralNode) -> NeutralNode) = lay { if (it.path == path) change(it) else it }
-        fun NeutralNode.with(data: NeutralBytes? = this.data, uid: Int = this.uid, capability: ByteArray? = this.capability) =
-            NeutralNode(path, data, inline, shared, label, mode, uid, gid, link, capability)
-        val conf = "/system/$CONF"
-        refused(verdict("DIFFERENT", "UID")) { image(only(conf) { it.with(uid = 0) }) }
-        refused(verdict("DIFFERENT", "SHA256")) { image(only(conf) { it.with(data = NeutralBytes("KEPT\n".toByteArray())) }) }
-        refused(verdict("DIFFERENT", "CAPABILITY")) { image(only("/system/$TOOL") { it.with(capability = null) }) }
-        refused(verdict("DIFFERENT", "CAPABILITY")) { image(only(conf) { it.with(capability = FileCapability.encode(0x400uL)) }) }
+        // One node is otherwise than it has to be, and the refusal has both.
+        val (conf, tool, policy) = Triple("system/$CONF", "system/$TOOL", "system/etc/policy.cil")
+        fun changed(path: String, change: (Packed) -> Packed) = laid(nodes + (path to change(nodes.getValue(path))), desk.uuid)
+        fun attributes(path: String, change: ImageAttributes.() -> ImageAttributes) = changed(path) { Packed(it.image.copy(node = it.node.copy(attributes = it.node.attributes.change())), it.bytes) }
+        fun text(path: String, text: String) = changed(path) { Packed(it.image, text.toByteArray()) }
+        fun capability(path: String, hex: String?) = changed(path) { Packed(it.image.copy(capability = hex), it.bytes) }
+        val wanted = "/$conf: wanted ${nodes.getValue(conf).image.text}, found f 0640 "
+        for ((image, word) in listOf(attributes(conf) { copy(uid = 0) } to wanted + "0 1001 ", attributes(conf) { copy(gid = 0) } to wanted + "1000 0 ", attributes(conf) { copy(mode = "0644") } to "found f 0644 1000 1001 ", attributes(conf) { copy(label = SYSTEM) } to wanted + "1000 1001 $SYSTEM ",
+            text(conf, "KEPT\n") to digest("KEPT\n"), capability(tool, null) to "/$tool: wanted ${nodes.getValue(tool).image.text}, found ${nodes.getValue(tool).image.copy(capability = null).text}", capability(tool, IDS) to "capability $IDS", capability(conf, FileCapability.hex(0x400uL)) to "capability $NET",
+            text(policy, "(base)\n(MORE)\n") to "/$policy: ", laid(nodes - conf, desk.uuid) to "found nothing", laid(nodes + ("system/etc/more" to nodes.getValue(conf)), desk.uuid) to "/system/etc/more: wanted nothing"))
+            refused(other("1 paths are otherwise than they have to be\n").let { one -> { one(it) && other(word)(it) } }) { answer(desk, image) }
+        refused(other("not the image that the packer has made")) { answer(desk, sound, said = digest("another image")) }
+        refused({ it is PackInputsRefused && it.issue == IMAGE_MODEL && "the uuid" in it.where }) { answer(desk, laid(nodes, UUID(1, 2))) }
         // The neutral kind of image is not the one that was declared, whatever its nodes are.
-        refused({ it is PaxReaderRefusal && it.reason == PaxReaderReason.SUPERBLOCK }) { image(lay(packed = false)) }
+        refused({ it is PaxReaderRefusal && it.reason == PaxReaderReason.SUPERBLOCK }) { answer(desk, laid(nodes, desk.uuid, packed = false)) }
         // Every node is right, and Linux 5.15 would not find the target of this link.
-        refused({ it is PaxReaderRefusal && it.message == "OUT_OF_BOUNDS: /system/etc/loop target is not in the block of its inode" }) { image(lay(near = false)) }
+        refused({ it is PaxReaderRefusal && it.message == "OUT_OF_BOUNDS: /system/etc/loop target is not in the block of its inode" }) { answer(desk, laid(nodes, desk.uuid, near = false)) }
         // Every node is right, and a packer that compresses would have made this file shorter.
         val text = "long ".repeat(1000)
-        val longer = desk(capability = mapOf("system/$TOOL" to NET)) { it["system/etc/long"] = file(text) to text }
-        val long = stage(longer)
-        refused({ it is PackInputsRefused && it.issue == IMAGE_NOT_COMPRESSED && it.where == "none of ${files + 1} files is compressed, and 1 are longer than a block" }) {
-            image(lay(from = long, root = longer.destination.resolve("tree")), it = longer)
-        }
-        val packed = golden
-        fun facts(name: String) = PackImageFacts(readPaxReaderImage(packed.raw(packed.golden(name)), PaxReaderProfile.LZ4_NOINLINE))
-        // No command of this build writes this kind of image, so it is refused before a node is compared.
-        refused({ it is PaxReaderRefusal && it.message == "SUPERBLOCK: unsupported clusters of more than one block" }) { image(NeutralBytes(packed.raw(packed.golden("large")))) }
-        facts("tiny").requireProfile()
-        check(facts("tiny").let { listOf(it.files, it.compressed, it.capabilities) } == listOf(3, 2, 1))
-        refused({ it is PackInputsRefused && it.issue == IMAGE_TIMES && it.where == "2 nodes have a time of their own" }) { facts("tiny-own-time").requireProfile() }
+        val longer = desk { it["system/etc/long"] = file(text) to text }.also(::stage)
+        val files = packed(longer).values.count { it.node.payload is Payload.Regular }
+        refused({ it is PackInputsRefused && it.issue == IMAGE_NOT_COMPRESSED && it.where == "none of $files files is compressed, and 1 are longer than a block" }) { answer(longer) }
+
+        // What decides an image has changed since its stage, so it is the image of something else, or nobody can say any more what it has to be.
+        fun later(ok: (Throwable) -> Boolean, change: (Desk) -> Unit) = desk(capability = mapOf(tool to NET)).also(::stage).also(change).let { refused(ok) { answer(it, sound) } }
+        later(other("/system/etc/scale.rc: ")) { Files.writeString(it.module.parent.resolve("old/scale.rc"), "SCALED\n") }
+        later(other("build.prop: ")) { it.buildId = "202612220001" }
+        later({ it is LayerRefused && it.issue == LayerIssue.BASE_FILE }) { Files.writeString(it.tree.resolve("system/build.prop"), "S=1\n") }
+        later({ it is LayerRefused && it.issue == LayerIssue.INPUT_UNKNOWN }) { Files.delete(it.module.parent.resolve("old/scale.rc")) }
+        later({ it is PackInputsRefused && it.issue == EVIDENCE_DOCUMENT }) { it.cell("inventory.tsv", conf, "mode", "0600") }
+        later({ it is PackInputsRefused && it.issue == MISSING }) { it.apps = copyOfBundle().also { all -> Files.delete(all.resolve("SYSTEM.apk")) } }
+        // The image of another base, which differs in one mask.
+        refused(other("capability $IDS")) { answer(desk(capability = mapOf(tool to IDS)).also(::stage), sound) }
     }
 
     // The rows of stage.tsv about the layer.
@@ -1194,11 +1079,8 @@ class PackInputsTest {
         layer(LayerIssue.NODE_MISSING, "system/etc/stale", desk { base -> base.keys.removeAll { "etc/stale" in it } })
         layer(LayerIssue.CAPABILITY, "system/etc/old.conf", desk(capability = mapOf("system/etc/old.conf" to IDS)))
         layer(LayerIssue.PRIVILEGED, null, desk { it["system/etc/permissions/base.xml"] = LayerDesk.file("nothing\n") })
-        // The file that is edited has to be the recorded one, and so does one that is only taken away.
+        // The file that is edited has to be the recorded one.
         layer(LayerIssue.BASE_FILE, "system/build.prop", desk()) { Files.writeString(it.tree.resolve("system/build.prop"), "S=1\n") }
-        for (path in listOf("system/etc/old.conf", "system/etc/scale.rc", "system/etc/stale/a")) refuse(TREE_CONTENT, path, desk()) { it.tree.resolve(path).let { file -> Files.writeString(file, Files.readString(file).uppercase()) } }
-        refuse(TREE_TARGET, "system/app/Old/lib/link", desk()) { it.tree.resolve("system/app/Old/lib/link").let { link -> Files.delete(link); Files.createSymbolicLink(link, Path.of("../New.apk")) } }
-        refuse(TREE_MISSING, null, desk()) { it.baseTree.resolve("tree").let { tree -> Files.move(tree, it.root.resolve("elsewhere")); Files.createSymbolicLink(tree, it.root.resolve("elsewhere")) } }
         // The base has to be accepted by its census before anything is worked out from it.
         refuse(CENSUS, null, desk { it["system/lib/absent.so"] = LayerDesk.file("there\n") }) { Files.delete(it.baseTree.resolve("census.tsv")) }
         // What the tables and the files have to say about each other comes before anything of the base is looked at.
@@ -1209,71 +1091,6 @@ class PackInputsTest {
         early(LayerIssue.REVIEWED) { table(it, "plans/eye000.tsv", "\tetc/stale\t", "\tetc/fresh\t") }
         early(LayerIssue.VALUE) { table(it, "left.tsv", "\topen\t", "\tdone\t") }
         early(LayerIssue.CONTRACT) { table(it, "questions.tsv", "times\n", "times\nroles\tneutral\t*\t1\n") }
-        refuse(DESTINATION, null) { it.destination = it.records.resolve("delivery") }
-    }
-
-    // The later processes work the layer out again. A delivery cannot vouch for itself, and neither can the inputs of the stage.
-    @Test fun layerAgain(): Unit = lab.run {
-        val desk = desk()
-        stage(desk)
-        val archives = archive(desk.destination)
-        val report = desk.out.resolve("report.tsv")
-        val plan = desk.out.resolve("plan.txt")
-        audit("plan", desk, plan)
-        check(Files.readAllLines(plan).size == 5)
-        fun verify(it: Desk = desk) = audit("verify", it, desk.destination, archives, report)
-        verify()
-        check(Files.readString(report).startsWith("PACKREAD EXACT model=$TITAN "))
-        val names = desk.out.toFile().list()!!.toSet() - "report.tsv"
-        fun refused(ok: (Throwable) -> Boolean, block: () -> Unit) {
-            Files.deleteIfExists(report)
-            val e = runCatching(block).exceptionOrNull()
-            check(e != null && ok(e)) { "got ${e ?: "an answer"}" }
-            check(Files.notExists(report) && desk.out.toFile().list()!!.toSet() == names) { "left behind beside $e" }
-            refused++
-        }
-        fun changed(path: Path, text: String, use: () -> Unit) { val before = Files.readAllBytes(path); Files.writeString(path, text); try { use() } finally { Files.write(path, before) } }
-        val tree = desk.destination.resolve("tree/system")
-        // Of the same length each time: an edited file, one of the layer, and the list that was made from the apps.
-        for ((path, text) in listOf("etc/policy.cil" to "(base)\n(MORE)\n", "etc/scale.rc" to "SCALED\n", "product/usr/keylayout/Base.kl" to "key Power\n"))
-            refused({ it is PrepackTreeAudit.Mismatch && it.issue == PrepackTreeAudit.Issue.DIGEST }) { changed(tree.resolve(path), text) { verify() } }
-        refused({ it is PrepackTreeAudit.Mismatch && it.issue == PrepackTreeAudit.Issue.EXTRA }) { Files.writeString(tree.resolve("etc/old.conf"), "old\n"); try { verify() } finally { Files.delete(tree.resolve("etc/old.conf")) } }
-        refused({ it is PrepackTreeAudit.Mismatch && it.issue == PrepackTreeAudit.Issue.MISSING }) {
-            Files.move(tree.resolve("etc/neutral/conf.txt"), desk.root.resolve("elsewhere")); try { verify() } finally { Files.move(desk.root.resolve("elsewhere"), tree.resolve("etc/neutral/conf.txt")) }
-        }
-        refused({ it is LayerRefused && it.issue == LayerIssue.BASE_FILE }) { changed(desk.tree.resolve("system/build.prop"), "S=1\n") { verify() } }
-        refused({ it is PrepackTreeAudit.Mismatch }) { changed(desk.module.parent.resolve("old/scale.rc"), "SCALED\n") { verify() } }
-        refused({ it is PrepackTreeAudit.Mismatch }) { verify(desk(order = { buildId = "202612220001" })) }
-        refused({ it is LayerRefused && it.issue == LayerIssue.INPUT_UNKNOWN }) { verify(desk().also { Files.delete(it.module.parent.resolve("old/scale.rc")) }) }
-    }
-
-    // The same for an image: the process that compares its nodes works the layer out from the base tree and the files of the checkout.
-    @Test fun layerImage(): Unit = lab.run {
-        val desk = desk()
-        val admitted = stage(desk)
-        val tree = desk.destination.resolve("tree")
-        val (report, header) = listOf("nodes.tsv", "header.tsv").map(desk.out::resolve)
-        val sound = laid(admitted, tree)
-        fun image(bytes: NeutralBytes = sound, it: Desk = desk) =
-            audit("image", it, desk.destination, bytes.write(fresh().resolve("image.erofs")), bytes.sha256(), report, header)
-        image()
-        val entries = checkNotNull(admitted.checked.tree.checked.tree).entries
-        check(Files.readString(report) == "PACKREAD EXACT model=$TITAN partition=system image=${sound.sha256()} read=${sound.sha256()} nodes=${entries.size} inodes=NOT_TESTED -\n") { Files.readString(report) }
-        check(Files.readAllLines(header).let { it[0] == "image\t${sound.sha256()}" && it[3] == "files\t${entries.count { entry -> entry.node.payload is Payload.Regular }}" })
-        fun refused(ok: (Throwable) -> Boolean, block: () -> Unit) {
-            for (path in listOf(report, header)) Files.deleteIfExists(path)
-            val e = runCatching(block).exceptionOrNull()
-            check(e != null && ok(e)) { "got ${e ?: "an answer"}" }
-            check(Files.notExists(header)) { "a header beside $e" }
-            refused++
-        }
-        // A file that the layer wrote anew with its text from before, and one of its own with other text, of the same length both times.
-        for ((path, text) in listOf("etc/policy.cil" to "(base)\n(MORE)\n", "etc/scale.rc" to "SCALED\n")) refused({ "PACKREAD DIFFERENT " in it.message.orEmpty() && it.message!!.endsWith(" SHA256:1") }) {
-            image(laid(admitted, tree) { if (it.path == "/system/$path") NeutralNode(it.path, NeutralBytes(text.toByteArray()), it.inline, it.shared, it.label, it.mode, it.uid, it.gid, it.link, it.capability) else it })
-        }
-        refused({ "PACKREAD DIFFERENT " in it.message.orEmpty() || it is PrepackTreeAudit.Mismatch }) { image(it = desk(order = { buildId = "202612220001" })) }
-        refused({ it is LayerRefused && it.issue == LayerIssue.BASE_FILE }) { image(it = desk().also { Files.writeString(it.tree.resolve("system/build.prop"), "S=1\n") }) }
-        refused({ "PACKREAD DIFFERENT " in it.message.orEmpty() || it is PrepackTreeAudit.Mismatch }) { image(it = desk().also { Files.writeString(it.module.parent.resolve("old/scale.rc"), "SCALED\n") }) }
     }
 
     // Another recipe, on a base whose file contexts are asked too.
@@ -1290,25 +1107,21 @@ class PackInputsTest {
             facts += "labels" to "contexts"
             rows += "contexts|check|contexts|.|-|-|-|-|-|$name"
         }) { base -> base["system/etc/selinux"] = LayerDesk.folder(); base["system/$name"] = LayerDesk.file(rules) }
-        val admitted = stage(sound)
-        val nodes = checkNotNull(admitted.checked.tree.checked.tree).entries.associate { it.path to it.node.attributes }
-        check(admitted.layout.entries.all { nodes["system/${it.path}"] == ImageAttributes("0644", 0, 0, SYSTEM) })
-        audit("verify", sound, sound.destination, archive(sound.destination), sound.out.resolve("report.tsv"))
-        check(Files.readString(sound.out.resolve("report.tsv")).startsWith("PACKREAD EXACT model=$model "))
+        stage(sound)
+        val nodes = packed(sound)
+        check(layout(model).entries.all { nodes.getValue("system/${it.path}").node.attributes == ImageAttributes("0644", 0, 0, SYSTEM) })
+        answer(sound)
     }
 
     @Test fun destination(): Unit = lab.run {
         refuse(DESTINATION, null) { Files.writeString(Files.createDirectory(it.destination).resolve("kept"), "kept\n") }
         refuse(DESTINATION, null) { Files.createDirectory(it.destination) }
         // The first answer of all, not the one after everything was copied.
-        refuse(DESTINATION, null) { Files.createDirectory(it.destination); Files.delete(it.image) }
+        refuse(DESTINATION, null) { Files.createDirectory(it.destination); Files.delete(it.baseTree.resolve("census.tsv")) }
         refuse(DESTINATION, null) { Files.createSymbolicLink(it.destination, it.root.resolve("none")) }
         refuse(DESTINATION, null) { it.destination = Path.of("delivery") }
         refuse(DESTINATION, null) { it.destination = it.out.resolve("none/delivery") }
         refuse(DESTINATION, null) { it.destination = it.out.resolve("../out/delivery") }
-        for (input in listOf<(Desk) -> Path>({ it.records }, { it.baseTree })) refuse(DESTINATION, null) { it.destination = input(it).resolve("delivery") }
-        // A copy of the packages, because a check that is missing would let something be written among them.
-        refuse(DESTINATION, null) { it.apps = copyOfBundle(); it.destination = it.apps.resolve("delivery") }
         // A link as the parent, and a real parent behind a link.
         for (parent in listOf("linked", "linked/real")) refuse(DESTINATION, null) {
             Files.createDirectory(it.out.resolve("real"))

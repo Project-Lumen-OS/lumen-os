@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.Ext4Lab
 
@@ -43,7 +43,6 @@ private val labels = mapOf("" to "any", "system" to "any", "system/etc" to "etc"
 /** What a row gets: a tree of [files] below the system directory, or of the nodes in [whole]. */
 private fun call(path: String, value: String?, files: Map<String, String> = emptyMap(), sources: Map<String, String> = emptyMap(), whole: Map<String, Node> = emptyMap(), module: Path? = null): LayerCall {
     val tree = object : LayerTree {
-        override val prefix = "system"
         override val whole = whole
         override fun nodes() = emptyMap<String, Node>()
         override fun bytes(path: String) = files.getValue(path).encodeToByteArray()

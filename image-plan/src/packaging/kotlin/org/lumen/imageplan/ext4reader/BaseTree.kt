@@ -11,10 +11,11 @@ import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.StandardOpenOption.WRITE
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
-import java.util.HexFormat
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
+import org.lumen.imageplan.discard
+import org.lumen.imageplan.hex
 import org.lumen.imageplan.ext4reader.Ext4Reason.*
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.largeio.LargeFileRange
@@ -71,7 +72,6 @@ internal object BaseTree {
             check(tree, census)
             val document = staging.resolve(CENSUS_NAME)
             Files.write(document, census.encode(), CREATE_NEW, NOFOLLOW_LINKS)
-            demand(Ext4Census.decode(Files.readAllBytes(document)) == census, CENSUS) { "differs after reading" }
             file.verify(whole, expectedSha256)
             demand(Files.notExists(destination, NOFOLLOW_LINKS), DESTINATION) { "occupied meanwhile" }
             Files.move(staging, destination, ATOMIC_MOVE)
@@ -158,10 +158,8 @@ internal object BaseTree {
     private fun digestOf(feed: ((ByteArray, Int) -> Unit) -> Unit): String {
         val sha = MessageDigest.getInstance("SHA-256")
         feed { bytes, count -> sha.update(bytes, 0, count) }
-        return HexFormat.of().formatHex(sha.digest())
+        return hex(sha.digest())
     }
-
-    private fun discard(root: Path) = Files.walk(root).use { paths -> paths.toList().asReversed().forEach(Files::delete) }
 }
 
 /** Arguments: image, its expected SHA-256 and the directory to create. */
@@ -173,5 +171,4 @@ fun main(args: Array<String>) {
     println("BASE TREE image=${census.imageSha256} nodes=${census.nodes.size} files=${payloads.count { it is Payload.Regular }} " +
         "links=${payloads.count { it is Payload.Symlink }} severalNames=${census.nodes.count { it.names > 1 }} " +
         "unread=${census.imageBytes - census.bytes} ms=${(System.nanoTime() - start) / 1_000_000}")
-    println("BASE TREE origin=${census.origin}: it repeats the image and is no permission to package")
 }

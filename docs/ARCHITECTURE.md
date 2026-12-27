@@ -89,7 +89,7 @@ An arrow means "names its types". There is no way back and no circle: what a sha
 | **Shared code asks for a property, never for a model or a maker** | `./gradlew :kt:guardArchitecture`. `./gradlew :image-plan:isolation` refuses a part that a model does not need, and one that it lacks |
 | **No call goes out that nobody has read** in the stock of that projector | `./gradlew :image-plan:appRules`, and on the projector the version and the checksum of the vendor's interface before the first call |
 | **An image is what a person has reviewed.** Its plan is a text, and a release differs in nothing from it | [how a review works](../image-plan/README.md#how-a-review-works) |
-| **The same commit gives the same bytes**, so a result can be kept, compared and proven. Each step of an image proves that it ran, or that its kept result is that of these very inputs | [CACHE.md](CACHE.md), [image-plan/CACHE.md](../image-plan/CACHE.md) |
+| **The same commit gives the same bytes**, so a result can be kept, compared and proven. An image is made in one task and compared node by node before anybody sees it, and it is made again if anything that decides it has changed | [CACHE.md](CACHE.md), [image-plan/CACHE.md](../image-plan/CACHE.md) |
 | **No build sees a key.** The files go to the computer that has them, and the build proves what comes back | [CI.md](CI.md#signatures) |
 | **GitHub Releases say what is out.** The channels and the lists of Lumen OS Live follow from them | [RELEASE.md](RELEASE.md#what-users-really-get) |
 

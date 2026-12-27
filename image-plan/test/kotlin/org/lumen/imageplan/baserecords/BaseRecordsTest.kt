@@ -18,7 +18,7 @@ import org.lumen.imageplan.baserecords.BaseIssue.*
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.Ext4Edit
 import org.lumen.imageplan.ext4reader.Ext4Reader
-import org.lumen.imageplan.inputreceipt.InventoryOrigin
+import org.lumen.imageplan.imageanswers.BaseOrigin
 import org.lumen.imageplan.packinputs.PackBase
 import org.lumen.imageplan.paxreader.PaxReaderArray
 import org.lumen.imageplan.selfbuild.SelfBase
@@ -233,7 +233,7 @@ class BaseRecordsTest {
         check(text("capabilities.tsv") == "path\tpermitted\tsource\nsystem/bin/tool\t0xc0\tfound in the image and in the second packing\n") { text("capabilities.tsv") }
         // The module reads them as the records of the base.
         val four = fresh().also { to -> for (name in PackBase.names) Files.copy(result.resolve(name), to.resolve(name)) }
-        check(PackBase.load(four, places.pin).run { own == null && this.origin == InventoryOrigin.BUILD_STAGE && nodes.size == 13 })
+        check(PackBase.load(four, places.pin).run { own == null && this.origin == BaseOrigin.BUILD_STAGE && nodes.size == 13 })
     }
 
     // An Android build does not repeat byte for byte. Whoever has another image than the recorded one has a base of his own, and its directory is all that an image needs.
@@ -246,7 +246,7 @@ class BaseRecordsTest {
         check(digest(Files.readAllBytes(result.resolve("system.img"))) == places.pin.image && Files.readString(result.resolve("installed-files.json")) == Files.readString(places.at("$PLACE/installed-files.json")))
         check(Files.readString(result.resolve("base.tsv")) == "base\timage\tsource\tproduct\tabi\tstamp\nneutral\t${places.pin.image}\t${places.pin.source}\t$PRODUCT\tarm64-v8a\tneutral.1\n")
         val own = SelfBase.load(result)
-        check(PackBase.load(result, own.ground, own).run { origin == InventoryOrigin.SELF_BUILD && nodes.size == 13 })
+        check(PackBase.load(result, own.ground, own).run { origin == BaseOrigin.SELF_BUILD && nodes.size == 13 })
         // The recorded base itself needs none of that, and one that does not say what it is cannot stand in for it.
         check(Files.notExists(run(places, destination = places.build.resolveSibling("recorded")).resolve("base.tsv")))
         for (lost in said.trimEnd().lines()) check((runCatching { run(write { saying(said.replace("$lost\n", "")) }, recorded) }.exceptionOrNull() as? SelfRefused)?.run { issue == SelfIssue.PROPERTY && lost.substringBefore('=') in where } == true) { lost }

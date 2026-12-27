@@ -92,7 +92,7 @@ class PaxReaderFileTest {
 
     @Test fun equal(): Unit = lab.run {
         val read = neutralSamples().values.map { both(it) }
-        check(read.flatMap { it.entries }.filter { it.type == PaxReaderType.SYMLINK }.map { it.link?.text?.length }.toSet() == setOf(4, 11, 4095))
+        check(read.flatMap { it.entries }.filter { it.type == PaxReaderType.SYMLINK }.map { it.link?.length }.toSet() == setOf(4, 11, 4095))
         check(read.flatMap { it.regions }.any { it.owner.endsWith(" xattrs") && it.start / BLOCK != (it.end - 1) / BLOCK }) { "no label crosses a block" }
         val raw = neutralSamples().getValue("blocks").bytes.array()
         for (size in listOf(0, 1, SUPER, BLOCK - 1, BLOCK, raw.size - 1, raw.size + 1, raw.size + BLOCK)) {
@@ -139,7 +139,7 @@ class PaxReaderFileTest {
         wrong(PaxReaderReason.INODE_FIELD, "/empty time offset or reserved field") { putInt(it.inode("/empty") + 28, 1) }
         wrong(PaxReaderReason.LINKS, "/empty links 2, expected 1") { putShort(it.inode("/empty") + 6, 2) }
         wrong(PaxReaderReason.DATA_LAYOUT, "/empty: block address 1") { putInt(it.inode("/empty") + 16, 1) }
-        wrong(PaxReaderReason.LINK, "/d/inline target NUL", "links") { put(it.inline("/d/inline"), 0) }
+        wrong(PaxReaderReason.LINK, "/d/inline has a target that is no text", "links") { put(it.inline("/d/inline"), 0) }
 
         wrong(PaxReaderReason.XATTR_FILTER, "/empty name filter") { putInt(it.inode("/empty") + 32, 0) }
         wrong(PaxReaderReason.XATTR_SHARED, "/empty shared or reserved attribute header") { put(it.inode("/empty") + 37, 1) }
@@ -158,8 +158,8 @@ class PaxReaderFileTest {
         for (size in listOf(BLOCK.toLong(), LargeFile.WINDOW + 1L, Int.MAX_VALUE + 9L)) {
             val image = NeutralImage(listOf(directory("/"), NeutralNode("/target", NeutralBytes(size, listOf(0L to byteArrayOf(0x78))))), far = true)
             val turned = image.bytes.patched(image.inodeAt("/target") + 4, NeutralImage.little(2).putShort(0xa1ff.toShort()))
-            if (turned.size <= PaxReaderLimits().bytes) refusedByBoth(turned, PaxReaderReason.LINK, "/target target LIMIT")
-            else refused(PaxReaderReason.LINK, "/target target LIMIT") { onDisk(turned) { readPaxReaderImage(it) } }
+            if (turned.size <= PaxReaderLimits().bytes) refusedByBoth(turned, PaxReaderReason.LINK, "/target target of $size bytes")
+            else refused(PaxReaderReason.LINK, "/target target of $size bytes") { onDisk(turned) { readPaxReaderImage(it) } }
         }
     }
 

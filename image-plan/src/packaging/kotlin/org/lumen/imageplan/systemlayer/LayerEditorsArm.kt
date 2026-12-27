@@ -2,7 +2,8 @@
 package org.lumen.imageplan.systemlayer
 
 import java.nio.file.Files
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Payload
+import org.lumen.imageplan.SYSTEM
 
 /** The editors that the 32-bit recipes need beyond the ones of the first layer, between a row and its function. */
 internal object LayerEditorsArm {
@@ -29,7 +30,7 @@ internal object LayerEditorsArm {
     }
 
     fun addOn(call: LayerCall): Map<String, LayerMade> {
-        LayerEditAddOn.check(call.source, call.whole.mapValues { it.value.payload }, call.prefix, call.apps.keys)
+        LayerEditAddOn.check(call.source, call.whole.mapValues { it.value.payload }, call.apps.keys)
         return emptyMap()
     }
 
@@ -68,7 +69,7 @@ internal object LayerEditorsArm {
         override fun file(path: String) = call.apps[path] ?: call.archive(path)
         override fun before(path: String) = call.baseBytes(path)
         override fun owner(path: String) = owners.getOrPut(path) { var name: String? = null; LayerManifest.read(file(path)) { if (it.name == "manifest") name = it.text(0, "package") }; name }
-        override val beside by lazy { call.whole.filterKeys { call.prefix.isNotEmpty() && it != call.prefix && !it.startsWith("${call.prefix}/") }.mapValues { it.value.payload } }
+        override val beside by lazy { call.whole.filterKeys { it != SYSTEM && !it.startsWith("$SYSTEM/") }.mapValues { it.value.payload } }
     }
 
     private fun answered(problems: List<String>): Map<String, LayerMade> {

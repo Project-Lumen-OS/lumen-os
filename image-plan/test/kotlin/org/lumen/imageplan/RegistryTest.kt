@@ -130,18 +130,16 @@ class RegistryTest {
     }
 
     @Test fun layouts() {
-        for (planner in listOf(Here.planner, Here.teaching)) planner.registry.planned().map { model -> AppLayout.resolve(planner, model.id).also { check(it.profile == model && it.required == model.apps.placed(ImageVariant.PUBLIC)) } }
+        for (planner in listOf(Here.planner, Here.teaching)) planner.registry.planned().map { model -> AppLayout.resolve(planner, model.id).also { check(it.profile == model && it.required == model.apps.placed) } }
             .let { all -> check(all.distinctBy { it.identity }.size == all.size) }
         rejects("held profile") { AppLayout.resolve(Here.teaching, "held000") }
-        fun paths(id: String, variant: ImageVariant = ImageVariant.PUBLIC) = AppLayout.resolve(Here.planner, id, variant).entries.associate { it.app to it.path }
+        fun paths(id: String) = AppLayout.resolve(Here.planner, id).entries.associate { it.app to it.path }
         check(paths("g0058").run { this["LumenKeyboard"] == "product/app/LeanbackIME/LeanbackIME.apk" && this["LumenFrameworkOverlay"] == "product/overlay/LumenFrameworkOverlay.apk" && this["LumenProjector"] == "app/LumenProjector/LumenProjector.apk" })
         // One recipe for two makers: the projector of the other one has none of the apps for the parts of XGIMI.
         val own = setOf("LumenEyeGuard", "LumenPowerOverlay", "LumenDsuInstall", "LumenUpdater")
         check(paths("g0100").keys.containsAll(own) && paths("kd11cn").keys.none(own::contains) && registry.model("g0100").recipe == registry.model("kd11cn").recipe)
-        // The updater of the Play 6 stands in its test images only: the public image takes no update over the network.
-        val (open, test) = ImageVariant.entries.map { AppLayout.resolve(Here.planner, "g0058", it) }
-        check("LumenUpdater" !in open.required && test.entries.filterNot { it.app == "LumenUpdater" } == open.entries && test.required.size == open.required.size + 1 && test.identity != open.identity)
-        rejects("no test image") { paths("g0082", ImageVariant.TEST) }
+        // The updater of the Play 6 is built for tests and has no place in its image: that one takes no update over the network.
+        check(registry.model("g0058").apps.test == listOf("LumenUpdater") && "LumenUpdater" !in paths("g0058").keys)
     }
 
     @Test fun places() {

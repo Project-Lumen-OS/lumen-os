@@ -11,7 +11,6 @@ import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.checkout
-import org.lumen.imageplan.packinputs.PackRegistry
 import org.lumen.models.Models
 
 /**
@@ -32,20 +31,20 @@ internal class MatrixRegistry(module: Path, /** Which package each model gets, s
     val unasked = mutableListOf<String>()
     /** Those of them that may be built. */
     val open: List<Profile> = registry?.planned().orEmpty()
-    val known: PackRegistry? = registry?.let { all -> asked(AppPlaces.TABLE) { PackRegistry(Planner(all, AppPlaces.load(module))) } }
+    val known: Planner? = registry?.let { all -> asked(AppPlaces.TABLE) { Planner(all, AppPlaces.load(module)) } }
     val packages: AppAssignment?
 
     init {
         val table = asked("the packages") { AppRows.parse("${rows.fileName}", Files.readString(rows)) }
         packages = if (known == null || table == null) null.also { unasked += "which package each model gets" } else asked("the packages of all models") {
-            AppAssignment(known.planner, table) { model, failure -> report.add(MatrixProblem(MatrixIssue.APPS, model.id, null, null, null, "its packages: ${failure.message}")) }
+            AppAssignment(known, table) { model, failure -> report.add(MatrixProblem(MatrixIssue.APPS, model.id, null, null, null, "its packages: ${failure.message}")) }
         }
         // A model that is left out has its problem already and is no stranger.
         for (model in packages?.strangers.orEmpty() - declared.map { it.id }.toSet() - early.mapNotNull { it.model }.toSet()) report.add(MatrixProblem(MatrixIssue.NOT_DECLARED, null, null, null, null, "${rows.fileName}: packages for $model, which is no model"))
     }
 
     /** The layout of one model, or null if it is known already why there is none. */
-    fun layout(model: Profile): AppLayout? = known?.let { AppLayout.resolve(it.planner, model.id) }
+    fun layout(model: Profile): AppLayout? = known?.let { AppLayout.resolve(it, model.id) }
 
     private fun <T : Any> asked(what: String, ask: () -> T): T? = try { ask() } catch (failure: Exception) {
         report.add(MatrixProblem(MatrixIssue.APPS, null, null, null, null, "$what: ${if (failure is RuntimeException) failure.message else failure}"))

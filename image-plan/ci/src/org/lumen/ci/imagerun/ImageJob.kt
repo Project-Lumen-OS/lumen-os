@@ -15,6 +15,7 @@ import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imageanswers.IMAGE_APART_MIB
+import org.lumen.imageplan.imageanswers.ImageFiles
 
 private const val RESULTS = "imageresults-v1"
 private const val NOTHING = ":image-plan:imageNothing"
@@ -251,10 +252,10 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private fun result(image: PlannedImage, shop: Path, began: Long) {
         val name = image.model
         val left = shop.resolve(name)
-        val seen = look(left.resolve(IMAGE_FILE))
+        val seen = look(left.resolve(ImageFiles.IMAGE))
         if (directory == null) requirePackages(readCommon(planned, image.abi, commonOf(image)), packages, whole = false)
         val store = ImageStore.of(env)
-        val kept = store?.put(left.resolve(IMAGE_FILE), seen, planned.plan.kind, name)
+        val kept = store?.put(left.resolve(ImageFiles.IMAGE), seen, planned.plan.kind, name)
         need(kept != false || planned.plan.kind == Kind.CHECK, "the store has no room for the image of a release")
         val facts = MadeOn(runner.id, run.attempt, Instant.now().epochSecond - began, if (kept == true) "store" else NOT_KEPT)
         val table = takeResult(planned, image, inputs.rehearsal, commonOf(image), left, facts, results.resolve("image-$name"))
@@ -270,9 +271,9 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val refused = batch.mapNotNull { image ->
             try {
                 val place = Files.createDirectories(module.resolve(IMAGES).resolve(image.model))
-                val file = Files.writeString(place.resolve(IMAGE_FILE), "neutral bytes for ${image.model}\n")
-                Files.writeString(place.resolve("summary.tsv"), standInAnswer(image, look(file), planned.plan.run.revision, if (directory == null) NEUTRAL_FACTS else emptyMap()))
-                Files.writeString(place.resolve("differences.tsv"), "$STAND_IN\n")
+                val file = Files.writeString(place.resolve(ImageFiles.IMAGE), "neutral bytes for ${image.model}\n")
+                Files.writeString(place.resolve(ImageFiles.SUMMARY), standInAnswer(image, look(file), planned.plan.run.revision, if (directory == null) NEUTRAL_FACTS else emptyMap()))
+                Files.writeString(place.resolve(ImageFiles.DIFFERENCES), "$STAND_IN\n")
                 result(image, module.resolve(IMAGES), Instant.now().epochSecond)
                 null
             } catch (stopped: ImageRefused) { stopped.also { say("IMAGE FAILED ${image.model}: ${it.message}") } }
@@ -366,11 +367,11 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         for ((name, one) in images) {
             val to = Files.createDirectories(place.resolve("images").resolve(name))
             // A stage that has waited for a signature finds its images here. They are compared again like new ones.
-            val file = to.resolve(IMAGE_FILE)
+            val file = to.resolve(ImageFiles.IMAGE)
             if (!Files.exists(file, NOFOLLOW_LINKS) || look(file) != one.image) copyOwn(name, one.image, file)
             val answer = accepted.resolveSibling("$name.tsv")
             need(look(answer).sha256 == one.answer, "the summary of $name is not the accepted one")
-            Files.copy(answer, to.resolve("summary.tsv"), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            Files.copy(answer, to.resolve(ImageFiles.SUMMARY), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         }
         Files.writeString(place.resolve(MODELS), planned.plan.images.joinToString("") { "${it.model}\t${it.made.getValue("version")}\n" })
         say("IMAGE STAGE ${images.size} images are the accepted ones")

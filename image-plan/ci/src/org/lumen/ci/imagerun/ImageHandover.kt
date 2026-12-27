@@ -9,6 +9,7 @@ import org.lumen.imageplan.Target
 import org.lumen.imageplan.imageanswers.AnswerRow as Row
 import org.lumen.imageplan.imageanswers.BaseOrigin
 import org.lumen.imageplan.imageanswers.ImageAnswer
+import org.lumen.imageplan.imageanswers.ImageFiles
 
 /** The plan together with the SHA-256 by which every later record names it. */
 internal class Planned(val plan: ImagePlan, val sha256: String) {
@@ -156,20 +157,18 @@ internal data class MadeOn(val runner: String, val attempt: Int, val seconds: Lo
 
 /** What `image` leaves in [IMAGES] for a model: the image itself and its answers. */
 internal const val IMAGES = "build/images"
-internal const val IMAGE_FILE = "system.img"
-private const val SUMMARY = "summary.tsv"
-private val answers = listOf(SUMMARY, "differences.tsv")
+private val answers = listOf(ImageFiles.SUMMARY, ImageFiles.DIFFERENCES)
 
 /** The handover of one image out of the directory [left]: its answers and a record about them. The image itself is named by its SHA-256. [common] is the file of its ABI. */
 internal fun takeResult(planned: Planned, image: PlannedImage, rehearsal: Boolean, common: Path, left: Path, made: MadeOn, place: Path): Table {
     val name = image.model
     val files = answers.associateWith { left.resolve(it) }
     need(files.values.all { Files.isRegularFile(it, NOFOLLOW_LINKS) }, "the image has no complete answer")
-    val said = summary(files.getValue(SUMMARY))
+    val said = summary(files.getValue(ImageFiles.SUMMARY))
     val standIn = said.one(Row.NOTE) == listOf(STAND_IN)
     need(!standIn || rehearsal, "a stand-in is no image")
     requireAnswer(image, said, planned.plan.run.revision)
-    val seen = look(left.resolve(IMAGE_FILE))
+    val seen = look(left.resolve(ImageFiles.IMAGE))
     need(said.one(Row.IMAGE) == listOf(seen.sha256, "${seen.size}"), "the image is not the one of its answer")
     need(Files.notExists(place, NOFOLLOW_LINKS), "an occupied place for the result")
     Files.createDirectories(place)
@@ -192,7 +191,7 @@ private fun readResult(planned: Planned, image: PlannedImage, commonSha256: Stri
     need(listed == present && listed.keys == answers.toSet(), "wrong digest or a wrong file in the result")
     need(table.one("common") == commonSha256, "made from another common part")
     val (sha, size) = table.all("image", 2).single()
-    val said = summary(place.resolve(SUMMARY))
+    val said = summary(place.resolve(ImageFiles.SUMMARY))
     need(said.one(Row.IMAGE) == listOf(sha, size), "the record names another image than its answer")
     requireAnswer(image, said, planned.plan.run.revision)
     need(table.one("made-by").let { it == "image" || it == "STAND-IN" && planned.plan.rehearsal }, "made in another way than the plan asks for")
@@ -250,7 +249,7 @@ internal fun checkResults(planned: Planned, commons: Path, results: Path, waitin
             else -> try {
                 val read = readResult(planned, image, common.getOrThrow(), present.getValue(place))
                 need(bases.getOrPut(image.base) { read.base } == read.base, "made on another base ${image.base} than the images before it")
-                val answer = present.getValue(place).resolve(SUMMARY)
+                val answer = present.getValue(place).resolve(ImageFiles.SUMMARY)
                 images += read.image + look(answer).sha256
                 answers[image.model] = answer
                 made[image.model] = read.made

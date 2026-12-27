@@ -6,9 +6,8 @@ import java.security.MessageDigest
 import java.util.HexFormat
 import java.util.jar.JarFile
 
-// Task types for the last steps around one EROFS image: parameters, path separation, metadata and receipts. And the one of a suite.
-// Compiled with the pinned distribution, like the planner. Applying them registers nothing by itself. Their checks are compiled in ../gradle/packaging-gates.gradle.kts, with
-// the type KotlinJar that is made here.
+// The task types of the images and of the packages: what makes a system image, compiles the code beside a package and builds an app. And the one of a suite.
+// Compiled with the pinned distribution, like the planner. Applying them registers nothing by itself. Their tests are in ../test.
 plugins {
     base
     `jvm-ecosystem`
@@ -32,11 +31,10 @@ val parserFiles: Set<File> = parser.resolve()
 val api = files(listOf("kotlin-stdlib", "annotations", "slf4j-api", "javax.inject").map(::library)) + fileTree(lib) { include("gradle-*-${gradle.gradleVersion}.jar") } +
     files(listOf("language-java", "workers", "daemon-server-worker").map { lib.resolve("plugins/gradle-$it-${gradle.gradleVersion}.jar") }) + // for suite/
     files(parserFiles)
-// Shared with the planner: the rows of the answers about an image and the
+// Shared with the planner: digests and files, the rows of the answers about an image and the
 // disk that one needs, which ci has from there too, the words and the rules about an image, and the reader of the models (tools/models). They need nothing beside the
 // Kotlin library, the JDK and the parser above. And shared with build-logic: how a file of inputs.lock and a part of the Android SDK get onto this computer.
-val sources = fileTree("src/main/kotlin") { include("**/*.kt") } + files("../src/main/kotlin/org/lumen/imageplan/imageanswers/ImageAnswers.kt",
-    "../src/main/kotlin/org/lumen/imageplan/imageanswers/ImageNeed.kt") +
+val sources = fileTree("src/main/kotlin") { include("**/*.kt") } + files(listOf("Digests", "SafeFiles", "imageanswers/ImageAnswers", "imageanswers/ImageNeed").map { "../src/main/kotlin/org/lumen/imageplan/$it.kt" }) +
     files(listOf("LayerIssue", "LayerModels", "LayerTerm").map { "../src/main/kotlin/org/lumen/imageplan/systemlayer/$it.kt" }) + fileTree("../../tools/models/src/main/kotlin") { include("**/*.kt") } +
     files(listOf("Erase", "inputs/AndroidSdk", "inputs/Download", "inputs/InputLock", "inputs/InputStore").map { "../../build-logic/src/main/kotlin/org/lumen/gradle/$it.kt" })
 val archive = layout.buildDirectory.file("classes/packaging-tasks.jar")
@@ -92,7 +90,7 @@ val compile = tasks.register<JavaExec>("compilePackagingTasks") {
     doLast {
         require(rawInputs() == rawKey.get()) { "BLOCKED: packaging task input changed during compilation" }
         JarFile(archive.get().asFile).use { jar ->
-            for (name in listOf("packwire/PackWirePrepare", "paxreceipt/PaxReceiptVerify", "paxhandover/PaxHandoverInputs", "identityread/ErofsIdentitySeen", "paxprofile/PaxErofsProfile", "paxpack/PaxErofsPack", "paxext4/PaxExt4Pack", "localimage/LocalImage", "localimage/ImageTables"))
+            for (name in listOf("localimage/SystemImage", "localimage/LocalImage", "localimage/ImageTables"))
                 require(jar.getEntry("org/lumen/gradle/erofs/$name.class") != null) { "BLOCKED: $name absent" }
         }
     }

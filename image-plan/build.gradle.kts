@@ -5,8 +5,6 @@ apply(from = "gradle/profiles.gradle.kts")
 
 apply(from = "gradle/packaging-adapter.gradle.kts")
 
-apply(from = "gradle/pax-stream.gradle.kts")
-
 // Makes the records of a base from the directory of its finished Android build. No gate and no other task takes its result.
 apply(from = "gradle/base-records.gradle.kts")
 // The images: from the checkout, the packages and the inputs of inputs.lock to system.img.

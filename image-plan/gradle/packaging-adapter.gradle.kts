@@ -17,18 +17,14 @@ val adapterCp = files(adapterKotlin, distribution.jar("annotations"), adapterLib
 // The raw bytes of every input are compared on each invocation, whether or not Kotlin runs. Not in a task of its own: -x could drop it.
 tasks.register<KotlinJar>("compilePackagingAdapter") {
     group = "verification"
-    description = "Compile the PAX encoder and its hand-over against the current planner. No image is produced."
+    description = "Compile the programs that pack an image and read one, against the current planner. No image is produced."
     dependsOn("compileImagePlan")
     sources.from(adapterSources)
     libraries.from(adapterCp)
     friends.from(adapterApi)
     pins.set(distribution.pins("commons-codec", "commons-compress", "commons-io", "commons-lang3"))
-    required.set(listOf("org/lumen/imageplan/ErofsPax", "org/lumen/imageplan/paxexport/PaxExport", "paxstream/PaxStreamMainKt"))
-    // A producer dropped with -x never allows reuse.
-    producers.set(listOf("compileImagePlan"))
     jar.set(adapterJar)
 }
 
-// What writes the archive is one set of files, which every archive is held to. The parsers have no part in that, so they go with the programs.
 extra["packagingLibraries"] = files(adapterKotlin, adapterTar)
 extra["packagingClasses"] = files(adapterApi, adapterJar, configurations["parsers"]).builtBy("compilePackagingAdapter")

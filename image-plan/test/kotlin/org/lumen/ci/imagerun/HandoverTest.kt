@@ -7,6 +7,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.digest
+import org.lumen.imageplan.imageanswers.ImageFiles
 
 private val MADE = MadeOn("r_1", 1, 90, "store")
 
@@ -31,7 +32,7 @@ private class Handed(ground: Ground, name: String, models: Map<String, String> =
     fun left(image: PlannedImage): Path = root.resolve("images/${image.model}")
     /** What the stand-in leaves for [image], with this [text] in the place of the image. */
     private fun left(image: PlannedImage, text: String): Path = left(image).also { place ->
-        val bytes = Files.writeString(Files.createDirectories(place).resolve(IMAGE_FILE), text)
+        val bytes = Files.writeString(Files.createDirectories(place).resolve(ImageFiles.IMAGE), text)
         Files.writeString(place.resolve("differences.tsv"), "neutral\n")
         Files.writeString(place.resolve("summary.tsv"), standInAnswer(image, look(bytes), REVISION))
     }
@@ -69,7 +70,7 @@ internal class HandoverTest : Ground() {
         val one = "results/image-g0111"
         spoiled("missing", "g0111", "no result from the image job") { LocalRunner.wipe(root.resolve(one)) }
         spoiled("digest", "g0111", "wrong digest") { change("$one/differences.tsv", "neutral", "changed") }
-        spoiled("record", "g0111", "names another image") { change("$one/result.tsv", look(root.resolve("images/g0111/$IMAGE_FILE")).sha256, sha(1)) }
+        spoiled("record", "g0111", "names another image") { change("$one/result.tsv", look(root.resolve("images/g0111/${ImageFiles.IMAGE}")).sha256, sha(1)) }
         spoiled("cut", "g0111", "not a whole imageresult-v3") { change("$one/result.tsv", "END\t", "EN") }
         spoiled("run", "g0111", "from another run or another plan") { change("$one/result.tsv", "run\t9001", "run\t9002") }
         spoiled("plan", "g0111", "from another run or another plan") { change("$one/result.tsv", planned.sha256, sha(2)) }
@@ -92,7 +93,7 @@ internal class HandoverTest : Ground() {
             val store = ImageStore(root.resolve("store").also(Files::createDirectory), 1)
             fun earlier(store: ImageStore?) = earlierResult(planned, image, common(image), results, store)
             same(earlier(null) to earlier(store), null to null)
-            val file = left(image).resolve(IMAGE_FILE)
+            val file = left(image).resolve(ImageFiles.IMAGE)
             store.put(file, look(file), Kind.CHECK, image.model)
             same(earlier(store), results.resolve("image-${image.model}"))
             change("common/common-${image.abi}.tsv", "\nEND\t", "\nmore\tneutral\nEND\t")
@@ -180,7 +181,7 @@ internal class HandoverTest : Ground() {
         same(calls, listOf(images + words + place to null) + listOf("1.0.10-beta1-trial1", "1.0.10-beta1").map { version -> (words + "-PimageVersion=$version").let { images + it + place to listOf(ORDER_CALL) + it } })
         val script = Files.readString(module.resolve("gradle/images.gradle.kts"))
         for (name in (calls.last().first.filter { it.startsWith("-P") } + "-PsignedFiles=x").map { it.substringBefore('=').removePrefix("-P") }) check("\"$name\"" in script) { "image does not know $name" }
-        for (name in listOf(IMAGE_FILE, "summary.tsv", "differences.tsv", IMAGES.removePrefix("build/"))) check("\"$name\"" in script) { "image leaves no $name" }
+        check("dir(\"${IMAGES.removePrefix("build/")}\")" in script) { "image leaves nothing in $IMAGES" }
         // The Play 6 has ext4, and its answer has to say so.
         Handed(this, "handed-ext4", mapOf("g0058" to "arm32-legacy")).run {
             val image = planned.plan.images.single()
@@ -195,7 +196,7 @@ internal class HandoverTest : Ground() {
             val image = planned.plan.images.first().let { it.copy(made = own.made(it.model)) }
             val left = left(image)
             fun said(source: String?) = runCatching {
-                val seen = look(left.resolve(IMAGE_FILE))
+                val seen = look(left.resolve(ImageFiles.IMAGE))
                 Files.writeString(left.resolve("summary.tsv"), standInAnswer(image, seen, REVISION).replace(STAND_IN, "x").replace("epoch\t-", "epoch\t1766534400").replace("uuid\t-", "uuid\t00000000-0000-0000-0000-000000000009" + source?.let { "\nuuid-source\t$it" }.orEmpty()))
                 val place = root.resolve("uuid-${source.hashCode()}")
                 takeResult(planned, image, false, common(image), left, MADE, place).one("made-by")
@@ -241,7 +242,7 @@ internal class HandoverTest : Ground() {
             val own = NeutralInputs(given.root, emptyMap())
             val image = planned.plan.images.single().let { it.copy(made = own.made(model)) }
             val left = left(image)
-            val seen = look(left.resolve(IMAGE_FILE))
+            val seen = look(left.resolve(ImageFiles.IMAGE))
             val words = image.made + mapOf("model" to model, "revision" to REVISION, "sha" to sha(7), "image" to seen.sha256, "size" to "${seen.size}")
             Files.writeString(left.resolve("summary.tsv"), answer.lines().map(String::trim).filter(String::isNotEmpty).joinToString("") { "$it\n" }.replace(Regex("\\{([a-z]+)}")) { words.getValue(it.groupValues[1]) }.replace('|', '\t'))
             takeResult(planned, image, false, common(image), left, MADE, root.resolve("again")).one("made-by")

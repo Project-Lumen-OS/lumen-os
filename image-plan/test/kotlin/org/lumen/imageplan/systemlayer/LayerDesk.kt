@@ -6,8 +6,8 @@ import java.nio.file.Path
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.digest
 import org.lumen.models.Model

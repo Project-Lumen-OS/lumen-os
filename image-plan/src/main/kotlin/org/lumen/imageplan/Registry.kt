@@ -14,21 +14,18 @@ import org.lumen.models.ReleaseLine
 import org.lumen.models.Verdict
 import org.lumen.models.VersionCode
 
-// Which image a plan is for. A test image is never the default, and only a model with apps of its own for it has one.
-enum class ImageVariant { PUBLIC, TEST }
-
 /** Who sells the projector ([brand]), who made its firmware ([vendor]), its chip and its line, see [Model]. */
 data class Hardware(val brand: String, val vendor: String, val platform: String, val line: String?)
 data class Capabilities(val abi: Target, val fs: String)
 data class DeclaredRoutes(val flow: String, val engine: String)
-/** The apps that a model builds. [test] are those of them that only a test image has. */
+/** The apps that a model builds. [test] are those of them that no image has yet. */
 data class AppLists(val build: List<String>, val test: List<String> = emptyList()) {
-    /** What stands in an image of [variant], in the order of the declaration. */
-    fun placed(variant: ImageVariant): List<String> = if (variant == ImageVariant.TEST) build else build - test.toSet()
+    /** What stands in an image, in the order of the declaration. */
+    val placed: List<String> get() = build - test.toSet()
 }
 
 /**
- * What the owner allows: an image of the model with the [version] of a release inside. use.tsv of its records has to name the same [decision].
+ * What the owner allows: an image of the model with the [version] of a release inside, by this [decision].
  * The image stays local and unsigned, and nothing here is a permission to publish it.
  */
 data class Candidate(val version: String, val decision: String)
@@ -102,7 +99,7 @@ class Registry private constructor(val profiles: Map<String, Profile>, val descr
             val apps = AppLists(model.apps, model.testApps)
             apps.build.groupBy { it }.values.firstOrNull { it.size > 1 }?.let { model.refuse(Model.DEVICE, "apps", "has ${it[0]} twice") }
             // The Home that a projector starts with, and the Store, without which nothing could be added to it.
-            for (app in listOf("LumenHome", "LumenStore")) if (app !in apps.placed(ImageVariant.PUBLIC)) model.refuse(Model.DEVICE, "apps", "has no $app, and every image needs it")
+            for (app in listOf("LumenHome", "LumenStore")) if (app !in apps.placed) model.refuse(Model.DEVICE, "apps", "has no $app, and every image needs it")
             (apps.test - apps.build.toSet()).firstOrNull()?.let { model.refuse(Model.IMAGE, TEST_APPS, "has $it, and [${Model.DEVICE}] apps has not") }
             val projector = model.image(PROJECTOR)
             if ((PROJECTOR_APP in apps.build) != (projector != null)) model.refuse(Model.IMAGE, PROJECTOR, "names the build of $PROJECTOR_APP, and it is there with the app alone")

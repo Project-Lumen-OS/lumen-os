@@ -172,26 +172,24 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
             for (name in listOf("assembleApps", "modelFiles")) tasks.register(name) // the packages are there already, and no image here has a file of its model
             tasks.register<org.lumen.gradle.apps.AppRules>("dexRules") { enabled = false } // and have no classes
             extra["imageFreeMib"] = providers.gradleProperty("neutralFreeMib").getOrElse("20000").toLong()
-            for (name in listOf("pax-stream", "images")) apply(from = "${source.resolve("image-plan/gradle")}/${'$'}name.gradle.kts")
+            apply(from = "${source.resolve("image-plan/gradle/images.gradle.kts")}")
 
-            // What goes wrong in a build, by the name that its case gives. It keeps nothing of this script, as every action here.
-            class Flip(private val made: File) : Action<Task> {
-                override fun execute(task: Task) = made.listFiles()!!.single { it.name.startsWith("image.") }.let { file -> java.io.RandomAccessFile(file, "rw").use { val at = it.length() / 2; it.seek(at); val old = it.read(); it.seek(at); it.write(old xor 1) } }
-            }
-            class Rewrite(private val made: File) : Action<Task> {
-                override fun execute(task: Task) { val old = made.readText(); made.writeText(old.replace(Regex("listed-files\t[0-9]+"), "listed-files\t99999").also { check(it != old) }) }
-            }
+            // What goes wrong in a build, by the name that its case gives.
             val model = providers.gradleProperty("neutralModel").getOrElse("${MODELS[0]}")
-            val made = layout.buildDirectory.dir("images/work/${'$'}model").get().asFile
             when (val wrong = providers.gradleProperty("neutralWrong").orNull) {
                 null -> Unit
-                "image-before-check" -> tasks.named("imagePack-${'$'}model") { doLast(Flip(made.resolve("image"))) }
-                "image-after-check" -> tasks.named("imageCheck-${'$'}model") { doLast(Flip(made.resolve("image"))) }
-                "time-limit" -> tasks.named("imageCheck-${'$'}model") { timeout.set(java.time.Duration.ofMillis(1)) }
-                "stage-text" -> tasks.named("imageStage-${'$'}model") { doLast(Rewrite(made.resolve("delivery/stage.tsv"))) }
+                "check" -> tasks.named<org.lumen.gradle.erofs.localimage.SystemImage>("image-${'$'}model") { planner.setFrom(files("${refusal()}"), planner.from.toList()) }
+                "time-limit" -> tasks.named("image-${'$'}model") { timeout.set(java.time.Duration.ofMillis(1)) }
                 else -> error("unknown ${'$'}wrong")
             }
         """.trimIndent() + "\n")
+    }
+
+    /** A program with the name of the last check, which accepts nothing. In front of the planner it is the one that runs. */
+    private fun refusal(): Path {
+        val source = place("refusal/PackCheckKt.java", "package org.lumen.imageplan.packinputs;\npublic class PackCheckKt { public static void main(String[] words) { System.exit(1); } }\n")
+        check(javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", "${source.parent}", "$source") == 0)
+        return source.parent
     }
 
     companion object {

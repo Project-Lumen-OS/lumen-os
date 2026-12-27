@@ -13,31 +13,16 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.inputreceipt.InputReceipt
-import org.lumen.imageplan.inputreceipt.InputReceiptIssue
-import org.lumen.imageplan.inputreceipt.InputReceiptPart
-import org.lumen.imageplan.inputreceipt.InputReceiptProblem
-import org.lumen.imageplan.inputreceipt.InputRevision
-import org.lumen.imageplan.inputreceipt.InputSubject
-import org.lumen.imageplan.inputreceipt.InputUse
-import org.lumen.imageplan.inputreceipt.InventoryOrigin
-import org.lumen.imageplan.inputreceipt.PresentedInput
-import org.lumen.imageplan.inputreceipt.RefusedInput
-import org.lumen.imageplan.inputreceipt.RevisionRecord
-import org.lumen.imageplan.inputreceipt.SourceInput
-import org.lumen.imageplan.inputreceipt.UseRecord
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.largeio.LargeFileReason
 import org.lumen.imageplan.largeio.LargeFileRefusal
-import org.lumen.imageplan.packread.PackReadCompare.Capability
 import org.lumen.imageplan.paxreader.PaxReaderArray
 import org.lumen.imageplan.paxreader.PaxReaderFile
 import org.lumen.imageplan.paxreader.PaxReaderSource
-import paxstream.PaxStreamDocuments
 
 private class Damage(val image: String, val expected: String, val change: Ext4Edit.() -> Unit)
 
@@ -50,7 +35,7 @@ private fun Ext4Lab.all(vararg damages: Damage) {
 }
 
 private fun census(vararg nodes: Pair<String, Payload>) = Ext4Census("0".repeat(64), 1, java.util.UUID(0, 0), 1, nodes.map { (path, payload) ->
-    Ext4Node(path, Node(payload, ImageAttributes("0755", 0, 0, null)), Capability.Absent, 1, 1)
+    Ext4Node(path, Node(payload, ImageAttributes("0755", 0, 0, null)), null, 1, 1)
 })
 private val folder = Payload.Directory
 private val empty = Payload.Regular(0, digest(""))
@@ -75,7 +60,7 @@ class Ext4ReadTest {
             val census = BaseTree.read(file(image.raw), sum(image.raw), base)
             val written = Files.readAllBytes(base.resolve("census.tsv"))
             check(written.contentEquals(image.census)) { "$name:\n${String(written)}" }
-            check(Ext4Census.decode(image.census) == census && structure(image.raw).lines().size == census.nodes.size + 1)
+            check(Ext4Census.decode(image.census).nodes == census.nodes && structure(image.raw).lines().size == census.nodes.size + 1)
             check(Files.list(base).use { all -> all.map { "${it.fileName}" }.toList() }.toSet() == setOf("tree", "census.tsv"))
             check(PosixFilePermissions.toString(Files.getPosixFilePermissions(base)) == "rwx------")
             val left = image.rows.filter { it[0] == "node" }.associateByTo(mutableMapOf()) { if (it[1] == ".") "" else it[1] }
@@ -394,12 +379,12 @@ class Ext4ReadTest {
             plain("LINK: link59 target of 0 bytes in the inode") { int(inode("link59") + 4, 0) },
             plain("LINK: link59 target of 60 bytes in the inode") { int(inode("link59") + 4, 60) },
             plain("LINK: link59 target of 59 bytes in the inode") { int(inode("link59") + 0x1c, 8) },
-            plain("LINK: link59 target NUL") { byte(inode("link59") + 0x28 + 5, 0) },
-            plain("LINK: link59 target TEXT") { byte(inode("link59") + 0x28 + 5, 0xff) },
-            plain("LINK: link200 target NUL") { byte(block("link200") * PAGE + 199, 0) },
-            plain("LINK: link200 target in 0 extents") { int(inode("link200") + 4, 0); short(extent("link200") - 10, 0) },
-            plain("LINK: link200 target LIMIT") { int(inode("link200") + 4, 4096) },
-            plain("LINK: link200 target in 0 extents") { short(extent("link200") + 4, 0x8001) },
+            plain("LINK: link59 has a target that is no text") { byte(inode("link59") + 0x28 + 5, 0) },
+            plain("LINK: link59 has a target that is no text") { byte(inode("link59") + 0x28 + 5, 0xff) },
+            plain("LINK: link200 has a target that is no text") { byte(block("link200") * PAGE + 199, 0) },
+            plain("LINK: link200 target of 0 bytes in 0 extents") { int(inode("link200") + 4, 0); short(extent("link200") - 10, 0) },
+            plain("LINK: link200 target of 4096 bytes in 1 extents") { int(inode("link200") + 4, 4096) },
+            plain("LINK: link200 target of 200 bytes in 0 extents") { short(extent("link200") + 4, 0x8001) },
         )
         // A target that Java cannot write as it is stored is refused, not repaired.
         for (target in listOf("..//one", "../on/")) {
@@ -449,7 +434,7 @@ class Ext4ReadTest {
         )
         // Bits that no mask shows are kept: another inheritable set gives another census.
         val changed = image("plain").edited { byte(far() + u16(far() + 34) + 8, 9) }
-        check("Raw(hex=0100000205000000090000000000000000000000)" in structure(changed))
+        check("|0100000205000000090000000000000000000000|" in structure(changed))
     }
 
     // One wrong bit in the structures of an image with checksums is refused, or it was in a place without a meaning.
@@ -601,14 +586,8 @@ class Ext4ReadTest {
         occupied(parent.resolve("empty/../base"))
         occupied(Path.of("base"))
         check(Files.list(parent).use { it.count() } == 3L && Files.list(parent.resolve("empty")).use { it.count() } == 0L)
-        // Names that would leave the tree have no census, whoever makes it.
-        for ((path, said) in listOf("../x" to "../x is below no directory", "a/.." to "path a/..", "a/../x" to "a/../x is below no directory", "/x" to "path /x",
-            "a//x" to "a//x is below no directory", "a/" to "path a/", "a/." to "path a/.", "a\nb" to "path a\nb")) {
-            refused("CENSUS: $said") { census(*listOf("" to folder, "a" to folder, path to empty).sortedBy { it.first }.toTypedArray()) }
-        }
-        refused("CENSUS: l/x is below no directory") { census("" to folder, "l" to Payload.Symlink("/tmp"), "l/x" to empty) }
-        refused("CENSUS: order of a") { census("" to folder, "a" to empty, "a" to empty) }
-        refused("CENSUS: root") { census("a" to folder) }
+        // A name that would leave the tree is not written, whoever has made the census.
+        for (path in listOf("../x", "a/../../x", "/x")) refused("DESTINATION: $path leaves the tree") { BaseTree.write(parent.resolve("tree-${path.length}"), census("" to folder, path to empty)) { _, _ -> error("written") } }
         // Nothing that exists is replaced or followed.
         val outside = Files.writeString(fresh().resolve("outside"), "kept")
         val root = fresh().resolve("tree")
@@ -665,70 +644,14 @@ class Ext4ReadTest {
         }
     }
 
-    // Whatever is done with this census, it stays a repetition of the image.
+    // The text of a census says of itself that it was read from an image, and no other text is taken for one.
     @Test fun origin(): Unit = lab.run {
         val image = image("plain")
-        val census = Ext4Census.decode(image.census)
-        check(census.origin == InventoryOrigin.READ_FROM_IMAGE && census.copy(nodes = census.nodes.take(1)).origin == InventoryOrigin.READ_FROM_IMAGE)
-        check(Ext4Census::class.java.declaredConstructors.none { InventoryOrigin::class.java in it.parameterTypes })
-        val subject = InputSubject("g0082", "neutral", census.imageSha256)
-        val sources = listOf(SourceInput("neutral/base", digest("neutral base").take(40)))
-        val revision = checkNotNull(InputRevision.id(sources))
-        val record = census.record(subject, revision)
-        check(record.origin == InventoryOrigin.READ_FROM_IMAGE && record.sha256 == sum(image.census))
-        refused("CENSUS: of another image") { census.record(subject.copy(imageSha256 = "0".repeat(64)), revision) }
-        for (use in InputUse.entries) {
-            val receipt = InputReceipt(Here.teaching.registry, listOf(RevisionRecord(subject, sources)), listOf(record),
-                listOf(UseRecord(subject, revision, record.sha256, use, "neutral, not a decision")))
-            val answer = receipt.verify(subject, use, PresentedInput(file(image.raw), sources, record.sha256))
-            // Everything else agrees, so this is the only reason.
-            check(answer == RefusedInput(setOf(InputReceiptIssue(InputReceiptPart.INVENTORY, InputReceiptProblem.NOT_INDEPENDENT)))) { "$answer" }
-        }
-        refused("document name or version") { PaxStreamDocuments.inventory(image.census) }
         val text = String(image.census)
-        fun damaged(expected: String, from: String, to: String) {
-            check(text.split(from).size == 2) { from }
-            refused("CENSUS: $expected") { Ext4Census.decode(text.replace(from, to).toByteArray()) }
-        }
-        damaged("origin BUILD_STAGE", "\tREAD_FROM_IMAGE\n", "\tBUILD_STAGE\n")
-        damaged("ext4-census row", "ext4-census\t1\n", "paxstream-inventory\t1\n")
-        damaged("not in the form of this version", "ext4-census\t1\n", "ext4-census\t2\n")
-        damaged("not in the form of this version", "end\t22\n", "end\t21\n")
-        damaged("not in the form of this version", "0x5:01", "0x7:01")
-        damaged("not in the form of this version", "\t27\t1\t3\t", "\t27\t1\t03\t")
-        damaged("capability", "0x5:01", "0x5:0")
-        damaged("node row", "node\tone\t", "nodes\tone\t")
-        damaged("digest", "\t3\t7692c3", "\t3\t7692C3")
-        // Rows in the right form with a value that no image has.
-        fun cell(expected: String, path: String, vararg changes: Pair<Int, String>) {
-            val rows = text.split('\n').map { it.split('\t').toMutableList() }
-            for ((at, value) in changes) rows.single { it[0] == "node" && it[1] == path }[at] = value
-            refused("CENSUS: $expected") { Ext4Census.decode(rows.joinToString("\n") { it.joinToString("\t") }.toByteArray()) }
-        }
-        for (mode in listOf("9x", "", "600", "00600", "0800")) cell("mode of one", "one", 3 to mode)
-        for (at in 4..5) cell("owner of one", "one", at to "-1")
-        for (label in listOf("x y", "", "u:object_r:neutral_file")) cell("label of one", "one", 6 to label)
-        for (inode in listOf("-7", "0", "4294967296")) cell("inode of one", "one", 8 to inode)
-        for (names in listOf("-5", "0")) cell("names of one", "one", 9 to names)
-        cell("content of one", "one", 10 to "-3")
-        for (raw in listOf("00000009", "01000003", "02000002")) cell("capability", "one", 7 to "0x0:$raw" + "0".repeat(32))
-        for (path in listOf("etc/one", "etc")) cell("capability of $path", path, 7 to "0x5:01000002" + "05000000" + "0".repeat(24))
-        cell("link target of etc/one", "etc/one", 10 to "0", 11 to "->")
-        cell("link target of etc/one", "etc/one", 10 to "2", 11 to "->a\u0001")
-        // The rows of one inode are one file with all of its names. The root has no second one.
-        cell("rows of inode 27", "one", 9 to "7")
-        cell("rows of inode 2", "one", 8 to "2")
-        cell("rows of inode 13", "bin/second", 3 to "0750")
-        cell("rows of inode 13", "bin/second", 9 to "1")
-        refused("CENSUS: rows of inode 13") {
-            Ext4Census.decode(text.lines().filterNot { it.startsWith("node\tbin/second\t") }.joinToString("\n").replace("end\t22\n", "end\t21\n").toByteArray())
-        }
-        refused("CENSUS: rows of inode 1") { Ext4Census.decode(census("" to folder, "a" to folder).encode()) }
-        refused("CENSUS: node row") { Ext4Census.decode(text.substringBefore("node\tone").toByteArray() + "x\ny\nz\n".toByteArray()) }
-        refused("CENSUS: ext4-census row") { Ext4Census.decode(ByteArray(0)) }
-        for (other in listOf(image.census + 'x'.code.toByte(), image.census.copyOf(image.census.size - 1)))
-            refused("CENSUS: not in the form of this version") { Ext4Census.decode(other) }
-        refused("CENSUS: node row") { Ext4Census.decode(image.census + image.census) }
-        check(census.entries().size == 22 && census.entries().first().run { path.isEmpty() && node.payload == folder })
+        fun refused(document: ByteArray) = check((runCatching { Ext4Census.decode(document) }.exceptionOrNull() as? Ext4Refusal)?.reason == Ext4Reason.CENSUS) { String(document) }
+        for ((from, to) in listOf("\tREAD_FROM_IMAGE\n" to "\tBUILD_STAGE\n", "ext4-census\t1\n" to "paxstream-inventory\t1\n", "ext4-census\t1\n" to "ext4-census\t2\n", "end\t22\n" to "end\t21\n", "0x5:01" to "0x7:01", "0x5:01" to "0x5:0",
+            "\t27\t1\t3\t" to "\t27\t1\t03\t", "node\tone\t" to "nodes\tone\t")) refused(text.replace(from, to).also { check(text.split(from).size == 2) { from } }.toByteArray())
+        for (other in listOf(image.census + 'x'.code.toByte(), image.census.copyOf(image.census.size - 1), image.census + image.census, ByteArray(0), text.substringBefore("node\tone").toByteArray())) refused(other)
+        Ext4Census.decode(image.census).run { check(nodes.size == 22 && nodes.first().run { path.isEmpty() && node.payload == folder }) }
     }
 }

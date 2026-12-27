@@ -33,7 +33,7 @@ internal fun signOrder(module: Path, order: PackOrder, out: Path, models: String
             if (read == null) shared.tree(base) else read(base)
             for (model in own) {
                 try {
-                    val signing = PackSources(module, order, model, tools, shared).run { ask(first = true, refused = { refused += model; report.add(it, model) }) { PackSigning(this, it.inputs, it.change) } }?.delivered ?: continue
+                    val signing = PackSources(module, order, model, tools, shared).run { ask(first = true, refused = { refused += model; report.add(it, model) }) { PackSigning(this, it) } }?.delivered ?: continue
                     signing.copy(objects)
                     made[model] = signing.order
                     println("SIGN ORDER $model files=${signing.order.rows.size} bytes=${signing.order.rows.sumOf { it.size }} keys=${signing.order.certificates.keys.joinToString(",")} sha256=${signing.order.sha256}")

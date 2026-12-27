@@ -8,11 +8,11 @@ import java.nio.file.Path
 import java.security.GeneralSecurityException
 import java.util.zip.DataFormatException
 import org.lumen.imageplan.ModelPackages
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
+import org.lumen.imageplan.SHA256
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.dirpolicy.dirPolicyKey
-import org.lumen.imageplan.ext4reader.BaseTree
+import org.lumen.imageplan.inSystem
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
 import org.lumen.imageplan.packsign.SignFile
@@ -33,9 +33,6 @@ import org.lumen.imageplan.paxreader.PaxReaderSource
 import org.lumen.imageplan.systemlayer.LayerChange
 import org.lumen.imageplan.systemlayer.LayerContent
 
-/** The tree that is packed: its description, the files of the layer and the packages. [signed] is null for an unsigned one. */
-internal class PackDelivery(val inputs: PackInputs, val change: LayerChange, val packages: ModelPackages, val signed: PackSigned? = null)
-
 /** Asks [block] and names the [path] that it was about. Whatever a damaged file does to a reader is a refusal too. */
 private fun <T> asked(issue: PackInputsIssue, path: String, block: () -> T): T = try { block() } catch (refused: PackInputsRefused) { throw refused } catch (failure: Exception) {
     when (failure) {
@@ -45,52 +42,28 @@ private fun <T> asked(issue: PackInputsIssue, path: String, block: () -> T): T =
     }
 }
 
-/** The files of a finished tree, wherever each of them comes from: a package, the layer or the base. Each one is compared with its node before anybody reads it. */
-private class PackFiles(private val nodes: Map<String, Node>, private val packages: Map<String, Path>, private val made: Map<String, LayerContent>, private val base: Path) {
-    val packed: List<String> = nodes.filter { (path, node) -> node.payload is Payload.Regular && SignSeen.kind(path) != null }.keys.sorted()
-    fun node(path: String) = nodes[path]?.payload as? Payload.Regular ?: throw PackInputsRefused(SIGNING, "the tree has no file $path", path)
-
-    fun <T> read(path: String, use: (PaxReaderSource) -> T): T {
-        val payload = node(path)
-        val content = made[path].takeIf { path !in packages }
-        if (content != null) return use(PaxReaderArray(content.bytes()))
-        return open(packages[path] ?: base.resolve(path), payload.length, payload.sha256, { throw PackInputsRefused(TREE_CONTENT, "$path is not the recorded file", path) }, use)
-    }
-
-    /** Whose signature each of [paths] has, read out of the file itself. */
-    fun seen(paths: Collection<String> = packed): List<SignSeen> = paths.map { path -> asked(SIGNING, path) { read(path) { SignSeen.of(path, it) } } }
-
-    companion object {
-        inline fun <T> open(file: Path, length: Long, sha256: String, other: () -> Nothing, use: (PaxReaderSource) -> T): T = LargeFile.open(file).use { opened ->
-            if (opened.size != length || opened.sha256() != sha256) other()
-            use(SignFile(opened))
-        }
-    }
-}
-
 /**
  * The signature of an image. It is worked out from the finished unsigned tree, after everything else about that tree was asked: which files get another signature follows from the certificate in each
  * of them and from layer/signing.tsv, and from no list of names. [order] is that question, and signOrder writes it for the signing computer. With the files that came back the same order is worked
  * out again, each file is proven to be the unsigned one but for its signature, and only then it takes its place.
  */
-internal class PackSigning(private val sources: PackSources, private val inputs: PackInputs, private val change: LayerChange) {
+internal class PackSigning(private val sources: PackSources, private val unsigned: PackDelivery) {
     private val model = sources.layout.profile.id
     private val rules = asked(SIGNING, model) { SignRules(sources.tables, sources.order.files, model) }
-    private val prefix = sources.records.root.prefix
-    private val base = sources.places.tree.resolve(BaseTree.TREE_NAME)
-    private val files = PackFiles(inputs.final, sources.placed, change.contents, base)
-    private val seen = files.seen()
+    private val inputs = unsigned.inputs
+    private val files = unsigned.files
+    private val packed = packedFiles(inputs.final)
+    private val seen = packed.map { seen(files, it) }
 
     val order: SignOrder = run {
         val rows = seen.mapNotNull { seen -> asked(SIGNING, seen.path) { row(seen) } }
-        val delta = PackReviewDraft.delta(inputs)
-        SignOrder(model, listOf("version" to sources.order.version, "buildId" to sources.order.buildId, "commit" to (sources.order.commit ?: SignOrder.NONE), "baseSha256" to sources.records.base.ground.image, "reviewSha256" to digest(delta)), rules.certificates, rows)
+        SignOrder(model, listOf("version" to sources.order.version, "buildId" to sources.order.buildId, "commit" to (sources.order.commit ?: SignOrder.NONE), "baseSha256" to sources.records.base.ground.image, "reviewSha256" to digest(PackReviewDraft.delta(inputs))), rules.certificates, rows)
     }
 
     private fun row(seen: SignSeen): SignOrderRow? {
         val payload = files.node(seen.path)
         fun row(role: String, inner: Map<String, String> = emptyMap()): SignOrderRow {
-            demand(sources.records.nodes.none { it.path == seen.path && it.capability != 0uL } || seen.path in inputs.apps, CAPABILITY_REPLACED, "${seen.path} has a capability, and a signed file would lose it", seen.path)
+            demand(seen.path !in inputs.capabilities, CAPABILITY_REPLACED, "${seen.path} has a capability, and a signed file would lose it", seen.path)
             return SignOrderRow(seen.path, seen.kind, role, payload.sha256, payload.length, inner)
         }
         if (seen.kind == SignSeen.APK) return when (val certificate = seen.certificate) {
@@ -117,28 +90,35 @@ internal class PackSigning(private val sources: PackSources, private val inputs:
         }
 
         // The one file that names the platform certificate without a signature. Nothing else of the base changes.
-        val seinfo = dirPolicyKey(prefix, SignSeinfo.PLACE)
+        val seinfo = inSystem(SignSeinfo.PLACE)
         val tables = inputs.final.keys.filter { it.endsWith("_mac_permissions.xml") }
         for (path in tables - seinfo) asked(SIGNING, path) { SignSeinfo.requireOther(text(path), rules) }
-        val before = files.node(seinfo)
+        val old = files.node(seinfo).sha256
         val content = asked(SIGNING, seinfo) { LayerContent(SignSeinfo.signed(text(seinfo), rules).encodeToByteArray()) }
 
         val apps = order.rows.zip(set.files).filter { it.first.path in inputs.apps }.associate { (row, file) -> row.path to file }
         val laid = order.rows.zip(set.files).filter { it.first.path !in inputs.apps }.associate { (row, file) -> row.path to LayerContent { out -> Files.newInputStream(file.file, NOFOLLOW_LINKS).use { it.transferTo(out) } } } + (seinfo to content)
-        val after = change.after + laid.mapValues { (path, own) -> inputs.final.getValue(path).copy(payload = Payload.Regular(own.size, own.sha256)) }
-        val packed = LayerChange(after.toSortedMap(), change.contents + laid, change.types, change.unchanged, sources.records.nodes.associate { it.path to it.node })
-        val places = sources.placed.entries.associate { (path, file) -> file to path }
-        val packages = ModelPackages(sources.layout, sources.packages.apks.map { apk -> apps.getValue(places.getValue(apk.file)).let { apk.copy(file = it.file, pin = it.sha256) } })
-        val finished = sources.inputs(packed, null, packages)
+        val before = unsigned.change
+        val after = before.after + laid.mapValues { (path, own) -> inputs.final.getValue(path).copy(payload = Payload.Regular(own.size, own.sha256)) }
+        val change = LayerChange(after.toSortedMap(), before.contents + laid, before.unchanged, sources.records.nodes.associate { it.path to it.node })
+        val packages = ModelPackages(sources.layout, sources.layout.entries.zip(unsigned.packages.apks).map { (entry, apk) -> apps.getValue(inSystem(entry.path)).let { apk.copy(file = it.file, pin = it.sha256, size = it.size) } })
 
-        // The whole tree once more: what was signed as it lies in it now, and everything that nobody touched as it was seen before.
-        val changed = order.rows.map { it.path }.toSet()
-        val now = PackFiles(finished.final, apps.mapValues { it.value.file }, packed.contents, base)
-        demand(now.packed == files.packed && now.packed.all { it in changed || now.node(it) == files.node(it) }, SIGNED, "another package than the signed ones is not the one that was looked at")
-        for (one in seen.filter { it.path !in changed } + now.seen(changed)) asked(SIGNED, one.path) { rules.require(one) }
-        return PackDelivery(finished, packed, packages, PackSigned(order, set.sha256, order.rows.zip(set.files).map { (row, file) -> Triple(row.path, row.sha256, file.sha256) } + Triple(seinfo, before.sha256, content.sha256),
-            listOf("${set.table}" to set.sha256) + set.files.map { "${it.file}" to it.sha256 } + rules.files().map { sources.order.files.path(it) }.map { "$it" to digest(Files.readAllBytes(it)) }))
+        val files = listOf("${set.table}" to set.sha256) + set.files.map { "${it.file}" to it.sha256 } + rules.files().map { sources.order.files.path(it) }.map { "$it" to digest(it) }
+        val paths = order.rows.zip(set.files).map { (row, file) -> Triple(row.path, row.sha256, file.sha256) } + Triple(seinfo, old, content.sha256)
+        return PackDelivery(sources.inputs(change, null, packages), change, packages, sources.places, PackSigned(order, set.sha256, paths, files)).also(::requireSigned)
     }
+
+    /** The whole tree once more: what was signed as it lies in it now, and everything that nobody touched as it was seen before. */
+    private fun requireSigned(signed: PackDelivery) {
+        val changed = order.rows.map { it.path }.toSet()
+        demand(packedFiles(signed.inputs.final) == packed && packed.all { it in changed || signed.files.node(it) == files.node(it) }, SIGNED, "another package than the signed ones is not the one that was looked at")
+        for (one in seen.filter { it.path !in changed } + changed.map { seen(signed.files, it) }) asked(SIGNED, one.path) { rules.require(one) }
+    }
+
+    /** The files that can have a signature. */
+    private fun packedFiles(nodes: Map<String, Node>) = nodes.filter { (path, node) -> node.payload is Payload.Regular && SignSeen.kind(path) != null }.keys.sorted()
+    /** Whose signature the file at [path] has, read out of the file itself. */
+    private fun seen(files: PackFiles, path: String): SignSeen = asked(SIGNING, path) { files.read(path) { SignSeen.of(path, it) } }
 
     private fun text(path: String) = files.read(path) { it.copy(0, it.size, "a table") }.decodeToString()
 
@@ -178,7 +158,6 @@ private class PackReturned private constructor(val table: Path, val sha256: Stri
         const val NAME = "signed.tsv"
         private val head = listOf(listOf("lumen-signed", "1"))
         private val header = listOf("path", "unsigned", "signed", "size")
-        private val sha = Regex("[0-9a-f]{64}")
         private val number = Regex("[1-9][0-9]{0,11}")
 
         fun read(directory: Path, order: SignOrder): PackReturned {
@@ -193,7 +172,7 @@ private class PackReturned private constructor(val table: Path, val sha256: Stri
             demand(lines.take(1) == head && lines.getOrNull(1)?.first() == "order" && lines.getOrNull(2) == header, SIGNED, "$NAME of ${order.model} has another head")
             demand(lines[1] == listOf("order", order.sha256), SIGNED, "$NAME of ${order.model} answers another order. This checkout gives the order ${order.sha256}: the same version, commit, packages and tables are needed as for signOrder")
             val rows = lines.drop(3)
-            rows.withIndex().firstOrNull { (_, cells) -> cells.size != header.size || !sha.matches(cells[1]) || !sha.matches(cells[2]) || !number.matches(cells[3]) }?.let { throw PackInputsRefused(SIGNED, "$NAME line ${it.index + 4}") }
+            rows.withIndex().firstOrNull { (_, cells) -> cells.size != header.size || !SHA256.matches(cells[1]) || !SHA256.matches(cells[2]) || !number.matches(cells[3]) }?.let { throw PackInputsRefused(SIGNED, "$NAME line ${it.index + 4}") }
             val (wanted, found) = order.rows.map { it.path } to rows.map { it[0] }
             (wanted - found.toSet()).firstOrNull()?.let { throw PackInputsRefused(SIGNED, "$NAME lacks $it", it) }
             (found - wanted.toSet()).firstOrNull()?.let { throw PackInputsRefused(SIGNED, "$NAME has $it, which nobody ordered", it) }

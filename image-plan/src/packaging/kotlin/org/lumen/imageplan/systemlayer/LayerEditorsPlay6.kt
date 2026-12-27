@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.systemlayer
 
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Payload
+import org.lumen.imageplan.inSystem
 import org.lumen.imageplan.digest
 
 /** The rows of the Play 6 recipe that no other recipe has. */
@@ -50,7 +51,7 @@ internal object LayerEditorsPlay6 {
         LayerEditCompiled.requireAlone(apk)
         val dexes = LayerEditCompiled.dexes(apk)
         if (name.endsWith(".vdex")) LayerEditCompiled.vdex(name, call.source, dexes)
-        else LayerEditCompiled.odex(name, call.source, "/${call.prefix}/$place", dexes, "speed", call.bytes(call.value!!))
+        else LayerEditCompiled.odex(name, call.source, "/${inSystem(place)}", dexes, "speed", call.bytes(call.value!!))
         return call.only(call.source)
     }
 }

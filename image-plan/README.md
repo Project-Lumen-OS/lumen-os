@@ -19,7 +19,7 @@ That is all on a computer that has the Android bases. The project does not give 
 | `-PlumenApps=<dir>` | finished packages with their `apps.tsv`, as `./gradlew apps` leaves them in `build/apps/packages`, instead of those that this build would make |
 | `-PlumenInputs=<dir>` | a directory with files of `inputs.lock`, for a computer without a network |
 | `-Pbase=<dir>` | an Android base of your own, see [SELFBUILD.md](SELFBUILD.md) |
-| `-PkeepWork` | leave the trees and the archive in `build/images/work` |
+| `-PkeepWork` | leave what the stage and the packer have made in `build/images/work` |
 
 Beside the image lie `summary.tsv` (what it was made from, with the SHA-256 of every package, and what was asked of it), `stage.tsv`, `differences.tsv` and `inputs.tsv`.
 
@@ -28,11 +28,18 @@ does what they have in common once. Its last lines say which ones are made, and 
 
 ## What happens to an image
 
-`need` sees whether the image is there already and whether this computer can make it. `stage` builds the tree. `archive` writes it into one tar file, and `verify` reads that again. `pack`
-runs the packer twice, and both runs have to write the same bytes: `mkfs.erofs` with lz4hc, or `mke2fs` and `debugfs` for a model with ext4. `check` compares every node of the image with the tree, with a
-reader of its own, and then the UUID and the time. Each step is a process that works the tree out again from the tables and takes nothing over from the one before.
+An image is one task, `image-<model>` (`SystemImage.kt`), so no step of it can be left out, and no file of an earlier build stands in for one of this build. First it sees whether the image is there already, by the digests of everything
+that decides it, and whether this computer can make it. Then:
 
-The packers are pinned by SHA-256 (`PinnedTools.kt`, `Ext4Tools.kt`). A checking build takes another version too and says so, because the image can have other bytes then. A release does not.
+1. **Stage.** A process works out the finished tree from the tables, the records of the base and the packages, and asks every question about it. It writes the tree as the packer wants it: one tar file for EROFS, a directory and a list of
+   commands for ext4. Owners, modes, labels and capabilities come from the tables and never from a file of this computer, and every content is compared with its SHA-256 while it is written.
+2. **Pack.** The packer runs twice, and both runs have to write the same bytes: `mkfs.erofs` with lz4hc, or `mke2fs` and `debugfs` for a model with ext4. `fsck.erofs` or `e2fsck` looks at the result.
+3. **Check.** Another process works the tree out again and compares every node of the image with it: content, owner, mode, label, link target and capability. Then it compares the UUID, the time and what else the model says about its image. It
+   has a reader of its own, which shares nothing with the packer, and takes nothing over from the stage.
+
+Only then the image gets to its place, together with its answers.
+
+The packers are pinned by SHA-256 (`ErofsPacker.kt`, `Ext4Packer.kt`). A checking build takes another version too and says so, because the image can have other bytes then. A release does not.
 The compiled code that the Play 6 has beside six packages is made from the packages of the same build, with the compiler of its base (`compiler-arm32-legacy` in `inputs.lock`).
 
 ## The tables
@@ -218,7 +225,7 @@ second time with the tools of that build, because Android keeps no list of owner
 | `LAYER_RULE` | the directory of a package has another mode, owner or label in the base than every package has it |
 | `ROW` in `matrixCheck` | the row in this line of the table cannot be read, is there twice or does not fit the others. Only the models that take it are left out |
 | `there is no package of LumenX for NEW` | the packages were made before the model was there, or only some of them. Run `./gradlew apps` |
-| `X is not the package of apps.tsv`, `X.apk is missing, and apps.tsv has it`, `beside the packages of apps.tsv lies the foreign ...` | the directory with the packages is a mixture of two builds, or somebody has put something into it. Run `./gradlew apps` |
+| `X is not the package of apps.tsv`, `X.apk is missing, and apps.tsv has it` | the directory with the packages is a mixture of two builds. Run `./gradlew apps` |
 | `INPUT_UNKNOWN` | a row of a recipe names a file that is not in the checkout, not in `inputs.lock` and not one that the build makes |
 | `EVIDENCE_DOCUMENT` | the records of a base were changed, and its `origin.tsv` names another digest. The message has the right one |
 | `REVIEW` | an image with the version of a release differs from `reviews.tsv`, or has no row there. Run `reviewDraft` to see what stands behind it |

@@ -8,10 +8,8 @@ import java.util.concurrent.ConcurrentSkipListSet
 import java.util.concurrent.Executors
 import kotlin.system.exitProcess
 import org.lumen.imageplan.AppBundle
-import org.lumen.imageplan.ImageMetadataWriter
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.SYSTEM
 import org.lumen.imageplan.Profile
-import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.BaseTree
 import org.lumen.imageplan.packinputs.PackDifference
 import org.lumen.imageplan.packinputs.PackInputs
@@ -19,19 +17,17 @@ import org.lumen.imageplan.packinputs.PackOrder
 import org.lumen.imageplan.packinputs.PackShared
 import org.lumen.imageplan.packinputs.PackSources
 import org.lumen.imageplan.packinputs.ask
-import org.lumen.imageplan.paxexport.PaxExport
+import org.lumen.imageplan.packinputs.places
 import org.lumen.imageplan.systemlayer.LayerContract
 import org.lumen.imageplan.systemlayer.LayerGround
 import org.lumen.imageplan.systemlayer.LayerIssue
 import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerTools
-import paxstream.PaxStreamDocuments
 
 /**
- * The finished tree of one model, which nobody wrote. [inventory] and [declarations] are the SHA-256 of the two documents with
- * every path, content, owner, mode, label and capability. The rows "document" of a real stage.tsv have the same ones.
+ * The finished tree of one model, which nobody wrote. [delta] and [policy] are its digests as reviews.tsv has them: every path that the image changes, and the owner, mode and label of every node.
  */
-internal class MatrixTree(val model: String, val base: String, val nodes: Int, val inventory: String, val declarations: String, val difference: PackDifference, val ms: Long)
+internal class MatrixTree(val model: String, val base: String, val nodes: Int, val delta: String, val policy: String, val difference: PackDifference, val ms: Long)
 
 /**
  * The work of the stage for many models at once, without a delivery: every record is read and compared, the layer is worked out on
@@ -69,7 +65,7 @@ internal class MatrixStage(private val module: Path, private val order: PackOrde
         val start = System.nanoTime()
         val plan = tables.plan(model)
         val sources = PackSources(module, order, model, tools, shared)
-        val below = sources.records.root.prefix + "/"
+        val below = "$SYSTEM/"
         val wrong = LayerContract.problems(plan, sources.records.nodes.map { it.path }.filter { it.startsWith(below) }.map { it.substring(below.length) }.toSet())
         for (one in wrong) (plan.rows.firstOrNull { it.where == one.where }?.place ?: (null to null)).let { (table, line) ->
             report.add(MatrixProblem(LayerIssue.CONTRACT, model, null, table, line, if (table != null) one.what else "$one"))
@@ -78,7 +74,7 @@ internal class MatrixStage(private val module: Path, private val order: PackOrde
         val answers = sources.ask(first = true, refused = { failure ->
             if (failure is LayerRefused) others(model, sources, failure) else report.add(failure, model)
         }, skipped = { skipped += "$model: $it" }) { }
-        return answers?.let { tree(model, base.name, it.inputs, it.difference, (System.nanoTime() - start) / 1_000_000) }
+        return answers?.run { MatrixTree(model, base.name, inputs.final.size, inputs.draft.delta, inputs.draft.policy, difference, (System.nanoTime() - start) / 1_000_000) }
     }
 
     /**
@@ -95,7 +91,7 @@ internal class MatrixStage(private val module: Path, private val order: PackOrde
             report.add(refused, model, row?.place ?: (null to null))
             if (row == null || row.operation.changes) return
             plan = plan.with(plan.rows - row)
-            next = try { layer.change(sources.placed, sources.places.tree.resolve(BaseTree.TREE_NAME), plan); null } catch (another: LayerRefused) { another }
+            next = try { layer.change(sources.packages.places(), sources.places.tree.resolve(BaseTree.TREE_NAME), plan); null } catch (another: LayerRefused) { another }
         }
     }
 
@@ -105,13 +101,6 @@ internal class MatrixStage(private val module: Path, private val order: PackOrde
         val lacks = plan.inputs.values.sortedBy { it.file }.mapNotNull { input -> order.files.lacks(input)?.let { input to it } }
         if (refused.issue != LayerIssue.OBJECT_MISSING || lacks.isEmpty()) report.add(refused, model)
         else for ((input, why) in lacks) plan.rows.first { input in it.inputs }.place.let { (table, line) -> report.add(MatrixProblem(LayerIssue.OBJECT_MISSING, model, null, table, line, why)) }
-    }
-
-    private fun tree(model: String, base: String, inputs: PackInputs, difference: PackDifference, ms: Long): MatrixTree {
-        val (inventory, declarations) = PaxExport.documents(inputs.evidence, ImageMetadataWriter.Declarations(inputs.evidence.binding, inputs.final.map { ImageMetadataWriter.Declaration(it.key, it.value.attributes) }),
-            inputs.final.mapNotNull { (path, node) -> (node.payload as? Payload.Regular)?.let { path to it.sha256 } }.toMap(),
-            inputs.final.mapNotNull { (path, node) -> (node.payload as? Payload.Symlink)?.let { path to it.target } }.toMap())
-        return MatrixTree(model, base, inputs.final.size, digest(PaxStreamDocuments.encode(inventory)), digest(PaxStreamDocuments.encode(declarations)), difference, ms)
     }
 }
 
@@ -136,7 +125,7 @@ internal fun matrixStage(module: Path, order: PackOrder, out: Path, workers: Int
         report.add(failure, null)
         emptyList()
     }
-    Files.writeString(out.resolve("trees.tsv"), "model\tbase\tnodes\tinventory\tdeclarations\treview\tms\n" + trees.joinToString("") { "${it.model}\t${it.base}\t${it.nodes}\t${it.inventory}\t${it.declarations}\t${it.difference.text}\t${it.ms}\n" })
+    Files.writeString(out.resolve("trees.tsv"), "model\tbase\tnodes\tdelta\tpolicy\treview\tms\n" + trees.joinToString("") { "${it.model}\t${it.base}\t${it.nodes}\t${it.delta}\t${it.policy}\t${it.difference.text}\t${it.ms}\n" })
     Files.write(out.resolve("problems.tsv"), listOf("issue\tmodels\ttable\tline\twhat") + report.rows())
     registry.unasked.forEach(skipped)
     println("MATRIX STAGE models=$asked trees=${trees.size} reviewed=${trees.count { it.difference.same }} problems=${report.rows().size} ms=${(System.nanoTime() - start) / 1_000_000}")

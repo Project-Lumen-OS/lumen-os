@@ -6,6 +6,7 @@ import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.digest
+import org.lumen.imageplan.imageanswers.ImageFiles
 
 private val REHEARSED = mapOf("LUMEN_IMAGE_REHEARSAL" to "yes")
 
@@ -26,7 +27,7 @@ internal class GraphTest : Ground() {
             same(Files.list(host.resolve("state/room")).use { all -> all.map { "${it.fileName}" }.toList() }, listOf(".lock"))
         }
         // GitHub gets the records alone. The images are in the store of these hosts, each one under its digest.
-        val large = filesOf(ran.artifacts).filterValues { Files.size(it) > 100_000 || "${it.fileName}" == IMAGE_FILE }.keys
+        val large = filesOf(ran.artifacts).filterValues { Files.size(it) > 100_000 || "${it.fileName}" == ImageFiles.IMAGE }.keys
         check(large.isEmpty()) { "too large for an artifact: $large" }
         val made = Table.read("imageaccepted-v1", ran.artifacts.resolve("accepted/accepted.tsv")).all("image", 4).map { it[1] }.toSet()
         same(Files.list(work.resolve("graph-check/store")).use { all -> all.map { "${it.fileName}" }.toList() }.filter { it.endsWith(".img") }.map { it.removeSuffix(".img") }.toSet(), made)

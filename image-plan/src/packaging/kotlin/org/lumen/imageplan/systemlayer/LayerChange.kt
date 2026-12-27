@@ -12,10 +12,12 @@ import java.util.HexFormat
 import java.util.SortedMap
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PackageIdentity
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
+import org.lumen.imageplan.SYSTEM
+import org.lumen.imageplan.above
+import org.lumen.imageplan.inSystem
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.dirpolicy.dirPolicyKey
 import org.lumen.imageplan.imagepolicy.ImagePolicy
 import org.lumen.imageplan.imagepolicy.PolicyFile
 import org.lumen.imageplan.imagepolicy.PolicyScope
@@ -55,11 +57,11 @@ internal interface LayerTools {
 }
 
 /**
- * The base that a layer changes. [prefix] is the system directory in the partition. [capable] are the files with a capability,
+ * The base that a layer changes. [capable] are the files with a capability,
  * [apps] the package files by their place, which no row may touch. [tree] has the files of the base. Each one is compared with
  * its node before it is used, so the directory needs no trust of its own.
  */
-internal class LayerBase(val prefix: String, val nodes: Map<String, Node>, val capable: Set<String>, val apps: Map<String, Path>, val tree: Path)
+internal class LayerBase(val nodes: Map<String, Node>, val capable: Set<String>, val apps: Map<String, Path>, val tree: Path)
 
 /** Files and links together, then directories. */
 internal data class LayerCount(val files: Int, val directories: Int)
@@ -68,7 +70,7 @@ internal data class LayerCount(val files: Int, val directories: Int)
  * What a layer makes of one base: every path that is different afterwards, with null for one that goes. [contents] has the content
  * of every file in [after] whose content the base does not have there. [unchanged] counts the rows that place what is there already.
  */
-internal class LayerChange(val after: SortedMap<String, Node?>, val contents: Map<String, LayerContent>, val types: Set<String>, val unchanged: Int, before: Map<String, Node>) {
+internal class LayerChange(val after: SortedMap<String, Node?>, val contents: Map<String, LayerContent>, val unchanged: Int, before: Map<String, Node>) {
     val added = count(after.filterKeys { it !in before }.values)
     val removed = count(after.filterValues { it == null }.keys.map(before::getValue))
     val edited = count(after.filter { it.value != null && it.key in before }.values)
@@ -95,7 +97,8 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
     private val made = mutableMapOf<String, LayerContent>()
     private val gone = mutableSetOf<String>()
     private val types = base.nodes.values.map { LayerPlan.type(it.attributes) }.toSet() + plan.types
-    private val above = base.apps.keys.flatMap { path -> generateSequence(path) { it.substringBeforeLast('/', "") }.takeWhile { it.isNotEmpty() } }.toSet() + ""
+    /** The packages, and every directory above them. */
+    private val taken = base.apps.keys + base.apps.keys.flatMap(::above) + ""
     private val words = LayerWords(plan.model, values)
     private val scope = PolicyScope(plan.recipe, plan.flags)
 
@@ -121,13 +124,13 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         val after = (base.nodes.keys + now.keys).filter { base.nodes[it] != now[it] }.associateWith { now[it] }.toSortedMap()
         val contents = after.filter { (path, node) -> node?.payload is Payload.Regular && node.payload != base.nodes[path]?.payload }.mapValues { made.getValue(it.key) }
         val unchanged = plan.rows.count { it.attributes != null && at(it) !in after }
-        return LayerChange(after, contents, plan.types, unchanged, base.nodes)
+        return LayerChange(after, contents, unchanged, base.nodes)
     }
 
-    private fun at(path: String) = if (path == ".") base.prefix else if (path.startsWith("/")) path.drop(1) else dirPolicyKey(base.prefix, path)
+    private fun at(path: String) = if (path == ".") SYSTEM else if (path.startsWith("/")) path.drop(1) else inSystem(path)
     private fun at(row: LayerRow) = at(row.path)
     /** The other way round, for a path below the system directory. */
-    private fun below(path: String) = if (base.prefix.isEmpty()) path else path.removePrefix("${base.prefix}/")
+    private fun below(path: String) = path.removePrefix("$SYSTEM/")
 
     private fun step(row: LayerRow) {
         if (!row.operation.changes && row.operation != LayerOperation.CHECK) return condition(row)
@@ -152,9 +155,8 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
     private fun edited(row: LayerRow, path: String) {
         val editor = tools.editor(row.editor!!)
         val tree = object : LayerTree {
-            override val prefix = base.prefix
             override val whole: Map<String, Node> get() = now
-            private val own by lazy { now.filterKeys { it.isNotEmpty() && (base.prefix.isEmpty() || it.startsWith("${base.prefix}/")) }.mapKeys { if (base.prefix.isEmpty()) it.key else it.key.substring(base.prefix.length + 1) } }
+            private val own by lazy { now.filterKeys { it.startsWith("$SYSTEM/") }.mapKeys { below(it.key) } }
             override fun nodes() = own
             override fun directory(path: String) = layerNeed(there(row, at(path)).payload == Payload.Directory, NOT_A_DIRECTORY, row.where, at(path))
             override fun bytes(path: String) = content(row, at(path))
@@ -164,7 +166,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
             override fun baseBytes(path: String) = baseNode(path).let { layerNeed(it != null, NODE_MISSING, row.where, at(path)); original(row, at(path)) { input -> input.readNBytes(MAX_EDITED + 1) } }
         }
         if (!editor.placed) there(row, path)
-        val apps = base.apps.mapKeys { if (base.prefix.isEmpty()) it.key else it.key.removePrefix("${base.prefix}/") }
+        val apps = base.apps.mapKeys { below(it.key) }
         val call = LayerCall(row.path, row.inputs.map { inputs[it] }, row.inputs.map { it.name }, row.value?.let(words::fill), tools, apps, tree)
         val results = edit(row) { editor.run(call, words) }
         val inside = if (row.path == ".") "" else "${row.path}/"
@@ -236,7 +238,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
     /** A question about the tree. Only the finished one has the packages in it. */
     private fun condition(row: LayerRow) {
         val path = at(row)
-        val nodes: Map<String, Node?> = when (row.moment) { LayerMoment.NOW -> now; LayerMoment.BASE -> base.nodes; LayerMoment.FINAL -> now + (above - "").filter { it !in now || it in base.apps }.associateWith { null } }
+        val nodes: Map<String, Node?> = when (row.moment) { LayerMoment.NOW -> now; LayerMoment.BASE -> base.nodes; LayerMoment.FINAL -> now + (taken - "").filter { it !in now || it in base.apps }.associateWith { null } }
         val value = row.value?.let(words::fill)
         fun holds(ok: Boolean, at: String = path) = layerNeed(ok, CONDITION, "${row.where} ${row.operation.word}", at)
         /** A package or a directory above it has no node here. The audit of the packages compares them. */
@@ -259,9 +261,9 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
     }
 
     private fun removal(row: LayerRow) {
-        val paths = (if (base.prefix.isEmpty()) now.keys - "" else inside(base.prefix) - base.prefix).map(::below).toSet()
+        val paths = (inside(SYSTEM) - SYSTEM).map(::below).toSet()
         val found = edit(row) { tools.debloat(inputs[row.input], plan.recipe, paths) }
-        val whole = paths.filter { path -> generateSequence(path) { it.substringBeforeLast('/', "") }.takeWhile { it.isNotEmpty() }.any { it in found } }.toSet()
+        val whole = paths.filter { path -> path in found || above(path).any { it in found } }.toSet()
         layerNeed(found.isNotEmpty() && whole == found, REMOVAL, "${row.where}: not whole directories", (whole - found).firstOrNull() ?: (found - whole).firstOrNull())
         for (module in LayerDebloat.modules(found)) layerNeed(!LayerDebloat.needed(module, services(row)), REMOVAL, "${row.where}: $module has jars on the class path")
         remove(row, found.map { at(it) })
@@ -306,7 +308,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         val parent = path.substringBeforeLast('/', "")
         val node = now[parent]
         // The directory of a package comes with the package. No row makes it, and a row can place something beside the package.
-        layerNeed(node != null || parent in above && parent !in base.apps && parent !in gone, if (parent in gone) PARENT_REMOVED else PARENT_MISSING, row.where, path)
+        layerNeed(node != null || parent in taken && parent !in base.apps && parent !in gone, if (parent in gone) PARENT_REMOVED else PARENT_MISSING, row.where, path)
         layerNeed(node == null || node.payload == Payload.Directory, NOT_A_DIRECTORY, "${row.where}: above the path", path)
         val after = Node(payload, attributes)
         if (now[path] != after) free(row, path)
@@ -314,7 +316,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         gone -= path
     }
 
-    private fun own(row: LayerRow, path: String) = layerNeed(path !in above, APP_PATH, row.where, path)
+    private fun own(row: LayerRow, path: String) = layerNeed(path !in taken, APP_PATH, row.where, path)
     private fun free(row: LayerRow, path: String) = layerNeed(path !in base.capable, CAPABILITY, "${row.where}: nobody decided that a capability may go", path)
 
     private fun there(row: LayerRow, path: String): Node = now[path] ?: throw LayerRefused(if (path in gone) NODE_REMOVED else NODE_MISSING, row.where, path)

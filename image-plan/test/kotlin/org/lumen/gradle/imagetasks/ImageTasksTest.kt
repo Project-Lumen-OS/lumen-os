@@ -12,12 +12,11 @@ import org.junit.jupiter.api.io.TempDir
 import org.lumen.gradle.erofs.requirePrograms
 import org.lumen.imageplan.Here
 
-// The tasks of images.gradle.kts as that script connects them, in whole nested builds of a NeutralCheckout with the pinned programs. packInputsTest and paxProfileTest hold the classes
-// behind them and cannot notice a fault in the script: what runs again and what does not, what a refused image leaves, and whether a step can be left out. Every build has the configuration
+// The tasks of images.gradle.kts as that script connects them, in whole nested builds of a NeutralCheckout with the pinned programs. PackInputsTest and the tests of the packers hold the classes
+// behind them and cannot notice a fault in the script: what is made again and what is not, what a refused image leaves, and whether something can be left out. Every build has the configuration
 // cache on, which fails on a task that keeps its script, the project or another task, and the same words again go by the configuration that is kept.
 private const val BUILD_ID = "202612170949"
 private val MODELS = NeutralCheckout.MODELS
-private val steps = listOf("Need", "Stage", "Archive", "Plan", "Verify", "Pack", "Check")
 
 private class Build(val ok: Boolean, val output: String, val tasks: Map<String, TaskOutcome>) {
     fun ran(task: String) = tasks[task] == TaskOutcome.SUCCESS
@@ -101,21 +100,22 @@ class ImageTasksTest {
     @Test fun again(): Unit = lab.run {
         both().run {
             requireOk()
-            for (model in MODELS) check(steps.all { ran("image$it-$model") } && ran("image-$model") && "IMAGE $model is made, because it is not there" in output && "nobody has reviewed this model" in output) { output }
+            for (model in MODELS) check(ran("image-$model") && "IMAGE $model is made, because it is not there" in output && "nobody has reviewed this model" in output) { output }
             check(ran("imageBase-neutral") && "IMAGES 2 of 2" in output) { output }
         }
         val first = MODELS.map(::requireImage)
+        println("NEUTRAL IMAGES ${MODELS.zip(first)}")
         both().run {
             requireOk()
             check(kept) { "the same build is configured again\n$output" }
-            for (model in MODELS) check(steps.none { it != "Need" && ran("image$it-$model") } && "IMAGE $model is unchanged" in output) { "$tasks\n$output" }
+            for (model in MODELS) check("IMAGE $model is unchanged" in output) { "$tasks\n$output" }
         }
         check(MODELS.map(::requireImage) == first)
         // A package of one of them, a file of the layer that both have, then the same bytes as in the beginning.
         val (own, other) = MODELS.map { checkout.taken.getValue(it) }.let { (one, two) -> one.first { it !in two } to MODELS[1] }
         checkout.pack(own, "second")
-        // A change of a package is none of the configuration. The steps run out of the kept one, and find it.
-        both().run { requireOk(); check(kept && ran("imageStage-${MODELS[0]}") && !ran("imageStage-$other") && "IMAGE $other is unchanged" in output && "is made, because ${checkout.packages.resolve("$own.apk")} is another one" in output) { output } }
+        // A change of a package is none of the configuration. The task runs out of the kept one, and finds it.
+        both().run { requireOk(); check(kept && "IMAGE ${MODELS[0]} is made" in output && "IMAGE $other is unchanged" in output && "is made, because ${checkout.packages.resolve("$own.apk")} is another one" in output) { output } }
         val second = MODELS.map(::requireImage)
         check(second[0] != first[0] && second[1] == first[1])
         checkout.place("neutral/conf.txt", "another line of a layer\n")
@@ -127,16 +127,16 @@ class ImageTasksTest {
         check(MODELS.map(::requireImage) == first) { "the same files give another image" }
         // What the tables say about one model is no matter of the other one.
         checkout.fact("g0111", "tag", "neutral-other-{v}")
-        both().run { requireOk(); check(ran("imageStage-${MODELS[0]}") && !ran("imageStage-$other") && "IMAGE ${MODELS[0]} is made, because a table, a program, " in output && "IMAGE $other is unchanged" in output) { output } }
+        both().run { requireOk(); check("IMAGE ${MODELS[0]} is made, because a table, a program, " in output && "IMAGE $other is unchanged" in output) { output } }
         checkout.fact("g0111", "tag", "neutral-{v}")
-        both().run { requireOk(); check(!ran("imageStage-$other")) { output } }
+        both().run { requireOk(); check("IMAGE $other is unchanged" in output) { output } }
         check(MODELS.map(::requireImage) == first)
         // An image that somebody changed in its place is made again.
         Files.write(file(other, "system.img"), byteArrayOf(1))
-        both().run { requireOk(); check(ran("imageStage-$other") && !ran("imageStage-${MODELS[0]}")) { output } }
+        both().run { requireOk(); check("IMAGE $other is made, because ${file(other, "system.img")} is another one" in output && "IMAGE ${MODELS[0]} is unchanged" in output) { output } }
         check(MODELS.map(::requireImage) == first)
         // Whoever brings signed files never gets the unsigned image that is there. The neutral recipe has no row in signing.tsv, so the stage says that nobody can sign it.
-        build("image", "-Pmodel=g0111", change = mapOf("signedFiles" to "${checkout.root}")).run { requireFailure("imageStage-${MODELS[0]}", "SIGNING g0111: layer/signing.tsv has no row for "); check("IMAGE ${MODELS[0]} is made, because a table, a program, the signed files, the version, the build id or the commit is another one" in output) { output } }
+        build("image", "-Pmodel=g0111", change = mapOf("signedFiles" to "${checkout.root}")).run { requireFailure("image-${MODELS[0]}", "SIGNING g0111: layer/signing.tsv has no row for "); check("IMAGE ${MODELS[0]} is made, because a table, a program, the signed files, the version, the build id or the commit is another one" in output) { output } }
         requireNone(MODELS[0])
     }
 
@@ -150,7 +150,7 @@ class ImageTasksTest {
         both(*two).run { requireOk(); check("IMAGES 2 of 2" in output) { output } }
         check(MODELS.map(::requireImage) == alone) { "images that were made at the same time are other ones" }
         wipe()
-        both("--continue", *two, change = mapOf("neutralWrong" to "image-before-check", "neutralModel" to MODELS[0])).requireFailure("imageCheck-${MODELS[0]}", "finished with non-zero exit value 1")
+        both("--continue", *two, change = mapOf("neutralWrong" to "check", "neutralModel" to MODELS[0])).requireFailure("image-${MODELS[0]}", "finished with non-zero exit value 1")
         requireNone(MODELS[0])
         check(requireImage(MODELS[1]) == alone[1])
         // And in a place of their own, such as a tmpfs. There is no other trace of them, and nothing of the way is left there.
@@ -163,45 +163,35 @@ class ImageTasksTest {
         both("-PimagesTogether=0").requireFailure("imageRefused", "BLOCKED: -PimagesTogether is a number from 1 to 9")
     }
 
-    // Whatever stops an image behind the packing, neither it nor the one before it is left. With --continue the other one is made, and the last lines name both.
+    // Whatever stops an image, also behind the packing, neither it nor the one before it is left. With --continue the other one is made, and the last lines name both.
     @Test fun refused(): Unit = lab.run {
-        for (model in MODELS) {
-            val other = MODELS.single { it != model }
-            for ((wrong, task, reason) in listOf(Triple("image-before-check", "imageCheck", "finished with non-zero exit value 1"), Triple("image-after-check", "image", "BLOCKED: the image is no longer the one that was compared"),
-                Triple("time-limit", "imageCheck", "Timeout has been exceeded"), Triple("stage-text", "image", "BLOCKED: stage.tsv is not the one that the stage of this build wrote"))) {
-                if (model == MODELS[1] && wrong == "time-limit") continue // one line for both containers
-                checkout.place("neutral/conf.txt", "a line for $wrong of $model\n")
-                both("--continue", change = mapOf("neutralWrong" to wrong, "neutralModel" to model)).run {
-                    requireFailure("$task-$model", reason)
-                    check("IMAGES 1 of 2" in output && "missing: $model." in output) { output }
-                }
-                requireNone(model)
-                requireImage(other)
+        both().requireOk()
+        for ((model, wrong, reason) in listOf(Triple(MODELS[0], "check", "finished with non-zero exit value 1"), Triple(MODELS[1], "check", "finished with non-zero exit value 1"), Triple(MODELS[0], "time-limit", "Timeout has been exceeded"))) {
+            checkout.place("neutral/conf.txt", "a line for $wrong of $model\n")
+            both("--continue", change = mapOf("neutralWrong" to wrong, "neutralModel" to model)).run {
+                requireFailure("image-$model", reason)
+                check("IMAGES 1 of 2" in output && "missing: $model." in output) { output }
             }
+            requireNone(model)
+            requireImage(MODELS.single { it != model })
         }
     }
 
-    // A step that somebody leaves out is missed, by its name where the next one asks for its word, and there is no image. The files of an earlier build are gone in some of these cases, and then Gradle misses them first.
+    // An image is one task, so nobody can leave a step of it out. What all images share can be left out, and then the files of an earlier build either are the right ones or the image is refused.
     @Test fun excluded(): Unit = lab.run {
         val model = MODELS[0]
-        fun left(step: String) = "BLOCKED: :image-plan:$step did not run in this build, it was left out"
-        val steps = listOf(Triple("imageNeed-$model", "image-$model", left("imageNeed-$model")), Triple("imageStage-$model", "imageArchive-$model", null), Triple("imageArchive-$model", "paxReceiptVerify_image_$model", null),
-            Triple("imagePlan-$model", "packwirePrepare_image_$model", null), Triple("packwirePrepare_image_$model", "paxReceiptVerify_image_$model", left("packwirePrepare_image_$model")),
-            Triple("paxReceiptVerify_image_$model", "imageVerify-$model", left("paxReceiptVerify_image_$model")), Triple("imageVerify-$model", "imagePack-$model", null),
-            Triple("packwireRequireMetadata_image_$model", "imagePack-$model", left("packwireRequireMetadata_image_$model") + ". The profile may lose Android metadata"),
-            Triple("imagePack-$model", "imageCheck-$model", "BLOCKED: no image was packed in this build"), Triple("imageCheck-$model", "image-$model", left("imageCheck-$model")))
-        // With all of its steps there is an image, and what they leave beside it is there when one of them is missing.
-        build("image", "-Pmodel=g0111").requireOk()
-        for ((step, task, reason) in steps) {
-            checkout.place("neutral/conf.txt", "a line without $step\n")
-            // A step that is left out stays left out in the configuration that Gradle keeps, and is missed again.
-            for (again in listOf(false, true)) if (!again || reason != null) {
-                val build = build("image", "-Pmodel=g0111", "-x", step)
-                check(!build.ok && build.kept == again && build.tasks.filterValues { it == TaskOutcome.FAILED }.keys == setOf(task) && (reason == null || reason in build.output)) { "$step kept=${build.kept}\n${build.output}" }
-                requireNone(model)
-            }
-            println("  REFUSED without $step: $task")
-        }
+        fun build(vararg words: String, id: String = BUILD_ID) = build("image", "-Pmodel=$model", *words, change = mapOf("buildId" to id))
+        build("-x", "imageOrder").requireFailure("imageBase-neutral", "BLOCKED: fetchImageInputs has left no table")
+        build("-x", "imageBase-neutral").requireFailure("image-$model", "CENSUS of the base tree is missing")
+        requireNone(model)
+        build().requireOk()
+        val first = requireImage(model)
+        file(model, "system.img").parent.toFile().deleteRecursively()
+        build("-x", "imageBase-neutral").requireOk()
+        check(requireImage(model) == first)
+        // The order of the build before is about another minute than this one, which the image has in its UUID.
+        build("-x", "imageOrder", id = "202612170950").requireFailure("image-$model", "IMAGE_MODEL the image has the uuid ")
+        requireNone(model)
     }
 
     // Without a directory of somebody the packages come from this build, and only those that the asked models have.
@@ -217,17 +207,17 @@ class ImageTasksTest {
 
     // What is wrong with the request itself, or with this computer, is said before anything is staged.
     @Test fun words(): Unit = lab.run {
-        fun refused(task: String, reason: String, vararg words: String, change: Map<String, String?> = emptyMap()) = build(*words, change = change).run { requireFailure(task, reason); check(tasks.keys.none { it.startsWith("imageStage") && ran(it) }) { output } }
+        fun refused(task: String, reason: String, vararg words: String, change: Map<String, String?> = emptyMap()) = build(*words, change = change).run { requireFailure(task, reason); check(tasks.keys.none { it.startsWith("image-") && ran(it) }) { output } }
         refused("imageRefused", "BLOCKED: say which image: -Pmodel=g0111", "image")
         refused("imageRefused", "BLOCKED: image makes one image and needs -Pmodel", "image", "-Pmodels=g0111,g0058")
         refused("imageRefused", "BLOCKED: the registry has no model g9999", "image", "-Pmodel=g9999")
         refused("imageRefused", "BLOCKED: -PbuildId=yyyyMMddHHmm required, because Git says no commit of this checkout", "image", "-Pmodel=g0111", change = mapOf("buildId" to null))
         refused("imageRefused", "/none is no directory", "image", "-Pmodel=g0111", change = mapOf("signedFiles" to "${checkout.root}/none"))
         refused("imageOrder", "BLOCKED: there is no apps.tsv in", "image", "-Pmodel=g0111", change = mapOf("lumenApps" to "${checkout.root}"))
-        build("image", "-Pmodel=g0111", change = mapOf("neutralLacks" to "base-neutral-files")).requireFailure("imageStage-${MODELS[0]}", "MISSING the input base-neutral-files of inputs.lock, see ./gradlew fetchInputs")
-        refused("imageNeed-${MODELS[0]}", "BLOCKED: this computer cannot pack the image. It has 100 MiB of free disk", "image", "-Pmodel=g0111", change = mapOf("neutralFreeMib" to "100"))
+        build("image", "-Pmodel=g0111", change = mapOf("neutralLacks" to "base-neutral-files")).requireFailure("image-${MODELS[0]}", "MISSING the input base-neutral-files of inputs.lock, see ./gradlew fetchInputs")
+        refused("image-${MODELS[0]}", "BLOCKED: this computer cannot pack the image. It has 100 MiB of free disk", "image", "-Pmodel=g0111", change = mapOf("neutralFreeMib" to "100"))
         // A release needs more than a checking build, and the stage says what.
-        build("image", "-Pmodel=g0111", "-PimageVersion=1.0.12").run { requireFailure("imageStage-${MODELS[0]}", "RELEASE 1.0.12 for ${MODELS[0]}: ") }
+        build("image", "-Pmodel=g0111", "-PimageVersion=1.0.12").run { requireFailure("image-${MODELS[0]}", "RELEASE 1.0.12 for ${MODELS[0]}: ") }
         requireNone(MODELS[0])
     }
 }

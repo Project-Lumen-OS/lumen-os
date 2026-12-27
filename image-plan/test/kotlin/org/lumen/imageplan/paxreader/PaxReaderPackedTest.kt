@@ -12,21 +12,9 @@ import java.util.zip.GZIPInputStream
 import kotlin.system.measureTimeMillis
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.FileCapability
 import org.lumen.imageplan.Here
-import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.ImageMetadataWriter
-import org.lumen.imageplan.PrepackTreeAudit
-import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.largeio.LargeFile
-import org.lumen.imageplan.packchain.PackHandoff
-import org.lumen.imageplan.packinputs.PackImageFacts
-import org.lumen.imageplan.packinputs.PackInputsIssue
-import org.lumen.imageplan.packinputs.PackInputsRefused
-import org.lumen.imageplan.packread.PackReadCompare
-import org.lumen.imageplan.packread.PackReadCompare.Capability
-import org.lumen.imageplan.packread.PackReadCompare.Difference
-import org.lumen.imageplan.packread.PackReadCompare.Field
-import org.lumen.imageplan.packread.PackReadCompare.Verdict
 import org.lumen.imageplan.paxreader.PaxReaderProfile.LZ4_NOINLINE
 import org.lumen.imageplan.paxreader.PaxReaderProfile.LZ4_NOINLINE_4K
 import org.lumen.imageplan.paxreader.PaxReaderProfile.LZ4_PUBLISHED
@@ -281,7 +269,7 @@ class PaxReaderPackedTest {
         // Its attributes begin there too if the inode ends the block, as one at 4064 does: head and attributes have 84 bytes.
         fun linked(place: Long?) = NeutralImage(listOf(NeutralNode("/", null, mode = 0x1ed), NeutralNode("/link", NeutralBytes("neutral".toByteArray()), true, mode = 0x1ff, link = true)),
             packed = true, fits = { path, tail, size -> tail % BLOCK + size <= BLOCK && (path != "/link" || (if (place == null) tail % BLOCK >= 128 else tail % BLOCK == place)) }).bytes.array()
-        for (place in listOf(null, 20L, 52L)) check(both(linked(place)).entries.single { it.path == "/link" }.run { link?.text == "neutral" && (place == null || nid * 32 % BLOCK == BLOCK + place - 84) }) { "$place" }
+        for (place in listOf(null, 20L, 52L)) check(both(linked(place)).entries.single { it.path == "/link" }.run { link == "neutral" && (place == null || nid * 32 % BLOCK == BLOCK + place - 84) }) { "$place" }
         for (place in listOf(20L, 52L)) refused(OUT_OF_BOUNDS, "/link target is not in the block of its inode", linked(place), LZ4_NOINLINE_4K)
         check(readPaxReaderImage(linked(null), LZ4_NOINLINE_4K) == both(linked(null)))
         // A second attribute and an inode with its own time are no part of the neutral profile either.
@@ -450,7 +438,7 @@ class PaxReaderPackedTest {
             // Up to the last byte of a block is still inside.
             val length = (1..32).single { (32 + 12 + (4 + 7 + label.length + 1 + 3) / 4 * 4 + it) % 32 == 0 } + 96
             val full = lay(packed, length) { node, tail, size -> if (node == "/link") tail % BLOCK + size == BLOCK.toLong() else inside(tail, size) }
-            check(readPaxReaderImage(full, profile).entries.single { it.path == "/link" }.link?.text == target.take(length))
+            check(readPaxReaderImage(full, profile).entries.single { it.path == "/link" }.link == target.take(length))
         }
     }
 
@@ -513,7 +501,7 @@ class PaxReaderPackedTest {
         val labels = file(packedNeutral((1 until MANY_INODES).map { none(number(it), label = "u:object_r:n%06d_".format(it).padEnd(252, 'a') + ":s0") })).entries
         check(labels.drop(1).map { it.label }.toSet().size == MANY_INODES - 1 && labels.last().label.length == 255)
         val full = (1..1024).map { link(number(it), 4095) } + link(number(1025), 1024)
-        check(file(packedNeutral(full)).entries.sumOf { it.link?.text?.length?.toLong() ?: 0L } == MANY_TARGETS)
+        check(file(packedNeutral(full)).entries.sumOf { it.link?.length?.toLong() ?: 0L } == MANY_TARGETS)
         refused("/n001026: ${MANY_TARGETS + 1} bytes of link targets so far, at most $MANY_TARGETS", packedNeutral(full + link(number(1026), 1)))
         refused("/n001076: ${1076 * 3900} bytes of link targets so far, at most $MANY_TARGETS", packedNeutral((1..1100).map { link(number(it), 3900) }))
     }
@@ -557,55 +545,13 @@ class PaxReaderPackedTest {
         refused(XATTR_FILTER, "/capability name filter", patch().u32(area, -1).sealed())
         refused(XATTR_AREA, "/capability attribute area too short", patch().u16(second + 2, 40).sealed())
 
-        // The comparison demands an empty mask of every node, and only the absence of the attribute is one.
-        val entries = image.entries.map { it.fact() }
-        val nodes = entries.map {
-            val payload = when (it.type) {
-                PaxReaderType.DIRECTORY -> Payload.Directory
-                PaxReaderType.FILE -> Payload.Regular(checkNotNull(it.size), checkNotNull(it.sha256))
-                PaxReaderType.SYMLINK -> Payload.Symlink(checkNotNull(it.link))
-            }
-            PrepackTreeAudit.Entry(it.path.drop(1), PrepackTreeAudit.Node(payload, ImageAttributes(it.mode.toString(8).padStart(4, '0'), it.uid, it.gid, it.label)))
-        }
-        fun compare(masks: Map<String, ULong>): PackReadCompare.Report {
-            val subject = PackReadCompare.Subject("demo01", PrepackTreeAudit.Binding("1a".repeat(32), "2b".repeat(32), "system"), golden.sha256)
-            val metadata = ImageMetadataWriter.VerifiedInventory(with(subject.binding) { ImageMetadataWriter.Binding(layoutId, baseArtifactSha256, partition) },
-                nodes.map { (path, node) -> ImageMetadataWriter.VerifiedNode(path, when (node.payload) {
-                    Payload.Directory -> ImageMetadataWriter.Kind.DIRECTORY
-                    is Payload.Regular -> ImageMetadataWriter.Kind.REGULAR
-                    is Payload.Symlink -> ImageMetadataWriter.Kind.SYMLINK
-                }, masks["/$path"] ?: 0uL) }, setOf("neutral_file"))
-            val readback = onDisk(raw) { path -> LargeFile.open(path).use { PackHandoff.readback(it, "system", LZ4_NOINLINE) } }
-            return PackReadCompare.compare(PackReadCompare.Reference(subject, nodes, metadata), readback)
-        }
-        val report = compare(emptyMap())
-        check(report.verdict == Verdict.DIFFERENT && report.differences == read.entries.sortedBy { it.key }.map { (path, value) -> Difference(path.drop(1), Field.CAPABILITY, "absent", value.hex) }) { report.summary() }
-        check(runCatching { report.requireExact() }.isFailure)
-        println("  ${report.summary()}")
-        // Evidence of the same bits explains the first one only: the others differ in more than their mask.
-        check(compare(read.mapValues { it.value.permitted }).differences.map { it.path } == listOf("capability-root", "capability-zero"))
-        check(onDisk(raw) { path -> LargeFile.open(path).use { runCatching { PackHandoff.readback(it, "system") } } }.exceptionOrNull() is PaxReaderRefusal)
-        val seen = onDisk(raw) { path -> LargeFile.open(path).use { PackHandoff.readback(it, "system", LZ4_NOINLINE) } }.nodes.associate { it.path to it.capability }
-        check(seen["capability-zero"] == Capability.Raw("0000000200000000000000000000000000000000") && seen["small"] == Capability.Absent && null !in seen.values)
+        // A mask in the records explains the first ones only: these two say more than that.
+        check(read.filterValues { FileCapability.mask(it.hex) == null }.keys == setOf("/capability-root", "/capability-zero")) { "$read" }
     }
 
-    // No comparison with an audited tree knows a time. So the readback, the table and the check of a local image have to agree on it.
+    // No comparison with the wanted tree knows a time, so the reader says which nodes have one of their own.
     @Test fun times(): Unit = lab.run {
-        fun agree(raw: ByteArray, vararg own: String) {
-            val rows = onDisk(NeutralBytes(raw)) { paxReaderTable(it, LZ4_NOINLINE) }.lines().map { it.split('\t') }
-            check(rows.filter { it.first() == "node" && it.last() == "own" }.map { "/" + it[1].removePrefix(".") } == own.toList()) { "table" }
-            var seen: PaxReaderImage? = null
-            val read = runCatching { onDisk(NeutralBytes(raw)) { file -> PackHandoff.readback(file, "system", LZ4_NOINLINE) { seen = it } } }
-            val image = checkNotNull(seen)
-            val local = runCatching { PackImageFacts(image).requireProfile() }.exceptionOrNull()
-            if (own.isEmpty()) check(read.getOrThrow().nodes.size == image.entries.size && local == null) { "$local" } else {
-                val expected = "NODE_TIME: ${own.size} nodes have a time of their own, the first is ${own.first()}"
-                val error = read.exceptionOrNull()
-                check(error is PaxReaderRefusal && error.reason == NODE_TIME && error.message == expected) { "expected $expected, got $error" }
-                check(local is PackInputsRefused && local.issue == PackInputsIssue.IMAGE_TIMES) { "$local" }
-                println("  $expected")
-            }
-        }
+        fun agree(raw: ByteArray, vararg own: String) = both(raw).let { image -> check(image.entries.filter(image::ownTime).map { it.path } == own.toList()) { "${own.toList()}" } }
         for (golden in goldens) if (golden.ownTimes) agree(raw(golden), "/d", "/packed") else agree(raw(golden))
         // /d/plain has a large owner and so the time of the image in its own inode. One second or one nanosecond makes it another.
         fun tiny() = raw(golden("tiny")).let { Patch(it, both(it)) }

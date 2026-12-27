@@ -6,9 +6,9 @@
 
 They are the task `test` of `:image-plan-test`, with the inputs that its build script names: the tables, the sources that a rehearsal copies, the programs. The same question again is `UP-TO-DATE`, or `FROM-CACHE` in another checkout. A test gets only the few variables of the caller that the build script passes on.
 
-An image and the steps before it are not in the cache of Gradle: they have some gigabytes, and a system tree has links that a snapshot would follow. `imageNeed` compares the digests of everything that decides an image instead and leaves out all steps if it is there. Only the compiled code of the Play 6 (`imageCode`) is kept for the same packages.
+An image is not in the cache of Gradle: it has some gigabytes, and a system tree has links that a snapshot would follow. Its task compares the digests of everything that decides an image instead, and does nothing if all are the same and the image is there. Only the compiled code of the Play 6 (`imageCode`) is kept for the same packages.
 
-The programs of image-plan outside of `packaging-tasks` are compiled by its type `KotlinJar` (`packaging-tasks/src/main/kotlin/org/lumen/gradle/suite`): sources, libraries, friends and the JAR. Its key has the raw bytes of all of them and the names of the friends. A source that is linked or lies below a linked directory, a library with another digest than its pin and an argument that is no property are refused. A JAR is made again if it was edited in place, if one of its `producers` was left out with `-x` or if the compiler was given options by a variable.
+The programs of image-plan outside of `packaging-tasks` are compiled by its type `KotlinJar` (`packaging-tasks/src/main/kotlin/org/lumen/gradle/suite`): sources, libraries, friends and the JAR. Its key has the raw bytes of all of them and the names of the friends. A source that is linked or lies below a linked directory, a library with another digest than its pin and an argument that is no property are refused. A JAR is made again if it was edited in place or if the compiler was given options by a variable.
 
 ## The task check
 
@@ -16,28 +16,21 @@ The programs of image-plan outside of `packaging-tasks` are compiled by its type
 
 ## Tasks that always run
 
-A task whose answer could be wrong the next time says so with its reason (`doNotTrackState`, `@UntrackedTask`), and Gradle keeps nothing of it. A `JavaExec` alone does not listen to that word, a `WorkerExec` does. There are three kinds: it reads what lies outside of the checkout (a base, a published image, a finished Android build), it speaks to a person who asks for the tables as they are now, or it is a step of an image, whose order has the commit, the minute and the places of this computer in it.
+A task whose answer could be wrong the next time says so with its reason (`doNotTrackState`, `@UntrackedTask`), and Gradle keeps nothing of it. A `JavaExec` alone does not listen to that word, a `WorkerExec` does. There are three kinds: it reads what lies outside of the checkout (a base, a published image, a finished Android build), it speaks to a person who asks for the tables as they are now, or it makes an image or something for all of them, whose order has the commit, the minute and the places of this computer in it.
 
-## What became of a step of an image
+## Nothing old goes to a projector
 
-What goes to a projector must not be an older file that happens to lie in the right place. No step asks Gradle what became of another one: a task that keeps a hold of another task cannot be written into the configuration cache, and Gradle tells everybody else about the end of a task only some time later. So each step leaves its own words at the build service [BuildWitness](packaging-tasks/src/main/kotlin/org/lumen/gradle/suite/BuildWitness.kt), the last of them as its last action, with the SHA-256 of every file that it hands on. They end with the build. The next step asks for them, and compares the bytes that it has read with those digests:
+What goes to a projector must not be an older file that happens to lie in the right place. So everything between the base and the finished image happens inside of one task, `SystemImage`: it takes the earlier image and what an earlier build has left of its work away before it begins, and the new image gets to its place in one move behind the last check. There is no step that somebody could leave out with `-x`, and none whose earlier result Gradle could keep.
 
-| what became of the step | what it has left | the next one |
-|---|---|---|
-| it ran | that it has begun and ended, and its files | goes on, with these bytes and no others |
-| it failed | that it has begun, or all of its words if only an action behind the last of them failed | Gradle does not start it, also with `--continue` |
-| Gradle has kept its earlier result, because it is up to date or in the build cache | only that Gradle has asked for its key | refuses: nobody has looked at these files in this build |
-| it was left out with `-x`, is switched off or was passed over | nothing | refuses, and names it |
-
-`witnessed(files)` as the last line of a registration gives a task these words, and `goesBy(step)` lets another one ask for them. `BuildWitnessTest` lets Gradle end a task in each of these ways, with a new and with a kept configuration, `ImageTasksTest` leaves out every step of an image once.
+What all images share is made by tasks of its own: the packages, the tree of a base, the order. Their files can be of an earlier build, and that does no harm. The stage compares each package with `apps.tsv` and each file of the base with its record, and the check compares the image with the order of this build. `ImageTasksTest` leaves each of them out once.
 
 ## Configuration cache
 
 The root build has it on, and every task here works with it, those of an image too. It saves the planning of the second and later runs, some four seconds each time. The workflows switch it off, because every job begins with a clean checkout.
 
-Gradle writes a task down with everything that its actions hold, and a build with a problem there fails. So an action here takes its values out of local ones: with a function or a value of its script it would hold the whole script, and with the project or another task what cannot be written down. A program is started by a `WorkerExec`, whose `clear` deletes without the project. What the steps of an image tell each other beside their files is in the build service `ImageNotes`.
+Gradle writes a task down with everything that its actions hold, and a build with a problem there fails. So an action here takes its values out of local ones: with a function or a value of its script it would hold the whole script, and with the project or another task what cannot be written down. A program is started by a `WorkerExec`, whose `clear` deletes without the project. What became of each image is in the build service `ImageNotes`, for the last lines of the build and for the workflow.
 
-A value that was worked out while the build was configured is kept with it. So what a task reads from the disk is asked when Gradle works out its key, by a getter and not by a provider in a field, see `treeShape` in `pax-stream.gradle.kts`. What Git says about the checkout is a `ValueSource` (`CheckoutCommit`): the configuration is good until another commit is there, or the first file of it was changed.
+A value that was worked out while the build was configured is kept with it. So what a task reads from the disk is asked when Gradle works out its key, by a getter and not by a provider in a field. What Git says about the checkout is a `ValueSource` (`CheckoutCommit`): the configuration is good until another commit is there, or the first file of it was changed.
 
 ## The caches of the workflows
 

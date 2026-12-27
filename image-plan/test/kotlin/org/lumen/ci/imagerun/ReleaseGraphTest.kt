@@ -4,6 +4,7 @@ package org.lumen.ci.imagerun
 import java.nio.file.Files
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.approval.Button
+import org.lumen.imageplan.imageanswers.ImageFiles
 
 internal val WAY = arrayOf("ask" to "success", "build" to "success", "publish" to "success", "offers" to "success", "report" to "success")
 
@@ -55,7 +56,7 @@ internal class ReleaseGraphTest : Ground() {
         same("${first.fileName}", word)
         // The release has the images that the report has accepted.
         val accepted = Files.list(root).use { all -> all.filter { "${it.fileName}".matches(Regex("artifacts-[0-9]+")) }.toList() }.single().resolve("accepted")
-        same(filesOf(first.resolve("images")).mapValues { look(it.value).sha256 }, Table.read("imageaccepted-v1", accepted.resolve("accepted.tsv")).all("image", 4).flatMap { listOf("${it[0]}/$IMAGE_FILE" to it[1], "${it[0]}/summary.tsv" to it[3]) }.toMap().toSortedMap())
+        same(filesOf(first.resolve("images")).mapValues { look(it.value).sha256 }, Table.read("imageaccepted-v1", accepted.resolve("accepted.tsv")).all("image", 4).flatMap { listOf("${it[0]}/${ImageFiles.IMAGE}" to it[1], "${it[0]}/summary.tsv" to it[3]) }.toMap().toSortedMap())
         // The next day he lets the rest go, for exactly these images.
         host.start(LocalRelease(mapOf("images" to word)), REVISION).run {
             states(*WAY)

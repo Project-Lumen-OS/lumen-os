@@ -11,6 +11,7 @@ import org.lumen.imageplan.approval.Approver
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
 import org.lumen.imageplan.digest
+import org.lumen.imageplan.imageanswers.ImageFiles
 
 /** One job after the other on one host, as a runner starts them: [real] with the checkout as the input, or with the neutral files of a rehearsal. */
 internal class OneHost(private val ground: Ground, name: String, var real: Boolean, val target: String = "g0111") {
@@ -210,7 +211,7 @@ internal class ApprovalTest : Ground() {
         host.stage("take", approval = refused)
         refused("was not in use for the stage release") { host.stage("release", command = "imageStageBack") }
         val laid = host.releases.resolve(Approval.word("77", host.hand.resolve("accepted/accepted.tsv")))
-        same(filesOf(laid).mapValues { Files.readString(it.value) }, mapOf("images/g0111/summary.tsv" to "neutral answer of g0111\n", "images/g0111/$IMAGE_FILE" to "x", "models.tsv" to "g0111\t1.0.10-beta1\n"))
+        same(filesOf(laid).mapValues { Files.readString(it.value) }, mapOf("images/g0111/summary.tsv" to "neutral answer of g0111\n", "images/g0111/${ImageFiles.IMAGE}" to "x", "models.tsv" to "g0111\t1.0.10-beta1\n"))
         // Nothing goes out from a computer that nobody has connected, however good the approval is, and the approval stays unused.
         for (stage in Button.STAGES.drop(1)) refused("publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out") { host.stage(stage) }
         check("### Lumen images: live-catalogue refused\nBLOCKED: publication is not connected" in Files.readString(host.root.resolve("work/public.md")))
@@ -228,7 +229,7 @@ internal class ApprovalTest : Ground() {
         refused("the stage take has left nothing about these images on this computer") { again.accept(); again.token = host.token; again.stage("release") }
         ImageStore(again.images, 1).put(file, image, Kind.BETA, "g0111")
         again.stage("take")
-        val there = Files.list(again.releases).use { it.toList() }.single().resolve("images/g0111/$IMAGE_FILE")
+        val there = Files.list(again.releases).use { it.toList() }.single().resolve("images/g0111/${ImageFiles.IMAGE}")
         Files.writeString(there, "y")
         again.stage("take")
         same(Files.readString(there), "x")

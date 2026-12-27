@@ -29,7 +29,7 @@ internal data class PackedFact(
 )
 
 /** The size of a directory is up to the packer, and that it has one at all is checked with its entries. */
-internal fun PaxReaderEntry.fact() = PackedFact(path, type, uid, gid, mode, size.takeIf { type != PaxReaderType.DIRECTORY }, sha256, label, link?.text,
+internal fun PaxReaderEntry.fact() = PackedFact(path, type, uid, gid, mode, size.takeIf { type != PaxReaderType.DIRECTORY }, sha256, label, link,
     capability?.let { "${it.version}:${it.permitted.toString(16)}:${it.hex}" }, modified)
 
 internal fun digestOf(bytes: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))

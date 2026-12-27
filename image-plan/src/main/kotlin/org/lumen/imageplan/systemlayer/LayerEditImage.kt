@@ -2,7 +2,7 @@
 package org.lumen.imageplan.systemlayer
 
 import java.util.regex.PatternSyntaxException
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.imagepolicy.PropertyFile
 
 /**

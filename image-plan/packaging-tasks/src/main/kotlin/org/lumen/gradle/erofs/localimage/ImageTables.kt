@@ -2,6 +2,7 @@
 package org.lumen.gradle.erofs.localimage
 
 import java.io.File
+import org.lumen.imageplan.digest
 import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.models.Release
@@ -47,7 +48,7 @@ class ImageTables(private val module: File) {
         model.release.run { listOf("${Release.TABLE} $decision") + candidates.map { "${Release.TABLE} $it" } }
 
     /** One line for each of these tables: its path and the SHA-256 of what it says about [model]. */
-    fun digests(model: String): List<String> = of(model).map { (name, lines) -> "$name ${imageDigest(lines.joinToString("\n").encodeToByteArray())}" }
+    fun digests(model: String): List<String> = of(model).map { (name, lines) -> "$name ${digest(lines.joinToString("\n"))}" }
 
     private fun files(): List<String> = (TABLES.filter { module.resolve(it).isFile } + DIRECTORIES.flatMap { directory ->
         module.resolve(directory).walk().filter { it.isFile && (directory == "bases" || it.extension == "tsv") }.map { it.relativeTo(module).invariantSeparatorsPath }

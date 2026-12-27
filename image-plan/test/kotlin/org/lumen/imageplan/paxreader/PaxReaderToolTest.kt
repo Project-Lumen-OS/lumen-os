@@ -169,7 +169,7 @@ class PaxReaderToolTest {
             run(fsck, "--extract=$target", "--no-preserve", "--no-xattrs", image)
             val seen = read.entries.associate { it.path to when (it.type) {
                 PaxReaderType.DIRECTORY -> "directory"
-                PaxReaderType.SYMLINK -> "link ${it.link?.text}"
+                PaxReaderType.SYMLINK -> "link ${it.link}"
                 PaxReaderType.FILE -> "${it.size} ${it.sha256}"
             } }
             val out = unpacked(target)

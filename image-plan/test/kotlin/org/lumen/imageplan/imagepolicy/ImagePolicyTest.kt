@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.systemlayer.LayerBase
 import org.lumen.imageplan.systemlayer.LayerFiles
@@ -141,7 +141,7 @@ private class Family(private val lab: PolicyLab, val plan: LayerPlan) {
             directory.resolve(path).let { Files.createDirectories(it.parent); Files.writeString(it, text) }
         }
         val asked = plan.with(rows)
-        val change = LayerWork(asked, LayerInputs.load(lab.files, asked), LayerValues(plan.recipe, VERSION, "202612250000", "org.lumen.test", "0123456789abcdef0123456789abcdef01234567"), LayerBase("system", nodes, emptySet(), emptyMap(), directory), LayerTools.Real, policy).run()
+        val change = LayerWork(asked, LayerInputs.load(lab.files, asked), LayerValues(plan.recipe, VERSION, "202612250000", "org.lumen.test", "0123456789abcdef0123456789abcdef01234567"), LayerBase(nodes, emptySet(), emptyMap(), directory), LayerTools.Real, policy).run()
         return Tree().also { tree ->
             for ((path, text) in texts) tree.texts[path] = text.encodeToByteArray()
             for ((path, node) in change.after) if (node?.payload is Payload.Regular) change.contents[path]?.let { tree.texts[path] = it.bytes() }

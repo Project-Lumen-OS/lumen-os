@@ -8,10 +8,8 @@ import java.util.HexFormat
 import java.util.UUID
 import org.lumen.imageplan.ext4reader.Ext4Reason.*
 import org.lumen.imageplan.largeio.LargeFile
-import org.lumen.imageplan.linkread.LinkReadRefusal
-import org.lumen.imageplan.linkread.LinkTarget
-import org.lumen.imageplan.packread.PackReadCompare.Capability
 import org.lumen.imageplan.paxreader.PaxReaderSource
+import org.lumen.imageplan.paxreader.linkTarget
 
 /** [names] are all names below the root, itself the empty path, sorted by path. [bytes] is the length of the file system. */
 internal class Ext4Volume(val uuid: UUID, val bytes: Long, val names: List<Ext4Name>)
@@ -414,8 +412,8 @@ internal class Ext4Reader(private val raw: PaxReaderSource, private val limits: 
             else -> emptyList<Ext4Run>().also { demand(type == Ext4Type.REGULAR && size == 0L && f.isZero(0x28, 0x64), EXTENT) { "$path has a block map" } }
         }
         return Ext4Inode(number, type, mode and 0xfff, uid, gid, links, size, attributes["selinux"]?.let { label(path, it) },
-            attributes["capability"]?.let { capability(path, type, it) } ?: Capability.Absent, runs,
-            if (type == Ext4Type.SYMLINK) target(path, f, mode, size, runs, extents, attributeBlock != 0L) else null, own, hashed,
+            attributes["capability"]?.let { capability(path, type, it) }, runs,
+            if (type == Ext4Type.SYMLINK) target(path, f, size, runs, extents, attributeBlock != 0L) else null, own, hashed,
             HexFormat.of().run { formatHex(f.raw, 0x08, 0x14) + if (extra >= 0x18) formatHex(f.raw, 0x84, 0x98) else "" })
     }
 
@@ -461,22 +459,18 @@ internal class Ext4Reader(private val raw: PaxReaderSource, private val limits: 
         return runs
     }
 
-    private fun target(path: String, f: Ext4Fields, mode: Int, size: Long, runs: List<Ext4Run>, extents: Boolean, attributeBlock: Boolean): String {
-        val pieces = if (extents) {
+    private fun target(path: String, f: Ext4Fields, size: Long, runs: List<Ext4Run>, extents: Boolean, attributeBlock: Boolean): String {
+        val stored = if (extents) {
             // A target needs less than one block. A longer one is refused by its size alone.
-            demand(runs.singleOrNull()?.run { logical == 0L && count == 1L } == true, LINK) { "$path target in ${runs.size} extents" }
-            if (size < BLOCK) listOf(raw.bytes(runs.single().physical * BLOCK, size.toInt())) else emptyList()
+            demand(size < BLOCK && runs.singleOrNull()?.run { logical == 0L && count == 1L } == true, LINK) { "$path target of $size bytes in ${runs.size} extents" }
+            raw.bytes(runs.single().physical * BLOCK, size.toInt())
         } else {
             // Linux decides by the block count whether the target is in the inode. The two ways must not differ.
             demand(size in 1..59 && f.isZero(0x28 + size.toInt(), 0x64) && f.u32(0x1c) == (if (attributeBlock) 8L else 0L) && f.u16(0x74) == 0,
                 LINK) { "$path target of $size bytes in the inode" }
-            listOf(f.raw.copyOfRange(0x28, 0x28 + size.toInt()))
+            f.raw.copyOfRange(0x28, 0x28 + size.toInt())
         }
-        return try {
-            LinkTarget.read(mode, size, pieces.map(ByteBuffer::wrap)).text
-        } catch (refusal: LinkReadRefusal) {
-            throw Ext4Refusal(LINK, "$path target ${refusal.reason}")
-        }
+        return try { linkTarget(stored) } catch (refusal: IllegalArgumentException) { throw Ext4Refusal(LINK, "$path has ${refusal.message}") }
     }
 
     // Attributes
@@ -536,11 +530,11 @@ internal class Ext4Reader(private val raw: PaxReaderSource, private val limits: 
     }
 
     /** struct vfs_cap_data, revision 2. Kept as raw bytes: the mask alone loses the inheritable set and the effective flag. */
-    private fun capability(path: String, type: Ext4Type, value: ByteArray): Capability {
+    private fun capability(path: String, type: Ext4Type, value: ByteArray): String {
         demand(type == Ext4Type.REGULAR && value.size == 20 && Ext4Fields(value).word(0) and 1.inv() == 0x02000000, CAPABILITY) {
             "$path ${value.size} bytes on a ${type.name.lowercase()}"
         }
-        return Capability.Raw(HexFormat.of().formatHex(value))
+        return HexFormat.of().formatHex(value)
     }
 
     private companion object {

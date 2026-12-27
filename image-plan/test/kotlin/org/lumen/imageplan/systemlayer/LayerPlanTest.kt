@@ -8,7 +8,7 @@ import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.Planner
-import org.lumen.imageplan.PrepackTreeAudit.Node
+import org.lumen.imageplan.Node
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imagepolicy.ImagePolicy
 import org.lumen.imageplan.systemlayer.LayerIssue.*
@@ -53,7 +53,7 @@ private class LayerLab(val scratch: Path) {
         val apps = layout.entries.associate { "system/${it.path}" to Files.writeString(desk.root.resolve("${it.app}.package"), "NOT AN APK") }
         val plan = plan(desk)
         val inputs = LayerInputs.load(LayerFiles(desk.checkout), plan)
-        return LayerWork(plan, inputs, LayerDesk.values, LayerBase("system", nodes.mapValues { it.value.first }, capable, apps, tree), tools, policy).run()
+        return LayerWork(plan, inputs, LayerDesk.values, LayerBase(nodes.mapValues { it.value.first }, capable, apps, tree), tools, policy).run()
     }
 }
 
@@ -380,7 +380,7 @@ class LayerPlanTest {
         val nodes = wanted.mapValues { it.value?.first }
         check(change.after == nodes) { "${(change.after.entries - nodes.entries).take(3)} ${(nodes.entries - change.after.entries).take(3)}" }
         check(change.contents.mapValues { it.value.decodeToString() } == wanted.filterValues { it?.second != null }.mapValues { it.value!!.second }) { "${change.contents.keys}" }
-        check(change.added == LayerCount(6, 2) && change.removed == LayerCount(4, 3) && change.edited == LayerCount(5, 0) && change.unchanged == 1 && change.types == setOf("neutral_exec")) {
+        check(change.added == LayerCount(6, 2) && change.removed == LayerCount(4, 3) && change.edited == LayerCount(5, 0) && change.unchanged == 1) {
             "${change.added} ${change.removed} ${change.edited} ${change.unchanged}"
         }
         check(change.pathsSha256 == digest(wanted.keys.sorted().joinToString("") { "$it\n" }))
@@ -432,7 +432,7 @@ class LayerPlanTest {
             // What an earlier row has changed is no file of the base any more. Whoever wants to look into it gets one of its own, as long as the rows work.
             call.archive("etc/scale.rc").let { file -> check(Files.readString(file) == "scaled\n" && call.archive("etc/scale.rc") == file); lent = file }
             check(Files.readString(call.archive("$keys/Other.kl")) == "key OTHER\n" && (runCatching { call.file("etc/scale.rc") }.exceptionOrNull() as? LayerRefused)?.issue == BASE_FILE)
-            check(call.path == keys && call.files() == listOf("Base", "Extra", "Other").map { "$keys/$it.kl" } + "$keys/notes.txt" && call.node("etc/old.conf") == null && "lost+found" in call.whole && call.prefix == "system" && call.apps.size == layout.entries.size)
+            check(call.path == keys && call.files() == listOf("Base", "Extra", "Other").map { "$keys/$it.kl" } + "$keys/notes.txt" && call.node("etc/old.conf") == null && "lost+found" in call.whole && call.apps.size == layout.entries.size)
             check(call.bytes("$keys/Extra.kl").decodeToString() == "key STB\n" && Files.readString(call.file("$keys/Other.kl")) == "key OTHER\n" && given.flags == setOf("ota", "install", "xgimi") && given.names == mapOf("PROPF" to "x50_prop_pub.txt", "MPROPF" to "x50_model_prop.txt"))
             mapOf("$keys/deep.kl" to LayerMade.File(LayerContent { out -> repeat(3) { out.write("n\n".toByteArray()) } }, attributes), "$keys/Other.kl" to LayerMade.Gone, "$keys/Base.kl" to LayerMade.File("b\n".toByteArray()))
         }))

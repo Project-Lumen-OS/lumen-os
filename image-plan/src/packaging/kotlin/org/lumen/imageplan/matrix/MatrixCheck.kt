@@ -7,7 +7,7 @@ import kotlin.system.exitProcess
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
-import org.lumen.imageplan.packinputs.PackStage
+import org.lumen.imageplan.discard
 import org.lumen.imageplan.systemlayer.LayerContract
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFiles
@@ -210,6 +210,6 @@ internal fun matrixCheck(module: Path, packages: Path, scratch: Path, whole: Boo
 fun main(args: Array<String>) {
     require(args.size == 2) { "BLOCKED: module and packages.tsv required" }
     val scratch = Files.createTempDirectory("matrix-check-")
-    val models = try { matrixCheck(Path.of(args[0]), Path.of(args[1]), scratch, whole = true) } finally { PackStage.discard(scratch) }
+    val models = try { matrixCheck(Path.of(args[0]), Path.of(args[1]), scratch, whole = true) } finally { discard(scratch) }
     if (models == null) exitProcess(1)
 }

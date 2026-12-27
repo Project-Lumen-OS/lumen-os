@@ -7,7 +7,7 @@ import java.nio.file.Path
 import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.util.zip.ZipFile
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.digest
 
 /** The finished tree of an image as the questions see it, with the packages of the plan in it. Every path is below the system directory. */

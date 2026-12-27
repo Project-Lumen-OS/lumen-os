@@ -4,7 +4,7 @@ package org.lumen.imageplan.packinputs
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
 

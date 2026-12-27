@@ -12,8 +12,6 @@ import java.util.UUID
 import java.util.zip.CRC32C
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.largeio.LargeFileRange
-import org.lumen.imageplan.linkread.LinkReadRefusal
-import org.lumen.imageplan.linkread.LinkTarget
 
 /** [code] is the directory entry type on disk, [context] the file_contexts type field. */
 enum class PaxReaderType(internal val bits: Int, internal val code: Int, internal val context: String) {
@@ -29,7 +27,7 @@ enum class PaxReaderType(internal val bits: Int, internal val code: Int, interna
 data class PaxReaderEntry(
     val path: String, val type: PaxReaderType, val nid: Long, val ino: Long, val links: Int, val layout: Int,
     val uid: Int, val gid: Int, val mode: Int, val size: Long, val sha256: String?, val label: String, val xattrSize: Int,
-    val link: LinkTarget? = null, val capability: PaxReaderCapability? = null, val modified: Instant? = null,
+    val link: String? = null, val capability: PaxReaderCapability? = null, val modified: Instant? = null,
 ) {
     /** The data lies in compressed clusters, which [PaxReaderProfile.UNCOMPRESSED] refuses. */
     val compressed get() = layout == 1 || layout == 3
@@ -251,7 +249,7 @@ private class PaxReaderParser(private val raw: PaxReaderSource, private val prof
             val end = (inode.end - 1) % BLOCK + 1
             demand(end + xattrSize + size <= BLOCK, PaxReaderReason.OUT_OF_BOUNDS) { "$path target is not in the block of its inode" }
         }
-        val link = if (type == PaxReaderType.SYMLINK) link(path, mode, size, pieces) else null
+        val link = if (type == PaxReaderType.SYMLINK) link(path, size, pieces) else null
         val entry = PaxReaderEntry(path, checkNotNull(type), nid, ino, inode.links, layout, inode.uid, inode.gid,
             mode and 0xfff, size, digest, attributes.label, xattrSize, link, attributes.capability, inode.modified)
         entries += entry
@@ -320,16 +318,13 @@ private class PaxReaderParser(private val raw: PaxReaderSource, private val prof
         return pieces
     }
 
-    private fun link(path: String, mode: Int, size: Long, pieces: List<LargeFileRange>): LinkTarget {
+    private fun link(path: String, size: Long, pieces: List<LargeFileRange>): String {
         // No target fills a block. A longer one is refused by its size alone, before any of it is read.
-        val fits = size < BLOCK
-        if (fits) targetBytes += size
+        demand(size < BLOCK, PaxReaderReason.LINK) { "$path target of $size bytes" }
+        targetBytes += size
         demand(targetBytes <= limits.targets, PaxReaderReason.LIMIT) { "$path: $targetBytes bytes of link targets so far, at most ${limits.targets}" }
-        return try {
-            LinkTarget.read(mode, size, if (fits) pieces.map { ByteBuffer.wrap(raw.bytes(it.start, it.size.toInt())) } else emptyList())
-        } catch (refusal: LinkReadRefusal) {
-            throw PaxReaderRefusal(PaxReaderReason.LINK, "$path target ${refusal.reason}")
-        }
+        val stored = pieces.map { raw.bytes(it.start, it.size.toInt()) }.fold(ByteArray(0), ByteArray::plus)
+        return try { linkTarget(stored) } catch (refusal: IllegalArgumentException) { throw PaxReaderRefusal(PaxReaderReason.LINK, "$path has ${refusal.message}") }
     }
 
     /**

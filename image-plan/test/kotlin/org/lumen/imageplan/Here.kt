@@ -56,9 +56,6 @@ internal fun changed(root: Path, vararg change: Pair<String, (String) -> String>
 /** This text with [old] changed, which stands in it once. */
 internal fun String.planted(old: String, new: String): String { check(split(old).size == 2) { "a planted fault does not apply once: $old" }; return replace(old, new) }
 
-/** The same models with LumenHome at another place, so every layout is another one with the same apps. */
-internal fun Planner.moved() = Planner(registry, AppPlaces(Table.read(AppPlaces.TABLE, Files.readString(Here.module.resolve(AppPlaces.TABLE)).planted("priv-app/LumenHome/LumenHome.apk", "app/LumenHome/LumenHome.apk"), "app", "recipe", "path")))
-
 /** This model.toml with [items] as the list [key] of its table release, and without that list if there are none. */
 internal fun String.released(key: String, vararg items: String): String = replace(Regex("(?ms)^$key = \\[.*?]\n"), "").let { text ->
     if (items.isEmpty()) text else text.planted("[release]\n", "[release]\n$key = [${items.joinToString { "'$it'" }}]\n")
@@ -78,6 +75,3 @@ internal fun publishedPackages(module: Path, scratch: Path): Path {
     }
     return Files.writeString(Files.createTempDirectory(scratch.toRealPath(), "table-").resolve(PACKAGES), AppRows.text(rows))
 }
-
-/** The packages that [model] takes out of a neutral projection, as a stage gets them. */
-internal fun AppProjection.taken(model: String): ModelPackages = jobs.getValue(model).let { (layout, apks) -> ModelPackages(layout, apks) }

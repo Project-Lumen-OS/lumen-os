@@ -11,7 +11,6 @@ import java.nio.file.StandardOpenOption.WRITE
 import java.security.MessageDigest
 import java.util.HexFormat
 import java.util.UUID
-import org.lumen.imageplan.linkread.LinkTarget
 
 /** [parts] by offset and zeros between them: neutral bytes of any length that take no memory and stay sparse on disk. */
 internal class NeutralBytes(val size: Long, val parts: List<Pair<Long, ByteArray>>) {
@@ -109,7 +108,7 @@ internal class NeutralImage(
             }, it.inode / 32, it.ino, links(it), if (it.node.inline) 2 else 0, it.node.uid, it.node.gid, it.node.mode, it.size,
                 if (target == null) it.node.data?.sha256() else null, it.node.label, xattrSize(it.node),
                 // The decoder has checks of its own with digests from sha256sum. Here only the position is in question.
-                target?.let { text -> LinkTarget.read(it.node.bits, it.size, listOf(ByteBuffer.wrap(text))) },
+                target?.let(::linkTarget),
                 it.node.capability?.let { value -> PaxReaderCapability.read(it.node.path, value) })
         }
     }

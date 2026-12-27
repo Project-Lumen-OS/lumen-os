@@ -8,7 +8,7 @@ A few models that nobody has, in the form of the real ones: `devices/<id>/model.
 
 Somebody who adds or changes a **rule** about a model: a new word, a new kind of guard. Not somebody who adds a model, a stock, a decision or a package. If a test about packaging turns red because of a new model, it reads a real file that it should not.
 
-`packages.tsv` says which package each of the models gets, in the form that `assembleApps` writes for the real ones. The packages themselves are neutral files, see `Bench` in `ProducerBindTest.kt`. `Miracast` has the version that a case of `PackInputsTest` counts from.
+`packages.tsv` says which package each of the models gets, in the form that `assembleApps` writes for the real ones. The packages themselves are neutral files, see `Bench.kt`. `Miracast` has the version that a case of `PackInputsTest` counts from.
 Where a package lies is said by the real table, [apps/places.tsv](../../../apps/places.tsv).
 
 ## The models

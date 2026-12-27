@@ -45,7 +45,7 @@ internal class PackLayer(val plan: LayerPlan, files: LayerFiles, private val rec
      */
     fun change(apps: Map<String, Path>, tree: Path, asked: LayerPlan = plan, values: LayerValues = records.layer): LayerChange {
         demand(tree.isAbsolute && Files.isDirectory(tree, NOFOLLOW_LINKS) && tree.toRealPath() == tree, TREE_MISSING, "the base tree is not a directory")
-        val base = LayerBase(records.root.prefix, records.nodes.associate { it.path to it.node }, records.nodes.filter { it.capability != 0uL }.map { it.path }.toSet(), apps, tree)
+        val base = LayerBase(records.nodes.associate { it.path to it.node }, records.nodes.filter { it.capability != 0uL }.map { it.path }.toSet(), apps, tree)
         return LayerWork(asked, inputs, values, base, tools, policy).run()
     }
 

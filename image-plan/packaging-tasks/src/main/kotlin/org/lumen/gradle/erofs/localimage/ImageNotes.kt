@@ -3,83 +3,22 @@ package org.lumen.gradle.erofs.localimage
 
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import org.gradle.api.Action
-import org.gradle.api.Task
-import org.gradle.api.file.FileSystemOperations
-import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
-import org.lumen.gradle.apps.AppIndex
-import org.lumen.gradle.erofs.paxext4.PaxExt4Pack
-import org.lumen.gradle.erofs.paxext4.PaxExt4Published
-import org.lumen.gradle.erofs.paxpack.PaxErofsPack
-import org.lumen.gradle.erofs.paxpack.PaxErofsPublished
-import org.lumen.imageplan.imageanswers.AnswerRow
 
-// What the actions of gradle/images.gradle.kts need at their time. An action that calls a function of its script keeps the whole script, and no configuration cache can write that down.
-
-/**
- * What the steps of the images tell each other in one build beside the files that they leave: for these there is BuildWitness. Two actions share no variable once they come out of a
- * configuration cache, but both can ask here. It ends with the build, so nothing of an earlier one is in it.
- */
+/** What became of each image in this build, for the tasks behind it. It ends with the build, so nothing of an earlier one is in it. */
 abstract class ImageNotes : BuildService<BuildServiceParameters.None> {
-    @get:Inject protected abstract val storage: FileSystemOperations
     private val all = ConcurrentHashMap<String, ImageNote>()
-
     fun of(model: String): ImageNote = all.computeIfAbsent(model) { ImageNote() }
-
-    /** Deletes these places. A link goes itself, and not what is behind it. */
-    fun clear(vararg places: Any) {
-        storage.delete { it.delete(*places) }
-    }
 }
 
-/** The notes about the image of one model. */
 class ImageNote internal constructor() {
     /** When this build has turned to the image, in seconds. */
     @Volatile var began = 0L
-    /** Whether the image that is there is still the one of these inputs. */
-    @Volatile var current = false
-    /** The digest of the ground of this image, once it is known that it has to be made. */
-    @Volatile var ground: String? = null
-    /** What came of it, for the last lines of the build. */
+        internal set
+    /** For the last lines of the build: the SHA-256 and the place of an image that is there, null before. */
     @Volatile var outcome: String? = null
-    @Volatile private var packed: Any? = null
-
-    internal fun packed(published: Any) {
-        packed = published
-    }
-
-    private fun published(): Any = checkNotNull(packed) { "BLOCKED: no image was packed in this build" }
-
-    /** The file and the SHA-256 of the image that was packed in this build. */
-    fun packed(): Pair<File, String> = when (val image = published()) {
-        is PaxErofsPublished -> image.image to image.sha256
-        is PaxExt4Published -> image.image to image.sha256
-        else -> error("BLOCKED: ${image.javaClass.name} is no image")
-    }
-
-    /** See [LocalImage.report]. */
-    fun report(image: LocalImage, nodes: String, header: String): String =
-        if (image.ext4) image.report(published() as PaxExt4Published, nodes, header) else image.report(published() as PaxErofsPublished, nodes, header)
-
-    /** See [LocalImage.summary]. [staged] is the SHA-256 that stage.tsv had when the stage was done with it, null if there was none in this build. */
-    fun summary(image: LocalImage, staged: String?, stage: ByteArray, report: String): String =
-        if (image.ext4) image.summary(published() as PaxExt4Published, staged, stage, report) else image.summary(published() as PaxErofsPublished, staged, stage, report)
-}
-
-/** Notes for [model] what this packer says about its image, for the answers about it. A packer that is left out notes nothing. Gradle waits for a worker before the next action begins. */
-fun Task.notesImage(notes: Provider<ImageNotes>, model: String) {
-    usesService(notes)
-    // Not a lambda: Gradle cannot track the implementation of a Java lambda.
-    doLast(object : Action<Task> {
-        override fun execute(task: Task) = notes.get().of(model).packed(when (task) {
-            is PaxErofsPack -> task.packed()
-            is PaxExt4Pack -> task.packed()
-            else -> error("BLOCKED: ${task.path} packs no image")
-        })
-    })
+        internal set
 }
 
 /** The files that fetchImageInputs has brought, by their names in inputs.lock. [table] is what it leaves. */
@@ -89,18 +28,3 @@ fun fetchedInputs(table: File): Map<String, String> {
 }
 
 fun fetchedInputs(table: String): Map<String, String> = table.lines().drop(1).filter { it.isNotEmpty() }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
-
-/**
- * Everything that decides an image beside the files that its stage names: what the tables of [module] say about its model, the [programs] and the order. [apps] has the packages, [own] is
- * a base of somebody and [signed] what came back for the order of signOrder.
- */
-fun imageGround(image: LocalImage, module: File, programs: Iterable<File>, apps: File, commit: String?, own: File?, signed: File?): String {
-    val made = programs.filter { it.isFile }.sortedBy { it.name }.map { "${it.name} ${imageDigest(it)}" }
-    // Which packages the model gets. Their bytes are compared one by one.
-    val packages = apps.resolve(AppIndex.INDEX).readLines().map { it.split('\t') }.filter { image.model in it[5].split(',') }.map { it.take(6).joinToString(" ") }
-    // The files themselves are in inputs.tsv. The table says which ones they are, and without it a signed image would pass for the unsigned one of the same inputs.
-    val table = signed?.resolve("${image.model}/signed.tsv")?.let { if (it.isFile) imageDigest(it) else "none" }
-    // A checking image has only the minute of its commit in it. So a document that somebody is writing makes no new one.
-    val source = if (AnswerRow.localVersion(image.version)) "-" else commit
-    return imageDigest((ImageTables(module).digests(image.model) + made + packages + listOf("${image.version} ${image.build} $source ${own?.resolve("base.tsv")?.readText()} $table")).joinToString("\n").encodeToByteArray())
-}

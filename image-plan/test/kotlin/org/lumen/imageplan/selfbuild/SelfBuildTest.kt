@@ -6,7 +6,7 @@ import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.Here
-import org.lumen.imageplan.PrepackTreeAudit.Node
+import org.lumen.imageplan.Node
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imageanswers.BaseOrigin
 import org.lumen.imageplan.packinputs.Desk
@@ -31,7 +31,7 @@ private class SelfLab(val module: Path, scratch: Path) {
 
     /** [properties] is what the base says about itself. The directory of the base has everything that baseRecords writes. */
     fun own(properties: String = said): Desk {
-        fun Pair<Node, String?>.text(change: (String) -> String) = change(second!!).let { LayerDesk.file(it, first.attributes.mode, first.attributes.uid!!, first.attributes.gid!!, first.attributes.label!!) }
+        fun Pair<Node, String?>.text(change: (String) -> String) = change(second!!).let { LayerDesk.file(it, first.attributes.mode, first.attributes.uid, first.attributes.gid, first.attributes.label!!) }
         val desk = lab.desk(OWN, order = { version = "0.0.0"; baseTree = trees.resolve(PackOrder.OWN) }, after = { all -> all["build.prop"] = all.getValue("build.prop")!!.text { it.replace("s=1\n", "s=1\n$properties") } },
             recipe = { base = digest("a recorded image") to digest("a recorded source") }) { base -> base["system/build.prop"] = base.getValue("system/build.prop").text { it + properties } }
         desk.edit("origin.tsv") { it[1] = "${BaseOrigin.SELF_BUILD}\t-\t-" }
@@ -70,9 +70,7 @@ class SelfBuildTest {
         val image = digest(Files.readAllBytes(own.image))
         check(listOf("origin", "SELF_BUILD") in rows && listOf("image", image) in rows && listOf("authorization", "NOT_GRANTED") in rows && rows.none { "BUILD_STAGE" in it || it[0] == "release-candidate" }) { "$rows" }
         check(listOf("build-list", digest(Files.readAllBytes(own.buildList))) in rows && rows.count { it[0].startsWith("layer-") } > 10) { "$rows" }
-        val plan = own.out.resolve("plan.txt")
-        lab.audit("plan", own, plan)
-        check(Files.readAllLines(plan).last() == "baseOrigin=SELF_BUILD") { Files.readString(plan) }
+        check(listOf("origin", "SELF_BUILD", digest(Files.readAllBytes(own.buildList))) in lab.answer(own).rows)
         // Nobody has reviewed an image on it, so the answer names every path that is another one than on the recorded base.
         own.edit("reviews.tsv") { it.removeLast() }
         own.destination = own.out.resolve("again")

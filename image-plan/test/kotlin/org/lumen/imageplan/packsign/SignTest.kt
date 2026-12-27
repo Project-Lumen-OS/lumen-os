@@ -7,20 +7,18 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.Ext4Lab
 import org.lumen.imageplan.matrix.signOrder
-import org.lumen.imageplan.packchain.archive
 import org.lumen.imageplan.packinputs.Desk
 import org.lumen.imageplan.packinputs.InputsLab
-import org.lumen.imageplan.packinputs.PackAudit
 import org.lumen.imageplan.packinputs.PackInputsIssue
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
 import org.lumen.imageplan.packinputs.PackInputsRefused
 import org.lumen.imageplan.packinputs.PackReviewDraft
+import org.lumen.imageplan.packinputs.ask
 import org.lumen.imageplan.paxreader.PaxReaderArray
 import org.lumen.imageplan.systemlayer.LayerDesk
 import org.lumen.imageplan.systemlayer.LayerIssue
@@ -156,7 +154,7 @@ private class SignCases(val lab: InputsLab, val files: ByteArray) {
         check(!made && word in "$said" && Files.list(out).use { all -> all.map { "${it.fileName}" }.toList() } == listOf("objects") && Files.list(out.resolve("objects")).use { it.count() } == 0L) { "expected '$word', got $made $said" }
         refused++
     }
-    fun tree(desk: Desk, path: String): ByteArray = Files.readAllBytes(desk.destination.resolve("tree/$path"))
+    fun tree(desk: Desk, path: String): ByteArray = lab.packed(desk).getValue(path).bytes
 }
 
 class SignTest {
@@ -380,7 +378,7 @@ class SignTest {
         for (full in listOf(false, true)) {
             val desk = desk(full)
             stage(desk)
-            val plain = lab.said(desk)
+            val (plain, was) = lab.said(desk) to lab.packed(desk)
             val before = Files.readAllBytes(desk.destination.resolve("differences.tsv"))
             val order = ordered(desk)
             val rows = rows(order)
@@ -398,19 +396,17 @@ class SignTest {
             val expected = seinfo("platform" to Keys.own, "shared" to (if (full) Keys.ownShared else Keys.shared))
             check(tree(desk, SEINFO).decodeToString() == expected)
             // Everything else is the unsigned tree, and the review is about that one.
-            fun files(name: String) = desk.out.resolve(name).resolve("tree").let { root -> Files.walk(root).use { all -> all.filter { Files.isRegularFile(it, java.nio.file.LinkOption.NOFOLLOW_LINKS) }.map { "${root.relativize(it)}" to digest(Files.readAllBytes(it)) }.toList().toMap() } }
-            val (was, now) = files("delivery") to files("signed")
-            check(was.keys == now.keys && was.keys.filter { was[it] != now[it] }.toSet() == receipt.map { it[0] }.toSet())
+            val now = lab.packed(desk)
+            check(was.keys == now.keys && was.keys.filter { was[it]!!.image != now[it]!!.image }.toSet() == receipt.map { it[0] }.toSet())
             check(Files.readAllBytes(desk.destination.resolve("differences.tsv")).contentEquals(before) && all("review") == plain.filter { it[0] == "review" }.map { it.drop(1) } && all("package") == plain.filter { it[0] == "package" }.map { it.drop(1) })
             // Every returned file is one of the inputs of the image, so a later build sees when it is another one.
             val inputs = Files.readAllLines(desk.destination.resolve("files.tsv")).associate { it.split('\t').let { (file, sha256) -> file to sha256 } }
             check(receipt.dropLast(1).all { "${desk.signed!!.resolve("objects/${it[2]}")}" in inputs } && inputs.all { (file, sha256) -> digest(Files.readAllBytes(Path.of(file))) == sha256 })
-            // The process that compares the archive works the signed tree out again. Without the signed files it refuses the very same delivery.
-            val archives = archive(desk.destination)
-            fun verify() = lab.fresh().resolve("report.tsv").also { report -> PackAudit.run(listOf("verify", "${desk.module}", "${lab.fresh().resolve("order.tsv").also(desk.order::write)}", MODEL, "${desk.destination}", "$archives", "$report"), tools) }
-            check(Files.readString(verify()).startsWith("PACKREAD EXACT model=$MODEL "))
+            // The check of the image works the signed tree out again, and without the signed files the unsigned one.
+            fun wanted() = lab.sources(desk, tools).ask(first = false) { it.inputs.wanted() }!!.delivered
+            check(wanted() == now.mapValues { it.value.image })
             desk.signed = null
-            check(runCatching { verify() }.exceptionOrNull() is PrepackTreeAudit.Mismatch)
+            check(wanted() == was.mapValues { it.value.image })
             refused++
         }
         // A module that changes comes back with the keys of its own name, and with no others.

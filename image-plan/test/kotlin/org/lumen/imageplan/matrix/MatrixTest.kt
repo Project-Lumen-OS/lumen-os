@@ -12,7 +12,7 @@ import org.lumen.imageplan.Here
 import org.lumen.imageplan.PACKAGES
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.Planner
-import org.lumen.imageplan.PrepackTreeAudit.Node
+import org.lumen.imageplan.Node
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.PublishedCodes
 import org.lumen.imageplan.Registry
@@ -339,10 +339,10 @@ class MatrixTest {
     // The tree that is worked out without a delivery is the one of a real stage, and one that is refused stops no other.
     @Test fun trees(): Unit = lab.run {
         val runner = MatrixRunner(this)
-        val real = runner.names.map { model -> runner.lab.desk(model).let { desk -> runner.lab.stage(desk); runner.lab.said(desk).filter { it[0] == "document" }.associate { it[1] to it[2] } } }
+        val real = runner.names.map { model -> runner.lab.desk(model).let { desk -> runner.lab.stage(desk).run { listOf("${final.size}", draft.delta, draft.policy) } } }
         val sound = runner.run()
         expect(sound)
-        check(sound.passed && sound.trees.map { it[0] } == runner.names && sound.trees.zip(real).all { (tree, documents) -> tree[3] == documents["inventory.tsv"] && tree[4] == documents["declarations.tsv"] })
+        check(sound.passed && sound.trees.map { it[0] } == runner.names && sound.trees.map { it.subList(2, 5) } == real) { "${sound.trees} $real" }
         // Each tree says whether it is the reviewed one. A checking build is made of it either way.
         check(sound.trees.map { it[5] } == listOf("every path is as reviews.tsv has it", "nobody has reviewed this model, reviews.tsv has no row for it")) { "${sound.trees}" }
         val other = runner.run { Files.writeString(it.module.parent.resolve("old/scale.rc"), "SCALED\n") }
@@ -366,7 +366,7 @@ class MatrixTest {
         fun wrong(issue: Any, word: String = "", table: String? = null, line: Int? = null) = listOf(issue, table, line, word, BOTH)
         expect(runner.run { desk -> Files.writeString(desk.buildList, Files.readString(desk.buildList).replace("neutral-link", "neutral-lin")); Files.delete(desk.baseTree.resolve("census.tsv")) }, emptySet(),
             wrong(PackInputsIssue.LIST_DIGEST), wrong(PackInputsIssue.CENSUS))
-        expect(runner.run { it.cell("origin.tsv", "BUILD_STAGE", "name", "READ_FROM_IMAGE") }, emptySet(), wrong(MatrixIssue.DOCUMENTS, "NOT_INDEPENDENT"))
+        expect(runner.run { it.cell("inventory.tsv", "system/etc/neutral.conf", "mode", "0600") }, emptySet(), wrong(PackInputsIssue.EVIDENCE_DOCUMENT, "another inventory.tsv"))
         // The directory of a package in the base has another mode, and so have all directories beside a new one.
         fun folder(mode: String) = LayerDesk.folder(mode)
         expect(runner.run(runner.desk(base = { it["system/app/LumenEyeGuard"] = folder("0711") })), emptySet(), wrong(PackInputsIssue.LAYER_RULE))

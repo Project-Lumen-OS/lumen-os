@@ -9,8 +9,8 @@ import java.util.zip.ZipOutputStream
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.systemlayer.LayerEditMarks.Patch
 
@@ -42,7 +42,6 @@ private fun model(flags: Set<String>) = LayerModel("g0999", "neutral", LayerGrou
 private fun call(path: String, value: String?, files: Map<String, String> = emptyMap(), sources: Map<String, String> = emptyMap(), nodes: List<String> = emptyList(),
                  kinds: Map<String, Payload> = emptyMap(), file: Path? = null): LayerCall {
     val tree = object : LayerTree {
-        override val prefix = "system"
         override val whole = emptyMap<String, Node>()
         override fun nodes() = (nodes.associateWith { Payload.Directory } + kinds).mapValues { Node(it.value, ImageAttributes("0755", 0, 0, "u:object_r:any:s0")) }
         override fun bytes(path: String) = files.getValue(path).encodeToByteArray()
@@ -85,7 +84,6 @@ private fun vdex(checksums: List<Int>, copy: Int = 0, version: String = "027") =
 
 private fun placed(kind: String, bytes: ByteArray, apk: Path?, reference: ByteArray = odex(notes, emptyList())): Map<String, LayerMade> {
     val tree = object : LayerTree {
-        override val prefix = "system"
         override val whole = emptyMap<String, Node>()
         override fun nodes() = emptyMap<String, Node>()
         override fun bytes(path: String) = reference.also { check(path == WEB) }

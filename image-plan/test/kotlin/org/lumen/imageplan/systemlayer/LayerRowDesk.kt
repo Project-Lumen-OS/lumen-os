@@ -3,8 +3,8 @@ package org.lumen.imageplan.systemlayer
 
 import java.nio.file.Path
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Node
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Node
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.digest
 
 internal fun String.bytes() = encodeToByteArray()
@@ -40,7 +40,6 @@ internal open class LayerRowDesk(scratch: Path) : LayerPackages(scratch) {
             Node(if (bytes == null) Payload.Directory else if (link != null) Payload.Symlink(link.drop(2)) else Payload.Regular(bytes.size.toLong(), digest(bytes)), attributes[path] ?: plain)
         }
         val tree = object : LayerTree {
-            override val prefix = "system"
             override val whole = nodes
             override fun nodes() = nodes.filterKeys { it.startsWith("system/") }.mapKeys { it.key.removePrefix("system/") }
             override fun directory(path: String) = check(nodes().getValue(path).payload == Payload.Directory)

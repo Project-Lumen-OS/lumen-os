@@ -1,27 +1,24 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.published
 
-import java.io.InputStream
 import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
-import java.security.DigestInputStream
-import java.security.MessageDigest
 import java.util.HexFormat
 import java.util.zip.ZipException
 import java.util.zip.ZipFile
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.createPrivateDirectory
+import org.lumen.imageplan.discard
+import org.lumen.imageplan.measured
 import org.lumen.imageplan.ext4reader.BaseTree
 import org.lumen.imageplan.ext4reader.Ext4Reader
 import org.lumen.imageplan.ext4reader.Ext4Type
 import org.lumen.imageplan.imagepolicy.PropertyFile
 import org.lumen.imageplan.largeio.LargeFile
-import org.lumen.imageplan.packinputs.PackStage
-import org.lumen.imageplan.packread.PackReadCompare.Capability
 import org.lumen.imageplan.paxreader.BLOCK
 import org.lumen.imageplan.paxreader.PaxReaderCapability
 import org.lumen.imageplan.paxreader.PaxReaderFile
@@ -69,7 +66,7 @@ internal object PublishedRead {
     fun archive(file: Path): PublishedPackage? {
         val entries = try {
             ZipFile(file.toFile()).use { zip ->
-                zip.entries().toList().filterNot { it.isDirectory }.associate { entry -> entry.name to if (entry.name in closed) null else zip.getInputStream(entry).use(::measured) }
+                zip.entries().toList().filterNot { it.isDirectory }.associate { entry -> entry.name to if (entry.name in closed) null else zip.getInputStream(entry).use { it.measured() } }
             }
         } catch (_: ZipException) {
             return null
@@ -85,12 +82,6 @@ internal object PublishedRead {
 
     private fun lines(file: Path) = Files.readAllBytes(file).decodeToString().lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
 
-    private fun measured(input: InputStream): Pair<Long, String> {
-        val sha = MessageDigest.getInstance("SHA-256")
-        val size = DigestInputStream(input, sha).transferTo(OutputStream.nullOutputStream())
-        return size to HexFormat.of().formatHex(sha.digest())
-    }
-
     private fun mask(permitted: ULong?) = "0x" + (permitted ?: 0uL).toString(16)
     private fun number(file: LargeFile, at: Long) = ByteBuffer.wrap(file.bytes(at, 4)).order(ByteOrder.LITTLE_ENDIAN).getInt().toLong() and 0xffffffffL
 
@@ -103,7 +94,7 @@ internal object PublishedRead {
                 PaxReaderType.SYMLINK -> PublishedNode.LINK
             }
             entry.path.removePrefix("/").ifEmpty { ROOT } to PublishedNode(kind, listOf(entry.mode.toString(8).padStart(4, '0'), "${entry.uid}", "${entry.gid}", entry.label, mask(entry.capability?.permitted)),
-                entry.size.takeIf { kind == PublishedNode.FILE }, entry.sha256, entry.link?.text)
+                entry.size.takeIf { kind == PublishedNode.FILE }, entry.sha256, entry.link)
         }
     }
 
@@ -111,15 +102,15 @@ internal object PublishedRead {
         val reader = Ext4Reader(PaxReaderFile(file))
         val volume = reader.read()
         for ((path, inode) in volume.names) if (inode.type == Ext4Type.REGULAR) keep(path)?.use { out -> reader.stream(inode) { bytes, count -> out.write(bytes, 0, count) } }
-        return BaseTree.census(reader, volume, sha256, file.size).entries().zip(volume.names).associate { (entry, name) ->
+        return BaseTree.census(reader, volume, sha256, file.size).nodes.zip(volume.names).associate { (entry, name) ->
             val own = entry.node.attributes
-            val capability = (name.inode.capability as? Capability.Raw)?.let { PaxReaderCapability.read(name.path, HexFormat.of().parseHex(it.hex)).permitted }
+            val capability = name.inode.capability?.let { PaxReaderCapability.read(name.path, HexFormat.of().parseHex(it)).permitted }
             val (kind, size, content) = when (val payload = entry.node.payload) {
                 is Payload.Regular -> Triple(PublishedNode.FILE, payload.length, payload.sha256)
                 is Payload.Symlink -> Triple(PublishedNode.LINK, null, null)
                 Payload.Directory -> Triple(PublishedNode.DIRECTORY, null, null)
             }
-            name.path.ifEmpty { ROOT } to PublishedNode(kind, listOf(own.mode, "${own.uid ?: NONE}", "${own.gid ?: NONE}", own.label ?: NONE, mask(capability)), size, content, name.inode.target)
+            name.path.ifEmpty { ROOT } to PublishedNode(kind, listOf(own.mode, "${own.uid}", "${own.gid}", own.label ?: NONE, mask(capability)), size, content, name.inode.target)
         }
     }
 }
@@ -128,7 +119,7 @@ internal object PublishedRead {
 fun main(args: Array<String>) {
     require(args.size == 3) { "BLOCKED: image, a new directory and a new list required" }
     val scratch = createPrivateDirectory(Path.of(args[1]))
-    val list = try { PublishedRead.image(Path.of(args[0]), scratch) } finally { PackStage.discard(scratch) }
+    val list = try { PublishedRead.image(Path.of(args[0]), scratch) } finally { discard(scratch) }
     for ((path, node) in list.nodes) if (node.kind == PublishedNode.FILE && PublishedRead.isPackage(path) && path !in list.packages) println("PUBLISHED LIST no archive: $path")
     Files.writeString(Path.of(args[2]), list.text(), CREATE_NEW)
     println("PUBLISHED LIST nodes=${list.nodes.size} packages=${list.packages.size} entries=${list.packages.values.sumOf { it.entries.size }} properties=${list.properties.values.sumOf { it.size }} image=${list.image?.first}")

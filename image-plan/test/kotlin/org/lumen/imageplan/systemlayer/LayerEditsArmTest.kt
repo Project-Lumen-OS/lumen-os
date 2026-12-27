@@ -10,7 +10,7 @@ import java.util.zip.ZipFile
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.ImageAttributes
-import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Payload
 import org.lumen.imageplan.digest
 
 // The edits and conditions that the 32-bit recipes need beyond the ones of the first layer, through the rows that a build runs. Neutral texts and packages made here,
@@ -272,7 +272,7 @@ class LayerEditsArmTest {
             "system/bin/unzip" to Payload.Symlink("toybox"), "system/product/app/One" to file)
         val list = "# hash size path\n\nzip=1 name.zip size=1 part=2\nzip=1 name.zip size=1\naa 1 product/app/Two/Two.apk\nbb  2\tsystem/etc/two.xml\n"
         fun ask(text: String = list, changed: Map<String, Payload?> = emptyMap(), packages: Set<String> = setOf("app/Two/Two.apk")) = LayerEditAddOn.check(text.bytes(),
-            (nodes + changed).mapNotNull { (path, payload) -> payload?.let { path to it } }.toMap(), "system", packages)
+            (nodes + changed).mapNotNull { (path, payload) -> payload?.let { path to it } }.toMap(), packages)
         check(ask() == 2)
         for (path in listOf("product", "system_ext/priv-app", "system_ext/etc/permissions", "app", "etc/permissions", "etc/sysconfig"))
             for (other in listOf(null, Payload.Symlink("/x"), file)) refuse("$path is not a directory") { ask(changed = mapOf("system/$path" to other)) }
