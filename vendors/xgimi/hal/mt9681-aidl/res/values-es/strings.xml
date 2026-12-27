@@ -5,6 +5,7 @@
     <string name="eye_off_desc">La imagen ya no se oscurecerá cuando alguien mire al objetivo. Protege tus ojos y no mires directamente a la luz.</string>
     <string name="eye_on_title">¿Activar la protección ocular?</string>
     <string name="eye_on_desc">La cámara y el sensor de distancia vigilan la zona delante del objetivo y oscurecen la imagen cuando alguien lo mira.</string>
+    <string name="eye_first_on">La protección ocular está activada. Puedes desactivarla en el menú rápido.</string>
     <string name="ceiling_title">¿Montar en el techo?</string>
     <string name="ceiling_desc">La imagen se invierte. Algunas funciones no están disponibles en el techo.</string>
     <string name="ceiling_confirm">Cambiar</string>

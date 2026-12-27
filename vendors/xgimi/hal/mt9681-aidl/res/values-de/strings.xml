@@ -5,6 +5,7 @@
     <string name="eye_off_desc">Das Bild wird nicht mehr abgedunkelt, wenn jemand ins Objektiv schaut. Schütze deine Augen und schau nicht direkt ins Licht.</string>
     <string name="eye_on_title">Augenschutz einschalten?</string>
     <string name="eye_on_desc">Kamera und Abstandssensor beobachten den Bereich vor dem Objektiv und dunkeln das Bild ab, wenn jemand hineinschaut.</string>
+    <string name="eye_first_on">Der Augenschutz ist an. Du kannst ihn im Schnellmenü ausschalten.</string>
     <string name="ceiling_title">An der Decke montieren?</string>
     <string name="ceiling_desc">Das Bild wird gedreht. Einige Funktionen sind an der Decke nicht verfügbar.</string>
     <string name="ceiling_confirm">Ändern</string>

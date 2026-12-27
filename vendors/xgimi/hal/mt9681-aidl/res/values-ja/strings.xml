@@ -5,6 +5,7 @@
     <string name="eye_off_desc">誰かがレンズをのぞいても画面が暗くならなくなります。目を保護し、光源を直接見ないようにしてください。</string>
     <string name="eye_on_title">目の保護をオンにしますか？</string>
     <string name="eye_on_desc">カメラと距離センサーがレンズ前方を監視し、誰かがのぞくと画面を暗くします。</string>
+    <string name="eye_first_on">目の保護がオンです。クイックメニューでオフにできます。</string>
     <string name="ceiling_title">天井に設置しますか？</string>
     <string name="ceiling_desc">画面が反転します。天井では一部の機能を使用できません。</string>
     <string name="ceiling_confirm">変更</string>

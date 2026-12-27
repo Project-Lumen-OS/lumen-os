@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.os.SystemProperties;
+import android.provider.Settings;
 
 import java.lang.reflect.Proxy;
 import java.util.List;
@@ -84,13 +85,68 @@ public final class EyeRowTest extends Mt9681Evening {
         for (Object[] boot : new Object[][] {{true, "false", "true"}, {true, "", "true"}, {false, "true", "false"}, {true, "true", "true"}}) {
             watches((boolean) boot[0], FOLLOW);
             ShadowSystemProperties.override(STOCK, (String) boot[1]);
-            ReflectionHelpers.setStaticField(EyeSwitch.class, "sFollowed", false);
-            EyeSwitch.follow("start");
-            for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("lumen-eye-sync")) t.join(20_000);
+            theAppStarts();
             assertThat(SystemProperties.get(STOCK)).isEqualTo(boot[2]);
             assertThat(SystemProperties.get(INSTALLER)).isEqualTo((boolean) boot[0] ? "1" : "0");
             assertWithMessage("it only reads the switch").that(sent()).isEmpty();
         }
+    }
+
+    private void theAppStarts() throws InterruptedException {
+        ReflectionHelpers.setStaticField(EyeSwitch.class, "sFollowed", false);
+        ReflectionHelpers.setStaticField(EyeSwitch.class, "sFirst", null);
+        EyeSwitch.follow(app, "start");
+        for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("lumen-eye-sync")) t.join(20_000);
+    }
+
+    private void setup(boolean over) { Settings.Secure.putInt(app.getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, over ? 1 : 0); }
+
+    /** What somebody has switched off in another system is no answer to Lumen: at its own first start it switches the protection on, once. */
+    @Test public void theFirstStartOfLumenSwitchesItOnOnce() throws Exception {
+        on("g0111");
+        watches(false, FOLLOW);
+        setup(false);
+        theAppStarts();
+        assertThat(sent()).containsExactly("setHumanDetectOnOff 1");
+        assertThat(SystemProperties.get(STOCK)).isEqualTo("true");
+        assertThat(SystemProperties.get(INSTALLER)).isEqualTo("1");
+        watches(false, FOLLOW);
+        theAppStarts();
+        assertWithMessage("the user has switched it off since, still in the setup").that(sent()).isEmpty();
+        assertThat(SystemProperties.get(STOCK)).isEqualTo("false");
+    }
+
+    @Test public void aLumenThatIsOnlyUpdatedLeavesItOff() throws Exception {
+        on("g0111");
+        watches(false, FOLLOW);
+        setup(true);
+        theAppStarts();
+        setup(false);
+        theAppStarts();
+        assertThat(sent()).isEmpty();
+        assertThat(SystemProperties.get(INSTALLER)).isEqualTo("0");
+    }
+
+    @Test public void aProtectionThatIsOnIsLeftAsItIs() throws Exception {
+        on("g0111");
+        watches(true, FULL);
+        setup(false);
+        theAppStarts();
+        assertThat(sent()).isEmpty();
+    }
+
+    @Test public void aVendorThatDoesNotTakeItIsAskedAgainAtTheNextStart() throws Exception {
+        on("g0111");
+        watches(false, FOLLOW);
+        setup(false);
+        FakeVendor.stubborn("setHumanDetectOnOff", true);
+        theAppStarts();
+        assertThat(SystemProperties.get(INSTALLER)).isEqualTo("0");
+        FakeVendor.stubborn("setHumanDetectOnOff", false);
+        sent();
+        theAppStarts();
+        assertThat(sent()).containsExactly("setHumanDetectOnOff 1");
+        assertThat(SystemProperties.get(INSTALLER)).isEqualTo("1");
     }
 
     /** The detector of these models follows nobody: with a mode the vendor would turn the picture off with a card of its own. */

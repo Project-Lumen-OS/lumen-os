@@ -140,7 +140,7 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new ProjectorRemoteHost())));
         // the vendor's focus events (stock SystemUI at its start): the auto keystone screen, the autofocus card, the wall colour
         s.add(ModuleStep.of("FocusEvents", () -> FocusEvents.install(app)));
-        s.add(ModuleStep.of("EyeSwitch", () -> EyeSwitch.follow("process start")));
+        s.add(ModuleStep.of("EyeSwitch", () -> EyeSwitch.follow(app, "process start")));
         // the vendor's own HDMI-CEC wake flag (TV 52 / 53, written by the HDMI-CEC page as stock): a power off holds it off, the
         // next start puts it back; before it, once after an update, the stock defaults of the switches
         s.add(ModuleStep.of("CecVendorWake", () -> CecVendorWake.install(app, Mt9681Cec.vendorWake(), CecVendorWake.Writer.PAGE, 0,
@@ -215,7 +215,7 @@ public final class Mt9681Modules implements ProjectorModules {
         AndroidBoot.run(c, "boot completed");
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
         ModuleStep.run("audio path", () -> Mt9681AudioPath.onBootCompleted(c));
-        ModuleStep.run("eye switch", () -> EyeSwitch.follow("boot completed"));
+        ModuleStep.run("eye switch", () -> EyeSwitch.follow(c, "boot completed"));
     }
 
     @Override public void screenOff(Context c) {

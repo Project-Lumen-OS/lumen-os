@@ -5,6 +5,7 @@
     <string name="eye_off_desc">有人看向鏡頭時畫面將不再變暗。請小心保護您的眼睛，避免直視光源。</string>
     <string name="eye_on_title">開啟智慧防射眼？</string>
     <string name="eye_on_desc">攝影機和距離感應器會監測鏡頭前方區域，有人看向鏡頭時使畫面變暗。</string>
+    <string name="eye_first_on">人眼保護已開啟。您可以在快速選單中將其關閉。</string>
     <string name="ceiling_title">切換為吊掛？</string>
     <string name="ceiling_desc">畫面將倒置。吊掛時部分功能無法使用。</string>
     <string name="ceiling_confirm">切換</string>

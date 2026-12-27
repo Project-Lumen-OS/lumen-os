@@ -5,6 +5,7 @@
     <string name="eye_off_desc">Зображення більше не затемнюватиметься, коли хтось дивиться в об’єктив. Бережіть очі й не дивіться прямо на світло.</string>
     <string name="eye_on_title">Увімкнути захист очей?</string>
     <string name="eye_on_desc">Камера й датчик відстані стежать за зоною перед об’єктивом і затемнюють зображення, коли хтось дивиться в нього.</string>
+    <string name="eye_first_on">Захист очей увімкнено. Вимкнути його можна у швидкому меню.</string>
     <string name="ceiling_title">Встановити на стелю?</string>
     <string name="ceiling_desc">Зображення перевертається. Деякі функції на стелі недоступні.</string>
     <string name="ceiling_confirm">Змінити</string>
