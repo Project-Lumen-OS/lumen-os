@@ -12,9 +12,8 @@ KenBurns	fade	50	21	changed conditional boundary	ms == 0: the ease at t = 0 is 0
 PhotoSize	cover	31	104	changed conditional boundary	w == imgW: h comes from the photo's own shape, so it is imgH (then the mutant gives the same) or imgH + 1 by rounding (then h > imgH takes the branch anyway)
 PhotoSize	cover	31	107	changed conditional boundary	as above with h == imgH and w from the shape
 PhotoSize	cover	36	128	changed conditional boundary	longSide == MAX_SIDE: k = 1, Math.round(w * 1f) == w and the same for h
-PhotoStore	save	106	128	changed conditional boundary	InputStream.read into a 64 KB buffer returns -1 at the end, never 0
-PhotoStore	save	111	162	removed call to java/io/FileDescriptor::sync	the sync counts for a loss of power alone: a program that runs reads the same file without it
-PhotoStore	write	159	38	removed call to java/io/FileDescriptor::sync	the sync counts for a loss of power alone: a program that runs reads the same file without it
+PhotoStore	save	117	167	removed call to java/io/FileDescriptor::sync	the sync counts for a loss of power alone: a program that runs reads the same file without it
+PhotoStore	write	171	38	removed call to java/io/FileDescriptor::sync	the sync counts for a loss of power alone: a program that runs reads the same file without it
 Unsplash	parse	69	18	replaced return value with Collections.emptyList for org/lumen/home/photos/Unsplash::parse	the list returned there is the empty one made above; GalleryRefresh only reads it
 Unsplash	parse	78	118	changed conditional boundary	w <= 0 vs w < 0: a photo of width 0 is left out by w < h * MIN_RATIO (h > 0) or by h <= 0
 UsbPick	choose	54	10	changed conditional boundary	room <= 0 vs room < 0: with room 0 the mutant goes on, and out.size() > 0 then keeps subList(0, 0), the same empty list
