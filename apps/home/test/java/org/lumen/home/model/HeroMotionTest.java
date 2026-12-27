@@ -48,7 +48,7 @@ public final class HeroMotionTest {
         int turns = 0;
         q.shown(0);
         for (long now = 0; now <= 60_000; now += 100) {
-            if (q.turn(now, s, true)) {
+            if (q.delay(now, s) == 0) {
                 turns++;
                 q.shown(now + Theme.Motion.HERO_FADE);
                 t = now;
@@ -62,7 +62,7 @@ public final class HeroMotionTest {
         int busy = 0;
         for (long now = 0; now <= 60_000; now += 100) {
             if (now % 3000 == 0) k.input(now);
-            if (k.turn(now, s, true)) busy++;
+            if (k.delay(now, s) == 0) busy++;
         }
         assertWithMessage("keys every 3 s: no turn under the user's hands").that(busy).isEqualTo(0);
         assertWithMessage("after the last key the full dwell").that(k.delay(60_000, s)).isEqualTo(8000L);
