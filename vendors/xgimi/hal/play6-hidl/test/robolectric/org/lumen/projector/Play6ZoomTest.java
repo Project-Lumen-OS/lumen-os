@@ -37,7 +37,6 @@ public final class Play6ZoomTest extends Play6Session {
     @Override protected void vendor() {
         ReflectionHelpers.setStaticField(OverlayHost.class, "sInstance", null);
         ReflectionHelpers.setStaticField(OwedStore.class, "sCalls", null);
-        ReflectionHelpers.setStaticField(Play6Zoom.class, "sUnsupported", false);
         Vendor.second = true;
         Vendor.otherwise = 1;
         for (String none : new String[] {"118", "141"}) Vendor.ANSWERS.put(none, 0);
