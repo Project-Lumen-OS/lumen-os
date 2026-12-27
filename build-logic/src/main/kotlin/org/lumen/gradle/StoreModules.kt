@@ -57,7 +57,7 @@ abstract class StoreModules : DefaultTask() {
     @get:Internal abstract val place: Property<File>
     /** A checkout of lumen-modules on this computer, whose last commit is taken. */
     @get:Input @get:Optional abstract val checkout: Property<String>
-    /** A branch of lumen-modules that follows this change. Without such a branch it is main. */
+    /** Branches of lumen-modules that follow this change, with a comma between them: the first one that is there. Without any it is main. */
     @get:Input @get:Optional abstract val branch: Property<String>
     /** The tasks that were asked, one in each line, for a workflow: empty when nothing that the modules go by is another one. */
     @get:Internal abstract val answer: Property<File>
@@ -68,11 +68,10 @@ abstract class StoreModules : DefaultTask() {
         answer.get().delete()       // no answer of an earlier run stays when this one ends early
         val own = checkout.orNull?.ifBlank { null }?.let { root.get().resolve(it).canonicalFile }
         val from = own?.path ?: URL
-        val asked = branch.orNull?.ifBlank { null }
+        val asked = branch.orNull.orEmpty().split(',').filter { it.isNotBlank() }
         val ref = when {
-            own != null -> asked?.let { "refs/heads/$it" } ?: "HEAD"
-            asked != null && run(there, listOf("git", "ls-remote", "--exit-code", from, "refs/heads/$asked"), quiet = true) == 0 -> "refs/heads/$asked"
-            else -> "refs/heads/main"
+            own != null -> asked.firstOrNull()?.let { "refs/heads/$it" } ?: "HEAD"
+            else -> asked.map { "refs/heads/$it" }.firstOrNull { run(there, listOf("git", "ls-remote", "--exit-code", from, it), quiet = true) == 0 } ?: "refs/heads/main"
         }
         if (!File(there, ".git").exists()) need(there, "git", "init", "-q")
         need(there, "git", "fetch", "-q", "--depth", "1", from, ref)
