@@ -43,10 +43,23 @@ newer one ([lumen-menu](../apps/core/lumen-menu/README.md#one-change-from-the-ke
 | HDMI input on the window | the vendor | `InputWindow` | `InputWindow`, after the HDMI app has opened or closed a session | the source read again | menu, game mode, `InputCopy` |
 | What is plugged in, its name | `org.lumen.tvinput` | `HdmiPorts` | | | menu, Home, game menu |
 | Keystone, focus, zoom, lens shift | the vendor | the screen that adjusts it (`CornerSession`, `ZoomSession`) | whoever has the motors: `GeometryOwner` gives them to one at a time | the corners or the place read after a move | menu, network API. What was opened and not closed is owed on the disk: `OwedStore` |
+| Saved network folders (SMB) | `NetServers` of Files, the passwords sealed with a key of the keystore | Files | the form of Files; once, the list of Home's former panel (`ServersMove`) | the answer of the disk: `NetServers.Kept` | Files, a player through `NetFilesProvider` |
 | Eye protection | the vendor | the adapter | the store | the read after the write | menu. What covers the picture: `EyeGuard` with `EyeRequest`, on the MT9681 projectors the app eyeguard |
 | First setup is over | `Settings.Secure`, both flags | `FirstSetup.done` | `SetupWizard` | the flags read again | everything that may open something over it |
 | Home screen | Android, the role HOME | `HomeScreens` | `LauncherSwitcher` | the role read again; a switch that failed puts the choice of before back | menu, setup |
 | On, off, asleep | Android's `PowerManager` | `ScreenState`: ON, OFF or UNKNOWN. An unknown state makes no light and moves no motor | `PowerActions`, one action at a time | the broadcasts of the display | every part that follows the screen |
+
+## What counts as kept
+
+A value is kept when the disk has said so. `apply()` says nothing, and a `commit()`, a rename or a delete whose answer nobody looks at says nothing either.
+
+- Before the only other copy goes (a mark, an old file, the settings of another app) or the projector is changed on the strength of a mark, the answer is asked for, off the main thread.
+  A no leaves everything as it was, and the user who asked for it hears of it. `InputCopy.keep`, `NetServers.takeOver`, `CecWakeFlag.holdOffKeeping`, `Store.setPending` of the updater do so.
+- A setting of Android (`Settings.Secure` and its like) is answered from memory and comes to the disk up to two seconds later. What it replaces stays until the settings have
+  outlived that: `InputNames`, `LayoutStore`.
+- Not readable is not empty. Nothing is written over a list that cannot be read now: `InputCopy`, `LayoutStore`, `PhotoStore`. `NetServers` puts a broken one aside.
+- What comes from an older place may come again and again until its end is confirmed, and changes nothing that the user has done since: `ServersMove`, `KeyBinds`, `LegacyPrefs`.
+- `apply()` is right for a switch that nobody else relies on, and for what can be asked for again: the weather, the last tile, a snooze.
 
 ## Five frequencies
 
