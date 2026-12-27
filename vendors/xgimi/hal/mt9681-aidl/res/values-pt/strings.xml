@@ -5,6 +5,7 @@
     <string name="eye_off_desc">A imagem deixa de escurecer quando alguém olha para a objetiva. Proteja os olhos e não olhe diretamente para a luz.</string>
     <string name="eye_on_title">Ativar a proteção ocular?</string>
     <string name="eye_on_desc">A câmara e o sensor de distância vigiam a zona à frente da objetiva e escurecem a imagem quando alguém olha para ela.</string>
+    <string name="eye_first_on">A proteção ocular está ligada. Pode desligá-la no menu rápido.</string>
     <string name="ceiling_title">Montar no teto?</string>
     <string name="ceiling_desc">A imagem é invertida. Algumas funções não estão disponíveis no teto.</string>
     <string name="ceiling_confirm">Alterar</string>

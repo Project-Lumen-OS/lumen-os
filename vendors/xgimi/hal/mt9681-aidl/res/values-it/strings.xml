@@ -5,6 +5,7 @@
     <string name="eye_off_desc">L’immagine non si oscurerà più quando qualcuno guarda nell’obiettivo. Proteggi gli occhi e non guardare direttamente la luce.</string>
     <string name="eye_on_title">Attivare la protezione occhi?</string>
     <string name="eye_on_desc">La fotocamera e il sensore di distanza controllano la zona davanti all’obiettivo e oscurano l’immagine quando qualcuno ci guarda.</string>
+    <string name="eye_first_on">La protezione degli occhi è attiva. Puoi disattivarla nel menu rapido.</string>
     <string name="ceiling_title">Montare a soffitto?</string>
     <string name="ceiling_desc">L’immagine viene capovolta. Alcune funzioni non sono disponibili a soffitto.</string>
     <string name="ceiling_confirm">Cambia</string>

@@ -5,6 +5,7 @@
     <string name="eye_off_desc">Obraz nie będzie już przyciemniany, gdy ktoś spojrzy w obiektyw. Chroń oczy i nie patrz bezpośrednio w światło.</string>
     <string name="eye_on_title">Włączyć ochronę oczu?</string>
     <string name="eye_on_desc">Kamera i czujnik odległości obserwują obszar przed obiektywem i przyciemniają obraz, gdy ktoś w niego patrzy.</string>
+    <string name="eye_first_on">Ochrona wzroku jest włączona. Możesz ją wyłączyć w szybkim menu.</string>
     <string name="ceiling_title">Zamontować na suficie?</string>
     <string name="ceiling_desc">Obraz zostanie odwrócony. Niektóre funkcje nie są dostępne na suficie.</string>
     <string name="ceiling_confirm">Zmień</string>

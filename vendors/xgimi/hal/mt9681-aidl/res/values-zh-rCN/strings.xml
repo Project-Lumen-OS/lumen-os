@@ -5,6 +5,7 @@
     <string name="eye_off_desc">有人看向镜头时画面将不再变暗。请注意保护眼睛，避免直视光源。</string>
     <string name="eye_on_title">开启智能防射眼？</string>
     <string name="eye_on_desc">摄像头和距离传感器会监测镜头前方区域，有人看向镜头时使画面变暗。</string>
+    <string name="eye_first_on">人眼保护已开启。您可以在快捷菜单中将其关闭。</string>
     <string name="ceiling_title">切换为吊顶？</string>
     <string name="ceiling_desc">画面将倒置。吊顶时部分功能不可用。</string>
     <string name="ceiling_confirm">切换</string>

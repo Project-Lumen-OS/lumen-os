@@ -5,6 +5,7 @@
     <string name="eye_off_desc">Біреу объективке қарағанда сурет енді күңгірттенбейді. Көзіңізді қорғаңыз және жарыққа тура қарамаңыз.</string>
     <string name="eye_on_title">Көзді қорғауды қосу керек пе?</string>
     <string name="eye_on_desc">Камера мен қашықтық датчигі объектив алдындағы аймақты бақылап, біреу оған қарағанда суретті күңгірттейді.</string>
+    <string name="eye_first_on">Көзді қорғау қосулы. Оны жылдам мәзірде өшіруге болады.</string>
     <string name="ceiling_title">Төбеге орнату керек пе?</string>
     <string name="ceiling_desc">Сурет төңкеріледі. Төбеде кейбір функциялар қолжетімсіз.</string>
     <string name="ceiling_confirm">Өзгерту</string>
