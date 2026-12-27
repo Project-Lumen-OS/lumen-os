@@ -57,17 +57,9 @@ final class Access {
      * never looked for in the address, so a token paired without link stays out of links, logs and histories.
      */
     String client(Http.Request r) {
-        String t = token(r);
+        String t = r.bearer();
         if (t != null) return pairing.client(t) != null ? t : null;
         String q = r.param(TOKEN_PARAM);
         return q != null && pairing.linkClient(q) != null ? q : null;
-    }
-
-    /** The bearer token of the request, or null. */
-    static String token(Http.Request r) {
-        String a = r.header("authorization");
-        if (a == null || !a.regionMatches(true, 0, "Bearer ", 0, 7)) return null;
-        String t = a.substring(7).trim();
-        return t.isEmpty() ? null : t;
     }
 }

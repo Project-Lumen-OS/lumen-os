@@ -110,7 +110,7 @@ public final class WebAccess implements HttpServer.Handler {
 
     private Http.Response pair(Http.Request r) {
         if ("DELETE".equals(r.method)) {
-            String token = bearer(r);
+            String token = r.bearer();
             if (token == null || pairing.client(token) == null) return error(401, "unauthorized", "not paired");
             pairing.forget(token);
             return Http.json(200, fields("forgotten", true));
@@ -135,15 +135,8 @@ public final class WebAccess implements HttpServer.Handler {
 
     /** The paired client of the request's bearer token, null without one. */
     String client(Http.Request r) {
-        String token = bearer(r);
+        String token = r.bearer();
         return token == null ? null : pairing.client(token);
-    }
-
-    static String bearer(Http.Request r) {
-        String a = r.header("Authorization");
-        if (a == null || !a.regionMatches(true, 0, "Bearer ", 0, 7)) return null;
-        String t = a.substring(7).trim();
-        return t.isEmpty() ? null : t;
     }
 
     /** Every answer: only this server's scripts and calls, no framing, no type guessing, no referrer. */

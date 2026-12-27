@@ -21,9 +21,12 @@ import static org.lumen.netapi.Answers.text;
 import static org.lumen.netapi.Answers.unknown;
 import static org.lumen.netapi.Http.fields;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.lumen.control.KeyAction;
 import org.lumen.control.Projector;
 import org.lumen.control.RemoteKey;
@@ -47,6 +50,17 @@ final class ControlPaths {
         if (ON.equals(want)) return ok(fields("power", ON));       // it answers, so it is on
         if (!"standby".equals(want)) throw badValue("power", "on, standby");
         return outcome(projector.standby(), fields("power", "standby"));
+    }
+
+    static List<String> powerWords() { return List.of(ON, STANDBY); }
+
+    static List<String> muteWords() { return List.of(ON, OFF); }
+
+    /** The words of the volume, and its levels while the top one is known. */
+    List<String> volumeWords() {
+        int top = projector.volume()[0];
+        Stream<String> levels = top > 0 ? IntStream.rangeClosed(0, top).mapToObj(String::valueOf) : Stream.empty();
+        return Stream.concat(Stream.of(UP, DOWN, MUTE, UNMUTE), levels).toList();
     }
 
     /** POST power/{id}: on (answers while awake, as PUT), standby (the remote's power key sleep). */
@@ -140,12 +154,10 @@ final class ControlPaths {
     }
 
     static boolean keyName(String k) {
-        for (RemoteKey r : RemoteKey.values()) if (r.name().toLowerCase(Locale.ROOT).equals(k)) return true;
-        return false;
+        return Arrays.stream(RemoteKey.values()).anyMatch(r -> r.name().toLowerCase(Locale.ROOT).equals(k));
     }
 
     private static boolean actionName(String a) {
-        for (KeyAction k : KeyAction.values()) if (k.name().toLowerCase(Locale.ROOT).equals(a)) return true;
-        return false;
+        return Arrays.stream(KeyAction.values()).anyMatch(k -> k.name().toLowerCase(Locale.ROOT).equals(a));
     }
 }

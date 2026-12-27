@@ -8,9 +8,6 @@ import android.util.Log;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.Inet4Address;
-import java.net.InetAddress;
-import java.net.NetworkInterface;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Collections;
@@ -20,9 +17,11 @@ import java.util.Map;
 import org.lumen.control.utils.LanAddress;
 import org.lumen.moduleapi.ModuleLink;
 import org.lumen.moduleapi.ModuleService;
+import org.lumen.moduleapi.RowNote;
 import org.lumen.moduleweb.WebAccess;
 import org.lumen.netapi.HttpServer;
 import org.lumen.netapi.Pairing;
+import org.lumen.netapi.PairingLine;
 
 /**
  * A Store module's web page on the LAN while its Web access row is on (the row's {@code run}: Lumen Core binds this
@@ -40,8 +39,7 @@ public abstract class WebService extends ModuleService {
     private HttpServer server;
     private boolean ended;
     private Pairing pairing;
-    /** The address that stands under the row. */
-    private volatile String told = "";
+    private PairingLine line;
 
     /** The module's port (the one its web tool always had). */
     protected abstract int port();
@@ -59,10 +57,12 @@ public abstract class WebService extends ModuleService {
 
             @Override public void put(String key, String value) { p.edit().putString(key, value).apply(); }
         }, new SecureRandom(), SystemClock::elapsedRealtime);
+        line = new PairingLine(LanAddress::own, (code, ip) -> text("lumen_web_note", code, ip + ":" + port()), new RowNote(link, row()));
+        onEnd(this::end);
         serve();
         work(() -> {
             serve();
-            if (sRunning == this && !address().equals(told)) showCode();
+            if (sRunning == this) showCode();
             return LOOK_MS;
         });
     }
@@ -79,7 +79,7 @@ public abstract class WebService extends ModuleService {
         showCode();
     }
 
-    @Override protected void end() {
+    private void end() {
         HttpServer s;
         synchronized (this) {
             ended = true;
@@ -88,36 +88,18 @@ public abstract class WebService extends ModuleService {
             server = null;
         }
         if (s != null) s.stop();
-        if (pairing != null && "off".equals(link.row(row()))) pairing.reset();      // the row off forgets every client, a Core that does not answer none
-        link.note(row(), null);
+        if ("off".equals(link.row(row()))) pairing.reset();      // the row off forgets every client, a Core that does not answer none
+        line.end();
     }
 
-    private void showCode() {
-        String address = told = address();
-        link.note(row(), text("lumen_web_note", pairing.pin(), address + ":" + port()));
-    }
+    private void showCode() { line.code(pairing.pin()); }
 
     /** {address, code} of the module's page while it is served, else null (the module's screen shows them). */
     public static String[] page() {
         WebService s = sRunning;
-        if (s == null || s.pairing == null) return null;
-        String a = address();
+        if (s == null) return null;
+        String a = LanAddress.own();
         return new String[] {"http://" + (a.isEmpty() ? "-" : a) + ":" + s.port() + "/", s.pairing.pin()};
-    }
-
-    /** The projector's LAN IPv4 address, "" without one. */
-    public static String address() {
-        try {
-            for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (!n.isUp() || n.isLoopback()) continue;
-                for (InetAddress a : Collections.list(n.getInetAddresses())) {
-                    if (a instanceof Inet4Address && LanAddress.isLan(a) && !a.isLoopbackAddress()) return a.getHostAddress();
-                }
-            }
-        } catch (Exception e) {
-            // no network
-        }
-        return "";
     }
 
     /** A file of assets/web, null when the module has none of that name. */

@@ -9,13 +9,8 @@ import android.os.SystemClock;
 import android.util.Log;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.Inet4Address;
-import java.net.InetAddress;
-import java.net.NetworkInterface;
-import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -73,21 +68,6 @@ public final class NetApi {
         } catch (Throwable t) {
             Log.e(TAG, "stop", t);
         }
-    }
-
-    /** The projector's address on the home network (the first private IPv4 of an interface that is up), or "". */
-    public static String address() {
-        try {
-            for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (!n.isUp() || n.isLoopback()) continue;
-                for (InetAddress a : Collections.list(n.getInetAddresses())) {
-                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) return a.getHostAddress();
-                }
-            }
-        } catch (SocketException | RuntimeException e) {
-            Log.w(TAG, "address: " + e);
-        }
-        return "";
     }
 
     /**

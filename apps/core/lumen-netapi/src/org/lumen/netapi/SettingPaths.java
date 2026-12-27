@@ -20,8 +20,11 @@ import static org.lumen.netapi.Answers.unknown;
 import static org.lumen.netapi.Http.fields;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.lumen.control.Projector;
 
 /** The rows of the menu: settings, actions and screens, by the name of an address or by their id. */
@@ -143,6 +146,17 @@ final class SettingPaths {
             v = value(feat, id);
         }
         return write(f, v);
+    }
+
+    /** What {@link #settingTo} takes for {@code f} on this unit, nothing when the unit lacks it. */
+    List<String> words(String f) {
+        Projector.Feature feat = features().get(f);
+        if (feat == null) return List.of();
+        return switch (feat.kind) {
+            case Projector.CHOICE -> Stream.concat(Stream.of(NEXT, PREVIOUS), feat.options.stream()).toList();
+            case Projector.SLIDER -> Stream.concat(Stream.of(UP, DOWN), IntStream.rangeClosed(feat.min, feat.max).mapToObj(String::valueOf)).toList();
+            default -> List.of();
+        };
     }
 
     Http.Response action(String id) throws Http.Bad {

@@ -71,6 +71,14 @@ public final class Http {
 
         public String header(String name) { return headers.get(name.toLowerCase(Locale.ROOT)); }
 
+        /** The token of {@code Authorization: Bearer TOKEN}, null without one. */
+        public String bearer() {
+            String a = header("authorization");
+            if (a == null || !a.regionMatches(true, 0, "Bearer ", 0, 7)) return null;
+            String t = a.substring(7).trim();
+            return t.isEmpty() ? null : t;
+        }
+
         /** A field of the query, null when the request has none of that name. */
         public String param(String name) { return query.get(name); }
     }
@@ -78,11 +86,11 @@ public final class Http {
     /** The fields of a query string ({@code a=1&b=x%20y}): decoded, the first of a repeated name kept. */
     static Map<String, String> query(String q) {
         Map<String, String> out = new LinkedHashMap<>();
-        for (String pair : q.split("&")) {
-            if (pair.isEmpty()) continue;
-            int e = pair.indexOf('=');
-            String k = decode(e < 0 ? pair : pair.substring(0, e)), v = e < 0 ? "" : decode(pair.substring(e + 1));
-            if (k != null && v != null && !out.containsKey(k)) out.put(k, v);
+        for (String field : q.split("&")) {
+            if (field.isEmpty()) continue;
+            String[] kv = field.split("=", 2);
+            String k = decode(kv[0]), v = kv.length < 2 ? "" : decode(kv[1]);
+            if (k != null && v != null) out.putIfAbsent(k, v);
         }
         return out;
     }
@@ -205,23 +213,24 @@ public final class Http {
     }
 
     static String reason(int status) {
-        switch (status) {
-            case 200: return "OK";
-            case 204: return "No Content";
-            case 302: return "Found";
-            case 400: return "Bad Request";
-            case 401: return "Unauthorized";
-            case 404: return "Not Found";
-            case 405: return "Method Not Allowed";
-            case 409: return "Conflict";
-            case 413: return "Payload Too Large";
-            case 415: return "Unsupported Media Type";
-            case 429: return "Too Many Requests";
-            case 500: return "Internal Server Error";
-            case 501: return "Not Implemented";
-            case 503: return "Service Unavailable";
-            case 504: return "Gateway Timeout";
-            default: return "Error";
-        }
+        return switch (status) {
+            case 200 -> "OK";
+            case 204 -> "No Content";
+            case 302 -> "Found";
+            case 400 -> "Bad Request";
+            case 401 -> "Unauthorized";
+            case 404 -> "Not Found";
+            case 405 -> "Method Not Allowed";
+            case 409 -> "Conflict";
+            case 413 -> "Payload Too Large";
+            case 415 -> "Unsupported Media Type";
+            case 429 -> "Too Many Requests";
+            case 500 -> "Internal Server Error";
+            case 501 -> "Not Implemented";
+            case 503 -> "Service Unavailable";
+            case 504 -> "Gateway Timeout";
+            default -> "Error";
+        };
+    }
     }
 }

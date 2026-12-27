@@ -4,8 +4,10 @@ package org.lumen.netapi;
 import static org.lumen.netapi.Http.fields;
 
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 import org.lumen.control.Projector;
 
@@ -17,26 +19,30 @@ import org.lumen.control.Projector;
 final class LensMoves {
     /** The 409 reason while a lens move runs (one at a time: this API's or the projector's own list's). */
     static final String BUSY = "lens_moving";
-    static final String MOVING = "moving", DONE = "done", REFUSED = "refused", FAILED = "failed";
     private final Projector projector;
-    /** The slot of the recall running, -1 for a step move or none. */
-    private int slot = -1;
-    /** The state of the move running or the last one, null before the first move. */
-    private String state;
-    /** The last recall: its slot and state (null before the first recall). */
+    /** The move that runs or ran last, and the last one of them that was a recall, with its slot; null before the first. */
+    private CompletableFuture<Projector.Outcome> move, recall;
     private int lastSlot;
-    private String lastState;
-    private Projector.Outcome outcome;
 
     LensMoves(Projector projector) {
         this.projector = projector;
     }
 
-    synchronized boolean running() { return MOVING.equals(state); }
+    synchronized boolean running() { return move != null && !move.isDone(); }
 
     /** The last recall as {slot, state}, null before the first one. */
     synchronized Map<String, Object> last() {
+        String lastState = recall == null ? null : state(recall);
         return lastState == null ? null : fields("slot", lastSlot, "state", lastState);
+    }
+
+    private static String state(CompletableFuture<Projector.Outcome> move) {
+        if (!move.isDone()) return "moving";
+        return switch (move.join().kind) {
+            case DONE -> "done";
+            case REFUSED -> "refused";
+            default -> "failed";
+        };
     }
 
     /**
@@ -44,53 +50,43 @@ final class LensMoves {
      * runs, refused {@link #BUSY} (nothing sent) while another move runs.
      */
     Projector.Outcome move(int id, long waitMs) {
-        return run(id, () -> projector.lensRecall(id), waitMs);
+        CompletableFuture<Projector.Outcome> mine;
+        synchronized (this) {
+            mine = start(() -> projector.lensRecall(id));
+            if (mine == null) return Projector.Outcome.refused(BUSY);
+            recall = mine;
+            lastSlot = id;
+        }
+        return await(mine, waitMs);
     }
 
     /** A lens step move ({@code job}), one at a time with the recalls; not kept as the last recall. */
     Projector.Outcome step(Supplier<Projector.Outcome> job, long waitMs) {
-        return run(-1, job, waitMs);
+        CompletableFuture<Projector.Outcome> mine = start(job);
+        return mine == null ? Projector.Outcome.refused(BUSY) : await(mine, waitMs);
     }
 
-    private Projector.Outcome run(int id, Supplier<Projector.Outcome> job, long waitMs) {
-        CountDownLatch done = new CountDownLatch(1);
-        synchronized (this) {
-            if (running()) return Projector.Outcome.refused(BUSY);
-            if (id >= 0) {
-                lastSlot = slot = id;
-                lastState = MOVING;
-            }
-            state = MOVING;
-            outcome = null;
-        }
-        Thread t = new Thread(() -> {
-            Projector.Outcome o;
-            try {
-                o = job.get();
-            } catch (RuntimeException e) {
-                o = Projector.Outcome.FAILED;
-            }
-            finish(o);
-            done.countDown();
-        }, "netapi-lens");
+    /** {@code job} on a thread of its own, null while another move runs. */
+    private synchronized CompletableFuture<Projector.Outcome> start(Supplier<Projector.Outcome> job) {
+        if (running()) return null;
+        move = CompletableFuture.supplyAsync(job, LensMoves::thread).handle((outcome, fault) -> outcome == null ? Projector.Outcome.FAILED : outcome);
+        return move;
+    }
+
+    private static void thread(Runnable work) {
+        Thread t = new Thread(work, "netapi-lens");
         t.setDaemon(true);
         t.start();
-        try {
-            if (!done.await(waitMs, TimeUnit.MILLISECONDS)) return null;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return null;
-        }
-        synchronized (this) {
-            return outcome;
-        }
     }
 
-    private synchronized void finish(Projector.Outcome o) {
-        outcome = o == null ? Projector.Outcome.FAILED : o;
-        Projector.Outcome.Kind k = outcome.kind;
-        state = k == Projector.Outcome.Kind.DONE ? DONE : k == Projector.Outcome.Kind.REFUSED ? REFUSED : FAILED;
-        if (slot >= 0) lastState = state;
-        slot = -1;
+    private static Projector.Outcome await(CompletableFuture<Projector.Outcome> move, long waitMs) {
+        try {
+            return move.get(waitMs, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException e) {
+            // it still moves
+        }
+        return null;
     }
 }

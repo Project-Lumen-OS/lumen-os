@@ -9,11 +9,12 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.lumen.control.Projector;
-import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.CorePort;
+import org.lumen.moduleapi.CoreProtocol;
 
 /**
  * The projector as the network API app sees it (netapi of lumen-modules): every {@link Projector} call is one Lumen Core
@@ -31,20 +32,15 @@ public final class CoreProjector implements Projector {
         this.core = core;
     }
 
-    private Map<String, Object> call(String op, Map<String, Object> args) {
-        Map<String, Object> r = core.call(op, args == null ? new HashMap<>() : args);
-        return r == null ? new HashMap<>() : r;
-    }
-
-    private Map<String, Object> control(String verb, Object... kv) {
+    private Map<String, Object> control(String verb, Object... arguments) {
         Map<String, Object> a = new HashMap<>();
-        for (int k = 0; k < kv.length; k += 2) a.put((String) kv[k], kv[k + 1]);
-        return call(CoreProtocol.CAP_CONTROL + CoreProtocol.CAPABILITY_SEPARATOR + verb, a);
+        for (int k = 0; k < arguments.length; k += 2) a.put((String) arguments[k], arguments[k + 1]);
+        return core.call(CoreProtocol.CAP_CONTROL + CoreProtocol.CAPABILITY_SEPARATOR + verb, a);
     }
 
     /** Core's capability signal (lumen-core ReadingCaps, verb info); null when the unit has no reader. */
     @Override public Map<String, Object> signal() {
-        Map<String, Object> r = call(CoreProtocol.CAP_SIGNAL + CoreProtocol.CAPABILITY_SEPARATOR + SIGNAL_INFO, null);
+        Map<String, Object> r = core.call(CoreProtocol.CAP_SIGNAL + CoreProtocol.CAPABILITY_SEPARATOR + SIGNAL_INFO);
         if (!CorePort.ok(r)) return null;
         Map<String, Object> out = new LinkedHashMap<>(r);
         out.remove(CoreProtocol.KEY_OK);
@@ -55,7 +51,7 @@ public final class CoreProjector implements Projector {
     static final String SIGNAL_INFO = "info";
 
     @Override public Map<String, String> info() {
-        Map<String, Object> r = call(CoreProtocol.OP_INFO, null);
+        Map<String, Object> r = core.call(CoreProtocol.OP_INFO);
         Map<String, String> m = new LinkedHashMap<>();
         m.put("model", str(r, CoreProtocol.KEY_MODEL));
         m.put("name", str(r, CoreProtocol.KEY_NAME));
@@ -67,11 +63,11 @@ public final class CoreProjector implements Projector {
     @Override public List<Feature> features() {
         List<Feature> f = features;
         if (f != null) return f;
-        Map<String, Object> r = call(CoreProtocol.OP_FEATURES, null);
+        Map<String, Object> r = core.call(CoreProtocol.OP_FEATURES);
         if (!CorePort.ok(r)) return Collections.emptyList();
-        String[] ids = strings(r, CoreProtocol.KEY_IDS), kinds = strings(r, CoreProtocol.KEY_KINDS);
-        String[] options = strings(r, CoreProtocol.KEY_OPTIONS);
-        int[] min = ints(r, CoreProtocol.KEY_MIN), max = ints(r, CoreProtocol.KEY_MAX);
+        String[] ids = CorePort.texts(r, CoreProtocol.KEY_IDS), kinds = CorePort.texts(r, CoreProtocol.KEY_KINDS);
+        String[] options = CorePort.texts(r, CoreProtocol.KEY_OPTIONS);
+        int[] min = CorePort.numbers(r, CoreProtocol.KEY_MIN), max = CorePort.numbers(r, CoreProtocol.KEY_MAX);
         List<Feature> out = new ArrayList<>();
         for (int k = 0; k < ids.length; k++) {
             String o = k < options.length ? options[k] : "";
@@ -87,24 +83,21 @@ public final class CoreProjector implements Projector {
 
     /** The Core of an older image does not name what the projector has and did not say. */
     @Override public Reading reading() {
-        Map<String, Object> r = call(CoreProtocol.OP_READ, null);
+        Map<String, Object> r = core.call(CoreProtocol.OP_READ);
         if (!CorePort.ok(r)) return new Reading(Collections.emptyMap(), Collections.emptySet());
         Map<String, String> m = new LinkedHashMap<>();
-        String[] ids = strings(r, CoreProtocol.KEY_IDS), values = strings(r, CoreProtocol.KEY_VALUES);
+        String[] ids = CorePort.texts(r, CoreProtocol.KEY_IDS), values = CorePort.texts(r, CoreProtocol.KEY_VALUES);
         for (int k = 0; k < ids.length && k < values.length; k++) m.put(ids[k], values[k]);
-        return new Reading(m, new LinkedHashSet<>(Arrays.asList(strings(r, CoreProtocol.KEY_UNREAD))));
+        return new Reading(m, new LinkedHashSet<>(Arrays.asList(CorePort.texts(r, CoreProtocol.KEY_UNREAD))));
     }
 
     @Override public Outcome set(String id, String value) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_ID, id);
-        a.put(CoreProtocol.KEY_VALUE, value);
-        return outcome(call(CoreProtocol.OP_SET, a));
+        return outcome(core.call(CoreProtocol.OP_SET, CoreProtocol.KEY_ID, id, CoreProtocol.KEY_VALUE, value));
     }
 
-    @Override public Outcome run(String id) { return outcome(call(CoreProtocol.OP_RUN, CorePort.args(CoreProtocol.KEY_ID, id))); }
+    @Override public Outcome run(String id) { return outcome(core.call(CoreProtocol.OP_RUN, CoreProtocol.KEY_ID, id)); }
 
-    @Override public Outcome open(String id) { return outcome(call(CoreProtocol.OP_OPEN, CorePort.args(CoreProtocol.KEY_ID, id))); }
+    @Override public Outcome open(String id) { return outcome(core.call(CoreProtocol.OP_OPEN, CoreProtocol.KEY_ID, id)); }
 
     @Override public boolean key(String key, String action) {
         return CorePort.ok(control(CoreProtocol.CONTROL_KEY, CoreProtocol.KEY_ID, key, CoreProtocol.KEY_VALUE, action));
@@ -143,12 +136,12 @@ public final class CoreProjector implements Projector {
 
     @Override public List<String> inputs() {
         Map<String, Object> r = control(CoreProtocol.CONTROL_INPUTS);
-        return CorePort.ok(r) ? Arrays.asList(strings(r, CoreProtocol.KEY_IDS)) : Collections.emptyList();
+        return CorePort.ok(r) ? Arrays.asList(CorePort.texts(r, CoreProtocol.KEY_IDS)) : Collections.emptyList();
     }
 
     @Override public String input() {
         Map<String, Object> r = control(CoreProtocol.CONTROL_INPUT);
-        return CorePort.ok(r) ? str(r, CoreProtocol.KEY_VALUE, null) : null;
+        return CorePort.ok(r) ? CorePort.s(r, CoreProtocol.KEY_VALUE) : null;
     }
 
     @Override public Outcome input(String input) {
@@ -168,8 +161,8 @@ public final class CoreProjector implements Projector {
     @Override public LensMemory lensMemory() {
         Map<String, Object> r = control(CoreProtocol.CONTROL_LENS_MEMORY);
         if (!CorePort.ok(r) || !(r.get(CoreProtocol.KEY_SLOTS) instanceof int[])) return null;
-        int[] ids = ints(r, CoreProtocol.KEY_SLOTS);
-        String[] names = strings(r, CoreProtocol.KEY_NAMES);
+        int[] ids = CorePort.numbers(r, CoreProtocol.KEY_SLOTS);
+        String[] names = CorePort.texts(r, CoreProtocol.KEY_NAMES);
         List<LensSlot> slots = new ArrayList<>();
         for (int k = 0; k < ids.length; k++) slots.add(new LensSlot(ids[k], k < names.length ? names[k] : ""));
         return new LensMemory(slots, CorePort.i(r, CoreProtocol.KEY_CURRENT, -1), CorePort.b(r, CoreProtocol.KEY_MOVING));
@@ -179,12 +172,12 @@ public final class CoreProjector implements Projector {
     @Override public String lensBusy() {
         Map<String, Object> r = control(CoreProtocol.CONTROL_LENS_BUSY);
         if (!CorePort.ok(r)) return CoreProtocol.ERR_NOT_READY;
-        return str(r, CoreProtocol.KEY_REASON, null);
+        return CorePort.s(r, CoreProtocol.KEY_REASON);
     }
 
     @Override public Set<String> lensMotors() {
         Map<String, Object> r = control(CoreProtocol.CONTROL_LENS_MOTORS);
-        return CorePort.ok(r) ? new LinkedHashSet<>(Arrays.asList(strings(r, CoreProtocol.KEY_NAMES)))
+        return CorePort.ok(r) ? new LinkedHashSet<>(Arrays.asList(CorePort.texts(r, CoreProtocol.KEY_NAMES)))
                 : Collections.emptySet();
     }
 
@@ -207,9 +200,8 @@ public final class CoreProjector implements Projector {
     public static String[] takeHandover(CorePort core) {
         String pin = setting(core, Projector.HANDOVER_PIN), clients = setting(core, Projector.HANDOVER_CLIENTS);
         if (pin == null && clients == null) return null;
-        for (String k : new String[] {Projector.HANDOVER_PIN, Projector.HANDOVER_CLIENTS}) {
-            core.setting(k, null);
-        }
+        core.setting(Projector.HANDOVER_PIN, null);
+        core.setting(Projector.HANDOVER_CLIENTS, null);
         return new String[] {pin, clients};
     }
 
@@ -227,34 +219,15 @@ public final class CoreProjector implements Projector {
     /** A Core answer as the menu's outcome: ok, refused with its reason, timeout, not ready, else failed. */
     static Outcome outcome(Map<String, Object> r) {
         if (CorePort.ok(r)) return Outcome.done(CorePort.s(r, CoreProtocol.KEY_VALUE));
-        String e = str(r, CoreProtocol.KEY_ERROR, "");
-        switch (e) {
-            case CoreProtocol.ERR_REFUSED: return Outcome.refused(str(r, CoreProtocol.KEY_REASON, "refused"));
-            case CoreProtocol.ERR_TIMEOUT: return Outcome.TIMEOUT;
-            case CoreProtocol.ERR_NOT_READY: return Outcome.NOT_READY;
-            default: return Outcome.FAILED;
-        }
+        return switch (str(r, CoreProtocol.KEY_ERROR)) {
+            case CoreProtocol.ERR_REFUSED -> Outcome.refused(Objects.requireNonNullElse(CorePort.s(r, CoreProtocol.KEY_REASON), "refused"));
+            case CoreProtocol.ERR_TIMEOUT -> Outcome.TIMEOUT;
+            case CoreProtocol.ERR_NOT_READY -> Outcome.NOT_READY;
+            default -> Outcome.FAILED;
+        };
     }
 
-    private static String str(Map<String, Object> r, String key) { return str(r, key, ""); }
+    private static String str(Map<String, Object> r, String key) { return Objects.requireNonNullElse(CorePort.s(r, key), ""); }
 
-    private static String str(Map<String, Object> r, String key, String none) {
-        Object v = r == null ? null : r.get(key);
-        return v instanceof String ? (String) v : none;
-    }
-
-    private static Boolean bool(Map<String, Object> r, String key) {
-        Object v = r.get(key);
-        return v instanceof Boolean ? (Boolean) v : null;
-    }
-
-    private static String[] strings(Map<String, Object> r, String key) {
-        Object v = r.get(key);
-        return v instanceof String[] ? (String[]) v : new String[0];
-    }
-
-    private static int[] ints(Map<String, Object> r, String key) {
-        Object v = r.get(key);
-        return v instanceof int[] ? (int[]) v : new int[0];
-    }
+    private static Boolean bool(Map<String, Object> r, String key) { return r.get(key) instanceof Boolean yes ? yes : null; }
 }

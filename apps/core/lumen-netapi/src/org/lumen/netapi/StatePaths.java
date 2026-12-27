@@ -1,15 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.netapi;
 
-import static org.lumen.netapi.Answers.DOWN;
-import static org.lumen.netapi.Answers.MUTE;
-import static org.lumen.netapi.Answers.NEXT;
-import static org.lumen.netapi.Answers.OFF;
-import static org.lumen.netapi.Answers.ON;
-import static org.lumen.netapi.Answers.PREVIOUS;
-import static org.lumen.netapi.Answers.STANDBY;
-import static org.lumen.netapi.Answers.UNMUTE;
-import static org.lumen.netapi.Answers.UP;
 import static org.lumen.netapi.Answers.notReady;
 import static org.lumen.netapi.Answers.notSupported;
 import static org.lumen.netapi.Http.fields;
@@ -19,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.lumen.control.Projector;
 import org.lumen.control.RemoteKey;
 
@@ -27,11 +19,14 @@ final class StatePaths {
     private final Projector projector;
     private final ControlPaths control;
     private final SettingPaths settings;
+    private final Supplier<List<String>> commands;
 
-    StatePaths(Projector projector, ControlPaths control, SettingPaths settings) {
+    /** @param commands every one-call command of this unit now */
+    StatePaths(Projector projector, ControlPaths control, SettingPaths settings, Supplier<List<String>> commands) {
         this.projector = projector;
         this.control = control;
         this.settings = settings;
+        this.commands = commands;
     }
 
     /** A projector that does not answer now has not nothing: that it is not ready is the answer then. */
@@ -48,51 +43,11 @@ final class StatePaths {
 
     /** The lens motors this unit steps by command, in {@link Router#MOVES} order. */
     private List<String> motors() {
-        List<String> out = new ArrayList<>();
-        Set<String> m = projector.lensMotors();
-        for (String[] v : Router.MOVES.values()) if (m.contains(v[0]) && !out.contains(v[0])) out.add(v[0]);
-        return out;
+        Set<String> here = projector.lensMotors();
+        return Router.MOVES.values().stream().map(Router.Move::motor).distinct().filter(here::contains).toList();
     }
 
-    /**
-     * Every one-call command this unit takes, as the path below /v1/ to POST (no body): the values of each {id} spelled
-     * out, so a controller's button is one line of this list. The stored lens positions keep their {id} (their ids are
-     * the vendor's: {@code GET /v1/lens/memory}).
-     */
-    List<String> commands() {
-        List<String> out = new ArrayList<>();
-        out.add("power/" + ON);
-        out.add("power/" + STANDBY);
-        if (projector.pictureOff() != null) {
-            out.add("picture/mute/" + ON);
-            out.add("picture/mute/" + OFF);
-        }
-        for (String i : projector.inputs()) out.add("input/" + i);
-        for (String v : new String[] {UP, DOWN, MUTE, UNMUTE}) out.add("volume/" + v);
-        int[] vol = projector.volume();
-        if (vol[0] > 0) for (int v = 0; v <= vol[0]; v++) out.add("volume/" + v);
-        Map<String, Projector.Feature> fs = settings.features();
-        for (Map.Entry<String, String> e : Router.SETTINGS.entrySet()) {
-            Projector.Feature f = fs.get(e.getValue());
-            if (f == null) continue;
-            String p = e.getKey() + "/";
-            if (Projector.CHOICE.equals(f.kind)) {
-                out.add(p + NEXT);
-                out.add(p + PREVIOUS);
-                for (String o : f.options) out.add(p + o);
-            } else if (Projector.SLIDER.equals(f.kind)) {
-                out.add(p + UP);
-                out.add(p + DOWN);
-                for (int v = f.min; v <= f.max; v++) out.add(p + v);
-            }
-        }
-        if (fs.containsKey("focus.af_now")) out.add("focus/auto");
-        for (Map.Entry<String, String> e : Router.ACTIONS.entrySet()) if (fs.containsKey(e.getValue())) out.add(e.getKey());
-        Set<String> m = projector.lensMotors();
-        for (Map.Entry<String, String[]> e : Router.MOVES.entrySet()) if (m.contains(e.getValue()[0])) out.add(e.getKey());
-        if (projector.hasLensMemory()) out.add("lens/memory/{id}/recall");
-        return out;
-    }
+    private List<String> commands() { return commands.get(); }
 
     Map<String, Object> state() throws Http.Bad { return settings.into(status()); }
 
