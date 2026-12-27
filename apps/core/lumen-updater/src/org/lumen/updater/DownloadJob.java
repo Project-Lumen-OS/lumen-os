@@ -40,7 +40,6 @@ final class DownloadJob {
             st.setState(UpdateState.IDLE);
             return false;
         }
-        String ver = host.version();
         File meta = Ota.metadata(c, p);
         File src = Ota.payload(c, st, p);
         InstallKind kind = Ota.T.install;
@@ -50,32 +49,7 @@ final class DownloadJob {
         st.setState(UpdateState.DOWNLOADING);
         Ota.setBusy(c, true, "downloading");
         try {
-            if (st.fromUsb()) {
-                if (kind.needsMetadata(p)) copyUsbMetadata(st, p, meta);
-                if (!verified(src, p)) {
-                    st.setError("err_hash", "");
-                    return false;
-                }
-            } else {
-                Preflight.Block b = Preflight.downloadSpace(c, p, ParallelDownload.have(src, p.size));
-                if (b != null) {
-                    st.setError(b.res, b.arg);
-                    return false;
-                }
-                if (kind.needsMetadata(p) && !meta.isFile()) {
-                    byte[] m = fetchWithRetry(p.metadataUrl);
-                    if (m == null) return false;
-                    if (!p.metadataSha256.isEmpty() && !Trust.hex(Trust.sha256().digest(m)).equals(p.metadataSha256)) {
-                        if (Newest.deltaFailed(st, "metadata sha256", UpdateState.DOWNLOADING)) return false;
-                        throw new IOException("metadata sha256 mismatch");
-                    }
-                    WholeFile.write(meta, m);          // a cut one would fail the check of the package behind it, and that would throw the package away
-                }
-                String tag = new PackageDownload(downloader(), watch(st, p, ver))
-                        .fetch(p.url, src, p.size, p.sha256, kind.skipsCompleteFile);
-                if (tag == null) return false;
-                st.setDownload(p.size, p.size, tag, 0);
-            }
+            if (!(st.fromUsb() ? fromUsb(st, p, src, meta) : fromServer(st, p, src, meta))) return false;
             // the way's own check: metadata = payload prefix, or the package signature
             if (!InstallWay.current().verifyDownload(st, src, p, meta)) {
                 Newest.deltaFailed(st, "payload check", UpdateState.DOWNLOADING);   // a full package keeps its error
@@ -97,6 +71,36 @@ final class DownloadJob {
             if (host.stopRequested() && st.state() == UpdateState.DOWNLOADING) st.setState(UpdateState.PAUSED);
             Ota.setBusy(c, false, st.state().word());
         }
+    }
+
+    /** The package is used where it lies, its metadata is copied. False: refused, the error is set. */
+    private boolean fromUsb(Store st, UpdateManifest.Pkg p, File src, File meta) throws IOException {
+        if (Ota.T.install.needsMetadata(p)) copyUsbMetadata(st, p, meta);
+        if (verified(src, p)) return true;
+        st.setError("err_hash", "");
+        return false;
+    }
+
+    /** The metadata, then the package in parts. False: no room, stopped, or a delta that gave way to the full package. */
+    private boolean fromServer(Store st, UpdateManifest.Pkg p, File src, File meta) throws IOException {
+        Preflight.Block b = Preflight.downloadSpace(c, p, ParallelDownload.have(src, p.size));
+        if (b != null) {
+            st.setError(b.res, b.arg);
+            return false;
+        }
+        if (Ota.T.install.needsMetadata(p) && !meta.isFile()) {
+            byte[] m = fetchWithRetry(p.metadataUrl);
+            if (m == null) return false;
+            if (!p.metadataSha256.isEmpty() && !Trust.hex(Trust.sha256().digest(m)).equals(p.metadataSha256)) {
+                if (Newest.deltaFailed(st, "metadata sha256", UpdateState.DOWNLOADING)) return false;
+                throw new IOException("metadata sha256 mismatch");
+            }
+            WholeFile.write(meta, m);          // a cut one would fail the check of the package behind it, and that would throw the package away
+        }
+        String tag = new PackageDownload(downloader(), watch(st, p, host.version())).fetch(p.url, src, p.size, p.sha256, Ota.T.install.skipsCompleteFile);
+        if (tag == null) return false;
+        st.setDownload(p.size, p.size, tag, 0);
+        return true;
     }
 
     /** The whole zip against the manifest's sha256: the same check for a download and a file on the USB stick. */

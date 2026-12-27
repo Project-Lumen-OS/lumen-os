@@ -84,92 +84,92 @@ final class UpdateScreens {
     View main(Store st, UpdateState s, boolean nextFailed) {
         page.brand();
         UpdateManifest m = manifest();
-        UpdateManifest.Pkg p = offered(st);
         String ver = m != null ? m.version : "";
-        LinearLayout row;
         if (live) {
             LiveScreen v = LiveScreen.of(s);
             if (v == LiveScreen.NEWER || v == LiveScreen.CURRENT) return renderLive(st, v, m, nextFailed);
         }
         // the install job's last check and preparation: the install, never the offer it passes through (Shown)
-        if (Shown.preparing(s, st.installQueued())) return renderInstalling(st, ver);
-        switch (s) {
-            case CHECKING:
+        return switch (Shown.of(s, st.installQueued())) {
+            case CHECKING -> {
                 page.title(a.getString(R.string.status_checking));
                 page.addProgress(false);
-                return null;
-            case AVAILABLE:
-            case PAUSED:
-            case DOWNLOADED: {
-                page.title(a.getString(R.string.avail_title, ver));
-                if (p != null) {
-                    String size = Formatter.formatShortFileSize(a, p.size);
-                    page.body(a.getString(p.isDelta() ? R.string.avail_size_delta : R.string.avail_size_full, size), Ui.DIM);
-                    // the whole system after the small update failed here: say why it is that big now
-                    if (!p.isDelta() && m != null
-                            && DeltaRule.refusedFits(m, Ota.buildId(), Ota.currentVersionCode(), st.refusedDeltas())) {
-                        page.body(a.getString(R.string.avail_full_after_delta), Ui.DIM);
-                    }
-                    // the file's sha256 before the button (version, what is new and the hash first)
-                    page.body(a.getString(R.string.avail_sha256, p.sha256), Ui.DIM);
-                }
-                if (s == UpdateState.PAUSED) {
-                    page.addProgress(true);
-                    page.progressSays(R.string.dl_paused);
-                }
-                if (m != null && Preflight.blobsMissing(m)) page.body(a.getString(R.string.warn_blobs), Ui.WARN);
-                // the buttons before the notes: a long changelog never pushes them off the screen
-                row = page.buttons();
-                if (s == UpdateState.PAUSED) {
-                    page.addButton(row, R.string.btn_resume, PillButton.Role.PRIMARY, R.drawable.lumen_ic_play,
-                            v -> UpdateService.start(a, UpdateService.ACTION_DOWNLOAD, false));
-                    page.addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
-                            v -> UpdateService.start(a, UpdateService.ACTION_CANCEL, false));
-                } else {
-                    page.addButton(row, s == UpdateState.DOWNLOADED ? R.string.btn_install : R.string.btn_download_install,
-                            PillButton.Role.PRIMARY, R.drawable.lumen_ic_install, v -> act.install());
-                    page.addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> a.finish());
-                }
-                View first = page.firstFocus();
-                if (m != null) page.changelog(m);
-                return first;
+                yield null;
             }
-            case DOWNLOADING:
-                page.title(a.getString(R.string.dl_title, ver));
-                page.addProgress(true);
-                row = page.buttons();
-                page.addButton(row, R.string.btn_pause, PillButton.Role.SECONDARY, R.drawable.lumen_ic_pause,
-                        v -> UpdateService.start(a, UpdateService.ACTION_PAUSE, false));
-                page.addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
-                        v -> UpdateService.start(a, UpdateService.ACTION_CANCEL, false));
-                View f = page.firstFocus();
-                if (m != null) page.changelog(m);
-                return f;
-            case INSTALLING:
-                return renderInstalling(st, ver);
-            case READY:
-                if (Ota.T.install.installsAfterRestart) {
-                    // READY lasts only the seconds between the BCB and the restart into the recovery, which
-                    // installs the update: nothing to press (a plain restart here would skip the install)
-                    page.title(a.getString(R.string.ready_title_recovery));
-                    page.body(a.getString(R.string.ready_body_recovery, ver), Ui.TEXT);
-                    return null;
-                }
-                page.title(a.getString(R.string.ready_title));
-                page.body(a.getString(R.string.ready_body, ver), Ui.TEXT);
-                page.body(a.getString(R.string.ready_later_note), Ui.DIM);
-                row = page.buttons();
-                page.addButton(row, R.string.btn_restart_now, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> act.reboot());
-                page.addButton(row, R.string.btn_restart_later, PillButton.Role.SECONDARY, v -> a.finish());
-                page.addButton(row, R.string.btn_cancel_update, PillButton.Role.DESTRUCTIVE,
-                        v -> UpdateService.start(a, UpdateService.ACTION_REVERT, false));
-                page.stack(row);                              // three actions
-                return page.firstFocus();
-            case ERROR:
-                return renderError(st);
-            default:
-                return renderIdle(st);
+            case AVAILABLE, PAUSED, DOWNLOADED -> renderOffer(st, s, m, ver);
+            case DOWNLOADING -> renderDownloading(m, ver);
+            case INSTALLING -> renderInstalling(st, ver);
+            case READY -> renderReady(ver);
+            case ERROR -> renderError(st);
+            case IDLE -> renderIdle(st);
+        };
+    }
+
+    /** What there is to install, its size and its sha256 before the button, and why it is the whole system after the small update failed here. */
+    private View renderOffer(Store st, UpdateState s, UpdateManifest m, String ver) {
+        page.title(a.getString(R.string.avail_title, ver));
+        UpdateManifest.Pkg p = offered(st);
+        if (p != null) {
+            String size = Formatter.formatShortFileSize(a, p.size);
+            page.body(a.getString(p.isDelta() ? R.string.avail_size_delta : R.string.avail_size_full, size), Ui.DIM);
+            if (!p.isDelta() && m != null && DeltaRule.refusedFits(m, Ota.buildId(), Ota.currentVersionCode(), st.refusedDeltas())) {
+                page.body(a.getString(R.string.avail_full_after_delta), Ui.DIM);
+            }
+            page.body(a.getString(R.string.avail_sha256, p.sha256), Ui.DIM);
         }
+        if (s == UpdateState.PAUSED) {
+            page.addProgress(true);
+            page.progressSays(R.string.dl_paused);
+        }
+        if (m != null && Preflight.blobsMissing(m)) page.body(a.getString(R.string.warn_blobs), Ui.WARN);
+        LinearLayout row = page.buttons();
+        if (s == UpdateState.PAUSED) {
+            page.addButton(row, R.string.btn_resume, PillButton.Role.PRIMARY, R.drawable.lumen_ic_play, ask(UpdateService.ACTION_DOWNLOAD));
+            page.addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE, ask(UpdateService.ACTION_CANCEL));
+        } else {
+            page.addButton(row, s == UpdateState.DOWNLOADED ? R.string.btn_install : R.string.btn_download_install,
+                    PillButton.Role.PRIMARY, R.drawable.lumen_ic_install, v -> act.install());
+            page.addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> a.finish());
+        }
+        return firstThenNotes(m);
+    }
+
+    private View renderDownloading(UpdateManifest m, String ver) {
+        page.title(a.getString(R.string.dl_title, ver));
+        page.addProgress(true);
+        LinearLayout row = page.buttons();
+        page.addButton(row, R.string.btn_pause, PillButton.Role.SECONDARY, R.drawable.lumen_ic_pause, ask(UpdateService.ACTION_PAUSE));
+        page.addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE, ask(UpdateService.ACTION_CANCEL));
+        return firstThenNotes(m);
+    }
+
+    private View renderReady(String ver) {
+        if (Ota.T.install.installsAfterRestart) {
+            // READY lasts only the seconds between the BCB and the restart into the recovery, which
+            // installs the update: nothing to press (a plain restart here would skip the install)
+            page.title(a.getString(R.string.ready_title_recovery));
+            page.body(a.getString(R.string.ready_body_recovery, ver), Ui.TEXT);
+            return null;
+        }
+        page.title(a.getString(R.string.ready_title));
+        page.body(a.getString(R.string.ready_body, ver), Ui.TEXT);
+        page.body(a.getString(R.string.ready_later_note), Ui.DIM);
+        LinearLayout row = page.buttons();
+        page.addButton(row, R.string.btn_restart_now, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> act.reboot());
+        page.addButton(row, R.string.btn_restart_later, PillButton.Role.SECONDARY, v -> a.finish());
+        page.addButton(row, R.string.btn_cancel_update, PillButton.Role.DESTRUCTIVE, ask(UpdateService.ACTION_REVERT));
+        page.stack(row);                              // three actions
+        return page.firstFocus();
+    }
+
+    /** A button that asks the service for {@code action}. */
+    private View.OnClickListener ask(String action) { return v -> UpdateService.start(a, action, false); }
+
+    /** The buttons before the notes: a long changelog never pushes them off the screen. */
+    private View firstThenNotes(UpdateManifest m) {
+        View first = page.firstFocus();
+        if (m != null) page.changelog(m);
+        return first;
     }
 
     /**
@@ -185,8 +185,7 @@ final class UpdateScreens {
         page.body(a.getString(R.string.inst_hint), Ui.DIM);
         LinearLayout row = page.buttons();
         page.addButton(row, R.string.btn_close, PillButton.Role.SECONDARY, v -> a.finish());
-        page.addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
-                v -> UpdateService.start(a, UpdateService.ACTION_CANCEL, false));
+        page.addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE, ask(UpdateService.ACTION_CANCEL));
         return page.firstFocus();
     }
 
@@ -215,9 +214,7 @@ final class UpdateScreens {
             liveInstall(row);
             page.addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, b -> a.finish());
             if (next) page.stack(row);                        // a long label with the version
-            View first = page.firstFocus();
-            if (m != null) page.changelog(m);
-            return first;
+            return firstThenNotes(m);
         }
         page.title(a.getString(R.string.status_up_to_date));
         page.body(a.getString(R.string.status_version, Ota.currentVersion()), Ui.TEXT);

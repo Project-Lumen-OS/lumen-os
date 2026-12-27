@@ -82,10 +82,7 @@ public final class BootReceiver extends BroadcastReceiver {
                 String v = st.pendingFromVersion();
                 Log.w(Ota.TAG, "update to " + target + " did not start; running " + now + " (gate " + ota + ")");
                 finish(c, st);
-                st.setGateWatch("");
-                st.setLastResult("rollback:" + v);
-                UpdateNotices.result(c, c.getString(R.string.done_rollback_title),
-                        c.getString(R.string.done_rollback_body, v));
+                rolledBack(c, st, v);
                 break;
             }
             case OTHER:
@@ -109,14 +106,18 @@ public final class BootReceiver extends BroadcastReceiver {
             // dropped above (recorded on the other build), the restored version is said instead
             String v = Ota.currentVersion();
             Log.w(Ota.TAG, "update to " + st.gateWatch() + " was rolled back after it started; running " + now);
-            st.setGateWatch("");
-            st.setLastResult("rollback:" + v);
-            UpdateNotices.result(c, c.getString(R.string.done_rollback_title),
-                    c.getString(R.string.done_rollback_body, v));
+            rolledBack(c, st, v);
         }
         // the update's first boot (or a restart before the verdict): ask the gate again in a few minutes
         if (!st.gateWatch().isEmpty()) CheckJob.scheduleGate(c, 1);
         Ota.setBusy(c, false, st.state().word());
+    }
+
+    /** The update is gone and {@code version} runs again. */
+    private static void rolledBack(Context c, Store st, String version) {
+        st.setGateWatch("");
+        st.setLastResult("rollback:" + version);
+        UpdateNotices.result(c, c.getString(R.string.done_rollback_title), c.getString(R.string.done_rollback_body, version));
     }
 
     /** Runs {@link #evaluate} first when the saved READY / INSTALLING is of another boot. Any worker thread. */
