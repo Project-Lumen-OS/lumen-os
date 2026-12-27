@@ -96,6 +96,18 @@ public final class HidlSessionTest extends GmpfSession {
         assertThat(Vendor.calls().get(0)).isEqualTo("7500 298(pid, callback)");
     }
 
+    /** Two of the three firmwares of the Z9X have a library that nobody has read, and they are supported. */
+    @Test public void aVendorWhoseLibraryNobodyHasReadIsServed() {
+        ReflectionHelpers.setField(LIBRARY, "found", ReflectionHelpers.getStaticField(FOUND, "UNKNOWN"));
+        try {
+            boot();
+            assertThat(hal.client().refused()).isFalse();
+            assertThat(diagnostics()).contains("UNKNOWN");
+        } finally {
+            ReflectionHelpers.setField(LIBRARY, "found", null);
+        }
+    }
+
     /** Its library has another method behind a number: the same call would move something else there. The user reads why, once in a boot and again at a press. */
     @Test public void aVendorWithAnotherTableOfCallsHearsNothing() {
         ReflectionHelpers.setField(LIBRARY, "found", ReflectionHelpers.getStaticField(FOUND, "OTHER"));

@@ -22,11 +22,21 @@ object HalCodes : Subject {
 
     private val libraryLine = Regex("# library \\S+ sha256 ([0-9a-f]{64})")
 
-    /** The library of the stock that the numbers of a HIDL table are from, by the SHA-256 that kt hal-codes writes above its table. Null where a table is for several firmwares: such an app asks the vendor itself. */
-    private fun library(tree: Tree, table: CodesTable): String? = if (table.variants.isNotEmpty()) null else table.stock.filter { it.service in CodesTable.HIDL }.map { it.file }.distinct()
-        .map { file -> tree.text(file).lineSequence().takeWhile { it.startsWith("#") }.firstNotNullOfOrNull { libraryLine.matchEntire(it)?.groupValues?.get(1) } }.distinct().singleOrNull()
+    /** The library of the stock that the numbers of a table are from, and those of the tables beside it, each by its SHA-256. */
+    private class Library(val own: String, val others: List<String>)
 
-    private fun source(table: CodesTable, made: HalClass, library: String?): String {
+    /** That of a HIDL table. Null where a table is for several firmwares: such an app asks the vendor itself. */
+    private fun library(tree: Tree, table: CodesTable): Library? {
+        if (table.variants.isNotEmpty()) return null
+        val files = table.stock.filter { it.service in CodesTable.HIDL }.map { it.file }.distinct()
+        val own = files.map { sum(tree, it) }.distinct().singleOrNull() ?: return null
+        return Library(own, tree.below(files.first().substringBeforeLast('/')).filter { it.endsWith(".tsv") }.mapNotNull { sum(tree, it) }.distinct() - own)
+    }
+
+    /** What kt hal-codes writes above the table that it reads out of a library. */
+    private fun sum(tree: Tree, file: String): String? = tree.text(file).lineSequence().takeWhile { it.startsWith("#") }.firstNotNullOfOrNull { libraryLine.matchEntire(it)?.groupValues?.get(1) }
+
+    private fun source(table: CodesTable, made: HalClass, library: Library?): String {
         val calls = table.calls.filter { made.app in it.apps }
         val shown = if (made.public) "public " else ""
         val width = calls.maxOfOrNull { it.name.length + it.code.length } ?: 0
@@ -35,7 +45,8 @@ object HalCodes : Subject {
             val head = if (call.service == calls.getOrNull(index - 1)?.service) "" else "\n    // ${of[call.service] ?: call.service}\n"
             head + "    ${shown}static final " + (if (call.service in CodesTable.HIDL) hidl(table, call) else aidl(call, width)) + "\n"
         }
-        val from = if (library == null) "" else "\n    /** The SHA-256 of the stock library that the numbers are from (StockLibrary). */\n    static final String LIBRARY = \"$library\";\n"
+        val from = if (library == null) "" else "\n    /** The SHA-256 of the stock library that the numbers are from, and those of the other tables that we have read (StockLibrary). */\n" +
+            "    static final String LIBRARY = \"${library.own}\";\n    static final String[] OTHER_LIBRARIES = {${library.others.joinToString(",") { "\n            \"$it\"" }}\n    };\n"
         return """
             // $LICENCE
             /*

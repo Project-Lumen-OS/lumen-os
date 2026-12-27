@@ -19,8 +19,8 @@ nothing is sent. Value types the callers see (`HdmiSignal`, `OutputTimingInfo`, 
 `NuiNotReadyException`, `FocusEventSink`) are top-level types of the hal package. `AspectRatio` and `PictureReset` have the values of every stock, and `GmpfRules` says
 which of them a projector takes. On HIDL a call is a `HidlCode` of the
 generated `HalCodes`: nothing else can be handed to the transport, and it refuses an argument that is not one of the last column of
-`hal/codes.tsv`. Before the first call the client compares the library of the vendor with the one that its numbers are from (`StockLibrary`, `HalCodes.LIBRARY`): another
-one gets no call at all, as an unknown interface hash on AIDL. `hal/banned.tsv` names the calls that no table may have. `./gradlew :image-plan:appRules` holds the tables to the stock.
+`hal/codes.tsv`. Before the first call the client compares the library of the vendor with the one that its numbers are from (`StockLibrary`, `HalCodes.LIBRARY`): that of
+another table of ours gets no call at all, as an unknown interface hash on AIDL. A library that nobody has read yet goes on, and the diagnostics name its checksum. `hal/banned.tsv` names the calls that no table may have. `./gradlew :image-plan:appRules` holds the tables to the stock.
 The boot handshake is the session `handshake` of `Play6WireTest`.
 
 `./gradlew :lumen-gmpf:check` holds the clients of the Z9X, the Z9X HB and the Play 6 to recorded sessions. They run over stand-ins for android.os

@@ -76,12 +76,13 @@ class HalCodesTest {
             "    // android.hidl.base@1.0::IBase", "    static final HidlCode BASE_PING = new HidlCode(0x0f, \"ping\", null);", "}").inOrder()
     }
 
-    /** The app compares it with the library of its projector before the first call. */
-    @Test fun `a class names the library that its numbers are from`() {
+    /** The app compares them with the library of its projector before the first call. */
+    @Test fun `a class names the library that its numbers are from and those of the other tables`() {
         fun library(sum: Char): (String) -> String = { if (it.startsWith("BpHwGmpf ") && ("_getA" in it)) "#|library|lib.so|sha256|${"$sum".repeat(64)}\n$it" else it }
         val both = made("stock/first.tsv" to library('a'), "stock/second.tsv" to library('b'))
-        for ((path, sum) in mapOf("vendors/v/hal/src/org/one/HalCodes.java" to 'a', "vendors/v/tables/other/src/org/one/HalCodes.java" to 'b')) {
-            assertThat(both.getValue(path)).contains("\n    static final String LIBRARY = \"${"$sum".repeat(64)}\";\n\n    // IGmpf\n")
+        for ((path, sums) in mapOf("vendors/v/hal/src/org/one/HalCodes.java" to "ab", "vendors/v/tables/other/src/org/one/HalCodes.java" to "ba")) {
+            val (own, other) = sums.map { "$it".repeat(64) }
+            assertThat(both.getValue(path)).contains("\n    static final String LIBRARY = \"$own\";\n    static final String[] OTHER_LIBRARIES = {\n            \"$other\"\n    };\n\n    // IGmpf\n")
         }
         assertThat(made().getValue("vendors/v/hal/src/org/one/HalCodes.java")).doesNotContain("LIBRARY")
     }

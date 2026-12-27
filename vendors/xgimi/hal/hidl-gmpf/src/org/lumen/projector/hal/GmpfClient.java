@@ -20,7 +20,7 @@ public final class GmpfClient extends GmpfBase<HidlCode> {
     public static final String IGMPF = "xgimi.hardware.gmpf@1.0::IGmpf";
     public static final String IPROJECTOR_FOCUS_CALLBACK = HidlFocusCallback.DESCRIPTOR;
     /** Asked before the first call of either interface. */
-    static final StockLibrary LIBRARY = new StockLibrary(StockLibrary.PLACE, HalCodes.LIBRARY);
+    static final StockLibrary LIBRARY = new StockLibrary(StockLibrary.PLACE, HalCodes.LIBRARY, HalCodes.OTHER_LIBRARIES);
 
     /** correctKeystone argument of stock setLowConfigureKeyStoneValue(50): the old one-axis value back to the centre. */
     private static final int KEYSTONE_ONE_AXIS_CENTRE = 50;

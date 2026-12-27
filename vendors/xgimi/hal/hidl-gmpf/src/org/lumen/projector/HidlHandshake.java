@@ -13,7 +13,7 @@ import org.lumen.projector.hal.ReplyException;
  *   wait sys.boot_completed=1 and (vendor.xgimi.ledOn=true or 30 s after boot_completed was seen);
  *   a process that starts again within a boot that already passed this wait (crash or update of the persistent process)
  *   skips the lamp, so a flagged move is stopped at once
- *   -> the library of the vendor against the one that the numbers of the calls are from (StockLibrary): with another one it ends here
+ *   -> the library of the vendor against the one that the numbers of the calls are from (StockLibrary): with that of another table it ends here
  *   -> getService + linkToDeath (retry with backoff)
  *   -> if a dead process owes the stop of the focus motor: manualFocus(2)
  *   -> 298 connectProjectorFocusManager(pid, cb) -> 306 setProjectorFocusListener(pid, same cb)
