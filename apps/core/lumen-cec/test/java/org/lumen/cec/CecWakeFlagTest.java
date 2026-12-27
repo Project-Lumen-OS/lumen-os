@@ -47,14 +47,22 @@ final class CecWakeFlagTest {
     private static final class Marks implements CecWakeFlag.Marks {
         boolean held;
         Boolean kept;
+        /** The disk takes no mark. */
+        boolean refuses;
 
         @Override public boolean held() { return held; }
 
-        @Override public void setHeld(boolean h) { held = h; }
+        @Override public boolean setHeld(boolean h) {
+            if (!refuses) held = h;
+            return !refuses;
+        }
 
         @Override public Boolean kept() { return kept; }
 
-        @Override public void setKept(Boolean on) { kept = on; }
+        @Override public boolean setKept(Boolean on) {
+            if (!refuses) kept = on;
+            return !refuses;
+        }
     }
 
     private final List<String> log = new ArrayList<>();
@@ -146,6 +154,20 @@ final class CecWakeFlagTest {
             assertThat(marks.held).isFalse();
             assertThat(marks.kept).isNull();
         }
+    }
+
+    /** Nobody else knows what the flag was, so without the mark it is left alone. */
+    @Test void aFlagWhoseValueIsNotKeptIsLeftAlone() {
+        Fake v = new Fake(true);
+        marks.refuses = true;
+        assertThat(CecWakeFlag.holdOffKeeping(v, marks, log)).isFalse();
+        assertThat(v.flag).isTrue();
+        assertThat(v.writes).isEmpty();
+        marks.refuses = false;
+        assertThat(CecWakeFlag.holdOffKeeping(v, marks, log)).isTrue();
+        assertThat(v.flag).isFalse();
+        assertThat(CecWakeFlag.releaseKept(v, marks, true, true, log)).isTrue();
+        assertThat(v.flag).isTrue();
     }
 
     @Test void aFlagThatCouldNotBeReadComesBackByTheSwitches() {

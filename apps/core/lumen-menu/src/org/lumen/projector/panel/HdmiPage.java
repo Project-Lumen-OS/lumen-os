@@ -68,7 +68,7 @@ final class HdmiPage {
                     BG.execute(() -> {
                         // the old row's value must not come over this choice later (BootSourceHandover)
                         if (HdmiPorts.setBootSource(app, port)) {
-                            app.getSharedPreferences("boot_source", android.content.Context.MODE_PRIVATE).edit().remove("source").apply();
+                            app.getSharedPreferences("boot_source", android.content.Context.MODE_PRIVATE).edit().remove("source").commit();
                         }
                         load();
                     });

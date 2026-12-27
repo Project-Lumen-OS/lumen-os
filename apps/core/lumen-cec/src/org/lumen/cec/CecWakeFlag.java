@@ -46,12 +46,14 @@ public final class CecWakeFlag {
         /** Written off by a power off and not put back yet. */
         boolean held();
 
-        void setHeld(boolean held);
+        /** False: not on the disk. */
+        boolean setHeld(boolean held);
 
         /** The flag before that power off ({@link #holdOffKeeping}); null = unknown or none. */
         Boolean kept();
 
-        void setKept(Boolean on);
+        /** False: not on the disk. */
+        boolean setKept(Boolean on);
     }
 
     /** The flag the two rows ask for: on while HDMI-CEC is on and "turn on with an HDMI device" is on. */
@@ -106,7 +108,10 @@ public final class CecWakeFlag {
         return follow(v, master, wake, why, log);
     }
 
-    /** A real power off: the flag off now (the vendor disarms the PM CEC wake), put back by {@link #release}. */
+    /**
+     * A real power off: the flag off now (the vendor disarms the PM CEC wake), put back by {@link #release}. A mark that was not kept costs
+     * nothing here: every start writes what the two rows say.
+     */
     public static boolean holdOff(Vendor v, Marks m, List<String> log) {
         if (v == null) return false;
         m.setHeld(true);
@@ -130,7 +135,8 @@ public final class CecWakeFlag {
 
     /**
      * A real power off on a family whose HDMI-CEC page owns the flag: its value is kept (once: a second shutdown
-     * broadcast must not keep the off of the first), then {@link #holdOff}.
+     * broadcast must not keep the off of the first), then {@link #holdOff}. There is no other place that knows it, so a flag whose value the disk
+     * did not take is left as it is.
      */
     public static boolean holdOffKeeping(Vendor v, Marks m, List<String> log) {
         if (v == null) return false;
@@ -141,7 +147,11 @@ public final class CecWakeFlag {
             } catch (Exception e) {
                 log.add("vendor wake flag not read before the power off: " + e);
             }
-            m.setKept(before);
+            if (!m.setKept(before) || !m.setHeld(true)) {
+                log.add("vendor wake flag left alone (power off): its value could not be kept");
+                m.setHeld(false);
+                return false;
+            }
         }
         return holdOff(v, m, log);
     }

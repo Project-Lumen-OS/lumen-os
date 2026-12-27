@@ -77,9 +77,8 @@ public final class LegacyPrefs {
                 if (!oldBak.renameTo(old)) continue;
             }
             if (!old.exists()) continue;
-            nowBak.delete();
-            now.delete();
-            if (old.renameTo(now)) n++;
+            if (!nowBak.delete() && nowBak.exists()) continue;     // Android would read that one over the file that moves: again at the next start
+            if (old.renameTo(now)) n++;                             // in place of an older one, in one step
         }
         return n;
     }

@@ -121,6 +121,8 @@ final class FakeContext extends Context {
 /** SharedPreferences in memory: what a restart keeps is what this map keeps. */
 final class MemPrefs implements SharedPreferences {
     final Map<String, Object> map = new LinkedHashMap<>();
+    /** The disk takes nothing: a restart keeps none of it. */
+    boolean refuses;
 
     @Override public String getString(String k, String d) { Object v = map.get(k); return v instanceof String ? (String) v : d; }
 
@@ -136,7 +138,14 @@ final class MemPrefs implements SharedPreferences {
 
             @Override public Editor remove(String k) { removed.add(k); pending.remove(k); return this; }
 
-            @Override public void apply() { for (String k : removed) map.remove(k); map.putAll(pending); }
+            @Override public void apply() { commit(); }
+
+            @Override public boolean commit() {
+                if (refuses) return false;
+                for (String k : removed) map.remove(k);
+                map.putAll(pending);
+                return true;
+            }
         };
     }
 }

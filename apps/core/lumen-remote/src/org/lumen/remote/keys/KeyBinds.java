@@ -92,11 +92,14 @@ public final class KeyBinds {
         return false;
     }
 
-    /** Once: the old slots are removed after the take-over. */
+    /** In the new file with the keys that came: what the old slots say is not asked any more. */
+    private static final String TAKEN = "old_slots_taken";
+
+    /** Once: the old slots are removed after the take-over, when it is on the disk. */
     void migrate(SharedPreferences old) {
         if (old.getString("slot3", null) == null && old.getString("slot4", null) == null) return;
-        SharedPreferences.Editor e = prefs.edit();
-        for (int[] slot : OLD_SLOTS) {
+        SharedPreferences.Editor e = prefs.edit().putBoolean(TAKEN, true);
+        for (int[] slot : prefs.getBoolean(TAKEN, false) ? new int[0][] : OLD_SLOTS) {
             String pkg = old.getString("slot" + slot[0], null);
             if (pkg == null) continue;
             for (int i = 1; i < slot.length; i++) {
@@ -104,7 +107,7 @@ public final class KeyBinds {
             }
             Log.i(TAG, "old app key slot " + slot[0] + " -> " + pkg);
         }
-        e.apply();
-        old.edit().remove("slot3").remove("slot4").apply();
+        if (!e.commit()) Log.w(TAG, "old app keys: the disk did not take them, the old slots stay");
+        else if (!old.edit().remove("slot3").remove("slot4").commit()) Log.w(TAG, "old app keys: the old slots stay, nobody reads them");
     }
 }

@@ -159,8 +159,9 @@ public final class CecVendorWake {
         sPowerOff = true;
         try {
             if (Boolean.TRUE.equals(CecSettings.wakeOn(sApp))) {
-                holdSwitch(sApp, true);                            // before the write: a power cut between the two loses nothing
-                if (!CecSettings.writeWake(sApp, false)) holdSwitch(sApp, false);
+                // before the write: a power cut between the two loses nothing. Without the mark no start would switch it on again
+                if (!holdSwitch(sApp, true)) Log.w(TAG, "power off: turn on with a device stays on, the mark of it was not kept");
+                else if (!CecSettings.writeWake(sApp, false)) holdSwitch(sApp, false);
             }
         } catch (Throwable t) {
             Log.w(TAG, "power off, the switch: " + t);
@@ -195,11 +196,14 @@ public final class CecVendorWake {
     /** A power off switched "turn on with an HDMI device" off, and no start has given it back yet. */
     static boolean switchHeld(Context c) { return CecSettings.prefs(c).getBoolean(K_SWITCH_HELD, false); }
 
-    static void holdSwitch(Context c, boolean held) {
+    /** False: not on the disk. One that the disk did not take before is written now, also when nothing changes. */
+    static boolean holdSwitch(Context c, boolean held) {
         try {
-            if (switchHeld(c) != held) CecSettings.prefs(c).edit().putBoolean(K_SWITCH_HELD, held).commit();
+            SharedPreferences p = CecSettings.prefs(c);
+            return !held && !p.contains(K_SWITCH_HELD) || p.edit().putBoolean(K_SWITCH_HELD, held).commit();
         } catch (Throwable t) {
             Log.w(TAG, "mark of the switch: " + t);
+            return false;
         }
     }
 
@@ -208,14 +212,14 @@ public final class CecVendorWake {
         return new CecWakeFlag.Marks() {
             @Override public boolean held() { return p.getBoolean(K_FLAG_HELD, false); }
 
-            @Override public void setHeld(boolean held) { p.edit().putBoolean(K_FLAG_HELD, held).commit(); }
+            @Override public boolean setHeld(boolean held) { return p.edit().putBoolean(K_FLAG_HELD, held).commit(); }
 
             @Override public Boolean kept() {
                 int k = p.getInt(K_FLAG_KEPT, -1);
                 return k < 0 ? null : k == 1;
             }
 
-            @Override public void setKept(Boolean on) { p.edit().putInt(K_FLAG_KEPT, on == null ? -1 : on ? 1 : 0).commit(); }
+            @Override public boolean setKept(Boolean on) { return p.edit().putInt(K_FLAG_KEPT, on == null ? -1 : on ? 1 : 0).commit(); }
         };
     }
 
