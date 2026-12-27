@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.source
 
-import java.io.DataInputStream
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
@@ -12,10 +11,10 @@ import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.RSAPublicKeySpec
 import java.util.function.BiFunction
 import java.util.zip.GZIPInputStream
-import kotlin.concurrent.thread
 import org.lumen.ci.Known
 import org.lumen.ci.knownWords
 import org.lumen.imageplan.imagepolicy.ImagePolicy
+import org.lumen.release.Git
 import org.lumen.release.Refused
 import org.lumen.release.hex
 import org.lumen.release.need
@@ -138,33 +137,6 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
             return at + 1 + more to (1..more).fold(0) { all, i -> (all shl 8) or (bytes[at + i].toInt() and 0xff) }
         }
         private const val KEY = 16 shl 10
-    }
-}
-
-/** git in one checkout. */
-internal class Git(private val root: Path) {
-    fun run(vararg words: String): ByteArray {
-        val process = ProcessBuilder(listOf("git", "-C", "$root") + words).redirectError(ProcessBuilder.Redirect.INHERIT).start()
-        process.outputStream.close()
-        val said = process.inputStream.use { it.readAllBytes() }
-        need(process.waitFor() == 0) { "git ${words.take(2).joinToString(" ")} ended with ${process.exitValue()}" }
-        return said
-    }
-
-    /** Gives each of [ids] with its kind and its content to [use], all of them out of one process. */
-    fun objects(ids: Collection<String>, use: (id: String, kind: String, bytes: ByteArray) -> Unit) {
-        val process = ProcessBuilder("git", "-C", "$root", "cat-file", "--batch").redirectError(ProcessBuilder.Redirect.INHERIT).start()
-        val ask = thread { process.outputStream.bufferedWriter().use { out -> ids.forEach { out.write("$it\n") } } }
-        DataInputStream(process.inputStream.buffered()).use { all ->
-            for (id in ids) {
-                val head = generateSequence { all.readByte().toInt().takeIf { it != '\n'.code } }.map(Int::toChar).joinToString("").split(' ')
-                need(head.size == 3 && head[0] == id) { "git knows no object $id" }
-                use(id, head[1], ByteArray(head[2].toInt()).also(all::readFully))
-                all.readByte()
-            }
-        }
-        ask.join()
-        need(process.waitFor() == 0) { "git cat-file ended with ${process.exitValue()}" }
     }
 }
 

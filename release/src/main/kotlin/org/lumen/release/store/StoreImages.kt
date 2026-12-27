@@ -9,6 +9,7 @@ import org.lumen.models.Mark
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
 import org.lumen.models.VersionCode
+import org.lumen.release.Git
 
 /** One image that is out: the [version] of [model], and what its own Lumen Core answers and may do. */
 internal data class StoreImage(val model: String, val version: ReleaseVersion, val coreApi: Int, val recipe: String, val asks: Set<String>, val commit: String) {
@@ -120,20 +121,11 @@ class StoreImagesStep : BiFunction<File, List<String>, List<String>> {
 }
 
 /** The repository of this checkout. */
-private class GitPast(private val root: Path) : Past {
-    private fun git(vararg words: String): Pair<Int, String> {
-        val process = ProcessBuilder(listOf("git", "-C", "$root") + words).redirectError(ProcessBuilder.Redirect.DISCARD).start()
-        process.outputStream.close()
-        val said = process.inputStream.use { it.readAllBytes().decodeToString() }
-        return process.waitFor() to said
-    }
+private class GitPast(root: Path) : Past {
+    private val git = Git(root)
 
-    override fun tags() = git("tag").second.lines().filter { it.isNotBlank() }
-    override fun commit(tag: String) = git("rev-parse", "refs/tags/$tag^{commit}").let { (code, said) -> if (code == 0) said.trim() else error("git knows no commit of $tag") }
-    override fun file(commit: String, name: String) = git("show", "$commit:$name").let { (code, said) -> said.takeIf { code == 0 } }
-    override fun has(commit: String, earlier: String) = when (val code = git("merge-base", "--is-ancestor", earlier, commit).first) {
-        0 -> true
-        1 -> false
-        else -> error("git cannot say whether $commit has $earlier ($code)")
-    }
+    override fun tags() = git.run("tag").decodeToString().lines().filter { it.isNotBlank() }
+    override fun commit(tag: String) = git.run("rev-parse", "refs/tags/$tag^{commit}").decodeToString().trim()
+    override fun file(commit: String, name: String) = git.file(commit, name)
+    override fun has(commit: String, earlier: String) = git.has(commit, earlier)
 }

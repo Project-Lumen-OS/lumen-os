@@ -58,7 +58,7 @@ object Accept {
     /** One check: ok, warn or FAIL, and its detail, a text or a list of texts. The records of the gates have both. */
     class Check(val status: String, val detail: Any)
 
-    class Result(val ko: String, val checks: Map<String, Check>, val importsFrom: Map<String, String>) {
+    class Result(val ko: String, val checks: Map<String, Check>) {
         val failed: Set<String> get() = checks.filterValues { it.status == "FAIL" }.keys
         val ok: Boolean get() = failed.isEmpty()
         /** The checks as a gate record has them. */
@@ -99,7 +99,7 @@ object Accept {
 
         /** In the order in which the kernel asks. */
         fun result() = Result(File(ko.path).name, listOfNotNull("sig" to signature(), "elf" to elf(), "layout" to layout(), if (policy.modversions) "modstruct" to modstruct() else null, "vermagic" to vermagic(),
-            "license" to licence(), "symbols" to symbols(), "exports" to exports(), "relocs" to relocations()).toMap(), found.mapValues { it.value.from })
+            "license" to licence(), "symbols" to symbols(), "exports" to exports(), "relocs" to relocations()).toMap())
 
         private fun judged(faults: List<String>, sound: String) = if (faults.isEmpty()) Check("ok", sound) else Check("FAIL", faults)
 

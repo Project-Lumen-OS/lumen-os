@@ -8,6 +8,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.ExperimentalPathApi
+import org.lumen.models.Table
 import org.lumen.release.Refused
 import org.lumen.release.hex
 import org.lumen.release.need
@@ -103,8 +104,7 @@ class AndroidOtaPrograms private constructor(private val generator: Path, privat
 
         /** The programs with their libraries beside them, unpacked once for this computer out of the store of the build. */
         private fun unpacked(root: Path, environment: Map<String, String>): Path {
-            val rows = Files.readAllLines(root.resolve("inputs.lock")).filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-            val content = rows.firstOrNull { it[0] == INPUT }?.getOrNull(rows.first().indexOf("content-sha256")) ?: throw Refused("inputs.lock has no input $INPUT")
+            val content = Table.read("inputs.lock", Files.readString(root.resolve("inputs.lock"))).by("name")[INPUT]?.get("content-sha256") ?: throw Refused("inputs.lock has no input $INPUT")
             val cache = environment["LUMEN_CACHE"]?.takeIf { it.isNotBlank() }?.let(Path::of) ?: Path.of(System.getProperty("user.home"), ".cache/lumen")
             val place = cache.resolve("$INPUT/$content")
             if (Files.isDirectory(place)) return place

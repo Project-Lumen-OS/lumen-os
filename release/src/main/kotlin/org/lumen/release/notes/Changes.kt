@@ -3,6 +3,7 @@ package org.lumen.release.notes
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.release.Git
 
 /** What the next release brings, one file for each change (changes/README.md). [root] is the checkout. */
 class Changes(private val root: Path) {
@@ -33,9 +34,7 @@ class Changes(private val root: Path) {
 
     /** When Git got each file, the last time if that was more than once. */
     private fun days(): Map<String, Long> {
-        val git = ProcessBuilder("git", "log", "--diff-filter=A", "--no-renames", "--format=@%ct", "--name-only", "--", FOLDER).directory(root.toFile()).redirectError(ProcessBuilder.Redirect.INHERIT).start()
-        val said = git.inputReader().readLines()
-        require(git.waitFor() == 0) { "Git does not say when the files of $FOLDER came" }
+        val said = Git(root).run("log", "--diff-filter=A", "--no-renames", "--format=@%ct", "--name-only", "--", FOLDER).decodeToString().lines()
         var day = 0L
         return buildMap { for (line in said) if (line.startsWith("@")) day = line.drop(1).toLong() else if (line.isNotEmpty()) putIfAbsent(line, day) }
     }
