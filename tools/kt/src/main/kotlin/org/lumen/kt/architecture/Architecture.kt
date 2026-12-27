@@ -158,8 +158,8 @@ internal class Code(private val rules: Rules, val parts: Map<String, Part>, val 
         private val NO_WORD = Regex("[^a-z0-9]+")
 
         fun of(root: File, rules: Rules): Code {
-            val files = ROOTS.flatMap { top -> Tree.walk(File(root, top)).flatMap { (folder, _, names) -> names.filter { it.endsWith(".java") }.map { File(folder, it) } }.toList() }
-                .filter { file -> file.relativeTo(root).invariantSeparatorsPath.split('/').none(outside::contains) }
+            val all = ROOTS.flatMap { Tree.files(File(root, it), outside) }
+            val files = all.filter { it.extension == "java" }
             val parts = sortedMapOf<String, Part>()
             val partOf = mutableMapOf<String, Part>()
             val lost = mutableListOf<String>()
@@ -170,7 +170,7 @@ internal class Code(private val rules: Rules, val parts: Map<String, Part>, val 
                 if (part == null) lost += "$path: no layer of ${Architecture.RULES} has this folder" else partOf[path] = part
             }
             // A module without a class, such as one of texts or pictures, is a part of the way to the others.
-            for (folder in ROOTS.flatMap { top -> Tree.walk(File(root, top)).filter { "module.conf" in it.third }.map { it.first.relativeTo(root).invariantSeparatorsPath }.toList() }) if (folder.split('/').none(outside::contains)) place("$folder/")
+            for (file in all) if (file.name == "module.conf") place("${file.parentFile.relativeTo(root).invariantSeparatorsPath}/")
             val models = File(root, "devices").list().orEmpty().filter { '_' !in it && File(root, "devices/$it").isDirectory } + File(root, "vendors").listFiles().orEmpty().flatMap { File(it, "lines").list().orEmpty().toList() }
             return Code(rules, parts, JavaSources.read(root, files.filter { it.relativeTo(root).invariantSeparatorsPath in partOf }), partOf, lost, models.map { it.lowercase() }.toSet())
         }

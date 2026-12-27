@@ -2,6 +2,7 @@
 package org.lumen.kt.kmod
 
 import java.io.File
+import org.lumen.kt.Tree
 
 /**
  * The gate of Lumen client kernel modules: the kernel modules of a Store module that register on the stages of the hub. Every row of a module's kmod.rows (vendors/<vendor>/modules/<module>/assets/lumen_kmod/kmod.rows,
@@ -37,7 +38,7 @@ object ClientGate {
         val record = GateRecord(File(module, "kernel/prebuilt/${file.name}${GateRecord.ENDING}"), row.profile, profiles.kernels[row.profile].orEmpty(), GateRecord.sources(root, File(module, "kernel")) +
             GateRecord.sources(root, File(root, HubGate.CORE_DIR)) { it.name == "lumen_port.h" } + HubGate.recipeDigest(vendor, row.profile))
 
-        fun head(ko: Ko) = mapOf("client" to row.name, "file" to file.name, "sha256" to GateRecord.sha256(ko.data), "profile" to row.profile, "api" to row.api)
+        fun head(ko: Ko) = mapOf("client" to row.name, "file" to file.name, "sha256" to Tree.sha256(ko.data), "profile" to row.profile, "api" to row.api)
         fun coreRules(ko: Ko) = coreRules(ko, row, profiles.profiles[row.profile], profiles.hubs[row.profile]?.api?.toIntOrNull())
 
         fun faults(): List<String> {
@@ -73,7 +74,7 @@ object ClientGate {
         val said = rows(File(module, ROWS)).map { row -> Client(root, module, row) }.map { client ->
             require(client.row.profile in client.profiles.kernels) { "no kernel rows of ${client.row.profile} in kprofiles.tsv" }
             val ko = Ko.read(client.file)
-            client.record.write(ko, client.head(ko) + ("hub" to mapOf("file" to client.hub.name, "sha256" to GateRecord.sha256(client.hub.readBytes()))),
+            client.record.write(ko, client.head(ko) + ("hub" to mapOf("file" to client.hub.name, "sha256" to Tree.sha256(client.hub.readBytes()))),
                 mapOf("commit" to commit, "recipe" to HubGate.recipe(client.vendor, client.row.profile).joinToString(" "), "reproducible" to "built twice in fresh folders by the hub's build.sh (CLIENTS): the same sha256"),
                 stockRoot, client.coreRules(ko).map { "CORE REFUSES ${client.row.name}: $it" }) { build -> Accept.stock(build, cmdline, listOf(client.hub), modsyms) }
         }

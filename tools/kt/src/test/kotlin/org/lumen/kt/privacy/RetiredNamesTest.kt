@@ -25,7 +25,7 @@ class RetiredNamesTest {
     private val word = "see https://$name/x\n".toByteArray()
     private val clean = "nothing here\n".toByteArray()
 
-    private fun git(vararg words: String) = Tree.exec(listOf("git", "-C", "$tmp") + words, null).let { assertWithMessage(String(it.err)).that(it.rc).isEqualTo(0) }
+    private fun git(vararg words: String) = Tree.exec(listOf("git", "-C", "$tmp") + words).let { assertWithMessage(String(it.err)).that(it.rc).isEqualTo(0) }
     private fun put(path: String, bytes: ByteArray) = File("$tmp", path).run { parentFile.mkdirs(); writeBytes(bytes) }
     private fun link(path: String, to: String) { File("$tmp", path).parentFile.mkdirs(); Files.createSymbolicLink(tmp.resolve(path), Path.of(to)) }
     private fun track(vararg files: Pair<String, ByteArray>) { for ((path, bytes) in files) put(path, bytes); git("init", "-q"); git("add", "-A") }

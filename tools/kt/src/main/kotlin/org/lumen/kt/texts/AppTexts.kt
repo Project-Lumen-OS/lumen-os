@@ -70,9 +70,9 @@ object TextTree {
     val ROOTS = listOf("apps", "vendors", "devices", "platform")
     private val outside = setOf("build", "out", "test", "tests", ".git", "sdk", "third_party")
 
-    fun read(root: File): List<TextFile> = ROOTS.flatMap { top -> Tree.walk(File(root, top)).filter { (dir, _, _) -> dir.name.startsWith("values") && dir.parentFile.name == "res" }.flatMap { (dir, _, names) ->
-        names.filter { it.endsWith(".xml") }.map { name -> TextFile(dir.parentFile.relativeTo(root).invariantSeparatorsPath, dir.name.removePrefix("values").removePrefix("-"), name, texts(File(dir, name))) }
-    }.toList() }.filter { file -> file.folder.split('/').none { it in outside } }
+    fun read(root: File): List<TextFile> = ROOTS.flatMap { Tree.files(File(root, it), outside) }.filter { it.extension == "xml" && it.parentFile.name.startsWith("values") && it.parentFile.parentFile.name == "res" }.map { file ->
+        TextFile(file.parentFile.parentFile.relativeTo(root).invariantSeparatorsPath, file.parentFile.name.removePrefix("values").removePrefix("-"), file.name, texts(file))
+    }
 
     private fun texts(file: File): Map<String, AppText> {
         val top = try { DocumentBuilderFactory.newInstance().apply { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }.newDocumentBuilder().apply { setErrorHandler(null) }.parse(file).documentElement }

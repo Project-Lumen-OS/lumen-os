@@ -5,9 +5,8 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.security.MessageDigest
-import java.util.HexFormat
 import java.util.zip.GZIPInputStream
+import org.lumen.kt.Tree
 import org.lumen.kt.hdr.Kabi
 
 /**
@@ -24,7 +23,7 @@ class StockKernel private constructor(private val image: ByteArray, private val 
     }
     val release: String = banner.split(' ')[2]
     val is64: Boolean = image.size > 0x3c && String(image, 0x38, 4, Charsets.ISO_8859_1) == "ARM\u0064"
-    val sha256: String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(image))
+    val sha256: String = Tree.sha256(image)
 
     /** The configuration that the kernel was built with, null if it does not carry it (CONFIG_IKCONFIG). */
     val config: String? by lazy {

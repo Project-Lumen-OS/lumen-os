@@ -76,10 +76,8 @@ object VideoPlane {
         if (!File(root, FACTORY).isFile) throw ToolError("$FACTORY is missing, the one factory of the windows")
         val overlay = File(root, SYSTEM_UI)
         val panel = if (overlay.isFile && blurOff.containsMatchIn(without(overlay.readText(), xmlComment))) emptyList() else listOf(Hit(SYSTEM_UI, 1, 7, "$PANEL_BLUR is not switched off"))
-        return panel + ROOTS.flatMap { files(File(root, it)) }.flatMap { file -> hits(file.relativeTo(root).invariantSeparatorsPath, file.readText()) }
+        return panel + ROOTS.flatMap { Tree.files(File(root, it), outside) }.filter { it.extension in setOf("java", "kt", "xml") }.flatMap { file -> hits(file.relativeTo(root).invariantSeparatorsPath, file.readText()) }
     }
-
-    private fun files(top: File): List<File> = top.walkTopDown().onEnter { it == top || it.name !in outside && !Tree.isLink(it) }.filter { it.extension in setOf("java", "kt", "xml") && it.isFile }.sortedBy { it.path }.toList()
 
     private fun hits(path: String, text: String): List<Hit> {
         val isXml = path.endsWith(".xml")

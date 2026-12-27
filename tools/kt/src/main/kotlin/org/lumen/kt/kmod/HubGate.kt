@@ -2,6 +2,7 @@
 package org.lumen.kt.kmod
 
 import java.io.File
+import org.lumen.kt.Tree
 
 /**
  * The gate of the prebuilt files of the Lumen kernel hub (lumen_port_<profile>.ko in vendors/<vendor>/kernel/lumen_port/prebuilt, README.md there). Each has a record beside it ([GateRecord]) and a row hub in
@@ -21,7 +22,7 @@ object HubGate {
 
     /** The row of [profile] in builds.tsv, empty without one. A client is built with the kernel tree that it names. */
     fun recipe(vendor: File, profile: String): List<String> = File(folder(vendor), "builds.tsv").readLines().filter { !it.startsWith("#") }.map { it.split('\t') }.firstOrNull { it[0] == profile }.orEmpty()
-    fun recipeDigest(vendor: File, profile: String): Map<String, String> = mapOf("builds.tsv:$profile" to GateRecord.sha256(recipe(vendor, profile).joinToString("\t").toByteArray()))
+    fun recipeDigest(vendor: File, profile: String): Map<String, String> = mapOf("builds.tsv:$profile" to Tree.sha256(recipe(vendor, profile).joinToString("\t").toByteArray()))
 
     private fun record(root: File, vendor: File, profile: String, profiles: KernelProfiles): GateRecord {
         val folder = folder(vendor)
@@ -31,7 +32,7 @@ object HubGate {
         return GateRecord(File(folder, "prebuilt/${HUB}_$profile.ko${GateRecord.ENDING}"), profile, profiles.kernels[profile].orEmpty(), GateRecord.sources(root, File(root, CORE_DIR)) + own + recipeDigest(vendor, profile))
     }
 
-    private fun head(ko: Ko, profile: String, api: String) = mapOf("hub" to HUB, "file" to File(ko.path).name, "sha256" to GateRecord.sha256(ko.data), "profile" to profile, "api" to api.toLong())
+    private fun head(ko: Ko, profile: String, api: String) = mapOf("hub" to HUB, "file" to File(ko.path).name, "sha256" to Tree.sha256(ko.data), "profile" to profile, "api" to api.toLong())
 
     /** LUMEN_PORT_API of lumen_port.h. */
     fun api(root: File): String = Regex("#define\\s+LUMEN_PORT_API\\s+(\\d+)").find(File(root, "$CORE_DIR/lumen_port.h").readText())?.groupValues?.get(1) ?: throw IllegalStateException("no LUMEN_PORT_API in lumen_port.h")

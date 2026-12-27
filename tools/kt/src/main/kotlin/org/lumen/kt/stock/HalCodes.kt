@@ -56,7 +56,7 @@ class HalCodes(private val root: File = Kt.defaultRoot(), private val ask: (Stri
             if (stub.isNotEmpty() && stub != proxy.map { it.first }) throw ToolError("$lib: the stub of $name has its methods in another order than the proxy, so nobody can say their numbers")
             proxy
         }
-        return Read("gmpf-hidl", methods.flatMap { (name, all) -> all.mapIndexed { index, (method, arguments) -> HalColumns.Call(listOf("I$name", method, arguments.drop(2).joinToString(", ", transform = ::type).ifEmpty { NOTHING }), index + 1) } }, Tree.sha256(lib))
+        return Read("gmpf-hidl", methods.flatMap { (name, all) -> all.mapIndexed { index, (method, arguments) -> HalColumns.Call(listOf("I$name", method, arguments.drop(2).joinToString(", ", transform = ::type).ifEmpty { NOTHING }), index + 1) } }, Tree.sha256(lib.readBytes()))
     }
 
     /** What a library of 32 bit writes in another way than one of 64 bit, and what every type says about itself. */

@@ -6,8 +6,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.ToNumberPolicy
 import com.google.gson.reflect.TypeToken
 import java.io.File
-import java.security.MessageDigest
-import java.util.HexFormat
+import org.lumen.kt.Tree.sha256
 
 private val gson = GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).serializeNulls().disableHtmlEscaping().setFormattingStyle(FormattingStyle.PRETTY.withIndent(" ")).create()
 
@@ -146,8 +145,6 @@ internal class GateRecord(private val file: File, private val profile: String, p
                     policy["proprietary_mix"] == true),
                 loaded, symbols(modules.filter { it["module_sha256"] is String }), modules.associate { "${it["sym"]}" to "${it["ns"] ?: ""}" })
         }
-
-        fun sha256(bytes: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
         /** The files of [folder] that a module is built of, by their names in the tree, each with its digest. */
         fun sources(root: File, folder: File, wanted: (File) -> Boolean = { it.extension in setOf("c", "h") || it.name == "Kbuild" }): Map<String, String> =

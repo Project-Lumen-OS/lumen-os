@@ -78,7 +78,7 @@ object NetEndpoints {
 
     /** The tracked files of Lumen code (relative paths). */
     fun files(root: File): List<String> =
-        Tree.git(root, "ls-files", "-z", "--", *ROOTS.toTypedArray()).split('\u0000').filter { it.isNotEmpty() && lumenCode(it) }
+        Tree.tracked(root, *ROOTS.toTypedArray()).filter(::lumenCode)
 
     /** Is this tracked path Lumen code the guard reads. */
     fun lumenCode(path: String): Boolean {
