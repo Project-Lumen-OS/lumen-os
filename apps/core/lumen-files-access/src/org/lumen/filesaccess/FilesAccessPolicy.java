@@ -3,6 +3,7 @@ package org.lumen.filesaccess;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 
@@ -102,18 +103,13 @@ public final class FilesAccessPolicy {
      */
     public static boolean shouldGrant(String pkg, List<String> signerSha256, boolean requested, boolean allowed,
                                       long stamp, long handledStamp) {
-        if (!signedByPin(pkg, signerSha256) || !requested) return false;
-        if (allowed) return false;
-        return stamp != handledStamp;
+        return signedByPin(pkg, signerSha256) && requested && !allowed && stamp != handledStamp;
     }
 
     /** SHA-256 of a certificate in the form of the table. */
     public static String sha256(byte[] cert) {
         try {
-            byte[] d = MessageDigest.getInstance("SHA-256").digest(cert);
-            StringBuilder b = new StringBuilder();
-            for (byte x : d) b.append(String.format(Locale.ROOT, "%02x", x & 0xff));
-            return b.toString();
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(cert));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

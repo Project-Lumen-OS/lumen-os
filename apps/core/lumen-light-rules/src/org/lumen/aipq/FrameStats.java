@@ -74,21 +74,6 @@ public final class FrameStats {
         this.lit = lit;
     }
 
-    /**
-     * The level of the brightest {@code perTenThousand} parts per ten thousand of the scene by luma (the histogram's
-     * resolution): the middle code of the histogram bin where that share is reached from the top, 0..255; 0 for an
-     * empty scene. The dynamic black's own measure is {@link #peak}.
-     */
-    public int bright(int perTenThousand) {
-        long need = Math.max(1L, (long) pixels * Math.max(0, perTenThousand) / 10000L);
-        long n = 0;
-        for (int b = BINS - 1; b >= 0; b--) {
-            n += hist[b];
-            if (n >= need) return b * 8 + 4;
-        }
-        return 0;
-    }
-
     /** The stats as Lumen Core's "frames.stats" answers them (a Store module rebuilds them in its own process). */
     public static FrameStats values(int mean, int high, int top, int bottom, int[] hist, int pixels) {
         int[] h = new int[BINS];

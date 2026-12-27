@@ -221,31 +221,6 @@ final class DynamicLightTest {
         assertThat(rule(null).preset()).isSameInstanceAs(SUBTLE);
     }
 
-    // ------------------------------------------------------------------ the row in the menu
-    @Test
-    void theChoiceIsKept() {
-        Kept kept = new Kept();
-        DynamicLight.Option o = new DynamicLight.Option(kept);
-        assertThat(o.get()).isEqualTo(0);
-        assertThat(o.set(4)).isTrue();
-        assertThat(new DynamicLight.Option(kept).get()).isEqualTo(4);
-        assertThat(o.set(-1)).isFalse();
-        assertThat(o.set(0)).isTrue();
-        assertThat(o.get()).isEqualTo(0);
-        kept.values.put(DynamicLight.OPTION, -3);
-        assertThat(o.get()).isEqualTo(0);
-        kept.refuses = true;
-        assertThat(o.set(2)).isFalse();
-        kept.refuses = false;
-        kept.forgets = true;
-        assertThat(o.set(2)).isFalse();
-        kept.broken = true;
-        assertThat(o.set(2)).isFalse();
-        assertThat(o.get()).isEqualTo(0);
-        assertThat(new DynamicLight.Option(null).get()).isEqualTo(0);
-        assertThat(new DynamicLight.Option(null).set(1)).isFalse();
-    }
-
     // ------------------------------------------------------------------ the file with its numbers
     private static List<String> presets(DynamicLight.Tuning t) {
         List<String> all = new ArrayList<>();
@@ -272,8 +247,8 @@ final class DynamicLightTest {
     @Test
     void everyNumberCanBeAnotherOne() {
         List<String> wrong = new ArrayList<>(), rows = new ArrayList<>(List.of("# a comment", ""));
-        int[] v = new int[DynamicLight.Tuning.KEYS.length];
-        for (int i = 0; i < v.length; i++) rows.add(DynamicLight.Tuning.KEYS[i] + " " + (v[i] = DynamicLight.Tuning.RANGE[i][1]));
+        int[] v = new int[DynamicLight.Tuning.KEYS.size()];
+        for (int i = 0; i < v.length; i++) rows.add(DynamicLight.Tuning.KEYS.get(i).name() + " " + (v[i] = DynamicLight.Tuning.KEYS.get(i).max()));
         rows.add("preset mine 0 50 20 1000");
         rows.add("preset other 1000 1000 400 0");
         rows.add("preset mine 1 51 21 999");
@@ -281,7 +256,7 @@ final class DynamicLightTest {
         assertThat(wrong).isEmpty();
         assertThat(t.values()).isEqualTo(v);
         assertThat(presets(t)).containsExactly("other 1000 1000 400 0", "mine 1 51 21 999").inOrder();
-        for (int i = 0; i < v.length; i++) rows.add(DynamicLight.Tuning.KEYS[i] + " " + (v[i] = DynamicLight.Tuning.RANGE[i][0]));
+        for (int i = 0; i < v.length; i++) rows.add(DynamicLight.Tuning.KEYS.get(i).name() + " " + (v[i] = DynamicLight.Tuning.KEYS.get(i).min()));
         assertThat(DynamicLight.Tuning.parse(rows, wrong).values()).isEqualTo(v);
         assertThat(wrong).isEmpty();
         assertThat(DynamicLight.Tuning.parse(List.of("cut_delta 100", "dissolve_delta 300"), wrong).dissolveDelta).isEqualTo(100);

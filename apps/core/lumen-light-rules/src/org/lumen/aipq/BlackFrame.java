@@ -2,7 +2,9 @@
 package org.lumen.aipq;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The user's option "Full frame to black (beta)" (FFTB, the community name): when the whole frame is black the light
@@ -21,9 +23,6 @@ import java.util.List;
  * thread.
  */
 public final class BlackFrame {
-    /** The option's key in the store: 1 on, anything else off. */
-    public static final String OPTION = "black_frame";
-
     /** {@link #frame}'s value for a frame with a picture pixel (above {@link Level#noiseMax}). */
     public static final int PICTURE = Integer.MAX_VALUE;
 
@@ -120,105 +119,36 @@ public final class BlackFrame {
         /** The noise pixels a black frame may have at this capture size. */
         public int allowance() { return level.allowance(width, height); }
 
+        private static final List<TuningRows.Key> KEYS = List.of(new TuningRows.Key("frames", 1, 30), new TuningRows.Key("frame_ms", 0, 1000),
+                new TuningRows.Key("errors", 1, 100), new TuningRows.Key("retry_ms", 100, 60000), new TuningRows.Key("stale_ms", 200, 10000),
+                new TuningRows.Key("point", 0, 9), new TuningRows.Key("width", 64, 3840), new TuningRows.Key("height", 36, 2160),
+                new TuningRows.Key("fade_out_ms", 0, 1000), new TuningRows.Key("fade_in_ms", 0, 1000), new TuningRows.Key("fade_step_ms", 80, 500));
+
         /** The tuning of a data file's rows; problems (unknown keys, bad values) go to {@code problems} when given. */
         public static Tuning parse(Iterable<String> rows, List<String> problems) {
             Tuning d = DEFAULT;
-            int[] v = {d.frames, d.frameMs, d.errors, d.retryMs, d.staleMs, d.point, d.width, d.height, d.fadeOutMs,
-                    d.fadeInMs, d.fadeStepMs};
-            String[] keys = {"frames", "frame_ms", "errors", "retry_ms", "stale_ms", "point", "width", "height",
-                    "fade_out_ms", "fade_in_ms", "fade_step_ms"};
-            int[][] range = {{1, 30}, {0, 1000}, {1, 100}, {100, 60000}, {200, 10000}, {0, 9}, {64, 3840}, {36, 2160},
-                    {0, 1000}, {0, 1000}, {80, 500}};
-            List<String> bad = problems == null ? new ArrayList<>() : problems;
-            List<Level> levels = new ArrayList<>(List.of(Level.VIDEO_BLACK, Level.BALANCED, Level.STRICT));
-            String preset = null;
-            for (String raw : rows) {
-                String row = raw.replaceAll("#.*", "").trim();
-                if (row.isEmpty()) continue;
-                String[] kv = row.split("\\s+");
-                if (kv[0].equals("level")) {
-                    Level l = level(kv, bad);
-                    if (l != null) levels.add(l);                 // of two with one name the last one counts
-                    continue;
-                }
-                if (kv[0].equals("preset") && kv.length == 2) {
-                    preset = kv[1];
-                    continue;
-                }
-                int i = indexOf(keys, kv[0]);
-                if (i < 0 || kv.length != 2) {
-                    bad.add("black_frame.tsv: " + row);
-                    continue;
-                }
-                try {
-                    int n = Integer.parseInt(kv[1]);
-                    if (n < range[i][0] || n > range[i][1]) bad.add("black_frame.tsv: " + kv[0] + " out of range: " + n);
-                    else v[i] = n;
-                } catch (NumberFormatException e) {
-                    bad.add("black_frame.tsv: " + row);
-                }
-            }
-            Level chosen = d.level;
-            if (preset != null) {
-                Level found = null;
-                for (Level l : levels) if (l.name.equals(preset)) found = l;
-                if (found == null) bad.add("black_frame.tsv: no level named " + preset);
-                else chosen = found;
-            }
-            return new Tuning(chosen, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]);
+            TuningRows file = new TuningRows("black_frame.tsv", problems == null ? new ArrayList<>() : problems);
+            Map<String, Level> levels = new HashMap<>();             // of two with one name the last one counts
+            for (Level l : List.of(Level.VIDEO_BLACK, Level.BALANCED, Level.STRICT)) levels.put(l.name, l);
+            String[] preset = {d.level.name};
+            int[] v = file.read(rows, KEYS, new int[] {d.frames, d.frameMs, d.errors, d.retryMs, d.staleMs, d.point, d.width, d.height,
+                    d.fadeOutMs, d.fadeInMs, d.fadeStepMs}, kv -> {
+                if (kv[0].equals("preset") && kv.length == 2) preset[0] = kv[1];
+                else if (kv[0].equals("level")) level(kv, file, levels);
+                else return false;
+                return true;
+            });
+            Level chosen = levels.get(preset[0]);
+            if (chosen == null) file.bad("no level named " + preset[0]);
+            return new Tuning(chosen == null ? d.level : chosen, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]);
         }
 
-        /** One "level name black noise_max noise_px" row, null when it is wrong (named in {@code bad}). */
-        private static Level level(String[] kv, List<String> bad) {
-            if (kv.length != 5 || !kv[1].matches("[a-z_]+")) {
-                bad.add("black_frame.tsv: " + String.join(" ", kv));
-                return null;
-            }
-            try {
-                int black = Integer.parseInt(kv[2]), noiseMax = Integer.parseInt(kv[3]), noisePx = Integer.parseInt(kv[4]);
-                if (black < 0 || black > 64 || noiseMax < black || noiseMax > 254 || noisePx < 0 || noisePx > 20000) {
-                    bad.add("black_frame.tsv: level " + kv[1] + " out of range");
-                    return null;
-                }
-                return new Level(kv[1], black, noiseMax, noisePx);
-            } catch (NumberFormatException e) {
-                bad.add("black_frame.tsv: " + String.join(" ", kv));
-                return null;
-            }
-        }
-
-        private static int indexOf(String[] a, String k) {
-            for (int i = 0; i < a.length; i++) if (a[i].equals(k)) return i;
-            return -1;
-        }
-    }
-
-    /**
-     * The option as the family's store keeps it (null: reads off, takes nothing). Off by default:
-     * nothing stored reads off, as on a new install. The only writer is the menu row ({@link #set}), so
-     * a stored value is always the user's own choice and nothing here ever changes it at an app start.
-     */
-    public static final class Option {
-        private final OptionStore store;
-
-        public Option(OptionStore store) { this.store = store; }
-
-        public boolean on() {
-            try {
-                return store != null && store.get(OPTION, 0) == 1;
-            } catch (RuntimeException e) {
-                return false;
-            }
-        }
-
-        /** Stored and read back (false when the store did not take it). */
-        public boolean set(boolean on) {
-            try {
-                int v = on ? 1 : 0;
-                return store != null && store.put(OPTION, v) && store.get(OPTION, -1) == v;
-            } catch (RuntimeException e) {
-                return false;
-            }
+        /** One "level name black noise_max noise_px" row. */
+        private static void level(String[] kv, TuningRows file, Map<String, Level> into) {
+            int[] n = file.numbers(kv, 3);
+            if (n == null) return;
+            if (n[0] < 0 || n[0] > 64 || n[1] < n[0] || n[1] > 254 || n[2] < 0 || n[2] > 20000) file.bad("level " + kv[1] + " out of range");
+            else into.put(kv[1], new Level(kv[1], n[0], n[1], n[2]));
         }
     }
 

@@ -23,8 +23,6 @@ import java.util.List;
  * any thread.
  */
 public final class DynamicLight {
-    /** The option's key in the store: 0 (or none) off, 1.. the preset's number in {@link Tuning#presets}. */
-    public static final String OPTION = "dynamic_light";
     /** The user's own light, per mille. */
     public static final int FULL = 1000;
     /** Log offset: a level of 0 stays on the log scale. */
@@ -88,12 +86,13 @@ public final class DynamicLight {
                 Preset.DEEP), new int[]{100, 450, 850, 150, 350, 60, 4, 5, 200, 4, 100, 1500, 5, 2000, 24, 120, 9, 320,
                 180, 0});
 
-        static final String[] KEYS = {"frame_ms", "up_ms", "down_ms", "cut_ms", "cut_delta", "dissolve_delta",
-                "dissolve_frames", "median", "lock_band", "min_step", "write_ms", "stale_ms", "errors", "retry_ms",
-                "bar_luma", "subtitle", "point", "width", "height", "floor"};
-        static final int[][] RANGE = {{16, 1000}, {50, 10000}, {50, 10000}, {0, 2000}, {50, 1000}, {1, 1000}, {1, 60},
-                {1, 31}, {0, 1000}, {1, 200}, {16, 5000}, {200, 10000}, {1, 100}, {100, 60000}, {0, 128}, {0, 500},
-                {0, 9}, {32, 3840}, {18, 2160}, {0, 1000}};
+        static final List<TuningRows.Key> KEYS = List.of(new TuningRows.Key("frame_ms", 16, 1000), new TuningRows.Key("up_ms", 50, 10000),
+                new TuningRows.Key("down_ms", 50, 10000), new TuningRows.Key("cut_ms", 0, 2000), new TuningRows.Key("cut_delta", 50, 1000),
+                new TuningRows.Key("dissolve_delta", 1, 1000), new TuningRows.Key("dissolve_frames", 1, 60), new TuningRows.Key("median", 1, 31),
+                new TuningRows.Key("lock_band", 0, 1000), new TuningRows.Key("min_step", 1, 200), new TuningRows.Key("write_ms", 16, 5000),
+                new TuningRows.Key("stale_ms", 200, 10000), new TuningRows.Key("errors", 1, 100), new TuningRows.Key("retry_ms", 100, 60000),
+                new TuningRows.Key("bar_luma", 0, 128), new TuningRows.Key("subtitle", 0, 500), new TuningRows.Key("point", 0, 9),
+                new TuningRows.Key("width", 32, 3840), new TuningRows.Key("height", 18, 2160), new TuningRows.Key("floor", 0, 1000));
 
         Tuning(List<Preset> presets, int[] v) {
             this.presets = List.copyOf(presets);
@@ -131,81 +130,29 @@ public final class DynamicLight {
 
         /** The tuning of a data file's rows; problems go to {@code problems} when given. */
         public static Tuning parse(Iterable<String> rows, List<String> problems) {
-            int[] v = DEFAULT.values();
-            List<String> bad = problems == null ? new ArrayList<>() : problems;
+            TuningRows file = new TuningRows("dynamic_light.tsv", problems == null ? new ArrayList<>() : problems);
             List<Preset> presets = new ArrayList<>();
-            for (String raw : rows) {
-                String row = raw.replaceAll("#.*", "").trim();
-                if (row.isEmpty()) continue;
-                String[] kv = row.split("\\s+");
-                if (kv[0].equals("preset")) {
-                    Preset p = preset(kv, bad);
-                    if (p != null) {
-                        presets.removeIf(x -> x.name.equals(p.name));
-                        presets.add(p);
-                    }
-                    continue;
+            int[] v = file.read(rows, KEYS, DEFAULT.values(), kv -> {
+                if (!kv[0].equals("preset")) return false;
+                Preset p = preset(kv, file);
+                if (p != null) {
+                    presets.removeIf(x -> x.name.equals(p.name));
+                    presets.add(p);
                 }
-                int i = -1;
-                for (int k = 0; k < KEYS.length; k++) if (KEYS[k].equals(kv[0])) i = k;
-                if (i < 0 || kv.length != 2) {
-                    bad.add("dynamic_light.tsv: " + row);
-                    continue;
-                }
-                try {
-                    int n = Integer.parseInt(kv[1]);
-                    if (n < RANGE[i][0] || n > RANGE[i][1]) bad.add("dynamic_light.tsv: " + kv[0] + " out of range: " + n);
-                    else v[i] = n;
-                } catch (NumberFormatException e) {
-                    bad.add("dynamic_light.tsv: " + row);
-                }
-            }
+                return true;
+            });
             return new Tuning(presets.isEmpty() ? DEFAULT.presets : presets, v);
         }
 
-        private static Preset preset(String[] kv, List<String> bad) {
-            if (kv.length != 6 || !kv[1].matches("[a-z_]+")) {
-                bad.add("dynamic_light.tsv: " + String.join(" ", kv));
+        /** One "preset name floor knee gamma guard" row, null when it is wrong. */
+        private static Preset preset(String[] kv, TuningRows file) {
+            int[] n = file.numbers(kv, 4);
+            if (n == null) return null;
+            if (n[0] < 0 || n[0] > FULL || n[1] < 50 || n[1] > FULL || n[2] < 20 || n[2] > 400 || n[3] < 0 || n[3] > FULL) {
+                file.bad("preset out of range: " + String.join(" ", kv));
                 return null;
             }
-            try {
-                int floor = Integer.parseInt(kv[2]), knee = Integer.parseInt(kv[3]), gamma = Integer.parseInt(kv[4]),
-                        guard = Integer.parseInt(kv[5]);
-                if (floor < 0 || floor > FULL || knee < 50 || knee > FULL || gamma < 20 || gamma > 400 || guard < 0
-                        || guard > FULL) {
-                    bad.add("dynamic_light.tsv: preset out of range: " + String.join(" ", kv));
-                    return null;
-                }
-                return new Preset(kv[1], floor, knee, gamma, guard);
-            } catch (NumberFormatException e) {
-                bad.add("dynamic_light.tsv: " + String.join(" ", kv));
-                return null;
-            }
-        }
-    }
-
-    /** The option as the family's store keeps it (null: reads off, takes nothing). */
-    public static final class Option {
-        private final OptionStore store;
-
-        public Option(OptionStore store) { this.store = store; }
-
-        /** The stored value: 0 off, 1.. a preset. */
-        public int get() {
-            try {
-                return store == null ? 0 : Math.max(0, store.get(OPTION, 0));
-            } catch (RuntimeException e) {
-                return 0;
-            }
-        }
-
-        /** Stored and read back (false when the store did not take it). */
-        public boolean set(int v) {
-            try {
-                return store != null && v >= 0 && store.put(OPTION, v) && store.get(OPTION, -1) == v;
-            } catch (RuntimeException e) {
-                return false;
-            }
+            return new Preset(kv[1], n[0], n[1], n[2], n[3]);
         }
     }
 
