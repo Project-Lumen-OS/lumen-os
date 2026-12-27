@@ -73,7 +73,6 @@ public final class Misc {
     public static final class Vab {
         public int version, mergeStatus, sourceSlot;
         public long magic;
-        public byte[] raw;
 
         /** what the HAL reports on slot current (libboot_control GetMiscVirtualAbMergeStatus) */
         public int status(int current) { return mergeStatus == MERGE_SNAPSHOTTED && sourceSlot == current ? MERGE_NONE : mergeStatus; }
@@ -93,7 +92,6 @@ public final class Misc {
         if (raw.length < VAB_SIZE) throw new IllegalArgumentException("short Virtual A/B message: " + raw.length + " bytes");
         byte[] r = Bin.slice(raw, 0, VAB_SIZE);
         Vab v = new Vab();
-        v.raw = r;
         v.version = r[0] & 0xff;
         v.magic = Bin.u32le(r, 1);
         v.mergeStatus = r[5] & 0xff;

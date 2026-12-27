@@ -355,7 +355,8 @@ final class WriteGuardTest {
         assertThat(early(() -> g.allowEnding(snapshots + "system_a"))).contains("is not of slot b");
         assertThat(early(() -> g.allowEnding("/metadata/ota/snapshot-boot"))).contains("is no file of an update");
         g.switched = true;
-        assertThat(assertThrows(Engine.Failure.class, () -> g.allowEnding(state)).stockSafe).isFalse();
+        Engine.Failure late = assertThrows(Engine.Failure.class, () -> g.allowEnding(state));
+        assertThat(late.getMessage() + ", " + late.stockSafe).isEqualTo("refused to end " + state + ": the switch is done, false");
         g.switched = false;
         p.update.state = org.lumen.snapshot.UpdateState.UNVERIFIED;
         assertThat(early(() -> g.allowEnding(state))).contains("is not of an update that this plan ends");

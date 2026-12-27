@@ -268,39 +268,46 @@ public class InstallActivity extends Activity {
         planId = SystemProperties.get(P + "plan", "");
         boolean live = "1".equals(SystemProperties.get(P + "live", ""));
         String[] rep = report();
-        boolean back = false;   // to the switch of the Google services, when they are what does not fit
-        if (ready) {
-            page.body(getString(R.string.ready_body));
-            String g = SystemProperties.get(Google.PLAN_PROP, "");
-            LinearLayout c = Look.card(this);
-            c.addView(Look.text(this, getString("on".equals(g) ? R.string.ready_google_on : R.string.ready_google_off), Look.LINE_TITLE,
-                    Look.TEXT));
-            for (int r : new int[] {R.string.what_1, R.string.what_2, R.string.what_3, R.string.what_dark})
-                c.addView(Look.text(this, IconText.bullet(getString(r), Look.TEXT, page.dp(Radius.ART), page.dp(Space.ITEM_GAP_LIVE_CHECKED)), Look.ITEM,
-                        Look.TEXT), page.margins(0, page.dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));
-            page.add(c, page.full(0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW), 0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A)));
-            if (!live) page.body(gateText());
-        } else {
-            page.body(getString(R.string.blocked_body));
-            for (String line : rep) {
-                String[] f = CheckText.parse(line);
-                if (f == null || !"2".equals(f[0])) continue;
-                page.body(reason(f[1], f[2]));
-                room(f[2]);
-                if (f[2].contains(CheckText.WITHOUT_GOOGLE)) {
-                    page.body(getString(R.string.chk_super_google));
-                    back = true;
-                }
-            }
-            String gate = SystemProperties.get(P + "gate", "");
-            if ("refuse".equals(gate)) page.body(gateText());
-        }
+        if (ready) whatHappens(live);
+        else whyBlocked(rep);
         saveForHelp("check", String.join("\n", rep));
         page.details(plainDetails(rep));
         if (ready && live && planId.length() == 64)
             page.buttons(page.button(R.string.btn_install, false, v -> confirm()), page.button(R.string.btn_cancel, true, v -> finish()));
-        else if (back) page.buttons(page.button(R.string.btn_back, true, v -> showIntro()), page.button(R.string.btn_close, false, v -> finish()));
+        else if (Arrays.stream(rep).anyMatch(InstallActivity::fitsWithoutGoogle))       // back to the switch of the Google services
+            page.buttons(page.button(R.string.btn_back, true, v -> showIntro()), page.button(R.string.btn_close, false, v -> finish()));
         else page.buttons(page.button(R.string.btn_close, true, v -> finish()));
+    }
+
+    private void whatHappens(boolean live) {
+        page.body(getString(R.string.ready_body));
+        String g = SystemProperties.get(Google.PLAN_PROP, "");
+        LinearLayout c = Look.card(this);
+        c.addView(Look.text(this, getString("on".equals(g) ? R.string.ready_google_on : R.string.ready_google_off), Look.LINE_TITLE,
+                Look.TEXT));
+        for (int r : new int[] {R.string.what_1, R.string.what_2, R.string.what_3, R.string.what_dark})
+            c.addView(Look.text(this, IconText.bullet(getString(r), Look.TEXT, page.dp(Radius.ART), page.dp(Space.ITEM_GAP_LIVE_CHECKED)), Look.ITEM,
+                    Look.TEXT), page.margins(0, page.dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));
+        page.add(c, page.full(0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW), 0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A)));
+        if (!live) page.body(gateText());
+    }
+
+    private void whyBlocked(String[] rep) {
+        page.body(getString(R.string.blocked_body));
+        for (String line : rep) {
+            String[] f = CheckText.parse(line);
+            if (f == null || !"2".equals(f[0])) continue;
+            page.body(reason(f[1], f[2]));
+            room(f[2]);
+            if (fitsWithoutGoogle(line)) page.body(getString(R.string.chk_super_google));
+        }
+        if ("refuse".equals(SystemProperties.get(P + "gate", ""))) page.body(gateText());
+    }
+
+    /** a refusal for which the Google services are what does not fit */
+    private static boolean fitsWithoutGoogle(String line) {
+        String[] f = CheckText.parse(line);
+        return f != null && "2".equals(f[0]) && f[2].contains(CheckText.WITHOUT_GOOGLE);
     }
 
     /** How much is needed and how much is free, when a refusal says it. */

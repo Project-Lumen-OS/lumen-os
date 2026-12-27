@@ -63,8 +63,11 @@ final class PlannerTest {
         LpPlan.Spec sp = new LpPlan.Spec();
         sp.fresh.put(Profile.SYSTEM, 633720832L);
         sp.share.addAll(Arrays.asList("vendor", "product", "system_ext"));
-        LpPlan lp = LpPlan.of(Updates.z9xHead(1), sp);
+        byte[] head = Updates.z9xHead(1);
+        LpPlan lp = LpPlan.of(head, sp);
         assertThat(lp.newTableSha256).isEqualTo("63a63889ca810e042b95909b5e4afa16ff675e7ee7b5cd99ae9c196a357a7462");
+        assertWithMessage("the tables that the plan was made for").that(List.of(lp.sourceTableSha256, lp.currentTargetTableSha256))
+                .isEqualTo(List.of(Lp.readSlot(head, 0, false).sha256, Lp.readSlot(head, 1, false).sha256));
         assertThat(lp.placed.get("system_b").start()).isEqualTo(5146624);
     }
 

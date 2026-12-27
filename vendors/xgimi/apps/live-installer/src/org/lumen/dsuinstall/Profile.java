@@ -22,7 +22,6 @@ public final class Profile {
     public final int blobsSize;
     /** "aidl": service call IBootControl; "bootctl": the image's /system/bin/bootctl (HIDL boot@1.2 on the HB) */
     public final String hal;
-    public final String dataFs;
     public final boolean arm64;
     /** the allow-list of the codec / audio files in the running image (the file its blobs reader checks at boot) */
     public final String allowList;
@@ -49,12 +48,12 @@ public final class Profile {
     public final List<String> vendorPaired;
 
     private Profile(String id, String model, String name, List<String> share, List<String> drop, int blobsSize, String hal,
-            String dataFs, boolean arm64, String allowList, boolean eyeSwitch, String image, String imageFamily,
+            boolean arm64, String allowList, boolean eyeSwitch, String image, String imageFamily,
             List<SlotMark> marks, List<String> vendorPaired) {
         this.marks = marks; this.vendorPaired = vendorPaired;
         this.id = id; this.model = model; this.name = name; this.share = share; this.drop = drop;
         this.blobsSize = blobsSize; this.hal = hal;
-        this.dataFs = dataFs; this.arm64 = arm64; this.allowList = allowList;
+        this.arm64 = arm64; this.allowList = allowList;
         this.eyeSwitch = eyeSwitch; this.image = image; this.imageFamily = imageFamily;
     }
 
@@ -80,7 +79,7 @@ public final class Profile {
      * for three model codes, of which the first one is the {@link #model}.
      */
     static Profile hb(String id, String model, String name) {
-        return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, 4 << 20, "bootctl", "ext4", false, ALLOW_SHARED, false,
+        return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, 4 << 20, "bootctl", false, ALLOW_SHARED, false,
                 "goat_elegant", null, Collections.emptyList(), Collections.emptyList());
     }
 
@@ -100,7 +99,7 @@ public final class Profile {
     static Profile z9x(String id, String model, String name) {
         return new Profile(id, model, name, Collections.singletonList("vendor"),
                 Arrays.asList("product", "system_ext", "lumen_gapps_addon"), // the Z9X install deletes XGIMI's product/system_ext
-                4 << 20, "aidl", "f2fs", true, ALLOW_SHARED, false, "", "z9x",
+                4 << 20, "aidl", true, ALLOW_SHARED, false, "", "z9x",
                 Arrays.asList(new SlotMark("boot", MarkKind.AVB_PROP, "com.android.build.boot.fingerprint"),
                         new SlotMark("dtbo", MarkKind.AVB_PROP, "com.android.build.dtbo.fingerprint"),
                         new SlotMark("mboot", MarkKind.TEXT, "androidboot.bootloader="),
@@ -120,7 +119,7 @@ public final class Profile {
      */
     private static Profile ownImage(String id, String model, String name, boolean arm64, int blobsSize, String allowList, boolean eyeSwitch,
             String imageFamily) {
-        return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, blobsSize, "aidl", "f2fs", arm64, allowList, eyeSwitch,
+        return new Profile(id, model, name, SHARE_LIVE, DROP_ADDON, blobsSize, "aidl", arm64, allowList, eyeSwitch,
                 model.toLowerCase(Locale.ROOT), imageFamily, Collections.emptyList(), Collections.emptyList());
     }
 

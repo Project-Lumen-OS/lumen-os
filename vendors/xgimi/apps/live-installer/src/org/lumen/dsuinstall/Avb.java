@@ -31,21 +31,18 @@ public final class Avb {
 
     public static final class Footer {
         public long originalImageSize, vbmetaOffset, vbmetaSize, imageSize;
-        public String version;
     }
 
     public static final class Hashtree {
         public String partition, algorithm;
-        public long imageSize, treeOffset, treeSize;
-        public int dataBlockSize, hashBlockSize, flags;
+        public long imageSize;
+        public int dataBlockSize, hashBlockSize;
         public byte[] salt, rootDigest;
     }
 
     public static final class VbMeta {
-        public long authSize, auxSize, flags, rollbackIndex;
-        public int algorithm;
+        public long flags;
         public List<Hashtree> hashtrees = new ArrayList<>();
-        public List<String> hashes = new ArrayList<>();
         /** property descriptors (key -> value), e.g. com.android.build.boot.fingerprint in a boot image's footer */
         public Map<String, String> props = new LinkedHashMap<>();
     }
@@ -56,7 +53,6 @@ public final class Avb {
         byte[] t = img.read(size - FOOTER_SIZE, FOOTER_SIZE);
         if (t[0] != 'A' || t[1] != 'V' || t[2] != 'B' || t[3] != 'f') return null;
         Footer f = new Footer();
-        f.version = Bin.u32be(t, 4) + "." + Bin.u32be(t, 8);
         f.originalImageSize = Bin.u64be(t, 12);
         f.vbmetaOffset = Bin.u64be(t, 20);
         f.vbmetaSize = Bin.u64be(t, 28);
@@ -74,14 +70,10 @@ public final class Avb {
     public static VbMeta vbmeta(byte[] b) throws IOException {
         if (!isVbmeta(b)) throw new IOException("no AVB0 vbmeta header");
         VbMeta v = new VbMeta();
-        v.authSize = Bin.u64be(b, 12);
-        v.auxSize = Bin.u64be(b, 20);
-        v.algorithm = (int) Bin.u32be(b, 28);
-        long descOff = Bin.u64be(b, 96), descSize = Bin.u64be(b, 104);
-        v.rollbackIndex = Bin.u64be(b, 112);
-        v.flags = Bin.u32be(b, 120);
-        long auxStart = HEADER_SIZE + v.authSize;
-        if (auxStart + v.auxSize > b.length || descOff + descSize > v.auxSize) throw new IOException("vbmeta blocks out of range");
+        long authSize = Bin.u64be(b, 12), auxSize = Bin.u64be(b, 20), descOff = Bin.u64be(b, 96), descSize = Bin.u64be(b, 104);
+        v.flags = flags(b);
+        long auxStart = HEADER_SIZE + authSize;
+        if (auxStart + auxSize > b.length || descOff + descSize > auxSize) throw new IOException("vbmeta blocks out of range");
         int pos = (int) (auxStart + descOff), end = (int) (auxStart + descOff + descSize);
         while (pos + 16 <= end) {
             long tag = Bin.u64be(b, pos), nbf = Bin.u64be(b, pos + 8);
@@ -95,22 +87,16 @@ public final class Avb {
             } else if (tag == 1 && nbf >= 164) {  // AvbHashtreeDescriptor
                 Hashtree h = new Hashtree();
                 h.imageSize = Bin.u64be(b, body + 4);
-                h.treeOffset = Bin.u64be(b, body + 12);
-                h.treeSize = Bin.u64be(b, body + 20);
                 h.dataBlockSize = (int) Bin.u32be(b, body + 28);
                 h.hashBlockSize = (int) Bin.u32be(b, body + 32);
                 h.algorithm = Bin.cstr(b, body + 56, 32);
                 int nameLen = (int) Bin.u32be(b, body + 88), saltLen = (int) Bin.u32be(b, body + 92), rootLen = (int) Bin.u32be(b, body + 96);
-                h.flags = (int) Bin.u32be(b, body + 100);
                 int p = body + 164;
                 if (p + nameLen + saltLen + rootLen > body + nbf) throw new IOException("hashtree descriptor out of range");
                 h.partition = new String(b, p, nameLen, StandardCharsets.US_ASCII);
                 h.salt = Bin.slice(b, p + nameLen, saltLen);
                 h.rootDigest = Bin.slice(b, p + nameLen + saltLen, rootLen);
                 v.hashtrees.add(h);
-            } else if (tag == 2 && nbf >= 116) {  // AvbHashDescriptor
-                int nameLen = (int) Bin.u32be(b, body + 40);
-                v.hashes.add(new String(b, body + 116, Math.min(nameLen, (int) nbf - 116), StandardCharsets.US_ASCII));
             }
             pos = body + (int) nbf;
         }
