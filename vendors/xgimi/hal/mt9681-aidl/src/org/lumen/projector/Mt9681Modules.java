@@ -178,7 +178,10 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("EarcPcm", () -> EarcPcm.install("dsp")));
         s.add(ModuleStep.of("DvBlackFamily", () -> dolbyBlack(app)));
         // the stock order of a sleep that Lumen starts: the vendor's sleep step before the power key (the stock prepare)
-        s.add(ModuleStep.of("SleepSource", () -> SleepSource.setVendorPrepare(VendorSleep::beforeSleep)));
+        s.add(ModuleStep.of("SleepSource", () -> {
+            SleepSource.setVendorPrepare(VendorSleep::beforeSleep);
+            VendorSleep.onStart(app);
+        }));
         // and its stop before a power off and a restart, on a model whose stock was read
         s.add(ModuleStep.of("VendorHalt", () -> { if (ModelMenu.haltStop(Unit.model())) VendorHalt.install(app, VendorSleep::halt); }));
         s.add(ModuleStep.of("AiScenes", () -> AiScenes.install(app)));

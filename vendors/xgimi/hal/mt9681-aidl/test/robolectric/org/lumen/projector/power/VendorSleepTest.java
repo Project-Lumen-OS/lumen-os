@@ -3,8 +3,11 @@ package org.lumen.projector.power;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.os.HandlerThread;
 import android.os.PowerManager;
@@ -27,11 +30,13 @@ import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.testkit.AndroidCalls;
 import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.Disk;
 import org.lumen.testkit.FakeCec;
 import org.lumen.testkit.WordParcel;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowPowerManager;
 import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -76,6 +81,7 @@ public final class VendorSleepTest {
         SleepRule.woke();
         ReflectionHelpers.setStaticField(VendorSleep.class, "sPrepared", false);
         ReflectionHelpers.setStaticField(VendorSleep.class, "sPoweringOff", false);
+        ReflectionHelpers.setStaticField(VendorSleep.class, "sOwed", 0);
     }
 
     private static void shows(int port) { ReflectionHelpers.setField(InputWindow.get(), "session", port); }
@@ -265,6 +271,127 @@ public final class VendorSleepTest {
             AppProcess.run(5_000, 500);
             assertWithMessage("once").that(asked()).isEmpty();
         }
+    }
+
+    // ------------------------------------------------------------------ what a sleep with the light alone owes
+    private final Disk disk = new Disk(app);
+
+    private SharedPreferences marks() { return disk.createDeviceProtectedStorageContext().getSharedPreferences("lumen_sleep", Context.MODE_PRIVATE); }
+
+    private boolean muted() { return app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC); }
+
+    private static String heard() { return String.join("\n", AndroidCalls.calls()); }
+
+    /** The light goes, the CPU stays up. */
+    private void lightAlone() throws Exception {
+        FakeVendor.answers("getPJlinkEnable", 1);
+        FakeVendor.answers("getScreenOnOff", 1);
+        AndroidCalls.reset();
+        VendorSleep.onScreenOff(disk);
+        assertThat(asked()).contains("goToSleep 4,2");
+        FakeVendor.answers("getScreenOnOff", 0);
+        FakeVendor.answers("getHumanDetectScreenOnOff", 1);
+    }
+
+    @Test @Config(shadows = {AndroidCalls.Lock.class, AndroidCalls.Sound.class})
+    public void whatItOwesIsOnTheDiskAndGoesWithTheWake() throws Exception {
+        lightAlone();
+        assertThat(muted()).isTrue();
+        disk.powerCut();
+        assertThat(marks().getBoolean("light_standby", false)).isTrue();
+        VendorSleep.onScreenOn(disk);
+        assertThat(asked()).containsAtLeast("wakeUp 2", "setScreenOnOff 1").inOrder();
+        assertThat(muted()).isFalse();
+        assertThat(heard()).contains("let go lumen:x50lightstandby");
+        disk.powerCut();
+        assertThat(marks().contains("light_standby")).isFalse();
+    }
+
+    /** Nobody would unmute it after a crash. The player is paused in its place, and the light goes off and comes back as ever. */
+    @Test @Config(shadows = {AndroidCalls.Lock.class, AndroidCalls.Sound.class})
+    public void withoutItsMarkNothingIsMuted() throws Exception {
+        shadowOf(app.getSystemService(AudioManager.class)).setIsMusicActive(true);
+        disk.full(true);
+        lightAlone();
+        assertThat(muted()).isFalse();
+        String sleep = heard();
+        assertThat(sleep).contains("media key 127");
+        assertThat(sleep).doesNotContain("mute");
+        VendorSleep.onScreenOn(disk);
+        assertThat(asked()).containsAtLeast("wakeUp 2", "setScreenOnOff 1").inOrder();
+        String wake = heard();
+        assertThat(wake).contains("let go lumen:x50lightstandby");
+        assertThat(wake).doesNotContain("mute");
+    }
+
+    @Test @Config(shadows = {AndroidCalls.Lock.class, AndroidCalls.Sound.class})
+    public void aDiskThatAnswersTooLateHoldsNoSleepUp() throws Exception {
+        disk.late();
+        lightAlone();
+        assertThat(muted()).isFalse();
+        disk.powerCut();
+        assertThat(marks().contains("light_standby")).isFalse();
+    }
+
+    /** The lock stayed for ever, and the projector never slept again. */
+    @Test @Config(shadows = {AndroidCalls.Lock.class, AndroidCalls.Sound.class})
+    public void aSoundThatDoesNotComeBackHoldsNoLockAndStaysOwed() throws Exception {
+        lightAlone();
+        heard();
+        AndroidCalls.soundFails = true;
+        VendorSleep.onScreenOn(disk);
+        asked();
+        assertThat(heard()).contains("let go lumen:x50lightstandby");
+        assertThat(marks().getBoolean("light_standby", false)).isTrue();
+        AndroidCalls.soundFails = false;
+        VendorSleep.onScreenOn(disk);
+        assertWithMessage("the vendor is awake already").that(asked()).doesNotContain("wakeUp 2");
+        assertThat(muted()).isFalse();
+        assertThat(marks().contains("light_standby")).isFalse();
+    }
+
+    /** The app started again when the display was on already: nobody told it of the wake. */
+    @Test @Config(shadows = {AndroidCalls.Lock.class, AndroidCalls.Sound.class})
+    public void theNextStartGivesBackWhatIsLeft() throws Exception {
+        ShadowPowerManager power = shadowOf(app.getSystemService(PowerManager.class));
+        lightAlone();
+        boot();
+        power.turnScreenOn(false);
+        VendorSleep.onStart(disk);
+        assertWithMessage("still asleep").that(asked()).isEmpty();
+        assertThat(muted()).isTrue();
+        power.turnScreenOn(true);
+        VendorSleep.onStart(disk);
+        assertThat(asked()).contains("wakeUp 2");
+        assertThat(muted()).isFalse();
+        VendorSleep.onStart(disk);
+        assertThat(asked()).isEmpty();
+    }
+
+    /** After a power cut the vendor is awake by itself, and only the sound is owed. */
+    @Test @Config(shadows = {AndroidCalls.Lock.class, AndroidCalls.Sound.class})
+    public void theNextBootGivesTheSoundAloneBack() throws Exception {
+        lightAlone();
+        disk.powerCut();
+        boot();
+        marks().edit().putString("light_standby_boot", "the boot before").commit();
+        VendorSleep.onStart(disk);
+        assertThat(asked()).doesNotContain("wakeUp 2");
+        assertThat(muted()).isFalse();
+        assertThat(marks().contains("light_standby")).isFalse();
+    }
+
+    /** The vendor did not take the sleep: the CPU is let go, and the suspend takes the light down. */
+    @Test @Config(shadows = {AndroidCalls.Lock.class, AndroidCalls.Sound.class})
+    public void aSleepThatTheVendorDidNotTakeHoldsNoLock() throws Exception {
+        FakeVendor.answers("getPJlinkEnable", 1);
+        FakeVendor.loses("goToSleep", true);
+        AndroidCalls.reset();
+        VendorSleep.onScreenOff(disk);
+        asked();
+        FakeVendor.loses("goToSleep", false);
+        assertThat(heard()).containsMatch("hold lumen:x50lightstandby(?s:.*)let go lumen:x50lightstandby");
+        assertThat(muted()).isFalse();
     }
 
     @Test public void theNextSleepEndsTheTries() throws Exception {

@@ -5,12 +5,16 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
+import android.view.KeyEvent;
 
+import org.lumen.projector.Marks;
 import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.model.Unit;
+import org.lumen.projector.panel.BootMark;
 import org.lumen.projector.panel.Halt;
 
 import java.io.BufferedReader;
@@ -34,8 +38,11 @@ import java.io.FileReader;
  * <p>Light standby (PJLink on, the serial control on with console type 2, or boot mode above 0): as stock
  * XgimiWindowManagerDomestic SleepThread, music muted and gotoSleep(4, 2); a wake lock is held until the wake, so the
  * kernel never suspends and the vendor's PJLink and serial control keep answering. At the wake: wakeUp(2), music
- * unmuted, the light back when it reads off. The state sits in device-protected prefs, so a restart of this process
- * during the standby still ends it at the next wake. Both jobs run on the one HAL thread, in order.
+ * unmuted, the light back when it reads off. Both jobs run on the one HAL thread, in order.
+ * <p>What a light standby owes is on the disk before it ({@link Marks}): a process that starts again during it ends it at the
+ * next wake, and one that starts with the display on gives back what is left ({@link #onStart}). The mark goes when the vendor
+ * has taken wakeUp(2) and the sound is back. A disk that refuses it changes the standby in one thing: the sound is not muted,
+ * for nobody would unmute it after a crash, and the player is paused in its place. The light goes off either way.
  */
 public final class VendorSleep {
     static final long HOLD_MS = 10_000L;
@@ -44,6 +51,12 @@ public final class VendorSleep {
     private static final String SUSPENDS = "/sys/power/suspend_stats/success";
     private static final String PREFS = "lumen_sleep";
     private static final String LIGHT = "light_standby";
+    /** The boot of that standby: after the next one the vendor is awake by itself. */
+    private static final String LIGHT_BOOT = "light_standby_boot";
+    /** What a light standby owes: wakeUp(2) to the vendor, the sound to the user. */
+    private static final int VENDOR = 1, SOUND = 2;
+    /** What of it this process still has to give back. HAL thread. */
+    private static int sOwed;
 
     /** suspend_stats success at the last STR prepare, null when no prepare waits for its wake. HAL thread. */
     private static String sSuspendsAtSleep;
@@ -109,7 +122,7 @@ public final class VendorSleep {
                     Log.i(Unit.TAG, "sleep: the vendor prepare went out before the sleep, nothing more at SCREEN_OFF");
                     return;
                 }
-                String light = SleepSequences.sleep(g.power, temperatureErr, otaOnBoot, () -> stockPowerOff(c, "screen off"));
+                String light = SleepSequences.sleep(g.power, temperatureErr, otaOnBoot, () -> stockPowerOff(c, "screen off"), () -> lightBegins(c, pm));
                 if (light == null) {
                     if (sPoweringOff) return;
                     sSuspendsAtSleep = at;
@@ -117,46 +130,126 @@ public final class VendorSleep {
                     return;
                 }
                 sSuspendsAtSleep = null;
-                prefs(c).edit().putBoolean(LIGHT, true).commit();
-                if (sLight == null) {
-                    sLight = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lumen:x50lightstandby");
-                    sLight.setReferenceCounted(false);
-                }
-                sLight.acquire();
-                music(c, AudioManager.ADJUST_MUTE);
                 Log.i(Unit.TAG, "sleep: light standby (stock needGotoSleep " + light + "), vendor goToSleep(4, 2) sent, no STR");
+                quiet(c);
+            } catch (Exception e) {
+                letLight();                                         // no light standby: the suspend takes the light down
+                throw e;
             } finally {
                 w.release();
             }
         });
     }
 
+    /** HAL thread, before goToSleep(4, 2): the CPU stays up, and what is owed is written down. */
+    private static void lightBegins(Context c, PowerManager pm) {
+        if (sLight == null) {
+            sLight = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lumen:x50lightstandby");
+            sLight.setReferenceCounted(false);
+        }
+        sLight.acquire();
+        sOwed |= VENDOR;
+        String boot = BootMark.bootId();
+        if (Marks.keepSoon(prefs(c), e -> e.putBoolean(LIGHT, true).putString(LIGHT_BOOT, boot), LIGHT, LIGHT_BOOT)) sOwed |= SOUND;
+    }
+
+    /** The sound of a light standby: muted as the stock does, or without the mark only the player paused. */
+    private static void quiet(Context c) {
+        try {
+            if ((sOwed & SOUND) != 0) {
+                music(c, AudioManager.ADJUST_MUTE);
+                return;
+            }
+            Log.w(Unit.TAG, "sleep: the mark is not on the disk, the player is paused and nothing is muted");
+            AudioManager am = c.getSystemService(AudioManager.class);
+            if (!am.isMusicActive()) return;
+            long t = SystemClock.uptimeMillis();
+            for (int action : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) am.dispatchMediaKeyEvent(new KeyEvent(t, t, action, KeyEvent.KEYCODE_MEDIA_PAUSE, 0));
+        } catch (RuntimeException e) {
+            Log.w(Unit.TAG, "sleep: the sound: " + e);
+        }
+    }
+
+    /** HAL thread: what a process before this one still owes, as far as this one has not taken it over. True: something is owed. */
+    private static boolean owes(Context c) {
+        SharedPreferences p = prefs(c);
+        if (sOwed == 0 && p.getBoolean(LIGHT, false)) {
+            boolean thisBoot = !p.contains(LIGHT_BOOT) || BootMark.bootId().equals(p.getString(LIGHT_BOOT, ""));
+            sOwed = thisBoot ? VENDOR | SOUND : SOUND;
+        }
+        return sOwed != 0;
+    }
+
+    /** HAL thread: {@code part} is given back. The mark goes with the last one. */
+    private static void paid(Context c, int part) {
+        if (sOwed == 0) return;
+        sOwed &= ~part;
+        if (sOwed == 0) Marks.paid(prefs(c), e -> e.remove(LIGHT).remove(LIGHT_BOOT));
+    }
+
+    private static void soundBack(Context c) {
+        if ((sOwed & SOUND) == 0) return;
+        try {
+            music(c, AudioManager.ADJUST_UNMUTE);
+            paid(c, SOUND);
+        } catch (RuntimeException e) {
+            Log.w(Unit.TAG, "wake: the sound is still muted, tried again at the next wake or start: " + e);
+        }
+    }
+
+    private static void letLight() {
+        try {
+            if (sLight != null && sLight.isHeld()) sLight.release();
+        } catch (RuntimeException e) {
+            Log.w(Unit.TAG, "light standby wake lock: " + e);
+        }
+    }
+
+    /** App start: a light standby that ended while no process of the app was there. One whose display is still off ends at its wake. */
+    public static void onStart(Context c) {
+        HalThread.post("light standby left", g -> {
+            if (!ScreenState.now(c).isOn() || !owes(c)) return;
+            Log.i(Unit.TAG, "start: a light standby of a process before this one is given back");
+            back(c, g, true);
+        });
+    }
+
     public static void onScreenOn(Context c) {
         String now = suspends();
         HalThread.post("vendor wake", g -> {
-            SleepRule.woke();                                   // behind this sleep's asks on this same thread
-            sPrepared = false;
-            String before = sSuspendsAtSleep;
-            sSuspendsAtSleep = null;
-            boolean light = prefs(c).getBoolean(LIGHT, false);
-            if (!light && (before == null || !before.equals(now))) return;   // an STR ran: the power HAL resumed the vendor
-            if (light) prefs(c).edit().putBoolean(LIGHT, false).commit();
             try {
-                wake(c, g, light);
-            } catch (Exception e) {
-                Log.w(Unit.TAG, "wake: the vendor does not answer: " + e);
-                int sleeps = sSleeps;
-                HalThread.until("vendor wake", WAKE_MAX_MS, v -> { if (sleeps == sSleeps) wake(c, v, light); });
+                SleepRule.woke();                                   // behind this sleep's asks on this same thread
+                sPrepared = false;
+                String before = sSuspendsAtSleep;
+                sSuspendsAtSleep = null;
+                boolean light = owes(c);
+                if (light || before != null && before.equals(now)) back(c, g, light);   // else an STR ran: the power HAL resumed the vendor
             } finally {
-                if (light) music(c, AudioManager.ADJUST_UNMUTE);
-                if (light && sLight != null) sLight.release();
+                letLight();                                         // whatever failed above: held on, the projector would never sleep again
             }
         });
     }
 
+    /** HAL thread: the vendor awake and the light, again and again if it does not answer, and after a {@code light} standby the sound. */
+    private static void back(Context c, Clients g, boolean light) {
+        try {
+            wake(c, g);
+        } catch (Exception e) {
+            Log.w(Unit.TAG, "wake: the vendor does not answer: " + e);
+            int sleeps = sSleeps;
+            HalThread.until("vendor wake", WAKE_MAX_MS, v -> { if (sleeps == sSleeps) wake(c, v); });
+        } finally {
+            if (light) soundBack(c);
+        }
+    }
+
     /** What the vendor needs at a wake that nothing resumed it for: the end of its light standby, and the light. HAL thread. */
-    private static void wake(Context c, Clients g, boolean light) throws Exception {
-        if (light) g.power.lightWake();
+    private static void wake(Context c, Clients g) throws Exception {
+        boolean light = (sOwed & VENDOR) != 0;
+        if (light) {
+            g.power.lightWake();
+            paid(c, VENDOR);
+        }
         light(c, g.power);
         Log.i(Unit.TAG, light ? "wake: light standby ended, vendor wakeUp(2) sent (stock SleepThread)"
                 : "wake without STR: the light back (the vendor was not resumed)");

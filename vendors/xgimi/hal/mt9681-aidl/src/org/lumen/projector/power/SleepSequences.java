@@ -31,12 +31,17 @@ public final class SleepSequences {
      * One Android sleep in the stock order (XgimiWindowManagerDomestic.xgimiGotoSleep, then PowerManagerService
      * goToSleep(100)): the light standby (gotoSleep(4, 2)) when {@link #lightStandby} holds, which never asks
      * getShutdownMode; else the stock choice {@code powerOff} (getShutdownMode, the core's power.SleepRule: true = this
-     * sleep is a power off, then nothing is sent) and the STR prepare. Returns the light standby's why, or null.
+     * sleep is a power off, then nothing is sent) and the STR prepare. {@code before} runs right before the light standby.
+     * Returns the light standby's why, or null.
      */
-    static String sleep(SleepHal h, boolean temperatureErr, boolean otaOnBoot, BooleanSupplier powerOff) throws Exception {
+    static String sleep(SleepHal h, boolean temperatureErr, boolean otaOnBoot, BooleanSupplier powerOff, Runnable before) throws Exception {
         String light = lightStandby(h, temperatureErr, otaOnBoot);
-        if (light != null) h.lightSleep();
-        else if (!powerOff.getAsBoolean()) prepare(h);
+        if (light != null) {
+            before.run();
+            h.lightSleep();
+        } else if (!powerOff.getAsBoolean()) {
+            prepare(h);
+        }
         return light;
     }
 
