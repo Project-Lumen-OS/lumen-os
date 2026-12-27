@@ -126,6 +126,7 @@ public final class Lamp {
             if (Boolean.TRUE.equals(on)) {
                 Log.i(TAG, "on (" + why + "): 196 reads on after " + el + " ms");
                 deliver(done, true);
+                LampLoan.lit();
                 return;
             }
             if (el >= maxMs) {

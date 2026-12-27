@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.lumen.jmgo.light.DlpBrightness;
+import org.lumen.projector.Marks;
 import org.lumen.projector.panel.BootMark;
 
 /** The light that the projector had when this app looked first in this boot, on disk with the boot, so that a restart of the app keeps it. */
@@ -25,7 +26,7 @@ public final class FirstLight implements DlpBrightness.Boot {
     @Override public String first() { return !boot.isEmpty() && boot.equals(prefs.getString(BOOT, "")) ? prefs.getString(CURRENTS, null) : null; }
 
     /** At once: the first write of a level may follow, and a process that dies between them must find it. */
-    @Override public void keep(String currents) {
-        if (!boot.isEmpty()) prefs.edit().putString(BOOT, boot).putString(CURRENTS, currents).commit();
+    @Override public boolean keep(String currents) {
+        return boot.isEmpty() || Marks.keep(prefs, e -> e.putString(BOOT, boot).putString(CURRENTS, currents), BOOT, CURRENTS);
     }
 }

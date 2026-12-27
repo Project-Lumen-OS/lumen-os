@@ -23,7 +23,7 @@ public final class PictureHoldStore extends PictureHoldPrefs {
         SharedPreferences old = c.getApplicationContext().getSharedPreferences(OLD_PREFS, Context.MODE_PRIVATE);
         if (old.contains(OLD_AI) || old.contains(OLD_BLACK)) {
             if (PictureHolds.moved(old.getBoolean(OLD_AI, false), old.getBoolean(OLD_BLACK, false), prefs.contains(PictureHold.OPTION))) {
-                prefs.edit().putInt(PictureHold.OPTION, 1).commit();
+                if (!put(PictureHold.OPTION, 1)) return;               // the old file still has the choice, for the next start
             }
             old.edit().clear().commit();
         }

@@ -9,6 +9,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.Marks;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.GmpfClient;
@@ -164,7 +165,7 @@ public final class DreamLamp {
                     g.setLampLevel(lvl);
                     sDimLevel = lvl;
                     Log.i(TAG, "dim: lower " + lvl);
-                    writeMarker(sSaved, lvl);
+                    writeMarker(sSaved, lvl);                // after it: the marker of before gives any level up to its own back, this one too
                 });
                 endInFlight(gen);
                 done.run();
@@ -178,7 +179,12 @@ public final class DreamLamp {
             }
             // Write-ahead marker on lumen-lamp, then the 176 on lumen-hal.
             worker().post(() -> {
-                commitMarker(cur, lvl);
+                if (!commitMarker(cur, lvl)) {
+                    Log.w(TAG, "dim: the marker is not on the disk, no dim");
+                    endInFlight(gen);
+                    Ui.main().post(done);
+                    return;
+                }
                 // ifSkipped: the HAL dropped after the 177 read. No 176 went out, so the marker goes too
                 boolean q = Hal.runDelayed((g, g2) -> dimOnHal(g, gen, cur, lvl, done), 0, () -> {
                     if (sSaved == 0) postClearMarker();
@@ -415,15 +421,17 @@ public final class DreamLamp {
         }
     }
 
-    /** lumen-lamp: write-ahead (commit, synchronous). */
-    private static void commitMarker(int saved, int dim) {
+    /** lumen-lamp: write-ahead (commit, synchronous). False: it is not on the disk, and one from before stands as it was. */
+    private static boolean commitMarker(int saved, int dim) {
         try {
-            Screensaver.prefs(sApp).edit().putInt(K_SAVED, saved).putInt(K_DIM, dim)
-                    .putLong(K_TS, System.currentTimeMillis()).commit();
+            if (!Marks.keep(Screensaver.prefs(sApp), e -> e.putInt(K_SAVED, saved).putInt(K_DIM, dim).putLong(K_TS, System.currentTimeMillis()),
+                    K_SAVED, K_DIM, K_TS)) return false;
             sMarkerSaved = saved;
             sMarkerDim = dim;
+            return true;
         } catch (Throwable t) {
             Log.w(TAG, "commit marker: " + t);
+            return false;
         }
     }
 
@@ -433,7 +441,7 @@ public final class DreamLamp {
 
     private static void clearMarker() {
         try {
-            Screensaver.prefs(sApp).edit().remove(K_SAVED).remove(K_DIM).remove(K_TS).commit();
+            Marks.paid(Screensaver.prefs(sApp), e -> e.remove(K_SAVED).remove(K_DIM).remove(K_TS));
             sMarkerSaved = 0;
             sMarkerDim = 0;
         } catch (Throwable t) {

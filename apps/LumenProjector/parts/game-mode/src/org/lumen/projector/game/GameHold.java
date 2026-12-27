@@ -93,8 +93,8 @@ public final class GameHold {
 
         /** Ultra 120 Hz was on before the game mode turned it off. */
         boolean owesUltra();
-
-        void oweUltra(boolean owed);
+        /** As {@link #save}. */
+        boolean oweUltra(boolean owed);
     }
 
     /** What the user is told of a start. */
@@ -510,10 +510,14 @@ public final class GameHold {
             refuse("disk", "what the user had is not on the disk");
             return;
         }
+        final boolean owes = f.ultra && !store.owesUltra();
+        if (owes && !store.oweUltra(true)) {                              // like the rest before the start: after a power cut nobody knows it any more
+            store.save(p, old);
+            refuse("disk", "Ultra 120 Hz, which the user had, is not on the disk");
+            return;
+        }
         lane.log("HDMI " + p + " gets the settings for a console (" + r + ", " + peer + "): " + f.now + " -> speed " + k.set);
         starting = true;
-        final boolean owes = f.ultra && !store.owesUltra();
-        if (owes) store.oweUltra(true);                                   // like the rest before the start: after a power cut nobody knows it any more
         job("console start", h -> sent(h, p, t, k, f.now.option), s -> {
             starting = false;
             if (owes && s != null && !s.on) store.oweUltra(false);
@@ -603,9 +607,14 @@ public final class GameHold {
                 raiseAt = wait == NEVER ? NEVER : lane.now() + wait;
                 return;
             }
-            lane.log("HDMI " + p + " sends 100 Hz or more: top speed");
             k.set = GameState.TOP_HFR;
-            store.save(p, k);
+            if (!store.save(p, k)) {                                      // a later start would take it for the user's, and never give back what he had
+                lane.log("HDMI " + p + " gets no top speed: it is not on the disk");
+                k.set = GameState.BASIC_HFR;
+                raiseAt = lane.now() + RAISE_AGAIN_MS;
+                return;
+            }
+            lane.log("HDMI " + p + " sends 100 Hz or more: top speed");
             busy = true;
             host.topSpeed(p, back -> timer.later(() -> {
                 busy = false;
@@ -669,7 +678,11 @@ public final class GameHold {
             if (t != turn || h.currentInputSource() != 0) return;             // after the next input
             Boolean on = quiet(h::ultra120);
             if (on == null) return;
-            if (!on && !h.stereo()) lane.log("Ultra 120 Hz back after the game mode -> " + h.ultra120On());
+            if (!on && !h.stereo()) {
+                boolean back = h.ultra120On();
+                lane.log("Ultra 120 Hz back after the game mode -> " + back);
+                if (!back) return;                                        // still owed: the next time that no input is on the window
+            }
             store.oweUltra(false);
         }, () -> { });
     }

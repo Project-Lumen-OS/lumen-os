@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.Marks;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.hal.GmpfClient;
 
@@ -122,7 +123,10 @@ public final class TimerLamp {
             final int n = Math.min(MAX_STEPS, cur - tgt);
             sWorker.post(() -> {
                 if (gen != sGen.get()) { Log.i(TAG, "fade aborted before start"); return; }
-                writeMarker(cur, tgt);                                // write-ahead, before any 176
+                if (!writeMarker(cur, tgt)) {                         // write-ahead, before any 176
+                    Log.w(TAG, "the marker is not on the disk: no lamp fade");
+                    return;
+                }
                 sMarkerUnstepped = true;
                 if (gen != sGen.get()) {                              // aborted while writing
                     sMarkerUnstepped = false;
@@ -274,20 +278,23 @@ public final class TimerLamp {
         }
     }
 
-    private static void writeMarker(int saved, int tgt) {
+    /** False: it is not on the disk, and one from before stands as it was. */
+    private static boolean writeMarker(int saved, int tgt) {
         try {
-            prefs().edit().putInt(K_SAVED, saved).putInt(K_TARGET, tgt).commit();
+            if (!Marks.keep(prefs(), e -> e.putInt(K_SAVED, saved).putInt(K_TARGET, tgt), K_SAVED, K_TARGET)) return false;
             sMarkerSaved = saved;
             sMarkerTarget = tgt;
+            return true;
         } catch (Throwable t) {
             Log.w(TAG, "marker write: " + t);
+            return false;
         }
     }
 
     private static void clearMarker() {
         try {
             if (sMarkerSaved == 0) return;
-            prefs().edit().clear().commit();
+            Marks.paid(prefs(), SharedPreferences.Editor::clear);
             sMarkerSaved = 0;
             sMarkerTarget = 0;
         } catch (Throwable t) {

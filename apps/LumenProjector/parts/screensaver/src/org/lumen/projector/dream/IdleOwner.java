@@ -17,6 +17,7 @@ import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 
+import org.lumen.projector.Marks;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.PowerActions;
 
@@ -269,9 +270,12 @@ public final class IdleOwner {
             }
             if (off) {
                 if (!isIdle(comps)) {
-                    if (!TextUtils.isEmpty(comps)) p.edit().putString(K_SAVED, comps).commit();
-                    boolean ok = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, new ComponentName(sApp, StandbyIdleDream.class).flattenToString());
-                    Log.i(TAG, "screensaver off: blank standby dream active (saved " + comps + "): " + ok);
+                    if (TextUtils.isEmpty(comps) || Marks.keep(p, e -> e.putString(K_SAVED, comps), K_SAVED)) {
+                        boolean ok = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, new ComponentName(sApp, StandbyIdleDream.class).flattenToString());
+                        Log.i(TAG, "screensaver off: blank standby dream active (saved " + comps + "): " + ok);
+                    } else {
+                        Log.w(TAG, "the user's screensaver " + comps + " is not on the disk: it stays, and is not switched off");
+                    }
                 }
             } else if (isIdle(comps)) {
                 String back = p.getString(K_SAVED, "");

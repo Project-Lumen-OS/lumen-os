@@ -477,6 +477,34 @@ public final class GameHoldTest extends HoldEvening {
         assertWithMessage("the vendor said no to the start").that(disk.owed).isFalse();
     }
 
+    /** The start would take it from the user, and after a power cut nobody would give it back. */
+    @Test
+    void withoutUltra120OnTheDiskNoGameModeStarts() {
+        vendor.has.put("ultra", 1);
+        vendor.gameEndsUltra = true;
+        disk.ultraFull = true;
+        behind.put(1, PS5);
+        assertThat(shown(1, 10 * MINUTE)).isEmpty();
+        assertThat(told).containsExactly("refused");
+        assertThat(disk.kept).isEmpty();
+        assertThat(vendor.has.get("ultra")).isEqualTo(1);
+    }
+
+    @Test
+    void ultra120ThatTheVendorDoesNotTakeBackStaysOwed() {
+        disk.owed = true;
+        vendor.has.put("ultra", 0);
+        vendor.refuses.add("ultra");
+        vendor.deaf.add("ultra");
+        assertThat(shown(0, MINUTE)).containsExactly("ultra=1");
+        assertThat(disk.owed).isTrue();
+        vendor.refuses.clear();
+        vendor.deaf.clear();
+        shown(1, MINUTE);
+        assertThat(shown(0, MINUTE)).containsExactly("ultra=1");
+        assertThat(disk.owed).isFalse();
+    }
+
     @Test
     void ultra120ThatWasOffStaysOff() {
         vendor.gameEndsUltra = true;

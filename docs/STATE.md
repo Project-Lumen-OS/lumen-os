@@ -33,7 +33,7 @@ newer one ([lumen-menu](../apps/core/lumen-menu/README.md#one-change-from-the-ke
 | Speed and the items of the game menu | the vendor, for each input | `GameWrites.read` | `GameWrites`, the one door for the row and for the game menu | its getter, asked until it agrees; one that disagrees closes the item until the next boot (`GameRead.closed`) | row Game speed, game menu |
 | What an input had before Lumen set it up for a console | `GamePrefs`, on the disk before the first write | `GameHold` | `GameHold` | | `GameHold`, which puts it back |
 | Brightness | the vendor | the adapter | the store. A module: `LightGovernor` of Lumen Core, never brighter than the user's. A page of the Play 6: `LevelLoan` | the read after the write | menu, modules |
-| Light off ("Turn off screen") | the vendor, with a mark that outlives the process | `LampOff` | `LampOff` | | keys, power |
+| Light off ("Turn off screen") | the vendor, with a mark (`BootMark`) that is on the disk before the light goes off and goes when it is back | `LampOff` | `LampOff` | | keys, power |
 | Iris | the vendor | the adapter | the store, once for each sweep of the keys | the read after the write | menu. `IrisRule`: while it holds the light, the row of the brightness is closed |
 | DBLE, the dynamic black | the vendor | the adapter | the store. A module: `DbleLease`, which gives it back with the last holder | the read after the write | menu, modules |
 | Sound output and format | `SoundOutput` of lumen-audio | `SoundOutput.state` | `SoundOutput` | the route of Android. The format is the one asked for: no projector tells the one in use | menu, HDMI-CEC |
@@ -76,3 +76,32 @@ They are five values and never stand for one another. All of them are a `Rate`, 
 | chip | what the DMD controller says it does | `chipRate` |
 
 The frame counter of a game shows the panel while VRR runs and else the signal, as the stock does (`GameWrites.fps`).
+
+## What Lumen borrows
+
+Some values Lumen takes from the user for a while: the sound of a standby, the light under a screensaver, the keystone after a move while a page is open. A crash or a power cut can come right after, so each of
+them has a mark, and all marks follow one rule (`Marks` of lumen-panel):
+
+1. The mark is on the disk before the hardware changes. The write says whether it was kept, never on the main thread, and where the vendor or a sleep waits for it, after a second at the latest.
+2. Not kept, or too late, means not taken. The values of before stand again, so nobody gives back what was never borrowed.
+3. The mark goes after the vendor has taken the way back. When that fails or throws, it stays, and the next end, connection or start of the app gives back.
+4. To give back twice changes nothing: a level goes back only while it still reads as ours, and a sound that plays or a switch that is on stays so. Only a choice that the user made in between could be undone
+   by a mark that is too old, so a mark that the disk does not let go is written again for ten minutes, and with every later write of its file.
+
+The protections of the eyes, the light, the motors and against heat ask for no mark. The light of a standby goes off with or without one.
+
+| borrowed | mark | without its mark |
+|---|---|---|
+| the sound in a standby (gmpf, Play 6) | `QuietSession` in `PowerMarks` | the players are paused, nothing is muted |
+| the sound in the light standby (MT9681) | `VendorSleep` | the player is paused, nothing is muted |
+| keystone and autofocus after a move, in a standby | `MotionHold` in `PowerMarks` | they stay on; the watch of the standby takes a light away that a bump brings |
+| the light under a screensaver, before the sleep timer, on a page of the Play 6, on a JMGO | `DreamLamp`, `TimerLamp`, `LevelLoan`, `JmgoDreamLight` | it stays as bright as it is |
+| the light before 3D (Z9X HB) | `RuntimeStereoHal` | no 3D |
+| the volume before the sleep timer | `TimerFade` | no step down |
+| the lamp under a black page (Play 6), Turn off screen | `LampLoan`, `BootMark` | the lamp stays on |
+| what a page of the keystone, the zoom or the rotation opened, a motor that runs | `OwedCalls` in `OwedStore` | the page stays shut, the motor stands, the keystone after a move is not paused |
+| Ultra 120 Hz and the game settings of an input | `GamePrefs` | the game mode does not start by itself |
+| the user's screensaver, while it is switched off | `IdleOwner` | it stays switched on |
+
+The light and the dynamic black that a module of the Store holds have marks in RAM (`LightGovernor`, `DbleSwitch`): the vendor stores neither, so a power cut gives them back.
+Every wake lock has a time limit or its own `finally`, whatever fails before it.

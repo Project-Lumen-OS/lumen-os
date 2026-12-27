@@ -25,7 +25,12 @@ public class PictureHoldPrefs implements PictureHold.Store {
         }
     }
 
+    /** A value that did not reach the disk is taken back here too, or it would be owed without having been taken. One that is taken away stays away. */
     @Override public boolean put(String key, int value) {
-        return prefs.edit().putInt(key, value).commit();
+        boolean had = prefs.contains(key);
+        int before = get(key, PictureHold.NONE);
+        if (prefs.edit().putInt(key, value).commit()) return true;
+        if (value != PictureHold.NONE) (had ? prefs.edit().putInt(key, before) : prefs.edit().remove(key)).apply();
+        return false;
     }
 }

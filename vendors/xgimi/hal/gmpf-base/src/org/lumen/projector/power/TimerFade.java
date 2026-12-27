@@ -16,6 +16,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 
+import org.lumen.projector.Marks;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
@@ -33,8 +34,8 @@ import java.util.Arrays;
  *
  * <p>Any key keeps watching: a small focusable window takes the keys of the app, global keys come through {@link PowerUi}.
  * Volume keys and HOME reach no window, so a change of STREAM_MUSIC that is not a step of the fade and the "homekey"
- * broadcast end it too. The volume before the fade stands in prefs until it is given back: at the next SCREEN_ON, or after
- * a cold boot. The lamp is given back before it goes off, so the next wake has the user's brightness. Main thread only,
+ * broadcast end it too. The volume before the fade stands on disk before its first step, until it is given back: at the next SCREEN_ON, or
+ * after a cold boot. A disk that refuses it leaves the volume alone: the sound plays on until the player pauses at the end. The lamp is given back before it goes off, so the next wake has the user's brightness. Main thread only,
  * except {@link #restoreVolume}.
  */
 final class TimerFade implements TimerStyle.End {
@@ -54,6 +55,8 @@ final class TimerFade implements TimerStyle.End {
     private final CurtainSleep path;
     private Context app;
     private static boolean sRunning;
+    /** The fade of now, for a mark that comes back from the disk; null = none. */
+    private static Object sFade;
     /** The sleep is on its way: a late key does not stop it any more. */
     private boolean sleepSent;
     private View keys;
@@ -98,8 +101,27 @@ final class TimerFade implements TimerStyle.End {
         AudioManager am = app.getSystemService(AudioManager.class);
         int from = am.getStreamVolume(AudioManager.STREAM_MUSIC);
         if (from <= 1) return;
-        // a fade that the app did not live to end left its volume: that one is the user's
-        if (!prefs(app).contains(VOLUME)) prefs(app).edit().putInt(VOLUME, from).apply();
+        final SharedPreferences p = prefs(app);
+        final long began = SystemClock.uptimeMillis();
+        if (p.contains(VOLUME)) {                                // a fade that the app did not live to end left its volume: that one is the user's
+            steps(am, from, began);
+            return;
+        }
+        final Object mine = new Object();
+        sFade = mine;
+        Marks.keepThen(p, e -> e.putInt(VOLUME, from), kept -> {
+            if (sFade == mine && sRunning && !sleepSent) {
+                if (kept) steps(am, from, began);
+                else Log.w(TAG, "the volume of the user is not on the disk: no step down");
+            } else if (kept && (sFade == null || sFade == mine)) {
+                Marks.paid(p, e -> e.remove(VOLUME));            // over before its first step: the volume is still the user's
+            }
+        }, VOLUME);
+    }
+
+    /** On the clock of the fade that {@code began}: the disk may have taken a moment. */
+    private void steps(AudioManager am, int from, long began) {
+        final long late = SystemClock.uptimeMillis() - began;
         for (int i = 1; i <= VOLUME_STEPS; i++) {
             final int to = Math.max(1, Math.round(from - (from - 1) * (i / (float) VOLUME_STEPS)));
             Ui.main().postDelayed(() -> {
@@ -108,7 +130,7 @@ final class TimerFade implements TimerStyle.End {
                 own[ownNext] = new int[] {now, to};
                 ownNext = (ownNext + 1) % own.length;
                 am.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0);
-            }, TOKEN, FADE_MS * i / VOLUME_STEPS);
+            }, TOKEN, Math.max(0, FADE_MS * i / VOLUME_STEPS - late));
         }
     }
 
@@ -168,6 +190,7 @@ final class TimerFade implements TimerStyle.End {
         if (!sRunning) return;
         sRunning = false;
         sleepSent = false;
+        sFade = null;
         Ui.main().removeCallbacksAndMessages(TOKEN);
         removeKeys();
         removeWatch();
@@ -200,7 +223,7 @@ final class TimerFade implements TimerStyle.End {
             int v = p.getInt(VOLUME, -1);
             if (v < 0) return;
             ctx.getSystemService(AudioManager.class).setStreamVolume(AudioManager.STREAM_MUSIC, v, 0);
-            p.edit().remove(VOLUME).apply();
+            Marks.paid(p, e -> e.remove(VOLUME));
             Log.i(TAG, "volume back to " + v);
         } catch (Throwable t) {
             Log.w(TAG, "volume back: " + t);

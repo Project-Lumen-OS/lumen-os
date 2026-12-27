@@ -238,6 +238,24 @@ public final class GameHoldTimesTest extends HoldEvening {
         assertThat(after(1)).contains("speed=2");
     }
 
+    /** After a power cut the top speed would be taken for the user's own, and his would never come back. */
+    @Test
+    void topSpeedThatIsNotOnTheDiskWaitsFiveMinutes() {
+        behind.put(1, PS5);
+        shown(1, 5_000);
+        disk.full = true;
+        vendor.rate = 10_000;
+        assertThat(after(8_500)).isEmpty();
+        assertThat(lines("HDMI 1 gets no top speed: it is not on the disk")).isEqualTo(1);
+        assertThat(disk.kept.get(1)[2]).isEqualTo(GameState.BASIC_HFR);
+        disk.full = false;
+        assertThat(after(299_499)).isEmpty();
+        assertThat(after(MINUTE)).contains("speed=2");
+        vendor.rate = 6_000;
+        behind.put(1, PLAYER);
+        assertThat(event(SIGNAL, "status:3", MINUTE)).containsExactly("game=off", "speed=1").inOrder();
+    }
+
     @Test
     void in3DTopSpeedIsNotTriedOnThisInputAnyMore() {
         behind.put(1, PS5);

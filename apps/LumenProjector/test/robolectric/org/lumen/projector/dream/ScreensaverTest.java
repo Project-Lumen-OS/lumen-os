@@ -5,7 +5,6 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
-import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
@@ -24,6 +23,7 @@ import org.lumen.projector.power.SleepPath;
 import org.lumen.projector.power.TimerStyle;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.Disk;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -38,7 +38,8 @@ public final class ScreensaverTest {
             BLACK = "org.robolectric.default/org.lumen.projector.dream.StandbyIdleDream", GALLERY = "org.lumen.home/org.lumen.home.photos.GalleryDreamService";
     private static final AppProcess PROCESS = new AppProcess(Screensaver.class, IdleOwner.class, DreamSettings.class, PowerActions.class);
 
-    private final Application app = RuntimeEnvironment.getApplication();
+    private final Disk disk = new Disk(RuntimeEnvironment.getApplication());
+    private final Context app = disk;
     /** What the projector did. */
     private final List<String> did = new ArrayList<>();
     /** The vendor that has not answered yet. */
@@ -95,6 +96,20 @@ public final class ScreensaverTest {
     private String chosen() { return Settings.Secure.getString(app.getContentResolver(), "screensaver_components"); }
 
     private long secure(String key) { return Settings.Secure.getLong(app.getContentResolver(), key, -7); }
+
+    /** The black stand-in takes the place of the user's screensaver, which has to be there when it is switched on again. */
+    @Test public void aScreensaverThatIsNotOnTheDiskIsNotReplaced() {
+        disk.full(true);
+        IdleOwner.setUserOff(true);
+        assertThat(chosen()).isEqualTo(GALLERY);
+        disk.full(false);
+        IdleOwner.setUserOff(true);
+        assertThat(chosen()).isEqualTo(BLACK);
+        disk.powerCut();
+        start();
+        IdleOwner.setUserOff(false);
+        assertThat(chosen()).isEqualTo(GALLERY);
+    }
 
     // ------------------------------------------------------------------ the light
     @Test public void theLightGoesDownOnceAndComesBackAtOnce() {

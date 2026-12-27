@@ -21,7 +21,7 @@ abstract class HoldEvening {
     static final class Mem implements GameHold.Store {
         final Map<Integer, int[]> kept = new HashMap<>();
         final Set<Integer> marked = new HashSet<>();
-        boolean consoles = true, fast, top = true, fullFrame = true, full, owed;
+        boolean consoles = true, fast, top = true, fullFrame = true, full, ultraFull, owed;
 
         @Override public boolean consoles() { return consoles; }
         @Override public boolean fastConsoles() { return fast; }
@@ -29,7 +29,11 @@ abstract class HoldEvening {
         @Override public boolean marked(int port) { return marked.contains(port); }
         @Override public boolean fullFrame() { return fullFrame; }
         @Override public boolean owesUltra() { return owed; }
-        @Override public void oweUltra(boolean o) { owed = o; }
+        @Override public boolean oweUltra(boolean o) {
+            if (o && ultraFull) return false;
+            owed = o;
+            return true;
+        }
 
         @Override public GameHold.Kept load(int port) {
             int[] k = kept.get(port);

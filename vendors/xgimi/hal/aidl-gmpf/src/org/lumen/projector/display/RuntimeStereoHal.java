@@ -8,6 +8,7 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.Marks;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HdmiSignal;
 
@@ -84,12 +85,13 @@ public final class RuntimeStereoHal implements RuntimeStereo.Vendor {
     @Override public int keptLight() { return prefs.getInt(LIGHT, RuntimeStereo.NO_LIGHT); }
 
     @Override public boolean keepLight(int level) {
-        boolean kept = prefs.edit().putInt(LIGHT, level).commit();
-        if (!kept) {
-            Log.w(TAG, "the light level from before 3D is not on disk");
-            if (level != RuntimeStereo.NO_LIGHT) prefs.edit().remove(LIGHT).commit();      // or the next try takes the one in memory for kept
+        if (level == RuntimeStereo.NO_LIGHT) {
+            Marks.paid(prefs, e -> e.putInt(LIGHT, level));
+            return true;
         }
-        return kept;
+        if (Marks.keep(prefs, e -> e.putInt(LIGHT, level), LIGHT)) return true;
+        Log.w(TAG, "the light level from before 3D is not on disk: no 3D");
+        return false;
     }
 
     @Override public void sleep(long ms) {

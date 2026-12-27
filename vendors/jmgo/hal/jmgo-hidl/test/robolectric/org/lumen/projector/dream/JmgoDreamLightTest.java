@@ -14,6 +14,7 @@ import org.lumen.jmgo.light.DlpBrightness;
 import org.lumen.jmgo.light.LightTable;
 import org.lumen.jmgo.power.FakeShark;
 import org.lumen.projector.light.FirstLight;
+import org.lumen.testkit.Disk;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -77,6 +78,26 @@ public final class JmgoDreamLightTest {
         start("boot 2");
         assertThat(hal.currents).isEqualTo(LOW);
         start("boot 1");
+        assertThat(hal.currents).isEqualTo(HIGH);
+    }
+
+    /** After a crash nobody would give it back, so the light stays as the user has it. */
+    @Test public void withoutItsMarkTheLightStaysAsItIs() {
+        hal.currents = HIGH;
+        Disk disk = new Disk(app);
+        JmgoDreamLight light = new JmgoDreamLight(disk, level, "boot 1", Runnable::run, Runnable::run);
+        Screensaver.started("test");
+        disk.full(true);
+        light.lower(1, done::incrementAndGet);
+        assertThat(hal.currents).isEqualTo(HIGH);
+        assertThat(done.get()).isEqualTo(1);
+        light.giveBack();
+        assertThat(hal.calls).isEmpty();
+        disk.full(false);
+        light.lower(1, done::incrementAndGet);
+        assertThat(hal.currents).isEqualTo(LOW);
+        disk.powerCut();
+        new JmgoDreamLight(disk, level, "boot 1", Runnable::run, Runnable::run);
         assertThat(hal.currents).isEqualTo(HIGH);
     }
 
