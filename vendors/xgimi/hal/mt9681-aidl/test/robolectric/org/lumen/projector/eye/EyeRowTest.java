@@ -4,6 +4,8 @@ package org.lumen.projector.eye;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import android.content.ContentResolver;
+import android.content.ContextWrapper;
 import android.os.SystemProperties;
 import android.provider.Settings;
 
@@ -125,6 +127,22 @@ public final class EyeRowTest extends Mt9681Evening {
         theAppStarts();
         assertThat(sent()).isEmpty();
         assertThat(SystemProperties.get(INSTALLER)).isEqualTo("0");
+    }
+
+    /** A setup that cannot be read is not the first start: nothing is switched, and the next start asks again. */
+    @Test public void aSetupThatCannotBeReadChangesNothing() throws Exception {
+        on("g0111");
+        watches(false, FOLLOW);
+        setup(false);
+        ReflectionHelpers.setStaticField(EyeSwitch.class, "sFollowed", false);
+        ReflectionHelpers.setStaticField(EyeSwitch.class, "sFirst", null);
+        EyeSwitch.follow(new ContextWrapper(app) {
+            @Override public ContentResolver getContentResolver() { throw new SecurityException("no settings"); }
+        }, "start");
+        for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("lumen-eye-sync")) t.join(20_000);
+        assertThat(sent()).isEmpty();
+        theAppStarts();
+        assertThat(sent()).containsExactly("setHumanDetectOnOff 1");
     }
 
     @Test public void aProtectionThatIsOnIsLeftAsItIs() throws Exception {

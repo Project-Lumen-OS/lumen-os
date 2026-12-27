@@ -40,6 +40,14 @@ public final class ParentalRules {
         return s.lockOn && !HOME.equals(key) && (locked || limit || needsPin(s, key));
     }
 
+    /**
+     * The answer for a Home older than the door, which tells its state and can ask no password for another app. It does not say whether the password
+     * of the power on was typed since, so that one counts as not typed; a time that is used up holds as ever.
+     */
+    public static boolean asksAnOlderHome(ParentalState s, String key, long now) {
+        return asks(s, key, s.bootPin, state(s, now) != LimitState.FREE);
+    }
+
     /** One minute of use at day {@code day} and time {@code now}; returns the limit state after it. */
     public static LimitState tick(ParentalState s, int day, long now) {
         if (s.day != day) {
