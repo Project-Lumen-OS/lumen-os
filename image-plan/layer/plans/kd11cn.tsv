@@ -4,7 +4,7 @@ recipe	x50
 base	arm64	770a1ff4f03c46318e263a1781db749fe419b9627d4b59e81b228c06a286e113	8aa4ae3e96cfd712412e98147d92680044c6c6f1a10674fdecc1ee7a5f45d5a5
 flag	jmgo
 flag	liveonly
-word.ALLOWF	devices/kd11cn/image/kd11cn_blobs_allow.txt
+word.ALLOWF	vendors/jmgo/lines/n5s/image/n5s_blobs_allow.txt
 word.BLOBS_CONF	vendors/jmgo/lines/n5s/image/blobs.conf
 word.MODEL	KD11CN
 word.MPROPF	devices/kd11cn/image/kd11cn_model_prop.txt
@@ -82,7 +82,7 @@ edit	props-word	product/etc/build.prop	-	MODEL=KD11CN	-	-	-	-
 file	-	etc/lumen/blobs.conf	vendors/jmgo/lines/n5s/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	0755	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/kd11cn_blobs_allow.txt	devices/kd11cn/image/kd11cn_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/kd11cn_blobs_allow.txt	vendors/jmgo/lines/n5s/image/n5s_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/vendor_display_size.rc	platform/image/vendor_display_size.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/usr/keylayout/Vendor_000d_Product_3838.kl	vendors/jmgo/lines/n5s/image/keylayout/Vendor_000d_Product_3838.kl	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/usr/keylayout/Vendor_0046_Product_3838.kl	vendors/jmgo/lines/n5s/image/keylayout/Vendor_0046_Product_3838.kl	-	0644	0	0	u:object_r:system_file:s0
