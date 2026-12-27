@@ -26,6 +26,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
+import org.lumen.parental.Door;
 import org.lumen.system.ProjectorApp;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
@@ -39,6 +40,9 @@ import java.util.List;
  * <p>The TvView session is created in onStart and released in onStop (TvView.reset ->
  * HdmiSession.onRelease -> setSurface(null) + releaseTvInputHardware), so the HAL stream and the
  * HDMI audio patch only exist while the viewer is visible.
+ *
+ * <p>No input is tuned, shown or heard before the child lock lets it ({@link HdmiDoor}): without a lock that is known at once. Else the viewer is black
+ * for the moment of the question, closes behind the password screen, and stays with the input that it shows when another one was asked for.
  *
  * <p>Keys: BACK goes to the source while a CEC source on the port gives the picture (stock xhplayer
  * InputActivity.dispatchKeyEvent: hasSignal and isCEC; the hint "HOME leaves" once per
@@ -98,7 +102,10 @@ public class PassthroughActivity extends Activity {
     /** Show the banner again when the picture arrives (set by a tune and when the source was gone). */
     private boolean mBannerOnSignal;
     private ShownInput mInput;
-    private boolean mStarted;
+    private HdmiDoor mDoor;
+    /** The input that the child lock is asked about, null while there is no question out. */
+    private String mWanted;
+    private boolean mStarted, mResumed;
     private long mStartedAt;
     private boolean mVideoAvailable;
     /** The "BACK controls the device, HOME leaves" hint was shown since the viewer came to the front. */
@@ -221,18 +228,22 @@ public class PassthroughActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String id = null;
+        mDoor = new HdmiDoor(this);
         try {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             mInput = new ShownInput(this);
             mTim = HdmiInputs.tim(this);
             buildUi();
-            mInput.set(parseInputId(getIntent()));
+            id = parseInputId(getIntent());
             quietAfter(getIntent());
+            if (id != null) enter(id);
         } catch (Throwable t) {
             Log.e(TAG, "onCreate failed", t);
             mInput = new ShownInput(this);
+            id = null;
         }
-        if (mInput.id() == null || mTvView == null) {
+        if (id == null || mTvView == null) {
             Log.w(TAG, "no usable input in " + getIntent());
             try {
                 HdmiInputs.notify(this, getString(R.string.status_bad_input));
@@ -283,14 +294,48 @@ public class PassthroughActivity extends Activity {
             String id = parseInputId(intent);
             if (id == null) return;
             quietAfter(intent);
-            if (mInput.is(id)) {
-                if (!quiet()) showBanner();
+            if (!onScreen() || !mInput.is(id)) {
+                enter(id);
                 return;
             }
-            mInput.set(id);
-            if (mStarted) tune(true);
+            mDoor.forget();                                        // another input that was asked for meanwhile
+            mWanted = null;
+            if (!quiet()) showBanner();
         });
     }
+
+    /** {@code id} comes to the screen once the child lock lets it. Until then nothing of it is seen or heard, and an input that is on screen stays. */
+    private void enter(String id) {
+        mWanted = null;
+        if (mDoor.open(id)) {
+            show(id);
+            return;
+        }
+        if (!onScreen()) mInput.set(null);
+        mWanted = id;
+        mDoor.ask(id, answer -> {
+            mWanted = null;
+            if (isFinishing() || isDestroyed()) return;
+            if (answer == Door.OPEN) {
+                show(id);
+                return;
+            }
+            Log.i(TAG, id + " is not opened: " + answer);
+            if (answer == Door.UNKNOWN) HdmiInputs.notify(this, getString(R.string.lumen_try_again));
+            if (mInput.id() == null) finish();                     // under the password screen, which opens it again
+            else if (mStarted && !onScreen()) enter(mInput.id());  // back from under that screen before the answer
+        });
+    }
+
+    private void show(String id) {
+        mInput.set(id);
+        if (!mStarted) return;                                     // onStart tunes it
+        tune(true);
+        if (mResumed) focus(mFocus.onResume());
+    }
+
+    /** The input of this viewer is tuned now. */
+    private boolean onScreen() { return mStarted && mInput.id() != null && mInput.is(sShowingInputId); }
 
     @Override
     protected void onStart() {
@@ -301,7 +346,7 @@ public class PassthroughActivity extends Activity {
             // the hint once per visit: stock arms it in InputActivity.onCreate, and its viewer is gone after HOME,
             // ours stays (singleTask) and comes back here
             mBackHintShown = false;
-            if (mInput.id() == null || mTvView == null) return;
+            if (mTvView == null) return;
             if (mTim != null) {
                 try {
                     mTim.registerCallback(mStateCallback, mHandler);
@@ -310,14 +355,23 @@ public class PassthroughActivity extends Activity {
                 }
             }
             PortState.addListener(mRefresh);
-            tune(true);
+            if (mInput.id() != null && mWanted == null) enter(mInput.id());      // back again: it may have to ask once more
         });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        Safe.run(TAG, "onResume", () -> focus(mFocus.onResume()));
+        Safe.run(TAG, "onResume", () -> {
+            mResumed = true;
+            if (onScreen()) focus(mFocus.onResume());              // else show() asks for it: the app before goes on until then
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        mResumed = false;
+        super.onPause();
     }
 
     /** The AudioManager call HdmiFocus asks for: the stock request (GAIN, usage media, content movie, no listener). */
@@ -366,14 +420,22 @@ public class PassthroughActivity extends Activity {
                 }
             }
             if (mInput.is(sShowingInputId)) sShowingInputId = null;
+            mDoor.stopped();
         });
         super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        Safe.run(TAG, "onDestroy", mDoor::gone);
+        super.onDestroy();
     }
 
     private void tune(boolean userVisibleSwitch) {
         String id = mInput.id();
         if (id == null || mTvView == null) return;
         sShowingInputId = id;
+        mDoor.shows(id);
         mInput.forget();
         cancelGoHome();
         mHandler.removeCallbacks(mRetune);

@@ -8,6 +8,9 @@ module    lumen-icons
 # the projector app that shows the Source card and the messages (ProjectorApp); LegacyPrefs: the input settings file of
 # images before the round 2 rename moves to its new name at the first start
 module    lumen-system
+# the child lock: every way to an input ends in this app, so it asks last (HdmiDoor); its words are among the shared ones
+module    lumen-parental
+module    lumen-common-strings
 # the one rule which HDMI-CEC device is a game console, and which one (the glyph and the label of an input)
 file      apps/core/lumen-hdmiports/src/org/lumen/hdmiports/GameDevice.java src/org/lumen/hdmiports/GameDevice.java
 top       apps/tvinput
