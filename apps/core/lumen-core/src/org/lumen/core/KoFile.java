@@ -46,16 +46,19 @@ public final class KoFile {
     private final List<String> undefined = new ArrayList<>();
     private long thisModuleSize = -1;
 
-    private record Section(long name, int type, long offset, long size, int link, long entry) { }
+    private record Section(int name, int type, long offset, long size, int link, long entry) { }
 
-    /** All of it. Whoever reads behind its end gets an exception from it, which {@link #parse} turns into {@link Bad}. */
+    /**
+     * All of it. Whoever reads outside of it, or of a part of it, or at a place that is no int, gets an exception, which {@link #parse}
+     * turns into {@link Bad}.
+     */
     private final ByteBuffer file;
 
     public static KoFile parse(byte[] b) throws Bad {
         if (b == null || b.length > MAX_BYTES) throw new Bad("size");
         try {
             return new KoFile(ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN));
-        } catch (IndexOutOfBoundsException e) {
+        } catch (IndexOutOfBoundsException | ArithmeticException e) {
             throw new Bad("outside the file");
         }
     }
@@ -88,8 +91,8 @@ public final class KoFile {
     }
 
     private Section section(ByteBuffer h) {
-        return is64 ? new Section(h.getInt(0) & U32, h.getInt(4), h.getLong(0x18), h.getLong(0x20), h.getInt(0x28), h.getLong(0x38))
-                : new Section(h.getInt(0) & U32, h.getInt(4), h.getInt(0x10) & U32, h.getInt(0x14) & U32, h.getInt(0x18), h.getInt(0x24) & U32);
+        return is64 ? new Section(h.getInt(0), h.getInt(4), h.getLong(0x18), h.getLong(0x20), h.getInt(0x28), h.getLong(0x38))
+                : new Section(h.getInt(0), h.getInt(4), h.getInt(0x10) & U32, h.getInt(0x14) & U32, h.getInt(0x18), h.getInt(0x24) & U32);
     }
 
     private void modinfo(String section) {
@@ -113,7 +116,7 @@ public final class KoFile {
         int entry = is64 ? 24 : 16;
         if (s.entry() != entry || table.limit() % entry != 0) throw new Bad("symtab");
         for (int at = 0; at < table.limit(); at += entry) {
-            long name = table.getInt(at) & U32;
+            int name = table.getInt(at);
             if (name != 0 && table.getShort(at + (is64 ? 6 : 14)) == SHN_UNDEF) undefined.add(name(names, name));
         }
     }
@@ -127,21 +130,17 @@ public final class KoFile {
     /** An unsigned long of the kernel that the file is for. */
     private long word(int at) { return is64 ? file.getLong(at) : file.getInt(at) & U32; }
 
-    private ByteBuffer part(Section s) throws Bad { return part(s.offset(), s.size()); }
+    private ByteBuffer part(Section s) { return part(s.offset(), s.size()); }
 
-    /** That part of the file, when all of it lies there; both numbers are unsigned. */
-    private ByteBuffer part(long offset, long size) throws Bad {
-        int all = file.limit();
-        if (Long.compareUnsigned(offset, all) > 0 || Long.compareUnsigned(size, all - offset) > 0) throw new Bad("outside the file");
-        return file.slice((int) offset, (int) size).order(ByteOrder.LITTLE_ENDIAN);
+    private ByteBuffer part(long offset, long size) {
+        return file.slice(Math.toIntExact(offset), Math.toIntExact(size)).order(ByteOrder.LITTLE_ENDIAN);
     }
 
     /** The name that begins at {@code at} of a table of names that each end with a 0. */
-    private static String name(ByteBuffer names, long at) throws Bad {
-        for (long end = at; end < names.limit(); end++) {
-            if (names.get((int) end) == 0) return StandardCharsets.UTF_8.decode(names.slice((int) at, (int) (end - at))).toString();
-        }
-        throw new Bad("a name that does not end in its table");
+    private static String name(ByteBuffer names, int at) {
+        int end = at;
+        while (names.get(end) != 0) end++;
+        return StandardCharsets.UTF_8.decode(names.slice(at, end - at)).toString();
     }
 
     // ---- what the kernel asks

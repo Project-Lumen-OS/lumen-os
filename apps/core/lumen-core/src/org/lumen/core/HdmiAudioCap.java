@@ -314,9 +314,10 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         this.<Void>onBridge(() -> {
             Layers without;
             synchronized (this) {
-                if (lease.holder == null || client != null && !client.equals(lease.holder)) return null;
-                without = lease.stock.apply(layers);
+                boolean its = lease.holder != null && (client == null || client.equals(lease.holder));
+                without = its ? lease.stock.apply(layers) : null;
             }
+            if (without == null) return null;
             String r = rebind(without, n -> {
                 lease.holder = null;
                 last = lease.back + why;

@@ -254,6 +254,22 @@ class HdmiAudioCapTest {
         assertThat(c.held()).containsExactly(1, 4);
     }
 
+    /** A bridge that breaks off while it is asked has said as little as one that is not there. */
+    @Test void aBridgeThatBreaksOffIsAskedAgain() {
+        DvBlackCapTest.Later later = new DvBlackCapTest.Later();
+        HdmiAudioCap c = new HdmiAudioCap(over(true), later);
+        bridgeBreaks = true;
+        u.shown = 2;
+        c.startup();
+        assertThat(u.trace).containsNoneOf("reload 2 stock EDID", "unbind");
+        bridgeBreaks = false;
+        u.trace.clear();
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        assertThat(u.trace).containsAtLeast("left", "reload 2 stock EDID").inOrder();
+    }
+
+    private boolean bridgeBreaks;
+
     /** The unit, whose bridge answers so, one after the other, when it is asked at the start what an earlier run has left. */
     private HdmiAudioCap.Unit over(Boolean... answers) {
         List<Boolean> left = new ArrayList<>(Arrays.asList(answers));
@@ -265,6 +281,7 @@ class HdmiAudioCapTest {
 
             @Override public Boolean unbindLeft() {
                 u.trace.add("left");
+                if (bridgeBreaks) throw new IllegalStateException("the bridge breaks off");
                 return left.remove(0);
             }
 
