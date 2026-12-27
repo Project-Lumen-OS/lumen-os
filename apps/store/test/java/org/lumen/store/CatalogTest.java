@@ -101,6 +101,20 @@ public final class CatalogTest {
         bad(StoreAppsTest.catalog(3, module("", build(", \"units\": [\"7175\"]"))));
     }
 
+    /** The log of the Store is all that there is of a refusal, so it says what is wrong and where. */
+    @Test
+    public void aRefusalSaysWhatAndWhere() {
+        String b = build("");
+        assertThat(why(catalog(module("", build(", \"units\": []"))), KEY)).contains("units names no unit");
+        assertThat(why(catalog(module("", b) + ", " + module("", b).replace("module.dynamiclight", "module.other")), KEY)).contains("id dynamic-light twice");
+        assertThat(why(catalog(module("", b)), null)).contains("no module key");
+        String colour = why(catalog(module("", build(", \"colour\": \"red\""))), KEY);
+        assertThat(colour).contains("modules[0].builds[0]");
+        assertThat(colour).doesNotContain("catalog");
+    }
+
+    private static String why(String json, String key) { return assertThrows(Catalog.Bad.class, () -> Catalog.parse(json, key)).getMessage(); }
+
     @Test
     public void levelTokens() {
         assertThat(Catalog.Level.REQUIRED.token()).isEqualTo("required");

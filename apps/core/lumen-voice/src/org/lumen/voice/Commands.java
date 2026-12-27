@@ -70,7 +70,7 @@ public final class Commands {
         Rule(String said, String section) { this(said, (t, m) -> new Cmd(CommandKind.SECTION, section, 0)); }
 
         /** The rest of the words is what the command is about. */
-        static Rule rest(String said, CommandKind kind, int n) { return new Rule(said, (t, m) -> new Cmd(kind, m.group(1).trim(), n)); }
+        Rule(String said, CommandKind kind, int n) { this(said, (t, m) -> new Cmd(kind, m.group(1).trim(), n)); }
     }
 
     private static final Pattern MUCH = Pattern.compile("(намного|гораздо|сильно|much|a lot)", U);
@@ -104,14 +104,14 @@ public final class Commands {
             // time
             new Rule("(который час|сколько времени|сколько сейчас времени|what time|what s the time|current time)", CommandKind.TIME),
             // YouTube search
-            Rule.rest("^(?:(?:найди|найти|поищи|покажи|включи|поставь|search|find|play|show)(?: мне)? )?(.+?) (?:на|в|on|in) (?:ютубе|ютуб|youtube|you tube)$",
+            new Rule("^(?:(?:найди|найти|поищи|покажи|включи|поставь|search|find|play|show)(?: мне)? )?(.+?) (?:на|в|on|in) (?:ютубе|ютуб|youtube|you tube)$",
                     CommandKind.YOUTUBE, 0),
-            Rule.rest("^(?:(?:найди|поищи|открой|включи) )?(?:на |в )?(?:ютубе?|youtube|you tube)(?: найди| поищи| покажи| включи| search| play)? (.+)$",
+            new Rule("^(?:(?:найди|поищи|открой|включи) )?(?:на |в )?(?:ютубе?|youtube|you tube)(?: найди| поищи| покажи| включи| search| play)? (.+)$",
                     CommandKind.YOUTUBE, 0),
             // apps
-            Rule.rest("^(?:открой|открыть|запусти|запустить|зайди в|перейди в|open|launch|start|go to) (.+)$", CommandKind.OPEN_APP, 0),
-            Rule.rest("^(?:включи|включить|turn on) (.+)$", CommandKind.OPEN_APP, 1),                          // n=1: app or search
-            Rule.rest("^(?:найди|найти|поищи|поиск|покажи|хочу посмотреть|хочу смотреть|давай посмотрим|посмотреть|search for|search|find|show me|i want to watch|play the movie|play) (.+)$",
+            new Rule("^(?:открой|открыть|запусти|запустить|зайди в|перейди в|open|launch|start|go to) (.+)$", CommandKind.OPEN_APP, 0),
+            new Rule("^(?:включи|включить|turn on) (.+)$", CommandKind.OPEN_APP, 1),                          // n=1: app or search
+            new Rule("^(?:найди|найти|поищи|поиск|покажи|хочу посмотреть|хочу смотреть|давай посмотрим|посмотреть|search for|search|find|show me|i want to watch|play the movie|play) (.+)$",
                     CommandKind.SEARCH, 0));
 
     public static Cmd parse(String raw) {

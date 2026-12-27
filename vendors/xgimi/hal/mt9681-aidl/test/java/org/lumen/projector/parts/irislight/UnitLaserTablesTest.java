@@ -38,6 +38,7 @@ public final class UnitLaserTablesTest {
         assertThat(tops()).isEqualTo(new int[] {8, 7});
         assertThat(UnitLaserTables.read(dir.toFile()).modes()).containsExactly(0, 16, 24);
         assertThat(UnitLaserTables.read(dir.toFile()).at(40)).isEmpty();
+        for (int[][] table : UnitLaserTables.read(dir.toFile()).at(F7)) assertWithMessage("the ten levels of the menu").that(table).hasLength(10);
     }
 
     /** A mode of the Dangbei S9 Ultra Max has a level behind the last one, as bright as that. Nobody can choose it. */

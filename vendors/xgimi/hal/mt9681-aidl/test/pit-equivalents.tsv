@@ -5,6 +5,5 @@ Mt9681Zoom	read	196	22	changed conditional boundary	a count of 0 becomes 0 or st
 Mt9681Zoom	stop	274	17	replaced boolean return with false for org/lumen/projector/parts/zoom/Mt9681Zoom::stop	this return is only reached with false
 PanTiltShift	close	64	18	replaced boolean return with true for org/lumen/projector/parts/pantilt/PanTiltShift::close	this return is only reached with true
 PanTiltShift	close	67	44	replaced boolean return with false for org/lumen/projector/parts/pantilt/PanTiltShift::close	this return is only reached with false
-UnitLaserTables	tables	126	12	replaced boolean return with true for org/lumen/projector/parts/irislight/UnitLaserTables::tables	no mode of the light was found then, and read refuses a file without one all the same
-UnitLaserTables	tables	128	33	replaced boolean return with true for org/lumen/projector/parts/irislight/UnitLaserTables::tables	no mode of the light was found then, and read refuses a file without one all the same
-UnitLaserTables$Aperture$Segment	name	203	16	replaced return value with "" for org/lumen/projector/parts/irislight/UnitLaserTables$Aperture$Segment::name	an empty name is the folder itself, which is no file, so read takes the other name as for null
+UnitLaserTables	tables	130	32	replaced boolean return with true for org/lumen/projector/parts/irislight/UnitLaserTables::tables	no mode of the light was found then, and read refuses a file without one all the same
+UnitLaserTables$Aperture$Segment	name	202	16	replaced return value with "" for org/lumen/projector/parts/irislight/UnitLaserTables$Aperture$Segment::name	an empty name is the folder itself, which is no file, so read takes the other name as for null
