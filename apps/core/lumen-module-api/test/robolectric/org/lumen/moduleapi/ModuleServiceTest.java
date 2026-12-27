@@ -7,6 +7,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import android.os.Looper;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -24,9 +26,11 @@ public final class ModuleServiceTest {
         final AtomicInteger steps = new AtomicInteger();
         final CountDownLatch waits = new CountDownLatch(1);
         volatile Thread worker;
-        boolean ended;
+        volatile boolean ended;
+        volatile Thread began;
 
         @Override protected void begin() {
+            began = Thread.currentThread();
             onEnd(() -> ended = true);
             work(() -> {
                 worker = Thread.currentThread();
@@ -61,7 +65,9 @@ public final class ModuleServiceTest {
         s.worker.join(TimeUnit.MINUTES.toMillis(1));
         assertThat(s.worker.isAlive()).isFalse();
         assertThat(s.steps.get()).isEqualTo(4);
+        for (int i = 0; i < 6_000 && !s.ended; i++) Thread.sleep(10);
         assertThat(s.ended).isTrue();
+        assertThat(s.began).isNotEqualTo(Looper.getMainLooper().getThread());          // it asks Core, which waits
         assertThat(s.link.call(CoreProtocol.OP_INFO).get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_FAILED);   // not even asked
     }
 

@@ -40,11 +40,14 @@ public final class EyeSwitch {
 
     private static synchronized void run(Context c, String why) {
         if (sFollowed) return;
-        if (sFirst == null) sFirst = !FirstSetup.done(c);
         long t0 = SystemClock.elapsedRealtime();
         Exception last = null;
         while (SystemClock.elapsedRealtime() - t0 < MAX_MS) {
             String before = SystemProperties.get(EyeSequences.EYE_PROP, "");
+            if (sFirst == null) {
+                Boolean over = FirstSetup.read(c);
+                if (over != null) sFirst = !over;
+            }
             try {
                 EyeGmpf vendor = new EyeGmpf();
                 firstStart(c, vendor);
@@ -65,7 +68,7 @@ public final class EyeSwitch {
     /** Throws while the vendor does not take it, so it is tried again. */
     private static void firstStart(Context c, EyeHal vendor) throws Exception {
         SharedPreferences kept = c.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (kept.getBoolean(K_FIRST_DONE, false)) return;
+        if (kept.getBoolean(K_FIRST_DONE, false) || sFirst == null) return;     // nobody knows: the switch stays, asked again at the next start
         if (sFirst && MenuController.profile(c).has(FeatureId.EYE) && !EyeSequences.eyeSwitch(vendor, SystemProperties::set)) {
             if (!EyeSequences.eyeSet(vendor, SystemProperties::set, true)) throw new IllegalStateException("61 on, and 62 still says off");
             Log.i(Unit.TAG, "eye switch: off at the first start of Lumen, switched on");

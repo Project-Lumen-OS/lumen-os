@@ -128,7 +128,7 @@ public final class ParentalClient {
         // Home answers and has no door: that of an image older than this app, which came through the Store. It tells its state, and can put no
         // password screen up for us
         ParentalState s = read(c);
-        return s != null && !ParentalRules.needsPin(s, key) ? Door.OPEN : Door.UNKNOWN;
+        return s != null && !ParentalRules.asksAnOlderHome(s, key, System.currentTimeMillis()) ? Door.OPEN : Door.UNKNOWN;
     }
 
     private static Door within(Future<Door> answer) {

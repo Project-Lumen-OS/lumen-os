@@ -5,6 +5,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.os.Binder;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -22,11 +23,12 @@ import java.util.function.Supplier;
 /**
  * The service of a Store module that runs while the row it serves is on ("Modules
  * that run"): Lumen Core binds it (action CoreProtocol.ACTION_RUN, guarded by CoreProtocol.HOST_PERMISSION, so only
- * this image's platform-signed apps can) while the row is on and Android is awake, and unbinds it otherwise. On create
- * the session opens with a Binder of this process (Core's kill switch watches it), and the module makes its rule in
+ * this image's platform-signed apps can) while the row is on and Android is awake, and unbinds it otherwise. Every
+ * question to Core waits for its answer, so none is asked on the main thread: after create, on one thread that all module services of the process
+ * share, the session opens with a Binder of this process (Core's kill switch watches it), and the module makes its rule in
  * {@link #begin} and says what is to become of it: {@link #work}, a loop on a thread of its own; {@link #onEvent}, what
  * hears Core's events; {@link #hud}, its fields on the picture HUD; {@link #onEnd}, what cleans up. On destroy the threads
- * stop, the module cleans up and the session closes: Core gives back anything still held, and nothing goes to Core after
+ * stop, and on that same thread the module cleans up and the session closes: Core gives back anything still held, and nothing goes to Core after
  * that. The module's rule talks to Core only through {@link #link}.
  */
 public abstract class ModuleService extends Service {
@@ -35,6 +37,8 @@ public abstract class ModuleService extends Service {
     protected static final long DONE = -1L;
     /** A step that threw is done again after this long. */
     private static final long RETRY_MS = 1000L;
+    /** One thread for the beginning and the end of every module service of this process, so that an end and the next beginning keep their order. */
+    private static Handler sLife;
     private final Binder token = new Binder();
     private final Binder bound = new Binder();
     private final List<Thread> threads = new ArrayList<>();
@@ -46,7 +50,7 @@ public abstract class ModuleService extends Service {
     private Supplier<String[]> fields = () -> null;
     private HudFields hud;
 
-    /** The module starts (the session is open), on the main thread: what waits for Core belongs into {@link #work}. */
+    /** The module starts (the session is open), on a thread beside the main one, so it may ask Core; what goes on belongs into {@link #work}. */
     protected abstract void begin() throws Exception;
 
     /** In {@link #begin}: {@code rule} hears every Core event, its name (CoreProtocol.EV_*) and its value, on one watcher thread. */
@@ -59,7 +63,7 @@ public abstract class ModuleService extends Service {
     protected final void hud(Supplier<String[]> fields) { this.fields = fields; }
 
     /**
-     * In {@link #begin}: {@code cleanUp} runs when the service ends, on the main thread; the threads have been told to stop. What the module
+     * In {@link #begin}: {@code cleanUp} runs when the service ends, on the thread of {@link #begin}; the threads have been told to stop. What the module
      * holds in Core comes back by itself.
      */
     protected final void onEnd(Runnable cleanUp) { ends.add(cleanUp); }
@@ -116,9 +120,23 @@ public abstract class ModuleService extends Service {
         }
     }
 
+    private static synchronized Handler life() {
+        if (sLife == null) {
+            HandlerThread t = new HandlerThread("lumen-module-life");
+            t.start();
+            sLife = new Handler(t.getLooper());
+        }
+        return sLife;
+    }
+
     @Override public void onCreate() {
         super.onCreate();
         link = new ModuleLink(CoreClient.port(this));
+        life().post(this::startModule);
+    }
+
+    private void startModule() {
+        if (stopped) return;                                           // ended before it began: nothing is open
         if (!link.open(token)) Log.w(tag(), "no Core session: Core takes back what the module holds when it falls silent");
         try {
             begin();
@@ -182,11 +200,13 @@ public abstract class ModuleService extends Service {
         synchronized (threads) {
             for (Thread t : threads) t.interrupt();
         }
-        try {
-            ends.forEach(Runnable::run);
-        } finally {
-            link.close();
-        }
+        life().post(() -> {
+            try {
+                ends.forEach(Runnable::run);
+            } finally {
+                link.close();
+            }
+        });
         super.onDestroy();
     }
 

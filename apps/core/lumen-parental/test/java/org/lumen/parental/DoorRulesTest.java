@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Who is let in at the door of the child lock: what every app may know by itself ({@link LockSign}), and what the password opens ({@link Opening}). */
 final class DoorRulesTest {
+    private static final long NOW = 1_798_000_000_000L;
     private static final String BOOT = "3f1c", FILMS = "com.films", KIDS = "com.kids", HDMI1 = "input:org.lumen.tvinput/.HdmiInputService/HW1",
             HDMI2 = "input:org.lumen.tvinput/.HdmiInputService/HW2";
 
@@ -106,6 +107,27 @@ final class DoorRulesTest {
         ParentalRules.lockOff(s);
         assertThat(ParentalRules.asks(s, HDMI2, true, true)).isFalse();
         assertThat(LockSign.of(s, BOOT, false, true)).isEqualTo("lock=0\n");
+    }
+
+    /** Lumen Core that came through the Store over an image whose Home has no door: what that Home tells is all there is. */
+    @Test void anOlderHomeIsAskedForNothingThatItWouldHaveAsked() {
+        String hdmi = ParentalRules.INPUT_PREFIX + "hdmi1";
+        ParentalState s = new ParentalState();
+        assertThat(ParentalRules.asksAnOlderHome(s, hdmi, NOW)).isFalse();
+        s.lockOn = true;
+        s.allowed.add(hdmi);
+        assertThat(ParentalRules.asksAnOlderHome(s, hdmi, NOW)).isFalse();
+        s.bootPin = true;                                             // picked by the parent, and still behind the password of the power on
+        assertThat(ParentalRules.asksAnOlderHome(s, hdmi, NOW)).isTrue();
+        s.bootPin = false;
+        s.childMode = true;
+        s.dailyMin = 30;
+        s.usedToday = 30;                                             // the day is used up: what is picked asks too
+        assertThat(ParentalRules.asksAnOlderHome(s, hdmi, NOW)).isTrue();
+        s.usedToday = 29;
+        assertThat(ParentalRules.asksAnOlderHome(s, hdmi, NOW)).isFalse();
+        s.restUntil = NOW + 60_000;
+        assertThat(ParentalRules.asksAnOlderHome(s, hdmi, NOW)).isTrue();
     }
 
     @Test void thePasswordLetsInOnceAndForThatOneInput() {
