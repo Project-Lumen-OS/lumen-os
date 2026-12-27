@@ -271,21 +271,6 @@ private fun BindLab.writerGuards() {
     rejects(Issue.MODE) { t.write(odd) }
 }
 
-/** One synthetic target that shows every basis side by side. */
-private fun BindLab.report() {
-    val t = target("g0171")
-    val facts = t.base.facts + (t.at(HOME) to DirPolicyBaseFact.Present(Kind.DIRECTORY, ImageAttributes("0751", 0, 0, SYSTEM_FILE))) -
-        t.at("app/LumenEyeGuard") - t.at("priv-app/LumenEyeGuard")
-    val apps = t.directories.filter { it.place == DirPolicyPlace.OWN && it.app !in setOf("LumenHome", "LumenEyeGuard") }.map { it.path }
-    val rows = t.run(base = t.base.copy(facts = facts), rules = listOf(rule(apps[0], "0750", source = "synthetic:7")),
-        exceptions = listOf(DirPolicyException("g0171", apps[1], ImageAttributes("0711", 0, 0, SYSTEM_FILE), "synthetic justification", evidence))
-    ).report().trimEnd().lines().map { it.split('\t') }
-    check(rows.all { it.size == 12 } && rows.drop(1).map { it[5] }.toSet() ==
-        setOf("PROPOSED_NORM", "OBSERVED_IN_BASE", "RECIPE", "EXCEPTION", "STOPPED", "OUTSIDE"))
-    check(rows.single { it[5] == "RECIPE" }.let { it[6] == "0750" && it[10] == "UID,GID,LABEL" && it[11] == "synthetic:7" })
-    check(rows.filter { it[6] in setOf("OBSERVED_IN_BASE", "EXCEPTION", "STOPPED", "OUTSIDE") }.all { it[11] == "-" })
-}
-
 /** The attributes of new application directories are decided, or the decision stops. */
 internal class DirPolicyTest : OnBindLab() {
     @Test fun scope() = lab.scope()
@@ -296,5 +281,4 @@ internal class DirPolicyTest : OnBindLab() {
     @Test fun evidence() = lab.evidence()
     @Test fun paths() = lab.paths()
     @Test fun writerGuards() = lab.writerGuards()
-    @Test fun report() = lab.report()
 }

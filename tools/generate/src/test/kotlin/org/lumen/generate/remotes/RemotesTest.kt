@@ -6,8 +6,8 @@ import com.google.common.truth.Truth.assertWithMessage
 import java.io.File
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.generate.Refused
 import org.lumen.generate.Tree
+import org.lumen.models.TableRefused
 
 /** Small tables of the remotes, and what is refused when one row of them says something else. */
 class RemotesTest {
@@ -44,7 +44,7 @@ class RemotesTest {
 
     @Test fun `every remote that is left has no picture of its focus key`() {
         for (rows in listOf(listOf("B1 front - - -"), listOf("* front - - -"), listOf("* - - - -", "B1 front - - -"), listOf("B1||B2 front - - -", "* - - - -"))) {
-            assertWithMessage("$rows").that(runCatching { made(sound + ("focus_guide" to listOf("match token stock_picture stock_text key") + rows)) }.exceptionOrNull()).isInstanceOf(Refused::class.java)
+            assertWithMessage("$rows").that(runCatching { made(sound + ("focus_guide" to listOf("match token stock_picture stock_text key") + rows)) }.exceptionOrNull()).isInstanceOf(IllegalArgumentException::class.java)
         }
     }
 
@@ -80,7 +80,7 @@ class RemotesTest {
         )
         for ((table, row, why) in refused) {
             val wrong = runCatching { made(sound + (table to sound.getValue(table) + row)) }.exceptionOrNull()
-            assertWithMessage("$table $row").that(wrong).isInstanceOf(Refused::class.java)
+            assertWithMessage("$table $row").that(wrong).isInstanceOf(TableRefused::class.java)
             assertWithMessage("$table $row").that(wrong).hasMessageThat().contains(why)
             assertThat(wrong).hasMessageThat().contains("$table.tsv:${sound.getValue(table).size + 1}: ")
         }

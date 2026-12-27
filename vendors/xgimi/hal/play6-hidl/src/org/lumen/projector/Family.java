@@ -64,7 +64,7 @@ public final class Family {
         return org.lumen.projector.hal.Play6Gmpf.nuiReaderReady();
     }
 
-    /** No vendor UI watchdog on the Play 6: 114 / 115 are banned there (devices/g0058/hal/banned.tsv). */
+    /** No vendor UI watchdog on the Play 6: 114 / 115 are banned there (banned.tsv in vendors/xgimi/hal-tables/gmpf-hidl). */
     public static void eyeWatchdog(boolean on) {
     }
 
