@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.Callable;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -310,7 +311,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
             if (client != null && !lease.of(client)) return;      // nothing of its
             steps++;
         }
-        onBridge(() -> {
+        this.<Void>onBridge(() -> {
             Layers without;
             synchronized (this) {
                 if (lease.holder == null || client != null && !client.equals(lease.holder)) return null;
@@ -321,12 +322,12 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
                 last = lease.back + why;
             });
             if (r != null && !BRIDGE.equals(r)) stockAll(lease.back + why);      // its copies never stay
-            return r;
+            return null;
         });
     }
 
     /** Does {@code job} with the bridge for itself; the caller has counted it in {@link #steps}. */
-    private String onBridge(Supplier<String> job) {
+    private <T> T onBridge(Supplier<T> job) {
         try {
             synchronized (io) {
                 return job.get();
@@ -367,7 +368,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     private String compose(Layers next, Map<String, byte[]> copies, Map<Integer, String> inputs) {
         Map<String, byte[]> stock = stock();
         if (stock.isEmpty() || stock.size() > MAX_FILES) return EDID;
-        for (String name : stock.keySet()) if (EdidCap.port(name) <= 0) return EDID;
+        for (String name : stock.keySet()) if (EdidCap.port(name) == EdidCap.NONE) return EDID;
         if (!learn(stock).containsAll(next.dvOff())) return NO_DV;
         for (Map.Entry<String, byte[]> f : stock.entrySet()) {
             String name = f.getKey();
@@ -433,17 +434,22 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
 
     /** {@link #left} says whether a copy still lies there. If so it is asked again (Debt, the next input on screen), the next bind replaces it, a reboot drops it. */
     private void unbind() {
+        if (left != Left.UNKNOWN) {
+            left = Boolean.TRUE.equals(answer(unit::unbind)) ? Left.NOTHING : Left.COPIES;
+            return;
+        }
+        Boolean were = answer(unit::unbindLeft);
+        if (were == null) return;
+        if (were) anyMayHoldACopy();
+        left = Left.NOTHING;
+    }
+
+    /** What the bridge says, null when it says nothing. */
+    private static Boolean answer(Callable<Boolean> question) {
         try {
-            if (left == Left.UNKNOWN) {
-                Boolean were = unit.unbindLeft();
-                if (were == null) return;
-                if (were) anyMayHoldACopy();
-                left = Left.NOTHING;
-            } else {
-                left = unit.unbind() ? Left.NOTHING : Left.COPIES;
-            }
+            return question.call();
         } catch (Exception e) {
-            if (left == Left.NOTHING) left = Left.COPIES;
+            return null;
         }
     }
 
@@ -483,7 +489,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     private Set<Integer> learn(Map<String, byte[]> stock) {
         Set<Integer> ports = new TreeSet<>();
         stock.forEach((name, edid) -> {
-            if (EdidCap.port(name) > 0 && EdidDolby.hasDv(edid)) ports.add(EdidCap.port(name));
+            if (EdidCap.port(name) != EdidCap.NONE && EdidDolby.hasDv(edid)) ports.add(EdidCap.port(name));
         });
         synchronized (this) {
             dvPorts = ports;

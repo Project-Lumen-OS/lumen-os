@@ -2,6 +2,7 @@
 package org.lumen.netapi
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import java.security.SecureRandom
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -401,7 +402,7 @@ class CommandsTest {
         p.lens = Projector.LensMemory(listOf(Projector.LensSlot(2, "Wide")), 2, false)
         val r = Router(p, pairing)
         val commands = (Http.parse(call("GET", "/v1/capabilities", r = r).body) as Map<*, *>)["commands"] as List<*>
-        assertThat(commands).contains("lens/memory/{id}/recall")
+        assertWithMessage("what has a place for a number stands behind all that a button can send as it is").that(commands.last()).isEqualTo("lens/memory/{id}/recall")
         for (c in commands) {
             val res = call("POST", "/v1/" + c.toString().replace("{id}", "2"), r = r)
             assertThat(res.status).isEqualTo(200)

@@ -222,19 +222,19 @@ public final class DvBlackCap implements CoreCalls.Capability {
             if (!client.equals(holder) && !client.equals(setting)) return;
             steps++;
         }
-        inTurn(() -> {
+        this.<Void>inTurn(() -> {
             if (!client.equals(holder())) return null;          // its set was refused, or an earlier release did it
             String r = giveBack(Debt.FIRST_MS);
             synchronized (this) {
                 holder = null;
                 last = "back: " + why + (r == null ? "" : " (" + r + ")");
             }
-            return r;
+            return null;
         });
     }
 
     /** Does {@code job} with the unit for itself; the caller has counted it in {@link #steps}. */
-    private String inTurn(Supplier<String> job) {
+    private <T> T inTurn(Supplier<T> job) {
         try {
             synchronized (io) {
                 return job.get();

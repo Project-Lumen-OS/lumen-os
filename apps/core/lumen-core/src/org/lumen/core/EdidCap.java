@@ -91,10 +91,13 @@ public final class EdidCap implements CoreCalls.Capability {
                 && b.length <= MAX_BYTES && b.length % BLOCK == 0;
     }
 
-    /** The input of a stock file name (1..4), -1 for any other name. */
+    /** No input: what {@link #port} says of any other name. */
+    static final int NONE = -1;
+
+    /** The input of a stock file name (1..4). */
     public static int port(String name) {
         Matcher m = NAME.matcher(name == null ? "" : name);
-        return m.matches() ? Integer.parseInt(m.group(1)) : -1;
+        return m.matches() ? Integer.parseInt(m.group(1)) : NONE;
     }
 
     private static Map<String, Object> answer(Map<String, byte[]> files, boolean data) {

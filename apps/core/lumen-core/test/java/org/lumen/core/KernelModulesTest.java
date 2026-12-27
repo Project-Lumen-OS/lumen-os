@@ -45,6 +45,8 @@ class KernelModulesTest {
         final List<String> blocked = new ArrayList<>();
         /** the next load answers this status ("failed oops") with a failed line for its last module */
         String failNext;
+        /** what the loader says of the kernel module that failed, if that is more than its status */
+        String failedLine = "";
         /** every unload answers "refused busy" and takes nothing out */
         boolean unloadRefused;
         /** nothing is kept any more */
@@ -124,7 +126,7 @@ class KernelModulesTest {
                     + (disabledLock ? 1 : 0) + "\n");
             for (Map.Entry<String, String> e : loaded.entrySet()) r.append("loaded ").append(e.getKey()).append(' ').append(e.getValue()).append('\n');
             for (String b : blocked) r.append("blocked ").append(b).append('\n');
-            r.append(failed);
+            r.append(failed).append(failedLine);
             return r.toString();
         }
     }
@@ -420,6 +422,15 @@ class KernelModulesTest {
     }
 
     // ---- the loader's answers
+
+    /** The loader has one reason for the request and a closer one for the kernel module that failed: the module reads that one. */
+    @Test void aFailedKernelModuleHasItsOwnReason() throws Exception {
+        unit.failNext = "failed oops";
+        unit.failedLine = "failed lumen_test " + Signers.sha256Hex(client) + " cfi\n";
+        Map<String, Object> r = call("load", MODULE);
+        assertThat(reason(r)).isEqualTo("oops");
+        assertThat((String[]) r.get(CoreProtocol.KEY_REASONS)).asList().containsExactly("cfi");
+    }
 
     @Test void theLoadersRefusalOrFailureIsTheAnswer() throws Exception {
         unit.failNext = "failed oops";

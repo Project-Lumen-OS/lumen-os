@@ -148,8 +148,9 @@ public final class Router implements HttpServer.Handler {
         add("PUT", V + "picture/mute", true, picture, (r, id) -> control.pictureMute(body(r)));
         command("focus/auto", () -> settings.has("focus.af_now"), (r, id) -> settings.autofocus());
         SETTINGS.forEach((path, f) -> {
-            add("GET", V + path, true, () -> settings.has(f), (r, id) -> settings.setting(f));
-            add("PUT", V + path, true, () -> settings.has(f), (r, id) -> settings.setting(f, body(r)));
+            BooleanSupplier here = () -> settings.has(f);
+            add("GET", V + path, true, here, (r, id) -> settings.setting(f));
+            add("PUT", V + path, true, here, (r, id) -> settings.setting(f, body(r)));
         });
         ACTIONS.forEach((path, f) -> command(path, () -> settings.has(f), (r, id) -> settings.action(f)));
         SCREENS.forEach((path, f) -> add("POST", V + path, true, () -> settings.has(f), (r, id) -> settings.screen(f, body(r))));

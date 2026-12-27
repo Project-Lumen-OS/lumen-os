@@ -267,6 +267,9 @@ class CecCapTest {
     @Test void theFrameworkSayingNoIsFailed() {
         unit.ok = false;
         assertThat(reason(send(0x05, 0x36))).isEqualTo(CoreProtocol.CEC_FAILED);
+        assertThat(reason(send(0x04, 0x89, 0x01))).isEqualTo(CoreProtocol.CEC_FAILED);
+        assertThat(reason(send(0x04, 0x86, 0x20, 0x00))).isEqualTo(CoreProtocol.CEC_FAILED);
+        assertThat(reason(send(0x04, 0x44, 0x00))).isEqualTo(CoreProtocol.CEC_FAILED);
     }
 
     @Test void hexIsTheDumpsOwnWriting() {

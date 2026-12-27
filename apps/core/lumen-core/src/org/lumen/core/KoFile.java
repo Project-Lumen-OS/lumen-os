@@ -69,7 +69,7 @@ public final class KoFile {
         if (u16(16) != ET_REL) throw new Bad("not a relocatable module");
         machine = u16(18);
         int header = is64 ? 64 : 40, count = u16(is64 ? 0x3c : 0x30), names = u16(is64 ? 0x3e : 0x32);
-        if (u16(is64 ? 0x3a : 0x2e) != header || count > MAX_SECTIONS || names >= count) throw new Bad("sections");
+        if (u16(is64 ? 0x3a : 0x2e) != header || count > MAX_SECTIONS) throw new Bad("sections");
         ByteBuffer headers = part(word(is64 ? 0x28 : 0x20), (long) count * header);
         List<Section> sections = new ArrayList<>();
         for (int i = 0; i < count; i++) sections.add(section(headers.slice(i * header, header).order(ByteOrder.LITTLE_ENDIAN)));
@@ -81,7 +81,6 @@ public final class KoFile {
                 case ".gnu.linkonce.this_module" -> thisModuleSize = s.size();
                 default -> {
                     if (s.type() != SHT_SYMTAB) break;
-                    if (Integer.compareUnsigned(s.link(), count) >= 0) throw new Bad("symtab without its names");
                     symbols(s, part(sections.get(s.link())));
                 }
             }
