@@ -42,7 +42,7 @@ lumen doctor
 
 The guides say `./gradlew <task>`, in the container it is `lumen <task>`. `/work` is the clone and `/cache` keeps everything that is downloaded. A directory of your computer that the build has to see needs a `-v` of its own. The list of the programs is `tools/container/programs.tsv`. The rows with `tests` are only for the [tests of the scripts of a projector](TESTING.md#scripts-of-a-projector-and-our-c-programs), those with `release` for a [release](RELEASE.md).
 
-The programs that pack an image decide its bytes. With another version of them you still get an image, but it can differ from ours, and `doctor` says so. For a release this is an error, and so is everything else that only a release needs: `./gradlew doctor -Prelease=true`.
+The programs that pack an image decide its bytes. With another version of them you still get an image, but it can differ from ours, and `doctor` says so. The version alone does not say it: Ubuntu builds each of them twice, once for every amd64 and once for newer processors (amd64v3), and a computer that is set to the second gets other bytes. `install.sh` takes the first one, out of the archive as it was on the day of the container, and compares each file with the table. For a release this is an error, and so is everything else that only a release needs: `./gradlew doctor -Prelease=true`.
 
 ## The files
 
