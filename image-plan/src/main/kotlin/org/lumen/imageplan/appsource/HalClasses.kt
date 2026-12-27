@@ -34,7 +34,11 @@ internal object HalClasses {
             "\n    // ${of.first} on ${of.second.version}\n" + all.joinToString("") { (row, code, other) -> constant(row, "${row["name"]}_V${other.version.filter(Char::isDigit)}", "$code") }
         }
         // An app for one library compares it with that of its projector before the first call. One for several asks the vendor itself which it has.
-        val library = if (hal.firmwares.map { it.answer }.distinct().size == 1) "\n    /** The SHA-256 of the stock library that the numbers are from (StockLibrary). */\n    static final String LIBRARY = \"${main.answer}\";\n" else ""
+        val library = if (hal.firmwares.map { it.answer }.distinct().size > 1) "" else {
+            val others = hal.tables.first { main in it.firmwares.values }.firmwares.values.map { it.answer }.distinct() - main.answer
+            "\n    /** The SHA-256 of the stock library that the numbers are from, and those of the other firmwares that we have read (StockLibrary). */\n    static final String LIBRARY = \"${main.answer}\";\n" +
+                "    static final String[] OTHER_LIBRARIES = {${others.joinToString(",") { "\n            \"$it\"" }}\n    };\n"
+        }
         return head(list) + """
             package org.lumen.projector.hal;
 

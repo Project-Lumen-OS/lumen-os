@@ -61,7 +61,7 @@ class HalCodesTest {
 
     @Test fun `the class beside an adapter has the numbers of the first firmware`() {
         val lines = HalCodes.make(tree()).getValue("vendors/v/hal/lamp/src/org/lumen/projector/hal/HalCodes.java")!!.lines()
-        assertThat(lines).containsAtLeast("package org.lumen.projector.hal;", "final class HalCodes {", "    static final String LIBRARY = \"1111\";", "    // ILamp", "    static final HidlCode LAMP_GET = new HidlCode(1, \"get\", \"-\");",
+        assertThat(lines).containsAtLeast("package org.lumen.projector.hal;", "final class HalCodes {", "    static final String LIBRARY = \"1111\";", "    static final String[] OTHER_LIBRARIES = {", "            \"2222\",", "            \"3333\"", "    // ILamp", "    static final HidlCode LAMP_GET = new HidlCode(1, \"get\", \"-\");",
             "    static final HidlCode LAMP_SET = new HidlCode(2, \"set\", \"0..3\");", "    // ILens", "    static final HidlCode LENS_GO = new HidlCode(7, \"go\", null);", "    static final HidlCode LENS_MEMORY = null;",
             "    // IBase", "    static final HidlCode BASE_CHAIN = new HidlCode(0x0f485348, \"getHashChain\", null);", "}").inOrder()
     }

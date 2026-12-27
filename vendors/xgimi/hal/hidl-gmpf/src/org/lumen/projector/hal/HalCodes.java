@@ -6,8 +6,15 @@ package org.lumen.projector.hal;
 final class HalCodes {
     private HalCodes() {}
 
-    /** The SHA-256 of the stock library that the numbers are from (StockLibrary). */
+    /** The SHA-256 of the stock library that the numbers are from, and those of the other firmwares that we have read (StockLibrary). */
     static final String LIBRARY = "8171dc93c01ba176e9b31eea6e93fb6dd34cc454ca330333efce93f78692b571";
+    static final String[] OTHER_LIBRARIES = {
+            "e2eb296e2597e45fc1bae5c9e8982bfe2c3fb6fd6c5bea28bfb097013a3c25de",
+            "842a571006eb593feb2c628ba4140a7c73f0d4cc6b136db1f3dbba7085caacab",
+            "635b586c08c7716bc0a74a3d9aab0c775704e13e2d505e522c08c29934f37017",
+            "4bcb67c88f184110c2285d0e3a2a45318391e89754f46b404dc754132ab4be83",
+            "7092e3d0c67ee0fd95fdfb5558b36173620df68b83aac7b76be400c3f26f6bc7"
+    };
 
     // IGmpf
     static final HidlCode GMPF_GET_SOUND_PROCESS_TYPE = new HidlCode(26, "getSoundProcessType", null);
@@ -235,6 +242,12 @@ final class HalCodes {
     static final HidlCode GMPF2_GET_CONSOLE_ID = null;
     static final HidlCode GMPF2_SET_CONSOLE_ID = null;
     static final HidlCode GMPF2_SET_CONSOLE_CMD = null;
+    static final HidlCode GMPF2_GET_NIMBLE_OPTICAL_POS_LIST = null;
+    static final HidlCode GMPF2_GET_CUR_NIMBLE_OPTICAL_STATUS = null;
+    static final HidlCode GMPF2_CREATE_NIMBLE_OPTICAL_POS = null;
+    static final HidlCode GMPF2_UPDATE_NIMBLE_OPTICAL_POS = null;
+    static final HidlCode GMPF2_DELETE_NIMBLE_OPTICAL_POS = null;
+    static final HidlCode GMPF2_EXECUTE_NIMBLE_OPTICAL_POS = null;
 
     // IGmpf
     static final HidlCode GMPF_SET_SYSTEM_LISTENER = null;
