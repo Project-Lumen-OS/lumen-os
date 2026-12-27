@@ -88,8 +88,8 @@ final class LensHold {
     /** Any key DOWN of the page but OK / BACK (stock DisplacementView isFirst): setKstPrepare(true, 1) once. */
     void firstKey() throws Exception {
         if (prepared) return;
+        GeometryOwed.mustOwe(GeometryOwed.prepare(GeometryHal.PREPARE_SHIFT));
         prepared = true;
-        GeometryOwed.owe(GeometryOwed.prepare(GeometryHal.PREPARE_SHIFT));
         h.kstPrepare(true, GeometryHal.PREPARE_SHIFT);
     }
 

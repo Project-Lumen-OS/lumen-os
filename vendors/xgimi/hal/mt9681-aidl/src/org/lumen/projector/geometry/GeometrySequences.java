@@ -223,11 +223,8 @@ public final class GeometrySequences {
         @Override public void start() throws Exception {
             if (active) return;
             active = true;
-            akPaused = GeometryOwed.moveAkPaused() || h.get(HalToggle.MOVE_AK);
-            if (akPaused) {
-                GeometryOwed.pauseMoveAk(GeometryOwed.ANGLES_AK);
-                h.moveAkTriggerSet(false);
-            }
+            akPaused = (GeometryOwed.moveAkPaused() || h.get(HalToggle.MOVE_AK)) && GeometryOwed.pauseMoveAk(GeometryOwed.ANGLES_AK);
+            if (akPaused) h.moveAkTriggerSet(false);
             h.motionCalSet(true);
         }
 

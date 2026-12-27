@@ -123,6 +123,31 @@ public final class GeometrySessionTest {
         }
     }
 
+    /** What the disk does not know of nobody would close after a crash. */
+    @Test
+    void whatCannotBeWrittenDownIsNotOpened() throws Exception {
+        Set<String> refused = new HashSet<>(Set.of(GeometryOwed.SCREEN, GeometryOwed.prepare(0), GeometryOwed.MOVE_AK));
+        OwedCalls.Memory disk = new OwedCalls.Memory();
+        GeometryOwed.install(new OwedCalls(new OwedCalls.Store() {
+            @Override public boolean get(String key) { return disk.get(key); }
+
+            @Override public boolean put(String key, boolean on) { return !(on && refused.contains(key)) && disk.put(key, on); }
+        }, (key, e) -> { }));
+        GeometrySession s = new GeometrySession(vendor, GeometrySession.Kind.KEYSTONE);
+        assertThrows(OwedCalls.NotKept.class, s::open);
+        s.key();
+        s.close();
+        assertThat(sent).isEmpty();
+        refused.remove(GeometryOwed.SCREEN);
+        s.open();
+        assertWithMessage("the keystone after a move goes on").that(sent).containsExactly(SCREEN_ON);
+        assertThrows(OwedCalls.NotKept.class, s::key);
+        refused.clear();
+        s.key();
+        s.close();
+        assertThat(sent).containsExactly(SCREEN_ON, ENTER, LEAVE, SCREEN_OFF).inOrder();
+    }
+
     /** While the level angles pause it the vendor says that the keystone after a move is off. The page needs the pause until it closes. */
     @Test
     void aPageTakesOverThePauseOfTheLevelAngles() throws Exception {

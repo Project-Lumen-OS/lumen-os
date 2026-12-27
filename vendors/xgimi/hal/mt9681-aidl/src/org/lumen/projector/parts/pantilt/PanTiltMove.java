@@ -101,10 +101,8 @@ public final class PanTiltMove {
 
     /** PtzViewModel.init: getAccTriggerAK(); when on, temporarySwitchTrigger(2, false) while the page is open. */
     public void open() throws Exception {
-        ak = GeometryOwed.moveAkPaused() || h.moveAk();
-        if (!ak) return;
-        GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
-        h.moveAkTriggerSet(false);
+        ak = (GeometryOwed.moveAkPaused() || h.moveAk()) && GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
+        if (ak) h.moveAkTriggerSet(false);
     }
 
     /** One arrow down or its repeat (PtzViewModel.onKey ACTION_DOWN, then displacementCheckPoint at the edge). */
@@ -112,8 +110,8 @@ public final class PanTiltMove {
         int d = direction(way);
         head.feed();
         if (!prepared) {
+            GeometryOwed.mustOwe(GeometryOwed.prepare(GeometryHal.PREPARE_SHIFT));
             prepared = true;
-            GeometryOwed.owe(GeometryOwed.prepare(GeometryHal.PREPARE_SHIFT));
             h.kstPrepare(true, GeometryHal.PREPARE_SHIFT);
         }
         int r = h.translate(d, true);

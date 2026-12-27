@@ -23,7 +23,7 @@ final class Mt9681Lens implements LensSnapshot.Lens {
     }
 
     @Override public void zoomStart() throws Exception {
-        GeometryOwed.owe(GeometryOwed.ZOOM);
+        GeometryOwed.mustOwe(GeometryOwed.ZOOM);
         h.zoomStart();
     }
 

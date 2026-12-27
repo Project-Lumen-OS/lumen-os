@@ -133,7 +133,7 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
     @Override public int refusal() { return KeystoneRule.refusal(g, g2); }
 
     @Override public boolean open(String who) throws Exception {
-        OwedStore.calls(app).owe(OWED);
+        if (!OwedStore.calls(app).owe(OWED)) return false;
         Log.i(TAG, "open: " + Family.zoomEnter(g, g2));
         return true;
     }

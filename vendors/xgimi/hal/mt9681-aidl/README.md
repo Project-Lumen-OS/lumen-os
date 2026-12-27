@@ -44,6 +44,7 @@ the row and its words        the stock's order of calls        one method, one c
 - **After every write the vendor is asked again.** The menu shows what it answers. A value that none of the options names is the word "" (`Mt9681Rows.word`): the list stays open and says Other.
   A read that fails throws, and the row stays without a value. A row that means nothing now, as those of an HDMI input without one, is hidden.
 - **The rules answer from the state that they are given**, never from what was read last: `Mt9681Features.Reads` goes with it (`MenuState.source`).
+- **Nothing is taken without its mark.** `GeometryOwed.owe` and `Marks` say whether the disk has it, and without it the call does not go out ([docs/STATE.md](../../../../docs/STATE.md#what-lumen-borrows)).
 - **The light has to come back.** Whoever puts it out asks again until the vendor has taken the on (`Mt9681LampOff`, `VendorSleep`, `Mt9681SwitchBlank`), until the next word about the light.
 - **A vendor that starts again knows nothing.** `VendorEvents` waits for each new process, gives it the callbacks, and then everybody who asked with `whenConnected` tells it
   what it has to know: the path of the sound, the input on the window, the equalizer, the held picture values, the stop of a motor that got lost. `VendorRestartTest` plays it over the whole app.

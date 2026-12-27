@@ -66,11 +66,11 @@ public final class Play6AdjustSession {
 
     // ------------------------------------------------------------------ open
     /**
-     * HAL thread. IGmpf2 125(1) first. False = not delivered (guard closed, transport error): the caller closes
+     * HAL thread. IGmpf2 125(1) first. False = not delivered (guard closed, transport error, no mark on the disk): the caller closes
      * before any IGmpf write. A delivered call with a bad reply counts as sent (125(0) stays owed).
      */
     static boolean pushPullOn(Context app, Play6Gmpf2 g2, String who) {
-        OwedStore.calls(app).owe(SCREEN);
+        if (!OwedStore.calls(app).owe(SCREEN)) return false;
         try {
             Log.i(TAG, who + ": IGmpf2 125(1) -> " + g2.setAdjustScreenOpen(true));
             return true;
@@ -103,7 +103,10 @@ public final class Play6AdjustSession {
             }
         }
         if (!on) return false;
-        OwedStore.calls(app).owe(KEYSTONE);
+        if (!OwedStore.calls(app).owe(KEYSTONE)) {
+            Log.w(TAG, who + ": 573(2,false) not sent, its mark is not on the disk");
+            return false;
+        }
         try {
             Log.i(TAG, who + ": 573(2,false) -> " + g.setRealtimeAkTemporarily(false));
         } catch (Throwable t) {
@@ -114,7 +117,7 @@ public final class Play6AdjustSession {
 
     /** HAL thread. 121 zoomStart(0) with its marker; throws when not delivered (nothing owed then). */
     static void zoomStart(Context app, Play6Gmpf g, String who) throws Exception {
-        OwedStore.calls(app).owe(ZOOM);
+        OwedStore.calls(app).mustOwe(ZOOM);
         try {
             Log.i(TAG, who + ": 121 zoomStart(0) -> " + g.zoomSessionStart());
         } catch (ReplyException e) {

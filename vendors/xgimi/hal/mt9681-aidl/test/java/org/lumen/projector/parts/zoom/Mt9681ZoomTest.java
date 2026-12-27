@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.HeldMotor;
+import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.ShiftIo.Says;
 import org.lumen.projector.geometry.Way;
@@ -227,6 +228,28 @@ public final class Mt9681ZoomTest {
         assertThat(vendor.sent).containsExactly("shiftProMode[]", "zoomFinish[]", "kstPrepare[false, 2]", SCREEN_OFF).inOrder();
         assertThat(GeometryOwed.owed(GeometryOwed.ZOOM)).isTrue();
         assertThat(GeometryOwed.owed(GeometryOwed.SCREEN)).isFalse();
+    }
+
+    /** After a crash nobody would close what the disk does not know of. */
+    @Test public void whatCannotBeWrittenDownIsNotOpened() throws Exception {
+        vendor.diskFull = true;
+        assertThat(zoom.open("test")).isFalse();
+        assertThat(vendor.sent).isEmpty();
+        vendor.diskFull = false;
+        assertThat(zoom.open("test")).isTrue();
+        vendor.sent.clear();
+        vendor.diskFull = true;
+        assertThat(zoom.size(null)).isNull();
+        assertThat(vendor.sent).isEmpty();
+        vendor.diskFull = false;
+        assertThat(zoom.size(null)).isNotNull();
+        vendor.sent.clear();
+        vendor.diskFull = true;
+        assertThrows(OwedCalls.NotKept.class, () -> zoom.key(false));
+        assertThat(vendor.sent).isEmpty();
+        vendor.diskFull = false;
+        zoom.key(false);
+        assertThat(vendor.sent).containsExactly("kstPrepare[true, 2]");
     }
 
     /** Each of the two pages has its own preparation, and the one that did not go back is told. */

@@ -53,22 +53,19 @@ public final class GeometrySession {
     /** The window shows (KeyStoneWind showKstWind / RotateWind showWind): 147(1), the move auto keystone paused. */
     public void open() throws Exception {
         if (open) return;
+        GeometryOwed.mustOwe(GeometryOwed.SCREEN);
         open = true;
         keyed = false;
-        GeometryOwed.owe(GeometryOwed.SCREEN);
         h.pushPullScreenState(1);
-        akPaused = GeometryOwed.moveAkPaused() || h.moveAk();
-        if (akPaused) {
-            GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
-            h.moveAkTriggerSet(false);
-        }
+        akPaused = (GeometryOwed.moveAkPaused() || h.moveAk()) && GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
+        if (akPaused) h.moveAkTriggerSet(false);
     }
 
     /** A key DOWN that is not BACK (stock isFirst): 185(true, 0) once per session. */
     public void key() throws Exception {
         if (!open || keyed) return;
+        GeometryOwed.mustOwe(GeometryOwed.prepare(GeometryHal.PREPARE_KEYSTONE));
         keyed = true;
-        GeometryOwed.owe(GeometryOwed.prepare(GeometryHal.PREPARE_KEYSTONE));
         h.kstPrepare(true, GeometryHal.PREPARE_KEYSTONE);
     }
 

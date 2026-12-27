@@ -93,7 +93,7 @@ public final class GmpfCorners implements CornersIo {
     /**
      * HAL thread, before the picture is moved: the real-time keystone pauses if it is on. True: {@link #resumeRealtime} is owed.
      * One that cannot be read is left alone, else the way back could switch on what the user switched off; one that is still
-     * paused from before was on.
+     * paused from before was on. Without its mark on the disk there is no pause: a bump may start the keystone, which ends the card.
      */
     static boolean pauseRealtime(Context app, GmpfClient g, String who) {
         OwedCalls owed = OwedStore.calls(app);
@@ -105,7 +105,10 @@ public final class GmpfCorners implements CornersIo {
                 return false;
             }
         }
-        owed.owe(PAUSED);
+        if (!owed.owe(PAUSED)) {
+            Log.w(TAG, who + ": real-time keystone not paused, its mark is not on the disk");
+            return false;
+        }
         try {
             Log.i(TAG, who + ": real-time keystone paused -> " + g.setRealtimeAkTemporarily(false));
         } catch (Exception e) {
@@ -128,7 +131,10 @@ public final class GmpfCorners implements CornersIo {
      */
     static void pauseForAngles(Context app, GmpfClient g) throws Exception {
         if (!g.getMoveAk()) return;
-        OwedStore.calls(app).owe(BY_ANGLES);
+        if (!OwedStore.calls(app).owe(BY_ANGLES)) {
+            Log.w(TAG, "level angles: keystone after a move not paused, its mark is not on the disk");
+            return;
+        }
         Log.i(TAG, "level angles: keystone after a move paused -> " + g.setRealtimeAkTemporarily(false));
     }
 
@@ -204,7 +210,10 @@ public final class GmpfCorners implements CornersIo {
             Log.i(TAG, "setKstPrepare not sent");
             return;
         }
-        owed.owe(PREPARED);
+        if (!owed.owe(PREPARED)) {
+            Log.w(TAG, "setKstPrepare not sent, its mark is not on the disk");
+            return;
+        }
         try {
             Log.i(TAG, "setKstPrepare(true, 0) -> " + g2.setKstPrepare(true));
         } catch (Exception e) {

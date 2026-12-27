@@ -61,7 +61,7 @@ public final class GmpfRotateIo implements RotateIo {
 
     @Override
     public boolean open(String who) throws Exception {
-        owed.owe(SCREEN);
+        if (!owed.owe(SCREEN)) return false;
         Log.i(TAG, "enter: 194(1) -> " + g2.setAdjustScreenOpen(true));
         GmpfCorners.pauseRealtime(app, g, who);
         return true;

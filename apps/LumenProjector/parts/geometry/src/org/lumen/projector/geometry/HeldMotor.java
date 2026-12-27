@@ -88,8 +88,9 @@ public final class HeldMotor {
         timer = WATCHDOG_MS;
         lost = 0;
         if (this.way == way) return;
+        boolean owed = running();
         if (written == Written.BEFORE_THE_START && !mark.owe()) {
-            if (!moving()) forget();
+            if (!owed) forget();                                 // a stop that is owed from before stays owed
             throw new NotWritten();
         }
         this.way = way;                                      // before the call: one that fails half way gets its stop
