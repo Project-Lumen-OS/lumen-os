@@ -116,10 +116,11 @@ public final class LampStandbyTest {
         return PowerUi.onGlobalKey(app, new KeyEvent(5, now, action, code, 0), false);
     }
 
+    /** The mute comes with the first frame behind the black window, which holds the answer of the disk back so long. */
     @Test public void theLightGoesOffAndAndroidStaysAwake() {
         standby();
         assertThat(AndroidCalls.calls()).containsExactly("0 hold p6:standby for 7800000", "0 media key 127", "0 focus", "0 light off: standby",
-                "0 broadcast STANDBY_CHANGED standby=true", "0 mute").inOrder();
+                "0 broadcast STANDBY_CHANGED standby=true", "20 mute").inOrder();
     }
 
     @Test public void anyKeyBringsThePictureBackAndDoesNoMore() {
@@ -166,7 +167,7 @@ public final class LampStandbyTest {
         ((ShadowAudioManager) shadowOf(app.getSystemService(AudioManager.class))).setOutputDevices(
                 Arrays.asList(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_HDMI_ARC).build()));
         standby();
-        assertThat(AndroidCalls.calls()).contains("0 master mute on");
+        assertThat(AndroidCalls.calls()).contains("20 master mute on");
         assertThat(app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC)).isFalse();
         key(PowerKey.KEYCODE, KeyEvent.ACTION_DOWN);
         assertThat(AndroidCalls.masterMuted()).isFalse();
@@ -208,7 +209,7 @@ public final class LampStandbyTest {
         assertThat(marked()).isTrue();
         AndroidCalls.calls();
         Play6Sleep.onGateOpen(app);
-        AppProcess.settle();
+        run(5 * FRAME_MS);                                        // the main thread waits for the frame of a window
         assertThat(String.join("\n", AndroidCalls.calls())).contains(" unmute");
         assertThat(muted()).isFalse();
         disk.powerCut();

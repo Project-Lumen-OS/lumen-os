@@ -210,7 +210,7 @@ public final class StandbyTraceTest {
         standbyWithUsbHost();
         assertThat(StandbyState.isActive()).isTrue();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
-                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "0 mute").inOrder();
+                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "20 mute").inOrder();
         assertThat(light()).containsExactly("0 586()", "0 588()", "0 585(0)", "0 587(0)", "0 196()", "0 195(0)").inOrder();
     }
 
@@ -242,7 +242,7 @@ public final class StandbyTraceTest {
         enter("sleep timer");
         soon();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
-                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "0 mute", "20 hold lumen:strprepare for 10000",
+                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "20 mute", "20 hold lumen:strprepare for 10000",
                 "20 let go lumen:strprepare", "20 sleep 4 0").inOrder();
         assertThat(light()).containsExactly("0 586()", "0 588()", "0 585(0)", "0 587(0)", "0 196()", "0 195(0)", "20 241(0, 0)",
                 "20 196()").inOrder();
@@ -309,7 +309,7 @@ public final class StandbyTraceTest {
         standbyWithUsbHost();
         run(70_000);
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
-                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "0 mute", "5100 media key 127",
+                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "20 mute", "5100 media key 127",
                 "62100 shutdown userrequested").inOrder();
     }
 
@@ -317,7 +317,7 @@ public final class StandbyTraceTest {
         ((ShadowAudioManager) shadowOf(app.getSystemService(AudioManager.class))).setOutputDevices(
                 Arrays.asList(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_HDMI_EARC).build()));
         standbyWithUsbHost();
-        assertThat(sound(AndroidCalls.calls())).containsExactly("0 media key 127", "0 focus", "0 master mute on").inOrder();
+        assertThat(sound(AndroidCalls.calls())).containsExactly("0 media key 127", "0 focus", "20 master mute on").inOrder();
         assertThat(marks().getBoolean("pw_master_muted", false)).isTrue();
         began();
         exit();
@@ -326,7 +326,7 @@ public final class StandbyTraceTest {
         assertThat(marks().getBoolean("pw_master_muted", true)).isFalse();
     }
 
-    /** The calls about the sound. */
+    /** The calls about the sound. The mute comes with the first frame behind the black window, which holds the answer of the disk back so long. */
     private static List<String> sound(List<String> calls) {
         List<String> out = new ArrayList<>();
         for (String c : calls) if (c.matches(".*(mute|focus|media key).*")) out.add(c);
@@ -600,7 +600,7 @@ public final class StandbyTraceTest {
         StandbyController.onBootCompleted(app);
         soon();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
-                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "0 shutdown userrequested", "0 mute").inOrder();
+                "0 media key 127", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "0 shutdown userrequested", "20 mute").inOrder();
         assertThat(light()).containsExactly("0 586()", "0 588()", "0 585(0)", "0 587(0)", "0 196()", "0 195(0)").inOrder();
         assertThat(marks().getInt("bootdark_count", 0)).isEqualTo(1);
     }

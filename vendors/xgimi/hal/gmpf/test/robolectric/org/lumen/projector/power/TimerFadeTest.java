@@ -218,6 +218,7 @@ public final class TimerFadeTest {
         seconds(5 * 60 + 0.1);
         SleepTimer.keepWatching("key 23");
         AppProcess.settle();
+        seconds(0.1);                                            // the answer of the disk waits for the frame of the curtain
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, 5, 0);
         TimerFade.restoreVolume(app);
         assertThat(volume()).isEqualTo(5);
