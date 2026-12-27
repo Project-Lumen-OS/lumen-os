@@ -229,7 +229,7 @@ public final class Assistant {
         AudioManager am = audio();
         change.accept(am);
         int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-        show(text(R.string.lumen_voice_volume, Math.round(100f * am.getStreamVolume(AudioManager.STREAM_MUSIC) / max)));
+        show(text(R.string.lumen_voice_volume, Math.round(100f * am.getStreamVolume(AudioManager.STREAM_MUSIC) / max)));   // theme: percent of the volume
     }
 
     private static void steps(AudioManager am, int direction, int n) {

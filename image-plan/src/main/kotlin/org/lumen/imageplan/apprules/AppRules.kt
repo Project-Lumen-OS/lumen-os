@@ -92,7 +92,7 @@ internal class ModuleTables(private val tree: AppTree) {
         val modules = listOf(
             Of("src/org/lumen/sensors/SensorItem.java", "sensors.panel", listOf("assets/lumen_sensors/items.tsv")) { JavaSource.quoted(it.arguments[0]) },
             // Only what the vendor or the receiver has to be asked is in a table. The rest shows everywhere.
-            Of("src/org/lumen/signal/SignalItem.java", "signal.panel", listOf("assets/lumen_signal/items.tsv", "assets/lumen_signal/model.tsv")) { item -> JavaSource.quoted(item.arguments[0]).takeIf { item.arguments[1] == "true" || item.arguments.getOrNull(4) == "true" } },
+            Of("src/org/lumen/signal/SignalItem.java", "signal.panel", listOf("assets/lumen_signal/items.tsv", "assets/lumen_signal/model.tsv")) { item -> JavaSource.quoted(item.arguments[0]).takeIf { item.arguments[1] in setOf("By.HAL", "By.BRIDGE") } },
         )
     }
 }
