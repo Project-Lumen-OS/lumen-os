@@ -64,16 +64,32 @@ Beside the projector app two apps speak to the vendor: the [eye protection](../v
 
 The first three share what is the same in the service of XGIMI ([vendors/xgimi/hal](../vendors/xgimi/hal/README.md)). A new model with one of these interfaces is data and no code ([ADD_A_MODEL.md](ADD_A_MODEL.md)).
 
+### Who may know whom
+
+```mermaid
+flowchart LR
+    adapters["Adapters<br/>vendors/*/hal"] --> projector["The projector app and its parts<br/>apps/LumenProjector"]
+    adapters --> vmods["Modules of a maker<br/>vendors/*/modules"]
+    projector --> shared["Shared modules<br/>apps/core"]
+    vmods --> shared
+    apps2["Other apps<br/>apps/*"] --> shared
+    vapps["Apps of a maker<br/>vendors/*/apps"] --> vmods
+    shared --> look["lumen-panel, lumen-ui<br/>windows and look, no feature"]
+```
+
+An arrow means "names its types". There is no way back and no circle: what a shared module needs from the hardware is an interface that the adapter brings. The rules stand in one file,
+[tools/kt/architecture.toml](../tools/kt/architecture.toml), and `./gradlew :kt:guardArchitecture` reads the types that every class names and holds them to it.
+
 ## Rules that hold it together
 
 | rule | what keeps it |
 |---|---|
-| **A value has one owner.** The menu, a key, a module and the network ask `FeatureStore`. It shows what was read from the hardware and not what was pressed, and an answer that comes too late counts for nothing | [lumen-menu](../apps/core/lumen-menu/README.md#one-change-from-the-key-to-the-hardware), `FeatureStoreOrdersTest` |
+| **A value has one owner.** The menu, a key, a module and the network ask `FeatureStore`. It shows what was read from the hardware and not what was pressed, and an answer that comes too late counts for nothing. A value that is not known is never replaced by a likely one: [every value with its owner](STATE.md) | [lumen-menu](../apps/core/lumen-menu/README.md#one-change-from-the-key-to-the-hardware), `FeatureStoreOrdersTest` |
 | **A model is data.** `model.toml` says only what differs from its family, and every table about models is made of it | `./gradlew guards` |
-| **Shared code asks for a property, never for a model or a maker** | the reviewer. `./gradlew :image-plan:isolation` refuses a part that a model does not need, and one that it lacks |
-| **No call goes out that nobody has read** in the stock of that projector | `./gradlew :image-plan:appRules` |
+| **Shared code asks for a property, never for a model or a maker** | `./gradlew :kt:guardArchitecture`. `./gradlew :image-plan:isolation` refuses a part that a model does not need, and one that it lacks |
+| **No call goes out that nobody has read** in the stock of that projector | `./gradlew :image-plan:appRules`, and on the projector the version and the checksum of the vendor's interface before the first call |
 | **An image is what a person has reviewed.** Its plan is a text, and a release differs in nothing from it | [how a review works](../image-plan/README.md#how-a-review-works) |
-| **The same commit gives the same bytes**, so a result can be kept, compared and proven | [CACHE.md](CACHE.md) |
+| **The same commit gives the same bytes**, so a result can be kept, compared and proven. Each step of an image proves that it ran, or that its kept result is that of these very inputs | [CACHE.md](CACHE.md), [image-plan/CACHE.md](../image-plan/CACHE.md) |
 | **No build sees a key.** The files go to the computer that has them, and the build proves what comes back | [CI.md](CI.md#signatures) |
 | **GitHub Releases say what is out.** The channels and the lists of Lumen OS Live follow from them | [RELEASE.md](RELEASE.md#what-users-really-get) |
 
