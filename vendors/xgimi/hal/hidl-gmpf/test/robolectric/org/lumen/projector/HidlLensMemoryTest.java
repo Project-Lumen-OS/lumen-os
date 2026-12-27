@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
- * The stored positions of the lens of the T10 (devices/g0070/app/parts): the vendor's list, the way back to a position, and what waits until the lens
+ * The stored positions of the lens of the T10: the vendor's list, the way back to a position, and what waits until the lens
  * is there. The numbers of the calls are those of the tests (OwnCalls).
  */
 @RunWith(RobolectricTestRunner.class)

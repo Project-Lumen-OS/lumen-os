@@ -39,7 +39,7 @@ plugins {
 lumen.app("LumenProjector", "g0082")
 // the part that the T10 alone has, beside those of the Z9X
 lumen.with("apps/LumenProjector/parts/lens-memory")
-lumen.file(*listOf("LensMemoryPart", "T10LensMemory").map { "devices/g0070/app/parts/src/org/lumen/projector/panel/$it.java" }.toTypedArray())
+lumen.file(*listOf("LensMemoryPart", "GmpfLensMemory").map { "vendors/xgimi/hal/gmpf/src/org/lumen/projector/panel/$it.java" }.toTypedArray())
 
 sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
 

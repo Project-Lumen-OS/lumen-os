@@ -11,13 +11,13 @@ import org.lumen.projector.geometry.LensMemoryHal;
  * The calls of the stored lens positions, IGmpf2 97 to 101 and 104 of the T10 v1.6.3. Its NimbleOpt_Process (libxgimi.so) is the one of the X50: six places, the
  * same texts, and with a position it stores the zoom, the shift, the iris, the light and the four corners. On the caller's thread, never the main one.
  */
-final class T10LensMemory implements LensMemoryHal {
+final class GmpfLensMemory implements LensMemoryHal {
     /** The focus motor stops this long at most before the vendor moves the lens, as before an auto keystone. */
     private static final long STOP_MS = 2_000;
 
     private final Context app;
 
-    T10LensMemory(Context app) { this.app = app; }
+    GmpfLensMemory(Context app) { this.app = app; }
 
     @Override public String lensList() throws Exception { return Hal.readNow((g, g2) -> g2.lensPositions()); }
 

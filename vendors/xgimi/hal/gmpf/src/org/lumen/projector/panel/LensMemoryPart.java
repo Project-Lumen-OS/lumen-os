@@ -19,7 +19,7 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 
 /**
- * The stored positions of the lens of the T10: their page, and the way back to one for the network API, over the vendor's own list ({@link T10LensMemory}).
+ * The stored positions of the lens of the T10: their page, and the way back to one for the network API, over the vendor's own list ({@link GmpfLensMemory}).
  * Every way back is the vendor's, with its autofocus at the end. Lumen has never moved the shift motor of this projector by itself (setTiltShiftMove is a
  * banned call), so it keeps no copies of the positions, and the page has no "restore without autofocus".
  */
@@ -29,7 +29,7 @@ public final class LensMemoryPart implements GmpfPart {
     private SafeHandler steps;
 
     private synchronized LensMemory memory(Context app) {
-        if (memory == null) memory = new LensMemory(new T10LensMemory(app), null, new LensMemoryStore(app));
+        if (memory == null) memory = new LensMemory(new GmpfLensMemory(app), null, new LensMemoryStore(app));
         return memory;
     }
 

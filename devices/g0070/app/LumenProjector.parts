@@ -1,4 +1,3 @@
-# The optional parts of the projector app on the T10: the stored positions of the lens, whose adapter is in parts/ because no other projector with this
-# interface has the calls. Its stock cannot turn the picture.
+# The optional parts of the projector app on the T10: the stored positions of the lens. Its stock cannot turn the picture.
 feature lens-memory
 base    devices/g0070/app/parts
