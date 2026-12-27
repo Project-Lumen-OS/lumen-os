@@ -31,8 +31,9 @@ class RetiredNamesTest {
     private fun track(vararg files: Pair<String, ByteArray>) { for ((path, bytes) in files) put(path, bytes); git("init", "-q"); git("add", "-A") }
     private fun red() = RetiredNames.inTree(tmp.toFile()).map { it.substringBefore(": names") }
 
+    /** With a fixed time: one of its bytes can be a line break, and then the lines of the archive are other ones. */
     private fun zip(vararg members: Pair<String, ByteArray>): ByteArray = ByteArrayOutputStream().also { out ->
-        ZipOutputStream(out).use { for ((path, bytes) in members) { it.putNextEntry(ZipEntry(path)); it.write(bytes); it.closeEntry() } }
+        ZipOutputStream(out).use { for ((path, bytes) in members) { it.putNextEntry(ZipEntry(path).apply { time = 0 }); it.write(bytes); it.closeEntry() } }
     }.toByteArray()
     private fun gzip(bytes: ByteArray): ByteArray = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(bytes) } }.toByteArray()
 

@@ -2,7 +2,7 @@
 // Made of vendors/xgimi/hal/hidl-gmpf/calls.tsv by ./gradlew generateHalCodes. Do not edit it: a new call is a new line there.
 package org.lumen.projector.hal;
 
-/** Every call that this app can send, by its number on z9x-v6.15.62. One that the firmware does not have is null, see the column firmwares. */
+/** Every call that this app can send, by its number on the firmware of its projector. One that the firmware does not have is null, see the column firmwares. */
 final class HalCodes {
     private HalCodes() {}
 

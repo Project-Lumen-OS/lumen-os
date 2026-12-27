@@ -39,10 +39,11 @@ internal object HalClasses {
             "\n    /** The SHA-256 of the stock library that the numbers are from, and those of the other firmwares that we have read (StockLibrary). */\n    static final String LIBRARY = \"${main.answer}\";\n" +
                 "    static final String[] OTHER_LIBRARIES = {${others.joinToString(",") { "\n            \"$it\"" }}\n    };\n"
         }
+        // No name of the firmware here: models of one `projector` share the package, and two of their firmwares can have the same numbers.
         return head(list) + """
             package org.lumen.projector.hal;
 
-            /** Every call that this app can send, by its number on ${main.name}. One that the firmware does not have is null, see the column firmwares. */
+            /** Every call that this app can send, by its number on the firmware of its projector. One that the firmware does not have is null, see the column firmwares. */
             final class HalCodes {
                 private HalCodes() {}
         """.trimIndent() + "\n$library$constants}\n"
