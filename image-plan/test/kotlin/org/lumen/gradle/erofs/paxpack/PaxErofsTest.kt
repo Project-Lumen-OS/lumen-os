@@ -149,7 +149,7 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
         val model = d.sample.model
         val read = listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts").map(::document)
         val planned = producer("plan", d.plan)
-        val metadata = producer("metadata", d.documents, files = read + document("layout.txt"))
+        val metadata = producer("metadata", d.documents, files = read.plusElement(document("layout.txt")))
         val archived = producer("archive", d.archives, read, listOf(d.archives.resolve("receipt.tsv")))
         val audit = producer("audit", d.report)
         for (step in listOf(planned, metadata, archived)) end(step)

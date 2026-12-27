@@ -59,7 +59,7 @@ internal class Ext4TaskChecks(private val lab: Ext4Lab, private val tables: Pack
         fun document(name: String) = documents.resolve(name).toFile()
         val read = listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts").map(documents::resolve)
         val planned = producer("plan", plan)
-        val metadata = producer("metadata", documents, files = read + documents.resolve("layout.txt"))
+        val metadata = producer("metadata", documents, files = read.plusElement(documents.resolve("layout.txt")))
         val archived = producer("archive", archives, read, listOf(archives.resolve("receipt.tsv")))
         val audit = producer("audit", report)
         run(planned.get(), metadata.get(), archived.get())
