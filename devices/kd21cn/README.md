@@ -55,7 +55,7 @@ So a value of the KD11CN is not one of the KD21CN because the two are sisters.
 
 | what | who |
 | --- | --- |
-| **Its keys.** Three certificates in `devices/kd21cn/certs`, made where the keys of the other models are ([tools/sign](../../tools/sign/README.md#the-keys-of-a-new-model)) | whoever signs |
+| **Its keys.** Three certificates in a folder `certs` beside this page, made where the keys of the other models are ([tools/sign](../../tools/sign/README.md#the-keys-of-a-new-model)) | whoever signs |
 | **An unlocked unit.** The one that was read is locked and verified (`green`), and its system does not allow to unlock it (`sys.oem_unlock_allowed` 0). An image of Lumen OS Live needs an unlocked boot loader ([KD11CN](../kd11cn/README.md#stock-facts-dump-of-a-unit-on-11526-android-14-userdebug-slot-a)) | the owner of a unit |
 | **What its fan and its lasers do without hippo.** hippo drives the fan by the temperature of the lasers and dims them, and it does not run under Lumen. No file says what the fan does then. The files with which the vendor starts its services are the same as on the KD11CN | a unit, the first test below |
 | **The decision** to start one: `[release]` in `model.toml`, then `image = 'none'` goes | the maintainers |
