@@ -39,6 +39,9 @@ voice, a key of the remote, the menu, the recent apps, Files, the Store, the net
 The key of an app is its package. The key of an input is `input:` and the id of the input of its **HDMI port**, also for a CEC device on that port, which has
 an input of its own.
 
+The projector app can be newer than Home, for Lumen Core comes through the Store. A Home of before the door only tells its state: what the lock keeps
+closed then stays closed (`UNKNOWN`), everything else opens.
+
 The last word on an input has the HDMI viewer (apps/tvinput, `HdmiDoor`): it asks with `ParentalClient.enter` before it tunes. So a new way to an input is
 closed without a line of its own. The question of a caller is there so that it says the truth. The password gives one entry (`Opening`), which the
 viewer takes: it is typed once, though two have asked.

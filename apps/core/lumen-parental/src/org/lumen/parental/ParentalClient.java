@@ -118,11 +118,20 @@ public final class ParentalClient {
         if (!present(c)) return Door.UNKNOWN;                      // Home had set the lock and was switched off since: no way around it
         Bundle v = new Bundle();
         v.putParcelable(THEN, then);
-        Bundle b = within(CALLS.submit(() -> call(c, method, key, v)));
-        return !ok(b) ? Door.UNKNOWN : b.getBoolean(ASKED) ? Door.ASKED : Door.OPEN;
+        return within(CALLS.submit(() -> answer(c, method, key, v)));
     }
 
-    private static Bundle within(Future<Bundle> answer) {
+    private static Door answer(Context c, String method, String key, Bundle v) {
+        Bundle b = call(c, method, key, v);
+        if (ok(b)) return b.getBoolean(ASKED) ? Door.ASKED : Door.OPEN;
+        if (b == null) return Door.UNKNOWN;
+        // Home answers and has no door: that of an image older than this app, which came through the Store. It tells its state, and can put no
+        // password screen up for us
+        ParentalState s = read(c);
+        return s != null && !ParentalRules.needsPin(s, key) ? Door.OPEN : Door.UNKNOWN;
+    }
+
+    private static Door within(Future<Door> answer) {
         try {
             return answer.get(WAIT_MS, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
@@ -130,7 +139,7 @@ public final class ParentalClient {
         } catch (ExecutionException | TimeoutException e) {
             // Home is not there or hangs: nobody knows
         }
-        return null;
+        return Door.UNKNOWN;
     }
 
     /**

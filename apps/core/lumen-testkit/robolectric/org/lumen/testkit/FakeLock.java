@@ -24,12 +24,15 @@ public final class FakeLock extends ContentProvider {
     public static final String OFF = "lock=0\n", ACTS = "lock=1\nrange=global\nchild=0\nboot_pin=0\nboot_child=0\nallowed=\nboot=x\n",
             HDMI1_PICKED = ACTS.replace("allowed=", "allowed=input:" + FakePorts.id(1)), TIME_OVER = HDMI1_PICKED + "limit=1\n";
 
-    public enum Says { OPEN, ASKED, NOTHING }
+    /** OLDER: a Home of before the door, which only tells its state. */
+    public enum Says { OPEN, ASKED, NOTHING, OLDER }
 
     /** What Home answers now, on any thread. */
     public static volatile Says says;
     /** The questions, "start com.films", "enter input:...", "left input:...". */
     public static final List<String> CALLS = new CopyOnWriteArrayList<>();
+    /** The state that an older Home tells. */
+    public static volatile String state;
     /** What the password screen would start. */
     public static volatile Intent then;
 
@@ -59,11 +62,17 @@ public final class FakeLock extends ContentProvider {
 
     @Override public Bundle call(String method, String key, Bundle extras) {
         Bundle b = new Bundle();
+        boolean older = says == Says.OLDER;
+        if ("state".equals(method)) {
+            b.putBoolean("ok", older);
+            b.putString("state", state);
+            return b;
+        }
         if (!"left".equals(method)) then = extras.getParcelable("then", Intent.class);
-        b.putBoolean("ok", says != Says.NOTHING);
+        b.putBoolean("ok", !older);
         b.putBoolean("asked", says == Says.ASKED);
         CALLS.add(method + " " + key);
-        return b;
+        return says == Says.NOTHING ? null : b;
     }
 
     @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }

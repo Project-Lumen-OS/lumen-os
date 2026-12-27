@@ -110,6 +110,17 @@ public final class SourceKeyDoorTest {
         assertWithMessage("no such port").that(told.take()).isEqualTo(Opened.FAILED);
     }
 
+    /** Lumen Core comes through the Store to an image whose Home has no door yet: the inputs open as before unless the lock acts. */
+    @Test public void anOlderHomeTellsItsState() throws Exception {
+        FakeLock.install(app, null, Says.OLDER);
+        FakeLock.state = "lock=1\nrange=child\nchild=0\n";
+        SourceKey.openPort(app, 1, "test", told::add);
+        assertThat(told.take()).isEqualTo(Opened.DONE);
+        FakeLock.state = "lock=1\nrange=child\nchild=1\n";
+        SourceKey.openPort(app, 1, "test", told::add);
+        assertThat(told.take()).isEqualTo(Opened.UNKNOWN);
+    }
+
     /** A console has an input of its own, and the parent has picked its port. */
     @Test public void aDeviceHasTheKeyOfItsPort() throws Exception {
         String console = "org.lumen.tvinput/.HdmiInputService/HDMI1000E1";
