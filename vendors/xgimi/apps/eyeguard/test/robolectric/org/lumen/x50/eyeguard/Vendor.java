@@ -45,7 +45,7 @@ final class Vendor {
     /** A vendor whose interface has this hash. The app has a new process, which knows no service yet. */
     static Vendor start(String hash) {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
-        for (String said : new String[] {"last", "at", "skipped"}) ReflectionHelpers.<Map<?, ?>>getField(ReflectionHelpers.getStaticField(AidlTransport.class, "LOG"), said).clear();
+        ReflectionHelpers.<Map<?, ?>>getField(ReflectionHelpers.getStaticField(AidlTransport.class, "LOG"), "lines").clear();
         return running = new Vendor(hash);
     }
 

@@ -530,8 +530,8 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
 
     /** The argument words of a call (written after the interface token), at most HalLog.MAX_ARGS of them. */
     private static String argWords(Parcel p, int start) {
-        int[] w = words(p, start);
-        return HalLog.args(w != null && w.length > HalLog.MAX_ARGS ? null : w);
+        boolean many = (p.dataPosition() - start) / 4 > HalLog.MAX_ARGS;        // not read then: it may be a text or a grid of points
+        return HalLog.args(many ? null : words(p, start));
     }
 
     /** Every argument word written after the interface token (null when the bytes are not whole int32 words). */
