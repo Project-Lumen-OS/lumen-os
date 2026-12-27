@@ -501,7 +501,7 @@ draws it.
   MT9681 (no capture, no light) the line is the signal type alone.
 - Fields of any other module: `hud.put` with `fields` String[] of `KEY=TEXT` (<= 4 per module, KEY `[a-z][a-z0-9_]{0,15}`,
   TEXT <= 24 chars), shown behind the line in module package order, dropped 2 s after the module's last put (TTL), on its
-  death or removal. A module that runs gives them by overriding `ModuleService.hudFields()` (lumen-module-api
+  death or removal. A module that runs gives them with `ModuleService.hud(...)` in its `begin` (lumen-module-api
   `HudFields`: looked at twice a second only while the HUD is on, put again when changed and within the TTL). In place:
   Turn off light on black frames `fftb` (`FFTB IDLE` | `FFTB ARM` | `FFTB DARK`), Dynamic laser `dl` (`DL 420/1000` |
   `DL USER` | `DL PAUSE`). Not yet: Lumen HDR `lut` (`LUT 1.81x`): the module runs no service and its live gain is a
@@ -657,10 +657,12 @@ MenuController.addExtension with the anchors); no protocol level, an older Core 
 (`ModuleRuns`, every family) while that row is on and Android is awake: the module's process lives exactly that long, at
 the projector app's priority, without a notification. Core keeps the row's value; the family only hands over its light
 (`LumenCore.light`, `LumenCore.lightThread` for the sleep, wake and app start restore on its HAL thread) and its source
-switch (`LumenCore.sourceChange`). `ModuleService` (lumen-module-api) opens the session, starts the algorithm (`begin`, its
-loop with `work`), delivers events and stops everything on unbind. `ModuleLink` is the module's line to Core: nothing goes to
-Core after the session has ended, and it runs the same against Core itself in host tests. `CorePort` has what every module asks for
-itself: `row`, `note`, `setting`.
+switch (`LumenCore.sourceChange`). `ModuleService` (lumen-module-api) opens the session and calls the one method that a module has to write,
+`begin`. There it makes its rule and says what is to become of it: `work` (a loop on a thread of its own), `onEvent` (what hears Core's events),
+`hud` (its fields on the Picture HUD) and `onEnd` (what cleans up). Everything ends with the unbind. `ModuleLink` is the module's line to Core:
+nothing goes to Core after the session has ended, and it runs the same against Core itself in host tests. `CorePort` has what every module asks for
+itself (`row`, `note`, `setting`) and reads an answer by its types (`ok`, `done`, `i`, `b`, `s`, `texts`, `numbers`, `has`, `limit`); Core reads the
+arguments of a call with the same. `RowNote` is the line under a row that is said again until Core has taken it, and never after the end.
 
 | module | algorithm in the module | from Core |
 |---|---|---|
