@@ -175,6 +175,8 @@ class ModelTablesTest {
         // A word that nobody reads would be lost without a sound, and a value that is none is said before an image wants it.
         same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbugdet = '1'")).problems(), listOf("$LINE: [image] bugdet is no key, see LayerFact and LayerTerm"))
         same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbudget = '0x10'")).problems().map { it.substringBefore(',') }, listOf("$LINE: [image] budget is 0x10"))
+        // A new model has no key yet. It is named, and the others are asked all the same.
+        same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\n'word.PCERT' = '{platform_cert}'")).problems(), listOf("one001", "two001").map { "$LINE: [image] word.PCERT has {platform_cert}, and $it has no such word" })
         same(tables(edit(LINE, "LumenHome LumenStore", "LumenHome")).problems(), listOf("$LINE: [device] apps has no LumenStore, and every image needs it"))
         same(tables("devices/none001/model.toml" to tree.getValue("devices/none001/model.toml") + "[release]\ndecision = 'OPEN'\n").problems(), listOf("devices/none001/model.toml: [release] of a model without an image"))
     }
