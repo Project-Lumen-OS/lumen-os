@@ -71,45 +71,56 @@ abstract class NativeLibraries : NdkTask() {
 internal object NativeLibrary {
     /** Pages of 16 KB. Android loads a library straight out of the package, and on such a processor only from an address like this. */
     const val PAGE = 16384
-    private val processors = mapOf("arm64-v8a" to (2 to 183), "armeabi-v7a" to (1 to 40))
+
+    /** The two processors and where their libraries have the same fields: the place, the size of one row and the number of rows of the table of segments, and in a row its offset, address, length, alignment and flags. */
+    private enum class Elf(val abi: String, val kind: Int, val machine: Int, val table: Int, val step: Int, val count: Int, val row: Int, val fields: List<Int>, val flags: Int) {
+        ARM64("arm64-v8a", 2, 183, 32, 54, 56, 56, listOf(8, 16, 32, 48), 4),
+        ARM32("armeabi-v7a", 1, 40, 28, 42, 44, 32, listOf(4, 8, 16, 28), 24),
+    }
 
     /** A projector with a system of 32 bit takes one library, one with 64 bit the other. So an app has each of its libraries for both. */
     fun incomplete(names: List<String>): List<String> {
         val files = names.map { it.substringAfter('/') }.distinct()
         if (files.isEmpty()) return listOf("there is no library")
-        return processors.keys.flatMap { abi -> files.map { "$abi/$it" } }.filter { it !in names }.map { "$it is missing" }
+        return Elf.entries.flatMap { elf -> files.map { "${elf.abi}/$it" } }.filter { it !in names }.map { "$it is missing" }
     }
 
     /** What is wrong with the library [name], `arm64-v8a/libx.so`, by its headers: another processor than its directory says, not to be loaded, or pages that do not fit. */
     fun fault(name: String, bytes: ByteArray): String? {
-        val (kind, machine) = processors[name.substringBefore('/')] ?: return "no projector has this processor"
+        val elf = Elf.entries.singleOrNull { it.abi == name.substringBefore('/') } ?: return "no projector has this processor"
         if (!Regex("[^/]+/lib[A-Za-z0-9_]+[.]so").matches(name)) return "it is no library"
-        val data = ByteBuffer.wrap(bytes).order(LITTLE_ENDIAN)
-        fun half(at: Int) = data.getShort(at).toInt() and 0xffff
-        fun word(at: Int) = data.getInt(at).toLong() and 0xffffffffL
-        if (bytes.size < 64 || data.getInt(0) != MAGIC || bytes[5].toInt() != 1 || half(16) != SHARED) return "it is no shared library"
-        if (bytes[4].toInt() != kind || half(18) != machine) return "it is for another processor"
-        val wide = kind == 2
-        fun size(at: Int) = if (wide) data.getLong(at) else word(at)
-        val start = size(if (wide) 32 else 28)
-        val (step, count) = half(if (wide) 54 else 42) to half(if (wide) 56 else 44)
-        if (step != (if (wide) 56 else 32) || count == 0 || start !in 0..bytes.size.toLong() - step.toLong() * count) return "its table of segments is broken"
-        var code = false
-        var dynamic = false
-        for (index in 0 until count) {
-            val at = start.toInt() + index * step
-            val (offset, address, length, align) = (if (wide) listOf(8, 16, 32, 48) else listOf(4, 8, 16, 28)).map { size(at + it) }
-            if (offset < 0 || length < 0 || offset > bytes.size - length) return "a segment ends behind the file"
-            when (word(at)) {
-                INTERPRETER -> return "it is a program"
-                DYNAMIC -> dynamic = true
-                LOAD -> {
-                    if (align < PAGE || align % PAGE != 0L || (address - offset) % PAGE != 0L) return "a segment is not aligned to 16 KB"
-                    if (word(at + if (wide) 4 else 24) and 1L == 1L) code = true
-                }
+        return Library(elf, bytes).run { header() ?: segments() }
+    }
+
+    private class Library(private val elf: Elf, private val bytes: ByteArray) {
+        private val data = ByteBuffer.wrap(bytes).order(LITTLE_ENDIAN)
+        private fun half(at: Int) = data.getShort(at).toInt() and 0xffff
+        private fun word(at: Int) = data.getInt(at).toLong() and 0xffffffffL
+        private fun size(at: Int) = if (elf == Elf.ARM64) data.getLong(at) else word(at)
+
+        fun header(): String? = when {
+            bytes.size < 64 || data.getInt(0) != MAGIC || bytes[5].toInt() != 1 || half(16) != SHARED -> "it is no shared library"
+            bytes[4].toInt() != elf.kind || half(18) != elf.machine -> "it is for another processor"
+            half(elf.step) != elf.row || half(elf.count) == 0 || size(elf.table) !in 0..bytes.size.toLong() - elf.row.toLong() * half(elf.count) -> "its table of segments is broken"
+            else -> null
+        }
+
+        fun segments(): String? {
+            val rows = List(half(elf.count)) { size(elf.table).toInt() + it * elf.row }
+            rows.firstNotNullOfOrNull(::segment)?.let { return it }
+            val code = rows.any { word(it) == LOAD && word(it + elf.flags) and 1L == 1L }
+            return if (code && rows.any { word(it) == DYNAMIC }) null else "it has no code or no dynamic table"
+        }
+
+        private fun segment(at: Int): String? {
+            val (offset, address, length, align) = elf.fields.map { size(at + it) }
+            return when {
+                offset < 0 || length < 0 || offset > bytes.size - length -> "a segment ends behind the file"
+                word(at) == INTERPRETER -> "it is a program"
+                word(at) == LOAD && (align < PAGE || align % PAGE != 0L || (address - offset) % PAGE != 0L) -> "a segment is not aligned to 16 KB"
+                else -> null
             }
         }
-        return if (code && dynamic) null else "it has no code or no dynamic table"
     }
 
     private const val MAGIC = 0x464c457f
