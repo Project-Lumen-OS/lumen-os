@@ -5,8 +5,8 @@ import com.google.gson.FormattingStyle
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
+import com.google.gson.JsonNull
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import com.google.gson.JsonPrimitive
 import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
@@ -35,7 +35,10 @@ private fun JsonReader.element(): JsonElement = when (peek()) {
     }
     JsonToken.BEGIN_ARRAY -> JsonArray().also { all -> beginArray(); while (hasNext()) all.add(element()); endArray() }
     JsonToken.NUMBER -> nextString().let { said -> JsonPrimitive(said.toLongOrNull()?.takeIf { "$it" == said } ?: throw MalformedJsonException("$said is no whole number in line ${line()}")) }
-    else -> JsonParser.parseReader(this)
+    JsonToken.STRING -> JsonPrimitive(nextString())
+    JsonToken.BOOLEAN -> JsonPrimitive(nextBoolean())
+    JsonToken.NULL -> JsonNull.INSTANCE.also { nextNull() }
+    else -> throw MalformedJsonException("no value in line ${line()}")
 }
 
 /** Gson says it only in the text about a reader: `JsonReader at line 2 column 7 path $.a`. */
