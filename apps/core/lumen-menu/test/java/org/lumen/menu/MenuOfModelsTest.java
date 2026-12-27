@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.lumen.menu.quick.QuickCatalog;
+import org.lumen.menu.quick.Catalogs;
 
 /**
  * The finished menu of every model: as text beside the one that was recorded (snapshots), its pages, its card, and what is left of it when one
@@ -81,7 +81,7 @@ public final class MenuOfModelsTest {
                         && help.rows.get(0) == FeatureId.SETTINGS_REPORT).isTrue();
         assertWithMessage(dev + ": picture off is a row of General").that(dm.rowsOf(MenuSpec.GENERAL).contains(FeatureId.LAMP_OFF)).isFalse();
         assertWithMessage(dev + ": picture off left the quick menu editor")
-                .that(!p.has(FeatureId.LAMP_OFF) || QuickCatalog.of(dm, id -> true).has(FeatureId.LAMP_OFF.id)).isTrue();
+                .that(!p.has(FeatureId.LAMP_OFF) || Catalogs.of(dm, id -> true).has(FeatureId.LAMP_OFF.id)).isTrue();
         assertWithMessage(dev + ": For developers rows " + dm.rowsOf(MenuSpec.DEVELOPER) + ", want " + devRows)
                 .that(dm.rowsOf(MenuSpec.DEVELOPER)).isEqualTo(devRows);
         String lastPage = dm.allSettings.get(dm.allSettings.size() - 1);
@@ -179,11 +179,10 @@ public final class MenuOfModelsTest {
         for (String s : m1.popups.keySet()) {
             if (!m2.popups.containsKey(s) && (FeatureId.known(s) == null || !p2.has(FeatureId.known(s)))) wantCard = minus(wantCard, s);
         }
-        // a tile that pushed another one up (3D, network): without it the other one is back on the card
-        FeatureId up = MenuSpec.pushesOff(id);
-        if (up != null && p.has(up)) {
+        // without the 3D tile network is back on the card
+        if (id == FeatureId.PICTURE_3D && p.has(FeatureId.NETWORK)) {
             List<String> r0 = new ArrayList<>(Arrays.asList(wantCard.get(0).split(" ")));
-            r0.remove(up.id);
+            r0.remove(FeatureId.NETWORK.id);
             wantCard.set(0, String.join(" ", r0));
         }
         assertWithMessage(dev + " -" + id + ": the card changed beyond it: " + cardIds(m1) + " -> " + cardIds(m2)).that(cardIds(m2)).isEqualTo(wantCard);
@@ -334,8 +333,6 @@ public final class MenuOfModelsTest {
         assertWithMessage("network not usable: no round network, 3D keeps its place")
                 .that("theme general".equals(ids(m.roundRow(id -> !"network".equals(id))))
                         && "input bluetooth picture.3d".equals(ids(m.cardRows(id -> !"network".equals(id)).get(2)))).isTrue();
-        assertWithMessage("only 3D pushes network up")
-                .that(MenuSpec.pushesOff(FeatureId.PICTURE_3D) == FeatureId.NETWORK && MenuSpec.pushesOff(FeatureId.NETWORK) == null).isTrue();
         for (String dev : new String[]{"g0130", "g0058"}) {
             MenuSpec o = Model.of(dev).spec;
             assertWithMessage(dev + ": no stock 3D, the layout of today: " + ids(o.round))

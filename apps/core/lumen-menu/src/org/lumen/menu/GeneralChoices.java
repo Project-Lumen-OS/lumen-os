@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import static java.util.Map.entry;
+
+import java.util.List;
+import java.util.Map;
+
 /**
  * The speech language tokens the shared settings rows write for the voice assistant.
  * Plain Java in the module, so each adapter suite checks its profile against the tokens the app really writes.
@@ -8,23 +13,22 @@ package org.lumen.menu;
 public final class GeneralChoices {
     private GeneralChoices() {}
 
-    /** voice.language tokens, the first one is the system language. */
-    public static final String[] VOICE = {"system", "ru", "en", "uk", "kk", "de", "fr", "es", "it", "pt", "pl", "tr",
-            "zh", "ja", "ko", "ar"};
+    /** The voice.language tokens, the first one is the system language, each with its speech language (BCP 47). The recogniser decides what it supports. */
+    private static final List<Map.Entry<String, String>> VOICES = List.of(entry("system", ""), entry("ru", "ru-RU"), entry("en", "en-US"), entry("uk", "uk-UA"),
+            entry("kk", "kk-KZ"), entry("de", "de-DE"), entry("fr", "fr-FR"), entry("es", "es-ES"), entry("it", "it-IT"), entry("pt", "pt-BR"), entry("pl", "pl-PL"),
+            entry("tr", "tr-TR"), entry("zh", "zh-CN"), entry("ja", "ja-JP"), entry("ko", "ko-KR"), entry("ar", "ar-SA"));
 
-    /** The speech language of each {@link #VOICE} token (BCP 47, "" = the system language). The recogniser decides what it supports. */
-    private static final String[] VOICE_TAGS = {"", "ru-RU", "en-US", "uk-UA", "kk-KZ", "de-DE", "fr-FR", "es-ES",
-            "it-IT", "pt-BR", "pl-PL", "tr-TR", "zh-CN", "ja-JP", "ko-KR", "ar-SA"};
+    public static final String[] VOICE = VOICES.stream().map(Map.Entry::getKey).toArray(String[]::new);
 
     /** The speech language of a token, "" (the system language) for "system" and for a token that is not one. */
     public static String voiceTag(String token) {
-        for (int i = 0; i < VOICE.length; i++) if (VOICE[i].equals(token)) return VOICE_TAGS[i];
+        for (Map.Entry<String, String> v : VOICES) if (v.getKey().equals(token)) return v.getValue();
         return "";
     }
 
     /** The token of a stored speech language, "system" when it is unset or not one of the list. */
     public static String voiceToken(String tag) {
-        for (int i = 0; i < VOICE_TAGS.length; i++) if (VOICE_TAGS[i].equals(tag)) return VOICE[i];
+        for (Map.Entry<String, String> v : VOICES) if (v.getValue().equals(tag)) return v.getKey();
         return VOICE[0];
     }
 }

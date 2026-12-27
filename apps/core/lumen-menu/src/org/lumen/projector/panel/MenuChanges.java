@@ -135,12 +135,10 @@ final class MenuChanges {
         return n != null;
     }
 
-    void notePage(Note n, String section) { note(n, menu.s(MenuLabels.section(section))); }
+    void notePage(Note n, String section) { note(n, menu.s(Section.of(section).title)); }
 
     /** Shows a device note (R8: formatted, titled); {@code f} names the row for a row title. */
-    void note(Note n, FeatureId f) {
-        note(n, f == null ? null : menu.s(f.parent == FeatureId.PICTURE_PQ ? MenuLabels.pq(f.item) : MenuLabels.title(f)));
-    }
+    void note(Note n, FeatureId f) { note(n, f == null ? null : menu.s(f.title)); }
 
     private void note(Note n, CharSequence row) {
         if (n == null || n.res == null && n.text == null) return;   // a silent refusal: the rows only re-read

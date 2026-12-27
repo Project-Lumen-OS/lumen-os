@@ -89,12 +89,12 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
     private fun sharedRows(): Set<String> {
         val menu = checkout.text(SPEC)
         val ids = ids.associate { it.groupValues[1] to it.groupValues[2] }
-        val rows = sections.flatMap { constants(menu, "{$it, new Object[][]{", "}}}") } + moduleRows
+        val rows = sections.flatMap { constants(menu, "section($it,", "))") } + moduleRows
         return rows.map { ids[it] ?: refuse("$IDS: no row $it, which $SPEC has") }.toSet()
     }
 
-    /** The name, the id and the facts of every row. */
-    private val ids by lazy { Regex("(?m)^\\s+([A-Z][A-Z0-9_]*)\\(\"([a-z0-9_.]+)\", FeatureKind\\.[A-Z]+([^)]*)\\)").findAll(checkout.text(IDS)).toList() }
+    /** The name, the id and the facts of every row, each on a line of its own. */
+    private val ids by lazy { Regex("(?m)^\\s+([A-Z][A-Z0-9_]*)\\(\"([a-z0-9_.]+)\", FeatureKind\\.[A-Z]+(.*)$").findAll(checkout.text(IDS)).toList() }
 
     /** The rows that the app keeps itself on every model. The volume is one that no profile names. */
     private val moduleRows by lazy {

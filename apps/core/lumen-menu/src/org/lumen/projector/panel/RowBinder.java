@@ -111,7 +111,7 @@ final class RowBinder {
 
     /** {min, max} of a slider: the profile's, the steps of the music stream for the volume. */
     int[] range(FeatureId f) {
-        if (f.is(Trait.EVERY_MODEL)) return new int[]{0, ModuleScreens.max(app, f)};
+        if (f.is(Trait.EVERY_MODEL)) return new int[]{0, ModuleScreens.volumeSteps(app)};
         return new int[]{profile.number(f.row(), "min", 0), profile.max(f, 100)};
     }
 
@@ -123,7 +123,7 @@ final class RowBinder {
     /** The row of {@code f} at the end of {@code p}; {@code open} is what OK does on a row that opens something. */
     Row add(Page p, FeatureId f, Runnable open) {
         RowForm form = form(f);
-        CharSequence title = menu.s(f.parent == FeatureId.PICTURE_PQ ? MenuLabels.pq(f.item) : MenuLabels.title(f));
+        CharSequence title = menu.s(f.title);
         Row row;
         Steps steps = null;
         switch (form) {
@@ -367,7 +367,7 @@ final class RowBinder {
 
     /** The light level on a section page: the steps, the Boost edge and the light-off edge of the card's slider. */
     void lampRow(Page p) {
-        lamp(p, p.add(new SliderRow(app, menu.s(MenuLabels.title(FeatureId.LAMP)), lampMin(), lampMax(), lampSlide())));
+        lamp(p, p.add(new SliderRow(app, menu.s(FeatureId.LAMP.title), lampMin(), lampMax(), lampSlide())));
     }
 
     /** True for the light slider of the card and its twins on section pages. */

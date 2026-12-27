@@ -13,6 +13,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.RowForm;
 import org.lumen.menu.RowLook;
+import org.lumen.menu.Section;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.menu.quick.Density;
 import org.lumen.menu.quick.EditResult;
@@ -181,7 +182,7 @@ final class QuickCard {
     private CardSliderRow slider(FeatureId f) {
         boolean number = f.kind == FeatureKind.SLIDER;
         if (!number && (!MenuSpec.isSliderTile(f.id) || !menu.has(f))) return null;
-        return rows.cardSlider(f, number ? title(f.id) : menu.s(MenuLabels.title(f)), number ? icon(f.id) : MenuLabels.icon(f.id));
+        return rows.cardSlider(f, number ? title(f.id) : menu.s(f.title), number ? icon(f.id) : f.icon);
     }
 
     private CardTile tile(String id, int kind) {
@@ -199,23 +200,33 @@ final class QuickCard {
     CharSequence title(String id) {
         if (QuickCatalog.EDIT.equals(id)) return menu.s(R.string.lumen_qe_edit);
         if (QuickCatalog.PICTURE_PAGE.equals(id)) return menu.s(R.string.lumen_qpd_picture_more);
+        if (MenuSpec.THEME.equals(id)) return menu.s(R.string.lumen_qpd_theme);
         if (AddOnRows.isKey(id)) return AddOnRows.title(id);                 // a Store module's row: its own text
         FeatureId f = FeatureId.of(id);
-        if (f != null && f.parent == FeatureId.PICTURE_PQ) {             // "Picture brightness", for the light has a row Brightness too
-            return menu.s("brightness".equals(f.item) ? R.string.lumen_qe_pq_brightness : MenuLabels.pq(f.item));
-        }
-        int r = MenuLabels.tile(id);
-        if (r == 0) r = MenuLabels.title(id);
-        if (r == 0) r = MenuLabels.section(id);
-        return menu.s(r);
+        if (f != null) return menu.s(f.tile);
+        Section s = Section.of(id);
+        return s == null ? "" : menu.s(s.tile);
     }
 
-    /** The tree's icon of an item or of the page it is a row of, else the icon of its All settings category. */
+    /** The icon of an item, else that of the page it is a row of by its id, else that of its category in All settings. */
     int icon(String id) {
-        int r = MenuLabels.icon(id);
-        for (String p = id; r == 0 && p.lastIndexOf('.') > 0; ) r = MenuLabels.icon(p = p.substring(0, p.lastIndexOf('.')));
-        QuickItem it = r != 0 || catalog == null ? null : catalog.get(id);
-        return it == null || it.section == null ? r : MenuLabels.icon(it.section);
+        if (QuickCatalog.EDIT.equals(id)) return R.drawable.lumen_ic_edit;
+        if (QuickCatalog.PICTURE_PAGE.equals(id)) return Section.PICTURE.icon;
+        if (MenuSpec.THEME.equals(id)) return MenuLabels.themeIcon(ThemeMode.LIGHT);
+        for (String of = id; ; of = of.substring(0, of.lastIndexOf('.'))) {
+            int own = ownIcon(of);
+            if (own != 0) return own;
+            if (of.lastIndexOf('.') <= 0) break;
+        }
+        QuickItem it = catalog == null ? null : catalog.get(id);
+        return it == null || it.section == null ? 0 : ownIcon(it.section);
+    }
+
+    private static int ownIcon(String id) {
+        FeatureId f = FeatureId.of(id);
+        if (f != null && f.icon != 0) return f.icon;
+        Section s = Section.of(id);
+        return s == null ? 0 : s.icon;
     }
 
     /** True for an item from the editor's catalogue that is no tile of the model's card (or a slider tile in a tile look). */
@@ -418,8 +429,7 @@ final class QuickCard {
         @Override public CharSequence title(String id) { return QuickCard.this.title(id); }
         @Override public int icon(String id) { return QuickCard.this.icon(id); }
         @Override public CharSequence groupTitle(String g) {
-            int r = MenuLabels.category(g);
-            return menu.s(r != 0 ? r : MenuLabels.section(g));
+            return menu.s(Section.of(g).category());
         }
         @Override public void toast(int res) { menu.host.toast(res); }
         @Override public boolean search(String now, java.util.function.Consumer<String> then) {

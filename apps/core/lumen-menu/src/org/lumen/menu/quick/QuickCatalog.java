@@ -11,12 +11,13 @@ import org.lumen.menu.Trait;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * What the pencil editor offers on this projector, from one place (every setting of the model's full
@@ -47,85 +48,70 @@ public final class QuickCatalog {
         this.order = order;
     }
 
-    /** The catalogue of {@code spec}; {@code usable} answers for a feature or section id whether it can show now. */
-    public static QuickCatalog of(MenuSpec spec, Predicate<String> usable) { return of(spec, usable, usable); }
-
-    /** The same, {@code rowUsable} answering for the rows of the full menu (the full menu has the row now). */
-    public static QuickCatalog of(MenuSpec spec, Predicate<String> usable, Predicate<String> rowUsable) {
-        return of(spec, usable, rowUsable, Collections.emptyList());
-    }
-
     /**
-     * The same plus the rows Store modules declare and allow on the quick menu ({@code addOns}, lumen-menu AddOnRows):
+     * The catalogue of {@code spec}. {@code usable} answers for a feature or section id whether it can show now, {@code rowUsable} for a
+     * row of the full menu whether the full menu has it now.
+     *
+     * <p>{@code addOns} are the rows Store modules declare and allow on the quick menu (lumen-menu AddOnRows):
      * each right after the first row it stands beside (its places) that the catalogue has, under that row's category,
      * as the menu shows it; a row beside none of them after the model's own, under the category of its
      * page when this menu has it, else under General. Rows beside one anchor stand in the order of their keys.
      */
     public static QuickCatalog of(MenuSpec spec, Predicate<String> usable, Predicate<String> rowUsable, List<QuickItem> addOns) {
-        LinkedHashMap<String, ItemKind> kinds = new LinkedHashMap<>();
-        for (String id : cardIds(spec)) {
-            ItemKind k = kindOf(spec, id);
-            if (k == ItemKind.PINNED || k == ItemKind.THEME || usable.test(id)) kinds.putIfAbsent(id, k);
-            if (MenuSpec.PICTURE.equals(id) && kinds.containsKey(id) && listsModes(spec, usable)) {
-                kinds.putIfAbsent(PICTURE_PAGE, ItemKind.SECTION);
-            }
-        }
-        for (FeatureId f : FeatureId.with(Trait.EVERY_MODEL)) if (usable.test(f.id)) kinds.putIfAbsent(f.id, kindOf(spec, f.id));
-        for (FeatureId f : FeatureId.with(Trait.QUICK_ONLY)) {
-            if (spec.profile.has(f) && usable.test(f.id)) kinds.putIfAbsent(f.id, kindOf(spec, f.id));
-        }
         Map<FeatureId, String> full = fullMenu(spec);
-        for (FeatureId f : full.keySet()) if (!kinds.containsKey(f.id) && rowUsable.test(f.id)) kinds.put(f.id, kindOf(spec, f.id));
-        LinkedHashMap<String, QuickItem> out = new LinkedHashMap<>();
-        for (Map.Entry<String, ItemKind> e : kinds.entrySet()) {
-            FeatureId f = FeatureId.of(e.getKey());
-            String sec = f == null ? null : full.get(f);
-            out.put(e.getKey(), new QuickItem(e.getKey(), e.getValue(), sec != null ? sec : groupOf(spec, e.getKey()), sec));
+        Set<String> own = new LinkedHashSet<>(cardIds(spec, usable));
+        for (FeatureId f : FeatureId.with(Trait.EVERY_MODEL)) if (usable.test(f.id)) own.add(f.id);
+        for (FeatureId f : FeatureId.with(Trait.QUICK_ONLY)) if (spec.profile.has(f) && usable.test(f.id)) own.add(f.id);
+        for (FeatureId f : full.keySet()) if (rowUsable.test(f.id)) own.add(f.id);
+        List<QuickItem> list = new ArrayList<>();
+        for (String id : own) {
+            String section = full.get(FeatureId.of(id));
+            list.add(new QuickItem(id, kindOf(spec, id), section != null ? section : groupOf(spec, id), section));
         }
         List<String> order = new ArrayList<>(spec.allSettings);
         for (String g : GROUPS) if (!order.contains(g)) order.add(g);
-        List<QuickItem> list = new ArrayList<>(out.values());
-        Set<String> own = new HashSet<>(out.keySet());
-        for (QuickItem a : addOns) {
-            if (out.containsKey(a.id)) continue;
-            String anchor = Beside.pick(a.beside, own::contains);
-            if (anchor == null) {
-                String group = order.contains(a.group) ? a.group : MenuSpec.GENERAL;
-                QuickItem it = new QuickItem(a.id, a.kind, group, spec.allSettings.contains(a.section) ? a.section : null);
-                out.put(a.id, it);
-                list.add(it);
-                continue;
-            }
-            QuickItem at = out.get(anchor);
-            QuickItem it = new QuickItem(a.id, a.kind, at.group, at.section, a.beside);
-            int i = list.indexOf(at) + 1;
-            while (i < list.size() && !own.contains(list.get(i).id) && anchor.equals(Beside.pick(list.get(i).beside, own::contains))
-                    && list.get(i).id.compareTo(a.id) < 0) i++;
-            list.add(i, it);
-            out.put(a.id, it);
+        for (QuickItem a : addOns) if (list.stream().noneMatch(i -> i.id.equals(a.id))) addOn(list, a, own, order, spec.allSettings);
+        Map<String, QuickItem> items = new LinkedHashMap<>();
+        for (QuickItem i : list) items.put(i.id, i);
+        return new QuickCatalog(Collections.unmodifiableMap(items), Collections.unmodifiableList(order));
+    }
+
+    private static void addOn(List<QuickItem> list, QuickItem a, Set<String> own, List<String> groups, List<String> sections) {
+        String anchor = Beside.pick(a.beside, own::contains);
+        if (anchor == null) {
+            list.add(new QuickItem(a.id, a.kind, groups.contains(a.group) ? a.group : MenuSpec.GENERAL, sections.contains(a.section) ? a.section : null));
+            return;
         }
-        LinkedHashMap<String, QuickItem> ordered = new LinkedHashMap<>();
-        for (QuickItem i : list) ordered.put(i.id, i);
-        return new QuickCatalog(Collections.unmodifiableMap(ordered), Collections.unmodifiableList(order));
+        List<String> ids = list.stream().map(i -> i.id).toList();
+        Set<String> others = list.stream().filter(i -> anchor.equals(Beside.pick(i.beside, own::contains))).map(i -> i.id).collect(Collectors.toSet());
+        int at = ids.indexOf(anchor);
+        QuickItem first = list.get(at);
+        list.add(Beside.insertAt(ids, at, others, a.id), new QuickItem(a.id, a.kind, first.group, first.section, a.beside));
     }
 
-    /** The Picture tile opens the list of picture modes: without a picture mode it opens the whole page itself. */
-    private static boolean listsModes(MenuSpec spec, Predicate<String> usable) {
-        return spec.profile.has(FeatureId.PICTURE_MODE) && usable.test(FeatureId.PICTURE_MODE.id);
-    }
-
-    /** The card MenuSpec draws: its circles and then the pencil, its tiles (with a tile's stand-in), its sliders. */
-    private static List<String> cardIds(MenuSpec spec) {
-        List<String> out = new ArrayList<>();
-        for (MenuSpec.Tile t : spec.round) out.add(t.id);
-        out.add(EDIT);
+    /**
+     * What stands on the card MenuSpec draws and can show now: its circles and then the pencil, its tiles (with a tile's stand-in), its
+     * sliders. The Picture tile opens the list of picture modes, so the whole page is an item beside it; without a picture mode the tile
+     * opens that page itself.
+     */
+    private static List<String> cardIds(MenuSpec spec, Predicate<String> usable) {
+        List<String> all = new ArrayList<>();
+        for (MenuSpec.Tile t : spec.round) all.add(t.id);
+        all.add(EDIT);
         for (List<MenuSpec.Tile> row : spec.rows) {
             for (MenuSpec.Tile t : row) {
-                out.add(t.id);
-                if (t.orElse != null) out.add(t.orElse);
+                all.add(t.id);
+                if (t.orElse != null) all.add(t.orElse.id);
             }
         }
-        for (MenuSpec.Tile t : spec.sliders) out.add(t.id);
+        for (MenuSpec.Tile t : spec.sliders) all.add(t.id);
+        List<String> out = new ArrayList<>();
+        for (String id : all) {
+            ItemKind kind = kindOf(spec, id);
+            if (kind != ItemKind.PINNED && kind != ItemKind.THEME && !usable.test(id)) continue;
+            out.add(id);
+            if (MenuSpec.PICTURE.equals(id) && spec.profile.has(FeatureId.PICTURE_MODE) && usable.test(FeatureId.PICTURE_MODE.id)) out.add(PICTURE_PAGE);
+        }
         return out;
     }
 

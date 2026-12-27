@@ -3,7 +3,6 @@
      statistics, diagnostics) with the apps' own translations, and the sensor card row. -->
 <resources>
     <string name="lumen_m_power_music">@string/lumen_sound_at_power_on</string>
-    <string name="lumen_m_hdr_voice">@string/lumen_voice_assistant</string>
     <string name="lumen_m_voice_language">@string/lumen_speech_language</string>
     <string name="lumen_m_voice_lang_system">@string/lumen_system_language</string>
     <string name="lumen_m_voice_speak">@string/lumen_speak_replies</string>

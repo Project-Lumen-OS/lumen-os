@@ -6,6 +6,7 @@ import android.util.Log;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuSpec;
+import org.lumen.menu.Section;
 import org.lumen.menu.quick.FullLayout;
 import org.lumen.menu.quick.QuickStore;
 import org.lumen.projector.R;
@@ -93,7 +94,7 @@ final class AllSettingsOrder {
             return out;
         }
 
-        @Override public CharSequence category(String sec) { return menu.s(MenuLabels.category(sec)); }
+        @Override public CharSequence category(String sec) { return menu.s(Section.of(sec).category()); }
 
         @Override public List<List<FeatureId>> groups(String sec) {
             FullPageRows r = stock.get(sec);
@@ -103,7 +104,7 @@ final class AllSettingsOrder {
         @Override public CharSequence title(String sec, FeatureId f) {
             FullPageRows r = stock.get(sec);
             CharSequence t = r == null ? null : r.title(f);
-            return t != null ? t : menu.s(MenuLabels.title(f));
+            return t != null ? t : menu.s(f.title);
         }
 
         @Override public FullLayout layout() { return full; }

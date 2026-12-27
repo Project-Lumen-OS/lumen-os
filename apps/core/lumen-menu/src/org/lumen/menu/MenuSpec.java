@@ -2,13 +2,16 @@
 package org.lumen.menu;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -64,9 +67,8 @@ public final class MenuSpec {
      * image page (projector_brightness, image, image_more: its More is another stock text than the keystone one) and
      * of its picture settings page (basic, colour, contrast, motion, clarity, image_more), the Picture HDMI group, the line.
      */
-    public static final Set<String> HEADERS = Collections.unmodifiableSet(new HashSet<>(java.util.Arrays.asList(
-            "auto_correction", "size_position", "smart", "more", "hdmi", "projector_brightness", "image", "basic",
-            "colour", "contrast", "motion", "clarity", "image_more", LINE)));
+    public static final Set<String> HEADERS = Set.of("auto_correction", "size_position", "smart", "more", "hdmi", "projector_brightness",
+            PICTURE_HEADER, "basic", "colour", "contrast", "motion", "clarity", "image_more", LINE);
 
     /** A tile: {@code id} is a feature id or a section id (a section tile exists when its section has rows). */
     public static final class Tile {
@@ -74,15 +76,15 @@ public final class MenuSpec {
         /** The feature of a feature tile, null for a section tile. */
         public final FeatureId feature;
         /** The second candidate of the slot (zoom, else digital zoom), or null. */
-        public final String orElse;
+        public final FeatureId orElse;
         /** True when the tile gives its place to a later tile of its row once the row has more tiles than places. */
         public final boolean yields;
 
-        Tile(String size, Object id, Object orElse, boolean yields) {
+        private Tile(String size, String id, FeatureId feature, FeatureId orElse, boolean yields) {
             this.size = size;
-            this.id = String.valueOf(id);
-            this.feature = id instanceof FeatureId ? (FeatureId) id : null;
-            this.orElse = orElse == null ? null : String.valueOf(orElse);
+            this.id = id;
+            this.feature = feature;
+            this.orElse = orElse;
             this.yields = yields;
         }
 
@@ -98,67 +100,76 @@ public final class MenuSpec {
 
         Group(String header, List<FeatureId> rows) {
             this.header = header;
-            this.rows = Collections.unmodifiableList(rows);
+            this.rows = List.copyOf(rows);
         }
     }
 
+    private static Tile tile(String size, String section) { return new Tile(size, section, null, null, false); }
+
+    private static Tile tile(String size, FeatureId f) { return tile(size, f, null); }
+
+    private static Tile tile(String size, FeatureId f, FeatureId orElse) { return new Tile(size, f.id, f, orElse, false); }
+
+    private static Group group(String header, FeatureId... rows) { return new Group(header, List.of(rows)); }
+
+    private static Map.Entry<String, List<Group>> section(String id, Group... groups) { return Map.entry(id, List.of(groups)); }
+
+    private static Map.Entry<FeatureId, List<Group>> page(FeatureId id, Group... groups) { return Map.entry(id, List.of(groups)); }
+
+    @SafeVarargs private static <K> Map<K, List<Group>> table(Map.Entry<K, List<Group>>... pages) {
+        Map<K, List<Group>> out = new LinkedHashMap<>();
+        for (Map.Entry<K, List<Group>> e : pages) out.put(e.getKey(), e.getValue());
+        return Collections.unmodifiableMap(out);
+    }
+
     /**
-     * The round buttons of the top row, left to right: a tile pushed off the card (below), the theme button (light,
-     * dark, auto), the gear (All settings). Network is a round button only on a model whose 3D tile took its card place. The signal panel is a
+     * The round buttons of the top row, left to right: network, the theme button (light, dark, auto), the gear (All settings). Network is
+     * one only on a model whose 3D tile took its place on the card ({@link #onTop}). The signal panel is a
      * developer feature: no round button, one row of the For developers page of All settings.
      */
-    private static final Object[] ROUND_TILES = {FeatureId.NETWORK, THEME, GENERAL};
-    /**
-     * {tile, the tile it pushes off the card}: on a model with stock 3D the 3D tile takes the network place on the card
-     * and network becomes a round button on top (3D for every film without the settings).
-     */
-    private static final FeatureId[][] PUSHES_UP = {{FeatureId.PICTURE_3D, FeatureId.NETWORK}};
+    private static final List<Tile> ROUND_TILES = List.of(tile(ROUND, FeatureId.NETWORK), tile(ROUND, THEME), tile(ROUND, GENERAL));
     /** Places of one card row: one wide tile and two small ones (stock structure). */
     public static final int ROW_PLACES = 3;
-    private static final String YIELDS = "yields";
     /**
-     * Rows of the card, {size, feature or section, orElse, YIELDS}. Row 4: projection gives its place to screen
+     * Rows of the card. Row 4: projection gives its place to screen
      * mirroring where both are there, so the row stays one wide and two small tiles. USB files
      * have no tile: they are in the Input popup and in Lumen Home.
      */
-    private static final Object[][][] TILE_ROWS = {
-            {{WIDE, FeatureId.KEYSTONE_AK_NOW}, {SMALL, KEYSTONE}, {SMALL, FeatureId.ZOOM, FeatureId.ZOOM_DIGITAL}},
-            {{WIDE, PICTURE}, {SMALL, SOUND}, {SMALL, FOCUS}},
-            {{WIDE, FeatureId.INPUT}, {SMALL, FeatureId.BLUETOOTH}, {SMALL, FeatureId.PICTURE_3D, FeatureId.NETWORK}},
-            {{WIDE, GAME}, {SMALL, PROJECTION, null, YIELDS}, {SMALL, FeatureId.MIRRORING}, {SMALL, FeatureId.EYE}},
-    };
+    private static final List<List<Tile>> TILE_ROWS = List.of(
+            List.of(tile(WIDE, FeatureId.KEYSTONE_AK_NOW), tile(SMALL, KEYSTONE), tile(SMALL, FeatureId.ZOOM, FeatureId.ZOOM_DIGITAL)),
+            List.of(tile(WIDE, PICTURE), tile(SMALL, SOUND), tile(SMALL, FOCUS)),
+            List.of(tile(WIDE, FeatureId.INPUT), tile(SMALL, FeatureId.BLUETOOTH), tile(SMALL, FeatureId.PICTURE_3D, FeatureId.NETWORK)),
+            List.of(tile(WIDE, GAME), new Tile(SMALL, PROJECTION, null, null, true), tile(SMALL, FeatureId.MIRRORING), tile(SMALL, FeatureId.EYE)));
     /**
      * The slider tiles under the tile rows, top to bottom, each where the profile has its feature: the light level
      * (brightness), then the lens iris right under it (the stock iris row of the
      * picture page, one step per stock option). A number slider spans the profile's range, a choice slider steps
      * through the profile's options in their stock order.
      */
-    private static final FeatureId[] SLIDER_TILES = {FeatureId.LAMP, FeatureId.PICTURE_IRIS};
+    private static final List<FeatureId> SLIDER_TILES = List.of(FeatureId.LAMP, FeatureId.PICTURE_IRIS);
 
     /** True for a feature that can be a slider tile of the card. */
-    public static boolean isSliderTile(String id) {
-        for (FeatureId f : SLIDER_TILES) if (f.id.equals(id)) return true;
-        return false;
-    }
+    public static boolean isSliderTile(String id) { return SLIDER_TILES.stream().anyMatch(f -> f.id.equals(id)); }
+
     /**
-     * Section pages: {section, header-or-null, rows...} groups in order. A section's rows are the rows listed here (a
+     * Section pages: the groups of each, a header or null and the rows, in order. A section's rows are the rows listed here (a
      * profile's stock order may only name these); the order and groups here count where the profile gives none.
      */
-    private static final Object[][] SECTIONS = {
-            {KEYSTONE, new Object[][]{                  // each profile names its stock order (sections.keystone)
-                    {null, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_MANUAL,
+    private static final Map<String, List<Group>> SECTIONS = table(
+            section(KEYSTONE,                   // each profile names its stock order (sections.keystone)
+                    group(null, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_MANUAL,
                             FeatureId.FOCUS_SETTINGS, FeatureId.ZOOM,
                             FeatureId.ZOOM_DIGITAL, FeatureId.ZOOM_MOVE, FeatureId.KEYSTONE_ROTATION,
-                            FeatureId.KEYSTONE_WALL_COLOR, FeatureId.KEYSTONE_COLOR_UNIFORMITY, FeatureId.ZOOM_MEMORY},
-                    {"auto_correction", FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_ON_MOVE,
-                            FeatureId.KEYSTONE_OBSTACLE, FeatureId.KEYSTONE_CURTAIN},
-                    {"more", FeatureId.KEYSTONE_RESTORE, FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V}}},
-            {FOCUS, new Object[][]{
-                    {null, FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART,
-                            FeatureId.FOCUS_GUIDE}}},
-            {LAMP, new Object[][]{{null, FeatureId.LAMP, FeatureId.BOOST}}},
-            {PICTURE, new Object[][]{                   // stock image page: the iris under the light level, then the mode
-                    {null, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_LIGHT, FeatureId.PICTURE_MODE, FeatureId.PICTURE_DV_SCREEN,
+                            FeatureId.KEYSTONE_WALL_COLOR, FeatureId.KEYSTONE_COLOR_UNIFORMITY, FeatureId.ZOOM_MEMORY),
+                    group("auto_correction", FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_ON_MOVE,
+                            FeatureId.KEYSTONE_OBSTACLE, FeatureId.KEYSTONE_CURTAIN),
+                    group("more", FeatureId.KEYSTONE_RESTORE, FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V)),
+            section(FOCUS,
+                    group(null, FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART,
+                            FeatureId.FOCUS_GUIDE)),
+            section(LAMP, group(null, FeatureId.LAMP, FeatureId.BOOST)),
+            section(PICTURE,                    // stock image page: the iris under the light level, then the mode
+                    group(null, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_LIGHT, FeatureId.PICTURE_MODE, FeatureId.PICTURE_DV_SCREEN,
                             FeatureId.PICTURE_CUSTOM_NEW,
                             FeatureId.PICTURE_SETTINGS, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP,
                             FeatureId.PICTURE_MEMC, FeatureId.PICTURE_WB, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT,
@@ -177,89 +188,77 @@ public final class MenuSpec {
                             FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_STYLE_FILTER,
                             FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D,
                             FeatureId.PICTURE_DBLE_OFF_3D, FeatureId.PICTURE_NATIVE_FPS_OFF_3D,
-                            FeatureId.PICTURE_ANTI_RBE_OFF_3D},
-                    {"hdmi", FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT}}},
-            {SOUND, new Object[][]{
-                    {null, FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_LEVELING,
+                            FeatureId.PICTURE_ANTI_RBE_OFF_3D),
+                    group("hdmi", FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT)),
+            section(SOUND,
+                    group(null, FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_LEVELING,
                             FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT,
-                            FeatureId.SOUND_KEY_TONE}}},
-            {PROJECTION, new Object[][]{{null, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR}}},
-            {GAME, new Object[][]{{null, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM,
+                            FeatureId.SOUND_KEY_TONE)),
+            section(PROJECTION, group(null, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR)),
+            section(GAME, group(null, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM,
                     FeatureId.GAME_NATIVE_FPS, FeatureId.GAME_AUTO_CONSOLE, FeatureId.GAME_HFR_CONSOLES,
-                    FeatureId.GAME_INPUT_CONSOLE}}},
-            {EYE, new Object[][]{{null, FeatureId.EYE}}},
-            {NETWORK, new Object[][]{                   // stock Settings > Network: Wi-Fi, a line, the hotspot rows
-                    {null, FeatureId.NETWORK_WIFI},
-                    {LINE, FeatureId.NETWORK_HOTSPOT, FeatureId.NETWORK_HOTSPOT_NAME, FeatureId.NETWORK_HOTSPOT_PASSWORD,
-                            FeatureId.NETWORK_HOTSPOT_RESET}}},
-            {SOURCE, new Object[][]{                    // stock root/signal: the list, then its global settings
-                    {null, FeatureId.SOURCE_LIST, FeatureId.SETTINGS_CEC, FeatureId.SETTINGS_HDMI}}},
-            {BLUETOOTH, new Object[][]{{null, FeatureId.BLUETOOTH_ADD,     // stock root/bluetooth (BtPage adds the devices)
-                    FeatureId.BLUETOOTH_ABS_VOLUME}}},                  // and its other group: absolute volume
+                    FeatureId.GAME_INPUT_CONSOLE)),
+            section(EYE, group(null, FeatureId.EYE)),
+            section(NETWORK,                    // stock Settings > Network: Wi-Fi, a line, the hotspot rows
+                    group(null, FeatureId.NETWORK_WIFI),
+                    group(LINE, FeatureId.NETWORK_HOTSPOT, FeatureId.NETWORK_HOTSPOT_NAME, FeatureId.NETWORK_HOTSPOT_PASSWORD,
+                            FeatureId.NETWORK_HOTSPOT_RESET)),
+            section(SOURCE,                     // stock root/signal: the list, then its global settings
+                    group(null, FeatureId.SOURCE_LIST, FeatureId.SETTINGS_CEC, FeatureId.SETTINGS_HDMI)),
+            section(BLUETOOTH, group(null, FeatureId.BLUETOOTH_ADD,     // stock root/bluetooth (BtPage adds the devices)
+                    FeatureId.BLUETOOTH_ABS_VOLUME)),                  // and its other group: absolute volume
             // General grouped under headers, Send a problem report at its bottom under Help
             // (user reports are the main bug source), picture off only in the power menu and the quick menu
-            {GENERAL, new Object[][]{
-                    {LANGUAGE_TIME, FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.VOICE_LANGUAGE},
-                    {"power", FeatureId.SETTINGS_POWER_KEY, FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.LAMP_ECO},
-                    {DISPLAY_MENU, FeatureId.EYE, FeatureId.SETTINGS_SCREENSAVER_NOW, FeatureId.SETTINGS_SCREENSAVER_DELAY,
+            section(GENERAL,
+                    group(LANGUAGE_TIME, FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.VOICE_LANGUAGE),
+                    group("power", FeatureId.SETTINGS_POWER_KEY, FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.LAMP_ECO),
+                    group(DISPLAY_MENU, FeatureId.EYE, FeatureId.SETTINGS_SCREENSAVER_NOW, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION,
-                            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_ANIM_SPEED},
-                    {SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER_DELAY,
+                            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_ANIM_SPEED),
+                    group(SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_LIGHT, FeatureId.SETTINGS_SCREENSAVER_STANDBY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.SETTINGS_SCREENSAVER_PHOTOS,
-                            FeatureId.SETTINGS_SCREENSAVER_NOW},
-                    {"remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
+                            FeatureId.SETTINGS_SCREENSAVER_NOW),
+                    group("remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
                             FeatureId.SETTINGS_REMOTE_REMINDER, FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK,
-                            FeatureId.VOICE_KEY},
-                    {"apps_devices", FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_CASTING,
-                            FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL},
+                            FeatureId.VOICE_KEY),
+                    group("apps_devices", FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_CASTING,
+                            FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL),
                     // stock small_title_more: Advanced settings (more_setting), its power on and off page behind it
-                    {"more", FeatureId.SETTINGS_ADVANCED},
-                    {"storage_updates", FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE, FeatureId.SETTINGS_ABOUT},
-                    {HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,
-                            FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM}}},
+                    group("more", FeatureId.SETTINGS_ADVANCED),
+                    group("storage_updates", FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE, FeatureId.SETTINGS_ABOUT),
+                    group(HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,
+                            FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM)),
             // the developer tools are one page of their own, the last of All settings (as on Android),
             // never rows of General, a section tile or a round button; the Android developer
             // screens are its System group
             // the temperature is a readout (the Sensors card shows the same value)
-            {DEVELOPER, new Object[][]{{null, FeatureId.SIGNAL_PANEL, FeatureId.SENSORS_PANEL, FeatureId.SIGNAL_PIN,
+            section(DEVELOPER, group(null, FeatureId.SIGNAL_PANEL, FeatureId.SENSORS_PANEL, FeatureId.SIGNAL_PIN,
                     FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_DIAGNOSTICS,
-                    FeatureId.MIRROR_DIAG},
-                    {"system", FeatureId.DEV_NETWORK_ADB, FeatureId.DEV_ANDROID}}},
-    };
+                    FeatureId.MIRROR_DIAG),
+                    group("system", FeatureId.DEV_NETWORK_ADB, FeatureId.DEV_ANDROID)));
     /**
-     * {section, row of another section or of a page}: a row a profile's stock order may also show on this section's page. The
+     * Rows of another section or of a page that a profile's stock order may also show on this section's page. The
      * stock image page starts with the light level (brightness_adjustment), while the card keeps its brightness slider; the
      * HDR tone mapping is a row of the professional settings where the stock has no HDR enhancement page.
      */
-    private static final Object[][] ALSO_IN = {{PICTURE, FeatureId.LAMP}, {PICTURE, FeatureId.PICTURE_HDR_MAPPING}, {KEYSTONE, FeatureId.FOCUS_AF_NOW},
-            {KEYSTONE, FeatureId.FOCUS_MANUAL}, {KEYSTONE, FeatureId.FOCUS_SMART}, {KEYSTONE, FeatureId.FOCUS_GUIDE},
-            {KEYSTONE, FeatureId.PROJECTION_MODE}, {KEYSTONE, FeatureId.PROJECTION_REAR}};
+    private static final Map<String, Set<FeatureId>> ALSO_IN = Map.of(
+            PICTURE, EnumSet.of(FeatureId.LAMP, FeatureId.PICTURE_HDR_MAPPING),
+            KEYSTONE, EnumSet.of(FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.FOCUS_GUIDE,
+                    FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR));
     /**
      * Sections whose rows a profile may move onto another section's page (auto and manual
      * focus on the Image correction page with a smart focus sub page, as the keystone rows). The section keeps its card
      * tile and popup, the other popup leaves the moved rows out (the card reaches each row once), and All settings
      * drops the section's own category once every row of it stands on the other page.
      */
-    private static final String[] MOVABLE = {FOCUS, PROJECTION, EYE};
+    private static final List<String> MOVABLE = Arrays.asList(FOCUS, PROJECTION, EYE);
 
     /** True when a profile's stock order of {@code section} may also show {@code f}, a row of another section. */
-    public static boolean alsoIn(String section, FeatureId f) {
-        for (Object[] a : ALSO_IN) if (a[0].equals(section) && a[1] == f) return true;
-        return false;
-    }
-
-    /**
-     * {row, the tile it belongs to}: a profile with the row names the tile too (MenuProfile), as boost needs lamp: the
-     * Bluetooth page is the Bluetooth tile's, the Input source list opens what the Input tile opens.
-     */
-    static final FeatureId[][] REQUIRES = {{FeatureId.BLUETOOTH_ADD, FeatureId.BLUETOOTH},
-            {FeatureId.SOURCE_LIST, FeatureId.INPUT}};
+    public static boolean alsoIn(String section, FeatureId f) { return ALSO_IN.getOrDefault(section, Set.of()).contains(f); }
 
     /** The Network popup's rows: a profile names all of them or none (MenuProfile), with the Network tile. */
-    public static final Set<FeatureId> HOTSPOT_ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.NETWORK_WIFI,
-            FeatureId.NETWORK_HOTSPOT, FeatureId.NETWORK_HOTSPOT_NAME, FeatureId.NETWORK_HOTSPOT_PASSWORD,
-            FeatureId.NETWORK_HOTSPOT_RESET));
+    public static final Set<FeatureId> HOTSPOT_ROWS = Collections.unmodifiableSet(EnumSet.copyOf(flat(SECTIONS.get(NETWORK))));
 
     /**
      * All settings, the category rail in this order: General first, then the stock 1.3.38
@@ -268,80 +267,70 @@ public final class MenuSpec {
      * accessories, Sound, then For developers last. A {@link #MOVABLE} section whose rows all stand on another page has
      * no category of its own.
      */
-    private static final String[] ALL_SETTINGS = {GENERAL, KEYSTONE, FOCUS, PICTURE, PROJECTION, NETWORK, SOURCE, BLUETOOTH,
-            SOUND, EYE, DEVELOPER};
+    private static final List<String> ALL_SETTINGS = List.of(GENERAL, KEYSTONE, FOCUS, PICTURE, PROJECTION, NETWORK, SOURCE, BLUETOOTH,
+            SOUND, EYE, DEVELOPER);
 
     /** True for a section that is only a page of All settings (General, Input source, For developers): no popup. */
     public static boolean allSettingsOnly(String section) {
         return GENERAL.equals(section) || DEVELOPER.equals(section) || SOURCE.equals(section);
     }
+
     /**
-     * Pages of the menu's own rows ({@link FeatureKind#PAGE}): {page, header-or-null, rows...} groups, in the stock
+     * Pages of the menu's own rows ({@link FeatureKind#PAGE}) and their groups, in the stock
      * order of each page (newsettings image_mode_setting). A page is there when the profile names it and at least
      * one of its rows (a page row counts when its own page is there); a row of a page needs that page in the profile
      * (MenuProfile). A page that holds pages is listed after them. The white balance of a model without the 11 points
      * shows the rows of the 2 points itself.
      */
-    private static final Object[][] PAGES = {
-            {FeatureId.SETTINGS_SERIAL, new Object[][]{{null, FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP,
-                    FeatureId.SERIAL_ID_NUMBER, FeatureId.SERIAL_ACK_GROUP, FeatureId.SERIAL_ACK_ALL, FeatureId.SERIAL_MASTER}}},
-            {FeatureId.PICTURE_WB2, new Object[][]{{null, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
+    private static final Map<FeatureId, List<Group>> PAGES = table(
+            page(FeatureId.SETTINGS_SERIAL, group(null, FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP,
+                    FeatureId.SERIAL_ID_NUMBER, FeatureId.SERIAL_ACK_GROUP, FeatureId.SERIAL_ACK_ALL, FeatureId.SERIAL_MASTER)),
+            page(FeatureId.PICTURE_WB2, group(null, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
                     FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET,
-                    FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB2_RESET}}},
-            {FeatureId.PICTURE_WB11, new Object[][]{{null, FeatureId.PICTURE_WB11_LEVEL, FeatureId.PICTURE_WB11_RED,
-                    FeatureId.PICTURE_WB11_GREEN, FeatureId.PICTURE_WB11_BLUE, FeatureId.PICTURE_WB11_RESET}}},
-            {FeatureId.PICTURE_WB, new Object[][]{{null, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB11}}},
-            {FeatureId.PICTURE_CC, new Object[][]{{null, FeatureId.PICTURE_CC_COLOR, FeatureId.PICTURE_CC_HUE,
-                    FeatureId.PICTURE_CC_SATURATION, FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET}}},
-            {FeatureId.PICTURE_HDR, new Object[][]{{null, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_HDR_SCREEN_SIZE,
-                    FeatureId.PICTURE_HDR_SCREEN_GAIN}}},
-            {FeatureId.PICTURE_DV_SCREEN, new Object[][]{{null, FeatureId.PICTURE_DV_SCREEN_SIZE,
-                    FeatureId.PICTURE_DV_SCREEN_GAIN}}},
-            {FeatureId.PICTURE_DB_PAGE, new Object[][]{{null, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
-                    FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.PICTURE_DB_RESET}}},
+                    FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB2_RESET)),
+            page(FeatureId.PICTURE_WB11, group(null, FeatureId.PICTURE_WB11_LEVEL, FeatureId.PICTURE_WB11_RED,
+                    FeatureId.PICTURE_WB11_GREEN, FeatureId.PICTURE_WB11_BLUE, FeatureId.PICTURE_WB11_RESET)),
+            page(FeatureId.PICTURE_WB, group(null, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB11)),
+            page(FeatureId.PICTURE_CC, group(null, FeatureId.PICTURE_CC_COLOR, FeatureId.PICTURE_CC_HUE,
+                    FeatureId.PICTURE_CC_SATURATION, FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET)),
+            page(FeatureId.PICTURE_HDR, group(null, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_HDR_SCREEN_SIZE,
+                    FeatureId.PICTURE_HDR_SCREEN_GAIN)),
+            page(FeatureId.PICTURE_DV_SCREEN, group(null, FeatureId.PICTURE_DV_SCREEN_SIZE,
+                    FeatureId.PICTURE_DV_SCREEN_GAIN)),
+            page(FeatureId.PICTURE_DB_PAGE, group(null, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
+                    FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.PICTURE_DB_RESET)),
             // the picture values of every input (InputCopy, an option, off = stock): the switch, the copy, its undo, the
             // copy into the game picture
-            {FeatureId.PICTURE_INPUTS, new Object[][]{{null, FeatureId.PICTURE_INPUTS_SAME, FeatureId.PICTURE_INPUTS_COPY,
-                    FeatureId.PICTURE_INPUTS_UNDO, FeatureId.PICTURE_INPUTS_GAME}}},
+            page(FeatureId.PICTURE_INPUTS, group(null, FeatureId.PICTURE_INPUTS_SAME, FeatureId.PICTURE_INPUTS_COPY,
+                    FeatureId.PICTURE_INPUTS_UNDO, FeatureId.PICTURE_INPUTS_GAME)),
             // stock General > Advanced settings (more_setting) > Power on and off (boot_and_power_off_settings), in the
             // stock power controls; the source at power-on is on the shared HDMI page
-            {FeatureId.SETTINGS_POWER_ON_OFF, new Object[][]{{null, FeatureId.POWER_ON_MUSIC,
-                    FeatureId.POWER_ON_AC}}},
-            {FeatureId.SETTINGS_ADVANCED, new Object[][]{{null, FeatureId.SETTINGS_POWER_ON_OFF,
-                    FeatureId.SETTINGS_HIGH_ALTITUDE}}},
-    };
+            page(FeatureId.SETTINGS_POWER_ON_OFF, group(null, FeatureId.POWER_ON_MUSIC,
+                    FeatureId.POWER_ON_AC)),
+            page(FeatureId.SETTINGS_ADVANCED, group(null, FeatureId.SETTINGS_POWER_ON_OFF,
+                    FeatureId.SETTINGS_HIGH_ALTITUDE)));
+
+    /** The page and the section that list a row, the first one where two do. */
+    private static final Map<FeatureId, FeatureId> PAGE_OF = byRow(PAGES);
+    private static final Map<FeatureId, String> SECTION_OF = byRow(SECTIONS);
+
+    private static <K> Map<FeatureId, K> byRow(Map<K, List<Group>> table) {
+        Map<FeatureId, K> out = new EnumMap<>(FeatureId.class);
+        table.forEach((page, groups) -> flat(groups).forEach(f -> out.putIfAbsent(f, page)));
+        return out;
+    }
 
     /** True when {@code f} is one of the fixed pages of {@link #PAGES} (not a page a profile gives itself). */
-    public static boolean isTablePage(FeatureId f) {
-        for (Object[] pg : PAGES) if (pg[0] == f) return true;
-        return false;
-    }
+    public static boolean isTablePage(FeatureId f) { return PAGES.containsKey(f); }
 
     /** The page whose rows list {@code f}, or null for a row of a section. */
-    public static FeatureId pageOf(FeatureId f) {
-        for (Object[] pg : PAGES) {
-            for (Object[] g : (Object[][]) pg[1]) {
-                for (int i = 1; i < g.length; i++) if (g[i] == f) return (FeatureId) pg[0];
-            }
-        }
-        return null;
-    }
+    public static FeatureId pageOf(FeatureId f) { return PAGE_OF.get(f); }
 
     /** The section whose rows list {@code f}, or null for a feature that is no section row (a tile, a page row). */
-    public static String sectionOf(FeatureId f) {
-        for (Object[] s : SECTIONS) {
-            for (Object[] g : (Object[][]) s[1]) {
-                for (int i = 1; i < g.length; i++) if (g[i] == f) return (String) s[0];
-            }
-        }
-        return null;
-    }
+    public static String sectionOf(FeatureId f) { return SECTION_OF.get(f); }
 
     /** True when {@code id} is a section of the section table. */
-    public static boolean isSection(String id) {
-        for (Object[] s : SECTIONS) if (s[0].equals(id)) return true;
-        return false;
-    }
+    public static boolean isSection(String id) { return SECTIONS.containsKey(id); }
 
     // ------------------------------------------------------------------ result for one profile
 
@@ -369,129 +358,111 @@ public final class MenuSpec {
     private MenuSpec(MenuProfile p) {
         profile = p;
         pages = pages(p);
-        sections = sections(p, sec -> Collections.emptySet(), pages);
-        Set<FeatureId> card = cardFeatures(p);
+        sections = sections(p, section -> Set.of(), pages);
         moved = Collections.unmodifiableMap(moved(p));
-        popups = sections(p, sec -> {                          // a moved row stays only in its own section's popup
-            Set<FeatureId> leave = new HashSet<>(card);
-            for (Map.Entry<FeatureId, String> e : moved.entrySet()) if (!sec.equals(e.getValue())) leave.add(e.getKey());
-            return leave;
-        }, pages);
-        List<Tile> rt = new ArrayList<>();
-        for (Object t : ROUND_TILES) {
-            if (!(t instanceof FeatureId) || roundShown((FeatureId) t)) rt.add(new Tile(ROUND, t, null, false));
-        }
-        round = Collections.unmodifiableList(rt);
-        List<List<Tile>> rws = new ArrayList<>();
-        for (Object[][] row : TILE_ROWS) {
-            List<Tile> r = new ArrayList<>();
-            for (Object[] t : row) {
-                Object id = t[1], alt = t.length > 2 ? t[2] : null;
-                boolean a = present(id), b = alt != null && present(alt), yields = t.length > 3 && YIELDS.equals(t[3]);
-                if (a) r.add(new Tile((String) t[0], id, b ? alt : null, yields));
-                else if (b) r.add(new Tile((String) t[0], alt, null, yields));
+        popups = sections(p, this::notInPopup, pages);
+        round = ROUND_TILES.stream().filter(t -> t.feature == null || onTop(t, id -> p.has(FeatureId.of(id)))).toList();
+        rows = TILE_ROWS.stream().map(row -> row.stream().map(this::ofModel).filter(Objects::nonNull).toList()).filter(row -> !row.isEmpty()).toList();
+        sliders = SLIDER_TILES.stream().filter(f -> p.has(f) && sliderRange(f) != null).map(f -> tile(SLIDER, f)).toList();
+        allSettings = ALL_SETTINGS.stream().filter(s -> (sections.containsKey(s) || GENERAL.equals(s)) && !allMoved(s, sections, pages)).toList();
+    }
+
+    /** The rows that the popup of {@code section} leaves out: those with a tile on the card, and a moved row, which stays only in its own section's popup. */
+    private Set<FeatureId> notInPopup(String section) {
+        Set<FeatureId> out = EnumSet.noneOf(FeatureId.class);
+        for (List<Tile> row : TILE_ROWS) {
+            for (Tile t : row) {                                // of a place the one that the profile has first
+                if (t.feature != null && profile.has(t.feature)) out.add(t.feature);
+                else if (t.orElse != null && profile.has(t.orElse)) out.add(t.orElse);
             }
-            if (!r.isEmpty()) rws.add(Collections.unmodifiableList(r));
         }
-        rows = Collections.unmodifiableList(rws);
-        List<Tile> sl = new ArrayList<>();
-        for (FeatureId f : SLIDER_TILES) if (present(f) && sliderRange(f) != null) sl.add(new Tile(SLIDER, f, null, false));
-        sliders = Collections.unmodifiableList(sl);
-        List<String> all = new ArrayList<>();
-        for (String c : ALL_SETTINGS) {
-            if ((sections.containsKey(c) || GENERAL.equals(c)) && !allMoved(c, sections, pages)) all.add(c);
+        moved.forEach((f, home) -> { if (!home.equals(section)) out.add(f); });
+        return out;
+    }
+
+    /** The place of the card as this model has it, null when it has nothing for it: a feature tile needs its feature, a section tile a popup with rows. */
+    private Tile ofModel(Tile t) {
+        boolean first = t.feature != null ? profile.has(t.feature) : popups.containsKey(t.id), second = t.orElse != null && profile.has(t.orElse);
+        if (first) return t.orElse == null || second ? t : tile(t.size, t.feature);
+        return second ? tile(t.size, t.orElse) : null;
+    }
+
+    /** A round button is there; network only while the 3D tile has its place on the card (3D for every film without the settings). */
+    private static boolean onTop(Tile t, Predicate<String> there) {
+        return there.test(t.id) && (t.feature != FeatureId.NETWORK || there.test(FeatureId.PICTURE_3D.id));
+    }
+
+    /** The groups of a section: in the profile's stock order, else the shared table's. */
+    private static List<Group> order(MenuProfile p, String section) {
+        List<Group> own = p.order(section);
+        return own != null ? own : SECTIONS.get(section);
+    }
+
+    /**
+     * The rows of a {@link #MOVABLE} section the profile shows on another section's page, and a page of the profile
+     * whose rows all moved (focus.settings), each with the section it came from: only that section's popup keeps it.
+     */
+    private static Map<FeatureId, String> moved(MenuProfile p) {
+        Map<FeatureId, String> out = new EnumMap<>(FeatureId.class);
+        for (String section : SECTIONS.keySet()) {
+            for (FeatureId f : flat(order(p, section))) {
+                String home = sectionOf(f);
+                if (MOVABLE.contains(home) && !home.equals(section)) out.put(f, home);
+            }
         }
-        allSettings = Collections.unmodifiableList(all);
+        p.pageOrders().forEach((page, groups) -> {
+            List<FeatureId> rows = flat(groups);
+            String home = rows.isEmpty() ? null : sectionOf(rows.get(0));
+            if (!MOVABLE.contains(home) || !rows.stream().allMatch(f -> home.equals(sectionOf(f)))) return;
+            for (FeatureId f : rows) out.put(f, home);
+            out.put(page, home);
+        });
+        return out;
+    }
+
+    /** True when every row of {@link #MOVABLE} section {@code c} stands on another section's page (no own category). */
+    private static boolean allMoved(String c, Map<String, List<Group>> sections, Map<FeatureId, List<Group>> pages) {
+        if (!MOVABLE.contains(c) || !sections.containsKey(c)) return false;
+        Set<FeatureId> elsewhere = EnumSet.noneOf(FeatureId.class);
+        sections.forEach((section, groups) -> {
+            if (section.equals(c)) return;
+            for (FeatureId f : flat(groups)) {
+                elsewhere.add(f);
+                elsewhere.addAll(flat(pages.get(f)));
+            }
+        });
+        return elsewhere.containsAll(flat(sections.get(c)));
     }
 
     /**
      * The section groups with the rows the profile has, minus {@code leaveOut}, in the profile's stock order where it
      * gives one; empty groups and sections go.
      */
-    /**
-     * The rows of a {@link #MOVABLE} section the profile shows on another section's page, and a page of the profile
-     * whose rows all moved (focus.settings), each with the section it came from: only that section's popup keeps it.
-     */
-    private static Map<FeatureId, String> moved(MenuProfile p) {
-        Map<FeatureId, String> out = new java.util.HashMap<>();
-        for (Object[] s : SECTIONS) {                         // a profile's stock order, else the shared table
-            Object[][] order = p.order((String) s[0]);
-            if (order == null) order = (Object[][]) s[1];
-            for (Object[] g : order) {
-                for (int i = 1; i < g.length; i++) {
-                    FeatureId f = (FeatureId) g[i];
-                    if (movable(sectionOf(f)) && !s[0].equals(sectionOf(f))) out.put(f, sectionOf(f));
-                }
-            }
+    private static Map<String, List<Group>> sections(MenuProfile p, Function<String, Set<FeatureId>> leaveOut, Map<FeatureId, List<Group>> pages) {
+        Map<String, List<Group>> out = new LinkedHashMap<>();
+        for (String section : SECTIONS.keySet()) {
+            List<Group> groups = groups(order(p, section), p, leaveOut.apply(section), pages);
+            if (!groups.isEmpty()) out.put(section, groups);
         }
-        for (Map.Entry<FeatureId, Object[][]> e : p.pageOrders().entrySet()) {
-            String home = null;
-            boolean all = true;
-            for (Object[] g : e.getValue()) {
-                for (int i = 1; i < g.length; i++) {
-                    String sec = sectionOf((FeatureId) g[i]);
-                    if (!movable(sec) || home != null && !home.equals(sec)) all = false;
-                    else home = sec;
-                }
-            }
-            if (all && home != null) {
-                for (Object[] g : e.getValue()) for (int i = 1; i < g.length; i++) out.put((FeatureId) g[i], home);
-                out.put(e.getKey(), home);
-            }
-        }
-        return out;
-    }
-
-    private static boolean movable(String section) {
-        for (String m : MOVABLE) if (m.equals(section)) return true;
-        return false;
-    }
-
-    /** True when every row of {@link #MOVABLE} section {@code c} stands on another section's page (no own category). */
-    private static boolean allMoved(String c, Map<String, List<Group>> sections, Map<FeatureId, List<Group>> pages) {
-        if (!movable(c) || !sections.containsKey(c)) return false;
-        Set<FeatureId> elsewhere = new HashSet<>();
-        for (Map.Entry<String, List<Group>> e : sections.entrySet()) {
-            if (e.getKey().equals(c)) continue;
-            for (Group g : e.getValue()) {
-                for (FeatureId f : g.rows) {
-                    elsewhere.add(f);
-                    List<Group> sub = pages.get(f);
-                    if (sub != null) for (Group sg : sub) elsewhere.addAll(sg.rows);
-                }
-            }
-        }
-        for (Group g : sections.get(c)) for (FeatureId f : g.rows) if (!elsewhere.contains(f)) return false;
-        return true;
-    }
-
-    private static Map<String, List<Group>> sections(MenuProfile p, java.util.function.Function<String, Set<FeatureId>> leaveOut,
-                                                     Map<FeatureId, List<Group>> pages) {
-        LinkedHashMap<String, List<Group>> secs = new LinkedHashMap<>();
-        for (Object[] s : SECTIONS) {
-            Object[][] order = p.order((String) s[0]);
-            List<Group> groups = groups(order != null ? order : (Object[][]) s[1], p, leaveOut.apply((String) s[0]), pages);
-            if (!groups.isEmpty()) secs.put((String) s[0], Collections.unmodifiableList(groups));
-        }
-        return Collections.unmodifiableMap(secs);
+        return Collections.unmodifiableMap(out);
     }
 
     /**
-     * The pages that the profile names, with at least one row in it (pages holding pages come after them in PAGES).
+     * The pages that the profile names, with at least one row in it (pages holding pages come after them in PAGES), then its own pages
+     * (picture.settings), which hold some of them.
      */
     private static Map<FeatureId, List<Group>> pages(MenuProfile p) {
-        LinkedHashMap<FeatureId, List<Group>> out = new LinkedHashMap<>();
-        for (Object[] pg : PAGES) {
-            FeatureId f = (FeatureId) pg[0];
-            List<Group> groups = groups((Object[][]) pg[1], p, Collections.emptySet(), out);
-            if (!p.has(f) || groups.isEmpty()) continue;
-            boolean twoPoints = f == FeatureId.PICTURE_WB && flat(groups).equals(Collections.singletonList(FeatureId.PICTURE_WB2));
-            out.put(f, twoPoints ? out.get(FeatureId.PICTURE_WB2) : Collections.unmodifiableList(groups));
-        }
-        for (FeatureId f : p.pageOrders().keySet()) {            // the profile's own pages (picture.settings) hold table pages
-            List<Group> groups = groups(p.pageOrders().get(f), p, Collections.emptySet(), out);
-            if (!groups.isEmpty()) out.put(f, Collections.unmodifiableList(groups));
-        }
+        Map<FeatureId, List<Group>> out = new LinkedHashMap<>();
+        PAGES.forEach((page, table) -> {
+            List<Group> groups = groups(table, p, Set.of(), out);
+            if (!p.has(page) || groups.isEmpty()) return;
+            boolean twoPoints = page == FeatureId.PICTURE_WB && flat(groups).equals(List.of(FeatureId.PICTURE_WB2));
+            out.put(page, twoPoints ? out.get(FeatureId.PICTURE_WB2) : groups);
+        });
+        p.pageOrders().forEach((page, table) -> {
+            List<Group> groups = groups(table, p, Set.of(), out);
+            if (!groups.isEmpty()) out.put(page, groups);
+        });
         return Collections.unmodifiableMap(out);
     }
 
@@ -500,21 +471,21 @@ public final class MenuSpec {
      * a line that would open the page is no line (a line only stands between two groups). A row stands once: in the group of
      * the screensaver where the model has that group, else where the table has it first.
      */
-    private static List<Group> groups(Object[][] table, MenuProfile p, Set<FeatureId> leaveOut, Map<FeatureId, List<Group>> pages) {
-        List<Group> groups = new ArrayList<>();
+    private static List<Group> groups(List<Group> table, MenuProfile p, Set<FeatureId> leaveOut, Map<FeatureId, List<Group>> pages) {
+        List<Group> out = new ArrayList<>();
         boolean saver = ownScreensaver(p);
-        for (Object[] g : table) {
-            List<FeatureId> rs = new ArrayList<>();
-            boolean its = SCREENSAVER.equals(g[0]);
+        for (Group g : table) {
+            boolean its = SCREENSAVER.equals(g.header);
             if (its && !saver) continue;
-            for (int i = 1; i < g.length; i++) {
-                FeatureId f = (FeatureId) g[i];
-                if (saver && !its && f.id.startsWith(FeatureId.SETTINGS_SCREENSAVER.id)) continue;
-                if (p.has(f) && !leaveOut.contains(f) && (f.kind != FeatureKind.PAGE || pages.containsKey(f))) rs.add(f);
+            List<FeatureId> rows = new ArrayList<>();
+            for (FeatureId f : g.rows) {
+                boolean elsewhere = saver && !its && f.id.startsWith(FeatureId.SETTINGS_SCREENSAVER.id);
+                boolean there = p.has(f) && (f.kind != FeatureKind.PAGE || pages.containsKey(f));
+                if (there && !elsewhere && !leaveOut.contains(f)) rows.add(f);
             }
-            if (!rs.isEmpty()) groups.add(new Group(groups.isEmpty() && LINE.equals(g[0]) ? null : (String) g[0], rs));
+            if (!rows.isEmpty()) out.add(new Group(out.isEmpty() && LINE.equals(g.header) ? null : g.header, rows));
         }
-        return groups;
+        return Collections.unmodifiableList(out);
     }
 
     /** The model has rows of the screensaver that only a module of its app gives. */
@@ -523,90 +494,27 @@ public final class MenuSpec {
                 || p.has(FeatureId.SETTINGS_SCREENSAVER_STANDBY) || p.has(FeatureId.SETTINGS_SCREENSAVER_PHOTOS);
     }
 
-    /** The features with a feature tile on the card: per slot the first candidate the profile has, else the second. */
-    private static Set<FeatureId> cardFeatures(MenuProfile p) {
-        Set<FeatureId> out = new HashSet<>();
-        for (Object[][] row : TILE_ROWS) {
-            for (Object[] t : row) {
-                for (int i = 1; i < t.length; i++) {
-                    if (t[i] instanceof FeatureId && p.has((FeatureId) t[i])) {
-                        out.add((FeatureId) t[i]);
-                        break;
-                    }
-                }
-            }
-        }
-        return out;
-    }
-
-    private static Object candidate(String id) {
-        FeatureId f = FeatureId.known(id);
-        return f != null ? f : id;
-    }
-
-    /** The feature whose card place {@code f} takes (it goes up to the round buttons then), else null. */
-    public static FeatureId pushesOff(FeatureId f) {
-        for (FeatureId[] p : PUSHES_UP) if (p[0] == f) return p[1];
-        return null;
-    }
-
-    /** True when {@code f} is there and a tile that pushes it off the card is there too. */
-    private static boolean pushedUp(FeatureId f, Predicate<Object> there) {
-        for (FeatureId[] p : PUSHES_UP) if (p[1] == f && there.test(p[0]) && there.test(f)) return true;
-        return false;
-    }
-
-    /** A feature tile needs its feature, a section tile a popup with rows. */
-    /** A feature's round button: a tile pushed off the card only when pushed, any other one when the profile has it. */
-    private boolean roundShown(FeatureId f) {
-        return pushTarget(f) ? pushedUp(f, this::present) : present(f);
-    }
-
-    /** True for a card tile that becomes a round button only when another tile takes its card place (network). */
-    private static boolean pushTarget(FeatureId f) {
-        for (FeatureId[] p : PUSHES_UP) if (p[1] == f) return true;
-        return false;
-    }
-
-    private boolean present(Object id) {
-        return id instanceof FeatureId ? profile.has((FeatureId) id) : popups.containsKey(id);
-    }
-
     /** The menu of a profile; an invalid profile gives an empty menu (only the gear, nothing to set). */
     public static MenuSpec of(MenuProfile p) { return new MenuSpec(p); }
 
-    /**
-     * The round buttons shown now: of {@link #round} the ones {@code usable} accepts, a pushed up tile only while the
-     * tile that took its card place is usable (else it stays on the card, {@link #cardRows}).
-     */
-    public List<Tile> roundRow(Predicate<String> usable) {
-        List<Tile> out = new ArrayList<>();
-        for (Tile t : round) {
-            if (!usable.test(t.id)) continue;
-            if (t.feature != null && pushTarget(t.feature) && !pushedUp(t.feature, o -> usable.test(String.valueOf(o)))) continue;
-            out.add(t);
-        }
-        return Collections.unmodifiableList(out);
-    }
+    /** The round buttons shown now, those of {@link #round} that {@code usable} accepts. */
+    public List<Tile> roundRow(Predicate<String> usable) { return round.stream().filter(t -> onTop(t, usable)).toList(); }
 
     /**
      * The card rows shown now: of each slot the first candidate {@code usable} accepts (the runtime part: the
-     * receiver app, a usable feature), a row with more tiles than {@link #ROW_PLACES} drops its yielding tiles
-     * first, an empty row goes.
+     * receiver app, a usable feature), a row with more tiles than {@link #ROW_PLACES} drops its yielding tile,
+     * an empty row goes.
      */
     public List<List<Tile>> cardRows(Predicate<String> usable) {
         List<List<Tile>> out = new ArrayList<>();
         for (List<Tile> row : rows) {
-            List<Tile> r = new ArrayList<>();
+            List<Tile> now = new ArrayList<>();
             for (Tile t : row) {
-                String id = usable.test(t.id) ? t.id : t.orElse != null && usable.test(t.orElse) ? t.orElse : null;
-                if (id != null) r.add(t.orElse == null ? t : new Tile(t.size, candidate(id), null, t.yields));
+                if (usable.test(t.id)) now.add(t.orElse == null ? t : tile(t.size, t.feature));
+                else if (t.orElse != null && usable.test(t.orElse.id)) now.add(tile(t.size, t.orElse));
             }
-            for (int i = 0; r.size() > ROW_PLACES && i < r.size(); ) {
-                if (r.get(i).yields) r.remove(i);
-                else i++;
-            }
-            if (!r.isEmpty()) out.add(Collections.unmodifiableList(r));
+            if (now.size() > ROW_PLACES) now.removeIf(t -> t.yields);
+            if (!now.isEmpty()) out.add(Collections.unmodifiableList(now));
         }
         return Collections.unmodifiableList(out);
     }
@@ -655,7 +563,7 @@ public final class MenuSpec {
     /** True when the tile with this id (feature or section) is on the card. */
     public boolean hasTile(String id) {
         for (Tile t : round) if (t.id.equals(id)) return true;
-        for (List<Tile> r : rows) for (Tile t : r) if (t.id.equals(id) || id.equals(t.orElse)) return true;
+        for (List<Tile> r : rows) for (Tile t : r) if (t.id.equals(id) || t.orElse != null && t.orElse.id.equals(id)) return true;
         for (Tile t : sliders) if (t.id.equals(id)) return true;
         return false;
     }

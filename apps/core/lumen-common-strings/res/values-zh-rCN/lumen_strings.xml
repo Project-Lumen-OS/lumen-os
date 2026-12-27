@@ -87,7 +87,6 @@
     <string name="lumen_device_name">设备名称</string>
     <string name="lumen_diagnostics">诊断</string>
     <string name="lumen_done">完成</string>
-    <string name="lumen_dynamic_black_enhancement">动态黑位增强</string>
     <string name="lumen_dynamic_contrast">动态对比度</string>
     <string name="lumen_enhanced_hdmi_2_0">增强模式 (HDMI 2.0)</string>
     <string name="lumen_equalizer">均衡器</string>

@@ -12,11 +12,11 @@ final class PowerTiles {
 
     static int label(PowerItem item) {
         switch (item) {
-            case SCREEN_OFF: return MenuLabels.title(FeatureId.LAMP_OFF);
+            case SCREEN_OFF: return FeatureId.LAMP_OFF.title;
             case SLEEP: return R.string.lumen_m_power_sleep;
             case POWER_OFF: return R.string.lumen_m_power_off;
             case RESTART: return R.string.lumen_m_power_restart;
-            default: return MenuLabels.title(FeatureId.SETTINGS_SLEEP_TIMER);
+            default: return FeatureId.SETTINGS_SLEEP_TIMER.title;
         }
     }
 

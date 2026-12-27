@@ -6,6 +6,7 @@ import android.content.Context;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.MenuSpec;
+import org.lumen.menu.Section;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.Page;
 
@@ -92,7 +93,7 @@ final class OwnPages {
     /** The sound output page and its format page: the menu's way of a change, its pages and labels. */
     OutputPages outputs() {
         if (outputs == null) {
-            outputs = new OutputPages(app, menu.profile, menu.s(MenuLabels.section(MenuSpec.SOUND)), new OutputPages.Host() {
+            outputs = new OutputPages(app, menu.profile, menu.s(Section.SOUND.title), new OutputPages.Host() {
                 @Override public void choose(FeatureId f, String token) { MenuController.safe("output " + token, () -> menu.changes.change(f, token)); }
                 @Override public void refresh() { menu.refresh(); }
                 @Override public void push(Page p) { menu.push(p); }

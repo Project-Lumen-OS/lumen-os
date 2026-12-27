@@ -341,7 +341,7 @@ public final class MenuController {
         }
         if (f.is(Trait.SETUP_GATED) && !setupDone(f.id) || changes.refused(f)) return;
         if (f.is(Trait.OWN_SCREEN)) {
-            if (ModuleScreens.overMenu(f)) { open(f, null); return; }         // the menu steps aside (KeyTools)
+            if (f.is(Trait.OVER_MENU)) { open(f, null); return; }         // the menu steps aside (KeyTools)
             final Runnable back = window.backTo(f);           // BACK on another app's screen: this page and row again, as stock
             closeThen(() -> open(f, back));
             return;

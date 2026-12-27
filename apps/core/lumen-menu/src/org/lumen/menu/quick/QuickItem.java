@@ -34,14 +34,9 @@ public final class QuickItem {
     }
 
     /**
-     * A menu row of a Store module (lumen-menu AddOnRows, key PACKAGE/ID): listed under the category of its page (or
-     * General), with the looks of its kind.
+     * A menu row of a Store module (lumen-menu AddOnRows, key PACKAGE/ID): listed right after the first of the rows it stands beside that
+     * the catalogue has (QuickCatalog.of), else under the category of its page (or General), with the looks of its kind.
      */
-    public static QuickItem addOn(String key, ItemKind kind, String section) {
-        return addOn(key, kind, section, Collections.emptyList());
-    }
-
-    /** The same, listed right after the first of the rows it stands beside that the catalogue has (QuickCatalog.of). */
     public static QuickItem addOn(String key, ItemKind kind, String section, List<String> beside) {
         return new QuickItem(key, kind, section, section, beside);
     }

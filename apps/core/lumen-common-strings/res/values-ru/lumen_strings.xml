@@ -87,7 +87,6 @@
     <string name="lumen_device_name">Имя устройства</string>
     <string name="lumen_diagnostics">Диагностика</string>
     <string name="lumen_done">Готово</string>
-    <string name="lumen_dynamic_black_enhancement">Усиление чёрного</string>
     <string name="lumen_dynamic_contrast">Динамический контраст</string>
     <string name="lumen_enhanced_hdmi_2_0">Улучшенный (HDMI 2.0)</string>
     <string name="lumen_equalizer">Эквалайзер</string>

@@ -9,7 +9,6 @@ import android.graphics.Color;
 import android.view.View;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -178,11 +177,9 @@ public final class HintPictureTest {
 
     // ------------------------------------------------------------------ the other pictures
     @Test
-    public void onlySomePicturesHeadTheirPage() {
-        for (HintPicture p : Arrays.asList(HintPicture.PICTURE_MODE, HintPicture.PROJECTION, HintPicture.FOCUS_FRONT, HintPicture.FOCUS_SIDE)) assertThat(p.headsPage()).isTrue();
-        for (HintPicture p : Arrays.asList(HintPicture.BLACK_FRAME, HintPicture.DYNAMIC_LIGHT)) assertThat(p.headsPage()).isFalse();
+    public void aProfileNamesAPicture() {
         assertThat(HintPicture.of(null)).isNull();
-        assertThat(Stream.of("picture_mode", ProjectionSetup.HINT, "focus_guide_front", "focus_guide_side", "black_frame", "dynamic_light").map(HintPicture::of).toArray())
+        assertThat(Stream.of("picture_mode", ProjectionSetup.HINT, "focus_guide_front", "focus_guide_side").map(HintPicture::of).toArray())
                 .isEqualTo(HintPicture.values());
         assertThat(draw(new HintBlock(app, HintPicture.PICTURE_MODE, "Choose a mode for what you watch.")).height()).isGreaterThan(PICTURE);
     }
@@ -205,18 +202,6 @@ public final class HintPictureTest {
         assertThat(app.getString(R.string.lumen_qpd_tip_focus_guide)).contains("side");
     }
 
-    /** Left a film frame in its full colours under the beam, right the black one with the light off. */
-    @Test
-    public void theFullFrameToBlackTurnsTheLightOff() {
-        Drawn d = draw(HintPicture.BLACK_FRAME, R.string.lumen_qpd_tip_black_frame, null);
-        double half = W / 2.0, x = half * 0.20, top = PICTURE * 0.11, lens = PICTURE * 0.795;
-        assertWithMessage("the sky " + d.hex(x, top)).that(Color.blue(d.at(x, top))).isGreaterThan(0xA0);
-        assertThat(d.light(half + x, top)).isLessThan(0x10);
-        assertThat(d.at(half / 2, lens)).isEqualTo(LENS);
-        assertThat(d.at(half + half / 2, lens)).isEqualTo(STAND);
-        assertThat(d.light(half / 2, PICTURE * 0.65)).isGreaterThan(d.light(half + half / 2, PICTURE * 0.65) + 20);
-    }
-
     /** A picture that is drawn again looks the same: it takes nothing over from the last time. */
     @Test
     public void aPictureDrawnAgainIsTheSame() {
@@ -225,22 +210,5 @@ public final class HintPictureTest {
             Drawn first = draw(t);
             assertWithMessage("%s", p).that(draw(t).differs(first)).isEqualTo(0);
         }
-    }
-
-    /** One dark scene twice: with the option the sky and the hills are darker, the moon is not, and the bar of the light is low. */
-    @Test
-    public void theDynamicLaserDimsTheSceneAndNotItsLights() {
-        Drawn d = draw(HintPicture.DYNAMIC_LIGHT, R.string.lumen_qpd_tip_dynamic_light, null);
-        double half = W / 2.0, x0 = half * 0.14, w = half * 0.72, y0 = PICTURE * 0.10, h = PICTURE * 0.46;
-        double[][] dimmed = {{half * 0.20, PICTURE * 0.15}, {x0 + w * 0.15, y0 + h * 0.92}};
-        for (double[] p : dimmed) assertThat(d.light(p[0], p[1])).isGreaterThan(2 * Math.max(1, d.light(half + p[0], p[1])));
-        double moonX = x0 + w * 0.76, moonY = y0 + h * 0.26;
-        assertThat(d.bright(moonX, moonY)).isTrue();
-        assertThat(d.at(half + moonX, moonY)).isEqualTo(d.at(moonX, moonY));
-        double low = half * 0.24 + half * 0.052, high = half * 0.24 + half * 0.312, bar = PICTURE * 0.90;
-        assertThat(d.accent(low, bar) && d.accent(high, bar) && d.accent(half + low, bar)).isTrue();
-        assertThat(d.accent(half + high, bar)).isFalse();
-        // on the card of All settings the name of the row stands over the text
-        assertThat(draw(HintPicture.DYNAMIC_LIGHT, R.string.lumen_qpd_tip_dynamic_light, "Dynamic laser").height()).isGreaterThan(d.height());
     }
 }

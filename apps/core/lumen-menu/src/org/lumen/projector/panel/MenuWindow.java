@@ -13,6 +13,7 @@ import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.menu.Section;
 import org.lumen.menu.TileGate;
 import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.projector.R;
@@ -401,7 +402,7 @@ final class MenuWindow {
         List<MenuView.Cat> cats = new ArrayList<>();
         for (String c : spec.allSettings) {
             Page p = pages.page(c);
-            if (p != null) cats.add(new MenuView.Cat(c, menu.s(MenuLabels.category(c)), MenuLabels.icon(c), p));
+            if (p != null) cats.add(new MenuView.Cat(c, menu.s(Section.of(c).category()), Section.of(c).icon, p));
         }
         if (cats.isEmpty()) return;
         String want = category != null ? category : lastAllCat;

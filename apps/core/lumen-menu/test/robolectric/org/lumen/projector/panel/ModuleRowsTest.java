@@ -54,6 +54,14 @@ public final class ModuleRowsTest {
         return b.build();
     }
 
+    /** What no adapter keeps and no other source of the app has its line here, else its row would be on no projector. */
+    @Test
+    public void everyRowWithoutAnOwnerElsewhereIsHere() {
+        Set<FeatureId> own = EnumSet.noneOf(FeatureId.class);
+        for (FeatureId f : FeatureId.values()) if (f.own() && !f.is(Trait.MODULE) && !InputPictures.ROWS.contains(f) && !HomeRows.ROWS.contains(f)) own.add(f);
+        assertThat(rows.features()).isEqualTo(own);
+    }
+
     /** The row of the power-on sound had no rule once and was hidden on every model for a week. */
     @Test
     public void everySettingOfTheAppHasARowAndAValue() {

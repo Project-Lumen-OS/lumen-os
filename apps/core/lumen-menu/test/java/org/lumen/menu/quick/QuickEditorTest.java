@@ -28,7 +28,7 @@ final class QuickEditorTest {
 
     @Test void whatIsStoredComesBackAndJunkIsTheDefault() {
         MenuSpec spec = z9x;
-        QuickCatalog cat = QuickCatalog.of(spec, ALL);
+        QuickCatalog cat = Catalogs.of(spec, ALL);
         QuickLayout d = QuickDefaults.of(spec, ALL);
         QuickLayout l = new QuickLayout(1, Density.LIST, d.items, Arrays.asList("lamp", "eye"));
         QuickLayout back = QuickLayoutJson.parse(QuickLayoutJson.write(l));
@@ -53,7 +53,7 @@ final class QuickEditorTest {
 
     @Test void aStoredMenuIsRepairedWithoutLosingWhatIsHiddenNow() {
         MenuSpec spec = z9x;
-        QuickCatalog cat = QuickCatalog.of(spec, ALL), noMirror = QuickCatalog.of(spec, id -> !"mirroring".equals(id));
+        QuickCatalog cat = Catalogs.of(spec, ALL), noMirror = Catalogs.of(spec, id -> !"mirroring".equals(id));
         QuickLayout d = QuickDefaults.of(spec, ALL);
         List<Placement> items = new ArrayList<>(Arrays.asList(new Placement("lens.warp", Presentation.WIDE),
                 new Placement("eye", Presentation.SLIDER), new Placement("mirroring", Presentation.SMALL),
@@ -87,7 +87,7 @@ final class QuickEditorTest {
     }
 
     @Test void aFullCardTakesNoMore() {
-        QuickCatalog cat = QuickCatalog.of(z9x, ALL);
+        QuickCatalog cat = Catalogs.of(z9x, ALL);
         QuickLayout d = QuickDefaults.of(z9x, ALL);
         QuickEditor e = new QuickEditor(cat, d, d);
         assertWithMessage("capacity: the volume slider fits the Z9X card")
@@ -111,13 +111,13 @@ final class QuickEditorTest {
     }
 
     @Test void theVolumeTakesTheFreeCircleOfTheX50() {
-        QuickEditor x = new QuickEditor(QuickCatalog.of(x50, ALL), QuickDefaults.of(x50, ALL), QuickDefaults.of(x50, ALL));
+        QuickEditor x = new QuickEditor(Catalogs.of(x50, ALL), QuickDefaults.of(x50, ALL), QuickDefaults.of(x50, ALL));
         assertWithMessage("capacity: X50 (light and iris sliders) has no room for the volume slider, the volume takes the free circle")
                 .that(x.add("sound.volume") == EditResult.DONE && x.look("sound.volume") == Presentation.ROUND).isTrue();
     }
 
     @Test void aShortMenuBecomesAListAndThePinnedItemsStay() {
-        QuickCatalog cat = QuickCatalog.of(z9x, ALL);
+        QuickCatalog cat = Catalogs.of(z9x, ALL);
         QuickLayout d = QuickDefaults.of(z9x, ALL);
         QuickEditor s = new QuickEditor(cat, d, d);
         for (String id : new String[]{"keystone.ak_now", "keystone", "zoom", "focus", "bluetooth", "picture.3d", "game",
@@ -212,7 +212,7 @@ final class QuickEditorTest {
     }
 
     @Test void theEditorPutsAWideTileBesideAnotherOne() {
-        QuickCatalog cat = QuickCatalog.of(x50, ALL);
+        QuickCatalog cat = Catalogs.of(x50, ALL);
         QuickLayout d = QuickDefaults.of(x50, ALL);
         QuickEditor e = new QuickEditor(cat, d, topOnly(d));
         assertWithMessage("editor: picture added and wide")
@@ -376,7 +376,7 @@ final class QuickEditorTest {
      * removed tile left, the free circle, whatever look the item prefers; a full card refuses.
      */
     @Test void aFreePlaceAnywhereTakesANewItem() {
-        QuickCatalog cat = QuickCatalog.of(x50, ALL);
+        QuickCatalog cat = Catalogs.of(x50, ALL);
         QuickLayout d = QuickDefaults.of(x50, ALL);
         int h = QuickPacker.pack(d).height;
         QuickEditor g = new QuickEditor(cat, d, d);
@@ -419,7 +419,7 @@ final class QuickEditorTest {
 
     @Test void anItemMovesWithTheArrowsAndResetTakesItBack() {
         MenuSpec spec = z9x;
-        QuickCatalog cat = QuickCatalog.of(spec, ALL);
+        QuickCatalog cat = Catalogs.of(spec, ALL);
         QuickLayout d = QuickDefaults.of(spec, ALL);
         QuickEditor e = new QuickEditor(cat, d, d);
         int at = e.layout().indexOf("sound");
@@ -463,12 +463,12 @@ final class QuickEditorTest {
     }
 
     @Test void whatTheEditorOffers() {
-        QuickCatalog z = QuickCatalog.of(z9x, ALL), x = QuickCatalog.of(x50, ALL);
+        QuickCatalog z = Catalogs.of(z9x, ALL), x = Catalogs.of(x50, ALL);
         assertWithMessage("catalogue: the iris only where the profile has it").that(x.has("picture.iris") && !z.has("picture.iris")).isTrue();
         assertWithMessage("catalogue: the volume on every model, never in the default")
                 .that(z.has("sound.volume") && x.has("sound.volume") && !QuickDefaults.of(z9x, ALL).has("sound.volume")
                         && z.get("sound.volume").group.equals("sound")).isTrue();
-        assertWithMessage("catalogue: mirroring only with its receiver").that(QuickCatalog.of(z9x, id -> !"mirroring".equals(id)).has("mirroring")).isFalse();
+        assertWithMessage("catalogue: mirroring only with its receiver").that(Catalogs.of(z9x, id -> !"mirroring".equals(id)).has("mirroring")).isFalse();
         assertWithMessage("catalogue: the picture sliders of the profile")
                 .that(z.has("picture.pq.contrast") && z.get("picture.pq.contrast").kind == ItemKind.SLIDER).isTrue();
         assertWithMessage("catalogue: the pencil and All settings are pinned").that(z.get("edit").pinned() && z.get("general").pinned()).isTrue();
@@ -480,7 +480,7 @@ final class QuickEditorTest {
 
     /** MEMC and dynamic black as tiles, the model rules, the stored value across models, the search. */
     @Test void aSettingAsATileAndOnAModelWithoutIt() {
-        QuickCatalog z = QuickCatalog.of(z9x, ALL), x = QuickCatalog.of(x50, ALL);
+        QuickCatalog z = Catalogs.of(z9x, ALL), x = Catalogs.of(x50, ALL);
         assertWithMessage("any setting: MEMC is a choice of Picture on Z9X and X50")
                 .that(z.get("picture.memc") != null && z.get("picture.memc").kind == ItemKind.CHOICE && "picture".equals(z.get("picture.memc").section)
                         && x.get("picture.memc") != null && "picture".equals(x.get("picture.memc").group)).isTrue();
@@ -495,10 +495,10 @@ final class QuickEditorTest {
                 .that(!x.has("picture.wb2.red_gain") || x.get("picture.wb2.red_gain").kind == ItemKind.SLIDER).isTrue();
         MenuProfile noMemc = MenuProfile.parse(MenuOfModelsTest.without(Model.of("g0111").json, "picture.memc"));
         assertWithMessage("any setting: the profile without MEMC parses " + noMemc.problems()).that(noMemc.ok()).isTrue();
-        QuickCatalog n = QuickCatalog.of(MenuSpec.of(noMemc), ALL);
+        QuickCatalog n = Catalogs.of(MenuSpec.of(noMemc), ALL);
         assertWithMessage("any setting: a model without MEMC does not offer it").that(!n.has("picture.memc") && n.has("picture.dynamic_black")).isTrue();
         assertWithMessage("any setting: MEMC only while the menu has its row now")
-                .that(QuickCatalog.of(x50, ALL, id -> !"picture.memc".equals(id)).has("picture.memc")).isFalse();
+                .that(Catalogs.of(x50, ALL, id -> !"picture.memc".equals(id)).has("picture.memc")).isFalse();
         QuickLayout d = QuickDefaults.of(x50, ALL);
         QuickEditor full = new QuickEditor(x, d, d);
         EditResult fr = full.add("picture.memc");
@@ -524,7 +524,7 @@ final class QuickEditorTest {
     }
 
     @Test void theSearchFindsAPartOfAName() {
-        QuickCatalog x = QuickCatalog.of(x50, ALL);
+        QuickCatalog x = Catalogs.of(x50, ALL);
         assertWithMessage("search: case and yo ignored").that(QuickCatalog.matches("Динамический чёрный", "ЧЕРН") && QuickCatalog.matches("MEMC", "memc")).isTrue();
         assertWithMessage("search: every word")
                 .that(QuickCatalog.matches("Dynamic black", "dyn bla") && !QuickCatalog.matches("Dynamic black", "dyn white")).isTrue();
@@ -538,7 +538,7 @@ final class QuickEditorTest {
     }
 
     @Test void aNewTileGoesBehindTheTilesAndAboveTheSliders() {
-        QuickCatalog x = QuickCatalog.of(x50, ALL);
+        QuickCatalog x = Catalogs.of(x50, ALL);
         QuickLayout d = QuickDefaults.of(x50, ALL);
         QuickEditor at = new QuickEditor(x, d, topOnly(d));
         at.add("picture.pq.contrast");
@@ -554,7 +554,7 @@ final class QuickEditorTest {
     }
 
     @Test void theEditorListsTheGroupsOfTheMenu() {
-        QuickCatalog x = QuickCatalog.of(x50, ALL);
+        QuickCatalog x = Catalogs.of(x50, ALL);
         assertWithMessage("editor: the groups in the rail order (General first, option B)")
                 .that(x.groups().indexOf("general") == 0 && x.groups().indexOf("keystone") < x.groups().indexOf("picture")).isTrue();
         List<QuickItem> pic = x.group("picture");
@@ -566,7 +566,7 @@ final class QuickEditorTest {
     }
 
     @Test void threeSettingsInPlaceOfTheLastTiles() {
-        QuickCatalog x = QuickCatalog.of(x50, ALL);
+        QuickCatalog x = Catalogs.of(x50, ALL);
         QuickLayout d = QuickDefaults.of(x50, ALL);
         QuickEditor three = new QuickEditor(x, d, d);
         for (String id : new String[]{"game", "mirroring", "eye"}) three.remove(id);

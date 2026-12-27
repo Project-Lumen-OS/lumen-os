@@ -15,7 +15,7 @@ import org.lumen.menu.FeatureId;
 public final class MenuLinesTest {
     @Test
     public void onlyTheseRowsHaveALineUnderThem() {
-        Set<FeatureId> rows = Arrays.stream(FeatureId.values()).filter(f -> MenuLabels.summary(f) != 0).collect(Collectors.toSet());
+        Set<FeatureId> rows = Arrays.stream(FeatureId.values()).filter(f -> f.line != 0).collect(Collectors.toSet());
         assertThat(rows).isEqualTo(EnumSet.of(
                 FeatureId.LAMP,                 // the keys to Boost
                 FeatureId.BOOST,                // the text of the stock

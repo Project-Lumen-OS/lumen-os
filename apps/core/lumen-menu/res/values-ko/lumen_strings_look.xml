@@ -7,6 +7,5 @@
     <string name="lumen_m_menu_density">메뉴 크기</string>
     <string name="lumen_m_menu_normal">보통</string>
     <string name="lumen_m_menu_compact">작게</string>
-    <string name="lumen_m_hdr_menu">메뉴</string>
     <string name="lumen_m_focus_settings">스마트 자동 초점 설정</string>
 </resources>
