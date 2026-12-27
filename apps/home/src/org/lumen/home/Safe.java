@@ -18,8 +18,4 @@ public final class Safe {
             Log.e(App.TAG, what + " failed", t);
         }
     }
-
-    public static Runnable wrap(String what, Body b) {
-        return () -> run(what, b);
-    }
 }

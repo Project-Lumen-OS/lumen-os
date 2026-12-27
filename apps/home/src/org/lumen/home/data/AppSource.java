@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.data;
 
-import android.app.usage.UsageStats;
-import android.app.usage.UsageStatsManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -117,26 +115,6 @@ public final class AppSource {
             Log.w(App.TAG, "app entry " + pick.component + ": " + t);
             return null;
         }
-    }
-
-    /** package -> lastTimeUsed over the last 28 days (PACKAGE_USAGE_STATS; empty if not granted). */
-    public static Map<String, Long> lastUsed(Context c) {
-        HashMap<String, Long> m = new HashMap<>();
-        try {
-            UsageStatsManager um = c.getSystemService(UsageStatsManager.class);
-            long now = System.currentTimeMillis();
-            Map<String, UsageStats> agg = um.queryAndAggregateUsageStats(now - 28L * 86_400_000L, now);
-            if (agg != null) {
-                for (Map.Entry<String, UsageStats> e : agg.entrySet()) {
-                    UsageStats s = e.getValue();
-                    long t = Math.max(s.getLastTimeUsed(), s.getLastTimeVisible());
-                    if (t > 0 && s.getTotalTimeInForeground() > 0) m.put(e.getKey(), t);
-                }
-            }
-        } catch (Throwable t) {
-            Log.w(App.TAG, "usage stats: " + t);
-        }
-        return m;
     }
 
     /** Art key of an app banner/tile: changes with the app version and its label. */

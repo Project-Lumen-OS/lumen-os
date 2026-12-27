@@ -15,6 +15,7 @@ import org.lumen.home.App;
 import org.lumen.home.R;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -40,25 +41,34 @@ public final class InputSource {
      * and Android say it (InputNames).
      */
     public static List<Card> inputs(Context c) {
-        ArrayList<Card> out = new ArrayList<>();
         TvInputManager tim = c.getSystemService(TvInputManager.class);
         // the one HDMI port state (lumen-hdmiports, org.lumen.tvinput PortState): never decided here
         List<HdmiPort> ports = HdmiPorts.read(c);
-        if (ports != null) {
-            int[] showing = HdmiPorts.shown(c);
-            for (HdmiPort p : ports) {
-                if (p.inputId == null || isHidden(c, tim, p.inputId)) continue;
-                Card k = new Card(Card.INPUT, p.inputId, "");
-                k.icon = R.drawable.ic_hdmi;
-                k.pkg = TVINPUT_PKG;
-                k.showing = contains(showing, p.port);
-                portCard(k, p);
-                // the device's own input routes to it; on an asleep device the HDMI app's viewer offers OK to wake
-                k.intent = TvContract.buildChannelUriForPassthroughInput(p.target()).toString();
-                out.add(k);
-            }
+        List<Card> out = ports == null ? new ArrayList<>() : portCards(c, tim, ports);
+        if (tim != null) out.addAll(otherInputs(c, tim, ports == null));
+        return out;
+    }
+
+    private static List<Card> portCards(Context c, TvInputManager tim, List<HdmiPort> ports) {
+        List<Card> out = new ArrayList<>();
+        int[] showing = HdmiPorts.shown(c);
+        for (HdmiPort p : ports) {
+            if (p.inputId == null || isHidden(c, tim, p.inputId)) continue;
+            Card k = new Card(Card.INPUT, p.inputId, "");
+            k.icon = R.drawable.ic_hdmi;
+            k.pkg = TVINPUT_PKG;
+            k.showing = contains(showing, p.port);
+            portCard(k, p);
+            // the device's own input routes to it; on an asleep device the HDMI app's viewer offers OK to wake
+            k.intent = TvContract.buildChannelUriForPassthroughInput(p.target()).toString();
+            out.add(k);
         }
-        if (tim == null) return out;
+        return out;
+    }
+
+    /** What Android itself says; {@code ours}: the HDMI ports too, because the HDMI app has not answered. */
+    private static List<Card> otherInputs(Context c, TvInputManager tim, boolean ours) {
+        List<Card> out = new ArrayList<>();
         List<TvInputInfo> all;
         try {
             all = tim.getTvInputList();
@@ -70,8 +80,7 @@ public final class InputSource {
         HashMap<String, List<TvInputInfo>> children = new HashMap<>();
         for (TvInputInfo ii : all) {
             if (isHidden(c, ii)) continue;
-            boolean ours = TVINPUT_PKG.equals(ii.getServiceInfo().packageName);
-            if (ports != null && ours) continue;               // the HDMI app's ports, above
+            if (!ours && ours(ii)) continue;               // the HDMI app's ports, above
             if (ii.getParentId() != null) {
                 children.computeIfAbsent(ii.getParentId(), k -> new ArrayList<>()).add(ii);
             } else if (ii.getType() != TvInputInfo.TYPE_TUNER || ii.isPassthroughInput()) {
@@ -79,12 +88,7 @@ public final class InputSource {
             }
         }
         // ours first (HW1, HW2: an HDMI app without port states), then other passthrough inputs
-        tops.sort((a, b) -> {
-            boolean oa = TVINPUT_PKG.equals(a.getServiceInfo().packageName);
-            boolean ob = TVINPUT_PKG.equals(b.getServiceInfo().packageName);
-            if (oa != ob) return oa ? -1 : 1;
-            return Integer.compare(port(a), port(b)) != 0 ? Integer.compare(port(a), port(b)) : a.getId().compareTo(b.getId());
-        });
+        tops.sort(Comparator.comparing((TvInputInfo i) -> !ours(i)).thenComparingInt(InputSource::port).thenComparing(TvInputInfo::getId));
         for (TvInputInfo ii : tops) {
             Card k = new Card(Card.INPUT, ii.getId(), "");
             List<TvInputInfo> kids = children.get(ii.getId());
@@ -103,6 +107,8 @@ public final class InputSource {
         }
         return out;
     }
+
+    private static boolean ours(TvInputInfo i) { return TVINPUT_PKG.equals(i.getServiceInfo().packageName); }
 
     /** The user hid the input in the TV settings. */
     private static boolean isHidden(Context c, TvInputManager tim, String inputId) {

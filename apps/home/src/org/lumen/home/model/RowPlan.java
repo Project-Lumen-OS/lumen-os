@@ -48,8 +48,4 @@ public final class RowPlan {
     public boolean heroButtons() {
         return !calm && !continueRow();
     }
-
-    public int indexOf(RowKind k) {
-        return rows.indexOf(k);
-    }
 }

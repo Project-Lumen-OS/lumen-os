@@ -19,7 +19,6 @@ import org.lumen.home.ui.Keys;
 import org.lumen.home.ui.Theme;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Stroke;
-import org.lumen.ui.theme.Theme.Type;
 
 import java.util.ArrayList;
 import java.util.List;

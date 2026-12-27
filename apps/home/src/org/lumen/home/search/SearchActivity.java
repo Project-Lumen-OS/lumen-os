@@ -39,7 +39,11 @@ import org.lumen.ui.theme.Theme.Elevation;
 import org.lumen.ui.theme.Theme.Space;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
@@ -350,51 +354,41 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
 
     private void bindResults(String q, List<Card> apps, List<Card> content, List<SearchIn> in, boolean done) {
         mResults.clear();
-        if (!apps.isEmpty()) {
-            ArrayList<TileView> t = new ArrayList<>();
-            ArrayList<Runnable> a = new ArrayList<>();
-            for (Card k : apps) {
-                TileView v = new TileView(this, TileView.BANNER);
-                v.setTitle(k.title, null);
-                load(v, k.image, ImageLoader.KIND_BANNER, k.pkg, k.title);
-                t.add(v);
-                a.add(() -> open(k));
-            }
-            mResults.add(getString(R.string.search_apps), null, t, a);
+        Map<TileView, Runnable> row = new LinkedHashMap<>();
+        for (Card k : apps) {
+            TileView v = new TileView(this, TileView.BANNER);
+            v.setTitle(k.title, null);
+            load(v, k.image, ImageLoader.KIND_BANNER, k.pkg, k.title);
+            row.put(v, () -> open(k));
         }
+        mResults.add(getString(R.string.search_apps), null, row);
+
         content = Relevance.rank(content, k -> k.title, q);
-        if (!content.isEmpty()) {
-            ArrayList<String> labels = new ArrayList<>();
-            for (Card k : content) if (!k.appLabel.isEmpty() && !labels.contains(k.appLabel)) labels.add(k.appLabel);
-            ArrayList<TileView> t = new ArrayList<>();
-            ArrayList<Runnable> a = new ArrayList<>();
-            for (Card k : content) {
-                TileView v = new TileView(this, TileView.REC);
-                v.setTitle(k.title, k.appLabel);
-                v.setPlaceholder(k.color != 0 ? k.color : Color.ART_PLACEHOLDER);
-                String u = k.image != null && ArtUrl.isKeyArt(k.image) ? ArtUrl.landscapeCard(k.image) : k.image;
-                load(v, u, ImageLoader.KIND_POSTER, k.pkg, k.title);
-                badge(v, k.pkg);
-                t.add(v);
-                a.add(() -> open(k));
-            }
-            mResults.add(getString(R.string.search_from_apps), TextUtils.join(", ", labels.subList(0, Math.min(3, labels.size()))), t, a);
+        row = new LinkedHashMap<>();
+        for (Card k : content) {
+            TileView v = new TileView(this, TileView.REC);
+            v.setTitle(k.title, k.appLabel);
+            v.setPlaceholder(k.color != 0 ? k.color : Color.ART_PLACEHOLDER);
+            String u = k.image != null && ArtUrl.isKeyArt(k.image) ? ArtUrl.landscapeCard(k.image) : k.image;
+            load(v, u, ImageLoader.KIND_POSTER, k.pkg, k.title);
+            badge(v, k.pkg);
+            row.put(v, () -> open(k));
         }
-        if (!in.isEmpty()) {
-            ArrayList<TileView> t = new ArrayList<>();
-            ArrayList<Runnable> a = new ArrayList<>();
-            for (SearchIn o : in) {
-                TileView v = new TileView(this, TileView.INPUT);
-                v.setTitle(o.label, o.searches ? q : getString(R.string.search_open_app));
-                if (o.icon != null) v.setAppIcon(o.icon);
-                t.add(v);
-                a.add(() -> {
-                    remember(q);
-                    o.open(this, q);
-                });
-            }
-            mResults.add(getString(R.string.search_in), null, t, a);
+        String from = content.stream().map(k -> k.appLabel).filter(l -> !l.isEmpty()).distinct().limit(3).collect(Collectors.joining(", "));
+        mResults.add(getString(R.string.search_from_apps), from, row);
+
+        row = new LinkedHashMap<>();
+        for (SearchIn o : in) {
+            TileView v = new TileView(this, TileView.INPUT);
+            v.setTitle(o.label, o.searches ? q : getString(R.string.search_open_app));
+            if (o.icon != null) v.setAppIcon(o.icon);
+            row.put(v, () -> {
+                remember(q);
+                o.open(this, q);
+            });
         }
+        mResults.add(getString(R.string.search_in), null, row);
+
         if (done && apps.isEmpty() && content.isEmpty()) showStatus(getString(R.string.search_no_results));
         else if (mVoice == null || !mVoice.active()) showStatus("");
         if (mZone > mResults.size()) mZone = mResults.size() == 0 ? Z_FIELD : 1;
@@ -404,44 +398,35 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     private void showRecent() {
         mResults.clear();
         List<String> rec = App.get().prefs().list(Prefs.K_RECENT_SEARCH);
-        if (!rec.isEmpty()) {
-            ArrayList<TileView> t = new ArrayList<>();
-            ArrayList<Runnable> a = new ArrayList<>();
-            for (String s : rec) {
-                TileView v = new TileView(this, TileView.INPUT);
-                v.setTitle(s, null);
-                v.setIcon(getDrawable(R.drawable.ic_history).mutate());
-                t.add(v);
-                a.add(() -> {
-                    mField.setText(s);
-                    mField.setSelection(s.length());
-                    mRoot.removeCallbacks(mRun);
-                    runSearch(s);
-                });
-            }
-            TileView clear = new TileView(this, TileView.INPUT);
-            clear.setTitle(getString(R.string.search_clear), null);
-            clear.setIcon(getDrawable(R.drawable.ic_trash).mutate());
-            t.add(clear);
-            a.add(() -> {
-                App.get().prefs().putList(Prefs.K_RECENT_SEARCH, new ArrayList<>());
-                showRecent();
-                setZone(Z_FIELD);
+        Map<TileView, Runnable> row = new LinkedHashMap<>();
+        for (String s : rec) {
+            row.put(tile(s, R.drawable.ic_history), () -> {
+                mField.setText(s);
+                mField.setSelection(s.length());
+                mRoot.removeCallbacks(mRun);
+                runSearch(s);
             });
-            mResults.add(getString(R.string.search_recent), null, t, a);
         }
+        if (!rec.isEmpty()) row.put(tile(getString(R.string.search_clear), R.drawable.ic_trash), () -> {
+            App.get().prefs().putList(Prefs.K_RECENT_SEARCH, new ArrayList<>());
+            showRecent();
+            setZone(Z_FIELD);
+        });
+        mResults.add(getString(R.string.search_recent), null, row);
         if (TvKeyboard.needsKeyboardApp(this)) {
-            TileView v = new TileView(this, TileView.INPUT);
-            v.setTitle(getString(R.string.kb_get_app, java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.getDefault())), null);
-            v.setIcon(getDrawable(R.drawable.ic_keyboard).mutate());
-            ArrayList<TileView> t = new ArrayList<>();
-            t.add(v);
-            ArrayList<Runnable> a = new ArrayList<>();
-            a.add(this::openKeyboardApp);
-            mResults.add(getString(R.string.kb_title), null, t, a);
+            Locale l = Locale.getDefault();
+            mResults.add(getString(R.string.kb_title), null,
+                    Map.of(tile(getString(R.string.kb_get_app, l.getDisplayLanguage(l)), R.drawable.ic_keyboard), this::openKeyboardApp));
         }
         if (mZone > mResults.size()) mZone = Z_FIELD;
         setZone(mZone);
+    }
+
+    private TileView tile(String title, int icon) {
+        TileView v = new TileView(this, TileView.INPUT);
+        v.setTitle(title, null);
+        v.setIcon(getDrawable(icon).mutate());
+        return v;
     }
 
     private void load(TileView t, String uri, int kind, String pkg, String label) {
@@ -566,49 +551,56 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
-        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
-        if (kbShown() && mZone == Z_FIELD) {
-            if (k == KeyEvent.KEYCODE_BACK) {
-                if (!down) hideIme();
-                return true;
-            }
-            if (mKb.onKey(k, e)) return true;
-        }
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN, typing = kbShown() && mZone == Z_FIELD;
         if (k == KeyEvent.KEYCODE_BACK) {
-            if (!down && mZone > Z_FIELD) setZone(Z_FIELD);
-            else if (!down) finish();
+            if (!down) back(typing);
             return true;
         }
-        if (mZone == Z_FIELD && !Keys.ok(k) && k != KeyEvent.KEYCODE_DPAD_UP && k != KeyEvent.KEYCODE_DPAD_DOWN
-                && !(k == KeyEvent.KEYCODE_DPAD_LEFT && mField.getSelectionStart() == 0 && mVoiceOk)) {
-            return super.dispatchKeyEvent(e);
+        if (typing && mKb.onKey(k, e)) return true;
+        if (Keys.ok(k)) {
+            if (!down) ok();
+            return true;
         }
-        if (!down) {
-            if (Keys.ok(k)) ok();
-            return Keys.ok(k) || k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN
-                    || k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT || super.dispatchKeyEvent(e);
-        }
+        if (!moves(k)) return super.dispatchKeyEvent(e);
+        if (down) move(k);
+        return true;
+    }
+
+    private void back(boolean typing) {
+        if (typing) hideIme();
+        else if (mZone > Z_FIELD) setZone(Z_FIELD);
+        else finish();
+    }
+
+    /** The key is an arrow for this screen. In the field left and right move its own cursor, until left is pressed at its start with the mic beside it. */
+    private boolean moves(int k) {
+        return switch (k) {
+            case KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> true;
+            case KeyEvent.KEYCODE_DPAD_LEFT -> mZone != Z_FIELD || mField.getSelectionStart() == 0 && mVoiceOk;
+            case KeyEvent.KEYCODE_DPAD_RIGHT -> mZone != Z_FIELD;
+            default -> false;
+        };
+    }
+
+    private void move(int k) {
         switch (k) {
-            case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_DPAD_UP -> {
                 if (mZone > Z_FIELD) setZone(mZone - 1);
-                return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN:
-                if (mZone == Z_MIC) setZone(Z_FIELD);
-                else if (mZone < mResults.size()) {
+            }
+            case KeyEvent.KEYCODE_DPAD_DOWN -> {
+                if (mZone == Z_MIC) {
+                    setZone(Z_FIELD);
+                } else if (mZone < mResults.size()) {
                     hideIme();
                     setZone(mZone + 1);
                 }
-                return true;
-            case KeyEvent.KEYCODE_DPAD_LEFT:
-            case KeyEvent.KEYCODE_DPAD_RIGHT: {
+            }
+            default -> {
                 boolean right = k == KeyEvent.KEYCODE_DPAD_RIGHT;
-                if (mZone == Z_FIELD && !right) setZone(Z_MIC);
+                if (mZone == Z_FIELD) setZone(Z_MIC);
                 else if (mZone == Z_MIC && right) setZone(Z_FIELD);
                 else if (mZone >= 1 && mResults.move(mZone - 1, right ? 1 : -1)) setZone(mZone);
-                return true;
             }
-            default:
-                return Keys.ok(k) || super.dispatchKeyEvent(e);
         }
     }
 

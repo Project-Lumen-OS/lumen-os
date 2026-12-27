@@ -104,14 +104,6 @@ public final class Prefs {
         mSp.edit().putString(key, v).apply();
     }
 
-    public long lng(String key, long def) {
-        return mSp.getLong(key, def);
-    }
-
-    public void putLong(String key, long v) {
-        mSp.edit().putLong(key, v).apply();
-    }
-
     // ------------------------------------------------------------------ typed accessors
 
     /** Weather in Home's corner: the layout's switch (Customize Home), the old key until the first change. */

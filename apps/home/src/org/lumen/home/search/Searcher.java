@@ -56,7 +56,7 @@ final class Searcher {
                 all = AppList.load(c, App.get()).shown;
                 if (shown) installed = all;
             }
-            List<Card> apps = AppMatcher.match(all, words, null, 12);
+            List<Card> apps = AppMatcher.match(all, words, 12);
             List<SearchIn> in = places;
             if (in == null) {
                 in = SearchIn.all(c);

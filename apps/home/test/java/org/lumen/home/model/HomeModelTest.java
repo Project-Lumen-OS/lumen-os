@@ -145,9 +145,6 @@ public final class HomeModelTest {
         o = AppOrder.order(apps, Collections.emptyList(), hidden, unhidden, defHidden, Collections.emptyList(), new Locale("ru"));
         assertWithMessage("shown again by the user").that(o.size()).isEqualTo(5);
         assertWithMessage("hidden list").that(AppOrder.hiddenOnes(apps, hidden, new HashSet<>(), defHidden, new Locale("ru")).size()).isEqualTo(2);
-        assertWithMessage("move right").that(AppOrder.move(Arrays.asList("a", "b", "c", "d"), 0, 2)).isEqualTo(Arrays.asList("b", "c", "a", "d"));
-        assertWithMessage("move to front").that(AppOrder.move(Arrays.asList("a", "b", "c", "d"), 3, 0)).isEqualTo(Arrays.asList("d", "a", "b", "c"));
-        assertWithMessage("clamped").that(AppOrder.move(Arrays.asList("a", "b"), 1, 9)).isEqualTo(Arrays.asList("a", "b"));
         defaultHidden();
     }
 

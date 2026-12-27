@@ -38,9 +38,6 @@ public final class HeroMotionTest {
         assertWithMessage("a fresh page waits the whole dwell").that(r.delay(0, s)).isEqualTo(8000L);
         assertWithMessage("one ms before").that(r.delay(7999, s)).isEqualTo(1L);
         assertWithMessage("due at 8 s").that(r.delay(8000, s)).isEqualTo(0L);
-        assertWithMessage("turns when due and the art is ready").that(r.turn(8000, s, true)).isTrue();
-        assertWithMessage("waits while the next picture is not decoded").that(r.turn(8000, s, false)).isFalse();
-        assertWithMessage("never before the dwell").that(r.turn(7000, s, true)).isFalse();
         r.input(5000);
         assertWithMessage("a key at 5 s pushes the turn to 13 s").that(r.delay(8000, s)).isEqualTo(5000L);
         assertWithMessage("13 s after a key at 5 s").that(r.delay(13000, s)).isEqualTo(0L);

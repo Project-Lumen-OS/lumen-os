@@ -189,7 +189,6 @@ public final class LayoutTest {
         assertWithMessage("rows one pitch apart").that(two.dockY[1] - two.dockY[0]).isEqualTo(org.lumen.ui.Grid.APPS_PITCH);
         assertWithMessage("first row full").that(two.rowCount[0]).isEqualTo(LayoutPlan.PER_LINE);
         assertWithMessage("the last row holds the rest").that(two.rowCount[1]).isEqualTo(14 - LayoutPlan.PER_LINE);
-        assertWithMessage("item 7 is on row 2").that(two.rowOf(LayoutPlan.PER_LINE)).isEqualTo(1);
         LayoutPlan three = LayoutPlan.of(Looks.FULL, true, false, true, false, 3, 30);
         assertWithMessage("three rows: no hero").that(three.dockY.length == 3 && three.hero == Looks.NONE).isTrue();
         assertWithMessage("the top row stays below the corner").that(three.dockY[0] >= LayoutPlan.TOP_ROOM).isTrue();

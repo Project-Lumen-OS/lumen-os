@@ -60,9 +60,4 @@ public final class HeroRotation {
         if (blocked(s) != NONE) return -1;
         return Math.max(0, Math.max(mShownAt, mInputAt) + mDwell - now);
     }
-
-    /** True when the next page may come now: due, and its art is ready. */
-    public boolean turn(long now, State s, boolean nextReady) {
-        return delay(now, s) == 0 && nextReady;
-    }
 }

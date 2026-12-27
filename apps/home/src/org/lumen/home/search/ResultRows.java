@@ -10,6 +10,7 @@ import org.lumen.ui.theme.Theme.Space;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.IntConsumer;
 
 /** The rows of tiles under the field: what a press on each tile does, which tile of a row has the focus, and where the rows stand so that it is seen. */
@@ -41,16 +42,19 @@ final class ResultRows {
         at.clear();
     }
 
-    /** One more row; {@code press} has what each tile does. */
-    void add(String title, String sub, List<TileView> tiles, List<Runnable> press) {
+    /** One more row, unless it is empty; each tile with what a press on it does. */
+    void add(String title, String sub, Map<TileView, Runnable> row) {
+        if (row.isEmpty()) return;
+        List<TileView> tiles = new ArrayList<>(row.keySet());
+        List<Runnable> press = new ArrayList<>(row.values());
         RowView rv = new RowView(box.getContext());
         rv.setTitle(title, sub);
-        final int row = rows.size();
+        final int number = rows.size();
         for (int i = 0; i < tiles.size(); i++) {
             final int tile = i;
             tiles.get(i).setOnClickListener(v -> {
-                at.set(row, tile);
-                clicked.accept(row);
+                at.set(number, tile);
+                clicked.accept(number);
                 press.get(tile).run();
             });
         }

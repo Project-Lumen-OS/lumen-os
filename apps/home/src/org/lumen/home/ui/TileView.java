@@ -208,10 +208,6 @@ public class TileView extends FrameLayout {
         mAnim.start();
     }
 
-    public boolean focusedState() {
-        return mFocused;
-    }
-
     /** The banner being moved ("Переместить"): it stays lifted and shows arrows. */
     public void setMoving(boolean m) {
         mMoving = m;

@@ -80,11 +80,6 @@ public class BackdropView extends FrameLayout {
         return Theme.alpha(SCRIM, alpha);
     }
 
-    /** The mode on screen (the newest art): the shelf picks its ink from it. */
-    public int mode() {
-        return mFace[mFront].mMode;
-    }
-
     /**
      * New art. FULL: {@code sharp} is the art (any size, covers the screen); FRAME: {@code sharp} is shown at
      * {@code frameW} x {@code frameH} real px (never above its own pixels); {@code blur} is the small blurred copy.
