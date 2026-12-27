@@ -42,13 +42,6 @@ public final class IconText {
         return s;
     }
 
-    /** One remote key as an icon in text (a key cap of a hint bar): {@code icon} is lumen_ic_key_*. */
-    public static CharSequence key(Context c, int icon) {
-        SpannableString s = new SpannableString(OBJECT);
-        s.setSpan(IconSpan.key(c.getDrawable(icon)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        return s;
-    }
-
     public static boolean hasKey(CharSequence text) {
         for (int i = 0; i < text.length(); i++) if (KEYS.indexOf(text.charAt(i)) >= 0) return true;
         return false;

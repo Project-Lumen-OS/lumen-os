@@ -11,8 +11,6 @@ import android.widget.LinearLayout;
 /**
  * The Lumen icons in views (README.md). An icon view never takes the focus and draws in the state of its row
  * (duplicateParentState): white on the focused accent row, grey when the row is disabled, the text colour otherwise.
- * The marks of the stock Android TV rows sit at the row's end: {@link #check}, {@link #radio}, {@link #toggle},
- * {@link #chevron}.
  */
 public final class Icons {
     /** The size of a mark at the end of a list row, in dp (the stock rows draw their marks at 24 dp). */
@@ -46,31 +44,6 @@ public final class Icons {
         return d;
     }
 
-    /** The colours of a row: focused, disabled, otherwise. */
-    public static ColorStateList tint(int normal, int focused, int disabled) {
-        return new ColorStateList(new int[][] {
-                {-android.R.attr.state_enabled}, {android.R.attr.state_focused}, {android.R.attr.state_pressed}, {}},
-                new int[] {disabled, focused, focused, normal});
-    }
-
-    /** A tick at the row's end of a list where several entries can be chosen; invisible while not chosen. */
-    public static void check(ImageView v, boolean on) {
-        v.setImageResource(R.drawable.lumen_ic_check);
-        v.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
-    }
-
-    /** The radio button at the row's end of a single choice list: the chosen one in the accent. */
-    public static void radio(ImageView v, boolean on) {
-        v.setImageResource(on ? R.drawable.lumen_ic_radio_on : R.drawable.lumen_ic_radio_off);
-        v.setImageTintList(v.getContext().getColorStateList(on ? R.color.lumen_icon_tint_on : R.color.lumen_icon_tint));
-    }
-
-    /** The switch at the row's end of a setting that is on or off: on in the accent, as the stock lists. */
-    public static void toggle(ImageView v, boolean on) {
-        v.setImageResource(on ? R.drawable.lumen_ic_toggle_on : R.drawable.lumen_ic_toggle_off);
-        v.setImageTintList(v.getContext().getColorStateList(on ? R.color.lumen_icon_tint_on : R.color.lumen_icon_tint));
-    }
-
     /** The icon of a step or check state. */
     public static int statusIcon(IconStatus s) {
         switch (s) {
@@ -81,11 +54,6 @@ public final class Icons {
             case INFO: return R.drawable.lumen_ic_info;
             default: return R.drawable.lumen_ic_pending;
         }
-    }
-
-    /** A row that opens a page: a chevron at its end (mirrored in a right to left UI). */
-    public static ImageView chevron(Context c) {
-        return view(c, R.drawable.lumen_ic_chevron_right, ROW_DP);
     }
 
     public static int px(Context c, float dp) {
