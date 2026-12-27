@@ -19,7 +19,7 @@ How fast a projector starts, what it needs at rest and how smooth it is cannot b
 
 ## What the tests are for
 
-A test is there for a fault that somebody would meet. These eight are asked on every interface to the hardware, over a vendor that the test plays and by the calls that the stock sends. `LiveMenu` is one set
+A test is there for a fault that somebody would meet. These nine are asked on every interface to the hardware, over a vendor that the test plays and by the calls that the stock sends. `LiveMenu` is one set
 of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20, T10), `AidlLiveMenusTest` (Z9X HB), `Play6LiveMenuTest` and `Mt9681LiveMenusTest` put them.
 
 | fault | on every adapter | beside it |
@@ -28,6 +28,7 @@ of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20, T
 | the vendor refuses a call, loses it or does half of it | `LiveMenu.aWriteThatTheVendorDoesNotTakeIsNotDone` | `HidlCornersTest`, `AidlZoomTest`, `Play6CornersTest`, `GeometryOwedTest`: what was opened is closed, later if not now |
 | card, menu and hardware say different things | `LiveMenu.thePictureModeHasOneName`, `LiveMenu.anOpenMenuFollowsTheVendor` | `EyeRowTest`, `PictureTrace` |
 | the source changes while something is open | `LiveMenu.anOpenMenuFollowsTheVendor`, `LiveMenu.aChoiceForAnotherInputIsNotDoneOnThisOne`, `GameSessionTest` | `RelinkSession` (gmpf and MT9681; the Play 6 has no relink) |
+| the disk refuses or is late, or the power goes in between | `MarksTest`, over `Disk` of lumen-testkit | `StandbyTraceTest`, `LampStandbyTest`, `VendorSleepTest`, `LentLightTest`, `LevelLoanTest`, `TimerFadeTest`, `BootMarkTest`: what cannot be written down is not taken |
 | a service or the app starts again | `LiveMenu.afterARestartOfTheVendorTheNewValueStandsEverywhere` | `HidlSessionTest`, `AidlSessionTest`, `Play6HandshakeTest`, `VendorEventsTest`, `OwedStoreTest`; `ModuleRestartTest` for a module of the Store |
 | an update does not fit what is installed | `ManifestTest` for the names that older images and other apps use, `matrixCheck` for the version codes, `CoreUpdateTest`, `UpdaterTargetsTest` | `:ota-image`, the start of an update and the way back, `:live-installer`, whole installations |
 | an image has the wrong contents | `modelRules`, `matrixCheck` and the other checks of image-plan, for every model | `PartsTest`, `StockTablesTest`, `ChipTableTest` |

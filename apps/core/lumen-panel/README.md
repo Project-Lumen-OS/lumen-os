@@ -13,5 +13,6 @@ What the projector app and its modules show over the picture stands on this modu
 | How does BACK on a screen of Android lead to the page it came from? | `ScreenReturnActivity` |
 | A short notice over anything? | `Notify` |
 | The main thread of the app? | `Ui.main()`, a `SafeHandler`: an error in one message does not end the process |
+| Something is taken that has to come back, and the app may die before that? | `Marks`: the mark is on the disk first, or nothing is taken; it goes after the way back |
 
 Tests: `./gradlew :lumen-panel:check` has the plain rules. The windows with a menu in them are asked in `:lumen-menu:robolectricTest` (`WindowHostsTest`).

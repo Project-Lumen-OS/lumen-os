@@ -8,7 +8,8 @@ every order in which they can go on, for a class whose answers come later (docs/
 `robolectric/` holds the shadows that Robolectric tests share (docs/TESTING.md): `NamedResources` answers for the ids of the
 generated `R` classes with their names, and with a picture that the test gives (`NamedResources.picture`), `AppTexts` reads the
 real texts of a `res` folder for it, in the language of the test and with its aliases, `Legible` finds a text that is cut or a word that is broken in a window that is laid out, `NoVirtualDevices`
-lets a window open on Android 14, `RealFocus` lets an activity say which view has the focus, `AndroidCalls` writes down what an app asks of Android's power and sound, `AppProcess` lets an
+lets a window open on Android 14, `RealFocus` lets an activity say which view has the focus, `AndroidCalls` writes down what an app asks of Android's power and sound, `Disk` is
+the disk under its preferences, which can be full, answer late or lose its power, `AppProcess` lets an
 app that keeps its state in static fields end and start again in virtual time, `HeldThreads`, which every Robolectric test has, holds the threads of
 the app until the test lets them work (docs/TESTING.md, "Threads and time"), `Hangs` ends the JVM of a test that hangs and says where, `FakeCore` is Lumen Core as a Store module reaches it, `FakeAudio` the sound system of Android 14, `FakeCec` the HDMI-CEC service and `FakePorts` the HDMI app with its ports as every app reaches
 them, `PrefsDisk` the disk under the preferences of an app, which can refuse and of which a power cut leaves what lies on it, `FakeKeystore` an

@@ -29,6 +29,8 @@ public final class AndroidCalls {
     private static volatile long began;
     /** Android refuses a shutdown. */
     public static volatile boolean shutdownFails;
+    /** Android's sound service takes no mute and no unmute. */
+    public static volatile boolean soundFails;
     private static volatile boolean masterMuted;
     private static volatile PowerManager.OnThermalStatusChangedListener thermal;
 
@@ -37,7 +39,7 @@ public final class AndroidCalls {
     /** Nothing has been asked yet, and Android is as after a start. */
     public static void reset() {
         CALLS.clear();
-        shutdownFails = masterMuted = false;
+        shutdownFails = soundFails = masterMuted = false;
         thermal = null;
         began();
     }
@@ -121,12 +123,14 @@ public final class AndroidCalls {
     public static class Sound extends ShadowAudioManager {
         @Implementation @Override protected void adjustStreamVolume(int stream, int direction, int flags) {
             add((direction == AudioManager.ADJUST_MUTE ? "mute" : direction == AudioManager.ADJUST_UNMUTE ? "unmute" : "volume " + direction)
-                    + (stream == AudioManager.STREAM_MUSIC ? "" : " of stream " + stream));
+                    + (stream == AudioManager.STREAM_MUSIC ? "" : " of stream " + stream) + (soundFails ? " refused" : ""));
+            if (soundFails) throw new IllegalStateException("refused");
             super.adjustStreamVolume(stream, direction, flags);
         }
 
         @Implementation protected void setMasterMute(boolean on, int flags) {
-            add("master mute " + (on ? "on" : "off"));
+            add("master mute " + (on ? "on" : "off") + (soundFails ? " refused" : ""));
+            if (soundFails) throw new IllegalStateException("refused");
             masterMuted = on;
         }
 

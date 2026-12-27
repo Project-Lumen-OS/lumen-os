@@ -37,6 +37,7 @@
 //                    HudSwitchTest: the switch of the module Picture HUD, from its row to the line over the picture
 //                    MotorThreadTest: the motor of a held key on a clock that the test moves: every way it stops, and when a lost stop is given up;
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
+//                    MarksTest: the marks of what is owed on a disk that is full, late or loses its power
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
 //                    ui/PagedPanelTest: a page that is drawn anew in the middle of its own change
