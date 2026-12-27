@@ -29,6 +29,9 @@ final class StereoCapTest {
         String mode = "off";
         boolean video = true;
         int reads, writes;
+        boolean readBreaks;
+        /** What the vendor does while it gets a mode. */
+        Runnable onWrite = () -> { };
         final List<String> sent = new ArrayList<>();
         /** set: a write counts {@code writeInside} down and waits for {@code writeRelease} (the menu engine is busy) */
         volatile CountDownLatch writeInside, writeRelease;
@@ -37,11 +40,13 @@ final class StereoCapTest {
 
         @Override public String read() {
             reads++;
+            if (readBreaks) throw new IllegalStateException("vendor");
             return mode;
         }
 
         @Override public String write(String m) throws Exception {
             writes++;
+            onWrite.run();
             CountDownLatch in = writeInside;
             if (in != null) {
                 in.countDown();
@@ -302,6 +307,7 @@ final class StereoCapTest {
             next.call("info", null, B);                                    // somebody looks before Core comes to it
             assertThat(next.left()).isTrue();
             all.add(c[0] + " " + unit.mode);
+            assertThat(next.call("info", null, B)).containsEntry(CoreProtocol.KEY_VALUE, unit.mode);      // and Core knows it without another look
             assertThat(kept.mode).isEmpty();
         }
         assertThat(all).containsExactly("tb off", "off off", "sbs sbs").inOrder();      // sbs is the choice of the user
@@ -317,6 +323,10 @@ final class StereoCapTest {
         unit.mode = null;
         assertThat(next.left()).isFalse();
         assertThat(kept.mode).isEqualTo("tb");
+        unit.readBreaks = true;
+        assertThat(next.left()).isFalse();
+        assertThat(kept.mode).isEqualTo("tb");
+        unit.readBreaks = false;
         unit.mode = "tb";
         next.call("set", tb(), A);
         assertThat(next.left()).isTrue();
@@ -324,6 +334,17 @@ final class StereoCapTest {
         next.clientGone(A);
         assertThat(unit.mode).isEqualTo("off");
         assertThat(kept.mode).isEmpty();
+    }
+
+    /** Core may die while the vendor switches, so the mark is there before the mode. An off needs none. */
+    @Test void theMarkComesBeforeTheMode() throws Exception {
+        Kept kept = new Kept();
+        List<String> marks = new ArrayList<>();
+        unit.onWrite = () -> marks.add(kept.mode);
+        StereoCap c = new StereoCap(unit, null, events, () -> now, Runnable::run, kept);
+        c.call("set", new HashMap<>(Map.of(CoreProtocol.KEY_VALUE, "off")), A);
+        c.call("set", tb(), A);
+        assertThat(marks).containsExactly("", "tb").inOrder();
     }
 
     /** A mode that the projector refuses is held by nobody. */

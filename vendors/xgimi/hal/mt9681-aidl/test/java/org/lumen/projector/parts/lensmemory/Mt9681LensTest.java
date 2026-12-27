@@ -57,6 +57,7 @@ public final class Mt9681LensTest {
     /** What a dead process has left open is closed by the next one, so the zoom session is written down for as long as it is open. */
     @Test
     void theSessionOfTheZoomIsOwedWhileItIsOpen() throws Exception {
+        GeometryOwed.paid(GeometryOwed.ZOOM);                          // of another test
         lens.zoomStart();
         assertThat(GeometryOwed.owed(GeometryOwed.ZOOM)).isTrue();
         lens.zoomFinish();

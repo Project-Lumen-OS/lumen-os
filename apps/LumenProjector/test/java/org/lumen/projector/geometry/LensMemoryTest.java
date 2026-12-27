@@ -183,6 +183,7 @@ public final class LensMemoryTest {
     void aCopyComesWithASaveAndGoesWithThePosition() throws Exception {
         vendor.list = list(entry(3, "Bed"));
         assertThat(copies.noAutofocus(3)).isFalse();
+        assertWithMessage("the option is for a lens that Lumen moves").that(List.of(copies.hasOwnWay(), memory.hasOwnWay())).containsExactly(true, false).inOrder();
         assertThat(copies.create("Wall")).isEqualTo(LensMemory.Save.DONE);
         assertThat(copies.kept(4)).isTrue();
         copies.noAutofocus(4, true);

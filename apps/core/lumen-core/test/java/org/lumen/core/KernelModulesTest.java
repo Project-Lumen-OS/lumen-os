@@ -781,6 +781,16 @@ class KernelModulesTest {
         assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode auto\n");      // only the state asked
     }
 
+    /** The loader does not answer when the package goes. A module of the same name that is installed later has nothing in the kernel. */
+    @Test void removalForgetsTheModuleAlsoWithoutAnAnswer() throws Exception {
+        call("load", MODULE);
+        assertThat(unit.store).containsKey("has." + PKG);
+        unit.rows.remove(PKG);
+        unit.answer = false;
+        cap.removed(PKG);
+        assertThat(unit.store).isEmpty();
+    }
+
     /** The other module stays, and the hub that it needs. */
     @Test void removalLeavesTheKernelModulesOfAnotherPackage() throws Exception {
         other(1);
