@@ -523,7 +523,7 @@ public final class KernelModules implements CoreCalls.Capability {
     /** The package is switched off: its kernel modules out, its wishes and parameters kept for the day it is on again. */
     public synchronized void off(String pkg) {
         try {
-            unload(pkg, true);
+            unload(pkg, false);
         } catch (Exception x) {
             // still owed
         }
