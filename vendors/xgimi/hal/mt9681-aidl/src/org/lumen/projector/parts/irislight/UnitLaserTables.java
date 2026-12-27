@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +41,8 @@ import java.util.regex.Pattern;
  * wherever the zoom and the vendor's table choice go, with no read of either.
  *
  * <p>Refused (null, the option stays hidden as stock): no complete copy, an aperture.ini without the curves, a stop
- * without a file in some zoom segment, a table that is not 11 levels with red, green and blue above 0, a current that this class
+ * without a file in some zoom segment, a table that is not 11 levels (or 12 with the currents of the last one twice, as the
+ * lumens mode 19 of a Dangbei S9 Ultra Max has it) with red, green and blue above 0, a current that this class
  * does not know, a stop whose lumens modes differ between segments, or an OTA current (WbOtaElectric.json) for the THREE_SEG lens,
  * which would replace a table entry.
  */
@@ -146,9 +148,9 @@ final class UnitLaserTables {
 
     /** Levels 1..10 of one table ([level - 1][{@link #CURRENTS}]), or null for any other shape. */
     private static int[][] levels(Object table) {
-        if (!(table instanceof List<?> list) || list.size() != ENTRIES) return null;
-        int[][] t = new int[ENTRIES - 1][];
-        for (int lv = 1; lv < ENTRIES; lv++) {
+        if (!(table instanceof List<?> list) || list.size() != ENTRIES && list.size() != ENTRIES + 1) return null;
+        int[][] t = new int[list.size() - 1][];
+        for (int lv = 1; lv < list.size(); lv++) {
             if (!(list.get(lv) instanceof Map<?, ?> entry) || !(entry.get("electric") instanceof Map<?, ?> m) || !CURRENTS.containsAll(m.keySet())) return null;
             int[] all = new int[CURRENTS.size()];
             for (int i = 0; i < all.length; i++) {
@@ -158,7 +160,8 @@ final class UnitLaserTables {
             }
             t[lv - 1] = all;
         }
-        return t;
+        if (list.size() == ENTRIES) return t;
+        return Arrays.equals(t[ENTRIES - 1], t[ENTRIES - 2]) ? Arrays.copyOf(t, ENTRIES - 1) : null;
     }
 
     /** A current of an entry. -1, which refuses the table, for what is no whole number. */

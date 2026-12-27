@@ -279,7 +279,7 @@ public final class VendorGuardTest {
     /** A gmpf interface whose hash the rule of the model does not name may have other calls at the same numbers. */
     @Test public void aFirmwareThatNobodyHasReadHearsNothing() {
         tablesWithout("");
-        for (Stock s : new Stock[] {Stock.RS30_FLAGSHIP, Stock.RS30_ULTRA, Stock.RS30_OLD_V1227, Stock.MIRA}) {
+        for (Stock s : new Stock[] {Stock.RS30_FLAGSHIP, Stock.DANGBEI, Stock.RS30_ULTRA, Stock.RS30_OLD_V1227, Stock.MIRA}) {
             FakeVendor.start(s);
             onHal(() -> {
                 App app = App.on(MODEL);
@@ -300,6 +300,9 @@ public final class VendorGuardTest {
             Stock.X50_V1254, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
             Stock.X50_V1264, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
             Stock.TITAN_V1299, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
+            // the stock there has no lens memory, and its HDMI window does not ask for the colour space
+            Stock.DANGBEI, Set.of("getNimbleOpticalPosList", "createNimbleOpticalPos", "updateNimbleOpticalPos", "deleteNimbleOpticalPos", "executeNimbleOpticalPos",
+                    "getCurNimbleOpticalStatus", "getHdmiColorSpaceInfo"),
             // the menu of the stock there has neither a lens memory nor a rainbow reduction, and the lens of these models has no motor
             Stock.MIRA, Set.of("getNimbleOpticalPosList", "createNimbleOpticalPos", "updateNimbleOpticalPos", "deleteNimbleOpticalPos", "executeNimbleOpticalPos",
                     "getUitiltShiftSwithStatus", "isKeystoneAdjusted", "getRainbowReductionStatus", "setRainbowReductionStatus"));
@@ -348,9 +351,8 @@ public final class VendorGuardTest {
             // the stock hides the horizontal angle over a head
             case "pan_tilt": return menu.has(FeatureId.ZOOM_MOVE) && !menu.has(FeatureId.KEYSTONE_ANGLE_H);
             // the stocks whose shutdown somebody has read
-            case "halt_stop": return Set.of("G0111", "G0100").contains(code);
-            case "zoom": case "projection.mode": case "projection.rear": case "keystone.manual": case "keystone.restore": return true;
-            case "keystone.fit_now": return !code.equals("G0153");
+            case "halt_stop": return Set.of("G0111", "G0100", "G0153").contains(code);
+            case "zoom": case "projection.mode": case "projection.rear": case "keystone.manual": case "keystone.restore": case "keystone.fit_now": return true;
             default: break;
         }
         if (d.needs.equals("picture.db_page.level") && menu.has(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL)) return true;

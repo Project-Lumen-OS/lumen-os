@@ -39,6 +39,7 @@ public final class FakeVendor extends ShadowServiceManager {
         TITAN_V1299("titan-v1.2.99"),
         TITAN_V1344("titan-v1.3.44"),
         RS30_FLAGSHIP("rs30-flagship-v1.1.42"),
+        DANGBEI("dangbei-v6.9.26"),
         RS30_ULTRA("rs30-highlight-v1.2.5"),
         RS30_OLD_V1147("rs30-old-v1.1.47"),
         RS30_OLD_V1227("rs30-old-v1.2.27"),

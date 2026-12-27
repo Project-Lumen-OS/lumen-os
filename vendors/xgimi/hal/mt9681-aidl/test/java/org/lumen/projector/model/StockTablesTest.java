@@ -88,11 +88,11 @@ public final class StockTablesTest {
         });
     }
 
-    /** The fit to the screen goes through the SystemUI of the stock, and nobody has read that of the Dangbei. Everything else that moves is proven. */
+    /** Its settings app and its SystemUI are builds of XGIMI's, and somebody has read both. */
     @Test
-    void theDangbeiDoesNotFitThePictureToTheScreen() {
+    void everythingThatMovesIsProvenOnTheDangbei() {
         everyModel((model, menu, table, modes) -> {
-            if (model.equals("g0153")) assertThat(table.proven()).containsExactlyElementsIn(those(ModelMenu.MOVES.keySet(), f -> f != FeatureId.KEYSTONE_FIT_NOW));
+            if (model.equals("g0153")) assertThat(table.proven()).containsExactlyElementsIn(ModelMenu.MOVES.keySet());
         });
     }
 
