@@ -67,7 +67,7 @@ class PipelinePlugin : Plugin<Project> {
         p.tasks.register("storeModules", StoreModules::class.java) {
             group = GROUP
             description = "Build and test the modules of Lumen Store (the repository lumen-modules) with this tree, and look up their rows in its menus, if what they go by has changed. " +
-                "-PlumenModules=<checkout> takes a checkout of this computer, -PmodulesBranch=<branch> a branch, if there is one. It needs an Android SDK."
+                "-PlumenModules=<checkout> takes a checkout of this computer, -PmodulesBranch=<branch>,<branch> the first of these branches that is there. It needs an Android SDK."
             root.set(p.rootDir)
             place.set(File(out, "lumen-modules"))
             answer.set(File(out, "store-modules.txt"))
