@@ -61,13 +61,13 @@ public final class Engine {
         if (ue != null) return true;
         try {
             UpdateEngine e = new UpdateEngine();
+            int mine = life;
             IBinder service = ServiceManager.getService(SERVICE);
             if (service != null) service.linkToDeath(this::died, 0);
             boolean ok = e.bind(new UpdateEngineCallback() {
                 @Override
                 public void onStatusUpdate(int s, float p) {
-                    status = s;
-                    firstStatus.countDown();
+                    if (!says(mine, s)) return;
                     for (Listener l : listeners) l.onStatus(s, p);
                 }
 
@@ -87,6 +87,14 @@ public final class Engine {
             Log.w(Ota.TAG, "update_engine not available", t);
             return false;
         }
+    }
+
+    /** Whether {@code s} is from the update_engine that runs. What the one before it said last can come after its death, and it is not true of the new one. */
+    private synchronized boolean says(int itsLife, int s) {
+        if (itsLife != life) return false;
+        status = s;
+        firstStatus.countDown();
+        return true;
     }
 
     /** update_engine died. Nobody hears the end of an install that it was writing. */
