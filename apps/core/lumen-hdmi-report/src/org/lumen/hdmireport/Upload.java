@@ -120,15 +120,10 @@ public final class Upload {
     }
 
     private static String read(InputStream in) throws IOException {
-        ByteArrayOutputStream b = new ByteArrayOutputStream();
-        byte[] buf = new byte[1024];
-        int n;
         try (InputStream i = in) {
-            while ((n = i.read(buf)) > 0) {
-                b.write(buf, 0, n);
-                if (b.size() > MAX_ANSWER) throw new IOException("answer too long");
-            }
+            byte[] b = i.readNBytes(MAX_ANSWER + 1);
+            if (b.length > MAX_ANSWER) throw new IOException("answer too long");
+            return new String(b, StandardCharsets.UTF_8);
         }
-        return new String(b.toByteArray(), StandardCharsets.UTF_8);
     }
 }

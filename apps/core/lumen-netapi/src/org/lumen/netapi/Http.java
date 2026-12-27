@@ -11,6 +11,7 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -89,8 +90,8 @@ public final class Http {
     /** %XX and + decoded as UTF-8; null for a broken escape. */
     private static String decode(String s) {
         try {
-            return java.net.URLDecoder.decode(s, "UTF-8");
-        } catch (IllegalArgumentException | java.io.UnsupportedEncodingException e) {
+            return URLDecoder.decode(s, StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
             return null;
         }
     }

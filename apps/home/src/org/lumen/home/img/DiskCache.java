@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
+import java.util.HexFormat;
 
 /**
  * cacheDir/img: downscaled "master" copies of every piece of art (JPEG q88; PNG for icons with alpha and,
@@ -110,10 +111,7 @@ final class DiskCache {
 
     static String hash(String key) {
         try {
-            byte[] d = MessageDigest.getInstance("SHA-1").digest(key.getBytes(StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder(40);
-            for (int i = 0; i < 16; i++) sb.append(String.format("%02x", d[i]));
-            return sb.toString();
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(key.getBytes(StandardCharsets.UTF_8)), 0, 16);
         } catch (Exception e) {
             return Integer.toHexString(key.hashCode());
         }

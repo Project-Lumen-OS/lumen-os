@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.tmdb;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -22,8 +24,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SNIHostName;
@@ -345,25 +345,30 @@ public final class TmdbNet {
         return false;
     }
 
-    private static final Pattern ANSWER = Pattern.compile("\\{[^{}]*\\}");
-    private static final Pattern TYPE_A = Pattern.compile("\"type\"\\s*:\\s*1\\s*[,}]");
-    private static final Pattern DATA = Pattern.compile("\"data\"\\s*:\\s*\"(\\d{1,3}(?:\\.\\d{1,3}){3})\"");
+    /** What is asked of a DoH answer. Gson fills it in by these names, which Cloudflare and Google share. */
+    private static final class Doh {
+        List<Row> Answer;
+    }
 
-    /** The A records of a DoH JSON answer (Cloudflare and Google share the format), public ones only. */
+    private static final class Row {
+        int type;
+        String data;
+    }
+
+    private static final int TYPE_A = 1;
+
+    /** The A records of a DoH answer, public ones only. */
     public static List<String> parseDoh(String json) {
-        if (json == null) return Collections.emptyList();
-        ArrayList<String> out = new ArrayList<>();
-        int at = json.indexOf("\"Answer\"");
-        if (at < 0) return out;
-        Matcher m = ANSWER.matcher(json);
-        m.region(at, json.length());
-        while (m.find()) {
-            String rec = m.group();
-            if (!TYPE_A.matcher(rec).find()) continue;
-            Matcher d = DATA.matcher(rec);
-            if (!d.find()) continue;
-            byte[] b = v4(d.group(1));
-            if (b != null && publicAddress(b)) out.add(d.group(1));
+        Doh doh;
+        try {
+            doh = new Gson().fromJson(json, Doh.class);
+        } catch (JsonParseException e) {
+            return Collections.emptyList();
+        }
+        List<String> out = new ArrayList<>();
+        if (doh != null && doh.Answer != null) for (Row r : doh.Answer) {
+            byte[] b = r != null && r.type == TYPE_A && r.data != null ? v4(r.data) : null;
+            if (b != null && publicAddress(b)) out.add(r.data);
         }
         return out;
     }

@@ -6,7 +6,6 @@ import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.Inet4Address;
@@ -126,11 +125,7 @@ public abstract class WebService extends ModuleService {
         String hit = cache.get(name);
         if (hit != null) return hit;
         try (InputStream in = getAssets().open("web/" + name)) {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
-            String text = new String(b.toByteArray(), StandardCharsets.UTF_8);
+            String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             cache.put(name, text);
             return text;
         } catch (IOException e) {

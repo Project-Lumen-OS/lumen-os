@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.photos;
 
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
-import java.util.TimeZone;
 
 /**
  * The Gallery screensaver's source without any key: Wikimedia Commons' featured pictures of landscapes, mountains and
@@ -47,9 +46,7 @@ final class Commons {
     static String start(Random rnd, long now) {
         long span = Math.max(1, now - FIRST_MS);
         long t = FIRST_MS + (long) (rnd.nextDouble() * span);
-        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT);
-        f.setTimeZone(TimeZone.getTimeZone("UTC"));
-        return f.format(new Date(t));
+        return Instant.ofEpochMilli(t).truncatedTo(ChronoUnit.SECONDS).toString();
     }
 
     static List<GalleryArt> parse(String json) {

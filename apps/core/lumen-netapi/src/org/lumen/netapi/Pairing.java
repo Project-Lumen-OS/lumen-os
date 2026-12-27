@@ -7,6 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.function.LongSupplier;
 
@@ -81,10 +82,9 @@ public final class Pairing {
         if (id != null && id.matches("[0-9a-f]{" + (2 * ID_BYTES) + "}")) return id;
         byte[] raw = new byte[ID_BYTES];
         random.nextBytes(raw);
-        StringBuilder b = new StringBuilder();
-        for (byte x : raw) b.append(String.format(java.util.Locale.ROOT, "%02x", x));
-        store.put(KEY_ID, b.toString());
-        return b.toString();
+        id = HexFormat.of().formatHex(raw);
+        store.put(KEY_ID, id);
+        return id;
     }
 
     /** API off: a new code, no client, no lock (the {@link #id} stays). */
@@ -194,10 +194,7 @@ public final class Pairing {
 
     static String hash(String token) {
         try {
-            byte[] d = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-            StringBuilder b = new StringBuilder();
-            for (byte x : d) b.append(String.format(java.util.Locale.ROOT, "%02x", x));
-            return b.toString();
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

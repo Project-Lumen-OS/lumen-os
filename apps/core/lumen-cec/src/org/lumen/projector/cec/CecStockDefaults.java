@@ -11,7 +11,6 @@ import org.lumen.cec.CecRow;
 import org.lumen.cec.CecSetting;
 import org.lumen.projector.panel.MenuController;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -148,10 +147,7 @@ public final class CecStockDefaults {
 
     private static String asset(Context c, String name) throws IOException {
         try (InputStream in = c.getApplicationContext().getAssets().open(name)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] b = new byte[4096];
-            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 

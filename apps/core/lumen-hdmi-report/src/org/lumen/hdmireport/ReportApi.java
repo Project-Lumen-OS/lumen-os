@@ -5,6 +5,7 @@ import static org.lumen.netapi.Http.fields;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -144,8 +145,7 @@ public final class ReportApi implements WebAccess.Api {
     private String keep(HdmiReport report) {
         byte[] b = new byte[12];
         random.nextBytes(b);
-        StringBuilder id = new StringBuilder();
-        for (byte x : b) id.append(String.format(java.util.Locale.ROOT, "%02x", x & 0xFF));
+        String id = HexFormat.of().formatHex(b);
         synchronized (snaps) {
             expire();
             while (snaps.size() >= KEEP) {
@@ -153,9 +153,9 @@ public final class ReportApi implements WebAccess.Api {
                 it.next();
                 it.remove();
             }
-            snaps.put(id.toString(), new Snap(report, clock.getAsLong()));
+            snaps.put(id, new Snap(report, clock.getAsLong()));
         }
-        return id.toString();
+        return id;
     }
 
     private void expire() {
