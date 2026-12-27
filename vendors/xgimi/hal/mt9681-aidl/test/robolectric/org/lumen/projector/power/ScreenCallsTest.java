@@ -29,11 +29,15 @@ import org.robolectric.shadows.ShadowPowerManager;
 
 /** What the windows of the app tell an MT9681 vendor that waits for them: the card of the autofocus, the boards of the auto keystone, the focus motor, and the screen that goes off. */
 public final class ScreenCallsTest extends Mt9681Evening {
-    @Before public void anX50() { on("g0111"); }
+    /** The app makes it once it knows its projector: a client of the vendor takes the rule of the guard with it, and needs it again after each lost call. */
+    private Mt9681LampOff lamp;
+
+    @Before public void anX50() {
+        on("g0111");
+        lamp = new Mt9681LampOff(new PowerGmpf(), MenuHost.halThread(), MenuHost.mainThread());
+    }
 
     // ------------------------------------------------------------------ turn off screen
-    private final Mt9681LampOff lamp = new Mt9681LampOff(new PowerGmpf(), MenuHost.halThread(), MenuHost.mainThread());
-
     private boolean off() {
         List<Boolean> got = new ArrayList<>();
         lamp.off(got::add);
