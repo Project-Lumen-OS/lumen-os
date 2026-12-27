@@ -8,11 +8,8 @@ import android.os.Bundle;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.panel.BootMark;
 import org.lumen.projector.panel.JmgoFeatures;
-
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
 
 /**
  * What the JMGO HIDL family (the shark HAL vendor.hardware.jmgohwmanager@1.0, KD11CN) answers where a class of the core or of
@@ -40,12 +37,8 @@ public final class Family {
 
     /** mem.MemoryGuard: this boot's id (its once-per-boot work is stored with it), null when unreadable. */
     public static String bootId() {
-        try (BufferedReader r = new BufferedReader(new FileReader("/proc/sys/kernel/random/boot_id"))) {
-            String s = r.readLine();
-            return s == null ? null : s.trim();
-        } catch (IOException e) {
-            return null;
-        }
+        String id = BootMark.bootId();
+        return id.isEmpty() ? null : id;
     }
 
     /** Lumen has no window of the eye protection here. */
