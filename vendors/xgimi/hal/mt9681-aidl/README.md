@@ -21,7 +21,7 @@ All of it is in `src/org/lumen/projector`, with the folders that the other adapt
 | `picture`, `display`, `video` | picture modes, light level, iris, colours, the values that Lumen holds against the vendor's resets; 3D; the cards of the video formats and IMAX |
 | `geometry` | focus, keystone, placement, and what an open page owes the vendor (`GeometryOwed`) |
 | `game`, `audio`, `source`, `cec` | the game mode, the sound, its equalizer and the path of its output, the HDMI input on screen, HDMI-CEC |
-| `eye`, `power` | the card over the cover of the eye protection, the sleep and the light that goes off |
+| `eye`, `power` | the card over the cover of the eye protection, the sleep, the light that goes off, and what the vendor is told before a power off (`ModelMenu.haltStop`: only where the stock of the model was read) |
 | `dream` | the light during a screensaver. The rest of the screensaver is shared |
 | `ak`, `setup`, `diag`, `sys` | one class each, what the shared auto keystone screen, Lumen Setup, the row Diagnostics and the 120 Hz of the menus ask of this family |
 | `modules` | what Lumen Core and the modules of the Store get here: the light, the vendor's dynamic black, the frames of the picture, Dolby Vision black, multichannel sound |
@@ -42,7 +42,10 @@ the row and its words        the stock's order of calls        one method, one c
   `devices/g0111/hal/codes.tsv` by `./gradlew generateHalCodes`.
 - **Fail closed.** An interface with an unknown hash gets nothing, a call that this firmware does not have is not sent, and neither is one whose row the stock of the model
   does not have. No motor, corner or placement moves on a model until its table says that somebody has read these calls in its own stock (`ModelMenu.MOVES`, the row `proven`).
-- **After every write the vendor is asked again.** The menu shows what it answers.
+- **After every write the vendor is asked again.** The menu shows what it answers. A value that none of the options names is the word "" (`Mt9681Rows.word`): the list stays open and says Other.
+  A read that fails throws, and the row stays without a value. A row that means nothing now, as those of an HDMI input without one, is hidden.
+- **The rules answer from the state that they are given**, never from what was read last: `Mt9681Features.Reads` goes with it (`MenuState.source`).
+- **The light has to come back.** Whoever puts it out asks again until the vendor has taken the on (`Mt9681LampOff`, `VendorSleep`, `Mt9681SwitchBlank`), until the next word about the light.
 - **A vendor that starts again knows nothing.** `VendorEvents` waits for each new process, gives it the callbacks, and then everybody who asked with `whenConnected` tells it
   what it has to know: the path of the sound, the input on the window, the equalizer, the held picture values, the stop of a motor that got lost. `VendorRestartTest` plays it over the whole app.
 - Calls never go out on the main thread. The menu, "lumen-hal", the focus and the cards of the geometry have a thread each, and on each one call follows the other.
