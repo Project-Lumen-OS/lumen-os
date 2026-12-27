@@ -19,7 +19,7 @@ final class HdrFormatTest {
         for (Object[] r : table) {
             Integer t = (Integer) r[0];
             assertWithMessage("format of " + t).that(HdrFormat.ofHdrType(t)).isEqualTo(r[1]);
-            assertWithMessage("kind of " + t).that(ContentKind.ofHdrType(t)).isEqualTo(r[2]);
+            assertWithMessage("kind of " + t).that(ContentKind.of(HdrFormat.ofHdrType(t), false)).isEqualTo(r[2]);
         }
     }
 

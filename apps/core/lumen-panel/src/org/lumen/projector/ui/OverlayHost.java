@@ -96,8 +96,6 @@ public final class OverlayHost implements KeyTools.Host {
         }
     }
 
-    public Context context() { return app; }
-
     /**
      * ACTION_CLOSE_SYSTEM_DIALOGS ("homekey", "recentapps", "assist"; our own Notify card never sends it): the panels
      * close, and the tool window, as a tool activity closed when HOME took the front. Main thread.
@@ -205,11 +203,6 @@ public final class OverlayHost implements KeyTools.Host {
             if (current == p) current = null;
             return false;
         }
-    }
-
-    /** Shows {@code p} or, if it is the current panel, dismisses it (gear / source key toggles). */
-    public void toggle(Panel p) {
-        if (p.showing && p == current) dismiss(p, true); else show(p);
     }
 
     /** Dismisses every panel (not static windows). Main thread. */

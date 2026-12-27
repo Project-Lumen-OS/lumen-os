@@ -54,9 +54,6 @@ final class AdjustMode {
 
     boolean active() { return strip != null; }
 
-    /** The row being adjusted now, null outside the mode. */
-    View row() { return row; }
-
     /**
      * Keys of the menu window, before the rows. Outside the mode: the release of OK on an adjustable row starts it.
      * In it: UP / DOWN move between the page's adjustable rows, OK / BACK leave, every other key goes on to the row

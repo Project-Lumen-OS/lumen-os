@@ -67,8 +67,6 @@ final class MenuStyle {
     /** The layer paint of a disabled row: every text and icon of the row in {@link #DISABLED}. */
     static Paint disabledLayer() { return disabledLayer; }
 
-    static boolean light() { return light; }
-
     /** A text view in a text role and colour: Inter through lumen-ui, size in real px, the role's spacing. */
     static void text(android.widget.TextView t, TextStyle s, int color) {
         Context c = t.getContext();

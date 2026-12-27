@@ -87,8 +87,6 @@ public class ChoiceRow extends Row {
         return this;
     }
 
-    public boolean wraps() { return wraps; }
-
     /** True when a step towards {@code dir} (-1 the first option, 1 the last) changes the value: its arrow is full. */
     public boolean canStep(int dir) { return ListStep.arrow(index, options.length, dir, wraps); }
 

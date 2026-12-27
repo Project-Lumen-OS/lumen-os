@@ -3,7 +3,6 @@ package org.lumen.projector.panel;
 
 import java.util.function.BiConsumer;
 
-import org.lumen.menu.FeatureId;
 import org.lumen.menu.FormerIds;
 
 /**
@@ -17,9 +16,6 @@ public final class FeatureWatch {
     private FeatureWatch() {}
 
     public static void listen(BiConsumer<String, String> l) { sListener = l; }
-
-    /** A write of {@code f} to {@code value} was done, told also under the id that {@code f} had in a released build. */
-    static void changed(FeatureId f, String value) { if (f != null) changed(f.id, value); }
 
     static void changed(String id, String value) {
         tell(id, value);

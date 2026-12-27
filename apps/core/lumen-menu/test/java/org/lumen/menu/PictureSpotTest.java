@@ -14,7 +14,6 @@ public final class PictureSpotTest {
     @Test public void theWholePictureFillsThePanel() {
         PictureSpot s = of(0, 0, 0, 3839, 0, 3839, 2159, 0, 2159);       // as the vendor reports it: the last pixels, not the edge
         assertThat(s.known()).isTrue();
-        assertThat(s.full()).isTrue();
         assertThat(s.x(PictureSpot.TL)).isEqualTo(0f);
         assertThat(s.y(PictureSpot.BR)).isWithin(1e-3f).of(2159f / H);
     }
@@ -22,10 +21,8 @@ public final class PictureSpotTest {
     @Test public void aSmallerPictureAtTheRightEdgeCanGoTheOtherWays() {
         PictureSpot s = of(PictureSpot.ways(0, 0, 0, -1), 700, 216, 3772, 216, 3772, 1944, 700, 1944);
         assertThat(s.x(PictureSpot.TL)).isWithin(1e-3f).of(700f / W);
-        assertThat(s.fill()).isWithin(1e-3f).of(0.8f * 0.8f);
-        assertThat(s.full()).isFalse();
         assertThat(s.ways()).isEqualTo(PictureSpot.UP | PictureSpot.DOWN | PictureSpot.LEFT);
-        assertThat(s.can(PictureSpot.RIGHT)).isFalse();
+        assertThat(s.ways() & PictureSpot.RIGHT).isEqualTo(0);
         assertThat(s.withWays(PictureSpot.ALL).samePlace(s)).isTrue();
         assertThat(s.withWays(PictureSpot.ALL).ways()).isEqualTo(PictureSpot.ALL);
     }
@@ -34,7 +31,6 @@ public final class PictureSpotTest {
     @Test public void theFormOfAKeystoneIsAPicture() {
         PictureSpot s = of(PictureSpot.ALL, 200, 300, 3594, 14, 3798, 1968, 86, 2108);
         assertThat(s.known()).isTrue();
-        assertThat(s.full()).isFalse();
     }
 
     @Test public void cornersThatMakeNoPictureAreUnknownAndTheWaysStay() {
@@ -46,7 +42,6 @@ public final class PictureSpotTest {
             assertThat(s.ways()).isEqualTo(3);
         }
         assertThat(PictureSpot.of(new int[] {0, 0, 1, 0, 1, 1, 0, 1}, 0, H, 0).known()).isFalse();
-        assertThat(PictureSpot.UNKNOWN.full()).isTrue();                  // nothing is shown as free
         assertThat(Float.isNaN(PictureSpot.UNKNOWN.x(PictureSpot.TL))).isTrue();
     }
 

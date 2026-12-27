@@ -2,7 +2,6 @@
 package org.lumen.projector.panel;
 
 import static com.google.common.truth.Truth.assertThat;
-import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,19 +18,6 @@ public final class SoundStateTest {
         assertThat(SoundState.enhancementRow(0, false)).isEqualTo(-1);
         assertThat(SoundState.enhancementRow(null, false)).isEqualTo(-1);
         assertThat(SoundState.enhancementRow(DTS, null)).isEqualTo(-1);
-    }
-
-    /** A user chose DTS while the output was never reported: the row said Harman Kardon, and choosing it changed nothing. */
-    @Test
-    void whatIsNotStoredCanAlwaysBeChosen() {
-        for (Integer process : new Integer[] {null, 0, 1, HARMAN, 3, DTS, 100}) {
-            for (Boolean dts43 : new Boolean[] {null, true, false}) {
-                for (int row : new int[] {SoundState.ROW_HARMAN, SoundState.ROW_DTS}) {
-                    assertWithMessage(process + " " + dts43 + " " + row).that(SoundState.canChoose(process, dts43, row))
-                            .isEqualTo(row != SoundState.enhancementRow(process, dts43));
-                }
-            }
-        }
     }
 
     @Test

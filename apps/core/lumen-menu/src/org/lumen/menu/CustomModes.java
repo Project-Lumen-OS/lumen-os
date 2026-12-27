@@ -39,8 +39,6 @@ public final class CustomModes {
         this.modes = Collections.unmodifiableList(modes);
     }
 
-    public List<CustomMode> all() { return modes; }
-
     public int size() { return modes.size(); }
 
     /** The vendor ids of these modes. */

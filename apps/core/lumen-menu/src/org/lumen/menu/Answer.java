@@ -69,9 +69,6 @@ public final class Answer {
     /** The projector took the command. What it has now is {@link #now}. */
     public boolean done() { return kind == ResultKind.DONE; }
 
-    /** The read after the write has the value that was asked for. */
-    public boolean confirmed() { return done() && value != null && value.equals(now); }
-
     @Override public String toString() {
         return feature + (value == null ? "" : "=" + value) + " by " + who + ": " + kind + (same ? " (set already)" : "")
                 + (done() && value != null && now != null && !value.equals(now) ? ", reads " + now : "")

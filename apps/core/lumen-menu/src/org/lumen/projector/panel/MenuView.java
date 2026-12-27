@@ -227,9 +227,6 @@ final class MenuView extends Panel {
 
     int depth() { return stack.size(); }
 
-    /** {@code p} is on screen or under the page that is. */
-    boolean has(Page p) { return stack.contains(p); }
-
     void push(Page p) {
         Page cur = stack.peek();
         if (cur != null && cur != p) {

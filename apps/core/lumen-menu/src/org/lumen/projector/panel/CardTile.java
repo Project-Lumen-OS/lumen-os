@@ -146,8 +146,6 @@ final class CardTile extends View {
         invalidate();
     }
 
-    CharSequence state() { return state; }
-
     void setActive(boolean on) {
         if (active == on) return;
         active = on;

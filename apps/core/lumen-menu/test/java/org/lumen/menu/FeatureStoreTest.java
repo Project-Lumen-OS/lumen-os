@@ -291,18 +291,18 @@ class FeatureStoreTest {
         device.took(mode("standard"));
         Answer a = answers.remove(0);
         assertThat(a.done()).isTrue();
-        assertThat(a.confirmed()).isFalse();
+        assertThat(confirmed(a)).isFalse();
         assertThat(a.now).isEqualTo("standard");
         assertThat(events).containsExactly("picture.mode=standard");
         set(FeatureId.PICTURE_MODE, "movie", Origin.API);
         device.took(mode("movie"));
-        assertThat(answers.remove(0).confirmed()).isTrue();
-        assertThat(set(FeatureId.PICTURE_MODE, "movie", Origin.API).confirmed()).isTrue();             // it had it already
+        assertThat(confirmed(answers.remove(0))).isTrue();
+        assertThat(confirmed(set(FeatureId.PICTURE_MODE, "movie", Origin.API))).isTrue();             // it had it already
         set(FeatureId.GAME_SPEED, "top", Origin.API);
         device.took(mode("movie"));
         a = answers.remove(0);
         assertThat(a.now).isNull();
-        assertThat(a.confirmed()).isFalse();                                                           // the read did not say it
+        assertThat(confirmed(a)).isFalse();                                                           // the read did not say it
     }
 
     @Test void whoeverWritesIsAnEvent() {
@@ -395,4 +395,7 @@ class FeatureStoreTest {
         assertThat(device.sent).isEmpty();
         assertThat(events).containsExactly("voice.speak=on");
     }
+
+    /** The read after the write has the value that was asked for. */
+    private static boolean confirmed(Answer a) { return a.done() && a.value != null && a.value.equals(a.now); }
 }

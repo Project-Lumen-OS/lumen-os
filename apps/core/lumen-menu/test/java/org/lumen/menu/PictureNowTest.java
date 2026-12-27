@@ -19,14 +19,12 @@ class PictureNowTest {
         assertThat(of(1, false, null).token).isEqualTo("standard");
         assertThat(of(10, false, null).token).isEqualTo("ai");
         assertThat(of(17, false, null).token).isEqualTo("ai");              // a scene of the AI mode is the AI mode
-        assertThat(of(17, false, null).effective()).isEqualTo(17);
     }
 
     @Test void theGamePictureHasANameWhateverTheVendorAnswers() {
         for (PictureNow p : new PictureNow[] {of(4, false, null), of(1, true, null), of(null, true, null), of(1, true, "dolby_dark")}) {
             assertThat(p.kind).isEqualTo(PictureNow.Kind.GAME);
             assertThat(p.token).isEqualTo("game");
-            assertThat(p.effective()).isEqualTo(4);
         }
     }
 

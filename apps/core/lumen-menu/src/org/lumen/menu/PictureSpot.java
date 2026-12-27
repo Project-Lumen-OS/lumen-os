@@ -18,8 +18,6 @@ public final class PictureSpot {
     public static final int TL = 0, TR = 1, BR = 2, BL = 3;
     /** Below this share of the panel a corner set is no picture (a broken read): the spot stays unknown. */
     static final float MIN_FILL = 0.05f;
-    /** A picture covering this share of the panel or more fills it: there are no free pixels to move into. */
-    static final float FULL = 0.995f;
 
     private final float[] xy;
     private final int ways;
@@ -64,18 +62,10 @@ public final class PictureSpot {
 
     public int ways() { return ways; }
 
-    public boolean can(int way) { return (ways & way) == way; }
-
     /** A corner as a share of the panel, 0..1 (x of TL is 0 at the panel's left edge); NaN when unknown. */
     public float x(int corner) { return xy == null ? Float.NaN : xy[corner * 2]; }
 
     public float y(int corner) { return xy == null ? Float.NaN : xy[corner * 2 + 1]; }
-
-    /** Share of the panel the picture covers, 0..1; 1 when unknown (nothing to show as free). */
-    public float fill() { return xy == null ? 1f : area(xy); }
-
-    /** True when the picture covers the whole panel (or nothing is known): no free pixels to move into. */
-    public boolean full() { return fill() >= FULL; }
 
     /** Shoelace area of the quad in panel shares. */
     static float area(float[] n) {

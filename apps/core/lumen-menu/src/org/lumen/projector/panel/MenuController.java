@@ -387,9 +387,6 @@ public final class MenuController {
     /** Opens the card (null), a section, a row or a page by its address ({@link org.lumen.menu.MenuRequest}). */
     public void show(String place) { window.show(place); }
 
-    /** The full page of a section, above its popup: what a remote key for a section's expert settings opens. */
-    public void showPage(String section) { window.showPage(section); }
-
     /** The HDMI options, on the shown menu or on one that opens with them. */
     public void showHdmiPage() { own.openHdmi(); }
 
@@ -425,9 +422,6 @@ public final class MenuController {
 
     /** A stock question inside the menu (focus starts on Cancel); {@code onOk} runs on yes. */
     public void confirm(CharSequence title, CharSequence msg, CharSequence ok, Runnable onOk) { window.ask(title, msg, ok, false, onOk); }
-
-    /** {@link #confirm} with string resource ids. */
-    public void confirm(int titleRes, CharSequence msg, int okRes, Runnable onOk) { confirm(s(titleRes), msg, s(okRes), onOk); }
 
     /** Repaints {@code page} when it is the page shown (null: whichever is). */
     public void refreshPage(Page page) { window.repaint(page, -1); }
@@ -496,7 +490,6 @@ public final class MenuController {
 
             @Override public PanelHost host() { return host; }
 
-            @Override public Context app() { return app; }
         });
         return proKeys;
     }

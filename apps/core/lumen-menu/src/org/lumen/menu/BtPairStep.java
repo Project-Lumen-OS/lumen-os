@@ -185,15 +185,4 @@ public final class BtPairStep {
             return true;
         }
     }
-
-    /** One line per request kind for the snapshot: where it goes and what its page shows and sends. */
-    public static String describe(int variant, int key) {
-        Plan p = plan(variant, key);
-        String head = "variant " + variant + " key " + (key == ERROR ? "-" : String.valueOf(key))
-                + ": menu " + way(true, false, variant, key) + ", other panel " + way(false, true, variant, key)
-                + ", none " + way(false, false, variant, key);
-        if (p == null) return head + ", no page";
-        return head + ", page code '" + p.code + "' text " + p.text + " rows " + (p.pairRow ? "PAIR CANCEL" : "CANCEL")
-                + " focus " + (p.pairRow ? "PAIR" : "CANCEL") + " on show " + p.onShow + " on pair " + p.onPair;
-    }
 }

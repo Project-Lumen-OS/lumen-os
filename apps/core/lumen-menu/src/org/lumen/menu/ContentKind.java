@@ -21,16 +21,6 @@ public enum ContentKind {
     }
 
     /**
-     * The kind for a getHdrType read, in the stock order: Dolby Vision, HDR Vivid, HDR10, any other HDR (HLG, HDR10+)
-     * = HDR, else SDR. Null when nothing was read. Filmmaker needs a read no adapter makes yet: such content counts as
-     * its HDR kind; IMAX Enhanced content: {@link #of(HdrFormat, boolean)}.
-     */
-    public static ContentKind ofHdrType(Integer hdrType) {
-        HdrFormat f = HdrFormat.ofHdrType(hdrType);                  // one table of the vendor values
-        return f == null ? null : f.kind;
-    }
-
-    /**
      * The kind for a getHdrType read and the stock IMAX Enhanced content flag (getExtDecInfo "format&amp;isimax" = 1), in
      * the stock order of PictureUtils.getCurSourceType: Dolby Vision first, then IMAX Enhanced, then the HDR kind.
      */

@@ -3,7 +3,6 @@ package org.lumen.projector.ui;
 
 import android.animation.ObjectAnimator;
 import android.content.Context;
-import android.graphics.PixelFormat;
 import android.os.Handler;
 import android.os.SystemClock;
 import android.view.Gravity;
@@ -141,7 +140,4 @@ public abstract class Panel {
         }
         return true;
     }
-
-    /** Format helper: a translucent overlay window format. */
-    static int format() { return PixelFormat.TRANSLUCENT; }
 }

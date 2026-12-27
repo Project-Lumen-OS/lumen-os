@@ -89,8 +89,6 @@ final class ProKeys {
         void openOn(Row row);
 
         PanelHost host();
-
-        Context app();
     }
 
     /** How the projector app gets its menu (built on first use). */

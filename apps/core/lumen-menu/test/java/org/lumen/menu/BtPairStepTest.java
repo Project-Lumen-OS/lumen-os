@@ -181,7 +181,18 @@ final class BtPairStepTest {
                 {BtPairStep.CONSENT, BtPairStep.ERROR}, {BtPairStep.DISPLAY_PASSKEY, 482913},
                 {BtPairStep.DISPLAY_PASSKEY, BtPairStep.ERROR}, {BtPairStep.DISPLAY_PIN, 77},
                 {BtPairStep.OOB_CONSENT, BtPairStep.ERROR}, {7, 1}};
-        for (int[] k : cases) s.append(BtPairStep.describe(k[0], k[1])).append('\n');
+        for (int[] k : cases) s.append(describe(k[0], k[1])).append('\n');
         MenuSnapshot.RECORDED.same("bt/bt_pair.txt", s.toString());
+    }
+
+    /** One line per request kind for the snapshot: where it goes and what its page shows and sends. */
+    private static String describe(int variant, int key) {
+        BtPairStep.Plan p = BtPairStep.plan(variant, key);
+        String head = "variant " + variant + " key " + (key == BtPairStep.ERROR ? "-" : String.valueOf(key))
+                + ": menu " + BtPairStep.way(true, false, variant, key) + ", other panel " + BtPairStep.way(false, true, variant, key)
+                + ", none " + BtPairStep.way(false, false, variant, key);
+        if (p == null) return head + ", no page";
+        return head + ", page code '" + p.code + "' text " + p.text + " rows " + (p.pairRow ? "PAIR CANCEL" : "CANCEL")
+                + " focus " + (p.pairRow ? "PAIR" : "CANCEL") + " on show " + p.onShow + " on pair " + p.onPair;
     }
 }
