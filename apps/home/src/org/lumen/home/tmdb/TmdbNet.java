@@ -63,7 +63,7 @@ public final class TmdbNet {
      * subnet) for networks where that fails. Only public A records count (a CNAME chain is followed by the
      * answer itself: its A records are read, the CNAMEs skipped).
      */
-    static final String[] DOH = {
+    public static final String[] DOH = {
             "https://dns.google/resolve?type=A&edns_client_subnet=193.0.0.0/24&name=",
             "https://cloudflare-dns.com/dns-query?type=A&name="};
 

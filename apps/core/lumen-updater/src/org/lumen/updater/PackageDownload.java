@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.updater;
 
+import org.lumen.download.HttpError;
 import org.lumen.download.HttpRequest;
 import org.lumen.download.ParallelDownload;
 

@@ -53,11 +53,11 @@ final class DownloadTest {
         ok("plan: tiny file one range", Segments.plan(10, 4, 2L << 20).missing().size() == 1);
 
         Segments t = Segments.plan(100, 2, 10);
-        Segments.Seg a = t.claim(), b = t.claim();
+        Segments.Seg a = t.claim(0, 0), b = t.claim(0, 0);
         ok("claim: front half", a.pos == 0 && a.end == 50);
         ok("claim: back half", b.pos == 50 && b.end == 100);
         t.commit(a, t.reserve(a, 10));
-        Segments.Seg c = t.claim();
+        Segments.Seg c = t.claim(0, 0);
         ok("claim: splits the largest range in use", c != null && c.pos == 75 && c.end == 100 && b.end == 75);
         ok("reserve: stops at the cut", t.reserve(b, 30) == 25);
         t.commit(b, 25);
@@ -68,8 +68,8 @@ final class DownloadTest {
         ok("missing after split", left.size() == 2 && left.get(0)[0] == 10 && left.get(0)[1] == 50
                 && left.get(1)[0] == 75 && left.get(1)[1] == 100);
         Segments u = Segments.plan(15, 1, 10);
-        u.claim();
-        ok("claim: no split below twice the minimum", u.claim() == null && !u.hasWork());
+        u.claim(0, 0);
+        ok("claim: no split below twice the minimum", u.claim(0, 0) == null && !u.hasWork());
         ok("of: rejects overlapping ranges", Segments.of(100, 1, Arrays.asList(new long[] {0, 50}, new long[] {40, 60})) == null);
         ok("of: rejects ranges past the end", Segments.of(100, 1, Collections.singletonList(new long[] {90, 101})) == null);
     }

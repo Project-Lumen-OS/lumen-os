@@ -24,8 +24,8 @@ public final class StoreAppsTest {
     static final String PLAY_KEY = "39ab3b9e6436929ef3663681a8e10e78b429cbac53e93bd9e904cb74be4772a0";
     static final List<String> ARM64 = Arrays.asList("arm64-v8a", "armeabi-v7a", "armeabi");
     static final List<String> ARM32 = Arrays.asList("armeabi-v7a", "armeabi");
-    static final Access.Unit U64 = new Access.Unit("m64", 150, 7, null, true, ARM64);
-    static final Access.Unit U32 = new Access.Unit("m32", 150, 7, null, true, ARM32);
+    static final Access.Unit U64 = new Access.Unit("m64", 150, 7, null, true, ARM64, null);
+    static final Access.Unit U32 = new Access.Unit("m32", 150, 7, null, true, ARM32, null);
 
     static String build(int vc, String abis, String extra) {
         return "{\"version_code\": " + vc + ", \"version_name\": \"2.0." + vc + "\", \"url\":"
