@@ -17,7 +17,7 @@ public final class Names {
 
     /** The characters a typed name cannot hold, as the user reads them: "/ \\ : * ? \" < > |" (the code 0 left out). */
     public static String badShown() {
-        return BAD.chars().filter(c -> c >= 32).mapToObj(Character::toString).collect(Collectors.joining(" "));
+        return BAD.chars().filter(c -> c >= 32).mapToObj(c -> String.valueOf((char) c)).collect(Collectors.joining(" "));
     }
 
     /** Not listed: dot files, macOS "._" forks, "$..." and the drive's own system folders. */
