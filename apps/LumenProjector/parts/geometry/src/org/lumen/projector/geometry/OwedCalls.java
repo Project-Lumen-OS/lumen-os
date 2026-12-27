@@ -33,15 +33,7 @@ public final class OwedCalls {
     }
 
     /** One closing call and the key it pays. */
-    public static final class Close {
-        final String key;
-        final Call call;
-
-        public Close(String key, Call call) {
-            this.key = key;
-            this.call = call;
-        }
-    }
+    public record Close(String key, Call call) { }
 
     private final Store store;
     private final BiConsumer<String, Exception> lost;

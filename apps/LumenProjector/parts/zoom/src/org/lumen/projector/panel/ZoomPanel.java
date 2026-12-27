@@ -131,44 +131,50 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
     @Override protected boolean onKeyEvent(KeyEvent ev) {
         int code = ev.getKeyCode();
         if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) return false;
+        if (OkPress.isOk(code)) { okKey(ev); return true; }
         boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, up = ev.getAction() == KeyEvent.ACTION_UP, first = down && ev.getRepeatCount() == 0;
-        if (OkPress.isOk(code)) {
-            int press = ok.feed(ev.getAction(), ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(), ev.isCanceled());
-            if (press == OkPress.SHORT && asks) question(true);
-            else if (press == OkPress.SHORT) stage.toggleChart();
-            else if (press == OkPress.HOLD && !asks && !kind.volumeSizes()) session.turn();
-            return true;
-        }
         if (code == KeyEvent.KEYCODE_MENU) {
             if (up && !ev.isCanceled()) shortGear();
             return true;
         }
-        int size = !kind.volumeSizes() ? 0 : code == KeyEvent.KEYCODE_VOLUME_UP || code == BIGGER_TOO ? -1
-                : code == KeyEvent.KEYCODE_VOLUME_DOWN || code == SMALLER_TOO ? 1 : 0;
+        int size = kind.volumeSizes() ? volume(code) : 0;
         Way way = way(code);
         if (size == 0 && way == null) return false;
         if (asks) return true;
         if (first) session.key();
-        if (size == 0 && !kind.volumeSizes() && !session.position()) size = way == Way.LEFT || way == Way.DOWN ? 1 : -1;
-        if (size != 0) {
-            if (down) session.size(size);
-            else if (up) session.sizeUp();
-        } else if (down) {
-            session.shift(way, !first);
-        } else if (up) {
-            session.release(way);
-        }
+        // without a key of its own the size has the arrows of its page
+        if (!kind.volumeSizes() && !session.position()) size = way == Way.LEFT || way == Way.DOWN ? 1 : -1;
+        if (size != 0 && down) session.size(size);
+        else if (size != 0 && up) session.sizeUp();
+        else if (down) session.shift(way, !first);
+        else if (up) session.release(way);
         return true;
     }
 
+    private void okKey(KeyEvent ev) {
+        int press = ok.feed(ev.getAction(), ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(), ev.isCanceled());
+        if (press == OkPress.SHORT && asks) question(true);
+        else if (press == OkPress.SHORT) stage.toggleChart();
+        else if (press == OkPress.HOLD && !asks && !kind.volumeSizes()) session.turn();
+    }
+
+    /** -1 for a key that makes the picture bigger, 1 for smaller, 0 for any other. */
+    private static int volume(int code) {
+        return switch (code) {
+            case KeyEvent.KEYCODE_VOLUME_UP, BIGGER_TOO -> -1;
+            case KeyEvent.KEYCODE_VOLUME_DOWN, SMALLER_TOO -> 1;
+            default -> 0;
+        };
+    }
+
     private static Way way(int code) {
-        switch (code) {
-            case KeyEvent.KEYCODE_DPAD_UP: return Way.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return Way.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: case LEFT_TOO: return Way.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: case RIGHT_TOO: return Way.RIGHT;
-            default: return null;
-        }
+        return switch (code) {
+            case KeyEvent.KEYCODE_DPAD_UP -> Way.UP;
+            case KeyEvent.KEYCODE_DPAD_DOWN -> Way.DOWN;
+            case KeyEvent.KEYCODE_DPAD_LEFT, LEFT_TOO -> Way.LEFT;
+            case KeyEvent.KEYCODE_DPAD_RIGHT, RIGHT_TOO -> Way.RIGHT;
+            default -> null;
+        };
     }
 
     private void shortGear() {
@@ -239,16 +245,16 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
     }
 
     private int text(ShiftIo.Says says) {
-        switch (says) {
-            case WAIT: return R.string.lumen_preparing;
-            case BIGGEST: return R.string.lumen_this_is_the_biggest_picture;
-            case SMALLEST: return R.string.lumen_this_is_the_smallest_picture;
-            case EDGE: return R.string.lumen_the_picture_is_at_the;
-            case REFUSED: return R.string.lumen_the_projector_did_not_move;
-            case MOVES: return R.string.lumen_the_lens_is_moving;
-            case NO_SIZES: return R.string.lumen_zoom_and_shift_is_not;
-            default: return kind.text(says);
-        }
+        return switch (says) {
+            case WAIT -> R.string.lumen_preparing;
+            case BIGGEST -> R.string.lumen_this_is_the_biggest_picture;
+            case SMALLEST -> R.string.lumen_this_is_the_smallest_picture;
+            case EDGE -> R.string.lumen_the_picture_is_at_the;
+            case REFUSED -> R.string.lumen_the_projector_did_not_move;
+            case MOVES -> R.string.lumen_the_lens_is_moving;
+            case NO_SIZES -> R.string.lumen_zoom_and_shift_is_not;
+            default -> kind.text(says);
+        };
     }
 
     @Override protected void onShown(View root) {

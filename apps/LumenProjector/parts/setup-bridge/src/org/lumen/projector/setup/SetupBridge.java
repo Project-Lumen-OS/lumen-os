@@ -3,18 +3,15 @@ package org.lumen.projector.setup;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
-import android.content.ContentProvider;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.lumen.projector.CallProvider;
 import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.system.HomeApp;
 
@@ -37,13 +34,10 @@ import org.lumen.system.HomeApp;
  * HAL code / transact, calibration, factory or gyro calls, manual focus motor runs from another
  * process (manual focus stays inside ManualFocusWindow with its watchdog), Bluetooth bond / unbond.
  */
-public abstract class SetupBridge extends ContentProvider {
+public abstract class SetupBridge extends CallProvider {
     public static final String AUTHORITY = "org.lumen.projector.setupbridge";
     public static final String PERMISSION = "org.lumen.projector.permission.SETUP_BRIDGE";
     public static final int API_VERSION = 1;
-
-    /** Features the first-run setup may ask about; the ALICE track flips "alice" later. */
-    private static final String[][] FEATURES = {{"alice", "false"}};
 
     /** The home screen changes with an answer of Android's role service; Lumen Setup waits a little longer than this. */
     private static final long LAUNCHER_WAIT_MS = 5_500;
@@ -52,11 +46,6 @@ public abstract class SetupBridge extends ContentProvider {
 
     protected SetupBridge(String tag) {
         this.tag = tag;
-    }
-
-    @Override
-    public boolean onCreate() {
-        return true;
     }
 
     @Override
@@ -92,36 +81,33 @@ public abstract class SetupBridge extends ContentProvider {
     private Bundle dispatch(Context app, String method, String arg, Bundle x) throws Exception {
         Bundle r = hardware(app, method, arg, x);
         if (r != null) return r;
-        switch (method) {
-            case "ping": {
-                Bundle b = ok();
-                b.putInt("version", API_VERSION);
-                try {
-                    PackageInfo pi = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
-                    b.putString("projectorVersion", pi.versionName);
-                    b.putLong("projectorVersionCode", pi.getLongVersionCode());
-                } catch (PackageManager.NameNotFoundException e) {
-                    // this app is always installed
-                }
-                return b;
-            }
-            case "set_device_name":
-                return setDeviceName(app, x.getString("name"));
-            case "set_launcher": {
+        return switch (method) {
+            case "ping" -> ping(app);
+            case "set_device_name" -> setDeviceName(app, x.getString("name"));
+            case "set_launcher" -> {
                 HomeApp target = HomeApp.of(x.getString("target"));
-                if (target == null) return err("denied");
-                return LauncherSwitcher.applySync(app, target, "setup bridge", LAUNCHER_WAIT_MS);
+                yield target == null ? err("denied") : LauncherSwitcher.applySync(app, target, "setup bridge", LAUNCHER_WAIT_MS);
             }
-            case "feature": {
+            case "feature" -> {
                 Bundle b = ok();
-                boolean on = false;
-                for (String[] f : FEATURES) if (f[0].equals(arg)) on = Boolean.parseBoolean(f[1]);
-                b.putBoolean("enabled", on);
-                return b;
+                b.putBoolean("enabled", false);                            // none of those that the first setup may ask for ("alice") is there yet
+                yield b;
             }
-            default:
-                return err("unsupported");
+            default -> err("unsupported");
+        };
+    }
+
+    private static Bundle ping(Context app) {
+        Bundle b = ok();
+        b.putInt("version", API_VERSION);
+        try {
+            PackageInfo pi = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+            b.putString("projectorVersion", pi.versionName);
+            b.putLong("projectorVersionCode", pi.getLongVersionCode());
+        } catch (PackageManager.NameNotFoundException e) {
+            // this app is always installed
         }
+        return b;
     }
 
     /**
@@ -169,33 +155,5 @@ public abstract class SetupBridge extends ContentProvider {
         b.putBoolean("ok", false);
         b.putString("err", e);
         return b;
-    }
-
-    // ------------------------------------------------------------------ unused ContentProvider API
-    // ------------------------------------------------------------------ unused ContentProvider API
-
-    @Override
-    public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        return null;
-    }
-
-    @Override
-    public String getType(Uri uri) {
-        return null;
-    }
-
-    @Override
-    public Uri insert(Uri uri, ContentValues values) {
-        return null;
-    }
-
-    @Override
-    public int delete(Uri uri, String selection, String[] selectionArgs) {
-        return 0;
-    }
-
-    @Override
-    public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
-        return 0;
     }
 }

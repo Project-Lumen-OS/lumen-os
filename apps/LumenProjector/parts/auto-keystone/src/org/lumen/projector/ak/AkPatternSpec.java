@@ -3,6 +3,7 @@ package org.lumen.projector.ak;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -89,69 +90,83 @@ final class AkPatternSpec implements AkLayout {
      * is missing or out of range; the caller then uses {@link #builtin()}.
      */
     static AkPatternSpec fromConfig(String yaml) {
-        float[] kp = floatList(yaml, "keyPoints");
-        if (kp.length < 40 || (kp.length & 1) != 0) throw new IllegalArgumentException("keyPoints: " + kp.length);
-        int n = kp.length / 2;
-        // convert to pixel-edge convention (+0.5) and find the lattice step from row neighbours
-        float[] xs = new float[n], ys = new float[n];
-        for (int k = 0; k < n; k++) { xs[k] = kp[2 * k] + 0.5f; ys[k] = kp[2 * k + 1] + 0.5f; }
-        List<Float> dxs = new ArrayList<>();
-        for (int k = 0; k + 1 < n; k++) {
-            float dx = xs[k + 1] - xs[k];
-            if (Math.abs(ys[k + 1] - ys[k]) < 2f && dx > 5f) dxs.add(dx);
-        }
-        if (dxs.size() < 10) throw new IllegalArgumentException("no lattice rows");
-        float[] d = new float[dxs.size()];
-        for (int k = 0; k < d.length; k++) d[k] = dxs.get(k);
-        Arrays.sort(d);
-        float step = Math.round(d[d.length / 2]);
-        if (step < 20 || step > 200) throw new IllegalArgumentException("step " + step);
-        float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE;
-        for (int k = 0; k < n; k++) { minX = Math.min(minX, xs[k]); minY = Math.min(minY, ys[k]); }
-        float cx0 = Math.round(minX), cy0 = Math.round(minY);       // first inner corner
-        int maxI = 0, maxJ = 0;
-        int[][] node = new int[n][];
-        for (int k = 0; k < n; k++) {
-            float fj = (xs[k] - cx0) / step, fi = (ys[k] - cy0) / step;
-            int j = Math.round(fj), i = Math.round(fi);
-            if (Math.abs(fj - j) * step <= 2f && Math.abs(fi - i) * step <= 2f && i >= 0 && j >= 0) {
-                node[k] = new int[]{i, j};
-                maxI = Math.max(maxI, i);
-                maxJ = Math.max(maxJ, j);
-            }
-        }
-        int rows = maxI + 1, cols = maxJ + 1;
-        if (rows < 4 || cols < 4 || rows > 64 || cols > 64) throw new IllegalArgumentException("lattice " + rows + "x" + cols);
-        boolean[][] p = new boolean[rows][cols];
-        int on = 0;
-        for (int k = 0; k < n; k++) if (node[k] != null && !p[node[k][0]][node[k][1]]) { p[node[k][0]][node[k][1]] = true; on++; }
-        if (on < rows * cols / 3) throw new IllegalArgumentException("sparse lattice " + on);
-        float x0 = cx0 - step, y0 = cy0 - step;
-        if (x0 < 0 || y0 < 0 || x0 + (cols + 1) * step > W || y0 + (rows + 1) * step > H)
+        float[] points = floatList(yaml, "keyPoints");
+        if (points.length < 40 || (points.length & 1) != 0) throw new IllegalArgumentException("keyPoints: " + points.length);
+        for (int k = 0; k < points.length; k++) points[k] += 0.5f;                     // to the pixel-edge convention
+        float step = step(points), left = Float.MAX_VALUE, top = Float.MAX_VALUE;
+        for (int k = 0; k < points.length; k += 2) { left = Math.min(left, points[k]); top = Math.min(top, points[k + 1]); }
+        left = Math.round(left);
+        top = Math.round(top);                                                        // the first inner corner
+        boolean[][] present = lattice(points, left, top, step);
+        float x0 = left - step, y0 = top - step;
+        if (x0 < 0 || y0 < 0 || x0 + (present[0].length + 1) * step > W || y0 + (present.length + 1) * step > H)
             throw new IllegalArgumentException("board outside the frame");
-
-        float[][] quads = arCorners(yaml);
-        float[][] mk = new float[4][];
-        boolean allRef = true;
-        for (int m = 0; m < 4; m++) {
-            float[] q = quads[m];
-            float qx = 0, qy = 0;
-            for (int c = 0; c < 4; c++) { qx += q[2 * c]; qy += q[2 * c + 1]; }
-            qx /= 4; qy /= 4;
-            float side = (dist(q, 0, 1) + dist(q, 1, 2) + dist(q, 2, 3) + dist(q, 3, 0)) / 4f;
-            float size = Math.round(side);
-            if (size < 40 || size > 400) throw new IllegalArgumentException("marker " + m + " size " + side);
-            float left = Math.round(qx - size / 2f), top = Math.round(qy - size / 2f);
-            if (left < 0 || top < 0 || left + size > W || top + size > H) throw new IllegalArgumentException("marker " + m + " outside");
-            mk[m] = new float[]{left, top, size};
-            float[] r = REF_MARKERS[m];
-            float rcx = r[0] + r[2] / 2f, rcy = r[1] + r[2] / 2f;
-            if (Math.abs(qx + 0.5f - rcx) > 4 || Math.abs(qy + 0.5f - rcy) > 4 || Math.abs(side - r[2]) > 4) allRef = false;
+        float[][] quads = arCorners(yaml), markers = new float[4][];
+        boolean stock = true;
+        for (int id = 0; id < 4; id++) {
+            markers[id] = marker(id, quads[id]);
+            stock &= nearStock(id, quads[id]);
         }
-        String src = "config";
-        if (allRef) { mk = copy(REF_MARKERS); src = "config (markers at stock positions)"; }
-        return new AkPatternSpec(x0, y0, step, p, mk, src);
+        return stock ? new AkPatternSpec(x0, y0, step, present, copy(REF_MARKERS), "config (markers at stock positions)")
+                : new AkPatternSpec(x0, y0, step, present, markers, "config");
     }
+
+    /** the size of a square, from the neighbours in a row */
+    private static float step(float[] points) {
+        List<Float> gaps = new ArrayList<>();
+        for (int k = 0; k + 3 < points.length; k += 2) {
+            float dx = points[k + 2] - points[k];
+            if (Math.abs(points[k + 3] - points[k + 1]) < 2f && dx > 5f) gaps.add(dx);
+        }
+        if (gaps.size() < 10) throw new IllegalArgumentException("no lattice rows");
+        Collections.sort(gaps);
+        float step = Math.round(gaps.get(gaps.size() / 2));
+        if (step < 20 || step > 200) throw new IllegalArgumentException("step " + step);
+        return step;
+    }
+
+    /** which corners of the lattice are there; a point that is off it counts for nothing */
+    private static boolean[][] lattice(float[] points, float left, float top, float step) {
+        int rows = 0, cols = 0, on = 0;
+        List<int[]> nodes = new ArrayList<>();
+        for (int k = 0; k < points.length; k += 2) {
+            float col = (points[k] - left) / step, row = (points[k + 1] - top) / step;
+            int j = Math.round(col), i = Math.round(row);
+            if (Math.abs(col - j) * step > 2f || Math.abs(row - i) * step > 2f || i < 0 || j < 0) continue;
+            nodes.add(new int[] {i, j});
+            rows = Math.max(rows, i + 1);
+            cols = Math.max(cols, j + 1);
+        }
+        if (rows < 4 || cols < 4 || rows > 64 || cols > 64) throw new IllegalArgumentException("lattice " + rows + "x" + cols);
+        boolean[][] present = new boolean[rows][cols];
+        for (int[] n : nodes) {
+            if (!present[n[0]][n[1]]) on++;
+            present[n[0]][n[1]] = true;
+        }
+        if (on < rows * cols / 3) throw new IllegalArgumentException("sparse lattice " + on);
+        return present;
+    }
+
+    /** {left, top, size} of the marker with these four corners */
+    private static float[] marker(int id, float[] quad) {
+        float side = side(quad), size = Math.round(side);
+        if (size < 40 || size > 400) throw new IllegalArgumentException("marker " + id + " size " + side);
+        float left = Math.round(middle(quad, 0) - size / 2f), top = Math.round(middle(quad, 1) - size / 2f);
+        if (left < 0 || top < 0 || left + size > W || top + size > H) throw new IllegalArgumentException("marker " + id + " outside");
+        return new float[] {left, top, size};
+    }
+
+    /** the marker of the stock's picture, but for what the detector measured beside it */
+    private static boolean nearStock(int id, float[] quad) {
+        float[] ref = REF_MARKERS[id];
+        return Math.abs(middle(quad, 0) + 0.5f - (ref[0] + ref[2] / 2f)) <= 4 && Math.abs(middle(quad, 1) + 0.5f - (ref[1] + ref[2] / 2f)) <= 4
+                && Math.abs(side(quad) - ref[2]) <= 4;
+    }
+
+    private static float side(float[] q) { return (dist(q, 0, 1) + dist(q, 1, 2) + dist(q, 2, 3) + dist(q, 3, 0)) / 4f; }
+
+    /** of the four corners, {@code axis} 0 = x, 1 = y */
+    private static float middle(float[] q, int axis) { return (q[axis] + q[2 + axis] + q[4 + axis] + q[6 + axis]) / 4; }
 
     @Override public String key() { return "lattice"; }
 

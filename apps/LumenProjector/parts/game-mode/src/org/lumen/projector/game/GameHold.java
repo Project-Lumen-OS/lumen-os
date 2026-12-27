@@ -3,6 +3,8 @@ package org.lumen.projector.game;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 /**
@@ -708,18 +710,10 @@ public final class GameHold {
         T run(GameHal h) throws Exception;
     }
 
-    private interface Then<T> {
-        void run(T v);
-    }
-
-    private interface Get<T> {
-        T get() throws Exception;
-    }
-
     /** Null without an answer. */
-    private <T> T quiet(Get<T> g) {
+    private <T> T quiet(Callable<T> g) {
         try {
-            return g.get();
+            return g.call();
         } catch (Exception e) {
             lane.log("not answered: " + e);
             return null;
@@ -727,7 +721,7 @@ public final class GameHold {
     }
 
     /** One job on the HAL thread; {@code then} runs here again, with null when it failed or the HAL is away. */
-    private <T> void job(String what, Ask<T> ask, Then<T> then) {
+    private <T> void job(String what, Ask<T> ask, Consumer<T> then) {
         busy = true;
         lane.post(what, 0, h -> {
             T v = null;
@@ -740,10 +734,10 @@ public final class GameHold {
         }, () -> end(then, null));
     }
 
-    private <T> void end(Then<T> then, T v) {
+    private <T> void end(Consumer<T> then, T v) {
         timer.later(() -> {
             busy = false;
-            then.run(v);
+            then.accept(v);
         }, 0);
     }
 }

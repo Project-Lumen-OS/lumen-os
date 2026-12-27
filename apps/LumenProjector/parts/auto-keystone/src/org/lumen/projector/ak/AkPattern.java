@@ -92,7 +92,7 @@ final class AkPattern {
      * The layout of this step: the vendor's lattice, or the board of {@link AkSteps#board}
      * (the short-throw word read once from the model's menu profile, the short focus chart's: stock isShortFocus).
      */
-    AkLayout layout(int action, String value) {
+    AkLayout layout(AkSteps.Action action, String value) {
         if (!boards) {
             AkPatternSpec s = spec;
             return s != null ? s : AkPatternSpec.builtin();
@@ -108,7 +108,7 @@ final class AkPattern {
             Log.i(TAG, "boards: " + (shortThrow ? "short throw (LCK1 .. LCK4)" : "four-marker board (AK4)"));
         }
         String key = AkSteps.board(action, value, shortThrowModel, board);
-        if (action != AkSteps.ZOOM) board = key;
+        if (action != AkSteps.Action.ZOOM) board = key;
         return AkBoards.of(key);
     }
 

@@ -32,15 +32,7 @@ public final class GeometryOwner {
     /** Why no screen may open now. */
     public enum Refusal { KEYSTONE, LENS_MOVES }
 
-    private static final class Open {
-        final Tool tool;
-        final Object card;
-
-        Open(Tool tool, Object card) {
-            this.tool = tool;
-            this.card = card;
-        }
-    }
+    private record Open(Tool tool, Object card) { }
 
     private static volatile Open sOpen;
     private static volatile BooleanSupplier sKeystone;

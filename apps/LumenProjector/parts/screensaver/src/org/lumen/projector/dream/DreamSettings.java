@@ -90,8 +90,7 @@ public final class DreamSettings {
     }
 
     /** {@code done} (may be null) runs on the main thread after the write. */
-    public static void setEnabled(Context ctx, boolean on, Runnable done) {
-        final Context app = ctx.getApplicationContext();
+    public static void setEnabled(boolean on, Runnable done) {
         Screensaver.worker().post(() -> {
             try {
                 // Android's screensaver_enabled stays 1 (IdleOwner); off = the black StandbyIdleDream
@@ -107,12 +106,11 @@ public final class DreamSettings {
     // =================================================================== standby after
 
     /** Our value ({@link IdleOwner#turnOffMs}); Secure sleep_timeout stays -1. {@code done} runs too when it is no time to keep. */
-    static void setSleepMs(Context ctx, long ms, Runnable done) {
+    static void setSleepMs(long ms, Runnable done) {
         if (ms < 60_000L || ms > 7L * 86_400_000L) {            // there is no "never" (-1)
             if (done != null) done.run();
             return;
         }
-        final Context app = ctx.getApplicationContext();
         Screensaver.worker().post(() -> {
             try {
                 IdleOwner.setTurnOffMs(ms);

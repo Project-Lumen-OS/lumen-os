@@ -59,8 +59,6 @@ public final class IdleOwner {
     private static final String K_SAVED = "dream_saved_components";
     static final String K_TURN_OFF_MS = "dream_turn_off_ms";
     private static final String K_ADOPTED = "dream_turn_off_adopted_v1";
-    /** The first start was seen (the log says once what Android had). */
-    private static final String K_MIGRATED = "idle_migrated_v65";
 
     /** Android TV's default sleep_timeout (24 h), and the 4 h that Lumen has in its place for a forgotten screensaver. */
     private static final long ATV_DEFAULT_SLEEP_MS = 86_400_000L;
@@ -141,11 +139,15 @@ public final class IdleOwner {
         enforce(off ? "screensaver turned off" : "screensaver turned on", true);
     }
 
+    private static void keepTurnOff(SharedPreferences p, long ms) {
+        sTurnOffMs = ms;
+        p.edit().putLong(K_TURN_OFF_MS, ms).commit();
+    }
+
     /** The row "Standby after". "lumen-lamp" (DreamSettings). */
     static void setTurnOffMs(long ms) {
         if (ms <= 0) ms = LONGEST_TURN_OFF_MS;                  // no "never" (class comment)
-        sTurnOffMs = ms;
-        try { prefs().edit().putLong(K_TURN_OFF_MS, ms).commit(); } catch (Throwable t) { Log.w(TAG, "save: " + t); }
+        try { keepTurnOff(prefs(), ms); } catch (Throwable t) { Log.w(TAG, "save: " + t); }
         Log.i(TAG, "turn off after -> " + ms);
         Ui.main().post(IdleOwner::rearmIfDreaming);
     }
@@ -189,11 +191,6 @@ public final class IdleOwner {
         return boolDefault("config_dreamsEnabledByDefault", 1);
     }
 
-    /** PowerManagerService's default for an unset screensaver_activate_on_sleep. */
-    private static int activateOnSleepDefault() {
-        return boolDefault("config_dreamsActivatedOnSleepByDefault", 0);
-    }
-
     /** What the framework has under {@code name}, {@code fallback} when it knows none. */
     static int boolDefault(String name, int fallback) {
         int id = Resources.getSystem().getIdentifier(name, "bool", "android");
@@ -212,88 +209,21 @@ public final class IdleOwner {
      */
     static synchronized void enforce(String why, boolean userAction) {
         if (sApp == null) return;
+        ContentResolver cr = sApp.getContentResolver();
         try {
-            ContentResolver cr = sApp.getContentResolver();
             SharedPreferences p = prefs();
-            // 0. first start: the screensaver is on; Android's activate_on_sleep 0 is its default, no choice of the user
-            if (!p.getBoolean(K_MIGRATED, false)) {
-                int aos = Settings.Secure.getInt(cr, ACTIVATE_ON_SLEEP, activateOnSleepDefault());
-                Log.i(TAG, "first start: " + ACTIVATE_ON_SLEEP + "=" + aos + ": screensaver on (default dream)");
-                p.edit().putBoolean(K_MIGRATED, true).commit();
-            }
-            // 1. sleep_timeout: take a positive value over as our "turn off after", then never again
-            long st = Settings.Secure.getLong(cr, SLEEP_TIMEOUT, Long.MIN_VALUE);
-            if (st != -1) {
-                if (st > 0) {
-                    long adopt = st;
-                    if (!p.getBoolean(K_ADOPTED, false) && st == ATV_DEFAULT_SLEEP_MS) adopt = DEFAULT_TURN_OFF_MS;
-                    sTurnOffMs = adopt;
-                    p.edit().putLong(K_TURN_OFF_MS, adopt).commit();
-                    Log.i(TAG, "sleep_timeout " + st + " taken over as turn off after " + adopt + " (" + why + ")");
-                }
-                boolean ok = Settings.Secure.putLong(cr, SLEEP_TIMEOUT, -1);
-                Log.i(TAG, "sleep_timeout " + st + " -> -1: " + ok);
-            }
-            if (!p.getBoolean(K_ADOPTED, false)) p.edit().putBoolean(K_ADOPTED, true).commit();
-            // 1b. attentive_timeout: enforced by PowerManagerService even over wakelocks -> ours
-            long at = Settings.Secure.getLong(cr, ATTENTIVE_TIMEOUT, attentiveDefault());
-            if (at > 0) {
-                long adopt = Math.max(60_000L, at);
-                sTurnOffMs = adopt;
-                p.edit().putLong(K_TURN_OFF_MS, adopt).commit();
-                boolean ok = Settings.Secure.putLong(cr, ATTENTIVE_TIMEOUT, -1);
-                Log.i(TAG, "attentive_timeout " + at + " taken over as turn off after " + adopt + ", setting -> -1: "
-                        + ok + " (" + why + ")");
-                Ui.main().post(IdleOwner::rearmIfDreaming);
-            }
-            // 2. the idle time starts a dream, never an Android sleep
-            if (Settings.Secure.getInt(cr, ACTIVATE_ON_SLEEP, 0) != 1) {
-                boolean ok = Settings.Secure.putInt(cr, ACTIVATE_ON_SLEEP, 1);
-                Log.i(TAG, ACTIVATE_ON_SLEEP + " -> 1: " + ok);
-            }
-            // 3. screensaver on / off is ours; Android's switch stays on
-            int en = Settings.Secure.getInt(cr, SCREENSAVER_ENABLED, enabledDefault());
-            String comps = Settings.Secure.getString(cr, SCREENSAVER_COMPONENTS);
-            boolean off = sUserOff;
-            if (userAction) {
-                // as the row set it
-            } else if (en == 0 && !off) {
-                off = true;
-                Log.i(TAG, "screensaver_enabled=0 written elsewhere (TvSettings): screensaver off");
-            } else if (off && !TextUtils.isEmpty(comps) && !isIdle(comps)) {
-                off = false;
-                Log.i(TAG, "a screensaver was chosen elsewhere (" + comps + "): screensaver on");
-            }
-            if (off != sUserOff) {
-                sUserOff = off;
-                p.edit().putBoolean(K_USER_OFF, off).commit();
-            }
-            if (off) {
-                if (!isIdle(comps)) {
-                    if (TextUtils.isEmpty(comps) || Marks.keep(p, e -> e.putString(K_SAVED, comps), K_SAVED)) {
-                        boolean ok = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, new ComponentName(sApp, StandbyIdleDream.class).flattenToString());
-                        Log.i(TAG, "screensaver off: blank standby dream active (saved " + comps + "): " + ok);
-                    } else {
-                        Log.w(TAG, "the user's screensaver " + comps + " is not on the disk: it stays, and is not switched off");
-                    }
-                }
-            } else if (isIdle(comps)) {
-                String back = p.getString(K_SAVED, "");
-                if (TextUtils.isEmpty(back) || isIdle(back)) back = DreamSettings.unchosen(sApp);
-                boolean ok = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, back);
-                Log.i(TAG, "screensaver on: " + back + " active again: " + ok);
-            }
-            if (en != 1) {
-                boolean ok = Settings.Secure.putInt(cr, SCREENSAVER_ENABLED, 1);
-                Log.i(TAG, "screensaver_enabled -> 1 (idle time = dream, never Android sleep): " + ok);
-            }
+            takeSleepTimeout(cr, p, why);
+            takeAttentiveTimeout(cr, p, why);
+            // the idle time starts a dream, never an Android sleep
+            if (Settings.Secure.getInt(cr, ACTIVATE_ON_SLEEP, 0) != 1)
+                Log.i(TAG, ACTIVATE_ON_SLEEP + " -> 1: " + Settings.Secure.putInt(cr, ACTIVATE_ON_SLEEP, 1));
+            onOrOff(cr, p, userAction);
         } catch (Throwable t) {
             Log.w(TAG, "enforce (" + why + "): " + t);
         }
-        // 4. PowerManagerService's idle time must run on mains power too (class comment);
-        //    its own try, so a failure above never keeps the screensaver from starting
+        // PowerManagerService's idle time must run on mains power too (class comment);
+        // its own try, so a failure above never keeps the screensaver from starting
         try {
-            ContentResolver cr = sApp.getContentResolver();
             int so = Settings.Global.getInt(cr, STAY_ON_WHILE_PLUGGED_IN, 0);
             if (so != 0) {
                 boolean ok = Settings.Global.putInt(cr, STAY_ON_WHILE_PLUGGED_IN, 0);
@@ -305,6 +235,68 @@ public final class IdleOwner {
         }
     }
 
+    /** sleep_timeout: a positive value is taken over as our "turn off after", and the setting is -1 from then on. */
+    private static void takeSleepTimeout(ContentResolver cr, SharedPreferences p, String why) {
+        long st = Settings.Secure.getLong(cr, SLEEP_TIMEOUT, Long.MIN_VALUE);
+        boolean adopted = p.getBoolean(K_ADOPTED, false);
+        if (st > 0) {
+            long adopt = !adopted && st == ATV_DEFAULT_SLEEP_MS ? DEFAULT_TURN_OFF_MS : st;
+            keepTurnOff(p, adopt);
+            Log.i(TAG, "sleep_timeout " + st + " taken over as turn off after " + adopt + " (" + why + ")");
+        }
+        if (st != -1) Log.i(TAG, "sleep_timeout " + st + " -> -1: " + Settings.Secure.putLong(cr, SLEEP_TIMEOUT, -1));
+        if (!adopted) p.edit().putBoolean(K_ADOPTED, true).commit();
+    }
+
+    /** attentive_timeout, which PowerManagerService enforces even over wakelocks: ours too. */
+    private static void takeAttentiveTimeout(ContentResolver cr, SharedPreferences p, String why) {
+        long at = Settings.Secure.getLong(cr, ATTENTIVE_TIMEOUT, attentiveDefault());
+        if (at <= 0) return;
+        long adopt = Math.max(60_000L, at);
+        keepTurnOff(p, adopt);
+        boolean ok = Settings.Secure.putLong(cr, ATTENTIVE_TIMEOUT, -1);
+        Log.i(TAG, "attentive_timeout " + at + " taken over as turn off after " + adopt + ", setting -> -1: "
+                + ok + " (" + why + ")");
+        Ui.main().post(IdleOwner::rearmIfDreaming);
+    }
+
+    /** Screensaver on / off is ours; Android's switch stays on. */
+    private static void onOrOff(ContentResolver cr, SharedPreferences p, boolean userAction) {
+        int en = Settings.Secure.getInt(cr, SCREENSAVER_ENABLED, enabledDefault());
+        String comps = Settings.Secure.getString(cr, SCREENSAVER_COMPONENTS);
+        boolean off = sUserOff;
+        if (!userAction && !off && en == 0) {
+            off = true;
+            Log.i(TAG, "screensaver_enabled=0 written elsewhere (TvSettings): screensaver off");
+        } else if (!userAction && off && !TextUtils.isEmpty(comps) && !isIdle(comps)) {
+            off = false;
+            Log.i(TAG, "a screensaver was chosen elsewhere (" + comps + "): screensaver on");
+        }
+        if (off != sUserOff) {
+            sUserOff = off;
+            p.edit().putBoolean(K_USER_OFF, off).commit();
+        }
+        if (off && !isIdle(comps)) blackStandsIn(cr, p, comps);
+        else if (!off && isIdle(comps)) chosenComesBack(cr, p);
+        if (en != 1) Log.i(TAG, "screensaver_enabled -> 1 (idle time = dream, never Android sleep): " + Settings.Secure.putInt(cr, SCREENSAVER_ENABLED, 1));
+    }
+
+    private static void blackStandsIn(ContentResolver cr, SharedPreferences p, String comps) {
+        if (!TextUtils.isEmpty(comps) && !Marks.keep(p, e -> e.putString(K_SAVED, comps), K_SAVED)) {
+            Log.w(TAG, "the user's screensaver " + comps + " is not on the disk: it stays, and is not switched off");
+            return;
+        }
+        boolean ok = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, new ComponentName(sApp, StandbyIdleDream.class).flattenToString());
+        Log.i(TAG, "screensaver off: blank standby dream active (saved " + comps + "): " + ok);
+    }
+
+    private static void chosenComesBack(ContentResolver cr, SharedPreferences p) {
+        String back = p.getString(K_SAVED, "");
+        if (TextUtils.isEmpty(back) || isIdle(back)) back = DreamSettings.unchosen(sApp);
+        boolean ok = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, back);
+        Log.i(TAG, "screensaver on: " + back + " active again: " + ok);
+    }
+
     // =================================================================== dreaming (main thread)
 
     private static void onDreamingStarted() {
@@ -314,10 +306,6 @@ public final class IdleOwner {
         String comps = Settings.Secure.getString(sApp.getContentResolver(), SCREENSAVER_COMPONENTS);
         if (isIdle(comps)) {
             Log.i(TAG, "dreaming: blank standby dream (it enters standby itself)");
-            return;
-        }
-        if (ms <= 0) {
-            Log.i(TAG, "dreaming: turn off after = never");
             return;
         }
         Log.i(TAG, "dreaming: standby in " + ms / 60_000L + " min");
@@ -350,9 +338,7 @@ public final class IdleOwner {
     private static void rearmIfDreaming() {
         if (sDreamStartedAt < 0) return;
         Ui.main().removeCallbacks(sTurnOff);
-        long ms = sTurnOffMs;
-        if (ms <= 0) return;
-        long left = sDreamStartedAt + ms - SystemClock.uptimeMillis();
+        long left = sDreamStartedAt + sTurnOffMs - SystemClock.uptimeMillis();
         Ui.main().postDelayed(sTurnOff, Math.max(0, left));
     }
 

@@ -94,7 +94,7 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
         super.onCreate(b);
         overridePendingTransition(0, 0);
         try {
-            if (!dispatch(getIntent(), true)) return;
+            if (!dispatch(getIntent())) return;
             show();
         } catch (Throwable t) {
             Log.e(TAG, "onCreate", t);
@@ -112,14 +112,14 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
                 finishQuietly();
                 return;
             }
-            dispatch(intent, false);
+            dispatch(intent);
         } catch (Throwable t) {
             Log.w(TAG, "onNewIntent: " + t);
         }
     }
 
     /** true = show Recents; otherwise the intent was handled (search forward) and we finish. */
-    private boolean dispatch(Intent i, boolean creating) {
+    private boolean dispatch(Intent i) {
         if (Family.eyeCovered(this)) {
             Log.i(TAG, "eye protection is over the picture: nothing opens");
             finishQuietly();

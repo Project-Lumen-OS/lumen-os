@@ -63,13 +63,10 @@ public final class CurtainAlignView extends View {
         }
         if (e.getAction() != KeyEvent.ACTION_UP) return true;         // stock acts on key up only
         long now = SystemClock.elapsedRealtime();
-        int act = AkSteps.fitKey(code == KeyEvent.KEYCODE_DPAD_CENTER, code == KeyEvent.KEYCODE_BACK, now - lastKeyAt);
+        AkSteps.FitKey does = AkSteps.fitKey(code == KeyEvent.KEYCODE_DPAD_CENTER, code == KeyEvent.KEYCODE_BACK, now - lastKeyAt);
         lastKeyAt = now;
-        if (act == AkSteps.FIT_CONTINUE) {
-            goOn.run();
-        } else if (act == AkSteps.FIT_CANCEL) {
-            cancel.run();
-        }
+        if (does == AkSteps.FitKey.CONTINUE) goOn.run();
+        else if (does == AkSteps.FitKey.CANCEL) cancel.run();
         return true;
     }
 

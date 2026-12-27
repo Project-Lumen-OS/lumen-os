@@ -25,6 +25,7 @@ import android.util.LruCache;
 import android.window.TaskSnapshot;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,47 +109,43 @@ final class RecentsModel {
         }
         if (tasks == null) return out;
         PackageManager pm = ctx.getPackageManager();
-        String self = ctx.getPackageName();
         Map<String, Card> byPkg = new LinkedHashMap<>();
-        Map<String, Boolean> launchable = new LinkedHashMap<>();
+        Map<String, Boolean> launchable = new HashMap<>();
         for (ActivityManager.RecentTaskInfo ti : tasks) {
             try {
-                if (ti.getActivityType() != WindowConfiguration.ACTIVITY_TYPE_STANDARD) continue;
                 ComponentName cn = component(ti);
-                if (cn == null) continue;
-                String pkg = cn.getPackageName();
-                if (pkg.equals(self)) continue;
-                Card c = byPkg.get(pkg);
+                if (ti.getActivityType() != WindowConfiguration.ACTIVITY_TYPE_STANDARD || cn == null || cn.getPackageName().equals(ctx.getPackageName())) continue;
+                Card c = byPkg.get(cn.getPackageName());
                 if (c != null) {
                     c.taskIds.add(ti.taskId);
                     c.visible |= ti.isVisible;
-                    continue;
+                } else if (byPkg.size() < MAX_CARDS && launchable.computeIfAbsent(cn.getPackageName(), pkg -> launchable(pm, pkg))) {
+                    byPkg.put(cn.getPackageName(), card(pm, cn, ti));
                 }
-                Boolean ok = launchable.get(pkg);
-                if (ok == null) {
-                    ok = pm.getLeanbackLaunchIntentForPackage(pkg) != null || pm.getLaunchIntentForPackage(pkg) != null;
-                    launchable.put(pkg, ok);
-                }
-                if (!ok) continue;
-                if (byPkg.size() >= MAX_CARDS) continue;
-                c = new Card(pkg, cn);
-                c.taskIds.add(ti.taskId);
-                c.lastActive = ti.lastActiveTime;
-                c.visible = ti.isVisible;
-                try {
-                    ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
-                    c.label = pm.getApplicationLabel(ai);
-                } catch (Throwable t) {
-                    c.label = pkg;
-                }
-                c.thumb = THUMBS.get(ti.taskId);
-                byPkg.put(pkg, c);
             } catch (Throwable t) {
                 Log.w(TAG, "task " + ti.taskId + ": " + t);
             }
         }
         out.addAll(byPkg.values());
         return out;
+    }
+
+    private static boolean launchable(PackageManager pm, String pkg) {
+        return pm.getLeanbackLaunchIntentForPackage(pkg) != null || pm.getLaunchIntentForPackage(pkg) != null;
+    }
+
+    private static Card card(PackageManager pm, ComponentName cn, ActivityManager.RecentTaskInfo ti) {
+        Card c = new Card(cn.getPackageName(), cn);
+        c.taskIds.add(ti.taskId);
+        c.lastActive = ti.lastActiveTime;
+        c.visible = ti.isVisible;
+        try {
+            c.label = pm.getApplicationLabel(pm.getApplicationInfo(c.pkg, 0));
+        } catch (Throwable t) {
+            c.label = c.pkg;
+        }
+        c.thumb = THUMBS.get(ti.taskId);
+        return c;
     }
 
     private static ComponentName component(ActivityManager.RecentTaskInfo ti) {

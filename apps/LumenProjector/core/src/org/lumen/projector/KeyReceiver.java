@@ -136,49 +136,35 @@ public class KeyReceiver extends BroadcastReceiver {
         boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, first = down && ev.getRepeatCount() == 0;
         boolean pressed = ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled();
         switch (ev.getKeyCode()) {
-            case Keys.GEAR:
+            case Keys.GEAR -> {
                 if (!beganAsleep) gear(c, ev, down ? gear.down(ev.getRepeatCount(), ev.getDownTime()) : gear.up(ev.getDownTime(), ev.getEventTime(), ev.isCanceled()));
-                return;
-            case Keys.GEAR_HOLD:
-                if (!beganAsleep) gear(c, ev, gear.hold(first, pressed, ev.getEventTime()));
-                return;
-            case Keys.SOURCE:
-                if (first && setupDone(c, "source")) SourceKey.press(c, "key");
-                return;
-            case Keys.VOICE:
+            }
+            case Keys.GEAR_HOLD -> { if (!beganAsleep) gear(c, ev, gear.hold(first, pressed, ev.getEventTime())); }
+            case Keys.SOURCE -> { if (first && setupDone(c, "source")) SourceKey.press(c, "key"); }
+            case Keys.VOICE -> {
                 // a release always goes on: somebody may be listening since before
                 if (!down || FirstSetup.done(c)) keys.mic(c, ev, beganAsleep);
                 else if (first) Log.i(TAG, "first setup: mic ignored");
-                return;
-            case Keys.AUTOFOCUS:
-                if (pressed) keys.focusKey(c);
-                return;
-            case Keys.MANUAL_FOCUS:
-                if (first) keys.manualFocus(c);
-                return;
-            case Keys.FOCUS_STEP_LEFT:
-            case Keys.FOCUS_STEP_RIGHT:
+            }
+            case Keys.MANUAL_FOCUS -> { if (first) keys.manualFocus(c); }
+            case Keys.FOCUS_STEP_LEFT, Keys.FOCUS_STEP_RIGHT -> {
                 if (!down) keys.motorStop(c);                              // any UP, a canceled one too
                 else if (keys.motorKey(ev) && !keys.focusStepRefused(c, first)) keys.focusStep(c, ev.getKeyCode() == Keys.FOCUS_STEP_LEFT ? 1 : 0, first);
-                return;
-            case Keys.AMBIENT:
-                if (!pressed) return;
-                if (keys.isShortcut(ev)) {
-                    if (setupDone(c, "shortcut")) keys.shortcut(c);
-                } else if (setupDone(c, "screensaver")) {
-                    screensaver(c, keys);
-                }
-                return;
-            case Keys.SPEAKER:
-                if (pressed) keys.speaker(c);
-                return;
-            default:
-                if (!pressed) return;
-                String place = KeyPlaces.of(ev.getKeyCode());                 // the keys of a page of the menu, in the first setup too
-                int slot = Keys.appSlot(ev.getKeyCode());
-                if (place != null) QuickPanel.show(c, place);
-                else if (slot > 0 && setupDone(c, "app key " + slot)) keys.appSlot(c, slot);
+            }
+            default -> { if (pressed) pressed(c, keys, ev); }
         }
+    }
+
+    /** The keys that count when they go up. */
+    private static void pressed(Context c, KeyActions keys, KeyEvent ev) {
+        int code = ev.getKeyCode(), slot = Keys.appSlot(code);
+        String place = KeyPlaces.of(code);                                 // the keys of a page of the menu, in the first setup too
+        if (code == Keys.AUTOFOCUS) keys.focusKey(c);
+        else if (code == Keys.SPEAKER) keys.speaker(c);
+        else if (code == Keys.AMBIENT && keys.isShortcut(ev)) { if (setupDone(c, "shortcut")) keys.shortcut(c); }
+        else if (code == Keys.AMBIENT) { if (setupDone(c, "screensaver")) screensaver(c, keys); }
+        else if (place != null) QuickPanel.show(c, place);
+        else if (slot > 0 && setupDone(c, "app key " + slot)) keys.appSlot(c, slot);
     }
 
     /**

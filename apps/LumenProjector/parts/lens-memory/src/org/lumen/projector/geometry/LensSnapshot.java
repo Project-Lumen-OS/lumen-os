@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.geometry;
 
+import java.util.concurrent.Callable;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -153,49 +154,22 @@ public final class LensSnapshot {
      * the zoom nor the shift could be read: such a position has nothing to restore.
      */
     public static LensSnapshot read(Lens h) {
-        int opt = NONE, dig = NONE, lim = NONE, hh = NONE, hv = NONE, iris = NONE, light = NONE;
-        int[] c = null;
+        int[] zoom = answer(h::zoomStep), limit = answer(h::zoomLimitStep), halls = answer(() -> halls(h.shiftHalls()));
+        Integer iris = answer(h::irisLevel), light = answer(h::lightLevel);
+        int[] corners = answer(h::corners);
+        boolean zoomed = zoom != null && zoom.length >= 3 && zoom[OPTICAL] != NONE;
+        if (!zoomed && halls == null) return null;
+        return new LensSnapshot(zoomed ? zoom[OPTICAL] : NONE, zoomed ? zoom[DIGITAL] : NONE, limit != null && limit.length >= 2 ? limit[1] : NONE,
+                halls == null ? NONE : halls[0], halls == null ? NONE : halls[1], iris == null ? NONE : iris, light == null ? NONE : light, corners);
+    }
+
+    /** Null when the vendor does not say it: the rest is still read. */
+    private static <T> T answer(Callable<T> read) {
         try {
-            int[] s = h.zoomStep();
-            if (s != null && s.length >= 3) {
-                opt = s[1];
-                dig = s[2];
-            }
+            return read.call();
         } catch (Exception e) {
-            // the zoom stays
+            return null;
         }
-        try {
-            int[] l = h.zoomLimitStep();
-            if (l != null && l.length >= 2) lim = l[1];
-        } catch (Exception e) {
-            // no limit zone read: restored as none
-        }
-        try {
-            int[] hs = halls(h.shiftHalls());
-            if (hs != null) {
-                hh = hs[0];
-                hv = hs[1];
-            }
-        } catch (Exception e) {
-            // the shift stays
-        }
-        try {
-            iris = h.irisLevel();
-        } catch (Exception e) {
-            // a unit without the iris
-        }
-        try {
-            light = h.lightLevel();
-        } catch (Exception e) {
-            // no light level read
-        }
-        try {
-            c = h.corners();
-        } catch (Exception e) {
-            // the corners stay
-        }
-        if (opt == NONE && hh == NONE) return null;
-        return new LensSnapshot(opt, dig, lim, hh, hv, iris, light, c);
     }
 
     /** The vendor's text: {hall H, hall V}, null when it is not that format or a hall lies outside the factory limits. */
