@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">無法連上伺服器。請檢查位址和連接埠。</string>
     <string name="net_err_encrypt">這部伺服器要求加密，但不支援</string>
     <string name="net_err_other">無法連線：%1$s</string>
+    <string name="net_not_saved">無法儲存這部伺服器，重新啟動後它會消失。</string>
+    <string name="net_password_not_saved">無法儲存密碼。重新啟動後需要再次輸入。</string>
 </resources>

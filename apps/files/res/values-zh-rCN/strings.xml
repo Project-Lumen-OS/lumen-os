@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">无法访问服务器。请检查地址和端口。</string>
     <string name="net_err_encrypt">此服务器要求加密，但不受支持</string>
     <string name="net_err_other">无法连接：%1$s</string>
+    <string name="net_not_saved">无法保存此服务器，重启后它将消失。</string>
+    <string name="net_password_not_saved">无法保存密码。重启后需要重新输入。</string>
 </resources>

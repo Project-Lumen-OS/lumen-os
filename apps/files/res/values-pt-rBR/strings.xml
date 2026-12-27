@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">Servidor inacessível. Verifique o endereço e a porta.</string>
     <string name="net_err_encrypt">Este servidor exige criptografia, que não é compatível</string>
     <string name="net_err_other">Não foi possível conectar: %1$s</string>
+    <string name="net_not_saved">Não foi possível salvar o servidor, que vai desaparecer após reiniciar.</string>
+    <string name="net_password_not_saved">Não foi possível salvar a senha. Será preciso digitá-la novamente após reiniciar.</string>
 </resources>

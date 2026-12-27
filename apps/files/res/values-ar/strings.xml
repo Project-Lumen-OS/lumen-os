@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">يتعذّر الوصول إلى الخادم. تحقق من العنوان والمنفذ.</string>
     <string name="net_err_encrypt">يتطلب هذا الخادم تشفيرًا غير مدعوم</string>
     <string name="net_err_other">تعذّر الاتصال: %1$s</string>
+    <string name="net_not_saved">تعذّر حفظ الخادم، وسيختفي بعد إعادة التشغيل.</string>
+    <string name="net_password_not_saved">تعذّر حفظ كلمة المرور. سيتعيّن عليك إدخالها مرة أخرى بعد إعادة التشغيل.</string>
 </resources>

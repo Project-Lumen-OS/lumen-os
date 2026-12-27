@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">Sunucuya ulaşılamıyor. Adresi ve bağlantı noktasını kontrol edin.</string>
     <string name="net_err_encrypt">Bu sunucu desteklenmeyen bir şifreleme istiyor</string>
     <string name="net_err_other">Bağlanılamadı: %1$s</string>
+    <string name="net_not_saved">Sunucu kaydedilemedi, yeniden başlatınca kaybolacak.</string>
+    <string name="net_password_not_saved">Şifre kaydedilemedi. Yeniden başlattıktan sonra tekrar girilmesi gerekecek.</string>
 </resources>

@@ -128,5 +128,8 @@
     <string name="net_err_unreachable">Server not reachable. Check the address and port.</string>
     <string name="net_err_encrypt">This server requires encryption, which is not supported</string>
     <string name="net_err_other">Could not connect: %1$s</string>
+    <string name="net_not_saved">The server could not be saved and will be gone after a restart.</string>
+    <string name="net_password_not_saved">The password could not be saved. You will have to enter it again after a restart.</string>
+    <string name="net_not_deleted">@string/lumen_could_not_do_that</string>
     <string name="save">@string/lumen_save</string>
 </resources>

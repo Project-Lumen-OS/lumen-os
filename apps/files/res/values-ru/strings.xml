@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">Сервер недоступен. Проверьте адрес и порт.</string>
     <string name="net_err_encrypt">Сервер требует шифрование, оно не поддерживается</string>
     <string name="net_err_other">Не удалось подключиться: %1$s</string>
+    <string name="net_not_saved">Не удалось сохранить сервер, после перезапуска он исчезнет.</string>
+    <string name="net_password_not_saved">Не удалось сохранить пароль. После перезапуска его придётся ввести ещё раз.</string>
 </resources>

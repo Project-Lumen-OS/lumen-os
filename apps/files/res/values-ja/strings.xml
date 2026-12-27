@@ -112,4 +112,6 @@
     <string name="net_err_unreachable">サーバーに接続できません。アドレスとポートを確認してください。</string>
     <string name="net_err_encrypt">このサーバーは暗号化を必要としますが、対応していません</string>
     <string name="net_err_other">接続できませんでした: %1$s</string>
+    <string name="net_not_saved">サーバーを保存できませんでした。再起動すると消えます。</string>
+    <string name="net_password_not_saved">パスワードを保存できませんでした。再起動後にもう一度入力する必要があります。</string>
 </resources>
