@@ -7,6 +7,7 @@ import java.nio.ByteOrder
 import java.nio.charset.StandardCharsets.ISO_8859_1
 import java.security.MessageDigest
 import java.time.Instant
+import java.util.HexFormat
 import java.util.TreeMap
 import java.util.UUID
 import java.util.zip.CRC32C
@@ -47,7 +48,7 @@ data class PaxReaderImage(
 internal val paxReaderLabel = Regex("u:object_r:[a-z][a-z0-9_]*:s0")
 
 internal fun sha256(data: ByteArray): String =
-    MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
+    HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data))
 
 /** CRC32C of the block from the superblock on, own field zeroed, without the final inversion Java applies. */
 internal fun paxReaderChecksum(raw: ByteArray): Long {

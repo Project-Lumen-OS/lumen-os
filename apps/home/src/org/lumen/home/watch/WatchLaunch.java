@@ -21,7 +21,6 @@ import org.lumen.home.search.Relevance;
 import org.lumen.home.search.SearchActivity;
 import org.lumen.home.search.SuggestProviders;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -43,10 +42,7 @@ public final class WatchLaunch {
         WatchApps t = sTable;
         if (t != null) return t;
         try (InputStream in = c.getAssets().open(WatchApps.ASSET)) {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
-            t = WatchApps.parse(new String(b.toByteArray(), StandardCharsets.UTF_8));
+            t = WatchApps.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         } catch (Throwable e) {
             Log.w(App.TAG, "watch table: " + e);
             t = WatchApps.parse("");

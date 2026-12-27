@@ -4,6 +4,7 @@ package org.lumen.parental;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.HexFormat;
 
 /**
  * The stock child lock password: four presses of the remote's arrow keys (方向键密码, keys 19 up, 20 down, 21 left,
@@ -35,13 +36,13 @@ public final class PinCode {
     public static String newSalt() {
         byte[] b = new byte[16];
         new SecureRandom().nextBytes(b);
-        return hex(b);
+        return HexFormat.of().formatHex(b);
     }
 
     public static String hash(String salt, String keys) {
         try {
             MessageDigest d = MessageDigest.getInstance("SHA-256");
-            return hex(d.digest((salt + ":" + keys).getBytes(StandardCharsets.UTF_8)));
+            return HexFormat.of().formatHex(d.digest((salt + ":" + keys).getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
@@ -50,11 +51,5 @@ public final class PinCode {
     public static boolean matches(String salt, String hash, String keys) {
         return complete(keys) && salt != null && hash != null && MessageDigest.isEqual(
                 hash.getBytes(StandardCharsets.US_ASCII), hash(salt, keys).getBytes(StandardCharsets.US_ASCII));
-    }
-
-    private static String hex(byte[] b) {
-        StringBuilder s = new StringBuilder();
-        for (byte x : b) s.append(String.format("%02x", x & 0xff));
-        return s.toString();
     }
 }
