@@ -2,10 +2,7 @@
 package org.lumen.core.android;
 
 import android.os.SystemClock;
-import android.util.Log;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -51,19 +48,10 @@ final class ColorSpaceCaps {
     /** The menu's colour space row, or the family's own control, beside what the source sends. */
     static final class MenuUnit implements ColorSpaceCap.Unit {
         private final ColorSpaceCap.Path family;
+        private final MenuRow row = new MenuRow(TAG, FEATURE);
 
         MenuUnit(ColorSpaceCap.Path family) {
             this.family = family;
-        }
-
-        /** The menu engine (CoreHolder.engine, on the menu's thread); none yet: the next ask tries again. */
-        private static Projector engine() {
-            try {
-                return CoreHolder.engine();
-            } catch (RuntimeException e) {
-                Log.w(TAG, "menu engine: " + e);
-                return null;
-            }
         }
 
         /**
@@ -71,54 +59,35 @@ final class ColorSpaceCaps {
          * to read.
          */
         @Override public List<String> options() {
-            if (!ColorSpaceFacts.labelled(SignalState.running(), family != null)) return Collections.emptyList();
-            List<String> found = new ArrayList<>();
-            if (family != null) {
-                found.addAll(family.options());
-            } else {
-                Projector p = engine();
-                if (p == null) return Collections.emptyList();
-                try {
-                    for (Projector.Feature f : p.features()) if (FEATURE.equals(f.id)) found.addAll(f.options);
-                } catch (RuntimeException e) {
-                    Log.w(TAG, "features: " + e);
-                    return Collections.emptyList();
-                }
-            }
-            return found.contains("bt2020") && found.contains("bt709") ? Collections.unmodifiableList(found) : Collections.emptyList();
+            if (!ColorSpaceFacts.labelled(SignalState.running(), family != null)) return List.of();
+            List<String> found = family != null ? family.options() : row.options();
+            return found.contains("bt2020") && found.contains("bt709") ? found : List.of();
         }
 
         @Override public ColorSpaceCap.Facts read(boolean withValue) throws Exception {
             ColorSpaceCap.Facts f = ColorSpaceFacts.read(SignalState.running(), family != null);
             if (f.port <= 0) return f;                        // the internal player and the home screen are never read
-            if (withValue) {
-                if (family != null) {
-                    String[] now = family.state();
-                    f.value = now == null ? null : now[0];
-                    f.mode = now == null || now.length < 2 ? null : now[1];
-                    f.switchable = family.switchable();
-                } else {
-                    Projector p = engine();
-                    if (p != null) {
-                        Map<String, String> now = p.read();
-                        f.value = now.get(FEATURE);
-                        f.mode = now.get(MODE);
-                        // the light read says Boost (the 5-segment lens mode) where the stock tree has that step
-                        String boost = now.get(BOOST);
-                        f.switchable = boost == null ? null : !"on".equals(boost);
-                    }
-                }
+            if (!withValue) return f;
+            if (family != null) {
+                String[] now = family.state();
+                f.value = now == null ? null : now[0];
+                f.mode = now == null || now.length < 2 ? null : now[1];
+                f.switchable = family.switchable();
+            } else {
+                Map<String, String> now = row.values();
+                f.value = now.get(FEATURE);
+                f.mode = now.get(MODE);
+                // the light read says Boost (the 5-segment lens mode) where the stock tree has that step
+                String boost = now.get(BOOST);
+                f.switchable = boost == null ? null : !"on".equals(boost);
             }
             return f;
         }
 
         @Override public String write(String token) throws Exception {
             if (family != null) return family.write(token);
-            Projector p = engine();
-            if (p == null) return CoreProtocol.COLORSPACE_VENDOR;
-            Projector.Outcome o = p.set(FEATURE, token);
-            if (o.kind == Projector.Outcome.Kind.DONE) return null;
-            return o.kind == Projector.Outcome.Kind.REFUSED && o.reason != null ? o.reason : CoreProtocol.COLORSPACE_VENDOR;
+            Projector.Outcome o = row.write(token);
+            return o.kind == Projector.Outcome.Kind.DONE ? null : MenuRow.reason(o, CoreProtocol.COLORSPACE_VENDOR);
         }
 
         @Override public long minMs() { return MIN_MS; }

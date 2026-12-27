@@ -146,7 +146,7 @@ class HdmiDvTest {
         for (Map.Entry<String, byte[]> f : u.bound.entrySet()) {
             assertThat(EdidAudio.parse(f.getValue()).channels).isEqualTo(8);
             boolean dolbyFile = EdidDolby.hasDv(u.stock.get(f.getKey()));
-            assertThat(EdidDolby.hasDv(f.getValue())).isEqualTo(dolbyFile && HdmiAudioCap.port(f.getKey()) != 2);
+            assertThat(EdidDolby.hasDv(f.getValue())).isEqualTo(dolbyFile && EdidCap.port(f.getKey()) != 2);
         }
         assertThat(cap.last()).isEqualTo("pcm 8 files 10");
         // the PCM layer goes: Dolby Vision stays off on input 2 (a rebind, not an unbind)

@@ -5,8 +5,6 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -77,44 +75,17 @@ final class StereoCaps {
 
     /** The menu's stock 3D row: Projector features / read / set of {@link #FEATURE}. */
     static final class MenuStereo implements StereoCap.Unit {
-        /** The menu engine (CoreHolder.engine, on the menu's thread); none yet: the next ask tries again. */
-        private static Projector engine() {
-            try {
-                return CoreHolder.engine();
-            } catch (RuntimeException e) {
-                Log.w(TAG, "menu engine: " + e);
-                return null;
-            }
-        }
+        private final MenuRow row = new MenuRow(TAG, FEATURE);
 
-        @Override public List<String> modes() {
-            Projector p = engine();
-            if (p == null) return Collections.emptyList();
-            List<String> found = new ArrayList<>();
-            try {
-                for (Projector.Feature f : p.features()) {
-                    if (!FEATURE.equals(f.id)) continue;
-                    for (String o : f.options) if (!StereoCap.OFF.equals(o)) found.add(o);
-                }
-            } catch (RuntimeException e) {
-                Log.w(TAG, "features: " + e);
-                return Collections.emptyList();
-            }
-            return Collections.unmodifiableList(found);
-        }
+        @Override public List<String> modes() { return row.options().stream().filter(mode -> !StereoCap.OFF.equals(mode)).toList(); }
 
-        @Override public String read() {
-            Projector p = engine();
-            return p == null ? null : p.read().get(FEATURE);
-        }
+        @Override public String read() { return row.values().get(FEATURE); }
 
         @Override public String write(String mode) {
-            Projector p = engine();
-            if (p == null) return CoreProtocol.STEREO_VENDOR;
-            Projector.Outcome o = p.set(FEATURE, mode);
+            Projector.Outcome o = row.write(mode);
+            if (o.kind != Projector.Outcome.Kind.DONE) return MenuRow.reason(o, CoreProtocol.STEREO_VENDOR);
             // taken, unless the read behind it says that the projector shows something else
-            if (o.kind == Projector.Outcome.Kind.DONE) return o.now == null || o.now.equals(mode) ? null : CoreProtocol.STEREO_VENDOR;
-            return o.kind == Projector.Outcome.Kind.REFUSED && o.reason != null ? o.reason : CoreProtocol.STEREO_VENDOR;
+            return o.now == null || o.now.equals(mode) ? null : CoreProtocol.STEREO_VENDOR;
         }
 
         @Override public long readMs() { return MENU_READ_MS; }

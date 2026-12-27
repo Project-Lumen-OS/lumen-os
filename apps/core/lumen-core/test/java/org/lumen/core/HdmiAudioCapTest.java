@@ -442,29 +442,6 @@ class HdmiAudioCapTest {
         assertThat((int[]) i.get("ports")).isEmpty();
     }
 
-    @Test void bindsLeftByAnEarlierRunAreReloadedToStockWhenShown() {
-        u.shown = 2;
-        cap.leftover(1, 2, 0, 3);
-        assertThat(u.trace).containsExactly("reload 2 stock EDID");
-        assertThat(cap.held()).containsExactly(1, 3).inOrder();
-        assertThat(cap.last()).isEqualTo("leftover binds taken back");
-        u.trace.clear();
-        cap.onPort(3);
-        cap.leftover((int[]) null);
-        assertThat(u.trace).containsExactly("reload 3 stock EDID");
-        assertThat(cap.held()).containsExactly(1);
-    }
-
-    @Test void fileNamesNameTheirInput() {
-        assertThat(HdmiAudioCap.port("edid21_freesync_120hz_3.bin")).isEqualTo(3);
-        assertThat(HdmiAudioCap.port("edid14_1.bin")).isEqualTo(1);
-        assertThat(HdmiAudioCap.port("edid20_non_hrr_4.bin")).isEqualTo(4);
-        for (String n : new String[] {null, "edid14_5.bin", "edid14_0.bin", "hdcp_key.bin", "edid_cfg.ini",
-                "../edid14_1.bin", "edid14_1.bin.bak", "EDID14_1.bin", "edid14_12.bin"}) {
-            assertThat(HdmiAudioCap.port(n)).isEqualTo(0);
-        }
-    }
-
     /**
      * a user report: a binder thread held the capability's monitor across the bridge's bind (sleep-poll, 8 s) and unbind
      * (8 s more) while the main thread waited for it in clientGone: ANR. While a bind sits in the bridge, the kill

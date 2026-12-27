@@ -132,13 +132,13 @@ public final class ModuleMenuPlanTest {
         String places = "beside a picture.dynamic_black\nbeside b picture.hdr\nbeside c picture.dynamic_black\n";
         ModuleMenuPlan.Entry m = new ModuleMenuPlan.Entry("org.lumen.module.x", 1, ModuleRows.parse(rows, places));
         Map<ModuleMenuPlan.Place, List<ModuleRows.Row>> g = ModuleMenuPlan.byPlace(m);
-        assertThat(g.keySet().stream().map(Object::toString).collect(java.util.stream.Collectors.toList())).containsExactly(
-                "picture beside [picture.dynamic_black]", "picture beside [picture.hdr]", "sound", "picture").inOrder();
+        assertThat(g.keySet().stream().map(p -> p.section() + " " + p.beside()).toList()).containsExactly(
+                "picture [picture.dynamic_black]", "picture [picture.hdr]", "sound []", "picture []").inOrder();
         List<String> ids = new java.util.ArrayList<>();
         for (ModuleRows.Row r : g.values().iterator().next()) ids.add(r.id);
         assertThat(ids).containsExactly("a", "c").inOrder();
         ModuleMenuPlan.Place picture = null;
-        for (ModuleMenuPlan.Place p : g.keySet()) if (p.beside.isEmpty() && p.section.equals("picture")) picture = p;
+        for (ModuleMenuPlan.Place p : g.keySet()) if (p.beside().isEmpty() && p.section().equals("picture")) picture = p;
         assertThat(g.get(picture)).hasSize(1);
         assertThat(g.get(picture).get(0).id).isEqualTo("e");
         Map<ModuleMenuPlan.Place, List<ModuleRows.Row>> plain = ModuleMenuPlan.byPlace(e("org.lumen.module.y", 1, rows));

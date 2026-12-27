@@ -3,16 +3,17 @@ package org.lumen.core;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
-import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.control.Projector;
+import org.lumen.moduleapi.CorePort;
+import org.lumen.moduleapi.CoreProtocol;
 
 /**
  * The operations of Lumen Core (lumen-module-api CoreProtocol) without Android: a trusted caller's call answered by
@@ -92,7 +93,7 @@ public final class CoreCalls {
         private Object app() { return uid >= 0 ? (Object) uid : who; }
 
         @Override public boolean equals(Object o) {
-            return o instanceof Caller && life == ((Caller) o).life && Objects.equals(app(), ((Caller) o).app());
+            return o instanceof Caller other && life == other.life && Objects.equals(app(), other.app());
         }
 
         @Override public int hashCode() { return uid; }
@@ -105,7 +106,10 @@ public final class CoreCalls {
     }
 
     /** The app behind a client, the same one in every life of it. */
-    static Object app(Object client) { return client instanceof Caller ? ((Caller) client).app() : client; }
+    static Object app(Object client) { return client instanceof Caller who ? who.app() : client; }
+
+    /** The package of a client, null when it is unknown. */
+    public static String pkg(Object client) { return client instanceof Caller who ? who.pkg : null; }
 
     /** Two clients are the same app, perhaps in two of its lives. */
     public static boolean sameApp(Object a, Object b) { return Objects.equals(app(a), app(b)); }
@@ -153,16 +157,14 @@ public final class CoreCalls {
         if (op == null) return error(CoreProtocol.ERR_UNKNOWN_OP);
         Map<String, Object> r;
         try {
-            switch (op) {
-                case CoreProtocol.OP_INFO: r = info(); break;
-                case CoreProtocol.OP_CAPS: r = caps(); break;
-                case CoreProtocol.OP_FEATURES: r = features(); break;
-                case CoreProtocol.OP_READ: r = read(str(args, CoreProtocol.KEY_ID)); break;
-                case CoreProtocol.OP_SET:
-                case CoreProtocol.OP_RUN:
-                case CoreProtocol.OP_OPEN: r = act(op, args); break;
-                default: r = capability(op, args, who);
-            }
+            r = switch (op) {
+                case CoreProtocol.OP_INFO -> info();
+                case CoreProtocol.OP_CAPS -> caps();
+                case CoreProtocol.OP_FEATURES -> features();
+                case CoreProtocol.OP_READ -> read(word(args, CoreProtocol.KEY_ID));
+                case CoreProtocol.OP_SET, CoreProtocol.OP_RUN, CoreProtocol.OP_OPEN -> act(op, args);
+                default -> capability(op, args, who);
+            };
         } catch (NotReady e) {
             r = error(CoreProtocol.ERR_NOT_READY);
         }
@@ -178,7 +180,7 @@ public final class CoreCalls {
      * and what it takes from now on is of its next life.
      */
     public void clientGone(Object client) {
-        Object ended = client instanceof Caller ? ((Caller) client).in(lives.merge(app(client), 1, Integer::sum) - 1) : client;
+        Object ended = client instanceof Caller who ? who.in(lives.merge(app(client), 1, Integer::sum) - 1) : client;
         gone.execute(() -> {
             for (Capability c : capabilities.values()) undo(c, ended);
         });
@@ -204,7 +206,7 @@ public final class CoreCalls {
 
     private Map<String, Object> info() {
         Map<String, Object> r = ok();
-        Map<String, String> i = null;
+        Map<String, String> i;
         try {
             i = engine().info();
         } catch (NotReady e) {
@@ -245,15 +247,8 @@ public final class CoreCalls {
 
     /** "k=v;k=v" in key order (the wire of a capability's limits). */
     static String limits(Map<String, String> m) {
-        if (m == null || m.isEmpty()) return "";
-        List<String> keys = new ArrayList<>(m.keySet());
-        Collections.sort(keys);
-        StringBuilder b = new StringBuilder();
-        for (String k : keys) {
-            if (b.length() > 0) b.append(';');
-            b.append(k).append('=').append(m.get(k));
-        }
-        return b.toString();
+        if (m == null) return "";
+        return m.entrySet().stream().sorted(Map.Entry.comparingByKey()).map(e -> e.getKey() + "=" + e.getValue()).collect(Collectors.joining(";"));
     }
 
     private Map<String, Object> features() throws NotReady {
@@ -295,8 +290,7 @@ public final class CoreCalls {
     }
 
     private Map<String, Object> act(String op, Map<String, Object> args) throws NotReady {
-        String id = str(args, CoreProtocol.KEY_ID);
-        String value = str(args, CoreProtocol.KEY_VALUE);
+        String id = word(args, CoreProtocol.KEY_ID), value = word(args, CoreProtocol.KEY_VALUE);
         if (id == null || (CoreProtocol.OP_SET.equals(op) && value == null)) return error(CoreProtocol.ERR_BAD_ARGS);
         Projector p = engine();
         Projector.Outcome o = CoreProtocol.OP_SET.equals(op) ? p.set(id, value)
@@ -325,21 +319,16 @@ public final class CoreCalls {
     }
 
     static Map<String, Object> outcome(Projector.Outcome o) {
-        switch (o.kind) {
-            case DONE: {
-                Map<String, Object> r = ok();
-                if (o.now != null) r.put(CoreProtocol.KEY_VALUE, o.now);
-                return r;
-            }
-            case REFUSED: {
-                Map<String, Object> r = error(CoreProtocol.ERR_REFUSED);
-                if (o.reason != null) r.put(CoreProtocol.KEY_REASON, o.reason);
-                return r;
-            }
-            case TIMEOUT: return error(CoreProtocol.ERR_TIMEOUT);
-            case NOT_READY: return error(CoreProtocol.ERR_NOT_READY);
-            default: return error(CoreProtocol.ERR_FAILED);
-        }
+        Map<String, Object> r = switch (o.kind) {
+            case DONE -> ok();
+            case REFUSED -> error(CoreProtocol.ERR_REFUSED);
+            case TIMEOUT -> error(CoreProtocol.ERR_TIMEOUT);
+            case NOT_READY -> error(CoreProtocol.ERR_NOT_READY);
+            case FAILED -> error(CoreProtocol.ERR_FAILED);
+        };
+        if (o.now != null) r.put(CoreProtocol.KEY_VALUE, o.now);
+        if (o.reason != null) r.put(CoreProtocol.KEY_REASON, o.reason);
+        return r;
     }
 
     private static final class NotReady extends Exception {
@@ -357,9 +346,10 @@ public final class CoreCalls {
         return p;
     }
 
-    private static String str(Map<String, Object> args, String key) {
-        Object v = args == null ? null : args.get(key);
-        return v instanceof String && !((String) v).isEmpty() ? (String) v : null;
+    /** A text among the arguments that is not empty, else null. */
+    static String word(Map<String, Object> args, String key) {
+        String v = CorePort.s(args, key);
+        return v == null || v.isEmpty() ? null : v;
     }
 
     private static String orEmpty(String s) { return s == null ? "" : s; }
@@ -370,12 +360,10 @@ public final class CoreCalls {
         return r;
     }
 
-    static Map<String, Object> error(String why) {
-        Map<String, Object> r = new HashMap<>();
-        r.put(CoreProtocol.KEY_OK, false);
-        r.put(CoreProtocol.KEY_ERROR, why);
-        return r;
-    }
+    static Map<String, Object> error(String why) { return CorePort.args(CoreProtocol.KEY_OK, false, CoreProtocol.KEY_ERROR, why); }
+
+    /** A capability does not do now what was asked, and says why. */
+    static Map<String, Object> refused(String why) { return CorePort.args(CoreProtocol.KEY_REFUSED, true, CoreProtocol.KEY_REASON, why); }
 
     /** The capability names, sorted (info lists them). */
     public List<String> capabilityNames() {

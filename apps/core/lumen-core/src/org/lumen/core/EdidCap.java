@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
-import java.util.LinkedHashMap;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.LongSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -46,20 +47,17 @@ public final class EdidCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
-        switch (verb) {
-            case CoreProtocol.EDID_INFO: return answer(files(), false);
-            case CoreProtocol.EDID_READ: return answer(files(), true);
-            default: return null;                          // read only: there is no verb that writes
-        }
+        return switch (verb) {
+            case CoreProtocol.EDID_INFO -> answer(files(), false);
+            case CoreProtocol.EDID_READ -> answer(files(), true);
+            default -> null;                               // read only: there is no verb that writes
+        };
     }
 
     @Override public String[] verbs() { return new String[] {CoreProtocol.EDID_INFO, CoreProtocol.EDID_READ}; }
 
     @Override public Map<String, String> limits() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("read_ms", Long.toString(READ_MS));
-        m.put("write", "none");
-        return m;
+        return Map.of("read_ms", Long.toString(READ_MS), "write", "none");
     }
 
     /** The kept files, read from the bridge when there are none yet or the last read is {@link #READ_MS} old. */
@@ -71,11 +69,9 @@ public final class EdidCap implements CoreCalls.Capability {
             if (f != null) return f;
             Map<String, byte[]> read = new TreeMap<>();
             Map<String, byte[]> got = unit.stock();
-            if (got != null) {
-                for (Map.Entry<String, byte[]> e : got.entrySet()) {
-                    if (file(e.getKey(), e.getValue())) read.put(e.getKey(), e.getValue().clone());
-                }
-            }
+            if (got != null) got.forEach((name, bytes) -> {
+                if (file(name, bytes)) read.put(name, bytes.clone());
+            });
             synchronized (this) {
                 files = read;
                 readAt = clock.getAsLong();
@@ -102,31 +98,10 @@ public final class EdidCap implements CoreCalls.Capability {
     }
 
     private static Map<String, Object> answer(Map<String, byte[]> files, boolean data) {
-        int n = files.size(), k = 0;
-        String[] names = new String[n], hex = new String[n];
-        int[] ports = new int[n], sizes = new int[n];
-        for (Map.Entry<String, byte[]> e : files.entrySet()) {
-            names[k] = e.getKey();
-            ports[k] = port(e.getKey());
-            sizes[k] = e.getValue().length;
-            hex[k] = hex(e.getValue());
-            k++;
-        }
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_NAMES, names);
-        r.put(CoreProtocol.KEY_PORTS, ports);
-        r.put(CoreProtocol.KEY_SIZES, sizes);
-        if (data) r.put(CoreProtocol.KEY_DATA, hex);
+        Map<String, Object> r = CorePort.args(CoreProtocol.KEY_NAMES, files.keySet().toArray(new String[0]),
+                CoreProtocol.KEY_PORTS, files.keySet().stream().mapToInt(EdidCap::port).toArray(),
+                CoreProtocol.KEY_SIZES, files.values().stream().mapToInt(b -> b.length).toArray());
+        if (data) r.put(CoreProtocol.KEY_DATA, files.values().stream().map(HexFormat.of()::formatHex).toArray(String[]::new));
         return r;
-    }
-
-    static String hex(byte[] b) {
-        char[] out = new char[b.length * 2];
-        final String digits = "0123456789abcdef";
-        for (int k = 0; k < b.length; k++) {
-            out[2 * k] = digits.charAt((b[k] >> 4) & 0xF);
-            out[2 * k + 1] = digits.charAt(b[k] & 0xF);
-        }
-        return new String(out);
     }
 }

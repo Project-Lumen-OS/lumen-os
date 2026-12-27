@@ -3,7 +3,6 @@ package org.lumen.core;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -77,7 +76,7 @@ class EdidCapTest {
         assertThat(data[0]).hasLength(512);
         assertThat(data[0]).startsWith("2222");
         assertThat(data[2]).hasLength(1024);
-        assertThat(EdidCap.hex(new byte[] {0x00, (byte) 0xFF, 0x0A})).isEqualTo("00ff0a");
+
     }
 
     @Test void onlyStockNamesAndWholeBlocks() {
@@ -93,7 +92,10 @@ class EdidCapTest {
         assertThat(EdidCap.port("edid20_non_hrr_4.bin")).isEqualTo(4);
         assertThat(EdidCap.port("edid20hrr_4.bin")).isEqualTo(4);
         assertThat(EdidCap.port("edid20_4.bin.bak")).isEqualTo(-1);
-        assertThat(EdidCap.port("../edid20_4.bin")).isEqualTo(-1);
+        assertThat(EdidCap.port("edid21_freesync_120hz_3.bin")).isEqualTo(3);
+        for (String n : new String[] {"../edid20_4.bin", "edid14_5.bin", "edid14_0.bin", "hdcp_key.bin", "edid_cfg.ini", "EDID14_1.bin", "edid14_12.bin"}) {
+            assertThat(EdidCap.port(n)).isEqualTo(-1);
+        }
         assertThat(EdidCap.port(null)).isEqualTo(-1);
         assertThat(EdidCap.file(null, blocks(2, 0))).isFalse();
         assertThat(EdidCap.file("edid20_1.bin", null)).isFalse();

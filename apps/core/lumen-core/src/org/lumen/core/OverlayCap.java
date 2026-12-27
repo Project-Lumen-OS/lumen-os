@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
+
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -39,7 +41,7 @@ public final class OverlayCap implements CoreCalls.Capability {
     private Object holder;
     private Map<String, Object> card;
     private final Set<Object> replaced = new HashSet<>();
-    private boolean hidden;
+    /** What hides the card now, "" when nothing does. */
     private String hiddenBy = "";
 
     /** {@code rowOn}: the caller's own row (the module's switch) is on; a card of a module turned off is refused. */
@@ -54,66 +56,53 @@ public final class OverlayCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, String> limits() {
-        Map<String, String> m = new TreeMap<>();
-        m.put(CoreProtocol.KEY_MAX_W, String.valueOf(CoreProtocol.CARD_MAX_W_DP));
-        m.put(CoreProtocol.KEY_MAX_H, String.valueOf(CoreProtocol.CARD_MAX_H_DP));
-        m.put(CoreProtocol.KEY_RATE_MS, String.valueOf(CoreProtocol.CARD_RATE_MS));
-        return m;
+        return Map.of(CoreProtocol.KEY_MAX_W, String.valueOf(CoreProtocol.CARD_MAX_W_DP), CoreProtocol.KEY_MAX_H, String.valueOf(CoreProtocol.CARD_MAX_H_DP),
+                CoreProtocol.KEY_RATE_MS, String.valueOf(CoreProtocol.CARD_RATE_MS));
     }
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
-        switch (verb) {
-            case CoreProtocol.OVERLAY_INFO: return info(client);
-            case CoreProtocol.OVERLAY_SHOW: return show(args, client);
-            case CoreProtocol.OVERLAY_HIDE: {
-                drop(client);
-                return info(client);
+        return switch (verb) {
+            case CoreProtocol.OVERLAY_INFO -> info(client);
+            case CoreProtocol.OVERLAY_SHOW -> show(args, client);
+            case CoreProtocol.OVERLAY_HIDE -> {
+                clientGone(client);
+                yield info(client);
             }
-            default: return null;
-        }
+            default -> null;
+        };
     }
 
     private synchronized Map<String, Object> info(Object client) {
-        Map<String, Object> r = new HashMap<>();
-        r.put(CoreProtocol.KEY_SHOWN, client.equals(holder) && !hidden);
-        r.put(CoreProtocol.KEY_HIDDEN_BY, hiddenBy);
-        r.put(CoreProtocol.KEY_MAX_W, CoreProtocol.CARD_MAX_W_DP);
-        r.put(CoreProtocol.KEY_MAX_H, CoreProtocol.CARD_MAX_H_DP);
-        r.put(CoreProtocol.KEY_RATE_MS, CoreProtocol.CARD_RATE_MS);
-        return r;
+        return Map.of(CoreProtocol.KEY_SHOWN, client.equals(holder) && hiddenBy.isEmpty(), CoreProtocol.KEY_HIDDEN_BY, hiddenBy,
+                CoreProtocol.KEY_MAX_W, CoreProtocol.CARD_MAX_W_DP, CoreProtocol.KEY_MAX_H, CoreProtocol.CARD_MAX_H_DP,
+                CoreProtocol.KEY_RATE_MS, CoreProtocol.CARD_RATE_MS);
     }
 
     private Map<String, Object> show(Map<String, Object> args, Object client) {
         String why = check(args);
-        boolean drawNow = false;
         synchronized (this) {
-            if (why == null && replaced.contains(client)) why = CoreProtocol.WHY_REPLACED;
-            if (why == null && !rowOn.test(client)) why = CoreProtocol.WHY_ROW_OFF;
-            long now = clock.getAsLong();
-            Long last = lastShow.get(client);
-            if (why == null && last != null && now - last < CoreProtocol.CARD_RATE_MS) why = CoreProtocol.WHY_RATE;
-            if (why == null) {
-                lastShow.put(client, now);
-                if (holder != null && !CoreCalls.sameApp(holder, client)) replaced.add(holder);
-                holder = client;
-                card = new HashMap<>(args);
-                card.remove(CoreProtocol.KEY_TOKEN);
-                drawNow = !hidden;
-                if (drawNow) sink.card(card);
-            }
+            if (why == null) why = refusal(client);
+            if (why != null) return CoreCalls.refused(why);
+            lastShow.put(client, clock.getAsLong());
+            if (holder != null && !CoreCalls.sameApp(holder, client)) replaced.add(holder);
+            holder = client;
+            card = new HashMap<>(args);
+            card.remove(CoreProtocol.KEY_TOKEN);
+            if (!hiddenBy.isEmpty()) return Map.of(CoreProtocol.KEY_SHOWN, false, CoreProtocol.KEY_REASON, CoreProtocol.WHY_HIDDEN);
+            sink.card(card);
+            return Map.of(CoreProtocol.KEY_SHOWN, true);
         }
-        Map<String, Object> r = new HashMap<>();
-        if (why != null) {
-            r.put(CoreProtocol.KEY_REFUSED, true);
-            r.put(CoreProtocol.KEY_REASON, why);
-            return r;
-        }
-        r.put(CoreProtocol.KEY_SHOWN, drawNow);
-        if (!drawNow) r.put(CoreProtocol.KEY_REASON, CoreProtocol.WHY_HIDDEN);
-        return r;
     }
 
-    private synchronized void drop(Object client) {
+    /** Under the lock: why no card of {@code client} is taken now, null when one is. */
+    private String refusal(Object client) {
+        if (replaced.contains(client)) return CoreProtocol.WHY_REPLACED;
+        if (!rowOn.test(client)) return CoreProtocol.WHY_ROW_OFF;
+        Long last = lastShow.get(client);
+        return last != null && clock.getAsLong() - last < CoreProtocol.CARD_RATE_MS ? CoreProtocol.WHY_RATE : null;
+    }
+
+    @Override public synchronized void clientGone(Object client) {
         lastShow.remove(client);
         replaced.remove(client);
         if (!client.equals(holder)) return;
@@ -123,73 +112,56 @@ public final class OverlayCap implements CoreCalls.Capability {
         sink.card(null);
     }
 
-    @Override public void clientGone(Object client) {
-        drop(client);
-    }
-
     /**
      * The menus' and the screen's say ({@code by}: "menu", "screen", "" = nothing hides): hidden, the card is taken off
      * the screen and kept; back, it is drawn again.
      */
     public synchronized void setHidden(String by) {
-        boolean hide = by != null && !by.isEmpty(), turned = hide != hidden;
-        hidden = hide;
-        hiddenBy = hide ? by : "";
-        if (turned && card != null) sink.card(hide ? null : card);
+        boolean was = !hiddenBy.isEmpty();
+        hiddenBy = by == null ? "" : by;
+        boolean hide = !hiddenBy.isEmpty();
+        if (hide != was && card != null) sink.card(hide ? null : card);
     }
+
+    private static final Set<Object> INKS = Set.of(CoreProtocol.INK_ACCENT, CoreProtocol.INK_ON_SURFACE, CoreProtocol.INK_WARNING, CoreProtocol.INK_MUTED);
+    private static final Set<Object> GRIDS = Set.of(CoreProtocol.GRID_NONE, CoreProtocol.GRID_IRE, CoreProtocol.GRID_VECTOR);
+    /** The parts of a card and what each has to be. A card may leave out any of them. */
+    private static final Map<String, Predicate<Object>> PARTS = Map.of(
+            CoreProtocol.KEY_TITLE, v -> v instanceof String s && s.length() <= CoreProtocol.CARD_TITLE_CHARS,
+            CoreProtocol.KEY_TEXT, v -> v instanceof String[] lines && lines.length <= CoreProtocol.CARD_LINES
+                    && Arrays.stream(lines).allMatch(s -> s != null && s.length() <= CoreProtocol.CARD_LINE_CHARS),
+            CoreProtocol.KEY_BARS, v -> v instanceof int[] bars && bars.length <= CoreProtocol.CARD_BARS,
+            CoreProtocol.KEY_MARKS, v -> v instanceof int[] marks && marks.length <= CoreProtocol.CARD_MARKS,
+            CoreProtocol.KEY_MARK_LABELS, v -> v instanceof String[] labels && labels.length <= CoreProtocol.CARD_MARKS,
+            CoreProtocol.KEY_CURVE, v -> v instanceof int[] points && points.length % 2 == 0 && points.length / 2 <= CoreProtocol.CARD_CURVE_POINTS,
+            CoreProtocol.KEY_GRID, GRIDS::contains);
 
     /** Why a card breaks the limits (CoreProtocol CARD_*, MAX_BYTES), null when it may be drawn. */
-    static String check(Map<String, Object> c) {
-        Object title = c.get(CoreProtocol.KEY_TITLE);
-        if (title != null && (!(title instanceof String) || ((String) title).length() > CoreProtocol.CARD_TITLE_CHARS)) return CoreProtocol.WHY_SIZE;
-        Object text = c.get(CoreProtocol.KEY_TEXT);
-        if (text != null) {
-            if (!(text instanceof String[]) || ((String[]) text).length > CoreProtocol.CARD_LINES) return CoreProtocol.WHY_SIZE;
-            for (String s : (String[]) text) if (s == null || s.length() > CoreProtocol.CARD_LINE_CHARS) return CoreProtocol.WHY_SIZE;
-        }
-        Object img = c.get(CoreProtocol.KEY_IMG);
-        if (img != null) {
-            int w = num(c, CoreProtocol.KEY_IMG_W), h = num(c, CoreProtocol.KEY_IMG_H);
-            if (!(img instanceof byte[]) || w <= 0 || h <= 0 || w > CoreProtocol.CARD_IMG || h > CoreProtocol.CARD_IMG
-                    || ((byte[]) img).length != w * h) return CoreProtocol.WHY_SIZE;
-            Object ink = c.get(CoreProtocol.KEY_IMG_INK);
-            if (ink != null && !oneOf(ink, CoreProtocol.INK_ACCENT, CoreProtocol.INK_ON_SURFACE, CoreProtocol.INK_WARNING,
-                    CoreProtocol.INK_MUTED)) return CoreProtocol.WHY_SIZE;
-        }
-        Object bars = c.get(CoreProtocol.KEY_BARS);
-        if (bars != null && (!(bars instanceof int[]) || ((int[]) bars).length > CoreProtocol.CARD_BARS
-                || num(c, CoreProtocol.KEY_BARS_MAX) <= 0)) return CoreProtocol.WHY_SIZE;
-        Object marks = c.get(CoreProtocol.KEY_MARKS);
-        if (marks != null && (!(marks instanceof int[]) || ((int[]) marks).length > CoreProtocol.CARD_MARKS)) return CoreProtocol.WHY_SIZE;
-        Object labels = c.get(CoreProtocol.KEY_MARK_LABELS);
-        if (labels != null && (!(labels instanceof String[]) || ((String[]) labels).length > CoreProtocol.CARD_MARKS)) return CoreProtocol.WHY_SIZE;
-        Object curve = c.get(CoreProtocol.KEY_CURVE);
-        if (curve != null && (!(curve instanceof int[]) || ((int[]) curve).length % 2 != 0
-                || ((int[]) curve).length / 2 > CoreProtocol.CARD_CURVE_POINTS)) return CoreProtocol.WHY_SIZE;
-        Object grid = c.get(CoreProtocol.KEY_GRID);
-        if (grid != null && !oneOf(grid, CoreProtocol.GRID_NONE, CoreProtocol.GRID_IRE, CoreProtocol.GRID_VECTOR)) return CoreProtocol.WHY_SIZE;
-        if (bytes(c) > CoreProtocol.MAX_BYTES) return CoreProtocol.WHY_SIZE;
-        return null;
+    static String check(Map<String, Object> card) {
+        boolean fits = card.entrySet().stream().allMatch(e -> !PARTS.containsKey(e.getKey()) || e.getValue() == null || PARTS.get(e.getKey()).test(e.getValue()))
+                && (card.get(CoreProtocol.KEY_BARS) == null || CorePort.i(card, CoreProtocol.KEY_BARS_MAX, 0) > 0)
+                && (card.get(CoreProtocol.KEY_IMG) == null || image(card))
+                && bytes(card) <= CoreProtocol.MAX_BYTES;
+        return fits ? null : CoreProtocol.WHY_SIZE;
     }
 
-    private static int num(Map<String, Object> c, String k) {
-        Object v = c.get(k);
-        return v instanceof Integer ? (Integer) v : -1;
-    }
-
-    private static boolean oneOf(Object v, String... names) {
-        for (String n : names) if (n.equals(v)) return true;
-        return false;
+    /** One byte a pixel, and an ink of the theme if it names one. */
+    private static boolean image(Map<String, Object> card) {
+        int w = CorePort.i(card, CoreProtocol.KEY_IMG_W, 0), h = CorePort.i(card, CoreProtocol.KEY_IMG_H, 0);
+        Object ink = card.get(CoreProtocol.KEY_IMG_INK);
+        return w > 0 && h > 0 && w <= CoreProtocol.CARD_IMG && h <= CoreProtocol.CARD_IMG
+                && card.get(CoreProtocol.KEY_IMG) instanceof byte[] pixels && pixels.length == w * h
+                && (ink == null || INKS.contains(ink));
     }
 
     /** The card's payload: bytes of its image, 4 a number, 2 a char. */
     private static long bytes(Map<String, Object> c) {
         long n = 0;
         for (Object v : c.values()) {
-            if (v instanceof byte[]) n += ((byte[]) v).length;
-            else if (v instanceof int[]) n += 4L * ((int[]) v).length;
-            else if (v instanceof String) n += 2L * ((String) v).length();
-            else if (v instanceof String[]) for (String s : (String[]) v) n += s == null ? 0 : 2L * s.length();
+            if (v instanceof byte[] b) n += b.length;
+            else if (v instanceof int[] i) n += 4L * i.length;
+            else if (v instanceof String s) n += 2L * s.length();
+            else if (v instanceof String[] t) for (String s : t) n += s == null ? 0 : 2L * s.length();
         }
         return n;
     }

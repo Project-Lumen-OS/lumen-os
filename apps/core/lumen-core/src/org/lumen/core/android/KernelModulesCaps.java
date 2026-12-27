@@ -14,7 +14,6 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -28,6 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.lumen.core.KernelModules;
+import org.lumen.core.KoFile;
 import org.lumen.core.ModuleTrust;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
@@ -134,7 +134,7 @@ final class KernelModulesCaps {
                 Arrays.sort(names);
                 for (String n : names) {
                     if (!n.endsWith(".ko")) continue;
-                    byte[] b = read(new File(d, n), org.lumen.core.KoFile.MAX_BYTES);
+                    byte[] b = read(new File(d, n), KoFile.MAX_BYTES);
                     if (b != null) out.add(b);
                     if (out.size() >= MAX_STOCK) return out;
                 }
@@ -169,7 +169,7 @@ final class KernelModulesCaps {
         }
 
         @Override public byte[] asset(String pkg, String path) {
-            return asset(pkg, path, org.lumen.core.KoFile.MAX_BYTES);
+            return asset(pkg, path, KoFile.MAX_BYTES);
         }
 
         private byte[] asset(String pkg, String path, int max) {
@@ -185,7 +185,7 @@ final class KernelModulesCaps {
 
         @Override public byte[] hub(String file) {
             if (file == null || file.contains("/")) return null;
-            return read(new File(HUB_DIR + file), org.lumen.core.KoFile.MAX_BYTES);
+            return read(new File(HUB_DIR + file), KoFile.MAX_BYTES);
         }
 
         @Override public int installOrder(String pkg) {
@@ -246,10 +246,7 @@ final class KernelModulesCaps {
         }
 
         @Override public List<String> keys(String prefix) {
-            List<String> out = new ArrayList<>();
-            for (String k : prefs.getAll().keySet()) if (k.startsWith(prefix)) out.add(k);
-            out.sort(String::compareTo);
-            return out;
+            return prefs.getAll().keySet().stream().filter(k -> k.startsWith(prefix)).sorted().toList();
         }
 
         private static void write(File f, byte[] b) throws IOException {
@@ -270,13 +267,8 @@ final class KernelModulesCaps {
         }
 
         private static byte[] readAll(InputStream in, int max) throws IOException {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[16384];
-            for (int n; (n = in.read(buf)) > 0; ) {
-                out.write(buf, 0, n);
-                if (out.size() > max) return null;
-            }
-            return out.toByteArray();
+            byte[] b = in.readNBytes(max + 1);
+            return b.length > max ? null : b;
         }
     }
 }

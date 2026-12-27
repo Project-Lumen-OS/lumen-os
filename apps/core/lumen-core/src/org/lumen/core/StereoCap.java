@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.LongSupplier;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -81,20 +82,8 @@ public final class StereoCap implements CoreCalls.Capability {
         void set(String modes);
     }
 
-    /** One receiver reading. */
-    public static final class Reading {
-        public final int port, width, height, structure;
-        public final boolean interlaced;
-
-        /** {@code structure}: the HDMI 3D_Structure the source announces, -1 none. */
-        public Reading(int port, int width, int height, boolean interlaced, int structure) {
-            this.port = port;
-            this.width = width;
-            this.height = height;
-            this.interlaced = interlaced;
-            this.structure = structure;
-        }
-    }
+    /** One receiver reading. {@code structure}: the HDMI 3D_Structure the source announces, -1 none. */
+    public record Reading(int port, int width, int height, boolean interlaced, int structure) { }
 
     public static final String OFF = CoreProtocol.STEREO_OFF;
     /** The first pause of a Core that has just started: the vendor and the menu start as well. */
@@ -177,18 +166,18 @@ public final class StereoCap implements CoreCalls.Capability {
         return m;
     }
 
-    @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
+    @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
         if (unit.modes().isEmpty()) return null;
-        switch (verb) {
-            case CoreProtocol.STEREO_INFO: return info(client);
-            case CoreProtocol.STEREO_SET: return set(args, client);
-            case CoreProtocol.STEREO_BACK: {
+        return switch (verb) {
+            case CoreProtocol.STEREO_INFO -> info(client);
+            case CoreProtocol.STEREO_SET -> set(CorePort.s(args, CoreProtocol.KEY_VALUE), client);
+            case CoreProtocol.STEREO_BACK -> {
                 release(client);
-                return info(client);
+                yield info(client);
             }
-            case CoreProtocol.STEREO_RECEIVER: return receiver == null ? null : reading();
-            default: return null;
-        }
+            case CoreProtocol.STEREO_RECEIVER -> receiver == null ? null : reading();
+            default -> null;
+        };
     }
 
     /** The kill switch: returns at once; the holder's mode goes off on the worker (after a set of it that still runs). */
@@ -257,10 +246,8 @@ public final class StereoCap implements CoreCalls.Capability {
         return client.equals(holder) || writers.contains(client);
     }
 
-    private Map<String, Object> set(Map<String, Object> args, Object client) throws Exception {
-        Object v = args == null ? null : args.get(CoreProtocol.KEY_VALUE);
-        String want = v instanceof String ? (String) v : null;
-        if (want == null || !(OFF.equals(want) || unit.modes().contains(want))) return refused(CoreProtocol.STEREO_NOT_A_MODE);
+    private Map<String, Object> set(String want, Object client) {
+        if (want == null || !(OFF.equals(want) || unit.modes().contains(want))) return CoreCalls.refused(CoreProtocol.STEREO_NOT_A_MODE);
         synchronized (this) {
             writers.add(client);
         }
@@ -269,7 +256,7 @@ public final class StereoCap implements CoreCalls.Capability {
                 String why = send(want);
                 if (why != null) {
                     notTaken(want, why);
-                    return refused(why);
+                    return CoreCalls.refused(why);
                 }
                 taken(want, client);
             }
@@ -446,18 +433,16 @@ public final class StereoCap implements CoreCalls.Capability {
                 }
             }
         }
-        String[] options = unit.modes().toArray(new String[0]);
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_OPTIONS, options);
+        Map<String, Object> r = CorePort.args(CoreProtocol.KEY_OPTIONS, unit.modes().toArray(new String[0]));
         synchronized (this) {
             if (mode != null) r.put(CoreProtocol.KEY_VALUE, mode);
-            r.put(CoreProtocol.KEY_HELD, holder != null && holder.equals(client));
+            r.put(CoreProtocol.KEY_HELD, client.equals(holder));
             r.put(CoreProtocol.KEY_BUSY, holder != null && !CoreCalls.sameApp(holder, client));
         }
         return r;
     }
 
-    private Map<String, Object> reading() throws Exception {
+    private Map<String, Object> reading() {
         synchronized (rx) {
             long now = clock.getAsLong();
             synchronized (this) {
@@ -469,30 +454,15 @@ public final class StereoCap implements CoreCalls.Capability {
             } catch (Exception e) {
                 x = null;
             }
-            Map<String, Object> r;
-            if (x == null) {
-                r = refused(CoreProtocol.STEREO_NO_SIGNAL);
-            } else {
-                r = new LinkedHashMap<>();
-                r.put(CoreProtocol.KEY_PORT, x.port);
-                r.put(CoreProtocol.KEY_WIDTH, x.width);
-                r.put(CoreProtocol.KEY_HEIGHT, x.height);
-                r.put(CoreProtocol.KEY_INTERLACED, x.interlaced);
-                r.put(CoreProtocol.KEY_STRUCTURE, x.structure);
-            }
+            Map<String, Object> r = x == null ? CoreCalls.refused(CoreProtocol.STEREO_NO_SIGNAL)
+                    : CorePort.args(CoreProtocol.KEY_PORT, x.port(), CoreProtocol.KEY_WIDTH, x.width(), CoreProtocol.KEY_HEIGHT, x.height(),
+                            CoreProtocol.KEY_INTERLACED, x.interlaced(), CoreProtocol.KEY_STRUCTURE, x.structure());
             synchronized (this) {
                 readingAt = now;
                 lastReading = r;
             }
             return r;
         }
-    }
-
-    private static Map<String, Object> refused(String why) {
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_REFUSED, true);
-        r.put(CoreProtocol.KEY_REASON, why);
-        return r;
     }
 
     /** For the tests and the log: the mode the holder set, null when nobody holds one. */

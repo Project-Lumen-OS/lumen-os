@@ -37,11 +37,12 @@ public final class EarcPcmTest {
             @Override public Map<String, byte[]> stock() { return Map.of(); }
             @Override public boolean bind(Map<String, byte[]> files) { return true; }
             @Override public boolean unbind() { return true; }
+            @Override public Boolean unbindLeft() { return true; }
             @Override public int shownPort() { return 0; }
             @Override public boolean reload(int port, String why) { return read.add(port); }
             @Override public String route() { return "dsp"; }
         }, h::postDelayed);
-        cap.leftover(1, 2, 3);          // an earlier run of the app: each of them holds another EDID than the stock one
+        cap.startup();                  // an earlier run of the app: each of them holds another EDID than the stock one
         watch = new EarcPcm.Watch(h, cap);
     }
 

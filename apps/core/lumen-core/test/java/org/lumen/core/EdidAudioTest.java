@@ -277,7 +277,7 @@ class EdidAudioTest {
     @Test void realStockFilesWhenGiven() throws Exception {
         String dir = System.getenv("LUMEN_EDID_STOCK_DIR");
         Assumptions.assumeTrue(dir != null && new File(dir).isDirectory());
-        File[] fs = new File(dir).listFiles((d, n) -> HdmiAudioCap.port(n) > 0);
+        File[] fs = new File(dir).listFiles((d, n) -> EdidCap.port(n) > 0);
         Assumptions.assumeTrue(fs != null && fs.length > 0);
         Arrays.sort(fs);
         for (File f : fs) {

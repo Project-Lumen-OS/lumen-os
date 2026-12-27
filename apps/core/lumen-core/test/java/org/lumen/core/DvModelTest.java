@@ -30,9 +30,15 @@ class DvModelTest {
         return trim / 4096.0 + 0.5;
     }
 
+    /** The luminance in nit of a PQ signal (0..1), the way back of DvTarget.pq. */
+    static double nit(double pq) {
+        double e = Math.pow(Math.max(pq, 0), 4096.0 / 2523 / 128);
+        return 10000.0 * Math.pow(Math.max(e - 3424.0 / 4096, 0) / (2413.0 / 4096 * 32 - 2392.0 / 4096 * 32 * e), 16384.0 / 2610);
+    }
+
     /** Model A: the trim in the absolute PQ domain. */
     static double blackA(double tmin, int trim) {
-        return DvTarget.nit(Math.pow(DvTarget.pq(tmin), power(trim)));
+        return nit(Math.pow(DvTarget.pq(tmin), power(trim)));
     }
 
     /** Model B: the trim in linear light over Tmax. */

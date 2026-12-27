@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -111,15 +112,15 @@ public final class DvBlackCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
-        switch (verb) {
-            case CoreProtocol.DV_BLACK_INFO: return info(client);
-            case CoreProtocol.DV_BLACK_SET: return set(args, client);
-            case CoreProtocol.DV_BLACK_BACK: {
+        return switch (verb) {
+            case CoreProtocol.DV_BLACK_INFO -> info(client);
+            case CoreProtocol.DV_BLACK_SET -> set(CorePort.s(args, CoreProtocol.KEY_VALUE), client);
+            case CoreProtocol.DV_BLACK_BACK -> {
                 release("back", client);
-                return info(client);
+                yield info(client);
             }
-            default: return null;
-        }
+            default -> null;
+        };
     }
 
     @Override public String[] verbs() {
@@ -127,10 +128,7 @@ public final class DvBlackCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, String> limits() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put(CoreProtocol.KEY_TMIN, DvTarget.format(DvTarget.CORRECTED));
-        m.put(CoreProtocol.KEY_VALUE, CORRECTED + "|" + STOCK);
-        return m;
+        return Map.of(CoreProtocol.KEY_TMIN, DvTarget.format(DvTarget.CORRECTED), CoreProtocol.KEY_VALUE, CORRECTED + "|" + STOCK);
     }
 
     /** The kill switch: returns at once; the stock floor goes back on the worker. */
@@ -192,38 +190,30 @@ public final class DvBlackCap implements CoreCalls.Capability {
         return last;
     }
 
-    /** What the layer holds now (CORRECTED, STOCK, null when there is none). */
-    public synchronized String applied() {
+    /** What the layer holds now, CORRECTED, STOCK, null when there is none (the tests). */
+    synchronized String applied() {
         return applied;
     }
 
-    private Map<String, Object> set(Map<String, Object> args, Object client) {
-        Object v = args == null ? null : args.get(CoreProtocol.KEY_VALUE);
-        if (!CORRECTED.equals(v) && !STOCK.equals(v)) return refused(VALUE);
-        String mode = (String) v;
+    private Map<String, Object> set(String mode, Object client) {
+        boolean corrected = CORRECTED.equals(mode);
+        if (!corrected && !STOCK.equals(mode)) return CoreCalls.refused(VALUE);
         synchronized (this) {
-            if (holder != null && !CoreCalls.sameApp(holder, client)) return refused(BUSY);
-            if (steps > 0) return refused(BUSY);
+            if (steps > 0 || holder != null && !CoreCalls.sameApp(holder, client)) return CoreCalls.refused(BUSY);
             steps++;
             setting = client;
         }
-        try {
-            synchronized (io) {
-                String why = CORRECTED.equals(mode) ? apply(mode) : giveBack(Debt.FIRST_MS);
-                synchronized (this) {
-                    if (why == null || HAL.equals(why)) holder = CORRECTED.equals(mode) ? client : null;
-                    if (holder != null) debt.paid();            // its end pays it
-                }
-                // refused, and perhaps in the middle of it: the corrected floor may lie there and belongs to nobody
-                if (holder() == null && BRIDGE.equals(why) && CORRECTED.equals(mode)) debt.owe(Debt.FIRST_MS);
-                return why == null ? info(client) : refused(why);
-            }
-        } finally {
+        String why = inTurn(() -> {
+            String no = corrected ? apply(mode) : giveBack(Debt.FIRST_MS);
             synchronized (this) {
-                steps--;
-                setting = null;
+                if (no == null || HAL.equals(no)) holder = corrected ? client : null;
+                if (holder != null) debt.paid();                // its end pays it
             }
-        }
+            // refused, and perhaps in the middle of it: the corrected floor may lie there and belongs to nobody
+            if (holder() == null && BRIDGE.equals(no) && corrected) debt.owe(Debt.FIRST_MS);
+            return no;
+        });
+        return why == null ? info(client) : CoreCalls.refused(why);
     }
 
     /** The corrected floor of {@code client} goes: the stock floor in the layer. */
@@ -232,20 +222,27 @@ public final class DvBlackCap implements CoreCalls.Capability {
             if (!client.equals(holder) && !client.equals(setting)) return;
             steps++;
         }
+        inTurn(() -> {
+            if (!client.equals(holder())) return null;          // its set was refused, or an earlier release did it
+            String r = giveBack(Debt.FIRST_MS);
+            synchronized (this) {
+                holder = null;
+                last = "back: " + why + (r == null ? "" : " (" + r + ")");
+            }
+            return r;
+        });
+    }
+
+    /** Does {@code job} with the unit for itself; the caller has counted it in {@link #steps}. */
+    private String inTurn(Supplier<String> job) {
         try {
             synchronized (io) {
-                synchronized (this) {
-                    if (!client.equals(holder)) return;         // its set was refused, or an earlier release did it
-                }
-                String r = giveBack(Debt.FIRST_MS);
-                synchronized (this) {
-                    holder = null;
-                    last = "back: " + why + (r == null ? "" : " (" + r + ")");
-                }
+                return job.get();
             }
         } finally {
             synchronized (this) {
                 steps--;
+                setting = null;
             }
         }
     }
@@ -297,22 +294,15 @@ public final class DvBlackCap implements CoreCalls.Capability {
             boolean built = unit.rebuild();                    // the vendor writes its table (the size of now)
             Map<String, byte[]> top = unit.top();
             if (top.isEmpty() || !s.keySet().containsAll(top.keySet())) return note(BRIDGE, "layer " + top.keySet());
-            Map<String, byte[]> copies = new TreeMap<>();
-            boolean stale = false;
-            for (Map.Entry<String, byte[]> f : top.entrySet()) {
-                byte[] base = s.get(f.getKey()), c;
-                try {
-                    c = corrected ? DvTarget.withTmin(f.getValue(), DvTarget.CORRECTED)
-                            : DvTarget.withTmins(f.getValue(), DvTarget.tmins(base));
-                } catch (IllegalArgumentException x) {
-                    return note(FILE, f.getKey() + ": " + x.getMessage());
-                }
-                if (!DvTarget.allowed(f.getValue(), c)) return note(FILE, f.getKey() + ": the gate refused the copy");
-                stale |= !DvTarget.sameTmax(f.getValue(), base);
-                copies.put(f.getKey(), c);
+            Map<String, byte[]> copies;
+            try {
+                copies = copies(top, s, corrected);
+            } catch (IllegalArgumentException x) {
+                return note(FILE, x.getMessage());
             }
             if (!unit.seal(copies)) return note(BRIDGE, "the bridge refused the seal");
-            if (stale) unit.stale(true);
+            // a size that the vendor's own file does not have
+            if (top.entrySet().stream().anyMatch(f -> !DvTarget.sameTmax(f.getValue(), s.get(f.getKey())))) unit.stale(true);
             boolean rebuilt = unit.rebuild();                  // the vendor reads the sealed files
             String fl = unit.floor(corrected ? DvTarget.vsvdbMin(DvTarget.CORRECTED) : -1);
             edidLeft = fl != null;
@@ -324,6 +314,22 @@ public final class DvBlackCap implements CoreCalls.Capability {
         } catch (Exception e) {
             return note(BRIDGE, mode + ": " + e);
         }
+    }
+
+    /** What each file of the layer gets for the one that the vendor has just written there. IllegalArgumentException for one that no copy fits. */
+    private static Map<String, byte[]> copies(Map<String, byte[]> top, Map<String, byte[]> stock, boolean corrected) {
+        Map<String, byte[]> copies = new TreeMap<>();
+        top.forEach((name, now) -> {
+            byte[] copy;
+            try {
+                copy = corrected ? DvTarget.withTmin(now, DvTarget.CORRECTED) : DvTarget.withTmins(now, DvTarget.tmins(stock.get(name)));
+            } catch (IllegalArgumentException x) {
+                throw new IllegalArgumentException(name + ": " + x.getMessage());
+            }
+            if (!DvTarget.allowed(now, copy)) throw new IllegalArgumentException(name + ": the gate refused the copy");
+            copies.put(name, copy);
+        });
+        return copies;
     }
 
     private Map<String, byte[]> stock() throws Exception {
@@ -340,15 +346,11 @@ public final class DvBlackCap implements CoreCalls.Capability {
     }
 
     private Map<String, Object> info(Object client) {
-        Map<String, Object> r = new LinkedHashMap<>();
         synchronized (this) {
-            r.put(CoreProtocol.KEY_VALUE, CORRECTED.equals(applied) ? CORRECTED : STOCK);
-            r.put(CoreProtocol.KEY_TMIN, DvTarget.format(DvTarget.CORRECTED));
-            r.put(CoreProtocol.KEY_FILES, stock == null ? 0 : stock.size());
-            r.put(CoreProtocol.KEY_HELD, client.equals(holder));
-            r.put(CoreProtocol.KEY_BUSY, holder != null && !CoreCalls.sameApp(client, holder));
+            return CorePort.args(CoreProtocol.KEY_VALUE, CORRECTED.equals(applied) ? CORRECTED : STOCK,
+                    CoreProtocol.KEY_TMIN, DvTarget.format(DvTarget.CORRECTED), CoreProtocol.KEY_FILES, stock == null ? 0 : stock.size(),
+                    CoreProtocol.KEY_HELD, client.equals(holder), CoreProtocol.KEY_BUSY, holder != null && !CoreCalls.sameApp(client, holder));
         }
-        return r;
     }
 
     /** Records the outcome for the log; returns {@code why} (a refusal or null). */
@@ -360,12 +362,5 @@ public final class DvBlackCap implements CoreCalls.Capability {
     /** The holder now (the tests). */
     synchronized Object holder() {
         return holder;
-    }
-
-    private static Map<String, Object> refused(String why) {
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_REFUSED, true);
-        r.put(CoreProtocol.KEY_REASON, why);
-        return r;
     }
 }

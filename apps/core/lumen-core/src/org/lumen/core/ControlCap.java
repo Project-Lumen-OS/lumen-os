@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.control.Projector;
+import org.lumen.moduleapi.CorePort;
+import org.lumen.moduleapi.CoreProtocol;
 
 /**
  * Core's capability {@link CoreProtocol#CAP_CONTROL} (API level 5, every model): what the remote and Lumen Home ask of
@@ -24,12 +22,43 @@ import org.lumen.control.Projector;
  * main thread itself).
  */
 public final class ControlCap implements CoreCalls.Capability {
-    static final String[] VERBS = {CoreProtocol.CONTROL_KEY, CoreProtocol.CONTROL_VOLUME, CoreProtocol.CONTROL_VOLUME_SET,
-            CoreProtocol.CONTROL_AWAKE, CoreProtocol.CONTROL_STANDBY, CoreProtocol.CONTROL_PICTURE_OFF,
-            CoreProtocol.CONTROL_PICTURE_OFF_SET, CoreProtocol.CONTROL_INPUTS, CoreProtocol.CONTROL_INPUT,
-            CoreProtocol.CONTROL_INPUT_SET, CoreProtocol.CONTROL_AUTOFOCUS, CoreProtocol.CONTROL_NOTICE,
-            CoreProtocol.CONTROL_LENS_MEMORY, CoreProtocol.CONTROL_LENS_BUSY, CoreProtocol.CONTROL_LENS_MOTORS,
-            CoreProtocol.CONTROL_LENS_STEP, CoreProtocol.CONTROL_LENS_RECALL};
+    /** One verb: what it asks of the projector, with the arguments of the call. */
+    private interface Verb {
+        Map<String, Object> answer(Projector p, Map<String, Object> args) throws Missing;
+    }
+
+    /** An argument is not there or is no value: nothing is asked of the projector. */
+    private static final class Missing extends Exception {
+        private static final long serialVersionUID = 1L;
+    }
+
+    private static final Map<String, Verb> TABLE = new LinkedHashMap<>();
+
+    static {
+        TABLE.put(CoreProtocol.CONTROL_KEY, (p, a) -> done(p.key(text(a, CoreProtocol.KEY_ID), text(a, CoreProtocol.KEY_VALUE))));
+        TABLE.put(CoreProtocol.CONTROL_VOLUME, (p, a) -> volume(p));
+        TABLE.put(CoreProtocol.CONTROL_VOLUME_SET, (p, a) -> done(p.setVolume(number(a, CoreProtocol.KEY_VALUE))));
+        TABLE.put(CoreProtocol.CONTROL_AWAKE, (p, a) -> Map.of(CoreProtocol.KEY_ON, p.awake()));
+        TABLE.put(CoreProtocol.CONTROL_STANDBY, (p, a) -> CoreCalls.outcome(p.standby()));
+        TABLE.put(CoreProtocol.CONTROL_PICTURE_OFF, (p, a) -> known(CoreProtocol.KEY_ON, p.pictureOff()));
+        TABLE.put(CoreProtocol.CONTROL_PICTURE_OFF_SET, (p, a) -> CoreCalls.outcome(p.pictureOff(yesOrNo(a, CoreProtocol.KEY_ON))));
+        TABLE.put(CoreProtocol.CONTROL_INPUTS, (p, a) -> Map.of(CoreProtocol.KEY_IDS, list(p.inputs())));
+        TABLE.put(CoreProtocol.CONTROL_INPUT, (p, a) -> known(CoreProtocol.KEY_VALUE, p.input()));
+        TABLE.put(CoreProtocol.CONTROL_INPUT_SET, (p, a) -> CoreCalls.outcome(p.input(text(a, CoreProtocol.KEY_VALUE))));
+        TABLE.put(CoreProtocol.CONTROL_AUTOFOCUS, (p, a) -> CoreCalls.outcome(p.autofocus()));
+        TABLE.put(CoreProtocol.CONTROL_NOTICE, (p, a) -> {
+            p.notice(text(a, CoreProtocol.KEY_ID), CoreCalls.word(a, CoreProtocol.KEY_VALUE));
+            return Map.of();
+        });
+        TABLE.put(CoreProtocol.CONTROL_LENS_MEMORY, (p, a) -> lensMemory(p));
+        TABLE.put(CoreProtocol.CONTROL_LENS_BUSY, (p, a) -> known(CoreProtocol.KEY_REASON, p.lensBusy()));
+        TABLE.put(CoreProtocol.CONTROL_LENS_MOTORS, (p, a) -> Map.of(CoreProtocol.KEY_NAMES, list(p.lensMotors())));
+        TABLE.put(CoreProtocol.CONTROL_LENS_STEP, (p, a) -> CoreCalls.outcome(
+                p.lensStep(text(a, CoreProtocol.KEY_ID), text(a, CoreProtocol.KEY_VALUE), number(a, CoreProtocol.KEY_STEPS))));
+        TABLE.put(CoreProtocol.CONTROL_LENS_RECALL, (p, a) -> CoreCalls.outcome(p.lensRecall(number(a, CoreProtocol.KEY_SLOT))));
+    }
+
+    static final String[] VERBS = TABLE.keySet().toArray(new String[0]);
 
     private final Supplier<Projector> engine;
 
@@ -41,10 +70,9 @@ public final class ControlCap implements CoreCalls.Capability {
     @Override public String[] verbs() { return VERBS.clone(); }
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) {
-        if (!(client instanceof CoreCalls.Caller) || !((CoreCalls.Caller) client).platform) {
-            return CoreCalls.error(CoreProtocol.ERR_DENIED);
-        }
-        if (!Arrays.asList(VERBS).contains(verb)) return null;
+        if (!(client instanceof CoreCalls.Caller who) || !who.platform) return CoreCalls.error(CoreProtocol.ERR_DENIED);
+        Verb v = TABLE.get(verb);
+        if (v == null) return null;
         Projector p;
         try {
             p = engine.get();
@@ -52,126 +80,61 @@ public final class ControlCap implements CoreCalls.Capability {
             p = null;
         }
         if (p == null) return CoreCalls.error(CoreProtocol.ERR_NOT_READY);
-        return answer(p, verb, args == null ? new HashMap<>() : args);
-    }
-
-    private static Map<String, Object> answer(Projector p, String verb, Map<String, Object> a) {
-        Map<String, Object> r = new HashMap<>();
-        switch (verb) {
-            case CoreProtocol.CONTROL_KEY: {
-                String key = str(a, CoreProtocol.KEY_ID), action = str(a, CoreProtocol.KEY_VALUE);
-                if (key == null || action == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-                return p.key(key, action) ? Collections.emptyMap() : CoreCalls.error(CoreProtocol.ERR_FAILED);
-            }
-            case CoreProtocol.CONTROL_VOLUME: {
-                int[] v = p.volume();
-                boolean known = v != null && v.length == 2;
-                r.put(CoreProtocol.KEY_MAX, known ? v[0] : 0);
-                r.put(CoreProtocol.KEY_VALUE, known ? v[1] : 0);
-                Boolean muted = p.muted();
-                if (muted != null) r.put(CoreProtocol.KEY_ON, muted);
-                return r;
-            }
-            case CoreProtocol.CONTROL_VOLUME_SET: {
-                Integer step = num(a, CoreProtocol.KEY_VALUE);
-                if (step == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-                return p.setVolume(step) ? Collections.emptyMap() : CoreCalls.error(CoreProtocol.ERR_FAILED);
-            }
-            case CoreProtocol.CONTROL_AWAKE:
-                r.put(CoreProtocol.KEY_ON, p.awake());
-                return r;
-            case CoreProtocol.CONTROL_STANDBY: return CoreCalls.outcome(p.standby());
-            case CoreProtocol.CONTROL_PICTURE_OFF: {
-                Boolean off = p.pictureOff();
-                if (off != null) r.put(CoreProtocol.KEY_ON, off);
-                return r;
-            }
-            case CoreProtocol.CONTROL_PICTURE_OFF_SET: {
-                Object on = a.get(CoreProtocol.KEY_ON);
-                if (!(on instanceof Boolean)) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-                return CoreCalls.outcome(p.pictureOff((Boolean) on));
-            }
-            case CoreProtocol.CONTROL_INPUTS: {
-                List<String> in = p.inputs();
-                r.put(CoreProtocol.KEY_IDS, in == null ? new String[0] : in.toArray(new String[0]));
-                return r;
-            }
-            case CoreProtocol.CONTROL_INPUT: {
-                String in = p.input();
-                if (in != null) r.put(CoreProtocol.KEY_VALUE, in);
-                return r;
-            }
-            case CoreProtocol.CONTROL_INPUT_SET: {
-                String in = str(a, CoreProtocol.KEY_VALUE);
-                if (in == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-                return CoreCalls.outcome(p.input(in));
-            }
-            case CoreProtocol.CONTROL_AUTOFOCUS: return CoreCalls.outcome(p.autofocus());
-            case CoreProtocol.CONTROL_NOTICE: {
-                String what = str(a, CoreProtocol.KEY_ID);
-                if (what == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-                p.notice(what, str(a, CoreProtocol.KEY_VALUE));
-                return Collections.emptyMap();
-            }
-            case CoreProtocol.CONTROL_LENS_MEMORY: return lensMemory(p, r);
-            case CoreProtocol.CONTROL_LENS_BUSY: {
-                String why = p.lensBusy();
-                if (why != null) r.put(CoreProtocol.KEY_REASON, why);
-                return r;
-            }
-            case CoreProtocol.CONTROL_LENS_MOTORS:
-                r.put(CoreProtocol.KEY_NAMES, new ArrayList<>(p.lensMotors()).toArray(new String[0]));
-                return r;
-            case CoreProtocol.CONTROL_LENS_STEP: {
-                String motor = str(a, CoreProtocol.KEY_ID), dir = str(a, CoreProtocol.KEY_VALUE);
-                Integer steps = num(a, CoreProtocol.KEY_STEPS);
-                if (motor == null || dir == null || steps == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-                return CoreCalls.outcome(p.lensStep(motor, dir, steps));
-            }
-            case CoreProtocol.CONTROL_LENS_RECALL: {
-                Integer slot = num(a, CoreProtocol.KEY_SLOT);
-                if (slot == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-                return CoreCalls.outcome(p.lensRecall(slot));
-            }
-            default: throw new IllegalStateException("a verb without an answer: " + verb);
+        try {
+            return v.answer(p, args == null ? Map.of() : args);
+        } catch (Missing e) {
+            return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
         }
     }
 
-    private static Map<String, Object> lensMemory(Projector p, Map<String, Object> r) {
-        boolean has = p.hasLensMemory();
-        r.put(CoreProtocol.KEY_ON, has);
-        if (!has) return r;
-        Projector.LensMemory m = p.lensMemory();
-        if (m == null) return r;
-        int[] ids = new int[m.slots.size()];
-        String[] names = new String[m.slots.size()];
-        for (int k = 0; k < ids.length; k++) {
-            ids[k] = m.slots.get(k).id;
-            names[k] = Objects.toString(m.slots.get(k).name, "");
+    // ---- the arguments
+
+    private static String text(Map<String, Object> a, String key) throws Missing {
+        String word = CoreCalls.word(a, key);
+        if (word == null) throw new Missing();
+        return word;
+    }
+
+    /** A whole number, also as text. */
+    private static int number(Map<String, Object> a, String key) throws Missing {
+        String word = CoreCalls.word(a, key);
+        try {
+            int n = word != null ? Integer.parseInt(word) : CorePort.i(a, key, Integer.MIN_VALUE);
+            if (n != Integer.MIN_VALUE) return n;
+        } catch (NumberFormatException e) {
+            // no number
         }
-        r.put(CoreProtocol.KEY_SLOTS, ids);
-        r.put(CoreProtocol.KEY_NAMES, names);
-        r.put(CoreProtocol.KEY_CURRENT, m.current);
-        r.put(CoreProtocol.KEY_MOVING, m.moving);
+        throw new Missing();
+    }
+
+    private static boolean yesOrNo(Map<String, Object> a, String key) throws Missing {
+        if (a.get(key) instanceof Boolean yes) return yes;
+        throw new Missing();
+    }
+
+    // ---- the answers
+
+    private static Map<String, Object> done(boolean taken) { return taken ? Map.of() : CoreCalls.error(CoreProtocol.ERR_FAILED); }
+
+    /** What the projector does not say now is left out. */
+    private static Map<String, Object> known(String key, Object value) { return value == null ? Map.of() : Map.of(key, value); }
+
+    private static String[] list(Collection<String> names) { return names == null ? new String[0] : names.toArray(new String[0]); }
+
+    private static Map<String, Object> volume(Projector p) {
+        int[] v = p.volume();
+        boolean known = v != null && v.length == 2;
+        Map<String, Object> r = CorePort.args(CoreProtocol.KEY_MAX, known ? v[0] : 0, CoreProtocol.KEY_VALUE, known ? v[1] : 0);
+        r.putAll(known(CoreProtocol.KEY_ON, p.muted()));
         return r;
     }
 
-    private static String str(Map<String, Object> a, String key) {
-        Object v = a.get(key);
-        return v instanceof String && !((String) v).isEmpty() ? (String) v : null;
-    }
-
-    private static Integer num(Map<String, Object> a, String key) {
-        Object v = a.get(key);
-        if (v instanceof Integer) return (Integer) v;
-        if (v instanceof Long) return (int) (long) (Long) v;
-        if (v instanceof String) {
-            try {
-                return Integer.parseInt((String) v);
-            } catch (NumberFormatException e) {
-                return null;
-            }
-        }
-        return null;
+    private static Map<String, Object> lensMemory(Projector p) {
+        boolean has = p.hasLensMemory();
+        Projector.LensMemory m = has ? p.lensMemory() : null;
+        if (m == null) return Map.of(CoreProtocol.KEY_ON, has);
+        return Map.of(CoreProtocol.KEY_ON, true, CoreProtocol.KEY_CURRENT, m.current, CoreProtocol.KEY_MOVING, m.moving,
+                CoreProtocol.KEY_SLOTS, m.slots.stream().mapToInt(s -> s.id).toArray(),
+                CoreProtocol.KEY_NAMES, m.slots.stream().map(s -> Objects.toString(s.name, "")).toArray(String[]::new));
     }
 }

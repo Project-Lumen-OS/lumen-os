@@ -51,8 +51,6 @@ final class CoreGuard {
         return Signers.set(Arrays.asList(c.getResources().getStringArray(id)));
     }
 
-    Set<String> moduleCerts() { return moduleCerts; }
-
     /** The caller of uid {@code uid}: module, platform or nobody. */
     CoreCalls.Caller classify(int uid) {
         if (uid == Process.myUid()) return new CoreCalls.Caller(false, true, "self", uid, app.getPackageName());

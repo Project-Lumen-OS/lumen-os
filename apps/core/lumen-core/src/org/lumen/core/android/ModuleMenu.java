@@ -179,8 +179,7 @@ final class ModuleMenu {
     }
 
     private static void scan(Context app) {
-        List<ModuleMenuPlan.Entry> entries = new ArrayList<>();
-        List<ModuleScan.Module> found;
+        List<ModuleMenuPlan.Entry> found;
         try {
             found = ModuleScan.scan(app, sCerts);
         } catch (RuntimeException e) {
@@ -188,8 +187,7 @@ final class ModuleMenu {
             MAIN.postDelayed(() -> refresh(app), SCAN_AGAIN_MS);
             return;
         }
-        for (ModuleScan.Module m : found) entries.add(new ModuleMenuPlan.Entry(m.pkg, m.versionCode, m.rows));
-        ModuleMenuPlan.Result r = sPlan.update(entries);
+        ModuleMenuPlan.Result r = sPlan.update(found);
         FIRST.countDown();
         prefs(app).edit().putStringSet(KNOWN, new TreeSet<>(sPlan.known())).apply();
         for (String pkg : r.removed) {                              // removed: its values, quick menu places and keys go
@@ -204,7 +202,7 @@ final class ModuleMenu {
             for (ModuleMenuPlan.Entry e : r.added) {
                 // each group of rows beside the stock rows it names (ModuleRows places), else at its section's end
                 for (Map.Entry<ModuleMenuPlan.Place, List<ModuleRows.Row>> s : ModuleMenuPlan.byPlace(e).entrySet()) {
-                    MenuController.addExtension(s.getKey().section, s.getKey().beside, new Rows(e, s.getValue()), built);
+                    MenuController.addExtension(s.getKey().section(), s.getKey().beside(), new Rows(e, s.getValue()), built);
                 }
                 Log.i(TAG, "module rows of " + e.build);
             }

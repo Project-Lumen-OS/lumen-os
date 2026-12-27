@@ -5,8 +5,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.LongSupplier;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -114,29 +116,24 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
 
     @Override public Map<String, String> limits() {
         if (unit.options().isEmpty()) return Collections.emptyMap();
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("options", String.join(",", unit.options()));
-        m.put("min_ms", String.valueOf(unit.minMs()));
-        return m;
+        return Map.of("options", String.join(",", unit.options()), "min_ms", String.valueOf(unit.minMs()));
     }
 
     @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
         if (unit.options().isEmpty()) return null;
-        switch (verb) {
-            case CoreProtocol.COLORSPACE_INFO: return info(args != null && Boolean.TRUE.equals(args.get(CoreProtocol.KEY_ON)));
-            case CoreProtocol.COLORSPACE_SET: return taken(client) ? refused(CoreProtocol.KEY_BUSY) : set(args);
-            case CoreProtocol.COLORSPACE_AUTO: return auto(args, client);
-            default: return null;
-        }
+        return switch (verb) {
+            case CoreProtocol.COLORSPACE_INFO -> info(CorePort.b(args, CoreProtocol.KEY_ON));
+            case CoreProtocol.COLORSPACE_SET -> taken(client) ? CoreCalls.refused(CoreProtocol.KEY_BUSY) : set(CorePort.s(args, CoreProtocol.KEY_VALUE));
+            case CoreProtocol.COLORSPACE_AUTO -> auto(CoreCalls.word(args, CoreProtocol.KEY_VALUE), client);
+            default -> null;
+        };
     }
 
     /** The module's mark: what Auto stands for now ("BT.2020 (Auto)" in the signal panel); empty = none. */
-    private Map<String, Object> auto(Map<String, Object> args, Object client) {
-        Object v = args == null ? null : args.get(CoreProtocol.KEY_VALUE);
-        String token = v instanceof String && !((String) v).isEmpty() ? (String) v : null;
-        if (token != null && !unit.options().contains(token)) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
+    private Map<String, Object> auto(String token, Object client) {
+        if (token != null && !unit.options().contains(token)) return CoreCalls.refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
         synchronized (this) {
-            if (taken(client)) return refused(CoreProtocol.KEY_BUSY);
+            if (taken(client)) return CoreCalls.refused(CoreProtocol.KEY_BUSY);
             autoToken = token;
             autoClient = token == null ? null : client;
         }
@@ -165,10 +162,8 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
         }
     }
 
-    private Map<String, Object> set(Map<String, Object> args) throws Exception {
-        Object v = args == null ? null : args.get(CoreProtocol.KEY_VALUE);
-        String want = v instanceof String ? (String) v : null;
-        if (want == null || !unit.options().contains(want)) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
+    private Map<String, Object> set(String want) throws Exception {
+        if (want == null || !unit.options().contains(want)) return CoreCalls.refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
         synchronized (io) {
             String why;
             try {
@@ -177,7 +172,7 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
                 why = CoreProtocol.COLORSPACE_VENDOR;
             }
             last = null;                                          // what was read before a write is no longer true
-            if (why != null) return refused(why);
+            if (why != null) return CoreCalls.refused(why);
             Map<String, Object> m = render(unit.read(true));      // the read-back: what the vendor kept
             last = m;
             lastValue = true;
@@ -187,23 +182,10 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
     }
 
     private Map<String, Object> render(Facts f) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put(CoreProtocol.KEY_PORT, f.port);
-        m.put(CoreProtocol.KEY_PRESENT, f.present);
-        if (f.hdrType != null) m.put(CoreProtocol.KEY_HDR_TYPE, f.hdrType);
-        if (f.label != null) m.put(CoreProtocol.KEY_LABEL, f.label);
-        m.put(CoreProtocol.KEY_GAME, f.game);
-        m.put(CoreProtocol.KEY_OPTIONS, unit.options().toArray(new String[0]));
-        if (f.value != null) m.put(CoreProtocol.KEY_VALUE, f.value);
-        if (f.mode != null) m.put(CoreProtocol.KEY_MODE, f.mode);
-        if (f.switchable != null) m.put(CoreProtocol.KEY_SWITCHABLE, f.switchable);
+        Map<String, Object> m = CorePort.args(CoreProtocol.KEY_PORT, f.port, CoreProtocol.KEY_PRESENT, f.present, CoreProtocol.KEY_GAME, f.game,
+                CoreProtocol.KEY_OPTIONS, unit.options().toArray(new String[0]), CoreProtocol.KEY_HDR_TYPE, f.hdrType, CoreProtocol.KEY_LABEL, f.label,
+                CoreProtocol.KEY_VALUE, f.value, CoreProtocol.KEY_MODE, f.mode, CoreProtocol.KEY_SWITCHABLE, f.switchable);
+        m.values().removeIf(Objects::isNull);                     // what was not read is left out
         return m;
-    }
-
-    private static Map<String, Object> refused(String why) {
-        Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_REFUSED, true);
-        r.put(CoreProtocol.KEY_REASON, why);
-        return r;
     }
 }

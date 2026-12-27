@@ -13,6 +13,7 @@ import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.moduleapi.Signers;
 
 /**
  * Capability kmod over a fake unit whose root loader answers like platform/image/lumen_kmod.sh (its own host test
@@ -146,7 +147,7 @@ class KernelModulesTest {
         h.undefined.remove("lumen_port_v1_register");
         h.versions.remove("lumen_port_v1_register");
         hub = h.bytes();
-        hubSha = KernelModules.sha256(hub);
+        hubSha = Signers.sha256Hex(hub);
         unit.hubs.put("lumen_port_k64.ko", hub);
         unit.stock.add(new byte[] {1, 2, 3});                       // not ELF: skipped
         unit.stock.add(TestKo.stock().bytes());
@@ -162,7 +163,7 @@ class KernelModulesTest {
 
     void rowsFor(String pkg, byte[] ko, String opts) {
         unit.assets.put(pkg + "/lumen_kmod/test_k64.ko", ko);
-        unit.rows.put(pkg, "# the test module\nko lumen_test k64 lumen_kmod/test_k64.ko " + KernelModules.sha256(ko) + " " + opts + "\n");
+        unit.rows.put(pkg, "# the test module\nko lumen_test k64 lumen_kmod/test_k64.ko " + Signers.sha256Hex(ko) + " " + opts + "\n");
     }
 
     Map<String, Object> call(String verb, CoreCalls.Caller who, Object... kv) throws Exception {
@@ -180,7 +181,7 @@ class KernelModulesTest {
         TestKo k = new TestKo();
         k.modinfo.put("name", "lumen_other");
         unit.assets.put(OTHER + "/lumen_kmod/o.ko", k.bytes());
-        unit.rows.put(OTHER, "ko lumen_other k64 lumen_kmod/o.ko " + KernelModules.sha256(k.bytes()) + " api=1\n");
+        unit.rows.put(OTHER, "ko lumen_other k64 lumen_kmod/o.ko " + Signers.sha256Hex(k.bytes()) + " api=1\n");
         unit.order.put(OTHER, order);
     }
 
@@ -230,7 +231,7 @@ class KernelModulesTest {
         assertThat(reason(r)).isEqualTo("ok");
         assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode user\n"
                 + "ko lumen_port " + hubSha + " hub\n"
-                + "ko lumen_test " + KernelModules.sha256(client) + "\n"
+                + "ko lumen_test " + Signers.sha256Hex(client) + "\n"
                 + "order lumen_test 2\n"
                 + "param lumen_test mode 200\n");
         assertThat((String[]) r.get(CoreProtocol.KEY_STATES)).asList().containsExactly("loaded");
@@ -249,7 +250,7 @@ class KernelModulesTest {
         rowsFor(PKG, client, "");
         assertThat(reason(call("load", MODULE))).isEqualTo("ok");
         assertThat(unit.requests.get(0)).isEqualTo("req REQ\ncore 100\nprofile k64\nmode user\nko lumen_test "
-                + KernelModules.sha256(client) + "\n");
+                + Signers.sha256Hex(client) + "\n");
     }
 
     @Test void anArm32ProfileTakesAnArm32Module() throws Exception {
@@ -269,7 +270,7 @@ class KernelModulesTest {
         unit.stock.clear();
         unit.stock.add(s.bytes());
         unit.assets.put(PKG + "/lumen_kmod/test_k32.ko", k.bytes());
-        unit.rows.put(PKG, "ko lumen_test k32 lumen_kmod/test_k32.ko " + KernelModules.sha256(k.bytes()) + "\n");
+        unit.rows.put(PKG, "ko lumen_test k32 lumen_kmod/test_k32.ko " + Signers.sha256Hex(k.bytes()) + "\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("ok");
         assertThat(unit.requests.get(0)).contains("profile k32\n");
     }
@@ -284,7 +285,7 @@ class KernelModulesTest {
         unit.modulesDisabled = true;
         assertThat(reason(call("load", MODULE))).isEqualTo("modules_disabled");
         unit.modulesDisabled = false;
-        unit.rows.put(PKG, "ko lumen_test k32 lumen_kmod/test_k64.ko " + KernelModules.sha256(client) + "\n");
+        unit.rows.put(PKG, "ko lumen_test k32 lumen_kmod/test_k64.ko " + Signers.sha256Hex(client) + "\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("no_build");
         unit.rows.put(PKG, "ko lumen_test k64 lumen_kmod/test_k64.ko nothex\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("no_build");
@@ -362,7 +363,7 @@ class KernelModulesTest {
         assertThat(reason(call("load", MODULE))).isEqualTo("sha");
         byte[] junk = {0x7f, 'E', 'L', 'F', 9};
         unit.assets.put(PKG + "/lumen_kmod/test_k64.ko", junk);
-        unit.rows.put(PKG, "ko lumen_test k64 lumen_kmod/test_k64.ko " + KernelModules.sha256(junk) + " api=1\n");
+        unit.rows.put(PKG, "ko lumen_test k64 lumen_kmod/test_k64.ko " + Signers.sha256Hex(junk) + " api=1\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("elf");
         unit.assets.clear();
         assertThat(reason(call("load", MODULE))).isEqualTo("missing");
@@ -404,7 +405,7 @@ class KernelModulesTest {
         badHub.thisModule = 1024;
         byte[] bh = badHub.bytes();
         unit.hubs.put("lumen_port_k64.ko", bh);
-        hubSha = KernelModules.sha256(bh);
+        hubSha = Signers.sha256Hex(bh);
         table(true);
         rowsFor(PKG, client, "api=1");
         assertThat(reason(call("load", MODULE))).isEqualTo("hub_struct_module");
@@ -415,7 +416,7 @@ class KernelModulesTest {
         TestKo k2 = new TestKo();
         k2.modinfo.put("name", "lumen_two");
         unit.assets.put(PKG + "/lumen_kmod/two.ko", k2.bytes());
-        unit.rows.put(PKG, unit.rows.get(PKG) + "ko lumen_two k64 lumen_kmod/two.ko " + KernelModules.sha256(k2.bytes()) + " api=2\n");
+        unit.rows.put(PKG, unit.rows.get(PKG) + "ko lumen_two k64 lumen_kmod/two.ko " + Signers.sha256Hex(k2.bytes()) + " api=2\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("api");
     }
 
@@ -432,11 +433,10 @@ class KernelModulesTest {
         assertThat((String[]) call("info", MODULE).get(CoreProtocol.KEY_REASONS)).asList().containsExactly("");
         unit.answer = false;
         assertThat(reason(call("load", MODULE))).isEqualTo("loader");
-        assertThat(cap.last()).contains("no answer");
     }
 
     @Test void blockedAndDisabledComeFromTheLoader() throws Exception {
-        unit.blocked.add("lumen_test " + KernelModules.sha256(client));
+        unit.blocked.add("lumen_test " + Signers.sha256Hex(client));
         unit.disabledLock = true;
         Map<String, Object> r = call("load", MODULE);
         assertThat(reason(r)).isEqualTo("disabled");
@@ -472,12 +472,12 @@ class KernelModulesTest {
         k2.versions.remove("lumen_port_v1_register");
         byte[] b2 = k2.bytes();
         unit.assets.put(PKG + "/lumen_kmod/plain.ko", b2);
-        unit.rows.put(PKG, unit.rows.get(PKG) + "ko lumen_plain k64 lumen_kmod/plain.ko " + KernelModules.sha256(b2) + "\n");
+        unit.rows.put(PKG, unit.rows.get(PKG) + "ko lumen_plain k64 lumen_kmod/plain.ko " + Signers.sha256Hex(b2) + "\n");
         assertThat(reason(call("load", MODULE))).isEqualTo("ok");
         assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode user\n"
                 + "ko lumen_port " + hubSha + " hub\n"
-                + "ko lumen_test " + KernelModules.sha256(client) + "\n"
-                + "ko lumen_plain " + KernelModules.sha256(b2) + "\n"
+                + "ko lumen_test " + Signers.sha256Hex(client) + "\n"
+                + "ko lumen_plain " + Signers.sha256Hex(b2) + "\n"
                 + "order lumen_test 2\norder lumen_plain 2\n");
     }
 
@@ -494,7 +494,7 @@ class KernelModulesTest {
         assertThat((String[]) r.get(CoreProtocol.KEY_REASONS)).asList().containsExactly("disabled");
         assertThat((String[]) r.get(CoreProtocol.KEY_STATES)).asList().containsExactly("failed");
         unit.disabledLock = false;
-        unit.blocked.add("lumen_test " + KernelModules.sha256(client));
+        unit.blocked.add("lumen_test " + Signers.sha256Hex(client));
         noAnswer();
         assertThat((String[]) call("unload", MODULE).get(CoreProtocol.KEY_STATES)).asList().containsExactly("blocked");
         unit.blocked.clear();
@@ -890,7 +890,7 @@ class KernelModulesTest {
         unit.answer = false;
         assertThat(load(c)).isEqualTo("loader");
         unit.loaded.put("lumen_port", hubSha);
-        unit.loaded.put("lumen_test", KernelModules.sha256(client));
+        unit.loaded.put("lumen_test", Signers.sha256Hex(client));
         unit.answer = true;
         assertThat(later.pass(100_000)).containsExactly(5L);
         assertThat(unit.loaded).isEmpty();
@@ -1012,7 +1012,7 @@ class KernelModulesTest {
         KoFile k = KoFile.parse(new TestKo().bytes());
         assertThat(k.is64).isTrue();
         assertThat(k.machine).isEqualTo(KoFile.EM_AARCH64);
-        assertThat(k.thisModuleSize).isEqualTo(896);
+        assertThat(k.thisModuleSize()).isEqualTo(896);
         assertThat(k.crc("module_layout")).isEqualTo(0x834ce987L);
         assertThat(k.crc("nothing")).isNull();
         assertThat(k.info("name")).isEqualTo("lumen_test");
@@ -1028,7 +1028,7 @@ class KernelModulesTest {
         KoFile a = KoFile.parse(t.bytes());
         assertThat(a.is64).isFalse();
         assertThat(a.machine).isEqualTo(KoFile.EM_ARM);
-        assertThat(a.thisModuleSize).isEqualTo(576);
+        assertThat(a.thisModuleSize()).isEqualTo(576);
         assertThat(a.crc("module_layout")).isEqualTo(0xb3701bc2L);
         assertThat(a.undefined()).containsExactly("lumen_port_v1_register", "printk");
         TestKo s = TestKo.stock();
@@ -1086,20 +1086,20 @@ class KernelModulesTest {
 
     @Test void kmodRowsGrammar() throws Exception {
         String sha = "a".repeat(64);
-        KmodRows r = KmodRows.parse("# c\n\nko lumen_hdr k192 lumen_kmod/lumen_hdr_k192.ko " + sha
+        List<KmodRows.Row> r = KmodRows.parse("# c\n\nko lumen_hdr k192 lumen_kmod/lumen_hdr_k192.ko " + sha
                 + " api=1 params=mode,peak stage=pq.tmo_lut:100,pq.hdr_active:-5 # tail\n"
                 + "ko lumen_hdr k167 lumen_kmod/x.ko " + sha + "\n");
-        assertThat(r.all()).hasSize(2);
-        KmodRows.Row a = r.forProfile("k192").get(0);
-        assertThat(a.name).isEqualTo("lumen_hdr");
-        assertThat(a.asset).isEqualTo("lumen_kmod/lumen_hdr_k192.ko");
-        assertThat(a.api).isEqualTo(1);
-        assertThat(a.params).containsExactly("mode", "peak").inOrder();
-        assertThat(a.stages).containsExactly("pq.tmo_lut:100", "pq.hdr_active:-5").inOrder();
-        assertThat(r.forProfile("k167").get(0).api).isEqualTo(0);
-        assertThat(r.forProfile("k419")).isEmpty();
-        assertThat(KmodRows.parse(null).all()).isEmpty();
-        assertThat(KmodRows.none().all()).isEmpty();
+        assertThat(r).hasSize(2);
+        KmodRows.Row a = r.get(0);
+        assertThat(a.name()).isEqualTo("lumen_hdr");
+        assertThat(a.asset()).isEqualTo("lumen_kmod/lumen_hdr_k192.ko");
+        assertThat(a.api()).isEqualTo(1);
+        assertThat(a.params()).containsExactly("mode", "peak").inOrder();
+        assertThat(a.stages()).containsExactly("pq.tmo_lut:100", "pq.hdr_active:-5").inOrder();
+        assertThat(a.profile()).isEqualTo("k192");
+        assertThat(r.get(1).profile()).isEqualTo("k167");
+        assertThat(r.get(1).api()).isEqualTo(0);
+        assertThat(KmodRows.parse(null)).isEmpty();
         String ok = "ko lumen_hdr k192 lumen_kmod/a.ko " + sha;
         for (String bad : new String[] {
                 "insmod x", "ko lumen_hdr k192 lumen_kmod/a.ko", ok.replace("lumen_hdr", "Lumen"),
@@ -1115,27 +1115,26 @@ class KernelModulesTest {
         for (int i = 0; i <= KmodRows.MAX_ROWS; i++) many.append("ko m").append(i).append(" k192 lumen_kmod/a.ko ").append(sha).append('\n');
         assertThrows(KmodRows.Bad.class, () -> KmodRows.parse(many.toString()));
         assertThat(KmodRows.parse(ok + " api=99 params=" + "abcdefgh".substring(0, 8).replace("", ",").replaceAll("^,|,$", ""))
-                .all().get(0).params).hasSize(8);
+                .get(0).params()).hasSize(8);
     }
 
     // ---- the profiles table
 
     @Test void kernelProfilesGrammar() throws Exception {
         KernelProfiles p = KernelProfiles.parse("# c\n\nprofile\tk192\tarm64\t896\t834ce987\r\nkernel\tk192\t" + BANNER
-                + "\nhub\tk192\t1\tlumen_port_k192.ko\t" + "b".repeat(64) + "\nprofile\tk189\tarm32\t576\tb3701bc2\n");
-        assertThat(p.kernelCount()).isEqualTo(1);
+                + "\nhub\tk192\t1\tlumen_port_k192.ko\t" + "b".repeat(64) + "\nprofile\tk189\tarm32\t576\tb3701bc2\nkernel\tk189\t" + OTHER_BANNER + "\n");
         KernelProfiles.Profile k = p.ofBanner(BANNER + "\n");
-        assertThat(k.name).isEqualTo("k192");
+        assertThat(k.name()).isEqualTo("k192");
         assertThat(k.is64()).isTrue();
-        assertThat(k.structModule).isEqualTo(896);
-        assertThat(k.moduleLayout).isEqualTo(0x834ce987L);
-        assertThat(p.profile("k189").is64()).isFalse();
-        assertThat(p.ofBanner(OTHER_BANNER)).isNull();
+        assertThat(k.structModule()).isEqualTo(896);
+        assertThat(k.moduleLayout()).isEqualTo(0x834ce987L);
+        assertThat(p.ofBanner(OTHER_BANNER).is64()).isFalse();
+        assertThat(p.ofBanner(OTHER_BANNER + " another build")).isNull();
         assertThat(p.ofBanner(null)).isNull();
-        assertThat(p.hub("k192").file).isEqualTo("lumen_port_k192.ko");
-        assertThat(p.hub("k192").api).isEqualTo(1);
+        assertThat(p.hub("k192").file()).isEqualTo("lumen_port_k192.ko");
+        assertThat(p.hub("k192").api()).isEqualTo(1);
         assertThat(p.hub("k189")).isNull();
-        assertThat(KernelProfiles.parse(null).kernelCount()).isEqualTo(0);
+        assertThat(KernelProfiles.parse(null).ofBanner(BANNER)).isNull();
         String prof = "profile\tk192\tarm64\t896\t834ce987\n";
         assertThat(assertThrows(KernelProfiles.Bad.class, () -> KernelProfiles.parse(prof + "\nnope"))).hasMessageThat().isEqualTo("line 3: unknown row nope");
         assertThat(assertThrows(KernelProfiles.Bad.class, () -> KernelProfiles.parse(prof + "kernel\tk1\t" + BANNER))).hasMessageThat().isEqualTo("line 2: no profile row for k1");

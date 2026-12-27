@@ -127,13 +127,13 @@ class DvTargetTest {
         assertThat(DvTarget.pq12(0.1)).isEqualTo(255);              // the tMinPq of the stock dolby_0N.bin
         assertThat(DvTarget.pq12(0.005)).isEqualTo(62);
         assertThat(DvTarget.pq12(10000)).isEqualTo(4095);
-        assertThat(DvTarget.nit(240 / 4095.0)).isWithin(0.0005).of(0.0865);   // the stock EDID Target Min
-        assertThat(DvTarget.nit(DvTarget.pq(0.005))).isWithin(1e-9).of(0.005);
-        assertThat(DvTarget.nit(0)).isEqualTo(0.0);
+        assertThat(DvModelTest.nit(240 / 4095.0)).isWithin(0.0005).of(0.0865);   // the stock EDID Target Min
+        assertThat(DvModelTest.nit(DvTarget.pq(0.005))).isWithin(1e-9).of(0.005);
+        assertThat(DvModelTest.nit(0)).isEqualTo(0.0);
         assertThat(DvTarget.vsvdbMin(0.1)).isEqualTo(12);           // the stock EDID: 20 x 12 = PQ 240
         assertThat(DvTarget.vsvdbMin(DvTarget.CORRECTED)).isEqualTo(3);
-        assertThat(DvTarget.nit(60 / 4095.0)).isAtMost(DvTarget.CORRECTED);
-        assertThat(DvTarget.nit(80 / 4095.0)).isGreaterThan(DvTarget.CORRECTED);
+        assertThat(DvModelTest.nit(60 / 4095.0)).isAtMost(DvTarget.CORRECTED);
+        assertThat(DvModelTest.nit(80 / 4095.0)).isGreaterThan(DvTarget.CORRECTED);
         assertThat(DvTarget.vsvdbMin(0)).isEqualTo(0);
         assertThat(DvTarget.vsvdbMin(10000)).isEqualTo(31);
     }
