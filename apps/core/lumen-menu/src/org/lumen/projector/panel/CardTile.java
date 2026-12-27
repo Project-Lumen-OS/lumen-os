@@ -23,6 +23,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 
+import org.lumen.ui.KeySound;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
@@ -179,7 +180,7 @@ final class CardTile extends View {
     // ------------------------------------------------------------------ keys
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent ev) {
-        if (isOk(keyCode)) {
+        if (KeySound.isOk(keyCode)) {
             // the first repeat marks a held OK; it acts on the release, so the UP never lands on a popup row
             if (ev.getRepeatCount() == 0) longOk = false;
             else if (ev.getRepeatCount() == 1 && onLongOk != null) longOk = true;
@@ -190,7 +191,7 @@ final class CardTile extends View {
 
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent ev) {
-        if (isOk(keyCode)) {
+        if (KeySound.isOk(keyCode)) {
             Runnable r = longOk ? onLongOk : onOk;
             longOk = false;
             if (!ev.isCanceled() && r != null) {
@@ -203,10 +204,6 @@ final class CardTile extends View {
             return true;
         }
         return super.onKeyUp(keyCode, ev);
-    }
-
-    private static boolean isOk(int k) {
-        return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
     }
 
     // ------------------------------------------------------------------ focus motion

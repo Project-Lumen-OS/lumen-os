@@ -18,6 +18,7 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.ui.Stay;
+import org.lumen.ui.KeySound;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Motion;
 
@@ -109,11 +110,6 @@ public abstract class RoundTilePanel extends Panel {
         return () -> { if (canAct()) r.run(); };
     }
 
-    private static boolean isOkKey(int code) {
-        return code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
-                || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
-    }
-
     private static boolean isDpadKey(int code) {
         return code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
                 || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN;
@@ -124,7 +120,7 @@ public abstract class RoundTilePanel extends Panel {
         boolean settled = focusReady && SystemClock.uptimeMillis() - openedAt >= OK_GUARD_MS
                 && blockedReason() == null;
         if (settled) return false;
-        if (isOkKey(code)) {
+        if (KeySound.isOk(code)) {
             if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
                 Log.i(tag(), "OK ignored: menu not settled yet");
             }

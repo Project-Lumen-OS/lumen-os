@@ -22,6 +22,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.lumen.projector.ui.Page;
+import org.lumen.ui.KeySound;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
@@ -323,21 +324,17 @@ final class AllSettingsView extends ViewGroup {
 
         @Override
         public boolean onKeyDown(int keyCode, KeyEvent ev) {
-            if (isOk(keyCode)) return true;
+            if (KeySound.isOk(keyCode)) return true;
             return super.onKeyDown(keyCode, ev);
         }
 
         @Override
         public boolean onKeyUp(int keyCode, KeyEvent ev) {
-            if (isOk(keyCode)) {
+            if (KeySound.isOk(keyCode)) {
                 if (!ev.isCanceled()) panel.enterList();
                 return true;
             }
             return super.onKeyUp(keyCode, ev);
-        }
-
-        private boolean isOk(int k) {
-            return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
         }
 
         @Override

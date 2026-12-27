@@ -10,6 +10,7 @@ import android.view.KeyEvent;
 import android.view.View;
 
 import org.lumen.parental.PinCode;
+import org.lumen.ui.KeySound;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
@@ -93,7 +94,7 @@ final class PinRow extends View {
             if (e.getRepeatCount() == 0) keys.key(k);
             return true;
         }
-        if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+        if (KeySound.isOk(code)) {
             if (e.getRepeatCount() == 0) keys.ok();
             return true;
         }
@@ -101,7 +102,6 @@ final class PinRow extends View {
     }
 
     @Override public boolean onKeyUp(int code, KeyEvent e) {
-        return PinCode.letter(code) != 0 || code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
-                || super.onKeyUp(code, e);
+        return PinCode.letter(code) != 0 || KeySound.isOk(code) || super.onKeyUp(code, e);
     }
 }

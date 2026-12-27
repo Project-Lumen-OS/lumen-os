@@ -62,19 +62,12 @@ final class PanelKeys {
         root.resetAutoHide(panel);
         int code = ev.getKeyCode();
         if (KeyEvent.isMediaSessionKey(code)) {
-            if (ev.getAction() == KeyEvent.ACTION_DOWN || ev.getAction() == KeyEvent.ACTION_UP) {
-                try {
-                    AudioManager am = app.getSystemService(AudioManager.class);
-                    if (am != null) am.dispatchMediaKeyEvent(ev);
-                } catch (Throwable t) {
-                    Log.w(tag, "media key: " + t);
-                }
-            }
+            toMediaSession(ev);
             return true;
         }
-        if (isOkKey(code) && !okOfThisWindow(ev)) return true;
+        if (KeySound.isOk(code) && !okOfThisWindow(ev)) return true;
         View before = root.focused();
-        boolean click = isOkKey(code) && ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled();
+        boolean click = KeySound.isOk(code) && ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled();
         if (click) KeySound.click(before);
         boolean mute = click && before != null && before.isSoundEffectsEnabled();
         if (mute) before.setSoundEffectsEnabled(false);
@@ -90,6 +83,15 @@ final class PanelKeys {
         }
     }
 
+    private void toMediaSession(KeyEvent ev) {
+        try {
+            AudioManager am = app.getSystemService(AudioManager.class);
+            if (am != null) am.dispatchMediaKeyEvent(ev);
+        } catch (Throwable t) {
+            Log.w(tag, "media key: " + t);
+        }
+    }
+
     /** Panel first, then BACK, then the views (the key rule above). */
     private boolean route(KeyEvent ev, int code) {
         try {
@@ -99,16 +101,7 @@ final class PanelKeys {
             return true;
         }
         if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) {
-            if (ev.getAction() == KeyEvent.ACTION_DOWN) {
-                if (ev.getRepeatCount() == 0) backDown = true;
-            } else if (ev.getAction() == KeyEvent.ACTION_UP) {
-                if (backDown && !ev.isCanceled()) {
-                    boolean consumed = false;
-                    try { consumed = panel.onBack(); } catch (Throwable t) { Log.w(tag, "onBack: " + t); }
-                    if (!consumed) root.dismiss(panel);
-                }
-                backDown = false;
-            }
+            back(ev);
             return true;
         }
         try {
@@ -117,6 +110,20 @@ final class PanelKeys {
             Log.w(tag, "dispatchKeyEvent: " + t);
             return true;
         }
+    }
+
+    /** BACK counts on the release of a press that this window saw go down. */
+    private void back(KeyEvent ev) {
+        if (ev.getAction() == KeyEvent.ACTION_DOWN) {
+            if (ev.getRepeatCount() == 0) backDown = true;
+            return;
+        }
+        boolean ours = backDown && !ev.isCanceled();
+        backDown = false;
+        if (!ours) return;
+        boolean consumed = false;
+        try { consumed = panel.onBack(); } catch (Throwable t) { Log.w(tag, "onBack: " + t); }
+        if (!consumed) root.dismiss(panel);
     }
 
     /** The window lost the focus: an OK press that began before belongs to another window now. */
@@ -140,10 +147,5 @@ final class PanelKeys {
             return ours;
         }
         return true;
-    }
-
-    static boolean isOkKey(int code) {
-        return code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
-                || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
     }
 }

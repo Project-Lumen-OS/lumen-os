@@ -40,7 +40,6 @@
 //                    MarksTest: the marks of what is owed on a disk that is full, late or loses its power
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
-//                    ui/PagedPanelTest: a page that is drawn anew in the middle of its own change
 //                    home/FailedStartTest: apps that crash before their first window
 //                    cec/EarcLinkTest: the link of an eARC soundbar between its events and the reads
 //                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest, ShiftRangeViewTest: their pictures and words in every language

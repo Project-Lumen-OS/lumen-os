@@ -9,6 +9,7 @@ import android.view.View;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
+import org.lumen.ui.KeySound;
 import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
@@ -64,7 +65,7 @@ final class AdjustMode {
     boolean onKey(KeyEvent ev, View focused) {
         int k = ev.getKeyCode();
         boolean down = ev.getAction() == KeyEvent.ACTION_DOWN;
-        boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
+        boolean ok = KeySound.isOk(k);
         if (!active()) {
             if (!ok || !adjustable.test(focused)) return false;
             if (down) {

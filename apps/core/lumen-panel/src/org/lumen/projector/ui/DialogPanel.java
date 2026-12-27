@@ -15,7 +15,7 @@ import org.lumen.ui.theme.Theme.Text;
 /**
  * Centred confirmation card (title, message, up to two buttons). It is a Panel, so it
  * replaces the current panel; to confirm INSIDE the quick panel instead, push
- * {@link #confirmPage} onto the PagedPanel. The result callback runs on the main thread once:
+ * {@link #confirmPage} onto its pages. The result callback runs on the main thread once:
  * ok = true (positive button) or false (negative button, BACK, timeout, closed).
  */
 public class DialogPanel extends Panel {
@@ -111,18 +111,18 @@ public class DialogPanel extends Panel {
     }
 
     /**
-     * The same confirmation as a page inside a PagedPanel: message + OK + Cancel rows. OK runs
-     * {@code onOk} and pops the page; Cancel pops. Focus starts on Cancel.
+     * The same confirmation as a page of the menu: message + OK + Cancel rows. Both take the page away ({@code pop}), then OK runs
+     * {@code onOk}. Focus starts on Cancel.
      */
-    public static Page confirmPage(Context c, PagedPanel panel, CharSequence title, CharSequence message,
+    public static Page confirmPage(Context c, Runnable pop, CharSequence title, CharSequence message,
                                    CharSequence okLabel, CharSequence cancelLabel, Runnable onOk) {
         Page p = new Page(title);
         if (message != null) p.add(new TextRow(c, message));
         p.add(new NavRow(c, okLabel, () -> {
-            panel.pop();
-            if (onOk != null) onOk.run();
+            pop.run();
+            onOk.run();
         }).setChevron(false));
-        p.add(new NavRow(c, cancelLabel, panel::pop).setChevron(false));
+        p.add(new NavRow(c, cancelLabel, pop).setChevron(false));
         p.setInitialFocus(message != null ? 2 : 1);
         return p;
     }

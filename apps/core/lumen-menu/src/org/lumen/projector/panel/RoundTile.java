@@ -14,11 +14,11 @@ import android.view.KeyEvent;
 import android.view.View;
 
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.ui.KeySound;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Motion;
 import org.lumen.ui.theme.Theme.Stroke;
-import org.lumen.ui.theme.Theme.Type;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
@@ -81,8 +81,7 @@ public final class RoundTile extends View {
     }
 
     @Override public boolean onKeyDown(int code, KeyEvent ev) {
-        if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
-                || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+        if (KeySound.isOk(code)) {
             if (ev.getRepeatCount() == 0) down = true;
             return true;
         }
@@ -90,8 +89,7 @@ public final class RoundTile extends View {
     }
 
     @Override public boolean onKeyUp(int code, KeyEvent ev) {
-        if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
-                || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+        if (KeySound.isOk(code)) {
             boolean go = down && !ev.isCanceled();
             down = false;
             if (go) {

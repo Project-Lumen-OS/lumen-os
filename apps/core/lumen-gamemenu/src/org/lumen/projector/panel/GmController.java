@@ -8,6 +8,7 @@ import android.view.KeyEvent;
 import android.view.View;
 
 import org.lumen.projector.R;
+import org.lumen.ui.KeySound;
 
 import java.util.HashSet;
 import java.util.List;
@@ -207,8 +208,7 @@ final class GmController {
     }
 
     private static boolean isOk(int code) {
-        return code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
-                || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A;
+        return KeySound.isOk(code) || code == KeyEvent.KEYCODE_BUTTON_A;
     }
 
     /** Every key before the views; true = consumed. BACK goes to back() through the panel. */

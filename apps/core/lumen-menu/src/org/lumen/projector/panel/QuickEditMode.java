@@ -17,6 +17,7 @@ import org.lumen.menu.quick.QuickLayout;
 import org.lumen.menu.quick.QuickLayoutJson;
 import org.lumen.projector.R;
 import org.lumen.projector.panel.QuickEditSheet.Pick;
+import org.lumen.ui.KeySound;
 
 import java.util.List;
 
@@ -94,13 +95,12 @@ final class QuickEditMode {
     private boolean right() { return host.panel().isRight(); }
 
     // ------------------------------------------------------------------ keys
-    private static boolean ok(int k) { return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER; }
 
     /** Every key while the editor shows (BACK comes through {@link #onBack}); true = done here. */
     boolean onKey(KeyEvent ev) {
         int k = ev.getKeyCode();
         Arrow dir = Arrow.of(k);
-        boolean ok = ok(k), down = ev.getAction() == KeyEvent.ACTION_DOWN;
+        boolean ok = KeySound.isOk(k), down = ev.getAction() == KeyEvent.ACTION_DOWN;
         boolean pressed = ok && ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled();
         if (!ok && dir == null) return false;
         if (mode == Mode.MOVE) {

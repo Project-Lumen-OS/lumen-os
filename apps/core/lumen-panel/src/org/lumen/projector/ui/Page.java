@@ -7,9 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One level of a {@link PagedPanel}: a title and an ordered list of row views (Row subclasses,
+ * One level of the menu, or the rows of a {@link PageCard}: a title and an ordered list of row views (Row subclasses,
  * HeaderRow, TextRow or any light View). Build pages in code; a page may be rebuilt or edited
- * while shown (call {@link PagedPanel#refreshPage()} after adding/removing rows).
+ * while the menu shows it (refreshPage after adding or removing rows).
  */
 public class Page {
     private CharSequence title;

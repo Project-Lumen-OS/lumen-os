@@ -6,7 +6,7 @@ What the projector app and its modules show over the picture stands on this modu
 | question | class |
 |---|---|
 | In which window is it? | a `PanelHost`: overlay windows (`OverlayPanelHost` over `OverlayHost`), or the one activity of an app that adds none (part `activity-host`) |
-| What is a window? | a `Panel`. `PagedPanel` has a stack of `Page`s, `DialogPanel` asks one question. `Stay` is the one table of how long each stays without a key |
+| What is a window? | a `Panel`. `PageCard` shows the rows of one `Page`, `DialogPanel` asks one question; the menu is a window of its own (lumen-menu). `Stay` is the one table of how long each stays without a key |
 | What stands on a page? | a `Row`: `ToggleRow`, `ChoiceRow`, `SliderRow`, `NavRow`, `CheckRow`, `TextRow`, `HeaderRow`, `EqBandsRow`. A row that was not read shows the dots, one that the projector did not say a dash |
 | Who owns the remote while a motor is set by hand? | a tool, `ToolWindow` or `ToolActivity`. `KeyTools` sends the panel aside for it |
 | Do the keys belong to a window of the app now? | `KeyFocus`: the cards for developers take none then |

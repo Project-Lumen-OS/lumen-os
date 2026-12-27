@@ -208,9 +208,7 @@ public final class MenuLifeTest {
         m.show(MenuRequest.ROW + FeatureId.PICTURE_PQ.id);
         m.show(MenuRequest.PAGE + MenuSpec.PICTURE);
         idle(1_000);
-        SliderRow row = null;
-        for (View v : ((MenuView) m.host().current()).currentPage().rows()) if (v instanceof SliderRow) row = (SliderRow) v;
-        assertThat(row.requestFocus()).isTrue();
+        SliderRow row = focusedSlider(m);
         press(m, KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(strips(m)).isEqualTo(1);
         press(m, KeyEvent.KEYCODE_DPAD_RIGHT);
@@ -230,9 +228,7 @@ public final class MenuLifeTest {
         MenuController m = menu();
         m.show(MenuRequest.PAGE + MenuSpec.PICTURE);
         idle(1_000);
-        SliderRow row = null;
-        for (View v : ((MenuView) m.host().current()).currentPage().rows()) if (v instanceof SliderRow) row = (SliderRow) v;
-        assertThat(row.requestFocus()).isTrue();
+        SliderRow row = focusedSlider(m);
         row.onKeyDown(KeyEvent.KEYCODE_DPAD_RIGHT, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
         assertThat(row.getValue()).isEqualTo(26);
         ViewGroup list = (ViewGroup) row.getParent().getParent();
@@ -244,6 +240,30 @@ public final class MenuLifeTest {
         for (int i = 0; i < list.getChildCount(); i++) there.add(((MenuRowFrame) list.getChildAt(i)).row);
         assertThat(there).containsExactlyElementsIn(((MenuView) m.host().current()).currentPage().rows()).inOrder();
         m.host().current().rootView().draw(new Canvas(Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)));
+    }
+
+    /** The list drawn anew, the same page, while a step waits: the step goes out then, and the row keeps the focus. */
+    @Test
+    public void aStepGoesOutWhenItsPageIsDrawnAnew() {
+        MenuController m = menu();
+        m.show(MenuRequest.PAGE + MenuSpec.PICTURE);
+        idle(1_000);
+        SliderRow row = focusedSlider(m);
+        row.onKeyDown(KeyEvent.KEYCODE_DPAD_RIGHT, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
+        assertThat(device.sent).isEmpty();
+        ((MenuView) m.host().current()).refreshPage();
+        idle(0);
+        assertThat(device.sent).containsExactly("picture.pq.contrast=26");
+        idle(1_000);
+        assertThat(row.isFocused()).isTrue();
+        assertThat(device.sent).hasSize(1);
+    }
+
+    private static SliderRow focusedSlider(MenuController m) {
+        SliderRow row = null;
+        for (View v : ((MenuView) m.host().current()).currentPage().rows()) if (v instanceof SliderRow) row = (SliderRow) v;
+        assertThat(row.requestFocus()).isTrue();
+        return row;
     }
 
     private static void press(MenuController m, int key) {

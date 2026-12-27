@@ -2,14 +2,11 @@
 package org.lumen.projector.ui;
 
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
 
 /**
- * Title + value on the first line, a bar below. LEFT/RIGHT change the value by the step (held keys
+ * A number between two ends; the menu draws it (MenuRowFrame, CardSliderRow). LEFT/RIGHT change the value by the step (held keys
  * auto-repeat; after 10 repeats the step is x2, after 30 x5). {@link OnSlide#onChanging} runs at
  * once (UI only); {@link OnSlide#onCommit} runs once {@link #setCommitDelay} ms (default 200,
  * stock BrightnessRepository delay(200) + DROP_OLDEST) after the last change, with the final value
@@ -36,8 +33,6 @@ public class SliderRow extends Row {
     private long commitDelay = 200;
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Runnable commit = () -> { if (listener != null) listener.onCommit(this, value); };
-    private final Paint trackPaint, fillPaint;
-    private final RectF r = new RectF();
 
     public SliderRow(Context c, CharSequence title, int min, int max, OnSlide l) {
         super(c, title);
@@ -45,8 +40,6 @@ public class SliderRow extends Row {
         this.max = Math.max(min, max);
         this.value = min;
         listener = l;
-        trackPaint = PanelTheme.fill(PanelTheme.TRACK);
-        fillPaint = PanelTheme.fill(PanelTheme.ACCENT);
     }
 
     public SliderRow setRange(int mn, int mx) {
@@ -98,48 +91,12 @@ public class SliderRow extends Row {
 
     public int getMax() { return max; }
 
-    /** The value as the row writes it (its formatter, a dash while not read). */
-    public CharSequence valueText() { return label(); }
-
-    @Override
-    protected float designHeight() { return PanelTheme.ROW_SLIDER_HEIGHT; }
-
-    @Override
-    protected float titleCenterY() { return getHeight() * 0.38f; }
-
-    private CharSequence label() {
+    /** The value as the row writes it: by its formatter, a dash while not read. */
+    public CharSequence valueText() {
         if (blank) return "";
         if (!known) return "—";
         CharSequence t = formatter != null ? formatter.format(value) : null;
         return t != null ? t : Integer.toString(value);
-    }
-
-    @Override
-    protected float rightWidth() {
-        CharSequence t = label();
-        return valuePaint.measureText(t, 0, t.length());
-    }
-
-    @Override
-    protected void drawRight(Canvas c, float right, float cy, boolean focused) {
-        drawValueRight(c, label(), right, cy);
-        float barH = PanelTheme.pxf(getContext(), 8);
-        float top = getHeight() * 0.72f - barH / 2;
-        r.set(padH, top, right, top + barH);
-        trackPaint.setColor(focused ? PanelTheme.TRACK_FOCUSED : PanelTheme.TRACK);
-        c.drawRoundRect(r, barH / 2, barH / 2, trackPaint);
-        if (known && max > min) {
-            float w = right - padH;
-            float at = padH + w * ((value - min) / (float) (max - min));
-            if (min < 0 && max > 0) {                 // a two-way slider (stock TwoTowardProgressComponent): from 0
-                float zero = padH + w * (-min / (float) (max - min));
-                r.left = Math.min(zero, at);
-                r.right = Math.max(zero, at);
-            } else {
-                r.right = at;
-            }
-            if (r.right > r.left) c.drawRoundRect(r, barH / 2, barH / 2, fillPaint);
-        }
     }
 
     @Override

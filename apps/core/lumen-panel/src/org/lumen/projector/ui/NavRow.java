@@ -53,7 +53,10 @@ public class NavRow extends Row {
     @Override
     protected void drawRight(Canvas c, float right, float cy, boolean focused) {
         float r = right;
-        if (chevron) r -= drawChevron(c, r, cy, focused) + padH / 2;
+        if (chevron) {
+            drawChevronRight(c, r, cy, focused, false);
+            r -= chevronWidth(getContext()) + padH / 2;
+        }
         if (value != null && value.length() > 0) {
             if (shownValue == null) shownValue = TextUtils.ellipsize(value, valuePaint, maxValueWidth(), TextUtils.TruncateAt.END);
             drawValueRight(c, shownValue, r, cy);

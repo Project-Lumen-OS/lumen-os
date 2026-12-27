@@ -13,7 +13,7 @@ import org.lumen.menu.MenuProfile;
 import org.lumen.menu.PowerItem;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ui.PagedPanel;
+import org.lumen.projector.ui.PageCard;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.PanelTheme;
@@ -170,7 +170,7 @@ public final class PowerMenu {
     }
 
     /** The sleep timer as a card over the picture. */
-    private final class TimerCard extends PagedPanel {
+    private final class TimerCard extends PageCard {
         private final boolean fromTiles;
 
         TimerCard(boolean fromTiles) {

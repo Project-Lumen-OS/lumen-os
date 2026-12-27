@@ -28,7 +28,7 @@ import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.EqBandsRow;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PagedPanel;
+import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.Stay;
@@ -46,8 +46,7 @@ import java.util.List;
 /**
  * The view of the menu in its window. The card (tiles, slider) sits top left; every page the controller pushes
  * (section pages, their sub-pages, confirmations) opens in a popup card beside the tile it belongs to. It is a
- * PagedPanel for the controller (push / pop / currentPage / refreshPage, DialogPanel.confirmPage), with its own page
- * stack: the root page is the card, pages above it are the popup. The rows themselves are the controller's, and
+ * stack of pages for the controller (push / pop / currentPage / refreshPage): the root page is the card, pages above it are the popup. The rows themselves are the controller's, and
  * {@link MenuRowFrame} draws them; {@link PopupCard} and {@link AllSettingsView} are the two places for a page. This class holds the stack,
  * hears the keys and moves from one page to the next.
  *
@@ -62,7 +61,7 @@ import java.util.List;
  * change the category, RIGHT or OK go into the list, LEFT or BACK in the list go back to the rail, LEFT or BACK on
  * the rail close All settings.
  */
-final class MenuView extends PagedPanel {
+final class MenuView extends Panel {
     private static final String TAG = "LumenPanel";
     private static final long OPEN_MS = 320, CLOSE_MS = 160;
 
@@ -136,7 +135,6 @@ final class MenuView extends PagedPanel {
     private final ViewTreeObserver.OnGlobalFocusChangeListener focusWatch = (o, n) -> onFocusMoved(n);
 
     MenuView(Page rootPage, QuickCardView card, Host host, boolean bar) {
-        super(rootPage);
         this.card = card;
         this.host = host;
         this.bar = bar;
@@ -197,8 +195,8 @@ final class MenuView extends PagedPanel {
     /** Key of the All settings category shown, or null. */
     String allCategory() { return isAllMode() && cat >= 0 ? cats.get(cat).key() : null; }
 
-    // ------------------------------------------------------------------ PagedPanel API (own stack)
-    @Override public Page currentPage() { return stack.peek(); }
+    // ------------------------------------------------------------------ the pages
+    Page currentPage() { return stack.peek(); }
 
     /** The picture adjustment strip shown now (AdjustMode), or null. */
     private View strip;
@@ -227,13 +225,12 @@ final class MenuView extends PagedPanel {
         });
     }
 
-    @Override public int depth() { return stack.size(); }
+    int depth() { return stack.size(); }
 
     /** {@code p} is on screen or under the page that is. */
     boolean has(Page p) { return stack.contains(p); }
 
-    @Override
-    public void push(Page p) {
+    void push(Page p) {
         Page cur = stack.peek();
         if (cur != null && cur != p) {
             if (stack.size() > 1) cur.setInitialFocus(focusedIndex());
@@ -247,8 +244,7 @@ final class MenuView extends PagedPanel {
     /** The page now on top is the one a remote key opened: BACK on it closes the window (KeyEntry). */
     void keyOpened() { keyEntry.opened(stack.size()); }
 
-    @Override
-    public boolean pop() {
+    boolean pop() {
         if (stack.size() <= 1) return false;
         Page top = stack.pop();
         keyEntry.popped(stack.size());
@@ -259,8 +255,7 @@ final class MenuView extends PagedPanel {
         return true;
     }
 
-    @Override
-    public void refreshPage() { refreshPage(-1); }
+    void refreshPage() { refreshPage(-1); }
 
     /** Repaints the shown page with the focus on row {@code focusIndex}, or where it is now (-1). */
     void refreshPage(int focusIndex) {

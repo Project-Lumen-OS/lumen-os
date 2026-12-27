@@ -15,6 +15,7 @@ import android.view.KeyEvent;
 import android.view.View;
 
 import org.lumen.icons.IconText;
+import org.lumen.ui.KeySound;
 
 /**
  * Base of every list row of the panels: ONE View per row, drawn with Canvas (no nested
@@ -30,7 +31,8 @@ import org.lumen.icons.IconText;
  * the UP of the same press reach the window below, Lumen Home, which clicked its focused tile and
  * replaced the new screen; a whole press now stays in one window); DPAD_LEFT / RIGHT -> {@link #onStep(int, int)}
  * (repeat count passed). UP / DOWN are left to the framework focus search (ScrollView keeps the
- * focused row visible). Subclasses draw their right-hand part in {@link #drawRight}.
+ * focused row visible). Subclasses draw their right-hand part in {@link #drawRight}; a switch and a slider
+ * have no picture here, the menu draws them (MenuRowFrame).
  *
  * RTL (Arabic; the app declares supportsRtl): subclasses always draw in LTR terms. When the row's
  * layout direction is RTL, onDraw mirrors the canvas horizontally, so the title ends up on the
@@ -142,13 +144,13 @@ public abstract class Row extends View {
     protected float designHeight() { return PanelTheme.ROW_HEIGHT; }
 
     /** Width (real px) reserved at the right for the value part. */
-    protected abstract float rightWidth();
+    protected float rightWidth() { return 0f; }
 
     /** Width of the full title (a right part may use what the title does not need). */
     protected float titleWidth() { return titlePaint.measureText(title, 0, title.length()); }
 
     /** Draws the value part; {@code right} is the inner right edge, {@code cy} the title baseline centre. */
-    protected abstract void drawRight(Canvas c, float right, float cy, boolean focused);
+    protected void drawRight(Canvas c, float right, float cy, boolean focused) {}
 
     /** CENTER / ENTER. Return true when handled. */
     protected boolean onActivate() { return false; }
@@ -236,14 +238,14 @@ public abstract class Row extends View {
         drawRight(c, right, cy, focused);
     }
 
+    /** True while onDraw runs mirrored (RTL): the running line is LTR only. */
+    protected boolean isMirroredNow() { return mirrored; }
+
     /**
      * Draws {@code text} with its left edge at {@code x} (LTR coordinates). Inside the mirrored RTL
      * canvas the string is flipped back around its own centre, so it reads normally at the mirrored
      * position. Subclasses must draw text only through this method.
      */
-    /** True while onDraw runs mirrored (RTL): the running line is LTR only. */
-    protected boolean isMirroredNow() { return mirrored; }
-
     protected void drawTextAt(Canvas c, CharSequence text, float x, float base, Paint p) {
         if (text == null || text.length() == 0) return;
         if (!mirrored) {
@@ -260,77 +262,44 @@ public abstract class Row extends View {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent ev) {
         if (!rowEnabled) return super.onKeyDown(keyCode, ev);
-        switch (keyCode) {
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                // only noted here; the row acts on the UP of this press (onKeyUp). Held repeats: nothing.
-                if (ev.getRepeatCount() == 0) okDownTime = ev.getDownTime();
-                return true;
-            case KeyEvent.KEYCODE_DPAD_LEFT:                   // mirrored in RTL
-                return onStep(isRtl() ? 1 : -1, ev.getRepeatCount()) || super.onKeyDown(keyCode, ev);
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-                return onStep(isRtl() ? -1 : 1, ev.getRepeatCount()) || super.onKeyDown(keyCode, ev);
-            default:
-                return super.onKeyDown(keyCode, ev);
+        if (KeySound.isOk(keyCode)) {
+            // only noted here; the row acts on the UP of this press (onKeyUp). Held repeats: nothing.
+            if (ev.getRepeatCount() == 0) okDownTime = ev.getDownTime();
+            return true;
         }
+        int dir = keyCode == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : 0;
+        if (dir != 0 && onStep(isRtl() ? -dir : dir, ev.getRepeatCount())) return true;      // mirrored in RTL
+        return super.onKeyDown(keyCode, ev);
     }
 
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent ev) {
-        switch (keyCode) {
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_NUMPAD_ENTER: {
-                // the release of the press this row saw go down; a lone UP (its DOWN went to another
-                // window or row) and a canceled press do nothing. Never View's own click.
-                boolean ours = okDownTime != -1 && ev.getDownTime() == okDownTime;
-                okDownTime = -1;
-                if (ours && rowEnabled && !ev.isCanceled() && onActivate()) {
-                    playSoundEffect(android.view.SoundEffectConstants.CLICK);
-                }
-                return true;
-            }
-            default:
-                return super.onKeyUp(keyCode, ev);
-        }
+        if (!KeySound.isOk(keyCode)) return super.onKeyUp(keyCode, ev);
+        // the release of the press this row saw go down; a lone UP (its DOWN went to another
+        // window or row) and a canceled press do nothing. Never View's own click.
+        boolean ours = okDownTime != -1 && ev.getDownTime() == okDownTime;
+        okDownTime = -1;
+        if (ours && rowEnabled && !ev.isCanceled() && onActivate()) KeySound.click(this);
+        return true;
     }
 
     // ------------------------------------------------------------------ drawing helpers
-    /** Draws a right-pointing chevron whose right edge is {@code right}. Returns its width. */
-    protected float drawChevron(Canvas c, float right, float cy, boolean focused) {
-        float h = PanelTheme.pxf(getContext(), 18);
-        float w = h * 0.55f;
-        chevron.rewind();
-        chevron.moveTo(right - w, cy - h / 2);
-        chevron.lineTo(right, cy);
-        chevron.lineTo(right - w, cy + h / 2);
-        chevronPaint.setColor(focused ? PanelTheme.TEXT_FOCUSED_DIM : PanelTheme.TEXT_DIM);
-        c.drawPath(chevron, chevronPaint);
-        return w;
-    }
-
-    /** Draws a left-pointing chevron whose left edge is {@code left}. */
+    /** An arrow to the left whose left edge is {@code left}; {@code faint}: a step that way changes nothing. */
     protected void drawChevronLeft(Canvas c, float left, float cy, boolean focused, boolean faint) {
-        float h = PanelTheme.pxf(getContext(), 18);
-        float w = h * 0.55f;
-        chevron.rewind();
-        chevron.moveTo(left + w, cy - h / 2);
-        chevron.lineTo(left, cy);
-        chevron.lineTo(left + w, cy + h / 2);
-        int col = focused ? PanelTheme.TEXT_FOCUSED_DIM : PanelTheme.TEXT_DIM;
-        chevronPaint.setColor(faint ? (col & 0x00FFFFFF) | 0x33000000 : col);
-        c.drawPath(chevron, chevronPaint);
+        drawChevron(c, left + chevronWidth(getContext()), left, cy, focused, faint);
     }
 
-    /** Right chevron variant that can be faint (end of a choice list). */
+    /** An arrow to the right whose right edge is {@code right}. */
     protected void drawChevronRight(Canvas c, float right, float cy, boolean focused, boolean faint) {
-        float h = PanelTheme.pxf(getContext(), 18);
-        float w = h * 0.55f;
+        drawChevron(c, right - chevronWidth(getContext()), right, cy, focused, faint);
+    }
+
+    private void drawChevron(Canvas c, float open, float tip, float cy, boolean focused, boolean faint) {
+        float half = PanelTheme.pxf(getContext(), 18) / 2;
         chevron.rewind();
-        chevron.moveTo(right - w, cy - h / 2);
-        chevron.lineTo(right, cy);
-        chevron.lineTo(right - w, cy + h / 2);
+        chevron.moveTo(open, cy - half);
+        chevron.lineTo(tip, cy);
+        chevron.lineTo(open, cy + half);
         int col = focused ? PanelTheme.TEXT_FOCUSED_DIM : PanelTheme.TEXT_DIM;
         chevronPaint.setColor(faint ? (col & 0x00FFFFFF) | 0x33000000 : col);
         c.drawPath(chevron, chevronPaint);

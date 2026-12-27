@@ -6,7 +6,6 @@ import android.graphics.Paint;
 import android.text.TextPaint;
 import android.view.animation.Interpolator;
 
-import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Motion;
@@ -15,8 +14,6 @@ import org.lumen.ui.theme.Theme.Size;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Stroke;
 import org.lumen.ui.theme.Theme.Text;
-import org.lumen.ui.theme.Theme.Type;
-import org.lumen.ui.theme.Theme.Weight;
 import org.lumen.ui.theme.Ui;
 import org.lumen.ui.theme.TextStyle;
 
@@ -52,10 +49,7 @@ public final class PanelTheme {
     public static final int TEXT_FOCUSED = Color.STOCK_TEXT_FOCUSED;
     public static final int TEXT_FOCUSED_DIM = Color.BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM;
     public static final int ACCENT = Color.LUMEN_BLUE;
-    public static final int SWITCH_OFF = Color.WHITE_TRACK;
-    public static final int SWITCH_OFF_FOCUSED = Color.BLACK_TRACK;
     public static final int TRACK = Color.WHITE_TRACK_PANEL_TRACK;
-    public static final int TRACK_FOCUSED = Color.BLACK_TRACK_PANEL_THEME;
     public static final int NOTIFY_BG = Color.STOCK_NOTIFY;
     public static final int NOTIFY_STROKE = Color.WHITE_HAIRLINE;
     public static final int NOTIFY_TITLE = Color.STOCK_TEXT_DIM;
@@ -69,7 +63,6 @@ public final class PanelTheme {
     public static final float PANEL_PAD_TOP = Space.STOCK_PANEL_PAD_TOP;
     public static final TextStyle PANEL_TITLE = Text.STOCK_PANEL_TITLE;
     public static final float ROW_HEIGHT = Size.STOCK_ROW_H;
-    public static final float ROW_SLIDER_HEIGHT = Size.STOCK_ROW_SLIDER_H;
     public static final float ROW_RADIUS = Radius.STOCK_ROW;
     public static final float ROW_PAD_H = Space.STOCK_ROW_PAD_H;
     public static final float ROW_GAP = Space.STOCK_ROW_GAP;
@@ -79,7 +72,6 @@ public final class PanelTheme {
     /** The keystone panel's bold title and value; the regular panel title of a notice band. */
     public static final TextStyle ROW_TITLE_BOLD = Text.STOCK_ROW_TITLE_BOLD, ROW_VALUE_BOLD = Text.STOCK_ROW_VALUE_BOLD,
             PANEL_TITLE_REGULAR = Text.STOCK_PANEL_TITLE_REGULAR;
-    public static final float HEADER_HEIGHT = Size.STOCK_HEADER_H;
     public static final float STROKE = Stroke.STOCK;
     public static final float NOTIFY_RADIUS = Radius.STOCK_PANEL;
     public static final float NOTIFY_MARGIN = Space.STOCK_NOTIFY_MARGIN;
@@ -112,7 +104,6 @@ public final class PanelTheme {
     public static final float PANEL_SLIDE = Space.STOCK_PANEL_SLIDE;
     public static final long NOTIFY_SLIDE_MS = Motion.STOCK_NOTIFY_SLIDE;
     public static final long NOTIFY_HOLD_MS = Motion.STOCK_NOTIFY_HOLD;
-    public static final long PAGE_SWITCH_MS = Motion.STOCK_PAGE_SWITCH;
 
     /** The stock quick panel curve (0, 0, 0, 1): the theme's shared Curves.ENTER. */
     public static Interpolator panelInterpolator() {
@@ -134,7 +125,6 @@ public final class PanelTheme {
         return Ui.pxf(c, design);
     }
 
-    /** Drawn text at a design size in the theme's face: Inter, bold or regular. */
     /** A paint in a text role and colour: lumen-ui's {@link Ui#paint}. */
     public static TextPaint text(Context c, TextStyle s, int color) {
         return Ui.paint(c, s, color);

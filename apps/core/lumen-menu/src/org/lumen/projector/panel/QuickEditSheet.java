@@ -17,11 +17,11 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
 import org.lumen.projector.R;
+import org.lumen.ui.KeySound;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
-
 
 /**
  * The pencil editor's sheet in the side panel's place: a header, then the catalogue
@@ -408,7 +408,7 @@ final class QuickEditSheet extends FrameLayout {
 
         @Override
         public boolean onKeyUp(int keyCode, KeyEvent ev) {
-            if ((keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) && onOk != null && !ev.isCanceled()) {
+            if (KeySound.isOk(keyCode) && onOk != null && !ev.isCanceled()) {
                 onOk.run();
                 return true;
             }
@@ -417,7 +417,7 @@ final class QuickEditSheet extends FrameLayout {
 
         @Override
         public boolean onKeyDown(int keyCode, KeyEvent ev) {
-            if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) return true;
+            if (KeySound.isOk(keyCode)) return true;
             return super.onKeyDown(keyCode, ev);
         }
 

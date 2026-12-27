@@ -147,7 +147,7 @@ final class MenuWindow {
     /** A question on top of the page that is shown; the focus starts on Cancel, or on its yes where stock has it there. */
     void ask(CharSequence title, CharSequence message, CharSequence ok, boolean okFirst, Runnable yes) {
         if (!showing()) return;
-        Page p = DialogPanel.confirmPage(app, panel, title, message, ok, menu.s(R.string.lumen_m_cancel), () -> MenuController.safe("confirm", yes));
+        Page p = DialogPanel.confirmPage(app, panel::pop, title, message, ok, menu.s(R.string.lumen_m_cancel), () -> MenuController.safe("confirm", yes));
         if (okFirst) p.setInitialFocus(message == null ? 0 : 1);        // the message, then its two buttons
         panel.push(p);
     }
