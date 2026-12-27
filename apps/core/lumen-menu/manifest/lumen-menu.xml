@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What lumen-menu adds to the manifest of an app -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The Parental controls page: Lumen Home's parental state (ParentalProvider) -->
-    <uses-permission android:name="org.lumen.parental.permission.SETTINGS" />
     <!-- The Network popup's hotspot (lumen-system Hotspot, all signature level): start and stop Android's hotspot, read and write its name
         and password, its state and the name of the Wi-Fi network -->
     <uses-permission android:name="android.permission.TETHER_PRIVILEGED" />

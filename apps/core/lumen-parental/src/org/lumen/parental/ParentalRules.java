@@ -32,6 +32,14 @@ public final class ParentalRules {
         return s.childMode || s.range == ControlRange.GLOBAL;
     }
 
+    /**
+     * The one answer for every way to an app or an input: does it ask the password first? {@code locked}: the password of the power on was not typed
+     * yet; {@code limit}: the time of the session or of the day is used up ({@link #state}). Both hold also for what the parent has picked.
+     */
+    public static boolean asks(ParentalState s, String key, boolean locked, boolean limit) {
+        return s.lockOn && !HOME.equals(key) && (locked || limit || needsPin(s, key));
+    }
+
     /** One minute of use at day {@code day} and time {@code now}; returns the limit state after it. */
     public static LimitState tick(ParentalState s, int day, long now) {
         if (s.day != day) {
