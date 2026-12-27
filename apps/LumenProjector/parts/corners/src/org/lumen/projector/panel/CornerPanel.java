@@ -6,7 +6,6 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;
 
 import org.lumen.menu.OkPress;
 import org.lumen.projector.R;
@@ -18,9 +17,7 @@ import org.lumen.projector.geometry.CornerSession.Why;
 import org.lumen.projector.geometry.CornersIo;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.Way;
-import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
-import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.ui.Stay;
 
 /**
@@ -31,32 +28,23 @@ import org.lumen.projector.ui.Stay;
  * a held OK moves by single pixels from then on, or by the stock's step again; the gear shows the next view, a held gear takes
  * the correction away. BACK saves and leaves, as do HOME, sleep and two minutes without a key.
  */
-public final class CornerPanel extends Panel implements CornerSession.Card {
+public final class CornerPanel extends EdgeCard implements CornerSession.Card {
     private static final String TAG = "LumenCorners";
     private static final long SAME_NOTE_MS = 2_000;
-    /** The vendor went away before it was asked: the card must not wait for ever. */
-    private static final long START_MS = 6_000;
-    /** The same for the closing calls: the motors are free again after it. */
-    private static final long LEAVE_MS = 10_000;
 
-    private final Context app;
-    private final PanelHost windows;
     private final boolean closesIdle;
     private final int title;
-    private final Runnable back;
     private final CornerSession session;
     private final OkPress ok = new OkPress();
     private CornerView view;
     private CornerView.Look look = CornerView.Look.GRID;
-    private boolean leadsBack, refused;
+    private boolean refused;
     private long notedAt;
 
     private CornerPanel(Context app, PanelHost windows, CardVendor<CornersIo> vendor, int title, Runnable back) {
-        this.app = app;
-        this.windows = windows;
+        super(app, windows, back);
         this.closesIdle = vendor.closesIdle();
         this.title = title;
-        this.back = back;
         this.session = new CornerSession(vendor, this, SystemClock::uptimeMillis, SystemClock::sleep, line -> Log.i(TAG, line));
     }
 
@@ -111,21 +99,19 @@ public final class CornerPanel extends Panel implements CornerSession.Card {
     @Override public void saved() { Ui.main().post(() -> windows.note(app.getString(R.string.corners_saved))); }
 
     private static int text(Why why) {
-        switch (why) {
-            case KEYSTONE_RUNS: return R.string.lumen_auto_keystone_is_running_try;
-            case NO_CORNERS: return R.string.corners_not_read;
-            case OUTSIDE: return R.string.corners_outside;
-            case WRONG_ORDER: return R.string.corners_wrong_order;
-            case OUT_OF_REACH: return R.string.corners_out_of_reach;
-            case CHECK_REFUSES: return R.string.corners_check_refuses;
-            case NOT_APPLIED: return R.string.corners_not_applied;
-            default: return R.string.corners_no_answer;
-        }
+        return switch (why) {
+            case KEYSTONE_RUNS -> R.string.lumen_auto_keystone_is_running_try;
+            case NO_CORNERS -> R.string.corners_not_read;
+            case OUTSIDE -> R.string.corners_outside;
+            case WRONG_ORDER -> R.string.corners_wrong_order;
+            case OUT_OF_REACH -> R.string.corners_out_of_reach;
+            case CHECK_REFUSES -> R.string.corners_check_refuses;
+            case NOT_APPLIED -> R.string.corners_not_applied;
+            default -> R.string.corners_no_answer;
+        };
     }
 
     // ------------------------------------------------------------------ keys
-
-    @Override protected boolean takesMenuKey() { return true; }
 
     @Override protected void onMenuHeld() {
         session.key();
@@ -157,16 +143,6 @@ public final class CornerPanel extends Panel implements CornerSession.Card {
         return true;
     }
 
-    private static Way way(int code) {
-        switch (code) {
-            case KeyEvent.KEYCODE_DPAD_UP: return Way.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return Way.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: return Way.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: return Way.RIGHT;
-            default: return null;
-        }
-    }
-
     private void move(Way way, int repeat) {
         if (session.state() == State.RESET_FIRST) hint(R.string.corners_reset_needed, R.string.corners_reset_first);
         else if (!session.move(way, repeat)) hint(R.string.corners_limit, 0);
@@ -188,14 +164,6 @@ public final class CornerPanel extends Panel implements CornerSession.Card {
 
     @Override protected Stay stay() { return closesIdle ? Stay.CORNERS : Stay.OPEN; }
 
-    @Override protected boolean onBack() {
-        leadsBack = true;
-        return false;
-    }
-
-    /** The edge of the window is the edge of the picture on the wall, so it has to have every pixel of the display. */
-    @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context c) { return EdgeGrid.fullscreen(c, TAG); }
-
     @Override protected View onCreateView(Context c) {
         view = new CornerView(c, title, session);
         view.show(look);
@@ -204,18 +172,14 @@ public final class CornerPanel extends Panel implements CornerSession.Card {
 
     @Override protected void onShown(View root) {
         view.requestFocus();
-        root.setAlpha(0f);
-        root.animate().alpha(1f).setDuration(PanelTheme.PANEL_FADE_MS).start();
+        fadeIn(root);
     }
 
-    @Override protected void animateOut(View root, Runnable end) {
-        root.animate().cancel();
-        root.animate().alpha(0f).setDuration(PanelTheme.PANEL_EXIT_MS).withEndAction(end).start();
-    }
+    @Override protected void animateOut(View root, Runnable end) { fadeOut(root, end); }
 
     @Override protected void onDismissed() {
         session.close(() -> GeometryOwner.closed(this));
         Ui.main().postDelayed(() -> GeometryOwner.closed(this), LEAVE_MS);
-        if (leadsBack && back != null) back.run();
+        if (wayBack() != null) wayBack().run();
     }
 }

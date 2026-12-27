@@ -6,7 +6,6 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;
 
 import org.lumen.menu.OkPress;
 import org.lumen.menu.PictureSpot;
@@ -22,9 +21,7 @@ import org.lumen.projector.geometry.ZoomSession;
 import org.lumen.projector.geometry.ZoomSession.Due;
 import org.lumen.projector.geometry.ZoomSession.State;
 import org.lumen.projector.geometry.ZoomSession.Why;
-import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
-import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.ui.Stay;
 
 /**
@@ -35,32 +32,25 @@ import org.lumen.projector.ui.Stay;
  * held OK turns the page, OK shows the test chart, a held gear resets or does what the kind says ({@link ZoomKind.Gear}), and a short one
  * switches the small steps where the lens moves the picture. BACK leads back to the menu.
  */
-public final class ZoomPanel extends Panel implements ZoomSession.Card {
+public final class ZoomPanel extends EdgeCard implements ZoomSession.Card {
     private static final String TAG = "LumenZoom";
-    /** The vendor went away before it was asked, or with the closing calls: nobody waits for it for ever. */
-    private static final long START_MS = 6_000, LEAVE_MS = 10_000;
     /** What the stock's screens take beside the arrows and the volume keys. */
     private static final int LEFT_TOO = KeyEvent.KEYCODE_NUMPAD_5, RIGHT_TOO = KeyEvent.KEYCODE_NUMPAD_9, SMALLER_TOO = KeyEvent.KEYCODE_NUMPAD_4,
             BIGGER_TOO = KeyEvent.KEYCODE_NUMPAD_6;
 
-    private final Context app;
-    private final PanelHost windows;
     private final ZoomKind kind;
     private final boolean closesIdle;
-    private final Runnable back;
     private final ZoomSession session;
     private final OkPress ok = new OkPress();
     private final Runnable look = () -> due(Due.LOOK), rest = () -> due(Due.REST);
     private ZoomStage stage;
     private PictureSpot picture;
-    private boolean asks, leadsBack, refused;
+    private boolean asks, refused;
 
     private ZoomPanel(Context app, PanelHost windows, CardVendor<ZoomIo> vendor, ZoomKind kind, Runnable back) {
-        this.app = app;
-        this.windows = windows;
+        super(app, windows, back);
         this.kind = kind;
         this.closesIdle = vendor.closesIdle();
-        this.back = back;
         this.session = new ZoomSession(vendor, kind.sizes(), kind.shift(), this, SystemClock::uptimeMillis, SystemClock::sleep, line -> Log.i(TAG, line));
     }
 
@@ -115,8 +105,6 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
 
     // ------------------------------------------------------------------ keys
 
-    @Override protected boolean takesMenuKey() { return true; }
-
     @Override protected void onMenuHeld() {
         switch (kind.gear()) {
             case RESETS:
@@ -138,7 +126,7 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
             return true;
         }
         int size = kind.volumeSizes() ? volume(code) : 0;
-        Way way = way(code);
+        Way way = code == LEFT_TOO ? Way.LEFT : code == RIGHT_TOO ? Way.RIGHT : way(code);
         if (size == 0 && way == null) return false;
         if (asks) return true;
         if (first) session.key();
@@ -167,16 +155,6 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
         };
     }
 
-    private static Way way(int code) {
-        return switch (code) {
-            case KeyEvent.KEYCODE_DPAD_UP -> Way.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN -> Way.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT, LEFT_TOO -> Way.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT, RIGHT_TOO -> Way.RIGHT;
-            default -> null;
-        };
-    }
-
     private void shortGear() {
         if (asks) question(false);
         else if (kind.gear() == ZoomKind.Gear.STOPS) session.stop();
@@ -196,8 +174,7 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
             question(false);
             return true;
         }
-        leadsBack = true;
-        return false;
+        return super.onBack();
     }
 
     @Override protected void onFocus(boolean has) { if (!has) session.stop(); }
@@ -205,9 +182,6 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
     // ------------------------------------------------------------------ the window
 
     @Override protected Stay stay() { return closesIdle ? Stay.ADJUSTMENT : Stay.OPEN; }
-
-    /** The edge of the window is the edge of the picture on the wall, so it has to have every pixel of the display. */
-    @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context c) { return EdgeGrid.fullscreen(c, TAG); }
 
     @Override protected View onCreateView(Context c) {
         boolean moves = kind.shift() != ShiftIo.Kind.NONE;
@@ -259,14 +233,10 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
 
     @Override protected void onShown(View root) {
         stage.requestFocus();
-        root.setAlpha(0f);
-        root.animate().alpha(1f).setDuration(PanelTheme.PANEL_FADE_MS).start();
+        fadeIn(root);
     }
 
-    @Override protected void animateOut(View root, Runnable end) {
-        root.animate().cancel();
-        root.animate().alpha(0f).setDuration(PanelTheme.PANEL_EXIT_MS).withEndAction(end).start();
-    }
+    @Override protected void animateOut(View root, Runnable end) { fadeOut(root, end); }
 
     @Override protected void onDismissed() {
         Ui.main().removeCallbacks(look);
@@ -280,5 +250,5 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
         if (!kind.menuWaits()) lead();
     }
 
-    private void lead() { if (leadsBack && back != null) kind.back(back); }
+    private void lead() { if (wayBack() != null) kind.back(wayBack()); }
 }

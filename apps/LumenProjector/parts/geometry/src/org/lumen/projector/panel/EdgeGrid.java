@@ -29,14 +29,14 @@ final class EdgeGrid {
         return why == null ? 0 : why == GeometryOwner.Refusal.KEYSTONE ? R.string.lumen_auto_keystone_is_running_try : R.string.lumen_the_lens_is_moving;
     }
 
-    static WindowManager.LayoutParams fullscreen(Context c, String tag) {
+    static WindowManager.LayoutParams fullscreen(Context c) {
         WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         try {
             android.graphics.Point real = new android.graphics.Point();
             c.getSystemService(WindowManager.class).getDefaultDisplay().getRealSize(real);
             if (real.x > 0 && real.y > 0) { lp.width = real.x; lp.height = real.y; }
         } catch (Throwable t) {
-            Log.w(tag, "real display size: " + t);
+            Log.w("LumenGeometry", "real display size: " + t);
         }
         lp.x = 0;
         lp.y = 0;

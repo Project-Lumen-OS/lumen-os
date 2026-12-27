@@ -8,7 +8,6 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -19,7 +18,6 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.GeometryOwner;
-import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.ui.Stay;
@@ -38,7 +36,7 @@ import org.lumen.ui.theme.Theme.Text;
  * slow, the keys add up, the card shows at once where they lead, they go out in as few turns as possible, and the
  * vendor is read again 1.5 s after the last one.
  */
-public final class RotatePanel extends Panel {
+public final class RotatePanel extends EdgeCard {
     static final String TAG = "LumenRotate";
 
     private static final float STEP = 0.5f;
@@ -46,22 +44,17 @@ public final class RotatePanel extends Panel {
     private static final float TURN_MAX = 10f, SLOW_TURN_MAX = 45f;
     private static final long MIN_STEP_GAP_MS = 150;
     private static final long RESYNC_MS = 1_500;
-    /** The vendor went away before it was asked, or with the closing calls: nobody waits for it for ever. */
-    private static final long START_MS = 6_000, LEAVE_MS = 10_000;
 
-    private static final int WAIT = 0, READY = 1, FAILED = 2;
+    private enum State { WAIT, READY, FAILED }
 
     /** A rotation read was refused in this process: the row stays hidden. */
     private static volatile boolean sUnsupported;
 
-    private final Context app;
-    private final PanelHost windows;
     private final CardVendor<RotateIo> vendor;
     /** The keys add up. */
     private final boolean slow;
-    private final Runnable back;
-    private volatile int state = WAIT;
-    private volatile boolean inFlight, closed, leadsBack, active, moved;
+    private volatile State state = State.WAIT;
+    private volatile boolean inFlight, closed, active, moved;
     private volatile long lastStepAt;
     private volatile float min, max, cur, opened;
     /** {@link #slow}: what the main thread adds and the vendor's takes, under the lock: degrees still to send, positive = clockwise. */
@@ -75,11 +68,9 @@ public final class RotatePanel extends Panel {
     private final OkPress okPress = new OkPress();
 
     private RotatePanel(Context app, PanelHost windows, CardVendor<RotateIo> vendor, boolean slow, Runnable back) {
-        this.app = app;
-        this.windows = windows;
+        super(app, windows, back);
         this.vendor = vendor;
         this.slow = slow;
-        this.back = back;
     }
 
     public static boolean isUnsupported() { return sUnsupported; }
@@ -102,7 +93,7 @@ public final class RotatePanel extends Panel {
         }
         GeometryOwner.opened(GeometryOwner.Tool.ROTATION, p);
         if (!vendor.run(p::enter)) p.fail(R.string.rot_unavailable, "not queued");
-        Ui.main().postDelayed(() -> { if (p.state == WAIT) p.fail(R.string.rot_unavailable, "the vendor did not answer"); }, START_MS);
+        Ui.main().postDelayed(() -> { if (p.state == State.WAIT) p.fail(R.string.rot_unavailable, "the vendor did not answer"); }, START_MS);
         return true;
     }
 
@@ -128,7 +119,7 @@ public final class RotatePanel extends Panel {
             cur = opened = r[2];
             Log.i(TAG, "rotation from " + r[0] + " to " + r[1] + ", now " + r[2]);
             io.supported();
-            state = READY;
+            state = State.READY;
             ui(this::render);
             if (closed) exitNow(io, "closed during enter");
         } catch (Throwable t) {
@@ -148,7 +139,7 @@ public final class RotatePanel extends Panel {
     /** One step towards {@code clockwise}, or (undo) back to the opening angle, between two fresh reads. */
     private void step(RotateIo io, Boolean clockwise) {
         try {
-            if (state != READY || closed) return;
+            if (state != State.READY || closed) return;
             float now = io.rotation()[2];
             boolean cw;
             float deg;
@@ -184,7 +175,7 @@ public final class RotatePanel extends Panel {
     /** {@link #slow}: sends what the keys queued, as few turns as possible, then lets the main thread re-read later. */
     private void drain(RotateIo io) {
         try {
-            while (state == READY && !closed) {
+            while (state == State.READY && !closed) {
                 float deg;
                 synchronized (lock) {
                     if (undo) { pending = opened - cur; undo = false; }
@@ -212,7 +203,7 @@ public final class RotatePanel extends Panel {
 
     /** Main thread, 1.5 s after the last turn: one read, unless more steps came meanwhile. */
     private void resync(int g) {
-        if (g != gen || inFlight || closed || state != READY) return;
+        if (g != gen || inFlight || closed || state != State.READY) return;
         vendor.run(io -> {
             if (g != gen || inFlight || closed) return;
             try {
@@ -228,10 +219,6 @@ public final class RotatePanel extends Panel {
 
     @Override
     protected Stay stay() { return vendor.closesIdle() ? Stay.ADJUSTMENT : Stay.OPEN; }
-
-    /** The remote's gear is this card's MENU (org.lumen.projector.ui.KeyTools). */
-    @Override
-    protected boolean takesMenuKey() { return true; }
 
     /** Back to the start, with a held gear as on every page that adjusts the picture (stock RotateWind: the reset in its side menu). */
     @Override
@@ -254,7 +241,7 @@ public final class RotatePanel extends Panel {
 
     /** One step, {@code null}: the way back to the angle of the start. */
     private void turn(Boolean clockwise) {
-        if (state != READY) return;
+        if (state != State.READY) return;
         if (!slow) {
             if (inFlight || SystemClock.uptimeMillis() - lastStepAt < MIN_STEP_GAP_MS) return;
             inFlight = true;
@@ -284,17 +271,13 @@ public final class RotatePanel extends Panel {
     /** {@link #slow}: the angle the queued steps lead to, shown at once (the projector catches up). */
     private void showTarget() {
         if (value == null) return;
-        float t;
-        synchronized (lock) { t = undo ? opened : cur + pending; }
-        float a = Math.round(t * 10f) / 10f;
-        value.setText(String.format(Locale.ROOT, "%+.1f°", a == 0f ? 0f : a));
-        status.setText("");
+        synchronized (lock) { show(undo ? opened : cur + pending); }
     }
 
-    @Override
-    protected boolean onBack() {
-        leadsBack = true;
-        return false;
+    private void show(float angle) {
+        float a = Math.round(angle * 10f) / 10f;
+        value.setText(String.format(Locale.ROOT, "%+.1f°", a == 0f ? 0f : a));
+        status.setText("");
     }
 
     @Override
@@ -310,14 +293,14 @@ public final class RotatePanel extends Panel {
         });
         if (queued) Ui.main().postDelayed(left, LEAVE_MS);
         else left.run();
-        if (leadsBack && back != null) back.run();
+        if (wayBack() != null) wayBack().run();
     }
 
     /** The card closes and says why, once. */
     private void fail(int text, String why) {
-        if (state == FAILED || !isShowing()) return;
+        if (state == State.FAILED || !isShowing()) return;
         Log.w(TAG, "unavailable: " + why);
-        state = FAILED;
+        state = State.FAILED;
         leadsBack = true;
         windows.note(app.getString(text));
         windows.dismiss(this);
@@ -327,11 +310,6 @@ public final class RotatePanel extends Panel {
     protected void onShown(View root) {
         super.onShown(root);
         content.requestFocus();
-    }
-
-    @Override
-    protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-        return EdgeGrid.fullscreen(c, TAG);
     }
 
     @Override
@@ -358,10 +336,7 @@ public final class RotatePanel extends Panel {
     }
 
     private void render() {
-        if (value == null || state != READY) return;
-        float a = Math.round(cur * 10f) / 10f;
-        value.setText(String.format(Locale.ROOT, "%+.1f°", a == 0f ? 0f : a));
-        status.setText("");
+        if (value != null && state == State.READY) show(cur);
     }
 
     private void say(int res) {
