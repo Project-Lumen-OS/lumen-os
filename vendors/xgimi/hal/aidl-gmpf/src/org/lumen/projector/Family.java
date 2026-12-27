@@ -12,48 +12,30 @@ import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.Mode3D;
-import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.AidlRows;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfSignalReader;
-import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.StrNotice;
 
 /**
- * What the AIDL gmpf family (the Z9X HB, its three model codes) answers where the one projector core asks its family
- *. Every HAL family adapter has this class with the same members:
- * the core is one class per function, the family's stock is the values and the HAL reads here.
+ * What only the AIDL gmpf family (the Z9X HB line) answers where the app asks its family. Every adapter has a class of this name.
  */
-public final class Family {
+public final class Family extends FamilyBase {
     private Family() {}
 
     private static final ProjectorModules MODULES = new GmpfModules(
             // the runtime 3D that the stock menu hides, for Lumen Core's capability stereo
             ModuleStep.of("RuntimeStereoHal", () -> RuntimeStereoHal.install(HalController.peek().appContext())));
-    private static final KeyActions KEYS = new GmpfKeys();
     private static final MenuParts MENU = new GmpfMenu(AidlRows::menu, true);
 
     /** The parts of the app in their start order. */
     public static ProjectorModules modules() { return MODULES; }
 
-    /** What the keys of the remote do. */
-    public static KeyActions keys() { return KEYS; }
-
     /** What the shared menu has here. */
     public static MenuParts menu() { return MENU; }
-
-    /**
-     * power.VendorSleep, HAL thread: the stock prepare's vendor calls (power/StrPrepare, power/GmpfStrVendor) on
-     * the HB (G0118, G0130 6.16.24, G0148 6.17.12): IPowerManager 6, whose type 0 releases gmpf_wake_lock
-     * (PowerManagerImpl.goToSleep, Ghidra on both gmpf-service builds); without it only the first sleep after a cold
-     * boot reached STR (GitHub issue 5); null when the HAL has no goToSleep.
-     */
-    public static org.lumen.projector.power.StrPrepare.Vendor strVendor(GmpfClient g) {
-        return org.lumen.projector.power.GmpfStrVendor.of(g);
-    }
 
     /**
      * power.StandbyActivity: after a wake by OK the window keeps the focus until the waking press is released
@@ -150,19 +132,11 @@ public final class Family {
 
     /** GmpfModules: direct boot aware, the modules start once the user is unlocked. */
     public static final boolean DIRECT_BOOT = true;
-    /** The unit's model code (core UnitModel), "" when unknown. */
-    private static volatile String sModel = "";
 
-    public static String model() { return sModel; }
-
-    /**
-     * GmpfModules, before HalController: the feature table (AidlFeatures) of the unit's model code (UnitModel) and the
-     * model's picture modes.
-     */
+    /** GmpfModules, before HalController: what the unit is, and which features its stock has. */
     public static void init(Context app, String model) {
         AidlFeatures.init(app, model);
-        sModel = model == null ? "" : model;
-        PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET));
+        unit(app, model);
     }
 
     /** GmpfModules: the audio policy of this family needs no wait, {@code r} runs now. */
@@ -199,15 +173,6 @@ public final class Family {
         if (org.lumen.projector.panel.ColorSpaceRule.aiMode(pictureMode)) return "rules_ai_mode";
         if (FamilyColorSpace.boostRefused(g2)) return "rules_not_boost";
         return null;
-    }
-
-    /**
-     * The picture rows: this model's stock has the Boost step of the light slider (feature.xml
-     * support_brightness_boost 1 / 2, one list per model code). Without it the vendor holds lens mode 1 as the normal
-     * state of most picture modes: no Boost refusal and no 151(0) on a light step, as stock.
-     */
-    public static boolean boostStep() {
-        return GmpfFeatureList.boostStepForModel(sModel);
     }
 
     // ---- GmpfZoom: the HB lens (stock G0130 newsettings ZoomStateView)
@@ -249,42 +214,16 @@ public final class Family {
         return ok;
     }
 
-    /** cec.EarcLink: the log tag and the thread of the eARC link watch. */
-    public static final String EARC_TAG = "LumenEarc", EARC_THREAD = "lumen-earc";
-
-    /** cec.EarcLink: one getEARCStatus read (HB TV 79) on the HAL thread, its value to status there. */
-    public static void earcStatus(java.util.function.IntConsumer status) {
-        Hal.run((g, g2) -> {
-            int s = g.getEarcStatus();
-            status.accept(s);
-        });
-    }
-
-    /** cec.EarcLink: r after every HAL (re)connect. */
-    public static void whenHalConnected(Runnable r) {
-        Hal.addConnectedListener(r);
-    }
-
-    /** cec.EarcLink: the HAL is connected now. */
-    public static boolean halReady() {
-        return Hal.isReady();
-    }
-
-    /** cec.EarcLink: this boot's id (the output it connected is stored with it). */
-    public static String bootId() {
-        return Hal.bootId();
-    }
-
-    // ---- the log tags and thread names of the core classes that name their family (ManualFocusWindow)
-    /** The prefix of the core classes' log tags on this family. */
-    public static final String TAG_PREFIX = "Lumen";
-    /** The prefix of the core classes' thread names and preference files on this family. */
-    public static final String THREAD_PREFIX = "z9x";
-
     // ---- HalController
     /** HalController: what this family's vendor expects at power-on. */
     static Handshake handshake(HalController hc) {
-        return new AidlHandshake(hc);
+        return AidlHandshake.of(hc);
+    }
+
+    /** HalController: the vendor's services in the diagnostics. */
+    static void describe(HalController hc, StringBuilder out) {
+        HalController.line(out, "HAL", hc.isConnected() ? "connected (System, Power, Focus)"
+                : hc.client().refused() ? "refused (an interface that this Lumen OS does not know)" : "not connected");
     }
 
     /** HalController, HAL thread: the vendor saw the picture leave the screen (event 120): the stock card with its button. */
@@ -292,70 +231,6 @@ public final class Family {
         Ui.main().post(() -> HbCurtainGuide.show(app));
     }
 
-    // ---- ManualFocusWindow: the HAL state before the window opens and once it is on screen, its focus motor
-    /** ManualFocusWindow.open: true (and the notice shown) while the HAL is not connected. */
-    static boolean focusOpenRefused(Context ctx) {
-        if (!HalController.get(ctx).isConnected()) { HalController.get(ctx).sayNotReady(); return true; }
-        return false;
-    }
-
-    /** ManualFocusWindow.onOpened: nothing to refuse once the window is up. */
-    static boolean focusResumeRefused(Context ctx) {
-        return false;
-    }
-
-    /** ManualFocusWindow: the focus motor of this family's HAL. */
-    static MotorController focusMotor(Context ctx) {
-        return HalController.get(ctx).motor();
-    }
-
-    /** power.StandbyStateProvider "cec_wake": the CEC wake request of org.lumen.tvinput, answered by the cec module. */
-    public static android.os.Bundle cecWake(Context ctx, android.os.Bundle extras) {
-        return org.lumen.projector.cec.CecPolicy.onWakeRequest(extras);
-    }
-
-    /** The NUI fifo reader of the gmpf vendor service: 148 / 152 / 114 only with it up (eye/EyeGuard). */
-    public static final String NUI_READY_PROP = org.lumen.projector.hal.GmpfClient.NUI_READY_PROP;
-
-    public static boolean nuiReaderReady() {
-        return org.lumen.projector.hal.GmpfClient.nuiReaderReady();
-    }
-
     /** No vendor UI watchdog on the HB: its calls (DisplayManager 99 / 100) are not reviewed yet (vendors/xgimi/hal-tables/gmpf-aidl/banned.tsv). */
     public static void eyeWatchdog(boolean on) {
     }
-
-    /** recents.RecentsActivity, the voice: the window of the eye protection is over the picture. */
-    public static boolean eyeCovered(Context c) {
-        return org.lumen.projector.eye.EyeGuard.isActive();
-    }
-
-    /**
-     * The auto-keystone overlay (ak/AkOverlay): this family's stock draws the AK screens, ak/AkScreen, in the pattern the
-     * unit's feature list picks (ControllerAkHost.forFeatures; the G0130 list keeps the config.yaml lattice).
-     */
-    public static void akInstall(Context ctx) {
-        org.lumen.projector.ak.AkScreen.install(ctx, org.lumen.projector.ak.ControllerAkHost.forFeatures(
-                GmpfFeatureList.read(sModel)));
-    }
-
-    public static void akLocaleChanged() {
-        org.lumen.projector.ak.AkScreen.onLocaleChanged();
-    }
-
-    public static boolean akActive() {
-        return org.lumen.projector.ak.AkScreen.isActive();
-    }
-
-    public static boolean akEvent(int type, String value) {
-        return org.lumen.projector.ak.AkScreen.onFocusEvent(type, value);
-    }
-
-    /** setup/SetupBridgeProvider: the remote module starts with the app (remote_state never says "starting"). */
-    public static final boolean REMOTE_STARTS_LATE = false;
-
-    /** game/HdmiEventReceiver: the standby, the HDMI source, the relink and the game mode (game/HdmiEvents). */
-    public static void hdmiEvent(Context ctx, android.content.Intent intent) {
-        org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
-    }
-}

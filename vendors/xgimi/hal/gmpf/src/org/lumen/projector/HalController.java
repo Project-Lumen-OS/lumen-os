@@ -12,15 +12,14 @@ import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.ManualFocus;
-import org.lumen.projector.panel.GmpfCorners;
-import org.lumen.projector.power.MotionHold;
+import org.lumen.projector.panel.BootMark;
 
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.EnumMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Owner of the vendor's gmpf HAL in the app, one per process, for both families of XGIMI (HIDL: the Z9X and the RS 20 line,
@@ -46,15 +45,6 @@ final class HalController {
 
     private static final long RECONNECT_MIN_MS = 500;
     private static final long RECONNECT_MAX_MS = 10_000;
-
-    interface ToggleResult {
-        /** Main thread. Value null = unknown (not connected / error). */
-        void onToggles(Map<HalToggle, Boolean> values);
-    }
-
-    interface TextResult {
-        void onText(String text);
-    }
 
     private static volatile HalController sInstance;
 
@@ -154,11 +144,8 @@ final class HalController {
         });
     }
 
-    /** Handshake: the vendor is one that this Lumen OS does not know ({@link GmpfClient#refused}). */
-    void vendorRefused() { tellRefusal(); }
-
-    /** The user reads it once in a boot, when there is a screen to read it on. */
-    private void tellRefusal() {
+    /** The vendor is one that this Lumen OS does not know ({@link GmpfClient#refused}): the user reads it once in a boot, when there is a screen to read it on. */
+    void tellRefusal() {
         if (!bootOver || refusalTold || !client.refused()) return;
         refusalTold = true;
         Ui.main().post(() -> UnknownFirmware.show(app));
@@ -216,17 +203,10 @@ final class HalController {
         if (!state.edit().putString(key, boot).commit()) Log.e(TAG, "could not persist " + key);
     }
 
-    /** /proc/sys/kernel/random/boot_id, or null when unreadable (also exposed as Hal.bootId). */
+    /** The kernel's id of this boot, null when it cannot be read. */
     static String bootId() {
-        try (InputStream in = new FileInputStream("/proc/sys/kernel/random/boot_id")) {
-            byte[] buf = new byte[64];
-            int n = in.read(buf);
-            if (n <= 0) return null;
-            String s = new String(buf, 0, n, StandardCharsets.US_ASCII).trim();
-            return s.length() >= 16 ? s : null;
-        } catch (IOException | RuntimeException e) {
-            return null;
-        }
+        String id = BootMark.bootId();
+        return id.isEmpty() ? null : id;
     }
 
     // ================================================================== death / reconnect
@@ -275,8 +255,7 @@ final class HalController {
      * GmpfZoom, EarcLink...): their hooks would wait for the next reconnect, and their recovery is for this case
      * (seen on a Z9X HB: a dim lamp stayed dim after a reboot).
      */
-    private final java.util.Set<Runnable> firedHooks =
-            java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private final Set<Runnable> firedHooks = Collections.newSetFromMap(new IdentityHashMap<>());
 
     /** Runs, once, the connect hooks added after the last connect fired (end of App.startModules). Any thread. */
     void runLateConnectHooks() {
@@ -299,16 +278,11 @@ final class HalController {
     /** A switch that the family's stock lacks is neither read (its value stays null = unknown) nor written, whoever asks. */
     private static boolean has(HalToggle t) { return Family.setupHas(t.name()); }
 
-    void readToggles(ToggleResult cb) {
-        hal.post(() -> {
-            Map<HalToggle, Boolean> m = new EnumMap<>(HalToggle.class);
-            for (HalToggle t : HalToggle.values()) m.put(t, connected && has(t) ? safeGet(t) : null);
-            Ui.main().post(() -> cb.onToggles(m));
-        });
-    }
+    /** {@code cb}, on the main thread: every switch with its value, null where it is not known. */
+    void readToggles(Consumer<Map<HalToggle, Boolean>> cb) { hal.post(() -> tellToggles(cb)); }
 
     /** Called only on a user click. Sets, then reads back. */
-    void setToggle(HalToggle t, boolean on, ToggleResult cb) {
+    void setToggle(HalToggle t, boolean on, Consumer<Map<HalToggle, Boolean>> cb) {
         hal.post(() -> {
             if (!connected) {
                 sayNotReady();
@@ -316,65 +290,40 @@ final class HalController {
                 Log.i(TAG, "toggle " + t + " refused: this family has none");
             } else {
                 try {
-                    set(t, on);
+                    t.set.to(app, client, on);
                     Log.i(TAG, "toggle " + t + " -> " + on);
                 } catch (Throwable e) {
                     Log.w(TAG, "toggle " + t + ": " + e);
                     Ui.toast(app, R.string.toast_failed);
                 }
             }
-            Map<HalToggle, Boolean> m = new EnumMap<>(HalToggle.class);
-            for (HalToggle x : HalToggle.values()) m.put(x, connected && has(x) ? safeGet(x) : null);
-            Ui.main().post(() -> cb.onToggles(m));
+            tellToggles(cb);
         });
     }
 
-    private Boolean safeGet(HalToggle t) {
+    private void tellToggles(Consumer<Map<HalToggle, Boolean>> cb) {
+        Map<HalToggle, Boolean> now = new EnumMap<>(HalToggle.class);
+        for (HalToggle t : HalToggle.values()) now.put(t, connected && has(t) ? read(t) : null);
+        Ui.main().post(() -> cb.accept(now));
+    }
+
+    private Boolean read(HalToggle t) {
         try {
-            switch (t) {
-                case POWER_ON_AF: return client.getPowerOnAf();
-                case POWER_ON_AK: return client.getPowerOnAk();
-                case MOVE_AF: return client.getMoveAf();
-                case MOVE_AK: return GmpfCorners.pausedForAngles(app) || client.getMoveAk();
-                case CURTAIN_FIT: return client.getCurtainFit();
-                case OBSTACLE: return client.getObstacleAvoid();
-                case POWER_ON_MUSIC: return client.getPowerOnMusic();
-                default: return null;
-            }
+            return t.get.of(app, client);
         } catch (Throwable e) {
             Log.w(TAG, "get " + t + ": " + e);
             return null;
         }
     }
 
-    /** Fit to screen and obstacle avoidance go together: the shared Hal helpers (same sequence as the quick panel). */
-    private void set(HalToggle t, boolean on) throws Exception {
-        switch (t) {
-            case POWER_ON_AF: client.setPowerOnAf(on); break;
-            case POWER_ON_AK: client.setPowerOnAk(on); break;
-            case MOVE_AF:
-                MotionHold.userSetFocus();
-                client.setMoveAf(on);
-                break;
-            case MOVE_AK:                                       // on every mount, the ceiling too, as stock
-                MotionHold.userSetKeystone();
-                GmpfCorners.resumeAfterAngles(app, client);
-                client.setMoveAk(on);
-                break;
-            case CURTAIN_FIT: Hal.setCurtainFitCoupled(client, on); break;      // ON also obstacle ON
-            case OBSTACLE: Hal.setObstacleAvoidCoupled(client, on); break;      // OFF also fit OFF
-            case POWER_ON_MUSIC: client.setPowerOnMusic(on); break;
-            default: break;
-        }
-    }
-
     // ================================================================== diagnostics
-    void readDiagnostics(TextResult cb) {
+    void readDiagnostics(Consumer<String> cb) {
         hal.post(() -> {
             StringBuilder sb = new StringBuilder();
             line(sb, "ro.lumen.version", prop("ro.lumen.version"));
             line(sb, "vendor.xgimi.ledOn", prop("vendor.xgimi.ledOn"));
-            handshake.describe(sb);
+            Family.describe(this, sb);
+            line(sb, "Handshake", handshake.stage());
             if (connected) {
                 try {
                     line(sb, "systemUIState / bootAnimState", client.getSystemUiState() + " / " + client.getBootAnimState());
@@ -385,7 +334,7 @@ final class HalController {
             line(sb, "Focus motor", motor.describe());
             sb.append(focus.log);
             String text = sb.toString();
-            Ui.main().post(() -> cb.onText(text));
+            Ui.main().post(() -> cb.accept(text));
         });
     }
 
