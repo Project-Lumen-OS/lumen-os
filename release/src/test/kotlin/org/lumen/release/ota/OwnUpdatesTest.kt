@@ -7,7 +7,10 @@ import java.nio.file.Path
 import java.time.Instant
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.models.Json
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
 import org.lumen.models.ReleaseVersion
 import org.lumen.models.TrialVersion
 import org.lumen.release.Certificates
@@ -34,7 +37,7 @@ class OwnUpdatesTest {
     }) {}
     private fun image(version: String, name: String = "system.img", change: MadeImage.() -> Unit = {}) = MadeImage(dir.resolve("image-$version"), checkout, MODEL, version, name).apply(change).write()
     private fun trial(image: MadeImage, follows: (ReleaseVersion) -> Unit = {}) = own().trial(model, image.file, work) { _, next -> follows(next) }
-    private fun said(stick: Path) = Json.parse(Files.readAllBytes(stick.resolve("update-public-beta.json"))) as Json.Table
+    private fun said(stick: Path) = readJsonObject(Files.readAllBytes(stick.resolve("update-public-beta.json")))
     private fun files(stick: Path) = Files.list(stick).use { all -> all.map { "${it.fileName}" }.sorted().toList() }
 
     @Test fun `the stick with a trial`() {
@@ -50,7 +53,7 @@ class OwnUpdatesTest {
         assertThat(listOf(said.text("version"), said.text("channel"), said.text("device"))).containsExactly(TRIAL, "public-beta", "z9x").inOrder()
         assertThat(said.number("version_code")).isEqualTo(1010021)
         // It names an address that no release has, and the file on the stick has its name.
-        assertThat((said.row("packages").single() as Json.Table).text("url")).endsWith("/z9x-1.1.0-beta21-trial1/lumen-os-1.1.0-beta21-trial1-nogms-full-ota.zip")
+        assertThat(said.tables("packages").single().text("url")).endsWith("/z9x-1.1.0-beta21-trial1/lumen-os-1.1.0-beta21-trial1-nogms-full-ota.zip")
         assertThat(said.number("build_utc")).isAtLeast(before)
         val pack = FinishedPackage(stick.resolve("lumen-os-1.1.0-beta21-trial1-nogms-full-ota.zip"), null)
         assertThat(pack.payload.new.sha256).isEqualTo(sha256(image.file).hex())

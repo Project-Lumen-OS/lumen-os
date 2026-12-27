@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.catalogue
 
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJsonObject
 import org.lumen.models.Models
 import org.lumen.release.Certificate
 import org.lumen.release.need
@@ -26,7 +29,7 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
     /** False if what is out says all of it already. Without [really] nothing goes up. [now] is the serial if no higher one is out. */
     fun run(now: Long, really: Boolean, make: (Long) -> Catalogue): Boolean {
         val live = lists.associateWith(::live)
-        val out = live.mapValues { Json.parse(it.value) as Json.Table }
+        val out = live.mapValues { readJsonObject(it.value) }
         val catalogue = make(maxOf(now, out.values.maxOf { it.number(SERIAL) } + 1))
         val new = lists.associateWith { list -> AppRules.demand(catalogue, list); catalogue.text(list, out[list]) }
         if (lists.all { said(new.getValue(it).encodeToByteArray()) == said(live.getValue(it)) }) return false
@@ -34,8 +37,8 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
             Files.createDirectories(folder)
             for ((list, text) in new) { Files.writeString(file(list), text); Files.deleteIfExists(signature(list)) }
         }
-        for ((list, was) in out) for (line in ListChanges.of(was, Json.parse(Files.readAllBytes(file(list))) as Json.Table)) say("${list.file}: $line")
-        val serial = (Json.parse(Files.readAllBytes(file(lists.first()))) as Json.Table).number(SERIAL)
+        for ((list, was) in out) for (line in ListChanges.of(was, readJsonObject(Files.readAllBytes(file(list))))) say("${list.file}: $line")
+        val serial = readJsonObject(Files.readAllBytes(file(lists.first()))).number(SERIAL)
         sign(folder, serial, lists.map { it.file })
         say("ok   the lists $serial are signed")
         for (list in lists) {
@@ -53,12 +56,12 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
     }
 
     /** What a list says beside its serial, whatever the order of its projectors is. */
-    private fun said(bytes: ByteArray): Json = (Json.parse(bytes) as Json.Table).let { it.with(SERIAL, 0).with("models", Json.Table(ListChanges.rows(it))) }
+    private fun said(bytes: ByteArray): JsonObject = readJsonObject(bytes).let { jsonObject(it.asMap() - SERIAL + ("models" to ListChanges.rows(it))) }
 
     /** Whether the files of an earlier run still say what [new] says, and may go in the place of [live]. */
     private fun keeps(new: Map<LiveList, String>, live: Map<LiveList, ByteArray>): Boolean = lists.all { list ->
         val before = file(list).takeIf(Files::isRegularFile)?.let(Files::readAllBytes) ?: return false
-        said(before) == said(new.getValue(list).encodeToByteArray()) && (before.contentEquals(live[list]) || (Json.parse(before) as Json.Table).number(SERIAL) > (Json.parse(live.getValue(list)) as Json.Table).number(SERIAL))
+        said(before) == said(new.getValue(list).encodeToByteArray()) && (before.contentEquals(live[list]) || readJsonObject(before).number(SERIAL) > readJsonObject(live.getValue(list)).number(SERIAL))
     }
 
     /** The signature goes first. Until the list follows, an app keeps the one that it has. */

@@ -16,6 +16,7 @@ val formats = files(listOf("plan", "packaging-adapter").map { rootDir.resolve("i
 // The tests borrow its small packages, modules and file systems.
 val lab = configurations.create("lab") { isCanBeConsumed = false }
 dependencies {
+    implementation(libs.gson)
     implementation(files(formats).builtBy(":image-plan:compilePackagingAdapter"))
     lab(project(":image-plan-test", "lab"))
     testImplementation(files(lab))

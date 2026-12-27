@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.approval
 
+import com.google.gson.JsonElement
+import com.google.gson.JsonNull
+import com.google.gson.JsonObject
+import com.google.gson.JsonPrimitive
 import java.time.Duration
 import java.time.Instant
 import java.time.format.DateTimeParseException
-import org.lumen.models.Json
+import org.lumen.imageplan.items
 
 /** A person as GitHub knows him. A login can be given up and taken by somebody else, the number cannot. */
 internal data class Approver(val login: String, val id: Long)
@@ -21,7 +25,7 @@ internal class NotApproved(reason: String) : IllegalArgumentException(reason)
  *
  * The environments of the public repository ask the owner. What they do not give is asked here: that a reviewer who was added in the settings opens nothing ([people]).
  */
-internal class PublicRun(number: Long, run: Json, private val reviews: Json, private val jobs: Json, main: Json, private val now: Instant, private val people: List<Approver> = APPROVERS) {
+internal class PublicRun(number: Long, run: JsonElement, private val reviews: JsonElement, private val jobs: JsonElement, main: JsonElement, private val now: Instant, private val people: List<Approver> = APPROVERS) {
     /** The button may be pressed on for a job that has failed. GitHub asks the owner again then, so each attempt has approvals of its own. */
     val attempt: Int
     val commit: String
@@ -29,22 +33,22 @@ internal class PublicRun(number: Long, run: Json, private val reviews: Json, pri
     val title: String
 
     init {
-        val table = run as? Json.Table ?: no("GitHub has no such run")
+        val table = run as? JsonObject ?: no("GitHub has no such run")
         need(table.said("id") == "$number") { "GitHub has answered about another run" }
         need(listOf("repository", "head_repository").all { table.under(it).said("full_name") == Button.PUBLIC }) { "it is from another repository than ${Button.PUBLIC}" }
         need(table.said("path") == Button.WORKFLOW) { "it is a run of another workflow than ${Button.WORKFLOW}" }
         need(table.said("event") == "workflow_dispatch" && table.said("head_branch") == "main") { "it was not started by hand on main" }
-        need(table["conclusion"] == Json.Word("null")) { "it has ended with ${table.said("conclusion").ifEmpty { "nothing that GitHub says" }}" }
+        need(table["conclusion"] is JsonNull) { "it has ended with ${table.said("conclusion").ifEmpty { "nothing that GitHub says" }}" }
         attempt = table.said("run_attempt").toIntOrNull()?.takeIf { it > 0 } ?: no("GitHub does not say which attempt it is")
         commit = table.said("head_sha").takeIf(Button.commit::matches) ?: no("GitHub names no commit of it")
-        val way = main as? Json.Table ?: Json.Table(emptyMap())
+        val way = main as? JsonObject ?: JsonObject()
         need(way.said("status") in setOf("ahead", "identical") && way.under("merge_base_commit").said("sha") == commit) { "its commit is not on main" }
         title = table.said("display_title")
     }
 
     /** Who has let go the job with one of these [names] behind [environment]. It has to be at work now: GitHub starts it only behind the approval, for this attempt too. */
     fun approved(environment: String, names: Set<String>): String {
-        val job = (jobs as? Json.Table)?.get("jobs").rows().singleOrNull { it.said("name") in names } ?: no("it has no job ${names.joinToString(" or ") { "\"$it\"" }}, so the approval is for something else")
+        val job = (jobs as? JsonObject)?.get("jobs").rows().singleOrNull { it.said("name") in names } ?: no("it has no job ${names.joinToString(" or ") { "\"$it\"" }}, so the approval is for something else")
         need(job.said("status") == "in_progress") { "its job \"${job.said("name")}\" is not at work: ${job.said("status")}" }
         val began = try { Instant.parse(job.said("started_at")) } catch (_: DateTimeParseException) { no("GitHub does not say when its job began") }
         need(Duration.between(began, now).let { it > SKEW.negated() && it < VALID }) { "its job began more than ${VALID.toHours()} hours ago" }
@@ -63,8 +67,8 @@ internal class PublicRun(number: Long, run: Json, private val reviews: Json, pri
         fun no(reason: String): Nothing = throw NotApproved(reason)
         inline fun need(good: Boolean, reason: () -> String) { if (!good) no(reason()) }
         /** A text, a number or a word, and nothing where there is none. */
-        fun Json.Table.said(key: String): String = when (val value = get(key)) { is Json.Text -> value.of; is Json.Word -> value.of; else -> "" }
-        fun Json.Table.under(key: String): Json.Table = get(key) as? Json.Table ?: Json.Table(emptyMap())
-        fun Json?.rows(): List<Json.Table> = (this as? Json.Row)?.of.orEmpty().filterIsInstance<Json.Table>()
+        fun JsonObject.said(key: String): String = (get(key) as? JsonPrimitive)?.asString.orEmpty()
+        fun JsonObject.under(key: String): JsonObject = get(key) as? JsonObject ?: JsonObject()
+        fun JsonElement?.rows(): List<JsonObject> = items().filterIsInstance<JsonObject>()
     }
 }

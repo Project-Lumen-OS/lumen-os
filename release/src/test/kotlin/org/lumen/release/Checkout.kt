@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release
 
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.lumen.imageplan.jsonObject
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
 
@@ -19,6 +21,9 @@ object Checkout {
 }
 
 fun version(said: String): ReleaseVersion = checkNotNull(ReleaseVersion.read(said)) { said }
+
+/** The same table with another value for [key], in its place or at the end. */
+fun JsonObject.with(key: String, value: Any?): JsonObject = jsonObject(asMap() + (key to value))
 
 /** Why [act] refuses to go on. */
 fun refusal(act: () -> Unit): String = "${assertThrows(Exception::class.java, act).message}"

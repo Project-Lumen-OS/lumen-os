@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release
 
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import org.lumen.imageplan.jsonObject
 import org.lumen.models.InstallFlow
 import org.lumen.models.Model
 import org.lumen.models.OtaEngine
@@ -66,6 +69,10 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion, /** Wha
             if (tag != channelTag || channels.any { it.name == name }) model.refuse(Model.CATALOG, "stable_manifest", "is a channel of its own on $channelTag")
             Channel(name, true)
         }
+
+        /** What [said], the file of a [channel], says in another way than this release: the key with the right value. */
+        fun differs(channel: String, said: JsonObject): Map<String, JsonElement> =
+            jsonObject("device" to wire, "channel" to channel, "version" to "$version", "version_code" to code).asMap().filter { (key, value) -> said[key] != value }
 
         private fun channel(key: String): Pair<String, String> = model.need(Model.CATALOG, key).let { said ->
             address.matchEntire(said)?.destructured?.let { (tag, name) -> tag to name } ?: model.refuse(Model.CATALOG, key, "is ${publicAddress("<tag>", "update-<channel>.json")}, not $said")

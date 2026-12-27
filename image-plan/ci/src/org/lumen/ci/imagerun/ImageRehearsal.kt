@@ -4,7 +4,6 @@ package org.lumen.ci.imagerun
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.system.exitProcess
-import org.lumen.ci.form.FlatJson
 
 /** Models of every base with their bases, for a rehearsal that is given no inputs. */
 internal val NEUTRAL_MODELS = mapOf("g0111" to "arm64", "g0082" to "arm64", "g0155" to "arm32", "g0171" to "arm32", "g0130" to "arm32", "g0058" to "arm32-legacy", "kd11cn" to "arm64")
@@ -27,7 +26,7 @@ fun main(args: Array<String>) {
         // One Gradle home for all hosts, as the hosts of one computer have. What the computer gives beside it goes on to the jobs.
         val shared = mapOf("LUMEN_GRADLE_USER_HOME" to "${Files.createDirectory(root.resolve("gradle-home"))}", "LUMEN_OFFLINE" to "yes") +
             System.getenv().filterKeys { it in setOf("LUMEN_GRADLE_USER_HOME", "LUMEN_BUILD_CACHE", "LUMEN_SHARED_CACHE", "LUMEN_OFFLINE", "LUMEN_WORKERS", "LUMEN_IMAGE_POOL", "LUMEN_CACHE", "ANDROID_HOME") }
-        val fields = FlatJson(form).parse().mapValues { "${it.value}" }
+        val fields = ImageForm.fields(form).mapValues { "${it.value}" }
         val local = LocalRunner(Path.of(source).toRealPath(), root, Path.of(gradle), inputs, 1, shared, ::println)
         val runs = listOf(if (release == "yes") local.start(LocalRelease(fields), revision) else local.start(LocalStart(fields, 1), revision))
         println("IMAGE REHEARSAL ${runs.flatMap { ran -> ran.results.map { "${it.key}=${it.value}" } }.joinToString(" ")} neutral=${real != "yes"} sent=nothing")

@@ -16,8 +16,8 @@ val programs = files(listOf("plan", "packaging-adapter", "ci").map { classes.res
 val taskTypesJar: File = rootDir.resolve("image-plan/packaging-tasks/build/classes/packaging-tasks.jar")
 val taskTypes = configurations.create("taskTypes") { isCanBeConsumed = false; attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) } }
 val distribution: File = requireNotNull(gradle.gradleHomeDir)
-/** What the programs take from Gradle, and the whole of it for ProjectBuilder, which calls the real task actions. */
-val ofGradle = fileTree(distribution.resolve("lib")) { include("*.jar", "plugins/*.jar"); exclude("plugins/junit*", "plugins/hamcrest*", "plugins/testng*", "plugins/opentest4j*") }
+/** What the programs take from Gradle, and the whole of it for ProjectBuilder, which calls the real task actions. The parsers of the programs are newer than those of Gradle. */
+val ofGradle = fileTree(distribution.resolve("lib")) { include("*.jar", "plugins/*.jar"); exclude("plugins/junit*", "plugins/hamcrest*", "plugins/testng*", "plugins/opentest4j*", "gson-*", "tomlj-*") }
 val libraries = files(distribution.resolve("lib").listFiles().orEmpty().filter { it.name.matches(Regex("(kotlin-stdlib|commons-compress|commons-io|commons-lang3)-[0-9.]+\\.jar")) })
 
 sourceSets.main { java.setSrcDirs(emptyList<Any>()) }
@@ -26,6 +26,7 @@ dependencies {
     taskTypes("org.lumen.gradle:packaging-tasks")
     testImplementation(files(programs).builtBy(":image-plan:compilePackagingAdapter", ":image-plan:compileLocalCi"))
     testImplementation(files(taskTypes))
+    testImplementation(libs.gson)
     testImplementation(ofGradle)
     // The step that takes the signed files belongs to the project release, and a rehearsal of a run starts it as it is.
     testRuntimeOnly(project(":release"))
@@ -86,8 +87,9 @@ tasks.test {
         // For the nested builds of ImageTasksTest.
         places.put("lumen.gradle", distribution.path)
         places.put("lumen.testkit", layout.buildDirectory.dir("testkit").map { it.asFile.path })
-        places.put("lumen.packaging.classes", listOf("plan", "packaging-adapter").joinToString(File.pathSeparator) { classes.resolve("$it.jar").path })
+        val parsers = configurations.testRuntimeClasspath.map { all -> all.filter { it.name.startsWith("gson-") || it.name.startsWith("tomlj-") }.map { it.path }.sorted() }
+        places.put("lumen.packaging.classes", parsers.map { more -> (listOf("plan", "packaging-adapter").map { classes.resolve("$it.jar").path } + more).joinToString(File.pathSeparator) })
         places.put("lumen.packaging.libraries", libraries.asPath)
-        places.put("lumen.packaging.tasks", taskTypesJar.path)
+        places.put("lumen.packaging.tasks", provider { (listOf(taskTypesJar) + (taskTypes - files(taskTypesJar))).joinToString(File.pathSeparator) { it.path } })
     })
 }

@@ -27,9 +27,9 @@ internal fun copy(from: Path, to: Path) = Files.walk(from).use { all ->
 /**
  * A small checkout at [root] that builds the images of two real models, one with EROFS and one with ext4. The registry and the scripts are the real ones of
  * [source]. The base, the packages, the recipe and its files are made up here: the base is that of base.tsv, from which its image was made too, and the packages are no APKs.
- * The programs behind the tasks are the compiled ones of this build, [classes] and [libraries], and [types] is the JAR with the task types.
+ * The programs behind the tasks are the compiled ones of this build, [classes] and [libraries], and [types] are the task types with their parser.
  */
-internal class NeutralCheckout(private val source: Path, val root: Path, classes: String, libraries: String, types: Path) {
+internal class NeutralCheckout(private val source: Path, val root: Path, classes: String, libraries: String, types: List<String>) {
     val module: Path = Files.createDirectories(root.resolve("image-plan"))
     val packages: Path = Files.createDirectory(root.resolve("packages"))
     val image: Path = root.resolve("base.img")
@@ -152,11 +152,11 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
         Files.move(report.resolve("plans"), module.resolve("layer/plans"))
     }
 
-    private fun project(classes: String, libraries: String, types: Path) {
+    private fun project(classes: String, libraries: String, types: List<String>) {
         place("settings.gradle.kts", "rootProject.name = \"neutral\"\ninclude(\":image-plan\")\nincludeBuild(\"packaging-tasks\")\n")
         // The task types that this build has compiled, under the coordinates that the scripts ask for.
         place("packaging-tasks/settings.gradle.kts", "rootProject.name = \"packaging-tasks\"\n")
-        place("packaging-tasks/build.gradle.kts", "group = \"org.lumen.gradle\"\nconfigurations.create(\"default\")\nartifacts.add(\"default\", file(\"$types\"))\n")
+        place("packaging-tasks/build.gradle.kts", "group = \"org.lumen.gradle\"\nconfigurations.create(\"default\")\n" + types.joinToString("") { "artifacts.add(\"default\", file(\"$it\"))\n" })
         // In the place of the task that fetches the files of inputs.lock.
         place("build.gradle.kts", """
             tasks.register("fetchImageInputs") {

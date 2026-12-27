@@ -17,6 +17,7 @@ layout.buildDirectory = file(providers.gradleProperty("lumen.out").map { "$it/bu
 
 dependencies {
     implementation(libs.pitest.gradle.plugin)
+    implementation(libs.tomlj)
     // lumen.kotlin applies the Kotlin plugin of this Gradle's embedded Kotlin (the one kotlin-dsl builds with)
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$embeddedKotlinVersion")
     testImplementation(platform(libs.junit.bom))
@@ -25,7 +26,7 @@ dependencies {
 }
 
 // The recipes of the apps have one reader, that of the program that makes their packages, and it takes the models from tools/models. The tests of an app are compiled of what it says.
-// Compiled here a second time, because no build of this repository waits for a library of another one.
+// Compiled here a second time, because no build of this repository waits for a JAR of another one.
 tasks.compileKotlin {
     source(listOf("AppModule", "Checkout", "ManifestParts", "ModelFolders", "Recipe").map { "../image-plan/src/main/kotlin/org/lumen/imageplan/appsource/$it.kt" }, fileTree("../tools/models/src/main/kotlin"))
 }

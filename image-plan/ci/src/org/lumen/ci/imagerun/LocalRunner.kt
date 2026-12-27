@@ -12,7 +12,6 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
-import org.lumen.ci.form.FlatJson
 import org.lumen.ci.sourcesOf
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.approval.APPROVERS
@@ -257,7 +256,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 var failed = 0
                 while (true) {
                     val ran = if (step != Button.IMAGES) start(LocalStage(0, step, PRESSED + number, word = word, job = title, again = attempt), revision) else made?.again() ?: run {
-                        val fields = FlatJson(form).parse().mapValues { "${it.value}" } + (ImageForm.APPROVAL to "${PRESSED + number}")
+                        val fields = ImageForm.fields(form).mapValues { "${it.value}" } + (ImageForm.APPROVAL to "${PRESSED + number}")
                         images(LocalStart(fields, generateSequence(number + 1) { it + 1 }.first { Files.notExists(place.resolve("artifacts-$it")) }), revision).also { made = it }.upTo(null)
                     }
                     val page = ran.artifacts.resolve("public/public.md").let { if (Files.exists(it)) Files.readString(it) else "" }

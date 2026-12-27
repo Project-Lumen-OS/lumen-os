@@ -9,7 +9,10 @@ import java.util.jar.JarFile
 // Task types for the last steps around one EROFS image: parameters, path separation, metadata and receipts. And the one of a suite.
 // Compiled with the pinned distribution, like the planner. Applying them registers nothing by itself. Their checks are compiled in ../gradle/packaging-gates.gradle.kts, with
 // the type KotlinJar that is made here.
-plugins { base }
+plugins {
+    base
+    `jvm-ecosystem`
+}
 group = "org.lumen.gradle"
 version = "1"
 require(gradle.gradleVersion == "9.8.0" && JavaVersion.current() == JavaVersion.VERSION_21) { "BLOCKED: require Gradle 9.8.0 and JDK 21" }
@@ -18,12 +21,20 @@ val lib = requireNotNull(gradle.gradleHomeDir).resolve("lib")
 /** A library of the distribution by its name without the version, as in suite/Distribution.kt, which is compiled here first. */
 fun library(name: String): File = lib.listFiles().orEmpty().single { it.name.matches(Regex("${Regex.escape(name)}-[0-9][^/]*\\.jar")) }
 val compiler = listOf("kotlin-compiler-embeddable", "kotlin-stdlib", "kotlin-reflect", "kotlin-script-runtime", "kotlinx-coroutines-core-jvm", "annotations").map(::library)
+val parser = configurations.create("parser") {
+    isCanBeConsumed = false
+    attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
+}
+dependencies { parser(libs.tomlj) }
+/** What the reader of the models needs, from gradle/libs.versions.toml and compared with gradle/verification-metadata.xml. Looked up at once: another build may not do it for this one. */
+val parserFiles: Set<File> = parser.resolve()
 // The API is spread over many JARs of the distribution, and a missing supertype is a compile error. Take all of them.
 val api = files(listOf("kotlin-stdlib", "annotations", "slf4j-api", "javax.inject").map(::library)) + fileTree(lib) { include("gradle-*-${gradle.gradleVersion}.jar") } +
-    files(listOf("language-java", "workers", "daemon-server-worker").map { lib.resolve("plugins/gradle-$it-${gradle.gradleVersion}.jar") }) // for suite/
+    files(listOf("language-java", "workers", "daemon-server-worker").map { lib.resolve("plugins/gradle-$it-${gradle.gradleVersion}.jar") }) + // for suite/
+    files(parserFiles)
 // Shared with the planner: the rows of the answers about an image and the
 // disk that one needs, which ci has from there too, the words and the rules about an image, and the reader of the models (tools/models). They need nothing beside the
-// Kotlin library and the JDK. And shared with build-logic: how a file of inputs.lock and a part of the Android SDK get onto this computer.
+// Kotlin library, the JDK and the parser above. And shared with build-logic: how a file of inputs.lock and a part of the Android SDK get onto this computer.
 val sources = fileTree("src/main/kotlin") { include("**/*.kt") } + files("../src/main/kotlin/org/lumen/imageplan/imageanswers/ImageAnswers.kt",
     "../src/main/kotlin/org/lumen/imageplan/imageanswers/ImageNeed.kt") +
     files(listOf("LayerIssue", "LayerModels", "LayerTerm").map { "../src/main/kotlin/org/lumen/imageplan/systemlayer/$it.kt" }) + fileTree("../../tools/models/src/main/kotlin") { include("**/*.kt") } +
@@ -97,6 +108,8 @@ val packagingTasksElements = configurations.create("packagingTasksElements") {
     }
 }
 artifacts.add(packagingTasksElements.name, compile.map { archive.get().asFile }) { builtBy(compile) }
+// As a file, so a script that takes the task types needs no repository for it.
+dependencies.add(packagingTasksElements.name, files(parserFiles))
 
 // A JAR edited in place, even with its size and mtime kept, is compiled again and not reused. The seal is written last,
 // after every other check of the compilation.

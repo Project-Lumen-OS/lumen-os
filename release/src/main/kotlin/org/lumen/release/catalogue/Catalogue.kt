@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.catalogue
 
-import org.lumen.models.Json
+import com.google.gson.JsonObject
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.pretty
 import org.lumen.models.ReleaseVersion
 import org.lumen.release.REPOSITORY
 import org.lumen.release.SUMS
@@ -17,13 +19,12 @@ class Catalogue(val serial: Long, val rows: List<Row>, val makers: List<StockSys
     fun rows(list: LiveList): List<Row> = rows.filter(list::takes)
 
     /** [out] is the list that everybody gets now. */
-    fun json(list: LiveList, out: Json.Table? = null): Json.Table = Json.table("schema" to 1, "kind" to "lumen-installer-catalog", "serial" to serial, "releases" to "https://github.com/$REPOSITORY/releases",
-        "guide" to "https://github.com/$REPOSITORY/blob/main/docs/install/en.md", "models" to rows(list).map { it.json(list) } + out?.let(ListChanges::rows).orEmpty().filterKeys { it in stay }.values, "reports" to reports).let {
-        if (list == LiveList.THIRD) it.with("makers", makers.map(StockSystem::json)) else it
-    }
+    fun json(list: LiveList, out: JsonObject? = null): JsonObject = jsonObject(mapOf("schema" to 1, "kind" to "lumen-installer-catalog", "serial" to serial, "releases" to "https://github.com/$REPOSITORY/releases",
+        "guide" to "https://github.com/$REPOSITORY/blob/main/docs/install/en.md", "models" to rows(list).map { it.json(list) } + out?.let(ListChanges::rows).orEmpty().filterKeys { it in stay }.values, "reports" to reports) +
+        if (list == LiveList.THIRD) mapOf("makers" to makers.map { it.json() }) else emptyMap())
 
     /** The file, byte for byte as it is signed. */
-    fun text(list: LiveList, out: Json.Table? = null): String = json(list, out).pretty(1) + "\n"
+    fun text(list: LiveList, out: JsonObject? = null): String = json(list, out).pretty(1) + "\n"
 }
 
 /**
@@ -51,24 +52,23 @@ data class RefusedStock(val version: String, val en: String, val ru: String)
  */
 data class Row(val code: String, val name: String, val board: String, val platform: String, val product: String?, val checksSettings: Boolean, val stocks: List<Stock>, val refused: List<RefusedStock>,
                val certificates: List<String>, val controller: String?, val wayBack: WayBack?, val system: StockSystem, val note: Map<String, String>, val builds: List<Build>) {
-    fun json(list: LiveList): Json.Table = Json.Table(buildMap {
-        fun say(key: String, value: Any?) { put(key, Json.of(value)) }
-        say("model", code)
-        say("name", name)
-        say("board", board)
-        say("product", product)
-        say("config_check", checksSettings)
-        say("stock", stocks.map { Json.table("version" to it.version, "install" to it.install) })
-        if (refused.isNotEmpty()) say("refused", refused.map { Json.table("version" to it.version, "message" to Json.table("en" to it.en, "ru" to it.ru)) })
-        say("certs", certificates)
-        say("platform", platform)
-        if (controller != null) say("dlp_controller", controller)
-        if (wayBack != null) say("restore", wayBack.json())
+    fun json(list: LiveList): JsonObject = jsonObject(buildMap {
+        put("model", code)
+        put("name", name)
+        put("board", board)
+        put("product", product)
+        put("config_check", checksSettings)
+        put("stock", stocks.map { mapOf("version" to it.version, "install" to it.install) })
+        if (refused.isNotEmpty()) put("refused", refused.map { mapOf("version" to it.version, "message" to mapOf("en" to it.en, "ru" to it.ru)) })
+        put("certs", certificates)
+        put("platform", platform)
+        if (controller != null) put("dlp_controller", controller)
+        if (wayBack != null) put("restore", wayBack.json())
         if (list == LiveList.THIRD) {
-            putAll(system.json(this@Row).of)
-            if (note.isNotEmpty()) say("note", Json.Table(note.mapValues { Json.Text(it.value) }))
+            putAll(system.json(this@Row))
+            if (note.isNotEmpty()) put("note", note)
         }
-        say("builds", builds.map(Build::json))
+        put("builds", builds.map(Build::json))
     })
 }
 
@@ -81,6 +81,6 @@ enum class Delivery { TRIAL, COMPUTER }
  */
 data class Build(val version: ReleaseVersion, val beta: Boolean, val delivery: Delivery, val tag: String, val image: String, val size: Long, val sha256: String, val install: Boolean, val clears: Boolean, val stocks: List<String>) {
     val channel: String get() = if (beta) "beta" else "stable"
-    fun json(): Json.Table = Json.table("version" to "$version", "channel" to channel, "edition" to "nogms", "way" to delivery.name.lowercase(), "image" to publicAddress(tag, image), "size" to size, "sha256" to sha256,
+    fun json(): Map<String, Any> = mapOf("version" to "$version", "channel" to channel, "edition" to "nogms", "way" to delivery.name.lowercase(), "image" to publicAddress(tag, image), "size" to size, "sha256" to sha256,
         "sums" to publicAddress(tag, SUMS), "install" to install, "clears_leftovers" to clears, "stock" to stocks)
 }

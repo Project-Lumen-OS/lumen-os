@@ -37,7 +37,7 @@ private object Given {
     val distribution: Path = Path.of(System.getProperty("lumen.gradle"))
     val classes: String = System.getProperty("lumen.packaging.classes")
     val libraries: String = System.getProperty("lumen.packaging.libraries")
-    val types: Path = Path.of(System.getProperty("lumen.packaging.tasks"))
+    val types: List<String> = System.getProperty("lumen.packaging.tasks").split(java.io.File.pathSeparator)
     val home: Path = Files.createDirectories(Path.of(System.getProperty("lumen.testkit")))
 }
 

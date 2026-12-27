@@ -3,6 +3,8 @@ package org.lumen.sign
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
 import java.nio.file.Path
 import java.time.Instant
 import org.junit.jupiter.api.Test
@@ -11,31 +13,31 @@ import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.approval.APPROVERS
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.digest
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
 import org.lumen.sign.Lab.refused
 
 /** GitHub as everybody sees it while a run of the button waits for signatures, with one thing after the other that is not as it has to be. */
 internal class Pages(private val table: Asked, private val title: String, private val job: String, private val environment: String = "lumen-build") {
     val asked = mutableListOf<String>()
     /** Another answer for the addresses that begin so. Null is a page that is not there. */
-    val other = linkedMapOf<String, Json?>()
+    val other = linkedMapOf<String, JsonElement?>()
 
-    private fun run() = Json.table("id" to table.approval, "repository" to PUBLIC, "head_repository" to PUBLIC, "path" to ".github/workflows/release.yml", "event" to "workflow_dispatch", "head_branch" to "main", "head_sha" to MAIN, "run_attempt" to 1,
+    private fun run() = mapOf("id" to table.approval, "repository" to PUBLIC, "head_repository" to PUBLIC, "path" to ".github/workflows/release.yml", "event" to "workflow_dispatch", "head_branch" to "main", "head_sha" to MAIN, "run_attempt" to 1,
         "status" to "in_progress", "conclusion" to null, "display_title" to title)
-    private fun way(sha: String) = Json.table("status" to "ahead", "merge_base_commit" to Json.table("sha" to sha))
-    fun jobs(name: String = job, status: String = "in_progress", began: Instant = NOW.minusSeconds(600)) = Json.table("jobs" to listOf(Json.table("name" to "ask", "status" to "completed"), Json.table("name" to name, "status" to status, "started_at" to "$began")))
-    fun review(login: String = APPROVERS[0].login, id: Long = APPROVERS[0].id, state: String = "approved", place: String = environment) = Json.of(listOf(Json.table("state" to state, "environments" to listOf(Json.table("name" to place)), "user" to Json.table("login" to login, "id" to id))))
-    fun artifact(name: String = table.name, expired: Boolean = false, run: Long = table.approval) = Json.table("artifacts" to listOf(Json.table("name" to name, "expired" to expired, "workflow_run" to Json.table("id" to run))))
-    fun check(vararg more: Pair<String, Any?>) = Json.table("workflow_runs" to listOf(more.fold(Json.table("head_sha" to table.commit, "event" to "push", "head_branch" to "main", "path" to ".github/workflows/check.yml", "status" to "completed", "conclusion" to "success", "head_repository" to PUBLIC)) { all, (key, value) -> all.with(key, value) }))
-    fun changed(vararg more: Pair<String, Any?>) = more.fold(run()) { all, (key, value) -> all.with(key, value) }
+    private fun way(sha: String) = jsonObject("status" to "ahead", "merge_base_commit" to jsonObject("sha" to sha))
+    fun jobs(name: String = job, status: String = "in_progress", began: Instant = NOW.minusSeconds(600)) = jsonObject("jobs" to listOf(jsonObject("name" to "ask", "status" to "completed"), jsonObject("name" to name, "status" to status, "started_at" to "$began")))
+    fun review(login: String = APPROVERS[0].login, id: Long = APPROVERS[0].id, state: String = "approved", place: String = environment) = JsonArray().apply { add(jsonObject("state" to state, "environments" to listOf(mapOf("name" to place)), "user" to mapOf("login" to login, "id" to id))) }
+    fun artifact(name: String = table.name, expired: Boolean = false, run: Long = table.approval) = jsonObject("artifacts" to listOf(jsonObject("name" to name, "expired" to expired, "workflow_run" to jsonObject("id" to run))))
+    fun check(vararg more: Pair<String, Any?>) = jsonObject("workflow_runs" to listOf(mapOf("head_sha" to table.commit, "event" to "push", "head_branch" to "main", "path" to ".github/workflows/check.yml", "status" to "completed", "conclusion" to "success", "head_repository" to PUBLIC) + more))
+    fun changed(vararg more: Pair<String, Any?>) = jsonObject(run() + more)
 
-    fun ask(path: String): Json? {
+    fun ask(path: String): JsonElement? {
         asked += path
         val run = "actions/runs/${table.approval}"
         other.entries.firstOrNull { if (it.key == run) path == run else path.startsWith(it.key) }?.let { return it.value }
         return when {
             path.startsWith("$run/artifacts?name=${table.name}&") -> artifact()
-            path == run -> run()
+            path == run -> changed()
             path == "$run/approvals" -> review()
             path.startsWith("$run/jobs?") -> jobs()
             path.startsWith("compare/") -> way(path.removePrefix("compare/").substringBefore("..."))
@@ -46,7 +48,7 @@ internal class Pages(private val table: Asked, private val title: String, privat
 
     companion object {
         val NOW: Instant = Instant.parse("2026-12-26T12:00:00Z")
-        val PUBLIC = Json.table("full_name" to "Project-Lumen-OS/lumen-os")
+        val PUBLIC = jsonObject("full_name" to "Project-Lumen-OS/lumen-os")
         val MAIN = "a".repeat(40)
         val COMMIT = "c".repeat(40)
         val WORD = "9001.${"d".repeat(40)}"
@@ -88,7 +90,7 @@ internal class ProofTest {
     @Test fun `a run that says nothing yet is asked again later`() {
         val table = table("images", question(QuestionKind.FILES))
         fun pages() = Pages(table, Pages.FORM, "build ${Pages.COMMIT}")
-        for (answer in listOf(null, Json.table("artifacts" to emptyList<Json>()), pages().artifact(name = "asked-${"0".repeat(64)}"), pages().artifact(expired = true), pages().artifact(run = 78))) {
+        for (answer in listOf(null, jsonObject("artifacts" to emptyList<Any>()), pages().artifact(name = "asked-${"0".repeat(64)}"), pages().artifact(expired = true), pages().artifact(run = 78))) {
             val pages = pages().also { it.other["actions/runs/77/artifacts"] = answer }
             assertThat(assertThrows<NotYet> { proof(pages).of(table) }).hasMessageThat().contains("does not say that it asks this")
             assertThat(pages.asked).hasSize(1) // the other six questions would be for nothing
@@ -99,9 +101,9 @@ internal class ProofTest {
     @Test fun `whatever is not as the button leaves it is refused`() {
         val table = table("images", question(QuestionKind.FILES))
         val run = "actions/runs/77"
-        fun refusedWith(words: String, address: String, answer: (Pages) -> Json?) = refused(words) { proof(Pages(table, Pages.FORM, "build ${Pages.COMMIT}").also { it.other[address] = answer(it) }).of(table) }
+        fun refusedWith(words: String, address: String, answer: (Pages) -> JsonElement?) = refused(words) { proof(Pages(table, Pages.FORM, "build ${Pages.COMMIT}").also { it.other[address] = answer(it) }).of(table) }
         refusedWith("another workflow", run) { it.changed("path" to ".github/workflows/image.yml") }
-        refusedWith("another repository", run) { it.changed("head_repository" to Json.table("full_name" to "somebody/lumen-os")) }
+        refusedWith("another repository", run) { it.changed("head_repository" to jsonObject("full_name" to "somebody/lumen-os")) }
         refusedWith("not started by hand on main", run) { it.changed("head_branch" to "other") }
         refusedWith("has ended with success", run) { it.changed("conclusion" to "success") }
         refusedWith("is no form of the button", run) { it.changed("display_title" to "release everything") }
@@ -114,7 +116,7 @@ internal class ProofTest {
         refusedWith("for something else", "$run/jobs") { it.jobs(name = "build ${Pages.MAIN}") }
         refusedWith("more than 24 hours ago", "$run/jobs") { it.jobs(began = Pages.NOW.minusSeconds(90_000)) }
         for (other in listOf("conclusion" to "failure", "event" to "pull_request", "head_sha" to Pages.MAIN, "path" to "x")) refusedWith("check has not ended well for ${Pages.COMMIT}", "actions/workflows/check.yml") { it.check(other) }
-        refusedWith("${Pages.COMMIT} is not on main", "compare/${Pages.COMMIT}") { Json.table("status" to "diverged") }
+        refusedWith("${Pages.COMMIT} is not on main", "compare/${Pages.COMMIT}") { jsonObject("status" to "diverged") }
         refusedWith("its commit is not on main", "compare/${Pages.MAIN}") { null }
     }
 

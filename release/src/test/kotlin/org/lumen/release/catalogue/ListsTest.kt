@@ -3,8 +3,12 @@ package org.lumen.release.catalogue
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.google.gson.JsonObject
 import org.junit.jupiter.api.Test
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.line
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
 import org.lumen.release.Checkout
 import org.lumen.release.catalogue.LiveList.FIRST
 import org.lumen.release.catalogue.LiveList.SECOND
@@ -19,7 +23,7 @@ class ListsTest {
     private val other = made.row("G0155").let { row -> row.copy(code = "KD11CN", name = "JMGO N5S Ultra Max", system = jmgo, note = mapOf("en" to "x", "ru" to "x"), stocks = listOf(Stock("1.1.52.6", false)), wayBack = null, builds = row.builds.map { it.copy(stocks = listOf("1.1.52.6")) }) }
     private fun with(vararg rows: Row) = Catalogue(7, rows.toList(), made.makers)
     private fun edited(code: String, edit: (Row) -> Row) = Catalogue(7, made.rows.map { if (it.code == code) edit(it) else it }, made.makers)
-    private fun Json.Table.models() = row("models").map { it as Json.Table }
+    private fun JsonObject.models() = tables("models")
 
     @Test fun `an old app gets the rows that it can take, and the newest one all of them`() {
         assertThat(made.rows(FIRST).map { it.code }).containsExactlyElementsIn(made.rows.map { it.code }.filter { it.startsWith("G") }).inOrder()
@@ -34,12 +38,12 @@ class ListsTest {
     @Test fun `only the newest list says how to recognise a projector`() {
         val (second, third) = listOf(SECOND, THIRD).map { made.json(it) }
         val row = third.models().single { it.text("model") == "G0130" }
-        val live = row.of.filterKeys { it !in second.models().single { old -> old.text("model") == "G0130" }.of }
-        assertThat(Json.Table(live).line()).isEqualTo("""{"match": [{"all": [{"prop": "ro.boot.xgimi.modelname", "equals": "G0130"}]}, {"all": [{"prop": "ro.xgimi.modelname", "equals": "G0130"}]}], "maker": "XGIMI", """ +
+        val live = row.asMap() - second.models().single { it.text("model") == "G0130" }.keySet()
+        assertThat(jsonObject(live).line()).isEqualTo("""{"match": [{"all": [{"prop": "ro.boot.xgimi.modelname", "equals": "G0130"}]}, {"all": [{"prop": "ro.xgimi.modelname", "equals": "G0130"}]}], "maker": "XGIMI", """ +
             """"stock_prop": "ro.vendor.build.version.incremental", "root": {"route": "service", "cmd_prop": "vendor.xgimi.system.debug.cmd", "service": "debugserver", "trigger_prop": "vendor.xgimi.system.debugserver"}, """ +
             """"product_prop": "ro.vendor.xgimi.product.name", "config_file": "/mnt/vendor/xgimiconfig/G0130/system.ini"}""")
         assertThat(third.models().single { it.text("model") == "G0082" }["config_file"]).isNull()
-        assertThat(third.row("makers").map { (it as Json.Table).text("maker") }).containsExactly("JMGO", "XGIMI").inOrder()
+        assertThat(third.tables("makers").map { it.text("maker") }).containsExactly("JMGO", "XGIMI").inOrder()
         assertThat(second["makers"]).isNull()
         assertThat(with(other).json(THIRD).models().single().run { listOf(this["match"], this["root"], this["product_prop"]).map { it?.line() } })
             .containsExactly("""[{"all": [{"prop": "ro.boot.jmgo.device", "equals": "KD11CN"}]}]""", """{"route": "adb"}""", null).inOrder()

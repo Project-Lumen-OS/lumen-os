@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.publish
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import java.nio.file.Path
 import java.time.Duration
 import java.util.concurrent.Executors
-import org.lumen.models.Json
+import org.lumen.imageplan.flag
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.line
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.text
 import org.lumen.release.hex
 import org.lumen.release.sha256
 
@@ -63,40 +70,40 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
             what == "store" -> rest.split('/').let { (tag, name) -> releases.singleOrNull { it.tag == tag }?.files?.get(name) }.let { if (it == null) send(exchange, 404, "") else send(exchange, 200, it) }
             what == "uploads" -> upload(exchange, rest, query.removePrefix("name="), body)
             exchange.requestMethod == "GET" -> read(exchange, rest, may)
-            else -> change(exchange, rest, if (body.isEmpty()) null else Json.parse(body) as Json.Table)
+            else -> change(exchange, rest, if (body.isEmpty()) null else readJsonObject(body))
         }
     }
 
     private fun read(exchange: HttpExchange, path: String, may: Boolean) {
-        val said: Json? = when {
-            path == "releases/latest" -> Json.table("id" to 1, "tag_name" to latest, "draft" to false, "prerelease" to false, "assets" to releases.singleOrNull { it.tag == latest }?.let(::filesOf).orEmpty())
+        val said: JsonElement? = when {
+            path == "releases/latest" -> jsonObject("id" to 1, "tag_name" to latest, "draft" to false, "prerelease" to false, "assets" to releases.singleOrNull { it.tag == latest }?.let(::filesOf).orEmpty())
             path == "releases" -> page(exchange, releases.filter { (may || !it.draft) && it.tag !in unlisted }.map(::json))
-            path == "tags" -> page(exchange, (tags.keys + releases.map { it.tag }).distinct().map { Json.table("name" to it) })
+            path == "tags" -> page(exchange, (tags.keys + releases.map { it.tag }).distinct().map { jsonObject("name" to it) })
             path.startsWith("releases/tags/") -> releases.singleOrNull { it.tag == path.substringAfterLast('/') && !it.draft }?.let(::json)
-            path.startsWith("git/ref/tags/") -> tags[path.substringAfterLast('/')]?.let { Json.table("object" to Json.table("sha" to it)) }
-            path.startsWith("compare/") -> path.removePrefix("compare/").substringBefore("...").takeIf { it in main }?.let { Json.table("status" to "ahead", "merge_base_commit" to Json.table("sha" to it)) }
+            path.startsWith("git/ref/tags/") -> tags[path.substringAfterLast('/')]?.let { jsonObject("object" to jsonObject("sha" to it)) }
+            path.startsWith("compare/") -> path.removePrefix("compare/").substringBefore("...").takeIf { it in main }?.let { jsonObject("status" to "ahead", "merge_base_commit" to jsonObject("sha" to it)) }
             else -> null
         }
         if (said == null) send(exchange, 404, """{"message":"Not Found"}""") else send(exchange, 200, said.line())
     }
 
-    private fun page(exchange: HttpExchange, all: List<Json>): Json {
+    private fun page(exchange: HttpExchange, all: List<JsonObject>): JsonElement {
         val (size, page) = Regex("per_page=(\\d+)&page=(\\d+)").matchEntire(exchange.requestURI.query)!!.destructured
-        return Json.Row(all.drop(size.toInt() * (page.toInt() - 1)).take(size.toInt()))
+        return JsonArray().apply { all.drop(size.toInt() * (page.toInt() - 1)).take(size.toInt()).forEach(::add) }
     }
 
-    private fun change(exchange: HttpExchange, path: String, said: Json.Table?) {
+    private fun change(exchange: HttpExchange, path: String, said: JsonObject?) {
         val id = path.substringAfterLast('/').toLongOrNull()
         when {
             exchange.requestMethod == "POST" && path == "releases" -> {
                 val tag = said!!.text("tag_name")
-                noted("create $tag ${said.of.filterKeys { it !in setOf("tag_name", "body") }.entries.joinToString(" ") { "${it.key}=${it.value.line()}" }}")
+                noted("create $tag ${said.asMap().filterKeys { it !in setOf("tag_name", "body") }.entries.joinToString(" ") { "${it.key}=${it.value.line()}" }}")
                 release(tag, draft = said.flag("draft"), beta = said.flag("prerelease"))
                 tags.getOrPut(tag) { said.text("target_commitish") }
                 send(exchange, 201, json(of(tag)).line())
             }
             exchange.requestMethod == "PATCH" -> releases.single { it.id == id }.let { entry ->
-                noted("change ${entry.tag} ${said!!.of.entries.joinToString(" ") { "${it.key}=${it.value.line()}" }}")
+                noted("change ${entry.tag} ${said!!.entrySet().joinToString(" ") { "${it.key}=${it.value.line()}" }}")
                 said["draft"]?.let { entry.draft = said.flag("draft") }
                 said["prerelease"]?.let { entry.beta = said.flag("prerelease") }
                 send(exchange, 200, json(entry).line())
@@ -123,9 +130,9 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
 
     private fun noted(change: String) { meanwhile(change); changes += change }
     private fun fileId(entry: Entry, name: String) = entry.id * 1000 + (name.hashCode() and 0xffff) % 997
-    private fun filesOf(entry: Entry) = entry.files.map { (name, bytes) -> Json.table("id" to fileId(entry, name), "name" to name, "size" to bytes.size, "state" to "uploaded", "digest" to "sha256:${sha256(bytes).hex()}",
+    private fun filesOf(entry: Entry) = entry.files.map { (name, bytes) -> jsonObject("id" to fileId(entry, name), "name" to name, "size" to bytes.size, "state" to "uploaded", "digest" to "sha256:${sha256(bytes).hex()}",
         "browser_download_url" to "https://github.com/$repository/releases/download/${entry.tag}/$name") }
-    private fun json(entry: Entry) = Json.table("id" to entry.id, "tag_name" to entry.tag, "draft" to entry.draft, "prerelease" to entry.beta, "assets" to filesOf(entry))
+    private fun json(entry: Entry) = jsonObject("id" to entry.id, "tag_name" to entry.tag, "draft" to entry.draft, "prerelease" to entry.beta, "assets" to filesOf(entry))
 
     private fun redirect(exchange: HttpExchange, to: String) { exchange.responseHeaders.add("Location", to); exchange.sendResponseHeaders(302, -1) }
     private fun send(exchange: HttpExchange, status: Int, body: String) = send(exchange, status, body.encodeToByteArray())

@@ -7,9 +7,11 @@ import org.lumen.kt.Kt
 import org.lumen.kt.ToolError
 import org.lumen.kt.Tree
 import org.lumen.kt.UsageError
-import org.lumen.models.Toml
-import org.lumen.models.TomlDoc
-import org.lumen.models.TomlValue
+import org.lumen.models.readToml
+import org.lumen.models.rows
+import org.lumen.models.text
+import org.lumen.models.texts
+import org.tomlj.TomlTable
 
 /**
  * kt architecture: which part of the Java code knows which other one, held to tools/kt/architecture.toml.
@@ -57,15 +59,15 @@ internal data class Allowed(val from: String, val what: String)
 /** architecture.toml. */
 internal class Rules(val layers: List<Layer>, val seams: Set<String>, val only: List<Only>, val exceptions: Set<Allowed>, val silent: Set<String>, val silence: String, val texts: Set<Allowed>) {
     companion object {
-        fun read(file: File): Rules = try { of(Toml.parse(file.readText(), file.name, lists = true)) } catch (wrong: IllegalArgumentException) { throw ToolError("${wrong.message}") }
+        fun read(file: File): Rules = try { of(readToml(file.readText(), file.name)) } catch (wrong: IllegalArgumentException) { throw ToolError("${wrong.message}") }
 
-        private fun of(doc: TomlDoc): Rules {
-            fun Map<String, TomlValue>.text(table: String, key: String) = (get(key) as? TomlValue.Str)?.value ?: throw ToolError("${Architecture.RULES}: [$table] needs $key = \"...\"")
-            fun Map<String, TomlValue>.list(table: String, key: String) = (get(key) as? TomlValue.Strings)?.items ?: throw ToolError("${Architecture.RULES}: [$table] needs $key = [...]")
-            fun rows(name: String) = doc.rows[name].orEmpty().onEach { it.text(name, "why") }
-            (doc.rows.keys + doc.tables.keys - setOf("layer", "seam", "only", "exception", "text", "texts")).firstOrNull()?.let { throw ToolError("${Architecture.RULES}: nobody knows [$it]") }
+        private fun of(doc: TomlTable): Rules {
+            fun TomlTable.text(table: String, key: String) = text(key) ?: throw ToolError("${Architecture.RULES}: [$table] needs $key = \"...\"")
+            fun TomlTable.list(table: String, key: String) = texts(key) ?: throw ToolError("${Architecture.RULES}: [$table] needs $key = [...]")
+            fun rows(name: String) = doc.rows(name).onEach { it.text(name, "why") }
+            (doc.keySet() - setOf("layer", "seam", "only", "exception", "text", "texts")).firstOrNull()?.let { throw ToolError("${Architecture.RULES}: nobody knows [$it]") }
             val layers = rows("layer").map { Layer(it.text("layer", "name"), it.list("layer", "folders"), it.list("layer", "knows").toSet(), it.text("layer", "why")) }
-            val texts = doc.tables["texts"] ?: emptyMap()
+            val texts = doc[listOf("texts")] as? TomlTable ?: throw ToolError("${Architecture.RULES}: there is no table [texts]")
             val named = layers.flatMap { it.knows } + rows("only").flatMap { it.list("only", "layers") } + texts.list("texts", "layers")
             (named - layers.map { it.name }.toSet()).firstOrNull()?.let { throw ToolError("${Architecture.RULES}: there is no layer $it") }
             return Rules(layers, rows("seam").map { it.text("seam", "type") }.toSet(), rows("only").map { Only(it.list("only", "types").toSet(), it.list("only", "layers").toSet(), it.text("only", "why")) },

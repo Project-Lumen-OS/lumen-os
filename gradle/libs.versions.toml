@@ -1,7 +1,8 @@
-# The one place for the versions of the libraries: those that packages take (the bundle apps), and those of the tests (docs/TESTING.md).
+# The one place for the versions of the libraries: those that packages take (the bundle apps), what the programs of the build read JSON and TOML with, and those of the tests (docs/TESTING.md).
 # After a change renew gradle/verification-metadata.xml as docs/TESTING.md says.
 [versions]
 gson = "2.15.0"
+tomlj = "2.2.0"
 junit = "5.14.5"
 junit4 = "4.13.2"
 truth = "1.4.5"
@@ -16,6 +17,7 @@ android-all-34 = "14-robolectric-10818077"
 
 [libraries]
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+tomlj = { module = "org.tomlj:tomlj", version.ref = "tomlj" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }

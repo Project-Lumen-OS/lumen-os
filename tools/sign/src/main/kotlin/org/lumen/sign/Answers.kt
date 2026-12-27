@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.sign
 
+import com.google.gson.JsonPrimitive
 import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.packsign.SignOrder
 import org.lumen.imageplan.packsign.SignOrderRow
-import org.lumen.models.Json
+import org.lumen.imageplan.readJsonObject
 
 /** What a question of a kind may hold, and where the key for it may lie below the folder of all keys: a pair of names, of which `*` is any folder or key. So no question gets a signature of a package with the key of an update, nor the other way round. */
 private enum class Allowed(val kind: QuestionKind, files: String, vararg val keys: String) {
@@ -87,8 +88,8 @@ internal class Answers(private val place: Handover, private val root: Path, priv
         if (question.kind == QuestionKind.FILES) need(names.filter { it.endsWith(SignOrder.NAME) } == listOf("${question.model}/${SignOrder.NAME}")) { "there is not the one order of ${question.model}" }
         for (name in names.filter { it.endsWith(".json") }) {
             val word = if (question.kind == QuestionKind.CATALOGUE) "serial" else "version"
-            val said = try { (Json.parse(Files.readAllBytes(place.folder(question).resolve("ask").resolve(name))) as? Json.Table)?.of?.get(word) } catch (_: IllegalArgumentException) { null }
-            val version = when (said) { is Json.Text -> said.of; is Json.Word -> said.of; else -> throw Refused("$name says no version") }
+            val said = try { readJsonObject(Files.readAllBytes(place.folder(question).resolve("ask").resolve(name)))[word] } catch (_: IllegalArgumentException) { null }
+            val version = (said as? JsonPrimitive)?.asString ?: throw Refused("$name says no version")
             need(version == question.version) { "$name is of the version $version, not ${question.version}" }
         }
     }

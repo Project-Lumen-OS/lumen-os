@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.offers
 
+import com.google.gson.JsonObject
 import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.table
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
+import org.lumen.imageplan.textOrNull
+import org.lumen.imageplan.texts
 import org.lumen.models.Decision
-import org.lumen.models.Json
 import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.models.OtaEngine
@@ -137,7 +144,7 @@ class OffersCheck(private val root: Path, private val models: Models, private va
 
         val everybody = read(facts.channelTag, facts.stable.file)
         val offers = facts.channels.associateWith { read(facts.channelTag, it.file) }
-        fun offer(asker: String, choice: String, channel: Channel, said: Json.Table?, should: ReleaseVersion?): Answer {
+        fun offer(asker: String, choice: String, channel: Channel, said: JsonObject?, should: ReleaseVersion?): Answer {
             val gets = said?.text("version")
             val faults = if (said == null) emptyList() else faults(one, facts, channel, said)
             val behind = if (gets == should?.toString()) null else if (should == null) "${channel.file} offers $gets, and no such release is a stable" else "${one.whole.first { it.version == should }.release.tag} is out, and ${channel.file} ${if (gets == null) "is not there" else "offers $gets"}"
@@ -163,7 +170,7 @@ class OffersCheck(private val root: Path, private val models: Models, private va
     }
 
     /** Older systems ask for the stable channel at another [place]. What they get there has a system inside that asks at the right one, so it may be an earlier version, but it has to be there. */
-    private fun before(one: Released, facts: ReleaseFacts.Updates, place: String, stable: ReleaseVersion, read: (String) -> Json.Table?): Answer {
+    private fun before(one: Released, facts: ReleaseFacts.Updates, place: String, stable: ReleaseVersion, read: (String) -> JsonObject?): Answer {
         val tag = if (place == LATEST) outside.latest() else place
         val said = read(tag)
         val asker = if (place == LATEST) "older updater, asks the release marked Latest" else "older updater, asks $place"
@@ -173,13 +180,13 @@ class OffersCheck(private val root: Path, private val models: Models, private va
             wrong.joinToString(". ").ifEmpty { if (gets == "$stable") "" else "this system comes to $gets first, and that one asks ${facts.channelTag}" }, said?.let(::stocks).orEmpty())
     }
 
-    private fun stocks(said: Json.Table) = said.table("requires").row("vendor_incremental").map { (it as Json.Text).of }
+    private fun stocks(said: JsonObject) = said.table("requires").texts("vendor_incremental")
 
     /** What keeps somebody from taking the offer [said] of a channel. */
-    private fun faults(one: Released, facts: ReleaseFacts.Updates, channel: Channel, said: Json.Table): List<String> {
+    private fun faults(one: Released, facts: ReleaseFacts.Updates, channel: Channel, said: JsonObject): List<String> {
         val version = ReleaseVersion.read(said.text("version"))
-        val files = listOf("packages", "incremental").flatMap { (said[it] as? Json.Row)?.of.orEmpty() }.map { it as Json.Table } + listOfNotNull(said["image"] as? Json.Table)
-        val whole = if (channel.packages) files.any { (it["type"] as? Json.Text)?.of == "full" } else said["image"] is Json.Table
+        val files = listOf("packages", "incremental").filter(said::has).flatMap(said::tables) + listOfNotNull(said["image"] as? JsonObject)
+        val whole = if (channel.packages) files.any { it["type"].textOrNull() == "full" } else said["image"] is JsonObject
         return listOfNotNull(
             "${channel.file} is one of ${said.text("device")} ${said.text("channel")}".takeIf { said.text("device") != facts.wire || said.text("channel") != channel.name },
             "$version was taken back, and ${channel.file} still offers it".takeIf { version in one.gone },
@@ -189,7 +196,7 @@ class OffersCheck(private val root: Path, private val models: Models, private va
     }
 
     /** What is wrong with a file that a channel names. */
-    private fun fault(file: Json.Table): String? {
+    private fun fault(file: JsonObject): String? {
         val (tag, name) = address.matchEntire(file.text("url"))?.destructured ?: return "${file.text("url")} is none of our addresses"
         val there = out[tag]?.file(name)
         return when {
@@ -202,10 +209,10 @@ class OffersCheck(private val root: Path, private val models: Models, private va
     // ---- Lumen OS Live
 
     private fun live(asked: Collection<Released>, all: Boolean): List<Answer> {
-        val lists: Map<LiveList, Json.Table> = try { LiveList.entries.associateWith { list ->
+        val lists: Map<LiveList, JsonObject> = try { LiveList.entries.associateWith { list ->
             val (file, signature) = listOf(list.file, "${list.file}.sig").map { name -> outside.list(name) ?: throw Refused("$name is not out") }
             need(certificate.signed(sha256(file), signature)) { "${list.file} has no right signature, so every app stays at the list that it has. Its publication has broken off" }
-            Json.parse(file) as Json.Table
+            readJsonObject(file)
         }.also { read -> need(read.values.map { it.number("serial") }.distinct().size == 1) { "the lists have different serials, so their publication has broken off" } } } catch (refused: Refused) {
             return listOf(Answer(Source.LIVE, "*", "every projector", "Lumen OS Live", NEWEST, UNKNOWN, NEWEST, State.WRONG, "${refused.message}"))
         }
@@ -220,7 +227,7 @@ class OffersCheck(private val root: Path, private val models: Models, private va
 
     private fun app(list: LiveList) = "Lumen OS Live ${list.apps}"
 
-    private fun live(model: Model, code: String, list: LiveList, now: Json.Table?, row: Row?): List<Answer> {
+    private fun live(model: Model, code: String, list: LiveList, now: JsonObject?, row: Row?): List<Answer> {
         val right = row?.takeIf(list::takes)?.json(list)
         val changes = ListChanges.row(now, right)
         val (gets, should) = listOf(now, right).map { RowOffer.of(it).associateBy { offer -> offer.channel } }

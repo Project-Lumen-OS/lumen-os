@@ -4,8 +4,10 @@ package org.lumen.gradle.base
 import java.io.File
 import org.gradle.api.GradleException
 import org.lumen.gradle.inputs.InputStore
-import org.lumen.models.Toml
-import org.lumen.models.TomlValue
+import org.lumen.models.readToml
+import org.lumen.models.text
+import org.lumen.models.words
+import org.tomlj.TomlTable
 
 /**
  * A base of Android as data: `lineage/bases/<name>.toml` (docs/BASE.md). It names sets of patches, and [SETS] says which directories of
@@ -69,10 +71,8 @@ class BaseRecipe private constructor(private val root: File, val name: String, p
         }
 
         /** The keys of one table of [file] that are a text. */
-        private fun table(root: File, file: String, name: String): Map<String, String> = (Toml.parse(File(root, file).readText(), file).tables[name] ?: throw GradleException("$file has no table [$name]"))
-            .mapValues { (key, value) -> (value as? TomlValue.Str)?.value ?: throw GradleException("[$name] $key of $file is no text") }
-
-        private fun words(text: String) = text.split(' ').filter { it.isNotEmpty() }
+        private fun table(root: File, file: String, name: String): Map<String, String> = (readToml(File(root, file).readText(), file)[listOf(name)] as? TomlTable ?: throw GradleException("$file has no table [$name]"))
+            .let { table -> table.keySet().associateWith { key -> table.text(key) ?: throw GradleException("[$name] $key of $file is no text") } }
     }
 }
 

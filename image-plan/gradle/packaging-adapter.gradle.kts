@@ -12,7 +12,7 @@ val adapterLibraries = listOf(distribution.jar("commons-codec")) + adapterTar
 val adapterApi = layout.buildDirectory.file("classes/plan.jar")
 val adapterSources = fileTree("src/packaging/kotlin") { include("**/*.kt") }
 val adapterJar = layout.buildDirectory.file("classes/packaging-adapter.jar")
-val adapterCp = files(adapterKotlin, distribution.jar("annotations"), adapterLibraries, adapterApi)
+val adapterCp = files(adapterKotlin, distribution.jar("annotations"), adapterLibraries, adapterApi, configurations["parsers"])
 
 // The raw bytes of every input are compared on each invocation, whether or not Kotlin runs. Not in a task of its own: -x could drop it.
 tasks.register<KotlinJar>("compilePackagingAdapter") {
@@ -29,5 +29,6 @@ tasks.register<KotlinJar>("compilePackagingAdapter") {
     jar.set(adapterJar)
 }
 
+// What writes the archive is one set of files, which every archive is held to. The parsers have no part in that, so they go with the programs.
 extra["packagingLibraries"] = files(adapterKotlin, adapterTar)
-extra["packagingClasses"] = files(adapterApi, adapterJar).builtBy("compilePackagingAdapter")
+extra["packagingClasses"] = files(adapterApi, adapterJar, configurations["parsers"]).builtBy("compilePackagingAdapter")

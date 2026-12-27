@@ -9,7 +9,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.models.Json
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 
@@ -41,7 +40,7 @@ class StableTest {
     }
 
     private val updates get() = facts as ReleaseFacts.Updates
-    private fun offer(channel: String, version: String = "${facts.version}", code: Int = updates.code, more: Json.Table = Json.table()) {
+    private fun offer(channel: String, version: String = "${facts.version}", code: Int = updates.code, more: Map<String, Any> = emptyMap()) {
         val file = scene.signed("out/update-$channel.json", scene.offer(updates, channel, version, code, more))
         for (name in listOf("${file.fileName}", "${file.fileName}.sig")) played.of(updates.channelTag).files[name] = Files.readAllBytes(file.resolveSibling(name))
     }
@@ -117,9 +116,9 @@ class StableTest {
             "is not out with its signature" to { played.of("x50").files -= "update-$beta.json.sig" },
             "has no signature of g0111" to { played.of("x50").files["update-$beta.json.sig"] = ByteArray(256) },
             "the beta channel offers 1.0.10-beta6, not" to { offer(beta, "1.0.10-beta6", 1001006) },
-            "is one of x50max" to { offer(beta, more = Json.table("device" to "x50max")) },
+            "is one of x50max" to { offer(beta, more = mapOf("device" to "x50max")) },
             "version_code 1001005 is below the live 1001006" to { offer("x50-nogms", "1.0.10-beta6", 1001006) },
-            "trial_only absent differs from the live true" to { offer("x50-nogms", "1.0.9", 1000999, Json.table("trial_only" to true)) },
+            "trial_only absent differs from the live true" to { offer("x50-nogms", "1.0.9", 1000999, mapOf("trial_only" to true)) },
             "it stays closed" to { open = { throw Refused("it stays closed") } })) {
             begin()
             fault()

@@ -6,7 +6,8 @@ import java.nio.file.Path
 import java.security.KeyFactory
 import java.security.Signature
 import java.security.spec.PKCS8EncodedKeySpec
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.pretty
 import org.lumen.release.Certificates
 import org.lumen.release.Checkout
 import org.lumen.release.ReleaseFacts
@@ -65,12 +66,12 @@ internal class Scene(val dir: Path, owner: String = "g0111") {
     fun say(line: String) { said += line }
 
     /** The file of one channel as the kit of [facts] has it. */
-    fun offer(facts: ReleaseFacts.Updates, channel: String, version: String = "${facts.version}", code: Int = facts.code, more: Json.Table = Json.table()): String {
+    fun offer(facts: ReleaseFacts.Updates, channel: String, version: String = "${facts.version}", code: Int = facts.code, more: Map<String, Any> = emptyMap()): String {
         fun file(name: String) = dir.resolve("kit/$name").let { mapOf("url" to publicAddress(facts.tag, name), "size" to Files.size(it), "sha256" to sha256(it).hex()) }.map { it.key to it.value }.toTypedArray()
         val packaged = facts.channels.singleOrNull { it.name == channel }?.packages ?: true
-        val said = Json.table("schema" to 1, "device" to facts.wire, "channel" to channel, "version" to version, "version_code" to code,
-            *if (packaged) arrayOf("packages" to listOf(Json.table("type" to "full", *file(facts.fullPackage)))) else arrayOf("image" to Json.table(*file(facts.image)), "trial_only" to false, "packages" to listOf<Json>()))
-        return Json.Table(said.of + more.of).pretty(2) + "\n"
+        val said = mapOf("schema" to 1, "device" to facts.wire, "channel" to channel, "version" to version, "version_code" to code,
+            *if (packaged) arrayOf("packages" to listOf(jsonObject("type" to "full", *file(facts.fullPackage)))) else arrayOf("image" to jsonObject(*file(facts.image)), "trial_only" to false, "packages" to emptyList<Any>()))
+        return jsonObject(said + more).pretty(2) + "\n"
     }
 
     /** A whole and signed kit in `kit`, as small as it can be. */

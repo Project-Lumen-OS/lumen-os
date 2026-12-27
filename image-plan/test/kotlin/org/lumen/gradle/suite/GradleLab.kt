@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.suite
 
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -15,7 +16,7 @@ internal const val REFUSED = "REFUSED"
 /** Small projects with the task types of this build. Every question to one is a Gradle process. */
 internal class GradleLab(val scratch: Path) {
     private val distribution = Path.of(System.getProperty("lumen.gradle"))
-    private val types = Path.of(System.getProperty("lumen.packaging.tasks"))
+    private val types = System.getProperty("lumen.packaging.tasks").split(File.pathSeparator).joinToString { "\"$it\"" }
     private var serial = 0
 
     /** What a Gradle process said, and what became of each of its tasks. */
@@ -32,7 +33,7 @@ internal class GradleLab(val scratch: Path) {
 
         init {
             Files.writeString(root.resolve("settings.gradle.kts"), "rootProject.name = \"neutral\"\n")
-            Files.writeString(root.resolve("build.gradle.kts"), "import org.lumen.gradle.suite.*\n\nbuildscript { dependencies { classpath(files(\"$types\")) } }\n$script")
+            Files.writeString(root.resolve("build.gradle.kts"), "import org.lumen.gradle.suite.*\n\nbuildscript { dependencies { classpath(files($types)) } }\n$script")
         }
 
         fun write(place: String, text: String): Path = root.resolve(place).also { Files.createDirectories(it.parent); Files.writeString(it, text) }

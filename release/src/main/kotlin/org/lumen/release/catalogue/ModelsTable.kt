@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.catalogue
 
+import com.google.gson.JsonObject
+import org.lumen.imageplan.flag
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
 import org.lumen.models.InstallFlow
-import org.lumen.models.Json
 import org.lumen.models.Models
 import org.lumen.release.Guides
 import org.lumen.release.ReleaseTags
@@ -24,15 +27,15 @@ class ModelsTable(private val models: Models, private val guides: Guides) {
     data class Line(val name: String, val codes: List<String>, val use: Use, val stable: Boolean, val guide: String?)
 
     /** The [list] is the one for the newest apps. */
-    fun lines(list: Json.Table, releases: List<HubRelease>): List<Line> {
-        val offered = list.row("models").map { it as Json.Table }.associateBy { it.text("model") }
+    fun lines(list: JsonObject, releases: List<HubRelease>): List<Line> {
+        val offered = list.tables("models").associateBy { it.text("model") }
         val tags = ReleaseTags(models.built)
         val stable = releases.filter { !it.draft && !it.beta }.mapNotNull { tags.of(it.tag)?.model }.toSet()
         return models.built.flatMap { model -> model.editions(offered.keys).map { (name, codes) ->
             val rows = codes.map(offered::getValue)
             val use = when {
                 model.flow == InstallFlow.NONE -> Use.PREPARED
-                rows.any { row -> row.row("stock").any { (it as Json.Table).flag("install") } } -> Use.INSTALL
+                rows.any { row -> row.tables("stock").any { it.flag("install") } } -> Use.INSTALL
                 else -> Use.LIVE
             }
             // The guides are about the projectors of XGIMI.

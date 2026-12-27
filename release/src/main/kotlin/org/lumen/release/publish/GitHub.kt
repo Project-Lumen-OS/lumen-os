@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.publish
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -17,7 +20,16 @@ import java.time.Instant
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
-import org.lumen.models.Json
+import org.lumen.imageplan.flag
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.line
+import org.lumen.imageplan.number
+import org.lumen.imageplan.readJson
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.table
+import org.lumen.imageplan.tables
+import org.lumen.imageplan.text
+import org.lumen.imageplan.textOrNull
 import org.lumen.release.SUMS
 
 /** GitHub does not answer, or not to what was asked. */
@@ -71,16 +83,16 @@ class GitHub(val repository: String, private val token: String? = null, private 
     fun mainHas(commit: String): Boolean = read("compare/$commit...main?per_page=1").let { it != null && it.text("status") in setOf("ahead", "identical") && it.table("merge_base_commit").text("sha") == commit }
 
     /** The answer about [path] of the repository, null if there is no such thing. Any other answer says nothing about it, so it is asked again and then named. */
-    private fun read(path: String): Json.Table? = json(path) as Json.Table?
+    private fun read(path: String): JsonObject? = json(path) as JsonObject?
 
-    private fun json(path: String): Json? {
+    private fun json(path: String): JsonElement? {
         var why = ""
         for (n in 0 until TRIES) {
             rest(3 * n)
             why = try {
                 val answer = send(asked("${sites.api}/repos/$repository/$path").GET(), BodyHandlers.ofByteArray(), 1)
                 when (answer.statusCode()) {
-                    200 -> return Json.parse(answer.body())
+                    200 -> return readJson(answer.body())
                     404 -> return null
                     else -> reason(answer)
                 }
@@ -90,9 +102,9 @@ class GitHub(val repository: String, private val token: String? = null, private 
     }
 
     /** Every page of a list. */
-    private fun every(path: String): List<Json.Table> = buildList {
+    private fun every(path: String): List<JsonObject> = buildList {
         do {
-            val page = (json("$path?per_page=$PAGE&page=${size / PAGE + 1}") as? Json.Row ?: throw HubFailed("GitHub gave no list for $path")).of.map { it as Json.Table }
+            val page = (json("$path?per_page=$PAGE&page=${size / PAGE + 1}") as? JsonArray ?: throw HubFailed("GitHub gave no list for $path")).map { it as JsonObject }
             addAll(page)
         } while (page.size == PAGE)
     }
@@ -187,15 +199,15 @@ class GitHub(val repository: String, private val token: String? = null, private 
 
     /** A new pre-release on [commit], which is never the one marked Latest. */
     fun create(tag: String, commit: String, title: String, notes: String) {
-        write("POST", "releases", Json.table("tag_name" to tag, "target_commitish" to commit, "name" to title, "body" to notes, "draft" to false, "prerelease" to true, "make_latest" to "false"))
+        write("POST", "releases", jsonObject("tag_name" to tag, "target_commitish" to commit, "name" to title, "body" to notes, "draft" to false, "prerelease" to true, "make_latest" to "false"))
     }
 
     /** A pre-release becomes a normal one, and never the one marked Latest. */
-    fun makeNormal(release: HubRelease) { write("PATCH", "releases/${release.id}", Json.table("prerelease" to false, "make_latest" to "false")) }
+    fun makeNormal(release: HubRelease) { write("PATCH", "releases/${release.id}", jsonObject("prerelease" to false, "make_latest" to "false")) }
 
     /** Its links answer with 404 from now on, and its files stay. */
     fun makeDraft(release: HubRelease) {
-        val now = write("PATCH", "releases/${release.id}", Json.table("draft" to true)) as Json.Table
+        val now = write("PATCH", "releases/${release.id}", jsonObject("draft" to true)) as JsonObject
         if (!releaseOf(now).draft) throw HubFailed("${release.tag} is still public")
     }
 
@@ -218,12 +230,12 @@ class GitHub(val repository: String, private val token: String? = null, private 
         if (commitOf(release.tag) != null) write("DELETE", "git/refs/tags/${release.tag}")
     }
 
-    private fun write(method: String, path: String, body: Json? = null): Json? {
+    private fun write(method: String, path: String, body: JsonElement? = null): JsonElement? {
         val answer = try {
             send(asked("${sites.api}/repos/$repository/$path").method(method, body?.let { BodyPublishers.ofString(it.line()) } ?: BodyPublishers.noBody()), BodyHandlers.ofByteArray(), 2)
         } catch (broken: IOException) { throw HubFailed("$method $path: $broken") }
         if (answer.statusCode() !in 200..299) throw HubFailed("$method $path: ${reason(answer)}")
-        return answer.body().takeIf { it.isNotEmpty() }?.let(Json::parse)
+        return answer.body().takeIf { it.isNotEmpty() }?.let(::readJson)
     }
 
     // ----
@@ -240,11 +252,11 @@ class GitHub(val repository: String, private val token: String? = null, private 
     }
 
     private fun reason(answer: HttpResponse<ByteArray>): String =
-        "it says ${answer.statusCode()}" + runCatching { (Json.parse(answer.body()) as Json.Table).text("message") }.getOrNull()?.let { ", ${it.take(300)}" }.orEmpty()
+        "it says ${answer.statusCode()}" + runCatching { readJsonObject(answer.body()).text("message") }.getOrNull()?.let { ", ${it.take(300)}" }.orEmpty()
 
-    private fun releaseOf(said: Json.Table) = HubRelease(said.number("id"), said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.row("assets").map { it as Json.Table }.map { file ->
-        HubFile(file.number("id"), file.text("name"), file.number("size"), file.text("state") == "uploaded", (file["digest"] as? Json.Text)?.of?.removePrefix("sha256:"), file.text("browser_download_url"))
-    }, (said["published_at"] as? Json.Text)?.let { Instant.parse(it.of) })
+    private fun releaseOf(said: JsonObject) = HubRelease(said.number("id"), said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.tables("assets").map { file ->
+        HubFile(file.number("id"), file.text("name"), file.number("size"), file.text("state") == "uploaded", file["digest"].textOrNull()?.removePrefix("sha256:"), file.text("browser_download_url"))
+    }, said["published_at"].textOrNull()?.let(Instant::parse))
 
     private companion object {
         const val TRIES = 4

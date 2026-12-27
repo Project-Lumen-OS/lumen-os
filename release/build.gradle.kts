@@ -17,6 +17,7 @@ val lab = configurations.create("lab") { isCanBeConsumed = false }
 dependencies {
     implementation(project(":models"))
     implementation(project(":signer"))
+    implementation(libs.gson)
     implementation(files(formats).builtBy(":image-plan:compilePackagingAdapter", ":image-plan:compileLocalCi"))
     lab(project(":image-plan-test", "lab"))
     testImplementation(files(lab))

@@ -2,6 +2,7 @@
 package org.lumen.release.publish
 
 import com.google.common.truth.Truth.assertThat
+import com.google.gson.JsonObject
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import java.nio.file.Files
@@ -11,7 +12,8 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.line
 import org.lumen.release.Certificate
 import org.lumen.release.Checkout
 import org.lumen.release.Refused
@@ -30,10 +32,10 @@ class StoreGateTest {
     }
     @AfterEach fun close() = server.stop(0)
 
-    private fun build(code: Int, vararg models: String) = Json.table("version_code" to code, "models" to models.toList())
-    private fun app(id: String, installed: Boolean, vararg builds: Json, kind: String = "app") = Json.table("id" to id, "package" to "org.example.$id", "kind" to kind, "preinstalled" to installed, "builds" to builds.toList())
-    private fun put(catalog: String, format: Int, vararg modules: Json) {
-        val text = Json.table("format" to format, "modules" to modules.toList()).line().encodeToByteArray()
+    private fun build(code: Int, vararg models: String) = jsonObject("version_code" to code, "models" to models.toList())
+    private fun app(id: String, installed: Boolean, vararg builds: JsonObject, kind: String = "app") = jsonObject("id" to id, "package" to "org.example.$id", "kind" to kind, "preinstalled" to installed, "builds" to builds.toList())
+    private fun put(catalog: String, format: Int, vararg modules: JsonObject) {
+        val text = jsonObject("format" to format, "modules" to modules.toList()).line().encodeToByteArray()
         files["$catalog/catalog.json"] = text
         files["$catalog/catalog.json.sig"] = Neutral.signature(text)
     }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.sign
 
+import com.google.gson.JsonElement
 import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.Path
@@ -8,7 +9,6 @@ import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.StandardOpenOption.WRITE
 import java.nio.file.attribute.PosixFilePermissions
 import kotlin.system.exitProcess
-import org.lumen.models.Json
 
 /**
  * The program of the computer that has the keys. A person starts it there, or a timer of that computer with the word watch. It is one jar, and the task signerArchive packs it with what lies beside it: apex-tools/ with the programs of AOSP for a
@@ -57,7 +57,7 @@ internal object Signer {
             need(Files.isDirectory(root)) { "there is no folder $root" }
             val place = Handover(root)
             if (!watch) return@alone Answers(place, root, keys, sign).answer(words.drop(1), "--check" in given, far)
-            val pages = HashMap<String, Json?>()
+            val pages = HashMap<String, JsonElement?>()
             quiet(work!!.resolve("line-broken")) {
                 Watch(place, Proof({ path -> pages.getOrPut(path) { publicPage(path) } }), work.resolve("notes")).look(far) { names, approved, refused -> Answers(place, root, keys, sign, System.out, approved, refused).answer(names, false, far) }
             }

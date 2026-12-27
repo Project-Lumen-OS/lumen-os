@@ -2,17 +2,23 @@
 package org.lumen.release.publish
 
 import com.google.common.truth.Truth.assertThat
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.pretty
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.table
+import org.lumen.imageplan.tables
 import org.lumen.release.Certificate
 import org.lumen.release.Checkout
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.SUMS
+import org.lumen.release.with
 
 /** What a release does not pass with. The kit is whole and signed by the test key, until something is changed. */
 class VerificationTest {
@@ -56,10 +62,10 @@ class VerificationTest {
     @Test fun `the files of the channels`() {
         val facts = Neutral.facts("g0111", "1.0.10-beta5") as ReleaseFacts.Updates
         val (live, packed) = facts.channels.map { it.name }
-        fun other(reason: String, channel: String, change: (Json.Table) -> Json.Table) = refused(facts, reason) { scene ->
-            scene.signed("kit/channel/update-$channel.json", change(Json.parse(scene.offer(facts, channel).encodeToByteArray()) as Json.Table).pretty(2))
+        fun other(reason: String, channel: String, change: (JsonObject) -> JsonObject) = refused(facts, reason) { scene ->
+            scene.signed("kit/channel/update-$channel.json", change(readJsonObject(scene.offer(facts, channel).encodeToByteArray())).pretty(2))
         }
-        fun delta(vararg more: Pair<String, Any?>) = Json.table("type" to "delta", "from_build_id" to "b", "from_version_code" to 1001004, "url" to "https://github.com/Project-Lumen-OS/lumen-os/releases/download/${facts.tag}/x-from-y-ota.zip",
+        fun delta(vararg more: Pair<String, Any?>) = jsonObject("type" to "delta", "from_build_id" to "b", "from_version_code" to 1001004, "url" to "https://github.com/Project-Lumen-OS/lumen-os/releases/download/${facts.tag}/x-from-y-ota.zip",
             "metadata_url" to "https://github.com/Project-Lumen-OS/lumen-os/releases/download/${facts.tag}/x-from-y-payload_metadata.bin", *more)
         other("version is \"1.0.10-beta4\" and not", live) { it.with("version", "1.0.10-beta4") }
         other("version_code is 1 and not", packed) { it.with("version_code", 1) }
@@ -67,8 +73,8 @@ class VerificationTest {
         other("channel is \"$live\"", packed) { it.with("channel", live) }
         other("it names https://example.org/x", live) { it.with("image", it.table("image").with("url", "https://example.org/x")) }
         other("it names another ${facts.image}", live) { it.with("image", it.table("image").with("sha256", "0".repeat(64))) }
-        other("it has not one package", packed) { it.with("packages", emptyList<Json>()) }
-        other("its package is no full one", packed) { it.with("packages", listOf((it.row("packages")[0] as Json.Table).with("type", "delta"))) }
+        other("it has not one package", packed) { it.with("packages", emptyList<Any>()) }
+        other("its package is no full one", packed) { it.with("packages", listOf(it.tables("packages")[0].with("type", "delta"))) }
         other("a delta is not from an older build", packed) { it.with("incremental", listOf(delta("from_version_code" to facts.code))) }
         other("the metadata of a delta is", packed) { it.with("incremental", listOf(delta("metadata_url" to "https://example.org/x-from-y"))) }
         refused(facts, "there is no update-$live.json") { Files.delete(it.dir.resolve("kit/channel/update-$live.json")) }

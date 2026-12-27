@@ -1,24 +1,29 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.modelrules
 
-import org.lumen.models.Json
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonPrimitive
 import org.lumen.imageplan.ProjectorMenu
 import org.lumen.imageplan.profile.AppTables
 import org.lumen.imageplan.profile.ModelMenus
+import org.lumen.imageplan.items
+import org.lumen.imageplan.readJsonObject
+import org.lumen.imageplan.textOrNull
 import org.lumen.models.Model
 import org.lumen.models.words
 
 /** The finished menu of a model. */
 internal class Menu(text: String) {
-    private val of = (Json.parse(text.encodeToByteArray()) as Json.Table).of
-    private val features = (of["features"] as? Json.Table)?.of.orEmpty()
-    private val game = (of["game_menu"] as? Json.Table)?.of.orEmpty()
-    operator fun contains(row: String) = row in features
+    private val of = readJsonObject(text.encodeToByteArray())
+    private val features = of["features"] as? JsonObject ?: JsonObject()
+    private val game = of["game_menu"] as? JsonObject ?: JsonObject()
+    operator fun contains(row: String) = features.has(row)
     /** The choices of a row, none if the menu does not have it. */
-    fun options(row: String): List<String> = words((features[row] as? Json.Table)?.of?.get("options"))
+    fun options(row: String): List<String> = words((features[row] as? JsonObject)?.get("options"))
     val gameItems: List<String> get() = words(game["items"])
-    val topSpeedOnly: Boolean get() = game["vrr_top_speed"] == Json.Word("true")
-    private fun words(value: Json?): List<String> = (value as? Json.Row)?.of.orEmpty().filterIsInstance<Json.Text>().map { it.of }
+    val topSpeedOnly: Boolean get() = game["vrr_top_speed"] == JsonPrimitive(true)
+    private fun words(value: JsonElement?): List<String> = value.items().mapNotNull { it.textOrNull() }
 }
 
 /**

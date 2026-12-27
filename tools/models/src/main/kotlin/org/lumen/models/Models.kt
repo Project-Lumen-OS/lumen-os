@@ -7,6 +7,7 @@ import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.HexFormat
+import org.tomlj.TomlTable
 
 /** What is wrong with the description of a model, and the file to look at. */
 class ModelRefused(file: String, what: String) : IllegalArgumentException("$file: $what")
@@ -52,7 +53,7 @@ class Models(private val folders: List<String>, private val read: (String) -> St
     }
 
     internal fun folder(path: String): Folder? = files.getOrPut(path) {
-        listOf("$path/model.toml", "$path/${path.substringAfterLast('/')}.toml").firstNotNullOfOrNull { file -> read(file)?.let { Folder(path, file, Toml.parse(it, file)) } }
+        listOf("$path/model.toml", "$path/${path.substringAfterLast('/')}.toml").firstNotNullOfOrNull { file -> read(file)?.let { Folder(path, file, readToml(it, file)) } }
     }
 
     /** The folder [path] and every wider one, the nearest first. */
@@ -82,34 +83,28 @@ class Models(private val folders: List<String>, private val read: (String) -> St
     }
 }
 
-/** A folder with its TOML file: a model, a family or a vendor. */
-class Folder internal constructor(val path: String, val file: String, private val doc: TomlDoc) {
-    private fun top(key: String): String? = when (val named = doc.top[key]) {
-        null -> null
-        is TomlValue.Str -> named.value
-        else -> throw ModelRefused(file, "$key is a text")
+/** A folder with its TOML file: a model, a family or a vendor. The file has texts and tables, and a table has texts and lists of texts. Everything else is refused with its line. */
+class Folder internal constructor(val path: String, val file: String, private val doc: TomlTable) {
+    private val tables: Map<String, TomlTable> = doc.keySet().filter { doc.text(it) == null }.associateWith { name -> doc[listOf(name)] as? TomlTable ?: refuse("is no text and no table", name) }
+
+    init {
+        for ((name, table) in tables) for (key in table.keySet()) if (table.text(key) == null && table.texts(key) == null) refuse("is no text and no list of texts", name, key)
     }
 
-    val wider: String? = top("extends")?.removeSuffix("/")
+    private fun refuse(what: String, vararg key: String): Nothing = throw ModelRefused("$file:${doc.inputPositionOf(key.toList())!!.line()}", "${key.joinToString(" ")} $what")
+
+    val wider: String? = doc.text("extends")?.removeSuffix("/")
     /** The tables that say nothing of the wider folders. */
-    val without: Set<String> = words(top("without").orEmpty()).toSet()
+    val without: Set<String> = words(doc.text("without").orEmpty()).toSet()
 
-    fun has(table: String): Boolean = table in doc.tables
+    fun has(table: String): Boolean = table in tables
     /** In the order of the file. */
-    fun keys(table: String): Set<String> = doc.tables[table]?.keys.orEmpty()
+    fun keys(table: String): Set<String> = tables[table]?.keySet().orEmpty()
 
-    operator fun get(table: String, key: String): String? = when (val value = doc.tables[table]?.get(key)) {
-        null -> null
-        is TomlValue.Str -> value.value
-        is TomlValue.Strings -> throw ModelRefused(file, "[$table] $key is a list")
-    }
+    operator fun get(table: String, key: String): String? = if (key !in keys(table)) null else tables.getValue(table).text(key) ?: throw ModelRefused(file, "[$table] $key is a list")
 
     /** The items of a list, none if the file has no such key. */
-    fun items(table: String, key: String): List<String> = when (val value = doc.tables[table]?.get(key)) {
-        null -> emptyList()
-        is TomlValue.Strings -> value.items
-        else -> throw ModelRefused(file, "[$table] $key is no list")
-    }
+    fun items(table: String, key: String): List<String> = if (key !in keys(table)) emptyList() else tables.getValue(table).texts(key) ?: throw ModelRefused(file, "[$table] $key is no list")
 }
 
 /** The SHA-256 of the certificate in [pem], as Android compares it, null without one. */

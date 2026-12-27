@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan
 
-import org.lumen.models.Json
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonNull
+import com.google.gson.JsonObject
+import com.google.gson.JsonPrimitive
 
 /**
  * The menu profile of a model, which its Projector reads. It is made of layers, the widest first: one for everybody, one of a family and
@@ -42,11 +46,11 @@ internal object ProjectorMenu {
     private val sectionParts = listOf("stock", GROUPS)
 
     /** One file of the menu. */
-    private class Layer(val name: String, val of: Map<String, Json>) {
+    private class Layer(val name: String, val of: Map<String, JsonElement>) {
         fun refuse(what: String): Nothing = throw IllegalArgumentException("$name: $what")
         fun demand(sound: Boolean, what: () -> String) { if (!sound) refuse(what()) }
-        fun table(key: String, value: Json = of.getValue(key)): Map<String, Json> = (value as? Json.Table)?.of ?: refuse("$key is no table")
-        fun text(key: String, value: Json): String = (value as? Json.Text)?.of ?: refuse("$key is no text")
+        fun table(key: String, value: JsonElement = of.getValue(key)): Map<String, JsonElement> = (value as? JsonObject)?.asMap() ?: refuse("$key is no table")
+        fun text(key: String, value: JsonElement): String = value.textOrNull() ?: refuse("$key is no text")
     }
 
     /**
@@ -68,17 +72,17 @@ internal object ProjectorMenu {
     /** The rows of the profile whose own layer has this [name]. */
     fun rows(name: String, read: (String) -> ByteArray): Rows {
         val off = linkedMapOf<String, Reason>()
-        return Rows((merge(chain(name, read), off)[FEATURES] as? Json.Table)?.of?.keys.orEmpty(), off)
+        return Rows((merge(chain(name, read), off)[FEATURES] as? JsonObject)?.keySet().orEmpty(), off)
     }
 
     /** The text of the profile whose own layer has this [name]. [read] gives the files by their names. */
     fun text(name: String, read: (String) -> ByteArray): String = dumps(merge(chain(name, read)))
 
     /** Whether the finished [profile] has the game menu. */
-    fun hasGameMenu(profile: ByteArray): Boolean = ((Json.parse(profile) as? Json.Table)?.of?.get(GAME) as? Json.Table)?.of?.get("enabled") == Json.Word("true")
+    fun hasGameMenu(profile: ByteArray): Boolean = (readJsonObject(profile)[GAME] as? JsonObject)?.get("enabled") == JsonPrimitive(true)
 
     /** The rows that the finished [profile] shows. */
-    fun rows(profile: ByteArray): Set<String> = ((Json.parse(profile) as? Json.Table)?.of?.get(FEATURES) as? Json.Table)?.of?.keys.orEmpty()
+    fun rows(profile: ByteArray): Set<String> = (readJsonObject(profile)[FEATURES] as? JsonObject)?.keySet().orEmpty()
 
     private fun chain(name: String, read: (String) -> ByteArray): List<Layer> {
         val chain = mutableListOf<Layer>()
@@ -87,8 +91,7 @@ internal object ProjectorMenu {
             val own: String = next
             require(chain.none { it.name == own }) { "$own: include cycle" }
             val bytes = read(own)
-            val value = try { Json.parse(bytes) } catch (wrong: IllegalArgumentException) { throw IllegalArgumentException("$own: ${wrong.message}", wrong) }
-            val layer = Layer(own, (value as? Json.Table)?.of ?: throw IllegalArgumentException("$own: no table"))
+            val layer = Layer(own, try { readJsonObject(bytes) } catch (wrong: IllegalArgumentException) { throw IllegalArgumentException("$own: ${wrong.message}", wrong) }.asMap())
             val include = layer.of[INCLUDE]
             layer.demand(include == null || layer.of.keys.first() == INCLUDE) { "include must be the first key" }
             chain += layer
@@ -98,11 +101,11 @@ internal object ProjectorMenu {
     }
 
     /** The profile, and in [missing] the reason for each row that it does not have. */
-    private fun merge(layers: List<Layer>, missing: MutableMap<String, Reason> = linkedMapOf()): Map<String, Json> {
+    private fun merge(layers: List<Layer>, missing: MutableMap<String, Reason> = linkedMapOf()): Map<String, JsonElement> {
         val folder = layers.last().name.substringBeforeLast('/').substringAfterLast('/')
-        val single = mutableMapOf<String, Json>("device" to Json.Text(folder), "model" to Json.Text(folder.uppercase()))
-        val tables = mutableMapOf<String, LinkedHashMap<String, Json>>()
-        val sections = linkedMapOf<String, LinkedHashMap<String, Json>>()
+        val single = mutableMapOf<String, JsonElement>("device" to JsonPrimitive(folder), "model" to JsonPrimitive(folder.uppercase()))
+        val tables = mutableMapOf<String, LinkedHashMap<String, JsonElement>>()
+        val sections = linkedMapOf<String, LinkedHashMap<String, JsonElement>>()
         for ((index, layer) in layers.withIndex()) for ((key, value) in layer.of) {
             layer.demand(key !in ownOnly || index == layers.lastIndex) { "$key belongs into the layer of the model" }
             when (key) {
@@ -127,14 +130,14 @@ internal object ProjectorMenu {
             table.clear()
             table.putAll(sorted)
         }
-        if (layers.any { SECTIONS in it.of }) single[SECTIONS] = Json.Table(sections.mapValues { (_, own) -> Json.Table(sectionParts.filter { it in own }.associateWith { own.getValue(it) }) })
+        if (layers.any { SECTIONS in it.of }) single[SECTIONS] = jsonObject(sections.mapValues { (_, own) -> sectionParts.filter { it in own }.associateWith { own.getValue(it) } })
         tables[GAME]?.remove(NOTE)
-        tables[FEATURES]?.replaceAll { _, row -> if (row is Json.Table && NOTE in row.of) Json.Table(row.of - NOTE) else row }
-        for ((key, table) in tables) single[key] = Json.Table(table)
+        tables[FEATURES]?.replaceAll { _, row -> if (row is JsonObject && row.has(NOTE)) jsonObject(row.asMap() - NOTE) else row }
+        for ((key, table) in tables) single[key] = jsonObject(table)
         return order.filter { it in single }.associateWith { single.getValue(it) }
     }
 
-    private fun features(layer: Layer, rows: LinkedHashMap<String, Json>) {
+    private fun features(layer: Layer, rows: LinkedHashMap<String, JsonElement>) {
         val own = layer.table(FEATURES)
         val after = if (AFTER in layer.of) layer.table(AFTER) else emptyMap()
         for (row in after.keys) layer.demand(row in own && row !in rows) { "after.$row: only a row that this layer adds gets a place" }
@@ -166,17 +169,17 @@ internal object ProjectorMenu {
         return reasons
     }
 
-    private fun reason(layer: Layer, row: String, said: Json): Reason {
-        val more = (said as? Json.Table)?.of ?: mapOf(WHY to said)
-        val why = (more[WHY] as? Json.Text)?.of.orEmpty()
+    private fun reason(layer: Layer, row: String, said: JsonElement): Reason {
+        val more = (said as? JsonObject)?.asMap() ?: mapOf(WHY to said)
+        val why = more[WHY].textOrNull().orEmpty()
         layer.demand(why.isNotBlank()) { "off $row needs its reason" }
-        if (said !is Json.Table) return Reason(Off.ABSENT, why)
-        val state = Off.entries.singleOrNull { Json.Text(it.word) == more[STATE] && it != Off.ABSENT }
+        if (said !is JsonObject) return Reason(Off.ABSENT, why)
+        val state = Off.entries.singleOrNull { it.word == more[STATE].textOrNull() && it != Off.ABSENT }
         layer.demand(state != null && more.size == 2) { "off $row: a table has the state ${Off.ADAPTER.word} or ${Off.UNREAD.word} and its reason, and nothing else" }
         return Reason(state!!, why)
     }
 
-    private fun sections(layer: Layer, sections: MutableMap<String, LinkedHashMap<String, Json>>) {
+    private fun sections(layer: Layer, sections: MutableMap<String, LinkedHashMap<String, JsonElement>>) {
         for ((name, value) in layer.table(SECTIONS)) {
             layer.demand(name in stockOrder) { "sections.$name: only the stock order of ${stockOrder.joinToString(" and ")} is data of a model" }
             val own = sections.getOrPut(name) { linkedMapOf() }
@@ -187,26 +190,28 @@ internal object ProjectorMenu {
         }
     }
 
-    private fun keys(layer: Layer, key: String, table: MutableMap<String, Json>) {
+    private fun keys(layer: Layer, key: String, table: MutableMap<String, JsonElement>) {
         for ((name, value) in layer.table(key)) {
-            if (value == Json.Word("null")) layer.demand(table.remove(name) != null) { "$key.$name: null takes an inherited key away, and there is none" }
+            if (value is JsonNull) layer.demand(table.remove(name) != null) { "$key.$name: null takes an inherited key away, and there is none" }
             else layer.demand(table.put(name, value) != value) { "$key.$name repeats the inherited value" }
         }
     }
 
     /** One feature and one group of a stock order per line, and any other key on a line of its own. */
-    private fun dumps(profile: Map<String, Json>): String = profile.entries.joinToString(",\n", "{\n", "\n}\n") { (key, value) ->
-        val name = Json.Text(key).line()
-        val table = (value as? Json.Table)?.of.orEmpty()
+    private fun dumps(profile: Map<String, JsonElement>): String = profile.entries.joinToString(",\n", "{\n", "\n}\n") { (key, value) ->
+        val name = quoted(key)
+        val table = (value as? JsonObject)?.asMap().orEmpty()
         when {
-            key == FEATURES && table.isNotEmpty() -> table.entries.joinToString(",\n", "  $name: {\n", "\n  }") { (row, own) -> "    ${Json.Text(row).line()}: ${own.line()}" }
+            key == FEATURES && table.isNotEmpty() -> table.entries.joinToString(",\n", "  $name: {\n", "\n  }") { (row, own) -> "    ${quoted(row)}: ${own.line()}" }
             key == SECTIONS && table.isNotEmpty() -> table.entries.joinToString(",\n", "  $name: {\n", "\n  }") { (section, own) ->
-                (own as Json.Table).of.entries.joinToString(",\n", "    ${Json.Text(section).line()}: {\n", "\n    }") { (part, said) ->
-                    if (part == GROUPS && said is Json.Row) said.of.joinToString(",\n", "      \"$GROUPS\": [\n", "\n      ]") { "        ${it.line()}" }
-                    else "      ${Json.Text(part).line()}: ${said.line()}"
+                (own as JsonObject).entrySet().joinToString(",\n", "    ${quoted(section)}: {\n", "\n    }") { (part, said) ->
+                    if (part == GROUPS && said is JsonArray) said.joinToString(",\n", "      \"$GROUPS\": [\n", "\n      ]") { "        ${it.line()}" }
+                    else "      ${quoted(part)}: ${said.line()}"
                 }
             }
             else -> "  $name: ${value.line()}"
         }
     }
+
+    private fun quoted(name: String) = JsonPrimitive(name).line()
 }

@@ -2,13 +2,14 @@
 package org.lumen.release.publish
 
 import com.google.common.truth.Truth.assertThat
+import com.google.gson.JsonObject
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.models.Json
+import org.lumen.imageplan.jsonObject
 import org.lumen.release.Checkout
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseTags
@@ -50,9 +51,9 @@ class RetentionTest {
 
     @Test fun `what a live file or a text names stays`() {
         val channel = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-x50-beta.json"
-        val list = Json.table("models" to listOf(Json.table("manifest" to "$channel?x=1", "release" to "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50-{version}/")))
-        fun tags(vararg files: Pair<String, Json>) = Named().apply { read(files.toMap()) }.of("lumen-os").keys
-        assertThat(tags("a/releases/download/index/catalog.json" to list, channel to Json.table("version" to "1.0.10-beta5", "version_code" to 1001005))).containsExactly("x50", "x50-1.0.10-beta5")
+        val list = jsonObject("models" to listOf(jsonObject("manifest" to "$channel?x=1", "release" to "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50-{version}/")))
+        fun tags(vararg files: Pair<String, JsonObject>) = Named().apply { read(files.toMap()) }.of("lumen-os").keys
+        assertThat(tags("a/releases/download/index/catalog.json" to list, channel to jsonObject("version" to "1.0.10-beta5", "version_code" to 1001005))).containsExactly("x50", "x50-1.0.10-beta5")
         assertThat(assertThrows<Refused> { tags("a/releases/download/index/catalog.json" to list) }).hasMessageThat().contains("which is no live channel file")
 
         for ((name, text) in listOf("site/content/page.md" to "see github.com/Project-Lumen-OS/lumen-os/releases/download/x50-1.0.9/a.img. And kmuradoff/lumen-os/releases/tag/x50-1.0.8.", "site/content/releases.json" to "Project-Lumen-OS/lumen-os/releases/tag/x50-1.0.1",
