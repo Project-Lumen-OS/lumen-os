@@ -525,6 +525,8 @@ public final class HdmiRxTest {
         assertWithMessage("C = 2: BT.709").that(y.colorimetry).isEqualTo(HdmiRxInfo.BT709);
         assertWithMessage("YQ = 1: full").that(y.quant).isEqualTo(HdmiRxInfo.FULL);
         assertWithMessage("no depth line and no GC: unknown").that(y.depth).isEqualTo(0);
+        String own = dump(1, "RGB", null).replace("Receive AVI packet", "Color space u8C10Value:2, u8EC210Value:0");
+        assertWithMessage("no AVI bytes: the receiver's own words").that(HdmiRxInfo.parse(own).colorimetry).isEqualTo(HdmiRxInfo.BT709);
         assertWithMessage("YUV420 line")
                 .that(HdmiRxInfo.parse(dump(2, "YUV420", "8bit", 0x60, 0xA8, 0, 0x61, 0)).format)
                 .isEqualTo(HdmiRxInfo.YUV420);

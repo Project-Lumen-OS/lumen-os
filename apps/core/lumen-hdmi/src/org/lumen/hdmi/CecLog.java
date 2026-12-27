@@ -2,7 +2,10 @@
 package org.lumen.hdmi;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The CEC message history of {@code dumpsys hdmi_control} (HdmiCecController keeps the last 250 messages and 5 V
@@ -60,36 +63,19 @@ public final class CecLog {
         return out;
     }
 
+    private static final Pattern PLUG = Pattern.compile("\\[H] time=.*?hotplug port=(\\d{1,9}) connected=(true)?.*");
+    private static final Pattern MESSAGE = Pattern.compile("\\[([RS])] time=.*?message=<[^>]*> (\\p{XDigit}{1,2}(?::\\p{XDigit}{1,2})*)(?: .*)?");
+
     /** One history line, null for any other line. */
     public static Entry parse(String line) {
         String l = line.trim();
-        if (!l.startsWith(" time=", 3) || l.charAt(0) != '[' || l.charAt(2) != ']') return null;
-        char dir = l.charAt(1);
         String time = l.length() >= 28 ? l.substring(9, 28) : "";      // "time=" + yyyy-MM-dd HH:mm:ss
-        if (dir == 'H') {
-            int p = l.indexOf("hotplug port=");
-            int c = l.indexOf(" connected=");
-            if (p < 0 || c < p) return null;
-            try {
-                int port = Integer.parseInt(l.substring(p + 13, c));
-                return new Entry(dir, -1, -1, -1, new int[0], port, l.startsWith("true", c + 11), time);
-            } catch (NumberFormatException e) {
-                return null;
-            }
-        }
-        if (dir != 'R' && dir != 'S') return null;
-        int m = l.indexOf("message=<");
-        int close = m < 0 ? -1 : l.indexOf("> ", m);
-        if (close < 0) return null;
-        String[] b = l.substring(close + 2).split(" ")[0].split(":");
-        int[] v = new int[b.length];
-        try {
-            for (int i = 0; i < b.length; i++) v[i] = Integer.parseInt(b[i], 16);
-        } catch (NumberFormatException e) {
-            return null;
-        }
-        int[] params = new int[Math.max(0, v.length - 2)];
-        System.arraycopy(v, Math.min(2, v.length), params, 0, params.length);
-        return new Entry(dir, v[0] >> 4, v[0] & 0xF, v.length > 1 ? v[1] : -1, params, -1, false, time);
+        Matcher plug = PLUG.matcher(l);
+        if (plug.matches()) return new Entry('H', -1, -1, -1, new int[0], Integer.parseInt(plug.group(1)), plug.group(2) != null, time);
+        Matcher m = MESSAGE.matcher(l);
+        if (!m.matches()) return null;
+        int[] v = Arrays.stream(m.group(2).split(":")).mapToInt(b -> Integer.parseInt(b, 16)).toArray();
+        int[] params = v.length > 2 ? Arrays.copyOfRange(v, 2, v.length) : new int[0];
+        return new Entry(m.group(1).charAt(0), v[0] >> 4, v[0] & 0xF, v.length > 1 ? v[1] : -1, params, -1, false, time);
     }
 }

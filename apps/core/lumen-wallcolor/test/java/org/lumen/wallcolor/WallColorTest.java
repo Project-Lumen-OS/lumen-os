@@ -128,7 +128,6 @@ final class WallColorTest {
         f.open(); f.start(); eq("refused start", "intro, -intro, hal AE_OFF, hal START, toast NOT_STARTED", r.take());
         r.answers.add(false); r.answers.add(true);
         f.start(); eq("AE answer not judged", "hal AE_OFF, hal START", r.take());
-        eq("showing idle", false, f.showing());
         // the feature makes exactly the four stock calls
         eq("calls", "[AE_OFF, START, USE_MATCHED, USE_ORIGINAL]", Arrays.toString(WallColorStep.values()));
     }

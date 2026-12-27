@@ -22,7 +22,7 @@ public final class HotspotRules {
     /** Android's own made-up hotspot name (WifiApConfigStore: wifi_tether_configure_ssid_default + "_" + 4 digits). */
     private static final Pattern ANDROID_DEFAULT = Pattern.compile("AndroidAP(_\\d{1,6})?");
     /** WifiManager hotspot states. */
-    static final int AP_DISABLING = 10, AP_DISABLED = 11, AP_ENABLING = 12, AP_ENABLED = 13, AP_FAILED = 14;
+    static final int AP_DISABLED = 11, AP_ENABLING = 12, AP_ENABLED = 13, AP_FAILED = 14;
     /** WifiInfo's name while not connected. */
     private static final String UNKNOWN_SSID = "<unknown ssid>";
 

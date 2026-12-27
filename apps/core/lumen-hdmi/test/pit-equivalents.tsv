@@ -4,9 +4,4 @@
 # ./gradlew :lumen-hdmi:pitCheck: every survivor must
 # be a row here, every row must still be a survivor (a row that a code change moved or a new test killed is stale).
 class	method	line	index	description	reason
-CecLog	parse	68	39	changed conditional boundary	a line of exactly 28 characters ends with its time, has neither a message nor a cable behind it and is null either way
-CecLog	parse	72	71	changed conditional boundary	the line begins with a bracket, so "hotplug port=" is never found at 0
-CecLog	parse	72	74	changed conditional boundary	two different words are never found at the same place
-CecLog	parse	82	140	changed conditional boundary	the line begins with a bracket, so "message=<" is never found at 0
-CecLog	parse	83	155	changed conditional boundary	the end of the name is looked for behind "message=<", so it is never found at 0
 InputWindow	portOf	328	11	changed conditional boundary	source 0 is the one of the apps, so no port has it and the loop finds none

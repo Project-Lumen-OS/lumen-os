@@ -66,6 +66,7 @@ class EdgeTest {
         assertWithMessage("the lowest and highest input and chip port").that(p).isEqualTo(new int[] {-1, 0, -1, -1, 3});
         assertThat(SignalItems.port(p, 4)).isEqualTo(3);
         assertWithMessage("an input past the table").that(SignalItems.port(p, p.length)).isEqualTo(-1);
+        assertWithMessage("a row without a call").that(SignalItems.ports("hdmi_format")).isEqualTo(none);
         assertWithMessage("a row without a note").that(SignalItems.costly("hdmi_format\tbridge costly")).isTrue();
     }
 
@@ -281,6 +282,11 @@ class EdgeTest {
         i.quant = HdmiRxInfo.FULL;
         assertThat(i.usable()).isTrue();
         assertWithMessage("no size").that(i.sameSize(0, 0)).isFalse();
+        i.height = 1080;
+        assertWithMessage("no width").that(i.sameSize(0, 1080)).isFalse();
+        i.width = 1920;
+        i.height = 0;
+        assertWithMessage("no height").that(i.sameSize(1920, 0)).isFalse();
         i.width = 1920;
         i.height = 1080;
         assertThat(i.sameSize(1920, 1080)).isTrue();
@@ -408,6 +414,9 @@ class EdgeTest {
             rx.frlLanes = 4;
             assertWithMessage("link %s", l[0]).that(row(withRx(rx), SignalText.R_LINK).small()).isEqualTo(l[1]);
         }
+        Shown dvi = withRx(new HdmiRxInfo());
+        dvi.dvi = true;
+        assertThat(row(dvi, SignalText.R_LINK).value()).isEqualTo(SignalText.LINK_DVI);
         int[][] light = {{1000, 400}, {1000, 0}, {0, 400}, {0, 0}};
         String[] text = {SignalText.LIGHT_BOTH + "|1000|400", SignalText.LIGHT_CLL + "|1000",
                 SignalText.LIGHT_FALL + "|400", null};
@@ -426,6 +435,9 @@ class EdgeTest {
         SignalSheet.Row m = row(withRx(rx), SignalText.R_MASTERING);
         assertWithMessage("the smallest mastering light").that(m).isNotNull();
         assertThat(m.small()).isNotNull();
+        rx.eotf = InfoFrames.EOTF_HLG;
+        assertWithMessage("a packet of another curve").that(row(withRx(rx), SignalText.R_MASTERING)).isNull();
+        rx.eotf = InfoFrames.EOTF_PQ;
         rx.masterMin = 0;
         assertWithMessage("no minimum").that(row(withRx(rx), SignalText.R_MASTERING).small()).isNull();
         rx.masterMax = 0;
