@@ -46,11 +46,13 @@ public final class ModuleServiceTest {
     /** One that finds nothing to do on this projector. */
     public static final class Idle extends ModuleService {
         final AtomicInteger steps = new AtomicInteger();
+        final CountDownLatch works = new CountDownLatch(1);
         volatile Thread worker;
 
         @Override protected void begin() {
             work(() -> {
                 worker = Thread.currentThread();
+                works.countDown();
                 steps.incrementAndGet();
                 return DONE;
             });
@@ -75,7 +77,7 @@ public final class ModuleServiceTest {
     @Test public void aModuleWithNothingToDoStops() throws Exception {
         ServiceController<Idle> c = Robolectric.buildService(Idle.class).create();
         Idle s = c.get();
-        AppProcess.settle();
+        assertThat(s.works.await(1, TimeUnit.MINUTES)).isTrue();              // its thread is nobody's to hold: it comes when it comes
         s.worker.join(TimeUnit.MINUTES.toMillis(1));
         assertThat(s.worker.isAlive()).isFalse();
         assertThat(s.steps.get()).isEqualTo(1);
