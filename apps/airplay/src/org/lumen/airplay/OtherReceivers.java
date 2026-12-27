@@ -25,9 +25,7 @@ import org.lumen.airplay.cast.CardState;
 import org.lumen.airplay.cast.CastRules;
 import org.lumen.airplay.cast.DlnaProbe;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -161,11 +159,7 @@ final class OtherReceivers {
             s.connect(new InetSocketAddress("127.0.0.1", DlnaProbe.PORT), PROBE_MS);
             s.setSoTimeout(PROBE_MS);
             s.getOutputStream().write(DlnaProbe.REQUEST.getBytes(StandardCharsets.US_ASCII));
-            InputStream in = s.getInputStream();
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[2048];
-            for (int n; out.size() < 16384 && (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-            return out.toString(StandardCharsets.UTF_8.name());
+            return new String(s.getInputStream().readNBytes(16384), StandardCharsets.UTF_8);
         } catch (IOException e) {
             return null;
         }
