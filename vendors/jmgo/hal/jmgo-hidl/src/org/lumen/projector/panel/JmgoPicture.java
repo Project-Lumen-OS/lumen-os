@@ -21,7 +21,7 @@ import java.util.Set;
 /**
  * The picture rows of a JMGO projector over the TV service of its chip ({@link TvPicture}): what a row is called there, what its options are in the
  * service's numbers, and which rows the stock has in the picture mode of now. The values belong to that mode, so a write asks for it once more. A row
- * that was not read is not shown. One worker thread.
+ * that never had a value is not there; one that had one and gets none now stays without it. One worker thread.
  */
 final class JmgoPicture {
     /** The options of a choice, for the numbers of the service from 0, those of the gamma from 1. */
@@ -72,6 +72,10 @@ final class JmgoPicture {
     private final TvPicture tv;
     /** The colour that the two sliders of the colour page are for: the choice of the page, no setting of the projector. */
     private int color;
+    /** The picture mode of the last read that got one: it says which rows are there while the service does not answer. */
+    private Integer last;
+    /** The rows that have had a value since the start of the app. */
+    private final Set<FeatureId> answered = EnumSet.noneOf(FeatureId.class);
 
     JmgoPicture(TvPicture tv) { this.tv = tv; }
 
@@ -85,33 +89,40 @@ final class JmgoPicture {
     /** The rows as they are now. */
     MenuState read() {
         MenuState.Builder b = MenuState.builder();
-        Integer mode = tv.read(TvKey.PICTURE_MODE);
-        if (mode == null) {
+        Integer now = tv.read(TvKey.PICTURE_MODE);
+        boolean gone = now == null;                                    // then nothing more is asked
+        if (!gone) last = now;
+        if (last == null) {
             for (FeatureId f : ROWS) b.hide(f);
             return b.build();
         }
+        int mode = last;
         for (FeatureId f : ROWS) b.hideIf(f, !open(f, mode));
-        b.put(FeatureId.PICTURE_MODE, modeToken(mode)).options(FeatureId.PICTURE_MODE, modes(TvPicture.dolby(mode)));
+        b.put(FeatureId.PICTURE_MODE, gone ? null : modeToken(mode)).options(FeatureId.PICTURE_MODE, modes(TvPicture.dolby(mode)));
         for (Map.Entry<FeatureId, TvKey> e : PLAIN.entrySet()) {
             FeatureId f = e.getKey();
-            if (open(f, mode)) value(b, f, tv.read(e.getValue()));
+            if (open(f, mode)) value(b, f, gone ? null : tv.read(e.getValue()));
             else b.hide(f);
         }
         if (open(FeatureId.PICTURE_CC, mode)) {
             b.put(FeatureId.PICTURE_CC_COLOR, COLORS.get(color));
-            value(b, FeatureId.PICTURE_CC_HUE, tv.read(HUES[color]));
-            value(b, FeatureId.PICTURE_CC_SATURATION, tv.read(SATURATIONS[color]));
+            value(b, FeatureId.PICTURE_CC_HUE, gone ? null : tv.read(HUES[color]));
+            value(b, FeatureId.PICTURE_CC_SATURATION, gone ? null : tv.read(SATURATIONS[color]));
         }
         if (open(FeatureId.PICTURE_DV_SCREEN, mode)) {
-            value(b, FeatureId.PICTURE_DV_SCREEN_SIZE, tv.read(TvKey.DOLBY_SIZE));
-            value(b, FeatureId.PICTURE_DV_SCREEN_GAIN, tv.read(TvKey.DOLBY_GAIN));
+            value(b, FeatureId.PICTURE_DV_SCREEN_SIZE, gone ? null : tv.read(TvKey.DOLBY_SIZE));
+            value(b, FeatureId.PICTURE_DV_SCREEN_GAIN, gone ? null : tv.read(TvKey.DOLBY_GAIN));
         }
         return b.build();
     }
 
-    private static void value(MenuState.Builder b, FeatureId f, Integer wire) {
-        if (wire == null) b.hide(f);
-        else b.put(f, token(f, wire));
+    private void value(MenuState.Builder b, FeatureId f, Integer wire) {
+        if (wire == null) {
+            b.hideIf(f, !answered.contains(f));
+            return;
+        }
+        answered.add(f);
+        b.put(f, token(f, wire));
     }
 
     /** The name of the mode for the menu, also of one that it does not offer. */

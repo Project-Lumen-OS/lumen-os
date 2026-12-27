@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.app.Application;
 
@@ -18,6 +19,7 @@ import org.lumen.jmgo.power.FakeShark;
 import org.lumen.jmgo.shark.SharkCall;
 import org.lumen.jmgo.tv.FakeTv;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
@@ -173,7 +175,14 @@ public final class JmgoFeaturesTest {
         tv.dead = false;
         hal.dead = true;
         now = read(menu);
-        assertThat(now.hidden(FeatureId.LAMP)).isTrue();
+        assertWithMessage("the light had a level, and says nothing now").that(now.known(FeatureId.LAMP)).isEqualTo(Known.FAILED);
         assertThat(now.number(FeatureId.PQ_CONTRAST)).isEqualTo(50);
+        tv.dead = true;
+        now = read(menu);
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MODE, FeatureId.PQ_CONTRAST, FeatureId.PICTURE_NOISE}) {
+            assertWithMessage("%s stays in its place without a value", f).that(now.known(f)).isEqualTo(Known.FAILED);
+        }
+        assertThat(now.hidden(FeatureId.PICTURE_SETTINGS)).isFalse();
+        assertThat(now.hidden(FeatureId.PICTURE_DV_SCREEN)).isTrue();
     }
 }

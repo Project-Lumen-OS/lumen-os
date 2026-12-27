@@ -15,6 +15,7 @@ import org.lumen.projector.picture.PictureModes;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -255,7 +256,7 @@ public final class Play6MenuGates {
     /** The Custom picture items (Play6Snapshot.pq order: IGmpf 692 / 694 / 690 / 688). */
     static final String[] PQ_ITEMS = {"brightness", "contrast", "saturation", "sharpness"};
 
-    /** Rows that carry a value: shown only with one (a row whose getter failed is hidden, never empty). */
+    /** Rows that carry a value: one without a value now is not there, or its getter has failed ({@link Rows#failed}). */
     static final FeatureId[] VALUE_ROWS = {FeatureId.EYE, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER,
             FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.LAMP_ECO, FeatureId.PICTURE_MODE, FeatureId.PICTURE_COLOR_TEMP,
             FeatureId.PICTURE_MEMC, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_GAMMA_INDEX,
@@ -264,66 +265,94 @@ public final class Play6MenuGates {
             FeatureId.PICTURE_ASPECT, FeatureId.SOUND_MODE, FeatureId.SOUND_EARC, FeatureId.GAME_MODE,
             FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_TEMPERATURE};
 
+    /** The rows of the mode and the input of now, each with what was read for it. */
+    private static final class Rows {
+        final MenuState.Builder b;
+        private final Set<String> answered;
+        /** The getter of these has answered before and does not now: the row stays without a value ({@link org.lumen.menu.Known#FAILED}). */
+        final Set<FeatureId> failed = EnumSet.noneOf(FeatureId.class);
+
+        Rows(MenuState.Builder b, Set<String> answered) {
+            this.b = b;
+            this.answered = answered;
+        }
+
+        void put(FeatureId f, String value) {
+            b.put(f, value);
+            if (value == null && answered.contains(f.id)) failed.add(f);
+        }
+
+        void on(FeatureId f, Boolean value) { put(f, value == null ? null : value ? "on" : "off"); }
+
+        /** A value outside of the slider is none, as the stock. */
+        void number(FeatureId f, Integer value, boolean fits) {
+            if (value == null) put(f, null);
+            else if (fits) b.number(f, value);
+        }
+    }
+
     /**
-     * The menu state of one read: the values the current mode and input have, every other row hidden (rule).
-     * {@code text} turns a string resource name into its text (the adapter's context; tests pass the name back).
+     * The menu state of one read: the values the current mode and input have, every other row hidden (rule). {@code answered}: the rows (by id)
+     * that some read before this one had a value for. {@code text} turns a string resource name into its text (the adapter's context; tests
+     * pass the name back).
      */
-    static MenuState state(Read r, java.util.function.Function<String, String> text) {
+    static MenuState state(Read r, java.util.function.Function<String, String> text, Set<String> answered) {
         MenuState.Builder b = MenuState.builder().source(r);
         if (r == null) return b.build();                       // nothing read: the menu says "not ready"
-        b.on(FeatureId.EYE, r.eye);
+        Rows rows = new Rows(b, answered);
+        rows.on(FeatureId.EYE, r.eye);
         b.format(HdrFormat.ofHdrType(r.hdr));                   // the picture page names the signal format (620)
-        b.on(FeatureId.KEYSTONE_REALTIME, r.moveAk);
-        b.on(FeatureId.KEYSTONE_ON_POWER, r.powerOnAk);
-        if (r.gmpf2) b.on(FeatureId.FOCUS_SMART, r.smartAf);
-        if (r.lamp != null && lampValue(r.lamp)) b.number(FeatureId.LAMP, r.lamp);
-        b.on(FeatureId.LAMP_ECO, r.eco);
+        rows.on(FeatureId.KEYSTONE_REALTIME, r.moveAk);
+        rows.on(FeatureId.KEYSTONE_ON_POWER, r.powerOnAk);
+        if (r.gmpf2) rows.on(FeatureId.FOCUS_SMART, r.smartAf);
+        rows.number(FeatureId.LAMP, r.lamp, r.lamp != null && lampValue(r.lamp));
+        rows.on(FeatureId.LAMP_ECO, r.eco);
         // picture: in Game the mode is locked, the stock hint on top of the page
-        b.put(FeatureId.PICTURE_MODE, pictureNow(r.pictureMode).token);
+        rows.put(FeatureId.PICTURE_MODE, pictureNow(r.pictureMode).token);
         if (gamePicture(r.pictureMode)) b.note(MenuSpec.PICTURE, text.apply("p6_pic_game_hint"));
         boolean custom = custom(r.pictureMode);
-        for (int i = 0; i < PQ_ITEMS.length; i++) {
+        for (int i = 0; custom && i < PQ_ITEMS.length; i++) {
             Integer v = r.pq[i];
-            FeatureId f = FeatureId.pq(PQ_ITEMS[i]);
-            if (custom && v != null && v >= 0 && v <= 100) b.number(f, v);
-            else b.hide(f);
+            rows.number(FeatureId.pq(PQ_ITEMS[i]), v, v != null && v >= 0 && v <= 100);
         }
         if (custom) {
-            if (r.colorTemp != null) b.put(FeatureId.PICTURE_COLOR_TEMP, named(PictureModes.model().token(FeatureId.PICTURE_COLOR_TEMP, r.colorTemp)));
-            if (r.gmpf2) b.on(FeatureId.PICTURE_DYNAMIC_CONTRAST, r.dynContrast);
+            rows.put(FeatureId.PICTURE_COLOR_TEMP, r.colorTemp == null ? null : named(PictureModes.model().token(FeatureId.PICTURE_COLOR_TEMP, r.colorTemp)));
+            if (r.gmpf2) rows.on(FeatureId.PICTURE_DYNAMIC_CONTRAST, r.dynContrast);
         } else {
             b.hide(FeatureId.PICTURE_RESET);
         }
-        if (memcMode(r.pictureMode)) b.put(FeatureId.PICTURE_MEMC, MEMC.word(r.memc));
-        professional(b, r, custom);
+        if (memcMode(r.pictureMode)) rows.put(FeatureId.PICTURE_MEMC, MEMC.word(r.memc));
+        professional(rows, r, custom);
         // HDMI rows: only while the HDMI input is the current source
         if (hdmi(r)) {
-            b.put(FeatureId.HDMI_RANGE, HDMI_RANGE.word(r.hdmiRange));
-            b.put(FeatureId.HDMI_EDID, EDID.word(r.edid));
-            b.put(FeatureId.PICTURE_ASPECT, aspectToken(r.aspect, originalFits(r.hdmiInfo)));
+            rows.put(FeatureId.HDMI_RANGE, HDMI_RANGE.word(r.hdmiRange));
+            rows.put(FeatureId.HDMI_EDID, EDID.word(r.edid));
+            rows.put(FeatureId.PICTURE_ASPECT, aspectToken(r.aspect, originalFits(r.hdmiInfo)));
             // Original only for a signal smaller than the panel (it changes nothing otherwise, stock image_ratio_none)
             if (!originalFits(r.hdmiInfo)) b.options(FeatureId.PICTURE_ASPECT, java.util.Arrays.asList("auto", "r4_3", "r16_9"));
-            if (r.gmpf2 && r.gameMode >= 0) b.put(FeatureId.GAME_MODE, GAME_MODE.token(r.gameMode));
+            if (r.gmpf2) rows.put(FeatureId.GAME_MODE, r.gameMode < 0 ? null : GAME_MODE.token(r.gameMode));
         }
-        b.put(FeatureId.SOUND_MODE, SOUND_MODE.word(r.soundEffect));
-        b.on(FeatureId.SOUND_EARC, r.earc);
+        rows.put(FeatureId.SOUND_MODE, SOUND_MODE.word(r.soundEffect));
+        rows.on(FeatureId.SOUND_EARC, r.earc);
         // the Lumen equalizer on the Play 6 speaker: no entry while it cannot work (DTS on, another output)
         if (Boolean.FALSE.equals(r.eqOk)) b.hide(FeatureId.SOUND_EQ);
-        if (r.putMode != null) b.put(FeatureId.PROJECTION_MODE, named(Placement.token(r.putMode, r.autoReverse)));
-        b.on(FeatureId.PROJECTION_REAR, Placement.rearShown(r.putMode));
-        b.put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(r.temperature));
-        // every value row without a value now: hidden (another mode or input, or its getter failed)
+        rows.put(FeatureId.PROJECTION_MODE, r.putMode == null ? null : named(Placement.token(r.putMode, r.autoReverse)));
+        rows.on(FeatureId.PROJECTION_REAR, Placement.rearShown(r.putMode));
+        rows.put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(r.temperature));
+        // every value row without a value now: of another mode or input, or of a unit without the thing
         MenuState probe = b.build();
-        for (FeatureId f : VALUE_ROWS) if (!probe.has(f)) b.hide(f);
+        for (FeatureId f : VALUE_ROWS) if (!probe.has(f) && !rows.failed.contains(f)) b.hide(f);
+        for (String item : PQ_ITEMS) if (!probe.has(FeatureId.pq(item)) && !rows.failed.contains(FeatureId.pq(item))) b.hide(FeatureId.pq(item));
         return b.build();
     }
 
     /** The rows behind picture.pro: each has its picture modes in the stock tree, and Game has none of them. */
-    private static void professional(MenuState.Builder b, Read r, boolean custom) {
+    private static void professional(Rows rows, Read r, boolean custom) {
+        MenuState.Builder b = rows.b;
         if (custom) {
-            b.put(FeatureId.PICTURE_NOISE, NOISE.word(r.noise));
-            if (r.gmpf2) b.put(FeatureId.PICTURE_GAMMA_INDEX, GAMMA.word(r.gamma));
-            b.put(FeatureId.PICTURE_STYLE, STYLE.word(r.style));
+            rows.put(FeatureId.PICTURE_NOISE, NOISE.word(r.noise));
+            if (r.gmpf2) rows.put(FeatureId.PICTURE_GAMMA_INDEX, GAMMA.word(r.gamma));
+            rows.put(FeatureId.PICTURE_STYLE, STYLE.word(r.style));
         }
         boolean gains = false, own = custom && r.colorTemp != null && r.colorTemp == CT_CUSTOM;
         for (int i = 0; i < GAINS.size(); i++) {
@@ -332,9 +361,9 @@ public final class Play6MenuGates {
             gains |= v != null;
         }
         b.hideIf(FeatureId.PICTURE_WB, !gains);
-        if (memcMode(r.pictureMode)) b.put(FeatureId.PICTURE_LOCAL_CONTRAST, LOCAL_CONTRAST.word(r.localContrast));
+        if (memcMode(r.pictureMode)) rows.put(FeatureId.PICTURE_LOCAL_CONTRAST, LOCAL_CONTRAST.word(r.localContrast));
         if (r.pictureMode != null && !gamePicture(r.pictureMode)) b.on(FeatureId.PICTURE_KEEP_CONTRAST, r.holdsContrast);
-        if (hdrMode(r.pictureMode)) b.on(FeatureId.PICTURE_HDR_AUTO, r.hdrAuto);
+        if (hdrMode(r.pictureMode)) rows.on(FeatureId.PICTURE_HDR_AUTO, r.hdrAuto);
         boolean light = customLight(r);
         for (int i = 0; i < LIGHTS.size(); i++) b.number(LIGHTS.get(i), light ? r.rgb[i] : null).hideIf(LIGHTS.get(i), !light);
         b.hideIf(FeatureId.PICTURE_LIGHT_RESET, !light);

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
@@ -201,7 +202,7 @@ public final class Play6MenuGatesTest {
         return r;
     }
 
-    private static MenuState state(Play6MenuGates.Read r) { return Play6MenuGates.state(r, name -> name); }
+    private static MenuState state(Play6MenuGates.Read r) { return Play6MenuGates.state(r, name -> name, Set.of()); }
 
     /** The row of {@code f} is on screen: not hidden. */
     private static boolean shown(MenuState s, FeatureId f) { return !s.hidden(f); }
@@ -299,6 +300,25 @@ public final class Play6MenuGatesTest {
         MenuState e = state(empty);
         for (FeatureId f : Play6MenuGates.VALUE_ROWS) check(!e.has(f) && e.hidden(f), f + ": shown without a value");
         check(Play6MenuGates.refusal(FeatureId.PICTURE_MODE, empty) != null, "picture mode write without a read");
+    }
+
+    /** The row used to vanish then, and the user looked for it in vain. */
+    @Test
+    void aGetterThatFailsAfterItHasAnsweredKeepsItsRow() {
+        Set<String> answered = state(read(3, 1, true, 0)).asMap().keySet();
+        MenuState now = Play6MenuGates.state(new Play6MenuGates.Read(), name -> name, answered);
+        for (FeatureId f : new FeatureId[] {FeatureId.KEYSTONE_REALTIME, FeatureId.LAMP, FeatureId.SOUND_MODE, FeatureId.PROJECTION_MODE, FeatureId.SETTINGS_TEMPERATURE}) {
+            check(now.known(f) == Known.FAILED, f + ": " + now.known(f));
+        }
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MEMC, FeatureId.HDMI_EDID, FeatureId.PQ_CONTRAST}) check(now.hidden(f), f + ": nobody knows whether it is there");
+        Play6MenuGates.Read custom = read(3, 1, true, 0);
+        custom.memc = custom.noise = custom.edid = custom.pq[1] = null;
+        now = Play6MenuGates.state(custom, name -> name, answered);
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MEMC, FeatureId.PICTURE_NOISE, FeatureId.HDMI_EDID, FeatureId.PQ_CONTRAST}) check(now.known(f) == Known.FAILED, f + ": " + now.known(f));
+        Play6MenuGates.Read elsewhere = read(1, 0, true, 0);
+        elsewhere.noise = elsewhere.edid = null;
+        now = Play6MenuGates.state(elsewhere, name -> name, answered);
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_NOISE, FeatureId.HDMI_EDID, FeatureId.PQ_CONTRAST}) check(now.hidden(f), f + ": of another mode or input");
     }
 
     @Test

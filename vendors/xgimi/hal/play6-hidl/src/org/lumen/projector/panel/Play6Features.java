@@ -27,6 +27,7 @@ import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -58,6 +59,8 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     private final boolean eyeReady;
     /** Last read (main thread). */
     private volatile Play6MenuGates.Read last;
+    /** Main thread: the rows that the vendor has had a value for since the start of the app. */
+    private final Set<String> answered = new HashSet<>();
     private final Play6GeneralRows general;
     private final Play6PictureRows picture;
     private final Play6HdmiRows hdmi;
@@ -187,7 +190,8 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     MenuState state() {
         if (last == null) return null;
         last.holdsContrast = ContrastHold.on();
-        MenuState s = Play6MenuGates.state(last, this::text);
+        MenuState s = Play6MenuGates.state(last, this::text, answered);
+        answered.addAll(s.asMap().keySet());
         MenuState.Builder b = MenuState.builder();
         OutputRows.put(b, SoundOutput.state());
         return s.with(b.build());

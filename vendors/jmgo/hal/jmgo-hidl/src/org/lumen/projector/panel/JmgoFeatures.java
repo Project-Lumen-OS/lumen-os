@@ -59,6 +59,8 @@ public final class JmgoFeatures implements ProjectorFeatures {
     /** Null when the model has no table: then its light has no row. */
     private final DlpBrightness light;
     private final DlpFlip flip;
+    /** The light had a level since the start of the app: one that is not read now has failed. On {@link #thread}. */
+    private boolean lit;
     private final JmgoPicture picture;
     private final DiagnosticsRow diagnostics;
 
@@ -98,8 +100,10 @@ public final class JmgoFeatures implements ProjectorFeatures {
     private MenuState state() {
         MenuState.Builder b = MenuState.builder();
         DlpBrightness.Level level = light == null ? null : light.read();
-        if (level == null || level.top == 1) b.hide(FeatureId.LAMP);
-        else b.number(FeatureId.LAMP, level.now).top(FeatureId.LAMP, level.top);
+        boolean there = level != null && level.top > 1;
+        if (there) b.number(FeatureId.LAMP, level.now).top(FeatureId.LAMP, level.top);
+        else b.hideIf(FeatureId.LAMP, level != null || !lit);
+        lit |= there;
         Integer mode = flip.read(), put = mode == null ? null : (Integer) swap(mode);
         return b.put(FeatureId.PROJECTION_MODE, Placement.token(put, false)).on(FeatureId.PROJECTION_REAR, Placement.rearShown(put)).build();
     }
