@@ -203,6 +203,7 @@ class RouterTest {
     @Test fun settingsLeaveOutActionsAndScreens() {
         p.values["zoom"] = "x"
         p.values["keystone.ak_now"] = "y"
+        assertThat(call("GET", "/v1/settings").body).isEqualTo("{\"picture.mode\":\"standard\",\"picture.iris\":\"f2_8\",\"lamp\":\"7\",\"eye\":\"off\",\"settings.temperature\":\"41\"}")
         assertThat(call("GET", "/v1/settings").body).doesNotContain("zoom")
         assertThat(call("GET", "/v1/settings").body).doesNotContain("ak_now")
     }
