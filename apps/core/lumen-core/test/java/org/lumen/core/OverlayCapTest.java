@@ -54,6 +54,28 @@ public class OverlayCapTest {
         assertThat(d.last()).isNull();
     }
 
+    /** The module before it ends while the card of the next one is on its way: what is drawn last is the card, not the end of the old one. */
+    @Test
+    public void theEndOfAModuleNeverTakesTheNextCardAway() throws Exception {
+        List<Map<String, Object>> drawn = java.util.Collections.synchronizedList(new ArrayList<>());
+        OverlayCap[] o = {null};
+        Thread[] next = {null};
+        o[0] = new OverlayCap(() -> 0L, c -> true, card -> {
+            if (card == null && next[0] == null) {
+                next[0] = new Thread(() -> o[0].call(CoreProtocol.OVERLAY_SHOW, card("next"), B));
+                next[0].start();
+                while (next[0].isAlive() && next[0].getState() != Thread.State.BLOCKED) Thread.onSpinWait();
+            }
+            drawn.add(card);
+        });
+        o[0].call(CoreProtocol.OVERLAY_SHOW, card("first"), A);
+        o[0].clientGone(A);
+        next[0].join(60_000);
+        assertThat(drawn).hasSize(3);
+        assertThat(drawn.get(1)).isNull();
+        assertThat(drawn.get(2).get(CoreProtocol.KEY_TITLE)).isEqualTo("next");
+    }
+
     @Test
     public void overlayHiddenUnderMenusAndBackByItself() {
         Drawn d = new Drawn();

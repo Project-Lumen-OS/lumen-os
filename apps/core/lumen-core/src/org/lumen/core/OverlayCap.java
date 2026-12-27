@@ -24,7 +24,10 @@ import org.lumen.moduleapi.CoreProtocol;
  * ({@link #clientGone}). Plain Java; the drawing is the {@link Sink}'s (the projector app's OverlayHost).
  */
 public final class OverlayCap implements CoreCalls.Capability {
-    /** Draws the card (null: none) on the main thread; never called while hidden. */
+    /**
+     * Draws the card (null: none) on the main thread; never called while hidden. Called in the order of the changes, so that the end of
+     * one module never takes the card of the next one away; it must return at once (post to a thread).
+     */
     public interface Sink {
         void card(Map<String, Object> card);
     }
@@ -82,7 +85,6 @@ public final class OverlayCap implements CoreCalls.Capability {
 
     private Map<String, Object> show(Map<String, Object> args, Object client) {
         String why = check(args);
-        Map<String, Object> draw = null;
         boolean drawNow = false;
         synchronized (this) {
             if (why == null && replaced.contains(client)) why = CoreProtocol.WHY_REPLACED;
@@ -96,8 +98,8 @@ public final class OverlayCap implements CoreCalls.Capability {
                 holder = client;
                 card = new HashMap<>(args);
                 card.remove(CoreProtocol.KEY_TOKEN);
-                draw = card;
                 drawNow = !hidden;
+                if (drawNow) sink.card(card);
             }
         }
         Map<String, Object> r = new HashMap<>();
@@ -106,25 +108,19 @@ public final class OverlayCap implements CoreCalls.Capability {
             r.put(CoreProtocol.KEY_REASON, why);
             return r;
         }
-        if (drawNow) sink.card(draw);
         r.put(CoreProtocol.KEY_SHOWN, drawNow);
         if (!drawNow) r.put(CoreProtocol.KEY_REASON, CoreProtocol.WHY_HIDDEN);
         return r;
     }
 
-    private void drop(Object client) {
-        boolean clear;
-        synchronized (this) {
-            lastShow.remove(client);
-            replaced.remove(client);
-            clear = client.equals(holder);
-            if (clear) {
-                holder = null;
-                card = null;
-                replaced.clear();        // the panel is free: the modules it pushed out may show again
-            }
-        }
-        if (clear) sink.card(null);
+    private synchronized void drop(Object client) {
+        lastShow.remove(client);
+        replaced.remove(client);
+        if (!client.equals(holder)) return;
+        holder = null;
+        card = null;
+        replaced.clear();                // the panel is free: the modules it pushed out may show again
+        sink.card(null);
     }
 
     @Override public void clientGone(Object client) {
@@ -135,19 +131,11 @@ public final class OverlayCap implements CoreCalls.Capability {
      * The menus' and the screen's say ({@code by}: "menu", "screen", "" = nothing hides): hidden, the card is taken off
      * the screen and kept; back, it is drawn again.
      */
-    public void setHidden(String by) {
-        boolean hide = by != null && !by.isEmpty();
-        Map<String, Object> draw;
-        synchronized (this) {
-            if (hide == hidden) {
-                hiddenBy = hide ? by : "";
-                return;
-            }
-            hidden = hide;
-            hiddenBy = hide ? by : "";
-            draw = card;
-        }
-        if (draw != null) sink.card(hide ? null : draw);
+    public synchronized void setHidden(String by) {
+        boolean hide = by != null && !by.isEmpty(), turned = hide != hidden;
+        hidden = hide;
+        hiddenBy = hide ? by : "";
+        if (turned && card != null) sink.card(hide ? null : card);
     }
 
     /** Why a card breaks the limits (CoreProtocol CARD_*, MAX_BYTES), null when it may be drawn. */
