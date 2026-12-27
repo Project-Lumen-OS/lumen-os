@@ -11,6 +11,7 @@ import android.os.Looper;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.testkit.AppProcess;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ServiceController;
@@ -65,7 +66,7 @@ public final class ModuleServiceTest {
         s.worker.join(TimeUnit.MINUTES.toMillis(1));
         assertThat(s.worker.isAlive()).isFalse();
         assertThat(s.steps.get()).isEqualTo(4);
-        for (int i = 0; i < 6_000 && !s.ended; i++) Thread.sleep(10);
+        AppProcess.settle();                                                    // the end runs on the thread of the services
         assertThat(s.ended).isTrue();
         assertThat(s.began).isNotEqualTo(Looper.getMainLooper().getThread());          // it asks Core, which waits
         assertThat(s.link.call(CoreProtocol.OP_INFO).get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_FAILED);   // not even asked
