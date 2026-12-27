@@ -112,7 +112,7 @@ class HalCodes(private val root: File = Kt.defaultRoot(), private val ask: (Stri
             val head = start.matchEntire(line)
             if (head != null) { function = head.groupValues[1].toLong(16); register = null; continue }
             val set = setsCode.find(line)
-            if (set != null) register = Integer.decode(set.groupValues[1])
+            if (set != null) register = java.lang.Long.decode(set.groupValues[1]).toInt()   // some versions of llvm-objdump write -1 as 0xffffffff
             else if (writesCode.containsMatchIn(line)) register = null
             else if (function in functions && function !in codes && calls.find(line)?.groupValues?.get(1)?.toLong(16) == transact) codes[function] = register
         }
