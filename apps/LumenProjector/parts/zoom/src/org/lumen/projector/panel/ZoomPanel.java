@@ -120,15 +120,20 @@ public final class ZoomPanel extends EdgeCard implements ZoomSession.Card {
         int code = ev.getKeyCode();
         if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) return false;
         if (OkPress.isOk(code)) { okKey(ev); return true; }
-        boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, up = ev.getAction() == KeyEvent.ACTION_UP, first = down && ev.getRepeatCount() == 0;
         if (code == KeyEvent.KEYCODE_MENU) {
-            if (up && !ev.isCanceled()) shortGear();
+            if (ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled()) shortGear();
             return true;
         }
         int size = kind.volumeSizes() ? volume(code) : 0;
         Way way = code == LEFT_TOO ? Way.LEFT : code == RIGHT_TOO ? Way.RIGHT : way(code);
         if (size == 0 && way == null) return false;
-        if (asks) return true;
+        if (!asks) adjust(ev, size, way);
+        return true;
+    }
+
+    /** A key of the size, -1 or 1, or an arrow with 0. */
+    private void adjust(KeyEvent ev, int size, Way way) {
+        boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, up = ev.getAction() == KeyEvent.ACTION_UP, first = down && ev.getRepeatCount() == 0;
         if (first) session.key();
         // without a key of its own the size has the arrows of its page
         if (!kind.volumeSizes() && !session.position()) size = way == Way.LEFT || way == Way.DOWN ? 1 : -1;
@@ -136,7 +141,6 @@ public final class ZoomPanel extends EdgeCard implements ZoomSession.Card {
         else if (size != 0 && up) session.sizeUp();
         else if (down) session.shift(way, !first);
         else if (up) session.release(way);
-        return true;
     }
 
     private void okKey(KeyEvent ev) {
