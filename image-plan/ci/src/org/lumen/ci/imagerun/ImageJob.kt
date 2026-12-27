@@ -178,7 +178,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
             val against = rules.answer(profile, ImageForm(Choice.Model(image.model), plan.kind, null, asked), today, releases).against(plan.kind)
             need(against.isEmpty(), "${image.model} may not go out by the rules of today: ${against.distinct().joinToString(", ")}")
             val closed = image.ways - waysOf(rules.starts, profile)
-            need(closed.isEmpty(), "${image.model} may not go out by the rules of today: ${closed.joinToString(" ") { it.name.lowercase() }} is closed")
+            need(closed.isEmpty(), "${image.model} may not go out by the rules of today: ${closed.joinToString(" ") { it.word }} is closed")
         }
     }
 
@@ -342,7 +342,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val place = Path.of(env["LUMEN_RELEASES"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_RELEASES of this runner is not set")).also { need(it.isAbsolute && Files.isDirectory(it, NOFOLLOW_LINKS), "the folder of the releases is missing or linked") }
             .resolve(Approval.word(planned.plan.run.id, accepted))
         // The table of the releases says how a model goes out, and whoever has pressed the button may have said it too. Then both have to mean the same, also after the table has changed.
-        for (image in planned.plan.images) rules.wave[image.model]?.let { way -> need(way in image.ways, "${image.model} goes out as ${way.name.lowercase()} by $WAVE, and this run was started for ${image.ways.joinToString(" ") { it.name.lowercase() }}") }
+        for (image in planned.plan.images) rules.wave[image.model]?.let { way -> need(way in image.ways, "${image.model} goes out as ${way.word} by $WAVE, and this run was started for ${image.ways.joinToString(" ") { it.word }}") }
         if (stage == Button.TAKE) lay(images, place) else need(Files.isRegularFile(place.resolve(MODELS), NOFOLLOW_LINKS), "the stage ${Button.TAKE} has left nothing about these images on this computer")
         approval.use(stage, state)
         say("IMAGE APPROVED $stage by $who")

@@ -297,7 +297,7 @@ internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false, /
             listOf(outcome?.run { if (status == Status.PASS) "built" else "$status $reason" } ?: "not built") +
                 (made?.run { listOfNotNull(runner.takeIf { !open }, "%.1f".format(java.util.Locale.ROOT, seconds / 60.0)) } ?: listOfNotNull("-".takeIf { !open }, "-")) + listOfNotNull(done[name]?.get(1) ?: "-", (made?.kept ?: "-").takeIf { !open })
         }.orEmpty()
-        line(listOf(name) + built + if (may) listOf(image.beta, image.stable, image.ways.joinToString(" ") { it.name.lowercase() }.ifEmpty { "-" }) else emptyList())
+        line(listOf(name) + built + if (may) listOf(image.beta, image.stable, image.ways.joinToString(" ") { it.word }.ifEmpty { "-" }) else emptyList())
     }
     if (!plan.rehearsal) appendLine(if (plan.kind == Kind.CHECK) "\nEvery image is local and unsigned. Nothing here signs or publishes one." else "\nEvery image is packed with files that the computer with the keys has signed. Nothing here publishes one." +
         if (plan.kind == Kind.TRIAL) " A trial is for our own projectors and never released: `trialUpdate` makes the update for one of them, see docs/RELEASE.md." else "")

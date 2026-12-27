@@ -14,7 +14,7 @@ import org.lumen.imageplan.readJsonObject
  */
 enum class Kind(val goesOut: Boolean) { CHECK(false), TRIAL(false), BETA(true), STABLE(true) }
 /** Lumen Live starts the image, and an installed system updates itself to it. Whoever has started it live may install it for good where `install` of its model allows that. */
-enum class Way { OTA, LIVE }
+enum class Way { OTA, LIVE; val word = name.lowercase() }
 
 internal sealed interface Choice {
     data object All : Choice
