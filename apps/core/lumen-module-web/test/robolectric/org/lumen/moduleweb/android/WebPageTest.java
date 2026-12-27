@@ -23,6 +23,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.ModuleLink;
 import org.lumen.moduleweb.WebAccess;
 import org.lumen.netapi.Http;
@@ -57,7 +58,7 @@ public final class WebPageTest {
     public static final class Screen extends WebScreen {
         @Override protected String title() { return "Tool"; }
 
-        @Override protected List<String> status(ModuleLink core) { return List.of("Ready"); }
+        @Override protected List<String> status(CorePort core) { return List.of("Ready"); }
 
         @Override protected String credits() { return "By a maker"; }
     }

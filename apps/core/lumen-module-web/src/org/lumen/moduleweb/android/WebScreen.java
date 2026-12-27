@@ -12,7 +12,7 @@ import android.widget.TextView;
 import java.util.List;
 
 import org.lumen.moduleapi.CoreClient;
-import org.lumen.moduleapi.ModuleLink;
+import org.lumen.moduleapi.CorePort;
 import org.lumen.qr.QrView;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
@@ -35,7 +35,7 @@ public abstract class WebScreen extends Activity {
     protected abstract String title();
 
     /** The status lines (off the main thread: they ask Lumen Core). */
-    protected abstract List<String> status(ModuleLink core);
+    protected abstract List<String> status(CorePort core);
 
     /** Who made the tool, shown at the bottom. */
     protected abstract String credits();
@@ -57,13 +57,7 @@ public abstract class WebScreen extends Activity {
     @Override protected void onResume() {
         super.onResume();
         show(null, null);
-        Thread t = new Thread(() -> {
-            List<String> lines = status(new ModuleLink(CoreClient.port(this)));
-            String[] page = WebService.page();
-            runOnUiThread(() -> show(lines, page));
-        }, "lumen-web-screen");
-        t.setDaemon(true);
-        t.start();
+        CoreClient.ask(this, this::status, lines -> show(lines, WebService.page()));
     }
 
     private void show(List<String> lines, String[] page) {

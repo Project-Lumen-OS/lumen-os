@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.moduleapi;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -11,6 +12,8 @@ import android.util.Log;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * The client side of Lumen Core (CoreProtocol): one call to the Core's provider of this image. Only a provider of a
@@ -55,6 +58,22 @@ public final class CoreClient {
     public static CorePort port(Context c) {
         Context app = c.getApplicationContext();
         return (op, args) -> toMap(call(app, op, toBundle(args)));
+    }
+
+    /**
+     * Asks Core for a screen, beside its main thread, because every call waits: {@code show} gets the answer on the main thread, and nothing
+     * when the screen is closed by then.
+     */
+    public static <T> void ask(Activity screen, Function<CorePort, T> question, Consumer<T> show) {
+        CorePort core = port(screen);
+        Thread t = new Thread(() -> {
+            T answer = question.apply(core);
+            screen.runOnUiThread(() -> {
+                if (!screen.isFinishing()) show.accept(answer);
+            });
+        }, "lumen-core-question");
+        t.setDaemon(true);
+        t.start();
     }
 
     /** The values that travel between a module and Core, both ways. Any other one is left out. */
