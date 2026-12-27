@@ -17,6 +17,8 @@ public final class AmbientChoice {
     public static final String GLOBAL_KEY = "ambient_light_data";
     public static final String[] COLORS = {"orange", "blue", "yellow", "green", "pink", "purple", "colorful", "none"};
     public static final String[] MODES = {"standard", "always", "rhythm"};
+    /** The places in {@link #MODES} of the light that never moves and of the one that also breathes without music. */
+    static final int ALWAYS = 1, RHYTHM = 2;
     static final int COLORFUL = 6;
     /** Stock "none": no light (the picture off, IGmpf 195(false) through power/Lamp, back on at the end). */
     public static final int NONE = 7;

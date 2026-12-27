@@ -20,6 +20,8 @@ public final class Vcontrol {
     private static final String KEY_ACTION = "action";
     private static final String KEY_CODE = "code";
     private static final int STATE_ACCEPTED = 1;
+    /** The controlCmd modes of stock MobileControl.controlCmd that Lumen serves: a key click without an answer, and shutDownControl(type, time), whose type 0 is the power key. */
+    private static final int MODE_KEY = 0, MODE_POWER = 6, POWER_KEY = 0;
 
     private final VcontrolModels model;
     private final Facts facts;
@@ -42,10 +44,10 @@ public final class Vcontrol {
             case Action.CONTROL: return control(x);
             case Action.AUTO_FOCUS: return Replies.status(x, r.action, model.autofocus && click(RemoteKey.AUTOFOCUS));
             case Action.SHOW_AUTH_CODE_STATE: return Replies.status(x, r.action, true);
-            case Action.ACCEPT_AUTH_CODE: return null;
             case Action.CALL_BACK_AUTH_CODE: return Replies.status(x, r.action, r.status != null && r.status.state == STATE_ACCEPTED);
             case Action.VOLUME: return volume(x);
-            case Action.CONNECT_DEVICE: return null;
+            case Action.ACCEPT_AUTH_CODE:
+            case Action.CONNECT_DEVICE:
             case Action.DISCONNECT_DEVICE: return null;
             case Action.SOUND_OFF: return Replies.status(x, r.action, click(RemoteKey.MUTE));
             case Action.DORMANCY_MODE: return Replies.status(x, r.action, click(RemoteKey.POWER));
@@ -58,12 +60,12 @@ public final class Vcontrol {
     private String control(Exchange x) {
         Request.ControlCmd c = x.request.controlCmd;
         if (c == null) return null;
-        if (c.mode == ControlMode.KEY) {
+        if (c.mode == MODE_KEY) {
             RemoteKey k = StockKeys.keyMode(c.type);
             if (k != null) click(k);
             return null;
         }
-        if (c.mode == ControlMode.POWER && c.type == ControlMode.POWER_KEY) {
+        if (c.mode == MODE_POWER && c.type == POWER_KEY) {
             click(RemoteKey.POWER);
             return Replies.controlDone(x);
         }

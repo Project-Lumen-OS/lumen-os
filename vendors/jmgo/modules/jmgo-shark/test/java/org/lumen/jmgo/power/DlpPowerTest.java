@@ -79,9 +79,8 @@ class DlpPowerTest {
     @Test
     void wakeAfterSleepAsksForTheLightAndLightOnSendsActuatorThenLight() {
         power.sleep();
-        hal.flagValue = "1";
         hal.calls.clear();
-        assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
+        assertThat(power.wake()).isTrue();
         assertThat(hal.calls).isEmpty();
         power.lightOn();
         assertThat(hal.calls).containsExactly("put 208 1", "put 205 1").inOrder();
@@ -95,53 +94,30 @@ class DlpPowerTest {
 
     @Test
     void wakeWithoutSleepSendsNothing() {
-        assertThat(power.wake()).isEqualTo(DlpWake.NONE);
+        assertThat(power.wake()).isFalse();
         assertThat(hal.calls).isEmpty();
     }
 
     @Test
     void aSleepBeforeTheDelayedLightSendsNothingAndTheNextWakeLights() {
         power.sleep();
-        hal.flagValue = "1";
-        assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
+        assertThat(power.wake()).isTrue();
         hal.calls.clear();
         hal.log.clear();
         power.wakeAborted();
         assertThat(hal.log).containsExactly("sleep before the light came back: nothing sent");
         assertThat(power.sleep()).isFalse();
         assertThat(hal.calls).isEmpty();
-        assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
+        assertThat(power.wake()).isTrue();
         power.lightOn();
         assertThat(hal.calls).containsExactly("put 208 1", "put 205 1").inOrder();
     }
 
     @Test
-    void withoutTheRealWakeCheckEveryWakeLightsAgain() {
-        DlpPower lumen = new DlpPower(hal, hal, log -> { }, false);
-        lumen.sleep();
-        assertThat(hal.flagValue).isEqualTo("0");
-        hal.calls.clear();
-        assertThat(lumen.wake()).isEqualTo(DlpWake.LIGHT);
-        lumen.lightOn();
-        assertThat(hal.calls).containsExactly("put 208 1", "put 205 1").inOrder();
-    }
-
-    @Test
-    void aWakeWithTheKernelFlagStillZeroIsNoRealWake() {
-        power.sleep();
-        hal.calls.clear();
-        assertThat(power.wake()).isEqualTo(DlpWake.SLEEP_AGAIN);
-        assertThat(hal.calls).isEmpty();
-        hal.flagValue = "1";
-        assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
-    }
-
-    @Test
     void aSecondWakeAsksNothing() {
         power.sleep();
-        hal.flagValue = "1";
         power.wake();
-        assertThat(power.wake()).isEqualTo(DlpWake.NONE);
+        assertThat(power.wake()).isFalse();
     }
 
     @Test
@@ -154,7 +130,6 @@ class DlpPowerTest {
     @Test
     void sleepWakeSleepRepeatsTheSameCalls() {
         power.sleep();
-        hal.flagValue = "1";
         power.wake();
         power.lightOn();
         hal.calls.clear();
@@ -185,7 +160,6 @@ class DlpPowerTest {
         assertThat(hal.log).containsExactly("sleep: light off failed, try again", "sleep: light off, actuator off")
             .inOrder();
         hal.dead = true;
-        hal.flagValue = "1";
         power.wake();
         hal.log.clear();
         assertThat(power.lightOn()).isFalse();
@@ -193,13 +167,6 @@ class DlpPowerTest {
             "DISPLAY_SET_ENABLE 1: not running", "wake: the light was not taken").inOrder();
         hal.dead = false;
         assertThat(power.relight()).isTrue();
-    }
-
-    @Test
-    void aWakeThatIsNoRealWakeIsLogged() {
-        hal.flagValue = "0";
-        assertThat(power.wake()).isEqualTo(DlpWake.SLEEP_AGAIN);
-        assertThat(hal.log).containsExactly("wake: wake flag 0, no real wake: sleep again");
     }
 
     @Test
@@ -237,8 +204,7 @@ class DlpPowerTest {
         hal.calls.clear();
         power.relight();
         assertThat(hal.calls).isEmpty();
-        hal.flagValue = "1";
-        assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
+        assertThat(power.wake()).isTrue();
         power.lightOn();
         assertThat(hal.calls).containsExactly("put 208 1", "put 205 1").inOrder();
     }
@@ -247,7 +213,6 @@ class DlpPowerTest {
     @Test
     void aLightThatTheVendorTookByHalvesIsAskedForAgain() {
         power.sleep();
-        hal.flagValue = "1";
         power.wake();
         for (int[] answers : new int[][] {{-1, 0}, {0, -1}}) {
             for (int a : answers) hal.putAnswers.add(a);
@@ -256,11 +221,9 @@ class DlpPowerTest {
         hal.putAnswers.add(-1);
         assertThat(power.lightOn()).isFalse();
         power.sleep();
-        hal.flagValue = "1";
         power.wake();
         assertThat(power.lightOn()).isTrue();
         power.sleep();
-        hal.flagValue = "1";
         power.wake();
         hal.putAnswers.add(0);
         hal.putAnswers.add(-1);

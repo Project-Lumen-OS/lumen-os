@@ -198,7 +198,4 @@ public final class AiPqDriver {
             }
         }
     }
-
-    /** For a test: the core. */
-    AiPq core() { return aipq; }
 }

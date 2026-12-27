@@ -14,6 +14,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.model.Unit;
+import org.lumen.projector.parts.uniformity.ColorUniformityView.Shown;
 import org.lumen.projector.ui.ToolActivity;
 import org.lumen.ui.TvFocus;
 
@@ -33,10 +34,7 @@ public final class ColorUniformityActivity extends ToolActivity {
     /** The menu's row to go back to (MenuHost.AndroidSide.open), run once when the editor closes. */
     static Runnable sBack;
 
-    private static final int LOADING = ColorUniformityView.LOADING, HINT = ColorUniformityView.HINT,
-            GRID = ColorUniformityView.GRID, PANEL = ColorUniformityView.PANEL, ASK_SWITCH = ColorUniformityView.ASK_SWITCH,
-            ASK_EXIT = ColorUniformityView.ASK_EXIT;
-    private static final int ROW_MODE = 0, ROW_RESET = 4, ROWS = ColorUniformityView.ROWS;
+    private static final int ROW_MODE = ColorUniformityView.ROW_MODE, ROW_RESET = ColorUniformityView.ROW_RESET, ROWS = ColorUniformityView.ROWS;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Handler H;
 
@@ -64,7 +62,7 @@ public final class ColorUniformityActivity extends ToolActivity {
         H.post(() -> {
             boolean adjusted = ColorUniformityEditor.keystoneAdjusted(HAL);
             MAIN.post(() -> {
-                if (adjusted) show(HINT, 0);
+                if (adjusted) show(Shown.HINT, 0);
                 else open();
             });
         });
@@ -94,107 +92,111 @@ public final class ColorUniformityActivity extends ToolActivity {
     }
 
     private void key(int code, int repeat) {
-        boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER;
+        boolean first = repeat == 0, ok = first && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER);
         int dx = code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : 0;
         int dy = code == KeyEvent.KEYCODE_DPAD_UP ? -1 : code == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : 0;
-        switch (view.state) {
-            case HINT:
-            case ASK_SWITCH:
-            case ASK_EXIT:
+        switch (view.shown) {
+            case LOADING -> { }
+            case HINT, ASK_SWITCH, ASK_EXIT -> {
                 if (dx != 0) view.button = dx < 0 ? 0 : 1;
-                else if (ok && repeat == 0) answer();
-                break;
-            case GRID:
-                if (dx != 0 || dy != 0) editor.move(dx, dy);
-                else if (ok && repeat == 0) {
-                    H.post(() -> {
-                        editor.openPanel();
-                        MAIN.post(() -> show(PANEL, 0));
-                    });
-                    return;
+                else if (ok) answer(view.button == 0);
+            }
+            case GRID -> {
+                if (ok) {
+                    view.panelRow = ROW_MODE;
+                    hal(editor::openPanel);
+                } else {
+                    editor.move(dx, dy);
                 }
-                break;
-            case PANEL:
+            }
+            case PANEL -> {
                 if (dy != 0) view.panelRow = Math.max(0, Math.min(ROWS - 1, view.panelRow + dy));
-                else if (dx != 0 && view.panelRow == ROW_MODE && repeat == 0) toggleMode();
-                else if (dx != 0 && view.panelRow > ROW_MODE && view.panelRow < ROW_RESET) {
-                    int ch = view.panelRow - 1;
-                    H.post(() -> {
-                        editor.adjust(ch, dx);
-                        MAIN.post(view::invalidate);
-                    });
-                    return;
-                } else if (ok && repeat == 0 && view.panelRow == ROW_RESET) {
-                    hal(editor::resetCurrent);
-                    return;
-                }
-                break;
-            default:
-                return;
+                else panelKey(dx, ok, first);
+            }
         }
         view.invalidate();
     }
 
-    private void back() {
-        switch (view.state) {
-            case PANEL: show(GRID, 0); break;
-            case ASK_SWITCH: show(PANEL, view.panelRow); break;
-            case ASK_EXIT: show(GRID, 0); break;
-            case GRID: show(ASK_EXIT, 0); break;                        // stock: Confirm has the focus
-            default: close();
+    /** LEFT, RIGHT or OK on the focused row of the panel. */
+    private void panelKey(int dx, boolean ok, boolean first) {
+        int row = view.panelRow;
+        if (row == ROW_RESET) {
+            if (ok) hal(editor::resetCurrent);
+        } else if (row == ROW_MODE) {
+            if (dx != 0 && first) toggleMode();
+        } else if (dx != 0) {
+            H.post(() -> {
+                editor.adjust(row - 1, dx);                             // red, green, blue
+                MAIN.post(view::invalidate);
+            });
         }
     }
 
-    /** OK on a dialog button: 0 = the first button (Later / Confirm), 1 = the second (Restore / Cancel). */
-    private void answer() {
-        if (view.state == HINT) {
-            if (view.button == 0) {
-                close();
-                return;
-            }
-            view.state = LOADING;
-            H.post(() -> {
-                try {
-                    GeometrySequences.iChipReset(HAL);
-                } catch (Exception e) {
-                    Log.w(Unit.TAG, "colour uniformity keystone reset: " + e);
-                }
-                MAIN.post(this::open);
-            });
-        } else if (view.state == ASK_SWITCH) {
-            if (view.button == 0) hal(() -> editor.switchMode(ColorUniformity.toggle(editor.mode)));
-            else show(PANEL, view.panelRow);
-        } else if (view.state == ASK_EXIT) {
-            if (view.button == 0) close();
-            else show(GRID, 0);
+    private void back() {
+        switch (view.shown) {
+            case LOADING, HINT -> close();
+            case GRID -> show(Shown.ASK_EXIT, 0);                       // stock: Confirm has the focus
+            case PANEL, ASK_EXIT -> show(Shown.GRID, 0);
+            case ASK_SWITCH -> show(Shown.PANEL, view.panelRow);
         }
+    }
+
+    /** OK on a button of a question: the first one is Later or Confirm, the second Restore or Cancel. */
+    private void answer(boolean first) {
+        switch (view.shown) {
+            case HINT -> {
+                if (first) close();
+                else restore();
+            }
+            case ASK_SWITCH -> {
+                if (first) hal(() -> editor.switchMode(ColorUniformity.toggle(editor.mode)));
+                else back();
+            }
+            case ASK_EXIT -> {
+                if (first) close();
+                else back();
+            }
+            default -> { }
+        }
+    }
+
+    private void restore() {
+        view.shown = Shown.LOADING;
+        H.post(() -> {
+            try {
+                GeometrySequences.iChipReset(HAL);
+            } catch (Exception e) {
+                Log.w(Unit.TAG, "colour uniformity keystone reset: " + e);
+            }
+            MAIN.post(this::open);
+        });
     }
 
     private void toggleMode() {
         H.post(() -> {
             int r = editor.requestMode(ColorUniformity.toggle(editor.mode));
             MAIN.post(() -> {
-                if (r == ColorUniformityEditor.CONFIRM) show(ASK_SWITCH, 0);
+                if (r == ColorUniformityEditor.CONFIRM) show(Shown.ASK_SWITCH, 0);
                 else view.invalidate();
             });
         });
     }
 
-    /** an editor step on the HAL thread, then the panel again */
-    private void hal(Runnable r) {
+    /** An editor step on the HAL thread, then the panel with the row that is focused by then. */
+    private void hal(Runnable step) {
         H.post(() -> {
-            r.run();
-            MAIN.post(() -> show(PANEL, view.panelRow));
+            step.run();
+            MAIN.post(() -> show(Shown.PANEL, view.panelRow));
         });
     }
 
     private void open() {
-        view.state = LOADING;
+        view.shown = Shown.LOADING;
         H.post(() -> {
             boolean ok = editor.open();
             MAIN.post(() -> {
                 if (ok) {
-                    show(GRID, 0);
+                    show(Shown.GRID, 0);
                 } else {
                     TvFocus.toast(this, R.string.unavailable, false);
                     close();
@@ -203,10 +205,10 @@ public final class ColorUniformityActivity extends ToolActivity {
         });
     }
 
-    private void show(int s, int focus) {
-        if (s == PANEL) view.panelRow = focus;
+    private void show(Shown what, int focus) {
+        if (what == Shown.PANEL) view.panelRow = focus;
         else view.button = focus;
-        view.state = s;
+        view.shown = what;
         view.invalidate();
     }
 

@@ -243,11 +243,6 @@ public final class Battery {
         return sStable;
     }
 
-    /** The last read, or null. Any thread. */
-    public static State last() {
-        return sLast;
-    }
-
     /** The state Lumen Home is told: the agreed state, else the last read, else null. Any thread. */
     public static State current() {
         State s = sStable;
@@ -261,8 +256,6 @@ public final class Battery {
 
     /** {@code r} runs on the MAIN thread after every change of the agreed state. Cheap only, no HAL. */
     public static void addListener(Runnable r) { LISTENERS.addIfAbsent(r); }
-
-    public static void removeListener(Runnable r) { LISTENERS.remove(r); }
 
     /** One line for Projector settings > Diagnostics: the watchdog and its age, the agreed state. Any thread. */
     public static String describe() {
@@ -325,7 +318,7 @@ public final class Battery {
         } else {
             s = cur;
             if ((what & READ_LEVEL) != 0) s = s.withLevel(readLevel(g));
-            if ((what & READ_ECO) != 0) s = s.withEco(readEco(g));
+            if ((what & READ_ECO) != 0) s = s.withEco(ask(g::getEcoState));
         }
         if ((what & READ_ECO) != 0) {
             Integer light = ask(g::getLampLevel);                                            // 177
@@ -427,25 +420,13 @@ public final class Battery {
                 stand = ask(g2::getStandBatteryLevel);                                 // IGmpf2 51
             }
         }
-        return new State(plausible(raw), raw, adapter, full, source, stand, readEco(g));
+        return new State(plausible(raw), raw, adapter, full, source, stand, ask(g::getEcoState));
     }
 
     /** p6-hal: IGmpf 240, -1 when the call failed. */
     private static int readLevel(Play6Gmpf g) {
-        try {
-            return g.getBatteryLevel();
-        } catch (Throwable t) {
-            return -1;
-        }
-    }
-
-    /** p6-hal: IGmpf 327, null when the call failed. */
-    private static Boolean readEco(Play6Gmpf g) {
-        try {
-            return g.getEcoState();
-        } catch (Throwable t) {
-            return null;
-        }
+        Integer raw = ask(g::getBatteryLevel);
+        return raw == null ? -1 : raw;
     }
 
     /** 1..100, else null: 0 is ignored, so is anything above 100 or a failed read. */

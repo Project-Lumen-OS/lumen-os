@@ -19,7 +19,7 @@ public final class DlpLightTest {
     private static final String LIGHT = "put 205 1";
 
     private final FakeShark shark = new FakeShark();
-    private final DlpLight light = new DlpLight(RuntimeEnvironment.getApplication(), new DlpPower(shark, shark, m -> { }, false));
+    private final DlpLight light = new DlpLight(RuntimeEnvironment.getApplication(), new DlpPower(shark, shark, m -> { }));
     private boolean on = true;
 
     private List<String> after(long ms) {

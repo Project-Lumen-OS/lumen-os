@@ -61,7 +61,6 @@ final class VssWireTest {
             return Integer.parseInt(cells.get(pos / 4 - 1));
         }
 
-        @Override public long i64() { throw new AssertionError("no answer has a long that is read"); }
     }
 
     // ------------------------------------------------------------------ the calls
@@ -192,8 +191,8 @@ final class VssWireTest {
     /** The fourth byte is always 255, and read as a colour it was a picture. */
     @Test
     void aFrameIsReadInTheOrderThatWasAskedFor() {
-        assertThat(VssWire.lit(rgb(VssWire.REQUEST, W, H, 0, 0, 0), W, H, W * 4, 16, 64, ALLOWED)).isEqualTo(0);
-        assertThat(VssWire.lit(rgb(8, W, H, 0, 0, 0), W, H, W * 4, 16, 64, ALLOWED)).isEqualTo(BlackFrame.PICTURE);
+        assertThat(VssWire.lit(rgb(VssWire.REQUEST, W, H, 0, 0, 0), W, H, W * 4, VssWire.asked(), 16, 64, ALLOWED)).isEqualTo(0);
+        assertThat(VssWire.lit(rgb(8, W, H, 0, 0, 0), W, H, W * 4, VssWire.asked(), 16, 64, ALLOWED)).isEqualTo(BlackFrame.PICTURE);
     }
 
     /** What lies between the end of a row and the next one is no pixel. */
@@ -202,10 +201,10 @@ final class VssWireTest {
         int w = 8, h = 4, pitch = w * 4 + 16;
         ByteBuffer f = ByteBuffer.allocate(pitch * h).order(ByteOrder.LITTLE_ENDIAN);
         f.put(w * 4, (byte) 255);
-        assertThat(VssWire.lit(f, w, h, pitch, 3, 3, 0)).isEqualTo(0);
+        assertThat(VssWire.lit(f, w, h, pitch, VssWire.asked(), 3, 3, 0)).isEqualTo(0);
         f.put(pitch * 3 + (w - 1) * 4, (byte) 9);
-        assertThat(VssWire.lit(f, w, h, pitch, 3, 3, 0)).isEqualTo(BlackFrame.PICTURE);
-        assertThat(VssWire.lit(f, w, h, pitch, 8, 9, 5)).isEqualTo(1);
+        assertThat(VssWire.lit(f, w, h, pitch, VssWire.asked(), 3, 3, 0)).isEqualTo(BlackFrame.PICTURE);
+        assertThat(VssWire.lit(f, w, h, pitch, VssWire.asked(), 8, 9, 5)).isEqualTo(1);
     }
 
     /** Black is 16 in a film and 0 in a picture of a computer. */
@@ -268,7 +267,7 @@ final class VssWireTest {
                 }
             }
             int black = r.nextInt(20), noise = black + r.nextInt(80), allow = r.nextInt(3) == 0 ? 0 : r.nextInt(400);
-            int lit = VssWire.lit(f, w, h, w * 4, black, noise, allow);
+            int lit = VssWire.lit(f, w, h, w * 4, VssWire.asked(), black, noise, allow);
             assertWithMessage("frame " + i).that(FrameStats.scan(f, w, h, w * 4, r.nextBoolean() ? r.nextInt(40) : -1, r.nextInt(200), black, noise, allow).lit).isEqualTo(lit);
             assertWithMessage("frame " + i).that(FrameStats.lit(f, w, h, w * 4, black, noise, allow)).isEqualTo(lit);
         }

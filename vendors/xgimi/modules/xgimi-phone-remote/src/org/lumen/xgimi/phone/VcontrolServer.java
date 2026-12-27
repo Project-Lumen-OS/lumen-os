@@ -64,16 +64,16 @@ public final class VcontrolServer {
         } catch (IOException e) {
             log.warn("reply socket", e);
         }
-        listenUdp(ports.discovery, "vcontrol-discovery");
-        listenUdp(ports.commands, "vcontrol-udp");
+        listenUdp(ports.discovery(), "vcontrol-discovery");
+        listenUdp(ports.commands(), "vcontrol-udp");
         try {
             ServerSocket s = new ServerSocket();
             s.setReuseAddress(true);
-            s.bind(new InetSocketAddress(ports.tcp));
+            s.bind(new InetSocketAddress(ports.tcp()));
             tcp = s;
             thread("vcontrol-tcp", () -> accept(s));
         } catch (IOException e) {
-            log.warn("tcp " + ports.tcp, e);
+            log.warn("tcp " + ports.tcp(), e);
         }
     }
 
@@ -128,7 +128,7 @@ public final class VcontrolServer {
         if (r == null) return;
         byte[] b = reply.getBytes(StandardCharsets.UTF_8);
         try {
-            r.send(new DatagramPacket(b, b.length, to, ports.phone));
+            r.send(new DatagramPacket(b, b.length, to, ports.phone()));
         } catch (IOException e) {
             log.warn("udp send", e);
         }

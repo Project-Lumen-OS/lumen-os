@@ -70,8 +70,6 @@ public final class CaptureGmpf extends Gmpf implements CaptureHal {
         return new VssWire.In() {
             @Override public int i32() { return p.readInt(); }
 
-            @Override public long i64() { return p.readLong(); }
-
             @Override public int pos() { return p.dataPosition(); }
 
             @Override public void seek(int pos) { p.setDataPosition(pos); }
