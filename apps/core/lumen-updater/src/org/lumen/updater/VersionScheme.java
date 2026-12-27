@@ -58,8 +58,8 @@ public enum VersionScheme {
         return version != null && version.trim().matches(".*[0-9]-(beta|rc|trial)[1-9][0-9]?");
     }
 
-    /** x, x.y or x.y.z; what stands behind a fourth dot is not read. */
-    private static final Pattern NUMBERS = Pattern.compile("(\\d{1,4})(?:\\.(\\d{1,4}))?(?:\\.(\\d{1,4}))?(?:\\..*)?");
+    /** x, x.y or x.y.z; what stands behind a third dot is not read. */
+    private static final Pattern NUMBERS = Pattern.compile("(\\d{1,4})(?:\\.(\\d{1,4})(?:\\.(\\d{1,4})(?:\\..*)?)?)?");
     /** x.y.z with the mark of a beta or a candidate, and that of a trial: a build for the project's own projectors. */
     private static final Pattern NAME = Pattern.compile("(\\d{1,3})(?:\\.(\\d{1,2}))?(?:\\.(\\d{1,2}))?(?:-(beta|rc)([1-9]\\d?))?(-trial[1-9]\\d?)?");
 
