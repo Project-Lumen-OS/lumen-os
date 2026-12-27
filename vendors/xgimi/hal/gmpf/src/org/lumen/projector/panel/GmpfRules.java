@@ -15,8 +15,6 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.TemperatureText;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.geometry.Placement;
-import org.lumen.projector.hal.HsyType;
-import org.lumen.projector.hal.WbItem;
 import org.lumen.projector.picture.PictureModes;
 
 import java.util.ArrayList;
@@ -45,7 +43,10 @@ public final class GmpfRules {
     private static final int LUMENS_OFFICE = 12;
     /** The confirmed output path of the built-in speaker. */
     static final int SPEAKER = 0;
-    private static final FeatureId[] SLIDERS = {FeatureId.PQ_BRIGHTNESS, FeatureId.PQ_CONTRAST, FeatureId.PQ_SATURATION, FeatureId.PQ_SHARPNESS};
+    /** What only some units have, or some moments: without an answer the row is not there. */
+    private static final List<FeatureId> ONLY_WITH_AN_ANSWER = List.of(FeatureId.SETTINGS_HIGH_ALTITUDE, FeatureId.LAMP_ECO, FeatureId.PQ_BRIGHTNESS, FeatureId.PQ_CONTRAST,
+            FeatureId.PQ_SATURATION, FeatureId.PQ_SHARPNESS, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_SUPER_RES,
+            FeatureId.PICTURE_DBLE_OFF_3D, FeatureId.PICTURE_NATIVE_FPS_OFF_3D, FeatureId.PICTURE_ANTI_RBE);
 
     /**
      * What an answer of getPictureMode is on this model. The getter of these vendors answers the game picture itself while
@@ -73,15 +74,8 @@ public final class GmpfRules {
             return this;
         }
 
-        Rows on(FeatureId f, Boolean value) {
-            if (has(f)) b.on(f, value);
-            return this;
-        }
-
-        Rows number(FeatureId f, Integer value) {
-            if (has(f)) b.number(f, value);
-            return this;
-        }
+        /** A switch, a number or the option of a list; null: no value. */
+        Rows value(FeatureId f, Object value) { return put(f, value instanceof Boolean on ? (on ? "on" : "off") : value == null ? null : value.toString()); }
 
         Rows hideIf(FeatureId f, boolean yes) {
             if (has(f)) b.hideIf(f, yes);
@@ -92,6 +86,8 @@ public final class GmpfRules {
         Rows unread(FeatureId f, boolean yes) { return hideIf(f, yes && !answered.contains(f.id)); }
 
         /** The option {@code token} of a list for the answer {@code raw}. An answer that the list does not have is none of its options now: the row is not there. */
+        Rows listed(GmpfTables.Table t, boolean there, Snapshot in) { return listed(t.feature, there, in.number(t.feature), t.token(in.number(t.feature))); }
+
         Rows listed(FeatureId f, boolean there, Integer raw, String token) {
             return put(f, there ? token : null).hideIf(f, !there || raw != null && token == null).unread(f, raw == null);
         }
@@ -104,11 +100,10 @@ public final class GmpfRules {
     static MenuState state(GmpfStock stock, Snapshot in, Text t, Set<String> answered) {
         Rows r = new Rows(stock.features(), answered);
         r.b.hdr(HdrFormat.ofHdrType(in.hdr));
-        r.on(FeatureId.EYE, in.eye).put(FeatureId.EYE_ELDER_COLOR, in.elderColor)
-                .hideIf(FeatureId.EYE_ELDER_COLOR, !in.failed && in.elderColor == null);
-        r.on(FeatureId.POWER_ON_AC, in.powerOnAc).put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(in.temperature));
-        optional(r, FeatureId.SETTINGS_HIGH_ALTITUDE, in.highAltitude, !in.failed);
-        optional(r, FeatureId.LAMP_ECO, in.eco, !in.failed);
+        in.values().forEach((f, value) -> { if (!(value instanceof int[]) && !GmpfTables.isList(f)) r.value(f, value); });
+        for (FeatureId f : ONLY_WITH_AN_ANSWER) r.unread(f, !in.failed && in.value(f) == null);
+        r.hideIf(FeatureId.EYE_ELDER_COLOR, !in.failed && in.value(FeatureId.EYE_ELDER_COLOR) == null);
+        r.put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(in.temperature));
         geometry(r, in);
         picture(r, stock, in, t);
         professional(r, stock, in, t);
@@ -119,41 +114,27 @@ public final class GmpfRules {
     }
 
     private static void geometry(Rows r, Snapshot in) {
-        r.on(FeatureId.KEYSTONE_REALTIME, in.keystoneOnMove).on(FeatureId.KEYSTONE_ON_MOVE, in.keystoneOnMove)
-                .on(FeatureId.KEYSTONE_ON_POWER, in.keystoneOnPower).on(FeatureId.KEYSTONE_CURTAIN, in.curtain)
-                .on(FeatureId.KEYSTONE_OBSTACLE, in.obstacle).on(FeatureId.FOCUS_SMART, in.smartFocus);
-        r.put(FeatureId.PROJECTION_MODE, Placement.token(in.putMode, in.autoFlip)).on(FeatureId.PROJECTION_REAR, Placement.rearShown(in.putMode));
+        r.value(FeatureId.KEYSTONE_REALTIME, in.value(FeatureId.KEYSTONE_REALTIME));
+        r.put(FeatureId.PROJECTION_MODE, Placement.token(in.putMode, in.autoFlip)).value(FeatureId.PROJECTION_REAR, Placement.rearShown(in.putMode));
     }
 
     private static void picture(Rows r, GmpfStock stock, Snapshot in, Text t) {
         boolean ok = !in.failed;
-        PictureModes modes = PictureModes.model();
-        r.number(FeatureId.LAMP, in.lamp).on(FeatureId.BOOST, in.boost);
         r.put(FeatureId.PICTURE_MODE, in.picture.token);
-        for (int i = 0; i < SLIDERS.length; i++) r.number(SLIDERS[i], in.pq[i]).unread(SLIDERS[i], ok && in.pq[i] == null);
         if (in.lumensMode != null) {
-            String now = modes.token(FeatureId.PICTURE_COLOR_TEMP, in.lumensMode);
+            String now = PictureModes.model().token(FeatureId.PICTURE_COLOR_TEMP, in.lumensMode);
             r.put(FeatureId.PICTURE_COLOR_TEMP, now != null ? now : stock.unlisted());
             if (in.lumensMode == LUMENS_OFFICE && stock.officeColorTemp() != null) {
                 r.b.placeholder(FeatureId.PICTURE_COLOR_TEMP, t.get(stock.officeColorTemp()));
             }
         }
-        r.unread(FeatureId.PICTURE_COLOR_TEMP, ok && in.lumensMode == null);
-        if (ok) r.listed(FeatureId.PICTURE_MEMC, true, in.memc, GmpfTables.MEMC.token(in.memc));
-        optional(r, FeatureId.PICTURE_AI_CONTRAST, in.aiContrast, ok);
-        optional(r, FeatureId.PICTURE_SUPER_RES, in.superRes, ok);
-        optional(r, FeatureId.PICTURE_DBLE_OFF_3D, in.dbleOff3d, ok);
-        optional(r, FeatureId.PICTURE_NATIVE_FPS_OFF_3D, in.nativeFpsOff3d, ok);
-        optional(r, FeatureId.PICTURE_ANTI_RBE, in.antiRbe, ok);
-        r.on(FeatureId.PICTURE_AUTO_SWITCH, in.autoSwitch).hideIf(FeatureId.PICTURE_AUTO_SWITCH, ok && !autoSwitchShown(in));
-        boolean dolby = in.hdr != null && DolbyScreen.shown(in.hdr);
-        r.number(FeatureId.PICTURE_DV_SCREEN_SIZE, in.dolbySize).number(FeatureId.PICTURE_DV_SCREEN_GAIN, in.dolbyGain).hideIf(FeatureId.PICTURE_DV_SCREEN, ok && !dolby);
+        if (ok) r.listed(GmpfTables.MEMC, true, in);
+        r.hideIf(FeatureId.PICTURE_AUTO_SWITCH, ok && !autoSwitchShown(in));
+        r.hideIf(FeatureId.PICTURE_DV_SCREEN, ok && !(in.hdr != null && DolbyScreen.shown(in.hdr)));
         hdrScreen(r, in, ok);
-        r.put(FeatureId.PICTURE_STYLE_FILTER, in.styleFilter).hideIf(FeatureId.PICTURE_STYLE_FILTER, !StyleFilter.FILTER.equals(in.styleFilter));
-        r.on(FeatureId.PICTURE_ULTRA120, in.ultra120);
+        r.hideIf(FeatureId.PICTURE_STYLE_FILTER, !StyleFilter.FILTER.equals(in.value(FeatureId.PICTURE_STYLE_FILTER)));
         ThreeDMode m = ThreeDMode.read(in.format3d, in.to2d);
         r.put(FeatureId.PICTURE_3D, m == null ? null : m.token);
-        r.put(FeatureId.PICTURE_CUSTOM_BASE, modes.token(FeatureId.PICTURE_CUSTOM_BASE, in.customBase));
     }
 
     /** Whether the page of the HDR screen is one of the picture on screen. HLG has none: capacity_hdr_screen is 55 on the T10, the one model with the page. */
@@ -165,12 +146,13 @@ public final class GmpfRules {
         int[] sizes = HdrScreen.GMPF.sizes(in.pictureMode);
         if (r.has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) r.b.options(FeatureId.PICTURE_HDR_SCREEN_SIZE, Arrays.stream(sizes).mapToObj(String::valueOf).collect(Collectors.toList()));
         int gain = HdrScreen.gainAllowed(in.pictureMode) ? in.hdrScreen[0] : DolbyScreen.GAIN_DEFAULT, size = in.hdrScreen[1];
-        r.number(FeatureId.PICTURE_HDR_SCREEN_SIZE, Arrays.stream(sizes).anyMatch(s -> s == size) ? size : null)
-                .number(FeatureId.PICTURE_HDR_SCREEN_GAIN, DolbyScreen.isGain(gain) ? gain : null);
+        r.value(FeatureId.PICTURE_HDR_SCREEN_SIZE, Arrays.stream(sizes).anyMatch(s -> s == size) ? size : null)
+                .value(FeatureId.PICTURE_HDR_SCREEN_GAIN, DolbyScreen.isGain(gain) ? gain : null);
     }
 
     private static boolean autoSwitchShown(Snapshot in) {
-        return in.autoSwitch != null && in.pictureMode != null && in.hdr != null && AutoSwitch.shown(in.pictureMode, in.autoSwitch, in.hdr);
+        Boolean on = in.on(FeatureId.PICTURE_AUTO_SWITCH);
+        return on != null && in.pictureMode != null && in.hdr != null && AutoSwitch.shown(in.pictureMode, on, in.hdr);
     }
 
     // ------------------------------------------------------------------ the professional picture settings
@@ -182,34 +164,33 @@ public final class GmpfRules {
 
     /** Without a read of them, while the stock keeps their page closed, none is there. */
     private static void professional(Rows r, GmpfStock stock, Snapshot in, Text t) {
-        ProValues p = in.pro != null ? in.pro : new ProValues();
-        boolean ok = !in.failed, open = in.pro != null;
-        if (stock.namesInput() && in.pro != null) r.b.note(FeatureId.PICTURE_WB, inputOf(in, t));
-        for (WbItem i : WbItem.values()) {
-            FeatureId f = GmpfTables.GAINS.get(i.ordinal());
-            shown(r.number(f, p.wb(i)), f, open, p.wb(i) != null, ok);
+        boolean ok = !in.failed, open = in.professional;
+        if (stock.namesInput() && open) r.b.note(FeatureId.PICTURE_WB, inputOf(in, t));
+        for (FeatureId f : GmpfTables.GAINS) shown(r, f, open, in.value(f) != null, ok);
+        r.hideIf(FeatureId.PICTURE_WB2, ok && GmpfTables.GAINS.stream().allMatch(f -> in.value(f) == null));
+        int[] point = in.numbers(FeatureId.PICTURE_WB11);
+        if (point != null) {
+            r.put(FeatureId.PICTURE_WB11_LEVEL, GmpfTables.LEVELS.token(point[0]));
+            for (int i = 0; i < GmpfTables.POINT.size(); i++) r.value(GmpfTables.POINT.get(i), point[i + 1]);
         }
-        r.hideIf(FeatureId.PICTURE_WB2, ok && !p.anyWb());
-        r.put(FeatureId.PICTURE_WB11_LEVEL, p.point == null ? null : GmpfTables.LEVELS.token(p.level));
-        for (int i = 0; i < GmpfTables.POINT.size(); i++) r.number(GmpfTables.POINT.get(i), p.point == null ? null : p.point[i]);
-        r.hideIf(FeatureId.PICTURE_WB11, ok && p.point == null);
-        boolean colors = p.allColors();
-        r.put(FeatureId.PICTURE_CC_COLOR, colors ? GmpfTables.COLORS.token(in.color) : null);
-        for (HsyType h : HsyType.values()) r.number(GmpfTables.CORRECTION.get(h.ordinal()), colors ? p.colors(h)[in.color] : null);
+        r.hideIf(FeatureId.PICTURE_WB11, ok && point == null);
+        boolean colors = GmpfTables.CORRECTION.stream().allMatch(f -> in.value(f) != null);
+        if (colors) {
+            r.put(FeatureId.PICTURE_CC_COLOR, GmpfTables.COLORS.token(in.color));
+            for (FeatureId f : GmpfTables.CORRECTION) r.value(f, in.numbers(f)[in.color]);
+        }
         r.hideIf(FeatureId.PICTURE_CC, ok && !colors);
-        String space = GmpfTables.GAMUT.token(p.colorSpace);
-        r.put(FeatureId.PICTURE_GAMUT, p.colorSpace == null ? null : space != null ? space : "");
-        r.on(FeatureId.PICTURE_COLOR_OPT, p.colorOpt).on(FeatureId.PICTURE_HDR_MAPPING, p.hdrMapping).on(FeatureId.PICTURE_NATIVE_FPS, in.nativeFps)
-                .on(FeatureId.PICTURE_DYNAMIC_CONTRAST, p.dynamicContrast).on(FeatureId.PICTURE_DYNAMIC_BLACK, p.dynamicBlack)
-                .on(FeatureId.PICTURE_KEEP_CONTRAST, p.holds ? in.holdsContrast : null);
-        r.put(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, p.blackLevel).number(FeatureId.PICTURE_BLACK_TUNING, p.blackTuning);
-        r.put(FeatureId.PICTURE_LOCAL_CONTRAST, GmpfTables.LOCAL_CONTRAST.token(p.localContrast)).put(FeatureId.PICTURE_NOISE, GmpfTables.NOISE.token(p.noise));
-        String curve = curve(p.gamma);
-        r.put(FeatureId.PICTURE_GAMMA, curve).put(FeatureId.PICTURE_GAMMA_INDEX, MANUAL.equals(curve) ? GmpfTables.GAMMA_INDEX.token(p.gamma) : null);
+        Integer gamut = in.number(FeatureId.PICTURE_GAMUT), gamma = in.number(FeatureId.PICTURE_GAMMA);
+        String space = GmpfTables.GAMUT.token(gamut), curve = curve(gamma);
+        r.put(FeatureId.PICTURE_GAMUT, gamut == null ? null : space != null ? space : "");
+        r.put(FeatureId.PICTURE_LOCAL_CONTRAST, GmpfTables.LOCAL_CONTRAST.token(in.number(FeatureId.PICTURE_LOCAL_CONTRAST)));
+        r.put(FeatureId.PICTURE_NOISE, GmpfTables.NOISE.token(in.number(FeatureId.PICTURE_NOISE)));
+        if (in.canHoldContrast) r.value(FeatureId.PICTURE_KEEP_CONTRAST, in.holdsContrast);
+        r.put(FeatureId.PICTURE_GAMMA, curve).put(FeatureId.PICTURE_GAMMA_INDEX, MANUAL.equals(curve) ? GmpfTables.GAMMA_INDEX.token(gamma) : null);
         if (curve != null && r.has(FeatureId.PICTURE_GAMMA)) r.b.options(FeatureId.PICTURE_GAMMA, curves(stock, in));
         MenuState read = r.b.build();
         for (FeatureId f : ROWS) {
-            boolean own = f == FeatureId.PICTURE_GAMMA_INDEX ? MANUAL.equals(curve) : f != FeatureId.PICTURE_KEEP_CONTRAST || p.holds;
+            boolean own = f == FeatureId.PICTURE_GAMMA_INDEX ? MANUAL.equals(curve) : f != FeatureId.PICTURE_KEEP_CONTRAST || in.canHoldContrast;
             shown(r, f, (open || read.has(f)) && own && fits(stock, f, in), read.has(f), ok);
         }
     }
@@ -237,7 +218,7 @@ public final class GmpfRules {
             case PICTURE_HDR_MAPPING: return hdr10;
             case PICTURE_GAMUT: return stock.colorSpaceIn(in.pictureMode);
             case PICTURE_DYNAMIC_BLACK_LEVEL:
-            case PICTURE_BLACK_TUNING: return in.pro != null && Boolean.TRUE.equals(in.pro.dynamicBlack);     // they belong to its On
+            case PICTURE_BLACK_TUNING: return Boolean.TRUE.equals(in.on(FeatureId.PICTURE_DYNAMIC_BLACK));     // they belong to its On
             default: return true;
         }
     }
@@ -260,7 +241,7 @@ public final class GmpfRules {
             if (now != HdrFormat.HLG || stock.hlgTakesPq()) out.add("st2084");
         }
         out.add(MANUAL);
-        String set = in.pro == null ? null : curve(in.pro.gamma);
+        String set = curve(in.number(FeatureId.PICTURE_GAMMA));
         if (set != null && !out.contains(set) && !PictureNow.OTHER.equals(set)) out.add(0, set);
         return out;
     }
@@ -273,16 +254,13 @@ public final class GmpfRules {
         return f == null ? from : from + "  " + t.get(f.label);
     }
 
-    /** A switch that only some units have. */
-    private static void optional(Rows r, FeatureId f, Boolean value, boolean ok) { r.on(f, value).unread(f, ok && value == null); }
-
     /** The vendor keeps these for the input on the window, so off HDMI there is nothing to show. */
     private static void hdmi(Rows r, Snapshot in) {
         boolean here = in.onHdmi();
-        r.listed(FeatureId.HDMI_RANGE, here, in.hdmiRange, GmpfTables.HDMI_RANGE.token(in.hdmiRange));
-        r.listed(FeatureId.HDMI_EDID, here, in.edid, in.edid == null ? null : edid(in.edid));
-        r.listed(FeatureId.PICTURE_ASPECT, here, in.aspect, GmpfTables.ASPECT.token(in.aspect));
-        r.on(FeatureId.SOUND_EARC, in.earc).unread(FeatureId.SOUND_EARC, in.earc == null);
+        r.listed(GmpfTables.HDMI_RANGE, here, in).listed(GmpfTables.ASPECT, here, in);
+        Integer edid = in.number(FeatureId.HDMI_EDID);
+        r.listed(FeatureId.HDMI_EDID, here, edid, edid == null ? null : edid(edid));
+        r.unread(FeatureId.SOUND_EARC, in.value(FeatureId.SOUND_EARC) == null);
     }
 
     /** The stock names 2.0 alone Enhanced, every other answer Compatible (SignalManager). */
@@ -292,14 +270,15 @@ public final class GmpfRules {
         boolean ok = !in.failed, here = in.onHdmi(), byMode = stock.gameRowsByMode();
         String mode = GmpfTables.GAME_MODE.token(in.shownGameMode());
         if (here) r.put(FeatureId.GAME_MODE, mode != null ? mode : stock.unlisted());
-        r.hideIf(FeatureId.GAME_MODE, !(here && in.boost != null));
+        r.hideIf(FeatureId.GAME_MODE, !(here && in.value(FeatureId.BOOST) != null));
         if (in.gameOption != null) {
             String speed = stock.speeds().token(stock.speedShown(in.gameOption));
             r.put(FeatureId.GAME_SPEED, speed != null ? speed : stock.unlisted());
         }
         r.hideIf(FeatureId.GAME_SPEED, !(here && in.gameOption != null && (!byMode || "on".equals(mode))));
-        r.put(FeatureId.GAME_ALLM, in.allm == null ? null : GmpfTables.ALLM.token(in.allm ? 1 : 0));
-        r.hideIf(FeatureId.GAME_ALLM, !(here && in.allm != null && (!byMode || "auto".equals(mode))));
+        Integer allm = in.number(FeatureId.GAME_ALLM);
+        r.put(FeatureId.GAME_ALLM, GmpfTables.ALLM.token(allm));
+        r.hideIf(FeatureId.GAME_ALLM, !(here && allm != null && (!byMode || "auto".equals(mode))));
         if (!ok || !r.has(FeatureId.GAME_MODE)) return;
         if (!here) r.b.note(MenuSpec.GAME, t.get("panel_game_hdmi_only"));
     }
@@ -315,7 +294,7 @@ public final class GmpfRules {
             r.put(FeatureId.SOUND_EQ, in.equalizer != null ? t.get(in.equalizer) : SoundState.dtsStored(in.soundProcess, in.dts) ? t.get("eq_off_dts") : null);
             if (in.failed) r.b.disable(FeatureId.SOUND_EQ);
         }
-        r.on(FeatureId.SOUND_LEVELING, in.leveling).unread(FeatureId.SOUND_LEVELING, in.leveling == null);
+        r.unread(FeatureId.SOUND_LEVELING, in.value(FeatureId.SOUND_LEVELING) == null);
     }
 
     /** The enhancement that is stored, as the stock shows it, and why it may not run now. */

@@ -6,10 +6,15 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /** The numbers that a call to the vendor may carry, as its table writes them: "1..10", "5,10;18,1". A line with a mistake lets nothing through. */
 public final class ArgSpecTest {
+    /** Every test reads its lines anew. */
+    @BeforeEach
+    void nothingRead() { ArgSpec.READ.clear(); }
+
     /** The words of a parcel for these arguments. */
     private static int[] words(Object... args) {
         List<Integer> w = new ArrayList<>();

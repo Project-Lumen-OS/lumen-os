@@ -14,11 +14,10 @@ import android.os.RemoteException;
  * SAFETY (hard rules of the Z9X project): no generic transact; never autoFocus 301, 299, factory or calibration
  * codes, 155 / 80 (no sensor), power 229 / 233 / 241 / 422 / 543, newAutoKst 24, manualFocus other than {17, 0, 1, 2}
  * (vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv names the forbidden calls, the values of the others are in calls.tsv,
- * and the transport refuses the rest). The focusEvent callback (HidlFocusCallback) answers at once and never calls the HAL.
+ * and the transport refuses the rest). The callback of the focus events (HidlEvents) answers at once and never calls the HAL.
  */
 public final class GmpfClient extends GmpfBase<HidlCode> {
     public static final String IGMPF = "xgimi.hardware.gmpf@1.0::IGmpf";
-    public static final String IPROJECTOR_FOCUS_CALLBACK = HidlFocusCallback.DESCRIPTOR;
     /** Asked before the first call of either interface. */
     static final StockLibrary LIBRARY = new StockLibrary(StockLibrary.PLACE, HalCodes.LIBRARY, HalCodes.OTHER_LIBRARIES);
 
@@ -39,7 +38,7 @@ public final class GmpfClient extends GmpfBase<HidlCode> {
     private GmpfClient(HidlWire hidl, FocusEventSink sink) {
         super(hidl, OpCodes.GMPF, HidlRules.RULES);
         this.hidl = hidl;
-        HidlFocusCallback.attach(sink);
+        HidlEvents.FOCUS.to(sink::onFocusEvent);
     }
 
     /** HwBinder.getService(IGmpf, "default", retry=false) + linkToDeath. Does not wait. True when connected. Never throws. */

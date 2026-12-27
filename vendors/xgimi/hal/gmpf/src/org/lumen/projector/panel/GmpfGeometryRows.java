@@ -8,11 +8,10 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.power.MotionHold;
 
 import java.util.function.Consumer;
 
-/** Where the picture stands: keystone, autofocus, projection. */
+/** Where the picture stands: the projection, and what the keystone and the autofocus do at once. Their switches are {@link GmpfSettings}. */
 final class GmpfGeometryRows extends GmpfRows {
     private final GmpfOwnRows own;
     private final PlacementRows placement;
@@ -21,71 +20,29 @@ final class GmpfGeometryRows extends GmpfRows {
         super(menu);
         this.own = own;
         placement = own.placement();
+        action(FeatureId.KEYSTONE_AK_NOW, calls("auto keystone", this::keystoneNow));
+        action(FeatureId.KEYSTONE_FIT_NOW, cb -> {
+            Hal.requestKeystone(app, true);
+            cb.accept(Result.done(null));
+        });
+        action(FeatureId.FOCUS_AF_NOW, cb -> {
+            Hal.requestAutofocus(app);
+            cb.accept(Result.done(null));
+        });
+        action(FeatureId.KEYSTONE_RESTORE, calls("restore of the picture", this::restore));
     }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
-        if (PlacementRows.has(f)) {
-            menu.write(f, f.id + " " + v, (g, g2) -> placement.write(f, v, confirmed, g, g2), cb);
-            return true;
-        }
-        final boolean on = "on".equals(v);
-        if (!on && !"off".equals(v)) return false;
-        switch (f) {
-            case KEYSTONE_REALTIME:
-            case KEYSTONE_ON_MOVE:                                        // two names of one switch in the stock trees
-                MotionHold.userSetKeystone();
-                menu.write(f, "keystone after a move " + v, (g, g2) -> {
-                    GmpfCorners.resumeAfterAngles(app, g);
-                    g.setMoveAk(on);
-                    return GmpfFeatures.SEE;
-                }, in -> in.keystoneOnMove != null && in.keystoneOnMove == on, cb);
-                return true;
-            case KEYSTONE_ON_POWER:
-                menu.write(f, "keystone at power on " + v, (g, g2) -> { g.setPowerOnAk(on); return null; }, cb);
-                return true;
-            case KEYSTONE_CURTAIN:                                        // on turns the obstacle avoidance on too
-                menu.write(f, "fit to screen " + v, (g, g2) -> { Hal.setCurtainFitCoupled(g, on); return null; }, cb);
-                return true;
-            case KEYSTONE_OBSTACLE:                                       // off turns the fit to screen off too
-                menu.write(f, "obstacle avoidance " + v, (g, g2) -> { Hal.setObstacleAvoidCoupled(g, on); return null; }, cb);
-                return true;
-            case FOCUS_SMART:                                             // one switch of the stock for both
-                MotionHold.userSetFocus();
-                menu.write(f, "smart autofocus " + v, (g, g2) -> { g2.setSmartAutofocus(on); g.setMoveAf(on); return null; }, cb);
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    @Override boolean run(FeatureId a, Consumer<Result> cb) {
-        switch (a) {
-            case KEYSTONE_AK_NOW:
-                keystoneNow(cb);
-                return true;
-            case KEYSTONE_FIT_NOW:
-                Hal.requestKeystone(app, true);
-                cb.accept(Result.done(null));
-                return true;
-            case FOCUS_AF_NOW:
-                Hal.requestAutofocus(app);
-                cb.accept(Result.done(null));
-                return true;
-            case KEYSTONE_RESTORE:
-                menu.write(null, "restore of the picture", this::restore, cb);
-                return true;
-            default:
-                return false;
-        }
+        if (!PlacementRows.has(f)) return false;
+        menu.write(f, f + " " + v, (g, g2) -> placement.write(f, v, confirmed, g, g2), cb);
+        return true;
     }
 
     /** The start of the keystone asks the rule again, for the keys and the voice; here whoever asked hears the answer. */
-    private void keystoneNow(Consumer<Result> cb) {
-        menu.write(null, "auto keystone", (g, g2) -> {
-            Result no = KeystoneRule.refused(g, g2);
-            if (no == null) Ui.main().post(() -> Hal.requestKeystone(app, false));
-            return no;
-        }, cb);
+    private Result keystoneNow(GmpfClient g, Gmpf2Client g2) {
+        Result no = KeystoneRule.refused(g, g2);
+        if (no == null) Ui.main().post(() -> Hal.requestKeystone(app, false));
+        return no;
     }
 
     /** HAL thread. */

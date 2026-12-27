@@ -5,12 +5,11 @@ import android.content.Context;
 import android.os.PowerManager;
 import android.util.Log;
 
-import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 
 /**
  * The vendor step of the stock STR sleep on the families of the one projector core (Z9X, Z9X HB,
- * RS 20), the rule in {@link StrPrepare}; the family adapter gives the calls (Family.strVendor, null = none). Sent once
+ * RS 20), the rule in {@link StrPrepare}; its calls are {@link GmpfStrVendor}. Sent once
  * per Android sleep, in the stock order where Lumen starts the sleep: before PowerManager.goToSleep and so before the
  * framework's CEC standby, ARC termination and {@code <Standby>} (the stock prepare runs inside goToSleep;
  * {@link #beforeSleep} through org.lumen.hdmi.SleepSource), when STR would be allowed and no lamp-off of ours runs.
@@ -41,7 +40,7 @@ final class VendorSleep {
         hold(app.getSystemService(PowerManager.class));
         Hal.runDelayed((g, g2) -> {
             try {
-                send(Family.strVendor(g), why);
+                send(GmpfStrVendor.of(g), why);
             } finally {
                 release();
             }
@@ -66,7 +65,7 @@ final class VendorSleep {
         java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
         Hal.runDelayed((g, g2) -> {
             try {
-                send(Family.strVendor(g), "before the sleep");
+                send(GmpfStrVendor.of(g), "before the sleep");
             } finally {
                 release();
                 done.countDown();

@@ -5,7 +5,6 @@ import android.util.Log;
 
 import org.lumen.menu.StockFeature;
 
-import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -51,12 +50,7 @@ public final class GmpfFeatureList {
      * key counts as a model with the step: the refusals then stay as before. Pure, any thread.
      */
     public static boolean boostStep(String featureXml) {
-        if (featureXml == null) return true;
-        java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("<feature\\s+key=\"support_brightness_boost\"\\s+value=\"([^\"]*)\"").matcher(featureXml);
-        String v = null;
-        while (m.find()) v = m.group(1).trim();
-        return v == null || !v.equals("0");
+        return !StockFeature.value(featureXml, "support_brightness_boost", "").trim().equals("0");
     }
 
     /**
@@ -76,13 +70,9 @@ public final class GmpfFeatureList {
             return null;
         }
         try (InputStream in = new FileInputStream(p)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            for (int n; (n = in.read(buf)) > 0; ) {
-                out.write(buf, 0, n);
-                if (out.size() > MAX_BYTES) throw new IllegalStateException("over " + MAX_BYTES + " bytes");
-            }
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+            byte[] all = in.readNBytes(MAX_BYTES + 1);
+            if (all.length > MAX_BYTES) throw new IllegalStateException("over " + MAX_BYTES + " bytes");
+            return new String(all, StandardCharsets.UTF_8);
         } catch (Throwable t) {
             Log.w(TAG, p + " not readable: " + t);
             return null;

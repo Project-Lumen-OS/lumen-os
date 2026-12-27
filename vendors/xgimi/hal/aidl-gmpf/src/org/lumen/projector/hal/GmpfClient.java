@@ -12,9 +12,6 @@ import android.os.RemoteException;
  * Every argument is fixed or range-checked before anything is sent; the rows of banned.tsv stay refused.
  */
 public final class GmpfClient extends GmpfBase<GmpfCall> {
-    public static final String IGMPF = "xgimi.hardware.gmpf.IGmpf";
-    public static final String IPROJECTOR_FOCUS_CALLBACK = "xgimi.hardware.gmpf.IProjectorFocusCallback";
-
     private static final int BOOT_ANIM_STATE_RUNNING = 1;    // libbootanimation "set boot anim running to gmpf!"
     /**
      * The only newAutoKst modes on the HB (allowed.tsv ProjectorFocusManager 53): 9 newsettings autoKeystone,

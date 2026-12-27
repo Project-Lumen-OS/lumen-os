@@ -46,7 +46,7 @@ public final class StandbyWatch {
     /** Uptime of the last enter. */
     private static long sEnteredAt;
     /** The lamp-off that is watched (LampControl). */
-    private static int sLampGen = -1;
+    private static LampControl.Request sLampOff;
     private static int sTicks;
     /** Vendor AK / AF / eye events seen during the current standby (diagnostic). */
     private static int sVendorEvents;
@@ -73,7 +73,7 @@ public final class StandbyWatch {
         sRefronts.clear();
     }
 
-    static void lampOff(int gen) { sLampGen = gen; }
+    static void lampOff(LampControl.Request off) { sLampOff = off; }
 
     static long sinceBeginMs() { return SystemClock.uptimeMillis() - sEnteredAt; }
 
@@ -106,7 +106,7 @@ public final class StandbyWatch {
     }
 
     private static void lookAtLamp(String why) {
-        boolean queued = LampControl.recheckOff(sLampGen, why, relit -> {
+        boolean queued = LampControl.recheckOff(sLampOff, why, relit -> {
             if (relit) Ui.main().post(StandbyWatch::onRelit);
         });
         if (!queued) Log.w(TAG, "lamp watchdog (" + why + "): HAL not available");

@@ -40,7 +40,61 @@ public final class AidlRows extends GmpfOwnRows {
 
     private static final Result BY_GAME = Result.refused("blocked_game", null);
 
-    private AidlRows(GmpfFeatures menu) { super(menu); }
+    private AidlRows(GmpfFeatures menu) {
+        super(menu);
+        if (has(FeatureId.EYE_ELDER_COLOR)) {
+            row(FeatureId.EYE_ELDER_COLOR, word -> word).reads((g, g2) -> ElderColorRule.read(elderPort(g))).writes((word, g, g2) ->
+                    !ElderColorRule.allowed(g.getPictureModeRaw()) ? Result.refused(ElderColorRule.NOTE, null) : kept(word.equals(ElderColorRule.set(elderPort(g), word))));
+        }
+        if (has(FeatureId.PICTURE_ANTI_RBE)) {
+            toggle(FeatureId.PICTURE_ANTI_RBE).reads((g, g2) -> g.getRainbowReductionStatus() == YES).writes((on, g, g2) -> {
+                g.setRainbowReductionStatus(on);
+                return kept(g.getRainbowReductionStatus() == YES == on);
+            });
+        }
+        if (has(FeatureId.LAMP_ECO) && menu.has(FeatureId.LAMP_ECO)) toggle(FeatureId.LAMP_ECO).reads((g, g2) -> g.getEcoState()).looks((on, g, g2) -> g.setEcoState(on));
+        // the user's own picture modes: a mode of the model is a common row
+        row(FeatureId.PICTURE_MODE, this::userMode).writes((id, g, g2) -> {
+            int now = g.getPictureModeRaw();
+            if (now == id) return Result.done(null);
+            if (gameHere(now, g)) return BY_GAME;
+            selectUserMode(id, g);
+            return null;
+        });
+        if (has(FeatureId.PICTURE_CUSTOM_BASE)) reads((in, g, g2) -> {
+            if (in.picture.kind == PictureNow.Kind.USER) in.put(FeatureId.PICTURE_CUSTOM_BASE, PictureModes.model().token(FeatureId.PICTURE_CUSTOM_BASE, g.customPictureBase(in.pictureMode)));
+        });
+        row(FeatureId.PICTURE_CUSTOM_BASE, word -> PictureModes.model().wire(FeatureId.PICTURE_CUSTOM_BASE, word)).writes((base, g, g2) -> {
+            int mode = userModeNow(g);
+            g.setCustomPictureBase(mode, base);
+            return kept(g.customPictureBase(mode) == base);
+        });
+        action(FeatureId.PICTURE_CUSTOM_NEW, calls("new picture mode of the user", (g, g2) -> {      // made from the mode in use, then chosen
+            int id = g.createCustomPictureMode();
+            if (!PictureNow.free(id, PictureModes.model()::mode)) throw new IllegalStateException("the vendor answered " + id);
+            CustomPictures.made(id);
+            selectUserMode(id, g);
+            return null;
+        }));
+        action(FeatureId.PICTURE_CUSTOM_DELETE, calls("delete the picture mode of the user", (g, g2) -> {
+            int mode = userModeNow(g), r = g.deleteCustomPictureMode(mode);
+            if (r != YES) throw new IllegalStateException("the vendor answered " + r);
+            Log.i(TAG, "picture mode " + mode + " is gone, now " + g.getPictureModeRaw());
+            return null;
+        }));
+        // the resets at the end of a page of sliders, which this stock does not ask about
+        action(FeatureId.PICTURE_WB2_RESET, reset(PictureResets.Part.WHITE, PictureReset.WB_2_POINT));
+        action(FeatureId.PICTURE_WB11_RESET, reset(PictureResets.Part.POINTS, PictureReset.WB_11_POINT));
+        action(FeatureId.PICTURE_CC_RESET, reset(PictureResets.Part.COLORS, PictureReset.COLOR_CORRECTION));
+    }
+
+    /** The unit has the row by the feature table of its stock. */
+    private boolean has(FeatureId f) { return stock.features().contains(f); }
+
+    private Integer userMode(String word) {
+        Integer id = CustomModes.value(word);
+        return id != null && userModes(app).contains(id) ? id : null;
+    }
 
     private static AidlStock stockOfUnit() { return new AidlStock(f -> AidlFeatures.on(AidlFeatures.F.valueOf(f))); }
 
@@ -62,115 +116,17 @@ public final class AidlRows extends GmpfOwnRows {
 
     @Override PlacementRows placement() { return new PlacementRows(AidlFeatures::asksForCeiling); }
 
-    private interface Get<T> { T get() throws Exception; }
-
-    private <T> T read(FeatureId row, Get<T> g) {
-        if (!stock.features().contains(row)) return null;
-        try {
-            return g.get();
-        } catch (Exception e) {
-            Log.d(TAG, "read " + row + ": " + e);
-            return null;
-        }
-    }
-
-    @Override void read(Snapshot in, GmpfClient g, Gmpf2Client g2) {
-        in.elderColor = read(FeatureId.EYE_ELDER_COLOR, () -> ElderColorRule.read(elderPort(g)));
-        in.antiRbe = read(FeatureId.PICTURE_ANTI_RBE, () -> g.getRainbowReductionStatus() == YES);
-        if (menu.has(FeatureId.LAMP_ECO)) in.eco = read(FeatureId.LAMP_ECO, g::getEcoState);
-        if (in.picture.kind == PictureNow.Kind.USER) in.customBase = read(FeatureId.PICTURE_CUSTOM_BASE, () -> g.customPictureBase(in.pictureMode));
-    }
-
+    /** Power saving is asked about once each way. */
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
-        switch (f) {
-            case PICTURE_MODE: {                                                // a mode of the model is a common row
-                final Integer id = CustomModes.value(v);
-                if (id == null || !userModes(app).contains(id)) return false;
-                menu.write(f, "picture mode of the user " + id, (g, g2) -> {
-                    int now = g.getPictureModeRaw();
-                    if (now == id) return Result.done(null);
-                    if (gameHere(now, g)) return BY_GAME;
-                    selectUserMode(id, g);
-                    return null;
-                }, cb);
+        final Boolean on = onOff(v);
+        if (f == FeatureId.LAMP_ECO && menu.has(f) && on != null) {
+            if (!confirmed && !prefs.getBoolean(EcoQuestion.answered(on), false)) {
+                cb.accept(Result.ask(EcoQuestion.of(on), null));
                 return true;
             }
-            case PICTURE_CUSTOM_BASE: {
-                final Integer w = PictureModes.model().wire(f, v);
-                if (w == null) return false;
-                menu.write(f, "base of the user's picture mode " + v, (g, g2) -> {
-                    int mode = userModeNow(g);
-                    g.setCustomPictureBase(mode, w);
-                    return g.customPictureBase(mode) == w ? null : Result.failed(null);
-                }, cb);
-                return true;
-            }
-            case PICTURE_ANTI_RBE: {
-                final boolean on = "on".equals(v);
-                if (!on && !"off".equals(v)) return false;
-                menu.write(f, "rainbow reduction " + v, (g, g2) -> {
-                    g.setRainbowReductionStatus(on);
-                    return g.getRainbowReductionStatus() == YES == on ? null : Result.failed(null);
-                }, cb);
-                return true;
-            }
-            case LAMP_ECO: {
-                final Boolean on = onOff(v);
-                if (on == null || !menu.has(f)) return false;
-                if (!confirmed && !prefs.getBoolean(EcoQuestion.answered(on), false)) {
-                    cb.accept(Result.ask(EcoQuestion.of(on), null));
-                    return true;
-                }
-                if (confirmed) prefs.edit().putBoolean(EcoQuestion.answered(on), true).apply();
-                menu.write(f, "power saving " + v, (g, g2) -> {
-                    g.setEcoState(on);
-                    return GmpfFeatures.SEE;
-                }, in -> on.equals(in.eco), cb);
-                return true;
-            }
-            case EYE_ELDER_COLOR:
-                menu.write(f, "colours for older eyes " + v, (g, g2) -> {
-                    Integer mode = g.getPictureModeRaw();
-                    if (mode != null && !ElderColorRule.allowed(mode)) return Result.refused(ElderColorRule.NOTE, null);
-                    return v.equals(ElderColorRule.set(elderPort(g), v)) ? null : Result.failed(null);
-                }, cb);
-                return true;
-            default:
-                return false;
+            if (confirmed) prefs.edit().putBoolean(EcoQuestion.answered(on), true).apply();
         }
-    }
-
-    @Override boolean run(FeatureId a, Consumer<Result> cb) {
-        switch (a) {
-            case PICTURE_CUSTOM_NEW:                                            // made from the mode in use, then chosen
-                menu.write(null, "new picture mode of the user", (g, g2) -> {
-                    int id = g.createCustomPictureMode();
-                    if (!PictureNow.free(id, PictureModes.model()::mode)) throw new IllegalStateException("the vendor answered " + id);
-                    CustomPictures.made(id);
-                    selectUserMode(id, g);
-                    return null;
-                }, cb);
-                return true;
-            case PICTURE_CUSTOM_DELETE:
-                menu.write(null, "delete the picture mode of the user", (g, g2) -> {
-                    int mode = userModeNow(g), r = g.deleteCustomPictureMode(mode);
-                    if (r != YES) throw new IllegalStateException("the vendor answered " + r);
-                    Log.i(TAG, "picture mode " + mode + " is gone, now " + g.getPictureModeRaw());
-                    return null;
-                }, cb);
-                return true;
-            case PICTURE_WB2_RESET: return page(PictureResets.Part.WHITE, PictureReset.WB_2_POINT, cb);
-            case PICTURE_WB11_RESET: return page(PictureResets.Part.POINTS, PictureReset.WB_11_POINT, cb);
-            case PICTURE_CC_RESET: return page(PictureResets.Part.COLORS, PictureReset.COLOR_CORRECTION, cb);
-            default:
-                return false;
-        }
-    }
-
-    /** The reset at the end of a page of sliders, which this stock does not ask about. */
-    private boolean page(PictureResets.Part part, PictureReset call, Consumer<Result> cb) {
-        reset(part, cb, call);
-        return true;
+        return super.set(f, v, confirmed, cb);
     }
 
     private static void selectUserMode(int id, GmpfClient g) throws Exception {
@@ -203,11 +159,11 @@ public final class AidlRows extends GmpfOwnRows {
     // ------------------------------------------------------------------ the calls of this stock around the common rows
 
     /** Colour accuracy does not go with the user's Boost; the game picture keeps its place. */
-    @Override Result beforePictureMode(String token, int wire, GmpfClient g, Gmpf2Client g2) throws Exception {
+    @Override Result beforePictureMode(int mode, GmpfClient g, Gmpf2Client g2) throws Exception {
         int now = g.getPictureModeRaw();
-        if (PictureNow.plain(now) == wire) return Result.done(null);
+        if (PictureNow.plain(now) == mode) return Result.done(null);
         if (gameHere(now, g)) return BY_GAME;
-        if (COLOR_ACCURACY.equals(token) && BoostRules.blocksColorAccuracy(boost(g2), now, Family.boostStep())) {
+        if (COLOR_ACCURACY.equals(PictureModes.model().mode(mode)) && BoostRules.blocksColorAccuracy(boost(g2), now, Family.boostStep())) {
             return Result.refused("boost_blocks_change", null);
         }
         return null;
@@ -285,8 +241,7 @@ public final class AidlRows extends GmpfOwnRows {
 
     private static boolean keptByHdr(ColorSpace cs, GmpfClient g) {
         try {
-            if (g.getHdrType() == GmpfClient.HDR_SDR) return false;
-            return ColorSpaceRule.hdrRefused(true, cs.wire, g.getColorSpaceRaw(FamilyColorSpace.source(g.getCurrentInputSource()), g.getPictureModeRaw()));
+            return g.getHdrType() != GmpfClient.HDR_SDR && ColorSpaceRule.hdrRefused(true, cs.wire, g.getColorSpaceRaw(FamilyColorSpace.source(g.getCurrentInputSource()), g.getPictureModeRaw()));
         } catch (Exception e) {
             Log.d(TAG, "colour space under HDR: " + e);
             return false;

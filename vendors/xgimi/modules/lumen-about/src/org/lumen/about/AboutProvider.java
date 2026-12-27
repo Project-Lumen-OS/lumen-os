@@ -10,6 +10,7 @@ import android.os.Bundle;
 import org.lumen.projector.R;
 
 import java.util.ArrayList;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -44,8 +45,9 @@ public final class AboutProvider extends ContentProvider {
     public Bundle call(String method, String arg, Bundle extras) {
         if (!METHOD_ROWS.equals(method)) return null;
         ArrayList<Bundle> out = new ArrayList<>();
-        for (AboutRow r : AboutRows.of(UnitFacts.read(AboutProvider::dlpImageLine, dlpParts()), usageHours(),
-                t -> getContext().getString(text(t)))) {
+        XgimiFacts unit = UnitFacts.read(() -> ask("lumen-about-dlp", sHost::dlpImageLine, null), dlpParts());
+        UsageHours hours = ask("lumen-about-hours", sHost::usageHours, UsageHours.NONE);
+        for (AboutRow r : AboutRows.of(unit, hours, t -> getContext().getString(text(t)))) {
             Bundle b = new Bundle();
             b.putString(KEY, r.key);
             b.putString(TITLE, r.title);
@@ -69,37 +71,21 @@ public final class AboutProvider extends ContentProvider {
         }
     }
 
-    /** the projector and light source hours, waited for at most HAL_WAIT_MS, NONE without */
-    private static UsageHours usageHours() {
-        FutureTask<UsageHours> ask = new FutureTask<>(sHost::usageHours);
-        Thread t = new Thread(ask, "lumen-about-hours");
+    /** What the vendor says, waited for at most HAL_WAIT_MS; {@code without} it. */
+    private static <T> T ask(String thread, Callable<T> question, T without) {
+        FutureTask<T> ask = new FutureTask<>(question);
+        Thread t = new Thread(ask, thread);
         t.setDaemon(true);
         t.start();
         try {
-            UsageHours h = ask.get(HAL_WAIT_MS, TimeUnit.MILLISECONDS);
-            return h == null ? UsageHours.NONE : h;
+            T said = ask.get(HAL_WAIT_MS, TimeUnit.MILLISECONDS);
+            return said == null ? without : said;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (ExecutionException | TimeoutException e) {
             ask.cancel(true);
         }
-        return UsageHours.NONE;
-    }
-
-    /** the light engine line, waited for at most HAL_WAIT_MS, null without it */
-    private static String dlpImageLine() {
-        FutureTask<String> ask = new FutureTask<>(sHost::dlpImageLine);
-        Thread t = new Thread(ask, "lumen-about-dlp");
-        t.setDaemon(true);
-        t.start();
-        try {
-            return ask.get(HAL_WAIT_MS, TimeUnit.MILLISECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        } catch (ExecutionException | TimeoutException e) {
-            ask.cancel(true);
-        }
-        return null;
+        return without;
     }
 
     static int text(RowText t) {

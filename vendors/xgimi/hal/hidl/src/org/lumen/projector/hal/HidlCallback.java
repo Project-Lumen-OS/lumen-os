@@ -10,6 +10,7 @@ import android.os.Process;
 import android.util.Log;
 
 import java.util.ArrayList;
+import java.util.HexFormat;
 
 /**
  * A Java HIDL callback object registered with the XGIMI vendor (the HIDL projectors' focus and TV callbacks, the Play 6
@@ -118,9 +119,5 @@ abstract class HidlCallback extends HwBinder implements IHwInterface {
     @Override public boolean linkToDeath(IHwBinder.DeathRecipient recipient, long cookie) { return true; }
     @Override public boolean unlinkToDeath(IHwBinder.DeathRecipient recipient) { return true; }
 
-    static byte[] hex(String s) {
-        byte[] b = new byte[s.length() / 2];
-        for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(s.substring(2 * i, 2 * i + 2), 16);
-        return b;
-    }
+    static byte[] hex(String s) { return HexFormat.of().parseHex(s); }
 }

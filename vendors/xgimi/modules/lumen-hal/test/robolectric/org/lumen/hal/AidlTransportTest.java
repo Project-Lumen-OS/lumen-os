@@ -152,7 +152,7 @@ public final class AidlTransportTest {
         ASKED.clear();
         hash = GmpfHash.X50;
         broken = absent = false;
-        for (String said : new String[] {"last", "at", "skipped"}) ReflectionHelpers.<Map<?, ?>>getField(ReflectionHelpers.getStaticField(AidlTransport.class, "LOG"), said).clear();
+        ReflectionHelpers.<Map<?, ?>>getField(ReflectionHelpers.getStaticField(AidlTransport.class, "LOG"), "lines").clear();
     }
 
     private static <T> T worker(Callable<T> what) throws Exception {

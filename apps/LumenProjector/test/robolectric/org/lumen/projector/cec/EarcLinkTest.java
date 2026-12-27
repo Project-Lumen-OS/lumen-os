@@ -16,7 +16,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.lumen.projector.Family;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -32,7 +31,7 @@ public final class EarcLinkTest {
     private final Application app = RuntimeEnvironment.getApplication();
 
     /** A vendor that answers when the test says so. */
-    @Implements(Family.class)
+    @Implements(className = "org.lumen.projector.FamilyBase")
     public static final class Vendor {
         static final List<IntConsumer> asked = new ArrayList<>();
         static Runnable connected;

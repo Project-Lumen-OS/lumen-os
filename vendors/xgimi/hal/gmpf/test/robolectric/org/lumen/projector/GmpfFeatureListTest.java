@@ -29,6 +29,11 @@ public final class GmpfFeatureListTest {
         }
     }
 
+    @Test public void theListIsReadFromTheFolderOfTheModelAlone() {
+        for (String m : new String[] {"G0082", "G0130", "G0147"}) assertThat(GmpfFeatureList.path(m)).isEqualTo("/mnt/vendor/xgimiconfig/" + m + "/feature/feature.xml");
+        for (String bad : new String[] {"", null, "G0130/../G0148", "g0130", "G013", "G01300", "../x"}) assertWithMessage("" + bad).that(GmpfFeatureList.path(bad)).isNull();
+    }
+
     private static boolean asks(String functions) { return GmpfFeatureList.asksForCeiling("<feature key=\"unsupported_inversion_functions\" value=\"" + functions + "\"/>"); }
 
     @Test public void theCeilingIsAskedForWhereAFunctionDoesNotWorkThere() {

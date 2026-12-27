@@ -19,7 +19,6 @@ import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.GmpfFeatureList;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
-import org.lumen.projector.audio.GmpfPeq;
 import org.lumen.projector.display.HidlStereo;
 import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.game.GamePrefs;
@@ -37,14 +36,14 @@ import org.lumen.system.UnitModel;
 
 import java.util.Arrays;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import java.util.function.IntPredicate;
 
 /**
  * What only the HIDL gmpf projectors (Z9X, RS 20, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, the
- * original frame rate, AI contrast, super resolution, the style filter, the picture modes and the screen of Dolby Vision, the sound enhancement, the volume leveling, the level
- * angles, the high altitude mode and the serial port; and their stock's own calls
- * around Boost, the colour space, the dynamic black and the restore of the picture.
+ * original frame rate, the style filter, the picture modes and the screen of Dolby Vision, the screen of HDR, the sound enhancement, the level angles, the
+ * high altitude mode and the serial port; and their stock's own calls around Boost, the colour space, the dynamic black and the restore of the picture.
  */
 public final class HidlRows extends GmpfOwnRows {
     private final StereoRun stereo;
@@ -55,7 +54,34 @@ public final class HidlRows extends GmpfOwnRows {
         super(menu);
         stereo = new StereoRun(new HidlStereo());
         dolbyModes = menu.has(FeatureId.PICTURE_MODE, DolbyMode.token(DolbyMode.BRIGHT));
+        // the options for 3D have a row where the projector has the calls that they switch; no vendor call for them
+        toggle(FeatureId.PICTURE_DBLE_OFF_3D).reads((g, g2) -> g2.hasDynamicBlack() ? ContrastHold.on3d() : null).writes((on, g, g2) -> kept(ContrastHold.option3d(on, g, g2)));
+        toggle(FeatureId.PICTURE_NATIVE_FPS_OFF_3D).reads((g, g2) -> g2.hasNativeFrameRate() ? ContrastHold.onFrame3d() : null)
+                .writes((on, g, g2) -> kept(ContrastHold.optionFrame3d(on)));
+        // the fans: sent for the press alone, the vendor keeps it over a restart
+        if (menu.has(FeatureId.SETTINGS_HIGH_ALTITUDE)) {
+            toggle(FeatureId.SETTINGS_HIGH_ALTITUDE).reads((g, g2) -> g2.getHighAltitude()).looks((on, g, g2) -> g2.setHighAltitude(on));
+        }
+        if (menu.has(FeatureId.SETTINGS_SERIAL)) reads((in, g, g2) -> in.serial = HidlSerial.read(g2));
+        for (FeatureId f : SERIAL) if (menu.has(f)) row(f, word -> word).writes((word, g, g2) -> HidlSerial.set(f, word, g, g2));
+        // Lumen has no filter to set, it only takes one of the stock away
+        row(FeatureId.PICTURE_STYLE_FILTER, word -> StyleFilter.ORIGINAL.equals(word) ? word : null)
+                .reads((g, g2) -> StyleFilter.token(g2.getStyleFilter(), UnitModel.code())).writes(this::noFilter);
+        if (menu.has(FeatureId.PICTURE_HDR)) reads((in, g, g2) -> { if (g2.hasScreen() && GmpfRules.hdrScreenShown(in.hdr)) in.hdrScreen = g2.screen(); });
+        if (menu.has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) row(FeatureId.PICTURE_HDR_SCREEN_SIZE, word -> listed(word, HdrScreen.GMPF::isSize)).writes(this::hdrSize);
+        if (menu.has(FeatureId.PICTURE_HDR_SCREEN_GAIN)) row(FeatureId.PICTURE_HDR_SCREEN_GAIN, word -> listed(word, DolbyScreen::isGain)).writes(this::hdrGain);
+        // the screen of Dolby Vision, read only while that plays: a value that the lists of the stock do not have marks nothing
+        reads((in, g, g2) -> { if (dolby(in.hdr)) in.put(FeatureId.PICTURE_DV_SCREEN_SIZE, listed(g.dvSize(), DolbyScreen::isSize)); });
+        reads((in, g, g2) -> { if (dolby(in.hdr)) in.put(FeatureId.PICTURE_DV_SCREEN_GAIN, listed(g.dvGain(), DolbyScreen::isGain)); });
+        row(FeatureId.PICTURE_DV_SCREEN_SIZE, word -> listed(word, DolbyScreen::isSize)).writes((to, g, g2) -> inDolby(g, () -> DolbyScreen.size(g, to) == to));
+        row(FeatureId.PICTURE_DV_SCREEN_GAIN, word -> listed(word, DolbyScreen::isGain)).writes((to, g, g2) -> inDolby(g, () -> DolbyScreen.gain(g, to) == to));
+        // the two picture modes of Dolby Vision; the others are the common row's
+        if (dolbyModes) row(FeatureId.PICTURE_MODE, word -> DolbyMode.mode(word) < 0 ? null : DolbyMode.mode(word)).writes((mode, g, g2) -> inDolby(g, () -> DolbyMode.set(g, mode)));
+        row(FeatureId.SOUND_ENHANCEMENT, word -> GmpfTables.ENHANCEMENTS.contains(word) ? SoundProfiles.ORDER[GmpfTables.ENHANCEMENTS.indexOf(word)] : null).writes(this::enhancement);
     }
+
+    private static final FeatureId[] SERIAL = {FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP, FeatureId.SERIAL_ID_NUMBER, FeatureId.SERIAL_ACK_GROUP,
+            FeatureId.SERIAL_ACK_ALL, FeatureId.SERIAL_MASTER};
 
     /** The calls of the game mode of these projectors. */
     public static GameSteps gameSteps() { return HidlStock.STOCK.gameSteps(); }
@@ -71,20 +97,6 @@ public final class HidlRows extends GmpfOwnRows {
 
     @Override PlacementRows placement() { return new PlacementRows(() -> GmpfFeatureList.asksForCeiling(GmpfFeatureList.read(UnitModel.code()))); }
 
-    /** The options for 3D have a row where the projector has the calls that they switch; no vendor call for them. */
-    @Override void read(Snapshot in, GmpfClient g, Gmpf2Client g2) {
-        in.dbleOff3d = g2.hasDynamicBlack() ? ContrastHold.on3d() : null;
-        in.nativeFpsOff3d = g2.hasNativeFrameRate() ? ContrastHold.onFrame3d() : null;
-        if (menu.has(FeatureId.SETTINGS_HIGH_ALTITUDE)) in.highAltitude = read(g2::getHighAltitude);
-        if (menu.has(FeatureId.SETTINGS_SERIAL)) in.serial = HidlSerial.read(g2);
-        String filter = read(g2::getStyleFilter);
-        in.styleFilter = filter == null ? null : StyleFilter.token(filter, UnitModel.code());
-        if (menu.has(FeatureId.PICTURE_HDR) && g2.hasScreen() && GmpfRules.hdrScreenShown(in.hdr)) in.hdrScreen = read(g2::screen);
-        if (in.hdr == null || !DolbyScreen.shown(in.hdr)) return;
-        in.dolbySize = listed(read(g::dvSize), DolbyScreen::isSize);
-        in.dolbyGain = listed(read(g::dvGain), DolbyScreen::isGain);
-    }
-
     @Override PictureNow picture(Snapshot in, GmpfClient g) { return pictureNow(in.pictureMode, dolbyModes ? in.hdr : null, g); }
 
     /** The same for the signal card. */
@@ -98,7 +110,7 @@ public final class HidlRows extends GmpfOwnRows {
      * model without the two.
      */
     private static PictureNow pictureNow(Integer raw, Integer hdr, GmpfClient g) {
-        if (hdr == null || !DolbyScreen.shown(hdr)) return GmpfRules.pictureNow(raw, Set.of(), null);
+        if (!dolby(hdr)) return GmpfRules.pictureNow(raw, Set.of(), null);
         Integer mode = read(g::dvMode);
         if (mode == null) return GmpfRules.UNREAD;
         String token = DolbyMode.token(mode);
@@ -109,133 +121,47 @@ public final class HidlRows extends GmpfOwnRows {
         return menu.has(FeatureId.KEYSTONE_ANGLE_H) || menu.has(FeatureId.KEYSTONE_ANGLE_V) ? HidlAngles.of(app, menu.has(FeatureId.KEYSTONE_ON_MOVE)) : null;
     }
 
-    /** A value that the lists of the stock have, else null: the row marks nothing then. */
-    private static Integer listed(Integer v, IntPredicate list) { return v != null && list.test(v) ? v : null; }
+    private static boolean dolby(Integer hdr) { return hdr != null && DolbyScreen.shown(hdr); }
+
+    private static Integer listed(int value, IntPredicate list) { return list.test(value) ? value : null; }
+
+    private static Integer listed(String word, IntPredicate list) {
+        Integer n = number(word, 0, Integer.MAX_VALUE);
+        return n == null ? null : listed(n, list);
+    }
+
+    /** A change of what plays in Dolby Vision, done when the vendor has it afterwards. */
+    private static Result inDolby(GmpfClient g, Callable<Boolean> change) throws Exception {
+        if (!DolbyScreen.shown(g.getHdrType())) return Result.refused(null, null);
+        return kept(change.call());
+    }
 
     @Override Consumer<Result> told(FeatureId f, String v, Consumer<Result> cb) {
         return menu.has(FeatureId.SETTINGS_SERIAL) ? HidlSerial.told(f, v, cb) : cb;
     }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
-        switch (f) {
-            case SERIAL_SWITCH:
-            case SERIAL_ID_GROUP:
-            case SERIAL_ID_NUMBER:
-            case SERIAL_ACK_GROUP:
-            case SERIAL_ACK_ALL:
-            case SERIAL_MASTER:
-                if (!menu.has(f)) return false;
-                menu.write(f, f + " " + v, (g, g2) -> HidlSerial.set(f, v, g, g2), cb);
-                return true;
-            case PICTURE_MODE: return dolbyMode(f, v, cb);
-            case PICTURE_3D: return stereo(f, v, cb);
-            case SOUND_ENHANCEMENT: return enhancement(f, v, cb);
-            case PICTURE_DV_SCREEN_SIZE: return dolbyScreen(f, v, DolbyScreen::isSize, DolbyScreen::size, cb);
-            case PICTURE_DV_SCREEN_GAIN: return dolbyScreen(f, v, DolbyScreen::isGain, DolbyScreen::gain, cb);
-            case PICTURE_HDR_SCREEN_SIZE: return hdrScreen(f, v, HdrScreen.GMPF::isSize, cb);
-            case PICTURE_HDR_SCREEN_GAIN: return hdrScreen(f, v, DolbyScreen::isGain, cb);
-            case PICTURE_STYLE_FILTER: return styleFilter(f, v, cb);
-            default: break;
-        }
-        final boolean on = "on".equals(v);
-        if (!on && !"off".equals(v)) return false;
-        switch (f) {
-            case PICTURE_DBLE_OFF_3D:
-                menu.write(f, "dynamic black off in 3d " + v, (g, g2) -> stored(ContrastHold.option3d(on, g, g2)), cb);
-                return true;
-            case PICTURE_NATIVE_FPS_OFF_3D:
-                menu.write(f, "original frame rate off in 3d " + v, (g, g2) -> stored(ContrastHold.optionFrame3d(on)), cb);
-                return true;
-            case PICTURE_AI_CONTRAST:
-                menu.write(f, "ai contrast " + v, (g, g2) -> {
-                    boolean yes = g2.setAiContrast(on);
-                    ContrastHold.chose(ContrastHold.AI, g, g2);
-                    return yes ? null : GmpfFeatures.SEE;
-                }, in -> in.aiContrast != null && in.aiContrast == on, cb);
-                return true;
-            case PICTURE_SUPER_RES:
-                menu.write(f, "super resolution " + v, (g, g2) -> g2.setSuperResolution(on) ? null : GmpfFeatures.SEE,
-                        in -> in.superRes != null && in.superRes == on, cb);
-                return true;
-            case PICTURE_ULTRA120:
-                menu.write(f, "ultra 120 hz " + v, (g, g2) -> ultra120(on, g), cb);
-                return true;
-            case PICTURE_NATIVE_FPS:
-                menu.write(f, "original frame rate " + v, (g, g2) -> nativeFps(on, g, g2), cb);
-                return true;
-            case SETTINGS_HIGH_ALTITUDE:                                  // the fans: sent for the press alone, the vendor keeps it over a restart
-                if (!menu.has(f)) return false;
-                menu.write(f, "high altitude " + v, (g, g2) -> {
-                    g2.setHighAltitude(on);
-                    return GmpfFeatures.SEE;
-                }, in -> in.highAltitude != null && in.highAltitude == on, cb);
-                return true;
-            case SOUND_LEVELING:
-                prefs.edit().putBoolean(SoundProfiles.KEY_VOLUME_LEVELING, on).apply();
-                menu.write(f, "volume leveling " + v, (g, g2) -> {
-                    boolean yes = g.setVolumeBalance(on);
-                    GmpfPeq.afterVendorCall(g, "volume leveling " + on);
-                    if (!yes) throw new IllegalStateException("the vendor said no");
-                    return null;
-                }, cb);
-                return true;
-            default:
-                return false;
-        }
+        return f == FeatureId.PICTURE_3D ? stereo(f, v, cb) : super.set(f, v, confirmed, cb);
     }
 
-    /** One of the two picture modes of Dolby Vision. The others are the common row's. */
-    private boolean dolbyMode(FeatureId f, String v, Consumer<Result> cb) {
-        final int mode = DolbyMode.mode(v);
-        if (mode < 0 || !dolbyModes) return false;
-        menu.write(f, "dolby vision mode " + v, (g, g2) -> {
-            if (!DolbyScreen.shown(g.getHdrType())) return Result.refused(null, null);
-            return DolbyMode.set(g, mode) ? null : Result.failed(null);
-        }, cb);
-        return true;
+    /** The size and the gain of the HDR screen, done when the vendor has them afterwards. IMAX Enhanced has three sizes and one gain. */
+    private Result hdrSize(int size, GmpfClient g, Gmpf2Client g2) throws Exception {
+        if (!hdrScreen(g, g2) || Arrays.stream(HdrScreen.GMPF.sizes(g.getPictureModeRaw())).noneMatch(s -> s == size)) return Result.refused(null, null);
+        return kept(HdrScreen.GMPF.size(g2, size) == size);
     }
 
-    private interface DolbySet { int to(DolbyScreen.Port p, int v) throws Exception; }
-
-    /** The size or the gain of the Dolby Vision screen, done when the vendor has it afterwards. */
-    private boolean dolbyScreen(FeatureId f, String v, IntPredicate list, DolbySet set, Consumer<Result> cb) {
-        final Integer n = number(v, 0, Integer.MAX_VALUE);
-        if (n == null || !list.test(n)) return false;
-        menu.write(f, "dolby vision screen " + f + " " + n, (g, g2) -> {
-            if (!DolbyScreen.shown(g.getHdrType())) return Result.refused(null, null);
-            return set.to(g, n) == n ? null : Result.failed(null);
-        }, cb);
-        return true;
+    private Result hdrGain(int gain, GmpfClient g, Gmpf2Client g2) throws Exception {
+        if (!hdrScreen(g, g2)) return Result.refused(null, null);
+        return HdrScreen.gainAllowed(g.getPictureModeRaw()) ? kept(HdrScreen.GMPF.gain(g2, gain) == gain) : Result.refused("lumen_m_imax_no_gain", null);
     }
 
-    /** The size or the gain of the HDR screen, done when the vendor has it afterwards. IMAX Enhanced has three sizes and one gain. */
-    private boolean hdrScreen(FeatureId f, String v, IntPredicate list, Consumer<Result> cb) {
-        final Integer n = number(v, 0, Integer.MAX_VALUE);
-        if (!menu.has(f) || n == null || !list.test(n)) return false;
-        final boolean size = f == FeatureId.PICTURE_HDR_SCREEN_SIZE;
-        menu.write(f, "hdr screen " + f + " " + n, (g, g2) -> {
-            if (!g2.hasScreen() || !GmpfRules.hdrScreenShown(g.getHdrType())) return Result.refused(null, null);
-            int mode = g.getPictureModeRaw();
-            if (!size && !HdrScreen.gainAllowed(mode)) return Result.refused("lumen_m_imax_no_gain", null);
-            if (size && Arrays.stream(HdrScreen.GMPF.sizes(mode)).noneMatch(s -> s == n)) return Result.refused(null, null);
-            int now = size ? HdrScreen.GMPF.size(g2, n) : HdrScreen.GMPF.gain(g2, n);
-            return now == n ? null : Result.failed(null);
-        }, cb);
-        return true;
-    }
+    private static boolean hdrScreen(GmpfClient g, Gmpf2Client g2) throws Exception { return g2.hasScreen() && GmpfRules.hdrScreenShown(g.getHdrType()); }
 
-    /** Lumen has no filter to set, it only takes one of the stock away. */
-    private boolean styleFilter(FeatureId f, String v, Consumer<Result> cb) {
-        if (!StyleFilter.ORIGINAL.equals(v)) return false;
-        menu.write(f, "style filter " + v, (g, g2) -> {
-            if (!StyleFilter.allowed(g.getPictureModeRaw())) return Result.refused("lumen_m_imax_no_filter", null);
-            g2.clearStyleFilter(UnitModel.code());
-            return GmpfFeatures.SEE;
-        }, in -> StyleFilter.ORIGINAL.equals(in.styleFilter), cb);
-        return true;
+    private Result noFilter(String original, GmpfClient g, Gmpf2Client g2) throws Exception {
+        if (!StyleFilter.allowed(g.getPictureModeRaw())) return Result.refused("lumen_m_imax_no_filter", null);
+        g2.clearStyleFilter(UnitModel.code());
+        return GmpfFeatures.SEE;
     }
-
-    private static Result stored(boolean yes) { return yes ? null : Result.failed(null); }
 
     private static boolean threeD(GmpfClient g) throws Exception { return g.getCurrent3DFormat() != 1 || g.is3DTo2DEnabled(); }
 
@@ -260,7 +186,7 @@ public final class HidlRows extends GmpfOwnRows {
     }
 
     /** The output at 120 Hz, never in 3D or with a fast HDMI signal. Now it is the user's: the game mode owes none any more. */
-    private Result ultra120(boolean on, GmpfClient g) throws Exception {
+    @Override Result ultra120(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {
         if (on) {
             if (threeD(g)) return refused("panel_ultra120_3d");
             Result no = fastInput(g);
@@ -272,7 +198,7 @@ public final class HidlRows extends GmpfOwnRows {
     }
 
     /** Not beside Ultra 120 Hz and not in 3D; the stock switches Ultra 120 Hz off with it all the same. */
-    private Result nativeFps(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {
+    @Override Result nativeFps(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {
         if (on) {
             PanelRules.In in = new PanelRules.In().u120(read(() -> {
                 OutputTimingInfo t = g.getOutputTimingInfo();
@@ -326,20 +252,14 @@ public final class HidlRows extends GmpfOwnRows {
     }
 
     /** SoundProfiles.apply, and the note of what became of it. */
-    private boolean enhancement(FeatureId f, String v, Consumer<Result> cb) {
-        int i = GmpfTables.ENHANCEMENTS.indexOf(v);
-        if (i < 0) return false;
-        final SoundProfile p = SoundProfiles.ORDER[i];
-        final String name = text(i == 0 ? "panel_harman" : "panel_dts_vx");
-        menu.write(f, "sound enhancement " + p, (g, g2) -> {
-            switch (SoundProfiles.apply(app, g, p)) {
-                case APPLIED: return Result.done(null, Note.text(name, true));
-                case SPEAKER_ONLY: return Result.done(null, Note.text(text("sound_speaker_only", name), true));
-                case OUTPUT_NOT_READY: return Result.done(null, Note.text(text("sound_output_not_ready", name), true));
-                default: return Result.done(null, Note.titled("sound_not_confirmed"));
-            }
-        }, cb);
-        return true;
+    private Result enhancement(SoundProfile p, GmpfClient g, Gmpf2Client g2) throws Exception {
+        final String name = text(p == SoundProfile.HARMAN ? "panel_harman" : "panel_dts_vx");
+        return Result.done(null, switch (SoundProfiles.apply(app, g, p)) {
+            case APPLIED -> Note.text(name, true);
+            case SPEAKER_ONLY -> Note.text(text("sound_speaker_only", name), true);
+            case OUTPUT_NOT_READY -> Note.text(text("sound_output_not_ready", name), true);
+            case NOT_CONFIRMED -> Note.titled("sound_not_confirmed");
+        });
     }
 
     /** No Boost in 3D. */

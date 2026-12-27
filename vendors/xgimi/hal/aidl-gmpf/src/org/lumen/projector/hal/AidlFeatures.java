@@ -27,24 +27,20 @@ package org.lumen.projector.hal;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.menu.StockFeature;
 import org.lumen.projector.GmpfFeatureList;
 
-
-import java.io.ByteArrayOutputStream;
-import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public final class AidlFeatures {
     private static final String TAG = "LumenFeatures";
     /** The model rows of the line (model code, the MODEL_SENSITIVE features it hides), an asset of the app. */
     static final String MODEL_TABLE = "lumen_hal/model_features.tsv";
-    static final String CONFIG_ROOT = "/mnt/vendor/xgimiconfig/";
 
     public enum State { ON, OFF, PENDING }
 
@@ -224,14 +220,14 @@ public final class AidlFeatures {
      */
     static final F[] MODEL_SENSITIVE = {F.BOOST, F.CUSTOM_PICTURE_MODE, F.COLOR_TEMP, F.ANTI_RBE, F.DYNAMIC_BLACK};
 
-    private static volatile java.util.Map<String, F[]> sRows = java.util.Collections.emptyMap();
+    private static volatile Map<String, F[]> sRows = Map.of();
 
     /**
      * Package-private for the host test: the model rows of a MODEL_TABLE text ("model<TAB>FEATURE...", # comments).
      * A row naming a feature that is not MODEL_SENSITIVE is left out (the model then hides every such feature).
      */
     static void rows(String table) {
-        java.util.Map<String, F[]> rows = new java.util.HashMap<>();
+        Map<String, F[]> rows = new HashMap<>();
         for (String line : table == null ? new String[0] : table.split("\n")) {
             line = line.trim();
             if (line.isEmpty() || line.startsWith("#")) continue;
@@ -240,7 +236,7 @@ public final class AidlFeatures {
             try {
                 for (int i = 1; i < w.length; i++) {
                     off[i - 1] = F.valueOf(w[i]);
-                    if (!java.util.Arrays.asList(MODEL_SENSITIVE).contains(off[i - 1])) throw new IllegalArgumentException(w[i]);
+                    if (!Arrays.asList(MODEL_SENSITIVE).contains(off[i - 1])) throw new IllegalArgumentException(w[i]);
                 }
             } catch (IllegalArgumentException e) {
                 Log.w(TAG, MODEL_TABLE + ": row " + w[0] + " names " + e.getMessage() + ": left out");
@@ -257,12 +253,6 @@ public final class AidlFeatures {
         return off != null ? off : MODEL_SENSITIVE;                // unknown model: hide every model-dependent row
     }
 
-    /** The stock feature.xml of a model code; null for anything that is not a model code (never a free path). */
-    static String featureXml(String model) {
-        if (model == null || !model.matches("G[0-9]{4}")) return null;
-        return CONFIG_ROOT + model + "/feature/feature.xml";
-    }
-
     /** What the stock decides by a key that is no row, as on the G0130 until the file of the unit is read (package-private for the host test). */
     static volatile boolean asksForCeiling = true, correctsIn3d;
 
@@ -273,18 +263,12 @@ public final class AidlFeatures {
     public static boolean correctsIn3d() { return correctsIn3d; }
 
     private static volatile boolean sInit;
-    private static volatile String sModel = "";
 
     private AidlFeatures() {}
 
     /** The state for this process: the table, or OFF when feature.xml or the model rule says off. */
     public static State state(F f) {
         return f.offByFile || f.offByModel ? State.OFF : f.table;
-    }
-
-    /** The model code read at init() ("" before it or when the property is empty). */
-    public static String model() {
-        return sModel;
     }
 
     /** true only for ON (PENDING and OFF both hide the row). Any thread. */
@@ -311,24 +295,11 @@ public final class AidlFeatures {
         } catch (Throwable t) {
             Log.w(TAG, MODEL_TABLE + " not readable (" + t + "): every model-dependent row hidden");
         }
-        String path = featureXml(model);
-        String xml = null;
-        if (path != null) {
-            try (InputStream in = new FileInputStream(path)) {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buf = new byte[8192];
-                for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-                xml = new String(out.toByteArray(), StandardCharsets.UTF_8);
-            } catch (Throwable t) {
-                Log.w(TAG, path + " not readable (" + t + ")");
-            }
-        }
-        init(model, xml);
+        init(model, GmpfFeatureList.read(model));
     }
 
     /** Package-private for the host test: the model rule, then one feature.xml text (null = no readable file). */
     static void init(String model, String xml) {
-        sModel = model == null ? "" : model;
         for (F f : modelOff(model)) {
             f.offByModel = true;
             Log.w(TAG, f + ": not ported for model " + model + " (stock rows differ): OFF");
@@ -336,7 +307,7 @@ public final class AidlFeatures {
         if (xml == null) {
             for (F f : MODEL_SENSITIVE) f.offByModel = true;
             Log.w(TAG, "no stock feature.xml for model '" + model + "': the table stands, "
-                    + java.util.Arrays.toString(MODEL_SENSITIVE) + " OFF");
+                    + Arrays.toString(MODEL_SENSITIVE) + " OFF");
             return;
         }
         apply(xml);
@@ -344,30 +315,19 @@ public final class AidlFeatures {
 
     /** Package-private for the host test: applies one feature.xml text. */
     static void apply(String xml) {
-        Pattern p = Pattern.compile("<feature\\s+key=\"([^\"]+)\"\\s+value=\"([^\"]*)\"");
         for (F f : F.values()) {
             if (f.key == null) continue;
-            Matcher m = p.matcher(xml);
-            boolean seen = false;
-            while (m.find()) {
-                if (!f.key.equals(m.group(1))) continue;
-                seen = true;
-                String v = m.group(2).trim();
-                boolean off = false;
-                for (String o : f.offValues) if (o.equalsIgnoreCase(v)) off = true;
-                if (off && f.table != State.OFF) {
-                    f.offByFile = true;
-                    Log.w(TAG, f + ": feature.xml " + f.key + "=" + v + " says off, table says " + f.table + ": OFF");
-                } else if (!off && f.table == State.OFF) {
-                    Log.i(TAG, f + ": feature.xml " + f.key + "=" + v + " does not say off, table keeps OFF");
-                }
+            String said = StockFeature.value(xml, f.key, null);
+            boolean off = said != null && Arrays.stream(f.offValues).anyMatch(said.trim()::equalsIgnoreCase);
+            if (off && f.table != State.OFF) {
+                f.offByFile = true;
+                Log.w(TAG, f + ": feature.xml " + f.key + "=" + said + " says off, table says " + f.table + ": OFF");
+            } else {
+                Log.i(TAG, f + ": feature.xml " + f.key + "=" + said + ", table keeps " + f.table);
             }
-            if (!seen) Log.i(TAG, f + ": feature.xml has no " + f.key);
         }
-        Map<String, String> values = new HashMap<>();
-        for (Matcher m = p.matcher(xml); m.find(); ) values.putIfAbsent(m.group(1), m.group(2).trim());
         asksForCeiling = GmpfFeatureList.asksForCeiling(xml);
-        correctsIn3d = Arrays.asList("2", "3").contains(values.get("support_Trapezoid_3D"));
+        correctsIn3d = List.of("2", "3").contains(StockFeature.value(xml, "support_Trapezoid_3D", "").trim());
         Log.i(TAG, "asks before the ceiling: " + asksForCeiling + ", keystone in 3D: " + correctsIn3d);
     }
 }

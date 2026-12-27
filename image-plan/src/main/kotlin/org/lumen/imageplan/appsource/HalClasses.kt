@@ -33,6 +33,10 @@ internal object HalClasses {
         } + others.groupBy { (row, _, other) -> row["service"] to other }.entries.joinToString("") { (of, all) ->
             "\n    // ${of.first} on ${of.second.version}\n" + all.joinToString("") { (row, code, other) -> constant(row, "${row["name"]}_V${other.version.filter(Char::isDigit)}", "$code") }
         }
+        // What GmpfCodes makes the table of the shared client of: it finds a call by its stock method, so nobody writes that table.
+        val lists = calls.filter { (row, code) -> code != null && row["service"] != BASE }.groupBy({ it.first["service"] }, { it.first["name"] }).entries.joinToString("") { (service, names) ->
+            "\n    /** The calls of $service that this firmware has. */\n    static final List<HidlCode> ${service.uppercase()} = List.of(" + names.chunked(4).joinToString(",") { "\n            ${it.joinToString()}" } + ");\n"
+        }
         // An app for one library compares it with that of its projector before the first call. One for several asks the vendor itself which it has.
         val library = if (hal.firmwares.map { it.answer }.distinct().size > 1) "" else {
             val others = hal.tables.first { main in it.firmwares.values }.firmwares.values.map { it.answer }.distinct() - main.answer
@@ -43,10 +47,12 @@ internal object HalClasses {
         return head(list) + """
             package org.lumen.projector.hal;
 
+            import java.util.List;
+
             /** Every call that this app can send, by its number on the firmware of its projector. One that the firmware does not have is null, see the column firmwares. */
             final class HalCodes {
                 private HalCodes() {}
-        """.trimIndent() + "\n$library$constants}\n"
+        """.trimIndent() + "\n$library$constants$lists}\n"
     }
 
     private fun constant(row: Table.Row, name: String, code: String?): String =

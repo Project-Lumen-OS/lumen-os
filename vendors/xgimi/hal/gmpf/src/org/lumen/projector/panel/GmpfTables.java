@@ -75,6 +75,9 @@ public final class GmpfTables {
     static final List<Table> ALL = Collections.unmodifiableList(Arrays.asList(MEMC, ASPECT, HDMI_RANGE, EDID, SOUND_MODE, GAME_MODE, ALLM, GAMUT, GAMMA,
             GAMMA_INDEX, LOCAL_CONTRAST, NOISE, COLORS, LEVELS));
 
+    /** The vendor's number of {@code f} stands for an option of a list. */
+    static boolean isList(FeatureId f) { return ALL.stream().anyMatch(t -> t.feature == f); }
+
     /** The sliders of the professional settings in the order of the vendor's values: WbItem, red green blue, HsyType. */
     static final List<FeatureId> GAINS = Collections.unmodifiableList(Arrays.asList(FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
             FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET, FeatureId.PICTURE_WB2_BLUE_OFFSET));

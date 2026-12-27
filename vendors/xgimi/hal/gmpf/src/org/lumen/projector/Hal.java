@@ -291,6 +291,4 @@ public final class Hal {
 
     // ------------------------------------------------------------------ focus events
     public static void addFocusEventListener(FocusEventListener l) { LISTENERS.addIfAbsent(l); }
-
-    public static void removeFocusEventListener(FocusEventListener l) { LISTENERS.remove(l); }
 }

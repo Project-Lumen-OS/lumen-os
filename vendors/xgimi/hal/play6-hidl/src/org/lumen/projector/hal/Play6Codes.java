@@ -1,129 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.hal;
 
-import static org.lumen.hal.gmpf.GmpfOp.*;
-
 import org.lumen.hal.gmpf.GmpfCodes;
+import org.lumen.hal.gmpf.GmpfOp;
 
-/**
- * The Play 6 codes of the shared gmpf calls: IGmpf and IGmpf2 (the v1.7.116 numbers; Play6Gmpf2Wire maps them for
- * v1.1.67), the generated HalCodes (calls.tsv). A shared call without a row is not on the
- * Play 6 and sends nothing.
- */
+/** The codes of the shared calls on the Play 6, by the numbers of v1.7.116 (Play6Gmpf2Wire has those of v1.1.67). What is not in the lists of HalCodes is not on the Play 6. */
 final class Play6Codes {
     private Play6Codes() {}
 
-    static final GmpfCodes<HidlCode> GMPF = new GmpfCodes<HidlCode>()
-            .put(AUTO_KST, HalCodes.GMPF_AUTO_KST)
-            .put(CONNECT_PROJECTOR_FOCUS_MANAGER, HalCodes.GMPF_CONNECT_PROJECTOR_FOCUS_MANAGER)
-            .put(CORRECT_KEYSTONE_RESET, HalCodes.GMPF_CORRECT_KEYSTONE_RESET)
-            .put(ENABLE_POWER_ON_MUSIC, HalCodes.GMPF_ENABLE_POWER_ON_MUSIC)
-            .put(GET_3DNR, HalCodes.GMPF_GET_3DNR)
-            .put(GET_ACC_TRIGGER_AK, HalCodes.GMPF_GET_ACC_TRIGGER_AK)
-            .put(GET_ANG_TRIGGER_AF, HalCodes.GMPF_GET_ANG_TRIGGER_AF)
-            .put(GET_ASPECT_RATIO, HalCodes.GMPF_GET_ASPECT_RATIO)
-            .put(GET_AUDIO_OUTPUT, HalCodes.GMPF_GET_AUDIO_OUTPUT)
-            .put(GET_AUTO_REVERSE, HalCodes.GMPF_GET_AUTO_REVERSE)
-            .put(GET_BOOT_ANIM_STATE, HalCodes.GMPF_GET_BOOT_ANIM_STATE)
-            .put(GET_BRIGHTNESS, HalCodes.GMPF_GET_BRIGHTNESS)
-            .put(GET_CEC_WAKE_UP_STATE, HalCodes.GMPF_GET_CEC_WAKE_UP_STATE)
-            .put(GET_COLOR_TEMP_BLUE_GAIN, HalCodes.GMPF_GET_COLOR_TEMP_BLUE_GAIN)
-            .put(GET_COLOR_TEMP_BLUE_OFFSET, HalCodes.GMPF_GET_COLOR_TEMP_BLUE_OFFSET)
-            .put(GET_COLOR_TEMP_GREEN_GAIN, HalCodes.GMPF_GET_COLOR_TEMP_GREEN_GAIN)
-            .put(GET_COLOR_TEMP_GREEN_OFFSET, HalCodes.GMPF_GET_COLOR_TEMP_GREEN_OFFSET)
-            .put(GET_COLOR_TEMP_RED_GAIN, HalCodes.GMPF_GET_COLOR_TEMP_RED_GAIN)
-            .put(GET_COLOR_TEMP_RED_OFFSET, HalCodes.GMPF_GET_COLOR_TEMP_RED_OFFSET)
-            .put(GET_CONTRAST, HalCodes.GMPF_GET_CONTRAST)
-            .put(GET_CURRENT_INPUT_SOURCE, HalCodes.GMPF_GET_CURRENT_INPUT_SOURCE)
-            .put(GET_CURRENT_KEYSTONE_MODE, HalCodes.GMPF_GET_CURRENT_KEYSTONE_MODE)
-            .put(GET_CURRENT_ZOOM_STEP2, HalCodes.GMPF_GET_CURRENT_ZOOM_STEP2)
-            .put(GET_DLP_LUMENS_LEVEL, HalCodes.GMPF_GET_DLP_LUMENS_LEVEL)
-            .put(GET_DLP_LUMENS_MODE, HalCodes.GMPF_GET_DLP_LUMENS_MODE)
-            .put(GET_DTS_EFFECTS_ENABLE, HalCodes.GMPF_GET_DTS_EFFECTS_ENABLE)
-            .put(GET_EARC_ENABLE_STATE, HalCodes.GMPF_GET_EARC_ENABLE_STATE)
-            .put(GET_EDID_VERSION, HalCodes.GMPF_GET_EDID_VERSION)
-            .put(GET_HDMI_RANGE, HalCodes.GMPF_GET_HDMI_RANGE)
-            .put(GET_HDR_TYPE, HalCodes.GMPF_GET_HDR_TYPE)
-            .put(GET_HUMAN_DETECT_ON_OFF, HalCodes.GMPF_GET_HUMAN_DETECT_ON_OFF)
-            .put(GET_MEMC_LEVEL, HalCodes.GMPF_GET_MEMC_LEVEL)
-            .put(GET_PICTURE_MODE, HalCodes.GMPF_GET_PICTURE_MODE)
-            .put(GET_POWER_ON_AK_FLAG, HalCodes.GMPF_GET_POWER_ON_AK_FLAG)
-            .put(GET_PROJECTOR_PUT_MODE, HalCodes.GMPF_GET_PROJECTOR_PUT_MODE)
-            .put(GET_SATURATION, HalCodes.GMPF_GET_SATURATION)
-            .put(GET_SCREEN_ON_OFF, HalCodes.GMPF_GET_SCREEN_ON_OFF)
-            .put(GET_SHARPNESS, HalCodes.GMPF_GET_SHARPNESS)
-            .put(GET_SOUND_EFFECT, HalCodes.GMPF_GET_SOUND_EFFECT)
-            .put(GET_SOUND_PROCESS_TYPE, HalCodes.GMPF_GET_SOUND_PROCESS_TYPE)
-            .put(GET_SYSTEM_TEMPERATURE, HalCodes.GMPF_GET_SYSTEM_TEMPERATURE)
-            .put(GET_SYSTEM_UI_STATE, HalCodes.GMPF_GET_SYSTEM_UI_STATE)
-            .put(GET_UCD_LEVEL, HalCodes.GMPF_GET_UCD_LEVEL)
-            .put(GET_ZOOM_STEP_RANGE, HalCodes.GMPF_GET_ZOOM_STEP_RANGE)
-            .put(GO_TO_BOOT_COMPLETED, HalCodes.GMPF_GO_TO_BOOT_COMPLETED)
-            .put(GO_TO_SLEEP, HalCodes.GMPF_GO_TO_SLEEP)
-            .put(IS_POWER_ON_MUSIC_ENABLED, HalCodes.GMPF_IS_POWER_ON_MUSIC_ENABLED)
-            .put(IS_VIDEO_PLAYING, HalCodes.GMPF_IS_VIDEO_PLAYING)
-            .put(MANUAL_FOCUS, HalCodes.GMPF_MANUAL_FOCUS)
-            .put(SAVE_POWER_ON_AK_FLAG, HalCodes.GMPF_SAVE_POWER_ON_AK_FLAG)
-            .put(SEND_FOCUS_STATUS, HalCodes.GMPF_SEND_FOCUS_STATUS)
-            .put(SET_3DNR, HalCodes.GMPF_SET_3DNR)
-            .put(SET_ACC_TRIGGER_AK, HalCodes.GMPF_SET_ACC_TRIGGER_AK)
-            .put(SET_ANG_TRIGGER_AF, HalCodes.GMPF_SET_ANG_TRIGGER_AF)
-            .put(SET_ASPECT_RATIO, HalCodes.GMPF_SET_ASPECT_RATIO)
-            .put(SET_AUDIO_OUTPUT, HalCodes.GMPF_SET_AUDIO_OUTPUT)
-            // no SET_AUDIO_LISTENER (IGmpf 67, a stock row of codes.tsv): the Play 6 app does not register the vendor's audio
-            // events, so hasAudioListener() has to say no
-            .put(SET_AUTO_REVERSE, HalCodes.GMPF_SET_AUTO_REVERSE)
-            .put(SET_BOOT_ANIM_STATE, HalCodes.GMPF_SET_BOOT_ANIM_STATE)
-            .put(SET_BRIGHTNESS, HalCodes.GMPF_SET_BRIGHTNESS)
-            .put(SET_CEC_WAKE_UP, HalCodes.GMPF_SET_CEC_WAKE_UP)
-            .put(SET_COLOR_TEMP_BLUE_GAIN, HalCodes.GMPF_SET_COLOR_TEMP_BLUE_GAIN)
-            .put(SET_COLOR_TEMP_BLUE_OFFSET, HalCodes.GMPF_SET_COLOR_TEMP_BLUE_OFFSET)
-            .put(SET_COLOR_TEMP_GREEN_GAIN, HalCodes.GMPF_SET_COLOR_TEMP_GREEN_GAIN)
-            .put(SET_COLOR_TEMP_GREEN_OFFSET, HalCodes.GMPF_SET_COLOR_TEMP_GREEN_OFFSET)
-            .put(SET_COLOR_TEMP_RED_GAIN, HalCodes.GMPF_SET_COLOR_TEMP_RED_GAIN)
-            .put(SET_COLOR_TEMP_RED_OFFSET, HalCodes.GMPF_SET_COLOR_TEMP_RED_OFFSET)
-            .put(SET_CONTRAST, HalCodes.GMPF_SET_CONTRAST)
-            .put(SET_DIGITAL_ZOOM_STEP, HalCodes.GMPF_SET_DIGITAL_ZOOM_STEP)
-            .put(SET_DLP_LUMENS_LEVEL, HalCodes.GMPF_SET_DLP_LUMENS_LEVEL)
-            .put(SET_DLP_LUMENS_MODE, HalCodes.GMPF_SET_DLP_LUMENS_MODE)
-            .put(SET_EARC_ENABLE, HalCodes.GMPF_SET_EARC_ENABLE)
-            .put(SET_EDID_VERSION, HalCodes.GMPF_SET_EDID_VERSION)
-            .put(SET_HDMI_RANGE, HalCodes.GMPF_SET_HDMI_RANGE)
-            .put(SET_HUMAN_DETECT_ON_OFF, HalCodes.GMPF_SET_HUMAN_DETECT_ON_OFF)
-            .put(SET_HUMAN_DETECT_SCREEN_ON_OFF, HalCodes.GMPF_SET_HUMAN_DETECT_SCREEN_ON_OFF)
-            .put(SET_MEMC_LEVEL, HalCodes.GMPF_SET_MEMC_LEVEL)
-            .put(SET_PEQ, HalCodes.GMPF_SET_PEQ)
-            .put(SET_PEQ_ENABLE, HalCodes.GMPF_SET_PEQ_ENABLE)
-            .put(SET_PICTURE_MODE, HalCodes.GMPF_SET_PICTURE_MODE)
-            .put(SET_PROJECTOR_FOCUS_LISTENER, HalCodes.GMPF_SET_PROJECTOR_FOCUS_LISTENER)
-            .put(SET_GM_TV_LISTENER, HalCodes.GMPF_SET_GM_TV_LISTENER)
-            .put(SET_PROJECTOR_PUT_MODE, HalCodes.GMPF_SET_PROJECTOR_PUT_MODE)
-            .put(SET_SATURATION, HalCodes.GMPF_SET_SATURATION)
-            .put(SET_SCREEN_ON_OFF, HalCodes.GMPF_SET_SCREEN_ON_OFF)
-            .put(SET_SHARPNESS, HalCodes.GMPF_SET_SHARPNESS)
-            .put(SET_SOUND_EFFECT, HalCodes.GMPF_SET_SOUND_EFFECT)
-            .put(SET_SYSTEM_UI_STATE, HalCodes.GMPF_SET_SYSTEM_UI_STATE)
-            .put(SET_UCD_LEVEL, HalCodes.GMPF_SET_UCD_LEVEL)
-            .put(SWITCH_INPUT_SOURCE_WITH_CALLING_PID, HalCodes.GMPF_SWITCH_INPUT_SOURCE_WITH_CALLING_PID)
-            .put(SWITCH_KEYSTONE_MODE, HalCodes.GMPF_SWITCH_KEYSTONE_MODE)
-            .put(TEMPORARY_SWITCH_TRIGGER, HalCodes.GMPF_TEMPORARY_SWITCH_TRIGGER)
-            .put(TRANSLATION_KST, HalCodes.GMPF_TRANSLATION_KST)
-            .put(ZOOM_FINISH, HalCodes.GMPF_ZOOM_FINISH)
-            .put(ZOOM_START, HalCodes.GMPF_ZOOM_START);
-
-    static final GmpfCodes<HidlCode> GMPF2 = new GmpfCodes<HidlCode>()
-            .put(GET_ALLM_ENABLE_STATE, HalCodes.GMPF2_GET_ALLM_ENABLE_STATE)
-            .put(GET_ALLM_STATUS, HalCodes.GMPF2_GET_ALLM_STATUS)
-            .put(GET_GAME_MODE_PROP, HalCodes.GMPF2_GET_GAME_MODE_PROP)
-            .put(GET_POWER_ON_AF_USE_DISTANCE, HalCodes.GMPF2_GET_POWER_ON_AF_USE_DISTANCE)
-            .put(GET_SCREEN_ROTATION_INFO, HalCodes.GMPF2_GET_SCREEN_ROTATION_INFO)
-            .put(GET_TV_DYNAMIC_CONTRAST_ENABLE, HalCodes.GMPF2_GET_TV_DYNAMIC_CONTRAST_ENABLE)
-            .put(GET_TV_GAMMA_LEVEL, HalCodes.GMPF2_GET_TV_GAMMA_LEVEL)
-            .put(SET_GAME_MODE_STATE, HalCodes.GMPF2_SET_GAME_MODE_STATE)
-            .put(SET_GAME_MODE_TYPE, HalCodes.GMPF2_SET_GAME_MODE_TYPE)
-            .put(SET_POWER_ON_AF_USE_DISTANCE, HalCodes.GMPF2_SET_POWER_ON_AF_USE_DISTANCE)
-            .put(SET_PUSH_PULL_SCREEN_STATE, HalCodes.GMPF2_SET_PUSH_PULL_SCREEN_STATE)
-            .put(SET_SCREEN_ROTATION, HalCodes.GMPF2_SET_SCREEN_ROTATION)
-            .put(SET_TV_DYNAMIC_CONTRAST_ENABLE, HalCodes.GMPF2_SET_TV_DYNAMIC_CONTRAST_ENABLE)
-            .put(SET_TV_GAMMA_LEVEL, HalCodes.GMPF2_SET_TV_GAMMA_LEVEL);
+    /** Without the calls that Play6Gmpf makes in its own way, and picture modes of the user. */
+    static final GmpfCodes<HidlCode> GMPF = GmpfCodes.of(HalCodes.IGMPF, c -> c.method, GmpfOp.GET_GAME_MODE_OPTION, GmpfOp.SET_GAME_MODE_OPTION,
+            GmpfOp.GET_SIGNAL_STATUS, GmpfOp.SET_AUDIO_LISTENER, GmpfOp.SET_CUSTOM_PICTURE_MODE);
+    static final GmpfCodes<HidlCode> GMPF2 = GmpfCodes.of(HalCodes.IGMPF2, c -> c.method);
 }

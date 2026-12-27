@@ -55,7 +55,7 @@ public final class Play6Gmpf extends GmpfBase<HidlCode> {
     private Play6Gmpf(HidlWire hidl, FocusEventSink sink) {
         super(hidl, Play6Codes.GMPF, Play6Rules.RULES);
         this.hidl = hidl;
-        if (sink != null) HidlFocusCallback.attach(sink);
+        if (sink != null) HidlEvents.FOCUS.to(sink::onFocusEvent);
     }
 
     /** HwBinder.getService(IGmpf, "default", retry=false), no death recipient. Never throws. */
