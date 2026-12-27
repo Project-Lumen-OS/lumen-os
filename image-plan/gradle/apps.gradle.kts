@@ -12,12 +12,14 @@ import org.lumen.gradle.apps.NdkTask
 import org.lumen.gradle.apps.PackageRow
 import org.lumen.gradle.apps.PackageTable
 import org.lumen.gradle.apps.ShowPackages
+import org.lumen.models.Models
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
 // The packages of the images, one task for each: `apps` makes all of them, `app -Papp=LumenHome` one. apps/packages.tsv names them. The sources come from
 // assembleApps, one directory for each key. Nothing here knows what is in a package: that is said by its sources.
-val table = PackageTable(providers.fileContents(layout.projectDirectory.file("apps/packages.tsv")).asText.get(), providers.fileContents(layout.projectDirectory.file("registry.toml")).asText.get())
+val table = PackageTable(providers.fileContents(layout.projectDirectory.file("apps/packages.tsv")).asText.get(),
+    Models(projectDir.resolveSibling("devices").list().orEmpty().toList(), { name -> providers.fileContents(layout.projectDirectory.file("../$name")).asText.orNull }))
 val out = layout.buildDirectory.dir("apps")
 val packages = out.map { it.dir("packages") }
 val imagePackages = packages

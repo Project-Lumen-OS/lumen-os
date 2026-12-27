@@ -46,21 +46,14 @@ internal class MatrixStage(private val module: Path, private val order: PackOrde
     /** [workers] is how many models are in the memory at a time. [read] makes sure that the tree of a base is there. */
     fun run(models: List<Profile>, workers: Int, read: (LayerGround) -> Unit = ::base): List<MatrixTree> {
         val assigned = registry.packages ?: return emptyList<MatrixTree>().also { registry.unasked += "every tree" }
-        val ready = models.filter { model ->
-            val known = model.id in tables.models
-            if (!known) report.add(MatrixProblem(MatrixIssue.NO_TABLES, model.id, null, "layer/models.tsv", null, "no recipe of its system layer"))
-            else if (model.id !in assigned.models) registry.unasked += "${model.id}: its tree, because its packages are not known"
-            known && model.id in assigned.models
-        }
+        val ready = models.filter { model -> (model.id in assigned.models).also { if (!it) registry.unasked += "${model.id}: its tree, because its packages are not known" } }
         val pool = Executors.newFixedThreadPool(workers)
         try {
-            val bases = ready.map { tables.models.getValue(it.id).base }.distinct().associateWith { base ->
+            val grounds = ready.mapNotNull { model -> asked(model.id) { model.id to tables.model(model.id).base } }
+            val bases = grounds.map { it.second }.distinct().associateWith { base ->
                 CompletableFuture.supplyAsync({ asked(null) { read(base) } != null }, pool)
             }
-            return ready.map { model ->
-                val base = tables.models.getValue(model.id).base
-                bases.getValue(base).thenApplyAsync({ there -> if (there) asked(model.id) { stage(model.id, base) } else null }, pool)
-            }.mapNotNull { it.join() }
+            return grounds.map { (model, base) -> bases.getValue(base).thenApplyAsync({ there -> if (there) asked(model) { stage(model, base) } else null }, pool) }.mapNotNull { it.join() }
         } finally {
             registry.unasked += skipped
             pool.shutdownNow()
@@ -123,7 +116,7 @@ internal class MatrixStage(private val module: Path, private val order: PackOrde
 }
 
 /**
- * The trees of [models], with commas or "all" for the whole registry. True if nothing is wrong. trees.tsv in the new directory [out] has the models that are accepted and no other one, and
+ * The trees of [models], with commas or "all" for every one. True if nothing is wrong. trees.tsv in the new directory [out] has the models that are accepted and no other one, and
  * whether each of them is as reviews.tsv has it. problems.tsv is there after every outcome, so that a job can always show it. [skipped] gets what nobody asked. The trees of the bases that
  * are not there yet are read into the place that the order names.
  */
@@ -135,9 +128,9 @@ internal fun matrixStage(module: Path, order: PackOrder, out: Path, workers: Int
     var asked = 0
     val trees = try {
         val names = if (models == "all") registry.open.map { it.id } else models.split(',')
-        for (name in names - registry.open.map { it.id }.toSet()) report.add(MatrixProblem(MatrixIssue.NOT_DECLARED, null, null, null, null, "$name is no model of the registry that can be built"))
+        for (name in names - registry.open.map { it.id }.toSet()) report.add(MatrixProblem(MatrixIssue.NOT_DECLARED, null, null, null, null, "$name is no model that can be built"))
         val own = registry.open.filter { it.id in names }.also { asked = it.size }
-        val known = registry.known ?: throw IllegalStateException("no model is known to every table")
+        val known = registry.known ?: throw IllegalStateException("no model can be read")
         MatrixStage(module, order, registry, PackShared(module, order, known, assignment = registry.packages), tools).run { if (read == null) run(own, workers) else run(own, workers, read) }
     } catch (failure: Exception) {
         report.add(failure, null)

@@ -65,7 +65,7 @@ internal fun layerArchive(vararg entries: Pair<String, String>, stored: Boolean 
 
 /** With modules, whose content is a small file system of the ext4 reader. */
 private class HbDesk(fixtures: Path, scratch: Path) : LayerRowDesk(scratch) {
-    private val images = Ext4Lab(fixtures, scratch, scratch)
+    private val images = Ext4Lab(fixtures, scratch)
 
     /** A module with [content] as its library. The fixture has no such name, so its file of one block gets this one. */
     fun module(content: ByteArray): ByteArray {

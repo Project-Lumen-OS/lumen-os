@@ -42,7 +42,6 @@ base = 'arm64'
 uffd = 'yes'
 # the name of the build of the app, which is one for all models of this family
 projector = 'kd11cn'
-flags = 'liveonly pub'
 tag = '{id}-{v}-pub'
 uuid = 'lumen-jmgo:{tag}:{bid}:{base_sha256}'
 epoch = '1230768000'

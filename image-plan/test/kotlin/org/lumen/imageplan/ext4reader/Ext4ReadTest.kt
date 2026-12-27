@@ -64,7 +64,7 @@ private fun Ext4Lab.nothingLeft(expected: String, image: Path, sha: String, limi
 
 class Ext4ReadTest {
     @TempDir lateinit var scratch: Path
-    private val lab by lazy { Ext4Lab(Here.ext4, scratch.toRealPath(), Here.teachingTables) }
+    private val lab by lazy { Ext4Lab(Here.ext4, scratch.toRealPath()) }
 
     // The whole way for every image. The expected census and tree come from the list that the image was made of.
     @Test fun golden(): Unit = lab.run {
@@ -678,7 +678,7 @@ class Ext4ReadTest {
         check(record.origin == InventoryOrigin.READ_FROM_IMAGE && record.sha256 == sum(image.census))
         refused("CENSUS: of another image") { census.record(subject.copy(imageSha256 = "0".repeat(64)), revision) }
         for (use in InputUse.entries) {
-            val receipt = InputReceipt(Registry.parse(Files.readString(registry)), listOf(RevisionRecord(subject, sources)), listOf(record),
+            val receipt = InputReceipt(Here.teaching.registry, listOf(RevisionRecord(subject, sources)), listOf(record),
                 listOf(UseRecord(subject, revision, record.sha256, use, "neutral, not a decision")))
             val answer = receipt.verify(subject, use, PresentedInput(file(image.raw), sources, record.sha256))
             // Everything else agrees, so this is the only reason.

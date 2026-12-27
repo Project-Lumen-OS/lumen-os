@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir
 import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.Planner
+import org.lumen.imageplan.released
 
 /** What the tests of the image workflow stand on. Each one has its own. */
 internal abstract class Ground {
@@ -22,7 +23,7 @@ internal abstract class Ground {
     val planner get() = Here.planner
     val registry get() = planner.registry
     val teaching get() = Here.teaching
-    val starts by lazy { LiveStarts.load(module.resolve("registry.toml"), registry) }
+    val starts by lazy { LiveStarts.of(registry) }
     val workflowText by lazy { Files.readString(source.resolve(JOBS)) }
     val releaseText by lazy { Files.readString(source.resolve(RELEASE)) }
     val stageText by lazy { Files.readString(source.resolve(STAGE)) }
@@ -33,12 +34,10 @@ internal abstract class Ground {
     fun form(target: String, kind: String = "check", delivery: String = "as_allowed", version: String = "auto", models: String = "", repeat: String = "") =
         """{"target":"$target","models":"$models","kind":"$kind","delivery":"$delivery","version":"$version","revision":"main","repeat":"$repeat"}"""
     fun read(raw: String) = ImageForm.read(raw, registry)
-    /** The planner of a registry with [entries] as `candidates` of [model], and none of any other. The reviewed one has only what the owner allows. */
-    fun allowing(model: String, vararg entries: String): Planner {
-        val text = Files.readAllLines(module.resolve("registry.toml")).filterNot { it.startsWith("candidates = ") }
-            .joinToString("\n") { if (it == "[model_$model]" && entries.isNotEmpty()) "$it\ncandidates = [${entries.joinToString { entry -> "'$entry'" }}]" else it }
-        return Planner.parse(text, Files.readString(module.resolve("revisions.tsv")), Files.readString(module.resolve("app-operations.tsv"))).also { check(it.registry.profiles.getValue(model).candidates.size == entries.size) }
-    }
+    /** The planner of models with [entries] as `candidates` of [model], and none of any other. The real ones have only what the owner allows. */
+    fun allowing(model: String, vararg entries: String): Planner = Here.planner(Here.checkout, *registry.profiles.keys.map { id ->
+        "devices/$id/model.toml" to { text: String -> if (id == model) text.released("candidates", *entries) else text.released("candidates") }
+    }.toTypedArray()).also { check(it.registry.model(model).candidates.size == entries.size) }
     /** Neutral inputs for every model that is not held, so that only the rules decide. */
     val everything by lazy {
         registry.planned().associate { model ->
@@ -47,8 +46,8 @@ internal abstract class Ground {
     }
     fun inputs(name: String, models: Map<String, String> = everything, releases: List<String> = emptyList(), disk: Long = 100_000) =
         NeutralInputs(LocalRunner.neutralInputs(place(name), models, releases, disk), emptyMap())
-    /** The checkout as the input of real images, on one neutral computer. [by] says which releases the registry allows, and [known] has the releases that went out. */
-    fun checkout(by: Planner = planner, recipes: Map<String, Recipe> = recipesOf(module.resolve("layer")), known: List<String> = emptyList()): CheckoutInputs {
+    /** The checkout as the input of real images, on one neutral computer. [by] says which releases the models allow, and [known] has the releases that went out. */
+    fun checkout(by: Planner = planner, recipes: Map<String, Recipe> = recipesOf(registry), known: List<String> = emptyList()): CheckoutInputs {
         val root = Files.createTempDirectory(work, "checkout-")
         return CheckoutInputs(checkoutEnv(root, known), by.registry, recipes)
     }
@@ -62,8 +61,8 @@ internal abstract class Ground {
     fun rules(admitted: Set<String> = emptySet()) = Rules(planner, emptyMap(), admitted, starts)
     /** The stocks that the registry has for a model today. A case says what holds for the ones that it is about, and one more changes nothing. */
     fun stocks(model: String) = registry.profiles.getValue(model).versions
-    /** The same ones by their row in live-starts.tsv: with one, and without. */
-    fun live(model: String) = stocks(model).partition { Way.LIVE in waysOf(planner, starts, registry.model(model), it) }
+    /** The same ones by whether they are among the `starts` of the model. */
+    fun live(model: String) = stocks(model).partition { Way.LIVE in waysOf(starts, registry.model(model), it) }
     fun plan(raw: String, given: NeutralInputs, admitted: Set<String> = emptySet()) = planImages(rules(admitted), read(raw), given, run)
     // The whole graph below. bash and step.sh are the real ones, only Gradle is a small program that calls the same job at once.
     val small by lazy { listOf("g0111", "g0082", "g0155", "g0130").associateWith(everything::getValue) }

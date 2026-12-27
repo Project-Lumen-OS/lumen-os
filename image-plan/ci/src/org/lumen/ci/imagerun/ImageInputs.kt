@@ -87,7 +87,7 @@ internal abstract class ImageInputs(private val env: Map<String, String>) {
         val rows = listed(file, "tag", "model", "version", "state").map { row ->
             val out = mapOf("out" to true, "gone" to false)[row.getValue("state")]
             need(out != null && row.getValue("tag").matches(NeutralInputs.TAG), "the list of the known releases has a damaged row")
-            val profile = registry.profiles[row.getValue("model")] ?: refuse("${row["tag"]} is out for ${row["model"]}, which registry.toml does not declare")
+            val profile = registry.profiles[row.getValue("model")] ?: refuse("${row["tag"]} is out for ${row["model"]}, and there is no such model")
             need(profile.codeOf(row.getValue("version")) != null, "${row["tag"]} is out with a version that has no code")
             KnownRelease(row.getValue("tag"), profile.id, row.getValue("version"), out!!)
         }
@@ -123,7 +123,7 @@ internal class CheckoutInputs(private val env: Map<String, String>, private val 
     override fun of(kind: Kind, trial: Int) = CheckoutInputs(env, registry, recipes, kind, trial)
     private val known by lazy { releases(registry, kind) }
 
-    /** A check has the version of no release. A release has the newest one that the owner has allowed in registry.toml, and a trial tries the one that comes next. */
+    /** A check has the version of no release. A release has the newest one that the owner has allowed in its model.toml, and a trial tries the one that comes next. */
     override fun version(model: String): String = registry.model(model).let { profile ->
         val allowed = profile.candidates.lastOrNull()?.version
         when (kind) {

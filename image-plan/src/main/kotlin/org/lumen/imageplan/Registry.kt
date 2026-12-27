@@ -1,51 +1,31 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan
 
-import java.nio.file.Files
-import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
-import java.security.MessageDigest
-import java.util.HexFormat
 import org.lumen.imageplan.imageanswers.RecordVersion
 import org.lumen.models.Beta
 import org.lumen.models.Boundary
 import org.lumen.models.Decision
-import org.lumen.models.Toml
-import org.lumen.models.TomlValue
+import org.lumen.models.Model
+import org.lumen.models.ModelRefused
+import org.lumen.models.Models
+import org.lumen.models.Release
+import org.lumen.models.ReleaseLine
+import org.lumen.models.Verdict
 import org.lumen.models.VersionCode
-import org.lumen.models.words
-
-internal fun reviewed(path: Path, label: String, pin: String): String {
-    require(Files.isRegularFile(path, NOFOLLOW_LINKS)) { "$label missing or linked" }
-    val bytes = Files.readAllBytes(path)
-    val digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
-    require(digest == pin) { "unreviewed $label" }
-    return bytes.decodeToString(throwOnInvalidSequence = true)
-}
 
 // Which image a plan is for. A test image is never the default, and only a model with apps of its own for it has one.
 enum class ImageVariant { PUBLIC, TEST }
 
-data class Hardware(val brand: String, val vendor: String, val platform: String, val line: String?, val family: String?)
-data class Component(val hal: String, val transport: String)
-data class Capabilities(val abi: Target, val fs: String, val component: Component, val slots: String)
-data class DeclaredRoutes(val flow: String, val engine: String, val revision: String, val image: String?)
+/** Who sells the projector ([brand]), who made its firmware ([vendor]), its chip and its line, see [Model]. */
+data class Hardware(val brand: String, val vendor: String, val platform: String, val line: String?)
+data class Capabilities(val abi: Target, val fs: String)
+data class DeclaredRoutes(val flow: String, val engine: String)
 /** The apps that a model builds. [test] are those of them that only a test image has. */
 data class AppLists(val build: List<String>, val test: List<String> = emptyList()) {
-    init {
-        require(build.containsAll(test)) { "unknown test app" }
-    }
-
     /** What stands in an image of [variant], in the order of the declaration. */
     fun placed(variant: ImageVariant): List<String> = if (variant == ImageVariant.TEST) build else build - test.toSet()
 }
-/**
- * What a model takes of the parts that exist in several variants, and what its recipe does in a way of its own. A part of an app that
- * the model does not build is not there.
- */
-data class Parts(
-    val projector: ProjectorCase? = null, val versionCode: VersionCode = VersionCode.ORDERED
-)
 
 /**
  * What the owner allows: an image of the model with the [version] of a release inside. use.tsv of its records has to name the same [decision].
@@ -53,121 +33,100 @@ data class Parts(
  */
 data class Candidate(val version: String, val decision: String)
 
-/** A model. It has one image for all of its [members] and [versions]: a version of the stock says only where that image may be started or installed, see [LivePolicy]. */
+/**
+ * What the planner, the packers and the workflows ask about a model that gets an image. There is one image for all of its [members] and [versions]: a version of the stock says only where that image may be
+ * started ([starts]) or installed for good ([verdicts], those of its main code). [projector] is its build of the Projector: the models with one build share their classes and resources and differ only in their assets.
+ */
 data class Profile(
-    val id: String, val hardware: Hardware, val capabilities: Capabilities,
-    val routes: DeclaredRoutes, val versions: List<String>, val apps: AppLists,
-    val members: List<String>, val recipe: String, val decision: Decision = Decision.OPEN,
-    val parts: Parts = Parts(), val candidates: List<Candidate> = emptyList()
+    val id: String, val hardware: Hardware, val capabilities: Capabilities, val routes: DeclaredRoutes, val versions: List<String>, val apps: AppLists, val members: List<String>, val recipe: String,
+    val decision: Decision = Decision.OPEN, val projector: String? = null, val versionCode: VersionCode = VersionCode.ORDERED, val candidates: List<Candidate> = emptyList(),
+    val verdicts: Map<String, Verdict> = emptyMap(), val starts: List<ReleaseLine> = emptyList()
 ) {
     val beta: Beta get() = decision.beta
     val boundary: Boundary get() = decision.boundary
+
+    /** May its image be written for good on this [stock]? What nobody has decided is refused. */
+    fun verdict(stock: String): Verdict = verdicts[stock] ?: Verdict.REFUSE
 }
 
-/** [excluded] are models that the project does not take at all, under any other name either. */
-class Registry private constructor(val profiles: Map<String, Profile>, val excluded: Set<String>) {
+/** The models of a checkout, each one as its model.toml and its families say it. Nothing of it is written down a second time. [described] are those that get no image. */
+class Registry private constructor(val profiles: Map<String, Profile>, val described: Set<String>, private val sources: Map<String, Model>) {
     fun model(id: String): Profile = requireNotNull(profiles[id]) { "unknown model" }
 
     /** The models that get apps and an image: all but a held one. */
     fun planned(): List<Profile> = profiles.values.filter { it.boundary != Boundary.HOLD }
 
-    /** The same one without these models, for a check that goes on with the others. No build asks for it. */
-    internal fun without(models: Set<String>) = Registry(profiles - models, excluded)
+    /** The [planned] models with all that their files say. */
+    fun models(): List<Model> = planned().map { sources.getValue(it.id) }
+
+    /** Those that a beta may be made of. */
+    fun betas(): Set<String> = profiles.filterValues { it.beta == Beta.REVIEW_ONLY }.keys
 
     companion object {
-        private val model = Regex("model_${ModelId.FORM}")
-        private const val EXCLUDED = "excluded"
+        const val RECIPE = "recipe"
+        const val PROJECTOR = "projector"
+        const val VERSION_CODE = "version_code"
+        const val TEST_APPS = "test_apps"
+        private const val PROJECTOR_APP = "LumenProjector"
         private const val CANDIDATES = "candidates"
-        private val word = Regex("[a-zA-Z0-9._-]+")
-        private val fields = setOf("brand", "vendor", "platform", "line", "family", "abi", "fs", "hal", "transport", "slots", "flow", "engine", "stock", "buildApps", "testApps",
-            "members", "recipe", "revision", "decision", "image", "projector", "versionCode", CANDIDATES)
-        private val lists = setOf("stock", "buildApps", "testApps", "members")
 
-        fun load(input: Path): Registry = parse(reviewed(input, "registry", Reviewed.digests.getValue("registry.toml")))
+        /** The models that lie beside [module], the folder image-plan of a checkout. */
+        fun load(module: Path): Registry = of(Models.of(checkout(module)))
 
-        private inline fun <reified T : Enum<T>> named(value: String, what: String): T =
-            requireNotNull(enumValues<T>().singleOrNull { it.name == value }) { "unknown $what" }
-
-        // The narrow schema rejects duplicate assignments even if the TOML reader would coalesce them.
-        internal fun parse(text: String): Registry {
-            val headers = mutableSetOf<String>()
-            val keys = mutableSetOf<String>()
-            for (line in text.lineSequence().filter { it.isNotBlank() && !it.startsWith('#') }) {
-                if (line.startsWith('[')) {
-                    require(line.endsWith(']') && headers.add(line)) { "duplicate or malformed table" }
-                    keys.clear()
-                } else {
-                    val name = line.substringBefore(" = ")
-                    require(name in fields && keys.add(name)) { "unknown or duplicate field" }
-                }
-            }
-            val doc = Toml.parse(text, "registry.toml")
-            require(doc.top.isEmpty() && doc.tables.size == headers.size) { "invalid registry" }
-            val tables = doc.tables.mapValues { (id, entries) ->
-                require((id == EXCLUDED && entries.keys == setOf("members") || model.matches(id)) && entries.isNotEmpty()) { "invalid table" }
-                (entries - CANDIDATES).mapValues { (key, node) ->
-                    require(node is TomlValue.Str) { "invalid value type" }
-                    val all = words(node.value)
-                    require(all.isNotEmpty() && all.toSet().size == all.size && all.all(word::matches)) { "invalid list" }
-                    require(all.joinToString(" ") == node.value) { "invalid spacing" }
-                    when (key) {
-                        "stock" -> require(all.all { Stock.read(it) != null }) { "invalid stock" }
-                        !in lists -> require(all.size == 1) { "invalid scalar" }
-                    }
-                    node.value
-                }
-            }
-            val excluded = tables[EXCLUDED]?.getValue("members")?.let(::words).orEmpty().toSet()
-            require(excluded.all { ModelId.read(it) != null }) { "invalid list" }
+        /** The first model that is wrong ends it, unless [refused] hears of it. Then it is left out, and the others go on. */
+        fun of(models: Models, refused: ((String, IllegalArgumentException) -> Unit)? = null): Registry {
+            val (built, described) = models.all.partition { it.hasImage }
+            val owners = described.flatMap { model -> model.codes.map { it.lowercase() to model } }.toMap().toMutableMap()
+            /** The first model with each build of the Projector. */
+            val builds = mutableMapOf<String, Model>()
             val profiles = sortedMapOf<String, Profile>()
-            val seen = mutableSetOf<String>()
-            for ((key, p) in tables - EXCLUDED) {
-                fun field(name: String) = requireNotNull(p[name]) { "missing field" }
-                val id = key.removePrefix("model_")
-                require(id !in excluded) { "excluded model" }
-                val hardware = Hardware(field("brand"), field("vendor"), field("platform"), p["line"], p["family"])
-                val capabilities = Capabilities(Target.of(field("abi")), field("fs"), Component(field("hal"), field("transport")), field("slots"))
-                val routes = DeclaredRoutes(field("flow"), field("engine"), field("revision"), p["image"])
-                val decision = named<Decision>(field("decision"), "decision")
-                val apps = AppLists(words(field("buildApps")), words(p["testApps"].orEmpty()))
-                val members = words(field("members"))
-                require(id in members && members.all { ModelId.read(it) != null && it !in excluded && seen.add(it) }) { "conflicting member" }
-                if (decision == Decision.HOLD) require(routes.image == "none" && routes.flow == "live" && routes.engine == "none") { "hold contract" }
-                else require(routes.image == null) { "unknown image policy" }
-                val parts = Parts(p["projector"]?.let(ProjectorCase::of), p["versionCode"]?.let { named<VersionCode>(it, "version rule") } ?: VersionCode.ORDERED)
-                requireParts(apps, capabilities, parts)
-                val stocks = words(field("stock"))
-                val candidates = doc.tables.getValue(key)[CANDIDATES]?.let { candidates(it, id, decision, parts.versionCode) }.orEmpty()
-                profiles[id] = Profile(id, hardware, capabilities, routes, stocks, apps, members, field("recipe"), decision, parts, candidates)
-            }
-            require(profiles.isNotEmpty()) { "empty selection" }
-            return Registry(profiles, excluded)
+            for (model in built) try {
+                val profile = profile(model)
+                for (member in profile.members) owners.put(member, model)?.let { throw ModelRefused(model.own.file, "its code $member is that of ${it.id} too") }
+                if (profile.projector != null) builds.getOrPut(profile.projector) { model }.let { first ->
+                    if (first.adapter != model.adapter) model.refuse(Model.IMAGE, PROJECTOR, "is ${profile.projector}, the build of ${first.id} for ${first.adapter}, and this model has ${model.adapter}")
+                }
+                profiles[model.id] = profile
+            } catch (wrong: IllegalArgumentException) { if (refused == null) throw wrong else refused(model.id, wrong) }
+            require(profiles.isNotEmpty()) { "there is no model with an image" }
+            return Registry(profiles, described.map { it.id }.toSet(), built.associateBy { it.id })
+        }
+
+        private fun profile(model: Model): Profile {
+            val release = model.release
+            val codes = model.codes.map { it.lowercase() }
+            if (model.id != codes.first()) throw ModelRefused(model.own.file, "the folder of a model has the name of its first code in small letters")
+            codes.firstOrNull { ModelId.read(it) == null }?.let { model.refuse(Model.DEVICE, "models", "has $it, which is no name of a model") }
+            model.stocks.firstOrNull { Stock.read(it) == null }?.let { model.refuse(Model.DEVICE, "vendor_firmware", "has $it, which is no version of a stock") }
+            if (model.stocks.isEmpty()) model.refuse(Model.DEVICE, "vendor_firmware", "has no version of a stock")
+            val apps = AppLists(model.apps, model.testApps)
+            apps.build.groupBy { it }.values.firstOrNull { it.size > 1 }?.let { model.refuse(Model.DEVICE, "apps", "has ${it[0]} twice") }
+            // The Home that a projector starts with, and the Store, without which nothing could be added to it.
+            for (app in listOf("LumenHome", "LumenStore")) if (app !in apps.placed(ImageVariant.PUBLIC)) model.refuse(Model.DEVICE, "apps", "has no $app, and every image needs it")
+            (apps.test - apps.build.toSet()).firstOrNull()?.let { model.refuse(Model.IMAGE, TEST_APPS, "has $it, and [${Model.DEVICE}] apps has not") }
+            val projector = model.image(PROJECTOR)
+            if ((PROJECTOR_APP in apps.build) != (projector != null)) model.refuse(Model.IMAGE, PROJECTOR, "names the build of $PROJECTOR_APP, and it is there with the app alone")
+            val code = model.image(VERSION_CODE)?.let { word -> VersionCode.entries.singleOrNull { it.name == word } ?: model.refuse(Model.IMAGE, VERSION_CODE, "is ${VersionCode.entries.joinToString(" or ")}, not $word") } ?: VersionCode.ORDERED
+            return Profile(model.id, Hardware(model.brand, model.vendor, model.device("platform"), model.line), Capabilities(Target.of(model.abi.word), model.fileSystem.word), DeclaredRoutes(model.flow.word, model.engine.word),
+                model.stocks, apps, codes, model.need(Model.IMAGE, RECIPE), release.decision, projector, code, candidates(model, release, code),
+                release.install.filter { it.code == model.codes.first() }.associate { it.stock to it.verdict }, release.starts)
         }
 
         /** Each one is "<version> <decision>". Only a model that can have a beta has any, and one that is only for Lumen Live can: its image is a release like every other. */
-        private fun candidates(node: TomlValue, id: String, decision: Decision, rule: VersionCode): List<Candidate> {
-            require(node is TomlValue.Strings) { "invalid value type" }
-            require(node.items.isNotEmpty()) { "invalid list" }
-            require(decision.beta == Beta.REVIEW_ONLY) { "a candidate of a model with the decision $decision" }
-            val all = node.items.map { text ->
+        private fun candidates(model: Model, release: Release, rule: VersionCode): List<Candidate> {
+            fun wrong(what: String): Nothing = throw ModelRefused(model.own.file, "[${Release.TABLE}] $CANDIDATES: $what")
+            val all = release.candidates.map { text ->
                 val cells = text.split(' ', limit = 2)
-                require(cells.size == 2 && RecordVersion.stated(cells[1])) { "a candidate without its decision" }
+                if (cells.size != 2 || !RecordVersion.stated(cells[1])) wrong("\"$text\" is no version with its decision behind it")
                 Candidate(cells[0], cells[1])
             }
-            for (one in all) RecordVersion.uncounted(one.version, id, rule)?.let { throw IllegalArgumentException(it) }
-            require(all.distinctBy { it.version }.size == all.size) { "two candidates for one version" }
+            if (all.isNotEmpty() && release.decision.beta != Beta.REVIEW_ONLY) wrong("a model with the decision ${release.decision} has none")
+            for (one in all) RecordVersion.uncounted(one.version, model.id, rule)?.let(::wrong)
+            all.groupBy { it.version }.values.firstOrNull { it.size > 1 }?.let { wrong("${it[0].version} is there twice") }
             return all
-        }
-
-        /** The Projector needs the name of its build, and a build that is named needs its app and its vendor interface. Which package a model gets of any other app is said by its recipes. */
-        private fun requireParts(apps: AppLists, capabilities: Capabilities, parts: Parts) {
-            require(("LumenProjector" in apps.build) == (parts.projector != null)) { "no Projector build named, or one without its app" }
-            require(parts.projector == null || parts.projector.hal == capabilities.component.hal) { "Projector build for another vendor interface" }
         }
     }
 }
 
-fun main(args: Array<String>) {
-    require(args.size == 2)
-    Planner.load(Path.of(args[0])).render(Path.of(args[1]))
-}
+/** The checkout around [module], which is its folder image-plan. */
+internal fun checkout(module: Path): Path = requireNotNull(module.toRealPath().parent) { "$module lies in no checkout" }

@@ -11,11 +11,12 @@ wanted=' '
 for model in $1; do
   if [[ $model == ota-tools ]]; then wanted+="ota-tools "; continue; fi
   [[ $model =~ ^[a-z0-9]+$ ]]
-  base=$(awk -F '\t' -v model="$model" '$1 == model && $2 == "base" { print $3 }' image-plan/layer/models.tsv)
-  [[ $base =~ ^[a-z0-9-]+$ ]] || { echo "::error::image-plan/layer/models.tsv has no base of $model"; exit 1; }
+  plan=image-plan/layer/plans/$model.tsv
+  base=$(awk -F '\t' '$1 == "base" { print $2 }' "$plan")
+  [[ $base =~ ^[a-z0-9-]+$ ]] || { echo "::error::$plan has no base"; exit 1; }
   wanted+="base-$base base-$base-files "
   # An image with code that is compiled for the boot classes of its base takes the compiler too, see imageInputs in image-plan/gradle/images.gradle.kts.
-  if grep -qE "[[:space:],]made/$base/" "image-plan/layer/plans/$model.tsv"; then wanted+="compiler-$base "; fi
+  if grep -qE "[[:space:],]made/$base/" "$plan"; then wanted+="compiler-$base "; fi
 done
 store=${LUMEN_CACHE:?BLOCKED: the runner names no LUMEN_CACHE, see docs/CI.md}/inputs
 names=() files=()

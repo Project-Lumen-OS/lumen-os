@@ -25,8 +25,8 @@ xgimi	edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
 xgimi	include	-	-	live_install	-	-	-	-	-
 ota	include	-	-	update_client	-	-	-	-	-
 *	include	-	-	start_watch	-	-	-	-	-
-!xgimi	include	-	-	jmgo_n5s	-	-	-	-	-
+jmgo	include	-	-	jmgo_n5s	-	-	-	-	-
 *	include	-	-	every_image_end	-	-	-	-	-
 *	check	image-asked	.	platform/image/arm64_verify.tsv,devices/_image/kept_apks.tsv	-	-	-	-	-
 xgimi	check	image-asked	.	vendors/xgimi/lines/x50/image/verify.tsv,{VPROPF},vendors/xgimi/lines/x50/image/hal_apps.json	model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
-!xgimi	check	image-asked	.	vendors/jmgo/lines/n5s/image/verify.tsv,{VPROPF}	model={MODEL}|prefix={PREFIX}	-	-	-	-
+jmgo	check	image-asked	.	vendors/jmgo/lines/n5s/image/verify.tsv,{VPROPF}	model={MODEL}|prefix={PREFIX}	-	-	-	-

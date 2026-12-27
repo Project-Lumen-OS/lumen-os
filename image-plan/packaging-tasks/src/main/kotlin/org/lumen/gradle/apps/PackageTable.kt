@@ -2,8 +2,8 @@
 package org.lumen.gradle.apps
 
 import org.gradle.api.GradleException
-import org.lumen.models.Toml
-import org.lumen.models.TomlValue
+import org.lumen.models.Model
+import org.lumen.models.Models
 
 /** The Projector is the one app whose packages differ only in their data for many models. */
 private const val PROJECTOR = "LumenProjector"
@@ -17,20 +17,19 @@ data class PackageRow(val key: String, val app: String, val model: String, val c
     val inImages: Boolean get() = model != "-"
 }
 
-/** The table apps/packages.tsv. Which Projectors share their code is said by `projector` in registry.toml, and each package is held to it, see AppPackage. */
-class PackageTable(text: String, registry: String) {
+/** The table apps/packages.tsv. Which Projectors share their code is said by `projector` in the table image of their [models], and each package is held to it, see AppPackage. */
+class PackageTable(text: String, models: Models) {
     val rows: List<PackageRow>
 
     init {
         val lines = text.removeSuffix("\n").split('\n').map { it.split('\t') }
         fun wrong(line: Int, what: String): Nothing = throw GradleException("apps/packages.tsv:$line: $what")
         if (lines.first() != listOf("key", "app", "model")) wrong(1, "the columns are key, app and model")
-        val models = Toml.parse(registry, "registry.toml").tables
-        fun build(model: String) = (models["model_$model"]?.get("projector") as? TomlValue.Str)?.value
+        fun build(model: String) = if (models.isModel(model)) models[model].image("projector") else null
         rows = lines.drop(1).mapIndexed { index, cells ->
             if (cells.size != 3 || !cells.take(2).all(word::matches) || cells[2].isEmpty()) wrong(index + 2, "a row is a key, an app and a model")
             val (key, app, model) = cells
-            PackageRow(key, app, model, if (app == PROJECTOR) "Projector-" + (build(model) ?: wrong(index + 2, "registry.toml names no projector for $model")) else key)
+            PackageRow(key, app, model, if (app == PROJECTOR) "Projector-" + (build(model) ?: wrong(index + 2, "$model has no projector in [${Model.IMAGE}]")) else key)
         }
         val twice = rows.groupBy { it.key }.values.firstOrNull { it.size > 1 }
         if (twice != null) wrong(rows.indexOf(twice.last()) + 2, "the key ${twice.first().key} is there twice")

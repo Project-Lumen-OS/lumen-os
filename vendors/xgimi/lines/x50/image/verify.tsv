@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # What the finished image of an X50 or TITAN model is asked beyond platform/image/arm64_verify.tsv (image-plan/layer/FORMAT.md, "Image checks").
-# Who the image says it is. Each model has a property file of its own, and the names come from image-plan/layer/models.tsv.
+# Who the image says it is. Each model has a property file of its own, and the names come from the table image of the model.
 *	prop-is	product/etc/build.prop	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.lumen.family=horse_popular	ro.lumen.image_family=x50	ro.lumen.version={v}	ro.lumen.rescue=0	persist.vendor.xgimi.hd_server=2
 *	prop-like	product/etc/build.prop	ro.lumen.build_id=lumen-{prefix}-\Q{v}\E-.+	ro.xgimi.product.name=Product_.+
 # The updates: the partitions of vendors/xgimi/modules/lumen-fwcopy, the gate and the channel of this model.

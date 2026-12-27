@@ -16,8 +16,8 @@ import org.lumen.imageplan.systemlayer.LayerIssue.*
 // A neutral recipe with neutral inputs, a neutral base in files and every refusal on the way. No row is executed, and no file of a real base or layer is read. The real tables
 // are asked by matrixCheck.
 
-private class LayerLab(registry: Path, val scratch: Path) {
-    val layout = AppLayout.resolve(Planner.unreviewed(registry), "eye000")
+private class LayerLab(val scratch: Path) {
+    val layout = AppLayout.resolve(Here.teaching, "eye000")
     var refused = 0
 
     fun desk(change: LayerDesk.() -> Unit = {}): LayerDesk = LayerDesk(Files.createTempDirectory(scratch, "layer-"), layout).apply(change).write()
@@ -59,7 +59,7 @@ private class LayerLab(registry: Path, val scratch: Path) {
 
 class LayerPlanTest {
     @TempDir lateinit var scratch: Path
-    private val lab by lazy { LayerLab(Here.teachingTables, scratch.toRealPath()) }
+    private val lab by lazy { LayerLab(scratch.toRealPath()) }
 
     @Test fun plan(): Unit = lab.run {
         val desk = desk()
@@ -74,7 +74,7 @@ class LayerPlanTest {
             bad(issue, "${file.fileName} line $line" + if (column.isEmpty()) "" else " $column", { it.at(row).first }) { swap(it, line, from, to) }
         } }
         val name = "neutral.tsv"
-        for (file in listOf(LayerDesk::plan, LayerDesk::part, LayerDesk::models, LayerDesk::bases, LayerDesk::duties, LayerDesk::left, LayerDesk::plans)) {
+        for (file in listOf(LayerDesk::plan, LayerDesk::part, LayerDesk::bases, LayerDesk::duties, LayerDesk::left, LayerDesk::plans)) {
             val reviewed = file(desk) == desk.plans
             val at = if (reviewed) LayerTables.planFile(desk.model) else file(desk).fileName.toString()
             desk().let { Files.delete(file(it)); refuse(if (reviewed) REVIEWED else FILE, at) { plan(it) } }
@@ -94,7 +94,7 @@ class LayerPlanTest {
         bad(ROWS, name) { edit(it) { all -> all.take(start).filterNot { row -> row.startsWith("type\t") } } }
         bad(TYPE_UNUSED, "$name type other") { edit(it) { all -> all.toMutableList().also { list -> list.add(2, "type\tother") } } }
         // The first removal list, a directory, a file, an empty one and an edit, each with a cell that it may not have or that is wrong.
-        cell(VALUE, 0, "when", "pub" to "Pub", "pub" to "pub,", "pub" to "!", "pub" to "**")
+        cell(VALUE, 0, "when", "install" to "Install", "install" to "install,", "install" to "!", "install" to "**")
         cell(VALUE, 0, "operation", "remove\t" to "delete\t")
         cell(VALUE, 0, "source", "remove\t-\t." to "remove\t-\tetc/stale", "old/remove.txt" to "-")
         cell(VALUE, 0, "path", "remove\t-\t." to "remove\t-\t-")
@@ -161,7 +161,7 @@ class LayerPlanTest {
         // A word, a model and an included list that nobody knows.
         bad(WORD, "$name line ${desk.at(11).second} source {PROPF}", LayerDesk::models) { edit(it) { all -> all.filterNot { row -> "word.PROPF" in row } } }
         bad(WORD, "$name line ${desk.at(11).second} source", LayerDesk::models) { edit(it) { all -> all.map { row -> row.replace("old/x50_prop_pub.txt", "{MPROPF}").replace("old/x50_model_prop.txt", "{PROPF}") } } }
-        refuse(MODEL, "models.tsv") { LayerPlan.load(desk.layer, "g0082") }
+        refuse(MODEL, "no model g0082 has a layer") { LayerPlan.load(desk.layer, "g0082") }
         val include = Files.readAllLines(desk.plan).indexOfFirst { "\tinclude\t" in it } + 1
         bad(FILE, "none.tsv") { swap(it, include, "\tmore\t", "\tnone\t") }
         for (source in listOf("old/more.tsv", "../parts/more", "{MORE}", "-")) bad(VALUE, "$name line $include source") { swap(it, include, "\tmore\t", "\t$source\t") }
@@ -170,33 +170,28 @@ class LayerPlanTest {
         bad(VALUE, "$name line $include path") { swap(it, include, "include\t-\t-", "include\t-\tetc") }
     }
 
+    /** What a model says about its image, and what no two models may both say. */
     @Test fun models(): Unit = lab.run {
-        val desk = desk()
-        /**
-         * The lines of these rows. `ID|sister|OTHER` stands for every fact of the other model but those for which ID has rows here. It gets a property file of its own, one that the neutral layer has anyway.
-         */
-        fun whole(models: Path, rows: Array<out String>): List<String> = rows.fold(emptyList()) { made, row ->
-            val cells = row.split('|')
-            if (cells[1] != "sister") made + row.replace('|', '\t') else {
-                val own = rows.map { it.split('|') }.filter { it[0] == cells[0] }.map { it[1] }
-                val taken = (Files.readAllLines(models).drop(2) + made).map { it.split('\t') }.filter { it[0] == cells[2] && it[1] !in own && it[1] != "word.MPROPF" }.map { "${cells[0]}\t${it[1]}\t${it[2]}" }
-                made + taken + if ("word.MPROPF" in own) emptyList() else listOf("${cells[0]}\tword.MPROPF\told/${if (cells[0] == "g0001") "conf.txt" else "x50_prop_pub.txt"}")
-            }
-        }
-        fun bad(issue: LayerIssue, where: String, vararg rows: String) = desk().let { sick -> edit(sick.models) { it + whole(sick.models, rows) }; refuse(issue, where) { LayerTables.load(sick.layer) } }
-        fun other(id: String, vararg rows: String) = desk().let { more -> edit(more.models) { it + whole(more.models, rows) }; LayerTables.load(more.layer).resolve(id) }
-        val sound = plan(desk)
-        // Every fact of a model stands in rows of its own.
-        other("g0001", "g0001|sister|${desk.model}", "g0001|word.PROPF|old/conf.txt").let { plan ->
+        val sound = plan(desk())
+        /** A second model, which has a property file of its own. */
+        fun two(vararg own: Pair<String, String>) = desk().also { it.sister("g0001", *(listOf("word.MPROPF" to "old/conf.txt") + own).toMap().toList().toTypedArray()) }
+        /** And a third one, which says what the second one does but for [own]. */
+        fun three(first: List<Pair<String, String>>, vararg own: Pair<String, String>) = two(*first.toTypedArray())
+            .also { it.sister("g0002", *(listOf("word.MPROPF" to "old/x50_prop_pub.txt") + own).toMap().toList().toTypedArray(), facts = it.facts.having(*first.toTypedArray())) }
+        fun LayerDesk.all() = LayerTables.load(layer).models
+        fun LayerDesk.bad(issue: LayerIssue, where: String) = refuse(issue, where) { all() }
+        val file = "devices/g0001/model.toml: [image]"
+        LayerTables.load(two("word.PROPF" to "old/conf.txt").layer).resolve("g0001").let { plan ->
             check(plan.recipe == "neutral" && plan.model.mark == sound.model.mark && plan.flags == sound.flags && plan.text != sound.text && plan.rows.size == sound.rows.size)
             check(plan.rows.filter { it.editor == "props-edits" }.map { it.input.name } == listOf("conf.txt", "conf.txt")) { "${plan.rows.map { it.inputs }}" }
             check(plan.rows.filterNot { it.editor in LayerEditors.props } == sound.rows.filterNot { it.editor in LayerEditors.props }) { "${(plan.rows - sound.rows.toSet()).take(3)}" }
         }
-        other("g0001", "g0001|sister|${desk.model}", "g0001|flag|pub").let { plan -> check(plan.flags == setOf("pub") && plan.rows.none { it.editor in LayerEditors.props } && plan.rows.size == sound.rows.size - 5) }
-        for (row in listOf("g0001|like|${desk.model}", "g0001|recipes|neutral", "g0001|word.a b|c", "g0001|word.v|c", "g0001|word.codename|c", "g0001|budget|0", "g0001|uffd|maybe", "g0001|labels|none", "g0001|flag|Pub", "g0001|mark|none", "G0001|recipe|neutral"))
-            bad(VALUE, "models.tsv ${row.split('|').let { if (it[0] == "G0001") it[0] else "${it[0]} ${it[1]}" }}", row)
-        bad(VALUE, "models.tsv g0001 base", "g0001|recipe|neutral")
-        bad(VALUE, "models.tsv g0001 base", "g0001|recipe|neutral", "g0001|base|other")
+        for (key in listOf("like", "recipes", "flags", "word.a b", "word.v", "word.codename")) two(key to "neutral").bad(VALUE, "$file $key")
+        for ((key, value) in listOf("budget" to "0", "uffd" to "maybe", "labels" to "none", "mark" to "none", "recipe" to "Neutral")) two(key to value).bad(VALUE, "$file $key")
+        two("base" to "").bad(VALUE, "devices/g0001/model.toml: [image] base is missing")
+        two("base" to "other").bad(VALUE, "$file base")
+        // The image of a model rests on what it says itself, whatever is wrong with another one.
+        check(LayerTables.load(two("base" to "other").layer).model(sound.model.id).facts == sound.model.facts)
         fun ground(issue: LayerIssue, change: (List<String>) -> List<String>) = desk().let { edit(it.bases, change); refuse(issue, "bases.tsv") { LayerTables.load(it.layer) } }
         val made = "${digest("n")}\t${digest("n")}\tneutral"
         for (row in listOf("Other\t$made\t-\tarm64\tyes", "other\t${digest("n")}\t-\tneutral\t-\tarm64\tyes", "other\t$made\tnone\tarm64\tyes", "other\t$made\t-\tarm\tyes", "other\t$made\t-\tarm64\tunread", "other\t$made\t-")) ground(VALUE) { it + row }
@@ -204,31 +199,21 @@ class LayerPlanTest {
         LayerTables.load(desk().layer).bases.getValue("neutral").let { check(it.file == it.image) }
         desk { published = digest("published") }.let { other -> check(plan(other).run { text == sound.text && model.base.image == digest("image") && model.base.file == digest("published") }) }
         ground(DUPLICATE) { it + it.last() }
-        bad(VALUE, "models.tsv g0001 recipe", "g0001|recipe|neutral", "g0001|recipe|neutral", "g0001|base|neutral")
-        bad(VALUE, "models.tsv g0001 flag", "g0001|sister|${desk.model}", "g0001|flag|pub", "g0001|flag|pub")
-        // The flags of an image for a trial.
-        for (flag in listOf("stage", "image", "test")) bad(VALUE, "models.tsv g0001 flag", "g0001|sister|${desk.model}", "g0001|flag|pub", "g0001|flag|$flag")
-        bad(ROWS, "models.tsv ${desk.model}", "g0001|sister|${desk.model}", "${desk.model}|uuid|x")
-        bad(CELLS, "models.tsv line", "g0001|recipe")
+
         // Two models can share everything but their names, their key and the place of their updates.
-        for (word in listOf("NAME", "MODEL", "TAGP", "PREFIX", "PCERT", "OTADEV", "ota_channel", "PRODUCT", "tag", "build_id", "INCREMENTAL", "LPROPF", "MPROPF"))
-            bad(DUPLICATE, "models.tsv g0002 word.$word is that of g0001 too", "g0001|sister|${desk.model}", "g0001|word.$word|{codename}", "g0002|sister|g0001", "g0002|word.$word|g0001")
-        other("g0002", "g0001|sister|${desk.model}", "g0001|word.NAME|{codename}", "g0002|sister|g0001")
+        fun twice(key: String, first: List<Pair<String, String>>, vararg own: Pair<String, String>) = three(first, *own).bad(DUPLICATE, "devices/g0002/model.toml: $key is that of g0001 too")
+        for (word in listOf("NAME", "MODEL", "TAGP", "PREFIX", "PCERT", "OTADEV", "ota_channel", "PRODUCT", "tag", "build_id", "INCREMENTAL", "LPROPF", "MPROPF").map { "word.$it" }) twice(word, listOf(word to "{codename}"), word to "g0001")
+        check(three(listOf("word.NAME" to "{codename}"), "word.NAME" to "{codename}").all().keys == setOf(sound.model.id, "g0001", "g0002"))
         // Another variant is still a client of the updates of the same device.
-        bad(DUPLICATE, "models.tsv g0002 word.ota_channel is that of g0001 too", "g0001|sister|${desk.model}", "g0001|word.ota_channel|hb-nogms", "g0002|sister|g0001", "g0002|word.ota_channel|hb-test")
+        twice("word.ota_channel", listOf("word.ota_channel" to "hb-nogms"), "word.ota_channel" to "hb-test")
         // Only the channel may be none in more than one model.
-        other("g0002", "g0001|sister|${desk.model}", "g0001|word.ota_channel|none", "g0002|sister|g0001")
-        bad(DUPLICATE, "models.tsv g0002 word.NAME is that of g0001 too", "g0001|sister|${desk.model}", "g0001|word.NAME|none", "g0002|sister|g0001")
+        three(listOf("word.ota_channel" to "none")).all()
+        twice("word.NAME", listOf("word.NAME" to "none"))
         // What an image is called counts as it comes out. The UUID of an ext4 image has no word and is the one of its recipe.
-        bad(DUPLICATE, "models.tsv g0002 tag is that of g0001 too", "g0001|sister|${desk.model}", "g0001|word.NAME|g0001", "g0001|tag|a-{NAME}-{v}", "g0002|sister|g0001", "g0002|word.NAME|n2", "g0002|tag|a-g0001-{v}")
-        bad(DUPLICATE, "models.tsv g0002 uuid is that of g0001 too", "g0001|sister|${desk.model}", "g0001|uuid|x-{codename}:{v}", "g0002|sister|g0001", "g0002|uuid|x-g0001:{v}")
-        other("g0002", "g0001|sister|${desk.model}", "g0001|uuid|00000000-0000-0000-0000-000000000001", "g0002|sister|g0001")
-        // The packers and the image workflow read the same table without its other checks, and never one of another format.
-        val text = Files.readString(desk.models)
-        check(LayerFacts.rows(text).size == text.lines().size - 3 && LayerFacts.rows(text.lines().drop(2).joinToString("\n")) == LayerFacts.rows(text) && LayerFacts.rows("").isEmpty())
-        for (first in listOf("layer-models\t3", "layer-model\t2")) check(runCatching { LayerFacts.rows(first + "\n" + text.substringAfter('\n')) }.exceptionOrNull()?.message == "BLOCKED: models.tsv has another format than 2")
-        val model = other("g0001", "g0001|sister|${desk.model}", "g0001|flag|a", "g0001|flag|b", "g0001|flag|pub").model
-        for ((condition, holds) in listOf("*" to true, "a" to true, "!a" to false, "c" to false, "!c" to true, "a,b" to true, "a,c" to false, "a,!c" to true, "c|b" to true, "c,a|!b" to false, "c|a,b" to true)) check(model.holds(condition) == holds) { condition }
+        twice("tag", listOf("word.NAME" to "g0001", "tag" to "a-{NAME}-{v}"), "word.NAME" to "n2", "tag" to "a-g0001-{v}")
+        twice("uuid", listOf("uuid" to "x-{codename}:{v}"), "uuid" to "x-g0001:{v}")
+        three(listOf("uuid" to "00000000-0000-0000-0000-000000000001")).all()
+        for ((condition, holds) in listOf("*" to true, "a" to true, "!a" to false, "c" to false, "!c" to true, "a,b" to true, "a,c" to false, "a,!c" to true, "c|b" to true, "c,a|!b" to false, "c|a,b" to true)) check(layerHolds(condition, setOf("a", "b")) == holds) { condition }
     }
 
     // A change of the tables needs a second one in the plan of each model that has it, and nothing may lie in layer/ that no model uses.
@@ -261,14 +246,13 @@ class LayerPlanTest {
             whole().let { desk -> desk.layer.resolve(path).let { Files.createDirectories(it.parent); Files.copy(desk.part, it) }; refuse(UNUSED, "$path is no known table") { audit(desk) } }
         whole().let { desk -> edit(desk.bases) { it + "other\t${digest("n")}\t${digest("n")}\tneutral\t-\tarm64\tyes" }; refuse(UNUSED, "bases.tsv other") { audit(desk) } }
         whole().let { Files.delete(it.plans); refuse(FILE, reviewed) { audit(it) } }
-        whole().let { desk -> edit(desk.plan) { it + it.last().replace("pub", "nobody") }; refuse(UNUSED, "neutral.tsv line") { audit(desk) } }
+        whole().let { desk -> edit(desk.plan) { it + it.last().replace("install", "nobody") }; refuse(UNUSED, "neutral.tsv line") { audit(desk) } }
         // A flag that no model has says nothing, also where its opposite holds for everybody. The same in a text that a row names.
-        whole().let { desk -> edit(desk.plan) { it.dropLast(1) + it.last().replaceFirst("pub", "pub,!nobody") }; refuse(UNUSED, "neutral.tsv line ${Files.readAllLines(desk.plan).size}: no model has the flag nobody") { audit(desk) } }
+        whole().let { desk -> edit(desk.plan) { it.dropLast(1) + it.last().replaceFirst("install", "install,!nobody") }; refuse(UNUSED, "neutral.tsv line ${Files.readAllLines(desk.plan).size}: no model has the flag nobody") { audit(desk) } }
         fun asked(condition: String) = whole { files["verify.tsv"] = "*\tabsent\ta\n$condition\tabsent\tx\n"; rows += "verify|check|image-asked|.|old/verify.tsv|-|-|-|-" }
         audit(asked("!xgimi"))
         refuse(UNUSED, "old/verify.tsv: no model has the flag nobody") { audit(asked("ota|!nobody")) }
-        whole { facts += "flag" to "otaa" }.let { refuse(UNUSED, "flag otaa of models.tsv") { audit(it) } }
-        whole().let { desk -> edit(desk.models) { it + sister(desk.models, desk.model, "g0082", "word.MPROPF" to "old/conf.txt") }; refuse(FILE, LayerTables.planFile("g0082")) { audit(desk) } }
+        whole().let { desk -> desk.sister("g0001", "word.MPROPF" to "old/conf.txt"); refuse(FILE, LayerTables.planFile("g0001")) { audit(desk) } }
     }
 
     // How somebody adds a file to the system: the file, its row and its line in the plan, each written by hand here. Then the image has it.
@@ -276,7 +260,7 @@ class LayerPlanTest {
         val label = "u:object_r:system_file:s0"
         val desk = desk()
         val (recipe, last) = desk.at(desk.row("logger"))
-        edit(recipe) { all -> all.toMutableList().also { it.add(last, "pub\tfile\t-\tetc/new.conf\told/new.conf\t-\t0644\t0\t0\t$label") } }
+        edit(recipe) { all -> all.toMutableList().also { it.add(last, "install\tfile\t-\tetc/new.conf\told/new.conf\t-\t0644\t0\t0\t$label") } }
         Files.writeString(desk.place("new.conf"), "new\n")
         val next = Files.readAllLines(desk.plans).indexOfFirst { it.startsWith("append\t-\tetc/policy.cil\t") }
         refuse(REVIEWED, "${LayerTables.planFile(desk.model)} line ${next + 1}: the tables give \"file - etc/new.conf old/new.conf - 0644 0 0 $label\", and the file has \"append - etc/policy.cil") { plan(desk) }
@@ -323,10 +307,10 @@ class LayerPlanTest {
         /** A desk whose plan is the reviewed one, whatever it asks. */
         fun asking(vararg rows: String, table: List<String>) = desk { this.rows.addAll(20, rows.toList()); asked = table }
         contract(asking(row, table = listOf("roles|*|1")))
-        contract(asking(row, "logger|file|-|etc/later|again.rc|0644|0|0|u:object_r:system_file:s0", row, table = listOf("roles|ota|1", "roles|pub,xgimi|1", "roles|!ota|5")))
+        contract(asking(row, "logger|file|-|etc/later|again.rc|0644|0|0|u:object_r:system_file:s0", row, table = listOf("roles|ota|1", "roles|install,xgimi|1", "roles|!ota|5")))
         fun wrong(where: String, desk: LayerDesk) = runCatching { contract(desk) }.exceptionOrNull().let { check(it is LayerRefused && it.issue == CONTRACT && where in it.where) { "$where: $it" }; refused++ }
         wrong("questions.tsv line 3: the recipe neutral has to ask roles 1 times, and it does so 0 times", asking(table = listOf("roles|*|1")))
-        for ((table, times) in listOf(listOf("roles|*|2") to 2, listOf("roles|ota|1", "roles|pub|1") to 2)) wrong("questions.tsv line 3: the recipe neutral has to ask roles $times times, and it does so 1 times", asking(row, table = table))
+        for ((table, times) in listOf(listOf("roles|*|2") to 2, listOf("roles|ota|1", "roles|install|1") to 2)) wrong("questions.tsv line 3: the recipe neutral has to ask roles $times times, and it does so 1 times", asking(row, table = table))
         wrong("asks roles, and questions.tsv does not know it of the recipe neutral for this model", asking(row, table = emptyList()))
         wrong("asks roles, and questions.tsv does not know it of the recipe neutral for this model", asking(row, table = listOf("roles|!ota|1")))
         // One tree gives the same answer twice, so a second row for it is one too many, whatever the table wants.
@@ -449,7 +433,7 @@ class LayerPlanTest {
             call.archive("etc/scale.rc").let { file -> check(Files.readString(file) == "scaled\n" && call.archive("etc/scale.rc") == file); lent = file }
             check(Files.readString(call.archive("$keys/Other.kl")) == "key OTHER\n" && (runCatching { call.file("etc/scale.rc") }.exceptionOrNull() as? LayerRefused)?.issue == BASE_FILE)
             check(call.path == keys && call.files() == listOf("Base", "Extra", "Other").map { "$keys/$it.kl" } + "$keys/notes.txt" && call.node("etc/old.conf") == null && "lost+found" in call.whole && call.prefix == "system" && call.apps.size == layout.entries.size)
-            check(call.bytes("$keys/Extra.kl").decodeToString() == "key STB\n" && Files.readString(call.file("$keys/Other.kl")) == "key OTHER\n" && given.flags == setOf("ota", "pub", "xgimi") && given.names == mapOf("PROPF" to "x50_prop_pub.txt", "MPROPF" to "x50_model_prop.txt"))
+            check(call.bytes("$keys/Extra.kl").decodeToString() == "key STB\n" && Files.readString(call.file("$keys/Other.kl")) == "key OTHER\n" && given.flags == setOf("ota", "install", "xgimi") && given.names == mapOf("PROPF" to "x50_prop_pub.txt", "MPROPF" to "x50_model_prop.txt"))
             mapOf("$keys/deep.kl" to LayerMade.File(LayerContent { out -> repeat(3) { out.write("n\n".toByteArray()) } }, attributes), "$keys/Other.kl" to LayerMade.Gone, "$keys/Base.kl" to LayerMade.File("b\n".toByteArray()))
         }))
         check(Files.notExists(checkNotNull(lent)) && Files.notExists(lent.parent))

@@ -22,11 +22,11 @@ val compiler = listOf("kotlin-compiler-embeddable", "kotlin-stdlib", "kotlin-ref
 val api = files(listOf("kotlin-stdlib", "annotations", "slf4j-api", "javax.inject").map(::library)) + fileTree(lib) { include("gradle-*-${gradle.gradleVersion}.jar") } +
     files(listOf("language-java", "workers", "daemon-server-worker").map { lib.resolve("plugins/gradle-$it-${gradle.gradleVersion}.jar") }) // for suite/
 // Shared with the planner: the rows of the answers about an image and the
-// disk that one needs, which ci has from there too, the reader of layer/models.tsv with the words and the rules about an image, the one of registry.toml, and the names of the versions. They need nothing beside the
+// disk that one needs, which ci has from there too, the words and the rules about an image, and the reader of the models (tools/models). They need nothing beside the
 // Kotlin library and the JDK. And shared with build-logic: how a file of inputs.lock and a part of the Android SDK get onto this computer.
 val sources = fileTree("src/main/kotlin") { include("**/*.kt") } + files("../src/main/kotlin/org/lumen/imageplan/imageanswers/ImageAnswers.kt",
     "../src/main/kotlin/org/lumen/imageplan/imageanswers/ImageNeed.kt") +
-    files(listOf("LayerIssue", "LayerModels", "LayerTerm").map { "../src/main/kotlin/org/lumen/imageplan/systemlayer/$it.kt" }, listOf("Toml", "VersionCode").map { "../../tools/models/src/main/kotlin/org/lumen/models/$it.kt" }) +
+    files(listOf("LayerIssue", "LayerModels", "LayerTerm").map { "../src/main/kotlin/org/lumen/imageplan/systemlayer/$it.kt" }) + fileTree("../../tools/models/src/main/kotlin") { include("**/*.kt") } +
     files(listOf("Erase", "inputs/AndroidSdk", "inputs/Download", "inputs/InputLock", "inputs/InputStore").map { "../../build-logic/src/main/kotlin/org/lumen/gradle/$it.kt" })
 val archive = layout.buildDirectory.file("classes/packaging-tasks.jar")
 

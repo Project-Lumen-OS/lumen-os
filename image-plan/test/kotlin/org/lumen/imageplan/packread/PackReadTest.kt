@@ -11,6 +11,7 @@ import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
 import org.lumen.imageplan.ImageMetadataWriter.Kind
 import org.lumen.imageplan.ImageMetadataWriter.VerifiedNode
+import org.lumen.imageplan.Planner
 import org.lumen.imageplan.PrepackTreeAudit
 import org.lumen.imageplan.PrepackTreeAudit.Checked
 import org.lumen.imageplan.PrepackTreeAudit.Entry
@@ -21,7 +22,6 @@ import org.lumen.imageplan.digest
 import org.lumen.imageplan.largeio.LargeFileReason
 import org.lumen.imageplan.largeio.LargeFileRefusal
 import org.lumen.imageplan.packchain.PackChainSample
-import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packmanifest.PackManifest
 import org.lumen.imageplan.packmanifest.PackManifestIssue
 import org.lumen.imageplan.packmanifest.PackManifestIssue.*
@@ -78,8 +78,8 @@ private const val HIGH_CAPS = "0100000200000000000000001000000000000000"
 private val stored = mapOf(TOOL to TOOL_CAPS, HIGH to HIGH_CAPS)
 
 /** One audited delivery, its reference, and what a right reader reports. The [nodes] come from the sample, not from the audit or a reader. */
-private class Packed(private val tables: PackChainTables, val root: Path, capabilities: Map<String, ULong>, more: Map<String, String>) {
-    val sample = PackChainSample(tables, MODEL, links = true, capabilities = capabilities, more = more)
+private class Packed(private val planner: Planner, val root: Path, capabilities: Map<String, ULong>, more: Map<String, String>) {
+    val sample = PackChainSample(planner, MODEL, links = true, capabilities = capabilities, more = more)
     val receipt = sample.deliver(root)
     val key = receipt.review.key
     val nodes = sample.tree.map { (path, node) ->
@@ -122,10 +122,10 @@ private fun List<Seen>.edited(path: String, change: (Seen) -> Seen): List<Seen> 
     return map { if (it.path == path) change(it) else it }
 }
 
-private class Lab(val tables: PackChainTables, private val scratch: Path) {
+private class Lab(val planner: Planner, private val scratch: Path) {
     private var serial = 0
     fun fresh(): Path = Files.createDirectory(scratch.resolve("run${serial++}"))
-    fun pack(capabilities: Map<String, ULong> = emptyMap(), more: Map<String, String> = emptyMap()) = Packed(tables, fresh(), capabilities, more)
+    fun pack(capabilities: Map<String, ULong> = emptyMap(), more: Map<String, String> = emptyMap()) = Packed(planner, fresh(), capabilities, more)
 
     /** Two of its files have a capability. No case changes what lies in its directory. */
     val here by lazy { pack(masks) }
@@ -186,7 +186,7 @@ private class Lab(val tables: PackChainTables, private val scratch: Path) {
 
 class PackReadTest {
     @TempDir lateinit var scratch: Path
-    private val lab by lazy { Lab(PackChainTables(Here.teachingTables), scratch.toRealPath()) }
+    private val lab by lazy { Lab(Here.teaching, scratch.toRealPath()) }
 
     @Test fun exact(): Unit = lab.run {
         // The audited value itself is handed over, and it is the tree that the sample was told to make.
@@ -199,7 +199,6 @@ class PackReadTest {
     }
 
     @Test fun registryModels(): Unit = lab.run {
-        val planner = tables.planner
         val models = planner.registry.planned()
         val subjects = models.map { model ->
             val layout = AppLayout.resolve(planner, model.id)
@@ -383,7 +382,7 @@ class PackReadTest {
         val roots = listOf(TreeBindRootReview(key.model, review.inventorySha256, TreeBindRoot.PARTITION))
         val stage = made.root.resolve("tree")
         // TreeBind: the caller changes its lists between the check and the audit. And the audit alone, without the copies that TreeBind makes.
-        val bound = TreeBind(tables.planner, bases, listOf(review), roots).bind(key.model, input)
+        val bound = TreeBind(planner, bases, listOf(review), roots).bind(key.model, input)
         val direct = PrepackTreeAudit.verify(stage, key.binding, input.inventory.body, input.delta.body, input.policy.body)
         lists.forEach { it.clear() }
         val receipt = bound.audit(stage)
@@ -430,7 +429,7 @@ class PackReadTest {
         }
         // Another selected model, and then with the receipt and the packer record both relabelled to it.
         for (name in others) {
-            val on = AppLayout.resolve(tables.planner, name)
+            val on = AppLayout.resolve(planner, name)
             denied(LAYOUT, TREE) { plain.reference(on = on) }
             denied(LAYOUT, TREE) { plain.reference(relabel(key.copy(model = name)), packed = packed.copy(model = name), on = on) }
         }

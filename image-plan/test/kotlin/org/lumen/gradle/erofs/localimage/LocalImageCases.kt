@@ -7,6 +7,8 @@ import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
 import org.lumen.gradle.erofs.paxpack.PaxErofsPublished
+import org.lumen.gradle.modelText
+import org.lumen.gradle.modelsOf
 import org.lumen.imageplan.imageanswers.IMAGE_DISK_MIB
 import org.lumen.imageplan.systemlayer.layerImageUuid
 
@@ -30,10 +32,8 @@ private fun refused(text: String, block: () -> Unit) {
     println("  REFUSED ${error.message}")
 }
 
-/** The columns of layer/models.tsv, with what the descriptors of some models say about the public image. */
+/** What some models say about their images, `model|key|value`. */
 private val MODELS = """
-    layer-models|2
-    model|key|value
     g0111|recipe|neutral
     g0111|base|arm64
     g0111|tag|x50-{v}-pub
@@ -63,10 +63,11 @@ private val MODELS = """
     g0058|epoch|{bidepoch}
     g0058|word.hash_seed|$SEED
     g0058|word.reserve|67108864
-""".trimIndent().replace('|', '\t')
+""".trimIndent()
+private fun models(rows: String = MODELS, container: String = "erofs") = modelsOf(rows.lines().map { it.split('|', limit = 3) }.filter { it.size == 3 }.groupBy { it[0] }.mapValues { (id, own) -> modelText(id, mapOf("image_fs" to container), own.associate { it[1] to it[2] }) })
 
 private fun image(model: String, base: String = BASE, models: String = MODELS, container: String = "erofs", version: String = "0.0.0", build: String = BUILD, file: String = base) =
-    LocalImage.of(models, model, container, version, build, base, file)
+    LocalImage.of(models(models, container)[model], version, build, base, file)
 
 /**
  * The UUID and the time that the recipe of a model gives an image. The vectors are not from this code: they were worked
@@ -98,27 +99,25 @@ internal fun imageFactsCase() {
     check(image("g0111", version = "1.0.10-beta4").identity.run { buildId == "local-1.0.10-beta4-$BUILD" && target.versionId == "local" && target.revisionId == "unsigned" })
     for (build in listOf("202613170949", "202602290949", "202612172460", "lumen")) refused("BLOCKED: the build id $build is no time") { image("g0063", build = build) }
 
-    // With ext4 the table has the UUIDs themselves.
+    // With ext4 the model has the UUIDs themselves.
     image("g0058", container = "ext4").run { check(ext4 && identity.uuid == OWN && hashSeed == SEED && reserve == 67108864L && madeOf == null && budget == null && identity.mkfsVersion == "1.47.2") }
     fun changed(from: String, to: String) = MODELS.replace(from, to).also { check(it != MODELS) }
-    refused("BLOCKED: g0058 has an image with erofs, and its uuid in layer/models.tsv is that of an ext4 image") { image("g0058") }
-    refused("BLOCKED: g0111 has an image with ext4, and its uuid in layer/models.tsv is a text") { image("g0111", container = "ext4") }
-    refused("BLOCKED: layer/models.tsv has no reserve for g0058") { image("g0058", container = "ext4", models = changed("g0058\tword.reserve\t67108864", "")) }
-    refused("BLOCKED: layer/models.tsv has no hash_seed for g0058") { image("g0058", container = "ext4", models = changed("g0058\tword.hash_seed\t$SEED\n", "")) }
+    refused("BLOCKED: g0058 has an image with erofs, and its uuid is that of an ext4 image") { image("g0058") }
+    refused("BLOCKED: g0111 has an image with ext4, and its uuid is a text") { image("g0111", container = "ext4") }
+    refused("BLOCKED: g0058 has no word.reserve in [image]") { image("g0058", container = "ext4", models = changed("g0058|word.reserve|67108864", "")) }
+    refused("BLOCKED: g0058 has no word.hash_seed in [image]") { image("g0058", container = "ext4", models = changed("g0058|word.hash_seed|$SEED\n", "")) }
     refused("BLOCKED: nobody says how many bytes the reserve {free} is") { image("g0058", container = "ext4", models = changed("67108864", "{free}")) }
     for ((from, to, reason) in listOf(Triple("67108864", "33554433", "Invalid reserve of 33554433 bytes"), Triple(SEED, OWN, "One UUID for the image and for its hashes"), Triple(SEED, "random", "Expected canonical lowercase UUID")))
         refused("BLOCKED: the order of the ext4 image: $reason") { image("g0058", container = "ext4", models = changed(from, to)) }
 
-    refused("BLOCKED: layer/models.tsv has no model") { image("model") }
-    refused("BLOCKED: layer/models.tsv has no g0111") { image("g0111", models = "") }
-    refused("BLOCKED: layer/models.tsv has no epoch for g0111") { image("g0111", models = changed("g0111\tepoch\t1230768000\n", "")) }
-    refused("BLOCKED: layer/models.tsv has no uuid for g0111") { image("g0111", models = changed("g0111\tuuid\tlumen-x50:{tag}:{bid}:{base_sha256}\n", "")) }
+    refused("BLOCKED: g0111 has no epoch in [image]") { image("g0111", models = changed("g0111|epoch|1230768000\n", "")) }
+    refused("BLOCKED: g0111 has no uuid in [image]") { image("g0111", models = changed("g0111|uuid|lumen-x50:{tag}:{bid}:{base_sha256}\n", "")) }
     refused("BLOCKED: nobody says what the time {day} is") { image("g0063", models = changed("{bidepoch}", "{day}")) }
-    refused("BLOCKED: models.tsv VALUE g0111 budget") { image("g0111", models = changed("budget\t2500000000", "budget\t{size}")) }
+    refused("BLOCKED: devices/g0111/model.toml: [image] budget is {size}") { image("g0111", models = changed("budget|2500000000", "budget|{size}")) }
     for ((name, reason) in listOf("lumen-{WORD}" to "BLOCKED: nobody says what {WORD} is in the UUID", "neutral {env:TAG|none}" to "BLOCKED: neutral {env:TAG|none} cannot be the name of an image", "a b" to "BLOCKED: a b cannot be the name of an image"))
         refused(reason) { image("g0111", models = changed("lumen-x50:{tag}:{bid}:{base_sha256}", name)) }
-    check(LocalImage.baseOf(MODELS, "g0082") == "arm64")
-    refused("BLOCKED: layer/models.tsv has no base for g0130") { LocalImage.baseOf(MODELS, "g0130") }
+    check(LocalImage.baseOf(models()["g0082"]) == "arm64")
+    refused("BLOCKED: g0130 has no base in [image]") { LocalImage.baseOf(models()["g0130"]) }
 
     // The room for an image: what a small project says it has, or else the disk itself.
     val here = File(".").absoluteFile
@@ -126,48 +125,12 @@ internal fun imageFactsCase() {
     check(imageNoRoom(here).let { it == null || it.endsWith(" MiB of free disk, and one image needs 14336") })
 }
 
-private val REGISTRY = """
-    [excluded]
-    members = 'g0092'
-
-    [model_g0001]
-    brand = 'xgimi'
-    line = 'big'
-    family = 'horse'
-    fs = 'erofs'
-    stock = 'v1.2.99 v1.3.38 v1.3.5'
-    recipe = 'x50'
-    decision = 'OPEN'
-
-    [model_g0002]
-    brand = 'xgimi'
-    line = 'bigger'
-    family = 'horse'
-    fs = 'erofs'
-    stock = 'v1.0.0'
-    recipe = 'z9x'
-    decision = 'OPEN'
-
-    [model_kd11cn]
-    brand = 'jmgo'
-    fs = 'ext4'
-    stock = '1.1.52.6 1.1.9.7'
-    recipe = 'x50'
-    decision = 'LIVE_ONLY'
-
-    [model_g0153]
-    brand = 'dangbei'
-    line = 'big'
-    family = 'horse'
-    fs = 'erofs'
-    stock = 'v6.9.26'
-    recipe = 'rs30'
-    decision = 'HOLD'
-""".trimIndent()
-
 /** Which images the words of a person mean. */
 internal fun imageSelectionCase() {
-    val all = ImageSelection(REGISTRY)
+    fun model(id: String, brand: String, recipe: String, line: String? = null, decision: String = "OPEN") =
+        id to modelText(id, mapOf("brand" to brand, "vendor_firmware" to "v1.2.99 v1.3.38") + if (line == null) emptyMap<String, String>() else mapOf("family" to "horse"), mapOf("recipe" to recipe), line, decision)
+    val all = ImageSelection(modelsOf(mapOf(model("g0001", "xgimi", "x50", "big"), model("g0002", "xgimi", "z9x", "bigger"), model("kd11cn", "jmgo", "x50", decision = "LIVE_ONLY"),
+        model("g0153", "dangbei", "rs30", "big", "HOLD"), "g0092" to modelText("g0092", mapOf("image" to "none")))))
     fun many(names: String? = null, family: String? = null, brand: String? = null, every: Boolean = false) = all.many(names, family, brand, every).joinToString(" ")
     fun same(found: String, wanted: String) = check(found == wanted) { "$found, expected $wanted" }
     // A model has one image, however many stocks it has.
@@ -175,10 +138,9 @@ internal fun imageSelectionCase() {
     same(many("g0002, g0001,g0002"), "g0002 g0001")
     same(many(every = true), "g0001 g0002 kd11cn")
     check(all.every().joinToString(" ") == many(every = true))
-    // A family is a recipe, a line or a family of the registry, and all words have to fit.
+    // A family is a recipe, a line or what the stock calls itself, and all words have to fit.
     same("${many(family = "x50")} | ${many(family = "bigger")} | ${many(family = "horse")}", "g0001 kd11cn | g0002 | g0001 g0002")
     same(many(family = "x50", brand = "jmgo"), "kd11cn")
-    same(all.container("g0002") + all.container("kd11cn"), "erofsext4")
     refused("BLOCKED: say which images") { many() }
     refused("BLOCKED: the registry has no model g0093. It has g0001, g0002, g0153, kd11cn") { all.one("g0093") }
     refused("BLOCKED: g0092 is in preparation and has no image yet. ./gradlew :image-plan:modelGaps -Pmodel=g0092 says what it lacks") { all.one("g0092") }
@@ -194,7 +156,7 @@ internal fun imageAnswersCase(scratch: Path) {
     val text = "NEUTRAL TEXT, NOT AN IMAGE\n".toByteArray()
     val file = Files.write(scratch.resolve("image.erofs"), text)
     val sum = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text))
-    val order = LocalImage.of(MODELS, MODEL, "erofs", "0.0.0", BUILD, BASE, OTHER)
+    val order = LocalImage.of(models()[MODEL], "0.0.0", BUILD, BASE, OTHER)
     val uuid = order.identity.uuid
     fun published(sha: String = sum, size: Long = text.size.toLong(), budget: Long = 2_500_000_000L, files: Int = 20, compressed: Int? = 7, moved: Int? = 3, cleared: List<Int>? = listOf(4, 2), others: List<String> = emptyList()) =
         PaxErofsPublished(file.toFile(), sha, size, budget, ARCHIVE, 45, files, compressed, moved, cleared, others)
@@ -226,7 +188,7 @@ internal fun imageAnswersCase(scratch: Path) {
     val stage = rows(listOf("packstage\t1", "model\tg0111", "image\t$OTHER", "source\tneutral", "origin\tBUILD_STAGE", "commit\tnone", "review\tother\t2\tdelta", "authorization\tNOT_GRANTED", "nodes\t45", "build-list\t$LIST") + layer + packages +
         listOf("unsigned\tThe packages.", "unsigned\tThe modules.", "record\ta\tb", "record\tc\td"))
     fun digest(text: String) = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toByteArray()))
-    fun answer(stage: String, report: String, published: PaxErofsPublished = published(), staged: String? = digest(stage), order: LocalImage = LocalImage.of(MODELS, MODEL, "erofs", "0.0.0", BUILD, BASE, OTHER)) = order.summary(published, staged, stage.toByteArray(), report)
+    fun answer(stage: String, report: String, published: PaxErofsPublished = published(), staged: String? = digest(stage), order: LocalImage = LocalImage.of(models()[MODEL], "0.0.0", BUILD, BASE, OTHER)) = order.summary(published, staged, stage.toByteArray(), report)
     val summary = answer(stage, report)
     val wanted = """
         image-summary|1
@@ -299,7 +261,7 @@ internal fun imageAnswersCase(scratch: Path) {
     fun signed(text: String) = text.replace("unsigned\tThe packages.\nunsigned\tThe modules.\n", receipt).also { check(it != text) }
     val candidate = released.replace(source.first, source.second) + "release-candidate\tNEUTRAL-1\n"
     val allowed = signed(candidate)
-    fun beta(signed: Boolean) = LocalImage.of(MODELS, MODEL, "erofs", "1.0.10-beta4", BUILD, BASE, OTHER, signed)
+    fun beta(signed: Boolean) = LocalImage.of(models()[MODEL], "1.0.10-beta4", BUILD, BASE, OTHER, signed)
     val beta = beta(true)
     val seen = beta.report(published(), nodes, header.replace(uuid, beta.identity.uuid))
     answer(allowed, seen, order = beta).let { said -> check("release-candidate\tNEUTRAL-1\nauthorization\tNOT_GRANTED\n" in said && source.second in said && "${receipt}build\tlocal-1.0.10-beta4-$BUILD\n" in said && "unsigned" !in said && "note\t$SIGNED\n" in said && seen.lines().first().endsWith(SIGNED)) { said } }
@@ -308,9 +270,9 @@ internal fun imageAnswersCase(scratch: Path) {
     refused("BLOCKED: stage.tsv is about signed files, and the image was ordered without any") { answer(signed(stage), report) }
     for (row in receipt.lines().filter { it.isNotEmpty() && "a.apk" !in it && "b.apk" !in it }) refused("BLOCKED: stage.tsv is about an unsigned delivery") { answer(allowed.replace("$row\n", ""), seen, order = beta) }
     // A checking image can be signed too, for the first trial on a projector.
-    LocalImage.of(MODELS, MODEL, "erofs", "0.0.0", BUILD, BASE, OTHER, signed = true).let { order -> check(receipt in answer(signed(stage), order.report(published(), nodes, header), order = order)) }
+    LocalImage.of(models()[MODEL], "0.0.0", BUILD, BASE, OTHER, signed = true).let { order -> check(receipt in answer(signed(stage), order.report(published(), nodes, header), order = order)) }
     // A trial goes onto a projector, so it needs the signed files as a release does. It has no decision and no source commit.
-    fun trial(signed: Boolean) = LocalImage.of(MODELS, MODEL, "erofs", "1.0.10-beta4-trial1", BUILD, BASE, OTHER, signed).let { order -> order to order.report(published(), nodes, header.replace(uuid, order.identity.uuid)) }
+    fun trial(signed: Boolean) = LocalImage.of(models()[MODEL], "1.0.10-beta4-trial1", BUILD, BASE, OTHER, signed).let { order -> order to order.report(published(), nodes, header.replace(uuid, order.identity.uuid)) }
     val tried = released.replace("1.0.10-beta4", "1.0.10-beta4-trial1")
     trial(true).let { (order, about) -> check("build\tlocal-1.0.10-beta4-trial1-$BUILD\n" in answer(signed(tried), about, order = order)); refused("BLOCKED: stage.tsv names a decision for the version 1.0.10-beta4-trial1") { answer(signed(tried) + "release-candidate\tNEUTRAL-1\n", about, order = order) } }
     trial(false).let { (order, about) -> refused("BLOCKED: an image with the version 1.0.10-beta4-trial1 is only finished with its signed files") { answer(tried, about, order = order) } }

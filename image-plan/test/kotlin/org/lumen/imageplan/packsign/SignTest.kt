@@ -29,8 +29,8 @@ import org.lumen.imageplan.systemlayer.LayerSigner
 import org.lumen.imageplan.systemlayer.LayerTag
 import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.LayerWord
+import org.lumen.imageplan.systemlayer.describe
 import org.lumen.imageplan.systemlayer.manifest
-import org.lumen.imageplan.systemlayer.sister
 
 // From the certificates in a finished tree to the order for the signing computer, and from what comes back to the signed tree, with every way in which it can be wrong. The keys live as long as this
 // JVM, the packages and modules are made by SignLab, and the desk around them is the neutral one of PackInputsTest. No package, module or key of an image.
@@ -163,7 +163,7 @@ class SignTest {
     @TempDir lateinit var scratch: Path
     private val lab by lazy {
         val place = scratch.toRealPath()
-        SignCases(InputsLab(Here.teachingModule(place), place), Ext4Lab(Here.ext4, Files.createDirectory(place.resolve("ext4")), place).image("plain").raw.clone())
+        SignCases(InputsLab(Here.teachingModule(place), place), Ext4Lab(Here.ext4, Files.createDirectory(place.resolve("ext4"))).image("plain").raw.clone())
     }
 
     // The form of a package: every byte has a place in it.
@@ -478,7 +478,7 @@ class SignTest {
         signed(foreign)
         stage(foreign)
         foreign.destination = foreign.out.resolve("again")
-        foreign.add("models.tsv", sister(foreign.module.resolve("layer/models.tsv"), MODEL, "other000", "word.MPROPF" to "old/other.txt").joinToString("") { "$it\n" })
+        describe(Here.teachingCheckout, foreign.module.parent, "other000", listOf("recipe" to "neutral"))
         refuse(SIGNED, "Neutral.apk: it is signed by the key of other000", foreign)
         for ((word, text) in listOf("the platform certificate has to stand in it once" to seinfo("shared" to Keys.shared), "the platform certificate has to stand in it once" to seinfo("platform" to Keys.platform, "again" to Keys.platform), "which layer/signing.tsv does not know" to seinfo("platform" to Keys.platform, "other" to Keys.foreign)))
             refuse(SIGNING, word, signed(desk { it[SEINFO] = text.toByteArray() }))

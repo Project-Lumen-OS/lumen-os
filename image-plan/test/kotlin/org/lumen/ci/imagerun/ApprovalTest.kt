@@ -51,7 +51,7 @@ internal class OneHost(private val ground: Ground, name: String, var real: Boole
     fun job(command: String, vararg options: Pair<String, String>, form: String = "", number: Int = 1, more: Map<String, String> = emptyMap()) {
         val env = more + own + mapOf("LUMEN_IMAGE_STORE" to "$images", "LUMEN_IMAGE_STATE" to "$state", "LUMEN_IMAGE_RUNNER" to "r_1", "LUMEN_IMAGE_HANDOVER" to "$hand", "LUMEN_IMAGE_FORM" to form, "LUMEN_IMAGE_PLAN" to plan,
             "GITHUB_RUN_ID" to "77", "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "1", "LUMEN_REVISION" to REVISION)
-        ImageJob(ground.module, root.resolve("work"), options.toMap(), env, { said += it }, reviewed = { planner ?: ground.allowing(target) }, host = { free }).run(command)
+        ImageJob(ground.module, root.resolve("work"), options.toMap(), env, { said += it }, models = { planner ?: ground.allowing(target) }, host = { free }).run(command)
     }
 
     /** One stage with a new approval of the owner, the one of this [approval], or none. */
@@ -61,16 +61,16 @@ internal class OneHost(private val ground: Ground, name: String, var real: Boole
         job(command, more = mapOf("LUMEN_STAGE" to stage, "LUMEN_HANDOVER" to "$handover", "LUMEN_APPROVAL" to "$approval", "LUMEN_APPROVAL_PLACE" to "$answers", "LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "${token ?: ""}"))
     }
 
-    /** From here on the registry of this host allows its [version]. Until then it allows none, whatever the reviewed one allows today. */
+    /** From here on the model of this host allows its [version]. Until then it allows none, whatever the real one allows today. */
     fun allow() { planner = allowed }
     /**
      * The plan of a form, with which the later jobs go on. They get the digest that the job names in outputs.txt, as the workflow gives it to them. For
-     * a real image the plan is made as the job makes it, with a registry that allows [version]: what the reviewed one allows is no part of a case.
+     * a real image the plan is made as the job makes it, with a model that allows [version]: what the real one allows is no part of a case.
      */
     fun start(form: String, number: Int = 1) {
         LocalRunner.wipe(hand.resolve("plan"))
         if (real) allowed.let { by ->
-            val recipes = recipesOf(ground.module.resolve("layer"))
+            val recipes = recipesOf(ground.registry)
             plan = look(planImages(Rules(by, recipes, emptySet(), ground.starts), ground.read(form), CheckoutInputs(own, by.registry, recipes), Run("77", number.toLong(), 1, REVISION)).table.write(hand.resolve("plan/plan.tsv"))).sha256
         } else {
             job("imagePlan", form = form, number = number)
@@ -177,14 +177,14 @@ internal class ApprovalTest : Ground() {
     @Test fun gates() {
         val beta = form("g0111", "beta")
         val host = OneHost(this, "gates-real", real = true)
-        refused("g0111: registry.toml gives its image the version") { host.job("imagePlan", form = beta) } // as the reviewed registry is
+        refused("g0111: its model.toml gives the image the version") { host.job("imagePlan", form = beta) } // a model without a candidate
         host.start(beta)
         refused("missing or linked file accepted.tsv") { host.stage("take", word = "9.${"0".repeat(40)}") }
         val (file, image) = host.accept()
         // Without an approval nobody even learns whether the images are right.
         for (stage in Button.STAGES) refused("is not at work: waiting") { host.stage(stage, approved = false) }
-        // Images may be older than their release. What the registry allows today counts.
-        refused("g0111 may not go out by the rules of today: registry.toml gives its image the version") { host.stage("take") }
+        // Images may be older than their release. What the model allows today counts.
+        refused("g0111 may not go out by the rules of today: its model.toml gives the image the version") { host.stage("take") }
         host.allow()
         refused("the image of g0111 is not in the store any more") { host.stage("take") }
         check(ImageStore(host.images, 1).put(file, image, Kind.BETA, "g0111"))
@@ -220,7 +220,7 @@ internal class ApprovalTest : Ground() {
         host.known(release("x50-1.0.10-beta1", "g0111"))
         host.stage("ota")
         host.known(release("x50-1.0.10-beta2", "g0111"))
-        refused("may not go out by the rules of today: registry.toml allows 1.0.10-beta1 for g0111, and its next beta is 1.0.10-beta3") { host.stage("live-catalogue") }
+        refused("may not go out by the rules of today: the model.toml of g0111 allows 1.0.10-beta1, and its next beta is 1.0.10-beta3") { host.stage("live-catalogue") }
         // What somebody has changed since is found: in the folder of the release it is put right, in the store and beside the record it is refused.
         val again = OneHost(this, "gates-again", real = true)
         again.start(beta)
@@ -239,12 +239,12 @@ internal class ApprovalTest : Ground() {
         late.version = "1.0.11-beta2"
         late.known(release("z9x-1.0.11-beta1", "g0082"))
         late.start(form("g0082", "beta"))
-        // After the last beta of an x.y.z the form names the next one, and registry.toml has to allow it.
+        // After the last beta of an x.y.z the form names the next one, and the model.toml has to allow it.
         val raised = OneHost(this, "gates-raised", real = true)
         raised.version = "1.1.1-beta1"
         raised.known(release("x50-1.1.0-beta49", "g0111"))
         refused("g0111: 1.1.0-beta50 has no code: a beta goes to 49 and a candidate to 48. Name a higher number in the field version of the form, such as 1.1.1") { raised.start(beta) }
-        refused("registry.toml gives its image the version 1.1.1-beta1, not a beta of 1.1.2") { raised.start(form("g0111", "beta", version = "1.1.2")) }
+        refused("its model.toml gives the image the version 1.1.1-beta1, not a beta of 1.1.2") { raised.start(form("g0111", "beta", version = "1.1.2")) }
         raised.start(form("g0111", "beta", version = "1.1.1"))
         refused("a stand-in only in a rehearsal") { host.job("imageStandIn", "imageModels" to "g0111") }
 

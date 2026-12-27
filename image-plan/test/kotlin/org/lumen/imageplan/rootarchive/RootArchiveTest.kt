@@ -19,7 +19,6 @@ import org.lumen.imageplan.PrepackTreeAudit.Entry
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.createPrivateDirectory
 import org.lumen.imageplan.packchain.PackChainSample
-import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packchain.PackRoute
 import org.lumen.imageplan.packchain.archive
 import org.lumen.imageplan.treebind.TreeBindRoot
@@ -167,7 +166,7 @@ private fun inDirectory(path: String) = if (path.isEmpty()) "system" else "syste
 
 private class RootLab(module: Path, private val scratch: Path) {
     private val bench = Bench(module, scratch)
-    private val tables = PackChainTables(module.resolve("registry.toml"))
+    private val planner = bench.planner()
     /** The published neutral producers of PackRouteTest. */
     val set: AppProjection by lazy { bench.projection().also { createPrivateDirectory(it.root); it.prepare(); it.verify() } }
     private val delivered = mutableMapOf<Pair<String, TreeBindRoot>, Delivered>()
@@ -178,7 +177,7 @@ private class RootLab(module: Path, private val scratch: Path) {
     /** Everything through PackRoute.admit, the documents and the archive. */
     fun deliver(model: String, system: TreeBindRoot = TreeBindRoot.PARTITION): Delivered = delivered.getOrPut(model to system) {
         val root = fresh()
-        val sample = PackChainSample(tables, model, projection = set, system = system)
+        val sample = PackChainSample(planner, model, projection = set, system = system)
         val receipt = sample.deliver(root)
         archive(root)
         Delivered(root, sample, checkNotNull(receipt.checked.tree).entries)

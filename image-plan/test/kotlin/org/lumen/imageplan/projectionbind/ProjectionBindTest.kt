@@ -28,7 +28,6 @@ import org.lumen.imageplan.apkdelta.ApkDeltaRejected
 import org.lumen.imageplan.baseproof.ReviewedSystemBase
 import org.lumen.imageplan.createPrivateDirectory
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.projector
 import org.lumen.imageplan.taken
 import org.lumen.imageplan.treebind.TreeBind
 import org.lumen.imageplan.treebind.TreeBindBound
@@ -152,7 +151,7 @@ class ProjectionBindTest {
     @Test fun foreignVariant(): Unit = lab.run {
         val seen = sortedMapOf<String, Int>()
         // One model for each code build of the Projector with the packages of all other models, then the other apps of the largest one.
-        val targets = set.jobs.map { (model, job) -> model to job.second.single { it.app == PROJECTOR } }.distinctBy { (model, _) -> set.jobs.getValue(model).first.projector() } +
+        val targets = set.jobs.map { (model, job) -> model to job.second.single { it.app == PROJECTOR } }.distinctBy { (model, _) -> set.jobs.getValue(model).first.profile.projector } +
             set.jobs.getValue(model).second.filter { it.app != PROJECTOR }.map { model to it }
         for ((model, own) in targets) for (other in set.others(own)) {
             if (other.pin == own.pin) continue
@@ -164,7 +163,7 @@ class ProjectionBindTest {
             seen.merge("${own.app}/$issue", 1, Int::plus)
         }
         // The neutral files differ in length by chance, so only the total is fixed.
-        check(seen.filterKeys { it.startsWith(PROJECTOR) }.values.sum() == set.jobs.values.distinctBy { it.first.projector() }.size * (bench.models - 1)) { "$seen" }
+        check(seen.filterKeys { it.startsWith(PROJECTOR) }.values.sum() == set.jobs.values.distinctBy { it.first.profile.projector }.size * (bench.models - 1)) { "$seen" }
     }
 
     // Another package than the one that was staged and reviewed, and not all of them. Where the bytes are the same the receipt still names the build that is said to have made them.

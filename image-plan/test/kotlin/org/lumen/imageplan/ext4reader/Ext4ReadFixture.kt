@@ -71,7 +71,7 @@ internal class Ext4Image(val name: String, val raw: ByteArray, val census: ByteA
     fun edited(change: Ext4Edit.() -> Unit): ByteArray = raw.clone().also { Ext4Edit(it, numbers).change() }
 }
 
-internal class Ext4Lab(private val fixtures: Path, private val scratch: Path, val registry: Path) {
+internal class Ext4Lab(private val fixtures: Path, private val scratch: Path) {
     private var serial = 0
     private val manifest = Files.readAllLines(fixtures.resolve("MANIFEST.txt")).mapNotNull {
         Regex("([0-9a-f]{64}) {2}(\\w+[.](?:img|tsv))").matchEntire(it)?.destructured?.let { (sum, name) -> name to sum }

@@ -40,9 +40,9 @@ import org.lumen.gradle.suite.StepEnd
 import org.lumen.gradle.suite.buildWitness
 import org.lumen.gradle.suite.witnessed
 import org.lumen.imageplan.Here
+import org.lumen.imageplan.Planner
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.packchain.PackChainSample
-import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packchain.PackHandoff
 import org.lumen.imageplan.packchain.archive
 import org.lumen.imageplan.paxreader.NeutralBytes
@@ -102,7 +102,7 @@ private fun end(task: TaskProvider<out Task>, how: StepEnd? = StepEnd.RAN) = tas
     if (how == StepEnd.KEPT) check("witness" in own.inputs.properties)
 }
 
-internal class PaxErofsLab(private val tables: PackChainTables, private val scratch: Path) {
+internal class PaxErofsLab(private val planner: Planner, private val scratch: Path) {
     private var serial = 0
     var refusals = 0
 
@@ -117,10 +117,10 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
     }
 
     /** A small tree without a capability, in which no file is longer than a block. */
-    fun chain(model: String = "g0171"): Delivery = delivery(PackChainSample(tables, model, true))
+    fun chain(model: String = "g0171"): Delivery = delivery(PackChainSample(planner, model, true))
 
     /** With two capabilities and two files that lz4hc makes shorter, unless [long] is false. */
-    fun local(model: String = "eye000", long: Boolean = true, links: Int = 0): Delivery = delivery(PackChainSample(tables, model, true,
+    fun local(model: String = "eye000", long: Boolean = true, links: Int = 0): Delivery = delivery(PackChainSample(planner, model, true,
         capabilities = mapOf("bin/neutral-ping" to 0xc0uL, "bin/neutral-run" to 0xc0uL), more = if (long) LONG else emptyMap(), moreLinks = (0 until links).associate { "etc/neutral-link-$it" to "../bin/neutral-target-".padEnd(24 + it % 40, 'n') }))
 
     private fun delivery(sample: PackChainSample): Delivery {
@@ -339,7 +339,7 @@ private fun flipped(path: Path, at: Long) = Files.readAllBytes(path)[at.toInt()]
 class PaxErofsTest {
     @BeforeEach fun thePinnedPrograms() = requirePrograms("erofs")
     @TempDir lateinit var scratch: Path
-    private val lab by lazy { PaxErofsLab(PackChainTables(Here.teachingTables), scratch.toRealPath()) }
+    private val lab by lazy { PaxErofsLab(Here.teaching, scratch.toRealPath()) }
 
     @Test fun packed(): Unit = lab.run {
         val digests = listOf("g0171", "eye000").map { model ->

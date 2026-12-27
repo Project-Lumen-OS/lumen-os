@@ -8,6 +8,7 @@ import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.Target
 import org.lumen.imageplan.appsource.Pattern
 import org.lumen.imageplan.systemlayer.LayerIssue.*
+import org.lumen.models.Model
 
 /** One table of rows as it is written: [name] is recipes/<name>.tsv or parts/<name>.tsv. */
 internal class LayerTable(val name: String, val types: Set<String>, val rows: List<Line>) {
@@ -26,7 +27,11 @@ internal class LayerTable(val name: String, val types: Set<String>, val rows: Li
 }
 
 /** The tables in layer/ of the module. Which rows a model has and what their words mean is worked out here, and nowhere else. */
-internal class LayerTables private constructor(private val directory: Path, /** What the rows can name. */ private val files: LayerFiles, val models: Map<String, LayerModel>, val bases: Map<String, LayerGround>) {
+internal class LayerTables private constructor(private val directory: Path, /** What the rows can name. */ private val files: LayerFiles, private val all: List<Model>, val bases: Map<String, LayerGround>, private val refused: ((String, LayerRefused) -> Unit)?) {
+    /** All of them, for a question about the whole of the tables. What one image needs is asked of its own [model]. */
+    val models: Map<String, LayerModel> by lazy { together(all, bases, refused) }
+    /** The recipe of every model. */
+    val recipes: Map<String, String> = all.mapNotNull { model -> model.image(LayerFact.RECIPE.key)?.let { model.id to it } }.toMap()
     private val tables = mutableMapOf<String, LayerTable>()
 
     /** recipes/<name>.tsv or parts/<name>.tsv. */
@@ -35,8 +40,10 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         read("$kind/$name.tsv", directory.resolve("$kind/$name.tsv"))
     }
 
-    /** The packages of the bases that no release may have as they are. */
+    /** One model, whatever is wrong with the others. */
+    fun model(id: String): LayerModel = LayerModel.of(all.singleOrNull { it.id == id } ?: throw LayerRefused(MODEL, "no model $id has a layer"), bases)
 
+    /** The packages of the bases that no release may have as they are. */
     private val signers: List<LayerSigner> = directory.resolve(SIGNING).takeIf { Files.exists(it) }?.let(::signers).orEmpty()
 
     /** What becomes of the signatures in the images of [recipe]. Empty if nobody has said it, and then no image of it can be signed. */
@@ -65,7 +72,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
     }
 
     /** Without the review. Only for a report about the tables themselves and for [plan]. */
-    fun resolve(id: String, model: LayerModel = models[id] ?: throw LayerRefused(MODEL, "models.tsv has no $id")): LayerPlan {
+    fun resolve(id: String, model: LayerModel = model(id)): LayerPlan {
         val tables = mutableListOf<String>()
         val types = mutableSetOf<String>()
         val rows = mutableListOf<LayerRow>()
@@ -177,7 +184,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
 
     /**
      * What no plan asks: every file in layer/ is a known table, every table and row is used by some model, every word of a model by the
-     * rows, texts or facts of some model with its recipe, and every flag by some condition. Gives the paths of the tables below layer/.
+     * rows, texts or facts of some model with its recipe, and every condition asks for something that a model can have. Gives the paths of the tables below layer/.
      */
     fun audit(): Set<String> {
         val recipes = models.values.map { it.recipe }.toSortedSet()
@@ -209,10 +216,10 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         // A family can bring a word along that one of its models leaves, but none that every model of the recipe leaves.
         for (all in models.values.groupBy { it.recipe }.values) {
             val taken = all.flatMap(::takes).toSet()
-            for (model in all) (model.words.keys - taken).minOrNull()?.let { throw LayerRefused(UNUSED, "models.tsv word.$it ${model.id} has it, and no row, text or fact of its recipe takes it") }
+            all.flatMap { model -> (model.words.keys - taken).sorted().map { "${LayerFact.WORD}$it of ${model.id}" } }.let { idle -> layerNeed(idle.isEmpty(), UNUSED, "${idle.joinToString(", ")}: no row, text or fact of the recipe takes it") }
         }
         (bases.keys - models.values.map { it.base.name }.toSet()).firstOrNull()?.let { throw LayerRefused(UNUSED, "bases.tsv $it") }
-        val wanted = setOf("FORMAT.md", "bases.tsv", "models.tsv", DUTIES, LEFT) + models.keys.map(::planFile) + recipes.map { "recipes/$it.tsv" } + parts.map { "parts/$it.tsv" }
+        val wanted = setOf("FORMAT.md", "bases.tsv", DUTIES, LEFT) + models.keys.map(::planFile) + recipes.map { "recipes/$it.tsv" } + parts.map { "parts/$it.tsv" }
         val found = files()
         (found - wanted - SIGNING).minOrNull()?.let { throw LayerRefused(UNUSED, "$it is no known table") }
         (wanted - found).minOrNull()?.let { throw LayerRefused(FILE, it) }
@@ -228,8 +235,6 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         for (table in rows) for (line in table.rows) (layerFlags(line.condition) - flags).minOrNull()?.let { throw LayerRefused(UNUSED, "${table.at} line ${line.line}: no model has the flag $it") }
         val texts = models.keys.flatMap { resolve(it).uses.entries }.associate { it.toPair() }
         for ((file, uses) in texts) (uses.flags - flags).minOrNull()?.let { throw LayerRefused(UNUSED, "$file: no model has the flag $it") }
-        val asked = (rows.flatMap { table -> table.rows.map { it.condition } } + duties.map { it.condition } + left.map { it.condition }).flatMap(::layerFlags) + texts.values.flatMap { it.flags }
-        (flags - asked.toSet()).minOrNull()?.let { throw LayerRefused(UNUSED, "flag $it of models.tsv: no condition asks for it") }
         return found
     }
 
@@ -246,10 +251,13 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         private val product = Regex("[a-z][a-z0-9_]*")
         private val conditions = LayerOperation.entries.filter { !it.changes && it != LayerOperation.CHECK }.toSet()
 
-        /** [files] are those of the checkout around [directory], unless somebody brings the made and the fetched ones too, or has only a copy of the tables. */
-        fun load(directory: Path, files: LayerFiles = LayerFiles.around(directory)): LayerTables {
+        /**
+         * [files] are those of the checkout around [directory], unless somebody brings the made and the fetched ones too, or has only a copy of the tables. The models are those of that checkout. If all of
+         * them are asked for, the first one that is wrong ends it, unless [refused] hears of it. Then it is left out, and the others go on.
+         */
+        fun load(directory: Path, files: LayerFiles = LayerFiles.around(directory), all: List<Model> = files.models(), refused: ((String, LayerRefused) -> Unit)? = null): LayerTables {
             val bases = bases(directory.resolve("bases.tsv"))
-            return LayerTables(directory, files, models(directory.resolve("models.tsv"), bases), bases)
+            return LayerTables(directory, files, all, bases, refused)
         }
 
         /** The head of a table, line by line, as far as its header, then the other lines. */
@@ -299,19 +307,17 @@ internal class LayerTables private constructor(private val directory: Path, /** 
 
         private fun twice(rows: List<List<String>>, at: String) = rows.indices.firstOrNull { rows[it] in rows.subList(0, it) }?.let { throw LayerRefused(DUPLICATE, "$at line ${it + 3}") }
 
-        private fun models(file: Path, bases: Map<String, LayerGround>): Map<String, LayerModel> {
-            val (head, rows, at) = head(file, LayerFacts.KIND, LayerFacts.header)
-            layerNeed(head.isEmpty(), HEAD, "$at line 2")
-            for ((index, cells) in rows.withIndex()) layerNeed(cells.size == 3, CELLS, "$at line ${index + 3}")
-            val all = LayerFacts.read(rows) { issue, model, key, _ -> throw LayerRefused(issue, listOfNotNull(at, model, key).joinToString(" ")) }
-            val models = all.mapValues { (model, facts) ->
-                fun need(fact: LayerFact) = facts[fact] ?: throw LayerRefused(VALUE, "$at $model ${fact.key}")
-                LayerModel(model, need(LayerFact.RECIPE), need(LayerFact.BASE).let { bases[it] ?: throw LayerRefused(VALUE, "$at $model base") }, facts.flags, facts.words,
-                    facts[LayerFact.MARK], facts[LayerFact.UUID], facts[LayerFact.TAG], facts[LayerFact.EPOCH], facts[LayerFact.BUDGET]?.toLongOrNull(), facts[LayerFact.LABELS] == "contexts", facts[LayerFact.UFFD], facts[LayerFact.CLUSTER] != null)
-            }
+        private fun together(all: List<Model>, bases: Map<String, LayerGround>, refused: ((String, LayerRefused) -> Unit)?): Map<String, LayerModel> {
             // Two models of a family that say the same here would be taken for each other.
             val seen = mutableMapOf<Pair<String, String>, String>()
-            for (model in models.values) for ((key, value) in own(model)) seen.putIfAbsent(key to value, model.id)?.let { throw LayerRefused(DUPLICATE, "$at ${model.id} $key is that of $it too") }
+            val models = linkedMapOf<String, LayerModel>()
+            for (one in all) try {
+                val model = LayerModel.of(one, bases)
+                val own = own(model)
+                own.entries.firstNotNullOfOrNull { (key, value) -> seen[key to value]?.let { key to it } }?.let { (key, other) -> throw LayerRefused(DUPLICATE, "${one.own.file}: $key is that of $other too") }
+                for ((key, value) in own) seen[key to value] = model.id
+                models[model.id] = model
+            } catch (wrong: LayerRefused) { if (refused == null) throw wrong else refused(one.id, wrong) }
             return models
         }
 

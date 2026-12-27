@@ -34,6 +34,7 @@ import org.lumen.gradle.suite.goesBy
 import org.lumen.gradle.suite.witnessed
 import org.lumen.imageplan.imageanswers.AnswerRow
 import org.lumen.imageplan.imageanswers.ImageAnswer
+import org.lumen.models.Models
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
@@ -57,12 +58,14 @@ fun imageFlag(name: String): Boolean = providers.gradleProperty(name).orNull.let
 /** In MiB, only for a project whose files are small. Otherwise the disk itself is asked. */
 val imageFree: Long? = if (extra.has("imageFreeMib")) extra["imageFreeMib"] as Long else null
 fun imageTable(name: String): String = providers.fileContents(layout.projectDirectory.file(name)).asText.orNull ?: throw GradleException("BLOCKED: image-plan/$name is missing")
+/** The models of the checkout. Each file that is read for them is an input of the configuration. */
+val imageCatalog = Models(imageCheckout.resolve("devices").list().orEmpty().toList(), { name -> providers.fileContents(layout.projectDirectory.file("../$name")).asText.orNull })
 /** A directory that a property names, outside of the checkout or not. */
 fun imagePlace(name: String): File? = imageWord(name)?.let { File(it).absoluteFile.canonicalFile }?.also { require(it.isDirectory) { "BLOCKED: -P$name=$it is no directory" } }
 
 /** What this build is asked for. Nothing of it is looked at before a task or a property of the images is named, and a wrong word stops only those tasks. */
 class ImageRequest {
-    val selection = ImageSelection(imageTable("registry.toml"))
+    val selection = ImageSelection(imageCatalog)
     val version = imageWord("imageVersion") ?: AnswerRow.LOCAL
     /** How many images are made at a time. Each one needs IMAGE_DISK_MIB of disk, 3 GB of memory and five processors. */
     val together: Int = imageWord("imagesTogether").let { word -> if (word == null) 1 else word.toIntOrNull()?.takeIf { it in 1..9 } ?: throw GradleException("BLOCKED: -PimagesTogether is a number from 1 to 9") }
@@ -83,12 +86,12 @@ class ImageRequest {
     val models: List<String> = imageWord("model")?.let { listOf(selection.one(it)) }
         ?: selection.many(imageWord("models"), imageWord("family"), imageWord("brand"), imageFlag("all"))
     private fun column(text: String, key: String, name: String): String? = text.lines().map { it.split('\t') }.let { rows -> rows.firstOrNull { name in it }?.indexOf(name)?.let { at -> rows.firstOrNull { it.first() == key }?.getOrNull(at) } }
-    fun base(model: String): String = LocalImage.baseOf(imageTable("layer/models.tsv"), model)
+    fun base(model: String): String = LocalImage.baseOf(imageCatalog[model])
     /** The SHA-256 of the image of a base, and that of the published one, which is read. */
     private fun sha256(base: String): String = if (own == null) column(imageTable("layer/bases.tsv"), base, "image") ?: throw GradleException("BLOCKED: layer/bases.tsv has no $base")
         else own.resolve("base.tsv").takeIf { it.isFile }?.readText()?.let { column(it, base, "image") } ?: throw GradleException("BLOCKED: $own is no base in the place of $base, baseRecords makes its base.tsv")
     private fun published(base: String): String = column(imageTable("layer/bases.tsv"), base, "published").takeIf { own == null && it != "-" } ?: sha256(base)
-    val images: List<LocalImage> = models.map { LocalImage.of(imageTable("layer/models.tsv"), it, selection.container(it), version, build, sha256(base(it)), published(base(it)), signed != null) }
+    val images: List<LocalImage> = models.map { LocalImage.of(imageCatalog[it], version, build, sha256(base(it)), published(base(it)), signed != null) }
 }
 val imageNamed = listOf("model", "models", "family", "brand", "all").any { providers.gradleProperty(it).isPresent }
 extra["imageNamed"] = imageNamed
@@ -102,12 +105,12 @@ val imageWrong: String? get() = if (imageAsked == null) "BLOCKED: say which imag
 /** The names of the inputs that the images of [models] need: their bases, and what the rows of their recipes name. The plans in layer/plans have every row of a model. */
 fun imageInputs(models: Collection<String>, own: Boolean): List<String> = models.flatMap { model ->
     val plan = imageTable("layer/plans/$model.tsv")
-    val base = LocalImage.baseOf(imageTable("layer/models.tsv"), model)
+    val base = LocalImage.baseOf(imageCatalog[model])
     val compiled = Regex("(?<=[\\t,])made/$base/").containsMatchIn(plan)
     check(!own || !compiled) { "BLOCKED: $model cannot stand on a base of your own, its layer has code that is compiled for the boot classes of the recorded one (image-plan/SELFBUILD.md)" }
     Regex("(?<=[\\t,])inputs/([a-z0-9-]+)").findAll(plan).map { it.groupValues[1] } + (if (own) emptyList() else listOf("base-$base", "base-$base-files")) + if (compiled) listOf("compiler-$base") else emptyList()
 }.distinct().sorted()
-val imageModels: List<String> by lazy { imageAsked?.getOrThrow()?.models ?: ImageSelection(imageTable("registry.toml")).every() }
+val imageModels: List<String> by lazy { imageAsked?.getOrThrow()?.models ?: ImageSelection(imageCatalog).every() }
 /** Every model that is meant, with commas, for the tasks that look at many of them without an image: matrixStage, reviewDraft and signOrder. */
 extra["imageModels"] = provider { imageAsked?.getOrThrow()?.models?.joinToString(",") ?: "all" }
 extra["imageInputs"] = provider { (imageInputs(imageModels, imageAsked?.getOrNull()?.own != null) + if (imageWord("lumenApps") == null) listOf("framework-headers") else emptyList()).distinct() }
@@ -119,7 +122,7 @@ val imageApps: File = imagePlace("lumenApps") ?: imageRoot.dir("apps").asFile
 val imageNotes: Provider<ImageNotes> = gradle.sharedServices.registerIfAbsent("imageNotes", ImageNotes::class.java) {}
 if (imageWord("lumenApps") == null) {
     val table = layout.buildDirectory.file("app-sources/reports/packages.tsv")
-    val appPackages = PackageTable(imageTable("apps/packages.tsv"), imageTable("registry.toml")).rows
+    val appPackages = PackageTable(imageTable("apps/packages.tsv"), imageCatalog).rows
     val collect = tasks.register<ImagePackages>("imagePackages") {
         description = "Put the packages that the asked images have into one directory."
         // The apps of the Store are in no image, and one of them needs the NDK. The guard of the finished packages comes first.

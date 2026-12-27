@@ -11,8 +11,8 @@ import java.util.UUID
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppBundle
-import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
+import org.lumen.imageplan.AppPlaces
 import org.lumen.imageplan.AppProjection
 import org.lumen.imageplan.Bench
 import org.lumen.imageplan.FileCapabilities
@@ -35,10 +35,6 @@ import org.lumen.imageplan.PrepackTreeAudit.Entry
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.PublishedCodes
-import org.lumen.imageplan.Reviewed
-import org.lumen.imageplan.StandIns
-import org.lumen.imageplan.allowing
-import org.lumen.imageplan.applabelbind.AppLabelVerdict
 import org.lumen.imageplan.baseproof.BaseProofReason
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.Ext4Census
@@ -61,19 +57,21 @@ import org.lumen.imageplan.paxreader.PaxReaderReason
 import org.lumen.imageplan.paxreader.PaxReaderRefusal
 import org.lumen.imageplan.paxreader.readPaxReaderImage
 import org.lumen.imageplan.receiptbind.ReceiptBindRefused
+import org.lumen.imageplan.released
 import org.lumen.imageplan.systemlayer.LayerDesk
 import org.lumen.imageplan.systemlayer.LayerGround
 import org.lumen.imageplan.systemlayer.LayerIssue
 import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.LayerValues
+import org.lumen.imageplan.systemlayer.modelFile
 import org.lumen.imageplan.treebind.TreeBindDeclared
 import org.lumen.imageplan.treebind.TreeBindDigest
 import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReceipt
 
 // From the records of a neutral base, neutral packages and the neutral layer of LayerDesk to a delivery, and every refusal on the way. The base is a text and not an image, its tree
-// and census are written here in the form of BaseTree. The packages are those of ProducerBindTest, whose SHA-256 only this JVM answers with the reviewed pin. No APK, no real base,
+// and census are written here in the form of BaseTree. The packages are those of ProducerBindTest. No APK, no real base,
 // and no record here is about one.
 private const val TITAN = "eye000"
 /** A public commit that nobody made. */
@@ -164,10 +162,10 @@ internal class Desk(val root: Path, val model: String, val module: Path, val bun
     val reviewed get() = lines(PackReviews.TABLE)[1].split('\t')
 }
 
-/** [module] has the tables, those of the teaching set or of a real module, and [images] is the directory of the golden images for the cases that need one. */
+/** [module] is the folder image-plan of a checkout, the teaching one or the real one, and [images] is the directory of the golden images for the cases that need one. */
 internal class InputsLab(val module: Path, private val scratch: Path, private val images: Path? = null, packages: Path = module.resolve(PACKAGES)) {
     val golden get() = PackedLab(checkNotNull(images), fresh())
-    private val planner = Planner.load(module.resolve("registry.toml"))
+    private val planner = Planner.load(module)
     /** What `apps` leaves, with neutral archives. */
     val bundle: Path = Bench(module, scratch, packages).bundle()
     private val finished by lazy { AppProjection(planner, bundle, scratch.resolve("unused")) }
@@ -221,7 +219,7 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
              after: (MutableMap<String, Pair<Node, String?>?>) -> Unit = {}, recipe: LayerDesk.() -> Unit = {}, order: Desk.() -> Unit = {}, change: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}): Desk {
         val layout = layout(model)
         val root = fresh()
-        val layer = LayerDesk(root, layout)
+        val layer = LayerDesk(root, layout, module.parent)
         val desk = Desk(root, model, layer.module, bundle).apply(order)
         val recorded = base().toMutableMap().also(change).toSortedMap()
         val base = recorded.mapValues { (path, entry) -> if (path !in blanked) entry else "\u0000".repeat(entry.second!!.length).let { zeros -> entry.first.copy(payload = Payload.Regular(zeros.length.toLong(), digest(zeros))) to zeros } }.toSortedMap()
@@ -301,14 +299,11 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
     }
 
     /**
-     * A desk with the version of a release, from one commit without a changed file, and a module of its own whose registry has [entry] as the only candidate of eye000. For the reviewed
-     * registry somebody pins a new digest with that. Here only this JVM answers its SHA-256 with the pin, as for the packages. No package went out before but [published], a row of codes.tsv.
+     * A desk with the version of a release, from one commit without a changed file, and with [entry] as the only candidate of eye000. No package went out before but [published], a row of codes.tsv.
      */
     fun released(entry: String = "$RELEASED 10-NEUTRAL", published: String = "Miracast\t*\torg.lumen.miracast\t112\t1.0.12\tneutral-1\timage\t-", recipe: LayerDesk.() -> Unit = {}, change: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}): Desk {
         val desk = desk(recipe = recipe, order = { version = RELEASED; commit = COMMIT }, change = change)
-        val registry = desk.module.resolve("registry.toml")
-        Files.writeString(registry, Files.readString(registry).allowing("eye000", entry))
-        StandIns.pins[HexFormat.of().formatHex(StandIns.real().digest(Files.readAllBytes(registry)))] = Reviewed.digests.getValue(registry.fileName.toString())
+        modelFile(desk.module.parent, desk.model).let { file -> Files.writeString(file, Files.readString(file).released("candidates", entry)) }
         codes(desk, published)
         return desk
     }
@@ -326,17 +321,15 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
         return rows("trees.tsv").map { it.substringBefore('\t') } to rows("problems.tsv")
     }
 
+    /** The other models of the checkout, and the places of the apps. */
     private fun tables(to: Path) {
-        for (name in listOf("registry.toml", "app-operations.tsv", "revisions.tsv")) {
-            Files.createDirectories(to.resolve(name).parent)
-            Files.copy(module.resolve(name), to.resolve(name))
-        }
+        val from = module.parent
+        val models = listOf("devices", "vendors").flatMap { top -> Files.walk(from.resolve(top)).use { all -> all.filter { it.fileName.toString().endsWith(".toml") }.map { "${from.relativize(it)}" }.toList() } }
+        for (name in models + "image-plan/${AppPlaces.TABLE}") to.parent.resolve(name).let { if (Files.notExists(it)) { Files.createDirectories(it.parent); Files.copy(from.resolve(name), it) } }
     }
 
     /** The low word of the permitted set, written by hand in the only form that a mask can repeat. */
     private fun mask(hex: String) = "0x" + Integer.toHexString(Integer.reverseBytes(Integer.parseUnsignedInt(hex.substring(8, 16), 16)))
-
-    val sources: Path = module.resolve("registry.toml")
 
     fun sources(desk: Desk, tools: LayerTools = LayerDesk.Tools) = PackSources(desk.module, desk.order, desk.model, tools)
 
@@ -491,7 +484,7 @@ class PackInputsTest {
         fun refused(issue: PackInputsIssue, word: String, desk: Desk, change: (Desk) -> Unit = {}) = refuse<PackInputsRefused>(desk, change) { it.issue == issue && word in it.where }
         refused(RELEASE, "one commit without a changed file", released()) { it.commit = null }
         refused(RELEASE, "a base of your own", released()) { it.own = it.root }
-        refused(RELEASE, "candidates of the model in registry.toml has no entry for this version", released("1.0.10-beta5 10-NEUTRAL"))
+        refused(RELEASE, "candidates in devices/$TITAN/model.toml has no entry for this version", released("1.0.10-beta5 10-NEUTRAL"))
         // Whether a version has a number is the rule of the model.
         refused(RELEASE, "1.0.10-beta50 for $TITAN", released()) { it.version = "1.0.10-beta50" }
         for (model in listOf(TITAN, "other000", "g0171", "ext4000")) refused(RELEASE, "1.0.12 for $model: candidates", desk(model)) { it.version = "1.0.12"; it.commit = COMMIT }
@@ -670,11 +663,10 @@ class PackInputsTest {
             refuse<PackInputsRefused>(change = change) { it.issue == EVIDENCE_DOCUMENT && "another sources.tsv" in it.where }
         val other = desk().also { it.cell("inventory.tsv", "system/$CONF", "mode", "0600") }
         refuse<PackInputsRefused>(other) { it.issue == EVIDENCE_DOCUMENT && it.where.endsWith("another inventory.tsv, the digest of this one is ${digest(Files.readAllBytes(other.document("inventory.tsv")))}") }
-        // The tables name the image of the base, and the model has to be one of theirs.
-        for ((model, word) in listOf("g0082" to "layer/models.tsv has no g0082")) desk().let { desk ->
-            check((runCatching { PackSources(desk.module, desk.order, model, LayerDesk.Tools) }.exceptionOrNull() as? PackInputsRefused)?.run { issue == PackInputsIssue.MODEL && word in where } == true) { word }
-            refused++
-        }
+        // A model that names no base has no image here.
+        val bare = desk().let { desk -> runCatching { PackSources(desk.module, desk.order, "g0082", LayerDesk.Tools) }.exceptionOrNull() }
+        check(bare is LayerRefused && bare.issue == LayerIssue.VALUE && bare.where == "devices/g0082/model.toml: [image] base is missing") { "$bare" }
+        refused++
     }
 
     // What a person has looked at. A checking build says path by path what is otherwise and goes on.
@@ -967,18 +959,10 @@ class PackInputsTest {
         refuse(SYSTEM_ROOT, null) { it.named("inventory.tsv") { all -> all.removeAll { row -> row.startsWith("system") } } }
     }
 
-    // A model whose apps have no declared owner and label is not completed from the records.
-    @Test fun undeclared(): Unit = lab.run {
-        for (model in listOf("hb000", "ext4000")) {
-            val desk = desk(model)
-            val sources = sources(desk)
-            fun inputs(labels: AppLabels) = PackInputs(sources.planner, labels, sources.layout, sources.records, sources.packages.contents())
-            check(inputs(AppLabels.every).apps.run { size == sources.layout.entries.size && values.all { it.attributes == ImageAttributes("0644", 0, 0, SYSTEM) } })
-            val e = runCatching { inputs(AppLabels { null }) }.exceptionOrNull()
-            check(e is IllegalArgumentException && e.message == "application row without owner or open label") { "$model ${e ?: "accepted"}" }
-            refused++
-            // The ext4 model is staged in paxExt4Test.
-            if (model != "ext4000") check(stage(desk).checked.labels.verdict == AppLabelVerdict.MATCHES_DECLARATION)
+    // Owner, mode and label are the same for the apps of every recipe, whatever the records say about the files beside them.
+    @Test fun sameAttributes(): Unit = lab.run {
+        for (model in listOf("hb000", "ext4000")) sources(desk(model)).let { sources ->
+            check(PackInputs(sources.planner, sources.layout, sources.records, sources.packages.contents()).apps.run { size == sources.layout.entries.size && values.all { it.attributes == ImageAttributes("0644", 0, 0, SYSTEM) } }) { model }
         }
     }
 
@@ -1042,7 +1026,7 @@ class PackInputsTest {
         val archives = archive(desk.destination)
         val plan = desk.out.resolve("plan.txt")
         audit("plan", desk, plan)
-        val layout = AppLayout.resolve(Planner.load(sources), "eye000").identity
+        val layout = AppLayout.resolve(Planner.load(module), "eye000").identity
         check(Files.readString(plan) == "schema=packwire-plan-v1\nmodelId=$TITAN\nlayoutId=$layout\nbaseArtifactSha256=${digest(Files.readAllBytes(desk.image))}\n" +
             "partition=system\ncapabilitiesSha256=${desk.reviewed[5]}\n") { Files.readString(plan) }
         val none = desk()
@@ -1111,7 +1095,7 @@ class PackInputsTest {
         export("evidence of another census", evidence.copy(nodes = evidence.nodes.map { if (it.relativePath == "system/$CONF") it.copy(kind = ImageMetadataWriter.Kind.DIRECTORY) else it }))
         export("evidence of another tree", evidence.copy(binding = evidence.binding.copy(partition = "vendor")))
         export("an audit without its tree", receipt = checked.copy(checked = checked.checked.copy()))
-        export("audit of another model", layout = AppLayout.resolve(Planner.load(sources), "g0082"))
+        export("audit of another model", layout = AppLayout.resolve(Planner.load(module), "g0082"))
 
         val archives = archive(desk.destination)
         val report = desk.out.resolve("report.tsv")
@@ -1290,8 +1274,7 @@ class PackInputsTest {
         refused({ "PACKREAD DIFFERENT " in it.message.orEmpty() || it is PrepackTreeAudit.Mismatch }) { image(it = desk().also { Files.writeString(it.module.parent.resolve("old/scale.rc"), "SCALED\n") }) }
     }
 
-    // A model whose application plan names neither owner nor label of a package, on a base whose file contexts are asked too.
-    // The declaration of AppLabels stands for both, and every later process takes it from there again.
+    // Another recipe, on a base whose file contexts are asked too.
     @Test fun layerInstall(): Unit = lab.run {
         val model = "hb000"
         val name = "etc/selinux/neutral_contexts"
@@ -1306,7 +1289,8 @@ class PackInputsTest {
             rows += "contexts|check|contexts|.|-|-|-|-|-|$name"
         }) { base -> base["system/etc/selinux"] = LayerDesk.folder(); base["system/$name"] = LayerDesk.file(rules) }
         val admitted = stage(sound)
-        check(admitted.checked.labels.run { verdict == AppLabelVerdict.MATCHES_DECLARATION && rows.size == admitted.layout.entries.size && rows.all { it.actual == ImageAttributes("0644", 0, 0, SYSTEM) } })
+        val nodes = checkNotNull(admitted.checked.tree.checked.tree).entries.associate { it.path to it.node.attributes }
+        check(admitted.layout.entries.all { nodes["system/${it.path}"] == ImageAttributes("0644", 0, 0, SYSTEM) })
         audit("verify", sound, sound.destination, archive(sound.destination), sound.out.resolve("report.tsv"))
         check(Files.readString(sound.out.resolve("report.tsv")).startsWith("PACKREAD EXACT model=$model "))
     }

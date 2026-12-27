@@ -11,17 +11,16 @@ import org.lumen.models.Boundary
 
 /** What the matrix asks beside the loaders and the layer. Those have causes of their own, LayerIssue and PackInputsIssue. */
 internal enum class MatrixIssue {
-    /** The registry has a model that may be built, and the tables have none of it. */ NO_TABLES,
-    /** The tables have a model or a stock that the registry does not declare. */ NOT_DECLARED,
-    /** A table is not the reviewed one, or a digest that rests on it was not renewed. */ PIN,
-    /** A table that has a row for every model or stock lacks one. */ NO_ROW,
+    /** The description of a model, its model.toml or one of a family. */ MODEL,
+    /** A table is about a model that gets no image. */ NOT_DECLARED,
+    /** A table that has a row for every model lacks one. */ NO_ROW,
     /** A row of such a table that nobody can read, or that does not fit the others. */ ROW,
     /** The packages of a model, their places, owners or labels. */ APPS,
     /** A package with a lower version code than the one that went out, or with another name. */ CODE,
     /** A condition that can never hold. */ CONDITION,
     /** A place that two rows want, or one below something that is no directory. */ PATH,
     /** A row that comes too late, so that it undoes the work of an earlier one. */ ORDER,
-    /** What models.tsv has to say about the image of a model and does not. */ FACT,
+    /** What a model has to say about its image and does not. */ FACT,
     /** A word that nobody gives a value. */ WORD,
     /** The programs of the vendor are others than those of the base. */ ABI,
     /** The base is compiled for another kernel than the one of the model. */ KERNEL,

@@ -10,12 +10,14 @@ import java.util.zip.ZipOutputStream
 import org.lumen.imageplan.AppAssignment
 import org.lumen.imageplan.AppBundle
 import org.lumen.imageplan.AppLayout
+import org.lumen.imageplan.AppPlaces
 import org.lumen.imageplan.AppRow
 import org.lumen.imageplan.AppRows
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.digest
+import org.lumen.imageplan.systemlayer.describe
 
 internal fun digest(file: Path): String = digest(Files.readAllBytes(file))
 internal fun copy(from: Path, to: Path) = Files.walk(from).use { all ->
@@ -36,7 +38,7 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
     /** What a model says about its image, beside the recipe that both have. */
     private val facts = mutableMapOf(
         "g0111" to listOf("tag" to "neutral-{v}", "uuid" to "neutral:{tag}:{bid}:{base_sha256}"),
-        "g0058" to listOf("flag" to "contexts", "labels" to "contexts", "uuid" to UUID, "word.hash_seed" to SEED, "word.reserve" to RESERVE))
+        "g0058" to listOf("labels" to "contexts", "uuid" to UUID, "word.hash_seed" to SEED, "word.reserve" to RESERVE))
     /** The packages that both models take, and those of one alone, by the names of their files. */
     val taken: Map<String, List<String>>
     private val table: AppRows
@@ -47,16 +49,17 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
         val sums = Files.readAllLines(fixtures.resolve("MANIFEST.txt")).mapNotNull { Regex("([0-9a-f]{64}) {2}(base[.]\\w+)").matchEntire(it)?.destructured }.associate { (sum, name) -> name to sum }
         check(sums == mapOf("base.img" to digest(image), "base.tsv" to digest(fixtures.resolve("base.tsv")))) { "the base differs from its manifest" }
 
-        for (name in listOf("registry.toml", "app-operations.tsv", "revisions.tsv")) Files.copy(source.resolve("image-plan/$name"), module.resolve(name))
+        models()
+        Files.readString(source.resolve("image-plan/${AppPlaces.TABLE}")).let { place("image-plan/${AppPlaces.TABLE}", it) }
         copy(source.resolve("image-plan/published"), module.resolve("published"))
         Files.writeString(module.resolve("reviews.tsv"), Files.readAllLines(source.resolve("image-plan/reviews.tsv")).first() + "\n")
         records(fixtures.resolve("base.tsv"))
 
-        val planner = Planner.load(module.resolve("registry.toml"))
+        val planner = Planner.load(module)
         // Most apps have one package for both models, and each model has its own of the others.
         table = AppRows(MODELS.flatMap { model -> planner.registry.profiles.getValue(model).apps.build.map { app -> Triple(if (app in ALONE) "$app-$model" else app, app, model) } }.groupBy { it.first }
             .map { (key, all) -> AppRow(key, all[0].second, PackageIdentity("org.lumen.neutral.${key.lowercase().replace('-', '.')}", 1, "1.0"), all.map { it.third }.toSet()) })
-        val assigned = AppAssignment(planner, table) { _, _ -> } // the other models have no packages here
+        val assigned = AppAssignment(planner, table) { model, failure -> throw IllegalStateException(model.id, failure) }
         taken = MODELS.associateWith { assigned.models.getValue(it).producers }
         for (row in table.rows) pack(row.key, "first")
         for (model in MODELS) {
@@ -115,7 +118,7 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
     /** Another value of one fact of [model], with the plans that follow from it. Those of the other models stay as they are. */
     fun fact(model: String, key: String, value: String) {
         facts[model] = facts.getValue(model).map { if (it.first == key) key to value else it }.also { check(it != facts[model]) }
-        tables()
+        models()
         val (plans, report) = module.resolve("layer/plans") to root.resolve("report")
         val before = MODELS.map { it.substringBefore('-') }.filter { it != model }.associateWith { Files.readString(plans.resolve("$it.tsv")) }
         for (old in listOf(plans, report)) Files.walk(old).use { all -> all.toList().asReversed().forEach(Files::delete) }
@@ -123,15 +126,17 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
         check(before.all { (other, text) -> Files.readString(plans.resolve("$other.tsv")) == text }) { "the plan of another model has changed" }
     }
 
-    /** The layer: two files, a directory and the properties. The labels of the model with ext4 come from the file contexts of the base, so it asks those too. */
+    /** The two models with the facts of this checkout about their images. */
+    private fun models() = facts.forEach { (model, own) -> describe(source, root, model, listOf("recipe" to "neutral", "base" to BASE, "epoch" to "{bidepoch}", "budget" to BUDGET) + own) }
+
+    /** The layer: two files, a directory and the properties. The labels of the model with ext4 come from the file contexts of the base, so it asks those too: it is the one that nothing is installed on out of Lumen Live. */
     private fun tables() {
         fun table(name: String, vararg lines: String) = place("image-plan/layer/$name", lines.joinToString("\n", postfix = "\n") { it.replace('|', '\t') })
         val attributes = "0644|0|0|$SYSTEM"
         table("bases.tsv", "layer-bases|2", "base|image|source|product|published|abi|uffd", "$BASE|${digest(image)}|${digest("neutral-source")}|neutral|-|arm64|yes")
-        table("models.tsv", "layer-models|2", "model|key|value", *facts.flatMap { (model, own) -> (listOf("recipe" to "neutral", "base" to BASE, "flag" to "pub", "epoch" to "{bidepoch}", "budget" to BUDGET) + own).map { (key, value) -> "$model|$key|$value" } }.toTypedArray())
         table("recipes/neutral.tsv", "layer-recipe|2", "when|operation|by|path|source|value|mode|uid|gid|label", "*|file|-|build.prop|neutral/props-{codename}.txt|-|$attributes", "*|file|-|etc/neutral.conf|neutral/conf.txt|-|$attributes",
-            "*|directory|-|etc/neutral|-|-|0755|0|0|$SYSTEM", "*|file|-|etc/neutral/more.conf|neutral/conf.txt|-|$attributes", "contexts|check|contexts|.|-|etc/selinux/neutral_contexts|-|-|-|-")
-        table("questions.tsv", "layer-questions|2", "question|recipe|when|times", "contexts|neutral|contexts|1")
+            "*|directory|-|etc/neutral|-|-|0755|0|0|$SYSTEM", "*|file|-|etc/neutral/more.conf|neutral/conf.txt|-|$attributes", "!install|check|contexts|.|-|etc/selinux/neutral_contexts|-|-|-|-")
+        table("questions.tsv", "layer-questions|2", "question|recipe|when|times", "contexts|neutral|!install|1")
         table("left.tsv", "layer-left|2", "recipe|when|state|what", "neutral|*|key|Nothing here is signed.")
         // The packages are none and the property files are nearly empty, so of the policy only its form is left, with one rule.
         table("../policy/rules.tsv", "image-policy|1", "rule|kind|subject|want|write|why", "neutral|no-name|*.neutral|-|-|nothing has this name")

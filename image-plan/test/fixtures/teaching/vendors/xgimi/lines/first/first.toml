@@ -1,0 +1,9 @@
+extends = 'vendors/xgimi'
+[device]
+abi = 'arm64'
+hal_family = 'hidl-gmpf'
+hal_transport = 'hidl'
+apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenUpdater LumenFrameworkOverlay LumenMiracast LumenDsuInstall LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
+
+[image]
+recipe = 'z9x'

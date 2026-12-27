@@ -3,8 +3,7 @@ model	g0147
 recipe	hb
 base	arm32	8cd29498b3b20e52064081381e795985811b93929d0b2d688fe60bc946c60217	f90dc70c30058f51320cabcf981d52912bd7afd50d51ead348acdd3866f8d5eb
 flag	liveonly
-flag	lumen
-flag	pub
+flag	xgimi
 word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
 word.LPROPF	devices/g0147/image/z6xpro_lumen_prop.txt
 word.MODEL_PROPS	devices/g0147/image/lumen_model_prop_mengqinpro.txt

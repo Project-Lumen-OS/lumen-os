@@ -164,7 +164,7 @@ internal fun publishedReport(module: Path, model: String, now: PublishedList, su
     require(summary.one(AnswerRow.MODEL) == listOf(model)) { "BLOCKED: the image is about another model than $model" }
     val version = requireNotNull(summary.one(AnswerRow.LAYER_VERSION)) { "BLOCKED: the summary of the image names no version" }.first()
     val release = !AnswerRow.localVersion(version)
-    val layout = AppLayout.resolve(Planner.load(module.resolve("registry.toml")), model)
+    val layout = AppLayout.resolve(Planner.load(module), model)
     val apps = layout.entries.map { it.path }.toSet()
     val takers = setOfNotNull(PublishedRule.EVERY, model, layout.profile.hardware.line)
     val published = PublishedList.parse(Files.readString(list))

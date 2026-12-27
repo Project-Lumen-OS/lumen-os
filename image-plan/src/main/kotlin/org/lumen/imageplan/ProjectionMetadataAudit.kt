@@ -60,21 +60,21 @@ internal object ProjectionMetadataAudit {
         var label = 0
         for (line in text.dropLast(1).lineSequence()) {
             val row = line.split('\t')
-            demand(row.size == 15, Issue.INVENTORY_SCHEMA)
-            demand(safe(row[0]) && row[5].split('/').all(::safe), Issue.INVENTORY_SCHEMA)
-            demand(octal.matches(row[6]) && declaredId(row[7]) && declaredId(row[8]) && row[9].isNotBlank(), Issue.INVENTORY_SCHEMA)
+            demand(row.size == 13, Issue.INVENTORY_SCHEMA)
+            demand(safe(row[0]) && row[4].split('/').all(::safe), Issue.INVENTORY_SCHEMA)
+            demand(octal.matches(row[5]) && declaredId(row[6]) && declaredId(row[7]) && row[8].isNotBlank(), Issue.INVENTORY_SCHEMA)
             val model = row[0]
             models += model
             nodes.putIfAbsent(model, Kind.DIR)
-            val path = "$model/${row[5]}"
+            val path = "$model/${row[4]}"
             demand(destinations.add(path), Issue.INVENTORY_SCHEMA)
-            demand((row[13] == "-") == (row[14] == "-"), Issue.INVENTORY_SCHEMA)
+            demand((row[11] == "-") == (row[12] == "-"), Issue.INVENTORY_SCHEMA)
             rows++
-            if (row[7] != "-") uid++
-            if (row[8] != "-") gid++
-            if (row[9] != "-") label++
-            if (row[14] == "-") continue
-            demand(digest.matches(row[14]), Issue.INVENTORY_SCHEMA)
+            if (row[6] != "-") uid++
+            if (row[7] != "-") gid++
+            if (row[8] != "-") label++
+            if (row[12] == "-") continue
+            demand(digest.matches(row[12]), Issue.INVENTORY_SCHEMA)
             demand(nodes.putIfAbsent(path, Kind.FILE) == null, Issue.INVENTORY_SCHEMA)
             var parent = path.substringBeforeLast('/')
             while (parent != model) {

@@ -17,7 +17,7 @@ import org.lumen.imageplan.ext4reader.Ext4Lab
 // Modules that are zips around the small neutral file systems of the ext4 reader, and rows of the HB family on a tree of a few neutral
 // nodes. No module and no file of a base.
 private class PayloadLab(fixtures: Path, private val scratch: Path) {
-    private val images = Ext4Lab(fixtures, scratch, scratch)
+    private val images = Ext4Lab(fixtures, scratch)
     private var serial = 0
     var refused = 0
     fun image(name: String) = images.image(name).raw.clone()

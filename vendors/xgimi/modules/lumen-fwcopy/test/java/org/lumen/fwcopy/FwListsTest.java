@@ -61,7 +61,8 @@ final class FwListsTest {
     void theChecksOfTheImagesSayItToo() throws IOException {
         assertThat(rows("vendors/xgimi/lines/hb/image/verify.tsv")).contains("ro.product.ab_ota_partitions=" + FwSet.updateList(FwModel.HB));
         assertThat(rows("vendors/xgimi/lines/x50/image/verify.tsv")).contains("ro.product.ab_ota_partitions=" + FwSet.updateList(FwModel.X50));
-        assertThat(rows("image-plan/layer/models.tsv")).contains(FwSet.updateList(FwModel.Z9X));
+        // The Z9X says it among the words of its image.
+        assertThat(Models.Companion.of(TREE).get("g0082").image("word.AB_OTA")).isEqualTo(FwSet.updateList(FwModel.Z9X));
     }
 
     /** The cells of a table. */

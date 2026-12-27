@@ -106,7 +106,7 @@ internal abstract class AppPackageWork : WorkAction<AppPackageParameters> {
         try {
             val (classes, compiled) = code.get().asFile to resources.get().asFile
             val shared = compiled.resolve(AppResourcesWork.LIST).listedFiles() + classes.resolve(AppCodeWork.LIST).listedFiles()
-            demand(PackageCheck.shared(sources.resources() + sources.code(), shared).map { "$it is not the one of the package whose classes it takes, by registry.toml they are the same" })
+            demand(PackageCheck.shared(sources.resources() + sources.code(), shared).map { "$it is not the one of the package whose classes it takes, and `projector` of their models says that they are the same" })
             val dex = classes.resolve("classes.dex").takeIf { it.isFile }
             val own: File? = if (tmdbKey.isPresent) secret(tmdbKey.get().asFile, work) else null
             val linked = work.resolve("linked.apk")

@@ -4,33 +4,52 @@ package org.lumen.imageplan.systemlayer
 import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.AppLayout
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.Registry
 import org.lumen.imageplan.digest
+import org.lumen.models.Model
+import org.lumen.models.Models
 
 private const val SYSTEM = "u:object_r:system_file:s0"
 private const val LIB = "u:object_r:system_lib_file:s0"
 
-/** The rows of one more model [id] in the table [models]: every fact of [model] but for the keys of [own], which come behind them. */
-internal fun sister(models: Path, model: String, id: String, vararg own: Pair<String, String>): List<String> =
-    (Files.readAllLines(models).drop(2).map { it.split('\t') }.filter { cells -> cells[0] == model && own.none { it.first == cells[1] } }.map { it[1] to it[2] } + own).map { (key, value) -> "$id\t$key\t$value" }
+/** The model.toml of [id] in a [checkout]. */
+internal fun modelFile(checkout: Path, id: String): Path = checkout.resolve("devices/$id/model.toml")
+
+/** These facts with [own] in the place of theirs. An empty text takes one away. */
+internal fun List<Pair<String, String>>.having(vararg own: Pair<String, String>) = filter { (key, _) -> own.none { it.first == key } } + own.filter { it.second.isNotEmpty() }
+
+/**
+ * Puts the model [id] of the checkout [from] into [checkout], with [facts] as the only words about its image beside those of its apps. One that is not there is [like] under another name. The families come too.
+ */
+internal fun describe(from: Path, checkout: Path, id: String, facts: List<Pair<String, String>>, like: String = id) {
+    val source = Models.of(from).model(like)
+    for (family in source.families) checkout.resolve(family.file).let { Files.createDirectories(it.parent); Files.writeString(it, Files.readString(from.resolve(family.file))) }
+    val text = Files.readString(from.resolve(source.own.file)).replace(Regex("(?m)^without = .*\n"), "").replace(Regex("(?ms)^\\[image]\n.*?(?=^\\[|\\z)"), "").replace(like, id).replace(like.uppercase(), id.uppercase())
+    val apps = listOf(Registry.PROJECTOR, Registry.TEST_APPS, Registry.VERSION_CODE).mapNotNull { key -> source.image(key)?.let { key to it } }
+    val file = modelFile(checkout, id).also { Files.createDirectories(it.parent) }
+    Files.writeString(file, "without = '${(source.own.without + Model.IMAGE).joinToString(" ")}'\n$text\n[image]\n" + (apps + facts).joinToString("") { (key, value) -> "${if ('.' in key) "'$key'" else key} = '$value'\n" })
+}
 
 /**
  * A small recipe with a part, and the tables and the inputs that belong to it. All of it is made up here: no input is a file of a layer, and the functions behind the edits
  * are neutral ones too. A case changes [files], [facts] or [rows] and calls [write], so that the reviewed plan agrees again, or it changes a written file.
  */
-internal class LayerDesk(val root: Path, private val layout: AppLayout) {
+internal class LayerDesk(val root: Path, private val layout: AppLayout, /** The checkout that the model is of. */ private val from: Path = Here.teachingCheckout) {
     val checkout: Path = root.resolve("checkout")
     val module: Path = checkout.resolve("image-plan")
     val layer: Path = module.resolve("layer")
     val plan: Path = layer.resolve("recipes/neutral.tsv")
     val part: Path = layer.resolve("parts/more.tsv")
-    val models: Path = layer.resolve("models.tsv")
     val bases: Path = layer.resolve("bases.tsv")
     val duties: Path = layer.resolve(LayerTables.DUTIES)
     val left: Path = layer.resolve(LayerTables.LEFT)
     val model = layout.profile.id
+    /** What says something about it. */
+    val models: Path = modelFile(checkout, model)
     /** The reviewed plan. */
     val plans: Path = layer.resolve(LayerTables.planFile(model))
 
@@ -46,18 +65,18 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
     /** The digest of the file that is published and read, if it is another one than the recorded image. */
     var published: String? = null
 
-    /** The facts about the model, beside its recipe. */
-    val facts = mutableListOf("base" to "neutral", "flag" to "ota", "flag" to "pub", "flag" to "xgimi", "word.PROPF" to "old/x50_prop_pub.txt", "word.MPROPF" to "old/x50_model_prop.txt", "mark" to "# neutral mark", "uffd" to "yes")
+    /** The facts about the image of the model, beside its recipe. Its flags are those of a model of xgimi with the installer and the updates. */
+    val facts = mutableListOf("base" to "neutral", "word.PROPF" to "old/x50_prop_pub.txt", "word.MPROPF" to "old/x50_model_prop.txt", "mark" to "# neutral mark", "uffd" to "yes")
 
     /** What nobody does for the neutral images: when, state and one sentence. */
-    val lacks = mutableListOf("ota|key|A neutral package is not signed.", "xgimi|stock-data|A neutral file is not compared with a device.", "pub|input-missing|A neutral list is not there.", "*|open|Nobody looks at the neutral light.")
+    val lacks = mutableListOf("ota|key|A neutral package is not signed.", "xgimi|stock-data|A neutral file is not compared with a device.", "install|input-missing|A neutral list is not there.", "*|open|Nobody looks at the neutral light.")
     /** How often each question is asked: question, when, times. Without it the table has what the [rows] ask. */
     var asked: List<String>? = null
 
     /** The tags of the rows that stand in the part. */
     private val included = setOf("mkdir2", "label2", "label3", "exists", "scale", "again", "script", "extra", "conf", "absent", "empty2")
     /** The condition of the rows with a [tag]. */
-    private fun condition(tag: String) = if (tag == "props") "xgimi" else if (tag in included && tag != "mkdir2") "*" else "pub"
+    private fun condition(tag: String) = if (tag == "props") "xgimi" else if (tag in included && tag != "mkdir2") "*" else "install"
 
     /** tag, operation, by, path, source, mode, uid, gid, label and, if there is one, value. The tag says in which table the row stands and under which condition. With two tags a directory stands in two rows, and only the second one has its label. */
     val rows = mutableListOf("remove|remove|-|.|remove.txt|-|-|-|-", "mkdir2,label2|directory|-|etc/neutral|-|0755|0|0|$SYSTEM", "mkdir2,label3|directory|-|etc/neutral/deep|-|0755|0|0|$LIB",
@@ -85,7 +104,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
         for (table in listOf(plan, part, plans)) Files.createDirectories(table.parent)
         for (directory in Files.list(checkout).use { it.toList() }.filter { it != module }) Files.walk(directory).use { it.toList() }.asReversed().forEach(Files::delete)
         for ((name, text) in files) place(name).let { Files.createDirectories(it.parent); Files.writeString(it, text) }
-        Files.writeString(models, "layer-models\t2\nmodel\tkey\tvalue\n" + (listOf("recipe" to "neutral") + facts).joinToString("") { (key, value) -> "$model\t$key\t$value\n" })
+        describe(from, checkout, model, listOf("recipe" to "neutral") + facts)
 
         Files.writeString(bases, "layer-bases\t2\nbase\timage\tsource\tproduct\tpublished\tabi\tuffd\nneutral\t${base.first}\t${base.second}\tneutral\t${published ?: "-"}\tarm64\tyes\n")
 
@@ -95,7 +114,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
             val written = mutableListOf("layer-recipe\t2")
             if (own.any { "neutral_exec" in rows[it] }) written += "type\tneutral_exec"
             written += head
-            fun include() { written += "pub\tinclude\t-\t-\tmore\t-\t-\t-\t-\t-" }
+            fun include() { written += "install\tinclude\t-\t-\tmore\t-\t-\t-\t-\t-" }
             for (row in own) {
                 // The part stands before the first row that comes after its rows.
                 if (!inPart && written.none { "\tinclude\t" in it } && (0 until row).any { it !in own }) include()
@@ -113,6 +132,10 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
         Files.writeString(left, "layer-left\t2\nrecipe\twhen\tstate\twhat\n" + lacks.joinToString("") { "neutral\t${it.replace('|', '\t')}\n" })
         return review()
     }
+
+    /** One more model with the facts of the first one, but for [own], see [having]. One of the checkout behind this desk is that one, and any other name is given to the first one. */
+    fun sister(id: String, vararg own: Pair<String, String>, facts: List<Pair<String, String>> = this.facts) =
+        describe(from, checkout, id, listOf("recipe" to "neutral") + facts.having(*own), if (Files.exists(modelFile(from, id))) id else model)
 
     /** Takes the plan of the tables as they are now for the reviewed one. Tables that are refused before that question have none. */
     fun review(): LayerDesk {

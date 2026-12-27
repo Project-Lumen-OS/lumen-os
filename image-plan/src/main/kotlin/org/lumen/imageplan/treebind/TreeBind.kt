@@ -26,7 +26,6 @@ import org.lumen.imageplan.treebind.TreeBindPart.*
 
 // AppLayout destinations are relative to the system root, and only a system base is proven.
 private const val SYSTEM = "system"
-private const val LABEL_TEMPLATE = "{LABEL}"
 
 /** What a description was made for. An audit binding alone names neither the model nor the source. */
 internal data class TreeBindKey(val model: String, val sourceId: String, val binding: Binding)
@@ -172,7 +171,7 @@ internal class TreeBind(
         for (placement in placements) {
             val after = byPath[placement.path]?.after
             if (after == null || after.payload !is Payload.Regular) reject(CHANGE_MISSING, DELTA, placement.path)
-            demand(agrees(placement.attributes, after.attributes), CHANGE_ATTRIBUTES, DELTA, placement.path)
+            demand(placement.attributes == after.attributes, CHANGE_ATTRIBUTES, DELTA, placement.path)
         }
         for (path in other) demand(path in byPath, CHANGE_MISSING, DELTA, path)
         val required = placements.map { it.path }.toSet() + other
@@ -185,11 +184,6 @@ internal class TreeBind(
             demand(path in required || newParent, CHANGE_UNDECLARED, DELTA, path)
         }
     }
-
-    // A layout may leave the owner or label open. The audit requires them resolved in the delta.
-    private fun agrees(layout: ImageAttributes, delta: ImageAttributes): Boolean = layout.mode == delta.mode &&
-        (layout.uid == null || layout.uid == delta.uid) && (layout.gid == null || layout.gid == delta.gid) &&
-        (layout.label == null || layout.label == LABEL_TEMPLATE || layout.label == delta.label)
 }
 
 private class TreeBindSession(

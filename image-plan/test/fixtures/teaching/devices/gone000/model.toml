@@ -1,0 +1,10 @@
+extends = 'vendors/xgimi'
+[facts]
+code = 'GONE000'
+name = 'Teaching GONE000'
+id = 'gone000'
+slug = 'gone000'
+
+[device]
+vendor_firmware = 'v1.0.1'
+image = 'none'

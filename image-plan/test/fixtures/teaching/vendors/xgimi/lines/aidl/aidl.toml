@@ -1,0 +1,9 @@
+extends = 'vendors/xgimi'
+[device]
+abi = 'arm32'
+hal_family = 'aidl-gmpf'
+hal_transport = 'aidl'
+apps = 'LumenProjector LumenFrameworkOverlay LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+
+[image]
+recipe = 'hb'

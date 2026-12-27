@@ -95,7 +95,7 @@ fun fetchedInputs(table: String): Map<String, String> = table.lines().drop(1).fi
  * a base of somebody and [signed] what came back for the order of signOrder.
  */
 fun imageGround(image: LocalImage, module: File, programs: Iterable<File>, apps: File, commit: String?, own: File?, signed: File?): String {
-    val made = programs.filter { it.isFile }.sortedBy { it.name }.map { "${it.name} ${ImageTables.program(it)}" }
+    val made = programs.filter { it.isFile }.sortedBy { it.name }.map { "${it.name} ${imageDigest(it)}" }
     // Which packages the model gets. Their bytes are compared one by one.
     val packages = apps.resolve(AppIndex.INDEX).readLines().map { it.split('\t') }.filter { image.model in it[5].split(',') }.map { it.take(6).joinToString(" ") }
     // The files themselves are in inputs.tsv. The table says which ones they are, and without it a signed image would pass for the unsigned one of the same inputs.

@@ -38,19 +38,15 @@ internal const val APPS = "build/apps/packages"
 internal class ImageJob(private val module: Path, private val work: Path, private val options: Map<String, String>, private val env: Map<String, String>,
                         private val say: (String) -> Unit, /** Where the tables of the models are. */
                         private val tables: Path = env["LUMEN_TABLES"]?.takeIf { it.isNotBlank() }?.let { Path.of(it).resolve("image-plan") } ?: module,
-                        /**
-                         * The reviewed registry. A case may ask with another one. The digests of the review are a part of the programs, so tables of another commit have others: `check` has held them to their own
-                         * review on main, and stage.yml asks for that before.
-                         */
-                        private val reviewed: () -> Planner = { tables.resolve("registry.toml").let { if (tables == module) Planner.load(it) else Planner.unreviewed(it) } }, private val host: () -> HostNow = { hostNow(module) }) {
+                        /** The models of that checkout. A case may ask with other ones. */
+                        private val models: () -> Planner = { Planner.load(tables) }, private val host: () -> HostNow = { hostNow(module) }) {
     private val inputs by lazy { ImageInputs.of(env, { rules.planner.registry }, { rules.recipes }) }
     /** Only in a rehearsal with neutral files in the place of the checkout. */
     private val directory get() = inputs as? NeutralInputs
     private val state by lazy { HostState.of(env, inputs) }
     private val rules by lazy {
-        val planner = reviewed()
-        Rules(planner, recipesOf(tables.resolve("layer")), admittedModels(tables.resolve("ci/stable-admitted.tsv"), planner.registry),
-            LiveStarts.load(tables.resolve("registry.toml"), planner.registry), waveOf(tables.resolveSibling(WAVE)))
+        val planner = models()
+        Rules(planner, recipesOf(planner.registry), admittedModels(tables.resolve("ci/stable-admitted.tsv"), planner.registry), LiveStarts.of(planner.registry), waveOf(tables.resolveSibling(WAVE)))
     }
     private val run by lazy { Run.of(env) }
     private val handover by lazy { Path.of(env["LUMEN_IMAGE_HANDOVER"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_IMAGE_HANDOVER is not set")) }
@@ -180,7 +176,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
             val profile = registry.profiles[image.model] ?: refuse("${image.model} is not declared any more")
             val against = rules.answer(profile, ImageForm(Choice.Model(image.model), plan.kind, null, asked), today, releases).against(plan.kind)
             need(against.isEmpty(), "${image.model} may not go out by the rules of today: ${against.distinct().joinToString(", ")}")
-            val closed = image.ways - waysOf(rules.planner, rules.starts, profile)
+            val closed = image.ways - waysOf(rules.starts, profile)
             need(closed.isEmpty(), "${image.model} may not go out by the rules of today: ${closed.joinToString(" ") { it.name.lowercase() }} is closed")
         }
     }

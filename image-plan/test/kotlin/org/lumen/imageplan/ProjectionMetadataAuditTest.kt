@@ -60,7 +60,7 @@ internal object ProjectionMetadataAuditTest {
         val collectionMode = envelope("collection-mode")
         Files.setAttribute(collectionMode.resolve("trees"), "unix:mode", 0x3c0)
         reject("collection-special-bit", Issue.MODE) { verify(collectionMode) }
-        for ((column, name) in listOf(7 to "uid", 8 to "gid", 9 to "selinux")) {
+        for ((column, name) in listOf(6 to "uid", 7 to "gid", 8 to "selinux")) {
             val edited = envelope("index-$name")
             val index = edited.resolve("inventory.tsv")
             val text = Files.readString(index)

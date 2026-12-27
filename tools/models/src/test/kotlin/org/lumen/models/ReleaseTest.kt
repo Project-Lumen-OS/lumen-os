@@ -34,6 +34,9 @@ class ReleaseTest {
         wrong(ONE, "starts: TWO001 v1.0.1 is no pair of this model", "'ONE001 v1.0.1 catalog", "'TWO001 v1.0.1 catalog")
         wrong(ONE, "install: \"ONE001 v1.0.2\" is no code, stock and word", "'ONE001 v1.0.2 dry'", "'ONE001 v1.0.2'")
         wrong(TWO, "has the unknown decision MAYBE", "OUTSIDE_WAVE", "MAYBE")
+        // The word alone does not hold a model that has a way onto the projector.
+        wrong(TWO, "the model is on hold, so its install_flow is live and its ota_engine none", "OUTSIDE_WAVE", "HOLD")
+        assertThat(models(edit(LIVE, "LIVE_ONLY" to "HOLD"))["live001"].release.decision).isEqualTo(Decision.HOLD)
         wrong(TWO, "has an unknown key beta", "decision = 'OUTSIDE_WAVE'", "decision = 'OUTSIDE_WAVE'\nbeta = 'yes'")
     }
 

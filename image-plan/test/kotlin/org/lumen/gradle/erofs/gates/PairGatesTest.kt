@@ -25,7 +25,6 @@ import org.lumen.imageplan.ImageMetadataWriter.VerifiedNode
 import org.lumen.imageplan.PrepackTreeAudit
 import org.lumen.imageplan.PrepackTreeAudit.Binding
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packchain.archive
 import org.lumen.imageplan.packwire.PackWirePlanExport
 import org.lumen.imageplan.paxexport.PaxExport
@@ -151,7 +150,7 @@ private fun commonOf(lab: GatesLab, model: String) = lab.common(model)
 
 class PairGatesTest {
     @TempDir lateinit var scratch: Path
-    private val lab by lazy { GatesLab(PackChainTables(Here.teachingTables), scratch.toRealPath()) }
+    private val lab by lazy { GatesLab(Here.teaching, scratch.toRealPath()) }
 
     @Test fun ownPlan(): Unit = lab.run {
         for (make in listOf(::chainOf, ::commonOf)) {

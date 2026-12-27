@@ -52,7 +52,7 @@ class SystemBaseProof(private val registry: Registry, reviewedBases: Collection<
         } catch (_: IllegalArgumentException) {
             return unconfirmed(BaseProofReason.UNKNOWN_SELECTION)
         }
-        if (profile.boundary == Boundary.HOLD || profile.routes.image == "none") {
+        if (profile.boundary == Boundary.HOLD) {
             return unconfirmed(BaseProofReason.IMAGE_HELD)
         }
         if (candidate == null) return missing(BaseProofReason.NO_INPUT)

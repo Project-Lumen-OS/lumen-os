@@ -1,0 +1,27 @@
+[facts]
+code = 'OTHER000'
+name = 'Teaching OTHER000'
+id = 'other000'
+slug = 'other000'
+
+[device]
+vendor_firmware = '1.0.0.1'
+vendor = 'other'
+name = '{name}'
+models = '{code}'
+platform = 'teaching'
+abi = 'arm64'
+image_fs = 'erofs'
+slots = 'ab-virtual'
+hal_family = 'jmgo-hidl'
+hal_transport = 'hidl'
+install_flow = 'live'
+ota_engine = 'none'
+apps = 'LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenFrameworkOverlay LumenProjector'
+
+[image]
+recipe = 'x50'
+projector = 'kd11cn'
+
+[release]
+decision = 'NEVER_PUBLISHED'

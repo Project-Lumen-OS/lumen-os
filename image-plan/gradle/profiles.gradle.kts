@@ -1,12 +1,12 @@
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
-// What a model is stands in devices/<model>/model.toml and in the files of its families, see devices/README.md. The tables of this module about every model are made of them.
+// What a model is stands in devices/<model>/model.toml and in the files of its families, see devices/README.md. The planner reads them, and the sources of the apps about every model are made of them.
 val planner = extra["planner"] as FileCollection
 
 tasks.register<JavaExec>("modelTables") {
     group = "planning"
-    description = "Ask whether the descriptions of the models hold together, and compare every table about them, those of this module, those of the apps and the published one, with the files model.toml, or write the tables with -PmodelTablesWrite=true."
+    description = "Ask whether the descriptions of the models hold together, and compare what is made of them, the sources of the apps and the tables that others read, with the files model.toml, or write it with -PmodelTablesWrite=true."
     classpath = planner
     mainClass.set("org.lumen.imageplan.profile.ModelTablesKt")
     maxHeapSize = "128m"
@@ -35,7 +35,7 @@ tasks.register<JavaExec>("modelFiles") {
     args(projectDir.parentFile, made)
 }
 // With the word above the tables are written before anything reads them.
-tasks.named { it in setOf("validateRegistryInputs", "reviewedReport", "layerReport", "matrixCheck", "assembleApps") }.configureEach { mustRunAfter("modelTables") }
+tasks.named { it in setOf("layerReport", "matrixCheck", "assembleApps") }.configureEach { mustRunAfter("modelTables") }
 
 // Which menu rows only some firmwares have, and which hash they answer, is known to the app alone, so the matrix and the rules ask its classes. They are plain Java.
 val firmwareRows = tasks.register<JavaCompile>("firmwareRows") {

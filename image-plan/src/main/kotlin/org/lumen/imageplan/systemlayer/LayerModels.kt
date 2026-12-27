@@ -9,6 +9,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 import java.util.UUID
+import org.lumen.models.Model
 
 /** The format of every table in layer/ and of the texts that are made of them. It stands in their first line. */
 internal const val LAYER_FORMAT = "2"
@@ -22,19 +23,22 @@ internal const val LAYER_FORMAT = "2"
 internal data class LayerGround(val name: String, val image: String, val source: String, val product: String, val file: String = image, val abi: String? = null, val uffd: Boolean? = null)
 
 /**
- * What models.tsv says about one model. [words] have the names of [LayerTerm], [mark] is the comment line above its properties, [uuid] the template of the old
+ * What [LayerFacts] say about one model, on its base. [words] have the names of [LayerTerm], [flags] are those of the model, [mark] is the comment line above its properties, [uuid] the template of the old
  * descriptor. It needs the [tag]. [contexts] is true if the labels, modes and owners of the files come from the contexts and the
  * rules of Android and not from the recipe. [uffd] is whether the stock kernel has CONFIG_USERFAULTFD: yes, no, or [UNREAD] if nobody has seen its configuration.
  * [clusters] is true if its EROFS image is packed in clusters of 64 KiB.
  */
-internal class LayerModel(val id: String, val recipe: String, val base: LayerGround, val flags: Set<String>, val words: Map<String, String>, val mark: String?, val uuid: String?, val tag: String?, val epoch: String?, val budget: Long?, val contexts: Boolean, val uffd: String? = null, val clusters: Boolean = false) {
+internal class LayerModel(val id: String, val recipe: String, val base: LayerGround, val flags: Set<String>, val words: Map<String, String>, val mark: String?, val uuid: String?, val tag: String?, val epoch: String?, val budget: Long?, val contexts: Boolean, val uffd: String? = null, val clusters: Boolean = false, private val source: Model? = null) {
     val facts: List<Pair<String, String>> = listOf("layer-plan" to LAYER_FORMAT, "model" to id, "recipe" to recipe, "base" to base.run { "$name\t$image\t$source" }) + flags.sorted().map { "flag" to it } + words.toSortedMap().map { "word.${it.key}" to it.value } +
         listOfNotNull(mark?.let { "mark" to it }, uuid?.let { "uuid" to it }, tag?.let { "tag" to it }, epoch?.let { "epoch" to it }, budget?.let { "budget" to "$it" }, if (contexts) "labels" to "contexts" else null, if (clusters) "cluster" to CLUSTER else null)
+
+    /** The file of the checkout that says [key] of [Model.IMAGE], or the one where it is missing. Null for a model that comes from no file. */
+    fun file(key: String): String? = source?.run { origin(Model.IMAGE, key) ?: own.file }
 
     /** The mode of a script below `etc/`, for which the tables say [SCRIPT]. init starts each one as `/system/bin/sh FILE`, so it makes no difference on a projector. */
     val script get() = if (contexts) "0644" else "0755"
 
-    /** Its image has ext4, and models.tsv has its UUID. */
+    /** Its image has ext4, and the model says its UUID. */
     val ext4 get() = uuid != null && layerNames(uuid).isEmpty()
 
     fun holds(condition: String) = layerHolds(condition, flags)
@@ -49,9 +53,17 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
         const val SCRIPT = "script"
         /** The only other size of a cluster than one block, in bytes. */
         const val CLUSTER = "65536"
-        /** Flags of images for a trial. No model of the tables has one. */
-        val tried = setOf("stage", "image", "test")
         val condition = Regex("\\*|!?[a-z][a-z0-9_]*([,|]!?[a-z][a-z0-9_]*)*")
+
+        /** The model on the base that it names, one of [bases]. */
+        fun of(model: Model, bases: Map<String, LayerGround>): LayerModel {
+            val facts = LayerFacts.of(model)
+            fun wrong(fact: LayerFact, what: String): Nothing = throw LayerRefused(LayerIssue.VALUE, "${model.origin(Model.IMAGE, fact.key) ?: model.own.file}: [${Model.IMAGE}] ${fact.key} $what")
+            val recipe = facts[LayerFact.RECIPE] ?: wrong(LayerFact.RECIPE, "is missing")
+            val base = facts[LayerFact.BASE] ?: wrong(LayerFact.BASE, "is missing")
+            return LayerModel(model.id, recipe, bases[base] ?: wrong(LayerFact.BASE, "is $base, and bases.tsv has ${bases.keys.joinToString(" ")}"), facts.flags, facts.words, facts[LayerFact.MARK], facts[LayerFact.UUID], facts[LayerFact.TAG],
+                facts[LayerFact.EPOCH], facts[LayerFact.BUDGET]?.toLong(), facts[LayerFact.LABELS] == "contexts", facts[LayerFact.UFFD], facts[LayerFact.CLUSTER] != null, model)
+        }
     }
 }
 
@@ -61,9 +73,9 @@ internal fun layerHolds(condition: String, flags: Set<String>) = condition == "*
 /** The flags that a condition names. */
 internal fun layerFlags(condition: String): Set<String> = condition.split(',', '|').map { it.removePrefix("!") }.toSet() - "*"
 
-/** The keys of models.tsv beside the words, with the shape of a value. */
+/** The keys of [Model.IMAGE] that the layer and the packers read, beside the words, with the shape of a value. */
 internal enum class LayerFact(shape: String) {
-    /** As the records of an image can name them. */ RECIPE("[a-z][a-z0-9-]*"), BASE("[a-z][a-z0-9-]{0,19}"), /** Of the stock kernel. */ UFFD("yes|no|${LayerModel.UNREAD}"), FLAG("[a-z][a-z0-9_]*"), MARK("# .+"), UUID(".+"), TAG(".+"),
+    /** As the records of an image can name them. */ RECIPE("[a-z][a-z0-9-]*"), BASE("[a-z][a-z0-9-]{0,19}"), /** Of the stock kernel. */ UFFD("yes|no|${LayerModel.UNREAD}"), MARK("# .+"), UUID(".+"), TAG(".+"),
     EPOCH("[1-9][0-9]{0,11}|\\{[a-z]+}"), BUDGET("[1-9][0-9]{0,11}"), LABELS("recipe|contexts"), /** Of the packed image. */ CLUSTER(LayerModel.CLUSTER);
 
     val key = name.lowercase()
@@ -75,42 +87,27 @@ internal enum class LayerFact(shape: String) {
     }
 }
 
-/** models.tsv as facts by model and key. Every module that reads the table reads it here. */
-internal class LayerFacts private constructor(private val all: Map<String, List<String>>) {
-    val flags: Set<String> get() = all[LayerFact.FLAG.key].orEmpty().toSet()
-    /** By the name in the table. */
-    val words: Map<String, String> get() = all.filterKeys { it.startsWith(LayerFact.WORD) }.entries.associate { it.key.removePrefix(LayerFact.WORD) to it.value.single() }
-    operator fun get(fact: LayerFact): String? = all[fact.key]?.single()
-    operator fun get(term: LayerTerm): String? = all[LayerFact.WORD + term.table]?.single()
+/** What a model says about its image, the table [Model.IMAGE], and its [flags]. Every program that needs one of these facts has it from here. */
+internal class LayerFacts private constructor(private val facts: Map<String, String>, val flags: Set<String>) {
+    /** By the name in the tables. */
+    val words: Map<String, String> = facts.filterKeys { it.startsWith(LayerFact.WORD) }.mapKeys { it.key.removePrefix(LayerFact.WORD) }
+    operator fun get(fact: LayerFact): String? = facts[fact.key]
+    operator fun get(term: LayerTerm): String? = words[term.table]
 
     companion object {
-        const val KIND = "layer-models"
-        val header = listOf("model", "key", "value")
-        private val id = Regex("[a-z][a-z0-9_-]*")
+        /** Keys of the same table that others read, see Registry. */
+        private val others = setOf("projector", "test_apps", "version_code")
+        private val word = Regex(".+")
 
-        /** The rows below the header, or all of them if there is none. With one, the line in front of it has to name this format. */
-        fun rows(text: String): List<List<String>> = text.lines().filter { it.isNotEmpty() }.map { it.split('\t') }.let { rows ->
-            val at = rows.indexOf(header)
-            require(at < 1 || rows.first() == listOf(KIND, LAYER_FORMAT)) { "BLOCKED: models.tsv has another format than $LAYER_FORMAT" }
-            rows.drop(at + 1)
-        }
-
-        /** [refuse] gets the issue, the model and, if it is about one fact, its key and its value. */
-        fun read(rows: List<List<String>>, refuse: (LayerIssue, String, String?, String?) -> Nothing): Map<String, LayerFacts> {
-            rows.firstOrNull { it.size != header.size }?.let { refuse(LayerIssue.CELLS, it.first(), null, null) }
-            val models = linkedMapOf<String, LayerFacts>()
-            for ((model, own) in rows.groupBy { it[0] }) {
-                if (!id.matches(model)) refuse(LayerIssue.VALUE, model, null, null)
-                if (rows.indexOfLast { it[0] == model } - rows.indexOfFirst { it[0] == model } >= own.size) refuse(LayerIssue.ROWS, model, null, null)
-                val facts = own.groupBy({ it[1] }, { it[2] })
-                for ((key, values) in facts) {
-                    val fact = LayerFact.entries.singleOrNull { it.key == key }
-                    val shape = if (fact != null) fact.shape else if (key.startsWith(LayerFact.WORD) && LayerTerm.fact(key.removePrefix(LayerFact.WORD)) != null) Regex(".+") else null
-                    if (shape == null || !values.all(shape::matches) || fact == LayerFact.FLAG && values.any(LayerModel.tried::contains) || (if (fact == LayerFact.FLAG) values.distinct() else values.take(1)).size != values.size) refuse(LayerIssue.VALUE, model, key, values.first())
-                }
-                models[model] = LayerFacts(facts)
+        /** Refuses a key that nobody reads, and a value that is none. */
+        fun of(model: Model): LayerFacts {
+            val facts = model.table(Model.IMAGE) - others
+            for ((key, value) in facts) {
+                val known = LayerFact.entries.singleOrNull { it.key == key }?.shape ?: word.takeIf { key.startsWith(LayerFact.WORD) && LayerTerm.fact(key.removePrefix(LayerFact.WORD)) != null }
+                if (known == null) throw LayerRefused(LayerIssue.VALUE, "${model.origin(Model.IMAGE, key)}: [${Model.IMAGE}] $key is no key, see LayerFact and LayerTerm")
+                if (!known.matches(value)) throw LayerRefused(LayerIssue.VALUE, "${model.origin(Model.IMAGE, key)}: [${Model.IMAGE}] $key is $value, and it has the form $known")
             }
-            return models
+            return LayerFacts(facts, model.flags)
         }
     }
 }
@@ -118,7 +115,7 @@ internal class LayerFacts private constructor(private val all: Map<String, List<
 // What an image is called and which time it has. The plan, the packers and the checks of an image have it from here.
 
 /**
- * What the tables of a model give an image beside its files: the time [epoch], the text [uuid] behind its UUID, which for ext4 is the UUID itself, and
+ * What a model gives its image beside its files: the time [epoch], the text [uuid] behind its UUID, which for ext4 is the UUID itself, and
  * there the [hashSeed] of the directory hashes too. Null is what nobody has recorded, and nothing follows from it. A name in braces is one of [words], which can hold
  * others, or a value of the image: its version, its build id and its base. Whoever names an image takes it from here and has no rule of his own.
  */
@@ -148,7 +145,7 @@ internal class LayerStamps(private val epoch: String? = null, private val uuid: 
         private val shape = Regex("[A-Za-z0-9._:-]+")
         private val itself = Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
-        /** What the rows of [model] say, null if they say nothing about any of the three. */
+        /** What the [facts] of [model] say, null if they say nothing about any of the three. */
         fun of(model: String, facts: LayerFacts): LayerStamps? {
             val (epoch, uuid, seed) = listOf(facts[LayerFact.EPOCH], facts[LayerFact.UUID], facts[LayerTerm.HASH_SEED])
             val words = facts.words + listOfNotNull(facts[LayerFact.TAG]?.let { LayerTerm.TAG.table!! to it }, LayerTerm.CODENAME.table!! to model)
@@ -172,7 +169,7 @@ internal fun layerMinute(build: String): LocalDateTime = LocalDateTime.parse(bui
 internal fun layerSeconds(minute: LocalDateTime): Long = minute.toEpochSecond(ZoneOffset.UTC)
 private val layerMinutes = DateTimeFormatter.ofPattern("uuuuMMddHHmm").withResolverStyle(ResolverStyle.STRICT)
 
-/** The free room of an ext4 image, 64 MiB, as the Android build gives it to a system image. word.reserve of a model can name another one that [layerReserveFits]. */
+/** The free room of an ext4 image, 64 MiB, as the Android build gives it to a system image. `word.reserve` of a model can name another one that [layerReserveFits]. */
 internal const val LAYER_EXT4_RESERVE = 64L * 1024 * 1024
 
 /** No group of an ext4 file system is smaller. mke2fs leaves out a last one that would be. */

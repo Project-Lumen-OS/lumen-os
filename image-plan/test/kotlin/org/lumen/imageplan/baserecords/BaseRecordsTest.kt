@@ -127,8 +127,7 @@ private class Places(val build: Path, val sources: Path, val second: Path, val s
     val stage: Path get() = at("$PLACE/system")
 }
 
-private class BaseLab(module: Path, private val scratch: Path) {
-    val registry: Path = module.resolve("registry.toml")
+private class BaseLab(val module: Path, private val scratch: Path) {
     private val fixture = GZIPInputStream(Files.newInputStream(Here.buildout.resolve("base.img.gz"))).use { it.readAllBytes() }.also {
         val named = Regex("(?m)^([0-9a-f]{64}) {2}base\\.img$").find(Files.readString(Here.buildout.resolve("MANIFEST.txt")))
         check(digest(it) == named!!.groupValues[1]) { "the synthetic image differs from its manifest" }
@@ -254,22 +253,20 @@ class BaseRecordsTest {
         refused += 3
     }
 
-    // The one table of the bases in the module, and the one that says which base a model has.
+    // The one table of the bases in the module, and the base that each model names.
     @Test fun bases(): Unit = lab.run {
-        val module = registry.parent
         val tables = LayerTables.load(module.resolve("layer"))
         check(tables.models.values.all { it.base == tables.bases[it.base.name] } && tables.models.getValue("g0111").base.name == "arm64" && tables.bases.getValue("arm64").product == "generic_arm64") { "${tables.bases}" }
         val head = "layer-bases\t2\nbase\timage\tsource\tproduct\tpublished\tabi\tuffd\n"
         val sound = "${head}one\t${hex.reversed()}\t$hex\tneutral\t-\tarm64\tyes\n"
         val layer = fresh()
-        Files.writeString(layer.resolve("models.tsv"), "layer-models\t2\nmodel\tkey\tvalue\ng0001\trecipe\tneutral\ng0001\tbase\tone\n")
         Files.writeString(layer.resolve("questions.tsv"), "layer-questions\t2\nquestion\trecipe\twhen\ttimes\n")
         Files.writeString(layer.resolve("left.tsv"), "layer-left\t2\nrecipe\twhen\tstate\twhat\n")
-        fun load(text: String) = Files.writeString(layer.resolve("bases.tsv"), text).let { LayerTables.load(layer).bases }
+        fun load(text: String) = Files.writeString(layer.resolve("bases.tsv"), text).let { LayerTables.load(layer, all = emptyList()).bases }
         check(load(sound) == mapOf("one" to LayerGround("one", hex.reversed(), hex, "neutral", abi = "arm64", uffd = true)))
         val second = "two\t${digest("image")}\t${digest("two")}\tneutral\t-\tarm32\tno\n"
         check(load(sound + second).keys == setOf("one", "two"))
-        for ((where, text) in listOf("last line end" to sound.trimEnd(), "needs base image source product" to sound.replace("source\tproduct", "product\tsource"), "g0001 base" to head, "line 3" to sound.replace("one", "One"),
+        for ((where, text) in listOf("last line end" to sound.trimEnd(), "needs base image source product" to sound.replace("source\tproduct", "product\tsource"), "line 3" to sound.replace("one", "One"),
             "line 3" to sound.replace("neutral", "../neutral"), "line 3" to sound.replace(hex, hex.drop(1)), "line 3" to sound.replace("\tneutral", ""), "line 4" to sound + "\n", "base twice" to sound + second.replace("two", "one"),
             "source twice" to sound + second.replace(digest("two"), hex), "image twice" to sound + second.replace(digest("image"), hex.reversed()))) {
             val e = runCatching { load(text) }.exceptionOrNull()

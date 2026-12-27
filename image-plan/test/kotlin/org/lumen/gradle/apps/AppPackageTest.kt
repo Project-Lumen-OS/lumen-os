@@ -7,6 +7,8 @@ import java.util.zip.ZipFile
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.lumen.gradle.modelText
+import org.lumen.gradle.modelsOf
 
 // The table of the packages, the sources of one and the questions to a finished one. Small neutral files, no Android SDK and no build.
 
@@ -17,7 +19,7 @@ private fun fresh() = scratch.resolve("${serial++}").fresh()
 private fun refused(reason: String, action: () -> Unit) = runCatching(action).exceptionOrNull().let { check(it?.message == reason) { "expected: $reason\ngot: $it" } }
 private fun same(found: List<String>, vararg wanted: String) = check(found == wanted.asList()) { "expected ${wanted.asList()}\ngot $found" }
 
-private const val REGISTRY = "[model_m1]\nprojector = 'one'\n\n[model_m2]\nprojector = 'one'\n\n[model_m3]\nprojector = 'two'\n\n[model_m4]\nbrand = 'x'\n"
+private val MODELS = modelsOf(mapOf("m1" to "one", "m2" to "one", "m3" to "two", "m4" to null).mapValues { (id, build) -> modelText(id, image = build?.let { mapOf("projector" to it) }.orEmpty()) })
 private const val ROWS = "key\tapp\tmodel\nHome\tLumenHome\tm1\nUp\tLumenUp\tm1\nUpOld\tLumenUp\tm2\nProjector-m1\tLumenProjector\tm1\nProjector-m2\tLumenProjector\tm2\nProjector-m3\tLumenProjector\tm3\n"
 
 private val plain = mapOf("AndroidManifest.xml" to "<manifest/>", "src/a/B.java" to "b", "src/a/A.java" to "a", "res/values/s.xml" to "s", "assets/x/one.tsv" to "1", "assets/f.ttf" to "font")
@@ -80,7 +82,7 @@ class AppPackageTest {
     @BeforeEach fun place(@TempDir place: File) { scratch = place.canonicalFile }
 
     @Test fun table() {
-        val table = PackageTable(ROWS, REGISTRY)
+        val table = PackageTable(ROWS, MODELS)
         // Two models with one build of the Projector share its code. Every other package has its own.
         same(table.rows.map { "${it.key} ${it.code}" }, "Home Home", "Up Up", "UpOld UpOld", "Projector-m1 Projector-one", "Projector-m2 Projector-one", "Projector-m3 Projector-two")
         same(table.asked("LumenUp, Home").map { it.key }, "Home", "Up", "UpOld")
@@ -88,10 +90,10 @@ class AppPackageTest {
         val end = ". The apps are LumenHome, LumenProjector, LumenUp. One of several packages of an app has its own key in apps/packages.tsv."
         refused("There is no app LumenHom$end") { table.asked("LumenHom,Up") }
         refused("Name an app with -Papp=$end") { table.asked(" ,") }
-        refused("apps/packages.tsv:1: the columns are key, app and model") { PackageTable(ROWS.replace("model\n", "line\n"), REGISTRY) }
-        refused("apps/packages.tsv:3: a row is a key, an app and a model") { PackageTable(ROWS.replace("Up\tLumenUp\tm1", "Up\tLumenUp"), REGISTRY) }
-        refused("apps/packages.tsv:4: the key Up is there twice") { PackageTable(ROWS.replace("UpOld", "Up"), REGISTRY) }
-        refused("apps/packages.tsv:7: registry.toml names no projector for m4") { PackageTable(ROWS.replace("m3", "m4"), REGISTRY) }
+        refused("apps/packages.tsv:1: the columns are key, app and model") { PackageTable(ROWS.replace("model\n", "line\n"), MODELS) }
+        refused("apps/packages.tsv:3: a row is a key, an app and a model") { PackageTable(ROWS.replace("Up\tLumenUp\tm1", "Up\tLumenUp"), MODELS) }
+        refused("apps/packages.tsv:4: the key Up is there twice") { PackageTable(ROWS.replace("UpOld", "Up"), MODELS) }
+        refused("apps/packages.tsv:7: m4 has no projector in [image]") { PackageTable(ROWS.replace("m3", "m4"), MODELS) }
     }
 
     // Whatever would be missing in the package without a word is refused, and so are sources that are not there.

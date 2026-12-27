@@ -39,7 +39,7 @@ data class TrialVersion(val tries: ReleaseVersion, val number: Int) {
 }
 
 /**
- * How a version becomes the number that an installed system compares. registry.toml names the rule of a model if it is not the usual one, and the contract
+ * How a version becomes the number that an installed system compares. `version_code` in the table image of a model names its rule if it is not the usual one, and the contract
  * of the layer holds it to the texts of its recipe. Null where a rule has no number for a version: a beta goes to 49 and a candidate to 48.
  */
 enum class VersionCode {

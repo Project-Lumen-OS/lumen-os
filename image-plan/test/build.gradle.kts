@@ -2,7 +2,7 @@
 // image-plan/test: the tests of image-plan, of its task types (packaging-tasks) and of the programs behind the workflows (ci).
 //   ./gradlew :image-plan-test:check                              all of them
 //   ./gradlew :image-plan-test:test --tests '*MatrixTest'         one subject, or one case: --tests '*MatrixTest.sound'
-// No base, no package and no image: the files are neutral ones, and the tables are the teaching ones (fixtures/registry) or those of the checkout, see Here.kt. What starts the pinned packers of an image is
+// No base, no package and no image: the files are neutral ones, and the models are the teaching ones (fixtures/teaching) or those of the checkout, see Here.kt. What starts the pinned packers of an image is
 // left out with the reason where a computer has others.
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.lumen.gradle.TreeArg
@@ -42,7 +42,7 @@ configurations.create("lab") {
 /** What a rehearsal of image.yml copies as the checkout of a computer: the workflows, the programs behind them and the tables of the models, and nothing else. */
 val rehearsed = tasks.register<Sync>("rehearsedCheckout") {
     from(rootDir) {
-        include(".github/workflows/*.yml", "build-logic/build.gradle.kts", "gradle/**", "image-plan/**", "tools/release/wave.tsv", "devices/**/*.toml", "vendors/**/*.toml")
+        include(".github/workflows/*.yml", "build-logic/build.gradle.kts", "gradle/**", "image-plan/**", "tools/release/wave.tsv", "devices/**/*.toml", "devices/*/certs/platform.x509.pem", "vendors/**/*.toml")
         exclude("**/build/**", "**/.gradle/**", "**/*.md", "image-plan/src/**", "image-plan/test/**", "image-plan/ci/src/**", "image-plan/packaging-tasks/**")
     }
     into(layout.buildDirectory.dir("checkout"))
@@ -73,7 +73,7 @@ tasks.test {
         key = "lumen.tree"
         tree = rootDir.path
         reads.from(fileTree(rootDir) {
-            include("inputs.lock", "image-plan/*.toml", "image-plan/*.tsv", "image-plan/gradle/images.gradle.kts", "image-plan/gradle/pax-stream.gradle.kts", "image-plan/test/fixtures/**", "keys/public/*.x509.pem", "devices/*/certs/*.x509.pem",
+            include("inputs.lock", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml", "vendors/**/image/keylayout/*", "vendors/**/image/idc/*", "image-plan/*.tsv", "image-plan/apps/places.tsv", "image-plan/gradle/images.gradle.kts", "image-plan/gradle/pax-stream.gradle.kts", "image-plan/test/fixtures/**", "keys/public/*.x509.pem", "devices/*/certs/*.x509.pem",
                 "devices/_image/bare_apps.tsv", "vendors/xgimi/image/**/keylayout/**", ".github/workflows/*.yml")
             for (folder in listOf("layer", "policy", "bases", "published", "contracts")) include("image-plan/$folder/**")
         })

@@ -1,6 +1,6 @@
 # Property edits of every image of the RS30 recipe: RS30, MIRA, AURA and Dangbei. The format is described in
 # vendors/xgimi/lines/x50/image/x50_prop.txt. One file for every model:
-# @NAME@, @TAGP@, @CODENAME@ and @MODEL@ are words of the model (image-plan/layer/models.tsv).
+# @NAME@, @TAGP@, @CODENAME@ and @MODEL@ are words of the model (its table image).
 # What adb may do is no row here: the policy of every image writes it (image-plan/policy). The stock vendor/build.prop of
 # the family says ro.adb.secure=0, and only product/etc/build.prop is read after it. Network debugging is
 # the user's switch (All settings > For developers, NetworkAdb).

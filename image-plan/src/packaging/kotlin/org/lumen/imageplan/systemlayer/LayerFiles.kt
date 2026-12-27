@@ -6,6 +6,9 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 import org.lumen.imageplan.systemlayer.LayerIssue.*
+import org.lumen.models.Decision
+import org.lumen.models.Model
+import org.lumen.models.Models
 
 /**
  * Where the files of a layer lie. A row names a file by its path in the [checkout]. Two first directories are none of the checkout: "made/" is what the build
@@ -31,6 +34,9 @@ internal class LayerFiles(checkout: Path, private val made: List<Path> = emptyLi
     fun names(folder: String): List<String> = checkout.resolve(folder).takeIf { LayerPlan.direct(folder) && Files.isDirectory(it, NOFOLLOW_LINKS) }?.let { place ->
         Files.list(place).use { all -> all.filter { Files.isRegularFile(it, NOFOLLOW_LINKS) }.map { "${it.fileName}" }.toList() }.filter(LayerPlan.name::matches).sorted()
     }.orEmpty()
+
+    /** The models of the checkout that get an image. */
+    fun models(): List<Model> = Models.of(checkout).built.filter { it.release.decision != Decision.HOLD }
 
     private fun place(file: String): Path? = when {
         file.startsWith(MADE) -> made.map { it.resolve(file.removePrefix(MADE)) }.firstOrNull { Files.exists(it, NOFOLLOW_LINKS) }

@@ -16,13 +16,15 @@ import org.lumen.gradle.erofs.localimage.report
 import org.lumen.gradle.erofs.localimage.summary
 import org.lumen.gradle.erofs.packwire.registerPackWire
 import org.lumen.gradle.erofs.paxreceipt.registerPaxReceipt
+import org.lumen.gradle.modelText
+import org.lumen.gradle.modelsOf
 import org.lumen.gradle.suite.StepEnd
 import org.lumen.gradle.suite.buildWitness
 import org.lumen.gradle.suite.witnessed
+import org.lumen.imageplan.Planner
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.imageanswers.AnswerRow as Row
 import org.lumen.imageplan.packchain.PackChainSample
-import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packchain.PackExt4
 import org.lumen.imageplan.packchain.PackExt4Facts
 import org.lumen.imageplan.packchain.archive
@@ -33,7 +35,7 @@ import org.lumen.imageplan.systemlayer.LayerGround
 import org.lumen.imageplan.systemlayer.LayerModel
 
 /** The real gates and the real task in one project. The producers before them are placeholders, whose files are made by the real code. */
-internal class Ext4TaskChecks(private val lab: Ext4Lab, private val tables: PackChainTables) {
+internal class Ext4TaskChecks(private val lab: Ext4Lab, private val planner: Planner) {
     private class Wired(val pack: PaxExt4Pack, val tar: Path, val result: Path) {
         /** What the packer says about itself, which is all that the next step goes by. */
         val end: StepEnd? get() = pack.project.buildWitness().get().end(pack.path)
@@ -43,7 +45,7 @@ internal class Ext4TaskChecks(private val lab: Ext4Lab, private val tables: Pack
     private fun run(vararg tasks: Task) { for (task in tasks) for (action in task.actions.toList()) action.execute(task) }
 
     private fun wired(profile: ErofsProfile = ErofsProfile.PAX_EXT4_V1, revision: String = "unsigned", version: String = E2FS_VERSION, maker: String = MKE2FS.sha, lost: Boolean = true, confirmed: Boolean = true): Wired {
-        val sample = PackChainSample(tables, "eye000", true, capabilities = mapOf("bin/neutral-ping" to 0xc0uL, "bin/neutral-run" to 0xc0uL),
+        val sample = PackChainSample(planner, "eye000", true, capabilities = mapOf("bin/neutral-ping" to 0xc0uL, "bin/neutral-run" to 0xc0uL),
             moreDirectories = if (lost) setOf(LOST) else emptySet())
         val root = lab.fresh()
         val plan = root.resolve("plan.txt").also(sample::plan)
@@ -156,9 +158,9 @@ internal class Ext4TaskChecks(private val lab: Ext4Lab, private val tables: Pack
 }
 
 /** The way of a model with ext4 from its audited tree to the answer about its image, and the answers themselves. */
-internal class Ext4ChainChecks(private val lab: Ext4Lab, private val tables: PackChainTables) {
+internal class Ext4ChainChecks(private val lab: Ext4Lab, private val planner: Planner) {
     private fun sample(model: String, container: PackContainer, change: (String, Node) -> Node = { _, node -> node }) =
-        PackChainSample(tables, model, true, change = change, capabilities = mapOf("bin/neutral-ping" to 0xc0uL), moreDirectories = setOf(LOST), container = container)
+        PackChainSample(planner, model, true, change = change, capabilities = mapOf("bin/neutral-ping" to 0xc0uL), moreDirectories = setOf(LOST), container = container)
 
     fun containers() {
         // Neither container is taken for the other one, whichever is asked for.
@@ -183,13 +185,13 @@ internal class Ext4ChainChecks(private val lab: Ext4Lab, private val tables: Pac
         fun model(uuid: String? = UUID, vararg words: Pair<String, String> = arrayOf("hash_seed" to SEED, "reserve" to "1048576")) =
             LayerModel("ext4000", "neutral", LayerGround("neutral", "0".repeat(64), "0".repeat(64), "neutral"), setOf("pub"), mapOf(*words), mark = null, uuid = uuid, tag = null, epoch = null, budget = null, contexts = true)
         facts.requireModel(model())
-        fun other(reason: String, model: LayerModel) = lab.refused("BLOCKED: pack inputs: IMAGE_MODEL $reason for ext4000") { facts.requireModel(model) }
-        other("the image has uuid $UUID, and models.tsv $SEED", model(uuid = SEED))
-        other("the image has uuid $UUID, and models.tsv none", model(uuid = null))
-        other("the image has hash_seed $SEED, and models.tsv $UUID", model(words = arrayOf("hash_seed" to UUID, "reserve" to "1048576")))
-        other("the image has hash_seed $SEED, and models.tsv none", model(words = arrayOf("reserve" to "1048576")))
-        other("models.tsv has no reserve", model(words = arrayOf("hash_seed" to SEED)))
-        lab.refusedAs({ it.startsWith("BLOCKED: pack inputs: IMAGE_MODEL the image has ") && it.endsWith(" free blocks, and models.tsv wants 67108864 bytes for ext4000") }, "free blocks") { facts.requireModel(model(words = arrayOf("hash_seed" to SEED, "reserve" to "67108864"))) }
+        fun other(reason: String, model: LayerModel) = lab.refused("BLOCKED: pack inputs: IMAGE_MODEL $reason") { facts.requireModel(model) }
+        other("the image has uuid $UUID, and the model ext4000 $SEED", model(uuid = SEED))
+        other("the image has uuid $UUID, and the model ext4000 none", model(uuid = null))
+        other("the image has hash_seed $SEED, and the model ext4000 $UUID", model(words = arrayOf("hash_seed" to UUID, "reserve" to "1048576")))
+        other("the image has hash_seed $SEED, and the model ext4000 none", model(words = arrayOf("reserve" to "1048576")))
+        other("the model ext4000 has no reserve", model(words = arrayOf("hash_seed" to SEED)))
+        lab.refusedAs({ it.startsWith("BLOCKED: pack inputs: IMAGE_MODEL the image has ") && it.endsWith(" free blocks, and the model ext4000 wants 67108864 bytes") }, "free blocks") { facts.requireModel(model(words = arrayOf("hash_seed" to SEED, "reserve" to "67108864"))) }
         // Another digest than the packer reported, and an image of another tree of the same model.
         check(PackExt4.check(sound.layout, receipt, sound.evidence, "0".repeat(64), made.image.toRealPath()).verdict == PackReadCompare.Verdict.REJECTED)
         val other = sample("ext4000", PackContainer.EXT4) { path, node -> if (path == "etc/neutral.conf") node.copy(attributes = node.attributes.copy(mode = "0600")) else node }
@@ -201,8 +203,8 @@ internal class Ext4ChainChecks(private val lab: Ext4Lab, private val tables: Pac
     fun answers() {
         val model = "ext4000"
         val base = "a".repeat(64)
-        fun image(reserve: Long = Ext4Order.SYSTEM_RESERVE) = LocalImage.of(listOf("layer-models\t2", "model\tkey\tvalue", "ext4000\tepoch\t$EPOCH", "ext4000\tuuid\t$UUID", "ext4000\tword.hash_seed\t$SEED", "ext4000\tword.reserve\t$reserve").joinToString("\n", postfix = "\n"),
-            model, "ext4", "0.0.0", "202612170949", base)
+        fun image(reserve: Long = Ext4Order.SYSTEM_RESERVE) = LocalImage.of(modelsOf(mapOf(model to modelText(model, mapOf("image_fs" to "ext4"), mapOf("epoch" to "$EPOCH", "uuid" to UUID, "word.hash_seed" to SEED, "word.reserve" to "$reserve"))))[model],
+            "0.0.0", "202612170949", base)
         val order = image()
         check(order.identity.mkfsVersion == E2FS_VERSION && order.identity.target == PackagingTarget("local", "$model", "unsigned") && order.makers == (MKE2FS.sha to E2FSCK.sha))
         val text = "NEUTRAL TEXT, NOT AN IMAGE\n".toByteArray()

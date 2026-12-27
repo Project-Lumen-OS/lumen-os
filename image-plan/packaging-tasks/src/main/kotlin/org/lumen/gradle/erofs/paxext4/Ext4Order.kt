@@ -46,7 +46,7 @@ internal data class Ext4Order(val epochSeconds: Long, val uuid: String, val hash
         /**
          * UUID and hash seed as build_image derives them for a system image: from the fingerprint that its property file names. The Android
          * build gave it ro.system.build.fingerprint for the base. The images of the Play 6 were made with a property file that has none, [fingerprint]
-         * is null then, and all of them have the same two values. models.tsv has them.
+         * is null then, and all of them have the same two values. The model has them.
          */
         fun ofFingerprint(fingerprint: String?): Pair<String, String> {
             require(fingerprint == null || fingerprint.isNotEmpty() && fingerprint.all { it in '!'..'~' }) { "Invalid fingerprint" }

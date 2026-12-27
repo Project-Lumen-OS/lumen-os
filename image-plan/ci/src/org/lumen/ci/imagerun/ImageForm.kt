@@ -12,7 +12,7 @@ import org.lumen.imageplan.Registry
  * a beta, for our own projectors, see TrialVersion.
  */
 enum class Kind(val goesOut: Boolean) { CHECK(false), TRIAL(false), BETA(true), STABLE(true) }
-/** Lumen Live starts the image, and an installed system updates itself to it. Whoever has started it live may install it for good where revisions.tsv allows that. */
+/** Lumen Live starts the image, and an installed system updates itself to it. Whoever has started it live may install it for good where `install` of its model allows that. */
 enum class Way { OTA, LIVE }
 
 internal sealed interface Choice {
@@ -133,7 +133,7 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
         private fun choice(word: String, registry: Registry): Choice {
             need(word != Choice.NOTHING && word.isNotBlank(), "choose a model, a family, a brand or all")
             need(word.none { it in ",;+ \t\n" }, "target is one word, several belong into the field models")
-            need(word !in registry.excluded, "$word is excluded")
+            need(word !in registry.described, "$word is only described and has no image")
             registry.profiles.values.singleOrNull { word in it.members && word != it.id }?.let { refuse("$word runs the image of ${it.id}, choose ${it.id}") }
             need(word in Choice.words(registry), "unknown model or family")
             return when {

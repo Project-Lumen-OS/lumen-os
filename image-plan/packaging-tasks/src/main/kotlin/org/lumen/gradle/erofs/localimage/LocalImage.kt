@@ -25,9 +25,12 @@ import org.lumen.imageplan.imageanswers.ImageAnswer
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
 import org.lumen.imageplan.systemlayer.LayerModel
+import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerStamps
 import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.imageplan.systemlayer.layerImageUuid
+import org.lumen.models.FileSystem
+import org.lumen.models.Model
 
 // What an image is ordered as and the answers about it, apart from gradle/images.gradle.kts so that they can be checked.
 // Everything here is about one local image. None of it is a permission to install, sign or release.
@@ -37,8 +40,8 @@ fun imageNote(signed: Boolean) = if (signed) "local, with signed packages, no pe
 
 /**
  * What the recipe of a model fixes about one image beside its files: the time and the UUID, and for ext4 the start value of its directory hashes and its free room. Nobody chooses any of
- * them. They follow from layer/models.tsv, the version, the build id and the base, so the same order has the same image. [madeOf] is the text behind the UUID, null for ext4, whose UUID
- * the table has as it is. [budget] is the most bytes that the image may have, and [clusters] says that it is packed in clusters of 64 KiB.
+ * them. They follow from the model, the version, the build id and the base, so the same order has the same image. [madeOf] is the text behind the UUID, null for ext4, whose UUID
+ * the model has as it is. [budget] is the most bytes that the image may have, and [clusters] says that it is packed in clusters of 64 KiB.
  */
 class LocalImage private constructor(val model: String, val container: String, val version: String, val build: String, val base: String, /** The SHA-256 of the file that is read as the base, see LayerGround. */ val baseFile: String, /** Whether the files that came back from the signing computer are in it. */ val signed: Boolean, val identity: PreparedErofsIdentity, val madeOf: String?,
     private val seed: String?, private val room: Long?, val budget: Long?, private val clusters: Boolean) {
@@ -50,31 +53,32 @@ class LocalImage private constructor(val model: String, val container: String, v
     val makers: Pair<String, String> get() = if (ext4) MKE2FS.sha to E2FSCK.sha else PaxErofsProfile.PAX_LZ4HC_NOINLINE_V1.run { mkfsSha256 to fsckSha256 }
 
     companion object {
-        /** The name of the base of [model] in the text of layer/models.tsv. */
-        fun baseOf(models: String, model: String): String = requireNotNull(facts(models, model)?.get(LayerFact.BASE)) { "BLOCKED: layer/models.tsv has no base for $model" }
+        /** The name of the base of [model]. */
+        fun baseOf(model: Model): String = facts(model)[LayerFact.BASE] ?: lacks(model, LayerFact.BASE.key)
 
-        /** From the text of layer/models.tsv. [base] is the SHA-256 of the recorded image of the base, and [baseFile] that of the published one. */
-        fun of(models: String, model: String, container: String, version: String, build: String, base: String, baseFile: String = base, signed: Boolean = false): LocalImage {
-            val facts = requireNotNull(facts(models, model)) { "BLOCKED: layer/models.tsv has no $model" }
-            val stamps = requireNotNull(LayerStamps.of(model, facts)) { "BLOCKED: layer/models.tsv has no time and no UUID for $model" }
-            val seconds = requireNotNull(stamps.seconds(build)?.takeIf { it in 1..4_294_967_295L }) { "BLOCKED: layer/models.tsv has no epoch for $model" }
+        /** [base] is the SHA-256 of the recorded image of the base, and [baseFile] that of the published one. */
+        fun of(model: Model, version: String, build: String, base: String, baseFile: String = base, signed: Boolean = false): LocalImage {
+            val facts = facts(model)
+            val stamps = LayerStamps.of(model.id, facts) ?: lacks(model, "${LayerFact.EPOCH.key} and no ${LayerFact.UUID.key}")
+            val seconds = stamps.seconds(build)?.takeIf { it in 1..4_294_967_295L } ?: lacks(model, LayerFact.EPOCH.key)
             val madeOf = stamps.name(version, build, base)
-            val uuid = requireNotNull(stamps.fixed ?: madeOf?.let(::layerImageUuid)) { "BLOCKED: layer/models.tsv has no uuid for $model" }
-            val ext4 = container == "ext4"
-            require(ext4 == (stamps.fixed != null)) { "BLOCKED: $model has an image with $container, and its uuid in layer/models.tsv is ${if (ext4) "a text" else "that of an ext4 image"}" }
+            val uuid = stamps.fixed ?: madeOf?.let(::layerImageUuid) ?: lacks(model, LayerFact.UUID.key)
+            val ext4 = model.fileSystem == FileSystem.EXT4
+            require(ext4 == (stamps.fixed != null)) { "BLOCKED: ${model.id} has an image with ${model.fileSystem.word}, and its uuid is ${if (ext4) "a text" else "that of an ext4 image"}" }
             val tool = PaxErofsProfile.PAX_LZ4HC_NOINLINE_V1.let { if (ext4) E2FS_VERSION to E2FS_VERSION else it.mkfsVersion to it.fsckVersion }
             // The name goes into the summary. It never looks like that of a release.
-            val identity = PreparedErofsIdentity(PackagingTarget(LOCAL, model, UNSIGNED), seconds, uuid, "local-$version-$build", tool.first, tool.second)
+            val identity = PreparedErofsIdentity(PackagingTarget(LOCAL, model.id, UNSIGNED), seconds, uuid, "local-$version-$build", tool.first, tool.second)
             fun bytes(name: String, value: String?) = value?.let { requireNotNull(it.toLongOrNull()) { "BLOCKED: nobody says how many bytes the $name $it is" } }
-            val room = if (ext4) requireNotNull(bytes("reserve", facts[LayerTerm.RESERVE])) { "BLOCKED: layer/models.tsv has no reserve for $model" } else null
-            val seed = if (ext4) requireNotNull(stamps.hashSeed) { "BLOCKED: layer/models.tsv has no hash_seed for $model" } else null
+            val room = if (ext4) bytes("reserve", facts[LayerTerm.RESERVE]) ?: lacks(model, "word.reserve") else null
+            val seed = if (ext4) stamps.hashSeed ?: lacks(model, "word.hash_seed") else null
             // The packer would refuse the same order, but only behind the stage and the archive.
             if (ext4) try { Ext4Order(seconds, uuid, seed!!, room!!) } catch (refusal: IllegalArgumentException) { throw IllegalArgumentException("BLOCKED: the order of the ext4 image: ${refusal.message}", refusal) }
-            return LocalImage(model, container, version, build, base, baseFile, signed, identity, madeOf, seed, room, bytes("budget", facts[LayerFact.BUDGET]), facts[LayerFact.CLUSTER] == LayerModel.CLUSTER)
+            return LocalImage(model.id, model.fileSystem.word, version, build, base, baseFile, signed, identity, madeOf, seed, room, bytes("budget", facts[LayerFact.BUDGET]), facts[LayerFact.CLUSTER] == LayerModel.CLUSTER)
         }
 
-        /** What the table says about [model], null if it has no row of it. It is read by the class that the planner reads it with, and the stage checks all of it. */
-        private fun facts(models: String, model: String): LayerFacts? = LayerFacts.read(LayerFacts.rows(models)) { issue, id, key, _ -> throw IllegalArgumentException("BLOCKED: models.tsv $issue ${listOfNotNull(id, key).joinToString(" ")}") }[model]
+        private fun lacks(model: Model, key: String): Nothing = throw IllegalArgumentException("BLOCKED: ${model.id} has no $key in [${Model.IMAGE}]")
+        /** What [model] says, read by the class that the planner reads it with. The stage checks all of it. */
+        private fun facts(model: Model): LayerFacts = try { LayerFacts.of(model) } catch (refused: LayerRefused) { throw IllegalArgumentException("BLOCKED: ${refused.where}", refused) }
     }
 }
 

@@ -29,7 +29,6 @@ import org.lumen.imageplan.ImageMetadataWriter.Kind
 import org.lumen.imageplan.ImageMetadataWriter.VerifiedInventory
 import org.lumen.imageplan.ImageMetadataWriter.VerifiedNode
 import org.lumen.imageplan.packchain.NEUTRAL_CAPABILITIES
-import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packchain.PackHandoff
 import org.lumen.imageplan.packchain.PackRouteIssue
 import org.lumen.imageplan.packchain.PackRouteRejected
@@ -92,7 +91,7 @@ private fun GatesLab.refused(issue: Issue, block: () -> Any?) = refused("image m
 
 class CapabilityGatesTest {
     @TempDir lateinit var scratch: Path
-    private val lab by lazy { GatesLab(PackChainTables(Here.teachingTables), scratch.toRealPath()) }
+    private val lab by lazy { GatesLab(Here.teaching, scratch.toRealPath()) }
 
     // The stored value, by three encoders that share no code: planner, receipt check and these bytes.
     @Test fun value(): Unit = lab.run {

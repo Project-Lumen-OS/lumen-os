@@ -3,9 +3,8 @@ model	g0130
 recipe	hb
 base	arm32	8cd29498b3b20e52064081381e795985811b93929d0b2d688fe60bc946c60217	f90dc70c30058f51320cabcf981d52912bd7afd50d51ead348acdd3866f8d5eb
 flag	install
-flag	lumen
 flag	ota
-flag	pub
+flag	xgimi
 word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
 word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 word.LPROPF	devices/g0130/image/hb_lumen_prop.txt

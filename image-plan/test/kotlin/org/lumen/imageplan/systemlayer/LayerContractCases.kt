@@ -3,7 +3,6 @@ package org.lumen.imageplan.systemlayer
 
 import java.nio.file.Path
 import org.lumen.imageplan.imageanswers.AnswerRow
-import org.lumen.imageplan.publishedFlags
 import org.lumen.models.VersionCode
 
 // Whether the words, the texts and the functions of a layer agree. What the real tables make of them is asked by matrixCheck. Here the code is asked alone, and then with a neutral recipe.
@@ -30,7 +29,7 @@ private class NeutralCall(val path: String, val value: String?, val sources: Lis
         check(sources.size in editor.sources) { editor.word }
         val desk = LayerRowDesk(scratch).also { for ((path, text) in files) it.put("system/$path", text) }
         val facts = LayerTerm.entries.filter { it.origin == LayerOrigin.FACT }.associate { it.table!! to "neutral" }
-        for (flags in publishedFlags.values.let { it + listOf(emptySet(), it.flatten().toSet()) }.distinct())
+        for (flags in listOf(emptySet(), setOf("ota", "install"), setOf("liveonly"), setOf("ota", "install", "liveonly")))
             editor.run(desk.call(path, value, sources.mapIndexed { index, text -> "input$index" to text.bytes() }), LayerWords(neutralModel(flags, facts), records))
     }
 }
@@ -90,8 +89,8 @@ internal fun layerContractFaults(desk: (LayerDesk.() -> Unit) -> LayerDesk) {
     finds(asking("*\tprop-list\tbuild.prop\ta.txt"))
     finds(asking("*\tprop-list\tbuild.prop\tb.txt"), "old/verify.tsv reads the file b.txt, which is no input of the row")
     fun block(text: String) = desk { files["block.tsv"] = text; rows.add(20, "logger|edit|props-block|product/etc/build.prop|old/block.tsv,old/conf.txt|-|-|-|-|tag=t") }
-    finds(block("*\tline\ta=1\n"), "models.tsv has no word.LPROPF, which props-block hands on")
-    finds(block("*\trows\t{PROPF}\n"), "models.tsv has no word.LPROPF, which props-block hands on", "old/block.tsv reads the file x50_prop_pub.txt, which is no input of the row")
+    finds(block("*\tline\ta=1\n"), "the model has no word.LPROPF, which props-block hands on")
+    finds(block("*\trows\t{PROPF}\n"), "the model has no word.LPROPF, which props-block hands on", "old/block.tsv reads the file x50_prop_pub.txt, which is no input of the row")
     // A channel is a device and a variant, and another device needs code.
     fun channel(name: String) = desk { files["update.txt"] = "a=1\n"; facts += "word.ota_channel" to name; rows += "verify|check|update-props|.|update.txt|-|-|-|-|{ota_channel}" }
     finds(channel("hb-test"))

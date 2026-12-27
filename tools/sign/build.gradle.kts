@@ -25,7 +25,7 @@ tasks.withType<KotlinCompile>().configureEach { friendPaths.from(formats) }
 tasks.compileTestKotlin { friendPaths.from(project(":image-plan-test").layout.buildDirectory.dir("classes/kotlin/test")) }
 
 // What the program knows about the models.
-tasks.processResources { from("keys.tsv", rootDir.resolve("image-plan/layer/signing.tsv"), rootDir.resolve("image-plan/registry.toml")) }
+tasks.processResources { from("keys.tsv", rootDir.resolve("image-plan/layer/signing.tsv")) }
 
 tasks.jar {
     archiveFileName = "signer.jar"

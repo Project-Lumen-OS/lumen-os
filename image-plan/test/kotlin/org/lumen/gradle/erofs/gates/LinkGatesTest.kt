@@ -21,7 +21,6 @@ import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.packchain.PackChainTables
 
 // What PackWire and PaxReceipt have to refuse about symbolic links before anything is packaged. Every fault is put into a delivery
 // or exchanged between two of them, and the complete reason is compared.
@@ -63,7 +62,7 @@ private fun GatesLab.prepared(d: Delivery): Wired = wired(d).also { it.end(it.pl
 
 class LinkGatesTest {
     @TempDir lateinit var scratch: Path
-    private val lab by lazy { GatesLab(PackChainTables(Here.teachingTables), scratch.toRealPath()) }
+    private val lab by lazy { GatesLab(Here.teaching, scratch.toRealPath()) }
 
     @Test fun control(): Unit = lab.run {
         for (links in listOf(false, true)) {

@@ -25,12 +25,12 @@ import org.lumen.gradle.suite.witnessed
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.packchain.PackChainSample
-import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packchain.archive
 import org.lumen.imageplan.treebind.TreeBindReceipt
 import org.lumen.imageplan.treebind.TreeBindRoot
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.imageplan.Planner
 
 // What all cases of gatesTest share: a delivery that the real producers wrote and both contracts, PackWire and PaxReceipt, accepted as
 // a whole, and the two ways to ask them again after a fault. Neutral trees only: no image, no packer, no approval.
@@ -141,8 +141,7 @@ internal class Wired(
         get() = project.tasks.getByName("consumer").let { (it.outputs as TaskOutputsInternal).upToDateSpec.isSatisfiedBy(it as TaskInternal) }
 }
 
-internal class GatesLab(private val tables: PackChainTables, private val scratch: Path) {
-    val planner = tables.planner
+internal class GatesLab(val planner: Planner, private val scratch: Path) {
     private var serial = 0
     var refusals = 0
         private set
@@ -151,7 +150,7 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
 
     /** The neutral sample. Its apps differ from version to version, its links and its files with a capability do not. */
     fun sample(model: String = FIRST, links: Boolean = true, capabilities: Map<String, ULong> = emptyMap(), system: TreeBindRoot = TreeBindRoot.PARTITION,
-               change: (String, Node) -> Node = { _, node -> node }) = PackChainSample(tables, model, links, change, system = system, capabilities = capabilities)
+               change: (String, Node) -> Node = { _, node -> node }) = PackChainSample(planner, model, links, change, system = system, capabilities = capabilities)
 
     /** A complete delivery by the real producers. It has to be accepted, or no refusal of the cases would mean anything. */
     fun deliver(model: String = FIRST, links: Boolean = true, capabilities: Map<String, ULong> = emptyMap(), system: TreeBindRoot = TreeBindRoot.PARTITION,

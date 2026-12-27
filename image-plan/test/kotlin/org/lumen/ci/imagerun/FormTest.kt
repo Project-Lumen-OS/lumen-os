@@ -71,7 +71,7 @@ internal class FormTest : Ground() {
             good.replace("{", "{\"where\":\"github\",") to "other fields", good.replace("{", "{\"where\":\"lumen\",") to "other fields",
             form("g0111", repeat = "77") to "repeat takes its images from the earlier run", form("choose", repeat = "last") to "repeat is the number", form("choose", repeat = "77") to "nobody gave the plan",
             good.replace("\"main\"", "\"--upload-pack=x\"") to "revision is main, a tag or a commit", good.replace("\"main\"", "\"a..b\"") to "revision is main, a tag or a commit",
-            form("g0092") to "g0092 is excluded", form("g0118") to "g0118 runs the image of g0130, choose g0130", form("g0148") to "choose g0130",
+            form("g0092") to "g0092 is only described and has no image", form("g0118") to "g0118 runs the image of g0130, choose g0130", form("g0148") to "choose g0130",
             form("g0111", kind = "live") to "Lumen Live is a way to deliver", form("g0111", kind = "test") to "kind is check, trial, beta or stable", form("g0111", kind = "Beta") to "kind is check",
             form("g0111", delivery = "live") to "a check build is not delivered", form("g0111", kind = "beta", delivery = "usb") to "delivery is as_allowed, live, ota",
             form("g0111", kind = "stable") to "a stable needs its version", form("g0111", kind = "stable", version = "1.0") to "version is auto, three numbers",

@@ -69,6 +69,18 @@ class ModelsTest {
         assertThat(models()["live001"].certificates).isEmpty()
     }
 
+    @Test fun `what a row about an image can ask`() {
+        val apps = "apps = 'LumenProjector LumenHome'"
+        fun flags(id: String, vararg change: Pair<String, String?>) = models(*change)[id].flags
+        assertThat(flags("one001")).containsExactly("v")
+        // Without any way of updates it is only started from Lumen Live.
+        assertThat(flags("two001")).containsExactly("v", "liveonly")
+        assertThat(flags("one001", edit(VENDOR, apps to "apps = 'LumenProjector LumenUpdater LumenDsuInstall'"))).containsExactly("v", "ota", "install")
+        // An app that only a test image has is none of the image.
+        assertThat(flags("one001", edit(VENDOR, apps to "apps = 'LumenProjector LumenUpdater'"), edit(LINE, "[image]" to "[image]\ntest_apps = 'LumenUpdater'"))).containsExactly("v")
+        assertThat(listOf(one, two, models()["live001"]).map { it.line }).containsExactly("near", "near", null).inOrder()
+    }
+
     @Test fun `the name that users see for a code`() {
         assertThat(one.codes.map(one::nameOf)).containsExactly("Neutral One", "Neutral Other (ONE002)", "Neutral One (ONE003)").inOrder()
         assertThat(one.codes.map(one::product)).containsExactly("Product_one", "Product_other", null).inOrder()

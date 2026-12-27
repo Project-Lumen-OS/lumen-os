@@ -190,7 +190,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         val before = content(system, at(system)) to content(product, at(product))
         val given = LayerPropInputs(input(edits).first(), input(model).singleOrNull() ?: ByteArray(0), input(vendor).single(), input(more),
             LayerEditors.edits.given(words, LayerEditors.named(rows)?.let(words::fill)).names,
-            plan.model.mark ?: throw LayerRefused(EDIT, "${system.where}: models.tsv has no mark"), values.version, values.buildId)
+            plan.model.mark ?: throw LayerRefused(EDIT, "${system.where}: the model has no mark"), values.version, values.buildId)
         val after = edit(system) { tools.buildProps(before.first, before.second, given) }
         rewrite(system, at(system), LayerContent(after.first))
         rewrite(product, at(product), LayerContent(after.second))

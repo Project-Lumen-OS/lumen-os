@@ -16,9 +16,12 @@ abstract class MatrixWords : CommandLineArgumentProvider {
 // A function of the tables in the repository, so the answer is kept for the same bytes.
 tasks.register<JavaExec>("matrixCheck") {
     group = "verification"
-    description = "Ask the tables of every model of the registry all that can be asked without a base, and name everything that is wrong. New ones come in by themselves."
+    description = "Ask the files and the tables of every model all that can be asked without a base, and name everything that is wrong. New ones come in by themselves."
     dependsOn("compilePackagingAdapter", "assembleApps")
-    inputs.files(fileTree("layer"), fileTree("bases"), "registry.toml", "app-operations.tsv", "revisions.tsv", "reviews.tsv", "published/codes.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree("layer"), fileTree("bases"), "apps/places.tsv", "reviews.tsv", "published/codes.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
+    // The models, and the folders of which a row takes every file, so a new one there is asked too.
+    inputs.files(fileTree(projectDir.parentFile) { include("devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml", "vendors/**/keylayout/*", "vendors/**/idc/*"); exclude("**/build/**") })
+        .withPropertyName("models").withPathSensitivity(PathSensitivity.RELATIVE)
     // What the rows of the recipes name lies in the checkout around this module. The reviewed plans have every path.
     inputs.files(fileTree("layer/plans").files.flatMap { plan -> plan.readLines().flatMap { it.split('\t', ',') } }.distinct().filter { '/' in it && !it.startsWith("/") }.map { projectDir.resolveSibling(it) }.filter { it.isFile }, projectDir.resolveSibling("inputs.lock"))
         .withPropertyName("layerFiles").withPathSensitivity(PathSensitivity.RELATIVE)

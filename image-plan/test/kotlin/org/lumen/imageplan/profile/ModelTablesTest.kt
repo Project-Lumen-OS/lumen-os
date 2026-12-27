@@ -2,14 +2,8 @@
 package org.lumen.imageplan.profile
 
 import org.junit.jupiter.api.Test
-import org.lumen.imageplan.LivePolicy
-import org.lumen.imageplan.Registry
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.systemlayer.LayerFact
-import org.lumen.imageplan.systemlayer.LayerFacts
-import org.lumen.models.Decision
 import org.lumen.models.Models
-import org.lumen.models.VersionCode
 
 // The tables that are made of a small tree in memory: two models of one line, one that is only started live, and one without an image. No model, code or certificate of it is real.
 
@@ -61,7 +55,6 @@ private val tree = mapOf(
         vendor_firmware = 'v2.0.0'
         ota_engine = 'none'
         [image]
-        flags = 'pub'
         'word.OTADEV' = ''
         [release]
         decision = 'OUTSIDE_WAVE'
@@ -84,13 +77,13 @@ private val tree = mapOf(
         install_flow = 'live'
         ota_engine = 'none'
         vendor_firmware = '1.1.1.1'
-        apps = 'LumenHome LumenProjector'
+        apps = 'LumenHome LumenStore LumenProjector LumenUpdater'
         [image]
         recipe = 'x50'
         base = 'arm32'
         projector = 'kd11cn'
         version_code = 'UNMARKED'
-        test_apps = 'LumenHome'
+        test_apps = 'LumenUpdater'
         [capabilities]
         eye_card = 'lumen'
         edid_bridge = 'no'
@@ -112,7 +105,7 @@ private val tree = mapOf(
         install_flow = 'live-install'
         ota_engine = 'update_engine'
         vendor_firmware = 'v1.0.1 v1.0.2'
-        apps = 'LumenProjector LumenHome'
+        apps = 'LumenProjector LumenHome LumenStore'
         dlp_controller = 'NEUTRAL 1'
         [installer]
         profile = '{slug}'
@@ -123,7 +116,6 @@ private val tree = mapOf(
         recipe = 'rs20'
         base = 'arm64'
         projector = 'rs20-312'
-        flags = 'pub ota'
         tag = '{TAGP}-{v}'
         epoch = '{bidepoch}'
         'word.TAGP' = '{slug}'
@@ -169,36 +161,21 @@ class ModelTablesTest {
         refused("$LIVE: neither this file nor a family of it has [capabilities] edid_bridge") { problems(edit(LIVE, "edid_bridge = 'no'\n", "")) }
     }
 
-    // The tables as their readers take them.
+    // What is made of the models, and what is refused there because nobody else would notice it.
     @Test fun theTables() {
         val made = tables()
-        val registry = Registry.parse(made.registry())
-        same(registry.excluded to registry.profiles.keys.toList(), setOf("none001") to listOf("live001", "one001", "two001"))
-        registry.profiles.getValue("one001").run {
-            same(listOf(hardware.brand, hardware.vendor, hardware.line, hardware.family, recipe, routes.revision), listOf("v", "v", "near", "neutral_family", "rs20", "first"))
-            same(members to versions, listOf("one001", "one002") to listOf("v1.0.1", "v1.0.2"))
-            same(candidates.map { it.version }, listOf("1.0.1-beta1"))
-        }
-        registry.profiles.getValue("two001").run { same(listOf(hardware.brand, routes.engine, "$decision"), listOf("other", "none", "OUTSIDE_WAVE")) }
-        registry.profiles.getValue("live001").run { same(Triple(hardware.line, apps.test, parts.versionCode), Triple(null, listOf("LumenHome"), VersionCode.UNMARKED)) }
-        val policy = LivePolicy.parse(made.revisions())
-        same(policy.rows.map { "${it.profile} ${it.member} ${it.version} ${it.verdict}" }, listOf("first one001 1.0.1 LIVE", "first one001 1.0.2 DRY", "first one002 1.0.1 REFUSE", "first one002 1.0.2 LIVE"))
-        same(made.starts().lines().drop(1), listOf("model\tstock\tsource", "one001\tv1.0.1\tcatalog 1, 1.0.0-beta1", "one002\tv1.0.2\towner 01.02.2026, a neutral note", ""))
-        val layer = LayerFacts.read(LayerFacts.rows(made.layer())) { issue, model, key, _ -> error("$issue $model $key") }
-        same(layer.getValue("one001").run { listOf(this[LayerFact.RECIPE], this[LayerFact.BASE], this[LayerFact.TAG], this[LayerFact.EPOCH], this[LayerFact.UUID]) }, listOf("rs20", "arm64", "{TAGP}-{v}", "7", null))
-        same(layer.getValue("one001").flags to layer.getValue("two001").flags, setOf("ota", "pub") to setOf("pub"))
-        same(layer.getValue("two001").words, mapOf("TAGP" to "second", "MPROPF" to "devices/two001/image/two001_TWO001.txt"))
+        same(made.problems(), emptyList<String>())
         // Only the packages of the Projector follow from the models.
         same(made.packages(tree.getValue(PACKAGES)), "key\tapp\tmodel\nHome\tLumenHome\tone001\n" + listOf("live001", "one001", "two001").joinToString("") { "Projector-$it\tLumenProjector\t$it\n" } + "AirPlay\tLumenAirPlay\t-\n")
         same(made.packages(made.all().getValue(PACKAGES)), made.all().getValue(PACKAGES))
         // Without a menu there is nothing of the model in it, so two models with one build have one package.
         same(tables(edit(LIVE, "projector = 'kd11cn'", "projector = 'rs20-312'")).packages(tree.getValue(PACKAGES)).lines().filter { "LumenProjector" in it }.map { it.substringAfterLast('\t') }, listOf("live001", "one001"))
-        // Nobody makes an image of a model on hold, so the registry alone has it.
-        val held = tables(edit(LIVE, "LIVE_ONLY", "HOLD"))
-        same(Registry.parse(held.registry()).run { profiles.getValue("live001").decision to planned().map { it.id } }, Decision.HOLD to listOf("one001", "two001"))
-        same("live001" in held.layer() || "live001" in held.packages(tree.getValue(PACKAGES)), false)
-        // A word that no table takes would be lost without a sound.
-        same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbugdet = '1'\nflag = 'ota'\n'word.NOBODY' = '1'")).problems(), listOf("bugdet", "flag", "word.NOBODY").map { "$LINE: [image] has an unknown key $it" })
+        // Nobody makes an image of a model on hold.
+        same("live001" in tables(edit(LIVE, "LIVE_ONLY", "HOLD")).packages(tree.getValue(PACKAGES)), false)
+        // A word that nobody reads would be lost without a sound, and a value that is none is said before an image wants it.
+        same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbugdet = '1'")).problems(), listOf("$LINE: [image] bugdet is no key, see LayerFact and LayerTerm"))
+        same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbudget = '0x10'")).problems().map { it.substringBefore(',') }, listOf("$LINE: [image] budget is 0x10"))
+        same(tables(edit(LINE, "LumenHome LumenStore", "LumenHome")).problems(), listOf("$LINE: [device] apps has no LumenStore, and every image needs it"))
         same(tables("devices/none001/model.toml" to tree.getValue("devices/none001/model.toml") + "[release]\ndecision = 'OPEN'\n").problems(), listOf("devices/none001/model.toml: [release] of a model without an image"))
     }
 
@@ -253,6 +230,11 @@ class ModelTablesTest {
         for (wrong in listOf("10", "ten v1.0", "10 1.0", "10 v1.0 TWO001:20:v2.0", "10 v1.0 ONE002:20")) check(runCatching { tables(edit(ONE, "10 v1.0 ONE002:20:v2.0", wrong)).all() }.exceptionOrNull()?.message.orEmpty().startsWith("$ONE: [device] phone_remote has \"")) { wrong }
         same(table("cast/models.tsv").lines().drop(1), listOf("ONE001\tone001\tarm64\t1", "ONE002\tone001\tarm64\t1", "TWO001\tfar_neutral\tarm64\t1", ""))
         same(table("dlp_parts.tsv").lines().filter { !it.startsWith("#") }, listOf("ONE001", "ONE002", "TWO001").map { "$it\tNEUTRAL 1" } + "")
+        // The app of this adapter opens for what the service of the main firmware answers, and for each other firmware that answers something else.
+        val service = "vendors/v/hal-tables/one"
+        val asked = tables(edit(LIVE, "hal_family = 'jmgo-hidl'", "hal_family = 'mt9681-aidl'\nhal_tables = '$service'\nhal_firmwares = 'one-v1.0 one-v1.1 one-v2.0'"), "$service/codes.tsv" to "service\tmethod\tsignature\ta\nLens\tmove\tint\t7\n",
+            "$service/firmwares.tsv" to "firmware\tinterface\tanswer\tread\none-v1.0\ta\taaaa\tx\none-v1.1\ta\taaaa\tx\none-v2.0\ta\tbbbb\tx\n").all().entries.single { it.key.endsWith("/GmpfModels.java") }.value
+        same(asked.lines().single { "new GmpfModel(" in it }.trim(), "new GmpfModel(\"live001\", \"LIVE001\", new HashRule(\"aaaa\", \"v2.0\", \"bbbb\"), \"\")")
         // The one for programs outside: each code with the name of its own edition, the main one first, and every tag that the releases have or had.
         fun published(vararg change: Pair<String, String?>) = tables(*change).all().getValue(AppTables.PUBLISHED).lines().filter { !it.startsWith("#") }
         val rows = listOf("LIVE001\tlive001\tlive001\tNeutral Live\tlive", "NONE001\tnone001\tnone001\tNeutral None\tnone", "ONE001\tone001\tneutral_family\tNeutral One\tfirst",
@@ -292,11 +274,11 @@ class ModelTablesTest {
 
     // The computer that signs has no checkout. It takes the keys of a model from this table, and refuses a model that has no row.
     @Test fun keys() {
-        fun rows(vararg change: Pair<String, String?>) = tables(*change).all().getValue(KeyTable.FILE).lines().filter { !it.startsWith("#") }.also { same(it.first(), "model\tkeys\tpackages\tmodules") }.drop(1).dropLast(1)
-        val line = listOf("one001", "two001").map { "$it\t$it\tplatform\tmodule" }
-        same(rows(), listOf("live001\tlive001\tmedia,platform\trelease") + line)
+        fun rows(vararg change: Pair<String, String?>) = tables(*change).all().getValue(KeyTable.FILE).lines().filter { !it.startsWith("#") }.also { same(it.first(), "model\tkeys\tpackages\tmodules\tbrand\tline") }.drop(1).dropLast(1)
+        val line = listOf("one001" to "v", "two001" to "other").map { (id, brand) -> "$id\t$id\tplatform\tmodule\t$brand\tnear" }
+        same(rows(), listOf("live001\tlive001\tmedia,platform\trelease\tv\t-") + line)
         val whole = edit(LIVE, "[image]", "keys_dir = '{keys}'\n[image]")
-        same(rows(whole), listOf("live001\t.\tmedia,platform\trelease") + line)
+        same(rows(whole), listOf("live001\t.\tmedia,platform\trelease\tv\t-") + line)
         same(rows(whole, KeyTable.SIGNING to tree.getValue(KeyTable.SIGNING).replace("rs20,x50", "rs20").replace("\nx50", "\nz9x")), line) // nothing of this recipe is signed
         refused("$LIVE: [device] keys_dir is {keys} or a folder in it, not neutral") { rows(edit(LIVE, "[image]", "keys_dir = 'neutral'\n[image]")) }
         refused("${KeyTable.SIGNING}: says 0 times what the modules of x50 get") { rows(whole, edit(KeyTable.SIGNING, "x50\tmodule\tall\trelease\t-\n", "")) }

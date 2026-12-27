@@ -6,76 +6,41 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import kotlin.system.exitProcess
 import org.lumen.imageplan.ModelId
-import org.lumen.imageplan.systemlayer.LAYER_FORMAT
+import org.lumen.imageplan.Registry
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
 import org.lumen.imageplan.systemlayer.LayerModelProps
+import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.models.Decision
-import org.lumen.models.InstallFlow
-import org.lumen.models.Model
 import org.lumen.models.ModelRefused
 import org.lumen.models.Models
 import org.lumen.models.Release
 import org.lumen.models.Verdict
-import org.lumen.models.words
 
 /**
- * The tables about every model that the planner, the packers, the scripts of a runner and the apps read, made of the files of the models. They are committed, because a changed model is read there line by line,
- * and nobody writes them by hand. What a table may say is asked by whoever reads it. Here only what no reader would notice is refused: a word that nothing takes.
+ * The files that say something about every model and that somebody reads who has no reader of model.toml: the sources of the apps, the signer, and the tables that the release reads in the trees of older ones. They are
+ * committed, because a changed model is read there line by line, and nobody writes them by hand.
  */
 internal class ModelTables(private val all: Models, private val read: (String) -> String?) {
     private val described = all.all
     private val models = all.built
     private val menus = ModelMenus(read)
-    /** Those that get an image now. The registry alone knows one on hold. */
+    /** Those that get an image now. */
     private val built = models.filter { it.release.decision != Decision.HOLD }
 
-    /** The words that no table takes. What is wrong with the descriptions themselves is said by [Models.problems]. */
-    fun problems(): List<String> = Capability.problems(models, read) { menus.of(it)?.on } +
-        models.flatMap { model -> (model.keys(Model.IMAGE) - RegistryWord.entries.map { it.key }.toSet()).filter { it != FLAGS && fact(it) == null }.map { "${model.origin(Model.IMAGE, it)}: [${Model.IMAGE}] has an unknown key $it" } }.distinct() +
-        ModelGaps(all, read) { emptyList() }.wrong() +
+    /** What is wrong with the words that the planner, the layer and the apps take of a model. What is wrong with the descriptions themselves is said by [Models.problems]. */
+    fun problems(): List<String> = Capability.problems(models, read) { menus.of(it)?.on } + images() + ModelGaps(all, read) { emptyList() }.wrong() +
         (described - models.toSet()).filter { it.own.has(Release.TABLE) }.map { "${it.own.file}: [${Release.TABLE}] of a model without an image" } +
         described.filter { ModelId.read(it.id) == null }.map { "${it.own.file}: ${it.id} is no name of a model" }
 
-    /** The words of [Model.IMAGE] that are none of the layer. */
-    private enum class RegistryWord { RECIPE, PROJECTOR, TEST_APPS, VERSION_CODE; val key = name.lowercase() }
-
-    /** The fact of layer/models.tsv that has this name in [Model.IMAGE] too, null if there is none. */
-    private fun fact(key: String): String? = key.takeIf { (it.startsWith(LayerFact.WORD) && LayerTerm.fact(it.removePrefix(LayerFact.WORD)) != null) || LayerFact.entries.any { fact -> fact.key == it && fact != LayerFact.FLAG } }
-
-    fun registry(): String = NOTE + (listOfNotNull((described - models.toSet()).takeIf { it.isNotEmpty() }?.let { "[excluded]\nmembers = '${it.joinToString(" ", transform = Model::id)}'\n" }) + models.map { model ->
-        val policy = model.release
-        fun device(key: String) = model.device(key)
-        fun image(key: RegistryWord) = model.image(key.key)
-        val rows = listOf("brand" to model.brand, "vendor" to model.vendor, "platform" to device("platform"), "line" to line(model), "family" to model[Model.DEVICE, "family"],
-            "abi" to device("abi"), "fs" to device("image_fs"), "hal" to device("hal_family"), "transport" to device("hal_transport"), "slots" to device("slots"), "flow" to device("install_flow"), "engine" to device("ota_engine"),
-            "stock" to device("vendor_firmware"), "buildApps" to device("apps"), "testApps" to image(RegistryWord.TEST_APPS), "members" to model.codes.joinToString(" ") { it.lowercase() }, "recipe" to image(RegistryWord.RECIPE),
-            "revision" to (policy.profile ?: if (model.flow == InstallFlow.LIVE) "unmapped" else "refused"), "decision" to policy.decision.name, "image" to "none".takeIf { policy.decision == Decision.HOLD }, "projector" to image(RegistryWord.PROJECTOR), "versionCode" to image(RegistryWord.VERSION_CODE))
-        val candidates = policy.candidates.takeIf { it.isNotEmpty() }?.let { all -> "candidates = [${all.joinToString { "'$it'" }}]\n" }.orEmpty()
-        "[model_${model.id}]\n" + rows.filter { it.second != null }.joinToString("") { (key, value) -> "$key = '$value'\n" } + candidates
-    }).joinToString("\n")
-
-    /** The line that a model belongs to, by the name of its folder. */
-    private fun line(model: Model): String? = model.families.firstNotNullOfOrNull { family -> family.path.split('/').takeIf { it.size == 4 && it[2] == "lines" }?.get(3) }
-
-    /** Which stock may be installed for good, by the profile of the installer. A model without a profile has no row, and a stock without one is refused. */
-    fun revisions(): String = NOTE + table(listOf("profile", "model", "version", "verdict"), models.flatMap { model ->
-        val policy = model.release
-        if (policy.profile == null) emptyList() else policy.install.map { listOf(policy.profile, it.code.lowercase(), it.stock.removePrefix("v"), it.verdict.name) }
-    })
-
-    fun starts(): String = NOTE + table(listOf("model", "stock", "source"), models.flatMap { it.release.starts }.sortedBy { it.code }.map { listOf(it.code.lowercase(), it.stock, it.word) })
-
-    /** Its first line is its format, so it has no note. */
-    fun layer(): String = table(listOf(LayerFacts.KIND, LAYER_FORMAT), listOf(LayerFacts.header) + built.flatMap { model ->
-        val facts = model.keys(Model.IMAGE).filter { fact(it) != null }
-        val (named, others) = facts.partition { it.startsWith(LayerFact.WORD) }
-        LayerFact.entries.flatMap { fact ->
-            if (fact == LayerFact.FLAG) words(model.image(FLAGS).orEmpty()).sorted().map { fact.key to it } + named.mapNotNull { word -> model.image(word)?.let { word to it } }
-            else listOfNotNull(fact.key.takeIf { it in others }?.let(model::image)?.let { fact.key to it })
-        }.map { (key, value) -> listOf(model.id, key, value) }
-    })
+    /** Every model asked for its image, as the planner and the layer ask for it. */
+    private fun images(): List<String> {
+        val wrong = mutableListOf<String>()
+        Registry.of(all) { _, refused -> wrong += refused.message.orEmpty() }
+        for (model in models) try { LayerFacts.of(model) } catch (refused: LayerRefused) { wrong += refused.where }
+        return wrong.distinct()
+    }
 
     /**
      * apps/packages.tsv as it is [now], with one Projector for each model that has a menu. Those without one share the package of the first with the same build, because nothing of the model is in
@@ -85,7 +50,7 @@ internal class ModelTables(private val all: Models, private val read: (String) -
         val rows = now.removeSuffix("\n").split('\n')
         val old = rows.indices.filter { rows[it].split('\t').getOrNull(1) == PROJECTOR }
         val at = old.firstOrNull() ?: rows.size
-        val made = built.filter { PROJECTOR in it.apps }.distinctBy { if (menus.of(it) == null) "build " + it.image(RegistryWord.PROJECTOR.key) else it.id }.map { "Projector-${it.id}\t$PROJECTOR\t${it.id}" }
+        val made = built.filter { PROJECTOR in it.apps }.distinctBy { if (menus.of(it) == null) "build " + it.image(Registry.PROJECTOR) else it.id }.map { "Projector-${it.id}\t$PROJECTOR\t${it.id}" }
         return (rows.take(at) + made + rows.drop(at).filterIndexed { index, _ -> at + index !in old }).joinToString("\n", postfix = "\n")
     }
 
@@ -126,13 +91,9 @@ internal class ModelTables(private val all: Models, private val read: (String) -
     } }.toMap()
 
     /** Every table by its name in the checkout. */
-    fun all(): Map<String, String> = linkedMapOf("$MODULE/registry.toml" to registry(), "$MODULE/revisions.tsv" to revisions(), "$MODULE/layer/models.tsv" to layer(), "$MODULE/ci/live-starts.tsv" to starts(),
-        "$MODULE/$PACKAGES".let { it to packages(there(it)) }, PERMISSIONS to permissions(there(PERMISSIONS)), DEVICE_FILES to deviceFiles(there(DEVICE_FILES)),
-    ) + InstallTables(models).all() + KeyTable(models, read).all() + AppTables(described, menus).all() + properties()
+    fun all(): Map<String, String> = linkedMapOf("$MODULE/$PACKAGES".let { it to packages(there(it)) }, PERMISSIONS to permissions(there(PERMISSIONS)), DEVICE_FILES to deviceFiles(there(DEVICE_FILES))) + InstallTables(models).all() + KeyTable(models, read).all() + AppTables(described, menus).all() + properties()
 
     private fun there(name: String) = read(name) ?: throw ModelRefused(name, "is not there")
-
-    private fun table(head: List<String>, rows: List<List<String>>) = (listOf(head) + rows).joinToString("") { it.joinToString("\t") + "\n" }
 
     companion object {
         private const val MODULE = "image-plan"
@@ -142,10 +103,7 @@ internal class ModelTables(private val all: Models, private val read: (String) -
         private const val FAMILY = "family"
         const val DEVICE_FILES = "$MODULE/policy/device_files.tsv"
         private const val LIST = "list"
-        /** One key for all flags of an image. */
-        private const val FLAGS = "flags"
         const val WRITER = "./gradlew :image-plan:modelTables -PmodelTablesWrite=true"
-        private const val NOTE = "# Made of the files model.toml of the models and those of their families by $WRITER. Do not edit it.\n"
     }
 }
 

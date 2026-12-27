@@ -3,7 +3,7 @@ model	g0104
 recipe	rs30
 base	arm32	8cd29498b3b20e52064081381e795985811b93929d0b2d688fe60bc946c60217	f90dc70c30058f51320cabcf981d52912bd7afd50d51ead348acdd3866f8d5eb
 flag	liveonly
-flag	pub
+flag	xgimi
 word.ALLOWF	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt
 word.MODEL	G0104
 word.MPROPF	devices/g0104/image/g0104_model_prop.txt

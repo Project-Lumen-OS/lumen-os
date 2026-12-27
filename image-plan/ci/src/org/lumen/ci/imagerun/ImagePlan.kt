@@ -3,21 +3,20 @@ package org.lumen.ci.imagerun
 
 import com.google.gson.Gson
 import java.nio.file.Files
-import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.ci.releasepick.ModelStock
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
-import org.lumen.imageplan.Request
-import org.lumen.imageplan.betaCandidates
-import org.lumen.imageplan.systemlayer.LAYER_FORMAT
+import org.lumen.imageplan.Registry
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
+import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerStamps
 import org.lumen.models.Beta
 import org.lumen.models.Boundary
+import org.lumen.models.Model
 import org.lumen.models.Verdict
 
 /** The version inside of an image that is made for a look and never for a release. */
@@ -35,42 +34,32 @@ internal data class Answer(val model: Profile, val unbuildable: List<String>, va
 private val Profile.updates get() = routes.engine != "none" && "LumenUpdater" in apps.build
 
 /**
- * The ways that are open for the image of a model: those of any of its stocks. Which stock Lumen Live shows and which one the installer takes is asked there, by the same two tables.
+ * The ways that are open for the image of a model: those of any of its stocks. Which stock Lumen Live shows and which one the installer takes is asked there, by the same two lists of the model.
  */
-internal fun waysOf(planner: Planner, starts: LiveStarts, profile: Profile): Set<Way> = profile.versions.flatMap { waysOf(planner, starts, profile, it) }.toSet()
+internal fun waysOf(starts: LiveStarts, profile: Profile): Set<Way> = profile.versions.flatMap { waysOf(starts, profile, it) }.toSet()
 
 /**
- * The ways that are open on one [stock] of a model. A start of Lumen Live writes nothing for good and asks live-starts.tsv alone. An update does, and whoever takes one
- * has installed Lumen OS out of a trial, so it asks revisions.tsv too.
+ * The ways that are open on one [stock] of a model. A start of Lumen Live writes nothing for good and asks its `starts` alone. An update does, and whoever takes one
+ * has installed Lumen OS out of a trial, so it asks `install` too.
  */
-internal fun waysOf(planner: Planner, starts: LiveStarts, profile: Profile, stock: String): Set<Way> = buildSet {
+internal fun waysOf(starts: LiveStarts, profile: Profile, stock: String): Set<Way> = buildSet {
     if (profile.boundary == Boundary.HOLD) return@buildSet
     val start = starts.open(ModelStock(profile.id, stock))
-    val lasting = start && planner.policy.review(profile, profile.id, stock) == Verdict.LIVE
+    val lasting = start && profile.verdict(stock) == Verdict.LIVE
     if (lasting && profile.boundary == Boundary.DECLARATION_ONLY && profile.updates) add(Way.OTA)
     if (start) add(Way.LIVE)
 }
 
-/** What a plan knows from the tables of a model: the [base] of its images, and the rule for their time and UUID, null if it has none. */
+/** What a plan knows of the images of a model: their [base], and the rule for their time and UUID, null if it has none. */
 internal data class Recipe(val base: String, val stamps: LayerStamps? = null) {
-    /** The UUID of its images if the rows have it in full, as for ext4. An EROFS image has a text with words. */
+    /** The UUID of its images if the model has it in full, as for ext4. An EROFS image has a text with words. */
     val uuid: String? get() = stamps?.fixed
 }
 
-/**
- * Each model with a recipe of its system layer. From layer/models.tsv, whose rows are described in layer/FORMAT.md.
- * Whether the tables are right is asked when an image is made.
- */
-internal fun recipesOf(layer: Path): Map<String, Recipe> {
-    val file = layer.resolve("models.tsv")
-    need(Files.isRegularFile(file, NOFOLLOW_LINKS), "no models.tsv of the system layer")
-    val text = Files.readString(file)
-    need(text.lines().take(2) == listOf("${LayerFacts.KIND}\t$LAYER_FORMAT", LayerFacts.header.joinToString("\t")), "models.tsv has another format than $LAYER_FORMAT")
-    val facts = LayerFacts.read(LayerFacts.rows(text)) { _, model, key, _ -> refuse("models.tsv has a damaged row of ${listOfNotNull(model, key).joinToString(" ")}") }
-    return facts.mapValues { (model, own) ->
-        need(own[LayerFact.RECIPE] != null && own[LayerFact.BASE] != null, "models.tsv has no recipe or no base of $model")
-        Recipe(own[LayerFact.BASE]!!, LayerStamps.of(model, own))
-    }
+/** The [Recipe] of every model that gets an image. Whether the rest of its layer is right is asked when the image is made. */
+internal fun recipesOf(registry: Registry): Map<String, Recipe> = registry.models().associate { model ->
+    val facts = try { LayerFacts.of(model) } catch (refused: LayerRefused) { refuse(refused.where) }
+    model.id to Recipe(facts[LayerFact.BASE] ?: refuse("${model.id} has no base in [${Model.IMAGE}]"), LayerStamps.of(model.id, facts))
 }
 
 /** The table of the next releases, from the root of the checkout. */
@@ -80,13 +69,13 @@ internal const val WAVE = "tools/release/wave.tsv"
 internal fun waveOf(file: Path): Map<String, Way> = Files.readAllLines(file).filter { it.isNotEmpty() && !it.startsWith("#") }.map { it.split('\t') }
     .associate { cells -> cells[0] to (Way.entries.singleOrNull { it.name.lowercase() == cells.getOrNull(4) } ?: refuse("$WAVE has a damaged row of ${cells[0]}")) }
 
-/** [recipes] are the models of the layer tables, [admitted] those of stable-admitted.tsv, [starts] the stocks of live-starts.tsv and [wave] the ways of [WAVE], all parts of the reviewed sources. */
+/** [recipes] and [starts] are said by the models, [admitted] are those of stable-admitted.tsv and [wave] has the ways of [WAVE], all parts of the reviewed sources. */
 internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val admitted: Set<String>, val starts: LiveStarts, val wave: Map<String, Way> = emptyMap()) {
-    private val betas = planner.registry.betaCandidates(Request.ALL, "")
+    private val betas = planner.registry.betas()
 
     fun answer(profile: Profile, form: ImageForm, inputs: ImageInputs, releases: List<KnownRelease>): Answer {
         val id = profile.id
-        val ways = waysOf(planner, starts, profile)
+        val ways = waysOf(starts, profile)
         val held = profile.boundary == Boundary.HOLD || profile.beta == Beta.HOLD
         val facts = inputs.models[id]
         val unbuildable = buildList {
@@ -109,7 +98,7 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
         // An image says inside which release it is. Neutral inputs have a version too, but it means nothing.
         val known = !inputs.rehearsal && facts != null && unbuildable.isEmpty()
         val inside = if (known && form.kind != Kind.TRIAL) inputs.version(id) else null
-        fun other(fits: (String) -> Boolean, wanted: String) = if (inside == null || fits(inside)) emptyList() else listOf("registry.toml gives its image the version $inside, not $wanted")
+        fun other(fits: (String) -> Boolean, wanted: String) = if (inside == null || fits(inside)) emptyList() else listOf("its model.toml gives the image the version $inside, not $wanted")
         fun asked(kind: Kind) = form.version.takeIf { form.kind == kind }
         fun channel(kind: Kind) = channelReasons(releases, profile, kind, asked(kind), inside.takeIf { form.kind == kind && it != LOCAL })
         val beta = if (id in betas || never.isNotEmpty()) emptyList() else listOf("outside of the betas")

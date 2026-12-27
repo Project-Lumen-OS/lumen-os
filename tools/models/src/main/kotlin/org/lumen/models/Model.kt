@@ -24,6 +24,15 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
     val stocks: List<String> get() = words(device("vendor_firmware"))
     /** The apps of its image, in the order in which they are placed. */
     val apps: List<String> get() = words(device("apps"))
+    /** Those of them that only a test image has. */
+    val testApps: List<String> get() = words(image("test_apps").orEmpty())
+    /** Its line, a family `vendors/<vendor>/lines/<line>`, null for a model of none. */
+    val line: String? get() = families.firstNotNullOfOrNull { family -> family.path.split('/').takeIf { it.size == 4 && it[2] == "lines" }?.last() }
+    /**
+     * What a row about its image can ask, the column `when` in image-plan/layer/FORMAT.md: the name of its [vendor], `ota` if the image has the app for updates, `install` if it has the one that installs Lumen OS
+     * for good, and `liveonly` if the projector takes no updates, because such an image is only started from Lumen Live. All of it follows from the other words, so nobody writes it down.
+     */
+    val flags: Set<String> get() = (apps - testApps.toSet()).let { own -> setOfNotNull(vendor, "ota".takeIf { "LumenUpdater" in own }, "install".takeIf { "LumenDsuInstall" in own }, "liveonly".takeIf { engine == OtaEngine.NONE }) }
     /** False for a model that is only described. */
     val hasImage: Boolean get() = get(DEVICE, "image") != NONE
 

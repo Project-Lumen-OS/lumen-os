@@ -39,7 +39,6 @@ phone_remote = '20600007 v2.6.0.7_db'
 
 [image]
 projector = 'mt9681-s9'
-flags = 'liveonly pub'
 budget = '3036237824'
 # no updates, so none of these words of the RS30
 'word.OTADEV' = ''

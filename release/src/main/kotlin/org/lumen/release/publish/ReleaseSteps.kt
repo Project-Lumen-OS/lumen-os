@@ -217,7 +217,7 @@ internal class Release(private val root: Path, private val given: Given, private
         say("${table.lines().size - 2} versions are known")
     }
 
-    private fun nextWave() = hub().let { hub -> NextWave(wave, models, Registry.load(root.resolve("image-plan/registry.toml")), hub.releases(), hub.tags()) }
+    private fun nextWave() = hub().let { hub -> NextWave(wave, models, Registry.load(root.resolve("image-plan")), hub.releases(), hub.tags()) }
     private fun write(rows: List<NextRelease>) {
         val file = root.resolve(Wave.FILE)
         Files.writeString(file, NextWave.text(Files.readString(file), rows))

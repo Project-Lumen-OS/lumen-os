@@ -17,6 +17,9 @@ internal data class LayerProblem(val model: String, val where: String, val what:
  * answers for every model in the time that the tables need. Each build asks it before it reads a tree.
  */
 internal object LayerContract {
+    /** In front of a fact of the model, where a problem is about none of the rows. */
+    const val FACT = "[image]"
+
     fun needs(row: LayerRow, plan: LayerPlan): LayerNeeds {
         val editor = row.editor?.let(LayerEditors::get)
         val files = editor?.files?.invoke(row).orEmpty()
@@ -27,19 +30,19 @@ internal object LayerContract {
 
     /**
      * Every reason, in the order of the rows. With the [paths] of the recorded base it is also asked whether the files that a row needs are there, and with the [code] that the
-     * registry has for the recipe whether the image counts its version so. The [editors] are other ones only in a test.
+     * model has whether the image counts its version so. The [editors] are other ones only in a test.
      */
     fun problems(plan: LayerPlan, paths: Set<String>? = null, code: VersionCode? = null, editors: (String) -> LayerEditor? = LayerEditors::get): List<LayerProblem> {
         val found = mutableListOf<LayerProblem>()
         val words = LayerWords(plan.model, neutral)
         fun say(where: String, what: String) { found += LayerProblem(plan.model.id, where, what) }
         for ((name, known) in image(plan.model)) for (word in name.second?.let(::layerNames).orEmpty())
-            if (word !in plan.model.words && known.none { it.table == word }) say("models.tsv ${name.first}", "nobody says what {$word} is")
+            if (word !in plan.model.words && known.none { it.table == word }) say("$FACT ${name.first}", "nobody says what {$word} is")
         // The image of a model with ext4 is made and compared with these facts, and of any other one with none of them.
-        for (term in listOf(LayerTerm.HASH_SEED, LayerTerm.RESERVE)) if ((words.value(term) != null) != plan.model.ext4) say("models.tsv word.${term.table}", if (plan.model.ext4) "an ext4 image needs it" else "only an ext4 image has it")
-        words.value(LayerTerm.RESERVE)?.let { if (it.toLongOrNull()?.let(::layerReserveFits) != true) say("models.tsv word.${LayerTerm.RESERVE.table}", "$it is no number of bytes that the packer can keep free") }
+        for (term in listOf(LayerTerm.HASH_SEED, LayerTerm.RESERVE)) if ((words.value(term) != null) != plan.model.ext4) say("$FACT word.${term.table}", if (plan.model.ext4) "an ext4 image needs it" else "only an ext4 image has it")
+        words.value(LayerTerm.RESERVE)?.let { if (it.toLongOrNull()?.let(::layerReserveFits) != true) say("$FACT word.${LayerTerm.RESERVE.table}", "$it is no number of bytes that the packer can keep free") }
 
-        if (code != null) for (own in codes(plan)) if (own.inside(marked) != code.inside(marked)) say("models.tsv ${LayerFact.RECIPE.key}", "the texts of ${plan.recipe} count the version by the rule $own, and the registry has $code")
+        if (code != null) for (own in codes(plan)) if (own.inside(marked) != code.inside(marked)) say("$FACT ${LayerFact.RECIPE.key}", "the texts of ${plan.recipe} count the version by the rule $own, and the model has $code")
 
         // A check that looks for the release name in another file than the recipe writes refuses every image, and only when there is one.
         val written = release(plan)
@@ -60,7 +63,7 @@ internal object LayerContract {
             row.editor?.let(editors)?.wrong?.invoke(row)?.let { say(row.where, it) }
             val hands = row.editor?.let(editors)?.hands
             val handed = try { handed(row, plan, hands) } catch (refusal: LayerRefused) { say(row.where, refusal.where); continue }
-            for (term in hands?.all(null).orEmpty()) if (words.value(term) == null) say(row.where, if (term.origin == LayerOrigin.FACT) "models.tsv has no word.${term.table}, which ${row.editor} hands on" else "nobody says what $term is, which ${row.editor} hands on")
+            for (term in hands?.all(null).orEmpty()) if (words.value(term) == null) say(row.where, if (term.origin == LayerOrigin.FACT) "the model has no word.${term.table}, which ${row.editor} hands on" else "nobody says what $term is, which ${row.editor} hands on")
             text(row)?.let { text ->
                 val input = row.inputs.first()
                 val uses = uses(plan, input, text, row.where, ::say) ?: return@let

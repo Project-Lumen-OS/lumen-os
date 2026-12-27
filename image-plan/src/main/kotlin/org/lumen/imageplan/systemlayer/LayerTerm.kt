@@ -3,7 +3,7 @@ package org.lumen.imageplan.systemlayer
 
 /** Where the value of a term comes from. */
 internal enum class LayerOrigin {
-    /** A row word.<NAME> of models.tsv. */ FACT,
+    /** A key word.<NAME> of the table image in a model.toml. */ FACT,
     /** The model itself: its name. */ MODEL,
     /** The records of the image. */ RECORDS,
     /** Worked out of the version or the build id. */ DERIVED,
@@ -88,7 +88,7 @@ internal enum class LayerTerm(val origin: LayerOrigin, val table: String?, priva
         val image = open + setOf(CODENAME, TAG, BASE_SHA256)
         private val facts = entries.filter { it.origin == LayerOrigin.FACT }.associateBy { it.table!! }
 
-        /** The one with this name in models.tsv. */
+        /** The one that a model names so. */
         fun fact(name: String): LayerTerm? = facts[name]
 
         /** The one that a row of a table can hand on to [text] under this name: a fact, or the model itself. */

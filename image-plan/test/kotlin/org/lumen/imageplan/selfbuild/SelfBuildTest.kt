@@ -6,7 +6,6 @@ import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.Here
-import org.lumen.imageplan.StandIns
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imageanswers.BaseOrigin
@@ -61,7 +60,7 @@ private class SelfLab(val module: Path, scratch: Path) {
 
 class SelfBuildTest {
     @TempDir lateinit var scratch: Path
-    private val lab by lazy { StandIns.use(); SelfLab(Here.module, scratch.toRealPath()) }
+    private val lab by lazy { SelfLab(Here.module, scratch.toRealPath()) }
 
     // The same chain takes it and says so in the place of the recorded base.
     @Test fun accepted(): Unit = lab.run {

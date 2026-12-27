@@ -10,7 +10,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
-import org.lumen.imageplan.Registry
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
 import org.lumen.imageplan.approval.NotApproved
@@ -108,15 +107,15 @@ internal class Proof(private val ask: (String) -> Json?, private val now: () -> 
     }
 }
 
-/** The words for models that the form of the button knows: one model, a brand, a family and all, out of registry.toml. */
-internal class Groups(registry: Registry) {
-    private val models = registry.profiles.values.map { Triple(it.id, "brand-${it.hardware.brand}", it.hardware.line?.let { line -> "family-$line" }) }
+/** The words for models that the form of the button knows: one model, a brand, a family and all, as [SigningRules] have them. */
+internal class Groups(rules: SigningRules) {
+    private val models = rules.models.map { (id, own) -> Triple(id, "brand-${own.brand}", own.line?.let { "family-$it" }) }
 
     fun of(words: String): Set<String> = words.split(' ', ',').filter { it.isNotEmpty() }.flatMap { word ->
         models.filter { (id, brand, family) -> word == "all" || word == id || word == brand || word == family }.map { it.first }.also { need(it.isNotEmpty()) { "this signer does not know $word: it is older than the form, install the one of today" } }
     }.toSet()
 
     companion object {
-        val packed by lazy { Groups(Registry.parse(checkNotNull(Groups::class.java.getResourceAsStream("/registry.toml")) { "the signer lacks registry.toml" }.use { it.readBytes().decodeToString() })) }
+        val packed by lazy { Groups(SigningRules.packed) }
     }
 }

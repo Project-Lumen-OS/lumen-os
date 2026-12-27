@@ -39,8 +39,7 @@ private const val SHARED = "product/overlay"
 
 private class RouteLab(module: Path, private val scratch: Path) {
     private val bench = Bench(module, scratch)
-    private val tables = PackChainTables(module.resolve("registry.toml"))
-    val planner = tables.planner
+    val planner = bench.planner()
     val set by lazy(::published)
     var refused = 0
 
@@ -48,7 +47,7 @@ private class RouteLab(module: Path, private val scratch: Path) {
     fun published(): AppProjection = bench.projection().also { createPrivateDirectory(it.root); it.prepare(); it.verify() }
     fun fresh(): Path = Files.createTempDirectory(scratch, "route-")
     fun sample(model: String = MODEL, set: AppProjection = this.set, system: TreeBindRoot = TreeBindRoot.PARTITION) =
-        PackChainSample(tables, model, projection = set, system = system)
+        PackChainSample(planner, model, projection = set, system = system)
 
     /** A sound stage and base. Only the request or the producers differ from case to case. */
     fun staged(sample: PackChainSample): Path = fresh().also {
@@ -75,23 +74,15 @@ class PackRouteTest {
     // Producers, stage, documents, archive, its independent reading and the comparison of every node.
     // The recipe says what is asked of a model, so the first model of each one stands for the others.
     @Test fun everyRecipe(): Unit = lab.run {
-        val rows = planner.registry.planned().distinctBy { it.recipe }
-        check(rows.map { it.capabilities.abi }.toSet().size == 2 && rows.map { it.capabilities.fs }.toSet() == setOf("erofs", "ext4")) { "$rows" }
+        val rows = planner.registry.planned().filter { it.capabilities.fs == "erofs" }.distinctBy { it.recipe } // PaxExt4Test has the way of ext4
+        check(rows.map { it.capabilities.abi }.toSet().size == 2) { "$rows" }
         var placed = 0
-        val undeclared = mutableListOf<String>()
         // An archive does not name its model: models with the same apps in the same places share one, and no others do.
         val archives = mutableMapOf<String, Map<String, String>>()
         var exact = 0
         for (system in TreeBindRoot.entries) for (row in rows) {
             val sample = sample(row.id, system = system)
             val root = fresh()
-            if (row.recipe in listOf("hb", "play6")) {
-                // The sample supplies an owner and a label of its own. Nobody declared them, so nothing is handed over.
-                val e = refuse<IllegalStateException> { sample.deliver(root) }
-                check(e.message!!.startsWith("APPLABELS UNCONFIRMED model=${sample.model} ") && Files.notExists(root.resolve("documents"))) { "$e" }
-                undeclared += sample.model
-                continue
-            }
             val report = sample.check(sample.deliver(root), archive(root))
             report.requireExact()
             val pins = sample.contents.associate { it.app to it.sha256 }
@@ -101,9 +92,7 @@ class PackRouteTest {
             placed += sample.layout.entries.size
         }
         val roots = TreeBindRoot.entries.size
-        val (open, declared) = rows.partition { it.recipe in listOf("hb", "play6") }
-        check(exact == roots * declared.size && undeclared.size == roots * open.size && undeclared.toSet().size == open.size)
-        check(placed == roots * declared.sumOf { it.apps.placed(ImageVariant.PUBLIC).size } && archives.values.toSet().size == archives.size)
+        check(exact == roots * rows.size && placed == roots * rows.sumOf { it.apps.placed(ImageVariant.PUBLIC).size } && archives.values.toSet().size == archives.size)
     }
 
     // The route must not fall back to contents that only promise the pin of a producer.

@@ -24,7 +24,7 @@ import org.lumen.imageplan.systemlayer.LayerValues
 import org.lumen.imageplan.systemlayer.LayerWork
 import org.lumen.imageplan.systemlayer.layerRows
 
-// The policy of the images: first the cases of policy/cases.tsv for every kind of image that models.tsv has. Then the rows of
+// The policy of the images: first the cases of policy/cases.tsv for every kind of image that the models have. Then the rows of
 // every recipe that make property files, init files and scripts, worked out by the real functions on a base that is open wherever the bases of Android are. A new model comes in by itself.
 
 private const val SYSTEM = "system/${PropertyFile.SYSTEM}"
@@ -278,7 +278,7 @@ class ImagePolicyTest {
         refuse("device_files.tsv line 3: devices/_image/bare_apps.tsv has no digest", edit("device_files.tsv", "release/ota/image/blobs_allow.txt", "devices/_image/bare_apps.tsv"))
         refuse("no kind lists", edit("device_files.tsv", "list\t", "lists\t"))
         // Two answers for one image, a scope that no model has, and a row that no image needs.
-        val twice = policy(edit(exceptions, "adb-off\trecipe:rs30\t-\t-\tmtp", "adb-off\tflag:pub\t-\t-\tptp\ttest\nadb-off\trecipe:rs30\t-\t-\tmtp"))
+        val twice = policy(edit(exceptions, "adb-off\trecipe:rs30\t-\t-\tmtp", "adb-off\tflag:xgimi\t-\t-\tptp\ttest\nadb-off\trecipe:rs30\t-\t-\tmtp"))
         scopes.first { it.recipe == "rs30" }.let { scope -> runCatching { twice.ask(trees("sound", scope).single(), scope) }.exceptionOrNull().let { check(it is PolicyRefused && "$exceptions line 4: line 3 says something else" in it.message!!) { "$it" } } }
         check(policy(edit(exceptions, "recipe:rs30", "recipe:rs31")).idle(scopes, (3..7).toSet()) == listOf("$exceptions line 3: no model has recipe:rs31"))
         check(policy.idle(scopes, setOf(3, 5, 6, 7)) == listOf("$exceptions line 4: no image needs it"))

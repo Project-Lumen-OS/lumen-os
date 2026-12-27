@@ -1,0 +1,22 @@
+# Where each app lies below the system directory. Every app has the mode 0644, the owner 0:0 and the label of the system files.
+# recipe: the recipes whose images have it there ([image] recipe of a model), * for all others
+app	recipe	path
+LumenDsuInstall	*	priv-app/LumenDsuInstall/LumenDsuInstall.apk
+LumenEyeGuard	*	app/LumenEyeGuard/LumenEyeGuard.apk
+LumenFiles	*	priv-app/LumenFiles/LumenFiles.apk
+LumenFrameworkOverlay	*	product/overlay/LumenFrameworkOverlay.apk
+LumenHome	*	priv-app/LumenHome/LumenHome.apk
+LumenKeyboard	*	product/app/LeanbackIME/LeanbackIME.apk
+LumenLineagePlatformOverlay	*	product/overlay/LumenLineagePlatformOverlay.apk
+LumenMiracast	*	priv-app/LumenMiracast/LumenMiracast.apk
+LumenPackageInstallerOverlay	*	product/overlay/LumenPackageInstallerOverlay.apk
+LumenPowerOverlay	*	product/overlay/LumenPowerOverlay.apk
+LumenProjector	*	priv-app/LumenProjector/LumenProjector.apk
+LumenProjector	play6,rs20,z9x	app/LumenProjector/LumenProjector.apk
+LumenSetup	*	priv-app/LumenSetup/LumenSetup.apk
+LumenStore	*	priv-app/LumenStore/LumenStore.apk
+LumenSystemUIOverlay	*	product/overlay/LumenSystemUIOverlay.apk
+LumenTvInput	*	app/LumenTvInput/LumenTvInput.apk
+LumenTvSettingsOverlay	*	product/overlay/LumenTvSettingsOverlay.apk
+LumenUpdater	*	app/LumenUpdater/LumenUpdater.apk
+LumenWifiP2pOverlay	*	product/overlay/LumenWifiP2pOverlay.apk

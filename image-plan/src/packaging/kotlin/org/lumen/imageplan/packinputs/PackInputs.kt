@@ -2,7 +2,6 @@
 package org.lumen.imageplan.packinputs
 
 import java.nio.file.Path
-import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Content
 import org.lumen.imageplan.ImageAttributes
@@ -63,7 +62,7 @@ internal class PackGround(val same: Int, val mixed: Map<String, ImageAttributes>
  * Nothing here is an approval. What a person has reviewed is only compared, see [difference].
  */
 internal class PackInputs(
-    private val planner: Planner, private val labels: AppLabels, val layout: AppLayout,
+    private val planner: Planner, val layout: AppLayout,
     private val records: PackRecords, contents: List<Content>, private val change: LayerChange? = null, /** The same change with the values of a review, see PackReview. */ reviewed: LayerChange? = change,
 ) {
     private val subject = records.subject
@@ -81,12 +80,11 @@ internal class PackInputs(
         demand(base[prefix]?.payload == Payload.Directory, SYSTEM_ROOT, "inventory.tsv has no directory $prefix")
         val places = records.root.place(layout)
         val sizes = contents.associateBy { it.app }
-        val declared = labels.attributes(layout) // refuses a model without a declared owner and label
         apps = layout.entries.zip(places).associate { (entry, placed) ->
             val before = base[placed.path]
             demand(before == null || before.payload is Payload.Regular, APP_PLACE, "inventory.tsv has no file in the place of ${entry.app}", placed.path)
             val content = sizes.getValue(entry.app)
-            val after = Node(Payload.Regular(content.size, content.sha256), declared.getValue(entry.path))
+            val after = Node(Payload.Regular(content.size, content.sha256), entry.attributes)
             demand(before != after, APP_UNCHANGED, "inventory.tsv already has the file of ${entry.app} unchanged", placed.path)
             placed.path to after
         }
@@ -190,7 +188,7 @@ internal class PackInputs(
     /** The registers and the request of one run. [candidate] is the complete image, which the route reads and never opens as a file system. */
     fun route(candidate: Path): Pair<PackRoute, PackRequest> {
         val root = TreeBindRootReview(subject.model, described.inventorySha256, records.root)
-        val route = PackRoute(planner, receipt(), listOf(reviewedBase), listOf(described), listOf(root), labels, DirPolicyExceptions.of(planner, dirPolicyRegister))
+        val route = PackRoute(planner, receipt(), listOf(reviewedBase), listOf(described), listOf(root), DirPolicyExceptions.of(planner, dirPolicyRegister))
         return route to PackRequest(subject, records.base.sources, TreeBindInput(candidate, inventory, delta, policy), evidence, records.rules)
     }
 

@@ -64,7 +64,7 @@ internal class Bench(private val source: Path, private val scratch: Path, privat
         return refused
     }
 
-    fun planner() = Planner.load(source.resolve("registry.toml"))
+    fun planner() = Planner.load(source)
     /** App, model and package of every place of every model, by the table. */
     fun placements(): List<List<String>> = AppRows.parse(PACKAGES, Files.readString(table)).let { rows ->
         planner().registry.planned().flatMap { model -> model.apps.build.map { app -> listOf(app, model.id, rows.of(model.id, app).key) } }
@@ -196,12 +196,11 @@ class ProducerBindTest {
 
     @Test fun layout() {
         val set = bench.withoutFiles()
-        val planner = bench.planner()
+        val planner = bench.planner().moved()
         for ((layout, apks) in set.jobs.values) {
-            val revised = AppLayout.resolve(planner, layout.profile.id,
-                revisions = mapOf(layout.profile.capabilities.component to 2))
-            check(revised.required == layout.required && revised.identity != layout.identity)
-            rejects("unreviewed app layout") { set.tree(revised, apks) }
+            val moved = AppLayout.resolve(planner, layout.profile.id)
+            check(moved.required == layout.required && moved.identity != layout.identity)
+            rejects("unreviewed app layout") { set.tree(moved, apks) }
         }
     }
 

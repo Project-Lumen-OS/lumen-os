@@ -12,8 +12,6 @@ tasks.register<AssembleApps>("assembleApps") {
     checkout.set(layout.projectDirectory.dir(".."))
     packages.set("image-plan/apps/packages.tsv")
     takes(listOf("apps", "devices", "image-plan/apps/packages.tsv", "keys/public", "vendors"), without = listOf("apps/sdk"))
-    registry.set(layout.projectDirectory.file("registry.toml"))
-    tables.from("app-operations.tsv", "revisions.tsv")
     names.set(providers.gradleProperty("app").map { it.split(',').map(String::trim).filter(String::isNotEmpty).toSet() }.orElse(emptySet()))
     destination.set(layout.buildDirectory.dir("app-sources/trees"))
     reports.set(layout.buildDirectory.dir("app-sources/reports"))

@@ -31,7 +31,7 @@ fact	blob_nativeui	8315e9167933b23ee1162f9b63ff2e8e064da7fcbd8389ff3aee4bf40f0ab
 fact	blob_gmpf_ndk	46a62afae62ce2355a6ae9d035043bbc73f4891b9c34d031dc8dd7f151cf6591	system/lib/xgimi.hardware.gmpf-V1-ndk.so (the blobs list of this model)
 fact	group_oem	4613734400	payload dynamic_partition_metadata group_oem (system, vendor, product, system_ext), snapshots, lz4 VABC and COW version 2 as v1.2.11
 fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop ro.product.ab_ota_partitions (the v1.2.11 list)
-fact	size_vendor	1488343040	vendor.img of the FULL OTA (921600 B more than v1.2.11: the budget of image-plan/layer/models.tsv keeps this one)
+fact	size_vendor	1488343040	vendor.img of the FULL OTA (921600 B more than v1.2.11: the budget in the table image of the model keeps this one)
 fact	size_product	65830912	product.img of the FULL OTA
 fact	size_system_ext	24244224	system_ext.img of the FULL OTA
 fact	restore_bin	XGIMI_HORSEPOPULAR_XR08C.bin	xgimiconfig/G0155/system.ini UpdateBinName; 2442924800 B, ETag 0285b02ac05255b83efb135f122bdd54 (the folder of this build)

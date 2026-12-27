@@ -15,15 +15,12 @@ enum class Decision(val boundary: Boundary, val beta: Beta) {
     OUTSIDE_WAVE(Boundary.DECLARATION_ONLY, Beta.OUTSIDE_WAVE),
     /** Built, and published nowhere. */
     NEVER_PUBLISHED(Boundary.DECLARATION_ONLY, Beta.DENY_BETA),
-    /** Neither built nor planned until its reference is approved. */
+    /** Neither built nor planned until its reference is approved. Nothing gets onto such a projector, so its flow is only `live` and its engine `none`. */
     HOLD(Boundary.HOLD, Beta.HOLD)
 }
 
-/**
- * What may be written for good on a stock: LIVE is the installation, DRY only a check and a dry run of it. None of them says whether Lumen Live may start there, see [Release.starts].
- * The last two stand in no file. They are the answer about a model that is refused as a whole, and about one that the installer does not know.
- */
-enum class Verdict { LIVE, DRY, REFUSE, EXPLICIT_REFUSAL, NO_PROFILE }
+/** What may be written for good on a stock: LIVE is the installation, DRY only a check and a dry run of it. None of them says whether Lumen Live may start there, see [Release.starts]. */
+enum class Verdict { LIVE, DRY, REFUSE }
 
 /** A line about one code of a model on one of its stocks, with [word] behind the two. */
 data class ReleaseLine(val code: String, val stock: String, val word: String)
@@ -43,7 +40,7 @@ class Release private constructor(val decision: Decision, val install: List<Inst
         const val INSTALL = "install"
         private const val PROFILE = "profile"
         private val keys = setOf("decision", INSTALL, "starts", "candidates")
-        private val verdicts = listOf(Verdict.LIVE, Verdict.DRY, Verdict.REFUSE).associateBy { it.name.lowercase() }
+        private val verdicts = Verdict.entries.associateBy { it.name.lowercase() }
 
         internal fun of(model: Model): Release {
             val own = model.own
@@ -72,7 +69,9 @@ class Release private constructor(val decision: Decision, val install: List<Inst
             if (profile != null && live) wrong("the model is only started live, and [${Model.INSTALLER}] has the $PROFILE $profile")
             // Whoever has such a projector reads the reason in the report of the installer.
             if (profile != null) install.firstOrNull { it.verdict == Verdict.REFUSE && it.why == null }?.let { wrong("$INSTALL: ${it.code} ${it.stock} is refused, and nothing says why") }
-            return Release(Decision.entries.singleOrNull { it.name == decision } ?: wrong("has the unknown decision $decision"), install, lines("starts"), own.items(TABLE, "candidates"), profile)
+            val decided = Decision.entries.singleOrNull { it.name == decision } ?: wrong("has the unknown decision $decision")
+            if (decided == Decision.HOLD && !(live && model.engine == OtaEngine.NONE)) wrong("the model is on hold, so its install_flow is ${InstallFlow.LIVE.word} and its ota_engine ${OtaEngine.NONE.word}")
+            return Release(decided, install, lines("starts"), own.items(TABLE, "candidates"), profile)
         }
     }
 }

@@ -34,7 +34,6 @@ keys_dir = '{keys}/{codename}'
 fastboot_product = 'none'
 
 [image]
-flags = 'liveonly lumen pub'
 uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
 'word.LPROPF' = 'devices/g0147/image/z6xpro_lumen_prop.txt'
 'word.MODEL_PROPS' = 'devices/g0147/image/lumen_model_prop_mengqinpro.txt'

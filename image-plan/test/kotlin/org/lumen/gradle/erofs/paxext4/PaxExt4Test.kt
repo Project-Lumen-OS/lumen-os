@@ -10,7 +10,6 @@ import org.junit.jupiter.api.io.TempDir
 import org.lumen.gradle.erofs.ToolPin
 import org.lumen.gradle.erofs.requirePrograms
 import org.lumen.imageplan.Here
-import org.lumen.imageplan.packchain.PackChainTables
 
 // The writer of ext4 images. Neutral trees only, no firmware and no approval. The pinned programs run wherever they can show a
 // fault. A stand-in replaces one of them only for a fault that it never has by itself.
@@ -217,13 +216,13 @@ class PaxExt4Test {
         check(honest.report.lines().count { it.startsWith("standIn.e2fsckSha256=") } == 1 && honest.sha256 == write(tree).sha256)
     }
 
-    @Test fun task(): Unit = lab.run { Ext4TaskChecks(this, PackChainTables(Here.teachingTables)).all() }
+    @Test fun task(): Unit = lab.run { Ext4TaskChecks(this, Here.teaching).all() }
 
     // The only model with ext4, on neutral files.
-    @Test fun chain(): Unit = lab.run { Ext4ChainChecks(this, PackChainTables(Here.teachingTables)).containers() }
+    @Test fun chain(): Unit = lab.run { Ext4ChainChecks(this, Here.teaching).containers() }
 
     // Another program of the Android build that a model with ext4 needs. It has nothing to do with the image itself.
     @Test fun compiler(): Unit = lab.run { CompilerChecks(this).all() }
 
-    @Test fun answers(): Unit = lab.run { Ext4ChainChecks(this, PackChainTables(Here.teachingTables)).answers() }
+    @Test fun answers(): Unit = lab.run { Ext4ChainChecks(this, Here.teaching).answers() }
 }

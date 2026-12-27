@@ -16,7 +16,7 @@ private fun exactSet(root: Path, names: Set<String>) {
 internal class AppSelection(val layout: AppLayout, val producers: List<String>)
 
 /**
- * Which package every app of every model gets. The registry says which apps a model has and where they go, and [packages] which package each of them is. This is
+ * Which package every app of every model gets. The planner says which apps a model has and where they go, and [packages] which package each of them is. This is
  * the only place that joins the two, and no package is read. [refused] hears what is wrong with one model, and the others go on.
  */
 internal class AppAssignment(planner: Planner, private val packages: AppRows, refused: (Profile, RuntimeException) -> Unit) {
@@ -27,7 +27,6 @@ internal class AppAssignment(planner: Planner, private val packages: AppRows, re
     init {
         for (model in planner.registry.planned()) try {
             val layout = AppLayout.resolve(planner, model.id)
-            require("LumenHome" in layout.required) { "missing Home binding" }
             models[model.id] = AppSelection(layout, layout.required.map { packages.of(model.id, it).key })
         } catch (failure: RuntimeException) { refused(model, failure) }
     }
@@ -47,7 +46,7 @@ internal class AppProjection private constructor(private val assigned: AppAssign
             require(made.strangers.isEmpty()) { "${AppBundle.INDEX} has packages for ${made.strangers.sorted().joinToString(", ")}, which this registry does not have. ./gradlew apps makes those of this checkout" }
         }, packages, bundle, root, lacking)
 
-    constructor(module: Path, bundle: Path, root: Path) : this(Planner.load(module.resolve("registry.toml")), bundle, root)
+    constructor(module: Path, bundle: Path, root: Path) : this(Planner.load(module), bundle, root)
 
     /** For a check that goes on: the models that [assigned] has, and [refused] hears of every package that is not the one of its line. */
     constructor(assigned: AppAssignment, bundle: Path, root: Path, refused: PackageRefused) : this(assigned, AppBundle(bundle, refused), bundle, root, emptyMap())
@@ -65,7 +64,7 @@ internal class AppProjection private constructor(private val assigned: AppAssign
 
     private fun row(layout: AppLayout, p: Placement, apk: ReviewApk): String {
         val (model, a) = layout.profile to p.attributes
-        return listOf(model.id, layout.target.system, model.capabilities.fs, p.origin, p.app, p.path, a.mode, a.uid ?: "-", a.gid ?: "-", a.label ?: "-", p.comparisons,
+        return listOf(model.id, layout.target.system, model.capabilities.fs, p.app, p.path, a.mode, a.uid ?: "-", a.gid ?: "-", a.label ?: "-",
             model.boundary, "NOT_GRANTED", apk.recipe, apk.pin).joinToString("\t")
     }
 

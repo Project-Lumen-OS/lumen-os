@@ -50,7 +50,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
     private val spoil: (String, Path) -> Unit = { _, _ -> }) {
     class Ran(val results: Map<String, String>, val log: List<String>, val artifacts: Path, val hosts: Map<String, String>)
 
-    private val planner = Planner.load(source.resolve("image-plan/registry.toml"))
+    private val planner = Planner.load(source.resolve("image-plan"))
     private val neutral = inputs == null || Files.exists(inputs.resolve(NeutralInputs.MARK))
     // The runs here are none of GitHub Actions, wherever this program itself runs: its own test runs there too.
     private val pool = inputs?.let { NeutralInputs(it, emptyMap()).pool.map { host -> host.copy(slots = 1) } } ?: emptyList()

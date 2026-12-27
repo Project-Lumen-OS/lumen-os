@@ -6,7 +6,6 @@ import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.attribute.PosixFilePermissions
 import org.lumen.imageplan.taken
-import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.AppProjection
 import org.lumen.imageplan.AppTree
@@ -75,13 +74,6 @@ private fun directory(mode: String = "0755", gid: Int = 0, label: String = FILE)
 
 private fun link(target: String) = Node(Payload.Symlink(target), ImageAttributes("0777", 0, 2000, "u:object_r:neutral_link:s0"))
 
-/** The tables beside [registry], which nobody has to have reviewed: the teaching ones, or those of a module. */
-internal class PackChainTables(registry: Path) {
-    val planner = Planner.unreviewed(registry)
-    /** The labels without a word for each model whose recipe names neither owner nor label, so that the refusal of an open row is still asked. */
-    val labels = AppLabels { if (it.recipe in setOf("hb", "play6")) null else AppLabels.SYSTEM_FILE }
-}
-
 /**
  * One model, with [links] also symbolic links. [change] stands for a fault: it alters a final node, its reviewed
  * description included. With [projection] the apps are its published producers, otherwise neutral text.
@@ -90,13 +82,12 @@ internal class PackChainTables(registry: Path) {
  * with a 0 at the end of an owner that needs a long inode.
  */
 internal class PackChainSample(
-    private val tables: PackChainTables, val model: String, links: Boolean = false,
+    private val planner: Planner, val model: String, links: Boolean = false,
     private val change: (String, Node) -> Node = { _, node -> node }, private val projection: AppProjection? = null,
     private val system: TreeBindRoot = TreeBindRoot.PARTITION, private val capabilities: Map<String, ULong> = emptyMap(),
     private val more: Map<String, String> = emptyMap(), private val moreLinks: Map<String, String> = emptyMap(),
     private val moreDirectories: Set<String> = emptySet(), private val container: PackContainer = PackContainer.EROFS,
 ) {
-    private val planner = tables.planner
     val layout = AppLayout.resolve(planner, model)
 
     private val binding = Binding(layout.identity, digest(BASE_TEXT), "system")
@@ -211,7 +202,7 @@ internal class PackChainSample(
             listOf(InventoryRecord(subject, revision, review.inventorySha256, InventoryOrigin.BUILD_STAGE)),
             listOf(UseRecord(subject, revision, review.inventorySha256, use, "neutral, not a decision")))
         val roots = listOfNotNull(root).map { TreeBindRootReview(key.model, review.inventorySha256, it) }
-        return PackRoute(planner, receipt, bases, listOf(review), roots, tables.labels, DirPolicyExceptions.of(planner, dirPolicyRegister)) to
+        return PackRoute(planner, receipt, bases, listOf(review), roots, DirPolicyExceptions.of(planner, dirPolicyRegister)) to
             PackRequest(subject, sources, TreeBindInput(candidate, inventory, delta, policy), evidence, rules)
     }
 

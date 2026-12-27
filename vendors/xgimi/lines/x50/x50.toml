@@ -16,7 +16,6 @@ projector = 'mt9681-x50'
 recipe = 'x50'
 base = 'arm64'
 uffd = 'yes'
-flags = 'ota pub xgimi'
 tag = '{id}-{v}-pub'
 uuid = 'lumen-x50:{tag}:{bid}:{base_sha256}'
 # the largest image that Lumen OS Live can install beside the system of the projector, with the Google services (super_room in [installer], ./gradlew :image-plan:modelRules)

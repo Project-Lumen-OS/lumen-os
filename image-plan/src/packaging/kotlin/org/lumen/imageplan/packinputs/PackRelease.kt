@@ -16,7 +16,7 @@ import org.lumen.models.TrialVersion
  * of a release is only made if
  *
  *  1. it stands on a recorded base, and the checkout is one commit without a changed file, which the image names,
- *  2. the version can be one of this model, and `candidates` of the model in registry.toml has it with a decision ([requireOrder]),
+ *  2. the version can be one of this model, and `candidates` in the model.toml of the model has it with a decision ([requireOrder]),
  *  3. no package has a lower version code than the one that went out, not even one that published/codes.tsv lets wait ([requirePackages]),
  *  4. every path of the image is as reviews.tsv has it for this model ([requireReview]).
  *
@@ -40,10 +40,10 @@ internal class PackRelease private constructor(private val module: Path, private
         private fun requireOrder(order: PackOrder, model: Profile): String? {
             fun refuse(why: String): Nothing = throw PackInputsRefused(RELEASE, "${order.version} for ${model.id}: $why")
             if (order.own != null) refuse("an image on a base of your own has the version 0.0.0")
-            TrialVersion.read(order.version)?.let { trial -> RecordVersion.untried(trial, model.id, model.parts.versionCode)?.let(::refuse); return null }
+            TrialVersion.read(order.version)?.let { trial -> RecordVersion.untried(trial, model.id, model.versionCode)?.let(::refuse); return null }
             if (order.commit == null) refuse("the checkout has to be one commit without a changed file")
-            RecordVersion.uncounted(order.version, model.id, model.parts.versionCode)?.let(::refuse)
-            return model.candidates.singleOrNull { it.version == order.version }?.decision ?: refuse("candidates of the model in registry.toml has no entry for this version")
+            RecordVersion.uncounted(order.version, model.id, model.versionCode)?.let(::refuse)
+            return model.candidates.singleOrNull { it.version == order.version }?.decision ?: refuse("candidates in devices/${model.id}/model.toml has no entry for this version")
         }
     }
 }

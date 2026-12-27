@@ -12,8 +12,8 @@ internal val dirPolicyNorm = ImageAttributes("0755", 0, 0, "u:object_r:system_fi
  * package under a different name (LeanbackIME). The norm never covers the latter. */
 internal enum class DirPolicyPlace { OWN, OTHER_NAME }
 
-/** [path] is relative to the system directory; [origin] is the assignment that puts [app] there. */
-internal data class DirPolicyDirectory(val path: String, val app: String, val origin: String, val place: DirPolicyPlace)
+/** [path] is relative to the system directory. */
+internal data class DirPolicyDirectory(val path: String, val app: String, val place: DirPolicyPlace)
 
 /** Compare whole assigned paths. Directories shared by packages (product/overlay) and parents are not included. */
 internal fun dirPolicyDirectories(layout: AppLayout): List<DirPolicyDirectory> = layout.entries.mapNotNull { entry ->
@@ -23,7 +23,7 @@ internal fun dirPolicyDirectories(layout: AppLayout): List<DirPolicyDirectory> =
         dir == "app/${entry.app}" || dir == "priv-app/${entry.app}" -> DirPolicyPlace.OWN
         else -> DirPolicyPlace.OTHER_NAME
     }
-    DirPolicyDirectory(dir, entry.app, entry.origin, place)
+    DirPolicyDirectory(dir, entry.app, place)
 }.sortedBy { it.path }
 
 /** What the verified base image says about one path. No fact at all means unknown, never absent. */

@@ -120,7 +120,7 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
         private val updates = model.engine == OtaEngine.UPDATE_ENGINE && !(live && "ro.lumen.ota.gate" !in properties)
 
         fun wrong(): List<String> = buildList {
-            addAll(policy.ask(tree, PolicyScope(model.image("recipe").orEmpty(), words(model.image("flags").orEmpty()).toSet())).lines(model.id).map { "POLICY $it" })
+            addAll(policy.ask(tree, PolicyScope(model.image("recipe").orEmpty(), model.flags)).lines(model.id).map { "POLICY $it" })
             signed(); signers(); version(); filmKey(); emptyFolder(); if (updates) { gate(); updateCertificates() }; privileged(); google(); installer()
         }
 

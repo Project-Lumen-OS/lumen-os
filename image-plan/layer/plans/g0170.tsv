@@ -2,8 +2,9 @@ layer-plan	2
 model	g0170
 recipe	rs30
 base	arm32	8cd29498b3b20e52064081381e795985811b93929d0b2d688fe60bc946c60217	f90dc70c30058f51320cabcf981d52912bd7afd50d51ead348acdd3866f8d5eb
+flag	install
 flag	ota
-flag	pub
+flag	xgimi
 word.ALLOWF	devices/g0170/image/g0170_blobs_allow.txt
 word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 word.MODEL	G0170

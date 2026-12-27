@@ -123,7 +123,6 @@ private fun BindLab.norm() {
         for (path in listOf(INPUT, HOME, projector)) {
             val entry = result.entry(path)
             check(entry.attributes == ImageAttributes("0755", 0, 0, SYSTEM_FILE) && entry.reason == DirPolicyReason.Norm)
-            check(entry.directory.origin == t.layout.entries.single { it.app == entry.directory.app }.origin)
             check("$at/$path 0 0 0755 capabilities=0x0" in fs && "/$at/$path\\z -d $SYSTEM_FILE" in contexts)
         }
         check(result.entry(KEYBOARD).reason == DirPolicyReason.Inherited(baseSha))

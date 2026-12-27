@@ -2,7 +2,7 @@ layer-plan	2
 model	g0058
 recipe	play6
 base	arm32-legacy	d47af155431413b62183dea214f7dafba9360dc899d81ed1db63c6a145029880	f90a49391d0f7949c60b659079ad7172263a98e311b014abc096d033613d0fce
-flag	pub
+flag	xgimi
 word.build_id	lumen-play6-{v}-{bid}
 word.hash_seed	baea5dae-7c08-5576-9e9b-a8d3c3d94800
 word.reserve	67108864

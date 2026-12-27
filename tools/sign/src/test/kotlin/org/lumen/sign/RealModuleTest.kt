@@ -29,7 +29,7 @@ internal class RealModuleTest {
     private val programs = Path.of(System.getenv("LUMEN_APEX_TOOLS").orEmpty())
     private val keys by lazy { Lab.closed(t.resolve("keys")) }
     /** The keys of the Z9X and of the Play 6, one model that keeps the keys of its modules, and one that changes nothing but these keys. */
-    private val rules = resource("signing.tsv").let { signing -> SigningRules("model\tkeys\tpackages\tmodules\nfull\t.\tplatform,shared,media,networkstack,releasekey,sdk_sandbox,bluetooth,nfc\trelease\nkeeps\tk\tplatform\tmodule\nown\to\tplatform\tchanged\nother\tx\tnone\trelease\n", signing) }
+    private val rules = resource("signing.tsv").let { signing -> SigningRules("model\tkeys\tpackages\tmodules\tbrand\tline\nfull\t.\tplatform,shared,media,networkstack,releasekey,sdk_sandbox,bluetooth,nfc\trelease\tb\t-\nkeeps\tk\tplatform\tmodule\tb\t-\nown\to\tplatform\tchanged\tb\t-\nother\tx\tnone\trelease\tb\t-\n", signing) }
     private fun resource(name: String) = checkNotNull(javaClass.getResource("/$name")).readText()
 
     private fun sign(model: String, kind: String, bytes: ByteArray, inner: Map<String, String>, tools: Path = programs): Path {

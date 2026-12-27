@@ -1,0 +1,9 @@
+extends = 'vendors/xgimi'
+[device]
+abi = 'arm64'
+hal_family = 'mt9681-aidl'
+hal_transport = 'aidl'
+apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
+
+[image]
+recipe = 'x50'

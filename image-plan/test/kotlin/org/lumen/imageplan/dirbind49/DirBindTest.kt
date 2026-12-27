@@ -4,6 +4,7 @@ package org.lumen.imageplan.dirbind49
 import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.AppLayout
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter.Kind
 import org.lumen.imageplan.ImageMetadataWriter.VerifiedInventory
@@ -37,6 +38,7 @@ import org.lumen.imageplan.dirpolicy.dirPolicyDirectories
 import org.lumen.imageplan.dirpolicy.dirPolicyKey
 import org.lumen.imageplan.dirpolicy.dirPolicyNorm
 import org.lumen.imageplan.dirpolicy.dirPolicyRegister
+import org.lumen.imageplan.planted
 import org.lumen.imageplan.treebind.TreeBindDeclared
 import org.lumen.imageplan.treebind.TreeBindDigest
 import org.lumen.imageplan.treebind.TreeBindKey
@@ -256,8 +258,8 @@ internal class DirBindTest : OnBindLab() {
             val sibling = AppLayout.resolve(planner, "twin000")
             check(sibling.entries == layout.entries)
             refuses(MODEL) { verify(receipt = receipt, layout = sibling) }
-            // Same model and same places, another revision of a component.
-            val revised = AppLayout.resolve(planner, "g0171", revisions = mapOf(layout.profile.capabilities.component to 2))
+            // Same model and same places, on another chip.
+            val revised = AppLayout.resolve(Here.planner(Here.teachingCheckout, "vendors/xgimi/xgimi.toml" to { it.planted("platform = 'teaching'", "platform = 'another'") }), "g0171")
             check(revised.entries == layout.entries)
             refuses("foreign directory layout") { verify(receipt = receipt, layout = revised) }
             fun relabelled(key: TreeBindKey) = refuses(MODEL) {

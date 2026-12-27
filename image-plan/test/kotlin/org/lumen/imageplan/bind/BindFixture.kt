@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
 import org.junit.jupiter.api.io.TempDir
-import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Content
 import org.lumen.imageplan.Here
@@ -50,7 +49,7 @@ import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
 import org.lumen.models.Boundary
 
-// What bindTest, appLabelsTest and dirBindTest stand on: the models, places and attributes of the teaching tables over neutral text. No real table, image, APK or inventory
+// What the tests of the bindings stand on: the models, places and attributes of the teaching models over neutral text. No real table, image, APK or inventory
 // of a real base is read. Whatever a person would review, record or decide is made up here and is evidence of nothing.
 internal const val NEUTRAL_SOURCE = "neutral-source"
 internal const val SYSTEM_FILE = "u:object_r:system_file:s0"
@@ -97,7 +96,6 @@ internal val AppLayout.model get() = profile.id
 
 /** The registry with the tables beside it, taken in here and nowhere else, and a place for the files of the cases. */
 internal class BindLab(val planner: Planner, parent: Path) {
-    val labels = AppLabels.every
     val layouts = planner.registry.planned().map { AppLayout.resolve(planner, it.id) }
     /** The model of every case that needs no other one. */
     val layout = layout("g0082")

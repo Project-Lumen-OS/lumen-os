@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
 import org.lumen.imageplan.AppAssignment
-import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.ModelPackages
 import org.lumen.imageplan.PackageIdentity
@@ -32,10 +31,10 @@ import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.layerLeastFree
 
-/** The registry with the tables beside it. A build has those of its module. The check of the matrix brings the models that every table knows. */
+/** The models and the places of their apps. A build has those of its checkout. The check of the matrix brings the models that every table knows. */
 internal class PackRegistry(val planner: Planner) {
     companion object {
-        fun load(module: Path) = PackRegistry(Planner.load(module.resolve("registry.toml")))
+        fun load(module: Path) = PackRegistry(Planner.load(module))
     }
 }
 
@@ -63,7 +62,7 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     val layer: PackLayer by lazy { PackLayer(if (base.own == null) shared.tables.plan(profile.id) else shared.tables.plan(profile.id, base.own::into), order.files, records, tools) }
 
     /** Without a [change] as the base and the apps alone make it. That is enough for the documents and never for the review of a layer. */
-    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change, packages: ModelPackages = this.packages) = PackInputs(planner, AppLabels.every, layout, records, packages.contents(), change, reviewed)
+    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change, packages: ModelPackages = this.packages) = PackInputs(planner, layout, records, packages.contents(), change, reviewed)
 
     /** What is packed, after every question about the unsigned tree: that tree as it is, or with the signed files in it that the order of this build names. */
     fun delivery(inputs: PackInputs, change: LayerChange): PackDelivery = order.signed?.let { PackSigning(this, inputs, change).signed(it) } ?: PackDelivery(inputs, change, packages)
@@ -96,13 +95,13 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
 }
 
 /** What several models of one process have in common, each read once. */
-internal class PackShared(private val module: Path, private val order: PackOrder, val registry: PackRegistry = PackRegistry.load(module), val tables: LayerTables = LayerTables.load(module.resolve("layer"), order.files), assignment: AppAssignment? = null) {
+internal class PackShared(private val module: Path, private val order: PackOrder, val registry: PackRegistry = PackRegistry.load(module), val tables: LayerTables = LayerTables.load(module.resolve("layer"), order.files, registry.planner.registry.models()), assignment: AppAssignment? = null) {
     val assigned: AppAssignment by lazy { assignment ?: finished.assigned(registry.planner) }
     val reviews: PackReviews by lazy { PackReviews.load(module) }
     private val finished by lazy { PackPackages(order.packages) }
     private val bases = mutableMapOf<String, PackBase>()
 
-    fun model(id: String): LayerModel = tables.models[id] ?: throw PackInputsRefused(MODEL, "layer/models.tsv has no $id")
+    fun model(id: String): LayerModel = tables.model(id)
     fun packages(model: String): ModelPackages = finished.of(assigned, model)
 
     /** Reads the image of a base into its tree and census, unless they are there. Whoever takes a file or an attribute of them compares it with the records. */
@@ -218,16 +217,16 @@ internal class PackImageFacts(image: PaxReaderImage) {
 }
 
 /**
- * UUID, hash seed and free room as models.tsv has them. Whoever asks for the image names the first two as well, and without this a
+ * UUID, hash seed and free room as the model has them. Whoever asks for the image names the first two as well, and without this a
  * mistake there would only be compared with itself. The free room can lack a last group that mke2fs left out, at most 600 blocks and a hundredth.
  */
 internal fun PackExt4Facts.requireModel(model: LayerModel) {
-    fun same(name: String, wanted: String?, found: String) = demand(wanted == found, IMAGE_MODEL, "the image has $name $found, and models.tsv ${wanted ?: "none"} for ${model.id}")
+    fun same(name: String, wanted: String?, found: String) = demand(wanted == found, IMAGE_MODEL, "the image has $name $found, and the model ${model.id} ${wanted ?: "none"}")
     same("uuid", model.uuid, uuid)
     same("hash_seed", model.words[LayerTerm.HASH_SEED.table], head.getValue("hash-seed").single())
     val free = head.getValue("blocks")[1].toLong()
-    val reserve = model.words[LayerTerm.RESERVE.table]?.toLongOrNull() ?: throw PackInputsRefused(IMAGE_MODEL, "models.tsv has no reserve for ${model.id}")
-    demand(free >= layerLeastFree(reserve), IMAGE_MODEL, "the image has $free free blocks, and models.tsv wants $reserve bytes for ${model.id}")
+    val reserve = model.words[LayerTerm.RESERVE.table]?.toLongOrNull() ?: throw PackInputsRefused(IMAGE_MODEL, "the model ${model.id} has no reserve")
+    demand(free >= layerLeastFree(reserve), IMAGE_MODEL, "the image has $free free blocks, and the model ${model.id} wants $reserve bytes")
 }
 
 fun main(args: Array<String>) = PackAudit.run(args.toList())

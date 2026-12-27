@@ -1,0 +1,20 @@
+extends = 'vendors/xgimi/lines/first'
+[facts]
+code = 'G0082'
+name = 'Teaching G0082'
+id = 'g0082'
+slug = 'g0082'
+
+[device]
+vendor_firmware = 'v6.15.58 v6.15.62 v6.15.19'
+
+[image]
+projector = 'g0082'
+
+[release]
+decision = 'OPEN'
+install = [
+    'G0082 v6.15.58 live',
+    'G0082 v6.15.62 live',
+    'G0082 v6.15.19 dry',
+]

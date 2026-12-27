@@ -8,8 +8,8 @@ import org.lumen.imageplan.systemlayer.LayerTables
 
 /** What layer/signing.tsv says about the images of one [model], with the public certificates of the checkout behind it. No key is needed or known here. */
 internal class SignRules(private val tables: LayerTables, private val files: LayerFiles, private val model: String) {
-    private val rows = tables.signers(tables.models.getValue(model).recipe).associateBy { it.found }
-        .also { signNeed(it.isNotEmpty()) { "layer/${LayerTables.SIGNING} has no row for ${tables.models.getValue(model).recipe}, so nobody has said how an image of $model is signed" } }
+    private val rows = tables.recipes.getValue(model).let { recipe -> tables.signers(recipe).associateBy { it.found }
+        .also { signNeed(it.isNotEmpty()) { "layer/${LayerTables.SIGNING} has no row for $recipe, so nobody has said how an image of $model is signed" } } }
 
     private fun read(file: String) = SignCertificate.pem(files.read(LayerInput(file)))
     /** The certificate that a file of each role has afterwards. */
@@ -29,7 +29,7 @@ internal class SignRules(private val tables: LayerTables, private val files: Lay
     val gone: Map<String, String> = rows.values.filter { it.role != null && it.found != LayerSigner.UNSIGNED && it.found != LayerSigner.MODULE }.associate { it.found to it.what }
     private val foreign: Map<String, String> by lazy {
         val own = certificates.values.map { it.sha256 }.toSet()
-        (tables.models.values - tables.models.getValue(model)).flatMap { other -> tables.signers(other.recipe).filter { it.found != LayerSigner.MODULE }.mapNotNull { it.certificate(other.id) }.distinct().filter(files::knows).map { read(it).sha256 to "the key of ${other.id}" } }.toMap() - own
+        (tables.recipes - model).flatMap { (other, recipe) -> tables.signers(recipe).filter { it.found != LayerSigner.MODULE }.mapNotNull { it.certificate(other) }.distinct().filter(files::knows).map { read(it).sha256 to "the key of $other" } }.toMap() - own
     }
 
     /** The last question about a finished tree, which the proof of each single file cannot answer: whether one was forgotten. */

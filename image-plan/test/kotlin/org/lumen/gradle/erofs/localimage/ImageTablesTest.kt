@@ -2,28 +2,31 @@
 package org.lumen.gradle.erofs.localimage
 
 import java.io.File
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.Here
+import org.lumen.models.Models
 
-// Which images a changed line of the tables makes anew, with copies of the real tables.
+// Which images a changed line of a model or of a table makes anew, with copies of the real ones.
 private lateinit var scratch: File
-private lateinit var module: File
+private lateinit var checkout: File
+private val module get() = checkout.resolve("image-plan")
 private var serial = 0
 
-private val models: List<String> by lazy { ImageSelection(module.resolve("registry.toml").readText()).every() }
-private fun fact(key: String): Map<String, List<String>> = module.resolve("layer/models.tsv").readLines().map { it.split('\t') }.filter { it.size == 3 && it[1] == key }.groupBy({ it[2] }, { it[0] })
-private fun copy() = scratch.resolve("${serial++}").also { to -> module.copyRecursively(to) }
+private val described by lazy { Models.of(Here.checkout) }
+private val models: List<String> by lazy { ImageSelection(described).every() }
+private fun fact(key: String): Map<String, List<String>> = described.built.groupBy({ checkNotNull(it.image(key)) }, { it.id })
+private fun copy() = scratch.resolve("${serial++}").also { to -> checkout.copyRecursively(to) }
 
-/** The models with another image after [change] of a copy of the tables. */
-private fun changed(change: (File) -> Unit): Set<String> {
-    val other = ImageTables(copy().also(change))
+/** The models with another image after [change] of a copy of the checkout. */
+private fun edited(change: (File) -> Unit): Set<String> {
+    val other = ImageTables(copy().also(change).resolve("image-plan"))
     val now = ImageTables(module)
     return models.filter { now.digests(it) != other.digests(it) }.toSet()
 }
+/** The same after a change of its folder image-plan. */
+private fun changed(change: (File) -> Unit) = edited { change(it.resolve("image-plan")) }
 private fun same(what: String, found: Set<String>, wanted: Collection<String>) {
     check(wanted.isNotEmpty() && found == wanted.toSet()) { "$what: expected ${wanted.sorted()}\ngot ${found.sorted()}" }
     println("  $what: ${found.size} models")
@@ -31,18 +34,20 @@ private fun same(what: String, found: Set<String>, wanted: Collection<String>) {
 private fun File.edit(name: String, old: String, new: String) = resolve(name).run { writeText(readText().also { check(old in it) { "$name has no $old" } }.replaceFirst(old, new)) }
 
 class ImageTablesTest {
-    /** Only the tables. The module has a build directory beside them. */
+    /** Only the models and the tables. The module has a build directory beside them. */
     @BeforeEach fun tables(@TempDir place: File) {
         scratch = place.canonicalFile
-        module = scratch.resolve("tables")
-        for (name in listOf("registry.toml", "app-operations.tsv", "reviews.tsv", "published", "layer", "policy", "bases")) Here.module.resolve(name).toFile().copyRecursively(module.resolve(name))
+        checkout = scratch.resolve("checkout")
+        val real = Here.checkout.toFile()
+        for (name in listOf("apps/places.tsv", "reviews.tsv", "published", "layer", "policy", "bases").map { "image-plan/$it" }) real.resolve(name).copyRecursively(checkout.resolve(name))
+        for (top in listOf("devices", "vendors")) real.resolve(top).walk().filter { it.isFile && (it.extension == "toml" || it.name == "platform.x509.pem") }.forEach { it.copyTo(checkout.resolve(it.relativeTo(real).path)) }
     }
 
     // A line that no image has would be a change that nobody builds.
     @Test fun whole() {
         val seen = models.map { ImageTables(module).of(it) }
         val names = seen.flatMap { it.keys }.toSet()
-        val all = listOf("layer", "policy", "bases").flatMap { directory -> module.resolve(directory).walk().filter { it.isFile && it.extension == "tsv" } } + listOf("registry.toml", "app-operations.tsv", "reviews.tsv", "published/codes.tsv").map(module::resolve)
+        val all = listOf("layer", "policy", "bases").flatMap { directory -> module.resolve(directory).walk().filter { it.isFile && it.extension == "tsv" } } + listOf("apps/places.tsv", "reviews.tsv", "published/codes.tsv").map(module::resolve)
         for (file in all.filter { it.name != "cases.tsv" }) {
             val name = file.relativeTo(module).invariantSeparatorsPath
             check(name in names) { "$name is about no image" }
@@ -53,22 +58,21 @@ class ImageTablesTest {
     }
 
     @Test fun oneModel() {
-        for (model in listOf("g0111", "g0058").onEach { check(it in models) }) {
+        for (model in listOf("g0082", "g0058").onEach { check(it in models) }) {
             same("the plan of $model", changed { it.edit("layer/plans/$model.tsv", "\n", "\nanother line\n") }, listOf(model))
-            same("a fact of $model", changed { it.edit("layer/models.tsv", "\n$model\t", "\n$model\tword.new\tx\n$model\t") }, listOf(model))
-            same("the registry about $model", changed { it.edit("registry.toml", "[model_$model]\n", "[model_$model]\nnew = 'x'\n") }, listOf(model))
+            for (table in listOf("device", "image")) same("the table $table of $model", edited { it.edit("devices/$model/model.toml", "[$table]\n", "[$table]\nnew = 'x'\n") }, listOf(model))
         }
         val model = models.first()
         same("a review", changed { it.edit("reviews.tsv", "\n$model\t", "\n$model\tnew") }, listOf(model))
         // Where an image may be installed is no question about the image.
-        check(changed { it.resolve("revisions.tsv").appendText("$model\t$model\t0.0.1\tDRY\n") }.isEmpty()) { "a verdict about a stock makes images" }
+        check(edited { it.edit("devices/g0111/model.toml", "'G0111 v1.3.38 live'", "'G0111 v1.3.38 dry'") }.isEmpty()) { "a verdict about a stock makes images" }
     }
 
     @Test fun oneRecipe() {
         for ((recipe, models) in fact("recipe")) {
             same("the recipe $recipe", changed { it.edit("layer/recipes/$recipe.tsv", "\n", "\nanother line\n") }, models)
             same("a question of $recipe", changed { it.resolve("layer/questions.tsv").appendText("new\t$recipe\t*\t1\n") }, models)
-            same("an app of $recipe", changed { it.resolve("app-operations.tsv").appendText("$recipe\t999\t1\t*\tneed\tNew\t-\t-\n") }, models)
+            same("an app of $recipe", changed { it.resolve("apps/places.tsv").appendText("LumenNew\t$recipe\tapp/LumenNew/LumenNew.apk\n") }, models)
             same("what $recipe leaves", changed { it.resolve("layer/left.tsv").appendText("$recipe\t*\topen\tNew.\n") }, models)
         }
         val (one, two) = fact("recipe").entries.sortedBy { it.key }.take(2)
@@ -91,21 +95,9 @@ class ImageTablesTest {
     // What is about all of them, and what nobody has told this class about.
     @Test fun all() {
         val all = models
+        same("the place of an app", changed { it.resolve("apps/places.tsv").appendText("LumenNew\t*\tapp/LumenNew/LumenNew.apk\n") }, all)
         for (name in listOf("policy/rules.tsv", "published/codes.tsv")) same(name, changed { it.resolve(name).appendText("another line\n") }, all)
         same("a new table", changed { it.resolve("layer/new.tsv").writeText("model\tkey\ng0111\tx\n") }, all)
         check(changed { it.resolve("policy/cases.tsv").appendText("another line\n") }.isEmpty()) { "a case of a test makes images" }
-    }
-
-    // The digests of the reviewed tables are in a program, and any other class of it is a part of every image.
-    @Test fun programs() {
-        fun program(name: String, vararg classes: Pair<String, String>) = scratch.resolve(name).also { file ->
-            ZipOutputStream(file.outputStream()).use { zip -> for ((path, text) in classes) { zip.putNextEntry(ZipEntry(path)); zip.write(text.toByteArray()) } }
-        }
-        val (reviewed, other) = "org/lumen/imageplan/Reviewed.class" to "org/lumen/imageplan/Other.class"
-        val first = ImageTables.program(program("a.jar", reviewed to "one", other to "x"))
-        check(first == ImageTables.program(program("b.jar", reviewed to "two", other to "x"))) { "a review is a change of the program" }
-        check(first != ImageTables.program(program("c.jar", reviewed to "one", other to "y"))) { "another class is no change of the program" }
-        val plain = program("d.jar", other to "x")
-        check(ImageTables.program(plain) == imageDigest(plain))
     }
 }

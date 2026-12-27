@@ -2,13 +2,11 @@
 package org.lumen.imageplan.packchain
 
 import java.nio.file.Path
-import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Content
 import org.lumen.imageplan.ImageMetadataWriter.VerifiedInventory
 import org.lumen.imageplan.ModelPackages
 import org.lumen.imageplan.Planner
-import org.lumen.imageplan.applabelbind.AppLabelBind
 import org.lumen.imageplan.baseproof.ReviewedSystemBase
 import org.lumen.imageplan.dirbind49.DirBind
 import org.lumen.imageplan.dirbind49.DirBindReceipt
@@ -47,10 +45,9 @@ internal enum class PackRouteIssue { CAPABILITIES_DIFFERENT, ROOT_DIFFERENT, SHA
 // Paths can be sensitive; as in the audit, keep them out of the default text.
 internal class PackRouteRejected(val issue: PackRouteIssue, val relativePath: String) : IllegalStateException("pack route: $issue")
 
-/** Issued only by [PackRoute]. Its [labels] can be UNCONFIRMED: some models declare no owner and label for their apps. */
+/** Issued only by [PackRoute]. */
 internal sealed interface PackChecked {
     val tree: TreeBindReceipt
-    val labels: AppLabelBind
     val directories: DirBindReceipt
 }
 
@@ -62,7 +59,7 @@ internal sealed interface PackAdmitted {
     val evidence: VerifiedInventory
 }
 
-private class Checked(override val labels: AppLabelBind, override val directories: DirBindReceipt) : PackChecked {
+private class Checked(override val directories: DirBindReceipt) : PackChecked {
     override val tree get() = directories.tree
 }
 
@@ -74,13 +71,13 @@ private class Admitted(
 /**
  * The one way from unchecked inputs to a tree that may be handed to the archive: a base confirmed for packaging,
  * the reviewed descriptions of its model, the published producers, the audited stage, then the attributes that the
- * audit only compares with the caller's own policy: those of the apps and of every directory they need.
+ * audit only compares with the caller's own policy: those of every directory that the apps need.
  * Each check keeps its own refusal. The registers come from an independent source and are taken at their word.
  */
 internal class PackRoute(
     private val planner: Planner, inputs: InputReceipt, bases: Collection<ReviewedSystemBase>,
     reviews: Collection<TreeBindReview>, private val roots: Collection<TreeBindRootReview>,
-    private val labels: AppLabels, private val exceptions: DirPolicyExceptions,
+    private val exceptions: DirPolicyExceptions,
 ) {
     private val receipts = ReceiptBind(planner, inputs, bases, reviews, roots)
 
@@ -90,10 +87,7 @@ internal class PackRoute(
     fun admit(request: PackRequest, stage: Path, packages: ModelPackages): PackAdmitted {
         val apps = bind(request).audit(stage, packages)
         val layout = layout(request)
-        val checked = attributes(layout, apps.receipt.apks.tree, request)
-        // A model without a declared owner and label is not completed from the tree or from another model.
-        checked.labels.requireDeclared()
-        return Admitted(layout, apps, checked, request.evidence)
+        return Admitted(layout, apps, attributes(layout, apps.receipt.apks.tree, request), request.evidence)
     }
 
     /** The same way for contents without a producer, as in a neutral chain. The result is no [PackAdmitted]. */
@@ -107,7 +101,7 @@ internal class PackRoute(
 
     private fun attributes(layout: AppLayout, tree: TreeBindReceipt, request: PackRequest): PackChecked {
         if (!tree.review.allows(request.evidence)) throw PackRouteRejected(CAPABILITIES_DIFFERENT, "")
-        return Checked(AppLabelBind.bind(labels, layout, tree), directories(layout, tree, request))
+        return Checked(directories(layout, tree, request))
     }
 
     private fun directories(layout: AppLayout, tree: TreeBindReceipt, request: PackRequest): DirBindReceipt {

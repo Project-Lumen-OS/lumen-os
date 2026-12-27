@@ -3,7 +3,7 @@ package org.lumen.imageplan
 
 /**
  * The id of a model as every table, form, tag and file name writes it. The form is no list of brands: which models there are
- * says registry.toml alone, so a name of this form can still be unknown.
+ * say the folders below devices/ alone, so a name of this form can still be unknown.
  */
 @JvmInline
 value class ModelId private constructor(val text: String) {
