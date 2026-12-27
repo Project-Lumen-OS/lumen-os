@@ -61,12 +61,7 @@ class StockKernel private constructor(private val image: ByteArray, private val 
         for (base in BASES) {
             fun name(address: Int): String? = Kabi.ident(image, address - base)
             fun isEntry(at: Int): Boolean = name(words[at + 1]) != null && (size == 2 || words[at + 2] == 0 || (words[at + 2] - base).let { it in image.indices && (image[it] == 0.toByte() || Kabi.ident(image, it) != null) })
-            val (start, count) = (0 until size).flatMap { phase ->
-                val runs = mutableListOf<Pair<Int, Int>>()
-                var from = phase
-                for (at in phase..words.limit() - size step size) if (!isEntry(at)) { runs += from to (at - from) / size; from = at + size }
-                runs
-            }.maxBy { it.second }
+            val (start, count) = Kabi.longestRun(words.limit() - size + 1, size, ::isEntry)
             if (count < ENOUGH) continue
             val names = List(count) { name(words[start + it * size + 1])!! }
             // One name can be there twice in a row, and that is no second list.

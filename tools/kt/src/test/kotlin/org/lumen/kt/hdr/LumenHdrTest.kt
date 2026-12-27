@@ -32,10 +32,10 @@ class LumenHdrTest {
     }
 
     @Test
-    fun roundingIsPythons() {
-        assertThat(LumenHdr.pyRound(2.5)).isEqualTo(2L)
-        assertThat(LumenHdr.pyRound(3.5)).isEqualTo(4L)
-        assertThat(LumenHdr.pyRound(-0.5)).isEqualTo(0L)
+    fun aHalfIsRoundedToTheEvenNumber() {
+        assertThat(LumenHdr.round(2.5)).isEqualTo(2L)
+        assertThat(LumenHdr.round(3.5)).isEqualTo(4L)
+        assertThat(LumenHdr.round(-0.5)).isEqualTo(0L)
     }
 
     /** A kernel blob with a ksymtab of [names] (std first, then gpl after one sort reset) and their CRCs. */
