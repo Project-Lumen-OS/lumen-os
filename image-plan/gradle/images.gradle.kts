@@ -180,7 +180,7 @@ val imageCompiled: String? by lazy { imageModels.filter { model -> imageCompiles
 // A slow device with little memory has compiled code beside some packages, as the Play 6 has. It is made from the packages of this build with the compiler and the
 // boot classes of its base, and kept for the same packages.
 val imageJobs: RegularFile = imageRoot.file("made/jobs.tsv")
-val imageCodeJobs = tasks.register<JavaExec>("imageCodeJobs") {
+val imageCodeJobs = tasks.register<WorkerExec>("imageCodeJobs") {
     description = "List the packages that the layer of the asked model has compiled code for."
     dependsOn(imageOrder)
     outputs.file(imageJobs)

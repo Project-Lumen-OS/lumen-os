@@ -16,7 +16,7 @@ The programs of image-plan outside of `packaging-tasks` are compiled by its type
 
 ## Tasks that always run
 
-A task whose answer could be wrong the next time says so with its reason (`doNotTrackState`, `@UntrackedTask`), and Gradle keeps nothing of it. There are three kinds: it reads what lies outside of the checkout (a base, a published image, a finished Android build), it speaks to a person who asks for the tables as they are now, or it is a step of an image, whose order has the commit, the minute and the places of this computer in it.
+A task whose answer could be wrong the next time says so with its reason (`doNotTrackState`, `@UntrackedTask`), and Gradle keeps nothing of it. A `JavaExec` alone does not listen to that word, a `WorkerExec` does. There are three kinds: it reads what lies outside of the checkout (a base, a published image, a finished Android build), it speaks to a person who asks for the tables as they are now, or it is a step of an image, whose order has the commit, the minute and the places of this computer in it.
 
 ## What became of a step of an image
 

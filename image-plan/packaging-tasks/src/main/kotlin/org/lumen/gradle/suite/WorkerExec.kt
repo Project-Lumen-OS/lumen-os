@@ -26,6 +26,12 @@ abstract class WorkerExec : JavaExec() {
     @get:Inject protected abstract val workers: WorkerExecutor
     @get:Inject protected abstract val storage: FileSystemOperations
 
+    /** Gradle 9.8 does not hear this word of a JavaExec: it takes the outputs of the last build for good when the declared inputs are the same. So a task with outputs says it in the second way too. */
+    override fun doNotTrackState(reasonNotToTrackState: String) {
+        super.doNotTrackState(reasonNotToTrackState)
+        outputs.upToDateWhen { false }
+    }
+
     /** Deletes these places, for an action that must not ask the project. A link goes itself, and not what is behind it. */
     fun clear(vararg places: Any) {
         storage.delete { it.delete(*places) }
