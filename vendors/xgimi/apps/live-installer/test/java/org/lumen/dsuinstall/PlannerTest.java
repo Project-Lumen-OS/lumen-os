@@ -158,6 +158,8 @@ final class PlannerTest {
         assertThat(new LpSpace(taken, b, 2048).room()).isEqualTo("6 MiB free, largest piece 5 MiB of 10 MiB; taken (MiB from the start, metadata slots): x@0 1-2; y@1 1-1; z@2 2-2; x@1 4-5");
         assertThat(new LpSpace(Arrays.asList(taken(12288, 20480, "new", LpSpace.PLANNED), taken(2048, 4096, "x", 0), taken(2048, 4096, "x", 2)), b, 2048).room())
                 .isEqualTo("4 MiB free, largest piece 4 MiB of 10 MiB; taken (MiB from the start, metadata slots): x@0,2 1-2; new@new 6-10");
+        assertWithMessage("the shorter of two from the same start first").that(new LpSpace(Arrays.asList(taken(2048, 6144, "x", 0), taken(2048, 4096, "y", 1)), b, 2048).room())
+                .endsWith(": y@1 1-2; x@0 1-3");
     }
 
     /** a table as long as its place in super is written, one that is longer is not */
