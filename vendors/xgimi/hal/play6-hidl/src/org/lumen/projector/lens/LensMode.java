@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
-import android.graphics.Point;
 import android.media.MediaMetadataRetriever;
 import android.util.Log;
 import android.util.TypedValue;
@@ -22,6 +21,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
+import org.lumen.projector.ambient.AmbientLight;
 import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.power.LampLevel;
 import org.lumen.projector.power.StandbyState;
@@ -237,20 +237,7 @@ public final class LensMode extends Panel {
 
     // ================================================================== window
     @Override
-    protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
-        try {
-            Point real = new Point();
-            c.getSystemService(WindowManager.class).getDefaultDisplay().getRealSize(real);
-            if (real.x > 0 && real.y > 0) { lp.width = real.x; lp.height = real.y; }
-        } catch (Throwable t) {
-            Log.w(TAG, "real display size: " + t);
-        }
-        lp.x = 0;
-        lp.y = 0;
-        lp.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
-        return lp;
-    }
+    protected WindowManager.LayoutParams onCreateLayoutParams(Context c) { return AmbientLight.fullscreen(c); }
 
     @Override
     protected Stay stay() { return Stay.OPEN; }                             // until BACK, HOME or the lens leaves

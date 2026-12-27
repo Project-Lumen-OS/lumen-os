@@ -33,7 +33,7 @@ public final class Mt9681SwitchBlank {
         if (!sRead) {
             sRead = true;
             String model = Unit.model();
-            boolean on = SwitchBlank.featureOn(FeatureFile.of(model), SwitchBlank.FEATURE, false);
+            boolean on = FeatureFile.on(FeatureFile.of(model), SwitchBlank.FEATURE);
             sRule = new SwitchBlank(on);
             Log.i(TAG, SwitchBlank.FEATURE + "=" + on + " (" + model + "): the screen blank around a source switch "
                     + (on ? "on, as stock" : "off, as stock"));

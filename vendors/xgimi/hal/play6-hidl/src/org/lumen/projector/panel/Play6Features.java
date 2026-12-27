@@ -79,9 +79,8 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         projection = new Play6ProjectionRows(this);
         sections = new Play6Rows[]{general, new Play6KeystoneRows(this), new Play6FocusRows(this), picture, hdmi, sound,
                 projection};
-        Play6SettingsDevice device = new Play6SettingsDevice(app);
-        diagnostics = Device.isTestBuild() ? Collections.singletonList(new DiagnosticsRow(app, device)) : Collections.emptyList();
-        StockMelody.follow(app, device);
+        diagnostics = Device.isTestBuild() ? Collections.singletonList(new DiagnosticsRow(app, new Play6SettingsDevice(app))) : Collections.emptyList();
+        StockMelody.follow(app);
     }
 
     Play6MenuGates.Read last() { return last; }

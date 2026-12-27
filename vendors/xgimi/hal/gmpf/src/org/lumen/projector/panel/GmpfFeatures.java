@@ -89,7 +89,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         sections = new GmpfRows[] {own, new GmpfGeneralRows(this), new GmpfGeometryRows(this, own), new GmpfPictureRows(this, own), professional,
                 new GmpfHdmiRows(this), new GmpfSoundRows(this), new GmpfGameRows(this, own)};
         diagnostics = SettingsDevice.diagnostics(app);
-        StockMelody.follow(app, SettingsDevice.melody());
+        StockMelody.follow(app);
     }
 
     /** What the last read found, null when the vendor did not answer. */

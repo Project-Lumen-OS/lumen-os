@@ -200,24 +200,4 @@ public final class SwitchBlankTest {
         c.run(20_000);
         eq("feature off", "", c.take());
     }
-
-    @Test
-    void featureXml() {
-        // feature.xml as the stock files write it (G0100 line 193, G0155 has no key)
-        String x50 = "<root>\n    <feature key=\"support_spdif\" value=\"false\"/>\n"
-                + "    <feature key=\"support_screen_on_off_when_switchsource\" value=\"true\"/>\n</root>\n";
-        String rs30 = "<root>\n    <feature key=\"support_hfr\" value=\"true\"/>\n</root>\n";
-        String comment = "<root>\n    <!-- <feature key=\"support_screen_on_off_when_switchsource\" value=\"true\"/> -->\n</root>\n";
-        eq("X50 feature.xml", true, SwitchBlank.featureOn(x50, SwitchBlank.FEATURE, false));
-        eq("RS30 feature.xml (no key)", false, SwitchBlank.featureOn(rs30, SwitchBlank.FEATURE, false));
-        eq("a commented-out key", false, SwitchBlank.featureOn(comment, SwitchBlank.FEATURE, false));
-        eq("no file", false, SwitchBlank.featureOn(null, SwitchBlank.FEATURE, false));
-        eq("no file, on by default", true, SwitchBlank.featureOn(null, SwitchBlank.FEATURE, true));
-        eq("no key, on by default", true, SwitchBlank.featureOn(rs30, SwitchBlank.FEATURE, true));
-        eq("a key without a value is none", true, SwitchBlank.featureOn("<feature key=\"k\"/>\n<feature key=\"k\" value=\"false", "k", true));
-        eq("the attributes on a line of their own", true, SwitchBlank.featureOn("<feature\nkey=\"k\" value=\"true\"/>", "k", false));
-        eq("value False", false, SwitchBlank.featureOn(x50.replace("\"true\"", "\"False\""), SwitchBlank.FEATURE, true));
-        eq("value TRUE (stock isTrue is exact)", false, SwitchBlank.featureOn(x50.replace("\"true\"", "\"TRUE\""), SwitchBlank.FEATURE, false));
-        eq("value 1 (stock isTrue is exact)", false, SwitchBlank.featureOn(x50.replace("\"true\"", "\"1\""), SwitchBlank.FEATURE, false));
-    }
 }

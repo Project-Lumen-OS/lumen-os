@@ -3,9 +3,7 @@ package org.lumen.projector;
 
 import android.content.Context;
 import android.os.SystemProperties;
-import android.util.Log;
 
-import org.lumen.projector.audio.StockMelody;
 import org.lumen.projector.battery.Battery;
 import org.lumen.projector.battery.BatteryNotices;
 import org.lumen.projector.diag.DiagnosticsText;
@@ -17,39 +15,15 @@ import org.lumen.sensors.DiagPanel;
 import java.util.function.Consumer;
 
 /**
- * What the shared settings ask of the Play 6: the stock's power-on music, IGmpf 420 / 419 through its HIDL facade, and the
+ * What the shared settings ask of the Play 6: the
  * diagnostics of test builds only (ro.lumen.version play6-t...): the start gate,
  * IGmpf / IGmpf2 and the guard, the hash chains, 588, 402, 438, the battery raw values, the vendor power listener,
  * standby, HDMI and the 404 feature list on p6-long.
  */
-public final class Play6SettingsDevice implements StockMelody.Vendor, DiagPanel.Source {
-    private static final String TAG = "LumenSettings";
+public final class Play6SettingsDevice implements DiagPanel.Source {
     private final Context app;
 
     public Play6SettingsDevice(Context c) { app = c.getApplicationContext(); }
-
-    @Override public void music(Consumer<Boolean> cb) {
-        Hal.query((g, g2) -> {
-            try {
-                return g.getPowerOnMusic();                                    // 420
-            } catch (Throwable t) {
-                Log.w(TAG, "get music: " + t);
-                return null;
-            }
-        }, cb::accept);
-    }
-
-    @Override public void setMusic(boolean on, Consumer<Boolean> cb) {
-        Hal.query((g, g2) -> {
-            try {
-                g.setPowerOnMusic(on);                                         // 419
-                return g.getPowerOnMusic();
-            } catch (Throwable t) {
-                Log.w(TAG, "set music: " + t);
-                return null;
-            }
-        }, cb::accept);
-    }
 
     /** One read of every diagnostic value on p6-hal, then the 404 feature list on p6-long (a second, longer text). */
     @Override public void read(Consumer<String> cb) {

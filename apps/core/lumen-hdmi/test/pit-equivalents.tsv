@@ -10,5 +10,3 @@ CecLog	parse	72	74	changed conditional boundary	two different words are never fo
 CecLog	parse	82	140	changed conditional boundary	the line begins with a bracket, so "message=<" is never found at 0
 CecLog	parse	83	155	changed conditional boundary	the end of the name is looked for behind "message=<", so it is never found at 0
 InputWindow	portOf	328	11	changed conditional boundary	source 0 is the one of the apps, so no port has it and the loop finds none
-SwitchBlank	featureOn	101	60	changed conditional boundary	the value is looked for behind the key, so it is never found at 0
-SwitchBlank	featureOn	103	75	changed conditional boundary	the closing quote is looked for behind the opening one, so it is never found at 0

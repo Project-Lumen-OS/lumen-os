@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.model;
 
+import org.lumen.menu.StockFeature;
+
 import java.util.function.Function;
 
 /**
@@ -36,18 +38,5 @@ public final class RealCinema {
     }
 
     /** As stock's getFeatureValueCompat(key) == "1": the first line naming the key; another value, a comment, no key = off. */
-    public static boolean value(String featureXml) {
-        if (featureXml == null) return false;
-        String k = "key=\"" + FEATURE + "\"";
-        for (String line : featureXml.split("\n")) {
-            int i = line.indexOf(k);
-            if (i < 0 || line.trim().startsWith("<!--")) continue;
-            int v = line.indexOf("value=\"", i);
-            if (v < 0) continue;
-            int e = line.indexOf('"', v + 7);
-            if (e < 0) continue;
-            return "1".equals(line.substring(v + 7, e));
-        }
-        return false;
-    }
+    public static boolean value(String featureXml) { return "1".equals(StockFeature.value(featureXml, FEATURE, null)); }
 }
