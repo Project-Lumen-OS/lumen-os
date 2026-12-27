@@ -4,12 +4,17 @@ package org.lumen.report;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Removes personal data from report text, one line at a time. Plain Java (no Android classes), so it is
@@ -27,7 +32,7 @@ import java.util.regex.Pattern;
  * HIDL versions (foo@1.0, foo@7.1-impl.so) and product versions after a name ("Chrome/120.0.6099.230").
  * Best effort by design: free text that is not next to a known key can still slip through, which is why the
  * consent screen also excludes the logs of apps the user installed.
- * Not thread-safe (literal numbering); one instance per report.
+ * Not thread-safe (literal numbering); one instance per report. Lumen Installer has a copy: Java 8, Android 10.
  */
 public final class Scrubber {
     private static final int CI = Pattern.CASE_INSENSITIVE;
@@ -126,7 +131,67 @@ public final class Scrubber {
             + "([0-9a-f]{12})(?![0-9a-z])", CI);
     static final Pattern MDNS = Pattern.compile("(?<![\\w.'’-])[\\w'’-]+(?:\\.[\\w-]+)*\\.local\\b\\.?", CI);
 
-    /** {value, token}, longest value first. */
+    /** What a line has to be for a rule to look at it, before the pattern costs time: the line as it is now, and the one that came to the list in small letters. */
+    private interface Due { boolean test(String s, String lc); }
+
+    /** One thing that goes, in the order of the lists: where to look, and what is done there. */
+    private static final class Rule {
+        final Due due;
+        final BiFunction<Scrubber, String, String> change;
+
+        Rule(Due due, BiFunction<Scrubber, String, String> change) {
+            this.due = due;
+            this.change = change;
+        }
+    }
+
+    private static Due any(String... words) { return (s, lc) -> hasAny(lc, words); }
+
+    /** What {@code p} finds becomes what {@code token} says; null leaves it as it is. */
+    private static BiFunction<Scrubber, String, String> found(Pattern p, Function<Matcher, String> token) { return (b, s) -> b.sub(p, s, token); }
+
+    /** The name behind {@code key} becomes {@code mark}, in quotes if {@code quotes} and it had some. */
+    private static BiFunction<Scrubber, String, String> name(Pattern key, String mark, boolean quotes) { return (b, s) -> b.names(key, s, mark, quotes); }
+
+    /** Credentials and addresses. */
+    private static final Rule[] SECRETS = {
+            new Rule((s, lc) -> lc.contains("://") && s.indexOf('@') >= 0, found(URL_CRED, m -> m.group(1) + "<redacted>@")),
+            new Rule(any("authorization"), found(AUTH, m -> m.group(1) + "<redacted>")),
+            new Rule(any("pass", "psk", "key"), name(PASSPHRASE, "<redacted>", false)),
+            new Rule(any("pass", "psk", "key", "token", "secret", "session", "cookie"), found(SECRET, m -> m.group(1) + m.group(2) + "<redacted>")),
+            new Rule((s, lc) -> s.indexOf('=') >= 0 && (s.indexOf('?') >= 0 || s.indexOf('&') >= 0 || s.indexOf(';') >= 0),
+                    found(QUERY, m -> m.group(1) + "<redacted>")),
+            new Rule((s, lc) -> s.indexOf('@') >= 0, found(EMAIL, m -> version(m.group(1)) ? null : "<email>")),
+            new Rule((s, lc) -> count(s, ':') >= 5 || count(s, '-') >= 5, found(MAC, m -> "<mac>")),
+            new Rule((s, lc) -> count(s, ':') >= 7 || s.contains("::"), found(IPV6, m -> somebodys6(m.group()) ? "<ip6>" : null)),
+            new Rule((s, lc) -> count(s, '.') >= 3, found(IPV4, m -> somebodys4(m.group(1)) ? "<ip>" : null))};
+
+    /** Names, files, accounts, numbers and ids. */
+    private static final Rule[] NAMES = {
+            new Rule(any("ssid", "network", "hotspot", "ap_name", "apname", "ap-name"), name(WIFI_NAME, "<ssid>", true)),
+            new Rule((s, lc) -> lc.contains("ssid") && hasAny(lc, "supplicant", "[wlan]", "80211", "hostapd"), name(WIFI_NAME_BARE, "<ssid>", false)),
+            new Rule(any("network:", "transport=wi-fi"), name(WIFI_NOTICE, "<ssid>", true)),
+            new Rule(any("entry]["), found(WIFI_ENTRY, m -> m.group(1) + "<ssid>")),
+            new Rule((s, lc) -> s.contains("\", <mac>"), found(BESIDE_MAC, m -> "\"<name>\"")),
+            new Rule(any("p2p", "device", "remote", "peer", "friendly", "host", "client", "receiver", "bluetooth", "type:bt_", "type:ble_", "routeinfo",
+                    "advert ", "airplay", "miracast", "._tcp", "._udp"), name(DEVICE_NAME, "<name>", true)),
+            new Rule(any("label=\"", "tlsname:", "domains:"), name(OTHER_NAME, "<name>", true)),
+            new Rule(any("/ver/serial "), found(USB_SERIAL, m -> m.group(1) + "<serial>")),
+            new Rule(any("/storage/", "/sdcard/", "/media"), found(USER_FILE, m -> m.group(1) + "<file>" + (m.group(2) == null ? "" : m.group(2)))),
+            new Rule((s, lc) -> s.indexOf('"') >= 0, found(SSID_CONFIG_KEY, m -> "\"<ssid>\"")),
+            new Rule(any("id_str="), found(ID_STR, m -> m.group(1) + "<redacted>")),
+            new Rule(any("account"), found(ACCOUNT_OBJ, m -> m.group(1) + "<account>")),
+            new Rule(any("user"), found(USER_INFO, m -> m.group(1) + "<user>")),
+            new Rule(any("account", "user", "login", "owner", "nick"), name(ACCOUNT_KEY, "<account>", false)),
+            new Rule(any("phone", "msisdn", "line1", "mdn"), found(PHONE_KEY, m -> m.group(1) + m.group(2) + "<phone>")),
+            new Rule(any("tel:"), found(TEL, m -> m.group(1) + "<phone>")),
+            new Rule((s, lc) -> s.indexOf('+') >= 0, found(PHONE, m -> "<phone>")),
+            new Rule(any("serial", "imei", "meid", "iccid", "imsi", "sn", "s/n"), found(SERIAL_KEY, m -> m.group(1) + m.group(2) + "<serial>")),
+            new Rule(any("id"), found(DEVICE_ID_KEY, m -> m.group(1) + m.group(2) + "<id>")),
+            new Rule(any("mac", "addr"), found(MAC_KEY, m -> m.group(1) + m.group(2) + "<mac>")),
+            new Rule(any(".local"), found(MDNS, m -> "<host>.local"))};
+
+    /** {value, token}, the longest value first. */
     private final List<String[]> literals = new ArrayList<>();
     private final Map<String, Integer> tokenCounts = new HashMap<>();
     private long replaced;
@@ -141,7 +206,7 @@ public final class Scrubber {
         String v = value.trim();
         if (v.length() >= 2 && v.startsWith("\"") && v.endsWith("\"")) v = v.substring(1, v.length() - 1);
         if (v.length() < 3) return this;
-        for (String[] l : literals) if (l[0].equals(v)) return this;
+        if (known(v)) return this;
         int n = tokenCounts.merge(kind, 1, Integer::sum);
         String token = "serial".equals(kind) || "device-name".equals(kind) ? "<" + kind + ">" : "<" + kind + "-" + n + ">";
         insertLiteral(v, token);
@@ -155,11 +220,12 @@ public final class Scrubber {
         return this;
     }
 
+    private boolean known(String v) { return literals.stream().anyMatch(l -> l[0].equals(v)); }
+
     private void insertLiteral(String v, String token) {
-        for (String[] l : literals) if (l[0].equals(v)) return;
-        int i = 0;
-        while (i < literals.size() && literals.get(i)[0].length() >= v.length()) i++;
-        literals.add(i, new String[] {v, token});
+        if (known(v)) return;
+        literals.add(new String[] {v, token});
+        literals.sort(Comparator.comparingInt(l -> -l[0].length()));
     }
 
     /** Number of replacements so far (summary line). */
@@ -169,14 +235,8 @@ public final class Scrubber {
 
     /** Scrubs a multi-line text. */
     public String scrubText(String text) {
-        if (text == null || text.isEmpty()) return "";
-        String[] lines = text.split("\n", -1);
-        StringBuilder sb = new StringBuilder(text.length());
-        for (int i = 0; i < lines.length; i++) {
-            if (i > 0) sb.append('\n');
-            sb.append(scrub(lines[i]));
-        }
-        return sb.toString();
+        if (text == null) return "";
+        return Arrays.stream(text.split("\n", -1)).map(this::scrub).collect(Collectors.joining("\n"));
     }
 
     /** Scrubs one line (no '\n' inside). Returns the same instance when nothing changed. */
@@ -189,48 +249,15 @@ public final class Scrubber {
             if (!t.equals(s)) replaced++;
             s = t;
         }
-        String lc = s.toLowerCase(Locale.ROOT);
-        if (lc.contains("://") && s.indexOf('@') >= 0) s = sub(URL_CRED, s, "$1<redacted>@");
-        if (lc.contains("authorization")) s = sub(AUTH, s, "$1<redacted>");
-        if (hasAny(lc, "pass", "psk", "key")) s = names(PASSPHRASE, s, "<redacted>", false);
-        if (hasAny(lc, "pass", "psk", "key", "token", "secret", "session", "cookie")) s = sub(SECRET, s, "$1$2<redacted>");
-        if ((s.indexOf('?') >= 0 || s.indexOf('&') >= 0 || s.indexOf(';') >= 0) && s.indexOf('=') >= 0) {
-            s = sub(QUERY, s, "$1<redacted>");
-        }
-        if (s.indexOf('@') >= 0) s = emails(s);
-        int colons = count(s, ':');
-        if (colons >= 5 || count(s, '-') >= 5) s = sub(MAC, s, "<mac>");
-        if (colons >= 7 || s.contains("::")) s = ipv6(s);
-        if (count(s, '.') >= 3) s = ipv4(s);
-        lc = s.toLowerCase(Locale.ROOT);
-        if (hasAny(lc, "ssid", "network", "hotspot", "ap_name", "apname", "ap-name")) {
-            s = names(WIFI_NAME, s, "<ssid>", true);
-            if (hasAny(lc, "supplicant", "[wlan]", "80211", "hostapd")) s = names(WIFI_NAME_BARE, s, "<ssid>", false);
-            if (lc.contains("network:")) s = names(WIFI_NOTICE, s, "<ssid>", true);
-        }
-        if (lc.contains("transport=wi-fi")) s = names(WIFI_NOTICE, s, "<ssid>", true);
-        if (lc.contains("entry][")) s = sub(WIFI_ENTRY, s, "$1<ssid>");
-        if (s.contains("\", <mac>")) s = sub(BESIDE_MAC, s, "\"<name>\"");
-        if (hasAny(lc, "p2p", "device", "remote", "peer", "friendly", "host", "client", "receiver", "bluetooth", "type:bt_", "type:ble_", "routeinfo", "advert ",
-                "airplay", "miracast", "._tcp", "._udp")) s = names(DEVICE_NAME, s, "<name>", true);
-        if (hasAny(lc, "label=\"", "tlsname:", "domains:")) s = names(OTHER_NAME, s, "<name>", true);
-        if (lc.contains("/ver/serial ")) s = sub(USB_SERIAL, s, "$1<serial>");
-        if (hasAny(lc, "/storage/", "/sdcard/", "/media")) s = sub(USER_FILE, s, "$1<file>$2");
-        if (s.indexOf('"') >= 0) s = sub(SSID_CONFIG_KEY, s, "\"<ssid>\"");
-        if (lc.contains("id_str=")) s = sub(ID_STR, s, "$1<redacted>");
-        if (hasAny(lc, "account", "user", "login", "owner", "nick")) {
-            s = sub(ACCOUNT_OBJ, s, "$1<account>");
-            s = sub(USER_INFO, s, "$1<user>");
-            s = names(ACCOUNT_KEY, s, "<account>", false);
-        }
-        if (hasAny(lc, "phone", "msisdn", "line1", "mdn")) s = sub(PHONE_KEY, s, "$1$2<phone>");
-        if (lc.contains("tel:")) s = sub(TEL, s, "$1<phone>");
-        if (s.indexOf('+') >= 0) s = sub(PHONE, s, "<phone>");
-        if (hasAny(lc, "serial", "imei", "meid", "iccid", "imsi", "sn", "s/n")) s = sub(SERIAL_KEY, s, "$1$2<serial>");
-        if (lc.contains("id")) s = sub(DEVICE_ID_KEY, s, "$1$2<id>");
-        if (hasAny(lc, "mac", "addr")) s = sub(MAC_KEY, s, "$1$2<mac>");
-        if (lc.contains(".local")) s = sub(MDNS, s, "<host>.local");
+        s = scrub(s, SECRETS);
+        s = scrub(s, NAMES);
         return s.equals(line) ? line : s;
+    }
+
+    private String scrub(String s, Rule[] rules) {
+        String lc = s.toLowerCase(Locale.ROOT);
+        for (Rule r : rules) if (r.due.test(s, lc)) s = r.change.apply(this, s);
+        return s;
     }
 
     // ------------------------------------------------------------------ names
@@ -312,89 +339,35 @@ public final class Scrubber {
     }
 
     // ------------------------------------------------------------------ helpers
-    private String sub(Pattern p, String s, String repl) {
+    private String sub(Pattern p, String s, Function<Matcher, String> token) {
         Matcher m = p.matcher(s);
-        if (!m.find()) return s;
-        StringBuilder sb = new StringBuilder(s.length());
-        int last = 0;
-        do {
-            sb.append(s, last, m.start());
-            // group references only; no user text ever lands in a replacement template
-            sb.append(expand(m, repl));
-            last = m.end();
-            replaced++;
-        } while (m.find());
-        sb.append(s, last, s.length());
-        return sb.toString();
-    }
-
-    /** "$1$2<x>" with $n = group n (null groups are empty). */
-    private static String expand(Matcher m, String repl) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < repl.length(); i++) {
-            char c = repl.charAt(i);
-            if (c == '$' && i + 1 < repl.length() && Character.isDigit(repl.charAt(i + 1))) {
-                String g = m.group(repl.charAt(++i) - '0');
-                if (g != null) sb.append(g);
-            } else {
-                sb.append(c);
-            }
-        }
-        return sb.toString();
-    }
-
-    private String emails(String s) {
-        Matcher m = EMAIL.matcher(s);
         StringBuilder sb = null;
         int last = 0;
         while (m.find()) {
-            if (HIDL_VERSION.matcher(m.group(1)).find()) continue;     // android.hardware.foo@1.0, @7.1-impl.so
-            String dom = m.group(1).toLowerCase(Locale.ROOT);
-            if (dom.endsWith(".apex") || dom.endsWith(".capex")) continue;  // com.android.foo@350090000.decompressed.apex
+            String t = token.apply(m);
+            if (t == null) continue;
             if (sb == null) sb = new StringBuilder(s.length());
-            sb.append(s, last, m.start()).append("<email>");
+            sb.append(s, last, m.start()).append(t);
             last = m.end();
             replaced++;
         }
-        if (sb == null) return s;
-        return sb.append(s, last, s.length()).toString();
+        return sb == null ? s : sb.append(s, last, s.length()).toString();
     }
 
-    private String ipv6(String s) {
-        Matcher m = IPV6.matcher(s);
-        StringBuilder sb = null;
-        int last = 0;
-        while (m.find()) {
-            String a = m.group();
-            int pct = a.indexOf('%');
-            String addr = pct >= 0 ? a.substring(0, pct) : a;
-            boolean compressed = addr.contains("::");
-            if (!compressed && count(addr, ':') != 7) continue;
-            if (addr.equals("::") || addr.equals("::1") || !hasDigit(addr)) continue;
-            if (sb == null) sb = new StringBuilder(s.length());
-            sb.append(s, last, m.start()).append("<ip6>");
-            last = m.end();
-            replaced++;
-        }
-        if (sb == null) return s;
-        return sb.append(s, last, s.length()).toString();
+    /** What stands behind the @ is the version of an interface or a package: android.hardware.foo@1.0, @7.1-impl.so, com.android.foo@350090000.decompressed.apex. */
+    private static boolean version(String domain) {
+        String d = domain.toLowerCase(Locale.ROOT);
+        return HIDL_VERSION.matcher(d).find() || d.endsWith(".apex") || d.endsWith(".capex");
     }
 
-    private String ipv4(String s) {
-        Matcher m = IPV4.matcher(s);
-        StringBuilder sb = null;
-        int last = 0;
-        while (m.find()) {
-            String a = m.group(1);
-            if (a.equals("0.0.0.0") || a.startsWith("127.") || a.startsWith("255.255.255.")) continue;
-            if (sb == null) sb = new StringBuilder(s.length());
-            sb.append(s, last, m.start()).append("<ip>");
-            last = m.end();
-            replaced++;
-        }
-        if (sb == null) return s;
-        return sb.append(s, last, s.length()).toString();
+    /** An IPv6 address of the network: whole or with ::, not the loopback and not the unspecified one. */
+    private static boolean somebodys6(String found) {
+        String a = found.split("%", 2)[0];
+        return (a.contains("::") || count(a, ':') == 7) && !a.equals("::1") && a.chars().anyMatch(Character::isDigit);
     }
+
+    /** Not unspecified, not the loopback, no netmask. */
+    private static boolean somebodys4(String a) { return !a.equals("0.0.0.0") && !a.startsWith("127.") && !a.startsWith("255.255.255."); }
 
     private static boolean hasAny(String lc, String... needles) {
         for (String n : needles) if (lc.contains(n)) return true;
@@ -405,10 +378,5 @@ public final class Scrubber {
         int n = 0;
         for (int i = s.indexOf(c); i >= 0; i = s.indexOf(c, i + 1)) n++;
         return n;
-    }
-
-    private static boolean hasDigit(String s) {
-        for (int i = 0; i < s.length(); i++) if (Character.isDigit(s.charAt(i))) return true;
-        return false;
     }
 }

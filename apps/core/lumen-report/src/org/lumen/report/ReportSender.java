@@ -54,10 +54,7 @@ final class ReportSender {
                     || !StatisticsConsent.on(c) : nc;
             try {
                 String id = ReportPrefs.installId(c), version = ReportConfig.prop("ro.lumen.version");
-                String code = ReportUploader.big(e.zip)
-                        ? new ReportUploader(blocked).parts(urls, e.zip, id, version, model(), e.kind, (s, t) -> true)
-                        : ReportUploader.uploadAny(urls, blocked, u -> new ReportUploader(blocked).upload(u, e.zip, id, version, model(),
-                                e.kind, (s, t) -> true));
+                String code = new ReportUploader(blocked).send(urls, e.zip, id, version, model(), e.kind, (s, t) -> true);
                 ReportPrefs.setLast(c, e.kind, code, System.currentTimeMillis());
                 q.remove(e.id);
                 Log.i(TAG, e.kind.wire + " report sent: " + code);

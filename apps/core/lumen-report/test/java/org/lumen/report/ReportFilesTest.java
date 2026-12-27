@@ -138,17 +138,15 @@ final class ReportFilesTest {
     }
 
     @Test void theKeptStarts() throws Exception {
-        // parse: newest start first, chunks in order, pstore, info, budget; junk lines and foreign names skipped
-        BootLogs.Item[] budget = new BootLogs.Item[1];
+        // parse: newest start first, chunks in order, pstore, info; junk lines and foreign names skipped
         List<BootLogs.Start> st = BootLogs.parse(Arrays.asList("b000002.log.000002.txt 900", "b000002.log.000001.txt.gz 400",
                 "b000001.imp.000001.txt.gz 50", "b000001.pstore.console-ramoops-0.txt 70", "b000001.info.txt 30",
-                "budget.txt 99", "../etc/passwd 1", "b000001.log.x.txt 5", "b000001.weird.000001.txt 3", "garbage"), budget);
+                "budget.txt 99", "../etc/passwd 1", "b000001.log.x.txt 5", "b000001.weird.000001.txt 3", "garbage"));
         check(st.size() == 2 && st.get(0).id.equals("b000002") && st.get(1).id.equals("b000001"), "kept starts newest first");
         List<BootLogs.Item> l2 = st.get(0).streams.get(BootLogs.stream("log"));
         check(l2.size() == 2 && l2.get(0).index == 1 && l2.get(0).gz && !l2.get(1).gz, "chunks in order, gz known");
         check(l2.get(0).raw() == BootLogs.CHUNK_LOG && l2.get(1).raw() == 900, "a finished chunk counts as a whole chunk, an open one its size");
-        check(st.get(1).pstore.size() == 1 && st.get(1).info != null && budget[0] != null && budget[0].bytes == 99,
-                "pstore, info and budget parsed");
+        check(st.get(1).pstore.size() == 1 && st.get(1).info != null, "pstore and info parsed");
         check(st.get(1).streams.get(BootLogs.stream("log")).isEmpty(), "a chunk name that does not parse is skipped");
 
         // pick: head chunks + tail chunks under the caps, the middle counted
@@ -189,7 +187,7 @@ final class ReportFilesTest {
             Files.write(new File(ex, "b000008.pstore.console-ramoops-0.txt").toPath(),
                     "[ 1.0] panic mail anna@example.org\n".getBytes(StandardCharsets.UTF_8));
             list.add("b000008.pstore.console-ramoops-0.txt 30");
-            List<BootLogs.Start> starts = BootLogs.parse(list, null);
+            List<BootLogs.Start> starts = BootLogs.parse(list);
             BootLogs.Caps caps = new BootLogs.Caps(2).set("log", 0, BootLogs.CHUNK_LOG, 2 * BootLogs.CHUNK_LOG)
                     .set("imp", 0, 0, BootLogs.CHUNK_SMALL).set("imp", 1, 0, BootLogs.CHUNK_SMALL);
             List<String> notes = new ArrayList<>();
@@ -250,7 +248,7 @@ final class ReportFilesTest {
                     + "12-19 12:16:19.560 10123   700   704 I SomeUserApp: theirs\n").getBytes(StandardCharsets.UTF_8));
             Files.write(new File(ex, "b000003.pstore.console-ramoops-0.txt").toPath(), "reboot: Power down\n".getBytes(StandardCharsets.UTF_8));
             list.addAll(Arrays.asList("b000002.pstore.dmesg-ramoops-0.txt 8", "b000002.pstore.logcat_pmsg.txt 100", "b000003.pstore.console-ramoops-0.txt 19"));
-            List<BootLogs.Start> starts = BootLogs.parse(list, null);
+            List<BootLogs.Start> starts = BootLogs.parse(list);
             check(ids(BootLogs.ended(ex, starts, "boot-1")).equals("b000004 b000001"), "the start with this id, three back");
             check(ids(BootLogs.ended(ex, starts, "boot-9")).equals("b000004"), "its log is gone, and no other takes its place");
             check(ids(BootLogs.ended(ex, starts, "")).equals("b000004 b000002"), "without an id the newest one with a panic");

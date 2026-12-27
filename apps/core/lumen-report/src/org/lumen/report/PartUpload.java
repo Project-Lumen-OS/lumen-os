@@ -2,13 +2,10 @@
 package org.lumen.report;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.RandomAccessFile;
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayDeque;
@@ -17,11 +14,9 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import javax.net.ssl.HttpsURLConnection;
 
 /**
  * A zip sent in parts (POST &lt;report address&gt;/part, README.md "Where the reports go"), each part on a connection
@@ -78,9 +73,10 @@ public final class PartUpload {
     private final boolean localHttp;
     /** the switch "No contact with Lumen servers", asked in post(), before every request (the state query, each part,
      *  each retry); a switch that cannot be read counts as on */
-    private final java.util.function.BooleanSupplier noContact;
+    private final BooleanSupplier noContact;
     long retryDelayMs = 1500;
-    private final Set<ReportUploader.CutSockets> sockets = Collections.synchronizedSet(new HashSet<>());
+    /** the requests on their way */
+    private final Set<ReportUploader.Post> posts = Collections.synchronizedSet(new HashSet<>());
     private volatile boolean choked;
     private volatile boolean aborted;
 
@@ -96,11 +92,11 @@ public final class PartUpload {
 
     /** the same, with the switch "No contact with Lumen servers": while it is on no request is made (a part on its way is cut) */
     public PartUpload(String installId, String version, String model, String kind, String unit, boolean localHttp,
-            java.util.function.BooleanSupplier noContact) {
+            BooleanSupplier noContact) {
         this.noContact = noContact;
         this.installId = installId;
-        this.version = ReportUploader.headerVersion(version);
-        this.model = ReportUploader.headerModel(model);
+        this.version = version;
+        this.model = model;
         this.kind = kind;
         this.unit = unit == null || !unit.matches("[0-9a-f]{4}") ? "" : unit;
         this.localHttp = localHttp;
@@ -113,8 +109,8 @@ public final class PartUpload {
     }
 
     private void cutAll() {
-        synchronized (sockets) {
-            for (ReportUploader.CutSockets s : sockets) s.cut();
+        synchronized (posts) {
+            for (ReportUploader.Post p : posts) p.cut();
         }
     }
 
@@ -142,13 +138,25 @@ public final class PartUpload {
         return send(reportUrls, zip, uploadId, false, p);
     }
 
+    /** A piece of the zip on its way or still to go. */
+    private static final class Part {
+        final long offset, length;
+        int tries;
+
+        Part(long offset, long length, int tries) {
+            this.offset = offset;
+            this.length = length;
+            this.tries = tries;
+        }
+    }
+
     /** One address: the query, then LANES threads that take the next part until the server gives the code. */
     private final class Run {
         final String url, sha, uploadId;
         final File zip;
         final Progress progress;
         final long total;
-        final ArrayDeque<long[]> again = new ArrayDeque<>();   // {offset, length, tries}
+        final ArrayDeque<Part> again = new ArrayDeque<>();
         final List<Thread> lanes = Collections.synchronizedList(new ArrayList<>());
         long cursor, base, acked;
         int busy;
@@ -200,7 +208,7 @@ public final class PartUpload {
         }
 
         /** the next part to send, null when there is none now and none will come */
-        private synchronized long[] take() throws InterruptedException {
+        private synchronized Part take() throws InterruptedException {
             while (true) {
                 if (code != null || fatal != null) return null;
                 if (aborted) {
@@ -208,10 +216,10 @@ public final class PartUpload {
                     notifyAll();
                     return null;
                 }
-                long[] w = again.poll();
+                Part w = again.poll();
                 if (w == null && cursor < total) {
                     long n = Math.min(choked ? PART : PART_BIG, total - cursor);
-                    w = new long[] { cursor, n, 0 };
+                    w = new Part(cursor, n, 0);
                     cursor += n;
                 }
                 if (w != null) {
@@ -240,67 +248,79 @@ public final class PartUpload {
 
         private void lane() {
             try {
-                long[] w;
-                while ((w = take()) != null) send(w);
+                for (Part w; (w = take()) != null; ) send(w);
             } catch (InterruptedException e) {
                 synchronized (this) { if (fatal == null) fatal = new ReportUploader.UploadException(ReportFailure.NETWORK, "interrupted"); notifyAll(); }
             }
         }
 
-        private void send(long[] w) throws InterruptedException {
+        private void send(Part w) throws InterruptedException {
             Answer a = null;
             ReportUploader.UploadException err = null;
             try {
-                byte[] part = new byte[(int) w[1]];
+                byte[] part = new byte[(int) w.length];
                 try (RandomAccessFile f = new RandomAccessFile(zip, "r")) {
-                    f.seek(w[0]);
+                    f.seek(w.offset);
                     f.readFully(part);
                 }
-                a = post(url, part, w[0], total, sha, uploadId);
+                a = post(url, part, w.offset, total, sha, uploadId);
             } catch (ReportUploader.UploadException e) {
                 err = e;
             } catch (IOException e) {
                 err = new ReportUploader.UploadException(ReportFailure.REJECTED, "zip: " + e.getMessage());
             }
             long wait = 0;
-            boolean nowChoked = false;
             synchronized (this) {
                 busy--;
-                if (code != null || fatal != null) {
-                    // over already: a slower part of a finished or failed upload, its answer does not matter
-                } else if (a != null && a.code != null) {
-                    code = a.code;
-                    cutAll();   // the other parts on their way are not needed any more
-                } else if (a != null && a.status == 409) {
-                    // the server keeps too many separate pieces: everything from what it has complete again
-                    again.clear();
-                    cursor = base = Math.max(0, Math.min(a.have, total));
-                    acked = 0;
-                } else if (a != null) {
-                    acked += w[1];
-                    long sent = Math.min(total, Math.max(base + acked, a.have));
-                    if (!progress.onSent(sent, total)) fatal = new CanceledException();
-                } else if (err.failure != ReportFailure.NETWORK && err.failure != ReportFailure.SERVER) {
-                    fatal = err;
-                } else if (w[1] > PART && !choked) {
-                    // no answer to a large part: a network that freezes a connection after a few KB, small parts from now on
-                    choked = true;
-                    nowChoked = true;
-                    for (long o = w[0]; o < w[0] + w[1]; o += PART) again.add(new long[] { o, Math.min(PART, w[0] + w[1] - o), 0 });
-                } else if (++w[2] >= TRIES) {
-                    fatal = err;
-                } else {
-                    if (w[1] > PART) {   // already choked: the rest of a large part goes in small ones
-                        for (long o = w[0]; o < w[0] + w[1]; o += PART) again.add(new long[] { o, Math.min(PART, w[0] + w[1] - o), w[2] });
-                    } else {
-                        again.addFirst(w);
-                    }
-                    wait = Math.min(30_000L, retryDelayMs * w[2]);
+                // over already: a slower part of a finished or failed upload, its answer does not matter
+                if (code == null && fatal == null) {
+                    if (a != null) arrived(w, a);
+                    else wait = failed(w, err);
                 }
                 notifyAll();
             }
-            if (nowChoked) grow();
             if (wait > 0) Thread.sleep(wait);
+        }
+
+        private void arrived(Part w, Answer a) {
+            if (a.code != null) {
+                code = a.code;
+                cutAll();   // the other parts on their way are not needed any more
+            } else if (a.status == 409) {
+                // the server keeps too many separate pieces: everything from what it has complete again
+                again.clear();
+                cursor = base = Math.max(0, Math.min(a.have, total));
+                acked = 0;
+            } else {
+                acked += w.length;
+                long sent = Math.min(total, Math.max(base + acked, a.have));
+                if (!progress.onSent(sent, total)) fatal = new CanceledException();
+            }
+        }
+
+        /** The part did not arrive; the pause before this lane goes on. */
+        private long failed(Part w, ReportUploader.UploadException e) {
+            boolean large = w.length > PART;
+            if (e.failure != ReportFailure.NETWORK && e.failure != ReportFailure.SERVER) {
+                fatal = e;
+            } else if (large && !choked) {
+                // no answer to a large part: a network that freezes a connection after a few KB, small parts from now on
+                choked = true;
+                split(w);
+                grow();
+            } else if (++w.tries >= TRIES) {
+                fatal = e;
+            } else {
+                if (large) split(w);   // already choked: the rest of a large part goes in small ones
+                else again.addFirst(w);
+                return Math.min(30_000L, retryDelayMs * w.tries);
+            }
+            return 0;
+        }
+
+        private void split(Part w) {
+            long end = w.offset + w.length;
+            for (long o = w.offset; o < end; o += PART) again.add(new Part(o, Math.min(PART, end - o), w.tries));
         }
     }
 
@@ -310,113 +330,47 @@ public final class PartUpload {
         String code;
     }
 
-    /** One part (null: the state query) on a new connection (Connection: close), cut after its deadline. */
+    /**
+     * One part (null: the state query) on a new connection, cut after its deadline: the one place every request of an upload goes
+     * through, the state query, each part, each retry, the last query.
+     */
     Answer post(String url, byte[] part, long off, long total, String sha, String uploadId) throws IOException {
-        // the one place every request of an upload goes through: the state query, each part, each retry, the last query
-        if (noContactOn()) throw new ReportUploader.UploadException(ReportFailure.NO_CONTACT, "no contact with Lumen servers");
-        HttpURLConnection c;
-        try {
-            c = (HttpURLConnection) URI.create(url).toURL().openConnection();
-        } catch (IOException | IllegalArgumentException e) {
-            throw new ReportUploader.UploadException(ReportFailure.REJECTED, "bad url: " + e);
-        }
+        ReportUploader.allowed(noContact);
         int len = part == null ? 0 : part.length;
-        long deadline = partDeadlineMs + len / 32;
-        ReportUploader.CutSockets cs = new ReportUploader.CutSockets(
-                new org.lumen.privacy.OneConnection(HttpsURLConnection.getDefaultSSLSocketFactory()));
-        if (c instanceof HttpsURLConnection) ((HttpsURLConnection) c).setSSLSocketFactory(cs);
-        sockets.add(cs);
-        AtomicBoolean cut = new AtomicBoolean();
-        Thread guard = new Thread(() -> {
-            try {
-                Thread.sleep(deadline);
-            } catch (InterruptedException e) {
-                return;
-            }
-            cut.set(true);
-            cs.cut();
-            c.disconnect();
-        }, "lumen-part-deadline");
-        guard.setDaemon(true);
-        guard.start();
+        ReportUploader.Post p = new ReportUploader.Post(url, "application/octet-stream", installId, version, model, kind);
+        if (!unit.isEmpty()) p.header("X-Lumen-Unit", unit);
+        p.header("X-Lumen-Upload", uploadId);
+        p.header("X-Lumen-Offset", String.valueOf(off));
+        p.header("X-Lumen-Total", String.valueOf(total));
+        p.header("X-Lumen-Sha256", sha);
+        if (part == null) p.header("X-Lumen-Query", "1");
+        posts.add(p);
+        ReportUploader.Answer said;
         try {
-            c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(15_000);
-            c.setReadTimeout((int) Math.min(deadline, 60_000));
-            c.setUseCaches(false);
-            c.setDoOutput(true);
-            c.setRequestMethod("POST");
-            c.setFixedLengthStreamingMode(len);
-            c.setRequestProperty("Connection", "close");
-            c.setRequestProperty("Content-Type", "application/octet-stream");
-            c.setRequestProperty("Accept", "application/json");
-            c.setRequestProperty("User-Agent", "Lumen-OS-Report/2");
-            c.setRequestProperty("X-Lumen-Report", "1");
-            c.setRequestProperty("X-Lumen-Install", installId);
-            c.setRequestProperty("X-Lumen-Version", version);
-            c.setRequestProperty("X-Lumen-Model", model);
-            c.setRequestProperty("X-Lumen-Kind", kind);
-            if (!unit.isEmpty()) c.setRequestProperty("X-Lumen-Unit", unit);
-            c.setRequestProperty("X-Lumen-Upload", uploadId);
-            c.setRequestProperty("X-Lumen-Offset", String.valueOf(off));
-            c.setRequestProperty("X-Lumen-Total", String.valueOf(total));
-            c.setRequestProperty("X-Lumen-Sha256", sha);
-            if (part == null) c.setRequestProperty("X-Lumen-Query", "1");
-            try (OutputStream out = c.getOutputStream()) {
-                if (part != null) out.write(part);
-            }
-            Answer a = new Answer();
-            a.status = c.getResponseCode();
-            String body = read(c, a.status);
-            if (a.status == 200 || a.status == 201) {
-                a.code = ReportUploader.parseCode(body);
-                if (a.code == null) throw new ReportUploader.UploadException(ReportFailure.SERVER, a.status, "no code in answer");
-            } else if (a.status == 202 || a.status == 409) {
-                Matcher m = HAVE.matcher(body);
-                if (!m.find()) throw new ReportUploader.UploadException(ReportFailure.SERVER, a.status, "no have in answer");
-                a.have = Long.parseLong(m.group(1));
-                if (a.have > total) throw new ReportUploader.UploadException(ReportFailure.SERVER, a.status, "odd answer");
-            } else if (a.status == 404 && part == null && NO_UPLOAD.matcher(body).find()) {
-                a.have = 0;   // the server has no such upload yet (or dropped it): from the start
-            } else {
-                throw new ReportUploader.UploadException(ReportUploader.failureFor(a.status), a.status, "HTTP " + a.status);
-            }
-            return a;
-        } catch (ReportUploader.UploadException e) {
-            throw e;
-        } catch (IOException e) {
-            if (cut.get()) throw new ReportUploader.UploadException(ReportFailure.NETWORK, "no answer within " + deadline + " ms");
-            throw new ReportUploader.UploadException(ReportFailure.NETWORK, e.getClass().getSimpleName() + ": " + e.getMessage());
+            said = p.send(len, out -> { if (part != null) out.write(part); }, partDeadlineMs + len / 32);
         } finally {
-            guard.interrupt();
-            sockets.remove(cs);
-            c.disconnect();
+            posts.remove(p);
         }
-    }
-
-    private boolean noContactOn() {
-        try {
-            return noContact.getAsBoolean();
-        } catch (RuntimeException e) {
-            return true;
+        Answer a = new Answer();
+        a.status = said.status;
+        if (a.status == 200 || a.status == 201) {
+            a.code = ReportUploader.code(said);
+        } else if (a.status == 202 || a.status == 409) {
+            Matcher m = HAVE.matcher(said.body);
+            if (!m.find()) throw new ReportUploader.UploadException(ReportFailure.SERVER, a.status, "no have in answer");
+            a.have = Long.parseLong(m.group(1));
+            if (a.have > total) throw new ReportUploader.UploadException(ReportFailure.SERVER, a.status, "odd answer");
+        } else if (a.status == 404 && part == null && NO_UPLOAD.matcher(said.body).find()) {
+            a.have = 0;   // the server has no such upload yet (or dropped it): from the start
+        } else {
+            throw new ReportUploader.UploadException(ReportUploader.failureFor(a.status), a.status, "HTTP " + a.status);
         }
-    }
-
-    private static String read(HttpURLConnection c, int status) {
-        try (InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream()) {
-            if (in == null) return "";
-            byte[] b = new byte[4096];
-            int n, len = 0;
-            while (len < b.length && (n = in.read(b, len, b.length - len)) > 0) len += n;
-            return new String(b, 0, len, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            return "";
-        }
+        return a;
     }
 
     /** the sha256 of a file, lowercase hex */
     public static String sha256(File f) throws IOException {
-        try (InputStream in = new java.io.FileInputStream(f)) {
+        try (InputStream in = new FileInputStream(f)) {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] b = new byte[64 * 1024];
             int n;
