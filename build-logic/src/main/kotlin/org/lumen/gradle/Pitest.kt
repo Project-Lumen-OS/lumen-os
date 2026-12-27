@@ -53,7 +53,6 @@ class PitestPlugin : Plugin<Project> {
         })
         p.tasks.withType(PitestTask::class.java).configureEach {
             usesService(alone)
-            notCompatibleWithConfigurationCache("the plugin of PIT keeps the project in its task")
             for (c in test(p).jvmArgumentProviders) {
                 when (c) {
                     is FileArg -> inputs.files(c.files).withPathSensitivity(PathSensitivity.RELATIVE)

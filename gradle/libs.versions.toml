@@ -26,6 +26,3 @@ pitest-gradle-plugin = { module = "info.solidsoft.gradle.pitest:gradle-pitest-pl
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 robolectric-android-34 = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-android-34" }
 android-all-34 = { module = "org.robolectric:android-all", version.ref = "android-all-34" }
-
-[plugins]
-pitest = { id = "info.solidsoft.pitest", version.ref = "pitest-gradle" }

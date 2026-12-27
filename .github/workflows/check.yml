@@ -30,7 +30,7 @@ jobs:
           # The tests of the programs behind the images: the plan, the layers, the packers, and image.yml and release.yml themselves with neutral files. No base, no package and no image.
           - job: images
             tasks: -PtestsComplete=true :image-plan-test:check
-            programs: image tests
+            programs: image
             reports: build/gradle/*/reports/tests
           # The JUnit and Robolectric tests of the modules, and those of the scripts and C programs of a projector, each third of the modules on a machine of its own.
           - job: modules-1
