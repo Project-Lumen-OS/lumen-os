@@ -329,6 +329,7 @@ public final class CoreUpdateTest {
                 Path core = model.resolve("LumenProjector.xml");
                 if (!Files.isRegularFile(core)) continue;
                 String name = model.getFileName().toString();
+                if (read("devices/" + name + "/model.toml").contains("\nimage = 'none'")) continue;      // only described: no projector of it has a Core
                 models.add(name);
                 Set<String> requested = new TreeSet<>();
                 for (Matcher m = USES.matcher(Files.readString(core)); m.find(); ) requested.add(m.group(1));
