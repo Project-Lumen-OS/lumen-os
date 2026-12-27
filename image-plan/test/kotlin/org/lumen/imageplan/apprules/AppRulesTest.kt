@@ -259,7 +259,7 @@ class AppRulesTest {
     }
 
     @Test fun tablesOfTheModules(): Unit = lab.run {
-        val item = "P1:src/org/lumen/signal/SignalItem.java" to java("src/org/lumen/signal/X", "public enum SignalItem {\n    HDR(\"hdr\", true, ReadSpeed.CARD, true),\n    FORMAT(\"hdmi_format\", false, ReadSpeed.CARD, true, true),\n    SCREEN(\"screen\", false, ReadSpeed.CARD, false);\n}")
+        val item = "P1:src/org/lumen/signal/SignalItem.java" to java("src/org/lumen/signal/X", "public enum SignalItem {\n    HDR(\"hdr\", By.HAL, ReadSpeed.CARD),\n    FORMAT(\"hdmi_format\", By.BRIDGE, ReadSpeed.CARD),\n    SCREEN(\"screen\", By.ANDROID, ReadSpeed.CARD);\n}")
         fun items(rows: String, own: String? = null) = listOf(item, "P1:assets/lumen_signal/items.tsv" to "# notes\nitem\tcall\n$rows", "P1:assets/lumen_signal/model.tsv" to own) +
             listOf("m1", "m2").map { "image-plan/layer/plans/$it.tsv" to "" }
         named(change = items("hdr\tx\n", "-hdr\tx\n"))

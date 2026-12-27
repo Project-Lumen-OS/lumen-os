@@ -185,7 +185,7 @@ open class LumenExtension(private val project: Project) {
             val replaced = stubs.files.map { it.relativeTo(stubs.dir).invariantSeparatorsPath }
             source(stubs)
             for (place in places) source(project.fileTree(place) { include(*files); exclude(replaced) })
-            options.sourcepath = project.files(stubs.dir, places)
+            options.sourcepath = project.files(stubs.dir, places, names)      // names: a list of the menu says its words by their R
             // Gradle does not know the classes that javac has taken by itself: after a change it would throw them away and have only the named ones compiled again.
             options.isIncremental = false
         }

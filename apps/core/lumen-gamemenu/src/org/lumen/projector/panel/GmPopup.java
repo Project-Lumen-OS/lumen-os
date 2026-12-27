@@ -24,7 +24,7 @@ import java.util.List;
 /** The popup above the focused tile: the values of a row, or the page of the crosshair. */
 final class GmPopup extends GmPart {
     /** Between the cells of the crosshair's styles. */
-    private static final float AIM_GAP = 10;
+    private static final float AIM_GAP = Theme.Space.MENU_SECTION_GAP;
     private final GmDock dock;
     private final Paint aimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint tValue, tPopHead, tPopDesc, tRow, tBadge, tSmallLabel;
