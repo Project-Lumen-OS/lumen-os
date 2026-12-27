@@ -72,7 +72,7 @@ final class ParentalPage {
     /** OK on the row (or the old address): the state from Home, the password first while the lock is on. */
     void open() {
         read(st -> {
-            if (st.lockOn) pin(PinPage.VERIFY, () -> {
+            if (st.lockOn) pin(PinPage.Mode.VERIFY, () -> {
                 host.pop();
                 show();
             });
@@ -118,7 +118,7 @@ final class ParentalPage {
         });
     }
 
-    private void pin(int mode, Runnable done) {
+    private void pin(PinPage.Mode mode, Runnable done) {
         PinPage[] p = new PinPage[1];
         p[0] = new PinPage(app, mode, new PinPage.Store() {
             @Override public void check(String keys, Consumer<Boolean> ok) {
@@ -141,7 +141,7 @@ final class ParentalPage {
     private void rows() {
         page.clear();
         page.add(new ToggleRow(app, s(R.string.lumen_lp_lock), (row, on) -> {
-            if (on && !s.lockOn) pin(PinPage.SET, () -> {
+            if (on && !s.lockOn) pin(PinPage.Mode.SET, () -> {
                 host.pop();
                 reload();
             });
@@ -160,7 +160,7 @@ final class ParentalPage {
             page.add(flag(R.string.lumen_lp_child_mode, s.childMode, ParentalSettings.CHILD));
             page.add(new NavRow(app, s(R.string.lumen_lp_child_apps), this::showApps)
                     .setValue(app.getString(R.string.lumen_lp_child_apps_count, s.allowed.size())));
-            page.add(new NavRow(app, s(R.string.lumen_lp_change_pin), () -> pin(PinPage.CHANGE, host::pop)));
+            page.add(new NavRow(app, s(R.string.lumen_lp_change_pin), () -> pin(PinPage.Mode.CHANGE, host::pop)));
         }
     }
 

@@ -301,49 +301,48 @@ final class QuickCard {
 
     /** The tiles of the model's card that have words of their own. */
     private void tiles(MenuState st) {
-        CardTile pic = card.tile(MenuSpec.PICTURE);
-        if (pic != null) {
-            CharSequence name = menu.text.tile(FeatureId.PICTURE_MODE, st);
-            HdrFormat f = st == null ? null : st.format();
-            if (name != null && f != null && f.namedOnTile()) {         // "ISF Night (HDR10)", as the full menu names it
-                name = app.getString(R.string.lumen_m_mode_with_format, name, menu.text.format(f));
-            }
-            pic.setValue(name);
-        }
-        CardTile input = card.tile(FeatureId.INPUT.id), game = card.tile(MenuSpec.GAME);
+        CardTile picture = card.tile(MenuSpec.PICTURE), input = card.tile(FeatureId.INPUT.id), game = card.tile(MenuSpec.GAME);
+        if (picture != null) picture.setValue(pictureName(st));
         if (input != null) input.setValue(menu.text.input(st));
         if (game != null) game.setValue(menu.text.game(st, menu.changes.refusal(MenuSpec.GAME) != null));
-        CardTile td = card.tile(FeatureId.PICTURE_3D.id);
-        if (td != null) {
-            ThreeDMode m = st == null ? null : ThreeDMode.of(st.get(FeatureId.PICTURE_3D));
-            td.setState(m == null || !m.on() ? null : menu.text.option(FeatureId.PICTURE_3D, m.token, st));
-            td.setActive(m != null && m.on());
-            if (m != null && shown3d != null && m != shown3d) td.playIcon();
-            if (m != null) shown3d = m;
-        }
-        CardTile eye = card.tile(MenuSpec.EYE);
-        String now = st == null ? null : st.get(FeatureId.EYE);
-        boolean off = RowForm.OFF.equals(now);                           // crossed out only when it reads off
-        if (now != null && !off) menu.changes.rememberEye(now);
-        if (eye != null && (off != eyeOffShown || eye != eyeTile)) {
-            eyeOffShown = off;
-            eyeTile = eye;
-            eye.setIcon(off ? R.drawable.lumen_qpd_ic_eyeoff : R.drawable.lumen_qpd_ic_eye);
-        }
+        CardTile threeD = card.tile(FeatureId.PICTURE_3D.id);
+        if (threeD != null) show3d(threeD, st);
+        showEye(card.tile(MenuSpec.EYE), st == null ? null : st.get(FeatureId.EYE));
+    }
+
+    /** "ISF Night (HDR10)": the picture mode, with the format of the content where it has a name, as the full menu names it. */
+    private CharSequence pictureName(MenuState st) {
+        CharSequence mode = menu.text.tile(FeatureId.PICTURE_MODE, st);
+        HdrFormat f = st == null ? null : st.format();
+        return mode == null || f == null || !f.namedOnTile() ? mode : app.getString(R.string.lumen_m_mode_with_format, mode, menu.text.format(f));
+    }
+
+    private void show3d(CardTile t, MenuState st) {
+        ThreeDMode m = st == null ? null : ThreeDMode.of(st.get(FeatureId.PICTURE_3D));
+        boolean on = m != null && m.on();
+        t.setState(on ? menu.text.option(FeatureId.PICTURE_3D, m.token, st) : null);
+        t.setActive(on);
+        if (m == null) return;
+        if (shown3d != null && m != shown3d) t.playIcon();
+        shown3d = m;
+    }
+
+    /** The eye is crossed out only when it reads off. */
+    private void showEye(CardTile t, String mode) {
+        boolean off = RowForm.OFF.equals(mode);
+        if (mode != null && !off) menu.changes.rememberEye(mode);
+        if (t == null || off == eyeOffShown && t == eyeTile) return;
+        eyeOffShown = off;
+        eyeTile = t;
+        t.setIcon(off ? R.drawable.lumen_qpd_ic_eyeoff : R.drawable.lumen_qpd_ic_eye);
     }
 
     /** The items that the user put on the card (a slider, a mode, a switch) and eye protection: the words of their rows. */
     void items(MenuState st) {
         for (CardTile t : card.tiles()) {
-            if (AddOnRows.isKey(t.key)) {                   // a Store module's row: Core has its value
-                AddOnRows.Value v = AddOnRows.value(app, t.key);
-                t.setUsable(v != null);
-                t.setActive(v != null && Boolean.TRUE.equals(v.on));
-                t.setValue(v == null ? null : v.on == null ? v.words : menu.s(v.on ? R.string.lumen_on : R.string.lumen_off));
-                continue;
-            }
             FeatureId f = FeatureId.of(t.key);
-            if (f == FeatureId.LAMP) {                     // no level while the iris holds the light, as its rows
+            if (AddOnRows.isKey(t.key)) showGuest(t);
+            else if (f == FeatureId.LAMP) {                     // no level while the iris holds the light, as its rows
                 boolean held = IrisRule.holdsLight(menu.profile, st);
                 t.setUsable(!held);
                 t.setValue(held ? null : rows.boostOn() ? menu.s(R.string.lumen_m_panel_boost) : rows.words(f, st));
@@ -355,6 +354,14 @@ final class QuickCard {
                 t.setValue(rows.words(f, st));
             }
         }
+    }
+
+    /** The row of a Store module: Core has its value. */
+    private void showGuest(CardTile t) {
+        AddOnRows.Value v = AddOnRows.value(app, t.key);
+        t.setUsable(v != null);
+        t.setActive(v != null && Boolean.TRUE.equals(v.on));
+        t.setValue(v == null ? null : v.on == null ? v.words : menu.s(v.on ? R.string.lumen_on : R.string.lumen_off));
     }
 
     // ================================================================== the theme button

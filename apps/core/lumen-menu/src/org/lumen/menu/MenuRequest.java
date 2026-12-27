@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import java.util.Map;
+
 /**
  * Requests that open a place of the menu from outside it: a SHOW_PANEL of another app names a section, the remote's
  * 3D key (lumen-remote key action "3d", vendors/xgimi/remotes/key_actions.tsv: it sends {@link #QUICK_3D} to the projector
@@ -59,6 +61,11 @@ public final class MenuRequest {
 
     private MenuRequest() {}
 
+    /** What stands behind {@code prefix} ({@link #PAGE}, {@link #ROW}, {@link #ROW_PAGE}) in {@code place}, null for a place of another kind. */
+    public static String after(String place, String prefix) {
+        return place != null && place.startsWith(prefix) ? place.substring(prefix.length()) : null;
+    }
+
     /** The PACKAGE/ID of a {@link #PIN_QUICK} place, else null. */
     public static String pinQuick(String place) {
         return pinned(place, PIN_QUICK);
@@ -71,9 +78,8 @@ public final class MenuRequest {
 
     /** A module row's key after {@code prefix}: PACKAGE/ID with both parts present, else null. */
     private static String pinned(String place, String prefix) {
-        if (place == null || !place.startsWith(prefix)) return null;
-        String key = place.substring(prefix.length());
-        int slash = key.indexOf('/');
+        String key = after(place, prefix);
+        int slash = key == null ? -1 : key.indexOf('/');
         return slash > 0 && slash < key.length() - 1 ? key : null;
     }
 
@@ -94,20 +100,16 @@ public final class MenuRequest {
         return p.isEmpty() ? null : p;
     }
 
+    /** The place that each key action opens. */
+    private static final Map<String, String> ACTIONS = Map.of(QUICK_3D, FeatureId.PICTURE_3D.id, PICTURE_PRO, PRO_PAGE, IRIS, ROW + FeatureId.PICTURE_IRIS.id,
+            BRIGHTNESS, MenuSpec.LAMP, GAME_MODE, MenuSpec.GAME, GAME_MENU, GAME_MENU_PLACE);
+
     /** The menu place to show for a key action above (a key's place, {@link #key}), else the request's section (null = the card). */
     public static String place(String action, String section) {
-        if (QUICK_3D.equals(action)) return key(FeatureId.PICTURE_3D.id);
-        if (PICTURE_PRO.equals(action)) return key(PRO_PAGE);
-        if (IRIS.equals(action)) return key(ROW + FeatureId.PICTURE_IRIS.id);
-        if (BRIGHTNESS.equals(action)) return key(MenuSpec.LAMP);
-        if (GAME_MODE.equals(action)) return key(MenuSpec.GAME);
-        if (GAME_MENU.equals(action)) return key(GAME_MENU_PLACE);
+        if (ours(action)) return key(ACTIONS.get(action));
         return section == null || section.isEmpty() || KEY.equals(section) ? null : section;
     }
 
     /** True for an action a request receiver of the menu answers besides its own (the key actions above). */
-    public static boolean ours(String action) {
-        return QUICK_3D.equals(action) || PICTURE_PRO.equals(action) || BRIGHTNESS.equals(action)
-                || GAME_MODE.equals(action) || GAME_MENU.equals(action) || IRIS.equals(action);
-    }
+    public static boolean ours(String action) { return action != null && ACTIONS.containsKey(action); }
 }

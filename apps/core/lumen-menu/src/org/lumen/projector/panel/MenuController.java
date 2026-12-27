@@ -28,7 +28,6 @@ import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemPages;
 import org.lumen.ui.theme.Theme;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -109,10 +108,7 @@ public final class MenuController {
     public static MenuProfile profile(Context c) {
         String json = "";
         try (InputStream in = c.getAssets().open(PROFILE_ASSET)) {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
-            json = new String(b.toByteArray(), StandardCharsets.UTF_8);
+            json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (Exception e) {
             Log.e(TAG, "no menu profile " + PROFILE_ASSET + ": " + e);
         }
@@ -330,29 +326,40 @@ public final class MenuController {
     /** OK on a row that opens something: a page of the menu, the device's, or a screen of the projector or another app. */
     void screen(FeatureId f) {
         switch (f) {
-            case SOURCE_LIST: own.openSources(); return;
-            case SETTINGS_HDMI: own.openHdmi(); return;
-            case SETTINGS_LICENCES: push(LicencesPage.build(app)); return;
-            case MIRROR_DIAG: push(MirrorDiagPage.build(app)); return;
-            case SETTINGS_PARENTAL: own.openParental(); return;
-            case BLUETOOTH_ADD: own.bluetooth().openSearch(); return;
-            case SETTINGS_SLEEP_TIMER: pushFirst(pages.devicePage(f)); return;
-            default: break;
+            case SOURCE_LIST -> own.openSources();
+            case SETTINGS_HDMI -> own.openHdmi();
+            case SETTINGS_LICENCES -> push(LicencesPage.build(app));
+            case MIRROR_DIAG -> push(MirrorDiagPage.build(app));
+            case SETTINGS_PARENTAL -> own.openParental();
+            case BLUETOOTH_ADD -> own.bluetooth().openSearch();
+            case SETTINGS_SLEEP_TIMER -> pushFirst(pages.devicePage(f));
+            default -> {
+                boolean may = (!f.is(Trait.SETUP_GATED) || setupDone(f.id)) && !changes.refused(f);
+                if (may && f.is(Trait.OWN_SCREEN)) ownScreen(f);
+                else if (may) deviceScreen(f);
+            }
         }
-        if (f.is(Trait.SETUP_GATED) && !setupDone(f.id) || changes.refused(f)) return;
-        if (f.is(Trait.OWN_SCREEN)) {
-            if (f.is(Trait.OVER_MENU)) { open(f, null); return; }         // the menu steps aside (KeyTools)
-            final Runnable back = window.backTo(f);           // BACK on another app's screen: this page and row again, as stock
+    }
+
+    /** A screen of the menu's app or of another one. BACK on it leads to this page and row again, as stock. */
+    private void ownScreen(FeatureId f) {
+        if (f.is(Trait.OVER_MENU)) open(f, null);             // the menu steps aside (KeyTools)
+        else {
+            Runnable back = window.backTo(f);
             closeThen(() -> open(f, back));
-            return;
         }
+    }
+
+    /**
+     * What the device has behind the row: a page, or a screen. Under the screen of a row on a page inside a section (the dynamic black
+     * page's subtitle masks) the panel waits (KeyTools) and is back on that page and row by itself: BACK opens nothing, the card only when
+     * the panel is gone by then.
+     */
+    private void deviceScreen(FeatureId f) {
         Page p = pages.devicePage(f);
         if (p != null) { pushFirst(p); return; }
-        // a screen row of a page inside a section (the dynamic black page's subtitle masks): the panel waits under
-        // the screen (KeyTools) and is back on that page and row by itself, BACK opens nothing, the card only when the
-        // panel is gone by then
-        final Runnable row = window.backTo(f), back = row != null ? row : () -> { if (!window.ours()) show(null); };
-        final Runnable go = () -> { if (!store.open(f, back)) Log.w(TAG, "screen " + f + " cannot open now"); };
+        Runnable row = window.backTo(f), back = row != null ? row : () -> { if (!window.ours()) show(null); };
+        Runnable go = () -> { if (!store.open(f, back)) Log.w(TAG, "screen " + f + " cannot open now"); };
         if (f.is(Trait.CLOSE_FIRST)) closeThen(go);
         else go.run();                                        // it replaces the menu
     }

@@ -6,6 +6,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 
+import org.lumen.projector.R;
+
 /**
  * The items of the power menu of every projector, in this order: the stock ones (its res/raw
  * systemui_*.json, the same four on every family: 关屏 Turn off screen, 关机 Power off, 重启 Restart, 定时关机 Sleep timer)
@@ -15,21 +17,25 @@ import java.util.function.Predicate;
  */
 public enum PowerItem {
     /** 关屏: the menu's lamp.off. */
-    SCREEN_OFF(FeatureId.LAMP_OFF),
+    SCREEN_OFF(FeatureId.LAMP_OFF, FeatureId.LAMP_OFF.title),
     /** Sleep: what stock 关机 does (the power key, PowerUtils.shutDownsendKeyCode = the projector's standby). */
-    SLEEP(null),
+    SLEEP(null, R.string.lumen_m_power_sleep),
     /** 关机: Android's real power off (panel Halt), the item the {@link PowerCountdown} runs on. */
-    POWER_OFF(null),
+    POWER_OFF(null, R.string.lumen_m_power_off),
     /** 重启: a restart (PowerUtils.reboot). */
-    RESTART(null),
+    RESTART(null, R.string.lumen_m_power_restart),
     /** 定时关机: the menu's sleep timer page. */
-    SLEEP_TIMER(FeatureId.SETTINGS_SLEEP_TIMER);
+    SLEEP_TIMER(FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.SETTINGS_SLEEP_TIMER.title);
 
     /** The menu feature the item needs, null when every projector has it. */
     public final FeatureId feature;
 
-    PowerItem(FeatureId feature) {
+    /** The words of its tile: those of the menu row where there is one. */
+    public final int label;
+
+    PowerItem(FeatureId feature, int label) {
         this.feature = feature;
+        this.label = label;
     }
 
     /** The items in the stock order, each feature-backed one only where {@code offered} has its feature. */

@@ -147,20 +147,25 @@ final class MenuChanges {
             if (id != 0) menu.host.toast(id);
             return;
         }
-        CharSequence text = n.text;
-        if (text == null) {
-            if (id == 0) { Log.w(TAG, "note without a text: " + n); return; }
-            Object[] args = n.args.clone();
-            for (int i = 0; i < args.length; i++) {
-                if (args[i] instanceof String && ((String) args[i]).startsWith("@")) args[i] = menu.named(((String) args[i]).substring(1));
-            }
-            text = args.length == 0 ? menu.app.getString(id) : menu.app.getString(id, args);
-        }
-        CharSequence title = null;
-        if (Note.ROW_TITLE.equals(n.title)) title = row;
-        else if (n.title != null && n.title.startsWith("@")) title = menu.named(n.title.substring(1));
-        else if (n.title != null && n.title.startsWith("=")) title = n.title.substring(1);
-        if (title == null || title.length() == 0) menu.host.note(text);
+        CharSequence text = n.text != null ? n.text : id == 0 ? null : words(id, n.args);
+        CharSequence title = title(n.title, row);
+        if (text == null) Log.w(TAG, "note without a text: " + n);
+        else if (title == null || title.length() == 0) menu.host.note(text);
         else menu.host.note(title, text);
+    }
+
+    /** The text {@code id}; an argument "@name" is a text too. */
+    private String words(int id, Object[] args) {
+        if (args.length == 0) return menu.app.getString(id);
+        Object[] said = args.clone();
+        for (int i = 0; i < said.length; i++) if (said[i] instanceof String a && a.startsWith("@")) said[i] = menu.named(a.substring(1));
+        return menu.app.getString(id, said);
+    }
+
+    /** The title of a note: that of its {@code row}, the text "@name", the words after "=", or none. */
+    private CharSequence title(String said, CharSequence row) {
+        if (said == null) return null;
+        if (said.equals(Note.ROW_TITLE)) return row;
+        return said.startsWith("@") ? menu.named(said.substring(1)) : said.startsWith("=") ? said.substring(1) : null;
     }
 }

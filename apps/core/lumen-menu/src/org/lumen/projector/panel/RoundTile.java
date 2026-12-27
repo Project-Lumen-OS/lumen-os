@@ -13,6 +13,7 @@ import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.View;
 
+import org.lumen.menu.PowerItem;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.KeySound;
 import org.lumen.ui.theme.Curves;
@@ -27,9 +28,7 @@ import org.lumen.ui.theme.Theme.Text;
  * A tile of {@link PowerMenu} through {@link RoundTilePanel}. Main thread.
  */
 public final class RoundTile extends View {
-    public static final int ICON_POWER = 0, ICON_RESTART = 1, ICON_TIMER = 2, ICON_SLEEP = 3, ICON_SCREEN_OFF = 4;
-
-    final int icon;
+    private final PowerItem item;
     final String label;
     /** The small line under the label (the running sleep timer), null for none. */
     public String value;
@@ -48,10 +47,10 @@ public final class RoundTile extends View {
     /** The label on one line, or on two when it is too wide for the tile (broken at a space). */
     private CharSequence[] shownLines;
 
-    public RoundTile(Context c, int icon, String label, Runnable onClick) {
+    RoundTile(Context c, PowerItem item, Runnable onClick) {
         super(c);
-        this.icon = icon;
-        this.label = label;
+        this.item = item;
+        label = c.getString(item.label);
         this.onClick = onClick;
         setFocusable(true);
         setDefaultFocusHighlightEnabled(false);
@@ -151,44 +150,53 @@ public final class RoundTile extends View {
     /** Line icon of radius s around (cx, cy), built once per size. */
     private void buildIcon(float cx, float cy, float s) {
         p.rewind();
-        if (icon == ICON_POWER) {                                   // open ring + stem
-            r.set(cx - s, cy - s + s * 0.1f, cx + s, cy + s + s * 0.1f);
-            p.addArc(r, -55, 290);
-            p.moveTo(cx, cy - s * 1.12f);
-            p.lineTo(cx, cy - s * 0.12f);
-        } else if (icon == ICON_RESTART) {                          // circular arrow, head at the gap
-            r.set(cx - s, cy - s, cx + s, cy + s);
-            p.addArc(r, -50, 290);
-            double th = Math.toRadians(-50);
-            float ex = cx + s * (float) Math.cos(th), ey = cy + s * (float) Math.sin(th);
-            // travel direction at the start of a clockwise sweep, reversed: the head points back
-            // along the tangent (counter-clockwise), like a "reload" glyph
-            double dx = Math.sin(th), dy = -Math.cos(th);
-            float len = s * 0.5f;
-            for (int sign = -1; sign <= 1; sign += 2) {
-                double a = Math.toRadians(35 * sign);
-                double wx = dx * Math.cos(a) - dy * Math.sin(a), wy = dx * Math.sin(a) + dy * Math.cos(a);
-                p.moveTo(ex, ey);
-                p.lineTo(ex - (float) (wx * len), ey - (float) (wy * len));
+        switch (item) {
+            case POWER_OFF -> {                                     // open ring + stem
+                r.set(cx - s, cy - s + s * 0.1f, cx + s, cy + s + s * 0.1f);
+                p.addArc(r, -55, 290);
+                p.moveTo(cx, cy - s * 1.12f);
+                p.lineTo(cx, cy - s * 0.12f);
             }
-        } else if (icon == ICON_TIMER) {                            // clock: ring + two hands
-            p.addCircle(cx, cy, s, Path.Direction.CW);
-            p.moveTo(cx, cy - s * 0.62f);
-            p.lineTo(cx, cy);
-            p.lineTo(cx + s * 0.45f, cy + s * 0.22f);
-        } else if (icon == ICON_SCREEN_OFF) {                       // screen with a stroke through it (Turn off screen)
-            r.set(cx - s * 1.1f, cy - s * 0.72f, cx + s * 1.1f, cy + s * 0.62f);
-            p.addRoundRect(r, s * 0.16f, s * 0.16f, Path.Direction.CW); // theme: the icon's own drawing
-            p.moveTo(cx - s * 0.42f, cy + s * 0.98f);
-            p.lineTo(cx + s * 0.42f, cy + s * 0.98f);
-            p.moveTo(cx - s * 0.78f, cy - s * 1.05f);
-            p.lineTo(cx + s * 0.78f, cy + s * 0.95f);
-        } else {                                                    // crescent moon (Sleep)
-            Path outer = new Path();
-            outer.addCircle(cx - s * 0.05f, cy + s * 0.05f, s, Path.Direction.CW);
-            Path bite = new Path();
-            bite.addCircle(cx + s * 0.5f, cy - s * 0.42f, s * 0.82f, Path.Direction.CW);
-            if (!p.op(outer, bite, Path.Op.DIFFERENCE)) p.set(outer);
+            case RESTART -> buildArrow(cx, cy, s);
+            case SLEEP_TIMER -> {                                   // clock: ring + two hands
+                p.addCircle(cx, cy, s, Path.Direction.CW);
+                p.moveTo(cx, cy - s * 0.62f);
+                p.lineTo(cx, cy);
+                p.lineTo(cx + s * 0.45f, cy + s * 0.22f);
+            }
+            case SCREEN_OFF -> {                                    // screen with a stroke through it
+                r.set(cx - s * 1.1f, cy - s * 0.72f, cx + s * 1.1f, cy + s * 0.62f);
+                p.addRoundRect(r, s * 0.16f, s * 0.16f, Path.Direction.CW); // theme: the icon's own drawing
+                p.moveTo(cx - s * 0.42f, cy + s * 0.98f);
+                p.lineTo(cx + s * 0.42f, cy + s * 0.98f);
+                p.moveTo(cx - s * 0.78f, cy - s * 1.05f);
+                p.lineTo(cx + s * 0.78f, cy + s * 0.95f);
+            }
+            case SLEEP -> {                                         // crescent moon
+                Path outer = new Path();
+                outer.addCircle(cx - s * 0.05f, cy + s * 0.05f, s, Path.Direction.CW);
+                Path bite = new Path();
+                bite.addCircle(cx + s * 0.5f, cy - s * 0.42f, s * 0.82f, Path.Direction.CW);
+                if (!p.op(outer, bite, Path.Op.DIFFERENCE)) p.set(outer);
+            }
+        }
+    }
+
+    /** A circular arrow with its head at the gap. */
+    private void buildArrow(float cx, float cy, float s) {
+        r.set(cx - s, cy - s, cx + s, cy + s);
+        p.addArc(r, -50, 290);
+        double th = Math.toRadians(-50);
+        float ex = cx + s * (float) Math.cos(th), ey = cy + s * (float) Math.sin(th);
+        // travel direction at the start of a clockwise sweep, reversed: the head points back
+        // along the tangent (counter-clockwise), like a "reload" glyph
+        double dx = Math.sin(th), dy = -Math.cos(th);
+        float len = s * 0.5f;
+        for (int sign = -1; sign <= 1; sign += 2) {
+            double a = Math.toRadians(35 * sign);
+            double wx = dx * Math.cos(a) - dy * Math.sin(a), wy = dx * Math.sin(a) + dy * Math.cos(a);
+            p.moveTo(ex, ey);
+            p.lineTo(ex - (float) (wx * len), ey - (float) (wy * len));
         }
     }
 

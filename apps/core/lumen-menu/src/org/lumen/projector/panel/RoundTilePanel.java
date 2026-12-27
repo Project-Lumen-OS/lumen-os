@@ -14,6 +14,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import org.lumen.menu.PowerCountdown;
+import org.lumen.menu.PowerItem;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelTheme;
@@ -83,8 +84,8 @@ public abstract class RoundTilePanel extends Panel {
     /** The count ended with {@link #countdownTile} still focused: power off. */
     protected void onCountdownEnd() {}
 
-    protected final RoundTile addTile(Context c, int icon, String label, Runnable onClick) {
-        RoundTile t = new RoundTile(c, icon, label, onClick);
+    protected final RoundTile addTile(Context c, PowerItem item, Runnable onClick) {
+        RoundTile t = new RoundTile(c, item, onClick);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PanelTheme.px(c, 230), PanelTheme.px(c, 270));
         int m = PanelTheme.px(c, 22);
         lp.setMargins(m, 0, m, 0);
