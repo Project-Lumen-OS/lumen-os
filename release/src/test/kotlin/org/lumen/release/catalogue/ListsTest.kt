@@ -4,9 +4,15 @@ package org.lumen.release.catalogue
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.google.gson.JsonObject
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.extension
+import kotlin.io.path.name
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.jsonObject
 import org.lumen.imageplan.line
+import org.lumen.imageplan.pretty
+import org.lumen.imageplan.readJson
 import org.lumen.imageplan.tables
 import org.lumen.imageplan.text
 import org.lumen.release.Checkout
@@ -77,6 +83,13 @@ class ListsTest {
         assertThat(refusal { AppRules.demand(with(other, other), THIRD) }).contains("two of one code")
         assertThat(refusal { AppRules.demand(with(), THIRD) }).contains("without a row")
         assertThat(refusal { AppRules.demand(Catalogue(0, made.rows, made.makers), THIRD) }).contains("the serial 0")
+    }
+
+    /** Among them real files of the update channels, whose signatures are about these bytes. */
+    @Test fun `a file that is read and written again keeps every byte`() {
+        val recorded = Files.walk(Path.of(checkNotNull(ListsTest::class.java.getResource("/catalogue")).toURI())).use { all -> all.filter { it.extension == "json" }.toList() }
+        assertThat(recorded.count { it.name.startsWith("update-") }).isEqualTo(9)
+        for (file in recorded) assertWithMessage("$file").that(readJson(Files.readAllBytes(file)).pretty(if (file.name.startsWith("update-")) 2 else 1) + "\n").isEqualTo(Files.readString(file))
     }
 
     @Test fun `a report goes to a server of Lumen alone`() {

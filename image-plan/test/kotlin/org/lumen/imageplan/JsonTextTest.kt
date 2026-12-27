@@ -21,10 +21,11 @@ class JsonTextTest {
         for (text in listOf(said.line(), said.pretty(1))) assertThat(read(text)).isEqualTo(said)
     }
 
-    @Test fun `what can be understood in two ways is refused with its place`() {
-        assertThat(refusal { read("{\"a\": {\"b\": 1,\n \"\\u0062\": 2}}") }).isEqualTo("the key b twice at \$.a.b")
-        for (number in listOf("1.0", "1e3", "-0", "9223372036854775808")) assertThat(refusal { read("[$number]") }).startsWith("$number is no whole number at \$[0]")
+    @Test fun `what can be understood in two ways is refused with its line`() {
+        assertThat(refusal { read("{\"a\": {\"b\": 1,\n \"\\u0062\": 2}}") }).isEqualTo("the key b twice in line 2")
+        for (number in listOf("1.0", "1e3", "-0", "9223372036854775808")) assertThat(refusal { read("[$number]") }).isEqualTo("$number is no whole number in line 1")
         for (text in listOf("", "{", "{\"a\": 1,}", "{'a': 1}", "{a: 1}", "[1 2]", "[01]", "[NaN]", "[TRUE]", "{} {}", "{}x", "// a\n{}", "[\"a\nb\"]", "[\"\\x\"]", "\"a")) refusal { read(text) }
+        assertThat(refusal { read("{\n  \"a\": [1,\n  2\n}") }).contains(" at line 4 ")
         assertThrows<IllegalArgumentException> { readJson(byteArrayOf(0x22, 0xc3.toByte(), 0x22)) }
     }
 

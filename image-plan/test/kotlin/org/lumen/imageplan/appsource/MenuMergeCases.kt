@@ -90,6 +90,6 @@ internal fun refusedMenus() {
         own(""""stock": "own tree"""", """"rows": []""") to "$OWN: sections.picture.rows: unknown",
         own(""""model": "N"""", """"model": "N", "model": "N"""") to "$OWN: the key model twice in line 1",
         own(""""model": "N"""", """"model": "NEUTRAL"""") to "$OWN: model repeats the inherited value",
-        own("true", "1.50") to "$OWN: no value in line 1",
+        own("true", "1.50") to "$OWN: 1.50 is no whole number in line 1",
     )) rejects(reason) { menu(change) }
 }

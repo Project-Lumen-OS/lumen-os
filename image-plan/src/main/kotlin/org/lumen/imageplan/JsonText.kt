@@ -21,7 +21,7 @@ private val oneLine = GsonBuilder().serializeNulls().disableHtmlEscaping().setFo
 /** What [bytes] say. Gson takes the last one of two same keys, and here they are refused. So is a number that is not whole: there is more than one way to write it, and no file of ours has one. */
 fun readJson(bytes: ByteArray): JsonElement = try {
     val reader = JsonReader(bytes.decodeToString(throwOnInvalidSequence = true).reader()).apply { strictness = Strictness.STRICT }
-    reader.element().also { if (reader.peek() != JsonToken.END_DOCUMENT) throw MalformedJsonException("something behind the end") }
+    reader.element().also { if (reader.peek() != JsonToken.END_DOCUMENT) throw MalformedJsonException("something behind the end in line ${reader.line()}") }
 } catch (wrong: IOException) { throw IllegalArgumentException(wrong.message, wrong) }
 
 /** The same for a text that has to be a table. */
@@ -30,13 +30,16 @@ fun readJsonObject(bytes: ByteArray): JsonObject = readJson(bytes) as? JsonObjec
 private fun JsonReader.element(): JsonElement = when (peek()) {
     JsonToken.BEGIN_OBJECT -> JsonObject().also { all ->
         beginObject()
-        while (hasNext()) nextName().let { key -> if (all.has(key)) throw MalformedJsonException("the key $key twice at $path") else all.add(key, element()) }
+        while (hasNext()) nextName().let { key -> if (all.has(key)) throw MalformedJsonException("the key $key twice in line ${line()}") else all.add(key, element()) }
         endObject()
     }
     JsonToken.BEGIN_ARRAY -> JsonArray().also { all -> beginArray(); while (hasNext()) all.add(element()); endArray() }
-    JsonToken.NUMBER -> nextString().let { said -> JsonPrimitive(said.toLongOrNull()?.takeIf { "$it" == said } ?: throw MalformedJsonException("$said is no whole number at $path")) }
+    JsonToken.NUMBER -> nextString().let { said -> JsonPrimitive(said.toLongOrNull()?.takeIf { "$it" == said } ?: throw MalformedJsonException("$said is no whole number in line ${line()}")) }
     else -> JsonParser.parseReader(this)
 }
+
+/** Gson says it only in the text about a reader: `JsonReader at line 2 column 7 path $.a`. */
+private fun JsonReader.line() = "$this".substringAfter(" line ").substringBefore(' ')
 
 /** A table out of values of Kotlin and of Gson, in this order. */
 fun jsonObject(values: Map<String, Any?>): JsonObject = oneLine.toJsonTree(values).asJsonObject
