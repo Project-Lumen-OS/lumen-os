@@ -12,9 +12,9 @@ import org.lumen.moduleapi.Signers;
 
 /**
  * Who asks the catalog and what each module is on this unit (plain Java): the unit's facts from Lumen Core (its
- * codename, Lumen version code, Core API, UnitId, serial hash), the build of a module the unit may see ({@link #pick}), and
+ * codename, Lumen version code, Core API, UnitId), the build of a module the unit may see ({@link #pick}), and
  * what the Store offers for it ({@link #decide}): install, update, installed, refused (a package of that name signed by
- * someone else) or nothing. The Store installs a module or an app of catalog format 4 the image does not carry (Lumen
+ * someone else) or nothing. The Store installs a module or an app the image does not carry (Lumen
  * AirPlay, Lumen Play), never a preinstalled app that is absent, and never removes a required entry or a copy that came
  * with the image (an older image that still carries such an app gets its updates).
  */
@@ -23,7 +23,7 @@ public final class Access {
 
     /** The unit's facts (lumen-module-api CoreProtocol info). */
     public static final class Unit {
-        public final String model, serialSha256;
+        public final String model;
         /**
          * The unit's UnitId as Lumen Core answers it (lumen-privacy UnitId: 4 hex digits; info key "unit"), what a build's
          * {@code units} name; "" while Core does not answer it.
@@ -36,8 +36,7 @@ public final class Access {
         /** The image carries the Core watchdog (CoreUpdate.WATCH_SCRIPT): without it no Core update is offered. */
         public final boolean coreWatch;
         /**
-         * The ABIs the unit runs, best first (android.os.Build.SUPPORTED_ABIS): a build that names its ABIs (catalog
-         * format 4) shows only where one of them runs. Empty = not known (every build fits).
+         * The ABIs the unit runs, best first (android.os.Build.SUPPORTED_ABIS): a build that names its ABIs shows only where one of them runs. Empty = not known (every build fits).
          */
         public final List<String> abis;
 
@@ -45,30 +44,24 @@ public final class Access {
          * {@code model}: the unit's Lumen codename, as the catalog names models (g0111, kd11cn). Lower case here: a
          * Core that answered the firmware model code (G0111) hid every build from every unit.
          */
-        public Unit(String model, long lumenCode, int coreApi, String serialSha256) {
-            this(model, lumenCode, coreApi, serialSha256, null, false);
-        }
-
-        public Unit(String model, long lumenCode, int coreApi, String serialSha256, Set<Long> refusedCore, boolean coreWatch) {
-            this(model, lumenCode, coreApi, serialSha256, refusedCore, coreWatch, null);
-        }
-
-        public Unit(String model, long lumenCode, int coreApi, String serialSha256, Set<Long> refusedCore, boolean coreWatch,
-                List<String> abis) {
-            this(model, lumenCode, coreApi, serialSha256, refusedCore, coreWatch, abis, "");
-        }
-
-        public Unit(String model, long lumenCode, int coreApi, String serialSha256, Set<Long> refusedCore, boolean coreWatch,
-                List<String> abis, String unitId) {
+        public Unit(String model, long lumenCode, int coreApi, Set<Long> refusedCore, boolean coreWatch, List<String> abis, String unitId) {
             this.model = model == null ? "" : model.trim().toLowerCase(Locale.ROOT);
             this.lumenCode = Math.max(0, lumenCode);
             this.coreApi = coreApi;
-            String s = Signers.normalize(serialSha256);
-            this.serialSha256 = s == null ? "" : s;
             this.unitId = unitId != null && unitId.matches(Catalog.UNIT_ID) ? unitId : "";
-            this.refusedCore = refusedCore == null ? Collections.emptySet() : Collections.unmodifiableSet(new java.util.TreeSet<>(refusedCore));
+            this.refusedCore = refusedCore == null ? Collections.emptySet() : Set.copyOf(refusedCore);
             this.coreWatch = coreWatch;
-            this.abis = abis == null ? Collections.emptyList() : Collections.unmodifiableList(new ArrayList<>(abis));
+            this.abis = abis == null ? Collections.emptyList() : List.copyOf(abis);
+        }
+
+        /** A unit whose ABIs and UnitId are not known. */
+        public Unit(String model, long lumenCode, int coreApi, Set<Long> refusedCore, boolean coreWatch) {
+            this(model, lumenCode, coreApi, refusedCore, coreWatch, null, null);
+        }
+
+        /** One without the watchdog of Lumen Core too. */
+        public Unit(String model, long lumenCode, int coreApi) {
+            this(model, lumenCode, coreApi, null, false);
         }
     }
 
@@ -106,29 +99,22 @@ public final class Access {
         return named(b, u);
     }
 
-    /**
-     * The build names no unit, or names this one: by its UnitId ({@code units}), or in an older catalog by its serial
-     * hash ({@code serials}, read only).
-     */
+    /** The build names no unit, or names this one by its UnitId. */
     static boolean named(Catalog.Build b, Unit u) {
-        if (b.units.isEmpty() && b.serials.isEmpty()) return true;
-        return (!u.unitId.isEmpty() && b.units.contains(u.unitId))
-                || (!u.serialSha256.isEmpty() && b.serials.contains(u.serialSha256));
+        return b.units.isEmpty() || b.units.contains(u.unitId);
     }
 
     /**
-     * The unit runs the build's native code (catalog format 4 {@code abis}): one of its ABIs is the unit's. A build
+     * The unit runs the build's native code: one of its ABIs is the unit's. A build
      * without ABIs, or a unit whose ABIs are not known, fits.
      */
     static boolean runs(Catalog.Build b, Unit u) {
-        if (b.abis.isEmpty() || u.abis.isEmpty()) return true;
-        for (String a : u.abis) if (b.abis.contains(a)) return true;
-        return false;
+        return b.abis.isEmpty() || u.abis.isEmpty() || !Collections.disjoint(b.abis, u.abis);
     }
 
     /**
      * The newest build of {@code m} this unit may see, or null (a Core build: never one the watchdog rolled back here).
-     * Two builds of one version (one per ABI, format 4): the one for the unit's best ABI.
+     * Two builds of one version (one per ABI): the one for the unit's best ABI.
      */
     public static Catalog.Build pick(Catalog.Module m, Unit u) {
         Catalog.Build best = null;
@@ -148,7 +134,7 @@ public final class Access {
     }
 
     /**
-     * The build of module {@code m} that only this unit's Core API keeps from it (its Lumen OS, model and serials fit),
+     * The build of module {@code m} that only this unit's Core API keeps from it (its Lumen OS, model and named units fit),
      * the lowest {@code min_core} first, null when none: with a Core update in the catalog that answers that level, the
      * Store offers the Core update first ({@link #coreFirst}).
      */
@@ -162,13 +148,13 @@ public final class Access {
     }
 
     /**
-     * The oldest Lumen OS among the builds of {@code m} for this unit that only its Lumen OS keeps from it (format 2:
-     * {@code min_os}), null when none: the Store greys the module and says which version it needs.
+     * The oldest Lumen OS among the builds of {@code m} for this unit that only its Lumen OS keeps from it,
+     * null when none: the Store greys the module and says which version it needs.
      */
     public static Catalog.Build needsOs(Catalog.Module m, Unit u) {
         Catalog.Build best = null;
         for (Catalog.Build b : m.builds) {
-            if (b.minOs.isEmpty() || u.lumenCode >= b.minLumen || !fits(b, u)) continue;
+            if (u.lumenCode >= b.minLumen || !fits(b, u)) continue;
             if (best == null || b.minLumen < best.minLumen) best = b;
         }
         return best;
@@ -261,7 +247,7 @@ public final class Access {
         Catalog.Build b = pick(m, u);
         String key = Signers.normalize(moduleKey);
         if (!in.present) {
-            // a module or an app the Store installs (format 4) is offered; a preinstalled app absent is never installed
+            // a module or an app the Store installs is offered; a preinstalled app absent is never installed
             if (!m.installable()) return new Offer(m, State.HIDDEN, null, false);
             if (b == null) {
                 Catalog.Build old = needsOs(m, u);
@@ -342,8 +328,7 @@ public final class Access {
      */
     public static String checkCore(Catalog.Build b, Set<String> requested, Set<String> factory) {
         if (requested == null || factory == null) return "permissions";
-        if (!new java.util.TreeSet<>(requested).equals(b.permissions)) return "permissions";
-        return CoreUpdate.newPermissions(requested, factory).isEmpty() ? null : "permissions";
+        return requested.equals(b.permissions) && CoreUpdate.newPermissions(requested, factory).isEmpty() ? null : "permissions";
     }
 
     /** Why an installed entry that is not removable stays ({@link Kept}). */

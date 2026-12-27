@@ -76,7 +76,7 @@ final class Looks {
 
     static String category(Context c, Catalog.Category k) {
         switch (k) {
-            case APPS: return c.getString(R.string.lumen_apps);      // the apps the Store installs (catalog format 4)
+            case APPS: return c.getString(R.string.lumen_apps);      // the apps the Store installs
             case PICTURE: return c.getString(R.string.store_cat_picture);
             case SOUND: return c.getString(R.string.store_cat_sound);
             case STEREO: return c.getString(R.string.store_cat_3d);

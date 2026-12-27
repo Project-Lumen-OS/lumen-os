@@ -15,7 +15,7 @@ final class Steps {
 
     static final int COUNT = Step.values().length;
 
-    /** The steps of an entry's install: a module's four, an app's three (it has no menu row: format 4 apps). */
+    /** The steps of an entry's install: a module's four, an app's three (it has no menu row). */
     static java.util.List<Step> of(boolean row) {
         java.util.List<Step> out = new java.util.ArrayList<>(java.util.Arrays.asList(Step.values()));
         if (!row) out.remove(Step.ROW);

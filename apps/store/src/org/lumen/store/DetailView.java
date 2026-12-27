@@ -21,7 +21,7 @@ import org.lumen.ui.theme.Ui;
 /**
  * A module's page (option A): the way back, the tile, name and author with the installed and offered versions, the
  * buttons (Actions) or, while an install or update runs or after it failed, its steps with the bar; below three
- * columns: what it does with the module's art (catalog format 3), its row in the menu with its control and where it may
+ * columns: what it does with the module's art, its row in the menu with its control and where it may
  * be pinned, what is new in the offered build (what comes next while it installs) and the facts (oldest Lumen OS, size,
  * signature, the file's sha256). Its Install or Update button is the user's confirmation of exactly that build.
  */
@@ -87,7 +87,7 @@ final class DetailView extends FrameLayout {
 
         List<Actions.Action> actions = Actions.of(card.item, mp.facts);
         LinearLayout buttons = buttons(c, p, card, actions, l);
-        boolean row = m.kind == Catalog.Kind.MODULE || mp.row() != null;   // an app (format 4) has no menu row
+        boolean row = m.kind == Catalog.Kind.MODULE || mp.row() != null;   // an app has no menu row
         if (steps) {
             LinearLayout block = Widgets.row(c);
             block.setClipChildren(false);

@@ -211,15 +211,14 @@ public final class EntitlementTest {
 
     @Test
     public void accessIsAFormatFourKeyFreeByDefault() throws Exception {
-        assertThat(Catalog.FORMAT_ACCESS).isEqualTo(4);
         assertThat(parse(entry("", FREE_URL, "optional")).access).isEqualTo(Catalog.Terms.FREE);
         assertThat(parse(entry(", \"access\": \"free\"", FREE_URL, "optional")).access).isEqualTo(Catalog.Terms.FREE);
         assertThat(parse(entry(", \"access\": \"entitled\"", ENTITLED_URL, "optional")).access).isEqualTo(Catalog.Terms.ENTITLED);
         assertThat(Catalog.Terms.ENTITLED.token()).isEqualTo("entitled");
         assertThat(Catalog.Terms.FREE.token()).isEqualTo("free");
         // a format 3 catalog never carries it: the Stores of earlier betas refuse an unknown key (store/v3 stays theirs)
-        badCatalog(catalog(3, entry(", \"access\": \"free\"", FREE_URL, "optional")), "access is a format 4 key");
-        badCatalog(catalog(3, entry(", \"access\": \"entitled\"", ENTITLED_URL, "optional")), "access is a format 4 key");
+        badCatalog(catalog(3, entry(", \"access\": \"free\"", FREE_URL, "optional")), "unknown key access");
+        badCatalog(catalog(3, entry(", \"access\": \"entitled\"", ENTITLED_URL, "optional")), "unknown key access");
         assertThat(Catalog.parse(catalog(3, entry("", FREE_URL, "optional")), CatalogTest.KEY).modules.get(0).access)
                 .isEqualTo(Catalog.Terms.FREE);
         badCatalog(catalog(4, entry(", \"access\": \"paid\"", FREE_URL, "optional")), "access");
@@ -250,7 +249,7 @@ public final class EntitlementTest {
         assertThat(Catalog.ENTITLED_PATH).isEqualTo("/entitled/");
     }
 
-    static final Access.Unit HERE = new Access.Unit(MODEL, 1001040, 6, "");
+    static final Access.Unit HERE = new Access.Unit(MODEL, 1001040, 6);
 
     static Access.Installed installed(long vc) {
         return new Access.Installed(true, vc, Collections.singleton(CatalogTest.KEY), false);
@@ -272,7 +271,7 @@ public final class EntitlementTest {
         Access.Offer none = Access.decide(hidden, HERE, Access.ABSENT, CatalogTest.KEY);
         assertThat(none.state).isEqualTo(Access.State.HIDDEN);
         assertThat(none.build).isNull();
-        Access.Unit old = new Access.Unit(MODEL, 1001000, 6, "");
+        Access.Unit old = new Access.Unit(MODEL, 1001000, 6);
         assertThat(Access.decide(hidden, old, Access.ABSENT, CatalogTest.KEY).state).isEqualTo(Access.State.HIDDEN);
         assertThat(Access.coreFirst(Collections.singletonList(none), HERE, null).get(0).state).isEqualTo(Access.State.HIDDEN);
         // installed (a token that ran out): it stays, the user may remove it, no update comes

@@ -35,8 +35,8 @@ import org.lumen.core.CoreHealth;
 public final class CoreUpdateTest {
     static final String KEY = CatalogTest.KEY, OTHER = CatalogTest.OTHER, SHA = CatalogTest.SHA;
     static final Set<Long> NONE = Collections.emptySet();
-    static final Access.Unit Z9X = new Access.Unit("g0082", 150, 6, "", NONE, true);
-    static final Access.Unit X50 = new Access.Unit("g0111", 150, 6, "", NONE, true);
+    static final Access.Unit Z9X = new Access.Unit("g0082", 150, 6, NONE, true);
+    static final Access.Unit X50 = new Access.Unit("g0111", 150, 6, NONE, true);
 
     static Set<String> set(String... s) { return new TreeSet<>(Arrays.asList(s)); }
 
@@ -72,7 +72,7 @@ public final class CoreUpdateTest {
         assertThrows(Catalog.Bad.class, () -> v3(modules));
     }
 
-    // ------------------------------------------------------------------ catalog format 3
+    // ------------------------------------------------------------------ the catalog's kind core
     @Test
     public void readsCoreBuilds() throws Exception {
         Catalog c = v3(coreModule("", coreBuild(201, "\"g0082\"", 7, DUMP + ", " + CEC)));
@@ -82,7 +82,6 @@ public final class CoreUpdateTest {
         Catalog.Build b = m.builds.get(0);
         assertThat(b.coreApi).isEqualTo(7);
         assertThat(b.permissions).containsExactly("android.permission.DUMP", "android.permission.HDMI_CEC").inOrder();
-        assertThat(Catalog.FORMAT).isEqualTo(4);
     }
 
     @Test
@@ -100,10 +99,6 @@ public final class CoreUpdateTest {
         // core keys on another kind's build
         bad(moduleNeeding(6).replace("\"min_core\": 6", "\"min_core\": 6, \"core_api\": 7"));
         bad(moduleNeeding(6).replace("\"min_core\": 6", "\"min_core\": 6, \"permissions\": []"));
-        // format 2 knows no kind core (the address of format 2 serves Stores that refuse it)
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse("{\"format\": 2, \"serial\": 5, \"modules\": ["
-                + coreModule("", coreBuild(201, "\"g0082\"", 7, DUMP)) + "]}", KEY));
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse("{\"format\": 5, \"serial\": 5, \"modules\": []}", KEY));
     }
 
     // ------------------------------------------------------------------ offers
@@ -133,17 +128,17 @@ public final class CoreUpdateTest {
     public void neverWithoutTheWatchdogNorARolledBackVersion() throws Exception {
         Catalog.Module m = v3(coreModule("", coreBuild(201, "\"g0082\"", 7, DUMP) + ", " + coreBuild(202, "\"g0082\"", 7, DUMP)))
                 .module("core");
-        Access.Unit noWatch = new Access.Unit("g0082", 150, 6, "", NONE, false);
+        Access.Unit noWatch = new Access.Unit("g0082", 150, 6, NONE, false);
         assertThat(Access.decide(m, noWatch, image(200, OTHER), KEY).state).isEqualTo(Access.State.INSTALLED);
-        Access.Unit refused = new Access.Unit("g0082", 150, 6, "", longs(202L), true);
+        Access.Unit refused = new Access.Unit("g0082", 150, 6, longs(202L), true);
         Access.Offer o = Access.decide(m, refused, image(200, OTHER), KEY);
         assertThat(o.state).isEqualTo(Access.State.UPDATE);
         assertThat(o.build.versionCode).isEqualTo(201);                       // the older one, not the rolled back one
-        Access.Unit both = new Access.Unit("g0082", 150, 6, "", longs(201L, 202L), true);
+        Access.Unit both = new Access.Unit("g0082", 150, 6, longs(201L, 202L), true);
         assertThat(Access.decide(m, both, image(200, OTHER), KEY).state).isEqualTo(Access.State.INSTALLED);
         // the refusal is Core's only: a module build of the same number stays
         Catalog.Module mod = v3(moduleNeeding(1)).module("modes3d");
-        assertThat(Access.pick(mod, new Access.Unit("g0082", 150, 6, "", longs(2L), false)).versionCode).isEqualTo(2);
+        assertThat(Access.pick(mod, new Access.Unit("g0082", 150, 6, longs(2L), false)).versionCode).isEqualTo(2);
     }
 
     @Test
@@ -172,14 +167,14 @@ public final class CoreUpdateTest {
                 Access.decide(c.module("modes3d"), X50, Access.ABSENT, KEY)), X50, null);
         assertThat(other.get(1).state).isEqualTo(Access.State.HIDDEN);
         // a module hidden for another reason (its model) stays hidden
-        Access.Unit third = new Access.Unit("g0130", 150, 6, "", NONE, true);
+        Access.Unit third = new Access.Unit("g0130", 150, 6, NONE, true);
         Catalog thirdCat = v3(coreModule("", coreBuild(201, "\"g0130\"", 7, DUMP)), moduleNeeding(7));
         List<Access.Offer> thirdOut = Access.coreFirst(Arrays.asList(Access.decide(thirdCat.module("core"), third, image(200, OTHER), KEY),
                 Access.decide(thirdCat.module("modes3d"), third, Access.ABSENT, KEY)), third, null);
         assertThat(thirdOut.get(0).state).isEqualTo(Access.State.UPDATE);
         assertThat(thirdOut.get(1).state).isEqualTo(Access.State.HIDDEN);
         // the unit's Core already answers it: an ordinary install
-        Access.Unit seven = new Access.Unit("g0082", 150, 7, "", NONE, true);
+        Access.Unit seven = new Access.Unit("g0082", 150, 7, NONE, true);
         assertThat(Access.decide(c.module("modes3d"), seven, Access.ABSENT, KEY).state).isEqualTo(Access.State.INSTALL);
         assertThat(Access.needsCore(c.module("modes3d"), seven)).isNull();
     }
@@ -211,11 +206,11 @@ public final class CoreUpdateTest {
         List<Access.Offer> onlyLow = Arrays.asList(low, out.get(2));
         assertThat(Access.coreFor(out.get(2), onlyLow)).isNull();
         // the edges of a level and of a Lumen OS: equal is enough
-        Access.Unit eight = new Access.Unit("g0082", 150, 8, "", NONE, true);
+        Access.Unit eight = new Access.Unit("g0082", 150, 8, NONE, true);
         assertThat(Access.needsCore(c.module("modes3d"), eight)).isNull();
-        Access.Unit atOs = new Access.Unit("g0082", 140, 6, "", NONE, true);
+        Access.Unit atOs = new Access.Unit("g0082", 140, 6, NONE, true);
         assertThat(Access.needsCore(c.module("modes3d"), atOs)).isNotNull();
-        Access.Unit belowOs = new Access.Unit("g0082", 139, 6, "", NONE, true);
+        Access.Unit belowOs = new Access.Unit("g0082", 139, 6, NONE, true);
         assertThat(Access.needsCore(c.module("modes3d"), belowOs)).isNull();
         // core_api bounds, a permission name's length
         assertThat(v3(coreModule("", coreBuild(201, "\"g0082\"", 1, DUMP))).module("core").builds.get(0).coreApi).isEqualTo(1);
@@ -233,21 +228,22 @@ public final class CoreUpdateTest {
                 + " \"min_os\": \"1.0.10-beta50\", \"min_os_code\": 140, \"min_core\": 7}]}");
         Catalog.Module m = v3(two).module("modes3d");
         assertThat(Access.needsCore(m, Z9X).minCore).isEqualTo(7);
-        // of builds that need the same level the newest, whichever the catalog has first
-        Catalog.Build b7 = Access.needsCore(m, Z9X);
-        Catalog.Build newer = sameLevel(b7, 5, "a"), twin = sameLevel(b7, 5, "b");
-        for (List<Catalog.Build> order : Arrays.asList(Arrays.asList(b7, newer, twin), Arrays.asList(newer, b7, twin))) {
-            assertThat(Access.needsCore(new Catalog.Module(m.id, m.pkg, m.kind, m.level, false, "Lumen", m.name, m.summary, order), Z9X))
-                    .isSameInstanceAs(newer);
+        // of builds that need the same level the newest, whichever the catalog has first; of two of one version (one per ABI) the first
+        String b7 = modes(1, "c", "x86"), newer = modes(5, "a", "x86"), twin = modes(5, "b", "x86_64");
+        for (String order : new String[] {b7 + ", " + newer + ", " + twin, newer + ", " + b7 + ", " + twin}) {
+            String entry = moduleNeeding(7).replaceFirst("\\[\\{.*\\}\\]", "[" + order + "]");
+            assertThat(Access.needsCore(Catalog.parse(StoreAppsTest.catalog(4, entry), KEY).modules.get(0), Z9X).versionName).isEqualTo("a");
         }
         // a build the unit's Lumen OS is too old for is not a Core matter
-        Access.Unit old = new Access.Unit("g0082", 100, 6, "", NONE, true);
+        Access.Unit old = new Access.Unit("g0082", 100, 6, NONE, true);
         assertThat(Access.needsCore(m, old)).isNull();
     }
 
-    /** A build as {@code b} with another version. */
-    private static Catalog.Build sameLevel(Catalog.Build b, long vc, String name) {
-        return new Catalog.Build(vc, name, b.url, b.sha256, b.size, b.signer, b.models, b.minLumen, 0, b.minCore, set(), b.minOs);
+    /** A build for one ABI that needs Core API 7. */
+    private static String modes(int vc, String name, String abi) {
+        return "{\"version_code\": " + vc + ", \"version_name\": \"" + name + "\", \"url\": \"https://a.org/m.apk\", \"sha256\": \"" + SHA
+                + "\", \"size\": 10, \"signer\": \"" + KEY + "\", \"models\": [\"g0082\"], \"min_os\": \"1.0.10-beta50\", \"min_os_code\": 140,"
+                + " \"min_core\": 7, \"abis\": [\"" + abi + "\"]}";
     }
 
     @Test

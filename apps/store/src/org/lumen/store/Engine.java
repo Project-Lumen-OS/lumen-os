@@ -73,7 +73,7 @@ final class Engine implements PassportView.Extras {
     private final Map<String, Object> downloads = new HashMap<>();
     private volatile Phase phase = Phase.IDLE;
     private volatile Catalog catalog;
-    private volatile Access.Unit unit = new Access.Unit("", 0, CoreProtocol.API, "");
+    private volatile Access.Unit unit = new Access.Unit("", 0, CoreProtocol.API);
     private volatile List<Access.Offer> offers = Collections.emptyList();
     private volatile Map<String, String> installedNames = Collections.emptyMap();
     private volatile String deviceName = "", osVersion = "";
@@ -282,14 +282,13 @@ final class Engine implements PassportView.Extras {
         boolean watch = new File(CoreUpdate.WATCH_SCRIPT).isFile();
         if (!refused.isEmpty()) Log.i(TAG, "Core versions rolled back here: " + refused + " (" + prop(CoreUpdate.PROP_ROLLBACK) + ")");
         Bundle b = CoreClient.call(app, CoreProtocol.OP_INFO, null);
-        java.util.List<String> abis = java.util.Arrays.asList(android.os.Build.SUPPORTED_ABIS);   // a build's abis (format 4)
+        List<String> abis = List.of(android.os.Build.SUPPORTED_ABIS);
         if (!CoreClient.ok(b)) {
             Log.w(TAG, "Lumen Core: " + b.getString(CoreProtocol.KEY_ERROR));
-            return new Access.Unit("", 0, CoreProtocol.API, "", refused, watch, abis);
+            return new Access.Unit("", 0, CoreProtocol.API, refused, watch, abis, null);
         }
         return new Access.Unit(b.getString(CoreProtocol.KEY_MODEL), b.getLong(CoreProtocol.KEY_LUMEN_CODE, 0),
-                b.getInt(CoreProtocol.KEY_API, CoreProtocol.API), b.getString(CoreProtocol.KEY_SERIAL_SHA256), refused, watch, abis,
-                b.getString(CORE_UNIT));
+                b.getInt(CoreProtocol.KEY_API, CoreProtocol.API), refused, watch, abis, b.getString(CORE_UNIT));
     }
 
     /** A system property ("" when unreadable): the Store is platform-signed, android.os.SystemProperties is open to it. */

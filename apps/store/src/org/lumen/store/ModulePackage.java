@@ -16,7 +16,7 @@ import org.lumen.moduleapi.ModuleRows;
 /**
  * What a module says about itself: its menu rows (assets/lumen_module/rows.tsv, ModuleRows) with their titles and option
  * labels in the module's own translations, and whether Android can launch it (a Lumen app). Read on demand for the
- * passport and the page. A module that is not installed has the rows its catalog build names (format 3 {@code rows}),
+ * passport and the page. A module that is not installed has the rows its catalog build names,
  * without texts: the preview shows the row's control under the module's catalog name.
  */
 final class ModulePackage {

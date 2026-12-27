@@ -7,8 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 /**
- * Catalog format 3, the showcase's keys: a module's category (the Store's tab, a default by kind when none) and a
- * build's changes. Earlier Stores refuse unknown keys, so format 2 refuses them too: they never reach store/v2.
+ * The showcase's keys: a module's category (the Store's tab, a default by kind when none), its glyph and a build's changes.
  */
 public final class ShelfCatalogTest {
     static final String KEY = CatalogTest.KEY;
@@ -42,7 +41,6 @@ public final class ShelfCatalogTest {
         Catalog plain = Catalog.parse(catalog(3, module("", build(""))), KEY);
         assertThat(plain.modules.get(0).category).isEqualTo(Catalog.Category.OTHER);   // a module names none: Other
         assertThat(plain.modules.get(0).builds.get(0).changes("en")).isEmpty();
-        assertThat(Catalog.FORMAT).isEqualTo(4);
         for (Catalog.Category k : Catalog.Category.values()) {
             if (k == Catalog.Category.APPS) continue;              // the Apps tab: format 4, apps only (StoreAppsTest)
             Catalog x = Catalog.parse(catalog(3, module(", \"category\": \"" + k.token() + "\"", build(""))), KEY);
@@ -62,36 +60,25 @@ public final class ShelfCatalogTest {
         for (String bad : new String[] {"\"Black_Frame\"", "\"black-frame\"", "\"_x\"", "\"\"", "3", "\"" + "a".repeat(41) + "\""}) {
             assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(3, module(", \"icon\": " + bad, build(""))), KEY), bad);
         }
-        Catalog.Bad two = assertThrows(Catalog.Bad.class,
-                () -> Catalog.parse(catalog(2, module(", \"icon\": \"highlight\"", build(""))), KEY));
-        assertThat(two).hasMessageThat().contains("icon is a format 3 key");
         assertThat("a".repeat(40)).matches(Catalog.ICON);
     }
 
     @Test
     public void defaultsByKind() throws Exception {
-        assertThat(Catalog.Category.byDefault(Catalog.Kind.MODULE)).isEqualTo(Catalog.Category.OTHER);
-        assertThat(Catalog.Category.byDefault(Catalog.Kind.APP)).isEqualTo(Catalog.Category.SYSTEM);
-        Catalog c = Catalog.parse(CatalogTest.catalog(CatalogTest.AIRPLAY), KEY);           // format 1: no key at all
+        assertThat(Catalog.Category.byDefault(Catalog.Kind.MODULE, false)).isEqualTo(Catalog.Category.OTHER);
+        assertThat(Catalog.Category.byDefault(Catalog.Kind.APP, true)).isEqualTo(Catalog.Category.SYSTEM);
+        Catalog c = Catalog.parse(CatalogTest.catalog(CatalogTest.AIRPLAY), KEY);
         assertThat(c.modules.get(0).category).isEqualTo(Catalog.Category.SYSTEM);
         Catalog d = Catalog.parse(catalog(3, CatalogTest.AIRPLAY.replace("\"builds\"", "\"category\": \"control\", \"builds\"")), KEY);
         assertThat(d.modules.get(0).category).isEqualTo(Catalog.Category.CONTROL);
     }
 
     @Test
-    public void earlierFormatsAndBadValuesRefuse() {
-        // format 2 is what Stores of earlier betas read: a key they do not know refuses their whole catalog
-        Catalog.Bad two = assertThrows(Catalog.Bad.class,
-                () -> Catalog.parse(catalog(2, module(", \"category\": \"picture\"", build(""))), KEY));
-        assertThat(two).hasMessageThat().contains("category is a format 3 key");
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(2, module("", build(", \"changes\": {\"en\": \"x\"}"))), KEY));
+    public void badValuesRefuse() {
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(3, module(", \"category\": \"games\"", build(""))), KEY));
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(3, module(", \"category\": \"Picture\"", build(""))), KEY));
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(3, module(", \"category\": 3", build(""))), KEY));
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(3, module("", build(", \"changes\": {\"ru\": \"x\"}"))), KEY));
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(3, module("", build(", \"changes\": \"x\""))), KEY));
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(5, module("", build(""))), KEY));
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(0, module("", build(""))), KEY));
-        assertThrows(IllegalArgumentException.class, () -> Catalog.Category.parse("games"));
     }
 }

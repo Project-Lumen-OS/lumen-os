@@ -14,7 +14,7 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * The passport of the focused card, right of the grid: tile, name, author and beta tag, the state with version and
- * size, what the module does and its art (catalog format 3, when it has one), the menu row it adds with its control and
+ * size, what the module does and its art (when it has one), the menu row it adds with its control and
  * where that row may be pinned. Rebuilt when the focus moves and when an art picture arrives.
  */
 final class PassportView extends LinearLayout {

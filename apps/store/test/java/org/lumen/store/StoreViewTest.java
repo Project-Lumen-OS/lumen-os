@@ -105,12 +105,12 @@ public final class StoreViewTest {
     @Test
     public void keptLineInsteadOfRemove() throws Exception {
         Catalog.Module app = Catalog.parse(CatalogTest.catalog(CatalogTest.AIRPLAY), CatalogTest.KEY).modules.get(0);
-        Access.Offer airplay = Access.decide(app, new Access.Unit("aa1", 150, 1, ""),
+        Access.Offer airplay = Access.decide(app, new Access.Unit("aa1", 150, 1),
                 new Access.Installed(true, 19, AccessTest.set(CatalogTest.KEY), true), CatalogTest.KEY);
         StoreView v = StoreView.of(Arrays.asList(airplay), Collections.emptyMap(), NONE);
         assertThat(StoreView.actions(v.installed.get(0))).containsExactly(StoreView.Action.KEPT, StoreView.Action.BACK).inOrder();
         Catalog.Module carried = Catalog.parse(CatalogTest.catalog(AccessTest.CARRIED), CatalogTest.KEY).modules.get(0);
-        Access.Offer addOn = Access.decide(carried, new Access.Unit("aa1", 150, 1, ""),
+        Access.Offer addOn = Access.decide(carried, new Access.Unit("aa1", 150, 1),
                 new Access.Installed(true, 1, AccessTest.set(CatalogTest.KEY), true), CatalogTest.KEY);
         StoreView w = StoreView.of(Arrays.asList(addOn), Collections.emptyMap(), NONE);
         assertThat(StoreView.actions(w.installed.get(0))).containsExactly(StoreView.Action.BACK);

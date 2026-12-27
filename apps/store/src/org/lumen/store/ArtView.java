@@ -13,7 +13,7 @@ import android.view.ViewOutlineProvider;
 import org.lumen.ui.theme.Ui;
 
 /**
- * A module's art (catalog format 3, the module's own scheme of how it works): the checked picture at the width it is
+ * A module's art (the module's own scheme of how it works): the checked picture at the width it is
  * given, its height by the picture's aspect (at most StoreStyle.ART_MAX_H) or squeezed into the room the panel leaves
  * (ArtFit), clipped to the menu card's radius. A squeezed picture sits centred on its own ground colour (its corner
  * pixel), so the box keeps the panel's width. The picture carries its own dark ground, so it reads the same in light

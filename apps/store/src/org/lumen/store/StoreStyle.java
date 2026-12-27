@@ -67,7 +67,7 @@ final class StoreStyle {
     static final TextStyle MENU_HEAD = Theme.Text.STORE_STRONG, MENU_ROW = Theme.Text.STORE_META;
     static final int PINS_GAP = Theme.Space.ITEM_GAP_STORE_PINS, PINS_TOP = Theme.Space.SECTION_GAP;
 
-    // ------------------------------------------------------------------ a module's art (catalog format 3)
+    // ------------------------------------------------------------------ a module's art
     /**
      * The art: the module's own picture at the full width of the passport or the page's column (its height by its
      * aspect, at most ART_MAX_H), in the menu card's radius; with art the passport keeps ART_DESC_LINES of the text.
