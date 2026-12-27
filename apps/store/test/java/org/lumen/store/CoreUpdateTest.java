@@ -264,7 +264,7 @@ public final class CoreUpdateTest {
             Access.Offer older = Access.coreFirst(Arrays.asList(core, mod), Z9X, staged).get(0);
             assertThat(older.state).isEqualTo(Access.State.RESTART);
             assertThat(older.build).isNull();
-            assertThat(StoreView.of(Arrays.asList(older), Collections.emptyMap(), Collections.emptyMap()).installed.get(0).version).isEmpty();
+            assertThat(new Card(older, "1.200", null).version).isEmpty();
         }
         // and also when the catalog has gone back to the Core of the image
         Access.Offer same = Access.decide(c.module("core"), Z9X, image(201, OTHER), KEY);
@@ -273,15 +273,13 @@ public final class CoreUpdateTest {
         assertThat(Access.coreFirst(Arrays.asList(same), Z9X, null).get(0).state).isEqualTo(Access.State.INSTALLED);
         // the Store screen: RESTART is installed with its line, NEEDS_CORE is available with the Core action
         List<Access.Offer> needs = Access.coreFirst(Arrays.asList(core, mod), Z9X, null);
-        StoreView v = StoreView.of(Access.coreFirst(Arrays.asList(core, mod), Z9X, Collections.singletonMap("org.lumen.projector", 201L)),
-                Collections.emptyMap(), Collections.emptyMap());
-        assertThat(v.installed.get(0).line).isEqualTo(StoreView.Line.RESTART);
-        StoreView w = StoreView.of(needs, Collections.emptyMap(), Collections.emptyMap());
-        assertThat(w.available.get(0).line).isEqualTo(StoreView.Line.NEEDS_CORE);
-        assertThat(StoreView.actions(w.available.get(0))).containsExactly(StoreView.Action.UPDATE_CORE, StoreView.Action.BACK).inOrder();
-        assertThat(StoreView.actions(w.installed.get(0))).containsExactly(StoreView.Action.UPDATE, StoreView.Action.KEPT,
-                StoreView.Action.BACK).inOrder();
-        assertThat(StoreView.actions(v.installed.get(0))).containsExactly(StoreView.Action.KEPT, StoreView.Action.BACK).inOrder();
+        Card restart = new Card(Access.coreFirst(Arrays.asList(core, mod), Z9X, Collections.singletonMap("org.lumen.projector", 201L)).get(0), "", null);
+        assertThat(restart.state).isEqualTo(Card.State.RESTART);
+        assertThat(CardTest.buttons(restart)).containsExactly(Actions.Action.RESTART);
+        assertThat(CardTest.buttons(new Card(needs.get(0), "", null))).containsExactly(Actions.Action.UPDATE);
+        Card waits = new Card(needs.get(1), "", null);
+        assertThat(waits.state).isEqualTo(Card.State.NEEDS_CORE);
+        assertThat(CardTest.buttons(waits)).containsExactly(Actions.Action.UPDATE_CORE);
     }
 
     // ------------------------------------------------------------------ permissions

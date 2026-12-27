@@ -23,13 +23,13 @@ import org.lumen.ui.theme.Ui;
  * do not clip). TalkBack reads the name and the state.
  */
 final class CardView extends LinearLayout {
-    final Shelf.Card card;
+    final Card card;
     private final Palette pal;
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
     private final float radius;
 
-    CardView(Context c, Palette p, Shelf.Card card, String lang) {
+    CardView(Context c, Palette p, Card card, String lang) {
         super(c);
         this.card = card;
         this.pal = p;

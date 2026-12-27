@@ -42,7 +42,7 @@ final class PassportView extends LinearLayout {
         boolean coreRows();
     }
 
-    void show(Shelf.Card card, ModulePackage mp, Extras x) {
+    void show(Card card, ModulePackage mp, Extras x) {
         removeAllViews();
         setVisibility(card == null ? INVISIBLE : VISIBLE);    // no card (an empty tab, an empty catalog): no panel
         if (card == null) return;
@@ -63,7 +63,7 @@ final class PassportView extends LinearLayout {
         ((LayoutParams) names.getLayoutParams()).weight = 1f;
         addView(head, new LayoutParams(Widgets.MATCH, Widgets.WRAP));
 
-        LinearLayout meta = Widgets.state(c, pal, card, card.state != Shelf.State.RESTART);     // which button restarts is said beside it, on the page
+        LinearLayout meta = Widgets.state(c, pal, card, card.state != Card.State.RESTART);     // which button restarts is said beside it, on the page
         String facts = facts(c, card);
         if (!facts.isEmpty()) {
             TextView f = StoreStyle.text(c, StoreStyle.META, pal.text3);
@@ -75,7 +75,7 @@ final class PassportView extends LinearLayout {
         addView(meta, Widgets.below(c, Widgets.MATCH, Widgets.WRAP, StoreStyle.BLOCK_GAP));
 
         String about = m.summary(lang);
-        Bitmap art = x.art(m.art(card.item.offer.build));
+        Bitmap art = x.art(m.art(card.offer.build));
         if (!about.isEmpty()) {
             TextView t = StoreStyle.text(c, StoreStyle.BODY, pal.text2);
             t.setText(about);
@@ -111,20 +111,20 @@ final class PassportView extends LinearLayout {
     }
 
     /** "· version 2.0 · 66 kB" after the state: the offered build's, the installed version, or nothing. */
-    static String facts(Context c, Shelf.Card card) {
-        Catalog.Build b = card.item.offer.build;
+    static String facts(Context c, Card card) {
+        Catalog.Build b = card.offer.build;
         switch (card.state) {
             case NEEDS_OS: case REFUSED: return "";
             case UPDATE: return "· " + Looks.size(c, b.size);
             case INSTALLED: case BUILT_IN:
-                return card.item.version.isEmpty() ? "" : "· " + c.getString(R.string.store_version, card.item.version);
+                return card.version.isEmpty() ? "" : "· " + c.getString(R.string.store_version, card.version);
             default:
                 return b == null ? "" : "· " + c.getString(R.string.store_version, b.versionName) + " · " + Looks.size(c, b.size);
         }
     }
 
     /** The menu row preview of a card (passport: "Where it appears: «Picture»"; page: the page and a note). */
-    static MenuPreview where(Context c, Palette p, Shelf.Card card, ModulePackage mp, String lang, boolean passport) {
+    static MenuPreview where(Context c, Palette p, Card card, ModulePackage mp, String lang, boolean passport) {
         Catalog.Module m = card.module();
         ModuleRows.Row r = mp.row();
         boolean own = r != null && mp.own();                 // the installed module's row, in its own words

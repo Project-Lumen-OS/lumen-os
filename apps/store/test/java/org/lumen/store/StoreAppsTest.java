@@ -176,22 +176,19 @@ public final class StoreAppsTest {
                 ShelfCatalogTest.build(""))), KEY).modules.get(0);
         List<Access.Offer> offers = Arrays.asList(Access.decide(mod, U64, Access.ABSENT, KEY),
                 Access.decide(app, U64, Access.ABSENT, KEY));
-        Shelf s = Shelf.of(offers, StoreView.of(offers, Collections.emptyMap(), Collections.emptyMap()));
+        Shelf s = Shelf.of(offers, Collections.emptyMap(), Collections.emptyMap());
         assertThat(s.tabs.get(1).kind).isEqualTo(Shelf.Tab.Kind.CATEGORY);
         assertThat(s.tabs.get(1).category).isEqualTo(Catalog.Category.APPS);  // Apps first after All
         assertThat(s.cards(s.tabs.get(1))).hasSize(1);
         assertThat(s.cards(s.tabs.get(1)).get(0).pkg()).isEqualTo("org.example.player");
         assertThat(s.cards.get(0).pkg()).isEqualTo("org.example.player");     // apps lead the All tab
-        assertThat(s.cards.get(0).state).isEqualTo(Shelf.State.AVAILABLE);
+        assertThat(s.cards.get(0).state).isEqualTo(Card.State.AVAILABLE);
         assertThat(Steps.of(false)).containsExactly(Steps.Step.DOWNLOAD, Steps.Step.CHECK, Steps.Step.INSTALL).inOrder();
-        assertThat(Steps.count(false)).isEqualTo(3);
-        assertThat(Steps.of(true)).hasSize(Steps.COUNT);
-        assertThat(Steps.count(true)).isEqualTo(4);
+        assertThat(Steps.of(true)).hasSize(4);
         // Install on the page of an app the Store installed and may remove: install first, remove last
-        StoreView.Item it = StoreView.of(Collections.singletonList(Access.decide(app, U64,
-                new Access.Installed(true, 20, set(PLAY_KEY), false), KEY)), Collections.emptyMap(), Collections.emptyMap()).installed.get(0);
-        assertThat(StoreView.actions(it)).containsExactly(StoreView.Action.UPDATE, StoreView.Action.REMOVE,
-                StoreView.Action.BACK).inOrder();
+        Card it = new Card(Access.decide(app, U64,
+                new Access.Installed(true, 20, set(PLAY_KEY), false), KEY), "", null);
+        assertThat(CardTest.buttons(it)).containsExactly(Actions.Action.UPDATE, Actions.Action.REMOVE).inOrder();
     }
 
     /** Format 4 is one schema: an app the Store installs may be entitled too (Catalog access), with its ABIs kept. */

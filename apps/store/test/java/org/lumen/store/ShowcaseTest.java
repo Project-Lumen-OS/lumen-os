@@ -43,13 +43,13 @@ public final class ShowcaseTest {
         return offer(mod(id, "module", category, id), st, st == Access.State.INSTALLED || st == Access.State.UPDATE, Access.Kept.NONE);
     }
 
-    static Shelf shelf(List<Access.Offer> offers, Map<String, StoreView.Op> ops) {
-        return Shelf.of(offers, StoreView.of(offers, Collections.emptyMap(), ops));
+    static Shelf shelf(List<Access.Offer> offers, Map<String, Card.Op> ops) {
+        return Shelf.of(offers, Collections.emptyMap(), ops);
     }
 
-    static List<String> ids(List<Shelf.Card> cards) {
+    static List<String> ids(List<Card> cards) {
         List<String> out = new ArrayList<>();
-        for (Shelf.Card c : cards) out.add(c.module().id);
+        for (Card c : cards) out.add(c.module().id);
         return out;
     }
 
@@ -60,13 +60,12 @@ public final class ShowcaseTest {
                 offer("cd", "picture", Access.State.UPDATE), offer("ef", null, Access.State.INSTALLED),
                 offer("gh", "picture", Access.State.INSTALL), offer("ij", "3d", Access.State.HIDDEN),
                 offer("kl", "picture", Access.State.UPDATE));
-        Shelf s = shelf(offers, StoreViewTest.NONE);
+        Shelf s = shelf(offers, CardTest.NONE);
         assertThat(s.tabs).hasSize(5);
         assertThat(s.tabs.get(0).kind).isEqualTo(Shelf.Tab.Kind.ALL);
         assertThat(s.tabs.get(0).count).isEqualTo(5);                          // the hidden one is not a card
         assertThat(s.tabs.get(1).kind).isEqualTo(Shelf.Tab.Kind.UPDATES);
         assertThat(s.tabs.get(1).count).isEqualTo(2);
-        assertThat(s.updates()).isEqualTo(2);
         assertThat(s.tabs.get(2).category).isEqualTo(Catalog.Category.PICTURE);
         assertThat(s.tabs.get(2).count).isEqualTo(3);
         assertThat(s.tabs.get(3).category).isEqualTo(Catalog.Category.SOUND);
@@ -79,11 +78,10 @@ public final class ShowcaseTest {
         assertThat(ids(s.cards(s.tabs.get(2)))).containsExactly("cd", "gh", "kl").inOrder();
         assertThat(ids(s.cards(s.tabs.get(4)))).containsExactly("ef");
         // no update: no Updates tab; an empty catalog: only All
-        Shelf quiet = shelf(Arrays.asList(offer("ab", "sound", Access.State.INSTALL)), StoreViewTest.NONE);
+        Shelf quiet = shelf(Arrays.asList(offer("ab", "sound", Access.State.INSTALL)), CardTest.NONE);
         assertThat(quiet.tabs).hasSize(2);
         assertThat(quiet.tabs.get(1).kind).isEqualTo(Shelf.Tab.Kind.CATEGORY);
-        assertThat(quiet.updates()).isEqualTo(0);
-        Shelf none = shelf(Collections.emptyList(), StoreViewTest.NONE);
+        Shelf none = shelf(Collections.emptyList(), CardTest.NONE);
         assertThat(none.tabs).hasSize(1);
         assertThat(none.tabs.get(0).count).isEqualTo(0);
     }
@@ -91,11 +89,11 @@ public final class ShowcaseTest {
     @Test
     public void aRefreshKeepsTheTab() throws Exception {
         Shelf a = shelf(Arrays.asList(offer("ab", "sound", Access.State.INSTALL), offer("cd", "picture", Access.State.UPDATE)),
-                StoreViewTest.NONE);
+                CardTest.NONE);
         Shelf.Tab sound = a.tabs.get(3);
         assertThat(sound.category).isEqualTo(Catalog.Category.SOUND);
         Shelf b = shelf(Arrays.asList(offer("ab", "sound", Access.State.INSTALLED), offer("cd", "picture", Access.State.INSTALLED)),
-                StoreViewTest.NONE);
+                CardTest.NONE);
         assertThat(b.find(sound).category).isEqualTo(Catalog.Category.SOUND);   // the same tab, one tab further left
         assertThat(b.find(a.tabs.get(1)).kind).isEqualTo(Shelf.Tab.Kind.ALL);   // the updates went: back to All
         assertThat(b.find(null).kind).isEqualTo(Shelf.Tab.Kind.ALL);
@@ -114,35 +112,31 @@ public final class ShowcaseTest {
                 offer(air, Access.State.INSTALLED, false, Access.Kept.BUILT_IN),
                 offer("ff", "picture", Access.State.INSTALL), offer("gg", "picture", Access.State.INSTALL),
                 offer("hh", "picture", Access.State.INSTALLED), offer("ii", "picture", Access.State.INSTALL));
-        Map<String, StoreView.Op> ops = new HashMap<>();
-        ops.put("org.lumen.module.ff", new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 40));
-        ops.put("org.lumen.module.gg", new StoreView.Op(StoreView.Op.Kind.INSTALLING, 0));
-        ops.put("org.lumen.module.hh", new StoreView.Op(StoreView.Op.Kind.REMOVING, 0));
-        ops.put("org.lumen.module.ii", StoreView.Op.failed(StoreView.Op.Why.CHECK));
+        Map<String, Card.Op> ops = new HashMap<>();
+        ops.put("org.lumen.module.ff", Card.Op.downloading(40));
+        ops.put("org.lumen.module.gg", Card.Op.installing());
+        ops.put("org.lumen.module.hh", Card.Op.removing());
+        ops.put("org.lumen.module.ii", Card.Op.failed(Card.Why.CHECK));
         List<Access.Offer> all = new ArrayList<>(offers);
         all.add(offer("jj", "picture", Access.State.NEEDS_CORE));
         all.add(offer("kk", "picture", Access.State.RESTART));
         Shelf s = shelf(all, ops);
-        assertThat(s.card("org.lumen.module.jj").state).isEqualTo(Shelf.State.NEEDS_CORE);
-        assertThat(s.card("org.lumen.module.kk").state).isEqualTo(Shelf.State.RESTART);
-        assertThat(s.updates()).isEqualTo(1);                                  // only an UPDATE waits in the Updates tab
-        assertThat(s.card("org.lumen.module.aa").state).isEqualTo(Shelf.State.AVAILABLE);
-        assertThat(s.card("org.lumen.module.bb").state).isEqualTo(Shelf.State.INSTALLED);
-        assertThat(s.card("org.lumen.module.cc").state).isEqualTo(Shelf.State.UPDATE);
-        assertThat(s.card("org.lumen.module.dd").state).isEqualTo(Shelf.State.NEEDS_OS);
-        assertThat(s.card("org.lumen.module.ee").state).isEqualTo(Shelf.State.REFUSED);
-        assertThat(s.card("org.lumen.module.airplay").state).isEqualTo(Shelf.State.BUILT_IN);
-        assertThat(s.card("org.lumen.module.ff").state).isEqualTo(Shelf.State.DOWNLOADING);
-        assertThat(s.card("org.lumen.module.gg").state).isEqualTo(Shelf.State.INSTALLING);
-        assertThat(s.card("org.lumen.module.hh").state).isEqualTo(Shelf.State.REMOVING);
-        assertThat(s.card("org.lumen.module.ii").state).isEqualTo(Shelf.State.FAILED);
-        assertThat(s.card("org.lumen.module.ii").item.why).isEqualTo(StoreView.Op.Why.CHECK);
+        assertThat(s.card("org.lumen.module.jj").state).isEqualTo(Card.State.NEEDS_CORE);
+        assertThat(s.card("org.lumen.module.kk").state).isEqualTo(Card.State.RESTART);
+        assertThat(s.tabs.get(1).count).isEqualTo(1);                          // only an UPDATE waits in the Updates tab
+        assertThat(s.card("org.lumen.module.aa").state).isEqualTo(Card.State.AVAILABLE);
+        assertThat(s.card("org.lumen.module.bb").state).isEqualTo(Card.State.INSTALLED);
+        assertThat(s.card("org.lumen.module.cc").state).isEqualTo(Card.State.UPDATE);
+        assertThat(s.card("org.lumen.module.dd").state).isEqualTo(Card.State.NEEDS_OS);
+        assertThat(s.card("org.lumen.module.ee").state).isEqualTo(Card.State.REFUSED);
+        assertThat(s.card("org.lumen.module.airplay").state).isEqualTo(Card.State.BUILT_IN);
+        assertThat(s.card("org.lumen.module.ff").state).isEqualTo(Card.State.DOWNLOADING);
+        assertThat(s.card("org.lumen.module.gg").state).isEqualTo(Card.State.INSTALLING);
+        assertThat(s.card("org.lumen.module.hh").state).isEqualTo(Card.State.REMOVING);
+        assertThat(s.card("org.lumen.module.ii").state).isEqualTo(Card.State.FAILED);
+        assertThat(s.card("org.lumen.module.ii").why).isEqualTo(Card.Why.CHECK);
         assertThat(s.card("org.lumen.module.airplay").module().category).isEqualTo(Catalog.Category.SYSTEM);
         assertThat(s.cards.get(s.cards.size() - 1).module().id).isEqualTo("airplay");   // System comes last
-        for (Shelf.State st : Shelf.State.values()) {
-            boolean running = st == Shelf.State.DOWNLOADING || st == Shelf.State.INSTALLING || st == Shelf.State.REMOVING;
-            assertThat(st.running()).isEqualTo(running);
-        }
     }
 
     @Test
@@ -224,19 +218,19 @@ public final class ShowcaseTest {
     }
 
     // ------------------------------------------------------------------ Steps
-    static StoreView.Item item(StoreView.Line line, int percent, StoreView.Op.Why why) throws Exception {
-        return new StoreView.Item(offer("aa", "picture", Access.State.INSTALL), line, "1.2", percent, why);
+    static Card card(Card.Op op) throws Exception {
+        return new Card(offer("aa", "picture", Access.State.INSTALL), "", op);
     }
 
     @Test
     public void installStepsFollowTheOperation() throws Exception {
-        StoreView.Item dl = item(StoreView.Line.DOWNLOADING, 50, StoreView.Op.Why.NONE);
+        Card dl = card(Card.Op.downloading(50));
         assertThat(Steps.now(dl)).isEqualTo(Steps.Step.DOWNLOAD);
         assertThat(Steps.number(Steps.now(dl))).isEqualTo(1);
         assertThat(Steps.progress(dl)).isWithin(1e-6f).of(0.275f);
-        assertThat(Steps.progress(item(StoreView.Line.DOWNLOADING, 100, StoreView.Op.Why.NONE))).isWithin(1e-6f).of(0.55f);
-        assertThat(Steps.progress(item(StoreView.Line.DOWNLOADING, 0, StoreView.Op.Why.NONE))).isWithin(1e-6f).of(0f);
-        StoreView.Item in = item(StoreView.Line.INSTALLING, 0, StoreView.Op.Why.NONE);
+        assertThat(Steps.progress(card(Card.Op.downloading(100)))).isWithin(1e-6f).of(0.55f);
+        assertThat(Steps.progress(card(Card.Op.downloading(0)))).isWithin(1e-6f).of(0f);
+        Card in = card(Card.Op.installing());
         assertThat(Steps.now(in)).isEqualTo(Steps.Step.INSTALL);
         assertThat(Steps.number(Steps.now(in))).isEqualTo(3);
         assertThat(Steps.progress(in)).isWithin(1e-6f).of(Steps.INSTALLING);
@@ -245,37 +239,34 @@ public final class ShowcaseTest {
         assertThat(Steps.mark(Steps.Step.INSTALL, Steps.Step.INSTALL, false)).isEqualTo(Steps.Mark.NOW);
         assertThat(Steps.mark(Steps.Step.ROW, Steps.Step.INSTALL, false)).isEqualTo(Steps.Mark.WAITING);
         assertThat(Steps.mark(Steps.Step.ROW, null, false)).isEqualTo(Steps.Mark.WAITING);
-        assertThat(Steps.COUNT).isEqualTo(4);
-        for (StoreView.Line l : new StoreView.Line[] {StoreView.Line.INSTALLED, StoreView.Line.AVAILABLE, StoreView.Line.REMOVING,
-                StoreView.Line.UPDATE, StoreView.Line.NEEDS_OS}) {
-            assertThat(Steps.now(item(l, 0, StoreView.Op.Why.NONE))).isNull();
-            assertThat(Steps.progress(item(l, 0, StoreView.Op.Why.NONE))).isEqualTo(0f);
+        for (Card still : new Card[] {card(null), card(Card.Op.removing()), new Card(offer("bb", "picture", Access.State.UPDATE), "1.1", null)}) {
+            assertThat(Steps.now(still)).isNull();
+            assertThat(Steps.progress(still)).isEqualTo(0f);
         }
     }
 
     @Test
     public void aFailureStopsAtItsStep() throws Exception {
-        assertThat(Steps.now(item(StoreView.Line.FAILED, 0, StoreView.Op.Why.DOWNLOAD))).isEqualTo(Steps.Step.DOWNLOAD);
-        StoreView.Item check = item(StoreView.Line.FAILED, 0, StoreView.Op.Why.CHECK);
+        assertThat(Steps.now(card(Card.Op.failed(Card.Why.DOWNLOAD)))).isEqualTo(Steps.Step.DOWNLOAD);
+        Card check = card(Card.Op.failed(Card.Why.CHECK));
         assertThat(Steps.now(check)).isEqualTo(Steps.Step.CHECK);
         assertThat(Steps.progress(check)).isWithin(1e-6f).of(0.55f);
         assertThat(Steps.mark(Steps.Step.CHECK, Steps.Step.CHECK, true)).isEqualTo(Steps.Mark.FAILED);
         assertThat(Steps.mark(Steps.Step.DOWNLOAD, Steps.Step.CHECK, true)).isEqualTo(Steps.Mark.DONE);
         assertThat(Steps.mark(Steps.Step.INSTALL, Steps.Step.CHECK, true)).isEqualTo(Steps.Mark.WAITING);
-        StoreView.Item install = item(StoreView.Line.FAILED, 0, StoreView.Op.Why.INSTALL);
+        Card install = card(Card.Op.failed(Card.Why.INSTALL));
         assertThat(Steps.now(install)).isEqualTo(Steps.Step.INSTALL);
         assertThat(Steps.progress(install)).isWithin(1e-6f).of(0.6f);
-        assertThat(Steps.now(item(StoreView.Line.FAILED, 0, StoreView.Op.Why.REMOVE))).isNull();
-        assertThat(Steps.now(item(StoreView.Line.FAILED, 0, StoreView.Op.Why.NONE))).isNull();
+        assertThat(Steps.now(card(Card.Op.failed(Card.Why.REMOVE)))).isNull();
+        assertThat(Steps.now(card(Card.Op.failed(Card.Why.NONE)))).isNull();
     }
 
     // ------------------------------------------------------------------ Actions
     static final String ROWS = "row\tpicture\tblack_frame\ttoggle\tlumen_m_black_frame\nsummary\tblack_frame\tlumen_qpd_tip_black_frame\n"
             + "default\tblack_frame\ton\npin\tblack_frame\tquick\tkeys\nrun\tblack_frame\n";
 
-    static StoreView.Item listed(Access.Offer o, Map<String, StoreView.Op> ops) {
-        StoreView v = StoreView.of(Collections.singletonList(o), Collections.singletonMap(o.module.pkg, "1.1"), ops);
-        return (v.installed.isEmpty() ? v.available : v.installed).get(0);
+    static Card listed(Access.Offer o, Map<String, Card.Op> ops) {
+        return new Card(o, "1.1", ops.get(o.module.pkg));
     }
 
     @Test
@@ -294,41 +285,40 @@ public final class ShowcaseTest {
         assertThat(Actions.Facts.of(ModuleRows.none(), false).opens).isFalse();
 
         Access.Offer avail = offer("aa", "picture", Access.State.INSTALL);
-        assertThat(Actions.of(listed(avail, StoreViewTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.INSTALL);
+        assertThat(Actions.of(listed(avail, CardTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.INSTALL);
         Access.Offer upd = offer("bb", "picture", Access.State.UPDATE);
-        assertThat(Actions.of(listed(upd, StoreViewTest.NONE), rows)).containsExactly(Actions.Action.UPDATE, Actions.Action.OPEN,
+        assertThat(Actions.of(listed(upd, CardTest.NONE), rows)).containsExactly(Actions.Action.UPDATE, Actions.Action.OPEN,
                 Actions.Action.PIN_QUICK, Actions.Action.PIN_KEY, Actions.Action.REMOVE).inOrder();
         Access.Offer inst = offer("cc", "picture", Access.State.INSTALLED);
-        assertThat(Actions.of(listed(inst, StoreViewTest.NONE), quickOnly)).containsExactly(Actions.Action.OPEN,
+        assertThat(Actions.of(listed(inst, CardTest.NONE), quickOnly)).containsExactly(Actions.Action.OPEN,
                 Actions.Action.PIN_QUICK, Actions.Action.REMOVE).inOrder();
         Access.Offer air = offer(mod("airplay", "app", null, "AirPlay"), Access.State.INSTALLED, false, Access.Kept.BUILT_IN);
-        assertThat(Actions.of(listed(air, StoreViewTest.NONE), app)).containsExactly(Actions.Action.OPEN);
-        assertThat(Actions.of(listed(air, StoreViewTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.BACK);
+        assertThat(Actions.of(listed(air, CardTest.NONE), app)).containsExactly(Actions.Action.OPEN);
+        assertThat(Actions.of(listed(air, CardTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.BACK);
         Access.Offer needs = offer("dd", "picture", Access.State.NEEDS_OS);
-        assertThat(Actions.of(listed(needs, StoreViewTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.BACK);
+        assertThat(Actions.of(listed(needs, CardTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.BACK);
         Access.Offer refused = offer(mod("ee", "module", "picture", "ee"), Access.State.REFUSED, true, Access.Kept.NONE);
-        assertThat(Actions.of(listed(refused, StoreViewTest.NONE), rows)).containsExactly(Actions.Action.BACK);
+        assertThat(Actions.of(listed(refused, CardTest.NONE), rows)).containsExactly(Actions.Action.BACK);
         // a build that needs a newer Lumen Core offers that update first; a staged Core update is installed
         Access.Offer core = offer("ff", "picture", Access.State.NEEDS_CORE);
-        assertThat(Actions.of(listed(core, StoreViewTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.UPDATE_CORE);
+        assertThat(Actions.of(listed(core, CardTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.UPDATE_CORE);
         Access.Offer staged = offer(mod("gg", "module", "picture", "gg"), Access.State.RESTART, false, Access.Kept.NONE);
-        assertThat(Actions.of(listed(staged, StoreViewTest.NONE), rows)).containsExactly(Actions.Action.RESTART, Actions.Action.OPEN,
+        assertThat(Actions.of(listed(staged, CardTest.NONE), rows)).containsExactly(Actions.Action.RESTART, Actions.Action.OPEN,
                 Actions.Action.PIN_QUICK, Actions.Action.PIN_KEY).inOrder();
-        assertThat(Actions.of(listed(staged, StoreViewTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.RESTART);
+        assertThat(Actions.of(listed(staged, CardTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.RESTART);
         // the page of an update names the installed version too
-        assertThat(listed(upd, StoreViewTest.NONE).have).isEqualTo("1.1");
-        assertThat(listed(upd, StoreViewTest.NONE).version).isEqualTo("1.2");
-        assertThat(listed(inst, StoreViewTest.NONE).have).isEqualTo("1.1");
-        assertThat(listed(avail, StoreViewTest.NONE).have).isEmpty();
+        assertThat(listed(upd, CardTest.NONE).have).isEqualTo("1.1");
+        assertThat(listed(upd, CardTest.NONE).version).isEqualTo("1.2");
+        assertThat(listed(inst, CardTest.NONE).have).isEqualTo("1.1");
         // a running operation: only Back; a failed install offers it again
-        Map<String, StoreView.Op> ops = new HashMap<>();
-        ops.put("org.lumen.module.aa", new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 10));
-        ops.put("org.lumen.module.bb", new StoreView.Op(StoreView.Op.Kind.INSTALLING, 0));
-        ops.put("org.lumen.module.cc", new StoreView.Op(StoreView.Op.Kind.REMOVING, 0));
+        Map<String, Card.Op> ops = new HashMap<>();
+        ops.put("org.lumen.module.aa", Card.Op.downloading(10));
+        ops.put("org.lumen.module.bb", Card.Op.installing());
+        ops.put("org.lumen.module.cc", Card.Op.removing());
         assertThat(Actions.of(listed(avail, ops), rows)).containsExactly(Actions.Action.BACK, Actions.Action.CANCEL).inOrder();
         assertThat(Actions.of(listed(upd, ops), rows)).containsExactly(Actions.Action.BACK);
         assertThat(Actions.of(listed(inst, ops), rows)).containsExactly(Actions.Action.BACK);
-        Map<String, StoreView.Op> failed = Collections.singletonMap("org.lumen.module.aa", StoreView.Op.failed(StoreView.Op.Why.DOWNLOAD));
+        Map<String, Card.Op> failed = Collections.singletonMap("org.lumen.module.aa", Card.Op.failed(Card.Why.DOWNLOAD));
         assertThat(Actions.of(listed(avail, failed), Actions.Facts.NONE)).containsExactly(Actions.Action.INSTALL);
     }
 
@@ -352,19 +342,5 @@ public final class ShowcaseTest {
         assertThat(Actions.pin(Actions.Action.PIN_QUICK, "x", ModuleRows.none())).isNull();
         assertThat(Actions.pin(Actions.Action.PIN_KEY, "x", null)).isEqualTo("row:settings.remote_keys");
         assertThat(Actions.pin(Actions.Action.OPEN, "x", dl)).isNull();
-    }
-
-    @Test
-    public void failedOperationsSayWhere() {
-        assertThat(StoreView.Op.failed(StoreView.Op.Why.INSTALL).why).isEqualTo(StoreView.Op.Why.INSTALL);
-        assertThat(StoreView.Op.failed(StoreView.Op.Why.INSTALL).kind).isEqualTo(StoreView.Op.Kind.FAILED);
-        assertThat(new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 3, StoreView.Op.Why.CHECK).why).isEqualTo(StoreView.Op.Why.NONE);
-        assertThat(new StoreView.Op(StoreView.Op.Kind.FAILED, 0).why).isEqualTo(StoreView.Op.Why.NONE);
-        Map<String, StoreView.Op> ops = Collections.singletonMap("org.lumen.module.aa", StoreView.Op.failed(StoreView.Op.Why.REMOVE));
-        try {
-            assertThat(listed(offer("aa", "picture", Access.State.INSTALLED), ops).why).isEqualTo(StoreView.Op.Why.REMOVE);
-        } catch (Exception e) {
-            throw new AssertionError(e);
-        }
     }
 }

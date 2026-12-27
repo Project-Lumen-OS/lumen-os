@@ -4,8 +4,6 @@ package org.lumen.store;
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Collections;
-
 import org.junit.jupiter.api.Test;
 
 /**
@@ -55,11 +53,10 @@ public final class MinOsTest {
         Access.Offer o = Access.decide(m, BETA39, Access.ABSENT, KEY);
         assertThat(o.state).isEqualTo(Access.State.NEEDS_OS);
         assertThat(o.build.minOs).isEqualTo("1.0.10-beta40");            // the oldest version that has a build
-        StoreView v = StoreView.of(Collections.singletonList(o), Collections.emptyMap(), Collections.emptyMap());
-        assertThat(v.available).hasSize(1);
-        assertThat(v.available.get(0).line).isEqualTo(StoreView.Line.NEEDS_OS);
-        assertThat(v.available.get(0).version).isEqualTo("1.0.10-beta40");
-        assertThat(StoreView.actions(v.available.get(0))).containsExactly(StoreView.Action.BACK);   // no Install
+        Card card = new Card(o, "", null);
+        assertThat(card.state).isEqualTo(Card.State.NEEDS_OS);
+        assertThat(card.version).isEqualTo("1.0.10-beta40");
+        assertThat(CardTest.buttons(card)).containsExactly(Actions.Action.BACK);   // no Install
         Access.Offer now = Access.decide(m, BETA40, Access.ABSENT, KEY);
         assertThat(now.state).isEqualTo(Access.State.INSTALL);
         assertThat(now.build.versionCode).isEqualTo(5L);                   // the newest build this Lumen OS may take

@@ -27,65 +27,29 @@ import org.lumen.ui.theme.Ui;
  */
 final class DetailView extends FrameLayout {
     interface Listener {
-        void act(Actions.Action a, Shelf.Card card);
+        void act(Actions.Action a, Card card);
     }
 
-    private final Shelf.Card card;
+    private final Card card;
     /** What moves while a file is on its way. */
     private TextView running;
     private Bar bar;
 
-    DetailView(Context c, Palette p, String lang, Shelf.Card card, ModulePackage mp, PassportView.Extras ex, Listener l) {
+    DetailView(Context c, Palette p, String lang, Card card, ModulePackage mp, PassportView.Extras ex, Listener l) {
         super(c);
         this.card = card;
         setBackground(ShowcaseView.field(c, p));
         setClipChildren(false);
         setClipToPadding(false);
         Catalog.Module m = card.module();
-        String name = Looks.name(m, lang);
 
-        LinearLayout crumb = Widgets.row(c);
-        crumb.addView(Widgets.line(c, R.drawable.lumen_ic_arrow_back, p.text3, StoreStyle.CRUMB_ICON,
-                c.getString(R.string.store_title), StoreStyle.META, p.text3, StoreStyle.CRUMB_GAP));
-        crumb.addView(Widgets.line(c, R.drawable.lumen_ic_chevron_right, p.text3, StoreStyle.STATE_ICON,
-                Looks.category(c, m.category), StoreStyle.META, p.text3, StoreStyle.CRUMB_GAP),
-                Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.CRUMB_GAP));
-        ShowcaseView.place(this, crumb, StoreStyle.SAFE_X, StoreStyle.SAFE_Y, StoreStyle.CONTENT_W, StoreStyle.HEADER_H);
+        ShowcaseView.place(this, crumb(c, p, m), StoreStyle.SAFE_X, StoreStyle.SAFE_Y, StoreStyle.CONTENT_W, StoreStyle.HEADER_H);
 
-        Steps.Step step = Steps.now(card.item);
-        boolean steps = step != null || card.state == Shelf.State.REMOVING;
-        LinearLayout hero = Widgets.row(c);
-        int hs = Ui.px(c, StoreStyle.HERO_ICON);
-        hero.addView(Widgets.tile(c, p, Looks.icon(c, m), StoreStyle.HERO_ICON, StoreStyle.HERO_RADIUS),
-                new LinearLayout.LayoutParams(hs, hs));
-        LinearLayout names = Widgets.column(c);
-        LinearLayout nameRow = Widgets.row(c);
-        TextView nt = StoreStyle.text(c, StoreStyle.HERO, p.text1);
-        nt.setText(name);
-        nt.setSingleLine(true);
-        nt.setEllipsize(TextUtils.TruncateAt.END);
-        nameRow.addView(nt, new LinearLayout.LayoutParams(Widgets.WRAP, Widgets.WRAP, 1f));
-        if (Shelf.beta(m.name(lang))) {
-            nameRow.addView(Widgets.tag(c, p), Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.CHIPS_GAP));
-        }
-        ((LinearLayout.LayoutParams) nt.getLayoutParams()).weight = 0f;
-        names.addView(nameRow);
-        TextView by = StoreStyle.text(c, StoreStyle.HERO_BY, p.text2);
-        String byLine = c.getString(R.string.store_by_free, m.developer);
-        if (steps && card.item.offer.build != null) {
-            Catalog.Build b = card.item.offer.build;
-            byLine += " · " + c.getString(R.string.store_version, b.versionName) + " · " + Looks.size(c, b.size);
-        }
-        by.setText(byLine);
-        by.setSingleLine(true);
-        names.addView(by, Widgets.below(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.HERO_BY_GAP));
-        if (!steps) names.addView(chips(c, p, card), Widgets.below(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.HERO_BY_GAP));
-        hero.addView(names, Widgets.after(c, 0, Widgets.WRAP, StoreStyle.HERO_GAP));
-        ((LinearLayout.LayoutParams) names.getLayoutParams()).weight = 1f;
-        hero.setGravity(Gravity.CENTER_VERTICAL);
-        ShowcaseView.place(this, hero, StoreStyle.SAFE_X, StoreStyle.HERO_Y, StoreStyle.CONTENT_W, StoreStyle.HERO_H);
+        Steps.Step step = Steps.now(card);
+        boolean steps = step != null || card.state == Card.State.REMOVING;
+        ShowcaseView.place(this, hero(c, p, card, lang, steps), StoreStyle.SAFE_X, StoreStyle.HERO_Y, StoreStyle.CONTENT_W, StoreStyle.HERO_H);
 
-        List<Actions.Action> actions = Actions.of(card.item, mp.facts);
+        List<Actions.Action> actions = Actions.of(card, mp.facts);
         LinearLayout buttons = buttons(c, p, card, actions, l);
         boolean row = m.kind == Catalog.Kind.MODULE || mp.row() != null;   // an app has no menu row
         if (steps) {
@@ -104,7 +68,7 @@ final class DetailView extends FrameLayout {
         int y = steps ? StoreStyle.COLS_Y_STEPS : StoreStyle.COLS_Y;
         int h = org.lumen.ui.Grid.H - StoreStyle.BOTTOM - y;     // the columns end at the bottom safe line
         int x = StoreStyle.SAFE_X;
-        ShowcaseView.place(this, about(c, p, m, lang, ex.art(m.art(card.item.offer.build))), x, y, StoreStyle.COL_W, h);
+        ShowcaseView.place(this, about(c, p, m, lang, ex.art(m.art(card.offer.build))), x, y, StoreStyle.COL_W, h);
         x += StoreStyle.COL_W + StoreStyle.COL_GAP;
         if (row) {                                        // an app has no menu row: its facts take the column
             ShowcaseView.place(this, where(c, p, card, mp, lang, ex.coreRows()), x, y, StoreStyle.COL_W, h);
@@ -115,28 +79,74 @@ final class DetailView extends FrameLayout {
         if (first != null) first.post(first::requestFocus);
     }
 
+    /** The way back: the Store, then the category. */
+    private static LinearLayout crumb(Context c, Palette p, Catalog.Module m) {
+        LinearLayout crumb = Widgets.row(c);
+        crumb.addView(Widgets.line(c, R.drawable.lumen_ic_arrow_back, p.text3, StoreStyle.CRUMB_ICON,
+                c.getString(R.string.store_title), StoreStyle.META, p.text3, StoreStyle.CRUMB_GAP));
+        crumb.addView(Widgets.line(c, R.drawable.lumen_ic_chevron_right, p.text3, StoreStyle.STATE_ICON,
+                Looks.category(c, m.category), StoreStyle.META, p.text3, StoreStyle.CRUMB_GAP),
+                Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.CRUMB_GAP));
+        return crumb;
+    }
+
+    /** The tile, the name, who made it, and what is installed or offered. While an operation runs, the version and the size in place of that. */
+    private static LinearLayout hero(Context c, Palette p, Card card, String lang, boolean steps) {
+        Catalog.Module m = card.module();
+        LinearLayout hero = Widgets.row(c);
+        int hs = Ui.px(c, StoreStyle.HERO_ICON);
+        hero.addView(Widgets.tile(c, p, Looks.icon(c, m), StoreStyle.HERO_ICON, StoreStyle.HERO_RADIUS),
+                new LinearLayout.LayoutParams(hs, hs));
+        LinearLayout names = Widgets.column(c);
+        LinearLayout nameRow = Widgets.row(c);
+        TextView nt = StoreStyle.text(c, StoreStyle.HERO, p.text1);
+        nt.setText(Looks.name(m, lang));
+        nt.setSingleLine(true);
+        nt.setEllipsize(TextUtils.TruncateAt.END);
+        nameRow.addView(nt, new LinearLayout.LayoutParams(Widgets.WRAP, Widgets.WRAP, 1f));
+        if (Shelf.beta(m.name(lang))) {
+            nameRow.addView(Widgets.tag(c, p), Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.CHIPS_GAP));
+        }
+        ((LinearLayout.LayoutParams) nt.getLayoutParams()).weight = 0f;
+        names.addView(nameRow);
+        TextView by = StoreStyle.text(c, StoreStyle.HERO_BY, p.text2);
+        String byLine = c.getString(R.string.store_by_free, m.developer);
+        if (steps && card.offer.build != null) {
+            Catalog.Build b = card.offer.build;
+            byLine += " · " + c.getString(R.string.store_version, b.versionName) + " · " + Looks.size(c, b.size);
+        }
+        by.setText(byLine);
+        by.setSingleLine(true);
+        names.addView(by, Widgets.below(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.HERO_BY_GAP));
+        if (!steps) names.addView(chips(c, p, card), Widgets.below(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.HERO_BY_GAP));
+        hero.addView(names, Widgets.after(c, 0, Widgets.WRAP, StoreStyle.HERO_GAP));
+        ((LinearLayout.LayoutParams) names.getLayoutParams()).weight = 1f;
+        hero.setGravity(Gravity.CENTER_VERTICAL);
+        return hero;
+    }
+
     /**
      * The same download has gone on: only its number and its bar are other ones. False: the page has to be made anew. A page that is made anew under a key that is held down
      * loses the press, and here is a button to cancel.
      */
-    boolean goesOn(Shelf.Card now) {
-        if (bar == null || card.state != Shelf.State.DOWNLOADING || now.state != card.state || !now.pkg().equals(card.pkg())
-                || now.item.offer.build.versionCode != card.item.offer.build.versionCode) return false;
+    boolean goesOn(Card now) {
+        if (bar == null || card.state != Card.State.DOWNLOADING || now.state != card.state || !now.pkg().equals(card.pkg())
+                || now.offer.build.versionCode != card.offer.build.versionCode) return false;
         running.setText(Looks.state(getContext(), now));
-        bar.to(Steps.progress(now.item));
+        bar.to(Steps.progress(now));
         return true;
     }
 
     /** "Installed 1.1" and "Available 1.2 · 58 kB", or the state line of an entry that is not installed. */
-    private static LinearLayout chips(Context c, Palette p, Shelf.Card card) {
+    private static LinearLayout chips(Context c, Palette p, Card card) {
         LinearLayout l = Widgets.row(c);
-        Catalog.Build b = card.item.offer.build;
-        boolean installed = ShowcaseView.installed(card);
-        if (installed && !card.item.have.isEmpty()) {            // "Installed 1.1", then an update's "Available 1.2"
+        Catalog.Build b = card.offer.build;
+        boolean installed = card.installed();
+        if (installed && !card.have.isEmpty()) {            // "Installed 1.1", then an update's "Available 1.2"
             l.addView(Widgets.line(c, R.drawable.lumen_ic_check_circle, p.ok, StoreStyle.STATE_ICON,
-                    c.getString(R.string.store_installed_version, card.item.have), StoreStyle.STATE, p.ok, StoreStyle.STATE_GAP));
+                    c.getString(R.string.store_installed_version, card.have), StoreStyle.STATE, p.ok, StoreStyle.STATE_GAP));
         }
-        if (card.state == Shelf.State.UPDATE && b != null) {
+        if (card.state == Card.State.UPDATE && b != null) {
             l.addView(Widgets.line(c, Looks.stateIcon(card.state), p.accentOnBg, StoreStyle.STATE_ICON,
                     c.getString(R.string.store_available_version, b.versionName, Looks.size(c, b.size)), StoreStyle.STATE,
                     p.accentOnBg, StoreStyle.STATE_GAP), l.getChildCount() == 0 ? new LinearLayout.LayoutParams(Widgets.WRAP,
@@ -147,7 +157,7 @@ final class DetailView extends FrameLayout {
         return l;
     }
 
-    private static LinearLayout buttons(Context c, Palette p, Shelf.Card card, List<Actions.Action> actions, Listener l) {
+    private static LinearLayout buttons(Context c, Palette p, Card card, List<Actions.Action> actions, Listener l) {
         LinearLayout row = Widgets.row(c);
         row.setClipChildren(false);
         row.setClipToPadding(false);
@@ -176,12 +186,12 @@ final class DetailView extends FrameLayout {
         }
     }
 
-    static String label(Context c, Actions.Action a, Shelf.Card card) {
-        boolean again = card.state == Shelf.State.FAILED;
+    static String label(Context c, Actions.Action a, Card card) {
+        boolean again = card.state == Card.State.FAILED;
         switch (a) {
             case INSTALL: return c.getString(again ? R.string.store_action_retry : R.string.store_action_install);
             case UPDATE: return again ? c.getString(R.string.store_action_retry)
-                    : c.getString(R.string.store_state_update, card.item.offer.build.versionName);
+                    : c.getString(R.string.store_state_update, card.offer.build.versionName);
             case UPDATE_CORE: return c.getString(R.string.store_action_update_core);
             case RESTART: return c.getString(R.string.lumen_restart_now);
             case OPEN: return c.getString(R.string.store_action_open);
@@ -194,60 +204,61 @@ final class DetailView extends FrameLayout {
     }
 
     /** The install steps: title and "step N of M", the bar, the steps with their marks (or why it failed). */
-    private LinearLayout progress(Context c, Palette p, Shelf.Card card, Steps.Step step, boolean menuRow) {
+    private LinearLayout progress(Context c, Palette p, Card card, Steps.Step step, boolean menuRow) {
+        boolean failed = card.state == Card.State.FAILED;
         LinearLayout col = Widgets.column(c);
         LinearLayout head = Widgets.row(c);
         head.setGravity(Gravity.BOTTOM);
-        TextView title = running = StoreStyle.text(c, StoreStyle.PROGRESS, card.state == Shelf.State.FAILED ? p.error : p.text1);
+        TextView title = running = StoreStyle.text(c, StoreStyle.PROGRESS, failed ? p.error : p.text1);
         // a failure says where it stopped ("The file did not pass the Lumen signature check."), else the running state
-        title.setText(card.state == Shelf.State.FAILED ? why(c, card.item.why) : Looks.state(c, card));
+        title.setText(failed ? why(c, card.why) : Looks.state(c, card));
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         head.addView(title, new LinearLayout.LayoutParams(0, Widgets.WRAP, 1f));
-        if (step != null && card.state != Shelf.State.FAILED) {
+        if (step != null && !failed) {
             TextView n = StoreStyle.text(c, StoreStyle.TAB, p.text2);
-            n.setText(c.getString(R.string.store_step_of, Steps.number(step), Steps.count(menuRow)));
+            n.setText(c.getString(R.string.store_step_of, Steps.number(step), Steps.of(menuRow).size()));
             head.addView(n, Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.STATE_GAP));
         }
         col.addView(head, new LinearLayout.LayoutParams(Widgets.MATCH, Widgets.WRAP));
-        bar = new Bar(c, p, card.state == Shelf.State.REMOVING ? Steps.INSTALLING : Steps.progress(card.item));
+        bar = new Bar(c, p, card.state == Card.State.REMOVING ? Steps.INSTALLING : Steps.progress(card));
         col.addView(bar,
                 Widgets.below(c, Widgets.MATCH, Ui.px(c, StoreStyle.BAR_H), StoreStyle.BAR_GAP));
-        if (card.state == Shelf.State.REMOVING) return col;
+        if (card.state == Card.State.REMOVING) return col;
         LinearLayout row = Widgets.row(c);
-        boolean failed = card.state == Shelf.State.FAILED;
-        Catalog.Build b = card.item.offer.build;
         for (Steps.Step s : Steps.of(menuRow)) {
-            Steps.Mark mk = Steps.mark(s, step, failed);
-            int color = mk == Steps.Mark.DONE ? p.ok : mk == Steps.Mark.NOW ? p.text1 : mk == Steps.Mark.FAILED ? p.error : p.text3;
-            int icon = mk == Steps.Mark.DONE ? R.drawable.lumen_ic_check_circle : mk == Steps.Mark.NOW ? R.drawable.lumen_ic_progress
-                    : mk == Steps.Mark.FAILED ? R.drawable.lumen_ic_error : R.drawable.lumen_ic_pending;
-            int text = mk == Steps.Mark.DONE ? stepDone(s) : stepName(s);
-            String t = s == Steps.Step.DOWNLOAD && mk == Steps.Mark.DONE && b != null
-                    ? c.getString(R.string.store_step_downloaded, Looks.size(c, b.size)) : c.getString(text);
-            row.addView(Widgets.line(c, icon, mk == Steps.Mark.DONE ? p.ok : color, StoreStyle.STATE_ICON, t, StoreStyle.STEP,
-                    mk == Steps.Mark.DONE ? p.text2 : color, StoreStyle.STATE_GAP),
-                    s.ordinal() == 0 ? new LinearLayout.LayoutParams(Widgets.WRAP, Widgets.WRAP)
-                            : Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.STEPS_GAP));
+            row.addView(line(c, p, s, Steps.mark(s, step, failed), card.offer.build),
+                    Widgets.after(c, Widgets.WRAP, Widgets.WRAP, row.getChildCount() == 0 ? 0 : StoreStyle.STEPS_GAP));
         }
         col.addView(row, Widgets.below(c, Widgets.MATCH, Widgets.WRAP, StoreStyle.STEPS_TOP));
         return col;
     }
 
-    static int stepName(Steps.Step s) {
-        switch (s) {
-            case DOWNLOAD: return R.string.store_step_download;
-            case CHECK: return R.string.store_step_check;
-            case INSTALL: return R.string.store_step_install;
-            default: return R.string.store_step_row;
-        }
+    /** One step with its mark. */
+    private static LinearLayout line(Context c, Palette p, Steps.Step s, Steps.Mark mark, Catalog.Build b) {
+        int icon = switch (mark) {
+            case DONE -> R.drawable.lumen_ic_check_circle;
+            case NOW -> R.drawable.lumen_ic_progress;
+            case FAILED -> R.drawable.lumen_ic_error;
+            case WAITING -> R.drawable.lumen_ic_pending;
+        };
+        int color = switch (mark) {
+            case DONE -> p.text2;
+            case NOW -> p.text1;
+            case FAILED -> p.error;
+            case WAITING -> p.text3;
+        };
+        boolean done = mark == Steps.Mark.DONE;
+        String text = switch (s) {
+            case DOWNLOAD -> done && b != null ? c.getString(R.string.store_step_downloaded, Looks.size(c, b.size)) : c.getString(R.string.store_step_download);
+            case CHECK -> c.getString(done ? R.string.store_step_checked : R.string.store_step_check);
+            case INSTALL -> c.getString(R.string.store_step_install);
+            case ROW -> c.getString(R.string.store_step_row);
+        };
+        return Widgets.line(c, icon, done ? p.ok : color, StoreStyle.STATE_ICON, text, StoreStyle.STEP, color, StoreStyle.STATE_GAP);
     }
 
-    static int stepDone(Steps.Step s) {
-        return s == Steps.Step.CHECK ? R.string.store_step_checked : stepName(s);
-    }
-
-    static String why(Context c, StoreView.Op.Why w) {
+    static String why(Context c, Card.Why w) {
         switch (w) {
             case DOWNLOAD: return c.getString(R.string.store_offline_none);
             case CHECK: return c.getString(R.string.store_why_check);
@@ -267,7 +278,7 @@ final class DetailView extends FrameLayout {
         return col;
     }
 
-    private static LinearLayout where(Context c, Palette p, Shelf.Card card, ModulePackage mp, String lang, boolean coreRows) {
+    private static LinearLayout where(Context c, Palette p, Card card, ModulePackage mp, String lang, boolean coreRows) {
         LinearLayout col = Widgets.column(c);
         ModuleRows.Row r = mp.row();
         boolean own = r != null && mp.own();
@@ -281,10 +292,10 @@ final class DetailView extends FrameLayout {
         return col;
     }
 
-    private static LinearLayout facts(Context c, Palette p, Shelf.Card card, String lang, boolean steps, ModulePackage mp,
+    private static LinearLayout facts(Context c, Palette p, Card card, String lang, boolean steps, ModulePackage mp,
             boolean menuRow) {
         LinearLayout col = Widgets.column(c);
-        Catalog.Build b = card.item.offer.build;
+        Catalog.Build b = card.offer.build;
         List<String> news = b == null ? java.util.Collections.emptyList() : b.changes(lang);
         if (steps) {
             col.addView(section(c, p, c.getString(R.string.store_sec_next)));
@@ -295,7 +306,7 @@ final class DetailView extends FrameLayout {
             next.add(c.getString(R.string.store_next_updates));
             next.add(c.getString(R.string.store_next_remove));
             bullets(c, p, col, next);
-        } else if (!news.isEmpty() && card.state != Shelf.State.NEEDS_OS) {
+        } else if (!news.isEmpty() && card.state != Card.State.NEEDS_OS) {
             col.addView(section(c, p, c.getString(R.string.store_sec_new, b.versionName)));
             bullets(c, p, col, news);
         }
@@ -303,7 +314,7 @@ final class DetailView extends FrameLayout {
         col.addView(section(c, p, c.getString(R.string.store_sec_facts)),
                 Widgets.below(c, Widgets.MATCH, Widgets.WRAP, top ? 0 : StoreStyle.COL_GAP / 2));
         LinearLayout table = Widgets.column(c);
-        if (b != null && !b.minOs.isEmpty()) fact(c, p, table, R.string.store_fact_needs, c.getString(R.string.store_fact_needs_value, b.minOs), 0);
+        if (b != null) fact(c, p, table, R.string.store_fact_needs, c.getString(R.string.store_fact_needs_value, b.minOs), 0);
         if (b != null && !steps) fact(c, p, table, R.string.store_fact_size, Looks.size(c, b.size), 0);
         fact(c, p, table, R.string.store_fact_author, card.module().developer, 0);
         if (b != null) fact(c, p, table, R.string.store_fact_signature, c.getString(R.string.store_fact_signed),
@@ -311,8 +322,8 @@ final class DetailView extends FrameLayout {
         // the file's sha256 before its Install or Update button (version, what is new and the hash)
         if (b != null && !steps) fact(c, p, table, R.string.store_fact_sha256, Access.confirmLine(b), 0, 3);
         col.addView(table, Widgets.below(c, Widgets.MATCH, Widgets.WRAP, StoreStyle.SECTION_GAP));
-        Access.Kept kept = card.item.offer.kept;
-        if (kept != Access.Kept.NONE && !card.item.offer.removable) {
+        Access.Kept kept = card.offer.kept;
+        if (kept != Access.Kept.NONE && !card.offer.removable) {
             TextView k = StoreStyle.text(c, StoreStyle.META, p.text3);
             k.setText(c.getString(kept == Access.Kept.REQUIRED ? R.string.store_keep_required : R.string.store_keep_built_in));
             col.addView(k, Widgets.below(c, Widgets.MATCH, Widgets.WRAP, StoreStyle.BLOCK_GAP));

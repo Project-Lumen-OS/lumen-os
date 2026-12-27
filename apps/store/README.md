@@ -11,7 +11,7 @@ Installs and updates the modules of Lumen Core, the apps of Lumen and Lumen Core
 | `StoreNet` | every request goes out here, a file through `lumen-download`, and none while "No contact with Lumen servers" is on |
 | `Installer`, `InstallReceiver`, `Restart` | the sessions of Android's package installer, their results, the restart that an update of Lumen Core waits for |
 | `UpdateJob`, `BootReceiver` | once a day the catalog again, to say that something is new. It installs nothing |
-| `Shelf`, `StoreView`, `Actions`, `Steps`, `ShelfFocus` | what the screens say and offer and where the focus goes, plain Java |
+| `Card`, `Shelf`, `Actions`, `Steps`, `ShelfFocus` | what the screens say and offer and where the focus goes, plain Java |
 | `StoreActivity`, `ShowcaseView`, `DetailView`, `CardView`, `PassportView` | what is drawn. They ask the classes above and decide nothing |
 
 `./gradlew :store:check` has the rules, the catalog and an installation from the catalog to the installer.

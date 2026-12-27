@@ -7,7 +7,7 @@ import java.util.List;
 import org.lumen.moduleapi.ModuleRows;
 
 /**
- * The buttons of a module's page, in order, the first one focused (plain Java, host tested): what StoreView offers
+ * The buttons of a module's page, in order, the first one focused (plain Java, host tested): what the Store offers
  * (install, update, the Lumen Core update a module waits for, remove), the restart that a staged Core waits for, plus, for an installed entry, Open (its own
  * screen, its menu page or the app) and the two places its menu row may go (decision: the user can pin a
  * module's row to the quick menu or a favourite remote key, rows.tsv {@code pin ID quick keys}); Back when nothing else
@@ -41,29 +41,27 @@ final class Actions {
 
     private Actions() {}
 
-    /** The buttons of {@code it}'s page; {@code facts} of the installed package (NONE when not installed). */
-    static List<Action> of(StoreView.Item it, Facts facts) {
+    /** The buttons of {@code card}'s page, the first one has the focus; {@code facts} of the installed package (NONE when not installed). */
+    static List<Action> of(Card card, Facts facts) {
         List<Action> out = new ArrayList<>();
-        boolean remove = false;
-        for (StoreView.Action a : StoreView.actions(it)) {
-            if (a == StoreView.Action.INSTALL) out.add(Action.INSTALL);
-            else if (a == StoreView.Action.UPDATE) out.add(Action.UPDATE);
-            else if (a == StoreView.Action.UPDATE_CORE) out.add(Action.UPDATE_CORE);
-            else if (a == StoreView.Action.REMOVE) remove = true;
+        Access.State offered = card.offer.state;
+        if (!card.state.running()) {
+            switch (offered) {
+                case INSTALL -> out.add(Action.INSTALL);
+                case UPDATE -> out.add(Action.UPDATE);
+                case NEEDS_CORE -> out.add(Action.UPDATE_CORE);
+                case RESTART -> out.add(Action.RESTART);      // the update is there, only the restart is missing
+                default -> { }
+            }
+            if (card.installed() || offered == Access.State.RESTART) {
+                if (facts.opens) out.add(Action.OPEN);
+                if (facts.quick) out.add(Action.PIN_QUICK);
+                if (facts.keys) out.add(Action.PIN_KEY);
+            }
+            if (card.offer.removable && offered != Access.State.REFUSED) out.add(Action.REMOVE);
         }
-        boolean running = it.line == StoreView.Line.DOWNLOADING || it.line == StoreView.Line.INSTALLING
-                || it.line == StoreView.Line.REMOVING;
-        boolean installed = it.offer.state == Access.State.INSTALLED || it.offer.state == Access.State.UPDATE
-                || it.offer.state == Access.State.RESTART;
-        if (it.offer.state == Access.State.RESTART && !running) out.add(Action.RESTART);      // the update is there, only the restart is missing
-        if (installed && !running) {
-            if (facts.opens) out.add(Action.OPEN);
-            if (facts.quick) out.add(Action.PIN_QUICK);
-            if (facts.keys) out.add(Action.PIN_KEY);
-        }
-        if (remove) out.add(Action.REMOVE);
         if (out.isEmpty()) out.add(Action.BACK);
-        if (it.line == StoreView.Line.DOWNLOADING) out.add(Action.CANCEL);
+        if (card.state == Card.State.DOWNLOADING) out.add(Action.CANCEL);      // not the first one: it would come under the thumb that has just pressed Install
         return out;
     }
 
@@ -79,15 +77,11 @@ final class Actions {
      * such a row: the card (null) and the remote keys row, as before. Null for any other action.
      */
     static String pin(Action a, String pkg, ModuleRows rows) {
-        if (a == Action.PIN_KEY) {
-            ModuleRows.Row r = pinnable(rows, ModuleRows.Pin.KEYS);
-            return r == null ? ROW + REMOTE_KEYS : PIN_KEYS + r.key(pkg);
-        }
-        if (a == Action.PIN_QUICK) {
-            ModuleRows.Row r = pinnable(rows, ModuleRows.Pin.QUICK);
-            return r == null ? null : PIN_QUICK + r.key(pkg);
-        }
-        return null;
+        if (a != Action.PIN_KEY && a != Action.PIN_QUICK) return null;
+        boolean key = a == Action.PIN_KEY;
+        ModuleRows.Row r = pinnable(rows, key ? ModuleRows.Pin.KEYS : ModuleRows.Pin.QUICK);
+        if (r == null) return key ? ROW + REMOTE_KEYS : null;
+        return (key ? PIN_KEYS : PIN_QUICK) + r.key(pkg);
     }
 
     /** The first of {@code rows} that may go to {@code place}, null when none. */

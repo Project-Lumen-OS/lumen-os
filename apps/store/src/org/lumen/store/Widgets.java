@@ -77,7 +77,7 @@ final class Widgets {
     }
 
     /** The state line of a card (its icon and colour by state). */
-    static LinearLayout state(Context c, Palette p, Shelf.Card card, boolean long_) {
+    static LinearLayout state(Context c, Palette p, Card card, boolean long_) {
         int color = Looks.stateColor(p, card.state);
         return line(c, Looks.stateIcon(card.state), color, StoreStyle.STATE_ICON,
                 long_ ? Looks.stateLong(c, card) : Looks.state(c, card), StoreStyle.STATE, color, StoreStyle.STATE_GAP);
@@ -123,9 +123,5 @@ final class Widgets {
     static void shadow(View v, Palette p) {
         v.setOutlineAmbientShadowColor(p.shadow);
         v.setOutlineSpotShadowColor(p.shadow);
-    }
-
-    static int px(Context c, int design) {
-        return Ui.px(c, design);
     }
 }

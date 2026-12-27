@@ -4,7 +4,6 @@ package org.lumen.store;
 import android.content.Context;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -80,13 +79,10 @@ final class StoreNet {
         };
     }
 
+    /** All of {@code in}, which must not be longer than {@code max}. */
     static byte[] read(InputStream in, int max) throws IOException {
-        ByteArrayOutputStream b = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
-        for (int n; (n = in.read(buf)) > 0; ) {
-            b.write(buf, 0, n);
-            if (b.size() > max) throw new IOException("larger than " + max);
-        }
-        return b.toByteArray();
+        byte[] all = in.readNBytes(max + 1);
+        if (all.length > max) throw new IOException("larger than " + max);
+        return all;
     }
 }

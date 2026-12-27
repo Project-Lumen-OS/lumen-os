@@ -81,9 +81,9 @@ public final class StoreActivity extends Activity implements Engine.Listener {
 
     private void render() {
         Shelf s = engine.shelf();
-        Shelf.Card card = open == null ? null : s.card(open);
+        Card card = open == null ? null : s.card(open);
         if (card == null) open = null;
-        if (card == null || card.state != Shelf.State.RESTART) restartSince = 0;
+        if (card == null || card.state != Card.State.RESTART) restartSince = 0;
         else if (restartSince == 0) restartSince = SystemClock.elapsedRealtime();
         if (card != null) {
             if (detail != null && detail.goesOn(card)) return;
@@ -118,8 +118,8 @@ public final class StoreActivity extends Activity implements Engine.Listener {
     private void say(int text) { TvFocus.toast(this, text, true); }
 
     /** A button of a page (DetailView): INSTALL and UPDATE install the build that page shows, nothing else installs. */
-    private void act(Actions.Action a, Shelf.Card card) {
-        Access.Offer o = card.item.offer;
+    private void act(Actions.Action a, Card card) {
+        Access.Offer o = card.offer;
         switch (a) {
             case INSTALL: case UPDATE:
                 engine.install(o);

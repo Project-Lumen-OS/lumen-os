@@ -295,12 +295,7 @@ public final class EngineInstallTest {
         }
     }
 
-    private StoreView.Item item() {
-        StoreView v = engine.view();
-        List<StoreView.Item> all = new java.util.ArrayList<>(v.installed);
-        all.addAll(v.available);
-        return all.isEmpty() ? null : all.get(0);
-    }
+    private Card item() { return engine.shelf().card(PKG); }
 
     private void press() {
         engine.install(engine.confirmPage(item().offer));
@@ -311,7 +306,7 @@ public final class EngineInstallTest {
         press();
         until("the session is committed", () -> HeldSession.answer != null);
         assertThat(HeldSession.bytes.toByteArray()).isEqualTo(apk(version));
-        assertThat(item().line).isEqualTo(StoreView.Line.INSTALLING);
+        assertThat(item().state).isEqualTo(Card.State.INSTALLING);
         until("the downloaded file is gone", () -> !downloaded(version).exists());
     }
 
@@ -320,13 +315,13 @@ public final class EngineInstallTest {
         if (status == PackageInstaller.STATUS_SUCCESS) shadowOf(app.getPackageManager()).installPackage(info(version));
         IntentSender to = HeldSession.answer;
         HeldSession.answer = null;
-        StoreView.Line before = item().line;
+        Card.State before = item().state;
         to.sendIntent(app, 0, new Intent().putExtra(PackageInstaller.EXTRA_STATUS, status), null, null);
-        until("the answer is on the list", () -> item().line != before);
+        until("the answer is on the list", () -> item().state != before);
     }
 
-    private void shows(StoreView.Line line, String have) {
-        until("the line " + line, () -> item().line == line);
+    private void shows(Card.State state, String have) {
+        until("the state " + state, () -> item().state == state);
         assertThat(item().have).isEqualTo(have);
     }
 
@@ -338,18 +333,18 @@ public final class EngineInstallTest {
     @Test
     public void aFreeModuleIsInstalledAndThenUpdated() throws Exception {
         offer(1, apk(1));
-        assertThat(item().line).isEqualTo(StoreView.Line.AVAILABLE);
-        assertThat(StoreView.actions(item())).contains(StoreView.Action.INSTALL);
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
+        assertThat(Actions.of(item(), Actions.Facts.NONE)).contains(Actions.Action.INSTALL);
         install(1);
         answer(1, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.1");
+        shows(Card.State.INSTALLED, "1.1");
 
         offer(2, apk(2));
-        shows(StoreView.Line.UPDATE, "1.1");
-        assertThat(StoreView.actions(item())).contains(StoreView.Action.UPDATE);
+        shows(Card.State.UPDATE, "1.1");
+        assertThat(Actions.of(item(), Actions.Facts.NONE)).contains(Actions.Action.UPDATE);
         install(2);
         answer(2, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.2");
+        shows(Card.State.INSTALLED, "1.2");
         neverRemoved();
     }
 
@@ -358,17 +353,17 @@ public final class EngineInstallTest {
     public void aRefusedUpdateKeepsTheOldVersionAndCanBeTriedAgain() throws Exception {
         shadowOf(app.getPackageManager()).installPackage(info(7));
         offer(8, apk(8));
-        shows(StoreView.Line.UPDATE, "1.7");
+        shows(Card.State.UPDATE, "1.7");
         for (int attempt = 0; attempt < 2; attempt++) {
             install(8);
             answer(8, PackageInstaller.STATUS_FAILURE_STORAGE);
-            shows(StoreView.Line.FAILED, "1.7");
-            assertThat(item().why).isEqualTo(StoreView.Op.Why.INSTALL);
+            shows(Card.State.FAILED, "1.7");
+            assertThat(item().why).isEqualTo(Card.Why.INSTALL);
             assertThat(item().offer.state).isEqualTo(Access.State.UPDATE);
         }
         install(8);
         answer(8, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.8");
+        shows(Card.State.INSTALLED, "1.8");
         neverRemoved();
     }
 
@@ -381,13 +376,13 @@ public final class EngineInstallTest {
         answer(8, PackageInstaller.STATUS_FAILURE_STORAGE);
         SERVER.clear();
         start();
-        assertThat(engine.view().empty()).isTrue();
+        assertThat(engine.shelf().cards.isEmpty()).isTrue();
         check(Engine.Phase.OFFLINE);
-        shows(StoreView.Line.UPDATE, "1.7");
+        shows(Card.State.UPDATE, "1.7");
         shadowOf(app.getPackageManager()).installPackage(info(8));
         start();
         check(Engine.Phase.OFFLINE);
-        shows(StoreView.Line.INSTALLED, "1.8");
+        shows(Card.State.INSTALLED, "1.8");
     }
 
     /** While the Store still works on something else the page says that the install is on its way, so nobody asks for it twice. */
@@ -403,12 +398,12 @@ public final class EngineInstallTest {
             }
         });
         press();
-        assertThat(item().line).isEqualTo(StoreView.Line.DOWNLOADING);
-        assertThat(StoreView.actions(item())).doesNotContain(StoreView.Action.INSTALL);
+        assertThat(item().state).isEqualTo(Card.State.DOWNLOADING);
+        assertThat(Actions.of(item(), Actions.Facts.NONE)).doesNotContain(Actions.Action.INSTALL);
         busy.countDown();
         until("the session is committed", () -> HeldSession.answer != null);
         answer(1, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.1");
+        shows(Card.State.INSTALLED, "1.1");
     }
 
     private File part(int version) { return new File(downloaded(version).getPath() + ".part"); }
@@ -420,17 +415,17 @@ public final class EngineInstallTest {
         cutAt = 5;
         press();
         until("a part of the file is here", () -> part(1).length() == 5);
-        assertThat(StoreView.actions(item())).containsExactly(StoreView.Action.BACK, StoreView.Action.CANCEL).inOrder();
+        assertThat(Actions.of(item(), Actions.Facts.NONE)).containsExactly(Actions.Action.BACK, Actions.Action.CANCEL).inOrder();
         engine.cancel(item().offer);
-        assertThat(item().line).isEqualTo(StoreView.Line.AVAILABLE);
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
         until("nothing of the file stays", () -> !part(1).exists() && !downloaded(1).exists());
-        assertThat(item().line).isEqualTo(StoreView.Line.AVAILABLE);
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
         cutAt = -1;
         install(1);                                                                  // and it can be asked for again
         engine.cancel(item().offer);                                                 // too late: it is Android's now
-        assertThat(item().line).isEqualTo(StoreView.Line.INSTALLING);
+        assertThat(item().state).isEqualTo(Card.State.INSTALLING);
         answer(1, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.1");
+        shows(Card.State.INSTALLED, "1.1");
         dead.countDown();
     }
 
@@ -448,12 +443,12 @@ public final class EngineInstallTest {
         });
         press();
         engine.cancel(item().offer);
-        assertThat(item().line).isEqualTo(StoreView.Line.AVAILABLE);
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
         press();
         busy.countDown();
         until("the session is committed", () -> HeldSession.answer != null);
         answer(1, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.1");
+        shows(Card.State.INSTALLED, "1.1");
         assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).hasSize(1);
     }
 
@@ -473,7 +468,7 @@ public final class EngineInstallTest {
         install(1);
         assertThat(PARTS).containsExactly(7);
         answer(1, PackageInstaller.STATUS_SUCCESS);
-        shows(StoreView.Line.INSTALLED, "1.1");
+        shows(Card.State.INSTALLED, "1.1");
     }
 
     /** A copy of the catalog that is not whole is none: neither its text nor its signature is believed alone. */
@@ -488,7 +483,7 @@ public final class EngineInstallTest {
             start();
             engine.refresh();
             until("the check is over", () -> engine.phase() == Engine.Phase.OFFLINE);
-            assertThat(engine.view().empty()).isEqualTo(length < whole.length);
+            assertThat(engine.shelf().cards.isEmpty()).isEqualTo(length < whole.length);
         }
     }
 
@@ -499,8 +494,8 @@ public final class EngineInstallTest {
         damaged[0] ^= 1;
         offer(1, damaged);
         press();
-        shows(StoreView.Line.FAILED, "");
-        assertThat(item().why).isEqualTo(StoreView.Op.Why.CHECK);
+        shows(Card.State.FAILED, "");
+        assertThat(item().why).isEqualTo(Card.Why.CHECK);
         assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).isEmpty();
         assertThat(HeldSession.answer).isNull();
         until("the damaged file is gone", () -> !downloaded(1).exists());

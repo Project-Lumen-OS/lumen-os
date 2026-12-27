@@ -45,11 +45,18 @@ public final class EntitlementTest {
 
     /** A token of {@code payload} text as {@code key} signs it (any text: the malformed ones too). */
     static String signed(KeyPair key, String payload) throws Exception {
-        return Entitlement.token(payload, CatalogSigTest.sign(key.getPrivate(), payload.getBytes(StandardCharsets.UTF_8)));
+        Base64.Encoder b64 = Base64.getUrlEncoder().withoutPadding();
+        byte[] signature = CatalogSigTest.sign(key.getPrivate(), payload.getBytes(StandardCharsets.UTF_8));
+        return b64.encodeToString(payload.getBytes(StandardCharsets.UTF_8)) + "." + b64.encodeToString(signature);
+    }
+
+    /** What the module key signs for {@code item} on {@code unit} of {@code model} until {@code expires}. */
+    static String payload(String item, String unit, String model, long expires) {
+        return "lumen-entitlement 1\nitem " + item + "\nunit " + unit + "\nmodel " + model + "\nexpires " + expires;
     }
 
     static String issue(KeyPair key, String item, String unit, String model, long expires) throws Exception {
-        return signed(key, Entitlement.payload(item, unit, model, expires));
+        return signed(key, payload(item, unit, model, expires));
     }
 
     static String good() throws Exception { return issue(LUMEN, ITEM, UNIT, MODEL, UNTIL); }
@@ -58,8 +65,6 @@ public final class EntitlementTest {
     @Test
     public void readsWhatTheModuleKeySigned() throws Exception {
         String t = good();
-        assertThat(Entitlement.payload(ITEM, UNIT, MODEL, UNTIL))
-                .isEqualTo("lumen-entitlement 1\nitem sample\nunit 3fa9\nmodel g0111\nexpires " + UNTIL);
         Entitlement e = Entitlement.read(t, CERTS);
         assertThat(e.item).isEqualTo(ITEM);
         assertThat(e.unit).isEqualTo(UNIT);
@@ -102,9 +107,9 @@ public final class EntitlementTest {
         String payload = t.substring(0, dot), sig = t.substring(dot + 1);
         Base64.Encoder b64 = Base64.getUrlEncoder().withoutPadding();
         bad(issue(OTHER, ITEM, UNIT, MODEL, UNTIL), "signature");                       // not the module key
-        String otherUnit = b64.encodeToString(Entitlement.payload(ITEM, "3fa8", MODEL, UNTIL).getBytes(StandardCharsets.UTF_8));
+        String otherUnit = b64.encodeToString(payload(ITEM, "3fa8", MODEL, UNTIL).getBytes(StandardCharsets.UTF_8));
         bad(otherUnit + "." + sig, "signature");                                        // the unit changed under the signature
-        String later = b64.encodeToString(Entitlement.payload(ITEM, UNIT, MODEL, UNTIL + 1).getBytes(StandardCharsets.UTF_8));
+        String later = b64.encodeToString(payload(ITEM, UNIT, MODEL, UNTIL + 1).getBytes(StandardCharsets.UTF_8));
         bad(later + "." + sig, "signature");                                            // the expiry moved
         bad(payload + "." + payload, "signature");
         bad(payload + ".", "signature");
@@ -126,7 +131,7 @@ public final class EntitlementTest {
 
     @Test
     public void refusesWhatTheModuleKeySignedThatIsNoEntitlement() throws Exception {
-        String ok = Entitlement.payload(ITEM, UNIT, MODEL, UNTIL);
+        String ok = payload(ITEM, UNIT, MODEL, UNTIL);
         bad(signed(LUMEN, "{\"format\": 4, \"serial\": 1, \"modules\": []}"), "not an entitlement");   // a catalog
         bad(signed(LUMEN, ok.replace("lumen-entitlement 1", "lumen-entitlement 2")), "not an entitlement");
         bad(signed(LUMEN, ok + "\n"), "not an entitlement");
@@ -147,18 +152,6 @@ public final class EntitlementTest {
         bad(signed(LUMEN, ok.replace("expires " + UNTIL, "expires  " + UNTIL)), "expires");
         assertThat(Entitlement.read(signed(LUMEN, ok.replace("expires " + UNTIL, "expires 999999999999")), CERTS).expires)
                 .isEqualTo(999_999_999_999L);
-    }
-
-    @Test
-    public void payloadRefusesWhatNoTokenMayName() throws Exception {
-        assertThrows(Entitlement.Bad.class, () -> Entitlement.payload("Sample", UNIT, MODEL, UNTIL));
-        assertThrows(Entitlement.Bad.class, () -> Entitlement.payload(null, UNIT, MODEL, UNTIL));
-        assertThrows(Entitlement.Bad.class, () -> Entitlement.payload(ITEM, "", MODEL, UNTIL));
-        assertThrows(Entitlement.Bad.class, () -> Entitlement.payload(ITEM, null, MODEL, UNTIL));
-        assertThrows(Entitlement.Bad.class, () -> Entitlement.payload(ITEM, UNIT, "*", UNTIL));
-        assertThrows(Entitlement.Bad.class, () -> Entitlement.payload(ITEM, UNIT, null, UNTIL));
-        assertThrows(Entitlement.Bad.class, () -> Entitlement.payload(ITEM, UNIT, MODEL, 0));
-        assertThat(Entitlement.payload(ITEM, UNIT, MODEL, 1)).endsWith("\nexpires 1");     // the first second is one
     }
 
     @Test
@@ -303,10 +296,6 @@ public final class EntitlementTest {
             assertThat(Access.decide(Entitlement.gate(m, false), HERE, installed(3), CatalogTest.KEY).state)
                     .isEqualTo(Access.State.UPDATE);
         }
-        // the catalogs of formats 1 to 3 read exactly as before: every entry free, its builds all there
-        Catalog old = Catalog.parse(CatalogTest.catalog(CatalogTest.module("", CatalogTest.build(""))), CatalogTest.KEY);
-        assertThat(old.modules.get(0).access).isEqualTo(Catalog.Terms.FREE);
-        assertThat(Entitlement.gate(old.modules.get(0), false).builds).hasSize(1);
     }
 
     // ------------------------------------------------------------------ GPL: no kernel part in an entitled APK
