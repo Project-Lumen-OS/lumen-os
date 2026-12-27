@@ -43,6 +43,7 @@ jmgo = "kd11cn"
 "firmware-unknown-1226.md" = "only a projector whose firmware is in no list of ours shows it, and Lumen OS Live starts nothing there any more"
 "hdmi-report-1216.md" = "a module of the Store, its page there tells it"
 "hide-bases-1224.md" = "for people who build Lumen OS"
+"kmod-journal-1227.md" = "a protection that works unseen"
 "late-answers-1226.md" = "moments of less than a second, or after the vendor's own service has died, and nobody has reported one"
 "lost-requests-1226.md" = "rare moments between Lumen and the services of the projector, and nobody has reported one"
 "power-off-1226.md" = "the cause of the long power-off is not proven yet, so nothing is promised"
@@ -641,6 +642,14 @@ en = "Picture has the option Allow lowering brightness at F5.5 and F7. It is nev
 ru = "В «Изображении» есть настройка «Разрешить уменьшать яркость на F5.5 и F7». Ярче, чем разрешает система XGIMI, не станет."
 
 [[note]]
+id = "kept-settings-gmpf"
+day = "2026-12-27"
+for = "z9x rs20 t10 hb"
+from = "kept-settings-gmpf-1227.md"
+en = "The light, the sound and the automatic keystone come back to your settings after a screensaver or standby, even when the power was cut in between."
+ru = "После заставки или режима ожидания яркость, звук и автотрапеция возвращаются к вашим настройкам, даже если в это время отключилось питание."
+
+[[note]]
 id = "lens-memory-t10"
 day = "2026-12-27"
 for = "t10"
@@ -652,7 +661,7 @@ short = ["Lens memory.", "Память объектива."]
 [[note]]
 id = "focus-guide-rs20"
 day = "2026-12-27"
-for = "rs20 t10"
+for = "rs20"
 from = "focus-guide-rs20-1227.md"
 en = "The page Focus settings shows which key of your remote starts the autofocus."
 ru = "На странице настроек фокуса показано, какая кнопка вашего пульта запускает автофокус."
