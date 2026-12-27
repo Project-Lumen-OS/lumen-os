@@ -681,9 +681,11 @@ overwrite set
 -[ -z "$cur" ] || [ "$cur" = null ] || continue
 +:
 pending kept
--  rm -f "$p"
--  result applied "$n"
-+  result applied "$n"
+-  [ -n "$left" ] || rm -f "$p"                  # else the next start tries again
++:
+pending lost
+-  [ -n "$left" ] || rm -f "$p"                  # else the next start tries again
++  rm -f "$p"
 bad b64 ok
 -case "$b" in ''|*[!A-Za-z0-9+/=]*) continue ;; esac
 +:
