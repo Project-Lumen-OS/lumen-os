@@ -75,6 +75,8 @@ public final class AssistantTest {
     /** The capsules on screen. */
     private final List<View> windows = new ArrayList<>();
     private boolean homeHasSearch = true;
+    /** Rows that the menu of this projector does not have. */
+    private final List<FeatureId> lacks = new ArrayList<>();
     /** The window of the eye protection is over the picture. */
     private boolean covered;
 
@@ -91,6 +93,8 @@ public final class AssistantTest {
             }
             throw new AssertionError("the assistant asks for " + m.getName());
         });
+
+        @Override public boolean has(Context c, FeatureId row) { return !lacks.contains(row); }
 
         @Override public void autofocus(Context c) { done.add("autofocus"); }
 
@@ -390,6 +394,26 @@ public final class AssistantTest {
         recogniser().triggerOnResults(words("автофокус"));
         assertThat(done).isEmpty();
         assertThat(windows).hasSize(1);
+    }
+
+    /** The JMGO has no HDMI and no autofocus in Lumen OS: a word for them starts nothing that would only fail. */
+    @Test
+    public void aWordForWhatThisProjectorLacksIsNoCommand() {
+        installed(GOOGLE);
+        lacks.add(FeatureId.FOCUS_AF_NOW);
+        lacks.add(FeatureId.KEYSTONE_AK_NOW);
+        lacks.add(FeatureId.of(Commands.SEC_INPUT));
+        for (String words : new String[] {"автофокус", "трапеция", "hdmi"}) {
+            say(words);
+            idle(20_000);
+        }
+        assertThat(done).containsNoneOf("autofocus", "keystone", "menu " + Commands.SEC_INPUT);
+        lacks.clear();
+        for (String words : new String[] {"трапеция", "hdmi"}) {
+            say(words);
+            idle(20_000);
+        }
+        assertThat(done).containsAtLeast("keystone", "menu " + Commands.SEC_INPUT);
     }
 
     /** Offline there is no model of the language: the same turn goes on online, the key is still held. */

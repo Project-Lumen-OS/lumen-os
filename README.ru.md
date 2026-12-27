@@ -105,7 +105,7 @@ lumen apps                     # все приложения всех образ
 
 Подробные инструкции на английском:
 
-- [Что нужно для сборки](docs/ENVIRONMENT.md), [приложения и образы](docs/BUILD.md), [если что-то не работает](docs/TROUBLESHOOTING.md)
+- [Что нужно для сборки](docs/ENVIRONMENT.md), [приложения и образы](docs/BUILD.md), [какой файл править](docs/TABLES.md), [если что-то не работает](docs/TROUBLESHOOTING.md)
 - [Как всё устроено, со схемой](docs/ARCHITECTURE.md), [где что лежит](docs/STRUCTURE.md), [как внести изменение](CONTRIBUTING.md)
 - [Тесты](docs/TESTING.md), [скорость работы на проекторе](docs/PERFORMANCE.md)
 - [Добавить проектор](docs/ADD_A_MODEL.md), [база Android](docs/BASE.md), [процессы на GitHub](docs/CI.md), [от образа к выпуску](docs/RELEASE.md)

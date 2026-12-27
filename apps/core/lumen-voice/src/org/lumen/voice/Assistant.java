@@ -18,6 +18,7 @@ import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
+import org.lumen.menu.FeatureId;
 import org.lumen.parental.Door;
 import org.lumen.parental.ParentalClient;
 import org.lumen.projector.R;
@@ -173,7 +174,8 @@ public final class Assistant {
         Log.i(TAG, "command " + cmd.kind);                            // never the words: a problem report carries the log
         Locale loc = language(c);
         try {
-            switch (cmd.kind) {
+            FeatureId row = needs(cmd);
+            switch (row == null || sHost.has(c, row) ? cmd.kind : CommandKind.UNKNOWN) {
                 case OPEN_APP: {
                     AppMatcher.App a = AppMatcher.match(cmd.arg, apps(c));
                     Intent start = a == null ? null : launcher(c, a.pkg);
@@ -223,6 +225,16 @@ public final class Assistant {
         } catch (Throwable t) {
             Log.w(TAG, "do " + cmd.kind + ": " + t);
             reply(text(R.string.lumen_voice_failed), false, 1800);
+        }
+    }
+
+    /** The row of the menu that this command stands for, null for one that every projector knows. */
+    private static FeatureId needs(Commands.Cmd cmd) {
+        switch (cmd.kind) {
+            case AUTOFOCUS: return FeatureId.FOCUS_AF_NOW;
+            case KEYSTONE: return FeatureId.KEYSTONE_AK_NOW;
+            case SECTION: return Commands.SEC_INPUT.equals(cmd.arg) ? FeatureId.of(Commands.SEC_INPUT) : null;
+            default: return null;
         }
     }
 

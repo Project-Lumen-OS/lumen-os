@@ -11,7 +11,7 @@ What the parts do and how they hold together is on one page with a scheme, [ARCH
 | `devices/<model>/` | what only this model has: `model.toml`, its menu, its files for the image, its public certificates ([README](../devices/README.md)). A folder has the model code of the manufacturer, `./gradlew models` prints them with their names |
 | `platform/` | files and kernel modules for every image, whoever made the projector |
 | `lineage/` | the Android base: the pinned sources, our patches, the recipes of the bases. In `gmsprops` the Google sign-in helper of the images |
-| `image-plan/` | the build of packages and images: `registry.toml` has the facts of every model in one place, made of the files `model.toml`, `layer/` says what an image has beside its base and its packages, `src/` is the program, `test/` the tests of all of it (`./gradlew :image-plan-test:check`) |
+| `image-plan/` | the build of packages and images: `layer/` says what an image has beside its base and its packages, `apps/` which packages there are and where they lie, `src/` is the program, which reads out of `devices/<model>/model.toml` what a model is, `test/` the tests of all of it (`./gradlew :image-plan-test:check`) |
 | `build-logic/` | the plugins of the root build: tests, guards of the tree, files from outside |
 | `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |
 | `keys/public/` | public certificates. There is no private key here but the test key that Android itself publishes |
@@ -24,6 +24,8 @@ The server that counts the projectors and takes their problem reports is not her
 In the root: `inputs.lock` lists the files that Git cannot hold, `android-sdk.lock` and `android-tools.lock` the parts of the Android SDK, `gradle/libs.versions.toml` the libraries of the tests.
 
 ## Where something new goes
+
+[Which file do I edit](TABLES.md) answers it for everything that is there already.
 
 | what it is | where |
 |---|---|
@@ -48,7 +50,7 @@ A model takes everything from its families and says only what is different. `ext
 devices/g0111/model.toml  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  ->  vendors/xgimi/platforms/mt9681  ->  vendors/xgimi
 ```
 
-This is the only description of a model. The tables in `image-plan` about every model, such as `registry.toml` and `layer/models.tsv`, are made of these files by `./gradlew :image-plan:modelTables -PmodelTablesWrite=true` and committed, so that a change of a family is read there model by model. `./gradlew guards` refuses a table that is another one.
+This is the only description of a model, and the planner, the workflows, the orders for the signatures and the releases read it themselves. What a change of a family does to each model is read in the plans, `image-plan/layer/plans`. The few files that a program without this reader needs are made by `./gradlew :image-plan:modelTables -PmodelTablesWrite=true`, and `./gradlew guards` refuses one that is out of date.
 
 Put a file at the highest place where it is true for everybody below. Code never asks for the name of a model. It asks for a property that the data of the model gives: an app for a row of its menu or a table in its assets, a script of the image for `ro.lumen.cap.*`. [devices/README.md](../devices/README.md) has every file and key of a model, and `./gradlew :image-plan:featureMatrix` shows what each one has.
 

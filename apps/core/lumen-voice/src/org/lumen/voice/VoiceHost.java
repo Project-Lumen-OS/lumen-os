@@ -3,10 +3,14 @@ package org.lumen.voice;
 
 import android.content.Context;
 
+import org.lumen.menu.FeatureId;
 import org.lumen.projector.ui.PanelHost;
 
 /** What the assistant and the mic key ask of the projector app they are in. Main thread. */
 public interface VoiceHost {
+    /** The menu of this projector has the row. Words for one that it lacks are no command here, but something to look for. */
+    boolean has(Context c, FeatureId row);
+
     void autofocus(Context c);
 
     void keystone(Context c);

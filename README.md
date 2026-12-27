@@ -103,7 +103,7 @@ A system image also needs an Android base. We do not give ours out, but its sour
 are here: [the Android base](docs/BASE.md), then [an image on it](image-plan/SELFBUILD.md). Such an image is not signed, so it is
 for looking into and not for installing.
 
-- [What the build needs](docs/ENVIRONMENT.md), [apps and images](docs/BUILD.md), [when something does not work](docs/TROUBLESHOOTING.md)
+- [What the build needs](docs/ENVIRONMENT.md), [apps and images](docs/BUILD.md), [which file to edit](docs/TABLES.md), [when something does not work](docs/TROUBLESHOOTING.md)
 - [How it is built up, with a scheme](docs/ARCHITECTURE.md), [where things are](docs/STRUCTURE.md), [how to change something](CONTRIBUTING.md)
 - [The tests](docs/TESTING.md), [how fast it runs on a projector](docs/PERFORMANCE.md)
 - [Add a projector](docs/ADD_A_MODEL.md), [the Android base](docs/BASE.md), [the workflows](docs/CI.md), [from an image to a release](docs/RELEASE.md)
