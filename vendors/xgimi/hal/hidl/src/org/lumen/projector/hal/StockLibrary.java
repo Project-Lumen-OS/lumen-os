@@ -3,10 +3,10 @@ package org.lumen.projector.hal;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Set;
 
 /**
@@ -39,27 +39,15 @@ final class StockLibrary {
             try {
                 sum = sum(file);
                 found = sum.equals(wanted) ? Found.SAME : others.contains(sum) ? Found.OTHER : Found.UNKNOWN;
-            } catch (IOException | RuntimeException e) {
+            } catch (IOException | NoSuchAlgorithmException | RuntimeException e) {
                 found = Found.UNREAD;
             }
         }
         return found;
     }
 
-    private static String sum(File file) throws IOException {
-        MessageDigest sha;
-        try {
-            sha = MessageDigest.getInstance("SHA-256");
-        } catch (NoSuchAlgorithmException e) {
-            throw new IOException(e);
-        }
-        try (InputStream in = Files.newInputStream(file.toPath())) {
-            byte[] part = new byte[1 << 16];
-            for (int n; (n = in.read(part)) > 0; ) sha.update(part, 0, n);
-        }
-        StringBuilder hex = new StringBuilder();
-        for (byte b : sha.digest()) hex.append(String.format("%02x", b));
-        return hex.toString();
+    private static String sum(File file) throws IOException, NoSuchAlgorithmException {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file.toPath())));
     }
 
     @Override public String toString() { return file + ": " + found() + (found() == Found.UNKNOWN ? " " + sum : ""); }
