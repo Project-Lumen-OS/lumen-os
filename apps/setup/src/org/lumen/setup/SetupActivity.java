@@ -510,25 +510,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         Step cur = current();
         if (cur != null && cur.onKey(e)) return true;
         if (code == KeyEvent.KEYCODE_BACK) {
-            // hidden skip: BACK held 8 s. A timer from the first DOWN works for IR repeats,
-            // HID repeats and remotes that send no repeats at all.
-            if (e.getAction() == KeyEvent.ACTION_DOWN) {
-                if (e.getRepeatCount() == 0) {
-                    mBackFired = false;
-                    main.removeCallbacks(mBackHold);
-                    main.postDelayed(mBackHold, SKIP_HOLD_MS);
-                }
-                return true;
-            }
-            if (e.getAction() == KeyEvent.ACTION_UP) {
-                main.removeCallbacks(mBackHold);
-                if (mBackFired) {
-                    mBackFired = false;
-                    return true;
-                }
-                if (!e.isCanceled()) handleBack();
-                return true;
-            }
+            back(e);
             return true;
         }
         if (SystemClock.uptimeMillis() < mInputBlockedUntil
@@ -536,6 +518,23 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             return true;
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    /**
+     * BACK acts when it comes up. Hidden skip: held 8 s. A timer from the first DOWN works for IR repeats,
+     * HID repeats and remotes that send no repeats at all.
+     */
+    private void back(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+            mBackFired = false;
+            main.removeCallbacks(mBackHold);
+            main.postDelayed(mBackHold, SKIP_HOLD_MS);
+        } else if (e.getAction() == KeyEvent.ACTION_UP) {
+            main.removeCallbacks(mBackHold);
+            boolean held = mBackFired;
+            mBackFired = false;
+            if (!held && !e.isCanceled()) handleBack();
+        }
     }
 
     private void handleBack() {

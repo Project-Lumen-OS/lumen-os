@@ -260,7 +260,6 @@ public class NetworkStep extends Step {
         LinearLayout btns = Ui.hbox(ctx());
         PillButton cont = Ui.button(ctx(), s(R.string.action_continue), true);
         cont.setOnClickListener(x -> {
-            host.state.setOffline(false);
             host.next("next");
         });
         PillButton change = Ui.button(ctx(), s(R.string.net_change), false);
@@ -298,7 +297,6 @@ public class NetworkStep extends Step {
 
     /** "Set up later", or on without a change when there is a network. */
     void later() {
-        host.state.setOffline(!online());
         host.next(online() ? "next" : "skip");
     }
 
@@ -407,7 +405,6 @@ public class NetworkStep extends Step {
 
         @Override
         public void joined() {
-            host.state.setOffline(false);
             mJoinPage.joined();
             host.main.postDelayed(() -> {
                 if (host.current() == NetworkStep.this && mPage == P_STATUS && mJoin.now() == null) host.next("next");
@@ -448,7 +445,6 @@ public class NetworkStep extends Step {
         @Override
         public void withoutInternet() {
             mJoin.cancel("continue_without_internet");
-            host.state.setOffline(true);
             host.next("next");
         }
 

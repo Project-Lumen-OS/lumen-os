@@ -306,12 +306,14 @@ public class RemoteStep extends Step {
         }
         boolean entered = ok != mShownOk;
         mShownOk = ok;
-        boolean mine = focused == null || focused == mSkip || focused == mOther || focused == mRetry || focused == mCol;
-        if (!mine) return;
+        if (focused == null || focused == mSkip || focused == mOther || focused == mRetry || focused == mCol) focus(lost, ok, entered, focused == mSkip);
+    }
+
+    /** Again when the remote is lost, nothing marked while its own OK is waited for, Skip while it is looked for. */
+    private void focus(boolean lost, boolean ok, boolean entered, boolean onSkip) {
         if (lost) mRetry.requestFocus();
-        else if (ok) {
-            if (entered || focused != mSkip) mCol.requestFocus();
-        } else if (focused != mSkip) mSkip.requestFocus();
+        else if (ok && (entered || !onSkip)) mCol.requestFocus();
+        else if (!ok && !onSkip) mSkip.requestFocus();
     }
 
     private void status(int icon, int color, CharSequence text, CharSequence body) {

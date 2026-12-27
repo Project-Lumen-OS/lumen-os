@@ -21,7 +21,6 @@ import org.lumen.ui.theme.Theme;
 public class Tile extends LinearLayout {
     public static final int W = 300, H = 208;
     public final TextView title;
-    public final TextView sub;
     private boolean mBusy;
 
     public Tile(Context c, int icon, CharSequence name) {
@@ -41,11 +40,6 @@ public class Tile extends LinearLayout {
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         addView(title);
-        sub = Ui.text(c, Theme.Text.CAPTION, Ui.TEXT3);
-        sub.setSingleLine(true);
-        sub.setEllipsize(TextUtils.TruncateAt.END);
-        sub.setVisibility(GONE);
-        addView(sub, Ui.lpTop(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP_SETUP_ROW));
         setGravity(Gravity.START);
     }
 
@@ -53,12 +47,6 @@ public class Tile extends LinearLayout {
     public static LayoutParams lp() {
         int in = Ui.px(Ring.INSET);
         return new LayoutParams(Ui.px(W) + 2 * in, Ui.px(H) + 2 * in);
-    }
-
-    public Tile subtitle(CharSequence s) {
-        sub.setText(s);
-        sub.setVisibility(s == null || s.length() == 0 ? GONE : VISIBLE);
-        return this;
     }
 
     public void setBusy(boolean busy) {

@@ -153,6 +153,4 @@ public abstract class Step {
             if (f.isAttachedToWindow()) f.requestFocus();
         });
     }
-
-    protected View currentPage() { return mPage; }
 }

@@ -78,26 +78,13 @@ public class DoneStep extends Step {
         info(list, R.string.done_language, Langs.nativeName(loc));
 
         boolean online = host.net != null && host.net.online();
-        String net;
-        if (!online) net = s(R.string.done_no_network);
-        else if (host.net.defaultIsEthernet()) net = s(R.string.net_ethernet);
-        else {
-            String n = host.net.currentName();
-            net = n == null ? "Wi-Fi" : n;
-        }
-        info(list, R.string.done_network, net);
+        info(list, R.string.done_network, online ? network() : s(R.string.done_no_network));
 
         boolean remote = host.unit.remoteConnected || host.state.remoteSeen();
         info(list, R.string.done_remote, remote ? s(R.string.done_remote_ok) : s(R.string.done_remote_none));
 
         if (Sys.installed(host, Sys.PKG_GMS)) {
-            String acc = null;
-            try {
-                Account[] a = AccountManager.get(host).getAccountsByType("com.google");
-                if (a.length > 0) acc = a[0].name;
-            } catch (RuntimeException e) {
-                L.w("accounts", e);
-            }
+            String acc = account();
             info(list, R.string.done_google, acc != null ? acc : s(R.string.done_not_signed_in));
         }
 
@@ -111,18 +98,8 @@ public class DoneStep extends Step {
         list.addView(mName, rowLp());
         bindName();
 
-        HomeApp chosen = host.state.launcher() != null ? host.state.launcher() : HomeApp.first(host);
-        if (chosen != null) {
-            PaneRow home = Ui.fact(ctx(), s(R.string.done_home),
-                    chosen == HomeApp.CLASSIC ? s(R.string.launcher_classic) : s(R.string.launcher_lumen));
-            if (HomeApp.choice(host)) {
-                home.withMark(Ui.chevron(ctx()));
-                home.setOnClickListener(x -> host.goTo(LauncherStep.ID));
-            } else {
-                home.setFocusable(false);
-            }
-            list.addView(home, rowLp());
-        }
+        PaneRow home = home();
+        if (home != null) list.addView(home, rowLp());
 
         String blobs = Sys.prop("sys.lumen.blobs", "");
         if (!blobs.isEmpty() && !"ok".equals(blobs)) {
@@ -141,6 +118,37 @@ public class DoneStep extends Step {
         btns.addView(mStart);
         v.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_B));
         return root;
+    }
+
+    private String network() {
+        if (host.net.defaultIsEthernet()) return s(R.string.net_ethernet);
+        String wifi = host.net.currentName();
+        return wifi == null ? "Wi-Fi" : wifi;
+    }
+
+    /** The Google account that is signed in, null for none. */
+    private String account() {
+        try {
+            Account[] a = AccountManager.get(host).getAccountsByType("com.google");
+            return a.length > 0 ? a[0].name : null;
+        } catch (RuntimeException e) {
+            L.w("accounts", e);
+            return null;
+        }
+    }
+
+    /** The home screen, with a way to the other one where there are two; null when the image has none. */
+    private PaneRow home() {
+        HomeApp chosen = host.state.launcher() != null ? host.state.launcher() : HomeApp.first(host);
+        if (chosen == null) return null;
+        PaneRow r = Ui.fact(ctx(), s(R.string.done_home), s(chosen == HomeApp.CLASSIC ? R.string.launcher_classic : R.string.launcher_lumen));
+        if (HomeApp.choice(host)) {
+            r.withMark(Ui.chevron(ctx()));
+            r.setOnClickListener(x -> host.goTo(LauncherStep.ID));
+        } else {
+            r.setFocusable(false);
+        }
+        return r;
     }
 
     @Override

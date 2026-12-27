@@ -114,7 +114,7 @@ public final class UnitWatch {
             if (placeTries < PLACE_TRIES && !over()) host.main.postDelayed(placeAgain, PLACE_AGAIN_MS);
             return;
         }
-        host.state.setGeo(r.json, r.country, System.currentTimeMillis());
+        host.state.setGeoCountry(r.country);
         if (host.state.tzManual() || !TimeZones.apply(host, r.tz)) return;
         host.state.setTzSource(r.src);
         TimeZone.setDefault(TimeZone.getTimeZone(r.tz));
