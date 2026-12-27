@@ -38,7 +38,7 @@ public final class Lid {
                 if (keycode == lastKey && status == lastStatus) return;      // stock: the same event twice is ignored
                 lastKey = keycode;
                 lastStatus = status;
-                if (status == CLOSED) closed(app); else opened(app);
+                if (status == CLOSED) closed(app); else opened();
             }
         });
         // a lens taken off while the projector is closed: the ambient speaker again, as stock
@@ -108,7 +108,7 @@ public final class Lid {
         }, RESTORE_MS, again);
     }
 
-    private static void opened(Context app) {
+    private static void opened() {
         sClosed = false;
         Log.i(TAG, "projector opened");
         restoreLevel(RESTORE_TRIES);

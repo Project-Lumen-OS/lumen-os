@@ -15,16 +15,15 @@ public final class SleepSequences {
     /**
      * Stock XgimiWindowManagerDomestic.needGotoSleep (G0111 1.3.38), why as text, or null: the light standby (laser
      * off, fan at its minimum, no STR, so PJLink and the serial control still answer) when PJLink is on, the serial control is on with console
-     * type 2, or the boot mode is above 0; never with a temperature error (sys.xgimi.xrm.temperature_err) or an update
-     * at boot (xgimi.ota.update.onboot 2). Stock reads every flag first, in this order. Its fourth case, the power key
+     * type 2, or the boot mode is above 0; never while {@code barred} (VendorSleep.lightBarred). Stock reads every flag first, in this order. Its fourth case, the power key
      * defined as fake suspend (power_key_definition 4), has no Lumen setting, so it never holds here.
      */
-    public static String lightStandby(PowerGmpf h, boolean temperatureErr, boolean otaOnBoot) throws Exception {
+    public static String lightStandby(PowerGmpf h, boolean barred) throws Exception {
         boolean pjlink = h.pjlinkOn();
         boolean console = h.consoleOn();
         int boot = h.bootMode();
         int type = h.consoleType();
-        if (temperatureErr || otaOnBoot) return null;
+        if (barred) return null;
         boolean light = pjlink || (console && type == PowerGmpf.CONSOLE_USB_SERIAL) || boot > 0;
         return light ? "pjlink=" + pjlink + " console=" + console + " type=" + type + " boot=" + boot : null;
     }
@@ -36,8 +35,8 @@ public final class SleepSequences {
      * sleep is a power off, then nothing is sent) and the STR prepare. {@code before} runs right before the light standby.
      * Returns the light standby's why, or null.
      */
-    static String sleep(PowerGmpf h, boolean temperatureErr, boolean otaOnBoot, BooleanSupplier powerOff, Runnable before) throws Exception {
-        String light = lightStandby(h, temperatureErr, otaOnBoot);
+    static String sleep(PowerGmpf h, boolean barred, BooleanSupplier powerOff, Runnable before) throws Exception {
+        String light = lightStandby(h, barred);
         if (light != null) {
             before.run();
             h.lightSleep();

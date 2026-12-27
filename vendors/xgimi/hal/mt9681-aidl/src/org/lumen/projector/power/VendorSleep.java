@@ -20,6 +20,8 @@ import org.lumen.projector.panel.Halt;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /**
  * The vendor half of every Android sleep of the MT9681 family (SCREEN_OFF, whatever put Android to sleep: the power
@@ -76,19 +78,23 @@ public final class VendorSleep {
 
     private VendorSleep() {}
 
+    /** The stock makes no light standby with a temperature error or with an update at the next boot. */
+    private static boolean lightBarred() {
+        return SystemProperties.getBoolean("sys.xgimi.xrm.temperature_err", false) || SystemProperties.getInt("xgimi.ota.update.onboot", 0) == 2;
+    }
+
     /**
      * Before a Lumen sleep (org.lumen.hdmi.SleepSource.beforeSleep, never on the HAL thread): the stock STR prepare now
      * when this sleep is an STR one (the light standby stays at SCREEN_OFF, as SleepSequences decides there). Waits for
      * the vendor, at most {@link #BEFORE_WAIT_MS}.
      */
     public static void beforeSleep(Context c) {
-        boolean temperatureErr = SystemProperties.getBoolean("sys.xgimi.xrm.temperature_err", false);
-        boolean otaOnBoot = SystemProperties.getInt("xgimi.ota.update.onboot", 0) == 2;
-        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        boolean barred = lightBarred();
+        CountDownLatch done = new CountDownLatch(1);
         HalThread.post("vendor sleep before the sleep", g -> {
             sSleeps++;
             try {
-                if (sPrepared || SleepSequences.lightStandby(g.power, temperatureErr, otaOnBoot) != null) return;
+                if (sPrepared || SleepSequences.lightStandby(g.power, barred) != null) return;
                 if (stockPowerOff(c, "before the sleep")) return;   // getShutdownMode comes before the prepare
                 SleepSequences.prepare(g.power);
                 sPrepared = true;
@@ -98,7 +104,7 @@ public final class VendorSleep {
             }
         });
         try {
-            if (!done.await(BEFORE_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+            if (!done.await(BEFORE_WAIT_MS, TimeUnit.MILLISECONDS)) {
                 Log.w(Unit.TAG, "sleep: the vendor did not answer in " + BEFORE_WAIT_MS + " ms, the sleep goes on");
             }
         } catch (InterruptedException e) {
@@ -112,8 +118,7 @@ public final class VendorSleep {
         w.setReferenceCounted(false);
         w.acquire(HOLD_MS);
         String at = suspends();
-        boolean temperatureErr = SystemProperties.getBoolean("sys.xgimi.xrm.temperature_err", false);
-        boolean otaOnBoot = SystemProperties.getInt("xgimi.ota.update.onboot", 0) == 2;
+        boolean barred = lightBarred();
         HalThread.post("vendor sleep", g -> {
             sSleeps++;
             try {
@@ -123,7 +128,7 @@ public final class VendorSleep {
                     Log.i(Unit.TAG, "sleep: the vendor prepare went out before the sleep, nothing more at SCREEN_OFF");
                     return;
                 }
-                String light = SleepSequences.sleep(g.power, temperatureErr, otaOnBoot, () -> stockPowerOff(c, "screen off"), () -> lightBegins(c, pm));
+                String light = SleepSequences.sleep(g.power, barred, () -> stockPowerOff(c, "screen off"), () -> lightBegins(c, pm));
                 if (light == null) {
                     if (sPoweringOff) return;
                     sSuspendsAtSleep = at;
