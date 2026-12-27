@@ -83,7 +83,7 @@ public final class AidlStockTest {
 
     @Test
     void theGameMenuHasTheItemsOfTheUnit() {
-        assertThat(without().gameItems()).containsExactlyElementsIn(g0130.gameItems()).inOrder();
+        assertThat(without().gameItems()).containsExactlyElementsIn(g0130.game().items).inOrder();
         assertThat(without("GAME_MODE").gameItems()).isEmpty();
         assertThat(without("GAME_BAR").gameItems()).isEmpty();
         assertThat(without("GAME_VRR").gameItems()).doesNotContain("vrr");

@@ -49,7 +49,7 @@ final class CustomModesTest {
         assertWithMessage("same id twice is refused").that(two.plus(new CustomMode("other", 40)) == two).isTrue();
         assertWithMessage("same name twice is refused").that(two.plus(new CustomMode("Кино ночью", 50)) == two).isTrue();
         assertWithMessage("a negative id is refused").that(two.plus(new CustomMode("neg", -1)) == two).isTrue();
-        assertWithMessage("added at the end").that(two.plus(new CustomMode("z", 3)).all().get(2)).isEqualTo(new CustomMode("z", 3));
+        assertWithMessage("added at the end").that(two.plus(new CustomMode("z", 3)).json()).endsWith("{\"pictureName\":\"z\",\"value\":3}]");
         assertWithMessage("minus removes only that id").that(two.minus(40).equals(of("Day \"2\"", 41)) && two.minus(99) == two).isTrue();
         assertWithMessage("of(value) and of(token)")
                 .that(two.of(41).name.equals("Day \"2\"") && two.of("custom_40").value == 40 && two.of("custom_9") == null && two.of("sport") == null

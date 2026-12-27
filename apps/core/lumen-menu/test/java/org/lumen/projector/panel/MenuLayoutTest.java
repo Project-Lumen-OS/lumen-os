@@ -198,7 +198,7 @@ final class MenuLayoutTest {
         }
         for (int r = 0; r < d.size(); r++) {
             for (int c = 0; c < d.get(r).size(); c++) {
-                for (int dir : new int[]{Arrow.UP, Arrow.DOWN}) {
+                for (Arrow dir : new Arrow[] {Arrow.UP, Arrow.DOWN}) {
                     assertWithMessage("default card: " + d.get(r).get(c) + " " + dir + " as by column")
                             .that(mvSpan(d, dp, d.get(r).get(c), dir)).isEqualTo(at(d, move(d, r, c, dir, POPUPS::contains, SLIDER)));
                 }

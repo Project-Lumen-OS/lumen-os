@@ -45,7 +45,7 @@ final class SignalRuleTest {
         assertWithMessage("HDR10+ counts as HDR").that(ContentKind.of(HdrFormat.ofHdrType(5), false)).isEqualTo(ContentKind.HDR);
         assertWithMessage("hdr type 6 = HDR Vivid").that(ContentKind.of(HdrFormat.ofHdrType(6), false)).isEqualTo(ContentKind.HDR_VIVID);
         assertWithMessage("no read = unknown").that(ContentKind.of(HdrFormat.ofHdrType(null), false)).isNull();
-        assertWithMessage("a failed read = unknown").that(ContentKind.ofHdrType(-1)).isNull();
+        assertWithMessage("a failed read = unknown").that(ContentKind.of(HdrFormat.ofHdrType(-1), false)).isNull();
         for (ContentKind s : ContentKind.values()) assertWithMessage("token " + s.token).that(ContentKind.of(s.token)).isEqualTo(s);
     }
 
