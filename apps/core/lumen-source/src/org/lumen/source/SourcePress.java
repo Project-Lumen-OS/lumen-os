@@ -25,6 +25,9 @@ public final class SourcePress {
         return new SourceStep(go, shown, from);
     }
 
+    /** The step of the last press has not happened: the next one starts from the screen. */
+    public void over() { last = SourceCycle.NONE; }
+
     /** True while the card of the last press is still up at {@code now}. */
     public boolean burst(long now, SourceRule rule) {
         return last != SourceCycle.NONE && now - lastAt < rule.osdMs;

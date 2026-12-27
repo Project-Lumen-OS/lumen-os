@@ -13,7 +13,10 @@ only shows that it did.
   which port is on screen (org.lumen.tvinput's `hdmi_state` provider).
 - `SourceOsd`: the card, one overlay window, Lumen 2.0 palette (follows the theme), Inter. A new press while it is up
   changes the text in place and restarts the timer: no new slide, no blink.
-- `SourceKey.openPort` / `SourceKey.goHome`: the one way every Lumen app part opens an input (boot source, the
-  quick menu's input popup).
+- `SourceKey.openPort` / `SourceKey.goHome`: the one way every part of the projector app opens an input (the input picker, the
+  page HDMI, RS-232, the network), and `SourceKey.openInput` for a CEC device with an input of its own (the page HDMI-CEC).
+- The child lock is asked before (lumen-parental). Without a say of the lock the input opens here and now. Else a thread asks Lumen
+  Home, and `Opened` says what became of it: `DONE`, `ASKED` (the projector asks for the password), `UNKNOWN` or `FAILED`. The card
+  of the Source key names no input that is not open: the viewer's banner does it after the password.
 
 Data `devices/<c>/source.tsv`: `after_last` (`home` or `first`), `osd_ms`. Tests: `./gradlew :lumen-source:check`.

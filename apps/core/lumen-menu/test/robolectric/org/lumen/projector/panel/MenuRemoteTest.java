@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.content.Context;
 import android.os.Looper;
 
 import java.time.Duration;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
+import java.util.function.Consumer;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -26,11 +28,15 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.control.Projector;
 import org.lumen.control.Projector.Outcome;
 import org.lumen.projector.R;
+import org.lumen.source.Opened;
+import org.lumen.source.SourceKey;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
 
 /** The projector for a caller without a screen (Lumen Core, the network): what it lists it can do, by the rules of the menu. */
 @RunWith(RobolectricTestRunner.class)
@@ -304,6 +310,30 @@ public final class MenuRemoteTest {
         assertThat(call(() -> remote.input())).isEqualTo("hdmi1");
         device.input = 0;
         assertThat(call(() -> remote.input())).isEqualTo("home");
+    }
+
+    /** The way of an input to the screen, with an end that the test gives. */
+    @Implements(value = SourceKey.class, isInAndroidSdk = false)
+    public static final class Way {
+        static Opened end;
+
+        @Implementation protected static void openPort(Context c, int port, String why, Consumer<Opened> told) { told.accept(end); }
+    }
+
+    /** A client of the network may sit in another room: it hears that the projector asks for a password, and never that an input is open which is not. */
+    @Test
+    @Config(shadows = Way.class)
+    public void anInputIsDoneOnlyWhenItOpens() throws Exception {
+        Way.end = Opened.DONE;
+        assertThat(call(() -> remote.input("hdmi1")).kind).isEqualTo(Outcome.Kind.DONE);
+        Way.end = Opened.ASKED;
+        Outcome asked = call(() -> remote.input("hdmi1"));
+        assertThat(asked.kind).isEqualTo(Outcome.Kind.REFUSED);
+        assertThat(asked.reason).isEqualTo("child_lock");
+        Way.end = Opened.UNKNOWN;
+        assertThat(call(() -> remote.input("hdmi1")).kind).isEqualTo(Outcome.Kind.NOT_READY);
+        Way.end = Opened.FAILED;
+        assertThat(call(() -> remote.input("hdmi7")).kind).isEqualTo(Outcome.Kind.FAILED);
     }
 
     /** A page of the menu that is no screen of the projector: the menu opens there. */

@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-source host tests (docs/TESTING.md): ./gradlew :lumen-source:check
-//   test    JUnit 5 + Truth (test/java): the cycle of the Source key, quick presses, the card's text, the table of every model
-plugins { id("lumen.host-test") }
+//   test             JUnit 5 + Truth (test/java): the cycle of the Source key, quick presses, the card's text, the table of every model
+//   robolectricTest  SourceKeyDoorTest: the child lock before an input that the key, the lists or the network open
+plugins {
+    id("lumen.host-test")
+    id("lumen.robolectric")
+}
+
+// the card and its texts are those of the projector app
+lumen.app("LumenProjector", "g0082")
 
 val models = lumen.models()
 

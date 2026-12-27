@@ -2,8 +2,6 @@
 package org.lumen.projector.cec;
 
 import android.content.Context;
-import android.content.Intent;
-import android.media.tv.TvContract;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -21,6 +19,8 @@ import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
+import org.lumen.source.Opened;
+import org.lumen.source.SourceKey;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,8 +35,6 @@ import java.util.Set;
  */
 public final class CecPage {
     private static final String TAG = "LumenCec";
-    private static final String TVINPUT_PKG = "org.lumen.tvinput";
-    private static final String TVINPUT_VIEWER = "org.lumen.tvinput.PassthroughActivity";
     /** org.lumen.tvinput's port inputs: ".../HW&lt;deviceId&gt;", deviceId == HDMI port id. */
     private static final String PORT_INPUT_PREFIX = "org.lumen.tvinput/.HdmiInputService/HW";
 
@@ -291,22 +289,17 @@ public final class CecPage {
         }
         final String input = d.inputId != null ? d.inputId : PORT_INPUT_PREFIX + d.port;
         row.setOnClick(() -> {
-            if (host.setupDone("cec device")) host.closeThen(() -> openInput(input));
+            if (host.setupDone("cec device")) host.closeThen(() -> openInput(d.port, input));
         });
         return row;
     }
 
-    private void openInput(String inputId) {
-        try {
-            Ui.wakeFromDream(app);
-            Intent i = new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(inputId))
-                    .setClassName(TVINPUT_PKG, TVINPUT_VIEWER)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            app.startActivity(i);
-            Log.i(TAG, "panel: open " + inputId);
-        } catch (Throwable t) {
-            Log.w(TAG, "open " + inputId + ": " + t);
-            Ui.toast(app, R.string.lumen_m_toast_failed);
-        }
+    /** The device on HDMI {@code port}, by its own input: the child lock is asked about the port. */
+    private void openInput(int port, String inputId) {
+        Ui.wakeFromDream(app);
+        SourceKey.openInput(app, PORT_INPUT_PREFIX + port, inputId, "cec_page", end -> {
+            if (end == Opened.DONE || end == Opened.ASKED) return;
+            Ui.main().post(() -> Ui.toast(app, end == Opened.UNKNOWN ? R.string.lumen_try_again : R.string.lumen_m_toast_failed));
+        });
     }
 }

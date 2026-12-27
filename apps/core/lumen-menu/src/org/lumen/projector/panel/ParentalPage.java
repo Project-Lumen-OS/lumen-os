@@ -8,6 +8,8 @@ import android.content.pm.ResolveInfo;
 import android.os.Handler;
 import android.os.Looper;
 
+import org.lumen.hdmiports.HdmiPort;
+import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.parental.ControlRange;
 import org.lumen.parental.ParentalClient;
 import org.lumen.parental.ParentalRules;
@@ -185,9 +187,18 @@ final class ParentalPage {
                 .setChecked(on);
     }
 
-    /** The apps of child mode: every launcher app with a switch, the parent's picks are what child mode shows. */
+    /** What is free in child mode. The HDMI ports are read first, on the worker. */
     private void showApps() {
+        BG.execute(() -> {
+            List<HdmiPort> ports = HdmiPorts.read(app);
+            MAIN.post(() -> showApps(ports == null ? new ArrayList<>() : ports));
+        });
+    }
+
+    /** The apps of child mode: every launcher app with a switch, the parent's picks are what child mode shows. Before them the HDMI ports, for a console. */
+    private void showApps(List<HdmiPort> ports) {
         apps.clear();
+        for (HdmiPort p : ports) if (p.inputId != null) pick(p.line(), ParentalRules.INPUT_PREFIX + p.inputId);
         PackageManager pm = app.getPackageManager();
         TreeMap<String, String> byLabel = new TreeMap<>(Collator.getInstance());
         List<ResolveInfo> found = new ArrayList<>(pm.queryIntentActivities(
@@ -199,15 +210,19 @@ final class ParentalPage {
             byLabel.put(r.loadLabel(pm) + "\u0000" + pkg, pkg);
         }
         for (java.util.Map.Entry<String, String> e : byLabel.entrySet()) {
-            String pkg = e.getValue();
-            apps.add(new ToggleRow(app, e.getKey().substring(0, e.getKey().indexOf('\u0000')), (row, want) -> {
-                row.setChecked(want);
-                if (want) s.allowed.add(pkg);
-                else s.allowed.remove(pkg);
-                write(want ? ParentalSettings.ALLOW : ParentalSettings.DENY, pkg);
-            }).setChecked(s.allowed.contains(pkg)));
+            pick(e.getKey().substring(0, e.getKey().indexOf('\u0000')), e.getValue());
         }
         apps.setInitialFocus(-1);
         host.push(apps);
+    }
+
+    /** One switch of the page: {@code key} as the door of the lock knows it. */
+    private void pick(String title, String key) {
+        apps.add(new ToggleRow(app, title, (row, want) -> {
+            row.setChecked(want);
+            if (want) s.allowed.add(key);
+            else s.allowed.remove(key);
+            write(want ? ParentalSettings.ALLOW : ParentalSettings.DENY, key);
+        }).setChecked(s.allowed.contains(key)));
     }
 }

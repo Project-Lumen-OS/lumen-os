@@ -943,10 +943,10 @@
      "input"
     ],
     "summary": "Switch the input",
-    "description": "Switches the way the Source key does. `home` goes to the home screen.",
+    "description": "Switches the way the Source key does. `home` goes to the home screen. While the child lock asks for its password on the projector, the answer is 409 with the reason `child_lock`: the input is not open, it opens after the right password. The password is typed on the projector only.",
     "x-ru": {
      "summary": "Переключить источник",
-     "description": "Переключает так же, как кнопка источника. `home` открывает главный экран."
+     "description": "Переключает так же, как кнопка источника. `home` открывает главный экран. Пока родительский контроль спрашивает пароль на проекторе, ответ 409 с причиной `child_lock`: источник не открыт, он откроется после верного пароля. Пароль вводят только на проекторе."
     },
     "responses": {
      "200": {
@@ -969,8 +969,14 @@
      "401": {
       "$ref": "#/components/responses/Unauthorized"
      },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
      "500": {
       "$ref": "#/components/responses/Failed"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
      },
      "504": {
       "$ref": "#/components/responses/Timeout"
@@ -2209,10 +2215,10 @@
      "commands"
     ],
     "summary": "Input by path",
-    "description": "One call, no body: a POST with the value in the path, for a home theater controller button (HTWebRemote, Home Assistant, Control4 ...). Switches as the Source key does. `home` goes to the home screen.",
+    "description": "One call, no body: a POST with the value in the path, for a home theater controller button (HTWebRemote, Home Assistant, Control4 ...). Switches as the Source key does. `home` goes to the home screen. A 409 with the reason `child_lock`: the projector asks for the password of the child lock first.",
     "x-ru": {
      "summary": "Источник по адресу",
-     "description": "Один вызов без тела: POST со значением в адресе, для кнопки контроллера домашнего кинотеатра (HTWebRemote, Home Assistant, Control4 ...). Переключает, как кнопка источника. `home` открывает главный экран."
+     "description": "Один вызов без тела: POST со значением в адресе, для кнопки контроллера домашнего кинотеатра (HTWebRemote, Home Assistant, Control4 ...). Переключает, как кнопка источника. `home` открывает главный экран. 409 с причиной `child_lock`: проектор сначала спрашивает пароль родительского контроля."
     },
     "responses": {
      "200": {

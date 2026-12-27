@@ -163,6 +163,13 @@ class CommandsTest {
         assertThat(r.body).contains("home, hdmi1, hdmi2")
     }
 
+    @Test fun anInputBehindTheChildLockIsNotDone() {
+        p.outcome = Projector.Outcome.refused("child_lock")
+        val r = post("/v1/input/hdmi2")
+        assertThat(r.status).isEqualTo(409)
+        assertThat(r.body).contains("\"reason\":\"child_lock\"")
+    }
+
     @Test fun volumeByPath() {
         assertThat(post("/v1/volume/up").status).isEqualTo(200)
         assertThat(post("/v1/volume/down").status).isEqualTo(200)

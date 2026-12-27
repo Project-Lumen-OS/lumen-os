@@ -27,6 +27,7 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
 import org.lumen.control.Projector;
 import org.lumen.projector.R;
+import org.lumen.source.Opened;
 import org.lumen.source.SourceKey;
 import org.lumen.stats.Device;
 import org.lumen.ui.TvFocus;
@@ -58,6 +59,8 @@ public final class MenuRemote implements Projector {
     /** Values this old are read again before a rule is asked. */
     static final long FRESH_MS = 1_000;
     static final String HOME = "home", HDMI = "hdmi", WHY = "netapi";
+    /** The reason of a refusal: the projector asks for the password of the child lock, and the input opens after the right one. */
+    static final String CHILD_LOCK = "child_lock";
 
     private final Context app;
     private final FeatureStore store;
@@ -292,6 +295,7 @@ public final class MenuRemote implements Projector {
         return v == null ? null : v == 0 ? HOME : HDMI + v;
     }
 
+    /** Done says that the input opens. While the projector asks for the password of the child lock it is refused, for nobody may be there to type it. */
     @Override public Outcome input(String input) {
         if (HOME.equals(input)) {
             main.post(() -> SourceKey.goHome(app));
@@ -303,8 +307,14 @@ public final class MenuRemote implements Projector {
         } catch (RuntimeException e) {
             return Outcome.FAILED;
         }
-        Boolean ok = onMain(() -> SourceKey.openPort(app, port, WHY));
-        return ok == null ? Outcome.TIMEOUT : ok ? Outcome.DONE : Outcome.FAILED;
+        Opened end = this.<Opened>answer(done -> SourceKey.openPort(app, port, WHY, done));
+        if (end == null) return Outcome.TIMEOUT;
+        switch (end) {
+            case DONE: return Outcome.DONE;
+            case ASKED: return Outcome.refused(CHILD_LOCK);
+            case UNKNOWN: return Outcome.NOT_READY;
+            default: return Outcome.FAILED;
+        }
     }
 
     @Override public void notice(String what, String arg) {
