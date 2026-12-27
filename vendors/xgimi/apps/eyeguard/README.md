@@ -54,7 +54,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   started, the same `xgimi_middle` pid since, 33 `getBootAnimState` reading 2, an unreadable read retried 5 times
   3 s apart), the detector itself where the model has a detector service (`Detector`, service from
   `GmpfModel.detector`: X50 Ultra and Ultra Max `init.svc.hd_server2=running` with one pid for 12 s, started at most
-  30 s after `xgimi_middle`; RS30 none, its vendor detects people with the multi-point ToF inside `xgimi_middle`
+  30 s after `xgimi_middle`; RS30 and the Dangbei S9 Ultra Max none, their vendor detects people with the multi-point ToF inside `xgimi_middle`
   (HumanDetect.ini SOURCE_MODE 4, MULTTOFDETECT_START 1) and never starts `hd_server2`, so the handshake's pid check
   covers it), and the user's switch (`StockSwitch`, `Armed.withSwitch`): 62 `getHumanDetectOnOff`
   (the vendor's Env store, shared by stock, DSU and Lumen; thread `lumen-switch`, once the service answers, then every
