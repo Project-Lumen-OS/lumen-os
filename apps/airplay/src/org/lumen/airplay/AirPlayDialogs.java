@@ -15,7 +15,6 @@ import org.lumen.ui.LumenTheme;
 import org.lumen.ui.page.Ask;
 import org.lumen.ui.page.AskDialog;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -91,11 +90,7 @@ final class AirPlayDialogs {
 
     private String readAsset(String path) {
         try (InputStream in = a.getAssets().open(path)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            return out.toString(StandardCharsets.UTF_8.name());
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (Exception e) {
             return String.valueOf(e);
         }

@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 
+import io.nayuki.qrcodegen.QrCode;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -17,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * (recorded from the encoder that Lumen Setup had before, which drew the same), so the guide, the update screen, About and the
  * setup keep drawing the same codes.
  */
-final class QrCodeTest {
+final class QrCodesTest {
     private static final String MATRICES = "6aae24d94b43202163f1e62db07409a198d633bde4a654207a2cc0805776df50";
 
     private static String text(int n, int seed) {
@@ -27,14 +29,14 @@ final class QrCodeTest {
     }
 
     @Test void theVersionGrowsWithTheText() {
-        assertThat(QrCode.encode("G0082").version).isEqualTo(1);
-        assertThat(QrCode.encode("G0082").size).isEqualTo(21);
-        assertThat(QrCode.encode(text(120, 1)).version).isEqualTo(7);
-        assertThat(QrCode.encode(text(213, 2)).version).isEqualTo(10);
+        assertThat(QrCodes.of("G0082").version).isEqualTo(1);
+        assertThat(QrCodes.of("G0082").size).isEqualTo(21);
+        assertThat(QrCodes.of(text(120, 1)).version).isEqualTo(7);
+        assertThat(QrCodes.of(text(213, 2)).version).isEqualTo(10);
     }
 
     @Test void aTextThatDoesNotFitVersion10IsRefused() {
-        assertThrows(IllegalArgumentException.class, () -> QrCode.encode(text(214, 3)));
+        assertThrows(IllegalArgumentException.class, () -> QrCodes.of(text(214, 3)));
     }
 
     @Test void theMatricesStay() throws Exception {
@@ -44,9 +46,9 @@ final class QrCodeTest {
         for (int n = 1; n <= 213; n += 4) texts.add(text(n, n));
         MessageDigest all = MessageDigest.getInstance("SHA-256");
         for (String t : texts) {
-            QrCode q = QrCode.encode(t);
+            QrCode q = QrCodes.of(t);
             all.update((byte) q.size);
-            for (int y = 0; y < q.size; y++) for (int x = 0; x < q.size; x++) all.update((byte) (q.dark(x, y) ? 1 : 0));
+            for (int y = 0; y < q.size; y++) for (int x = 0; x < q.size; x++) all.update((byte) (q.getModule(x, y) ? 1 : 0));
         }
         assertWithMessage(texts.size() + " texts").that(HexFormat.of().formatHex(all.digest())).isEqualTo(MATRICES);
     }

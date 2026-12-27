@@ -7,6 +7,7 @@ import android.os.RemoteException;
 import android.util.Log;
 
 import org.lumen.hal.gmpf.GmpfWire;
+import java.util.HexFormat;
 
 /**
  * The IGmpf2 transport of the Play 6: the Z9X HIDL transport (lazy, a failed transaction drops the binder) behind the
@@ -74,16 +75,10 @@ final class Play6Gmpf2Wire implements GmpfWire<HidlCode> {
             for (int i = 0; i < n; i++) {
                 byte[] h = new byte[HASH_SIZE];
                 data.copyToInt8Array((long) i * HASH_SIZE, h, HASH_SIZE);
-                out[i] = hex(h);
+                out[i] = HexFormat.of().formatHex(h);
             }
             return out;
         });
-    }
-
-    private static String hex(byte[] b) {
-        StringBuilder sb = new StringBuilder(b.length * 2);
-        for (byte x : b) sb.append(Character.forDigit((x >> 4) & 0xf, 16)).append(Character.forDigit(x & 0xf, 16));
-        return sb.toString();
     }
 
     /** The guard, then the code of the open build. */

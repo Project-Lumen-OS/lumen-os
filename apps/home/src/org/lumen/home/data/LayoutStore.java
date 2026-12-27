@@ -10,7 +10,6 @@ import org.lumen.home.Prefs;
 import org.lumen.home.model.HomeLayout;
 import org.lumen.home.model.Looks;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -116,11 +115,7 @@ public final class LayoutStore {
 
     static String asset(Context c, String name) {
         try (InputStream in = c.getAssets().open(name)) {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            int n;
-            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
-            return new String(b.toByteArray(), StandardCharsets.UTF_8);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (Exception e) {
             Log.w(App.TAG, "looks: " + e);
             return null;

@@ -4,6 +4,7 @@ package org.lumen.gradle.apps
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
+import java.util.HexFormat
 import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
@@ -82,7 +83,7 @@ internal object GmsFiles {
     /** The names of code in the answer of llvm-nm. */
     fun exports(table: String): List<String> = table.lines().map { it.trim().split(' ') }.filter { it.size > 2 && it[it.size - 2] in listOf("T", "W") }.map { it.last() }.sorted()
 
-    fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    fun sha256(bytes: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
     fun faults(want: Map<String, String>, made: Map<String, ByteArray>): List<String> = (want.keys + made.keys).sorted().mapNotNull { name ->
         val bytes = made[name]
