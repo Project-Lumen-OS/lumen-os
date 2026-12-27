@@ -23,7 +23,8 @@
 #           when this system has no database of its own yet (its first start), every file of the copy is whole
 #           (sha256, size, SQLite header), it is of this model and of this vendor build, and nothing has the database
 #           open. A system with a database of its own keeps it. The copy is deleted after every load.
-#   apply   on Lumen OS, at boot completed: writes the carried Android settings that are still unset, once.
+#   apply   on Lumen OS, at boot completed: writes the carried Android settings that are still unset, once (at the next start again,
+#           when Android does not take one).
 #   choice  on Lumen OS, init at post-fs-data before any app: the statistics choice the user made before this system
 #           started (apps/core/lumen-privacy Choice): Lumen OS Live reads /metadata/lumen_choice
 #           (Lumen OS Live's app on the XGIMI system writes it), the installed system reads the 64 bytes at misc +
@@ -206,6 +207,7 @@ apply() {
   [ -f "$p" ] || { result none no_settings; return 0; }
   have settings && have base64 || { result none no_settings_tool; return 0; }
   n=0
+  left=
   while IFS= read -r l; do
     case "$l" in set=*) ;; *) continue ;; esac
     v=${l#set=}
@@ -219,9 +221,9 @@ apply() {
     [ -z "$cur" ] || [ "$cur" = null ] || continue
     val=$(printf '%s' "$b" | base64 -d 2>/dev/null)
     [ -n "$val" ] || continue
-    settings put "$ns" "$k" "$val" >/dev/null 2>&1 && n=$((n + 1))
+    if settings put "$ns" "$k" "$val" >/dev/null 2>&1; then n=$((n + 1)); else left=1; fi
   done <"$p"
-  rm -f "$p"
+  [ -n "$left" ] || rm -f "$p"                  # else the next start tries again
   result applied "$n"
 }
 

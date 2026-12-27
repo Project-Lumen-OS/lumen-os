@@ -45,6 +45,7 @@ class CarryTest {
     /** The settings of Android in the system of XGIMI and in Lumen OS. */
     private val settings = mapOf(stock to mutableMapOf<String, String>(), live to mutableMapOf())
     private var system = stock
+    private var refuses = false
     private val placed = mutableListOf<String>()
 
     init {
@@ -54,7 +55,7 @@ class CarryTest {
         unit.program("settings") { args ->
             val all = settings.getValue(system)
             val key = "${args[1]}.${args[2]}"
-            if (args[0] == "get") say(all[key] ?: "null") else done.also { all[key] = args[3] }
+            if (args[0] == "get") say(all[key] ?: "null") else if (refuses) refuse() else done.also { all[key] = args[3] }
         }
         unit.program("chown") { (owner, file) -> placed += "$owner ${Path.of(file).fileName}"; done }
         database("picture rows")
@@ -214,6 +215,18 @@ class CarryTest {
         settings.getValue(live)[NAMES] = "mine"
         assertThat(apply()).isEqualTo("applied 0")
         assertThat(settings.getValue(live)[NAMES]).isEqualTo("mine")
+    }
+
+    @Test fun aNameThatAndroidDoesNotTakeWaitsForTheNextStart() {
+        settings.getValue(stock)[NAMES] = MODES
+        save()
+        load()
+        refuses = true
+        assertThat(apply()).isEqualTo("applied 0")
+        refuses = false
+        assertThat(apply()).isEqualTo("applied 1")
+        assertThat(settings.getValue(live)[NAMES]).isEqualTo(MODES)
+        assertThat(apply()).isEqualTo("none no_settings")
     }
 
     @Test fun onlyTheNamesOfTheModesAreSetAndOnlyCleanOnes() {
