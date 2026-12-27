@@ -66,6 +66,8 @@ final class ModuleCaps {
             @Override public void off() { RuntimeLight.dbleOff(); }
 
             @Override public void back() { RuntimeLight.dbleBack(); }
+
+            @Override public boolean owed() { return RuntimeLight.dbleOwed(); }
         };
     }
 

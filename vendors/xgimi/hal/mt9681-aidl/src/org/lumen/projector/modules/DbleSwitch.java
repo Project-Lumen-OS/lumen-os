@@ -22,6 +22,7 @@ public final class DbleSwitch {
     public interface Vendor {
         boolean on() throws Exception;
 
+        /** Throws when the vendor refuses. */
         void set(boolean on) throws Exception;
     }
 
@@ -73,7 +74,10 @@ public final class DbleSwitch {
         }
     }
 
-    /** The vendor's dynamic black back as it was before the first off, then the mark cleared. */
+    /**
+     * The vendor's dynamic black back as it was before the first off, then the mark cleared. When the vendor refuses the mark stays
+     * ({@link #owed}), and the lease asks again. A call that it took is enough: whether the picture of now has a dynamic black is its own matter.
+     */
     public void back() {
         Vendor v = vendor;
         Mark m = mark;
@@ -84,9 +88,15 @@ public final class DbleSwitch {
                 if ("1".equals(m.get())) v.set(true);
                 m.set("");
             } catch (Exception e) {
-                // stays marked: the next app start tries again
+                // stays marked
             }
         }
+    }
+
+    /** The mark is still there: a module holds the dynamic black off, or the vendor did not take it back. Never waits for the vendor. */
+    public boolean owed() {
+        Mark m = mark;
+        return m != null && !m.get().isEmpty();
     }
 
     /**
