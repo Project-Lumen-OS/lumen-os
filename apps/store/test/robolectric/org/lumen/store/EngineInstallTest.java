@@ -72,7 +72,7 @@ import org.robolectric.util.ReflectionHelpers;
  * what Android does with a committed session.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, shadows = EngineInstallTest.HeldSession.class)
+@Config(sdk = 34, shadows = {EngineInstallTest.HeldSession.class, EngineInstallTest.AskedInstaller.class})
 public final class EngineInstallTest {
     private static final String PKG = "org.lumen.module.sample";
     private static final String CATALOG = "https://store.invalid/catalog.json", FILE = "https://store.invalid/sample.apk";
@@ -161,6 +161,18 @@ public final class EngineInstallTest {
 
         @Implementation
         protected void commit(IntentSender result) { answer = result; }
+    }
+
+    /** Keeps what the Store asked Android for. */
+    @Implements(PackageInstaller.class)
+    public static class AskedInstaller extends ShadowPackageInstaller {
+        static PackageInstaller.SessionParams asked;
+
+        @Implementation
+        protected int createSession(PackageInstaller.SessionParams p) throws IOException {
+            asked = p;
+            return super.createSession(p);
+        }
     }
 
     /** Lumen Core as the Store asks it: the unit's model and the version of Lumen OS. */
@@ -306,6 +318,8 @@ public final class EngineInstallTest {
         press();
         until("the session is committed", () -> HeldSession.answer != null);
         assertThat(HeldSession.bytes.toByteArray()).isEqualTo(apk(version));
+        // Android switches on what it installs, unless it is told that an update leaves the user's switch alone
+        assertThat(ReflectionHelpers.<Boolean>getField(AskedInstaller.asked, "applicationEnabledSettingPersistent")).isTrue();
         assertThat(item().state).isEqualTo(Card.State.INSTALLING);
         until("the downloaded file is gone", () -> !downloaded(version).exists());
     }
