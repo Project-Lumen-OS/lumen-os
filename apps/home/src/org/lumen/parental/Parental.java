@@ -52,7 +52,9 @@ public final class Parental {
      */
     static synchronized boolean write(Context c, Predicate<ParentalState> how) {
         ParentalState s = load(c);
-        return how.test(s) && keep(c, s, true);
+        if (!how.test(s)) return false;
+        OPENING.close();                                                         // the password was typed for the lock as it was
+        return keep(c, s, true);
     }
 
     /** First nobody may rely on the old sign any more, then the state is kept, then the new sign: whoever starts something in between asks Home. */

@@ -196,7 +196,7 @@ public final class PinActivity extends Activity {
             try {
                 startActivity(then);
             } catch (RuntimeException ignored) {
-                // the app went away meanwhile
+                Parental.OPENING.close();                          // the app went away meanwhile
             }
         }
         if (mode == BOOT && ParentalRules.controlled(s)) UsageService.start(this);

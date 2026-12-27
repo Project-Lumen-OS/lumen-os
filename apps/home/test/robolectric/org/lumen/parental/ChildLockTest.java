@@ -21,8 +21,11 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.IntStream;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -53,7 +56,7 @@ public final class ChildLockTest {
 
     @Before
     public void aProjectorWithHome() {
-        Parental.OPENING.end();
+        Parental.OPENING.close();                                 // the memory of Home lives longer than one test
         FullDisk.full = false;
         NamedResources.use(org.lumen.icons.R.class);
         NamedResources.use(R.class);
@@ -66,6 +69,21 @@ public final class ChildLockTest {
         shadowOf(app.getPackageManager()).addOrUpdateProvider(p);
         ShadowContentResolver.registerProviderInternal(ParentalClient.AUTHORITY, Robolectric.setupContentProvider(ParentalProvider.class, ParentalClient.AUTHORITY));
     }
+
+    private final List<ActivityController<PinActivity>> screens = new ArrayList<>();
+
+    /** The password screen that Home has put up comes to the front. */
+    private ActivityController<PinActivity> screen() {
+        Intent i = shadowOf(app).getNextStartedActivity();
+        assertThat(i.getComponent().getClassName()).isEqualTo(PinActivity.class.getName());
+        ActivityController<PinActivity> a = Robolectric.buildActivity(PinActivity.class, i).setup();
+        screens.add(a);
+        return a;
+    }
+
+    /** Home knows the screen that is up: none may stay behind for the next test. */
+    @After
+    public void noScreenStays() { screens.forEach(ActivityController::close); }
 
     private void childMode() {
         assertThat(ParentalClient.setPin(app, "UDLR")).isTrue();
@@ -98,9 +116,7 @@ public final class ChildLockTest {
 
     /** The parent types {@code keys} on the password screen that Home has put up. */
     private Intent type(String keys) {
-        Intent screen = shadowOf(app).getNextStartedActivity();
-        assertThat(screen.getComponent().getClassName()).isEqualTo(PinActivity.class.getName());
-        ActivityController<PinActivity> a = Robolectric.buildActivity(PinActivity.class, screen).setup();
+        ActivityController<PinActivity> a = screen();
         for (char k : keys.toCharArray()) {
             int code = k == 'U' ? KeyEvent.KEYCODE_DPAD_UP : k == 'D' ? KeyEvent.KEYCODE_DPAD_DOWN : k == 'L' ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
             a.get().onKeyDown(code, new KeyEvent(KeyEvent.ACTION_DOWN, code));
@@ -143,14 +159,22 @@ public final class ChildLockTest {
     public void oneScreenAsksForOneInput() {
         childMode();
         ask(HDMI1);
-        ActivityController<PinActivity> a = Robolectric.buildActivity(PinActivity.class, shadowOf(app).getNextStartedActivity()).setup();
+        ActivityController<PinActivity> a = screen();
         assertThat(enter(HDMI1)).isEqualTo(Door.ASKED);
         assertThat(shadowOf(app).getNextStartedActivity()).isNull();
         assertThat(enter(HDMI2)).isEqualTo(Door.ASKED);
-        ActivityController<PinActivity> newer = Robolectric.buildActivity(PinActivity.class, shadowOf(app).getNextStartedActivity()).setup();
+        screen();
         assertWithMessage("the older question is over").that(a.get().isFinishing()).isTrue();
-        a.close();
-        newer.close();
+    }
+
+    /** The password of the power on let HDMI 1 in while it was free, so the viewer took no entry. Then the parent begins child mode. */
+    @Test
+    public void anEntryThatWasNotNeededEndsWithAChangeOfTheLock() {
+        childMode();
+        ask(HDMI1);
+        type("UDLR");
+        assertThat(ParentalClient.set(app, ParentalSettings.DENY, KIDS)).isTrue();
+        assertThat(enter(HDMI1)).isEqualTo(Door.ASKED);
     }
 
     // ------------------------------------------------------------------ what the other apps know by themselves
@@ -218,6 +242,12 @@ public final class ChildLockTest {
 
     private SharedPreferences kept() { return app.createDeviceProtectedStorageContext().getSharedPreferences("lumen_parental", Context.MODE_PRIVATE); }
 
+    /** The projector was off: what Home keeps and what it has told are of the start before this one. */
+    private void anotherStart() {
+        kept().edit().putString("boot_mark", "the start before").commit();
+        Settings.Global.putString(app.getContentResolver(), LockSign.SETTING, sign().replace(ParentalClient.bootMark(app), "the start before"));
+    }
+
     /** The source of the power on can be there before Home was in front. */
     @Test
     public void thePasswordOfThePowerOnHoldsForAnInput() {
@@ -225,7 +255,7 @@ public final class ChildLockTest {
         ParentalClient.set(app, ParentalSettings.CHILD, ParentalSettings.OFF);
         ParentalClient.set(app, ParentalSettings.BOOT_PIN, ParentalSettings.ON);
         assertWithMessage("the parent who sets it is there").that(ParentalClient.open(app, HDMI1)).isTrue();
-        kept().edit().putString("boot_mark", "the start before").putBoolean("boot_unlocked", true).commit();
+        anotherStart();
         assertThat(enter(HDMI1)).isEqualTo(Door.ASKED);
         Intent screen = shadowOf(app).peekNextStartedActivity();
         assertThat(screen.getIntExtra(PinActivity.EXTRA_MODE, -1)).isEqualTo(PinActivity.BOOT);
@@ -239,8 +269,7 @@ public final class ChildLockTest {
         ParentalClient.set(app, ParentalSettings.CHILD, ParentalSettings.OFF);
         ParentalClient.set(app, ParentalSettings.BOOT_CHILD, ParentalSettings.ON);
         assertThat(ParentalClient.open(app, HDMI1)).isTrue();
-        kept().edit().putString("boot_mark", "the start before").commit();
-        Settings.Global.putString(app.getContentResolver(), LockSign.SETTING, sign().replace(ParentalClient.bootMark(app), "the start before"));
+        anotherStart();
         assertThat(enter(HDMI1)).isEqualTo(Door.ASKED);
         assertThat(Parental.load(app).childMode).isTrue();
     }

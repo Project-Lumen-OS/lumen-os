@@ -132,6 +132,18 @@ final class DoorRulesTest {
         assertThat(o.take(HDMI1, Opening.TAKE_MS - 1)).isTrue();
     }
 
+    /** An entry that was not needed, for the input was free then, must not outlive the change that closes it. */
+    @Test void aChangeOfTheLockTakesAnUnusedEntryBack() {
+        Opening o = new Opening();
+        o.give(HDMI1, 0);
+        o.close();
+        assertThat(o.take(HDMI1, 1)).isFalse();
+        o.give(HDMI1, 0);
+        assertThat(o.take(HDMI1, 1)).isTrue();
+        o.close();
+        assertThat(o.lasts(HDMI1)).isFalse();
+    }
+
     @Test void somethingElseEndsTheOpening() {
         Opening o = new Opening();
         o.give(HDMI1, 0);
