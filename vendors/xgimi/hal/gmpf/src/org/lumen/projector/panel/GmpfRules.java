@@ -91,8 +91,10 @@ public final class GmpfRules {
         /** {@code yes}: the getter of the row did not answer. */
         Rows unread(FeatureId f, boolean yes) { return hideIf(f, yes && !answered.contains(f.id)); }
 
-        /** The option of a list that is there for an HDMI input alone. */
-        Rows listed(FeatureId f, boolean hdmi, String token) { return put(f, token).hideIf(f, !hdmi).unread(f, token == null); }
+        /** The option {@code token} of a list for the answer {@code raw}. An answer that the list does not have is none of its options now: the row is not there. */
+        Rows listed(FeatureId f, boolean there, Integer raw, String token) {
+            return put(f, there ? token : null).hideIf(f, !there || raw != null && token == null).unread(f, raw == null);
+        }
     }
 
     /**
@@ -137,8 +139,7 @@ public final class GmpfRules {
             }
         }
         r.unread(FeatureId.PICTURE_COLOR_TEMP, ok && in.lumensMode == null);
-        String memc = GmpfTables.MEMC.token(in.memc);
-        r.put(FeatureId.PICTURE_MEMC, memc).unread(FeatureId.PICTURE_MEMC, ok && memc == null);
+        if (ok) r.listed(FeatureId.PICTURE_MEMC, true, in.memc, GmpfTables.MEMC.token(in.memc));
         optional(r, FeatureId.PICTURE_AI_CONTRAST, in.aiContrast, ok);
         optional(r, FeatureId.PICTURE_SUPER_RES, in.superRes, ok);
         optional(r, FeatureId.PICTURE_DBLE_OFF_3D, in.dbleOff3d, ok);
@@ -278,9 +279,9 @@ public final class GmpfRules {
     /** The vendor keeps these for the input on the window, so off HDMI there is nothing to show. */
     private static void hdmi(Rows r, Snapshot in) {
         boolean here = in.onHdmi();
-        r.listed(FeatureId.HDMI_RANGE, here, here ? GmpfTables.HDMI_RANGE.token(in.hdmiRange) : null);
-        r.listed(FeatureId.HDMI_EDID, here, here && in.edid != null ? edid(in.edid) : null);
-        r.listed(FeatureId.PICTURE_ASPECT, here, here ? GmpfTables.ASPECT.token(in.aspect) : null);
+        r.listed(FeatureId.HDMI_RANGE, here, in.hdmiRange, GmpfTables.HDMI_RANGE.token(in.hdmiRange));
+        r.listed(FeatureId.HDMI_EDID, here, in.edid, in.edid == null ? null : edid(in.edid));
+        r.listed(FeatureId.PICTURE_ASPECT, here, in.aspect, GmpfTables.ASPECT.token(in.aspect));
         r.on(FeatureId.SOUND_EARC, in.earc).unread(FeatureId.SOUND_EARC, in.earc == null);
     }
 
