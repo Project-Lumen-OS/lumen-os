@@ -37,7 +37,7 @@ internal class DexCalls(private val dexdump: Path) {
                 invoked.find(line)?.destructured?.let { (type, name) ->
                     if (name == "transact") { if (inside != null && type in binders) sent[inside] = sent.getValue(inside) + 1 else if (type !in transports) problems += "$here sends a transaction with $type" }
                     if (transports.isNotEmpty() && inside == null && (strict && type == "android/os/ServiceManager" || type == "android/os/HwBinder" && name == "getService")) problems += "$here looks for a service itself, with $type.$name"
-                    if (strict && type == "java/lang/reflect/Method" && name == "invoke") problems += "$here calls something by its name"
+                    if (strict && type == "java/lang/reflect/Method" && name == "invoke" && library.none { here == it || here.startsWith("$it\$") }) problems += "$here calls something by its name"
                     return@forEachLine
                 }
                 if (strict && inside == null) constant.find(line)?.let { found -> if (listOf("transact", "ServiceManager").any { it in found.groupValues[1] }) problems += "$here has the text \"${found.groupValues[1]}\"" }
@@ -47,6 +47,11 @@ internal class DexCalls(private val dexdump: Path) {
             return problems
         }
 
+        /**
+         * The classes of Gson that call by name, each one read: they ask the class that a text is written into for its fields, its constructor and whether it is a record, and none looks for a service. One more of
+         * them in another version is refused until somebody has read it. Every other question is put to them too, and a source of ours with such a name is refused by [Bypass].
+         */
+        private val library = listOf("ReflectionAccessFilterHelper", "UnsafeAllocator", "bind.ReflectiveTypeAdapterFactory", "reflect.ReflectionHelper").map { "com.google.gson.internal.$it" }
         private val binders = setOf("android/os/IBinder", "android/os/IHwBinder")
         private val method = Regex("\\|\\[[0-9a-f]+] ([\\w.$]+)\\.[\\w$<>]+:\\(")
         private val invoked = Regex("\\|[0-9a-f]+: invoke-[\\w/-]+ \\{[^}]*}, L([\\w/$]+);\\.([\\w$<>]+):")

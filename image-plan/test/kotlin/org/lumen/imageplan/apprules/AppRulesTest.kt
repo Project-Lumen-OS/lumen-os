@@ -321,6 +321,11 @@ class AppRulesTest {
         same(sends + call("android/os/IBinder;.transact"), "$own sends at 2 places, and it has to be one")
         same(sends + method("org.lumen.App.run") + call("android/os/ServiceManager;.getService") + call("android/os/HwBinder;.getService") + call("java/lang/reflect/Method;.invoke") + text("transact"),
             "org.lumen.App looks for a service itself, with android/os/ServiceManager.getService", "org.lumen.App looks for a service itself, with android/os/HwBinder.getService", "org.lumen.App calls something by its name", "org.lumen.App has the text \"transact\"")
+        // Gson fills in a class by the names of its fields. Four of its classes may do that, and they may do nothing else.
+        val byName = call("java/lang/reflect/Method;.invoke")
+        same(sends + method("com.google.gson.internal.UnsafeAllocator.create") + byName + method("com.google.gson.internal.UnsafeAllocator\$1.newInstance") + byName)
+        same(sends + method("com.google.gson.internal.UnsafeAllocator.create") + call("android/os/ServiceManager;.getService"), "com.google.gson.internal.UnsafeAllocator looks for a service itself, with android/os/ServiceManager.getService")
+        same(sends + method("com.google.gson.internal.UnsafeAllocators.create") + byName + method("com.google.gson.Gson.toJson") + byName, "com.google.gson.internal.UnsafeAllocators calls something by its name", "com.google.gson.Gson calls something by its name")
         // An app with a HIDL HAL reaches it with another binder, and reflection is of no use for that one.
         val caller = "org/lumen/projector/hal/HidlCaller"
         same(method("org.lumen.projector.hal.HidlCaller.call") + call("android/os/IHwBinder;.transact") + method("org.lumen.App.run") + call("java/lang/reflect/Method;.invoke") + call("android/os/HwBinder;.getService"),
