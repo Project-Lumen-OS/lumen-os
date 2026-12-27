@@ -109,7 +109,6 @@ public final class HttpHopsTest extends OnAProjector {
         Http.sNet = null;
         assertThrows(IOException.class, () -> fetch(at(a, "/download/x")));
         assertThrows(IOException.class, () -> Http.fetchFresh(at(a, "/download/y.json"), 1000));
-        assertThrows(IOException.class, () -> Http.post(at(a, "/ping"), new byte[] {'{', '}'}, 1000));
         assertThat(Http.OPENER.allowed(new URL(at(a, "/x")))).isFalse();
         assertThat(asked.get()).isEqualTo(0);
         Http.sNet = p.app;

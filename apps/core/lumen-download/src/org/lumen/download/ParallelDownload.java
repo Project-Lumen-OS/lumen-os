@@ -344,7 +344,7 @@ public final class ParallelDownload {
                 } catch (IOException e) {
                     if (abort) return;
                     boolean fatal = !ranges || e instanceof RangeLost || e instanceof HttpRequest.Refused
-                            || e instanceof HttpError && gone(((HttpError) e).code);
+                            || e instanceof HttpError h && h.gone();
                     if (fatal) {
                         if (failure == null) failure = e;
                         return;
@@ -435,8 +435,6 @@ public final class ParallelDownload {
             while (!abort && now() < end && !Thread.currentThread().isInterrupted()) sleep(100);
         }
     }
-
-    private static boolean gone(int code) { return code == 404 || code == 410; }
 
     private static long now() { return System.nanoTime() / 1_000_000L; }
 

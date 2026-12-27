@@ -41,7 +41,7 @@ final class StoreNet {
     static byte[] fetch(String url, int max) throws IOException {
         HttpURLConnection c = open(url);
         try (InputStream in = c.getInputStream()) {
-            return read(in, max);
+            return HttpRequest.read(in, max);
         } finally {
             c.disconnect();
         }
@@ -77,12 +77,5 @@ final class StoreNet {
                 return "https".equals(u.getProtocol()) && net != null && NoContact.allows(net, u.toString()) && (follow || u.toString().equals(url));
             }
         };
-    }
-
-    /** All of {@code in}, which must not be longer than {@code max}. */
-    static byte[] read(InputStream in, int max) throws IOException {
-        byte[] all = in.readNBytes(max + 1);
-        if (all.length > max) throw new IOException("larger than " + max);
-        return all;
     }
 }

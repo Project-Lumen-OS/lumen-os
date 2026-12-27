@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HexFormat;
 
 /**
@@ -96,7 +97,7 @@ final class DiskCache {
             total += f.length();
         }
         if (total <= mMax) return;
-        Arrays.sort(fs, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+        Arrays.sort(fs, Comparator.comparingLong(File::lastModified));
         int n = 0;
         for (File f : fs) {
             if (total <= mMax * 3 / 4) break;

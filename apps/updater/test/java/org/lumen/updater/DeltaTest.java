@@ -100,8 +100,8 @@ public final class DeltaTest {
     @Test
     void applyEnd() {
         assertWithMessage("success: ready")
-                .that(ApplyEnd.of(0, true, 0) == ApplyEnd.Next.READY && ApplyEnd.of(0, false, 5) == ApplyEnd.Next.READY).isTrue();
-        assertWithMessage("updated but not active: ready").that(ApplyEnd.of(52, true, 0)).isEqualTo(ApplyEnd.Next.READY);
+                .that(ApplyEnd.of(0, true, 0, false) == ApplyEnd.Next.READY && ApplyEnd.of(0, false, 5, false) == ApplyEnd.Next.READY).isTrue();
+        assertWithMessage("updated but not active: ready").that(ApplyEnd.of(52, true, 0, false)).isEqualTo(ApplyEnd.Next.READY);
         // an image with a last copy (Finish): the install ran without the slot switch, 52 asks for the last step
         assertWithMessage("last copy: 52 = the finishing step").that(ApplyEnd.of(52, true, 0, true) == ApplyEnd.Next.FINISH
                 && ApplyEnd.of(52, false, 1, true) == ApplyEnd.Next.FINISH).isTrue();
@@ -113,20 +113,20 @@ public final class DeltaTest {
                 && ApplyEnd.of(15, false, 0, true) == ApplyEnd.Next.ERROR && ApplyEnd.of(-1, true, 0, true) == ApplyEnd.Next.ERROR).isTrue();
         assertWithMessage("the slot switch header: none with a last copy, at once without")
                 .that("SWITCH_SLOT_ON_REBOOT=0".equals(ApplyEnd.switchHeader(true)) && "SWITCH_SLOT_ON_REBOOT=1".equals(ApplyEnd.switchHeader(false))).isTrue();
-        assertWithMessage("user cancel: the download stays").that(ApplyEnd.of(48, true, 0) == ApplyEnd.Next.KEEP
-                && ApplyEnd.of(48, false, 1) == ApplyEnd.Next.KEEP).isTrue();
-        assertWithMessage("delta, code 20 the first time: the same delta again").that(ApplyEnd.of(20, true, 0)).isEqualTo(ApplyEnd.Next.RETRY);
-        assertWithMessage("full, code 20 the first time: the same package again").that(ApplyEnd.of(20, false, 0)).isEqualTo(ApplyEnd.Next.RETRY);
-        assertWithMessage("delta, code 20 again: the full package").that(ApplyEnd.of(20, true, 1)).isEqualTo(ApplyEnd.Next.FULL);
-        assertWithMessage("full, code 20 again: the error").that(ApplyEnd.of(20, false, 1) == ApplyEnd.Next.ERROR
-                && ApplyEnd.of(20, false, 3) == ApplyEnd.Next.ERROR).isTrue();
-        assertWithMessage("delta, another update_engine error: the full package at once").that(ApplyEnd.of(15, true, 0) == ApplyEnd.Next.FULL
-                && ApplyEnd.of(1, true, 0) == ApplyEnd.Next.FULL).isTrue();
-        assertWithMessage("full, another error: the error").that(ApplyEnd.of(15, false, 0)).isEqualTo(ApplyEnd.Next.ERROR);
-        assertWithMessage("space and downgrade: the error for both").that(ApplyEnd.of(60, true, 0) == ApplyEnd.Next.ERROR
-                && ApplyEnd.of(51, true, 0) == ApplyEnd.Next.ERROR).isTrue();
-        assertWithMessage("no answer from update_engine: the error").that(ApplyEnd.of(-1, true, 0) == ApplyEnd.Next.ERROR
-                && ApplyEnd.of(-2, false, 0) == ApplyEnd.Next.ERROR).isTrue();
+        assertWithMessage("user cancel: the download stays").that(ApplyEnd.of(48, true, 0, false) == ApplyEnd.Next.KEEP
+                && ApplyEnd.of(48, false, 1, false) == ApplyEnd.Next.KEEP).isTrue();
+        assertWithMessage("delta, code 20 the first time: the same delta again").that(ApplyEnd.of(20, true, 0, false)).isEqualTo(ApplyEnd.Next.RETRY);
+        assertWithMessage("full, code 20 the first time: the same package again").that(ApplyEnd.of(20, false, 0, false)).isEqualTo(ApplyEnd.Next.RETRY);
+        assertWithMessage("delta, code 20 again: the full package").that(ApplyEnd.of(20, true, 1, false)).isEqualTo(ApplyEnd.Next.FULL);
+        assertWithMessage("full, code 20 again: the error").that(ApplyEnd.of(20, false, 1, false) == ApplyEnd.Next.ERROR
+                && ApplyEnd.of(20, false, 3, false) == ApplyEnd.Next.ERROR).isTrue();
+        assertWithMessage("delta, another update_engine error: the full package at once").that(ApplyEnd.of(15, true, 0, false) == ApplyEnd.Next.FULL
+                && ApplyEnd.of(1, true, 0, false) == ApplyEnd.Next.FULL).isTrue();
+        assertWithMessage("full, another error: the error").that(ApplyEnd.of(15, false, 0, false)).isEqualTo(ApplyEnd.Next.ERROR);
+        assertWithMessage("space and downgrade: the error for both").that(ApplyEnd.of(60, true, 0, false) == ApplyEnd.Next.ERROR
+                && ApplyEnd.of(51, true, 0, false) == ApplyEnd.Next.ERROR).isTrue();
+        assertWithMessage("no answer from update_engine: the error").that(ApplyEnd.of(-1, true, 0, false) == ApplyEnd.Next.ERROR
+                && ApplyEnd.of(-2, false, 0, false) == ApplyEnd.Next.ERROR).isTrue();
         // the count of code 20 ends, per running build and package ("build|sha|n")
         assertWithMessage("nothing stored: 0").that(ApplyEnd.failures("", B4, SHA_INC)).isEqualTo(0);
         String one = ApplyEnd.failed("", B4, SHA_INC);

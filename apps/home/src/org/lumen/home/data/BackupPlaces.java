@@ -7,17 +7,16 @@ import android.os.Environment;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.provider.Settings;
-import android.util.AtomicFile;
 import android.util.Log;
 
 import org.lumen.home.App;
 import org.lumen.home.R;
 import org.lumen.home.model.BackupFile;
 import org.lumen.system.UnitModel;
+import org.lumen.system.WholeFile;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -112,18 +111,11 @@ public final class BackupPlaces {
         }
         String model = UnitModel.code();
         String text = BackupFile.write(values, model.isEmpty() ? Build.MODEL : model, System.currentTimeMillis());
-        AtomicFile af = new AtomicFile(p.file());
-        FileOutputStream o = null;
         try {
             if (!p.dir.isDirectory() && !p.dir.mkdirs()) return false;
-            o = af.startWrite();
-            o.write(text.getBytes(StandardCharsets.UTF_8));
-            o.getFD().sync();
-            af.finishWrite(o);                                // says nothing of a sync or a rename that failed
-            o = null;
+            WholeFile.write(p.file(), text.getBytes(StandardCharsets.UTF_8));
             return text.equals(readText(p.file()));
         } catch (Exception e) {
-            if (o != null) af.failWrite(o);
             Log.w(App.TAG, "backup: save " + p.dir + ": " + e);
             return false;
         }

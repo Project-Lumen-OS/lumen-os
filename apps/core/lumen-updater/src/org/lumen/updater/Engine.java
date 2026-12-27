@@ -42,7 +42,6 @@ public final class Engine {
     private volatile CountDownLatch firstStatus = new CountDownLatch(1);
     private UpdateEngine ue;
     private volatile int status = -1, life;
-    private volatile float percent;
 
     private Engine() {
         thread.start();
@@ -68,7 +67,6 @@ public final class Engine {
                 @Override
                 public void onStatusUpdate(int s, float p) {
                     status = s;
-                    percent = p;
                     firstStatus.countDown();
                     for (Listener l : listeners) l.onStatus(s, p);
                 }
@@ -115,8 +113,6 @@ public final class Engine {
         }
         return status;
     }
-
-    public float percent() { return percent; }
 
     /** update_engine holds a finished update that waits for the restart. */
     public static boolean isNeedReboot() { return get().status() == Ota.UE_NEED_REBOOT; }
@@ -202,16 +198,6 @@ public final class Engine {
             ue.resetStatus();
         } catch (Throwable t) {
             Log.w(Ota.TAG, "revertReady", t);
-        }
-    }
-
-    /** Blocking; call off the main thread. */
-    public int cleanupAppliedPayload() {
-        try {
-            return bind() ? ue.cleanupAppliedPayload() : -1;
-        } catch (Throwable t) {
-            Log.w(Ota.TAG, "cleanupAppliedPayload", t);
-            return -1;
         }
     }
 }

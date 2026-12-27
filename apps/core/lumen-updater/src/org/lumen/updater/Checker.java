@@ -7,13 +7,14 @@ import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.util.Log;
 
-import org.json.JSONException;
 import org.lumen.download.HttpError;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * Fetches the update manifest + .sig (with beta updates on: the stable and the beta one, Channels), verifies the
@@ -48,8 +49,11 @@ public final class Checker {
         if (c == null) return;
         Newest.Read r = Newest.read(Http::fetchFresh, Trust::verifyWithSystemCerts, c[1]);
         if (r.error == null) st.setBetaPublished(r.manifest != null);
-        else if (r.error instanceof HttpError && ((HttpError) r.error).code == 404) st.setBetaPublished(false);
+        else if (r.error instanceof HttpError e && e.code == 404) st.setBetaPublished(false);
     }
+
+    /** A verified manifest beside its package on a USB stick. */
+    private record OnStick(String name, UpdateManifest manifest) {}
 
     /** Offline: an update copied to the root (or lumen-os/) of a USB stick. */
     public static synchronized CheckResult checkUsb(Context c) {
@@ -61,55 +65,43 @@ public final class Checker {
         for (File dir : usbDirs(c)) {
             // only this image's own manifest files (an update of another edition is never offered); with beta on
             // the stable and the beta file, the higher version first, then the other one
-            String[] files = Channels.files();
-            byte[][] json = new byte[files.length][], sig = new byte[files.length][];
-            int[] codes = new int[files.length];
-            int unverified = -1;
-            for (int i = 0; i < files.length; i++) {
-                codes[i] = Channels.MISSING;
-                File j = new File(dir, files[i]), sg = new File(dir, files[i] + ".sig");
-                if (!j.isFile() || !sg.isFile() || j.length() > Newest.MAX_MANIFEST) continue;
+            List<OnStick> found = new ArrayList<>();
+            String unverified = null;
+            for (String name : Channels.files()) {
+                File json = new File(dir, name), sig = new File(dir, name + ".sig");
+                if (!json.isFile() || !sig.isFile() || json.length() > Newest.MAX_MANIFEST) continue;
                 try {
-                    json[i] = Files.readAllBytes(j.toPath());
-                    sig[i] = Files.readAllBytes(sg.toPath());
+                    UpdateManifest m = Newest.verified(Files.readAllBytes(json.toPath()), Files.readAllBytes(sig.toPath()), Trust::verifyWithSystemCerts);
+                    if (m != null) found.add(new OnStick(name, m));
+                    else if (unverified == null) unverified = name;
                 } catch (IOException e) {
-                    Log.w(Ota.TAG, "USB " + j + ": " + e);
+                    Log.w(Ota.TAG, "USB " + json + ": " + e);
+                }
+            }
+            if (found.isEmpty() && unverified != null) {
+                // only an unverified manifest here: recorded as before (err_signature), the next folder is tried
+                Log.w(Ota.TAG, "USB manifest signature invalid: " + unverified);
+                st.setError("err_signature", "");
+            }
+            found.sort(Comparator.comparingInt((OnStick f) -> f.manifest.versionCode).reversed());
+            for (OnStick f : found) {
+                // asked first: a manifest without its package takes nothing away that is found or downloaded already
+                UpdateManifest.Pkg p = DeltaRule.choose(f.manifest, Ota.buildId(), Ota.currentVersionCode(), true, st.refusedDeltas());
+                if (p != null && !new File(dir, p.fileName()).isFile() && Preflight.applicable(f.manifest) == null) {
+                    Log.w(Ota.TAG, "USB: " + p.fileName() + " not next to " + f.name);
                     continue;
                 }
-                UpdateManifest m = Newest.verified(json[i], sig[i], Trust::verifyWithSystemCerts);
-                if (m != null) codes[i] = m.versionCode;
-                else if (unverified < 0) unverified = i;
-            }
-            if (Channels.pick(codes) < 0 && unverified >= 0) {
-                // only an unverified manifest here: recorded as before (err_signature), the next folder is tried
-                Log.w(Ota.TAG, "USB manifest signature invalid: " + files[unverified]);
-                st.setError("err_signature", "");
-                continue;
-            }
-            for (int k; (k = Channels.pick(codes)) >= 0; codes[k] = Channels.MISSING) {
-                try {
-                    UpdateManifest m = new UpdateManifest(new String(json[k], StandardCharsets.UTF_8));
-                    // asked first: a manifest without its package takes nothing away that is found or downloaded already
-                    UpdateManifest.Pkg p = DeltaRule.choose(m, Ota.buildId(), Ota.currentVersionCode(), true, st.refusedDeltas());
-                    if (p != null && !new File(dir, p.fileName()).isFile() && Preflight.applicable(m) == null) {
-                        Log.w(Ota.TAG, "USB: " + p.fileName() + " not next to " + files[k]);
-                        continue;
-                    }
-                    CheckResult r = Newest.accept(st, m, true, dir.getAbsolutePath(), before, Ota.currentVersionCode(),
-                            System.currentTimeMillis());
-                    if (r.outcome != CheckOutcome.ERROR) return r;   // also a newer offer than this stick's build that is saved already: it stays
-                } catch (JSONException e) {
-                    Log.w(Ota.TAG, "USB " + files[k] + ": " + e);
-                }
+                CheckResult r = Newest.accept(st, f.manifest, true, dir.getAbsolutePath(), before, Ota.currentVersionCode(), System.currentTimeMillis());
+                if (r.outcome != CheckOutcome.ERROR) return r;   // also a newer offer than this stick's build that is saved already: it stays
             }
         }
         return new CheckResult(CheckOutcome.ERROR, null, "usb_none", "");
     }
 
-    static File[] usbDirs(Context c) {
-        java.util.List<File> out = new java.util.ArrayList<>();
+    static List<File> usbDirs(Context c) {
+        List<File> out = new ArrayList<>();
         StorageManager sm = c.getSystemService(StorageManager.class);
-        if (sm == null) return new File[0];
+        if (sm == null) return out;
         for (StorageVolume v : sm.getStorageVolumes()) {
             if (!v.isRemovable() || !Environment.MEDIA_MOUNTED.equals(v.getState())) continue;
             File root = v.getDirectory();
@@ -117,7 +109,7 @@ public final class Checker {
             out.add(root);
             out.add(new File(root, "lumen-os"));
         }
-        return out.toArray(new File[0]);
+        return out;
     }
 
     /**

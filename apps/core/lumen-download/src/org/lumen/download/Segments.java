@@ -65,9 +65,6 @@ final class Segments {
         return s;
     }
 
-    /** A range for a connection whose speed is not known yet: never the rest of a slow one. */
-    synchronized Seg claim() { return claim(0, 0); }
-
     /**
      * A range for a connection reading bps bytes/s at nowMs: a free one, else the back half of the largest one in use,
      * else the whole unread rest of the one that would end last when its connection is less than half as fast; null

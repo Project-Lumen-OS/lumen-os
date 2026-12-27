@@ -11,7 +11,6 @@ import android.os.PersistableBundle;
 import android.os.Process;
 import android.util.Log;
 
-import org.json.JSONException;
 
 /**
  * A check every 6 hours (any network), plus one 10 minutes after boot. Never installs itself: Download
@@ -133,12 +132,4 @@ public final class CheckJob extends JobService {
 
     @Override
     public boolean onStopJob(JobParameters params) { return true; }
-
-    static String versionOf(Store st) {
-        try {
-            return new UpdateManifest(st.manifestJson()).version;
-        } catch (JSONException e) {
-            return "";
-        }
-    }
 }

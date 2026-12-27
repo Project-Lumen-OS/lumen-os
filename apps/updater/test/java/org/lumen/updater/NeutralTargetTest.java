@@ -67,7 +67,7 @@ public final class NeutralTargetTest {
             eq(code + " reads both", 2, Channels.read().length);
             eq(code + " stable first", stable, Channels.read()[0]);
             eq(code + " version code", 1001005, Ota.currentVersionCode());
-            eq(code + " guide", GUIDE + "/ru.md#vbmeta", Ota.guide("ru", "vbmeta"));
+            eq(code + " guide", GUIDE + "/ru.md#vbmeta", Ota.T.guide("ru", "vbmeta"));
             eq(code + " next beta", "ok", res(app(dev, dev + "-test", 1001006)));
             eq(code + " final", "ok", res(app(dev, dev + "-nogms", 1001099)));
             eq(code + " same beta", "uptodate()", res(app(dev, dev + "-test", 1001005)));

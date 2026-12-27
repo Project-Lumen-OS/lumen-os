@@ -10,12 +10,10 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.AtomicFile;
 import android.util.Log;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -42,6 +40,7 @@ import org.lumen.moduleapi.CoreClient;
 import org.lumen.privacy.NoContact;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
+import org.lumen.system.WholeFile;
 
 /**
  * Lumen Store's work: the unit's facts from Lumen Core, the catalog ({@link SignedCatalog}), the offers (Access.decide over what is
@@ -340,7 +339,7 @@ final class Engine implements PassportView.Extras {
         File f = new File(entitlements(), item + ".token");
         if (!f.isFile()) return out;
         try (InputStream in = new FileInputStream(f)) {
-            out.add(new String(StoreNet.read(in, Entitlement.MAX_TOKEN), StandardCharsets.UTF_8));
+            out.add(new String(HttpRequest.read(in, Entitlement.MAX_TOKEN), StandardCharsets.UTF_8));
         } catch (IOException e) {
             Log.w(TAG, "entitlement " + f.getName() + ": " + e);
         }
@@ -373,7 +372,7 @@ final class Engine implements PassportView.Extras {
                 both.add(token);
                 String keep = Entitlement.best(both, e.item, unit.unitId, unit.model, now, signed.certs());
                 Files.createDirectories(f.getParentFile().toPath());
-                write(f, keep.getBytes(StandardCharsets.UTF_8));
+                WholeFile.write(f, keep.getBytes(StandardCharsets.UTF_8));
                 Log.i(TAG, "entitlement for " + e.item + " kept, until " + e.expires);
                 Catalog c = catalog;
                 if (c != null) offers = decide(c);
@@ -486,21 +485,6 @@ final class Engine implements PassportView.Extras {
         } catch (NoSuchAlgorithmException e) {
             throw new IOException(e);
         }
-    }
-
-    /** {@code data} in {@code f}, whole or not at all, also after a power cut. An exception: {@code f} is not what it was asked to be. */
-    static void write(File f, byte[] data) throws IOException {
-        AtomicFile to = new AtomicFile(f);
-        FileOutputStream out = to.startWrite();
-        try {
-            out.write(data);
-            out.getFD().sync();
-        } catch (IOException e) {
-            to.failWrite(out);
-            throw e;
-        }
-        to.finishWrite(out);                                    // says nothing of a rename that failed
-        if (!Arrays.equals(data, Files.readAllBytes(f.toPath()))) throw new IOException("not kept: " + f);
     }
 
     /** The permissions an APK requests (its uses-permission rows), null when Android could not read it. */

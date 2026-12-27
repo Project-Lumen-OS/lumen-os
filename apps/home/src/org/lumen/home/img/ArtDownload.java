@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.img;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -83,7 +82,7 @@ final class ArtDownload {
             }
             if (c.getContentLengthLong() > MAX_BYTES) return null;
             try (InputStream in = c.getInputStream()) {
-                return readAll(in);
+                return HttpRequest.read(in, MAX_BYTES);
             }
         } finally {
             c.disconnect();
@@ -93,18 +92,5 @@ final class ArtDownload {
     /** http becomes https: the app's network security config allows no clear text. */
     static String https(String url) {
         return url.regionMatches(true, 0, "http://", 0, 7) ? "https://" + url.substring(7) : url;
-    }
-
-    /** All of in (at most MAX_BYTES), null for no stream. */
-    static byte[] readAll(InputStream in) throws IOException {
-        if (in == null) return null;
-        ByteArrayOutputStream bo = new ByteArrayOutputStream(64 * 1024);
-        byte[] buf = new byte[16 * 1024];
-        int n;
-        while ((n = in.read(buf)) > 0) {
-            bo.write(buf, 0, n);
-            if (bo.size() > MAX_BYTES) throw new IllegalStateException("image too large");
-        }
-        return bo.toByteArray();
     }
 }

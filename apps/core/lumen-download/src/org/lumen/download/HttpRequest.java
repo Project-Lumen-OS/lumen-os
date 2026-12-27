@@ -2,6 +2,7 @@
 package org.lumen.download;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Set;
@@ -99,6 +100,13 @@ public final class HttpRequest {
                 }
             }
         }
+    }
+
+    /** All of {@code in}, which must not be longer than {@code max}. */
+    public static byte[] read(InputStream in, int max) throws IOException {
+        byte[] all = in.readNBytes(max + 1);
+        if (all.length > max) throw new IOException("larger than " + max + " bytes");
+        return all;
     }
 
     /** Something that asks a server. Its connections are in {@code open} while they are open. */

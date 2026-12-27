@@ -128,7 +128,7 @@ final class Newest {
         int k = Channels.pick(codes);
         if (k >= 0) return accept(o, r[k].manifest, false, "", before, running, now);
         if (r[0].json != null && r[0].error == null) return failed(o, before, "err_signature");
-        if (r[0].error instanceof HttpError && ((HttpError) r[0].error).code == 404) {
+        if (r[0].error instanceof HttpError e && e.code == 404) {
             // no release published (or the channel file is being replaced): nothing new, a saved offer stays
             synchronized (LOCK) {
                 before = sinceThen(o, before);

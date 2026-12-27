@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
+import org.lumen.download.HttpRequest;
 import org.lumen.moduleapi.ModuleRows;
 
 /**
@@ -56,7 +57,7 @@ final class ModulePackage {
         }
         ModuleRows rows = ModuleRows.none();
         try (InputStream in = pc.getAssets().open(ROWS)) {
-            rows = ModuleRows.parse(new String(StoreNet.read(in, MAX), StandardCharsets.UTF_8));
+            rows = ModuleRows.parse(new String(HttpRequest.read(in, MAX), StandardCharsets.UTF_8));
         } catch (IOException e) {
             // no rows: a Lumen app (AirPlay) or a module without a menu row
         } catch (ModuleRows.Bad e) {
