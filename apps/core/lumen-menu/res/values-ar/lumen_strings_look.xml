@@ -7,5 +7,6 @@
     <string name="lumen_m_menu_density">حجم القائمة</string>
     <string name="lumen_m_menu_normal">عادي</string>
     <string name="lumen_m_menu_compact">مضغوط</string>
+    <string name="lumen_m_hdr_menu">القائمة</string>
     <string name="lumen_m_focus_settings">إعدادات التركيز التلقائي الذكي</string>
 </resources>

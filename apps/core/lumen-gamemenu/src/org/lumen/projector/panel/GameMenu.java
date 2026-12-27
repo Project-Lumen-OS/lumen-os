@@ -70,7 +70,7 @@ public final class GameMenu {
         int sr = GmModel.BAD;                // 321
         int ar = GmModel.BAD;                // 664 raw
         Integer vrr, pic, dark, snd;         // raw replies of the gated getters, null = no answer
-        Integer cs, hdrMode;                 // menu values (GmModel.CS / HDR), null = no answer or not offered now
+        Integer cs, hdrMode;                 // menu values (GmItem.CS / HDR), null = no answer or not offered now
         Integer fs;                          // AMD FreeSync Premium 0 / 1, null = no answer
         /** The items that the projector takes no write of in this boot any more, null = it did not answer. */
         Set<String> closed;
@@ -80,7 +80,7 @@ public final class GameMenu {
     interface Io {
         void read(int port, Consumer<Snap> cb);
 
-        /** Writes item {@code key} (or GmModel.SPEED) and returns the raw read-back (BAD = none) and a fresh read. */
+        /** Writes {@code key}, the token of a GmItem or GmModel.SPEED, and returns the raw read-back (BAD = none) and a fresh read. */
         void apply(String key, int value, int port, ApplyResult cb);
 
         /** Keystone is the full frame (186 within 4 px), null = unknown. */
@@ -290,7 +290,7 @@ public final class GameMenu {
             sIo = io;
             sThemes = prefThemes(c);
             CAPS.allow(items(p.gameItems(), sHost.hasStaticLayers())); // only the items of devices/<c>/menu.json
-            CAPS.gate(p.gameGated());          // and those its game_menu.gated names only once their getter answers
+            CAPS.gate(GmItem.of(p.gameGated()));          // and those its game_menu.gated names only once their getter answers
             GmModel.setSounds(p.gameSounds().size());       // the stock game sound values of this model
             GmModel.setVrrTopSpeed(vrrTopSpeed(io, p.gameVrrTopSpeed()));   // VRR only at top speed where the stock says so
             GmModel.setCsOptions(p.gameCs());                // the stock colour space list of this model
@@ -322,10 +322,9 @@ public final class GameMenu {
      * The tiles of the profile this host can serve: the crosshair and the frame counter are layers over the game
      * (PanelHost.addStatic), so a host without such layers never shows those two tiles.
      */
-    static java.util.List<String> items(java.util.List<String> profile, boolean staticLayers) {
-        if (staticLayers) return profile;
-        java.util.List<String> out = new java.util.ArrayList<>(profile);
-        if (out.remove(GmModel.AIM) | out.remove(GmModel.FPS)) {
+    static Set<GmItem> items(List<String> profile, boolean staticLayers) {
+        Set<GmItem> out = GmItem.of(profile);
+        if (!staticLayers && out.removeAll(Set.of(GmItem.AIM, GmItem.FPS))) {
             Log.i(TAG, "no layers over the game in this host: crosshair and frame counter not offered");
         }
         return out;

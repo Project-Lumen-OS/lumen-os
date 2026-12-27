@@ -7,5 +7,6 @@
     <string name="lumen_m_menu_density">Мәзір өлшемі</string>
     <string name="lumen_m_menu_normal">Қалыпты</string>
     <string name="lumen_m_menu_compact">Ықшам</string>
+    <string name="lumen_m_hdr_menu">Мәзір</string>
     <string name="lumen_m_focus_settings">Ақылды автофокус баптаулары</string>
 </resources>

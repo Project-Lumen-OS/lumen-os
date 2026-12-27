@@ -68,7 +68,7 @@ final class GmNotes extends GmPart {
         float w = 26 + 28 + 12 + tw + 26, h = Math.max(60, l.getHeight() + 32);
         RectF tr = new RectF(960 - w / 2, 250, 960 + w / 2, 250 + h);
         card(c, tr, Theme.Radius.MENU_PANEL_GAME_TOAST);
-        drawIcon(c, "info", tr.left + 26, tr.centerY() - 14, 28, INK);
+        drawIcon(c, GmSign.INFO, tr.left + 26, tr.centerY() - 14, 28, INK);
         c.save();
         c.translate(tr.left + 26 + 28 + 12, tr.centerY() - l.getHeight() / 2f);
         l.draw(c);
@@ -117,7 +117,7 @@ final class GmNotes extends GmPart {
         float w = 22 + 26 + 10 + tHint.measureText(t) + 22;
         RectF hr = new RectF(1880 - w, 40, 1880, 40 + 56);
         card(c, hr, Theme.Radius.MENU_PANEL_GAME_HINT);
-        drawIcon(c, "gear", hr.left + 22, hr.centerY() - 13, 26, INK);
+        drawIcon(c, GmSign.GEAR, hr.left + 22, hr.centerY() - 13, 26, INK);
         c.drawText(t, hr.left + 22 + 26 + 10, hr.centerY() + 7, tHint);
     }
 }

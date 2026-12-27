@@ -52,11 +52,6 @@ final class GmTheme {
         }
     }
 
-    /** {@link #theme(String, int, boolean, boolean)} without a console hint. */
-    static String theme(String cecName, int vendorId, boolean playback) {
-        return theme(cecName, vendorId, playback, false);
-    }
-
     static String theme(Source s, boolean consoleHint) {
         Source x = s == null ? Source.NONE : s;
         return theme(x.name, x.vendor, x.playback, consoleHint);
@@ -64,7 +59,7 @@ final class GmTheme {
 
     /**
      * Picture for the device behind the HDMI port. Consoles (lumen-hdmiports GameDevice, the one rule of every Lumen app)
-     * get their licensed controller.
+     * get their licensed controller;
      * a computer never gets a gamepad: a Mac (name says Mac, MacBook, iMac or Apple) the Apple icon,
      * a Windows PC (Windows, Microsoft, PC as a word) the Windows icon. A device that names nothing known gets the
      * generic gamepad when {@code consoleHint} (it asks for game mode itself with ALLM, or the user marked the input

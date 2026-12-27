@@ -15,11 +15,11 @@ final class GmMotion {
     /** Popup focus move. */
     private static final long ROW_MS = 200;
 
-    private final Map<String, Long> focusAt = new HashMap<>(), blurAt = new HashMap<>();
+    private final Map<GmSpot, Long> focusAt = new HashMap<>(), blurAt = new HashMap<>();
     private long enterAt, popupAt, rowAt;
     private int rowFrom = -1;
 
-    GmMotion(String focused, long now) { focusAt.put(focused, now); }
+    GmMotion(GmSpot focused, long now) { focusAt.put(focused, now); }
 
     static float ease(float t) {
         t = Math.max(0f, Math.min(1f, t));
@@ -33,30 +33,26 @@ final class GmMotion {
     /** What the menu still has to go to its place, 1..0. */
     float toEnter(long now) { return 1 - ease((now - enterAt) / 340f); }
 
-    void focusMoved(String from, String to, long now) {
-        blurAt.put(from, now);
+    void focusMoved(GmSpot from, GmSpot to, long now) {
+        if (from != null) blurAt.put(from, now);
         focusAt.remove(from);
         focusAt.put(to, now);
         blurAt.remove(to);
     }
 
-    /** The element that has the focus look, null for none. */
-    String focused() {
-        String cur = null;
-        for (String id : focusAt.keySet()) cur = id;
-        return cur;
-    }
+    /** What has the focus look, null for nothing. */
+    GmSpot focused() { return focusAt.isEmpty() ? null : focusAt.keySet().iterator().next(); }
 
-    boolean focused(String id) { return focusAt.containsKey(id); }
+    boolean focused(GmSpot at) { return focusAt.containsKey(at); }
 
-    /** Focus progress 0..1 of element {@code id}: it grows in the focused one and falls in the one that it left. */
-    float focus(String id, long now) {
-        Long f = focusAt.get(id);
+    /** Focus progress 0..1 of {@code at}: it grows in the focused one and falls in the one that it left. */
+    float focus(GmSpot at, long now) {
+        Long f = focusAt.get(at);
         if (f != null) return ease((now - f) / (float) FOCUS_MS);
-        Long b = blurAt.get(id);
+        Long b = blurAt.get(at);
         if (b != null) {
             float t = (now - b) / (float) FOCUS_MS;
-            if (t >= 1) { blurAt.remove(id); return 0; }
+            if (t >= 1) { blurAt.remove(at); return 0; }
             return 1 - ease(t);
         }
         return 0;

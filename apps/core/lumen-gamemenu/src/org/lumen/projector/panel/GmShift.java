@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.menu.Arrow;
+
 /** The numbers of the screen shift (stock ScreenOffsetDialog): the 21:9 or 32:9 picture as a band on the lines of the UI and of the panel. Plain Java. */
 final class GmShift {
     private GmShift() {}
@@ -20,9 +22,9 @@ final class GmShift {
     }
 
     /** UP / DOWN: the band top 3 lines up or down, kept on the screen (stock dispatchKeyEvent); other keys: as is. */
-    static int nudge(int top, int height, int d) {
-        if (d == GmFocus.UP) return Math.max(0, top - STEP);
-        if (d == GmFocus.DOWN) return Math.max(0, Math.min(UI_LINES - height, top + STEP));
+    static int nudge(int top, int height, Arrow key) {
+        if (key == Arrow.UP) return Math.max(0, top - STEP);
+        if (key == Arrow.DOWN) return Math.max(0, Math.min(UI_LINES - height, top + STEP));
         return top;
     }
 

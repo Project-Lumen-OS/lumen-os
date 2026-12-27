@@ -324,7 +324,7 @@ final class Gm3dTest {
         s.centerX = 0.05f; s.centerY = -0.07f;
         float[] model = new float[16], vp = new float[16], cam = new float[3];
         Gm3dMotion.camera(s, 0, 0, model, vp, cam);
-        float[] o = Gm3dMotion.project(model, vp, 0, 0, 0);
+        float[] o = project(model, vp, 0, 0, 0);
         ok(o[3] > 0 && Math.abs(o[0] / o[3] + 0.05f) < 1e-4 && Math.abs(o[1] / o[3] - 0.07f) < 1e-4,
                 "origin projects to minus the hero centre (" + o[0] / o[3] + ", " + o[1] / o[3] + ")");
         ok(Math.abs(cam[1] - 2 * (float) Math.sin(Math.toRadians(16))) < 1e-5 && Math.abs(cam[2] - 2 * (float) Math.cos(Math.toRadians(16))) < 1e-5,
@@ -338,7 +338,7 @@ final class Gm3dTest {
         // farther away (a side view) the centre shift shrinks with the distance, as the render's view offset
         s.dist = new float[] {4, 4, 4, 4};
         Gm3dMotion.camera(s, 0, 0, model, vp, cam);
-        o = Gm3dMotion.project(model, vp, 0, 0, 0);
+        o = project(model, vp, 0, 0, 0);
         ok(Math.abs(o[0] / o[3] + 0.025f) < 1e-4 && Math.abs(o[1] / o[3] - 0.035f) < 1e-4, "centre shift at twice the distance (" + o[0] / o[3] + ")");
         s.dist = new float[] {2, 2, 2, 2};
         Gm3dMotion.camera(s, 22, 0.5f, model, vp, cam);
@@ -349,7 +349,7 @@ final class Gm3dTest {
     @Test void theGate() {
         Gm3dGate.sBroken = false;
         Gm3dGate g = new Gm3dGate();
-        ok(g.state() == Gm3dGate.OFF && !g.still() && !g.live(), "starts off");
+        ok(!g.pending() && !g.still() && !g.live(), "starts off");
         ok(g.begin("ps", true, true, 1000), "model tried first");
         ok(g.pending() && !g.still(), "pending: the picture holds the card and nothing is decided");
         ok(!g.timedOut(1000 + Gm3dGate.READY_MS - 1), "no timeout before READY_MS");
@@ -388,8 +388,17 @@ final class Gm3dTest {
         g = new Gm3dGate();
         g.begin("ps", true, true, 0);
         g.off();
-        ok(g.state() == Gm3dGate.OFF && !g.still() && !g.pending(), "computer: neither");
+        ok(!g.live() && !g.still() && !g.pending(), "computer: neither");
         ok(!g.failed("ps", false), "failure after the card left the console: nothing changes");
         ok(!g.timedOut(99_999), "no timeout when off");
+    }
+
+    /** Clip-space position of model-space point p. */
+    private static float[] project(float[] model, float[] viewProj, float x, float y, float z) {
+        float[] m = new float[16];
+        Gm3dMotion.mul(m, viewProj, model);
+        float[] o = new float[4];
+        for (int r = 0; r < 4; r++) o[r] = m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r];
+        return o;
     }
 }

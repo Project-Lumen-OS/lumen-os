@@ -1,71 +1,69 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.menu.Arrow;
+
 /** Where a key of the remote leads: over the dock and the presets, in a popup, and with the crosshair. Plain Java. */
 final class GmFocus {
     private GmFocus() {}
 
-    static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
-    static final int Z_DOCK = 0, Z_PRESETS = 1;
+    enum Zone { DOCK, PRESETS }
+
+    /** The tile or the preset with the focus, and the tile that DOWN from the presets goes back to. */
+    record Place(Zone zone, int at, int lastDock) {}
 
     /**
-     * Next focus {zone, index, rememberedDockIndex} for a D-pad key. Dock: LEFT / RIGHT along the tiles (no wrap),
+     * Where {@code key} leads from {@code p}. Dock: LEFT / RIGHT along the tiles (no wrap),
      * UP to the preset below the tile's third of the dock. Presets: LEFT / RIGHT, DOWN back to the remembered tile.
      */
-    static int[] move(int zone, int idx, int lastDock, int key, int tiles, int presets) {
-        if (tiles <= 0) return new int[] {Z_PRESETS, Math.max(0, Math.min(idx, presets - 1)), 0};
-        if (zone == Z_DOCK) {
-            switch (key) {
-                case LEFT: return new int[] {Z_DOCK, Math.max(0, idx - 1), Math.max(0, idx - 1)};
-                case RIGHT: return new int[] {Z_DOCK, Math.min(tiles - 1, idx + 1), Math.min(tiles - 1, idx + 1)};
-                case UP: return new int[] {Z_PRESETS, presetBelow(idx, tiles, presets), idx};
-                default: return new int[] {Z_DOCK, idx, idx};
-            }
+    static Place move(Place p, Arrow key, int tiles, int presets) {
+        if (tiles <= 0) return new Place(Zone.PRESETS, clamp(p.at, presets), 0);
+        int step = key == Arrow.LEFT ? -1 : key == Arrow.RIGHT ? 1 : 0;
+        if (p.zone == Zone.DOCK) {
+            if (key == Arrow.UP) return new Place(Zone.PRESETS, presetBelow(p.at, tiles, presets), p.at);
+            int at = clamp(p.at + step, tiles);
+            return new Place(Zone.DOCK, at, at);
         }
-        switch (key) {
-            case LEFT: return new int[] {Z_PRESETS, Math.max(0, idx - 1), lastDock};
-            case RIGHT: return new int[] {Z_PRESETS, Math.min(presets - 1, idx + 1), lastDock};
-            case DOWN: return new int[] {Z_DOCK, Math.max(0, Math.min(tiles - 1, lastDock)), lastDock};
-            default: return new int[] {Z_PRESETS, idx, lastDock};
-        }
+        if (key == Arrow.DOWN) return new Place(Zone.DOCK, clamp(p.lastDock, tiles), p.lastDock);
+        return new Place(Zone.PRESETS, clamp(p.at + step, presets), p.lastDock);
     }
 
-    static int presetBelow(int idx, int tiles, int presets) {
-        if (presets <= 0) return 0;
-        return Math.max(0, Math.min(presets - 1, idx * presets / Math.max(1, tiles)));
-    }
+    private static int clamp(int at, int count) { return Math.max(0, Math.min(count - 1, at)); }
+
+    static int presetBelow(int tile, int tiles, int presets) { return clamp(tile * presets / Math.max(1, tiles), presets); }
 
     /** Popup list: UP / DOWN clamp; returns the new row. */
-    static int popupMove(int row, int key, int rows) {
-        if (key == UP) return Math.max(0, row - 1);
-        if (key == DOWN) return Math.min(rows - 1, row + 1);
+    static int popupMove(int row, Arrow key, int rows) {
+        if (key == Arrow.UP) return Math.max(0, row - 1);
+        if (key == Arrow.DOWN) return Math.min(rows - 1, row + 1);
         return row;
     }
 
     // ---- the crosshair: its popup (the switch, styles 5 x 2, colours, move) and its place on the screen
-    static final int AIM_ROW_TOGGLE = 0, AIM_ROW_STYLE = 1, AIM_ROW_COLOUR = 2, AIM_ROW_MOVE = 3, AIM_ROWS = 4;
+    enum AimRow { TOGGLE, STYLE, COLOUR, MOVE }
+
+    /** The row with the focus, and the style and the colour that are chosen. */
+    record Aim(AimRow row, int style, int colour) {}
+
     static final int AIM_STYLES = 10, AIM_COLS = 5;
     /** Colours of the crosshair, the stock default #51E915 first. */
     static final int[] AIM_COLOURS = {0xFF51E915, 0xFFFFE600, 0xFF1A8DF2, 0xFFF62522, 0xFFFFFFFF};
 
     /**
-     * Crosshair popup key {row, style, colour}: in the style grid LEFT / RIGHT walk all styles (wrapping), DOWN on the
+     * A key in the popup of the crosshair: in the style grid LEFT / RIGHT walk all styles (wrapping), DOWN on the
      * first line goes to the second line, UP on the second line to the first; in the colours LEFT / RIGHT wrap; other
      * UP / DOWN move between rows.
      */
-    static int[] aimMove(int row, int style, int colour, int key) {
-        if (row == AIM_ROW_STYLE) {
-            if (key == LEFT) return new int[] {row, (style + AIM_STYLES - 1) % AIM_STYLES, colour};
-            if (key == RIGHT) return new int[] {row, (style + 1) % AIM_STYLES, colour};
-            if (key == DOWN && style < AIM_COLS) return new int[] {row, style + AIM_COLS, colour};
-            if (key == UP && style >= AIM_COLS) return new int[] {row, style - AIM_COLS, colour};
+    static Aim aimMove(Aim a, Arrow key) {
+        int step = key == Arrow.LEFT ? -1 : key == Arrow.RIGHT ? 1 : 0;
+        if (a.row == AimRow.STYLE) {
+            if (step != 0) return new Aim(a.row, Math.floorMod(a.style + step, AIM_STYLES), a.colour);
+            if (key == Arrow.DOWN && a.style < AIM_COLS) return new Aim(a.row, a.style + AIM_COLS, a.colour);
+            if (key == Arrow.UP && a.style >= AIM_COLS) return new Aim(a.row, a.style - AIM_COLS, a.colour);
         }
-        if (row == AIM_ROW_COLOUR) {
-            int n = AIM_COLOURS.length;
-            if (key == LEFT) return new int[] {row, style, (colour + n - 1) % n};
-            if (key == RIGHT) return new int[] {row, style, (colour + 1) % n};
-        }
-        return new int[] {popupMove(row, key, AIM_ROWS), style, colour};
+        if (a.row == AimRow.COLOUR && step != 0) return new Aim(a.row, a.style, Math.floorMod(a.colour + step, AIM_COLOURS.length));
+        AimRow[] rows = AimRow.values();
+        return new Aim(rows[popupMove(a.row.ordinal(), key, rows.length)], a.style, a.colour);
     }
 
     /**
@@ -86,9 +84,9 @@ final class GmFocus {
     /** The crosshair in design px (1920 x 1080): 6 px per key, kept 80 px off the edges. */
     static final int AIM_STEP = 6, AIM_MIN_X = 80, AIM_MAX_X = 1840, AIM_MIN_Y = 80, AIM_MAX_Y = 1000;
 
-    static int[] aimNudge(int x, int y, int key) {
-        int dx = key == LEFT ? -AIM_STEP : key == RIGHT ? AIM_STEP : 0;
-        int dy = key == UP ? -AIM_STEP : key == DOWN ? AIM_STEP : 0;
+    static int[] aimNudge(int x, int y, Arrow key) {
+        int dx = key == Arrow.LEFT ? -AIM_STEP : key == Arrow.RIGHT ? AIM_STEP : 0;
+        int dy = key == Arrow.UP ? -AIM_STEP : key == Arrow.DOWN ? AIM_STEP : 0;
         return new int[] {Math.max(AIM_MIN_X, Math.min(AIM_MAX_X, x + dx)), Math.max(AIM_MIN_Y, Math.min(AIM_MAX_Y, y + dy))};
     }
 }

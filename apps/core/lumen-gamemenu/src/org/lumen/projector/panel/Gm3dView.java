@@ -113,9 +113,6 @@ final class Gm3dView extends TextureView implements TextureView.SurfaceTextureLi
         setLayerPaint(p);
     }
 
-    /** Render harness: hold the pose at {@code yawDeg} from the hero pose (NaN: move again). */
-    void freeze(float yawDeg) { gl().post(() -> s.frozen = yawDeg); }
-
     @Override public void onVisibilityAggregated(boolean visible) {
         super.onVisibilityAggregated(visible);
         gl().post(() -> s.setRunning(visible));
@@ -155,7 +152,6 @@ final class Gm3dView extends TextureView implements TextureView.SurfaceTextureLi
         private long t0, asked;
         private boolean uploaded, shown, running = true, posted, dead;
         private String loadInfo = "";
-        float frozen = Float.NaN;
         // frame pacing of the shown theme, logged when it goes (a check on the projector: logcat -s LumenGameMenu)
         private int drawn, late;
         private long firstNs, lastNs, cpuNs;
@@ -296,8 +292,8 @@ final class Gm3dView extends TextureView implements TextureView.SurfaceTextureLi
                 if (!shown) t0 = frameTimeNanos / 1_000_000L;   // the turn starts on the first frame on screen
                 long c0 = System.nanoTime();
                 long t = frameTimeNanos / 1_000_000L - t0;
-                float yaw = Float.isNaN(frozen) ? Gm3dMotion.yawAt(t) : frozen;
-                float bob = Float.isNaN(frozen) ? Gm3dMotion.bobAt(t) : 0f;
+                float yaw = Gm3dMotion.yawAt(t);
+                float bob = Gm3dMotion.bobAt(t);
                 r.draw(yaw, bob);
                 if (!shown) Gm3dRenderer.check("first frame");
                 if (!EGL14.eglSwapBuffers(dpy, surf)) {

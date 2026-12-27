@@ -145,6 +145,18 @@ final class Gm3dModel {
         b.getInt();
         int vbase = b.getInt(), ibase = b.getInt();
         need(vbase > 32 && vbase <= ibase && ibase <= b.limit() && vbase % 4 == 0 && ibase % 4 == 0, "blob offsets");
+        Scene s = scene(b, nl);
+        Texture[] tex = new Texture[nt];
+        for (int i = 0; i < nt; i++) tex[i] = texture(b);
+        Material[] mat = new Material[nm];
+        for (int i = 0; i < nm; i++) mat[i] = material(b, tex);
+        Draw[] dr = new Draw[nd];
+        for (int i = 0; i < nd; i++) dr[i] = draw(b, mat, vbase, ibase, i);
+        need(b.position() <= vbase, "tables overlap the blobs");
+        return new Gm3dModel(s, tex, mat, dr);
+    }
+
+    private static Scene scene(ByteBuffer b, int nl) throws Format {
         Scene s = new Scene();
         s.fov = f(b, "fov");
         s.elev = f(b, "elevation");
@@ -178,82 +190,81 @@ final class Gm3dModel {
         }
         for (int k = 0; k < 3; k++) { s.posScale[k] = f(b, "scale"); need(s.posScale[k] > 0, "scale"); }
         for (int k = 0; k < 3; k++) s.posOffset[k] = f(b, "offset");
-        Texture[] tex = new Texture[nt];
-        for (int i = 0; i < nt; i++) {
-            need(b.remaining() >= 12, "texture header");
-            Texture t = new Texture();
-            t.format = b.getInt();
-            int levels = u16(b);
-            t.width = u16(b);
-            t.height = u16(b);
-            t.flags = u16(b);
-            need(knownFormat(t.format), "texture format 0x" + Integer.toHexString(t.format));
-            need(t.width >= 1 && t.height >= 1 && t.width <= MAX_TEX_SIZE && t.height <= MAX_TEX_SIZE, "texture size");
-            int full = 1 + (31 - Integer.numberOfLeadingZeros(Math.max(t.width, t.height)));
-            need(levels == full && levels <= MAX_LEVELS, "texture levels");
-            t.levels = new ByteBuffer[levels];
-            for (int l = 0; l < levels; l++) {
-                need(b.remaining() >= 4, "texture level");
-                int size = b.getInt();
-                need(size == levelBytes(t.format, Math.max(1, t.width >> l), Math.max(1, t.height >> l)), "level size");
-                t.levels[l] = slice(b, b.position(), size, "texture level");
-                b.position(b.position() + size);
-                while (b.position() % 4 != 0) b.get();
-            }
-            tex[i] = t;
+        return s;
+    }
+
+    private static Texture texture(ByteBuffer b) throws Format {
+        need(b.remaining() >= 12, "texture header");
+        Texture t = new Texture();
+        t.format = b.getInt();
+        int levels = u16(b);
+        t.width = u16(b);
+        t.height = u16(b);
+        t.flags = u16(b);
+        need(knownFormat(t.format), "texture format 0x" + Integer.toHexString(t.format));
+        need(t.width >= 1 && t.height >= 1 && t.width <= MAX_TEX_SIZE && t.height <= MAX_TEX_SIZE, "texture size");
+        int full = 1 + (31 - Integer.numberOfLeadingZeros(Math.max(t.width, t.height)));
+        need(levels == full && levels <= MAX_LEVELS, "texture levels");
+        t.levels = new ByteBuffer[levels];
+        for (int l = 0; l < levels; l++) {
+            need(b.remaining() >= 4, "texture level");
+            int size = b.getInt();
+            need(size == levelBytes(t.format, Math.max(1, t.width >> l), Math.max(1, t.height >> l)), "level size");
+            t.levels[l] = slice(b, b.position(), size, "texture level");
+            b.position(b.position() + size);
+            while (b.position() % 4 != 0) b.get();
         }
-        Material[] mat = new Material[nm];
-        for (int i = 0; i < nm; i++) {
-            need(b.remaining() >= 68, "material");
-            Material m = new Material();
-            for (int k = 0; k < 4; k++) m.base[k] = f(b, "base colour");
-            for (int k = 0; k < 3; k++) m.emissive[k] = f(b, "emissive");
-            m.roughness = f(b, "roughness");
-            m.metalness = f(b, "metalness");
-            m.normalScaleX = f(b, "normal scale");
-            m.normalScaleY = f(b, "normal scale");
-            m.aoIntensity = f(b, "ao");
-            m.aoConst = f(b, "ao");
-            m.clearcoat = f(b, "clearcoat");
-            m.clearcoatRoughness = f(b, "clearcoat");
-            m.baseTex = b.getShort();
-            m.normalTex = b.getShort();
-            m.ormTex = b.getShort();
-            m.flags = u16(b);
-            need(m.roughness >= 0 && m.roughness <= 1 && m.metalness >= 0 && m.metalness <= 1, "material range");
-            for (int t : new int[] {m.baseTex, m.normalTex, m.ormTex}) need(t >= -1 && t < nt, "material texture");
-            need(m.normalTex < 0 || tex[m.normalTex].format == RG11_EAC, "normal map format");
-            need((m.flags & (M_ROUGH_MAP | M_METAL_MAP | M_AO_MAP)) == 0 || m.ormTex >= 0, "orm map missing");
-            mat[i] = m;
-        }
-        Draw[] dr = new Draw[nd];
-        int vblob = ibase - vbase, iblob = b.limit() - ibase;
-        for (int i = 0; i < nd; i++) {
-            need(b.remaining() >= 32, "draw");
-            Draw d = new Draw();
-            d.material = u16(b);
-            d.format = u16(b);
-            d.vertexCount = b.getInt();
-            d.indexCount = b.getInt();
-            d.indexSize = b.getInt();
-            int voff = b.getInt(), vsize = b.getInt(), ioff = b.getInt(), isize = b.getInt();
-            need(d.material < nm && (d.format & ~(V_UV | V_TANGENT)) == 0, "draw material or format");
-            Material m = mat[d.material];
-            need((m.baseTex < 0 && m.normalTex < 0 && m.ormTex < 0) || (d.format & V_UV) != 0, "maps without UVs");
-            need(d.vertexCount >= 3 && d.vertexCount <= MAX_VERTICES && d.indexCount >= 3
-                    && d.indexCount <= MAX_INDICES && d.indexCount % 3 == 0, "draw counts");
-            need(indexSizeOk(d.indexSize, d.vertexCount), "index size");
-            need(vsize == d.vertexCount * d.stride() && isize == d.indexCount * d.indexSize, "draw sizes");
-            need(voff >= 0 && (long) voff + vsize <= vblob && ioff >= 0 && (long) ioff + isize <= iblob, "draw range");
-            d.vertices = slice(b, vbase + voff, vsize, "vertices");
-            d.indices = slice(b, ibase + ioff, isize, "indices");
-            // every index must name a vertex of its draw (the GPU never reads outside the buffer)
-            long max = maxIndex(d);
-            if (max >= d.vertexCount) throw new Format("index " + max + " >= " + d.vertexCount + " in draw " + i);
-            dr[i] = d;
-        }
-        need(b.position() <= vbase, "tables overlap the blobs");
-        return new Gm3dModel(s, tex, mat, dr);
+        return t;
+    }
+
+    private static Material material(ByteBuffer b, Texture[] tex) throws Format {
+        need(b.remaining() >= 68, "material");
+        Material m = new Material();
+        for (int k = 0; k < 4; k++) m.base[k] = f(b, "base colour");
+        for (int k = 0; k < 3; k++) m.emissive[k] = f(b, "emissive");
+        m.roughness = f(b, "roughness");
+        m.metalness = f(b, "metalness");
+        m.normalScaleX = f(b, "normal scale");
+        m.normalScaleY = f(b, "normal scale");
+        m.aoIntensity = f(b, "ao");
+        m.aoConst = f(b, "ao");
+        m.clearcoat = f(b, "clearcoat");
+        m.clearcoatRoughness = f(b, "clearcoat");
+        m.baseTex = b.getShort();
+        m.normalTex = b.getShort();
+        m.ormTex = b.getShort();
+        m.flags = u16(b);
+        need(m.roughness >= 0 && m.roughness <= 1 && m.metalness >= 0 && m.metalness <= 1, "material range");
+        for (int t : new int[] {m.baseTex, m.normalTex, m.ormTex}) need(t >= -1 && t < tex.length, "material texture");
+        need(m.normalTex < 0 || tex[m.normalTex].format == RG11_EAC, "normal map format");
+        need((m.flags & (M_ROUGH_MAP | M_METAL_MAP | M_AO_MAP)) == 0 || m.ormTex >= 0, "orm map missing");
+        return m;
+    }
+
+    /** Draw {@code i}: its vertices lie in the blob from {@code vbase}, its indices in the one from {@code ibase}. */
+    private static Draw draw(ByteBuffer b, Material[] mat, int vbase, int ibase, int i) throws Format {
+        need(b.remaining() >= 32, "draw");
+        Draw d = new Draw();
+        d.material = u16(b);
+        d.format = u16(b);
+        d.vertexCount = b.getInt();
+        d.indexCount = b.getInt();
+        d.indexSize = b.getInt();
+        int voff = b.getInt(), vsize = b.getInt(), ioff = b.getInt(), isize = b.getInt();
+        need(d.material < mat.length && (d.format & ~(V_UV | V_TANGENT)) == 0, "draw material or format");
+        Material m = mat[d.material];
+        need((m.baseTex < 0 && m.normalTex < 0 && m.ormTex < 0) || (d.format & V_UV) != 0, "maps without UVs");
+        need(d.vertexCount >= 3 && d.vertexCount <= MAX_VERTICES && d.indexCount >= 3
+                && d.indexCount <= MAX_INDICES && d.indexCount % 3 == 0, "draw counts");
+        need(indexSizeOk(d.indexSize, d.vertexCount), "index size");
+        need(vsize == d.vertexCount * d.stride() && isize == d.indexCount * d.indexSize, "draw sizes");
+        need(voff >= 0 && (long) voff + vsize <= ibase - vbase && ioff >= 0 && (long) ioff + isize <= b.limit() - ibase, "draw range");
+        d.vertices = slice(b, vbase + voff, vsize, "vertices");
+        d.indices = slice(b, ibase + ioff, isize, "indices");
+        // every index must name a vertex of its draw (the GPU never reads outside the buffer)
+        long max = maxIndex(d);
+        if (max >= d.vertexCount) throw new Format("index " + max + " >= " + d.vertexCount + " in draw " + i);
+        return d;
     }
 
     /** The largest index of a draw (bulk copy, then a plain array loop: cheap before the JIT warms up). */

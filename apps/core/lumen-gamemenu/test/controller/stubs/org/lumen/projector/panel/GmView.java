@@ -11,15 +11,15 @@ import android.view.View;
 final class GmView extends View {
     final GmController ctl;
     int popupRows;
-    String focus;
+    GmSpot focus;
 
     GmView(Context c, GmController ctl) { super(c); this.ctl = ctl; }
 
     void enter() { }
     void exit(Runnable end) { if (end != null) end.run(); }
     void release() { }
-    void onFocusMoved(String from, String to) { focus = to; invalidate(); }
-    void syncFocus(String id) { focus = id; }
+    void onFocusMoved(GmSpot from, GmSpot to) { focus = to; invalidate(); }
+    void syncFocus(GmSpot at) { focus = at; }
     void onPopup() { invalidate(); }
     void onPopupRow(int from, int to) { popupRows++; invalidate(); }
 }

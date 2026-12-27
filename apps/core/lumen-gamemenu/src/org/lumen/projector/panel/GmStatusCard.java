@@ -67,7 +67,8 @@ final class GmStatusCard extends GmPart {
                 c.drawBitmap(b, null, r, fill);
             }
         } else {
-            Drawable d = icons.get("pc:" + ctl.theme);
+            GmSign computer = GmSign.computer(ctl.theme);
+            Drawable d = computer == null ? null : icons.get(computer);
             if (d != null) {
                 float sz = 92;
                 d.setBounds(Math.round(slot.centerX() - sz / 2), Math.round(slot.centerY() - sz / 2),
@@ -119,10 +120,10 @@ final class GmStatusCard extends GmPart {
         String hdr = GmTexts.hdr(s.hdr);
         if (hdr != null) l.add(chip(hdr, s.hdr == GmModel.HDR_SDR ? 0 : 1, false, false));
         if (Boolean.TRUE.equals(s.allm)) l.add(chip("ALLM", 1, true, false));
-        if (GameMenu.CAPS.visible(GmModel.VRR) && ctl.state.get(GmModel.VRR) == 1) l.add(chip("VRR", 2, false, false));
-        int lat = ctl.state.get(GmModel.LAT);
+        if (GameMenu.CAPS.visible(GmItem.VRR) && ctl.state.get(GmItem.VRR) == 1) l.add(chip("VRR", 2, false, false));
+        int lat = ctl.state.get(GmItem.LAT);
         if (lat != GmModel.BAD) {
-            l.add(chip(cx.getString(lat == 1 ? R.string.lumen_gm_lat_1 : R.string.lumen_gm_lat_0), lat == 1 ? 2 : 0, false, true));
+            l.add(chip(GmTexts.option(cx, GmItem.LAT, lat), lat == 1 ? 2 : 0, false, true));
         }
         return l;
     }
@@ -144,7 +145,7 @@ final class GmStatusCard extends GmPart {
             tx += 15;
         }
         if (ch.zap) {
-            Drawable d = icons.get("chip:zap");
+            Drawable d = icons.get(GmSign.SPEED);
             if (d != null) {
                 d.setBounds(Math.round(tx - 2), Math.round(y + 8), Math.round(tx + 16), Math.round(y + 26));
                 d.setTint(fg);

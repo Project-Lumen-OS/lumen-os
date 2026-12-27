@@ -55,7 +55,7 @@ final class GmView extends View implements Gm3dView.Listener {
         super(c);
         this.ctl = ctl;
         setWillNotDraw(false);
-        motion = new GmMotion(ctl.focusId(), SystemClock.uptimeMillis());
+        motion = new GmMotion(ctl.focused(), SystemClock.uptimeMillis());
         status = new GmStatusCard(c, ctl, motion, icons);
         dock = new GmDock(c, ctl, motion, icons);
         popup = new GmPopup(c, ctl, motion, icons, dock);
@@ -86,7 +86,7 @@ final class GmView extends View implements Gm3dView.Listener {
         fade.setAlpha(0f);
         fade.animate().alpha(1f).setDuration(Theme.Motion.MS240).setInterpolator(Curves.EASE_OUT).start();
         if (!ctl.theme.equals(pictureTheme)) startPicture(ctl.theme);   // a first draw before enter() may have started it
-        icons.start(ctl.focusId());
+        icons.start(ctl.focused());
         invalidate();
     }
 
@@ -144,7 +144,7 @@ final class GmView extends View implements Gm3dView.Listener {
         icons.release();
     }
 
-    void onFocusMoved(String from, String to) {
+    void onFocusMoved(GmSpot from, GmSpot to) {
         motion.focusMoved(from, to, SystemClock.uptimeMillis());
         icons.rest(from);
         icons.start(to);
@@ -152,9 +152,8 @@ final class GmView extends View implements Gm3dView.Listener {
     }
 
     /** The focused element changed without a key (a tile was hidden): move the focus look to it. */
-    void syncFocus(String id) {
-        String cur = motion.focused();
-        if (cur == null || !cur.equals(id)) onFocusMoved(cur == null ? "none" : cur, id);
+    void syncFocus(GmSpot at) {
+        if (motion.focused() != at) onFocusMoved(motion.focused(), at);
     }
 
     void onPopup() {

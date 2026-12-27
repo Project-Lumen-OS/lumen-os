@@ -7,5 +7,6 @@
     <string name="lumen_m_menu_density">Розмір меню</string>
     <string name="lumen_m_menu_normal">Звичайний</string>
     <string name="lumen_m_menu_compact">Компактний</string>
+    <string name="lumen_m_hdr_menu">Меню</string>
     <string name="lumen_m_focus_settings">Налаштування розумного автофокуса</string>
 </resources>

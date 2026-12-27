@@ -10,13 +10,13 @@ final class GmMotionTest {
     private static final long T = 5_000_000;
 
     private static GmMotion resting() {
-        GmMotion m = new GmMotion("t:lat", T - 10_000);
+        GmMotion m = new GmMotion(GmItem.LAT, T - 10_000);
         m.entered(T - 10_000);
         return m;
     }
 
     @Test void theMenuComesInOnce() {
-        GmMotion m = new GmMotion("t:lat", T);
+        GmMotion m = new GmMotion(GmItem.LAT, T);
         m.entered(T);
         assertThat(m.toEnter(T)).isEqualTo(1f);
         assertThat(m.toEnter(T + 100)).isGreaterThan(m.toEnter(T + 200));
@@ -27,30 +27,30 @@ final class GmMotionTest {
 
     @Test void theFocusGrowsWhereItGoesAndFallsWhereItWas() {
         GmMotion m = resting();
-        assertThat(m.focus("t:lat", T)).isEqualTo(1f);
-        assertThat(m.focus("t:vrr", T)).isEqualTo(0f);
-        m.focusMoved("t:lat", "t:vrr", T);
-        assertThat(m.focused()).isEqualTo("t:vrr");
-        assertThat(m.focus("t:vrr", T)).isEqualTo(0f);
-        assertThat(m.focus("t:lat", T)).isEqualTo(1f);
-        assertThat(m.focus("t:vrr", T + 150)).isWithin(1e-6f).of(0.875f);
-        assertThat(m.focus("t:lat", T + 150)).isWithin(1e-6f).of(0.125f);
+        assertThat(m.focus(GmItem.LAT, T)).isEqualTo(1f);
+        assertThat(m.focus(GmItem.VRR, T)).isEqualTo(0f);
+        m.focusMoved(GmItem.LAT, GmItem.VRR, T);
+        assertThat(m.focused()).isEqualTo(GmItem.VRR);
+        assertThat(m.focus(GmItem.VRR, T)).isEqualTo(0f);
+        assertThat(m.focus(GmItem.LAT, T)).isEqualTo(1f);
+        assertThat(m.focus(GmItem.VRR, T + 150)).isWithin(1e-6f).of(0.875f);
+        assertThat(m.focus(GmItem.LAT, T + 150)).isWithin(1e-6f).of(0.125f);
         assertThat(m.running(T + 150)).isTrue();
-        assertThat(m.focus("t:vrr", T + 300)).isEqualTo(1f);
-        assertThat(m.focus("t:lat", T + 300)).isEqualTo(0f);
+        assertThat(m.focus(GmItem.VRR, T + 300)).isEqualTo(1f);
+        assertThat(m.focus(GmItem.LAT, T + 300)).isEqualTo(0f);
         assertThat(m.running(T + 320)).isFalse();
     }
 
     /** Back before the fall is over: the element grows anew, and the other one falls. */
     @Test void theFocusCanTurnBack() {
         GmMotion m = resting();
-        m.focusMoved("t:lat", "p:0", T);
-        m.focusMoved("p:0", "t:lat", T + 60);
-        assertThat(m.focused("t:lat")).isTrue();
-        assertThat(m.focused("p:0")).isFalse();
-        assertThat(m.focus("t:lat", T + 60)).isEqualTo(0f);
-        assertThat(m.focus("t:lat", T + 360)).isEqualTo(1f);
-        assertThat(m.focus("p:0", T + 360)).isEqualTo(0f);
+        m.focusMoved(GmItem.LAT, GmPreset.COMPETE, T);
+        m.focusMoved(GmPreset.COMPETE, GmItem.LAT, T + 60);
+        assertThat(m.focused(GmItem.LAT)).isTrue();
+        assertThat(m.focused(GmPreset.COMPETE)).isFalse();
+        assertThat(m.focus(GmItem.LAT, T + 60)).isEqualTo(0f);
+        assertThat(m.focus(GmItem.LAT, T + 360)).isEqualTo(1f);
+        assertThat(m.focus(GmPreset.COMPETE, T + 360)).isEqualTo(0f);
     }
 
     /** The row with the focus is lit at once when the popup opens, and fades only on its way to another row. */

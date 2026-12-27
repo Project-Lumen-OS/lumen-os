@@ -7,5 +7,6 @@
     <string name="lumen_m_menu_density">Menügröße</string>
     <string name="lumen_m_menu_normal">Standard</string>
     <string name="lumen_m_menu_compact">Kompakt</string>
+    <string name="lumen_m_hdr_menu">Menü</string>
     <string name="lumen_m_focus_settings">Intelligenter Autofokus</string>
 </resources>

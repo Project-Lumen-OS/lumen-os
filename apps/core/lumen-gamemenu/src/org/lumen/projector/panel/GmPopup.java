@@ -23,6 +23,8 @@ import java.util.List;
 
 /** The popup above the focused tile: the values of a row, or the page of the crosshair. */
 final class GmPopup extends GmPart {
+    /** Between the cells of the crosshair's styles. */
+    private static final float AIM_GAP = 10;
     private final GmDock dock;
     private final Paint aimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint tValue, tPopHead, tPopDesc, tRow, tBadge, tSmallLabel;
@@ -39,15 +41,15 @@ final class GmPopup extends GmPart {
     }
 
     void draw(Canvas c, long now) {
-        String k = ctl.popup;
+        GmItem k = ctl.popup;
         RectF tr = dock.tileRects.get(k);
         if (tr == null) return;
-        boolean aim = GmModel.AIM.equals(k);
+        boolean aim = k == GmItem.AIM;
         float w = aim ? 520 : 420, pad = 16, inner = w - 2 * pad;
-        String head = cx.getString(GmTexts.title(k));
+        String head = cx.getString(k.title);
         List<Integer> opts = GmModel.options(k);
         int shown = aim ? 0 : (ctl.prow >= 0 && ctl.prow < opts.size() ? opts.get(ctl.prow) : Math.max(0, ctl.state.get(k)));
-        StaticLayout desc = wrap(GmTexts.description(cx, k, shown), tPopDesc, inner - 36, Theme.Text.MENU_BODY.line);
+        StaticLayout desc = wrap(GmTexts.about(cx, k, shown), tPopDesc, inner - 36, Theme.Text.MENU_BODY.line);
         float h = pad + 8 + 22 + 4 + 2 + Math.max(56, desc.getHeight() + 12);
         if (aim) h += 68 + 30 + 2 * 72 + 10 + 16 + 30 + 44 + 14 + 17 + 68;
         else h += opts.size() * 68;
@@ -70,7 +72,7 @@ final class GmPopup extends GmPart {
         else {
             for (int i = 0; i < opts.size(); i++) {
                 int ov = opts.get(i);
-                boolean sel = ov == ctl.state.get(k), perf = GmModel.isPerf(k, ov);
+                boolean sel = ov == ctl.state.get(k), perf = k.fast(ov);
                 RectF row = new RectF(x + pad, y, x + pad + inner, y + 68);
                 drawOptionRow(c, row, GmTexts.option(cx, k, ov), motion.row(i, ctl.prow, now), sel, perf);
                 y += 68;
@@ -120,77 +122,94 @@ final class GmPopup extends GmPart {
     private void drawAimRows(Canvas c, float x, float y, float w) {
         GmOverlays ov = ctl.overlays;
         boolean on = ov != null && ov.aimOn();
-        int style = ov == null ? 1 : ov.aimStyle(), col = ov == null ? 0 : ov.aimColour();
-        int colour = GmFocus.AIM_COLOURS[col];
-        // switch row
-        RectF row = new RectF(x, y, x + w, y + 68);
-        boolean f0 = ctl.aimRow == GmFocus.AIM_ROW_TOGGLE;
-        if (f0) { fill.setColor(ACCENT); c.drawRoundRect(row, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill); }
-        tRow.setColor(INK);
-        c.drawText(cx.getString(R.string.lumen_gm_aim), x + 18, row.centerY() + 8, tRow);
-        RectF sw = new RectF(row.right - 18 - 56, row.centerY() - 16, row.right - 18, row.centerY() + 16);
-        fill.setColor(on ? (f0 ? Theme.Color.WHITE_ART_GAME_AIM_ROWS_B : ACCENT) : Theme.Color.WHITE_ART);
-        c.drawRoundRect(sw, Theme.Radius.MENU_BAR, Theme.Radius.MENU_BAR, fill);
-        fill.setColor(on && f0 ? ACCENT : Theme.Color.WHITE);
-        c.drawCircle(on ? sw.right - 16 : sw.left + 16, sw.centerY(), 13, fill);
+        int style = ov == null ? 1 : ov.aimStyle(), colour = ov == null ? 0 : ov.aimColour();
+        drawAimSwitch(c, new RectF(x, y, x + w, y + 68), on);
         y += 68;
-        // styles
-        boolean f1 = ctl.aimRow == GmFocus.AIM_ROW_STYLE;
-        tSmallLabel.setColor(f1 ? Theme.Color.WHITE : MUTE);
-        c.drawText(cx.getString(R.string.lumen_gm_aim_style), x + 18, y + 22, tSmallLabel);
+        drawAimLabel(c, GmFocus.AimRow.STYLE, R.string.lumen_gm_aim_style, x, y);
         y += 30;
-        float gap = 10, cw = (w - 16 - 4 * gap) / 5;
-        for (int i = 0; i < GmFocus.AIM_STYLES; i++) {
-            float gx = x + 8 + (i % 5) * (cw + gap), gy = y + (i / 5) * (72 + gap);
-            RectF cell = new RectF(gx, gy, gx + cw, gy + 72);
-            boolean fc = f1 && i == style;
-            if (fc) {
-                c.save();
-                c.scale(1.08f, 1.08f, cell.centerX(), cell.centerY());
-            }
-            fill.setColor(fc ? ACCENT : Theme.Color.WHITE_ART_GAME_AIM_ROWS);
-            c.drawRoundRect(cell, Theme.Radius.MENU_TILE, Theme.Radius.MENU_TILE, fill);
-            if (i == style && !fc) ring(c, cell, Theme.Radius.MENU_TILE, Theme.Stroke.W2_5, Theme.Color.WHITE_ART_GAME_AIM_ROWS_A);
-            // the blue colour vanishes on the accent fill of the focused cell: draw that one white
-            int glyph = fc && col == 2 ? Theme.Color.WHITE : colour;
-            GmOverlays.drawAim(c, i, glyph, cell.centerX(), cell.centerY(), 46, aimPaint, false);
-            if (fc) c.restore();
-        }
-        y += 2 * 72 + gap + 16;
-        // colours
-        boolean f2 = ctl.aimRow == GmFocus.AIM_ROW_COLOUR;
-        tSmallLabel.setColor(f2 ? Theme.Color.WHITE : MUTE);
-        c.drawText(cx.getString(R.string.lumen_gm_aim_colour), x + 18, y + 22, tSmallLabel);
+        drawAimStyles(c, x + 8, y, w - 16, style, colour);
+        y += 2 * 72 + AIM_GAP + 16;
+        drawAimLabel(c, GmFocus.AimRow.COLOUR, R.string.lumen_gm_aim_colour, x, y);
         y += 30;
-        for (int i = 0; i < GmFocus.AIM_COLOURS.length; i++) {
-            float sx = x + 18 + 22 + i * (44 + 14), sy = y + 22;
-            boolean fc = f2 && i == col;
-            float rad = fc ? 22 * 1.18f : 22;
-            if (i == col || fc) {
-                fill.setColor(fc ? ACCENT : Theme.Color.WHITE_ART_GAME_AIM_ROWS_FILL);
-                c.drawCircle(sx, sy, rad + 5.5f, fill);
-                fill.setColor(Palette.alpha(PANEL, Theme.Alpha.OPAQUE));
-                c.drawCircle(sx, sy, rad + 3, fill);
-            }
-            fill.setColor(GmFocus.AIM_COLOURS[i]);
-            c.drawCircle(sx, sy, rad, fill);
-        }
+        drawAimColours(c, x + 18 + 22, y + 22, colour);
         y += 44 + 14;
         fill.setColor(Theme.Color.WHITE_ART_GAME_FILL);
         c.drawRect(x + 18, y + 8, x + w - 18, y + 9, fill);
         y += 17;
-        // move row
-        boolean f3 = ctl.aimRow == GmFocus.AIM_ROW_MOVE;
-        RectF mr = new RectF(x, y, x + w, y + 68);
-        if (f3) { fill.setColor(ACCENT); c.drawRoundRect(mr, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill); }
+        drawAimMove(c, new RectF(x, y, x + w, y + 68));
+    }
+
+    /** A row of the crosshair's popup, with its name; true: it has the focus. */
+    private boolean drawAimRow(Canvas c, GmFocus.AimRow which, RectF row, int name) {
+        boolean focused = ctl.aimRow == which;
+        if (focused) {
+            fill.setColor(ACCENT);
+            c.drawRoundRect(row, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill);
+        }
         tRow.setColor(INK);
-        c.drawText(cx.getString(R.string.lumen_gm_aim_move), x + 18, mr.centerY() + 8, tRow);
+        c.drawText(cx.getString(name), row.left + 18, row.centerY() + 8, tRow);
+        return focused;
+    }
+
+    private void drawAimSwitch(Canvas c, RectF row, boolean on) {
+        boolean focused = drawAimRow(c, GmFocus.AimRow.TOGGLE, row, R.string.lumen_gm_aim);
+        RectF sw = new RectF(row.right - 18 - 56, row.centerY() - 16, row.right - 18, row.centerY() + 16);
+        fill.setColor(!on ? Theme.Color.WHITE_ART : focused ? Theme.Color.WHITE_ART_GAME_AIM_ROWS_B : ACCENT);
+        c.drawRoundRect(sw, Theme.Radius.MENU_BAR, Theme.Radius.MENU_BAR, fill);
+        fill.setColor(on && focused ? ACCENT : Theme.Color.WHITE);
+        c.drawCircle(on ? sw.right - 16 : sw.left + 16, sw.centerY(), 13, fill);
+    }
+
+    private void drawAimLabel(Canvas c, GmFocus.AimRow which, int name, float x, float y) {
+        tSmallLabel.setColor(ctl.aimRow == which ? Theme.Color.WHITE : MUTE);
+        c.drawText(cx.getString(name), x + 18, y + 22, tSmallLabel);
+    }
+
+    private void drawAimStyles(Canvas c, float x, float y, float w, int style, int colour) {
+        float cw = (w - 4 * AIM_GAP) / 5;
+        for (int i = 0; i < GmFocus.AIM_STYLES; i++) {
+            float gx = x + (i % 5) * (cw + AIM_GAP), gy = y + (i / 5) * (72 + AIM_GAP);
+            RectF cell = new RectF(gx, gy, gx + cw, gy + 72);
+            boolean focused = i == style && ctl.aimRow == GmFocus.AimRow.STYLE;
+            if (focused) {
+                c.save();
+                c.scale(1.08f, 1.08f, cell.centerX(), cell.centerY());
+            }
+            fill.setColor(focused ? ACCENT : Theme.Color.WHITE_ART_GAME_AIM_ROWS);
+            c.drawRoundRect(cell, Theme.Radius.MENU_TILE, Theme.Radius.MENU_TILE, fill);
+            if (i == style && !focused) ring(c, cell, Theme.Radius.MENU_TILE, Theme.Stroke.W2_5, Theme.Color.WHITE_ART_GAME_AIM_ROWS_A);
+            // the blue colour vanishes on the accent fill of the focused cell: draw that one white
+            int glyph = focused && colour == 2 ? Theme.Color.WHITE : GmFocus.AIM_COLOURS[colour];
+            GmOverlays.drawAim(c, i, glyph, cell.centerX(), cell.centerY(), 46, aimPaint, false);
+            if (focused) c.restore();
+        }
+    }
+
+    /** The colours as circles, the first one around {@code x}, {@code y}. */
+    private void drawAimColours(Canvas c, float x, float y, int colour) {
+        for (int i = 0; i < GmFocus.AIM_COLOURS.length; i++) {
+            float sx = x + i * (44 + 14);
+            boolean focused = i == colour && ctl.aimRow == GmFocus.AimRow.COLOUR;
+            float rad = focused ? 22 * 1.18f : 22;
+            if (i == colour) {
+                fill.setColor(focused ? ACCENT : Theme.Color.WHITE_ART_GAME_AIM_ROWS_FILL);
+                c.drawCircle(sx, y, rad + 5.5f, fill);
+                fill.setColor(Palette.alpha(PANEL, Theme.Alpha.OPAQUE));
+                c.drawCircle(sx, y, rad + 3, fill);
+            }
+            fill.setColor(GmFocus.AIM_COLOURS[i]);
+            c.drawCircle(sx, y, rad, fill);
+        }
+    }
+
+    private void drawAimMove(Canvas c, RectF row) {
+        int colour = drawAimRow(c, GmFocus.AimRow.MOVE, row, R.string.lumen_gm_aim_move) ? Theme.Color.WHITE_ART_GAME_T_VALUE : MUTE;
         if (ctl.moving) {
             String hint = cx.getString(R.string.lumen_gm_aim_move_hint);
-            tValue.setColor(f3 ? Theme.Color.WHITE_ART_GAME_T_VALUE : MUTE);
-            c.drawText(hint, mr.right - 18 - tValue.measureText(hint), mr.centerY() + 6, tValue);
+            tValue.setColor(colour);
+            c.drawText(hint, row.right - 18 - tValue.measureText(hint), row.centerY() + 6, tValue);
         } else {
-            drawIcon(c, "move", mr.right - 18 - 22, mr.centerY() - 11, 22, f3 ? Theme.Color.WHITE_ART_GAME_T_VALUE : MUTE);
+            drawIcon(c, GmSign.MOVE, row.right - 18 - 22, row.centerY() - 11, 22, colour);
         }
     }
 }

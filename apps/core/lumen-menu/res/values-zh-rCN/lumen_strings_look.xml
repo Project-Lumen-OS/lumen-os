@@ -7,5 +7,6 @@
     <string name="lumen_m_menu_density">菜单大小</string>
     <string name="lumen_m_menu_normal">标准</string>
     <string name="lumen_m_menu_compact">紧凑</string>
+    <string name="lumen_m_hdr_menu">菜单</string>
     <string name="lumen_m_focus_settings">智能自动对焦设置</string>
 </resources>
