@@ -194,7 +194,7 @@ perm	g0130	org.lumen.parental.permission.SETTINGS
 perm	g0130	org.lumen.permission.MODULE_HOST
 perm	g0130	org.lumen.projector.permission.STANDBY_STATE
 perm	g0130	org.lumen.tvinput.permission.HDMI_STATE
-family	kd11cn	kd11cn
+family	kd11cn	kd11cn	kd21cn
 perm	kd11cn	android.permission.ACCESS_NETWORK_STATE
 perm	kd11cn	android.permission.ACCESS_WIFI_STATE
 perm	kd11cn	android.permission.BLUETOOTH

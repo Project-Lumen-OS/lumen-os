@@ -9,7 +9,7 @@ list	devices/g0168/image/g0168_blobs_allow.txt	what the image of XGIMI RS30 Pro 
 list	devices/g0169/image/g0169_blobs_allow.txt	what the image of XGIMI RS30 Ultra Flagship takes from the stock system of the projector
 list	devices/g0170/image/g0170_blobs_allow.txt	what the image of XGIMI RS30 Ultra Highlight takes from the stock system of the projector
 list	devices/g0171/image/g0171_blobs_allow.txt	what the image of XGIMI RS30 Pro Flagship takes from the stock system of the projector
-list	vendors/jmgo/lines/n5s/image/n5s_blobs_allow.txt	what the image of JMGO N5S Ultra Max takes from the stock system of the projector
+list	vendors/jmgo/lines/n5s/image/n5s_blobs_allow.txt	what the image of JMGO N5S Ultra Max, JMGO N5S Ultra takes from the stock system of the projector
 list	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt	what the image of XGIMI AURA 3 Max, XGIMI MIRA 4K, XGIMI MIRA 4K Pro takes from the stock system of the projector
 list	vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt	what the image of XGIMI RS30 Ultra, XGIMI RS30 Ultra Max, XGIMI RS30 Pro Max, XGIMI RS30 Pro takes from the stock system of the projector
 sha256	0df8ceb47a2f5acf7ea1ca823102addb5302f8746e2f6ba50e7ef8d7ee450197	the Codec2 store of MediaTek, 32 bit, which no image needs any more
