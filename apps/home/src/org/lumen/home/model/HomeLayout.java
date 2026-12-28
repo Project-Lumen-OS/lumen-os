@@ -33,6 +33,10 @@ public final class HomeLayout {
     public String look = Looks.CLASSIC;
     public int hero = Looks.FULL;
     public boolean clock = true, cont = true, showcase = true, weather = true;
+    /** The popular films among {@link #recommend}, which are of no app. */
+    public static final String POPULAR = "popular";
+    /** Whose recommendations the hero shows while {@link #showcase} is on: {@link #POPULAR} and packages. */
+    public final Set<String> recommend = new TreeSet<>(Set.of(POPULAR));
     public int rows = 1;
     /** The user moved something: {@link #order} is his (else the default order: YouTube, Kinopoisk, Play, by name). */
     public boolean orderSet;
@@ -91,6 +95,13 @@ public final class HomeLayout {
         cont = k.cont;
         showcase = k.showcase;
         rows = k.rows;
+    }
+
+    /** The apps among {@link #recommend}, none while the recommendations are off. */
+    public Set<String> recommendingApps() {
+        Set<String> apps = new TreeSet<>(showcase ? recommend : Set.of());
+        apps.remove(POPULAR);
+        return apps;
     }
 
     public HomeLayout copy() {
@@ -225,6 +236,10 @@ public final class HomeLayout {
         l.cont = !Boolean.FALSE.equals(m.get("cont"));
         l.showcase = !Boolean.FALSE.equals(m.get("showcase"));
         l.weather = !Boolean.FALSE.equals(m.get("weather"));
+        if (m.get("recommend") instanceof List<?> from) {
+            l.recommend.clear();
+            for (String p : texts(from)) if (pkg(p) && l.recommend.size() < MAX_LIST) l.recommend.add(p);
+        }
         if (m.get("rows") instanceof Long rows) l.rows = (int) Math.max(MIN_ROWS, Math.min(MAX_ROWS, rows));
         l.orderSet = Boolean.TRUE.equals(m.get("orderSet"));
         for (String p : texts(m.get("hidden"))) if (pkg(p) && l.hidden.size() < MAX_LIST) l.hidden.add(p);
@@ -274,6 +289,7 @@ public final class HomeLayout {
         o.put("cont", cont);
         o.put("showcase", showcase);
         o.put("weather", weather);
+        o.put("recommend", recommend);
         o.put("rows", rows);
         o.put("orderSet", orderSet);
         o.put("order", order);

@@ -9,6 +9,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.moduleapi.ModuleTrust;
 import org.lumen.control.Projector;
 
 /**

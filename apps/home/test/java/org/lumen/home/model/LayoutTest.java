@@ -54,6 +54,15 @@ public final class LayoutTest {
                 .that(old.orderSet && !old.cont && !old.weather && old.hidden.contains("x.y") && old.shown.contains("org.lumen.setup")).isTrue();
         HomeLayout back = HomeLayout.parse(old.write());
         assertWithMessage("write then parse gives the same layout").that(back != null && back.write().equals(old.write())).isTrue();
+        assertWithMessage("the popular films until the user chooses").that(HomeLayout.parse("{\"v\":1}").recommend).containsExactly(HomeLayout.POPULAR);
+        HomeLayout from = new HomeLayout();
+        from.recommend.add("a.b");
+        assertWithMessage("his choice is kept").that(from.copy().recommend).containsExactly("a.b", HomeLayout.POPULAR);
+        assertWithMessage("the apps of it").that(from.recommendingApps()).containsExactly("a.b");
+        from.showcase = false;
+        assertWithMessage("nobody is asked while they are off").that(from.recommendingApps()).isEmpty();
+        from.recommend.clear();
+        assertWithMessage("nobody is a choice too").that(from.copy().recommend).isEmpty();
         assertWithMessage("nothing stored = null")
                 .that(HomeLayout.parse(null) == null && HomeLayout.parse("") == null && HomeLayout.parse("[]") == null).isTrue();
         assertWithMessage("a newer version is not read (never written over)").that(HomeLayout.parse("{\"v\":2}")).isNull();

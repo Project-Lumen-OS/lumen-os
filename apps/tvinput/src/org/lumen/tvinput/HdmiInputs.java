@@ -45,6 +45,9 @@ final class HdmiInputs {
         return new ComponentName(c.getPackageName(), HdmiInputService.class.getName());
     }
 
+    /** The framework lists this input. The one of a CEC device goes when the device leaves the bus, which many do in their sleep. */
+    static boolean there(Context c, String inputId) { return info(c, inputId) != null; }
+
     static TvInputInfo info(Context c, String inputId) {
         if (inputId == null) return null;
         TvInputManager m = tim(c);

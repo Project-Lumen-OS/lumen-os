@@ -22,4 +22,7 @@ final class KeyTargets {
     static String label(Context c, String value) {
         return KeyActions.isAction(value) ? KeyActions.label(c, value) : KeyApps.label(c, value);
     }
+
+    /** Bound, and not to be run for now (KeyActions.More#off). */
+    static boolean off(Context c, String value) { return value != null && KeyActions.isAction(value) && KeyActions.off(c, value); }
 }

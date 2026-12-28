@@ -11,6 +11,8 @@ final class Card {
         INSTALLED,
         /** Installed with the image and kept (a Lumen app, Core, a required module): "Part of the system". */
         BUILT_IN,
+        /** A module that is installed and switched off: "Off". */
+        OFF,
         /** A newer build waits: "Update". */
         UPDATE,
         /** Not installed, a build fits: "Not installed". */
@@ -35,7 +37,7 @@ final class Card {
      * Where a FAILED operation stopped (the page says why): the download (no connection, a file larger than its
      * row), the check of the file against its catalog row, Android's install, Android's removal; NONE otherwise.
      */
-    enum Why { NONE, DOWNLOAD, CHECK, INSTALL, REMOVE }
+    enum Why { NONE, DOWNLOAD, CHECK, INSTALL, REMOVE, SWITCH }
 
     /** An operation on one package, running or failed. The card shows it in place of the offer. */
     static final class Op {
@@ -53,6 +55,9 @@ final class Card {
         static Op downloading(int percent) { return new Op(State.DOWNLOADING, Math.max(0, Math.min(100, percent)), Why.NONE); }
 
         static Op installing() { return new Op(State.INSTALLING, 0, Why.NONE); }
+
+        /** Android did not switch it. */
+        static Op notSwitched() { return new Op(State.FAILED, 0, Why.SWITCH); }
 
         static Op removing() { return new Op(State.REMOVING, 0, Why.NONE); }
 
@@ -92,7 +97,7 @@ final class Card {
             case NEEDS_OS -> State.NEEDS_OS;
             case NEEDS_CORE -> State.NEEDS_CORE;
             case RESTART -> State.RESTART;
-            case INSTALLED -> offer.kept == Access.Kept.NONE ? State.INSTALLED : State.BUILT_IN;
+            case INSTALLED -> offer.off ? State.OFF : offer.kept == Access.Kept.NONE ? State.INSTALLED : State.BUILT_IN;
             case HIDDEN -> throw new IllegalArgumentException(offer.module.id + " has no card");
         };
     }

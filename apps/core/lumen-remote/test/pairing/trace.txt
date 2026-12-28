@@ -358,3 +358,46 @@
     70.0 hid-allow F4:22:7A:00:00:41
     75.0 check 75s: scan low_latency, connected=false bonded=1 mode=recover
    setup events: no
+== S42 Dangbei: the bonded remote was paired with the system of the maker and does not answer to the old keys
+     0.0 hid-allow C0:00:00:00:00:42
+    10.0 scan low_latency
+    15.2 scan stop
+    15.2 removeBond C0:00:00:00:00:42
+    15.5 createBond C0:00:00:00:00:42 LE
+    15.5 notify @7
+    16.0 confirm C0:00:00:00:00:42 true
+    16.0 aborted PAIRING_REQUEST
+    16.4 hid-allow C0:00:00:00:00:42
+    16.4 notify @2 / Dangbei
+    42.0 check 42s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S43 Dangbei: the same, and it answers, but every link breaks at once
+     0.0 hid-allow C0:00:00:00:00:42
+    10.0 scan low_latency
+    15.2 scan stop
+    15.2 removeBond C0:00:00:00:00:42
+    15.5 createBond C0:00:00:00:00:42 LE
+    15.5 notify @7
+    16.0 confirm C0:00:00:00:00:42 true
+    16.0 aborted PAIRING_REQUEST
+    16.4 hid-allow C0:00:00:00:00:42
+    16.4 notify @2 / Dangbei
+    42.0 check 42s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S44 Dangbei: the bonded remote only wakes: its bond stays
+     0.0 hid-allow C0:00:00:00:00:42
+    10.0 scan low_latency
+    17.0 scan stop
+    36.0 check 36s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S45 Dangbei: after the setup, nothing bonded, its keys are held
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:45 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:45 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:45
+     6.1 notify @2 / Dangbei
+    25.0 check 25s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes

@@ -44,6 +44,40 @@ public final class ModuleMenuPlanTest {
         }
     }
 
+    /** Switched off (Lumen Store, or Android): as if it were not there, and nothing of what the user has set is lost. */
+    @Test
+    public void aModuleThatIsSwitchedOffHasNoRowAndNoRunAndIsNotRemoved() throws Exception {
+        ModuleMenuPlan p = new ModuleMenuPlan(null);
+        ModuleMenuPlan.Entry on = e("org.lumen.module.b", 1, FFTB), off = new ModuleMenuPlan.Entry(on.pkg, 1, on.rows, false);
+        String key = ModuleRows.Row.key(on.pkg, "black_frame");
+        assertThat(p.update(List.of(on)).changed).isTrue();
+        assertThat(p.row(key)).isNotNull();
+        assertThat(p.update(List.of(on)).changed).isFalse();
+        ModuleMenuPlan.Result went = p.update(List.of(off));
+        assertThat(went.removed).isEmpty();
+        assertThat(went.changed).isTrue();                              // nothing to register, and the menu has to be told all the same
+        assertThat(p.live(on.build)).isFalse();
+        assertThat(p.row(key)).isNull();
+        assertThat(p.entries()).isEmpty();
+        assertThat(ModuleMenuPlan.runs(p.entries(), (pkg, row) -> ModuleRows.ON, true)).isEmpty();
+        assertThat(p.known()).containsExactly(on.pkg);
+        ModuleMenuPlan.Result again = p.update(List.of(on));
+        assertThat(again.added).isEmpty();                              // its rows stand in the menu already
+        assertThat(again.changed).isTrue();
+        assertThat(p.live(on.build)).isTrue();
+        p.update(List.of(off));
+        assertThat(p.update(List.of()).removed).containsExactly(on.pkg);
+    }
+
+    /** One that is off from the start of Core is registered when it is switched on. */
+    @Test
+    public void aModuleThatWasOffAtTheStartGetsItsRowsWhenItIsOn() throws Exception {
+        ModuleMenuPlan p = new ModuleMenuPlan(null);
+        ModuleMenuPlan.Entry on = e("org.lumen.module.b", 1, FFTB), off = new ModuleMenuPlan.Entry(on.pkg, 1, on.rows, false);
+        assertThat(p.update(List.of(off)).added).isEmpty();
+        assertThat(p.update(List.of(on)).added).hasSize(1);
+    }
+
     @Test
     public void addedOnceReplacedByItsNewBuildRemovedOnce() throws Exception {
         ModuleMenuPlan p = new ModuleMenuPlan(null);

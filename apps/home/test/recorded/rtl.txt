@@ -61,7 +61,7 @@ left
     > sounds [left]
 ok
     panel: open=true opens=1 depth=1
-    panel.page: title=customize_home focus=1 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=1 items=18 bg=fadbd2c2 surface=fadbd2c2
     item 0: tag=null kind=5 on=false value= text=look_title
     item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
     item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
@@ -69,21 +69,22 @@ ok
     item 4: tag=clock kind=1 on=true value= text=hs_clock
     item 5: tag=cont kind=1 on=true value= text=cz_continue
     item 6: tag=showcase kind=1 on=true value= text=hs_showcase
-    item 7: tag=weather kind=1 on=true value= text=weather_show
-    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
-    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
-    item 10: tag=null kind=5 on=false value= text=theme_title
-    item 11: tag=theme:light kind=2 on=true value= text=theme_light
-    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
-    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
-    item 14: tag=null kind=5 on=false value= text=hs_system
-    item 15: tag=memory kind=0 on=false value= text=free_memory
-    item 16: tag=backup kind=0 on=false value= text=hs_backup
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
     words: [now_popular, Film 2, 2020 · Drama, Comedy · dur_h_min ١, ٣٥ · 16+, hero_watch_in Lampa, hero_more, customize_home]
     > sounds [click]
 left
 down
-    panel.page: title=customize_home focus=2 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=2 items=18 bg=fadbd2c2 surface=fadbd2c2
     > sounds [down]
 right
 hold
@@ -92,7 +93,7 @@ hold
     plan: stored=true hero=1 rows=2 clock=false cont=false
     item 1: tag=look:classic kind=2 on=false value= text=home_look_classic
     item 2: tag=look:compact kind=2 on=true value= text=home_look_compact
-    item 8: tag=rows kind=0 on=false value=2 text=hs_rows
+    item 9: tag=rows kind=0 on=false value=2 text=hs_rows
     words: [now_popular, Film 2, hero_watch_in Lampa, hero_more, customize_home]
     > sounds [click]
 back

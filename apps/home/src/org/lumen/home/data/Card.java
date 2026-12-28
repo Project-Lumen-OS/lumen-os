@@ -24,6 +24,8 @@ public final class Card {
 
     public static final int T_NONE = 0;
     public static final int T_WATCH_NEXT = 2;
+    /** What an app recommends (a preview program). */
+    public static final int T_PREVIEW = 3;
 
     public int kind;
     public String id = "";            // stable key (component, program id, input id ...)

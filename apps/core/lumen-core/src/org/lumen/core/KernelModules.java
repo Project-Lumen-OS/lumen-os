@@ -73,6 +73,8 @@ public final class KernelModules implements CoreCalls.Capability {
 
         /** The package is there, whoever signed it. */
         boolean installed(String pkg);
+        /** An installed package that Android has switched on. */
+        boolean enabled(String pkg);
 
         /** The package's kmod.rows text, null when it has none. */
         String rows(String pkg);
@@ -241,7 +243,8 @@ public final class KernelModules implements CoreCalls.Capability {
         }
     }
 
-    private boolean wanted(String pkg) { return "1".equals(unit.get(WANT + pkg)); }
+    /** The module wants its kernel modules after every boot, and it is switched on: off, the wish is kept and counts for nothing. */
+    private boolean wanted(String pkg) { return unit.enabled(pkg) && "1".equals(unit.get(WANT + pkg)); }
 
     // ---- load
 
@@ -251,7 +254,7 @@ public final class KernelModules implements CoreCalls.Capability {
      */
     synchronized Map<String, Object> load(String pkg, boolean auto) throws Exception {
         try {
-            if (!unit.trusted(pkg)) throw new Refused(CoreProtocol.KMOD_CALLER);
+            if (!unit.enabled(pkg) || !unit.trusted(pkg)) throw new Refused(CoreProtocol.KMOD_CALLER);      // the one door to the loader: also for an update of a module that is off
             Kernel kernel = kernel();
             if (unit.modulesDisabled()) throw new Refused(CoreProtocol.KMOD_MODULES_DISABLED);
             List<KmodRows.Row> rows = rowsOf(pkg, kernel);
@@ -518,6 +521,15 @@ public final class KernelModules implements CoreCalls.Capability {
         forget(pkg);
     }
 
+    /** The package is switched off: its kernel modules out, its wishes and parameters kept for the day it is on again. */
+    public synchronized void off(String pkg) {
+        try {
+            unload(pkg, false);
+        } catch (Exception x) {
+            // still owed
+        }
+    }
+
     private void forget(String pkg) {
         unit.remove(WANT + pkg);
         for (String k : unit.keys(PARAM + pkg + ".")) unit.remove(k);
@@ -537,7 +549,7 @@ public final class KernelModules implements CoreCalls.Capability {
                 forget(pkg);
                 continue;
             }
-            if (!unit.trusted(pkg)) continue;
+            if (!wanted(pkg) || !unit.trusted(pkg)) continue;
             try {
                 Map<String, Object> r = bring(pkg);
                 done.add(pkg + " " + (r.containsKey(CoreProtocol.KEY_REFUSED) ? "refused " + r.get(CoreProtocol.KEY_REASON) : "ok"));

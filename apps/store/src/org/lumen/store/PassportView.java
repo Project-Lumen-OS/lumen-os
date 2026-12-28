@@ -116,7 +116,7 @@ final class PassportView extends LinearLayout {
         switch (card.state) {
             case NEEDS_OS: case REFUSED: return "";
             case UPDATE: return "· " + Looks.size(c, b.size);
-            case INSTALLED: case BUILT_IN:
+            case INSTALLED: case BUILT_IN: case OFF:
                 return card.version.isEmpty() ? "" : "· " + c.getString(R.string.store_version, card.version);
             default:
                 return b == null ? "" : "· " + c.getString(R.string.store_version, b.versionName) + " · " + Looks.size(c, b.size);

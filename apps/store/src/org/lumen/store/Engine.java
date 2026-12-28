@@ -156,6 +156,27 @@ final class Engine implements PassportView.Extras {
         work.execute(() -> Installer.uninstall(app, o.module.pkg));
     }
 
+    /**
+     * Switches an installed module off or on, as Android does it: off, its processes end, nothing of it starts and Lumen Core takes its rows
+     * away; its settings stay.
+     */
+    void turn(Access.Offer o, boolean on) {
+        if (!o.switchable) return;
+        work.execute(() -> {
+            try {
+                app.getPackageManager().setApplicationEnabledSetting(o.module.pkg,
+                        on ? PackageManager.COMPONENT_ENABLED_STATE_DEFAULT : PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER, 0);
+                ops.remove(o.module.pkg);
+            } catch (RuntimeException e) {
+                Log.w(TAG, (on ? "enable " : "disable ") + o.module.pkg + ": " + e);
+                ops.put(o.module.pkg, Card.Op.notSwitched());
+            }
+            Catalog c = catalog;
+            if (c != null) offers = decide(c);
+            changed();
+        });
+    }
+
     /** PackageInstaller's answer for a package: the offers read again (a staged Core update: kept until the restart). */
     void onSessionResult(String pkg, String op, boolean ok) {
         if (pkg == null) return;
@@ -280,12 +301,21 @@ final class Engine implements PassportView.Extras {
         if (!core) Log.w(TAG, "Lumen Core: " + b.getString(CoreProtocol.KEY_ERROR));
         unit = new Access.Unit(core ? b.getString(CoreProtocol.KEY_MODEL) : "", core ? b.getLong(CoreProtocol.KEY_LUMEN_CODE, 0) : 0,
                 core ? b.getInt(CoreProtocol.KEY_API, CoreProtocol.API) : CoreProtocol.API, refused, watch, List.of(android.os.Build.SUPPORTED_ABIS),
-                core ? b.getString(CORE_UNIT) : null);
+                core ? b.getString(CORE_UNIT) : null, imageCerts());
         String[] caps = core ? b.getStringArray(CoreProtocol.KEY_CAPABILITIES) : null;
         coreRows = caps != null && Arrays.asList(caps).contains(CoreProtocol.CAP_ROWS);
         if (!core) return;                                      // the header keeps the last name
         deviceName = nz(b.getString(CoreProtocol.KEY_NAME));
         osVersion = nz(b.getString(CoreProtocol.KEY_LUMEN));
+    }
+
+    /** The key of this image: the Store is signed with it, as Lumen Core is. */
+    private Set<String> imageCerts() {
+        try {
+            return signers(app.getPackageManager().getPackageInfo(app.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES));
+        } catch (PackageManager.NameNotFoundException e) {
+            return Set.of();
+        }
     }
 
     /** A system property ("" when unreadable): the Store is platform-signed, android.os.SystemProperties is open to it. */
@@ -309,7 +339,7 @@ final class Engine implements PassportView.Extras {
             try {
                 PackageInfo pi = pm.getPackageInfo(m.pkg, PackageManager.GET_SIGNING_CERTIFICATES);
                 boolean system = pi.applicationInfo != null && (pi.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-                in = new Access.Installed(true, pi.getLongVersionCode(), signers(pi), system);
+                in = new Access.Installed(true, pi.getLongVersionCode(), signers(pi), system, pi.applicationInfo == null || pi.applicationInfo.enabled);
                 names.put(m.pkg, pi.versionName == null ? "" : pi.versionName);
             } catch (PackageManager.NameNotFoundException e) {
                 // not installed

@@ -11,6 +11,19 @@ final class RemoteRulesTest {
     private static final long MINUTE = 60_000;
 
     // ------------------------------------------------------------------ RepairCandidate
+    /** The pairing advertisement of the stock: a link that comes and breaks is no sign of a waking remote. */
+    @Test void aMarkedOneIsPairedThoughItsLinksCome() {
+        RepairCandidate c = new RepairCandidate(A, 10_000, true);
+        c.linked();
+        c.seen(12_500);
+        assertThat(c.waking(13_000, false)).isNotNull();
+        assertThat(c.certain()).isFalse();
+        c.marked();
+        assertThat(c.waking(13_000, false)).isNull();
+        assertThat(c.certain()).isTrue();
+        assertThat(c.waking(20_000, false)).isNotNull();                  // it has stopped
+    }
+
     @Test void aRemoteThatKeepsAdvertisingWasReset() {
         RepairCandidate c = new RepairCandidate(A, 10_000, true);
         assertThat(c.confirmMs).isEqualTo(3_000);

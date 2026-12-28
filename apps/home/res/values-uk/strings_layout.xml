@@ -8,6 +8,8 @@
     <string name="look_custom">Свій: ви змінили вигляд</string>
     <string name="hs_clock">Великий годинник</string>
     <string name="hs_showcase">Рекомендації</string>
+    <string name="cz_recommend_from">Чиї рекомендації</string>
+    <string name="cz_recommend_none">Поки жоден установлений застосунок не пропонує рекомендацій</string>
     <string name="hs_rows">Ряди застосунків</string>
     <string name="apps_hint">Утримуйте OK на застосунку: перемістити, покласти в папку, приховати</string>
     <string name="free_memory">Звільнити пам\'ять</string>

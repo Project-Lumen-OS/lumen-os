@@ -258,8 +258,8 @@ public final class MenuController {
     /** A row of a Store module has another value now: its tile says so. */
     public void moduleRowsChanged() { quick.items(now()); }
 
-    /** A Store module brought rows after this menu was built: a tile of it that the user has in the quick menu stands there from now on. */
-    public void moduleRowsAdded() { quick.reload(); }
+    /** Other rows of Store modules are there than before (one came, went, or was switched off or on): the quick menu has their tiles, and no others. */
+    public void moduleRowsReplaced() { quick.reload(); }
 
     /** Runs {@code then} once the values are not older than {@code maxAgeMs}. */
     void fresh(long maxAgeMs, Runnable then) {

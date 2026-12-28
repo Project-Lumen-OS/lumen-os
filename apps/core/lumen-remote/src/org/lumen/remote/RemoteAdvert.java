@@ -11,15 +11,18 @@ import java.util.HexFormat;
 public final class RemoteAdvert {
     public final String name;
     public final boolean connectable, hid;
+    /** {@link RemoteMatch#dangbeiPairing}. */
+    public final boolean dangbei;
     public final int flags, rssi;
     public final byte[] xgimiData;
 
-    public RemoteAdvert(String name, boolean connectable, int flags, boolean hid, byte[] xgimiData, int rssi) {
+    public RemoteAdvert(String name, boolean connectable, int flags, boolean hid, byte[] xgimiData, boolean dangbei, int rssi) {
         this.name = name;
         this.connectable = connectable;
         this.flags = flags;
         this.hid = hid;
         this.xgimiData = xgimiData;
+        this.dangbei = dangbei;
         this.rssi = rssi;
     }
 
@@ -33,9 +36,12 @@ public final class RemoteAdvert {
         return flags > 0 && (flags & RemoteMatch.FLAG_LE_LIMITED) != 0;
     }
 
-    /** The stock RcPair pairing advertisement: the HID service and the remote pairing mark in the manufacturer data. */
+    /**
+     * The stock RcPair pairing advertisement: the HID service and the remote pairing mark in the manufacturer data, or that of the Dangbei remote.
+     * A remote sends it only while its keys are held: the stock removes the bond of the one that does.
+     */
     public boolean stockPairingMark() {
-        return hid && startsWith(xgimiData, RemoteMatch.REMOTE_PAIRING_MARK);
+        return dangbei || hid && startsWith(xgimiData, RemoteMatch.REMOTE_PAIRING_MARK);
     }
 
     static boolean startsWith(byte[] data, byte[] mark) {
@@ -47,6 +53,6 @@ public final class RemoteAdvert {
     /** The log form: every field the match reads, the manufacturer bytes in hex. */
     @Override public String toString() {
         return "name=" + name + " rssi=" + rssi + " flags=" + flags + " hid=" + hid + " connectable=" + connectable
-                + " xgimi=" + (xgimiData == null ? "-" : HexFormat.of().formatHex(xgimiData));
+                + " xgimi=" + (xgimiData == null ? "-" : HexFormat.of().formatHex(xgimiData)) + (dangbei ? " dangbei" : "");
     }
 }

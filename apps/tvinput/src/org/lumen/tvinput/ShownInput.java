@@ -67,6 +67,14 @@ final class ShownInput {
         return portInput;
     }
 
+    /** The input of a CEC device that has left the bus is no more. Its port, where the picture will come, takes its place, and that is true. */
+    boolean toPort() {
+        String of = portInput();
+        if (of == null || of.equals(id) || HdmiInputs.there(c, id) || !HdmiInputs.isOurPortInput(c, of)) return false;
+        set(of);
+        return true;
+    }
+
     /** The number of the port, -1 while the framework does not name it. */
     int port() { return portInput() == null ? -1 : port; }
 

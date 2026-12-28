@@ -48,7 +48,7 @@ public final class AccessTest {
 
     /** A unit by its UnitId (lumen-privacy UnitId), never by its serial. */
     static Access.Unit unit(String model, String unitId) {
-        return new Access.Unit(model, 150, 1, null, false, null, unitId);
+        return new Access.Unit(model, 150, 1, null, false, null, unitId, null);
     }
 
     @Test
@@ -236,6 +236,52 @@ public final class AccessTest {
         assertThat(Access.decide(m, X50, new Access.Installed(true, 1, set(KEY), true), KEY).state).isEqualTo(Access.State.REFUSED);
         // not on the unit: the Store installs no new app
         assertThat(Access.decide(m, X50, new Access.Installed(false, 0, set(), false), KEY).state).isEqualTo(Access.State.HIDDEN);
+    }
+
+    /** The network control as the catalog has it, with builds for {@code model}, signed with that model's key. */
+    private static Catalog.Module networkControl(String level, String model) throws Exception {
+        String build = b(3, "").replace("\"signer\": \"" + KEY + "\"", "\"signer\": \"" + OTHER + "\"").replace("\"g0111\", \"h0062\"", "\"" + model + "\"");
+        return Catalog.parse(CatalogTest.catalog("{\"id\": \"netapi\", \"package\": \"org.lumen.module.netapi\", \"kind\": \"app\", \"level\": \"" + level
+                + "\", \"name\": {\"en\": \"Network control (beta)\"}, \"builds\": [" + build + "]}"), KEY).modules.get(0);
+    }
+
+    /** The X50 with an image of the key {@code image}. */
+    private static Access.Unit x50(String image) { return new Access.Unit("g0111", 150, 1, null, false, null, null, set(image)); }
+
+    /** Signed with the key of the model, it is an app for the catalog. It is a module all the same, and the user switches it off and on like any other. */
+    @Test
+    public void aModuleWithTheKeyOfItsModelIsSwitchedLikeAnyOther() throws Exception {
+        assertThat(Access.pick(networkControl("optional", "g0111"), x50(OTHER))).isNotNull();
+        assertThat(Access.pick(networkControl("optional", "g0082"), x50(OTHER))).isNull();
+        for (String builds : new String[] {"g0111", "g0082"}) {                 // the catalog has one for this model, or none
+            for (boolean enabled : new boolean[] {true, false}) {
+                Access.Offer o = Access.decide(networkControl("optional", builds), x50(OTHER), new Access.Installed(true, 3, set(OTHER), false, enabled), KEY);
+                assertThat(o.state).isEqualTo(Access.State.INSTALLED);
+                assertThat(o.switchable).isTrue();
+                assertThat(o.off).isEqualTo(!enabled);
+            }
+        }
+        assertThat(Access.decide(networkControl("required", "g0111"), x50(OTHER), new Access.Installed(true, 3, set(OTHER), false), KEY).switchable).isFalse();
+        Catalog.Module app = Catalog.parse(CatalogTest.catalog(CatalogTest.AIRPLAY.replace("required", "optional")), KEY).modules.get(0);
+        assertThat(Access.decide(app, x50(OTHER), new Access.Installed(true, 19, set(OTHER), false), KEY).switchable).isFalse();      // Android has a switch for it
+    }
+
+    /** The name alone makes no module: Core takes none of a foreign signer, and without a build to compare with the Store took its signature on trust. */
+    @Test
+    public void aForeignPackageWithTheNameOfAModuleIsNone() throws Exception {
+        String foreign = "cd".repeat(32);
+        for (String builds : new String[] {"g0111", "g0082"}) {
+            for (String image : new String[] {OTHER, ""}) {                     // the Store knows its own key, or it does not
+                Access.Offer o = Access.decide(networkControl("optional", builds), x50(image), new Access.Installed(true, 3, set(foreign), false), KEY);
+                assertThat(o.state).isEqualTo(Access.State.REFUSED);
+                assertThat(o.switchable).isFalse();
+                assertThat(o.removable).isFalse();
+            }
+        }
+        // the build of the catalog for this model, on an image of another key: Core does not take it, so there is nothing to switch
+        Access.Offer other = Access.decide(networkControl("optional", "g0111"), x50(foreign), new Access.Installed(true, 3, set(OTHER), false), KEY);
+        assertThat(other.state).isEqualTo(Access.State.INSTALLED);
+        assertThat(other.switchable).isFalse();
     }
 
     @Test

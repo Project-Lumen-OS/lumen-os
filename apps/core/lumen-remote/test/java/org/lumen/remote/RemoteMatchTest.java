@@ -3,6 +3,9 @@ package org.lumen.remote;
 
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import java.util.Arrays;
+import java.util.HexFormat;
+
 import org.junit.jupiter.api.Test;
 
 /** Which advertisement is a remote to pair, by the table of the remotes: unattended, in the first setup, and in the window that the user opens. */
@@ -16,11 +19,11 @@ final class RemoteMatchTest {
     }
 
     static RemoteAdvert adv(String name, boolean connectable, int flags, boolean hid) {
-        return new RemoteAdvert(name, connectable, flags, hid, null, -50);
+        return new RemoteAdvert(name, connectable, flags, hid, null, false, -50);
     }
 
     static RemoteAdvert mark(String name, int flags, boolean hid, byte[] data) {
-        return new RemoteAdvert(name, true, flags, hid, data, -50);
+        return new RemoteAdvert(name, true, flags, hid, data, false, -50);
     }
 
     static boolean auto(RemoteAdvert a, String own, boolean bonded) {
@@ -83,6 +86,21 @@ final class RemoteMatchTest {
         ok("no name, first-run: no", !firstRun(adv(null, true, 0x05, true), false));
     }
 
+    /** RcPair of the stock of Dangbei (DB_RC_PAIR_ADV_HEX): the HID service, the appearance of a remote and its name, in this order. */
+    @Test void theRemoteOfDangbei() {
+        byte[] held = HexFormat.of().parseHex("0201060303121803198001080944616e67626569050a00000000");
+        ok("behind the flags", RemoteMatch.dangbeiPairing(held));
+        ok("alone", RemoteMatch.dangbeiPairing(Arrays.copyOfRange(held, 3, 20)));
+        ok("cut off", !RemoteMatch.dangbeiPairing(Arrays.copyOf(held, 19)));
+        held[19] = 'I';
+        ok("another name", !RemoteMatch.dangbeiPairing(held));
+        ok("nothing", !RemoteMatch.dangbeiPairing(null) && !RemoteMatch.dangbeiPairing(new byte[0]));
+        RemoteAdvert a = new RemoteAdvert("Dangbei", true, -1, true, null, true, -50);
+        ok("a new one, though another is bonded", auto(a, "Dangbei S9 Ultra Max", true));
+        ok("it is no reset one without that", !adv("Dangbei", true, -1, true).stockPairingMark());
+        ok("the projector itself", !auto(a, "Dangbei", false));
+    }
+
     /** RcPair of the stock (BluRemConService RC_PAIR_ADV_HEX): HID + 0x000D 38 38 02 00 00, flags ignored. */
     @Test void theMarkOfThePairingMode() {
         ok("mark: no name in the advert bonds", auto(mark(null, -1, true, MARK), "X", false));
@@ -92,7 +110,7 @@ final class RemoteMatchTest {
         ok("mark: a stranger's name: no", !auto(mark("Logitech K380", 0x04, true, MARK), "X", false));
         ok("mark: own adapter name: no", !auto(mark("XGIMI RC", 0x04, true, MARK), "XGIMI RC", false));
         ok("mark: without the HID service: no", !auto(mark(null, 0x04, false, MARK), "X", false));
-        ok("mark: not connectable: no", !RemoteMatch.automatic(new RemoteAdvert(null, false, 0x04, true, MARK, -50), "X", false, true));
+        ok("mark: not connectable: no", !RemoteMatch.automatic(new RemoteAdvert(null, false, 0x04, true, MARK, false, -50), "X", false, true));
         ok("music controller mark 39 38 02: no", !auto(mark(null, 0x05, true, MUSIC), "X", false)
                 && !firstRun(mark(null, 0x04, true, MUSIC), false));
         ok("music controller with its name and mark: no", !auto(mark("XGIMI X_Remote", 0x05, true, MUSIC), "X", false));

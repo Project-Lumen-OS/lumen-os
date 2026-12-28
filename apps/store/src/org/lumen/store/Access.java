@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import org.lumen.moduleapi.ModuleTrust;
 import org.lumen.moduleapi.Signers;
 
 /**
@@ -39,12 +40,14 @@ public final class Access {
          * The ABIs the unit runs, best first (android.os.Build.SUPPORTED_ABIS): a build that names its ABIs shows only where one of them runs. Empty = not known (every build fits).
          */
         public final List<String> abis;
+        /** The digests of the key of this image, the Store's own signer ({@link ModuleTrust}). Empty = not known (no package is a module by it). */
+        public final Set<String> imageCerts;
 
         /**
          * {@code model}: the unit's Lumen codename, as the catalog names models (g0111, kd11cn). Lower case here: a
          * Core that answered the firmware model code (G0111) hid every build from every unit.
          */
-        public Unit(String model, long lumenCode, int coreApi, Set<Long> refusedCore, boolean coreWatch, List<String> abis, String unitId) {
+        public Unit(String model, long lumenCode, int coreApi, Set<Long> refusedCore, boolean coreWatch, List<String> abis, String unitId, Set<String> imageCerts) {
             this.model = model == null ? "" : model.trim().toLowerCase(Locale.ROOT);
             this.lumenCode = Math.max(0, lumenCode);
             this.coreApi = coreApi;
@@ -52,11 +55,12 @@ public final class Access {
             this.refusedCore = refusedCore == null ? Collections.emptySet() : Set.copyOf(refusedCore);
             this.coreWatch = coreWatch;
             this.abis = abis == null ? Collections.emptyList() : List.copyOf(abis);
+            this.imageCerts = Signers.set(imageCerts);
         }
 
-        /** A unit whose ABIs and UnitId are not known. */
+        /** A unit whose ABIs, UnitId and image key are not known. */
         public Unit(String model, long lumenCode, int coreApi, Set<Long> refusedCore, boolean coreWatch) {
-            this(model, lumenCode, coreApi, refusedCore, coreWatch, null, null);
+            this(model, lumenCode, coreApi, refusedCore, coreWatch, null, null, null);
         }
 
         /** One without the watchdog of Lumen Core too. */
@@ -67,11 +71,16 @@ public final class Access {
 
     /** A package on the unit now (none: {@link #ABSENT}). */
     public static final class Installed {
-        public final boolean present, system;
+        public final boolean present, system, enabled;
         public final long versionCode;
         public final Set<String> signers;
 
         public Installed(boolean present, long versionCode, Set<String> signers, boolean system) {
+            this(present, versionCode, signers, system, true);
+        }
+
+        public Installed(boolean present, long versionCode, Set<String> signers, boolean system, boolean enabled) {
+            this.enabled = enabled;
             this.present = present;
             this.versionCode = versionCode;
             this.signers = signers == null ? Collections.emptySet() : Signers.set(signers);
@@ -170,13 +179,11 @@ public final class Access {
     /**
      * Why an installed entry of the catalog cannot be removed, shown on its page in place of Remove (stock: no uninstall
      * for a system app). BUILT_IN: an app of the image that is not an add-on (AirPlay). REQUIRED: a module the catalog
-     * requires on this projector. Never for an add-on (a package of {@link #ADD_ON}): add-ons are optional and come
+     * requires on this projector. Never for an add-on (a package of {@link ModuleTrust#PREINSTALLED_PREFIX}): add-ons are optional and come
      * from the Store, so one an image still carries (Turn off light on black frames, Dynamic laser) gets no reason line.
      */
     public enum Kept { NONE, BUILT_IN, REQUIRED }
 
-    /** The package namespace of the add-ons (the modules), as lumen-core ModuleTrust.PREINSTALLED_PREFIX. */
-    static final String ADD_ON = "org.lumen.module.";
 
     /** What the Store offers for one module. */
     public static final class Offer {
@@ -188,12 +195,20 @@ public final class Access {
         public final boolean removable;
         /** Installed, ours and not removable: why ({@link Kept#NONE} otherwise). */
         public final Kept kept;
+        /** An installed module that the user may switch off and on, and whether it is off now. */
+        public final boolean switchable, off;
 
         Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable) {
             this(module, state, build, removable, Kept.NONE);
         }
 
         Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable, Kept kept) {
+            this(module, state, build, removable, kept, false, false);
+        }
+
+        private Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable, Kept kept, boolean switchable, boolean off) {
+            this.switchable = switchable;
+            this.off = off;
             this.module = module;
             this.state = state;
             this.build = build;
@@ -255,14 +270,19 @@ public final class Access {
             }
             return new Offer(m, State.INSTALL, b, false);
         }
+        // a module by the signature that the package has here, as Core takes it: also when the catalog has no build for this unit to compare with
+        boolean module = ModuleTrust.module(m.pkg, in.signers, Signers.set(Collections.singleton(key)), u.imageCerts);
         boolean ours = m.kind == Catalog.Kind.MODULE ? key != null && in.signers.contains(key)
-                : b == null || in.signers.contains(b.signer);
+                : b != null ? in.signers.contains(b.signer) : module || !m.pkg.startsWith(ModuleTrust.PREINSTALLED_PREFIX);
         if (!ours) return new Offer(m, State.REFUSED, null, false);
         // the user removes what the Store installed (never a copy of the image, never what the catalog requires here)
         boolean removable = m.installable() && !in.system && m.level != Catalog.Level.REQUIRED;
         Kept kept = removable ? Kept.NONE : kept(m, in);
-        if (b != null && b.versionCode > in.versionCode) return new Offer(m, State.UPDATE, b, removable, kept);
-        return new Offer(m, State.INSTALLED, null, removable, kept);
+        boolean update = b != null && b.versionCode > in.versionCode;
+        // every module that the unit does not need, the ones of the image too, and the network control, which is an app for the catalog only (the key
+        // of the model signs it); an app has its own switch in Android
+        boolean switchable = module && m.level != Catalog.Level.REQUIRED;
+        return new Offer(m, update ? State.UPDATE : State.INSTALLED, update ? b : null, removable, kept, switchable, switchable && !in.enabled);
     }
 
     /**
@@ -333,7 +353,7 @@ public final class Access {
 
     /** Why an installed entry that is not removable stays ({@link Kept}). */
     static Kept kept(Catalog.Module m, Installed in) {
-        if (m.pkg.startsWith(ADD_ON)) return m.kind == Catalog.Kind.MODULE && !in.system && m.level == Catalog.Level.REQUIRED
+        if (m.pkg.startsWith(ModuleTrust.PREINSTALLED_PREFIX)) return m.kind == Catalog.Kind.MODULE && !in.system && m.level == Catalog.Level.REQUIRED
                 ? Kept.REQUIRED : Kept.NONE;
         if (m.installable() && !in.system) return m.level == Catalog.Level.REQUIRED ? Kept.REQUIRED : Kept.NONE;
         return Kept.BUILT_IN;                  // a preinstalled app, or a copy an image carries (in.system)

@@ -8,6 +8,8 @@
     <string name="look_custom">Свой: вы изменили вид</string>
     <string name="hs_clock">Большие часы</string>
     <string name="hs_showcase">Рекомендации</string>
+    <string name="cz_recommend_from">Чьи рекомендации</string>
+    <string name="cz_recommend_none">Пока ни одно установленное приложение не предлагает рекомендации</string>
     <string name="hs_rows">Ряды приложений</string>
     <string name="apps_hint">Удерживайте OK на приложении: переместить, положить в папку, скрыть</string>
     <string name="free_memory">Освободить память</string>

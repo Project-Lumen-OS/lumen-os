@@ -654,6 +654,14 @@ en = "A first start of Lumen OS switches the eye protection on if it was off in 
 ru = "При первом запуске Lumen OS включает защиту глаз, если она была выключена в проекторе, и сообщает об этом. Выключить её можно в быстром меню. Обновление ваш выбор не меняет."
 
 [[note]]
+id = "module-off"
+day = "2026-12-27"
+for = "all"
+from = "module-off-1227.md"
+en = "A module of the Store can be switched off and on again on its page. Its settings stay."
+ru = "Модуль из Store можно выключить и включить на его странице. Настройки сохраняются."
+
+[[note]]
 id = "dangbei-fit"
 day = "2026-12-27"
 for = "dangbei"
@@ -1770,3 +1778,30 @@ day = "2026-12-12"
 for = "z9x"
 en = "Lumen Home updates the weather by itself again, and the Gallery screensaver gets its photos also when it is the default one."
 ru = "Lumen Home снова сама обновляет погоду, а заставка «Галерея» скачивает фото и тогда, когда стоит по умолчанию."
+
+[[note]]
+id = "home-recommend"
+day = "2026-12-29"
+for = "all"
+from = "home-recommend-1228.md"
+en = "Lumen Home can show the recommendations of any app that offers them. Choose the apps in Customize Home, \"Whose recommendations\", or switch all recommendations off there."
+ru = "Lumen Home умеет показывать рекомендации любого приложения, которое их предлагает. Выберите приложения: «Настроить главный экран», «Чьи рекомендации», или выключите рекомендации там же."
+short = ["Recommendations of your apps on the home screen.", "Рекомендации ваших приложений на главном экране."]
+
+[[note]]
+id = "hdmi-box-asleep"
+day = "2026-12-29"
+for = "all"
+from = "hdmi-box-asleep-1228.md"
+en = "HDMI: when a TV box has put the projector to sleep, waking the projector no longer ends at \"Cannot open HDMI\"."
+ru = "HDMI: если приставка усыпила проектор, после пробуждения он больше не застревает на «Не удалось открыть HDMI»."
+short = ["HDMI after the sleep of a TV box.", "HDMI после сна приставки."]
+
+[[note]]
+id = "remote-other-system"
+day = "2026-12-29"
+for = "dangbei"
+from = "remote-other-system-1228.md"
+en = "The Dangbei remote pairs with Lumen OS again after you have paired it with the system of the projector. Hold its pairing keys."
+ru = "Пульт Dangbei снова привязывается к Lumen OS после того, как вы привязывали его к системе проектора. Удерживайте на нём кнопки привязки."
+short = ["The remote pairs again after the system of the maker.", "Пульт снова привязывается после системы производителя."]

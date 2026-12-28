@@ -72,7 +72,7 @@ import org.robolectric.util.ReflectionHelpers;
  * what Android does with a committed session.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, shadows = EngineInstallTest.HeldSession.class)
+@Config(sdk = 34, shadows = {EngineInstallTest.HeldSession.class, EngineInstallTest.AskedInstaller.class})
 public final class EngineInstallTest {
     private static final String PKG = "org.lumen.module.sample";
     private static final String CATALOG = "https://store.invalid/catalog.json", FILE = "https://store.invalid/sample.apk";
@@ -161,6 +161,18 @@ public final class EngineInstallTest {
 
         @Implementation
         protected void commit(IntentSender result) { answer = result; }
+    }
+
+    /** Keeps what the Store asked Android for. */
+    @Implements(PackageInstaller.class)
+    public static class AskedInstaller extends ShadowPackageInstaller {
+        static PackageInstaller.SessionParams asked;
+
+        @Implementation
+        protected int createSession(PackageInstaller.SessionParams p) throws IOException {
+            asked = p;
+            return super.createSession(p);
+        }
     }
 
     /** Lumen Core as the Store asks it: the unit's model and the version of Lumen OS. */
@@ -267,14 +279,18 @@ public final class EngineInstallTest {
                 + ", \"version_name\": \"1." + version + "\", \"url\": \"" + FILE + "\", \"sha256\": \"" + Signers.sha256Hex(apk(version))
                 + "\", \"size\": " + apk(version).length + ", \"signer\": \"" + Signers.sha256Hex(cert.getEncoded())
                 + "\", \"models\": [\"*\"], \"min_os\": \"1.0.10\", \"min_os_code\": 1001000}]}]}";
+        SERVER.put(FILE, file);
+        shadowOf(app.getPackageManager()).setPackageArchiveInfo(downloaded(version).getPath(), info(version));
+        publish(json);
+    }
+
+    private void publish(String json) throws Exception {
         byte[] catalog = json.getBytes(StandardCharsets.UTF_8);
         java.security.Signature s = java.security.Signature.getInstance("SHA256withRSA");
         s.initSign(key.getPrivate());
         s.update(catalog);
         SERVER.put(CATALOG, catalog);
         SERVER.put(CATALOG + ".sig", s.sign());
-        SERVER.put(FILE, file);
-        shadowOf(app.getPackageManager()).setPackageArchiveInfo(downloaded(version).getPath(), info(version));
         check(Engine.Phase.READY);
     }
 
@@ -306,6 +322,8 @@ public final class EngineInstallTest {
         press();
         until("the session is committed", () -> HeldSession.answer != null);
         assertThat(HeldSession.bytes.toByteArray()).isEqualTo(apk(version));
+        // Android switches on what it installs, unless it is told that an update leaves the user's switch alone
+        assertThat(ReflectionHelpers.<Boolean>getField(AskedInstaller.asked, "applicationEnabledSettingPersistent")).isTrue();
         assertThat(item().state).isEqualTo(Card.State.INSTALLING);
         until("the downloaded file is gone", () -> !downloaded(version).exists());
     }
@@ -484,6 +502,34 @@ public final class EngineInstallTest {
             engine.refresh();
             until("the check is over", () -> engine.phase() == Engine.Phase.OFFLINE);
             assertThat(engine.shelf().cards.isEmpty()).isEqualTo(length < whole.length);
+        }
+    }
+
+    /** A package on the projector, signed by {@code signer}. */
+    private static SigningInfo signed(String signer) {
+        SigningInfo by = new SigningInfo();
+        shadowOf(by).setSignatures(new Signature[] {new Signature(signer.getBytes(StandardCharsets.UTF_8))});
+        return by;
+    }
+
+    /** The module has the key of this image, and the catalog builds it for other models only: its own signature says what it is, and a foreign one what it is not. */
+    @Test
+    public void aModuleOfTheImagesKeyIsKnownByItsSignature() throws Exception {
+        String image = "the key of this image", other = "somebody else";
+        shadowOf(app.getPackageManager()).getInternalMutablePackageInfo(app.getPackageName()).signingInfo = signed(image);
+        String json = "{\"format\": 4, \"serial\": 1, \"modules\": [{\"id\": \"sample\", \"package\": \"" + PKG
+                + "\", \"kind\": \"app\", \"level\": \"optional\", \"name\": {\"en\": \"Sample\"}, \"builds\": [{\"version_code\": 1"
+                + ", \"version_name\": \"1.1\", \"url\": \"" + FILE + "\", \"sha256\": \"" + Signers.sha256Hex(apk(1))
+                + "\", \"size\": " + apk(1).length + ", \"signer\": \"" + Signers.sha256Hex(image.getBytes(StandardCharsets.UTF_8))
+                + "\", \"models\": [\"g0082\"], \"min_os\": \"1.0.10\", \"min_os_code\": 1001000}]}]}";
+        for (String signer : new String[] {image, other}) {
+            PackageInfo there = info(1);
+            there.signingInfo = signed(signer);
+            shadowOf(app.getPackageManager()).installPackage(there);
+            start();
+            publish(json);
+            assertThat(item().offer.state).isEqualTo(signer.equals(image) ? Access.State.INSTALLED : Access.State.REFUSED);
+            assertThat(item().offer.switchable).isEqualTo(signer.equals(image));
         }
     }
 
