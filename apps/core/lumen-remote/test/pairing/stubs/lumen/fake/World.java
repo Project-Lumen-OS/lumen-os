@@ -75,6 +75,8 @@ public final class World {
         public int rssi = -50;
         /** manufacturer data of company 0x000D in the advertisement (the stock RcPair pairing mark), null = none */
         public byte[] xgimiData;
+        /** what a Dangbei remote advertises while its keys are held (stock DB_RC_PAIR_ADV_HEX), behind the flags; null = the bytes say nothing more */
+        public byte[] raw;
         /** what it says of itself over GATT: its firmware and its software revision, null = it has no such one; mute: no answer at all */
         public String firmware, software;
         public boolean mute = true;
@@ -225,7 +227,7 @@ public final class World {
             mfr = new android.util.SparseArray<>();
             mfr.put(0x000d, r.xgimiData);
         }
-        ScanRecord rec = new ScanRecord(r.name, r.flags, u, mfr);
+        ScanRecord rec = new ScanRecord(r.name, r.flags, u, mfr, r.raw);
         scanCb.onScanResult(1, new ScanResult(devices.get(r.addr), rec, r.rssi, r.connectable));
     }
 

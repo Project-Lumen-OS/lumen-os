@@ -10,48 +10,22 @@ final class RemoteRulesTest {
     private static final String A = "F4:22:7A:00:00:01", B = "F4:22:7A:00:00:02";
     private static final long MINUTE = 60_000;
 
-    // ------------------------------------------------------------------ BrokenLinks
-
-    @Test void linksThatBreakAtOnceTellOfOtherKeys() {
-        BrokenLinks b = new BrokenLinks();
-        b.down(A, 500);                                                  // its beginning was not seen
-        b.up(A, 1_000);
-        b.down(A, 1_300);
-        assertThat(b.enough(A, 1_300)).isFalse();
-        b.up(A, 2_000);
-        b.down(A, 2_000 + BrokenLinks.SHORT_MS);                         // it lasted
-        assertThat(b.enough(A, 6_000)).isFalse();
-        b.up(A, 7_000);
-        b.down(A, 7_300);
-        assertThat(b.enough(A, 7_300)).isTrue();
-        assertThat(b.enough("other", 7_300)).isFalse();
-        assertThat(b.enough(A, 1_300 + BrokenLinks.WITHIN_MS)).isFalse();
-        b.forget(A);
-        assertThat(b.enough(A, 7_300)).isFalse();
-    }
-
-    @Test void oldBreaksDoNotAddUp() {
-        BrokenLinks b = new BrokenLinks();
-        for (long t = 1_000; t < 400_000; t += BrokenLinks.WITHIN_MS) {
-            b.up(A, t);
-            b.down(A, t + 300);
-            assertThat(b.enough(A, t + 300)).isFalse();
-        }
-    }
-
     // ------------------------------------------------------------------ RepairCandidate
-    @Test void anAdvertThatDoesNotSayPairingHasToGoOnLonger() {
-        RepairCandidate c = new RepairCandidate(A, "Dangbei", false, 10_000, true);
-        assertThat(c.confirmMs).isEqualTo(8_000);
-        assertThat(new RepairCandidate(A, "Dangbei", false, 10_000, false).confirmMs).isEqualTo(16_000);
-        c.seen(13_000);
-        assertThat(c.waking(18_000, false)).isNotNull();
-        c.seen(17_500);
-        assertThat(c.waking(18_000, false)).isNull();
+    /** The pairing advertisement of the stock: a link that comes and breaks is no sign of a waking remote. */
+    @Test void aMarkedOneIsPairedThoughItsLinksCome() {
+        RepairCandidate c = new RepairCandidate(A, 10_000, true);
+        c.linked();
+        c.seen(12_500);
+        assertThat(c.waking(13_000, false)).isNotNull();
+        assertThat(c.certain()).isFalse();
+        c.marked();
+        assertThat(c.waking(13_000, false)).isNull();
+        assertThat(c.certain()).isTrue();
+        assertThat(c.waking(20_000, false)).isNotNull();                  // it has stopped
     }
 
     @Test void aRemoteThatKeepsAdvertisingWasReset() {
-        RepairCandidate c = new RepairCandidate(A, null, true, 10_000, true);
+        RepairCandidate c = new RepairCandidate(A, 10_000, true);
         assertThat(c.confirmMs).isEqualTo(3_000);
         for (long t = 10_100; t <= 12_900; t += 100) c.seen(t);
         assertThat(c.waking(13_000, false)).isNull();
@@ -59,7 +33,7 @@ final class RemoteRulesTest {
     }
 
     @Test void aRemoteThatStopsWasOnlyWaking() {
-        RepairCandidate c = new RepairCandidate(A, null, true, 10_000, true);
+        RepairCandidate c = new RepairCandidate(A, 10_000, true);
         c.seen(11_400);
         assertThat(c.waking(13_000, false)).contains("stopped advertising");
         c.seen(11_500);
@@ -69,7 +43,7 @@ final class RemoteRulesTest {
 
     /** With a slow scan the adverts come seconds apart. */
     @Test void aSlowScanTakesLonger() {
-        RepairCandidate c = new RepairCandidate(A, null, true, 10_000, false);
+        RepairCandidate c = new RepairCandidate(A, 10_000, false);
         assertThat(c.confirmMs).isEqualTo(11_000);
         c.seen(14_000);
         assertThat(c.waking(21_000, false)).isNotNull();
@@ -79,7 +53,7 @@ final class RemoteRulesTest {
 
     /** The user holds Back and Home while the old link comes and goes: that is no waking remote. */
     @Test void aLinkCountsUnlessTheUserAsked() {
-        RepairCandidate c = new RepairCandidate(A, null, true, 10_000, true);
+        RepairCandidate c = new RepairCandidate(A, 10_000, true);
         c.seen(12_900);
         c.linked();
         assertThat(c.waking(13_000, false)).contains("ACL connected");

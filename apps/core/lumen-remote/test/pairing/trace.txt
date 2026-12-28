@@ -358,90 +358,46 @@
     70.0 hid-allow F4:22:7A:00:00:41
     75.0 check 75s: scan low_latency, connected=false bonded=1 mode=recover
    setup events: no
-== S42 Dangbei: the bonded remote has other keys, its pairing advert has flags 6 and no mark
+== S42 Dangbei: the bonded remote was paired with the system of the maker and does not answer to the old keys
      0.0 hid-allow C0:00:00:00:00:42
     10.0 scan low_latency
-    20.0 hid-allow C0:00:00:00:00:42
-    20.2 scan stop
-    20.2 removeBond C0:00:00:00:00:42
-    20.5 createBond C0:00:00:00:00:42 LE
-    20.5 notify @7
-    21.0 confirm C0:00:00:00:00:42 true
-    21.0 aborted PAIRING_REQUEST
-    21.4 hid-allow C0:00:00:00:00:42
-    21.4 notify @2 / Dangbei
+    15.2 scan stop
+    15.2 removeBond C0:00:00:00:00:42
+    15.5 createBond C0:00:00:00:00:42 LE
+    15.5 notify @7
+    16.0 confirm C0:00:00:00:00:42 true
+    16.0 aborted PAIRING_REQUEST
+    16.4 hid-allow C0:00:00:00:00:42
+    16.4 notify @2 / Dangbei
     42.0 check 42s: scan off, connected=true bonded=1 mode=idle
    setup events: yes
-== S43 Dangbei: the bonded remote has other keys, its pairing advert has flags 4 and no mark
+== S43 Dangbei: the same, and it answers, but every link breaks at once
      0.0 hid-allow C0:00:00:00:00:42
     10.0 scan low_latency
-    20.0 hid-allow C0:00:00:00:00:42
-    20.2 scan stop
-    20.2 removeBond C0:00:00:00:00:42
-    20.5 createBond C0:00:00:00:00:42 LE
-    20.5 notify @7
-    21.0 confirm C0:00:00:00:00:42 true
-    21.0 aborted PAIRING_REQUEST
-    21.4 hid-allow C0:00:00:00:00:42
-    21.4 notify @2 / Dangbei
+    15.2 scan stop
+    15.2 removeBond C0:00:00:00:00:42
+    15.5 createBond C0:00:00:00:00:42 LE
+    15.5 notify @7
+    16.0 confirm C0:00:00:00:00:42 true
+    16.0 aborted PAIRING_REQUEST
+    16.4 hid-allow C0:00:00:00:00:42
+    16.4 notify @2 / Dangbei
     42.0 check 42s: scan off, connected=true bonded=1 mode=idle
    setup events: yes
-== S44 Dangbei: the bonded remote has other keys, its pairing advert has flags -1 and no mark
-     0.0 hid-allow C0:00:00:00:00:42
-    10.0 scan low_latency
-    20.0 hid-allow C0:00:00:00:00:42
-    20.2 scan stop
-    20.2 removeBond C0:00:00:00:00:42
-    20.5 createBond C0:00:00:00:00:42 LE
-    20.5 notify @7
-    21.0 confirm C0:00:00:00:00:42 true
-    21.0 aborted PAIRING_REQUEST
-    21.4 hid-allow C0:00:00:00:00:42
-    21.4 notify @2 / Dangbei
-    42.0 check 42s: scan off, connected=true bonded=1 mode=idle
-   setup events: yes
-== S45 Dangbei: the remote with other keys answers, and every link breaks at once
-     0.0 hid-allow C0:00:00:00:00:42
-    10.0 scan low_latency
-    14.2 scan stop
-    14.2 removeBond C0:00:00:00:00:42
-    14.5 createBond C0:00:00:00:00:42 LE
-    14.5 notify @7
-    15.0 confirm C0:00:00:00:00:42 true
-    15.0 aborted PAIRING_REQUEST
-    15.4 hid-allow C0:00:00:00:00:42
-    15.4 notify @2 / Dangbei
-    52.0 check 52s: scan off, connected=true bonded=1 mode=idle
-   setup events: yes
-== S46 Dangbei: the bonded remote only wakes: its bond stays
+== S44 Dangbei: the bonded remote only wakes: its bond stays
      0.0 hid-allow C0:00:00:00:00:42
     10.0 scan low_latency
     17.0 scan stop
     36.0 check 36s: scan off, connected=true bonded=1 mode=idle
    setup events: yes
-== S47 the user asks to pair: a remote of the table without a flag for it, held; the one of a neighbour only wakes
-     0.0 hid-allow F4:22:7A:00:00:45
-    10.0 scan low_latency
-    20.0 hid-allow F4:22:7A:00:00:45
-    30.0 hid-allow F4:22:7A:00:00:45
-    40.0 hid-allow F4:22:7A:00:00:45
-    50.0 hid-allow F4:22:7A:00:00:45
-    60.0 hid-allow F4:22:7A:00:00:45
-    70.0 hid-allow F4:22:7A:00:00:45
-    80.0 hid-allow F4:22:7A:00:00:45
-    90.0 hid-allow F4:22:7A:00:00:45
-   100.0 hid-allow F4:22:7A:00:00:45
-   110.0 hid-allow F4:22:7A:00:00:45
-   120.0 hid-allow F4:22:7A:00:00:45
-   130.0 scan stop
-   200.0 notify @4 / @6
-   200.0 scan low_latency
-   221.2 scan stop
-   221.2 createBond C0:00:00:00:00:45 LE
-   221.2 notify @7
-   221.7 confirm C0:00:00:00:00:45 true
-   221.7 aborted PAIRING_REQUEST
-   222.1 hid-allow C0:00:00:00:00:45
-   222.1 notify @2 / Dangbei
-   233.0 check 233s: scan off, connected=true bonded=2 mode=idle
+== S45 Dangbei: after the setup, nothing bonded, its keys are held
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:45 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:45 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:45
+     6.1 notify @2 / Dangbei
+    25.0 check 25s: scan off, connected=true bonded=1 mode=idle
    setup events: yes

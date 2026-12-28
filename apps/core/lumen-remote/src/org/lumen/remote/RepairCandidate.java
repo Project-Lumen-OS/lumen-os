@@ -2,8 +2,8 @@
 package org.lumen.remote;
 
 /**
- * A bonded remote that advertises its pairing mode while it is not connected: has it lost its keys (reset, battery swap, paired with the
- * system of the maker meanwhile), or does it only wake up (plain Java, times of the elapsed clock in ms)? A sleeping remote that wakes on a key press advertises to reconnect, and a
+ * A bonded XGIMI remote that advertises its pairing mode while it is not connected: has it lost its keys (reset, battery swap), or does it
+ * only wake up (plain Java, times of the elapsed clock in ms)? A sleeping remote that wakes on a key press advertises to reconnect, and a
  * LOW_LATENCY scan sees that before the host's background connection completes. A reset one stays in pairing mode for tens of seconds. So
  * its bond is removed only when it still advertises after {@link #confirmMs} and has not connected meanwhile: the delay costs little.
  * UNVERIFIED on the device: that a reset XGIMI remote advertises with its bonded identity address (if not, it is not re-paired
@@ -15,27 +15,26 @@ final class RepairCandidate {
     /** The same with a BALANCED (1 s every 4 s) / LOW_POWER (0.5 s every 5 s) scan. */
     private static final long CONFIRM_SLOW_MS = 11_000, FRESH_SLOW_MS = 5_500;
 
-    /** An advertisement that does not say "pairing" ({@link RemoteMatch#unsure}) has to go on longer: a waking remote is connected by then. */
-    private static final long UNSURE_MS = 8_000, UNSURE_SLOW_MS = 16_000;
-
-    final String addr, name;
-    /** It says that it wants to be paired. */
-    final boolean sure;
+    final String addr;
     final long confirmMs;
     private final long freshMs, first;
     private long last;
-    private boolean linked;
+    private boolean linked, marked;
 
-    RepairCandidate(String addr, String name, boolean sure, long now, boolean fastScan) {
+    RepairCandidate(String addr, long now, boolean fastScan) {
         this.addr = addr;
-        this.name = name;
-        this.sure = sure;
-        confirmMs = sure ? fastScan ? CONFIRM_MS : CONFIRM_SLOW_MS : fastScan ? UNSURE_MS : UNSURE_SLOW_MS;
+        confirmMs = fastScan ? CONFIRM_MS : CONFIRM_SLOW_MS;
         freshMs = fastScan ? FRESH_MS : FRESH_SLOW_MS;
         first = last = now;
     }
 
     void seen(long now) { last = now; }
+
+    /** It sends the pairing advertisement of the stock, which no waking remote does. */
+    void marked() { marked = true; }
+
+    /** Its link says nothing: a remote that was paired with another system on this projector answers, and the encryption fails each time. */
+    boolean certain() { return marked; }
 
     /** An ACL link of it came up. */
     void linked() { linked = true; }
@@ -47,6 +46,6 @@ final class RepairCandidate {
         if (now - last > freshMs || last - first < confirmMs - freshMs) {
             return "stopped advertising pairing mode within " + confirmMs / 1000 + " s (a waking remote)";
         }
-        return linked && !manual ? "ACL connected meanwhile (a waking remote)" : null;
+        return linked && !manual && !marked ? "ACL connected meanwhile (a waking remote)" : null;
     }
 }

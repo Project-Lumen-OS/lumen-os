@@ -2,7 +2,9 @@
 package org.lumen.remote;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 
@@ -33,6 +35,12 @@ public final class RemoteMatch {
     public static final int ADV_COMPANY = 0x000D;
     /** The remote pairing mark after the company id (stock RC_PAIR_ADV_HEX ...0D00 3838 0200 00); X_Remote sends 39 38. */
     static final byte[] REMOTE_PAIRING_MARK = {0x38, 0x38, 0x02, 0x00, 0x00};
+
+    /**
+     * What the remote of Dangbei advertises to be paired, a part of its raw bytes (stock DB_RC_PAIR_ADV_HEX): the HID service, the appearance
+     * of a remote control and its name. It has no mark of XGIMI, and the stock looks at no flags.
+     */
+    private static final byte[] DANGBEI_PAIRING = HexFormat.of().parseHex("0303121803198001080944616e67626569");
 
     /** Names that the projector itself gives (RemoteHost#remoteNames), each as {@link #fold} has it. */
     private static volatile List<String> sAlso = Collections.emptyList();
@@ -109,6 +117,15 @@ public final class RemoteMatch {
         return false;
     }
 
+    /** The raw advertisement {@code bytes} is that of a Dangbei remote in pairing mode. */
+    static boolean dangbeiPairing(byte[] bytes) {
+        if (bytes == null) return false;
+        for (int i = 0; i + DANGBEI_PAIRING.length <= bytes.length; i++) {
+            if (Arrays.equals(bytes, i, i + DANGBEI_PAIRING.length, DANGBEI_PAIRING, 0, DANGBEI_PAIRING.length)) return true;
+        }
+        return false;
+    }
+
     static boolean hasXgimi(String name) {
         return name != null && name.toUpperCase(Locale.ROOT).contains("XGIMI");
     }
@@ -145,14 +162,6 @@ public final class RemoteMatch {
         if (a.stockPairingMark()) return a.name == null || isRemoteName(a.name);
         if (!isRemoteName(a.name)) return false;
         return pairingMode(a, anyRemoteBonded, firstRun);
-    }
-
-    /**
-     * A remote of the table that does not say whether it wants to be paired or only wakes: not every maker sets a flag for that (Dangbei).
-     * Time tells then ({@link RepairCandidate}): one that wakes is connected soon, one whose keys are held goes on.
-     */
-    public static boolean unsure(RemoteAdvert a, String ownName) {
-        return a.connectable && !ownName(a, ownName) && isRemoteName(a.name) && (a.hid || a.discoverable());
     }
 
     /** May this advertisement be bonded in the user-started window? */

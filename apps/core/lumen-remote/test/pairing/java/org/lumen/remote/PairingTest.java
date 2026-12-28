@@ -547,67 +547,63 @@ final class PairingTest {
         });
     }
 
+    /** DB_RC_PAIR_ADV_HEX of the stock (Dangbei S9 v6.9.26), behind flags that say no discoverable mode. */
+    static final byte[] DANGBEI_HELD = java.util.HexFormat.of().parseHex("0201040303121803198001080944616e67626569");
+
     /** The remote of the Dangbei S9 (live 2026-12-28): paired with Lumen OS Live, then with the system of the maker, then Live again with its old bond. */
-    private static World.Remote pairedElsewhere(int flags) {
+    private static World.Remote dangbei() {
         World.setupDone(true);
         World.ownName = "Dangbei S9 Ultra Max";
-        World.Remote r = World.bondedRemote("C0:00:00:00:00:42", "Dangbei", 0, 0, false);
-        r.flags = flags;
+        World.Remote r = World.bondedRemote("C0:00:00:00:00:42", "Dangbei", V_XGIMI, 0x3840, false);
+        r.flags = 0x04;
         return r;
     }
 
     private static void held(World.Remote r) {
         r.sleeping = false;
+        r.raw = DANGBEI_HELD;
         World.pairingMode(r, true);
     }
 
     static {
-        for (int flags : new int[] {0x06, 0x04, -1}) {
-            sc(flags == 0x06 ? "S42" : flags == 0x04 ? "S43" : "S44", "Dangbei: the bonded remote has other keys, its pairing advert has flags " + flags + " and no mark", s -> {
-                World.Remote r = pairedElsewhere(flags);
-                s.start();
-                World.run(12_000);
-                r.lostKeys = true;
-                held(r);
-                World.run(30_000);
-                checkpoint(s, "42s");
-            });
-        }
-        sc("S45", "Dangbei: the remote with other keys answers, and every link breaks at once", s -> {
-            World.Remote r = pairedElsewhere(0x06);
+        sc("S42", "Dangbei: the bonded remote was paired with the system of the maker and does not answer to the old keys", s -> {
+            World.Remote r = dangbei();
+            s.start();
+            World.run(12_000);
+            r.lostKeys = true;
+            held(r);
+            World.run(30_000);
+            checkpoint(s, "42s");
+        });
+        sc("S43", "Dangbei: the same, and it answers, but every link breaks at once", s -> {
+            World.Remote r = dangbei();
             s.start();
             World.run(12_000);
             r.otherKeys = true;
             held(r);
-            World.run(40_000);
-            checkpoint(s, "52s");
+            World.run(30_000);
+            checkpoint(s, "42s");
         });
-        sc("S46", "Dangbei: the bonded remote only wakes: its bond stays", s -> {
-            World.Remote r = pairedElsewhere(0x06);
+        sc("S44", "Dangbei: the bonded remote only wakes: its bond stays", s -> {
+            World.Remote r = dangbei();
             s.start();
             World.run(12_000);
-            held(r);
+            r.sleeping = false;
+            World.pairingMode(r, true);
             World.run(4_000);
             World.linkUp(World.device(r.addr));
             World.run(20_000);
             checkpoint(s, "36s");
         });
-        sc("S47", "the user asks to pair: a remote of the table without a flag for it, held; the one of a neighbour only wakes", s -> {
+        sc("S45", "Dangbei: after the setup, nothing bonded, its keys are held", s -> {
             World.setupDone(true);
-            World.bondedRemote("F4:22:7A:00:00:45", "XGIMI RC", V_XGIMI, 0x3841, false);
             s.start();
-            World.run(200_000);
-            s.pair();
-            World.Remote near = World.remote("C0:00:00:00:00:46", "Dangbei", 0, 0), r = World.remote("C0:00:00:00:00:45", "Dangbei", 0, 0);
-            near.flags = r.flags = 0x04;
-            World.pairingMode(near, true);
-            World.run(3_000);
-            near.pairing = false;
-            World.run(10_000);
-            World.pairingMode(r, true);
+            World.run(5_000);
+            World.Remote r = World.remote("C0:00:00:00:00:45", "Dangbei", V_XGIMI, 0x3840);
+            r.flags = 0x04;
+            held(r);
             World.run(20_000);
-            checkpoint(s, "233s");
+            checkpoint(s, "25s");
         });
     }
-
 }

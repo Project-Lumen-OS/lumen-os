@@ -1781,7 +1781,7 @@ ru = "Lumen Home снова сама обновляет погоду, а зас�
 
 [[note]]
 id = "home-recommend"
-day = "2026-12-28"
+day = "2026-12-29"
 for = "all"
 from = "home-recommend-1228.md"
 en = "Lumen Home can show the recommendations of any app that offers them. Choose the apps in Customize Home, \"Whose recommendations\", or switch all recommendations off there."
@@ -1790,7 +1790,7 @@ short = ["Recommendations of your apps on the home screen.", "Рекоменда
 
 [[note]]
 id = "hdmi-box-asleep"
-day = "2026-12-28"
+day = "2026-12-29"
 for = "all"
 from = "hdmi-box-asleep-1228.md"
 en = "HDMI: when a TV box has put the projector to sleep, waking the projector no longer ends at \"Cannot open HDMI\"."
@@ -1799,9 +1799,9 @@ short = ["HDMI after the sleep of a TV box.", "HDMI после сна прист
 
 [[note]]
 id = "remote-other-system"
-day = "2026-12-28"
-for = "all"
+day = "2026-12-29"
+for = "dangbei"
 from = "remote-other-system-1228.md"
-en = "A remote that you paired with the system of the maker meanwhile pairs with Lumen OS again when you hold its pairing keys."
-ru = "Пульт, который вы тем временем привязали к системе производителя, снова привязывается к Lumen OS, если удерживать на нём кнопки привязки."
+en = "The Dangbei remote pairs with Lumen OS again after you have paired it with the system of the projector. Hold its pairing keys."
+ru = "Пульт Dangbei снова привязывается к Lumen OS после того, как вы привязывали его к системе проектора. Удерживайте на нём кнопки привязки."
 short = ["The remote pairs again after the system of the maker.", "Пульт снова привязывается после системы производителя."]
