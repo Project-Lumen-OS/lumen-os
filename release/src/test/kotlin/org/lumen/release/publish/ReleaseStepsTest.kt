@@ -31,7 +31,10 @@ class ReleaseStepsTest {
         assertThat(said.map { it.substringBefore(' ') }).containsExactly("g0111", "g0063")
         run("releaseRun", "work" to dir, "images" to dir, "models" to "g0111", "freeGib" to 1)
         assertThat(said.first()).startsWith("WAITS    g0111 at image")
-        refused("no dry run yet", "releaseGo", "work" to dir, "model" to "g0111", "tag" to "a-tag", "commit" to "0".repeat(40))
+        // Which models are decided is another answer with each wave.
+        val table = Files.readAllLines(Checkout.root.resolve("tools/release/wave.tsv")).filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split("\t") }
+        for ((open, rows) in table.groupBy { it.last() == "open" })
+            refused(if (open) "is open in tools/release/wave.tsv" else "no dry run yet", "releaseGo", "work" to dir, "model" to rows.first().first(), "tag" to "a-tag", "commit" to "0".repeat(40))
         run("releaseAgain", "work" to dir, "model" to "g0111", "step" to "kit")
         run("releaseCheck")
         refused("the newest release is none", "releaseCheck", "tags" to Files.writeString(dir.resolve("tags"), "\n"))

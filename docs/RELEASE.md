@@ -26,7 +26,7 @@ One computer takes the signed images of all models that get a beta through these
 ./gradlew releaseStatus -Pwork=<dir>                             # how far each model is and what it waits for
 ./gradlew releaseGo -Pwork=<dir> -Pmodel=g0111 -Ptag=<tag> -Pcommit=<commit>    # a person lets one model go
 GH_TOKEN=... ./gradlew releasePublish -Pwork=<dir>               # what has its go, and nothing else
-GH_TOKEN=... ./gradlew liveCatalogue -Pwork=<dir> -Phandover=<dir> -Preally=true      # the lists of Lumen OS Live. Without -Preally it only shows
+GH_TOKEN=... ./gradlew liveCatalogue -Pwork=<dir> -Phandover=<dir> -Preally=true      # the lists of Lumen OS Live. Without -Preally it only shows, with -Pmodels the rows of all other models stay
 ./gradlew releaseOffersCheck -Pmodels=g0111 -Pwait=20            # what users of this model really get now, red if it is not this release
 ```
 

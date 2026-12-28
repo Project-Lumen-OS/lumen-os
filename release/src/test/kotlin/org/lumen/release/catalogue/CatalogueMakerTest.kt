@@ -103,6 +103,17 @@ class CatalogueMakerTest {
         assertThat(ListChanges.of(before, made.json(LiveList.THIRD))).containsExactly("G0130: is gone", "G0148: is gone")
     }
 
+    @Test fun `whoever asks for one model leaves the rows of all others as they are`() {
+        val before = Recorded().make().json(LiveList.THIRD)
+        // Something else is out now for two models.
+        for (release in day.out.toList()) if (release.tag.startsWith("rs30-") || release.tag.startsWith("x50-")) day.change(release.tag) { it.with(draft = true) }
+        day.files["x50/update-x50-beta.json"] = null
+        fun changed(only: Set<String>?): Set<String> = day.maker().make(2, others = true, only = only).let { ListChanges.of(before, it.json(LiveList.THIRD, before)) }.map { it.substringBefore(':') }.toSet()
+        assertThat(changed(null)).containsExactly("G0111", "G0155")
+        assertThat(changed(setOf("g0111"))).containsExactly("G0111")
+        assertThat(changed(setOf("g0082"))).isEmpty()
+    }
+
     @Test fun `a release without its image or a draft is no build, and an image has whole blocks`() {
         for (release in day.out.toList()) if (release.tag.startsWith("rs30-")) day.change(release.tag) { it.with(files = it.files.filter { file -> file.name != "system_dsu.img" }) }
         for (release in day.out.toList()) if (release.tag.startsWith("x50-")) day.change(release.tag) { it.with(draft = true) }
