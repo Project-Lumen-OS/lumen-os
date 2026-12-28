@@ -37,13 +37,13 @@ Write each answer into `devices/<code>/stock.tsv` as you get it, one line with t
 ## A model in preparation
 
 A family gives a new model every word at once, also those that nobody has looked up on that projector. So a model can stand here before all is known, with `image = 'none'` in `[device]` and without a table `[release]`. It has a name in the statistics and nothing else: no image,
-no start in Lumen OS Live, no release, and `image -Pmodel=<code>` refuses it. `model.toml`, `stock.tsv` and a `README.md` are enough. [devices/kd21cn](../devices/kd21cn/README.md) and [devices/g0092](../devices/g0092/README.md) are two of them.
+no start in Lumen OS Live, no release, and `image -Pmodel=<code>` refuses it. `model.toml`, `stock.tsv` and a `README.md` are enough. [devices/g0092](../devices/g0092/README.md) is one of them, and [devices/kd21cn](../devices/kd21cn/README.md) was one until its first beta.
 
 ```sh
 ./gradlew :image-plan:modelGaps                    # every model in preparation, or one with -Pmodel=<code>
 ```
 
-It says which words of the family nobody has read on this projector and where to look, which files its nearest sister has of its own and this model has not (its keys, its properties, its list of codec files, its menu), and which Android base it needs. For the KD21CN, whose stock is read and which has no keys yet:
+It says which words of the family nobody has read on this projector and where to look, which files its nearest sister has of its own and this model has not (its keys, its properties, its list of codec files, its menu), and which Android base it needs. This was the answer for the KD21CN when its stock was read and it had no keys yet:
 
 ```
 JMGO N5S Ultra (kd21cn), stock 1.1.31.16 1.1.31.18: in preparation, no image. Its nearest sister is kd11cn
@@ -228,7 +228,7 @@ What the stock of a second JMGO has to answer before its first start, because no
 
 ### What it costs
 
-The KD21CN was first only a description, and is complete now up to its keys. In between, a complete one with made-up values was made and thrown away, to see what else is asked: its plan, its packages and its menu came out, and `guards` and the checks about the models found nothing.
+The KD21CN was first only a description. Then it was complete up to its keys, and with them and the decision it got its first beta. In between, a complete one with made-up values was made and thrown away, to see what else is asked: its plan, its packages and its menu came out, and `guards` and the checks about the models found nothing.
 
 | | only described | complete, up to the base |
 |---|---|---|

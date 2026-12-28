@@ -1,11 +1,6 @@
-# JMGO N5S Ultra (KD21CN): in preparation
+# JMGO N5S Ultra (KD21CN)
 
-Its stock system has been read, and it speaks to its hardware as that of the [N5S Ultra Max](../kd11cn/README.md) (KD11CN) does. Nothing of Lumen has run on one. There is no image, no start in Lumen OS Live, no release and no update for it (`image = 'none'` in
-`model.toml`). The two share the line `vendors/jmgo/lines/n5s`, and what stands here is only what this model has of its own.
-
-```sh
-./gradlew :image-plan:modelGaps -Pmodel=kd21cn      # what is still missing before its first image
-```
+Lumen OS Live only, as on its sister, the [N5S Ultra Max](../kd11cn/README.md) (KD11CN): no installation and no updates. Its stock system has been read, and it speaks to its hardware as that of the sister does. **Nobody has started Lumen OS on one yet**: [the first tests](#the-first-tests-in-this-order) come before anything else. The two share the line `vendors/jmgo/lines/n5s`, and what stands here is only what this model has of its own.
 
 ## What was read, and where
 
@@ -51,14 +46,11 @@ A unit does not show its partitions, its `build.prop` files and the light nodes 
 
 So a value of the KD11CN is not one of the KD21CN because the two are sisters.
 
-## What is missing before a first image
+## What nobody knows yet
 
-| what | who |
-| --- | --- |
-| **Its keys.** Three certificates in a folder `certs` beside this page, made where the keys of the other models are ([tools/sign](../../tools/sign/README.md#the-keys-of-a-new-model)) | whoever signs |
-| **An unlocked unit.** The one that was read is locked and verified (`green`), and its system does not allow to unlock it (`sys.oem_unlock_allowed` 0). An image of Lumen OS Live needs an unlocked boot loader ([KD11CN](../kd11cn/README.md#stock-facts-dump-of-a-unit-on-11526-android-14-userdebug-slot-a)) | the owner of a unit |
-| **What its fan and its lasers do without hippo.** hippo drives the fan by the temperature of the lasers and dims them, and it does not run under Lumen. No file says what the fan does then. The files with which the vendor starts its services are the same as on the KD11CN | a unit, the first test below |
-| **The decision** to start one: `[release]` in `model.toml`, then `image = 'none'` goes | the maintainers |
+**What its fan and its lasers do without hippo.** hippo drives the fan by the temperature of the lasers and dims them, and it does not run under Lumen. No file says what the fan does then. The files with which the vendor starts its services are the same as on the KD11CN.
+
+An image of Lumen OS Live needs an unlocked boot loader ([KD11CN](../kd11cn/README.md#stock-facts-dump-of-a-unit-on-11526-android-14-userdebug-slot-a)). To unlock it erases the projector.
 
 Not needed for a start, and off with its reason in the menu: focus, zoom, lens shift, iris, stand, keystone, 3D, HDMI, eye protection. **Lumen has no eye protection on this projector.** The stock has one of its own (`com.jmgo.aieyeprotector` and the distance sensor), and it does not run under Lumen.
 
