@@ -1805,3 +1805,11 @@ from = "remote-other-system-1228.md"
 en = "The Dangbei remote pairs with Lumen OS again after you have paired it with the system of the projector. Hold its pairing keys."
 ru = "Пульт Dangbei снова привязывается к Lumen OS после того, как вы привязывали его к системе проектора. Удерживайте на нём кнопки привязки."
 short = ["The remote pairs again after the system of the maker.", "Пульт снова привязывается после системы производителя."]
+
+[[note]]
+id = "kd21cn-first"
+day = "2026-12-28"
+for = "kd21cn"
+way = "live"
+en = "Nobody has started Lumen OS on this model yet. The app Lumen OS Live does not offer it before the first test. The fan and the lasers are driven by the system of JMGO, and nobody knows yet what they do under Lumen OS: stay beside the projector, start with five minutes, and pull the plug if the fan stops or the case gets hot. There is no eye protection, so nobody may stand in front of the lens."
+ru = "На этой модели Lumen OS ещё никто не запускал. Приложение Lumen OS Live не предлагает её до первой проверки. Вентилятором и лазерами управляет система JMGO, и пока неизвестно, как они ведут себя под Lumen OS: будьте рядом с проектором, начните с пяти минут и выдерните питание, если вентилятор остановился или корпус сильно нагрелся. Защиты глаз нет, поэтому перед объективом никого быть не должно."
