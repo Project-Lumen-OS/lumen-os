@@ -209,6 +209,7 @@ public final class App extends Application {
 
     private void recordCrash(Throwable e) throws Exception {
         Log.e(TAG, "crash recorded", e);
+        org.lumen.home.data.SnapshotFile.drop(mDe);
         try (FileOutputStream out = new FileOutputStream(crashFile(), true)) {
             out.write((System.currentTimeMillis() + "\n").getBytes(StandardCharsets.US_ASCII));
         }

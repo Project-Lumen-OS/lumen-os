@@ -18,7 +18,7 @@ class WaveCheck(private val wave: Wave, models: List<Model>) {
     fun problems(out: Collection<String>?): List<String> = wave.rows.flatMap { row ->
         val model = known[row.model]
         if (model == null) listOf("${row.model}: there is no such model") else listOfNotNull(
-            if (follows(row.last, row.next)) null else "${row.model}: ${row.next} does not follow ${row.last ?: "nothing"}. After a beta comes the next one or the stable, after a stable the first beta of a higher version",
+            if (follows(row.last, row.next) { "${row.model} $it" in never }) null else "${row.model}: ${row.next} does not follow ${row.last ?: "nothing"}. After a beta comes the next one or the stable, after a stable the first beta of a higher version",
             if (row.way == Way.OTA && model.engine != OtaEngine.UPDATE_ENGINE) "${row.model}: it takes no updates over the air, so its way is not ota" else null,
             out?.let { tags -> ReleaseTags(known.values.toList()).line(model, tags).firstOrNull()?.version }.let { newest -> if (out != null && newest != row.last) "${row.model}: the newest release is ${newest ?: "none"}, and the table says ${row.last ?: "none"}" else null })
     }
@@ -30,13 +30,16 @@ class WaveCheck(private val wave: Wave, models: List<Model>) {
     companion object {
         private val order = compareBy<ReleaseVersion>({ it.major }, { it.minor }, { it.patch })
 
-        /** The next beta of the same three numbers, up to the 49th, or the release itself, or the first beta of higher ones. */
-        fun follows(last: ReleaseVersion?, next: ReleaseVersion): Boolean {
+        /** Betas that the owner has stopped before they were out, and whose numbers never go out. */
+        private val never = setOf("g0130 1.0.10-beta42")
+
+        /** The next beta of the same three numbers, up to the 49th, or the release itself, or the first beta of higher ones. A beta that [stopped] names is left out. */
+        fun follows(last: ReleaseVersion?, next: ReleaseVersion, stopped: (ReleaseVersion) -> Boolean = { false }): Boolean {
             val beta = next.number.takeIf { next.mark == Mark.BETA && it <= MOST }
             if (next.mark != null && beta == null) return false
             if (last == null) return beta == 1
             return when (order.compare(next, last).coerceIn(-1, 1)) {
-                0 -> last.mark == Mark.BETA && (beta == null || beta == last.number + 1)
+                0 -> last.mark == Mark.BETA && (beta == null || beta > last.number && (last.number + 1 until beta).all { stopped(last.copy(number = it)) })
                 1 -> beta == 1
                 else -> false
             }

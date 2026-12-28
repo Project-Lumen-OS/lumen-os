@@ -13,9 +13,9 @@
 # model	last	day	next	way	group	decision
 g0111	1.0.10-beta36	2026-12-25	1.0.10-beta37	ota	1	open
 g0100	1.0.10-beta36	2026-12-25	1.0.10-beta37	ota	2	open
-h0061	1.0.10-beta27	2026-12-25	1.0.10-beta28	ota	2	open
-h0062	1.0.10-beta27	2026-12-25	1.0.10-beta28	ota	2	open
-h0063	1.0.10-beta27	2026-12-25	1.0.10-beta28	ota	2	open
+h0061	1.0.10-beta27	2026-12-25	1.0.10-beta28	ota	2	owner-20261228
+h0062	1.0.10-beta27	2026-12-25	1.0.10-beta28	ota	2	owner-20261228
+h0063	1.0.10-beta27	2026-12-25	1.0.10-beta28	ota	2	owner-20261228
 g0087	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	open
 g0063	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	open
 g0067	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	open
@@ -26,11 +26,11 @@ g0086	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	open
 g0088	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	open
 g0089	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	open
 g0070	1.0.10-beta2	2026-12-25	1.0.10-beta3	ota	3	open
-g0130	1.0.10-beta41	2026-12-25	1.0.10-beta42	ota	4	open
+g0130	1.0.10-beta41	2026-12-25	1.0.10-beta43	ota	4	owner-20261228
 g0082	1.1.0-beta20	2026-12-25	1.1.0-beta21	ota	4	open
-g0104	1.0.10-beta11	2026-12-28	1.0.10-beta12	live	6	open
-g0109	1.0.10-beta17	2026-12-28	1.0.10-beta18	live	6	open
-g0110	1.0.10-beta17	2026-12-28	1.0.10-beta18	live	6	open
+g0104	1.0.10-beta11	2026-12-28	1.0.10-beta12	live	6	owner-20261228
+g0109	1.0.10-beta17	2026-12-28	1.0.10-beta18	live	6	owner-20261228
+g0110	1.0.10-beta17	2026-12-28	1.0.10-beta18	live	6	owner-20261228
 g0114	1.0.10-beta9	2026-12-25	1.0.10-beta10	ota	5	open
 g0115	1.0.10-beta9	2026-12-25	1.0.10-beta10	ota	5	open
 g0124	1.0.10-beta10	2026-12-25	1.0.10-beta11	ota	5	open
@@ -40,6 +40,6 @@ g0168	1.0.10-beta1	2026-12-25	1.0.10-beta2	ota	5	open
 g0169	1.0.10-beta3	2026-12-25	1.0.10-beta4	ota	5	open
 g0170	1.0.10-beta18	2026-12-25	1.0.10-beta19	ota	5	open
 g0171	1.0.10-beta8	2026-12-25	1.0.10-beta9	ota	1	open
-g0153	1.0.10-beta2	2026-12-28	1.0.10-beta3	live	6	owner-20261228
-kd11cn	1.0.10-beta7	2026-12-28	1.0.10-beta8	live	6	open
+g0153	1.0.10-beta3	2026-12-28	1.0.10-beta4	live	6	owner-20261228
+kd11cn	1.0.10-beta7	2026-12-28	1.0.10-beta8	live	6	owner-20261228
 kd21cn	-	-	1.0.10-beta1	live	6	owner-20261228

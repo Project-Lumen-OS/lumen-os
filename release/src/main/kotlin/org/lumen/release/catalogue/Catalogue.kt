@@ -20,8 +20,20 @@ class Catalogue(val serial: Long, val rows: List<Row>, val makers: List<StockSys
 
     /** [out] is the list that everybody gets now. */
     fun json(list: LiveList, out: JsonObject? = null): JsonObject = jsonObject(mapOf("schema" to 1, "kind" to "lumen-installer-catalog", "serial" to serial, "releases" to "https://github.com/$REPOSITORY/releases",
-        "guide" to "https://github.com/$REPOSITORY/blob/main/docs/install/en.md", "models" to rows(list).map { it.json(list) } + out?.let(ListChanges::rows).orEmpty().filterKeys { it in stay }.values, "reports" to reports) +
+        "guide" to "https://github.com/$REPOSITORY/blob/main/docs/install/en.md", "models" to models(list, out), "reports" to reports) +
         if (list == LiveList.THIRD) mapOf("makers" to makers.map { it.json() }) else emptyMap())
+
+    /** The rows of [list], and those that [stay] at the place that they have in [out]. */
+    private fun models(list: LiveList, out: JsonObject?): List<JsonObject> {
+        val made = rows(list).associate { it.code to it.json(list) }
+        val before = staying(out)
+        if (before.isEmpty()) return made.values.toList()
+        val order = ListChanges.rows(out!!).keys
+        return order.mapNotNull { made[it] ?: before[it] } + made.filterKeys { it !in order }.values
+    }
+
+    /** What [out] says about the codes that [stay]. */
+    fun staying(out: JsonObject?): Map<String, JsonObject> = out?.let(ListChanges::rows).orEmpty().filterKeys { it in stay }
 
     /** The file, byte for byte as it is signed. */
     fun text(list: LiveList, out: JsonObject? = null): String = json(list, out).pretty(1) + "\n"

@@ -114,6 +114,24 @@ class CatalogueMakerTest {
         assertThat(changed(setOf("g0082"))).isEmpty()
     }
 
+    /** The S9 of Dangbei stands only in the list of the new apps: an older list has none of its rows, and keeps all that it has. */
+    @Test fun `a list that has nothing of the model that is asked for stays as it is`() {
+        val all = Recorded().make()
+        val none = Catalogue(2, emptyList(), all.makers, stay = codes(all).toSet())
+        for (list in LiveList.entries) {
+            val before = all.json(list)
+            AppRules.demand(none, list, before)
+            assertThat(ListChanges.of(before, none.json(list, before))).isEmpty()
+            assertThat(refusal { AppRules.demand(none, list) }).contains("a list without a row")
+        }
+    }
+
+    @Test fun `a row keeps its place in the list when it alone is renewed`() {
+        val before = Recorded().make().json(LiveList.THIRD)
+        val made = day.maker().make(2, others = true, only = setOf("g0111")).json(LiveList.THIRD, before)
+        assertThat(ListChanges.rows(made).keys.toList()).isEqualTo(ListChanges.rows(before).keys.toList())
+    }
+
     @Test fun `a release without its image or a draft is no build, and an image has whole blocks`() {
         for (release in day.out.toList()) if (release.tag.startsWith("rs30-")) day.change(release.tag) { it.with(files = it.files.filter { file -> file.name != "system_dsu.img" }) }
         for (release in day.out.toList()) if (release.tag.startsWith("x50-")) day.change(release.tag) { it.with(draft = true) }

@@ -27,7 +27,9 @@ aura = "g0104"
 hb = "g0130"
 z9x = "g0082"
 dangbei = "g0153"
-jmgo = "kd11cn kd21cn"
+jmgo = "kd11cn"
+# alone, so that its first beta has a note of its own
+n5s-ultra = "kd21cn"
 
 [left_out]
 "about-play6-1225.md" = "that model is not in this wave"
@@ -488,7 +490,7 @@ ru = "Пока идёт автотрапеция, ручной фокус и э�
 [[note]]
 id = "corner-keys"
 day = "2026-12-26"
-for = "all -jmgo -dangbei"
+for = "all -jmgo -n5s-ultra -dangbei"
 from = "corner-card-1226.md"
 en = "Four corner keystone has the same keys on every projector: OK next corner, hold OK for steps of one pixel, the gear key another view, hold the gear key to reset."
 ru = "Трапеция по четырём углам управляется одинаково на всех проекторах: OK следующий угол, удержание OK шаг в один пиксель, шестерёнка другой вид, удержание шестерёнки сброс."
@@ -568,7 +570,7 @@ ru = "Оптический зум сбрасывается удержанием 
 [[note]]
 id = "menu-addresses"
 day = "2026-12-26"
-for = "all -jmgo -dangbei"
+for = "all -jmgo -n5s-ultra -dangbei"
 from = "menu-requests-1226.md"
 en = "Back to the XGIMI system in Settings, About opens its page again. Before, the quick menu came up."
 ru = "«Возврат к системе XGIMI» в настройках, «Об устройстве», снова открывает свою страницу. Раньше появлялось быстрое меню."
@@ -598,7 +600,7 @@ ru = "Кнопка пульта открывает профессиональн�
 [[note]]
 id = "one-signal"
 day = "2026-12-26"
-for = "all -jmgo"
+for = "all -jmgo -n5s-ultra"
 from = "signal-state-1226.md"
 en = "The signal card, Picture HUD, the picture scopes and network control now always say the same about the signal, with exact rates such as 23.976 and 59.94 Hz. After a change of the input nothing of the old signal stays on screen."
 ru = "Карточка сигнала, «HUD изображения», графики картинки и управление по сети теперь всегда говорят о сигнале одно и то же, с точной частотой: 23,976 или 59,94 Гц. После смены входа на экране не остаётся ничего от старого сигнала."
@@ -607,7 +609,7 @@ short = ["Exact signal rates everywhere.", "Точная частота сигн
 [[note]]
 id = "signal-vrr"
 day = "2026-12-26"
-for = "all -jmgo"
+for = "all -jmgo -n5s-ultra"
 from = "signal-state-1226.md"
 en = "The small signal card says VRR when the frame rate of a game moves."
 ru = "Маленькая карточка сигнала пишет VRR, когда частота кадров в игре меняется."
@@ -615,7 +617,7 @@ ru = "Маленькая карточка сигнала пишет VRR, ког�
 [[note]]
 id = "source-announces"
 day = "2026-12-26"
-for = "all -jmgo"
+for = "all -jmgo -n5s-ultra"
 from = "signal-state-1226.md"
 en = "Auto 3D hears when the source itself announces 3D over HDMI."
 ru = "Авто 3D понимает, когда источник сам сообщает о 3D по HDMI."
@@ -623,7 +625,7 @@ ru = "Авто 3D понимает, когда источник сам сооб�
 [[note]]
 id = "stereo-ends"
 day = "2026-12-26"
-for = "all -jmgo"
+for = "all -jmgo -n5s-ultra"
 from = "stereo-run-1226.md"
 en = "3D turns off by itself after the video more reliably, so the menus do not stay split in two."
 ru = "3D надёжнее выключается само после видео, и меню не остаётся разделённым на две половины."
@@ -771,7 +773,7 @@ ru = "Дополнения Lumen Store, которые меняют то, что
 [[note]]
 id = "sleep-timer-page"
 day = "2026-12-26"
-for = "all -jmgo"
+for = "all -jmgo -n5s-ultra"
 from = "sleep-timer-1226.md"
 en = "The sleep timer has the same choices everywhere: 15 minutes to 2 hours, or a time of your own up to 4 hours. You find it in All settings, General, and in the power menu."
 ru = "У таймера сна везде один и тот же выбор: от 15 минут до 2 часов или своё время до 4 часов. Он в «Все настройки», «Общие», и в меню питания."
@@ -797,7 +799,7 @@ ru = "Если проектор включила приставка или др�
 [[note]]
 id = "menu-fresh"
 day = "2026-12-26"
-for = "all -jmgo"
+for = "all -jmgo -n5s-ultra"
 from = "menu-store-1226.md"
 en = "The menu shows at once what the projector changed by itself, and a page that you open with a key no longer refuses because of what was on screen before. Same settings on all inputs also carries over what you change from the network or with an add-on."
 ru = "Меню сразу показывает то, что проектор изменил сам, а страница, открытая кнопкой пульта, больше не отказывает из-за того, что было на экране раньше. Переключатель «Одинаковые настройки на всех входах» переносит и то, что изменили по сети или из дополнения."
@@ -831,7 +833,7 @@ short = ["Picture settings on a small strip.", "Настройка картин�
 [[note]]
 id = "voice-search"
 day = "2026-12-26"
-for = "all -jmgo"
+for = "all -jmgo -n5s-ultra"
 from = "voice-1226.md"
 en = "Voice search of Lumen Home listens as long as you hold the microphone button. It could stop before you had said a word. If the projector lacks your language for speech recognition, it offers to download it."
 ru = "Голосовой поиск Lumen Home слушает, пока вы держите кнопку микрофона. Раньше он мог закончить раньше, чем вы успевали что-то сказать. Если на проекторе нет вашего языка для распознавания речи, он предложит его скачать."
@@ -975,7 +977,7 @@ ru = "Звук при включении слышен и при выходе и�
 [[note]]
 id = "live-keep"
 day = "2026-12-26"
-for = "all -jmgo"
+for = "all -jmgo -n5s-ultra"
 way = "live"
 from = "live-keep-1226.md"
 en = "Lumen OS Live from a computer: trial.sh keep puts this version into the Live that you have already. Its apps and settings stay."
@@ -1315,7 +1317,7 @@ ru = "Кнопки, списки, вопросы и короткие сообщ�
 [[note]]
 id = "signal-languages"
 day = "2026-12-26"
-for = "all -jmgo"
+for = "all -jmgo -n5s-ultra"
 from = "all-languages-1226.md"
 en = "The signal panel and the sensor card speak your language. They were in English and Russian only."
 ru = "Панель «Сигнал» и карточка датчиков теперь на вашем языке. Раньше они были только на английском и русском."
@@ -1807,9 +1809,18 @@ ru = "Пульт Dangbei снова привязывается к Lumen OS по�
 short = ["The remote pairs again after the system of the maker.", "Пульт снова привязывается после системы производителя."]
 
 [[note]]
+id = "home-saved-screen"
+day = "2026-12-29"
+for = "x50 titan rs30 mira aura dangbei jmgo n5s-ultra"
+from = "home-saved-screen-1228.md"
+en = "Lumen Home no longer crashes and turns into a plain list of apps after an update of Lumen OS."
+ru = "Lumen Home больше не падает и не превращается в простой список приложений после обновления Lumen OS."
+short = ["Lumen Home starts after an update.", "Lumen Home запускается после обновления."]
+
+[[note]]
 id = "kd21cn-first"
 day = "2026-12-28"
-for = "kd21cn"
+for = "n5s-ultra"
 way = "live"
 en = "Nobody has started Lumen OS on this model yet. The app Lumen OS Live does not offer it before the first test. The fan and the lasers are driven by the system of JMGO, and nobody knows yet what they do under Lumen OS: stay beside the projector, start with five minutes, and pull the plug if the fan stops or the case gets hot. There is no eye protection, so nobody may stand in front of the lens."
 ru = "На этой модели Lumen OS ещё никто не запускал. Приложение Lumen OS Live не предлагает её до первой проверки. Вентилятором и лазерами управляет система JMGO, и пока неизвестно, как они ведут себя под Lumen OS: будьте рядом с проектором, начните с пяти минут и выдерните питание, если вентилятор остановился или корпус сильно нагрелся. Защиты глаз нет, поэтому перед объективом никого быть не должно."
