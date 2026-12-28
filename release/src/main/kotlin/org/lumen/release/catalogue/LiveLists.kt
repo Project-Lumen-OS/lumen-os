@@ -31,7 +31,7 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
         val live = lists.associateWith(::live)
         val out = live.mapValues { readJsonObject(it.value) }
         val catalogue = make(maxOf(now, out.values.maxOf { it.number(SERIAL) } + 1))
-        val new = lists.associateWith { list -> AppRules.demand(catalogue, list); catalogue.text(list, out[list]) }
+        val new = lists.associateWith { list -> AppRules.demand(catalogue, list, out[list]); catalogue.text(list, out[list]) }
         if (lists.all { said(new.getValue(it).encodeToByteArray()) == said(live.getValue(it)) }) return false
         if (!keeps(new, live)) {
             Files.createDirectories(folder)

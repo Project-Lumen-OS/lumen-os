@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.release.catalogue
 
+import com.google.gson.JsonObject
 import org.lumen.release.Refused
 import org.lumen.release.publicAddress
 import org.lumen.release.stockOrder
@@ -19,12 +20,13 @@ object AppRules {
     /** The report of a stock system goes to a server of Lumen and to nobody else. */
     private val report = Regex("https://([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])*lumen-os[.]net/lumen/v1/report")
 
-    fun demand(catalogue: Catalogue, list: LiveList) {
+    /** [out] is the list that everybody gets now: a row that stays in it has been here before. */
+    fun demand(catalogue: Catalogue, list: LiveList, out: JsonObject? = null) {
         fun need(ok: Boolean, what: String) { if (!ok) throw Refused("${list.file}: $what is nothing that the app takes") }
         val rows = catalogue.rows(list)
         need(catalogue.serial > 0, "the serial ${catalogue.serial}")
         need(catalogue.reports.size in 1..4 && catalogue.reports.all(report::matches), "the address of the reports")
-        need(rows.isNotEmpty() && rows.distinctBy { it.code }.size == rows.size, "a list without a row or with two of one code")
+        need((rows.isNotEmpty() || catalogue.staying(out).isNotEmpty()) && rows.distinctBy { it.code }.size == rows.size, "a list without a row or with two of one code")
         for (maker in catalogue.makers) need(sound(maker), "the maker ${maker.maker}")
         for (row in rows) {
             fun row(ok: Boolean, what: String) = need(ok, "${row.code}: $what")
