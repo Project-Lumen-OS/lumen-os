@@ -72,7 +72,7 @@ release("releaseGo", "work model tag commit", "Let one model go after its dry ru
 release("releasePublish", "work models freeGib handover until", "Publish the models in -Pwork that somebody has let go. Needs GH_TOKEN.")
 release("releaseAgain", "work model step", "Forget -Pstep of -Pmodel in -Pwork and what came after it, so that releaseRun does it again.")
 release("releaseStable", "model imageVersion work handover really", "Make a release that is out the stable of its model: -Pmodel, -PimageVersion, a new -Pwork for its files and -Phandover for its signature. Only shows what it would do, unless -Preally=<tag> names the release.")
-release("liveCatalogue", "work handover really", "Make the lists of Lumen OS Live of what is out now, in -Pwork, and ask for their signature in -Phandover. Only with -Preally=true they go up.")
+release("liveCatalogue", "models work handover really", "Make the lists of Lumen OS Live of what is out now, in -Pwork, and ask for their signature in -Phandover. With -Pmodels the rows of all other models stay as they are. Only with -Preally=true they go up.")
 release("trialUpdate", "model image work handover", "Make the update for one of our own projectors out of the signed image -Pimage of a trial of -Pmodel, as the folder lumen-os of a USB stick in the new -Pwork. Nothing of it goes out.")
 release("trialLive", "model image work", "The same trial for Lumen OS Live: system_dsu.img and trial.sh in the new -Pwork. The stock stays, and a restart brings it back. Needs no signature.")
 release("wayBack", "model imageVersion from work handover", "The same way back from the trial -PimageVersion of -Pmodel to the release that everybody has: its published image, which GitHub gives or -Pfrom has with its signed sums.")

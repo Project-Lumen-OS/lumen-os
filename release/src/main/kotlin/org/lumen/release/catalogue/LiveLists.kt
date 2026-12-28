@@ -81,12 +81,12 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
         const val CERTIFICATE = "vendors/xgimi/modules/lumen-about/assets/lumen_about/index.x509.pem"
         private const val SERIAL = "serial"
 
-        /** Does it for the models of the checkout [root], with [work] for the new lists and for what was read out of the images. A [token] that may write releases is only needed for [really]. */
-        fun renew(root: Path, work: Path, token: String?, really: Boolean, sign: (Certificate, Path, Long, List<String>) -> Unit, say: (String) -> Unit): Boolean {
+        /** Does it for the models of the checkout [root], with [work] for the new lists and for what was read out of the images. A [token] that may write releases is only needed for [really]. [only]: see [CatalogueMaker.make]. */
+        fun renew(root: Path, work: Path, token: String?, really: Boolean, only: Collection<String>?, sign: (Certificate, Path, Long, List<String>) -> Unit, say: (String) -> Unit): Boolean {
             val certificate = Certificate(root.resolve(CERTIFICATE))
             val published = PublicReleases(GitHub(org.lumen.release.REPOSITORY, token), work.resolve("images.json"))
             return LiveLists(work.resolve("new"), GitHub(REPOSITORY, token), certificate, { folder, serial, names -> sign(certificate, folder, serial, names) }, say)
-                .run(Instant.now().epochSecond, really) { serial -> CatalogueMaker(root, Models.of(root), published, say).make(serial, others = true) }
+                .run(Instant.now().epochSecond, really) { serial -> CatalogueMaker(root, Models.of(root), published, say).make(serial, others = true, only = only) }
         }
     }
 }
