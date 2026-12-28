@@ -68,9 +68,9 @@ object Accept {
     }
 
     /** A profiled stock build folder (Module.symvers, ref.ko, config; cmdline, protected and inherit_taint optional). */
-    fun stock(dir: File, cmdline: File?, loaded: List<File>, modsyms: List<File>, label: String = dir.name): Stock {
+    fun stock(dir: File, cmdline: File?, loaded: List<File>, modsyms: List<File>, label: String = dir.name, buildModule: File? = null): Stock {
         fun text(name: String) = File(dir, name).takeIf { it.isFile }?.readText().orEmpty()
-        val config = text("config").lines().filter { it.startsWith("CONFIG_") }.associate { it.substringBefore('=').removePrefix("CONFIG_") to it.substringAfter('=', "n") }
+        val config = text(if (buildModule == null) "config" else ".config").lines().filter { it.startsWith("CONFIG_") }.associate { it.substringBefore('=').removePrefix("CONFIG_") to it.substringAfter('=', "n") }
         fun config(key: String) = config[key] ?: "n"
         val enforced = Regex("(^|\\s)module\\.sig_enforce=(1|y|Y)").containsMatchIn(cmdline?.readText() ?: text("cmdline"))
         val policy = Policy(config("MODULE_SIG") == "y", config("MODULE_SIG_FORCE") == "y" || enforced, config("MODVERSIONS") == "y", config("SECURITY_LOCKDOWN_LSM"), config("SECURITY_LOADPIN"),
@@ -78,7 +78,7 @@ object Accept {
         val kernel = symvers(File(dir, "Module.symvers")).filter { it[2] == KERNEL }.associate { it[1] to Symbol(it[0].removePrefix("0x").toLong(16), it[3].endsWith("_GPL"), it.getOrElse(4) { "" }) }
         val namespaces = modsyms.flatMap(::symvers).filter { it.size > 4 && it[4].isNotEmpty() }.associate { it[1] to it[4] }
         val modules = loaded.flatMap { if (it.isDirectory) it.listFiles { file -> file.extension == "ko" }.orEmpty().sorted() else listOf(it) }.map(Ko::read)
-        return Stock(label, kernel, Ref(Ko.read(File(dir, "ref.ko"))), policy, modules, namespaces = namespaces, protected = text("protected").lines().map { it.trim() }.filter { it.isNotEmpty() }.toSet())
+        return Stock(label, kernel, Ref(Ko.read(buildModule ?: File(dir, "ref.ko"))), policy, modules, namespaces = namespaces, protected = text("protected").lines().map { it.trim() }.filter { it.isNotEmpty() }.toSet())
     }
 
     /** The rows of a Module.symvers: CRC, name, module, export type, namespace. */

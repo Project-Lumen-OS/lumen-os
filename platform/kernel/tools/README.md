@@ -20,3 +20,19 @@ r450784e) and `kernel-build-tools`; `LB` of the vendor's `lumen_port/build.sh` i
 and vendor images inside, any payload extractor reads them); a non-A/B package carries its boot image as a member of
 the zip. The stock modules a binding needs sit in the vendor partition's module folder; a dump of your own unit has the
 same files.
+
+## Compare a driver set with a candidate build offline
+
+Run `tools/kt/kt kmod compare --candidate OUT --reference OUT/kernel/kheaders.ko DRIVERS/*.ko`
+with the output of one finished kernel build. Use any module produced by that build as the
+reference. Keep its original `.config` and final `Module.symvers` in OUT. Pass the drivers
+of a single firmware and kernel version together, including their dependencies.
+
+The command prints the candidate layout, a table of failures and counts of matching kernel
+symbols and drivers passing static checks. It returns nonzero on any failure. A driver is
+checked with its own prerequisites, so alternative radios can coexist in the input folder.
+An undeclared provider is inferred only when unique. With MODVERSIONS, a different release
+prefix is reported separately from the compatible part of vermagic.
+
+This does not validate signatures, firmware load order or device behaviour. A clean table
+does not establish that the hardware can boot. No drivers are modified or loaded.
