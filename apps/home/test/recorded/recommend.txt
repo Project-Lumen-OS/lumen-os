@@ -202,7 +202,7 @@ right
     > sounds [right]
 ok
     overlay: source=false details=true
-    words: [App 02  ·  hs_showcase, Pick 1 of 02, hero_watch, hero_more, Pick 1 of 02, What pick 1 is about, hero_watch, close, tmdb_attribution]
+    words: [App 02  ·  hs_showcase, Pick 1 of 02, hero_watch, hero_more, Pick 1 of 02, What pick 1 is about, hero_watch, close]
     > sounds [click]
 back
     overlay: source=false details=false
