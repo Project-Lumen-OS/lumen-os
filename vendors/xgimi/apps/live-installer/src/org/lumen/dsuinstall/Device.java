@@ -111,6 +111,18 @@ public interface Device {
     /** The bytes that are free on the file system of {@link #workDir}, which is the /data of the trial. */
     long workFree();
 
+    /** The bytes that are free on the file system mounted there. */
+    long free(String mountPoint);
+
+    /**
+     * on: every byte of the file system mounted there goes to the disk, its journal too, and no write gets through until it is let go
+     * (fsfreeze). Only then the partition itself says where a file lies.
+     */
+    void hold(String mountPoint, boolean on) throws IOException;
+
+    /** Whatever the kernel remembers of a block device is read from the disk again. */
+    void forget(String device) throws IOException;
+
     /** gsi_tool &lt;args&gt;: rc and output */
     Result gsiTool(String... args);
 

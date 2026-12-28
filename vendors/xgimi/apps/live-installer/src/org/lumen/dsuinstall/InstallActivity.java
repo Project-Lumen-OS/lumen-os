@@ -279,13 +279,19 @@ public class InstallActivity extends Activity {
         else page.buttons(page.button(R.string.btn_close, true, v -> finish()));
     }
 
+    /** a projector with one half: nothing takes it back to the XGIMI system by itself */
+    private static boolean single() {
+        Profile here = Profile.of(SystemProperties.get("sys.lumen.dsu.model", ""));
+        return here != null && here.spare != null;
+    }
+
     private void whatHappens(boolean live) {
         page.body(getString(R.string.ready_body));
         String g = SystemProperties.get(Google.PLAN_PROP, "");
         LinearLayout c = Look.card(this);
         c.addView(Look.text(this, getString("on".equals(g) ? R.string.ready_google_on : R.string.ready_google_off), Look.LINE_TITLE,
                 Look.TEXT));
-        for (int r : new int[] {R.string.what_1, R.string.what_2, R.string.what_3, R.string.what_dark})
+        for (int r : new int[] {R.string.what_1, single() ? R.string.what_2_single : R.string.what_2, R.string.what_3, R.string.what_dark})
             c.addView(Look.text(this, IconText.bullet(getString(r), Look.TEXT, page.dp(Radius.ART), page.dp(Space.ITEM_GAP_LIVE_CHECKED)), Look.ITEM,
                     Look.TEXT), page.margins(0, page.dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));
         page.add(c, page.full(0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW), 0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A)));
@@ -432,7 +438,7 @@ public class InstallActivity extends Activity {
 
     void showDone() {
         screen(InstallLock.SCREEN_DONE, R.string.done_title);
-        page.body(getString(R.string.done_body));
+        page.body(getString(single() ? R.string.done_body_single : R.string.done_body));
         page.body(getString(R.string.what_dark));                       // after Restart: the wipe and the first start
         page.buttons(page.button(R.string.btn_restart, true, v -> restart()));
     }

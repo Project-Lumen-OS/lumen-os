@@ -12,6 +12,7 @@ final class InstallModels {
     /** One for each image. */
     static List<Profile> profiles() {
         return Arrays.asList(
+                Profile.single("play6", "G0058", "XGIMI Play 6"),
                 Profile.rs20("g0063", "G0063", "XGIMI RS 20 Plus"),
                 Profile.rs20("g0067", "G0067", "XGIMI RS 20 Ultra"),
                 Profile.rs20("g0070", "G0070", "XGIMI T10"),
@@ -44,6 +45,8 @@ final class InstallModels {
     /** One for each model code and stock version. A version without one is refused ({@link Revisions#lookup}). */
     static List<Revisions.Row> rows() {
         return Arrays.asList(
+                new Revisions.Row("play6", "G0058", "XGIMI Play 6", "1.7.116", RevisionVerdict.LIVE, "Product_dayao", null, null),
+                new Revisions.Row("play6", "G0058", "XGIMI Play 6", "1.8.127", RevisionVerdict.REFUSE, null, null, "no G0058 on it was started from Lumen OS Live yet"),
                 new Revisions.Row("g0063", "G0063", "XGIMI RS 20 Plus", "1.6.52", RevisionVerdict.LIVE, "Product_athena", null, null),
                 new Revisions.Row("g0067", "G0067", "XGIMI RS 20 Ultra", "1.6.52", RevisionVerdict.LIVE, "Product_athenaultra", null, null),
                 new Revisions.Row("g0070", "G0070", "XGIMI T10", "1.6.3", RevisionVerdict.LIVE, "Product_xwgnjy", null, null),

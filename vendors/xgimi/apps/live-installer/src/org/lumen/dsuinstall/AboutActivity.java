@@ -52,7 +52,7 @@ public class AboutActivity extends Activity {
                 getString(R.string.about_version, ver.isEmpty() ? getString(R.string.about_unknown) : ver),
                 getString(R.string.about_device, name, model.isEmpty() ? "?" : model),
                 getString(R.string.about_stock, stock.isEmpty() ? getString(R.string.about_unknown) : stock));
-        card(R.string.about_what_title, getString(R.string.about_what_1), getString(R.string.about_what_2), getString(R.string.about_what_3));
+        card(R.string.about_what_title, getString(R.string.about_what_1), getString(R.string.about_what_2), getString(pr != null && pr.spare != null ? R.string.about_what_3_single : R.string.about_what_3));
         card(R.string.about_back_title, getString(R.string.about_back_1), getString(R.string.about_back_2));
         card(R.string.about_lic_title, getString(R.string.about_lic_lumen), getString(R.string.about_lic_aosp),
                 getString(R.string.about_lic_google));

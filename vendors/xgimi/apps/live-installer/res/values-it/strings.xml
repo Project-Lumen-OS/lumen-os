@@ -23,6 +23,7 @@
     <string name="ready_google_off">Servizi Google: no</string>
     <string name="what_1">Tutto ciò che è sul proiettore viene cancellato una volta. App, account, impostazioni e file vengono eliminati.</string>
     <string name="what_2">Il tuo sistema XGIMI resta al suo posto. Se un giorno Lumen OS non si avvia, il proiettore ci torna da solo.</string>
+    <string name="what_2_single">Il tuo sistema XGIMI resta al suo posto. Se Lumen OS non riesce ad avviarsi, solo la chiavetta USB di ripristino XGIMI per questo modello riporta il sistema XGIMI.</string>
     <string name="what_3">Lascia il proiettore collegato alla corrente finché Lumen OS non si è avviato. Tieni a portata di mano la chiavetta USB di ripristino XGIMI per questo modello.</string>
     <string name="what_dark">Durante l’installazione il proiettore si riavvia più volte e può restare buio e silenzioso per qualche minuto. Non spegnerlo.</string>
     <string name="blocked_title">Al momento non è possibile installare Lumen OS</string>
@@ -84,6 +85,7 @@
     <string name="step_dsu">Rimozione di Lumen OS Live</string>
     <string name="done_title">Lumen OS è installato</string>
     <string name="done_body">Premi «Riavvia». Il proiettore svuota una volta la sua memoria, ci vogliono alcuni minuti. Poi Lumen OS si avvia con la configurazione iniziale. Se Lumen OS non si avvia, dopo alcuni tentativi il proiettore torna da solo al sistema XGIMI. Se lo schermo resta buio per più di 15 minuti, scollega il proiettore dalla corrente, ricollegalo e accendilo con una pressione breve.</string>
+    <string name="done_body_single">Premi «Riavvia». Il proiettore svuota una volta la sua memoria, ci vogliono alcuni minuti. Poi Lumen OS si avvia con la configurazione iniziale. Se Lumen OS non riesce ad avviarsi, solo la chiavetta USB di ripristino XGIMI per questo modello riporta il sistema XGIMI. Se lo schermo resta buio per più di 15 minuti, scollega il proiettore dalla corrente, ricollegalo e accendilo con una pressione breve.</string>
     <string name="failed_title">Installazione interrotta</string>
     <string name="failed_safe">Il tuo sistema XGIMI non è cambiato e si avvia come sempre. Puoi riprovare.</string>
     <string name="failed_unsafe">Qualcosa è andato storto dopo il passaggio a Lumen OS. Non riavviare ancora. Fotografa questa schermata con il codice di aiuto e chiedi aiuto. La chiavetta USB di ripristino XGIMI per questo modello può riportare il sistema XGIMI.</string>
@@ -93,6 +95,7 @@
     <string name="about_what_title">Che cosa succede</string>
     <string name="about_what_1">Lumen OS viene scritto accanto al tuo sistema XGIMI. Il sistema XGIMI in sé non viene modificato.</string>
     <string name="about_what_3">Se Lumen OS non riesce ad avviarsi, il proiettore torna da solo al sistema XGIMI.</string>
+    <string name="about_what_3_single">Se Lumen OS non riesce ad avviarsi, solo la chiavetta USB di ripristino XGIMI per questo modello riporta il sistema XGIMI.</string>
     <string name="about_back_title">Come tornare indietro</string>
     <string name="about_back_1">In Lumen OS Live basta riavviare il proiettore. Torna al sistema XGIMI.</string>
     <string name="about_lic_lumen">Lumen OS e questa app: PolyForm Noncommercial License 1.0.0.</string>

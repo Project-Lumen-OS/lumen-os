@@ -20,6 +20,7 @@ import org.lumen.privacy.Choice;
  * may mark only slot t unbootable; the only
  * device-mapper device of stock that may be unmapped is a stale COW partition the plan clears (allowUnmap); in /metadata/ota
  * only the files of an update that was begun for slot t and never applied (allowEnding).
+ * A projector with one half has a list of its own, {@link Spare#why}, and the file of {@link #allowFile}.
  * Anything of the stock slot s, boot / vendor / recovery / mboot / GPT / uenv / calibration / project_id: refused.
  */
 final class WriteGuard {
@@ -41,9 +42,10 @@ final class WriteGuard {
 
     /** null when this write is in the plan, else why not */
     String why(String path, long off, long len) {
-        if (p.profile == null || p.lp == null || !hasTwoSlots()) return "no confirmed plan";
+        if (p.profile == null || p.spare == null && (p.lp == null || !hasTwoSlots())) return "no confirmed plan";
         if (off < 0 || len <= 0) return "odd write " + off + "+" + len;
         String byName = d.byName(""), mapper = d.mapper("");
+        if (p.spare != null) return path.startsWith(byName) ? p.spare.why(path.substring(byName.length()), off, len) : path + " is not a partition by name";
         if (path.startsWith(mapper)) {
             String device = path.substring(mapper.length());
             return OwnDevice.of(device) != null ? null : "device-mapper device " + device + " is not one of the install's own";
@@ -61,8 +63,17 @@ final class WriteGuard {
     }
 
     private static String whyMisc(long off, long len) {
-        boolean bootRequest = off == 0 && len <= Misc.BCB_SIZE, statistics = off == Choice.MISC_OFFSET && len == Choice.MISC_SIZE;
-        return bootRequest || statistics ? null : "misc: only the boot request (bytes 0..2047) and the statistics choice (48 KiB, 64 bytes)";
+        boolean bootRequest = off == 0 && len <= Misc.BCB_SIZE;
+        return bootRequest || whyStatistics(off, len) == null ? null : "misc: only the boot request (bytes 0..2047) and the statistics choice (48 KiB, 64 bytes)";
+    }
+
+    static String whyStatistics(long off, long len) {
+        return off == Choice.MISC_OFFSET && len == Choice.MISC_SIZE ? null : "misc: only the statistics choice (48 KiB, 64 bytes)";
+    }
+
+    /** the one file outside /data that an install writes: the image beside the stock of a projector with one half */
+    void allowFile(String path) throws Engine.Failure {
+        if (p.spare == null || switched || !path.equals(p.spare.path())) throw refused("the file " + path);
     }
 
     /** the two copies of slot t's table: asked of the plan, and once more of the geometry on the projector itself */

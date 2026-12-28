@@ -174,7 +174,9 @@ public final class RootMain {
     private int reboot() {
         if (!installed().isFile()) { say("no finished install: not restarting"); return 1; }
         d.sync();
-        d.reboot("reboot,recovery");
+        // the recovery of the stock empties the data of a projector with two halves. One half has emptied them already, and its recovery would empty cache too
+        Profile here = Profile.of(Engine.model(d));
+        d.reboot(here != null && here.spare != null ? "reboot" : "reboot,recovery");
         return 0;
     }
 

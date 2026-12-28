@@ -23,6 +23,7 @@
     <string name="ready_google_off">خدمات Google: لا</string>
     <string name="what_1">يُمسح كل ما على جهاز العرض مرة واحدة. تُحذف التطبيقات والحسابات والإعدادات والملفات.</string>
     <string name="what_2">يبقى نظام XGIMI في مكانه. إذا لم يبدأ Lumen OS يومًا ما، يعود جهاز العرض إليه تلقائيًا.</string>
+    <string name="what_2_single">يبقى نظام XGIMI في مكانه. إذا تعذر بدء تشغيل Lumen OS، فلن يعيد نظام XGIMI إلا ذاكرة USB للاستعادة من XGIMI الخاصة بهذا الطراز.</string>
     <string name="what_3">أبقِ جهاز العرض موصولًا بالكهرباء حتى يبدأ Lumen OS. احتفظ بالقرب منك بذاكرة USB للاستعادة من XGIMI الخاصة بهذا الطراز.</string>
     <string name="what_dark">أثناء التثبيت يُعاد تشغيل جهاز العرض عدة مرات، وقد يبقى مظلمًا وصامتًا بضع دقائق. لا تطفئه.</string>
     <string name="blocked_title">لا يمكن تثبيت Lumen OS الآن</string>
@@ -84,6 +85,7 @@
     <string name="step_dsu">جارٍ إزالة Lumen OS Live</string>
     <string name="done_title">تم تثبيت Lumen OS</string>
     <string name="done_body">اضغط «إعادة التشغيل». يمسح جهاز العرض ذاكرته مرة واحدة، ويستغرق ذلك بضع دقائق. ثم يبدأ Lumen OS مع الإعداد الأولي. إذا لم يبدأ Lumen OS، يعود جهاز العرض تلقائيًا إلى نظام XGIMI بعد عدة محاولات. إذا بقيت الصورة مظلمة أكثر من 15 دقيقة، افصل جهاز العرض عن الكهرباء ثم أعد وصله وشغّله بضغطة قصيرة.</string>
+    <string name="done_body_single">اضغط «إعادة التشغيل». يمسح جهاز العرض ذاكرته مرة واحدة، ويستغرق ذلك بضع دقائق. ثم يبدأ Lumen OS مع الإعداد الأولي. إذا تعذر بدء تشغيل Lumen OS، فلن يعيد نظام XGIMI إلا ذاكرة USB للاستعادة من XGIMI الخاصة بهذا الطراز. إذا بقيت الصورة مظلمة أكثر من 15 دقيقة، افصل جهاز العرض عن الكهرباء ثم أعد وصله وشغّله بضغطة قصيرة.</string>
     <string name="failed_title">توقف التثبيت</string>
     <string name="failed_safe">لم يتغير نظام XGIMI وهو يبدأ كالمعتاد. يمكنك المحاولة مرة أخرى.</string>
     <string name="failed_unsafe">حدث خطأ بعد التبديل إلى Lumen OS. لا تُعد التشغيل الآن. التقط صورة لهذه الشاشة مع رمز المساعدة واطلب المساعدة. يمكن لذاكرة USB للاستعادة من XGIMI الخاصة بهذا الطراز أن تعيد نظام XGIMI.</string>
@@ -93,6 +95,7 @@
     <string name="about_what_title">ماذا يحدث</string>
     <string name="about_what_1">يُكتب Lumen OS بجانب نظام XGIMI. لا يتغير نظام XGIMI نفسه.</string>
     <string name="about_what_3">إذا تعذر بدء تشغيل Lumen OS، يعود جهاز العرض تلقائيًا إلى نظام XGIMI.</string>
+    <string name="about_what_3_single">إذا تعذر بدء تشغيل Lumen OS، فلن يعيد نظام XGIMI إلا ذاكرة USB للاستعادة من XGIMI الخاصة بهذا الطراز.</string>
     <string name="about_back_title">كيفية العودة</string>
     <string name="about_back_1">في Lumen OS Live يكفي أن تعيد تشغيل جهاز العرض. يعود إلى نظام XGIMI.</string>
     <string name="about_lic_lumen">نظام Lumen OS وهذا التطبيق: PolyForm Noncommercial License 1.0.0.</string>

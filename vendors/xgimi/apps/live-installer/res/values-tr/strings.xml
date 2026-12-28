@@ -23,6 +23,7 @@
     <string name="ready_google_off">Google hizmetleri: hayır</string>
     <string name="what_1">Projektördeki her şey bir kez silinir. Uygulamalar, hesaplar, ayarlar ve dosyalar kaldırılır.</string>
     <string name="what_2">XGIMI sisteminiz kendi yerinde kalır. Lumen OS bir gün başlamazsa projektör kendiliğinden ona döner.</string>
+    <string name="what_2_single">XGIMI sisteminiz kendi yerinde kalır. Lumen OS başlayamazsa XGIMI sistemini yalnızca bu modelin XGIMI kurtarma USB belleği geri getirir.</string>
     <string name="what_3">Lumen OS başlayana kadar projektörü prizden çekmeyin. Bu modelin XGIMI kurtarma USB belleğini yakınınızda bulundurun.</string>
     <string name="what_dark">Yükleme sırasında projektör birkaç kez yeniden başlar ve birkaç dakika karanlık ve sessiz kalabilir. Projektörü kapatmayın.</string>
     <string name="blocked_title">Lumen OS şu anda yüklenemiyor</string>
@@ -84,6 +85,7 @@
     <string name="step_dsu">Lumen OS Live kaldırılıyor</string>
     <string name="done_title">Lumen OS yüklendi</string>
     <string name="done_body">“Yeniden başlat” düğmesine basın. Projektör belleğini bir kez temizler, bu birkaç dakika sürer. Sonra Lumen OS kurulum ekranıyla başlar. Lumen OS başlamazsa projektör birkaç denemeden sonra kendiliğinden XGIMI sistemine döner. Görüntü 15 dakikadan uzun süre karanlık kalırsa projektörü prizden çekin, yeniden takın ve kısa bir basışla açın.</string>
+    <string name="done_body_single">“Yeniden başlat” düğmesine basın. Projektör belleğini bir kez temizler, bu birkaç dakika sürer. Sonra Lumen OS kurulum ekranıyla başlar. Lumen OS başlayamazsa XGIMI sistemini yalnızca bu modelin XGIMI kurtarma USB belleği geri getirir. Görüntü 15 dakikadan uzun süre karanlık kalırsa projektörü prizden çekin, yeniden takın ve kısa bir basışla açın.</string>
     <string name="failed_title">Yükleme durdu</string>
     <string name="failed_safe">XGIMI sisteminiz değişmedi ve her zamanki gibi başlıyor. Tekrar deneyebilirsiniz.</string>
     <string name="failed_unsafe">Lumen OS’e geçtikten sonra bir şeyler ters gitti. Projektörü henüz yeniden başlatmayın. Yardım koduyla birlikte bu ekranın fotoğrafını çekin ve yardım isteyin. Bu modelin XGIMI kurtarma USB belleği XGIMI sistemini geri getirebilir.</string>
@@ -93,6 +95,7 @@
     <string name="about_what_title">Ne olacak</string>
     <string name="about_what_1">Lumen OS, XGIMI sisteminizin yanına yazılır. XGIMI sisteminin kendisi değişmez.</string>
     <string name="about_what_3">Lumen OS başlayamazsa projektör kendiliğinden XGIMI sistemine döner.</string>
+    <string name="about_what_3_single">Lumen OS başlayamazsa XGIMI sistemini yalnızca bu modelin XGIMI kurtarma USB belleği geri getirir.</string>
     <string name="about_back_title">Nasıl geri dönülür</string>
     <string name="about_back_1">Lumen OS Live’da projektörü yeniden başlatmanız yeterli. XGIMI sistemine döner.</string>
     <string name="about_lic_lumen">Lumen OS ve bu uygulama: PolyForm Noncommercial License 1.0.0.</string>

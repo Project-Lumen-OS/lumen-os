@@ -212,6 +212,17 @@ public final class AndroidDevice implements Device {
 
     @Override public long workFree() { return new File(work).getUsableSpace(); }
 
+    @Override public long free(String mountPoint) { return new File(mountPoint).getUsableSpace(); }
+
+    @Override public void hold(String mountPoint, boolean on) throws IOException { must("/system/bin/toybox", "fsfreeze", on ? "-f" : "-u", mountPoint); }
+
+    @Override public void forget(String device) throws IOException { must("/system/bin/blockdev", "--flushbufs", device); }
+
+    private static void must(String... cmd) throws IOException {
+        Result r = exec(60, cmd);
+        if (r.rc != 0) throw new IOException(String.join(" ", cmd) + " (" + r.rc + "): " + r.out.trim());
+    }
+
     @Override public File file(String path) { return new File(path); }
 
     @Override public Result gsiTool(String... args) {

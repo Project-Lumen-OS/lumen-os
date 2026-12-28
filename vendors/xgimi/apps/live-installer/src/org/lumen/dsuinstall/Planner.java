@@ -57,20 +57,25 @@ final class Planner {
     }
 
     private boolean steps() throws IOException {
-        return projector() && vendor() && trial() && bootRecord() && stockUpdate() && runningTable() && leftovers() && runningImage() && google()
+        if (!projector() || !vendor() || !trial()) return false;
+        return p.profile.spare == null ? otherHalf() : new SpareCheck(d, this, p).run();
+    }
+
+    private boolean otherHalf() throws IOException {
+        return slots() && bootRecord() && stockUpdate() && runningTable() && leftovers() && runningImage() && google()
                 && room() && xgimiSet() && vbmeta() && codecs() && services() && workRoom() && addOn();
     }
 
     private void add(String id, int level, String text) { p.checks.add(new Check(id, level, text)); }
 
-    private void ok(String id, String text) { add(id, Check.OK, text); }
+    void ok(String id, String text) { add(id, Check.OK, text); }
 
     private void warn(String id, String text) { add(id, Check.WARN, text); }
 
     private void info(String id, String text) { add(id, Check.INFO, text); }
 
     /** false, for a step that ends the check with it */
-    private boolean fail(String id, String text) {
+    boolean fail(String id, String text) {
         add(id, Check.FAIL, text);
         return false;
     }
@@ -97,8 +102,8 @@ final class Planner {
 
     /** the stock vendor is the one of that model: its product name and its own config folder */
     private boolean vendor() {
-        String product = d.prop("ro.vendor.xgimi.product.name");
-        if (product.isEmpty()) warn("product", "ro.vendor.xgimi.product.name is empty: the stock product of the " + p.model + " is not cross-checked");
+        String said = p.profile.productProp(), product = d.prop(said);
+        if (product.isEmpty()) warn("product", said + " is empty: the stock product of the " + p.model + " is not cross-checked");
         else if (product.equals(p.rev.product)) ok("product", "stock product " + product);
         else return fail("product", p.model + " on stock " + p.stock + " reports product " + product + ", expected " + p.rev.product + ": a cross-flashed or unknown unit");
         String config = Profile.XGIMICONFIG + "/" + p.model + "/system.ini";
@@ -108,7 +113,7 @@ final class Planner {
         return true;
     }
 
-    /** Lumen OS runs as a DSU try, made for this projector, on an unlocked one with two slots */
+    /** Lumen OS runs as a DSU try, made for this projector, on an unlocked one */
     private boolean trial() {
         if ("0".equals(d.prop("ro.lumen.dsu_install"))) fail("switch", "turned off in this image (ro.lumen.dsu_install=0)");
         String dsuSlot = d.prop("ro.gsid.dsu_slot");
@@ -121,7 +126,7 @@ final class Planner {
         String boot = d.prop("ro.boot.verifiedbootstate");
         if ("orange".equals(boot)) ok("orange", "boot state orange");
         else fail("orange", "boot state " + boot + ": only an unlocked (orange) projector can take Lumen OS");
-        return slots();
+        return true;
     }
 
     private boolean slots() {
@@ -257,7 +262,7 @@ final class Planner {
     private Set<String> oldCopies() { return Snapshots.staleOld(d, Lp.slotOrNull(p.head, p.ti, false), Lp.slotOrNull(p.head, p.ti, true)); }
 
     /** the running image: the dm device under / (DSU: system_gsi, maybe below a -verity device) */
-    private boolean runningImage() throws IOException {
+    boolean runningImage() throws IOException {
         List<String> stack = d.dmStackOf("/");
         if (stack.isEmpty()) stack = d.dmStackOf("/system");
         String base = stack.isEmpty() ? null : stack.get(stack.size() - 1);
@@ -527,14 +532,19 @@ final class Planner {
         return true;
     }
 
+    boolean gsid() {
+        Device.Result gs = d.gsiTool("status");
+        add("gsi", gs.rc == 0 ? Check.OK : Check.WARN, gs.rc == 0 ? "gsid answers (" + firstLine(gs.out) + ")" : "gsi_tool status failed (" + gs.rc + "): the DSU is removed by the data wipe anyway");
+        return true;
+    }
+
     /** the boot HAL and gsid answer, and the stock eye protection is on where the trial has to prove it */
     private boolean services() throws IOException {
         p.halKind = d.hal().kind();
         if ("none".equals(p.halKind)) fail("hal", "no boot HAL client (needs " + p.profile.hal + ")");
         else if (!p.halKind.equals(p.profile.hal)) fail("hal", "boot HAL " + p.halKind + ", this projector needs " + p.profile.hal);
         else ok("hal", "boot HAL " + p.halKind);
-        Device.Result gs = d.gsiTool("status");
-        add("gsi", gs.rc == 0 ? Check.OK : Check.WARN, gs.rc == 0 ? "gsid answers (" + firstLine(gs.out) + ")" : "gsi_tool status failed (" + gs.rc + "): the DSU is removed by the data wipe anyway");
+        gsid();
 
         if (p.profile.eyeSwitch) {
             // the stock eye-protection switch must be on, in any of its modes (follow or be at ease):
