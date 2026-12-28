@@ -27,7 +27,9 @@ aura = "g0104"
 hb = "g0130"
 z9x = "g0082"
 dangbei = "g0153"
-jmgo = "kd11cn kd21cn"
+jmgo = "kd11cn"
+# alone, so that its first beta has a note of its own
+n5s-ultra = "kd21cn"
 
 [left_out]
 "about-play6-1225.md" = "that model is not in this wave"
@@ -1809,7 +1811,7 @@ short = ["The remote pairs again after the system of the maker.", "Пульт с
 [[note]]
 id = "home-saved-screen"
 day = "2026-12-29"
-for = "x50 titan rs30 mira aura dangbei jmgo"
+for = "x50 titan rs30 mira aura dangbei jmgo n5s-ultra"
 from = "home-saved-screen-1228.md"
 en = "Lumen Home no longer crashes and turns into a plain list of apps after an update of Lumen OS."
 ru = "Lumen Home больше не падает и не превращается в простой список приложений после обновления Lumen OS."
@@ -1818,7 +1820,7 @@ short = ["Lumen Home starts after an update.", "Lumen Home запускаетс�
 [[note]]
 id = "kd21cn-first"
 day = "2026-12-28"
-for = "kd21cn"
+for = "n5s-ultra"
 way = "live"
 en = "Nobody has started Lumen OS on this model yet. The app Lumen OS Live does not offer it before the first test. The fan and the lasers are driven by the system of JMGO, and nobody knows yet what they do under Lumen OS: stay beside the projector, start with five minutes, and pull the plug if the fan stops or the case gets hot. There is no eye protection, so nobody may stand in front of the lens."
 ru = "На этой модели Lumen OS ещё никто не запускал. Приложение Lumen OS Live не предлагает её до первой проверки. Вентилятором и лазерами управляет система JMGO, и пока неизвестно, как они ведут себя под Lumen OS: будьте рядом с проектором, начните с пяти минут и выдерните питание, если вентилятор остановился или корпус сильно нагрелся. Защиты глаз нет, поэтому перед объективом никого быть не должно."
