@@ -28,6 +28,8 @@ final class PopupCard extends ViewGroup {
     private final RowList frames;
     final GradientDrawable bg = new GradientDrawable();
     View tip;
+    /** filled again after every read, it keeps its scroll position */
+    private Page shown;
     int maxH = Integer.MAX_VALUE;
 
     PopupCard(Context c) {
@@ -88,10 +90,14 @@ final class PopupCard extends ViewGroup {
         bg.setColor(MenuStyle.PANEL);
         head.set(icon, page.getTitle(), value, null);
         frames.fill(page.rows());
-        scroll.scrollTo(0, 0);
+        if (page != shown) scroll.scrollTo(0, 0);
+        shown = page;
     }
 
-    void clear() { frames.clear(); }
+    void clear() {
+        frames.clear();
+        shown = null;
+    }
 
     View target(int idx) { return RowList.target(list, idx); }
 

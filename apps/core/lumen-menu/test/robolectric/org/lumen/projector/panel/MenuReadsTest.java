@@ -194,6 +194,32 @@ public final class MenuReadsTest {
         assertThat(marks()).containsExactly(false, false).inOrder();
     }
 
+    /** Every read fills the page again. Its rows stay where they are, or the choice in the focus blinks with each of them. */
+    @Test
+    public void newValuesDoNotTakeTheRowsOut() throws Exception {
+        MenuController m = menu("\"off\", \"on\", \"fast\"", false);
+        for (String place : new String[] {MenuSpec.PICTURE, GAME_ROW}) {
+            m.show(place);
+            device.answerAll(state("standard", "off"));
+            idle(2_000);
+            View row = place.equals(GAME_ROW) ? rows(ChoiceRow.class).get(0) : rows(CheckRow.class).get(1);      // a list without a key press goes to the mode of now
+            assertThat(row.requestFocus()).isTrue();
+            List<String> seen = new ArrayList<>();
+            row.setOnFocusChangeListener((v, focused) -> seen.add("focus " + focused));
+            row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) { seen.add("in"); }
+
+                @Override public void onViewDetachedFromWindow(View v) { seen.add("out"); }
+            });
+            m.refresh();
+            device.answerAll(state("movie", "on"));
+            idle(2_000);
+            assertThat(seen).isEmpty();
+            assertThat(row.isFocused()).isTrue();
+            if (!place.equals(GAME_ROW)) assertThat(marks()).containsExactly(false, true).inOrder();
+        }
+    }
+
     // ------------------------------------------------------------------ what the unit has
     @Test
     public void eyeProtectionNeedsTheProfileTheAdapterAndTheUnit() throws Exception {
