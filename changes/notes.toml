@@ -1778,3 +1778,12 @@ day = "2026-12-12"
 for = "z9x"
 en = "Lumen Home updates the weather by itself again, and the Gallery screensaver gets its photos also when it is the default one."
 ru = "Lumen Home снова сама обновляет погоду, а заставка «Галерея» скачивает фото и тогда, когда стоит по умолчанию."
+
+[[note]]
+id = "home-recommend"
+day = "2026-12-28"
+for = "all"
+from = "home-recommend-1228.md"
+en = "Lumen Home can show the recommendations of any app that offers them. Choose the apps in Customize Home, \"Whose recommendations\", or switch all recommendations off there."
+ru = "Lumen Home умеет показывать рекомендации любого приложения, которое их предлагает. Выберите приложения: «Настроить главный экран», «Чьи рекомендации», или выключите рекомендации там же."
+short = ["Recommendations of your apps on the home screen.", "Рекомендации ваших приложений на главном экране."]

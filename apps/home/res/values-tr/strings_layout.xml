@@ -8,6 +8,8 @@
     <string name="look_custom">Size özel: görünümü değiştirdiniz</string>
     <string name="hs_clock">Büyük saat</string>
     <string name="hs_showcase">Öneriler</string>
+    <string name="cz_recommend_from">Önerilerin kaynağı</string>
+    <string name="cz_recommend_none">Yüklü uygulamalardan hiçbiri henüz öneri sunmuyor</string>
     <string name="hs_rows">Uygulama sıraları</string>
     <string name="apps_hint">Bir uygulamada OK\'yi basılı tutun: taşıyın, klasöre koyun, gizleyin</string>
     <string name="free_memory">Belleği boşalt</string>

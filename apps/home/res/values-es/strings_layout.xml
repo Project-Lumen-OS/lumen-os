@@ -8,6 +8,8 @@
     <string name="look_custom">Propio: has cambiado el aspecto</string>
     <string name="hs_clock">Reloj grande</string>
     <string name="hs_showcase">Recomendaciones</string>
+    <string name="cz_recommend_from">Recomendaciones de</string>
+    <string name="cz_recommend_none">Ninguna aplicación instalada ofrece recomendaciones todavía</string>
     <string name="hs_rows">Filas de apps</string>
     <string name="apps_hint">Mantén OK en una app: moverla, guardarla en una carpeta, ocultarla</string>
     <string name="free_memory">Liberar memoria</string>

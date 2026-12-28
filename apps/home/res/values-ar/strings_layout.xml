@@ -8,6 +8,8 @@
     <string name="look_custom">مخصص: لقد غيرت المظهر</string>
     <string name="hs_clock">ساعة كبيرة</string>
     <string name="hs_showcase">اقتراحات</string>
+    <string name="cz_recommend_from">مصدر التوصيات</string>
+    <string name="cz_recommend_none">لا يقدّم أي تطبيق مثبّت توصيات حتى الآن</string>
     <string name="hs_rows">صفوف التطبيقات</string>
     <string name="apps_hint">اضغط مطولا على OK فوق تطبيق: نقله، وضعه في مجلد، إخفاؤه</string>
     <string name="free_memory">تحرير الذاكرة</string>

@@ -10,6 +10,7 @@ import org.lumen.home.App;
 import org.lumen.home.R;
 import org.lumen.home.data.Card;
 import org.lumen.home.data.MemoryCleaner;
+import org.lumen.home.data.TvpSource;
 import org.lumen.home.model.HomeLayout;
 import org.lumen.home.model.Looks;
 import org.lumen.home.ui.ContextPanel;
@@ -21,6 +22,7 @@ import org.lumen.ui.TvFocus;
 
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -30,7 +32,7 @@ import java.util.function.Consumer;
  * the stored values, Home lays itself out anew behind it.
  */
 public final class CustomizeMenu {
-    private static final String PAGE = "customize";
+    private static final String PAGE = "customize", RECOMMEND = "recommend";
     private static final ThemeMode[] MODES = { ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.AUTO };
     private static final int[] MODE_NAMES = { R.string.theme_light, R.string.theme_dark, R.string.theme_auto };
     private static final int[] MODE_ICONS = { R.drawable.wx_clear_day, R.drawable.wx_clear_night, R.drawable.ic_timer };
@@ -78,6 +80,8 @@ public final class CustomizeMenu {
         it.add(toggle(R.drawable.ic_timer, R.string.hs_clock, lay.clock, l -> l.clock = !l.clock, true).tag("clock"));
         it.add(toggle(R.drawable.ic_history, R.string.cz_continue, lay.cont, l -> l.cont = !l.cont, true).tag("cont"));
         it.add(toggle(org.lumen.icons.R.drawable.lumen_ic_movie, R.string.hs_showcase, lay.showcase, l -> l.showcase = !l.showcase, true).tag("showcase"));
+        if (lay.showcase) it.add(ListPanel.Item.action(mActivity, org.lumen.icons.R.drawable.lumen_ic_apps, R.string.cz_recommend_from, this::openRecommend)
+                .value(Integer.toString(lay.recommend.size())).tag("recommend"));
         it.add(toggle(R.drawable.ic_cloud, R.string.weather_show, lay.weather, l -> l.weather = !l.weather, false).tag("weather"));
         it.add(ListPanel.Item.action(mActivity, org.lumen.icons.R.drawable.lumen_ic_tiles, R.string.hs_rows,
                 () -> change(HomeLayout::cycleRows, true)).value(Integer.toString(lay.rows)).tag("rows"));
@@ -135,6 +139,32 @@ public final class CustomizeMenu {
             return true;
         }, places ? HomeContent.After.RELAYOUT : HomeContent.After.NOTHING);
         refresh();
+    }
+
+    /** Whose recommendations Home shows: the popular films, and each visible app that recommends something. Asked anew each time, for an app may have begun with it today. */
+    private void openRecommend() {
+        mApp.io().post(() -> {
+            Set<String> now = TvpSource.recommending(mActivity.getApplicationContext());
+            mMain.post(() -> {
+                if (mPanel.showing(PAGE)) mPanel.push(mActivity.getString(R.string.cz_recommend_from), null, recommend(now), RECOMMEND);
+            });
+        });
+    }
+
+    private ArrayList<ListPanel.Item> recommend(Set<String> now) {
+        ArrayList<ListPanel.Item> it = new ArrayList<>();
+        it.add(from(org.lumen.icons.R.drawable.lumen_ic_movie, mActivity.getString(R.string.now_popular), HomeLayout.POPULAR, now));
+        if (mContent.data() != null) for (Card k : mContent.data().apps) if (now.contains(k.pkg)) it.add(from(org.lumen.icons.R.drawable.lumen_ic_apps, k.title, k.pkg, now));
+        if (it.size() == 1) it.add(ListPanel.Item.info(org.lumen.icons.R.drawable.lumen_ic_apps, mActivity.getString(R.string.cz_recommend_none)));
+        return it;
+    }
+
+    private ListPanel.Item from(int icon, CharSequence name, String source, Set<String> now) {
+        return ListPanel.Item.action(icon, name, () -> {
+            mContent.edit(l -> l.recommend.remove(source) || l.recommend.add(source), HomeContent.After.RELOAD);
+            if (mPanel.showing(RECOMMEND)) mPanel.update(recommend(now));
+            mPanel.updateUnder(PAGE, rows());                                       // it says how many are chosen
+        }).kind(ListPanel.TOGGLE).on(mApp.layout().current().recommend.contains(source)).tag("from:" + source);
     }
 
     private void openHidden() {

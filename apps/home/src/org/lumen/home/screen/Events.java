@@ -101,6 +101,9 @@ public final class Events {
         mUnlockedHeard = true;
         mUpdate.refresh();
         observe(TvContract.WatchNextPrograms.CONTENT_URI, true, () -> mContent.loadSoon(false));
+        observe(TvContract.PreviewPrograms.CONTENT_URI, true, () -> {
+            if (!mApp.layout().current().recommendingApps().isEmpty()) mContent.loadSoon(false);
+        });
         // the projector app of a projector with a battery of its own tells of it, after the unlock too. The others have nobody to ask
         if (!ProjectorBridge.hasDeviceState(mContext)) return;
         observe(ProjectorBridge.DEVICE_BATTERY_URI, false, this::battery);

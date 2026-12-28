@@ -8,6 +8,8 @@
     <string name="look_custom">Өзіңіздікі: көріністі өзгерттіңіз</string>
     <string name="hs_clock">Үлкен сағат</string>
     <string name="hs_showcase">Ұсыныстар</string>
+    <string name="cz_recommend_from">Кімнің ұсыныстары</string>
+    <string name="cz_recommend_none">Орнатылған қолданбалардың ешқайсысы әзірге ұсыныс бермейді</string>
     <string name="hs_rows">Қолданба қатарлары</string>
     <string name="apps_hint">Қолданбада OK түймесін басып тұрыңыз: жылжыту, қалтаға салу, жасыру</string>
     <string name="free_memory">Жадты босату</string>

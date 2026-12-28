@@ -8,6 +8,8 @@
     <string name="look_custom">自定义：您更改了外观</string>
     <string name="hs_clock">大时钟</string>
     <string name="hs_showcase">推荐</string>
+    <string name="cz_recommend_from">推荐来源</string>
+    <string name="cz_recommend_none">已安装的应用暂时都不提供推荐</string>
     <string name="hs_rows">应用行数</string>
     <string name="apps_hint">在应用上长按 OK：移动、放入文件夹、隐藏</string>
     <string name="free_memory">释放内存</string>

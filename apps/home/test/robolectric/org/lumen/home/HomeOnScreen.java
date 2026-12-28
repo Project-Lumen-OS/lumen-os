@@ -94,6 +94,7 @@ final class HomeOnScreen {
         Map<String, String> texts = AppTexts.names(AppTexts.shown("", new File(tree, "apps/core/lumen-common-strings/res"), new File(tree, "apps/home/res")));
         NamedResources.texts(texts);
         Tv.NEXT.clear();
+        Tv.PICKS.clear();
         Tv.keeps = false;
         Updater.state = "";
         ReflectionHelpers.setStaticField(ProjectorBridge.class, "sDevice", null);
@@ -192,6 +193,21 @@ final class HomeOnScreen {
             p.put(TvContract.WatchNextPrograms.COLUMN_WATCH_NEXT_TYPE, TvContract.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE);
             p.put(TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, System.currentTimeMillis() - i * 60_000L);
             Tv.NEXT.add(p);
+        }
+        return this;
+    }
+
+    /** App {@code app} recommends {@code n} videos, and one that leads nowhere. */
+    HomeOnScreen recommends(String app, int n) {
+        for (int i = 0; i <= n; i++) {
+            Map<String, Object> p = new LinkedHashMap<>();
+            p.put(TvContract.PreviewPrograms._ID, 100L * Integer.parseInt(app) + i);
+            p.put(TvContract.PreviewPrograms.COLUMN_PACKAGE_NAME, APP + app);
+            p.put(TvContract.PreviewPrograms.COLUMN_TITLE, "Pick " + i + " of " + app);
+            p.put(TvContract.PreviewPrograms.COLUMN_SHORT_DESCRIPTION, "What pick " + i + " is about");
+            if (i > 0) p.put(TvContract.PreviewPrograms.COLUMN_INTENT_URI, "intent:pick:" + i + "#Intent;action=android.intent.action.VIEW;component=" + APP + app + "/.Main;end");
+            p.put(TvContract.PreviewPrograms.COLUMN_BROWSABLE, 1);
+            Tv.PICKS.add(p);
         }
         return this;
     }
@@ -490,7 +506,7 @@ final class HomeOnScreen {
 
     /** Android's list of what was watched. */
     public static final class Tv extends ContentProvider {
-        static final List<Map<String, Object>> NEXT = new ArrayList<>();
+        static final List<Map<String, Object>> NEXT = new ArrayList<>(), PICKS = new ArrayList<>();
         /** It says that a card is hidden, and keeps it. */
         static boolean keeps;
 
@@ -498,9 +514,10 @@ final class HomeOnScreen {
 
         @Override public Cursor query(Uri u, String[] columns, String s, String[] a, String o) {
             MatrixCursor c = new MatrixCursor(columns);
-            if (!u.getPath().startsWith("/watch_next_program")) return c;
+            List<Map<String, Object>> of = u.getPath().startsWith("/watch_next_program") ? NEXT : u.getPath().startsWith("/preview_program") ? PICKS : List.of();
             synchronized (NEXT) {
-                for (Map<String, Object> p : NEXT) {
+                for (Map<String, Object> p : of) {
+                    if (a != null && !a[0].equals(p.get(TvContract.PreviewPrograms.COLUMN_PACKAGE_NAME))) continue;
                     Object[] row = new Object[columns.length];
                     for (int i = 0; i < row.length; i++) row[i] = p.get(columns[i]);
                     c.addRow(row);

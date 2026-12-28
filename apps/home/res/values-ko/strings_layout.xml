@@ -8,6 +8,8 @@
     <string name="look_custom">사용자 지정: 모양을 바꿨습니다</string>
     <string name="hs_clock">큰 시계</string>
     <string name="hs_showcase">추천</string>
+    <string name="cz_recommend_from">추천 제공 앱</string>
+    <string name="cz_recommend_none">아직 추천을 제공하는 설치된 앱이 없습니다</string>
     <string name="hs_rows">앱 줄 수</string>
     <string name="apps_hint">앱에서 OK를 길게 누르기: 이동, 폴더에 넣기, 숨기기</string>
     <string name="free_memory">메모리 확보</string>

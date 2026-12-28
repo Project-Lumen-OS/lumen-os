@@ -27,7 +27,7 @@ right
     > sounds [right]
 ok
     panel: open=true opens=1 depth=1
-    panel.page: title=customize_home focus=1 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=1 items=18 bg=fadbd2c2 surface=fadbd2c2
     item 0: tag=null kind=5 on=false value= text=look_title
     item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
     item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
@@ -35,26 +35,27 @@ ok
     item 4: tag=clock kind=1 on=true value= text=hs_clock
     item 5: tag=cont kind=1 on=true value= text=cz_continue
     item 6: tag=showcase kind=1 on=true value= text=hs_showcase
-    item 7: tag=weather kind=1 on=true value= text=weather_show
-    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
-    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
-    item 10: tag=null kind=5 on=false value= text=theme_title
-    item 11: tag=theme:light kind=2 on=true value= text=theme_light
-    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
-    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
-    item 14: tag=null kind=5 on=false value= text=hs_system
-    item 15: tag=memory kind=0 on=false value= text=free_memory
-    item 16: tag=backup kind=0 on=false value= text=hs_backup
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
     words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, customize_home]
     > sounds [click]
 @look:compact
     home: ready=true page=home folder=- moving=-1 binds=2 focus=round:layout alpha=1.0
     layout: look=compact hero=1 clock=true cont=true showcase=true weather=true rows=2 hidden= folders=
     plan: stored=true hero=2 rows=2 clock=false cont=true
-    panel.page: title=customize_home focus=2 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=2 items=18 bg=fadbd2c2 surface=fadbd2c2
     item 1: tag=look:classic kind=2 on=false value= text=home_look_classic
     item 2: tag=look:compact kind=2 on=true value= text=home_look_compact
-    item 8: tag=rows kind=0 on=false value=2 text=hs_rows
+    item 9: tag=rows kind=0 on=false value=2 text=hs_rows
     words: [customize_home]
     > sounds [down, click]
 @look:minimal
@@ -67,7 +68,16 @@ ok
     item 3: tag=look:minimal kind=2 on=true value= text=home_look_minimal
     item 5: tag=cont kind=1 on=false value= text=cz_continue
     item 6: tag=showcase kind=1 on=false value= text=hs_showcase
+    item 7: tag=weather kind=1 on=true value= text=weather_show
     item 8: tag=rows kind=0 on=false value=3 text=hs_rows
+    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 10: tag=null kind=5 on=false value= text=theme_title
+    item 11: tag=theme:light kind=2 on=true value= text=theme_light
+    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 14: tag=null kind=5 on=false value= text=hs_system
+    item 15: tag=memory kind=0 on=false value= text=free_memory
+    item 16: tag=backup kind=0 on=false value= text=hs_backup
     > sounds [down, click]
 @clock
     home: ready=true page=home folder=- moving=-1 binds=4 focus=round:layout alpha=1.0
@@ -113,25 +123,12 @@ ok
     cont: ids=wn:1,wn:2,wn:3
     layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
     plan: stored=true hero=0 rows=1 clock=false cont=true
-    panel.page: title=customize_home focus=1 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=1 items=18 bg=fadbd2c2 surface=fadbd2c2
     item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
     item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
     item 5: tag=cont kind=1 on=true value= text=cz_continue
     item 6: tag=showcase kind=1 on=true value= text=hs_showcase
-    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
-    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, customize_home]
-    > sounds [up, up, up, click]
-@cont
-    home: ready=true page=home folder=- moving=-1 binds=7 focus=round:layout alpha=1.0
-    cont: ids=
-    layout: look=custom hero=0 clock=true cont=false showcase=true weather=true rows=1 hidden= folders=
-    plan: stored=true hero=0 rows=1 clock=false cont=false
-    panel.page: title=customize_home focus=6 items=18 bg=fadbd2c2 surface=fadbd2c2
-    item 1: tag=look:classic kind=2 on=false value= text=home_look_classic
-    item 4: tag=null kind=3 on=false value= text=look_custom
-    item 5: tag=clock kind=1 on=true value= text=hs_clock
-    item 6: tag=cont kind=1 on=false value= text=cz_continue
-    item 7: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
     item 8: tag=weather kind=1 on=true value= text=weather_show
     item 9: tag=rows kind=0 on=false value=1 text=hs_rows
     item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
@@ -142,6 +139,30 @@ ok
     item 15: tag=null kind=5 on=false value= text=hs_system
     item 16: tag=memory kind=0 on=false value= text=free_memory
     item 17: tag=backup kind=0 on=false value= text=hs_backup
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, customize_home]
+    > sounds [up, up, up, click]
+@cont
+    home: ready=true page=home folder=- moving=-1 binds=7 focus=round:layout alpha=1.0
+    cont: ids=
+    layout: look=custom hero=0 clock=true cont=false showcase=true weather=true rows=1 hidden= folders=
+    plan: stored=true hero=0 rows=1 clock=false cont=false
+    panel.page: title=customize_home focus=6 items=19 bg=fadbd2c2 surface=fadbd2c2
+    item 1: tag=look:classic kind=2 on=false value= text=home_look_classic
+    item 4: tag=null kind=3 on=false value= text=look_custom
+    item 5: tag=clock kind=1 on=true value= text=hs_clock
+    item 6: tag=cont kind=1 on=false value= text=cz_continue
+    item 7: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 8: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 9: tag=weather kind=1 on=true value= text=weather_show
+    item 10: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 11: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 12: tag=null kind=5 on=false value= text=theme_title
+    item 13: tag=theme:light kind=2 on=true value= text=theme_light
+    item 14: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 15: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 16: tag=null kind=5 on=false value= text=hs_system
+    item 17: tag=memory kind=0 on=false value= text=free_memory
+    item 18: tag=backup kind=0 on=false value= text=hs_backup
     words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more, customize_home]
     > sounds [down, down, down, down, click]
 @cont
@@ -149,21 +170,22 @@ ok
     cont: ids=wn:1,wn:2,wn:3
     layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
     plan: stored=true hero=0 rows=1 clock=false cont=true
-    panel.page: title=customize_home focus=5 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=5 items=18 bg=fadbd2c2 surface=fadbd2c2
     item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
     item 4: tag=clock kind=1 on=true value= text=hs_clock
     item 5: tag=cont kind=1 on=true value= text=cz_continue
     item 6: tag=showcase kind=1 on=true value= text=hs_showcase
-    item 7: tag=weather kind=1 on=true value= text=weather_show
-    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
-    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
-    item 10: tag=null kind=5 on=false value= text=theme_title
-    item 11: tag=theme:light kind=2 on=true value= text=theme_light
-    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
-    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
-    item 14: tag=null kind=5 on=false value= text=hs_system
-    item 15: tag=memory kind=0 on=false value= text=free_memory
-    item 16: tag=backup kind=0 on=false value= text=hs_backup
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
     words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, customize_home]
     > sounds [click]
 @showcase
@@ -175,71 +197,53 @@ ok
     item 5: tag=clock kind=1 on=true value= text=hs_clock
     item 6: tag=cont kind=1 on=true value= text=cz_continue
     item 7: tag=showcase kind=1 on=false value= text=hs_showcase
-    item 8: tag=weather kind=1 on=true value= text=weather_show
-    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
-    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
-    item 11: tag=null kind=5 on=false value= text=theme_title
-    item 12: tag=theme:light kind=2 on=true value= text=theme_light
-    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
-    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
-    item 15: tag=null kind=5 on=false value= text=hs_system
-    item 16: tag=memory kind=0 on=false value= text=free_memory
-    item 17: tag=backup kind=0 on=false value= text=hs_backup
     > sounds [down, click]
 @showcase
     home: ready=true page=home folder=- moving=-1 binds=10 focus=round:layout alpha=1.0
     layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
-    panel.page: title=customize_home focus=6 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=6 items=18 bg=fadbd2c2 surface=fadbd2c2
     item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
     item 4: tag=clock kind=1 on=true value= text=hs_clock
     item 5: tag=cont kind=1 on=true value= text=cz_continue
     item 6: tag=showcase kind=1 on=true value= text=hs_showcase
-    item 7: tag=weather kind=1 on=true value= text=weather_show
-    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
-    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
-    item 10: tag=null kind=5 on=false value= text=theme_title
-    item 11: tag=theme:light kind=2 on=true value= text=theme_light
-    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
-    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
-    item 14: tag=null kind=5 on=false value= text=hs_system
-    item 15: tag=memory kind=0 on=false value= text=free_memory
-    item 16: tag=backup kind=0 on=false value= text=hs_backup
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
     > sounds [click]
 @weather
     layout: look=classic hero=0 clock=true cont=true showcase=true weather=false rows=1 hidden= folders=
-    panel.page: title=customize_home focus=7 items=17 bg=fadbd2c2 surface=fadbd2c2
-    item 7: tag=weather kind=1 on=false value= text=weather_show
-    > sounds [down, click]
+    panel.page: title=customize_home focus=8 items=18 bg=fadbd2c2 surface=fadbd2c2
+    item 8: tag=weather kind=1 on=false value= text=weather_show
+    > sounds [down, down, click]
 @weather
     layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
-    item 7: tag=weather kind=1 on=true value= text=weather_show
+    item 8: tag=weather kind=1 on=true value= text=weather_show
     > sounds [click]
 @rows
     home: ready=true page=home folder=- moving=-1 binds=11 focus=round:layout alpha=1.0
     layout: look=custom hero=0 clock=true cont=true showcase=true weather=true rows=2 hidden= folders=
     plan: stored=true hero=2 rows=2 clock=false cont=true
-    panel.page: title=customize_home focus=9 items=18 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=10 items=19 bg=fadbd2c2 surface=fadbd2c2
     item 1: tag=look:classic kind=2 on=false value= text=home_look_classic
     item 4: tag=null kind=3 on=false value= text=look_custom
     item 5: tag=clock kind=1 on=true value= text=hs_clock
     item 6: tag=cont kind=1 on=true value= text=cz_continue
     item 7: tag=showcase kind=1 on=true value= text=hs_showcase
-    item 8: tag=weather kind=1 on=true value= text=weather_show
-    item 9: tag=rows kind=0 on=false value=2 text=hs_rows
-    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
-    item 11: tag=null kind=5 on=false value= text=theme_title
-    item 12: tag=theme:light kind=2 on=true value= text=theme_light
-    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
-    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
-    item 15: tag=null kind=5 on=false value= text=hs_system
-    item 16: tag=memory kind=0 on=false value= text=free_memory
-    item 17: tag=backup kind=0 on=false value= text=hs_backup
+    item 8: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 9: tag=weather kind=1 on=true value= text=weather_show
+    item 10: tag=rows kind=0 on=false value=2 text=hs_rows
+    item 11: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 12: tag=null kind=5 on=false value= text=theme_title
+    item 13: tag=theme:light kind=2 on=true value= text=theme_light
+    item 14: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 15: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 16: tag=null kind=5 on=false value= text=hs_system
+    item 17: tag=memory kind=0 on=false value= text=free_memory
+    item 18: tag=backup kind=0 on=false value= text=hs_backup
     words: [customize_home]
     > sounds [down, click]
 @rows
     home: ready=true page=home folder=- moving=-1 binds=12 focus=round:layout alpha=1.0
     layout: look=custom hero=0 clock=true cont=true showcase=true weather=true rows=3 hidden= folders=
-    item 9: tag=rows kind=0 on=false value=3 text=hs_rows
+    item 10: tag=rows kind=0 on=false value=3 text=hs_rows
     > sounds [click]
 back
     panel: open=false opens=1 depth=0
@@ -330,7 +334,7 @@ right
     > sounds [right]
 ok
     panel: open=true opens=5 depth=1
-    panel.page: title=customize_home focus=1 items=18 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=1 items=19 bg=fadbd2c2 surface=fadbd2c2
     item 0: tag=null kind=5 on=false value= text=look_title
     item 1: tag=look:classic kind=2 on=false value= text=home_look_classic
     item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
@@ -339,8 +343,31 @@ ok
     item 5: tag=clock kind=1 on=true value= text=hs_clock
     item 6: tag=cont kind=1 on=true value= text=cz_continue
     item 7: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 8: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 9: tag=weather kind=1 on=true value= text=weather_show
+    item 10: tag=rows kind=0 on=false value=3 text=hs_rows
+    item 11: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 12: tag=null kind=5 on=false value= text=theme_title
+    item 13: tag=theme:light kind=2 on=true value= text=theme_light
+    item 14: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 15: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 16: tag=null kind=5 on=false value= text=hs_system
+    item 17: tag=memory kind=0 on=false value= text=free_memory
+    item 18: tag=backup kind=0 on=false value= text=hs_backup
+    words: [customize_home]
+    > sounds [click]
+@rows
+    home: ready=true page=home folder=- moving=-1 binds=15 focus=round:layout alpha=1.0
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    plan: stored=true hero=0 rows=1 clock=false cont=true
+    panel.page: title=customize_home focus=9 items=18 bg=fadbd2c2 surface=fadbd2c2
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
     item 8: tag=weather kind=1 on=true value= text=weather_show
-    item 9: tag=rows kind=0 on=false value=3 text=hs_rows
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
     item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
     item 11: tag=null kind=5 on=false value= text=theme_title
     item 12: tag=theme:light kind=2 on=true value= text=theme_light
@@ -349,43 +376,22 @@ ok
     item 15: tag=null kind=5 on=false value= text=hs_system
     item 16: tag=memory kind=0 on=false value= text=free_memory
     item 17: tag=backup kind=0 on=false value= text=hs_backup
-    words: [customize_home]
-    > sounds [click]
-@rows
-    home: ready=true page=home folder=- moving=-1 binds=15 focus=round:layout alpha=1.0
-    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
-    plan: stored=true hero=0 rows=1 clock=false cont=true
-    panel.page: title=customize_home focus=8 items=17 bg=fadbd2c2 surface=fadbd2c2
-    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
-    item 4: tag=clock kind=1 on=true value= text=hs_clock
-    item 5: tag=cont kind=1 on=true value= text=cz_continue
-    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
-    item 7: tag=weather kind=1 on=true value= text=weather_show
-    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
-    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
-    item 10: tag=null kind=5 on=false value= text=theme_title
-    item 11: tag=theme:light kind=2 on=true value= text=theme_light
-    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
-    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
-    item 14: tag=null kind=5 on=false value= text=hs_system
-    item 15: tag=memory kind=0 on=false value= text=free_memory
-    item 16: tag=backup kind=0 on=false value= text=hs_backup
     words: [App 01  ·  row_continue, Series 3, se_line 1, 3, left_min 20, customize_home]
-    > sounds [down, down, down, down, down, down, down, click]
+    > sounds [down, down, down, down, down, down, down, down, click]
 @theme:dark
     theme: mode=DARK dark=true
-    panel.page: title=customize_home focus=12 items=17 bg=fa1b1e25 surface=fa1b1e25
-    item 11: tag=theme:light kind=2 on=false value= text=theme_light
-    item 12: tag=theme:dark kind=2 on=true value= text=theme_dark
+    panel.page: title=customize_home focus=13 items=18 bg=fa1b1e25 surface=fa1b1e25
+    item 12: tag=theme:light kind=2 on=false value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=true value= text=theme_dark
     > sounds [down, down, down, click]
 @theme:light
     theme: mode=LIGHT dark=false
-    panel.page: title=customize_home focus=11 items=17 bg=fadbd2c2 surface=fadbd2c2
-    item 11: tag=theme:light kind=2 on=true value= text=theme_light
-    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
+    panel.page: title=customize_home focus=12 items=18 bg=fadbd2c2 surface=fadbd2c2
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
     > sounds [up, click]
 @memory
-    panel.page: title=customize_home focus=15 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=16 items=18 bg=fadbd2c2 surface=fadbd2c2
     > says free_memory_none
     > sounds [down, down, down, click]
 @backup
@@ -403,7 +409,7 @@ ok
     > sounds [click]
 back
     panel: open=true opens=5 depth=1
-    panel.page: title=customize_home focus=16 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=17 items=18 bg=fadbd2c2 surface=fadbd2c2
     item 0: tag=null kind=5 on=false value= text=look_title
     item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
     item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
@@ -411,29 +417,9 @@ back
     item 4: tag=clock kind=1 on=true value= text=hs_clock
     item 5: tag=cont kind=1 on=true value= text=cz_continue
     item 6: tag=showcase kind=1 on=true value= text=hs_showcase
-    item 7: tag=weather kind=1 on=true value= text=weather_show
-    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
-    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
-    item 10: tag=null kind=5 on=false value= text=theme_title
-    item 11: tag=theme:light kind=2 on=true value= text=theme_light
-    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
-    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
-    item 14: tag=null kind=5 on=false value= text=hs_system
-    item 15: tag=memory kind=0 on=false value= text=free_memory
-    item 16: tag=backup kind=0 on=false value= text=hs_backup
-    words: [App 01  ·  row_continue, Series 3, se_line 1, 3, left_min 20, customize_home]
-@rows
-    home: ready=true page=home folder=- moving=-1 binds=16 focus=round:layout alpha=1.0
-    layout: look=custom hero=0 clock=true cont=true showcase=true weather=true rows=2 hidden= folders=
-    plan: stored=true hero=2 rows=2 clock=false cont=true
-    panel.page: title=customize_home focus=9 items=18 bg=fadbd2c2 surface=fadbd2c2
-    item 1: tag=look:classic kind=2 on=false value= text=home_look_classic
-    item 4: tag=null kind=3 on=false value= text=look_custom
-    item 5: tag=clock kind=1 on=true value= text=hs_clock
-    item 6: tag=cont kind=1 on=true value= text=cz_continue
-    item 7: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
     item 8: tag=weather kind=1 on=true value= text=weather_show
-    item 9: tag=rows kind=0 on=false value=2 text=hs_rows
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
     item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
     item 11: tag=null kind=5 on=false value= text=theme_title
     item 12: tag=theme:light kind=2 on=true value= text=theme_light
@@ -442,6 +428,28 @@ back
     item 15: tag=null kind=5 on=false value= text=hs_system
     item 16: tag=memory kind=0 on=false value= text=free_memory
     item 17: tag=backup kind=0 on=false value= text=hs_backup
+    words: [App 01  ·  row_continue, Series 3, se_line 1, 3, left_min 20, customize_home]
+@rows
+    home: ready=true page=home folder=- moving=-1 binds=16 focus=round:layout alpha=1.0
+    layout: look=custom hero=0 clock=true cont=true showcase=true weather=true rows=2 hidden= folders=
+    plan: stored=true hero=2 rows=2 clock=false cont=true
+    panel.page: title=customize_home focus=10 items=19 bg=fadbd2c2 surface=fadbd2c2
+    item 1: tag=look:classic kind=2 on=false value= text=home_look_classic
+    item 4: tag=null kind=3 on=false value= text=look_custom
+    item 5: tag=clock kind=1 on=true value= text=hs_clock
+    item 6: tag=cont kind=1 on=true value= text=cz_continue
+    item 7: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 8: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 9: tag=weather kind=1 on=true value= text=weather_show
+    item 10: tag=rows kind=0 on=false value=2 text=hs_rows
+    item 11: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 12: tag=null kind=5 on=false value= text=theme_title
+    item 13: tag=theme:light kind=2 on=true value= text=theme_light
+    item 14: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 15: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 16: tag=null kind=5 on=false value= text=hs_system
+    item 17: tag=memory kind=0 on=false value= text=free_memory
+    item 18: tag=backup kind=0 on=false value= text=hs_backup
     words: [customize_home]
     > sounds [up, up, up, up, up, up, click]
 @backup
@@ -487,7 +495,7 @@ back
 wait
 ok
     panel: open=true opens=6 depth=1
-    panel.page: title=customize_home focus=1 items=17 bg=fadbd2c2 surface=fadbd2c2
+    panel.page: title=customize_home focus=1 items=18 bg=fadbd2c2 surface=fadbd2c2
     item 0: tag=null kind=5 on=false value= text=look_title
     item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
     item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
@@ -495,16 +503,17 @@ ok
     item 4: tag=clock kind=1 on=true value= text=hs_clock
     item 5: tag=cont kind=1 on=true value= text=cz_continue
     item 6: tag=showcase kind=1 on=true value= text=hs_showcase
-    item 7: tag=weather kind=1 on=true value= text=weather_show
-    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
-    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
-    item 10: tag=null kind=5 on=false value= text=theme_title
-    item 11: tag=theme:light kind=2 on=true value= text=theme_light
-    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
-    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
-    item 14: tag=null kind=5 on=false value= text=hs_system
-    item 15: tag=memory kind=0 on=false value= text=free_memory
-    item 16: tag=backup kind=0 on=false value= text=hs_backup
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
     words: [App 01  ·  row_continue, Series 3, se_line 1, 3, left_min 20, customize_home]
     > sounds [click]
 @backup
@@ -515,7 +524,7 @@ ok
     item 2: tag=bk:restore kind=0 on=false value=<when> text=bk_restore bk_downloads
     item 3: tag=bk:reset kind=0 on=false value= text=bk_reset
     words: [App 01  ·  row_continue, Series 3, se_line 1, 3, left_min 20, hs_backup]
-    > sounds [down, down, down, down, down, down, down, down, down, down, down, down, down, click]
+    > sounds [down, down, down, down, down, down, down, down, down, down, down, down, down, down, click]
 @bk:reset
     panel: open=true opens=6 depth=3
     panel.page: title=bk_reset focus=0 items=2 bg=fadbd2c2 surface=fadbd2c2
