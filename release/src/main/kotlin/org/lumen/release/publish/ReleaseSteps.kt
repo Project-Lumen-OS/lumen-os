@@ -147,7 +147,8 @@ internal class Release(private val root: Path, private val given: Given, private
             val (work, handover) = given.need("work", "handover")
             val really = given["really"] == "true"
             need(!really || token() != null) { "GH_TOKEN is not set" }
-            val changed = lists(Files.createDirectories(root.resolve(work)), root.resolve(handover), token(), really)
+            val only = given.list("models").ifEmpty { null }?.map { models[it].id }
+            val changed = lists(Files.createDirectories(root.resolve(work)), root.resolve(handover), token(), really, only)
             say(if (!changed) "The lists say all of it already" else if (really) "DONE" else "Nothing was changed. -Preally=true does it")
         }
         "releaseOffers", "releaseOffersCheck" -> OffersStep(root, models, given, token() != null, { hub(repository = it) }, say).run(red = task == "releaseOffersCheck")
@@ -166,8 +167,8 @@ internal class Release(private val root: Path, private val given: Given, private
         else -> throw Refused("there is no step $task")
     }
 
-    /** Brings the lists of Lumen OS Live to what is out now. False if they say it already. */
-    private fun lists(work: Path, handover: Path, token: String?, really: Boolean): Boolean = LiveLists.renew(root, work, token, really, { certificate, folder, serial, names ->
+    /** Brings the lists of Lumen OS Live to what is out now, with [only] for these models alone. False if they say it already. */
+    private fun lists(work: Path, handover: Path, token: String?, really: Boolean, only: Collection<String>? = null): Boolean = LiveLists.renew(root, work, token, really, only, { certificate, folder, serial, names ->
         Signatures(handover, certificates).sign(QuestionKind.CATALOGUE, "live", "$serial", certificate, folder, names)
     }, say)
 

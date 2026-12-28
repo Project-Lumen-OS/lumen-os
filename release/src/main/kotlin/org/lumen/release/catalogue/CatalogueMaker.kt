@@ -76,12 +76,17 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
     /** A release and the only stocks that its channel names, null for all. [alone] is one of Lumen OS Live alone. */
     private class Offer(val build: Build, val stocks: List<String>?, val alone: Boolean)
 
-    /** A model whose releases do not fit together stops all of this, or with [others] only itself: its rows stay as they are, and every other model gets what is out for it. */
-    fun make(serial: Long, others: Boolean = false): Catalogue {
+    /** A model whose releases do not fit together stops all of this, or with [others] only itself: its rows stay as they are, and every other model gets what is out for it. [only] names the models that are asked for, null for all: the rows of
+     * the others stay too, whatever is out for them. */
+    fun make(serial: Long, others: Boolean = false, only: Collection<String>? = null): Catalogue {
         val released = Released.of(models, published.releases())
         val stay = mutableSetOf<String>()
         // The order of the lists that are out: that of the names which the folders had once.
         val rows = models.built.sortedBy { it.knownAs }.mapNotNull { released[it.id] }.flatMap { one ->
+            if (only != null && one.model.id !in only) {
+                stay += one.model.codes
+                return@flatMap emptyList()
+            }
             try { rows(one) } catch (refused: Refused) {
                 if (!others) throw refused
                 say("STAYS ${one.model.codes.joinToString(" ")}: ${refused.message}")
