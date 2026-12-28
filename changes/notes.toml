@@ -1805,3 +1805,12 @@ from = "remote-other-system-1228.md"
 en = "The Dangbei remote pairs with Lumen OS again after you have paired it with the system of the projector. Hold its pairing keys."
 ru = "Пульт Dangbei снова привязывается к Lumen OS после того, как вы привязывали его к системе проектора. Удерживайте на нём кнопки привязки."
 short = ["The remote pairs again after the system of the maker.", "Пульт снова привязывается после системы производителя."]
+
+[[note]]
+id = "home-saved-screen"
+day = "2026-12-29"
+for = "x50 titan rs30 mira aura dangbei jmgo"
+from = "home-saved-screen-1228.md"
+en = "Lumen Home no longer crashes and turns into a plain list of apps after an update of Lumen OS."
+ru = "Lumen Home больше не падает и не превращается в простой список приложений после обновления Lumen OS."
+short = ["Lumen Home starts after an update.", "Lumen Home запускается после обновления."]
