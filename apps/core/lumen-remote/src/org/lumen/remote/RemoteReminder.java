@@ -239,7 +239,7 @@ public final class RemoteReminder {
         lost.settle();
         if (r != RemotePrompt.SHOWN) return;
         Log.i(TAG, "remote lost (" + reason + "): prompt shown, pairing window open");
-        RemotePairing.evaluateNow();
+        RemotePairing.reminded();
         tellWindow();
     }
 

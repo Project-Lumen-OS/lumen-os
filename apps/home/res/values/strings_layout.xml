@@ -8,6 +8,8 @@
     <string name="look_custom">Your own: you changed the look</string>
     <string name="hs_clock">Big clock</string>
     <string name="hs_showcase">Recommendations</string>
+    <string name="cz_recommend_from">Whose recommendations</string>
+    <string name="cz_recommend_none">No installed app offers recommendations yet</string>
     <string name="hs_rows">Rows of apps</string>
     <string name="hs_system">@string/lumen_system</string>
     <string name="hs_backup">@string/lumen_backup_of_the_menus_and</string>

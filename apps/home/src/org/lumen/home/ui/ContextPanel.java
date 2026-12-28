@@ -122,6 +122,11 @@ public class ContextPanel extends ViewGroup {
         mPanel.update(items);
     }
 
+    /** New values for the page named {@code page} that lies under the one on top. It shows them when it is there again. */
+    public void updateUnder(Object page, List<ListPanel.Item> items) {
+        for (Page p : mStack) if (page.equals(p.tag)) p.items = items;
+    }
+
     /** The theme changed: the scrim stays, the panel takes the new palette. */
     public void restyle() {
         mPanel.restyle();

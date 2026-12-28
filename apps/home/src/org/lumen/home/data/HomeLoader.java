@@ -19,6 +19,7 @@ import org.lumen.home.model.Dock;
 import org.lumen.home.model.HomeLayout;
 import org.lumen.home.model.ContinueRules;
 import org.lumen.home.model.ContinueText;
+import org.lumen.home.model.Recommendations;
 import org.lumen.home.model.RowPlan;
 import org.lumen.home.proj.MirrorReceiver;
 import org.lumen.home.tmdb.TmdbArt;
@@ -33,6 +34,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Builds {@link HomeData} on the screen's data lane (model/Lanes.LOAD): apps, Watch Next, inputs and the cached TMDB
@@ -80,8 +82,12 @@ public final class HomeLoader {
         inputs(c, p, d);
         st.done("inputs");
         d.online = online(c);
-        List<Card> tr = lay.showcase ? Trending.load(c) : new ArrayList<>();
-        for (int i = 0; i < tr.size() && i < RowPlan.MAX_HERO; i++) d.hero.add(tr.get(i));
+        List<List<Card>> from = new ArrayList<>();
+        if (lay.showcase && lay.recommend.contains(HomeLayout.POPULAR)) from.add(Trending.load(c));
+        Set<String> ask = lay.recommendingApps();
+        ask.retainAll(d.apps.stream().map(k -> k.pkg).toList());         // not of an app that is hidden, or kept back in child mode
+        from.addAll(TvpSource.recommended(c, ask, apps.labels));
+        d.hero.addAll(Recommendations.mix(from));
         st.done("showcase");
         d.plan = RowPlan.of(d.hero.size(), d.cont.size(), d.dock.size());
         Log.i(App.TAG, "home apps=" + d.apps.size() + " dock=" + d.dock.size() + " cont=" + d.cont.size() + " hero=" + d.hero.size()

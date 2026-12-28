@@ -19,7 +19,7 @@ final class RepairCandidate {
     final long confirmMs;
     private final long freshMs, first;
     private long last;
-    private boolean linked;
+    private boolean linked, marked;
 
     RepairCandidate(String addr, long now, boolean fastScan) {
         this.addr = addr;
@@ -29,6 +29,12 @@ final class RepairCandidate {
     }
 
     void seen(long now) { last = now; }
+
+    /** It sends the pairing advertisement of the stock, which no waking remote does. */
+    void marked() { marked = true; }
+
+    /** Its link says nothing: a remote that was paired with another system on this projector answers, and the encryption fails each time. */
+    boolean certain() { return marked; }
 
     /** An ACL link of it came up. */
     void linked() { linked = true; }
@@ -40,6 +46,6 @@ final class RepairCandidate {
         if (now - last > freshMs || last - first < confirmMs - freshMs) {
             return "stopped advertising pairing mode within " + confirmMs / 1000 + " s (a waking remote)";
         }
-        return linked && !manual ? "ACL connected meanwhile (a waking remote)" : null;
+        return linked && !manual && !marked ? "ACL connected meanwhile (a waking remote)" : null;
     }
 }

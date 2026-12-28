@@ -182,6 +182,10 @@ public class PassthroughActivity extends Activity {
         public void onConnectionFailed(String inputId) {
             Safe.run(TAG, "onConnectionFailed", () -> {
                 Log.w(TAG, "onConnectionFailed " + inputId);
+                if (mInput.is(inputId) && mInput.toPort()) {
+                    tune(false);
+                    return;
+                }
                 mError = R.string.status_failed;
                 refreshState();
                 scheduleRetry();
@@ -355,6 +359,7 @@ public class PassthroughActivity extends Activity {
                 }
             }
             PortState.addListener(mRefresh);
+            if (mInput.toPort()) Log.i(TAG, "the CEC device has left meanwhile: showing " + mInput.id());
             if (mInput.id() != null && mWanted == null) enter(mInput.id());      // back again: it may have to ask once more
         });
     }
@@ -453,7 +458,7 @@ public class PassthroughActivity extends Activity {
             refreshState();
             return;
         }
-        Prefs.setString(this, Prefs.LAST_INPUT, id);
+        Prefs.setString(this, Prefs.LAST_INPUT, mInput.portInput());         // a CEC device may sleep at the next start, its port is there
         if (!quiet()) showBanner();
         refreshState();
     }

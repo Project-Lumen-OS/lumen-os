@@ -8,6 +8,8 @@
     <string name="look_custom">Własny: zmieniono wygląd</string>
     <string name="hs_clock">Duży zegar</string>
     <string name="hs_showcase">Rekomendacje</string>
+    <string name="cz_recommend_from">Rekomendacje z</string>
+    <string name="cz_recommend_none">Żadna zainstalowana aplikacja nie oferuje jeszcze rekomendacji</string>
     <string name="hs_rows">Rzędy aplikacji</string>
     <string name="apps_hint">Przytrzymaj OK na aplikacji: przenieś, włóż do folderu, ukryj</string>
     <string name="free_memory">Zwolnij pamięć</string>

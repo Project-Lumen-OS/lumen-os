@@ -83,6 +83,18 @@ public final class HomeModelTest {
         return k;
     }
 
+    /** An app with many leaves room for the others, and nothing stands twice. */
+    @Test
+    void recommendations() {
+        List<Card> many = new ArrayList<>(), few = List.of(wn("b1", "b", "Ёлки", false, 0), wn("b2", "b", "Film 1", false, 0));
+        for (int i = 0; i < 20; i++) many.add(wn("a" + i, "a", "Film " + i, false, 0));
+        assertWithMessage("one source").that(Recommendations.mix(List.of(many)).stream().map(k -> k.id).toList()).containsExactly("a0", "a1", "a2", "a3", "a4").inOrder();
+        assertWithMessage("an empty one does not count").that(Recommendations.mix(List.of(List.of(), many))).hasSize(5);
+        assertWithMessage("in turn").that(Recommendations.mix(List.of(many, few)).stream().map(k -> k.id).toList())
+                .containsExactly("a0", "b1", "a1", "a2", "a3", "a4", "a5", "a6").inOrder();
+        assertWithMessage("none").that(Recommendations.mix(List.of())).isEmpty();
+    }
+
     @Test
     void continueRules() {
         List<Card> in = Arrays.asList(

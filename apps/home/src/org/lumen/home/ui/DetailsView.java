@@ -83,8 +83,11 @@ public class DetailsView extends FrameLayout {
         return mOpen;
     }
 
-    /** {@code rating} and {@code where} are whole lines ("" = none), {@code watchLabel} the button (null = Смотреть). */
-    public void open(String title, String meta, String body, String rating, String where, String watchLabel, Runnable watch) {
+    /**
+     * {@code rating} and {@code where} are whole lines ("" = none), {@code watchLabel} the button (null = Смотреть). {@code tmdb}: something of it
+     * may come from TMDB, which wants to be named then.
+     */
+    public void open(String title, String meta, String body, String rating, String where, String watchLabel, boolean tmdb, Runnable watch) {
         setBackgroundColor(Theme.alpha(Theme.P.scrim, Alpha.SCRIM_HOME_VEIL_PAINT));
         Theme.text(mTitle, Text.HEADLINE, Theme.WHITE);
         mTitle.setMaxLines(2);
@@ -107,6 +110,7 @@ public class DetailsView extends FrameLayout {
         if (watchLabel == null || watchLabel.isEmpty()) mBtn[0].setText(R.string.hero_watch);
         else mBtn[0].setText(watchLabel);
         mNote.setText(R.string.tmdb_attribution);
+        mNote.setVisibility(tmdb ? VISIBLE : GONE);
         mWatch = watch;
         mFocus = 0;
         mark();

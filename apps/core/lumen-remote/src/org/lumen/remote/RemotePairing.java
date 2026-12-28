@@ -201,6 +201,12 @@ public final class RemotePairing {
         sH.postDelayed(EVALUATE, ms);
     }
 
+    /** The user is asked to hold the keys: an address that failed before counts again. */
+    static void reminded() {
+        sPause.clear();
+        evaluateNow();
+    }
+
     static void evaluateNow() {
         sH.removeCallbacks(EVALUATE);
         sH.post(EVALUATE);
@@ -319,7 +325,7 @@ public final class RemotePairing {
         }
         if (!candidate || !r.isConnectable()) return;
         if (name != null && name.equalsIgnoreCase(sBluetooth.ownName())) return;
-        boolean pairing = a.limited() || a.stockPairingMark();
+        boolean marked = a.stockPairingMark(), pairing = a.limited() || marked;
         if (!pairing && isCandidate(addr)) {
             dropCandidate("advertises without the Limited flag or the pairing mark (reconnecting, not pairing)");
             return;
@@ -329,7 +335,8 @@ public final class RemotePairing {
             case BluetoothDevice.BOND_BONDING -> { }
             // Maybe our own bonded remote, reset into pairing mode (lost our keys). Automatic mode already requires a table
             // remote in pairing mode above; the address must be an XGIMI remote.
-            case BluetoothDevice.BOND_BONDED -> bondedInPairingMode(addr, now, pairing && !BondedRemotes.linked(d) && (manual || sRemotes.isRemote(d)));
+            case BluetoothDevice.BOND_BONDED -> bondedInPairingMode(addr, now, marked,
+                    pairing && (marked || !BondedRemotes.linked(d)) && (manual || sRemotes.isRemote(d)));
             default -> {
                 if (manual || mayBondAlone(addr, name)) bond(d, name);
             }
@@ -339,7 +346,7 @@ public final class RemotePairing {
     private static boolean manual(long now) { return sMode == Mode.MANUAL && sWindow.manual(now); }
 
     /** A bonded remote advertises pairing mode: it is paired again, but only after REPAIR_CHECK confirms it. {@code reset}: it may have been reset. */
-    private static void bondedInPairingMode(String addr, long now, boolean reset) {
+    private static void bondedInPairingMode(String addr, long now, boolean marked, boolean reset) {
         if (!reset) {
             if (isCandidate(addr)) dropCandidate("connected / not a re-pair candidate");
         } else if (isCandidate(addr)) {
@@ -351,6 +358,7 @@ public final class RemotePairing {
             sH.removeCallbacks(REPAIR_CHECK);
             sH.postDelayed(REPAIR_CHECK, sCandidate.confirmMs);
         }
+        if (marked && isCandidate(addr)) sCandidate.marked();
     }
 
     /** Without the user: a recover window after the setup bonds only a remote that was bonded before. */
@@ -398,7 +406,7 @@ public final class RemotePairing {
         String keep = !sScan.on() || sMode == Mode.IDLE || busy() || d == null ? "window closed"
                 : c.waking(now, manual(now));
         if (keep == null && d.getBondState() != BluetoothDevice.BOND_BONDED) keep = "no longer bonded";
-        if (keep == null && BondedRemotes.linked(d)) keep = "connected now";
+        if (keep == null && !c.certain() && BondedRemotes.linked(d)) keep = "connected now";
         if (keep != null) {
             Log.i(TAG, "re-pair candidate " + addr + ": " + keep + "; bond kept");
             evaluateIn(1_000);

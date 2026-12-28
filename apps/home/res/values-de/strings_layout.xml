@@ -8,6 +8,8 @@
     <string name="look_custom">Eigenes: Sie haben das Aussehen geändert</string>
     <string name="hs_clock">Große Uhr</string>
     <string name="hs_showcase">Empfehlungen</string>
+    <string name="cz_recommend_from">Empfehlungen von</string>
+    <string name="cz_recommend_none">Noch bietet keine installierte App Empfehlungen an</string>
     <string name="hs_rows">App-Reihen</string>
     <string name="apps_hint">OK auf einer App gedrückt halten: verschieben, in einen Ordner legen, ausblenden</string>
     <string name="free_memory">Speicher freigeben</string>

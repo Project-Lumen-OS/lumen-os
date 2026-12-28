@@ -180,7 +180,7 @@ public final class Hero {
 
         @Override
         public void item(Card k, boolean buttons, int page, int pages) {
-            mShelf.showItem(k.appLabel, mContext.getString(R.string.row_continue), k.title, k.meta, k.left, k.progress, buttons, k.progress >= 0);
+            mShelf.showItem(k.appLabel, mContext.getString(k.table == Card.T_PREVIEW ? R.string.hs_showcase : R.string.row_continue), k.title, k.meta, k.left, k.progress, buttons, k.progress >= 0);
         }
 
         @Override

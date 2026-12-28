@@ -15,9 +15,12 @@ import org.lumen.home.App;
 import org.lumen.home.R;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Continue watching: Android's list Watch Next, into which the installed apps put what somebody has begun.
@@ -83,7 +86,7 @@ public final class TvpSource {
                 if (cu.getInt(20) != 1) continue;
                 long eng = cu.getLong(PG_COLS.length + 1);
                 if (eng > 0 && now - eng > WN_MAX_AGE_MS) continue;
-                Card k = program(res, cu, labels);
+                Card k = program(res, cu, labels, Card.T_WATCH_NEXT);
                 k.wnType = cu.isNull(PG_COLS.length) ? -1 : cu.getInt(PG_COLS.length);
                 k.engaged = eng;
                 out.add(k);
@@ -93,12 +96,54 @@ public final class TvpSource {
         while (out.size() > MAX_WATCH_NEXT) out.remove(out.size() - 1);
     }
 
-    private static Card program(Resources res, Cursor cu, Map<String, String> labels) {
+    /** So many programs of one app are read. The hero shows fewer. */
+    static final int MAX_PREVIEW = 20;
+
+    /**
+     * What each of {@code apps} recommends on the start page of a television: its preview programs, the heaviest first, as every launcher of Android TV
+     * reads them. The user has chosen the app, so its channels are not asked whether they are shown somewhere. One without an intent leads nowhere and is left
+     * out. A list per app, also an empty one; none without the permission.
+     */
+    public static List<List<Card>> recommended(Context c, Collection<String> apps, Map<String, String> labels) {
+        List<List<Card>> out = new ArrayList<>();
+        if (!fullAccess(c)) return out;
+        for (String pkg : apps) {
+            List<Card> of = new ArrayList<>();
+            try (Cursor cu = c.getContentResolver().query(TvContract.PreviewPrograms.CONTENT_URI, PG_COLS, OF_APP, new String[] {pkg},
+                    TvContract.PreviewPrograms.COLUMN_WEIGHT + " DESC")) {
+                while (cu != null && of.size() < MAX_PREVIEW && cu.moveToNext()) {
+                    Card k = program(c.getResources(), cu, labels, Card.T_PREVIEW);
+                    if (!k.title.isEmpty() && k.intent != null && !k.intent.isEmpty()) of.add(k);
+                }
+            } catch (RuntimeException e) {
+                Log.w(App.TAG, "recommendations of " + pkg + ": " + e);
+            }
+            out.add(of);
+        }
+        return out;
+    }
+
+    /** The packages of the apps that recommend something now. */
+    public static Set<String> recommending(Context c) {
+        Set<String> out = new TreeSet<>();
+        if (!fullAccess(c)) return out;
+        try (Cursor cu = c.getContentResolver().query(TvContract.PreviewPrograms.CONTENT_URI, new String[] {TvContract.PreviewPrograms.COLUMN_PACKAGE_NAME},
+                TvContract.PreviewPrograms.COLUMN_BROWSABLE + "=1", null, null)) {
+            while (cu != null && cu.moveToNext()) out.add(nn(cu.getString(0)));
+        } catch (RuntimeException e) {
+            Log.w(App.TAG, "who recommends: " + e);
+        }
+        return out;
+    }
+
+    private static final String OF_APP = TvContract.PreviewPrograms.COLUMN_PACKAGE_NAME + "=? AND " + TvContract.PreviewPrograms.COLUMN_BROWSABLE + "=1";
+
+    private static Card program(Resources res, Cursor cu, Map<String, String> labels, int table) {
         Card k = new Card();
         k.kind = Card.PROGRAM;
-        k.table = Card.T_WATCH_NEXT;
+        k.table = table;
         k.programId = cu.getLong(0);
-        k.id = "wn:" + k.programId;
+        k.id = (table == Card.T_PREVIEW ? "pp:" : "wn:") + k.programId;
         k.pkg = nn(cu.getString(2));
         String lab = labels.get(k.pkg);
         k.appLabel = lab != null ? lab : k.pkg;

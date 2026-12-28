@@ -7,6 +7,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import android.content.Context;
 import android.content.Intent;
 import android.hardware.hdmi.HdmiDeviceInfo;
+import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.media.tv.TvView;
 import android.net.Uri;
@@ -55,9 +56,16 @@ public final class ViewerTest {
         }
     }
 
+    /** Ports, and the input "box" of a CEC device on the first one. */
     @Implements(value = HdmiInputs.class, isInAndroidSdk = false)
     public static final class Inputs {
+        static boolean boxGone;
+
         @Implementation protected static TvInputManager tim(Context c) { return null; }
+        @Implementation protected static boolean there(Context c, String input) { return !boxGone || !"box".equals(input); }
+        /** The framework knows the port of a box only while it lists the box. */
+        @Implementation protected static String stateInputId(Context c, String input) { return "box".equals(input) && !boxGone ? "in1" : input; }
+        @Implementation protected static int portOf(TvInputInfo info) { return 1; }
         @Implementation protected static boolean isOurPortInput(Context c, String input) { return true; }
         @Implementation protected static String labelOf(Context c, String input) { return "HDMI 1"; }
     }
@@ -86,6 +94,7 @@ public final class ViewerTest {
         Picture.calls.clear();
         Cec.woken.clear();
         Ports.onMain.clear();
+        Inputs.boxGone = false;
         port(PortState.ASLEEP);
         Ports.now.device = FakeCec.device(4, 1, HdmiDeviceInfo.DEVICE_PLAYBACK, "Console");
         Ports.now.title = "Console";
@@ -171,6 +180,42 @@ public final class ViewerTest {
         assertWithMessage("a source may be slow after a start").that(viewer.get().isFinishing()).isFalse();
         pass(10_000);
         assertThat(viewer.get().isFinishing()).isTrue();
+    }
+
+    /** A box goes to sleep, takes the projector along and leaves the bus. Its input is gone when the projector is woken: the port is shown, not an error for ever. */
+    @Test public void aBoxThatLeftWhileTheProjectorSlept() {
+        viewer.newIntent(input("box"));
+        assertWithMessage("the port, for the next start").that(Prefs.getString(viewer.get(), Prefs.LAST_INPUT)).isEqualTo("in1");
+        viewer.pause().stop();
+        Inputs.boxGone = true;
+        port(PortState.DISCONNECTED);
+        Picture.calls.clear();
+        viewer.restart().resume();
+        assertThat(Picture.calls).containsExactly("tune in1");
+        pass(1_000);
+        assertThat(says()).containsAtLeast("status_device_disconnected", "HDMI 1 · status_returning_home");
+        pass(20_000);
+        assertThat(viewer.get().isFinishing()).isTrue();
+    }
+
+    @Test public void aBoxThatIsStillThereKeepsItsInput() {
+        viewer.newIntent(input("box"));
+        viewer.pause().stop();
+        Picture.calls.clear();
+        viewer.restart().resume();
+        Picture.callback.onConnectionFailed("box");
+        pass(2_000);
+        assertThat(Picture.calls).containsExactly("tune box", "tune box");
+    }
+
+    /** It leaves between two looks: the first refusal leads to the port. */
+    @Test public void aRefusedBoxThatIsGone() {
+        viewer.newIntent(input("box"));
+        Inputs.boxGone = true;
+        Picture.calls.clear();
+        Picture.callback.onConnectionFailed("box");
+        assertThat(Picture.calls).containsExactly("tune in1");
+        assertThat(says()).doesNotContain("status_failed");
     }
 
     @Test public void aCableThatIsBackKeepsTheViewer() {

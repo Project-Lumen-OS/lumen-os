@@ -1,0 +1,300 @@
+start
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    cont: ids=
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    plan: stored=true hero=0 rows=1 clock=false cont=false
+    theme: mode=LIGHT dark=false
+    dock: [org.test.app01, org.test.app02, org.test.app03, org.test.app04, top.rootu.lampa]
+    chips: n=3 HDMI 1 (ARC)|LG WOWCAST|on;HDMI 2|PlayStation 5|on;HDMI 3|lumen_not_connected|off
+    status: net=0 vpn=false clock=true update=-
+    overlay: source=false details=false
+    panel: open=false opens=0 depth=0
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more]
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:0 alpha=1.0
+    > sounds [down]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:1 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:2 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=round:apps alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=round:layout alpha=1.0
+    > sounds [right]
+ok
+    panel: open=true opens=1 depth=1
+    panel.page: title=customize_home focus=1 items=18 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=5 on=false value= text=look_title
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
+    item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more, customize_home]
+    > sounds [click]
+@recommend
+    panel: open=true opens=1 depth=2
+    panel.page: title=cz_recommend_from focus=0 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=from:popular kind=1 on=true value= text=now_popular
+    item 1: tag=from:org.test.app02 kind=1 on=false value= text=App 02
+    item 2: tag=from:org.test.app03 kind=1 on=false value= text=App 03
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more, cz_recommend_from]
+    > sounds [down, down, down, down, down, down, click]
+@from:org.test.app02
+    home: ready=true page=home folder=- moving=-1 binds=2 focus=round:layout alpha=1.0
+    panel.page: title=cz_recommend_from focus=1 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 1: tag=from:org.test.app02 kind=1 on=true value= text=App 02
+    > sounds [down, click]
+@from:org.test.app03
+    home: ready=true page=home folder=- moving=-1 binds=3 focus=round:layout alpha=1.0
+    panel.page: title=cz_recommend_from focus=2 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 2: tag=from:org.test.app03 kind=1 on=true value= text=App 03
+    > sounds [down, click]
+back
+    panel: open=true opens=1 depth=1
+    panel.page: title=customize_home focus=7 items=18 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=5 on=false value= text=look_title
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
+    item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=recommend kind=0 on=false value=3 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more, customize_home]
+back
+    panel: open=false opens=1 depth=0
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more]
+wait
+    words: [App 02  ·  hs_showcase, Pick 1 of 02, hero_watch, hero_more]
+up
+    home: ready=true page=home folder=- moving=-1 binds=3 focus=app:top.rootu.lampa alpha=1.0
+    > sounds [up]
+up
+    home: ready=true page=home folder=- moving=-1 binds=3 focus=hero:0 alpha=1.0
+    > sounds [up]
+ok
+    > opens android.intent.action.MAIN org.test.app02/.Main flags=10200000
+    > sounds [click]
+home
+    home: ready=true page=home folder=- moving=-1 binds=3 focus=app:org.test.app01 alpha=1.0
+wait
+    words: [App 03  ·  hs_showcase, Pick 1 of 03, hero_watch, hero_more]
+home
+down
+    home: ready=true page=home folder=- moving=-1 binds=3 focus=chip:0 alpha=1.0
+    > sounds [down]
+right
+    home: ready=true page=home folder=- moving=-1 binds=3 focus=chip:1 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=3 focus=chip:2 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=3 focus=round:apps alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=3 focus=round:layout alpha=1.0
+    > sounds [right]
+ok
+    panel: open=true opens=2 depth=1
+    panel.page: title=customize_home focus=1 items=18 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=5 on=false value= text=look_title
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
+    item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=recommend kind=0 on=false value=3 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
+    words: [App 03  ·  hs_showcase, Pick 1 of 03, hero_watch, hero_more, customize_home]
+    > sounds [click]
+@recommend
+    panel: open=true opens=2 depth=2
+    panel.page: title=cz_recommend_from focus=0 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=from:popular kind=1 on=true value= text=now_popular
+    item 1: tag=from:org.test.app02 kind=1 on=true value= text=App 02
+    item 2: tag=from:org.test.app03 kind=1 on=true value= text=App 03
+    words: [App 03  ·  hs_showcase, Pick 1 of 03, hero_watch, hero_more, cz_recommend_from]
+    > sounds [down, down, down, down, down, down, click]
+@from:popular
+    home: ready=true page=home folder=- moving=-1 binds=4 focus=round:layout alpha=1.0
+    item 0: tag=from:popular kind=1 on=false value= text=now_popular
+    words: [App 02  ·  hs_showcase, Pick 2 of 02, hero_watch, hero_more, cz_recommend_from]
+    > sounds [click]
+@from:org.test.app03
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=round:layout alpha=1.0
+    panel.page: title=cz_recommend_from focus=2 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 2: tag=from:org.test.app03 kind=1 on=false value= text=App 03
+    words: [App 02  ·  hs_showcase, Pick 3 of 02, hero_watch, hero_more, cz_recommend_from]
+    > sounds [down, down, click]
+back
+    panel: open=true opens=2 depth=1
+    panel.page: title=customize_home focus=7 items=18 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=5 on=false value= text=look_title
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
+    item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
+    words: [App 02  ·  hs_showcase, Pick 3 of 02, hero_watch, hero_more, customize_home]
+back
+    panel: open=false opens=2 depth=0
+    words: [App 02  ·  hs_showcase, Pick 3 of 02, hero_watch, hero_more]
+wait
+    words: [App 02  ·  hs_showcase, Pick 1 of 02, hero_watch, hero_more]
+up
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=app:top.rootu.lampa alpha=1.0
+    > sounds [up]
+up
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=hero:0 alpha=1.0
+    > sounds [up]
+right
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=hero:1 alpha=1.0
+    > sounds [right]
+ok
+    overlay: source=false details=true
+    words: [App 02  ·  hs_showcase, Pick 1 of 02, hero_watch, hero_more, Pick 1 of 02, What pick 1 is about, hero_watch, close]
+    > sounds [click]
+back
+    overlay: source=false details=false
+    words: [App 02  ·  hs_showcase, Pick 1 of 02, hero_watch, hero_more]
+home
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=app:org.test.app01 alpha=1.0
+down
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=chip:0 alpha=1.0
+    > sounds [down]
+right
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=chip:1 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=chip:2 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=round:apps alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=5 focus=round:layout alpha=1.0
+    > sounds [right]
+ok
+    panel: open=true opens=3 depth=1
+    panel.page: title=customize_home focus=1 items=18 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=5 on=false value= text=look_title
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
+    item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=recommend kind=0 on=false value=1 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
+    words: [App 02  ·  hs_showcase, Pick 1 of 02, hero_watch, hero_more, customize_home]
+    > sounds [click]
+@recommend
+    panel: open=true opens=3 depth=2
+    panel.page: title=cz_recommend_from focus=0 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=from:popular kind=1 on=false value= text=now_popular
+    item 1: tag=from:org.test.app02 kind=1 on=true value= text=App 02
+    item 2: tag=from:org.test.app03 kind=1 on=false value= text=App 03
+    words: [App 02  ·  hs_showcase, Pick 1 of 02, hero_watch, hero_more, cz_recommend_from]
+    > sounds [down, down, down, down, down, down, click]
+@from:org.test.app02
+    home: ready=true page=home folder=- moving=-1 binds=6 focus=round:layout alpha=1.0
+    plan: stored=true hero=0 rows=1 clock=true cont=false
+    status: net=0 vpn=false clock=false update=-
+    panel.page: title=cz_recommend_from focus=1 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 1: tag=from:org.test.app02 kind=1 on=false value= text=App 02
+    words: [cz_recommend_from]
+    > sounds [down, click]
+back
+    panel: open=true opens=3 depth=1
+    panel.page: title=customize_home focus=7 items=18 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=5 on=false value= text=look_title
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
+    item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=recommend kind=0 on=false value=0 text=cz_recommend_from
+    item 8: tag=weather kind=1 on=true value= text=weather_show
+    item 9: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 10: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 11: tag=null kind=5 on=false value= text=theme_title
+    item 12: tag=theme:light kind=2 on=true value= text=theme_light
+    item 13: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 14: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 15: tag=null kind=5 on=false value= text=hs_system
+    item 16: tag=memory kind=0 on=false value= text=free_memory
+    item 17: tag=backup kind=0 on=false value= text=hs_backup
+    words: [customize_home]
+@showcase
+    home: ready=true page=home folder=- moving=-1 binds=7 focus=round:layout alpha=1.0
+    layout: look=custom hero=0 clock=true cont=true showcase=false weather=true rows=1 hidden= folders=
+    item 1: tag=look:classic kind=2 on=false value= text=home_look_classic
+    item 4: tag=null kind=3 on=false value= text=look_custom
+    item 5: tag=clock kind=1 on=true value= text=hs_clock
+    item 6: tag=cont kind=1 on=true value= text=cz_continue
+    item 7: tag=showcase kind=1 on=false value= text=hs_showcase
+    > sounds [up, click]
+back
+    panel: open=false opens=3 depth=0
+    words: []
+wait

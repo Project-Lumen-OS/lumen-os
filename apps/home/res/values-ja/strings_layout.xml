@@ -8,6 +8,8 @@
     <string name="look_custom">カスタム: 見た目を変更しました</string>
     <string name="hs_clock">大きな時計</string>
     <string name="hs_showcase">おすすめ</string>
+    <string name="cz_recommend_from">おすすめの提供元</string>
+    <string name="cz_recommend_none">おすすめを提供するアプリはまだありません</string>
     <string name="hs_rows">アプリの行数</string>
     <string name="apps_hint">アプリで OK を長押し: 移動、フォルダに入れる、非表示</string>
     <string name="free_memory">メモリを解放</string>

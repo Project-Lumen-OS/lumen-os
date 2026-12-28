@@ -10,8 +10,8 @@ import java.util.List;
  * there are at most three rows: 1 or 2 "Continue watching" items become the first hero pages (never a lone card row),
  * 3 or more make the Continue row of the shelf; the app dock; the bottom line of input chips and the round buttons
  * All apps and Settings, always there. The calm screen (greeting and clock in the shelf) when there is nothing to watch
- * and no showcase (no network, no cache, no Watch Next). App channels and a "Popular" row are not shown: TMDB
- * trending lives in the hero pages only.
+ * and no showcase (no network, no cache, no Watch Next). What apps recommend and what is popular has no row
+ * of its own: it lives in the hero pages only (Recommendations).
  */
 public final class RowPlan {
     public static final int MAX_HERO = 5;

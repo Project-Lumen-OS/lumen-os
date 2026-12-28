@@ -662,12 +662,12 @@ public class HomeActivity extends Activity {
     private void openDetails(Card k) {
         String body = k.desc == null || k.desc.isEmpty() ? k.meta : k.desc;
         if (k.kind != Card.FEATURE) {
-            mDetails.open(k.title, k.meta + (k.left.isEmpty() ? "" : "  " + k.left), body, "", "", null, () -> watch(k));
+            mDetails.open(k.title, k.meta + (k.left.isEmpty() ? "" : "  " + k.left), body, "", "", null, k.table != Card.T_PREVIEW, () -> watch(k));
             return;
         }
         String rating = k.rating.isEmpty() ? "" : getString(R.string.details_rating, k.rating);
         String where = k.where.isEmpty() ? "" : getString(R.string.details_where, k.where);
-        mDetails.open(k.title, k.meta, body, rating, where, k.watchLabel, () -> watch(k));
+        mDetails.open(k.title, k.meta, body, rating, where, k.watchLabel, true, () -> watch(k));
     }
 
     /** The list of sources. */

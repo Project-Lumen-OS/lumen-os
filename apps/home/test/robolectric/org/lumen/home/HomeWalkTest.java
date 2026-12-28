@@ -95,6 +95,15 @@ public final class HomeWalkTest {
         recorded.same("customize.txt", home.walk());
     }
 
+    /** Whose recommendations the hero shows: at first the popular films, then two apps that nobody has told Home about, then one of them alone, then none. */
+    @Test public void whoRecommends() throws Exception {
+        home.apps(4).films(2).recommends("02", 3).recommends("03", 1).open();
+        home.press("down right right right right ok @recommend @from:org.test.app02 @from:org.test.app03 back back wait up up ok home wait");
+        home.press("home down right right right right ok @recommend @from:popular @from:org.test.app03 back back wait up up right ok back");
+        home.press("home down right right right right ok @recommend @from:org.test.app02 back @showcase back wait");
+        recorded.same("recommend.txt", home.walk());
+    }
+
     /** The update in the corner: reached with UP, opened with OK, and hidden until the next version. */
     @Test public void theUpdateInTheCorner() throws Exception {
         home.apps(3).films(1).update("available", "9.9").open();

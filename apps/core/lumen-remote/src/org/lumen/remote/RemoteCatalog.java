@@ -51,7 +51,7 @@ public final class RemoteCatalog {
         new Row("xgimi_rc_cn", RemoteKind.BLE_REMOTE, new String[] {"\u6781\u7c73\u9065\u63a7\u5668"}, -1, -1, "HOME+BACK", false, false, "xgimi", false),
         new Row("movin_rc", RemoteKind.BLE_REMOTE, new String[] {"MOVIN RC"}, -1, -1, "HOME+BACK", false, false, "xgimi", false),
         new Row("aladdin_rc", RemoteKind.BLE_REMOTE, new String[] {"Aladdin RC"}, -1, -1, "HOME+BACK", false, false, "xgimi", false),
-        new Row("dangbei_rc", RemoteKind.BLE_REMOTE, new String[] {"Dangbei"}, -1, -1, "HOME+BACK", false, false, "xgimi", false),
+        new Row("dangbei_rc", RemoteKind.BLE_REMOTE, new String[] {"Dangbei", "\u5f53\u8d1d\u9065\u63a7\u5668"}, -1, -1, "HOME+BACK", false, false, "xgimi", false),
         new Row("xgimi_2g4", RemoteKind.USB_DONGLE, new String[] {}, 0x26e3, 0xaf02, "", false, false, "", true),
         new Row("xgimi_factory_666", RemoteKind.GENERIC, new String[] {}, 0x9999, 0x0666, "", false, false, "", true),
         new Row("xgimi_factory_777", RemoteKind.GENERIC, new String[] {}, 0x9999, 0x0777, "", false, false, "", true),
