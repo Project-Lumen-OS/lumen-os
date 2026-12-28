@@ -27,7 +27,7 @@ aura = "g0104"
 hb = "g0130"
 z9x = "g0082"
 dangbei = "g0153"
-jmgo = "kd11cn"
+jmgo = "kd11cn kd21cn"
 
 [left_out]
 "about-play6-1225.md" = "that model is not in this wave"
@@ -125,7 +125,7 @@ short = ["The child lock covers HDMI and remote buttons.", "Детский ре�
 [[note]]
 id = "voice-child-lock"
 day = "2026-12-27"
-for = "all -kd11cn"
+for = "all -kd11cn -kd21cn"
 from = "voice-child-lock-1227.md"
 en = "The voice assistant asks for the password of the child lock before it opens an app."
 ru = "Голосовой помощник спрашивает пароль детского режима, прежде чем открыть приложение."
@@ -133,7 +133,7 @@ ru = "Голосовой помощник спрашивает пароль де
 [[note]]
 id = "inputs-steady"
 day = "2026-12-27"
-for = "all -kd11cn"
+for = "all -kd11cn -kd21cn"
 from = "inputs-1227.md"
 en = "HDMI: a refused switch of the input is tried once more, and after a console has turned the projector on nobody asks for the remote."
 ru = "HDMI: если проектор отказался переключить вход, Lumen OS пробует ещё раз, а после включения от приставки не спрашивает про пульт."
@@ -439,7 +439,7 @@ ru = "Проекция при включённом «Авто»: стол, по�
 [[note]]
 id = "hdr10-plus-mark"
 day = "2026-12-26"
-for = "all -kd11cn"
+for = "all -kd11cn -kd21cn"
 from = "format-names-1226.md"
 en = "A film in HDR10+ shows the mark HDR10+ when it starts, as Dolby Vision does."
 ru = "Когда начинается фильм в HDR10+, появляется знак HDR10+, как у Dolby Vision."
@@ -848,7 +848,7 @@ ru = "Кнопка микрофона работает и после удале�
 [[note]]
 id = "remote-reminder"
 day = "2026-12-26"
-for = "all -kd11cn"
+for = "all -kd11cn -kd21cn"
 had = "2026-12-18"
 from = "remote-reminder-1226.md"
 en = "General: Show the remote reminder at start takes the place of Don't ask to reconnect the remote. On means that the projector asks for the remote when it did not connect within a minute. Your choice stays."
