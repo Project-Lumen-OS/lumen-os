@@ -30,6 +30,10 @@ class WaveCheckTest {
         assertThat(check(good).problems(out + "x50-1.0.10-beta5").single()).contains("the newest release is 1.0.10-beta5, and the table says 1.0.10-beta4")
         assertThat(check(good).problems(emptyList()).single()).contains("the newest release is none")
         assertThat(check(good.replace("beta5", "beta6")).problems(null).single()).contains("does not follow")
+        // The owner has stopped beta 42 of the Z9X HB, and its number never goes out.
+        fun hb(next: Int) = check("g0130 1.0.10-beta41 2026-12-25 1.0.10-beta$next ota 4 open").problems(null)
+        assertThat(hb(43)).isEmpty()
+        assertThat(hb(44).single()).contains("does not follow")
         assertThat(check(good.replace("g0111", "g0109")).problems(null).single()).contains("takes no updates over the air")
         assertThat(check(good.replace("g0111", "g9999")).problems(null).single()).contains("there is no such model")
     }
