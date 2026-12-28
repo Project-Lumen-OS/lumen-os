@@ -1787,3 +1787,12 @@ from = "home-recommend-1228.md"
 en = "Lumen Home can show the recommendations of any app that offers them. Choose the apps in Customize Home, \"Whose recommendations\", or switch all recommendations off there."
 ru = "Lumen Home умеет показывать рекомендации любого приложения, которое их предлагает. Выберите приложения: «Настроить главный экран», «Чьи рекомендации», или выключите рекомендации там же."
 short = ["Recommendations of your apps on the home screen.", "Рекомендации ваших приложений на главном экране."]
+
+[[note]]
+id = "hdmi-box-asleep"
+day = "2026-12-28"
+for = "all"
+from = "hdmi-box-asleep-1228.md"
+en = "HDMI: when a TV box has put the projector to sleep, waking the projector no longer ends at \"Cannot open HDMI\"."
+ru = "HDMI: если приставка усыпила проектор, после пробуждения он больше не застревает на «Не удалось открыть HDMI»."
+short = ["HDMI after the sleep of a TV box.", "HDMI после сна приставки."]

@@ -48,6 +48,7 @@ public final class ViewerDoorTest {
     public static final class Inputs {
         @Implementation protected static TvInputManager tim(Context c) { return null; }
         @Implementation protected static boolean isOurPortInput(Context c, String input) { return true; }
+        @Implementation protected static boolean there(Context c, String input) { return true; }
         @Implementation protected static String labelOf(Context c, String input) { return "HDMI"; }
         @Implementation protected static String stateInputId(Context c, String input) { return CONSOLE.equals(input) ? ONE : input; }
     }
