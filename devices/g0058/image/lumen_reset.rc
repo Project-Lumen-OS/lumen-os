@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen OS on the XGIMI Play 6: the factory reset of the installed system. Android asks the recovery for it, and the
+# recovery of the stock empties cache together with the data, where the installed Lumen OS lies. So the request (the
+# begin of misc) never gets there: it is taken back at the shutdown, and a request that needs no question
+# empties the begin of the data, which Android then formats at the next start, as after the installation.
+# The restart comes at once, before the shutdown could write to the data once more. A trial of Lumen OS Live
+# lies in the data of the stock and has none of this.
+on shutdown && property:ro.gsid.image_running=0
+    exec u:r:su:s0 root root -- /system/bin/sh -c "\
+        cd /dev/block/by-name && dd if=misc bs=2048 count=1 2>/dev/null | grep -qa wipe_data || exit 0; \
+        W=0; dd if=misc bs=2048 count=1 2>/dev/null | grep -qa -e --wipe_data && W=1; sync; \
+        dd if=/dev/zero of=misc bs=2048 count=1 conv=notrunc,fsync 2>/dev/null; \
+        [ $$W = 0 ] || dd if=/dev/zero of=userdata bs=4096 count=1 conv=notrunc,fsync 2>/dev/null; \
+        echo b >/proc/sysrq-trigger"

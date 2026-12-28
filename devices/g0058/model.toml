@@ -1,5 +1,5 @@
 extends = 'vendors/xgimi'
-# one system partition and no other half: neither the installer of the trial nor its updates are for it. Its releases have a tag of their own
+# one system partition and no other half: the updates of the family are not for it. Its releases have a tag of their own
 without = 'catalog installer ota'
 
 [facts]
@@ -11,19 +11,22 @@ slug = 'play6'
 [device]
 # the stock codename the unit reports (ro.product.device): data, never a folder name (devices/ALIASES.tsv)
 family = 'dragon_healthy'
+# ro.xgimi.product.name of the vendor of v1.7.116
+product = 'Product_dayao'
 platform = 'mt5889'
 hardware = 'mt5889'
 abi = 'arm32'
 vendor_sdk = '30'
 kernel = 'k419'
-apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenDsuInstall'
 # the oldest first. The newer batch has another Wi-Fi chip, which only the last one drives
 vendor_firmware = 'v1.7.116 v1.8.127'
 hal_transport = 'hidl'
 hal_family = 'play6-hidl'
 image_fs = 'ext4'
 slots = 'single'
-install_flow = 'none'
+# a trial is started by a jump out of the stock, and installed for good beside it, on cache ([installer] layout)
+install_flow = 'live-install'
 ota_engine = 'recovery-block'
 prop_namespace = 'ro.lumen'
 keys_dir = '{keys}/play6'
@@ -38,6 +41,8 @@ phone_remote = '20500319 v2.5.3.19'
 [image]
 recipe = 'play6'
 base = 'arm32-legacy'
+# the system partition of the stock, 2229472 sectors: an update has to fit there too
+budget = '1141489664'
 uffd = 'no'
 projector = 'g0058'
 version_code = 'UNMARKED'
@@ -69,8 +74,12 @@ certs = 'devices/g0058/certs/ota.x509.pem'
 restore_files = 'v1.7.116:2051543712:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03C.bin v1.8.127:2115834528:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.8.127_20260410-175145/XGIMI_DRAGONHEALTHY_XN03C.bin'
 
 [installer]
-# no way onto the projector is open now
+# no release has it yet
 status = 'not_yet'
+profile = '{id}'
+layout = 'single'
+# df of a unit: 2756224 KiB free on cache, where Lumen OS goes beside the stock, and 64 MiB of it stay free
+super_room = '2755264512'
 
 [cast]
 # stock logs v1.7.116 features.txt (android.hardware.wifi.direct) and v1.1.67 boot logcat (wirelessscreen running)
@@ -82,6 +91,6 @@ mirror_4k = '0'
 [release]
 decision = 'OUTSIDE_WAVE'
 install = [
-    'G0058 v1.7.116 refuse',
-    'G0058 v1.8.127 refuse',
+    'G0058 v1.7.116 live',
+    'G0058 v1.8.127 refuse no G0058 on it was started from Lumen OS Live yet',
 ]

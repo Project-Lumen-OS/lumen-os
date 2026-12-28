@@ -38,7 +38,7 @@ internal class ModelProblems(private val models: Models, private val read: (Stri
     private fun updates(model: Model): List<String> {
         val (engine, id) = model.engine to model.installerId
         if (!Regex("[a-z0-9]+").matches(id)) model.refuse(Model.DEVICE, "installer_id", "has small letters and digits, not $id")
-        if (model.flow == InstallFlow.LIVE_INSTALL && model.slots == Slots.SINGLE) model.refuse(Model.DEVICE, "install_flow", "is ${model.flow.word}, which needs a second half, and slots is ${model.slots.word}")
+        if (model.flow == InstallFlow.LIVE_INSTALL && model.slots == Slots.SINGLE && model[Model.INSTALLER, "layout"] != Slots.SINGLE.word) model.refuse(Model.DEVICE, "install_flow", "is ${model.flow.word}, which needs a second half or [${Model.INSTALLER}] layout = '${Slots.SINGLE.word}', and slots is ${model.slots.word}")
         val named = model[Model.OTA, "wire_id"]
         if (named != null && engine != OtaEngine.UPDATE_ENGINE) model.refuse(Model.OTA, "wire_id", "is $named, and [${Model.DEVICE}] ota_engine is ${engine.word}")
         if (named != null && named != id) model.refuse(Model.OTA, "wire_id", "is $named, and [${Model.DEVICE}] installer_id is $id. A projector has one name in downloads and updates")

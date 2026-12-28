@@ -177,7 +177,7 @@ enum class Transport(override val word: String) : Word { HIDL("hidl"), AIDL("aid
 enum class InstallFlow(override val word: String) : Word {
     /** Lumen OS Live alone: a test image that is started from /data and never installed for good. */
     LIVE("live"),
-    /** Lumen OS Live, and out of a trial it is installed for good into the other half. */
+    /** Lumen OS Live, and out of a trial it is installed for good into the other half, or beside the stock of a projector that has one half. */
     LIVE_INSTALL("live-install"),
     /** No way is open yet. The image is only built and checked. */
     NONE("none"),
