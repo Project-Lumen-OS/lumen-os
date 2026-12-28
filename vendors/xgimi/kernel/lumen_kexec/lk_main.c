@@ -112,6 +112,15 @@
  *       tee_shm_free, until OP-TEE answers ENOTAVAIL); printed "optee: optee_disable_shm_cache(...) returned after N
  *       ms". BEFORE any CPU goes offline and before the device walk. On every refusal after it (CPUs stay online,
  *       offline=0, tee_off=0, rmmod) the stock optee_enable_shm_cache(optee_svc) puts the cache back.
+ *
+ * v9, mma_keep=1. The memory manager of the vendor (mma) tells OP-TEE which pages each buffer of the video hardware has,
+ * and OP-TEE keeps that over a jump, also when the session is closed. A page that the old kernel had in such a buffer is
+ * refused to every buffer of the new kernel ("failed to MAP res:0xffff0006"): small ones get by, the 161 MiB of the
+ * video decoder never do. So every process with buffers has to end before the load, which gives them back. What is left
+ * then is held by the kernel itself (xc_hse, the picture block), and the hardware may still write to it.
+ *   load (and probe=1): the buffers that are still mapped are listed, and their pages go into the device tree of the new
+ *       kernel as /memreserve/, so it never hands them out. More than LK_MMA_RUNS pieces, or one that lies where the
+ *       new kernel, its ramdisk or its device tree goes, and the load is refused. Nothing is unmapped.
  */
 #include <linux/module.h>
 #include <linux/kernel.h>
@@ -120,6 +129,7 @@
 #include <linux/fs.h>
 #include <linux/mm.h>
 #include <linux/highmem.h>
+#include <linux/scatterlist.h>
 #include <linux/slab.h>
 #include <linux/vmalloc.h>
 #include <linux/cpu.h>
@@ -218,6 +228,11 @@ static const unsigned int lk_utmi_port[LK_UTMI_N] = { 3, 4 };
 #define LK_UTMI_LEN 0x40
 #define LK_UTMI_PDN 0x04	/* UTMI[0] bit 2: set by the shutdown/suspend of a flag port, cleared only by resume */
 
+static bool mma_keep;
+module_param(mma_keep, bool, 0444);
+MODULE_PARM_DESC(mma_keep, "the pages of the video buffers that OP-TEE still has are reserved in the new kernel; end the processes "
+		 "that have some before the load");
+
 static bool optee_off;
 module_param(optee_off, bool, 0444);
 MODULE_PARM_DESC(optee_off, "start: OP-TEE's shared-memory cache returned first (stock optee_disable_shm_cache, before "
@@ -264,6 +279,7 @@ static struct {
 	void (*optee_enable)(void *optee);	/* optee_enable_shm_cache(struct optee *) */
 	void **optee_svc;			/* static struct optee *optee_svc of the 4.19 driver */
 	void *optee_smc, *optee_hvc;		/* optee_smccc_smc / optee_smccc_hvc: the two invoke_fn of the driver */
+	void *mma_dev;				/* the static state of the vendor's memory manager, needed by mma_keep=1 (v9) */
 } ks;
 
 struct lk_seg {
@@ -321,6 +337,7 @@ static int lk_symbols(void)
 	LK_OPT(optee_svc, "optee_svc");
 	LK_OPT(optee_smc, "optee_smccc_smc");
 	LK_OPT(optee_hvc, "optee_smccc_hvc");
+	LK_OPT(mma_dev, "mma_dev");
 #undef LK_OPT
 #undef LK_SYM
 	if (miss)
@@ -489,6 +506,89 @@ static void lk_show_fdt(const char *what, const void *f)
 	}
 }
 
+/* ---- the video buffers that OP-TEE keeps (v9, mma_keep=1) ---- */
+
+/* the early memory lists of the new kernel hold 128 regions, and it has a few of its own */
+#define LK_MMA_RUNS 96
+/* struct mma_dev and its buffer handle, as the stock code of 1.7.116, 1.8.127 and G0080 1.1.10 uses them */
+#define LK_MMA_LIST 0x3c	/* mma_dev: the list of the buffers, with its mutex at 0x28 (__mma_find_buf_handle) */
+#define LK_MMA_LOCK 0x28
+#define LK_MMA_NODE 0x44	/* handle: its node in that list; its tag, 16 bytes, is at 0 */
+#define LK_MMA_SGT 0x58		/* handle: struct sg_table * of its pages (__mma_alloc_internal) */
+#define LK_MMA_MAPPED 0x70	/* handle: mapped in OP-TEE (__mma_handle_release) */
+
+static struct { phys_addr_t pa; size_t len; } mma_run[LK_MMA_RUNS];
+static unsigned int mma_runs;
+
+/* the runs of pages of every buffer that is still mapped; reads only */
+static int lk_mma_find(void)
+{
+	struct list_head *head, *p;
+	struct mutex *lock;
+	size_t all = 0;
+	int n = 0, ret = 0;
+
+	mma_runs = 0;
+	if (!ks.mma_dev) {
+		pr_err(LK "mma: no mma_dev in this kernel: refused\n");
+		return -ENOENT;
+	}
+	head = ks.mma_dev + LK_MMA_LIST;
+	lock = ks.mma_dev + LK_MMA_LOCK;
+	mutex_lock(lock);
+	list_for_each(p, head) {
+		char *h = (char *)p - LK_MMA_NODE;
+		struct sg_table *t = *(struct sg_table **)(h + LK_MMA_SGT);
+		struct scatterlist *sg;
+		size_t len = 0;
+		int i;
+
+		if (!*(u8 *)(h + LK_MMA_MAPPED))
+			continue;
+		if (!virt_addr_valid(t) || !t->nents) {
+			pr_err(LK "mma: %.16s has no pages to read: refused\n", h);
+			ret = -EINVAL;
+			break;
+		}
+		for_each_sg(t->sgl, sg, t->nents, i) {
+			phys_addr_t pa = page_to_phys(sg_page(sg));
+
+			len += sg->length;
+			if (mma_runs && mma_run[mma_runs - 1].pa + mma_run[mma_runs - 1].len == pa) {
+				mma_run[mma_runs - 1].len += sg->length;
+				continue;
+			}
+			if (mma_runs == LK_MMA_RUNS) {
+				ret = -E2BIG;
+				break;
+			}
+			mma_run[mma_runs].pa = pa;
+			mma_run[mma_runs++].len = sg->length;
+		}
+		pr_info(LK "mma: %.16s still has %zu KiB\n", h, len >> 10);
+		all += len;
+		n++;
+		if (ret)
+			break;
+	}
+	mutex_unlock(lock);
+	if (ret == -E2BIG)
+		pr_err(LK "mma: more than %d pieces, end the processes with video buffers first: refused\n", LK_MMA_RUNS);
+	else if (!ret)
+		pr_info(LK "mma: %d buffers, %zu KiB in %u pieces stay out of the new kernel\n", n, all >> 10, mma_runs);
+	return ret;
+}
+
+static int lk_mma_reserve(void *f)
+{
+	unsigned int i;
+	int ret = 0;
+
+	for (i = 0; i < mma_runs && !ret; i++)
+		ret = fdt_add_mem_rsv(f, mma_run[i].pa, mma_run[i].len);
+	return ret;
+}
+
 /* the device tree of the new kernel: src with /chosen initrd and bootargs set, in a kmalloc'ed buffer */
 static void *lk_make_fdt(const void *src, phys_addr_t ia, size_t ilen, size_t *len)
 {
@@ -497,7 +597,7 @@ static void *lk_make_fdt(const void *src, phys_addr_t ia, size_t ilen, size_t *l
 	void *f = NULL;
 	int off, plen, size, ret;
 
-	size = fdt_totalsize(src) + 8192 + (cmdline ? strlen(cmdline) : 0) + (append ? strlen(append) : 0)
+	size = fdt_totalsize(src) + 8192 + mma_runs * sizeof(struct fdt_reserve_entry) + (cmdline ? strlen(cmdline) : 0) + (append ? strlen(append) : 0)
 		+ (ks.saved_command_line && *ks.saved_command_line ? strlen(*ks.saved_command_line) : 0);
 	f = kzalloc(size, GFP_KERNEL);
 	if (!f)
@@ -526,6 +626,8 @@ static void *lk_make_fdt(const void *src, phys_addr_t ia, size_t ilen, size_t *l
 		fdt_delprop(f, off, "linux,initrd-start");
 		fdt_delprop(f, off, "linux,initrd-end");
 	}
+	if (!ret)
+		ret = lk_mma_reserve(f);
 	if (!ret)
 		ret = fdt_pack(f);
 	if (ret) {
@@ -1366,6 +1468,8 @@ static int lk_probe(void)
 		lk_utmi_unmap();	/* v7: read only, printed */
 	if (optee_off)
 		lk_tee_check("probe");	/* v8: read only, printed */
+	if (mma_keep)
+		lk_mma_find();	/* v9: read only, printed */
 	lk_keep_report();
 	return -ECANCELED;
 }
@@ -1391,6 +1495,11 @@ static int lk_load(void)
 	}
 	if (optee_off) {
 		ret = lk_tee_check("load");	/* v8: nothing called at the load */
+		if (ret)
+			return ret;
+	}
+	if (mma_keep) {
+		ret = lk_mma_find();
 		if (ret)
 			return ret;
 	}
@@ -1455,6 +1564,12 @@ static int lk_load(void)
 	for (i = 0; i < im.nseg; i++) {
 		int j;
 
+		for (j = 0; j < mma_runs; j++)
+			if (mma_run[j].pa < im.seg[i].dest + PAGE_ALIGN(im.seg[i].len) && im.seg[i].dest < mma_run[j].pa + mma_run[j].len) {
+				pr_err(LK "mma: a video buffer lies where %s goes: refused\n", im.seg[i].what);
+				ret = -EBUSY;
+				goto out;
+			}
 		for (j = i + 1; j < im.nseg; j++)
 			if (im.seg[i].len && im.seg[j].len && im.seg[i].dest < im.seg[j].dest + PAGE_ALIGN(im.seg[j].len)
 			    && im.seg[j].dest < im.seg[i].dest + PAGE_ALIGN(im.seg[i].len)) {
@@ -1723,4 +1838,4 @@ static void __exit lk_exit(void)
 module_init(lk_init);
 module_exit(lk_exit);
 MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("Start another kernel from the XGIMI Play 6 stock kernel (kexec without CONFIG_KEXEC), v8 RAM log + watchdog + keepmmc + upll_on + utmi_on + optee_off");
+MODULE_DESCRIPTION("Start another kernel from the XGIMI Play 6 stock kernel (kexec without CONFIG_KEXEC), v9 RAM log + watchdog + keepmmc + upll_on + utmi_on + optee_off + mma_keep");
