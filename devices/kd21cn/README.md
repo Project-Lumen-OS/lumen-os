@@ -1,48 +1,71 @@
-# JMGO KD21CN: in preparation
+# JMGO N5S Ultra (KD21CN)
 
-A description and no more. There is no image, no start in Lumen OS Live, no release and no update for it (`image = 'none'` in `model.toml`), and nothing of Lumen has run on one. It is the second JMGO of the
-line `vendors/jmgo/lines/n5s`, beside the [KD11CN](../kd11cn/README.md). The name under which it is sold is not known: its stock says the code everywhere.
-
-```sh
-./gradlew :image-plan:modelGaps -Pmodel=kd21cn      # what is still missing before its first image
-```
+Lumen OS Live only, as on its sister, the [N5S Ultra Max](../kd11cn/README.md) (KD11CN): no installation and no updates. Its stock system has been read, and it speaks to its hardware as that of the sister does. **Nobody has started Lumen OS on one yet**: [the first tests](#the-first-tests-in-this-order) come before anything else. The two share the line `vendors/jmgo/lines/n5s`, and what stands here is only what this model has of its own.
 
 ## What was read, and where
 
-**On one unit that ran 1.1.31.16** (Android 14, userdebug, December 2026). Only properties and lists were read, and nothing was changed. No partition of it was read. The facts that the image rests on are the lines of [`stock.tsv`](stock.tsv). Beside them:
+Nothing was changed on the unit, no call was sent to its hardware, and its light stayed off.
 
-- 85 properties about the build, the platform, the boot and the display were compared with those of a KD11CN on 1.1.52.6. Only the code itself, the date of the security patch (2026-04-05, there 2026-06-05) and the state of one service (`gsid`) differ.
-- The 80 system services that were listed are on the KD11CN too, the service of the light engine and the TV service of the chip (`vendor.mediatek.api.mtktvapi.IMtkTvApi/default`) among them.
-- The middleware, the autofocus and the auto keystone are one build for the codes KD11CN, KD21CN and K983CN, as the names of their folders in `system_ext/app` say. hippo is 9.5.0.6560 here and 9.5.0.6759 in the KD11CN 1.1.52.6.
-- The key layouts have the same 20 names. Those of the infrared receiver (3697:0001), of the keypad (3697:0002) and of 0525:0001 were compared key by key: they are those of the KD11CN, so the ones of the line fit.
-- Android has 3840x2160 at 60 Hz as its one display mode and draws at 1920x1080, as on the KD11CN. HDR types 1, 2 and 3.
-- The boot loader is locked, the verified boot state is green, SELinux is permissive. An image of Lumen OS Live needs an unlocked boot loader ([KD11CN](../kd11cn/README.md#stock-facts-dump-of-a-unit-on-11526-android-14-userdebug-slot-a)).
+| source | what it gave |
+| --- | --- |
+| one unit on 1.1.31.16 (Android 14, userdebug), as the user of `adb shell` | properties, services, devices, the state of the programs, and the SHA-256 of 4804 files of its system. The 49 that are not those of 1.1.31.18 were read whole |
+| the official package of 1.1.31.18 for all units | six partitions as images, the boot image among them |
+| the stock 1.1.52.6 of a KD11CN, and the boot image of its 1.1.31.25 | what to compare with |
 
-**In the stock 1.1.52.6 of a KD11CN**, whose hippo has a folder of settings for each code (`assets/KD21CN/hippo_configs.xml` and `configs.json5`). Against `assets/KD11CN`:
+A unit does not show its partitions, its `build.prop` files and the light nodes (but the currents) to that user. The facts are in [`stock.tsv`](stock.tsv), [`stock/v1.1.31.16.tsv`](stock/v1.1.31.16.tsv) and [`stock/v1.1.31.18.tsv`](stock/v1.1.31.18.tsv), each with its place.
 
-| | KD21CN | KD11CN |
+## What is proven
+
+| question | answer |
+| --- | --- |
+| Its name | N5S Ultra: `ro.device.alias`, and the name it has over Bluetooth |
+| Do the calls of the vendor's service have the same numbers? | Yes, for every call that Lumen may send. The proxy library is the same file as on the KD11CN. In hippo 233 of 235 methods send the same number with the same types, the two others are a test pattern. The vendor's table of numbers and nodes has the same node for each of its 92 numbers |
+| Does the TV service of the chip take the same settings? | Yes. Its client libraries are the same files. The library of hippo that turns a function into a setting was played on a computer beside that of the KD11CN, with every function and 33 values each: the settings of `vendors/jmgo/hal-tables/tvapi/keys.tsv` are the same |
+| The order of the calls | The light at sleep and wake (205, 208), the way the picture is turned (204, 202, 261) and the steps of the brightness are the same in hippo 9.5.0.6560, 9.5.0.6579 and that of the KD11CN |
+| The light levels | [`hal/light.tsv`](hal/light.tsv), from its own hippo. The unit had `R431G441B437C0`, which is between the darkest and the brightest level |
+| The temperatures of the lasers and the lens | The same thermistors at the same converter (`1c020a00.saradc` is there on the unit), and the same limits: dimmed at 58 degrees, off at 58.5. So `hal/heat.tsv` of the line is right for it |
+| Its menu | [`menu.json`](menu.json). The settings app has a page for each row of the light, the projection and the picture that the line gives |
+| The display | One mode, 3840x2160 with 60 Hz, drawn at 1920x1080. Its composer has the same library as the KD11CN, whose first image did not start because of it, so it needs the same property (`platform/image/composer3_prefreeze_prop.txt`), and the line gives it |
+| The codec and sound files that its image takes from the projector | All nine are the same as on the KD11CN: one list in the line |
+| The kernel | 5.15.192, `CONFIG_USERFAULTFD=y`: the Android base `arm64`, as on the KD11CN. No module of Lumen loads into it |
+| The remote | JMGO Controller, 0525:0001 over Bluetooth. Its 20 key layouts are those of the line |
+| Is 1.1.31.18 another system? | Not in anything that Lumen uses. 49 of 4804 files differ, among them hippo, whose calls, settings of this model and libraries are the same |
+
+## Where it is not the KD11CN
+
+| | KD21CN | KD11CN 1.1.52.6 |
 | --- | --- | --- |
-| light engine | the same kind (`TYPE_DLP84XX`) | |
-| light levels | [`hal/light.tsv`](hal/light.tsv): red and green are lower at some levels | `devices/kd11cn/hal/light.tsv` |
-| numbers of the picture modes | the same: one `PICTURE_MODE_REMAP` for all codes | |
-| step of the manual focus, distance of the eye protection | the same: 16 and 900 mm | |
+| light levels | red and green are other ones at the levels 1 to 7 | `devices/kd11cn/hal/light.tsv` |
+| dynamic black | hippo lowers the laser currents by the brightness of the picture (`DynamicBlackPolicy`) | a switch in the light engine (`DynamicBlackByDlpPolicy`) |
+| HDR | three strengths of the tone mapping | they come with the size and the gain of the screen |
 | keystone | `KEYSTONE_COMPATIBLE_ID` 264 | 520 |
-| dynamic black | by the currents (`DynamicBlackPolicy`) | in the light engine (`DynamicBlackByDlpPolicy`) |
 | `SCREEN_FREQ_VAL_DEFAULT` | 60 | 120 |
-| thermistors at the lasers and the lens, limits of the laser temperature | the same, so `hal/heat.tsv` is that of the line | |
-| fan | limits of its own | |
+| the kernel's driver of the overlap | `CONFIG_MCU_SLAVE_OVERLAP` | `CONFIG_OVERLAP_BASE`, `CONFIG_CLOCK_GENERATOR` (1.1.31.25) |
+| fan | 43, 51 and 50 degrees as its aims | 48, 52 and 50 |
+| white field of the factory | the light must not go off in it: its settings say that the power would jump (`FACTORY_WHITE_MODE_DLP_ENABLE`). Only the test menu of the factory uses it, and Lumen has no such picture | goes off |
 
 So a value of the KD11CN is not one of the KD21CN because the two are sisters.
 
-## What nobody has read yet
+## What nobody knows yet
 
-| what | how |
-| --- | --- |
-| The numbers of the calls of `vendors/jmgo/hal-tables/shark` and `tvapi` on 1.1.31.16. A wrong number moves a motor or switches a laser, so there is no start before | hippo and the vendor libraries of this version, as the heads of the tables say for the KD11CN |
-| Its options: `jmgo.*` and `vendor.jmgo.*`. They say which rows its menu has, so there is no `menu.json` yet | `adb shell getprop`, or `/system/build.prop` |
-| The codec and sound files that its image may take from it, with their SHA-256 | its vendor partition and its VNDK APEX |
-| The configuration of its kernel and the line of its build (`uffd`, `kernel`) | its boot image, `/proc/version` |
-| Whether its display service asks for the calls of Android 14 QPR1, which kept the first image of the KD11CN from starting | `/vendor/lib64/android.hardware.graphics.composer3-V3-ndk.so` |
-| What it does with its fan and its lasers when hippo is not there | a unit |
+**What its fan and its lasers do without hippo.** hippo drives the fan by the temperature of the lasers and dims them, and it does not run under Lumen. No file says what the fan does then. The files with which the vendor starts its services are the same as on the KD11CN.
 
-[Add a projector](../../docs/ADD_A_MODEL.md#a-sister-of-a-model-that-stands-alone) says where each answer goes.
+An image of Lumen OS Live needs an unlocked boot loader ([KD11CN](../kd11cn/README.md#stock-facts-dump-of-a-unit-on-11526-android-14-userdebug-slot-a)). To unlock it erases the projector.
+
+Not needed for a start, and off with its reason in the menu: focus, zoom, lens shift, iris, stand, keystone, 3D, HDMI, eye protection. **Lumen has no eye protection on this projector.** The stock has one of its own (`com.jmgo.aieyeprotector` and the distance sensor), and it does not run under Lumen.
+
+## The first tests, in this order
+
+Stop at the first answer that is not the expected one: restart the projector, and it is back in its stock. Nobody stands in front of the lens, and the projector stands free with its vents open.
+
+1. **In the stock, only reading.** Set the light to level 5 in its settings. Note `cat /sys/class/jmgo_dlp/brightness` and `cat /sys/class/jmgo_fan/tachometer` after 10 and 20 minutes with a picture.
+2. **The first start of Lumen**, somebody beside it, 5 minutes and no more. Wanted: a picture, and the fan turns (the tachometer, and the ear). Read the temperatures in Settings, Diagnostics each minute. A laser over 50 degrees, or a fan that stands still: pull the plug.
+3. **Back to the stock** by a restart. Its settings, its light and its picture are as before.
+4. **Twenty minutes with a picture**, the same reading as in step 1. Only if fan and temperatures are like those of the stock is there a step 5.
+5. **Sleep and wake** with the power key: the light goes off, and comes back a second after the wake.
+6. **The remote**: arrows, OK, back, home, volume, the settings key, the microphone.
+7. **The light level**, one step down and back. It never gets brighter than at the start.
+8. **The picture rows**, first read against the settings of the stock, then contrast by ten and back.
+9. **The projection** (table, ceiling, rear), sound, Bluetooth, casting.
+
+Motors, the iris, the keystone, 3D and the white balance are not part of any test before somebody has written down their limits.

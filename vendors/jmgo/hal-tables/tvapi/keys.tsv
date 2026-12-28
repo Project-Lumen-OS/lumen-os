@@ -8,6 +8,7 @@
 # Super resolution (aisr): the page of the stock hides its steps 1 and 3 (AisrCfg), so it is a switch between 0 and 2. The stock switches it off at each start.
 # Colour space: 0 automatic, 1 off, 3 sRGB, 6 DCI-P3, 7 BT.709 (the legend of ConfigDefaultValue.ini).
 # The numbers of the white balance (g_video__clr_gain_*, clr_offset_*, jmgo_rgb_gain) and the EDID stand here on purpose without a row.
+# The stock 1.1.31.16 and 1.1.31.18 of the KD21CN have the same: devices/kd21cn/stock/v1.1.31.16.tsv.
 # key	values	function
 g_video__picture_mode	3,5,6,7,8,9,15,17	14 PICTUREMODE
 g_fusion_picture__pc_mode	0..1	38 PCMODE

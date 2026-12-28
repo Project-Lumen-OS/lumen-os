@@ -1,0 +1,109 @@
+device kd21cn model KD21CN
+card
+  top: round theme | round general
+  row 1: wide picture | small sound
+  row 2: small bluetooth | small network
+  row 3: small projection (yields) | small mirroring
+  slider: lamp 1..10
+section keystone  (stock order: jmgo.option.projection of the stock names prjMode among the rows of the projection, the others are off)
+  choice projection.mode [table, ceiling]
+  toggle projection.rear  hint picture rear_projection
+section lamp
+  slider lamp 1..10
+section picture  (stock order: jmgo.option.video and the page of the picture mode (JmGOSetting PictureModeSettingsCfg: brightness, colour, sharpness, reset); the rows without a known call are off)
+  choice picture.mode [gorgeous, standard, cinema, movie, soft, office, dv_bright, dv_dark]
+  page picture.dv_screen
+  page picture.settings
+section sound
+  screen sound.eq
+  toggle sound.key_tone
+section projection
+  choice projection.mode [table, ceiling]
+  toggle projection.rear  hint picture rear_projection
+section bluetooth
+  screen bluetooth.add
+  toggle bluetooth.abs_volume
+section general
+  -- language_time
+  screen settings.language
+  screen settings.date_time
+  choice voice.language [system, ru, en, uk, kk, de, fr, es, it, pt, pl, tr, zh, ja, ko, ar]
+  -- power
+  choice settings.power_key [power_menu, sleep]
+  screen settings.sleep_timer
+  -- display_menu
+  choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
+  choice settings.menu_side [left, right] ordered
+  choice settings.menu_density [normal, compact]
+  choice settings.anim_speed [normal, fast, off]
+  -- screensaver
+  toggle settings.screensaver
+  choice settings.screensaver_delay [never, m1, m5, m10, m30, m60] ordered
+  choice settings.screensaver_light [lowest, low, unchanged] ordered
+  choice settings.screensaver_standby [m60, m240, m480, m720, m1440] ordered
+  choice settings.screensaver_show [sky, gallery, photos, clock]
+  screen settings.screensaver_photos
+  screen settings.screensaver_now
+  -- remote_voice
+  screen settings.remote
+  screen settings.remote_keys
+  toggle settings.remote_reminder
+  choice settings.gear_key [quick_menu, picture]
+  toggle voice.speak
+  screen voice.key
+  -- apps_devices
+  choice settings.launcher [lumen, classic]
+  screen settings.recents
+  screen settings.casting
+  screen settings.parental
+  -- more
+  page settings.advanced
+  -- storage_updates
+  screen settings.storage
+  screen settings.about
+  -- help
+  screen settings.report
+  toggle settings.stats
+  toggle settings.no_contact
+  screen settings.licences
+  screen settings.system
+section developer
+  screen sensors.panel
+  screen settings.diagnostics
+  screen dev.mirror_diag
+  -- system
+  toggle dev.network_adb
+  screen dev.android
+page picture.cc
+  choice picture.cc.color [red, green, blue, cyan, magenta, yellow, skin]
+  slider picture.cc.hue 0..100
+  slider picture.cc.saturation 0..100
+page picture.dv_screen
+  choice picture.dv_screen.size [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300] ordered
+  choice picture.dv_screen.gain [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] ordered
+page settings.power_on_off
+  toggle power.on_music
+page settings.advanced
+  page settings.power_on_off
+page picture.settings
+  -- basic
+  slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
+  choice picture.memc [off, low, medium, high] ordered
+  -- colour
+  choice picture.color_temp [cool, standard, warm]
+  choice picture.gamut [native, p3, srgb, bt709]
+  page picture.cc
+  -- contrast
+  choice picture.gamma_index [low, medium, high] ordered
+  toggle picture.hdr_auto
+  choice picture.local_contrast [off, low, medium, high] ordered
+  choice picture.dynamic_contrast [off, low, medium, high] ordered
+  choice picture.ai_contrast [off, low, medium, high] ordered
+  -- clarity
+  choice picture.noise [off, low, medium, high] ordered
+  toggle picture.super_res
+  -- image_more
+  action picture.reset
+all settings: general keystone picture bluetooth sound developer
+keys: gear short quick_menu, gear long none, eye_gear_short restore
+game menu: none

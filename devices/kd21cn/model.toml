@@ -1,19 +1,27 @@
-# JMGO KD21CN, in preparation (devices/kd21cn/README.md): described and not supported. No image, no start, no release.
-# What it lacks before its first image: ./gradlew :image-plan:modelGaps -Pmodel=kd21cn
+# JMGO N5S Ultra (KD21CN), the sister of the KD11CN (devices/kd21cn/README.md). Lumen OS Live only, as that one: no install, no updates.
+# Its stock has been read. Nothing of Lumen has run on one yet, and the first tests stand in the README.
 extends = 'vendors/jmgo/lines/n5s'
 
 [facts]
 code = 'KD21CN'
-# the name under which it is sold is not known: its stock says the code everywhere
-name = 'JMGO KD21CN'
+# ro.device.alias of its stock
+name = 'JMGO N5S Ultra'
 id = 'kd21cn'
 slug = 'jmgo-kd21cn'
 
 [device]
-vendor_firmware = '1.1.31.16'
-# described only. The line goes when the rest is there, and the table [release] comes in its place
-image = 'none'
+# 1.1.31.16 was read on a unit, 1.1.31.18 in its official package: the same in all that Lumen uses (stock/)
+vendor_firmware = '1.1.31.16 1.1.31.18'
 
-[image]
-# only the number of its kernel has been read (5.15.192), not its configuration
-uffd = 'unread'
+[catalog]
+# shown with the model on the main screen of the app
+'note.en' = 'Lumen OS Live only, and nobody has tried it on this model yet. It runs from the projector memory and never replaces the JMGO system. Not working: focus, keystone, eye protection, HDMI input, the focus keys of the remote. The light can only be lowered: set the level you want in the JMGO settings first. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
+'note.ru' = 'Только Lumen OS Live, и на этой модели её ещё никто не пробовал. Система запускается из памяти проектора и никогда не заменяет систему JMGO. Не работают фокус, трапеция, защита глаз, вход HDMI, кнопки фокуса на пульте. Яркость можно только уменьшить: сначала выберите нужную в настройках JMGO. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
+
+[release]
+decision = 'LIVE_ONLY'
+starts = [
+    'KD21CN 1.1.31.16 owner 28.12.2026, released for Lumen OS Live without an earlier start on a projector',
+    'KD21CN 1.1.31.18 owner 28.12.2026, released for Lumen OS Live without an earlier start on a projector',
+]
+candidates = ['1.0.10-beta1 owner-20261228']

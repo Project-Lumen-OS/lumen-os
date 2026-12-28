@@ -139,7 +139,7 @@ internal class ProofTest {
     @Test fun `the words of the form mean the models of the registry`() {
         assertThat(Groups.packed.of("g0111, family-titan")).containsExactly("g0111", "h0061", "h0062", "h0063")
         assertThat(Groups.packed.of("all")).containsAtLeast("g0111", "g0082", "kd11cn")
-        assertThat(Groups.packed.of("brand-jmgo")).containsExactly("kd11cn")
+        assertThat(Groups.packed.of("brand-jmgo")).containsExactly("kd11cn", "kd21cn")
         for (word in listOf("g9999", "family-none", "choose")) refused("does not know $word") { Groups.packed.of("g0111 $word") }
     }
 

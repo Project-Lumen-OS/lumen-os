@@ -9,6 +9,7 @@
 # (libjmgohw_m_generic.so). The light currents are one text, R<red>G<green>B<blue>C<white> (BaseDisplayPolicy.toBrightnessValueStr).
 # IIO.getVoltages has the name of the converter as its key and the channel as its one number; the answer is one number, 0 to 1023 for 0 to 3.3 V.
 # A row is added only with the stock caller named in the code that uses it.
+# The stock 1.1.31.16 and 1.1.31.18 of the KD21CN have the same: devices/kd21cn/stock/v1.1.31.16.tsv.
 # client	method	id	wire
 Display	setEnable	205	putInt
 Display	isEnable	205	getInt
