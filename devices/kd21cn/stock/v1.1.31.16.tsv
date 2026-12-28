@@ -1,0 +1,28 @@
+# The stock 1.1.31.16 of a KD21CN, read on the unit that runs it (adb shell without root, December 2026): the SHA-256 of 4804 files of /system, /system_ext, /product and /vendor were taken there.
+# 4755 of them are the files of the official package of 1.1.31.18, the other 49 were read from the unit. Six files are closed to its shell, both build.prop of /system and /vendor among them:
+# their values are those of getprop. Columns: kind, key, value, evidence.
+fact	fingerprint	JMGO/KD21CN_an64_cd/KD21CN:14/UQ1A.240105.004.A1/1.1.31.16:userdebug/dev-keys	getprop ro.bootimage.build.fingerprint
+fact	security_patch	2026-04-05	getprop ro.build.version.security_patch
+fact	kernel_line	Linux version 5.15.192 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Jan 1 00:00:00 UTC 1970	/proc/version
+fact	hippo	9.5.0.6560	com.jmgo.hippo in system_ext/app/hippo_KD11CN_KD21CN_K983CN: the middleware with a folder of settings for this code
+fact	hal_proxy	8e9946552ee8d974a3ffa911604d1b720c5046c218b78e09240cdeff4c2bcc08	/system/lib64/vendor.hardware.jmgohwmanager@1.0.so, byte for byte that of the KD11CN 1.1.52.6: the codes of hal-tables/shark/transactions.tsv
+fact	hal_service	9898463a511df6c3cc736277abbe026cb35aadf2e2209a6c19be91ddb7584bcc	/vendor/bin/hw/vendor.hardware.jmgohwmanager@1.0-service, byte for byte that of the KD11CN 1.1.52.6
+fact	hal_generic	829406ded1f6193ba12c312ddebdaddc6a6d8171d035c89c3749742431fe9a0f	/vendor/lib/libjmgohw_m_generic.so: its table joins 92 numbers with their nodes. All 92 are the same in that of the KD11CN 1.1.52.6, which has four more (447, 448, 449, 570)
+fact	hal_calls	233 of 235	methods of SharkClient in hippo that send the same number with the same types as in that of the KD11CN 1.1.52.6, all of hal-tables/shark/functions.tsv among them. The two others are the test pattern (482)
+fact	tvapi_ndk	dd49181a92aa187ad3ebbc31326ba33acb33cc23bc8814867f624360ff7bbdf4	/vendor/lib64/vendor.mediatek.api.mtktvapi-V1-ndk.so, byte for byte that of the KD11CN 1.1.52.6: the codes of hal-tables/tvapi/transactions.tsv
+fact	tvapi_client	226a9420187645145bae395b821c260bfb336a1b53a06a005ccef69f96783dfc	/vendor/lib64/vendor.mediatek.api.mtktvapi-aidl-client.so, byte for byte that of the KD11CN 1.1.52.6
+fact	tv_settings	387ac9304ee51bf9ec161081259ec668c30142720bb659873fdddb684355c97b	lib/armeabi-v7a/libtv_setting_api_impl.so of hippo, played on a computer beside that of the KD11CN 1.1.52.6 with every function up to 2099 and 33 values: 75 functions set something, and only the switch of DTS Virtual:X (74, 1074) is another one, which is not there. Function 67 was not played
+fact	composer3_ndk	612159ccfeacc1cf7e1a3d0f572e17eeb889ce025091972f2886f9a5ac968396	/vendor/lib64/android.hardware.graphics.composer3-V3-ndk.so, byte for byte that of the KD11CN 1.1.52.6, and mtkhwcomposer links it: the image needs platform/image/composer3_prefreeze_prop.txt too
+fact	display_size	3840x2160	getprop vendor.display-size, beside ro.surface_flinger.max_graphics_width 1920 and _height 1080: one mode with 60 Hz, as on the KD11CN
+fact	model_props	148	the lines jmgo.*, vendor.jmgo.* and persist.vendor.jmgo.* of /system/build.prop in 1.1.31.18: getprop has the same 148 values, but for jmgo.bootlogo.name, which hippo sets while it runs (image/kd21cn_model_prop.txt)
+fact	blob_c2_store	4d848dec4b480ed37690095d67702466bb1d17e924c6af42fa7e2c50e784b0ea	/system_ext/lib/libc2plugin_store.so (vendors/jmgo/lines/n5s/image/n5s_blobs_allow.txt)
+fact	blob_c2_store64	4f6d375fb4d7c0aae92ccd901ca01e9a0a8c368c145c1c45a666a8a1c0f66d5c	/system_ext/lib64/libc2plugin_store.so
+fact	blob_c2_info	955a12eb127095c95a572a59f725f426503171420d07ce77dfa1e4a87f736b83	/system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so
+fact	blob_c2_info64	5248571a99d5d4d3929062eda4702b1af44c6e888987550400ae2ceb7816d744	/system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so
+fact	blob_c2_soft	66e9a1676bcaa8a7dddb724eab3e5d9f4b474ea857bf09eca1ea2e2372953b83	/system/lib/libcodec2_soft_common.so
+fact	blob_c2_soft64	21dffeba0d3fae032d53b607d838141d58aea2e826a0a44e803d9ae73e260645	/system/lib64/libcodec2_soft_common.so
+fact	blob_foundation	d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727	/apex/com.android.vndk.v34/lib/libstagefright_foundation.so
+fact	blob_foundation64	8e36f8eafb74db1f6b4db15bec3adad99a9811f14e9ce3bcd9f0e357c8d5a65c	/apex/com.android.vndk.v34/lib64/libstagefright_foundation.so
+fact	blob_audio_policy	213d4ff539ba8f94cfe5bdf6f01fd1c3a0be714ff60c34735790ecb455b46a28	/vendor/etc/audio_policy_configuration.xml, which the list of the line changes by its lines
+fact	key_layouts	20	the files of /vendor/usr/keylayout, each of them byte for byte that of the KD11CN 1.1.52.6, which has Vendor_30ae_Product_c081.kl beside them
+fact	boot_loader	locked	getprop ro.boot.vbmeta.device_state, with ro.boot.verifiedbootstate green and sys.oem_unlock_allowed 0

@@ -1,0 +1,13 @@
+# The stock 1.1.31.18 of the KD21CN, read from its official package for all units (a full A/B update, no dump of a unit): six of its 18 partitions, whose SHA-256 are those of its manifest.
+# What Lumen uses is the same as in 1.1.31.16. Beside the lines below 49 of 4804 files differ: hippo, the settings, the autofocus and the auto keystone, the TV service app, nine kernel modules,
+# five libraries of the chip in both widths, and small files. Columns: kind, key, value, evidence.
+fact	fingerprint	JMGO/KD21CN_an64_cd/KD21CN:14/UQ1A.240105.004.A1/1.1.31.18:userdebug/dev-keys	META-INF/com/android/metadata, post-build
+fact	zip_sha256	f52641251d47d24f0cea37c1082570f960ce88c56d274398b46bca183af8867b	the package, 1979923162 bytes
+fact	security_patch	2026-04-05	metadata, post-security-patch-level
+fact	kernel_line	Linux version 5.15.192 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Jan 1 00:00:00 UTC 1970	the boot image: the line of 1.1.31.16. Its configuration has CONFIG_USERFAULTFD=y
+fact	hippo	9.5.0.6579	com.jmgo.hippo. The 235 methods of SharkClient, the folder assets/KD21CN and every library in it are those of 9.5.0.6560
+fact	system_sha256	53c838fa9e6888437f041e4ab1f04b2ab9da5b61cbf2f6547cc23d1eec32e955	the image of /system
+fact	vendor_sha256	18d174b61c073674c3c758cc5696c73fa629130cef7a4b6bb540e03e808a4ea8	the image of /vendor. The files of the interfaces and of the codecs in stock/v1.1.31.16.tsv are the same here
+fact	system_ext_sha256	c8abc1309a2a0f5371fb1e6d2b7b3e90e5eac3d7dab399c5556ea61a5faa99f3	the image of /system_ext
+fact	boot_sha256	730bd825201db550b58aa33a463bf04321ca7596ab72bf1138e613db52ef7dc8	the boot image
+fact	model_prop_sha256	e6f997ef675464259765d78d4df74777250cb6f35e92fc6b2c4fcf903e9f4dac	/system/build.prop, from which image/kd21cn_model_prop.txt is taken

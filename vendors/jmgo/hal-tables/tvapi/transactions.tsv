@@ -8,6 +8,7 @@
 # Request of config_set_value: int32 group, string key, int32 value, int32 update; answer: status, int32 result.
 # group -1 is the input on screen, update 3 applies and stores, result 0 is taken: so the stock's own client sends and reads them
 # (libtv_setting_api_impl.so of hippo through vendor.mediatek.api.mtktvapi-aidl-client.so).
+# The stock 1.1.31.16 and 1.1.31.18 of the KD21CN have the same: devices/kd21cn/stock/v1.1.31.16.tsv.
 # part	method	code
 IMtkTvApi	getExtensionService	1
 IMtkTvApiConfig	config_get_value	3

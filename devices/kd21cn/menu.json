@@ -1,0 +1,9 @@
+{
+  "include": "vendors/jmgo/lines/n5s/n5s.menu.json",
+  "note": "JMGO N5S Ultra (KD21CN, stock 1.1.31.16 and 1.1.31.18): the menu of its line. Its own settings app (8.1.987 in 1.1.31.16, 8.1.991 in 1.1.31.18) has a page for every row of the light, the projection and the picture that the line gives, with the same choices. Its feature properties are in devices/kd21cn/image/kd21cn_model_prop.txt. The reasons below are other ones than on the KD11CN. Nothing of it has run on a unit yet: devices/kd21cn/README.md.",
+  "off": {
+    "picture.dynamic_black picture.db_page picture.db_page.switch picture.db_page.level": {"state": "adapter", "why": "DynamicBlackPolicy lowers the laser currents of the light level by the brightness of the picture all the time, and hippo reads that brightness from the chip in the closed libjmgo_display_jni. The light engine does nothing by itself here (DynamicBlackByDlpPolicy is that of the KD11CN)"},
+    "picture.hdr_mapping picture.hdr": {"state": "adapter", "why": "three strengths of the TV service (HdrToneMappingCfg, function 1282, g_video__vid_tmo_level) and nothing beside them, other than on the KD11CN. The row waits for the first values that somebody reads on a unit under Lumen"},
+    "picture.hdr.screen_size picture.hdr.screen_gain": "its settings have the size and the gain of the screen for Dolby Vision alone (no HdrScreenSizeCfg, and jmgo.option.brightness has no sp)"
+  }
+}

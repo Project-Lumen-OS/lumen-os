@@ -1,12 +1,18 @@
-# devices/kd21cn/stock.tsv: what the stock of a JMGO KD21CN says, read on one unit that ran 1.1.31.16 on 2026-12-20 (adb shell, nothing was changed). Columns: kind, key, value, evidence.
-# A fact with the name of a key of [device] is held against that key by ./gradlew :image-plan:modelTables, so a word of the family that this model does not share is found.
+# devices/kd21cn/stock.tsv: what the stock of a JMGO KD21CN says whatever its version. Read on one unit that ran 1.1.31.16 (adb shell, December 2026, nothing was changed)
+# and in the official package of 1.1.31.18. What one version alone says is in stock/. Columns: kind, key, value, evidence.
+# A fact with the name of a key of [device] or [image] is held against that key by ./gradlew :image-plan:modelTables, so a word of the family that this model does not share is found.
 fact	code	KD21CN	getprop ro.boot.jmgo.device, and ro.product.model and ro.product.device say the same
-fact	firmware	1.1.31.16	getprop ro.vendor.build.version.incremental and ro.build.version.incremental
+fact	alias	N5S Ultra	getprop ro.device.alias, a line of /system/build.prop. The stock calls itself JMGO_N5S Ultra over Bluetooth (dumpsys bluetooth_manager)
 fact	platform	mt5877	getprop ro.board.platform (ro.jmgo.platform mt9681)
 fact	hardware	mt9952	getprop ro.boot.hardware and ro.hardware
 fact	abi	arm64	getprop ro.product.cpu.abi arm64-v8a, ro.zygote zygote64_32: 32 bit programs run too
 fact	vendor_sdk	34	getprop ro.vndk.version (ro.vendor.vndk.version 34.1.0)
 fact	image_fs	erofs	/proc/mounts: /, /vendor, /product and /system_ext are erofs, and so are their lines in /vendor/etc/fstab.mt9952
 fact	slots	ab-virtual	getprop ro.build.ab_update, ro.virtual_ab.enabled and ro.virtual_ab.compression.enabled true, ro.boot.slot_suffix _a
-fact	hal_transport	hidl	/vendor/etc/vintf/manifest.xml: vendor.hardware.jmgohwmanager over hwbinder
+fact	hal_transport	hidl	/vendor/etc/vintf/manifest.xml: vendor.hardware.jmgohwmanager over hwbinder, and lshal shows it registered
 fact	hal_family	jmgo-hidl	/vendor/etc/vintf/manifest.xml: vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager/default, and its service in /vendor/bin/hw
+fact	kernel	none	/proc/version, the line of stock/v1.1.31.16.tsv: no kernel of vendors/xgimi/image/kprofiles.tsv, so no module of Lumen may load
+fact	uffd	yes	CONFIG_USERFAULTFD=y in /proc/config.gz of the unit, and in the boot image of 1.1.31.18 (kt kmod config)
+fact	super_bytes	3539992576	lpdump of the unit: virtual A/B, one group for each slot with at most 3535798272 bytes
+fact	light_engine	0451:8430	/sys/bus/usb/devices of the unit, the USB side of the DLP controller (vendor.jmgo.dlp.model dlpc8445)
+fact	remote	0525:0001	dumpsys input of the unit: JMGO Controller over Bluetooth, with Vendor_0525_Product_0001.kl of the vendor

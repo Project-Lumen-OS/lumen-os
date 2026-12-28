@@ -1,7 +1,6 @@
 # The light levels of the KD21CN: the currents of its lasers for each step of the light row of its stock settings.
-# Source: hippo 9.5.0.6759 of the stock 1.1.52.6 of a KD11CN, which is one build for both and has a folder of settings for each code:
-# assets/KD21CN/hippo_configs.xml, DISPLAY_BRIGHTNESS_INTERPOLATOR (red, green, blue, white). The unit whose stock was read ran an older one,
-# 9.5.0.6560 of 1.1.31.16: compare the same place there before the first start. The overlay for hardware 5, a brighter sister, has no table of its own.
+# Source: hippo 9.5.0.6560 of its stock 1.1.31.16 and 9.5.0.6579 of 1.1.31.18, assets/KD21CN/hippo_configs.xml, DISPLAY_BRIGHTNESS_INTERPOLATOR (red, green, blue, white). The hippo of the
+# KD11CN 1.1.52.6 has the same numbers for this code. Its folder has a second file for hardware 5, a brighter sister, without a table of its own (the unit that was read is hardware 1).
 # Red differs from the KD11CN at level 1, green at the levels 1 to 7.
 # How far Lumen goes in it: org.lumen.jmgo.light.DlpBrightness.
 # level	red	green	blue	white
