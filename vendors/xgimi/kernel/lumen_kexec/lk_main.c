@@ -43,7 +43,7 @@
  *       slot LOAD at once, then a snapshot of the kernel log every 0.5 s into slots A/B for 600 s, a kmsg dumper for
  *       panic/oops/restart/power off into slot FINAL (the new command line has printk.always_kmsg_dump=1), and for
  *       the same 600 s a power off becomes a warm restart (pm_power_off hook, pm_power_off_prepare and the MStar PM
- *       power-off notifier set aside), so the log survives and the tester sees the XGIMI logo instead of standby.
+ *       power-off notifier set aside), so the log survives and the XGIMI logo shows instead of standby.
  *   echo WORD > /sys/module/lumen_kexec/parameters/ramsnap   snapshot now (slot PROBE1 the first time, then PROBE)
  *   insmod lumen_kexec.ko ramread=/data/local/tmp/lk/ram3.txt   (stock, after the restart)
  *       writes every slot it finds, with CRC checks and the canary count, to that file; init returns -ECANCELED.
@@ -76,17 +76,17 @@
  *   mmc_blk_shutdown as the driver's shutdown of each, else the load is refused. Struct offsets are checked at build
  *   time against the stock kernel's own code (LK_OFF in lk_layout_check).
  *
- * v6, upll_on=1 (test). The vendor ehci-hcd.ko (sha 560e749d, G0080 1.1.10 = G0058 1.7.116) switches the USB UPLL
+ * v6, upll_on=1. The vendor ehci-hcd.ko (sha 560e749d, G0080 1.1.10 = G0058 1.7.116) switches the USB UPLL
  * off in its .shutdown when the last of its 4 controllers goes down (ehci_hcd_mstar_drv_shutdown 0xc710: PM byte
  * 0x1f022200 |= 2, "PM UPLL off") and on again only in resume (ehci_hcd_mstar_drv_resume_wrap 0xcac4: &= ~2, udelay
  * 800, "PM UPLL on"); its probe assumes the PLL on, as a chip reset + MBOOT leave it. Our device walk runs that
- * shutdown, so the new kernel's first vendor insmod (ehci-hcd) met a stopped PLL (T10b froze there).
+ * shutdown, so the new kernel's first vendor insmod (ehci-hcd) met a stopped PLL and froze there.
  *   load: the byte is mapped and read (printed "upll: ..."), nothing written;
  *   start: after the device walk, right before the jump, the resume sequence of the vendor driver, byte for byte: dsb
  *       st, read, dsb sy, and only when bit 1 is set: write the byte with bit 1 cleared, udelay(800); then read again.
  *       Nothing else is written there; the values go into the RAM log note of the jump.
  *
- * v7, utmi_on=1 (test). The same driver powers the UTMI of two of its ports down in .shutdown and up again only in
+ * v7, utmi_on=1. The same driver powers the UTMI of two of its ports down in .shutdown and up again only in
  * resume: probe sets flag 0x10 (hcd +0x174) for Mstar-ehci-3 (UTMI 0x1f022900, the WiFi/BT bus) and Mstar-ehci-4 (UTMI
  * 0x1f023500) (0xc5c8-0xc620); shutdown of a flag port (0xc81c-0xc890): msleep(4), "UTMI partial power down",
  * UTMI[0] |= 0x04, UTMI[1] |= 0x7f, UTMI[0x20] &= ~0x40; resume_wrap (0xcb38-0xcbd4): UTMI[0x20] |= 0x40, UTMI[1] &=
@@ -97,6 +97,21 @@
  *   start: after the device walk and the UPLL step, for each of the two ports, only when UTMI[0] bit 2 is set (the
  *       shutdown's mark): the resume block byte for byte (dsb st, read, dsb sy, modify, write; 0x20, 0x01, 0x00, 0x10),
  *       then udelay(10). Nothing else is written; before/after go into the RAM log note of the jump.
+ *
+ * v8, optee_off=1. OP-TEE (3.2, the secure world) is not reset by a kexec: its cache of RPC shared memory
+ * keeps cookies (struct tee_shm pointers) of the old kernel, and the first TEE session of the new kernel (keymaster)
+ * met them: tee_shm_get_va failed, or an oops in optee_handle_rpc. Upstream fixed this
+ * kexec bug with a .shutdown that calls optee_disable_shm_cache() (f25889f93184); the stock 4.19 driver has none. Its
+ * struct optee is the static optee_svc (the 4.19 driver is not a platform driver; optee_driver_exit = optee_remove
+ * calls optee_disable_shm_cache(optee_svc) the same way), invoke_fn at +8 = optee_smccc_smc or optee_smccc_hvc.
+ *   load (and probe=1): the five names are looked up, optee_svc must be set (driver bound) and its invoke_fn one of
+ *       the two stock conduits, else the load is refused; printed "optee load: ..."; nothing called.
+ *   echo 1 > /sys/module/lumen_kexec/parameters/tee_off   (right after the load checks, while
+ *       tee-supplicant and every TEE client still run) and, when not done yet, the first step of the offline/start:
+ *       the stock optee_disable_shm_cache(optee_svc) (void: every cached cookie comes back from OP-TEE and is freed by
+ *       tee_shm_free, until OP-TEE answers ENOTAVAIL); printed "optee: optee_disable_shm_cache(...) returned after N
+ *       ms". BEFORE any CPU goes offline and before the device walk. On every refusal after it (CPUs stay online,
+ *       offline=0, tee_off=0, rmmod) the stock optee_enable_shm_cache(optee_svc) puts the cache back.
  */
 #include <linux/module.h>
 #include <linux/kernel.h>
@@ -203,6 +218,11 @@ static const unsigned int lk_utmi_port[LK_UTMI_N] = { 3, 4 };
 #define LK_UTMI_LEN 0x40
 #define LK_UTMI_PDN 0x04	/* UTMI[0] bit 2: set by the shutdown/suspend of a flag port, cleared only by resume */
 
+static bool optee_off;
+module_param(optee_off, bool, 0444);
+MODULE_PARM_DESC(optee_off, "start: OP-TEE's shared-memory cache returned first (stock optee_disable_shm_cache, before "
+		 "the CPU offline and the device walk); the load is refused when the OP-TEE driver is not bound");
+
 #define LK_WDT_PHYS 0x1f006000UL	/* RIU bank 0x3000 of the PM block (IO_PHYS 0x1f000000 = IO_VIRT 0xfd000000) */
 #define LK_WDT_CLR 0x00			/* byte, 1: the count starts again (HAL_WDT_Clear) */
 #define LK_WDT_RST 0x08			/* bit 0: the last reset came from the watchdog (HAL_WDT_IsReset) */
@@ -239,6 +259,11 @@ static struct {
 	void (*cpufreq_suspend)(void);
 	struct bus_type *mmc_bus;		/* mmc_bus_type */
 	void (*mmc_blk_shutdown)(struct mmc_card *card);
+	/* optional, needed by optee_off=1 (v8); at the end so the offsets above stay those of v7 */
+	void (*optee_disable)(void *optee);	/* optee_disable_shm_cache(struct optee *) */
+	void (*optee_enable)(void *optee);	/* optee_enable_shm_cache(struct optee *) */
+	void **optee_svc;			/* static struct optee *optee_svc of the 4.19 driver */
+	void *optee_smc, *optee_hvc;		/* optee_smccc_smc / optee_smccc_hvc: the two invoke_fn of the driver */
 } ks;
 
 struct lk_seg {
@@ -291,6 +316,11 @@ static int lk_symbols(void)
 	LK_OPT(cpufreq_suspend, "cpufreq_suspend");
 	LK_OPT(mmc_bus, "mmc_bus_type");
 	LK_OPT(mmc_blk_shutdown, "mmc_blk_shutdown");
+	LK_OPT(optee_disable, "optee_disable_shm_cache");
+	LK_OPT(optee_enable, "optee_enable_shm_cache");
+	LK_OPT(optee_svc, "optee_svc");
+	LK_OPT(optee_smc, "optee_smccc_smc");
+	LK_OPT(optee_hvc, "optee_smccc_hvc");
 #undef LK_OPT
 #undef LK_SYM
 	if (miss)
@@ -730,6 +760,102 @@ static noinline void lk_utmi_on(void)
 		dsb(sy);
 	}
 }
+
+/* ---- OP-TEE's shared-memory cache (v8, optee_off=1) ---- */
+
+static struct {
+	void *optee;	/* struct optee * of the stock driver (optee_svc), set by lk_tee_check */
+	bool off;	/* our optee_disable_shm_cache returned: the cache goes back on at any refusal */
+	u32 ms;
+} lt;
+
+/* the stock OP-TEE driver bound and every name found: 0; else the reason is printed and the caller refuses */
+static int lk_tee_check(const char *when)
+{
+	void *o, *fn;
+
+	if (!ks.optee_disable || !ks.optee_enable || !ks.optee_svc || !ks.optee_smc || !ks.optee_hvc) {
+		pr_err(LK "optee %s: kernel symbols missing (optee_disable_shm_cache %d, optee_enable_shm_cache %d, optee_svc "
+		       "%d, optee_smccc_smc %d, optee_smccc_hvc %d): refused\n", when, !!ks.optee_disable, !!ks.optee_enable,
+		       !!ks.optee_svc, !!ks.optee_smc, !!ks.optee_hvc);
+		return -ENOENT;
+	}
+	o = READ_ONCE(*ks.optee_svc);
+	if (!o) {
+		pr_err(LK "optee %s: optee_svc is NULL, the OP-TEE driver is not bound: refused\n", when);
+		return -ENODEV;
+	}
+	/* struct optee of 4.19: supp_teedev, teedev, invoke_fn (the stock optee_disable_shm_cache calls [optee + 8]) */
+	fn = READ_ONCE(((void **)o)[2]);
+	if (fn != ks.optee_smc && fn != ks.optee_hvc) {
+		pr_err(LK "optee %s: optee_svc %px has invoke_fn %px, not optee_smccc_smc %px or _hvc %px: refused\n", when,
+		       o, fn, ks.optee_smc, ks.optee_hvc);
+		return -ENODEV;
+	}
+	lt.optee = o;
+	pr_info(LK "optee %s: driver bound (optee_svc %px, invoke_fn %s); before the CPU offline: optee_disable_shm_cache "
+		"%px (enable %px when refused)\n", when, o, fn == ks.optee_smc ? "optee_smccc_smc" : "optee_smccc_hvc",
+		ks.optee_disable, ks.optee_enable);
+	return 0;
+}
+
+/*
+ * the first step of the start (lk_offline) or tee_off=1: the stock optee_disable_shm_cache(optee_svc), as the
+ * upstream .shutdown does (f25889f93184), while tee-supplicant and the clients still run. It returns nothing: it
+ * loops until OP-TEE has no cached cookie left (each one freed by tee_shm_free) and waits on busy secure threads.
+ */
+static int lk_tee_off(void)
+{
+	unsigned long t0;
+	int ret;
+
+	if (!optee_off || lt.off)
+		return 0;
+	ret = lk_tee_check("start");
+	if (ret)
+		return ret;
+	t0 = jiffies;
+	ks.optee_disable(lt.optee);
+	lt.ms = jiffies_to_msecs(jiffies - t0);
+	lt.off = true;
+	pr_info(LK "optee: optee_disable_shm_cache(%px) returned after %u ms: OP-TEE holds no cached shared memory of this "
+		"kernel (enabled again if the start is refused)\n", lt.optee, lt.ms);
+	return 0;
+}
+
+/* any refusal after lk_tee_off: the stock system gets its cache back */
+static void lk_tee_on(void)
+{
+	if (!lt.off)
+		return;
+	ks.optee_enable(lt.optee);
+	lt.off = false;
+	pr_info(LK "optee: optee_enable_shm_cache(%px) returned: the stock cache is on again\n", lt.optee);
+}
+
+static int lk_tee_set(const char *val, const struct kernel_param *kp)
+{
+	bool on;
+	int ret = kstrtobool(val, &on);
+
+	if (ret)
+		return ret;
+	if (!on) {
+		lk_tee_on();
+		return 0;
+	}
+	if (!optee_off)
+		return -EINVAL;
+	return im.ready ? lk_tee_off() : -ENOEXEC;
+}
+
+static const struct kernel_param_ops lk_tee_ops = {
+	.set = lk_tee_set,
+	.get = param_get_bool,
+};
+static bool tee_off;
+module_param_cb(tee_off, &lk_tee_ops, &tee_off, 0200);
+MODULE_PARM_DESC(tee_off, "write 1 (optee_off=1, after the load): optee_disable_shm_cache now; 0: enable it again");
 
 /* ---- prepare=keepmmc: device_shutdown() with the eMMC left alive (v5) ---- */
 
@@ -1238,6 +1364,8 @@ static int lk_probe(void)
 	}
 	if (utmi_on && !lk_utmi_map())
 		lk_utmi_unmap();	/* v7: read only, printed */
+	if (optee_off)
+		lk_tee_check("probe");	/* v8: read only, printed */
 	lk_keep_report();
 	return -ECANCELED;
 }
@@ -1258,6 +1386,11 @@ static int lk_load(void)
 	}
 	if (!strcmp(prepare, "keepmmc")) {
 		ret = lk_keep_report();
+		if (ret)
+			return ret;
+	}
+	if (optee_off) {
+		ret = lk_tee_check("load");	/* v8: nothing called at the load */
 		if (ret)
 			return ret;
 	}
@@ -1385,14 +1518,20 @@ static void lk_cpus_up(void)
 			cpu_up(cpu);
 }
 
-/* every secondary CPU offline, the caller on CPU 0; on a refusal they all come back */
+/* v8: OP-TEE's cache returned first (optee_off), then every secondary CPU offline, the caller on CPU 0; on a refusal
+ * they all come back and so does the cache */
 static int lk_offline(void)
 {
 	int cpu, ret;
 
-	ret = set_cpus_allowed_ptr(current, cpumask_of(0));
+	ret = lk_tee_off();
 	if (ret)
 		return ret;
+	ret = set_cpus_allowed_ptr(current, cpumask_of(0));
+	if (ret) {
+		lk_tee_on();
+		return ret;
+	}
 	for_each_online_cpu(cpu) {
 		if (cpu == 0)
 			continue;
@@ -1400,12 +1539,14 @@ static int lk_offline(void)
 		if (ret) {
 			pr_err(LK "cpu%d stays online (%d): not started\n", cpu, ret);
 			lk_cpus_up();
+			lk_tee_on();
 			return ret;
 		}
 	}
 	if (num_online_cpus() != 1 || raw_smp_processor_id() != 0) {
 		pr_err(LK "still %u CPUs online / on cpu%d: not started\n", num_online_cpus(), raw_smp_processor_id());
 		lk_cpus_up();
+		lk_tee_on();
 		return -EBUSY;
 	}
 	pr_info(LK "secondary CPUs offline, running on cpu0\n");
@@ -1424,8 +1565,9 @@ static int lk_go(void)
 	ret = lk_offline();
 	if (ret)
 		return ret;
-	pr_emerg(LK "starting the new kernel (prepare=%s, r1 %08x, r2 %pa, entry %pa, ram log %s, wdt %u)\n", prepare,
-		 __machine_arch_type, &im.dtb_pa, &im.entry_pa, rl.base ? "on" : "off", wdt);
+	pr_emerg(LK "starting the new kernel (prepare=%s, r1 %08x, r2 %pa, entry %pa, ram log %s, wdt %u, optee cache %s)\n",
+		 prepare, __machine_arch_type, &im.dtb_pa, &im.entry_pa, rl.base ? "on" : "off", wdt,
+		 !optee_off ? "untouched" : lt.off ? "disabled" : "ON");
 	wdt_on = wdt && wdt_base && lk_wdt_limit();
 	if (wdt_on)
 		lk_wdt_set(wdt);	/* device_shutdown gets the same time as the new kernel; gmpf may still run */
@@ -1507,6 +1649,7 @@ static int lk_offline_set(const char *val, const struct kernel_param *kp)
 		return ret;
 	if (!off) {
 		lk_cpus_up();
+		lk_tee_on();	/* v8: a refusal */
 		return 0;
 	}
 	return im.ready ? lk_offline() : -ENOEXEC;
@@ -1561,6 +1704,7 @@ static void __exit lk_exit(void)
 {
 	if (rl.thread)
 		kthread_stop(rl.thread);
+	lk_tee_on();	/* v8: removed without a jump after tee_off */
 	lk_unhook();
 	if (rl.dumper_on)
 		kmsg_dump_unregister(&lk_dumper);
@@ -1579,4 +1723,4 @@ static void __exit lk_exit(void)
 module_init(lk_init);
 module_exit(lk_exit);
 MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("Start another kernel from the XGIMI Play 6 stock kernel (kexec without CONFIG_KEXEC), v7 RAM log + watchdog + keepmmc + upll_on + utmi_on");
+MODULE_DESCRIPTION("Start another kernel from the XGIMI Play 6 stock kernel (kexec without CONFIG_KEXEC), v8 RAM log + watchdog + keepmmc + upll_on + utmi_on + optee_off");

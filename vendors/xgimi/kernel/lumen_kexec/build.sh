@@ -5,7 +5,7 @@
 # the same bytes. KW = the kernel work folder after 'prep_kw.sh KW stock k419 ...' and 'prep_kw.sh KW p6tree'
 # (vendors/xgimi/kernel/tools/prep_kw.sh): the 4.19.116 tree prepared like the stock kernel and the stock Module.symvers.
 # Output OUT/lumen_kexec.ko (debug info stripped, as it was handed out) + OUT/SHA256. The container paths are the ones
-# of the build that was handed out (the tree at /w/tree-1.7.116, the module in /w/out/v7): the link's build id hashes
+# of the build whose sha256 the README names (the tree at /w/tree-1.7.116, the module in /w/out/kexec): the build id hashes
 # the debug info, which names them, so other paths give other bytes.
 set -eu
 OUT=${1:?usage: KW=<kernel work folder> build.sh OUT}
@@ -26,10 +26,10 @@ export ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf-
 K=/w/tree-1.7.116/linux-4.19.116
 cp /w/stock/Module.symvers $K/Module.symvers
 for n in 1 2; do
-  rm -rf /w/out; mkdir -p /w/out/v7; cp /src/Kbuild /src/*.c /src/*.h /src/*.S /w/out/v7/
-  make -s -C $K M=/w/out/v7 CC=clang-11 HOSTCC=gcc modules
-  arm-linux-gnueabihf-strip --strip-debug /w/out/v7/lumen_kexec.ko
-  cp /w/out/v7/lumen_kexec.ko /o/lumen_kexec.ko.$n
+  rm -rf /w/out; mkdir -p /w/out/kexec; cp /src/Kbuild /src/*.c /src/*.h /src/*.S /w/out/kexec/
+  make -s -C $K M=/w/out/kexec CC=clang-11 HOSTCC=gcc modules
+  arm-linux-gnueabihf-strip --strip-debug /w/out/kexec/lumen_kexec.ko
+  cp /w/out/kexec/lumen_kexec.ko /o/lumen_kexec.ko.$n
 done
 chown $HOST_UID:$HOST_UID /o/lumen_kexec.ko.1 /o/lumen_kexec.ko.2
 '
