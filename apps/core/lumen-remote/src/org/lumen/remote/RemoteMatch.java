@@ -147,6 +147,14 @@ public final class RemoteMatch {
         return pairingMode(a, anyRemoteBonded, firstRun);
     }
 
+    /**
+     * A remote of the table that does not say whether it wants to be paired or only wakes: not every maker sets a flag for that (Dangbei).
+     * Time tells then ({@link RepairCandidate}): one that wakes is connected soon, one whose keys are held goes on.
+     */
+    public static boolean unsure(RemoteAdvert a, String ownName) {
+        return a.connectable && !ownName(a, ownName) && isRemoteName(a.name) && (a.hid || a.discoverable());
+    }
+
     /** May this advertisement be bonded in the user-started window? */
     public static boolean manual(RemoteAdvert a, String ownName) {
         if (!a.connectable || ownName(a, ownName)) return false;

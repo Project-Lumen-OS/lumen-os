@@ -70,6 +70,8 @@ public final class World {
         public final int vid, pid;
         public int flags = 0x05;                 // LE Limited Discoverable + BR/EDR not supported (pairing mode)
         public boolean hidUuid = true, connectable = true, pairing, sleeping, lostKeys;
+        /** it was paired with another system on this projector: it answers, and the link breaks when it is to be encrypted */
+        public boolean otherKeys;
         public int rssi = -50;
         /** manufacturer data of company 0x000D in the advertisement (the stock RcPair pairing mark), null = none */
         public byte[] xgimiData;
@@ -238,6 +240,7 @@ public final class World {
                 if (!r.pairing) return;
                 if (d.bond == BluetoothDevice.BOND_BONDED && d.connected) { r.pairing = false; return; }
                 advertise(r);
+                if (r.otherKeys) linkUp(d);                    // the background connection of the host answers every advertisement of a bonded one
                 post(h, tick[0], 1_000);
             };
             post(h, tick[0], 200);
@@ -267,7 +270,7 @@ public final class World {
             if (!confirmed) return;                          // waits for a user in the system dialog: stays BONDING
             post(h, () -> {
                 d.bond = BluetoothDevice.BOND_BONDED;
-                r.lostKeys = false;
+                r.lostKeys = r.otherKeys = false;
                 bondBroadcast(d, BluetoothDevice.BOND_BONDED, BluetoothDevice.BOND_BONDING);
                 if (hidAutoConnect) post(h, () -> linkUp(d), 800);
             }, 400);
@@ -297,10 +300,14 @@ public final class World {
         Remote r = remotes.get(d.addr);
         if (d.connected || d.bond != BluetoothDevice.BOND_BONDED || r == null || r.sleeping || r.lostKeys) return;
         d.connected = true;
-        r.pairing = false;
+        if (!r.otherKeys) r.pairing = false;
         Intent i = new Intent(BluetoothDevice.ACTION_ACL_CONNECTED);
         i.putExtra(BluetoothDevice.EXTRA_DEVICE, (Object) d);
         send(i, false);
+        if (r.otherKeys) {
+            post(new Handler(), () -> linkDown(d), 300);
+            return;
+        }
         post(new Handler(), () -> {
             if (d.connected) inputs.add(new InputDevice(r.name == null || r.name.startsWith("XGIMI RC") ? "XGIMI RC Keyboard" : r.name, d.addr, r.vid, r.pid, true));
         }, 500);

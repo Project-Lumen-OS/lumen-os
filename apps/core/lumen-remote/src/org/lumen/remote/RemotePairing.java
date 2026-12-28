@@ -77,6 +77,7 @@ public final class RemotePairing {
     // ---- state, lumen-remote thread only (except the volatile ones, read by the scan and by state())
     private static PairingWindow sWindow;
     private static BondPause sPause;
+    private static BrokenLinks sBroken;
     /** The current window; MANUAL also widens what the scan lets through. */
     private static volatile Mode sMode = Mode.IDLE;
     private static volatile Bond sBond;
@@ -106,6 +107,7 @@ public final class RemotePairing {
         sH = SafeHandler.newThread("lumen-remote");
         sWindow = new PairingWindow();
         sPause = new BondPause();
+        sBroken = new BrokenLinks();
         sBluetooth = new Bluetooth(app);
         sRemotes = new BondedRemotes(app);
         sHidLink = new HidLink(app, sH, sBluetooth, sRemotes);
@@ -177,7 +179,10 @@ public final class RemotePairing {
     }
 
     /** The keys of this remote reach Android ({@link RemoteReminder} has looked). */
-    static void used(BluetoothDevice d) { sFirmware.used(d); }
+    static void used(BluetoothDevice d) {
+        sBroken.forget(d.getAddress());
+        sFirmware.used(d);
+    }
 
     /** A bond or a re-pair is under way. */
     static boolean busy() { return sBond != null; }
@@ -199,6 +204,12 @@ public final class RemotePairing {
     private static void evaluateIn(long ms) {
         sH.removeCallbacks(EVALUATE);
         sH.postDelayed(EVALUATE, ms);
+    }
+
+    /** The user is asked to hold the keys: an address that failed before counts again. */
+    static void reminded() {
+        sPause.clear();
+        evaluateNow();
     }
 
     static void evaluateNow() {
@@ -319,19 +330,29 @@ public final class RemotePairing {
         }
         if (!candidate || !r.isConnectable()) return;
         if (name != null && name.equalsIgnoreCase(sBluetooth.ownName())) return;
-        boolean pairing = a.limited() || a.stockPairingMark();
-        if (!pairing && isCandidate(addr)) {
+        boolean sure = a.limited() || a.stockPairingMark(), unsure = !sure && RemoteMatch.unsure(a, sBluetooth.ownName());
+        if (!sure && isCandidate(addr) && (sCandidate.sure || !unsure)) {
             dropCandidate("advertises without the Limited flag or the pairing mark (reconnecting, not pairing)");
             return;
         }
-        if (!inPairingMode(a, manual) || sPause.pauses(addr, now)) return;
+        boolean pairing = inPairingMode(a, manual);
+        if (!pairing && !unsure || sPause.pauses(addr, now)) return;
         switch (d.getBondState()) {
             case BluetoothDevice.BOND_BONDING -> { }
             // Maybe our own bonded remote, reset into pairing mode (lost our keys). Automatic mode already requires a table
             // remote in pairing mode above; the address must be an XGIMI remote.
-            case BluetoothDevice.BOND_BONDED -> bondedInPairingMode(addr, now, pairing && !BondedRemotes.linked(d) && (manual || sRemotes.isRemote(d)));
+            case BluetoothDevice.BOND_BONDED -> {
+                boolean ours = (sure || unsure) && (manual || sRemotes.isRemote(d));
+                // the link of this moment breaks like those before it
+                if (ours && sBroken.enough(addr, now)) pairAgain(d, "its links break at once, it has other keys");
+                else bondedInPairingMode(addr, name, sure, now, ours && !BondedRemotes.linked(d));
+            }
             default -> {
-                if (manual || mayBondAlone(addr, name)) bond(d, name);
+                if (pairing) {
+                    if (manual || mayBondAlone(addr, name)) bond(d, name);
+                } else if (manual || sReminder.open()) {         // the user holds the keys now: nobody else is meant
+                    persists(addr, name, false, now);
+                }
             }
         }
     }
@@ -339,15 +360,19 @@ public final class RemotePairing {
     private static boolean manual(long now) { return sMode == Mode.MANUAL && sWindow.manual(now); }
 
     /** A bonded remote advertises pairing mode: it is paired again, but only after REPAIR_CHECK confirms it. {@code reset}: it may have been reset. */
-    private static void bondedInPairingMode(String addr, long now, boolean reset) {
-        if (!reset) {
-            if (isCandidate(addr)) dropCandidate("connected / not a re-pair candidate");
-        } else if (isCandidate(addr)) {
+    private static void bondedInPairingMode(String addr, String name, boolean sure, long now, boolean reset) {
+        if (reset) persists(addr, name, sure, now);
+        else if (isCandidate(addr)) dropCandidate("connected / not a re-pair candidate");
+    }
+
+    /** It is paired when it goes on like that. */
+    private static void persists(String addr, String name, boolean sure, long now) {
+        if (isCandidate(addr)) {
             sCandidate.seen(now);
         } else if (sCandidate == null) {                 // one candidate at a time
-            sCandidate = new RepairCandidate(addr, now, sScan.fast());
-            Log.i(TAG, "bonded " + addr + " advertises pairing mode while not connected (" + sMode
-                    + "): re-pair if it still does in " + sCandidate.confirmMs / 1000 + " s");
+            sCandidate = new RepairCandidate(addr, name, sure, now, sScan.fast());
+            Log.i(TAG, addr + (sure ? " advertises pairing mode" : " advertises, maybe pairing mode,") + " while not connected (" + sMode
+                    + "): paired if it still does in " + sCandidate.confirmMs / 1000 + " s");
             sH.removeCallbacks(REPAIR_CHECK);
             sH.postDelayed(REPAIR_CHECK, sCandidate.confirmMs);
         }
@@ -397,16 +422,21 @@ public final class RemotePairing {
         }
         String keep = !sScan.on() || sMode == Mode.IDLE || busy() || d == null ? "window closed"
                 : c.waking(now, manual(now));
-        if (keep == null && d.getBondState() != BluetoothDevice.BOND_BONDED) keep = "no longer bonded";
         if (keep == null && BondedRemotes.linked(d)) keep = "connected now";
         if (keep != null) {
             Log.i(TAG, "re-pair candidate " + addr + ": " + keep + "; bond kept");
             evaluateIn(1_000);
             return;
         }
-        Log.i(TAG, "bonded " + addr + " kept advertising pairing mode for " + c.seenForMs() / 1000
-                + " s while not connected: removeBond, then pair again (" + sMode + ")");
+        if (d.getBondState() == BluetoothDevice.BOND_BONDED) pairAgain(d, "it went on advertising for " + c.seenForMs() / 1000 + " s");
+        else bond(d, c.name);
+    }
+
+    private static void pairAgain(BluetoothDevice d, String why) {
+        String addr = d.getAddress();
+        Log.i(TAG, "bonded " + addr + ": " + why + ": removeBond, then pair again (" + sMode + ")");
         sRemotes.remember(addr);   // the re-pair may finish as a new bond in a RECOVER window
+        sBroken.forget(addr);
         stopScan();
         sBond = new Bond(addr, null, true);
         boolean ok = false;
@@ -592,6 +622,7 @@ public final class RemotePairing {
                         if (sRemotes.isRemote(d)) stateChanged();
                     }
                     case BluetoothDevice.ACTION_ACL_CONNECTED -> {
+                        sBroken.up(addr, SystemClock.elapsedRealtime());
                         if (isCandidate(addr)) {
                             Log.i(TAG, "re-pair candidate " + addr + ": ACL connected");
                             sCandidate.linked();
@@ -604,6 +635,7 @@ public final class RemotePairing {
                         sReminder.linkedSoon(2_500);
                     }
                     case BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
+                        sBroken.down(addr, SystemClock.elapsedRealtime());
                         if (!remote) return;
                         evaluateIn(1_000);
                         stateChanged();

@@ -1796,3 +1796,12 @@ from = "hdmi-box-asleep-1228.md"
 en = "HDMI: when a TV box has put the projector to sleep, waking the projector no longer ends at \"Cannot open HDMI\"."
 ru = "HDMI: если приставка усыпила проектор, после пробуждения он больше не застревает на «Не удалось открыть HDMI»."
 short = ["HDMI after the sleep of a TV box.", "HDMI после сна приставки."]
+
+[[note]]
+id = "remote-other-system"
+day = "2026-12-28"
+for = "all"
+from = "remote-other-system-1228.md"
+en = "A remote that you paired with the system of the maker meanwhile pairs with Lumen OS again when you hold its pairing keys."
+ru = "Пульт, который вы тем временем привязали к системе производителя, снова привязывается к Lumen OS, если удерживать на нём кнопки привязки."
+short = ["The remote pairs again after the system of the maker.", "Пульт снова привязывается после системы производителя."]
