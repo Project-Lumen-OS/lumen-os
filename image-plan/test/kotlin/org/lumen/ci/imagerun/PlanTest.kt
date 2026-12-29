@@ -59,8 +59,8 @@ internal class PlanTest : Ground() {
         same(all.images.size to all.left, registry.planned().size to held)
         fun row(model: String) = all.images.single { it.model == model }
         // Buildable is not publishable. A check says both and publishes nothing.
-        same(row("g0058").beta, "no: outside of the betas")
-        for (model in listOf("g0153", "kd11cn")) same(row(model).run { beta to stable.startsWith("no: ") }, "yes" to true)
+        for (model in listOf("g0153", "kd11cn", "g0147")) same(row(model).run { beta to stable.startsWith("no: ") }, "yes" to true)
+        same(row("g0058").beta, "yes")
         same(row("g0111").run { beta to stable }, "yes" to "no: no confirmed Stable policy, no published beta that a Stable could follow")
         check(all.images.all { it.ways.isEmpty() && it.stable.startsWith("no: ") })
         // A beta of all is every model but those outside of the betas, those that are never published and those without a way of delivery.
@@ -84,7 +84,10 @@ internal class PlanTest : Ground() {
             refused("delivery ota is not open for this model, only live") { plan(form(model, kind = "beta", delivery = "ota"), given) }
         }
         // Its own data open the way for Lumen Live, with one slot as with two. A way alone does not bring a model into the betas, the decision of the owner does.
-        refused("g0058: outside of the betas") { plan(form("g0058", kind = "beta"), given) }
+        val outside = Here.planner(Here.checkout, "devices/g0058/model.toml" to { it.planted("decision = 'OPEN'", "decision = 'OUTSIDE_WAVE'").released("candidates") })
+        fun ofOutside(kind: String) = planImages(Rules(outside, emptyMap(), emptySet(), LiveStarts.of(outside.registry)), ImageForm.read(form("g0058", kind), outside.registry), given, run)
+        same(ofOutside("check").images.single().beta, "no: outside of the betas")
+        refused("g0058: outside of the betas") { ofOutside("beta") }
         val shut = Here.planner(Here.checkout, "devices/g0058/model.toml" to { it.noWay().released("starts") })
         refused("g0058: no way of delivery, and no way onto this projector is open, install_flow in its model.toml is none") {
             planImages(Rules(shut, emptyMap(), emptySet(), LiveStarts.of(shut.registry)), ImageForm.read(form("g0058", "beta", "live"), shut.registry), given, run) }

@@ -4,7 +4,6 @@ package org.lumen.imageplan
 import java.nio.file.Files
 import org.junit.jupiter.api.Test
 import org.lumen.imageplan.imageanswers.RecordVersion
-import org.lumen.models.Beta
 import org.lumen.models.Boundary
 import org.lumen.models.Decision
 import org.lumen.models.ReleaseVersion
@@ -35,8 +34,9 @@ class RegistryTest {
 
     // The decisions of the owner by name. Whoever changes one of them in the file of its model changes it here too.
     @Test fun decisions() {
-        for (id in listOf("g0153", "kd11cn", "kd21cn")) check(registry.model(id).boundary == Boundary.LIVE_ONLY) { id }
-        check(registry.model("g0058").beta == Beta.OUTSIDE_WAVE && registry.betas().run { containsAll(setOf("g0082", "g0171", "g0153", "kd11cn", "kd21cn")) && "g0058" !in this })
+        for (id in listOf("g0147", "g0153", "kd11cn", "kd21cn")) check(registry.model(id).boundary == Boundary.LIVE_ONLY) { id }
+        // Since 29 December 2026 every model is in the betas, the Play 6 and the Z6X Pro Flagship too.
+        check(registry.model("g0058").decision == Decision.OPEN && registry.betas().containsAll(registry.planned().map { it.id }))
         for ((id, stock, verdict) in listOf(Triple("g0082", "v6.15.58", Verdict.LIVE), Triple("g0082", "v6.15.19", Verdict.DRY), Triple("g0130", "v6.16.24", Verdict.LIVE), Triple("g0171", "v1.2.11", Verdict.LIVE),
             Triple("g0171", "v1.1.78", Verdict.DRY), Triple("g0171", "v1.1.66", Verdict.DRY),
             // Three codes with one image: a stock has the widest word that any of them has there.

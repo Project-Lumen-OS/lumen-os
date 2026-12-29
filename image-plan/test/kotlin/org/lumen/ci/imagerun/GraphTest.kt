@@ -87,7 +87,7 @@ internal class GraphTest : Ground() {
 
     @Test fun graphRefused() {
         for ((form, reason) in listOf(emptyMap<String, String>() to "choose a model, a family, a brand or all",
-            mapOf("target" to "g0058", "kind" to "beta") to "outside of the betas", mapOf("models" to "g9999") to "unknown model or family")) {
+            mapOf("target" to "g0104", "kind" to "beta", "delivery" to "ota") to "delivery ota is not open for this model, only live", mapOf("models" to "g9999") to "unknown model or family")) {
             val ran = graph("graph-refused-${reason.hashCode()}", LocalStart(form, 1))
             ran.states("plan" to "failure")
             ran.said(reason)
