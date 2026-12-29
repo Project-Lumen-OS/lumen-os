@@ -406,10 +406,11 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         /**
          * Answers every question in [place], or those with these [names], with neutral bytes, in the form of the class Handover of tools/sign. The computer with the keys would sign them. The jobs of a
          * rehearsal run at the same time and there is one such computer, so one answers after the other, and an answer is there as a whole or not at all.
+         * A folder with a dot in front is a question that another job is still laying down, and Path.entries of tools/sign leaves it alone too.
          */
         @Synchronized
         fun neutralSigner(place: Path, names: Set<String>? = null) {
-            for (folder in Files.list(place).use { it.toList() }.filter { Files.exists(it.resolve("job.tsv")) && Files.notExists(it.resolve("answer.tsv")) && (names == null || "${it.fileName}" in names) }) {
+            for (folder in Files.list(place).use { it.toList() }.filter { !"${it.fileName}".startsWith(".") && Files.exists(it.resolve("job.tsv")) && Files.notExists(it.resolve("answer.tsv")) && (names == null || "${it.fileName}" in names) }) {
                 val order = filesOf(folder.resolve("ask")).keys.single { it.endsWith("/order.tsv") }
                 val signed = filesOf(folder.resolve("ask")).filterKeys { it != order }.map { (name, file) ->
                     val to = Files.createDirectories(folder.resolve("answer/objects")).resolve(file.fileName)
