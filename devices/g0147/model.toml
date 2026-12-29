@@ -21,6 +21,7 @@ id = 'z6xproflagship'
 slug = 'z6xproflagship'
 
 [device]
+product = 'Product_mengqinpro'
 vendor_firmware = 'v3.2.1'
 # the stock phone remote: FULL package v3.2.1 (apk sha256 8107cd71)
 phone_remote = '20500501 v2.5.5.1'
@@ -62,7 +63,7 @@ certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next
 mirror_4k = '0'
 
 [wallcolor]
-camera = 'CameraType 7 (camera/camera.ini); the feature is off on this model'
+camera = 'CameraType 7, camera/camera.ini; the feature is off on this model'
 
 [release]
 decision = 'OPEN'
