@@ -11,11 +11,11 @@
 #   decision  open, or the word of the decision that releases this row. The same word stands in `candidates` of
 #             devices/<model>/model.toml (releaseCheck prints what is missing there). No model with the word open goes out
 # model	last	day	next	way	group	decision
-g0111	1.0.10-beta36	2026-12-25	1.0.10-beta37	ota	1	owner-20261229
-g0100	1.0.10-beta36	2026-12-25	1.0.10-beta37	ota	2	owner-20261229
-h0061	1.0.10-beta28	2026-12-28	1.0.10-beta29	ota	2	owner-20261229
-h0062	1.0.10-beta28	2026-12-28	1.0.10-beta29	ota	2	owner-20261229
-h0063	1.0.10-beta28	2026-12-28	1.0.10-beta29	ota	2	owner-20261229
+g0111	1.0.10-beta37	2026-12-29	1.0.10-beta38	ota	1	open
+g0100	1.0.10-beta37	2026-12-29	1.0.10-beta38	ota	2	open
+h0061	1.0.10-beta29	2026-12-29	1.0.10-beta30	ota	2	open
+h0062	1.0.10-beta29	2026-12-29	1.0.10-beta30	ota	2	open
+h0063	1.0.10-beta29	2026-12-29	1.0.10-beta30	ota	2	open
 g0087	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	owner-20261229
 g0063	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	owner-20261229
 g0067	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	owner-20261229
@@ -25,12 +25,12 @@ g0079	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	owner-20261229
 g0086	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	owner-20261229
 g0088	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	owner-20261229
 g0089	1.0.10-beta17	2026-12-25	1.0.10-beta18	ota	3	owner-20261229
-g0070	1.0.10-beta2	2026-12-25	1.0.10-beta3	ota	3	owner-20261229
-g0130	1.0.10-beta43	2026-12-28	1.0.10-beta44	ota	4	owner-20261229
-g0082	1.1.0-beta20	2026-12-25	1.1.0-beta21	ota	4	owner-20261229
-g0104	1.0.10-beta12	2026-12-28	1.0.10-beta13	live	6	owner-20261229
-g0109	1.0.10-beta18	2026-12-28	1.0.10-beta19	live	6	owner-20261229
-g0110	1.0.10-beta18	2026-12-28	1.0.10-beta19	live	6	owner-20261229
+g0070	1.0.10-beta3	2026-12-29	1.0.10-beta4	ota	3	open
+g0130	1.0.10-beta44	2026-12-29	1.0.10-beta45	ota	4	open
+g0082	1.1.0-beta21	2026-12-29	1.1.0-beta22	ota	4	open
+g0104	1.0.10-beta13	2026-12-29	1.0.10-beta14	live	6	open
+g0109	1.0.10-beta19	2026-12-29	1.0.10-beta20	live	6	open
+g0110	1.0.10-beta19	2026-12-29	1.0.10-beta20	live	6	open
 g0114	1.0.10-beta9	2026-12-25	1.0.10-beta10	ota	5	owner-20261229
 g0115	1.0.10-beta9	2026-12-25	1.0.10-beta10	ota	5	owner-20261229
 g0124	1.0.10-beta10	2026-12-25	1.0.10-beta11	ota	5	owner-20261229
@@ -40,8 +40,8 @@ g0168	1.0.10-beta1	2026-12-25	1.0.10-beta2	ota	5	owner-20261229
 g0169	1.0.10-beta3	2026-12-25	1.0.10-beta4	ota	5	owner-20261229
 g0170	1.0.10-beta18	2026-12-25	1.0.10-beta19	ota	5	owner-20261229
 g0171	1.0.10-beta8	2026-12-25	1.0.10-beta9	ota	1	owner-20261229
-g0153	1.0.10-beta4	2026-12-28	1.0.10-beta5	live	6	owner-20261229
+g0153	1.0.10-beta5	2026-12-29	1.0.10-beta6	live	6	owner-20261229
 kd11cn	1.0.10-beta8	2026-12-28	1.0.10-beta9	live	6	owner-20261229
 kd21cn	1.0.10-beta1	2026-12-28	1.0.10-beta2	live	6	owner-20261229
-g0147	-	-	1.0.10-beta1	live	6	owner-20261229
-g0058	-	-	1.0.11-beta1	ota	1	owner-20261229
+g0147	1.0.10-beta1	2026-12-29	1.0.10-beta2	live	6	open
+g0058	1.0.11-beta1	2026-12-29	1.0.11-beta2	ota	1	open

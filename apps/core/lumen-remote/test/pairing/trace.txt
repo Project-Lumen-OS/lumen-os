@@ -461,3 +461,59 @@
     22.8 notify @2 / JMGO Controller
     48.5 check 48s: scan off, connected=true bonded=1 mode=idle
    setup events: yes
+== S53 Dangbei: the bonded remote has the keys of the system of the maker and stays silent, its keys are held
+     0.0 hid-allow C0:00:00:00:00:42
+    10.0 scan low_latency
+    13.2 scan stop
+    21.2 removeBond C0:00:00:00:00:42
+    21.2 notify @4
+    23.5 scan low_latency
+    24.2 scan stop
+    24.2 createBond C0:00:00:00:00:42 LE
+    24.2 notify @7
+    24.7 confirm C0:00:00:00:00:42 true
+    24.7 aborted PAIRING_REQUEST
+    25.1 hid-allow C0:00:00:00:00:42
+    25.1 notify @2 / Dangbei
+    52.0 check 52s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S54 Dangbei: the same without the reminder, the user only presses keys at first and holds them later
+     0.0 hid-allow C0:00:00:00:00:42
+    10.0 scan low_latency
+    20.0 hid-allow C0:00:00:00:00:42
+    30.0 hid-allow C0:00:00:00:00:42
+    40.0 hid-allow C0:00:00:00:00:42
+    50.0 hid-allow C0:00:00:00:00:42
+    60.0 hid-allow C0:00:00:00:00:42
+    70.0 hid-allow C0:00:00:00:00:42
+    80.0 hid-allow C0:00:00:00:00:42
+    90.0 hid-allow C0:00:00:00:00:42
+   100.0 hid-allow C0:00:00:00:00:42
+   110.0 hid-allow C0:00:00:00:00:42
+   120.0 hid-allow C0:00:00:00:00:42
+   130.0 scan stop
+   213.0 removeBond C0:00:00:00:00:42
+   213.0 notify @4
+   215.3 scan low_latency
+   218.0 check 218s: scan low_latency, connected=false bonded=0 mode=new
+   218.2 scan stop
+   218.2 createBond C0:00:00:00:00:42 LE
+   218.2 notify @7
+   218.7 confirm C0:00:00:00:00:42 true
+   218.7 aborted PAIRING_REQUEST
+   219.1 hid-allow C0:00:00:00:00:42
+   219.1 notify @2 / Dangbei
+   238.0 check 238s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S55 Dangbei: far away its link breaks twice before anybody could say something: its bond stays
+     0.0 hid-allow C0:00:00:00:00:42
+    10.0 scan low_latency
+    13.0 scan stop
+    35.7 check 36s: scan off, connected=false bonded=1 mode=idle
+   setup events: yes
+== S56 XGIMI: one silent link between good ones: its bond stays
+     0.0 hid-allow 60:68:32:00:01:56
+    10.0 scan low_latency
+    14.0 scan stop
+    52.0 check 52s: scan off, connected=false bonded=1 mode=idle
+   setup events: yes

@@ -45,6 +45,9 @@ class ModelProblemsTest {
         assertThat(problems("$TABLES/firmwares.tsv" to sound.getValue("$TABLES/firmwares.tsv").replace("\tb\t", "\tc\t"))).containsExactly("$TABLES/firmwares.tsv:3: codes.tsv has no column c")
     }
 
+    @Test fun `what may be installed can be started`() =
+        named(edit(ONE, ", 'ONE001 v1.0.2 catalog 1, 1.0.0-beta1'" to ""), problem = "$ONE: [release] install: ONE001 v1.0.2 is open, and starts has no line for it")
+
     @Test fun `installation and updates`() {
         named(said("slots = 'single'"), problem = "$LINE: [device] install_flow is live-install, which needs a second half or [installer] layout = 'single', and slots is single")
         named(edit(ONE, "id = 'one'" to "id = 'One-1'"), problem = "$VENDOR: [device] installer_id has small letters and digits, not One-1")

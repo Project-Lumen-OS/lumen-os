@@ -52,6 +52,15 @@ final class BondedRemotes {
         }
     }
 
+    /** The link of {@code d} is encrypted, so the keys of both sides fit. True when Android does not say: nobody loses a bond for that. */
+    static boolean encrypted(BluetoothDevice d) {
+        try {
+            return d.isEncrypted();
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     static boolean anyLinked(List<BluetoothDevice> remotes) {
         boolean any = false;
         for (BluetoothDevice d : remotes) any |= linked(d);
