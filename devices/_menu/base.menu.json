@@ -164,6 +164,7 @@
     "keystone.on_move": "no auto keystone after a move in the stock settings (displacement_autoKeystone_v5): the same switch is the real-time keystone there (keystone.realtime)",
     "keystone.color_uniformity": "no colour uniformity adjustment in the stock settings (color_uniformity_adjustment): the X50 and TITAN lines have it",
     "settings.high_altitude": "no high altitude switch in the stock settings (high_altitude_mode)",
+    "focus.on_power focus.on_move": "no switches of their own for the autofocus at power on and after a move in the stock settings (boot_focus, displacement_focus), which the MIRA, the AURA 3 Max and the T10 have: smart_auto_focus is one switch for both",
     "settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": "no serial port control in the stock settings (serial_port_control_*)",
     "picture.settings": "the professional settings are a page of their own in the stock settings (picture.pro)",
     "picture.ultra120": "no Ultra 120 Hz switch in the stock settings (image_mode_prefect_120): the Z9X and the RS 20 have it",

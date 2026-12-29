@@ -57,7 +57,6 @@
     <string name="pic_fit">符合布幕</string>
     <string name="pic_kst_manual">手動梯形校正</string>
     <string name="pic_focus_manual">手動對焦</string>
-    <string name="pic_poweron_af">開機時自動對焦</string>
     <string name="pic_move_ak">移動後自動梯形校正</string>
     <string name="pic_starting">投影機正在啟動…</string>
     <string name="pic_busy">調整中…</string>

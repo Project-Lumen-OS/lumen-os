@@ -4,7 +4,7 @@
 # here, or a file of its own, once its own stock was read.
 # Product_oscar, V1.3.1.
 # rows, absent: the projection page and the eye protection of the MIRA line (vendors/xgimi/lines/mira/hal/stock_rows.tsv)
-G0104	rows	keystone.on_move picture.dynamic_black_level
+G0104	rows	keystone.on_move focus.on_power focus.on_move picture.dynamic_black_level
 G0104	absent	zoom keystone.realtime keystone.obstacle keystone.curtain keystone.rotation keystone.angle_h keystone.angle_v focus.smart eye
 G0104	traits	dolby_modes
 # picture_gamut_athenaultra

@@ -214,8 +214,7 @@ final class VendorDoors {
         flag("setMotionACalEnable", "#", null, (a, v) -> a.vendor.geometry.motionCalSet(on(v)));
         flag("temporarySwitchTrigger", "2,#", null, (a, v) -> a.vendor.geometry.moveAkTriggerSet(on(v)));
         door("temporarySwitchTrigger", "0,0", null, (a, v) -> a.vendor.geometry.moveAkTriggerReset());
-        flag("setAngTriggerAF", "#", null, (a, v) -> a.vendor.geometry.moveAfSet(on(v)));
-        String[][] toggles = {{"SMART_AF", "setPowerOnAFUseDistance", "getPowerOnAFUseDistance"}, {"MOVE_AK", "setAccTriggerAK", "getAccTriggerAK"},
+        String[][] toggles = {{"SMART_AF", "setPowerOnAFUseDistance", "getPowerOnAFUseDistance"}, {"MOVE_AF", "setAngTriggerAF", "getAngTriggerAF"}, {"MOVE_AK", "setAccTriggerAK", "getAccTriggerAK"},
                 {"POWER_ON_AK", "savePowerOnAKFlag", "getPowerOnAKFlag"}, {"OBSTACLE", "setProjScreenAdp", "getProjScreenAdp"},
                 {"SCREEN_ALIGN", "setProjCurtainAdp", "getProjCurtainAdp"}, {"POWER_ON_AC", "setPowerOnMode", "getPowerOnMode"}};
         for (String[] t : toggles) {
@@ -223,6 +222,8 @@ final class VendorDoors {
             flag(t[1], "#", null, (a, v) -> { a.vendor.geometry.set(which, on(v)); return 0; });
             door(t[2], "", null, (a, v) -> a.vendor.geometry.get(which));
         }
+        flag("powerOnAFEnable", "#", "focus.on_power", (a, v) -> { a.vendor.geometry.set(HalToggle.POWER_ON_AF, on(v)); return 0; });
+        door("isPowerOnAFEnabled", "", "focus.on_power", (a, v) -> a.vendor.geometry.get(HalToggle.POWER_ON_AF));
         door("startAutoColor", "", null, (a, v) -> a.vendor.wall.autoColorStart());
         door("setAutoColorCalibration", "", null, (a, v) -> a.vendor.wall.autoColorMatched());
         door("setAutoColorDefault", "", null, (a, v) -> a.vendor.wall.autoColorOriginal());

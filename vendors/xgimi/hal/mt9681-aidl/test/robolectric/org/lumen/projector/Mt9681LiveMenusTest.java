@@ -51,7 +51,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
     private static final String[] PAIRS = {"GmTv 33", "GmTv 34", "Display 6", "Display 7", "Display 4", "Display 5", "GmTv 31", "GmTv 32", "GmTv 7", "GmTv 8", "GmTv 5", "GmTv 6",
             "GmTv 9", "GmTv 10", "GmTv 11", "GmTv 12", "GmTv 35", "GmTv 36", "GmTv 63", "GmTv 64", "GmTv 40", "GmTv 39", "GmTv 65", "GmTv 66", "GmTv 74", "GmTv 75",
             "GmAudio 6", "GmAudio 7", "GmAudio 22", "GmAudio 23", "GmAudio 24", "GmAudio 25", "GmAudio 39", "GmAudio 40", "Display 61", "Display 62", "Display 126", "Display 127",
-            "ProjectorFocus 35", "ProjectorFocus 36", "ProjectorFocus 33", "ProjectorFocus 34", "ProjectorFocus 85", "ProjectorFocus 86", "GmFactory 45", "GmFactory 46",
+            "ProjectorFocus 35", "ProjectorFocus 36", "ProjectorFocus 33", "ProjectorFocus 34", "ProjectorFocus 85", "ProjectorFocus 86", "ProjectorFocus 4", "ProjectorFocus 5", "MotionDetection 4", "MotionDetection 5", "GmFactory 45", "GmFactory 46",
             "GmFactory 36", "GmFactory 37", "MotionDetection 6", "MotionDetection 7", "MotionDetection 8", "MotionDetection 9", "Display 2", "Display 3",
             "Display 76", "Display 77", "Display 102", "Display 103", "Display 138", "Display 139", "Display 151", "Display 152", "Display 172", "Display 174",
             "Display 173", "Display 175", "Display 205", "Display 203", "Display 206", "Display 204", "GmTv 17", "GmTv 18", "GmTv 19", "GmTv 20", "GmTv 21", "GmTv 22",

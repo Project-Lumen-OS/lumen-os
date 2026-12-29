@@ -57,7 +57,6 @@
     <string name="pic_fit">Perdeye sığdır</string>
     <string name="pic_kst_manual">Elle trapez düzeltme</string>
     <string name="pic_focus_manual">Elle odak</string>
-    <string name="pic_poweron_af">Açılışta otomatik odak</string>
     <string name="pic_move_ak">Taşındığında otomatik trapez</string>
     <string name="pic_starting">Projektör başlatılıyor…</string>
     <string name="pic_busy">Ayarlanıyor…</string>

@@ -1827,6 +1827,15 @@ ru = "Новые режимы изображения, как в системе X
 short = ["Picture modes Movie, TV, Vivid and Filmmaker Mode.", "Режимы «Кино», «ТВ», «Яркий» и Filmmaker Mode."]
 
 [[note]]
+id = "focus-two-switches"
+day = "2026-12-29"
+for = "mira aura t10"
+from = "focus-switches-1229.md"
+en = "Focus settings: autofocus at power-on and autofocus after moving can be turned on and off, as in the system of XGIMI."
+ru = "Настройки фокуса: автофокус при включении и автофокус после перемещения можно включать и выключать, как в системе XGIMI."
+short = ["Switches for autofocus at power-on and after moving.", "Автофокус при включении и после перемещения."]
+
+[[note]]
 id = "kd21cn-first"
 day = "2026-12-28"
 for = "n5s-ultra"

@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Automatica</string>
     <string name="lumen_auto_short">Auto</string>
     <string name="lumen_autofocus_now">Metti a fuoco ora</string>
+    <string name="lumen_autofocus_at_power_on">Messa a fuoco automatica all’accensione</string>
     <string name="lumen_af_in_progress">Messa a fuoco automatica in corso</string>
     <string name="lumen_back">Indietro</string>
     <string name="lumen_backup_of_the_menus_and">Backup dei menu e della Home</string>

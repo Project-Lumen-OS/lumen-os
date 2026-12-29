@@ -4,6 +4,8 @@
   "features": {
     "focus.manual": {"chart": "short"},
     "keystone.on_move": {},
+    "focus.on_power": {},
+    "focus.on_move": {},
     "picture.mode": {
       "options": [
         "ai",
@@ -46,7 +48,7 @@
     "keystone.curtain": "no curtain_projection_self_adapt in the line's trees (auxiliary_curtain_alignment instead: open)",
     "keystone.rotation": "no picture_screen_rotation in the line's trees",
     "keystone.angle_h keystone.angle_v": "no angle_monitor in the line's trees",
-    "focus.smart": "no smart_auto_focus in the line's trees (boot_focus and displacement_focus instead: open)",
+    "focus.smart": "no smart_auto_focus in the line's trees (boot_focus and displacement_focus instead: focus.on_power and focus.on_move)",
     "eye": "feature.xml support_human_detect_source_type 0: no person detection LumenEyeGuard can watch on this line, open (needs a unit)",
     "picture.dv_screen picture.dv_screen.size picture.dv_screen.gain": "feature.xml support_dolby_vision false on the MIRA 4K and 4K Pro (the AURA 3 Max adds its own)"
   },
@@ -66,6 +68,8 @@
               "groups": [
                 {
                   "rows": [
+                    "focus.on_power",
+                    "focus.on_move",
                     "focus.guide"
                   ]
                 }

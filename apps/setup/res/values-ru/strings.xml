@@ -57,7 +57,6 @@
     <string name="pic_fit">Вписать в экран</string>
     <string name="pic_kst_manual">Ручная трапеция</string>
     <string name="pic_focus_manual">Ручной фокус</string>
-    <string name="pic_poweron_af">Автофокус при включении</string>
     <string name="pic_move_ak">Автотрапеция при перемещении</string>
     <string name="pic_starting">Проектор запускается…</string>
     <string name="pic_busy">Настройка…</string>

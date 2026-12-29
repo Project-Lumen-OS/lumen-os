@@ -57,7 +57,6 @@
     <string name="pic_fit">스크린에 맞추기</string>
     <string name="pic_kst_manual">수동 키스톤</string>
     <string name="pic_focus_manual">수동 초점</string>
-    <string name="pic_poweron_af">전원을 켤 때 자동 초점</string>
     <string name="pic_move_ak">이동 시 자동 키스톤</string>
     <string name="pic_starting">프로젝터 시작 중…</string>
     <string name="pic_busy">조정 중…</string>

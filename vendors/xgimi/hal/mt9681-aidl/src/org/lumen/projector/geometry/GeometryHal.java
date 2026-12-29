@@ -132,12 +132,6 @@ public interface GeometryHal {
      */
     boolean motionCalSet(boolean on) throws Exception;
 
-    /**
-     * MotionDetectionManager 4 setAngTriggerAF: only the second call of smart auto focus (stock
-     * FocusRepository.setSmartAutoFocus -> FocusFunctionManager.setDisplacementFocus), sent by GeometrySequences.toggle right
-     * after ProjectorFocusManager 85. No getter: the X50 tree has no row of its own for it.
-     */
-    boolean moveAfSet(boolean on) throws Exception;
     /** DisplayManager 185 setKstPrepare type: 2 the zoom page, 1 the shift page (MiddleWareApi.notifyKeystone). */
     int PREPARE_ZOOM = 2;
     int PREPARE_SHIFT = 1;

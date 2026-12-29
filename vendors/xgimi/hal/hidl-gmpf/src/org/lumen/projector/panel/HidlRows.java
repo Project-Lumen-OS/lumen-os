@@ -32,6 +32,7 @@ import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.hal.OutputTiming;
 import org.lumen.projector.hal.OutputTimingInfo;
 import org.lumen.projector.picture.ContrastHold;
+import org.lumen.projector.power.MotionHold;
 import org.lumen.system.UnitModel;
 
 import java.util.Arrays;
@@ -42,7 +43,7 @@ import java.util.function.IntPredicate;
 
 /**
  * What only the HIDL gmpf projectors (Z9X, RS 20, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, the
- * original frame rate, the style filter, the picture modes and the screen of Dolby Vision, the screen of HDR, the sound enhancement, the level angles, the
+ * original frame rate, the autofocus at power on and after a move, the style filter, the picture modes and the screen of Dolby Vision, the screen of HDR, the sound enhancement, the level angles, the
  * high altitude mode and the serial port; and their stock's own calls around Boost, the colour space, the dynamic black and the restore of the picture.
  */
 public final class HidlRows extends GmpfOwnRows {
@@ -58,6 +59,11 @@ public final class HidlRows extends GmpfOwnRows {
         toggle(FeatureId.PICTURE_DBLE_OFF_3D).reads((g, g2) -> g2.hasDynamicBlack() ? ContrastHold.on3d() : null).writes((on, g, g2) -> kept(ContrastHold.option3d(on, g, g2)));
         toggle(FeatureId.PICTURE_NATIVE_FPS_OFF_3D).reads((g, g2) -> g2.hasNativeFrameRate() ? ContrastHold.onFrame3d() : null)
                 .writes((on, g, g2) -> kept(ContrastHold.optionFrame3d(on)));
+        // where the stock has two switches in place of the smart autofocus (Gmpf2Settings)
+        if (menu.has(FeatureId.FOCUS_ON_POWER)) toggle(FeatureId.FOCUS_ON_POWER).reads((g, g2) -> g.getPowerOnAf()).looks((on, g, g2) -> g.setPowerOnAf(on));
+        if (menu.has(FeatureId.FOCUS_ON_MOVE)) {
+            toggle(FeatureId.FOCUS_ON_MOVE).reads((g, g2) -> g.getMoveAf()).first(on -> MotionHold.userSetFocus()).looks((on, g, g2) -> g.setMoveAf(on));
+        }
         // the fans: sent for the press alone, the vendor keeps it over a restart
         if (menu.has(FeatureId.SETTINGS_HIGH_ALTITUDE)) {
             toggle(FeatureId.SETTINGS_HIGH_ALTITUDE).reads((g, g2) -> g2.getHighAltitude()).looks((on, g, g2) -> g2.setHighAltitude(on));

@@ -79,6 +79,7 @@
     <string name="lumen_m_panel_sec_picture">@string/lumen_picture</string>
     <string name="lumen_m_panel_sec_sound">@string/lumen_sound</string>
     <string name="lumen_m_panel_smart_af">@string/lumen_smart_autofocus</string>
+    <string name="lumen_m_af_on_power">@string/lumen_autofocus_at_power_on</string>
     <string name="lumen_m_panel_sound_ai">@string/lumen_ai_sound</string>
     <string name="lumen_m_panel_sound_enhancement">@string/lumen_sound_enhancement</string>
     <string name="lumen_m_panel_sound_karaoke">@string/lumen_karaoke</string>
@@ -173,6 +174,7 @@
     <string name="lumen_m_mode_with_format" translatable="false">%1$s (%2$s)</string>
     <string name="lumen_m_mirror_diag">Miracast diagnostics</string>
     <string name="lumen_m_panel_move_ak">Auto keystone after moving</string>
+    <string name="lumen_m_af_on_move">Autofocus after moving</string>
     <string name="lumen_m_boost_effect_brighter">@string/lumen_boost_higher_brightness_leaving_boost</string>
     <string name="lumen_m_panel_speed_top_note">@string/lumen_top_speed_keystone_correction_is</string>
     <string name="lumen_m_cancel">@string/lumen_cancel</string>

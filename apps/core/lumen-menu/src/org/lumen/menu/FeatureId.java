@@ -66,6 +66,10 @@ public enum FeatureId {
     FOCUS_MANUAL("focus.manual", FeatureKind.SCREEN, R.string.lumen_m_panel_manual_focus, Trait.CLOSE_FIRST),
     /** smart autofocus */
     FOCUS_SMART("focus.smart", FeatureKind.TOGGLE, R.string.lumen_m_panel_smart_af),
+    /** autofocus at power on (stock boot_focus, where the focus page has no smart autofocus, which is one switch for both) */
+    FOCUS_ON_POWER("focus.on_power", FeatureKind.TOGGLE, R.string.lumen_m_af_on_power),
+    /** autofocus after the projector was moved (stock displacement_focus, on the same pages) */
+    FOCUS_ON_MOVE("focus.on_move", FeatureKind.TOGGLE, R.string.lumen_m_af_on_move),
     /** brightness of the light (bottom slider); min, max */
     LAMP("lamp", FeatureKind.SLIDER, R.string.lumen_m_panel_lamp, icon(R.drawable.lumen_qpd_ic_sun), line(R.string.lumen_m_panel_lamp_hint)),
     /** Boost above the top light level (yellow); level = the slider step that means Boost */

@@ -36,6 +36,7 @@
     <string name="lumen_auto_output">Автоматично</string>
     <string name="lumen_auto_short">Авто</string>
     <string name="lumen_autofocus_now">Автофокус зараз</string>
+    <string name="lumen_autofocus_at_power_on">Автофокус під час увімкнення</string>
     <string name="lumen_af_in_progress">Виконується автофокусування</string>
     <string name="lumen_back">Назад</string>
     <string name="lumen_backup_of_the_menus_and">Резервна копія меню та головного екрана</string>

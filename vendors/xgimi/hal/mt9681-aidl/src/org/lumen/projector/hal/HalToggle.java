@@ -2,15 +2,19 @@
 package org.lumen.projector.hal;
 
 /**
- * The switches of the focus and the keystone pages and of the start with the mains, each a getter and a setter of one interface. The stock of the family has no
- * switch for an autofocus at power on (ProjectorFocusManager 4 / 5) and none of its own for the autofocus after a move: smart_auto_focus writes both.
+ * The switches of the focus and the keystone pages and of the start with the mains, each a getter and a setter of one interface. A model has either
+ * smart_auto_focus, which writes the autofocus after a move too, or boot_focus and displacement_focus (MIRA, AURA 3 Max).
  */
 public enum HalToggle {
     /**
      * ProjectorFocusManager 86 / 85: newsettings FocusRepository setSmartAutoFocus -> setPowerOnAFUseDistance, then
-     * moveAfSet (the second stock call).
+     * {@link #MOVE_AF} (the second stock call).
      */
     SMART_AF,
+    /** ProjectorFocusManager 5 / 4: newsettings FocusRepository.setBootFocus -> powerOnAFEnable. */
+    POWER_ON_AF,
+    /** MotionDetectionManager 5 / 4: newsettings FocusRepository.setDisplacementFocus -> setAngTriggerAF. */
+    MOVE_AF,
     /** MotionDetectionManager 7 / 6: newsettings FocusFunctionManager / KeyStoneManager setAccTriggerAK. */
     MOVE_AK,
     /** GmFactoryManager 46 / 45: newsettings KeyStoneManager.getBootAk / setBootAk (EXCEPTION rows of banned.tsv). */

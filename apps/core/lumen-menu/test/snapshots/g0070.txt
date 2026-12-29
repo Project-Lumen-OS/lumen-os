@@ -26,6 +26,8 @@ section keystone  (stock order: settings_tree_product_xwgnjy projection_screen (
 section focus
   action focus.af_now
   screen focus.manual
+  toggle focus.on_power
+  toggle focus.on_move
   info focus.guide  hint picture focus_guide_front
 section lamp
   slider lamp 1..10
@@ -210,6 +212,8 @@ page picture.pro
   -- image_more
   action picture.pro.reset
 page focus.settings
+  toggle focus.on_power
+  toggle focus.on_move
   info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
   -- auto_correction
