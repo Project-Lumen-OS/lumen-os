@@ -176,6 +176,9 @@ public final class Family extends FamilyBase {
     }
 
     // ---- GmpfZoom: the HB lens (stock G0130 newsettings ZoomStateView)
+    /** The lens has a motor. Without one the dial is the digital zoom alone, as in the stock ZoomStateView (support_optical_zoom=false). */
+    public static boolean zoomLens() { return AidlFeatures.on(AidlFeatures.F.OPTICAL_ZOOM); }
+
     /** The dial goes on with the digital zoom (96 over the digital range of 97) behind the last step of the lens, as the stock. */
     public static boolean zoomDigital() { return AidlFeatures.on(AidlFeatures.F.DIGITAL_ZOOM); }
 

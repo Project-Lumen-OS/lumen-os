@@ -1,7 +1,7 @@
 device g0147 model G0147
 card
   top: round theme | round general
-  row 1: wide keystone.ak_now | small keystone | small zoom
+  row 1: wide keystone.ak_now | small keystone | small zoom.digital
   row 2: wide picture | small sound | small focus
   row 3: wide input | small bluetooth | small network
   row 4: wide game | small projection (yields) | small mirroring | small eye
@@ -16,7 +16,7 @@ section keystone  (stock order: settings_tree_product_mengqinpro projection_scre
   toggle keystone.realtime
   toggle keystone.on_power
   -- size_position
-  screen zoom
+  screen zoom.digital
   screen keystone.rotation
   -- more
   action keystone.restore
@@ -57,10 +57,9 @@ section projection
   toggle projection.rear  hint picture rear_projection
 section game
   choice game.mode [off, on, auto] ordered
-  choice game.speed [basic_hfr, top_speed_hfr] ordered
+  choice game.speed [basic, top_speed] ordered
   choice game.allm [signal, device]
   toggle game.auto_console
-  toggle game.hfr_consoles
   toggle game.input_console
 section eye
   choice eye [off, on] ordered
@@ -172,7 +171,7 @@ page settings.advanced
 page picture.pro
   -- colour
   page picture.wb
-  choice picture.gamut [native, bt2020, adobe, p3, bt709]
+  choice picture.gamut [native, bt2020, p3, bt709]
   toggle picture.color_opt
   page picture.cc
   -- contrast
@@ -200,6 +199,6 @@ popup keystone (rows with a tile of their own left out)
   keystone.restore
 all settings: general keystone picture network source bluetooth sound developer
 keys: gear short quick_menu, gear long game_menu, eye_gear_short restore_off
-game menu: lat vrr hfr pic dark ar aim fps
+game menu: lat pic dark ar aim
   themes: ps xbox switch pad apple windows computer, CEC detection on
 pending (not shown): hint.keystone.ak_now game.color_space game.hdr

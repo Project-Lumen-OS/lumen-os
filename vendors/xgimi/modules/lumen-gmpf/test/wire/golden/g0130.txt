@@ -6596,15 +6596,19 @@ C setGameModeOption(GameModeOption)(BASIC) s2
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 0
   = true
 C setGameModeOption(GameModeOption)(BASIC_HFR) s0
+  GATE GAME_HFR setGameModeOption(1)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 1
   = true
 C setGameModeOption(GameModeOption)(BASIC_HFR) s2
+  GATE GAME_HFR setGameModeOption(1)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 1
   = true
 C setGameModeOption(GameModeOption)(TOP_SPEED_HFR) s0
+  GATE GAME_HFR setGameModeOption(2)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 2
   = true
 C setGameModeOption(GameModeOption)(TOP_SPEED_HFR) s2
+  GATE GAME_HFR setGameModeOption(2)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 2
   = true
 C setGameModeOption(GameModeOption)(TOP_SPEED) s0
@@ -18971,15 +18975,19 @@ C setGameModeOption(GameModeOption)(BASIC) s2
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 0
   = true
 C setGameModeOption(GameModeOption)(BASIC_HFR) s0
+  GATE GAME_HFR setGameModeOption(1)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 1
   = true
 C setGameModeOption(GameModeOption)(BASIC_HFR) s2
+  GATE GAME_HFR setGameModeOption(1)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 1
   = true
 C setGameModeOption(GameModeOption)(TOP_SPEED_HFR) s0
+  GATE GAME_HFR setGameModeOption(2)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 2
   = true
 C setGameModeOption(GameModeOption)(TOP_SPEED_HFR) s2
+  GATE GAME_HFR setGameModeOption(2)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 2
   = true
 C setGameModeOption(GameModeOption)(TOP_SPEED) s0
@@ -31166,17 +31174,17 @@ C setGameModeOption(GameModeOption)(BASIC) s2
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 0
   = true
 C setGameModeOption(GameModeOption)(BASIC_HFR) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 76 f0 1
-  = true
+  GATE GAME_HFR setGameModeOption(1)
+  ! NotOnHbException: setGameModeOption(1) (GAME_HFR is OFF): not on the Z9X HB, nothing sent
 C setGameModeOption(GameModeOption)(BASIC_HFR) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 76 f0 1
-  = true
+  GATE GAME_HFR setGameModeOption(1)
+  ! NotOnHbException: setGameModeOption(1) (GAME_HFR is OFF): not on the Z9X HB, nothing sent
 C setGameModeOption(GameModeOption)(TOP_SPEED_HFR) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 76 f0 2
-  = true
+  GATE GAME_HFR setGameModeOption(2)
+  ! NotOnHbException: setGameModeOption(2) (GAME_HFR is OFF): not on the Z9X HB, nothing sent
 C setGameModeOption(GameModeOption)(TOP_SPEED_HFR) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 76 f0 2
-  = true
+  GATE GAME_HFR setGameModeOption(2)
+  ! NotOnHbException: setGameModeOption(2) (GAME_HFR is OFF): not on the Z9X HB, nothing sent
 C setGameModeOption(GameModeOption)(TOP_SPEED) s0
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 3
   = true
@@ -31866,17 +31874,17 @@ C setKstPrepare(boolean)(true) s0
 C setKstPrepare(boolean)(true) s2
   ! NotOnHbException: setKstPrepare(true, 0) (not used on the HB): not on the Z9X HB, nothing sent
 C setKstPrepareForZoom(boolean)(false) s0
-  GATE OPTICAL_ZOOM setKstPrepare(false, 2)
-  ! NotOnHbException: setKstPrepare(false, 2) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setKstPrepare(false, 2)
+  ! NotOnHbException: setKstPrepare(false, 2) (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setKstPrepareForZoom(boolean)(false) s2
-  GATE OPTICAL_ZOOM setKstPrepare(false, 2)
-  ! NotOnHbException: setKstPrepare(false, 2) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setKstPrepare(false, 2)
+  ! NotOnHbException: setKstPrepare(false, 2) (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setKstPrepareForZoom(boolean)(true) s0
-  GATE OPTICAL_ZOOM setKstPrepare(true, 2)
-  ! NotOnHbException: setKstPrepare(true, 2) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setKstPrepare(true, 2)
+  ! NotOnHbException: setKstPrepare(true, 2) (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setKstPrepareForZoom(boolean)(true) s2
-  GATE OPTICAL_ZOOM setKstPrepare(true, 2)
-  ! NotOnHbException: setKstPrepare(true, 2) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setKstPrepare(true, 2)
+  ! NotOnHbException: setKstPrepare(true, 2) (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setLampLevel(int)(-1) s0
   ! IllegalArgumentException: lamp level -1 not in 1..10
 C setLampLevel(int)(-1) s2
@@ -37176,6 +37184,7 @@ C table setColorTemp(24)
   GATE COLOR_TEMP setDlpLumensMode
   ! IllegalArgumentException: lumens mode 24: not of this model
 C option setGameModeOption(TOP_SPEED_HFR)
+  GATE GAME_HFR setGameModeOption(2)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 2
   = true
 C option resetKeystoneForTopSpeedGame()
@@ -37195,6 +37204,7 @@ C option getGameModeOption()
   TX xgimi.hardware.gmpf.IDisplayManager 77 f0 
   = BASIC
 C option setGameModeOption(BASIC_HFR)
+  GATE GAME_HFR setGameModeOption(1)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 1
   = false
 C option getGameModeOption()

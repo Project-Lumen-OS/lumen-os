@@ -12,6 +12,21 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 - a user report (a G0147 unit on stock v3.2.1): getprop (slot _a, verifiedbootstate orange,
   `persist.xgimi.rc.version` B940D_CY06_CY_V1.0.3), `/proc/meminfo` MemTotal 1406936 kB, MemAvailable 492868 kB on
   stock.
+- The facts of both, one line each with the file that it was read from: `stock.tsv` (the hardware) and `stock/v3.2.1.tsv`
+  (this firmware). `./gradlew :image-plan:modelRules` holds the menu and the profile against them.
+
+The label XP05A says nothing about what is inside. A Z6X Pro with the code G0107 has it too, and another chip (platform
+huanglong, Android 12, one slot). This image is not for it, and Lumen OS Live, which goes by the model code, offers it nothing.
+
+## Not as the HB G0130
+| what | G0147 v3.2.1 | what Lumen does |
+|---|---|---|
+| panel | 1920 x 1080 at 60 Hz (`panel/xgimi_1080p_lvds.ini`) | the image and the app draw 1920 x 1080 on both |
+| keystone | the display processor bends the picture (`KstAdjustDeviceType` 0), on the G0130 a device of another type (10) does | the four corners count in 1920 x 1080 and not in 3840 x 2160 (`KEYSTONE_4K` off): with the numbers of the G0130 the whole picture would have been a corner far outside |
+| zoom | no motor (`ZOOMMotorType` 2, `support_optical_zoom` false) | the row `zoom.digital`: the digital steps alone, in the same session of the vendor, and no call for the lens |
+| speed of a game | no `support_hfr`: the stock sends 0 and 3 | the same two. 1 and 2, which ask for a high frame rate, never go out (`GAME_HFR` off) |
+| game menu | no VRR, no high frame rate, no frame counter (xhplayer `Product_mengqinpro`) | the same items without them, and no VRR and FreeSync in the signal panel |
+| colour space | no Adobe RGB (`picture_gamut_diana`) | the four that its stock has |
 
 ## Same as the HB G0130 v6.16.24 (why it is a model of the HB line)
 | what | G0147 v3.2.1 | consequence |
@@ -39,7 +54,9 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 - `hal/picture_modes.tsv`: the mengqinpro picture modes (ai 10, sport 9, dynamics 28 as `bright`, movie v3 1 as
   `movie`, HDR Vivid 26, performance 5), user mode bases (9, 28, 1) and colour temperatures (Movie 16, Balance 17):
   value 1 is Movie here and Standard on the G0130 tree, so the G0130 rows are never sent to this vendor.
-- `hal/model_features.tsv`: G0147 hides BOOST (feature.xml `support_brightness_boost=0`), ANTI_RBE and DYNAMIC_BLACK (no node).
+- `hal/model_features.tsv`: G0147 hides BOOST (feature.xml `support_brightness_boost=0`), ANTI_RBE and DYNAMIC_BLACK (no node), and says what its hardware is
+  not: KEYSTONE_4K, OPTICAL_ZOOM, GAME_HFR, GAME_VRR, GAME_FPS.
+- `signal.model.tsv`: two rows of the signal panel less.
 - `menu.json` on the line layer `vendors/xgimi/lines/hb/hb.menu.json`: the mengqinpro tree's rows.
 
 ## Shared rows that name G0147
@@ -64,7 +81,19 @@ only (back to stock at the next restart); no install for good, no updater, no ch
   colour (feature.xml `support_Adaptived_AK=0`, `support_wall_color_adjust=false`), senior colour, rainbow reduction,
   Boost.
 - The stock row that Lumen has no row for: curtain alignment by the camera (`camera_curtain_alignment`).
-- Not checked against this tree: the gamut list of the professional page (mengqinpro names `picture_gamut_diana`,
-  the G0130 tree `picture_gamut_athenaultra`); the line's values are sent as on the G0130.
-- Not proven live (no unit): the boot of the line image in 1.34 GiB RAM, the remote pairing, the picture mode values
-  on the vendor. A Lumen OS Live start that does not come up falls back to the XGIMI system at the next restart.
+- `goToSleep` before a power off and a restart, which its services.jar sends as the Play 6: nobody has tried it on a unit of this line.
+- An install for good. The official package has everything that a way back needs but the address of a recovery file
+  (`XGIMI_GOATELEGANT_XP05A3.bin`), and the free space of super on a unit was never read.
+
+## Not proven, for no unit has started it
+- The boot of the line image in 1.34 GiB RAM, and how smooth the menu is there. The stock has the same limits for 1.5 and 2 GB
+  (32 cached processes, the lmkd and dalvik lines), so Lumen has none of its own for it.
+- The remote pairing, the picture mode values, the digital zoom (what 97 and 98 answer without a motor) and the corners on the vendor.
+
+**What a first start asks, in this order:** does a picture come within ten minutes; does the fan turn; does the picture go dark when somebody
+walks in front of the lens; does the remote connect, also after a restart into Lumen OS Live; four corners: the frame lies on the edge of the picture;
+zoom, each way; picture modes Bright and Movie, colour temperature Balanced; a game mode over HDMI at top speed; sleep and wake.
+
+**Why it is safe to try:** Lumen OS Live writes into the user data and into no partition of the stock, and it starts once. A start that does not
+complete ends itself after 15 minutes or 8 crashes of the system (`lumen_escape`), and pulling the plug does the same at any
+moment: the next start is the XGIMI system. The vendor's own programs drive the fan, the lasers and the temperature as under the stock.

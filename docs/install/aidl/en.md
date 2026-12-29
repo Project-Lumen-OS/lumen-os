@@ -1,4 +1,4 @@
-# Lumen OS on the XGIMI Z9X HB
+# Lumen OS on the XGIMI Z9X HB and Z6X Pro Flagship
 
 [Русская версия](ru.md). Other projectors: [Installing Lumen OS](../en.md).
 
@@ -6,6 +6,9 @@ This page is for the XGIMI Z9X HB, model codes G0130 and G0148, and the XGIMI Z9
 install Lumen OS from the projector itself, with the Lumen OS Live app. Lumen OS downloads over the projector's own
 internet connection, Wi-Fi or Ethernet. You need no computer and no USB cable, and there is no other way to install
 it.
+
+The XGIMI Z6X Pro Flagship, model code G0147, has Lumen OS Live only. [What is different there](#z6x-pro-flagship) is
+at the end of this page. Read that part first.
 
 First Lumen OS starts once as Lumen OS Live. Your XGIMI system and your files stay as they are. If you like it,
 you install it permanently from inside Lumen OS Live. Installing erases everything on the projector once. Lumen OS
@@ -141,6 +144,27 @@ Settings > Device Preferences > About > Back to the XGIMI system.
 6. The restore takes a few minutes. Do not cut the power. If the power does go off, leave the stick in and
    switch the projector on again. Then the XGIMI system starts as it came from the factory.
 7. Take the stick out and delete `factory.txt` from it, so it does not restore again by accident.
+
+<a name="z6x-pro-flagship"></a>
+
+## Z6X Pro Flagship
+
+XGIMI sells several projectors with the name Z6X Pro and the label XP05A, and inside they are different. Lumen OS Live
+is for the Z6X Pro Flagship of 2026 with the model code **G0147** and the XGIMI firmware **V3.2.1**. The Lumen OS Live app
+shows both at the top of its screen. It does not offer the start on any other Z6X Pro, such as the G0107, which has
+another chip. Do not put the firmware of one onto the other.
+
+- **Lumen OS Live only.** Steps 1 to 6 above are all there is. You cannot install Lumen OS permanently on this model, and
+  there are no updates over the air: for a newer version prepare Lumen OS Live again.
+- **It is a beta that nobody has started on this projector yet.** Its settings were read from the XGIMI firmware V3.2.1,
+  and everything was checked on a computer. The projector has less memory than the Z9X HB, so expect the first start to take several
+  minutes and the menu to be slower.
+- **At the first start** stay beside the projector. Look whether the fan runs, whether the picture goes dark when somebody
+  walks in front of the lens, and whether the remote connects.
+- **The way back is a restart.** Nothing of the XGIMI system is replaced. If Lumen OS does not come up, the projector restarts by itself
+  after about 15 minutes. You do not have to wait: unplug the power cable, plug it in again and switch the
+  projector on. The XGIMI system starts.
+- Then tell us how it went, also if all is well. **Send info** in the Lumen OS Live app gives you a code for that.
 
 Lumen OS is an independent project. XGIMI, Google and LineageOS have nothing to do with it. You install it at
 your own risk.

@@ -8,7 +8,7 @@ public final class AidlFeatures {
     public enum State { ON, OFF }
 
     public enum F {
-        AUTO_KEYSTONE, BOOST, COLOR_TEMP, CURTAIN_FIT, DIGITAL_ZOOM, DYNAMIC_BLACK, KEYSTONE_RESET, MANUAL_KEYSTONE, MOTION, OBSTACLE_AVOID, OFFICE_MODE, OPTICAL_ZOOM, ROTATION, ZOOM_SHIFT
+        AUTO_KEYSTONE, BOOST, COLOR_TEMP, CURTAIN_FIT, DIGITAL_ZOOM, DYNAMIC_BLACK, GAME_HFR, KEYSTONE_4K, KEYSTONE_RESET, MANUAL_KEYSTONE, MOTION, OBSTACLE_AVOID, OFFICE_MODE, OPTICAL_ZOOM, ROTATION, ZOOM_SHIFT
     }
 
     static boolean allOn = true;
@@ -17,7 +17,8 @@ public final class AidlFeatures {
 
     public static State state(F f) { return allOn ? State.ON : State.OFF; }
 
-    public static boolean on(F f) { return allOn; }
+    /** The size of the panel is no gate: with all gates shut the corners still count on it. */
+    public static boolean on(F f) { return allOn || f == F.KEYSTONE_4K; }
 
     static void require(F f, String what) throws NotOnHbException {
         Wire.log("GATE " + f + " " + what);

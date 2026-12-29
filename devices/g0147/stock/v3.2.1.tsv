@@ -1,0 +1,61 @@
+# The stock facts of the Z6X Pro Flagship (G0147) on v3.2.1, the one firmware that anybody has seen on it, read from its official FULL package (README.md has its address and hashes).
+# Columns (tab separated): kind, key, value, evidence. A path without a word before it is one of the package.
+fact	fingerprint	XGIMI/Product_mengqinpro/goat_elegant:13/TP1A.220624.021.A1/v3.2.1:user/dev-keys	getprop ro.build.fingerprint of a unit
+fact	build_utc	1787825928	the metadata of the package, post-timestamp; post-build MediaTek/mt5873_1p5g_db/mt5873, patch level 2026-01-05
+fact	branch	[origin/MTK9660AOSP_TAG119_MP_Release_20260331]	vendor/build.prop ro.vendor.xgimi.buildbrach
+fact	kernel_banner	5.15.189-android13-8-g3ee37286e47d-dirty #1 SMP PREEMPT Thu Mar 26 20:36:18 CST 2026	boot.img, sha256 b11e9526
+fact	vendor_partition_sha256	601f43f101920789c449900e054ef755ea29b82508fc097827d0345db225fdc9	vendor.img of the package
+fact	system_partition_sha256	fb75bc12c782f66c04c333c1061edc03219bbdd00ca131a1d6b1b7b4b658a2b2	system.img of the package
+fact	interface_hash	908de964b7da427ad21df846e629b80ffdc183ab	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so, sha256 2d391908: the library of the G0130 v6.16.24. The app of the line takes this answer on every firmware (GmpfHash.HB_RULE)
+fact	libxgimi_sha256	be0aded6c1a95fe4df27775676c76170f855dc23bb3e4e56f8f96c384273f8b5	vendor/lib/libxgimi.so
+fact	framework_res_sha256	375fae007bd02f28285d4f2c201d71cfdbaa65aa74fbfcecb179bd6b9e7ab9e4	system/framework/framework-res.apk (vendors/xgimi/stock-settings/cec.tsv G0130-v6.16.24)
+fact	services_sha256	ab6fc88a9314785bb34606f0fb32efeba1706bfebff42a8fb702d6d646a49dc5	system/framework/services.jar
+fact	newsettings	6.03.02.32 e0a7174ea101df30b5f7bd5e838ab211b1c76690241299fb00d7f06c7c0fd9cd	system/priv-app/release_838_newsettings (settings_tree_product_mengqinpro, sha256 54149897)
+fact	xhplayer	60.00.03.63 7f0787b4a51a0d15ce76fb952716bcb84adc66aa3907e52fb9b78450ab6f2bc4	vendor/priv-app/release_838_xhplayer: the player of the HDMI inputs, with the game menu
+fact	vcontrol	v2.5.5.1 20500501	vendor/priv-app/vcontrol_release838, sha256 8107cd71
+fact	vendor_remotes	000d:3838	vendor/etc/remote.txt, sha256 8f0f9f3c: the voice remote
+fact	remote_firmware	B940D_CY06_CY_V1.0.3	getprop persist.xgimi.rc.version of a unit
+fact	power_hal	c24ca389	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix, the G0130 file
+fact	first_stage_writer	d57af229	vendor/bin/postinst_mtk sha256 prefix
+fact	model_prop_sha256	97f71f241c65bcddf5cf750fe4439f66aa4155bab0396488eee1465d971dc134	vendor/etc/xgimimodelname/G0147/build.prop (image/lumen_model_prop_mengqinpro.txt has its lines)
+fact	feature_sha256	e38500dd320f059241b0b3e7cdea8b6fff6395e2115ebefc7bdf8c6ff7e0492a	xgimiconfig/G0147/feature/feature.xml
+fact	pq_db_sha256	b503158d81dcc3abc73a5df04b1565ef27ee06ba1c5c5cd144bbb0e06bed4514	xgimiconfig/G0147/pq/xgimipq.db, its own file
+fact	blob_audio_policy	d4783b3ed42902b888b4793d10a1e19af8548b710ee5988bc66afafb79e8d077	vendor/etc/audio_policy_configuration.xml, which vendors/xgimi/lines/hb/image/blobs_allow.txt knows
+fact	slot	_a	getprop ro.boot.slot_suffix of a unit
+fact	verified_boot	orange	getprop ro.boot.verifiedbootstate of a unit
+fact	ab_ota_partitions	armfw,boot,bootdata,dtbo,mboot,optee,product,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop
+fact	eye_switch_default	1	xgimiconfig/G0147/env/CustomerEnvTbl.xml HumanDetect_OnOff DEFAULT, FACTORY_RESET and USER_RESET
+fact	cached_processes	32	the stock sets no limit of its own for its 1.5 GB: framework-res.apk is the file of the G0130, which has 2 GB
+tree	picture_modes	image_mode_4_state	ai sport bright movie hdr_vivid performance	settings_tree_product_mengqinpro. image_mode_dynamics is bright, image_mode_movice_v3 movie
+tree	color_temp	image_mode_4_color_temp_mengqinpro	movie balanced	the values 16 and 17
+tree	memc	image_mode_motion_compensation	off low medium high	the values 0 to 3
+tree	gamut	picture_gamut_diana	native bt2020 p3 bt709	the values 4, 1, 2 and 3. The G0130 has picture_gamut_athenaultra, with Adobe RGB (7) too
+tree	zoom	zoom_and_move	digital steps alone	ZoomStateView with support_optical_zoom=false: 93 zoomStart, 97 (the digital range), 98, 96 for each step, 94 zoomFinish. Nothing asks for the lens
+tree	absent	zoom	support_optical_zoom=false: the row zoom.digital is that node here
+tree	game_menu	getMengQinhiConfigList	GAME_MODE PICTURE_MODE COLOR_SPACE ENHANCE_DARK VIRTUAL_CROSS_HAIR PICTURE_ASPECT_RATIO SCREEN_OFFSET AMD_FREE_SYNC_PREMIUM HDR_SETTINGS MENU_THEME	xhplayer gamemenu/config/Product_mengqinpro. VRR, HIGH_FRAME_RATE and WINDOW_FRAME_RATE of the list of the G0130 are not there
+tree	game_speed	image_mode_game_basic image_mode_game_low_latency	0 and 3	newsettings PictureViewModel.setGameModeOption: 1 and 2 only with support_hfr, which this feature.xml does not have
+fact	halt	goToSleep(0, 0) and (0, 1) before a power off, (1, 0) and (1, 1) before a restart	services.jar PowerManagerService.shutdownOrRebootInternal, as the Play 6. Not sent by Lumen here: nobody has tried it on a unit of this line, and its power off works without
+gap	camera_curtain_alignment	not shown	the alignment to a screen by a camera that is connected: Lumen has no row for it
+gap	sound_atmos	not shown	the levels of the voice enhancer (sound.atmos), on the trees of the whole line: Lumen has no row for it
+gap	sound_dts_drc	not shown	on the trees of the whole line: Lumen has no row for it
+feature	support_kst_adjust_type	2	feature.xml of xgimiconfig/G0147
+feature	support_optical_zoom	false	feature.xml of xgimiconfig/G0147
+feature	support_screen_zoom	0	feature.xml of xgimiconfig/G0147
+feature	support_Adaptived_AK	0	feature.xml of xgimiconfig/G0147
+feature	support_wall_color_adjust	false	feature.xml of xgimiconfig/G0147
+feature	support_wall_color_adjust_type	3	feature.xml of xgimiconfig/G0147
+feature	support_ambient_light	false	feature.xml of xgimiconfig/G0147
+feature	support_brightness_boost	0	feature.xml of xgimiconfig/G0147
+feature	support_hdr_vivid	true	feature.xml of xgimiconfig/G0147
+feature	support_imax	false	feature.xml of xgimiconfig/G0147
+feature	support_filmmaker	false	feature.xml of xgimiconfig/G0147
+feature	hgig_mode	1	feature.xml of xgimiconfig/G0147
+feature	display_picture_mode_version	3	feature.xml of xgimiconfig/G0147
+feature	display_gamemode_version	3	feature.xml of xgimiconfig/G0147
+feature	support_eye_protect_brightness_mode	true	feature.xml of xgimiconfig/G0147
+feature	support_human_detect_type	1	feature.xml of xgimiconfig/G0147
+feature	support_human_detect_source_type	4	feature.xml of xgimiconfig/G0147
+feature	support_dts_effect	false	feature.xml of xgimiconfig/G0147
+feature	support_dts_vx_effect	false	feature.xml of xgimiconfig/G0147
+feature	support_Trapezoid_3D	0	feature.xml of xgimiconfig/G0147
+feature	unsupported_inversion_functions	1_1_1_0_1_1	feature.xml of xgimiconfig/G0147

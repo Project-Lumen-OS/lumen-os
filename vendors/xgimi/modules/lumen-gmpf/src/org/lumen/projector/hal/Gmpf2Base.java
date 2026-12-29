@@ -231,11 +231,11 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> implements HdrScreen.Po
     public boolean hasKstPrepare() { return has(SET_KST_PREPARE); }
 
     /**
-     * setKstPrepare(enter, 2) around an optical zoom session, as stock ZoomStateView. Caller: GmpfZoom. On a
+     * setKstPrepare(enter, 2) around a zoom session, as stock ZoomStateView. Caller: GmpfZoom. On a
      * HAL without the call ({@link #hasKstPrepare}) nothing is sent and the session goes on, as on its stock: false.
      */
     public boolean setKstPrepareForZoom(boolean enter) throws RemoteException {
-        gate(GmpfGate.OPTICAL_ZOOM, "setKstPrepare(" + enter + ", 2)");
+        gate(GmpfGate.ZOOM, "setKstPrepare(" + enter + ", 2)");
         if (!hasKstPrepare()) {                     // not in this firmware's HAL: its stock goes on without the call
             ZoomGuard.prepare(enter);
             return false;

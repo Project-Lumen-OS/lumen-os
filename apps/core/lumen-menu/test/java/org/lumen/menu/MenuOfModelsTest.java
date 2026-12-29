@@ -281,8 +281,9 @@ public final class MenuOfModelsTest {
                     "settings.screensaver_show", "settings.screensaver_photos", "settings.screensaver_now"));
             if (!p.has(FeatureId.LAMP)) all.remove("settings.screensaver_light");
             assertWithMessage(model + ": in their order").that(own).isEqualTo(all);
-            // the Play 6 has its own Auto by the name of the console and one speed: the mark of an input is what is left
-            assertWithMessage(model + ": the console rows").that(p.has(FeatureId.GAME_AUTO_CONSOLE) && p.has(FeatureId.GAME_HFR_CONSOLES)).isEqualTo(!model.equals("g0058"));
+            // the Play 6 has its own Auto by the name of the console and one speed: the mark of an input is what is left. The Z6X Pro Flagship has no high frame rate
+            assertWithMessage(model + ": the console rows").that(p.has(FeatureId.GAME_AUTO_CONSOLE)).isEqualTo(!model.equals("g0058"));
+            assertWithMessage(model + ": the high frame rate for consoles").that(p.has(FeatureId.GAME_HFR_CONSOLES)).isEqualTo(!model.equals("g0058") && !model.equals("g0147"));
             assertWithMessage(model + ": an input marked as a console").that(p.has(FeatureId.GAME_INPUT_CONSOLE)).isTrue();
             assertWithMessage(model + ": the system temperature row (sys_tempe, every tree)").that(p.features().contains(FeatureId.SETTINGS_TEMPERATURE)).isTrue();
             assertWithMessage(model + ": Show lists the four screensavers, a named list that goes round")
