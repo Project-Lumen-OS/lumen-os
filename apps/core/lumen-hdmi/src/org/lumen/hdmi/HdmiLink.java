@@ -59,9 +59,14 @@ public final class HdmiLink {
         return since(since, noPicture(status), now);
     }
 
-    /** As {@link #noPictureSince}, for a source that sends nothing at all. An unstable signal is one: in doubt there is a picture. */
+    /** The source sends nothing at all. An unstable signal is one: in doubt there is a picture. */
+    public static boolean nothing(int status) {
+        return status == NO_PICTURE;
+    }
+
+    /** As {@link #noPictureSince}, for a source that sends {@link #nothing}. */
     public static long noSignalSince(long since, int status, long now) {
-        return since(since, status == NO_PICTURE, now);
+        return since(since, nothing(status), now);
     }
 
     /** Nothing has come {@code since} then (0 = something has), for long enough to say so. */

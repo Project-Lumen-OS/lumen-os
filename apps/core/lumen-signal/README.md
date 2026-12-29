@@ -30,9 +30,12 @@ and through them every Store module and the network API, look at its `Signal`. N
   no report: what is known stays and the question goes out again. A model whose receiver stalls the picture during a
   report says `costly` in the call column of its `hdmi_format` row (Z9X HB): there only the open panel reads it on a timer,
   Core once per signal. Elsewhere Core checks an open report again every minute.
-- **A source that sends nothing.** `SignalPanel.onNoSignal` (lumen-hdmi `HdmiRelink`, once in a session) has the receiver look, and the bridge writes
-  `/dev/lumen_hdmirx/ports.txt` for the problem report: for each port of the receiver its 5 V, its clock and the EDID a source reads there (HDMI 1.4 or
-  2.0, size, md5 to compare with the vendor's file), then the eARC state. The rows of the EDID are in the kernel log behind `lumen_hdmirx <token>`.
+- **A source that sends nothing.** `SignalPanel.onNoSignal` (lumen-hdmi `HdmiRelink`: once in a session, and again after a plug and after another
+  EDID version) has the receiver look by a request of its own, whose token ends in `-look<port>`. The bridge adds what it saw to
+  `/dev/lumen_hdmirx/ports.txt` for the problem report, the last 20 looks: for each port of the receiver its 5 V, its clock and the EDID a source reads
+  there (HDMI 1.4 or 2.0, size, md5 to compare with the vendor's files), then the eARC state. The rows of the EDID are in the kernel log behind
+  `lumen_hdmirx <token>`. The first line names the port that nothing came on. The others count only where the port map has them: on the Z9X two ports that
+  are no input read 5 V.
 
 Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` and `readReceiver` are for the others.
 

@@ -898,6 +898,7 @@ class SignalStateTest {
         sim.state.lookAtInputs();
         sim.run(20_000);
         assertThat(sim.dumps).hasSize(1);
+        assertWithMessage("HDMI 1 of this model").that(sim.silent).containsExactly(2);
         assertThat(sim.calls).isEmpty();
         assertThat(sim.idle()).isTrue();
         sim.port = 0;

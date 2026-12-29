@@ -31,6 +31,8 @@ public final class TvEvents {
     public static final int ALLM_SWITCH = 20;
 
     private static final String TAG = "LumenTvEvents", STATUS = "status:";
+    /** No vendor source. */
+    static final int NO_SOURCE = -1;
     private static final List<Sink> SINKS = new CopyOnWriteArrayList<>();
 
     /** Gets every event on a binder thread of the vendor's call. The vendor waits for the return: a sink only posts. */
@@ -63,6 +65,19 @@ public final class TvEvents {
             return Integer.parseInt(msg.trim().substring(STATUS.length()).trim());
         } catch (NumberFormatException e) {
             return -1;
+        }
+    }
+
+    /** SOURCE of a message "x:SOURCE,state:N" that says its cable is {@code in} or out, {@link #NO_SOURCE} for any other message. */
+    static int cable(String msg, boolean in) {
+        String[] parts = msg == null ? new String[0] : msg.split(",");
+        if (parts.length < 2) return NO_SOURCE;
+        String[] dev = parts[0].split(":"), state = parts[1].split(":");
+        if (dev.length < 2 || state.length < 2 || !"state".equals(state[0]) || !(in ? "1" : "0").equals(state[1])) return NO_SOURCE;
+        try {
+            return Integer.parseInt(dev[1]);
+        } catch (NumberFormatException e) {
+            return NO_SOURCE;
         }
     }
 }

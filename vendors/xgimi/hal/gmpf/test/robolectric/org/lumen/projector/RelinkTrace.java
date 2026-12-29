@@ -14,7 +14,6 @@ import org.lumen.hdmi.TvEvents;
 import org.lumen.menu.Model;
 import org.lumen.projector.GmpfFamily.Get;
 import org.lumen.projector.source.GmpfInputWindow;
-import org.lumen.projector.source.GmpfRelinkHost;
 import org.lumen.testkit.AppProcess;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
@@ -39,7 +38,7 @@ public abstract class RelinkTrace extends MenuSession {
             @Override public void starts() {
                 family.boot(RelinkTrace.this);
                 GmpfInputWindow.install(app, ReflectionHelpers.callStaticMethod(GmpfModules.class, "ports", ClassParameter.from(Context.class, app)));
-                HdmiRelink.install(app, new GmpfRelinkHost());
+                AppStep.run(app, "HdmiRelink");
                 hal.runLateConnectHooks();
             }
 
@@ -77,6 +76,8 @@ public abstract class RelinkTrace extends MenuSession {
     @Test public final void theHdmiAppHearsThatNothingComes() { relink.theHdmiAppHearsThatNothingComes(); }
 
     @Test public final void theReceiverIsAskedOnceWhenNothingComes() { relink.theReceiverIsAskedOnceWhenNothingComes(); }
+
+    @Test public final void theReceiverIsAskedAgainAfterAPlugAndAfterAnotherMode() { relink.theReceiverIsAskedAgainAfterAPlugAndAfterAnotherMode(); }
 
     @Test public final void inDoubtThereIsAPicture() { relink.inDoubtThereIsAPicture(); }
 

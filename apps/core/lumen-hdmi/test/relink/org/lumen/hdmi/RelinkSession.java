@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.signal.ReceiverLooks;
 import org.lumen.testkit.AppProcess;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -35,7 +36,7 @@ public final class RelinkSession {
 
     /** One projector and its app. */
     public interface World {
-        /** The app starts: its input window and its relink. */
+        /** The app starts: its input window, and its relink as the app itself starts it. */
         void starts();
 
         void pass(long ms);
@@ -56,8 +57,8 @@ public final class RelinkSession {
     private int source = APPS;
     /** The vendor takes no other source. */
     private boolean refuses;
-    /** So many times the receiver was asked what it sees. */
-    private int looks;
+    /** What the receiver was asked for the problem report, through the signal panel of the app. */
+    private ReceiverLooks receiver;
 
     /** {@code process}: the static fields of {@link HdmiRelink}, seen before its first start. */
     public RelinkSession(Application app, World world, AppProcess process) {
@@ -92,8 +93,8 @@ public final class RelinkSession {
         source = APPS;
         world.answers(source, stored.get(source));
         HdmiApp.install(app);
+        receiver = new ReceiverLooks(app);
         world.starts();
-        HdmiRelink.onNoSignal(() -> looks++);
         shows();
         order.clear();
     }
@@ -102,6 +103,7 @@ public final class RelinkSession {
     public void stop() {
         ReflectionHelpers.<List<?>>getField(InputWindow.get(), "listeners").clear();
         HdmiApp.forget();
+        ReceiverLooks.gone();
         process.end();
     }
 
@@ -228,22 +230,59 @@ public final class RelinkSession {
 
     /** One question can hold the receiver for a moment: once in a session, and never while something comes. */
     public void theReceiverIsAskedOnceWhenNothingComes() {
-        looks = 0;
         nothingComes();
-        assertThat(looks).isEqualTo(1);
+        assertThat(receiver.ports).containsExactly(0);
         world.pass(30_000);
         signal(HdmiLink.STABLE);
         signal(NONE);
         world.pass(12_000);
-        assertWithMessage("once in a session").that(looks).isEqualTo(1);
+        assertWithMessage("once in a session").that(receiver.ports).containsExactly(0);
         shows();
-        shows(HDMI_1);
-        world.pass(12_000);
-        assertWithMessage("the next session").that(looks).isEqualTo(2);
-        signal(HdmiLink.STABLE);
         shows(HDMI_2);
+        world.pass(12_000);
+        assertWithMessage("the next session").that(receiver.ports).containsExactly(0, 1).inOrder();
+        signal(HdmiLink.STABLE);
+        shows(HDMI_1);
         world.pass(30_000);
-        assertWithMessage("a picture").that(looks).isEqualTo(2);
+        assertWithMessage("a picture").that(receiver.ports).hasSize(2);
+    }
+
+    /** The cable of {@code source} goes in or out, as the vendor tells it. */
+    private void cable(int source, boolean in) {
+        HdmiRelink.onTvEvent(TvEvents.HOT_PLUG, "deviceId:" + source + ",state:" + (in ? 1 : 0));
+        world.pass(100);
+    }
+
+    /** The user chooses another HDMI mode in the menu: the vendor writes it, and Lumen hears of it only by its read. */
+    private void mode(int version) {
+        edid(version);
+        world.pass(4_000);
+    }
+
+    /** What was seen before says nothing about a cable that came later, or about the source's answer to another EDID. */
+    public void theReceiverIsAskedAgainAfterAPlugAndAfterAnotherMode() {
+        nothingComes();
+        world.pass(20_000);
+        assertThat(receiver.ports).hasSize(1);
+        cable(HDMI_1, false);
+        cable(HDMI_2, true);
+        world.pass(20_000);
+        assertWithMessage("no cable came into this input").that(receiver.ports).hasSize(1);
+        cable(HDMI_1, true);
+        world.pass(7_000);
+        assertWithMessage("its source needs its time").that(receiver.ports).hasSize(1);
+        world.pass(5_000);
+        assertWithMessage("the plug").that(receiver.ports).hasSize(2);
+        world.pass(30_000);
+        assertWithMessage("once for it").that(receiver.ports).hasSize(2);
+        mode(COMPATIBLE);
+        mode(ENHANCED);
+        assertWithMessage("not in between").that(receiver.ports).hasSize(2);
+        world.pass(12_000);
+        assertWithMessage("another mode and back").that(receiver.ports).hasSize(3);
+        world.pass(30_000);
+        assertThat(receiver.ports).containsExactly(0, 0, 0);
+        assertWithMessage("no version is written for it").that(stored.get(HDMI_1)).isEqualTo(ENHANCED);
     }
 
     /** What may be a picture is never covered: an unstable signal, one whose event was lost, a projector that sleeps, another input. */

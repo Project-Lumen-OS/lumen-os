@@ -202,11 +202,8 @@ public final class SignalState {
      * (image/lumen_hdmirx.sh, ports.txt). Nothing on a model without a receiver and without an HDMI input on screen.
      */
     void lookAtInputs() {
-        if (hasReceiver()) askReceiver(0, i -> { });
-    }
-
-    private void askReceiver(long maxAge, Consumer<HdmiRxInfo> cb) {
-        receiver.ask(maxAge, cb);
+        if (!hasReceiver()) return;
+        receiver.look();
         keepUntil = host.now() + KEEP_MS;
         step();
     }
@@ -246,7 +243,11 @@ public final class SignalState {
      */
     public HdmiRxInfo readReceiver(long maxAge, long waitMs) throws InterruptedException {
         if (!hasReceiver()) return null;
-        return await(waitMs, cb -> askReceiver(maxAge, cb), () -> null);
+        return await(waitMs, cb -> {
+            receiver.ask(maxAge, cb);
+            keepUntil = host.now() + KEEP_MS;
+            step();
+        }, () -> null);
     }
 
     private <T> T await(long waitMs, Consumer<Consumer<T>> question, Supplier<T> late)

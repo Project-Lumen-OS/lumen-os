@@ -5,6 +5,7 @@ import org.junit.After;
 import org.junit.Test;
 import org.lumen.hdmi.HdmiRelink;
 import org.lumen.hdmi.RelinkSession;
+import org.lumen.projector.AppStep;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.Mt9681Unit;
 import org.lumen.projector.hal.FakeVendor;
@@ -29,7 +30,7 @@ public final class Mt9681RelinkTest extends Mt9681Evening {
                 @Override public void starts() {
                     Mt9681Unit.newProcess();
                     Mt9681InputWindow.install(app);
-                    HdmiRelink.install(app, new Mt9681RelinkHost());
+                    AppStep.run(app, "HdmiRelink");
                     VendorEvents.install();
                 }
 
@@ -71,6 +72,8 @@ public final class Mt9681RelinkTest extends Mt9681Evening {
     @Test public void theHdmiAppHearsThatNothingComes() { everywhere(RelinkSession::theHdmiAppHearsThatNothingComes); }
 
     @Test public void theReceiverIsAskedOnceWhenNothingComes() { everywhere(RelinkSession::theReceiverIsAskedOnceWhenNothingComes); }
+
+    @Test public void theReceiverIsAskedAgainAfterAPlugAndAfterAnotherMode() { everywhere(RelinkSession::theReceiverIsAskedAgainAfterAPlugAndAfterAnotherMode); }
 
     @Test public void inDoubtThereIsAPicture() { everywhere(RelinkSession::inDoubtThereIsAPicture); }
 

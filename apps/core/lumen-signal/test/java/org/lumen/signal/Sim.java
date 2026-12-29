@@ -68,6 +68,8 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
     /** the receiver's report now, null = the bridge has none; when it was asked and when it dumped */
     public HdmiRxInfo report;
     public final List<Long> asks = new ArrayList<>(), dumps = new ArrayList<>();
+    /** the ports that a dump of the receiver was to write down as silent */
+    public final List<Integer> silent = new ArrayList<>();
     public final List<Call> calls = new ArrayList<>();
     /** Android's display mode now, when Android was asked for it, and the lines of the log */
     public Rate screen = Rate.centi(6000, 0);
@@ -215,7 +217,7 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
 
     // ---- the receiver
 
-    @Override public void ask(Consumer<ReceiverReport.Answer> cb) {
+    @Override public void ask(int silent, Consumer<ReceiverReport.Answer> cb) {
         asks.add(now);
         if (now - lastDump < BRIDGE_GAP_MS) {
             at(now + 40, () -> cb.accept(ReceiverReport.Answer.BUSY));
@@ -223,6 +225,7 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
         }
         lastDump = now;
         dumps.add(now);
+        if (silent != ReceiverReport.NO_PORT) this.silent.add(silent);
         HdmiRxInfo r = report;
         at(now + bridgeMs, () -> cb.accept(ReceiverReport.Answer.of(r)));
     }

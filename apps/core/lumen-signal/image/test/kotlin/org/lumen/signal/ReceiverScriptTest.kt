@@ -123,22 +123,22 @@ class ReceiverScriptTest {
         nothingAsked()
     }
 
-    /** What a source without a picture could read, for the problem report. The md5 is that of the vendor's file. */
-    @Test fun aCableWithoutAClockIsWrittenDownForTheReport() {
-        dump = "hb_hdmirx_yuv420_4k60.txt"
-        assertThat(ask("hb-1")).isEqualTo("ok")
-        assertWithMessage("every cable has its clock").that(unit.has(PORTS)).isFalse()
+    /** Nothing comes on [port] of the receiver, and the app wants it written down. */
+    private fun look(second: Int, port: Int = 0, change: (String) -> String): List<String> {
+        heard = change
+        uptime("$second.00")
+        assertThat(ask("hb-$second-look$port")).isEqualTo("ok")
+        return unit.lines(PORTS)
+    }
 
-        fun ports(second: Int, change: (String) -> String): List<String> {
-            heard = change
-            uptime("$second.00")
-            assertThat(ask("hb-$second")).isEqualTo("ok")
-            return unit.lines(PORTS)
-        }
-        val silent = { log: String -> log.replace("Input clock stable", "Input clock unstable") }
-        val black = ports(9010, silent)
-        assertThat(black).containsExactly(
-            "asked at 9010 s of uptime, hb-9010",
+    private fun silent(log: String) = log.replace("Input clock stable", "Input clock unstable")
+    private fun unplugged(log: String) = silent(log).replace("5V cable detected: 1", "5V cable detected: 0")
+
+    /** What a source without a picture could read, for the problem report. The md5 is that of the vendor's file. */
+    @Test fun aSilentPortIsWrittenDownForTheReport() {
+        dump = "hb_hdmirx_yuv420_4k60.txt"
+        assertThat(look(9010, change = ::silent)).containsExactly(
+            "asked at 9010 s of uptime, nothing comes on port 0, hb-9010-look0",
             "port 0: 5 V 1, clock unstable, EDID HDMI 2.0, 256 bytes, md5 4a53662e60c6a7956565d64b0dab5f08",
             "port 1: 5 V 1, clock unstable, EDID HDMI 2.0, 256 bytes, md5 0ef6a0884917e42310c1eb23119a466b",
             "port 2: 5 V 0, clock unstable, no EDID",
@@ -146,12 +146,52 @@ class ReceiverScriptTest {
             "bEnableHPDInvert 0", "u8EARCSupportMode 2", "u8EARCTXConnectState ARC_MODE",
         ).inOrder()
         assertThat(PosixFilePermissions.toString(Files.getPosixFilePermissions(unit.file(PORTS)))).isEqualTo("rw-r--r--")
-        assertWithMessage("the log of the kernel is not left behind").that(unit.has("/dev/lumen_hdmirx/dump")).isFalse()
-        assertWithMessage("a picture leaves it").that(ports(9020) { it }).isEqualTo(black)
+        assertWithMessage("the panel gets its lines all the same").that(info).containsAtLeast("token hb-9010-look0", "Color space YUV420")
+        assertWithMessage("nothing else is left behind").that(unit.file("/dev/lumen_hdmirx").toFile().list()).asList().containsExactly("info.txt", "last", "ports.txt")
+    }
 
-        assertThat(ports(9030) { silent(it).replace("D8 5D C4", "00 00 00") }[1]).startsWith("port 0: 5 V 1, clock unstable, EDID HDMI 1.4, 256 bytes, md5 ")
-        assertWithMessage("no md5 of a part").that(ports(9040) { log -> silent(log).lines().filterNot { "] 0B: " in it }.joinToString("\n") }[1])
-            .isEqualTo("port 0: 5 V 1, clock unstable, EDID not read whole")
+    private fun port0(second: Int, change: (String) -> String) = look(second, change = change).last { it.startsWith("port 0") }.substringAfter("unstable, ")
+
+    @Test fun theEdidIsNamedByItsBlocks() {
+        dump = "hb_hdmirx_yuv420_4k60.txt"
+        assertThat(port0(9010) { silent(it).replace("D8 5D C4", "00 00 00") }).startsWith("EDID HDMI 1.4, 256 bytes, md5 ")
+        // the FreeSync files of the G0147: one block by byte 126, two by the block of the HDMI Forum
+        assertThat(port0(9020) { silent(it).replace("08: 02 03 55 F2 57 05 84", "08: 02 03 55 F2 E2 78 02") }).startsWith("EDID HDMI 2.0, 384 bytes, md5 ")
+        assertWithMessage("no md5 of a part").that(port0(9030) { log -> silent(log).lines().filterNot { "] 0B: " in it }.joinToString("\n") }).isEqualTo("EDID not read whole")
+    }
+
+    /** HDMI is opened once more with the cable out, and then the report is sent. */
+    @Test fun whatWasSeenWithTheCableInIsNotCovered() {
+        dump = "hb_hdmirx_yuv420_4k60.txt"
+        val cable = look(9010, change = ::silent)
+        val both = look(9020, change = ::unplugged)
+        assertThat(both.take(cable.size)).isEqualTo(cable)
+        assertThat(both.drop(cable.size).take(2)).containsExactly(
+            "asked at 9020 s of uptime, nothing comes on port 0, hb-9020-look0",
+            "port 0: 5 V 0, clock unstable, EDID HDMI 2.0, 256 bytes, md5 4a53662e60c6a7956565d64b0dab5f08").inOrder()
+
+        var all = both
+        for (i in 3..21) all = look(9000 + 10 * i, change = ::unplugged)
+        val asked = all.filter { it.startsWith("asked at ") }
+        assertWithMessage("the last 20").that(asked).hasSize(20)
+        assertThat(asked.first()).startsWith("asked at 9020 s")
+        assertThat(asked.last()).startsWith("asked at 9210 s")
+        assertThat(all).hasSize(20 * cable.size)
+    }
+
+    /** On the Z9X with a picture two ports that are no input of the projector read 5 V and no clock. The open panel asks every 1 to 5 s. */
+    @Test fun thePanelAndCoreWriteNothingDown() {
+        assertThat(unit.has(PORTS)).isFalse()
+        assertThat(ask("z9x-1")).isEqualTo("ok")
+        assertThat(unit.has(PORTS)).isFalse()
+        val before = look(9010, port = 2, change = ::silent)
+        assertThat(before.first()).isEqualTo("asked at 9010 s of uptime, nothing comes on port 2, hb-9010-look2")
+        for (change in listOf<(String) -> String>({ it }, ::silent, ::unplugged)) {
+            heard = change
+            uptime("${unit.read("/proc/uptime").substringBefore(".").toInt() + 5}.00")
+            assertThat(ask("z9x-${unit.read("/proc/uptime").substringBefore(".")}")).isEqualTo("ok")
+            assertThat(unit.lines(PORTS)).isEqualTo(before)
+        }
     }
 
     private fun refused(token: String) {
