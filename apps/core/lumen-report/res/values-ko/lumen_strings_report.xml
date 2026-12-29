@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">보내지 않음</string>
     <string name="lumen_report_exc_accounts">계정, 이메일 주소, 전화번호</string>
     <string name="lumen_report_exc_network">Wi-Fi 네트워크 이름, IP 및 MAC 주소</string>
-    <string name="lumen_report_exc_serial">일련번호. 통계가 켜져 있으면 대신 4자리 코드를 보내며, 코드로는 번호를 알아낼 수 없습니다</string>
+    <string name="lumen_report_exc_serial">일련번호: 대신 이 프로젝터의 임의 ID 사용. 통계가 켜져 있으면 4자리 코드도 보내며, 코드로는 번호를 알아낼 수 없습니다</string>
     <string name="lumen_report_exc_apps">직접 설치한 앱의 로그</string>
     <string name="lumen_report_exc_files">사진, 파일, 비밀번호</string>
     <string name="lumen_report_footer">보고서는 30일 동안 보관됩니다. Lumen OS 개발자만 열어 볼 수 있습니다.</string>

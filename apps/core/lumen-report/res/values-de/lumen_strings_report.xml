@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">Wird nie gesendet</string>
     <string name="lumen_report_exc_accounts">Konten, E-Mail-Adressen und Telefonnummern</string>
     <string name="lumen_report_exc_network">WLAN-Namen, IP- und MAC-Adressen</string>
-    <string name="lumen_report_exc_serial">Seriennummer. Bei eingeschalteter Statistik geht stattdessen ein Code aus 4 Zeichen mit, der sich nicht zurückrechnen lässt</string>
+    <string name="lumen_report_exc_serial">Seriennummer: stattdessen eine zufällige ID dieses Projektors. Bei eingeschalteter Statistik auch ein Code aus 4 Zeichen, der sich nicht zurückrechnen lässt</string>
     <string name="lumen_report_exc_apps">Protokolle selbst installierter Apps</string>
     <string name="lumen_report_exc_files">Fotos, Dateien und Passwörter</string>
     <string name="lumen_report_footer">Der Bericht wird 30 Tage aufbewahrt. Nur der Lumen OS-Entwickler kann ihn öffnen.</string>

@@ -25,8 +25,8 @@ number itself never leaves the projector. The details and the math: `docs/privac
 
 **Problem reports** (only automatic ones need your switch; you can also send one yourself). Logs of the projector with
 the serial number, MAC and IP addresses, names of networks and devices, account names and tokens removed on the projector before sending. A pulled
-plug makes no report, the projector only counts it. While statistics are on, a report also has the unit (above), automatic or sent by you, so that a
-projector is counted by it too. With statistics off it does not. The unit is not kept with the report. Kept 30 days.
+plug makes no report, the projector only counts it. Every report has a random id of this projector, made for the reports alone. While statistics are on, it
+also has the unit (above), automatic or sent by you, so that a projector is counted by it too. With statistics off it does not. The unit is not kept with the report. Kept 30 days.
 
 **HDMI reports** (only when you press "Send EDID and CEC logs for analysis" in CEC tools or EDID info, never by
 themselves). Before anything goes, a screen lists every value that will be sent: the model, the Lumen OS and stock

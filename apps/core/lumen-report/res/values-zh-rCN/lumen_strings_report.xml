@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">永不发送</string>
     <string name="lumen_report_exc_accounts">账号、电子邮件地址和电话号码</string>
     <string name="lumen_report_exc_network">Wi-Fi 网络名称、IP 和 MAC 地址</string>
-    <string name="lumen_report_exc_serial">序列号。开启统计时会改为发送 4 位代码，无法由代码还原序列号</string>
+    <string name="lumen_report_exc_serial">序列号：改用本投影仪的随机 ID。开启统计时还会发送 4 位代码，无法由代码还原序列号</string>
     <string name="lumen_report_exc_apps">您自己安装的应用的日志</string>
     <string name="lumen_report_exc_files">照片、文件和密码</string>
     <string name="lumen_report_footer">报告保留 30 天，只有 Lumen OS 开发者可以打开。</string>
