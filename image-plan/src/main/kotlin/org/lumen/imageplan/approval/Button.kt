@@ -27,16 +27,21 @@ internal object Button {
 
 /**
  * What the owner has filled in when he pressed, as it stands above his run, see `run-name` in release.yml. [models] are the words of the form: models, families, brands or `all`. Whoever goes on with
- * images that were made before fills in the same again, so every run says for which models and which kind it was pressed.
+ * images that were made before fills in the same again, so every run says for which models and which kind it was pressed. [store] is what goes into Lumen Store, for a press of that kind alone, which has one way of delivery.
  */
-internal data class Pressed(val kind: String, val models: Set<String>, val delivery: String, val version: String) {
-    override fun toString() = "$kind ${models.joinToString(" ")}, delivery $delivery, version $version"
+internal data class Pressed(val kind: String, val models: Set<String>, val delivery: String, val version: String, val store: Set<String> = emptySet()) {
+    override fun toString() = if (kind == STORE) "$kind ${store.joinToString(" ")} for ${models.joinToString(" ")}, version $version" else "$kind ${models.joinToString(" ")}, delivery $delivery, version $version"
 
     companion object {
+        const val STORE = "store"
+        private val OF_STORE = Regex("release store ([a-z0-9, -]{2,200}) for ([a-z0-9, -]{2,400}), version (${StorePress.AUTO}|${StorePress.BACK}), from [A-Za-z0-9._/-]{1,100}")
         private val TITLE = Regex("release (beta|stable|trial) ([a-z0-9, -]{2,400}), delivery ([a-z_]{2,20}), version ([A-Za-z0-9.-]{1,20}), from [A-Za-z0-9._/-]{1,100}")
 
         /** The one above a run with this [title], null if no form of the button gives such a title. */
         fun read(title: String): Pressed? = TITLE.matchEntire(title)?.destructured?.let { (kind, models, delivery, version) -> Pressed(kind, words(models), delivery, version) }
+            ?: OF_STORE.matchEntire(title)?.destructured?.let { (store, models, version) -> store(words(store), words(models), version) }
+        /** A press for Lumen Store. */
+        fun store(store: Set<String>, models: Set<String>, version: String) = Pressed(STORE, models, "", version, store)
         /** The words of the field `models`, with spaces or commas between them. */
         fun words(models: String): Set<String> = models.split(' ', ',').filter(String::isNotEmpty).toSet()
     }
