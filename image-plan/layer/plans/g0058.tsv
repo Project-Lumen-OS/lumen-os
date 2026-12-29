@@ -64,6 +64,7 @@ file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:o
 file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_dsu_install.rc	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_dsu_install.sh	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.sh	-	0644	0	0	u:object_r:system_file:s0
+directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/security/otacerts.zip	made/devices/g0058/image/otacerts.zip	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -90,7 +91,6 @@ append	-	etc/init/lumen_bt_roles.rc	vendors/xgimi/image/bt_volume.rc	-	-	-	-	-
 file	-	etc/init/lumen_early_mik.rc	devices/g0058/image/lumen_early_mik.rc	-	0644	0	0	u:object_r:system_file:s0
 check	keystone	bin/surfaceflinger	-	-	-	-	-	-
 check	services	.	-	p6	-	-	-	-
-directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/default-permissions/z9x-home-default-permissions.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
