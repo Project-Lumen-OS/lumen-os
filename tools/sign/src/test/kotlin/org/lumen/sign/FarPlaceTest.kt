@@ -7,6 +7,7 @@ import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import java.nio.file.attribute.PosixFilePermissions
 import kotlin.random.Random
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -51,7 +52,8 @@ internal class FarPlaceTest {
     @Test fun `a file that two questions have comes once, and never again`() {
         val big = Random(1).nextBytes(1 shl 20)
         val (one, two) = ask("g0111", big, "one".encodeToByteArray()) to ask("g0063", big, "two".encodeToByteArray())
-        Files.createDirectory(place.resolve(".ask-half"))
+        // Somebody is still at work on it, or was killed there: nobody else can read it, and that ends no look.
+        Lab.closed(place.resolve(".ask-half/ask")).also { Lab.mode(it.parent, "---------") }
         assertThat(answer().second).contains("5 files taken")
         assertThat(asked).containsExactly("g0063", "g0111")
         for (question in listOf(one, two)) {
@@ -63,6 +65,7 @@ internal class FarPlaceTest {
         ask("g0100", big, "three".encodeToByteArray())
         answer()
         assertThat(fetched.size to asked.size).isEqualTo(2 to 3)
+        Lab.mode(place.resolve(".ask-half"), "rwx------")
     }
 
     @Test fun `only the named question is answered, and a look answers none`() {
@@ -119,6 +122,10 @@ internal class FarPlaceTest {
         far.bring(question)
         assertThat(Files.readString(place.resolve(question.name).resolve("answer/g0111/order.tsv"))).isEqualTo("signed")
         assertThat(words.none { ".." in it }).isTrue()
+        // The account that has asked reads the answer and takes it away one day. It is another one than the one that brings it.
+        val answer = place.resolve(question.name).resolve("answer")
+        for ((file, mode) in listOf(answer to "rwxrwxrwx", answer.resolve("g0111") to "rwxrwxrwx", answer.resolve("g0111/order.tsv") to "rw-r--r--", answer.resolveSibling("answer.tsv") to "rw-r--r--"))
+            assertThat(PosixFilePermissions.toString(Files.getPosixFilePermissions(file))).isEqualTo(mode)
         place.resolve(question.name).wipe()
         assertThat(far.questions()).isEmpty()
         far.questions()
