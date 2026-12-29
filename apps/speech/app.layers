@@ -1,0 +1,12 @@
+# Recipe of the speech recognition of Lumen (org.lumen.speech) for a projector without the one of Google: an app of Lumen Store, no image has it. One
+# package for every projector. Its library for the processor is the one that the project sherpa-onnx gives out (speech-sherpa-onnx in inputs.lock, NOTICE).
+app       LumenSpeech
+# the shared texts (apps/core/lumen-common-strings): every text two places show, once
+module    lumen-common-strings
+module    lumen-ui
+# the one download of a large file (apps/core/lumen-download): the pack of a language
+module    lumen-download
+# the switch "No contact with Lumen servers" in front of our copy of the packs (apps/core/lumen-privacy)
+module    lumen-privacy
+top       apps/speech
+skip      build/ store/ test/ *.apk README*.md .DS_Store app.layers

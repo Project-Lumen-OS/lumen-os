@@ -4,11 +4,13 @@ package org.lumen.projector.voice;
 import android.content.Context;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.FeatureStore;
 import org.lumen.projector.Family;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.home.HomeSearch;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.voice.VoiceHost;
@@ -25,9 +27,13 @@ public final class AssistantHost implements VoiceHost {
 
     @Override public boolean has(Context c, FeatureId row) { return ProjectorMenu.store(c).profile().has(row); }
 
+    @Override public FeatureStore values(Context c) { return ProjectorMenu.store(c); }
+
     @Override public void autofocus(Context c) { Family.keys().autofocus(c); }
 
     @Override public void keystone(Context c) { Family.keys().keystone(c); }
+
+    @Override public void sleep(Context c) { PowerActions.sleep("voice"); }
 
     @Override public void openMenu(Context c, String section) {
         if (section == null) QuickPanel.toggle(c); else QuickPanel.show(c, section);

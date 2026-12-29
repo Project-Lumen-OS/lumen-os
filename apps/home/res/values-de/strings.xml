@@ -44,7 +44,7 @@
     <string name="kb_title">Tastatur</string>
     <string name="kb_get_app">Tastatur für %1$s holen</string>
     <string name="kb_no_store">Installiere eine Tastatur-App von einem USB-Stick: Apps &gt; Von USB installieren.</string>
-    <string name="voice_none">Die Sprachsuche braucht eine Spracherkennungs-App. Bitte tippe deine Suche.</string>
+    <string name="voice_none">Zum Sprechen installieren Sie Lumen Speech aus dem Lumen Store. Oder tippen Sie die Suche ein.</string>
     <string name="cz_hidden_apps">Ausgeblendete Apps</string>
     <string name="cz_continue">Weiterschauen auf der Startseite</string>
     <string name="safe_mode_title">Lumen Home hatte ein Problem</string>

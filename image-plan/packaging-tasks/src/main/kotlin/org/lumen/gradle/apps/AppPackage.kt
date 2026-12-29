@@ -44,7 +44,7 @@ abstract class AppPackage : DefaultTask() {
     /** [AppResources.compiled] */
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val resources: DirectoryProperty
 
-    /** The output of NativeLibraries for the one app that has code for the processor. */
+    /** The output of NativeLibraries or GivenLibrary for an app that has code for the processor. */
     @get:InputDirectory @get:Optional @get:PathSensitive(PathSensitivity.RELATIVE) abstract val libraries: DirectoryProperty
     @get:Internal abstract val sdk: DirectoryProperty
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) val sdkFiles get() = sdk.map { SdkFiles(it.asFile).all.values }

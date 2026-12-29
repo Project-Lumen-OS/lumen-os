@@ -4,6 +4,7 @@ package org.lumen.gradle.apps
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
+import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
@@ -63,6 +64,41 @@ abstract class NativeLibraries : NdkTask() {
             throw failure
         } finally {
             work.erase()
+        }
+    }
+}
+
+/**
+ * The code of an app for the processors of the projectors as its makers have compiled it, out of an archive of `inputs.lock` whose SHA-256 is asked before it is opened. It is held to the same questions as
+ * code of our own. Leaves `<abi>/lib<name>.so`.
+ */
+@CacheableTask
+abstract class GivenLibrary : DefaultTask() {
+    @get:Input abstract val app: Property<String>
+
+    /** The name for System.loadLibrary: that of the makers may have signs that no library here has. */
+    @get:Input abstract val library: Property<String>
+
+    /** One directory with a directory for each processor, and one library in each. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories abstract val given: ConfigurableFileCollection
+    @get:OutputDirectory abstract val destination: DirectoryProperty
+
+    @TaskAction
+    fun take() {
+        val out = destination.get().asFile.fresh()
+        val faults = mutableListOf<String>()
+        val files = given.singleFile.sorted()
+        for ((abi, libraries) in files.groupBy { it.first.substringBefore('/') }) {
+            val name = "$abi/lib${library.get()}.so"
+            val file = libraries.singleOrNull()?.second ?: throw GradleException("${app.get()}: $abi has not one library but ${libraries.joinToString { it.first }}")
+            NativeLibrary.fault(name, file.readBytes())?.let { faults += "$name: $it" }
+            file.copyTo(out.resolve(name).apply { parentFile.mkdirs() })
+            logger.lifecycle("NATIVE ${InputStore.sha256(file)} $name")
+        }
+        faults += NativeLibrary.incomplete(files.map { "${it.first.substringBefore('/')}/lib${library.get()}.so" })
+        if (faults.isNotEmpty()) {
+            out.erase()
+            throw GradleException("${app.get()}: ${faults.joinToString("; ")}")
         }
     }
 }

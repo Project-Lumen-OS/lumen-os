@@ -50,6 +50,8 @@ final class SpeechTurnTest {
         @Override public void onText(String text) { log.add("TEXT " + text); }
 
         @Override public void onEnd(End why) { log.add("END " + why); }
+
+        @Override public long settled(String text) { return text.startsWith("громче") ? 700 : text.equals("стоп") ? 0 : -1; }
     });
 
     /** A clock that stands until the test moves it. */
@@ -112,6 +114,87 @@ final class SpeechTurnTest {
         turn.failed(End.OTHER);                     // whatever comes now belongs to no turn
         turn.partial("ютуб");
         assertThat(heard()).isEmpty();
+    }
+
+    /** A whole command is done while the key is still held, as soon as nothing follows it. */
+    @Test
+    void aWholeCommandDoesNotWaitForTheKey() {
+        hold();
+        turn.partial("громче");
+        time.pass(600);
+        turn.partial("громче");                      // the same words again are nothing new
+        time.pass(99);
+        assertThat(turn.active()).isTrue();
+        time.pass(1);
+        assertThat(heard()).containsExactly("PARTIAL громче", "PARTIAL громче", "cancel", "TEXT громче").inOrder();
+        assertThat(turn.active()).isFalse();
+        turn.release();
+        turn.heard("громче");
+        assertThat(heard()).isEmpty();
+    }
+
+    @Test
+    void wordsThatGoOnAreWaitedFor() {
+        hold();
+        turn.partial("громче");
+        time.pass(699);
+        turn.partial("включи громче воды");
+        time.pass(5_000);
+        assertThat(turn.active()).isTrue();
+        turn.release();
+        assertThat(heard()).containsExactly("PARTIAL громче", "PARTIAL включи громче воды", "stop").inOrder();
+    }
+
+    /** With the key up a whole command waits for no final text, unless its words are so new that more may follow. */
+    @Test
+    void theReleaseEndsAWholeCommandAtOnce() {
+        hold();
+        turn.partial("громче");
+        time.pass(SpeechTurn.STOOD_MS);
+        turn.release();
+        assertThat(heard()).containsExactly("PARTIAL громче", "cancel", "TEXT громче").inOrder();
+        hold();
+        turn.partial("громче");
+        time.pass(SpeechTurn.STOOD_MS - 1);
+        turn.release();
+        turn.heard("громче на двадцать");
+        assertThat(heard()).containsExactly("PARTIAL громче", "stop", "TEXT громче на двадцать").inOrder();
+        time.pass(5_000);
+        assertThat(heard()).isEmpty();
+    }
+
+    /** Words that need no time to stand are done at once. */
+    @Test
+    void wordsMayBeWholeAtOnce() {
+        hold();
+        turn.partial("стоп");
+        time.pass(0);
+        assertThat(heard()).containsExactly("PARTIAL стоп", "cancel", "TEXT стоп").inOrder();
+        hold();
+        turn.partial("стоп");
+        time.now += SpeechTurn.STOOD_MS;             // the release comes before the clock has told of it
+        turn.release();
+        assertThat(heard()).containsExactly("PARTIAL стоп", "cancel", "TEXT стоп").inOrder();
+        SpeechTurn.Listener waits = new SpeechTurn.Listener() {
+            @Override public void onListening() { }
+            @Override public void onLevel(float rmsDb) { }
+            @Override public void onPartial(String text) { }
+            @Override public void onText(String text) { }
+            @Override public void onEnd(End why) { }
+        };
+        assertThat(waits.settled("стоп")).isLessThan(0L);   // the search of Lumen Home: every word may be followed by another one
+    }
+
+    /** A tap has no key that goes up: there a silence ends the turn, as before. */
+    @Test
+    void aTapIsEndedByTheSilence() {
+        turn.start(RU, false);
+        turn.pack(RU, Pack.READY);
+        log.clear();
+        turn.partial("громче");
+        time.pass(1_000);
+        assertThat(heard()).containsExactly("PARTIAL громче");
+        assertThat(turn.active()).isTrue();
     }
 
     /** The key pressed again before the answer: the first turn is over, and nothing of it reaches the second. */
@@ -410,6 +493,11 @@ final class SpeechTurnTest {
         assertThat(SpeechTurn.recognizer(katniss, Arrays.asList(katniss, google))).isEqualTo(google);
         assertThat(SpeechTurn.recognizer(null, Arrays.asList(google))).isEqualTo(google);
         assertThat(SpeechTurn.recognizer(katniss, Arrays.asList(katniss))).isNull();
+        String own = "org.lumen.speech/org.lumen.speech.SpeechService";
+        assertThat(SpeechTurn.recognizer(null, Arrays.asList(own, katniss))).isEqualTo(own);
+        assertThat(SpeechTurn.recognizer(null, Arrays.asList(own, google))).isEqualTo(google);     // somebody has installed that one
+        assertThat(SpeechTurn.recognizer(own, Arrays.asList(own, google))).isEqualTo(google);
+        assertThat(SpeechTurn.recognizer(own, Arrays.asList(own))).isEqualTo(own);
         assertThat(SpeechTurn.recognizer("gone/.Service", Collections.emptyList())).isNull();
     }
 

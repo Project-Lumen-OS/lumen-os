@@ -97,7 +97,30 @@ public final class AppMatcher {
         alias("com.google.android.apps.tv.launcherx,org.lumen.home", "лаунчер", "launcher");
     }
 
+    /** Names of other makers as they sound in Russian: a device on an HDMI input says them in Latin letters only. */
+    private static final Map<String, String> SOUNDS = Map.ofEntries(Map.entry("плейстейшн", "playstation"), Map.entry("плейстейшен", "playstation"), Map.entry("плойка", "playstation"),
+            Map.entry("плойку", "playstation"), Map.entry("иксбокс", "xbox"), Map.entry("икс бокс", "xbox"), Map.entry("нинтендо", "nintendo"), Map.entry("свитч", "switch"), Map.entry("свич", "switch"),
+            Map.entry("эпл тв", "apple tv"), Map.entry("эппл тв", "apple tv"), Map.entry("хромкаст", "chromecast"), Map.entry("стим дек", "steam deck"));
+
     private AppMatcher() {}
+
+    /** The spoken names of the apps that are known by name. */
+    static Set<String> names() { return ALIASES.keySet(); }
+
+    /**
+     * The device on an input that {@code spoken} means ("плейстейшн", "xbox"), null for none. {@code named}: the inputs with something on
+     * them, {@link App#pkg} is the port and {@link App#label} the name that the device gives itself, "PlayStation 5".
+     */
+    static App device(String spoken, List<App> named) {
+        String s = Commands.normalize(spoken);
+        String said = latin(SOUNDS.getOrDefault(s, s));
+        if (said.length() < 4) return null;
+        for (App a : named) {
+            String name = latin(Commands.normalize(a.label));
+            if (!name.isEmpty() && (name.contains(said) || distance(name, said) <= Math.min(name.length(), said.length()) / 5)) return a;
+        }
+        return null;
+    }
 
     /** The best match for {@code spoken}, or null when nothing is close enough. */
     public static App match(String spoken, List<App> apps) {

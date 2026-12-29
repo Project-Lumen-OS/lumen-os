@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translation of res/values/strings.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="app_name">Lumen Speech</string>
+    <string name="about">Проектор сам превращает вашу речь в текст. Сказанное никуда не отправляется.</string>
+    <string name="not_offered">Этого языка пока нет. Можно говорить на этих:</string>
+    <string name="downloaded">Скачан</string>
+    <string name="ask">%1$s для голосового управления</string>
+    <string name="ask_words">Нужно один раз скачать %1$s. Потом всё работает без интернета, а сказанное остаётся на проекторе.</string>
+    <string name="download">Скачать</string>
+    <string name="delete">Удалить %1$s?</string>
+    <string name="no_microphone">Без микрофона проектор вас не услышит. Разрешите его для Lumen Speech в настройках Android.</string>
+    <string name="downloading">Скачивается: %1$s</string>
+    <string name="done">Готово. Зажмите кнопку микрофона и говорите.</string>
+    <string name="failed">Скачать не получилось. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="no_room">На проекторе слишком мало свободного места.</string>
+</resources>

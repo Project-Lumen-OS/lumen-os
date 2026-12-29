@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translation of res/values/strings.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="app_name">Lumen Speech</string>
+    <string name="about">Der Projektor macht aus Ihren Worten selbst Text. Was Sie sagen, verlässt ihn nie.</string>
+    <string name="not_offered">Diese Sprache gibt es noch nicht. Diese können Sie sprechen:</string>
+    <string name="downloaded">Geladen</string>
+    <string name="ask">%1$s für die Sprachsteuerung</string>
+    <string name="ask_words">%1$s werden einmal geladen. Danach funktioniert alles ohne Internet, und Ihre Worte bleiben auf dem Projektor.</string>
+    <string name="download">Laden</string>
+    <string name="delete">%1$s löschen?</string>
+    <string name="no_microphone">Ohne Mikrofon hört der Projektor Sie nicht. Erlauben Sie es für Lumen Speech in den Android-Einstellungen.</string>
+    <string name="downloading">Wird geladen: %1$s</string>
+    <string name="done">Fertig. Halten Sie die Mikrofontaste und sprechen Sie.</string>
+    <string name="failed">Das Laden hat nicht geklappt. Prüfen Sie die Internetverbindung und versuchen Sie es noch einmal.</string>
+    <string name="no_room">Auf dem Projektor ist zu wenig Platz frei.</string>
+</resources>

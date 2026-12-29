@@ -18,6 +18,11 @@
     <string name="lumen_voice_previous">Назад</string>
     <string name="lumen_voice_focus">Факусую</string>
     <string name="lumen_voice_keystone">Выраўноўваю карцінку</string>
+    <string name="lumen_voice_nothing_plays">Зараз нічога не грае</string>
+    <string name="lumen_voice_not_now">Зараз гэта зрабіць нельга</string>
+    <string name="lumen_voice_not_here">На гэтым праектары такога няма</string>
+    <string name="lumen_voice_eye_menu">Ахова вачэй выключаецца толькі ў меню</string>
+    <string name="lumen_voice_examples">Каманды працуюць па-руску і па-англійску, напрыклад “louder”, “HDMI 1” або “movie mode”</string>
     <string name="lumen_voice_hold_hint">Заціскайце кнопку мікрафона і гаварыце</string>
     <string name="lumen_voice_key_off">Голас прылады</string>
     <string name="lumen_voice_key_on">Gemini</string>

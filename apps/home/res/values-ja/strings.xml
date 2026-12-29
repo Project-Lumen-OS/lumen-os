@@ -44,7 +44,7 @@
     <string name="kb_title">キーボード</string>
     <string name="kb_get_app">キーボードを入手: %1$s</string>
     <string name="kb_no_store">キーボード アプリを USB メモリからインストールしてください: アプリ &gt; USB からインストール。</string>
-    <string name="voice_none">音声検索には音声認識アプリが必要です。検索語を入力してください。</string>
+    <string name="voice_none">音声で検索するには、Lumen Store から Lumen Speech をインストールしてください。文字でも検索できます。</string>
     <string name="cz_hidden_apps">非表示のアプリ</string>
     <string name="cz_continue">ホームの「視聴を続ける」</string>
     <string name="safe_mode_title">Lumen Home で問題が発生しました</string>

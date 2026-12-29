@@ -147,6 +147,13 @@
             android:authorities="org.lumen.home.netservers"
             android:exported="true" />
 
+        <!-- the weather for the voice assistant of the projector app (weather/WeatherDoor) -->
+        <provider
+            android:name=".weather.WeatherDoor"
+            android:authorities="org.lumen.home.weather"
+            android:exported="true"
+            android:permission="org.lumen.home.permission.MIC" />
+
         <!-- ALWAYS enabled (also in classic mode): search. Listening only via VoiceSearchAlias (MIC perm). -->
         <activity
             android:name=".search.SearchActivity"

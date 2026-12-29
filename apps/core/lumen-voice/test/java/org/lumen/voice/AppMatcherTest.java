@@ -98,4 +98,14 @@ final class AppMatcherTest {
     @ParameterizedTest
     @ValueSource(strings = {"кино", "плеер", "видеоплеер", "торренты", "люмен плей", "lumen play", "video player", "torrents"})
     void aPlayerIsLumenPlay(String said) { means(said, WITH_IPTV, PLAY.pkg); }
+
+    /** What a console calls itself on its input, against what is said in the room. */
+    @Test
+    void aDeviceIsFoundByItsName() {
+        List<App> on = Arrays.asList(new App("1", "PlayStation 5"), new App("2", "Xbox Series X"), new App("3", "Apple TV"), new App("4", "Roku"));
+        String[][] said = {{"плейстейшн", "1"}, {"playstation 5", "1"}, {"плойку", "1"}, {"xbox", "2"}, {"икс бокс", "2"}, {"эпл тв", "3"}, {"apple tv", "3"}, {"playstatoin 5", "1"}, {"roku", "4"}};
+        for (String[] s : said) assertWithMessage(s[0]).that(AppMatcher.device(s[0], on).pkg).isEqualTo(s[1]);
+        for (String none : new String[] {"nintendo", "тв", "five", "", "интерстеллар"}) assertWithMessage(none).that(AppMatcher.device(none, on)).isNull();
+        assertThat(AppMatcher.device("xbox", Arrays.asList(new App("1", "")))).isNull();
+    }
 }

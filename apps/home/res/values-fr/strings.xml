@@ -44,7 +44,7 @@
     <string name="kb_title">Clavier</string>
     <string name="kb_get_app">Obtenir un clavier : %1$s</string>
     <string name="kb_no_store">Installez une appli de clavier depuis une clé USB : Applis &gt; Installer depuis une clé USB.</string>
-    <string name="voice_none">La recherche vocale nécessite une appli de reconnaissance vocale. Tapez plutôt votre recherche.</string>
+    <string name="voice_none">Pour parler, installez Lumen Speech depuis Lumen Store. Ou saisissez votre recherche.</string>
     <string name="cz_hidden_apps">Applis masquées</string>
     <string name="cz_continue">Reprendre la lecture sur l’accueil</string>
     <string name="safe_mode_title">Lumen Home a rencontré un problème</string>

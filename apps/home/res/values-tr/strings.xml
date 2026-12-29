@@ -44,7 +44,7 @@
     <string name="kb_title">Klavye</string>
     <string name="kb_get_app">Klavye edinin: %1$s</string>
     <string name="kb_no_store">Bir klavye uygulamasını USB bellekten yükleyin: Uygulamalar &gt; USB’den yükle.</string>
-    <string name="voice_none">Sesli arama için bir konuşma tanıma uygulaması gerekir. Aramanızı yazın.</string>
+    <string name="voice_none">Konuşmak için Lumen Store üzerinden Lumen Speech\'i yükleyin. Ya da aramanızı yazın.</string>
     <string name="cz_hidden_apps">Gizli uygulamalar</string>
     <string name="cz_continue">Ana sayfada izlemeye devam et</string>
     <string name="safe_mode_title">Lumen Home bir sorunla karşılaştı</string>

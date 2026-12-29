@@ -2,16 +2,24 @@
 
 The voice of Lumen, once for everything that listens.
 
-- `SpeechTurn` (plain Java): one turn of speaking, from the key going down to the text. The key ends it, not silence. A
+- `SpeechTurn` (plain Java): one turn of speaking, from the key going down to the text. The key ends it, not silence, and words that are a whole
+  command end it as soon as nothing follows them (`Listener.settled`). A
   language is heard offline, else once online, and a missing language pack is found and fetched. The final text counts, else
   the last words that were shown. Every turn ends once.
 - `SystemRecognizer`: the turn over Android's speech recogniser. It takes the one that the system names, else the next one that
-  is installed, never Google's Assistant app. It asks for the microphone permission and writes no spoken words into the log.
+  is installed, never Google's Assistant app, and Lumen's own ([Lumen Speech](../../speech/README.md)) only where there is no other. It asks for the microphone permission and writes no spoken words into the log.
 - `MicKey`: the mic key of the remote, one rule for every projector app. A key receiver calls `MicKey.key` through its family.
-- `Assistant`: the capsule over the picture (`OrbView`), what the projector does by itself (`Commands`, `AppMatcher`) and the
-  answers (`Speaker`, `Chime`). Anything that it does not know becomes a search in Lumen Home. An app is opened through the child lock
+- `Commands` (plain Java): what the projector understands, in Russian and English: volume, light, picture and sound modes, inputs by number and by the
+  name of the device, apps, playback with a jump by seconds, the sleep timer, sleep, focus, keystone, time, date, weather. `Spoken` brings numbers and HDMI
+  to one writing, and `NearMiss` takes a sentence that was heard a little wrong for the usual command that it is closest to. Never for the sleep of the projector.
+- `MenuOrders` and `ProjectorDeeds`: a command about a row of the menu goes through `FeatureStore` with the checks of the menu, and what the capsule says is what was
+  read after it. The eye protection can be turned on by voice, and only the menu turns it off.
+- `Playback` names the film and jumps in it where the projector app may see the media sessions (`MEDIA_CONTENT_CONTROL`: Z9X, RS 20, T10, HB). Elsewhere a jump is the
+  fast forward key of a remote.
+- `Assistant`: the capsule over the picture (`OrbView`), what the projector does by itself and the
+  answers (`Speaker`, `Chime`). Its rim takes the colors of the voice when the words so far are a command, and after a silence it shows an example. Anything that it does not know becomes a search in Lumen Home. An app is opened through the child lock
   (`ParentalClient.door` of lumen-parental), as its tile in Lumen Home is.
-- `VoiceHost`: what a projector app gives. Autofocus, keystone, the menu, the layer for the capsule and Lumen Home's search.
+- `VoiceHost`: what a projector app gives. The values of the menu, autofocus, keystone, the sleep, the menu, the layer for the capsule and Lumen Home's search.
   `covered` says that the picture belongs to the eye protection or to an auto keystone: then the key does nothing, and what
   was said before is not carried out.
   `Assistant.install(app, host)` at its start is all that an app calls.

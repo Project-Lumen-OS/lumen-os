@@ -28,7 +28,7 @@ An emulator of Android TV 14 takes such a package. A projector with Lumen OS doe
 
 ### LumenAirPlay
 
-The AirPlay receiver comes from the Store, no image has it. It is the one app with code for the processor, and it is built like every other app:
+The AirPlay receiver comes from the Store, no image has it. It has code for the processor, and it is built like every other app:
 
 ```sh
 ./gradlew app -Papp=LumenAirPlay
@@ -42,6 +42,11 @@ The package is `image-plan/build/apps/store/AirPlay.apk`. `./gradlew storeApps` 
 After that the libraries are compiled only when their sources change, one minute on four cores, and they come out of the build cache otherwise. The same sources give the same bytes on every computer. `./gradlew doctor` says what will be fetched.
 
 A new version of one of the four projects is a new row in `inputs.lock` and the same address, size and SHA-256 in `apps/airplay/NOTICE` and its copy in `assets/licenses`. `./gradlew :airplay:check` compares them.
+
+### LumenSpeech
+
+The [speech recognition](../apps/speech/README.md) comes from the Store too: `./gradlew app -Papp=LumenSpeech`, and the package is `image-plan/build/apps/store/Speech.apk`. Its library is not compiled here. The build
+brings the one that the project sherpa-onnx gives out, 36 MB, the row `speech-sherpa-onnx` of `inputs.lock`, compares its SHA-256 and asks it the same questions as code of our own. It needs no NDK.
 
 ## Images
 

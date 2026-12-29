@@ -4,7 +4,7 @@ What the parts do and how they hold together is on one page with a scheme, [ARCH
 
 | folder | what is in it |
 |---|---|
-| `apps/` | the apps of Lumen OS, one folder for each: `home`, `setup`, `files`, `store`, `updater`, `tvinput`, `miracast`, `airplay`, `keyboard`, and `LumenProjector`, which has the quick menu and all settings of the projector |
+| `apps/` | the apps of Lumen OS, one folder for each: `home`, `setup`, `files`, `store`, `updater`, `tvinput`, `miracast`, `airplay`, `speech`, `keyboard`, and `LumenProjector`, which has the quick menu and all settings of the projector |
 | `apps/core/` | modules that several apps share, such as `lumen-ui` (look and theme), `lumen-panel` (windows, pages and rows of the projector app, without a feature), `lumen-menu`, `lumen-hdmi`, `lumen-signal`. Each has its texts, its resources and its tests beside its code |
 | `apps/overlays/` | resource overlays for Android itself |
 | `vendors/<vendor>/` | everything about the projectors of one manufacturer: `hal` (the ways to talk to the hardware) with `hal-tables` (the calls that a firmware knows), `lines`, `platforms` and `firmware` (the families: what the models of one line, one chip or one firmware share), `modules` (what several of its adapters or apps share), `apps` (the sources of the apps that only its projectors have: the installer inside of Lumen OS Live and the eye protection of the MT9681), `app` (no sources, but the recipes of apps for all of its models), `overlays`, `remotes`, `kernel`, `image` |

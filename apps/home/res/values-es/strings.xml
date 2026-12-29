@@ -44,7 +44,7 @@
     <string name="kb_title">Teclado</string>
     <string name="kb_get_app">Obtener un teclado: %1$s</string>
     <string name="kb_no_store">Instala una app de teclado desde una memoria USB: Apps &gt; Instalar desde USB.</string>
-    <string name="voice_none">La búsqueda por voz necesita una app de reconocimiento de voz. Escribe tu búsqueda.</string>
+    <string name="voice_none">Para hablar, instale Lumen Speech desde Lumen Store. O escriba la búsqueda.</string>
     <string name="cz_hidden_apps">Apps ocultas</string>
     <string name="cz_continue">Seguir viendo en Inicio</string>
     <string name="safe_mode_title">Lumen Home ha tenido un problema</string>

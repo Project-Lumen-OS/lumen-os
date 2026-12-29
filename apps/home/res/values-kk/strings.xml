@@ -44,7 +44,7 @@
     <string name="kb_title">Пернетақта</string>
     <string name="kb_get_app">Пернетақта орнату: %1$s</string>
     <string name="kb_no_store">Пернетақта қолданбасын USB жинақтағышынан орнатыңыз: Қолданбалар &gt; USB-ден орнату.</string>
-    <string name="voice_none">Дауыспен іздеу үшін сөйлеуді тану қолданбасы керек. Сұрауды теріп жазыңыз.</string>
+    <string name="voice_none">Дауыспен іздеу үшін Lumen Store дүкенінен Lumen Speech орнатыңыз. Немесе сұрауды теріңіз.</string>
     <string name="cz_hidden_apps">Жасырын қолданбалар</string>
     <string name="cz_continue">Басты бетте көруді жалғастыру</string>
     <string name="safe_mode_title">Lumen Home қатесі орын алды</string>

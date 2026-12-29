@@ -70,7 +70,7 @@
     <!-- %1$s = the UI language, e.g. "русский" -->
     <string name="kb_get_app">Get a keyboard for %1$s</string>
     <string name="kb_no_store">Install a keyboard app from a USB stick: Apps &gt; Install from USB.</string>
-    <string name="voice_none">Voice search needs a speech recognition app. Type your search instead.</string>
+    <string name="voice_none">To speak, install Lumen Speech from Lumen Store. Or type your search.</string>
 
     <!-- customize -->
     <string name="cz_hidden_apps">Hidden apps</string>

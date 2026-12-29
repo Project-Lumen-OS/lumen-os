@@ -18,6 +18,11 @@
     <string name="lumen_voice_previous">前へ</string>
     <string name="lumen_voice_focus">フォーカス中</string>
     <string name="lumen_voice_keystone">画面を補正しています</string>
+    <string name="lumen_voice_nothing_plays">再生中のものはありません</string>
+    <string name="lumen_voice_not_now">今は実行できません</string>
+    <string name="lumen_voice_not_here">このプロジェクターにはその機能がありません</string>
+    <string name="lumen_voice_eye_menu">目の保護はメニューからのみオフにできます</string>
+    <string name="lumen_voice_examples">音声コマンドはロシア語と英語に対応しています。例: 「louder」「HDMI 1」「movie mode」</string>
     <string name="lumen_voice_hold_hint">マイクボタンを押したまま話してください</string>
     <string name="lumen_voice_key_off">端末の声</string>
     <string name="lumen_voice_key_on">Gemini</string>
