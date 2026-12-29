@@ -8,6 +8,7 @@ import org.lumen.about.XgimiFacts;
 import org.lumen.menu.StockFeature;
 import org.lumen.system.UnitModel;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -63,7 +64,7 @@ public final class Device {
 
     private static String features() {
         try {
-            return Files.readString(Path.of(XgimiFacts.CONFIG_ROOT, UnitModel.code(), "feature/feature_2.xml"));
+            return new String(Files.readAllBytes(Path.of(XgimiFacts.CONFIG_ROOT, UnitModel.code(), "feature/feature_2.xml")), StandardCharsets.UTF_8);
         } catch (Exception e) {
             Log.w(TAG, "no feature list: " + e);
             return null;
