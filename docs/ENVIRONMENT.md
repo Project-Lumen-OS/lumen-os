@@ -50,7 +50,7 @@ Some files are too large for Git or come out of an Android build. They are liste
 
 ```sh
 ./gradlew inputs          # which of them are here
-./gradlew fetchInputs     # download everything that is given out, 20 MB, but for the sources of LumenAirPlay (airplay-*), which its build brings
+./gradlew fetchInputs     # download everything that is given out, 20 MB, but for what only LumenAirPlay (airplay-*) and LumenSpeech (speech-*) are made of, which their builds bring
 ./gradlew fetchInputs -Pinputs=framework-headers     # only this one
 ```
 
