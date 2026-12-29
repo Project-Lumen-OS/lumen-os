@@ -2,7 +2,6 @@
 package org.lumen.imageplan.imagepolicy
 
 import java.util.concurrent.ConcurrentHashMap
-import org.lumen.imageplan.systemlayer.LayerWords
 import org.lumen.models.VersionCode
 
 private const val ROOT = "system/"
@@ -97,7 +96,7 @@ internal class VersionRule(row: Row) : WantingRule(row) {
     }
 
     companion object {
-        private val templates = Regex("\\{(version|code|number)}")
+        private val templates = Regex("\\{(version|code)}")
         fun isForm(want: String) = templates.containsMatchIn(want) && '{' !in templates.replace(want, "")
 
         /** What a [form] is for this [version], null if the version has no such number. */
@@ -105,8 +104,7 @@ internal class VersionRule(row: Row) : WantingRule(row) {
             val values = templates.findAll(form).map { it.value }.associateWith { name ->
                 when (name) {
                     "{version}" -> version
-                    "{code}" -> VersionCode.ORDERED.inside(version)?.toString()
-                    else -> VersionCode.UNMARKED.inside(LayerWords.unmarked(version))?.toString()
+                    else -> VersionCode.ORDERED.inside(version)?.toString()
                 } ?: return null
             }
             return templates.replace(form) { values.getValue(it.value) }

@@ -119,7 +119,7 @@ internal class MatrixCheck(layer: Path, private val scratch: Path, private val r
         // A question of the contract is about a row or about a fact of the model.
         // A row of a recipe or of the table that is gone from this copy would be missed among the questions a second time.
         val counted = (sound && LayerTables.DUTIES !in harmed).also { if (!it) unasked += "$id: whether its recipe asks every question" }
-        for (wrong in LayerContract.problems(plan, code = profile.versionCode)) if (lost.none { it in wrong.what } && (counted || LayerTables.DUTIES !in "$wrong")) {
+        for (wrong in LayerContract.problems(plan)) if (lost.none { it in wrong.what } && (counted || LayerTables.DUTIES !in "$wrong")) {
             val row = plan.rows.firstOrNull { it.where == wrong.where }
             val (table, line) = if (row != null) row.place.first to number(row)
                 else if (wrong.where.startsWith("${LayerContract.FACT} ")) plan.model.file(wrong.where.substringAfter(' ')) to null

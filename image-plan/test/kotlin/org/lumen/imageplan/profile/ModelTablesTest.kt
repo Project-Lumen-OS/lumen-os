@@ -82,7 +82,7 @@ private val tree = mapOf(
         recipe = 'x50'
         base = 'arm32'
         projector = 'kd11cn'
-        version_code = 'UNMARKED'
+        version_code = 'ORDERED'
         test_apps = 'LumenUpdater'
         [capabilities]
         eye_card = 'lumen'
@@ -267,7 +267,7 @@ class ModelTablesTest {
             "\"ONE002\", \"Neutral Other\", \"1.0.2\", RevisionVerdict.LIVE, \"Product_other\", \"neutral-1\", null").map { "new Revisions.Row(\"first\", $it)" })
         same(items(edit(LINE, "blobs_set = 'neutral-1'\n", ""))[1], "new Revisions.Row(\"first\", \"ONE001\", \"Neutral One\", \"1.0.1\", RevisionVerdict.LIVE, \"Product_one\", null, null)")
         // Only the profile knows which partitions may be written, so a new kind of them is code there first.
-        refused("$LINE: [installer] layout is one of hb, z9x, x50, rs20, rs30, not flat") { items(edit(LINE, "layout = 'x50'", "layout = 'flat'")) }
+        refused("$LINE: [installer] layout is one of hb, z9x, x50, rs20, rs30, single, not flat") { items(edit(LINE, "layout = 'x50'", "layout = 'flat'")) }
         refused("$ONE: neither this file nor a family of it has [installer] layout") { items(edit(LINE, "layout = 'x50'\n", "")) }
         // Without its name the installer could not see that a projector has the firmware of another model.
         refused("$ONE: [device] has no product name of the stock of ONE002, which is open for an installation") { items(edit(ONE, "model_products = 'ONE002:Product_other'\n", "")) }

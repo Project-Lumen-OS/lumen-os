@@ -46,12 +46,10 @@ enum class VersionCode {
     /** A beta before a candidate before the release itself. */
     ORDERED,
     /** The same for every image that is made now. The releases of this model up to 1.0.11-beta1 went out [before] with smaller numbers. */
-    ORDERED_LATE,
-    /** The mark does not count, a beta has the number of its release. So no release can follow another mark of the same version. */
-    UNMARKED;
+    ORDERED_LATE;
 
     /** What an image of [version] that is made now has inside. A release has the number of its image. */
-    fun inside(version: ReleaseVersion): Int? = if (this == UNMARKED) plain(version) else ordered(version)
+    fun inside(version: ReleaseVersion): Int? = ordered(version)
 
     /** The number below that of the version that it tries: this one is newer then, and the release before is not. All trials of one version have the same. */
     fun inside(trial: TrialVersion): Int? = inside(trial.tries)?.minus(1)

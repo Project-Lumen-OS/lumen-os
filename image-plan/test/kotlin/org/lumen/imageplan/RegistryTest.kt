@@ -65,8 +65,7 @@ class RegistryTest {
         for (app in listOf("LumenHome", "LumenStore")) refused("$first: [device] apps has no $app", first to { it.planted("$app ", "") })
         val fourth = "devices/ext4000/model.toml"
         refused("$fourth: [image] test_apps has LumenNone", model("ext4000") { it.planted("test_apps = 'LumenUpdater'", "test_apps = 'LumenNone'") })
-        // Whether the rule is the one of the texts of the recipe is asked by the contract of the layer.
-        refused("$fourth: [image] version_code is ", model("ext4000") { it.planted("'UNMARKED'", "'NONE'") })
+        refused("$fourth: [image] version_code is ", model("ext4000") { it.planted("'ORDERED'", "'NONE'") })
         refused("$fourth: neither this file nor a family of it has [image] recipe", model("ext4000") { it.planted("recipe = 'play6'\n", "") })
         // One code for two models, also if the other one has no image.
         for (code in listOf("G0171", "GONE000")) refused("devices/twin000/model.toml: its code ${code.lowercase()} is that of ${code.lowercase()} too", model("twin000") { it.planted("[device]\n", "[device]\nmodels = '{code} $code'\n")
@@ -108,16 +107,14 @@ class RegistryTest {
     @Test fun versionCodes() {
         // The only model whose first releases had other numbers. Whatever comes later begins with the rule of its recipe.
         check(registry.profiles.filterValues { it.versionCode == VersionCode.ORDERED_LATE }.keys == setOf("g0082"))
-        check(registry.profiles.values.all { (it.versionCode == VersionCode.UNMARKED) == (it.recipe == "play6") })
         fun version(name: String) = checkNotNull(ReleaseVersion.read(name)) { name }
         check(VersionCode.ORDERED.inside(version("999.99.99")) == 999999999)
-        for ((name, code) in mapOf("0.0.0" to 0, "1.0.10" to 10010, "1.0.10-beta5" to 10010, "1.0.10-beta50" to 10010)) check(VersionCode.UNMARKED.inside(version(name)) == code) { name }
         val early = mapOf("1.0.7" to 10008, "1.0.9" to 10011, "1.0.10" to 10012, "1.0.10-beta1" to 10012, "1.0.11-beta1" to 10013, "1.0.11-beta2" to null, "1.0.11" to null, "2.0.0" to null)
-        for ((name, code) in early) check(VersionCode.entries.map { it.before(version(name)) } == listOf(null, code, null)) { name }
+        for ((name, code) in early) check(VersionCode.entries.map { it.before(version(name)) } == listOf(null, code)) { name }
         // An image that is made now under such a name would have another number than the release that has it.
         fun said(model: String, name: String) = RecordVersion.uncounted(name, model, registry.model(model).versionCode)
         check(said("g0082", "1.0.10") == "g0082 had the code 10012 for 1.0.10, and an image that is made now has 1001099" && said("g0082", "1.0.11-beta1") != null)
-        check(listOf("g0082" to "1.0.11-beta2", "g0111" to "1.0.10", "g0058" to "1.0.10-beta50").all { (model, name) -> said(model, name) == null } && "has no code" in said("g0111", "1.0.10-beta50").orEmpty())
+        check(listOf("g0082" to "1.0.11-beta2", "g0111" to "1.0.10", "g0058" to "1.0.10-beta49").all { (model, name) -> said(model, name) == null } && "has no code" in said("g0111", "1.0.10-beta50").orEmpty())
         // A trial takes no number of a release away, so no model can allow one.
         check("no version of a release" in said("g0082", "1.1.0-beta21-trial1").orEmpty())
         fun untried(model: String, name: String) = RecordVersion.untried(checkNotNull(TrialVersion.read(name)) { name }, model, registry.model(model).versionCode)
@@ -138,8 +135,8 @@ class RegistryTest {
         // One recipe for two makers: the projector of the other one has none of the apps for the parts of XGIMI.
         val own = setOf("LumenEyeGuard", "LumenPowerOverlay", "LumenDsuInstall", "LumenUpdater")
         check(paths("g0100").keys.containsAll(own) && paths("kd11cn").keys.none(own::contains) && registry.model("g0100").recipe == registry.model("kd11cn").recipe)
-        // The updater of the Play 6 is built for tests and has no place in its image: that one takes no update over the network.
-        check(registry.model("g0058").apps.test == listOf("LumenUpdater") && "LumenUpdater" !in paths("g0058").keys)
+        // One half, and still an updater in the image: the image writes its next version itself.
+        check(registry.model("g0058").apps.test.isEmpty() && "LumenUpdater" in paths("g0058").keys)
     }
 
     @Test fun places() {

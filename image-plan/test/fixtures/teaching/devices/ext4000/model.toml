@@ -14,13 +14,13 @@ slots = 'single'
 hal_family = 'play6-hidl'
 hal_transport = 'hidl'
 install_flow = 'none'
-ota_engine = 'recovery-block'
+ota_engine = 'two-areas'
 apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay LumenUpdater'
 
 [image]
 recipe = 'play6'
 projector = 'g0058'
-version_code = 'UNMARKED'
+version_code = 'ORDERED'
 test_apps = 'LumenUpdater'
 
 [release]

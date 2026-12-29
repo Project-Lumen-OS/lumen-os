@@ -270,11 +270,9 @@ internal class PlanTest : Ground() {
         refused("1.0.11-beta50 has no code: a beta goes to 49 and a candidate to 48. $RAISE 1.0.12") { next("g0082", early + known("z9x-1.0.11-beta49", model = "g0082")) }
         refused("g0082 had the code 10013 for 1.0.11-beta1, and an image that is made now has 1001101. $RAISE 1.0.12") { next("g0082", early.take(1), "1.0.11") }
 
-        // On the Play 6 a beta has the code of its release, so nothing can follow it inside of its x.y.z, neither a beta nor the Stable.
-        val play = known("play6-1.0.10-beta1", model = "g0058")
-        refused("1.0.10-beta2 has the code 10010, and 10010 is known: an installed system would not see it. $RAISE 1.0.11") { next("g0058", play) }
-        refused("1.0.10 has the code 10010, and 10010 is known: an installed system would not see it. $RAISE 1.0.11") { next("g0058", play, "1.0.10", kind = Kind.STABLE) }
-        same(next("g0058", play, "1.0.11") to next("g0058", play, "1.0.11", kind = Kind.STABLE), "1.0.11-beta1" to "1.0.11")
+        // The Play 6, whose releases up to 1.0.10 had numbers without a place for the mark: every number of today is higher.
+        val play = known("play6-1.0.10", model = "g0058")
+        same(next("g0058", play, "1.0.11") to next("g0058", play + known("play6-1.0.11-beta1", model = "g0058")), "1.0.11-beta1" to "1.0.11-beta2")
 
         // What a trial tries: what the model.toml allows if that is not out yet, else the next beta, and behind a Stable or the 49th the first one of a higher number.
         fun tried(model: String, out: List<KnownRelease>, allowed: String? = null) = "${triedVersion(out, registry.profiles.getValue(model), allowed)}"

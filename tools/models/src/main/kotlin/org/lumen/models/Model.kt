@@ -147,6 +147,8 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
         const val CATALOG = "catalog"
         const val INSTALLER = "installer"
         const val OTA = "ota"
+        /** How Lumen OS Live starts a trial where the stock cannot do it, see CatalogueMaker of the project release. */
+        const val START = "start"
         const val CAST = "cast"
         const val WALL_COLOR = "wallcolor"
         /** Who the model is. No family has this table. */
@@ -154,7 +156,7 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
         /** What every model says there. */
         val facts = listOf("code", "name", "id", "slug")
         /** The tables whose words come from the nearest folder. */
-        val inherited = listOf(DEVICE, CAPABILITIES, IMAGE, BUILD, CATALOG, INSTALLER, OTA, CAST, WALL_COLOR)
+        val inherited = listOf(DEVICE, CAPABILITIES, IMAGE, BUILD, CATALOG, INSTALLER, OTA, START, CAST, WALL_COLOR)
         private const val VERSION = "-{version}"
         private const val KEYS = "keys_dir"
         private const val KEYS_DIRECTORY = "{keys}"
@@ -185,7 +187,7 @@ enum class InstallFlow(override val word: String) : Word {
 
 enum class OtaEngine(override val word: String) : Word {
     UPDATE_ENGINE("update_engine"),
-    /** Block updates by the recovery of the stock. */
-    RECOVERY_BLOCK("recovery-block"),
+    /** A projector with one half: the image itself writes its next version into the one of two areas that does not run (apps/core/lumen-areas). */
+    TWO_AREAS("two-areas"),
     NONE("none"),
 }
