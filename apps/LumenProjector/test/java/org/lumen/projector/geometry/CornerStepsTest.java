@@ -31,7 +31,7 @@ public final class CornerStepsTest {
     private final List<Long> waited = new ArrayList<>();
     private Corners holds = corners(0, 0, W - 1, 0, W - 1, H - 1, 0, H - 1);
     private Predicate<Corners> good = c -> true;
-    private boolean up = true, opens = true, deaf, anywhere = true, keystone;
+    private boolean up = true, opens = true, deaf, anywhere = true, keystone, covered, coversAfter;
     private int rule;
     /** The calls that begin so get lost. */
     private String lost = "-";
@@ -79,6 +79,7 @@ public final class CornerStepsTest {
             call("apply " + text(c));
             before = holds;
             if (!deaf) holds = c.copy();
+            covered |= coversAfter;
             return 0;
         }
 
@@ -121,7 +122,7 @@ public final class CornerStepsTest {
         }
     };
 
-    private final CornerSteps steps = new CornerSteps(() -> vendor, id -> "rule_" + id, () -> 0, waited::add, log::add);
+    private final CornerSteps steps = new CornerSteps(() -> vendor, id -> "rule_" + id, () -> covered, () -> 0, waited::add, log::add);
 
     private Result step(String corner, String dir, int n) {
         Result r = steps.cornerStep(corner, dir, n);
@@ -242,6 +243,28 @@ public final class CornerStepsTest {
         anywhere = false;                                                          // so that the check is asked at the opening
         good = c -> keystone = true;
         refused(step("top_left", "right", 1), LensPositions.SCREEN_OPEN);
+        assertThat(sent.get(sent.size() - 1)).isEqualTo("close");
+    }
+
+    /** Somebody comes near the lens while the session opens: asked right before the corner goes out, and said in the answer. */
+    @Test
+    void theEyeProtectionKeepsACornerThatWasOnItsWay() {
+        good = c -> covered = true;
+        refused(step("top_left", "right", 1), LensPositions.EYE_PROTECTION);
+        assertThat(sent).containsExactly("open", "read", "first key", "check 1,0 999,0 999,499 0,499", "finish false", "close").inOrder();
+        assertThat(text(holds)).isEqualTo(WHOLE);
+        sent.clear();
+        refused(step("top_left", "right", 1), LensPositions.EYE_PROTECTION);
+        assertWithMessage("it is there from the start").that(sent).isEmpty();
+    }
+
+    /** The way back moves the picture too. */
+    @Test
+    void underTheEyeProtectionTheOldCornersDoNotGoOutEither() {
+        deaf = coversAfter = true;
+        Result r = step("top_left", "right", 50);
+        assertThat(r.reason).isEqualTo(LensPositions.EYE_PROTECTION);
+        assertThat(sent.stream().filter(s -> s.startsWith("apply"))).containsExactly("apply 50,0 999,0 999,499 0,499");
         assertThat(sent.get(sent.size() - 1)).isEqualTo("close");
     }
 

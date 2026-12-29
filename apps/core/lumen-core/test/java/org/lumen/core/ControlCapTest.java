@@ -84,7 +84,10 @@ final class ControlCapTest {
 
         @Override public boolean hasCorners() { return hasCorners; }
 
-        @Override public Corners corners() { return corners; }
+        @Override public Corners corners() {
+            did("read the corners");
+            return corners;
+        }
 
         @Override public Outcome cornerStep(String corner, String dir, int steps) { return did("corner " + corner + " " + dir + " " + steps); }
 
@@ -112,8 +115,8 @@ final class ControlCapTest {
     }
 
     /** The answer without what every answer of Core has. */
-    private Map<String, Object> facts(String verb) {
-        Map<String, Object> r = ask(APP, verb);
+    private Map<String, Object> facts(String verb, Object... kv) {
+        Map<String, Object> r = ask(APP, verb, kv);
         assertWithMessage(verb).that(r.remove(CoreProtocol.KEY_OK)).isEqualTo(true);
         r.remove(CoreProtocol.KEY_EVENT_SEQ);
         return r;
@@ -241,13 +244,16 @@ final class ControlCapTest {
         assertThat(r).containsAtLeast(CoreProtocol.KEY_ON, true, CoreProtocol.KEY_CURRENT, 8, CoreProtocol.KEY_MOVING, true);
     }
 
-    /** No manual keystone, corners that cannot be read now, and the corners are three answers. */
+    /** No manual keystone, corners that cannot be read now, and the corners are three answers. Whether they are there is asked without a read. */
     @Test void theFourCorners() {
         assertThat(facts(CoreProtocol.CONTROL_CORNERS)).containsExactly(CoreProtocol.KEY_ON, false);
+        assertThat(facts(CoreProtocol.CONTROL_CORNERS, CoreProtocol.KEY_POINTS, true)).containsExactly(CoreProtocol.KEY_ON, false);
         engine.hasCorners = true;
         assertThat(facts(CoreProtocol.CONTROL_CORNERS)).containsExactly(CoreProtocol.KEY_ON, true);
+        assertThat(engine.asked).isEmpty();
+        assertThat(facts(CoreProtocol.CONTROL_CORNERS, CoreProtocol.KEY_POINTS, true)).containsExactly(CoreProtocol.KEY_ON, true);
         engine.corners = new Projector.Corners(1920, 1080, new int[] {1, 3, 5, 7}, new int[] {2, 4, 6, 8});
-        Map<String, Object> r = facts(CoreProtocol.CONTROL_CORNERS);
+        Map<String, Object> r = facts(CoreProtocol.CONTROL_CORNERS, CoreProtocol.KEY_POINTS, true);
         assertThat((int[]) r.remove(CoreProtocol.KEY_POINTS)).isEqualTo(new int[] {1, 2, 3, 4, 5, 6, 7, 8});
         assertThat(r).containsExactly(CoreProtocol.KEY_ON, true, CoreProtocol.KEY_WIDTH, 1920, CoreProtocol.KEY_HEIGHT, 1080);
     }

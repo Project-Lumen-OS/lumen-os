@@ -11,6 +11,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.LongConsumer;
@@ -29,21 +30,24 @@ public final class CornerSteps implements ProjectorFeatures.CornerMoves {
 
     private final Supplier<CardVendor<CornersIo>> vendors;
     private final IntFunction<String> rules;
+    private final BooleanSupplier covered;
     private final LongSupplier now;
     private final LongConsumer pause;
     private final Consumer<String> log;
 
-    /** {@code vendors}: the projector for one session, as for a card; {@code rules}: the name of a text of {@link CardIo#refusal}. */
-    CornerSteps(Supplier<CardVendor<CornersIo>> vendors, IntFunction<String> rules, LongSupplier now, LongConsumer pause, Consumer<String> log) {
+    /** {@code vendors}: the projector for one session, as for a card; {@code rules}: the name of a text of {@link CardIo#refusal}; {@code covered}: {@link NetworkSteps#eyes}. */
+    CornerSteps(Supplier<CardVendor<CornersIo>> vendors, IntFunction<String> rules, BooleanSupplier covered, LongSupplier now, LongConsumer pause,
+            Consumer<String> log) {
         this.vendors = vendors;
         this.rules = rules;
+        this.covered = covered;
         this.now = now;
         this.pause = pause;
         this.log = log;
     }
 
     public static CornerSteps of(Context app, Supplier<CardVendor<CornersIo>> vendors) {
-        return new CornerSteps(vendors, app.getResources()::getResourceEntryName, SystemClock::uptimeMillis, SystemClock::sleep,
+        return new CornerSteps(vendors, app.getResources()::getResourceEntryName, NetworkSteps.eyes(app), SystemClock::uptimeMillis, SystemClock::sleep,
                 line -> Log.i(TAG, "steps: " + line));
     }
 
@@ -68,7 +72,7 @@ public final class CornerSteps implements ProjectorFeatures.CornerMoves {
         int c = corner == null ? -1 : Projector.CORNERS.indexOf(corner);     // in the order of Corners.TL and the others
         Way way = Way.of(dir);
         if (c < 0 || way == null || steps < 1) return Result.failed(null);
-        return NetworkSteps.run(() -> new Move(c, way).run(steps));
+        return NetworkSteps.run(covered, may -> new Move(c, way, may).run(steps));
     }
 
     /** A caller that is stopped stays stopped. */
@@ -80,12 +84,14 @@ public final class CornerSteps implements ProjectorFeatures.CornerMoves {
         private final CornerSession session = new CornerSession(vendor, this, now, pause, log);
         private final int corner;
         private final Way way;
+        private final BooleanSupplier may;
         /** Why it did not move, null = nobody said so. */
         private volatile Result no;
 
-        Move(int corner, Way way) {
+        Move(int corner, Way way, BooleanSupplier may) {
             this.corner = corner;
             this.way = way;
+            this.may = may;
         }
 
         Result run(int steps) {
@@ -167,5 +173,7 @@ public final class CornerSteps implements ProjectorFeatures.CornerMoves {
         @Override public void reset() { }
 
         @Override public void saved() { }
+
+        @Override public boolean mayMove() { return may.getAsBoolean(); }
     }
 }

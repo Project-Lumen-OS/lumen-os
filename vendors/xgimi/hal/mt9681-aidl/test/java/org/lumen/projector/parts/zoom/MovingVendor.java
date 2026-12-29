@@ -33,6 +33,8 @@ public final class MovingVendor implements InvocationHandler {
     /** The answers of 98 and 97 per axis; null = the read fails. */
     String horizontal = "0,0", vertical = "0,0";
     Boolean movesH = false, movesV = false;
+    /** The so many-th read of 98 from now on says nothing, 0 = none. */
+    int blindAt;
     /** The four corners of the picture as x, y of top left, top right, bottom right, bottom left; null = the read fails. */
     public int[] corners = {0, 0, 3840, 0, 3840, 2160, 0, 2160};
     /** The ways that translate finds free (PanTiltHal.UP and the others). */
@@ -71,7 +73,9 @@ public final class MovingVendor implements InvocationHandler {
     @Override public Object invoke(Object proxy, java.lang.reflect.Method m, Object[] args) throws Throwable {
         switch (m.getName()) {
             case "putMode": return put;
-            case "shiftPosition": return answer((int) args[0] == 0 ? horizontal : vertical);
+            case "shiftPosition":
+                if (blindAt > 0 && --blindAt == 0) return "";
+                return answer((int) args[0] == 0 ? horizontal : vertical);
             case "shiftMoving": return answer((int) args[0] == 0 ? movesH : movesV);
             case "keystoneGet": return grid(answer(corners));
             case "moveAk": return moveAk;

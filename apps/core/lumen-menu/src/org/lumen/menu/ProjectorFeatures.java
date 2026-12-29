@@ -277,6 +277,7 @@ public interface ProjectorFeatures {
         /**
          * {@code steps} steps of {@code motor} towards {@code dir}: DONE once the motor stopped, {@link #AT_END} refused
          * when it stood at the end before the first step, FAILED when the vendor refused or a direction is unknown.
+         * {@link LensPositions#EYE_PROTECTION} refused when that came up before the last step: it is asked before each one.
          */
         Result lensStep(String motor, String dir, int steps);
     }
@@ -288,7 +289,8 @@ public interface ProjectorFeatures {
 
     /**
      * What {@link #corners} can do: the calls of the screen of the corners, in its order and inside its limits. Both methods block on the
-     * caller's thread, never the main thread. Whether something may move now says {@link LensSteps#lensBusy}, for the corners too.
+     * caller's thread, never the main thread. Whether something may move now says {@link LensSteps#lensBusy}, for the corners too; the eye
+     * protection is asked again right before the corner goes out.
      */
     interface CornerMoves {
         /** {@link Result#reason} of a step while the corners stand where no key may move them: the reset of that screen comes first. */

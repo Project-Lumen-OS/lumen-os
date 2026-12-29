@@ -47,6 +47,7 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -185,16 +186,16 @@ public final class MenuHost {
         @Override public java.util.Set<String> lensMotors() { return ModelMenu.of(Unit.model()).lensMotors(); }
 
         /** The focus steps on Focuser's thread (the stock settings' pulse), zoom and shift on the thread of their part (Mt9681Parts). */
-        @Override public Result lensStep(String motor, String dir, int steps) { return NetworkSteps.run(() -> steps(motor, dir, steps)); }
+        @Override public Result lensStep(String motor, String dir, int steps) { return NetworkSteps.run(app, may -> steps(motor, dir, steps, may)); }
 
-        private static Result steps(String motor, String dir, int steps) {
+        private static Result steps(String motor, String dir, int steps, BooleanSupplier may) {
             if (ProjectorFeatures.LensSteps.FOCUS.equals(motor)) {
                 int d = ProjectorFeatures.LensSteps.NEAR.equals(dir) ? GeometryHal.FOCUS_NEAR
                         : ProjectorFeatures.LensSteps.FAR.equals(dir) ? GeometryHal.FOCUS_FAR : -1;
                 if (d < 0) return Result.failed(null);
-                return Focuser.pulse(d, steps) == steps ? Result.done(null) : Result.failed(null);
+                return Focuser.pulse(d, steps, may) == steps ? Result.done(null) : Result.failed(null);
             }
-            return Mt9681Parts.lensStep(motor, dir, steps);
+            return Mt9681Parts.lensStep(motor, dir, steps, may);
         }
     }
 }

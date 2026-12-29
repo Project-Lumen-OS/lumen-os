@@ -190,11 +190,11 @@ public final class CoreProjector implements Projector {
         return outcome(control(CoreProtocol.CONTROL_LENS_RECALL, CoreProtocol.KEY_SLOT, id));
     }
 
-    /** False also for a Core below level 16, which does not know the question. */
+    /** Without a read of the vendor. False also for a Core below level 16, which does not know the question. */
     @Override public boolean hasCorners() { return CorePort.b(control(CoreProtocol.CONTROL_CORNERS), CoreProtocol.KEY_ON); }
 
     @Override public Corners corners() {
-        Map<String, Object> r = control(CoreProtocol.CONTROL_CORNERS);
+        Map<String, Object> r = control(CoreProtocol.CONTROL_CORNERS, CoreProtocol.KEY_POINTS, true);
         int[] points = CorePort.numbers(r, CoreProtocol.KEY_POINTS), x = new int[CORNERS.size()], y = new int[CORNERS.size()];
         if (!CorePort.ok(r) || points.length != x.length + y.length) return null;
         for (int c = 0; c < x.length; c++) {

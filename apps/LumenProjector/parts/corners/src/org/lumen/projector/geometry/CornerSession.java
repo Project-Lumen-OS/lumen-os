@@ -61,6 +61,9 @@ public final class CornerSession {
         void reset();
 
         void saved();
+
+        /** Asked right before corners go out: no keeps them where they are. */
+        default boolean mayMove() { return true; }
     }
 
     /** How far a corner may be from what was sent and still be there. */
@@ -351,7 +354,7 @@ public final class CornerSession {
             io.prepare();
         }
         long t = now.getAsLong();
-        int answer = io.apply(to);
+        int answer = apply(io, to);
         long done = now.getAsLong();
         sends.add(done - t);
         if (since > 0) lags.add(done - since);
@@ -368,6 +371,11 @@ public final class CornerSession {
         return false;
     }
 
+    private int apply(CornersIo io, Corners to) throws Exception {
+        if (!card.mayMove()) throw new IllegalStateException("nothing may move now");
+        return io.apply(to);
+    }
+
     private Corners readOrNull(CornersIo io) {
         try {
             return io.read();
@@ -382,7 +390,7 @@ public final class CornerSession {
         Corners old = shown;
         if (old != null) {
             try {
-                if (io.check(old)) log.accept("the old corners again -> " + io.apply(old));
+                if (io.check(old)) log.accept("the old corners again -> " + apply(io, old));
             } catch (Exception e) {
                 log.accept("the old corners again: " + e);
             }

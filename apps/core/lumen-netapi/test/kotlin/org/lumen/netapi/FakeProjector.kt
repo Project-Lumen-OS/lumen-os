@@ -89,8 +89,14 @@ class FakeProjector : Projector {
     /** The four corners; null: the unit has no manual keystone by corners. */
     var keystone: Projector.Corners? = null
     var cornersReadable = true
+    /** How often the vendor was asked where they stand. */
+    var cornerReads = 0
     override fun hasCorners() = if (stock) super.hasCorners() else keystone != null
-    override fun corners(): Projector.Corners? = if (stock) super.corners() else if (cornersReadable) keystone else null
+    override fun corners(): Projector.Corners? {
+        if (stock) return super.corners()
+        cornerReads++
+        return if (cornersReadable) keystone else null
+    }
     override fun cornerStep(corner: String, dir: String, steps: Int): Projector.Outcome {
         if (stock) return super.cornerStep(corner, dir, steps)
         synchronized(calls) { calls += "corner $corner $dir $steps" }

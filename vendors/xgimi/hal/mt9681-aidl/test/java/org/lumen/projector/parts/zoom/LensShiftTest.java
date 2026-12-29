@@ -53,7 +53,10 @@ public final class LensShiftTest {
         vendor.lost.add(move(ZoomHal.SHIFT_LEFT));
         List<Long> waits = new ArrayList<>();
         assertThrows(IOException.class, () -> LensPulse.run(new LensPulse.Motor() {
-            @Override public void start() throws Exception { lens.press(Way.LEFT); }
+            @Override public boolean start() throws Exception {
+                lens.press(Way.LEFT);
+                return true;
+            }
 
             @Override public void stop() throws Exception { lens.stop(); }
         }, 2, LensPulse.SHIFT_MS, waits::add));

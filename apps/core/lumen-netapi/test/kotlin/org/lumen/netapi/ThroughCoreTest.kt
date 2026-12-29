@@ -152,6 +152,16 @@ class ThroughCoreTest {
         assertThat(gone.key("ok", "click")).isFalse()
     }
 
+    /** A read of the vendor can wait seconds behind a move. Only who wants to know where the corners stand waits for it, once. */
+    @Test fun whetherTheCornersAreThereIsAskedWithoutAReadOfTheVendor() {
+        val side = Side(fake()) { throughCore(it) }
+        assertThat(side.call("GET", "/v1/capabilities", null).body).contains("keystone/corner/")
+        assertThat(side.call("POST", "/v1/keystone/corner/top_left_up", null).status).isEqualTo(200)
+        assertThat(side.p.cornerReads).isEqualTo(0)
+        assertThat(side.call("GET", "/v1/keystone/corners", null).status).isEqualTo(200)
+        assertThat(side.p.cornerReads).isEqualTo(1)
+    }
+
     /** The network API comes from the Store and meets images whose Core is older: what that Core does not know is not on this projector, and the lens still moves. */
     @Test fun aCoreOfBeforeTheCornersSaysThatTheyAreNotThere() {
         val p = fake().apply { motors = linkedSetOf(Projector.FOCUS, Projector.SHIFT) }

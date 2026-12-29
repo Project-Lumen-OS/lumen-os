@@ -167,8 +167,9 @@ public final class CoreProtocol {
     /** control.lens_recall {@link #KEY_SLOT}: moves to a stored lens position; blocks until the vendor answered. */
     public static final String CONTROL_LENS_RECALL = "lens_recall";
     /**
-     * control.corners (level 16): {@link #KEY_ON} true where the unit has the manual keystone by four corners; with them (absent when they
-     * could not be read now) the panel {@link #KEY_WIDTH}, {@link #KEY_HEIGHT} and {@link #KEY_POINTS}.
+     * control.corners (level 16): {@link #KEY_ON} true where the unit has the manual keystone by four corners, which asks the vendor nothing.
+     * With {@link #KEY_POINTS} true in the call they are read too: the panel {@link #KEY_WIDTH}, {@link #KEY_HEIGHT} and {@link #KEY_POINTS}, absent
+     * when they could not be read now.
      */
     public static final String CONTROL_CORNERS = "corners";
     /**
@@ -600,7 +601,7 @@ public final class CoreProtocol {
     /** control.lens_memory: the id the lens stands on (-1: none) and whether a move runs. */
     public static final String KEY_CURRENT = "current";
     public static final String KEY_MOVING = "moving";
-    /** control.corners: x and y of the top left, top right, bottom right and bottom left corner in pixels of the panel (int[8]). */
+    /** control.corners: x and y of the top left, top right, bottom right and bottom left corner in pixels of the panel (int[8]); in the call true: read them. */
     public static final String KEY_POINTS = "points";
     /** stereo.receiver: the HDMI input the receiver reads (the receiver's own port number). */
     public static final String KEY_PORT = "port";

@@ -57,7 +57,7 @@ public final class ControlCap implements CoreCalls.Capability {
         TABLE.put(CoreProtocol.CONTROL_LENS_STEP, (p, a) -> CoreCalls.outcome(
                 p.lensStep(text(a, CoreProtocol.KEY_ID), text(a, CoreProtocol.KEY_VALUE), number(a, CoreProtocol.KEY_STEPS))));
         TABLE.put(CoreProtocol.CONTROL_LENS_RECALL, (p, a) -> CoreCalls.outcome(p.lensRecall(number(a, CoreProtocol.KEY_SLOT))));
-        TABLE.put(CoreProtocol.CONTROL_CORNERS, (p, a) -> corners(p));
+        TABLE.put(CoreProtocol.CONTROL_CORNERS, (p, a) -> corners(p, Boolean.TRUE.equals(a.get(CoreProtocol.KEY_POINTS))));
         TABLE.put(CoreProtocol.CONTROL_CORNER_STEP, (p, a) -> CoreCalls.outcome(
                 p.cornerStep(text(a, CoreProtocol.KEY_ID), text(a, CoreProtocol.KEY_VALUE), number(a, CoreProtocol.KEY_STEPS))));
     }
@@ -142,9 +142,10 @@ public final class ControlCap implements CoreCalls.Capability {
                 CoreProtocol.KEY_NAMES, m.slots.stream().map(s -> Objects.toString(s.name, "")).toArray(String[]::new));
     }
 
-    private static Map<String, Object> corners(Projector p) {
+    /** Whether they are there costs the vendor nothing; where they stand is read when the caller wants it. */
+    private static Map<String, Object> corners(Projector p, boolean read) {
         boolean has = p.hasCorners();
-        Projector.Corners c = has ? p.corners() : null;
+        Projector.Corners c = has && read ? p.corners() : null;
         if (c == null) return Map.of(CoreProtocol.KEY_ON, has);
         return Map.of(CoreProtocol.KEY_ON, true, CoreProtocol.KEY_WIDTH, c.width, CoreProtocol.KEY_HEIGHT, c.height,
                 CoreProtocol.KEY_POINTS, IntStream.range(0, 2 * c.x.length).map(k -> k % 2 == 0 ? c.x[k / 2] : c.y[k / 2]).toArray());

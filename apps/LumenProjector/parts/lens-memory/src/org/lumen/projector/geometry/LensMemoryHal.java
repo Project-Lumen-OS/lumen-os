@@ -34,6 +34,9 @@ public interface LensMemoryHal {
     /** deleteNimbleOpticalPos(id). */
     boolean lensDelete(int id) throws Exception;
 
+    /** Right before {@link #lensApply}: a motor that we run stops. It throws when it does not. */
+    default void stopOurs() throws Exception {}
+
     /**
      * executeNimbleOpticalPos(id): the vendor moves zoom and lens shift back to the stored position, puts back the
      * keystone, iris and light level stored with it, then always runs one auto focus pass before it answers (libxgimi

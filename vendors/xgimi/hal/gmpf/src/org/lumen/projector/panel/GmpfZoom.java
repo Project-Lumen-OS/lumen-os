@@ -106,8 +106,8 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
     /** Steps for the network API, on the caller's thread, never the main one. */
     public static Result step(Context app, String dir, int steps) {
         if (!Hal.isReady()) return Result.notReady();
-        return NetworkSteps.run(() -> {
-            ZoomSteps zoom = new ZoomSteps(new GmpfZoom(app).vendor(), LensPulse.THREAD, line -> Log.i(TAG, line));
+        return NetworkSteps.run(app, may -> {
+            ZoomSteps zoom = new ZoomSteps(new GmpfZoom(app).vendor(), may, LensPulse.THREAD, line -> Log.i(TAG, line));
             Result r = zoom.run(LensSteps.ZOOM, dir, steps);
             return zoom.rule() == 0 ? r : Result.refused(app.getResources().getResourceEntryName(zoom.rule()), null);
         });

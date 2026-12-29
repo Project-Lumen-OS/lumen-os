@@ -235,7 +235,8 @@ public interface Projector {
     /**
      * Moves {@code motor} {@code steps} steps towards {@code dir} (focus: near, far; zoom: bigger, smaller; shift: up,
      * down, left, right) with the vendor calls one short press on its screen sends, and blocks until the motor stopped:
-     * DONE, refused {@code at_end} at the end of travel, {@code lens_moving} while another move runs, FAILED.
+     * DONE, refused {@code at_end} at the end of travel, {@code lens_moving} while another move runs, {@code eye_protection} when the eye
+     * protection covers the picture before the last step (those before it are done), FAILED.
      */
     default Outcome lensStep(String motor, String dir, int steps) { return Outcome.FAILED; }
 

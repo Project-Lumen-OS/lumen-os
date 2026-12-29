@@ -42,7 +42,7 @@ public final class LensStepsTest {
     private Result run(String motor, String dir, int steps) {
         vendor.sent.clear();
         waits.clear();
-        ZoomSteps lens = new ZoomSteps(thread, waits::add, line -> { });
+        ZoomSteps lens = new ZoomSteps(thread, () -> true, waits::add, line -> { });
         Result r = lens.run(motor, dir, steps);
         rule = lens.rule();
         return r;
@@ -85,6 +85,16 @@ public final class LensStepsTest {
         assertThat(run(LensSteps.SHIFT_FINE, LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.FAILED);
         assertThat(vendor.sent).doesNotContain(left);
         assertThat(last()).isEqualTo(LAST);
+    }
+
+    /** The place is known at the opening, and the read right before the step fails once. */
+    @Test
+    public void aSmallStepThatWasNotSentIsNoSuccess() {
+        vendor.blindAt = 3;                                              // the look at the opening asks for both axes
+        assertThat(run(LensSteps.SHIFT_FINE, LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(vendor.sent.stream().filter(c -> c.startsWith("shiftSteps"))).isEmpty();
+        assertThat(last()).isEqualTo(LAST);
+        assertThat(run(LensSteps.SHIFT_FINE, LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.DONE);
     }
 
     @Test

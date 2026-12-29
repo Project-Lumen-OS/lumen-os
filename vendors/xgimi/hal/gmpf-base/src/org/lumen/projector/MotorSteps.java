@@ -36,10 +36,14 @@ public final class MotorSteps {
         final Context app = ctx.getApplicationContext();
         KeyActions keys = Family.keys();
         if (keys.focusStepRefused(app, false)) return ProjectorFeatures.Result.notReady();   // no notice off the main thread
-        return NetworkSteps.run(() -> {
+        return NetworkSteps.run(app, may -> {
             try {
                 int n = LensPulse.run(new LensPulse.Motor() {
-                    @Override public void start() { keys.focusStep(app, d, true); }
+                    @Override public boolean start() {
+                        if (!may.getAsBoolean()) return false;
+                        keys.focusStep(app, d, true);
+                        return true;
+                    }
 
                     @Override public void stop() { keys.motorStop(app); }
                 }, steps, LensPulse.FOCUS_MS, LensPulse.THREAD);

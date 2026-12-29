@@ -16,8 +16,14 @@ public final class LensPulseTest {
     private final List<Object> did = new ArrayList<>();
     private boolean startIsLost, stopIsLost;
     private int cutAt = -1;
+    /** After so many lines no start may go out any more. */
+    private int mayUntil = Integer.MAX_VALUE;
     private final LensPulse.Motor motor = new LensPulse.Motor() {
-        @Override public void start() throws IOException { does("start", startIsLost); }
+        @Override public boolean start() throws IOException {
+            if (did.size() >= mayUntil) return false;
+            does("start", startIsLost);
+            return true;
+        }
 
         @Override public void stop() throws IOException { does("stop", stopIsLost); }
     };
@@ -55,6 +61,17 @@ public final class LensPulseTest {
         assertThat(steps(3)).isEqualTo(1);
         assertThat(Thread.interrupted()).isTrue();
         assertThat(did).containsExactly("start", 400L, "stop").inOrder();
+    }
+
+    /** The eye protection came up: a motor that did not start gets no stop. */
+    @Test
+    void aStepThatMayNotStartEndsTheRun() throws Exception {
+        mayUntil = 4;
+        assertThat(steps(3)).isEqualTo(1);
+        assertThat(did).containsExactly("start", 400L, "stop", 150L).inOrder();
+        mayUntil = 0;
+        assertThat(steps(3)).isEqualTo(0);
+        assertThat(did).isEmpty();
     }
 
     @Test

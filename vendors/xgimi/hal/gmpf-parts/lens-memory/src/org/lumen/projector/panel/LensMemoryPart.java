@@ -15,6 +15,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.geometry.LensMemory;
 import org.lumen.projector.geometry.LensMemoryStore;
 import org.lumen.projector.geometry.LensRecall;
+import org.lumen.projector.geometry.NetworkSteps;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 
@@ -73,7 +74,7 @@ public final class LensMemoryPart implements GmpfPart {
     }
 
     @Override public LensPositions lens(Context app) {
-        LensRecall list = new LensRecall(memory(app));
+        LensRecall list = new LensRecall(memory(app), NetworkSteps.eyes(app));
         return new LensPositions() {
             @Override public LensList lensList() { return list.lensList(); }
 

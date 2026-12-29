@@ -163,7 +163,7 @@ public final class Mt9681CardsTest implements InvocationHandler {
                 return true;
             }
         };
-        CornerSteps steps = new CornerSteps(() -> thread, id -> "rule", () -> 1, ms -> { }, line -> { });
+        CornerSteps steps = new CornerSteps(() -> thread, id -> "rule", () -> false, () -> 1, ms -> { }, line -> { });
         assertThat(steps.cornerStep("top_right", "left", 4).kind).isEqualTo(ResultKind.DONE);
         assertThat(sent()).containsExactly("gameOption", "pushPullScreenState[1]", "moveAk", "moveAkTriggerSet[false]", "keystoneGet", "kstPrepare[true, 0]",
                 "keystoneCheck[0, 0, 3835, 0, 3839, 2159, 0, 2159]", "keystoneApply[0, 0, 3835, 0, 3839, 2159, 0, 2159]", "keystoneGet", "keystoneGet", "keystoneGet",

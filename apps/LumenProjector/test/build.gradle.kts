@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the projector app on Gradle (docs/TESTING.md): ./gradlew :LumenProjector:check
 //   test             JUnit 5 + Truth: geometry (parts geometry, corners, zoom): the rules of keystone, zoom and motors; CornerSessionTest: the four corners against
-//                    a projector that refuses, loses or changes them; CornerStepsTest: one corner without its card, for the network API; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
+//                    a projector that refuses, loses or changes them; CornerStepsTest: one corner without its card, for the network API; NetworkStepsTest: its gate, and the eye protection in the middle of a move; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
 //                    its screen; LensMemoryTest: the stored positions of the lens; LensRestoreTest: the way back to one without the autofocus of the
 //                    vendor; AcceptedLineTest: the corners that a vendor took; ZoomDialTest, LensSpotTest: the numbers on the ring of
 //                    the zoom, and where the picture stands; LevelAnglesTest: when the level angles are read
