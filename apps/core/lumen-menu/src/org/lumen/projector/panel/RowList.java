@@ -47,20 +47,35 @@ final class RowList {
 
     void clear() { changes.run(list::removeAllViews); }
 
+    /**
+     * Every read of the projector fills the page on screen anew, and mostly only values are other ones. Rows that stand there already stay
+     * attached then: taken out and put back they would lose the focus for a moment, and the menu would blink.
+     */
+    private boolean holds(List<View> rows) {
+        if (list.getChildCount() != rows.size()) return false;
+        for (int i = 0; i < rows.size(); i++)
+            if (!(list.getChildAt(i) instanceof MenuRowFrame f) || f.row != rows.get(i)) return false;
+        return true;
+    }
+
     private void put(List<View> rows) {
         Context c = list.getContext();
-        list.removeAllViews();
+        boolean stay = holds(rows);
+        if (!stay) list.removeAllViews();
         MenuRowFrame.Kind prev = null;
         for (View v : rows) {
             MenuRowFrame f = of(c, v);
-            if (f.getParent() instanceof ViewGroup) ((ViewGroup) f.getParent()).removeView(f);
             f.setDivider(prev == MenuRowFrame.Kind.RADIO && f.kind == MenuRowFrame.Kind.NAV || f.isLine());
-            f.setTranslationX(0f);
-            f.setAlpha(1f);
-            list.addView(f, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            if (!stay) add(f);
             if (v.getVisibility() != View.GONE) prev = f.kind;
         }
+    }
+
+    private void add(MenuRowFrame f) {
+        if (f.getParent() instanceof ViewGroup) ((ViewGroup) f.getParent()).removeView(f);
+        f.setTranslationX(0f);
+        f.setAlpha(1f);
+        list.addView(f, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     /** Focus target of a list of frames: the row at {@code idx} when it can take focus, else the first one. */
