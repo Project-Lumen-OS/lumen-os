@@ -6,6 +6,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import org.lumen.ci.imagerun.StoreMade
 import org.lumen.ci.imagerun.StorePlan
+import org.lumen.ci.imagerun.look
 import org.lumen.imageplan.approval.StorePress
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.packsign.SignFile
@@ -20,6 +21,7 @@ import org.lumen.release.Refused
 import org.lumen.release.hex
 import org.lumen.release.need
 import org.lumen.release.publish.GitHub
+import org.lumen.release.publish.HubFile
 import org.lumen.release.publish.Unsigned
 import org.lumen.release.publish.answered
 import org.lumen.release.sha256
@@ -35,6 +37,8 @@ internal class StoreStage(private val desk: StoreDesk, private val place: Path, 
     private val files = StoreFiles(place.resolve("files"))
     private val plan = place.resolve("plan.tsv").let { StorePlan.read(it, sha256(it).hex()) }
     private val press by lazy { StorePress.of(plan.words, plan.models, plan.version == StorePress.BACK, { Git(desk.root).file(plan.run.revision, it) }, desk.source::file) }
+    /** The Lumen Cores of the press, as the job that runs nothing of lumen-modules has made them. */
+    private val cores by lazy { place.resolve(StoreMade.CORES).takeIf { Files.isRegularFile(it) }?.let { StoreMade.read(it, sha256(place.resolve("plan.tsv")).hex()).files }.orEmpty() }
     private val signed = place.resolve("signed")
     /** The packages and lists as they go out, by the names that they have on the release. */
     private val set = place.resolve("set")
@@ -45,8 +49,9 @@ internal class StoreStage(private val desk: StoreDesk, private val place: Path, 
         requireBase(base)
         need(press.offers.map { it.item.id to it.models.toList() } == plan.entries) { "the commit means something else by the words of the form than the plan" }
         right(base, draft, sealed = false)
-        StoreSeal.records(files).let { need(it.isEmpty()) { it.joinToString(". ") } }
+        StoreSeal.records(files, if (press.back) desk.sets.all(desk.names) else emptySequence()).let { need(it.isEmpty()) { it.joinToString(". ") } }
         packages(draft.serial)
+        requireNew()
         val next = StoreSet(StoreSeal.seal(draft.v3, files.apk, signed), StoreSeal.seal(draft.v4, files.apk, signed))
         right(base, next, sealed = true)
         readers(next).let { need(it.isEmpty()) { it.joinToString(". ") } }
@@ -76,6 +81,13 @@ internal class StoreStage(private val desk: StoreDesk, private val place: Path, 
         need(now.same(base)) { "the lists ${now.serial} are out by now, and this press began from ${base.serial}. Press the button once more" }
     }
 
+    /** What an earlier press has laid on the release under the name of a package stays there. So this one has to be the same file, or its version has to be a higher one. */
+    private fun requireNew() {
+        val there = desk.hub.release(StoreSets.TAG) ?: return
+        val taken = listOf(signed, files.art).filter(Files::isDirectory).flatMap { folder -> Files.list(folder).use { it.toList() } }.filter { file -> there.file("${file.fileName}")?.takeIf { it.whole }?.let { StoreOut.same(desk.hub, it, file) } == false }.map { "${it.fileName}" }.sorted()
+        need(taken.isEmpty()) { "${taken.joinToString(" ")} is on the release ${StoreSets.TAG} already with other bytes, from a press that did not end, was taken back or was for other models, and nothing there is replaced. Raise the version by a pull request, and press the button once more" }
+    }
+
     private fun right(base: StoreSet, next: StoreSet, sealed: Boolean) {
         val images = StoreTableOfImages.seen(Files.readString(files.images))
         val wrong = StoreChange(base, next, press, desk.certificate.sha256, desk::platform, { desk.sets.all(desk.names) }, images, sealed).problems()
@@ -90,6 +102,7 @@ internal class StoreStage(private val desk: StoreDesk, private val place: Path, 
         fun of(offer: StorePress.Offer, end: String) = names.filter { Regex("${Regex.escape(offer.item.id)}-[0-9]+$end\\.apk").matches(it) }
         val questions = press.cores.flatMap { offer -> offer.models.map { model -> Triple(model, Certificate(desk.root.resolve("devices/$model/certs/platform.x509.pem")), of(offer, "-$model")) } } +
             Triple(MODULES, desk.certificate, press.offers.filter { !it.item.core }.flatMap { of(it, "") })
+        for (name in questions.filter { it.first != MODULES }.flatMap { it.third }) need(cores[name] == look(files.apk.resolve(name))) { "$name is not a Lumen Core that the job core has made, and it gets no platform key" }
         need(questions.flatMap { it.third }.sorted() == names) { "there are packages that nobody has named: ${(names - questions.flatMap { it.third }.toSet()).joinToString(" ")}" }
         for ((model, certificate, own) in questions.filter { it.third.isNotEmpty() }) try {
             answered(Files.createDirectories(handover), QuestionKind.PACKAGES, model, "$serial", certificate.sha256, files.apk, own, place) { answer ->
@@ -146,8 +159,7 @@ internal class StoreOut(private val hub: GitHub, private val say: (String) -> Un
         val all = order(before).map(before::resolve) + order(set).map(set::resolve)
         val there = hub.release(StoreSets.TAG)
         for (file in all) there?.file("${file.fileName}")?.takeIf { it.whole }?.let { said ->
-            val same = if (said.sha256 != null) said.sha256 == sha256(file).hex() else hub.file(StoreSets.TAG, said.name).contentEquals(Files.readAllBytes(file))
-            need(same) { "${said.name} is on the release ${StoreSets.TAG} with other bytes, and nothing there is replaced" }
+            need(same(hub, said, file)) { "${said.name} is on the release ${StoreSets.TAG} with other bytes, and nothing there is replaced" }
         }
         if (there == null) { hub.create(StoreSets.TAG, commit, "Lumen Store", NOTES); say("the release ${StoreSets.TAG} is new") }
         for (file in all) {
@@ -166,6 +178,11 @@ internal class StoreOut(private val hub: GitHub, private val say: (String) -> Un
     companion object {
         const val NOTES = "The packages and signed lists of Lumen Store, laid here by the button of a release. The server of the Store takes them from here. A projector gets them through the app Lumen Store, and nothing here is for a download by hand."
         fun published(serial: Long) = "published-$serial.tsv"
+        private val SERIAL = Regex("(?:v[34]-([0-9]{1,9})\\.json(?:\\.sig)?|published-([0-9]{1,9})\\.tsv)")
+        /** The serial in the [name] of a file that a press lays down for its lists, whichever of them comes up first. Null for a package. */
+        fun serial(name: String): Long? = SERIAL.matchEntire(name)?.groupValues?.drop(1)?.first { it.isNotEmpty() }?.toLong()
+        /** Whether the file on the release, of which GitHub has [said] this, is [file]. */
+        fun same(hub: GitHub, said: HubFile, file: Path): Boolean = if (said.sha256 != null) said.sha256 == sha256(file).hex() else hub.file(StoreSets.TAG, said.name).contentEquals(Files.readAllBytes(file))
 
         fun write(folder: Path, set: StoreSet) {
             for ((format, list, said) in listOf(Triple(3, set.v3, set.signatures!!.first), Triple(4, set.v4, set.signatures.second))) StoreSets.name(format, set.serial).let { name -> Files.write(folder.resolve(name), list.bytes); Files.write(folder.resolve("$name.sig"), said) }

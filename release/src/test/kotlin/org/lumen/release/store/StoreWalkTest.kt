@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.ci.imagerun.Run
+import org.lumen.ci.imagerun.StoreMade
 import org.lumen.ci.imagerun.StorePlan
 import org.lumen.ci.imagerun.look
 import org.lumen.imageplan.line
@@ -69,6 +70,7 @@ class StoreWalkTest {
         scene.serve(live)
         val entries = scene.lab.press().offers.map { it.item.id to it.models.toList() }
         StorePlan(Run("9001", 1, 1, scene.commit), 77, "auto", listOf("fan", "core"), StoreLab.MODELS.toList(), entries, look(files.images).sha256).table.write(place.resolve("plan.tsv"))
+        StoreMade(look(place.resolve("plan.tsv")).sha256, Files.list(files.apk).use { it.toList() }.filter { "${it.fileName}".startsWith("core-host-") }.associate { "${it.fileName}" to look(it) }).table.write(place.resolve(StoreMade.CORES))
         val readers = StoreReaders(Git(Path.of(System.getenv("LUMEN_STORE_TREE"))), Files.createDirectories(dir.resolve("readers")), StoreLab.MODULE)
         // The Stores ask for the real key of the modules, by its certificate in the lists. So they read them with the names of the real keys.
         fun real(set: StoreSet) = scene.lab.by(set, StoreLab.MODULE, StoreLab.MODELS.associateWith { scene.lab.keys(it)!! })

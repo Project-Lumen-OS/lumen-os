@@ -30,6 +30,7 @@ fun main(args: Array<String>) {
             "images+imageResults" -> { apps(module); job("imageStandIn", mapOf("imageModels" to "${options["models"]}")) }
             "release:storeAsk" -> neutralAsk(module)
             "release:storePlan" -> neutralPlan(module)
+            "fetchInputs+release:storeCore" -> neutralCore(module, options.getValue("cores"))
             "fetchInputs+release:storeBuild" -> neutralStore(module, options.getValue("cores"))
             else -> job(name, options)
         }
@@ -66,9 +67,18 @@ private fun neutralPlan(module: Path) {
     println("STORE PLAN ${words.joinToString(" ")} for ${models.joinToString(" ")}")
 }
 
+private fun neutralCore(module: Path, cores: String) {
+    val file = Files.writeString(work(module).resolve("core"), "neutral Lumen Core\n")
+    val table = StoreMade(System.getenv("LUMEN_IMAGE_PLAN"), cores.split(',').associate { "core-host-6-$it.apk" to look(file) }).table.write(work(module).resolve("cores/${StoreMade.CORES}"))
+    Files.writeString(work(module).resolve("outputs.txt"), "cores=${look(table).sha256}\n")
+    println("STORE CORE of $cores")
+}
+
 private fun neutralStore(module: Path, cores: String) {
     val env = System.getenv()
     val plan = StorePlan.read(Path.of(env.getValue("LUMEN_IMAGE_HANDOVER")).resolve("plan/plan.tsv"), env["LUMEN_IMAGE_PLAN"])
+    need("GH_TOKEN" !in env && "TOKEN" !in env, "the build of another repository could read a token")
+    if (cores != "none") need(look(Path.of(env.getValue("LUMEN_IMAGE_HANDOVER")).resolve("cores/${StoreMade.CORES}")).sha256 == env["LUMEN_STORE_CORES"], "the table of the Lumen Cores is another one")
     val files = Files.createDirectories(work(module).resolve("store"))
     Files.writeString(files.resolve("fan-1.apk"), "neutral package of ${plan.words}\n")
     val accepted = StoreMade.keep(files, env.getValue("LUMEN_IMAGE_PLAN"), ImageStore.of(env)!!).table.write(work(module).resolve("accepted/accepted.tsv"))

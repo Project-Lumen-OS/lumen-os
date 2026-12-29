@@ -19,7 +19,10 @@ internal class StoreRunTest : Ground() {
         host.start(LocalRelease(press), REVISION).run {
             states(*WAY)
             said("STORE PLAN fan core for g0111 g0100")
+            said("STORE CORE of g0111,g0100")
             said("STORE MADE with the Core of g0111,g0100")
+            // The table of them has come to the computer that publishes, held to the digest that stands in the name of the job.
+            check(Files.walk(root.resolve("releases")).use { all -> all.anyMatch { it.endsWith("store/${StoreMade.CORES}") } }) { "the stage does not know what the job core has made" }
             said("IMAGE STAGE take of the Store pressed by ${LocalRunner.OWNER.login}")
             said("STAGE take done: g0111 auto g0100 auto, images fan-1.apk")
             said("STAGE release done: ")
@@ -45,11 +48,14 @@ internal class StoreRunTest : Ground() {
         val said = mutableListOf<String>()
 
         init {
-            plan = StorePlan(Run("77", 1, 1, REVISION), 101, "auto", listOf("fan", "core"), listOf("g0111", "g0100"), listOf("fan" to listOf("g0111", "g0100")), sha(1)).table.write(hand.resolve("plan/plan.tsv"))
+            plan = StorePlan(Run("77", 1, 1, REVISION), 101, "auto", listOf("fan", "core"), listOf("g0111", "g0100"), listOf("fan" to listOf("g0111", "g0100")), sha(1), there = listOf("fan-1.apk", "v4-110.json")).table.write(hand.resolve("plan/plan.tsv"))
             for (name in listOf("draft/v4.json", "apk/fan-1.apk")) Files.writeString(folder("made").resolve(name).also { Files.createDirectories(it.parent) }, "neutral $name\n")
             accepted = StoreMade.keep(root.resolve("made"), look(plan).sha256, store).table.write(hand.resolve("accepted/accepted.tsv"))
         }
         val word get() = Approval.word("77", accepted)
+
+        /** Lays the table of the Lumen Cores where the workflow does, and gives its digest. */
+        fun cores(): String = look(StoreMade(look(plan).sha256, mapOf("core-host-6-g0111.apk" to Seen(sha(6), 5))).table.write(hand.resolve("cores/${StoreMade.CORES}"))).sha256
 
         fun stage(stage: String, job: String? = null, by: Approver = LocalRunner.OWNER, more: Map<String, String> = emptyMap(), command: String = "imageStage", approval: Int = 200, title: String = "release store fan core for g0111 g0100, version auto, from main") {
             val answers = LocalRunner.answers(folder("approval"), LocalStage(1, stage, approval.toLong(), by = by, job = job, title = title), REVISION, word)
@@ -80,6 +86,13 @@ internal class StoreRunTest : Ground() {
         Files.writeString(file, "another one\n")
         desk.stage("take")
         same(desk.laid()["store/files/apk/fan-1.apk"], "neutral apk/fan-1.apk\n")
+        // What the Lumen Cores are comes with a digest that GitHub has said.
+        val cores = desk.cores()
+        refused("the table of the Lumen Cores is not the one of the job core") { desk.stage("take", more = mapOf("LUMEN_STORE_CORES" to sha(7))) }
+        desk.stage("take", more = mapOf("LUMEN_STORE_CORES" to cores))
+        check("core-host-6-g0111.apk\t${sha(6)}" in desk.laid().getValue("store/cores.tsv")) { "the stage has no table of the Lumen Cores" }
+        desk.stage("take")
+        check("store/cores.tsv" !in desk.laid()) { "a table that nobody has said the digest of stays" }
         refused("publication is not connected") { desk.stage("release") }
         desk.token = Files.writeString(desk.root.resolve("token"), "neutral\n")
         desk.stage("release")
@@ -102,6 +115,7 @@ internal class StoreRunTest : Ground() {
         val plan = StorePlan.read(desk.plan, look(desk.plan).sha256)
         same(Pressed.read("release store fan core for g0111, g0100, version auto, from main"), plan.form)
         same(listOf(plan.words, plan.models, plan.entries, plan.version, plan.approval), listOf(listOf("fan", "core"), listOf("g0111", "g0100"), listOf("fan" to listOf("g0111", "g0100")), "auto", 101L))
+        same(plan.there, listOf("fan-1.apk", "v4-110.json"))
         same(StorePlan.isOne(desk.plan) to StorePlan.isOne(desk.accepted), true to false)
         refused("what was made belongs to another plan") { StoreMade.read(desk.accepted, sha(4)) }
         val text = Files.readString(desk.accepted)

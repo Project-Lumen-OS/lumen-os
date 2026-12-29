@@ -48,6 +48,7 @@ internal class StoreChange(private val before: StoreSet, private val after: Stor
         ask(StoreList.write(after.said).encodeToByteArray().contentEquals(after.bytes)) { "$name is not written as the lists before it" }
         ask(after.said.keySet().toList() == before.said.keySet().toList() && top(before) == top(after)) { "$name has another head" }
         ask(after.serial > before.serial) { "$name has another content and the serial ${after.serial}, and ${before.serial} is out" }
+        ask(after.serial <= before.serial + STEP) { "$name has the serial ${after.serial}, more than $STEP above ${before.serial}" }
         val (was, now) = before.entries.keys.toList() to after.entries.keys.toList()
         ask(was.filter(now::contains) == now.filter(was::contains)) { "the entries of $name stand in another order" }
         for (id in was + (now - was.toSet())) {
@@ -89,8 +90,7 @@ internal class StoreChange(private val before: StoreSet, private val after: Stor
         val (code, sha) = build.number("version_code") to build.text("sha256")
         ask(build.keySet() == (if (item.core) CORE else MODULE) + setOf("art").filter(build::has)) { "$at has other keys than a build: ${build.keySet().joinToString(" ")}" }
         ask(old.all { it.number("version_code") < code }) { "$at has the version $code, and ${old.maxOf { it.number("version_code") }} is out" }
-        val name = "${item.id}-$code" + if (item.core) "-$model" else ""
-        ask(build.text("url") == "$PLACE/apk/${item.id}/$name.apk") { "$at has the address ${build.text("url")}" }
+        ask(build.text("url") == "$PLACE/apk/${item.id}/${StoreList.apk(item.id, code, model.takeIf { item.core })}") { "$at has the address ${build.text("url")}" }
         ask(sha256.matches(sha) && build.number("size") > 0) { "$at has no digest with a size" }
         ask(version.matches(build.text("version_name")) && version.matches(build.text("min_os")) && build.number("min_os_code") > 0) { "$at names no version" }
         val key = if (item.core) keys(model) else module
@@ -134,6 +134,8 @@ internal class StoreChange(private val before: StoreSet, private val after: Stor
 
     companion object {
         const val MOST = 400
+        /** A Store keeps the highest serial that it has seen and refuses every lower one for good. So one list with a very high one would be the last that any projector takes. */
+        const val STEP = 1000
         /** Below it every file of the Store has its address. */
         const val PLACE = "${StoreSets.SERVER}/v3"
         private val HEAD = setOf("id", "package", "kind", "level", "preinstalled", "developer", "category", "icon", "name", "summary", "builds")

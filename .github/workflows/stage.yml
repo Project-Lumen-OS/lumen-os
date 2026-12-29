@@ -54,6 +54,7 @@ jobs:
           submodules: false
           lfs: false
       - name: Ask GitHub which run made the images
+        id: made
         shell: bash
         env:
           TOKEN: ${{ github.token }}
@@ -70,6 +71,14 @@ jobs:
           github-token: ${{ github.token }}
           name: accepted
           path: ${{ runner.temp }}/handover/accepted
+      # Only a press for Lumen Store with a Lumen Core has it, and the digest of it comes from GitHub.
+      - if: steps.made.outputs.cores
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: ${{ steps.form.outputs.run }}
+          github-token: ${{ github.token }}
+          name: cores
+          path: ${{ runner.temp }}/handover/cores
       - name: Read which images they are
         id: take
         shell: bash
@@ -133,6 +142,7 @@ jobs:
           LUMEN_IMAGE_PLAN: ${{ steps.take.outputs.plan }}
           LUMEN_IMAGE_RUN: ${{ steps.take.outputs.run }}
           LUMEN_REVISION: ${{ steps.take.outputs.revision }}
+          LUMEN_STORE_CORES: ${{ steps.made.outputs.cores }}
         run: ./image-plan/ci/step.sh :image-plan:imageStage
       - name: Do the stage
         id: do

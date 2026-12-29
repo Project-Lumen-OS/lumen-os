@@ -47,7 +47,9 @@ internal class StoreOffers(private val desk: StoreDesk, private val web: Web = W
         val (url, size) = build.text("url") to build.number("size")
         val name = url.substringAfterLast('/')
         if (whole) return desk.bytes(desk.place(url)).let { bytes -> if (bytes == null) "$name is not on the server" else if (bytes.size.toLong() != size || sha256(bytes).hex() != build.text("sha256")) "$name is another file than the lists say" else null }
-        val answer = web.again(4, { 3 * it }, { Refused("$url does not answer: $it") }) { web.send(HttpRequest.newBuilder(URI(desk.place(url))).method("HEAD", HttpRequest.BodyPublishers.noBody()), BodyHandlers.discarding()) }
-        return if (answer.statusCode() != 200) "$name answers with ${answer.statusCode()}" else if (answer.headers().firstValueAsLong("Content-Length").orElse(-1) != size) "$name has another size than the lists say" else null
+        // The server refuses HEAD. The first byte comes with the size of the whole file.
+        val answer = web.again(4, { 3 * it }, { Refused("$url does not answer: $it") }) { web.send(HttpRequest.newBuilder(URI(desk.place(url))).header("Range", "bytes=0-0"), BodyHandlers.discarding()) }
+        val total = answer.headers().firstValue("Content-Range").orElse("").substringAfterLast('/').toLongOrNull()
+        return if (answer.statusCode() != 206) "$name answers with ${answer.statusCode()}" else if (total != size) "$name has another size than the lists say" else null
     }
 }

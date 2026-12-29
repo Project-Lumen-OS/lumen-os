@@ -22,6 +22,8 @@ internal class StoreList(val bytes: ByteArray) {
     companion object {
         /** The form in which every list was written since the first one, so that a new one differs only in what is new. */
         fun write(said: JsonObject): String = said.pretty(1)
+        /** The name of a package on the server and on the release: the entry, its version code, and for a Lumen Core the [model]. */
+        fun apk(id: String, code: Long, model: String? = null): String = "$id-$code${if (model == null) "" else "-$model"}.apk"
         fun builds(entry: JsonObject?): List<JsonObject> = entry?.tables("builds").orEmpty()
         fun JsonObject.models(): List<String> = texts("models")
         fun JsonObject.isFor(models: Set<String>): Boolean = models().any { it in models }

@@ -6,7 +6,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import org.lumen.ci.imagerun.Approval
 import org.lumen.ci.imagerun.ImageStore
-import org.lumen.ci.imagerun.Run
+import org.lumen.ci.imagerun.Seen
 import org.lumen.ci.imagerun.StoreMade
 import org.lumen.ci.imagerun.StorePlan
 import org.lumen.ci.imagerun.look
@@ -70,8 +70,14 @@ internal class ModulesBuild(private val place: Path, private val gradle: Path?, 
         run(if (same) "$gradle/bin/gradle" else "./gradlew", "--no-daemon", "--console=plain", *words)
     }
 
+    /** The environment of that build. Everything that it needs is public, and no token of this job is for the code of another repository. */
+    internal fun environment(own: MutableMap<String, String>) {
+        own.keys.removeIf { "TOKEN" in it }
+        own += mapOf("JAVA_HOME" to System.getProperty("java.home"), "ANDROID_HOME" to sdk)
+    }
+
     private fun run(vararg words: String) {
-        val process = ProcessBuilder(*words).directory(place.toFile()).redirectErrorStream(true).apply { environment() += mapOf("JAVA_HOME" to System.getProperty("java.home"), "ANDROID_HOME" to sdk) }.start()
+        val process = ProcessBuilder(*words).directory(place.toFile()).redirectErrorStream(true).apply { environment(environment()) }.start()
         process.outputStream.close()
         val last = ArrayDeque<String>()
         process.inputStream.bufferedReader().forEachLine { line -> say(line); last += line; if (last.size > 400) last.removeFirst() }
@@ -83,6 +89,28 @@ internal class ModulesBuild(private val place: Path, private val gradle: Path?, 
 }
 
 /**
+ * `storeCore`: the digests of the Lumen Cores of a press, of which this build has made the [packages] before. It is a job of its own that runs nothing of lumen-modules: the job behind it does, and whatever runs there
+ * could lay another package in the place of a Lumen Core. The stage `take` asks for the platform key only for what this table names.
+ */
+internal class StoreCore(private val desk: StoreDesk, private val packages: Path) {
+    fun record() = desk.told("Lumen Core made", "store refused") {
+        val (plan, sha256) = desk.plan()
+        val press = StorePress.of(plan.words, plan.models, plan.version == StorePress.BACK, Models.reader(desk.root), desk.source::file)
+        need(press.cores.isNotEmpty() && !press.back) { "this press brings no Lumen Core" }
+        val files = press.cores.flatMap { offer -> offer.models.map { model -> StoreList.apk(offer.item.id, version(desk, model).code.toLong(), model) to look(of(packages, model)) } }.toMap()
+        val table = StoreMade(sha256, files).table.write(desk.work.resolve("cores/${StoreMade.CORES}"))
+        Files.writeString(desk.work.resolve("outputs.txt"), "cores=${look(table).sha256}\n")
+        files.map { (name, seen) -> "* `$name`, ${seen.sha256}" }
+    }
+
+    companion object {
+        /** Where the build of the packages leaves the one of [model]. */
+        fun of(packages: Path, model: String): Path = packages.resolve("Projector-$model.apk")
+        fun version(desk: StoreDesk, model: String) = CoreVersion.of(desk.models[model], Models.reader(desk.root)) ?: throw Refused("nobody can read the version of the Lumen Core of $model")
+    }
+}
+
+/**
  * `storeBuild`: everything that one press brings, unsigned: the packages of the modules, the Lumen Core of the chosen models, which this build has made before, and the next lists, which storeDraft of lumen-modules makes
  * out of those that are out. The files go into the store of the images by their digests, and `accepted.tsv` names them.
  */
@@ -90,17 +118,15 @@ internal class StoreBuild(private val desk: StoreDesk, private val build: Module
     private val root = desk.root
 
     fun build() = desk.told("store made", "store refused") {
-        val handover = Path.of(desk.env["LUMEN_IMAGE_HANDOVER"] ?: throw Refused("LUMEN_IMAGE_HANDOVER is not set"))
-        val sha256 = desk.env["LUMEN_IMAGE_PLAN"]
-        val plan = StorePlan.read(handover.resolve("plan/plan.tsv"), sha256)
-        val run = Run.of(desk.env)
-        need(plan.run.copy(attempt = run.attempt) == run) { "the plan is from another run or other sources" }
+        val (plan, sha256) = desk.plan()
         val store = ImageStore.of(desk.env) ?: throw Refused("this runner has no LUMEN_IMAGE_STORE, and the packages have to come to the computer that publishes")
         val files = StoreFiles(desk.work.resolve("store").also { it.toFile().deleteRecursively(); Files.createDirectories(it) })
-        Files.copy(handover.resolve("plan/${StorePlan.IMAGES}"), files.images)
+        Files.copy(desk.handover.resolve("plan/${StorePlan.IMAGES}"), files.images)
         need(look(files.images).sha256 == plan.images) { "the table of the images is not the one of the plan" }
-        make(plan, files)
-        val made = StoreMade.keep(files.root, sha256!!, store)
+        val table = desk.env["LUMEN_STORE_CORES"].orEmpty()
+        val cores = if (table.isEmpty()) emptyMap() else desk.handover.resolve("cores/${StoreMade.CORES}").let { need(look(it).sha256 == table) { "the table of the Lumen Cores is not the one of the job core" }; StoreMade.read(it, sha256).files }
+        make(plan, files, cores)
+        val made = StoreMade.keep(files.root, sha256, store)
         val accepted = made.table.write(desk.work.resolve("accepted/accepted.tsv"))
         desk.say("STORE MADE ${made.files.size} files")
         // The heads of storeDraft stand one step below that of the page.
@@ -108,49 +134,55 @@ internal class StoreBuild(private val desk: StoreDesk, private val build: Module
             listOf("", "Nothing of it is signed or out yet. The word of it is `${Approval.word(plan.run.id, accepted)}`.")
     }
 
-    /** Lays all of [plan] into [files]. */
-    fun make(plan: StorePlan, files: StoreFiles) {
+    /** Lays all of [plan] into [files], with the Lumen [cores] that the job before has made too. */
+    private fun make(plan: StorePlan, files: StoreFiles, cores: Map<String, Seen>) {
         val back = plan.version == StorePress.BACK
-        val names = desk.names
+        // As the plan has seen them. If another press has come between, the stage `take` says so.
+        val names = plan.there
         val now = desk.sets.newest(names)
         files.write(StoreFiles.BASE, now)
         val checkout = build.checkout(desk.source, StoreTable.read(Files.readString(root.resolve(StoreTable.FILE))).modules)
         val press = StorePress.of(plan.words, plan.models, back, Models.reader(root)) { _, file -> checkout.resolve(file).takeIf { Files.isRegularFile(it) }?.let(Files::readString) }
         need(press.offers.map { it.item.id to it.models.toList() } == plan.entries) { "these sources mean something else by the words of the form than the plan" }
         // A number that somebody has begun to lay on the release is not taken again: what is there is never replaced.
-        val begun = names.mapNotNull { Regex("v4-([0-9]+)\\.json").matchEntire(it)?.groupValues?.get(1)?.toLong() }.maxOrNull() ?: 0
+        val begun = names.mapNotNull(StoreOut::serial).maxOrNull() ?: 0
         val serials = listOf(maxOf(now.serial + 1, begun + 1, FIRST_4), maxOf(now.v3.serial + 1, FIRST_3))
         val live = Files.createDirectories(files.root.resolveSibling("live"))
         for ((name, list) in listOf("v3" to now.v3, "v4" to now.v4)) Files.write(live.resolve("$name.json"), list.bytes)
         val words = mutableListOf("storeDraft", "-PlumenOs=$root", "-Pimages=${files.images}", "-Plive=$live", "-Pserial=${serials.joinToString(",")}", "-Pmodels=${press.models.joinToString(",")}")
+        val older = if (back) desk.sets.all(names).take(MOST).toList() else emptyList()
         if (back) {
             val before = Files.createDirectories(files.root.resolveSibling("before"))
-            for (set in desk.sets.all(names).take(MOST)) for ((format, list) in listOf(3 to set.v3, 4 to set.v4)) Files.write(before.resolve(StoreSets.name(format, set.serial)), list.bytes)
+            for (set in older) for ((format, list) in listOf(3 to set.v3, 4 to set.v4)) Files.write(before.resolve(StoreSets.name(format, set.serial)), list.bytes)
             words += listOf("-Pback=${press.ids.joinToString(",")}", "-Pbefore=$before")
         } else {
             val modules = press.offers.filter { !it.item.core }.map { it.item.id }
             words.addAll(0, modules.map { ":$it:assemble" })
             words += "-Pmodules=${modules.joinToString(",")}"
-            if (press.cores.isNotEmpty()) words += "-Pcore=${cores(press, Files.createDirectories(files.root.resolveSibling("core")))}"
+            if (press.cores.isNotEmpty()) words += "-Pcore=${cores(press, cores, Files.createDirectories(files.root.resolveSibling("core")))}"
         }
         build.tasks(*words.toTypedArray())
         take(checkout.resolve("build/store"), files)
+        val draft = files.draft()
+        need(draft.v4.serial == serials[0] && draft.v3.serial in listOf(now.v3.serial, serials[1])) { "storeDraft was given the serials ${serials.joinToString(" and ")}, and its lists have ${draft.v4.serial} and ${draft.v3.serial}" }
+        for ((name, seen) in cores) need(look(files.apk.resolve(name)) == seen) { "$name came out of the build of lumen-modules as another file than it went in" }
         // The same judge as on the computer that publishes and on the one with the keys, so a fault is red before anybody is asked for a signature.
-        val wrong = StoreChange(now, files.draft(), press, desk.certificate.sha256, desk::platform, { desk.sets.all(names) }, StoreTableOfImages.seen(Files.readString(files.images)), sealed = false).problems() + StoreSeal.records(files)
+        val wrong = StoreChange(now, draft, press, desk.certificate.sha256, desk::platform, { older.asSequence() }, StoreTableOfImages.seen(Files.readString(files.images)), sealed = false).problems() + StoreSeal.records(files, older.asSequence())
         need(wrong.isEmpty()) { "the lists of storeDraft may not go out: ${wrong.joinToString(". ")}" }
     }
 
     /** The table of the Lumen Cores for storeDraft. What it says of a package is read out of the finished one, and has to be what the sources say. */
-    private fun cores(press: StorePress, to: Path): Path {
+    private fun cores(press: StorePress, made: Map<String, Seen>, to: Path): Path {
         val level = StoreImages.level(Files.readString(root.resolve(StoreImages.PROTOCOL)))
         val table = CoreTable(Files.readString(root.resolve(CoreTable.FILE)))
         val texts = readToml(Files.readString(root.resolve(TEXTS)), TEXTS)
         val changes = linkedMapOf<String, Any?>()
         val rows = press.cores.flatMap { offer -> offer.models.map { model ->
-            val apk = packages.resolve("Projector-$model.apk")
+            val apk = StoreCore.of(packages, model)
             val said = LayerManifest.identity(apk) ?: throw Refused("$apk is no package")
-            val version = CoreVersion.of(desk.models[model], Models.reader(root)) ?: throw Refused("nobody can read the version of the Lumen Core of $model")
+            val version = StoreCore.version(desk, model)
             need(said.owner == offer.item.pkg && said.code == version.code && said.version == version.name) { "the Lumen Core of $model is $said, and the sources say ${offer.item.pkg} ${version.code} ${version.name}" }
+            need(made[StoreList.apk(offer.item.id, version.code.toLong(), model)] == look(apk)) { "this computer has made another Lumen Core of $model than the job core" }
             val asks = sortedSetOf<String>()
             LayerManifest.read(apk) { tag -> if (tag.name.startsWith("uses-permission")) tag.text(NAME, "name")?.let(asks::add) }
             need(asks == table.asks(table.recipes.getValue(model))) { "the Lumen Core of $model asks for other permissions than ${CoreTable.FILE} says: ${((asks - table.asks(table.recipes.getValue(model))) + (table.asks(table.recipes.getValue(model)) - asks)).joinToString(" ")}" }

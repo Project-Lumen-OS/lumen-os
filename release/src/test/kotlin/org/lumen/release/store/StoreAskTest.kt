@@ -89,6 +89,27 @@ class StoreAskTest {
         refused("its own Core has the version code 5, and the one of today 5. Raise it in vendors/x/hal/AndroidManifest.xml") { ask(scene, released(scene, code = 5), "core") }
     }
 
+    /** The build of that commit makes the lists of every press and gets the Lumen Core to put into them, whatever goes out. */
+    @Test fun `every press asks whether the commit of the modules is checked`() = StoreScene(dir.resolve("scene")).use { scene ->
+        val commit = released(scene)
+        fun ask(words: String, back: Boolean) = StoreAsk(scene.desk(checked = true)).asked(StoreForm(words.split(' '), StoreLab.MODELS.toList(), back, null), commit)
+        for ((words, back) in listOf("fan core" to false, "core" to false, "core" to true)) refused("of lumen-modules, which is not on its main") { ask(words, back) }
+        scene.hub.main += scene.built
+        refused("the checks of lumen-modules have not ended well") { ask("core", false) }
+        scene.hub.runs["ci.yml"] = listOf(run(scene.built))
+        ask("core", false)
+        Unit
+    }
+
+    @Test fun `a package that lies on the release already is named before anything is built`() = StoreScene(dir.resolve("scene")).use { scene ->
+        val commit = released(scene)
+        scene.hub.release("store", "fan-1.apk" to "x", "core-host-6-g0100.apk" to "x", "fan-2.apk" to "x")
+        val said = ask(scene, commit, "fan core")
+        assertThat(said.single { "fan 1.0" in it }).contains("new in the Store. fan-1.apk is on the release store already, and nothing there is replaced")
+        assertThat(said.single { "for g0100 g0111" in it }).contains("after 4. core-host-6-g0100.apk is on the release store already")
+        assertThat(said.single { "for h0061" in it }).doesNotContain("already")
+    }
+
     @Test fun `a version that is out already`() = StoreScene(dir.resolve("scene")).use { scene ->
         val commit = released(scene)
         scene.serve(scene.signed(scene.own(scene.lab.next())))

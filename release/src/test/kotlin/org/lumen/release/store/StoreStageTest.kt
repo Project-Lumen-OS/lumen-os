@@ -86,6 +86,16 @@ class StoreStageTest {
         assertThat(wrong()).containsExactly("fan-1.apk is another file than the lists say")
         scene.server -= "v3/apk/fan/fan-1.apk"
         assertThat(wrong()).containsExactly("fan-1.apk is not on the server")
+        // What was there before is asked for its first byte alone.
+        val old = builds.map { it.text("url").substringAfter("/store/") }.first { "clipguard" in it }
+        val bytes = scene.server.getValue(old)
+        scene.server["v3/apk/fan/fan-1.apk"] = scene.hub.of("store").files.getValue("fan-1.apk")
+        scene.server[old] = bytes + 7
+        assertThat(wrong()).containsExactly("${old.substringAfterLast('/')} has another size than the lists say")
+        scene.server -= old
+        assertThat(wrong()).containsExactly("${old.substringAfterLast('/')} answers with 404")
+        scene.server[old] = bytes
+        assertThat(wrong()).isEmpty()
         scene.serve(scene.live)
         assertThat(wrong().single()).contains("the server has not taken the lists of the release yet")
         assertThat(place).isNotNull()
@@ -170,6 +180,60 @@ class StoreStageTest {
             assertThat(said).contains("The lists go from 106 to 110")
             assertThat(said).contains("the same button with models `${StoreLab.MODELS.joinToString(" ")}`, kind `store`, store `fan core` and version `back`")
         }
+    }
+
+    /** The first press and one behind it, whose lists have dropped the packages of the first: nobody needs those beside the new ones. The usual update, and the one that has to go back when it is bad. */
+    @Test fun `the way back to a version that the lists have dropped`() {
+        val first = place().also { scene.lay(it) }
+        take(first)
+        stage(first).release()
+        val one = scene.desk.sets.released(110)
+        val two = scene.signed(StoreSet(one.v3, scene.lab.list(one.v4, 111) { said -> for (build in listOf("fan", "core-host").flatMap { id -> StoreList.builds(said.entry(id)) }) if (build.text("version_name") in listOf("1.0", "0.6")) {
+            val name = StoreSeal.name(build)
+            val next = if (name == "fan-1.apk") "fan-2.apk" else name.replace("-6-", "-7-")
+            build.addProperty("version_code", if (name == "fan-1.apk") 2 else 7)
+            build.addProperty("url", build.text("url").replace(name, next))
+        } }))
+        scene.release(111, two)
+        val place = place()
+        scene.lay(place, base = two, back = true, draft = StoreSet(one.v3, scene.lab.list(one.v4, 112)))
+        assertThat(take(place).first()).isEqualTo("the lists go from 111 to 112, v3 stays at 13")
+        stage(place).release()
+        assertThat(scene.desk.sets.newest(scene.desk.names).v4.entries).isEqualTo(one.v4.entries)
+        // What no signed list has had is no way back.
+        refused("no signed list has had these builds") { stage(place().also { scene.lay(it, base = scene.desk.sets.released(112), back = true, draft = StoreSet(one.v3, scene.lab.list(one.v4, 113) { said -> said.build("fan", "g0111").addProperty("size", 7) })) }).take() }
+    }
+
+    /** The build of lumen-modules may hand on whatever it likes, with lists that say the same. Only what the job before it has made gets the platform key. */
+    @Test fun `another package in the place of a Lumen Core gets no question`() {
+        fun other(spoil: (Path) -> Unit) = place().also { place ->
+            val files = scene.lay(place)
+            val bytes = scene.packed("org.lumen.x50.projector", 6) + 7
+            Files.write(files.apk.resolve("core-host-6-g0111.apk"), bytes)
+            val draft = files.draft()
+            files.write(StoreFiles.DRAFT, StoreSet(draft.v3, scene.lab.list(draft.v4, 110) { said -> said.build("core-host", "g0111").run { addProperty("sha256", java.util.HexFormat.of().formatHex(sha256(bytes))); addProperty("size", bytes.size) } }))
+            spoil(place)
+        }
+        refused("core-host-6-g0111.apk is not a Lumen Core that the job core has made, and it gets no platform key") { stage(other {}).take() }
+        refused("is not a Lumen Core that the job core has made") { stage(other { Files.delete(it.resolve("cores.tsv")) }).take() }
+        // A table of another press is none.
+        refused("what was made belongs to another plan") { try { stage(place().also { place -> scene.lay(place); place.resolve("cores.tsv").let { Files.writeString(it, Files.readString(it).replace(Regex("plan\t[0-9a-f]"), "plan\tx")) } }).take() } catch (wrong: IllegalArgumentException) { throw Refused("${wrong.message}") } }
+        assertThat(Files.exists(handover)).isFalse()
+    }
+
+    /** A press that broke off, or was taken back, has left its packages. The next one with the same version and other bytes hears it before its lists are signed, and what to do. */
+    @Test fun `a package that lies on the release with other bytes`() {
+        scene.hub.release("store", "fan-1.apk" to "another build")
+        val place = place().also { scene.lay(it) }
+        assertThrows<Unsigned> { stage(place).take() }
+        scene.answer(handover)
+        refused("fan-1.apk is on the release store already with other bytes, from a press that did not end, was taken back or was for other models, and nothing there is replaced. Raise the version by a pull request") { stage(place).take() }
+        // The same file is no obstacle, and one whose upload broke off is none.
+        scene.hub.of("store").files["fan-1.apk"] = Files.readAllBytes(place.resolve("signed/fan-1.apk"))
+        assertThrows<Unsigned> { stage(place).take() }.let { assertThat(it.questions.keys.single()).startsWith("store-modules-") }
+        scene.hub.of("store").files["fan-1.apk"] = byteArrayOf(1)
+        scene.hub.of("store").broken += "fan-1.apk"
+        assertThrows<Unsigned> { stage(place).take() }
     }
 
     @Test fun `a module for the first Stores too changes both lists`() {

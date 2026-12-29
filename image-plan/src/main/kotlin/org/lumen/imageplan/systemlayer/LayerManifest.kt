@@ -23,14 +23,22 @@ internal object LayerManifest {
     private const val VERSION_CODE = 0x0101021b
     private const val VERSION_NAME = 0x0101021c
     private const val LEAST = 0x0101020c
+    /** In the place of a string that is not there. */
+    private const val NONE = -1
 
-    /** What the package says about itself. Null for an archive without a manifest, as the neutral packages of the checks are. No pinned package is one. */
+    /**
+     * What the package says about itself, or a refusal if Android could read another name or version there: a key signs a package by this answer. Android takes the first element at the top, and of it the
+     * attribute `package` without a namespace. Null for an archive without a manifest, as the neutral packages of the checks are. No pinned package is one.
+     */
     fun identity(apk: Path): PackageIdentity? {
         val there = try { ZipFile(apk.toFile()).use { zip -> zip.getEntry("AndroidManifest.xml") != null } } catch (_: IOException) { layerRefuse("${apk.fileName}: not a readable package") }
         if (!there) return null
         var found: PackageIdentity? = null
         read(apk) { tag ->
-            if (tag.depth == 0 && tag.name == "manifest") found = PackageIdentity(tag.text(0, "package") ?: layerRefuse("no package name"), tag.number(VERSION_CODE, "versionCode"), tag.text(VERSION_NAME, "versionName"))
+            if (tag.depth > 0) return@read
+            layerDemand(found == null && tag.name == "manifest") { "not one element manifest at the top" }
+            for ((id, plain) in listOf(VERSION_CODE to "versionCode", VERSION_NAME to "versionName")) tag.requireOnce(id, plain)
+            found = PackageIdentity(tag.plain("package") ?: layerRefuse("no package name"), tag.number(VERSION_CODE, "versionCode"), tag.text(VERSION_NAME, "versionName"))
         }
         return found ?: layerRefuse("${apk.fileName}: no package name")
     }
@@ -70,13 +78,16 @@ internal object LayerManifest {
         var ids: Chunk? = null
         var at = document.header
         var depth = 0
+        var begun = false
         while (at < document.size) {
             val chunk = document.inner(at)
+            // Android passes over strings and numbers that come behind the first tag, and goes on with those that it has.
+            if (chunk.type in 0x0100..0x017f) begun = true else layerDemand(!begun || chunk.type != 0x0001 && chunk.type != 0x0180) { "strings behind the first tag" }
             when (chunk.type) {
                 0x0001 -> strings = Strings(chunk)
                 0x0180 -> ids = chunk
                 0x0102 -> visit(Tag(chunk, strings ?: layerRefuse("damaged manifest"), ids, depth++))
-                0x0103 -> depth--
+                0x0103 -> layerDemand(--depth >= 0) { "an end without a tag" }
             }
             at += chunk.size
         }
@@ -141,10 +152,24 @@ internal object LayerManifest {
             layerDemand(count == 0 || width >= 20) { "damaged manifest" }
         }
 
-        private fun find(id: Int, plain: String): Int? = (0 until count).map { first + it * width }.firstOrNull { at ->
+        private fun find(id: Int, plain: String): Int? = (0 until count).map { first + it * width }.firstOrNull { at -> isIt(at, id, plain) }
+
+        private fun isIt(at: Int, id: Int, plain: String): Boolean {
             val index = chunk.int(at + 4)
             val number = ids?.takeIf { index in 0 until (it.size - it.header) / 4 }?.run { int(header + 4 * index) } ?: 0
-            if (number != 0) number == id else strings[index] == plain
+            return if (number != 0) number == id else strings[index] == plain
+        }
+
+        /** That the attribute is not there twice. */
+        fun requireOnce(id: Int, plain: String) = layerDemand((0 until count).count { isIt(first + it * width, id, plain) } <= 1) { "$plain is there more than once" }
+
+        /** The attribute [plain] of no namespace, as Android gets it: by its name, whatever number it has, and first by the text as it was written, and then by the value that was made of it. */
+        fun plain(plain: String): String? {
+            val at = (0 until count).map { first + it * width }.filter { strings[chunk.int(it + 4)] == plain }.also { layerDemand(it.size <= 1) { "$plain is there more than once" } }.singleOrNull() ?: return null
+            layerDemand(chunk.int(at) == NONE) { "$plain has a namespace" }
+            val value = if (chunk.byte(at + 15) == TEXT) strings[chunk.int(at + 16)] else return null
+            layerDemand(chunk.int(at + 8).let { it == NONE || strings[it] == value }) { "$plain says two things" }
+            return value
         }
 
         fun text(id: Int, plain: String): String? = find(id, plain)?.takeIf { chunk.byte(it + 15) == TEXT }?.let { strings[chunk.int(it + 16)] }

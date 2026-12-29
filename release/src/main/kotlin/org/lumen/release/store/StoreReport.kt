@@ -3,12 +3,15 @@ package org.lumen.release.store
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.ci.imagerun.ImageForm
+import org.lumen.ci.imagerun.Kind
 import org.lumen.imageplan.PublishedCodes
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.approval.StoreItem
 import org.lumen.imageplan.approval.StorePress
 import org.lumen.imageplan.number
 import org.lumen.imageplan.storelist.StoreList
+import org.lumen.imageplan.storelist.StoreList.Companion.isFor
 import org.lumen.imageplan.storelist.StoreList.Companion.models
 import org.lumen.imageplan.storelist.StoreSet
 import org.lumen.imageplan.storelist.StoreSets
@@ -17,6 +20,7 @@ import org.lumen.imageplan.table
 import org.lumen.imageplan.text
 import org.lumen.imageplan.textOrNull
 import org.lumen.models.Models
+import org.lumen.release.Git
 import org.lumen.release.Refused
 import org.lumen.release.need
 import org.lumen.release.publish.HubFailed
@@ -72,7 +76,7 @@ internal class StoreReport(private val desk: StoreDesk) {
         said["ask"] != RunReport.GOOD -> listOf("The form cannot be done, the reason is above. Fill in another one.")
         said["build"] != RunReport.GOOD -> listOf("Nothing went out. The reason is above. `Re-run failed jobs` goes on where it stopped, or press the button once more.")
         !out -> listOf("`Re-run failed jobs` goes on with the upload where it stopped. The server takes nothing before all of it is there. If other lists have come out meanwhile, press the button once more.")
-        else -> listOfNotNull("Users do not get it yet, the reasons are above. `Re-run failed jobs` asks once more. If the server does not take the lists, its journal says why (lumen-infra, store/README.md).".takeIf { said["offers"] != RunReport.GOOD },
+        else -> listOfNotNull("Something that the Store offers these projectors could not be got as it should be, the reasons are above. `Re-run failed jobs` asks once more. If the server does not take the lists, its journal says why (lumen-infra, store/README.md).".takeIf { said["offers"] != RunReport.GOOD },
             "What the Store has now is written down on a branch of its own: open the pull request by the link of the job `next` on this page, and merge it when it is green.".takeIf { !back },
             "If it was bad: the same button with models `${models.joinToString(" ")}`, kind `store`, store `$words` and version `${StorePress.BACK}`. Everything else stays as it is.".takeIf { !back })
     }
@@ -135,4 +139,32 @@ internal class StoreAfter(private val desk: StoreDesk) {
     }
 
     private companion object { const val PUBLISHED = "apps/core/lumen-module-api/published.tsv" }
+}
+
+/**
+ * A question before images are made, a part of `releaseKnown`. A Lumen Core that the Store has brought out has its row in published/codes.tsv, and the version behind it in the sources, only when somebody has merged
+ * the change behind that press. An image that is made before that could have another Lumen Core under the same number. Android would go on with the one of the Store, and nobody would be told.
+ */
+internal class StoreCodes(private val desk: StoreDesk) {
+    /** Refuses the form of this run if the tables of its commit do not know what the Store has for its projectors. A stage has no form: what it goes on with was asked before it was made. */
+    fun ask() {
+        val raw = desk.env["LUMEN_IMAGE_FORM"]?.takeIf { it.isNotBlank() } ?: return
+        try { check(raw, desk.env["LUMEN_COMMIT"]?.ifBlank { null } ?: desk.env["LUMEN_REVISION"] ?: "HEAD") } catch (wrong: Refused) { desk.page("### Lumen images: not started\n${wrong.message}\n"); throw wrong }
+    }
+
+    internal fun check(raw: String, commit: String) {
+        val registry = Registry.load(desk.root.resolve("image-plan"))
+        // The step behind this one says what is wrong with a form. That of a press for the Store is asked by storeAsk, and an earlier run was asked when it began.
+        val form = try { ImageForm.read(raw, registry) } catch (_: IllegalArgumentException) { return }
+        if (form.kind == Kind.CHECK || form.images != null) return
+        val codes = PublishedCodes.parse(Git(desk.root).file(commit, "image-plan/${PublishedCodes.TABLE}") ?: return)
+        val names = desk.names
+        val late = form.declared(registry).filter { model ->
+            val known = codes.of(model, "LumenProjector")?.code ?: 0
+            // The names say whether there may be one, and the signed lists whether it was ever out.
+            names.any { name -> name.endsWith("-${model.id}.apk") && (Regex("-([0-9]{1,9})-[a-z0-9]+\\.apk$").find(name)?.groupValues?.get(1)?.toLong() ?: 0) > known } &&
+                desk.sets.all(names).any { set -> set.v4.entries.values.filter { it.text("kind") == StoreItem.CORE }.flatMap(StoreList::builds).any { it.isFor(setOf(model.id)) && it.number("version_code") > known } }
+        }.map { it.id }
+        need(late.isEmpty()) { "Lumen Store has a newer Lumen Core for ${late.joinToString(" ")} than ${PublishedCodes.TABLE} of ${commit.take(12)} says. Merge the change behind that press first, its link is on the page of its run, and build a commit that has it" }
+    }
 }

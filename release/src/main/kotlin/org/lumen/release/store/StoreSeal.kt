@@ -7,6 +7,7 @@ import java.nio.file.Path
 import org.lumen.imageplan.line
 import org.lumen.imageplan.number
 import org.lumen.imageplan.storelist.StoreList
+import org.lumen.imageplan.storelist.StoreSet
 import org.lumen.imageplan.text
 import org.lumen.release.hex
 import org.lumen.release.sha256
@@ -15,17 +16,25 @@ import org.lumen.release.sha256
 internal object StoreSeal {
     fun name(of: JsonObject) = of.text("url").substringAfterLast('/')
     private fun builds(list: StoreList) = list.entries.values.flatMap(StoreList::builds)
-    /** The builds of the draft that the lists before it do not have. */
-    fun fresh(files: StoreFiles): List<JsonObject> {
-        val (base, draft) = files.base() to files.draft()
+    /** The builds of the draft that neither the lists before it have nor any of the [older] ones. */
+    private fun fresh(files: StoreFiles, older: Sequence<StoreSet>): List<JsonObject> {
         fun bare(build: JsonObject) = build.deepCopy().apply { remove("models") }.line()
-        val known = listOf(base.v3, base.v4).flatMap(::builds).map(::bare).toSet()
-        return listOf(draft.v3, draft.v4).flatMap(::builds).filter { bare(it) !in known }
+        fun all(set: StoreSet) = listOf(set.v3, set.v4).flatMap(::builds)
+        var left = all(files.draft())
+        // One set after the other, and only as long as something is missing: each of them comes over the internet.
+        for (set in sequenceOf(files.base()) + older) {
+            left = all(set).map(::bare).toSet().let { known -> left.filter { bare(it) !in known } }
+            if (left.isEmpty()) break
+        }
+        return left
     }
 
-    /** That each package and picture of a press is what the draft says of it, and that there is none too few or too many. */
-    fun records(files: StoreFiles): List<String> {
-        val fresh = fresh(files)
+    /**
+     * That each package and picture of a press is what the draft says of it, and that there is none too few or too many. The way back brings none: it goes to a signed list of before, one of the [older] ones,
+     * and the server still has every file of those.
+     */
+    fun records(files: StoreFiles, older: Sequence<StoreSet> = emptySequence()): List<String> {
+        val fresh = fresh(files, older)
         val pictures = fresh.mapNotNull { it["art"] as? JsonObject }
         fun there(folder: Path) = if (Files.isDirectory(folder)) Files.list(folder).use { it.toList() }.associateBy { "${it.fileName}" } else emptyMap()
         fun ask(there: Map<String, Path>, said: List<JsonObject>) = there.keys.filter { name -> said.none { name(it) == name } }.map { "$it is in no list" } + said.mapNotNull { one ->

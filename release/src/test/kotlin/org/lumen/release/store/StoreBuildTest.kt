@@ -38,12 +38,12 @@ class StoreBuildTest {
             Files.writeString(source.resolve("gradlew"), "#!/bin/sh\necho \"\$@\" > '$dir/called'\nrm -rf build/store && mkdir -p build && cp -r '$made' build/store\n").toFile().setExecutable(true)
         }
         // What storeDraft would leave: the lists of the press, with the digests of these packages.
-        val files = scene.lay(dir.resolve("lab"))
+        for (model in StoreLab.MODELS) core(model)
+        val files = scene.lay(dir.resolve("lab"), core = { Files.readAllBytes(StoreCore.of(packages, it)) })
         for (format in listOf(3, 4)) Files.copy(files.list(StoreFiles.DRAFT, format), made.resolve("v$format/catalog.json").also { Files.createDirectories(it.parent) })
         for (file in Files.list(files.apk).use { it.toList() }) Files.copy(file, made.resolve("apk/${"${file.fileName}".substringBeforeLast("-6").substringBefore("-1.apk")}/${file.fileName}").also { Files.createDirectories(it.parent) })
         Files.writeString(made.resolve("CHANGES.md"), "# The next catalogs\n\nv4: serial 106 to 110.\n\n## fan 1.0 (1)\n")
         Files.writeString(made.resolve("published.tsv"), "fan\t1.0\tfan.set\t\n")
-        for (model in StoreLab.MODELS) core(model)
         scene.put("vendors/xgimi/platforms/mt9681/app/LumenProjector.layers", "app LumenProjector\nbase vendors/x/hal\n")
         scene.put("vendors/x/hal/AndroidManifest.xml", "<manifest android:versionCode=\"6\" android:versionName=\"0.6\">")
         scene.put("apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java", "int API = 17;")
@@ -59,15 +59,29 @@ class StoreBuildTest {
             manifest(LayerTag("manifest", listOf(LayerWord("package", 0, 3, "org.lumen.x50.projector"), LayerWord("versionCode", 0x0101021b, 0x10, null, code), LayerWord("versionName", 0x0101021c, 3, "0.$code")), *tags)), stored = false))))
     }
 
-    private fun build(version: String = "auto", change: (Map<String, String>) -> Map<String, String> = { it }) {
+    /** The job `core`, and what it hands on. */
+    private fun record(env: Map<String, String>): String {
+        StoreCore(scene.desk(env = env), packages).record()
+        val out = scene.root.resolve("image-plan/build/image-run")
+        Files.createDirectories(dir.resolve("handover/cores"))
+        Files.copy(out.resolve("cores/cores.tsv"), dir.resolve("handover/cores/cores.tsv"), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        return Files.readString(out.resolve("outputs.txt")).trim().removePrefix("cores=")
+    }
+
+    private fun build(version: String = "auto", between: () -> Unit = {}, change: (Map<String, String>) -> Map<String, String> = { it }) {
         val hand = Files.createDirectories(dir.resolve("handover/plan"))
         val images = Files.writeString(hand.resolve(StorePlan.IMAGES), StoreLab.MODELS.joinToString("") { "$it\t1.0.10-beta37\t1001037\t16\thost\tyes\t5\n" })
         val entries = scene.lab.press(back = version == "back").offers.map { it.item.id to it.models.toList() }
-        val plan = StorePlan(Run("9001", 1, 1, scene.commit), 77, version, listOf("fan", "core"), StoreLab.MODELS.toList(), entries, look(images).sha256).table.write(hand.resolve("plan.tsv"))
+        val plan = StorePlan(Run("9001", 1, 1, scene.commit), 77, version, listOf("fan", "core"), StoreLab.MODELS.toList(), entries, look(images).sha256, there = scene.desk.names).table.write(hand.resolve("plan.tsv"))
         val env = mapOf("LUMEN_IMAGE_HANDOVER" to "${hand.parent}", "LUMEN_IMAGE_PLAN" to look(plan).sha256, "LUMEN_IMAGE_STORE" to "${Files.createDirectories(dir.resolve("store")).toRealPath()}", "GITHUB_RUN_ID" to "9001", "GITHUB_RUN_NUMBER" to "1", "GITHUB_RUN_ATTEMPT" to "2",
             "LUMEN_REVISION" to scene.commit)
-        val desk = scene.desk(env = change(env))
+        val cores = if (version == "back") "" else record(env)
+        between()
+        scene.hub.asked.clear()
+        val desk = scene.desk(env = change(env + ("LUMEN_STORE_CORES" to cores)))
         StoreBuild(desk, ModulesBuild(dir.resolve("modules"), null, "/sdk", scene.said::add), packages).build()
+        // The plan has said what is there: the job that runs lumen-modules has no token and needs none.
+        assertThat(scene.hub.asked.filter { !it.startsWith("GET web") && !it.startsWith("GET store") }).isEmpty()
     }
     private fun page(name: String) = Files.readString(scene.root.resolve("image-plan/build/image-run/$name"))
     private fun refused(words: String, act: () -> Unit) = assertThat(assertThrows<Refused>(act)).hasMessageThat().contains(words)
@@ -96,11 +110,22 @@ class StoreBuildTest {
         wrong("fan-1.apk is not there") { Files.delete(made.resolve("apk/fan/fan-1.apk")) }
         wrong("nobody has named clipguard, and it is gone") { made.resolve("v4/catalog.json").let { file -> Files.writeString(file, Files.readString(file).replace("\"id\": \"clipguard\"", "\"id\": \"clipguard2\"")) } }
         wrong("nothing in the lists would change") { made.resolve("v4").toFile().deleteRecursively() }
+        wrong("storeDraft was given the serials 110 and 20, and its lists have 999999999 and 13") { made.resolve("v4/catalog.json").let { file -> Files.writeString(file, Files.readString(file).replace("\"serial\": 110", "\"serial\": 999999999")) } }
+        // Whatever runs in the build of lumen-modules may lay another package in the place of the Lumen Core, with lists that fit.
+        wrong("core-host-6-g0111.apk came out of the build of lumen-modules as another file than it went in") { Files.write(made.resolve("apk/core-host/core-host-6-g0111.apk"), scene.packed("org.lumen.x50.projector", 7)) }
         wrong("and the sources say org.lumen.x50.projector 6 0.6") { core("g0111", code = 5) }
         wrong("the Lumen Core of g0111 asks for other permissions") { core("g0111", permissions = asks + "android.permission.CAMERA") }
         begin()
         refused("this runner has no LUMEN_IMAGE_STORE") { build { it - "LUMEN_IMAGE_STORE" } }
         refused("the plan is from another run") { build { it + ("GITHUB_RUN_ID" to "9002") } }
+        refused("the table of the Lumen Cores is not the one of the job core") { build { it + ("LUMEN_STORE_CORES" to "0".repeat(64)) } }
+        refused("this computer has made another Lumen Core of g0111 than the job core") { build(between = { core("g0111", permissions = asks.drop(1)) }) }
+    }
+
+    @Test fun `the build of another repository gets no token`() {
+        val own = mutableMapOf("GH_TOKEN" to "x", "GITHUB_TOKEN" to "x", "TOKEN" to "x", "LUMEN_INFRA_TOKEN" to "x", "PATH" to "/bin")
+        ModulesBuild(dir, null, "/sdk") {}.environment(own)
+        assertThat(own).containsExactly("PATH", "/bin", "JAVA_HOME", System.getProperty("java.home"), "ANDROID_HOME", "/sdk")
     }
 
     @Test fun `a build of lumen-modules that fails says why`() {
@@ -116,9 +141,8 @@ class StoreBuildTest {
     @Test fun `the way back builds nothing`() {
         // The release has the press that is taken back and the lists before it.
         val out = scene.signed(scene.own(scene.lab.next()))
-        val entry = scene.hub.release("store")
-        for ((serial, set) in listOf(106 to scene.live, 110 to out)) for ((format, list, said) in listOf(Triple(3, set.v3, set.signatures!!.first), Triple(4, set.v4, set.signatures.second))) { entry.files["v$format-$serial.json"] = list.bytes; entry.files["v$format-$serial.json.sig"] = said }
-        entry.files["v4-112.json"] = byteArrayOf(1) // a press that broke off has begun with this number
+        scene.release(106, scene.live); scene.release(110, out)
+        scene.hub.of("store").files["published-112.tsv"] = byteArrayOf(1) // a press that broke off has begun with this number, and this is the first of its files
         for (name in listOf("apk", "published.tsv")) made.resolve(name).toFile().deleteRecursively()
         Files.write(made.resolve("v4/catalog.json"), scene.lab.list(scene.live.v4, 113).bytes)
         build("back")

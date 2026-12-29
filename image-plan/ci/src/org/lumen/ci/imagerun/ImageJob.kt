@@ -387,6 +387,12 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
             }
             for (gone in ReleaseRoom.tidy(place, emptySet(), ended())) say("IMAGE STAGE the work of $gone is gone")
             Files.copy(handover.resolve("plan/plan.tsv"), files.resolve("plan.tsv"), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            // The digest comes from GitHub, see made.sh. Which packages it has to name is asked where the platform key is asked for.
+            val cores = env["LUMEN_STORE_CORES"].orEmpty()
+            if (cores.isEmpty()) Files.deleteIfExists(files.resolve(StoreMade.CORES)) else handover.resolve("cores/${StoreMade.CORES}").let { table ->
+                need(look(table).sha256 == cores, "the table of the Lumen Cores is not the one of the job core")
+                Files.copy(table, files.resolve(StoreMade.CORES), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
             Files.writeString(place.resolve(ReleaseRoom.MODELS), plan.models.joinToString("") { "$it\t${plan.version}\n" })
         } else need(Files.isRegularFile(files.resolve("plan.tsv"), NOFOLLOW_LINKS), "the stage ${Button.TAKE} has left nothing about this press on this computer")
         Files.writeString(place.resolve(ReleaseRoom.PRESS), "${env.getValue("LUMEN_APPROVAL")}\n")

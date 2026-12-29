@@ -24,7 +24,7 @@ internal class WorkflowTest : Ground() {
     /** What the files have to be, and what a later change must not lose unseen. */
     @Test fun workflowFile() {
         val (image, stage, release) = Triple(images, Workflow(stageText), Workflow(releaseText, setOf("workflow_dispatch")))
-        same(image.jobs.map { it.name }, listOf("ask", "lumen", "plan", "store", "common", "image", "report"))
+        same(image.jobs.map { it.name }, listOf("ask", "lumen", "plan", "core", "store", "common", "image", "report"))
         same(stage.jobs.map { it.name }, listOf("stage"))
         // The computer with the keys is no runner and never becomes one. No label of a job names another kind of computer than these.
         same(stage.inputs.keys, setOf("images", "stage", "approval", "publish_runner"))
@@ -131,10 +131,10 @@ internal class WorkflowTest : Ground() {
         // The base of an image comes from the repository that has started the run, into the one job that needs it.
         same(image.jobs.filter { job -> job.steps.any { "bases.sh" in "${it["run"]}" } }.map { it.name }, listOf("image"))
         same(image.jobs.map { it.runsOn }.toSet(), setOf("ubuntu-26.04", on("runner"), on("common_runner")))
-        // Two jobs alone write what the others trust, and they have a runner and an account for themselves. Both write in every step: what the first call of a job compiles is up to date for the next one,
+        // Three jobs alone write what the others trust, and they have a runner and an account for themselves. Both write in every step: what the first call of a job compiles is up to date for the next one,
         // which would not store it any more, and every later job would compile it again.
         val writers = image.jobs.filter { job -> "LUMEN_SHARED_CACHE_PUSH" in job.env || job.steps.any { "LUMEN_SHARED_CACHE_PUSH" in "$it" || "seed.sh keep" in "$it" } }
-        same(image.jobs.filter { it.runsOn == on("common_runner") }.map { it.name } to writers.map { it.name }, listOf("plan", "common").let { it to it })
+        same(image.jobs.filter { it.runsOn == on("common_runner") }.map { it.name } to writers.map { it.name }, listOf("plan", "core", "common").let { it to it })
         check(writers.all { it.env["LUMEN_SHARED_CACHE_PUSH"] == "yes" }) { "a job keeps only a part of what it compiles" }
         same(image.jobs.filter { it.runsOn == "ubuntu-26.04" }.map { it.name } to release.jobs.map { it.runsOn }.toSet(), listOf("ask", "lumen") to setOf("ubuntu-26.04"))
         fun before(workflow: Workflow, name: String): Set<String> = workflow.jobs.single { it.name == name }.needs.let { needs -> needs.toSet() + needs.flatMap { before(workflow, it) } }
@@ -143,15 +143,25 @@ internal class WorkflowTest : Ground() {
             "next" to "\${{ !cancelled() && needs.publish.result == 'success' && needs.report.result == 'success' }}"))
         check("image" in before(image, "report") && "common" in before(image, "image"))
         // What goes into Lumen Store takes the place of the images. Its job runs the build of another repository, so it is on a computer for images and not on the one whose account writes what all others trust.
-        same(image.jobs.associate { it.name to it.condition }.filterKeys { it in listOf("store", "common") }, mapOf("store" to "needs.plan.outputs.store", "common" to "needs.plan.outputs.images"))
-        same(image.jobs.single { it.name == "store" }.runsOn, on("runner"))
+        same(image.jobs.associate { it.name to it.condition }.filterKeys { it in listOf("core", "store", "common") }, mapOf("core" to "needs.plan.outputs.store && needs.plan.outputs.store != 'none'",
+            "store" to "\${{ !cancelled() && needs.plan.outputs.store && (needs.core.result == 'success' || needs.core.result == 'skipped') }}", "common" to "needs.plan.outputs.images"))
+        // That repository gets no token, and what gets the platform key is made before it runs, by another account. The stage reads its digest in the name of the job, see made.sh.
+        image.jobs.single { it.name == "store" }.let { store ->
+            same(listOf(store.runsOn, store.title, store.env["LUMEN_STORE_CORES"]), listOf(on("runner"), "store \${{ needs.core.outputs.cores }}", "\${{ needs.core.outputs.cores }}"))
+            check(store.steps.none { "token" in "$it".lowercase() }) { "the build of another repository could read a token" }
+            check(image.jobs.filter { job -> job.steps.any { "storeBuild" in "${it["run"]}" } }.map { it.name } == listOf("store")) { "lumen-modules runs in another job" }
+        }
+        stage.jobs.single().steps.let { steps ->
+            same(steps.single { it["name"] == "Ask GitHub which run made the images" }["id"], "made")
+            same((steps.single { it["name"] == "Let the stage in if the owner has pressed the button for it" }["env"] as Map<*, *>)["LUMEN_STORE_CORES"], "\${{ steps.made.outputs.cores }}")
+        }
         fun steps(job: String) = release.jobs.single { it.name == job }.steps.mapNotNull { (it["env"] as? Map<*, *>)?.get("STEPS") }.toSet()
         same(steps("build") to steps("publish"), setOf("\${{ inputs.kind == 'trial' && 'images' || 'images take' }}") to setOf("\${{ inputs.kind == 'store' && 'release' || 'release ota live-catalogue' }}"))
         // The title of a press for the Store has the words that go out and the projectors. The computer with the keys reads them there.
         same(title("models" to "g0111, g0100", "kind" to "store", "store" to "fan core"), Pressed.store(setOf("fan", "core"), setOf("g0111", "g0100"), "auto"))
         same(title("target" to "family-titan", "kind" to "store", "store" to "fan", "version" to "back"), Pressed.store(setOf("fan"), setOf("family-titan"), "back"))
         same(title("target" to "family-titan", "kind" to "store") to title("models" to "g0111", "kind" to "store", "store" to "fan", "version" to "1.0.10"), null to null)
-        same(Regex("-Pimage(\\w+)Minutes").findAll(workflowText).map { it.groupValues[1] }.toList(), listOf("Room", "Room", "Room")) // what goes into the Store, the common part and the images
+        same(Regex("-Pimage(\\w+)Minutes").findAll(workflowText).map { it.groupValues[1] }.toList(), listOf("Room", "Room", "Room", "Room")) // the Lumen Core for the Store, what else goes there, the common part and the images
         // Every task that a step names is registered, and every job of the script is used by a step or made for a person or a rehearsal.
         val named = Regex(":image-plan:(\\w+)").findAll(workflowText + stageText + releaseText).map { it.groupValues[1] }.toSet()
         val registered = Regex("^    \"(image\\w+)\" to ", RegexOption.MULTILINE).findAll(Files.readString(module.resolve("ci/image-run.gradle.kts"))).map { it.groupValues[1] }.toSet()

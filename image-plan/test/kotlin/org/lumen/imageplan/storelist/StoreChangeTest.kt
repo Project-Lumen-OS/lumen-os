@@ -62,6 +62,11 @@ internal class StoreChangeTest {
         assertThat(problems(lab.next(105)).first()).contains("the serial 105, and 106 is out")
         assertThat(problems(StoreSet(lab.list(live.v3, 110), lab.next().v4))).containsExactly("the serial of v4, 110, is not above the one of v3, 110")
         assertThat(problems(StoreSet(lab.list(live.v3, 12), lab.next().v4))).containsExactly("v3 has another content and the serial 12, and 13 is out")
+        // A Store never goes back, so a serial that is far too high would be the last one that it takes.
+        assertThat(problems(lab.next(1106))).isEmpty()
+        assertThat(problems(lab.next(1107))).containsExactly("v4 has the serial 1107, more than 1000 above 106")
+        assertThat(problems(lab.next(999_999_999))).containsExactly("v4 has the serial 999999999, more than 1000 above 106")
+        assertThat(problems(StoreSet(lab.list(live.v3, 1014), lab.next(1106).v4))).containsExactly("v3 has the serial 1014, more than 1000 above 13")
         val loose = StoreList(lab.next().v4.said.toString().encodeToByteArray())
         assertThat(problems(StoreSet(live.v3, loose))).containsExactly("v4 is not written as the lists before it")
     }

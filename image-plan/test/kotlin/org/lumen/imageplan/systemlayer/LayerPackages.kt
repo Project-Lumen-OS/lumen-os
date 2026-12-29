@@ -11,9 +11,9 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 // Neutral packages for the checks of the 32-bit editors, made here. No APK of a base or of a build.
-/** One element of a manifest with its attributes as name, number of the framework, type, text and value. */
+/** One element of a manifest with its attributes as name, number of the framework, type, text and value. For a package that somebody has made by hand: a [LayerWord.space], and the text [LayerWord.raw] beside the value. */
 internal class LayerTag(val name: String, val attributes: List<LayerWord>, vararg val inside: LayerTag)
-internal class LayerWord(val name: String, val id: Int, val type: Int, val text: String?, val data: Int = 0)
+internal class LayerWord(val name: String, val id: Int, val type: Int, val text: String?, val data: Int = 0, val space: String? = null, val raw: String? = null)
 
 internal fun layerName(text: String) = LayerWord("name", 0x01010003, 3, text)
 internal fun layerFlag(name: String, id: Int, value: Boolean?) = if (value == null) LayerWord(name, id, 1, null, 0x7f010001) else LayerWord(name, id, 0x12, null, if (value) -1 else 0)
@@ -24,9 +24,9 @@ internal fun layerActivity(vararg filters: LayerTag) = layerPart("activity", emp
 internal fun layerApp(name: String, vararg parts: LayerTag, attributes: List<LayerWord> = emptyList()) =
     LayerTag("manifest", listOf(LayerWord("package", 0, 3, name)), LayerTag("application", attributes, *parts))
 
-internal fun manifest(root: LayerTag): ByteArray {
+internal fun manifest(vararg roots: LayerTag): ByteArray {
     fun all(tag: LayerTag): List<LayerTag> = listOf(tag) + tag.inside.flatMap(::all)
-    val ids = all(root).flatMap { it.attributes }.filter { it.id != 0 }.map { it.id to it.name }.distinct()
+    val ids = roots.flatMap(::all).flatMap { it.attributes }.filter { it.id != 0 }.map { it.id to it.name }.distinct()
     val strings = ids.map { it.second }.toMutableList()
     fun place(text: String): Int = (ids.size until strings.size).firstOrNull { strings[it] == text } ?: strings.size.also { strings += text }
     fun buffer(size: Int, fill: ByteBuffer.() -> Unit): ByteArray = ByteBuffer.allocate(size).order(LITTLE_ENDIAN).apply(fill).array()
@@ -35,11 +35,11 @@ internal fun manifest(root: LayerTag): ByteArray {
         putInt(1); putInt(-1); putInt(-1); putInt(place(tag.name))
         putShort(20); putShort(20); putShort(tag.attributes.size.toShort()); repeat(3) { putShort(0) }
         for (attribute in tag.attributes) {
-            putInt(-1); putInt(if (attribute.id != 0) ids.indexOf(attribute.id to attribute.name) else place(attribute.name))
-            putInt(-1); putShort(8); put(0); put(attribute.type.toByte()); putInt(attribute.text?.let(::place) ?: attribute.data)
+            putInt(attribute.space?.let(::place) ?: -1); putInt(if (attribute.id != 0) ids.indexOf(attribute.id to attribute.name) else place(attribute.name))
+            putInt(attribute.raw?.let(::place) ?: -1); putShort(8); put(0); put(attribute.type.toByte()); putInt(attribute.text?.let(::place) ?: attribute.data)
         }
     }) + tag.inside.fold(ByteArray(0)) { bytes, one -> bytes + written(one) } + chunk(0x0103, 16, buffer(16) { putInt(1); putInt(-1); putInt(-1); putInt(place(tag.name)) })
-    val tags = written(root)
+    val tags = roots.fold(ByteArray(0)) { bytes, one -> bytes + written(one) }
     val texts = strings.map { val raw = it.toByteArray(Charsets.UTF_16LE); buffer(4 + raw.size) { putShort(it.length.toShort()); put(raw) } }
     val data = texts.fold(ByteArray(0), ByteArray::plus).let { it.copyOf((it.size + 3) / 4 * 4) }
     val pool = chunk(0x0001, 28, buffer(20 + 4 * strings.size + data.size) {

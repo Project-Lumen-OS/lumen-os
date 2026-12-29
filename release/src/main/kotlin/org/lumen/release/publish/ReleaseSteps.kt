@@ -34,6 +34,8 @@ import org.lumen.release.store.ModulesSource
 import org.lumen.release.store.StoreAfter
 import org.lumen.release.store.StoreAsk
 import org.lumen.release.store.StoreBuild
+import org.lumen.release.store.StoreCodes
+import org.lumen.release.store.StoreCore
 import org.lumen.release.store.StoreDesk
 import org.lumen.release.store.StoreForm
 import org.lumen.release.store.StoreOffers
@@ -174,6 +176,7 @@ internal class Release(private val root: Path, private val given: Given, private
         "releaseAfter" -> after()
         "storeAsk" -> StoreAsk(desk()).ask()
         "storePlan" -> StoreAsk(desk()).plan()
+        "storeCore" -> StoreCore(desk(), root.resolve(given.need("packages").single())).record()
         "storeBuild" -> given.need("packages", "sdk").let { (packages, sdk) -> StoreBuild(desk(), ModulesBuild(root.resolve("release/build/lumen-modules"), given["gradle"]?.let(Path::of), sdk, say), root.resolve(packages)).build() }
         "storeAfter" -> StoreAfter(desk()).run()
         "releaseReport" -> given.need("kind", "ends", "to").let { (kind, ends, to) -> if (kind == StoreForm.KIND) StoreReport(desk()).write(given["store"].orEmpty(), given["storeVersion"] ?: StorePress.AUTO, given.list("models"), ends, Files.createDirectories(root.resolve(to))) else RunReport(models, wave, Notes.of(root, models, wave)).write(kind, given["word"], given.list("models"), ends, Files.createDirectories(root.resolve(to))) }
@@ -238,9 +241,10 @@ internal class Release(private val root: Path, private val given: Given, private
     /** The token of a job is that of another repository. If GitHub does not take it, everybody may ask too. */
     private fun known() {
         val file = path("to")
-        val table = try { knownReleases(hub(), tags) } catch (failed: HubFailed) { if (token() == null) throw failed; knownReleases(hub(null), tags) }
+        val (hub, table) = try { hub().let { it to knownReleases(it, tags) } } catch (failed: HubFailed) { if (token() == null) throw failed; hub(null).let { it to knownReleases(it, tags) } }
         Files.writeString(file, table)
         say("${table.lines().size - 2} versions are known")
+        StoreCodes(desk(hub)).ask()
     }
 
     private fun nextWave() = hub().let { hub -> NextWave(wave, models, Registry.load(root.resolve("image-plan")), hub.releases(), hub.tags()) }

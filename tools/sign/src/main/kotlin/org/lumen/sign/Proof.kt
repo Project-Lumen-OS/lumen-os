@@ -119,7 +119,8 @@ internal class Proof(private val ask: (String) -> JsonElement?, private val now:
         fun text(repository: String, commit: String, file: String) = bytes("https://raw.githubusercontent.com/$repository/$commit/$file")?.decodeToString()
         val press = try { StorePress.of(form.store.toList(), groups.of(form.models), form.version == StorePress.BACK, { text(Button.PUBLIC, table.commit, it) }) { commit, file -> text(StoreProof.MODULES_REPOSITORY, commit, file) } } catch (wrong: IllegalArgumentException) { throw Refused("${wrong.message}") }
         val sets = StoreSets(modules) { bytes(it) }
-        val names = rows(ask("releases/tags/${StoreSets.TAG}"), "assets").mapNotNull { it["name"].textOrNull() }
+        // An upload that broke off leaves its name there, and nothing behind it.
+        val names = rows(ask("releases/tags/${StoreSets.TAG}"), "assets").filter { it["state"].textOrNull() == "uploaded" }.mapNotNull { it["name"].textOrNull() }
         val before = if (table.questions.keys.none { it.startsWith("${QuestionKind.STORE.word}-") }) null else try { sets.newest(names) } catch (unread: StoreUnread) { throw NotYet("${unread.message}") }
         return StoreProof(press, before, sets, names, store.module, platform)
     }

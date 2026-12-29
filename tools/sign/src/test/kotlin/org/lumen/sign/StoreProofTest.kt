@@ -13,12 +13,17 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.jsonObject
+import org.lumen.imageplan.packsign.SignItem
 import org.lumen.imageplan.packsign.SignKey
+import org.lumen.imageplan.packsign.SignLab
 import org.lumen.imageplan.packsign.SignScheme
 import org.lumen.imageplan.storelist.StoreLab
 import org.lumen.imageplan.storelist.StoreLab.Companion.entry
 import org.lumen.imageplan.storelist.StoreSet
 import org.lumen.imageplan.storelist.StoreSets
+import org.lumen.imageplan.systemlayer.LayerTag
+import org.lumen.imageplan.systemlayer.LayerWord
+import org.lumen.imageplan.systemlayer.manifest
 import org.lumen.sign.Lab.refused
 
 /** What a press for Lumen Store gets signed: only what the approved commit names, with the key of its kind, and lists that differ from those that are out in nothing else. The keys live as long as the test. */
@@ -57,7 +62,7 @@ internal class StoreProofTest {
         return Handover(place).ask(kind, model, version, key.certificate.sha256, source, files.map { it.first })
     }
     /** GitHub while the run of the button with this [title] asks [question], with the files that the release of the Store has. */
-    private fun pages(table: Asked, title: String, files: List<String> = emptyList()) = Pages(table, title, "build ${Pages.COMMIT}").also { it.other["releases/tags/store"] = if (files.isEmpty()) null else jsonObject("assets" to files.map { name -> jsonObject("name" to name) }) }
+    private fun pages(table: Asked, title: String, files: List<String> = emptyList()) = Pages(table, title, "build ${Pages.COMMIT}").also { it.other["releases/tags/store"] = if (files.isEmpty()) null else jsonObject("assets" to files.map { name -> jsonObject("name" to name.removePrefix("broken "), "state" to if (name.startsWith("broken ")) "starter" else "uploaded") }) }
     private fun table(vararg questions: Question, stage: String = "take") = Asked(77, Pages.COMMIT, Pages.WORD, stage, questions.associate { it.name to it.sha256 })
 
     /** One look of the watch at [question]: what it prints, with the reasons that whoever asked gets. */
@@ -99,6 +104,18 @@ internal class StoreProofTest {
         refuses("the way back needs no new package", ask(QuestionKind.PACKAGES, "modules", modules, "fan-1.apk" to fan), "release store fan for g0111, version back, from main")
         refuses("it is org.lumen.module.fan 1, and its name says something else", ask(QuestionKind.PACKAGES, "modules", modules, "fan-2.apk" to fan))
         refuses("it is signed already", ask(QuestionKind.PACKAGES, "modules", modules, "fan-1.apk" to Lab.packed("org.lumen.module.fan", Lab.key("somebody"), code = 1)))
+    }
+
+    /** A package that says the name of the Lumen Core here and another one to Android would get the key of the whole system under that other name. */
+    @Test fun `a package with two names`() {
+        val code = LayerWord("versionCode", 0x0101021b, 0x10, null, 6)
+        fun name(text: String, space: String? = null, raw: String? = null) = LayerWord("package", 0, 3, text, space = space, raw = raw)
+        fun packed(vararg tops: List<LayerWord>) = SignLab.zip(Lab.items("x").map { if (it.name == "AndroidManifest.xml") SignItem(it.name, manifest(*tops.map { words -> LayerTag("manifest", words) }.toTypedArray()), stored = false) else it })
+        val (core, other) = "org.lumen.x50.projector" to "com.example.other"
+        for ((words, file) in listOf("package is there more than once" to packed(listOf(name(core, space = "urn:x"), name(other), code)), "package has a namespace" to packed(listOf(name(core, space = "urn:x"), code)),
+            "package says two things" to packed(listOf(name(core, raw = other), code)), "not one element manifest at the top" to packed(listOf(name(other), code), listOf(name(core), code))))
+            refuses(words, ask(QuestionKind.PACKAGES, "g0111", platform, "core-host-6-g0111.apk" to file))
+        refused("package is there more than once") { store.requireOwn("modules", "fan-1.apk", Lab.write(t.resolve("x.apk"), packed(listOf(name("org.lumen.module.fan", space = "urn:x"), name("org.lumen.module.netapi"), code)))) }
     }
 
     /** What the program says by itself: a change of main alone cannot give the key of the modules another package, nor a platform key. */
@@ -162,6 +179,18 @@ internal class StoreProofTest {
         // To take it back is a press of its own, and the state of before is one that was signed.
         for ((format, list) in listOf(3 to live.v3, 4 to before().v4)) StoreSets.name(format, 106).let { name -> names += listOf(name, "$name.sig"); pages["${StoreSets.RELEASE}/$name"] = list.bytes; pages["${StoreSets.RELEASE}/$name.sig"] = modules.sign(list.bytes) }
         signs(ask(QuestionKind.STORE, "modules", modules, StoreKeys.V4 to lost.v4.bytes, version = "111"), "release store fan core for ${StoreLab.MODELS.joinToString(" ")}, version back, from main", files = names)
+    }
+
+    /** An upload that broke off is there under its name and gives nothing. The stage and the server leave it out, and whoever waits for it here waits for ever. */
+    @Test fun `half a set on the release is none`() {
+        publish(before())
+        val half = listOf("v3-110.json", "v3-110.json.sig", "v4-110.json", "broken v4-110.json.sig")
+        signs(ask(QuestionKind.STORE, "modules", modules, StoreKeys.V4 to own(lab.next(111)).v4.bytes, version = "111"), files = half)
+    }
+
+    @Test fun `a serial that no later list could follow`() {
+        publish(before())
+        refuses("v4 has the serial 999999999, more than 1000 above 106", ask(QuestionKind.STORE, "modules", modules, StoreKeys.V4 to own(lab.next(999_999_999)).v4.bytes, version = "999999999"))
     }
 
     @Test fun `without an answer nothing is refused`() {

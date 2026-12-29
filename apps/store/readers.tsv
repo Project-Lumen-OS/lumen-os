@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# apps/store/readers.tsv: the classes with which the Stores that are out read a list, and the one of this tree. Before a press for the Store gets its signature, each of them is compiled and reads the new lists
+# on the computer that publishes (StoreReaders.kt, docs/CI.md). A tag needs no pull request, so nothing runs there that is not here. No row goes as long as a release has its class.
+# Whoever changes one of these files adds a row: StoreReadersTest is red without it and says which one.
+#   FORMAT	BLOB	FILE    FORMAT: the list that this Catalog reads, - for a class that it needs. BLOB: git hash-object FILE. FILE: below the folder of its sources
+1	b25d411a7f5468e2629e7c2db30fb529d58d08ca	org/lumen/store/Catalog.java
+2	2e3a64f9f0bdd1a601290b6c3301dc019aa0f948	org/lumen/store/Catalog.java
+3	61783ddcfe0f352cecaeb46e344c0cc146b974ce	org/lumen/store/Catalog.java
+4	0964bc301d173febab501d3743488789ab8b1b7e	org/lumen/store/Catalog.java
+4	d8752fc7f489aa3c9c34f133997d775e5c661931	org/lumen/store/Catalog.java
+4	fb8eb1530b8917448699156d90e9ca630b9b9192	org/lumen/store/Catalog.java
+-	bfb53f73408a610447484457319fede185c93805	org/lumen/control/vcontrol/Json.java
+-	2f98a818316291e6b4dcbb23f7cb8865e96d9e6c	org/lumen/moduleapi/ModuleRows.java
+-	b4aab14d03c25f05ed454fef8d6d820c368a5f76	org/lumen/moduleapi/ModuleRows.java
+-	19bc1bca5151e7ebbcd0a18a5932daffca771a96	org/lumen/moduleapi/ModuleRows.java
+-	3e1510a02a24969b9cdfd599ef91f51ddd834e41	org/lumen/moduleapi/Signers.java
+-	8d1d675ad0b1763f2cc2f3e7e4a88943b09b6a4c	org/lumen/moduleapi/Signers.java
+-	eb5984875c5fc9fdd4c101182505f0f624ac32ee	org/lumen/moduleapi/Signers.java
+-	47d80be32ea069b9f9278c2bf06c1c95355042d6	org/lumen/moduleapi/CoreProtocol.java
+-	fb14adafffa03b7102dcb522b54f3aebe326e935	org/lumen/moduleapi/CoreProtocol.java
+-	807fe142417013ce4773bd3c95d2c6ab8f41c5af	org/lumen/moduleapi/Line.java

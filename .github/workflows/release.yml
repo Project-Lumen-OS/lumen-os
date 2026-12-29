@@ -104,6 +104,8 @@ jobs:
         if: ${{ !inputs.images }}
         shell: bash
         env:
+          LUMEN_IMAGE_FORM: ${{ toJSON(github.event.inputs) }}
+          LUMEN_COMMIT: ${{ steps.commit.outputs.revision }}
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/known.sh
       - name: Check the form
@@ -472,4 +474,4 @@ jobs:
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0
           GIT_CONFIG_VALUE_0="Authorization: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 --wrap=0)"
           git push --quiet --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
-          echo "**The tables of the next releases:** [open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1) and merge it when it is green. Until then this button finds these versions out already and refuses them." >> "$GITHUB_STEP_SUMMARY"
+          echo "**The tables of the next releases:** [open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1) and merge it when it is green. Until then this button refuses these versions, and behind a Lumen Core for the Store the images of its projectors too." >> "$GITHUB_STEP_SUMMARY"

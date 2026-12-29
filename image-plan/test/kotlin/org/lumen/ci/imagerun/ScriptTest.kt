@@ -20,6 +20,7 @@ private fun Ground.fakeCurl(root: Path): Path {
         case ${'$'}address in
           */actions/runs/1) answer pressed ;;
           */actions/runs/9001) answer made ;;
+          */actions/runs/9001/jobs*) if [[ -e ${'$'}FAKE/named ]]; then answer named; else echo '{"jobs":[{"name":"images / image (1, g0111)"}]}'; fi ;;
           */actions/runs/7) answer run ;;
           */actions/runs/70[0-9]) if [[ -e ${'$'}FAKE/older-${'$'}{address##*/} ]]; then answer "older-${'$'}{address##*/}"; else exit 22; fi ;;
           */actions/runs/7/jobs*) answer jobs ;;
@@ -74,7 +75,12 @@ internal class ScriptTest : Ground() {
         val call = mapOf("path" to "${ImageCaller.PUBLIC}/$JOBS@main", "sha" to REVISION, "ref" to "refs/heads/main")
         val made = mapOf("id" to 9001, "repository" to own, "head_repository" to own, "path" to ".github/workflows/image.yml", "event" to "workflow_dispatch", "head_branch" to "main", "status" to "completed", "conclusion" to "success", "referenced_workflows" to listOf(call))
         fun json(value: Any) = com.google.gson.Gson().toJson(value)
-        ask(mapOf("made" to json(made)), emptyMap(), "made.sh").let { (exit, text, _) -> check(exit == 0) { text } }
+        ask(mapOf("made" to json(made)), emptyMap(), "made.sh").let { (exit, text, here) -> check(exit == 0) { text }; same(Files.readString(here.resolve("output")), "cores=\n") }
+        // The digest of the Lumen Cores is what GitHub calls the job behind them, and nothing that a later job could have written.
+        fun named(vararg jobs: String) = ask(mapOf("made" to json(made), "named" to json(mapOf("jobs" to jobs.map { mapOf("name" to it) }))), emptyMap(), "made.sh")
+        named("images / plan", "images / core", "images / store ${sha(5)}").let { (exit, text, here) -> check(exit == 0) { text }; same(Files.readString(here.resolve("output")), "cores=${sha(5)}\n") }
+        for (other in listOf("images / store", "images / store ", "images / image ${sha(5)}", "images / store ${sha(5)}0", "images / my store${sha(5)}")) same(Files.readString(named("images / plan", other).third.resolve("output")), "cores=\n")
+        check(named("images / store ${sha(5)}", "store ${sha(6)}").first != 0) { "two jobs say what the Lumen Cores are" }
         for ((name, value, reason) in listOf<Triple<String, Any, String>>(Triple("id", 9002, "another run"), Triple("repository", mapOf("full_name" to "a/b"), "another repository"), Triple("path", ".github/workflows/other.yml", "another workflow than image.yml"),
             Triple("event", "push", "no start by hand"), Triple("head_branch", "other", "not from main"), Triple("conclusion", "failure", "did not end well"), Triple("status", "in_progress", "did not end well"),
             Triple("referenced_workflows", emptyList<Any>(), "did not call image.yml"), Triple("referenced_workflows", listOf(call + ("ref" to "refs/heads/other")), "did not call image.yml"),
