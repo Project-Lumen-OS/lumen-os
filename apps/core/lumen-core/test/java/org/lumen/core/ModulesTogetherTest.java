@@ -44,7 +44,7 @@ final class ModulesTogetherTest {
     static final Map<String, Rule> RULES = new TreeMap<>(Map.ofEntries(Map.entry(CoreProtocol.CAP_LIGHT, Rule.FIRST),
             Map.entry(CoreProtocol.CAP_HDMI_AUDIO, Rule.FIRST), Map.entry(CoreProtocol.CAP_HDMI_DV, Rule.FIRST),
             Map.entry(CoreProtocol.CAP_DV_BLACK, Rule.FIRST), Map.entry(CoreProtocol.CAP_COLOR_SPACE, Rule.FIRST),
-            Map.entry(CoreProtocol.CAP_HUD, Rule.FIRST), Map.entry(CoreProtocol.CAP_STEREO, Rule.NEWEST),
+            Map.entry(CoreProtocol.CAP_FAN, Rule.FIRST), Map.entry(CoreProtocol.CAP_HUD, Rule.FIRST), Map.entry(CoreProtocol.CAP_STEREO, Rule.NEWEST),
             Map.entry(CoreProtocol.CAP_OVERLAY, Rule.NEWEST), Map.entry(CoreProtocol.CAP_KMOD, Rule.EACH),
             Map.entry(CoreProtocol.CAP_SESSION, Rule.EACH), Map.entry(CoreProtocol.CAP_SETTINGS, Rule.EACH),
             Map.entry(CoreProtocol.CAP_ROWS, Rule.EACH), Map.entry(CoreProtocol.CAP_EVENTS, Rule.EACH),
@@ -64,6 +64,7 @@ final class ModulesTogetherTest {
         TAKE.put("dv_black.set", new Object[] {CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED});
         TAKE.put("colorspace.auto", new Object[] {CoreProtocol.KEY_VALUE, "bt2020"});
         TAKE.put("hud.line", new Object[] {CoreProtocol.KEY_TEXT, "HDR10"});
+        TAKE.put("fan.set", new Object[] {CoreProtocol.KEY_VALUE, "7"});
         TAKE.put("stereo.set", new Object[] {CoreProtocol.KEY_VALUE, "sbs"});
         TAKE.put("overlay.show", new Object[] {CoreProtocol.KEY_TITLE, "card"});
     }
@@ -86,6 +87,7 @@ final class ModulesTogetherTest {
     final StereoCapTest.Unit video = new StereoCapTest.Unit();
     final OverlayCapTest.Drawn drawn = new OverlayCapTest.Drawn();
     final ColorSpaceCap colours = new ColorSpaceCap(new ColorSpaceCapTest.Row(), () -> now[0]);
+    final FanCapTest.Vendor fans = new FanCapTest.Vendor();
     final List<String> lines = new ArrayList<>();
     final HudCap hud = new HudCap(new CoreEvents(), () -> now[0], c -> true, new HudCapTest.Unit(), text -> lines.add(text == null ? "-" : text));
 
@@ -100,6 +102,7 @@ final class ModulesTogetherTest {
         caps.put(CoreProtocol.CAP_OVERLAY, new OverlayCap(() -> now[0], c -> true, drawn));
         caps.put(CoreProtocol.CAP_HUD, hud);
         caps.put(CoreProtocol.CAP_COLOR_SPACE, colours);
+        caps.put(CoreProtocol.CAP_FAN, new FanCap(fans, new FanCapTest.Disk(), Debt.ONCE));
         core.heard(sessions::heard);
     }
 
@@ -140,6 +143,7 @@ final class ModulesTogetherTest {
         if (((int[]) ask(B, "hdmi_dv.info").get(CoreProtocol.KEY_OFF)).length > 0) c.add("hdmi_dv.set");
         if (!DvBlackCap.STOCK.equals(ask(B, "dv_black.info").get(CoreProtocol.KEY_VALUE))) c.add("dv_black.set");
         if (colours.autoToken() != null) c.add("colorspace.auto");
+        if (!"auto".equals(fans.has)) c.add("fan.set");
         if (hud.on()) c.add("hud.line");
         if (!"off".equals(video.mode)) c.add("stereo.set");
         if (drawn.last() != null) c.add("overlay.show");

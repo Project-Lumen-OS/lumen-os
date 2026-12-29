@@ -4,7 +4,7 @@ Generated from `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.
 Core's own capabilities by `apps/core/lumen-core/test/java/org/lumen/core/CoreApiTest.java`; do not edit by
 hand. The design and the family capabilities: `docs/architecture/LUMEN_CORE_API.md`.
 
-API level 15, oldest level answered 1.
+API level 17, oldest level answered 1.
 
 ## Operations
 
@@ -29,6 +29,7 @@ API level 15, oldest level answered 1.
 | `CAP_DV_BLACK` | `dv_black` |
 | `CAP_EDID` | `edid` |
 | `CAP_EVENTS` | `events` |
+| `CAP_FAN` | `fan` |
 | `CAP_FRAMES` | `frames` |
 | `CAP_HDMI_AUDIO` | `hdmi_audio` |
 | `CAP_HDMI_DV` | `hdmi_dv` |
@@ -257,3 +258,4 @@ works it out of the finished classes.
 | 12 | `colorspace.info`, `colorspace.set`, `colorspace.auto` |
 | 13 | `hud.line` |
 | 15 | `kmod.param` with `keys` |
+| 17 | `fan.info`, `fan.set` |

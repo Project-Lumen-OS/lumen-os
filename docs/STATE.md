@@ -104,4 +104,5 @@ The protections of the eyes, the light, the motors and against heat ask for no m
 | the user's screensaver, while it is switched off | `IdleOwner` | it stays switched on |
 
 The light and the dynamic black that a module of the Store holds have marks in RAM (`LightGovernor`, `DbleSwitch`): the vendor stores neither, so a power cut gives them back.
+The step of the fans is stored by the vendor, so its mark is on the disk (`FanCap`): without it no step is sent.
 Every wake lock has a time limit or its own `finally`, whatever fails before it.
