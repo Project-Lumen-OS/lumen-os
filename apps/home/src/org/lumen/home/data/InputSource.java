@@ -18,8 +18,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * HDMI inputs and those of other TV inputs.
@@ -31,7 +29,6 @@ public final class InputSource {
     private InputSource() {}
 
     public static final String TVINPUT_PKG = "org.lumen.tvinput";
-    private static final Pattern HW = Pattern.compile("/HW(\\d+)$");
 
     /**
      * The Inputs chips' cards: every HDMI port of ours as the HDMI app reports it (lumen-hdmiports, its one port
@@ -87,8 +84,8 @@ public final class InputSource {
                 tops.add(ii);
             }
         }
-        // ours first (HW1, HW2: an HDMI app without port states), then other passthrough inputs
-        tops.sort(Comparator.comparing((TvInputInfo i) -> !ours(i)).thenComparingInt(InputSource::port).thenComparing(TvInputInfo::getId));
+        // ours first (HDMI 1, HDMI 2: an HDMI app without port states), then other passthrough inputs
+        tops.sort(Comparator.comparing((TvInputInfo i) -> !ours(i)).thenComparingInt(HdmiPorts::portOf).thenComparing(TvInputInfo::getId));
         for (TvInputInfo ii : tops) {
             Card k = new Card(Card.INPUT, ii.getId(), "");
             List<TvInputInfo> kids = children.get(ii.getId());
@@ -136,21 +133,8 @@ public final class InputSource {
         } catch (Throwable e) {
             // its app is gone or does not answer: the number of the port is its name
         }
-        int p = port(ii);
+        int p = HdmiPorts.portOf(ii);
         return p > 0 ? "HDMI " + p : ii.getId();
-    }
-
-    static int port(TvInputInfo ii) {
-        Matcher m = HW.matcher(ii.getId());
-        if (m.find()) {
-            try {
-                return Integer.parseInt(m.group(1));
-            } catch (NumberFormatException e) {
-                // no number of ours: the device tells its port
-            }
-        }
-        HdmiDeviceInfo d = ii.getHdmiDeviceInfo();
-        return d != null ? d.getPortId() : 0;
     }
 
     private static int icon(HdmiDeviceInfo dev) {

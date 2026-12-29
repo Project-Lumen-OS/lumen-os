@@ -27,6 +27,7 @@ A unit does not show its partitions, its `build.prop` files and the light nodes 
 | Its menu | [`menu.json`](menu.json). The settings app has a page for each row of the light, the projection and the picture that the line gives |
 | The display | One mode, 3840x2160 with 60 Hz, drawn at 1920x1080. Its composer has the same library as the KD11CN, whose first image did not start because of it, so it needs the same property (`platform/image/composer3_prefreeze_prop.txt`), and the line gives it |
 | The codec and sound files that its image takes from the projector | All nine are the same as on the KD11CN: one list in the line |
+| Its HDMI sockets | Two. The TV input service of the chip (`tv_input.mt5877.so`, the same file as on the KD11CN) calls them device 5 and 6 and lists both once more, as 16 and 17, for a second window. The stock makes inputs of 5 and 6 alone. It says "cable connected" of all four with nothing plugged in: only the 5 V of the HDMI service tells |
 | The kernel | 5.15.192, `CONFIG_USERFAULTFD=y`: the Android base `arm64`, as on the KD11CN. No module of Lumen loads into it |
 | The remote | JMGO Controller, 0525:0001 over Bluetooth. Its 20 key layouts are those of the line |
 | Is 1.1.31.18 another system? | Not in anything that Lumen uses. 49 of 4804 files differ, among them hippo, whose calls, settings of this model and libraries are the same |

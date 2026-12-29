@@ -2093,3 +2093,11 @@ from = "hdmi-no-signal-1230.md"
 en = "HDMI: when the cable is in and the device sends no picture, the screen now says \"No signal\" after about ten seconds and no longer stays black without a word. Nobody has tried it on a projector yet. If you ever see these words over a picture, please send a report."
 ru = "HDMI: если кабель подключён, а устройство не передаёт изображение, примерно через десять секунд появится надпись «Нет сигнала», раньше экран просто оставался чёрным. На проекторе это ещё никто не проверял. Если увидите эту надпись поверх изображения, пришлите отчёт."
 short = ["HDMI says No signal. Not tried yet.", "HDMI: «Нет сигнала». Не проверено."]
+
+[[note]]
+id = "hdmi-port-once"
+day = "2026-12-30"
+for = "jmgo n5s-ultra"
+from = "hdmi-port-once-1230.md"
+en = "Each HDMI input should now be in the list once, and it says \"Connected\" only when something is plugged in. Before, both inputs stood there twice and always as connected. Nobody has tried it on a projector yet. The picture of an HDMI input still does not work in Lumen OS on this projector."
+ru = "Каждый вход HDMI теперь должен стоять в списке один раз, а «Подключено» появляется, только если к нему что-то подключено. Раньше оба входа были в списке дважды и всегда как подключённые. На проекторе это ещё никто не проверял. Изображение с HDMI в Lumen OS на этом проекторе пока не работает."
