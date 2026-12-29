@@ -2,7 +2,7 @@
 
 The build ([image-plan](../../image-plan/README.md)) ends with an image, and the project [release](../../release/build.gradle.kts) makes a release of it: tasks of the group `release`, one kit for every
 model. People start them as in [docs/RELEASE.md](../../docs/RELEASE.md#from-the-signed-images-to-the-publication), the workflow `release` through `releaseStage` ([docs/CI.md](../../docs/CI.md#a-release)). This
-folder has only the table of the next betas, [wave.tsv](wave.tsv).
+folder has only the table of the next betas, [wave.tsv](wave.tsv), and what the button may bring into Lumen Store beside the images, [store.toml](store.toml).
 
 The private keys lie on a computer of their own, outside of every repository. No task here reads one: a step asks for a signature, and proves the answer with the public certificates in `keys/public` and
 `devices/*/certs` ([tools/sign](../sign/README.md)). GitHub is asked over HTTPS, no program `gh` is needed, and nothing is written there without a token in `GH_TOKEN`.
@@ -58,6 +58,20 @@ A beta never writes a stable channel, and nothing here moves the mark Latest.
 `next` is the next beta of the same x.y.z, the first beta of a higher one, or the x.y.z itself: a stable with a build of its own. That one goes the way of a beta, so whoever follows the betas gets it first, and the step `stable` at the end makes it the stable.
 
 Nobody types the versions, and nobody opens a row before a release: behind a wave the button moves the table on with `releaseAfter`, together with `changes` and the files of the models. `./gradlew releaseNext` does the same for the table alone, and `-Pdecision=press` opens what was held back ([docs/RELEASE.md](../../docs/RELEASE.md#the-next-releases)).
+
+## What Lumen Store brings
+
+Modules and Lumen Core have versions of their own and go out by the same button ([docs/CI.md](../../docs/CI.md#the-store)). The steps behind it are tasks here too:
+
+| task | what happens |
+|---|---|
+| `storeAsk`, `storePlan` | the form is read, and everything that can be known before a build is asked |
+| `storeBuild` | the packages, and the next lists by `storeDraft` of lumen-modules. All of it goes into the store of the images by its SHA-256 |
+| `releaseStage` | the stages `take` and `release` of a press for the Store: judge, signatures, upload |
+| `releaseOffersCheck -Psources=store` | what a projector gets of it now |
+| `storeAfter` | the tables with what is out, and the next version of Lumen Core in the sources |
+
+After a change of these steps a person can walk the whole way with the real packages and lists and with keys that live as long as the test, see `StoreWalkTest`.
 
 ## A bad beta
 

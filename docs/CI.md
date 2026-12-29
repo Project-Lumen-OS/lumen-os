@@ -129,6 +129,7 @@ The form has these fields:
 | field | |
 |---|---|
 | `target` or `models` | one word of the list, or several in the text field. A family, a brand and `all` take the supported models, the report names every other one with its reason |
+| `store` | only for the kind `store`: what goes into Lumen Store, see [below](#the-store) |
 | `kind` | `check` is built and goes nowhere. `trial` is signed, for our own projectors alone, and tries the version that comes next ([RELEASE.md](RELEASE.md#a-trial)). `beta` and `stable` have their version inside, which needs a decision in `candidates` of the model |
 | `delivery` | for a beta or a stable: `as_allowed`, `live` or `ota`. How a model goes out is written in [wave.tsv](../tools/release/wave.tsv), and another word here is refused. Lumen Live is a way of delivery and no kind |
 | `version` | `auto`. A stable needs its number, and three numbers raise that of a beta. `trial2` is the second trial of a version |
@@ -160,7 +161,7 @@ Then nobody has to do anything:
    * the run of the table is `release.yml` of this repository on `main`, its job for this commit or these images is at work, and it has hung out exactly this table,
    * the owner has pressed the button, and nobody else has started its run again ([above](#whose-press-counts)),
    * the commit of the images is on `main`, and `check` has ended well for it there, for a beta or a stable `thorough` too,
-   * the question is one that this stage asks, about a model and a kind of version that the form has.
+   * the question is one that this stage asks, about a model and a kind of version that the form has. A press for the Store asks two kinds of its own, and a press for images never asks them ([The Store](#the-store)).
 4. The public job starts the waiting jobs again after three minutes, and then less and less often.
 
 A question that is refused gets the reason in the place of an answer, and the report shows it. One that no run of the button asks is left alone. The report also says when the computer with the keys has looked into the folder last, so nobody waits for one that is off.
@@ -217,6 +218,26 @@ A stage on the computer that publishes believes nothing that it is told. It asks
 * nothing that is out by now speaks against these versions, and this computer has `LUMEN_PUBLISH_TOKEN_FILE`.
 
 The gate takes nothing that another job has written: its Gradle comes from the address in the wrapper, compared by its digest, and without a cache. It compares its own copy of each image with the accepted one, and only that copy goes on.
+
+### The Store
+
+What Lumen Store brings beside the images goes the same way, by the same button: kind `store`, the models, and in the field `store` what goes out, such as `fan core`. The rest stays as it is. A word is the name of a module in [store.toml](../tools/release/store.toml), and `core` is Lumen Core, which never goes along by itself and never for `all`.
+
+| job | what is different |
+|---|---|
+| `ask` | reads store.toml at the commit, and says at once whether the entries are for these models and newer than what is out, whether the commit of lumen-modules is on its `main` with green checks, and from which Lumen OS on each model can take the Core |
+| `build` | no image. The job `store` of image.yml builds the packages of the modules out of [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules) and the Lumen Core of each model, and `storeDraft` there makes the next two lists out of those that are out. Then the stage `take`: one question to the computer with the keys for the packages of each key, their digests put into the lists, the lists read by the class of every Store that is out there, and one question for the lists |
+| `publish` | the stage `release` alone: packages, then lists, on the release `store` of this repository, the signature of `v4` last |
+| `offers` | waits until `api.lumen-os.net` has these lists, and asks for every package of the models |
+| `report`, `next` | what is out from which Lumen OS on, the fields for the way back, and a branch with what is out now and the next version of Lumen Core |
+
+**The server takes the lists by itself.** A program there looks at the release every few minutes, without a key and without an open port, checks signatures, serials and digests, and swaps the lists last (`store` in the private repository). The set `N` on the release is `v3-N.json` and `v4-N.json` with their signatures, and N is the serial of `v4`. Nothing there is ever replaced.
+
+**What cannot happen by mistake.** [StoreChange.kt](../image-plan/src/main/kotlin/org/lumen/imageplan/storelist/StoreChange.kt) holds the new lists to those before them: what nobody has named stays byte for byte, serials only grow, a new package has the one form of an address and the key of its kind, a text has 400 signs at most, and no new Core comes into `v3`, whose Store installed one without asking. The job that builds asks it, the stage asks it, and the computer with the keys asks it again with lists that it has fetched itself. That one also reads store.toml and the entry of the module at the approved commit, and the name inside of each package. A list is made of the newest signed one of server and release, so a press that the server has not taken yet is not lost.
+
+**The way back** is the same press with the version `back`: each entry is for these models as it was before its present version, in lists with a higher serial. Nothing is built. It stops new installations, and whoever has the package keeps it. `core` alone is refused as long as a module in the list still needs it.
+
+A press for the Store is always a new one: the word of images in the field `images` is not for it.
 
 ### The commit of the programs
 

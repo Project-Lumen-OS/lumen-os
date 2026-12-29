@@ -174,7 +174,17 @@ So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 4
 Change the app and its version where they are: in its manifest, in the `version` line of its recipe or in `BUILD_VERSION` beside it. No table has a digest of a source or of a package. `matrixCheck` says whether the version is lower than the one that went out.
 
 `published/codes.tsv` stays as it is until a release has the new version. If Lumen Store delivers the package, its row gets the version, a name such as `lumen-store-100` with the serial of the
-catalog, and the word `store`, and the same commit raises the version in the sources: Android goes on running the copy of the Store until an image brings a higher one.
+catalog, and the word `store`, and the same commit raises the version in the sources: Android goes on running the copy of the Store until an image brings a higher one. Behind a press for the Store the button makes this change itself (`storeAfter`).
+
+### A module or Lumen Core for the Store
+
+The button `release` with the kind `store` brings it out ([CI.md](CI.md#the-store)). Before that, by pull requests:
+
+1. The module, in lumen-modules, with its version and the text for the Store in its `CHANGELOG.md`.
+2. Here in [store.toml](../tools/release/store.toml) the commit of lumen-modules that has it, and a table for a module that is new.
+3. For Lumen Core its version, where `storeAsk` says it, and what changes for its users in [changes.toml](../apps/LumenProjector/store/changes.toml). The version has to be higher than the one in the images that are out, because the Store offers no other.
+
+`./gradlew :release:storeImages` says from which release on each model can take the Core of the tree.
 
 ## What went out
 
