@@ -118,7 +118,7 @@ final class ShowcaseView extends FrameLayout {
         parent.addView(v, at(parent.getContext(), x, y, w, h));
     }
 
-    private static LayoutParams at(Context c, int x, int y, int w, int h) {
+    static LayoutParams at(Context c, int x, int y, int w, int h) {
         LayoutParams lp = new LayoutParams(Ui.px(c, w), Ui.px(c, h), Gravity.TOP | Gravity.START);
         lp.setMarginStart(Ui.px(c, x));
         lp.topMargin = Ui.px(c, y);
@@ -164,26 +164,15 @@ final class ShowcaseView extends FrameLayout {
         focusCard(Math.max(0, cardIndex));
     }
 
-    /** The tabs of the shelf. The same ones as before only get their numbers. */
+    /** The tabs of the shelf. One that was there already only gets its number, whichever others come and go. */
     private void buildTabs() {
-        if (!sameTabs()) {
-            tabsRow.removeAllViews();
-            tabViews.clear();
-            Context c = getContext();
-            for (Shelf.Tab t : shelf.tabs) {
-                TabView v = new TabView(c, pal, t);
-                tabsRow.addView(v, tabViews.isEmpty() ? new LinearLayout.LayoutParams(Widgets.WRAP, Widgets.MATCH)
-                        : Widgets.after(c, Widgets.WRAP, Widgets.MATCH, StoreStyle.TAB_GAP));
-                tabViews.add(v);
-            }
+        Widgets.keep(tabsRow, shelf.tabs, (v, t) -> ((TabView) v).tab.same(t), t -> new TabView(getContext(), pal, t), Widgets.MATCH, StoreStyle.TAB_GAP);
+        tabViews.clear();
+        for (int i = 0; i < tabsRow.getChildCount(); i++) {
+            TabView v = (TabView) tabsRow.getChildAt(i);
+            v.show(shelf.tabs.get(i).count, i == tabIndex);
+            tabViews.add(v);
         }
-        for (int i = 0; i < tabViews.size(); i++) tabViews.get(i).show(shelf.tabs.get(i).count, i == tabIndex);
-    }
-
-    private boolean sameTabs() {
-        if (tabViews.size() != shelf.tabs.size()) return false;
-        for (int i = 0; i < tabViews.size(); i++) if (!tabViews.get(i).tab.same(shelf.tabs.get(i))) return false;
-        return true;
     }
 
     /** {@code cards} in their places. A package that is there already keeps its view, and with it the focus. */

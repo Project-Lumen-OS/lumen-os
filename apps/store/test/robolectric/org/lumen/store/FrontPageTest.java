@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, application = Application.class, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class FrontPageTest {
-    private static final String KEY = "a".repeat(64), ALL = "store_tab_all", UPDATES = "store_tab_updates", SOUND = "store_cat_sound";
+    private static final String KEY = "a".repeat(64), ALL = "store_tab_all", UPDATES = "store_tab_updates", PICTURE = "store_cat_picture", SOUND = "store_cat_sound";
     private static final PassportView.Extras NOTHING = new PassportView.Extras() {
         @Override public Bitmap art(Catalog.Art a) { return null; }
 
@@ -78,7 +78,7 @@ public final class FrontPageTest {
     private static Map<String, Card.Op> downloading(String id, int percent) { return Map.of("org.lumen.module." + id, Card.Op.downloading(percent)); }
 
     // ------------------------------------------------------------------ what is on the page
-    private static <T extends View> List<T> all(View v, Class<T> type, List<T> to) {
+    static <T extends View> List<T> all(View v, Class<T> type, List<T> to) {
         if (type.isInstance(v)) to.add(type.cast(v));
         if (v instanceof ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) all(g.getChildAt(i), type, to);
         return to;
@@ -94,6 +94,12 @@ public final class FrontPageTest {
     private View tab(String name) {
         for (View v : all(page, ShowcaseView.TabView.class, new ArrayList<>())) if (words(v).get(0).equals(name)) return v;
         throw new AssertionError("no tab " + name);
+    }
+
+    private List<String> tabs() {
+        List<String> out = new ArrayList<>();
+        for (View v : all(page, ShowcaseView.TabView.class, new ArrayList<>())) out.add(words(v).get(0));
+        return out;
     }
 
     private static List<String> words(View v) {
@@ -164,7 +170,7 @@ public final class FrontPageTest {
         assertThat(card("p5").isFocused()).isTrue();
     }
 
-    /** The same for a tab in the focus, whose number changes; and a tab that comes does not take the focus away. */
+    /** The same for a tab in the focus, whose number changes, and when another tab comes or goes. When it goes itself, the first one has the focus. */
     @Test public void theTabInTheFocusDoesNotBlink() throws Exception {
         open(read("p1", "s1"), KeyEvent.KEYCODE_DPAD_UP);
         steady("one more", read("p1", "p2", "s1"), () -> tab(ALL), Theme.Focus.BUTTON);
@@ -173,8 +179,19 @@ public final class FrontPageTest {
         steady("one more for the sound", read("p1", "p2", "s1", "s2"), () -> tab(SOUND), Theme.Focus.BUTTON);
         assertThat(words(tab(SOUND))).containsExactly(SOUND, "2").inOrder();
         assertThat(all(page, CardView.class, new ArrayList<>())).hasSize(2);
-        open(read(Set.of("p1"), Map.of(), "p1", "p2", "s1", "s2"));
+        int left = tab(SOUND).getLeft();
+        steady("an update waits", read(Set.of("p1"), Map.of(), "p1", "p2", "s1", "s2"), () -> tab(SOUND), Theme.Focus.BUTTON);
+        assertThat(tabs()).containsExactly(ALL, UPDATES, PICTURE, SOUND).inOrder();
         assertThat(words(tab(UPDATES))).containsExactly(UPDATES, "1").inOrder();
+        assertThat(tab(SOUND).getLeft()).isGreaterThan(left);
+        steady("it is fetched", read(Set.of("p1"), downloading("p1", 0), "p1", "p2", "s1", "s2"), () -> tab(SOUND), Theme.Focus.BUTTON);
+        assertThat(tabs()).containsExactly(ALL, PICTURE, SOUND).inOrder();
+        assertThat(tab(SOUND).getLeft()).isEqualTo(left);
+        open(read(Set.of("p1"), Map.of(), "p1", "p2", "s1", "s2"), KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_LEFT);
+        assertThat(tab(UPDATES).isFocused()).isTrue();
+        open(read("p1", "p2", "s1", "s2"));
+        assertThat(tab(ALL).isFocused()).isTrue();
+        press(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT);
         assertThat(tab(SOUND).isFocused()).isTrue();
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         card("s1").performClick();
