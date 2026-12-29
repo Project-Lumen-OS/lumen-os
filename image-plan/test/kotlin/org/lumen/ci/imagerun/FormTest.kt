@@ -22,15 +22,16 @@ internal class FormTest : Ground() {
         for (name in ImageCaller.BUTTONS) check(ImageCaller.button(source, registry, name) == Files.readString(source.resolve(name))) { "the list of the models in $name is another one, write it with :image-plan:imageForms -PimageFormsWrite=true" }
         val release = Workflow(releaseText, setOf("workflow_dispatch"))
         same(images.fields.keys.toList(), listOf("target", "models", "revision", "repeat"))
-        same(release.fields.keys.toList(), ImageForm.defaults.keys.toList() - "repeat" + Button.IMAGES)
+        // The field store is for what goes into Lumen Store, whose form StoreForm of the project release reads.
+        same(release.fields.keys.toList() - "store", ImageForm.defaults.keys.toList() - "repeat" + Button.IMAGES)
         for (button in listOf(images, release)) for ((name, field) in button.fields) if (name !in setOf("kind", Button.IMAGES)) same(field["options"] to field["default"], caller.fields.getValue(name)["options"] to caller.fields.getValue(name)["default"])
-        same(release.fields.getValue("kind").let { it["options"] to it["default"] }, listOf("beta", "stable", "trial") to "beta")
+        same(release.fields.getValue("kind").let { it["options"] to it["default"] }, listOf("beta", "stable", "trial", "store") to "beta")
         same(stages.fields.getValue("stage")["options"], Button.STAGES)
         // The fields and their words are those that the plan reads. The last one is written by a button, and no button has it.
-        same(caller.defaults, ImageForm.defaults + (ImageForm.APPROVAL to ""))
+        same(caller.defaults, ImageForm.defaults + mapOf(ImageForm.APPROVAL to "", "store" to ""))
         fun words(name: String) = caller.fields.getValue(name)["options"]
         same(words("target"), Choice.words(registry))
-        same(words("kind"), listOf("check", "trial", "beta", "stable"))
+        same(words("kind"), listOf("check", "trial", "beta", "stable", "store"))
         same(words("delivery"), ImageForm.ways.keys.toList())
         // Nobody starts an image by pressing the button alone, and nothing but a check is the default.
         refused("choose a model, a family, a brand or all") { read("""{"target":"choose"}""") }
@@ -54,6 +55,11 @@ internal class FormTest : Ground() {
         // The words of a form are the same in the title of the run, in the plan and for the computer with the keys, whichever field they were filled into.
         for ((asked, words) in listOf(form("family-titan", kind = "beta", delivery = "live") to "beta family-titan, delivery live, version auto", form("choose", kind = "stable", version = "1.0.10", models = "g0111,  brand-jmgo all") to "stable g0111 brand-jmgo all, delivery as_allowed, version 1.0.10"))
             same(read(ImageForm.handOn(asked, REVISION)).run { Pressed(kind.name.lowercase(), this.words, way, "${version ?: "auto"}") } to Pressed.read("release $words, from main")?.toString(), Pressed.read("release $words, from main") to words)
+        // What belongs into the Store is no image. An empty field of it is nothing, and it is not handed on, so a form over there that does not have it yet takes the images as before.
+        same(read(form("g0111").dropLast(1) + ""","store":""}"""), read(form("g0111")))
+        same(ImageForm.handOn(form("g0111").dropLast(1) + ""","store":""}""", REVISION), ImageForm.handOn(form("g0111"), REVISION))
+        refused("the field store is for the kind store alone") { read(form("g0111").dropLast(1) + ""","store":"fan"}""") }
+        refused("the kind store has no images") { read(form("g0111", kind = "store")) }
         // Several of them at a time, each one built once.
         same(read(form("choose", models = "g0111, g0063 family-titan")).choice, Choice.Several(listOf(Choice.Model("g0111"), Choice.Model("g0063"), Choice.Family("titan"))))
         val several = read(form("choose", models = "h0063 family-titan")).declared(registry).map { it.id }

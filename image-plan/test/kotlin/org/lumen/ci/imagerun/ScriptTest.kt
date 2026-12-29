@@ -314,19 +314,26 @@ internal class ScriptTest : Ground() {
             return Triple(exit, said, place.resolve("page").let { if (Files.exists(it)) Files.readString(it) else "" })
         }
         val first = Files.createDirectory(root.resolve("first"))
-        git(first, "git -c init.defaultBranch=main init --quiet . && mkdir -p tools/release devices/g0111 changes docs/install .github/workflows && for f in tools/release/wave.tsv devices/g0111/model.toml changes/a.md CHANGELOG-next.md README.md docs/install/ru.md " +
+        git(first, "git -c init.defaultBranch=main init --quiet . && mkdir -p tools/release devices/g0111 changes docs/install .github/workflows image-plan/published apps/core/lumen-module-api vendors/x/hal/y vendors/x/lines/z/app && " +
+            "printf '<manifest\\n    android:versionCode=\"6\"\\n    android:versionName=\"0.6\">\\n' > vendors/x/hal/y/AndroidManifest.xml && printf 'version   4 1.3\\nbase x\\n' > vendors/x/lines/z/app/LumenProjector.layers && for f in image-plan/published/codes.tsv apps/core/lumen-module-api/published.tsv tools/release/wave.tsv devices/g0111/model.toml changes/a.md CHANGELOG-next.md README.md docs/install/ru.md " +
             ".github/workflows/release.yml build.gradle.kts; do echo one > \$f; done && git add --all && git commit --quiet -m one && git push --quiet https://github.com/${ImageCaller.PUBLIC}.git HEAD:refs/heads/main")
         val main = git(hub, "git rev-parse main")
         val good = "for f in tools/release/wave.tsv devices/g0111/model.toml CHANGELOG-next.md README.md docs/install/ru.md; do echo two > \$f; done; rm changes/a.md"
         job(good).let { (exit, said, page) -> check(exit == 0 && "/compare/main...after-release-77?expand=1" in page) { said } }
         same(git(hub, "git log --format='%an %ae' main..after-release-77; git diff --name-only main after-release-77 | wc -l; git show after-release-77:tools/release/wave.tsv").lines().map { it.trim() }, listOf("somebody 9+somebody@users.noreply.github.com", "6", "two"))
         check(job(good).first == 0) { "the same job again" }
+        // Behind a press for the Store it is what is out there, and the version of Lumen Core.
+        val store = "for f in image-plan/published/codes.tsv apps/core/lumen-module-api/published.tsv; do echo two > \$f; done; sed -i 's/\"6\"/\"7\"/; s/0\\.6/0.7/' vendors/x/hal/y/AndroidManifest.xml; sed -i 's/4 1.3/5 1.4/' vendors/x/lines/z/app/LumenProjector.layers"
+        job(store, "80").let { (exit, said, page) -> check(exit == 0 && "/compare/main...after-release-80?expand=1" in page) { said } }
+        same(git(hub, "git diff --name-only main after-release-80 | wc -l").trim(), "4")
+        for (other in listOf("echo '<x/>' >> vendors/x/hal/y/AndroidManifest.xml", "echo 'base evil' >> vendors/x/lines/z/app/LumenProjector.layers", "sed -i 's/0.7\\\">/0.7\\\" android:debuggable=\\\"true\\\">/' vendors/x/hal/y/AndroidManifest.xml"))
+            job("$store; $other", "81").let { (exit, said, _) -> check(exit == 1 && "touches more than the version of Lumen Core" in said) { "$other: $exit $said" } }
         // Nothing to change is no fault.
         job("true", "78").let { (exit, said, page) -> check(exit == 0 && "nothing to change" in page) { said } }
         // Whatever else is in the change stops all of it.
         for (other in listOf("echo two > .github/workflows/release.yml", "echo two > build.gradle.kts", "echo x > tools/release/other.sh", "echo x > 'changes/a b.md'", "chmod +x README.md", "rm README.md; ln -s /etc/passwd README.md", "mkdir -p devices/g0111/x; echo x > devices/g0111/x/model.toml"))
             job("$good; $other", "79").let { (exit, said, page) -> check(exit == 1 && "touches more than its tables" in said && page.isEmpty()) { "$other: $exit $said" } }
-        same(git(hub, "git for-each-ref --format='%(refname)'").lines().toSet() to git(hub, "git rev-parse main"), setOf("refs/heads/main", "refs/heads/after-release-77") to main)
+        same(git(hub, "git for-each-ref --format='%(refname)'").lines().toSet() to git(hub, "git rev-parse main"), setOf("refs/heads/main", "refs/heads/after-release-77", "refs/heads/after-release-80") to main)
     }
 
     /** The lines of image.yml that bring the sources, with a GitHub that is a folder here: only a commit of main gets in, and only `plan` asks GitHub. */

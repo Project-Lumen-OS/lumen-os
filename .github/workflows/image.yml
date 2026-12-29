@@ -5,6 +5,7 @@ name: image
 # of the private repository that has these computers, waits and shows its report. A trial, a beta and a stable have a button of their own, release.yml, which starts the same form.
 # By a call from a repository with runners of its own: ci/forms/image.yml of image-plan is the form that does it. Never add a runner of your own to a
 # public repository: a pull request could start its code there.
+# With the kind store it makes no image but what Lumen Store brings beside them, in the one job `store` (docs/CI.md, The Store).
 # No image is made on a runner of GitHub: everybody could take it, and the Android base in it, from the page of the run. The bases are not public, see docs/BASE.md.
 run-name: ${{ inputs.form && 'images' || format('check {0}, from {1}', inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target, inputs.revision) }}
 "on":
@@ -127,6 +128,7 @@ jobs:
       plan: ${{ steps.plan.outputs.plan }}
       slots: ${{ steps.plan.outputs.slots }}
       images: ${{ steps.plan.outputs.images }}
+      store: ${{ steps.plan.outputs.store }}
     env:
       LUMEN_SHARED_CACHE_PUSH: "yes"
     steps:
@@ -194,8 +196,11 @@ jobs:
       - name: Ask the tables of every model, check the form and write the plan
         id: plan
         shell: bash
+        env:
+          KIND: ${{ fromJSON(inputs.form).kind }}
+          TOKEN: ${{ github.token }}
         run: |
-          ./image-plan/ci/step.sh :image-plan:matrixCheck :image-plan:imagePlan
+          if [[ $KIND == store ]]; then GH_TOKEN=$TOKEN ./image-plan/ci/step.sh :release:storePlan; else ./image-plan/ci/step.sh :image-plan:matrixCheck :image-plan:imagePlan; fi
           cat image-plan/build/image-run/outputs.txt >> "$GITHUB_OUTPUT"
       - name: Keep the sources and the downloads for the other jobs
         shell: bash
@@ -222,9 +227,72 @@ jobs:
           retention-days: 14
           overwrite: true
 
+  store:
+    # In the place of the next three jobs for what Lumen Store brings beside the images: the packages of modules out of the repository lumen-modules, the Lumen Core of the chosen models, and the next lists. It has the
+    # runner and the account of an image, which may write nothing that others take without its digest, because that repository has code of many people. Nothing is signed here, and nothing goes out.
+    needs: [plan]
+    if: needs.plan.outputs.store
+    runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.runner)) }}
+    timeout-minutes: 90
+    env:
+      LUMEN_IMAGE_PLAN: ${{ needs.plan.outputs.plan }}
+      CORES: ${{ needs.plan.outputs.store }}
+    steps:
+      - name: Models and nothing else
+        shell: bash
+        run: |
+          [[ $CORES =~ ^(none|[a-z0-9]{3,17}(,[a-z0-9]{3,17}){0,39})$ ]] || { echo "::error::the plan names no models"; exit 1; }
+      - name: Get the sources
+        shell: bash
+        env:
+          REPOSITORY: ${{ job.workflow_repository }}
+          REVISION: ${{ needs.plan.outputs.revision }}
+        run: |
+          git -c init.defaultBranch=main init --quiet .
+          git fetch --quiet "${LUMEN_SEED:-/nowhere}/sources-$REVISION.bundle" HEAD || git fetch --quiet --depth=1 "https://github.com/$REPOSITORY" "$REVISION"
+          git checkout --quiet --detach "$REVISION"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: plan
+          path: ${{ runner.temp }}/handover/plan
+      - name: Ask for room
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:imageStoreRoom -PimageRoomMinutes=30
+      - name: Build the packages, make the next lists and lay all of it into the store
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: GH_TOKEN=$TOKEN ./image-plan/ci/step.sh :fetchInputs :release:storeBuild "-Pcores=$CORES"
+      - name: Show what was made or the refusal
+        if: always()
+        shell: bash
+        run: |
+          if test -f image-plan/build/image-run/summary.md; then cat image-plan/build/image-run/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: public
+          path: image-plan/build/image-run/public.md
+          if-no-files-found: ignore
+          retention-days: 14
+          overwrite: true
+      # The table with the digests alone. The packages are not signed, and they stay on the computers of the project.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: accepted
+          path: image-plan/build/image-run/accepted
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Give the room back
+        if: always()
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:imageStoreRoomBack
+
   common:
     # Once for all images: the packages, and what Git cannot hold.
     needs: [plan]
+    if: needs.plan.outputs.images
     runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.common_runner)) }}
     timeout-minutes: 90
     env:

@@ -20,7 +20,7 @@ internal class ReleaseGraphTest : Ground() {
         val host = hosts(root, given)
         val ran = host.start(LocalStart(mapOf("models" to "g0082"), 1, button = true), REVISION)
         ran.states("ask" to "success", "lumen" to "success")
-        same(ran.results.filterValues { it == "skipped" }.keys, setOf("plan", "common", "image", "report")) // nothing is built on a runner of GitHub
+        same(ran.results.filterValues { it == "skipped" }.keys, setOf("plan", "store", "common", "image", "report")) // nothing is built on a runner of GitHub
         for (said in listOf("IMAGE PLAN kind=check images=", "IMAGE ASK check ")) ran.said("${said}1")
         // What comes back to the public page names no computer, and the private one does.
         val page = Files.readString(root.resolve("artifacts-2/public/public.md"))

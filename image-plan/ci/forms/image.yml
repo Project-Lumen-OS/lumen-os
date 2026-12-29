@@ -1,7 +1,7 @@
 name: Lumen images
 # It belongs into .github/workflows on main of a private repository that has the runners. The buttons image and release in the public repository start it, and
 # it is a button of its own too. The jobs, the tables and every check are in the public repository, on its main. `./gradlew :image-plan:imageForms -PimageForms=DIRECTORY -PimageFormsWrite=true` writes this file there again when a model has come in.
-run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target }}${{ inputs.approval && format(' for {0}', inputs.approval) }}
+run-name: ${{ inputs.kind }}${{ inputs.store && format(' {0} for', inputs.store) }} ${{ inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target }}${{ inputs.approval && format(' for {0}', inputs.approval) }}
 "on":
   workflow_dispatch:
     inputs:
@@ -20,8 +20,13 @@ run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.re
         description: A check is built and goes nowhere. A trial is signed, for our own projectors alone. A beta or a stable is built with its version and waits for release
         required: true
         type: choice
-        options: [check, trial, beta, stable]
+        options: [check, trial, beta, stable, store]
         default: check
+      store:
+        description: Only for the kind store, which makes no image. What goes into Lumen Store for these models, such as fan core
+        required: false
+        type: string
+        default: ""
       delivery:
         description: Only for a beta or a stable. as_allowed takes every way that is open for the model
         required: true

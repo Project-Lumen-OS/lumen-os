@@ -43,7 +43,7 @@ internal class HostTest : Ground() {
             check(job.steps.last().let { it["if"] == "always()" && "Back" in "${it["run"]}" }) { "the job ${job.name} keeps its room" }
             roomy += job.name
         }
-        same(roomy, listOf("common", "image"))
+        same(roomy, listOf("store", "common", "image"))
         // The job of the packages asks for the room itself, and gives back what it has taken.
         val host = OneHost(this, "room-one", real = true)
         host.start(form("g0111"))

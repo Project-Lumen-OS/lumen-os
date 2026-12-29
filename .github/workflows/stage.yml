@@ -13,7 +13,7 @@ name: stage
         required: true
         type: string
       stage:
-        description: take, release, ota or live-catalogue
+        description: take, release, ota or live-catalogue. A press for Lumen Store has the first two
         required: true
         type: string
       approval:
@@ -79,6 +79,7 @@ jobs:
           revision=$(field revision) run=$(field run) number=$(field number)
           [[ $revision =~ ^[0-9a-f]{40}$ && $number =~ ^[1-9][0-9]{0,9}$ && $run == "${IMAGES%%.*}" ]] || { echo "::error::the plan is not the one of this run"; exit 1; }
           {
+            echo "store=$(head -n 1 "$plan" | grep -x storeplan-v1 || true)"
             echo "revision=$revision"
             echo "run=$run.$number"
             echo "plan=$(sha256sum "$plan" | cut -d ' ' -f 1)"
@@ -121,7 +122,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/known.sh
       - name: Get the programs of an update package
-        if: inputs.stage != 'live-catalogue'
+        if: ${{ inputs.stage != 'live-catalogue' && !steps.take.outputs.store }}
         shell: bash
         env:
           TOKEN: ${{ github.token }}
