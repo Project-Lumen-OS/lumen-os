@@ -31,6 +31,8 @@ public class NamedResources extends ShadowResources {
     private static final Map<String, String> TEXTS = new HashMap<>();
     private static final Map<String, Supplier<Drawable>> PICTURES = new HashMap<>();
 
+    private static final int TOUCHED = Resources.getSystem().getIdentifier("config_defaultInTouchMode", "bool", "android");
+
     @RealObject private Resources real;
 
     /** The names behind the ids of {@code r}, a generated R class. */
@@ -55,6 +57,13 @@ public class NamedResources extends ShadowResources {
 
     /** The picture behind this name until the next {@link #use}, for a test that looks at what is drawn. */
     public static void picture(String name, Supplier<Drawable> drawn) { PICTURES.put(name, drawn); }
+
+    /** Nobody touches a projector: its Android says so to every view, also to one in no window, and that one takes the focus then. */
+    @Implementation
+    protected boolean getBoolean(int id) {
+        if (id == TOUCHED) return false;
+        return Shadow.directlyOn(real, Resources.class, "getBoolean", ClassParameter.from(int.class, id));
+    }
 
     @Implementation
     protected CharSequence getText(int id) {

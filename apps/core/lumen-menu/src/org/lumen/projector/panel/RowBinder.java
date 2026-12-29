@@ -458,9 +458,9 @@ final class RowBinder {
         return null;
     }
 
-    /** The row that has the focus now, on whatever page. */
+    /** The row that has the focus now, on whatever page of a window. A row in no window can have it too, and would take the keys of the one on screen. */
     View focused() {
-        for (Binding b : all) if (b.row && b.view.isFocused()) return b.view;
+        for (Binding b : all) if (b.row && b.view.isFocused() && b.view.isAttachedToWindow()) return b.view;
         return null;
     }
 
