@@ -524,8 +524,8 @@ final class MenuView extends Panel {
     boolean steps(View row) { return !afterOk || strip != null || stack.size() <= 1 || row == taken; }
 
     /**
-     * After OK: OK takes a slider or a choice that has no strip and no list, and OK or BACK let it go again. True: the key was that. A press
-     * counts when it began here, as everywhere.
+     * After OK: OK takes a slider or a choice that has no strip and no list, and OK or BACK let it go again. What the row itself does on OK
+     * (the sleep timer starts) comes with the OK that lets it go. True: the key was that. A press counts when it began here, as everywhere.
      */
     private boolean takes(KeyEvent ev) {
         if (!afterOk || shows() != Shows.POPUP && shows() != Shows.ALL_SETTINGS) return false;
@@ -540,6 +540,7 @@ final class MenuView extends Panel {
         boolean ours = okDown == ev.getDownTime() && !ev.isCanceled();
         okDown = -1;
         if (ours) take(held ? null : f);
+        if (ours && held && ok) ((Row) f).activate();
         return true;
     }
 

@@ -24,6 +24,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.projector.R;
+import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.Palette;
@@ -340,5 +341,22 @@ public final class MirroredMenuTest {
         screen.row("picture.memc").setActivated(true);
         MenuOnScreen.idle(100);
         assertThat(asleep).isGreaterThan(brightFromTheEnd(false) + 9);
+    }
+
+    /** A choice of a kind of its own (the ambient speaker of the Play 6, the sleep timer) is drawn as every other one and shows that it is taken. */
+    @Test
+    public void afterOkTheArrowsOfAChoiceOfAnotherKindWakeToo() {
+        assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, "after_ok")).isTrue();
+        start();
+        ChoiceRow plain = new ChoiceRow(app, "Level", new CharSequence[] {"1", "2", "3"}, null);
+        ChoiceRow other = new ChoiceRow(app, "Level", new CharSequence[] {"1", "2", "3"}, null) { };
+        MenuRowFrame shared = new MenuRowFrame(app, plain.setSelected(1), MenuRowFrame.LIST), own = new MenuRowFrame(app, other.setSelected(1), MenuRowFrame.LIST);
+        Drawn asleep = Drawn.of(own, 800, 0, MenuStyle.PANEL);
+        assertThat(asleep.bitmap.sameAs(Drawn.of(shared, 800, 0, MenuStyle.PANEL).bitmap)).isTrue();
+        other.setActivated(true);
+        plain.setActivated(true);
+        Drawn taken = Drawn.of(own, 800, 0, MenuStyle.PANEL);
+        assertThat(taken.bitmap.sameAs(asleep.bitmap)).isFalse();
+        assertThat(taken.bitmap.sameAs(Drawn.of(shared, 800, 0, MenuStyle.PANEL).bitmap)).isTrue();
     }
 }

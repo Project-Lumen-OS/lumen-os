@@ -35,6 +35,7 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.control.Projector.Outcome;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
+import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Page;
@@ -54,7 +55,7 @@ import org.robolectric.util.ReflectionHelpers;
 public final class PowerMenuTest {
     private static final int BACK = KeyEvent.KEYCODE_BACK, LEFT = KeyEvent.KEYCODE_DPAD_LEFT, RIGHT = KeyEvent.KEYCODE_DPAD_RIGHT,
             UP = KeyEvent.KEYCODE_DPAD_UP, DOWN = KeyEvent.KEYCODE_DPAD_DOWN, OK = KeyEvent.KEYCODE_DPAD_CENTER;
-    private static final String POWER_OFF = "lumen_m_power_off", TIMER = "lumen_m_sleep_timer", SLEEP = "lumen_m_power_sleep";
+    private static final String POWER_OFF = "lumen_m_power_off", TIMER = "lumen_m_sleep_timer", CUSTOM = "lumen_m_timer_custom", SLEEP = "lumen_m_power_sleep";
 
     /** What the projector did. */
     private final List<String> did = new ArrayList<>();
@@ -287,7 +288,7 @@ public final class PowerMenuTest {
         menu.showTimer();
         idle(1_000);
         press(DOWN, DOWN, DOWN, DOWN, DOWN, DOWN);
-        assertThat(focus()).isEqualTo("lumen_m_timer_custom");
+        assertThat(focus()).isEqualTo(CUSTOM);
         press(RIGHT, RIGHT, LEFT, OK);
         assertThat(timer.minutes).isEqualTo(50);
         assertThat(timer.custom).isEqualTo(50);
@@ -378,6 +379,66 @@ public final class PowerMenuTest {
         press(BACK);
         assertThat(panel.currentPage()).isSameInstanceAs(general);
         assertThat(focus()).isEqualTo(TIMER);
+    }
+
+    /** The page of the timer in the menu, with the focus on the time of one's own. */
+    private MenuView customInTheMenu() {
+        MenuController quick = new MenuController(app, AppStore.of(app, new Device(), new OneThread()), null, host);
+        quick.show(MenuRequest.place(MenuRequest.SHOW_PANEL, "general"));
+        idle(1_000);
+        press(RIGHT);
+        for (int i = 0; i < 20 && !TIMER.equals(focus()); i++) press(DOWN);
+        press(OK);
+        toCustom();
+        return (MenuView) host.current();
+    }
+
+    private void toCustom() {
+        for (int i = 0; i < 10 && !CUSTOM.equals(focus()); i++) press(DOWN);
+        assertThat(focus()).isEqualTo(CUSTOM);
+    }
+
+    private ChoiceRow custom() { return (ChoiceRow) host.current().rootView().findFocus(); }
+
+    /** The menu used to keep the arrows for itself: RIGHT did nothing and LEFT left the page. */
+    @Test
+    public void inTheMenuTheArrowsChangeTheTimeOfOnesOwn() {
+        MenuView panel = customInTheMenu();
+        press(RIGHT, RIGHT, LEFT);
+        assertThat(panel.currentPage()).isInstanceOf(SleepTimerPage.class);
+        assertThat(focus()).isEqualTo(CUSTOM);
+        assertThat(custom().getSelectedText().toString()).isEqualTo("50 min");
+        custom().step(1, 7);                                     // held: longer steps
+        assertThat(custom().getSelectedText().toString()).isEqualTo("1 h 5 min");
+        assertThat(timer.minutes).isEqualTo(0);
+        press(OK);
+        assertThat(timer.minutes).isEqualTo(65);
+        assertThat(timer.custom).isEqualTo(65);
+        assertThat(panel.currentPage()).isInstanceOf(SleepTimerPage.class);
+    }
+
+    /** With the arrows after OK the first OK takes the row and starts nothing, the next one starts what it shows. */
+    @Test
+    public void afterOkTheTimeOfOnesOwnIsTakenFirstAndStartsWithTheNextOk() {
+        assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, "after_ok")).isTrue();
+        MenuView panel = customInTheMenu();
+        press(RIGHT);
+        assertThat(custom().getSelectedText().toString()).isEqualTo("45 min");
+        press(LEFT);
+        assertThat(panel.currentPage()).isNotInstanceOf(SleepTimerPage.class);
+        press(OK);
+        toCustom();
+        press(OK, RIGHT);
+        assertThat(custom().isActivated()).isTrue();
+        assertThat(custom().getSelectedText().toString()).isEqualTo("50 min");
+        press(BACK);                                             // let go without a start
+        assertThat(custom().isActivated()).isFalse();
+        assertThat(timer.minutes).isEqualTo(0);
+        press(OK, RIGHT, OK);
+        assertThat(custom().isActivated()).isFalse();
+        assertThat(timer.minutes).isEqualTo(55);
+        assertThat(timer.custom).isEqualTo(55);
+        assertThat(panel.currentPage()).isInstanceOf(SleepTimerPage.class);
     }
 
     /** Network control and add-ons ask for the screen: the timer alone. */

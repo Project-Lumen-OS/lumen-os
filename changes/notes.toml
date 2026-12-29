@@ -1985,9 +1985,18 @@ id = "arrows-after-ok"
 day = "2026-12-29"
 for = "all"
 from = "arrows-after-ok-1229.md"
-en = "New in General: Arrows change a value, At once or After OK. With After OK the left button takes you from a setting back to the sections and changes nothing by accident. Press OK on a setting first, then left and right change it."
-ru = "Новое в разделе «Общие»: «Стрелки меняют значение», «Сразу» или «После OK». С «После OK» кнопка влево возвращает из настройки к разделам и ничего случайно не меняет. Чтобы изменить настройку, сначала нажмите на ней OK, потом влево или вправо."
+en = "New in General: Arrows change a value, At once or After OK. With After OK the left button takes you from a setting back to the sections or to the page before, and changes nothing by accident. Press OK on a setting first, then left and right change it. The picture mode opens its list."
+ru = "Новое в разделе «Общие»: «Стрелки меняют значение», «Сразу» или «После OK». С «После OK» кнопка влево возвращает из настройки к разделам или на страницу назад и ничего случайно не меняет. Чтобы изменить настройку, сначала нажмите на ней OK, потом влево или вправо. Режим изображения открывает свой список."
 short = ["The arrows can change a setting only after OK (General).", "Стрелки могут менять настройку только после OK («Общие»)."]
+
+[[note]]
+id = "sleep-timer-custom"
+day = "2026-12-29"
+for = "all"
+had = "2026-12-28"
+from = "sleep-timer-custom-1229.md"
+en = "Sleep timer in General: left and right change the time of your own there too. Before, that worked only in the power menu."
+ru = "Таймер сна в разделе «Общие»: своё время теперь меняется там кнопками влево и вправо. Раньше это работало только в меню питания."
 
 [[note]]
 id = "voice-commands"

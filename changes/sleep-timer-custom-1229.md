@@ -1,0 +1,2 @@
+- The settings menu (every projector): on the page Sleep timer in General left and right change the time of your own now. Before, right did nothing there and left went back a page, so that time could be changed only in the power menu. OK starts the timer. With the choice After OK the first OK takes the row and the next one starts the timer.
+- Checked by tests, not yet on a projector.

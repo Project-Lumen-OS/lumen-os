@@ -48,10 +48,14 @@ final class MenuRowFrame extends ViewGroup {
     enum Kind {
         NATIVE, RADIO, TOGGLE, NAV, CHOICE, SLIDER, HEADER, TEXT;
 
-        private static final Map<Class<?>, Kind> SHARED = Map.of(CheckRow.class, RADIO, ToggleRow.class, TOGGLE, NavRow.class, NAV, ChoiceRow.class, CHOICE,
+        private static final Map<Class<?>, Kind> SHARED = Map.of(CheckRow.class, RADIO, ToggleRow.class, TOGGLE, NavRow.class, NAV,
                 SliderRow.class, SLIDER, HeaderRow.class, HEADER, TextRow.class, TEXT);
 
-        static Kind of(View row) { return row instanceof Radio ? RADIO : SHARED.getOrDefault(row.getClass(), NATIVE); }
+        /** Every choice, one of a family or of a page too: only here it shows whether its arrows change it now ({@link MenuRowFrame#moves}). */
+        static Kind of(View row) {
+            if (row instanceof Radio) return RADIO;
+            return row instanceof ChoiceRow ? CHOICE : SHARED.getOrDefault(row.getClass(), NATIVE);
+        }
     }
 
     /** Scale of a row drawn by itself (its 30 px title becomes 24 px). */
