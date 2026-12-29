@@ -128,6 +128,8 @@ internal class ScriptTest : Ground() {
         for (name in goes + listOf("caches/modules-2/modules-2.lock", "caches/build-cache-1/x", "caches/9.8.0/workerMain/x", "init.d/evil.gradle", "gradle.properties")) giver.resolve(name).let { Files.createDirectories(it.parent); Files.writeString(it, "x") }
         fun seed(what: String, home: Path, revision: String = REVISION) = ask(emptyMap(), mapOf("LUMEN_SEED" to "$seed", "GRADLE_USER_HOME" to "$home", "LUMEN_REVISION" to revision), "seed.sh", what).let { (exit, text, _) -> check(exit == 0) { text } }
         fun kept(kind: String) = Files.list(seed).use { all -> all.map { "${it.fileName}" }.filter { it.startsWith(kind) }.toList() }
+        // A fresh runner of GitHub has no such folder yet, and the first job of the button runs there.
+        Files.delete(seed); Files.createDirectory(root.resolve("first")).let { first -> seed("give", first); same(filesOf(first).keys, emptySet<String>()) }
         seed("keep", giver); seed("give", taker)
         same(filesOf(taker).keys, goes)
         check(Files.list(seed).use { all -> all.toList() }.let { all -> all.size == 2 && all.all { Files.getPosixFilePermissions(it).size == 4 } }) { "others could not read it" }
