@@ -121,7 +121,7 @@ public final class CheckJob extends JobService {
         CheckResult r = Checker.check(this);
         UpdateState s = st.state();
         int mode = st.autoMode();
-        if (AutoMode.installsAlone(mode, Ota.T.install.installsAfterRestart)) IdleInstall.schedule(this);
+        if (AutoMode.installsAlone(mode)) IdleInstall.schedule(this);
         if (AutoMode.downloads(mode) && (s == UpdateState.AVAILABLE || s == UpdateState.PAUSED)) {
             UpdateService.start(this, UpdateService.ACTION_DOWNLOAD, false);   // the newest offer, or the paused one resumed
         } else if (r.outcome == CheckOutcome.OFFER && s != UpdateState.DOWNLOADING) {

@@ -105,10 +105,8 @@
     <string name="n_available_body">Abra para baixar e instalar.</string>
     <string name="n_ready_title">Reinicie para concluir a atualização</string>
     <string name="n_auto_title">Instalando o Lumen OS %1$s automaticamente</string>
-    <string name="blk_recovery">Este projetor ainda não pode instalar atualizações pela internet: falta a configuração única. Consulte o guia do seu projetor em lumen-os.net.</string>
     <string name="blk_power">Conecte o adaptador de energia: a atualização leva alguns minutos.</string>
-    <string name="consent_title_recovery">Instalar a atualização?</string>
-    <string name="consent_body_recovery">O projetor reinicia na tela de atualização por cerca de 5 minutos e depois o Lumen OS inicia de novo. Mantenha o adaptador de energia conectado e não desligue o projetor. Só o sistema Lumen OS é substituído: seus apps, configurações e o firmware da XGIMI continuam como estão.</string>
-    <string name="ready_title_recovery">Reiniciando para atualizar</string>
-    <string name="ready_body_recovery">O projetor reinicia agora e instala o Lumen OS %1$s, cerca de 5 minutos. Mantenha o adaptador de energia conectado.</string>
+    <string name="consent_title_areas">Substituir o sistema XGIMI?</string>
+    <string name="consent_body_areas">A atualização é gravada enquanto o Lumen OS continua funcionando. Se o sistema XGIMI ainda estiver neste projetor, a nova versão ocupa o lugar dele. A partir daí o projetor guarda duas versões do Lumen OS, esta e a nova. Se a nova não iniciar, o projetor normalmente volta a esta sozinho. O sistema XGIMI só volta com o pendrive da XGIMI, e o mesmo pendrive ajuda se o projetor não iniciar de jeito nenhum. Seus aplicativos e configurações permanecem. Mantenha o adaptador de energia conectado.</string>
+    <string name="err_install_half">A atualização não terminou e o projetor não conseguiu verificar qual versão inicia em seguida. Tente atualizar novamente antes de reiniciá-lo.</string>
 </resources>

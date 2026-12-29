@@ -140,7 +140,7 @@ public final class Ota {
         return T.channels.file(T, f);
     }
 
-    /** "_a"/"_b" of the running slot. */
+    /** "_a"/"_b" of the running slot, or of the running area on a projector with one half (the boot gate says it). */
     public static String slot() {
         String s = prop("ro.boot.slot_suffix");
         return s.isEmpty() ? prop("sys.lumen.slot") : s;

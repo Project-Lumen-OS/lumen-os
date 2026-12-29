@@ -33,6 +33,9 @@ public final class UpdateManifest {
         public final String type, fromBuildId, fromVersion, url, sha256, metadataUrl, metadataSha256;
         public final int fromVersionCode;
         public final long size, payloadOffset, payloadSize, metadataSize;
+        /** The system in a whole package, for a projector whose root side writes it (InstallKind.AREAS). */
+        public final long imageSize;
+        public final String imageSha256;
         public final String[] properties;
 
         Pkg(JSONObject o) throws JSONException {
@@ -44,7 +47,7 @@ public final class UpdateManifest {
             url = o.getString("url");
             size = o.getLong("size");
             sha256 = o.getString("sha256").toLowerCase(Locale.ROOT);
-            // update_engine needs the payload range, its metadata and properties; a whole package for the recovery
+            // update_engine needs the payload range, its metadata and properties; a package with a whole system
             // has none of them and is only ever full
             boolean payload = Ota.T.install.payloadFacts;
             payloadOffset = payload ? o.getLong("payload_offset") : o.optLong("payload_offset", 0);
@@ -55,6 +58,8 @@ public final class UpdateManifest {
             JSONArray pr = payload ? o.getJSONArray("payload_properties") : o.optJSONArray("payload_properties");
             properties = new String[pr == null ? 0 : pr.length()];
             for (int i = 0; i < properties.length; i++) properties[i] = pr.getString(i);
+            imageSize = payload ? 0 : o.getLong("image_size");
+            imageSha256 = payload ? "" : o.getString("image_sha256").toLowerCase(Locale.ROOT);
             if (!sha256.matches("[0-9a-f]{64}")) throw new JSONException("bad sha256");
             if (payload) {
                 if (!url.startsWith("https://") || !metadataUrl.startsWith("https://")) throw new JSONException("not https");
@@ -63,8 +68,8 @@ public final class UpdateManifest {
                 if (!"full".equals(type) && !"delta".equals(type)) throw new JSONException("bad type " + type);
             } else {
                 if (!url.startsWith("https://")) throw new JSONException("not https");
-                if (size <= 0) throw new JSONException("bad size");
-                // full packages only for now (incrementals: design notes phase 4)
+                if (size <= 0 || imageSize <= 0 || imageSize % 4096 != 0) throw new JSONException("bad size");
+                if (!imageSha256.matches("[0-9a-f]{64}")) throw new JSONException("bad image_sha256");
                 if (!"full".equals(type)) throw new JSONException("bad type " + type);
             }
         }

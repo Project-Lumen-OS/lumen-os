@@ -41,13 +41,10 @@ final class AutoMode {
     }
 
     /**
-     * A downloaded update installs by itself, in the idle window (IdleInstall): only Install automatically, and only where
-     * the install writes the other half in the background (update_engine); an install in the recovery restarts the
-     * projector at once, so there it always waits for the user.
+     * A downloaded update installs by itself, in the idle window (IdleInstall): only Install automatically. Either way writes the system that does
+     * not run in the background, and the new version starts at the next restart that the user makes.
      */
-    static boolean installsAlone(int mode, boolean installsAfterRestart) {
-        return mode == INSTALL && !installsAfterRestart;
-    }
+    static boolean installsAlone(int mode) { return mode == INSTALL; }
 
     /**
      * The idle window is free (a whitelist, as every automatic install on a unit): the launcher is the activity in front

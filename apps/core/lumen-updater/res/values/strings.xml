@@ -157,11 +157,9 @@
     <string name="n_available_body">Open to download and install.</string>
     <string name="n_ready_title">Restart to finish the update</string>
     <string name="n_auto_title">Installing Lumen OS %1$s automatically</string>
-    <!-- The install through the recovery -->
-    <string name="blk_recovery">This projector cannot install updates over the air yet: the one-time setup is missing. See the guide for your projector on lumen-os.net.</string>
+    <!-- A projector that keeps two systems and has one half -->
     <string name="blk_power">Connect the power adapter: the update takes a few minutes.</string>
-    <string name="consent_title_recovery">Install the update?</string>
-    <string name="consent_body_recovery">The projector restarts into the update screen for about 5 minutes, then Lumen OS starts again. Keep the power adapter connected and do not switch the projector off. Only the Lumen OS system is replaced: your apps, settings and the XGIMI firmware stay as they are.</string>
-    <string name="ready_title_recovery">Restarting into the update</string>
-    <string name="ready_body_recovery">The projector restarts now and installs Lumen OS %1$s, about 5 minutes. Keep the power adapter connected.</string>
+    <string name="consent_title_areas">Replace the XGIMI system?</string>
+    <string name="consent_body_areas">The update is written while Lumen OS keeps running. If the XGIMI system is still on this projector, the new version takes its place. From then on the projector keeps two versions of Lumen OS, this one and the new one. If the new one does not start, the projector normally goes back to this one by itself. The XGIMI system comes back only with the XGIMI USB stick, and the same stick helps if the projector does not start at all. Your apps and settings stay. Keep the power adapter connected.</string>
+    <string name="err_install_half">The update did not finish, and the projector could not check which version starts next. Try the update again before you restart it.</string>
 </resources>

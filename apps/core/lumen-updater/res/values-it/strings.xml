@@ -105,10 +105,8 @@
     <string name="n_available_body">Apri per scaricare e installare.</string>
     <string name="n_ready_title">Riavvia per completare l’aggiornamento</string>
     <string name="n_auto_title">Installazione automatica di Lumen OS %1$s</string>
-    <string name="blk_recovery">Questo proiettore non può ancora installare aggiornamenti via Internet: manca la configurazione una tantum. Consulta la guida per il tuo proiettore su lumen-os.net.</string>
     <string name="blk_power">Collega l\'alimentatore: l\'aggiornamento richiede alcuni minuti.</string>
-    <string name="consent_title_recovery">Installare l\'aggiornamento?</string>
-    <string name="consent_body_recovery">Il proiettore si riavvia nella schermata di aggiornamento per circa 5 minuti, poi Lumen OS si riavvia. Tieni collegato l\'alimentatore e non spegnere il proiettore. Viene sostituito solo il sistema Lumen OS: app, impostazioni e firmware XGIMI restano come sono.</string>
-    <string name="ready_title_recovery">Riavvio per l\'aggiornamento</string>
-    <string name="ready_body_recovery">Il proiettore si riavvia ora e installa Lumen OS %1$s, circa 5 minuti. Tieni collegato l\'alimentatore.</string>
+    <string name="consent_title_areas">Sostituire il sistema XGIMI?</string>
+    <string name="consent_body_areas">L’aggiornamento viene scritto mentre Lumen OS continua a funzionare. Se il sistema XGIMI è ancora su questo proiettore, la nuova versione ne prende il posto. Da quel momento il proiettore conserva due versioni di Lumen OS, questa e la nuova. Se la nuova non si avvia, di norma il proiettore torna da solo a questa. Il sistema XGIMI torna solo con la chiavetta USB di XGIMI, e la stessa chiavetta aiuta se il proiettore non si avvia affatto. Le app e le impostazioni restano. Tieni collegato l’alimentatore.</string>
+    <string name="err_install_half">L’aggiornamento non è terminato e il proiettore non ha potuto verificare quale versione si avvierà. Riprova l’aggiornamento prima di riavviarlo.</string>
 </resources>

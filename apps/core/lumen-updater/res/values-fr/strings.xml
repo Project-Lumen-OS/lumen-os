@@ -105,10 +105,8 @@
     <string name="n_available_body">Ouvrez pour télécharger et installer.</string>
     <string name="n_ready_title">Redémarrez pour terminer la mise à jour</string>
     <string name="n_auto_title">Installation automatique de Lumen OS %1$s</string>
-    <string name="blk_recovery">Ce projecteur ne peut pas encore installer de mises à jour par Internet : la configuration unique manque. Consultez le guide de votre projecteur sur lumen-os.net.</string>
     <string name="blk_power">Branchez l\'adaptateur secteur : la mise à jour prend quelques minutes.</string>
-    <string name="consent_title_recovery">Installer la mise à jour ?</string>
-    <string name="consent_body_recovery">Le projecteur redémarre sur l\'écran de mise à jour pendant environ 5 minutes, puis Lumen OS redémarre. Laissez l\'adaptateur secteur branché et n\'éteignez pas le projecteur. Seul le système Lumen OS est remplacé : vos applications, vos réglages et le micrologiciel XGIMI restent tels quels.</string>
-    <string name="ready_title_recovery">Redémarrage pour la mise à jour</string>
-    <string name="ready_body_recovery">Le projecteur redémarre maintenant et installe Lumen OS %1$s, environ 5 minutes. Laissez l\'adaptateur secteur branché.</string>
+    <string name="consent_title_areas">Remplacer le système XGIMI ?</string>
+    <string name="consent_body_areas">La mise à jour est écrite pendant que Lumen OS continue de fonctionner. Si le système XGIMI est encore sur ce projecteur, la nouvelle version prend sa place. Le projecteur garde ensuite deux versions de Lumen OS, celle-ci et la nouvelle. Si la nouvelle ne démarre pas, le projecteur revient normalement tout seul à celle-ci. Le système XGIMI ne revient qu’avec la clé USB XGIMI, et la même clé aide si le projecteur ne démarre plus du tout. Vos applications et vos réglages restent. Laissez l’adaptateur secteur branché.</string>
+    <string name="err_install_half">La mise à jour ne s’est pas terminée et le projecteur n’a pas pu vérifier quelle version démarrera ensuite. Relancez la mise à jour avant de le redémarrer.</string>
 </resources>
