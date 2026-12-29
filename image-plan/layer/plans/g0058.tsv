@@ -41,6 +41,7 @@ file	-	etc/lumen/lumen_nodes.sh	platform/image/lumen_nodes.sh	-	0644	0	0	u:objec
 file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
 file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
+check	keystone	bin/surfaceflinger	-	-	-	-	-	-
 edit	unpack	apex	-	-	-	-	-	-
 file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm	-	0755	0	2000	u:object_r:system_file:s0
 file	-	etc/init/lumen_kmod.rc	platform/image/lumen_kmod.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -89,7 +90,6 @@ directory	-	etc/lumen_lens	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_bt_roles.rc	devices/g0058/image/lumen_bt_roles.rc	-	0644	0	0	u:object_r:system_file:s0
 append	-	etc/init/lumen_bt_roles.rc	vendors/xgimi/image/bt_volume.rc	-	-	-	-	-
 file	-	etc/init/lumen_early_mik.rc	devices/g0058/image/lumen_early_mik.rc	-	0644	0	0	u:object_r:system_file:s0
-check	keystone	bin/surfaceflinger	-	-	-	-	-	-
 check	services	.	-	p6	-	-	-	-
 file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0

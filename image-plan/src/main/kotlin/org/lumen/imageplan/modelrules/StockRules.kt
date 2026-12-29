@@ -223,7 +223,7 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         if (facts.first("hw", "keystone") != "SurfaceFlinger") return emptyList()
         val base = model.image("base")
         val bends = files.rows("image-plan/bases/$base/sources.tsv").any { it[0].startsWith("patch/sf/") }
-        return if (bends) bent.filter { rows.off[it]?.state == ProjectorMenu.Off.ADAPTER }.map { "the row $it is off, and its base $base bends the picture (patch sf): give the row back, also in hal/model_features.tsv" }
+        return if (bends) bent.filter { rows.off[it]?.state == ProjectorMenu.Off.ADAPTER }.map { "the row $it is off, and its base $base bends the picture (patch sf): give the row back" }
         else bent.filter { it in rows.on }.map { "the row $it is there, and its base $base does not bend the picture: it is built without the patch sf" }
     }
 
