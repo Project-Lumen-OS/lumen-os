@@ -147,7 +147,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val raw = env["LUMEN_IMAGE_FORM"] ?: refuse("no form in LUMEN_IMAGE_FORM")
         val form = ImageForm.read(raw, rules.planner.registry, ::unfinished)
         val plan = planImages(rules, form, inputs, run)
-        if (plan.kind.goesOut && !plan.rehearsal) ReleaseRoom.demand(plan.images.size, host().diskMib + (ImageStore.of(env)?.checksMib() ?: 0) + ReleaseRoom.held(env["LUMEN_HANDOVER"]?.takeIf { it.isNotBlank() }?.let(Path::of)))
+        if (plan.kind.goesOut && !plan.rehearsal) ReleaseRoom.demand(plan.images.size, host().diskMib + (ImageStore.of(env)?.openMib(plan.images.map { it.model }) ?: 0) + ReleaseRoom.held(env["LUMEN_HANDOVER"]?.takeIf { it.isNotBlank() }?.let(Path::of)))
         val file = plan.table.write(work.resolve("plan/plan.tsv"))
         Files.writeString(work.resolve("outputs.txt"), plan.outputs(look(file).sha256).entries.joinToString("") { "${it.key}=${it.value}\n" })
         page(report(plan, null), report(plan, null, open = true))

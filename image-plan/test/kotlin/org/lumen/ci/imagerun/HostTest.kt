@@ -132,10 +132,11 @@ internal class HostTest : Ground() {
         for (file in Files.list(root).use { it.toList() }) Files.delete(file)
         val wide = ImageStore(root, 100, { usable }) { now }
         check(wide.put(large, Kind.CHECK, "g0155") && wide.put(two, Kind.TRIAL, "g0063"))
-        same(wide.checksMib(), 1L)
+        same(listOf(emptyList(), listOf("g0063"), listOf("g0111")).map(wide::openMib), listOf(1L, 2L, 1L)) // the check, and what is there of the models that come
         usable = 100L shl 30
         check(wide.put(beta, Kind.BETA, "g0111", ahead = 50_000) && has(large)) { "a check went without need" }
         check(wide.put(one, Kind.BETA, "g0171", ahead = 200_000) && !has(large) && has(two) && has(beta)) { "the check has kept the room of a release" }
+        check(wide.put(trial.values.last(), Kind.BETA, "g0063", ahead = 200_000) && !has(two) && has(beta) && has(one)) { "the trial has kept the room of its beta" }
         usable = 10L shl 30
         check(!wide.put(first.values.first(), Kind.BETA, "g0111")) { "the reserve of the disk was used" }
     }

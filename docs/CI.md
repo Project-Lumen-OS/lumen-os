@@ -118,7 +118,7 @@ The one that publishes has the label `lumen-infra-publish` and three more:
 
 | variable | |
 |---|---|
-| `LUMEN_RELEASES` | a directory for the work of the releases, on the disk of the image store. Each model needs 2 GB there until it is out, its files for the computer with the keys among them, so all 34 of them about 70 GB, and as much stays free as for the store (16 GB). `plan` refuses a release for which there is no room, before anything is made. The images of checks give way to it, and what a press that has ended without a publication has left of the same models. Everything else goes when nobody has touched it for 30 days |
+| `LUMEN_RELEASES` | a directory for the work of the releases, on the disk of the image store. Each model needs 2 GB there until it is out, its files for the computer with the keys among them, so all 34 of them about 70 GB, and as much stays free as for the store (16 GB). `plan` refuses a release for which there is no room, before anything is made. Older images in the store give way to it, those of checks first, and what a press that has ended without a publication has left of the same models. Everything else goes when nobody has touched it for 30 days |
 | `LUMEN_CACHE` | a store of its own. The stages bring the programs for update packages into it, see [bases.sh](../image-plan/ci/bases.sh) |
 | `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused. It is on this one computer and in no secret of GitHub. A fine-grained token of the owner for `lumen-os` and `lumen-installer`, with **Contents: read and write** and nothing else |
 

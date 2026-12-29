@@ -17,7 +17,7 @@ internal object ReleaseRoom {
     const val MODELS = "models.tsv"
     /** The number of the run of the button that was here last. */
     const val PRESS = "press"
-    /** One model until it is out: its image, its update package, and its files with the computer with the keys. Measured with all 34 of them on 29 December 2026. */
+    /** One model until it is out: its image and its update package, each about 800 MiB, and its files for the computer with the keys, about 340 MB. */
     private const val EACH_MIB = 2_048L
     /** What the store takes for one image beside that. */
     private const val IMAGE_MIB = 800L
@@ -34,7 +34,7 @@ internal object ReleaseRoom {
 
     /** Refuses a release that would find no room after hours of building. [free] is what the disk of the first computer has, with everything that may go there for it. */
     fun demand(images: Int, free: Long) = (of(images) + images * IMAGE_MIB + RESERVE_MIB).let { wanted ->
-        need(free >= wanted, "no room for a release of $images images: the first computer needs $wanted MiB of disk for it and has $free, when the images of checks and the work of earlier releases are gone. Free ${wanted - free} MiB there, or press for fewer models")
+        need(free >= wanted, "no room for a release of $images images: the first computer needs $wanted MiB of disk for it and has $free, when older images and the work of earlier releases are gone. Free ${wanted - free} MiB there, or press for fewer models")
     }
 
     /**

@@ -22,8 +22,8 @@ internal class ImageStore(private val root: Path, private val limitMib: Long, pr
     fun file(sha256: String): Path = root.resolve("$sha256.img").also { need(sha256.matches(SHA), "not a digest") }
 
     /**
-     * Puts [image] there and says whether it is there now. A store without room keeps what it has, and the image is made again by whoever needs it. With [ahead] the images of checks go as long as the disk
-     * has not so many MiB free for what comes behind this one.
+     * Puts [image] there and says whether it is there now. A store without room keeps what it has, and the image is made again by whoever needs it. With [ahead] whatever may go goes as long as the disk has
+     * not so many MiB free for what comes behind this one.
      */
     fun put(image: Path, seen: Seen, kind: Kind, model: String, ahead: Long = 0): Boolean {
         val to = file(seen.sha256)
@@ -57,18 +57,20 @@ internal class ImageStore(private val root: Path, private val limitMib: Long, pr
         try { Table.read(NOTE, note).let { Kept(file, note, it.one("model"), Files.size(file), Kind.valueOf(it.one("kind")), Instant.ofEpochSecond(it.one("since").toLong())) } } catch (_: Exception) { null }
     }
 
-    /** What the images of checks take there, all of which may go for a release, in MiB. */
-    fun checksMib(): Long = kept().filter { it.kind == Kind.CHECK }.sumOf { it.size } shr 20
+    /** Those of [kept] that may go when new images of [models] come, the first one first. An image that has a newer one of its model behind it, or gets one now, is of no use any more. */
+    private fun open(kept: List<Kept>, models: Collection<String>) = kept.filter { one -> one.kind == Kind.CHECK || Duration.between(one.since, now()) > KEEP || one.model in models || kept.any { it.model == one.model && it.kind != Kind.CHECK && it.since > one.since } }
+        .sortedWith(compareBy({ it.kind }, { it.since }))
+
+    /** How many MiB may go for a release of [models]. */
+    fun openMib(models: Collection<String>): Long = open(kept(), models).sumOf { it.size } shr 20
 
     private fun makeRoom(size: Long, kind: Kind, model: String, ahead: Long): Boolean {
         val limit = limitMib shl 20
         val kept = kept()
-        /** Whether another image has come behind [one] that takes its place, or is coming now. */
-        fun followed(one: Kept) = kind != Kind.CHECK && one.model == model || kept.any { it.model == one.model && it.kind != Kind.CHECK && it.since > one.since }
         var used = kept.sumOf { it.size }
-        val open = kept.filter { it.kind == Kind.CHECK || Duration.between(it.since, now()) > KEEP || followed(it) }.sortedWith(compareBy({ it.kind }, { it.since }))
+        val open = open(kept, if (kind == Kind.CHECK) emptyList() else listOf(model))
         if (size > limit || used - open.sumOf { it.size } + size > limit) return false
-        for (one in open) if (used + size > limit || one.kind == Kind.CHECK && usable() < ahead + size) { Files.deleteIfExists(one.file); Files.deleteIfExists(one.note); used -= one.size }
+        for (one in open) if (used + size > limit || usable() < ahead + size) { Files.deleteIfExists(one.file); Files.deleteIfExists(one.note); used -= one.size }
         return usable() > size + (RESERVE_MIB shl 20)
     }
 
