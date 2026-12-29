@@ -272,11 +272,13 @@ class ModelRulesTest {
         val read = with(FACTS, "tree\tabsent", "fact\tkernel_sha256\t$first\tboot image\ntree\tabsent") + ("$ONE/stock/v1.0.2.tsv" to "fact\tfirmware\tv1.0.2\tbuild.prop\nfact\tkernel_sha256\t$second\tboot image\n")
         fun model(word: String, start: String) = read + ("$ONE/model.toml" to with("$ONE/model.toml", "v1.0.2 refuse", "v1.0.2 $word").getValue("$ONE/model.toml") + start)
         fun start(vararg kernels: String) = "[start]\nroute = 'jump'\nkernels = '${kernels.joinToString(" ")}'\n"
-        named(change = model("dry", ""))
+        // The table of the properties has no row for the second stock, and says so as soon as that is open.
+        val row = "a_model_props.tsv has no row for O0001 on v1.0.2"
+        named(row, change = model("dry", ""))
         named(change = model("refuse", start(first)))
-        named(change = model("dry", start(second, first)))
-        named("o0001: [start] kernels has no $second, the kernel of v1.0.2, and [release] install does not refuse that stock", change = model("dry", start(first)))
-        named("[start] kernels has no $first, the kernel of v1.0.1", "[start] kernels has no $second, the kernel of v1.0.2", change = model("dry", start("c".repeat(64))))
+        named(row, change = model("dry", start(second, first)))
+        named(row, "o0001: [start] kernels has no $second, the kernel of v1.0.2, and [release] install does not refuse that stock", change = model("dry", start(first)))
+        named(row, "[start] kernels has no $first, the kernel of v1.0.1", "[start] kernels has no $second, the kernel of v1.0.2", change = model("dry", start("c".repeat(64))))
     }
 
     @Test fun menuAgainstTheStock() {
