@@ -63,7 +63,8 @@ internal class ImageStore(private val root: Path, private val limitMib: Long, pr
 
     companion object {
         private const val NOTE = "imagestore-v1"
-        val KEEP: Duration = Duration.ofDays(14)
+        /** The first stage of a release copies its images out of here. All models are 26 GB, so two waves in one week have to fit, one behind the other. */
+        val KEEP: Duration = Duration.ofDays(3)
         /** What stays free on the disk of the store whatever its limit is. */
         private const val RESERVE_MIB = 16_384L
 
