@@ -187,7 +187,7 @@ internal class ScriptTest : Ground() {
         val (asked, word) = "asked-${"ab".repeat(32)}" to "42.${"cd".repeat(20)}"
         /** One job on a runner of GitHub, whose script is called as often as it has something to say. [tries] has the end and the report of each run over there. */
         class Job(private val tries: List<Pair<String, String>>, private val environment: String = "lumen-build", private val token: String = neutral, actor: String = "${LocalRunner.OWNER.id}", again: String = actor, private val images: String = "", found: String? = null, refuse: Boolean = false,
-                  called: String = """[{"path":"${ImageCaller.PUBLIC}/$JOBS@main","ref":"refs/heads/main"}]""") {
+                  called: String = """[{"path":"${ImageCaller.PUBLIC}/$JOBS@main","ref":"refs/heads/main"}]""", private val start: String = """{"models":"g0111"}""") {
             private val here = Files.createDirectory(root.resolve("run-${number++}"))
             fun file(name: String): Path = here.resolve(name)
             fun read(name: String) = file(name).let { if (Files.exists(it)) Files.readString(it) else "" }
@@ -203,7 +203,7 @@ internal class ScriptTest : Ground() {
             fun go(vararg steps: String): Int {
                 Files.deleteIfExists(file("output"))
                 val (exit, said) = script(fake, here, mapOf("GITHUB_REPOSITORY" to ImageCaller.PUBLIC, "GITHUB_RUN_ID" to "1", "GITHUB_STEP_SUMMARY" to "${file("page")}", "GITHUB_OUTPUT" to "${file("output")}", "LUMEN_INFRA_TOKEN" to token,
-                    "LUMEN_START" to """{"models":"g0111"}""", "IMAGES" to images, "LUMEN_POLL" to "0"), "lumen.sh", environment, *steps)
+                    "LUMEN_START" to start, "IMAGES" to images, "LUMEN_POLL" to "0"), "lumen.sh", environment, *steps)
                 check(listOf(said, read("page"), read("asked"), read("data"), read("lumen/made")).none { neutral in it }) { "the token is in a command line or on a page" }
                 text = said
                 return exit
@@ -240,6 +240,10 @@ internal class ScriptTest : Ground() {
             Job(listOf("failure" to "waits, asked as `$asked`"), called = called).let { foreign ->
                 check(foreign.go("images", "take") == 1 && "has not called image.yml of the branch main" in foreign.text && foreign.read("output").isEmpty() && asked !in foreign.read("page") && foreign.count("dispatches") == 1) { foreign.text }
             }
+        // The run that builds what goes into Lumen Store starts the build of another repository. A question in its report is hung out nowhere, or that code would get the platform key by asking for it. Its stage asks.
+        val store = """{"models":"g0111","kind":"store","store":"core"}"""
+        Job(List(3) { "failure" to "waits, asked as `$asked`" }, start = store).let { foreign -> check(foreign.go("images", "take") == 1 && foreign.read("output").isEmpty() && !Files.exists(foreign.file("lumen/asked.md"))) { foreign.text } }
+        Job(listOf("success" to "`$word`", "failure" to "waits, asked as `$asked`"), start = store).let { own -> check(own.go("images", "take") == 0 && own.read("output") == "asked=$asked\n") { own.text } }
         // Images that somebody names are not made.
         Job(listOf("success" to "* g0111 1.0.10-beta4: done"), images = word).let { named -> check(named.go("images", "take") == 0 && named.count("image.yml") == 0 && named.count("stage.yml/dispatches") == 1) { named.text } }
         // A stage that fails is tried three times. A refusal gets the same answer each time, so it is asked once.

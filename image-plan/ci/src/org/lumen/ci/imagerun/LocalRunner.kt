@@ -18,6 +18,7 @@ import org.lumen.imageplan.approval.APPROVERS
 import org.lumen.imageplan.approval.Approver
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
+import org.lumen.imageplan.approval.Pressed
 
 /** One start for the images: by the form of the private repository, or with [button] by hand in the public one. */
 internal data class LocalStart(val form: Map<String, String>, val number: Long, val attempt: Int = 1, val button: Boolean = false)
@@ -307,7 +308,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                         if (step == Button.IMAGES) word = Regex("`([0-9]+\\.[0-9a-f]{40})`").find(page)?.groupValues?.get(1).orEmpty()
                         break
                     }
-                    val asked = Regex("asked-[0-9a-f]{64}").find(page)?.value
+                    val asked = Regex("asked-[0-9a-f]{64}").find(page)?.value.takeUnless { step == Button.IMAGES && ImageForm.fields(form)["kind"] == Pressed.STORE }
                     if (asked != null && shown.add(asked)) { Files.writeString(kept.resolve("asked.md"), page); return mapOf("asked" to asked) }
                     need(asked == null, "the computer with the keys does not answer $asked")
                     need(++failed < 3 && !Regex("(?m)^### Lumen images: (not started|[a-z-]+ refused)").containsMatchIn(page), "the run on the computers of the project ended with failure")

@@ -106,8 +106,8 @@ class StoreAskTest {
         scene.hub.release("store", "fan-1.apk" to "x", "core-host-6-g0100.apk" to "x", "fan-2.apk" to "x")
         val said = ask(scene, commit, "fan core")
         assertThat(said.single { "fan 1.0" in it }).contains("new in the Store. fan-1.apk is on the release store already, and nothing there is replaced")
-        assertThat(said.single { "for g0100 g0111" in it }).contains("after 4. core-host-6-g0100.apk is on the release store already")
-        assertThat(said.single { "for h0061" in it }).doesNotContain("already")
+        assertThat(said.single { "(6) for g0100 g0111" in it }).contains("after 4. core-host-6-g0100.apk is on the release store already")
+        assertThat(said.single { "(6) for h0061" in it }).doesNotContain("already")
     }
 
     @Test fun `a version that is out already`() = StoreScene(dir.resolve("scene")).use { scene ->

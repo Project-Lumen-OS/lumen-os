@@ -96,12 +96,12 @@ release("storeAfter", "", "What belongs into this repository behind a press for 
 /** The models whose Lumen Core this press brings, as the plan names them. Two jobs make it: `core` says what it is, and `store` gives the same to lumen-modules. */
 val cores = providers.gradleProperty("cores").orNull.orEmpty().split(',').filter { it.isNotBlank() && it != "none" }
 val sdk = AndroidSdk.place(providers.gradleProperty("androidSdk").orNull, System::getenv, InputStore.cache(System.getenv("LUMEN_CACHE"), System.getProperty("user.home")))
-val packages = "packages=${rootDir.resolve("image-plan/build/apps/packages")}"
-step("storeCore", "publish.ReleaseSteps", listOf("storeCore", packages), "Make the Lumen Core of -Pcores for a press for Lumen Store and write its digests down, in a job that runs nothing of lumen-modules.") {
+val packages = listOf("packages=${rootDir.resolve("image-plan/build/apps/packages")}") + listOfNotNull(providers.gradleProperty("lumenModules").orNull?.let { "lumenModules=$it" })
+step("storeCore", "publish.ReleaseSteps", listOf("storeCore") + packages, "Make the Lumen Core of -Pcores for a press for Lumen Store and write its digests down, in a job that runs nothing of lumen-modules.") {
     group = "image workflow"
     dependsOn(cores.map { ":image-plan:packageProjector-$it" })
 }
-step("storeBuild", "publish.ReleaseSteps", listOf("storeBuild", packages, "sdk=$sdk", "gradle=${gradle.gradleHomeDir}") + listOfNotNull(providers.gradleProperty("lumenModules").orNull?.let { "lumenModules=$it" }),
+step("storeBuild", "publish.ReleaseSteps", listOf("storeBuild") + packages + listOf("sdk=$sdk", "gradle=${gradle.gradleHomeDir}"),
     "Make everything that a press for Lumen Store brings, unsigned: the modules out of lumen-modules, the Lumen Core of -Pcores, and the next lists. All of it goes into the store of the images by its digests.") {
     group = "image workflow"
     dependsOn(cores.map { ":image-plan:packageProjector-$it" })
