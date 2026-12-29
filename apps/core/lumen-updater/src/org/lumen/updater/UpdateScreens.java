@@ -198,7 +198,7 @@ final class UpdateScreens {
             // one button: the request for the stock system and the restart; the Lumen OS Live app there prepares that
             // build in place of this one (apps and settings kept when the projector can). The way by hand stays below
             // (an app older than 1.0.16 does not read the request)
-            boolean next = LiveNext.ok(nv);
+            boolean next = LiveNext.offered(nv, Ota.prop(ViaAreas.SPARE));
             if (next) page.body(a.getString(R.string.live_next_body, nv), Ui.TEXT);
             if (next && nextFailed) page.body(a.getString(R.string.live_next_failed), Ui.WARN);
             page.body(a.getString(R.string.live_newer_body), next ? Ui.DIM : Ui.TEXT);
@@ -296,7 +296,8 @@ final class UpdateScreens {
         page.title(str(res, arg));
         if (hasBody(res)) page.body(str(res + "_body", arg), Ui.DIM);
         row = page.buttons();
-        page.addButton(row, R.string.btn_retry, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> act.retry());
+        // the next start is open there, and the checks before an install refuse a new try (ViaAreas)
+        if (!"err_install_half".equals(res)) page.addButton(row, R.string.btn_retry, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> act.retry());
         page.addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> a.finish());
         return page.firstFocus();
     }

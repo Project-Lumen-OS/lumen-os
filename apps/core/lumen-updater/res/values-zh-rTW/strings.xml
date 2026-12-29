@@ -106,5 +106,6 @@
     <string name="blk_power">請連接電源轉接器:更新需要幾分鐘。</string>
     <string name="consent_title_areas">要取代 XGIMI 系統嗎？</string>
     <string name="consent_body_areas">更新會在 Lumen OS 執行時寫入。如果此投影機上仍有 XGIMI 系統，新版本會占用它的位置。之後投影機會保留兩個版本的 Lumen OS，也就是目前版本和新版本。如果新版本無法啟動，投影機通常會自動回到目前版本。只有使用 XGIMI 的隨身碟才能還原 XGIMI 系統，投影機完全無法啟動時也可以用同一支隨身碟還原。您的應用程式和設定會保留。請保持電源轉接器連接。</string>
-    <string name="err_install_half">更新未完成，投影機無法確認下次啟動哪個版本。請在重新啟動前再次嘗試更新。</string>
+    <string name="err_install_half">更新未完成，投影機也無法復原更新。</string>
+    <string name="err_install_half_body">重新啟動後，可能啟動目前版本，也可能啟動新版本。請在重新啟動前準備好 XGIMI 的隨身碟，以防投影機無法啟動。</string>
 </resources>

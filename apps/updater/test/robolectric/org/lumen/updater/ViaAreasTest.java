@@ -103,13 +103,27 @@ public final class ViaAreasTest extends OnAProjector implements ServiceHost {
         root = what -> says("failed", "room");
         install();
         assertThat(ends).containsExactly(Ota.ERR_NOT_ENOUGH_SPACE);
-        // nobody may read that the current version keeps working
-        ends.clear();
-        p.store().setState(UpdateState.DOWNLOADED);
-        root = what -> says("failed", "half");
+    }
+
+    /** The table that starts was touched and could not be put back: the updater takes it back itself, once, and only then says how it stands. */
+    @Test
+    public void aSwitchThatStoppedHalfway() {
+        root = what -> says(what.equals("undo") ? "undone" : "failed", what.equals("undo") ? "" : "half");
         install();
+        assertThat(asked).containsExactly("update", "undo").inOrder();
         assertThat(ends).containsExactly(-1);
-        assertThat(p.store().errorRes()).isEqualTo("err_install_half");
+        assertWithMessage("the running version starts again").that(p.store().errorRes()).isNotEqualTo("err_install_half");
+        // nobody may read that the current version keeps working
+        for (String why : List.of("half", "state")) {
+            ends.clear();
+            asked.clear();
+            p.store().setState(UpdateState.DOWNLOADED);
+            root = what -> says("failed", what.equals("undo") ? why : "half");
+            install();
+            assertWithMessage(why).that(asked).containsExactly("update", "undo").inOrder();
+            assertThat(ends).containsExactly(-1);
+            assertWithMessage(why).that(p.store().errorRes()).isEqualTo("err_install_half");
+        }
     }
 
     /** It never came, or it died in the middle: the user does not wait for ever, and should it live after all it ends before its first table. */

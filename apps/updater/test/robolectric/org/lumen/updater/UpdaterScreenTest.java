@@ -199,6 +199,19 @@ public final class UpdaterScreenTest extends OnAProjector {
         assertThat(destructive).containsExactly("btn_cancel", "btn_cancel_update");
     }
 
+    /** Nobody knows what starts next: the screen says that and what helps, and offers no try that would only be refused. */
+    @Test
+    public void anUpdateThatCouldNotBeTakenBack() {
+        p.store().setError("err_install_half", "");
+        open();
+        assertThat(words()).containsAtLeast("err_install_half", "err_install_half_body").inOrder();
+        assertThat(labels()).containsExactly("btn_later");
+        screen.finish();
+        p.store().setError("err_install_unknown", "");
+        open();
+        assertThat(labels()).containsExactly("btn_retry", "btn_later");
+    }
+
     @Test
     public void onlyAPressRestarts() {
         offered("1.0.11");
@@ -236,6 +249,18 @@ public final class UpdaterScreenTest extends OnAProjector {
             assertWithMessage("%s", s).that(labels()).containsExactly("btn_live_next", "btn_later");
             screen.finish();
         }
+    }
+
+    /** Where a trial starts by a jump the system of the maker never sees the request: no button that promises it, and the way by hand stays. */
+    @Test
+    public void lumenOsLivePromisesOnlyWhatTheOtherSystemCanDo() {
+        offered("1.0.11");
+        Projector.set("ro.gsid.image_running", "1");
+        Projector.set(ViaAreas.SPARE, "cache");
+        open(UpdateState.AVAILABLE);
+        assertThat(words()).containsAtLeast("new 1.0.11", "live_newer_body");
+        assertThat(words()).doesNotContain("live_next_body");
+        assertThat(labels()).containsExactly("btn_later");
     }
 
     /** The settings of Android show the row "Lumen OS update" only while this screen can be opened. */

@@ -50,7 +50,7 @@ right, in the Firmware versions card, the version of every firmware part the pro
 
 ## From the projector
 
-On every projector in the list except the Play 6 there is one way to install Lumen OS: the Lumen OS Live app
+On every projector in the list there is one way to install Lumen OS: the Lumen OS Live app
 on the projector. It downloads Lumen OS over the projector's own internet connection, Wi-Fi or Ethernet. You
 need no computer and no USB cable. Download the Lumen OS Live file that ends in `.apk1` from the
 [latest Lumen OS Live release](https://github.com/Project-Lumen-OS/lumen-installer/releases/latest) and copy
@@ -62,8 +62,8 @@ erases everything on the projector once. The steps are on your projector's page.
 
 ## Play 6
 
-For the Play 6 the installation through Lumen OS Live is being prepared. Its last released version and the way back to
-the XGIMI system are on the [Play 6 page](play6/en.md).
+The Play 6 is installed with the Lumen OS Live app too, from 1.0.11-beta1 on. Which of its variants can keep Lumen OS, what to do with 1.0.10 and the
+way back to the XGIMI system are on the [Play 6 page](play6/en.md).
 
 <a name="new-model"></a>
 
@@ -103,7 +103,7 @@ work, with or without Google: Google gives it only to the models it has certifie
 ## Updates
 
 Lumen OS updates itself over the internet: Settings > Device Preferences > About > Lumen OS update. Your apps,
-settings and files stay. The Play 6 does not update over Wi-Fi yet, see [its page](play6/en.md#updates).
+settings and files stay. The Play 6 does it from 1.0.11-beta1 on, see [its page](play6/en.md#updates).
 
 <a name="problems"></a><a name="rescue"></a><a name="vbmeta"></a>
 

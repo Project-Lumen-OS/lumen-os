@@ -108,5 +108,6 @@
     <string name="blk_power">Conecte o adaptador de energia: a atualização leva alguns minutos.</string>
     <string name="consent_title_areas">Substituir o sistema XGIMI?</string>
     <string name="consent_body_areas">A atualização é gravada enquanto o Lumen OS continua funcionando. Se o sistema XGIMI ainda estiver neste projetor, a nova versão ocupa o lugar dele. A partir daí o projetor guarda duas versões do Lumen OS, esta e a nova. Se a nova não iniciar, o projetor normalmente volta a esta sozinho. O sistema XGIMI só volta com o pendrive da XGIMI, e o mesmo pendrive ajuda se o projetor não iniciar de jeito nenhum. Seus aplicativos e configurações permanecem. Mantenha o adaptador de energia conectado.</string>
-    <string name="err_install_half">A atualização não terminou e o projetor não conseguiu verificar qual versão inicia em seguida. Tente atualizar novamente antes de reiniciá-lo.</string>
+    <string name="err_install_half">A atualização não terminou e o projetor não conseguiu desfazê-la.</string>
+    <string name="err_install_half_body">Depois de reiniciar, pode iniciar esta versão ou a nova. Antes de reiniciar, tenha o pendrive da XGIMI à mão, caso o projetor não inicie.</string>
 </resources>

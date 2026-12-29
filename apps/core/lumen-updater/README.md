@@ -35,7 +35,7 @@ not work.
 | `dir` | `OtaDir.APP_DATA` (device-protected, update_engine reads the metadata by path, and the root side of an image the package) |
 | `install` | `InstallKind.UPDATE_ENGINE` (the other slot) or `AREAS` (a projector with one half: the image writes the system that does not run, [lumen-areas](../lumen-areas/README.md)) |
 | `checks` | `InstallChecks`: the ordered checks before an install |
-| `dsuHandover` | in a DSU trial (Lumen OS Live) the update screen checks for a newer version and says it comes through the XGIMI system (LiveScreen), offers the in-trial installer (Install permanently), and no update work runs |
+| `dsuHandover` | in a DSU trial (Lumen OS Live) the update screen checks for a newer version and says it comes through the XGIMI system (LiveScreen), offers the in-trial installer (Install permanently), and no update work runs. "Restart and reinstall" is there only where the maker's system finds the request (`LiveNext.offered`): not on a projector with one half |
 | `hideWithoutDevice` | without a wire id the update screen and its TvSettings row are hidden |
 | `compressedSnapshots` | the wire ids whose payloads use compressed snapshots (`vabc = 'yes'` in the table `[ota]` of the model); STORAGE wants the vendor's `ro.virtual_ab.compression.enabled` to match ("compression on" / "compression off" otherwise) |
 

@@ -48,10 +48,14 @@ final class ViaAreas implements InstallWay {
     }
 
     @Override
-    public void revertReady() {
-        if (!ask("undo")) return;
+    public void revertReady() { undone(); }
+
+    /** The root side makes the running version the one that starts. False: it did not say so. */
+    private static boolean undone() {
+        if (!ask("undo")) return false;
         await(UNDO_MS, () -> !"working".equals(Ota.prop(STATE)) && !Ota.prop(STATE).isEmpty());
-        Log.i(Ota.TAG, "the finished update is taken back: " + Ota.prop(STATE) + " " + Ota.prop(MESSAGE));
+        Log.i(Ota.TAG, "the new version is taken back: " + Ota.prop(STATE) + " " + Ota.prop(MESSAGE));
+        return "undone".equals(Ota.prop(STATE));
     }
 
     /** The digest of the package was that of the signed manifest, which names the system in it too. The root side holds what it writes to that. */
@@ -125,8 +129,11 @@ final class ViaAreas implements InstallWay {
                     return;
                 case "failed":
                     Log.w(Ota.TAG, "the root side: " + Ota.prop(MESSAGE));
-                    h.complete(code(Ota.prop(WHY)));
-                    if ("half".equals(Ota.prop(WHY))) st.setError("err_install_half", "");   // nobody may read that the current version keeps working
+                    int code = code(Ota.prop(WHY));
+                    // the switch was begun and could not be put back. A new try would be refused in that state, so it is taken back here, once
+                    boolean open = "half".equals(Ota.prop(WHY)) && !undone();
+                    h.complete(code);
+                    if (open) st.setError("err_install_half", "");   // nobody may read that the current version keeps working
                     return;
                 default:
                     progress(h, st);

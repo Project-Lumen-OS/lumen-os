@@ -13,7 +13,8 @@ inside of Lumen OS Live shares with it. Plain Java without Android.
 | `AreaUpdate` | an update, step by step. `AreaGuard` has the whole list of its writes, `AreaImage` what the new system is asked, `AreaNote` the note in misc |
 | `AreaMain` | the entry point. Init starts it on a request (`release/ota/image/lumen_areas.rc`) out of the APK of the updater |
 
-The updater app orders and follows (`ViaAreas` in [lumen-updater](../lumen-updater/README.md)). The two sides know each other by properties
+The updater app orders and follows (`ViaAreas` in [lumen-updater](../lumen-updater/README.md)). When an update ends as `half`, the table that starts was touched
+and could not be put back: the app asks once for `undo`, and if that fails too it says that either version may start. The two sides know each other by properties
 (`sys.lumen.area.*`) and by the order (`AreaOrder`), a file beside the package.
 
 ## The two areas
@@ -64,5 +65,6 @@ What is left is the case for the USB stick of the maker, and the updater says th
 ## Tests
 
 `./gradlew :lumen-areas:check` updates a made-up projector (`TwoAreas`, in `test/support`) whose partitions are files with real ext4 in them. `OneHalfTest` of
-`:ota-image` starts what was written with the scripts of the image. Not proven on a projector: all of it, see `docs/ADD_A_MODEL.md` for the trials that an update needs
+`:ota-image` starts what was written with the scripts of the image. On one Play 6 an update was
+written in both directions, into super and into the file. An update over the internet was not tried yet, see `docs/ADD_A_MODEL.md` for the trials that an update needs
 before its channel opens for everybody.

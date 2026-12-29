@@ -107,5 +107,6 @@
     <string name="blk_power">Güç adaptörünü takın: güncelleme birkaç dakika sürer.</string>
     <string name="consent_title_areas">XGIMI sistemi değiştirilsin mi?</string>
     <string name="consent_body_areas">Güncelleme, Lumen OS çalışırken yazılır. XGIMI sistemi hâlâ bu projektördeyse yeni sürüm onun yerini alır. Bundan sonra projektör Lumen OS’un iki sürümünü saklar, bu sürümü ve yenisini. Yeni sürüm başlamazsa projektör genellikle kendiliğinden bu sürüme döner. XGIMI sistemi yalnızca XGIMI USB belleğiyle geri gelir ve projektör hiç başlamazsa aynı bellek yardımcı olur. Uygulamalarınız ve ayarlarınız kalır. Güç adaptörünü bağlı tutun.</string>
-    <string name="err_install_half">Güncelleme tamamlanmadı ve projektör sonraki açılışta hangi sürümün başlayacağını denetleyemedi. Yeniden başlatmadan önce güncellemeyi tekrar deneyin.</string>
+    <string name="err_install_half">Güncelleme tamamlanmadı ve projektör onu geri alamadı.</string>
+    <string name="err_install_half_body">Yeniden başlatınca bu sürüm de yeni sürüm de açılabilir. Projektör başlamazsa diye, yeniden başlatmadan önce XGIMI USB belleğini hazır tutun.</string>
 </resources>
