@@ -43,11 +43,11 @@ The image calls itself "XGIMI Play 6" on all three, over Bluetooth and in the ne
 The boot loader switches the projector off after a restart that it does not know as a wanted one. Read in the kernel and in MBOOT of v1.7.116:
 
 - At a restart the kernel writes `boot-` and the reason to the begin of misc (`recovery_sys_notify_reboot`). Without a reason, or with one that begins with `shell`, it writes `boot-poweron`.
-- MBOOT compares the whole word with its own list: `boot-poweron`, `boot-recovery`, `boot-bootloader`, `boot-panic` and a few more. Only `boot-poweron` and a panic set
-  `force_onetime_direct`. Without that, and with `factory_poweron_mode=secondary` as in the environment of the unit that was read, it goes to standby (`If_Boot_To_PM`).
+- MBOOT compares the whole word with its own list: `boot-poweron`, `boot-recovery`, `boot-bootloader`, `boot-panic` and a few more. `boot-poweron`, a panic and
+  `boot-userrequested,recovery` set `force_onetime_direct`. Without that, and with `factory_poweron_mode=secondary` as in the environment of the unit that was read, it goes to standby (`If_Boot_To_PM`).
 
 So `reboot,lumen-ota-rollback` puts the version before back and then leaves the projector dark until somebody presses the button. `ro.lumen.restart_word=shell` in
-`image/product_prop.txt` puts the word in front of every reason of Lumen OS. Restarts without a reason have always come up again. That one with the word does too was read and not tried yet.
+`image/product_prop.txt` puts the word in front of every reason of Lumen OS. Restarts without a reason came up again on a G0058. That one with the word does too was read and not tried yet.
 A restart without the kernel's word (the watchdog, `sysrq b`) can end in standby as well. An init that ends itself because servicemanager or another critical service dies again and again
 asks for `bootloader`, and MBOOT then waits in fastboot.
 
