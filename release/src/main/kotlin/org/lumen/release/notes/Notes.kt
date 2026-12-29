@@ -55,7 +55,7 @@ class Notes private constructor(private val models: Models, private val wave: Wa
         fun stocks(all: List<String>) = all.distinct().sortedWith(stockOrder).map { it.uppercase() }.let { if (it.size == 1) it[0] else it.dropLast(1).joinToString(", ") + language.or + it.last() }
         val head = language.title(release.next.number, model.label(), release.way) + "\n\n" +
             if (release.way == Way.LIVE) "${language.liveAlone} ${language.starts(stocks(start))}" else "${language.update}\n\n${language.starts(stocks(start))} ${language.installs(stocks(install))}"
-        val news = if (release.last == null) listOf(language.first) + language.inside.map { "* $it" } + own else listOf(language.newSince(release.last.number)) + own
+        val news = if (release.last == null) listOf(language.first) + language.inside.map { "* $it" } + own else listOf(language.newSince(release.last)) + own
         val page = listOfNotNull(guides.of(model), language.name.lowercase()).joinToString("/")
         return "$head\n\n${language.app(APP)}\n\n${news.joinToString("\n")}\n\n${language.tested}\n\n${language.guide("https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/$page.md")}".replace("{maker}", maker)
     }
