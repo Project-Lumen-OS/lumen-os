@@ -97,8 +97,8 @@ public final class StoreActivity extends Activity implements Engine.Listener {
         if (card == null || card.state != Card.State.RESTART) restartSince = 0;
         else if (restartSince == 0) restartSince = SystemClock.elapsedRealtime();
         if (card != null) {
-            if (detail != null && detail.goesOn(card)) return;
-            page(detail = new DetailView(this, pal, lang(), card, ModulePackage.of(this, card), engine, this::act));
+            if (detail != null && detail.pkg().equals(card.pkg())) detail.show(card);
+            else page(detail = new DetailView(this, pal, lang(), card, engine, this::act));
             return;
         }
         detail = null;

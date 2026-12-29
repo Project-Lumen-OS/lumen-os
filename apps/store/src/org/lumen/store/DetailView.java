@@ -24,61 +24,94 @@ import org.lumen.ui.theme.Ui;
  * columns: what it does with the module's art, its row in the menu with its control and where it may
  * be pinned, what is new in the offered build (what comes next while it installs) and the facts (oldest Lumen OS, size,
  * signature, the file's sha256). Its Install or Update button is the user's confirmation of exactly that build.
+ * It stays the page of its module for as long as it is open, and is shown again with everything that the Engine tells of.
  */
 final class DetailView extends FrameLayout {
     interface Listener {
         void act(Actions.Action a, Card card);
     }
 
-    private final Card card;
+    private final Palette pal;
+    private final String lang;
+    private final PassportView.Extras extras;
+    private final Listener listener;
+    /** The buttons, and before them the steps while there are some. */
+    private final LinearLayout block, buttons;
+    /** What it shows now. */
+    private Card card;
     /** What moves while a file is on its way. */
     private TextView running;
     private Bar bar;
 
-    DetailView(Context c, Palette p, String lang, Card card, ModulePackage mp, PassportView.Extras ex, Listener l) {
+    DetailView(Context c, Palette p, String lang, Card card, PassportView.Extras ex, Listener l) {
         super(c);
-        this.card = card;
+        this.pal = p;
+        this.lang = lang;
+        this.extras = ex;
+        this.listener = l;
         setBackground(ShowcaseView.field(c, p));
         setClipChildren(false);
         setClipToPadding(false);
+        block = Widgets.row(c);
+        block.setClipChildren(false);
+        buttons = Widgets.row(c);
+        buttons.setClipChildren(false);
+        buttons.setClipToPadding(false);
+        block.addView(buttons);
+        addView(block);
+        show(card);
+    }
+
+    /** The package whose page it is. */
+    String pkg() { return card.pkg(); }
+
+    /** Shows {@code now}. Everything is made anew but the buttons that stay, and with them the focus: it never goes to another one by itself while its own is there. */
+    void show(Card now) {
+        if (goesOn(now)) return;
+        Catalog.Build before = card == null ? null : card.offer.build;
+        card = now;
+        running = null;
+        bar = null;
+        Context c = getContext();
+        Palette p = pal;
+        ModulePackage mp = ModulePackage.of(c, card);
         Catalog.Module m = card.module();
-
-        ShowcaseView.place(this, crumb(c, p, m), StoreStyle.SAFE_X, StoreStyle.SAFE_Y, StoreStyle.CONTENT_W, StoreStyle.HEADER_H);
-
         Steps.Step step = Steps.now(card);
         boolean steps = step != null || card.state == Card.State.REMOVING;
-        ShowcaseView.place(this, hero(c, p, card, lang, steps), StoreStyle.SAFE_X, StoreStyle.HERO_Y, StoreStyle.CONTENT_W, StoreStyle.HERO_H);
-
-        List<Actions.Action> actions = Actions.of(card, mp.facts);
-        LinearLayout buttons = buttons(c, p, card, actions, l);
         boolean row = m.kind == Catalog.Kind.MODULE || mp.row() != null;   // an app has no menu row
+
+        for (int i = getChildCount() - 1; i >= 0; i--) if (getChildAt(i) != block) removeViewAt(i);
+        addView(crumb(c, p, m), 0, ShowcaseView.at(c, StoreStyle.SAFE_X, StoreStyle.SAFE_Y, StoreStyle.CONTENT_W, StoreStyle.HEADER_H));
+        addView(hero(c, p, card, lang, steps), 1, ShowcaseView.at(c, StoreStyle.SAFE_X, StoreStyle.HERO_Y, StoreStyle.CONTENT_W, StoreStyle.HERO_H));
+
+        if (block.getChildAt(0) != buttons) block.removeViewAt(0);
         if (steps) {
-            LinearLayout block = Widgets.row(c);
-            block.setClipChildren(false);
-            block.addView(progress(c, p, card, step, row), new LinearLayout.LayoutParams(0, Widgets.WRAP, 1f));
-            block.addView(buttons, Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.STEPS_BUTTON_GAP));
-            ShowcaseView.place(this, block, StoreStyle.SAFE_X, StoreStyle.STEPS_Y, StoreStyle.CONTENT_W, StoreStyle.STEPS_H);
-            block.setMinimumHeight(Ui.px(c, StoreStyle.STEPS_H));          // the reason of a failure takes one line more (COLS_Y_FAILED)
-            block.getLayoutParams().height = Widgets.WRAP;
+            block.addView(progress(c, p, card, step, row), 0, new LinearLayout.LayoutParams(0, Widgets.WRAP, 1f));
+            buttons.setLayoutParams(Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.STEPS_BUTTON_GAP));
+            LayoutParams lp = ShowcaseView.at(c, StoreStyle.SAFE_X, StoreStyle.STEPS_Y, StoreStyle.CONTENT_W, StoreStyle.STEPS_H);
+            lp.height = Widgets.WRAP;                                      // the reason of a failure takes one line more (COLS_Y_FAILED)
+            block.setLayoutParams(lp);
+            block.setMinimumHeight(Ui.px(c, StoreStyle.STEPS_H));
         } else {
-            ShowcaseView.place(this, buttons, StoreStyle.SAFE_X, StoreStyle.BUTTONS_Y, StoreStyle.CONTENT_W, StoreStyle.BUTTON_H);
+            buttons.setLayoutParams(new LinearLayout.LayoutParams(0, Widgets.WRAP, 1f));
+            block.setLayoutParams(ShowcaseView.at(c, StoreStyle.SAFE_X, StoreStyle.BUTTONS_Y, StoreStyle.CONTENT_W, StoreStyle.BUTTON_H));
+            block.setMinimumHeight(0);
             View rule = new View(c);
             rule.setBackgroundColor(p.panelLine);
             ShowcaseView.place(this, rule, StoreStyle.SAFE_X, StoreStyle.RULE_Y, StoreStyle.CONTENT_W, StoreStyle.RULE_H);
         }
+        buttons(Actions.of(card, mp.facts), before);
 
         int y = !steps ? StoreStyle.COLS_Y : card.state == Card.State.FAILED ? StoreStyle.COLS_Y_FAILED : StoreStyle.COLS_Y_STEPS;
         int h = org.lumen.ui.Grid.H - StoreStyle.BOTTOM - y;     // the columns end at the bottom safe line
         int x = StoreStyle.SAFE_X;
-        ShowcaseView.place(this, about(c, p, m, lang, ex.art(m.art(card.offer.build))), x, y, StoreStyle.COL_W, h);
+        ShowcaseView.place(this, about(c, p, m, lang, extras.art(m.art(card.offer.build))), x, y, StoreStyle.COL_W, h);
         x += StoreStyle.COL_W + StoreStyle.COL_GAP;
         if (row) {                                        // an app has no menu row: its facts take the column
-            ShowcaseView.place(this, where(c, p, card, mp, lang, ex.coreRows()), x, y, StoreStyle.COL_W, h);
+            ShowcaseView.place(this, where(c, p, card, mp, lang, extras.coreRows()), x, y, StoreStyle.COL_W, h);
             x += StoreStyle.COL_W + StoreStyle.COL_GAP;
         }
         ShowcaseView.place(this, facts(c, p, card, lang, steps, mp, row), x, y, StoreStyle.CONTENT_W + StoreStyle.SAFE_X - x, h);
-        View first = buttons.getChildAt(0);
-        if (first != null) first.post(first::requestFocus);
     }
 
     /** The way back: the Store, then the category. */
@@ -127,13 +160,11 @@ final class DetailView extends FrameLayout {
         return hero;
     }
 
-    /**
-     * The same download has gone on: only its number and its bar are other ones. False: the page has to be made anew. A page that is made anew under a key that is held down
-     * loses the press, and here is a button to cancel.
-     */
-    boolean goesOn(Card now) {
-        if (bar == null || card.state != Card.State.DOWNLOADING || now.state != card.state || !now.pkg().equals(card.pkg())
+    /** The same download has gone on: only its number and its bar are other ones. False: there is more to show. */
+    private boolean goesOn(Card now) {
+        if (bar == null || card.state != Card.State.DOWNLOADING || now.state != card.state
                 || now.offer.build.versionCode != card.offer.build.versionCode) return false;
+        card = now;
         running.setText(Looks.state(getContext(), now));
         bar.to(Steps.progress(now));
         return true;
@@ -159,19 +190,44 @@ final class DetailView extends FrameLayout {
         return l;
     }
 
-    private static LinearLayout buttons(Context c, Palette p, Card card, List<Actions.Action> actions, Listener l) {
-        LinearLayout row = Widgets.row(c);
-        row.setClipChildren(false);
-        row.setClipToPadding(false);
+    /**
+     * The buttons of {@code actions}. The focus stays on what it was on, also when another button comes before it, for the first one may install something. It goes to the first one
+     * on a new page, and when its own is gone. {@code before}: the build that the page has named until now.
+     */
+    private void buttons(List<Actions.Action> actions, Catalog.Build before) {
+        View focus = buttons.getFocusedChild();
+        Object had = focus == null ? null : focus.getTag();
+        float size = focus == null ? 1f : focus.getScaleX();
+        Widgets.keep(buttons, actions, (v, a) -> v.getTag() == a && ((PillButton) v).role == role(a, actions), a -> button(a, role(a, actions)),
+                Ui.px(getContext(), StoreStyle.BUTTON_H), StoreStyle.BUTTON_GAP);
+        // a press that began over one build does not confirm another one
+        boolean other = !Access.confirmLine(before).equals(Access.confirmLine(card.offer.build));
         for (int i = 0; i < actions.size(); i++) {
-            Actions.Action a = actions.get(i);
-            PillButton b = new PillButton(c, p, label(c, a, card), a == Actions.Action.REMOVE ? PillButton.Role.DESTRUCTIVE : i == 0 ? PillButton.Role.PRIMARY
-                    : PillButton.Role.SECONDARY, StoreStyle.BUTTON_ZOOM).icon(icon(a));
-            b.setOnClickListener(x -> l.act(a, card));
-            row.addView(b, i == 0 ? new LinearLayout.LayoutParams(Widgets.WRAP, Ui.px(c, StoreStyle.BUTTON_H))
-                    : Widgets.after(c, Widgets.WRAP, Ui.px(c, StoreStyle.BUTTON_H), StoreStyle.BUTTON_GAP));
+            PillButton b = (PillButton) buttons.getChildAt(i);
+            b.setText(label(getContext(), actions.get(i), card));
+            if (other) b.setPressed(false);
         }
-        return row;
+        View first = buttons.getChildAt(0), same = had == null ? null : buttons.findViewWithTag(had);
+        if (had == null) {
+            first.post(first::requestFocus);
+        } else if (same == null) {
+            first.requestFocus();
+        } else if (same != focus) {                       // the same button with another look at rest: it goes on from the size that the one before it had
+            same.setScaleX(size);
+            same.setScaleY(size);
+            same.requestFocus();
+        }
+    }
+
+    private static PillButton.Role role(Actions.Action a, List<Actions.Action> all) {
+        return a == Actions.Action.REMOVE ? PillButton.Role.DESTRUCTIVE : a == all.get(0) ? PillButton.Role.PRIMARY : PillButton.Role.SECONDARY;
+    }
+
+    private PillButton button(Actions.Action a, PillButton.Role role) {
+        PillButton b = new PillButton(getContext(), pal, "", role, StoreStyle.BUTTON_ZOOM).icon(icon(a));
+        b.setTag(a);
+        b.setOnClickListener(x -> listener.act(a, card));
+        return b;
     }
 
     static int icon(Actions.Action a) {

@@ -2109,3 +2109,11 @@ for = "jmgo n5s-ultra"
 from = "hdmi-port-once-1230.md"
 en = "Each HDMI input should now be in the list once, and it says \"Connected\" only when something is plugged in. Before, both inputs stood there twice and always as connected. Nobody has tried it on a projector yet. The picture of an HDMI input still does not work in Lumen OS on this projector."
 ru = "Каждый вход HDMI теперь должен стоять в списке один раз, а «Подключено» появляется, только если к нему что-то подключено. Раньше оба входа были в списке дважды и всегда как подключённые. На проекторе это ещё никто не проверял. Изображение с HDMI в Lumen OS на этом проекторе пока не работает."
+
+[[note]]
+id = "store-blink"
+day = "2026-12-30"
+for = "all"
+from = "store-blink-1230.md"
+en = "Lumen Store: the chosen tile or button no longer shrinks and grows by itself while the Store reads its list or downloads an app. On the page of an app the choice no longer jumps back to the first button."
+ru = "Lumen Store: выбранная плитка или кнопка больше не уменьшается и не увеличивается сама собой, пока магазин читает список или загружает приложение. На странице приложения выбор больше не перескакивает на первую кнопку."
