@@ -556,7 +556,7 @@ public final class GameHold {
         s.set = k.set;
         boolean took = s.set == now || h.gameOptionSet(s.set);
         if (!took && GameState.topSpeed(s.set)) {
-            s.set = GameState.BASIC_HFR;
+            s.set = GameState.withTopSpeed(s.set, false);
             took = s.set == now || h.gameOptionSet(s.set);
         }
         if (!took) s.set = now;
@@ -567,7 +567,8 @@ public final class GameHold {
                 h.cornerReset();
             } catch (Exception e) {
                 lane.log("no keystone reset, so no top speed: " + e);
-                if (h.gameOptionSet(GameState.BASIC_HFR)) s.set = GameState.BASIC_HFR;
+                int slower = GameState.withTopSpeed(s.set, false);
+                if (h.gameOptionSet(slower)) s.set = slower;
             }
         }
         lane.log("HDMI " + p + ": speed " + s.set + (took ? "" : " (the vendor said no)") + ", game mode on -> " + s.on);

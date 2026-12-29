@@ -19,6 +19,7 @@ import org.lumen.hal.HashRule;
 import org.lumen.menu.ProjectorFeatures.LensSteps;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.panel.GmpfZoom;
 import org.lumen.projector.ui.OverlayHost;
 import org.robolectric.annotation.Config;
@@ -31,6 +32,7 @@ public final class AidlZoomTest extends GmpfSession {
 
     @Before public void process() {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
+        for (AidlFeatures.F f : AidlFeatures.F.values()) ReflectionHelpers.setField(f, "offByModel", false);      // another test may have been a projector without a zoom motor
         FakeServices.hash = GmpfHash.HB;
         prop(HashRule.FIRMWARE_PROP, "v6.16.24");
         shadowOf(app.getSystemService(UserManager.class)).setUserUnlocked(true);
@@ -78,6 +80,30 @@ public final class AidlZoomTest extends GmpfSession {
         press(KeyEvent.KEYCODE_BACK);
         run(1_000);
         assertThat(order().subList(0, 3)).containsExactly("Display 98()", "Display 94(0)", "Display 185(0, 2)").inOrder();
+    }
+
+    /** The Z6X Pro Flagship: digital steps alone, whatever the vendor says about a lens that has no motor, and no call for it. */
+    @Test public void aProjectorWithoutAZoomMotorHasTheDigitalStepsAlone() {
+        boot();
+        ReflectionHelpers.setField(AidlFeatures.F.OPTICAL_ZOOM, "offByModel", true);
+        try {
+            Vendor.STRUCTS.put("Display 97", new int[] {0, 0, 0, 36});
+            step[0] = -1;
+            GmpfZoom.open(app, null);
+            settle();
+            assertThat(order()).containsExactly("Display 77()", "Display 24()", "Display 185(1, 2)", "Display 93(0)", "Display 97()", "Display 98()").inOrder();
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            assertWithMessage("the whole panel is the biggest picture").that(order()).containsNoneOf("Display 96(-1)", "Display 95(0)", "Display 95(-1)");
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+            assertThat(order()).containsExactly("Display 98()", "Display 96(1)", "Display 98()").inOrder();
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+            assertThat(order()).containsExactly("Display 98()", "Display 96(2)", "Display 98()").inOrder();
+            press(KeyEvent.KEYCODE_BACK);
+            run(1_000);
+            assertWithMessage("nothing for the lens, and no autofocus after it").that(order()).containsExactly("Display 94(0)", "Display 185(0, 2)").inOrder();
+        } finally {
+            ReflectionHelpers.setField(AidlFeatures.F.OPTICAL_ZOOM, "offByModel", false);
+        }
     }
 
     /** The list of the stock: no zoom and shift in 3D (and none in a game at top speed). */

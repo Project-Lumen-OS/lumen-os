@@ -29,10 +29,16 @@ import java.util.stream.IntStream;
 /** The options of the gmpf menus: the finished menu of every model against the tables, and the values that the vendor gets. */
 public final class GmpfTablesTest {
     private static final Map<String, GmpfStock> MODELS = Map.of("g0082", HidlStock.STOCK, "g0063", HidlStock.STOCK, "g0070", HidlStock.STOCK,
-            "g0130", new AidlStock(f -> true), "g0147", new AidlStock(f -> true));
+            "g0130", new AidlStock(f -> true), "g0147", new AidlStock(f -> !off("g0147").contains(f)));
     /** Lists of the model's own file (ModelPictureModesTest) and of Android's sound output. */
     private static final List<FeatureId> ELSEWHERE = List.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_CUSTOM_BASE,
             FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT, FeatureId.EYE);
+
+    /** What the row of this model in the table of its line switches off. */
+    private static List<String> off(String model) {
+        return ModelTables.text("devices/" + model + "/hal/model_features.tsv").lines().filter(l -> l.startsWith(model.toUpperCase(java.util.Locale.ROOT) + "\t"))
+                .flatMap(l -> List.of(l.split("\\s+")).stream().skip(1)).toList();
+    }
 
     private static Map<FeatureId, List<String>> lists(GmpfStock stock) {
         Map<FeatureId, List<String>> out = new HashMap<>();
@@ -73,6 +79,7 @@ public final class GmpfTablesTest {
                 if (f.kind != FeatureKind.CHOICE || ELSEWHERE.contains(f)) continue;
                 assertWithMessage(model + " " + f).that(lists).containsKey(f);
                 if (f == FeatureId.PICTURE_3D) assertWithMessage(model + " " + f).that(lists.get(f)).containsAtLeastElementsIn(menu.options(f));
+                else if (f == FeatureId.PICTURE_GAMUT && model.equals("g0147")) assertWithMessage("the stock of the Z6X Pro has no Adobe RGB").that(menu.options(f)).containsExactly("native", "bt2020", "p3", "bt709").inOrder();
                 else assertWithMessage(model + " " + f).that(menu.options(f)).containsExactlyElementsIn(lists.get(f));
             }
         });
@@ -98,6 +105,7 @@ public final class GmpfTablesTest {
         assertThat(GmpfTables.colorSpace("srgb")).isNull();
         assertThat(HidlStock.STOCK.speeds().wires).containsExactly("basic", 0, "basic_hfr", 1, "top_speed", 3, "top_speed_hfr", 2);
         assertThat(new AidlStock(f -> true).speeds().wires).containsExactly("basic_hfr", 1, "top_speed_hfr", 2);
+        assertThat(MODELS.get("g0147").speeds().wires).containsExactly("basic", 0, "top_speed", 3);
         for (GmpfTables.Table t : GmpfTables.ALL) t.wires.forEach((token, wire) -> assertThat(t.token(wire)).isEqualTo(token));
         assertThat(GmpfTables.MEMC.token(4)).isNull();
         assertThat(GmpfTables.MEMC.token(null)).isNull();

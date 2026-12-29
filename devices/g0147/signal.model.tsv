@@ -1,0 +1,3 @@
+# The signal rows of the Z6X Pro Flagship over those of its line (vendors/xgimi/lines/hb/signal.tsv, where the columns are).
+-vrr	-	the game menu of its stock has no VRR (xhplayer Product_mengqinpro), and feature.xml no support_vrr_only_at_top_speed (stock/v3.2.1.tsv)
+-freesync	-	stock feature.xml has no support_amd_free_sync_premium

@@ -53,6 +53,9 @@ public final class AidlStockTest {
         assertThat(gates).containsNoDuplicates();
         Set<FeatureId> line = EnumSet.copyOf(served(g0130));
         line.addAll(served(ModelTables.menu("g0147")));
+        assertWithMessage("in place of the zoom, where the lens has no motor").that(line.remove(FeatureId.ZOOM_DIGITAL)).isTrue();
+        assertThat(without("OPTICAL_ZOOM").features()).contains(FeatureId.ZOOM_DIGITAL);
+        assertThat(without("OPTICAL_ZOOM", "DIGITAL_ZOOM").features()).doesNotContain(FeatureId.ZOOM_DIGITAL);
         assertThat(gates).containsExactlyElementsIn(line);
         assertThat(without().features()).containsExactlyElementsIn(gates);
     }
@@ -61,6 +64,7 @@ public final class AidlStockTest {
     void aUnitLosesWhatItsStockDoesNotHave() {
         assertThat(gone("BOOST", "COLOR_TEMP")).containsExactly(FeatureId.BOOST, FeatureId.PICTURE_COLOR_TEMP);
         assertThat(gone("OPTICAL_ZOOM")).containsExactly(FeatureId.ZOOM);
+        assertThat(gone("DIGITAL_ZOOM")).isEmpty();
         assertThat(gone("EYE_PROTECTION")).containsExactly(FeatureId.EYE);
         assertThat(gone("AUTO_KEYSTONE")).containsExactly(FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_ON_POWER);
         assertThat(gone("CURTAIN_FIT")).containsExactly(FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_CURTAIN);
@@ -88,6 +92,7 @@ public final class AidlStockTest {
         assertThat(without("GAME_BAR").gameItems()).isEmpty();
         assertThat(without("GAME_VRR").gameItems()).doesNotContain("vrr");
         assertThat(without("GAME_DARK_BOOST").gameItems()).doesNotContain("dark");
+        assertThat(without("GAME_HFR", "GAME_VRR", "GAME_FPS").gameItems()).containsExactlyElementsIn(ModelTables.menu("g0147").game().items).inOrder();
     }
 
     // ================================================================== what the rows show
@@ -167,6 +172,19 @@ public final class AidlStockTest {
             assertThat(st.hidden(FeatureId.GAME_SPEED) || st.hidden(FeatureId.GAME_ALLM)).isFalse();
             assertThat(st.get(FeatureId.GAME_SPEED)).isEqualTo(mode == 0 ? "basic_hfr" : "top_speed_hfr");
         }
+    }
+
+    /** A projector without the high frame rate has the other two levels of the vendor, and shows what the first two would be there. */
+    @Test
+    void withoutTheHighFrameRateTheSpeedsAreTheOtherTwo() {
+        AidlStock slow = without("GAME_HFR");
+        assertThat(List.of(0, 1, 2, 3).stream().map(slow::speedShown).toList()).containsExactly(0, 0, 3, 3).inOrder();
+        assertThat(List.of(0, 1, 2, 3).stream().map(without()::speedShown).toList()).containsExactly(1, 1, 2, 2).inOrder();
+        assertThat(slow.speedShown(null)).isNull();
+        assertThat(slow.speedShown(9)).isEqualTo(9);
+        Snapshot in = in(Snapshot.HDMI1);
+        in.gameOption = 3;
+        assertThat(state(slow, in).get(FeatureId.GAME_SPEED)).isEqualTo("top_speed");
     }
 
     @Test

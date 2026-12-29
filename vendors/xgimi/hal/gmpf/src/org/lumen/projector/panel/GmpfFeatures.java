@@ -302,7 +302,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         if (!implemented().contains(s)) return false;
         switch (s) {
             case KEYSTONE_MANUAL: GmpfCorners.open(app, back); return true;
-            case ZOOM: GmpfZoom.open(app, back); return true;
+            case ZOOM, ZOOM_DIGITAL: GmpfZoom.open(app, back); return true;
             case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
             case SETTINGS_SYSTEM: return androidSettings(back);
             default: return openPart(s, back);

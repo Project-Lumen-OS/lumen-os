@@ -96,9 +96,15 @@ public final class AidlFeatures {
          */
         MANUAL_KEYSTONE(State.ON, null),
         /**
+         * The corners of the keystone are counted on 3840 x 2160 (kstAdjust.ini of the G0130: a panel of the type 4K). Off: the display processor bends the
+         * picture (KstAdjustDeviceType 0, G0147), and the corners are pixels of the interface, 1920 x 1080: stock GmTrapzoidUtils over GmDisplayManager.isSoftKeyStone.
+         */
+        KEYSTONE_4K(State.ON, null),
+        /**
          * The steps behind the last one of the lens, DISPLAY 96 over the digital range of 97: zoom_and_move in the trees of the G0130 and the G0147, stock
          * newsettings ZoomStateView and KeyStoneManager.setScreenResolutions (from the step just read, one up or down), inside the
-         * session of OPTICAL_ZOOM. support_screen_zoom=0 (0 = supported). No motor moves.
+         * session of OPTICAL_ZOOM. support_screen_zoom=0 (0 = supported). No motor moves. The G0147 has no zoom motor (support_optical_zoom=false): there
+         * the whole dial is digital, in the same session.
          */
         DIGITAL_ZOOM(State.ON, "support_screen_zoom", "1"),
         /** Shift of the picture (translationKst): the stock moves no picture on its zoom page; 158, setKstPrepare type 0 and a check on a unit are open. */
@@ -175,6 +181,11 @@ public final class AidlFeatures {
          * only with GAME_MODE ON.
          */
         GAME_BAR(State.ON, "display_gamemode_version", "0"),
+        /**
+         * The speeds 1 and 2, which let the input bring a high frame rate: support_hfr=true (G0130). Without the key the stock sends 0 and 3 alone
+         * (PictureViewModel.switchGameModeSpeed), so on the G0147, whose panel has 60 Hz.
+         */
+        GAME_HFR(State.ON, "support_hfr", "false"),
         /** VRR (TV 145 / 146 per input), on only in top speed (support_vrr_only_at_top_speed=true) and 16:9. */
         GAME_VRR(State.ON, null),
         /** Game picture (TV 147 / 148): Standard, FPS, RPG, RTS, Sports. */
@@ -219,12 +230,17 @@ public final class AidlFeatures {
      * dapengfhm 16 Movie / 17 Balance: Lumen's 0 is not in the G0148 list, and the vendor stores it).
      */
     static final F[] MODEL_SENSITIVE = {F.BOOST, F.CUSTOM_PICTURE_MODE, F.COLOR_TEMP, F.ANTI_RBE, F.DYNAMIC_BLACK};
+    /**
+     * What a row may switch off besides: the hardware of a model, which its own row alone says. A model without a row and a list that
+     * cannot be read keep the table here, because without these there is no safe answer to fall back to: they say how a call has to be sent.
+     */
+    static final F[] MODEL_HARDWARE = {F.KEYSTONE_4K, F.OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS};
 
     private static volatile Map<String, F[]> sRows = Map.of();
 
     /**
      * Package-private for the host test: the model rows of a MODEL_TABLE text ("model<TAB>FEATURE...", # comments).
-     * A row naming a feature that is not MODEL_SENSITIVE is left out (the model then hides every such feature).
+     * A row naming a feature that is neither MODEL_SENSITIVE nor MODEL_HARDWARE is left out (the model then hides every sensitive one).
      */
     static void rows(String table) {
         Map<String, F[]> rows = new HashMap<>();
@@ -236,7 +252,7 @@ public final class AidlFeatures {
             try {
                 for (int i = 1; i < w.length; i++) {
                     off[i - 1] = F.valueOf(w[i]);
-                    if (!Arrays.asList(MODEL_SENSITIVE).contains(off[i - 1])) throw new IllegalArgumentException(w[i]);
+                    if (!Arrays.asList(MODEL_SENSITIVE).contains(off[i - 1]) && !Arrays.asList(MODEL_HARDWARE).contains(off[i - 1])) throw new IllegalArgumentException(w[i]);
                 }
             } catch (IllegalArgumentException e) {
                 Log.w(TAG, MODEL_TABLE + ": row " + w[0] + " names " + e.getMessage() + ": left out");

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector;
 
+import static com.google.common.truth.Truth.assertThat;
+import static org.junit.Assert.assertThrows;
 import static org.lumen.projector.SetterGuard.of;
 import static org.lumen.projector.SetterGuard.to;
 
@@ -16,7 +18,9 @@ import org.junit.runner.RunWith;
 import org.lumen.hal.AidlTransport;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.Gmpf2Client;
+import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.hal.ShiftDir;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.testkit.WordParcel;
@@ -89,6 +93,19 @@ public final class AidlGuardTest {
         guard.only("setDlpLumensMode(#)", of(16, 17), g::setColorTemp);
     }
 
+    /** No motor for the zoom, no high frame rate, and corners that count in the pixels of the interface. */
+    @Test public void theZ6xProGetsNothingThatItsHardwareDoesNotHave() throws Exception {
+        guard.only("setGameModeOption(#)", to(0, 3), v -> g.setGameModeOption(GameModeOption.fromWire(v)));
+        assertThat(KstPoint.fullFrame().toString()).endsWith("{TL 0,0 TR 3839,0 BR 3839,2159 BL 0,2159}");
+        on("G0147");
+        guard.only("setGameModeOption(#)", of(0, 3), v -> g.setGameModeOption(GameModeOption.fromWire(v)));
+        guard.never("the lens", v -> g.zoomHome());
+        guard.never("the lens", v -> g.setOpticalZoomStep(1));
+        guard.sends("setKstPrepare(1, 2)", v -> g2.setKstPrepareForZoom(true));     // the digital zoom has the same session
+        assertThat(KstPoint.fullFrame().toString()).endsWith("{TL 0,0 TR 1919,0 BR 1919,1079 BL 0,1079}");
+        assertThrows(IllegalArgumentException.class, () -> new KstPoint().set(KstPoint.TR, 3839, 0));
+    }
+
     /** Off in the table is off for everybody: the menu, a module, the network, a key. */
     @Test public void aFeatureThatIsOffSendsNothing() {
         off("AUTO_KEYSTONE", v -> g.autoKst());
@@ -97,8 +114,10 @@ public final class AidlGuardTest {
         off("OPTICAL_ZOOM", v -> g.zoomHome());
         off("OPTICAL_ZOOM", v -> g.setOpticalZoomStep(1));
         off("OPTICAL_ZOOM", v -> g.setOpticalZoomLimitStep(0));
-        off("OPTICAL_ZOOM", v -> g2.setKstPrepareForZoom(true));
         off("DIGITAL_ZOOM", g::setDigitalZoomStep);
+        ReflectionHelpers.setField(AidlFeatures.F.DIGITAL_ZOOM, "offByModel", true);
+        off("OPTICAL_ZOOM", v -> g2.setKstPrepareForZoom(true));                    // the session of both kinds of zoom
+        ReflectionHelpers.setField(AidlFeatures.F.DIGITAL_ZOOM, "offByModel", false);
         off("COLOR_TEMP", v -> g.setColorTemp(0));
         off("KEYSTONE_RESET", v -> g.resetKeystoneStock());
         off("MANUAL_KEYSTONE", v -> g.getKeystonePoints());

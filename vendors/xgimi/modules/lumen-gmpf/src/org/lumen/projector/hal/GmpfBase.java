@@ -796,6 +796,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
 
     /** setGameModeOption(0..3). HDMI only. After top speed stock also resets the keystone (resetKeystoneForTopSpeedGame). */
     public boolean setGameModeOption(GameModeOption o) throws RemoteException {
+        if (o == GameModeOption.BASIC_HFR || o == GameModeOption.TOP_SPEED_HFR) gate(GmpfGate.GAME_HFR, "setGameModeOption(" + o.wire + ")");
         boolean r = wire.i32RetBool(key(SET_GAME_MODE_OPTION), o.wire);
         if (r) option.took(o);
         return r;

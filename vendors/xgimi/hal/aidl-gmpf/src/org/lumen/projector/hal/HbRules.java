@@ -51,6 +51,8 @@ final class HbRules implements GmpfRules {
             case ZOOM_SHIFT: return AidlFeatures.F.ZOOM_SHIFT;
             case DIGITAL_ZOOM: return AidlFeatures.F.DIGITAL_ZOOM;
             case OPTICAL_ZOOM: return AidlFeatures.F.OPTICAL_ZOOM;
+            case ZOOM: return AidlFeatures.on(AidlFeatures.F.OPTICAL_ZOOM) ? AidlFeatures.F.OPTICAL_ZOOM : AidlFeatures.F.DIGITAL_ZOOM;
+            case GAME_HFR: return AidlFeatures.F.GAME_HFR;
             case OFFICE_MODE: return AidlFeatures.F.OFFICE_MODE;
             case COLOR_TEMP: return AidlFeatures.F.COLOR_TEMP;
             case BOOST: return AidlFeatures.F.BOOST;

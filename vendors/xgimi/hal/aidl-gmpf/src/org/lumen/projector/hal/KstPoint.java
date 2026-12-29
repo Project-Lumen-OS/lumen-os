@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * KstPoint: xgimi.hardware.gmpf.IDisplayType.KstPoint of the Z9X HB (stable AIDL), the manual keystone corner set.
- * Same public API as the Z9X class (4 corners in DLP panel space 3840x2160); only the wire differs.
+ * Same public API as the Z9X class (4 corners in the space of the panel); only the wire differs.
  *
  * Wire (stock IDisplayType$KstPoint.writeToParcel @054514 / readFromParcel @0543fc of com.xgimi.middle.jar, read
  * through AidlWire): stable parcelable frame { byte kstMode (writeByte), PointCoordinate[] pointData
@@ -31,12 +31,6 @@ public final class KstPoint extends Corners {
     static final int GRID = 9;
     static final int WIRE_POINTS = GRID * GRID;
     public static final int MODE_FOUR_POINT = 0;
-    /** DLP panel size: 16/64/15 coordinates are in this space (= the 4K UI, not a 1080p UI). */
-    public static final int PANEL_W = 3840;
-    public static final int PANEL_H = 2160;
-    /** Last pixel column / row: the vendor full frame. */
-    public static final int MAX_X = PANEL_W - 1;
-    public static final int MAX_Y = PANEL_H - 1;
 
     /** Where the corners TL, TR, BR, BL are in the grid. */
     private static final int[][] CORNER_RC = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
@@ -51,15 +45,18 @@ public final class KstPoint extends Corners {
     /** Raw summary of the read set (kstMode + points), null otherwise. */
     private String raw;
 
-    public KstPoint() { super(PANEL_W, PANEL_H, MAX_X, MAX_Y); }
+    /** 16, 64 and 15 count on the DLP panel of 3840 x 2160, or in the 1920 x 1080 of the interface where the display processor bends the picture. */
+    public KstPoint() { this(AidlFeatures.on(AidlFeatures.F.KEYSTONE_4K) ? 2 : 1); }
 
-    /** A full-frame 4-point set (no keystone): TL(0,0) TR(3839,0) BR(3839,2159) BL(0,2159), the vendor default. */
+    private KstPoint(int scale) { super(1920 * scale, 1080 * scale, 1920 * scale - 1, 1080 * scale - 1); }
+
+    /** A full-frame 4-point set (no keystone), from 0,0 to the last pixel column and row (3839,2159 or 1919,1079), the vendor default. */
     public static KstPoint fullFrame() {
         KstPoint p = new KstPoint();
         p.set(TL, 0, 0);
-        p.set(TR, MAX_X, 0);
-        p.set(BR, MAX_X, MAX_Y);
-        p.set(BL, 0, MAX_Y);
+        p.set(TR, p.lastX, 0);
+        p.set(BR, p.lastX, p.lastY);
+        p.set(BL, 0, p.lastY);
         p.full = true;
         return p;
     }
