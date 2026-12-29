@@ -110,7 +110,7 @@ The form has these fields:
 | `kind` | `check` is built and goes nowhere. `trial` is signed, for our own projectors alone, and tries the version that comes next ([RELEASE.md](RELEASE.md#a-trial)). `beta` and `stable` have their version inside, which needs a decision in `candidates` of the model |
 | `delivery` | for a beta or a stable: `as_allowed`, `live` or `ota`. How a model goes out is written in [wave.tsv](../tools/release/wave.tsv), and another word here is refused. Lumen Live is a way of delivery and no kind |
 | `version` | `auto`. A stable needs its number, and three numbers raise that of a beta. `trial2` is the second trial of a version |
-| `revision` | a commit or tag **on `main`** of the public repository. Anything else is refused before its code runs. One from before the bases went into the private repository needs a runner that has them already |
+| `revision` | a commit or tag **on `main`** of the public repository. Anything else is refused before its code runs. One from before the bases went into the private repository needs a runner that has them already. A trial, a beta or a stable needs one whose questions the computer with the keys can read (`open` in `Handover.kt`): an older one waits for its signature for ever |
 | `repeat` | the number of an earlier run: only the images that it did not finish |
 | `approval` | only in the private form: the number of the public run that has started it. Nobody types it |
 
@@ -149,11 +149,11 @@ A person can answer too, for a run that somebody has started in the private repo
 
 ```sh
 # on the computer with the keys, out of the archive that signerArchive makes (tools/sign)
-java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR --check     # what is asked, signs nothing
-java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR
+java -jar lumen-signer/signer.jar lumen-handover:/ --work DIR --keys DIR --check     # what is asked, signs nothing
+java -jar lumen-signer/signer.jar lumen-handover:/ --work DIR --keys DIR
 ```
 
-How the watch is turned on stands in [tools/sign](../tools/sign/README.md#the-watch).
+`lumen-handover` is the key for this one folder. How it is made and how the watch is turned on stands in [tools/sign](../tools/sign/README.md#the-watch).
 
 The answer is believed by nobody: the build holds each file to the unsigned one and to the public certificates, and only Lumen Home may have one file more, the key of the film database. That key is with the other ones and on no runner.
 

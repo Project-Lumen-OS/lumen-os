@@ -10,11 +10,12 @@ gives back a table of the same form. The build puts the signed files into the im
 
 # on the computer with the keys. It needs a JDK 21, the build-tools 36.0.0 of Android and rsync, no root and no checkout
 tar xf signer.tar.gz
-java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR --check     # shows and checks what is asked, signs nothing
-java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR
+java -jar lumen-signer/signer.jar lumen-handover:/ --work DIR --keys DIR --check     # shows and checks what is asked, signs nothing
+java -jar lumen-signer/signer.jar lumen-handover:/ --work DIR --keys DIR
 ```
 
-`HANDOVER` is a folder of a build computer. Whoever needs a signature lays a question into it: an order, the digests of an update package, the sums and channel files of a release,
+`lumen-handover:/` is a folder of a build computer, behind the key that [the watch](#the-watch) has too. A person takes the same way, because `rrsync` stands in front of the folder there and refuses a link that leads out
+of it. With the usual login of a person (`HOST:FOLDER`) nothing stands in front, and rsync writes to wherever a link in the place of an answer leads. Whoever needs a signature lays a question into it: an order, the digests of an update package, the sums and channel files of a release,
 the lists of Lumen OS Live. [Handover.kt](src/main/kotlin/org/lumen/sign/Handover.kt) has the form, and both sides use it. **This computer is no runner and no build computer can call it.** The program opens the
 connection when a person or its own [watch](#the-watch) starts it, shows every question, signs with the key whose certificate the question names, and brings the answers. A question gets no key of another kind: the key of an
 update signs no package, and the key of a package no update. The answer is proven over there with the public certificates.
@@ -45,7 +46,7 @@ The program keeps what it has signed in `~/.cache/lumen/signer`, so the same ord
 ## The watch
 
 `signer.jar watch` is one look without a person. It signs only what the owner has approved on GitHub, in a run of the button `release` that waits for exactly these files. [Proof.kt](src/main/kotlin/org/lumen/sign/Proof.kt)
-says what it asks there, without a token. A wrong question gets the reason in the place of an answer. One that no approved run asks is left for a person. The units in [watch](watch) start a look every minute, as the
+says what it asks there, without a token. A wrong question gets the reason in the place of an answer. One that no approved run asks is left for a person, and one that cannot be read over there is named once (`UNREAD`) and stops none of the others. The units in [watch](watch) start a look every minute, as the
 person who has the keys and without root. The archive has them too.
 
 Once, on this computer. It gets a key of its own for the build computer, which can do nothing there but copy files of the one folder:
@@ -69,11 +70,14 @@ On the build computer, in `~/.ssh/authorized_keys` of that person, one line. `rr
 restrict,command="/usr/bin/rrsync /srv/lumen/handover" ssh-ed25519 AAAA... lumen-signer
 ```
 
-That person has to have the group of the folder. If this computer reaches the other one only through a third, `ProxyJump` names that one, and the key gets a line there which lets it through and nothing else:
+That person has to have the group of the folder. If this computer reaches the other one only through a third, `ProxyJump` names that one, and the key gets a line there which lets it through:
 
 ```
-restrict,port-forwarding,permitopen="<the next computer>:22",command="/bin/false" ssh-ed25519 AAAA... lumen-signer
+restrict,port-forwarding,permitopen="<the next computer>:22",permitlisten="localhost:1",command="/bin/false" ssh-ed25519 AAAA... lumen-signer
 ```
+
+It gets no shell and no files there, and one address behind it. `port-forwarding` alone would also let it open ports on that computer (`ssh -R`), and OpenSSH has no word for none in this place. So `permitlisten`
+leaves it port 1 of the computer itself, where nothing listens.
 
 Then, on this computer again, a look by hand, and the watch:
 
