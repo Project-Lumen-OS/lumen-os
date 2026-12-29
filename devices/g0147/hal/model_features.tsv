@@ -3,6 +3,6 @@
 # mengqinpro (official v3.2.1), the rows: support_brightness_boost=0 in feature.xml, no picture_anti_rbe and no image_dynamic_black_bit_enhancement node; its own colour
 # temperature list (16 Movie, 17 Balance) and user picture modes are rows of picture_modes.tsv
 # The hardware: SurfaceFlinger bends the picture (kstAdjust.ini KstAdjustDeviceType 0), so the corners count in 1920 x 1080. No zoom motor (support_optical_zoom=false).
-# AUTO_KEYSTONE MANUAL_KEYSTONE MOVE_AK: the base of its image does not bend the picture yet (README.md, Keystone). The menu has none of these rows, and the first setup, the voice and the remote ask here
+# AUTO_KEYSTONE MANUAL_KEYSTONE: the base of its image does not bend the interface yet (README.md, Keystone), so nothing of Lumen sets a corner: the menu, the first setup, the voice and the remote ask here
 # No support_hfr and no support_vrr_only_at_top_speed, and no VRR, high frame rate or frame counter in its game menu (stock/v3.2.1.tsv)
-G0147	BOOST ANTI_RBE DYNAMIC_BLACK KEYSTONE_4K OPTICAL_ZOOM GAME_HFR GAME_VRR GAME_FPS AUTO_KEYSTONE MANUAL_KEYSTONE MOVE_AK
+G0147	BOOST ANTI_RBE DYNAMIC_BLACK KEYSTONE_4K OPTICAL_ZOOM GAME_HFR GAME_VRR GAME_FPS AUTO_KEYSTONE MANUAL_KEYSTONE

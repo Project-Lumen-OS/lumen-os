@@ -318,7 +318,7 @@ class ModelRulesTest {
         named("[wallcolor] camera is not of the CameraType 6", change = with(FACTS, "camera_type\t5", "camera_type\t6"))
     }
 
-    /** The Z6X Pro took every corner and moved nothing: its vendor leaves the picture to SurfaceFlinger, and its base had no patch for that. */
+    /** The Z6X Pro took every corner and its menu did not move: its vendor leaves the interface to SurfaceFlinger, and its base had no patch for that. */
     @Test fun keystoneThatTheBaseHasToDraw() {
         val menu = "$ONE/menu.json"
         val shown = with(menu, "\"zoom\": {}", "\"zoom\": {}, \"keystone.manual\": {}, \"zoom.digital\": {}") + second("keystone.manual", "zoom.digital")
@@ -330,6 +330,9 @@ class ModelRulesTest {
         named("o0001: the row keystone.manual is there, and its base b does not bend the picture", "o0001: the row zoom.digital is there, and its base b does not bend", change = shown + bare)
         named("o0001: the row keystone.manual is off, and its base b bends the picture", "o0001: the row zoom.digital is off, and its base b bends", change = away + patched)
         for (good in listOf(shown + patched, away + bare, absent + patched, absent + bare)) named(change = good)
+        // What takes corners away stays on every base: those of the stock bend the video.
+        val back = arrayOf("keystone.restore", "keystone.realtime", "keystone.on_power")
+        named(change = with(menu, "\"zoom\": {}", "\"zoom\": {}" + back.joinToString("") { ", \"$it\": {}" }) + second(*back) + bare)
         // A chip or the HWC bends the picture of the others, whatever their base has.
         named(change = shown + with("$ONE/model.toml", "budget = ", "base = 'b'\nbudget = "))
         named("image-plan/bases/b/sources.tsv: no such file", change = shown + vendor)

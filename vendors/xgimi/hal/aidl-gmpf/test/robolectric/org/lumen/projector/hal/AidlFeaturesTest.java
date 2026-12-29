@@ -96,7 +96,7 @@ public final class AidlFeaturesTest {
         assertThat(AidlFeatures.modelOff("G0118")).isEqualTo(AidlFeatures.modelOff("G0148"));
         for (String m : MODELS) assertWithMessage(m).that(AidlFeatures.modelOff(m)).isNotSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
         assertThat(AidlFeatures.modelOff("G0147")).asList().containsExactly(BOOST, ANTI_RBE, DYNAMIC_BLACK, F.KEYSTONE_4K, OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS,
-                AUTO_KEYSTONE, MANUAL_KEYSTONE, MOVE_AK);
+                AUTO_KEYSTONE, MANUAL_KEYSTONE);
         assertThat(AidlFeatures.modelOff("G0119")).isSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
     }
 
@@ -195,6 +195,7 @@ public final class AidlFeaturesTest {
         for (String what : new String[] {"kst_auto", "kst_manual", "MOVE_AK"}) {
             unit("G0147", g0130);
             assertWithMessage("G0147 " + what).that(Family.setupHas(what)).isFalse();
+            assertWithMessage("what its vendor starts by itself can be switched off").that(AidlFeatures.on(MOVE_AK) && AidlFeatures.on(KEYSTONE_RESET)).isTrue();
             unit("G0130", g0130);
             assertWithMessage("G0130 " + what).that(Family.setupHas(what)).isTrue();
         }

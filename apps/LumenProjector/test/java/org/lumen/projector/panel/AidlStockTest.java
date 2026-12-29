@@ -53,8 +53,6 @@ public final class AidlStockTest {
         assertThat(gates).containsNoDuplicates();
         Set<FeatureId> line = EnumSet.copyOf(served(g0130));
         line.addAll(served(ModelTables.menu("g0147")));
-        // Only the Z6X Pro has it, and its menu has no keystone until its base bends the picture.
-        assertThat(line.add(FeatureId.KEYSTONE_REALTIME)).isTrue();
         assertWithMessage("in place of the zoom, where the lens has no motor").that(line).doesNotContain(FeatureId.ZOOM_DIGITAL);
         assertThat(without("OPTICAL_ZOOM").features()).contains(FeatureId.ZOOM_DIGITAL);
         assertThat(without("OPTICAL_ZOOM", "DIGITAL_ZOOM").features()).doesNotContain(FeatureId.ZOOM_DIGITAL);
@@ -68,7 +66,8 @@ public final class AidlStockTest {
         assertThat(gone("OPTICAL_ZOOM")).containsExactly(FeatureId.ZOOM);
         assertThat(gone("DIGITAL_ZOOM")).isEmpty();
         assertThat(gone("EYE_PROTECTION")).containsExactly(FeatureId.EYE);
-        assertThat(gone("AUTO_KEYSTONE")).containsExactly(FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_ON_POWER);
+        assertThat(gone("AUTO_KEYSTONE")).containsExactly(FeatureId.KEYSTONE_AK_NOW);
+        assertThat(gone("MOVE_AK")).containsExactly(FeatureId.KEYSTONE_ON_MOVE, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER);
         assertThat(gone("CURTAIN_FIT")).containsExactly(FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_CURTAIN);
         assertThat(gone("HDMI")).containsExactly(FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.SOUND_EARC);
         assertThat(gone("GAME_MODE")).containsExactly(FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM);

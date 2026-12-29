@@ -68,8 +68,8 @@ public final class AidlFeatures {
         /** Harman / DTS Virtual:X / DTS effect. support_dts_effect=false, support_dts_vx_effect=false. */
         SOUND_ENHANCEMENT(State.OFF, "support_dts_effect", "false"),
         /**
-         * Auto keystone after a move (MOTION 6 / 7): displacement_autoKeystone_v5 (stock ResetAkUtils, KeyStoneManager), on the tree of the
-         * Z6X Pro keystone_non_inductive_real_time, the same call (KeyStoneViewModel -> KeyStoneRepository.setAccTriggerAK).
+         * The auto keystone that the vendor starts by itself. After a move (MOTION 6 / 7): displacement_autoKeystone_v5 (stock ResetAkUtils, KeyStoneManager), on the tree of the
+         * Z6X Pro keystone_non_inductive_real_time, the same call (KeyStoneViewModel -> KeyStoneRepository.setAccTriggerAK). At power-on: FACTORY 45 / 46.
          */
         MOVE_AK(State.ON, "support_kst_adjust_type", "0", "1", "3"),
         /** One-press auto keystone (FOCUS 27 autoKst): support_kst_adjust_type=2. */
@@ -92,7 +92,7 @@ public final class AidlFeatures {
          * Manual keystone (16 read / 64 check / 15 apply). The read check
          * passed on a unit (81 points, r * 9 + c, corners TL [0][0] TR [0][1] BR [1][1] BL [1][0] inside the
          * panel, vendor full frame 0,0 / 3839,2159) and one corner moved one step and back with 64 + 15 (HW warp,
-         * no setKstPrepare). 158 and setKstPrepare type 0 stay refused: the panel sends neither.
+         * no setKstPrepare). 158 and setKstPrepare type 0 stay refused: the panel sends neither. Off: no corner is set. The read goes on, for Turbo asks for the full frame.
          */
         MANUAL_KEYSTONE(State.ON, null),
         /**
@@ -233,9 +233,10 @@ public final class AidlFeatures {
     /**
      * What a row may switch off besides: the hardware of a model, which its own row alone says. A model without a row and a list that
      * cannot be read keep the table here, because without these there is no safe answer to fall back to: they say how a call has to be sent.
-     * The keystone is among them because SurfaceFlinger bends the picture on some models, and not every Android base does it.
+     * The keystone of Lumen is among them because SurfaceFlinger bends the picture on some models, and not every Android base does it. What the vendor starts by itself (MOVE_AK) is
+     * not: no row stops it, so its switches stay with the user.
      */
-    static final F[] MODEL_HARDWARE = {F.KEYSTONE_4K, F.OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS, F.AUTO_KEYSTONE, F.MANUAL_KEYSTONE, F.MOVE_AK};
+    static final F[] MODEL_HARDWARE = {F.KEYSTONE_4K, F.OPTICAL_ZOOM, F.GAME_HFR, F.GAME_VRR, F.GAME_FPS, F.AUTO_KEYSTONE, F.MANUAL_KEYSTONE};
 
     private static volatile Map<String, F[]> sRows = Map.of();
 

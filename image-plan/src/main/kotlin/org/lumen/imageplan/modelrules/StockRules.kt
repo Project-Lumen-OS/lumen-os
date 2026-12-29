@@ -215,8 +215,9 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
     }
 
     /**
-     * Where the vendor leaves the keystone to SurfaceFlinger, the base of Android has to bend the picture (lineage/patches/sf). On a base without the patch the vendor takes every corner and nothing moves, so the
-     * rows go. As soon as a base with it is recorded they come back.
+     * Where the vendor leaves the keystone to SurfaceFlinger, the base of Android has to bend the picture (lineage/patches/sf). On a base without the patch the vendor takes every corner and the interface
+     * stays as it is, so the rows that set corners go. As soon as a base with it is recorded they come back. The reset and the switches of what the vendor starts by itself are none of them: its store has corners and
+     * switches of the stock too, and they bend its video plane.
      */
     private fun corners(model: Model, facts: StockFacts, rows: ProjectorMenu.Rows): List<String> {
         if (facts.first("hw", "keystone") != "SurfaceFlinger") return emptyList()
@@ -240,8 +241,8 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         const val ANTI = "ANTI_RBE"
         const val CONTRAST = "picture.keep_contrast"
         const val SPEED = "support_vrr_only_at_top_speed"
-        /** The rows whose whole work is another place of the four corners. */
-        val bent = listOf("ak_now", "fit_now", "manual", "rotation", "realtime", "on_power", "on_move", "curtain", "obstacle", "restore").map { "keystone.$it" } + "zoom.digital"
+        /** The rows with which the user sets the four corners. */
+        val bent = listOf("ak_now", "fit_now", "manual", "rotation").map { "keystone.$it" } + "zoom.digital"
         val held = listOf("picture.ai_contrast", "picture.dynamic_black", "picture.db_page", "picture.local_contrast", "picture.dynamic_contrast")
         val ports = Regex("ports=([0-9:,]+)")
     }

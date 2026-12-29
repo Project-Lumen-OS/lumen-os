@@ -202,8 +202,7 @@ final class StockPagesTest {
 
     @ParameterizedTest @MethodSource("xgimi")
     void theImageCorrectionIsThePageOfTheStock(Model x) {
-        // or a word that they are missing for a reason of ours, and the page keeps their places
-        assertWithMessage(x + ": rows of the keystone or the zoom").that(x.menu.features().stream().anyMatch(f -> f.id.startsWith("keystone.") || f.id.startsWith("zoom")) || !x.denied().contains("keystone.manual")).isTrue();
+        assertWithMessage(x + ": rows of the keystone or the zoom").that(x.menu.features().stream().anyMatch(f -> f.id.startsWith("keystone.") || f.id.startsWith("zoom"))).isTrue();
         Map<?, ?> page = page(x, MenuSpec.KEYSTONE);
         for (String tree : trees(x, page, KEYSTONE_TREES)) {
             List<Group> stock = keystone(tree);

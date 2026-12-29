@@ -64,7 +64,8 @@ public final class Family extends FamilyBase {
     /**
      * setup.SetupBridgeProvider: whether the HB stock has the Setup action or toggle {@code what}: fit needs
      * CURTAIN_FIT ON (whatever 290 reads), the auto keystone AUTO_KEYSTONE, the manual keystone panel MANUAL_KEYSTONE ON, a
-     * toggle its feature ON; Setup hides a row on "unsupported". HalController asks for its keystones and switches too: what
+     * toggle its feature ON, the one of the real-time keystone AUTO_KEYSTONE too, for it stands beside that tile; Setup
+     * hides a row on "unsupported". HalController asks for its keystones and switches too: what
      * is not ON is neither read nor sent, whoever asks (the remote, voice, Setup).
      */
     public static boolean setupHas(String what) {
@@ -75,7 +76,7 @@ public final class Family extends FamilyBase {
             case "kst_auto": return AidlFeatures.on(AidlFeatures.F.AUTO_KEYSTONE);
             case "kst_manual": return AidlFeatures.on(AidlFeatures.F.MANUAL_KEYSTONE);
             case "OBSTACLE": return AidlFeatures.on(AidlFeatures.F.OBSTACLE_AVOID);
-            case "MOVE_AK": return AidlFeatures.on(AidlFeatures.F.MOVE_AK);
+            case "MOVE_AK": return AidlFeatures.on(AidlFeatures.F.MOVE_AK) && AidlFeatures.on(AidlFeatures.F.AUTO_KEYSTONE);
             default: return true;
         }
     }
