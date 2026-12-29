@@ -107,5 +107,6 @@
     <string name="blk_power">Schließe das Netzteil an: das Update dauert einige Minuten.</string>
     <string name="consent_title_areas">Das XGIMI-System ersetzen?</string>
     <string name="consent_body_areas">Das Update wird geschrieben, während Lumen OS weiterläuft. Falls das XGIMI-System noch auf diesem Projektor ist, nimmt die neue Version seinen Platz ein. Danach behält der Projektor zwei Versionen von Lumen OS, diese und die neue. Startet die neue nicht, kehrt der Projektor normalerweise von selbst zu dieser zurück. Das XGIMI-System kommt nur mit dem USB-Stick von XGIMI zurück, und derselbe Stick hilft, falls der Projektor gar nicht startet. Deine Apps und Einstellungen bleiben. Lass das Netzteil angeschlossen.</string>
-    <string name="err_install_half">Das Update wurde nicht abgeschlossen, und der Projektor konnte nicht prüfen, welche Version als Nächstes startet. Versuche das Update noch einmal, bevor du den Projektor neu startest.</string>
+    <string name="err_install_half">Das Update wurde nicht abgeschlossen, und der Projektor konnte es nicht zurücknehmen.</string>
+    <string name="err_install_half_body">Nach einem Neustart kann diese oder die neue Version starten. Halte vor dem Neustart den USB-Stick von XGIMI bereit, falls der Projektor nicht startet.</string>
 </resources>

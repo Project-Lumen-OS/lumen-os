@@ -108,5 +108,6 @@
     <string name="blk_power">Collega l\'alimentatore: l\'aggiornamento richiede alcuni minuti.</string>
     <string name="consent_title_areas">Sostituire il sistema XGIMI?</string>
     <string name="consent_body_areas">L’aggiornamento viene scritto mentre Lumen OS continua a funzionare. Se il sistema XGIMI è ancora su questo proiettore, la nuova versione ne prende il posto. Da quel momento il proiettore conserva due versioni di Lumen OS, questa e la nuova. Se la nuova non si avvia, di norma il proiettore torna da solo a questa. Il sistema XGIMI torna solo con la chiavetta USB di XGIMI, e la stessa chiavetta aiuta se il proiettore non si avvia affatto. Le app e le impostazioni restano. Tieni collegato l’alimentatore.</string>
-    <string name="err_install_half">L’aggiornamento non è terminato e il proiettore non ha potuto verificare quale versione si avvierà. Riprova l’aggiornamento prima di riavviarlo.</string>
+    <string name="err_install_half">L’aggiornamento non è terminato e il proiettore non ha potuto annullarlo.</string>
+    <string name="err_install_half_body">Dopo un riavvio può avviarsi questa versione o quella nuova. Prima di riavviare tieni pronta la chiavetta USB di XGIMI, nel caso il proiettore non si avvii.</string>
 </resources>

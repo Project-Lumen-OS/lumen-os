@@ -45,6 +45,13 @@ final class LiveNext {
     static boolean ok(String version) { return version != null && version.length() <= 40 && OURS.matcher(version).matches(); }
 
     /**
+     * The screen offers it. {@code spare} is {@link ViaAreas#SPARE}: a projector with one half has a maker's system that knows no /metadata, and
+     * its trial starts by a jump with another partition in that place. The Live app in the maker's system then finds no request, so the
+     * way by hand is the only one there.
+     */
+    static boolean offered(String version, String spare) { return ok(version) && spare.isEmpty(); }
+
+    /**
      * Asks the gate to leave the request and waits for its answer (worker thread only). A fresh answer is one seen
      * after this request: the answer is cleared first, so an old "ok" never counts; the restart is the caller's.
      */

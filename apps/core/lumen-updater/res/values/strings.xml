@@ -161,5 +161,6 @@
     <string name="blk_power">Connect the power adapter: the update takes a few minutes.</string>
     <string name="consent_title_areas">Replace the XGIMI system?</string>
     <string name="consent_body_areas">The update is written while Lumen OS keeps running. If the XGIMI system is still on this projector, the new version takes its place. From then on the projector keeps two versions of Lumen OS, this one and the new one. If the new one does not start, the projector normally goes back to this one by itself. The XGIMI system comes back only with the XGIMI USB stick, and the same stick helps if the projector does not start at all. Your apps and settings stay. Keep the power adapter connected.</string>
-    <string name="err_install_half">The update did not finish, and the projector could not check which version starts next. Try the update again before you restart it.</string>
+    <string name="err_install_half">The update did not finish, and the projector could not take it back.</string>
+    <string name="err_install_half_body">After a restart either this version or the new one may start. Have the XGIMI USB stick ready before you restart, in case the projector does not start.</string>
 </resources>

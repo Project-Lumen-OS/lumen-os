@@ -98,6 +98,7 @@ final class Projector implements AutoCloseable {
         set(Preflight.REQUEST, "");
         set(UpdateHold.PROP, "");
         set("ro.gsid.image_running", "");
+        set(ViaAreas.SPARE, "");
         // Android's clock stands still in a test; the threads of the updater wait by it
         clock = new Thread(() -> {
             while (open) {

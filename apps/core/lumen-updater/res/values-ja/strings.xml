@@ -106,5 +106,6 @@
     <string name="blk_power">電源アダプターを接続してください。アップデートには数分かかります。</string>
     <string name="consent_title_areas">XGIMI のシステムを置き換えますか？</string>
     <string name="consent_body_areas">更新は Lumen OS の動作中に書き込まれます。このプロジェクターに XGIMI のシステムがまだ残っている場合、新しいバージョンがその場所に入ります。その後、プロジェクターにはこのバージョンと新しいバージョンの 2 つの Lumen OS が保存されます。新しいバージョンが起動しない場合、通常は自動でこのバージョンに戻ります。XGIMI のシステムは XGIMI の USB メモリでのみ元に戻せます。プロジェクターがまったく起動しない場合も、同じ USB メモリで復旧できます。アプリと設定はそのまま残ります。電源アダプターを接続したままにしてください。</string>
-    <string name="err_install_half">更新が完了せず、次に起動するバージョンを確認できませんでした。再起動する前に、もう一度更新してください。</string>
+    <string name="err_install_half">更新が完了せず、元に戻すこともできませんでした。</string>
+    <string name="err_install_half_body">再起動すると、このバージョンと新しいバージョンのどちらが起動するか分かりません。プロジェクターが起動しない場合に備えて、再起動する前に XGIMI の USB メモリを用意してください。</string>
 </resources>

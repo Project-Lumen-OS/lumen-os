@@ -108,5 +108,6 @@
     <string name="blk_power">Branchez l\'adaptateur secteur : la mise à jour prend quelques minutes.</string>
     <string name="consent_title_areas">Remplacer le système XGIMI ?</string>
     <string name="consent_body_areas">La mise à jour est écrite pendant que Lumen OS continue de fonctionner. Si le système XGIMI est encore sur ce projecteur, la nouvelle version prend sa place. Le projecteur garde ensuite deux versions de Lumen OS, celle-ci et la nouvelle. Si la nouvelle ne démarre pas, le projecteur revient normalement tout seul à celle-ci. Le système XGIMI ne revient qu’avec la clé USB XGIMI, et la même clé aide si le projecteur ne démarre plus du tout. Vos applications et vos réglages restent. Laissez l’adaptateur secteur branché.</string>
-    <string name="err_install_half">La mise à jour ne s’est pas terminée et le projecteur n’a pas pu vérifier quelle version démarrera ensuite. Relancez la mise à jour avant de le redémarrer.</string>
+    <string name="err_install_half">La mise à jour ne s’est pas terminée et le projecteur n’a pas pu l’annuler.</string>
+    <string name="err_install_half_body">Après un redémarrage, cette version ou la nouvelle peut démarrer. Avant de redémarrer, préparez la clé USB XGIMI au cas où le projecteur ne démarrerait pas.</string>
 </resources>
