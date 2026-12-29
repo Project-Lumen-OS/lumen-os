@@ -2058,3 +2058,11 @@ from = "remote-old-bond-1230.md"
 en = "If you have paired the remote with the system of {maker} meanwhile, Lumen OS now notices that the old pairing no longer works: press any key twice, then hold the pairing keys, and the remote pairs again. Before, it stayed silent from the second start of Lumen OS Live on. Nobody has tried it on a projector yet, so please write how it went."
 ru = "Если вы тем временем привязали пульт в системе {maker}, Lumen OS теперь замечает, что старая привязка больше не работает: нажмите любую кнопку два раза, потом зажмите кнопки привязки, и пульт привяжется снова. Раньше он молчал со второго запуска Lumen OS Live. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
 short = ["A remote that was paired with the system of the maker pairs again. Not tried yet.", "Пульт, привязанный в родной системе, снова привязывается. Ещё не проверено."]
+
+[[note]]
+id = "files-player"
+day = "2026-12-30"
+for = "all"
+from = "files-player-1230.md"
+en = "The player in Files no longer freezes when the sound of the projector stops answering. It says that the player does not answer, Back works at once, and a restart of the projector brings the sound back."
+ru = "Плеер в «Файлах» больше не зависает, если звук проектора перестал отвечать. Он пишет, что плеер не отвечает, «Назад» срабатывает сразу, а звук вернётся после перезапуска проектора."

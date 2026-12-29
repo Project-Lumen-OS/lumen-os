@@ -17,7 +17,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.VideoView;
 
 import org.lumen.files.R;
 import org.lumen.files.data.LocalFiles;
@@ -36,7 +35,7 @@ import java.util.concurrent.Executors;
 
 /**
  * The built-in player of Files (Lumen OS 1.0.4), used only when no installed app plays the type (Кино, VLC
- * and other players take the file first): Android's own MediaPlayer (VideoView), so it plays what the
+ * and other players take the file first): Android's own MediaPlayer ({@link FilmView}), so it plays what the
  * projector's decoders play (H.264, HEVC, VP9, AV1, AAC, AC-3 / E-AC-3 ... in MP4, MKV, TS, WebM).
  * OK / play-pause: pause or play, LEFT / RIGHT: 10 s back / forward (30 s while held), UP / DOWN: the time
  * bar, BACK: back to Files. A song is followed by the next song of the same folder.
@@ -51,7 +50,7 @@ public class PlayerActivity extends Activity {
 
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private final ExecutorService mIo = Executors.newSingleThreadExecutor();
-    private VideoView mVideo;
+    private FilmView mVideo;
     private ImageView mMusic;
     private LinearLayout mBar;
     private TextView mTitle, mTime;
@@ -60,17 +59,19 @@ public class PlayerActivity extends Activity {
     private File mFile;
     private Uri mUri;
     private boolean mAudio, mFailed;
+    /** The player does not answer, as when the sound service of the projector hangs. The keys do nothing then but BACK and STOP. */
+    private boolean mSilent;
     /** On screen; and whether the user wants it to play then. Android takes the picture of a hidden player away and prepares the file anew. */
     private boolean mShown, mPlays;
     /** Where it was when it was hidden. */
     private int mAt;
     private final Runnable mHideBar = () -> {
-        if (mVideo != null && mVideo.isPlaying() && !mAudio) mBar.animate().alpha(0f).setDuration(Theme.Motion.MS250).start();
+        if (mVideo != null && mVideo.isPlaying() && !mAudio && !mSilent) mBar.animate().alpha(0f).setDuration(Theme.Motion.MS250).start();
     };
     private final Runnable mTick = new Runnable() {
         @Override
         public void run() {
-            updateTime();
+            mVideo.look();
             mMain.postDelayed(this, 500);
         }
     };
@@ -82,7 +83,7 @@ public class PlayerActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Theme.Color.BLACK);
-        mVideo = new VideoView(this);
+        mVideo = new FilmView(this, new Film());
         root.addView(mVideo, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         mMusic = new ImageView(this);
         mMusic.setImageResource(R.drawable.lumen_ic_music);
@@ -125,26 +126,56 @@ public class PlayerActivity extends Activity {
             finish();
             return;
         }
-        mVideo.setOnPreparedListener(mp -> {
+        if (data != null) play(data);
+        else play(f);
+    }
+
+    /** What the player says. */
+    private final class Film implements FilmView.Listener {
+        @Override public void ready() {
+            if (mFailed) {                                   // the picture came back, and the file could be opened this time
+                mFailed = false;
+                mTime.setText("");
+            }
             if (mAt > 0) mVideo.seekTo(mAt);
             if (mShown && mPlays) mVideo.start();
             showBar();
-        });
-        mVideo.setOnErrorListener((mp, what, extra) -> {
-            Log.w(TAG, "player " + (mFile != null ? mFile : mUri) + ": error " + what + " / " + extra);
-            mFailed = true;
-            mTime.setText(getString(R.string.files_play_failed));
-            mPaused.setVisibility(View.GONE);
-            mBar.animate().cancel();
-            mBar.setAlpha(1f);
-            return true;
-        });
-        mVideo.setOnCompletionListener(mp -> {
+        }
+
+        @Override public void changed() {
+            if (!mShown) keepPlace();
+            updateTime();
+        }
+
+        @Override public void ended() {
             if (mAudio && mFile != null) nextSong();
             else finish();
-        });
-        if (data != null) play(data);
-        else play(f);
+        }
+
+        @Override public void failed(int what, int extra) {
+            Log.w(TAG, "player " + (mFile != null ? mFile : mUri) + ": error " + what + " / " + extra);
+            mFailed = true;
+            say(R.string.files_play_failed);
+        }
+
+        @Override public void answers(boolean yes) {
+            mSilent = !yes;
+            if (mFailed) return;
+            if (mSilent) {
+                say(R.string.files_play_silent);
+            } else {
+                mTime.setText("");
+                showBar();
+            }
+        }
+    }
+
+    /** In place of the time, and it stays. */
+    private void say(int text) {
+        mTime.setText(getString(text));
+        mPaused.setVisibility(View.GONE);
+        mBar.animate().cancel();
+        mBar.setAlpha(1f);
     }
 
     /** A network file: its name is the URI's last segment. */
@@ -159,7 +190,7 @@ public class PlayerActivity extends Activity {
         mTime.setText("");
         mPaused.setVisibility(View.GONE);
         mProgress.setProgress(0);
-        mVideo.setVideoURI(u);
+        mVideo.open(u);
         showBar();
     }
 
@@ -172,7 +203,7 @@ public class PlayerActivity extends Activity {
         mTime.setText("");
         mPaused.setVisibility(View.GONE);
         mProgress.setProgress(0);
-        mVideo.setVideoPath(f.getAbsolutePath());
+        mVideo.open(Uri.fromFile(f));
         showBar();
     }
 
@@ -210,8 +241,12 @@ public class PlayerActivity extends Activity {
         super.onPause();
         mShown = false;
         mMain.removeCallbacks(mTick);
-        if (mVideo.getCurrentPosition() > 0) mAt = mVideo.getCurrentPosition();
+        keepPlace();
         mVideo.pause();
+    }
+
+    private void keepPlace() {
+        if (mVideo.getCurrentPosition() > 0) mAt = mVideo.getCurrentPosition();
     }
 
     @Override
@@ -219,7 +254,7 @@ public class PlayerActivity extends Activity {
         super.onDestroy();
         mMain.removeCallbacksAndMessages(null);
         mIo.shutdownNow();
-        mVideo.stopPlayback();
+        mVideo.close();
     }
 
     @Override
@@ -261,7 +296,7 @@ public class PlayerActivity extends Activity {
     }
 
     private void togglePause() {
-        if (mFailed) return;
+        if (mFailed || mSilent) return;
         mPlays = !mVideo.isPlaying();
         if (mPlays) mVideo.start();
         else mVideo.pause();
@@ -269,7 +304,7 @@ public class PlayerActivity extends Activity {
     }
 
     private void seek(int deltaMs) {
-        if (mFailed || !mVideo.canSeekForward() && deltaMs > 0 || !mVideo.canSeekBackward() && deltaMs < 0) return;
+        if (mFailed || mSilent || !mVideo.isReady()) return;
         int d = mVideo.getDuration();
         int to = Math.max(0, mVideo.getCurrentPosition() + deltaMs);
         if (d > 0) to = Math.min(to, Math.max(0, d - 1000));
@@ -286,7 +321,7 @@ public class PlayerActivity extends Activity {
     }
 
     private void updateTime() {
-        if (mFailed || mVideo == null) return;
+        if (mFailed || mSilent) return;
         int d = mVideo.getDuration(), p = mVideo.getCurrentPosition();
         if (d <= 0) return;
         mProgress.setProgress((int) (1000L * p / d));
