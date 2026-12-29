@@ -5,7 +5,7 @@ package org.lumen.models
 internal class ModelProblems(private val models: Models, private val read: (String) -> String?) {
     private val all = models.all
 
-    fun all(): List<String> = (all.flatMap { model -> listOf(::identity, ::keys, ::words, ::hardware, ::updates).flatMap { ask -> asked { ask(model) } } } + families() + twice() + formerNames() + asked(::copies)).distinct()
+    fun all(): List<String> = (all.flatMap { model -> listOf(::identity, ::keys, ::words, ::hardware, ::updates, ::decisions).flatMap { ask -> asked { ask(model) } } } + families() + twice() + formerNames() + asked(::copies)).distinct()
 
     /** The faults that [ask] finds, or the one that ends it. Everything else about the models is still looked at. */
     private fun asked(ask: () -> List<String>): List<String> = try { ask() } catch (wrong: IllegalArgumentException) { listOf(checkNotNull(wrong.message)) }
@@ -46,6 +46,11 @@ internal class ModelProblems(private val models: Models, private val read: (Stri
         if (named != null && named != id) model.refuse(Model.OTA, "wire_id", "is $named, and [${Model.DEVICE}] installer_id is $id. A projector has one name in downloads and updates")
         if (named == null && model.table(Model.OTA).isNotEmpty()) throw ModelRefused(model.own.file, "[${Model.OTA}] has no wire_id")
         return emptyList()
+    }
+
+    /** Whoever may install has to start Lumen OS Live first, so what `install` opens stands in `starts` too. The other way round nothing follows. */
+    private fun decisions(model: Model): List<String> = if (!model.own.has(Release.TABLE)) emptyList() else model.release.let { said ->
+        said.install.filter { line -> line.verdict != Verdict.REFUSE && said.starts.none { it.code == line.code && it.stock == line.stock } }.map { "${model.own.file}: [${Release.TABLE}] ${Release.INSTALL}: ${it.code} ${it.stock} is open, and starts has no line for it" }
     }
 
     private fun families(): List<String> = all.flatMap { it.families }.filter { it.has(Model.FACTS) }.map { "${it.file}: [${Model.FACTS}] in a family. It says who one model is" }
