@@ -3,4 +3,4 @@
 plugins { id("lumen.shell-test") }
 
 scripts.reads("vendors/xgimi/image", "vendors/xgimi/trial.sh.in", "image-plan/layer/plans/g0058.tsv", "image-plan/layer/plans/g0130.tsv", "image-plan/layer/plans/g0147.tsv", "image-plan/bases/arm32/sources.tsv",
-    "lineage/patches/bt", "devices/g0058")
+    "lineage/patches/bt", "devices/g0058", "devices/g0130/model.toml", "devices/g0147/model.toml")
