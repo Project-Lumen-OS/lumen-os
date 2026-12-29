@@ -1981,6 +1981,15 @@ ru = "Тихий режим («Общие», «Расширенные настр
 short = ["Quiet mode.", "Тихий режим."]
 
 [[note]]
+id = "arrows-after-ok"
+day = "2026-12-29"
+for = "all"
+from = "arrows-after-ok-1229.md"
+en = "New in General: Arrows change a value, At once or After OK. With After OK the left button takes you from a setting back to the sections and changes nothing by accident. Press OK on a setting first, then left and right change it."
+ru = "Новое в разделе «Общие»: «Стрелки меняют значение», «Сразу» или «После OK». С «После OK» кнопка влево возвращает из настройки к разделам и ничего случайно не меняет. Чтобы изменить настройку, сначала нажмите на ней OK, потом влево или вправо."
+short = ["The arrows can change a setting only after OK (General).", "Стрелки могут менять настройку только после OK («Общие»)."]
+
+[[note]]
 id = "voice-commands"
 day = "2026-12-29"
 for = "x50 titan rs20 t10 rs30 mira aura hb z9x dangbei jmgo n5s-ultra"

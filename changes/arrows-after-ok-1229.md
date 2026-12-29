@@ -1,0 +1,4 @@
+- The settings menu (every projector): General has a new choice, Arrows change a value: At once or After OK. At once is how it was, and it stays so until you change it.
+- With After OK the left button leads from any slider or choice in All settings back to the sections, and closes the panel beside a tile, without changing anything. The right button does nothing there. OK on a picture setting opens the strip at the bottom of the picture, and OK on any other slider or choice takes it where it stands: then left and right change it, and OK or Back lets it go. In a menu on the right side of the screen the right button is the way back.
+- The bands of the equalizer keep left and right for going from band to band, and the brightness in the quick menu changes at once as before.
+- Checked by tests, not yet on a projector.
