@@ -65,7 +65,7 @@ public final class CornerSteps implements ProjectorFeatures.CornerMoves {
     }
 
     @Override public Result cornerStep(String corner, String dir, int steps) {
-        int c = Projector.CORNERS.indexOf(corner);                          // in the order of Corners.TL and the others
+        int c = corner == null ? -1 : Projector.CORNERS.indexOf(corner);     // in the order of Corners.TL and the others
         Way way = Way.of(dir);
         if (c < 0 || way == null || steps < 1) return Result.failed(null);
         return NetworkSteps.run(() -> new Move(c, way).run(steps));

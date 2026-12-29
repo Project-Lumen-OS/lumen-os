@@ -83,15 +83,16 @@ public final class Play6CornersTest extends Play6Session {
         assertThat(GeometryOwner.busy()).isFalse();
     }
 
-    /** The network API waits on a thread of its own. This vendor says yes and keeps its corners, so the pixel was not taken, and everything is closed. */
+    /** The network API waits on a thread of its own. The calls are those of the card. */
     @Test public void aStepOfTheNetworkApiIsASessionWithoutACard() throws Exception {
         ProjectorFeatures.CornerMoves corners = new Play6MenuParts().features(app).corners();
         settle();
         order();
-        Object[] got = new Object[2];
+        Object[] got = new Object[3];
         Thread caller = new Thread(() -> {
             got[0] = corners.corners();
             got[1] = corners.cornerStep("bottom_right", "up", 1);
+            got[2] = corners.corners();
         });
         caller.start();
         while (caller.isAlive()) {
@@ -99,7 +100,8 @@ public final class Play6CornersTest extends Play6Session {
             caller.join(5);
         }
         assertThat(((Projector.Corners) got[0]).width).isEqualTo(1920);
-        assertThat(((ProjectorFeatures.Result) got[1]).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(((ProjectorFeatures.Result) got[1]).kind).isEqualTo(ResultKind.DONE);
+        assertThat(((Projector.Corners) got[2]).y).isEqualTo(new int[] {0, 0, 1078, 1079});
         List<String> sent = order();
         assertThat(sent).containsAtLeast("186(0)", "647()", "g2 125(1)", "586()", "573(2, 0)", "185(buffer)", "573(2, 1)", "g2 125(0)").inOrder();
         assertThat(sent.stream().filter("185(buffer)"::equals).count()).isEqualTo(1);

@@ -87,13 +87,14 @@ public final class HidlCornersTest extends GmpfSession {
         assertThat(GeometryOwner.busy()).isFalse();
     }
 
-    /** The network API waits on a thread of its own. This vendor says yes and keeps its corners, so the pixel was not taken, and everything is closed. */
+    /** The network API waits on a thread of its own. The calls are those of the card. */
     @Test public void aStepOfTheNetworkApiIsASessionWithoutACard() throws Exception {
         boot();
-        Object[] got = new Object[2];
+        Object[] got = new Object[3];
         Thread caller = new Thread(() -> {
             got[0] = GmpfCorners.steps(app).corners();
             got[1] = GmpfCorners.steps(app).cornerStep("top_left", "right", 1);
+            got[2] = GmpfCorners.steps(app).corners();
         });
         caller.start();
         while (caller.isAlive()) {
@@ -101,10 +102,11 @@ public final class HidlCornersTest extends GmpfSession {
             caller.join(5);
         }
         assertThat(((Projector.Corners) got[0]).x).isEqualTo(new int[] {0, 3839, 3839, 0});
-        assertThat(((ProjectorFeatures.Result) got[1]).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(((ProjectorFeatures.Result) got[1]).kind).isEqualTo(ResultKind.DONE);
+        assertThat(((Projector.Corners) got[2]).x).isEqualTo(new int[] {1, 3839, 3839, 0});
         assertThat(order()).containsExactly("186(0)", "647()", "192()", "193()", "g2 194(1)", "586()", "573(2, 0)", "186(0)", "150(buffer)",
-                "150(buffer)", "g2 18(1, 0)", "185(buffer)", "186(0)", "186(0)", "186(0)", "186(0)",
-                "g2 18(0, 0)", "158(0)", "186(0)", "573(2, 1)", "g2 194(0)").inOrder();
+                "150(buffer)", "g2 18(1, 0)", "185(buffer)", "186(0)", "186(0)",
+                "g2 18(0, 0)", "158(0)", "186(0)", "573(2, 1)", "g2 194(0)", "186(0)").inOrder();
         assertThat(OverlayHost.get(app).current()).isNull();
         assertThat(GeometryOwner.busy()).isFalse();
     }
