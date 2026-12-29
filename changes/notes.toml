@@ -2031,4 +2031,4 @@ for = "all -play6 -jmgo -n5s-ultra"
 from = "hdmi-no-signal-1230.md"
 en = "HDMI: when the cable is in and the device sends no picture, the screen now says \"No signal\" after a few seconds and no longer stays black without a word. Nobody has tried it on a projector yet. If you ever see these words over a picture, please send a report."
 ru = "HDMI: если кабель подключён, а устройство не передаёт изображение, через несколько секунд появится надпись «Нет сигнала», раньше экран просто оставался чёрным. На проекторе это ещё никто не проверял. Если увидите эту надпись поверх изображения, пришлите отчёт."
-short = ["HDMI says when there is no signal. Not tried yet.", "HDMI сообщает, что нет сигнала. Ещё не проверено."]
+short = ["HDMI says No signal. Not tried yet.", "HDMI: «Нет сигнала». Не проверено."]

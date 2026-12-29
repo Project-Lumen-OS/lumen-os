@@ -36,6 +36,7 @@ public final class Mt9681RelinkTest extends Mt9681Evening {
                 @Override public void pass(long ms) {
                     AppProcess.settle();
                     Mt9681Evening.pass(ms);
+                    AppProcess.settle();
                 }
 
                 @Override public void answers(int source, int edid) {

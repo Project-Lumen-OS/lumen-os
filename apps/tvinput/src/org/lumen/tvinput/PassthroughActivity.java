@@ -85,7 +85,7 @@ public class PassthroughActivity extends Activity {
      */
     static final String REASON_SOURCE_KEY = "source_key";
     private static final long SOURCE_KEY_QUIET_MS = 3500;
-    /** "Turning on…" after OK woke a device, until a picture or this long. */
+    /** "Turning on…" after OK woke a device, while there is no picture, for this long. */
     private static final long WAKE_MS = 15000;
     private static final int MAX_RETRIES = 3;
     /** The image says whether BACK, which goes to a CEC source, first shows its one-time hint (README.md). */
@@ -208,8 +208,7 @@ public class PassthroughActivity extends Activity {
             Safe.run(TAG, "onVideoAvailable", () -> {
                 mRetries = 0;
                 mVideoAvailable = true;
-                mError = 0;
-                mWakeAt = 0;
+                mError = 0;                                // mWakeAt stays: the stream is open before the woken device sends anything
                 refreshState();
                 if (mBannerOnSignal) {
                     mBannerOnSignal = false;

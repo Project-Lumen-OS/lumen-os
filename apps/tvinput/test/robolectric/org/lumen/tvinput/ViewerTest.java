@@ -153,6 +153,20 @@ public final class ViewerTest {
         assertWithMessage("it did not wake").that(says()).containsAtLeast("state_asleep", "state_press_ok_wake");
     }
 
+    /** Its cable has 5 V again, so the stream opens, and it sends nothing before it has started. */
+    @Test public void aConsoleThatStartsIsNotWithoutASignal() {
+        ok();
+        port(PortState.NO_SIGNAL);
+        Picture.callback.onVideoAvailable("in1");
+        AppProcess.settle();
+        assertThat(says()).doesNotContain("state_waking");
+        Picture.callback.onVideoUnavailable("in1", TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN);
+        AppProcess.settle();
+        assertThat(says()).contains("state_waking");
+        pass(16_000);
+        assertThat(says()).contains("status_no_signal");
+    }
+
     /** the viewer goes and comes back while the console wakes: the end of that time has gone with it, so it must not say so for ever */
     @Test public void theWakingEndsWithTheViewer() {
         ok();
