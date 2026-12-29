@@ -8,7 +8,6 @@
     <string name="lm_go">Mover a lente para aqui</string>
     <string name="lm_rename">Mudar o nome</string>
     <string name="lm_update">Guardar aqui a posição atual</string>
-    <string name="lm_delete">Eliminar</string>
     <string name="lm_name_empty">Escreva um nome</string>
     <string name="lm_name_taken">Este nome já existe</string>
     <string name="lm_failed">O projetor não o fez</string>

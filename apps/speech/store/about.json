@@ -1,0 +1,20 @@
+{
+  "tagline": {
+    "en": "Speak to the projector without the services of Google.",
+    "ru": "Говорите с проектором без сервисов Google."
+  },
+  "features": {
+    "en": [
+      "Hold the microphone button and say what you want: louder, HDMI 1, movie mode, turn off in 30 minutes.",
+      "Russian and English. A language is downloaded once, 28 or 73 MB.",
+      "Your words become text on the projector itself. They are sent nowhere, and it works without the internet.",
+      "The voice assistant, the search and the keyboard use it. If Google's recognition is installed, that one stays in use."
+    ],
+    "ru": [
+      "Зажмите кнопку микрофона и скажите, что нужно: сделай громче, HDMI 1, режим кино, выключи через 30 минут.",
+      "Русский и английский. Язык скачивается один раз, 28 или 73 МБ.",
+      "Слова превращаются в текст на самом проекторе. Они никуда не отправляются, и всё работает без интернета.",
+      "Им пользуются голосовой помощник, поиск и клавиатура. Если стоит распознавание Google, работает оно."
+    ]
+  }
+}

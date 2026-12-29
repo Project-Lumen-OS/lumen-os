@@ -48,6 +48,7 @@ images.unsplash.com	-	out	third	as api.unsplash.com	the photos	nothing but the r
 avatars.mds.yandex.net	-	out	third	Home's cards of other apps' content (the app names the picture)	a picture another app gave Home, at the card's size	nothing but the request (GET)	apps/home img/ArtUrl
 xyz.svc.cdn.yandex.net	-	out	third	as avatars.mds.yandex.net	as avatars.mds.yandex.net	nothing but the request (GET)	apps/home img/ArtUrl
 generativelanguage.googleapis.com	-	out	third	the assistant's voice, only with the user's own Gemini key (Projector settings > Assistant)	a natural voice for the assistant's reply	the reply text the projector chose ("Opening YouTube") and the user's key; never the user's words	apps/core/lumen-voice Speaker
+huggingface.co	-	out	third	the user's yes on the card of a language in Lumen Speech, an app of the Store; once for each language, and only where our copy on GitHub (github.com/Project-Lumen-OS/, no_contact) cannot be had	the pack of a language for the speech recognition, checked by its SHA-256	nothing but the request (GET), never a word that was said	apps/speech Language, Packs
 www.youtube.com	-	out	third	the user's voice command to search YouTube	opens the YouTube search	the search words	apps/core/lumen-voice Assistant, apps/home assets/watch/apps.tsv
 # Addresses in texts only (never contacted by a projector)
 product-library.static.xgimi.com	-	ref	vendor	none	the official XGIMI firmware files: a link and QR code on Back to the XGIMI system, the model data of the catalogs	never contacted by a projector (the user downloads the file on a computer)	vendors/xgimi/modules/lumen-about RestoreCatalog, devices/*/model.toml
@@ -76,3 +77,9 @@ cdn.kernel.org	-	build	third	none	the build of the Lumen kernel modules: the Lin
 -	UDP discovery and TCP commands of the stock phone remote	listen	lumen	the phone remote (as the XGIMI system)	the XGIMI phone app as a remote	answers senders of the local network only	vendors/xgimi/modules/xgimi-phone-remote vcontrol
 -	Miracast RTP port	listen	lumen	only during a Miracast session the user starts	screen mirroring	none	apps/miracast
 -	SSDP search 239.255.255.250:1900	listen	lumen	only while the user browses network sources in Files	finds DLNA media servers	an M-SEARCH request	apps/files data/DlnaFinder
+danifold.net	-	ref	third	none	the address of an author in the licences of Lumen Speech	never contacted	apps/speech licences
+www.hsnr.de	-	ref	third	none	the address of an author in the licences of Lumen Speech	never contacted	apps/speech licences
+gitlab.com	-	ref	third	none	where the source of a part lies in the licences of Lumen Speech	never contacted	apps/speech licences
+mozilla.org	-	ref	third	none	licence text in the licences of Lumen Speech	never contacted	apps/speech licences
+opensource.org	-	ref	third	none	licence text in the licences of Lumen Speech	never contacted	apps/speech licences
+www.unicode.org	-	ref	third	none	licence text in the licences of Lumen Speech	never contacted	apps/speech licences

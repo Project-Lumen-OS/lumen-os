@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translation of res/values/strings.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="app_name">Lumen Speech</string>
+    <string name="about">話した言葉はプロジェクター自身が文字にします。外部に送信されることはありません。</string>
+    <string name="not_offered">この言語はまだありません。次の言語で話せます:</string>
+    <string name="downloaded">ダウンロード済み</string>
+    <string name="ask">音声操作用の言語: %1$s</string>
+    <string name="ask_words">%1$s を一度だけダウンロードします。その後はインターネットなしで使え、話した内容はプロジェクターに残ります。</string>
+    <string name="download">ダウンロード</string>
+    <string name="delete">%1$sを削除しますか?</string>
+    <string name="no_microphone">マイクがないとプロジェクターは声を聞き取れません。Android の設定で Lumen Speech に許可してください。</string>
+    <string name="downloading">ダウンロード中: %1$s</string>
+    <string name="done">準備ができました。マイクボタンを押したまま話してください。</string>
+    <string name="failed">ダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。</string>
+    <string name="no_room">プロジェクターの空き容量が足りません。</string>
+</resources>

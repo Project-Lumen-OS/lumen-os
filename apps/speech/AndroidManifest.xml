@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!--
+  Lumen Speech (org.lumen.speech, apps/speech): what is said becomes text on the projector itself. It is a speech recogniser of Android
+  (RecognitionService), so the voice assistant, the search of Lumen Home, the keyboard and other apps use it without knowing it. An app of Lumen
+  Store, in no image. versionCode and versionName come from BUILD_VERSION.
+
+  The microphone: only between startListening and the end of that turn, and Android lets only an app ask that holds RECORD_AUDIO itself.
+  The user allows it on the card of LanguageActivity, before the first language is downloaded.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.speech">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- the pack of a language, once, when the user asks for it. What is said never goes there -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/speech_icon"
+        android:allowBackup="false"
+        android:extractNativeLibs="false"
+        android:largeHeap="false"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Speech">
+
+        <service
+            android:name=".SpeechService"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.speech"
+                android:resource="@xml/recognition_service" />
+        </service>
+
+        <!-- The languages. DOWNLOAD_LANGUAGE is how an app that listens asks for a missing one (lumen-voice SystemRecognizer.getPack) -->
+        <activity
+            android:name=".LanguageActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.recognition.action.DOWNLOAD_LANGUAGE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

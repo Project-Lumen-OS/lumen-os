@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translation of res/values/strings.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="app_name">Lumen Speech</string>
+    <string name="about">Проектор сөзіңізді өзі мәтінге айналдырады. Айтқаныңыз ешқайда жіберілмейді.</string>
+    <string name="not_offered">Бұл тіл әзірге жоқ. Мына тілдерде сөйлеуге болады:</string>
+    <string name="downloaded">Жүктелген</string>
+    <string name="ask">Дауыспен басқаруға арналған тіл: %1$s</string>
+    <string name="ask_words">%1$s бір рет жүктеледі. Содан кейін бәрі интернетсіз жұмыс істейді, айтқаныңыз проекторда қалады.</string>
+    <string name="download">Жүктеу</string>
+    <string name="delete">%1$s жойылсын ба?</string>
+    <string name="no_microphone">Микрофонсыз проектор сізді естімейді. Оны Android баптауларында Lumen Speech үшін рұқсат етіңіз.</string>
+    <string name="downloading">Жүктелуде: %1$s</string>
+    <string name="done">Дайын. Микрофон түймесін басып тұрып сөйлеңіз.</string>
+    <string name="failed">Жүктеу мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.</string>
+    <string name="no_room">Проекторда бос орын тым аз.</string>
+</resources>

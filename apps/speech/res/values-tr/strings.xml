@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translation of res/values/strings.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="app_name">Lumen Speech</string>
+    <string name="about">Projektör söylediklerinizi kendisi yazıya çevirir. Sözleriniz projektörden hiç çıkmaz.</string>
+    <string name="not_offered">Bu dil henüz yok. Şu dillerde konuşabilirsiniz:</string>
+    <string name="downloaded">İndirildi</string>
+    <string name="ask">Sesle kontrol için %1$s</string>
+    <string name="ask_words">%1$s yalnızca bir kez indirilir. Sonra internet olmadan çalışır ve sözleriniz projektörde kalır.</string>
+    <string name="download">İndir</string>
+    <string name="delete">%1$s silinsin mi?</string>
+    <string name="no_microphone">Mikrofon olmadan projektör sizi duyamaz. Android ayarlarında Lumen Speech için izin verin.</string>
+    <string name="downloading">İndiriliyor: %1$s</string>
+    <string name="done">Hazır. Mikrofon düğmesini basılı tutup konuşun.</string>
+    <string name="failed">İndirme başarısız oldu. İnternet bağlantısını kontrol edip yeniden deneyin.</string>
+    <string name="no_room">Projektörde çok az boş alan var.</string>
+</resources>

@@ -102,6 +102,15 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
   - `apps/setup/res/`
   - `docs/images/readme/`
 
+## Licences of the recogniser in Lumen Speech
+
+- Licence: Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, MPL-2.0 (apps/speech/NOTICE, apps/speech/assets/licenses/)
+- Copyright: Xiaomi Corporation, Microsoft Corporation and the authors listed in apps/speech/NOTICE
+- Source: https://github.com/k2-fsa/sherpa-onnx, https://github.com/microsoft/onnxruntime
+- What: the texts of the licences only. The library itself is not in this repository
+- Files:
+  - `apps/speech/assets/`
+
 ## Lumen AirPlay receiver
 
 - Licence: GPL-3.0-only (some files GPL-3.0-or-later) (apps/airplay/LICENSE, apps/airplay/NOTICE, apps/airplay/assets/licenses/)
@@ -183,6 +192,7 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
 
 - Android Open Source Project and LineageOS 21: Apache-2.0 and the licences listed in the image's /system/etc/NOTICE.xml.gz.
 - LumenAirPlay of Lumen Store, in no image, is compiled from the archives airplay-* of inputs.lock, each with its own licence: UxPlay (GPL-3.0), libplist (LGPL-2.1), Apple ALAC (Apache-2.0), BoringSSL (Apache-2.0), together with the C++ library of the Android NDK (Apache-2.0 WITH LLVM-exception). Their parts with a licence of their own are in apps/airplay/NOTICE.
+- LumenSpeech of Lumen Store, in no image, has the library of sherpa-onnx 2.0.4 (Apache-2.0) with ONNX Runtime (MIT) as their makers have compiled it, speech-sherpa-onnx in inputs.lock. What is inside of it is in apps/speech/NOTICE. The models of the languages (Apache-2.0) are not in the package.
 - Lumen Play (the prebuilt player of earlier images, its NOTICE.txt beside the APK): GPL-3.0 as a whole, with libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX Media3 (Apache-2.0).
 - Gson (https://github.com/google/gson, Copyright 2008 Google LLC): Apache-2.0 (LICENSES/Apache-2.0.txt), unchanged from Maven Central, inside the apps that read or write JSON for others (`library gson` in a recipe, `libraries=gson` in a module.conf).
 - QR Code generator library (https://www.nayuki.io/page/qr-code-generator-library, Copyright Project Nayuki): MIT (LICENSES/MIT-qrcodegen.txt), unchanged from Maven Central, inside the apps that draw a QR code (`libraries=qrcodegen` of lumen-qr).

@@ -56,6 +56,7 @@
     <!-- the Gallery screensaver: Lumen Home's name for it and the quick menu's Show row -->
     <string name="lumen_computer">computer</string>
     <string name="lumen_connection">Connection</string>
+    <string name="lumen_delete">Delete</string>
     <string name="lumen_gallery">Gallery</string>
     <!-- the screensaver's Show choice (lumen-system ScreensaverShow): the core's screensaver section and the menu's Show
          row; Photos is also Lumen Home's name for its Photos screensaver and the Photos type of Files -->

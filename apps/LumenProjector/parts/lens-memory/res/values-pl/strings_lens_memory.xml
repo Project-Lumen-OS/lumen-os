@@ -8,7 +8,6 @@
     <string name="lm_go">Ustaw obiektyw tutaj</string>
     <string name="lm_rename">Zmień nazwę</string>
     <string name="lm_update">Zapisz tu obecną pozycję</string>
-    <string name="lm_delete">Usuń</string>
     <string name="lm_name_empty">Wpisz nazwę</string>
     <string name="lm_name_taken">Ta nazwa już istnieje</string>
     <string name="lm_failed">Projektor tego nie wykonał</string>

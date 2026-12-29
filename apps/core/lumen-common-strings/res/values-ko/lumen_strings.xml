@@ -55,6 +55,7 @@
     <string name="lumen_close">닫기</string>
     <string name="lumen_computer">컴퓨터</string>
     <string name="lumen_connection">연결</string>
+    <string name="lumen_delete">삭제</string>
     <string name="lumen_gallery">갤러리</string>
     <string name="lumen_install">설치</string>
     <string name="lumen_not_now">나중에</string>

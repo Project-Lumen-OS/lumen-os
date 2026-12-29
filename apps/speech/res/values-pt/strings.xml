@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translation of res/values/strings.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="app_name">Lumen Speech</string>
+    <string name="about">O próprio projetor transforma o que diz em texto. As suas palavras nunca saem dele.</string>
+    <string name="not_offered">Este idioma ainda não está disponível. Pode falar nestes:</string>
+    <string name="downloaded">Transferido</string>
+    <string name="ask">%1$s para o controlo por voz</string>
+    <string name="ask_words">São transferidos %1$s uma única vez. Depois funciona sem Internet e as suas palavras ficam no projetor.</string>
+    <string name="download">Transferir</string>
+    <string name="delete">Eliminar %1$s?</string>
+    <string name="no_microphone">Sem o microfone, o projetor não o consegue ouvir. Permita-o para o Lumen Speech nas definições do Android.</string>
+    <string name="downloading">A transferir: %1$s</string>
+    <string name="done">Pronto. Mantenha premido o botão do microfone e fale.</string>
+    <string name="failed">A transferência falhou. Verifique a ligação à Internet e tente novamente.</string>
+    <string name="no_room">O projetor tem pouco espaço livre.</string>
+</resources>
