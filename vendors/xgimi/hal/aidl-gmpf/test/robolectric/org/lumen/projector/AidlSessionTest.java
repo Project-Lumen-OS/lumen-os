@@ -17,6 +17,7 @@ import org.junit.Test;
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.GmpfHash;
 import org.lumen.hal.HashRule;
+import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.panel.GmpfCorners;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.OverlayHost;
@@ -34,6 +35,8 @@ public final class AidlSessionTest extends GmpfSession {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
         FakeServices.hash = GmpfHash.HB;
         prop(HashRule.FIRMWARE_PROP, "v6.16.24");
+        // another test may have been a model whose hardware is another one
+        for (AidlFeatures.F f : AidlFeatures.F.values()) ReflectionHelpers.setField(f, "offByModel", false);
         unlocked(true);
     }
 

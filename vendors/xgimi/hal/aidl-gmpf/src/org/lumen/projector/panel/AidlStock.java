@@ -31,7 +31,7 @@ final class AidlStock implements GmpfStock {
             {FeatureId.KEYSTONE_MANUAL, "MANUAL_KEYSTONE"},
             {FeatureId.ZOOM, "OPTICAL_ZOOM"},
             {FeatureId.KEYSTONE_ROTATION, "ROTATION"},
-            {FeatureId.KEYSTONE_ON_POWER, "AUTO_KEYSTONE"},
+            {FeatureId.KEYSTONE_ON_POWER, "MOVE_AK"},
             {FeatureId.KEYSTONE_ON_MOVE, "MOVE_AK"},
             {FeatureId.KEYSTONE_REALTIME, "MOVE_AK"},
             {FeatureId.KEYSTONE_CURTAIN, "CURTAIN_FIT"},

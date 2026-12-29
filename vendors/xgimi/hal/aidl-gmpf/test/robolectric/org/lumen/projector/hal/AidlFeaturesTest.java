@@ -37,6 +37,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.hal.GmpfHash;
+import org.lumen.projector.Family;
 import org.lumen.projector.hal.AidlFeatures.F;
 import org.lumen.projector.hal.AidlFeatures.State;
 import org.robolectric.RobolectricTestRunner;
@@ -186,6 +187,14 @@ public final class AidlFeaturesTest {
         Map<F, State> table = states();
         AidlFeatures.apply("<features/>");
         assertThat(states()).isEqualTo(table);
+    }
+
+    /** The keystone of the Z6X Pro was once out of everything because its base did not bend the picture. */
+    @Test public void theFirstSetupTheVoiceAndTheRemoteHaveTheKeystoneOnBothModels() {
+        for (String model : new String[] {"G0147", "G0130"}) {
+            unit(model, g0130);
+            for (String what : new String[] {"kst_auto", "kst_manual", "MOVE_AK"}) assertWithMessage(model + " " + what).that(Family.setupHas(what)).isTrue();
+        }
     }
 
     /** The stock asks before the ceiling where its list has a function that does not work there. */

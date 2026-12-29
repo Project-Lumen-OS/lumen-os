@@ -68,8 +68,8 @@ public final class AidlFeatures {
         /** Harman / DTS Virtual:X / DTS effect. support_dts_effect=false, support_dts_vx_effect=false. */
         SOUND_ENHANCEMENT(State.OFF, "support_dts_effect", "false"),
         /**
-         * Auto keystone after a move (MOTION 6 / 7): displacement_autoKeystone_v5 (stock ResetAkUtils, KeyStoneManager), on the tree of the
-         * Z6X Pro keystone_non_inductive_real_time, the same call (KeyStoneViewModel -> KeyStoneRepository.setAccTriggerAK).
+         * The auto keystone that the vendor starts by itself. After a move (MOTION 6 / 7): displacement_autoKeystone_v5 (stock ResetAkUtils, KeyStoneManager), on the tree of the
+         * Z6X Pro keystone_non_inductive_real_time, the same call (KeyStoneViewModel -> KeyStoneRepository.setAccTriggerAK). At power-on: FACTORY 45 / 46.
          */
         MOVE_AK(State.ON, "support_kst_adjust_type", "0", "1", "3"),
         /** One-press auto keystone (FOCUS 27 autoKst): support_kst_adjust_type=2. */
@@ -92,11 +92,11 @@ public final class AidlFeatures {
          * Manual keystone (16 read / 64 check / 15 apply). The read check
          * passed on a unit (81 points, r * 9 + c, corners TL [0][0] TR [0][1] BR [1][1] BL [1][0] inside the
          * panel, vendor full frame 0,0 / 3839,2159) and one corner moved one step and back with 64 + 15 (HW warp,
-         * no setKstPrepare). 158 and setKstPrepare type 0 stay refused: the panel sends neither.
+         * no setKstPrepare). 158 and setKstPrepare type 0 stay refused: the panel sends neither. Off: no corner is set. The read goes on, for Turbo asks for the full frame.
          */
         MANUAL_KEYSTONE(State.ON, null),
         /**
-         * The corners of the keystone are counted on 3840 x 2160 (kstAdjust.ini of the G0130: a panel of the type 4K). Off: the display processor bends the
+         * The corners of the keystone are counted on 3840 x 2160 (kstAdjust.ini of the G0130: a panel of the type 4K). Off: SurfaceFlinger bends the
          * picture (KstAdjustDeviceType 0, G0147), and the corners are pixels of the interface, 1920 x 1080: stock GmTrapzoidUtils over GmDisplayManager.isSoftKeyStone.
          */
         KEYSTONE_4K(State.ON, null),

@@ -2052,6 +2052,23 @@ en = "Nobody has started Lumen OS on this model yet. It is only for the Z6X Pro 
 ru = "На этой модели Lumen OS ещё никто не запускал. Она только для Z6X Pro Flagship с кодом модели G0147 и прошивкой XGIMI V3.2.1, для других Z6X Pro она не подходит: код написан вверху приложения Lumen OS Live. При первом запуске будьте рядом с проектором, он может идти десять минут. Выдерните вилку, если вентилятор остановился или корпус сильно нагрелся. Прежде чем оставить с проектором детей, проверьте, что картинка гаснет, когда кто-то проходит перед объективом. Памяти у проектора меньше, чем у Z9X HB, поэтому меню может работать медленнее."
 
 [[note]]
+id = "z6x-keystone"
+day = "2026-12-30"
+for = "z6xpro"
+from = "keystone-interface-1230.md"
+en = "Auto keystone, the four corners, picture rotation and digital zoom should now move the menu too. Before, they moved only a video that you cast to the projector. Corners that were set earlier, also in the system of XGIMI, count from the first start on: if the picture is crooked, choose Restore screen to default. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Автотрапеция, коррекция по четырём углам, поворот изображения и цифровой зум теперь должны двигать и меню. Раньше двигалось только видео, которое вы транслируете на проектор. Углы, заданные раньше, в том числе в системе XGIMI, действуют с первого запуска: если изображение перекошено, выберите «Вернуть экран к исходному». На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+
+[[note]]
+id = "hb-keystone-follows"
+day = "2026-12-30"
+for = "hb"
+from = "keystone-interface-1230.md"
+en = "While a keystone correction runs or the lens moves, the picture should now follow it, as in the system of XGIMI. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Пока идёт коррекция трапеции или движется объектив, изображение теперь должно следовать за ними, как в системе XGIMI. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+short = ["The picture follows while a keystone correction runs. Not tried yet.", "Изображение следует за коррекцией трапеции. Ещё не проверено."]
+
+[[note]]
 id = "remote-old-bond"
 day = "2026-12-30"
 for = "all"

@@ -27,3 +27,4 @@ fact	stick_g0058	XGIMI_DRAGONHEALTHY_XN03C.bin	xgimiconfig/G0058/system.ini Upda
 fact	stick_g0066	XGIMI_DRAGONHEALTHY_XN03D.bin	xgimiconfig/G0066/system.ini UpdateBinName
 fact	wifi	mt7663 mt7961	the only modules of vendor/lib/modules for the internal Wi-Fi and Bluetooth: a G0058 of the newer batch (USB 368b:8d90, AIC) has neither on this version
 fact	live_tools	as v1.1.10 and v1.8.127	system/bin gsid b06a37e7, gsi_tool aad9a1ef, debugserver.sh 2079009b and toybox 70c71b6f, what Lumen OS Live works with, are the same files in all three versions
+hw	keystone	SurfaceFlinger	system/lib/libsurfaceflinger.so has GLESTrapezoidalRenderEngine, which bends every layer of the interface by the corners that trapezoidServer writes into vendor.mstar.pos_*_offset. The HWC shows that picture as it is
