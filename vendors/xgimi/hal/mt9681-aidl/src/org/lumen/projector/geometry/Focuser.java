@@ -12,6 +12,7 @@ import org.lumen.projector.panel.FocusCard;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 
 /**
  * The app's one focus motor ({@link HeldMotor}) on its own thread "lumen-focus" (Gmpf refuses the main thread). Every
@@ -71,10 +72,10 @@ public final class Focuser {
     /**
      * The network API's focus steps (ProjectorFeatures.LensSteps): {@code steps} pulses of the stock settings' focus step
      * (LensPulse.FOCUS_MS: 1 or 0, the hold, 2) on this thread after the queued key work, the caller blocked until they
-     * ran. A stop that failed is retried as after a key. Returns the pulses that ran to their stop, -1 when the thread
+     * ran. Before each one it asks {@code may} there. A stop that failed is retried as after a key. Returns the pulses that ran to their stop, -1 when the thread
      * did not answer in time.
      */
-    public static int pulse(int dir, int steps) {
+    public static int pulse(int dir, int steps, BooleanSupplier may) {
         AtomicInteger got = new AtomicInteger(-1);
         CountDownLatch done = new CountDownLatch(1);
         H.post(() -> {
@@ -82,7 +83,11 @@ public final class Focuser {
                 int ran = 0;
                 try {
                     ran = LensPulse.run(new LensPulse.Motor() {
-                        @Override public void start() throws Exception { Focuser.start(dir); }
+                        @Override public boolean start() throws Exception {
+                            if (!may.getAsBoolean()) return false;
+                            Focuser.start(dir);
+                            return true;
+                        }
 
                         @Override public void stop() throws Exception { MOTOR.stop(); }
                     }, steps, LensPulse.FOCUS_MS, LensPulse.THREAD);

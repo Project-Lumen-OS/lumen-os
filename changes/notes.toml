@@ -656,6 +656,14 @@ en = "Network control and add-ons can switch to Top speed in games, to Ceiling a
 ru = "Управление по сети и дополнения могут включить в играх «Турбо», проекцию «Потолок» и режим изображения «Производительность». Раньше на такую команду приходил ответ, но ничего не менялось."
 
 [[note]]
+id = "network-corners"
+day = "2026-12-29"
+for = "all -jmgo -n5s-ultra"
+from = "network-corners-1229.md"
+en = "Prepared for the next version of the app Network control: it will read the four corners of the manual keystone and move each of them by single pixels, and on projectors with a lens shift also shift the lens in small steps. Nobody has tried it on a projector yet. Until you update the app in Lumen Store, nothing changes."
+ru = "Подготовлено для следующей версии приложения «Управление по сети»: оно сможет читать четыре угла ручной трапеции и двигать каждый по одному пикселю, а на проекторах со сдвигом объектива ещё и сдвигать объектив мелкими шагами. На проекторе это ещё никто не пробовал. Пока вы не обновите приложение в Lumen Store, ничего не изменится."
+
+[[note]]
 id = "store-pins"
 day = "2026-12-26"
 for = "z9x hb rs20 t10 play6"

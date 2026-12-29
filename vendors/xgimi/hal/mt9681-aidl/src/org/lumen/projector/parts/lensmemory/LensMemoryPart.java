@@ -13,6 +13,7 @@ import org.lumen.projector.geometry.LensMemory;
 import org.lumen.projector.geometry.LensMemoryStore;
 import org.lumen.projector.geometry.LensRecall;
 import org.lumen.projector.geometry.Mt9681Card;
+import org.lumen.projector.geometry.NetworkSteps;
 import org.lumen.projector.hal.PictureGmpf;
 import org.lumen.projector.model.ModelRows;
 import org.lumen.projector.model.Unit;
@@ -52,5 +53,5 @@ public final class LensMemoryPart implements Mt9681Part {
         }, back);
     }
 
-    @Override public ProjectorFeatures.LensPositions lens(Context app) { return new LensRecall(memory(app)); }
+    @Override public ProjectorFeatures.LensPositions lens(Context app) { return new LensRecall(memory(app), NetworkSteps.eyes(app)); }
 }

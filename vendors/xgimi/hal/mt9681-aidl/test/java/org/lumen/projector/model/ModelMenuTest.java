@@ -40,6 +40,14 @@ public final class ModelMenuTest {
 
     private static Map<String, ModelMenu> parse(String rows) { return ModelMenu.parse(rows, PictureModes.parse(MODES)); }
 
+    /** The network API steps the motors that the screens of the model move, the shift in small steps too. */
+    @Test
+    void theMotorsAreThoseOfTheScreens() throws IOException {
+        load(ROWS.replace("absent\tkeystone.manual", "absent\tkeystone.manual zoom"));
+        assertThat(ModelMenu.of("G0001").lensMotors()).containsExactly("focus", "zoom", "shift", "shift_fine").inOrder();
+        assertThat(ModelMenu.of("G0002").lensMotors()).containsExactly("focus");
+    }
+
     @Test
     void aModelReadsItsOwnRows() throws IOException {
         load(ROWS);

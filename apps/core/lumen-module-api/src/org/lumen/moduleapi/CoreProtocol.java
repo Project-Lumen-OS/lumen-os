@@ -37,8 +37,9 @@ public final class CoreProtocol {
      * {@link #KEY_PANEL_HZ}, {@link #KEY_ANDROID_CENTI}).
      * Level 15: several parameters in one {@link #KMOD_PARAM}; OP_READ tells what the projector did not say ({@link #KEY_UNREAD}, and for one id
      * {@link #ERR_NOT_READY}); OP_SET answers the value that is there after it ({@link #KEY_VALUE}).
+     * Level 16: the four corners of the picture ({@link #CONTROL_CORNERS}, {@link #CONTROL_CORNER_STEP}).
      */
-    public static final int API = 15;
+    public static final int API = 16;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -124,7 +125,7 @@ public final class CoreProtocol {
      * control.VERB (level 5): what the remote and Lumen Home ask of the projector besides the menu's rows, for the
      * image's own apps only (signed by this image's platform key; a module-key caller is denied): the network API app
      * (netapi of lumen-modules) answers its HTTP clients with these and the menu operations. Verbs {@link #CONTROL_KEY} ...
-     * {@link #CONTROL_LENS_RECALL}; a verb that moves or switches answers like OP_SET (ok, or refused with
+     * {@link #CONTROL_CORNER_STEP}; a verb that moves or switches answers like OP_SET (ok, or refused with
      * {@link #KEY_REASON}, timeout, not_ready, failed). No HAL call of its own: the menu engine's (lumen-menu MenuRemote).
      */
     public static final String CAP_CONTROL = "control";
@@ -159,12 +160,23 @@ public final class CoreProtocol {
     public static final String CONTROL_LENS_MEMORY = "lens_memory";
     /** control.lens_busy: {@link #KEY_REASON} why no lens move may start now (absent: free). */
     public static final String CONTROL_LENS_BUSY = "lens_busy";
-    /** control.lens_motors: {@link #KEY_NAMES} the motors moved by steps without a screen (focus, zoom, shift). */
+    /** control.lens_motors: {@link #KEY_NAMES} the motors moved by steps without a screen (focus, zoom, shift, shift_fine). */
     public static final String CONTROL_LENS_MOTORS = "lens_motors";
     /** control.lens_step {@link #KEY_ID} (motor) {@link #KEY_VALUE} (direction) {@link #KEY_STEPS}: blocks until it stopped. */
     public static final String CONTROL_LENS_STEP = "lens_step";
     /** control.lens_recall {@link #KEY_SLOT}: moves to a stored lens position; blocks until the vendor answered. */
     public static final String CONTROL_LENS_RECALL = "lens_recall";
+    /**
+     * control.corners (level 16): {@link #KEY_ON} true where the unit has the manual keystone by four corners, which asks the vendor nothing.
+     * With {@link #KEY_POINTS} true in the call they are read too: the panel {@link #KEY_WIDTH}, {@link #KEY_HEIGHT} and {@link #KEY_POINTS}, absent
+     * when they could not be read now.
+     */
+    public static final String CONTROL_CORNERS = "corners";
+    /**
+     * control.corner_step (level 16) {@link #KEY_ID} (top_left, top_right, bottom_right, bottom_left) {@link #KEY_VALUE} (up, down, left,
+     * right) {@link #KEY_STEPS} (pixels of the panel): blocks until the vendor has it.
+     */
+    public static final String CONTROL_CORNER_STEP = "corner_step";
 
     /**
      * stereo.VERB (level 6): the projector's 3D mode, on the models whose hardware shows 3D (the stock 3D row of the
@@ -581,7 +593,7 @@ public final class CoreProtocol {
     public static final String KEY_REFUSED = "refused";
     /** control: a yes/no answer or ask (awake, muted, picture off, lens memory present). */
     public static final String KEY_ON = "on";
-    /** control.lens_step: how many steps. */
+    /** control.lens_step, control.corner_step: how many steps. */
     public static final String KEY_STEPS = "steps";
     /** control.lens_memory: the stored positions' ids (int[]); control.lens_recall: the one to move to (an int). */
     public static final String KEY_SLOTS = "slots";
@@ -589,6 +601,8 @@ public final class CoreProtocol {
     /** control.lens_memory: the id the lens stands on (-1: none) and whether a move runs. */
     public static final String KEY_CURRENT = "current";
     public static final String KEY_MOVING = "moving";
+    /** control.corners: x and y of the top left, top right, bottom right and bottom left corner in pixels of the panel (int[8]); in the call true: read them. */
+    public static final String KEY_POINTS = "points";
     /** stereo.receiver: the HDMI input the receiver reads (the receiver's own port number). */
     public static final String KEY_PORT = "port";
     /**

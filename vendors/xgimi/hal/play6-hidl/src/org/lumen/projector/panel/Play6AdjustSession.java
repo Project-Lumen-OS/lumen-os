@@ -175,6 +175,7 @@ public final class Play6AdjustSession {
         for (GeometryOwner.Tool t : new GeometryOwner.Tool[] {GeometryOwner.Tool.CORNERS, GeometryOwner.Tool.ZOOM, GeometryOwner.Tool.ROTATION}) {
             if (GeometryOwner.isOpen(t)) return true;
         }
+        if (GeometryOwner.isOpen(GeometryOwner.Tool.STEPS)) return false;      // the network API moves something: later
         Log.i(TAG, who + ": closing a card that was left open");
         return close(app, g, g2, who);
     }

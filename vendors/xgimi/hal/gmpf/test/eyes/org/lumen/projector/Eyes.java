@@ -18,7 +18,9 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.eye.EyeGuard;
+import org.lumen.projector.geometry.NetworkSteps;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.ui.theme.Theme;
 import org.robolectric.shadow.api.Shadow;
@@ -176,6 +178,19 @@ final class Eyes {
         world.pass(AT_ONCE);
     }
 
+    /** The network API steps the focus, as always on a thread of its own. */
+    private ProjectorFeatures.Result focusStep() {
+        ProjectorFeatures.Result[] got = new ProjectorFeatures.Result[1];
+        Thread caller = new Thread(() -> got[0] = MotorSteps.step(app, ProjectorFeatures.LensSteps.FOCUS, ProjectorFeatures.LensSteps.NEAR, 1));
+        caller.start();
+        try {
+            caller.join();
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
+        return got[0];
+    }
+
     // ------------------------------------------------------------------ the evenings
 
     void somebodyIsCoveredUntilEverybodyHasGone() {
@@ -184,12 +199,15 @@ final class Eyes {
         covered("somebody is there");
         world.pass(20_000);
         covered("and stays");
+        assertWithMessage("the network API moves nothing now").that(NetworkSteps.busy(app)).isEqualTo(ProjectorFeatures.LensPositions.EYE_PROTECTION);
+        assertWithMessage("asked by a move on its own thread").that(focusStep().reason).isEqualTo(ProjectorFeatures.LensPositions.EYE_PROTECTION);
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         covered("another key");
         everybodyGoes();
         uncovered("nobody is there any more");
         world.pass(5_000);
         uncovered("later");
+        assertWithMessage("and may again").that(NetworkSteps.busy(app)).isNotEqualTo(ProjectorFeatures.LensPositions.EYE_PROTECTION);
         somebodyComes(1);
         covered("the next one");
         assertWithMessage("the stock sends nothing here").that(sent()).isEmpty();

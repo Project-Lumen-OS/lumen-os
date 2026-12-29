@@ -67,6 +67,9 @@ class CommandsTest {
         val plain = FakeProjector().apply { stock = true }
         assertThat(plain.lensMotors()).isEmpty()
         assertThat(plain.lensStep(Projector.FOCUS, "near", 1)).isSameInstanceAs(Projector.Outcome.FAILED)
+        assertThat(plain.hasCorners()).isFalse()
+        assertThat(plain.corners()).isNull()
+        assertThat(plain.cornerStep("top_left", "up", 1)).isSameInstanceAs(Projector.Outcome.FAILED)
     }
 
     @Test fun theServerReadsTheQueryFromTheRequestLine() {
@@ -262,6 +265,78 @@ class CommandsTest {
         assertThat(router.endpoints()).contains("lens/zoom/bigger")
     }
 
+    @Test fun aSmallStepOfTheShiftIsACommandOfItsOwn() {
+        p.motors = setOf(Projector.SHIFT, Projector.SHIFT_FINE)
+        assertThat(post("/v1/lens/shift/fine/up").body).isEqualTo("{\"motor\":\"shift_fine\",\"direction\":\"up\",\"steps\":1,\"done\":true}")
+        for (d in listOf("down", "left", "right")) assertThat(post("/v1/lens/shift/fine/$d?steps=2").status).isEqualTo(200)
+        assertThat(p.calls).containsExactly("step shift_fine up 1", "step shift_fine down 2", "step shift_fine left 2", "step shift_fine right 2").inOrder()
+        p.motors = setOf(Projector.SHIFT)
+        assertThat(post("/v1/lens/shift/fine/up").status).isEqualTo(501)
+        assertThat(router.commands()).doesNotContain("lens/shift/fine/up")
+        assertThat(p.calls).hasSize(4)
+    }
+
+    // ------------------------------------------------------------------ the four corners
+
+    @Test fun theCornersAreReadInPixelsOfThePanel() {
+        p.keystone = FakeProjector.corners()
+        assertThat(call("GET", "/v1/keystone/corners").body).isEqualTo("{\"width\":3840,\"height\":2160,\"corners\":{\"top_left\":{\"x\":24,\"y\":5}," +
+            "\"top_right\":{\"x\":3839,\"y\":0},\"bottom_right\":{\"x\":3839,\"y\":2159},\"bottom_left\":{\"x\":0,\"y\":2159}}}")
+        p.cornersReadable = false
+        val r = call("GET", "/v1/keystone/corners")
+        assertThat(r.status).isEqualTo(503)
+        assertThat(r.code()).isEqualTo("not_ready")
+        p.keystone = null
+        assertThat(call("GET", "/v1/keystone/corners").status).isEqualTo(501)
+    }
+
+    @Test fun aCornerGoesSoManyPixelsOneWay() {
+        p.keystone = FakeProjector.corners()
+        assertThat(post("/v1/keystone/corner/top_left_up").body).isEqualTo("{\"corner\":\"top_left\",\"direction\":\"up\",\"steps\":1,\"done\":true}")
+        assertThat(post("/v1/keystone/corner/bottom_right_left?steps=100").status).isEqualTo(200)
+        assertThat(call("POST", "/v1/keystone/corner/top_right_right", body = "{\"steps\":7}").status).isEqualTo(200)
+        assertThat(p.calls).containsExactly("corner top_left up 1", "corner bottom_right left 100", "corner top_right right 7").inOrder()
+        for (bad in listOf("0", "101", "-1", "many")) assertThat(post("/v1/keystone/corner/top_left_up?steps=$bad").status).isEqualTo(400)
+        for (word in listOf("top_left", "up", "middle_up", "top_left_in", "top_left/up")) assertThat(post("/v1/keystone/corner/$word").status).isEqualTo(404)
+        assertThat(p.calls).hasSize(3)
+        assertThat(router.endpoints()).contains("keystone/corners")
+        assertThat(router.commands().filter { it.startsWith("keystone/corner/") }).hasSize(16)
+        p.keystone = null
+        assertThat(post("/v1/keystone/corner/top_left_up").status).isEqualTo(501)
+        assertThat(router.endpoints()).doesNotContain("keystone/corners")
+        assertThat(router.commands().filter { it.startsWith("keystone/corner") }).isEmpty()
+        assertThat(p.calls).hasSize(3)
+    }
+
+    @Test fun aCornerStaysWhileSomebodyElseHasThePicture() {
+        p.keystone = FakeProjector.corners()
+        for (why in listOf("screen_open", "eye_protection")) {
+            p.busy = why
+            val r = post("/v1/keystone/corner/top_left_up")
+            assertThat(r.status).isEqualTo(409)
+            assertThat(r.reason()).isEqualTo(why)
+        }
+        assertThat(p.calls).isEmpty()
+        p.busy = null
+        p.step = { _, _, _ -> Projector.Outcome.refused("at_end") }
+        assertThat(post("/v1/keystone/corner/top_left_up").reason()).isEqualTo("at_end")
+    }
+
+    /** The corners and the lens are one picture: the second move waits for the first. */
+    @Test fun aCornerAndTheLensDoNotMoveTogether() {
+        p.keystone = FakeProjector.corners()
+        p.motors = setOf(Projector.SHIFT)
+        val release = CountDownLatch(1)
+        p.step = { _, _, _ -> release.await(60, TimeUnit.SECONDS); Projector.Outcome.DONE }
+        val slow = Router(p, pairing, { null }, 50)
+        val r = call("POST", "/v1/keystone/corner/top_left_up?steps=4", r = slow)
+        assertThat(r.status).isEqualTo(202)
+        assertThat(r.body).isEqualTo("{\"corner\":\"top_left\",\"direction\":\"up\",\"steps\":4,\"moving\":true}")
+        assertThat(call("POST", "/v1/lens/shift/up", r = slow).reason()).isEqualTo("lens_moving")
+        assertThat(call("POST", "/v1/keystone/corner/top_left_up", r = slow).reason()).isEqualTo("lens_moving")
+        release.countDown()
+    }
+
     @Test fun aRecallOfSlotZeroIsKeptAsTheLastRecall() {
         p.motors = setOf(Projector.FOCUS)
         p.feats.add(Projector.Feature("zoom.memory", Projector.SCREEN, emptyList(), 0, 0))
@@ -397,7 +472,8 @@ class CommandsTest {
     }
 
     @Test fun everyCommandOfTheListIsTaken() {
-        p.motors = setOf(Projector.FOCUS, Projector.ZOOM, Projector.SHIFT)
+        p.motors = setOf(Projector.FOCUS, Projector.ZOOM, Projector.SHIFT, Projector.SHIFT_FINE)
+        p.keystone = FakeProjector.corners()
         p.feats.add(Projector.Feature("zoom.memory", Projector.SCREEN, emptyList(), 0, 0))
         p.lens = Projector.LensMemory(listOf(Projector.LensSlot(2, "Wide")), 2, false)
         val r = Router(p, pairing)

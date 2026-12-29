@@ -243,13 +243,13 @@ public final class ModelMenu {
 
     /**
      * The motors that the network API steps (ProjectorFeatures.LensSteps), as the app's screens move them: the focus, and with the zoom
-     * row the zoom and the lens shift, the two pages of the stock screen zoom_and_optical_shift. The screen displacement (zoom.move)
-     * stands beside it and moves the picture in the panel, on an RS30 the head too, not the lens.
+     * row the zoom and the lens shift, the two pages of the stock screen zoom_and_optical_shift, the shift also in the small steps
+     * of its page (LensHold.nudge). The screen displacement (zoom.move) stands beside it and moves the picture in the panel, on an RS30 the head too, not the lens.
      */
     public Set<String> lensMotors() {
         Set<String> out = new LinkedHashSet<>();
         out.add(LensSteps.FOCUS);
-        if (this != NOTHING && !absent.contains(FeatureId.ZOOM)) Collections.addAll(out, LensSteps.ZOOM, LensSteps.SHIFT);
+        if (this != NOTHING && !absent.contains(FeatureId.ZOOM)) Collections.addAll(out, LensSteps.ZOOM, LensSteps.SHIFT, LensSteps.SHIFT_FINE);
         return out;
     }
 

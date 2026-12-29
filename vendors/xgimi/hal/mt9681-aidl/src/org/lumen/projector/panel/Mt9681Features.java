@@ -124,6 +124,9 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
 
         /** The network API's steps of one motor with the screens' engines (Focuser, Mt9681Zoom); the caller's thread. */
         Result lensStep(String motor, String dir, int steps);
+
+        /** The four corners without their screen, null on a model without them. */
+        CornerMoves corners();
     }
 
     /**
@@ -517,6 +520,8 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     @Override public Result lensStep(String motor, String dir, int steps) {
         return lensMotors().contains(motor) ? host.lensStep(motor, dir, steps) : Result.failed(null);
     }
+
+    @Override public CornerMoves corners() { return host.corners(); }
 
     @Override public Result lensRecall(int id) { return lens == null ? Result.failed(null) : lens.lensRecall(id); }
 }

@@ -7,6 +7,7 @@ import org.lumen.projector.geometry.ShiftIo.Place;
 import org.lumen.projector.geometry.ShiftIo.Says;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 import java.util.function.LongSupplier;
@@ -437,13 +438,16 @@ public final class ZoomSession {
     private void leave(ZoomIo io) {
         if (!open) return;
         open = false;
-        leave(io, firstLens, log);
+        leave(io, firstLens, () -> true, log);
     }
 
-    /** The closing calls, after a look whether the lens stands where it stood at the opening ({@code first}, -1 = nobody knows). */
-    static void leave(ZoomIo io, int first, Consumer<String> log) {
+    /**
+     * The closing calls, after a look whether the lens stands where it stood at the opening ({@code first}, -1 = nobody knows). One that
+     * stands elsewhere gets its autofocus, if it still {@code may} move.
+     */
+    static void leave(ZoomIo io, int first, BooleanSupplier may, Consumer<String> log) {
         int last = first < 0 ? -1 : io.lens();
-        boolean moved = last >= 0 && last != first;
+        boolean moved = last >= 0 && last != first && may.getAsBoolean();
         if (!io.close(WHO, moved)) log.accept("a closing call is still owed");
         log.accept("closed: lens " + first + " -> " + last);
     }

@@ -25,6 +25,7 @@ import org.lumen.projector.panel.ZoomPanel;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /** The zoom and the lens shift. A held gear resets, as the stock's MENU, and a short one switches small steps of the lens, which the stock does not have. */
 public final class ZoomPart implements Mt9681Part {
@@ -62,8 +63,8 @@ public final class ZoomPart implements Mt9681Part {
 
     @Override public List<OwedCalls.Close> owed() { return Mt9681Zoom.owed(new ZoomGmpf()); }
 
-    @Override public ProjectorFeatures.Result lensStep(String motor, String dir, int steps) {
-        ZoomSteps lens = new ZoomSteps(Lens.VENDOR, LensPulse.THREAD, line -> Log.i(Unit.TAG, "lens steps: " + line));
+    @Override public ProjectorFeatures.Result lensStep(String motor, String dir, int steps, BooleanSupplier may) {
+        ZoomSteps lens = new ZoomSteps(Lens.VENDOR, may, LensPulse.THREAD, line -> Log.i(Unit.TAG, "lens steps: " + line));
         ProjectorFeatures.Result r = lens.run(motor, dir, steps);
         return lens.rule() == 0 ? r : ProjectorFeatures.Result.refused("game_fast_zoom", null);
     }

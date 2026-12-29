@@ -4,7 +4,7 @@ Generated from `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.
 Core's own capabilities by `apps/core/lumen-core/test/java/org/lumen/core/CoreApiTest.java`; do not edit by
 hand. The design and the family capabilities: `docs/architecture/LUMEN_CORE_API.md`.
 
-API level 15, oldest level answered 1.
+API level 16, oldest level answered 1.
 
 ## Operations
 
@@ -153,6 +153,7 @@ API level 15, oldest level answered 1.
 | `KEY_PHYSICAL` | `physical` |
 | `KEY_PIXELS` | `pixels` |
 | `KEY_PLACE` | `place` |
+| `KEY_POINTS` | `points` |
 | `KEY_POINT` | `point` |
 | `KEY_PORTS` | `ports` |
 | `KEY_PORT` | `port` |
@@ -229,7 +230,7 @@ API level 15, oldest level answered 1.
 
 | capability | verbs | limits |
 |---|---|---|
-| `control` | `key, volume, volume_set, awake, standby, picture_off, picture_off_set, inputs, input, input_set, autofocus, notice, lens_memory, lens_busy, lens_motors, lens_step, lens_recall` | `-` |
+| `control` | `key, volume, volume_set, awake, standby, picture_off, picture_off_set, inputs, input, input_set, autofocus, notice, lens_memory, lens_busy, lens_motors, lens_step, lens_recall, corners, corner_step` | `-` |
 | `events` | `poll` | `keep=64;names=screen,source,feature,picture_mode,signal,light_back,stereo,hud` |
 | `light` | `info, user, dim, back, off, on, state` | `ceiling=user;floor=0;full=1000;lease_ms=1500;off_ms=40;write_ms=80` |
 | `rows` | `value, set` | `-` |
@@ -257,3 +258,4 @@ works it out of the finished classes.
 | 12 | `colorspace.info`, `colorspace.set`, `colorspace.auto` |
 | 13 | `hud.line` |
 | 15 | `kmod.param` with `keys` |
+| 16 | `control.corners`, `control.corner_step` |
