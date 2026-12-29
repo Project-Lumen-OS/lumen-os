@@ -1,6 +1,6 @@
 # JMGO N5S Ultra (KD21CN)
 
-Lumen OS Live only, as on its sister, the [N5S Ultra Max](../kd11cn/README.md) (KD11CN): no installation and no updates. Its stock system has been read, and it speaks to its hardware as that of the sister does. **Nobody has started Lumen OS on one yet**: [the first tests](#the-first-tests-in-this-order) come before anything else. The two share the line `vendors/jmgo/lines/n5s`, and what stands here is only what this model has of its own.
+Lumen OS Live only, as on its sister, the [N5S Ultra Max](../kd11cn/README.md) (KD11CN): no installation and no updates. Its stock system has been read, and it speaks to its hardware as that of the sister does. **Nobody has reported yet how Lumen OS starts on one**: [the first tests](#the-first-tests-in-this-order) come before anything else. The two share the line `vendors/jmgo/lines/n5s`, and what stands here is only what this model has of its own.
 
 ## What was read, and where
 
@@ -57,7 +57,7 @@ By weight, the heaviest first:
 3. **The light after a sleep.** Lumen switches it off and on with the calls of the stock. If the second one fails, the picture stays dark until a restart.
 4. **The remote.** Without it only the keys on the projector are left. A remote that was used with the stock meanwhile has to be paired again: hold Settings and Menu.
 5. **The picture.** The composer is the one that kept the KD11CN from starting until its beta 3. The same repair is in the image of this model.
-6. **The rows of the light and the picture.** Their calls are proven by reading, and none was ever sent to this model.
+6. **The rows of the light and the picture.** Their calls are proven by reading, and nobody has reported yet what they do on this model.
 
 An image of Lumen OS Live needs an unlocked boot loader ([KD11CN](../kd11cn/README.md#stock-facts-dump-of-a-unit-on-11526-android-14-userdebug-slot-a)). To unlock it erases the projector.
 
@@ -68,12 +68,13 @@ Not needed for a start, and off with its reason in the menu: focus, zoom, lens s
 Stop at the first answer that is not the expected one: restart the projector, and it is back in its stock. Nobody stands in front of the lens, and the projector stands free with its vents open.
 
 1. **In the stock, only reading.** Set the light to level 5 in its settings. Note `cat /sys/class/jmgo_dlp/brightness` and `cat /sys/class/jmgo_fan/tachometer` after 10 and 20 minutes with a picture.
+   Then put it to sleep and press Home on the remote, and a volume key: does it wake?
 2. **The first start of Lumen**, somebody beside it, 5 minutes and no more. Wanted: a picture, and the fan turns (the tachometer, and the ear). Read the temperatures in Settings, Diagnostics each minute. A laser over 50 degrees, or a fan that stands still: pull the plug.
 3. **Back to the stock** by a restart. Its settings, its light and its picture are as before.
 4. **Twenty minutes with a picture**, the same reading as in step 1. Only if fan and temperatures are like those of the stock is there a step 5.
 5. **Sleep and wake** with the power key: the light goes off, and comes back a second after the wake. Both fans have to turn again: the tachometer as before the sleep. In standby an arrow key must not wake the projector.
 6. **The remote**: arrows, OK, back, home, volume, the settings key, the microphone. Then a restart into the stock, use the remote there, and start Lumen once more. If it does not answer within a minute, hold Settings and Menu
-   until the light of the remote blinks: "Remote connected" has to come within ten seconds. If not, `adb logcat -s LumenRemote` has the line `advert` that says what the remote sends.
+   until the light of the remote blinks: "Remote connected" has to come within fifteen seconds. If not, `adb logcat -s LumenRemote` has the line `advert` that says what the remote sends.
 7. **The light level**, one step down and back. It never gets brighter than at the start.
 8. **The picture rows**, first read against the settings of the stock, then contrast by ten and back.
 9. **The projection** (table, ceiling, rear), sound, Bluetooth, casting.

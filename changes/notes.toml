@@ -1822,14 +1822,14 @@ id = "kd21cn-first"
 day = "2026-12-28"
 for = "n5s-ultra"
 way = "live"
-en = "Nobody has started Lumen OS on this model yet. The app Lumen OS Live does not offer it before the first test. The fan and the lasers are driven by the system of JMGO, and nobody knows yet what they do under Lumen OS: stay beside the projector, start with five minutes, and pull the plug if the fan stops or the case gets hot. There is no eye protection, so nobody may stand in front of the lens."
-ru = "На этой модели Lumen OS ещё никто не запускал. Приложение Lumen OS Live не предлагает её до первой проверки. Вентилятором и лазерами управляет система JMGO, и пока неизвестно, как они ведут себя под Lumen OS: будьте рядом с проектором, начните с пяти минут и выдерните питание, если вентилятор остановился или корпус сильно нагрелся. Защиты глаз нет, поэтому перед объективом никого быть не должно."
+en = "Nobody has reported yet how Lumen OS starts on this model. The app Lumen OS Live does not offer it yet. The fan and the lasers are driven by the system of JMGO, and nobody knows yet what they do under Lumen OS: stay beside the projector, start with five minutes, and pull the plug if the fan stops or the case gets hot. There is no eye protection, so nobody may stand in front of the lens."
+ru = "Никто ещё не сообщил, как Lumen OS запускается на этой модели. Приложение Lumen OS Live её пока не предлагает. Вентилятором и лазерами управляет система JMGO, и пока неизвестно, как они ведут себя под Lumen OS: будьте рядом с проектором, начните с пяти минут и выдерните питание, если вентилятор остановился или корпус сильно нагрелся. Защиты глаз нет, поэтому перед объективом никого быть не должно."
 
 [[note]]
 id = "jmgo-remote"
 day = "2026-12-29"
 for = "jmgo n5s-ultra"
 from = "jmgo-remote-1229.md"
-en = "The JMGO remote pairs again after you have used it with the system of JMGO. Hold Settings and Menu on it, not Back and Home. The first setup now sees that the remote is connected."
-ru = "Пульт JMGO снова привязывается после того, как вы пользовались им в системе JMGO. Удерживайте на нём «Настройки» и «Меню», а не «Назад» и «Домой». Первая настройка теперь видит, что пульт подключён."
-short = ["The JMGO remote pairs again: hold Settings and Menu.", "Пульт JMGO снова привязывается: удерживайте «Настройки» и «Меню»."]
+en = "The JMGO remote should pair again after you have used it with the system of JMGO. Hold Settings and Menu on it, not Back and Home. The first setup should now see that the remote is connected. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Пульт JMGO должен снова привязываться после того, как вы пользовались им в системе JMGO. Удерживайте на нём «Настройки» и «Меню», а не «Назад» и «Домой». Первая настройка теперь должна видеть, что пульт подключён. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+short = ["To pair the JMGO remote again, hold Settings and Menu. Not tried yet.", "Чтобы снова привязать пульт JMGO, удерживайте «Настройки» и «Меню». Ещё не проверено."]
