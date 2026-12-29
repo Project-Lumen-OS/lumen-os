@@ -23,8 +23,8 @@ import org.lumen.remote.RemotePairing;
 
 /**
  * What Lumen Setup may ask of the hardware (core SetupBridge, apps/setup Bridge.java): autofocus, auto keystone, the corners, the manual focus and the switch of the auto
- * keystone after a move, all with the calls of the menu and no generic one. The stock of this family has no autofocus at power on, so the bridge does not name that toggle
- * and Setup hides its row. kst_fit answers "unsupported".
+ * keystone after a move, all with the calls of the menu and no generic one. The bridge does not name the autofocus at power on, so Setup hides its row: most stocks of this
+ * family have none, and where the menu has focus.on_power (the MIRA line) the switch is in the focus settings alone. kst_fit answers "unsupported".
  */
 public final class Mt9681SetupBridge extends SetupBridge {
     public Mt9681SetupBridge() {
