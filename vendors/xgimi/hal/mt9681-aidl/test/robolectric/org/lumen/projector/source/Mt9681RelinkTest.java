@@ -36,16 +36,19 @@ public final class Mt9681RelinkTest extends Mt9681Evening {
                 @Override public void pass(long ms) {
                     AppProcess.settle();
                     Mt9681Evening.pass(ms);
+                    AppProcess.settle();
                 }
 
                 @Override public void answers(int source, int edid) {
                     input(source);
                     FakeVendor.answers("getEdidVersion", edid);
                 }
+
+                @Override public void signal(int status) { FakeVendor.answers("getSignalStatus", status); }
             }, RELINK);
             FakeVendor.effect = call -> {
                 String[] w = call.split("[ ,]");
-                if (w[0].equals("switchInputSource")) relink.switched(Integer.parseInt(w[1]));
+                if (w[0].equals("switchInputSource")) FakeVendor.answers(w[0], relink.switched(Integer.parseInt(w[1])) ? 1 : 0);
                 else if (w[0].equals("setEdidVersion")) relink.edid(Integer.parseInt(w[1]));
             };
             evening.accept(relink);
@@ -64,6 +67,14 @@ public final class Mt9681RelinkTest extends Mt9681Evening {
     @Test public void aRestartThatAndroidTellsGetsItBefore() { everywhere(RelinkSession::aRestartThatAndroidTellsGetsItBefore); }
 
     @Test public void whatTheVendorDidNotTakeIsTriedAgainOnScreen() { everywhere(RelinkSession::whatTheVendorDidNotTakeIsTriedAgainOnScreen); }
+
+    @Test public void theHdmiAppHearsThatNothingComes() { everywhere(RelinkSession::theHdmiAppHearsThatNothingComes); }
+
+    @Test public void inDoubtThereIsAPicture() { everywhere(RelinkSession::inDoubtThereIsAPicture); }
+
+    @Test public void theStatusOfAnotherSourceSaysNothing() { everywhere(RelinkSession::theStatusOfAnotherSourceSaysNothing); }
+
+    @Test public void aChangeOfTheModeIsNoLostSignal() { everywhere(RelinkSession::aChangeOfTheModeIsNoLostSignal); }
 
     @Test public void whatAnOlderBuildOwesGoesToTheInputThatMissesIt() { everywhere(RelinkSession::whatAnOlderBuildOwesGoesToTheInputThatMissesIt); }
 }

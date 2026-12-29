@@ -89,6 +89,7 @@ final class HidlFamily implements GmpfFamily {
             case COLORS: return "g2 324";
             case STYLE: return "g2 298";
             case RESET: return "g2 278";
+            case SIGNAL: return "592";
             default: throw new AssertionError(g);
         }
     }
