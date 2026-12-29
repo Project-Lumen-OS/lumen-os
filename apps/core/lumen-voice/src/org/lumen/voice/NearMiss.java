@@ -71,11 +71,11 @@ final class NearMiss {
         return false;
     }
 
-    /** One letter is another one, of a long word two, of four letters one is lost; or the word only ends in another way, "открыли" for "открой". */
+    /** One letter is another one, of a long word with the same first letter two, of four letters one is lost; or the word only ends in another way, "открыли" for "открой". */
     private static boolean close(String heard, String usual) {
         int longer = Math.max(heard.length(), usual.length()), d = AppMatcher.distance(heard, usual);
         if (longer < 5) return longer == 4 && d == 1 && heard.length() == 3;
-        return d <= (longer < 7 ? 1 : 2) || d <= 3 && heard.regionMatches(0, usual, 0, 4);
+        return d <= (longer < 7 || heard.charAt(0) != usual.charAt(0) ? 1 : 2) || d <= 3 && heard.regionMatches(0, usual, 0, 4);
     }
 
     /** Only the last two letters of a longer word are others. */

@@ -137,4 +137,9 @@ final class CommandInTimeTest {
             }
         }
     }
+
+    /** Something followed the finished words and was lost: nobody knows what, so the words before it are no command any more. */
+    @Test void whatWasLostTakesTheWordsBeforeItAway() {
+        assertThat(play("1000 выключи проектор | 2500 = выключи проектор | 3500 через час | 4000 up | 4400 =").toString()).startsWith("[SILENCE");
+    }
 }

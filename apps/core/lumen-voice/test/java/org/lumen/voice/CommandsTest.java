@@ -228,7 +228,7 @@ final class CommandsTest {
             "звук на максимум | VOLUME_SET[100]",
             "прибавь громкость до максимума | VOLUME_SET[100]",
             "set the volume to maximum | VOLUME_SET[100]",
-            "убавь громкость на максимум | VOLUME_DOWN[2]",
+            "убавь громкость на максимум | UNKNOWN",
             "увеличь громкость | VOLUME_UP[2]",
             "уменьши звук | VOLUME_DOWN[2]",
             "lower the volume | VOLUME_DOWN[2]",
@@ -358,11 +358,11 @@ final class CommandsTest {
 
     private static boolean near(String said, String usual) { return NearMiss.of(said, List.of(usual), false, u -> new Commands.Cmd(CommandKind.PAUSE, null, 0)) != null; }
 
-    /** One word may be another one: by one letter, a long one by two, a short one by a lost letter, or by its end. */
+    /** One word may be another one: by one letter, a long one by two behind the first, a short one by a lost letter, or by its end. */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "word abc | word abx | false", "word abcd | word abcx | false", "word abcd | word abd | true", "word abc | word abcd | false", "word abcde | word abcdx | true", "word abcde | word xbcdx | false",
-            "word abcdef | word xbcdex | false", "word abcdefg | word xbcdefx | true", "word abcdefg | word xbxdefx | false", "word abcdef | word abcdxxx | true", "word abcdef | word abcdxxxx | false",
+            "word abcdef | word xbcdex | false", "word abcdefg | word axcdefx | true", "word abcdefg | word xbcdefx | false", "word abcdefg | word xbxdefx | false", "word abcdef | word abcdxxx | true", "word abcdef | word abcdxxxx | false",
             "word abcde fghij | word abcdx fghix | false", "word abcde | word abcde x | false", "word abcde | abcdx | false", "abcde | abcdx | false", "abc abcde | abc abcdx | false", "abcde # | abcdx 2 | false",
             "word abcde # | word abcdx 2 | true", "word abcde # | word abcdx | false", "word abcde # | word abcdx 2 2 | false", "word abcde # | word abcdx 2.5 | false", "word abcde fghij | word fghij fghij | false"})
     void oneWordMayBeMisheard(String usual, String said, boolean near) { assertThat(near(said, usual)).isEqualTo(near); }
@@ -443,4 +443,29 @@ final class CommandsTest {
         for (String said : new String[] {"выключи проектор", "останови", "стоп", "stop", "play", "home", "вперед", "выключи через час", "перемотай назад на минуту"}) assertWithMessage(said).that(Commands.unfinished(said)).isTrue();
         for (String said : new String[] {"пауза", "громкость двадцать процентов", "яркость на максимум", "таймер на 20 минут", "перемотай вперед", "hdmi 2", "включи форсаж 9", "громче", ""}) assertWithMessage(said).that(Commands.unfinished(said)).isFalse();
     }
+
+    /** One word of the volume, the sound, the autofocus or the keystone is no command when the sentence is about something else, about another time, or a question. */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "выключи звук кнопок", "отключить звук уведомлений", "выключи звук при включении", "mute the microphone", "mute notifications", "turn off the sound effects", "убавь звук кнопок",
+            "сделай звук кнопок тише", "сделай голос помощника потише", "make the notifications quieter", "raise the sound bar", "сделай вентилятор потише", "вентилятор тише", "make the fan quieter",
+            "почему стало тише", "звук тише чем обычно", "зачем ты сделал громче", "раньше было громче", "why is it quieter", "why did you turn it down", "why is the sound off", "почему фильм без звука",
+            "is it on mute", "undo mute", "сделай тише в десять вечера", "сделай тише завтра", "после рекламы сделай громче", "выключи звук после фильма", "turn it down tonight", "turn off the sound at ten",
+            "volume up at ten", "тише воды ниже травы", "тише едешь дальше будешь", "громче чем бомбы", "louder than words", "a quieter place", "mute swan", "ни громче ни тише", "сделай громче ой то есть тише",
+            "сбросить трапецию", "сброс коррекции трапеции", "отменить коррекцию трапеции", "отмените коррекцию трапеции", "верни трапецию как была", "reset the keystone", "undo keystone", "remove keystone",
+            "ручная коррекция трапеции", "включи ручную коррекцию трапеции", "настрой трапецию вручную", "настройки трапеции", "manual keystone", "auto keystone at power on", "keystone settings", "площадь трапеции",
+            "отменить автофокус", "остановить автофокус", "undo autofocus", "автофокус отключен", "умный автофокус", "включи автофокус при включении", "autofocus at power on", "почему автофокус сбивается",
+            "мягкость на максимум", "поставь мягкость на двадцать", "make it tighter", "turn it to three"})
+    void aWordOfACommandIsNotTheCommand(String said) {
+        assertWithMessage(said).that(Commands.parse(said).kind).isAnyOf(CommandKind.UNKNOWN, CommandKind.SEARCH, CommandKind.OPEN_APP, CommandKind.SECTION, CommandKind.SCREEN);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "сделай звук чуть потише | VOLUME_DOWN[2]", "сделай еще немного громче | VOLUME_UP[2]", "громче громче | VOLUME_UP[2]", "сделай фильм погромче | VOLUME_UP[2]", "убавь звук на ютубе | VOLUME_DOWN[2]",
+            "убавь звук телевизора | VOLUME_DOWN[2]", "make the tv a bit louder | VOLUME_UP[2]", "turn it down a lot | VOLUME_DOWN[5]", "turn the music up | VOLUME_UP[2]", "a bit quieter | VOLUME_DOWN[2]", "volume up | VOLUME_UP[2]",
+            "выключи звук фильма | MUTE", "заглуши | MUTE", "mute the tv | MUTE", "без звука | MUTE", "включи звук фильма | UNMUTE", "включи звук музыки | UNMUTE", "turn on the movie sound | UNMUTE",
+            "звук кино | CHOICE(sound.mode=movie)", "автокоррекция | KEYSTONE", "включи автокоррекцию трапеции | KEYSTONE", "исправь трапецию | KEYSTONE", "fix the keystone | KEYSTONE", "auto keystone | KEYSTONE",
+            "включи автофокус | AUTOFOCUS", "сфокусируй изображение | AUTOFOCUS", "наведи резкость | AUTOFOCUS", "run autofocus | AUTOFOCUS"})
+    void theWholeSentenceIsTheCommand(String said, String command) { means(said, command); }
 }

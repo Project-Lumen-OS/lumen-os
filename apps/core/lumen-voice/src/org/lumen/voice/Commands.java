@@ -91,16 +91,24 @@ public final class Commands {
     /** Words that count anywhere in a sentence, but not in the name of something that is looked for. */
     private static final String ANYWHERE = "^(?!(?:найди|найти|поищи|поиск|хочу посмотреть|хочу смотреть|посмотреть|открой|запусти|search|find|play|open|launch|i want to watch) "
             + "|(?:включи|покажи|turn on|show|watch) (?:me )?(?:the )?(?:фильм|сериал|мультфильм|movie|film|series)\\b).*?";
-    /** ... and not in a sentence that turns it off, or that is about something else than the volume. */
-    private static final String NOT_OFF = "^(?!.*\\b(?:выключи|отключи|отмени|убери|сбрось|останови|закрой|off|disable|cancel|stop|close)\\b)",
-            NOT_ELSE = NOT_OFF + "(?!.*\\b(?:ярк|ярч|темн|резк|четк|контраст|свет|таймер|bright|dark|sharp|contrast|light|timer))";
+    /** What starts the autofocus and the keystone. "Manual", "at power on" and "reset" are in none of their sentences. */
+    private static final String DO = "сделай|включи|запусти|выполни|наведи|настрой|подстрой|поправь|исправь|проверь|run|start|do|fix|correct|turn on";
+    /** Whose sound it is, when it is that of the film. */
+    private static final String OF_IT = "(?: (?:фильма?|кино|видео|музыки|телевизора|проектора|на ютубе))?";
+    private static final String LITTLE = "(?:(?:еще|чуть|немного|немножко|намного|гораздо|сильно) )*", BIT = "(?: a (?:bit|little|lot))?";
+
+    /** The volume one way: "сделай звук чуть потише", "убавь громкость", "make it a bit quieter", "turn the music down". */
+    private static String louder(String ru, String verbs, String en, String way) {
+        String it = "(?:звук|громкость|музыку|фильм|видео|телевизор|проектор)", the = "(?:it|the (?:volume|sound|music|tv|movie))";
+        return "^(?:(?:с?делай |давай )?" + LITTLE + "(?:" + it + " )?" + LITTLE + "(?:по)?" + ru + "(?: (?:по)?" + ru + ")*(?: " + it + ")?" + OF_IT
+                + "|(?:" + verbs + ") " + LITTLE + "(?:the )?" + VOLUME + "(?: немного| чуть чуть| сильно)?" + OF_IT + BIT
+                + "|(?:make " + the + " )?(?:a (?:bit|little|lot) |much )?" + en + "(?: please)?|(?:the )?(?:volume|sound) " + way + BIT + "|turn " + the + " " + way + BIT + "|turn " + way + "(?: the (?:volume|sound|music|tv|movie))?" + BIT + ")$";
+    }
     /** Said in front of a command or in it, it is none. "Don't" has lost its apostrophe here. */
     private static final Pattern NOT = Pattern.compile("\\b(?:не|нет|нельзя|никогда|хватит|перестань|прекрати|not|no|never|dont|\\w+n t)\\b", U);
     /** Not now, but in a while: only the timer can do that. */
     private static final Pattern LATER = Pattern.compile("\\bчерез (?:\\d|час|пол|минут|секунд|пар|неск)|\\bin (?:\\d|half|an? (?:hour|minute|few|couple))", U);
     private static final String LIGHT = "(?:яркость|brightness)", PICTURE = "(?: изображения| картинки| экрана| of the picture)?", VOLUME = "(?:громкость|звук|volume|sound)";
-    /** After "turn up": the volume is meant, and not the bass. */
-    private static final String ALL_OF_IT = "(?: the (?:volume|sound|music|tv|movie))?(?: a (?:bit|little|lot))?$";
     private static final String MOST = "максимум\\w*|максимальн\\w*|полн(?:ую|ая)|maximum|max|full", LEAST = "минимум\\w*|минимальн\\w*|minimum|min";
     private static final String OFF = "^(?:выключи|отключи|убери|останови|turn off|switch off|disable|stop) (?:the )?";
     private static final String ON = "^(?:(?:включи|включить|поставь|сделай|переключи(?:сь)?(?: на)?|давай|хочу|turn on|switch to|switch on|set|use) )?(?:the )?";
@@ -142,12 +150,13 @@ public final class Commands {
         rule(SET + VOLUME + "(?: на| в| to| at)? (\\d+)" + PER_CENT + "$", (t, m) -> new Cmd(CommandKind.VOLUME_SET, null, number(m)));
         end(VOLUME, MORE, "up", MOST, CommandKind.VOLUME_SET, null, 100);
         end(VOLUME, LESS, "down", LEAST, CommandKind.VOLUME_SET, null, 0);
-        rule("^(?:(?:turn|" + MORE + "|" + LESS + ") )?(?:(?:up|down) )?(?:the )?(?:it|" + VOLUME + ")(?: up| down)? (?:до|to) (\\d+)" + PER_CENT + "$", (t, m) -> new Cmd(CommandKind.VOLUME_SET, null, number(m)));
-        rule("^(включи звук|верни звук|unmute|sound on|turn on the sound|turn the sound on|turn off mute)$", CommandKind.UNMUTE);
-        rule(ANYWHERE + "\\b(без звука|выключи звук|отключи звук|sound off|turn off the (?:sound|volume)|turn the (?:sound|volume) off|^silence$)\\b", CommandKind.MUTE);
-        rule(NOT_OFF + ANYWHERE + "\\b(заглуши|mute)\\b", CommandKind.MUTE);
-        rule(NOT_ELSE + ANYWHERE + "\\b(?:погромче|громче|(?:" + MORE + ") (?:the )?" + VOLUME + "|louder|volume up|turn it up|turn up" + ALL_OF_IT + ")\\b", (t, m) -> new Cmd(CommandKind.VOLUME_UP, null, steps(t)));
-        rule(NOT_ELSE + ANYWHERE + "\\b(?:потише|тише|(?:" + LESS + ") (?:the )?" + VOLUME + "|quieter|volume down|turn it down|turn down" + ALL_OF_IT + ")\\b", (t, m) -> new Cmd(CommandKind.VOLUME_DOWN, null, steps(t)));
+        rule("^(?=.*\\b(?:up|down|" + MORE + "|" + LESS + "|" + VOLUME + ")\\b)(?:(?:turn|" + MORE + "|" + LESS + ") )?(?:(?:up|down) )?(?:the )?(?:it|" + VOLUME + ")(?: up| down)? (?:до|to) (\\d+)" + PER_CENT + "$", (t, m) -> new Cmd(CommandKind.VOLUME_SET, null, number(m)));
+        // whole sentences: what is said beside them is about another sound, another time, or a question ("why is it quieter")
+        rule("^(?:(?:включи|верни) (?:звук|музыку)" + OF_IT + "|unmute|sound on|turn on the (?:movie |music )?sound|turn the sound on|turn off mute)$", CommandKind.UNMUTE);
+        rule("^(?:(?:выключи|отключи) (?:весь )?(?:звук|музыку)" + OF_IT + "|заглуши(?: звук" + OF_IT + "| все)?|без звука|sound off|turn off the (?:sound|volume)|turn the (?:sound|volume) off|"
+                + "mute(?: it| (?:the )?(?:sound|volume|tv|music|movie))?|silence)$", CommandKind.MUTE);
+        rule(louder("громче", MORE, "louder", "up"), (t, m) -> new Cmd(CommandKind.VOLUME_UP, null, steps(t)));
+        rule(louder("тише", LESS, "quieter", "down"), (t, m) -> new Cmd(CommandKind.VOLUME_DOWN, null, steps(t)));
         // media
         rule("^(пауза|поставь на паузу|на паузу|останови|стоп|pause|stop)$", CommandKind.PAUSE);
         rule("^(продолжи|продолжить|играй|воспроизведи|сними с паузы|play|resume|continue)$", CommandKind.PLAY);
@@ -176,9 +185,10 @@ public final class Commands {
         rule("^(?:переключи(?:сь)? на |включи |открой |switch to |open )?(?:the )?(?:(\\d) (?:вход|источник|hdmi)|(?:вход|input) (\\d)|(?:the )?(\\d) input)$",
                 (t, m) -> new Cmd(CommandKind.INPUT, null, Integer.parseInt(m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3))));
         // projector
-        rule(NOT_OFF + ANYWHERE + "\\b(?:автофокус\\w*|autofocus|auto focus|сфокусируй\\w*|наведи резкость)\\b", CommandKind.AUTOFOCUS);
+        rule("^(?:(?:" + DO + ") )?(?:the )?(?:автофокус(?:ировк[ау])?|autofocus|auto focus)" + PICTURE + "$|^наведи резкость" + PICTURE + "$|^сфокусируй(?:ся)?(?: изображение| картинку| экран)?$", CommandKind.AUTOFOCUS);
         rule("^(?:(?:включи|сделай|наведи|настрой|подстрой|поправь|исправь|проверь) )?фокус(?: экрана| изображения| картинки| проектора)?$|^(?:(?:fix|adjust|set) )?(?:the )?focus(?:ed)?(?: the (?:picture|image|screen|projector))?$", CommandKind.AUTOFOCUS);
-        rule(NOT_OFF + ANYWHERE + "\\b(трапеци|(?:выр[оа]?вн\\w*|поправь|исправь) (?:картинку|изображение|экран)|keystone|straighten)", CommandKind.KEYSTONE);
+        rule("^(?:(?:" + DO + ") )?(?:the )?(?:(?:авто ?)?трапеци[юя]|(?:авто ?)?коррекци[юя] трапеции|авто ?коррекци[юя]|(?:auto(?:matic)? )?keystone(?: correction)?)" + PICTURE + "$|"
+                + "^(?:выровняй|выравнивай|выровни|вырвни|выравни|поправь|исправь) (?:картинку|изображение|экран)$|^straighten(?: up)? the (?:picture|image|screen)$", CommandKind.KEYSTONE);
         // modes: the sound first, its words are the longer ones
         mode(FeatureId.SOUND_MODE, "(?:звука?|sound)", "кино|фильма?|movie|cinema", "movie");
         mode(FeatureId.SOUND_MODE, "(?:звука?|sound)", "музык\\w*|music", "music");
@@ -303,6 +313,7 @@ public final class Commands {
     /** {@code said} may be the beginning of another command: it ends in a number, "выключи проектор" may go on with "через час" and "стоп" with "таймер". */
     static boolean unfinished(String said) {
         String plain = Spoken.plain(Spoken.normalize(said));
+        if (plain.matches(".* (?:на|до|to|by|for)")) return true;
         return switch (parse(said).kind) {
             case VOLUME_SET, LIGHT_SET, TIMER, FORWARD, BACK -> MORE_TO_COME.matcher(plain).find();
             case SLEEP -> true;

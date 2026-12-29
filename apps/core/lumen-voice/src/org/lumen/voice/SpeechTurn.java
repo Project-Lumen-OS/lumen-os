@@ -260,7 +260,7 @@ public final class SpeechTurn {
     void heard(String text) {
         if (!on) return;
         if (!blank(text)) last = text;
-        else if (last != null && listener.unfinished(said())) last = null;
+        else if (last != null && listener.unfinished(said())) last = before = null;   // something followed the words before, and nobody knows what
         if (last == null) {
             failed(End.SILENCE);
         } else if (held && clock.now() - downAt < HELD_MAX_MS && listener.settled(said()) < 0) {

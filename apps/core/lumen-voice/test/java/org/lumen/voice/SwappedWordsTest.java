@@ -45,13 +45,13 @@ final class SwappedWordsTest {
 
     /** The first one that fits what is done is what has to be said for it. */
     private static final List<Deed> DEEDS = List.of(
-            new Deed("VOLUME_UP.*", "громче|погромче|louder|" + MORE + " (звук|громкость)|(volume|it|turn) up", NOT_VOLUME),
-            new Deed("VOLUME_DOWN.*", "тише|потише|quieter|" + LESS + " (звук|громкость)|(volume|it|turn) down", NOT_VOLUME),
+            new Deed("VOLUME_UP.*", "громче|погромче|louder|" + MORE + " (звук|громкость)|(volume|sound|music|movie|tv|it|turn) up", NOT_VOLUME),
+            new Deed("VOLUME_DOWN.*", "тише|потише|quieter|" + LESS + " (звук|громкость)|(volume|sound|music|movie|tv|it|turn) down", NOT_VOLUME),
             new Deed("VOLUME_SET\\[100]", VOLUME + ".*(максимум|maximum)|(максимум|maximum) " + VOLUME, NOT_VOLUME + "|" + LESS + "|down"),
             new Deed("VOLUME_SET", VOLUME + ".*(минимум|minimum)|(минимум|minimum) " + VOLUME, NOT_VOLUME + "|" + MORE + "|up"),
             new Deed("VOLUME_SET.*", VOLUME + ".* 20?", NOT_VOLUME),
-            new Deed("MUTE", "(выключи|отключи) звук|mute|sound off|turn off the (sound|volume)|turn the (sound|volume) off", "off mute"),
-            new Deed("UNMUTE", "включи звук|unmute|sound on|turn on the sound|turn off mute", "выключи|отключи"),
+            new Deed("MUTE", "(выключи|отключи) (звук|музыку)|mute|sound off|turn off the (sound|volume)|turn the (sound|volume) off", "off mute"),
+            new Deed("UNMUTE", "включи (звук|музыку)|unmute|sound on|turn on the sound|turn off mute", "выключи|отключи"),
             new Deed("LIGHT_UP.*", "ярче|brighter|" + MORE + " яркость|brightness up|up the brightness", NOT_LIGHT + "|down"),
             new Deed("LIGHT_DOWN.*", "темнее|darker|" + LESS + " яркость|brightness down|down the brightness", NOT_LIGHT + "|up"),
             new Deed("LIGHT_SET\\(%\\)\\[100]", LIGHT + ".*(максимум|maximum)|(максимум|maximum) " + LIGHT, NOT_LIGHT + "|" + LESS + "|down"),
