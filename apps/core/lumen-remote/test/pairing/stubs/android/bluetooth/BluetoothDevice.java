@@ -14,13 +14,14 @@ public class BluetoothDevice {
     public static final int BOND_NONE = 10, BOND_BONDING = 11, BOND_BONDED = 12;
     public static final int TRANSPORT_AUTO = 0, TRANSPORT_BREDR = 1, TRANSPORT_LE = 2;
     public static final int PAIRING_VARIANT_PIN = 0, PAIRING_VARIANT_PASSKEY_CONFIRMATION = 2, PAIRING_VARIANT_CONSENT = 3;
-    public final String addr; public String name; public int bond = BOND_NONE; public boolean connected; public int battery = -1;
+    public final String addr; public String name; public int bond = BOND_NONE; public boolean connected, encrypted; public int battery = -1;
     public BluetoothDevice(String addr, String name) { this.addr = addr; this.name = name; }
     public String getAddress() { return addr; }
     public String getName() { return name; }
     public String getAlias() { return name; }
     public int getBondState() { return bond; }
     public boolean isConnected() { return connected; }
+    public boolean isEncrypted() { return connected && encrypted; }
     public int getBatteryLevel() { return battery; }
     public int getType() { return 2; }
     public static final int PHY_LE_1M_MASK = 1;

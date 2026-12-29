@@ -78,6 +78,9 @@ public final class RemotePairing {
     // ---- state, lumen-remote thread only (except the volatile ones, read by the scan and by state())
     private static PairingWindow sWindow;
     private static BondPause sPause;
+    private static SilentLinks sSilent;
+    /** The remote whose link came up last. */
+    private static BluetoothDevice sLinked;
     /** The current window; MANUAL also widens what the scan lets through. */
     private static volatile Mode sMode = Mode.IDLE;
     private static volatile Bond sBond;
@@ -93,6 +96,7 @@ public final class RemotePairing {
     private static final Runnable EVALUATE = RemotePairing::evaluate;
     private static final Runnable BOND_TIMEOUT = RemotePairing::bondTimeout;
     private static final Runnable REPAIR_CHECK = RemotePairing::repairCheck;
+    private static final Runnable LINK_CHECK = RemotePairing::linkCheck;
 
     private RemotePairing() {}
 
@@ -107,6 +111,7 @@ public final class RemotePairing {
         sH = SafeHandler.newThread("lumen-remote");
         sWindow = new PairingWindow();
         sPause = new BondPause();
+        sSilent = new SilentLinks();
         sBluetooth = new Bluetooth(app);
         sRemotes = new BondedRemotes(app);
         sHidLink = new HidLink(app, sH, sBluetooth, sRemotes);
@@ -435,6 +440,22 @@ public final class RemotePairing {
         sH.postDelayed(BOND_TIMEOUT, BOND_TIMEOUT_MS);
     }
 
+    /** SilentLinks.LOOK_MS after the link of a bonded remote came up: one with the keys of another system loses its bond, and the scan sees it then. */
+    private static void linkCheck() {
+        BluetoothDevice d = sLinked;
+        if (d == null || busy() || d.getBondState() != BluetoothDevice.BOND_BONDED || !BondedRemotes.linked(d)) return;
+        String addr = d.getAddress();
+        boolean encrypted = BondedRemotes.encrypted(d);
+        if (!encrypted) Log.i(TAG, "the link of " + addr + " is up for " + SilentLinks.LOOK_MS / 1000 + " s and not encrypted");
+        if (!sSilent.dead(addr, encrypted)) return;
+        sSilent.forget();
+        sRemotes.remember(addr);   // it may come back in a RECOVER window
+        boolean ok = false;
+        try { ok = d.removeBond(); } catch (Throwable t) { Log.w(TAG, "removeBond: " + t); }
+        Log.i(TAG, "bonded " + addr + " does not answer our keys, it was paired with another system: removeBond -> " + ok);
+        if (ok && !sReminder.open()) notify(pairHint(), 0);
+    }
+
     // =================================================================== a bond
 
     private static void bond(BluetoothDevice d, String name) {
@@ -613,6 +634,9 @@ public final class RemotePairing {
                             sCandidate.linked();
                         }
                         if (!remote) return;
+                        sLinked = d;
+                        sH.removeCallbacks(LINK_CHECK);
+                        sH.postDelayed(LINK_CHECK, SilentLinks.LOOK_MS);
                         evaluateIn(1_000);                    // the policy again
                         stateChanged();
                         // the HID input device comes up a moment after the ACL link: report it again
@@ -621,6 +645,7 @@ public final class RemotePairing {
                     }
                     case BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
                         if (!remote) return;
+                        if (d.equals(sLinked)) sH.removeCallbacks(LINK_CHECK);
                         evaluateIn(1_000);
                         stateChanged();
                     }

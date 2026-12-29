@@ -14,6 +14,7 @@ into each projector app by a recipe line (image-plan/README-apps.md).
 | `RemoteScan` | the radio of it: the one LE scan, how often it may start, what it lets through |
 | `PairingWindow` | when it looks for a remote and how hard the radio does it (plain rules) |
 | `RepairCandidate`, `BondPause` | was a bonded remote reset or does it only wake up; which address is left alone after failures (plain rules) |
+| `SilentLinks` | does a bonded remote have the keys of another system: its links come up and are never encrypted. Its bond goes, and it pairs again when its keys are held (plain rule) |
 | `BondedRemotes`, `HidLink`, `Bluetooth` | which bonded device is the remote, its input device and battery; its connection; the adapter and the permissions |
 | `RemoteReminder`, `LostRemote` | when the user is reminded of a remote that does not answer, and the plain rule of it |
 | `RemoteFirmware`, `FocusGuide` | what kind the remote in use is, by its firmware string over GATT, and the picture of its focus key that follows from it (`vendors/xgimi/remotes/focus_guide.tsv`) |

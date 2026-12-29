@@ -10,6 +10,20 @@ final class RemoteRulesTest {
     private static final String A = "F4:22:7A:00:00:01", B = "F4:22:7A:00:00:02";
     private static final long MINUTE = 60_000;
 
+    // ------------------------------------------------------------------ SilentLinks
+    @Test void twoSilentLinksInARowSayThatTheKeysAreThoseOfAnotherSystem() {
+        SilentLinks l = new SilentLinks();
+        assertThat(l.dead(A, false)).isFalse();
+        assertThat(l.dead(A, true)).isFalse();
+        assertThat(l.dead(A, false)).isFalse();
+        assertThat(l.dead(B, false)).isFalse();
+        assertThat(l.dead(A, false)).isFalse();
+        assertThat(l.dead(A, false)).isTrue();
+        l.forget();
+        assertThat(l.dead(A, false)).isFalse();
+        assertThat(l.dead(A, false)).isTrue();
+    }
+
     // ------------------------------------------------------------------ RepairCandidate
     /** The pairing advertisement of the stock: a link that comes and breaks is no sign of a waking remote. */
     @Test void aMarkedOneIsPairedThoughItsLinksCome() {
