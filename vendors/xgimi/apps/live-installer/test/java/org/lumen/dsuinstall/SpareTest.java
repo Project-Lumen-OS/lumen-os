@@ -217,14 +217,36 @@ final class SpareTest {
         Files.delete(s.d.f(s.d.byName("cache")).toPath());
         assertThat(refusal(s)).isEqualTo("super: there is no partition cache");
         s = play6();
-        s.d.props.put("ro.vendor.build.version.incremental", "v1.8.127");
-        assertThat(refusal(s)).startsWith("revision: ");
+        s.d.props.put("ro.vendor.build.version.incremental", "v1.1.10");
+        assertThat(refusal(s)).startsWith("revision: G0058 on stock 1.1.10: it is the firmware of the G0080");
         s = play6();
         s.d.props.put("ro.xgimi.product.name", "Product_other");
         assertThat(refusal(s)).startsWith("product: ");
         s = play6();
         s.d.props.put("ro.lumen.device", "z9x");
         assertThat(refusal(s)).startsWith("image: ");
+    }
+
+    /** One image serves every code of the Play 6. A pair of a code and a stock that nobody has started yet gets the check and the dry run, one with the firmware of a sister nothing. */
+    @Test
+    void everyCodeHasItsAnswer() throws Exception {
+        for (Revisions.Row row : Revisions.rows) {
+            if (!row.profile.equals("play6")) continue;
+            OneHalf s = play6();
+            s.d.props.put("ro.boot.xgimi.modelname", row.model);
+            s.d.props.put("ro.vendor.build.version.incremental", "v" + row.version);
+            s.d.props.put("ro.xgimi.product.name", String.valueOf(row.product));
+            s.put(Profile.XGIMICONFIG + "/" + row.model + "/system.ini", new byte[1]);
+            byte[] sup = s.disk("super"), cache = s.disk("cache");
+            String id = s.check();
+            assertWithMessage(row + "").that(id.isEmpty()).isEqualTo(row.verdict == RevisionVerdict.REFUSE);
+            assertWithMessage(row + "").that(s.d.prop("sys.lumen.dsu.live")).isEqualTo(row.verdict == RevisionVerdict.LIVE ? "1" : "0");
+            if (row.verdict == RevisionVerdict.LIVE) continue;
+            if (!id.isEmpty()) assertWithMessage(row + "").that(s.run("dry", id)).isEqualTo(0);
+            assertWithMessage(row + "").that(s.run("install", id.isEmpty() ? "0".repeat(64) : id)).isEqualTo(1);
+            assertWithMessage(row + "").that(s.disk("super")).isEqualTo(sup);
+            assertWithMessage(row + "").that(s.disk("cache")).isEqualTo(cache);
+        }
     }
 
     /** a table that somebody has changed is no table of the stock */
