@@ -12,12 +12,12 @@ package org.lumen.tvinput;
  *       xhplayer / XGIMI Home MstPlayManager.checkSignalSourceVersionP: {@code getInputState(id) == 0});</li>
  *   <li>a CEC device on the port: a source, or an audio system (an ARC / eARC soundbar, an AVR), whose HDMI output
  *       may send no +5V at all;</li>
- *   <li>a stable signal: a session of ours shows a picture from it.</li>
+ *   <li>a stream: a session of ours has it open.</li>
  * </ul>
- * Rules in order: no input yet -> {@link #UNKNOWN}; a picture -> {@link #ON}; a CEC source in standby (or listed while
+ * Rules in order: no input yet -> {@link #UNKNOWN}; a stream with a signal, which is a picture -> {@link #ON}; a CEC source in standby (or listed while
  * +5V is gone and it is not waking: a source going to sleep drops +5V before its power status says so) ->
- * {@link #ASLEEP}; +5V -> {@link #ON}, {@link #NO_SIGNAL} while a session gets no video; a source still listed ->
- * {@link #NO_SIGNAL}; an audio system -> {@link #ASLEEP} in standby, else {@link #ON}; else
+ * {@link #ASLEEP}; +5V -> {@link #ON}, {@link #NO_SIGNAL} while a session gets no video; a source still listed or
+ * a stream -> {@link #NO_SIGNAL}; an audio system -> {@link #ASLEEP} in standby, else {@link #ON}; else
  * {@link #DISCONNECTED}.
  *
  * <p>The name: the user's label of the input, else the source's (brand or its own CEC name), else the audio system's
@@ -38,19 +38,20 @@ final class PortRule {
     /**
      * {@code inputState}: the port input's framework state; {@code source} / {@code sourcePower}: a CEC source
      * listed on the port and its power status; {@code audio} / {@code audioPower}: an audio system listed there;
-     * {@code picture}: a session on the port shows video; {@code noSignal}: a session on it reports none.
+     * {@code stream}: a session on the port has its stream open; {@code noSignal}: a session on it has no video, with a stream
+     * because the vendor says that nothing comes from the source.
      */
     static int classify(boolean portKnown, int inputState, boolean source, int sourcePower, boolean audio,
-            int audioPower, boolean picture, boolean noSignal) {
+            int audioPower, boolean stream, boolean noSignal) {
         if (!portKnown) return UNKNOWN;
-        if (picture) return ON;
+        if (stream && !noSignal) return ON;
         boolean fiveVolt = inputState == TIF_CONNECTED;
         if (source) {
             if (standby(sourcePower)) return ASLEEP;
             if (!fiveVolt && sourcePower != POWER_TRANSIENT_TO_ON) return ASLEEP;
         }
         if (fiveVolt) return noSignal ? NO_SIGNAL : ON;
-        if (source) return NO_SIGNAL;
+        if (source || stream) return NO_SIGNAL;
         if (audio) return standby(audioPower) ? ASLEEP : ON;
         return DISCONNECTED;
     }

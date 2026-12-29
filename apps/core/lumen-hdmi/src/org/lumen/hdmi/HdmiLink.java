@@ -32,6 +32,11 @@ public final class HdmiLink {
     public static final long NO_LOCK_MS = 10_000;
     /** At most this many relinks per boot (every HDMI session gets at most one). */
     public static final int MAX_PER_BOOT = 3;
+    /**
+     * Nothing from the source, without a break, this long before the HDMI app says "No signal". A source that changes its mode sends
+     * nothing for a moment too (an RS30 with a PS5: 3.4 s).
+     */
+    public static final long NO_SIGNAL_MS = 5_000;
     /** The flipped EDID stays this long before the user's version goes back (500 ms HPD low plus the EDID read). */
     public static final long FLIP_HOLD_MS = 2_000;
 
@@ -51,6 +56,16 @@ public final class HdmiLink {
     /** Uptime since which the vendor reports no picture without a break; 0 = it does not (now). */
     public static long noPictureSince(long since, int status, long now) {
         return since(since, noPicture(status), now);
+    }
+
+    /** As {@link #noPictureSince}, for a source that sends nothing at all. An unstable signal is one: in doubt there is a picture. */
+    public static long noSignalSince(long since, int status, long now) {
+        return since(since, status == NO_PICTURE, now);
+    }
+
+    /** Nothing has come {@code since} then (0 = something has), for long enough to say so. */
+    public static boolean noSignal(long since, long now) {
+        return since > 0 && now - since >= NO_SIGNAL_MS;
     }
 
     /**

@@ -248,6 +248,21 @@ public final class ViewerTest {
         assertThat(viewer.get().isFinishing()).isFalse();
     }
 
+    /** The stream is open, and then the session hears that nothing comes from the source. The first sign of a signal takes the card away, without a look at the port. */
+    @Test public void aSourceThatSendsNothing() {
+        port(PortState.NO_SIGNAL);
+        Picture.callback.onVideoAvailable("in1");
+        AppProcess.settle();
+        assertThat(says()).doesNotContain("status_no_signal");
+        Picture.callback.onVideoUnavailable("in1", TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN);
+        AppProcess.settle();
+        assertThat(says()).containsAtLeast("status_no_signal", "HDMI 1");
+        pass(60_000);
+        assertThat(viewer.get().isFinishing()).isFalse();
+        Picture.callback.onVideoAvailable("in1");
+        assertThat(says()).doesNotContain("status_no_signal");
+    }
+
     /** Another input is opened before the first one was read: the banner is that of the new one, and it comes though a name changed after it was asked for. */
     @Test public void theBannerIsThatOfTheInputOnScreen() {
         pass(5_000);

@@ -42,6 +42,8 @@ public final class Mt9681RelinkTest extends Mt9681Evening {
                     input(source);
                     FakeVendor.answers("getEdidVersion", edid);
                 }
+
+                @Override public void signal(int status) { FakeVendor.answers("getSignalStatus", status); }
             }, RELINK);
             FakeVendor.effect = call -> {
                 String[] w = call.split("[ ,]");
@@ -64,6 +66,12 @@ public final class Mt9681RelinkTest extends Mt9681Evening {
     @Test public void aRestartThatAndroidTellsGetsItBefore() { everywhere(RelinkSession::aRestartThatAndroidTellsGetsItBefore); }
 
     @Test public void whatTheVendorDidNotTakeIsTriedAgainOnScreen() { everywhere(RelinkSession::whatTheVendorDidNotTakeIsTriedAgainOnScreen); }
+
+    @Test public void theHdmiAppHearsThatNothingComes() { everywhere(RelinkSession::theHdmiAppHearsThatNothingComes); }
+
+    @Test public void inDoubtThereIsAPicture() { everywhere(RelinkSession::inDoubtThereIsAPicture); }
+
+    @Test public void aChangeOfTheModeIsNoLostSignal() { everywhere(RelinkSession::aChangeOfTheModeIsNoLostSignal); }
 
     @Test public void whatAnOlderBuildOwesGoesToTheInputThatMissesIt() { everywhere(RelinkSession::whatAnOlderBuildOwesGoesToTheInputThatMissesIt); }
 }

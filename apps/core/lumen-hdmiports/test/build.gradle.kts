@@ -4,7 +4,8 @@
 //                    of a port, their words and its name
 //   robolectricTest  GameDevicesTest, the consoles in the framework's device list, and ShownPortsTest, which ports are on
 //                    screen and how a change arrives: HdmiPorts over the real provider of the HDMI app (apps/tvinput
-//                    HdmiStateProvider) and over the answers of older ones
+//                    HdmiStateProvider) and over the answers of older ones; SignalTest, a source that sends nothing: from HdmiPorts
+//                    through the provider to the session and what its viewer hears
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")

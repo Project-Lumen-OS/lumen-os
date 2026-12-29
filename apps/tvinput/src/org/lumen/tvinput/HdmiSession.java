@@ -16,6 +16,9 @@ import android.view.Surface;
 
 import org.lumen.parental.Door;
 
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
+
 /**
  * One TvView <-> one HDMI port. Video goes through the vendor sideband stream:
  * Hardware.setSurface(surface, config) -> TvInputHardwareImpl -> TvInputHal.addOrUpdateStream ->
@@ -35,12 +38,22 @@ import org.lumen.parental.Door;
  * <p>A session is a way to an input too: any app with a TvView can open one, not only our viewer. So one that the child lock does not let in at once
  * ({@link HdmiDoor#session}) takes no hardware, has no picture and no sound, moves no CEC source and switches no source of the vendor, which follows
  * the hardware. It asks when it is tuned.
+ *
+ * <p>An open stream is a picture, unless the vendor says that nothing comes from the source ({@link #onSignal}): then the viewer hears that there is no
+ * video, and the stream stays open, so the picture is there with the signal. That word may never cover a picture. It is of the session that is
+ * open when it comes, it ends after {@value #NO_SIGNAL_HOLD_MS} ms unless it is said again (the projector app may have died), and with another
+ * cable. Where nobody says it, an open stream is a picture.
  */
 final class HdmiSession extends TvInputService.Session {
     private static final String TAG = "LumenHdmiSession";
 
     /** Main-thread only: the session that the framework last made "main" (TvView.setMain). */
     private static HdmiSession sMainSession;
+
+    /** The projector app says it again every 2 s while it holds (HdmiRelink). */
+    private static final long NO_SIGNAL_HOLD_MS = 7_000;
+    /** Those that are not released. */
+    private static final Set<HdmiSession> sSessions = new CopyOnWriteArraySet<>();
 
     private final Context mContext;
     private final String mInputId;
@@ -65,6 +78,9 @@ final class HdmiSession extends TvInputService.Session {
     private boolean mReleased;
     private boolean mTuned;
     private boolean mStreaming;
+    /** The vendor says that nothing comes from the source. */
+    private boolean mNoSignal;
+    private final Runnable mSignalUnknown = Safe.wrap(TAG, "signal unknown", () -> signal(false));
     /** This session is counted as streaming in HdmiStateProvider (worker thread). */
     private boolean mCountedStreaming;
     /** This session is counted as "no signal" in HdmiStateProvider (worker thread; PortState NO_SIGNAL). */
@@ -106,6 +122,7 @@ final class HdmiSession extends TvInputService.Session {
                         // JNI already closed every open stream of this device and bumped the config
                         // generation (JTvInputHal onStreamConfigurationsChanged); reopen below.
                         setStreaming(false);
+                        mNoSignal = false;                         // that was the cable before
                         apply("configs");
                     });
                 }
@@ -125,6 +142,7 @@ final class HdmiSession extends TvInputService.Session {
         mPortId = hw.getHdmiPortId();
         mCecDeviceId = cecDeviceId;
         mLocked = !let;
+        sSessions.add(this);
         if (let) post("acquire", this::acquire);
     }
 
@@ -149,7 +167,22 @@ final class HdmiSession extends TvInputService.Session {
         }
     }
 
+    /** Any thread: the vendor says that nothing comes from the source at {@code port} ({@code none}), or that is not so or not known. */
+    static void onSignal(int port, boolean none) {
+        for (HdmiSession s : sSessions) if (s.mPortId == port) s.post("signal", () -> s.signal(none));
+    }
+
     // ------------------------------------------------------------------ worker thread
+
+    private void signal(boolean none) {
+        mWorker.removeCallbacks(mSignalUnknown);
+        if (mReleased) return;
+        if (none) mWorker.postDelayed(mSignalUnknown, NO_SIGNAL_HOLD_MS);
+        if (none == mNoSignal) return;
+        mNoSignal = none;
+        Log.i(TAG, mInputId + (none ? ": no signal" : ": a signal, or not known"));
+        notifyState();
+    }
 
     private void acquire() {
         if (mReleased || mHardware != null) return;
@@ -181,10 +214,7 @@ final class HdmiSession extends TvInputService.Session {
         apply("acquired");
     }
 
-    /**
-     * Worker thread: mStreaming plus HdmiStateProvider's per-port "streams" count (the
-     * projector's CEC unattended check asks whether an HDMI picture is up).
-     */
+    /** Worker thread: mStreaming plus HdmiStateProvider's per-port count of open streams. */
     private void setStreaming(boolean on) {
         mStreaming = on;
         boolean want = on && !mReleased;
@@ -297,9 +327,9 @@ final class HdmiSession extends TvInputService.Session {
 
     private void notifyState() {
         if (!mTuned || mReleased) return;
-        // No signal (PortState): the hardware is ours but no stream config came or the stream did not open.
-        setNoSignal(!mStreaming && mHardware != null && (pickConfig(mConfigs) == null || mSurface != null));
-        if (mStreaming) {
+        // No signal (PortState): the hardware is ours but no stream config came, the stream did not open, or nothing comes from the source.
+        setNoSignal(mStreaming ? mNoSignal : mHardware != null && (pickConfig(mConfigs) == null || mSurface != null));
+        if (mStreaming && !mNoSignal) {
             notifyVideoAvailable();
         } else if (mHardware == null) {
             notifyVideoUnavailable(mLostToOtherClient
@@ -317,6 +347,8 @@ final class HdmiSession extends TvInputService.Session {
     private void releaseOnWorker() {
         if (mReleased) return;
         mReleased = true;
+        sSessions.remove(this);
+        mWorker.removeCallbacks(mSignalUnknown);
         TvInputManager.Hardware hw = mHardware;
         if (hw != null) {
             // Close the HAL stream first: TvInputHardwareImpl.release() only drops the audio patch

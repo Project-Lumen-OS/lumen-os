@@ -39,6 +39,16 @@ public final class HdmiLinkTest {
     }
 
     @Test
+    void nothingComesFromTheSource() {
+        check(HdmiLink.noSignalSince(0, 1, 100) == 100 && HdmiLink.noSignalSince(50, 1, 100) == 50, "the clock starts and keeps its start");
+        for (int s : new int[] {2, 3, 0, HdmiLink.UNKNOWN}) check(HdmiLink.noSignalSince(50, s, 100) == 0, s + " may be a picture");
+        check(!HdmiLink.noSignal(0, 100_000), "something has come");
+        // RS30 with a PS5, 2026-12-25: the game mode went off, status 1 at 02:59:07.6, stable at 02:59:11
+        check(!HdmiLink.noSignal(7_600, 11_100), "a source that changes its mode");
+        check(HdmiLink.noSignal(7_600, 12_600), "5 s");
+    }
+
+    @Test
     void readsOnlyWithoutAStablePicture() {
         // signal reads: only while the picture is not known to be stable (stock xhplayer asks only without a signal)
         check(!HdmiLink.readDue(3), "a stable picture: no read");

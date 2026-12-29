@@ -141,6 +141,18 @@ public final class HdmiPorts {
         return ok(call(c, "set_hdmi_pref", BOOT_SOURCE, v));
     }
 
+    /**
+     * For the app that reads the vendor: nothing comes from the source at {@code port}, which is on screen ({@code none}), or that is not so or
+     * not known. The HDMI app then shows "No signal" over its black picture. It forgets it after a few seconds, so it is told again while it
+     * holds. Worker thread; false when nobody took it.
+     */
+    public static boolean tellSignal(Context c, int port, boolean none) {
+        Bundle v = new Bundle();
+        v.putInt("port", port);
+        v.putBoolean("none", none);
+        return ok(call(c, "set_signal", null, v));
+    }
+
     private static boolean ok(Bundle r) {
         return r != null && r.getBoolean("ok", false);
     }

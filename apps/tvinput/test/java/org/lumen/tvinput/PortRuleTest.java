@@ -64,6 +64,21 @@ public final class PortRuleTest {
                 .that(PortRule.classify(true, TIF_STANDBY, true, STANDBY, false, UNKNOWN, true, false)).isEqualTo(PortRule.ON);
     }
 
+    /** The vendor says that nothing comes from the source, and the stream stays open for it. */
+    @Test
+    void aStreamWithoutASignal() {
+        assertWithMessage("+5V, no CEC -> no signal")
+                .that(PortRule.classify(true, TIF_CONNECTED, false, UNKNOWN, false, UNKNOWN, true, true)).isEqualTo(PortRule.NO_SIGNAL);
+        assertWithMessage("a source that is on -> no signal")
+                .that(PortRule.classify(true, TIF_CONNECTED, true, ON, false, UNKNOWN, true, true)).isEqualTo(PortRule.NO_SIGNAL);
+        assertWithMessage("a source in standby -> asleep, OK wakes it")
+                .that(PortRule.classify(true, TIF_CONNECTED, true, STANDBY, false, UNKNOWN, true, true)).isEqualTo(PortRule.ASLEEP);
+        assertWithMessage("a source that never gave +5V is not gone: nobody goes home while it changes its mode")
+                .that(PortRule.classify(true, TIF_STANDBY, false, UNKNOWN, false, UNKNOWN, true, true)).isEqualTo(PortRule.NO_SIGNAL);
+        assertWithMessage("a soundbar alone on the port -> no signal")
+                .that(PortRule.classify(true, TIF_STANDBY, false, UNKNOWN, true, ON, true, true)).isEqualTo(PortRule.NO_SIGNAL);
+    }
+
     @Test
     void nothingThere() {
         // nothing on the port

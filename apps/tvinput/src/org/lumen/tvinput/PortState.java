@@ -28,7 +28,7 @@ import java.util.function.Supplier;
  * CONNECTED_STANDBY when it does not; the vendor HAL reports cable status unknown or connected, and no vendor node
  * exposes +5V at runtime, so there is no other cable signal), the CEC device list of HdmiControlService (fresh on every
  * computation) with the source and the audio system (ARC / eARC soundbar, AVR) on the port and their power status,
- * and our sessions (HdmiStateProvider counts: streaming, no signal).
+ * and our sessions (HdmiStateProvider counts: stream open, no signal).
  *
  * <p>Why "no +5V while listed" is asleep for a source: a source going to sleep drops +5V at once, but its CEC power
  * status can stay "on" for a while. On Android 14 a TV-side app cannot send &lt;Give Device Power Status&gt; on its own
@@ -126,9 +126,10 @@ final class PortState {
             s.title = PortRule.title(custom == null ? null : custom.toString(), s.device != null,
                     s.brand != null ? s.brand.name : Brands.realName(s.device), Brands.realName(s.audio));
             s.inputState = HdmiInputs.stateOf(c, s.portInputId);
-            s.picture = HdmiStateProvider.streaming(s.port);
+            boolean stream = HdmiStateProvider.streaming(s.port), noSignal = HdmiStateProvider.noSignal(s.port);
+            s.picture = stream && !noSignal;
             s.state = PortRule.classify(s.portInputId != null, s.inputState, s.device != null, s.power(),
-                    s.audio != null, s.audioPower(), s.picture, HdmiStateProvider.noSignal(s.port));
+                    s.audio != null, s.audioPower(), stream, noSignal);
         } catch (Throwable t) {
             Log.w(TAG, "of(" + inputId + "): " + t);
         }

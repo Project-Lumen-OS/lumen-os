@@ -49,6 +49,8 @@ public abstract class RelinkTrace extends MenuSession {
                 answer(Get.SOURCE, source);
                 answer(Get.EDID, version);
             }
+
+            @Override public void signal(int status) { answer(Get.SIGNAL, status); }
         }, RELINK);
         family.tables(Model.of(model));
         Vendor.effect = call -> {
@@ -71,6 +73,12 @@ public abstract class RelinkTrace extends MenuSession {
     @Test public final void aRestartThatAndroidTellsGetsItBefore() { relink.aRestartThatAndroidTellsGetsItBefore(); }
 
     @Test public final void whatTheVendorDidNotTakeIsTriedAgainOnScreen() { relink.whatTheVendorDidNotTakeIsTriedAgainOnScreen(); }
+
+    @Test public final void theHdmiAppHearsThatNothingComes() { relink.theHdmiAppHearsThatNothingComes(); }
+
+    @Test public final void inDoubtThereIsAPicture() { relink.inDoubtThereIsAPicture(); }
+
+    @Test public final void aChangeOfTheModeIsNoLostSignal() { relink.aChangeOfTheModeIsNoLostSignal(); }
 
     @Test public final void whatAnOlderBuildOwesGoesToTheInputThatMissesIt() { relink.whatAnOlderBuildOwesGoesToTheInputThatMissesIt(); }
 }

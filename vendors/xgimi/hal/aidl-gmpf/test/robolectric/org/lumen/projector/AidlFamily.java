@@ -77,6 +77,7 @@ final class AidlFamily implements GmpfFamily {
             case COLORS: return "GmTv 118";
             case STYLE: return "GmTv 148";
             case RESET: return "GmTv 164";
+            case SIGNAL: return "GmTv 106";
             case FORMAT_3D: return "Display 24";        // the 3D of Lumen Core: it has no row, and the keystone asks for it
             default: return null;                       // no sound enhancement, no Ultra 120 Hz
         }
