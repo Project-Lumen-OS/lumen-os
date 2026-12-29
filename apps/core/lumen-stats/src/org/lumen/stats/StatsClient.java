@@ -52,7 +52,7 @@ public final class StatsClient {
     }
 
     /**
-     * An event ping of the Live way (Ping.EVENT_LIVE_INSTALL from Lumen OS Live), sent on the caller's thread: the
+     * An event ping of the Live way (those of an installation from Lumen OS Live), sent on the caller's thread: the
      * caller runs it off the main thread and waits for it before the restart. A fresh random id, nothing kept. True when a server took it.
      */
     public static boolean sendEvent(Context c, String event, Release rel) {

@@ -4,6 +4,9 @@ package org.lumen.setup.net;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiConfiguration;
 
+import org.lumen.system.HotspotRules;
+
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -125,6 +128,11 @@ public final class WifiUtil {
                 break;
         }
         return c;
+    }
+
+    /** Whether a network can have this name. Its spaces belong to it, also those at its ends. */
+    public static boolean name(String ssid) {
+        return !ssid.isEmpty() && ssid.getBytes(StandardCharsets.UTF_8).length <= HotspotRules.NAME_MAX_BYTES;
     }
 
     /** Whether a network of this security can have this password: at least 8 characters for WPA2, any for WPA3, 63 at most. */

@@ -119,7 +119,7 @@ module = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/build-i
 size = '89508'
 sha256 = 'e9a4c4c457a703c96d94132963f03b528c5cd03619ee23a5bfd5504c6d7caafe'
 args = 'dtb_at=0x23000000 wdt=60 prepare=keepmmc upll_on=1 utmi_on=1 optee_off=1 mma_keep=1'
-# sha256 of the kernel in the boot image of v1.7.116, the one that it was tried with
+# sha256 of the kernels in the boot images of v1.7.116, the one that it was tried with, v1.8.127 and v1.1.10
 kernels = 'be3b90775602341aef21e266871b0e0458f3376eee6e6f2968b90da172d4388b 7ea0deacf4dd55deda62ea3004fb447f923db85cb96232679218338ed954aaa7 2e1b04fd2d38db0c3a8f1d8a1df233b12ff5a56a1f3219ab8cadbbd4f405c502'
 # the service that runs the script of the app, and the one that feeds the watchdog
 keep = 'debugserver gmpf_main'

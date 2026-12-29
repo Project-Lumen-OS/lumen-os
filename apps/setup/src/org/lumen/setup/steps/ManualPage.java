@@ -90,8 +90,8 @@ final class ManualPage {
     }
 
     private void submit() {
-        String ssid = name.getText().toString().trim();
-        if (ssid.isEmpty() || ssid.length() > 32) {
+        String ssid = name.getText().toString();
+        if (!WifiUtil.name(ssid)) {
             say(R.string.net_ssid_hint);
             name.requestFocus();
             return;

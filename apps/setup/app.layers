@@ -14,6 +14,8 @@ file      apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java src/org
 file      apps/core/lumen-remote/src/org/lumen/remote/RemoteKind.java src/org/lumen/remote/RemoteKind.java
 file      apps/core/lumen-remote/src/org/lumen/remote/RemoteMatch.java src/org/lumen/remote/RemoteMatch.java
 file      apps/core/lumen-remote/src/org/lumen/remote/RemoteAdvert.java src/org/lumen/remote/RemoteAdvert.java
+# where the answer about the anonymous statistics is stored (StatisticsConsent)
+module    lumen-privacy
 # the one QR code of every Lumen app: Alice and the Google help page
 module    lumen-qr
 top       apps/setup

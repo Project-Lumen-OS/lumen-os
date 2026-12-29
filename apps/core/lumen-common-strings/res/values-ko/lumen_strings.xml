@@ -24,7 +24,7 @@
     <string name="lumen_apps">앱</string>
     <string name="lumen_ask_before_connecting">연결 전에 묻기</string>
     <string name="lumen_aspect_ratio">화면 비율</string>
-    <string name="lumen_at_every_start_and_once">켤 때마다 그리고 하루 한 번: 모델, 버전, 빌드, 업데이트 정보, 국가, 무작위 설치 번호, 일련번호(서버는 해시만 저장). IP 주소는 저장되지 않습니다.</string>
+    <string name="lumen_at_every_start_and_once">켤 때마다 그리고 하루 한 번: 모델, 버전, 빌드, 업데이트 정보, 국가, 무작위 설치 번호, 일련번호로 만든 4자리 코드(번호를 알아낼 수 없음). IP 주소는 저장되지 않습니다.</string>
     <string name="lumen_at_least_8_characters">8자 이상</string>
     <string name="lumen_audio_format">오디오 형식</string>
     <string name="lumen_auto">자동</string>

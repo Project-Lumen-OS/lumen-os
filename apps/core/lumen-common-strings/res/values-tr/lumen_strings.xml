@@ -24,7 +24,7 @@
     <string name="lumen_apps">Uygulamalar</string>
     <string name="lumen_ask_before_connecting">Bağlanmadan önce sor</string>
     <string name="lumen_aspect_ratio">En boy oranı</string>
-    <string name="lumen_at_every_start_and_once">Her açılışta ve günde bir kez: model, sürüm, derleme, güncelleme bilgileri, ülke, rastgele bir kurulum numarası ve seri numarası (sunucu yalnızca karma değerini saklar). IP adresiniz saklanmaz.</string>
+    <string name="lumen_at_every_start_and_once">Her açılışta ve günde bir kez: model, sürüm, derleme, güncelleme bilgileri, ülke, rastgele bir kurulum numarası ve seri numarasından üretilen, geri çevrilemeyen 4 karakterlik bir kod. IP adresiniz saklanmaz.</string>
     <string name="lumen_at_least_8_characters">En az 8 karakter</string>
     <string name="lumen_audio_format">Ses biçimi</string>
     <string name="lumen_auto">Otomatik</string>

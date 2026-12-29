@@ -18,8 +18,8 @@ module    lumen-common-strings
 # the statistics choice kept for the installed system (Choice), the unit in place of the serial (UnitId), the switch "No contact
 # with Lumen servers" (NoContact)
 module    lumen-privacy
-# the one statistics ping of Lumen OS Live, at Restart after the install (StatsClient.sendEvent). File by file: an app with the
-# module lumen-stats asks for the consent of the installed system (consent=statistics), this one has a switch of its own
+# the two statistics messages of an installation, when it begins and when it is done (InstallNews, StatsClient.sendEvent). File by file: an
+# app with the module lumen-stats asks for the consent of the installed system (consent=statistics), and this one says on its screen what it sends
 file      apps/core/lumen-stats/src/org/lumen/stats/Ping.java src/org/lumen/stats/Ping.java
 file      apps/core/lumen-stats/src/org/lumen/stats/Post.java src/org/lumen/stats/Post.java
 file      apps/core/lumen-stats/src/org/lumen/stats/Device.java src/org/lumen/stats/Device.java

@@ -11,9 +11,14 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.lumen.privacy.StatisticsConsent;
 import org.lumen.projector.CallProvider;
 import org.lumen.projector.home.LauncherSwitcher;
+import org.lumen.stats.Ping;
+import org.lumen.stats.StatsJob;
 import org.lumen.system.HomeApp;
+
+import java.util.List;
 
 /**
  * Lumen OS 1.0 SetupBridge (setup/bridge_api.md): Lumen Setup (org.lumen.setup) and Lumen Home
@@ -30,7 +35,7 @@ import org.lumen.system.HomeApp;
  * {@code <caller> <method> -> <ok|err> <ms>} (the 1-2 Hz state polls only when they fail).
  *
  * <b>Methods</b>: ping, remote_state, hal_state, af_run, kst_auto, kst_fit, kst_manual, focus_manual,
- * toggles_get, toggle_set, set_device_name, set_launcher, feature. Deliberately NOT offered: any generic
+ * toggles_get, toggle_set, set_device_name, set_launcher, feature, stats, setup_over. Deliberately NOT offered: any generic
  * HAL code / transact, calibration, factory or gyro calls, manual focus motor runs from another
  * process (manual focus stays inside ManualFocusWindow with its watchdog), Bluetooth bond / unbond.
  */
@@ -93,6 +98,12 @@ public abstract class SetupBridge extends CallProvider {
                 b.putBoolean("enabled", false);                            // none of those that the first setup may ask for ("alice") is there yet
                 yield b;
             }
+            case "stats" -> statistics(app);
+            // nothing is sent before that, and the job of this start has run already
+            case "setup_over" -> {
+                StatsJob.schedule(app);
+                yield ok();
+            }
             default -> err("unsupported");
         };
     }
@@ -144,6 +155,18 @@ public abstract class SetupBridge extends CallProvider {
         }
         Log.i(tag, "device name set (" + n.length() + " chars)");
         return ok();
+    }
+
+    /**
+     * The question of the setup: {@code on}, what it shows, and {@code available}, false where this app may never send and an answer would change
+     * nothing. Lumen Setup stores the answer itself.
+     */
+    private static Bundle statistics(Context app) {
+        List<String> apps = StatisticsConsent.apps();
+        Bundle b = ok();
+        b.putBoolean("available", Ping.configured() && apps != null && apps.contains(app.getPackageName()));
+        b.putBoolean("on", StatisticsConsent.offered(app));
+        return b;
     }
 
     // ------------------------------------------------------------------ replies

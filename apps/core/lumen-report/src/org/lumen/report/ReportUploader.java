@@ -24,9 +24,9 @@ import javax.net.ssl.SSLSocketFactory;
 import org.lumen.privacy.OneConnection;
 
 /**
- * One HTTPS POST of the report zip to the report server (ReportUrl). Sends only the zip and five headers: the format
+ * One HTTPS POST of the report zip to the report server (ReportUrl). Sends only the zip and its headers: the format
  * version, the random install id of the reports (not the serial, not the statistics id), the Lumen OS version, the
- * model codename and why the report was made. No redirects are followed (a redirect could leave https). The server
+ * model codename, why the report was made, and while the statistics are on the unit of the projector (UnitId, never the serial). No redirects are followed (a redirect could leave https). The server
  * answers {"code":"LR-1A2B3C", ...}. One upload is cut after deadlineMs: a connection that freezes half way (networks
  * in Russia do that to every Cloudflare address after about 20 KB) then fails in seconds, and uploadAny tries the
  * next address. Plain Java.
@@ -67,8 +67,17 @@ final class ReportUploader {
     private volatile PartUpload parts;
     private volatile boolean aborted;
 
+    /** The unit of the projector, "" for none. */
+    private final String unit;
+
     ReportUploader(BooleanSupplier noContact) {
+        this(noContact, "");
+    }
+
+    /** {@code unit}: with which projector the server counts the reports of this upload, "" for none. */
+    ReportUploader(BooleanSupplier noContact, String unit) {
         this.noContact = noContact;
+        this.unit = unit;
     }
 
     /** Before every address and every request: nothing goes out while the switch is on; a switch that cannot be read counts as on. */
@@ -134,6 +143,9 @@ final class ReportUploader {
         }
 
         void header(String name, String value) { c.setRequestProperty(name, value); }
+
+        /** The unit (UnitId: 4 hex digits). Anything else is no unit, and the server would refuse the report for it. */
+        void unit(String unit) { if (unit != null && unit.matches("[0-9a-f]{4}")) header("X-Lumen-Unit", unit); }
 
         /**
          * Any thread. The sockets go first: a write that hangs on a frozen network ignores a polite close (the JDK's SSL
@@ -323,7 +335,7 @@ final class ReportUploader {
     /** localHttp: host tests may use http://127.0.0.1 */
     String parts(List<String> urls, File zip, String installId, String version, String model, ReportKind kind,
                  Progress p, boolean localHttp) throws IOException {
-        PartUpload pu = new PartUpload(installId, version, model, kind.wire, "", localHttp, noContact);
+        PartUpload pu = new PartUpload(installId, version, model, kind.wire, unit, localHttp, noContact);
         parts = pu;
         try {
             if (aborted) throw new CanceledException();
@@ -352,6 +364,7 @@ final class ReportUploader {
         if (url == null || !url.startsWith("https://")) throw new UploadException(ReportFailure.REJECTED, "no https url");
         allowed(noContact);
         Post one = new Post(url, "application/zip", installId, version, model, kind.wire);
+        one.unit(unit);
         post = one;
         Answer a;
         try {

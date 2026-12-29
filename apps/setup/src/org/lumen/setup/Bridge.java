@@ -27,6 +27,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * to Bluetooth bonding itself: it only sends these named methods. There is no generic call; the
  * method set below is the whole surface, so no calibration or factory code is reachable from here.
  *
+ * The end of the setup ({@link #setupOverSync}) is told to the updater too, for one of the two sends the statistics.
+ *
  * Every call runs on a worker thread with a timeout (default 1.5 s) and always yields a non-null
  * Bundle with "ok" (boolean); on failure "err" is one of the bridge errors or
  * missing | timeout | exception | null.
@@ -36,10 +38,15 @@ public final class Bridge {
     public static final String PERMISSION = "org.lumen.projector.permission.SETUP_BRIDGE";
     public static final String ACTION_STATE = "org.lumen.projector.action.SETUP_STATE";
     public static final int API = 1;
+    /** The updater (StateProvider), which the projector app cannot speak for. */
+    static final String UPDATER = "org.lumen.updater";
 
     public static final long TIMEOUT_MS = 1500;
     /** set_launcher waits for RoleManager's callback inside LumenProjector. */
     public static final long LAUNCHER_TIMEOUT_MS = 6000;
+
+    /** The updater does not run by itself, so its process starts for the question. */
+    private static final long UPDATER_TIMEOUT_MS = 6000;
 
     public static final String M_PING = "ping";
     public static final String M_REMOTE_STATE = "remote_state";
@@ -54,10 +61,13 @@ public final class Bridge {
     public static final String M_SET_DEVICE_NAME = "set_device_name";
     public static final String M_SET_LAUNCHER = "set_launcher";
     public static final String M_FEATURE = "feature";
+    public static final String M_STATS = "stats";
+    public static final String M_SETUP_OVER = "setup_over";
 
     private static final Set<String> METHODS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             M_PING, M_REMOTE_STATE, M_HAL_STATE, M_AF_RUN, M_KST_AUTO, M_KST_FIT, M_KST_MANUAL,
-            M_FOCUS_MANUAL, M_TOGGLES_GET, M_TOGGLE_SET, M_SET_DEVICE_NAME, M_SET_LAUNCHER, M_FEATURE)));
+            M_FOCUS_MANUAL, M_TOGGLES_GET, M_TOGGLE_SET, M_SET_DEVICE_NAME, M_SET_LAUNCHER, M_FEATURE,
+            M_STATS, M_SETUP_OVER)));
 
     /** Toggle names of toggles_get / toggle_set that the wizard shows (subset of the bridge's). */
     public static final String T_POWER_ON_AF = "POWER_ON_AF";
@@ -93,12 +103,12 @@ public final class Bridge {
         return b;
     }
 
-    private static Bundle doCall(Context c, String method, String arg, Bundle extras) {
+    private static Bundle doCall(Context c, String authority, String method, String arg, Bundle extras) {
         if (!METHODS.contains(method)) return fail("denied");
         ContentResolver cr = c.getApplicationContext().getContentResolver();
         ContentProviderClient cpc = null;
         try {
-            cpc = cr.acquireUnstableContentProviderClient(AUTHORITY);
+            cpc = cr.acquireUnstableContentProviderClient(authority);
             if (cpc == null) return fail("missing");
             Bundle b = cpc.call(method, arg, extras);
             return b == null ? fail("null") : b;
@@ -112,9 +122,13 @@ public final class Bridge {
 
     /** Blocking call with a timeout. Never call on the main thread. */
     public static Bundle callSync(Context c, String method, String arg, Bundle extras, long timeoutMs) {
+        return callSync(c, AUTHORITY, method, arg, extras, timeoutMs);
+    }
+
+    private static Bundle callSync(Context c, String authority, String method, String arg, Bundle extras, long timeoutMs) {
         long t0 = SystemClock.elapsedRealtime();
         Bundle r;
-        Future<Bundle> f = POOL.submit(() -> doCall(c, method, arg, extras));
+        Future<Bundle> f = POOL.submit(() -> doCall(c, authority, method, arg, extras));
         try {
             r = f.get(timeoutMs, TimeUnit.MILLISECONDS);
         } catch (java.util.concurrent.TimeoutException e) {
@@ -127,7 +141,9 @@ public final class Bridge {
         return r;
     }
 
-    private static boolean polled(String method) { return M_HAL_STATE.equals(method) || M_REMOTE_STATE.equals(method) || M_PING.equals(method); }
+    private static boolean polled(String method) {
+        return M_HAL_STATE.equals(method) || M_REMOTE_STATE.equals(method) || M_PING.equals(method) || M_STATS.equals(method);
+    }
 
     /**
      * Async call; the callback runs on the main thread exactly once (result or timeout). A state that is polled is not asked for again while
@@ -149,7 +165,7 @@ public final class Bridge {
         };
         MAIN.postDelayed(timeout, timeoutMs);
         POOL.execute(() -> {
-            Bundle r = doCall(c, method, arg, extras);
+            Bundle r = doCall(c, AUTHORITY, method, arg, extras);
             OWED.remove(method);
             MAIN.post(() -> {
                 if (done.compareAndSet(false, true)) {
@@ -200,6 +216,21 @@ public final class Bridge {
     }
 
     public static void feature(Context c, String name, Callback cb) { call(c, M_FEATURE, name, null, TIMEOUT_MS, cb); }
+
+    /**
+     * The question about the anonymous statistics: {@code on} is what it shows, without {@code available} there is nothing to ask. The answer does
+     * not go this way ({@link SetupState#storeStatistics}).
+     */
+    public static void stats(Context c, Callback cb) { call(c, M_STATS, null, null, TIMEOUT_MS, cb); }
+
+    /**
+     * The first setup is over: before that nothing of the statistics is sent. The updater sends them, or the projector app where there is none,
+     * and each of them knows which. False: neither has heard it, and their jobs find it out some minutes later.
+     */
+    public static boolean setupOverSync(Context c) {
+        boolean projector = ok(callSync(c, M_SETUP_OVER, null, null, TIMEOUT_MS));
+        return ok(callSync(c, UPDATER, M_SETUP_OVER, null, null, UPDATER_TIMEOUT_MS)) || projector;
+    }
 
     /** 1..32 chars after trimming, as the bridge requires. Returns null when invalid. */
     public static String cleanName(String name) {

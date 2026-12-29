@@ -24,7 +24,7 @@
     <string name="lumen_apps">Застосунки</string>
     <string name="lumen_ask_before_connecting">Питати перед підключенням</string>
     <string name="lumen_aspect_ratio">Співвідношення сторін</string>
-    <string name="lumen_at_every_start_and_once">Під час кожного ввімкнення і раз на день: модель, версія, збірка, відомості про оновлення, країна, випадковий номер встановлення та серійний номер (сервер зберігає лише його хеш). Ваша IP-адреса не зберігається.</string>
+    <string name="lumen_at_every_start_and_once">Під час кожного ввімкнення і раз на день: модель, версія, збірка, відомості про оновлення, країна, випадковий номер встановлення та код із 4 знаків, зроблений із серійного номера: назад у номер він не перетворюється. Ваша IP-адреса не зберігається.</string>
     <string name="lumen_at_least_8_characters">Щонайменше 8 символів</string>
     <string name="lumen_audio_format">Формат звуку</string>
     <string name="lumen_auto">Автоматично</string>

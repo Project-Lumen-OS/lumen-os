@@ -15,15 +15,20 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.media.AudioManager;
+import android.os.Bundle;
 import android.os.PersistableBundle;
 import android.os.PowerManager;
+import android.provider.Settings;
 
 import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.lumen.privacy.StatisticsConsent;
+import org.lumen.stats.Ping;
 import org.robolectric.Robolectric;
 import org.robolectric.shadows.ShadowJobService;
+import org.robolectric.shadows.ShadowSystemProperties;
 
 /**
  * What the updater does by itself in each of its modes: it looks for updates, tells, loads and installs no more than the
@@ -106,6 +111,37 @@ public final class AutomaticUpdateTest extends OnAProjector {
     }
 
     /** What a projector does whose user never chose. */
+    /** Who wants no updates is still counted, once a day, as the switch of the statistics says. */
+    @Test
+    public void offStillSendsTheStatistics() {
+        String server = Ping.URLS[0];
+        Ping.URLS[0] = "https://127.0.0.1:1/ping";                     // a test is no projector: nothing gets out
+        try {
+            inMode(AutoMode.OFF);
+            run(CHECK);
+            assertWithMessage("the setup is not over").that(Store.get(p.app).statsTry()).isEqualTo(0);
+            ShadowSystemProperties.override(StatisticsConsent.APPS_PROP, p.app.getPackageName());
+            for (String flag : new String[] {Settings.Secure.USER_SETUP_COMPLETE, Settings.Secure.TV_USER_SETUP_COMPLETE})
+                Settings.Secure.putInt(p.app.getContentResolver(), flag, 1);
+            run(CHECK);
+            assertThat(Store.get(p.app).statsTry()).isGreaterThan(0);
+        } finally {
+            Ping.URLS[0] = server;
+            ShadowSystemProperties.override(StatisticsConsent.APPS_PROP, "");
+        }
+    }
+
+    /** The end of the first setup is a start for the statistics. Android runs the job when there is a network, however late that is. */
+    @Test
+    public void theEndOfTheSetupStartsTheStatistics() {
+        shadowOf(p.app).grantPermissions(Ota.PERM_STATE);
+        Bundle said = Robolectric.setupContentProvider(StateProvider.class, "org.lumen.updater").call("setup_over", null, null);
+        assertThat(said.getBoolean("ok")).isTrue();
+        JobInfo stats = jobs().getAllPendingJobs().stream().filter(j -> j.getId() == 7707).findFirst().get();
+        assertThat(stats.getNetworkType()).isEqualTo(JobInfo.NETWORK_TYPE_ANY);
+        assertThat(stats.getMaxExecutionDelayMillis()).isEqualTo(0);
+    }
+
     @Test
     public void itOnlyTells() {
         p.release("1.0.11", null).publish();

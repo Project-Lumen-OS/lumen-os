@@ -4,8 +4,8 @@
 //                    the recorded sequences of a check, a dry run and an install (SequenceTest, test/recorded)
 //                    and the readers of the formats of a stock system. It needs mke2fs. RealStockTest wants files of real projectors
 //   robolectricTest  on Android 14 without a device (test/robolectric): its texts (InstallerTextsTest), its screens in every
-//                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest), and the entry on the home
-//                    screen (OfferReceiverTest)
+//                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest), what the server hears of
+//                    one (InstallNewsTest), and the entry on the home screen (OfferReceiverTest)
 //   pitCheck         whether the tests see a guard that is gone (pit-equivalents.tsv has the proofs of what no test can see)
 // What the scripts of an image and erofs-utils say about what it writes is asked in :ota-image, which gets these classes as "written" (Written).
 plugins {
@@ -15,6 +15,12 @@ plugins {
 }
 
 lumen.app("LumenDsuInstall", "g0111")
+
+// the installer tells the server of the project that an installation begins and that it is done. A test is no installation: nothing gets out
+tasks.withType<Test>().configureEach {
+    systemProperty("https.proxyHost", "127.0.0.1")
+    systemProperty("https.proxyPort", "1")
+}
 
 // the server that redirects, of the tests of lumen-download, and the made-up super and file systems of lumen-areas
 sourceSets.test { java { srcDirs(listOf("lumen-download", "lumen-areas").map { lumen.core(it).resolve("test/support") })

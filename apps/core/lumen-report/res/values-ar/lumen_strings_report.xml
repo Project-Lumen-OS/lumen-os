@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">لا يُرسل أبدًا</string>
     <string name="lumen_report_exc_accounts">الحسابات وعناوين البريد الإلكتروني وأرقام الهواتف</string>
     <string name="lumen_report_exc_network">أسماء شبكات Wi-Fi وعناوين IP وMAC</string>
-    <string name="lumen_report_exc_serial">الرقم التسلسلي: يُستخدم بدلًا منه معرّف عشوائي لجهاز العرض هذا</string>
+    <string name="lumen_report_exc_serial">الرقم التسلسلي: يُستخدم بدلًا منه معرّف عشوائي لجهاز العرض هذا. عند تفعيل الإحصاءات يُرسل أيضًا رمز من 4 أحرف لا يمكن استنتاج الرقم منه</string>
     <string name="lumen_report_exc_apps">سجلات التطبيقات التي ثبّتّها بنفسك</string>
     <string name="lumen_report_exc_files">الصور والملفات وكلمات المرور</string>
     <string name="lumen_report_footer">يُحتفَظ بالتقرير لمدة 30 يومًا، ولا يمكن فتحه إلا لمطوّر Lumen OS.</string>

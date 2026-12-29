@@ -84,6 +84,7 @@
     <string name="done_google">Conta do Google</string>
     <string name="done_not_signed_in">Sem login</string>
     <string name="done_tz_detected">%1$s (detectado)</string>
+    <string name="done_stats_what">O modelo, a versão do Lumen OS, o país, dois códigos que não revelam o número de série e, depois de uma falha, um registro sem dados pessoais. Assim vemos em quais projetores o Lumen OS é usado e o que consertar primeiro.</string>
     <string name="done_start">Começar</string>
     <string name="done_offline_hint">Sem internet: faça login no Google e defina o fuso horário depois nas configurações.</string>
     <string name="done_offline_hint_nogms">Sem internet: defina o fuso horário depois nas configurações.</string>

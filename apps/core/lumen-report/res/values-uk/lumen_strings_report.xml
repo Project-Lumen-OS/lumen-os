@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">Ніколи не надсилається</string>
     <string name="lumen_report_exc_accounts">Облікові записи, адреси ел. пошти та номери телефонів</string>
     <string name="lumen_report_exc_network">Назви мереж Wi-Fi, IP- та MAC-адреси</string>
-    <string name="lumen_report_exc_serial">Серійний номер: замість нього випадковий ID цього проєктора</string>
+    <string name="lumen_report_exc_serial">Серійний номер: замість нього випадковий ID цього проєктора. З увімкненою статистикою ще й код із 4 знаків, у номер він не перетворюється</string>
     <string name="lumen_report_exc_apps">Журнали програм, які ви встановили самі</string>
     <string name="lumen_report_exc_files">Фото, файли та паролі</string>
     <string name="lumen_report_footer">Звіт зберігається 30 днів. Відкрити його може лише розробник Lumen OS.</string>

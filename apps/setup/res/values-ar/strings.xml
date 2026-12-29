@@ -84,6 +84,7 @@
     <string name="done_google">حساب Google</string>
     <string name="done_not_signed_in">لم يتم تسجيل الدخول</string>
     <string name="done_tz_detected">%1$s (تم اكتشافها)</string>
+    <string name="done_stats_what">الطراز وإصدار Lumen OS والبلد ورمزان لا يكشفان الرقم التسلسلي، وبعد حدوث عطل سجل بلا بيانات شخصية. تُظهر لنا أجهزة العرض التي تستخدم Lumen OS وما يجب إصلاحه أولًا.</string>
     <string name="done_start">ابدأ</string>
     <string name="done_offline_hint">لا يوجد إنترنت: سجّل الدخول إلى Google واضبط المنطقة الزمنية لاحقًا من الإعدادات.</string>
     <string name="done_offline_hint_nogms">لا يوجد إنترنت: اضبط المنطقة الزمنية لاحقًا من الإعدادات.</string>

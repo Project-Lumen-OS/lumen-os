@@ -12,7 +12,7 @@
     <string name="lumen_report_excluded">Ешқашан жіберілмейді</string>
     <string name="lumen_report_exc_accounts">Аккаунттар, электрондық пошта мекенжайлары және телефон нөмірлері</string>
     <string name="lumen_report_exc_network">Wi-Fi желі атаулары, IP және MAC мекенжайлары</string>
-    <string name="lumen_report_exc_serial">Сериялық нөмір: оның орнына осы проектордың кездейсоқ ID-і</string>
+    <string name="lumen_report_exc_serial">Сериялық нөмір: оның орнына осы проектордың кездейсоқ ID-і. Статистика қосулы болса, 4 таңбалы код та жіберіледі, одан нөмірді қалпына келтіру мүмкін емес</string>
     <string name="lumen_report_exc_apps">Өзіңіз орнатқан қолданбалардың журналдары</string>
     <string name="lumen_report_exc_files">Фотолар, файлдар және құпия сөздер</string>
     <string name="lumen_report_footer">Есеп 30 күн сақталады. Оны тек Lumen OS әзірлеушісі аша алады.</string>

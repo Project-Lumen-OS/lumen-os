@@ -14,7 +14,8 @@ build keep it as their selected keyboard.
   need a conversion engine; Lumen Home's search offers a keyboard app for them).
 - Language key on every page (globe and the code, EN / RU): OK switches to the next language that is on, in the
   table order. With one language on, OK opens the languages screen. A long OK on it always opens the screen. With
-  two or more languages on, the space bar shows the language's own name.
+  two or more languages on, the space bar is drawn as the sign of a space, as wide as the key, with the language's own name in it
+  (`SpaceBar`). The name alone read like one more language key, and people did not find the space.
 - First start and system language changes (`LanguagePolicy`, applied by `ImeLanguages.sync` from the service start,
   boot, LOCALE_CHANGED): first start turns on English, Russian and every system language with a page; a later system
   language change adds the new language, nothing is taken away. The keyboard writes its own subtypes with

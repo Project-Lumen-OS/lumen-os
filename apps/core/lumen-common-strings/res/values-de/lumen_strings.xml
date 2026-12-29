@@ -24,7 +24,7 @@
     <string name="lumen_apps">Apps</string>
     <string name="lumen_ask_before_connecting">Vor dem Verbinden fragen</string>
     <string name="lumen_aspect_ratio">Seitenverhältnis</string>
-    <string name="lumen_at_every_start_and_once">Bei jedem Start und einmal am Tag: Modell, Version, Build, Update-Angaben, Land, eine zufällige Installationsnummer und die Seriennummer (der Server speichert nur ihren Hash). Deine IP-Adresse wird nicht gespeichert.</string>
+    <string name="lumen_at_every_start_and_once">Bei jedem Start und einmal am Tag: Modell, Version, Build, Update-Angaben, Land, eine zufällige Installationsnummer und ein Code aus 4 Zeichen, der aus der Seriennummer gebildet wird und sich nicht zurückrechnen lässt. Deine IP-Adresse wird nicht gespeichert.</string>
     <string name="lumen_at_least_8_characters">Mindestens 8 Zeichen</string>
     <string name="lumen_audio_format">Audioformat</string>
     <string name="lumen_auto">Automatisch</string>

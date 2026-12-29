@@ -13,10 +13,10 @@ update it by hand when you choose (or with the USB stick). If the setting cannot
 
 ## What we collect, and only if you allow it
 
-**Statistics** (on by default in the installed system, off in one press). After a start, once a day and after an update: a
+**Statistics** (on by default in the installed system, asked in the last step of the first setup, off in one press). After a start, once a day and after an update: a
 random install id, your projector's model, the Lumen OS version and build, whether it is a trial, the version you
-updated from. Lumen OS Live sends two messages of its own, and its screens say so before: when you restart into it, and when an installation
-for good begins. They have the model, the version and the unit (below), and only "No contact with Lumen servers" stops them.
+updated from. Lumen OS Live sends three messages of its own, and its screens say so before: when you restart into it, when an installation
+for good begins, and when it is done. They have the model, the version and the unit (below), and only "No contact with Lumen servers" stops them.
 
 **The unit instead of your serial number.** To count projectors rather than reinstalls we send a "unit": 4 hex digits
 made from the serial with a deliberately slow hash (scrypt) and cut to 16 bits. 65,536 values for all projectors of a
@@ -25,7 +25,8 @@ number itself never leaves the projector. The details and the math: `docs/privac
 
 **Problem reports** (only automatic ones need your switch; you can also send one yourself). Logs of the projector with
 the serial number, MAC and IP addresses, names of networks and devices, account names and tokens removed on the projector before sending. A pulled
-plug makes no report, the projector only counts it. Kept 30 days.
+plug makes no report, the projector only counts it. Every report has a random id of this projector, made for the reports alone. While statistics are on, it
+also has the unit (above), automatic or sent by you, so that a projector is counted by it too. With statistics off it does not. The unit is not kept with the report. Kept 30 days.
 
 **HDMI reports** (only when you press "Send EDID and CEC logs for analysis" in CEC tools or EDID info, never by
 themselves). Before anything goes, a screen lists every value that will be sent: the model, the Lumen OS and stock
@@ -35,7 +36,8 @@ code (LH-XXXXXX) and a link to our Telegram bot: only the chat that opens that l
 Kept 90 days.
 
 **What the server keeps.** Our server stores a keyed hash of the install id and of the model and unit, the model,
-version, build and country, one row for each day, for 400 days. The country is looked up offline from the connection's
+version, build and country, one row for each day, for 400 days. Of a report with a unit it stores for as long that this projector was heard on that
+day, without the report. The country is looked up offline from the connection's
 address; the address itself is not stored and no city is derived. Over the network the server gives out only sums, never
 a row about one projector and never a report: only the developer can read those, on the server itself. The server is
 ours and is located in Russia, simply because that is what the project can afford; its author is not Russian and the project is not tied to any company.

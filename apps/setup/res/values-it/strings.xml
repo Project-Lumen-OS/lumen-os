@@ -84,6 +84,7 @@
     <string name="done_google">Account Google</string>
     <string name="done_not_signed_in">Accesso non eseguito</string>
     <string name="done_tz_detected">%1$s (rilevato)</string>
+    <string name="done_stats_what">Il modello, la versione di Lumen OS, il paese, due codici che non rivelano il numero di serie e, dopo un errore, un registro senza dati personali. Così vediamo su quali proiettori si usa Lumen OS e che cosa riparare per primo.</string>
     <string name="done_start">Inizia</string>
     <string name="done_offline_hint">Nessuna connessione: accedi a Google e imposta il fuso orario più tardi nelle impostazioni.</string>
     <string name="done_offline_hint_nogms">Nessuna connessione: imposta il fuso orario più tardi nelle impostazioni.</string>

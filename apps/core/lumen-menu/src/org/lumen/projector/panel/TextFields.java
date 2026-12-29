@@ -52,6 +52,8 @@ final class TextFields {
                         | (name ? 0 : InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
             }
 
+            @Override public boolean showsSpaces() { return true; }
+
             @Override public String value(Context c) {
                 String[] cfg = Hotspot.config(c);
                 return cfg == null ? null : cfg[name ? 0 : 1];

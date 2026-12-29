@@ -84,6 +84,7 @@
     <string name="done_google">Compte Google</string>
     <string name="done_not_signed_in">Non connecté</string>
     <string name="done_tz_detected">%1$s (détecté)</string>
+    <string name="done_stats_what">Le modèle, la version de Lumen OS, le pays, deux codes qui ne révèlent pas le numéro de série et, après un plantage, un journal sans données personnelles. Nous voyons ainsi sur quels projecteurs Lumen OS est utilisé et quoi réparer en premier.</string>
     <string name="done_start">Commencer</string>
     <string name="done_offline_hint">Pas d’Internet : connectez-vous à Google et réglez le fuseau horaire plus tard dans les paramètres.</string>
     <string name="done_offline_hint_nogms">Pas d’Internet : réglez le fuseau horaire plus tard dans les paramètres.</string>

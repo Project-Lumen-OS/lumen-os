@@ -84,6 +84,7 @@
     <string name="done_google">Google 계정</string>
     <string name="done_not_signed_in">로그인 안 됨</string>
     <string name="done_tz_detected">%1$s(자동 감지)</string>
+    <string name="done_stats_what">모델, Lumen OS 버전, 국가, 일련번호를 알 수 없는 코드 두 개, 그리고 오류가 난 뒤에는 개인 정보를 뺀 로그. 어떤 프로젝터에서 Lumen OS를 쓰는지, 무엇을 먼저 고쳐야 하는지 알 수 있습니다.</string>
     <string name="done_start">시작</string>
     <string name="done_offline_hint">인터넷 없음: Google 로그인과 시간대는 나중에 설정에서 지정하세요.</string>
     <string name="done_offline_hint_nogms">인터넷 없음: 시간대는 나중에 설정에서 지정하세요.</string>
