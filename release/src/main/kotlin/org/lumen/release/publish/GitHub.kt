@@ -81,6 +81,10 @@ class GitHub(val repository: String, private val token: String? = null, private 
     /** Whether the branch main has this commit. It is asked by its whole name, because a tag main would come before it. */
     fun mainHas(commit: String): Boolean = read("compare/$commit...refs/heads/main?per_page=1").let { it != null && it.text("status") in setOf("ahead", "identical") && it.table("merge_base_commit").text("sha") == commit }
 
+    /** Whether the [workflow] has ended well on main for this commit. */
+    fun checked(workflow: String, commit: String): Boolean = read("actions/workflows/$workflow/runs?head_sha=$commit&event=push&branch=main&per_page=20")?.tables("workflow_runs").orEmpty()
+        .any { it.text("head_sha") == commit && it.text("event") == "push" && it.text("head_branch") == "main" && it.text("status") == "completed" && it["conclusion"].textOrNull() == "success" }
+
     /** The answer about [path] of the repository, null if there is no such thing. Any other answer says nothing about it, so it is asked again and then named. */
     private fun read(path: String): JsonObject? = json(path) as JsonObject?
 

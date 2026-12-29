@@ -5,6 +5,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.lumen.imageplan.approval.CoreTable
 import org.lumen.release.Checkout
 import org.lumen.release.refusal
 import org.lumen.release.version
@@ -23,7 +24,10 @@ class StoreImagesTest {
         override fun has(commit: String, earlier: String) = order.indexOf(earlier) in 0..order.indexOf(commit)
     }
 
-    private fun tree(level: Int, vararg asks: String, models: String = "g0111\tg0100") = mapOf(
+    /** [layers] is the recipe of the X50 line, whose adapter has the version. */
+    private fun tree(level: Int, vararg asks: String, models: String = "g0111\tg0100", code: Int? = 4) = mapOf(
+        "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers" to "app LumenProjector\nbase      vendors/x/hal\n",
+        "vendors/x/hal/AndroidManifest.xml" to if (code == null) "<manifest/>" else "<manifest\n    android:versionCode=\"$code\"\n    android:versionName=\"0.$code\">\n",
         StoreImages.TABLE to "# a comment\nfamily\thost\t$models\nsource\thost\tapps/x.xml\n" + asks.joinToString("") { "perm\thost\tandroid.permission.$it\n" },
         StoreImages.PROTOCOL to "public static final int API = $level;\n    public static final int API_MIN = 1;\n")
 
@@ -44,21 +48,21 @@ class StoreImagesTest {
     }
 
     @Test fun `a Core that asks for more than the one of the image does not go there`() {
-        assertEquals(listOf("RECORD_AUDIO"), images.against(out("g0111", "1.0.10-beta34"), now("DUMP", "RECORD_AUDIO"), emptyList()))
-        assertEquals(emptyList<String>(), images.against(out("g0111", "1.0.10-beta35"), now("DUMP", "RECORD_AUDIO"), emptyList()))
-        assertEquals(emptyList<String>(), images.against(out("g0111", "1.0.10-beta35"), now("DUMP"), emptyList()))        // it may ask for less
+        assertEquals(listOf("RECORD_AUDIO"), images.against(out("g0111", "1.0.10-beta34"), now("DUMP", "RECORD_AUDIO"), emptyList(), 6))
+        assertEquals(emptyList<String>(), images.against(out("g0111", "1.0.10-beta35"), now("DUMP", "RECORD_AUDIO"), emptyList(), 6))
+        assertEquals(emptyList<String>(), images.against(out("g0111", "1.0.10-beta35"), now("DUMP"), emptyList(), 6))        // it may ask for less
     }
 
     @Test fun `nor one that needs what a later change brought into the image`() {
         val needs = listOf(CoreNeed("host", "d", "the cover"), CoreNeed("core", "e", "of another recipe"))
-        assertEquals(listOf("the cover"), images.against(out("g0111", "1.0.10-beta35"), now("DUMP"), needs))
-        assertEquals(emptyList<String>(), images.against(out("g0111", "1.0.10-beta36"), now("DUMP"), needs))
+        assertEquals(listOf("the cover"), images.against(out("g0111", "1.0.10-beta35"), now("DUMP"), needs, 6))
+        assertEquals(emptyList<String>(), images.against(out("g0111", "1.0.10-beta36"), now("DUMP"), needs, 6))
     }
 
     @Test fun `a model that has another Core now gets none`() {
         val moved = CoreTable("family\tcore\tg0111\nperm\tcore\tandroid.permission.DUMP\n")
-        assertEquals(1, images.against(out("g0111", "1.0.10-beta36"), moved, emptyList()).size)
-        assertEquals(1, images.against(out("g0100", "1.0.10-beta34"), moved, emptyList()).size)
+        assertEquals(1, images.against(out("g0111", "1.0.10-beta36"), moved, emptyList(), 6).size)
+        assertEquals(1, images.against(out("g0100", "1.0.10-beta34"), moved, emptyList(), 6).size)
     }
 
     @Test fun `the release after the last one has the next number`() {

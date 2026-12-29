@@ -7,6 +7,8 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.lumen.gradle.ToolTask
 import org.lumen.gradle.TreeArg
+import org.lumen.gradle.inputs.AndroidSdk
+import org.lumen.gradle.inputs.InputStore
 
 plugins { id("lumen.kotlin") }
 
@@ -24,7 +26,8 @@ dependencies {
 }
 // Here without the names of the tasks that make them: the compiler asks while the build runs, and without a configuration cache, as in the workflows, Gradle would wait there for itself.
 tasks.withType<KotlinCompile>().configureEach { friendPaths.from(formats) }
-tasks.compileTestKotlin { friendPaths.from(project(":image-plan-test").layout.buildDirectory.dir("classes/kotlin/test")) }
+// StoreWalkTest starts the signer itself.
+tasks.compileTestKotlin { friendPaths.from(project(":image-plan-test").layout.buildDirectory.dir("classes/kotlin/test"), project(":signer").layout.buildDirectory.file("libs/signer.jar"), project(":signer").layout.buildDirectory.dir("classes/kotlin/main")) }
 
 /** What the models, the table of the next releases and the words for users are read from. */
 val described = fileTree(rootDir) { include("devices/**", "vendors/**/*.toml", "keys/public/**", "tools/release/wave.tsv", "changes/**", "docs/install/**") }
@@ -83,8 +86,21 @@ release("releaseOffers", "models sources to report work", "What a user of each m
 release("releaseOffersCheck", "models sources to report work wait", "The same, and red if an answer is not what the releases and the files of the models say. -Pwait=<minutes> asks again until it is right.")
 // Two steps that the workflows start, see image-plan/ci.
 release("releaseKnown", "to", "Write the table of every version that is out or was, as GitHub has it, into -Pto.") { group = "image workflow"; onTables() }
-release("releaseReport", "kind word models ends to", "Write the report of a run of the button release into -Pto, and the drafts of its announcements in both languages. Sends nothing.") { group = "image workflow" }
+release("releaseReport", "kind word models ends to store storeVersion", "Write the report of a run of the button release into -Pto, and the drafts of its announcements in both languages. Sends nothing.") { group = "image workflow" }
 release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has pressed the button for.") { group = "image workflow"; onTables() }
+
+// What Lumen Store brings beside the images, by the same button with the kind store (docs/CI.md).
+release("storeAsk", "lumenModules", "Check the form of a press for Lumen Store before anything is built, and write it as the form of the private repository.") { group = "image workflow" }
+release("storePlan", "lumenModules", "Check the form in LUMEN_IMAGE_FORM once more, and write the plan of a press for Lumen Store with the table of the images that are out.") { group = "image workflow" }
+release("storeAfter", "", "What belongs into this repository behind a press for Lumen Store: what its packages say to Lumen Core, and the next version of a Lumen Core that is out.") { group = "image workflow" }
+/** The models whose Lumen Core this press brings, as the plan names them. */
+val cores = providers.gradleProperty("cores").orNull.orEmpty().split(',').filter { it.isNotBlank() && it != "none" }
+val sdk = AndroidSdk.place(providers.gradleProperty("androidSdk").orNull, System::getenv, InputStore.cache(System.getenv("LUMEN_CACHE"), System.getProperty("user.home")))
+step("storeBuild", "publish.ReleaseSteps", listOf("storeBuild", "packages=${rootDir.resolve("image-plan/build/apps/packages")}", "sdk=$sdk", "gradle=${gradle.gradleHomeDir}") + listOfNotNull(providers.gradleProperty("lumenModules").orNull?.let { "lumenModules=$it" }),
+    "Make everything that a press for Lumen Store brings, unsigned: the modules out of lumen-modules, the Lumen Core of -Pcores, and the next lists. All of it goes into the store of the images by its digests.") {
+    group = "image workflow"
+    dependsOn(cores.map { ":image-plan:packageProjector-$it" })
+}
 
 step("modelsTable", "catalogue.TableStep", providers.gradleProperty("files").orNull.orEmpty().split(',').filter { it.isNotBlank() },
     "Write the table of the projectors in the READMEs and in docs/install, or in -Pfiles=<files>, as the list of Lumen OS Live and the releases are now.")
@@ -93,10 +109,12 @@ step("storeImages", "store.StoreImagesStep", listOf(providers.gradleProperty("to
     "Show from which release on each model can take the Lumen Core of this tree through Lumen Store, out of the release tags. With -Pto=<file> also the table for the catalog, which lumen-modules makes.")
 
 tasks.test {
+    // For StoreWalkTest, which a person starts.
+    for (name in listOf("LUMEN_STORE_WALK", "LUMEN_STORE_TREE")) inputs.property(name, providers.environmentVariable(name).orElse(""))
     jvmArgumentProviders.add(objects.newInstance<TreeArg>().apply {
         key = "lumen.tree"
         tree = rootDir.path
         reads.from(described, fileTree(rootDir) { include("vendors/*/live.conf", "README.md", "README.ru.md", "apps/sdk/testkeys/**", "vendors/*/trial.sh.in", "vendors/xgimi/platforms/mt9681/image/ota_gate.conf", "image-plan/policy/**", "image-plan/ci/private-words.tsv",
-            "image-plan/test/fixtures/**/*.img.gz", "release/ota/image/**", "tools/lumen/nogms_remove.txt", "tools/sign/testcerts/**", "apps/store/*.tsv", "apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java", "LICENSE", "LICENSES/**", "NOTICE", "TRADEMARKS.md") })
+            "image-plan/test/fixtures/**/*.img.gz", "release/ota/image/**", "tools/lumen/nogms_remove.txt", "tools/sign/testcerts/**", "apps/store/*.tsv", "tools/release/store.toml", "apps/LumenProjector/store/changes.toml", "image-plan/test/fixtures/store/**", "image-plan/published/codes.tsv", "image-plan/*.tsv", "image-plan/apps/*.tsv", "vendors/**/LumenProjector.layers", "vendors/*/hal/*/AndroidManifest.xml", "apps/LumenProjector/AndroidManifest.xml", "apps/core/lumen-module-api/published.tsv", "apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java", "LICENSE", "LICENSES/**", "NOTICE", "TRADEMARKS.md") })
     })
 }

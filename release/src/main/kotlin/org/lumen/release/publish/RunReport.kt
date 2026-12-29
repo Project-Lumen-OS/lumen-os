@@ -50,10 +50,10 @@ class RunReport(private val models: Models, private val wave: Wave, private val 
             "The table of the next releases, the changelog and the tables of the projectors are changed on a branch of their own: open the pull request by the link of the job `next` on this page, and merge it when it is green. Then the button is ready for the next versions.")
     }
 
-    private companion object {
+    internal companion object {
         const val GOOD = "success"
-        const val TRIAL = "trial"
-        val JOBS = linkedMapOf("ask" to "The form", "build" to "Images, signatures, update packages, dry run", "publish" to "Publication: files, update channels, lists of Lumen OS Live", "offers" to "What users get, asked as they do")
+        private const val TRIAL = "trial"
+        private val JOBS = linkedMapOf("ask" to "The form", "build" to "Images, signatures, update packages, dry run", "publish" to "Publication: files, update channels, lists of Lumen OS Live", "offers" to "What users get, asked as they do")
         val ENDS = mapOf(GOOD to "done", "failure" to "**failed**", "cancelled" to "cancelled", "skipped" to "not reached")
     }
 }

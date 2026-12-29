@@ -37,7 +37,7 @@ import org.lumen.release.publicAddress
 import org.lumen.release.sha256
 
 /** Where a user hears of a version. */
-enum class Source { GITHUB, OTA, LIVE, SITE;
+enum class Source { GITHUB, OTA, LIVE, SITE, /** Lumen Store, which has versions of its own beside those of the images, see StoreOffers. Only who names it asks it. */ STORE;
     val word = name.lowercase()
     companion object { fun of(word: String): Source = entries.singleOrNull { it.word == word } ?: throw Refused("there is no source $word: ${entries.joinToString(" ") { it.word }}") }
 }
@@ -68,7 +68,7 @@ class OffersCheck(private val root: Path, private val models: Models, private va
     private val names = ReleaseTags(models.all)
 
     /** The answers of [sources] for the models [only], or for all without a name. */
-    fun answers(sources: Set<Source> = Source.entries.toSet(), only: Set<String> = emptySet()): List<Answer> {
+    fun answers(sources: Set<Source> = OF_IMAGES, only: Set<String> = emptySet()): List<Answer> {
         val asked = released.values.filter { only.isEmpty() || it.model.id in only }
         ahead(asked, sources)
         return sources.sorted().flatMap { source ->
@@ -77,6 +77,7 @@ class OffersCheck(private val root: Path, private val models: Models, private va
                 Source.OTA -> asked.flatMap { one -> said(source, one.model, "updater") { ota(one) } }
                 Source.LIVE -> live(asked, all = only.isEmpty())
                 Source.SITE -> site(asked)
+                Source.STORE -> emptyList()
             }
         }
     }
@@ -266,6 +267,8 @@ class OffersCheck(private val root: Path, private val models: Models, private va
     }
 
     companion object {
+        /** The places where somebody hears of an image. */
+        val OF_IMAGES = Source.entries.toSet() - Source.STORE
         const val STABLE = "stable"
         const val BETA = "beta"
         const val NEWEST = "newest"

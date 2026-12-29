@@ -33,6 +33,8 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
     /** Tags with their commits, beside those of the releases. */
     val tags = linkedMapOf<String, String>()
     val main = mutableSetOf<String>()
+    /** The runs of each workflow. */
+    val runs = mutableMapOf<String, List<Map<String, String>>>()
     /** Tags of releases that the list leaves out, though everybody sees them. */
     val unlisted = mutableSetOf<String>()
     var latest = "z9x-1.0.10"
@@ -51,6 +53,8 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
         start()
     }
     private val place = "http://127.0.0.1:${server.address.port}"
+    /** The address of the public pages of the repository. */
+    val web get() = "$place/web/$repository"
     fun hub(token: String? = "t") = GitHub(repository, token, Sites("$place/api", "$place/uploads", "$place/web", "$place/sources"), Duration.ZERO)
     override fun close() = server.stop(0)
 
@@ -85,6 +89,7 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
             path == "tags" -> page(exchange, (tags.keys + releases.map { it.tag }).distinct().map { jsonObject("name" to it) })
             path.startsWith("releases/tags/") -> releases.singleOrNull { it.tag == path.substringAfterLast('/') && !it.draft }?.let(::json)
             path.startsWith("git/ref/tags/") -> tags[path.substringAfterLast('/')]?.let { jsonObject("object" to jsonObject("sha" to it)) }
+            path.startsWith("actions/workflows/") -> jsonObject("workflow_runs" to runs[path.split('/')[2]].orEmpty())
             path.startsWith("compare/") -> path.removePrefix("compare/").substringBefore("...").takeIf { it in main }?.let { jsonObject("status" to "ahead", "merge_base_commit" to jsonObject("sha" to it)) }
             else -> null
         }
