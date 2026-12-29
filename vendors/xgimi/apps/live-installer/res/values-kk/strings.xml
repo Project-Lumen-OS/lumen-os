@@ -102,6 +102,5 @@
     <string name="about_lic_aosp">Android (AOSP) және LineageOS: Apache License 2.0 және басқа ашық лицензиялар.</string>
     <string name="about_lic_google">Google қызметтері MindTheGapps жобасынан алынады. Олар Google-ға тиесілі, оларға Google шарттары қолданылады.</string>
     <string name="about_project_2">Жаңалықтар мен көмек: t.me/projector_lumenos</string>
-    <string name="stats_sub_on">Модель, Lumen OS нұсқасы және сериялық нөмірден жасалған 4 таңбалы код. Одан нөмірді қалпына келтіру мүмкін емес. Бір рет, орнатудан кейін қайта іске қосқанда.</string>
-    <string name="stats_sub_off">Орнатудан кейін де ештеңе жіберілмейді. Мұны орнатуға дейін осы жерде өзгертуге болады.</string>
+    <string name="stats_what">Модель, Lumen OS нұсқасы және сериялық нөмірден жасалған 4 таңбалы код. Одан нөмірді қалпына келтіру мүмкін емес. Орнату басталғанда бір рет жіберіледі. Осылайша Lumen OS қай проекторларда қолданылатынын және алдымен нені түзету керегін көреміз.</string>
 </resources>

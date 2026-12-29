@@ -102,6 +102,5 @@
     <string name="about_lic_aosp">Android (AOSP) et LineageOS : Apache License 2.0 et d’autres licences open source.</string>
     <string name="about_lic_google">Les services Google viennent du projet MindTheGapps. Ils appartiennent à Google et suivent les conditions de Google.</string>
     <string name="about_project_2">Actualités et aide : t.me/projector_lumenos</string>
-    <string name="stats_sub_on">Le modèle, la version de Lumen OS et un code de 4 caractères tiré du numéro de série, qui ne permet pas de le retrouver. Une seule fois, au redémarrage après l’installation.</string>
-    <string name="stats_sub_off">Rien n’est envoyé, même après l’installation. Vous pouvez changer cela ici avant l’installation.</string>
+    <string name="stats_what">Le modèle, la version de Lumen OS et un code de 4 caractères tiré du numéro de série, qui ne permet pas de le retrouver. Envoi unique, au début de l’installation. Nous voyons ainsi sur quels projecteurs Lumen OS est utilisé et quoi réparer en premier.</string>
 </resources>

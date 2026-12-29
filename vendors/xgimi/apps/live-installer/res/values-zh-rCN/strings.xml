@@ -102,6 +102,5 @@
     <string name="about_lic_aosp">Android (AOSP) 和 LineageOS：Apache License 2.0 及其他开源许可。</string>
     <string name="about_lic_google">Google 服务来自 MindTheGapps 项目，归 Google 所有，适用 Google 自己的条款。</string>
     <string name="about_project_2">新闻和帮助：t.me/projector_lumenos</string>
-    <string name="stats_sub_on">型号、Lumen OS 版本，以及由序列号生成的 4 位代码，无法由代码还原序列号。仅在安装后重启时发送一次。</string>
-    <string name="stats_sub_off">不会发送任何内容，安装后也不会。安装前可以在这里更改。</string>
+    <string name="stats_what">型号、Lumen OS 版本，以及由序列号生成的 4 位代码，无法由代码还原序列号。仅在安装开始时发送一次。这样我们能知道哪些投影仪在使用 Lumen OS，以及应先修复什么。</string>
 </resources>

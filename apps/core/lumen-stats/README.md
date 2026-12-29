@@ -36,7 +36,7 @@ The server has the same body as a sample in its own tests, so a new field goes t
 | `channel` | `beta` for a version with `-beta`, `-rc` or `-trial`, else `stable` |
 | `trial` | whether this is a trial in Lumen OS Live |
 | `prev_version`, `prev_version_code`, `method` | the version before and how the new one came: `ota_full`, `ota_delta`, `usb`, `installer`, or `first` for a new installation. Empty, 0 and empty when nothing has changed |
-| `event` | empty, or `live_prepare` and `live_install`: Lumen OS Live is about to start, and the installation for good is ready |
+| `event` | empty, or `live_prepare` and `live_install`: Lumen OS Live is about to start, and the installation for good begins. The screens before say that they are sent, and only No contact stops them |
 
 | answer | |
 |---|---|

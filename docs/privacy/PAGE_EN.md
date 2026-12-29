@@ -13,10 +13,10 @@ update it by hand when you choose (or with the USB stick). If the setting cannot
 
 ## What we collect, and only if you allow it
 
-**Statistics** (on by default, off in one press; you choose already in Lumen Installer and Lumen OS Live, before
-anything starts, and the installed system starts with your choice). After a start, once a day and after an update: a
+**Statistics** (on by default in the installed system, off in one press). After a start, once a day and after an update: a
 random install id, your projector's model, the Lumen OS version and build, whether it is a trial, the version you
-updated from. Two more events in Lumen OS Live: when you restart into it, and when you restart after installing.
+updated from. Lumen OS Live sends two messages of its own, and its screens say so before: when you restart into it, and when an installation
+for good begins. They have the model, the version and the unit (below), and only "No contact with Lumen servers" stops them.
 
 **The unit instead of your serial number.** To count projectors rather than reinstalls we send a "unit": 4 hex digits
 made from the serial with a deliberately slow hash (scrypt) and cut to 16 bits. 65,536 values for all projectors of a

@@ -53,15 +53,14 @@ public final class StatsClient {
 
     /**
      * An event ping of the Live way (Ping.EVENT_LIVE_INSTALL from Lumen OS Live), sent on the caller's thread: the
-     * caller runs it off the main thread and waits for it before the restart. on = the statistics switch of the
-     * screen the user pressed. A fresh random id, nothing kept. True when a server took it.
+     * caller runs it off the main thread and waits for it before the restart. A fresh random id, nothing kept. True when a server took it.
      */
-    public static boolean sendEvent(Context c, String event, Release rel, boolean on) {
+    public static boolean sendEvent(Context c, String event, Release rel) {
         try {
-            if (!Ping.eventAllowed(Ping.configured(), on, NoContact.on(c), event)) return false;
+            if (!Ping.eventAllowed(Ping.configured(), NoContact.on(c), event)) return false;
             byte[] body = Ping.body(Ping.newId(), Device.unit(), Device.model(), UnitModel.code(), rel.version,
                     rel.versionCode, rel.build, Device.trial(), "", 0, "", event).getBytes(StandardCharsets.UTF_8);
-            return send(c, body, () -> on);
+            return send(c, body, () -> true);
         } catch (Throwable t) {
             Log.i(TAG, "stats event: " + t);
             return false;

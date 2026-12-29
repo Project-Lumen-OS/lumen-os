@@ -135,6 +135,5 @@
     <string name="about_project_1" translatable="false">github.com/Project-Lumen-OS/lumen-os</string>
     <string name="about_project_2">News and help: t.me/projector_lumenos</string>
     <string name="stats_title">@string/lumen_send_anonymous_statistics</string>
-    <string name="stats_sub_on">The model, the Lumen OS version and a 4-character code made from the serial that cannot be turned back into it. Once, when you restart after the install.</string>
-    <string name="stats_sub_off">Nothing is sent, also after the install. You can change this here before installing.</string>
+    <string name="stats_what">The model, the Lumen OS version and a 4-character code made from the serial that cannot be turned back into it. Sent once, when the installation begins. It shows us which projectors use Lumen OS and what to repair first.</string>
 </resources>
