@@ -6,7 +6,7 @@
 #             kind      module, or core for a Lumen Core
 #             package   the name that the finished package has to have. Another key than that of its kind signs none of them
 #             recipes   only for a Lumen Core: the recipes of apps/store/core_permissions.tsv whose models have it. The word for all of them in the field store is core
-modules = "1fea0dfe2a9e0aaea872738a94a0c20051e88ebc"
+modules = "1ba9b239793f6a7561dd197b0987dd26c664b6d7"
 
 [fan]
 kind = "module"
