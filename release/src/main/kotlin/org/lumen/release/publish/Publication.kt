@@ -17,6 +17,9 @@ import org.lumen.release.sha256
  * file of it is there. Both begin with the same questions, and a second run leaves alone what is done already. [store] says what the Store lacks for a model, see [StoreGate], and
  * [verified] is the [Verification] of a folder with the files and one with the files of the channels.
  *
+ * **What is out stays what it is.** Somebody may have it, and a channel names its digest. An update package has the time of its making inside, so when the button was pressed twice for one version the
+ * two runs have other bytes. The first one wins, and the second one is refused before it changes anything.
+ *
  * A stable channel is not touched here, see [Stable], and neither is the release that is marked Latest: nothing new reads that mark.
  */
 class Publication(private val facts: ReleaseFacts, private val kit: Path, private val hub: GitHub, private val store: (String) -> List<String>, private val verified: (Path, Path) -> Unit, private val say: (String) -> Unit) {
@@ -28,9 +31,20 @@ class Publication(private val facts: ReleaseFacts, private val kit: Path, privat
     /** What the questions before a change have found. */
     private class Seen(val commit: String, val out: HubRelease?, val latest: String, val guard: ChannelGuard?, val live: Map<String, ByteArray?>)
 
+    /** The files of the release by their names, the public record of the build among them. */
+    private fun files(): List<Pair<String, Path>> = listOf(RECORD to Files.writeString(kit.resolve("BUILD_INFO.public.txt"), SourceGate.open(kit))) + assets.map { it to kit.resolve(it) }
+
+    /** Whether [out] has [file] as [name]. A file that did not come whole is none, and a whole one with other bytes is refused. */
+    private fun has(out: HubRelease?, name: String, file: Path): Boolean {
+        val there = out?.file(name)?.takeIf { it.whole } ?: return false
+        need(there.size == Files.size(file) && (there.sha256 == null || there.sha256 == sha256(file).hex())) { "${facts.tag}/$name is out with other bytes, and what is out is never replaced. Another run has published this version first" }
+        return true
+    }
+
     /** Everything that can be asked without a change. */
     fun rehearse() {
-        look()
+        val seen = look()
+        for ((name, file) in files()) has(seen.out, name, file)
         say("ok   the kit of ${facts.tag} may go out, nothing was changed")
     }
 
@@ -39,10 +53,11 @@ class Publication(private val facts: ReleaseFacts, private val kit: Path, privat
         val notes = kit.resolve("notes.md")
         need(hub.mayWrite) { "GH_TOKEN is not set" }
         need(Files.isRegularFile(notes)) { "the kit has no notes.md" }
+        val files = files()
+        for ((name, file) in files) has(seen.out, name, file)
         if (seen.out == null) hub.create(facts.tag, seen.commit, facts.title, Files.readString(notes))
         sameCommit(seen.commit)
-        val record = Files.writeString(kit.resolve("BUILD_INFO.public.txt"), SourceGate.open(kit))
-        for ((name, file) in listOf("BUILD_INFO.txt" to record) + assets.map { it to kit.resolve(it) }) upload(name, file)
+        for ((name, file) in files) upload(name, file)
         back()
         unchanged(seen.latest)
         say("ok   https://github.com/${hub.repository}/releases/tag/${facts.tag} is out" + if (updates == null) "" else ", and no channel offers it yet")
@@ -100,7 +115,8 @@ class Publication(private val facts: ReleaseFacts, private val kit: Path, privat
     }
 
     private fun upload(name: String, file: Path) {
-        fun there() = hub.release(facts.tag)?.file(name)?.let { it.whole && it.size == Files.size(file) } == true
+        // Asked again before every change: what goes away for a new one is only what did not come whole.
+        fun there() = has(hub.release(facts.tag), name, file)
         if (there()) return say("ok   ${facts.tag}/$name is there already")
         var why = "it did not arrive whole"
         repeat(4) {
@@ -135,6 +151,7 @@ class Publication(private val facts: ReleaseFacts, private val kit: Path, privat
     companion object {
         /** The channel files that a release has replaced, below its kit. */
         const val BEFORE = "live_before"
+        private const val RECORD = "BUILD_INFO.txt"
         private val DELTA = Regex(".*-nogms-from-.*(-ota[.]zip|-payload_metadata[.]bin)")
     }
 }

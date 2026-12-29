@@ -23,7 +23,11 @@ import org.lumen.release.sha256
  * in the list, and refuses a second file of one name. [changes] has every change in its order, in short words.
  */
 class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
-    class Entry(val id: Long, val tag: String, var draft: Boolean = false, var beta: Boolean = true) { val files = linkedMapOf<String, ByteArray>() }
+    class Entry(val id: Long, val tag: String, var draft: Boolean = false, var beta: Boolean = true) {
+        val files = linkedMapOf<String, ByteArray>()
+        /** The names of files whose upload broke off. */
+        val broken = mutableSetOf<String>()
+    }
 
     val releases = mutableListOf<Entry>()
     /** Tags with their commits, beside those of the releases. */
@@ -125,12 +129,13 @@ class PlayedGitHub(private val repository: String = "a/b") : AutoCloseable {
         if (name in entry.files) return send(exchange, 422, """{"message":"Validation Failed: already_exists"}""")
         changes += "upload ${entry.tag}/$name"
         entry.files[name] = bytes
+        entry.broken -= name
         send(exchange, 201, "{}")
     }
 
     private fun noted(change: String) { meanwhile(change); changes += change }
     private fun fileId(entry: Entry, name: String) = entry.id * 1000 + (name.hashCode() and 0xffff) % 997
-    private fun filesOf(entry: Entry) = entry.files.map { (name, bytes) -> jsonObject("id" to fileId(entry, name), "name" to name, "size" to bytes.size, "state" to "uploaded", "digest" to "sha256:${sha256(bytes).hex()}",
+    private fun filesOf(entry: Entry) = entry.files.map { (name, bytes) -> jsonObject("id" to fileId(entry, name), "name" to name, "size" to bytes.size, "state" to if (name in entry.broken) "starter" else "uploaded", "digest" to "sha256:${sha256(bytes).hex()}",
         "browser_download_url" to "https://github.com/$repository/releases/download/${entry.tag}/$name") }
     private fun json(entry: Entry) = jsonObject("id" to entry.id, "tag_name" to entry.tag, "draft" to entry.draft, "prerelease" to entry.beta, "assets" to filesOf(entry))
 
