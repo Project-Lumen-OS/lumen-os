@@ -2020,8 +2020,8 @@ id = "z6x-keystone-away"
 day = "2026-12-30"
 for = "z6xpro"
 from = "z6x-keystone-1230.md"
-en = "Keystone and picture rotation did not move the picture: in the system of XGIMI a part bends it that Lumen OS replaces, and ours does not do it on this model yet. The digital zoom goes the same way. The repair needs a new Android base, so until then these rows are not in the menu and not in the first setup. Please place the projector straight in front of the screen. The focus works."
-ru = "Коррекция трапеции и поворот не двигали изображение: в системе XGIMI его меняет часть, которую Lumen OS заменяет, а наша на этой модели так ещё не умеет. Цифровой зум устроен так же. Для исправления нужна новая основа Android, поэтому до неё этих строк нет ни в меню, ни в первой настройке. Поставьте проектор прямо перед экраном. Фокус работает."
+en = "Keystone, picture rotation and digital zoom cannot move the menu on this model yet, only a video that is cast to the projector. In the system of XGIMI a part bends the menu that Lumen OS replaces, and ours needs a new Android base for it. Until then the rows that set corners are not in the menu and not in the first setup. If cast video is crooked, switch Real-time keystone and Auto keystone at power-on off and choose Restore screen to default. Please place the projector straight in front of the screen. The focus works."
+ru = "Коррекция трапеции, поворот и цифровой зум на этой модели пока не двигают меню, а только видео, которое транслируют на проектор. В системе XGIMI меню искажает часть, которую Lumen OS заменяет, а нашей для этого нужна новая основа Android. До неё строк, которые задают углы, нет ни в меню, ни в первой настройке. Если транслируемое видео перекошено, выключите «Трапеция в реальном времени» и «Автотрапеция при включении» и выберите «Вернуть экран к исходному». Поставьте проектор прямо перед экраном. Фокус работает."
 
 [[note]]
 id = "remote-old-bond"

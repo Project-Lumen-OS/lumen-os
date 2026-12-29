@@ -18,8 +18,9 @@
 #   packageinstaller  the install dialog opens for an app whose icon has no size
 #   adb               system_ext asks for the key of a computer, as the stock system does
 #   inputreader       the keys that a serial command types into the keypad of the projector
-#   sf                the keystone, where the vendor works out the corners and leaves the picture to SurfaceFlinger: Play 6, Z6X Pro Flagship and,
-#                     while the correction or the lens moves, Z9X HB. Where nobody publishes corners it draws nothing
+#   sf                the keystone, where the vendor works out the corners and leaves the interface to SurfaceFlinger: Play 6, Z6X Pro Flagship and,
+#                     by its logs, Z9X HB while the correction or the lens moves. Where nobody publishes corners it bends nothing. Not every
+#                     model was read (docs/BASE.md)
 #
 # play6: for the XGIMI Play 6 alone, whose vendor is of Android 11 and whose kernel is 4.19
 #   kernel-compat     IPv4 over an IPv6 network on a kernel below 5.10

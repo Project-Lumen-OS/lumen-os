@@ -33,17 +33,26 @@ The way of a corner, from the files of v3.2.1 (the same as on the Play 6):
 
 1. A move of a corner, the automatic correction, the rotation and the digital zoom all end in the keystone module of the vendor (`libxgimi.so`), which works out four corners.
 2. `trapezoidServer` writes them into `vendor.mstar.pos_lt_offset`, `_rt_`, `_rb_` and `_lb_`, as pixels of 1920 x 1080 from each corner to the inside, and counts
-   `vendor.mstar.trapezoid.trigger.osd.offset` up. It bends the video plane itself.
+   `vendor.mstar.trapezoid.trigger.osd.offset` up. It bends the video plane itself, by the same corners.
 3. The HWC sees the counter and asks for a new picture. It bends nothing and leaves every layer of the interface to SurfaceFlinger (`vendor.mstar.trapezoid.enable` is 1).
-4. The SurfaceFlinger of the stock system reads the corners and bends the picture. Lumen OS replaces it, and `lineage/patches/sf` does the same in ours.
+4. The SurfaceFlinger of the stock system reads the corners and bends what it draws, the interface. Lumen OS replaces it, and `lineage/patches/sf` does the same in ours.
+   A video on its own plane is not in that picture, so it is bent once, in step 2.
 
 The patch bends for the type 1 (`vendor.mstar.trapezoidCorrect.type`, four corners), the default of `trapezoidServer` by the text of its log. A unit can have another one stored,
 and nobody has read it on a G0147.
 In a log of a unit that works stands `Lumen keystone on: lt ... rt ... rb ... lb ...`.
 
-**Today the rows are off.** The recorded base `arm32` is built without the patch (`lineage/bases/recorded.tsv`), so the vendor stores the corners and nobody draws them: the first owner saw it on 1.0.10-beta1. `menu.json`,
-`hal/model_features.tsv` and `app/LumenProjector.parts` leave the rows out until a base with the patch is recorded, and then `./gradlew :image-plan:modelRules` asks for them back. What was set meanwhile lies in the store of the vendor and counts from then on. It also counts in
-the XGIMI system, whose keystone reset puts the picture back.
+**Today only the video moves.** The recorded base `arm32` is built without the patch (`lineage/bases/recorded.tsv`), so step 4 is missing. The first owner saw both sides of it on 1.0.10-beta1: the interface stays as it is, and a picture
+that is cast (Miracast) is bent. The log of his unit has the steps 1 to 3, in 1920 x 1080: `ManualKst point=120,162,1919,0,0,1079,1919,1079`, `setTrapezoidAllPoints`, `refreshTrapezoidOsd set 127`, and
+`Trapezoid Correct trigger to refresh osd offset!` of the HWC. The vendor stores every corner (`kst_data`).
+
+- **What sets corners is off** until a base with the patch is recorded: `keystone.ak_now`, `keystone.manual`, `keystone.rotation` and `zoom.digital` (`menu.json`, `hal/model_features.tsv`, `app/LumenProjector.parts`).
+  Then `./gradlew :image-plan:modelRules` asks for them back.
+- **What takes corners away stays.** `keystone.restore` puts the full frame into the store of the vendor. `keystone.realtime` and `keystone.on_power` are switches of the vendor, which corrects by itself while they are on, whatever
+  Lumen shows, and opens its correction screen for it. Lumen does not switch them off by itself, for they are settings of the XGIMI system too. The first setup shows none of these rows.
+- What is in the store counts in the XGIMI system as well, whose keystone reset puts the picture back, and for the interface of Lumen OS from the first base with the patch on.
+
+Not proven: the video of HDMI, which was black on his unit; whether the two switches are on there; whether the reset also puts the counted step of the digital zoom back to 0. By the files it stores the full frame.
 
 ## Same as the HB G0130 v6.16.24 (why it is a model of the HB line)
 | what | G0147 v3.2.1 | consequence |
