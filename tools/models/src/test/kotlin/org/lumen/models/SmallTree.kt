@@ -37,7 +37,8 @@ internal val sound: Map<String, String> = mapOf(
             'ONE002 v1.0.1 refuse it was never sold with this stock',
             'ONE002 v1.0.2 live', 'ONE003 v1.0.1 live', 'ONE003 v1.0.2 live',
         ]
-        starts = ['ONE002 v1.0.2 owner 01.02.2026, a neutral note', 'ONE001 v1.0.1 catalog 1, 1.0.0-beta1']
+        starts = ['ONE002 v1.0.2 owner 01.02.2026, a neutral note', 'ONE001 v1.0.1 catalog 1, 1.0.0-beta1', 'ONE001 v1.0.2 catalog 1, 1.0.0-beta1',
+            'ONE003 v1.0.1 catalog 1, 1.0.0-beta1', 'ONE003 v1.0.2 catalog 1, 1.0.0-beta1']
         candidates = ['1.0.1-beta1 10-NEUTRAL']
     """,
     TWO to """

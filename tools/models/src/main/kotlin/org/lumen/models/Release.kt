@@ -47,8 +47,10 @@ class Release private constructor(val decision: Decision, val install: List<Inst
             model.families.firstOrNull { it.has(TABLE) }?.let { throw ModelRefused(it.file, "[$TABLE] in a family. Every model has its own decisions") }
             (own.keys(TABLE) - keys).firstOrNull()?.let { wrong("has an unknown key $it") }
             val decided = own[TABLE, "decision"] ?: wrong("has no decision")
-            val install = install()
-            return Release(decision(decided), install, lines("starts"), own.items(TABLE, "candidates"), profile)
+            val (install, starts) = install() to lines(STARTS)
+            // An installation for good begins in a trial.
+            install.firstOrNull { line -> line.verdict != Verdict.REFUSE && starts.none { it.code == line.code && it.stock == line.stock } }?.let { wrong("$INSTALL: ${it.code} ${it.stock} is open, and $STARTS has no line for it") }
+            return Release(decision(decided), install, starts, own.items(TABLE, "candidates"), profile)
         }
 
         private fun decision(said: String): Decision {
@@ -88,8 +90,9 @@ class Release private constructor(val decision: Decision, val install: List<Inst
     companion object {
         const val TABLE = "release"
         const val INSTALL = "install"
+        const val STARTS = "starts"
         private const val PROFILE = "profile"
-        private val keys = setOf("decision", INSTALL, "starts", "candidates")
+        private val keys = setOf("decision", INSTALL, STARTS, "candidates")
         private val verdicts = Verdict.entries.associateBy { it.name.lowercase() }
 
         internal fun of(model: Model): Release = Reader(model).release()

@@ -26,13 +26,18 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
     private fun file(list: LiveList): Path = folder.resolve(list.file)
     private fun signature(list: LiveList): Path = folder.resolve("${list.file}.sig")
 
-    /** False if what is out says all of it already. Without [really] nothing goes up. [now] is the serial if no higher one is out. */
-    fun run(now: Long, really: Boolean, make: (Long) -> Catalogue): Boolean {
+    /**
+     * False if what is out says all of it already. Without [really] nothing goes up. [now] is the serial if no higher one is out. [opened] has for each projector the stocks that the owner has opened for Lumen
+     * OS Live: what people can start today and is open still does not go out of the lists, whatever the releases say, unless a person names the projector in [gone].
+     */
+    fun run(now: Long, really: Boolean, opened: Map<String, List<String>>, gone: Collection<String> = emptyList(), make: (Long) -> Catalogue): Boolean {
         val live = lists.associateWith(::live)
         val out = live.mapValues { readJsonObject(it.value) }
         val catalogue = make(maxOf(now, out.values.maxOf { it.number(SERIAL) } + 1))
         val new = lists.associateWith { list -> AppRules.demand(catalogue, list, out[list]); catalogue.text(list, out[list]) }
         if (lists.all { said(new.getValue(it).encodeToByteArray()) == said(live.getValue(it)) }) return false
+        val lost = lost(out.getValue(lists.first()), readJsonObject(new.getValue(lists.first()).encodeToByteArray()), opened) - gone.toSet()
+        need(lost.isEmpty()) { "people can start Lumen OS Live there today, `starts` of the model still opens it, and the new list has it no more: ${lost.entries.joinToString("; ") { (code, stocks) -> "$code ${stocks.joinToString(" ")}" }}. Nothing was signed or written. If they have to go: -Pgone=${lost.keys.joinToString(",")}" }
         if (!keeps(new, live)) {
             Files.createDirectories(folder)
             for ((list, text) in new) { Files.writeString(file(list), text); Files.deleteIfExists(signature(list)) }
@@ -46,6 +51,12 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
             if (really) put(list, live.getValue(list))
         }
         return true
+    }
+
+    /** The [opened] stocks of each projector that can be started out of the list [was] and not out of [now]. It is asked of the list of the newest apps, because the older ones never knew every way of a start. */
+    private fun lost(was: JsonObject, now: JsonObject, opened: Map<String, List<String>>): Map<String, List<String>> {
+        val (before, after) = listOf(was, now).map { list -> ListChanges.rows(list).mapValues { (_, row) -> RowOffer.of(row).flatMap { it.starts }.distinct() } }
+        return before.mapValues { (code, stocks) -> stocks.filter { it in opened[code].orEmpty() && it !in after[code].orEmpty() } }.filterValues { it.isNotEmpty() }
     }
 
     /** The list as everybody gets it now. After a run that broke off the signature can be ours already, and the list is still the old one. */
@@ -81,12 +92,14 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
         const val CERTIFICATE = "vendors/xgimi/modules/lumen-about/assets/lumen_about/index.x509.pem"
         private const val SERIAL = "serial"
 
-        /** Does it for the models of the checkout [root], with [work] for the new lists and for what was read out of the images. A [token] that may write releases is only needed for [really]. [only]: see [CatalogueMaker.make]. */
-        fun renew(root: Path, work: Path, token: String?, really: Boolean, only: Collection<String>?, sign: (Certificate, Path, Long, List<String>) -> Unit, say: (String) -> Unit): Boolean {
+        /** Does it for the models of the checkout [root], with [work] for the new lists and for what was read out of the images. A [token] that may write releases is only needed for [really]. [only]: see [CatalogueMaker.make], [gone]: see [run]. */
+        fun renew(root: Path, work: Path, token: String?, really: Boolean, only: Collection<String>?, gone: Collection<String>, sign: (Certificate, Path, Long, List<String>) -> Unit, say: (String) -> Unit): Boolean {
             val certificate = Certificate(root.resolve(CERTIFICATE))
+            val models = Models.of(root)
+            val opened = models.built.flatMap { it.release.starts }.groupBy({ it.code }, { it.stock })
             val published = PublicReleases(GitHub(org.lumen.release.REPOSITORY, token), work.resolve("images.json"))
             return LiveLists(work.resolve("new"), GitHub(REPOSITORY, token), certificate, { folder, serial, names -> sign(certificate, folder, serial, names) }, say)
-                .run(Instant.now().epochSecond, really) { serial -> CatalogueMaker(root, Models.of(root), published, say).make(serial, others = true, only = only) }
+                .run(Instant.now().epochSecond, really, opened, gone) { serial -> CatalogueMaker(root, models, published, say).make(serial, others = true, only = only) }
         }
     }
 }

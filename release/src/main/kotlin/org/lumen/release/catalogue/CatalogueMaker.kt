@@ -132,15 +132,17 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
     }
 
     /** What the files of the model say about one of its codes. Null if the owner has opened no stock of it. */
-    private fun row(model: Model, code: String, wayBack: WayBack?): Row? {
+    internal fun row(model: Model, code: String, wayBack: WayBack? = null): Row? {
+        // Two decisions of the owner, and neither follows from the other: `starts` opens a stock for Lumen OS Live, `install` says what may be written for good there.
+        val opened = model.release.starts.filter { it.code == code }.map { it.stock }
+        if (opened.isEmpty()) return null
         val lines = model.release.install.filter { it.code == code }
         val installs = when (val status = model[Model.INSTALLER, "status"]) {
             "supported" -> lines
             "not_yet", null -> null
             else -> model.refuse(Model.INSTALLER, "status", "is supported or not_yet, not $status")
         }
-        if (installs != null && installs.all { it.verdict == Verdict.REFUSE }) return null
-        val refused = installs.orEmpty().filter { it.verdict == Verdict.REFUSE }.map { line ->
+        val refused = installs.orEmpty().filter { it.verdict == Verdict.REFUSE && it.stock !in opened }.map { line ->
             val (en, ru) = listOf("en", "ru").map { language ->
                 val key = "refused_${code}_${line.stock}_$language"
                 model.need(Model.INSTALLER, key).also { if (dash.containsMatchIn(it)) model.refuse(Model.INSTALLER, key, "has a long dash or a semicolon") }
@@ -150,7 +152,7 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         val checks = model[Model.INSTALLER, "config_check"].also { if (it != null && it != "yes") model.refuse(Model.INSTALLER, "config_check", "is yes or left out, not $it") } != null
         return Row(code, model.nameOf(code), model.device("hardware"), model.device("platform"),
             if (installs == null) null else model.product(code) ?: model.refuse(Model.DEVICE, "model_products", "has no name for the stock of $code"), checks,
-            installs?.filter { it.verdict != Verdict.REFUSE }?.map { Stock(it.stock, it.verdict == Verdict.LIVE) } ?: model.stocks.filter { stock -> lines.none { it.stock == stock && it.verdict == Verdict.REFUSE } }.map { Stock(it, false) }, refused,
+            opened.map { stock -> Stock(stock, installs.orEmpty().any { it.stock == stock && it.verdict == Verdict.LIVE }) }, refused,
             model.certificates.map { Files.readString(root.resolve(it)) }, model[Model.DEVICE, "dlp_controller"], wayBack,
             systems[model.vendor] ?: throw IllegalArgumentException("vendors/${model.vendor} has no live.conf, and Lumen OS Live has to know the stock of $code"), emptyMap(), emptyList(), Jump.of(model))
     }

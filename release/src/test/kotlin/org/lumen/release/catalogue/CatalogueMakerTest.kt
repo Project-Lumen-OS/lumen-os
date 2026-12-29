@@ -4,6 +4,7 @@ package org.lumen.release.catalogue
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
+import org.lumen.models.Verdict
 import org.lumen.release.Checkout
 import org.lumen.release.Guides
 import org.lumen.release.hex
@@ -64,6 +65,22 @@ class CatalogueMakerTest {
             "prepare=keepmmc" to "prepare=keep_mmc", "prepare=keepmmc" to "prepare=keep.mmc", "wdt=60" to "wdt=${"6".repeat(25)}", "wdt=60" to "_wdt=60", "wdt=60" to "Wdt=60", "keep = 'debugserver" to "keep = 'DebugServer",
             "metadata = 'cache'" to "metadata = '0cache'", "metadata = 'cache'" to "metadata = 'c'", "size = '89508'" to "size = '4194305'", "build-inputs-1/" to "build..1/"))
             assertWithMessage(bad).that(refusal { Jump.of(Checkout.with(PLAY6) { text -> text.also { assertThat(it).contains(good) }.replace(good, bad) }["g0058"]) }).contains("[start]")
+    }
+
+    /** The two decisions about a stock do not follow from each other: where nobody may install yet, people start Lumen OS Live all the same (AURA 3 Max and both MIRA). */
+    @Test fun `every projector can start what its model opens, and install what its model says, and nothing else`() {
+        val maker = day.maker()
+        var started = 0
+        for (model in Checkout.models.built) for (code in model.codes) {
+            val opened = model.release.starts.filter { it.code == code }.map { it.stock }
+            val row = maker.row(model, code)
+            assertWithMessage(code).that(row?.stocks.orEmpty().map { it.version }).isEqualTo(opened)
+            assertWithMessage(code).that(row?.stocks.orEmpty().filter { it.install }.map { it.version }).containsExactlyElementsIn(model.release.install.filter { it.code == code && it.verdict == Verdict.LIVE }.map { it.stock })
+            assertWithMessage(code).that(row?.refused.orEmpty().map { it.version }.filter { it in opened }).isEmpty()
+            started += opened.size
+        }
+        assertThat(started).isAtLeast(60)
+        assertThat(listOf("g0104", "g0109", "g0110").flatMap { id -> maker.row(Checkout.models[id], id.uppercase())!!.stocks }).containsNoneOf(Stock("v1.3.1", true), Stock("v1.4.3", true))
     }
 
     /** The module lies on a release beside the images. Without it, or with another one there, every owner would be offered a start that ends in an error. */
