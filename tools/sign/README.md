@@ -69,6 +69,12 @@ On the build computer, in `~/.ssh/authorized_keys` of that person, one line. `rr
 restrict,command="/usr/bin/rrsync /srv/lumen/handover" ssh-ed25519 AAAA... lumen-signer
 ```
 
+That person has to have the group of the folder. If this computer reaches the other one only through a third, `ProxyJump` names that one, and the key gets a line there which lets it through and nothing else:
+
+```
+restrict,port-forwarding,permitopen="<the next computer>:22",command="/bin/false" ssh-ed25519 AAAA... lumen-signer
+```
+
 Then, on this computer again, a look by hand, and the watch:
 
 ```sh
