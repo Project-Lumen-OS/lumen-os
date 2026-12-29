@@ -4,7 +4,7 @@
 
 [Русская версия](ru.md). Other projectors: [Installing Lumen OS](../en.md).
 
-This page is for the XGIMI Play 6, model code G0058. Installation through Lumen OS Live is being prepared. Until
+This page is for the XGIMI Play 6, model code G0058, and for its sisters, the Play 6e (G0066) and the Play 6 Speed (G0080). Installation through Lumen OS Live is being prepared. Until
 it is ready there is no new version of Lumen OS for this projector, and the Lumen OS Live app cannot start it here.
 
 <a name="play6-need"></a><a name="play6-choose"></a><a name="play6-prepare"></a><a name="play6-files"></a><a name="play6-check"></a><a name="play6-install"></a><a name="play6-wifi"></a><a name="play6-verify"></a><a name="play6-google"></a><a name="play6-one-pass"></a><a name="play6-gsf"></a><a name="play6-changes"></a>
@@ -54,13 +54,16 @@ and what you did.
 
 The XGIMI recovery USB stick brings the XGIMI system back. It erases everything on the projector.
 
-1. Download the official XGIMI file for your projector. Both files have the same name,
-   `XGIMI_DRAGONHEALTHY_XN03C.bin`.
+1. Download the official XGIMI file for your projector. The file of the Play 6 is called
+   `XGIMI_DRAGONHEALTHY_XN03C.bin`. The Play 6e and the Play 6 Speed look for another name, the one in the table, and
+   everywhere below it stands in place of that of the Play 6.
 
    | Firmware | For | File | Size in bytes, MD5 |
    |---|---|---|---|
    | V1.8.127 | units with the AIC Wi-Fi chip or serial XHF, and every Play 6 that ran V1.8.x | [V1.8.127](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.8.127_20260410-175145/XGIMI_DRAGONHEALTHY_XN03C.bin) | 2,115,834,528, `a14277a6c73676487a7de5ede36dc017` |
    | V1.7.116 | only units with the MediaTek Wi-Fi chip that came with V1.7.116 or lower | [V1.7.116](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03C.bin) | 2,051,543,712, `55ae66ed7e14a20759ea4b9d5686d591` |
+   | V1.7.116 | the Play 6e (G0066) | [V1.7.116, XN03D](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03D.bin) | 2,051,543,712, `55ae66ed7e14a20759ea4b9d5686d591` |
+   | V1.1.10 | the Play 6 Speed (G0080) | [V1.1.10, XN03C01](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.1.10_20250516-135436/XGIMI_DRAGONHEALTHY_XN03C01.bin) | 1,881,215,552, `4570bfee124b68f25dc7f2d9161e970e` |
 
    Never put V1.7.116 on a unit with the AIC chip or on one that ran V1.8.x, Wi-Fi and Bluetooth then stop
    working. If you do not know the chip and cannot see the serial number, ask us first.

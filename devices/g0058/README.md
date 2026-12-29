@@ -22,8 +22,9 @@ A pair of a code and a stock of a sister is refused in `model.toml`: its setting
 
 ## The first start on a code that nobody has started
 
-Lumen OS Live starts the trial by a jump and writes to no partition of the stock but its data and `cache`. A restart, or the power cable pulled out for 30 seconds, brings the stock back.
-If the picture stays black for three minutes, that is the way out. After it the installation for good can be opened, by one word in `install` of `model.toml`. What to look at:
+Lumen OS Live starts the trial by a jump and writes to no partition of the stock but its data and `cache`. Any restart brings the stock back.
+A start that hangs mostly ends by itself, because the hardware watchdog restarts the projector within about a minute. If the picture stays black for three minutes, pull out the power adapter, wait 30 seconds, plug it in and press the
+power button once, which has ended such a start on a G0080. After a good trial the installation for good can be opened, by one word in `install` of `model.toml`. What to look at:
 
 1. The light, the fans and the focus. The projector must not switch off within two minutes: the vendor's service then has not taken the watchdog.
 2. Wi-Fi and Bluetooth, the remote of the projector, and on v1.8.127 which chip the unit has.
@@ -31,8 +32,10 @@ If the picture stays black for three minutes, that is the way out. After it the 
 4. On the G0066: no battery in the menu. On the others: the battery and its charge.
 5. Sleep and wake, then a restart back to the stock.
 
+The image calls itself "XGIMI Play 6" on all three, over Bluetooth and in the network, until the user gives it another name.
+
 ## Not known
 
 * The size of the stock system of v1.8.127, which an update into super needs.
+* Whether the restore stick works on a G0066 and a G0080. The names are those that their stock looks for, and nobody here has tried it.
 * A G0066 on v1.8.127: XGIMI has no file of it for this code.
-* Whether the image calls itself by the name of a sister. Bluetooth and the network show "XGIMI Play 6" on all three until the user gives another name.
