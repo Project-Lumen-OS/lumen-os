@@ -1,0 +1,5 @@
+- All XGIMI projectors and the Dangbei S9 Ultra Max: the network API reads the four corners of the manual keystone (`GET /v1/keystone/corners`) and moves one of them by 1 to 100 pixels of the panel
+  (`POST /v1/keystone/corner/top_left_up?steps=3`), without the screen of the corners and with its checks and limits. A corner that cannot go that far stays where it is, and the answer says so.
+- X50 Ultra, Ultra Max, TITAN Noir, Noir Pro, Noir Max, RS 30 and Dangbei S9 Ultra Max: the network API moves the lens shift in small steps too (`POST /v1/lens/shift/fine/up`), the ones that the short gear key switches on in the lens shift page.
+- Neither the lens nor a corner moves over the network while the eye protection covers the picture (the answer is `eye_protection`), while a screen of the projector has the motors or while an auto keystone runs (`screen_open`).
+- The two new commands need the next version of the app Network control from the Lumen Store. On a system from before, that app answers that the projector does not have them. Checked by tests, not yet on a projector.
