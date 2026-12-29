@@ -47,7 +47,8 @@ class ThroughCoreTest {
 
     private fun fake() = FakeProjector().apply {
         lens = Projector.LensMemory(listOf(Projector.LensSlot(1, "Scope"), Projector.LensSlot(3, "Flat")), 3, false)
-        motors = linkedSetOf(Projector.FOCUS, Projector.ZOOM, Projector.SHIFT)
+        motors = linkedSetOf(Projector.FOCUS, Projector.ZOOM, Projector.SHIFT, Projector.SHIFT_FINE)
+        keystone = FakeProjector.corners()
     }
 
     private fun throughCore(p: FakeProjector): Projector {
@@ -81,6 +82,8 @@ class ThroughCoreTest {
         "POST /v1/lens/memory/7/recall" to null, "POST /v1/focus/near" to "{\"steps\":3}", "POST /v1/focus/far" to null,
         "POST /v1/lens/zoom/bigger" to null, "POST /v1/lens/zoom/smaller" to null, "POST /v1/lens/shift/up" to null,
         "POST /v1/lens/shift/down" to null, "POST /v1/lens/shift/left" to null, "POST /v1/lens/shift/right" to null,
+        "POST /v1/lens/shift/fine/left" to "{\"steps\":2}", "GET /v1/keystone/corners" to null,
+        "POST /v1/keystone/corner/bottom_left_right" to "{\"steps\":12}", "POST /v1/keystone/corner/middle_up" to null,
         "POST /v1/actions/keystone.ak_now" to null, "POST /v1/screens/zoom" to null, "GET /v1/settings/nope" to null,
     )
 
@@ -112,7 +115,8 @@ class ThroughCoreTest {
     }
 
     @Test fun unknownStatesThroughCore() {
-        compare { picture = null; mute = null; current = null; on = false; lensReadable = false; busy = "screen_open" }
+        compare { picture = null; mute = null; current = null; on = false; lensReadable = false; cornersReadable = false; busy = "screen_open" }
+        compare { busy = "eye_protection" }
         compare { stock = true }
     }
 
@@ -142,7 +146,32 @@ class ThroughCoreTest {
         assertThat(gone.hasLensMemory()).isFalse()
         assertThat(gone.lensMemory()).isNull()
         assertThat(gone.lensMotors()).isEmpty()
+        assertThat(gone.hasCorners()).isFalse()
+        assertThat(gone.corners()).isNull()
+        assertThat(gone.cornerStep("top_left", "up", 1).kind).isEqualTo(Projector.Outcome.Kind.NOT_READY)
         assertThat(gone.key("ok", "click")).isFalse()
+    }
+
+    /** The network API comes from the Store and meets images whose Core is older: what that Core does not know is not on this projector, and the lens still moves. */
+    @Test fun aCoreOfBeforeTheCornersSaysThatTheyAreNotThere() {
+        val p = fake().apply { motors = linkedSetOf(Projector.FOCUS, Projector.SHIFT) }
+        val now = ControlCap { p }
+        val older = object : CoreCalls.Capability {
+            override fun verbs() = now.verbs().filterNot { it.startsWith("corner") }.toTypedArray()
+            override fun call(verb: String, args: Map<String, Any>, client: Any): Map<String, Any>? = if (verb in verbs()) now.call(verb, args, client) else null
+        }
+        val core = CoreCalls({ p }, { "" }, { 0L }, linkedMapOf<String, CoreCalls.Capability>(CoreProtocol.CAP_CONTROL to older))
+        val app = CoreCalls.Caller(false, true, "netapi", 10123, Projector.MODULE)
+        val side = Side(p) { CoreProjector { op, args -> bundled(core.call(app, op, bundled(args))) } }
+        for (r in listOf(side.call("GET", "/v1/keystone/corners", null), side.call("POST", "/v1/keystone/corner/top_left_up", null), side.call("POST", "/v1/lens/shift/fine/up", null))) {
+            assertThat(r.status).isEqualTo(501)
+            assertThat(r.body).contains("not_supported")
+        }
+        assertThat(p.calls).isEmpty()
+        assertThat(side.router.endpoints()).containsNoneOf("keystone/corners", "lens/shift/fine/up")
+        assertThat(side.router.commands().filter { it.startsWith("keystone/corner") }).isEmpty()
+        assertThat(side.call("POST", "/v1/lens/shift/up", null).status).isEqualTo(200)
+        assertThat(p.calls).containsExactly("step shift up 1")
     }
 
     @Test fun featuresAreAskedOnceWhenCoreAnswered() {
@@ -178,6 +207,11 @@ class ThroughCoreTest {
             .containsExactly("mode choice [a, b] 1 5", "eye toggle [] 2 6", "last ${Projector.INFO} [] 0 0").inOrder()
         assertThat(c.read()).containsExactly("mode", "a")
         assertThat(c.lensMemory()!!.slots.map { "${it.id} ${it.name}" }).containsExactly("1 Sofa", "2 ").inOrder()
+        for (points in listOf(intArrayOf(), IntArray(7), IntArray(9))) {
+            val half = CoreProjector { _, _ -> hashMapOf(CoreProtocol.KEY_OK to true, CoreProtocol.KEY_ON to true, CoreProtocol.KEY_POINTS to points) }
+            assertThat(half.hasCorners()).isTrue()
+            assertThat(half.corners()).isNull()
+        }
         val more = CoreProjector { _, _ -> hashMapOf(CoreProtocol.KEY_OK to true, CoreProtocol.KEY_IDS to arrayOf("mode"), CoreProtocol.KEY_VALUES to arrayOf("a", "b")) }
         assertThat(more.read()).containsExactly("mode", "a")
     }
