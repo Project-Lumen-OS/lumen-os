@@ -38,9 +38,9 @@ import java.util.Map;
  * read-ahead: players read 4 to 128 KiB at a time, mostly forward, sometimes the end of the file (MKV cues).
  *
  * The size comes from the listing (the "n" parameter), so neither query() nor the kernel's lookup during
- * open() waits for the network: our built-in player opens the URI on the main thread (VideoView), where a
- * CREATE round trip, or a 5 s connect timeout, must not run. Without the parameter the size is CREATE's
- * EndOfFile, fetched on the file's thread.
+ * open() waits for the network: a player may open the URI on its main thread, where a CREATE round trip, or a
+ * 5 s connect timeout, must not run. Without the parameter the size is CREATE's EndOfFile, fetched on the file's
+ * thread.
  */
 public class NetFilesProvider extends ContentProvider {
     public static final String AUTHORITY = "org.lumen.files.netfiles";

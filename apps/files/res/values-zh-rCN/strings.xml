@@ -79,6 +79,7 @@
     <string name="files_open_forget">不再用 %1$s 打开这些文件</string>
     <string name="files_open_forgotten">%1$s 不再是这些文件的默认应用</string>
     <string name="files_play_failed">此文件无法在投影仪上播放。</string>
+    <string name="files_play_silent">投影仪的声音没有响应。重启投影仪后，此文件即可重新播放。</string>
     <string name="files_drive_removed">存储设备已移除</string>
     <string name="files_d_type">类型</string>
     <string name="files_d_counting">正在计算…</string>

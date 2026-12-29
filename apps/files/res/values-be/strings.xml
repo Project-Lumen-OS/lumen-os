@@ -79,6 +79,7 @@
     <string name="files_open_forget">Не адкрываць гэтыя файлы ў %1$s</string>
     <string name="files_open_forgotten">%1$s больш не адкрывае гэтыя файлы па змаўчанні</string>
     <string name="files_play_failed">Гэты файл нельга прайграць на праектары.</string>
+    <string name="files_play_silent">Гук праектара не адказвае. Перазапусціце праектар, і гэты файл зноў будзе прайгравацца.</string>
     <string name="files_drive_removed">Назапашвальнік адключаны</string>
     <string name="files_d_type">Тып</string>
     <string name="files_d_counting">Лічу…</string>
