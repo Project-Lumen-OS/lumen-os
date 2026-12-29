@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The volume of Bluetooth headphones on the projectors of XGIMI, behind the own lines of lumen_always_on.rc and lumen_bt_roles.rc, and alone
-# as lumen_bt.rc in the images of the HB line. The RS30 lines have the property of their stock in the build.prop.
+# The volume of Bluetooth headphones on the projectors of XGIMI, behind the own lines of lumen_always_on.rc and lumen_bt_roles.rc, and in
+# front of bt_roles.rc as lumen_bt.rc in the images of the HB line. The RS30 lines have the property of their stock in the build.prop.
 #
 # No AVRCP absolute volume, as on stock (persist.bluetooth.disableabsvol=true in the build.prop of the vendor): the headphones keep their own
 # volume and the DSP sets the level from the index (bluetooth_volume, xgimi-audio StockVolume). The property is persistent: an installed unit

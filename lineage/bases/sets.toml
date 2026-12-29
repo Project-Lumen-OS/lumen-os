@@ -8,8 +8,9 @@
 #                     Nothing changes for a supplicant of version 1 and for a HIDL one
 #   activitymanager   a provider that an app may not have for all users is left out and does not stop the system
 #   audio             two changes of the volume behavior of an output at once follow one another
-#   bt                a hardware error of the controller restarts Bluetooth, its start waits for the HAL and the controller, and
-#                     a device without a name can be paired
+#   bt                a hardware error of the controller restarts Bluetooth, its start waits for the HAL and the controller,
+#                     a device without a name can be paired, and the remote control of headphones works while a phone may play to
+#                     the projector too (vendors/xgimi/image/bt_roles.rc)
 #   settings          TvSettings: the row Ads only where a page for it exists, Add account without a picker
 #   settings-fixes    TvSettings: a speaker that is connected already counts as paired, the rows of the projector in About,
 #                     the remote on a disabled first row, the pages for accessibility and battery, switches that show their state,
