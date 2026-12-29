@@ -338,7 +338,7 @@ system/bin/keystore2	f	0755	0	2000	u:object_r:keystore_exec:s0	0x0	1532492	2817c
 system/bin/keystore_cli_v2	f	0755	0	2000	u:object_r:system_file:s0	0x0	89992	f2b1e24aa9a9af4899df4e5c37a9603625e3089a87a78ee401197cf589ccf273	-
 system/bin/kill	l	0755	0	2000	u:object_r:system_file:s0	0x0	-	-	toybox
 system/bin/killall	l	0755	0	2000	u:object_r:system_file:s0	0x0	-	-	toybox
-system/bin/layertracegenerator	f	0755	0	2000	u:object_r:system_file:s0	0x0	1060636	741ceb1988428e712c25902043670570f7aef032669a39ac8aee2cfdac33c937	-
+system/bin/layertracegenerator	f	0755	0	2000	u:object_r:system_file:s0	0x0	1060640	a696ce04505ee8a68b59352cc012ae520b2880cab7317769bae4e62889ae1ace	-
 system/bin/ld.mc	f	0755	0	2000	u:object_r:rs_exec:s0	0x0	526856	9ca97c444d12d0e3f347a909d85cc26076fe0dbd047e63535390a1f3b9ccfb66	-
 system/bin/ldd	f	0755	0	2000	u:object_r:system_file:s0	0x0	374	482294bc3d72825125c34d48fcd151d2bd371f2f66269c728424dd142689172d	-
 system/bin/librank	f	0755	0	2000	u:object_r:system_file:s0	0x0	8584	a0a8f9d481ddca9fd5c777dedb494cf934f30288d1972665e8150941da697939	-
@@ -519,7 +519,7 @@ system/bin/storaged	f	0755	0	2000	u:object_r:storaged_exec:s0	0x0	151688	c20afd8
 system/bin/strace	f	0755	0	2000	u:object_r:system_file:s0	0x0	592484	e3d8122e2867c34d76e0cd796a50a74cfb596c8baea64435ace02740baf027ff	-
 system/bin/strings	l	0755	0	2000	u:object_r:system_file:s0	0x0	-	-	toybox
 system/bin/stty	l	0755	0	2000	u:object_r:system_file:s0	0x0	-	-	toybox
-system/bin/surfaceflinger	f	0755	0	2000	u:object_r:surfaceflinger_exec:s0	0x0	5342312	8569fa052f38116711ad8d4e6a398771bb99ed6b5b8ed26dd0e1eeb0554a1cad	-
+system/bin/surfaceflinger	f	0755	0	2000	u:object_r:surfaceflinger_exec:s0	0x0	5345764	5519d57dc903dc18c8e699f2f8cc0000b0b690a4e93ee4982717ce23740dae2d	-
 system/bin/svc	f	0755	0	2000	u:object_r:system_file:s0	0x0	1697	8f66574e389becaf0572f281aa4f9efee1b4f5377fc9313b3d08c9dc7a83b2d2	-
 system/bin/swapoff	l	0755	0	2000	u:object_r:system_file:s0	0x0	-	-	toybox
 system/bin/swapon	l	0755	0	2000	u:object_r:system_file:s0	0x0	-	-	toybox
@@ -598,7 +598,7 @@ system/bin/yes	l	0755	0	2000	u:object_r:system_file:s0	0x0	-	-	toybox
 system/bin/zcat	l	0755	0	2000	u:object_r:system_file:s0	0x0	-	-	toybox
 system/bin/zipinfo	l	0755	0	2000	u:object_r:system_file:s0	0x0	-	-	ziptool
 system/bin/ziptool	f	0755	0	2000	u:object_r:system_file:s0	0x0	20700	5bf53d2bc413b4b7c415fc13bf88f83701c3acca27f715ec8fd9d01b766f8c8e	-
-system/build.prop	f	0600	0	0	u:object_r:system_file:s0	0x0	5742	5e6b053152b253717e05526aa6e742081ccfe20b5e9f7b64c7b9d2c090db9605	-
+system/build.prop	f	0600	0	0	u:object_r:system_file:s0	0x0	5742	d1e2f6607884c24b9f3d4d1b45105e8ba3e11c431efea416e83ccd024d17a789	-
 system/etc	d	0755	0	0	u:object_r:system_file:s0	0x0	-	-	-
 system/etc/NOTICE.xml.gz	f	0644	0	0	u:object_r:system_file:s0	0x0	717443	08a081bcdfcd95781f9be85c2f96446d24e4a0f5825265bbbc4d9299cf30d612	-
 system/etc/aconfig_flags.pb	f	0644	0	0	u:object_r:system_file:s0	0x0	254532	bb75d4c1dd0fdc11f1074ac691a46066b7556568612f369879a9d82a5892ade2	-

@@ -51,9 +51,11 @@ class BaseRecipeTest {
         val patches = BaseRecipe.names(repository).associateWith { name -> BaseRecipe.load(repository, name).patches.map { it.first } }
         val common = patches.getValue("arm64")
         assertEquals(common, patches.getValue("arm32"))
+        // It was once for the Play 6 alone, and the Z6X Pro Flagship had no keystone.
+        assertTrue("sf/0001-sf-keystone-warp.patch" in common)
         assertEquals(common, patches.getValue("arm32-legacy").take(common.size))
         val old = patches.getValue("arm32-legacy").drop(common.size)
-        assertEquals(setOf("kernel-compat", "sf", "input", "bt-sbc48k"), old.map { it.substringBefore('/') }.toSet())
+        assertEquals(setOf("kernel-compat", "input", "bt-sbc48k"), old.map { it.substringBefore('/') }.toSet())
         // They change other files than the common ones, so the order of the two sets decides nothing.
         fun files(names: List<String>) = names.flatMap { SourcePatch.parse(File(repository, "${BaseRecipe.PATCHES}/$it").readBytes()).files }.map { it.path }.toSet()
         assertEquals(emptySet<String>(), files(common) intersect files(old))

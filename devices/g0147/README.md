@@ -22,11 +22,36 @@ huanglong, Android 12, one slot). This image is not for it, and Lumen OS Live, w
 | what | G0147 v3.2.1 | what Lumen does |
 |---|---|---|
 | panel | 1920 x 1080 at 60 Hz (`panel/xgimi_1080p_lvds.ini`) | the image and the app draw 1920 x 1080 on both |
-| keystone | the display processor bends the picture (`KstAdjustDeviceType` 0), on the G0130 a device of another type (10) does | the four corners count in 1920 x 1080 and not in 3840 x 2160 (`KEYSTONE_4K` off): with the numbers of the G0130 the whole picture would have been a corner far outside |
+| keystone | the vendor works out the corners, and SurfaceFlinger bends the picture (`KstAdjustDeviceType` 0) as on the Play 6. On the G0130 (type 10) a chip does, and SurfaceFlinger only while the correction or the lens moves | the patch `sf` of the Android base, see [Keystone](#keystone). The four corners count in 1920 x 1080 and not in 3840 x 2160 (`KEYSTONE_4K` off): with the numbers of the G0130 the whole picture would have been a corner far outside |
 | zoom | no motor (`ZOOMMotorType` 2, `support_optical_zoom` false) | the row `zoom.digital`: the digital steps alone, in the same session of the vendor, and no call for the lens |
 | speed of a game | no `support_hfr`: the stock sends 0 and 3 | the same two. 1 and 2, which ask for a high frame rate, never go out (`GAME_HFR` off) |
 | game menu | no VRR, no high frame rate, no frame counter (xhplayer `Product_mengqinpro`) | the same items without them, and no VRR and FreeSync in the signal panel |
 | colour space | no Adobe RGB (`picture_gamut_diana`) | the four that its stock has |
+
+## Keystone
+The way of a corner, from the files of v3.2.1 (the same as on the Play 6):
+
+1. A move of a corner, the automatic correction, the rotation and the digital zoom all end in the keystone module of the vendor (`libxgimi.so`), which works out four corners.
+2. `trapezoidServer` writes them into `vendor.mstar.pos_lt_offset`, `_rt_`, `_rb_` and `_lb_`, as pixels of 1920 x 1080 from each corner to the inside, and counts
+   `vendor.mstar.trapezoid.trigger.osd.offset` up. It bends the video plane itself, by the same corners.
+3. The HWC sees the counter and asks for a new picture. It bends nothing and leaves every layer of the interface to SurfaceFlinger (`vendor.mstar.trapezoid.enable` is 1).
+4. The SurfaceFlinger of the stock system reads the corners and bends what it draws, the interface. Lumen OS replaces it, and `lineage/patches/sf` does the same in ours.
+   A video on its own plane is not in that picture, so it is bent once, in step 2.
+
+The patch bends for the type 1 (`vendor.mstar.trapezoidCorrect.type`, four corners), the default of `trapezoidServer` by the text of its log. A G0147 on its stock v3.2.1 says 1, with
+`vendor.mstar.trapezoid.enable` 1, no `vendor.mstar.hwc.glcomposite`, and corners in the four offsets (`getprop` in a user report). The vendor also asks for the drawing engine `threaded`
+(`debug.renderengine.backend` in its `build.prop`). Android 14 has none of this name and takes Skia, which is where the patch is.
+In a log of a unit that works stands `Lumen keystone on: lt ... rt ... rb ... lb ...`.
+
+**The interface moves with the base `arm32` of 29.12.2026, and no projector has tried it yet.** The base before had no patch, so step 4 was missing. The first owner saw both sides of it on 1.0.10-beta1: the interface stayed as it was,
+and a picture that is cast (Miracast) was bent. The log of his unit has the steps 1 to 3, in 1920 x 1080: `ManualKst point=120,162,1919,0,0,1079,1919,1079`, `setTrapezoidAllPoints`, `refreshTrapezoidOsd set 127`, and
+`Trapezoid Correct trigger to refresh osd offset!` of the HWC. The vendor stores every corner (`kst_data`).
+
+- What is in the store counts from the first start on, also what was set in the XGIMI system or on 1.0.10-beta1. `keystone.restore` puts the full frame into it, in the XGIMI system too.
+- `keystone.realtime` and `keystone.on_power` are switches of the vendor, which corrects by itself while they are on and opens its correction screen for it.
+- `./gradlew :image-plan:modelRules` holds the rows to the base: on one without the patch they would have to go.
+
+Not proven: the video of HDMI, which was black on his unit; whether the two switches are on there; whether the reset also puts the counted step of the digital zoom back to 0. By the files it stores the full frame.
 
 ## Same as the HB G0130 v6.16.24 (why it is a model of the HB line)
 | what | G0147 v3.2.1 | consequence |
@@ -85,13 +110,15 @@ huanglong, Android 12, one slot). This image is not for it, and Lumen OS Live, w
 - An install for good. The official package has everything that a way back needs but the address of a recovery file
   (`XGIMI_GOATELEGANT_XP05A3.bin`), and the free space of super on a unit was never read.
 
-## Not proven, for no unit has started it
-- The boot of the line image in 1.34 GiB RAM, and how smooth the menu is there. The stock has the same limits for 1.5 and 2 GB
+## Started by its first owner, and what is not proven
+Its first owner runs it since 29.12.2026, on 1.0.10-beta1. So the image of the line starts in 1.34 GiB RAM, and a picture that is cast comes. His HDMI was black.
+
+- How smooth the menu is with that memory. The stock has the same limits for 1.5 and 2 GB
   (32 cached processes, the lmkd and dalvik lines), so Lumen has none of its own for it.
 - The remote pairing, the picture mode values, the digital zoom (what 97 and 98 answer without a motor) and the corners on the vendor.
 
-**What a first start asks, in this order:** does a picture come within ten minutes; does the fan turn; does the picture go dark when somebody
-walks in front of the lens; does the remote connect, also after a restart into Lumen OS Live; four corners: the frame lies on the edge of the picture;
+**What a start on a new base asks, in this order:** does a picture come within ten minutes; does the fan turn; does the picture go dark when somebody
+walks in front of the lens; does the remote connect, also after a restart into Lumen OS Live; four corners: the frame lies on the edge of the picture, and the menu moves with it; auto keystone, rotation;
 zoom, each way; picture modes Bright and Movie, colour temperature Balanced; a game mode over HDMI at top speed; sleep and wake.
 
 **Why it is safe to try:** Lumen OS Live writes into the user data and into no partition of the stock system, and it starts once. One store it shares with the stock, as on every
