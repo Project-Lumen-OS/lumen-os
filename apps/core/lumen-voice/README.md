@@ -5,15 +5,20 @@ The voice of Lumen, once for everything that listens.
 - `SpeechTurn` (plain Java): one turn of speaking, from the key going down to the text. The key ends it, not silence, and only
   words that nothing can follow end it before that ("louder", `Listener.settled`). A
   language is heard offline, else once online, and a missing language pack is found and fetched. The final text counts: the last word often comes
-  only after the key has gone up. Without one it is the last words that were shown, but no number that may go on. Lumen's own recogniser gets more time for it, it may still come into memory. Every turn ends once.
+  only after the key has gone up. Without one it is the last words that were shown, but none that may go on: a number, "turn off the projector" ("in an hour"), "stop" ("the timer"). Lumen's own recogniser gets more time for it, it may still come into memory. Every turn ends once.
 - `SystemRecognizer`: the turn over Android's speech recogniser. It takes the one that the system names, else the next one that
   is installed, never Google's Assistant app, and Lumen's own ([Lumen Speech](../../speech/README.md)) only where there is no other. It asks for the microphone permission and writes no spoken words into the log.
 - `MicKey`: the mic key of the remote, one rule for every projector app. A key receiver calls `MicKey.key` through its family.
 - `Commands` (plain Java): what the projector understands, in Russian and English: volume, light, picture and sound modes, inputs by number and by the
   name of the device, apps, playback with a jump by seconds, the sleep timer, sleep, focus, keystone, time, date, weather. `Spoken` brings numbers and HDMI
-  to one writing, and `NearMiss` takes a sentence that was heard a little wrong for the usual command that it is closest to. Never for the sleep of the projector, and not
-  when another command is nearly as close. After "turn on" the words may be the name of a film, so there only the ends of words may be different, and an app of that name goes first. "Turn off in one" opens the page of the sleep timer, and an HDMI input in a sentence that is not
-  understood opens the list of the inputs.
+  to one writing. The measure: a command never does something else than what was said. Nothing, a search or an opened page is better than a wrong deed.
+  - A time is read as a whole ("an hour and a half", "минут на двадцать") or not at all: then the sleep timer opens its page ("in a few minutes", "in one"), and a jump is none.
+  - A sentence with "not" is never a command, and one with "in an hour" only for the timer.
+  - `NearMiss` takes a usual command in which one word was misheard for that command. That word has to sound like the right one and must have no meaning of its own: `NearMiss.OWN` is the list of such words, and
+    the words of the usual commands belong to it. A new command brings its words into that list. A word more or less is another sentence, and what fits two commands is none. Never for the sleep of the projector. After "turn on" the words may be the
+    name of a film, so there only the end of a word may be different, and an app of that name goes first.
+  - An HDMI input in a sentence that is not understood opens the list of the inputs. "Turn off the screensaver" and "turn off movie mode" open the place of the menu where that is chosen.
+  - `SwappedWordsTest` exchanges, adds and drops the words of the usual sentences and checks that nothing is done that the words do not say.
 - `MenuOrders` and `ProjectorDeeds`: a command about a row of the menu goes through `FeatureStore` with the checks of the menu, and what the capsule says is what was
   read after it. The eye protection can be turned on by voice, and only the menu turns it off.
 - `Playback` names the film and jumps in it where the projector app may see the media sessions (`MEDIA_CONTENT_CONTROL`: Z9X, RS 20, T10, HB). Elsewhere a jump is the

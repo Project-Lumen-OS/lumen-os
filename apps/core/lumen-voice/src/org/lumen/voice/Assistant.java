@@ -246,10 +246,7 @@ public final class Assistant {
                 case LIGHT_UP, LIGHT_DOWN, LIGHT_SET, CHOICE, EYE_ON -> ProjectorDeeds.change(c, cmd);
                 case EYE_OFF -> reply(text(R.string.lumen_voice_eye_menu), true, 3500);
                 case TIMER, TIMER_OFF, TIMER_LEFT -> ProjectorDeeds.timer(c, cmd);
-                case SCREEN -> {
-                    hideNow();
-                    if (!sHost.values(c).open(cmd.row, () -> { })) Ui.toast(c, R.string.lumen_voice_not_now);
-                }
+                case SCREEN -> screen(c, cmd.row);
                 case SLEEP -> { hideNow(); sHost.sleep(c); }
                 case YOUTUBE -> youtube(c, cmd.arg, loc);
                 case SEARCH -> search(c, cmd.arg, loc);
@@ -273,6 +270,12 @@ public final class Assistant {
             case SCREEN -> cmd.row;
             default -> MenuOrders.row(cmd);
         };
+    }
+
+    /** Opens the screen behind a row of the menu. */
+    static void screen(Context c, FeatureId row) {
+        hideNow();
+        if (!sHost.values(c).open(row, () -> { })) Ui.toast(c, R.string.lumen_voice_not_now);
     }
 
     private static AudioManager audio() { return sApp.getSystemService(AudioManager.class); }

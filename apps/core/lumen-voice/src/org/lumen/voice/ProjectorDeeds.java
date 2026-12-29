@@ -138,7 +138,11 @@ final class ProjectorDeeds {
             Assistant.show(Assistant.text(R.string.lumen_voice_not_here));
             return;
         }
-        if (cmd.kind == CommandKind.TIMER) t.start(Math.max(1, Math.min(SleepTimerPage.CUSTOM_MAX, cmd.n)));
+        if (cmd.kind == CommandKind.TIMER && cmd.n > SleepTimerPage.CUSTOM_MAX) {      // the page shows how long it can be
+            Assistant.screen(c, FeatureId.SETTINGS_SLEEP_TIMER);
+            return;
+        }
+        if (cmd.kind == CommandKind.TIMER) t.start(cmd.n);
         else if (cmd.kind == CommandKind.TIMER_OFF) t.stop();
         Assistant.reply(t.leftMs() > 0 ? SleepTimerPage.endsAt(Assistant.L(c), t) : Assistant.text(R.string.lumen_sleep_timer_off), true, 3000);
     }

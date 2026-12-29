@@ -107,7 +107,7 @@ public final class AssistantTest {
             cb.accept(refusal != null ? refusal : Result.done(values));
         }
         @Override public void run(FeatureId f, Consumer<Result> cb) { throw new AssertionError(f); }
-        @Override public boolean open(FeatureId screen, Runnable back) { throw new AssertionError(screen); }
+        @Override public boolean open(FeatureId screen, Runnable back) { return done.add("open " + screen); }
     }, MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {\"lamp\": {\"min\": 1, \"max\": 10},"
             + "\"eye\": {\"options\": [\"off\", \"on\"]}, \"picture.mode\": {\"options\": [\"standard\", \"movie\"]}},"
             + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}"), List.of(), new FeatureStore.Threads() {
@@ -523,6 +523,11 @@ public final class AssistantTest {
         say("выключи через полчаса");
         assertThat(left[0]).isEqualTo(30 * 60_000L);
         say("таймер на 600 минут");
+        assertWithMessage("longer than the timer can be").that(left[0]).isEqualTo(30 * 60_000L);
+        say("выключи через несколько минут");
+        assertThat(left[0]).isEqualTo(30 * 60_000L);
+        assertThat(done).containsExactly("open settings.sleep_timer", "open settings.sleep_timer");
+        say("таймер на " + SleepTimerPage.CUSTOM_MAX + " минут");
         assertThat(left[0]).isEqualTo(SleepTimerPage.CUSTOM_MAX * 60_000L);
         say("отмени таймер");
         assertThat(left[0]).isEqualTo(0);

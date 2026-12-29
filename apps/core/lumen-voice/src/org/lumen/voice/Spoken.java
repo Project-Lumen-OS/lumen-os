@@ -2,6 +2,7 @@
 package org.lumen.voice;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -21,8 +22,10 @@ final class Spoken {
     private static final Map<String, Integer> NUMBERS = new HashMap<>();
     /** HDMI letter by letter, also as it is misheard. */
     private static final Pattern HDMI = Pattern.compile("\\b(?:(?:аш|наш|эйч|эш|аж|аз|hd|h) ?(?:ди|дие|дию|дии|диэ|диэм|d) ?(?:эм|эмм|м|am|m)? ?(?:ай|эй|май|мэй|эмай|эммай|и|i)|(?:hd|h) ?(?:am|m) i)\\b", U);
-    /** "выключить звук" is "выключи звук". */
-    private static final Pattern TO_SWITCH = Pattern.compile("\\b(\\w*ключ)ить\\b", U);
+    /** "выключить звук", "выключай звук" and "выключите звук" are "выключи звук". */
+    private static final Pattern TO_SWITCH = Pattern.compile("\\b(\\w*ключ)(?:ить|ите|ай|айте)\\b", U);
+    /** A time, and not the number 2: "rewind one second". */
+    private static final Pattern ONE_SECOND = Pattern.compile("\\b(?:one|an?) second\\b", U);
     private static final Pattern HEARD_TWO = Pattern.compile("\\bhdmi (?:to|too)\\b", U);
 
     private static int unicodeFlag() {
@@ -63,18 +66,18 @@ final class Spoken {
 
     private Spoken() {}
 
-    /** Lower case, ё as е, no punctuation, single spaces, without a leading wake word or "please". */
+    /** Lower case, ё as е, no punctuation but the point of "2.5", single spaces, without a leading wake word or "please". */
     static String normalize(String s) {
         if (s == null) return "";
         String t = s.toLowerCase(Locale.ROOT).replace('ё', 'е');
-        t = t.replaceAll("[^\\p{L}\\p{N}%+ ]", " ").replaceAll("\\s+", " ").trim();
+        t = t.replaceAll("(?<=\\d)[.,](?=\\d)", ".").replaceAll("(?!(?<=\\d)\\.\\d)[^\\p{L}\\p{N}%+ ]", " ").replaceAll("\\s+", " ").trim();
         t = t.replaceAll("^(окей |ок |эй |hey |ok )?(люмен|lumen|ассистент|assistant)\\b ?", "");
         return Pattern.compile("\\b(пожалуйста|please)\\b", U).matcher(t).replaceAll("").replaceAll("\\s+", " ").trim();
     }
 
     /** {@code t} (normalised) with digits for its numbers and HDMI in one word. Only for commands: the name of a film keeps its words. */
     static String plain(String t) {
-        String s = HDMI.matcher(TO_SWITCH.matcher(t).replaceAll("$1и")).replaceAll("hdmi").replaceAll("hdmi(\\d)", "hdmi $1").replace("per cent", "percent").replace("one hundred", "hundred");
+        String s = HDMI.matcher(ONE_SECOND.matcher(TO_SWITCH.matcher(t).replaceAll("$1и")).replaceAll("1 seconds")).replaceAll("hdmi").replaceAll("hdmi(\\d)", "hdmi $1").replace("per cent", "percent").replace("one hundred", "hundred");
         return HEARD_TWO.matcher(digits(s)).replaceAll("hdmi 2");
     }
 
@@ -102,21 +105,38 @@ final class Spoken {
         b.append(w);
     }
 
-    private static final Pattern HOURS = Pattern.compile("(?:(\\d+) )?(?:час(?:а|ов)?|hours?)\\b", U), MINUTES = Pattern.compile("(?:(\\d+) )?(?:минут\\w*|мин|minutes?)\\b", U),
-            HALF = Pattern.compile("\\b(?:полчаса|пол часа|half an hour|half hour)\\b", U), ONE_AND_HALF = Pattern.compile("\\b(?:полтора часа|1 and a half hours?|hour and a half)\\b", U),
-            SECONDS = Pattern.compile("(?:(\\d+) )?(?:секунд\\w*|сек|seconds?)\\b", U);
+    private static final String N = "(\\d+(?:\\.\\d+)?)", AND = "(?:(?:и|and) )?", HOURS = "(?:час(?:а|ов|ик)?|hours?)", MINUTES = "(?:минут(?:а|у|ы|ку)?|мин|minutes?)", SECONDS = "(?:секунд(?:а|у|ы|очку)?|сек|seconds?)";
 
-    /** The time in {@code t} ({@link #plain}) in seconds, 0 for none: "1 час 20 минут", "полчаса", "10 секунд". */
+    /** How a time is said without "number, unit", and what it means. */
+    private record Way(Pattern said, String means) {
+        Way(String said, String means) { this(Pattern.compile(said, U), means); }
+    }
+
+    /** One after the other: each takes what the ones before it have made of the words. */
+    private static final List<Way> WAYS = List.of(
+            new Way("\\bполтор[аы]\\b", "1.5"),
+            new Way("\\b(\\d+) (?:с половиной|and (?:a )?half)\\b", "$1.5"),
+            new Way("^(?:пол ?часа|(?:a )?half (?:an )?hour)$", "30 минут"),
+            new Way("^(?:пол ?минуты|half a minute)$", "30 секунд"),
+            new Way("(?<!\\d )\\b(?:an? )?(час|часик|hour|минуту|минутку|minute|секунду|секундочку)\\b", "1 $1"),
+            new Way("\\b(\\d+) (" + HOURS + "|" + MINUTES + ") (?:с половиной|and (?:a )?half)\\b", "$1.5 $2"),
+            new Way("^(часа|часов|минут|секунд) (?:на |через )?" + N + "$", "$2 $1"));                          // "минут на 20"
+    /** Hours, minutes, seconds, and a last number without its unit: "1 час 20". */
+    private static final Pattern TIME = Pattern.compile("(?:" + N + " " + HOURS + " )?(?:" + AND + N + " " + MINUTES + " )?(?:" + AND + N + " " + SECONDS + " )?(?:" + AND + "(\\d\\d?) )?", U);
+
+    /** {@code t} ({@link #plain}) in seconds when all of it is a time, else 0: "1 час 20 минут", "полчаса", "минут 10", but not "несколько минут". */
     static int seconds(String t) {
-        if (ONE_AND_HALF.matcher(t).find()) return 90 * 60;
-        if (HALF.matcher(t).find()) return 30 * 60;
-        return 3600 * count(HOURS, t) + 60 * count(MINUTES, t) + count(SECONDS, t);
+        String s = t;
+        for (Way w : WAYS) s = w.said.matcher(s).replaceAll(w.means);
+        Matcher m = TIME.matcher(s + " ");
+        if (!m.matches()) return 0;
+        double sum = 3600 * count(m.group(1)) + 60 * count(m.group(2)) + count(m.group(3));
+        if (m.group(4) == null) return (int) Math.round(sum);
+        int last = limited(m.group(4)), unit = m.group(3) != null ? 0 : m.group(2) != null ? 1 : m.group(1) != null ? 60 : 0;
+        return unit == 0 || last < 5 || last > 59 ? 0 : (int) Math.round(sum) + unit * last;                      // "час два" is one hour or two
     }
 
-    private static int count(Pattern unit, String t) {
-        Matcher m = unit.matcher(t);
-        return !m.find() ? 0 : m.group(1) == null ? 1 : limited(m.group(1));
-    }
+    private static double count(String number) { return number == null ? 0 : Math.min(9999, Double.parseDouble(number)); }
 
     /** A number of a sentence, never too large for what is counted with it. */
     static int limited(String digits) { return digits.length() > 4 ? 9999 : Integer.parseInt(digits); }
