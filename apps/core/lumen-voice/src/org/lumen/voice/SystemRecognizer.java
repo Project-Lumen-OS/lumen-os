@@ -153,7 +153,7 @@ public final class SystemRecognizer implements SpeechTurn.Recognizer, Recognitio
                 .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, offline)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, app.getPackageName())
                 .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
-        if (!hints.isEmpty() && bound != null && bound.flattenToString().startsWith(SpeechTurn.OWN)) i.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, hints);
+        if (!hints.isEmpty() && own()) i.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, hints);
         return i;
     }
 
@@ -172,6 +172,10 @@ public final class SystemRecognizer implements SpeechTurn.Recognizer, Recognitio
             Log.w(TAG, "cancel: " + e);
         }
     }
+
+    private boolean own() { return bound != null && bound.flattenToString().startsWith(SpeechTurn.OWN); }
+
+    @Override public long answerMs() { return own() ? SpeechTurn.OWN_ANSWER_MS : SpeechTurn.ANSWER_MS; }
 
     @Override public void close() {
         SpeechRecognizer r = rec;

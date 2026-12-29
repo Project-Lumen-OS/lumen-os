@@ -21,6 +21,8 @@ final class Spoken {
     private static final Map<String, Integer> NUMBERS = new HashMap<>();
     /** HDMI letter by letter, also as it is misheard. */
     private static final Pattern HDMI = Pattern.compile("\\b(?:(?:аш|наш|эйч|эш|аж|аз|hd|h) ?(?:ди|дие|дию|дии|диэ|диэм|d) ?(?:эм|эмм|м|am|m)? ?(?:ай|эй|май|мэй|эмай|эммай|и|i)|(?:hd|h) ?(?:am|m) i)\\b", U);
+    /** "выключить звук" is "выключи звук". */
+    private static final Pattern TO_SWITCH = Pattern.compile("\\b(\\w*ключ)ить\\b", U);
     private static final Pattern HEARD_TWO = Pattern.compile("\\bhdmi (?:to|too)\\b", U);
 
     private static int unicodeFlag() {
@@ -72,7 +74,7 @@ final class Spoken {
 
     /** {@code t} (normalised) with digits for its numbers and HDMI in one word. Only for commands: the name of a film keeps its words. */
     static String plain(String t) {
-        String s = HDMI.matcher(t).replaceAll("hdmi").replaceAll("hdmi(\\d)", "hdmi $1").replace("per cent", "percent").replace("one hundred", "hundred");
+        String s = HDMI.matcher(TO_SWITCH.matcher(t).replaceAll("$1и")).replaceAll("hdmi").replaceAll("hdmi(\\d)", "hdmi $1").replace("per cent", "percent").replace("one hundred", "hundred");
         return HEARD_TWO.matcher(digits(s)).replaceAll("hdmi 2");
     }
 

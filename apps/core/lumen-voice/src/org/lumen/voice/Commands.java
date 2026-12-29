@@ -9,13 +9,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * The voice assistant: the commands the projector understands by itself, offline and at once, in Russian and English. Plain Java.
  * {@link #RULES} say what a sentence means. A sentence that none of them knows is held against {@link #USUAL} commands, so one
- * that was heard a little wrong is done all the same. Anything else goes to Lumen Home search.
+ * that was heard a little wrong is done all the same. Anything else goes to Lumen Home search. What is not clear is asked or left, never guessed.
  */
 public final class Commands {
     /**
@@ -52,8 +53,10 @@ public final class Commands {
     /** The places of the menu that the commands open (lumen-menu MenuSpec, "input": the Source key). */
     public static final String SEC_SOUND = "sound", SEC_PICTURE = "picture", SEC_LAMP = "lamp", SEC_INPUT = "input", SEC_BLUETOOTH = "bluetooth";
 
-    /** So long a command stands before it is done while the key is held; one that ends in a number longer, "twenty" may become "twenty five". */
-    static final long SETTLED_MS = 700, NUMBER_MS = 1_100;
+    /** So long a command that nothing can follow stands before it is done while the key is held. */
+    static final long SETTLED_MS = 700;
+    /** Fewer minutes than this have to be said with their unit: "turn off in one" was an hour more often than a minute. The menu begins there too. */
+    private static final int BARE_MINUTES = 5;
     /** The arg of LIGHT_SET: its number is a part of the whole. */
     static final String PERCENT = "%";
     /** What "rewind" means without a number, in seconds. */
@@ -98,14 +101,14 @@ public final class Commands {
 
     /** A mode by its name: "режим X", "X режим", "X mode", with a verb before it or without. {@code about}: what is said when it is not the picture. */
     private static void mode(FeatureId row, String about, String words, String... values) {
-        rule(ON + (about.isEmpty() ? "(?:режим(?: изображения| картинки)? (?:" + words + ")|(?:" + words + ") (?:режим|(?:picture )?mode)|(?:picture )?mode (?:" + words + "))$"
+        rule(ON + (about.isEmpty() ? "(?:режим(?: изображения| картинки)? (?:" + words + ")|(?:" + words + ") (?:режим|(?:picture )?mo(?:de|od))|(?:picture )?mode (?:" + words + "))$"
                 : "(?:(?:режим )?" + about + " (?:режим )?(?:" + words + ")|(?:" + words + ") " + about + "(?: mode)?|(?:режим|mode) (?:" + words + ") " + about + ")$"), row, values);
     }
 
     static {
         // the light and the eyes: before the rules with a loose "brightness"
-        rule("^(?:включи|включить|поставь|turn on|enable) (?:режим )?(?:защит\\w* (?:глаз|зрения)|(?:the )?eye (?:protection|care|guard))$", CommandKind.EYE_ON);
-        rule("^(?:выключи|отключи|убери|сними|turn off|disable) (?:режим )?(?:защит\\w* (?:глаз|зрения)|(?:the )?eye (?:protection|care|guard))$", CommandKind.EYE_OFF);
+        rule("^(?:включи|включить|поставь|turn on|enable) (?:режим )?(?:защит\\w* (?:глаз|глас|зрения)|(?:the )?eye (?:protection|care|guard))$", CommandKind.EYE_ON);
+        rule("^(?:выключи|отключи|убери|сними|turn off|disable) (?:режим )?(?:защит\\w* (?:глаз|глас|зрения)|(?:the )?eye (?:protection|care|guard))$", CommandKind.EYE_OFF);
         rule(SET + LIGHT + PICTURE + TO + " (\\d+)" + PER_CENT + "$", (t, m) -> new Cmd(CommandKind.LIGHT_SET, m.group(2) == null ? null : PERCENT, number(m)));
         rule("(?:" + LIGHT + PICTURE + "(?: на| to)?(?: the)? (?:максимум|максимальн\\w*|полную|maximum|max|full)|(?:максимальн\\w*|полная|maximum|full) " + LIGHT + ")$",
                 (t, m) -> new Cmd(CommandKind.LIGHT_SET, PERCENT, 100));
@@ -118,7 +121,9 @@ public final class Commands {
         // volume
         rule("^(?:сделай |поставь |установи |set )?(?:the )?(?:громкость|звук|volume)(?: на| в| to| at)? (\\d+) ?(?:%|процент\\w*|percent)?$", (t, m) -> new Cmd(CommandKind.VOLUME_SET, null, number(m)));
         rule("^(?:сделай |поставь |установи |set )?(?:the )?(?:громкость|звук|volume)(?: на| to)?(?: the)? (?:максимум|полную|maximum|max|full)$", (t, m) -> new Cmd(CommandKind.VOLUME_SET, null, 100));
-        rule(ANYWHERE + "\\b(без звука|выключи звук|отключи звук|заглуши|mute|silence)\\b", CommandKind.MUTE);
+        rule("^(?:прибавь|убавь|увеличь|уменьши|подними|снизь|turn|raise|lower|increase|decrease) (?:the )?(?:громкость|звук|volume)(?: up| down)? (?:до|to) (\\d+) ?(?:%|процент\\w*|percent)?$",
+                (t, m) -> new Cmd(CommandKind.VOLUME_SET, null, number(m)));
+        rule(ANYWHERE + "\\b(без звука|выключи звук|отключи звук|заглуши|mute|^silence$)\\b", CommandKind.MUTE);
         rule("^(включи звук|верни звук|unmute|sound on)$", CommandKind.UNMUTE);
         rule(ANYWHERE + "(погромче|громче|прибавь (?:звук|громкость)|louder|volume up|turn it up|turn up)", (t, m) -> new Cmd(CommandKind.VOLUME_UP, null, steps(t)));
         rule(ANYWHERE + "(потише|тише|убавь (?:звук|громкость)|quieter|volume down|turn it down|turn down)", (t, m) -> new Cmd(CommandKind.VOLUME_DOWN, null, steps(t)));
@@ -128,11 +133,11 @@ public final class Commands {
         rule("^(следующ\\w*|дальше|вперед|next)( серия| трек| видео| песня| канал| episode| track| video| song)?$", CommandKind.NEXT);
         rule("^(предыдущ\\w*|назад к предыдущ\\w*|previous)( серия| трек| видео| песня| канал| episode| track| video| song)?$", CommandKind.PREVIOUS);
         rule("^(?:(?:перемотай|промотай|мотай|перемотка|skip|jump|go|fast)(?: it)? (?:вперед|forward)|вперед на|fast forward|forward)\\b(.*)$", (t, m) -> seek(CommandKind.FORWARD, m.group(1)));
-        rule("^(?:(?:перемотай|промотай|мотай|перемотка|skip|jump)(?: it)? (?:назад|back|backward)|назад на|rewind)\\b(.*)$", (t, m) -> seek(CommandKind.BACK, m.group(1)));
+        rule("^(?:(?:перемотай|промотай|отмотай|мотай|перемотка|skip|jump)(?: it)? (?:назад|back|backward)|назад на|rewind)\\b(.*)$", (t, m) -> seek(CommandKind.BACK, m.group(1)));
         rule("^(?:что (?:это |сейчас |там |тут )*(?:играет|идет|звучит)(?: сейчас)?|что это за (?:песня|музыка|фильм|трек|видео|серия)|как называется (?:эта |этот |это )?(?:песня|музыка|фильм|трек|видео|серия)|"
                 + "what s (?:playing|this song|on)(?: now)?|what is (?:playing|this song|this|on)(?: now)?|what (?:song|movie|film) is this)$", CommandKind.PLAYING);
         // the time of the way down, before "turn off"
-        rule("^(?:отмени|выключи|отключи|сбрось|убери|останови|cancel|stop|turn off) (?:the )?(?:sleep )?(?:таймер|timer)(?: сна| выключения)?$", CommandKind.TIMER_OFF);
+        rule("^(?:отмени|выключи|отключи|сбрось|убери|останови|стоп|cancel|stop|turn off) (?:the )?(?:sleep )?(?:таймер|timer)(?: сна| выключения)?$", CommandKind.TIMER_OFF);
         rule("^(?:сколько (?:времени )?осталось(?: до выключения| до сна| на таймере)?|сколько на таймере|how (?:much|long)(?: time)? (?:is )?left(?: on the timer)?)$", CommandKind.TIMER_LEFT);
         rule("^(?:(?:(?:поставь|установи|включи|заведи|set|start) )?(?:a |the )?(?:sleep )?(?:таймер|timer)|(?:выключи(?:сь)?|отключи(?:сь)?|усни|засни|turn off|switch off|go to sleep|sleep)(?: проектор| телевизор| the projector| the tv)?"
                 + "(?= (?:через|in|after) ))\\b(.*)$", (t, m) -> timer(m.group(1)));
@@ -144,7 +149,7 @@ public final class Commands {
         rule("^(?:(?:покажи|открой|включи|запусти|show|open|start) )?(?:the )?(?:трансляци\\w* экрана|повтор экрана|дублирование экрана|screen (?:casting|mirroring))$", FeatureId.SETTINGS_CASTING);
         rule("^(?:включи|запусти|покажи|start|show|turn on) (?:the )?(?:заставку|скринсейвер|screen ?saver)$", FeatureId.SETTINGS_SCREENSAVER_NOW);
         // inputs
-        rule("^(?:(?:переключи(?:сь)?|включи|открой|покажи|поставь|перейди|давай|switch|change|open|go|show)(?: input| source)?(?: на| в| to)? )?(?:the )?(?:на )?(?:вход |источник |input )?hdmi(?: номер| number)? ?(\\d)(?: вход| порт)?$",
+        rule("^(?:(?:переключи(?:сь)?|включи|открой|покажи|поставь|перейди|давай|switch|change|open|go|show)(?: input| source| проектор| телевизор| экран| the projector| the tv)?(?: на| в| to)? )?(?:the )?(?:на )?(?:вход |источник |input )?hdmi(?: номер| number)? ?(\\d)(?: вход| порт)?$",
                 (t, m) -> new Cmd(CommandKind.INPUT, null, Integer.parseInt(m.group(1))));
         rule("^(?:переключи(?:сь)? на |включи |открой |switch to |open )?(?:the )?(?:(\\d) (?:вход|источник|hdmi)|(?:вход|input) (\\d)|(?:the )?(\\d) input)$",
                 (t, m) -> new Cmd(CommandKind.INPUT, null, Integer.parseInt(m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3))));
@@ -179,6 +184,8 @@ public final class Commands {
         RULES.add(new Rule("(яркост\\w*|brightness)", SEC_LAMP));
         RULES.add(new Rule("^(?:(?:включи|открой|подключи|покажи|настройки|turn on|open|connect) )?(?:блютуз?с?|блютус|bluetooth|наушники|headphones)$", SEC_BLUETOOTH));
         RULES.add(new Rule("^(?!(?:открой|open) ).*(источник\\w*|hdmi(?! ?\\d)|input source|inputs)", SEC_INPUT));
+        // which one is meant is plain, what shall happen with it is not, or it is said in another language: the list of the inputs asks
+        rule("^(?!(?:найди|найти|поищи|поиск|search|find) ).*hdmi ?\\d", (t, m) -> new Cmd(CommandKind.SECTION, SEC_INPUT, 0));
         rule("^(настройки|открой настройки|настройки проектора|settings|projector settings|open settings)$", CommandKind.SETTINGS);
         // questions
         rule(ANYWHERE + "(который час|сколько времени|сколько сейчас времени|what time|what s the time|current time)", CommandKind.TIME);
@@ -210,28 +217,28 @@ public final class Commands {
     private static Cmd timer(String rest) {
         int minutes = (Spoken.seconds(rest) + 59) / 60;
         Matcher m = Pattern.compile("^(?: сна| выключения)?(?: на| for| to| через| in)? (\\d+)$", U).matcher(rest);
-        if (minutes == 0 && m.find()) minutes = Spoken.limited(m.group(1));
+        if (minutes == 0 && m.find()) {
+            minutes = Spoken.limited(m.group(1));
+            if (minutes < BARE_MINUTES) return Cmd.screen(FeatureId.SETTINGS_SLEEP_TIMER);
+        }
+        Matcher more = Pattern.compile("(?:час(?:а|ов)?|hours?)(?: and)? (\\d+)$", U).matcher(rest);
+        if (more.find()) minutes += Spoken.limited(more.group(1));    // "an hour twenty"
         if (minutes > 0) return new Cmd(CommandKind.TIMER, null, minutes);
         return rest.isBlank() || rest.equals(" сна") || rest.equals(" выключения") ? Cmd.screen(FeatureId.SETTINGS_SLEEP_TIMER) : null;
     }
 
     public static String normalize(String s) { return Spoken.normalize(s); }
 
-    public static Cmd parse(String raw) {
+    public static Cmd parse(String raw) { return parse(raw, name -> false); }
+
+    /** {@code app}: whether there is an app of this name. It goes before a command that is only almost the same. */
+    static Cmd parse(String raw, Predicate<String> app) {
         String t = Spoken.normalize(raw), plain = Spoken.plain(t);
         Cmd c = exact(t, plain);
-        Cmd near = vague(c) ? NearMiss.of(plain, USUAL, s -> exact(s, s)) : null;
-        return near != null ? near : c;
-    }
-
-    /** Only one word of the sentence has a meaning, or its verb fits an app, a film and the projector. */
-    private static boolean vague(Cmd c) {
-        return switch (c.kind) {
-            case UNKNOWN -> true;
-            case OPEN_APP, SEARCH -> c.n == 1;
-            case SECTION -> SEC_LAMP.equals(c.arg);
-            default -> false;
-        };
+        boolean name = c.n == 1 && (c.kind == CommandKind.OPEN_APP || c.kind == CommandKind.SEARCH);   // its verb fits an app, a film and the projector
+        boolean loose = c.kind == CommandKind.UNKNOWN || c.kind == CommandKind.SECTION && (SEC_LAMP.equals(c.arg) || SEC_INPUT.equals(c.arg));   // only one word of it has a meaning
+        Cmd near = name || loose ? NearMiss.of(plain, USUAL, name, s -> exact(s, s)) : null;
+        return near == null || c.kind == CommandKind.OPEN_APP && app.test(c.arg) ? c : near;
     }
 
     private static Cmd exact(String t, String plain) {
@@ -243,13 +250,31 @@ public final class Commands {
         return new Cmd(CommandKind.UNKNOWN, null, 0);
     }
 
+    /** Whatever is said after one of these, it stays the same command. "Turn up" is not among them: "the brightness" may follow. */
+    private static final Pattern CLOSED = Pattern.compile("^(?:(?:с?делай )?(?:еще |чуть |немного |намного |гораздо )?(?:по)?(?:громче|тише)|(?:выключи|отключи) звук|без звука|"
+            + "(?:make it )?(?:a bit |much )?(?:louder|quieter)|volume (?:up|down)|turn it (?:up|down)|mute(?: the sound)?)$", U);
+
     /**
-     * How long {@code said} has to stand as it is before it is done although the key is still held, below 0: it waits for the key. Only a
-     * sentence that is a command letter by letter: one that is almost one may become another one.
+     * How long {@code said} has to stand as it is before it is done although the key is still held, below 0: it waits for the key and the
+     * final text. A number, a time and most other sentences may go on: "turn off in one", "stop" and "home" are the beginning of something else too.
      */
-    static long settled(String said) {
+    static long settled(String said) { return CLOSED.matcher(Spoken.normalize(said)).matches() ? SETTLED_MS : -1; }
+
+    /** {@code said} is something that the projector can do, as far as it goes. */
+    static boolean known(String said) {
         String t = Spoken.normalize(said);
-        return exact(t, Spoken.plain(t)).kind.settled;
+        return switch (exact(t, Spoken.plain(t)).kind) {
+            case OPEN_APP, SEARCH, YOUTUBE, UNKNOWN -> false;
+            default -> true;
+        };
+    }
+
+    /** {@code said} ends in a number that may go on, "twenty" in "twenty five" or in "twenty minutes". */
+    static boolean unfinished(String said) {
+        return switch (parse(said).kind) {
+            case VOLUME_SET, LIGHT_SET, TIMER, FORWARD, BACK -> Spoken.plain(Spoken.normalize(said)).matches(".*\\d");
+            default -> false;
+        };
     }
 
     /** The commands that people say most, a # for any number: what was heard is held against them. None of them turns the projector off. */

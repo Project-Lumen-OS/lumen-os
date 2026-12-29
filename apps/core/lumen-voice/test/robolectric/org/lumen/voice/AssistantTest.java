@@ -163,7 +163,7 @@ public final class AssistantTest {
         NamedResources.use(R.class);
         app = RuntimeEnvironment.getApplication();
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
-        Assistant.door = Runnable::run;
+        Assistant.door = Assistant.sky = Runnable::run;
         Assistant.install(app, host);
     }
 
@@ -172,6 +172,9 @@ public final class AssistantTest {
         idle(20_000);                                // whatever answer is still on screen goes: without frames it stays on its way out
         for (View w : windows) assertThat(((OrbView) ((ViewGroup) w).getChildAt(0)).hiding()).isTrue();
     }
+
+    /** The capsule on screen has said its answer. */
+    private boolean leaving() { return ((OrbView) ((ViewGroup) windows.get(0)).getChildAt(0)).hiding(); }
 
     private static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
 
@@ -475,16 +478,24 @@ public final class AssistantTest {
         assertThat(windows).hasSize(1);              // it says that it is not possible now
     }
 
-    /** A whole command is done while the key is still held; the end of the projector's day is not. */
+    /** Louder is louder at once. Everything else may go on, and waits for the key and the final text. */
     @Test
-    public void aWholeCommandIsDoneBeforeTheKeyGoesUp() {
+    public void onlyWhatNothingCanFollowIsDoneBeforeTheKeyGoesUp() {
         installed(GOOGLE);
         down();
         idle(500);
-        recogniser().triggerOnPartialResults(words("автофокус"));
-        idle(Commands.SETTLED_MS);
-        assertThat(done).containsExactly("autofocus");
+        recogniser().triggerOnPartialResults(words("громче"));
+        idle(Commands.SETTLED_MS + 1_600);
+        assertWithMessage("the answer has come and is on its way out").that(leaving()).isTrue();
         up();
+        down();
+        idle(500);
+        recogniser().triggerOnPartialResults(words("автофокус"));
+        idle(5_000);
+        assertThat(leaving()).isFalse();
+        assertThat(done).isEmpty();
+        up();
+        recogniser().triggerOnResults(words("автофокус"));
         assertThat(done).containsExactly("autofocus");
         down();
         idle(500);
@@ -542,6 +553,79 @@ public final class AssistantTest {
     }
 
     /** Lumen's own recogniser hears commands better with hints, and it steps back behind any other one. */
+    /** Lumen's recogniser comes into memory with the first press: on a slow projector its answer takes longer than one of Google's may. */
+    @Test
+    public void lumensRecogniserGetsMoreTime() {
+        installed(new ComponentName("org.lumen.speech", "org.lumen.speech.SpeechService"));
+        down();
+        idle(1_000);
+        up();
+        idle(SpeechTurn.ANSWER_MS + 5_000);
+        recogniser().triggerOnResults(words("автофокус"));
+        assertThat(done).containsExactly("autofocus");
+        installed(GOOGLE);
+        down();
+        idle(1_000);
+        up();
+        idle(SpeechTurn.ANSWER_MS);
+        recogniser().triggerOnResults(words("трапеция"));
+        assertThat(done).containsExactly("autofocus");
+    }
+
+    /** Words without their end are not carried out when the final text does not come. */
+    @Test
+    public void aNumberWithoutItsEndIsNoCommand() {
+        installed(GOOGLE);
+        for (String said : new String[] {"яркость 7", "режим кино"}) {
+            down();
+            idle(1_000);
+            recogniser().triggerOnPartialResults(words(said));
+            up();
+            recogniser().triggerOnResults(new Bundle());
+            idle(0);
+        }
+        assertThat(done).containsExactly("picture.mode=movie");
+    }
+
+    /** What Lumen Home answers after the next press is not shown over the capsule that listens, and does not end its turn. */
+    @Test
+    public void aLateAnswerOfAnOlderPressIsDropped() {
+        installed(GOOGLE);
+        films();
+        List<Runnable> waiting = new ArrayList<>();
+        Assistant.door = Assistant.sky = waiting::add;
+        for (String said : new String[] {"какая погода", "открой Films", "включи плейстейшн", "hdmi 1"}) {
+            say(said);
+            down();
+            waiting.forEach(Runnable::run);
+            waiting.clear();
+            idle(ProjectorDeeds.WEATHER_MS + 5_000);
+            assertWithMessage(said).that(shadowOf(app).getNextStartedActivity()).isNull();
+            assertWithMessage(said).that(windows).hasSize(1);
+            up();
+            recogniser().triggerOnResults(words("автофокус"));
+            assertWithMessage(said).that(done).containsExactly("autofocus");
+            done.clear();
+            idle(20_000);
+        }
+    }
+
+    /** Lumen Home may ask one server after the other: the weather is searched for then, once. */
+    @Test
+    public void theWeatherIsNotWaitedForForEver() {
+        installed(GOOGLE);
+        List<Runnable> waiting = new ArrayList<>();
+        Assistant.sky = waiting::add;
+        say("какая погода");
+        idle(ProjectorDeeds.WEATHER_MS - 1);
+        assertThat(shadowOf(app).getNextStartedActivity()).isNull();
+        idle(1);
+        assertThat(shadowOf(app).getNextStartedActivity().getStringExtra(android.app.SearchManager.QUERY)).isEqualTo("какая погода");
+        waiting.get(0).run();
+        idle(0);
+        assertThat(shadowOf(app).getNextStartedActivity()).isNull();
+    }
+
     @Test
     public void onlyLumensRecogniserIsToldWhatIsLikely() {
         installed(new ComponentName("org.lumen.speech", "org.lumen.speech.SpeechService"));

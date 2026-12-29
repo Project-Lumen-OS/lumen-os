@@ -73,8 +73,29 @@ final class CommandsTest {
             "switch to h d m i two | INPUT[2]",
             "switch to h d m i too | INPUT[2]",
             "открой hdmi 3 | INPUT[3]",
-            "выбери hdmi | SECTION(input)"})
+            "выбери hdmi | SECTION(input)",
+            "переключи проектор на hdmi 2 | INPUT[2]",
+            "switch the projector to hdmi 1 | INPUT[1]",
+            "найди hdmi 2 | SEARCH(hdmi 2)"})
     void numbersAndInputsInAnyWriting(String said, String command) { means(said, command); }
+
+    /** The word and the number are plain in every language, what to do with them is not: the list of the inputs asks. */
+    @ParameterizedTest
+    @ValueSource(strings = {"wechsle zu hdmi 1", "öffne hdmi 2", "hdmi 2 öffnen", "abre hdmi 1", "passe sur hdmi 1", "przełącz na hdmi 2", "hdmi 1 aç", "перемкни на hdmi 1", "切换到 hdmi 1", "выключи hdmi 1", "отключи hdmi 2"})
+    void anInputInAnotherLanguageOpensTheList(String said) { means(said, "SECTION(input)"); }
+
+    /** A volume that is to be reached is no step. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "убавь громкость до 20 | VOLUME_SET[20]",
+            "прибавь звук до пятидесяти процентов | VOLUME_SET[50]",
+            "turn the volume down to 30 | VOLUME_SET[30]",
+            "убавь громкость | VOLUME_DOWN[2]",
+            "turn the volume down | VOLUME_DOWN[2]",
+            "выключить звук | MUTE",
+            "включить звук | UNMUTE",
+            "silence | MUTE"})
+    void theVolume(String said, String command) { means(said, command); }
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
@@ -115,6 +136,16 @@ final class CommandsTest {
             "turn off in half an hour | TIMER[30]",
             "sleep timer one hour | TIMER[60]",
             "turn off the projector in ten minutes | TIMER[10]",
+            "выключи через час двадцать | TIMER[80]",
+            "turn off in 1 hour and 10 | TIMER[70]",
+            "выключи через одну минуту | TIMER[1]",
+            "таймер на 5 | TIMER[5]",
+            "таймер на 4 | SCREEN(settings.sleep_timer)",
+            "выключи через один | SCREEN(settings.sleep_timer)",
+            "turn off in two | SCREEN(settings.sleep_timer)",
+            "стоп таймер | TIMER_OFF",
+            "отмотай назад на 10 секунд | BACK[10]",
+            "выключить проектор | SLEEP",
             "таймер сна | SCREEN(settings.sleep_timer)",
             "отмени таймер | TIMER_OFF",
             "cancel the sleep timer | TIMER_OFF",
@@ -154,7 +185,16 @@ final class CommandsTest {
             "хочу посмотреть тише воды | SEARCH(тише воды)",
             "rewind the future | UNKNOWN",
             "найди двенадцать стульев на ютубе | YOUTUBE(двенадцать стульев)",
-            "play twelve monkeys | SEARCH(twelve monkeys)"})
+            "play twelve monkeys | SEARCH(twelve monkeys)",
+            "включи звонок | OPEN_APP(звонок)[1]",
+            "включи заставу | OPEN_APP(заставу)[1]",
+            "включи блюз | OPEN_APP(блюз)[1]",
+            "turn on game night | OPEN_APP(game night)[1]",
+            "какая природа | UNKNOWN",
+            "go hope | UNKNOWN",
+            "выключи звонок | UNKNOWN",
+            "silence of the lambs | UNKNOWN",
+            "home alone | UNKNOWN"})
     void theNameOfAFilmStaysAsItWasSaid(String said, String command) { means(said, command); }
 
     /** As the recogniser that runs on the projector wrote them down in a measurement. */
@@ -181,14 +221,19 @@ final class CommandsTest {
             "switch to hd am i too | INPUT[2]",
             "turned the brightness down | LIGHT_DOWN[1]",
             "focused the picture | AUTOFOCUS",
-            "movie mood | CHOICE(picture.mode=movie/cinema/filmmaker)"})
+            "movie mood | CHOICE(picture.mode=movie/cinema/filmmaker)",
+            "выключи зук | MUTE",
+            "лежим кино | CHOICE(picture.mode=movie/cinema/filmmaker)",
+            "ялкасть на максимум | LIGHT_SET(%)[100]",
+            "включи игровой режем | CHOICE(game.mode=on)",
+            "яркость на максиму | LIGHT_SET(%)[100]"})
     void almostACommandIsTheCommand(String said, String command) { means(said, command); }
 
     /** What is as close to two commands is none, a number is never guessed, and a short word is not another one. */
     @ParameterizedTest
-    @ValueSource(strings = {"фаза", "сделай тирче", "сделай пиццу", "громкость", "таймер на 10 минут 20", "hdmi", "кино про войну и мир"})
+    @ValueSource(strings = {"фаза", "сделай тирче", "сделай пиццу", "громкость", "таймер на 10 минут 20", "hdmi", "кино про войну и мир", "ключи звук", "ключизвук", "ключи защиту глаз", "turn of game mode"})
     void nothingIsGuessed(String said) {
-        assertThat(NearMiss.of(Spoken.plain(Spoken.normalize(said)), Commands.USUAL, Commands::parse)).isNull();
+        assertThat(NearMiss.of(Spoken.plain(Spoken.normalize(said)), Commands.USUAL, false, Commands::parse)).isNull();
     }
 
     @ParameterizedTest
@@ -221,15 +266,34 @@ final class CommandsTest {
             "abcd | abcx | false", "abcde | abcdx | true", "abcdefgh | abcdefxx | false", "abcdefghi | abcdefgxx | true", "abcdefghijk | abcdefghxxx | false", "abcdefghijkl | abcdefghixxx | true",
             "abcdefghijklmnopqrs | abcdefghijklmnoxxxx | false", "abcdefghijklmnopqrst | abcdefghijklmnopxxxx | true", "abcdefghijklmnopqrst | abcdefghijklmnoxxxxx | false"})
     void aLongerSentenceMayHaveMoreFaults(String usual, String said, boolean near) {
-        assertThat(NearMiss.of(said, List.of(usual), u -> new Commands.Cmd(CommandKind.PAUSE, null, 0)) != null).isEqualTo(near);
+        assertThat(NearMiss.of(said, List.of(usual), false, u -> new Commands.Cmd(CommandKind.PAUSE, null, 0)) != null).isEqualTo(near);
     }
 
     /** Two ways to say one thing are no doubt, two things are. */
     @Test
     void onlyTwoThingsAreADoubt() {
         List<String> usual = List.of("abcdea", "abcdeb");
-        assertThat(NearMiss.of("abcdex", usual, u -> new Commands.Cmd(CommandKind.PAUSE, null, 0)).kind).isEqualTo(CommandKind.PAUSE);
-        assertThat(NearMiss.of("abcdex", usual, u -> new Commands.Cmd(CommandKind.PAUSE, u, 0))).isNull();
+        assertThat(NearMiss.of("abcdex", usual, false, u -> new Commands.Cmd(CommandKind.PAUSE, null, 0)).kind).isEqualTo(CommandKind.PAUSE);
+        assertThat(NearMiss.of("abcdex", usual, false, u -> new Commands.Cmd(CommandKind.PAUSE, u, 0))).isNull();
+        assertWithMessage("nearly as close").that(NearMiss.of("abcdefghijkx", List.of("abcdefghijkl", "abcdefghijmn"), false, u -> new Commands.Cmd(CommandKind.PAUSE, u, 0))).isNull();
+        assertWithMessage("far enough").that(NearMiss.of("abcdefghijkx", List.of("abcdefghijkl", "abcdefghimno"), false, u -> new Commands.Cmd(CommandKind.PAUSE, u, 0)).arg).isEqualTo("abcdefghijkl");
+    }
+
+    /** After "turn on" the words may be the name of a film: only the ends of long words may be different. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "включи abcde | true", "включи abcxy | true", "включи abxyz | false", "включи abcdef | false", "включи abcd | false", "включи abcde да | false", "включу abcde | true"})
+    void aNameIsNoCommand(String said, boolean near) {
+        assertThat(NearMiss.of(said, List.of("включи abcde"), true, u -> new Commands.Cmd(CommandKind.PAUSE, null, 0)) != null).isEqualTo(near);
+        assertThat(NearMiss.of("on abcx", List.of("on abcd"), true, u -> new Commands.Cmd(CommandKind.PAUSE, null, 0))).isNull();
+    }
+
+    /** An app that is there is meant, and not a command that is almost called the same. */
+    @Test
+    void anAppGoesBeforeWhatIsAlmostACommand() {
+        assertThat(Commands.parse("включи игровой режем", name -> name.equals("игровой режем")).toString()).isEqualTo("OPEN_APP(игровой режем)[1]");
+        assertThat(Commands.parse("включи игровой режим", name -> true).toString()).isEqualTo("CHOICE(game.mode=on)");
+        assertThat(Commands.parse("покажи последнее приложение", name -> true).toString()).isEqualTo("SCREEN(settings.recents)");
     }
 
     /** Protection for the eyes is only turned off in the menu, and no sentence that is only close to it says anything else. */
@@ -254,18 +318,32 @@ final class CommandsTest {
     void whatIsOfferedWorks() {
         for (String language : new String[] {"ru", "en"}) {
             assertThat(Commands.examples(language)).isNotEmpty();
-            for (String e : Commands.examples(language)) assertWithMessage(e).that(Commands.settled(e)).isAtLeast(0L);
+            for (String e : Commands.examples(language)) assertWithMessage(e).that(Commands.known(e)).isTrue();
         }
         assertThat(Commands.examples("de")).isEmpty();
         assertThat(Commands.hints()).containsAtLeast("сделай погромче", "переключи на аш ди эм ай", "ютуб", "громкость");
         for (String h : Commands.hints()) assertWithMessage(h).that(h).doesNotContain("#");
     }
 
-    /** What is done while the key is still held: a whole command, never the beginning of a search, and never the sleep. */
+    /** What is done while the key is still held: only what nothing can follow. The capsule shows all that the projector knows. */
     @Test
-    void onlyAWholeCommandIsDoneBeforeTheKeyGoesUp() {
+    void onlyWhatNothingCanFollowIsDoneBeforeTheKeyGoesUp() {
         assertThat(Commands.settled("Сделай погромче")).isEqualTo(Commands.SETTLED_MS);
-        assertThat(Commands.settled("громкость двадцать")).isEqualTo(Commands.NUMBER_MS);
-        for (String said : new String[] {"найди", "открой ютуб", "включи вк", "выключи проектор", "выровни картинку", "", "какой-то фильм"}) assertWithMessage(said).that(Commands.settled(said)).isLessThan(0L);
+        for (String said : new String[] {"громкость двадцать", "выключи через один час", "яркость", "яркость на максимум", "пауза", "стоп", "play", "home", "next", "hdmi 1", "режим кино", "настройки звука", "включи звук", "перемотай вперед",
+                "turn up", "turn down", "прибавь громкость", "выключи проектор"}) {
+            assertWithMessage(said).that(Commands.settled(said)).isLessThan(0L);
+            assertWithMessage(said).that(Commands.known(said)).isTrue();
+        }
+        for (String said : new String[] {"найди", "открой ютуб", "включи вк", "котики на ютубе", "найди кино", "выровни картинку", "", "какой-то фильм"}) {
+            assertWithMessage(said).that(Commands.settled(said)).isLessThan(0L);
+            assertWithMessage(said).that(Commands.known(said)).isFalse();
+        }
+    }
+
+    /** A number that may go on: "двадцать" and then "пять", or "минут". */
+    @Test
+    void aNumberAtTheEndMayGoOn() {
+        for (String said : new String[] {"громкость двадцать", "яркость семь", "таймер на 20", "выключи через час двадцать", "перемотай вперед на десять", "перемотай назад на 5"}) assertWithMessage(said).that(Commands.unfinished(said)).isTrue();
+        for (String said : new String[] {"громкость двадцать процентов", "яркость на максимум", "таймер на 20 минут", "перемотай вперед", "hdmi 2", "включи форсаж 9", "громче", ""}) assertWithMessage(said).that(Commands.unfinished(said)).isFalse();
     }
 }

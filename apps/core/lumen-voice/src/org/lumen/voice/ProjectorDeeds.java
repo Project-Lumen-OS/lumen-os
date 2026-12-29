@@ -24,6 +24,7 @@ import org.lumen.source.SourceKey;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * What the assistant does with the projector itself: a row of the menu, an input, the sleep timer, the film that plays, the weather. Each
@@ -34,12 +35,15 @@ final class ProjectorDeeds {
     private static final String TAG = "LumenAssistant";
     /** The name with which the viewer of the inputs is opened: it shows which input that is. */
     private static final String REASON = "voice";
+    /** So long the weather is waited for: Lumen Home may ask several servers, one after the other. */
+    static final long WEATHER_MS = 5_000;
 
     private ProjectorDeeds() {}
 
-    /** Runs {@code then} on the main thread, unless the eye protection has come over the picture in between. */
-    private static void later(Context c, Runnable then) {
+    /** Runs {@code then} on the main thread, unless the key was pressed again after {@code press} or the eye protection has come over the picture in between. */
+    private static void later(Context c, int press, Runnable then) {
         Ui.main().post(() -> {
+            if (Assistant.next(press)) return;
             if (Assistant.host().covered(c)) Assistant.hideNow();
             else then.run();
         });
@@ -50,14 +54,15 @@ final class ProjectorDeeds {
     static void change(Context c, Commands.Cmd cmd) {
         FeatureStore store = Assistant.host().values(c);
         FeatureId row = MenuOrders.row(cmd);
+        int press = Assistant.press();                                 // a row changes all the same after the next one, only nothing is said of it
         store.fresh(MenuOrders.FRESH_MS, () -> {
             if (Assistant.host().covered(c)) {
                 Assistant.hideNow();
                 return;
             }
             String value = MenuOrders.value(cmd, store);
-            if (value == null) Assistant.show(Assistant.text(R.string.lumen_voice_not_here));
-            else store.set(row, value, FeatureStore.Origin.KEY, a -> told(c, store, a));
+            if (value != null) store.set(row, value, FeatureStore.Origin.KEY, a -> { if (!Assistant.next(press)) told(c, store, a); });
+            else if (!Assistant.next(press)) Assistant.show(Assistant.text(R.string.lumen_voice_not_here));
         });
     }
 
@@ -90,33 +95,36 @@ final class ProjectorDeeds {
     // ------------------------------------------------------------------ inputs
 
     static void input(Context c, int port) {
+        int press = Assistant.press();
         Assistant.door.execute(() -> {
             boolean there = false;
             for (int p : SourceKey.ports(c)) there |= p == port;
-            if (there) open(c, port);
-            else later(c, () -> Assistant.show(Assistant.text(R.string.lumen_voice_not_here)));
+            if (there) open(c, press, port);
+            else later(c, press, () -> Assistant.show(Assistant.text(R.string.lumen_voice_not_here)));
         });
     }
 
     /** Opens the input whose device is called {@code spoken}, or runs {@code none}. */
     static void device(Context c, String spoken, Runnable none) {
+        int press = Assistant.press();
         Assistant.door.execute(() -> {
             List<AppMatcher.App> named = new ArrayList<>();
             List<HdmiPort> ports = Assistant.host().has(c, FeatureId.INPUT) ? HdmiPorts.read(c) : null;
             if (ports != null) for (HdmiPort p : ports) if (p.title != null) named.add(new AppMatcher.App(Integer.toString(p.port), p.title));
             AppMatcher.App found = AppMatcher.device(spoken, named);
-            if (found == null) later(c, none);
-            else open(c, Integer.parseInt(found.pkg));
+            if (found == null) later(c, press, none);
+            else open(c, press, Integer.parseInt(found.pkg));
         });
     }
 
     /** The viewer names the input itself, so the capsule goes. On {@link Assistant#door}. */
-    private static void open(Context c, int port) {
+    private static void open(Context c, int press, int port) {
+        if (Assistant.next(press)) return;
         if (Assistant.host().covered(c)) {
             Ui.main().post(Assistant::hideNow);
             return;
         }
-        SourceKey.openPort(c, port, REASON, end -> later(c, () -> {
+        SourceKey.openPort(c, port, REASON, end -> later(c, press, () -> {
             if (end == Opened.DONE || end == Opened.ASKED) Assistant.hideNow();
             else Assistant.show(Assistant.text(end == Opened.UNKNOWN ? R.string.lumen_try_again : R.string.lumen_voice_failed));
         }));
@@ -153,9 +161,15 @@ final class ProjectorDeeds {
     }
 
     static void weather(Context c, Locale loc, Runnable none) {
-        Assistant.door.execute(() -> {
-            String line = HomeWeather.now(c, loc);
-            later(c, () -> { if (line == null) none.run(); else Assistant.answer(line, loc); });
+        int press = Assistant.press();
+        boolean[] over = new boolean[1];                               // main thread: the first of the two has answered
+        Consumer<String> tell = line -> later(c, press, () -> {
+            if (over[0]) return;
+            over[0] = true;
+            if (line == null) none.run();
+            else Assistant.answer(line, loc);
         });
+        Assistant.sky.execute(() -> tell.accept(HomeWeather.now(c, loc)));
+        Ui.main().postDelayed(() -> tell.accept(null), WEATHER_MS);
     }
 }
