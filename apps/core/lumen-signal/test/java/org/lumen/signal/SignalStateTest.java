@@ -896,6 +896,8 @@ class SignalStateTest {
         sim.input(0, 0, 0);
         sim.report = null;
         sim.state.lookAtInputs();
+        sim.run(SignalState.KEEP_MS - 500);
+        assertWithMessage("it stays up for a client that comes right after").that(sim.idle()).isFalse();
         sim.run(20_000);
         assertThat(sim.dumps).hasSize(1);
         assertWithMessage("HDMI 1 of this model").that(sim.silent).containsExactly(2);

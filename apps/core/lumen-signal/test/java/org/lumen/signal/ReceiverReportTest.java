@@ -139,6 +139,16 @@ class ReceiverReportTest {
         assertThat(b.shown()).isEqualTo(YUV);
     }
 
+    /** A look at every input goes out on port 0 too, without anybody who wants the report. */
+    @Test
+    void portZeroIsLookedAt() {
+        Bench b = new Bench();
+        b.r.signal(KEY, 0);
+        b.r.look();
+        assertThat(b.step(Need.NEVER, 0)).isTrue();
+        assertWithMessage("once").that(b.r.awaited()).isFalse();
+    }
+
     /** D5: "busy" says nothing about the signal: the rows stay, the question goes out again after the gap. */
     @Test
     void busyIsNoReportAboutTheSignal() {
