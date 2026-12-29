@@ -56,7 +56,7 @@ Google, one plugin at the plugin portal of Gradle, all others in Google's copy o
 
 ## On the computers of the project
 
-Actions, image (a check) or release (all that is signed), Run workflow, only in `Project-Lumen-OS/lumen-os` and only from `main`. `target` takes one word of the list, `models` several (`g0111 g0063 family-titan`). A model has one image for all of its stocks. The job `ask` checks the form on a runner of GitHub and names the commit. The title of the run has every field, the job behind it (`lumen` or `build`) the full commit, and exactly this commit is built, wherever `main` is by then. That job starts the form of the private repository `lumen-infra`, waits for its end and shows the same table here, without a log and without the names of the computers. Whoever cancels it here cancels it there. If a job over there fails, it starts the failed ones again, twice at most: so the images of a computer that has gone go to the others.
+Actions, image (a check) or release (all that is signed), Run workflow, only in `Project-Lumen-OS/lumen-os` and only from `main`. `target` takes one word of the list, `models` several (`g0111 g0063 family-titan`). A model has one image for all of its stocks. The job `ask` checks the form on a runner of GitHub and names the commit. The job of `release` also asks GitHub what is out, so a version that is out already, or a model that is held back, is refused there before anything waits or starts. The title of the run has every field, the job behind it (`lumen` or `build`) the full commit, and exactly this commit is built, wherever `main` is by then. That job starts the form of the private repository `lumen-infra`, waits for its end and shows the same table here, without a log and without the names of the computers. Whoever cancels it here cancels it there. If a job over there fails, it starts the failed ones again, twice at most: so the images of a computer that has gone go to the others.
 
 **No image is made on a runner of GitHub**, and none is an artifact here: whatever a run of a public repository leaves can be downloaded by everybody, and an image has the whole Android base in it. The bases are not public ([BASE.md](BASE.md)). The finished images stay on the computers of the project, a report has only their SHA-256.
 
@@ -67,6 +67,7 @@ What the owner sets up once:
 | environments of this repository | `lumen-build` and `lumen-release`: only the branch `main`, administrators may not bypass, no required reviewer. With one GitHub stops there and asks a second time, and nothing else changes: nobody reads that answer. No other environment is used |
 | secret `LUMEN_INFRA_TOKEN` | in both of them, the same token. Never a secret of the whole repository. A fine-grained token of the owner for `lumen-infra` alone, with **Actions: read and write** and nothing else, for 90 days |
 | rule of `main` | a pull request, and the checks `tree`, `images` and `host-tests` of GitHub Actions. These are the names that `check` gives its jobs, and `CheckWorkflowsTest` holds the workflow to them |
+| rule against a tag `main` | nobody may make a tag of that name. GitHub takes a tag before a branch of the same name, and the form of the private repository calls `image.yml@main`. A tag needs no pull request and no check, so with it anybody with write access here could start his own lines on the computers of the project |
 
 Without the secret the job says so in one line and starts nothing. The forms of the private repository work without it.
 
@@ -80,12 +81,16 @@ One press of the owner is his approval of everything that the button does, and n
 | to start his own run and to have the owner start it again | the same: `actor` stays the other one |
 | a run by a push, a pull request, the clock or a workflow | it was not started by hand (`workflow_dispatch`), whomever GitHub names there. A workflow that presses has a name of its own |
 | another branch, a fork, another workflow file, a changed form | the run has to be `release.yml` of this repository on `main`, and its commit on `main` too, so its file is the one that everybody sees |
+| a tag with the name `main` | the rule against it, and the questions behind it: whoever asks for `main` names the branch in full, and [lumen.sh](../image-plan/ci/lumen.sh) hangs nothing out of a run that has called another `image.yml` than that of the branch |
 | an old run once more | a run that has ended opens nothing. Its job has to be at work, in the attempt that the run is at, and not for more than 24 hours |
-| other models or files under the number of a good run | the computer with the keys reads the models and the kind in the title of the run, and signs only the questions whose digest that very run has hung out |
-| a commit that is not good | `check` and, but for a trial, `thorough` have to be green for it. The plan and the computer with the keys ask that themselves |
-| to press twice for one version | the first run wins. What is out is never replaced by other bytes, so the second one ends red and changes nothing |
+| other models or files under the number of a good run | the computer with the keys reads the models and the kind in the title of the run, and signs only the questions whose digest that very run has hung out. Every run has them there, also one that goes on with images from before. A stage compares the title with the form that the images were made for |
+| a commit that is not good | `check` and, but for a trial, `thorough` have to be green for it, in runs whose own commit is on the branch `main`. The plan and the computer with the keys ask that themselves |
+| to press twice for one version | the first run wins, and what is out is never replaced by other bytes. If two presses have one model in common, the second one leaves that model as it is, says so, and goes on with its others through the channels and the lists. If it has no other, it ends red and changes nothing |
 
-What this does not prove is who sat at the keyboard. Every program that is logged in to GitHub as the owner can press.
+What this does not prove:
+
+* **who sat at the keyboard.** Every program that is logged in to GitHub as the owner can press.
+* **that a computer which makes images is still ours.** It says itself which files a commit gives, and nobody compares that with a second computer before the signature. Somebody who has broken into one could have changed packages signed while a press is at work, for the models and the kind of that press.
 
 ## With computers of your own
 
@@ -100,7 +105,7 @@ You need a **private** repository of the same owner as your fork or this reposit
 | `JAVA_HOME` | JDK 21, needed |
 | `LUMEN_IMAGE_RUNNER` | `r_1`, `r_2` and so on, one name for each computer, needed |
 | `LUMEN_IMAGE_STATE` | a directory of this computer where running images hold their place, needed |
-| `LUMEN_IMAGE_STORE`, `LUMEN_IMAGE_STORE_MIB` | a directory for the finished images, by their SHA-256, and its limit (40960): all models once are 26 GB, and the image of a release stays for three days at least. One for all computers. Without it an image is made, compared and thrown away |
+| `LUMEN_IMAGE_STORE`, `LUMEN_IMAGE_STORE_MIB` | a directory for the finished images, by their SHA-256, and its limit (40960): all models once are 26 GB. When it is full the images of checks go first, then those of a trial or a release that are older than three days or have a newer one of their model beside them. So a trial of all models and the beta of all fit on one day. One for all computers. Without it an image is made, compared and thrown away |
 | `LUMEN_IMAGE_POOL` | a directory with one table for each computer, `runner seen slots memory-mib disk-mib free-disk-mib bases`, not older than 15 minutes. The plan counts the free places in it. Without it the computer of the plan is the only one |
 | `LUMEN_HANDOVER` | the folder for the questions to the computer with the keys, needed for a trial, a beta or a stable. One for all computers. A model has about 340 MB in it with the answer, for a week |
 | `LUMEN_CACHE` | where `fetchInputs` keeps what Git cannot hold, the bases too, needed |
@@ -113,7 +118,7 @@ The one that publishes has the label `lumen-infra-publish` and three more:
 
 | variable | |
 |---|---|
-| `LUMEN_RELEASES` | a directory for the work of the releases. A wave of 30 models needs about 60 GB in it until it is out. What nobody has touched for 30 days goes |
+| `LUMEN_RELEASES` | a directory for the work of the releases, on the disk of the image store. Each model needs 2 GB there until it is out, its files for the computer with the keys among them, so all 34 of them about 70 GB, and as much stays free as for the store (16 GB). `plan` refuses a release for which there is no room, before anything is made. The images of checks give way to it, and what a press that has ended without a publication has left of the same models. Everything else goes when nobody has touched it for 30 days |
 | `LUMEN_CACHE` | a store of its own. The stages bring the programs for update packages into it, see [bases.sh](../image-plan/ci/bases.sh) |
 | `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused. It is on this one computer and in no secret of GitHub. A fine-grained token of the owner for `lumen-os` and `lumen-installer`, with **Contents: read and write** and nothing else |
 
@@ -133,7 +138,7 @@ The form has these fields:
 
 ## What the jobs do
 
-`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made and by which job. `common` makes the packages once. `image` makes the images of its job: it asks its computer for 12 GB of memory, and then the image is made in a tmpfs, or two or three at a time for 8 GB more each. A computer without that much gives 14 GB of disk and 3 GB of memory and makes one after the other there, and the job waits up to 30 minutes for them. So does every second attempt of a job. The disk is the slow part: an image writes 5.8 GB on its way, and the disk of a small computer takes that for some images and then falls to a tenth of its speed. It brings the bases out of the private repository if the store of the runner lacks them, takes the signed files of a trial, a beta or a stable, runs `images -Pmodels=…`, compares the packages with those of `common` and lays each image into the store as soon as it is made. `report` compares every result with the plan and gives one table: model, computer, minutes, SHA-256.
+`plan` checks the commit, the tables of every model and the form, asks for the room of a release, counts the computers and says which images are made and by which job. `common` makes the packages once. `image` makes the images of its job: it asks its computer for 12 GB of memory, and then the image is made in a tmpfs, or two or three at a time for 8 GB more each. A computer without that much gives 14 GB of disk and 3 GB of memory and makes one after the other there, and the job waits up to 30 minutes for them. So does every second attempt of a job. The disk is the slow part: an image writes 5.8 GB on its way, and the disk of a small computer takes that for some images and then falls to a tenth of its speed. It brings the bases out of the private repository if the store of the runner lacks them, takes the signed files of a trial, a beta or a stable, runs `images -Pmodels=…`, compares the packages with those of `common` and lays each image into the store as soon as it is made. `report` compares every result with the plan and gives one table: model, computer, minutes, SHA-256.
 
 **What a commit needs is done once.** Only `plan` asks GitHub for sources, and only for what its computer does not have yet. It leaves the history in one file, and git proves each source by the commit when a later job unpacks it. A later job goes to GitHub only if that file is not there. `plan` and `common` keep every result of a task, so nobody compiles the build again. The images of one base and one version stand in one job, which reads the tree of the base once. The jobs take about as long as each other, and there are more jobs than computers if there are many images, so a slow computer takes fewer. If one goes away its jobs go to the others. Only the one with the label `lumen-infra-common` cannot be replaced: it has the seed and the store too.
 
@@ -178,7 +183,7 @@ The answer is believed by nobody: the build holds each file to the unsigned one 
 
 | job | behind | what it does |
 |---|---|---|
-| `ask` | | reads the form, refuses a model that is held back, names the commit, and waits until `check` and, but for a trial, `thorough` have ended well for it. If one is red the run ends here |
+| `ask` | | reads the form, refuses a model that is held back and a version that is out already, names the commit, and waits until `check` and, but for a trial, `thorough` have ended well for it. If one is red the run ends here |
 | `build` | `lumen-build` | makes the images. Then the stage `take`: update packages, notes, sums, and a try of the publication without publishing. Nothing goes out |
 | `publish` | `lumen-release` | the stages `release` (files on GitHub, downloaded again), `ota` (the update channels, for a stable its beta channel first) and `live-catalogue` (the lists of Lumen OS Live, made of what is out now) |
 | `offers` | | asks GitHub, the channels, the lists and the site as a user does ([releaseOffersCheck](RELEASE.md#what-users-really-get)) |
@@ -187,7 +192,7 @@ The answer is believed by nobody: the build holds each file to the unsigned one 
 
 A trial ends behind the images: it is signed for our own projectors and goes nowhere.
 
-The report of the images ends with their word, `<run>.<40 signs of a digest>`: the run that made them, and a digest of the plan and of every image. The job `publish` has it in its name, so everybody sees which images go out. With this word in the field `images` a new run goes on with images that are there already.
+The report of the images ends with their word, `<run>.<40 signs of a digest>`: the run that made them, and a digest of the plan and of every image. The job `publish` has it in its name, so everybody sees which images go out. With this word in the field `images`, and the other fields as they were, a new run goes on with images that are there already.
 
 **When something stops.** `Re-run failed jobs` in the run of `release` goes on where it was, when the owner presses it. Every step may be started again: what is made is not made again, a release that is out is left alone, a file that is there is not uploaded twice and never replaced by another one, a channel never goes back.
 
@@ -196,6 +201,7 @@ The report of the images ends with their word, `<run>.<40 signs of a digest>`: t
 | a computer that makes images | GitHub gives its waiting jobs to the others. The job that was running there fails after some minutes and is started again elsewhere |
 | the first computer | it alone has the common part, the store of the images and the publication. Nothing goes on without it. Jobs wait for it, the public run says so after a quarter of an hour, and it goes on by itself. A job of GitHub lasts six hours at most, then `Re-run failed jobs` |
 | the computer with the keys | the run asks again for hours, with longer and longer breaks. After a quarter of an hour the page says that it has not answered |
+| one model of many, because another press has published its version meanwhile | that version stays as it is, the report names it, and the others go on |
 | a stage in the middle of a publication | it is tried three times. Its programs go on behind the last step that they have finished. Each release comes before its channel, so no installed system is offered a file that is not there |
 | the public job is at the end of its time | it leaves the run over there at work. `Re-run failed jobs` finds it |
 
@@ -205,7 +211,7 @@ A stage on the computer that publishes believes nothing that it is told. It asks
 
 * the run is `release.yml` of this repository, started by hand on `main`, from a commit of `main`, and not ended,
 * its job for exactly these images is at work, in the attempt that the run is at: `publish <word>`, whose digest is worked out anew, or for `take` also `build <commit>` if this very run has made the images,
-* the owner has pressed the button, and nobody else has started its run again ([above](#whose-press-counts)). Nobody writes down which stage was started: one computer does one at a time, and a stage that is started again finds what is done,
+* the owner has pressed the button, for the kind, the models, the delivery and the version that the images were made for, and nobody else has started its run again ([above](#whose-press-counts)). Nobody writes down which stage was started: one computer does one at a time, and a stage that is started again finds what is done,
 * no person holds one of the models back in `wave.tsv`,
 * the run that made the images is `image.yml` of the private repository on `main`, called `image.yml` of `main` here, and ended well,
 * nothing that is out by now speaks against these versions, and this computer has `LUMEN_PUBLISH_TOKEN_FILE`.
@@ -228,7 +234,7 @@ To take them over, in a branch of that clone, and then a pull request there that
 
 It takes only a commit of `main` for which `check` has ended well, and prints the address of the difference that the owner looks at. As long as forty zeros stand there no stage starts.
 
-A stable follows a published beta of the same model, and its code is above every known one. Its version comes into `wave.tsv` and into `candidates` of the model by a pull request, and then the press with the kind `stable` is enough. The update channel for everybody opens only after a real update over the air ([RELEASE.md](RELEASE.md#from-a-beta-to-a-stable)). The `model.toml` of a model has the rest: `starts` in `[release]` says which stocks Lumen Live may start, `install` what may be written for good, `decision` whether it takes part in a Beta, and `install_flow` in `[device]` by which way it goes out.
+A stable follows a published beta of the same model, and its code is above every known one. Its version comes into `wave.tsv` and into `candidates` of the model by a pull request, and then the press with the kind `stable` is enough. The update channel for everybody opens only after a real update over the air ([RELEASE.md](RELEASE.md#from-a-beta-to-a-stable)), and `take` asks that before anything goes out, because everybody on the beta channel is offered the version first. The `model.toml` of a model has the rest: `starts` in `[release]` says which stocks Lumen Live may start, `install` what may be written for good, `decision` whether it takes part in a Beta, and `install_flow` in `[device]` by which way it goes out.
 
 ## Without GitHub
 
