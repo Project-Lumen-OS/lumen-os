@@ -59,6 +59,7 @@
     <string name="store_sec_next">Co dalej</string>
     <string name="store_fact_needs">Wymaga</string>
     <string name="store_fact_needs_value">Lumen OS %1$s lub nowszy</string>
+    <string name="store_fact_file">Plik</string>
     <string name="store_fact_author">Autor</string>
     <string name="store_fact_signature">Podpis</string>
     <string name="store_fact_signed">Lumen, sprawdzony</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">Podpis Lumen sprawdzony</string>
     <string name="store_step_install">Instalacja</string>
     <string name="store_step_row">Wiersz w menu</string>
-    <string name="store_why_stick">W pamięci USB nie ma nieuszkodzonej kopii tego pliku, a serwer Lumen jest niedostępny.</string>
+    <string name="store_why_stick">W pamięci USB nie ma nieuszkodzonej kopii pliku %1$s, a serwer Lumen jest niedostępny.</string>
+    <string name="store_why_space">Na projektorze jest za mało wolnego miejsca na ten plik.</string>
     <string name="store_why_check">Plik nie przeszedł sprawdzenia podpisu Lumen.</string>
     <string name="store_why_install">Android go nie zainstalował.</string>
     <string name="store_why_remove">Android go nie usunął.</string>

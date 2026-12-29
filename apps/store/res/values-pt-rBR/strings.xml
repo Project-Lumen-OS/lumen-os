@@ -59,6 +59,7 @@
     <string name="store_sec_next">O que vem a seguir</string>
     <string name="store_fact_needs">Requer</string>
     <string name="store_fact_needs_value">Lumen OS %1$s ou mais recente</string>
+    <string name="store_fact_file">Arquivo</string>
     <string name="store_fact_author">Autor</string>
     <string name="store_fact_signature">Assinatura</string>
     <string name="store_fact_signed">Lumen, verificada</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">Assinatura Lumen verificada</string>
     <string name="store_step_install">Instalação</string>
     <string name="store_step_row">Linha do menu</string>
-    <string name="store_why_stick">O pendrive não tem uma cópia intacta deste arquivo e o servidor Lumen não está acessível.</string>
+    <string name="store_why_stick">O pendrive não tem uma cópia intacta de %1$s e o servidor Lumen não está acessível.</string>
+    <string name="store_why_space">Não há espaço livre suficiente no projetor para este arquivo.</string>
     <string name="store_why_check">O arquivo não passou na verificação da assinatura Lumen.</string>
     <string name="store_why_install">O Android não o instalou.</string>
     <string name="store_why_remove">O Android não o removeu.</string>

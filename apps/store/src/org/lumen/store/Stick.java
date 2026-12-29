@@ -46,12 +46,13 @@ final class Stick {
     /**
      * Copies the package of {@code b} to {@code to}. {@code goesOn} hears the per cent and answers false to stop.
      * @return false when no stick has exactly this file, or it was stopped: then nothing is left at {@code to}
+     * @throws Room.None when a stick may have it and the projector has no room for it
      */
-    static boolean copy(Context c, Catalog.Build b, File to, IntPredicate goesOn) {
-        String name = b.url.substring(b.url.lastIndexOf('/') + 1);
+    static boolean copy(Context c, Catalog.Build b, File to, IntPredicate goesOn) throws Room.None {
         for (File folder : folders(c)) {
-            File from = new File(folder, name);
+            File from = new File(folder, b.file());
             if (!from.isFile() || from.length() != b.size) continue;
+            Room.need(to, b.size);
             try {
                 if (copy(from, b, to, goesOn)) return true;
                 Log.w(Engine.TAG, "stick: " + from + " is not the file of the list");
@@ -59,6 +60,7 @@ final class Stick {
                 Log.w(Engine.TAG, "stick: " + from + ": " + e);
             }
             to.delete();
+            Room.need(to, b.size);              // it has run out meanwhile: the file on the stick is not to blame
         }
         return false;
     }

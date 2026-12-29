@@ -67,6 +67,7 @@
     <string name="store_fact_needs">Needs</string>
     <string name="store_fact_needs_value">Lumen OS %1$s or newer</string>
     <string name="store_fact_size">@string/lumen_size</string>
+    <string name="store_fact_file">File</string>
     <string name="store_fact_author">Made by</string>
     <string name="store_fact_signature">Signature</string>
     <!-- the file's hash on a module's page, before its Install or Update button (the same word in every language) -->
@@ -84,7 +85,8 @@
     <string name="store_step_checked">Lumen signature verified</string>
     <string name="store_step_install">Installation</string>
     <string name="store_step_row">Menu row</string>
-    <string name="store_why_stick">The USB stick has no intact copy of this file, and the Lumen server cannot be reached.</string>
+    <string name="store_why_stick">The USB stick has no intact copy of %1$s, and the Lumen server cannot be reached.</string>
+    <string name="store_why_space">There is not enough free space on the projector for this file.</string>
     <string name="store_why_check">The file did not pass the Lumen signature check.</string>
     <string name="store_why_install">Android did not install it.</string>
     <string name="store_why_remove">Android did not remove it.</string>

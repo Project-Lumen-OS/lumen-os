@@ -217,6 +217,9 @@ public final class Catalog {
             return model && !perAbi;
         }
 
+        /** The name of its file on the server, the one that it has on a USB stick too. */
+        public String file() { return url.substring(url.lastIndexOf('/') + 1); }
+
         /** The changes in {@code lang}, else English, one per line; empty when the build names none. */
         public List<String> changes(String lang) {
             return Module.text(changes, lang).lines().map(String::trim).filter(line -> !line.isEmpty()).toList();

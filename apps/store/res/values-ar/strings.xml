@@ -59,6 +59,7 @@
     <string name="store_sec_next">ماذا بعد</string>
     <string name="store_fact_needs">يتطلب</string>
     <string name="store_fact_needs_value">Lumen OS %1$s أو أحدث</string>
+    <string name="store_fact_file">الملف</string>
     <string name="store_fact_author">المطوّر</string>
     <string name="store_fact_signature">التوقيع</string>
     <string name="store_fact_signed">Lumen، تم التحقق</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">تم التحقق من توقيع Lumen</string>
     <string name="store_step_install">التثبيت</string>
     <string name="store_step_row">سطر القائمة</string>
-    <string name="store_why_stick">لا توجد نسخة سليمة من هذا الملف في ذاكرة USB، ويتعذّر الاتصال بخادم Lumen.</string>
+    <string name="store_why_stick">لا توجد نسخة سليمة من %1$s في ذاكرة USB، ويتعذّر الاتصال بخادم Lumen.</string>
+    <string name="store_why_space">لا توجد مساحة خالية كافية على جهاز العرض لهذا الملف.</string>
     <string name="store_why_check">لم يجتز الملف فحص توقيع Lumen.</string>
     <string name="store_why_install">لم يثبّته Android.</string>
     <string name="store_why_remove">لم يزله Android.</string>

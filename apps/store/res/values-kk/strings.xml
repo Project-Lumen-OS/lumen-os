@@ -59,6 +59,7 @@
     <string name="store_sec_next">Ары қарай не болады</string>
     <string name="store_fact_needs">Қажет</string>
     <string name="store_fact_needs_value">Lumen OS %1$s немесе жаңарағы</string>
+    <string name="store_fact_file">Файл</string>
     <string name="store_fact_author">Авторы</string>
     <string name="store_fact_signature">Қолтаңба</string>
     <string name="store_fact_signed">Lumen, тексерілген</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">Lumen қолтаңбасы тексерілді</string>
     <string name="store_step_install">Орнату</string>
     <string name="store_step_row">Мәзірдегі жол</string>
-    <string name="store_why_stick">USB жинақтағышында бұл файлдың бүтін көшірмесі жоқ, ал Lumen серверімен байланыс жоқ.</string>
+    <string name="store_why_stick">USB жинақтағышында %1$s файлының бүтін көшірмесі жоқ, ал Lumen серверімен байланыс жоқ.</string>
+    <string name="store_why_space">Проекторда бұл файлға бос орын жеткіліксіз.</string>
     <string name="store_why_check">Файл Lumen қолтаңбасының тексеруінен өтпеді.</string>
     <string name="store_why_install">Android модульді орнатпады.</string>
     <string name="store_why_remove">Android модульді жоймады.</string>

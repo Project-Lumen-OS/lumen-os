@@ -59,6 +59,7 @@
     <string name="store_sec_next">この後の流れ</string>
     <string name="store_fact_needs">必要</string>
     <string name="store_fact_needs_value">Lumen OS %1$s 以降</string>
+    <string name="store_fact_file">ファイル</string>
     <string name="store_fact_author">作者</string>
     <string name="store_fact_signature">署名</string>
     <string name="store_fact_signed">Lumen、確認済み</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">Lumen の署名を確認済み</string>
     <string name="store_step_install">インストール</string>
     <string name="store_step_row">メニューの行</string>
-    <string name="store_why_stick">USB メモリにこのファイルの正常なコピーがなく、Lumen サーバーにも接続できません。</string>
+    <string name="store_why_stick">USB メモリに %1$s の正常なコピーがなく、Lumen サーバーにも接続できません。</string>
+    <string name="store_why_space">このファイルに必要な空き容量がプロジェクターにありません。</string>
     <string name="store_why_check">ファイルが Lumen の署名確認に通りませんでした。</string>
     <string name="store_why_install">Android がインストールしませんでした。</string>
     <string name="store_why_remove">Android が削除しませんでした。</string>

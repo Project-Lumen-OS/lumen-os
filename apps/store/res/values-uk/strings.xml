@@ -59,6 +59,7 @@
     <string name="store_sec_next">Що буде далі</string>
     <string name="store_fact_needs">Потрібна</string>
     <string name="store_fact_needs_value">Lumen OS %1$s або новіша</string>
+    <string name="store_fact_file">Файл</string>
     <string name="store_fact_author">Автор</string>
     <string name="store_fact_signature">Підпис</string>
     <string name="store_fact_signed">Lumen, перевірено</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">Підпис Lumen перевірено</string>
     <string name="store_step_install">Встановлення</string>
     <string name="store_step_row">Рядок у меню</string>
-    <string name="store_why_stick">На USB-накопичувачі немає цілої копії цього файлу, а сервер Lumen недоступний.</string>
+    <string name="store_why_stick">На USB-накопичувачі немає цілого файлу %1$s, а сервер Lumen недоступний.</string>
+    <string name="store_why_space">На проєкторі не вистачає вільного місця для цього файлу.</string>
     <string name="store_why_check">Файл не пройшов перевірку підпису Lumen.</string>
     <string name="store_why_install">Android не встановив модуль.</string>
     <string name="store_why_remove">Android не видалив модуль.</string>

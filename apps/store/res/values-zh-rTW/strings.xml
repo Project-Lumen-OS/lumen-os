@@ -59,6 +59,7 @@
     <string name="store_sec_next">接下來</string>
     <string name="store_fact_needs">需要</string>
     <string name="store_fact_needs_value">Lumen OS %1$s 或更新版本</string>
+    <string name="store_fact_file">檔案</string>
     <string name="store_fact_author">作者</string>
     <string name="store_fact_signature">簽章</string>
     <string name="store_fact_signed">Lumen，已驗證</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">Lumen 簽章已驗證</string>
     <string name="store_step_install">安裝</string>
     <string name="store_step_row">選單列</string>
-    <string name="store_why_stick">USB 隨身碟上沒有此檔案的完好副本，也無法連線至 Lumen 伺服器。</string>
+    <string name="store_why_stick">USB 隨身碟上沒有 %1$s 的完好副本，也無法連線至 Lumen 伺服器。</string>
+    <string name="store_why_space">投影機可用空間不足，無法儲存此檔案。</string>
     <string name="store_why_check">檔案未通過 Lumen 簽章檢查。</string>
     <string name="store_why_install">Android 未能安裝。</string>
     <string name="store_why_remove">Android 未能刪除。</string>

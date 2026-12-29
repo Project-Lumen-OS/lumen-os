@@ -489,6 +489,7 @@ final class Engine implements PassportView.Extras {
             if (entitled || !Stick.copy(app, b, apk, percent -> downloading(pkg, me, percent))) {
                 if (!downloading(pkg, me, 0)) return;           // cancelled while the stick was read
                 if (!entitled && stick == Stick.Shown.LIST) stage = Card.Why.STICK;
+                Room.need(apk, b.size - ParallelDownload.have(apk, b.size));
                 StoreNet.download(b.url, apk, b.size, b.sha256, token, percent -> downloading(pkg, me, percent));
             }
             stage = Card.Why.CHECK;
@@ -516,6 +517,7 @@ final class Engine implements PassportView.Extras {
             Log.i(TAG, "install " + pkg + ": cancelled");
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "install " + pkg + ": " + e);
+            if (e instanceof Room.None) stage = Card.Why.SPACE;
             // what has come of the file stays, and the next try goes on from there
             keep = failed(pkg, me, stage) && Steps.failedAt(stage) == Steps.Step.DOWNLOAD;
         } finally {

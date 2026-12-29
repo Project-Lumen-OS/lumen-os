@@ -54,6 +54,7 @@ import java.util.zip.ZipOutputStream;
 
 import org.bouncycastle.asn1.x509.X509Name;
 import org.bouncycastle.x509.X509V3CertificateGenerator;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -252,6 +253,9 @@ public final class EngineInstallTest {
         app.registerReceiver(new InstallReceiver(), new IntentFilter(Installer.ACTION), android.content.Context.RECEIVER_NOT_EXPORTED);
         start();
     }
+
+    @After
+    public void aStorageWithRoom() { Room.free = File::getUsableSpace; }
 
     // ------------------------------------------------------------------ steps
     /** The Store's process starts: nothing in memory. */
@@ -672,6 +676,38 @@ public final class EngineInstallTest {
         assertThat(PARTS).isNotEmpty();
         answer(3, PackageInstaller.STATUS_SUCCESS);
         shows(Card.State.INSTALLED, "1.3");
+    }
+
+    /** The projector is full, before the copy or in the middle of it: the page says that, and not that the stick or the server is to blame. With room it goes on. */
+    @Test
+    public void aFullStorageIsNotTheFaultOfTheStick() throws Exception {
+        sticks(files(list(3), apk(3)));
+        read(Engine.Phase.READY, Stick.Shown.LIST);
+        Room.free = folder -> apk(3).length - 1;
+        noRoom();
+        byte[] damaged = apk(3);
+        damaged[0] ^= 1;
+        sticks(files(list(3), damaged));                                                       // a copy that has not worked, and no room is left behind it
+        java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
+        Room.free = folder -> asked.getAndIncrement() == 0 ? apk(3).length : 0;
+        noRoom();
+        sticks();
+        offer(3, apk(3));
+        Room.free = folder -> 0;
+        noRoom();
+        assertThat(PARTS).isEmpty();                                                           // the server is not asked for what has no room
+        Room.free = folder -> apk(3).length;
+        install(3);
+        answer(3, PackageInstaller.STATUS_SUCCESS);
+        shows(Card.State.INSTALLED, "1.3");
+    }
+
+    private void noRoom() {
+        press();
+        until("it has failed", () -> item().state == Card.State.FAILED);
+        assertThat(item().why).isEqualTo(Card.Why.SPACE);
+        assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).isEmpty();
+        assertThat(downloaded(3).exists()).isFalse();
     }
 
     /** What only this projector may have comes from the server alone, also when the file lies on the stick. */

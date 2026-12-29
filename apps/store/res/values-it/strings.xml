@@ -59,6 +59,7 @@
     <string name="store_sec_next">Cosa succede ora</string>
     <string name="store_fact_needs">Richiede</string>
     <string name="store_fact_needs_value">Lumen OS %1$s o successivo</string>
+    <string name="store_fact_file">File</string>
     <string name="store_fact_author">Autore</string>
     <string name="store_fact_signature">Firma</string>
     <string name="store_fact_signed">Lumen, verificata</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">Firma Lumen verificata</string>
     <string name="store_step_install">Installazione</string>
     <string name="store_step_row">Riga del menu</string>
-    <string name="store_why_stick">Sulla chiavetta USB non c’è una copia integra di questo file e il server Lumen non è raggiungibile.</string>
+    <string name="store_why_stick">Sulla chiavetta USB non c’è una copia integra di %1$s e il server Lumen non è raggiungibile.</string>
+    <string name="store_why_space">Sul proiettore non c’è abbastanza spazio libero per questo file.</string>
     <string name="store_why_check">Il file non ha superato il controllo della firma Lumen.</string>
     <string name="store_why_install">Android non l\'ha installato.</string>
     <string name="store_why_remove">Android non l\'ha rimosso.</string>

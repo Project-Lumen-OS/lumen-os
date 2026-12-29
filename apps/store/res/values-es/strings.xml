@@ -59,6 +59,7 @@
     <string name="store_sec_next">Qué pasa después</string>
     <string name="store_fact_needs">Requiere</string>
     <string name="store_fact_needs_value">Lumen OS %1$s o posterior</string>
+    <string name="store_fact_file">Archivo</string>
     <string name="store_fact_author">Autor</string>
     <string name="store_fact_signature">Firma</string>
     <string name="store_fact_signed">Lumen, verificada</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">Firma de Lumen verificada</string>
     <string name="store_step_install">Instalación</string>
     <string name="store_step_row">Fila del menú</string>
-    <string name="store_why_stick">La memoria USB no tiene una copia intacta de este archivo y no se puede conectar con el servidor de Lumen.</string>
+    <string name="store_why_stick">La memoria USB no tiene una copia intacta de %1$s y no se puede conectar con el servidor de Lumen.</string>
+    <string name="store_why_space">No hay suficiente espacio libre en el proyector para este archivo.</string>
     <string name="store_why_check">El archivo no pasó la verificación de la firma de Lumen.</string>
     <string name="store_why_install">Android no lo instaló.</string>
     <string name="store_why_remove">Android no lo quitó.</string>

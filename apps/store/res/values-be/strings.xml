@@ -59,6 +59,7 @@
     <string name="store_sec_next">Што будзе далей</string>
     <string name="store_fact_needs">Патрэбна</string>
     <string name="store_fact_needs_value">Lumen OS %1$s або навейшая</string>
+    <string name="store_fact_file">Файл</string>
     <string name="store_fact_author">Аўтар</string>
     <string name="store_fact_signature">Подпіс</string>
     <string name="store_fact_signed">Lumen, правераны</string>
@@ -74,7 +75,8 @@
     <string name="store_step_checked">Подпіс Lumen правераны</string>
     <string name="store_step_install">Усталяванне</string>
     <string name="store_step_row">Радок у меню</string>
-    <string name="store_why_stick">На USB-назапашвальніку няма цэлай копіі гэтага файла, а сервер Lumen недаступны.</string>
+    <string name="store_why_stick">На USB-назапашвальніку няма цэлага файла %1$s, а сервер Lumen недаступны.</string>
+    <string name="store_why_space">На праектары не хапае вольнага месца для гэтага файла.</string>
     <string name="store_why_check">Файл не прайшоў праверку подпісу Lumen.</string>
     <string name="store_why_install">Android не ўсталяваў модуль.</string>
     <string name="store_why_remove">Android не выдаліў модуль.</string>
