@@ -128,12 +128,18 @@ public final class RemoteMatch {
     }
 
     /**
-     * A remote of another maker says that its keys are held: the raw {@code bytes} are those of a Dangbei remote, or the {@code name} that the
-     * advertisement itself has is exactly one that the maker of this projector gives. JMGO's remotes have their name in it only then: the stock pairs by
-     * that name alone, whatever the flags and the services are, and takes the old bond away (hippo RemoteControlRepo, RemoteControlService.onScanResult).
-     * A name that Android remembers is no such sign.
+     * A remote of another maker says that its keys are held: the raw {@code bytes} are those of a Dangbei remote, or it is {@link #named}.
      */
-    static boolean held(byte[] bytes, String name) { return dangbeiPairing(bytes) || name != null && sOwn.contains(name); }
+    static boolean held(byte[] bytes, String name) { return dangbeiPairing(bytes) || named(name); }
+
+    /**
+     * The {@code name} that the advertisement itself has is exactly one that the maker of this projector gives. JMGO's stock takes that for a remote whose
+     * keys are held, whatever its flags are, and takes the old bond away unless its HID link is up or coming up (hippo RemoteControlRepo,
+     * RemoteControlService.onScanResult). It also looks for a service of its own and drops an advertisement from too far away, which Lumen does not.
+     * Whether a remote that only wakes has its name in it too nobody has seen, so {@link RepairCandidate} waits longer for its link. A name that Android
+     * remembers is no such sign.
+     */
+    static boolean named(String name) { return name != null && sOwn.contains(name); }
 
     /** The raw advertisement {@code bytes} is that of a Dangbei remote in pairing mode. */
     static boolean dangbeiPairing(byte[] bytes) {

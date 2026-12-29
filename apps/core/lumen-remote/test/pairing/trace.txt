@@ -404,14 +404,14 @@
 == S46 JMGO: the bonded remote was paired with the system of the maker, its advert says General and no service
      0.0 hid-allow C0:00:00:00:00:46
     10.0 scan low_latency
-    15.2 scan stop
-    15.2 removeBond C0:00:00:00:00:46
-    15.5 createBond C0:00:00:00:00:46 LE
-    15.5 notify @7
-    16.0 confirm C0:00:00:00:00:46 true
-    16.0 aborted PAIRING_REQUEST
-    16.4 hid-allow C0:00:00:00:00:46
-    16.4 notify @2 / JMGO Controller
+    18.2 scan stop
+    18.2 removeBond C0:00:00:00:00:46
+    18.5 createBond C0:00:00:00:00:46 LE
+    18.5 notify @7
+    19.0 confirm C0:00:00:00:00:46 true
+    19.0 aborted PAIRING_REQUEST
+    19.4 hid-allow C0:00:00:00:00:46
+    19.4 notify @2 / JMGO Controller
     42.0 check 42s: scan off, connected=true bonded=1 mode=idle
    setup events: yes
 == S47 JMGO: after the setup, nothing bonded, its advert has neither a discoverable mode nor a service
@@ -436,3 +436,28 @@
      5.0 notify @8 / @6
      6.0 check 6s: scan low_latency, connected=false bonded=0 mode=manual
    setup events: no
+== S50 JMGO: the bonded remote only wakes, its link comes up just before the look
+     0.0 hid-allow C0:00:00:00:00:46
+    10.0 scan low_latency
+    19.1 scan stop
+    38.1 check 38s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S51 JMGO: the same while the user pairs
+     0.0 hid-allow C0:00:00:00:00:46
+     5.0 notify @8 / @6
+     5.0 scan low_latency
+    38.1 check 38s: scan low_latency, connected=true bonded=1 mode=manual
+   setup events: yes
+== S52 JMGO: the remote has the keys of the system of the maker, its link breaks each time, once just at the look
+     0.0 hid-allow C0:00:00:00:00:46
+    10.0 scan low_latency
+    21.6 scan stop
+    21.6 removeBond C0:00:00:00:00:46
+    21.9 createBond C0:00:00:00:00:46 LE
+    21.9 notify @7
+    22.4 confirm C0:00:00:00:00:46 true
+    22.4 aborted PAIRING_REQUEST
+    22.8 hid-allow C0:00:00:00:00:46
+    22.8 notify @2 / JMGO Controller
+    48.5 check 48s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes

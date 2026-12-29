@@ -26,7 +26,7 @@ The shared MT9681 recipe (`image-plan/layer/recipes/x50.tsv`) without the flags 
 and the rows of its line (`image-plan/layer/parts/jmgo_n5s.tsv`, `vendors/jmgo/lines/n5s/image/verify.tsv`): the codec and audio files read
 read-only from the stock slot (`vendors/jmgo/lines/n5s/image/n5s_blobs_allow.txt`), the stock key layouts without JMGO's own key
 labels (`vendors/jmgo/lines/n5s/image/keylayout`, made by `tools/kt/kt key-layouts`) and the settings of its Bluetooth
-remotes (`vendors/jmgo/lines/n5s/image/idc`: only the power key wakes the projector, as in the stock, whose `JmgoKeyManager` drops every other key in standby). The layouts of XGIMI's remotes are not in this image.
+remotes (`vendors/jmgo/lines/n5s/image/idc`: only the power key wakes the projector). The layouts of XGIMI's remotes are not in this image.
 
 ## Display (Lumen OS Live beta 2 boot loop, fixed in beta 3)
 
@@ -88,10 +88,17 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   `FOUCS_REVERSE` (no manual focus yet, below), `CUSTOM_KEY`, `LUNA_SLEEP`, `NEW_LUNA`, `ONEKEY_THREED`,
   `PTZ`, `HOT_KEY_*` (JMGO's own apps).
 - Pairing the remote: hippo (`RemoteControlRepo`, `RemoteControlService`) scans for the names of `jmgo.value.btRemoteName`, "RemoteControl" and "JMGO Controller",
-  and asks for no flag, no service and no appearance. Whoever advertises exactly this name is bonded, and if there is an old bond of it without a link, that goes
+  and asks for no flag and no appearance. Whoever has exactly this name is bonded, and if there is an old bond of it whose HID link is neither up nor coming up, that goes
   first. So a remote that was paired with the stock between two starts of Lumen pairs again. The user holds **Settings and Menu** for it (`JmGOGuide`
   `initEighteenBluetoothView` for `persist.sys.focustype=10`), not Back and Home as on a remote of XGIMI: `ro.lumen.remote.pair` in `n5s_prop.txt` says it
-  to the first setup and to the reminder. In standby the stock answers only to the keys that switch on.
+  to the first setup and to the reminder.
+- Where the stock pairs in another way than Lumen: it drops an advertisement whose path loss (the power it names, or 0, less the RSSI) is over `jmgo.remotecontrol.rssi`, 80 on both models,
+  and over 50 for a new remote while another one is bonded. Lumen has no such limit, so it also pairs one from the next room. The scan of the stock also lets the service
+  `ed7d9a2d-c741-473c-bdfc-d53ce0ed5ae3` through, and takes the name that Android remembers for it; Lumen does not look for it. And Lumen takes an old bond away only after 6 seconds,
+  because nobody has recorded what a JMGO remote advertises, neither with its keys held nor when it only wakes.
+- Keys in standby (`JmgoKeyManager` in the `services.jar` of the KD21CN 1.1.31.18, power states 2 and 3): Home, the volume, the power keys (26, 704, 707) and 402 to 408 pass, in state 2 also
+  400, 401 and 609, and Back while `jmgo.dlp.enable` is 1. The rest is dropped. It wakes the projector itself for 26 and 707 alone. What Android then does with Home and the volume nobody
+  has read or tried. Under Lumen only the power key wakes.
 - The microphone of the remote: the vendor has an audio module for it, `jmgo` in its `audio_policy_configuration.xml`
   (`audio.jmgo.default.so`), with one input, `ble_audio`, the back microphone at 16 kHz. It reads the reports of the remote from
   hidraw and tells the remote to start and to stop. In the stock hippo (`RemoteControlService`) says to Android that this input
