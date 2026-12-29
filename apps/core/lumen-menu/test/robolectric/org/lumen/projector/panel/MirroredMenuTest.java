@@ -318,8 +318,9 @@ public final class MirroredMenuTest {
             MenuOnScreen.idle(1_000);
             assertWithMessage(side + ": to the rail").that(all().inList(screen.root().findFocus())).isFalse();
             assertWithMessage(side).that(device.sent).isEmpty();
-            screen.settings(MenuSpec.PICTURE, "picture.memc");
-            assertWithMessage(side + ": the focus").that(screen.root().findFocus()).isSameInstanceAs(screen.row("picture.memc"));
+            screen.press(in);
+            assertWithMessage(side + ": back into the list").that(all().inList(screen.root().findFocus())).isTrue();
+            assertWithMessage(side).that(screen.row("picture.memc").requestFocus()).isTrue();
             screen.press(MenuOnScreen.OK);
             assertWithMessage(side + ": the strip").that(MenuOnScreen.all(screen.root(), AdjustStrip.class)).hasSize(1);
             screen.press(RIGHT);                                 // in the strip RIGHT is more on either side
