@@ -96,7 +96,7 @@ public final class AidlFeatures {
          */
         MANUAL_KEYSTONE(State.ON, null),
         /**
-         * The corners of the keystone are counted on 3840 x 2160 (kstAdjust.ini of the G0130: a panel of the type 4K). Off: the display processor bends the
+         * The corners of the keystone are counted on 3840 x 2160 (kstAdjust.ini of the G0130: a panel of the type 4K). Off: SurfaceFlinger bends the
          * picture (KstAdjustDeviceType 0, G0147), and the corners are pixels of the interface, 1920 x 1080: stock GmTrapzoidUtils over GmDisplayManager.isSoftKeyStone.
          */
         KEYSTONE_4K(State.ON, null),

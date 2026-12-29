@@ -22,11 +22,24 @@ huanglong, Android 12, one slot). This image is not for it, and Lumen OS Live, w
 | what | G0147 v3.2.1 | what Lumen does |
 |---|---|---|
 | panel | 1920 x 1080 at 60 Hz (`panel/xgimi_1080p_lvds.ini`) | the image and the app draw 1920 x 1080 on both |
-| keystone | the display processor bends the picture (`KstAdjustDeviceType` 0), on the G0130 a device of another type (10) does | the four corners count in 1920 x 1080 and not in 3840 x 2160 (`KEYSTONE_4K` off): with the numbers of the G0130 the whole picture would have been a corner far outside |
+| keystone | the vendor works out the corners, and SurfaceFlinger bends the picture (`KstAdjustDeviceType` 0) as on the Play 6. On the G0130 (type 10) a chip does, and SurfaceFlinger only while the correction or the lens moves | the patch `sf` of the Android base, see [Keystone](#keystone). The four corners count in 1920 x 1080 and not in 3840 x 2160 (`KEYSTONE_4K` off): with the numbers of the G0130 the whole picture would have been a corner far outside |
 | zoom | no motor (`ZOOMMotorType` 2, `support_optical_zoom` false) | the row `zoom.digital`: the digital steps alone, in the same session of the vendor, and no call for the lens |
 | speed of a game | no `support_hfr`: the stock sends 0 and 3 | the same two. 1 and 2, which ask for a high frame rate, never go out (`GAME_HFR` off) |
 | game menu | no VRR, no high frame rate, no frame counter (xhplayer `Product_mengqinpro`) | the same items without them, and no VRR and FreeSync in the signal panel |
 | colour space | no Adobe RGB (`picture_gamut_diana`) | the four that its stock has |
+
+## Keystone
+The way of a corner, from the files of v3.2.1 (the same as on the Play 6):
+
+1. A move of a corner, the automatic correction, the rotation and the digital zoom all end in the keystone module of the vendor (`libxgimi.so`), which works out four corners.
+2. `trapezoidServer` writes them into `vendor.mstar.pos_lt_offset`, `_rt_`, `_rb_` and `_lb_`, as pixels of 1920 x 1080 from each corner to the inside, and counts
+   `vendor.mstar.trapezoid.trigger.osd.offset` up. It bends the video plane itself.
+3. The HWC sees the counter and asks for a new picture. It bends nothing and leaves every layer of the interface to SurfaceFlinger (`vendor.mstar.trapezoid.enable` is 1).
+4. The SurfaceFlinger of the stock system reads the corners and bends the picture. Lumen OS replaces it, and `lineage/patches/sf` does the same in ours.
+
+The patch bends for the type 1 (`vendor.mstar.trapezoidCorrect.type`, four corners), the default of `trapezoidServer` by the text of its log. A unit can have another one stored,
+and nobody has read it on a G0147.
+In a log of a unit that works stands `Lumen keystone on: lt ... rt ... rb ... lb ...`.
 
 ## Same as the HB G0130 v6.16.24 (why it is a model of the HB line)
 | what | G0147 v3.2.1 | consequence |
