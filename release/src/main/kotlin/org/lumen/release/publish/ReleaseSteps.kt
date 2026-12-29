@@ -178,11 +178,11 @@ internal class Release(private val root: Path, private val given: Given, private
         val problems = table.problems(out)
         for (line in table.undecided()) say("no version of a release is built without its decision, write into $line")
         need(problems.isEmpty()) { "${Wave.FILE}:\n${problems.joinToString("\n")}" }
-        say("${wave.rows.size} models, ${wave.rows.count { it.decision == null }} of them without a decision")
+        say("${wave.rows.size} models, ${wave.rows.count { it.decision == null }} of them held back")
     }
 
     /**
-     * One stage behind the approval of the owner, see image-plan/ci/release.sh. Its report is for everybody, so it has no reason and no path. The token comes out of a file here, which is on the one
+     * One stage behind the press of the owner, see image-plan/ci/release.sh. Its report is for everybody, so it has no reason and no path. The token comes out of a file here, which is on the one
      * computer that publishes, and no stage that publishes nothing reads it.
      */
     private fun stage() {
@@ -220,20 +220,18 @@ internal class Release(private val root: Path, private val given: Given, private
     }
 
     private fun nextWave() = hub().let { hub -> NextWave(wave, models, Registry.load(root.resolve("image-plan")), hub.releases(), hub.tags()) }
+    /** The table, and the files of the models that may now be built with another version: both say the same word about it. */
     private fun write(rows: List<NextRelease>) {
         val file = root.resolve(Wave.FILE)
         Files.writeString(file, NextWave.text(Files.readString(file), rows))
+        for (row in rows.filter { it.decision != null && it !== wave[it.model] }) root.resolve("devices/${row.model}/model.toml").let { model -> Files.writeString(model, NextWave.allowed(Files.readString(model), row)) }
         NextWave.changed(wave, rows).ifEmpty { listOf("the table says all of it already") }.forEach(say)
     }
 
     private fun next() {
         val table = nextWave()
         val rows = table.rows()
-        val decision = given["decision"] ?: return write(rows)
-        val decided = table.decided(rows, decision, given.list("models"))
-        for (row in decided.filter { it.decision == decision }) root.resolve("devices/${row.model}/model.toml").let { file -> Files.writeString(file, NextWave.allowed(Files.readString(file), row)) }
-        write(decided)
-        say("The tables of image-plan follow: ./gradlew :image-plan:modelTables -PmodelTablesWrite=true")
+        write(given["decision"]?.let { table.decided(rows, it, given.list("models")) } ?: rows)
     }
 
     /** Only what is out moves on, so after half a wave the other half stays, with what is new for it. */

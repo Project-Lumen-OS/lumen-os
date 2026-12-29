@@ -8,7 +8,7 @@ import org.lumen.models.ReleaseVersion
 /** How a version goes out: with updates over the air, or as one of Lumen OS Live alone, which nobody installs for good. */
 enum class Way { OTA, LIVE }
 
-/** The release that a model gets next. [last] and its [day] are null for a model that has none yet, [decision] as long as nobody has decided. */
+/** The release that a model gets next. [last] and its [day] are null for a model that has none yet, [decision] as long as somebody holds it back. */
 class NextRelease(val model: String, val last: ReleaseVersion?, val day: LocalDate?, val next: ReleaseVersion, val way: Way, val group: Int, val decision: String?)
 
 /** The next releases of all models that get one, in the order of the table. Its head has the words. */

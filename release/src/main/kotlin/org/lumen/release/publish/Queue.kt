@@ -128,7 +128,7 @@ class Queue(private val wave: Wave, private val factsOf: (NextRelease) -> Releas
 
     override fun go(model: String, commit: String, tag: String?) {
         val row = chosen(listOf(model)).single()
-        need(row.decision != null) { "the decision about $model is open in ${Wave.FILE}" }
+        need(row.decision != null) { "$model is held back with the word open in ${Wave.FILE}" }
         val lane = lane(row)
         need(lane.marker(Step.DRY) != null) { "$model has had no dry run yet" }
         need((tag ?: lane.facts.tag) == lane.facts.tag && commit == lane.commit()) { "this is ${lane.facts.tag} of the commit ${lane.commit()}" }

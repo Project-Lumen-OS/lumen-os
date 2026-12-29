@@ -13,9 +13,10 @@ import org.lumen.release.Wave
 
 /**
  * The table of the next releases behind what is out, so that nobody types it. A row whose version is out moves on: what is out becomes `last`, its day becomes `day`, and `next` is the version that a
- * trial of this model would try, by the one rule for that. The way and the group of a model stay. What moves on waits for a decision again. A row whose version is not out yet stays as it is.
+ * trial of this model would try, by the one rule for that. The way and the group of a model stay. What moves on gets the word [PRESS]: the next press of the button may take it, and nobody has to write
+ * anything before. A row whose version is not out yet stays as it is.
  *
- * Whether a model gets a beta, and that it gets its first one, is the word of a person: no row comes or goes here.
+ * Whether a model gets a beta, that it gets its first one, and that it is held back is the word of a person: no row comes or goes here, and one that says [OPEN] goes on saying it.
  */
 internal class NextWave(private val wave: Wave, private val models: Models, private val registry: Registry, releases: List<HubRelease>, tags: Collection<String>) {
     private val names = ReleaseTags(models.all)
@@ -30,19 +31,21 @@ internal class NextWave(private val wave: Wave, private val models: Models, priv
         val next = triedVersion(own.map { KnownRelease(it.tag, row.model, "${it.version}", it.tag in out) }, registry.model(row.model), null)
         // Whoever has taken a beta back has the one before it, and is told everything since that day.
         val day = own.filter { it.tag in out }.maxByOrNull { it.version }?.let { out.getValue(it.tag).published }?.let { LocalDate.ofInstant(it, ZoneOffset.UTC) } ?: row.day
-        NextRelease(row.model, newest, day, next, row.way, row.group, null)
+        NextRelease(row.model, newest, day, next, row.way, row.group, row.decision?.let { PRESS })
     }
 
     /** The same rows with the word of the [decision] for these [chosen] models, or for all. */
     fun decided(rows: List<NextRelease>, decision: String, chosen: Collection<String>): List<NextRelease> {
-        require(decision.matches(Regex("[a-z0-9][a-z0-9-]{2,40}")) && decision != OPEN) { "the word of a decision is one word such as owner-20261225" }
+        require(decision.matches(Regex("[a-z0-9][a-z0-9-]{2,40}")) && decision != OPEN) { "the word of a decision is one word such as $PRESS or owner-20261225" }
         val unknown = chosen.filter { name -> rows.none { it.model == name } }
         require(unknown.isEmpty()) { "no row in ${Wave.FILE} for ${unknown.joinToString(" ")}" }
         return rows.map { row -> if (chosen.isEmpty() || row.model in chosen) NextRelease(row.model, row.last, row.day, row.next, row.way, row.group, decision) else row }
     }
 
     companion object {
+        /** Somebody holds the model back, until a person writes another word. */
         private const val OPEN = "open"
+        const val PRESS = "press"
         private val CANDIDATES = Regex("(?m)^candidates = \\[[^\\]]*]$")
 
         /** [text] with [rows] in the place of its own. What it says above them stays. */
@@ -57,7 +60,7 @@ internal class NextWave(private val wave: Wave, private val models: Models, priv
 
         /** One line for each row that is another one than in [before]. */
         fun changed(before: Wave, rows: List<NextRelease>): List<String> = rows.filter { row -> before[row.model]!!.let { it.next != row.next || it.decision != row.decision } }.map { row ->
-            "${row.model}: ${row.last ?: "nothing"} is out since ${row.day ?: "no day"}, next is ${row.next}, ${row.decision ?: "nobody has decided about it"}"
+            "${row.model}: ${row.last ?: "nothing"} is out since ${row.day ?: "no day"}, next is ${row.next}, ${row.decision ?: "held back"}"
         }
     }
 }

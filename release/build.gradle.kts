@@ -63,8 +63,8 @@ fun release(name: String, takes: String, what: String, more: ToolTask.() -> Unit
     step(name, "publish.ReleaseSteps", listOf(name) + takes.split(' ').mapNotNull { property -> providers.gradleProperty(property).orNull?.let { "$property=$it" } }, what, more)
 
 release("releaseCheck", "tags", "Compare tools/release/wave.tsv with the models, and with -Ptags=<file of tag names> with what is out.")
-release("releaseNext", "decision models", "Move every row of tools/release/wave.tsv whose version is out on to the version that comes next. With -Pdecision=<word> the rows of -Pmodels, or all, are decided, and the files of these models allow the version.")
-release("releaseAfter", "", "What belongs into this repository behind a wave: the table of the next releases, and what everybody was told goes from changes/ into CHANGELOG-next.md.")
+release("releaseNext", "decision models", "Move every row of tools/release/wave.tsv whose version is out on to the version that comes next, which the next press of the button may take. With -Pdecision=press the rows of -Pmodels, or all, are opened again if a person has held them back. The files of these models allow the same version.")
+release("releaseAfter", "", "What belongs into this repository behind a wave: the table of the next releases with the versions that the models allow, and what everybody was told goes from changes/ into CHANGELOG-next.md.")
 release("releaseRun", "work images models freeGib handover until", "Take the signed images of -Pimages through the steps of a release in -Pwork, as far as each model of -Pmodels gets. Publishes nothing.")
 release("releaseStatus", "work models", "Show how far each model of the release in -Pwork is, and what it waits for.")
 release("releaseDelta", "work model from handover", "Add an update that holds only what is new since an older build to the finished package of -Pmodel in -Pwork. That build is the one that the channel offers now, or the one whose published image lies in -Pfrom with its signed sums.")
@@ -84,7 +84,7 @@ release("releaseOffersCheck", "models sources to report work wait", "The same, a
 // Two steps that the workflows start, see image-plan/ci.
 release("releaseKnown", "to", "Write the table of every version that is out or was, as GitHub has it, into -Pto.") { group = "image workflow"; onTables() }
 release("releaseReport", "kind word models ends to", "Write the report of a run of the button release into -Pto, and the drafts of its announcements in both languages. Sends nothing.") { group = "image workflow" }
-release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has approved.") { group = "image workflow"; onTables() }
+release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has pressed the button for.") { group = "image workflow"; onTables() }
 
 step("modelsTable", "catalogue.TableStep", providers.gradleProperty("files").orNull.orEmpty().split(',').filter { it.isNotBlank() },
     "Write the table of the projectors in the READMEs and in docs/install, or in -Pfiles=<files>, as the list of Lumen OS Live and the releases are now.")

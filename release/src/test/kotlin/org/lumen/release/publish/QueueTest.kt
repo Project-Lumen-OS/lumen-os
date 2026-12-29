@@ -101,7 +101,7 @@ class QueueTest {
         toTheGo()
         run(publish = true)
         assertThat(said.count { "the go: ./gradlew releaseGo" in it }).isEqualTo(2)
-        refused("the decision about g0114 is open") { queue().go(LIVE, Neutral.COMMIT) }
+        refused("g0114 is held back with the word open") { queue().go(LIVE, Neutral.COMMIT) }
         refused("this is x50-1.0.10-beta5 of the commit") { queue().go(OTA, Neutral.COMMIT, "x50-1.0.10-beta6") }
         refused("this is x50-1.0.10-beta5 of the commit") { queue().go(OTA, "f".repeat(40)) }
         queue().go(OTA, Neutral.COMMIT, "x50-1.0.10-beta5")
