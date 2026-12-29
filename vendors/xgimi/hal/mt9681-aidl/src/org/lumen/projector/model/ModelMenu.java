@@ -37,7 +37,7 @@ import java.util.Set;
  *     compensation offers the original frame; original_timing, its stock sends the timing step with it whatever the unit's feature says;
  *     pan_tilt, the projector stands on a head that turns it; af_tips, the projector draws its own autofocus tips (focus event 336);
  *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays; halt_stop, its stock tells the vendor to stop its
- *     parts before a power off and a restart, which somebody has read in the services.jar of this model
+ *     parts before a power off and a restart, which somebody has read in the services.jar of this model; fan_steps, its settings app has Auto and ten fixed steps for the fans
  * <li>light, picture.iris, iris_f2_modes, lumens_mode.N: {@link StockLight}
  * <li>proven: what of {@link #MOVES} Lumen may move on this model, because somebody has read the calls in its own stock
  * </ul>
@@ -67,7 +67,7 @@ public final class ModelMenu {
             FeatureId.PICTURE_HDR_SCREEN_GAIN, FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE,
             FeatureId.PICTURE_DV_SCREEN_GAIN, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER);
 
-    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr", "halt_stop");
+    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr", "halt_stop", "fan_steps");
 
     /** Without its data nothing is offered, read or sent. */
     private static final ModelMenu NOTHING = new ModelMenu();
@@ -312,6 +312,12 @@ public final class ModelMenu {
     public static boolean haltStop(String bootModel) {
         ModelMenu m = known(bootModel);
         return m != null && m.traits.contains("halt_stop");
+    }
+
+    /** Does the settings app of {@code bootModel} let the user choose a step for the fans (modules.FanFamily)? False also for a model that the tables do not name. */
+    public static boolean fanSteps(String bootModel) {
+        ModelMenu m = known(bootModel);
+        return m != null && m.traits.contains("fan_steps");
     }
 
     /**

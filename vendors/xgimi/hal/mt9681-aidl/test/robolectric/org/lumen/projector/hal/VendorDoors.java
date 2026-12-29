@@ -43,6 +43,7 @@ final class VendorDoors {
         final RotationGmpf rotation = new RotationGmpf();
         final SerialGmpf serial = new SerialGmpf();
         final UniformityGmpf uniformity = new UniformityGmpf();
+        final FanGmpf fan = new FanGmpf();
 
         /** A start on the unit that calls itself {@code model}, with the tables that are loaded. */
         static App on(String model) {
@@ -438,6 +439,9 @@ final class VendorDoors {
         door("getSystemTemperature", "", null, (a, v) -> a.vendor.unit.systemTemperature());
         door("getTemperatureFromSensor", "5", null, (a, v) -> a.vendor.unit.laserTemperature());
         door("getTemperatureFromSensor", "2", null, (a, v) -> a.vendor.unit.dmdTemperature());
+        door("getFanMode", "", "fan_steps", (a, v) -> a.fan.mode());
+        door("setFanMode", "#", "fan_steps", (a, v) -> { a.fan.modeSet(v[0]); return 0; }, to(0, 10));
+        door("getFanStandMode", "", "fan_steps", (a, v) -> a.fan.standMode());
         door("getMachineUsageTime", "1", null, (a, v) -> a.vendor.unit.machineMinutes());
         door("getLightUsageInfo", "", null, (a, v) -> a.vendor.unit.lightUsageInfo());
         door("getDlpImageVersion", "", null, (a, v) -> a.vendor.unit.dlpImageVersion());
