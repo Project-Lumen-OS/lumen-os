@@ -44,7 +44,7 @@
     <string name="kb_title">键盘</string>
     <string name="kb_get_app">获取键盘：%1$s</string>
     <string name="kb_no_store">请从 U 盘安装键盘应用：应用 &gt; 从 U 盘安装。</string>
-    <string name="voice_none">语音搜索需要语音识别应用。请改为输入文字。</string>
+    <string name="voice_none">要使用语音，请从 Lumen Store 安装 Lumen Speech。也可以输入搜索内容。</string>
     <string name="cz_hidden_apps">已隐藏的应用</string>
     <string name="cz_continue">主页上的继续观看</string>
     <string name="safe_mode_title">Lumen Home 出现问题</string>

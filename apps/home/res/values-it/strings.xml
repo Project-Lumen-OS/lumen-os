@@ -44,7 +44,7 @@
     <string name="kb_title">Tastiera</string>
     <string name="kb_get_app">Ottieni una tastiera: %1$s</string>
     <string name="kb_no_store">Installa un’app tastiera da una chiavetta USB: App &gt; Installa da USB.</string>
-    <string name="voice_none">La ricerca vocale richiede un’app di riconoscimento vocale. Digita la ricerca.</string>
+    <string name="voice_none">Per parlare, installa Lumen Speech da Lumen Store. Oppure scrivi la ricerca.</string>
     <string name="cz_hidden_apps">App nascoste</string>
     <string name="cz_continue">Continua a guardare nella Home</string>
     <string name="safe_mode_title">Lumen Home ha avuto un problema</string>

@@ -44,7 +44,7 @@
     <string name="kb_title">Клавіатура</string>
     <string name="kb_get_app">Установити клавіатуру: %1$s</string>
     <string name="kb_no_store">Установіть застосунок-клавіатуру з USB-накопичувача: Застосунки &gt; Установити з USB.</string>
-    <string name="voice_none">Для голосового пошуку потрібен застосунок розпізнавання мовлення. Введіть запит вручну.</string>
+    <string name="voice_none">Щоб шукати голосом, установіть Lumen Speech із Lumen Store. Або введіть запит.</string>
     <string name="cz_hidden_apps">Приховані застосунки</string>
     <string name="cz_continue">Продовжити перегляд на головній</string>
     <string name="safe_mode_title">У Lumen Home сталася помилка</string>
