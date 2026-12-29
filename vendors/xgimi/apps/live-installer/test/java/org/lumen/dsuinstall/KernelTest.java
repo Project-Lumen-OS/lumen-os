@@ -18,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
 
 /** Whether the kernel of the other slot takes the modules of the running vendor: release, compiler, config, symbols and their checksums. */
 @ExtendWith(FreshFolder.class)

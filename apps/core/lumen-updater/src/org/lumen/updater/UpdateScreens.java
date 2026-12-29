@@ -144,13 +144,6 @@ final class UpdateScreens {
     }
 
     private View renderReady(String ver) {
-        if (Ota.T.install.installsAfterRestart) {
-            // READY lasts only the seconds between the BCB and the restart into the recovery, which
-            // installs the update: nothing to press (a plain restart here would skip the install)
-            page.title(a.getString(R.string.ready_title_recovery));
-            page.body(a.getString(R.string.ready_body_recovery, ver), Ui.TEXT);
-            return null;
-        }
         page.title(a.getString(R.string.ready_title));
         page.body(a.getString(R.string.ready_body, ver), Ui.TEXT);
         page.body(a.getString(R.string.ready_later_note), Ui.DIM);
@@ -311,9 +304,10 @@ final class UpdateScreens {
     /** The one question before the first install. */
     View consent() {
         page.brand();
-        if (Ota.T.install.installsAfterRestart) {
-            page.title(a.getString(R.string.consent_title_recovery));
-            page.body(a.getString(R.string.consent_body_recovery), Ui.TEXT);
+        if (Ota.T.install == InstallKind.AREAS) {
+            // the first update takes the place of the maker's system, and nothing on the projector brings that back
+            page.title(a.getString(R.string.consent_title_areas));
+            page.body(a.getString(R.string.consent_body_areas), Ui.TEXT);
         } else {
             page.title(a.getString(R.string.consent_title));
             page.body(a.getString(R.string.consent_body), Ui.TEXT);

@@ -1,6 +1,6 @@
 extends = 'vendors/xgimi'
-# one system partition and no other half: the updates of the family are not for it. Its releases have a tag of their own
-without = 'catalog installer ota'
+# one system partition and no other half: the installer has a layout of its own for it
+without = 'installer'
 
 [facts]
 code = 'G0058'
@@ -27,10 +27,12 @@ image_fs = 'ext4'
 slots = 'single'
 # a trial is started by a jump out of the stock, and installed for good beside it, on cache ([installer] layout)
 install_flow = 'live-install'
-ota_engine = 'recovery-block'
+# its two systems lie in two areas, and the image writes the one that does not run ([ota] spare, apps/core/lumen-areas)
+ota_engine = 'two-areas'
 prop_namespace = 'ro.lumen'
 keys_dir = '{keys}/play6'
-channel = 'play6'
+# play6-nogms is the public channel, play6-test the staging one. The updaters up to 1.0.10 read update-play6.json, which is no channel of today: they could not install what is in one
+channel = 'play6-nogms play6-test'
 fastboot_product = 'mt5889'
 hal_tables = 'vendors/xgimi/hal-tables/gmpf-hidl'
 # v1.8.127 has the interface of v1.7.116, and a projector can still have v1.1.67
@@ -45,11 +47,10 @@ base = 'arm32-legacy'
 budget = '1141489664'
 uffd = 'no'
 projector = 'g0058'
-version_code = 'UNMARKED'
-test_apps = 'LumenUpdater'
 uuid = 'd392d8bb-6c67-58f7-b0b2-091ad46c5bc2'
 epoch = '{bidepoch}'
 labels = 'contexts'
+'word.OTA_GATE' = 'devices/g0058/image/ota_gate.conf'
 'word.build_id' = 'lumen-play6-{v}-{bid}'
 'word.hash_seed' = 'baea5dae-7c08-5576-9e9b-a8d3c3d94800'
 'word.reserve' = '67108864'
@@ -64,9 +65,10 @@ edid_bridge = 'no'
 tag = '{v}'
 
 [catalog]
-# the releases up to 1.0.10, which people have installed
-tag = '{slug}-{version}'
-image = 'lumen-os-{slug}-{version}-nogms-system.img'
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6-nogms.json'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6-test.json'
+# the releases before it were written by a computer and have no update
+updates_from = '1.0.11-beta1'
 certs = 'devices/g0058/certs/ota.x509.pem'
 # The way back (Settings > About > Back to the XGIMI system, vendors/xgimi/modules/lumen-about): the file name the XGIMI recovery
 # USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per
@@ -80,6 +82,26 @@ profile = '{id}'
 layout = 'single'
 # df of a unit: 2756224 KiB free on cache, where Lumen OS goes beside the stock, and 64 MiB of it stay free
 super_room = '2755264512'
+
+[ota]
+manifest_tag = 'play6'
+# the partition beside super that a system can lie on as a file. The stock hardly uses it, and no image mounts it (skip_mount.cfg)
+spare = 'cache'
+
+[start]
+# Its stock cannot start a trial, because the boot image knows no /metadata. So Lumen OS Live starts the kernel of the stock once more with a ramdisk that does (assets/lumen_jump.sh of
+# lumen-installer). The module that does it: vendors/xgimi/kernel/lumen_kexec, its README has the build. Nothing is written for that, and a restart brings the stock back
+route = 'jump'
+module = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/build-inputs-1/lumen_kexec.ko'
+size = '89508'
+sha256 = 'e9a4c4c457a703c96d94132963f03b528c5cd03619ee23a5bfd5504c6d7caafe'
+args = 'dtb_at=0x23000000 wdt=60 prepare=keepmmc upll_on=1 utmi_on=1 optee_off=1 mma_keep=1'
+# sha256 of the kernel in the boot image of v1.7.116, the one that it was tried with
+kernels = 'be3b90775602341aef21e266871b0e0458f3376eee6e6f2968b90da172d4388b'
+# the service that runs the script of the app, and the one that feeds the watchdog
+keep = 'debugserver gmpf_main'
+# the partition that stands in for /metadata during a trial
+metadata = 'cache'
 
 [cast]
 # stock logs v1.7.116 features.txt (android.hardware.wifi.direct) and v1.1.67 boot logcat (wirelessscreen running)

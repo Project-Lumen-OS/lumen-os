@@ -9,6 +9,7 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
 
 /** What the installer reads and writes in misc: the A/B block of the boot loader, the wipe request, the message of the boot HAL. */
 @ExtendWith(FreshFolder.class)

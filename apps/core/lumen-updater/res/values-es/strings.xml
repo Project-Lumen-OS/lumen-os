@@ -105,10 +105,8 @@
     <string name="n_available_body">Abre para descargar e instalar.</string>
     <string name="n_ready_title">Reinicia para terminar la actualización</string>
     <string name="n_auto_title">Instalando Lumen OS %1$s automáticamente</string>
-    <string name="blk_recovery">Este proyector todavía no puede instalar actualizaciones por Internet: falta la configuración única. Consulta la guía de tu proyector en lumen-os.net.</string>
     <string name="blk_power">Conecta el adaptador de corriente: la actualización tarda unos minutos.</string>
-    <string name="consent_title_recovery">¿Instalar la actualización?</string>
-    <string name="consent_body_recovery">El proyector se reinicia en la pantalla de actualización durante unos 5 minutos y luego Lumen OS vuelve a iniciarse. Mantén conectado el adaptador de corriente y no apagues el proyector. Solo se sustituye el sistema Lumen OS: tus apps, ajustes y el firmware de XGIMI se quedan como están.</string>
-    <string name="ready_title_recovery">Reiniciando para actualizar</string>
-    <string name="ready_body_recovery">El proyector se reinicia ahora e instala Lumen OS %1$s, unos 5 minutos. Mantén conectado el adaptador de corriente.</string>
+    <string name="consent_title_areas">¿Reemplazar el sistema de XGIMI?</string>
+    <string name="consent_body_areas">La actualización se escribe mientras Lumen OS sigue funcionando. Si el sistema de XGIMI todavía está en este proyector, la nueva versión ocupa su lugar. A partir de entonces el proyector guarda dos versiones de Lumen OS, esta y la nueva. Si la nueva no arranca, el proyector normalmente vuelve a esta por sí solo. El sistema de XGIMI solo vuelve con la memoria USB de XGIMI, y la misma memoria ayuda si el proyector no arranca en absoluto. Tus apps y ajustes se conservan. Mantén conectado el adaptador de corriente.</string>
+    <string name="err_install_half">La actualización no terminó y el proyector no pudo comprobar qué versión arrancará después. Prueba la actualización otra vez antes de reiniciarlo.</string>
 </resources>

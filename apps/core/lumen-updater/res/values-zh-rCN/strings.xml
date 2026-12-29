@@ -103,10 +103,8 @@
     <string name="n_available_body">打开即可下载并安装。</string>
     <string name="n_ready_title">重启以完成更新</string>
     <string name="n_auto_title">正在自动安装 Lumen OS %1$s</string>
-    <string name="blk_recovery">这台投影仪还不能通过网络安装更新:尚未完成一次性设置。请查看 lumen-os.net 上适用于您的投影仪的指南。</string>
     <string name="blk_power">请连接电源适配器:更新需要几分钟。</string>
-    <string name="consent_title_recovery">要安装更新吗?</string>
-    <string name="consent_body_recovery">投影仪会重启进入更新界面约 5 分钟,然后重新启动 Lumen OS。请保持电源适配器连接,不要关闭投影仪。只替换 Lumen OS 系统:您的应用、设置和 XGIMI 固件保持不变。</string>
-    <string name="ready_title_recovery">正在重启以更新</string>
-    <string name="ready_body_recovery">投影仪即将重启并安装 Lumen OS %1$s,约 5 分钟。请保持电源适配器连接。</string>
+    <string name="consent_title_areas">要替换 XGIMI 系统吗？</string>
+    <string name="consent_body_areas">更新会在 Lumen OS 运行时写入。如果此投影仪上仍有 XGIMI 系统，新版本将占用它的位置。此后投影仪会保留两个版本的 Lumen OS，即当前版本和新版本。如果新版本无法启动，投影仪通常会自动返回当前版本。只有用 XGIMI 的 U 盘才能恢复 XGIMI 系统，投影仪完全无法启动时也可以用同一个 U 盘恢复。您的应用和设置会保留。请保持电源适配器连接。</string>
+    <string name="err_install_half">更新未完成，投影仪无法确认下次启动哪个版本。请在重新启动前再次尝试更新。</string>
 </resources>

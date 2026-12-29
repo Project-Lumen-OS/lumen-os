@@ -7,6 +7,10 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Ext4;
+
 /**
  * Which stock build each slot's static set is (boot, dtbo, mboot, tvconfig, tvservice, bootdata), read from the marks
  * of {@link Profile#marks} and named by {@link Revisions}. Needed after a stock A/B update: the update wrote only the

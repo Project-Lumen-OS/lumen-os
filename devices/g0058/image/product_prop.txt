@@ -3,6 +3,15 @@
 # version and what every model has, and what adb may do is written by the policy (image-plan/policy).
 ro.lumen.device=play6
 ro.lumen.models=G0058
+
+# ---- updates over the air: the boot gate (release/ota/image/lumen_ota.sh with ota_gate.conf), the name of this projector in a
+# manifest and the channel. The new version goes to super or into a file on the partition that the last line names, wherever
+# the running one does not lie (apps/core/lumen-areas, the same word as [ota] spare in model.toml)
+ro.lumen.ota.gate=1
+ro.lumen.ota.device=play6
+ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6-nogms.json
+ro.lumen.ota.spare=cache
+
 # GPU driver name, without which surfaceflinger and zygote abort with "couldn't find an OpenGL ES
 # implementation". The vendor ships /vendor/lib/egl/libGLES_mali.so; stock Android 11's loader found it
 # with a libGLES_*.so wildcard, Android 14 only tries libGLES_<ro.hardware.egl> and libGLES_<board>

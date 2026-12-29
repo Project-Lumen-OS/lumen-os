@@ -4,16 +4,13 @@
   apps/updater with what only this model needs.
   Install: /system/app/LumenUpdater/LumenUpdater.apk, signed with the Play 6 platform key.
   Build: `./gradlew apps` (Play 6 platform key); the version is in this manifest.
-  Differences: the package is a whole recovery OTA zip (signed with the Play 6 OTA key) downloaded to /cache/lumen_ota and installed by XGIMI's recovery, which trusts the Lumen
-  certificate after the one-time step by hand: RecoverySystem.verifyPackage, then
-  RecoverySystem.installPackage (BCB + restart). The system uid is needed for /cache and the BCB
-  (android.permission.RECOVERY, as AOSP's own non-A/B updaters run). Manifest: the play6 channel
-  (Ota.DEFAULT_MANIFEST_URL).
+  Differences: the version is here, and the app keeps the system uid that it has had since its first image: another one would
+  take its data away. What needs root is done by the image itself (module lumen-areas, release/ota/image/lumen_areas.rc).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.updater"
-    android:versionCode="600001"
-    android:versionName="play6-1"
+    android:versionCode="600002"
+    android:versionName="play6-2"
     android:sharedUserId="android.uid.system">
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
@@ -28,7 +25,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <!-- W2: tell org.lumen.projector (power.OtaStateReceiver) "busy" so the SoC stays out of STR while
-         update_engine writes (signature permission defined by org.lumen.projector) -->
+         an update is written (signature permission defined by org.lumen.projector) -->
     <uses-permission android:name="org.lumen.projector.permission.OTA_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
@@ -52,8 +49,6 @@
     </queries>
     <!-- signature|privileged: PowerManager.reboot("lumen-ota") -->
     <uses-permission android:name="android.permission.REBOOT" />
-    <!-- signature|privileged: RecoverySystem.installPackage writes the BCB through the recovery service -->
-    <uses-permission android:name="android.permission.RECOVERY" />
     <!-- the projector serial for the anonymous statistics (Stats.serial, when ro.serialno is not readable):
          signature|privileged, granted by the platform signature -->
     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />

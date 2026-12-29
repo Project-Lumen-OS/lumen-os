@@ -19,15 +19,6 @@ public enum OtaDir {
             d.getParentFile().setExecutable(true, false);
             return d;
         }
-    },
-    /** /cache/lumen_ota: the recovery reads the package from here (system:cache 0770, not encrypted). */
-    CACHE {
-        @Override
-        File get(Context c) {
-            File d = new File("/cache/lumen_ota");
-            if (!d.isDirectory() && !d.mkdirs()) Log.w(Ota.TAG, "cannot create " + d);
-            return d;
-        }
     };
 
     abstract File get(Context c);

@@ -45,9 +45,9 @@ public final class UpdaterTargetsTest {
         /** The HB, the X50 line and the RS models: everything out of the image, and nothing without it. */
         NEUTRAL("hb", "z9x-hb", "update-hb-nogms.json", "update-hb-test.json",
                 List.of("update-hb-lab.json", "update-x50-nogms.json"), "", false, "docs/install/", "blk_vbmeta_unknown"),
-        /** The Play 6: its own tag, the recovery installs, no beta channel. */
-        PLAY6("play6", "play6", "update-play6.json", null,
-                List.of("update-public-nogms.json", "update-stable.json"), "update-play6.json", true, "docs/install/", "blk_recovery");
+        /** The Play 6: out of the image too, and its own root side installs. The file update-play6.json is for the updaters before this one, which cannot do that. */
+        PLAY6("play6", "play6", "update-play6-nogms.json", "update-play6-test.json",
+                List.of("update-play6.json", "update-stable.json"), "", false, "docs/install/", "blk_probe");
 
         final String device, tag, stable, beta, fallback, guide, unprepared;
         /** Files of other editions that an image may name: each is read alone. */
@@ -268,8 +268,10 @@ public final class UpdaterTargetsTest {
     }
 
     private static String payload(long offset, long size, String metadata) {
-        return ",\"payload_offset\":" + offset + ",\"payload_size\":" + size + ",\"metadata_url\":\"" + metadata + "\",\"payload_properties\":[\"FILE_HASH=x\"]";
+        return F == Facts.PLAY6 ? system(8192, SHA) : ",\"payload_offset\":" + offset + ",\"payload_size\":" + size + ",\"metadata_url\":\"" + metadata + "\",\"payload_properties\":[\"FILE_HASH=x\"]";
     }
+
+    private static String system(long size, String sha256) { return ",\"image_size\":" + size + ",\"image_sha256\":\"" + sha256 + "\""; }
 
     private static UpdateManifest manifest(int schema, String more, String pack) throws JSONException {
         return new UpdateManifest("{\"schema\":" + schema + ",\"device\":\"" + F.device + "\",\"version\":\"1.0.11\",\"version_code\":1001199,"
@@ -299,29 +301,50 @@ public final class UpdaterTargetsTest {
         for (String wrong : List.of(pack("full", "http://example.org/a.zip", 1000, payload(100, 800, meta)), pack("partial", zip, 1000, payload(100, 800, meta)),
                 pack("full", zip, 0, ""), pack("full", zip, 1000, payload(100, 800, meta)).replace(SHA, "xyz")))
             assertThrows(JSONException.class, () -> manifest(1, "", wrong), wrong);
-        // The recovery takes the whole file. update_engine needs to know where the payload lies in it.
-        for (String bare : List.of(pack("full", zip, 1000, ""), pack("full", zip, 1000, payload(900, 800, meta)), pack("full", zip, 1000, payload(0, 800, meta)),
-                pack("full", zip, 1000, payload(100, 800, "http://example.org/m.bin")))) {
-            if (F == Facts.PLAY6) assertWithMessage(bare).that(Ota.T.install.needsMetadata(manifest(1, "", bare).full())).isEqualTo(bare.contains("metadata_url"));
-            else assertThrows(JSONException.class, () -> manifest(1, "", bare), bare);
+        // update_engine needs to know where the payload lies in the file. The root side of an image needs to know which system is in it.
+        for (String bare : F == Facts.PLAY6 ? List.of(pack("full", zip, 1000, ""), pack("full", zip, 1000, system(0, SHA)), pack("full", zip, 1000, system(8193, SHA)), pack("full", zip, 1000, system(8192, "xyz")))
+                : List.of(pack("full", zip, 1000, ""), pack("full", zip, 1000, payload(900, 800, meta)), pack("full", zip, 1000, payload(0, 800, meta)),
+                        pack("full", zip, 1000, payload(100, 800, "http://example.org/m.bin")))) {
+            assertThrows(JSONException.class, () -> manifest(1, "", bare), bare);
         }
     }
 
     /** How the package gets into the system decides where it waits, and whether the projector may install it alone. */
     @Test
     void theWayOfAnInstall() {
-        boolean recovery = F == Facts.PLAY6;
-        assertThat(Ota.T.install).isEqualTo(recovery ? InstallKind.RECOVERY : InstallKind.UPDATE_ENGINE);
-        assertThat(Ota.T.dir).isEqualTo(recovery ? OtaDir.CACHE : OtaDir.APP_DATA);
-        assertWithMessage("the recovery restarts at once, so there the user decides")
-                .that(AutoMode.installsAlone(AutoMode.INSTALL, Ota.T.install.installsAfterRestart)).isEqualTo(!recovery);
-        assertWithMessage("Lumen OS Live leaves the update to its installer").that(Ota.T.dsuHandover).isEqualTo(F == Facts.NEUTRAL);
-        assertWithMessage("an image without its facts shows no row").that(Ota.T.hideWithoutDevice).isEqualTo(F == Facts.NEUTRAL);
+        assertThat(Ota.T.install).isEqualTo(F == Facts.PLAY6 ? InstallKind.AREAS : InstallKind.UPDATE_ENGINE);
+        assertThat(Ota.T.dir).isEqualTo(OtaDir.APP_DATA);
+        assertWithMessage("Lumen OS Live leaves the update to its installer").that(Ota.T.dsuHandover).isEqualTo(F != Facts.Z9X);
+        assertWithMessage("an image without its facts shows no row").that(Ota.T.hideWithoutDevice).isEqualTo(F != Facts.Z9X);
+    }
+
+    /** The app and the root side of the same package know each other by the names of the properties and by the form of the order alone. */
+    @Test
+    void theRootSideUnderstandsTheApp() throws Exception {
+        assumeTrue(F == Facts.PLAY6);
+        Class<?> root = Class.forName("org.lumen.areas.AreaMain");
+        for (String name : List.of("REQUEST", "STATE", "WHY", "MESSAGE", "BEAT", "STOP", "PERCENT"))
+            assertWithMessage(name).that(ViaAreas.class.getDeclaredField(name).get(null)).isEqualTo(root.getField(name).get(null));
+        String init = Files.readString(tree("release/ota/image/lumen_areas.rc"));
+        assertThat(init).contains("property:" + ViaAreas.REQUEST + "=update ");
+        assertThat(init).contains("AreaMain update /data/user_de/0/org.lumen.updater/no_backup/ota/" + ViaAreas.ORDER + "\n");   // OtaDir.APP_DATA
+        UpdateManifest.Pkg p = manifest(1, "", pack("full", F.tag + "a.zip", 1000, payload(100, 800, F.tag + "m.bin"))).full();
+        Object order = Class.forName("org.lumen.areas.AreaOrder").getMethod("read", byte[].class).invoke(null, (Object) ViaAreas.order("/data/a.zip", "build-1", p, "cache").getBytes());
+        assertThat(order.toString()).isEqualTo("AreaOrder[pack=/data/a.zip, size=8192, sha256=" + SHA + ", build=build-1, spare=cache]");
+    }
+
+    /** Only words that the root side says are an end that a user can do something about. */
+    @Test
+    void theEndsOfTheRootSide() {
+        assertThat(ViaAreas.code("room")).isEqualTo(Ota.ERR_NOT_ENOUGH_SPACE);
+        assertThat(ViaAreas.code("stopped")).isEqualTo(Ota.ERR_USER_CANCELED);
+        for (String why : List.of("state", "package", "image", "disk", "half", "")) assertThat(ViaAreas.code(why)).isEqualTo(-1);
     }
 
     /** On a projector that has published nothing about its slots or its recovery no install begins. */
     @Test
     void anUnpreparedProjectorInstallsNothing() {
+        Preflight.pause = ms -> {};
         assertThat(Preflight.install(null).res).isEqualTo(F.unprepared);
     }
 

@@ -33,7 +33,7 @@ internal fun matrixModule(module: Path, models: List<Profile>, plans: Collection
     val tables = LayerTables.load(layer)
     fun say(issue: Enum<*>, table: String, what: String, model: String? = null) = report.add(MatrixProblem(issue, model, null, table, null, what))
 
-    // Where a check looks for the release name is a question of the contract. Every recipe writes it, and into one file, and has one rule for its number.
+    // Where a check looks for the release name is a question of the contract. Every recipe writes it, and into one file, and its number too.
     for (plan in plans) for ((what, found) in listOf(LayerPlaces.VERSION to LayerContract.release(plan), "the number of the version" to LayerContract.codes(plan)))
         if (found.size != 1) say(MatrixIssue.FACT, "layer/recipes/${plan.recipe}.tsv", "an image has $what once, and this recipe has it in $found", plan.model.id)
 

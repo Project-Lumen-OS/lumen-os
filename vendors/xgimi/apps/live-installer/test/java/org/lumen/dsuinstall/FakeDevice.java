@@ -11,6 +11,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+
 /**
  * A fake projector over plain files under one temp dir, for the host tests:
  * dev/block/by-name/* are files, super is a (sparse) file, device-mapper devices are views over super extents

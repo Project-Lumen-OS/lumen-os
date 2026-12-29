@@ -40,8 +40,7 @@ internal fun admittedModels(file: Path, registry: Registry): Set<String> = liste
  * system would not take for newer, whatever channel it follows.
  *
  * Betas are counted inside of one x.y.z. The newest one goes on until a Stable has closed its x.y.z, and only a person raises it. The first release of a model takes the
- * x.y.z of its image. A Stable follows a beta that is out. By the rule UNMARKED of the Play 6 a beta has the code of its release, so there every release
- * needs a higher x.y.z. Null if nothing is out and nobody says a number.
+ * x.y.z of its image. A Stable follows a beta that is out. Null if nothing is out and nobody says a number.
  */
 internal fun nextVersion(known: List<KnownRelease>, model: Profile, kind: Kind, asked: StableVersion?, made: String?): String? {
     val own = known.filter { it.model == model.id }.associateWith { model.codeOf(it.version) ?: refuse("${it.tag} is out with a version that has no code") }

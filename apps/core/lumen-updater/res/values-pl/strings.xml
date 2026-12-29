@@ -106,10 +106,8 @@
     <string name="n_available_body">Otwórz, aby pobrać i zainstalować.</string>
     <string name="n_ready_title">Uruchom ponownie, aby dokończyć aktualizację</string>
     <string name="n_auto_title">Automatyczna instalacja Lumen OS %1$s</string>
-    <string name="blk_recovery">Ten projektor nie może jeszcze instalować aktualizacji przez Internet: brakuje jednorazowej konfiguracji. Zobacz instrukcję dla Twojego projektora na lumen-os.net.</string>
     <string name="blk_power">Podłącz zasilacz: aktualizacja potrwa kilka minut.</string>
-    <string name="consent_title_recovery">Zainstalować aktualizację?</string>
-    <string name="consent_body_recovery">Projektor uruchomi się ponownie na ekranie aktualizacji na około 5 minut, a potem Lumen OS uruchomi się znowu. Nie odłączaj zasilacza i nie wyłączaj projektora. Wymieniany jest tylko system Lumen OS: twoje aplikacje, ustawienia i oprogramowanie XGIMI pozostają bez zmian.</string>
-    <string name="ready_title_recovery">Ponowne uruchamianie do aktualizacji</string>
-    <string name="ready_body_recovery">Projektor uruchomi się teraz ponownie i zainstaluje Lumen OS %1$s, około 5 minut. Nie odłączaj zasilacza.</string>
+    <string name="consent_title_areas">Zastąpić system XGIMI?</string>
+    <string name="consent_body_areas">Aktualizacja jest zapisywana, gdy Lumen OS działa dalej. Jeśli system XGIMI jest jeszcze na tym projektorze, nowa wersja zajmie jego miejsce. Od tej chwili projektor przechowuje dwie wersje Lumen OS, tę i nową. Jeśli nowa się nie uruchomi, projektor zwykle sam wraca do tej. System XGIMI można przywrócić tylko pendrivem XGIMI, a ten sam pendrive pomoże, gdy projektor w ogóle się nie uruchamia. Twoje aplikacje i ustawienia pozostaną. Nie odłączaj zasilacza.</string>
+    <string name="err_install_half">Aktualizacja nie została ukończona i projektor nie mógł sprawdzić, która wersja uruchomi się następna. Spróbuj zaktualizować ponownie, zanim go uruchomisz od nowa.</string>
 </resources>

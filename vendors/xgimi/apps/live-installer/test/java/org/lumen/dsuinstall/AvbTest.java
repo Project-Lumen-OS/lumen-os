@@ -6,6 +6,7 @@ import static org.lumen.dsuinstall.Installs.hb;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Blk;
 
 /** The verification data of an image: the flags of a vbmeta, and the hash tree that avbtool has written. */
 @ExtendWith(FreshFolder.class)

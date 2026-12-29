@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.dsuinstall;
 
+import org.lumen.areas.Bin;
 import org.lumen.icons.IconStatus;
 import java.util.Arrays;
 import java.util.HashMap;

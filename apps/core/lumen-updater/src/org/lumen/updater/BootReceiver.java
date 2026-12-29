@@ -59,7 +59,7 @@ public final class BootReceiver extends BroadcastReceiver {
         if (target.isEmpty()) Checker.dropStaleOffer(c, "boot");
         UpdateState s = st.state();
         BootVerdict b = Outcome.afterBoot(target, st.pendingFrom(), st.pendingVersion(), now, Ota.currentVersion(),
-                s == UpdateState.READY, s == UpdateState.INSTALLING, ota, Engine::isNeedReboot);
+                s == UpdateState.READY, s == UpdateState.INSTALLING, ota, () -> InstallWay.current().status() == Ota.UE_NEED_REBOOT);
         switch (b) {
             case STALE:
                 st.clearPending();

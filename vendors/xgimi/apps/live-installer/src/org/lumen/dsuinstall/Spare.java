@@ -5,6 +5,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+import org.lumen.areas.SpareFile;
+import org.lumen.areas.SpareTable;
+
 /**
  * The part of a {@link Plan} for a projector with one half ({@link Profile#spare}): Lumen OS goes into a file on a partition that the stock hardly
  * uses, and both copies of the one table that starts get this file as the partition {@code system}. Nothing of the stock in super is written, and the
@@ -13,10 +19,10 @@ import java.util.List;
  */
 final class Spare {
     /** the table that starts on a projector without slots */
-    static final int TABLE = 0;
+    static final int TABLE = SpareTable.STARTS;
     /** Android formats the data anew when they begin with this many zeros (fs_mgr, a partition with "formattable") */
     static final int DATA_HEAD = 4096;
-    static final String DATA = "userdata", FILE = "/lumen/system.img";
+    static final String DATA = "userdata";
 
     /** the partition, where the trial has it mounted, and its size */
     final String partition, mount;
@@ -37,7 +43,7 @@ final class Spare {
         tableSha = Lp.readSlot(head, TABLE, false).sha256;
     }
 
-    String path() { return mount + FILE; }
+    String path() { return mount + SpareFile.IMAGE; }
 
     /** the image lies there: from now on the new table can be written */
     void image(byte[] head, List<Sectors> at, long bytes) throws Lp.LpException {

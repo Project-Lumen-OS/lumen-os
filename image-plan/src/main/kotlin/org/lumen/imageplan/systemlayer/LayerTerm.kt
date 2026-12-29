@@ -63,7 +63,6 @@ internal enum class LayerTerm(val origin: LayerOrigin, val table: String?, priva
     BASE_SHA256(LayerOrigin.RECORDS, "base_sha256"),
 
     /** x.y.z as one number that also orders betas and candidates. */ VERSION_CODE(LayerOrigin.DERIVED, "vcode", edit = "VC"),
-    /** The same word in the block of the Play 6, where a beta has the number of its release. */ RELEASE_NUMBER(LayerOrigin.DERIVED, "vcode"),
     SECONDS(LayerOrigin.DERIVED, "bidepoch", edit = "UTC"),
     DATE(LayerOrigin.DERIVED, null, edit = "DATE");
 

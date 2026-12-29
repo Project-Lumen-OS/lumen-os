@@ -195,9 +195,8 @@ class LayerPlay6Test {
         val recipe = "*\trows\tproduct_prop.txt\n*\trows\tvendor_log_prop.txt\n*\tline\tversion={vname}\n*\tline\tcode={vcode}\n*\tline\tid={build_id}\n*\tline\tapps={stats_apps}\n"
         fun block(version: String) = LayerEditors["props-play6"]!!.run(call(PRODUCT, "vname=$version build_id=b-1", mapOf(PRODUCT to "p=1\n"), linkedMapOf("props.tsv" to recipe, "product_prop.txt" to "# note\nx=2\n", "vendor_log_prop.txt" to "l=I\n")),
             LayerWords(model(setOf("pub")), LayerValues("neutral", version, "202612170949", "a.b")))
-        // The number of a Play 6 release has no place for a mark: a beta has the one of its release.
-        check(text(block("1.0.10-beta5"), PRODUCT) == "p=1\nx=2\nl=I\nversion=1.0.10-beta5\ncode=10010\nid=b-1\napps=a.b\n")
-        for ((version, code) in listOf("0.0.0" to "0", "1.0.10" to "10010", "2.13.4-rc1" to "21304")) check("\ncode=$code\n" in text(block(version), PRODUCT)) { version }
+        check(text(block("1.0.10-beta5"), PRODUCT) == "p=1\nx=2\nl=I\nversion=1.0.10-beta5\ncode=1001005\nid=b-1\napps=a.b\n")
+        for ((version, code) in listOf("0.0.0" to "99", "1.0.10" to "1001099", "2.13.4-rc1" to "2130451")) check("\ncode=$code\n" in text(block(version), PRODUCT)) { version }
         lab.refuse("no release version") { block("1.0") }
     }
 }

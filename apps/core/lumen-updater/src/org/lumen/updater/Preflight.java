@@ -32,9 +32,8 @@ import org.lumen.system.UnitModel;
  * <li>STORAGE, GATE_PROBE, SLOT_STATE: the lumen_ota gate (release/ota/image/lumen_ota.sh, decide service):
  *     Virtual A/B with the compression this model's payloads use, this build's own partition list without vbmeta
  *     or mboot, and its last copy (Finish) the model's; a fresh probe; sys.lumen.ota.hal "ok", the next boot is this
- *     slot, the slot is marked successful, no merge.</li>
- * <li>RECOVERY_CERT, POWER: the install through the recovery: the recovery trusts the Lumen certificate
- *     (sys.lumen.recovery_cert "ok"), mains power or a battery of at least 50 %.</li>
+ *     slot, the slot is marked successful, no merge. On a projector with one half the same gate answers for its two areas.</li>
+ * <li>POWER: mains power or a battery of at least 50 %.</li>
  * <li>THERMAL, ENGINE: not too hot, update_engine answers and no merge cleans up.</li>
  * </ul>
  */
@@ -129,7 +128,6 @@ public final class Preflight {
             case STORAGE: return storage();
             case GATE_PROBE: return probe();
             case SLOT_STATE: return slotState();
-            case RECOVERY_CERT: return recoveryCert();
             case POWER: return power(c);
             case THERMAL: return thermal(c);
             case ENGINE: return engine();
@@ -165,16 +163,7 @@ public final class Preflight {
         return null;
     }
 
-    /**
-     * The recovery trusts the Lumen certificate: the image says so in sys.lumen.recovery_cert at boot ("ok" =
-     * a Lumen recovery, "stock" = XGIMI's own, which would refuse the package).
-     */
-    static Block recoveryCert() {
-        String rc = Ota.prop("sys.lumen.recovery_cert");
-        return "ok".equals(rc) ? null : new Block("blk_recovery", rc.isEmpty() ? "?" : rc);
-    }
-
-    /** Mains power or a well charged battery: the recovery install takes a few minutes and must not run out. */
+    /** Mains power or a well charged battery: the install takes some minutes and must not run out. */
     static Block power(Context c) {
         Intent b = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (b != null && b.getBooleanExtra(BatteryManager.EXTRA_PRESENT, false)) {
@@ -198,7 +187,7 @@ public final class Preflight {
             return new Block("blk_hal", why.isEmpty() ? "?" : why);
         }
         // the next boot must be this slot: else an update or a rollback is already staged
-        String run = Ota.prop("ro.boot.slot_suffix").trim(), act = Ota.prop("sys.lumen.ota.active").trim();
+        String run = Ota.slot().trim(), act = Ota.prop("sys.lumen.ota.active").trim();
         if (run.isEmpty() || !run.equals(act)) return new Block("blk_active", Ota.slotLetter(act));
         if (!"1".equals(Ota.prop("sys.lumen.ota.marked").trim())) return new Block("blk_not_marked", "");
         String merge = Ota.prop("sys.lumen.ota.merge").trim();

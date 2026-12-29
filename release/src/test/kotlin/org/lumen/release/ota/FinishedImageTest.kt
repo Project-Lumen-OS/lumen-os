@@ -21,13 +21,22 @@ class FinishedImageTest {
     private fun ask(checkout: SmallCheckout, model: String, image: MadeImage): FinishedImage = FinishedCheck(checkout.root, checkout.models, checkout.wave, MadeImage::read).ask(checkout.models[model], image.write().file)
 
     @Test fun `a sound image of each kind passes`() {
-        for ((model, version) in listOf("g0111" to "1.0.10-beta36", "g0109" to "1.0.10-beta16", "g0082" to "1.1.0-beta20", "g0130" to "1.0.10-beta41", "g0155" to "1.0.10-beta23", "g0058" to "1.0.10-beta5")) {
+        for ((model, version) in listOf("g0111" to "1.0.10-beta36", "g0109" to "1.0.10-beta16", "g0082" to "1.1.0-beta20", "g0130" to "1.0.10-beta41", "g0155" to "1.0.10-beta23", "g0058" to "1.0.11-beta1")) {
             val checkout = SmallCheckout(dir.resolve(model), model)
             val image = MadeImage(dir.resolve("$model/image"), checkout, model, version)
             val said = ask(checkout, model, image)
             assertThat(said.content.sha256).isEqualTo(sha256(image.file).hex())
-            assertThat(said.notes.any { "health services of the vendor" in it }).isEqualTo(model != "g0109" && model != "g0058")
+            assertThat(said.notes.any { "health services of the vendor" in it }).isEqualTo(model != "g0109")
         }
+    }
+
+    /** On a projector with one half nobody but the image itself counts its starts. */
+    @Test fun `a gate that cannot take back on one half`() {
+        var number = 0
+        fun wrong(plant: MadeImage.() -> Unit) = dir.resolve("half${number++}").let { place -> SmallCheckout(place, "g0058").let { checkout -> assertThrows<Refused> { ask(checkout, "g0058", MadeImage(place.resolve("image"), checkout, "g0058", "1.0.11-beta1").apply(plant)) }.message } }
+        for (plant in listOf<MadeImage.() -> Unit>({ files.remove("system/etc/init/lumen_areas.rc") }, { edit("system/etc/init/lumen_areas.rc", "on init\n", "on boot\n") }, { edit("system/etc/init/lumen_areas.rc", "lumen_ota.sh early", "lumen_ota.sh count") }, { edit("system/etc/lumen/ota_gate.conf", "hal=areas", "hal=aidl") }))
+            assertThat(wrong(plant)).contains("gate: /system/etc/init/lumen_areas.rc does not count at init")
+        assertThat(wrong { files["system/etc/security/otacerts.zip"] = zip("ota.x509.pem" to Keys.updates.pem, "ota_next.x509.pem" to Keys.updatesNext.pem) }).contains("the one update certificate of the model")
     }
 
     /** The point that has to say no, a word of its answer, and the fault. */

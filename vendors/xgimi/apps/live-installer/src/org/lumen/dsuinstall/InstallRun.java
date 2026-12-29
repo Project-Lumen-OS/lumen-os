@@ -5,6 +5,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
 import org.lumen.privacy.Choice;
 
 /** What every run of a confirmed plan has in common, whichever way the projector takes ({@link Install}, {@link SpareInstall}). In a dry run every write is a WOULD line. */

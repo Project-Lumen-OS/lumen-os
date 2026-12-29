@@ -5,6 +5,9 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	include	-	-	xgimi_image	-	-	-	-	-
 *	include	-	-	nui_fifo	-	-	-	-	-
 *	include	-	-	live_install	-	-	-	-	-
+ota	include	-	-	update_client	-	-	-	-	-
+ota	include	-	-	start_watch	-	-	-	-	-
+ota	file	-	etc/init/lumen_areas.rc	release/ota/image/lumen_areas.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_carry.rc	vendors/xgimi/image/lumen_carry.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/lumen_carry.sh	vendors/xgimi/image/lumen_carry.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_reset.rc	devices/g0058/image/lumen_reset.rc	-	0644	0	0	u:object_r:system_file:s0

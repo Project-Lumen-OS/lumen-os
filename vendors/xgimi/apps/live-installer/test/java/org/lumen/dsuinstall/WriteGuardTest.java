@@ -19,6 +19,10 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.function.Executable;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+import org.lumen.areas.SuperHead;
 import org.lumen.fwcopy.FwModel;
 import org.lumen.fwcopy.FwSet;
 import org.lumen.privacy.Choice;
@@ -328,9 +332,9 @@ final class WriteGuardTest {
             assertThat(early(() -> g.allowUnmap(other))).isEqualTo("refused to unmap " + other + " is not a leftover this plan clears");
         // a plan that clears what it must not
         Lp.Metadata m = Lp.readSlot(p.head, 0, false);
-        m.parts.add(Scenario.part("system_b-cow", "cow", 100000, 2048));
-        m.parts.add(Scenario.part("odm_a-cow", "default", 110000, 2048));
-        p.head = Scenario.buildHead(m, 3, 65536, 4096);
+        m.parts.add(SuperHead.part("system_b-cow", "cow", 100000, 2048));
+        m.parts.add(SuperHead.part("odm_a-cow", "default", 110000, 2048));
+        p.head = SuperHead.of(m, 3, 65536, 4096);
         p.lp.cleared.addAll(Arrays.asList("system_b-cow", "odm_a-cow", "gone_a-cow"));
         assertThat(early(() -> g.allowUnmap("system_b-cow"))).contains("is not a COW partition of the stock slot a");
         for (String n : new String[] {"odm_a-cow", "gone_a-cow"}) assertThat(early(() -> g.allowUnmap(n))).contains("is not in the cow group of the running table");

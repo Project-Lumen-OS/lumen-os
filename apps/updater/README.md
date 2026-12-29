@@ -10,7 +10,7 @@ and grants across the update that moves the APK.
 
 | piece | where | what |
 |---|---|---|
-| manifest | `apps/updater/AndroidManifest.xml` (update_engine, A/B models) or the model's own file (`devices/g0058/apps/updater/AndroidManifest.xml`: system uid and RECOVERY for the Play 6's recovery install) | the `file ... AndroidManifest.xml` line of the recipe |
+| manifest | `apps/updater/AndroidManifest.xml` (update_engine, A/B models) or the model's own file (`devices/g0058/apps/updater/AndroidManifest.xml`: the system uid that it has had since its first image) | the `file ... AndroidManifest.xml` line of the recipe |
 | target spec | `apps/updater/target.spec` (every model whose image names its OTA facts in `ro.lumen.ota.*`) or `devices/<code>/apps/updater/target.spec` (Z9X, Play 6) | the facts of `Target.SPEC` (UpdateTarget): property prefix, wire id, version scheme, channel rule, manifest files, guide, download folder, install kind, install checks |
 | version | the recipe's `version CODE NAME` line | only for an APK whose manifest has no version (`LumenUpdater` 8 1.0.7) |
 
@@ -41,8 +41,8 @@ the builder lines is the order of the calls in `Target.java`.
 | `beta STABLE BETA` | `.beta("STABLE", CHANNEL + "BETA")` |
 | `fallback_file FILE` | `.fallbackFile("FILE")` |
 | `guide PATH` | `.guide(UpdateTarget.PROJECT_URL + "/blob/main/PATH")` |
-| `dir app_data\|cache` | `.dir(OtaDir.APP_DATA\|CACHE)` |
-| `install update_engine\|recovery` | `.install(InstallKind.UPDATE_ENGINE\|RECOVERY)` |
+| `dir app_data` | `.dir(OtaDir.APP_DATA)` |
+| `install update_engine\|areas` | `.install(InstallKind.UPDATE_ENGINE\|AREAS)` |
 | `checks NAME` | `.checks(InstallChecks.NAME)` |
 | `dsu_handover true\|false`, `hide_without_device true\|false` | `.dsuHandover(..)`, `.hideWithoutDevice(..)` |
 | `compressed_snapshots ota.conf` | `.compressedSnapshots(...)`: the `wire_id` of every model whose table `[ota]` says `vabc = 'yes'`, sorted |
@@ -54,7 +54,7 @@ and the table `[ota]` of its `model.toml` adds its wire id to the compressed-sna
 
 `./gradlew :updater:check` assembles the updater of three models and runs `UpdaterTargetsTest` on each of them, one class with a row
 of facts for each target: the Z9X (a fixed release tag with its beta file), the neutral target with an image of the HB, and the Play 6
-(its own tag, no beta, the recovery). It asks which manifest is read, what is offered and what never is, the rules of a manifest, the
+(everything out of the image, and an install by its root side). It asks which manifest is read, what is offered and what never is, the rules of a manifest, the
 links of the guide, and what the system knows the app by. The neutral target has three classes of its own: the X50 line and the
 recipe copies, the install checks, and the boot gate.
 
@@ -63,6 +63,7 @@ its boot gate, its update_engine. `FakeGitHub` gives out signed releases over HT
 
 | test | what a user would lose |
 |---|---|
+| `ViaAreasTest` | on a projector with one half: nothing waits for ever for a root side that is gone, Cancel and the way back from a finished install, and nobody reads that all is well when it is not |
 | `UpdateServiceTest` | only a confirmed package is installed, nothing with a wrong signature, for another projector or with a damaged file; a small package that fails gives way to the whole one; a second try after a change during the install; the last copy before the switch; cancel |
 | `NewestTest` | always the newest version, whatever happens during a check, a download or an upload |
 | `AutomaticUpdateTest` | what each mode does by itself, the idle window, no restart by itself |

@@ -84,7 +84,7 @@ as init reads it: blanks do not count, and the last line of a key wins. A file t
 
 ### Blocks of properties
 
-`edit props-block` and `edit props-play6` put a block behind the lines that the base has in the property file of the row. The first input is its recipe. The two differ in one thing: how `{vcode}` counts a beta. No key
+`edit props-block` and `edit props-play6` put a block behind the lines that the base has in the property file of the row. The first input is its recipe. The second one is for a model without files of its own behind the words `PROPF` and `LPROPF`. No key
 may be in a block twice, because init takes the last line.
 
 | operation | arguments | what it puts there |

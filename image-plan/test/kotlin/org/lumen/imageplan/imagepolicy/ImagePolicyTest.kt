@@ -217,7 +217,7 @@ class ImagePolicyTest {
             used += answer.excused
             requireClosed(tree, id)
             val force = force(tree)
-            check(force["ro.lumen.version"] == Family.VERSION && force["ro.lumen.version_code"].let { it == if (family.plan.recipe == "play6") "10012" else "1001203" }) { "$id: ${force["ro.lumen.version"]} ${force["ro.lumen.version_code"]}" }
+            check(force["ro.lumen.version"] == Family.VERSION && force["ro.lumen.version_code"] == "1001203") { "$id: ${force["ro.lumen.version"]} ${force["ro.lumen.version_code"]}" }
             for (row in family.rows) if (row.path.endsWith("blobs_allow.txt")) check(policy.knows(row.input.file)) { "device_files.tsv has no ${row.input.file}, which the image of $id has" }
         }
         policy.idle(scopes, used).let { check(it.isEmpty()) { "$it" } }
@@ -272,8 +272,8 @@ class ImagePolicyTest {
         refuse("$exceptions line 3: no scope model:g0155", edit(exceptions, "recipe:rs30", "model:g0155"))
         refuse("$exceptions line 3: wants the same as the rule", edit(exceptions, "\tmtp\t", "\tnone\t"))
         refuse("$exceptions line 3: not the cells", edit(exceptions, "recipe:rs30\t-\t-", "recipe:rs30\tbuild.prop\t-"))
-        refuse("$exceptions line 5: not the cells", edit(exceptions, "\tsystem/etc/init/lumen_adb_net.rc\t", "\t-\t"))
-        refuse("$exceptions line 6: is there twice") { name, text -> if (name == exceptions) text.lines().let { all -> (all.take(5) + all[4] + all.drop(5)).joinToString("\n") } else text }
+        refuse("$exceptions line 4: not the cells", edit(exceptions, "\tsystem/etc/init/lumen_adb_net.rc\t", "\t-\t"))
+        refuse("$exceptions line 5: is there twice") { name, text -> if (name == exceptions) text.lines().let { all -> (all.take(4) + all[3] + all.drop(4)).joinToString("\n") } else text }
         refuse("names no package", edit("packages.tsv", table("packages.tsv").lines().drop(2).joinToString("\n"), ""))
         refuse("device_files.tsv line 3: devices/_image/bare_apps.tsv has no digest", edit("device_files.tsv", "release/ota/image/blobs_allow.txt", "devices/_image/bare_apps.tsv"))
         refuse("no kind lists", edit("device_files.tsv", "list\t", "lists\t"))

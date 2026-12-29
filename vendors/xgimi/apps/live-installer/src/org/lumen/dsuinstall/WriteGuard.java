@@ -3,6 +3,8 @@ package org.lumen.dsuinstall;
 
 import java.util.List;
 
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
 import org.lumen.fwcopy.FwPlan;
 import org.lumen.privacy.Choice;
 

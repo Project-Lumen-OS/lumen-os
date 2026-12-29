@@ -114,7 +114,8 @@ internal fun zip(vararg entries: Pair<String, String>): ByteArray = ByteArrayOut
 internal class MadeImage(private val dir: Path, private val checkout: SmallCheckout, private val model: String, val version: String, name: String = "system.img") {
     val file: Path = dir.resolve(name)
     private val about = checkout.models[model]
-    private val updates = about.engine == org.lumen.models.OtaEngine.UPDATE_ENGINE
+    private val updates = about.engine != org.lumen.models.OtaEngine.NONE
+    private val areas = about.engine == org.lumen.models.OtaEngine.TWO_AREAS
     val folders = mutableSetOf("system/etc/empty_dir")
     val files = sortedMapOf<String, ByteArray>()
     val properties = linkedMapOf("ro.lumen.version" to version, "ro.lumen.version_code" to code(), "ro.lumen.build_id" to "lumen-test-$version-202612250000", "ro.lumen.models" to about.codes.joinToString(" "), "ro.lumen.source_commit" to COMMIT,
@@ -139,16 +140,17 @@ internal class MadeImage(private val dir: Path, private val checkout: SmallCheck
             "system/etc/init/lumen_compat.rc" to treeFile("release/ota/image/lumen_compat.rc"))
         if (updates) {
             val facts = TrialVersion.read(version)?.let { ReleaseFacts.trial(about, it) } ?: checkout.facts(model, version) as? ReleaseFacts.Updates
-            properties += mapOf("ro.lumen.ota.gate" to "1", "ro.product.ab_ota_partitions" to (about["ota", "ab_ota_partitions"]?.replace(' ', ',') ?: about.image("word.AB_OTA")!!))
+            properties += mapOf("ro.lumen.ota.gate" to "1", if (areas) "ro.lumen.ota.spare" to about["ota", "spare"]!! else "ro.product.ab_ota_partitions" to (about["ota", "ab_ota_partitions"]?.replace(' ', ',') ?: about.image("word.AB_OTA")!!))
             if (facts != null) properties += mapOf("ro.lumen.ota.device" to facts.wire, "ro.lumen.ota.manifest_url" to "https://github.com/Project-Lumen-OS/lumen-os/releases/download/${facts.channelTag}/${facts.stable.file}")
-            files += mapOf("system/etc/security/otacerts.zip" to zip("ota.x509.pem" to Keys.updates.pem, "ota_next.x509.pem" to Keys.updatesNext.pem), "system/etc/lumen/ota_gate.conf" to treeFile("vendors/xgimi/platforms/mt9681/image/ota_gate.conf"))
-            for ((place, name) in listOf("init" to "lumen_ota.rc", "lumen" to "lumen_ota.sh", "lumen" to "lumen_ota_hal.sh", "lumen" to "lumen_ota_escape.sh", "lumen" to "lumen_ota_finish.sh", "init" to "lumen_escape.rc", "lumen" to "lumen_escape.sh")) files["system/etc/$place/$name"] = treeFile("release/ota/image/$name")
+            files += mapOf("system/etc/security/otacerts.zip" to if (areas) zip("ota.x509.pem" to Keys.updates.pem) else zip("ota.x509.pem" to Keys.updates.pem, "ota_next.x509.pem" to Keys.updatesNext.pem),
+                "system/etc/lumen/ota_gate.conf" to treeFile(if (areas) "devices/g0058/image/ota_gate.conf" else "vendors/xgimi/platforms/mt9681/image/ota_gate.conf"))
+            for ((place, name) in listOf("init" to "lumen_ota.rc", "lumen" to "lumen_ota.sh", "lumen" to "lumen_ota_hal.sh", "lumen" to "lumen_ota_escape.sh", "lumen" to "lumen_ota_finish.sh", "init" to "lumen_escape.rc", "lumen" to "lumen_escape.sh") + if (areas) listOf("init" to "lumen_areas.rc") else emptyList()) files["system/etc/$place/$name"] = treeFile("release/ota/image/$name")
             files["system/etc/lumen/blobs_allow.txt"] = "set=neutral-a\n".toByteArray()
         }
         for (path in files.keys.filter { it.endsWith(".apk") && it != VIEWER }) receipt += listOf("signed-file", path, "a".repeat(64), "")
     }
 
-    private fun code() = "${(if (about.image("version_code") == "UNMARKED") org.lumen.models.VersionCode.UNMARKED else org.lumen.models.VersionCode.ORDERED).inside(version)}"
+    private fun code() = "${org.lumen.models.VersionCode.ORDERED.inside(version)}"
     fun edit(path: String, old: String, new: String) { val text = files.getValue(path).decodeToString(); check(old in text) { "$path has no $old" }; files[path] = text.replace(old, new).toByteArray() }
     fun without(word: String) { check(receipt.removeAll { it[0] == word }) }
 

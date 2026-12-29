@@ -34,11 +34,11 @@ class ChannelFile(private val rules: UpdateRules, private val image: UpdateImage
         "requires" to mapOf("vendor_incremental" to rules.model.stocks, "min_version_code" to first, "blobs_set" to codecs))
 
     /** For the updater of an installed system: the package, which installs exactly the image. */
-    fun packages(channel: Channel, whole: FinishedPackage): JsonObject {
+    fun packages(channel: Channel, whole: WholePackage): JsonObject {
         rules.requireOpen(channel.name)
         // The image reads its own channel. Packages for it stand in that one and in those of a beta, and those of an image for tests never in the one for everybody.
         need(channel.name == image.channel || channel in facts.channels) { "the image reads the channel ${image.channel}, and its package is no offer of ${channel.name}" }
-        need(whole.from == null) { "a channel begins with a whole package" }
+        need((whole as? FinishedPackage)?.from == null) { "a channel begins with a whole package" }
         whole.hold(rules, image.content)
         need(news.has("en")) { "the news of the release have no English text" }
         return jsonObject(head(channel, rules.firstCode, image.codecs) + mapOf("changelog" to news, "packages" to listOf(whole.row(facts.tag))))
@@ -50,7 +50,7 @@ class ChannelFile(private val rules: UpdateRules, private val image: UpdateImage
      */
     internal fun image(channel: Channel, tree: ImageTree, live: JsonObject?): JsonObject {
         val codecs = UpdateRules.codecs(tree)
-        need(codecs.isNotEmpty()) { "the image names no set of codec files, so the installer cannot know which it may take" }
+        need(codecs.isNotEmpty() || facts.areas) { "the image names no set of codec files, so the installer cannot know which it may take" }
         val code = rules.model.codes.first()
         if (live != null) {
             val said = listOf("device", "channel", "model").map { live.text(it) }

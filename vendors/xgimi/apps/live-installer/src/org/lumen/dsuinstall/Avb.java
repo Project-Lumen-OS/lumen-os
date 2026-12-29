@@ -11,6 +11,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+
 /**
  * AVB (libavb / avbtool 1.3) pieces the installer needs, read-only except {@link #withFlags}:
  * <ul>

@@ -6,5 +6,5 @@ final class Ways {
     private Ways() {}
 
     static final InstallWay UPDATE_ENGINE = new ViaUpdateEngine();
-    static final InstallWay RECOVERY = new ViaRecovery();
+    static final InstallWay AREAS = new ViaAreas();
 }

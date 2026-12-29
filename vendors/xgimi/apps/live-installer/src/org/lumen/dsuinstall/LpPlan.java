@@ -9,6 +9,9 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+
 /**
  * What the table of the INACTIVE slot is to say, and where in super its new partitions go. {@link #of} makes it out of the head of super
  * and a {@link Spec}, or refuses with a {@link Lp.LpException}. It only reckons: the installer writes {@link #blob} later, to the two copies of the

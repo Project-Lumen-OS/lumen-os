@@ -10,6 +10,7 @@ import org.lumen.imageplan.flag
 import org.lumen.imageplan.jsonObject
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.line
+import org.lumen.imageplan.number
 import org.lumen.imageplan.packsign.SignAvb
 import org.lumen.imageplan.paxreader.PaxReaderFile
 import org.lumen.imageplan.readJsonObject
@@ -95,6 +96,37 @@ class ReleaseFilesTest {
         assertThat(said.tables("incremental").single().text("from_version")).isEqualTo("1.0.10-beta40")
         Files.write(from.file, ByteArray(4096))
         refused("is not the file of SHA256SUMS") { delta {} }
+    }
+
+    /** The image is the package, and the signed file of the channel says which one. */
+    @Test fun `a projector with one half`() {
+        val lab = Lab("g0058", "1.0.11-beta1")
+        val facts = lab.facts as ReleaseFacts.Updates
+        lab.image.write()
+        refused("nothing in it waits for a signature") { lab.files.unsigned(facts, lab.image.file, lab.out) {} }
+        refused("no package for the difference") { lab.files.delta(facts, lab.image.file, lab.out, lab.out, {}) {} }
+        lab.files.finish(facts, lab.image.file, lab.out, lab.notes) {}
+        lab.kit()
+        assertThat(lab.names()).containsExactly("BUILD_INFO.txt", "SHA256SUMS", "channel/update-play6-test.json", facts.fullPackage, facts.image, "notes.md")
+        val offer = readJsonObject(Files.readAllBytes(lab.kit.resolve("channel/update-play6-test.json")))
+        val pack = lab.kit.resolve(facts.fullPackage)
+        assertThat(listOf("device", "channel", "version", "build_id").map { offer.text(it) }).containsExactly("play6", "play6-test", "1.0.11-beta1", "lumen-test-1.0.11-beta1-202612250000").inOrder()
+        assertThat(offer.number("version_code")).isEqualTo(1001101)
+        val sum = sha256(lab.image.file).hex()
+        assertThat(offer.tables("packages").single()).isEqualTo(jsonObject("type" to "full", "url" to "https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6-1.0.11-beta1/${facts.fullPackage}", "size" to Files.size(pack),
+            "sha256" to sha256(pack).hex(), "image_size" to MadeImage.SIZE, "image_sha256" to sum))
+        assertThat(java.util.zip.ZipFile(pack.toFile()).use { zip -> sha256(zip.getInputStream(zip.getEntry("system.img")).readAllBytes()).hex() }).isEqualTo(sum)
+        // The same image gives the same package.
+        assertThat(sha256(AreaPackage.make(lab.image.file, dir.resolve("again/${facts.fullPackage}")).file).hex()).isEqualTo(sha256(pack).hex())
+        // One that has another system inside is no package of this release.
+        val other = AreaPackage.make(Files.write(dir.resolve("other.img"), ByteArray(8192)), dir.resolve("other/${facts.fullPackage}"))
+        refused("and the image is") { other.hold(UpdateRules(lab.checkout.root, facts), Content(Files.size(lab.image.file), sum)) }
+        Files.write(dir.resolve("two.zip"), zip("system.img" to "a", "b" to "c"))
+        refused("has other files than system.img") { AreaPackage(dir.resolve("two.zip")) }
+        // An image that would look for its next version on another partition.
+        lab.image.properties["ro.lumen.ota.spare"] = "userdata"
+        lab.image.write()
+        refused("ro.lumen.ota.spare=userdata, wanted cache") { lab.files.finish(facts, lab.image.file, lab.out, lab.notes) {} }
     }
 
     @Test fun `Lumen OS Live alone`() {

@@ -2,9 +2,6 @@
 package org.lumen.imageplan.systemlayer
 
 import org.lumen.imageplan.systemlayer.LayerIssue.CONTRACT
-import org.lumen.models.Mark
-import org.lumen.models.ReleaseVersion
-import org.lumen.models.VersionCode
 
 /** What one row needs before it can run: the [terms] that need a value, the files that it reads as the [base] has them, and the ones of the [tree] that the rows before it left. */
 internal class LayerNeeds(val terms: Set<LayerTerm>, val base: Set<String>, val tree: Set<String>)
@@ -32,8 +29,8 @@ internal object LayerContract {
      * Every reason, in the order of the rows. With the [paths] of the recorded base it is also asked whether the files that a row needs are there, and with the [code] that the
      * model has whether the image counts its version so. The [editors] are other ones only in a test.
      */
-    fun problems(plan: LayerPlan, paths: Set<String>? = null, code: VersionCode? = null, editors: (String) -> LayerEditor? = LayerEditors::get): List<LayerProblem> =
-        (words(plan) + ext4(plan) + versions(plan, code) + releases(plan) + duties(plan) + LayerContractRows(plan, paths, editors).problems()).map { (where, what) -> LayerProblem(plan.model.id, where, what) }
+    fun problems(plan: LayerPlan, paths: Set<String>? = null, editors: (String) -> LayerEditor? = LayerEditors::get): List<LayerProblem> =
+        (words(plan) + ext4(plan) + releases(plan) + duties(plan) + LayerContractRows(plan, paths, editors).problems()).map { (where, what) -> LayerProblem(plan.model.id, where, what) }
 
     /** A fact about the image that names a word which nobody has. */
     private fun words(plan: LayerPlan) = image(plan.model).flatMap { (fact, known) ->
@@ -47,9 +44,6 @@ internal object LayerContract {
         val reserve = words.value(LayerTerm.RESERVE)?.takeIf { it.toLongOrNull()?.let(::layerReserveFits) != true }
         return lacks + listOfNotNull(reserve?.let { "$FACT word.${LayerTerm.RESERVE.table}" to "$it is no number of bytes that the packer can keep free" })
     }
-
-    private fun versions(plan: LayerPlan, code: VersionCode?) = if (code == null) emptyList() else
-        codes(plan).filter { it.inside(marked) != code.inside(marked) }.map { "$FACT ${LayerFact.RECIPE.key}" to "the texts of ${plan.recipe} count the version by the rule $it, and the model has $code" }
 
     /** A check that looks for the release name in another file than the recipe writes refuses every image, and only when there is one. */
     private fun releases(plan: LayerPlan): List<Pair<String, String>> {
@@ -74,10 +68,10 @@ internal object LayerContract {
     /** What the texts of a row get. The property files have one call for all of their rows. */
     fun handed(row: LayerRow, plan: LayerPlan, hands: LayerHands?): Set<LayerTerm> = hands?.all(if (hands === LayerEditors.edits) LayerEditors.named(plan.rows) else row.value).orEmpty()
 
-    /** The rules by which the texts of a plan turn the version into the number that an installed system compares. */
-    fun codes(plan: LayerPlan): Set<VersionCode> = plan.rows.flatMap { row ->
-        val terms = row.editor?.let(LayerEditors::get)?.hands?.all(null).orEmpty().filter { it in LayerWords.codes }
-        text(row)?.let { text -> asked(plan, plan.uses[row.inputs.first().file]?.words.orEmpty()).mapNotNull { name -> terms.firstOrNull { it.spelled(text) == name }?.let(LayerWords.codes::get) } }.orEmpty()
+    /** The word with which the texts of a plan write the number that an installed system compares, none if no text does. */
+    fun codes(plan: LayerPlan): Set<LayerTerm> = plan.rows.flatMap { row ->
+        val terms = row.editor?.let(LayerEditors::get)?.hands?.all(null).orEmpty().filter { it == LayerTerm.VERSION_CODE }
+        text(row)?.let { text -> asked(plan, plan.uses[row.inputs.first().file]?.words.orEmpty()).mapNotNull { name -> terms.firstOrNull { it.spelled(text) == name } } }.orEmpty()
     }.toSet()
 
     /** The property files into which the recipe of a plan writes the release name. */
@@ -85,9 +79,8 @@ internal object LayerContract {
     /** The ones that the text of a row speaks about. */
     private fun release(row: LayerRow, plan: LayerPlan): Set<String> = asked(plan, plan.uses[row.inputs.first().file]?.release.orEmpty()).map { if (it == LayerUses.OWN) row.path else it }.toSet()
 
-    /** Records that say nothing and still give every term of theirs a value, and a version that a rule with marks and one without them count differently. */
+    /** Records that say nothing and still give every term of theirs a value. */
     val neutral = LayerValues("neutral", "0.0.0", "200001010000", "-")
-    private val marked = ReleaseVersion(1, 2, 3, Mark.BETA, 4)
 
     /** The names whose condition holds for the model of a plan. */
     fun asked(plan: LayerPlan, all: Map<String, String>) = all.filterValues(plan.model::holds).keys

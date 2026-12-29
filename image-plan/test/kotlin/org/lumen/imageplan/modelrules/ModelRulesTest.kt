@@ -30,6 +30,7 @@ private val profile = """
     vendor = 'v'
     vendor_firmware = 'v1.0.1 v1.0.2'
     install_flow = 'live-install'
+    slots = 'ab-virtual'
     apps = 'LumenHome LumenMiracast LumenWifiP2pOverlay'
     product = 'Product_one'
     phone_remote = '205 v2.5'
@@ -168,6 +169,21 @@ class ModelRulesTest {
         named("o0001: it takes compiled files of the framework away: framework/oat/arm/services.odex", change = mapOf("image/away.txt" to "framework/oat/arm/services.odex\n"))
         named("o0001: it takes compiled files of the framework away: framework/oat", change = with(PLAN, "remove\t-\t.", "remove\t-\tframework/oat"))
         named("$PLAN: no plan", change = mapOf(PLAN to "layer-plan\t2\n"))
+    }
+
+    /** On a projector with one half the gate of the image is all that brings the version before back, and a mount of the partition with the system would stop the start. */
+    @Test fun imageOfAProjectorWithOneHalf() {
+        val half = with("$ONE/model.toml", "slots = 'ab-virtual'", "slots = 'single'\nota_engine = 'two-areas'").mapValues { it.value + "[ota]\nspare = 'other'\n" }
+        val skips = "append\t-\tsystem_ext/etc/init/config/skip_mount.cfg\t$ONE/image/skip.txt\t-"
+        val early = "file\t-\tetc/init/lumen_areas.rc\tmade/x\t-"
+        val conf = "etc/lumen/ota_gate.conf\tmade/x" to "etc/lumen/ota_gate.conf\t$ONE/image/gate.conf"
+        fun plan(vararg rows: String) = mapOf(PLAN to (rows.fold(sound.getValue(PLAN).replace(conf.first, conf.second)) { text, row -> text.replaceFirst("directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\n$row") }))
+        val files = mapOf("$ONE/image/skip.txt" to "/other\n", "$ONE/image/gate.conf" to "hal=areas\n")
+        named(change = half + files + plan(skips, early))
+        named("o0001: it is installed on a partition of the stock, and system_ext/etc/init/config/skip_mount.cfg does not leave out its mount", change = half + files + plan(early))
+        named("o0001: it is installed on a partition of the stock", change = half + files + ("$ONE/image/skip.txt" to "/other/x\n") + plan(skips, early))
+        named("o0001: it updates itself and has no etc/init/lumen_areas.rc", change = half + files + plan(skips))
+        named("o0001: its gate does not count by the tables of super", change = half + files + ("$ONE/image/gate.conf" to "hal=aidl\n") + plan(skips, early))
     }
 
     @Test fun spaceForTheInstallation() {

@@ -19,7 +19,7 @@ class ReleaseVersionTest {
             assertThat("$trial").isEqualTo("$tries-trial2")
             for (rule in VersionCode.entries) {
                 val (last, now, next) = listOf(before, "$trial", tries).map { checkNotNull(rule.inside(it)) }
-                if (rule != VersionCode.UNMARKED || before.substringBefore('-') != tries.substringBefore('-')) assertThat(now).isAtLeast(last)
+                assertThat(now).isAtLeast(last)
                 assertThat(now).isLessThan(next)
             }
         }

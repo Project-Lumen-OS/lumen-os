@@ -12,6 +12,9 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.SuperHead;
 
 /** The tables of super as Android has them: every field is read and written, and a damaged one is refused. */
 @ExtendWith(FreshFolder.class)
@@ -42,7 +45,7 @@ final class LpTest {
             m.groups.add(g);
         }
         for (int i = 0; i < 1 + r.nextInt(6); i++) {
-            Lp.Partition p = Scenario.part("partition_" + i, "group" + r.nextInt(m.groups.size()), 0, 0);
+            Lp.Partition p = SuperHead.part("partition_" + i, "group" + r.nextInt(m.groups.size()), 0, 0);
             p.attributes = 1 + r.nextInt(1 << 30);
             for (int k = r.nextInt(4); k > 0; k--) p.extents.add(new Lp.Extent(1 + (r.nextLong() >>> 20), r.nextInt(2), 1 + (r.nextLong() >>> 20), 1 + r.nextInt(9)));
             m.parts.add(p);

@@ -1823,6 +1823,32 @@ a missing key
 -    case "$seen" in *" $k "*) ;; *) CONF_WHY="$k missing"; return 1 ;; esac
 +    :
 
+# one half: the table of super in the place of a boot HAL
+
+one start more
+-      if [ "$NN" -ge $AREA_TRIES ]; then
++      if [ "$NN" -gt $AREA_TRIES ]; then
+
+one start less
+-      if [ "$NN" -ge $AREA_TRIES ]; then
++      if [ "$NN" -ge $((AREA_TRIES - 1)) ]; then
+
+the starts not counted
+-        area_say try $((NN + 1)) || say "the start cannot be counted"
++        :
+
+a table that is not the one before
+-  for af in 0 1; do [ "$(area_sum 1 $af)" = "$OLD" ] && break; af=; done
++  af=0
+
+a good version still on trial
+-  area_say kept 0 || return 2
++  :
+
+nobody hears that it went back
+-    back:old) setprop sys.lumen.half.state back; area_say kept 0 ;;
++    back:old) area_say kept 0 ;;
+
 == release/ota/image/lumen_ota_escape.sh
 
 # the first start after an installation
@@ -1999,6 +2025,12 @@ the user cannot keep it
 
 nobody makes the last copy
 -    start lumen_ota_finish
+-
+
+== release/ota/image/lumen_areas.rc
+
+nobody counts at init
+-    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_ota.sh early
 -
 
 == release/ota/image/lumen_escape.sh

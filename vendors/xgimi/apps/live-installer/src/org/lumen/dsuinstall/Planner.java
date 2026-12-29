@@ -13,6 +13,9 @@ import java.util.TreeSet;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Lp;
 import org.lumen.fwcopy.FwCopy;
 import org.lumen.fwcopy.FwModel;
 import org.lumen.fwcopy.FwPlan;

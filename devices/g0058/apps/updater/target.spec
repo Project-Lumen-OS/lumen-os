@@ -1,21 +1,16 @@
 # The UpdateTarget of the Play 6 (G0058): what the one updater app apps/updater is built with for this model
 # (apps/updater/README.md, format and words). devices/g0058/app/LumenUpdater.layers writes the app's
-# src/org/lumen/updater/Target.java from it (gen updater-target); its manifest is
-# AndroidManifest.xml beside this file (system uid and RECOVERY for /cache and the BCB). Data only.
-doc The Play 6 (G0058) facts of the shared updater (apps/core/lumen-updater, UpdateTarget): the ro.lumen.*
-doc properties, wire id play6, the play6 channel (no beta channel), the general install guide, a whole recovery
-doc package on /cache installed by XGIMI's recovery after a restart (it trusts the Lumen certificate after the
-doc one-time step by hand).
+# src/org/lumen/updater/Target.java from it (gen updater-target). It is the neutral one of apps/updater but for the way of an
+# install: this projector has one half, so its image itself writes the system that does not run. Data only.
+doc The facts of the shared updater (apps/core/lumen-updater, UpdateTarget) for a projector with one half, the Play 6:
+doc everything out of the image's ro.lumen.ota.* properties as on most models, and an install by the root side of the
+doc image into the area that does not run (ViaAreas, module lumen-areas).
 props ro.lumen
-device play6
-versions legacy
-channels fixed
-note a fixed release tag whose assets each Play 6 release replaces (never the Z9X "latest" release)
-default_manifest play6/update-play6.json
-fallback_file update-play6.json
-guide docs/install/
-dir cache
-install recovery
-checks recovery
-dsu_handover false
-hide_without_device false
+device_from ro.lumen.ota.device
+versions o1
+channels pair
+dir app_data
+install areas
+checks areas
+dsu_handover true
+hide_without_device true

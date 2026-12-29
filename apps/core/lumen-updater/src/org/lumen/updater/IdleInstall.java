@@ -23,9 +23,9 @@ import java.util.List;
  * for a while: the idle window of background dexopt), and even then only when the launcher is the activity under the
  * screensaver and nothing plays (AutoMode.idleFree, a whitelist: never during a film, music, a game or an HDMI source).
  * The package's sha256 goes into the log and the notification and becomes the confirmed package of this install
- * (Newest.confirmed), so a newer build found at the install's last check waits for the next idle window. update_engine
+ * (Newest.confirmed), so a newer build found at the install's last check waits for the next idle window. The install
  * writes the other half in the background and the new version starts at the next restart the user makes (no restart
- * by itself); an install in the recovery (a restart at once) never starts alone (AutoMode.installsAlone). The last
+ * by itself). The last
  * copy of such an install (InstallJob.finish, a full-screen notice for seconds) waits for the same window.
  */
 final class IdleInstall {
@@ -57,7 +57,7 @@ final class IdleInstall {
     /** The idle job: true = done (or nothing to install), false = again at the next idle window. */
     static boolean run(Context c) {
         Store st = Store.get(c);
-        if (!AutoMode.installsAlone(st.autoMode(), Ota.T.install.installsAfterRestart)) return true;
+        if (!AutoMode.installsAlone(st.autoMode())) return true;
         UpdateState s = st.state();
         if (s == UpdateState.AVAILABLE || s == UpdateState.DOWNLOADING || s == UpdateState.PAUSED) return false;
         if (s != UpdateState.DOWNLOADED) return true;

@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS: the watch over a start that never completes, on every projector with two system halves (image path
+# Lumen OS: the watch over a start that never completes, on every projector that keeps two systems (image path
 # /system/etc/lumen/lumen_escape.sh, started by lumen_escape.rc at post-fs-data). It ends at sys.boot_completed=1.
 # A start counts as failed when system_server started 8 times without that, or after 15 min without it. The first start
 # after an install formats the data and compiles, so the limit stays far above it. The 15 min are counted by this loop's
@@ -24,6 +24,10 @@ D=$R/metadata/lumen_ota
 LIMIT=900              # s awake without boot_completed
 STARTS=8               # starts of system_server without boot_completed
 cur=$(getprop ro.boot.slot_suffix)
+if [ -z "$cur" ]; then
+  cur=$(getprop sys.lumen.half)   # one half, see lumen_ota.sh: its state lies in /data
+  [ -z "$cur" ] || D=$R/data/misc/lumen_ota
+fi
 say() { log -t lumen_escape "$*"; }
 live() { [ "$(getprop ro.gsid.image_running)" = 1 ]; }
 completed() {  # 0 = the start is a good one; the count of the restarts in a row ends with it (in a DSU try /metadata is stock's)

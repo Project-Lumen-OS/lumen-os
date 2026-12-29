@@ -20,7 +20,7 @@ lumen.androidAtRuntime()
 fun Test.asks(name: String, tree: Provider<Directory>) {
     systemProperty("lumen.target", name)
     lumen.fileProperty(this, "lumen.manifest", tree.map { it.file("AndroidManifest.xml") })
-    lumen.readsTree(this, "image-plan/contracts/version_codes.tsv", "docs/install", "release/ota/image/lumen_ota.rc")
+    lumen.readsTree(this, "image-plan/contracts/version_codes.tsv", "docs/install", "release/ota/image/lumen_ota.rc", "release/ota/image/lumen_areas.rc")
 }
 val neutral = lumen.assembled("LumenUpdater", "g0130")
 tasks.test { asks("neutral", neutral) }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.dsuinstall;
+package org.lumen.areas;
 
 /** A piece of super: {@code count} sectors of 512 bytes from sector {@code start} on. */
 public record Sectors(long start, long count) {

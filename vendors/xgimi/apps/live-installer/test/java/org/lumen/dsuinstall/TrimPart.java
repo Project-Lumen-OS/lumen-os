@@ -7,6 +7,10 @@ import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Blk;
+import org.lumen.areas.Ext4;
+
 /**
  * Cuts a real ext4 partition image (tvconfig, tvservice, bootdata of a unit or an OTA) down to the bytes the slot
  * mark reader touches: superblock, group descriptors, the inodes and directory blocks on the way, the mark file's

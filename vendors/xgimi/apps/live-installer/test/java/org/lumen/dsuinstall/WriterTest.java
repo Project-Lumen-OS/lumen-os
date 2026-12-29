@@ -19,6 +19,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.function.Executable;
+import org.lumen.areas.Bin;
+import org.lumen.areas.Sectors;
 
 /** Each write on its own: over the planned space only, with what was meant, brought to the disk and read back. */
 @ExtendWith(FreshFolder.class)

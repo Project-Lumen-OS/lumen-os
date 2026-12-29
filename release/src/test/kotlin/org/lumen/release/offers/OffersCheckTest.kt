@@ -64,7 +64,7 @@ class OffersCheckTest {
             "older updater, asks the former address of the repository: stable 1.0.10").inOrder()
         val live = answers(Source.LIVE, "g0082")
         assertThat(live.map { "${it.asker}: ${it.choice} ${it.gets} on ${it.stocks} for good on ${it.install}" }).containsExactlyElementsIn(listOf("1.0.3", "1.0.4 to 1.0.14", "1.0.15 and later").map { "Lumen OS Live $it: beta 1.0.11-beta9 on [v6.15.58, v6.15.62, v6.15.19] for good on [v6.15.58, v6.15.62]" }).inOrder()
-        assertThat(answers(Source.OTA, "g0155", "g0058").map { it.why }).containsExactly("it takes no updates over the air", "it has no release with updates yet")
+        assertThat(answers(Source.OTA, "g0155", "g0058").map { it.why }).containsExactly("it has no release with updates yet", "it has no release with updates yet")
         assertThat(answers(Source.LIVE, "h0061").first { it.asker.endsWith(" 1.0.3") }.run { "$gets, $why" }).isEqualTo("nothing, these apps cannot read the row of this projector")
     }
 

@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+
 /** The space of super: what the tables take of it, and the free pieces between, each from an aligned sector on. */
 final class LpSpace {
     /** a taken piece, the partition that has it, and the slot of the table that says so: {@link #PLANNED} for one that no table has yet */

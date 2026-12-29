@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The boot HAL of a projector with two system halves, for lumen_ota.sh and lumen_ota_escape.sh (/system/etc/lumen/lumen_ota_hal.sh, never started by
-# itself): the settings of the model out of ota_gate.conf, the two routes to the HAL, and one interface for both.
+# The boot HAL of a projector with two system halves, and what stands in for it on one with a single half, for lumen_ota.sh and lumen_ota_escape.sh
+# (/system/etc/lumen/lumen_ota_hal.sh, never started by itself): the settings of the model out of ota_gate.conf, the three routes, and one interface for them.
 # It needs R, CONF, cur, curn and say() of lumen_ota.sh. Nothing here reboots or decides: an answer that is not understood is "unknown" for the caller.
 
 HAL=android.hardware.boot.IBootControl/default
@@ -28,7 +28,7 @@ load_conf() {  # -> HK HEALTH LAMP MAX_ATTEMPTS DEADLINE HEALTH_DELAY START_MAX;
     case "$seen" in *" $k "*) CONF_WHY="line $ln: $k given twice"; return 1 ;; esac
     seen="$seen$k "
     case "$k" in
-      hal) case "$v" in bootctl|aidl) HK=$v ;; esac ;;
+      hal) case "$v" in bootctl|aidl|areas) HK=$v ;; esac ;;
       health)
         set -f; set -- $v; set +f
         [ $# -ge 1 ] && [ $# -le 8 ] && [ "$*" = "$v" ] || { CONF_WHY="line $ln: health: 1 to 8 names, one space apart"; return 1; }
@@ -181,16 +181,157 @@ mark_readback() {  # after an accepted mark: 0 only when the slot reads back as 
   return 2
 }
 
-# ---- one interface for both routes (HK from ota_gate.conf)
+# ---- One half, hal=areas: no slots, no boot HAL, and a boot loader that knows of one system. The first stage maps the partition system as the first table
+# of super says (slot 0: its first copy, and the second one if the first is damaged). So the two systems lie in two areas, _a in super itself and _b on
+# another partition of the maker, and the table names one of them. The second table (slot 1) keeps the one that ran before.
+#
+# An update (apps/core/lumen-areas) writes the area that does not run, the running table into slot 1, the note, and the new table into slot 0 at last. The
+# note is one sector of misc, at 56 KiB, and is written whole:
+#   lumen-areas 1 <try|back|kept> <starts> <sha256 of the new table> <sha256 of the one before> end
+#   try   the new version has not completed a start yet
+#   back  the one before was put back, and it has not told so yet
+#   kept  nothing is open: the new version is a good one, or it is gone
+# A digest is that of a whole copy, as many bytes as the geometry gives each table.
+#
+# What it cannot do: a new version that dies before init runs 'early' is never counted, so nothing puts the one before back. The updater asks the finished
+# image for what makes that unlikely before it writes a table.
+AREA_TRIES=3           # starts of a new version, the next one is no start any more
+AREA_NOTE=112          # the sector of the note
+AREA_SUPER=$R/dev/block/by-name/super
+AREA_MISC=$R/dev/block/by-name/misc
+
+area_u32() { od -A n -t u4 -j "$1" -N 4 "$AREA_SUPER" 2>/dev/null | tr -d ' \n'; }
+
+area_geometry() {  # -> AT = blocks of 4 KiB for each table; 1 = no two tables here
+  AT=$(area_u32 4136); ac=$(area_u32 4140)
+  case "$AT" in ''|*[!0-9]*|????????*) return 1 ;; esac
+  [ "$ac" = 2 ] && [ "$AT" -ge 4096 ] && [ $((AT % 4096)) = 0 ] || return 1
+  AT=$((AT / 4096))
+}
+
+# the first block of a copy: slot (0 or 1), copy (0 the first one, 1 the second)
+area_at() { echo $((3 + ($2 * 2 + $1) * AT)); }
+area_sum() { dd if="$AREA_SUPER" bs=4096 skip="$(area_at "$1" "$2")" count="$AT" 2>/dev/null | sha256sum | cut -c1-64; }
+
+area_place() {  # -> AP = _a or _b, where the table that starts has its system; 1 = no table
+  AP=
+  for ap in 0 1; do
+    ao=$(($(area_at 0 $ap) * 4096))
+    [ "$(area_u32 $ao)" = 1095520304 ] || continue   # 0PLA
+    case "$(area_u32 $((ao + 120)))" in 1) AP=_a ;; 2) AP=_b ;; esac   # the devices it names: super alone, or another partition too
+    [ -n "$AP" ] && return 0
+  done
+  return 1
+}
+
+area_note() {  # -> NS NN NEW OLD; 1 = there is none
+  NS=; NN=; NEW=; OLD=
+  set -f; set -- $(dd if="$AREA_MISC" bs=512 skip=$AREA_NOTE count=1 2>/dev/null | tr -d '\000'); set +f
+  [ $# = 7 ] && [ "$1 $2 $7" = "lumen-areas 1 end" ] || return 1
+  case "$3" in try|back|kept) ;; *) return 1 ;; esac
+  case "$4" in ''|*[!0-9]*|???*) return 1 ;; esac
+  case "$5$6" in *[!0-9a-f]*) return 1 ;; esac
+  [ ${#5} = 64 ] && [ ${#6} = 64 ] && [ "$5" != "$6" ] || return 1
+  NS=$3; NN=$4; NEW=$5; OLD=$6
+}
+
+area_say() {  # state starts -> 0 when the note reads back so
+  printf '%-511s\n' "lumen-areas 1 $1 $2 $NEW $OLD end" | dd of="$AREA_MISC" bs=512 seek=$AREA_NOTE count=1 conv=notrunc,fsync 2>/dev/null
+  as="$1 $2 $NEW $OLD"
+  area_note && [ "$NS $NN $NEW $OLD" = "$as" ]
+}
+
+area_starts() {  # -> AS = new | old | empty: which of the two tables of the note a start reads
+  AS=
+  for ac in 0 1; do
+    case "$(area_sum 0 $ac)" in "$NEW") AS=new; return ;; "$OLD") AS=old; return ;; esac
+  done
+}
+
+area_copy() {  # from-slot from-copy to-copy sum -> 0 when that copy of slot 0 reads back with this sum
+  dd if="$AREA_SUPER" of="$AREA_SUPER" bs=4096 skip="$(area_at "$1" "$2")" seek="$(area_at 0 "$3")" count="$AT" conv=notrunc,fsync 2>/dev/null
+  blockdev --flushbufs "$AREA_SUPER" 2>/dev/null
+  [ "$(area_sum 0 "$3")" = "$4" ]
+}
+
+# The table of the version before into slot 0, the second copy first: as long as the first one is whole nobody reads the second, and a power cut in the
+# first one leaves a whole second one. 0 when a start reads it now.
+area_back() {
+  for af in 0 1; do [ "$(area_sum 1 $af)" = "$OLD" ] && break; af=; done
+  [ -n "$af" ] || { say "the table of the version before is not there"; return 1; }
+  area_copy 1 $af 1 "$OLD" || { say "the second copy of the table cannot be written"; return 1; }
+  if area_copy 1 $af 0 "$OLD"; then
+    area_say back 0 || say "the note about it cannot be written"
+    return 0
+  fi
+  say "the first copy of the table cannot be written"
+  area_starts; [ "$AS" = old ]
+}
+
+# 'early': init waits for it, and nothing of Android runs yet. Without a note there is nothing to do but to say where the system lies.
+areas_early() {
+  area_geometry && area_place || return 0
+  setprop sys.lumen.half "$AP"
+  area_note || return 0
+  area_starts
+  case "$NS:$AS" in
+    try:new)
+      if [ "$NN" -ge $AREA_TRIES ]; then
+        if area_back; then
+          say "$NN starts of the new version did not complete: the one before is back"
+          sync
+          setprop sys.powerctl "reboot,lumen-ota-rollback"
+          sleep 20
+          echo b 2>/dev/null > "$R/proc/sysrq-trigger"   # init did not restart
+          return 0
+        fi
+        say "$NN starts of the new version did not complete, and there is no way back"
+      else
+        area_say try $((NN + 1)) || say "the start cannot be counted"
+      fi
+      setprop sys.lumen.half.state try ;;
+    try:old) area_say kept 0 ;;   # the power went before the table was written
+    back:old) setprop sys.lumen.half.state back; area_say kept 0 ;;
+  esac
+}
+
+area_is_marked() {  # slot -> 0 yes, 1 no, 2 unknown
+  [ "$1" = "$curn" ] || return 0
+  [ "$(getprop sys.lumen.half.state)" != try ]
+}
+area_is_bootable() {
+  [ "$1" = "$curn" ] && return 0
+  area_geometry && area_note || return 1
+  [ "$(area_sum 1 0)" = "$OLD" ] || [ "$(area_sum 1 1)" = "$OLD" ]
+}
+area_active() { area_geometry && area_place || return 1; case "$AP" in _a) HV=0 ;; *) HV=1 ;; esac; }
+area_set_active() { [ "$1" != "$curn" ] && area_geometry && area_note && area_back; }
+area_mark_ok() {
+  area_geometry && area_note && [ "$NS" = try ] || return 1
+  area_starts; [ "$AS" = new ] || return 1
+  area_say kept 0 || return 2
+  setprop sys.lumen.half.state ""
+}
+
+# ---- one interface for the three routes (HK from ota_gate.conf)
 is_marked() {
-  if [ "$HK" = bootctl ]; then bc_flag is-slot-marked-successful "$1"; else slot_flag 7 is-slot-marked-successful "$1"; fi
+  case "$HK" in
+    bootctl) bc_flag is-slot-marked-successful "$1" ;;
+    areas) area_is_marked "$1" ;;
+    *) slot_flag 7 is-slot-marked-successful "$1" ;;
+  esac
 }
 is_bootable() {
-  if [ "$HK" = bootctl ]; then bc_flag is-slot-bootable "$1"; else slot_flag 6 is-slot-bootable "$1"; fi
+  case "$HK" in
+    bootctl) bc_flag is-slot-bootable "$1" ;;
+    areas) area_is_bootable "$1" ;;
+    *) slot_flag 6 is-slot-bootable "$1" ;;
+  esac
 }
 merge_state() {  # -> MS = none | snapshotted | merging | cancelled | other, or empty when unknown
   MS=
-  if [ "$HK" = bootctl ]; then
+  if [ "$HK" = areas ]; then MS=none
+  elif [ "$HK" = bootctl ]; then
     bc get-snapshot-merge-status
     if [ "$BRC" = 0 ]; then
       case "$BO" in none|snapshotted|merging|cancelled) MS=$BO ;; unknown) MS=other ;; esac
@@ -206,6 +347,10 @@ merge_state() {  # -> MS = none | snapshotted | merging | cancelled | other, or 
   fi
 }
 slot_read() {  # active|current -> HV = slot number; 1 = unknown
+  if [ "$HK" = areas ]; then
+    if [ "$1" = active ]; then area_active; else HV=$curn; fi
+    return
+  fi
   if [ "$HK" = bootctl ]; then
     if [ "$1" = active ]; then bc_slot get-active-boot-slot; else bc_slot get-current-slot; fi
     return
@@ -214,8 +359,8 @@ slot_read() {  # active|current -> HV = slot number; 1 = unknown
   case "$HV" in 0|1) return 0 ;; esac
   say "boot HAL: $1 slot '$HV' is not a slot"; HV=; return 1
 }
-set_active() { if [ "$HK" = bootctl ]; then set_active_bc "$1"; else set_active_aidl "$1"; fi; }
-mark_ok() { if [ "$HK" = bootctl ]; then mark_ok_bc; else mark_ok_aidl; fi; }
+set_active() { case "$HK" in bootctl) set_active_bc "$1" ;; areas) area_set_active "$1" ;; *) set_active_aidl "$1" ;; esac; }
+mark_ok() { case "$HK" in bootctl) mark_ok_bc ;; areas) area_mark_ok ;; *) mark_ok_aidl ;; esac; }
 
 yn() { case "$1" in 0) echo 1 ;; 1) echo 0 ;; *) echo '?' ;; esac; }
 

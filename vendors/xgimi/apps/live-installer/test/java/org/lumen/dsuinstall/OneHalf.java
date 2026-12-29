@@ -11,6 +11,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Mkfs;
+import org.lumen.areas.SuperHead;
+
 /**
  * A fake Play 6 (G0058) on its stock 1.7.116 with Lumen OS running as a trial: one half, system and vendor in super, two tables of which the first one
  * starts, a nearly empty cache that the trial has mounted as /metadata, and the data of the stock. What the disk holds of cache is a real ext4 made of the
@@ -25,7 +30,7 @@ final class OneHalf {
         d = new FakeDevice(root);
         Random random = new Random(58);
         random.nextBytes(image);
-        head = Scenario.buildHead(table(), 2, 65536, 4096);
+        head = SuperHead.of(table(), 2, 65536, 4096);
         byte[] sup = new byte[SUPER], data = new byte[MIB];
         random.nextBytes(sup);
         random.nextBytes(data);
@@ -52,8 +57,8 @@ final class OneHalf {
     static Lp.Metadata table() {
         Lp.Metadata m = new Lp.Metadata();
         m.major = 10; m.minor = 0; m.headerSize = 128; m.rawHeader = new byte[128];
-        m.parts.add(Scenario.part("system", "main", 2048, 12 * 1024));
-        m.parts.add(Scenario.part("vendor", "main", 2048 + 12 * 1024, 8 * 1024));
+        m.parts.add(SuperHead.part("system", "main", 2048, 12 * 1024));
+        m.parts.add(SuperHead.part("vendor", "main", 2048 + 12 * 1024, 8 * 1024));
         for (String name : new String[] {"default", "main"}) { Lp.Group g = new Lp.Group(); g.name = name; m.groups.add(g); }
         Lp.BlockDevice b = new Lp.BlockDevice();
         b.firstLogicalSector = 2048; b.alignment = MIB; b.size = SUPER; b.name = "super";

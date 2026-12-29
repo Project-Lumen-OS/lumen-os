@@ -103,10 +103,8 @@
     <string name="n_available_body">열어서 다운로드하고 설치하세요.</string>
     <string name="n_ready_title">다시 시작하여 업데이트 완료</string>
     <string name="n_auto_title">Lumen OS %1$s 자동 설치 중</string>
-    <string name="blk_recovery">이 프로젝터는 아직 인터넷으로 업데이트를 설치할 수 없습니다. 한 번만 하는 설정이 되어 있지 않습니다. lumen-os.net에 있는 이 프로젝터용 가이드를 참고하세요.</string>
     <string name="blk_power">전원 어댑터를 연결하세요. 업데이트는 몇 분 걸립니다.</string>
-    <string name="consent_title_recovery">업데이트를 설치할까요?</string>
-    <string name="consent_body_recovery">프로젝터가 약 5분 동안 업데이트 화면으로 다시 시작한 뒤 Lumen OS가 다시 켜집니다. 전원 어댑터를 빼거나 프로젝터를 끄지 마세요. Lumen OS 시스템만 바뀌며 앱, 설정, XGIMI 펌웨어는 그대로 유지됩니다.</string>
-    <string name="ready_title_recovery">업데이트를 위해 다시 시작합니다</string>
-    <string name="ready_body_recovery">프로젝터가 지금 다시 시작하여 Lumen OS %1$s를 설치합니다(약 5분). 전원 어댑터를 연결해 두세요.</string>
+    <string name="consent_title_areas">XGIMI 시스템을 교체할까요?</string>
+    <string name="consent_body_areas">Lumen OS가 작동하는 동안 업데이트가 기록됩니다. 이 프로젝터에 XGIMI 시스템이 아직 있으면 새 버전이 그 자리를 차지합니다. 그다음부터 프로젝터는 현재 버전과 새 버전, 두 가지 Lumen OS를 보관합니다. 새 버전이 시작되지 않으면 보통 프로젝터가 스스로 현재 버전으로 돌아갑니다. XGIMI 시스템은 XGIMI USB 메모리로만 되돌릴 수 있으며, 프로젝터가 전혀 시작되지 않을 때도 같은 메모리를 사용하면 됩니다. 앱과 설정은 그대로 유지됩니다. 전원 어댑터를 연결해 두세요.</string>
+    <string name="err_install_half">업데이트가 끝나지 않았고 다음에 어떤 버전이 시작되는지 확인하지 못했습니다. 다시 시작하기 전에 업데이트를 다시 시도하세요.</string>
 </resources>

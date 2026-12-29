@@ -24,6 +24,9 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.SuperHead;
 import org.lumen.snapshot.UpdateState;
 
 /** An update of the stock that is not finished, against what a finished one leaves behind. */
@@ -346,8 +349,8 @@ final class UpdateTest {
         List<long[]> live = new ArrayList<>();
         for (String[] x : parts) {
             long n = Long.parseLong(x[1]) / 512;
-            m.parts.add(Scenario.part(x[0] + "_a", "group_oem_a", 0, 0));
-            m.parts.add(Scenario.part(x[0] + "_b", "group_oem_b", sec, n));
+            m.parts.add(SuperHead.part(x[0] + "_a", "group_oem_a", 0, 0));
+            m.parts.add(SuperHead.part(x[0] + "_b", "group_oem_b", sec, n));
             live.add(new long[] {sec, n});
             sec += (n + 2047) / 2048 * 2048;
         }
@@ -355,7 +358,7 @@ final class UpdateTest {
         for (String[] x : parts) {
             long want = Math.min(Long.parseLong(x[2]) / 4096 * 4096, (end - sec) * 512) / 512;
             if (want <= 0) continue;
-            Lp.Partition c = Scenario.part(x[0] + "_b-cow", "cow", sec, want);
+            Lp.Partition c = SuperHead.part(x[0] + "_b-cow", "cow", sec, want);
             c.attributes = 0;
             m.parts.add(c);
             sec += (want + 7) / 8 * 8;
@@ -367,7 +370,7 @@ final class UpdateTest {
         Lp.BlockDevice bd = new Lp.BlockDevice();
         bd.firstLogicalSector = 2048; bd.alignment = 1048576; bd.size = 4617928704L; bd.name = "super";
         m.bdevs.add(bd);
-        byte[] head = Scenario.buildHead(m, 3, 65536, 4096);
+        byte[] head = SuperHead.of(m, 3, 65536, 4096);
         Lp.Geometry g = Lp.geometry(head);
         long left = new LpSpace(LpSpace.taken(head, (slot, p) -> false), bd, 2048).freeBytes();
         assertWithMessage("free super before the OTA: " + (free >> 20) + " MiB").that(free > 1800L << 20 && free < 2000L << 20).isTrue();

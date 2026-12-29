@@ -103,10 +103,8 @@
     <string name="n_available_body">開いてダウンロードとインストールを行います。</string>
     <string name="n_ready_title">再起動してアップデートを完了</string>
     <string name="n_auto_title">Lumen OS %1$s を自動でインストールしています</string>
-    <string name="blk_recovery">このプロジェクターはまだインターネット経由でアップデートをインストールできません。1回限りの設定が済んでいません。lumen-os.net にあるお使いのプロジェクターのガイドをご覧ください。</string>
     <string name="blk_power">電源アダプターを接続してください。アップデートには数分かかります。</string>
-    <string name="consent_title_recovery">アップデートをインストールしますか?</string>
-    <string name="consent_body_recovery">プロジェクターはアップデート画面で約5分間再起動し、その後 Lumen OS がもう一度起動します。電源アダプターを外したり、プロジェクターの電源を切ったりしないでください。置き換えられるのは Lumen OS システムだけです。アプリ、設定、XGIMI のファームウェアはそのまま残ります。</string>
-    <string name="ready_title_recovery">アップデートのため再起動します</string>
-    <string name="ready_body_recovery">プロジェクターはこれから再起動して Lumen OS %1$s をインストールします(約5分)。電源アダプターを外さないでください。</string>
+    <string name="consent_title_areas">XGIMI のシステムを置き換えますか？</string>
+    <string name="consent_body_areas">更新は Lumen OS の動作中に書き込まれます。このプロジェクターに XGIMI のシステムがまだ残っている場合、新しいバージョンがその場所に入ります。その後、プロジェクターにはこのバージョンと新しいバージョンの 2 つの Lumen OS が保存されます。新しいバージョンが起動しない場合、通常は自動でこのバージョンに戻ります。XGIMI のシステムは XGIMI の USB メモリでのみ元に戻せます。プロジェクターがまったく起動しない場合も、同じ USB メモリで復旧できます。アプリと設定はそのまま残ります。電源アダプターを接続したままにしてください。</string>
+    <string name="err_install_half">更新が完了せず、次に起動するバージョンを確認できませんでした。再起動する前に、もう一度更新してください。</string>
 </resources>

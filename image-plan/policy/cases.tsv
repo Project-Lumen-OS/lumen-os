@@ -5,8 +5,7 @@ sound	*	is	system/system_ext/etc/build.prop	ro.adb.secure=1\n	-	-
 sound	*	is	system/product/etc/build.prop	ro.product.model=Test\nro.lumen.version=1.0.10-beta42\nro.lineage.display.version=1.0.10-beta42 (kmuradoff)\nro.adb.secure=1\n	-	-
 sound	!recipe:rs30	add	system/product/etc/build.prop	persist.sys.usb.config=none	-	-
 sound	recipe:rs30	add	system/product/etc/build.prop	persist.sys.usb.config=mtp	-	-
-sound	!recipe:play6	add	system/product/etc/build.prop	ro.lumen.version_code=1001042	-	-
-sound	recipe:play6	add	system/product/etc/build.prop	ro.lumen.version_code=10010	-	-
+sound	*	add	system/product/etc/build.prop	ro.lumen.version_code=1001042	-	-
 sound	*	copy	system/etc/init/lumen_adb_net.rc	platform/image/lumen_adb_net.rc	-	-
 sound	*	package	system/priv-app/LumenHome/LumenHome.apk	org.lumen.home	-	-
 sound	*	is	system/lib/libcodec2_soft_common.so	\e	-	-
@@ -98,16 +97,12 @@ text of a key 4	*	is	system/etc/test.sh	# test\n-----BEGIN\_OPENSSH\_PRIVATE\_KE
 text of a certificate	*	is	system/etc/test.pem	-----BEGIN\_CERTIFICATE-----\n-----BEGIN\_PUBLIC\_KEY-----\n	-	-
 code 0	*	without	system/product/etc/build.prop	ro.lumen.version_code=	version-code	-
 code 0	*	add	system/product/etc/build.prop	ro.lumen.version_code=0	version-code	-
-no code	!recipe:play6	without	system/product/etc/build.prop	ro.lumen.version_code=	version-code	no property file has ro.lumen.version_code, wanted 1001042
-no code	recipe:play6	without	system/product/etc/build.prop	ro.lumen.version_code=	version-code	no property file has ro.lumen.version_code, wanted 10010
-code of the other rule	!recipe:play6	add	system/product/etc/build.prop	ro.lumen.version_code=10010	version-code	-
-code of the other rule	recipe:play6	add	system/product/etc/build.prop	ro.lumen.version_code=1001042	version-code	-
+no code	*	without	system/product/etc/build.prop	ro.lumen.version_code=	version-code	no property file has ro.lumen.version_code, wanted 1001042
+code of the other rule	*	add	system/product/etc/build.prop	ro.lumen.version_code=10010	version-code	-
 code of a candidate	*	without	system/product/etc/build.prop	ro.l	-	-
-code of a candidate	!recipe:play6	add	system/product/etc/build.prop	ro.lumen.version=1.2.3-rc4\nro.lineage.display.version=1.2.3-rc4 (kmuradoff)\nro.lumen.version_code=1020354	-	-
-code of a candidate	recipe:play6	add	system/product/etc/build.prop	ro.lumen.version=1.2.3-rc4\nro.lineage.display.version=1.2.3-rc4 (kmuradoff)\nro.lumen.version_code=10203	-	-
+code of a candidate	*	add	system/product/etc/build.prop	ro.lumen.version=1.2.3-rc4\nro.lineage.display.version=1.2.3-rc4 (kmuradoff)\nro.lumen.version_code=1020354	-	-
 code of a release	*	without	system/product/etc/build.prop	ro.l	-	-
-code of a release	!recipe:play6	add	system/product/etc/build.prop	ro.lumen.version=0.0.0\nro.lineage.display.version=0.0.0 (kmuradoff)\nro.lumen.version_code=99	-	-
-code of a release	recipe:play6	add	system/product/etc/build.prop	ro.lumen.version=0.0.0\nro.lineage.display.version=0.0.0 (kmuradoff)\nro.lumen.version_code=0	-	-
+code of a release	*	add	system/product/etc/build.prop	ro.lumen.version=0.0.0\nro.lineage.display.version=0.0.0 (kmuradoff)\nro.lumen.version_code=99	-	-
 another version	*	add	system/product/etc/build.prop	ro.lumen.version=test	version-code about	-
 no version	*	without	system/product/etc/build.prop	ro.lumen.version=	version-code about	-
 row of the settings	*	without	system/product/etc/build.prop	ro.lineage	about	/system/build.prop:4 "ro.lineage.display.version=21-test", wanted 1.0.10-beta42 (kmuradoff)

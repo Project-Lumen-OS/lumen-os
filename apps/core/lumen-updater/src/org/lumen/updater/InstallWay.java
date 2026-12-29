@@ -9,26 +9,26 @@ import java.io.IOException;
 
 /**
  * How an update gets onto the projector. Two ways, each written once: update_engine writes the other slot
- * (ViaUpdateEngine), or the recovery installs a whole package after a restart
- * (ViaRecovery). A model names its way in its UpdateTarget (InstallKind); UpdateService and the update screen run
+ * (ViaUpdateEngine), or on a projector with one half the root side of the image writes the area that does not run
+ * (ViaAreas). A model names its way in its UpdateTarget (InstallKind); UpdateService and the update screen run
  * the shared steps, read the way's facts from InstallKind and ask the way only where the two installs differ.
  */
 interface InstallWay {
     /** The code of a way (one instance each). */
-    static InstallWay of(InstallKind k) { return k == InstallKind.RECOVERY ? Ways.RECOVERY : Ways.UPDATE_ENGINE; }
+    static InstallWay of(InstallKind k) { return k == InstallKind.AREAS ? Ways.AREAS : Ways.UPDATE_ENGINE; }
 
     /** The way of this model (UpdateTarget.install). */
     static InstallWay current() { return of(Ota.T.install); }
 
-    /** Follows update_engine's progress and end (the recovery way has no callbacks). */
+    /** Follows update_engine's progress and end (the other way has no callbacks). */
     void listen(Engine.Listener l, boolean on);
 
-    /** update_engine's status (Ota.UE_*); the recovery way is always idle. */
+    /** update_engine's status (Ota.UE_*), and what the other way does in the same words. */
     int status();
 
     void cancel();
 
-    /** Undoes a staged slot switch (update_engine finished, the restart has not happened). */
+    /** Undoes a finished install before its restart: the running version is the one that starts. */
     void revertReady();
 
     /**

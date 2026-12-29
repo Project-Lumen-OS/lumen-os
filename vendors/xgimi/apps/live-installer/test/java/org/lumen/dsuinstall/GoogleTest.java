@@ -24,6 +24,10 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.lumen.areas.Bin;
+import org.lumen.areas.Lp;
+import org.lumen.areas.Sectors;
+import org.lumen.areas.SuperHead;
 
 /** Google services: what an image offers, the answer of the user, the add-on image and its place in the plan. */
 @ExtendWith(FreshFolder.class)
@@ -125,7 +129,7 @@ final class GoogleTest {
         Sectors last = p.lp.placed.get(Google.PART + "_b");
         Lp.Geometry g = Lp.geometry(s.head);
         Lp.Metadata spare = Lp.readSlot(s.head, 2, false);
-        spare.parts.add(Scenario.part("lumen_test_fill", "default", last.start(), spare.bdevs.get(0).size / 512 - last.start()));
+        spare.parts.add(SuperHead.part("lumen_test_fill", "default", last.start(), spare.bdevs.get(0).size / 512 - last.start()));
         Updates.writeSlot(s.head, g, 2, spare, true, true);
         try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(s.d.f(s.d.byName("super")), "rw")) { r.write(s.head); }
         refused(s, "super", CheckText.WITHOUT_GOOGLE);
