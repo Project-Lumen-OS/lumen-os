@@ -75,8 +75,7 @@ Everything happens on the projector over its own internet connection, no compute
 3. Connect the projector to the internet, open the app Lumen OS Live and start Lumen OS Live.
 4. If you like it, open Install Lumen OS permanently inside Lumen OS Live.
 
-For the Play 6 the installation through Lumen OS Live is being prepared. Its last released version is on the
-[Play 6 page](docs/install/play6/en.md).
+The Play 6 is installed this way from 1.0.11-beta1 on. What is different there is on the [Play 6 page](docs/install/play6/en.md).
 
 ## Updates and going back
 
