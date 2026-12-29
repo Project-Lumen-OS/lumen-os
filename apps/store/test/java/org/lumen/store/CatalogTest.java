@@ -2,6 +2,7 @@
 package org.lumen.store;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
@@ -181,6 +182,7 @@ public final class CatalogTest {
         assertThat(b.minCore).isEqualTo(1000);
         assertThat(b.versionCode).isEqualTo(1);
         assertThat(b.size).isEqualTo(1);
+        assertWithMessage("its name on a USB stick").that(b.file()).isEqualTo("dl-3.apk");
         String long400 = "x".repeat(400);
         assertThat(ok(catalog(module("", build("")).replace("Darker dark scenes", long400))).modules.get(0).summary("en"))
                 .hasLength(400);
