@@ -285,12 +285,12 @@ public final class EngineInstallTest {
     }
 
     /** The list that offers {@code version}, whose file Android can read when it is there. */
-    private String list(int version) {
+    private String list(int version) throws Exception {
         shadowOf(app.getPackageManager()).setPackageArchiveInfo(downloaded(version).getPath(), info(version));
         return list(version, "", FILE);
     }
 
-    private static String list(int version, String more, String file) {
+    private static String list(int version, String more, String file) throws Exception {
         return "{\"format\": 4, \"serial\": " + version + ", \"modules\": [{\"id\": \"sample\", \"package\": \"" + PKG
                 + "\", \"kind\": \"module\", \"level\": \"optional\"" + more + ", \"name\": {\"en\": \"Sample\"}, \"builds\": [{\"version_code\": " + version
                 + ", \"version_name\": \"1." + version + "\", \"url\": \"" + file + "\", \"sha256\": \"" + Signers.sha256Hex(apk(version))
