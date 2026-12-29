@@ -10,8 +10,11 @@ G0111 G0100	rows	zoom.move settings.high_altitude settings.serial serial.switch 
 # original_frame: image_mode_motion_compensation_v4 offers it, on every firmware. af_tips: xlab/Autofocus.ini [AF_UI_CONFIG]
 # noPicAFUIType = 1 (V1.2.54, V1.2.99), the projector draws its own autofocus tips. halt_stop: services.jar of V1.2.54, one package
 # for both models, sends goToSleep(mode, 0) and goToSleep(mode, 1) in PowerManagerService.shutdownOrRebootInternal.
-# fan_steps: root/hide_root/hide_fan in the trees of both models (V1.2.54 to V1.3.38), Auto and the steps 1 to 10 of hide.json.
-G0111 G0100	traits	dolby_modes original_frame af_tips halt_stop fan_steps
+G0111 G0100	traits	dolby_modes original_frame af_tips halt_stop
+# root/hide_root/hide_fan in the trees of both models, Auto and the steps 1 to 10 of hide.json. The way back to Auto at the warning temperature:
+# libxgimi.so, Msrv_Temperature_Control_Pid::SetFanMode and innerThread::run, the same in these three. Not V1.2.66, which has another libxgimi.so
+# (sha256 cf099fef...) that nobody has read.
+G0111 G0100	fan_steps	v1.2.54 v1.2.64 v1.3.38
 # picture_gamut_diana: no Adobe RGB
 G0111 G0100	picture.gamut	native bt2020 p3 bt709
 # image_3d_info_state

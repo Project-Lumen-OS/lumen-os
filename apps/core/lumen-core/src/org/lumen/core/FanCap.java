@@ -17,7 +17,8 @@ import org.lumen.moduleapi.CoreProtocol;
  * restart and a sleep, and it goes back to Auto for good when a sensor gets too warm. Another call would undo that, so a module that comes back with the step it had finds it in
  * force, or hears {@link CoreProtocol#FAN_CHANGED}; (4) a module that lets go, dies, is switched off or removed leaves Auto, tried again until the vendor says so ({@link Debt}). A sleep
  * ends its run too, but there the step stays, as in the stock. Whoever has not come back for it a minute after the wake or the start of Core has lost it; (5) the loan is on the
- * disk before the vendor hears of it ({@link Mark}), for the vendor stores the step as well.
+ * disk before the vendor hears of it ({@link Mark}), for the vendor stores the step as well; (6) the store of the vendor belongs to every system on this projector, and the loan only to
+ * this one. So Auto goes back before another system starts ({@link #leave}). A power cut leaves no time for that.
  *
  * <p>Threads: any. The vendor takes a third of a second for a step, so its calls run one at a time under a lock of their own, and {@link #clientGone} waits for none.
  */
@@ -34,6 +35,9 @@ public final class FanCap implements CoreCalls.Capability {
 
         /** Android is awake. */
         boolean awake();
+
+        /** Another system comes after this one, or this one without its data. From now on no step goes out. */
+        boolean leaves();
     }
 
     /** The loan on the disk, "PACKAGE STEP". */
@@ -63,6 +67,8 @@ public final class FanCap implements CoreCalls.Capability {
     private String pkg, step;
     /** The step was left at a sleep or by an earlier Core, and nobody has seen the projector awake since. */
     private boolean left;
+    /** Under {@link #io}: the vendor did not say what came of the last call for this step. */
+    private boolean unsure;
 
     /** {@code worker}: the thread on which a step goes back, never the main or a HAL thread. */
     public FanCap(Unit unit, Mark mark, Debt.Worker worker) {
@@ -107,10 +113,28 @@ public final class FanCap implements CoreCalls.Capability {
 
     private Map<String, Object> info(Object client) {
         synchronized (io) {
+            if (unit.leaves()) {
+                leave();
+                return says(client, null);                        // so the row keeps its step for the next start of this system
+            }
             String now = look();
             Object h = holder();
-            if (h != null && now != null) lend(h, now);           // too warm: the vendor has gone back to Auto
+            if (AUTO.equals(now)) release();                      // too warm: the vendor has gone back to Auto
+            else if (h != null && now != null) lend(h, now);
             return says(client, now);
+        }
+    }
+
+    /**
+     * This system ends, and the next one has the same store of the vendor and no loan in it: Auto goes there now. With it the loan ends, and a module that has its step on the row sends it anew when
+     * this system starts again. Not so when the vendor was on Auto by itself or did not say what it had: then the loan stays, and the module hears {@link CoreProtocol#FAN_CHANGED}.
+     */
+    public void leave() {
+        synchronized (io) {
+            if (!lent()) return;
+            String had = look();
+            if (AUTO.equals(had)) return;
+            if (AUTO.equals(send(AUTO)) && had != null) lend(null, AUTO);
         }
     }
 
@@ -118,26 +142,34 @@ public final class FanCap implements CoreCalls.Capability {
         if (want == null || !OPTIONS.contains(want)) return CoreCalls.refused(CoreProtocol.FAN_NOT_A_VALUE);
         synchronized (io) {
             if (busy(client)) return CoreCalls.refused(CoreProtocol.KEY_BUSY);
-            if (AUTO.equals(want)) {
-                letGo(client);
-                return says(client, look());
-            }
-            String now = look();
+            if (AUTO.equals(want)) return auto(client);
+            String now = unit.leaves() ? null : look();
             if (now == null) return refused(CoreProtocol.FAN_NOT_NOW, null);
             String why = null;
-            if (comesBack(client, want)) {
+            if (lent(client, want) && !unsure) {
                 if (!want.equals(now)) why = CoreProtocol.FAN_CHANGED;
             } else if (!want.equals(now)) {
                 why = unit.refuses(now);
                 if (why != null) return refused(why, now);
                 if (!lend(client, want)) return refused(CoreProtocol.FAN_NOT_NOW, now);
                 now = send(want);
-                if (now == null) return refused(CoreProtocol.FAN_NOT_NOW, null);         // it may have come through, so the loan stays
+                unsure = now == null;
+                if (unsure) return refused(CoreProtocol.FAN_NOT_NOW, null);              // it may have come through, so the loan stays
                 if (!want.equals(now)) why = CoreProtocol.FAN_VENDOR;
             }
             if (!lend(client, now)) return refused(CoreProtocol.FAN_NOT_NOW, now);
             return why == null ? says(client, now) : refused(why, now);
         }
+    }
+
+    /** A step that nobody has lent was chosen in the menu of the stock, or an earlier Lumen has left it. It stays, and the answer says so: whoever wants Auto then takes it first. */
+    private Map<String, Object> auto(Object client) {
+        letGo(client);
+        String now = look();
+        if (!has(client)) return says(client, now);
+        if (!AUTO.equals(now)) return refused(CoreProtocol.FAN_NOT_NOW, now);     // it is tried again
+        lend(null, AUTO);                                          // the vendor was there before the user, and there is nobody left to tell
+        return says(client, now);
     }
 
     private static Map<String, Object> refused(String why, String now) {
@@ -155,13 +187,21 @@ public final class FanCap implements CoreCalls.Capability {
 
     private synchronized Object holder() { return holder; }
 
+    private synchronized boolean lent() { return step != null; }
+
+    /** Nobody holds the fans. What was lent is still known, until its module has heard what became of it. */
+    private synchronized void release() {
+        holder = null;
+        left = false;
+    }
+
     private synchronized boolean busy(Object client) { return holder != null && !CoreCalls.sameApp(holder, client); }
 
     /** The step is that of {@code client}, or waits for its package. */
     private synchronized boolean has(Object client) { return step != null && (holder == null ? pkg.equals(of(client)) : holder.equals(client)); }
 
-    /** Its run had ended at a sleep, or with an earlier Core, and it wants the step that it had. */
-    private synchronized boolean comesBack(Object client, String want) { return holder == null && want.equals(step) && pkg.equals(of(client)); }
+    /** It wants the step that it had already: its run had ended at a sleep, with its process or with an earlier Core. Core may not have noticed yet. */
+    private synchronized boolean lent(Object client, String want) { return want.equals(step) && pkg.equals(of(client)); }
 
     private static String of(Object client) { return String.valueOf(CoreCalls.pkg(client)); }
 
@@ -176,6 +216,7 @@ public final class FanCap implements CoreCalls.Capability {
             step = what;
             left = false;
         }
+        unsure = false;
         return true;
     }
 
@@ -202,14 +243,18 @@ public final class FanCap implements CoreCalls.Capability {
         }
     }
 
-    /** Under {@link #io}: Auto, or another try in {@code next} ms. Behind a dark screen the vendor would put its step back over it, so that has to wait. */
+    /**
+     * Under {@link #io}: Auto, or another try in {@code next} ms. Behind a dark screen the vendor would put its step back over it, so that has to wait. If the vendor is on Auto and
+     * Core has not sent it, a sensor was too warm: the loan stays, or a module that is back in a moment would send the step to a warm projector.
+     */
     private void giveBack(long next) {
-        synchronized (this) {
-            holder = null;
-            left = false;
-        }
+        release();
         String now = look();
-        if (now != null && !AUTO.equals(now)) now = send(AUTO);
+        if (AUTO.equals(now) && !unsure) return;
+        if (now != null && !AUTO.equals(now)) {
+            now = send(AUTO);
+            unsure = now == null;
+        }
         if (AUTO.equals(now)) lend(null, AUTO);
         else debt.owe(next);
     }

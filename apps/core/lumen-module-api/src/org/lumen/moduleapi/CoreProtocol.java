@@ -442,19 +442,20 @@ public final class CoreProtocol {
      * fan.VERB (level 17): the fans of the projector, for the module Cooling fan. The values are those of the stock's own menu: {@link #FAN_AUTO}, with which the
      * vendor turns the fans by its temperatures, and the fixed steps "1" to "10". The vendor stores the choice and brings it back after a restart, a sleep and a dark
      * screen; when a sensor gets too warm it goes back to Auto by itself, and stays there. So Core sends a step once and never again. The module's end or removal gives Auto
-     * back, a sleep does not. Present only where somebody has read this menu in the stock of the model and firmware.
+     * back, a sleep does not. Present only where somebody has read this menu and that protection in the stock of the model and firmware.
      */
     public static final String CAP_FAN = "fan";
     /** fan.info: {@link #KEY_OPTIONS}, {@link #KEY_VALUE} (what the fans have now, read from the vendor; absent when it does not say, as behind a dark screen),
      *  {@link #KEY_HELD} (this module has set it), {@link #KEY_BUSY} (another module has). */
     public static final String FAN_INFO = "info";
     /** fan.set {@link #KEY_VALUE}: a step, or Auto, with which the module lets go. Answers as fan.info, else {@link #KEY_REFUSED} with {@link #KEY_REASON}, and in
-     *  {@link #KEY_VALUE} what the fans have all the same. */
+     *  {@link #KEY_VALUE} what the fans have all the same. Auto changes nothing about a step that no module has set (the menu of the stock, an earlier Lumen): it is in the answer, and the
+     *  module that sets this step takes it over. */
     public static final String FAN_SET = "set";
     public static final String FAN_AUTO = "auto";
     /** fan refusals (KEY_REASON) beside busy: not a value of the menu; the light mode Performance, in which the stock closes this menu; the step that the module had before a
      *  sleep or a restart is not there any more (the heat, or the user in the menu of the stock), and to send it again would undo that; the vendor does not say what the fans
-     *  have, so ask later; it did not take the step. */
+     *  have or is still on its step after Auto, so Core or the module asks later; it did not take the step. */
     public static final String FAN_NOT_A_VALUE = "value", FAN_PERFORMANCE = "performance", FAN_CHANGED = "changed", FAN_NOT_NOW = "not_now", FAN_VENDOR = "vendor";
 
     // ---- event names (events.poll)

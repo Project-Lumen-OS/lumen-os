@@ -3,18 +3,20 @@ package org.lumen.projector.hal;
 
 import android.os.Parcel;
 import android.os.RemoteException;
+import android.os.SystemProperties;
 
+import org.lumen.hal.HashRule;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
 
-/** The fans, as the stock settings app drives them, only on a model whose own app somebody has read (the trait fan_steps). */
+/** The fans, as the stock settings app drives them, only on a model and a firmware whose files somebody has read (ModelMenu, fan_steps). */
 public final class FanGmpf extends Gmpf {
     /** The mode in which the vendor turns the fans by its temperatures. Below it are the fixed steps, 0 the slowest. */
     public static final int AUTO = 10;
 
     private static void guard(String what) {
-        String m = Unit.model();
-        if (!ModelMenu.fanSteps(m)) throw new IllegalStateException(what + " refused on model " + m + " (nobody has read a fan row in its stock)");
+        String m = Unit.model(), firmware = SystemProperties.get(HashRule.FIRMWARE_PROP, "");
+        if (!ModelMenu.fanSteps(m, firmware)) throw new IllegalStateException(what + " refused on model " + m + " with " + firmware + " (nobody has read its fans)");
     }
 
     /** TemperatureManager 3 getFanMode: 0..{@link #AUTO}, or a number above it while the vendor has the fans for itself. */

@@ -37,7 +37,9 @@ import java.util.Set;
  *     compensation offers the original frame; original_timing, its stock sends the timing step with it whatever the unit's feature says;
  *     pan_tilt, the projector stands on a head that turns it; af_tips, the projector draws its own autofocus tips (focus event 336);
  *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays; halt_stop, its stock tells the vendor to stop its
- *     parts before a power off and a restart, which somebody has read in the services.jar of this model; fan_steps, its settings app has Auto and ten fixed steps for the fans
+ *     parts before a power off and a restart, which somebody has read in the services.jar of this model
+ * <li>fan_steps: the XGIMI firmwares of this model whose settings app has Auto and ten fixed steps for the fans, and whose vendor goes back to Auto by itself when a sensor gets too warm.
+ *     Somebody has read both in the files of that very firmware: a step is safe only because of the second. On any other firmware no call of the fans goes out
  * <li>light, picture.iris, iris_f2_modes, lumens_mode.N: {@link StockLight}
  * <li>proven: what of {@link #MOVES} Lumen may move on this model, because somebody has read the calls in its own stock
  * </ul>
@@ -67,7 +69,7 @@ public final class ModelMenu {
             FeatureId.PICTURE_HDR_SCREEN_GAIN, FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE,
             FeatureId.PICTURE_DV_SCREEN_GAIN, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER);
 
-    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr", "halt_stop", "fan_steps");
+    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "original_timing", "pan_tilt", "af_tips", "ai_contrast_in_hdr", "halt_stop");
 
     /** Without its data nothing is offered, read or sent. */
     private static final ModelMenu NOTHING = new ModelMenu();
@@ -83,6 +85,7 @@ public final class ModelMenu {
     /** The options of picture.3d. */
     public final List<String> threeD;
     private final Set<String> traits;
+    private final List<String> fanSteps;
     public final boolean dolbyModes;
     /** The light rows, null for a model without them. */
     public final StockLight light;
@@ -93,6 +96,7 @@ public final class ModelMenu {
         this.proven = Collections.emptySet();
         this.gamuts = this.threeD = Collections.emptyList();
         this.traits = Collections.emptySet();
+        this.fanSteps = Collections.emptyList();
         this.dolbyModes = false;
         this.light = null;
     }
@@ -110,6 +114,8 @@ public final class ModelMenu {
         this.threeD = facts.words("picture.3d", known);
         this.traits = new LinkedHashSet<>(facts.words("traits", TRAITS));
         this.dolbyModes = traits.contains("dolby_modes");
+        this.fanSteps = facts.words("fan_steps");
+        for (String fw : fanSteps) if (!fw.matches("v[0-9]+(\\.[0-9]+)+")) throw facts.wrong("fan_steps " + fw);
         this.light = StockLight.of(facts);
         facts.done();
     }
@@ -314,10 +320,10 @@ public final class ModelMenu {
         return m != null && m.traits.contains("halt_stop");
     }
 
-    /** Does the settings app of {@code bootModel} let the user choose a step for the fans (modules.FanFamily)? False also for a model that the tables do not name. */
-    public static boolean fanSteps(String bootModel) {
+    /** May the user choose a step for the fans of {@code bootModel} on {@code firmware} (modules.FanFamily)? The name decides and not the hash: v1.2.64 and v1.2.66 have the same one. */
+    public static boolean fanSteps(String bootModel, String firmware) {
         ModelMenu m = known(bootModel);
-        return m != null && m.traits.contains("fan_steps");
+        return m != null && firmware != null && m.fanSteps.contains(firmware.trim());
     }
 
     /**

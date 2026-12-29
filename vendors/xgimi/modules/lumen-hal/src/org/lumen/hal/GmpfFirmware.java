@@ -59,11 +59,6 @@ public enum GmpfFirmware {
      * tree has no picture_anti_rbe node either.
      */
     RAINBOW_REDUCTION("picture.anti_rbe picture.anti_rbe_mode", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30, GmpfHash.DANGBEI, GmpfHash.RS30_ULTRA),
-    /**
-     * The steps of the fans in the stock settings app (TemperatureManager 2, 3 and 11, in every table). Not on the TITAN v1.2.99, whose settings app nobody has read;
-     * on v1.3.44 its menu is that of v1.3.38.
-     */
-    FAN_STEPS("", GmpfHash.X50_V1254, GmpfHash.X50, GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
     /** The shift page flag getUitiltShiftSwithStatus at ProjectorFocusManager 107 (RS30 Ultra v1.2.5, RS30 old line v1.2.27: its v1.1.47 table ends at 106). */
     SHIFT_PAGE_107("", GmpfHash.RS30_ULTRA, GmpfHash.RS30_OLD);
 

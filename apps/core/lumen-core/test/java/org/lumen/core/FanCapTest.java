@@ -17,7 +17,7 @@ import org.lumen.moduleapi.CoreProtocol;
 
 /**
  * The fans over a vendor that behaves as the one of the X50 and the TITAN Noir: it stores a step, brings it back by itself after a sleep and a restart, and goes back to Auto for good when
- * it gets too warm. The faults: a step that stays without its module, and one that is sent again after the vendor has taken it away.
+ * it gets too warm. The faults: a step that stays without its module or in another system, and one that is sent again after the vendor has taken it away.
  */
 final class FanCapTest {
     static final CoreCalls.Caller A = CoreApiTest.A, B = CoreApiTest.B;
@@ -27,7 +27,7 @@ final class FanCapTest {
         String has = "auto", refusal;
         /** A dark screen: the vendor has the fans for itself. It does not answer, takes a call without doing it, and loses a call. */
         boolean dark, silent, stubborn, lost;
-        boolean awake = true;
+        boolean awake = true, leaves;
         Runnable during = () -> { };
 
         @Override public String read() throws Exception {
@@ -48,6 +48,8 @@ final class FanCapTest {
         }
 
         @Override public boolean awake() { return awake; }
+
+        @Override public boolean leaves() { return leaves; }
     }
 
     static final class Disk implements FanCap.Mark {
@@ -162,6 +164,19 @@ final class FanCapTest {
         assertThat(vendor.has).isEqualTo("auto");
     }
 
+    /** ... but the row says Auto. The answer tells what is there, and only a module that has taken the step gives Auto back. */
+    @Test void autoOverAStepOfTheStockSaysWhatIsThere() {
+        vendor.has = "4";
+        assertThat(set(A, "auto")).containsAtLeast(CoreProtocol.KEY_OK, true, CoreProtocol.KEY_VALUE, "4", CoreProtocol.KEY_HELD, false);
+        assertThat(set(A, "auto")).doesNotContainKey(CoreProtocol.KEY_REFUSED);
+        core.clientGone(A);
+        pass(10 * Debt.MAX_MS);
+        assertThat(vendor.sent).isEmpty();
+        takes(A, "4");
+        takes(A, "auto");
+        assertThat(vendor.sent).containsExactly("auto");
+    }
+
     @Test void anotherModuleWaits() {
         takes(A, "5");
         refuses(B, "6", "busy", null);
@@ -233,6 +248,18 @@ final class FanCapTest {
         assertThat(vendor.has).isEqualTo("auto");
     }
 
+    /** The user wants Auto and the vendor stays on its step. The module hears that it is not done yet, and Core goes on by itself. */
+    @Test void anAutoThatIsNotTaken() {
+        takes(A, "3");
+        vendor.stubborn = true;
+        refuses(A, "auto", "not_now", "3");
+        assertThat(disk.loan).isEqualTo(A.pkg + " 3");
+        vendor.stubborn = false;
+        pass(Debt.FIRST_MS);
+        assertThat(vendor.has).isEqualTo("auto");
+        assertThat(disk.loan).isEmpty();
+    }
+
     /** The loan has to be on the disk before the vendor hears of it. */
     @Test void aDiskThatIsFullLendsNothing() {
         disk.full = true;
@@ -259,7 +286,6 @@ final class FanCapTest {
         takes(A, "1");
         vendor.has = "auto";
         assertThat(info(A)).containsAtLeast(CoreProtocol.KEY_VALUE, "auto", CoreProtocol.KEY_HELD, false);
-        assertThat(disk.loan).isEmpty();
         deaths.kill(A.pkg);
         pass(10 * Debt.MAX_MS);
         assertThat(vendor.sent).containsExactly("1");
@@ -267,15 +293,141 @@ final class FanCapTest {
         assertWithMessage("a new choice of the user").that(vendor.has).isEqualTo("2");
     }
 
+    /** ... and the process of the module ends before it has looked. The new one has the step on its row and asks for it, before or after Core knows of the end. */
+    @Test void aModuleThatDiesInTheHeatHearsOfItWhenItIsBack() {
+        for (int k = 0; k < 4; k++) {
+            boolean known = k % 2 == 0, anotherLooks = k > 1;
+            vendor.has = "auto";
+            takes(A, "1");
+            vendor.sent.clear();
+            vendor.has = "auto";
+            if (anotherLooks) assertThat(info(B)).containsEntry(CoreProtocol.KEY_BUSY, false);
+            core.clientGone(A);
+            if (known) pass(10 * Debt.MAX_MS);
+            refuses(A, "1", "changed", "auto");
+            pass(10 * Debt.MAX_MS);
+            assertThat(vendor.sent).isEmpty();
+            assertWithMessage("it has been told").that(disk.loan).isEmpty();
+            takes(A, "1");
+            assertWithMessage("chosen anew").that(vendor.sent).containsExactly("1");
+            takes(A, "auto");
+        }
+    }
+
+    /** The user chooses Auto when the vendor is there already: he has seen it, and the same step is a new choice after that. */
+    @Test void autoAfterTheHeatEndsTheLoan() {
+        takes(A, "1");
+        vendor.has = "auto";
+        takes(A, "auto");
+        assertThat(disk.loan).isEmpty();
+        takes(A, "1");
+        assertThat(vendor.sent).containsExactly("1", "1");
+    }
+
+    /** Auto was sent by Core itself, and the answer got lost. That is no heat: the module that is back has its step again, and without it nothing is owed. */
+    @Test void anAutoOfCoreIsNoHeat() {
+        for (boolean back : new boolean[] {true, false}) {
+            takes(A, "9");
+            vendor.sent.clear();
+            vendor.during = () -> vendor.silent = true;
+            core.clientGone(A);
+            pass(0);
+            vendor.during = () -> { };
+            vendor.silent = false;
+            assertThat(vendor.has).isEqualTo("auto");
+            if (back) takes(A, "9");
+            pass(Debt.FIRST_MS);
+            assertThat(vendor.sent).containsExactlyElementsIn(back ? List.of("auto", "9") : List.of("auto")).inOrder();
+            assertThat(disk.loan).isEqualTo(back ? A.pkg + " 9" : "");
+        }
+    }
+
     /** A question of another module sees it too, and a dark screen is no Auto. */
     @Test void whoeverAsksSeesIt() {
         takes(A, "1");
         vendor.dark = true;
-        info(B);
-        assertThat(disk.loan).isEqualTo(A.pkg + " 1");
+        assertThat(info(B)).containsEntry(CoreProtocol.KEY_BUSY, true);
         vendor.dark = false;
         vendor.has = "auto";
         assertThat(info(B)).containsEntry(CoreProtocol.KEY_BUSY, false);
+        takes(B, "2");
+        assertThat(disk.loan).isEqualTo(B.pkg + " 2");
+    }
+
+    // ------------------------------------------------------------------ another system starts after this one
+
+    private FanCap fans() { return (FanCap) caps.get("fan"); }
+
+    /** Lumen OS Live ends, and the vendor keeps what it has for the system of XGIMI. The row of the module is not told, so that Live has its step again at its next start. */
+    @Test void aSystemThatIsLeftGivesAutoBack() {
+        takes(A, "6");
+        vendor.leaves = true;
+        fans().leave();
+        assertThat(vendor.has).isEqualTo("auto");
+        assertThat(disk.loan).isEmpty();
+        assertThat(info(A)).doesNotContainKey(CoreProtocol.KEY_VALUE);
+        refuses(A, "7", "not_now", null);
+        core.clientGone(A);
+        pass(10 * Debt.MAX_MS);
+        fans().leave();
+        assertThat(vendor.sent).containsExactly("6", "auto").inOrder();
+        vendor.leaves = false;
+        coreStarts();
+        takes(A, "6");
+        assertThat(vendor.sent).containsExactly("6", "auto", "6").inOrder();
+    }
+
+    /** The final install writes for minutes and restarts without a word to the apps. The next look of the module is enough. */
+    @Test void aLookOfTheModuleIsEnoughToLeave() {
+        takes(A, "6");
+        vendor.leaves = true;
+        assertThat(info(A)).doesNotContainKey(CoreProtocol.KEY_VALUE);
+        info(A);
+        assertThat(vendor.sent).containsExactly("6", "auto").inOrder();
+        vendor.leaves = false;
+        assertWithMessage("it has failed, and the row follows the fans").that(info(A)).containsAtLeast(CoreProtocol.KEY_VALUE, "auto", CoreProtocol.KEY_HELD, false);
+    }
+
+    /** Also a step that waits for its module. One that nobody has lent belongs to the user of the stock. */
+    @Test void onlyWhatWasLentGoesBack() {
+        takes(A, "6");
+        coreStarts();
+        fans().leave();
+        assertThat(vendor.has).isEqualTo("auto");
+        vendor.has = "4";
+        vendor.sent.clear();
+        fans().leave();
+        assertThat(vendor.sent).isEmpty();
+    }
+
+    /** It was too warm, or nobody knows whether it was: the next start does not send the step. */
+    @Test void afterTheHeatTheNextStartHearsOfIt() {
+        for (boolean dark : new boolean[] {false, true}) {
+            vendor.has = "auto";
+            takes(A, "6");
+            vendor.sent.clear();
+            vendor.has = "auto";
+            vendor.dark = dark;
+            vendor.during = () -> vendor.dark = false;
+            fans().leave();
+            assertThat(vendor.sent).containsExactlyElementsIn(dark ? List.of("auto") : List.of());
+            vendor.during = () -> { };
+            vendor.sent.clear();
+            coreStarts();
+            refuses(A, "6", "changed", "auto");
+            assertThat(vendor.sent).isEmpty();
+        }
+    }
+
+    /** The vendor does not take Auto at the end: the loan stays, and the next look tries again. */
+    @Test void aLeaveThatFailsIsNotForgotten() {
+        takes(A, "6");
+        vendor.leaves = vendor.stubborn = true;
+        info(A);
+        assertThat(disk.loan).isEqualTo(A.pkg + " 6");
+        vendor.stubborn = false;
+        info(A);
+        assertThat(vendor.has).isEqualTo("auto");
         assertThat(disk.loan).isEmpty();
     }
 

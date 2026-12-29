@@ -55,7 +55,7 @@ public final class VendorGuardTest {
     private static final List<String> ROWS = List.of("zoom.move", "focus.on_power", "settings.high_altitude", "settings.quiet", "serial.switch", "picture.db_page.level", "picture.db_page.subtitle_top",
             "picture.db_page.subtitle_bottom", "picture.db_page.reset", "keystone.color_uniformity", "picture.anti_rbe_mode");
     private static final List<String> PROVEN = List.of("zoom", "projection.mode", "projection.rear", "keystone.manual", "keystone.restore", "keystone.fit_now");
-    private static final List<String> TRAITS = List.of("dolby_modes", "pan_tilt", "halt_stop", "fan_steps");
+    private static final List<String> TRAITS = List.of("dolby_modes", "pan_tilt", "halt_stop");
     private static final List<String> LIGHT = List.of("lamp", "boost", "picture.iris", "picture.dynamic_black", "picture.black_tuning");
     /** Around every range of the stock, and what a careless cast to a byte would let through. */
     private static final int[] PROBE = concat(VendorDoors.to(-300, 1100), VendorDoors.or(Integer.MIN_VALUE, -5001, -5000, -1000, 2160, 2161, 3840, 3841, 5000, 5001, 65536, 65537,
@@ -104,6 +104,7 @@ public final class VendorGuardTest {
         String t = MODEL + "\trows\t" + String.join(" ", rows) + "\n" + MODEL + "\tlight\t" + String.join(" ", light) + "\n"
                 + MODEL + "\ttraits\toriginal_frame" + TRAITS.stream().filter(trait -> !trait.equals(missing)).map(trait -> " " + trait).collect(Collectors.joining()) + "\n"
                 + MODEL + "\tproven\t" + String.join(" ", proven) + "\n";
+        if (!"fan_steps".equals(missing)) t += MODEL + "\tfan_steps\t" + Stock.TITAN_V1344.version + "\n";
         if (light.contains("picture.iris")) t += MODEL + "\tpicture.iris\tf2 dynamic\n";
         ModelMenu.use(ModelMenu.parse(t, PictureModes.parse(MODES)));
     }
@@ -222,7 +223,7 @@ public final class VendorGuardTest {
             for (Door d : VendorDoors.all()) {
                 if (d.needs == null || d.needs.equals("timing step")) continue;
                 List<int[]> stock = stockOf(d);
-                if (ROWS.contains(d.needs) || LIGHT.contains(d.needs) || PROVEN.contains(d.needs) || TRAITS.contains(d.needs)) tablesWithout(d.needs);
+                if (ROWS.contains(d.needs) || LIGHT.contains(d.needs) || PROVEN.contains(d.needs) || TRAITS.contains(d.needs) || d.needs.equals("fan_steps")) tablesWithout(d.needs);
                 else ModelMenu.use(Map.of());
                 for (int[] v : stock) refused(d.toString(), go(app, d, v));
                 asked.add(d.needs);
@@ -231,6 +232,7 @@ public final class VendorGuardTest {
             assertThat(asked).containsAtLeastElementsIn(LIGHT);
             assertThat(asked).containsAtLeastElementsIn(PROVEN);
             assertThat(asked).containsAtLeastElementsIn(TRAITS);
+            assertThat(asked).contains("fan_steps");
             assertThat(asked.size()).isGreaterThan(40);
             return null;
         });
@@ -299,8 +301,7 @@ public final class VendorGuardTest {
     private static final Map<Stock, Set<String>> NOT_USED = Map.of(
             Stock.X50_V1254, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
             Stock.X50_V1264, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
-            // nobody has read the settings app of that one
-            Stock.TITAN_V1299, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel", "setFanMode", "getFanMode", "getFanStandMode"),
+            Stock.TITAN_V1299, Set.of("setDynamicBlackLevel", "getDynamicBlackLevel"),
             // the stock there has no lens memory, and its HDMI window does not ask for the colour space
             Stock.DANGBEI, Set.of("getNimbleOpticalPosList", "createNimbleOpticalPos", "updateNimbleOpticalPos", "deleteNimbleOpticalPos", "executeNimbleOpticalPos",
                     "getCurNimbleOpticalStatus", "getHdmiColorSpaceInfo"),
@@ -327,7 +328,7 @@ public final class VendorGuardTest {
                         for (int[] v : d.values().some()) {
                             if (d.words().contains("(object)")) FakeVendor.start(s);
                             Outcome o = go(app, d, v);
-                            boolean allowed = has(menu, tables.get(code), code, d) && (s.has(d.method) || CAPTURE.contains(d.method)) && !NOT_USED.getOrDefault(s, Set.of()).contains(d.method);
+                            boolean allowed = has(menu, tables.get(code), code, s, d) && (s.has(d.method) || CAPTURE.contains(d.method)) && !NOT_USED.getOrDefault(s, Set.of()).contains(d.method);
                             String what = model + " on " + s + ": " + d + " " + Arrays.toString(v);
                             if (!allowed && !o.asked.isEmpty()) wrong.add(what + " went out: " + o.asked);
                             else if (allowed && o.asked.isEmpty()) wrong.add(what + " was refused: " + o.refused);
@@ -344,7 +345,7 @@ public final class VendorGuardTest {
     }
 
     /** Whether the stock of this model has the row, as its finished menu says for every row that the tables can take away. */
-    private static boolean has(MenuProfile menu, ModelMenu table, String code, Door d) {
+    private static boolean has(MenuProfile menu, ModelMenu table, String code, Stock s, Door d) {
         if (d.needs == null) return true;
         switch (d.needs) {
             case "dolby_modes": return menu.options(FeatureId.PICTURE_MODE).contains("dv_bright");
@@ -353,8 +354,8 @@ public final class VendorGuardTest {
             case "pan_tilt": return menu.has(FeatureId.ZOOM_MOVE) && !menu.has(FeatureId.KEYSTONE_ANGLE_H);
             // the stocks whose shutdown somebody has read
             case "halt_stop": return Set.of("G0111", "G0100", "G0153").contains(code);
-            // and those whose settings app has a row for the fans
-            case "fan_steps": return Set.of("G0111", "G0100", "H0061", "H0062", "H0063").contains(code);
+            // and those where somebody has read the row for the fans and the protection against heat behind it
+            case "fan_steps": return Set.of("G0111", "G0100").contains(code) || Set.of("H0061", "H0062", "H0063").contains(code) && s == Stock.X50_V1338;
             case "zoom": case "projection.mode": case "projection.rear": case "keystone.manual": case "keystone.restore": case "keystone.fit_now": return true;
             default: break;
         }
