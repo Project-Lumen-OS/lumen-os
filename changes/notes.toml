@@ -1892,8 +1892,8 @@ id = "voice-commands"
 day = "2026-12-29"
 for = "x50 titan rs20 t10 rs30 mira aura hb z9x dangbei jmgo n5s-ultra"
 from = "voice-commands-1229.md"
-en = "The voice assistant understands much more, in Russian and English: inputs, light, picture and sound modes, the sleep timer, a jump in a film. It forgives words that were heard a little wrong, and a command runs while you still hold the button."
-ru = "Голосовой помощник понимает намного больше, по-русски и по-английски: входы, яркость, режимы картинки и звука, таймер сна, перемотка. Он прощает слова, которые расслышал не совсем точно, а команда выполняется, пока вы ещё держите кнопку."
+en = "The voice assistant understands much more, in Russian and English: inputs, light, picture and sound modes, the sleep timer, a jump in a film. It forgives words that were heard a little wrong. The command runs when you let go of the button."
+ru = "Голосовой помощник понимает намного больше, по-русски и по-английски: входы, яркость, режимы картинки и звука, таймер сна, перемотка. Он прощает слова, которые расслышал не совсем точно. Команда выполняется, когда вы отпускаете кнопку."
 short = ["The voice assistant understands much more.", "Голосовой помощник понимает намного больше."]
 
 [[note]]

@@ -37,6 +37,7 @@
     <string name="search_clear">清除</string>
     <string name="search_no_results">未找到结果。请换个词，或在下方的应用中搜索。</string>
     <string name="voice_listening">正在聆听…</string>
+    <string name="voice_thinking">请稍候…</string>
     <string name="voice_nothing_heard">没听清。请按住麦克风按钮说话。</string>
     <string name="voice_unavailable">语音搜索不可用，请输入文字</string>
     <string name="voice_unavailable_hint">请输入搜索内容。语音搜索最近不可用。</string>
@@ -44,7 +45,8 @@
     <string name="kb_title">键盘</string>
     <string name="kb_get_app">获取键盘：%1$s</string>
     <string name="kb_no_store">请从 U 盘安装键盘应用：应用 &gt; 从 U 盘安装。</string>
-    <string name="voice_none">要使用语音，请从 Lumen Store 安装 Lumen Speech。也可以输入搜索内容。</string>
+    <string name="voice_none">语音搜索需要语音识别应用。请改为输入文字。</string>
+    <string name="voice_get">要使用语音，请从 Lumen Store 安装 Lumen Speech。也可以输入搜索内容。</string>
     <string name="cz_hidden_apps">已隐藏的应用</string>
     <string name="cz_continue">主页上的继续观看</string>
     <string name="safe_mode_title">Lumen Home 出现问题</string>

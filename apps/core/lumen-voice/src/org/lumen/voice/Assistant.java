@@ -38,7 +38,7 @@ import java.util.function.Consumer;
 
 /**
  * The voice assistant: it listens while the mic key is held and shows it on the screen.
- * A whole command is done before the key goes up ({@link Commands#settled}).
+ * "Louder" and its like are done before the key goes up ({@link Commands#settled}), everything else after it, by the final text.
  * Hold the remote's mic key ({@link MicKey}): the Siri-like glass capsule (OrbView) drops over
  * whatever is on screen, the words appear as they are recognised ({@link SpeechTurn}); release: the projector carries out the
  * command itself (Commands, AppMatcher and ProjectorDeeds: apps, volume, playback, inputs, light, modes, timer, focus, time, search),
@@ -71,8 +71,11 @@ public final class Assistant {
     /** Nothing was said for so long after the key went down: an example shows what can be. Another one each time. */
     private static final long OFFER_MS = 2_500;
     private static int sOffered;
-    /** Lumen Home answers for the child lock, so the main thread does not wait for it. */
-    static Executor door = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-voice-door"));
+    /** Counts the presses of the key. */
+    private static volatile int sPress;
+    /** Lumen Home answers for the child lock, so the main thread does not wait for it. The weather may take long, and nothing shall wait behind it. */
+    static Executor door = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-voice-door")),
+            sky = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-voice-weather"));
 
     private Assistant() {}
 
@@ -117,6 +120,7 @@ public final class Assistant {
     /** Mic key DOWN (display on, setup done). False: no recogniser or no permission, the caller falls back. */
     static boolean micDown() {
         if (sHost == null || !SystemRecognizer.available(sApp) || !SystemRecognizer.permission(sApp)) return false;
+        sPress++;
         Speaker.stop();
         Speaker.prepare(sApp);
         Ui.main().removeCallbacks(HIDE);
@@ -131,6 +135,12 @@ public final class Assistant {
         sTurn.start(language(sApp).toLanguageTag(), true);
         return true;
     }
+
+    /** The last press. What another app answers belongs to the press that asked: by then the capsule may listen to the {@link #next} one. */
+    static int press() { return sPress; }
+
+    /** The key was pressed again after {@code press}. */
+    static boolean next(int press) { return press != sPress; }
 
     private static void offer() {
         String language = language(sApp).getLanguage();
@@ -162,10 +172,12 @@ public final class Assistant {
 
         @Override public void onPartial(String text) {
             setText(text, false);
-            if (sWave != null) sWave.setKnown(Commands.settled(text) >= 0);
+            if (sWave != null) sWave.setKnown(Commands.known(text));
         }
 
         @Override public long settled(String text) { return Commands.settled(text); }
+
+        @Override public boolean unfinished(String text) { return Commands.unfinished(text); }
 
         @Override public void onText(String text) {
             if (sHost.covered(sApp)) hideNow();                       // the eye protection came while the user spoke
@@ -190,7 +202,7 @@ public final class Assistant {
         Context c = sApp;
         Chime.play(Chime.DONE);
         setText(capital(said), false);
-        Commands.Cmd cmd = Commands.parse(said);
+        Commands.Cmd cmd = Commands.parse(said, name -> AppMatcher.match(name, apps(c)) != null);
         Log.i(TAG, "command " + cmd.kind);                            // never the words: a problem report carries the log
         Locale loc = language(c);
         try {
@@ -234,10 +246,7 @@ public final class Assistant {
                 case LIGHT_UP, LIGHT_DOWN, LIGHT_SET, CHOICE, EYE_ON -> ProjectorDeeds.change(c, cmd);
                 case EYE_OFF -> reply(text(R.string.lumen_voice_eye_menu), true, 3500);
                 case TIMER, TIMER_OFF, TIMER_LEFT -> ProjectorDeeds.timer(c, cmd);
-                case SCREEN -> {
-                    hideNow();
-                    if (!sHost.values(c).open(cmd.row, () -> { })) Ui.toast(c, R.string.lumen_voice_not_now);
-                }
+                case SCREEN -> screen(c, cmd.row);
                 case SLEEP -> { hideNow(); sHost.sleep(c); }
                 case YOUTUBE -> youtube(c, cmd.arg, loc);
                 case SEARCH -> search(c, cmd.arg, loc);
@@ -261,6 +270,12 @@ public final class Assistant {
             case SCREEN -> cmd.row;
             default -> MenuOrders.row(cmd);
         };
+    }
+
+    /** Opens the screen behind a row of the menu. */
+    static void screen(Context c, FeatureId row) {
+        hideNow();
+        if (!sHost.values(c).open(row, () -> { })) Ui.toast(c, R.string.lumen_voice_not_now);
     }
 
     private static AudioManager audio() { return sApp.getSystemService(AudioManager.class); }
@@ -337,9 +352,10 @@ public final class Assistant {
     /** Starts {@code i} of the app {@code pkg} once the child lock lets it, and says {@code opening} then. */
     private static void open(Context c, String pkg, Intent i, String opening, Locale loc) {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        int press = press();
         door.execute(() -> {
             Door answer = ParentalClient.door(c, pkg, i);
-            Ui.main().post(() -> open(c, answer, i, opening, loc));
+            Ui.main().post(() -> { if (!next(press)) open(c, answer, i, opening, loc); });
         });
     }
 

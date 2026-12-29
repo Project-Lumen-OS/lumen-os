@@ -21,6 +21,7 @@ final class SpeechTurnTest {
     private final Time time = new Time();
     private boolean broken;
     private boolean question = true;
+    private long answerMs;
 
     private final SpeechTurn turn = new SpeechTurn(new SpeechTurn.Recognizer() {
         @Override public void listen(String language, boolean offline, int silenceMs) {
@@ -33,6 +34,8 @@ final class SpeechTurnTest {
         @Override public void cancel() { log.add("cancel"); }
 
         @Override public void close() { log.add("close"); }
+
+        @Override public long answerMs() { return answerMs > 0 ? answerMs : SpeechTurn.Recognizer.super.answerMs(); }
 
         @Override public void askPack(String language) { log.add("pack? " + language); }
 
@@ -52,6 +55,8 @@ final class SpeechTurnTest {
         @Override public void onEnd(End why) { log.add("END " + why); }
 
         @Override public long settled(String text) { return text.startsWith("громче") ? 700 : text.equals("стоп") ? 0 : -1; }
+
+        @Override public boolean unfinished(String text) { return text.endsWith("двадцать"); }
     });
 
     /** A clock that stands until the test moves it. */
@@ -145,22 +150,147 @@ final class SpeechTurnTest {
         assertThat(heard()).containsExactly("PARTIAL громче", "PARTIAL включи громче воды", "stop").inOrder();
     }
 
-    /** With the key up a whole command waits for no final text, unless its words are so new that more may follow. */
+    /** The final text decides after the release, and it may come before words like these have stood long enough. */
     @Test
-    void theReleaseEndsAWholeCommandAtOnce() {
+    void afterTheReleaseTheFinalTextIsWaitedFor() {
         hold();
-        turn.partial("громче");
-        time.pass(SpeechTurn.STOOD_MS);
-        turn.release();
-        assertThat(heard()).containsExactly("PARTIAL громче", "cancel", "TEXT громче").inOrder();
-        hold();
-        turn.partial("громче");
-        time.pass(SpeechTurn.STOOD_MS - 1);
-        turn.release();
-        turn.heard("громче на двадцать");
-        assertThat(heard()).containsExactly("PARTIAL громче", "stop", "TEXT громче на двадцать").inOrder();
+        turn.partial("громкость двадцать");
         time.pass(5_000);
+        turn.release();
+        turn.heard("громкость двадцать пять");
+        assertThat(heard()).containsExactly("PARTIAL громкость двадцать", "stop", "TEXT громкость двадцать пять").inOrder();
+        hold();
+        turn.partial("громче");
+        time.pass(650);
+        turn.release();
+        assertThat(heard()).containsExactly("PARTIAL громче", "stop").inOrder();
+        time.pass(50);
+        assertThat(heard()).containsExactly("cancel", "TEXT громче").inOrder();
+        turn.heard("громче");
+        time.pass(60_000);
         assertThat(heard()).isEmpty();
+    }
+
+    /** A recogniser that ends by itself in a pause has heard the beginning of the sentence. */
+    @Test
+    void whatWasHeardBeforeAPauseBelongsToTheSentence() {
+        hold();
+        turn.partial("таймер на");
+        turn.heard("таймер на");
+        assertThat(turn.active()).isTrue();
+        time.pass(SpeechTurn.AGAIN_MS);
+        turn.partial("двадцать");
+        turn.partial("громче");
+        turn.release();
+        turn.heard("двадцать минут");
+        assertThat(heard()).containsExactly("PARTIAL таймер на", "listen ru-RU offline 15000", "PARTIAL таймер на двадцать", "PARTIAL таймер на громче", "stop", "TEXT таймер на двадцать минут").inOrder();
+
+        hold();
+        turn.heard("пауза");
+        turn.release();                              // before it listens again
+        assertThat(heard()).containsExactly("cancel", "TEXT пауза").inOrder();
+
+        hold();
+        time.pass(2_000);
+        turn.heard("пауза");
+        time.pass(SpeechTurn.AGAIN_MS + 2_000);
+        turn.failed(End.SILENCE);                    // nothing more, and the key is still held
+        time.pass(SpeechTurn.AGAIN_MS);
+        turn.release();
+        turn.failed(End.SILENCE);
+        assertThat(heard()).containsExactly("listen ru-RU offline 15000", "listen ru-RU offline 15000", "stop", "cancel", "TEXT пауза").inOrder();
+    }
+
+    /** It does not listen a second time: what it has heard waits for the key, but not for ever. */
+    @Test
+    void whatWasHeardIsNotLostWhenItDoesNotListenAgain() {
+        for (boolean released : new boolean[] {true, false}) {
+            hold();
+            turn.heard("пауза");
+            time.pass(SpeechTurn.AGAIN_MS + 100);
+            turn.failed(End.SILENCE);
+            log.clear();
+            time.pass(SpeechTurn.HELD_MAX_MS - SpeechTurn.AGAIN_MS - 101);
+            assertThat(heard()).isEmpty();
+            if (released) turn.release();
+            else time.pass(1);
+            assertThat(heard()).containsExactly("cancel", "TEXT пауза").inOrder();
+        }
+        hold();
+        time.pass(SpeechTurn.HELD_MAX_MS);
+        turn.heard("пауза");                         // held for ever: that was the sentence
+        assertThat(heard()).containsExactly("TEXT пауза");
+    }
+
+    /** The final text may come while the key is held: what nothing can follow is done then, and what was shown before it counts no more. */
+    @Test
+    void theFinalTextUnderAHeldKey() {
+        hold();
+        turn.partial("громче");
+        turn.heard("включи громче");
+        time.pass(5_000);
+        assertThat(turn.active()).isTrue();
+        turn.release();
+        turn.failed(End.SILENCE);
+        assertThat(heard()).containsExactly("PARTIAL громче", "listen ru-RU offline 15000", "stop", "cancel", "TEXT включи громче").inOrder();
+        hold();
+        turn.heard("стоп");
+        assertThat(heard()).containsExactly("TEXT стоп");
+    }
+
+    /** Something followed the pause, and nobody knows what: half a sentence is none. */
+    @Test
+    void halfASentenceIsNone() {
+        hold();
+        turn.heard("таймер на один");
+        time.pass(SpeechTurn.AGAIN_MS);
+        turn.partial("ча");
+        turn.release();
+        log.clear();
+        time.pass(SpeechTurn.ANSWER_MS);
+        assertThat(heard()).containsExactly("cancel", "END SILENCE").inOrder();
+        hold();
+        turn.heard("таймер на один");
+        time.pass(SpeechTurn.AGAIN_MS);
+        turn.release();
+        log.clear();
+        turn.failed(End.NETWORK);
+        assertThat(heard()).containsExactly("cancel", "END NETWORK").inOrder();
+    }
+
+    /** Words that may go on are no answer without the final text. */
+    @Test
+    void unfinishedWordsAreNoAnswer() {
+        hold();
+        turn.partial("громкость двадцать");
+        turn.release();
+        log.clear();
+        turn.heard("");
+        assertThat(heard()).containsExactly("cancel", "END SILENCE").inOrder();
+    }
+
+    /** The recogniser of Lumen may still come into memory when the key goes up. */
+    @Test
+    void aSlowRecogniserSaysHowLongItMayTake() {
+        answerMs = SpeechTurn.OWN_ANSWER_MS;
+        hold();
+        time.pass(1_000);
+        turn.release();
+        time.pass(12_000);
+        turn.partial("режим");
+        turn.heard("режим кино");
+        assertThat(heard()).containsExactly("stop", "PARTIAL режим", "TEXT режим кино").inOrder();
+        hold();
+        turn.release();
+        time.pass(SpeechTurn.OWN_ANSWER_MS);
+        assertThat(heard()).containsExactly("stop", "cancel", "END SILENCE").inOrder();
+    }
+
+    @Test
+    void lumensRecogniserIsNamedToThoseWhomItHears() {
+        assertThat(SpeechTurn.ownHears("ru")).isTrue();
+        assertThat(SpeechTurn.ownHears("en")).isTrue();
+        assertThat(SpeechTurn.ownHears("de")).isFalse();
     }
 
     /** Words that need no time to stand are done at once. */
@@ -172,9 +302,9 @@ final class SpeechTurnTest {
         assertThat(heard()).containsExactly("PARTIAL стоп", "cancel", "TEXT стоп").inOrder();
         hold();
         turn.partial("стоп");
-        time.now += SpeechTurn.STOOD_MS;             // the release comes before the clock has told of it
-        turn.release();
-        assertThat(heard()).containsExactly("PARTIAL стоп", "cancel", "TEXT стоп").inOrder();
+        turn.release();                              // the release comes before the clock has told of it
+        time.pass(0);
+        assertThat(heard()).containsExactly("PARTIAL стоп", "stop", "cancel", "TEXT стоп").inOrder();
         SpeechTurn.Listener waits = new SpeechTurn.Listener() {
             @Override public void onListening() { }
             @Override public void onLevel(float rmsDb) { }
@@ -183,6 +313,7 @@ final class SpeechTurnTest {
             @Override public void onEnd(End why) { }
         };
         assertThat(waits.settled("стоп")).isLessThan(0L);   // the search of Lumen Home: every word may be followed by another one
+        assertThat(waits.unfinished("форсаж 9")).isFalse();
     }
 
     /** A tap has no key that goes up: there a silence ends the turn, as before. */
@@ -410,6 +541,7 @@ final class SpeechTurnTest {
         turn.start(RU, true);
         assertThat(heard()).contains("listen ru-RU online 15000");
         turn.pack(RU, Pack.READY);
+        turn.release();
         turn.heard("пауза");
         log.clear();
         turn.start(RU, true);
@@ -435,6 +567,7 @@ final class SpeechTurnTest {
         turn.start("zh-CN", true);
         turn.pack("zh-CN", Pack.UNLISTED);
         assertThat(turn.active()).isTrue();
+        turn.release();
         turn.heard("打开");
         assertThat(heard()).contains("TEXT 打开");
         turn.start("zh-CN", true);

@@ -37,6 +37,7 @@
     <string name="search_clear">清除</string>
     <string name="search_no_results">找不到結果。請換個字詞，或在下方的應用程式中搜尋。</string>
     <string name="voice_listening">聆聽中…</string>
+    <string name="voice_thinking">請稍候…</string>
     <string name="voice_nothing_heard">沒聽清楚。請按住麥克風按鈕說話。</string>
     <string name="voice_unavailable">無法使用語音搜尋，請改為輸入</string>
     <string name="voice_unavailable_hint">請輸入搜尋內容。語音搜尋最近無法使用。</string>
@@ -44,7 +45,8 @@
     <string name="kb_title">鍵盤</string>
     <string name="kb_get_app">取得鍵盤：%1$s</string>
     <string name="kb_no_store">請從 USB 隨身碟安裝鍵盤應用程式：應用程式 &gt; 從 USB 安裝。</string>
-    <string name="voice_none">要使用語音，請從 Lumen Store 安裝 Lumen Speech。也可以輸入搜尋內容。</string>
+    <string name="voice_none">語音搜尋需要語音辨識應用程式。請改為輸入文字。</string>
+    <string name="voice_get">要使用語音，請從 Lumen Store 安裝 Lumen Speech。也可以輸入搜尋內容。</string>
     <string name="cz_hidden_apps">已隱藏的應用程式</string>
     <string name="cz_continue">首頁上的繼續觀看</string>
     <string name="safe_mode_title">Lumen Home 發生問題</string>

@@ -2,13 +2,16 @@
 package org.lumen.home;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.SearchManager;
 import android.content.Intent;
+import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.After;
 import org.junit.Before;
@@ -82,6 +85,22 @@ public final class SearchTest {
         assertThat(apps()).containsExactly("App 01", "App 02", "App 03");
         leaveAndSearchAgain(() -> childMode(HomeOnScreen.APP + "02"));
         assertThat(apps()).containsExactly("App 02");
+    }
+
+    /** Lumen Speech hears Russian and English: nobody else is sent to the Store for it. */
+    @Test public void theMicWithoutARecogniserNamesOnlyWhatHelps() {
+        Locale system = Locale.getDefault();
+        Intent mic = new Intent().setClassName(home.app, "org.lumen.home.search.VoiceSearchAlias");
+        try {
+            for (String language : new String[] {"ru", "en", "de", "nl"}) {
+                Locale.setDefault(Locale.forLanguageTag(language));
+                search.newIntent(mic);
+                TextView status = ReflectionHelpers.getField(search.get(), "mStatus");
+                assertWithMessage(language).that(status.getText().toString()).isEqualTo(language.equals("ru") || language.equals("en") ? "voice_get" : "voice_none");
+            }
+        } finally {
+            Locale.setDefault(system);
+        }
     }
 
     /** "Watch" on a film is a start of an app like any other. */
