@@ -17,7 +17,12 @@ fact	model_prop_sha256_g0058	ba0c60538be0ba040b6a9e028b40a3e601b103520c4b99fa615
 fact	model_prop_sha256_g0066	329bd96fd7ec9a3ae88b13196b60f8be3ee813f49ecf4f9741fe5789e699ef32	vendor/etc/xgimimodelname/G0066/build.prop: only the names of the product and the keys of hilink are others
 fact	battery_g0058	yes	xgimiconfig/G0058: support_battery=true in feature/feature_2.xml, powerSupply.ini type 3
 fact	battery_g0066	no	xgimiconfig/G0066: no line support_battery, powerSupply.ini type 0
-fact	config_g0066	as g0058 but for the battery, one line about cars over Bluetooth, the lower limit of an angle and the 6 seconds that its button is held for the stick	the 175 files of xgimiconfig/G0066 and xgimiconfig/G0058 side by side. Amplifier (TI 5805 with the same tables), focus motor, distance sensor (type 12), light and colours are the same
+fact	config_g0066	as g0058 but for the lines config_g0066 below, the battery and the names	the 175 files of xgimiconfig/G0066 and xgimiconfig/G0058 of this version side by side. The picture table, the tables of the amplifier (TI 5805), the focus motor and the distance sensor (type 12) with its thresholds are the same
+fact	config_g0066_colours	custom_cur 255 255 255	env/CustomerEnvTbl.xml: the defaults for red, green and blue. The G0058 has 176 231 235
+fact	config_g0066_button	enter_update_time 6000	keypad/keypad.ini: the button is held for 6 seconds for the stick, 4 on the G0058
+fact	config_g0066_keypad	8.5.7	keypad/mcu_ota_keypad.bin, the program of the controller behind the buttons. The G0058 has 8.5.28
+fact	config_g0066_angle	atmosphere_angle_limit_min -30	attitude/attitude.ini. The G0058 has 0
+fact	config_g0066_lacks	support_energy_prevent_prism support_car_bt	feature/feature_2.xml: both are 1 on the G0058 and in no line of the G0066
 fact	stick_g0058	XGIMI_DRAGONHEALTHY_XN03C.bin	xgimiconfig/G0058/system.ini UpdateBinName
 fact	stick_g0066	XGIMI_DRAGONHEALTHY_XN03D.bin	xgimiconfig/G0066/system.ini UpdateBinName
 fact	wifi	mt7663 mt7961	the only modules of vendor/lib/modules for the internal Wi-Fi and Bluetooth: a G0058 of the newer batch (USB 368b:8d90, AIC) has neither on this version

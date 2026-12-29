@@ -65,6 +65,9 @@ The XGIMI recovery USB stick brings the XGIMI system back. It erases everything 
    | V1.7.116 | the Play 6e (G0066) | [V1.7.116, XN03D](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03D.bin) | 2,051,543,712, `55ae66ed7e14a20759ea4b9d5686d591` |
    | V1.1.10 | the Play 6 Speed (G0080) | [V1.1.10, XN03C01](https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.1.10_20250516-135436/XGIMI_DRAGONHEALTHY_XN03C01.bin) | 1,881,215,552, `4570bfee124b68f25dc7f2d9161e970e` |
 
+   Nobody here has tried the stick on a Play 6e or a Play 6 Speed yet. The names are those that their own firmware
+   looks for, and the files are those of XGIMI's server.
+
    Never put V1.7.116 on a unit with the AIC chip or on one that ran V1.8.x, Wi-Fi and Bluetooth then stop
    working. If you do not know the chip and cannot see the serial number, ask us first.
 2. Format a USB stick with an MBR partition table and one FAT32 partition. A stick of 32 GB or less is the
@@ -92,9 +95,9 @@ The XGIMI recovery USB stick brings the XGIMI system back. It erases everything 
      `.Spotlight-V100` and `System Volume Information`, which a computer makes itself, do no harm.
 5. Take everything out of the projector's USB port and put the stick in. Switch the projector off and unplug the
    power cable.
-6. Hold the power button on the projector, plug the power cable in and keep holding for about 5 seconds. The
-   screen shows 正在检测加载更新包 (looking for the update), then 系统更新中，请勿断开电源，预计4分钟 (updating,
-   about 4 minutes).
+6. Hold the power button on the projector, plug the power cable in and keep holding for about 5 seconds, on the
+   Play 6e for at least 7. The screen shows 正在检测加载更新包 (looking for the update), then
+   系统更新中，请勿断开电源，预计4分钟 (updating, about 4 minutes).
 7. Do not cut the power. If it does go off, do steps 5 and 6 again with the same stick. Then the XGIMI system
    starts as it came from the factory.
 8. Take the stick out and delete `factory.txt` from it, so it does not restore again by accident.
