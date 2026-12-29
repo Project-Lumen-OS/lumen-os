@@ -82,9 +82,9 @@ wait_dump() {
 }
 
 # A line for each port of the receiver (signal.tsv says which HDMI input it is): its 5 V, its clock and the EDID that a source reads there, as kind, size
-# and md5 of the bytes in the receiver. The vendor writes its files unchanged (seen on two units), so the md5 is that of one of
-# xgimiconfig/<model>/tv/edid*.bin, or the EDID is spoiled. An EDID with a row that the kernel log has lost gets no md5. Behind them the eARC block. The
-# hot plug line has no read here: the kernel log has the vendor's commands (HPD High, HPD Low), and the eARC state fell to that of no cable with each Low.
+# and md5 of the bytes in the receiver. The vendor writes its files unchanged (in three reports the bytes are those of a stock file), so the md5 is that of
+# one of xgimiconfig/<model>/tv/edid*.bin, or the EDID is spoiled. An EDID with a row that the kernel log has lost gets no md5. Behind them the eARC block.
+# The hot plug line has no read here: the kernel log has the vendor's commands (HPD High, HPD Low), and the eARC state fell to that of no cable with each Low.
 ports() {
   echo "asked at ${now%??} s of uptime, $req"
   awk '
