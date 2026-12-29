@@ -12,15 +12,17 @@ import org.lumen.menu.MenuLook;
 final class MenuLookPrefs {
     private MenuLookPrefs() {}
 
-    static final String PREFS = "lumen_menu_look", K_SIDE = "side", K_DENSITY = "density";
+    static final String PREFS = "lumen_menu_look", K_SIDE = "side", K_DENSITY = "density", K_ARROWS = "arrows";
 
     private static SharedPreferences prefs(Context c) {
         return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    private static String key(FeatureId f) { return f == FeatureId.SETTINGS_MENU_SIDE ? K_SIDE : K_DENSITY; }
+    private static String key(FeatureId f) {
+        return f == FeatureId.SETTINGS_MENU_SIDE ? K_SIDE : f == FeatureId.SETTINGS_MENU_ARROWS ? K_ARROWS : K_DENSITY;
+    }
 
-    /** The token of settings.menu_side or settings.menu_density as stored, the default when nothing is or it cannot be read. */
+    /** The token of settings.menu_side, settings.menu_density or settings.menu_arrows as stored, the default when nothing is or it cannot be read. */
     static String get(Context c, FeatureId f) {
         String stored = null;
         try {
@@ -28,6 +30,7 @@ final class MenuLookPrefs {
         } catch (RuntimeException e) {
             Log.w(MenuController.TAG, "the look of the menu: " + e);
         }
+        if (f == FeatureId.SETTINGS_MENU_ARROWS) return MenuLook.arrows(stored);
         return f == FeatureId.SETTINGS_MENU_SIDE ? MenuLook.side(stored, rtl(c)) : MenuLook.density(stored);
     }
 
@@ -47,6 +50,9 @@ final class MenuLookPrefs {
     }
 
     static boolean right(Context c) { return MenuLook.right(get(c, FeatureId.SETTINGS_MENU_SIDE)); }
+
+    /** LEFT and RIGHT change a value only once OK has taken its row. */
+    static boolean afterOk(Context c) { return MenuLook.AFTER_OK.equals(get(c, FeatureId.SETTINGS_MENU_ARROWS)); }
 
     static float scale(Context c) { return MenuLook.scale(get(c, FeatureId.SETTINGS_MENU_DENSITY)); }
 }

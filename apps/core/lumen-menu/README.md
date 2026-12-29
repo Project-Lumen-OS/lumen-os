@@ -74,7 +74,7 @@ go with the menu, and `AddOnRows` offers them to the quick menu and the remote k
 | `Settings.Secure` `lumen_quick_menu`, `lumen_full_menu` | the user's order, per Android user |
 | `Settings.System` `customize_data_key` | the names of the user's picture modes, as the stock keeps them |
 | preferences `lumen_panel` | the last tile, the last eye protection mode |
-| preferences `lumen_menu_look`, `lumen_gear_key`, `lumen_power_key` | side and size of the menu, the short press of the two keys |
+| preferences `lumen_menu_look`, `lumen_gear_key`, `lumen_power_key` | side and size of the menu and what LEFT and RIGHT do on a value, the short press of the two keys |
 | preferences `lumen_input_pictures` | the copies between the inputs, and what each input had before |
 
 Users have these: a name stays as it is. A feature that got another id is in `FormerIds`, so a stored menu and a client of the API

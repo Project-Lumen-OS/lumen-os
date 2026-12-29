@@ -32,6 +32,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.R;
+import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Row;
 import org.lumen.testkit.NamedResources;
@@ -268,5 +269,63 @@ public final class MenuBackTest {
         assertThat(where()).isEqualTo("card");
         press(BACK);
         assertThat(where()).isEqualTo("closed");
+    }
+
+    // ------------------------------------------------------------------ LEFT and RIGHT change a value only after OK
+    private void afterOk() { assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, "after_ok")).isTrue(); }
+
+    /** The device throws at every change. */
+    @Test
+    public void afterOkLeftLeadsFromAChoiceToTheSections() {
+        afterOk();
+        gear();
+        View mode = panel().rootView().findFocus();
+        assertThat(((Row) mode).key()).isEqualTo("picture.mode");
+        press(RIGHT);
+        assertThat(where()).isEqualTo("picture 2 list");
+        assertThat(mode.isFocused()).isTrue();
+        press(LEFT);
+        assertThat(where()).isEqualTo("picture 2 rail");
+        assertThat(((ChoiceRow) mode).getSelected()).isEqualTo(1);
+        press(RIGHT, OK);                                       // the picture mode has its list, as before
+        assertThat(where()).isEqualTo("picture 3 list");
+        press(LEFT);
+        assertThat(where()).isEqualTo("picture 2 list");
+    }
+
+    /** BACK first lets go of the row that OK has taken, on the page of a key too. */
+    @Test
+    public void afterOkBackLetsGoOfTheRowFirst() {
+        afterOk();
+        gear();
+        press(LEFT);
+        toSection(MenuSpec.SOUND);
+        press(RIGHT);
+        for (int i = 0; i < 10 && !"sound.mode".equals(((Row) panel().rootView().findFocus()).key()); i++) press(DOWN);
+        View mode = panel().rootView().findFocus();
+        assertThat(((Row) mode).key()).isEqualTo("sound.mode");
+        press(OK);
+        assertThat(mode.isActivated()).isTrue();
+        press(BACK);
+        assertThat(mode.isActivated()).isFalse();
+        assertThat(where()).isEqualTo("sound 2 list");
+        press(BACK);
+        assertThat(where()).isEqualTo("sound 2 rail");
+    }
+
+    @Test
+    public void afterOkLeftClosesThePopup() {
+        afterOk();
+        Settings.Secure.putString(app.getContentResolver(), "lumen_quick_menu", "{\"v\": 1, \"density\": \"tiles\", \"items\": ["
+                + "{\"id\": \"edit\", \"as\": \"round\"}, {\"id\": \"general\", \"as\": \"round\"}, {\"id\": \"page:picture\", \"as\": \"wide\"}], \"seen\": []}");
+        menu.show((String) null);
+        idle(1_000);
+        assertThat(tile(panel().rootView(), "page:picture").requestFocus()).isTrue();
+        press(OK);
+        assertThat(panel().rootView().findFocus()).isInstanceOf(ChoiceRow.class);
+        press(RIGHT);
+        assertThat(where()).isEqualTo("popup 2");
+        press(LEFT);
+        assertThat(where()).isEqualTo("card");
     }
 }

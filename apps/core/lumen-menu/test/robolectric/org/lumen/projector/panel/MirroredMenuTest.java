@@ -300,4 +300,41 @@ public final class MirroredMenuTest {
             else assertWithMessage("the right arrow fades: " + first + ", " + last).that(last).isGreaterThan(first + 9);
         }
     }
+
+    /** With the arrows after OK the way out of a slider is the one of the panes: RIGHT, where the menu is on the right. */
+    @Test
+    public void afterOkTheWayOutIsOnTheSideOfTheRail() {
+        assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, "after_ok")).isTrue();
+        for (String side : new String[] {"left", "right"}) {
+            if (screen != null) screen.close();
+            assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_SIDE, side)).isTrue();
+            start();
+            int out = side.equals("right") ? RIGHT : LEFT, in = side.equals("right") ? LEFT : RIGHT;
+            screen.settings(MenuSpec.PICTURE, "picture.pq.brightness");
+            screen.press(in);
+            MenuOnScreen.idle(1_000);
+            assertWithMessage(side).that(screen.row("picture.pq.brightness").isFocused()).isTrue();
+            screen.press(out);
+            MenuOnScreen.idle(1_000);
+            assertWithMessage(side + ": to the rail").that(all().inList(screen.root().findFocus())).isFalse();
+            assertWithMessage(side).that(device.sent).isEmpty();
+            screen.settings(MenuSpec.PICTURE, "picture.pq.brightness");
+            screen.press(MenuOnScreen.OK, RIGHT);                // in the strip RIGHT is more on either side
+            MenuOnScreen.idle(1_000);
+            assertWithMessage(side).that(device.sent).containsExactly("picture.pq.brightness=11");
+            screen.press(MenuOnScreen.BACK);
+        }
+    }
+
+    /** After OK the arrows of a choice wake when it is taken: until then they would promise what they do not do. */
+    @Test
+    public void afterOkTheArrowsOfAChoiceWakeWhenItIsTaken() {
+        assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_ARROWS, "after_ok")).isTrue();
+        start();
+        screen.settings(MenuSpec.PICTURE, "picture.memc");
+        int asleep = brightFromTheEnd(false);
+        screen.row("picture.memc").setActivated(true);
+        MenuOnScreen.idle(100);
+        assertThat(asleep).isGreaterThan(brightFromTheEnd(false) + 9);
+    }
 }

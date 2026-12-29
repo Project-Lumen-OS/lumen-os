@@ -95,6 +95,8 @@ final class MenuRowFrame extends ViewGroup {
     final View row;
     final Kind kind;
     private final Look look;
+    /** The user has LEFT and RIGHT change a value only after OK (MenuLook). */
+    private final boolean afterOk;
     private final TextPaint titleP, valueP, headP, descP;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -128,6 +130,7 @@ final class MenuRowFrame extends ViewGroup {
         this.row = row;
         this.look = look;
         this.kind = Kind.of(row);
+        this.afterOk = MenuLookPrefs.afterOk(c);
         setWillNotDraw(false);
         setFocusable(false);
         setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
@@ -179,6 +182,9 @@ final class MenuRowFrame extends ViewGroup {
         return kind == Kind.HEADER && ((HeaderRow) row).getText().length() == 0
                 && ((HeaderRow) row).getState().length() == 0;
     }
+
+    /** LEFT and RIGHT change the value of this row now: always, or once OK has taken it (MenuView). */
+    private boolean moves() { return !afterOk || row.isActivated(); }
 
     // ------------------------------------------------------------------ sizes
     private float px(float d) { return Ui.pxf(getContext(), d); }
@@ -603,8 +609,8 @@ final class MenuRowFrame extends ViewGroup {
      */
     private void drawChoice(Canvas c, ChoiceRow choice, float left, float right, float base, float cy, float f, boolean rtl) {
         float s = px(18), g = px(10);
-        drawChevron(c, left, cy, s, true, choice.canStep(-1) ? 1f : 0.3f, f);
-        drawChevron(c, right - s, cy, s, false, choice.canStep(1) ? 1f : 0.3f, f);
+        drawChevron(c, left, cy, s, true, moves() && choice.canStep(-1) ? 1f : 0.3f, f);
+        drawChevron(c, right - s, cy, s, false, moves() && choice.canStep(1) ? 1f : 0.3f, f);
         CharSequence v = valueText();
         float x = left + s + g, room = right - left - 2 * (s + g), vw = valueP.measureText(v, 0, v.length());
         if (vw <= room) {
@@ -699,7 +705,7 @@ final class MenuRowFrame extends ViewGroup {
         if (on[0] > 0f) r.set(pad + span * on[0] - th / 2f, cy - th / 2f, pad + span * on[1] + th / 2f, cy + th / 2f);
         else r.set(pad, cy - th / 2f, Math.max(pad + th, pad + span * on[1]), cy + th / 2f);
         c.drawRoundRect(r, th / 2f, th / 2f, fill);
-        if (f > 0.001f) {
+        if (f > 0.001f && moves()) {                             // the knob is there to be moved
             knobP.setColor(Theme.Color.WHITE);
             c.drawCircle(Math.max(pad + th / 2f, x), cy, px(11) * f, knobP);
         }

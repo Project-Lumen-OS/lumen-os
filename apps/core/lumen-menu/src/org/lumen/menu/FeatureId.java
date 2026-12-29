@@ -550,6 +550,8 @@ public enum FeatureId {
     SETTINGS_MENU_SIDE("settings.menu_side", FeatureKind.CHOICE, R.string.lumen_m_menu_side, Trait.OWN, Choices.SIDES),
     /** the menu's size (General, MenuLook: normal / compact, more rows on a page), a module setting of every model */
     SETTINGS_MENU_DENSITY("settings.menu_density", FeatureKind.CHOICE, R.string.lumen_m_menu_density, Trait.OWN, Choices.DENSITIES),
+    /** whether LEFT and RIGHT change the value of a row at once or only after OK (General, MenuLook: at_once / after_ok), a module setting of every model */
+    SETTINGS_MENU_ARROWS("settings.menu_arrows", FeatureKind.CHOICE, R.string.lumen_m_menu_arrows, Trait.OWN, Choices.ARROWS),
     /**
      * "Animation speed" (General): Android's three animation scales as one
      * choice, normal / fast / off (lumen-system AnimationSpeed); a module setting of every model.

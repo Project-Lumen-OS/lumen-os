@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The menu's side and size (MenuLook) and the focus page of the Image correction page -->
+<!-- The menu's side and size and what the arrows do (MenuLook) and the focus page of the Image correction page -->
 <resources>
     <string name="lumen_m_menu_side">موضع القائمة</string>
     <string name="lumen_m_menu_left">يسار</string>
@@ -7,6 +7,9 @@
     <string name="lumen_m_menu_density">حجم القائمة</string>
     <string name="lumen_m_menu_normal">عادي</string>
     <string name="lumen_m_menu_compact">مضغوط</string>
+    <string name="lumen_m_menu_arrows">الأسهم تغيّر القيمة</string>
+    <string name="lumen_m_menu_arrows_at_once">فورًا</string>
+    <string name="lumen_m_menu_arrows_after_ok">بعد OK</string>
     <string name="lumen_m_hdr_menu">القائمة</string>
     <string name="lumen_m_focus_settings">إعدادات التركيز التلقائي الذكي</string>
 </resources>

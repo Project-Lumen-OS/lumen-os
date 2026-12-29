@@ -119,6 +119,7 @@ final class ModuleScreens implements ValueSource {
         row(FeatureId.SETTINGS_POWER_ON_OFF);
         choice(FeatureId.SETTINGS_MENU_SIDE, c -> MenuLookPrefs.get(c, FeatureId.SETTINGS_MENU_SIDE), (c, v) -> MenuLookPrefs.set(c, FeatureId.SETTINGS_MENU_SIDE, v));
         choice(FeatureId.SETTINGS_MENU_DENSITY, c -> MenuLookPrefs.get(c, FeatureId.SETTINGS_MENU_DENSITY), (c, v) -> MenuLookPrefs.set(c, FeatureId.SETTINGS_MENU_DENSITY, v));
+        choice(FeatureId.SETTINGS_MENU_ARROWS, c -> MenuLookPrefs.get(c, FeatureId.SETTINGS_MENU_ARROWS), (c, v) -> MenuLookPrefs.set(c, FeatureId.SETTINGS_MENU_ARROWS, v));
         choice(FeatureId.SETTINGS_ANIM_SPEED, AnimationSpeed::get, AnimationSpeed::set);
         choice(FeatureId.SETTINGS_COLOUR_VISION, ColourVision::get, ColourVision::set);
         choice(FeatureId.SETTINGS_POWER_KEY, PowerKeyPrefs::get, PowerKeyPrefs::set);
