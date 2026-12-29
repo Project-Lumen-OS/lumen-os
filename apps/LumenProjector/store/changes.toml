@@ -1,0 +1,6 @@
+# What Lumen Store says about a version of Lumen Core on its page: a table for each version that goes out through the Store by itself, in English and Russian. Say what changes for somebody who has the version of before, out of
+# the Store or in his image. A text has 400 signs at most, or every Store refuses the whole list. storeBuild reads it (release/src/main/kotlin/org/lumen/release/store).
+
+["0.6"]
+en = "Brings the steps of the fan for the module Cooling fan. In the settings, General, you choose whether left and right change a value at once or only after OK, and on the page Sleep timer they now set a time of your own. Checked by tests, not yet on a projector. In Lumen OS Live restart with the button on this page."
+ru = "Добавляет ступени вентилятора для модуля «Вентилятор охлаждения». В настройках, в разделе «Общие», можно выбрать, меняют ли стрелки влево и вправо значение сразу или только после OK, а на странице таймера сна ими теперь задаётся своё время. Проверено тестами, на проекторе ещё нет. В Lumen OS Live перезапустите проектор кнопкой на этой странице."
