@@ -6,8 +6,10 @@ import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
 import org.lumen.release.Checkout
 import org.lumen.release.Guides
+import org.lumen.release.hex
 import org.lumen.release.publish.HubRelease
 import org.lumen.release.refusal
+import org.lumen.release.sha256
 import org.lumen.release.version
 
 /** On a day whose releases are recorded with their real signatures. */
@@ -42,7 +44,10 @@ class CatalogueMakerTest {
         assertThat(made.rows.associate { it.code to it.controller }.filterValues { it != null }.keys).containsExactly("G0100", "G0111", "H0061", "H0062", "H0063")
     }
 
-    /** An app that does not know the start writes nothing, so only the list of the newest apps has the row. The release of that day was one for a computer. */
+    /**
+     * Only the list of the newest apps has the row. Among them are those up to 1.0.17, which do not know the start: they show the row and refuse to begin. The release of that day was one for a
+     * computer.
+     */
     @Test fun `a stock that cannot start a trial says how it is started`() {
         val old = day.make().row("G0058")
         assertThat(old.start).isNull()
@@ -54,8 +59,39 @@ class CatalogueMakerTest {
         assertThat("${said["route"]} ${said["keep"]} ${said["metadata"]}").isEqualTo("\"jump\" [\"debugserver\",\"gmpf_main\"] \"cache\"")
         assertThat(said["args"].asJsonArray.map { it.asString }).contains("mma_keep=1")
         assertThat(Jump.of(Checkout.models["g0111"])).isNull()
-        for ((good, bad) in listOf("route = 'jump'" to "route = 'walk'", "wdt=60" to "wdt=60;reboot", "metadata = 'cache'" to "metadata = '../x'", "size = '" to "size = '-", "keep = '" to "keep = '/bin/x ", "[start]" to "[start]\nmore = 'x'"))
-            assertThat(refusal { Jump.of(Checkout.with("devices/g0058/model.toml") { it.replace(good, bad) }["g0058"]) }).contains("[start]")
+        for ((good, bad) in listOf("route = 'jump'" to "route = 'walk'", "wdt=60" to "wdt=60;reboot", "metadata = 'cache'" to "metadata = '../x'", "size = '" to "size = '-", "keep = '" to "keep = '/bin/x ", "[start]" to "[start]\nmore = 'x'",
+            // The app throws its whole list away for any of these.
+            "prepare=keepmmc" to "prepare=keep_mmc", "prepare=keepmmc" to "prepare=keep.mmc", "wdt=60" to "wdt=${"6".repeat(25)}", "wdt=60" to "_wdt=60", "wdt=60" to "Wdt=60", "keep = 'debugserver" to "keep = 'DebugServer",
+            "metadata = 'cache'" to "metadata = '0cache'", "metadata = 'cache'" to "metadata = 'c'", "size = '89508'" to "size = '4194305'", "build-inputs-1/" to "build..1/"))
+            assertWithMessage(bad).that(refusal { Jump.of(Checkout.with(PLAY6) { text -> text.also { assertThat(it).contains(good) }.replace(good, bad) }["g0058"]) }).contains("[start]")
+    }
+
+    /** The module lies on a release beside the images. Without it, or with another one there, every owner would be offered a start that ends in an error. */
+    @Test fun `a start is offered only while its module answers with the size and the digest of the model`() {
+        val module = "a module".encodeToByteArray()
+        val models = Checkout.with(PLAY6) { text -> text.replace("size = '89508'", "size = '${module.size}'").replace(Regex("(?m)^sha256 = '[0-9a-f]{64}'$"), "sha256 = '${sha256(module).hex()}'") }
+        // That release as one that Lumen OS Live starts.
+        day.change("play6-1.0.10") { it.with(files = it.files.filterNot { file -> file.name.endsWith("-installer.zip") }) }
+        day.images["ef0e349d937194efed50528bfb45dfe7d1b19d40796f0da08d33d1a0b1d65407"] = ImageFacts(installer = true, readsStock = true, models = listOf("G0058", "G0066", "G0080"))
+        val asked = mutableListOf<String>()
+        fun made(others: Boolean = false, answer: ByteArray?): Catalogue {
+            day.files["build-inputs-1/lumen_kexec.ko"] = answer
+            val published = object : Published by day { override fun file(tag: String, name: String) = day.file(tag, name).also { if (name.endsWith(".ko")) asked += "$tag/$name" } }
+            return CatalogueMaker(Checkout.root, models, published, day.said::add).make(1, others)
+        }
+        val offered = made(answer = module)
+        assertThat(offered.rows.filter { it.start != null }.map { it.code }).containsAtLeast("G0058", "G0066", "G0080")
+        assertWithMessage("once for all codes").that(asked).containsExactly("build-inputs-1/lumen_kexec.ko")
+        assertThat(refusal { made(answer = null) }).isEqualTo("build-inputs-1/lumen_kexec.ko is not there, and a trial starts with it")
+        for (other in listOf("a modulE", "a module of another length")) assertThat(refusal { made(answer = other.encodeToByteArray()) }).startsWith("build-inputs-1/lumen_kexec.ko has ${other.length} bytes")
+        // The other models do not wait for it.
+        val rest = made(others = true, answer = null)
+        assertThat(rest.stay).containsExactly("G0058", "G0066", "G0080")
+        assertThat(codes(rest)).contains("G0082")
+        // Nobody asks for it while no build starts by a jump.
+        asked.clear()
+        Recorded().let { CatalogueMaker(Checkout.root, models, object : Published by it { override fun file(tag: String, name: String) = it.file(tag, name).also { asked += name } }) {}.make(1) }
+        assertThat(asked.filter { it.endsWith(".ko") }).isEmpty()
     }
 
     /** What a computer wrote has no update, and its channel is not there. */
@@ -219,6 +255,7 @@ class CatalogueMakerTest {
 
     private companion object {
         const val HB = "devices/g0130/model.toml"
+        const val PLAY6 = "devices/g0058/model.toml"
         const val LEFTOVERS = "leftovers_cleared_from = '1.0.10-beta12'"
     }
 }

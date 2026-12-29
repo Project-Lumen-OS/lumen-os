@@ -96,18 +96,25 @@ data class Jump(val module: String, val size: Long, val sha256: String, val args
 
     companion object {
         const val ROUTE = "jump"
+        /** The largest module that the app loads. */
+        private const val LARGEST = 4L shl 20
         private val digest = Regex("[0-9a-f]{64}")
         private val keys = setOf("route", "module", "size", "sha256", "args", "kernels", "keep", "metadata")
 
-        /** What the table `[start]` of [model] says, null for a model whose stock starts a trial itself. The app refuses its whole list for a word that it does not understand, so each one is asked here. */
+        /**
+         * What the table `[start]` of [model] says, null for a model whose stock starts a trial itself. The app refuses its whole list, with every other model in it, for a word that it does not
+         * understand, so each one has the form here that Catalog.java of the app has for it.
+         */
         fun of(model: Model): Jump? {
             if (model.table(Model.START).isEmpty()) return null
             for (key in model.keys(Model.START)) if (key !in keys) model.refuse(Model.START, key, "is no key")
             fun one(key: String, form: Regex) = model.need(Model.START, key).also { if (!form.matches(it)) model.refuse(Model.START, key, "is not $it") }
             fun all(key: String, form: Regex) = words(model.need(Model.START, key)).also { all -> if (all.isEmpty() || all.size > 16 || !all.all(form::matches)) model.refuse(Model.START, key, "is not ${all.joinToString(" ")}") }
             one("route", Regex(ROUTE))
-            return Jump(one("module", Regex("https://github[.]com/$REPOSITORY/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+[.]ko")), one("size", Regex("[1-9][0-9]{0,6}")).toLong(), one("sha256", digest),
-                all("args", Regex("[a-z0-9_]+=[A-Za-z0-9_.]+")), all("kernels", digest), all("keep", Regex("[A-Za-z0-9_.-]+")), one("metadata", Regex("[a-z0-9_]{1,32}")))
+            val size = one("size", Regex("[1-9][0-9]{0,6}")).toLong()
+            if (size > LARGEST) model.refuse(Model.START, "size", "is more than $LARGEST")
+            return Jump(one("module", Regex("https://github[.]com/$REPOSITORY/releases/download/(?!.*[.]{2})[A-Za-z0-9._-]{1,64}/[A-Za-z0-9._-]{1,64}[.]ko")), size, one("sha256", digest),
+                all("args", Regex("[a-z][a-z0-9_]{0,23}=[A-Za-z0-9]{1,24}")), all("kernels", digest), all("keep", Regex("[a-z0-9_.-]{1,40}")), one("metadata", Regex("[a-z][a-z0-9_]{1,31}")))
         }
     }
 }

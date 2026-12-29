@@ -17,6 +17,7 @@ import org.lumen.models.Verdict
 import org.lumen.release.Certificate
 import org.lumen.release.Refused
 import org.lumen.release.SUMS
+import org.lumen.release.hex
 import org.lumen.release.need
 import org.lumen.release.offers.Released
 import org.lumen.release.offers.Whole
@@ -71,7 +72,7 @@ interface Published {
  *  - `refused_<CODE>_<stock>_en` and `_ru`: what a user reads on a stock that the owner has refused,
  *  - `profile`, `layout` and `blobs_set` are for the installer in the trial.
  *
- * And in `[start]` how a trial is started where the stock cannot do it, see [Jump].
+ * And in `[start]` how a trial is started where the stock cannot do it, see [Jump]. Its module has to be out, with the size and the digest that stand there.
  */
 class CatalogueMaker(private val root: Path, private val models: Models, private val published: Published, private val say: (String) -> Unit) {
     private val systems = StockSystem.all(root)
@@ -119,7 +120,15 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
             val named = stocks.filter { stock -> offered.any { stock.version in it.stocks }.also { if (!it && offered.isNotEmpty()) say("$code: no build is for ${stock.version} yet") } }
             if (named.isEmpty()) return@mapNotNull null.also { say("$code: there is no build, so it is not in the lists") }
             row.copy(stocks = named, refused = row.refused + UnreadStocks.of(model, row.system.maker, named.map { it.version }), note = words, builds = offered, start = row.start.takeIf { offered.any { it.delivery == Delivery.TRIAL } })
-        }
+        }.also { rows -> rows.firstNotNullOfOrNull { it.start }?.let(::answers) }
+    }
+
+    /** The app gets the module of a start from its address and refuses any other bytes. So nobody is offered a start whose module is not out, or is another one. */
+    private fun answers(start: Jump) {
+        val (tag, name) = start.module.split('/').takeLast(2)
+        val module = published.file(tag, name)
+        need(module != null) { "$tag/$name is not there, and a trial starts with it" }
+        need(module!!.size.toLong() == start.size && sha256(module).hex() == start.sha256) { "$tag/$name has ${module.size} bytes with the digest ${sha256(module).hex()}, and [${Model.START}] names ${start.size} and ${start.sha256}" }
     }
 
     /** What the files of the model say about one of its codes. Null if the owner has opened no stock of it. */
