@@ -178,7 +178,7 @@ The answer is believed by nobody: the build holds each file to the unsigned one 
 
 | job | behind | what it does |
 |---|---|---|
-| `ask` | | reads the form, names the commit, and waits until `check` and, but for a trial, `thorough` have ended well for it. If one is red the run ends here |
+| `ask` | | reads the form, refuses a model that is held back, names the commit, and waits until `check` and, but for a trial, `thorough` have ended well for it. If one is red the run ends here |
 | `build` | `lumen-build` | makes the images. Then the stage `take`: update packages, notes, sums, and a try of the publication without publishing. Nothing goes out |
 | `publish` | `lumen-release` | the stages `release` (files on GitHub, downloaded again), `ota` (the update channels, for a stable its beta channel first) and `live-catalogue` (the lists of Lumen OS Live, made of what is out now) |
 | `offers` | | asks GitHub, the channels, the lists and the site as a user does ([releaseOffersCheck](RELEASE.md#what-users-really-get)) |

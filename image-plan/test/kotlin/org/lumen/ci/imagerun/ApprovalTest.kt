@@ -200,7 +200,13 @@ internal class ApprovalTest : Ground() {
         // Somebody holds the model back since the images were made.
         host.next("open")
         refused("g0111 may not go out by the rules of today: held back with the word open in $WAVE") { host.stage("take", approval = pressed) }
+        // The first job of the button says it before it waits for anything. A trial goes nowhere, and of many models the others go out.
+        fun ask(form: String) = host.job("imageAsk", form = form, more = mapOf("LUMEN_COMMIT" to REVISION))
+        refused("held back with the word open in $WAVE: g0111") { ask(beta) }
+        ask(form("g0111", "trial"))
+        ask(form("brand-xgimi", "beta"))
         host.next("press")
+        ask(beta)
         // The button was pressed for Lumen OS Live alone, and the table of the next releases has an update for this model.
         OneHost(this, "gates-way", real = true).run {
             start(form("g0111", "beta", "live"))

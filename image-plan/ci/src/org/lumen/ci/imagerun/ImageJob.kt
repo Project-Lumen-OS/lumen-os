@@ -129,6 +129,9 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val form = ImageForm.read(raw, registry) { registry.profiles.keys.take(1) }
         need(form.approval == null, "approval is no field of a button")
         val rows = if (form.repeat != null) emptyList() else form.declared(registry)
+        // The plan says this too, but that one comes after the wait for main.
+        val held = if (!form.kind.goesOut || inputs.rehearsal) emptyList() else rows.map { it.id }.filter { rules.wave[it]?.held == true }
+        need(held.none(form::named) && (held.isEmpty() || held.size < rows.size), "held back with the word open in $WAVE: ${held.joinToString(" ")}")
         Files.createDirectories(work)
         val commit = env["LUMEN_COMMIT"]?.takeIf { it.matches(Regex("[0-9a-f]{40}")) } ?: refuse("LUMEN_COMMIT is not the full commit that is asked for")
         Files.writeString(work.resolve("outputs.txt"), "form=${ImageForm.handOn(raw, commit)}\n")
