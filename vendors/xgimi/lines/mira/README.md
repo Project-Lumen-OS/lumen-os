@@ -31,5 +31,5 @@ allow list (`image/mira_blobs_allow.txt`), each model's stock model props, wall 
 projector app needs to know of the stock (`hal/picture_modes.tsv`, `hal/stock_rows.tsv`, the AURA 3 Max has its own in `devices/g0104/hal`).
 
 Open, needs a unit: eye protection (feature.xml support_human_detect_source_type 0: what the stock switch watches), the
-stock rows Lumen has none for (flat wall adaptation, silent mode, the AURA 3 Dolby soundtrack), the HDR Vivid and IMAX Enhanced picture modes (signal modes, left out as on the X50), the f/2.0 picture modes of the AURA 3 pq database, the
+stock rows Lumen has none for (flat wall adaptation, the AURA 3 Dolby soundtrack), the HDR Vivid and IMAX Enhanced picture modes (signal modes, left out as on the X50), the f/2.0 picture modes of the AURA 3 pq database, the
 remote (remote.txt names the 3838 and c081 voice remotes, the recipe ships the RS30 3840 layout).

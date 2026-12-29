@@ -4,8 +4,8 @@
 # here, or a file of its own, once its own stock was read.
 # Product_bollywood (G0109) and Product_bollywoodpro (G0110), V1.3.1. No Dolby Vision (feature.xml support_dolby_vision false).
 # rows: the keystone after a move (displacement_autoKeystone_v5) instead of the real time keystone, the autofocus at power on (boot_focus) and after
-# a move (displacement_focus) instead of the smart autofocus.
-G0109 G0110	rows	keystone.on_move focus.on_power focus.on_move
+# a move (displacement_focus) instead of the smart autofocus, and the quiet mode (silent_mode, SystemManager 228 / 229).
+G0109 G0110	rows	keystone.on_move focus.on_power focus.on_move settings.quiet
 # absent: no zoom, no real time or curtain keystone, no screen rotation, level angles or smart focus in the tree (it has auto_keystone_ak3,
 # auxiliary_curtain_alignment, the row keystone.fit_now, and flat_wall_adapt, open, instead); the eye protection is off in Lumen (support_human_detect_source_type 0:
 # no person detection that Lumen can watch).

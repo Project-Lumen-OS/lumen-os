@@ -6,6 +6,7 @@
     "keystone.on_move": {},
     "focus.on_power": {},
     "focus.on_move": {},
+    "settings.quiet": {},
     "picture.mode": {
       "options": [
         "ai",

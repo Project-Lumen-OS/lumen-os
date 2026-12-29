@@ -4,6 +4,8 @@
     <string name="lumen_m_sound_key_tone">Звуки кнопок</string>
     <string name="lumen_m_colour_vision">Корекція кольорів</string>
     <string name="lumen_m_high_altitude">Режим великої висоти</string>
+    <string name="lumen_m_quiet">Тихий режим</string>
+    <string name="lumen_m_quiet_note">Вентилятори тихіші. Зображення може стати трохи темнішим</string>
     <string name="lumen_m_colour_vision_gray">Відтінки сірого</string>
     <string name="lumen_m_colour_vision_red_green">Червоний/зелений</string>
     <string name="lumen_m_colour_vision_green_red">Зелений/червоний</string>

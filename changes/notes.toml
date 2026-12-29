@@ -1836,6 +1836,15 @@ ru = "Настройки фокуса: автофокус при включен�
 short = ["Switches for autofocus at power-on and after moving.", "Автофокус при включении и после перемещения."]
 
 [[note]]
+id = "quiet-mode"
+day = "2026-12-29"
+for = "mira aura"
+from = "quiet-mode-1229.md"
+en = "Quiet mode in General, Advanced settings: the fans are quieter, and the picture may get a little darker."
+ru = "Тихий режим («Общие», «Расширенные настройки»): вентиляторы работают тише, а изображение может стать чуть темнее."
+short = ["Quiet mode.", "Тихий режим."]
+
+[[note]]
 id = "kd21cn-first"
 day = "2026-12-28"
 for = "n5s-ultra"

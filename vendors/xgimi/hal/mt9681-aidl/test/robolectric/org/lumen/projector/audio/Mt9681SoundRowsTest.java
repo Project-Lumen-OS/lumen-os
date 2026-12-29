@@ -82,27 +82,31 @@ public final class Mt9681SoundRowsTest extends Mt9681Evening {
         assertThat(shows(FeatureId.SETTINGS_TEMPERATURE)).isEqualTo("200 °C");
     }
 
-    @Test public void highAltitudeIsASwitchWhereTheStockHasIt() {
-        FeatureId row = FeatureId.SETTINGS_HIGH_ALTITUDE;
+    @Test public void highAltitudeIsASwitchWhereTheStockHasIt() { fans(FeatureId.SETTINGS_HIGH_ALTITUDE, "HighAltitudeMode", "g0111", "g0100", "h0062"); }
+
+    @Test public void theQuietModeIsASwitchWhereTheStockHasIt() { fans(FeatureId.SETTINGS_QUIET, "SilentMode", "g0104", "g0109", "g0110"); }
+
+    /** A switch of the fans: read, sent and read again on {@code some}, and on every other model that has it. Nobody else is asked. */
+    private void fans(FeatureId row, String call, String... some) {
         for (String m : MODELS) {
             on(m);
-            FakeVendor.answers("getHighAltitudeMode", 1);
+            FakeVendor.answers("get" + call, 1);
             FakeVendor.asked();
             if (!menu.implemented().contains(row)) {
                 assertWithMessage(m).that(shows(row)).isNull();
-                assertWithMessage(m).that(sentOf("getHighAltitudeMode")).isEmpty();
+                assertWithMessage(m).that(sentOf("get" + call)).isEmpty();
                 refused(m, choose(row, "off"), "unavailable");
                 continue;
             }
             assertWithMessage(m).that(shows(row)).isEqualTo("on");
-            done(m, choose(row, "off"), "setHighAltitudeMode 0");
-            done(m, choose(row, "on"), "setHighAltitudeMode 1");
-            FakeVendor.stubborn("setHighAltitudeMode", true);
+            done(m, choose(row, "off"), "set" + call + " 0");
+            done(m, choose(row, "on"), "set" + call + " 1");
+            FakeVendor.stubborn("set" + call, true);
             Result r = choose(row, "off");
             assertWithMessage(m).that(r.after.get(row)).isEqualTo("on");
-            failed(m, r, "setHighAltitudeMode 0");
+            failed(m, r, "set" + call + " 0");
         }
-        for (String m : List.of("g0111", "g0100", "h0062")) {
+        for (String m : some) {
             on(m);
             assertThat(menu.implemented()).contains(row);
         }

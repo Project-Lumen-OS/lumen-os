@@ -57,7 +57,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
             "Display 173", "Display 175", "Display 205", "Display 203", "Display 206", "Display 204", "GmTv 17", "GmTv 18", "GmTv 19", "GmTv 20", "GmTv 21", "GmTv 22",
             "GmTv 23", "GmTv 24", "GmTv 25", "GmTv 26", "GmTv 27", "GmTv 28", "GmTv 29", "GmTv 30", "GmTv 45", "GmTv 49", "GmTv 113", "GmTv 114", "GmTv 115", "GmTv 116",
             "GmTv 119", "GmTv 112", "GmTv 120", "GmTv 121", "GmTv 129", "GmTv 130", "GmTv 156", "GmTv 157", "GmTv 160", "GmTv 161", "GmTv 174", "GmTv 175",
-            "GmTv 180", "GmTv 179", "GmTv 182", "GmTv 181", "GmTv 197", "GmTv 198", "GmTv 199", "GmTv 200", "System 226", "System 227", "System 220", "System 221",
+            "GmTv 180", "GmTv 179", "GmTv 182", "GmTv 181", "GmTv 197", "GmTv 198", "GmTv 199", "GmTv 200", "System 226", "System 227", "System 228", "System 229", "System 220", "System 221",
             "System 210", "System 211", "System 212", "System 213", "System 218", "System 219"};
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")

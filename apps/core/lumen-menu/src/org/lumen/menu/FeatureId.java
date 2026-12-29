@@ -478,6 +478,11 @@ public enum FeatureId {
      */
     SETTINGS_HIGH_ALTITUDE("settings.high_altitude", FeatureKind.TOGGLE, R.string.lumen_m_high_altitude),
     /**
+     * quiet mode: the vendor takes its quiet fan table and its light table for it (the stock General advanced page silent_mode
+     * switch, MoreRepository.setSilentMode: SystemManager setSilentMode / getSilentMode)
+     */
+    SETTINGS_QUIET("settings.quiet", FeatureKind.TOGGLE, R.string.lumen_m_quiet, line(R.string.lumen_m_quiet_note)),
+    /**
      * the stock General page serial port control (serial_port_control_state_diana): a USB
      * to RS-232 adapter drives the projector; the vendor service owns the port, the rows are its stock switches
      */

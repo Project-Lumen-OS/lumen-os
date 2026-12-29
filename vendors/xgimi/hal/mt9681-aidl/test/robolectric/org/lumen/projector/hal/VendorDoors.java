@@ -9,6 +9,7 @@ import org.lumen.projector.parts.boost.BoostGmpf;
 import org.lumen.projector.parts.darkscene.DarkSceneGmpf;
 import org.lumen.projector.parts.lensmemory.LensMemoryGmpf;
 import org.lumen.projector.parts.pantilt.PanTiltGmpf;
+import org.lumen.projector.parts.quiet.QuietGmpf;
 import org.lumen.projector.parts.rotation.RotationGmpf;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.xgimi.serial.SerialFlag;
@@ -34,6 +35,7 @@ final class VendorDoors {
         final CaptureGmpf capture = new CaptureGmpf();
         final BoostGmpf boost = new BoostGmpf();
         final AltitudeGmpf altitude = new AltitudeGmpf();
+        final QuietGmpf quiet = new QuietGmpf();
         final DarkSceneGmpf dark = new DarkSceneGmpf();
         final ZoomGmpf zoom = new ZoomGmpf();
         final LensMemoryGmpf memory = new LensMemoryGmpf();
@@ -479,6 +481,8 @@ final class VendorDoors {
     private static void parts() {
         door("getHighAltitudeMode", "", "settings.high_altitude", (a, v) -> a.altitude.highAltitude());
         flag("setHighAltitudeMode", "#", "settings.high_altitude", (a, v) -> a.altitude.highAltitudeSet(on(v)));
+        door("getSilentMode", "", "settings.quiet", (a, v) -> a.quiet.quiet());
+        flag("setSilentMode", "#", "settings.quiet", (a, v) -> a.quiet.quietSet(on(v)));
         door("resetDynamicBlackSubtitleRegion", "", "picture.db_page.reset", (a, v) -> a.dark.subtitleMaskReset());
         String[] masks = {"picture.db_page.subtitle_top", "picture.db_page.subtitle_bottom"};
         for (int i = 0; i < masks.length; i++) {

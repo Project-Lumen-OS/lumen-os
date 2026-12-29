@@ -4,6 +4,8 @@
     <string name="lumen_m_sound_key_tone">Sons dos botões</string>
     <string name="lumen_m_colour_vision">Visão de cores</string>
     <string name="lumen_m_high_altitude">Modo de alta altitude</string>
+    <string name="lumen_m_quiet">Modo silencioso</string>
+    <string name="lumen_m_quiet_note">Ventoinhas mais silenciosas. A imagem pode ficar um pouco mais escura</string>
     <string name="lumen_m_colour_vision_gray">Tons de cinza</string>
     <string name="lumen_m_colour_vision_red_green">Vermelho/verde</string>
     <string name="lumen_m_colour_vision_green_red">Verde/vermelho</string>

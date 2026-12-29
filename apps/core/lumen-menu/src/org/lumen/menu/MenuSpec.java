@@ -309,7 +309,7 @@ public final class MenuSpec {
             page(FeatureId.SETTINGS_POWER_ON_OFF, group(null, FeatureId.POWER_ON_MUSIC,
                     FeatureId.POWER_ON_AC)),
             page(FeatureId.SETTINGS_ADVANCED, group(null, FeatureId.SETTINGS_POWER_ON_OFF,
-                    FeatureId.SETTINGS_HIGH_ALTITUDE)));
+                    FeatureId.SETTINGS_HIGH_ALTITUDE, FeatureId.SETTINGS_QUIET)));
 
     /** The page and the section that list a row, the first one where two do. */
     private static final Map<FeatureId, FeatureId> PAGE_OF = byRow(PAGES);

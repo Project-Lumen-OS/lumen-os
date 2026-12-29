@@ -259,6 +259,8 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_SCREEN_ROTATION(GmpfIface.SYSTEM, 134, "setScreenRotation", "5..6,f:0.5..90", null),
     SET_HIGH_ALTITUDE_MODE(GmpfIface.SYSTEM, 226, "setHighAltitudeMode", "0..1", null),
     GET_HIGH_ALTITUDE_MODE(GmpfIface.SYSTEM, 227, "getHighAltitudeMode", "-", null),
+    SET_SILENT_MODE(GmpfIface.SYSTEM, 228, "setSilentMode", "0..1", null),
+    GET_SILENT_MODE(GmpfIface.SYSTEM, 229, "getSilentMode", "-", null),
     SET_SYSTEM_CALLBACK(GmpfIface.SYSTEM, 1, "setSystemCallback", null, null),
     SET_CONSOLE_ID(GmpfIface.SYSTEM, 208, "setConsoleID", "s:1,0..20", null),
     GET_CONSOLE_ID(GmpfIface.SYSTEM, 209, "getConsoleID", "-", null),

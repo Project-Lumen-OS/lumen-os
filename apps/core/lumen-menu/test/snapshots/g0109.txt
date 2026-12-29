@@ -173,6 +173,7 @@ page settings.power_on_off
   toggle power.on_ac
 page settings.advanced
   page settings.power_on_off
+  toggle settings.quiet
 page picture.settings
   choice picture.custom_base [sport, cinema, gorgeous, eye_care]
   -- basic
