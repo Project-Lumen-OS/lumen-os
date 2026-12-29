@@ -32,4 +32,16 @@ public final class TvEventsTest {
             assertThat(TvEvents.status(s)).isEqualTo(-1);
         }
     }
+
+    /** As the vendor of a G0147 names it, and as the audio keys had it. */
+    @Test
+    void cable() {
+        assertThat(TvEvents.cable("deviceId:1,state:1", true)).isEqualTo(1);
+        assertThat(TvEvents.cable("x:23,state:0", false)).isEqualTo(23);
+        assertThat(TvEvents.cable("deviceId:1,state:1", false)).isEqualTo(TvEvents.NO_SOURCE);
+        assertThat(TvEvents.cable("deviceId:1,state:0", true)).isEqualTo(TvEvents.NO_SOURCE);
+        for (String s : new String[] {"status:3", "deviceId:1", "deviceId,state:1", "deviceId:one,state:1", "deviceId:1,mode:1", "", null}) {
+            assertThat(TvEvents.cable(s, true)).isEqualTo(TvEvents.NO_SOURCE);
+        }
+    }
 }

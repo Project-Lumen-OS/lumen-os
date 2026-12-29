@@ -2126,3 +2126,11 @@ from = "jmgo-volume-1230.md"
 en = "The volume keys should now change how loud the projector really is. Before, the bar on the screen moved, but the sound stayed equally loud. Nobody has tried it on a projector yet, so please write how it went."
 ru = "Кнопки громкости теперь должны менять громкость самого проектора. Раньше ползунок на экране двигался, а звук оставался таким же громким. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
 short = ["The volume keys change the sound. Not tried yet.", "Кнопки громкости меняют звук. Не проверено."]
+
+[[note]]
+id = "z6x-hdmi-silent"
+day = "2026-12-30"
+for = "z6xpro"
+from = "hdmi-silent-source-1230.md"
+en = "HDMI on this projector can stay at \"No signal\" although the same device works in the system of XGIMI. The cause is not found yet, and this version does not repair it. Worth a try: connect the device and switch it on before Lumen OS starts, or set \"HDMI mode\" to Compatible and back. If it stays at \"No signal\", wait 20 seconds and send a report before you restart the projector. It now says what the HDMI input of the projector sees."
+ru = "HDMI на этом проекторе может оставаться без сигнала, хотя в системе XGIMI то же устройство работает. Причина пока не найдена, и эта версия её не устраняет. Попробуйте подключить и включить устройство до запуска Lumen OS или переключить «Режим HDMI» на «Совместимый» и обратно. Если надпись «Нет сигнала» осталась, подождите 20 секунд и отправьте отчёт до перезапуска проектора. Теперь в нём видно, что происходит на HDMI-входе проектора."

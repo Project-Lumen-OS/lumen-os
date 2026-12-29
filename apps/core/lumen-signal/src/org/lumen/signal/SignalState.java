@@ -197,6 +197,17 @@ public final class SignalState {
         step();
     }
 
+    /**
+     * The receiver looks at every input once, and nobody here waits for what it sees: the image's bridge writes that down for the problem report
+     * (image/lumen_hdmirx.sh, ports.txt). Nothing on a model without a receiver and without an HDMI input on screen.
+     */
+    void lookAtInputs() {
+        if (!hasReceiver()) return;
+        receiver.look();
+        keepUntil = host.now() + KEEP_MS;
+        step();
+    }
+
     // ------------------------------------------------------------------ clients on any other thread
 
     /** {@code client} wants {@code need} for {@link #LEASE_MS} more. */

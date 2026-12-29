@@ -2546,3 +2546,17 @@ rights: a failure counts as done
 rights: Google of the image asked too
 -case "$word" in ''|builtin) exit 0 ;; esac
 +
+
+== apps/core/lumen-signal/image/lumen_hdmirx.sh
+hdmirx: every question of the panel is written down
+-*-look[0-9]) look=${req##*-look} ;; *) look= ;; esac
++*-look[0-9]) look=${req##*-look} ;; *) look=0 ;; esac
+hdmirx: a look without a cable covers the one with it
+-{ before; ports; }
++{ ports; }
+hdmirx: the looks grow without an end
+-if (look[i] > n - keep) print
++print
+hdmirx: the third block of an EDID is left out
+-(substr(hex, 3 * 132 + 1, 6) == " E2 78" ? byte(134) : byte(126))
++byte(126)

@@ -194,6 +194,11 @@ public final class SignalPanel {
         });
     }
 
+    /** Nothing comes from the source of the HDMI input on screen (lumen-hdmi HdmiRelink.onNoSignal, any thread): {@link SignalState#lookAtInputs}. */
+    public static void onNoSignal() {
+        MAIN.post(() -> { if (sState != null) sState.lookAtInputs(); });
+    }
+
     /** Shows {@code mode}; a popup card gets its time again. */
     private static void apply(PanelMode mode) {
         show(mode);

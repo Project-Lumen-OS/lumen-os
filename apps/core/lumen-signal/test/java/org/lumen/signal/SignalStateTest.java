@@ -890,6 +890,27 @@ class SignalStateTest {
         assertWithMessage("another port's report").that(sim.state.readReceiver(1_000, 9_000)).isNull();
     }
 
+    /** Nothing comes from the source: the receiver looks once, no vendor call is made for it, and then everything rests again. */
+    @Test
+    void theReceiverLooksOnceAtASilentInput() {
+        sim.input(0, 0, 0);
+        sim.report = null;
+        sim.state.lookAtInputs();
+        sim.run(20_000);
+        assertThat(sim.dumps).hasSize(1);
+        assertWithMessage("HDMI 1 of this model").that(sim.silent).containsExactly(2);
+        assertThat(sim.calls).isEmpty();
+        assertThat(sim.idle()).isTrue();
+        sim.port = 0;
+        sim.state.lookAtInputs();
+        sim.run(20_000);
+        assertWithMessage("over the apps").that(sim.dumps).hasSize(1);
+        Sim plain = new Sim(Sim.rows(EnumSet.of(SignalItem.HDMI_INFO), ""));
+        plain.state.lookAtInputs();
+        plain.run(20_000);
+        assertWithMessage("no receiver on this model").that(plain.asks).isEmpty();
+    }
+
     // ---- the model's rows
 
     @Test

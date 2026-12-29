@@ -35,9 +35,13 @@ final class ReceiverReport {
     /** an open request is given up after this (HdmiRxBridge answers within its own limit) */
     static final long LOST_MS = 10_000L;
 
+    /** No port of the receiver. */
+    static final int NO_PORT = -1;
+
     /** One question to the image's bridge; the answer comes later on the same thread. */
     interface Bridge {
-        void ask(Consumer<Answer> cb);
+        /** {@code silent}: the bridge also writes down for the problem report what every port sees, because nothing comes on this one; {@link #NO_PORT} = no. */
+        void ask(int silent, Consumer<Answer> cb);
     }
 
     /** What the bridge said: a report, nothing, or that it is busy. */
@@ -59,12 +63,14 @@ final class ReceiverReport {
     /** the signal now (null = no HDMI input on screen), since when, and its MStar port (-1 = not in the model's map) */
     private String key;
     private long since;
-    private int port = -1;
+    private int port = NO_PORT;
     /** the open request: its number (0 = none), its signal and time (-1 = nobody asked yet), and whether it was busy */
     private long open, seq;
     private String openFor;
     private long openAt = -1;
     private boolean busy;
+    /** the next request writes down what the ports see ({@link #look}), the open one does */
+    private boolean look, openLook;
     /** the last answer: for which signal, when, the report (null = it failed), and how many failed in a row for it */
     private String readFor;
     private long readAt;
@@ -89,7 +95,8 @@ final class ReceiverReport {
     /** Nobody wants it any more: forget everything, a late answer is dropped. */
     void reset() {
         key = null;
-        port = -1;
+        port = NO_PORT;
+        look = false;
         open = 0;
         openAt = -1;
         busy = false;
@@ -101,8 +108,11 @@ final class ReceiverReport {
     /** One report at most {@code maxAge} old for the signal on screen, null when there is none (no input, no answer). */
     void ask(long maxAge, Consumer<HdmiRxInfo> cb) { asked.add(new Asked(maxAge, cb)); }
 
-    /** Somebody still waits for an answer. */
-    boolean awaited() { return !asked.isEmpty(); }
+    /** Nothing comes from the input on screen: a request of its own has the bridge write down what the ports see. Its report is for nobody. */
+    void look() { look = true; }
+
+    /** Somebody still waits for an answer, or a look has not gone out. */
+    boolean awaited() { return look || !asked.isEmpty(); }
 
     /**
      * Serves who asked and sends the request that is due. {@code every}: the period of the standing needs
@@ -112,12 +122,15 @@ final class ReceiverReport {
         long now = clock.getAsLong();
         if (open != 0 && now - openAt >= LOST_MS) answered(open, Answer.NONE);
         serve(now);
+        if (key == null || port < 0) look = false;                         // no input on screen, or one that is not in the model's map
         if (!due(every, now)) return;
         final long id = open = ++seq;
         openFor = key;
         openAt = now;
         busy = false;
-        bridge.ask(a -> {
+        openLook = look;
+        look = false;
+        bridge.ask(openLook ? port : NO_PORT, a -> {
             answered(id, a);
             changed.run();
         });
@@ -140,7 +153,7 @@ final class ReceiverReport {
 
     private boolean due(long every, long now) {
         if (key == null || open != 0 || (openAt >= 0 && now - openAt < GAP_MS)) return false;
-        if (!asked.isEmpty()) return true;
+        if (awaited()) return true;
         if (every == Need.NEVER) return false;
         if (busy || openAt < 0) return true;                               // no answer yet, or nobody asked before
         if (!current()) return now - since >= SETTLE_MS;                   // a new signal, once it is stable
@@ -153,6 +166,7 @@ final class ReceiverReport {
         open = 0;
         if (a == Answer.BUSY) {
             busy = true;
+            look |= openLook;
             return;
         }
         if (!openFor.equals(key)) return;                                  // the signal changed while it was asked

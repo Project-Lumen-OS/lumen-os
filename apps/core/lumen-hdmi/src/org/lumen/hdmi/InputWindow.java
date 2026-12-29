@@ -323,7 +323,7 @@ public final class InputWindow {
     }
 
     /** The port of a vendor source, {@link #NONE} for a source that is no port. */
-    private int portOf(int vendorSource) {
+    int portOf(int vendorSource) {
         Host h = host;
         if (h == null || vendorSource <= MEDIA) return NONE;
         for (int p = 1; p <= MAX_PORT; p++) if (h.sourceOf(p) == vendorSource) return p;
