@@ -48,13 +48,17 @@ catalogue
     settings.licences action wide/small/round
     settings.system action wide/small/round
   keystone
+    keystone.ak_now action wide/small/round
     keystone section wide/small/round
+    zoom.digital action wide/small/round
+    keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round
     focus.settings action wide/small/round
     focus.smart toggle small/wide/round
     keystone.realtime toggle small/wide/round
     keystone.on_power toggle small/wide/round
+    keystone.rotation action wide/small/round
     keystone.restore action wide/small/round
     projection.mode choice wide/small/round
     projection.rear toggle small/wide/round
@@ -153,11 +157,11 @@ catalogue
     projection section wide/small/round
   game
     game section wide/small/round
-default tiles [theme round, edit round, general round, picture wide, keystone small, sound small, input wide, focus small, bluetooth small, game wide, network small, mirroring small, eye small, lamp slider]
+default tiles [theme round, edit round, general round, keystone.ak_now wide, keystone small, zoom.digital small, picture wide, sound small, focus small, input wide, bluetooth small, network small, game wide, mirroring small, eye small, lamp slider]
 top [theme round, edit round, general round]
-148+120 tiles [picture wide, keystone small, sound small]
-284+120 tiles [input wide, focus small, bluetooth small]
-420+120 tiles [game wide, network small, mirroring small]
-556+120 tiles [eye small]
+148+120 tiles [keystone.ak_now wide, keystone small, zoom.digital small]
+284+120 tiles [picture wide, sound small, focus small]
+420+120 tiles [input wide, bluetooth small, network small]
+556+120 tiles [game wide, mirroring small, eye small]
 698+96 slider [lamp slider]
 height 836

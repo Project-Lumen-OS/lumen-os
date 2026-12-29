@@ -38,19 +38,18 @@ The way of a corner, from the files of v3.2.1 (the same as on the Play 6):
 4. The SurfaceFlinger of the stock system reads the corners and bends what it draws, the interface. Lumen OS replaces it, and `lineage/patches/sf` does the same in ours.
    A video on its own plane is not in that picture, so it is bent once, in step 2.
 
-The patch bends for the type 1 (`vendor.mstar.trapezoidCorrect.type`, four corners), the default of `trapezoidServer` by the text of its log. A unit can have another one stored,
-and nobody has read it on a G0147.
+The patch bends for the type 1 (`vendor.mstar.trapezoidCorrect.type`, four corners), the default of `trapezoidServer` by the text of its log. A G0147 on its stock v3.2.1 says 1, with
+`vendor.mstar.trapezoid.enable` 1, no `vendor.mstar.hwc.glcomposite`, and corners in the four offsets (`getprop` in a user report). The vendor also asks for the drawing engine `threaded`
+(`debug.renderengine.backend` in its `build.prop`). Android 14 has none of this name and takes Skia, which is where the patch is.
 In a log of a unit that works stands `Lumen keystone on: lt ... rt ... rb ... lb ...`.
 
-**Today only the video moves.** The recorded base `arm32` is built without the patch (`lineage/bases/recorded.tsv`), so step 4 is missing. The first owner saw both sides of it on 1.0.10-beta1: the interface stays as it is, and a picture
-that is cast (Miracast) is bent. The log of his unit has the steps 1 to 3, in 1920 x 1080: `ManualKst point=120,162,1919,0,0,1079,1919,1079`, `setTrapezoidAllPoints`, `refreshTrapezoidOsd set 127`, and
+**The interface moves with the base `arm32` of 29.12.2026, and no projector has tried it yet.** The base before had no patch, so step 4 was missing. The first owner saw both sides of it on 1.0.10-beta1: the interface stayed as it was,
+and a picture that is cast (Miracast) was bent. The log of his unit has the steps 1 to 3, in 1920 x 1080: `ManualKst point=120,162,1919,0,0,1079,1919,1079`, `setTrapezoidAllPoints`, `refreshTrapezoidOsd set 127`, and
 `Trapezoid Correct trigger to refresh osd offset!` of the HWC. The vendor stores every corner (`kst_data`).
 
-- **What sets corners is off** until a base with the patch is recorded: `keystone.ak_now`, `keystone.manual`, `keystone.rotation` and `zoom.digital` (`menu.json`, `hal/model_features.tsv`, `app/LumenProjector.parts`).
-  Then `./gradlew :image-plan:modelRules` asks for them back.
-- **What takes corners away stays.** `keystone.restore` puts the full frame into the store of the vendor. `keystone.realtime` and `keystone.on_power` are switches of the vendor, which corrects by itself while they are on, whatever
-  Lumen shows, and opens its correction screen for it. Lumen does not switch them off by itself, for they are settings of the XGIMI system too. The first setup shows none of these rows.
-- What is in the store counts in the XGIMI system as well, whose keystone reset puts the picture back, and for the interface of Lumen OS from the first base with the patch on.
+- What is in the store counts from the first start on, also what was set in the XGIMI system or on 1.0.10-beta1. `keystone.restore` puts the full frame into it, in the XGIMI system too.
+- `keystone.realtime` and `keystone.on_power` are switches of the vendor, which corrects by itself while they are on and opens its correction screen for it.
+- `./gradlew :image-plan:modelRules` holds the rows to the base: on one without the patch they would have to go.
 
 Not proven: the video of HDMI, which was black on his unit; whether the two switches are on there; whether the reset also puts the counted step of the digital zoom back to 0. By the files it stores the full frame.
 
@@ -111,13 +110,15 @@ Not proven: the video of HDMI, which was black on his unit; whether the two swit
 - An install for good. The official package has everything that a way back needs but the address of a recovery file
   (`XGIMI_GOATELEGANT_XP05A3.bin`), and the free space of super on a unit was never read.
 
-## Not proven, for no unit has started it
-- The boot of the line image in 1.34 GiB RAM, and how smooth the menu is there. The stock has the same limits for 1.5 and 2 GB
+## Started by its first owner, and what is not proven
+Its first owner runs it since 29.12.2026, on 1.0.10-beta1. So the image of the line starts in 1.34 GiB RAM, and a picture that is cast comes. His HDMI was black.
+
+- How smooth the menu is with that memory. The stock has the same limits for 1.5 and 2 GB
   (32 cached processes, the lmkd and dalvik lines), so Lumen has none of its own for it.
 - The remote pairing, the picture mode values, the digital zoom (what 97 and 98 answer without a motor) and the corners on the vendor.
 
-**What a first start asks, in this order:** does a picture come within ten minutes; does the fan turn; does the picture go dark when somebody
-walks in front of the lens; does the remote connect, also after a restart into Lumen OS Live; four corners: the frame lies on the edge of the picture;
+**What a start on a new base asks, in this order:** does a picture come within ten minutes; does the fan turn; does the picture go dark when somebody
+walks in front of the lens; does the remote connect, also after a restart into Lumen OS Live; four corners: the frame lies on the edge of the picture, and the menu moves with it; auto keystone, rotation;
 zoom, each way; picture modes Bright and Movie, colour temperature Balanced; a game mode over HDMI at top speed; sleep and wake.
 
 **Why it is safe to try:** Lumen OS Live writes into the user data and into no partition of the stock system, and it starts once. One store it shares with the stock, as on every

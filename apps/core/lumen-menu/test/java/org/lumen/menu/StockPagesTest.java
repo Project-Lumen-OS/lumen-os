@@ -329,9 +329,9 @@ final class StockPagesTest {
         for (String tree : trees(x, page(x, MenuSpec.PICTURE), PICTURE_TREES)) notDenied(x, denied, PICTURE, (List<?>) ((Map<?, ?>) PICTURE_TREES.get(tree)).get("image"));
     }
 
-    /** The node zoom_and_move is the lens with the digital steps behind it, and the digital steps alone where the lens has no motor, also while Lumen does not drive them. */
+    /** The node zoom_and_move is the lens with the digital steps behind it, and the digital steps alone where the lens has no motor. */
     private static String shown(Model x, String id) {
-        return id.equals("zoom") && !x.menu.has(FeatureId.ZOOM) && !x.denied().contains("zoom.digital") ? "zoom.digital" : id;
+        return id.equals("zoom") && !x.menu.has(FeatureId.ZOOM) && x.menu.has(FeatureId.ZOOM_DIGITAL) ? "zoom.digital" : id;
     }
 
     private static void notDenied(Model x, Set<String> denied, Map<String, Meaning> of, List<?> nodes) {

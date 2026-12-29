@@ -106,11 +106,15 @@ public final class AidlGuardTest {
         assertThrows(IllegalArgumentException.class, () -> new KstPoint().set(KstPoint.TR, 3839, 0));
     }
 
-    /** Its vendor bends the video by corners of its own store, so what takes them away goes out, and Turbo can ask whether there are any. */
-    @Test public void theZ6xProSetsNoCornerAndTakesThemAway() throws Exception {
+    /** The corners lie in the store of its vendor, which bends the video by them itself: they are set, read for Turbo and taken away, and what the vendor starts by itself can be switched off. */
+    @Test public void theZ6xProSetsItsCornersAndTakesThemAway() throws Exception {
         on("G0147");
-        guard.never("a corner", v -> g.applyKeystonePoints(KstPoint.fullFrame()));
-        guard.never("the auto keystone", v -> g.autoKst());
+        guard.only("setCorrectKeystoneFullPiont(0, *", to(0, 1919), v -> {
+            KstPoint p = KstPoint.fullFrame();
+            p.set(KstPoint.TL, v, 0);
+            g.applyKeystonePoints(p);
+        });
+        guard.sends("autoKst()", v -> g.autoKst());
         guard.sends("getCorrectKeystoneFullPiont(0)", v -> g.getKeystonePoints());
         guard.sends("correctKeystoneReset(0); getCurrentKeystoneMode()", v -> g.resetKeystoneStock());
         guard.sends("setAccTriggerAK(0)", v -> g.setMoveAk(false));

@@ -156,13 +156,12 @@ another chip. Do not put the firmware of one onto the other.
 
 - **Lumen OS Live only.** Steps 1 to 6 above are all there is. You cannot install Lumen OS permanently on this model, and
   there are no updates over the air: for a newer version prepare Lumen OS Live again.
-- **It is a beta that nobody has started on this projector yet.** Its settings were read from the XGIMI firmware V3.2.1,
-  and everything was checked on a computer. The projector has less memory than the Z9X HB, so expect the first start to take several
+- **It is a young beta.** Its first owner runs it since 29 December 2026. Its settings were read from the XGIMI firmware V3.2.1, and
+  most of them were checked only on a computer. The projector has less memory than the Z9X HB, so expect the first start to take several
   minutes and the menu to be slower.
-- **Keystone, picture rotation and digital zoom are not there yet.** Lumen OS cannot move the menu with them on this projector, so it does not show
-  them. Place the projector straight in front of the screen. Corners from before, also from the XGIMI system, still bend a video that you cast to
-  the projector. If it is crooked, switch **Real-time keystone** and **Auto keystone at power-on** off and choose **Restore screen to default**.
-  This changes the same settings in the XGIMI system.
+- **Keystone, picture rotation and digital zoom** should move the menu and the video. Nobody has tried that on this projector yet, and in
+  1.0.10-beta1 only a video that you cast moved. Corners from before, also from the XGIMI system, count from the first start on. If the picture
+  is crooked, choose **Restore screen to default**. This changes the same setting in the XGIMI system.
 - **At the first start** stay beside the projector. Look whether the fan runs, whether the picture goes dark when somebody
   walks in front of the lens, and whether the remote connects.
 - **The way back is a restart.** Nothing of the XGIMI system is replaced. If Lumen OS does not come up, the projector restarts by itself

@@ -35,7 +35,7 @@ public final class AidlSessionTest extends GmpfSession {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
         FakeServices.hash = GmpfHash.HB;
         prop(HashRule.FIRMWARE_PROP, "v6.16.24");
-        // the Z6X Pro of another test has no keystone
+        // another test may have been a model whose hardware is another one
         for (AidlFeatures.F f : AidlFeatures.F.values()) ReflectionHelpers.setField(f, "offByModel", false);
         unlocked(true);
     }
