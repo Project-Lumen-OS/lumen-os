@@ -238,6 +238,7 @@ Screen Mirroring
 SD
 SDK
 SDR
+Settings	# the gear key of a JMGO remote
 Setup
 SIDEBAND
 Signal

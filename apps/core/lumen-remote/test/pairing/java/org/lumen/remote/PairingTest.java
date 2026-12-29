@@ -606,4 +606,62 @@ final class PairingTest {
             checkpoint(s, "25s");
         });
     }
+
+    /**
+     * The remote of a JMGO: no mark, no appearance that a stock would ask for, and flags that say General at most. Its stock takes every advertisement
+     * with its exact name for one of a remote whose keys are held.
+     */
+    private static World.Remote jmgo(boolean bonded) {
+        World.setupDone(true);
+        World.ownName = "JMGO N5S Ultra Max";
+        World.remoteNames = new String[] {"RemoteControl", "JMGO Controller"};
+        World.props.put("ro.lumen.remote.pair", "settings_menu");
+        World.Remote r = bonded ? World.bondedRemote("C0:00:00:00:00:46", "JMGO Controller", 0x0525, 0x0001, false)
+                : World.remote("C0:00:00:00:00:46", "JMGO Controller", 0x0525, 0x0001);
+        r.flags = 0x06;
+        r.hidUuid = false;
+        return r;
+    }
+
+    static {
+        sc("S46", "JMGO: the bonded remote was paired with the system of the maker, its advert says General and no service", s -> {
+            World.Remote r = jmgo(true);
+            s.start();
+            World.run(12_000);
+            r.lostKeys = true;
+            r.sleeping = false;
+            World.pairingMode(r, true);
+            World.run(30_000);
+            checkpoint(s, "42s");
+        });
+        sc("S47", "JMGO: after the setup, nothing bonded, its advert has neither a discoverable mode nor a service", s -> {
+            World.Remote r = jmgo(false);
+            r.flags = 0x04;
+            s.start();
+            World.run(5_000);
+            World.pairingMode(r, true);
+            World.run(20_000);
+            checkpoint(s, "25s");
+        });
+        sc("S48", "JMGO: the bonded remote only wakes: its bond stays", s -> {
+            World.Remote r = jmgo(true);
+            s.start();
+            World.run(12_000);
+            r.sleeping = false;
+            World.pairingMode(r, true);
+            World.run(2_000);
+            World.pairingMode(r, false);
+            World.linkUp(World.device(r.addr));
+            World.run(20_000);
+            checkpoint(s, "34s");
+        });
+        sc("S49", "JMGO: Pair remote says which keys its own remote has", s -> {
+            jmgo(false);
+            s.start();
+            World.run(5_000);
+            s.pair();
+            World.run(1_000);
+            checkpoint(s, "6s");
+        });
+    }
 }

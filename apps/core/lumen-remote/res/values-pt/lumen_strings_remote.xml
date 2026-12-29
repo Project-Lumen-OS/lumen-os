@@ -5,6 +5,7 @@
     <string name="lumen_remote_pairing">Pareando o controle remoto…</string>
     <string name="lumen_remote_pair_searching">Procurando o controle remoto…</string>
     <string name="lumen_remote_pair_hint">Mantenha Voltar e Início pressionados no controle remoto</string>
+    <string name="lumen_remote_pair_hint_menu">Mantenha Configurações e Menu pressionados no controle remoto</string>
     <string name="lumen_remote_pair_window">Procurando por 2 minutos</string>
     <string name="lumen_remote_pair_not_found">Controle remoto não encontrado</string>
     <string name="lumen_remote_pair_failed">Não foi possível parear o controle remoto</string>

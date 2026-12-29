@@ -104,6 +104,7 @@
     <string name="name_hint">이름(최대 32자)</string>
     <string name="remote_not_found">리모컨을 찾을 수 없음</string>
     <string name="remote_not_found_hint">새 건전지를 넣고 리모컨을 프로젝터 가까이 가져간 다음 뒤로 버튼과 홈 버튼을 다시 3초 동안 누르세요.</string>
+    <string name="remote_not_found_hint_menu">새 건전지를 넣고 리모컨을 프로젝터 가까이 가져간 다음 설정 버튼과 메뉴 버튼을 다시 함께 길게 누르세요.</string>
     <string name="action_search_again">다시 찾기</string>
     <string name="net_nearby">주변 Wi-Fi 네트워크</string>
     <string name="net_secured">보안 네트워크</string>

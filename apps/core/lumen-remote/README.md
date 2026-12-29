@@ -113,7 +113,11 @@ In the menu it is the row "Remote buttons" beside the pairing row (`settings.rem
   a remote that does not pair on a new model shows there which rule refused it.
 - The user-started window (Settings "Pair remote", the X50 menu row, 120 s): also an XGIMI name with RC / REMOTE /
   HID / Limited, and any Bluetooth LE HID remote or keyboard in pairing mode.
-- Pairing keys: Home + Back held until the light blinks (every `ble_remote` row; the table's `combo` column).
+- The remotes of another maker (`RemoteHost.remoteNames`, such as `JMGO Controller`): an advert whose own name is exactly one of them is a remote whose
+  keys are held, whatever its flags and services are, and an old bond of it goes, as for the marks above. This is the rule of JMGO's stock (hippo
+  `RemoteControlRepo`): it looks at nothing but the name. Scenarios S46 to S49.
+- Pairing keys: Home + Back held until the light blinks (every `ble_remote` row; the table's `combo` column). An image whose projector has a remote with
+  other keys says so in `ro.lumen.remote.pair` (`PairKeys` of lumen-remote-art): `settings_menu` for JMGO. The texts and the picture follow.
 - Any XGIMI remote pairs with any projector: the rules depend on the table only, never on the model.
 
 ## Trial (DSU, empty data)

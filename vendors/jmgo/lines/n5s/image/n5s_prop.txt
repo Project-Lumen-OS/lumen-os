@@ -33,6 +33,8 @@ ro.product.product.model=@NAME@
 +ro.lumen.version_code=@VC@
 +ro.lumen.ota.gate=0
 +ro.lumen.rescue=0
+# the keys that pair its remote, the gear and the three lines: JmGOGuide of the stock shows both for persist.sys.focustype=10, which both models have
++ro.lumen.remote.pair=settings_menu
 # what adb may do is written by the policy of every image (image-plan/policy)
 # identity of the image. The two names of the family are those that went out with the first model, KD11CN
 +ro.lumen.device=@CODENAME@

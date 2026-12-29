@@ -125,6 +125,7 @@
     <string name="lumen_high">Высокая</string>
     <string name="lumen_high_2">Высокий</string>
     <string name="lumen_hold_back_and_home_together">Удерживайте кнопки «Назад» и «Домой» 3 секунды, пока не замигает индикатор.</string>
+    <string name="lumen_hold_settings_and_menu_together">Удерживайте вместе кнопки «Настройки» и «Меню», пока не замигает индикатор.</string>
     <string name="lumen_home_screen">Главный экран</string>
     <string name="lumen_home_screen_2">Главный экран</string>
     <string name="lumen_home_screen_3">Главный экран</string>

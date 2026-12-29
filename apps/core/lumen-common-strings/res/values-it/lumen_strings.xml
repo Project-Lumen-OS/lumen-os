@@ -125,6 +125,7 @@
     <string name="lumen_high">Alta</string>
     <string name="lumen_high_2">Alto</string>
     <string name="lumen_hold_back_and_home_together">Tieni premuti insieme Indietro e Home per 3 secondi finché la spia non lampeggia.</string>
+    <string name="lumen_hold_settings_and_menu_together">Tieni premuti insieme Impostazioni e Menu finché la spia non lampeggia.</string>
     <string name="lumen_home_screen">Schermata Home</string>
     <string name="lumen_home_screen_2">Schermata Home</string>
     <string name="lumen_home_screen_3">Schermata Home</string>

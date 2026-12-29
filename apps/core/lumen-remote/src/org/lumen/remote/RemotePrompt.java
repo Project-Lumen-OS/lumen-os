@@ -26,6 +26,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Stay;
+import org.lumen.remote.art.PairKeys;
 import org.lumen.remote.art.RemoteArt;
 import org.lumen.system.FirstSetup;
 import org.lumen.ui.Inter;
@@ -170,7 +171,7 @@ public final class RemotePrompt extends Panel {
         col.addView(title);
 
         TextView how = text(ctx, Theme.Text.BODY, p.text2);
-        how.setText(R.string.lumen_remote_lost_text);
+        how.setText(PairKeys.text(R.string.lumen_remote_lost_text, R.string.lumen_remote_lost_text_menu));
         col.addView(how, top(ctx, Theme.Space.TEXT_GAP_REMOTE_B));
 
         LinearLayout st = new LinearLayout(ctx);
@@ -321,10 +322,10 @@ public final class RemotePrompt extends Panel {
                 .withEndAction(() -> pulseDot(!dim)).start();
     }
 
-    /** A key from an XGIMI BLE remote (not the keypad, the IR receiver or a keyboard). */
+    /** A key from a remote of the table or of the maker of this projector (not the keypad, the IR receiver or a keyboard). */
     private static boolean fromRemote(KeyEvent ev) {
         InputDevice d = ev.getDevice();
-        return d != null && d.isExternal() && RemoteMatch.isRemoteVendor(d.getVendorId());
+        return d != null && d.isExternal() && (RemoteMatch.isRemoteVendor(d.getVendorId()) || RemoteMatch.isRemoteName(d.getName()));
     }
 
     // =================================================================== views

@@ -4,6 +4,7 @@
 <resources>
     <string name="lumen_remote_lost_title">Reconnect your remote</string>
     <string name="lumen_remote_lost_text">@string/lumen_hold_back_and_home_together</string>
+    <string name="lumen_remote_lost_text_menu">@string/lumen_hold_settings_and_menu_together</string>
     <string name="lumen_remote_lost_found">Found %1$s</string>
     <string name="lumen_remote_lost_battery">Nothing happens? Check the batteries in the remote.</string>
     <string name="lumen_remote_lost_dismiss">Not now</string>

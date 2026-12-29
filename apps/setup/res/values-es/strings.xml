@@ -104,6 +104,7 @@
     <string name="name_hint">Nombre (hasta 32 caracteres)</string>
     <string name="remote_not_found">No se encontró el mando</string>
     <string name="remote_not_found_hint">Pon pilas nuevas, acerca el mando al proyector y vuelve a mantener pulsados Atrás e Inicio durante 3 segundos.</string>
+    <string name="remote_not_found_hint_menu">Pon pilas nuevas, acerca el mando al proyector y vuelve a mantener pulsados Ajustes y Menú a la vez.</string>
     <string name="action_search_again">Buscar de nuevo</string>
     <string name="net_nearby">Redes Wi-Fi cercanas</string>
     <string name="net_secured">Red protegida</string>

@@ -104,6 +104,7 @@
     <string name="name_hint">Nome (até 32 caracteres)</string>
     <string name="remote_not_found">Controle não encontrado</string>
     <string name="remote_not_found_hint">Coloque pilhas novas, aproxime o controle do projetor e mantenha Voltar e Início pressionados de novo por 3 segundos.</string>
+    <string name="remote_not_found_hint_menu">Coloque pilhas novas, aproxime o controle do projetor e mantenha Configurações e Menu pressionados juntos de novo.</string>
     <string name="action_search_again">Procurar de novo</string>
     <string name="net_nearby">Redes Wi-Fi por perto</string>
     <string name="net_secured">Rede protegida</string>

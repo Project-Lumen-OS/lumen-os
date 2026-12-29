@@ -125,6 +125,7 @@
     <string name="lumen_high">Жоғары</string>
     <string name="lumen_high_2">Жоғары</string>
     <string name="lumen_hold_back_and_home_together">Индикатор жыпылықтағанша «Артқа» және «Басты бет» түймелерін 3 секунд басып тұрыңыз.</string>
+    <string name="lumen_hold_settings_and_menu_together">Индикатор жыпылықтағанша «Параметрлер» және «Мәзір» түймелерін бірге басып тұрыңыз.</string>
     <string name="lumen_home_screen">Басты экран</string>
     <string name="lumen_home_screen_2">Негізгі экран</string>
     <string name="lumen_home_screen_3">Басты экран</string>

@@ -125,6 +125,7 @@
     <string name="lumen_high">Élevé</string>
     <string name="lumen_high_2">Élevé</string>
     <string name="lumen_hold_back_and_home_together">Maintenez Retour et Accueil ensemble pendant 3 secondes, jusqu’à ce que le voyant clignote.</string>
+    <string name="lumen_hold_settings_and_menu_together">Maintenez Paramètres et Menu ensemble jusqu’à ce que le voyant clignote.</string>
     <string name="lumen_home_screen">Écran d\'accueil</string>
     <string name="lumen_home_screen_2">Écran d\'accueil</string>
     <string name="lumen_home_screen_3">Écran d’accueil</string>

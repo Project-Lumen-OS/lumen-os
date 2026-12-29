@@ -104,6 +104,7 @@
     <string name="name_hint">Name (bis zu 32 Zeichen)</string>
     <string name="remote_not_found">Fernbedienung nicht gefunden</string>
     <string name="remote_not_found_hint">Lege neue Batterien ein, halte die Fernbedienung näher an den Projektor und halte Zurück und Home erneut 3 Sekunden gedrückt.</string>
+    <string name="remote_not_found_hint_menu">Lege neue Batterien ein, halte die Fernbedienung näher an den Projektor und halte Einstellungen und Menü erneut gleichzeitig gedrückt.</string>
     <string name="action_search_again">Erneut suchen</string>
     <string name="net_nearby">WLAN-Netze in der Nähe</string>
     <string name="net_secured">Geschütztes Netz</string>

@@ -104,6 +104,7 @@
     <string name="name_hint">Nom (32 caractères max.)</string>
     <string name="remote_not_found">Télécommande introuvable</string>
     <string name="remote_not_found_hint">Mettez des piles neuves, rapprochez la télécommande du projecteur et maintenez à nouveau Retour et Accueil pendant 3 secondes.</string>
+    <string name="remote_not_found_hint_menu">Mettez des piles neuves, rapprochez la télécommande du projecteur et maintenez à nouveau Paramètres et Menu ensemble.</string>
     <string name="action_search_again">Rechercher à nouveau</string>
     <string name="net_nearby">Réseaux Wi-Fi à proximité</string>
     <string name="net_secured">Réseau sécurisé</string>

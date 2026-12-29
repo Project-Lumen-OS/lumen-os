@@ -5,6 +5,7 @@
     <string name="lumen_remote_pairing">Vinculando el mando…</string>
     <string name="lumen_remote_pair_searching">Buscando el mando…</string>
     <string name="lumen_remote_pair_hint">Mantén pulsados Atrás e Inicio en el mando</string>
+    <string name="lumen_remote_pair_hint_menu">Mantén pulsados Ajustes y Menú en el mando</string>
     <string name="lumen_remote_pair_window">Buscando durante 2 minutos</string>
     <string name="lumen_remote_pair_not_found">No se ha encontrado el mando</string>
     <string name="lumen_remote_pair_failed">No se ha podido vincular el mando</string>

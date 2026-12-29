@@ -125,6 +125,7 @@
     <string name="lumen_high">Yüksek</string>
     <string name="lumen_high_2">Yüksek</string>
     <string name="lumen_hold_back_and_home_together">Işık yanıp sönene kadar Geri ve Ana Ekran tuşlarını birlikte 3 saniye basılı tutun.</string>
+    <string name="lumen_hold_settings_and_menu_together">Işık yanıp sönene kadar Ayarlar ve Menü tuşlarını birlikte basılı tutun.</string>
     <string name="lumen_home_screen">Ana ekran</string>
     <string name="lumen_home_screen_2">Ana ekran</string>
     <string name="lumen_home_screen_3">Ana ekran</string>

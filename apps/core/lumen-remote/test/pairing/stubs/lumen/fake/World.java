@@ -88,9 +88,12 @@ public final class World {
         Task(Handler h, Runnable r) { this.h = h; this.r = r; }
     }
 
+    /** what the maker of the projector calls its remotes, RemoteHost.remoteNames */
+    public static String[] remoteNames = {};
+
     public static void reset() {
         now = 1_000; btOn = true; screenOn = true; audio = false; selfGrantWorks = true; verbose = false;
-        hidAutoConnect = true; ownName = "XGIMI Z9X"; pairVariant = 3; promptAnswer = 0;
+        hidAutoConnect = true; ownName = "XGIMI Z9X"; pairVariant = 3; promptAnswer = 0; remoteNames = new String[0];
         props.clear(); secure.clear(); perms.clear(); events.clear(); devices.clear(); remotes.clear(); prefs.clear();
         receivers.clear(); inputs.clear(); loop.clear(); seq = 0; scanCb = null; scanMode = -9; gatts = gattsOpen = 0;
         perms.add("android.permission.BLUETOOTH_SCAN");

@@ -196,6 +196,30 @@ final class RemoteMatchTest {
         }
     }
 
+    /** RemoteControlRepo of JMGO's stock: the exact name in the advertisement is the sign, whatever else it says. */
+    @Test void theNameThatSaysThatTheKeysAreHeld() {
+        ok("not on another projector", !RemoteMatch.held(null, "JMGO Controller"));
+        RemoteMatch.also("RemoteControl", "JMGO Controller", "");
+        try {
+            ok("its name", RemoteMatch.held(null, "JMGO Controller") && RemoteMatch.held(new byte[] {2, 1, 4}, "RemoteControl"));
+            ok("a longer name, another case, none", !RemoteMatch.held(null, "JMGO Controller 2") && !RemoteMatch.held(null, "remotecontrol")
+                    && !RemoteMatch.held(null, "") && !RemoteMatch.held(null, null));
+            RemoteAdvert a = new RemoteAdvert("JMGO Controller", true, 0x04, false, null, true, -50);
+            ok("no flag, no service, another one bonded", auto(a, "JMGO N5S Ultra", true));
+            ok("the window that the user opens", RemoteMatch.manual(a, "JMGO N5S Ultra"));
+        } finally {
+            RemoteMatch.also();
+        }
+    }
+
+    /** The first setup and the reminder know a remote that is in no table by the name of its input device. */
+    @Test void theInputDeviceOfTheConnectedRemote() {
+        ok("the same name", RemoteMatch.isInputOf("JMGO Controller", "JMGO Controller"));
+        ok("a word behind it", RemoteMatch.isInputOf("JMGO Controller Consumer Control", "JMGO Controller"));
+        ok("another device", !RemoteMatch.isInputOf("Logitech K380", "JMGO Controller"));
+        ok("no name", !RemoteMatch.isInputOf(null, "JMGO Controller") && !RemoteMatch.isInputOf("Logitech K380", "") && !RemoteMatch.isInputOf("Logitech K380", null));
+    }
+
     /** The remotes of another maker are remotes on its projectors only. */
     @Test void aNameThatTheProjectorGives() {
         ok("not a name of the table", !RemoteMatch.isRemoteName("RemoteControl"));

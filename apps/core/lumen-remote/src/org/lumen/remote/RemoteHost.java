@@ -25,6 +25,6 @@ public interface RemoteHost {
     /** The projector is going to standby or shutting down (a prompt closed now was closed by that, not the user). */
     boolean inStandby();
 
-    /** What the maker of this projector calls its remotes, where the table (RemoteCatalog) does not have them. */
+    /** What the maker of this projector calls its remotes, where the table (RemoteCatalog) does not have them. One that advertises exactly this name is to be paired. */
     default String[] remoteNames() { return new String[0]; }
 }

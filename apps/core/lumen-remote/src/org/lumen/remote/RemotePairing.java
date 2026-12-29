@@ -17,6 +17,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.ui.Notify;
 import org.lumen.remote.PairingWindow.Mode;
+import org.lumen.remote.art.PairKeys;
 import org.lumen.system.FirstSetup;
 
 import java.util.Arrays;
@@ -129,7 +130,7 @@ public final class RemotePairing {
     }
 
     /**
-     * User-requested pairing (Projector settings item): 120 s fast scan, shows the "Hold Back and Home" card. Any thread.
+     * User-requested pairing (Projector settings item): 120 s fast scan, shows the card with the keys to hold. Any thread.
      */
     public static void startPairing(Context ctx) {
         if (sApp == null) return;
@@ -143,7 +144,7 @@ public final class RemotePairing {
             sWindow.openManual(SystemClock.elapsedRealtime());
             sPause.clear();
             newBudget("Pair remote");
-            notify(R.string.lumen_remote_pair_hint, R.string.lumen_remote_pair_window);
+            notify(pairHint(), R.string.lumen_remote_pair_window);
             evaluate();   // keeps a running LOW_LATENCY scan, no restart (scan start throttling)
         });
     }
@@ -219,7 +220,7 @@ public final class RemotePairing {
             // the user-requested window ended without a bond
             sWindow.closeManual();
             Log.i(TAG, "pairing window closed without a new remote");
-            notify(R.string.lumen_remote_pair_not_found, R.string.lumen_remote_pair_hint);
+            notify(R.string.lumen_remote_pair_not_found, pairHint());
         }
         if (!sBluetooth.permitted()) {
             sBluetooth.takePermissions();
@@ -510,7 +511,7 @@ public final class RemotePairing {
         } else if (s == BluetoothDevice.BOND_NONE) {
             sH.removeCallbacks(BOND_TIMEOUT);
             failed(addr);
-            if (sWindow.manual(now)) notify(R.string.lumen_remote_pair_failed, R.string.lumen_remote_pair_hint);
+            if (sWindow.manual(now)) notify(R.string.lumen_remote_pair_failed, pairHint());
         }
     }
 
@@ -667,6 +668,8 @@ public final class RemotePairing {
             return true;
         }
     }
+
+    private static int pairHint() { return PairKeys.text(R.string.lumen_remote_pair_hint, R.string.lumen_remote_pair_hint_menu); }
 
     private static void notify(int titleRes, int descRes) {
         try {

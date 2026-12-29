@@ -104,6 +104,7 @@
     <string name="name_hint">名称（最多 32 个字符）</string>
     <string name="remote_not_found">未找到遥控器</string>
     <string name="remote_not_found_hint">请换上新电池，把遥控器靠近投影仪，再次同时按住返回键和主页键 3 秒。</string>
+    <string name="remote_not_found_hint_menu">请换上新电池，把遥控器靠近投影仪，再次同时按住设置键和菜单键。</string>
     <string name="action_search_again">重新搜索</string>
     <string name="net_nearby">附近的 Wi-Fi 网络</string>
     <string name="net_secured">加密网络</string>

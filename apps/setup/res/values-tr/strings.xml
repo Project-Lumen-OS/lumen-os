@@ -104,6 +104,7 @@
     <string name="name_hint">Ad (en fazla 32 karakter)</string>
     <string name="remote_not_found">Kumanda bulunamadı</string>
     <string name="remote_not_found_hint">Yeni pil takın, kumandayı projeksiyon cihazına yaklaştırın ve Geri ile Ana Ekran tuşlarını yeniden 3 saniye basılı tutun.</string>
+    <string name="remote_not_found_hint_menu">Yeni pil takın, kumandayı projeksiyon cihazına yaklaştırın ve Ayarlar ile Menü tuşlarını yeniden birlikte basılı tutun.</string>
     <string name="action_search_again">Yeniden ara</string>
     <string name="net_nearby">Yakındaki Wi-Fi ağları</string>
     <string name="net_secured">Korumalı ağ</string>

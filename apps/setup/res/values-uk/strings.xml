@@ -104,6 +104,7 @@
     <string name="name_hint">Назва (до 32 символів)</string>
     <string name="remote_not_found">Пульт не знайдено</string>
     <string name="remote_not_found_hint">Вставте нові батарейки, піднесіть пульт ближче до проєктора і знову утримуйте «Назад» і «Додому» 3 секунди.</string>
+    <string name="remote_not_found_hint_menu">Вставте нові батарейки, піднесіть пульт ближче до проєктора і знову утримуйте разом «Налаштування» і «Меню».</string>
     <string name="action_search_again">Шукати знову</string>
     <string name="net_nearby">Мережі Wi-Fi поруч</string>
     <string name="net_secured">Захищена мережа</string>

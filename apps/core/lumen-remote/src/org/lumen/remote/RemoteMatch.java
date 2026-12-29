@@ -42,15 +42,20 @@ public final class RemoteMatch {
      */
     private static final byte[] DANGBEI_PAIRING = HexFormat.of().parseHex("0303121803198001080944616e67626569");
 
-    /** Names that the projector itself gives (RemoteHost#remoteNames), each as {@link #fold} has it. */
-    private static volatile List<String> sAlso = Collections.emptyList();
+    /** Names that the projector itself gives (RemoteHost#remoteNames), as its maker writes them and as {@link #fold} has them. */
+    private static volatile List<String> sOwn = Collections.emptyList(), sAlso = Collections.emptyList();
 
     private RemoteMatch() {}
 
     /** Once, before anything is looked for: a remote with one of these names is a remote of the table too. */
     static void also(String... names) {
-        List<String> folded = new ArrayList<>();
-        for (String n : names) if (!n.trim().isEmpty()) folded.add(fold(n.trim()));
+        List<String> own = new ArrayList<>(), folded = new ArrayList<>();
+        for (String n : names) {
+            if (n.trim().isEmpty()) continue;
+            own.add(n.trim());
+            folded.add(fold(n.trim()));
+        }
+        sOwn = own;
         sAlso = folded;
     }
 
@@ -89,6 +94,11 @@ public final class RemoteMatch {
         return false;
     }
 
+    /** The input device {@code input} belongs to the Bluetooth device {@code remote}: Android gives it that name, some with a word behind it. */
+    public static boolean isInputOf(String input, String remote) {
+        return input != null && remote != null && !remote.isEmpty() && input.startsWith(remote);
+    }
+
     /** The table row of a HID vendor / product, else null. */
     public static RemoteCatalog.Row byHid(int vendor, int product) {
         for (RemoteCatalog.Row r : RemoteCatalog.ROWS) if (r.vendor == vendor && r.product == product) return r;
@@ -116,6 +126,14 @@ public final class RemoteMatch {
         for (RemoteCatalog.Row r : RemoteCatalog.ROWS) if (r.layout && r.vendor == vendor) return true;
         return false;
     }
+
+    /**
+     * A remote of another maker says that its keys are held: the raw {@code bytes} are those of a Dangbei remote, or the {@code name} that the
+     * advertisement itself has is exactly one that the maker of this projector gives. JMGO's remotes have their name in it only then: the stock pairs by
+     * that name alone, whatever the flags and the services are, and takes the old bond away (hippo RemoteControlRepo, RemoteControlService.onScanResult).
+     * A name that Android remembers is no such sign.
+     */
+    static boolean held(byte[] bytes, String name) { return dangbeiPairing(bytes) || name != null && sOwn.contains(name); }
 
     /** The raw advertisement {@code bytes} is that of a Dangbei remote in pairing mode. */
     static boolean dangbeiPairing(byte[] bytes) {

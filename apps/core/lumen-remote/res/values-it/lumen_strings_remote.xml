@@ -5,6 +5,7 @@
     <string name="lumen_remote_pairing">Associazione del telecomando…</string>
     <string name="lumen_remote_pair_searching">Ricerca del telecomando…</string>
     <string name="lumen_remote_pair_hint">Tieni premuti Indietro e Home sul telecomando</string>
+    <string name="lumen_remote_pair_hint_menu">Tieni premuti Impostazioni e Menu sul telecomando</string>
     <string name="lumen_remote_pair_window">Ricerca per 2 minuti</string>
     <string name="lumen_remote_pair_not_found">Telecomando non trovato</string>
     <string name="lumen_remote_pair_failed">Impossibile associare il telecomando</string>

@@ -5,6 +5,7 @@
     <string name="lumen_remote_pairing">Підключення пульта…</string>
     <string name="lumen_remote_pair_searching">Пошук пульта…</string>
     <string name="lumen_remote_pair_hint">Утримуйте на пульті «Назад» і «Додому»</string>
+    <string name="lumen_remote_pair_hint_menu">Утримуйте на пульті «Налаштування» і «Меню»</string>
     <string name="lumen_remote_pair_window">Пошук протягом 2 хвилин</string>
     <string name="lumen_remote_pair_not_found">Пульт не знайдено</string>
     <string name="lumen_remote_pair_failed">Не вдалося підключити пульт</string>

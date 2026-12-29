@@ -104,6 +104,7 @@
     <string name="name_hint">Nazwa (do 32 znaków)</string>
     <string name="remote_not_found">Nie znaleziono pilota</string>
     <string name="remote_not_found_hint">Włóż nowe baterie, zbliż pilota do projektora i ponownie przytrzymaj Wstecz i Ekran główny przez 3 sekundy.</string>
+    <string name="remote_not_found_hint_menu">Włóż nowe baterie, zbliż pilota do projektora i ponownie przytrzymaj jednocześnie Ustawienia i Menu.</string>
     <string name="action_search_again">Szukaj ponownie</string>
     <string name="net_nearby">Sieci Wi-Fi w pobliżu</string>
     <string name="net_secured">Sieć zabezpieczona</string>
