@@ -112,6 +112,16 @@ public final class ModelMenuTest {
         }
     }
 
+    /** A step of the fans is only safe where the vendor goes back to Auto by itself, and each firmware has its own vendor. */
+    @Test
+    void theStepsOfTheFansAreForTheFirmwaresThatWereRead() throws IOException {
+        assertThat(ModelMenu.fanSteps("G0001", "v1.3.38")).isFalse();
+        load(ROWS + "G0001\tfan_steps\tv1.2.64 v1.3.38\n");
+        for (String fw : new String[] {"v1.2.64", "v1.3.38", " v1.3.38\n"}) assertThat(ModelMenu.fanSteps("G0001", fw)).isTrue();
+        for (String fw : new String[] {"v1.2.66", "v1.3.3", "1.3.38", "", null}) assertThat(ModelMenu.fanSteps("G0001", fw)).isFalse();
+        for (String other : new String[] {"G0002", "G0003", "", null}) assertThat(ModelMenu.fanSteps(other, "v1.3.38")).isFalse();
+    }
+
     @Test
     void anUnknownModelReadsAsTheFirstOfTheImage() throws IOException {
         load(ROWS);
@@ -145,6 +155,7 @@ public final class ModelMenuTest {
     void aRowThatTheAppDoesNotUnderstandIsRefused() {
         for (String bad : new String[] {
                 "G0001\tlight", "G0001\tcolour\tred", "G0001\trows\tzoom.nowhere", "G0001\tabsent\t", "G0001\ttraits\timax",
+                "G0001\ttraits\tfan_steps", "G0001\tfan_steps\t1.3.38", "G0001\tfan_steps\tv1.3.x",
                 "G0001\tpicture.gamut\tp4", "G0001\tpicture.3d\tsbs sbs", "G0001\tlight\tzoom", "G0001\tpicture.iris\tf2",
                 "G0001\tlight\tpicture.iris", "G0001\tlight\tboost", "G0001\tlight\tpicture.black_tuning",
                 "G0001\tlight\tlamp picture.iris\nG0001\tpicture.iris\tf9",

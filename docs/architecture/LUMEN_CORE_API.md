@@ -23,12 +23,12 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
   (`apps/core/lumen-core/manifest/lumen-core.xml`) with
   `knownCerts` = the Lumen module key (`res/values/lumen_core_certs.xml`). `CoreGuard` checks the caller's signer again
   on every call (a provider's call() is not checked by Android).
-- Levels: `CoreProtocol.API` = 16, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
+- Levels: `CoreProtocol.API` = 17, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
   `hdmi_audio`, level 4 = module rows: `rows`, level 5 = `control` and a running module's live line under its row,
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`, level 16 = `control.corners` and `control.corner_step`, level 17 = `fan`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
@@ -122,6 +122,7 @@ of this model has).
 | `hdmi_dv` | families whose image ships the EDID bridge; verbs only where an input's stock files carry the Dolby Vision block (MT9681 but MIRA) | info, set, back | level 10: Dolby Vision off per HDMI input in the same EDID copy set as `hdmi_audio` (section below); limits `ports` |
 | `dv_black` | MT9681 models with the DV screen page whose image's EDID bridge answers the dv verbs | info, set, back | level 11: the black floor of the projector's own Dolby Vision target from a RAM layer, and the matching EDID Target Min (section below); limits `tmin`, `value` |
 | `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write a control of the family beside the row) | info, set, auto | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms` |
+| `fan` | X50 Ultra and Ultra Max on v1.2.54, v1.2.64 and v1.3.38, the TITANs on v1.3.38 (`fan_steps` in `hal/stock_rows.tsv`: where somebody has read both the menu of the stock and the vendor's way back to Auto) | info, set | level 17: the fans as the hidden page of the stock has them, `auto` or a fixed step `1` to `10`. `info`: what the vendor has now (`value`, absent while it has the fans for itself, as behind a dark screen). `set VALUE`: `refused` with `performance` (the stock closes its page in that picture mode), `changed` (below), `not_now`, `vendor`, `busy` or `value`, and in `value` what the fans have all the same. `set auto` over a step that no module has set changes nothing and answers with that step. A step is a fixed speed and not a floor: a low one can cool less than Auto. The heat protection of the vendor stays in charge: at the warning temperature it goes back to Auto for good, and Core never sends the step again (section "The fans"); limits `options` |
 
 ## When two modules want the same
 
@@ -134,6 +135,7 @@ asks for a row here when a capability is new.
 | `dble` | the module that drives the light (`owner=1`) goes before those that only switch the vendor's dynamic black off. These share it: it comes back when the last one lets go | `busy` |
 | `hdmi_audio`, `hdmi_dv`, `dv_black` | the first one, each a layer of its own. Core makes the EDID copies of the inputs out of all three layers | refused `busy` |
 | `colorspace` | the one that says what its Auto stands for (`colorspace.auto`) | `set` and `auto` refused `busy` |
+| `fan` | the first one, until it sets `auto`. A step that waits for its module after a sleep or a restart is no hold | refused `busy` |
 | `hud.line` | the first one | refused `replaced` |
 | `overlay` | the newest card of a module whose row is on | refused `replaced`, until the panel is free |
 | `stereo` | the last one to set a mode, so the row of the user goes before Auto 3D | `busy` in `stereo.info`, and the event `stereo` |
@@ -157,6 +159,7 @@ thing (it is his then), or when a new holder has taken it (his end pays). A reco
 | `stereo` | the modes that modules have sent, RAM property | the screen shows another mode | 5 s, twice as long each time; a Core that has just started 2 s |
 | `hdmi_audio`, `hdmi_dv` | the binds themselves: the bridge knows them | the bridge has taken them away, and the input on screen has read its EDID again | 5 s, twice as long each time, and with each input that comes on screen |
 | `dv_black` | the layer itself: Core reads it at its start | the layer, the vendor's rebuild and the EDID copies have the stock floor | 5 s, twice as long each time |
+| `fan` | the package and its step, on the disk, for the vendor stores the step too | the vendor says Auto after Core has sent it. If the vendor went there by itself the mark stays until the module has heard of it | 5 s, twice as long each time. Not behind a dark screen, after which the vendor would put its step back |
 | `kmod` | the kernel modules of each package, on the disk | the loader says that they are out | 5 s, twice as long each time, for 5 minutes, since each try starts the root loader; then by the next Core |
 | `overlay`, `hud` | none, it is Core's own window | at once | |
 | `frames` | none, the capture ends with Core | its last client has gone | |
@@ -172,6 +175,7 @@ When Core itself ends (a crash, its own update) or the power goes, nobody is lef
 | 3D mode | the RAM mark `sys.lumen.stereo` tells it, also when the Core before this one tried and was refused: the mode goes off if it still shows and no module has set one again | nothing is left of it. The light level from before 3D, where the vendor keeps the one of 3D, is on the disk |
 | EDID copies (`hdmi_audio`, `hdmi_dv`) | the binds go, and an input that had one reads the vendor's file when it is on screen. A bridge that does not answer yet is asked again | the binds were in RAM |
 | `dv_black` | the stock floor goes into the layer, unless the module asks again within a minute. The same when the layer cannot be read | the vendor's own files |
+| `fan` | the step stays with the vendor and waits for its module for a minute, then Auto | an installed Lumen: the same. Lumen OS Live: a restart gives Auto back, a power cut leaves the step to the system of XGIMI (section "The fans") |
 | kernel modules | they stay, for they are the wish of the module and not of its process. Those that nobody wants any more go | Core loads them again after the boot, unless one took the kernel down |
 | cards, the line of the HUD | gone with the app | gone |
 
@@ -228,6 +232,27 @@ MT9681 (`CoreLight`): floor 0, full 1000, write 80 ms, off 40 ms, lease 1500 ms,
 before the first dim after a change of it by the user; dim = DisplayManager 116 with bSave 0, back = the same call at
 the user level, off/on = picture mute (DM 27), pause = HDR, 3D, game, light off, a vendor DBLE turned on against a
 module's hold.
+
+## The fans (FanCap, MT9681 `FanFamily`)
+
+The vendor turns the fans, stores what was chosen (`fan_speed`) and brings it back itself after a restart, a standby and a dark screen. The stock settings app sends a value once, when the
+user chooses it, and so does Core. Whatever else would send it again would undo the one thing that has to stay the vendor's: when one sensor reaches its warning temperature, it sets Auto and stores
+that, and the step does not come back.
+
+- Only TemperatureManager 2 `setFanMode` with 0 to 10 goes out (10 is Auto, step N is N - 1), after the reads that the stock makes. Never 4 `setFanRotationRate`: it moves one fan without changing
+  the mode, and the way back at the warning temperature does not run then. Never 10 `setFanStandMode`.
+- A sleep ends the run of a module, but not its step. A module that comes back after a sleep, or after a restart of Core or the projector, sets the step that its row has. If the vendor still has it, the module holds
+  it again and nothing is sent. If not, it hears `changed` with the value of now and puts its row there. The same after its process has died: Core does not take the Auto of the vendor for its own.
+- A module that is switched off, removed or dead leaves Auto.
+- The vendor keeps the step on its own partition (xgimicri), one for the system of XGIMI, Lumen OS Live and an installed Lumen, and the mark of Core is only in the data of one of them. So Core gives Auto back
+  before another system starts: at a power off or a restart of Live, while the final install writes, and before a factory reset. A module of Live sends its step again at the next start of Live.
+  Nothing can be done at a power cut, or at a restart that Android does not announce (`adb reboot`): the step stays in the system of XGIMI, until Live starts again, or the user chooses Auto on the
+  hidden page. Before an installed Lumen is taken away for the stock firmware, choose Auto.
+- So a step may be there that no module has set. `set auto` tells it, and the module puts its row there, so that the user sees it and can choose Auto.
+- A step does not follow the heat. In the picture mode Performance Auto runs at 220 to 255 of 255 and step 5 at 153, and high altitude mode only makes Auto stronger. The stock allows both beside a step, and so does Core.
+- `fan_steps` names each firmware whose `libxgimi.so` somebody has read (`Msrv_Temperature_Control_Pid`, `SetFanMode` and `innerThread::run`), for a low step is safe only with that code. Not read, and so
+  without the capability: X50 v1.2.66, TITAN v1.2.54 (its settings app), v1.2.99 and v1.3.44.
+- All this was read in files and not tried on a projector: how loud a step is, and that the way back to Auto at the warning temperature works as it reads.
 
 ## Frames (MT9681 ModuleCaps)
 
