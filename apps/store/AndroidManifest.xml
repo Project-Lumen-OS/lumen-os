@@ -2,7 +2,8 @@
 <!--
   Lumen Store (org.lumen.store, apps/store): the modules of Lumen, in place of the
   stock app market. Only what Lumen signs: a module is an APK signed by the Lumen module key and listed in the catalog
-  the same key signs (the certificate is an asset of this app); no sideload, no USB, no other source. A platform-signed
+  the same key signs (the certificate is an asset of this app); no sideload. It comes from the server, or without the
+  internet from the folder lumen-store of a USB stick (Stick), through the same checks. A platform-signed
   priv-app in every image (/system/priv-app/LumenStore): INSTALL_PACKAGES and DELETE_PACKAGES are privileged, so the
   build of the image lists them from this manifest, as for every privileged app of ours; the rest comes by the
   platform signature. The package name of the earlier Store app is kept, so a copy of it updates in place.
@@ -20,6 +21,8 @@
     <!-- the signed catalog and the module files from the Lumen server -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- signature|appop|preinstalled: the same files from a USB stick (Stick, StorageVolume paths) -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <!-- silent install, update and removal of the modules (privileged) -->
     <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.DELETE_PACKAGES" />

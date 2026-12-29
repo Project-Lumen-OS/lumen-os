@@ -9,6 +9,7 @@ Installs and updates the modules of Lumen Core, the apps of Lumen and Lumen Core
 | `Catalog` | the catalog as data. Its formats are described there |
 | `Access`, `CoreUpdate`, `Entitlement` | who may have what: the model, the version of Lumen OS and of Lumen Core, the signer. Plain Java, the program that checks the catalog before it is published uses the same classes |
 | `StoreNet` | every request goes out here, a file through `lumen-download`, and none while "No contact with Lumen servers" is on |
+| `Stick` | the folder `lumen-store` of a USB stick, for a projector without the internet: `catalog.json`, `catalog.json.sig` and the packages, each under the name that it has on the server. The list of the server wins, else the one of the stick is shown and the screen says so. The same checks as for the server, and no entitled build |
 | `Installer`, `InstallReceiver`, `Restart` | the sessions of Android's package installer, their results, the restart that an update of Lumen Core waits for |
 | `UpdateJob`, `BootReceiver` | once a day the catalog again, to say that something is new. It installs nothing |
 | `Card`, `Shelf`, `Actions`, `Steps`, `ShelfFocus` | what the screens say and offer and where the focus goes, plain Java |

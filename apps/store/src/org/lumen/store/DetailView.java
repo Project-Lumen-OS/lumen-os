@@ -265,6 +265,7 @@ final class DetailView extends FrameLayout {
     static String why(Context c, Card.Why w) {
         switch (w) {
             case DOWNLOAD: return c.getString(R.string.store_offline_none);
+            case STICK: return c.getString(R.string.store_why_stick);
             case CHECK: return c.getString(R.string.store_why_check);
             case SWITCH: return c.getString(R.string.store_failed);
             case INSTALL: return c.getString(R.string.store_why_install);

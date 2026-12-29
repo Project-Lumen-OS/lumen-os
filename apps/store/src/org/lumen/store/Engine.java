@@ -74,6 +74,7 @@ final class Engine implements PassportView.Extras {
     /** The downloads that go on or wait for the worker, by package. Each has an object of its own, so one that was cancelled is not taken for the next. */
     private final Map<String, Object> downloads = new HashMap<>();
     private volatile Phase phase = Phase.IDLE;
+    private volatile Stick.Shown stick = Stick.Shown.NONE;
     private volatile Catalog catalog;
     private volatile Access.Unit unit = new Access.Unit("", 0, CoreProtocol.API);
     private volatile List<Access.Offer> offers = Collections.emptyList();
@@ -101,6 +102,9 @@ final class Engine implements PassportView.Extras {
     void removeListener(Listener l) { listeners.remove(l); }
 
     Phase phase() { return phase; }
+
+    /** Whether the list on the screen is the one of a USB stick, or one there was refused. */
+    Stick.Shown stick() { return stick; }
 
     /** The showcase of the offers now (tabs and cards, Shelf). */
     Shelf shelf() { return Shelf.of(offers, installedNames, new HashMap<>(ops)); }
@@ -253,6 +257,10 @@ final class Engine implements PassportView.Extras {
     }
 
     // ------------------------------------------------------------------ the catalog
+    /**
+     * The list of the server, else the one of a USB stick, else the kept copy. A stick is read first: its list counts from then on, so the server's is
+     * never an older one, and a stick that was forgotten in the projector does not hide what is new on the server.
+     */
     private void load() {
         phase = Phase.LOADING;
         changed();
@@ -260,19 +268,22 @@ final class Engine implements PassportView.Extras {
         // the facts the catalog rows are matched against, for a tester: adb logcat -d -s LumenStore
         Log.i(TAG, "unit: model " + unit.model + ", Lumen code " + unit.lumenCode + ", Core API " + unit.coreApi
                 + ", unit " + (unit.unitId.isEmpty() ? "unknown" : unit.unitId));
-        Catalog fresh = null;
-        boolean online = true, bad = false;
+        List<File> lists = Stick.folders(app).stream().filter(folder -> new File(folder, Stick.LIST).isFile()).toList();
+        Catalog onStick = signed.onStick(lists), fresh = null;
+        boolean bad = false;
         if (NoContact.on(app)) {
-            // "No contact with Lumen servers" (lumen-privacy NoContact): the kept copy only, no request at all
-            online = false;
-            Log.i(TAG, "catalog: no contact with Lumen servers, the kept copy only");
+            // "No contact with Lumen servers" (lumen-privacy NoContact): the stick or the kept copy, no request at all
+            Log.i(TAG, "catalog: no contact with Lumen servers");
         } else try {
             fresh = signed.fetch();
             bad = fresh == null;
         } catch (IOException e) {
-            online = false;
             Log.w(TAG, "catalog: " + e);
         }
+        boolean server = fresh != null;
+        if (!server) fresh = onStick;
+        stick = server || lists.isEmpty() ? Stick.Shown.NONE : onStick != null ? Stick.Shown.LIST : Stick.Shown.REFUSED;
+        if (stick != Stick.Shown.NONE) Log.i(TAG, "catalog of the USB stick: " + stick);
         Catalog c = fresh != null ? fresh : signed.kept();
         if (c != null) {
             catalog = c;
@@ -282,7 +293,7 @@ final class Engine implements PassportView.Extras {
             art.prune(fresh);
             prune();
         }
-        phase = !online ? Phase.OFFLINE : bad ? Phase.BAD : Phase.READY;
+        phase = fresh != null ? Phase.READY : bad ? Phase.BAD : Phase.OFFLINE;
         changed();
     }
 
@@ -475,7 +486,11 @@ final class Engine implements PassportView.Extras {
                 stage = Card.Why.CHECK;
                 throw new IOException("no entitlement for " + o.module.id + " on this unit");
             }
-            StoreNet.download(b.url, apk, b.size, b.sha256, token, percent -> downloading(pkg, me, percent));
+            if (entitled || !Stick.copy(app, b, apk, percent -> downloading(pkg, me, percent))) {
+                if (!downloading(pkg, me, 0)) return;           // cancelled while the stick was read
+                if (!entitled && stick == Stick.Shown.LIST) stage = Card.Why.STICK;
+                StoreNet.download(b.url, apk, b.size, b.sha256, token, percent -> downloading(pkg, me, percent));
+            }
             stage = Card.Why.CHECK;
             int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_PERMISSIONS;
             PackageInfo pi = app.getPackageManager().getPackageArchiveInfo(apk.getPath(), flags);
@@ -502,7 +517,7 @@ final class Engine implements PassportView.Extras {
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "install " + pkg + ": " + e);
             // what has come of the file stays, and the next try goes on from there
-            keep = failed(pkg, me, stage) && stage == Card.Why.DOWNLOAD;
+            keep = failed(pkg, me, stage) && Steps.failedAt(stage) == Steps.Step.DOWNLOAD;
         } finally {
             if (!keep) ParallelDownload.discard(apk);
         }

@@ -6,6 +6,8 @@
     <string name="store_offline">Pas de connexion au serveur Lumen. La liste est la dernière reçue.</string>
     <string name="store_offline_none">Pas de connexion au serveur Lumen</string>
     <string name="store_bad">La liste de modules du serveur a échoué à la vérification de signature et n’est pas utilisée.</string>
+    <string name="store_stick">Cette liste vient de la clé USB, pas du serveur Lumen.</string>
+    <string name="store_stick_bad">La liste de la clé USB est endommagée ou trop ancienne et n’est pas utilisée.</string>
     <string name="store_empty">Aucun module pour ce projecteur pour l’instant</string>
     <string name="store_state_update">Mettre à jour vers %1$s</string>
     <string name="store_state_refused">Une autre application utilise ce nom, elle n’est pas modifiée</string>
@@ -72,6 +74,7 @@
     <string name="store_step_checked">Signature Lumen vérifiée</string>
     <string name="store_step_install">Installation</string>
     <string name="store_step_row">Ligne du menu</string>
+    <string name="store_why_stick">La clé USB ne contient pas de copie intacte de ce fichier et le serveur Lumen est injoignable.</string>
     <string name="store_why_check">Le fichier n\'a pas passé la vérification de la signature Lumen.</string>
     <string name="store_why_install">Android ne l\'a pas installé.</string>
     <string name="store_why_remove">Android ne l\'a pas supprimé.</string>

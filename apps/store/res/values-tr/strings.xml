@@ -6,6 +6,8 @@
     <string name="store_offline">Lumen sunucusuyla bağlantı yok. Liste en son alınan listedir.</string>
     <string name="store_offline_none">Lumen sunucusuyla bağlantı yok</string>
     <string name="store_bad">Sunucudaki modül listesi imza kontrolünden geçemedi ve kullanılmıyor.</string>
+    <string name="store_stick">Bu liste Lumen sunucusundan değil, USB bellekten alındı.</string>
+    <string name="store_stick_bad">USB bellekteki liste bozuk veya eski olduğu için kullanılmıyor.</string>
     <string name="store_empty">Bu projektör için henüz modül yok</string>
     <string name="store_state_update">%1$s sürümüne güncelle</string>
     <string name="store_state_refused">Bu adı başka bir uygulama kullanıyor, ona dokunulmaz</string>
@@ -72,6 +74,7 @@
     <string name="store_step_checked">Lumen imzası doğrulandı</string>
     <string name="store_step_install">Yükleme</string>
     <string name="store_step_row">Menü satırı</string>
+    <string name="store_why_stick">USB bellekte bu dosyanın sağlam bir kopyası yok ve Lumen sunucusuna ulaşılamıyor.</string>
     <string name="store_why_check">Dosya Lumen imza denetiminden geçmedi.</string>
     <string name="store_why_install">Android yüklemedi.</string>
     <string name="store_why_remove">Android kaldırmadı.</string>

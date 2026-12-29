@@ -6,6 +6,8 @@
     <string name="store_offline">Lumen サーバーに接続できません。最後に受け取った一覧を表示しています。</string>
     <string name="store_offline_none">Lumen サーバーに接続できません</string>
     <string name="store_bad">サーバーのモジュール一覧は署名の確認に失敗したため使用しません。</string>
+    <string name="store_stick">この一覧は Lumen サーバーではなく USB メモリのものです。</string>
+    <string name="store_stick_bad">USB メモリの一覧は破損しているか古いため使用しません。</string>
     <string name="store_empty">このプロジェクター用のモジュールはまだありません</string>
     <string name="store_state_update">%1$s に更新</string>
     <string name="store_state_refused">この名前は別のアプリが使用しているため変更しません</string>
@@ -72,6 +74,7 @@
     <string name="store_step_checked">Lumen の署名を確認済み</string>
     <string name="store_step_install">インストール</string>
     <string name="store_step_row">メニューの行</string>
+    <string name="store_why_stick">USB メモリにこのファイルの正常なコピーがなく、Lumen サーバーにも接続できません。</string>
     <string name="store_why_check">ファイルが Lumen の署名確認に通りませんでした。</string>
     <string name="store_why_install">Android がインストールしませんでした。</string>
     <string name="store_why_remove">Android が削除しませんでした。</string>

@@ -6,6 +6,8 @@
     <string name="store_offline">لا يوجد اتصال بخادم Lumen. القائمة المعروضة هي آخر قائمة وصلت.</string>
     <string name="store_offline_none">لا يوجد اتصال بخادم Lumen</string>
     <string name="store_bad">لم تجتز قائمة الوحدات من الخادم فحص التوقيع ولن تُستخدم.</string>
+    <string name="store_stick">هذه القائمة من ذاكرة USB وليست من خادم Lumen.</string>
+    <string name="store_stick_bad">القائمة الموجودة في ذاكرة USB تالفة أو قديمة ولن تُستخدم.</string>
     <string name="store_empty">لا توجد وحدات لجهاز العرض هذا بعد</string>
     <string name="store_state_update">تحديث إلى %1$s</string>
     <string name="store_state_refused">يستخدم تطبيق آخر هذا الاسم، فلن يُمَسّ</string>
@@ -72,6 +74,7 @@
     <string name="store_step_checked">تم التحقق من توقيع Lumen</string>
     <string name="store_step_install">التثبيت</string>
     <string name="store_step_row">سطر القائمة</string>
+    <string name="store_why_stick">لا توجد نسخة سليمة من هذا الملف في ذاكرة USB، ويتعذّر الاتصال بخادم Lumen.</string>
     <string name="store_why_check">لم يجتز الملف فحص توقيع Lumen.</string>
     <string name="store_why_install">لم يثبّته Android.</string>
     <string name="store_why_remove">لم يزله Android.</string>

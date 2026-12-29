@@ -19,7 +19,10 @@ import android.content.pm.SigningInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Looper;
+import android.os.Process;
+import android.os.storage.StorageManager;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -64,6 +67,8 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.ShadowPackageInstaller;
+import org.robolectric.shadows.ShadowStorageManager;
+import org.robolectric.shadows.StorageVolumeBuilder;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
@@ -183,6 +188,7 @@ public final class EngineInstallTest {
             b.putString(CoreProtocol.KEY_MODEL, "g0111");
             b.putLong(CoreProtocol.KEY_LUMEN_CODE, 1_001_040);
             b.putInt(CoreProtocol.KEY_API, CoreProtocol.API);
+            b.putString(Engine.CORE_UNIT, "3fa9");
             return b;
         }
 
@@ -274,23 +280,35 @@ public final class EngineInstallTest {
 
     /** The server offers {@code version} in a signed catalog and has {@code file} under its address. */
     private void offer(int version, byte[] file) throws Exception {
-        String json = "{\"format\": 4, \"serial\": " + version + ", \"modules\": [{\"id\": \"sample\", \"package\": \"" + PKG
-                + "\", \"kind\": \"module\", \"level\": \"optional\", \"name\": {\"en\": \"Sample\"}, \"builds\": [{\"version_code\": " + version
-                + ", \"version_name\": \"1." + version + "\", \"url\": \"" + FILE + "\", \"sha256\": \"" + Signers.sha256Hex(apk(version))
+        SERVER.put(FILE, file);
+        publish(list(version));
+    }
+
+    /** The list that offers {@code version}, whose file Android can read when it is there. */
+    private String list(int version) {
+        shadowOf(app.getPackageManager()).setPackageArchiveInfo(downloaded(version).getPath(), info(version));
+        return list(version, "", FILE);
+    }
+
+    private static String list(int version, String more, String file) {
+        return "{\"format\": 4, \"serial\": " + version + ", \"modules\": [{\"id\": \"sample\", \"package\": \"" + PKG
+                + "\", \"kind\": \"module\", \"level\": \"optional\"" + more + ", \"name\": {\"en\": \"Sample\"}, \"builds\": [{\"version_code\": " + version
+                + ", \"version_name\": \"1." + version + "\", \"url\": \"" + file + "\", \"sha256\": \"" + Signers.sha256Hex(apk(version))
                 + "\", \"size\": " + apk(version).length + ", \"signer\": \"" + Signers.sha256Hex(cert.getEncoded())
                 + "\", \"models\": [\"*\"], \"min_os\": \"1.0.10\", \"min_os_code\": 1001000}]}]}";
-        SERVER.put(FILE, file);
-        shadowOf(app.getPackageManager()).setPackageArchiveInfo(downloaded(version).getPath(), info(version));
-        publish(json);
+    }
+
+    private static byte[] signature(byte[] of) throws Exception {
+        java.security.Signature s = java.security.Signature.getInstance("SHA256withRSA");
+        s.initSign(key.getPrivate());
+        s.update(of);
+        return s.sign();
     }
 
     private void publish(String json) throws Exception {
         byte[] catalog = json.getBytes(StandardCharsets.UTF_8);
-        java.security.Signature s = java.security.Signature.getInstance("SHA256withRSA");
-        s.initSign(key.getPrivate());
-        s.update(catalog);
         SERVER.put(CATALOG, catalog);
-        SERVER.put(CATALOG + ".sig", s.sign());
+        SERVER.put(CATALOG + ".sig", signature(catalog));
         check(Engine.Phase.READY);
     }
 
@@ -545,6 +563,133 @@ public final class EngineInstallTest {
         assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).isEmpty();
         assertThat(HeldSession.answer).isNull();
         until("the damaged file is gone", () -> !downloaded(1).exists());
+    }
+
+    // ------------------------------------------------------------------ a USB stick
+    /** Sticks in the projector, each with these files in the folder of the Store. */
+    @SafeVarargs
+    private final void sticks(Map<String, byte[]>... all) throws Exception {
+        ShadowStorageManager drives = shadowOf(app.getSystemService(StorageManager.class));
+        drives.resetStorageVolumeList();
+        for (Map<String, byte[]> files : all) {
+            File root = java.nio.file.Files.createTempDirectory("stick").toFile(), folder = new File(root, "lumen-store");
+            assertThat(folder.mkdir()).isTrue();
+            for (Map.Entry<String, byte[]> f : files.entrySet()) java.nio.file.Files.write(new File(folder, f.getKey()).toPath(), f.getValue());
+            drives.addStorageVolume(new StorageVolumeBuilder(root.getName(), root, "Stick", Process.myUserHandle(), Environment.MEDIA_MOUNTED).setIsRemovable(true).build());
+        }
+    }
+
+    private static Map<String, byte[]> files(String list, byte[] apk) throws Exception {
+        byte[] json = list.getBytes(StandardCharsets.UTF_8);
+        return new java.util.HashMap<>(Map.of("catalog.json", json, "catalog.json.sig", signature(json), "sample.apk", apk));
+    }
+
+    /** The end of a check that may find no list at all. */
+    private void read(Engine.Phase end, Stick.Shown stick) {
+        engine.refresh();
+        CountDownLatch over = new CountDownLatch(1);
+        engine.entitle("no token", over::countDown);                                           // the thread of the Store does one after the other
+        until("the check is over", () -> over.getCount() == 0);
+        assertThat(engine.phase()).isEqualTo(end);
+        assertThat(engine.stick()).isEqualTo(stick);
+    }
+
+    /** No server at all: the list and the package come from the stick, and the list is there without it from then on. */
+    @Test
+    public void aStickInstallsWithoutTheInternet() throws Exception {
+        sticks(files(list(3), apk(3)));
+        read(Engine.Phase.READY, Stick.Shown.LIST);
+        assertThat(item().state).isEqualTo(Card.State.AVAILABLE);
+        install(3);
+        answer(3, PackageInstaller.STATUS_SUCCESS);
+        shows(Card.State.INSTALLED, "1.3");
+        assertThat(PARTS).isEmpty();
+        sticks();
+        read(Engine.Phase.OFFLINE, Stick.Shown.NONE);
+        shows(Card.State.INSTALLED, "1.3");
+    }
+
+    /** A list of the stick that somebody has changed, that is cut or has no signature is none, and one that is older than the last one does not come back. */
+    @Test
+    public void aDamagedOrOlderListOfAStickIsNotUsed() throws Exception {
+        Map<String, byte[]> changed = files(list(3), apk(3)), cut = files(list(3), apk(3)), unsigned = files(list(3), apk(3)), large = files(list(3), apk(3));
+        changed.put("catalog.json", list(4).getBytes(StandardCharsets.UTF_8));
+        cut.put("catalog.json", Arrays.copyOf(cut.get("catalog.json"), 100));
+        unsigned.remove("catalog.json.sig");
+        byte[] much = Arrays.copyOf(list(3).getBytes(StandardCharsets.UTF_8), 2 * 1024 * 1024 + 1);
+        Arrays.fill(much, list(3).length(), much.length, (byte) ' ');
+        large.put("catalog.json", much);
+        large.put("catalog.json.sig", signature(much));
+        for (Map<String, byte[]> bad : List.of(changed, cut, unsigned, large)) {
+            sticks(bad);
+            read(Engine.Phase.OFFLINE, Stick.Shown.REFUSED);
+            assertThat(engine.shelf().cards).isEmpty();
+        }
+        offer(5, apk(5));
+        SERVER.clear();
+        sticks(files(list(4), apk(4)));
+        read(Engine.Phase.OFFLINE, Stick.Shown.REFUSED);
+        assertThat(item().version).isEqualTo("1.5");
+        assertThat(app.getSharedPreferences("store", 0).getLong("serial", 0)).isEqualTo(5);
+        sticks(files(list(6), apk(6)), files(list(4), apk(4)), changed);                       // the good one of three sticks
+        read(Engine.Phase.READY, Stick.Shown.LIST);
+        assertThat(item().version).isEqualTo("1.6");
+    }
+
+    /** The list of the server wins, also over the same one on a stick, and the package is taken from the stick all the same. An older list of the server does not. */
+    @Test
+    public void theServerIsNotHiddenByAStick() throws Exception {
+        sticks(files(list(3), apk(3)));
+        offer(4, apk(4));
+        assertThat(engine.stick()).isEqualTo(Stick.Shown.NONE);
+        assertThat(item().version).isEqualTo("1.4");
+        sticks(files(list(4), apk(4)));
+        read(Engine.Phase.READY, Stick.Shown.NONE);
+        install(4);
+        assertThat(PARTS).isEmpty();
+        answer(4, PackageInstaller.STATUS_SUCCESS);
+        sticks(files(list(5), apk(5)));
+        read(Engine.Phase.READY, Stick.Shown.LIST);
+        assertThat(item().version).isEqualTo("1.5");
+    }
+
+    /** A package on the stick that is not the one of the list never reaches Android: the server is asked for it, and without one the page says why. */
+    @Test
+    public void aDamagedPackageOfAStickIsNotUsed() throws Exception {
+        byte[] damaged = apk(3);
+        damaged[0] ^= 1;
+        for (byte[] bad : new byte[][] {damaged, Arrays.copyOf(apk(3), 5), Arrays.copyOf(apk(3), 100)}) {
+            sticks(files(list(3), bad));
+            read(Engine.Phase.READY, Stick.Shown.LIST);
+            press();
+            until("it has failed", () -> item().state == Card.State.FAILED);
+            assertThat(item().why).isEqualTo(Card.Why.STICK);
+            assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).isEmpty();
+            assertThat(downloaded(3).exists()).isFalse();
+        }
+        offer(3, apk(3));
+        install(3);
+        assertThat(PARTS).isNotEmpty();
+        answer(3, PackageInstaller.STATUS_SUCCESS);
+        shows(Card.State.INSTALLED, "1.3");
+    }
+
+    /** What only this projector may have comes from the server alone, also when the file lies on the stick. */
+    @Test
+    public void anEntitledPackageIsNotTakenFromAStick() throws Exception {
+        String list = list(3, ", \"access\": \"entitled\"", "https://store.invalid/entitled/sample/sample.apk");
+        sticks(files(list, apk(3)));
+        read(Engine.Phase.READY, Stick.Shown.LIST);
+        assertThat(engine.shelf().cards).isEmpty();                                            // no entitlement, no entry
+        CountDownLatch kept = new CountDownLatch(1);
+        byte[] payload = "lumen-entitlement 1\nitem sample\nunit 3fa9\nmodel g0111\nexpires 99999999999".getBytes(StandardCharsets.UTF_8);
+        java.util.Base64.Encoder b64 = java.util.Base64.getUrlEncoder().withoutPadding();
+        engine.entitle(b64.encodeToString(payload) + "." + b64.encodeToString(signature(payload)), kept::countDown);
+        until("the entitlement is kept", () -> kept.getCount() == 0 && item() != null);
+        press();
+        until("it has failed", () -> item().state == Card.State.FAILED);
+        assertThat(item().why).isEqualTo(Card.Why.DOWNLOAD);
+        assertThat(app.getPackageManager().getPackageInstaller().getMySessions()).isEmpty();
     }
 
     /** Lumen OS Live restarts for an update only when it is certain to come back; an installed Lumen OS just restarts. */

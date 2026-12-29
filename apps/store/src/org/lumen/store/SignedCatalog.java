@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -24,6 +25,7 @@ import org.lumen.system.WholeFile;
  * one. A copy is kept for offline use and checked again when it is read. The Store's worker thread.
  */
 final class SignedCatalog {
+    private static final int MAX_JSON = 2 * 1024 * 1024, MAX_SIG = 4096;
     private final Context app;
     private final SharedPreferences prefs;
     /** The digest of the module key, null without a certificate: then nothing can be trusted. */
@@ -49,9 +51,23 @@ final class SignedCatalog {
     /** The catalog that the server has now, null: refused. */
     Catalog fetch() throws IOException {
         String url = url();
-        byte[] json = StoreNet.fetch(url, 2 * 1024 * 1024);
-        byte[] sig = StoreNet.fetch(url + ".sig", 4096);
+        byte[] json = StoreNet.fetch(url, MAX_JSON);
+        byte[] sig = StoreNet.fetch(url + ".sig", MAX_SIG);
         return accept(json, sig, true);
+    }
+
+    /** The newest catalog that the {@code folders} of the sticks have, null: none of them has one that holds. It is kept as one of the server is. */
+    Catalog onStick(List<File> folders) {
+        Catalog newest = null;
+        for (File folder : folders) {
+            try (InputStream json = new FileInputStream(new File(folder, Stick.LIST)); InputStream sig = new FileInputStream(new File(folder, Stick.LIST + ".sig"))) {
+                Catalog c = accept(HttpRequest.read(json, MAX_JSON), HttpRequest.read(sig, MAX_SIG), true);
+                if (c != null) newest = c;                      // none is older than the one that was accepted before it
+            } catch (IOException e) {
+                Log.w(Engine.TAG, "catalog of the stick: " + e);
+            }
+        }
+        return newest;
     }
 
     /** The catalog of these bytes when its signature and serial hold (kept as the offline copy if {@code keep}), else null. */

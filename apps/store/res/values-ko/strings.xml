@@ -6,6 +6,8 @@
     <string name="store_offline">Lumen 서버에 연결할 수 없습니다. 마지막으로 받은 목록입니다.</string>
     <string name="store_offline_none">Lumen 서버에 연결할 수 없습니다</string>
     <string name="store_bad">서버의 모듈 목록이 서명 확인을 통과하지 못해 사용하지 않습니다.</string>
+    <string name="store_stick">이 목록은 Lumen 서버가 아니라 USB 메모리에서 가져왔습니다.</string>
+    <string name="store_stick_bad">USB 메모리의 목록이 손상되었거나 오래되어 사용하지 않습니다.</string>
     <string name="store_empty">이 프로젝터용 모듈이 아직 없습니다</string>
     <string name="store_state_update">%1$s(으)로 업데이트</string>
     <string name="store_state_refused">다른 앱이 이 이름을 사용 중이므로 건드리지 않습니다</string>
@@ -72,6 +74,7 @@
     <string name="store_step_checked">Lumen 서명 확인됨</string>
     <string name="store_step_install">설치</string>
     <string name="store_step_row">메뉴 행</string>
+    <string name="store_why_stick">USB 메모리에 이 파일의 온전한 사본이 없고 Lumen 서버에도 연결할 수 없습니다.</string>
     <string name="store_why_check">파일이 Lumen 서명 확인을 통과하지 못했습니다.</string>
     <string name="store_why_install">Android가 설치하지 않았습니다.</string>
     <string name="store_why_remove">Android가 삭제하지 않았습니다.</string>

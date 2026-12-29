@@ -137,6 +137,15 @@ storage and any USB stick plugged in.
 
 Without Google services, apps come from a USB stick: "Lumen Home > Files", the stick, the `.apk` file, OK.
 
+Lumen Store works without the internet too. Make a folder `lumen-store` on a USB stick and put these files from
+<https://api.lumen-os.net/store/v4/catalog.json> into it, all beside each other and with the names they have on the server:
+
+- `catalog.json` and `catalog.json.sig`, the list and its signature (the same address with `.sig` at the end);
+- the `.apk` files that you want to install. The list has the address of each of them under `url`.
+
+Put the stick in and open Lumen Store: at the top it says that the list comes from the stick. A list or a file that was changed is not
+used, nor a list that is older than the last one your projector has seen. With the internet the Store shows the list of the server.
+
 ## Sleep and power-on
 
 - Hold Power: the projector sleeps, the lamp goes off at once. The remote wakes it where you left it. "All

@@ -1929,6 +1929,15 @@ ru = "RS-232: команда Power делает то же, что кнопка �
 short = ["RS-232 Power works as the key of the remote.", "Команда Power по RS-232 работает как кнопка пульта."]
 
 [[note]]
+id = "store-stick"
+day = "2026-12-29"
+for = "all"
+from = "store-stick-1229.md"
+en = "Lumen Store installs from a USB stick without the internet: put the signed list and the packages of the Lumen server into a folder lumen-store. The guide says how. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Lumen Store устанавливает дополнения с флешки без интернета: положите подписанный список и файлы с сервера Lumen в папку lumen-store. Как это сделать, написано в руководстве. На проекторе это ещё никто не проверял, поэтому напишите, как всё прошло."
+short = ["Lumen Store works from a USB stick, without the internet.", "Lumen Store работает с флешки, без интернета."]
+
+[[note]]
 id = "statistics-question"
 day = "2026-12-29"
 for = "all"

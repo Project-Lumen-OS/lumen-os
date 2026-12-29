@@ -6,6 +6,8 @@
     <string name="store_offline">Brak połączenia z serwerem Lumen. Lista jest ostatnią otrzymaną.</string>
     <string name="store_offline_none">Brak połączenia z serwerem Lumen</string>
     <string name="store_bad">Lista modułów z serwera nie przeszła weryfikacji podpisu i nie jest używana.</string>
+    <string name="store_stick">Ta lista pochodzi z pamięci USB, a nie z serwera Lumen.</string>
+    <string name="store_stick_bad">Lista w pamięci USB jest uszkodzona lub nieaktualna i nie jest używana.</string>
     <string name="store_empty">Na razie brak modułów dla tego projektora</string>
     <string name="store_state_update">Aktualizuj do %1$s</string>
     <string name="store_state_refused">Ta nazwa jest zajęta przez inną aplikację, nie jest ruszana</string>
@@ -72,6 +74,7 @@
     <string name="store_step_checked">Podpis Lumen sprawdzony</string>
     <string name="store_step_install">Instalacja</string>
     <string name="store_step_row">Wiersz w menu</string>
+    <string name="store_why_stick">W pamięci USB nie ma nieuszkodzonej kopii tego pliku, a serwer Lumen jest niedostępny.</string>
     <string name="store_why_check">Plik nie przeszedł sprawdzenia podpisu Lumen.</string>
     <string name="store_why_install">Android go nie zainstalował.</string>
     <string name="store_why_remove">Android go nie usunął.</string>

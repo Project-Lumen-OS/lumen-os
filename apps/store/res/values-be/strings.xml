@@ -6,6 +6,8 @@
     <string name="store_offline">Няма сувязі з серверам Lumen. Паказаны апошні атрыманы спіс.</string>
     <string name="store_offline_none">Няма сувязі з серверам Lumen</string>
     <string name="store_bad">Спіс модуляў з сервера не прайшоў праверку подпісу і не выкарыстоўваецца.</string>
+    <string name="store_stick">Гэты спіс з USB-назапашвальніка, а не з сервера Lumen.</string>
+    <string name="store_stick_bad">Спіс на USB-назапашвальніку пашкоджаны або састарэлы і не выкарыстоўваецца.</string>
     <string name="store_empty">Для гэтага праектара модуляў пакуль няма</string>
     <string name="store_state_update">Абнавіць да %1$s</string>
     <string name="store_state_refused">Гэта імя занятае іншай праграмай, яе не чапаем</string>
@@ -72,6 +74,7 @@
     <string name="store_step_checked">Подпіс Lumen правераны</string>
     <string name="store_step_install">Усталяванне</string>
     <string name="store_step_row">Радок у меню</string>
+    <string name="store_why_stick">На USB-назапашвальніку няма цэлай копіі гэтага файла, а сервер Lumen недаступны.</string>
     <string name="store_why_check">Файл не прайшоў праверку подпісу Lumen.</string>
     <string name="store_why_install">Android не ўсталяваў модуль.</string>
     <string name="store_why_remove">Android не выдаліў модуль.</string>
