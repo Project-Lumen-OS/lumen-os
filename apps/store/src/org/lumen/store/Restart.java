@@ -6,6 +6,8 @@ import android.os.PowerManager;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.system.Reboot;
+
 import java.util.function.BooleanSupplier;
 
 /**
@@ -64,7 +66,7 @@ final class Restart {
                 boolean once = set(c, true);
                 Log.i(Installer.TAG, "one more start of Lumen OS Live: " + once);
                 return once;
-            }, () -> set(c, false), () -> c.getSystemService(PowerManager.class).reboot(REASON));
+            }, () -> set(c, false), () -> Reboot.now(c, REASON));
         } catch (RuntimeException e) {
             Log.w(Installer.TAG, "restart for the update: " + e);
             return false;

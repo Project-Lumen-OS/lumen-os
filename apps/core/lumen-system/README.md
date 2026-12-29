@@ -34,6 +34,8 @@ The Android settings screens every Lumen app opens, in one place:
   app switches them (`LauncherSwitcher`).
 - `FinalInstall.writes(props)`: the installer of Lumen OS Live writes right now, so Lumen Home and the projector app take no key. The
   installer says it with the same names.
+- `Reboot.now(context, reason)`: every restart with a reason, because the boot loader of some models takes only reasons that begin with a word of its own
+  (`ro.lumen.restart_word`). `Reboot.requested()` is the reason of the shutdown that goes on, without that word.
 - `ServingApps.packages(context)`: the keyboards, accessibility services, notification listeners, screensavers, speech services and the assistant that are set now.
   "Free up memory" of Home and "Close all" of the recent apps never close them.
 - `ProjectorApp`: the requests of the other Lumen apps to the projector app: `show(context, place)` opens the menu at a

@@ -7,6 +7,7 @@ import android.util.Log;
 
 import org.lumen.hdmi.SleepSource;
 import org.lumen.projector.Ui;
+import org.lumen.system.Reboot;
 
 /**
  * The way of a dark projector into its sleep: Android's goToSleep of a standby, and the hold on the CPU in every sleep. A blocker of
@@ -264,7 +265,7 @@ final class SleepEntry {
                 // without the mark the light would come on in the middle of the night, and stay on: the update waits for another restart
                 if (!BootDark.nextBootDark(true)) throw new IllegalStateException("the mark of the dark boot is not on the disk");
                 BootDark.orderly("update restart");
-                sPm.reboot("lumen-ota");                      // REBOOT (platform signature); blocks
+                sPm.reboot(Reboot.reason("lumen-ota"));       // REBOOT (platform signature); blocks
             } catch (Throwable t) {
                 Log.e(TAG, "update restart failed: STR instead", t);
                 BootDark.nextBootDark(false);

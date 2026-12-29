@@ -18,6 +18,7 @@ import org.lumen.moduleapi.Signers;
 import org.lumen.control.Projector;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.stats.Device;
+import org.lumen.system.Reboot;
 
 /**
  * Lumen Core in the projector app: the one place Store modules reach the projector.
@@ -83,7 +84,7 @@ public final class LumenCore {
                 @Override public void onReceive(Context ctx, Intent i) {
                     boolean on = Intent.ACTION_SCREEN_ON.equals(i.getAction());
                     if (Intent.ACTION_SHUTDOWN.equals(i.getAction())) {
-                        if (org.lumen.core.CoreHealth.proves(android.os.SystemProperties.get("sys.shutdown.requested", ""), sSettled)) worked();
+                        if (org.lumen.core.CoreHealth.proves(Reboot.requested(), sSettled)) worked();
                         return;
                     }
                     if (!on && sSettled) worked();

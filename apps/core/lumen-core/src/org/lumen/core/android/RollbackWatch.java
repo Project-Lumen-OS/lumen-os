@@ -3,7 +3,6 @@ package org.lumen.core.android;
 
 import android.app.Application;
 import android.content.pm.ApplicationInfo;
-import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemClock;
 import android.os.SystemProperties;
@@ -13,6 +12,7 @@ import android.util.Log;
 import org.lumen.core.CoreHealth;
 import org.lumen.privacy.OlderImage;
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.system.Reboot;
 
 /**
  * The first thing that a Lumen Core from the Store does, before anything that can fail: it looks whether the watchdog of
@@ -159,10 +159,10 @@ public final class RollbackWatch {
         }
         Log.e(TAG, line + " was taken back: the projector restarts with the Core of its system");
         try {
-            app.getSystemService(PowerManager.class).reboot(REASON);
+            Reboot.now(app, REASON);
         } catch (Throwable t) {
             Log.e(TAG, "reboot", t);
-            SystemProperties.set("sys.powerctl", "reboot," + REASON);
+            SystemProperties.set("sys.powerctl", "reboot," + Reboot.reason(REASON));
         }
     }
 }

@@ -1,0 +1,3 @@
+- XGIMI Play 6: the projector comes up again by itself after a restart from the menu, after an update and after a factory reset. Its boot loader switches it off after a restart whose reason it does not know. Read in the boot loader and checked by tests, not yet on a projector.
+- XGIMI Play 6: a new version that does not start is taken back after about one minute if it crashes again and again, and after about three minutes if it hangs. Checked by tests, not yet on a projector.
+- All projectors with updates: a new version whose system crashes before it can count its own starts is taken back at once and not after eight minutes. Checked by tests, not yet on a projector.
