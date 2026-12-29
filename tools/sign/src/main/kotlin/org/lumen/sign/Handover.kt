@@ -135,7 +135,7 @@ class Handover(private val place: Path) {
         return question
     }
 
-    /** Lays the files [names] of [source] down as a question. One that is there already stays as it is. One that is older than 30 days is taken away when a new one comes, answered or not. */
+    /** Lays the files [names] of [source] down as a question. One that is there already stays as it is. One that is older than a week is taken away when a new one comes, answered or not. */
     fun ask(kind: QuestionKind, model: String, version: String, certificate: String?, source: Path, names: Collection<String>): Question {
         need(Files.isDirectory(place)) { "there is no folder $place for the questions to the signing computer" }
         val question = Question(kind, model, version, certificate, names.associateWith { FileFact.of(source.resolve(it)) })
@@ -212,7 +212,8 @@ class Handover(private val place: Path) {
         private const val REFUSES = "lumen-sign-refused"
         private const val ANSWERED = "lumen-sign-answer"
         private val NAME = Regex("(${QuestionKind.entries.joinToString("|") { it.word }})-[A-Za-z0-9.-]+-[0-9a-f]{16}")
-        private val KEEP = Duration.ofDays(30)
+        /** A model has 170 MB of files in a question and as many in the answer. Whoever builds the same again after that asks again. */
+        private val KEEP = Duration.ofDays(7)
 
         private fun requireWhole(folder: Path, files: Map<String, FileFact>) {
             val there = if (Files.isDirectory(folder)) folder.names().toSet() else emptySet()
