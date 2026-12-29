@@ -156,7 +156,10 @@ writes it ([lumen-areas](../apps/core/lumen-areas/README.md)). Nothing in that p
 digest of the package and that of the image. There is no package for the difference. `trialUpdate` and `wayBack` make a stick for it like for any other model.
 
 Its stock cannot start a trial, so its row in the list of Lumen OS Live has `start`, out of the table `[start]` of its model.toml: the kernel module, its parameters, and the kernels that it was tried with. The
-module lies on the release `build-inputs-1`, and it has to be there before the list is. Only the apps that know the word get the row.
+module lies on the release `build-inputs-1`. `liveCatalogue` reads it there, and as long as it does not answer with the size and the digest of `[start]`, the rows of this model stay as they are.
+
+The row goes into the list of the newest apps alone. The apps 1.0.15 to 1.0.17 read that list too and do not know the word: they show the projector with its build and refuse the start before they download
+anything. So the app that knows it goes out before the list, and owners of a Play 6 update the app first.
 
 ## Version codes
 
