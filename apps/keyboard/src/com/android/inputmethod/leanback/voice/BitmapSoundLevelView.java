@@ -54,6 +54,11 @@ public class BitmapSoundLevelView extends View {
     // Generates clock ticks for the animation using the global animation loop.
     private TimeAnimator mAnimator;
 
+    // Lumen: the ticks only while somebody has switched the view on and it is on screen. A view is enabled from its birth, and the window of a keyboard
+    // never has the focus, so the ticks went on for as long as the process lived: 60 frames a second behind every other app on a projector without voice input.
+    private boolean mListening;
+    private boolean mSeen;
+
     private int mCurrentVolume;
 
     // Bitmap for the main level meter, most closely follows the mic.
@@ -163,11 +168,12 @@ public class BitmapSoundLevelView extends View {
     @Override
     public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);
+        mListening = enabled;
         updateAnimatorState();
     }
 
     private void updateAnimatorState() {
-        if (isEnabled()) {
+        if (mListening && mSeen) {
             startAnimator();
         } else {
             stopAnimator();
@@ -189,6 +195,13 @@ public class BitmapSoundLevelView extends View {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        updateAnimatorState();
+    }
+
+    @Override
+    public void onVisibilityAggregated(boolean isVisible) {
+        super.onVisibilityAggregated(isVisible);
+        mSeen = isVisible;
         updateAnimatorState();
     }
 

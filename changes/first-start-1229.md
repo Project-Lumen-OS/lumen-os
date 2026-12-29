@@ -1,0 +1,1 @@
+- Every model: the first start after an installation, and each start of Lumen OS Live on empty data, is shorter. System UI is no longer compiled whole before the first picture. On a Play 6 that alone took 15 s. Checked on a Play 6 for System UI alone, not yet with a whole first start.

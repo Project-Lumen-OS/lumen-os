@@ -23,6 +23,8 @@ of Android is in [platform/image/debloat.tsv](../platform/image/debloat.tsv), wi
 
 - **Listen, do not ask.** The vendor has events (`VendorEvents`, `TvEvents`, focus events), Android has callbacks and jobs, init has `on property`. A loop needs a sentence beside it that says why nobody can tell it.
 - A loop that has to be there stops with the screen, asks nothing over Binder, and in a script starts no program: `[ ]`, `read`, `case` and `${x#y}` are in the shell, `ls`, `cut`, `tail` and `grep` are a new process each.
+- What stands still behind something that moves is drawn once, into a layer of its own (`View.LAYER_TYPE_HARDWARE`). A window draws its background again for every step of a focus, and a gradient with a dither over half
+  the screen is the most expensive picture there is: it alone made the menu of the Play 6 stutter. An endless animation stops when its view is not seen: ask `onVisibilityAggregated`, not the focus of the window.
 - Work at a start goes behind the first frame (`FirstFrame` of Lumen Home) or into a `ModuleStep` of the projector app, never into `Application.onCreate` of a persistent app.
 - A module of the Store starts when somebody needs it, not with the system.
 
@@ -62,6 +64,39 @@ are in the menu, Signal info. The processor time of one function is asked with `
 Android keeps 32, the overlays of the models with a 4K panel say 10 and that of the Play 6 says 8 (`config_customizedMaxCachedProcesses`). A new number for a family needs this comparison on one of its projectors: a start, two minutes, twelve apps one after the
 other, back into the first three, a film for 15 minutes, Home. `memory`, `rest` and `frames org.lumen.home` before and after, once with each number. The smaller number is right if with the larger one a limit of `memory` breaks, or pages come back
 while nobody does anything, or Home loses frames, and with the smaller one not. It is wrong if the first three apps begin anew while there is memory enough.
+
+### What was found on the Play 6
+
+Measured on 29 December 2026 on 1.0.11-beta1 installed for good, four Cortex-A73 of 1.3 GHz, a Mali-G52 with one core, 1.3 GB.
+
+| | before | after | what it was |
+|---|---|---|---|
+| a frame of the quick menu while the focus moves, median and nine of ten | 66.5 and 76.1 ms | 12.2 and 14.0 ms | the scrim, a dithered gradient, was painted with every frame (`MenuView.scrim`) |
+| frames of it that came too late | 67 of 419 | 0 of 486 | |
+| cold start to the end of the start picture | 29.9 s | 26.2 and 25.8 s | SurfaceFlinger prepared 99 shaders for 8 s, and the system waited 3.4 s for the display (`service.sf.prime_shader_cache`, only on this model) |
+| System UI compiled at the first start on empty data | 15.2 s, 41.5 s of processor time | 1 s | the base asks for all of its code (`dalvik.vm.systemuicompilerfilter`, every model). The whole first start was not measured again |
+| the closed keyboard | 1.5 % of a core, for ever | nothing | its circle behind the microphone went on. By tests, not measured again |
+| the log of one start through the writer of `lumen_logkeep` | 7.2 s of processor time | 4.0 s | it read the head of each line character by character. The two files are the same |
+
+Not the cause: compiled apps. Home, Files and Settings start as fast without their compiled code as with it (330 to 510 ms, and the medians differ less than one start from the next), so the other models, whose images have none, lose nothing by that. Memory at rest is not short (520 MB free), and nothing
+of ours is busy at rest but the log with 1 to 2 % of a core. The vendor's `gmpf_main` takes a third of a core for its sensors.
+
+Whether another model prepares its shaders for so long says `adb logcat -d | grep "Shader cache generated"` right after a start, and `WaitForDisplay took to complete` beside it. In the logs of a Z9X, an X50 Ultra and a Z9X HB the display was there after 32 to 100 ms.
+
+### The Z9X beside the RS30 Pro Flagship
+
+The Z9X feels slower in Lumen OS Live. Nobody has measured the two side by side yet. What their files say:
+
+| | Z9X | RS30 Pro Flagship | what it can mean |
+|---|---|---|---|
+| Android | 64 bit with a second half of 32 bit | 32 bit | two `zygote`, larger processes, and an image a third larger to read |
+| keystone | the vendor's composer draws every frame of Android once more, in 3840x2160 with smoothed edges (`lumen_trapezoid.rc`, as the stock) | no such property | every late frame of ours costs more there |
+| clusters of the image | 4 KiB | 64 KiB | more and smaller reads from the disk |
+| memory that ART keeps free | 512 KiB to 8 MiB, of the vendor | 2 to 16 MiB, of the model file | the garbage collector runs more often |
+| `lmkd` | 10 % of swap free, thrashing 30 | 22 % and 60 | other apps are closed at another moment |
+
+At a first start of Lumen OS Live 27 s passed on the one and 30 s on the other between the list of the packages and the ready system, 4 s at a later start: both compiled System UI there. To be measured on a Z9X, before and after this change, in the same way as on an RS30: `start`, `memory`, `menu` and `frames` of the menu and of Home, each once with the keystone set and once without it, and
+the image once in clusters of 64 KiB.
 
 ## The size of an image
 

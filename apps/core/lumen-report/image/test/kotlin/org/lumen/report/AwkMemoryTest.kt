@@ -88,7 +88,9 @@ class AwkMemoryTest {
 
     @Test fun theWritersStaySmallAndNoLineIsLost() {
         val awk = awkOfAndroid()
-        assertWithMessage("one writer for all lines grows").that(run(awk, 60_000, 1_000_000_000).writer).isGreaterThan(limit)
+        val alone = run(awk, 120_000, 1_000_000_000).writer
+        println("one writer for 120000 lines: $alone kB")
+        assertWithMessage("one writer for all lines grows").that(alone).isGreaterThan(limit)
 
         val count = 300_000
         val run = run(awk, count, rotate)

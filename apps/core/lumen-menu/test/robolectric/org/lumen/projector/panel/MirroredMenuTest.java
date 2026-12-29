@@ -8,6 +8,7 @@ import static org.lumen.projector.panel.MenuOnScreen.RIGHT;
 
 import android.app.Application;
 import android.content.pm.ApplicationInfo;
+import android.graphics.Color;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -155,6 +156,31 @@ public final class MirroredMenuTest {
             screen.press(mirrored ? LEFT : RIGHT);
             MenuOnScreen.idle(500);
             assertWithMessage(side + ": back into the list").that(all().inList(screen.root().findFocus())).isTrue();
+        }
+    }
+
+    /** The film darkens towards the menu's side. The scrim is a layer of its own: a window that draws the gradient with every step of the focus stutters. */
+    @Test
+    public void theScrimLiesInALayerOnTheSideOfTheMenu() {
+        for (String side : new String[] {"left", "right"}) {
+            if (screen != null) screen.close();
+            assertThat(MenuLookPrefs.set(app, FeatureId.SETTINGS_MENU_SIDE, side)).isTrue();
+            start();
+            screen.show(null);
+            ViewGroup root = (ViewGroup) ((ViewGroup) screen.root()).getChildAt(0);
+            View scrim = root.getChildAt(0);
+            assertWithMessage(side).that(root.getBackground()).isNull();
+            assertWithMessage(side).that(scrim.getLayerType()).isEqualTo(View.LAYER_TYPE_HARDWARE);
+            assertWithMessage(side).that(scrim.getAlpha()).isEqualTo(1f);
+            assertWithMessage(side).that(scrim.getWidth()).isEqualTo(MenuLayout.SCRIM_W);
+            assertWithMessage(side).that(scrim.getHeight()).isEqualTo(root.getHeight());
+            boolean mirrored = side.equals("right");
+            assertWithMessage(side).that(mirrored ? root.getWidth() - scrim.getRight() : scrim.getLeft()).isEqualTo(0);
+            Drawn d = Drawn.onScreen(scrim, 0);
+            int last = scrim.getWidth() - 1;
+            assertWithMessage(side + ": at the menu").that((double) Color.alpha(d.at(mirrored ? last : 0, 500))).isWithin(1).of(255 * MenuLayout.SCRIM_EDGE);
+            assertWithMessage(side + ": in the middle").that((double) Color.alpha(d.at(last / 2, 500))).isWithin(2).of(255 * MenuLayout.scrimAlpha(0.5f));
+            assertWithMessage(side + ": where it ends").that(Color.alpha(d.at(mirrored ? 0 : last, 500))).isEqualTo(0);
         }
     }
 
