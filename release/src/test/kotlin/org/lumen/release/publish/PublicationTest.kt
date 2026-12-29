@@ -82,6 +82,47 @@ class PublicationTest {
         assertThat(played.changes).isEqualTo(files.drop(done.size - 1).map { "upload ${facts.tag}/$it" })
     }
 
+    /** The button was pressed twice for one version, or an old failed run was started again after a newer one had published it. */
+    @Test fun `what is out is never replaced`() {
+        publication().release()
+        publication().channel()
+        val out = played.of(facts.tag).files.toMap()
+        val offered = played.of("x50").files.toMap()
+        // The second run has made the same version of the same commit, and its package has another time inside. It hears it in its dry run already.
+        val whole = Files.readString(kit.resolve(facts.image))
+        for (bytes in listOf(whole.reversed(), "$whole and more")) {
+            scene.write("kit/${facts.image}", bytes)
+            for (half in listOf(publication()::rehearse, publication()::release)) {
+                refused("${facts.tag}/${facts.image} is out with other bytes, and what is out is never replaced") { half() }
+                // Its channels offer the files of the first run by now, and that is not the reason which is given: the other models of this press go on without this one.
+                assertThrows<Overtaken> { half() }
+            }
+        }
+        // Not even the files that the first run has not brought up are taken from the second one.
+        played.of(facts.tag).files -= "BUILD_INFO.txt"
+        refused("is out with other bytes") { publication().release() }
+        scene.write("kit/${facts.image}", whole)
+        // The first one goes on, and only with what is missing.
+        played.changes.clear()
+        publication().release()
+        assertThat(played.changes).containsExactly("upload ${facts.tag}/BUILD_INFO.txt")
+        assertThat(played.of(facts.tag).files.mapValues { it.value.toList() }).isEqualTo(out.mapValues { it.value.toList() })
+        assertThat(played.of("x50").files.mapValues { it.value.toList() }).isEqualTo(offered.mapValues { it.value.toList() })
+        // GitHub keeps the beginning of an upload that broke off, as a file that is not whole. That one goes for the right one.
+        played.of(facts.tag).run { files[facts.image] = "half".encodeToByteArray(); broken += facts.image }
+        played.changes.clear()
+        publication().release()
+        assertThat(played.changes).containsExactly("remove ${facts.tag}/${facts.image}", "upload ${facts.tag}/${facts.image}").inOrder()
+    }
+
+    /** Two runs at the same moment: the other one has brought a file up between the questions and the upload. */
+    @Test fun `a file that comes meanwhile stays`() {
+        played.meanwhile = { if (it == "upload ${facts.tag}/BUILD_INFO.txt") played.of(facts.tag).files[facts.image] = "of another run".encodeToByteArray() }
+        // Half of the files are ours by now, so it is a fault, and nobody goes on without a word.
+        assertThat(assertThrows<Refused> { publication().release() }.let { (it is Overtaken) to it.message }).isEqualTo(false to "${facts.tag}/${facts.image} is out with other bytes, and what is out is never replaced. Another run has published this version first")
+        assertThat(played.text(facts.tag, facts.image)).isEqualTo("of another run")
+    }
+
     @Test fun `what stops it stops it before anything is changed`() {
         refused("GH_TOKEN is not set") { publication(token = null).release() }
         refused("has no update channel") { publication(Neutral.facts("g0109", "1.0.10-beta2")).channel() }
@@ -99,6 +140,7 @@ class PublicationTest {
         played.of("x50").files -= "update-x50-beta.json"
         val out = played.release(facts.tag, beta = false)
         refused("is out already, as a normal release") { publication().release() }
+        assertThrows<Overtaken> { publication().rehearse() } // another press of a stable
         out.beta = true
         played.tags[facts.tag] = "f".repeat(40)
         refused("is on ${"f".repeat(40)} and not on ${Neutral.COMMIT}") { publication().release() }

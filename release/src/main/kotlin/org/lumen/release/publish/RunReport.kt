@@ -43,11 +43,11 @@ class RunReport(private val models: Models, private val wave: Wave, private val 
         said["ask"] != GOOD -> listOf("The form cannot be done, the reason is above. Fill in another one.")
         said["build"] != GOOD -> listOf("Nothing went out. The reason is above. `Re-run failed jobs` goes on where it stopped, and what is made already is not made again.")
         kind == TRIAL -> listOf("The images are signed and lie on the computers of the project. `trialUpdate` makes the update for one of our projectors, see docs/RELEASE.md.")
-        !out -> listOf("`Re-run failed jobs` goes on with the publication where it stopped, after a new approval. A model that is out already is left alone.",
-            "Later, or when that is not possible any more: `release` with `$word` in the field `images`.")
+        !out -> listOf("`Re-run failed jobs` goes on with the publication where it stopped. A model that is out already is left alone.",
+            "Later, or when that is not possible any more: `release` with `$word` in the field `images`, and the other fields as they are in the title of this run.")
         else -> listOfNotNull("What users get is not right yet, the reasons are above. `Re-run failed jobs` asks once more, and `./gradlew releaseOffersCheck` does at any time.".takeIf { said["offers"] != GOOD },
             "The artifact `after-release` has the drafts of the announcements in Russian and English. Read them, and send them yourself: nothing was sent.",
-            "It also has `after-release.patch`, the table of the next releases and the changelog: `git apply after-release.patch` on a new branch of main, then a pull request.")
+            "The table of the next releases, the changelog and the tables of the projectors are changed on a branch of their own: open the pull request by the link of the job `next` on this page, and merge it when it is green. Then the button is ready for the next versions.")
     }
 
     private companion object {

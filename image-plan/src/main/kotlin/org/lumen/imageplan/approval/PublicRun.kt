@@ -13,27 +13,29 @@ import org.lumen.imageplan.items
 /** A person as GitHub knows him. A login can be given up and taken by somebody else, the number cannot. */
 internal data class Approver(val login: String, val id: Long)
 
-/** Who may let a release go. Two copies of it count, and a change of main changes neither: that of the commit which the form of the private repository names, and that of the installed signer. */
+/** Who may press the button. Two copies of it count, and a change of main changes neither: that of the commit which the form of the private repository names, and that of the installed signer. */
 internal val APPROVERS = listOf(Approver("kmuradoff", 33734321))
 
 /** Why a run of the button opens nothing. */
 internal class NotApproved(reason: String) : IllegalArgumentException(reason)
 
 /**
- * What GitHub tells everybody about the run [number] of the button: the [run] itself, its [reviews], the [jobs] of its last attempt, and how its commit stands to [main]. Whoever has fetched these
- * answers believes nothing beside them. A run of another workflow, of another branch or repository is refused at once, and so is one that has ended: then nobody waits for anything any more.
+ * What GitHub tells everybody about the run [number] of the button: the [run] itself, the [jobs] of its last attempt, and how its commit stands to [main]. Whoever has fetched these answers believes
+ * nothing beside them. A run of another workflow, of another branch or repository is refused at once, and so is one that has ended: then nobody waits for anything any more.
  *
- * The environments of the public repository ask the owner. What they do not give is asked here: that a reviewer who was added in the settings opens nothing ([people]).
+ * The press of one of these [people] is the approval of the whole release, and nobody is asked a second time. GitHub names him as the actor of a nightly run and of a merge too, so the way in which
+ * the run was started counts as much as his name.
  */
-internal class PublicRun(number: Long, run: JsonElement, private val reviews: JsonElement, private val jobs: JsonElement, main: JsonElement, private val now: Instant, private val people: List<Approver> = APPROVERS) {
-    /** The button may be pressed on for a job that has failed. GitHub asks the owner again then, so each attempt has approvals of its own. */
+internal class PublicRun(number: Long, run: JsonElement, private val jobs: JsonElement, main: JsonElement, private val now: Instant, private val people: List<Approver> = APPROVERS) {
+    private val run: JsonObject = run as? JsonObject ?: no("GitHub has no such run")
+    /** `Re-run failed jobs` makes the next one. Whoever starts it again has pressed too, and has to be the same person. */
     val attempt: Int
     val commit: String
-    /** What the owner reads above the run: the fields of the form, or the word of images that were made before. */
-    val title: String
+    /** What the owner has filled in, out of the title of the run. */
+    val form: Pressed
 
     init {
-        val table = run as? JsonObject ?: no("GitHub has no such run")
+        val table = this.run
         need(table.said("id") == "$number") { "GitHub has answered about another run" }
         need(listOf("repository", "head_repository").all { table.under(it).said("full_name") == Button.PUBLIC }) { "it is from another repository than ${Button.PUBLIC}" }
         need(table.said("path") == Button.WORKFLOW) { "it is a run of another workflow than ${Button.WORKFLOW}" }
@@ -43,20 +45,24 @@ internal class PublicRun(number: Long, run: JsonElement, private val reviews: Js
         commit = table.said("head_sha").takeIf(Button.commit::matches) ?: no("GitHub names no commit of it")
         val way = main as? JsonObject ?: JsonObject()
         need(way.said("status") in setOf("ahead", "identical") && way.under("merge_base_commit").said("sha") == commit) { "its commit is not on main" }
-        title = table.said("display_title")
+        form = table.said("display_title").let { title -> Pressed.read(title) ?: no("its title is no form of the button: ${title.take(120)}") }
     }
 
-    /** Who has let go the job with one of these [names] behind [environment]. It has to be at work now: GitHub starts it only behind the approval, for this attempt too. */
-    fun approved(environment: String, names: Set<String>): String {
-        val job = (jobs as? JsonObject)?.get("jobs").rows().singleOrNull { it.said("name") in names } ?: no("it has no job ${names.joinToString(" or ") { "\"$it\"" }}, so the approval is for something else")
+    /** Who has pressed the button, if its job with one of these [names] is at work now, in the attempt that the run is at. */
+    fun pressed(names: Set<String>): String {
+        val job = (jobs as? JsonObject)?.get("jobs").rows().singleOrNull { it.said("name") in names } ?: no("it has no job ${names.joinToString(" or ") { "\"$it\"" }}, so it was pressed for something else")
         need(job.said("status") == "in_progress") { "its job \"${job.said("name")}\" is not at work: ${job.said("status")}" }
+        need(job.said("run_attempt") == "$attempt") { "its job \"${job.said("name")}\" is of another attempt than the run, which is at $attempt" }
         val began = try { Instant.parse(job.said("started_at")) } catch (_: DateTimeParseException) { no("GitHub does not say when its job began") }
         need(Duration.between(began, now).let { it > SKEW.negated() && it < VALID }) { "its job began more than ${VALID.toHours()} hours ago" }
-        val own = reviews.rows().filter { review -> review["environments"].rows().any { it.said("name") == environment } }
-        need(own.isNotEmpty()) { "nobody has approved $environment" }
-        need(own.all { it.said("state") == "approved" }) { "$environment was refused" }
-        val users = own.map { it.under("user") }
-        return people.firstOrNull { one -> users.any { it.said("id") == "${one.id}" && it.said("login").equals(one.login, ignoreCase = true) } }?.login ?: no("$environment was approved by nobody who may do that")
+        val one = person("actor", "started")
+        need(person("triggering_actor", "started again") == one) { "it was started by one person and started again by another one" }
+        return one.login
+    }
+
+    /** The one of [people] whom GitHub names there. Neither the login alone nor the number alone is enough. */
+    private fun person(key: String, what: String): Approver = run.under(key).let { who ->
+        people.firstOrNull { who.said("id") == "${it.id}" && who.said("login").equals(it.login, ignoreCase = true) } ?: no("it was $what by ${who.said("login").ifEmpty { "nobody that GitHub names" }}, who may not release")
     }
 
     private companion object {

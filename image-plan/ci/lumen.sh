@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Does what the owner has approved on the computers of the project, one step after the other: starts a form of the private repository, waits for its end and shows its report. It does by itself
+# Does what the owner has pressed a button for on the computers of the project, one step after the other: starts a form of the private repository, waits for its end and shows its report. It does by itself
 # what a person would do there: it starts a job again that has failed, and one that has waited for a signature. For the jobs of image.yml and release.yml behind an environment, on a runner of GitHub.
 # usage: lumen.sh ENVIRONMENT STEP...      in their order: images, take, release, ota, live-catalogue
 # It ends when all steps are done, and then RUNNER_TEMP/lumen/made has the word of the images and their models. Or it ends with the output `asked`, the name under which this run has to say what it asks
@@ -20,10 +20,12 @@ again="Re-run failed jobs of this run goes on where it stopped"
 
 [[ -n ${LUMEN_INFRA_TOKEN:-} ]] || stop "nothing was started: the environment $environment has no secret LUMEN_INFRA_TOKEN, see docs/CI.md. The forms of the private repository work without it"
 ask() { curl --silent --show-error --max-time 60 --header @- --header "Accept: application/vnd.github+json" --header "X-GitHub-Api-Version: 2026-03-10" "$@" <<< "Authorization: Bearer $LUMEN_INFRA_TOKEN"; }
-# GitHub makes an environment without any rule when nobody has made one. Then nobody was asked, and nothing starts.
-reviews=$(ask --fail --retry 3 "$GITHUB_API_URL/repos/${GITHUB_REPOSITORY:?}/actions/runs/${GITHUB_RUN_ID:?}/approvals")
-jq --exit-status --arg name "$environment" 'any(.[]; .state == "approved" and any(.environments[]; .name == $name))' <<< "$reviews" > /dev/null ||
-  stop "nothing was started: nobody has approved the environment $environment. Give it a required reviewer, see docs/CI.md"
+# The press is the approval, so it has to be that of the owner, whom GitHub knows by this number (APPROVERS in PublicRun.kt), and nobody else may have started the run again: `Re-run failed jobs` goes
+# past the first job, so it is asked here. The stages and the computer with the keys ask the same themselves and believe nothing of this.
+owner=33734321
+pressed=$(ask --fail --retry 3 "$GITHUB_API_URL/repos/${GITHUB_REPOSITORY:?}/actions/runs/${GITHUB_RUN_ID:?}")
+jq --exit-status --argjson owner "$owner" '.actor.id == $owner and .triggering_actor.id == $owner' <<< "$pressed" > /dev/null ||
+  stop "nothing was started: only the owner presses this button, or starts its run again, see docs/CI.md"
 
 run='' word=${IMAGES:-}
 if [[ -f $kept/word ]]; then word=$(< "$kept/word"); fi
@@ -74,22 +76,25 @@ begin() {
 }
 # Waits for the end of `run`, sets `end`, and leaves its report in public.md.
 follow() {
-  local missed=0 queued=0 attempt state answer place
+  local missed=0 queued=0 attempt state called answer place
   while :; do
     nap 30
-    answer=$(ask --fail "$api/runs/$run" 2> /dev/null | jq --raw-output '"\(.run_attempt) \(.status) \(.conclusion)"') || answer=
+    answer=$(ask --fail "$api/runs/$run" 2> /dev/null | jq --raw-output --arg call "$GITHUB_REPOSITORY/.github/workflows/image.yml@" '"\(.run_attempt) \(.status) \(.conclusion) \([.referenced_workflows[]? | select(.path | startswith($call)) | .ref] | join(","))"') || answer=
     if [[ -z $answer ]]; then
       missed=$((missed + 1)); [[ $missed -lt 20 ]] || stop "GitHub does not answer about run $run any more. It goes on there. $again"
       continue
     fi
     missed=0
-    read -r attempt state end <<< "$answer"
+    read -r attempt state end called <<< "$answer"
     [[ $state != completed || $attempt -lt $least ]] || break
     if [[ $state == queued ]]; then
       queued=$((queued + 1))
       [[ $queued -ne 30 ]] || say "* $step has waited for a computer for a quarter of an hour. All of them are busy, or the first one is off: only that one has the common part, the store of the images and the publication. It goes on by itself when there is one"
     fi
   done
+  # The form over there calls image.yml of `main` here, and a tag of that name would come before the branch. Then somebody else has written what has run, so nothing that it says is hung out, and nothing
+  # gets a signature. A stage names a commit, and is held to it by before.sh.
+  [[ $step != images || $called == refs/heads/main ]] || stop "run $run has not called image.yml of the branch main but of ${called:-nothing}: $page/runs/$run. Look at the tags of this repository, none may have the name main"
   rm -f "$kept/public.md" "$kept/public.zip"
   place=$(ask --fail "$api/runs/$run/artifacts?name=public" | jq --raw-output '.artifacts[0].id // empty') || place=
   if [[ $place =~ ^[0-9]+$ ]] && ask --fail --location --output "$kept/public.zip" "$api/artifacts/$place/zip"; then unzip -p "$kept/public.zip" public.md | head -c 65536 > "$kept/public.md"

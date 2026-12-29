@@ -10,6 +10,7 @@ import org.lumen.ci.releasepick.StableVersion
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
+import org.lumen.imageplan.approval.Pressed
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
 import org.lumen.imageplan.systemlayer.LayerRefused
@@ -28,6 +29,7 @@ internal const val LOCAL = "0.0.0"
  */
 internal data class Answer(val model: Profile, val unbuildable: List<String>, val unpublishable: Map<Kind, List<String>>, val ways: Set<Way>) {
     fun against(kind: Kind) = unbuildable + unpublishable[kind].orEmpty()
+    fun reasons(kind: Kind) = against(kind).distinct().joinToString(", ")
 }
 
 /** The image has the updater, and the model a way to install what it brings. */
@@ -62,12 +64,15 @@ internal fun recipesOf(registry: Registry): Map<String, Recipe> = registry.model
 /** The table of the next releases, from the root of the checkout. */
 internal const val WAVE = "tools/release/wave.tsv"
 
-/** How each model of the table [file] goes out. The class Wave of the project release reads all of it, and refuses what is wrong there. */
-internal fun waveOf(file: Path): Map<String, Way> = Files.readAllLines(file).filter { it.isNotEmpty() && !it.startsWith("#") }.map { it.split('\t') }
-    .associate { cells -> cells[0] to (Way.entries.singleOrNull { it.word == cells.getOrNull(4) } ?: refuse("$WAVE has a damaged row of ${cells[0]}")) }
+/** What that table says about a model: the [way] of its next release, and whether a person has [held] it back with the word open. */
+internal data class NextOut(val way: Way, val held: Boolean = false)
 
-/** [recipes] and [starts] are said by the models, [admitted] are those of stable-admitted.tsv and [wave] has the ways of [WAVE], all parts of the reviewed sources. */
-internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val admitted: Set<String>, val starts: LiveStarts, val wave: Map<String, Way> = emptyMap()) {
+/** The rows of the table [file] by their models. The class Wave of the project release reads all of it, and refuses what is wrong there. */
+internal fun waveOf(file: Path): Map<String, NextOut> = Files.readAllLines(file).filter { it.isNotEmpty() && !it.startsWith("#") }.map { it.split('\t') }
+    .associate { cells -> cells[0] to NextOut(Way.entries.singleOrNull { it.word == cells.getOrNull(4) } ?: refuse("$WAVE has a damaged row of ${cells[0]}"), held = cells.getOrNull(6) == "open") }
+
+/** [recipes] and [starts] are said by the models, and [wave] is the table [WAVE], all parts of the reviewed sources. */
+internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val starts: LiveStarts, val wave: Map<String, NextOut> = emptyMap()) {
     private val betas = planner.registry.betas()
 
     fun answer(profile: Profile, form: ImageForm, inputs: ImageInputs, releases: List<KnownRelease>): Answer {
@@ -76,7 +81,8 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
         // An image says inside which release it is. Neutral inputs have a version too, but it means nothing.
         val known = !inputs.rehearsal && unbuildable.isEmpty()
         val inside = if (known && form.kind != Kind.TRIAL) inputs.version(profile.id) else null
-        val never = never(profile, form, ways)
+        // Like a version, the word of a person about the next release means nothing for neutral files.
+        val never = never(profile, form, ways) + listOfNotNull("held back with the word open in $WAVE".takeIf { !inputs.rehearsal && wave[profile.id]?.held == true })
         // Nobody decides about a trial, and it goes nowhere. It only needs a version that it can try.
         val trial = if (!known || form.kind != Kind.TRIAL) emptyList() else try { inputs.version(profile.id); emptyList() } catch (refused: ImageRefused) { listOf(refused.message.orEmpty().removePrefix("BLOCKED: ")) }
         return Answer(profile, unbuildable, mapOf(Kind.TRIAL to trial, Kind.BETA to never + beta(profile, form, inside, releases, open = never.isEmpty()), Kind.STABLE to never + stable(profile, form, inside, releases)),
@@ -104,7 +110,7 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
         val live = profile.boundary == Boundary.LIVE_ONLY || profile.routes.flow == "live"
         val asked = form.delivery?.takeIf { ways.isNotEmpty() }
         // Nothing but that table decides how a release goes out, so another word in the form would be a promise that nobody keeps.
-        val way = wave[profile.id]?.takeIf { asked in ways && it != asked }
+        val way = wave[profile.id]?.way?.takeIf { asked in ways && it != asked }
         return listOfNotNull(denied,
             "${if (live) "only for Lumen Live" else "no way of delivery"}, and $closed".takeIf { ways.isEmpty() && denied == null },
             asked?.takeIf { it !in ways }?.let { "delivery ${it.word} is not open for this model, only ${ways.joinToString(" ") { way -> way.word }}" + if (it == Way.LIVE) ", and $closed" else "" },
@@ -120,7 +126,7 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
     private fun stable(profile: Profile, form: ImageForm, inside: String?, releases: List<KnownRelease>): List<String> {
         val asked = form.version.takeIf { form.kind == Kind.STABLE }
         val fits = inside == null || if (asked != null) inside == "$asked" else inside != LOCAL && StableVersion.parse(inside) != null
-        return listOfNotNull("no confirmed Stable policy".takeIf { profile.id !in admitted }, other(inside, "${asked ?: "a stable"}").takeIf { !fits }) + channel(profile, form, Kind.STABLE, inside, releases)
+        return listOfNotNull(other(inside, "${asked ?: "a stable"}").takeIf { !fits }) + channel(profile, form, Kind.STABLE, inside, releases)
     }
 
     private fun other(inside: String?, wanted: String) = "its model.toml gives the image the version $inside, not $wanted"
@@ -137,12 +143,16 @@ internal data class PlannedImage(val model: String, val abi: String, val base: S
 /**
  * The plan of one start. Every later job reads this file and compares its SHA-256 with the output of the plan job, so all of them
  * work for the same form, sources and models. [releases] is the SHA-256 of the list of known releases that the answers rest on. [approval] is the run of the public button that has started this one.
+ * [words] and [delivery] are those of the form: a stage compares them with what the owner has pressed for.
  */
-internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val rehearsal: Boolean, val slots: Int, val releases: String, val images: List<PlannedImage>, val left: Map<String, String>, val approval: Long? = null) {
+internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val rehearsal: Boolean, val slots: Int, val releases: String, val images: List<PlannedImage>, val left: Map<String, String>, val approval: Long? = null,
+                         val words: Set<String> = emptySet(), val delivery: String = AS_ALLOWED) {
     val abis get() = images.map { it.abi }.distinct().sorted()
+    /** The form as the title of a run of the button would have it. */
+    val form get() = Pressed(kind.name.lowercase(), words, delivery, version)
 
     val table: Table get() = Table(KIND, run.rows + listOf(listOf("approval", approval?.toString() ?: LATER), listOf("kind", kind.name), listOf("version", version),
-        listOf("origin", if (rehearsal) NeutralInputs.MARK else "RUNNER"), listOf("slots", "$slots"), listOf("releases", releases)) +
+        listOf("form", words.joinToString(" "), delivery), listOf("origin", if (rehearsal) NeutralInputs.MARK else "RUNNER"), listOf("slots", "$slots"), listOf("releases", releases)) +
         images.map { listOf("image", it.model, it.abi, it.base, it.container, it.ways.sorted().joinToString(",").ifEmpty { "-" }, it.beta, it.stable) } +
         images.flatMap { image -> image.made.map { (name, value) -> listOf("made", image.model, name, value) } } +
         left.map { (model, reason) -> listOf("left", model, reason) })
@@ -167,7 +177,7 @@ internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val 
     }
 
     companion object {
-        const val KIND = "imageplan-v3"
+        const val KIND = "imageplan-v4"
         /** With four of them a job is over in some minutes also on a computer that makes one image after the other on its disk. */
         const val MOST = 4
         private val WORD = Regex("[a-z0-9]{1,20}")
@@ -178,28 +188,35 @@ internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val 
             val table = Table.read(KIND, file)
             val run = Run(table.one("run"), table.one("number").toLong(), 1, table.one("revision"))
             val made = table.all("made", 3).groupBy({ it[0] }) { it[1] to it[2] }
+            val (words, delivery) = table.all("form", 2).single()
             return ImagePlan(run, Kind.valueOf(table.one("kind")), table.one("version"), table.one("origin") == NeutralInputs.MARK, table.one("slots").toInt(), table.one("releases"),
                 table.all("image", 7).map { v ->
                     // These words go on into names of files and into the matrix of the workflow.
                     need(v[0].matches(MODEL) && v[1].matches(WORD) && v[2].matches(NeutralInputs.BASE) && v[3] in setOf("erofs", "ext4"), "the plan has a damaged image")
                     PlannedImage(v[0], v[1], v[2], v[3], if (v[4] == "-") emptySet() else v[4].split(',').map(Way::valueOf).toSet(), v[5], v[6],
                         made[v[0]]?.toMap() ?: refuse("the plan does not say what ${v[0]} is made of"))
-                }, table.all("left", 2).associate { it[0] to it[1] }, table.one("approval").takeIf { it != LATER }?.let { it.toLongOrNull() ?: refuse("the plan has a damaged row approval") })
+                }, table.all("left", 2).associate { it[0] to it[1] }, table.one("approval").takeIf { it != LATER }?.let { it.toLongOrNull() ?: refuse("the plan has a damaged row approval") },
+                Pressed.words(words), delivery)
         }
     }
 }
 
 /**
- * From the form to the plan. A model that was named is never left out: the form is refused with the reasons. Of a family, a brand or all
- * only the supported models are taken, as these words say. Every other one is written down with its reason.
+ * The models of the [form] that get an image, and those that are left out. A model that was named is never left out: the form is refused with the reasons. Of a family, a brand or all only the
+ * supported models are taken, as these words say. The button asks this before it waits for anything, and the plan asks it again.
  */
+internal fun chosen(rules: Rules, form: ImageForm, inputs: ImageInputs): Pair<List<Answer>, List<Answer>> {
+    need(form.images == null, "images names some that are made already, so nothing is left to make")
+    val releases = inputs.releases(rules.planner.registry, form.kind)
+    val (open, closed) = form.declared(rules.planner.registry).map { rules.answer(it, form, inputs, releases) }.partition { it.against(form.kind).isEmpty() }
+    need(open.isNotEmpty() && closed.none { form.named(it.model.id) }, "refused as ${form.kind.name.lowercase()}: ${closed.take(8).joinToString("; ") { "${it.model.id}: ${it.reasons(form.kind)}" }}${if (closed.size > 8) "; and ${closed.size - 8} more" else ""}")
+    return open to closed
+}
+
+/** From the form to the plan. Every model that is left out is written down with its reason. */
 internal fun planImages(rules: Rules, form: ImageForm, given: ImageInputs, run: Run): ImagePlan {
     val inputs = given.of(form.kind, form.trial)
-    val releases = inputs.releases(rules.planner.registry, form.kind)
-    val answers = form.declared(rules.planner.registry).map { rules.answer(it, form, inputs, releases) }
-    val (open, closed) = answers.partition { it.against(form.kind).isEmpty() }
-    fun reasons(rows: List<Answer>) = rows.joinToString("; ") { "${it.model.id}: ${it.against(form.kind).distinct().joinToString(", ")}" }
-    need(open.isNotEmpty() && closed.none { form.named(it.model.id) }, "refused as ${form.kind.name.lowercase()}: ${reasons(closed.take(8))}${if (closed.size > 8) "; and ${closed.size - 8} more" else ""}")
+    val (open, closed) = chosen(rules, form, inputs)
     for (one in open) {
         // An empty pool, one job: what does not fit here fits never, and is said before the first job starts.
         val refused = inputs.pool.map { it.refuses(IMAGE_DEMAND) }
@@ -209,5 +226,5 @@ internal fun planImages(rules: Rules, form: ImageForm, given: ImageInputs, run: 
     return ImagePlan(run, form.kind, form.version?.toString() ?: if (form.kind == Kind.TRIAL) "trial${form.trial}" else "auto", inputs.rehearsal, maxOf(1, inputs.slots), inputs.releasesSha256, open.map {
         PlannedImage(it.model.id, it.model.capabilities.abi.system, inputs.models.getValue(it.model.id).base, it.model.capabilities.fs, if (form.kind.goesOut) it.ways else emptySet(),
             said(it, Kind.BETA), said(it, Kind.STABLE), inputs.made(it.model.id))
-    }, closed.associate { it.model.id to it.against(form.kind).distinct().joinToString(", ") }, form.approval)
+    }, closed.associate { it.model.id to it.reasons(form.kind) }, form.approval, form.words, form.way)
 }

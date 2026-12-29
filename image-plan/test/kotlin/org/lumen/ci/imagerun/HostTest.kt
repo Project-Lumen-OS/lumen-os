@@ -103,9 +103,10 @@ internal class HostTest : Ground() {
     @Test fun store() {
         val root = place("store")
         var now = Instant.parse("2026-01-01T00:00:00Z")
-        val store = ImageStore(root, 1) { now } // one MiB
-        fun image(name: String, size: Int) = Files.write(work.resolve("store-$name"), ByteArray(size) { name.hashCode().toByte() }).let { it to look(it) }
-        fun ImageStore.put(image: Pair<Path, Seen>, kind: Kind) = put(image.first, image.second, kind, "g0111").also { now = now.plusSeconds(60) }
+        var usable = 1L shl 40
+        val store = ImageStore(root, 1, { usable }) { now } // one MiB
+        fun image(name: String, size: Int) = Files.write(work.resolve("store-$name"), "$name ".toByteArray().copyOf(size)).let { it to look(it) }
+        fun ImageStore.put(image: Pair<Path, Seen>, kind: Kind, model: String = image.first.fileName.toString(), ahead: Long = 0) = put(image.first, image.second, kind, model, ahead).also { now = now.plusSeconds(60) }
         fun has(image: Pair<Path, Seen>) = Files.exists(store.file(image.second.sha256))
         val (one, two, beta, large) = listOf(image("one", 400_000), image("two", 400_000), image("beta", 400_000), image("large", 2_000_000))
         check(store.put(one, Kind.CHECK) && store.put(two, Kind.CHECK) && store.put(two, Kind.CHECK) && has(one) && has(two))
@@ -119,6 +120,62 @@ internal class HostTest : Ground() {
         check(store.put(two, Kind.BETA) && look(store.file(two.second.sha256)) == two.second)
         same(Files.list(root).use { all -> all.filter { "${it.fileName}".startsWith(".") }.count() }, 0L)
         refused("not a digest") { store.file("../x") }
+        // Two waves of all models on one day, a trial and the beta behind it, and then the next beta: each image gives way to the newer one of its model, and only when the store is full.
+        for (file in Files.list(root).use { it.toList() }) Files.delete(file)
+        fun wave(name: String) = listOf("g0111", "g0063").associateWith { image("$name-$it", 400_000) }
+        val (trial, first, second) = listOf("trial", "first", "second").map(::wave)
+        for ((images, kind) in listOf(trial to Kind.TRIAL, first to Kind.BETA, second to Kind.BETA)) for ((model, image) in images) check(store.put(image, kind, model)) { "no room for $model as $kind" }
+        check(second.values.all(::has) && (trial.values + first.values).none(::has))
+        // Another model finds no room there, and a check takes the place of nothing, not even in its own model.
+        check(!store.put(one, Kind.BETA, "g0155") && !store.put(one, Kind.CHECK, "g0111") && second.values.all(::has)) { "something took the place of another model" }
+        // A release needs room on the disk behind its images too. Then the checks go before the store is full, and nothing else does.
+        for (file in Files.list(root).use { it.toList() }) Files.delete(file)
+        val wide = ImageStore(root, 100, { usable }) { now }
+        check(wide.put(large, Kind.CHECK, "g0155") && wide.put(two, Kind.TRIAL, "g0063"))
+        same(listOf(emptyList(), listOf("g0063"), listOf("g0111")).map(wide::openMib), listOf(1L, 2L, 1L)) // the check, and what is there of the models that come
+        usable = 100L shl 30
+        check(wide.put(beta, Kind.BETA, "g0111", ahead = 50_000) && has(large)) { "a check went without need" }
+        check(wide.put(one, Kind.BETA, "g0171", ahead = 200_000) && !has(large) && has(two) && has(beta)) { "the check has kept the room of a release" }
+        check(wide.put(trial.values.last(), Kind.BETA, "g0063", ahead = 200_000) && !has(two) && has(beta) && has(one)) { "the trial has kept the room of its beta" }
+        usable = 10L shl 30
+        check(!wide.put(first.values.first(), Kind.BETA, "g0111")) { "the reserve of the disk was used" }
+    }
+
+    /** What earlier presses have left on the computer that publishes. */
+    @Test fun releases() {
+        val root = place("releases")
+        val now = Instant.parse("2026-12-29T12:00:00Z")
+        fun word(n: Int) = "$n.${"$n".repeat(10)}"
+        /** The folder of a press, [days] old, with these models. Those in [let] were let go. */
+        fun press(n: Int, days: Long, press: Int?, models: List<String>, let: List<String> = emptyList()): Path = root.resolve(word(n)).also { folder ->
+            for (model in models) { Files.createDirectories(folder.resolve("images/$model")); Files.createDirectories(folder.resolve("work/$model/kit")); if (model in let) Files.writeString(folder.resolve("work/$model/GO"), "x") }
+            press?.let { Files.writeString(folder.resolve(ReleaseRoom.PRESS), "$it\n") }
+            Files.setLastModifiedTime(Files.writeString(folder.resolve(ReleaseRoom.MODELS), "x"), java.nio.file.attribute.FileTime.from(now.minus(Duration.ofDays(days))))
+        }
+        fun left(folder: Path) = listOf("images", "work").map { name -> folder.resolve(name).let { if (Files.exists(it)) Files.list(it).use { all -> all.map { one -> "${one.fileName}" }.sorted().toList() } else null } }
+        val all = listOf("g0063", "g0111", "g0155")
+        val old = press(1001, 31, 1, all)
+        val ended = press(1002, 1, 2, all, let = listOf("g0063"))
+        val works = press(1003, 1, 3, all)
+        val unknown = press(1004, 1, null, all)
+        val other = Files.createDirectory(root.resolve("catalogue"))
+        val own = root.resolve(word(1005))
+        same(ReleaseRoom.tidy(own, listOf("g0063", "g0111"), setOf(2), now), listOf(word(1001), "${word(1002)} of g0111"))
+        check(Files.notExists(old) && Files.exists(other))
+        // Of a press that has ended the same models go, but for one whose publication has begun: nobody else has its files.
+        same(left(ended), listOf(listOf("g0063", "g0155"), listOf("g0063", "g0155")))
+        for (folder in listOf(works, unknown)) same(left(folder), listOf(all, all))
+        same(ReleaseRoom.tidy(own, listOf("g0063", "g0111"), setOf(2), now), emptyList())
+        // Its own folder stays, whoever has pressed for it before.
+        same(ReleaseRoom.tidy(works, all, setOf(3), now), emptyList())
+        same(listOf(ReleaseRoom.held(null), ReleaseRoom.held(root), ReleaseRoom.held(root.also { Files.writeString(it.resolve("releases-mib"), "61000\n") })), listOf(0L, 0L, 61_000L))
+        // Every model at once, with what the disk of the first computer had free on that day beside 40 GB of checks: it says so before anything is made.
+        refused("no room for a release of 34 images: the first computer needs 113216 MiB of disk for it and has 97000") { ReleaseRoom.demand(34, 97_000) }
+        ReleaseRoom.demand(9, 97_000)
+    }
+
+    /** Cleaning up. */
+    @Test fun wipe() {
         // What a stopped job has left is cleaned without going through a link, wherever that leads to.
         val (kept, left) = place("wipe-kept") to place("wipe-left")
         Files.writeString(kept.resolve("source"), "x")

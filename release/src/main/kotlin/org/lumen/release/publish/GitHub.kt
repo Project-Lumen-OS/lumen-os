@@ -78,8 +78,8 @@ class GitHub(val repository: String, private val token: String? = null, private 
     fun commits(): Map<String, String> = every("tags").associate { it.text("name") to it.table("commit").text("sha") }
     /** The commit that a tag is on, null without such a tag. */
     fun commitOf(tag: String): String? = read("git/ref/tags/$tag")?.table("object")?.text("sha")
-    /** Whether the branch main has this commit. */
-    fun mainHas(commit: String): Boolean = read("compare/$commit...main?per_page=1").let { it != null && it.text("status") in setOf("ahead", "identical") && it.table("merge_base_commit").text("sha") == commit }
+    /** Whether the branch main has this commit. It is asked by its whole name, because a tag main would come before it. */
+    fun mainHas(commit: String): Boolean = read("compare/$commit...refs/heads/main?per_page=1").let { it != null && it.text("status") in setOf("ahead", "identical") && it.table("merge_base_commit").text("sha") == commit }
 
     /** The answer about [path] of the repository, null if there is no such thing. Any other answer says nothing about it, so it is asked again and then named. */
     private fun read(path: String): JsonObject? = json(path) as JsonObject?

@@ -22,7 +22,7 @@ private enum class Allowed(val kind: QuestionKind, files: String, vararg val key
 
 /**
  * Answers the questions of [place]. It shows each one that has no answer yet and signs it, with the key whose certificate the question names. A wrong question stops itself and none of the others. The
- * files of an order are signed by [orders], every other one here. Without a person [approved] holds each question to what the owner has let go, and [refused] gets the reasons.
+ * files of an order are signed by [orders], every other one here. Without a person [approved] holds each question to what the owner has pressed the button for, and [refused] gets the reasons.
  */
 internal class Answers(private val place: Handover, private val root: Path, private val keys: Path, private val orders: (folder: Path, model: String, check: Boolean) -> Pair<Map<SignOrderRow, Path>, String>?, private val out: PrintStream = System.out,
     private val approved: (Question, Path) -> Unit = { _, _ -> }, private val refused: (name: String, why: String) -> Unit = { _, _ -> }) {

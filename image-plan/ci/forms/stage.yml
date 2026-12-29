@@ -1,6 +1,6 @@
 name: Lumen stage
-# One stage of a release: take, release, ota or live-catalogue. The button `release` of the public repository starts it behind the approval of its owner, one run for each try, and nobody else has a
-# reason to: the approval is the number of that run, and only as long as its approved job is at work.
+# One stage of a release: take, release, ota or live-catalogue. The button `release` of the public repository starts it, one run for each try, and nobody else has a reason to: `approval` is the number
+# of that run, which only the owner can press, and it opens a stage only as long as its job for these images is at work.
 run-name: ${{ inputs.stage }} ${{ inputs.images }}
 "on":
   workflow_dispatch:
@@ -10,7 +10,7 @@ run-name: ${{ inputs.stage }} ${{ inputs.images }}
         required: true
         type: string
       stage:
-        description: The stage that was approved
+        description: The stage that the button is at
         required: true
         type: choice
         options: [take, release, ota, live-catalogue]

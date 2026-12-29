@@ -16,7 +16,7 @@ import kotlin.system.exitProcess
  *
  *     java -jar signer.jar HOST:HANDOVER --keys DIR --work DIR [--check] [NAME ...]    answers what a build computer asks ([Handover]), all of it or the questions with a NAME
  *     java -jar signer.jar HANDOVER --keys DIR [--check] [NAME ...]                    the same in a folder of this computer
- *     java -jar signer.jar watch [HOST:]HANDOVER --keys DIR --work DIR                 one look for a timer: answers what the owner has approved on GitHub ([Watch], [Proof]) and nothing else
+ *     java -jar signer.jar watch [HOST:]HANDOVER --keys DIR --work DIR                 one look for a timer: answers what the owner has pressed the button for on GitHub ([Watch], [Proof]) and nothing else
  *     java -jar signer.jar new-keys MODEL --keys DIR --certs DIR                       makes the keys of a new model, once, and lays the certificates into --certs
  *     java -jar signer.jar new-keys MODEL --keys DIR --certs DIR MODULE ...            makes the keys of these modules of it, where they lack them
  *

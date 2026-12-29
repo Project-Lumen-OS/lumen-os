@@ -53,6 +53,7 @@ class QueueTest {
         override fun sums(facts: ReleaseFacts, kit: Path) = answer(facts, "sums")
         override fun verify(facts: ReleaseFacts, kit: Path, say: (String) -> Unit) = call(facts, "verify")
         override fun publication(facts: ReleaseFacts, kit: Path, say: (String) -> Unit): Publication { call(facts, "publication"); return Publication(facts, kit, played.hub(), { emptyList() }, { _, _ -> }, say) }
+        override fun open(facts: ReleaseFacts, say: (String) -> Unit) = call(facts, "open")
         override fun stable(facts: ReleaseFacts, work: Path, say: (String) -> Unit) = answer(facts, "stable")
     }
 
@@ -101,7 +102,7 @@ class QueueTest {
         toTheGo()
         run(publish = true)
         assertThat(said.count { "the go: ./gradlew releaseGo" in it }).isEqualTo(2)
-        refused("the decision about g0114 is open") { queue().go(LIVE, Neutral.COMMIT) }
+        refused("g0114 is held back with the word open") { queue().go(LIVE, Neutral.COMMIT) }
         refused("this is x50-1.0.10-beta5 of the commit") { queue().go(OTA, Neutral.COMMIT, "x50-1.0.10-beta6") }
         refused("this is x50-1.0.10-beta5 of the commit") { queue().go(OTA, "f".repeat(40)) }
         queue().go(OTA, Neutral.COMMIT, "x50-1.0.10-beta5")
@@ -129,7 +130,15 @@ class QueueTest {
     @Test fun `a stable goes the way of a beta and becomes the stable at the end`() {
         val row = Neutral.wave[OTA]!!
         wave = Wave(listOf(NextRelease(OTA, row.last, row.day, ReleaseVersion.read("1.0.10")!!, row.way, row.group, row.decision)))
+        // Whether everybody may get it is asked before the first change: behind the beta channel it would be too late.
+        red = "g0111 open"
         toTheGo(OTA)
+        assertThat(calls.takeLast(2)).containsExactly("g0111 verify", "g0111 open").inOrder()
+        assertThat(at(OTA)).isEqualTo(Step.DRY)
+        assertThat(played.changes).isEmpty()
+        red = null
+        toTheGo(OTA)
+        assertThat(calls).containsExactly("g0111 open", "g0111 publication").inOrder()
         queue().go(OTA, Neutral.COMMIT, "x50-1.0.10")
         run(OTA, publish = true)
         assertThat(played.of("x50").files).hasSize(4) // whoever follows the betas gets it first
@@ -138,6 +147,16 @@ class QueueTest {
         run(OTA, publish = true)
         assertThat(calls).containsExactly("g0111 stable")
         assertThat(at(OTA)).isNull()
+    }
+
+    @Test fun `a version that is out from another run says so`() {
+        toTheGo(OTA)
+        queue().go(OTA, Neutral.COMMIT)
+        played.release("x50-1.0.10-beta5", "BUILD_INFO.txt" to "of another run")
+        val stand = queue().walk(listOf(OTA), Queue.Order(publish = true, until = Step.RELEASE)).getValue(OTA)
+        assertThat(stand.step).isEqualTo(Step.RELEASE)
+        assertThat(stand.why).isInstanceOf(Overtaken::class.java)
+        assertThat(played.changes).isEmpty()
     }
 
     @Test fun `one that stops does not stop the others`() {

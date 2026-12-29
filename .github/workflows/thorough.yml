@@ -1,10 +1,13 @@
 name: thorough
-# What takes long, and everything that check asks, anew: every night for main, and by hand for the commit of a release (Actions, thorough, Run workflow). No answer is taken from a cache and nothing is left there,
+# What takes long, and everything that check asks, anew: for every merge into main, every night, and by hand for an older commit (Actions, thorough, Run workflow). No answer is taken from a cache and nothing is left there,
 # so a kept answer that was wrong is seen here at the latest. Only the libraries of others come out of the cache of check: the build compares each file of them with gradle/verification-metadata.xml, and Maven Central
-# refuses a computer that asks for all of them every night. A beta or a stable is made only of a commit whose run ended well, see image-plan/ci/checked.sh, which finds it by the title.
+# refuses a computer that asks for all of them every night. A beta or a stable is made only of a commit whose run ended well, see image-plan/ci/checked.sh, which finds it by the title and waits for it, so
+# whoever has merged something can press the button of a release at once.
 # On fresh machines of GitHub like check: no secret, nothing written, no input that is not public.
 run-name: thorough ${{ inputs.revision || github.sha }}
 "on":
+  push:
+    branches: [main]
   schedule:
     - cron: "17 1 * * *"
   workflow_dispatch:

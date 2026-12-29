@@ -60,7 +60,8 @@ class Signatures(private val place: Path, private val certificates: Certificates
 /**
  * The signed files for the images of [models], which have one [version], out of [order], which the task `signOrder` has made. They lie in the new folder [to] as the build takes them with
  * `-PsignedFiles`: `<model>/signed.tsv`, and `objects/<SHA-256 of the signed file>`. The build that packs them judges them, not this. Each model is a question of its own. Those that are not
- * answered yet come back with the name of their question and its SHA-256, and the others are there.
+ * answered yet come back with the name of their question and its SHA-256, and the others are there. What is refused is refused for all models at once: a refusal is said once, and whoever stopped at the
+ * first one would hear the next one only when he starts again.
  */
 fun signedFiles(place: Path, models: List<String>, version: String, order: Path, to: Path): Map<String, Pair<String, String>> {
     val there = Files.walk(order).use { all -> all.filter { Files.isRegularFile(it) }.map { "${order.relativize(it)}" }.toList() }.toSet()
@@ -72,6 +73,7 @@ fun signedFiles(place: Path, models: List<String>, version: String, order: Path,
     need(named.values.flatten().toSet() == there) { "$order is not the order of ${models.joinToString(" ")} alone" }
     need(Files.notExists(to)) { "$to is there already" }
     val waits = linkedMapOf<String, Pair<String, String>>()
+    val refused = mutableListOf<String>()
     for ((model, names) in named) try {
         answered(place, QuestionKind.FILES, model, version, null, order, names, to.toAbsolutePath().parent) { answer ->
             val lines = Files.readAllLines(answer.resolve(names.first())).drop(3).map { it.split('\t') }
@@ -81,7 +83,8 @@ fun signedFiles(place: Path, models: List<String>, version: String, order: Path,
             // Last. Without its table a model has no signed files.
             Files.move(answer.resolve(names.first()), Files.createDirectory(to.resolve(model)).resolve("signed.tsv"))
         }
-    } catch (unsigned: Unsigned) { waits[model] = unsigned.questions.entries.single().toPair() }
+    } catch (unsigned: Unsigned) { waits[model] = unsigned.questions.entries.single().toPair() } catch (no: Refused) { refused += no.message.orEmpty() }
+    need(refused.isEmpty()) { refused.joinToString("\n") }
     return waits
 }
 

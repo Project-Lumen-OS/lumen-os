@@ -58,12 +58,12 @@ internal abstract class Ground {
         if (Files.notExists(releases)) Files.writeString(releases, (listOf("tag\tmodel\tversion\tstate") + known).joinToString("") { "$it\n" })
         return mapOf("LUMEN_IMAGE_POOL" to "$pool", "LUMEN_KNOWN_RELEASES" to "$releases")
     }
-    fun rules(admitted: Set<String> = emptySet()) = Rules(planner, emptyMap(), admitted, starts)
+    val rules by lazy { Rules(planner, emptyMap(), starts) }
     /** The stocks that the registry has for a model today. A case says what holds for the ones that it is about, and one more changes nothing. */
     fun stocks(model: String) = registry.profiles.getValue(model).versions
     /** The same ones by whether they are among the `starts` of the model. */
     fun live(model: String) = stocks(model).partition { Way.LIVE in waysOf(starts, registry.model(model), it) }
-    fun plan(raw: String, given: NeutralInputs, admitted: Set<String> = emptySet()) = planImages(rules(admitted), read(raw), given, run)
+    fun plan(raw: String, given: NeutralInputs) = planImages(rules, read(raw), given, run)
     // The whole graph below. bash and step.sh are the real ones, only Gradle is a small program that calls the same job at once.
     val small by lazy { listOf("g0111", "g0082", "g0155", "g0130").associateWith(everything::getValue) }
     val stub by lazy {

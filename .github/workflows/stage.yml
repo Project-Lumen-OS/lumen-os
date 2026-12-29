@@ -3,8 +3,8 @@ name: stage
 # That form names one full commit of this file, which the owner has looked at, and every program here is taken from that commit: a change of main alone changes no
 # rule of a release. The tables of the models are those of main, of the commit at which the owner has pressed the button.
 # It believes nothing that it is told. It asks GitHub which run made the images, and it asks this public repository whether the run `approval` is release.yml of main, whether its
-# job for exactly these images is at work, and whether the owner has let that go. One approval is good for each stage once. A stage that comes to no end, or only waits for a
-# signature, gives it back, and the button tries again. The computer with the keys is no runner and is never one: it takes the questions out of a folder and brings the answers.
+# job for exactly these images is at work, and whether the owner has pressed that button himself. A stage that comes to no end, or only waits for a signature, is started again by the
+# button and finds what is done already. The computer with the keys is no runner and is never one: it takes the questions out of a folder and brings the answers.
 "on":
   workflow_call:
     inputs:
@@ -92,7 +92,7 @@ jobs:
           for commit in HEAD "$REVISION"; do
             git merge-base --is-ancestor "$commit" refs/remotes/origin/main || { echo "::error::$commit is not on main"; exit 1; }
           done
-      - name: Ask the public repository about the approval
+      - name: Ask the public repository who has pressed the button
         shell: bash
         env:
           TOKEN: ${{ github.token }}
@@ -126,7 +126,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/bases.sh ota-tools
-      - name: Let the stage in behind its approval
+      - name: Let the stage in if the owner has pressed the button for it
         shell: bash
         env:
           LUMEN_IMAGE_PLAN: ${{ steps.take.outputs.plan }}
@@ -139,14 +139,14 @@ jobs:
         env:
           LUMEN_REVISION: ${{ steps.take.outputs.revision }}
         run: ./image-plan/ci/release.sh
-      - name: Give the approval back, because the stage has come to no end
-        if: always() && steps.do.outputs.back
+      - name: Say what the stage asks the computer with the keys
+        if: always() && steps.do.outputs.waits
         shell: bash
         env:
           LUMEN_IMAGE_PLAN: ${{ steps.take.outputs.plan }}
           LUMEN_IMAGE_RUN: ${{ steps.take.outputs.run }}
           LUMEN_REVISION: ${{ steps.take.outputs.revision }}
-        run: ./image-plan/ci/step.sh :image-plan:imageStageBack
+        run: ./image-plan/ci/step.sh :image-plan:imageStageAsk
       - name: Show its answer
         if: always()
         shell: bash

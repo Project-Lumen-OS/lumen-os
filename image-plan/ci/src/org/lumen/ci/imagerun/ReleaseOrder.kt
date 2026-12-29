@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.ci.imagerun
 
-import java.nio.file.Path
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.ci.releasepick.codeOf
 import org.lumen.imageplan.Profile
-import org.lumen.imageplan.Registry
 import org.lumen.imageplan.imageanswers.RecordVersion
 import org.lumen.models.Mark
 import org.lumen.models.ReleaseVersion
@@ -25,14 +23,6 @@ internal data class BetaName(val within: StableVersion, val number: Int) {
         fun read(version: String): BetaName? = RecordVersion.release(version)?.takeIf { it.mark == Mark.BETA }?.run { BetaName(StableVersion(major, minor, patch), number) }
     }
 }
-
-/** The models that the owner has let into the Stable. Only the word `admitted` does that, so a remark or a refusal in the list opens nothing. */
-internal fun admittedModels(file: Path, registry: Registry): Set<String> = listed(file, "model", "decision").map { row ->
-    val model = row.getValue("model")
-    need(model in registry.profiles, "stable-admitted.tsv has a model that is not declared")
-    need(row.getValue("decision") == "admitted", "stable-admitted.tsv has another word than admitted for $model")
-    model
-}.toSet()
 
 /**
  * The version that the next release of [model] has to have behind the [known] ones of all models. [asked] is the x.y.z of the form: of a Stable, or of a beta whose

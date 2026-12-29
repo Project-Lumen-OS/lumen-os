@@ -137,5 +137,10 @@ class SignaturesTest {
         val both = scene.dir.resolve("signed3")
         assertThat(files(both, "g0111", "g0100").keys).containsExactly("g0100")
         assertThat(Files.list(both).use { all -> all.map { "${it.fileName}" }.toList() }).containsExactly("objects", "g0111")
+        // The computer with the keys has refused all of them, because the run had ended. One look reads every reason, and with the next one all are asked again.
+        for (name in questions()) place.resolve(name).let { Files.deleteIfExists(it.resolve("answer.tsv")); Files.writeString(it.resolve("refused.tsv"), "lumen-sign-refused\t1\nwhy\tit has ended with failure\n") }
+        val said = assertThrows<org.lumen.release.Refused> { files(scene.dir.resolve("signed4"), "g0111", "g0100") }.message!!
+        assertThat(said.lines().map { it.substringBefore('-').substringAfterLast(' ') + " " + it.substringAfter("files-").substringBefore('-') + it.substringAfter(':') }).containsExactly("files g0111 it has ended with failure", "files g0100 it has ended with failure")
+        assertThat(files(scene.dir.resolve("signed5"), "g0111", "g0100").keys).containsExactly("g0111", "g0100")
     }
 }

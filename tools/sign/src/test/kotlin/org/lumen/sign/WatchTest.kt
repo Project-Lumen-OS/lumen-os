@@ -40,29 +40,29 @@ internal class WatchTest {
         return good to out.toString()
     }
 
-    @Test fun `what is approved is signed, once, and a minute without news is silent`() {
+    @Test fun `what the button was pressed for is signed, once, and a minute without news is silent`() {
         assertThat(look()).isEqualTo(true to "")
         assertThat(Files.exists(place.resolve(Handover.SEEN))).isTrue()
         val question = ask("a kit\n")
         run(77, question)
         val (good, said) = look()
         assertThat(good).isTrue()
-        assertThat(said).contains("APPROVED take of ${Pages.WORD} by")
+        assertThat(said).contains("PRESSED  take of ${Pages.WORD} by")
         assertThat(said).contains("SIGNED   ${question.name}")
         assertThat(handover.answered(question)).isTrue()
         questionsToGitHub = 0
         assertThat(look() to questionsToGitHub).isEqualTo((true to "") to 0)
     }
 
-    @Test fun `a question that nobody has approved is left alone and said once`() {
+    @Test fun `a question that no press is about is left alone and said once`() {
         val question = ask("a kit\n")
         assertThat(look().second).contains("WAITS    ${question.name}: no run of the button asks it yet")
         assertThat(look() to questionsToGitHub).isEqualTo((true to "") to 0)
         assertThat(handover.answered(question) || handover.refused(question.name)).isFalse()
-        // The table comes, and with it the approval.
+        // The table comes, and with it the press.
         run(77, question)
         assertThat(look().second).contains("SIGNED   ${question.name}")
-        // Another question beside the approved ones gets nothing of it.
+        // Another question beside those of the run gets nothing of it.
         val other = ask("another kit\n")
         run(78, ask("a third kit\n"))
         look()
@@ -80,21 +80,21 @@ internal class WatchTest {
     }
 
     @Test fun `what is wrong gets its reason in the place of an answer, and whoever asks reads it once`() {
-        val (unapproved, foreign, good) = listOf(ask("a kit\n"), ask("another kit\n", own = Lab.lay(keys.resolve("one"), "platform", Lab.key("packages", 4096))), ask("a good kit\n"))
-        run(77, unapproved).let { it.other["actions/runs/77/approvals"] = it.review("somebody", 9) }
+        val (unpressed, foreign, good) = listOf(ask("a kit\n"), ask("another kit\n", own = Lab.lay(keys.resolve("one"), "platform", Lab.key("packages", 4096))), ask("a good kit\n"))
+        run(77, unpressed).let { it.other["actions/runs/77"] = it.changed("actor" to it.person("somebody", 9)) }
         run(78, foreign, good)
         val (fine, said) = look()
         assertThat(fine).isFalse()
-        assertThat(said).contains("REFUSED  ${unapproved.name}: run 77: lumen-build was approved by nobody who may do that")
+        assertThat(said).contains("REFUSED  ${unpressed.name}: run 77: it was started by somebody, who may not release")
         assertThat(handover.answered(good)).isTrue()
         assertThat(look()).isEqualTo(true to "") // it is not asked again as long as the reason lies there
-        assertThat(handover.refusal(unapproved)).contains("approved by nobody")
+        assertThat(handover.refusal(unpressed)).contains("started by somebody")
         assertThat(handover.refusal(foreign)).contains("has the certificate")
-        assertThat(handover.refusal(unapproved)).isNull()
+        assertThat(handover.refusal(unpressed)).isNull()
         assertThat(handover.refusal(good)).isNull()
-        // The owner has let a new run go for the same files. The old one says no as before, and the new one counts.
-        run(79, unapproved)
-        assertThat(look().second).contains("SIGNED   ${unapproved.name}")
+        // The owner has pressed the button for the same files. The old one says no as before, and the new one counts.
+        run(79, unpressed)
+        assertThat(look().second).contains("SIGNED   ${unpressed.name}")
     }
 
     @Test fun `a table that somebody has written there himself opens nothing`() {

@@ -13,7 +13,7 @@ import org.lumen.imageplan.approval.Asked
 
 /**
  * The folder LUMEN_HANDOVER from the side of the workflows. Whoever needs a signature has laid a question there and left its name and digest in a file `waits`. Here all questions of one run become
- * the table [Asked], and the report says its name: the run of the public button hangs it out, and the computer with the keys finds there that the owner has approved exactly these questions.
+ * the table [Asked], and the report says its name: the run of the public button hangs it out, and the computer with the keys finds there that the owner has pressed the button for exactly these questions.
  */
 internal class Questions(env: Map<String, String>, private val now: () -> Instant = Instant::now) {
     private val place = env["LUMEN_HANDOVER"]?.takeIf { it.isNotBlank() }?.let(Path::of)?.takeIf { Files.isDirectory(it, NOFOLLOW_LINKS) } ?: refuse("this runner names no LUMEN_HANDOVER, where the computer with the keys finds what it has to sign, see docs/CI.md")

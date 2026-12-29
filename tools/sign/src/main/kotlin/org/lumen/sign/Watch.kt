@@ -11,7 +11,7 @@ import org.lumen.imageplan.approval.Asked
 /**
  * One look into the folder of the questions without a person, `signer.jar watch`. A timer starts it every minute (tools/sign/watch). It opens every connection itself, and nobody can call it.
  *
- * It signs only what [Proof] finds approved on GitHub. A question that is wrong gets its reason instead of an answer, so whoever asked does not wait for ever. One that no approved run asks is left
+ * It signs only what [Proof] finds on GitHub: a run of the button that the owner has pressed. A question that is wrong gets its reason instead of an answer, so whoever asked does not wait for ever. One that no such run asks is left
  * alone: it may be of a run that has not said so yet, or of a person, who starts signer.jar without this word. [notes] keeps what was said before, so a minute without news writes nothing.
  */
 internal class Watch(private val place: Handover, private val proof: Proof, private val notes: Path, private val out: PrintStream = System.out, private val now: () -> Instant = Instant::now) {
@@ -45,7 +45,7 @@ internal class Watch(private val place: Handover, private val proof: Proof, priv
             }
             if (approved == null) { for (name in names) later[name] = table.approval; continue }
             left -= names.toSet()
-            out.println("APPROVED ${table.stage} of ${table.images ?: table.commit} by ${approved.by} in run ${table.approval}")
+            out.println("PRESSED  ${table.stage} of ${table.images ?: table.commit} by ${approved.by} in run ${table.approval}")
             if (!answer(names, approved::requireOwn, ::refuse)) good = false
         }
         for (name in left - later.keys) refusals[name]?.let { why -> out.println("REFUSED  $name: $why"); refuse(name, why); good = false } ?: once(name, "WAITS    $name: no run of the button asks it yet. A person can answer it without the word watch")

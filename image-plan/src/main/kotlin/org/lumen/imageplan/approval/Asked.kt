@@ -14,9 +14,9 @@ import org.lumen.imageplan.digest
  *     question     its name and the SHA-256 of its job.tsv, one line for each, sorted
  *     END          the number of questions
  *
- * The table lies beside the questions as `asked-<its SHA-256>.tsv`. Anybody who writes there could lay one down, so it proves nothing by itself. But the job that the owner has let go gets the name
- * over GitHub from the run that asks, and hangs it on its public page as the name of an artifact. So the computer with the keys can see that this very table, and with it each file of each question,
- * belongs to what the owner has approved.
+ * The table lies beside the questions as `asked-<its SHA-256>.tsv`. Anybody who writes there could lay one down, so it proves nothing by itself. But the job of the button gets the name over GitHub from
+ * the run that asks, and hangs it on its public page as the name of an artifact. So the computer with the keys can see that this very table, and with it each file of each question, belongs to the
+ * release that the owner has pressed the button for.
  */
 internal class Asked(val approval: Long, val commit: String, val images: String?, val stage: String, questions: Map<String, String>) {
     /** The SHA-256 of each question by its name. */
