@@ -37,6 +37,7 @@
     <string name="search_clear">Очистити</string>
     <string name="search_no_results">Нічого не знайдено. Спробуйте інше слово або пошукайте в застосунку нижче.</string>
     <string name="voice_listening">Слухаю…</string>
+    <string name="voice_thinking">Хвилинку…</string>
     <string name="voice_nothing_heard">Не почув. Утримуйте кнопку мікрофона й говоріть.</string>
     <string name="voice_unavailable">Голосовий пошук недоступний. Введіть текст.</string>
     <string name="voice_unavailable_hint">Введіть запит. Голосовий пошук нещодавно був недоступний.</string>
@@ -44,7 +45,8 @@
     <string name="kb_title">Клавіатура</string>
     <string name="kb_get_app">Установити клавіатуру: %1$s</string>
     <string name="kb_no_store">Установіть застосунок-клавіатуру з USB-накопичувача: Застосунки &gt; Установити з USB.</string>
-    <string name="voice_none">Щоб шукати голосом, установіть Lumen Speech із Lumen Store. Або введіть запит.</string>
+    <string name="voice_none">Для голосового пошуку потрібен застосунок розпізнавання мовлення. Введіть запит вручну.</string>
+    <string name="voice_get">Щоб шукати голосом, установіть Lumen Speech із Lumen Store. Або введіть запит.</string>
     <string name="cz_hidden_apps">Приховані застосунки</string>
     <string name="cz_continue">Продовжити перегляд на головній</string>
     <string name="safe_mode_title">У Lumen Home сталася помилка</string>

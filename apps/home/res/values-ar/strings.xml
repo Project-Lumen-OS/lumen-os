@@ -37,6 +37,7 @@
     <string name="search_clear">محو</string>
     <string name="search_no_results">لم يُعثر على شيء. جرّب كلمة أخرى أو ابحث في أحد التطبيقات أدناه.</string>
     <string name="voice_listening">جارٍ الاستماع…</string>
+    <string name="voice_thinking">لحظة…</string>
     <string name="voice_nothing_heard">لم أفهم. اضغط مطولاً على زر الميكروفون وتحدّث.</string>
     <string name="voice_unavailable">البحث الصوتي غير متاح. اكتب بدلاً من ذلك.</string>
     <string name="voice_unavailable_hint">اكتب بحثك. كان البحث الصوتي غير متاح مؤخرًا.</string>
@@ -44,7 +45,8 @@
     <string name="kb_title">لوحة المفاتيح</string>
     <string name="kb_get_app">الحصول على لوحة مفاتيح: %1$s</string>
     <string name="kb_no_store">ثبّت تطبيق لوحة مفاتيح من ذاكرة USB: التطبيقات &gt; التثبيت من USB.</string>
-    <string name="voice_none">للتحدث، ثبّت Lumen Speech من Lumen Store. أو اكتب ما تبحث عنه.</string>
+    <string name="voice_none">يحتاج البحث الصوتي إلى تطبيق للتعرّف على الكلام. اكتب بحثك بدلاً من ذلك.</string>
+    <string name="voice_get">للتحدث، ثبّت Lumen Speech من Lumen Store. أو اكتب ما تبحث عنه.</string>
     <string name="cz_hidden_apps">التطبيقات المخفية</string>
     <string name="cz_continue">متابعة المشاهدة في الرئيسية</string>
     <string name="safe_mode_title">حدثت مشكلة في Lumen Home</string>

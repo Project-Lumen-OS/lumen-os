@@ -44,4 +44,5 @@ The library is the one that its makers have compiled (`speech-sherpa-onnx` in `i
 ## Tests
 
 `./gradlew :speech:check` has the turn, the download over a server that cuts, lies and stops, and the cards. `./gradlew app -Papp=LumenSpeech` makes the package.
-To add a language: a line in `Language`, its row in `NOTICE` and `assets/licenses/NOTICE.txt`, and sentences for `Commands` of lumen-voice, if the assistant shall understand it.
+To add a language: a line in `Language`, its row in `NOTICE` and `assets/licenses/NOTICE.txt`, its code in `SpeechTurn.OWN_LANGUAGES` of lumen-voice, so that the search of
+Lumen Home names this app to somebody who speaks it, and sentences for `Commands` of lumen-voice, if the assistant shall understand it.

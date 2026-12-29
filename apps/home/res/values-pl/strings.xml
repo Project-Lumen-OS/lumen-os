@@ -37,6 +37,7 @@
     <string name="search_clear">Wyczyść</string>
     <string name="search_no_results">Nic nie znaleziono. Spróbuj innego słowa lub poszukaj w aplikacji poniżej.</string>
     <string name="voice_listening">Słucham…</string>
+    <string name="voice_thinking">Chwileczkę…</string>
     <string name="voice_nothing_heard">Nie zrozumiałem. Przytrzymaj przycisk mikrofonu i mów.</string>
     <string name="voice_unavailable">Wyszukiwanie głosowe niedostępne. Wpisz zapytanie.</string>
     <string name="voice_unavailable_hint">Wpisz zapytanie. Wyszukiwanie głosowe było niedawno niedostępne.</string>
@@ -44,7 +45,8 @@
     <string name="kb_title">Klawiatura</string>
     <string name="kb_get_app">Pobierz klawiaturę: %1$s</string>
     <string name="kb_no_store">Zainstaluj aplikację klawiatury z pamięci USB: Aplikacje &gt; Zainstaluj z USB.</string>
-    <string name="voice_none">Aby mówić, zainstaluj Lumen Speech z Lumen Store. Albo wpisz wyszukiwanie.</string>
+    <string name="voice_none">Wyszukiwanie głosowe wymaga aplikacji do rozpoznawania mowy. Wpisz zapytanie.</string>
+    <string name="voice_get">Aby mówić, zainstaluj Lumen Speech z Lumen Store. Albo wpisz wyszukiwanie.</string>
     <string name="cz_hidden_apps">Ukryte aplikacje</string>
     <string name="cz_continue">Oglądaj dalej na ekranie głównym</string>
     <string name="safe_mode_title">W Lumen Home wystąpił problem</string>

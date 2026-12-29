@@ -37,6 +37,7 @@
     <string name="search_clear">Borrar</string>
     <string name="search_no_results">No se ha encontrado nada. Prueba otra palabra o busca en una app de abajo.</string>
     <string name="voice_listening">Escuchando…</string>
+    <string name="voice_thinking">Un momento…</string>
     <string name="voice_nothing_heard">No te he entendido. Mantén pulsado el botón del micrófono y habla.</string>
     <string name="voice_unavailable">La búsqueda por voz no está disponible: escribe</string>
     <string name="voice_unavailable_hint">Escribe tu búsqueda. La búsqueda por voz no estaba disponible hace poco.</string>
@@ -44,7 +45,8 @@
     <string name="kb_title">Teclado</string>
     <string name="kb_get_app">Obtener un teclado: %1$s</string>
     <string name="kb_no_store">Instala una app de teclado desde una memoria USB: Apps &gt; Instalar desde USB.</string>
-    <string name="voice_none">Para hablar, instale Lumen Speech desde Lumen Store. O escriba la búsqueda.</string>
+    <string name="voice_none">La búsqueda por voz necesita una app de reconocimiento de voz. Escribe tu búsqueda.</string>
+    <string name="voice_get">Para hablar, instale Lumen Speech desde Lumen Store. O escriba la búsqueda.</string>
     <string name="cz_hidden_apps">Apps ocultas</string>
     <string name="cz_continue">Seguir viendo en Inicio</string>
     <string name="safe_mode_title">Lumen Home ha tenido un problema</string>
